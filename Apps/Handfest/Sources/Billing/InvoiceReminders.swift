@@ -12,7 +12,9 @@ enum InvoiceReminders {
 
     static func items(from documents: [BillingDocument]) -> [DueItem] {
         documents
-            .filter { $0.kind.isInvoice && $0.sentAt != nil && $0.totals.dueCents > 0 }
+            // Storniert ist erledigt: weder die aufgehobene Rechnung noch die Stornorechnung selbst wird angemahnt.
+            .filter { $0.kind.isInvoice && $0.sentAt != nil && $0.totals.dueCents > 0
+                && $0.cancelledByNumber == nil && $0.cancelsNumber == nil }
             .compactMap { doc in
                 doc.dueDate.map { DueItem(id: doc.id.uuidString, date: $0, text: T("due.notice", doc.number)) }
             }

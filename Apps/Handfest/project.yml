@@ -16,7 +16,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "18"
+    CURRENT_PROJECT_VERSION: "19"
 targets:
   Handfest:
     type: application
@@ -36,7 +36,7 @@ targets:
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Handfest fotografiert eine Arbeit, damit die KI Positionen für Angebot oder Rechnung vorschlagen kann."
+        NSCameraUsageDescription: "Metriva fotografiert eine Arbeit, damit die KI Positionen für Angebot oder Rechnung vorschlagen kann."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
@@ -53,11 +53,17 @@ targets:
     platform: iOS
     sources:
       - Tests
+    # Prüft bei jedem Testlauf die erzeugten E-Rechnungen gegen das amtliche Regelwerk (KoSIT); ungültig = Lauf rot.
+    preBuildScripts:
+      - name: E-Rechnungen gegen das Regelwerk prüfen
+        script: bash "$SRCROOT/qa/e-rechnung-pruefen.sh"
+        basedOnDependencyAnalysis: false
     dependencies:
       - target: Handfest
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
 schemes:
   Handfest:

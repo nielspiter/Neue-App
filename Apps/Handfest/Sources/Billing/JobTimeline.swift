@@ -12,7 +12,7 @@ struct JobTimeline: Equatable, Sendable {
     }
 
     enum State: Equatable, Sendable {
-        case none, draft, paid(Date), overdue(days: Int), due(Date), partlyPaid(Int)
+        case none, draft, cancelled, paid(Date), overdue(days: Int), due(Date), partlyPaid(Int)
     }
 
     struct Event: Equatable, Identifiable, Sendable {
@@ -83,7 +83,7 @@ struct JobTimeline: Equatable, Sendable {
                 open += totals.dueCents
             case .cancelled:
                 // Storno: weder offen noch bezahlt.
-                state = .none
+                state = .cancelled
                 marker = .done
             default:
                 state = doc.dueDate.map { .due($0) } ?? .none

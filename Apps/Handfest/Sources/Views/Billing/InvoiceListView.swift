@@ -1,12 +1,12 @@
 import SwiftUI
 import PhotoCore
 
-/// Startseite „Rechnungen“ (Schlussfassung v2, s1): große leichte Summe „Noch offen“ mit Limetten-Strich,
-/// Mengenleiste Schwarz (im Ziel) / Rot (überfällig) mit Legende, darunter Gruppen Überfällig / Offen / Zuletzt bezahlt
-/// als Listen ohne Karten. „Erinnern“ als Umriss-Knopf direkt in der Zeile.
+/// Startseite „Rechnungen“ (Prüfbericht D3): große leichte Summe „Noch offen“, darunter EIN Zollstock – im Ziel Schwarz,
+/// überfällig Rot, Teilstriche in festen Beträgen; Tipp auf Rot springt zu den Überfälligen. Darunter Gruppen
+/// Überfällig / Offen / Zuletzt bezahlt / Storniert als Listen ohne Karten.
 struct InvoiceListView: View {
     enum Filter: String, CaseIterable, Identifiable {
-        case all, open, overdue, paid
+        case all, open, overdue, paid, cancelled
         var id: String { rawValue }
         var title: String { T("filter.\(rawValue)") }
 
@@ -16,6 +16,7 @@ struct InvoiceListView: View {
             case .open: [.draft, .sent, .partlyPaid].contains(status)
             case .overdue: status == .overdue
             case .paid: status == .paid
+            case .cancelled: status == .cancelled
             }
         }
     }
@@ -32,12 +33,14 @@ struct InvoiceListView: View {
     var body: some View {
         @Bindable var navigator = navigator
         NavigationStack(path: $navigator.invoicePath) {
-            ScrollView {
+            ScrollViewReader { scroller in ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    PageHeader(title: T("tab.invoices")).padding(.top, 8)
                     if store.invoices.isEmpty {
                         emptyState
                     } else {
-                        if search.isEmpty { summary }
+                        SearchBox(prompt: T("invoices.search"), text: $search).padding(.top, 8)
+                        if search.isEmpty { summary { withAnimation { scroller.scrollTo(Filter.overdue.rawValue, anchor: .top) } } }
                         if visible.isEmpty {
                             Text(T("invoices.none"))
                                 .font(.subheadline)
@@ -51,17 +54,17 @@ struct InvoiceListView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 32)
-            }
+            } }
+            .scrollDismissesKeyboard(.immediately)
             .background(Palette.canvas.ignoresSafeArea())
-            .searchable(text: $search, prompt: T("invoices.search"))
             .navigationTitle(T("tab.invoices"))
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: DocRoute.self) { route in
                 DocumentEditorView(documentID: route.id)
             }
             .sheet(item: Binding(get: { remindID.map { RemindTarget(id: $0) } }, set: { remindID = $0?.id })) { target in
                 NavigationStack {
                     SendView(documentID: target.id)
-                        .environment(\.shellClearance, 0)
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
                                 Button(T("common.close")) { remindID = nil }
@@ -93,11 +96,12 @@ struct InvoiceListView: View {
     }
 
     private var groups: [StatusGroup] {
-        [Filter.overdue, .open, .paid].compactMap { filter in
+        [Filter.overdue, .open, .paid, .cancelled].compactMap { filter in
             var docs = visible.filter { filter.matches(DocumentStatus.of($0)) }
             switch filter {
             case .overdue: docs.sort { ($0.dueDate ?? .distantPast) < ($1.dueDate ?? .distantPast) }
             case .open: docs.sort { ($0.dueDate ?? .distantFuture) < ($1.dueDate ?? .distantFuture) }
+            case .cancelled: break  // schon neueste zuerst; Original und Stornorechnung stehen beieinander
             default:
                 docs.sort { lastPayment($0) > lastPayment($1) }
                 if search.isEmpty { docs = Array(docs.prefix(recentPaidLimit)) }
@@ -112,30 +116,53 @@ struct InvoiceListView: View {
 
     // MARK: Kopf: Summe und Mengenleiste
 
-    private var summary: some View {
+    private func summary(showOverdue: @escaping () -> Void) -> some View {
         let totals = store.openSummary()
         let inTarget = totals.open - totals.overdue
-        return VStack(alignment: .leading, spacing: 12) {
+        let step = RulerBar.step(for: totals.open)
+        return VStack(alignment: .leading, spacing: 4) {
             Text(T("invoices.open"))
                 .font(.subheadline)
                 .foregroundStyle(Palette.muted)
             BigAmount(text: totals.open.euro)
             if totals.open > 0 {
-                AmountBar(inTarget: inTarget, overdue: totals.overdue)
-                    .frame(height: 10)
-                    .padding(.top, 14)
-                HStack(spacing: 18) {
-                    legend(color: Palette.ink, text: T("start.inTarget", inTarget.euro))
+                GeometryReader { geo in
+                    let widths = RulerBar.widths([inTarget, totals.overdue], width: geo.size.width)
+                    RulerBar(segments: [
+                        RulerBar.Segment(id: "target", cents: inTarget, color: Palette.inTarget),
+                        RulerBar.Segment(id: "overdue", cents: totals.overdue, color: Palette.alert)
+                    ], stepCents: step)
+                    .frame(maxHeight: .infinity)
+                    // Tippfläche 44 pt hoch genau über dem roten Teil (mindestens 44 pt breit).
                     if totals.overdue > 0 {
-                        legend(color: Palette.alert, text: T("start.overdueSum", totals.overdue.euro))
+                        let width = max(44, widths[1])
+                        Button(action: showOverdue) { Color.clear.contentShape(Rectangle()) }
+                            .buttonStyle(.plain)
+                            .frame(width: width, height: geo.size.height)
+                            .offset(x: geo.size.width - width)
+                            .accessibilityLabel(T("start.showOverdue"))
                     }
+                }
+                .frame(height: 44)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) { legends(inTarget, totals.overdue) }.fixedSize()
+                    VStack(alignment: .leading, spacing: 4) { legends(inTarget, totals.overdue) }
                 }
                 .font(.subheadline)
                 .foregroundStyle(Palette.muted)
+                Text(T("start.rulerStep", step.wholeEuro))
+                    .font(.caption)
+                    .foregroundStyle(Palette.muted)
+                    .padding(.top, 2)
             }
         }
-        .padding(.top, 8)
-        .accessibilityElement(children: .combine)
+        .padding(.top, 20)
+    }
+
+    @ViewBuilder
+    private func legends(_ inTarget: Int, _ overdue: Int) -> some View {
+        legend(color: Palette.inTarget, text: T("start.inTarget", inTarget.euro))
+        if overdue > 0 { legend(color: Palette.alert, text: T("start.overdueSum", overdue.euro)) }
     }
 
     private func legend(color: Color, text: String) -> some View {
@@ -152,8 +179,11 @@ struct InvoiceListView: View {
         switch group.filter {
         case .overdue:
             GroupTitle(title: group.filter.title, trailing: group.dueCents.euro, alert: true)
+                .id(Filter.overdue.rawValue)
         case .paid:
             GroupTitle(title: T("start.recentlyPaid"), trailing: monthTrailing)
+        case .cancelled:
+            GroupTitle(title: T("filter.cancelled"))
         default:
             GroupTitle(title: group.filter.title, trailing: group.dueCents.euro)
         }
@@ -187,13 +217,20 @@ struct InvoiceListView: View {
             NavigationLink(value: DocRoute(id: doc.id)) {
                 LedgerRow(title: name,
                           subtitle: T("start.paidOn", lastPayment(doc).formatted(.dateTime.day().month(.defaultDigits).locale(locale))),
-                          amount: "+ " + doc.totals.grossCents.euro, amountColor: Palette.limeInk, showsDivider: !isLast)
+                          amount: "+ " + (doc.deductions == nil ? doc.totals.grossCents : doc.claimCents).euro, amountColor: Palette.limeInk, showsDivider: !isLast)
+            }
+            .buttonStyle(.plain)
+        case .cancelled:
+            NavigationLink(value: DocRoute(id: doc.id)) {
+                LedgerRow(title: name, subtitle: cancelledText(doc),
+                          amount: (doc.cancelsNumber == nil ? doc.claimCents : -doc.claimCents).euro,
+                          amountColor: Palette.muted, showsDivider: !isLast)
             }
             .buttonStyle(.plain)
         default:
             NavigationLink(value: DocRoute(id: doc.id)) {
                 LedgerRow(title: name, subtitle: openText(doc),
-                          amount: (DocumentStatus.of(doc) == .draft ? doc.totals.grossCents : doc.totals.dueCents).euro,
+                          amount: doc.totals.dueCents.euro,
                           showsDivider: !isLast)
             }
             .buttonStyle(.plain)
@@ -216,11 +253,16 @@ struct InvoiceListView: View {
         return days == 1 ? T("start.overdueOne") : T("start.overdueDays", days)
     }
 
+    private func cancelledText(_ doc: BillingDocument) -> String {
+        if let original = doc.cancelsNumber { return doc.number + " · " + T("row.cancels", original) }
+        return doc.number + " · " + T("status.cancelled")
+    }
+
     private func openText(_ doc: BillingDocument) -> String {
         let locale = LanguageSettings.shared.locale
         switch DocumentStatus.of(doc) {
         case .draft: return doc.number + " · " + T("row.draft")
-        case .partlyPaid: return T("row.partlyPaid", doc.totals.prepaidCents.euro)
+        case .partlyPaid: return T("row.partlyPaid", doc.paidCents.euro)
         default:
             if let due = doc.dueDate { return T("row.dueOn", due.formatted(.dateTime.day().month(.defaultDigits).locale(locale))) }
             return doc.number
@@ -245,31 +287,12 @@ struct InvoiceListView: View {
                 .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 8)
+        .padding(.top, 20)
     }
 }
 
-/// Mengenleiste: schwarzer Teil = noch im Zahlungsziel, roter Teil = überfällig (mit schmaler Lücke).
-struct AmountBar: View {
-    let inTarget: Int
-    let overdue: Int
-
-    var body: some View {
-        GeometryReader { geo in
-            let total = max(1, inTarget + overdue)
-            let gap: CGFloat = inTarget > 0 && overdue > 0 ? 4 : 0
-            let blackWidth = (geo.size.width - gap) * CGFloat(inTarget) / CGFloat(total)
-            HStack(spacing: gap) {
-                if inTarget > 0 { Capsule().fill(Palette.ink).frame(width: blackWidth) }
-                if overdue > 0 { Capsule().fill(Palette.alert) }
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// Bereich „Angebote“ (Schlussfassung v2, s4): oben das Angebot, das gerade dran ist (angenommen oder gesendet),
-/// als Karte mit Positionen und großem Knopf „In Rechnung umwandeln“; darunter alle Angebote als Liste ohne Karten,
+/// Bereich „Angebote“ (Prüfbericht D4): oben das Angebot, das gerade dran ist (angenommen oder gesendet), kurz mit Kunde,
+/// Betrag und dem einzigen schwarzen Knopf; darunter die übrigen Angebote als Liste ohne Karten,
 /// Zustand als Punkt + Wort (angenommen = Limette, gesendet = Schwarz, Entwurf = Grau, abgelehnt = Rot, abgerechnet = Haken).
 struct OfferListView: View {
     @Environment(BillingStore.self) private var store
@@ -282,15 +305,22 @@ struct OfferListView: View {
         NavigationStack(path: $navigator.offerPath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    PageHeader(title: T("tab.offers")).padding(.top, 8)
                     if store.offers.isEmpty {
                         emptyState
                     } else {
-                        if search.isEmpty, let featured {
+                        let featured = search.isEmpty ? self.featured : nil
+                        // Das Angebot in der Karte steht nicht noch einmal in der Liste.
+                        let visible = self.visible.filter { $0.id != featured?.id }
+                        SearchBox(prompt: T("invoices.search"), text: $search).padding(.top, 8)
+                        if let featured {
                             featuredCard(featured)
-                                .padding(.top, 8)
+                                .padding(.top, 20)
                         }
-                        GroupTitle(title: T("offers.all"), trailing: "\(visible.count)")
-                        if visible.isEmpty {
+                        if featured == nil || !visible.isEmpty {
+                            GroupTitle(title: featured == nil ? T("offers.all") : T("offers.others"), trailing: "\(visible.count)")
+                        }
+                        if visible.isEmpty, featured == nil {
                             Text(T("offers.none"))
                                 .font(.subheadline)
                                 .foregroundStyle(Palette.muted)
@@ -307,9 +337,10 @@ struct OfferListView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 32)
             }
+            .scrollDismissesKeyboard(.immediately)
             .background(Palette.canvas.ignoresSafeArea())
-            .searchable(text: $search, prompt: T("invoices.search"))
             .navigationTitle(T("tab.offers"))
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: DocRoute.self) { route in
                 DocumentEditorView(documentID: route.id)
             }
@@ -344,63 +375,43 @@ struct OfferListView: View {
     }
 
     private func featuredCard(_ doc: BillingDocument) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(Palette.ink)
-                    Text(subject(doc))
-                        .font(.subheadline)
-                        .foregroundStyle(Palette.muted)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text(doc.totals.grossCents.euro)
-                        .font(.title3.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink)
-                    StatusDotLabel(doc: doc, isBilled: false)
-                }
-            }
-            Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 14)
-            VStack(alignment: .leading, spacing: 10) {
-                let items = doc.items.filter { !$0.isSuggestion }
-                ForEach(items.prefix(3)) { item in
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(item.title.isEmpty ? T("item.untitled") : item.title).lineLimit(1)
+        VStack(alignment: .leading, spacing: 16) {
+            NavigationLink(value: DocRoute(id: doc.id)) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        featuredName(doc)
                         Spacer(minLength: 8)
-                        Text(item.netCents.euro).monospacedDigit()
+                        featuredAmount(doc)
                     }
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.muted)
+                    VStack(alignment: .leading, spacing: 4) {
+                        featuredName(doc)
+                        featuredAmount(doc)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if items.count > 3 {
-                    Text("+ \(items.count - 3)").font(.subheadline).foregroundStyle(Palette.faint)
-                }
-            }
-            Button {
-                if let invoice = store.convertToInvoice(doc.id) { navigator.open(invoice) }
-            } label: {
-                Text(T("offer.convert"))
-            }
-            .buttonStyle(InkPillStyle())
-            .padding(.top, 18)
-            Button {
-                if let invoice = store.partialInvoice(from: doc.id, basisPoints: DepositSetting.basisPoints) { navigator.open(invoice) }
-            } label: {
-                Text(T("offer.partialFirstN", DepositSetting.percent))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Palette.ink)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.top, 4)
+            Button(T("offer.convert")) {
+                if let invoice = store.convertToInvoice(doc.id) { navigator.open(invoice) }
+            }
+            .buttonStyle(InkPillStyle())
         }
         .softCard()
-        .contentShape(Rectangle())
-        .onTapGesture { navigator.offerPath.append(DocRoute(id: doc.id)) }
+    }
+
+    private func featuredName(_ doc: BillingDocument) -> some View {
+        Text(doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(Palette.ink)
+    }
+
+    private func featuredAmount(_ doc: BillingDocument) -> some View {
+        Text(doc.totals.grossCents.euro)
+            .font(.title3.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(Palette.ink)
+            .fixedSize()
     }
 
     private func offerRow(_ doc: BillingDocument, isLast: Bool) -> some View {

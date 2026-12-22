@@ -37,7 +37,7 @@ auch Kleinunternehmer nach § 19 UStG. Leitbild: Invoice Simple (`LEITBILD.md`),
 ## Offene Punkte (Niels)
 - Name „Handfest“ ist ein Arbeitsname: vor dem Start im App Store prüfen, ob er frei ist.
 - Datenschutz- und Hilfeseite (`docs/handfest/`) am 17.12. auf Metriva umgeschrieben; Name, Anschrift und Support-Adresse trägt der Inhaber ein. Abo-Preise in App Store Connect.
-- XRechnung einmal mit dem offiziellen KoSIT-Prüfer prüfen (braucht Mac-Lauf oder Zugang zu github.com/itplr-kosit).
+- XRechnung: läuft bei jedem Testlauf gegen das KoSIT-Regelwerk (`ergebnisse/xrechnung/PRUEFUNG.md`, 22.12.).
 
 ## Datenblatt (Stand 14.12.2026, Zweig claude/handfest-erechnung)
 

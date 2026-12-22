@@ -20,7 +20,17 @@ enum AppRecipe {
         static let line = dyn(0xE8EAEE, 0x2B2D32)
         static let muted = dyn(0x6B7280, 0x9CA3AF)
         static let faint = dyn(0xA1A7B0, 0x6B7280)
-        static let alert = dyn(0xD93D42, 0xF87171)
+        static let alert = dyn(0xD93A34, 0xF87171)
+        /// Obere Linie fester Bereiche (Menüleiste, Summenleiste).
+        static let edge = dyn(0xE1E6EA, 0x2B2D32)
+        /// Fläche des Suchfelds.
+        static let field = dyn(0xEAECF0, 0x1F2125)
+        /// Zollstock-Grün (Strich unter der Summe) und „noch im Zahlungsziel“ auf der Mengenleiste.
+        static let ruler = dyn(0x8FD400, 0x8FD400)
+        static let inTarget = dyn(0x101418, 0xF3F4F6)
+        /// Erledigt (Pflichtangaben vollständig, bezahlt).
+        static let ok = dyn(0x3E7D00, 0xA3E635)
+        static let stamp = dyn(0x4B5563, 0x9CA3AF)
         static let alertSoft = dyn(0xFCEDED, 0x3A1C1D)
         static let limeSoft = dyn(0xEFF9DD, 0x22301A)
         static let limeInk = dyn(0x3F6212, 0xBEF264)
@@ -40,7 +50,7 @@ enum AppRecipe {
 
     static let theme = Theme(
         accent: ink,  // Projektstandard 23:25: weiß/kühles Grau, feine Karten, SF Pro, schwarze Pillenknöpfe, Akzent Limette
-        accentSecondary: lime,
+        accentSecondary: ink,  // kein Farbverlauf im Symbol von Bezahlseite und Fragebogen
         onAccent: onInk,
         fontDesign: .default,
         cornerRadius: 20,
@@ -71,7 +81,8 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "handfest.premium.yearly",
             monthlyID: "handfest.premium.monthly",
-            trialDays: 7
+            trialDays: 7,
+            sampleYearlyPrice: 134.99, sampleMonthlyPrice: 12.99  // geplante Preise, nur für Bildschirmfotos (STORE.md)
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/handfest/privacy.html")!,
@@ -80,7 +91,9 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        // Sagt vor dem Löschen genau, was die App speichert.
+        texts: ["settings.delete.message": T("delete.message")]
     )
 
     static let paywall = PaywallContent(
@@ -169,12 +182,13 @@ enum AppRecipe {
         ]
     }
 
-    /// Antworten des Fragebogens in die Firmendaten übernehmen (Kleinunternehmer nur bei klarem Ja).
+    /// Antworten des Fragebogens in die Firmendaten übernehmen: Kleinunternehmer nur bei klarem Ja; wer nur für Firmen
+    /// arbeitet, bekommt die XRechnung bei neuen Rechnungen gleich dazu (abschaltbar unter „Mehr“).
     @MainActor
     static func apply(_ answers: OnboardingAnswers, to store: BillingStore) {
-        guard answers["smallBusiness"] == "yes", !store.company.isSmallBusiness else { return }
         var company = store.company
-        company.isSmallBusiness = true
-        store.saveCompany(company)
+        if answers["smallBusiness"] == "yes" { company.isSmallBusiness = true }
+        if answers["clients"] == "business" { company.prefersEInvoice = true }
+        if company != store.company { store.saveCompany(company) }
     }
 }

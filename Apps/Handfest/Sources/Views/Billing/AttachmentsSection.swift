@@ -6,7 +6,7 @@ import PencilKit
 /// Beides erscheint im PDF als Anhang; die Bilder bleiben als Dateien auf dem Gerät.
 struct AttachmentsSection: View {
     @Binding var doc: BillingDocument
-    @Environment(\.theme) private var theme
+    @Environment(BillingStore.self) private var store
     @State private var picked: [PhotosPickerItem] = []
     @State private var showSignature = false
     @State private var signatureVersion = 0
@@ -91,7 +91,8 @@ struct AttachmentsSection: View {
     }
 
     private func remove(_ name: String) {
-        ImageStore.delete(name)
+        // Angebot und Rechnung teilen sich Fotos: Die Datei bleibt, solange ein anderes Dokument sie zeigt.
+        if !store.documents.contains(where: { $0.id != doc.id && $0.photoFileNames.contains(name) }) { ImageStore.delete(name) }
         doc.photoFileNames.removeAll { $0 == name }
     }
 }

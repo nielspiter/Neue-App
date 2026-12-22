@@ -10,7 +10,15 @@ enum CSVExport {
             .sorted { ($0.issueDate, $0.number) < ($1.issueDate, $1.number) }
             .map { doc -> [String] in
                 let t = doc.totals
-                let paid = doc.payments.reduce(0) { $0 + $1.amountCents } + doc.prepaidCents
+                // Schlussrechnung: nur der Rest nach Abzug der Abschläge, denn die stehen schon in eigenen Zeilen.
+                // Stornorechnung: mit Minus, damit sich Original und Storno in der Summe aufheben.
+                let isStorno = doc.cancelsNumber != nil
+                let sign = isStorno ? -1 : 1
+                let split = doc.deductions != nil
+                let net = sign * (split ? doc.remainder.reduce(0) { $0 + $1.netCents } : t.taxBasisCents)
+                let tax = sign * (split ? doc.remainder.reduce(0) { $0 + $1.taxCents } : t.taxCents)
+                let paid = isStorno ? 0 : doc.paidCents + (split ? 0 : doc.prepaidCents)
+                let open = isStorno || doc.cancelledByNumber != nil ? 0 : t.dueCents
                 return [
                     doc.number,
                     DocumentPDF.title(doc),
@@ -19,11 +27,11 @@ enum CSVExport {
                     doc.dueDate.map(XRechnungCII.germanDate) ?? "",
                     doc.customer.name,
                     doc.customer.vatID,
-                    Money.germanText(t.taxBasisCents),
-                    Money.germanText(t.taxCents),
-                    Money.germanText(t.grossCents),
+                    Money.germanText(net),
+                    Money.germanText(tax),
+                    Money.germanText(net + tax),
                     Money.germanText(paid),
-                    Money.germanText(t.dueCents),
+                    Money.germanText(open),
                     DocumentStatus.of(doc).title,
                     doc.sentAt.map(XRechnungCII.germanDate) ?? "",
                     doc.payments.map(\.date).max().map(XRechnungCII.germanDate) ?? ""
@@ -40,8 +48,7 @@ enum CSVExport {
     }
 
     static func write(_ csv: String, year: Int) -> URL? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Rechnungen_\(year).csv")
-        return (try? Data(csv.utf8).write(to: url)) != nil ? url : nil
+        SharedFiles.write(Data(csv.utf8), name: "Rechnungen_\(year).csv", folder: "csv")
     }
 
     /// Jahre, in denen es Rechnungen gibt (neueste zuerst).

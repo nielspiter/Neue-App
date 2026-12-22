@@ -2,27 +2,33 @@ import SwiftUI
 import PDFKit
 import PhotoCore
 
-/// Rechnung oder Angebot schreiben (Schlussfassung v2, s2): oben Nummer und „Vorschau“, Kundenkarte mit Leistung und
-/// Zahlungsziel, Positionen als Liste ohne Karte, „+ Position hinzufügen“ als Zeile, „Positionen aus Foto vorschlagen“
-/// als hellgrüner Knopf, Summen ohne Karte mit großer leichter Zahl, unten ein schwarzer Knopf „Weiter zum Senden“.
-/// Seltene Angaben (Nummer, Daten, Rabatt, Notiz, Fotos, Zahlungen) liegen eine Ebene tiefer. Änderungen werden sofort gesichert.
+/// Rechnung oder Angebot schreiben, direkt auf dem Blatt (Prüfbericht D1, D2): Briefkopf des Betriebs, Anschrift des
+/// Kunden, Angaben, Positionen und Summe stehen dort, wo sie auch im PDF stehen; jede Stelle ist antippbar und das Blatt
+/// wächst mit jeder Position. Unten fest: Summe und EIN Hauptknopf. Seltenes (Fotos, Zahlungen) liegt unter dem Blatt.
+/// Änderungen werden sofort gesichert. Ausgestellte Rechnungen sind gesperrt: ansehen, bezahlen, kopieren, stornieren.
 struct DocumentEditorView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.shellClearance) private var shellClearance
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let documentID: UUID
+
+    private enum Panel: String, Identifiable {
+        case customer, articles, details, note, attachments, payments, preview, company
+        var id: String { rawValue }
+    }
 
     @State private var doc: BillingDocument?
     @State private var editingItem: LineItem?
-    @State private var showCustomerPicker = false
-    @State private var showArticles = false
+    @State private var panel: Panel?
     @State private var showScan = false
-    @State private var showPreview = false
     @State private var showSend = false
-    @State private var showDetails = false
     @State private var confirmDelete = false
     @State private var confirmCancel = false
+    @State private var blockedByFinal: BillingDocument?
+    /// 0 = „Angebot“, 1 = zu „Rechnung“ umgeklappt.
+    @State private var stampFlip: Double = 0
+    @State private var isConverting = false
 
     var body: some View {
         Group {
@@ -35,83 +41,82 @@ struct DocumentEditorView: View {
         .onAppear {
             // Immer frisch laden: „Senden“ oder „Umwandeln“ ändern das Dokument im Speicher.
             doc = store.document(documentID)
-            // Bildschirmfotos: `-shotOpen send` öffnet gleich „Senden“.
-            if UserDefaults.standard.string(forKey: "shotOpen") == "send", doc?.kind.isInvoice == true { showSend = true }
+            stampFlip = 0
+            isConverting = false
+            // Bildschirmfotos: `-shotOpen send` öffnet gleich „Senden“, `pdf` die Vorschau.
+            switch ScreenshotSupport.shotOpen {
+            case "send", "sendMissing", "sendStorno": if doc?.kind.isInvoice == true { showSend = true }
+            case "pdf", "pdfFinal", "pdfStorno": panel = .preview
+            default: break
+            }
         }
         .onChange(of: doc) { _, new in
             guard let new, new != store.document(documentID) else { return }
             store.save(new)
         }
         .onDisappear {
-            // Ein nie ausgefülltes neues Dokument nicht als leere Leiche liegen lassen.
-            if !showSend, !showScan, !showDetails, let doc, doc.items.isEmpty, doc.customer.name.isEmpty, doc.sentAt == nil {
+            // Ein nie ausgefülltes neues Dokument nicht als leere Leiche liegen lassen – aber nur, wenn die Seite
+            // wirklich verlassen wurde (nicht, wenn nur „Senden“ oder die Kamera darüber liegt).
+            let isStillOpen = (navigator.invoicePath + navigator.offerPath).contains(DocRoute(id: documentID))
+            if !isStillOpen, let doc, doc.items.isEmpty, doc.customer.name.isEmpty, doc.sentAt == nil {
                 store.delete(doc.id)
             }
         }
     }
 
+    private func reload() { doc = store.document(documentID) }
+
     private func editor(_ doc: Binding<BillingDocument>) -> some View {
         let value = doc.wrappedValue
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if value.kind == .offer { offerActions(value).padding(.bottom, 16) }
-                // Abgleich mit 46 Videos: Zahlung mit einem Tipp oben statt unten in „Zahlungen“ (wie beim Leitbild).
-                if value.kind.isInvoice, value.sentAt != nil, value.totals.dueCents > 0 {
-                    Button(T("pay.full")) {
-                        store.markPaid(value.id)
-                        self.doc = store.document(value.id)
-                    }
-                    .buttonStyle(OutlinePillStyle())
-                    .padding(.bottom, 16)
-                }
-                customerCard(doc)
-                itemsBlock(doc)
-                photoButton
-                    .padding(.top, 22)
-                totalsBlock(value)
-                    .padding(.top, 24)
-                moreBlock(doc)
-                    .padding(.top, 20)
+                notices(value)
+                PaperSheet(
+                    doc: value, company: store.issuer(for: value), stamp: stamp(value), stampFlip: stampFlip,
+                    actions: value.isLocked ? nil : PaperSheet.Actions(
+                        company: { panel = .company },
+                        customer: { panel = .customer },
+                        details: { panel = .details },
+                        item: { editingItem = $0 },
+                        acceptItem: { id in
+                            if let index = doc.wrappedValue.items.firstIndex(where: { $0.id == id }) {
+                                doc.wrappedValue.items[index].isSuggestion = false
+                            }
+                        },
+                        acceptAll: { for i in doc.wrappedValue.items.indices { doc.wrappedValue.items[i].isSuggestion = false } },
+                        deleteItem: { id in withAnimation { doc.wrappedValue.items.removeAll { $0.id == id } } },
+                        newItem: {
+                            editingItem = LineItem(title: "", unitPriceCents: 0,
+                                                   tax: store.company.isSmallBusiness ? .smallBusiness : .full)
+                        },
+                        articles: { panel = .articles },
+                        photo: { showScan = true },
+                        note: { panel = .note }
+                    )
+                )
+                belowSheet(value)
+                    .padding(.top, 16)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
         .background(Palette.canvas.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom) {
-            Button(T("editor.toSend")) { showSend = true }
-                .buttonStyle(InkPillStyle())
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 8 + shellClearance)
-                .background(Palette.canvas.opacity(0.96).ignoresSafeArea())
-        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar(value) }
         .navigationTitle(value.number)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                Button(T("editor.preview")) { showPreview = true }
+                Button(T("editor.preview")) { panel = .preview }
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Palette.ink)
-                Menu {
-                    Button(T("editor.duplicate"), systemImage: "plus.square.on.square") {
-                        if let copy = store.duplicate(value.id) { navigator.open(copy) }
-                    }
-                    if value.kind.isInvoice, value.sentAt != nil, value.cancelledByNumber == nil, value.cancelsNumber == nil {
-                        Button(T("editor.cancelInvoice"), systemImage: "arrow.uturn.backward") { confirmCancel = true }
-                    }
-                    Button(T("editor.delete"), systemImage: "trash", role: .destructive) { confirmDelete = true }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .foregroundStyle(Palette.ink)
-                        .accessibilityLabel(T("editor.more"))
-                }
+                menu(value)
             }
         }
         .confirmationDialog(T("editor.cancelInvoice.confirm"), isPresented: $confirmCancel, titleVisibility: .visible) {
             Button(T("editor.cancelInvoice"), role: .destructive) {
                 if let storno = store.cancel(value.id) {
-                    self.doc = store.document(value.id)
+                    reload()
                     navigator.open(storno)
                 }
             }
@@ -120,17 +125,27 @@ struct DocumentEditorView: View {
         }
         .confirmationDialog(T("editor.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("editor.delete"), role: .destructive) {
-                store.delete(value.id)
-                self.doc = nil
-                dismiss()
+                if store.delete(value.id) {
+                    self.doc = nil
+                    dismiss()
+                }
             }
+        }
+        .alert(T("cancel.blocked.title"), isPresented: Binding(get: { blockedByFinal != nil }, set: { if !$0 { blockedByFinal = nil } }),
+               presenting: blockedByFinal) { final in
+            Button(T("cancel.blocked.open", final.number)) { navigator.open(final) }
+            Button(T("common.close"), role: .cancel) {}
+        } message: { final in
+            Text(T("cancel.blocked.message", final.number))
         }
         .sheet(item: $editingItem) { item in
             LineItemEditor(item: item, isSmallBusiness: store.company.isSmallBusiness) { updated, remember in
-                if let index = doc.wrappedValue.items.firstIndex(where: { $0.id == updated.id }) {
-                    doc.wrappedValue.items[index] = updated
-                } else {
-                    doc.wrappedValue.items.append(updated)
+                withAnimation(reduceMotion ? nil : .snappy) {
+                    if let index = doc.wrappedValue.items.firstIndex(where: { $0.id == updated.id }) {
+                        doc.wrappedValue.items[index] = updated
+                    } else {
+                        doc.wrappedValue.items.append(updated)
+                    }
                 }
                 if remember {
                     var saved = updated
@@ -140,23 +155,7 @@ struct DocumentEditorView: View {
                 }
             }
         }
-        .sheet(isPresented: $showCustomerPicker) {
-            CustomerPicker { party in doc.wrappedValue.customer = party }
-        }
-        .sheet(isPresented: $showArticles) {
-            ArticlePicker { item in
-                var copy = item
-                copy.id = UUID()
-                if store.company.isSmallBusiness { copy.tax = .smallBusiness }
-                doc.wrappedValue.items.append(copy)
-            }
-        }
-        .sheet(isPresented: $showPreview) {
-            PDFPreviewSheet(doc: value, company: store.issuer(for: value))
-        }
-        .sheet(isPresented: $showDetails) {
-            DocumentDetailsSheet(doc: doc)
-        }
+        .sheet(item: $panel) { panelView($0, doc) }
         .navigationDestination(isPresented: $showSend) {
             SendView(documentID: value.id)
         }
@@ -182,287 +181,287 @@ struct DocumentEditorView: View {
         }
     }
 
-    // MARK: Abschnitte
-
-    /// Angebot: Umwandeln als Hauptknopf, Abschlag und Duplizieren als Textwege, Antwort des Kunden als Menü.
-    private func offerActions(_ offer: BillingDocument) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Button(T("offer.convert")) {
-                if let invoice = store.convertToInvoice(offer.id) {
-                    self.doc = store.document(offer.id)
-                    navigator.open(invoice)
-                }
+    @ViewBuilder
+    private func panelView(_ panel: Panel, _ doc: Binding<BillingDocument>) -> some View {
+        switch panel {
+        case .customer:
+            CustomerPicker(current: doc.wrappedValue.customer) { party in doc.wrappedValue.customer = party }
+        case .articles:
+            ArticlePicker { item in
+                var copy = item
+                copy.id = UUID()
+                if store.company.isSmallBusiness { copy.tax = .smallBusiness }
+                doc.wrappedValue.items.append(copy)
             }
-            .buttonStyle(InkPillStyle())
-            .disabled(offer.items.filter { !$0.isSuggestion }.isEmpty)
-            HStack {
-                Button(T("offer.partialFirstN", DepositSetting.percent)) {
-                    if let invoice = store.partialInvoice(from: offer.id, basisPoints: DepositSetting.basisPoints) {
-                        self.doc = store.document(offer.id)
-                        navigator.open(invoice)
-                    }
+        case .details:
+            DocumentDetailsSheet(doc: doc)
+        case .note:
+            NoteSheet(doc: doc, missing: TaxNote.missing(in: doc.wrappedValue, company: store.issuer(for: doc.wrappedValue)))
+        case .attachments:
+            PanelSheet(title: T("attach.title")) { Form { AttachmentsSection(doc: doc) } }
+        case .payments:
+            NavigationStack { PaymentsView(doc: doc).modifier(DoneButton()) }
+        case .preview:
+            PDFPreviewSheet(doc: doc.wrappedValue, company: store.issuer(for: doc.wrappedValue))
+        case .company:
+            NavigationStack { CompanyForm().modifier(DoneButton()) }
+        }
+    }
+
+    // MARK: Kopfleiste
+
+    private func menu(_ value: BillingDocument) -> some View {
+        Menu {
+            if primary(value) != .send {
+                Button(value.sentAt == nil ? T("editor.toSend") : T("editor.sendAgain"), systemImage: "paperplane") { showSend = true }
+            }
+            if value.kind == .offer {
+                let billed = store.finalInvoice(for: value.id)
+                if billed == nil, primary(value) != .convert {
+                    Button(T("offer.convert"), systemImage: "doc.on.doc") { convert(value) }
+                        .disabled(value.items.allSatisfy(\.isSuggestion))
                 }
-                .disabled(offer.totals.grossCents <= 0)
-                Spacer()
+                if billed == nil {
+                    Button(T("offer.partialFirstN", DepositSetting.percent), systemImage: "percent") {
+                        if let invoice = store.partialInvoice(from: value.id, basisPoints: DepositSetting.basisPoints) {
+                            reload()
+                            navigator.open(invoice)
+                        }
+                    }
+                    .disabled(value.totals.grossCents <= 0)
+                }
                 Picker(T("offer.decision"), selection: Binding(
-                    get: { offer.decision?.rawValue ?? "open" },
-                    set: { store.setDecision(OfferDecision(rawValue: $0), for: offer.id); self.doc = store.document(offer.id) }
+                    get: { value.decision?.rawValue ?? "open" },
+                    set: { store.setDecision(OfferDecision(rawValue: $0), for: value.id); reload() }
                 )) {
                     Text(T("ofilter.open")).tag("open")
                     Text(T("ofilter.accepted")).tag("accepted")
                     Text(T("ofilter.declined")).tag("declined")
                 }
                 .pickerStyle(.menu)
-                .tint(Palette.ink)
             }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Palette.ink)
-            .buttonStyle(.plain)
-            .frame(minHeight: 44)
-            Text(T("offer.convert.footer"))
-                .font(.footnote)
-                .foregroundStyle(Palette.muted)
+            if canBePaid(value), primary(value) != .paid {
+                Button(T("pay.full"), systemImage: "checkmark.circle") { store.markPaid(value.id); reload() }
+            }
+            Button(value.isLocked ? T("editor.copyAsNew") : T("editor.duplicate"), systemImage: "plus.square.on.square") {
+                if let copy = store.duplicate(value.id) { navigator.open(copy) }
+            }
+            if value.kind.isInvoice, value.sentAt != nil, value.cancelledByNumber == nil, value.cancelsNumber == nil {
+                Button(T("editor.cancelInvoice"), systemImage: "arrow.uturn.backward") {
+                    blockedByFinal = store.finalInvoiceBlockingCancel(of: value.id)
+                    if blockedByFinal == nil { confirmCancel = true }
+                }
+            }
+            // Ausgestellte Rechnungen lassen sich nicht löschen, nur stornieren (Prüfbericht P4).
+            if !value.isLocked {
+                Button(T("editor.delete"), systemImage: "trash", role: .destructive) { confirmDelete = true }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .foregroundStyle(Palette.ink)
+                .accessibilityLabel(T("editor.more"))
         }
     }
 
-    /// Kundenkarte: Name und Anschrift, darunter zwei Angaben (Leistung, Zahlbar in / Gültig bis).
-    private func customerCard(_ doc: Binding<BillingDocument>) -> some View {
-        let d = doc.wrappedValue
-        let address = DocumentPDF.lines(d.customer).components(separatedBy: "\n").dropFirst().joined(separator: ", ")
-        let locale = LanguageSettings.shared.locale
-        let short = Date.FormatStyle.dateTime.day().month(.abbreviated).locale(locale)
-        return VStack(alignment: .leading, spacing: 0) {
-            Button { showCustomerPicker = true } label: {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(d.customer.name.isEmpty ? T("editor.customer.choose") : d.customer.name)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.leading)
-                    if !address.isEmpty {
-                        Text(address).font(.subheadline).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("editor.customer"))
-            Button { showDetails = true } label: {
-                HStack(alignment: .top, spacing: 36) {
-                    if d.kind.isInvoice {
-                        fact(T("editor.service"), (d.serviceDate ?? d.issueDate).formatted(short))
-                    } else {
-                        fact(T("editor.date"), d.issueDate.formatted(short))
-                    }
-                    if d.kind.isInvoice {
-                        fact(T("editor.payableIn"), paymentDaysText(d))
-                    } else if let due = d.dueDate {
-                        fact(T("editor.validUntil"), due.formatted(short))
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.top, 16)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("editor.details"))
+    // MARK: Hinweise über dem Blatt
+
+    @ViewBuilder
+    private func notices(_ value: BillingDocument) -> some View {
+        if value.isLocked {
+            NoticeLine(symbol: "lock", text: lockText(value))
         }
-        .softCard()
-    }
-
-    private func fact(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.subheadline).foregroundStyle(Palette.muted)
-            Text(value).font(.body).foregroundStyle(Palette.ink)
+        let open = value.sentAt == nil ? store.openDeductions(of: value) : []
+        if !open.isEmpty {
+            NoticeLine(symbol: "exclamationmark.circle", text: T("final.openDeduction", open.map(\.number).joined(separator: ", ")))
         }
-        .accessibilityElement(children: .combine)
     }
 
-    private func paymentDaysText(_ d: BillingDocument) -> String {
-        guard let due = d.dueDate else { return "–" }
-        let cal = Calendar.current
-        let days = cal.dateComponents([.day], from: cal.startOfDay(for: d.issueDate), to: cal.startOfDay(for: due)).day ?? 0
-        return days <= 0 ? T("editor.payableNow") : T("editor.payableDays", days)
+    private func lockText(_ value: BillingDocument) -> String {
+        if let original = value.cancelsNumber { return T("lock.storno", original) }
+        if let storno = value.cancelledByNumber { return T("lock.cancelled", storno) }
+        let date = (value.sentAt ?? value.issueDate).formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))
+        return T("lock.sent", date)
     }
 
-    private func itemsBlock(_ doc: Binding<BillingDocument>) -> some View {
-        let items = doc.wrappedValue.items
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("editor.items"))
-                    .font(.headline)
-                    .foregroundStyle(Palette.ink)
-                Spacer()
-                if items.contains(where: \.isSuggestion) {
-                    Button {
-                        for i in doc.wrappedValue.items.indices { doc.wrappedValue.items[i].isSuggestion = false }
-                    } label: {
-                        // Tippfläche 44 pt hoch, ohne die Zeile höher zu machen.
-                        Text(T("item.acceptAll"))
-                            .padding(.vertical, 12)
-                            .contentShape(Rectangle())
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Palette.limeInk)
-                    .padding(.vertical, -12)
-                }
+    private func stamp(_ value: BillingDocument) -> PaperStamp.Kind? {
+        if value.kind == .offer { return .offer }
+        if value.cancelledByNumber != nil { return .cancelled }
+        if value.cancelsNumber != nil { return nil }
+        if DocumentStatus.of(value) == .paid { return .paid }
+        // Aus einem Angebot entstanden und noch nicht gesendet: Der umgeklappte Stempel bleibt stehen.
+        return value.convertedFrom != nil && value.sentAt == nil && value.kind != .partialInvoice ? .invoice : nil
+    }
+
+    // MARK: Unter dem Blatt
+
+    private func belowSheet(_ value: BillingDocument) -> some View {
+        let attached = value.photoFileNames.count + (value.hasSignature ? 1 : 0)
+        return VStack(spacing: 0) {
+            if !value.isLocked {
+                row(T("attach.title"), detail: attached == 0 ? "" : "\(attached)") { panel = .attachments }
             }
-            .padding(.top, 28)
-            .padding(.bottom, 4)
-            ForEach(items) { item in
-                Button { editingItem = item } label: {
-                    VStack(spacing: 0) {
-                        LineItemRow(item: item, isSmallBusiness: store.company.isSmallBusiness)
-                            .padding(.vertical, 12)
-                        Rectangle().fill(Palette.line).frame(height: 1)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .contextMenu {
-                    if item.isSuggestion {
-                        Button(T("item.accept"), systemImage: "checkmark") { accept(item.id, in: doc) }
-                    }
-                    Button(T("editor.delete"), systemImage: "trash", role: .destructive) {
-                        doc.wrappedValue.items.removeAll { $0.id == item.id }
-                    }
-                }
+            if value.kind.isInvoice, value.cancelsNumber == nil, value.cancelledByNumber == nil {
+                row(T("pay.title"), detail: value.payments.isEmpty ? "" : value.paidCents.euro) { panel = .payments }
             }
-            if items.contains(where: \.isSuggestion) {
-                Text(T("item.suggestion.footer"))
+            if value.kind == .offer {
+                Text(T("offer.convert.footer"))
                     .font(.footnote)
                     .foregroundStyle(Palette.muted)
-                    .padding(.top, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 12)
             }
-            // „+ Position hinzufügen“ als Zeile, Artikel als leiser zweiter Weg rechts.
-            HStack(alignment: .firstTextBaseline) {
-                Button {
-                    editingItem = LineItem(title: "", unitPriceCents: 0,
-                                           tax: store.company.isSmallBusiness ? .smallBusiness : .full)
-                } label: {
-                    Text("+ " + T("item.addLong"))
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Palette.ink)
-                }
-                Spacer(minLength: 8)
-                Button(T("item.orArticles")) { showArticles = true }
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.muted)
-            }
-            .buttonStyle(.plain)
-            .frame(minHeight: 48)
         }
+        .padding(.horizontal, 4)
     }
 
-    private var photoButton: some View {
-        Button { showScan = true } label: {
-            Label(T("item.photoSuggest"), systemImage: "camera")
-        }
-        .buttonStyle(LimeSoftStyle())
-    }
-
-    /// Summen ohne Karte: kleine graue Zeilen, darunter „Gesamt“ mit großer leichter Zahl.
-    private func totalsBlock(_ doc: BillingDocument) -> some View {
-        let totals = doc.totals
-        let small = store.company.isSmallBusiness
-        return VStack(alignment: .leading, spacing: 6) {
-            if totals.allowanceCents != 0 {
-                quietRow(T("sum.netAfterDiscount", String(doc.discountBasisPoints / 100)), totals.lineNetCents - totals.allowanceCents)
-            } else {
-                quietRow(T("sum.net"), totals.lineNetCents)
-            }
-            if small {
-                Text(T("sum.smallBusiness")).font(.footnote).foregroundStyle(Palette.muted)
-            } else {
-                ForEach(totals.breakdown.filter { $0.rate.category == .standard }, id: \.rate) { part in
-                    quietRow(T("sum.vat.short", part.rate.percentText), part.taxCents)
+    private func row(_ title: String, detail: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 0) {
+                HStack {
+                    Text(title).foregroundStyle(Palette.ink)
+                    Spacer()
+                    Text(detail).font(.subheadline).foregroundStyle(Palette.muted).monospacedDigit()
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                        .accessibilityHidden(true)
                 }
-                if totals.breakdown.contains(where: { $0.rate.category == .reverseCharge }) {
-                    Text(T("sum.reverseCharge")).font(.footnote).foregroundStyle(Palette.muted)
-                }
+                .padding(.vertical, 14)
+                Rectangle().fill(Palette.line).frame(height: 1)
             }
-            if totals.prepaidCents != 0 {
-                quietRow(T("sum.paid"), -totals.prepaidCents)
-            }
-            HStack(alignment: .lastTextBaseline) {
-                Text(totals.prepaidCents != 0 ? T("sum.due") : T("sum.total"))
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(Palette.ink)
-                Spacer(minLength: 8)
-                BigAmount(text: (totals.prepaidCents != 0 ? totals.dueCents : totals.grossCents).euro, size: 40)
-            }
-            .padding(.top, 10)
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    private func quietRow(_ title: String, _ cents: Int) -> some View {
-        HStack {
-            Text(title)
-            Spacer()
-            Text(cents.euro).monospacedDigit()
-        }
-        .font(.subheadline)
-        .foregroundStyle(Palette.muted)
-    }
-
-    /// Seltene Angaben eine Ebene tiefer, als leise Liste ohne Karte.
-    private func moreBlock(_ doc: Binding<BillingDocument>) -> some View {
-        let d = doc.wrappedValue
-        return VStack(spacing: 0) {
-            Rectangle().fill(Palette.line).frame(height: 1)
-            Button { showDetails = true } label: {
-                moreRow(T("editor.details"), detail: d.discountBasisPoints > 0 ? T("editor.discount.value", d.discountBasisPoints / 100) : "")
-            }
-            NavigationLink {
-                Form {
-                    Section(T("editor.note")) {
-                        TextField(T("editor.note.placeholder"), text: doc.note, axis: .vertical)
-                            .lineLimit(3...10)
-                    }
-                }
-                .navigationTitle(T("editor.note"))
-                .navigationBarTitleDisplayMode(.inline)
-            } label: {
-                moreRow(T("editor.note"), detail: d.note.isEmpty ? "" : "✓")
-            }
-            NavigationLink {
-                Form { AttachmentsSection(doc: doc) }
-                    .navigationTitle(T("attach.title"))
-                    .navigationBarTitleDisplayMode(.inline)
-            } label: {
-                moreRow(T("attach.title"), detail: d.photoFileNames.isEmpty && !d.hasSignature
-                        ? "" : "\(d.photoFileNames.count + (d.hasSignature ? 1 : 0))")
-            }
-            if d.kind.isInvoice {
-                NavigationLink {
-                    PaymentsView(doc: doc)
-                } label: {
-                    moreRow(T("pay.title"), detail: d.payments.isEmpty ? "" : d.totals.prepaidCents.euro)
-                }
-            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
-    private func moreRow(_ title: String, detail: String) -> some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text(title).foregroundStyle(Palette.ink)
-                Spacer()
-                Text(detail).font(.subheadline).foregroundStyle(Palette.muted).monospacedDigit()
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
-                    .accessibilityHidden(true)
-            }
-            .padding(.vertical, 14)
-            Rectangle().fill(Palette.line).frame(height: 1)
-        }
-        .contentShape(Rectangle())
+    // MARK: Unterer Bereich: Summe und ein Hauptknopf
+
+    private enum Primary { case send, convert, openInvoice, remind, paid, sendAgain }
+
+    private func canBePaid(_ value: BillingDocument) -> Bool {
+        value.kind.isInvoice && value.sentAt != nil && value.totals.dueCents > 0
+            && value.cancelledByNumber == nil && value.cancelsNumber == nil
     }
 
-    private func accept(_ id: UUID, in doc: Binding<BillingDocument>) {
-        if let index = doc.wrappedValue.items.firstIndex(where: { $0.id == id }) {
-            doc.wrappedValue.items[index].isSuggestion = false
+    private func primary(_ value: BillingDocument) -> Primary {
+        if value.kind == .offer {
+            if store.finalInvoice(for: value.id) != nil { return .openInvoice }
+            // Gesendet oder angenommen: jetzt ist das Umwandeln dran; ein Entwurf wird erst gesendet.
+            return value.decision == .accepted || (value.decision == nil && value.sentAt != nil) ? .convert : .send
+        }
+        if canBePaid(value) { return DocumentStatus.of(value) == .overdue ? .remind : .paid }
+        return value.sentAt == nil && value.cancelledByNumber == nil ? .send : .sendAgain
+    }
+
+    private func bottomBar(_ value: BillingDocument) -> some View {
+        let sums = DocumentSums(value, isSmallBusiness: store.issuer(for: value).isSmallBusiness)
+        let isPartOfTotal = value.totals.dueCents != value.totals.grossCents
+        return ActionBar {
+            SumAndButton(title: isPartOfTotal || value.cancelsNumber != nil ? sums.total.title : T("sum.total"), amount: sums.total.cents.euro) {
+                switch primary(value) {
+                case .send:
+                    Button(T("editor.send")) { showSend = true }.buttonStyle(InkPillStyle())
+                case .sendAgain:
+                    Button(T("editor.sendAgain")) { showSend = true }.buttonStyle(InkPillStyle())
+                case .remind:
+                    Button(T("invoices.remind")) { showSend = true }.buttonStyle(InkPillStyle())
+                case .paid:
+                    Button(T("pay.full")) { store.markPaid(value.id); reload() }.buttonStyle(InkPillStyle())
+                case .convert:
+                    Button(T("offer.convert")) { convert(value) }
+                        .buttonStyle(InkPillStyle())
+                        .disabled(value.items.allSatisfy(\.isSuggestion) || isConverting)
+                case .openInvoice:
+                    Button(T("offer.openInvoice")) {
+                        if let invoice = store.finalInvoice(for: value.id) { navigator.open(invoice) }
+                    }
+                    .buttonStyle(InkPillStyle())
+                }
+            }
+        }
+    }
+
+    /// Ein Tipp: Der Stempel klappt von „Angebot“ zu „Rechnung“ um, dann öffnet sich die Rechnung.
+    private func convert(_ offer: BillingDocument) {
+        guard !isConverting, let invoice = store.convertToInvoice(offer.id) else { return }
+        isConverting = true
+        Haptics.tap()
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.55)) { stampFlip = 1 }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: reduceMotion ? 350_000_000 : 850_000_000)
+            navigator.open(invoice)
+            reload()
+            stampFlip = 0
+            isConverting = false
+        }
+    }
+}
+
+/// Eine leise Zeile mit Zeichen über dem Blatt (gesperrt, Abschlag noch offen).
+struct NoticeLine: View {
+    let symbol: String
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: symbol).font(.footnote.weight(.semibold)).accessibilityHidden(true)
+            Text(text).font(.footnote)
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(Palette.muted)
+        .padding(.horizontal, 4)
+        .padding(.bottom, 12)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// „Fertig“ oben rechts für Seiten, die als Blatt von unten kommen.
+struct DoneButton: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(T("common.done")) { dismiss() }
+            }
+        }
+    }
+}
+
+struct PanelSheet<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        NavigationStack {
+            content()
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .modifier(DoneButton())
+        }
+    }
+}
+
+/// Notiz auf dem Dokument; fehlende Steuerhinweise (§ 19, § 13b) mit einem Tipp einsetzen.
+struct NoteSheet: View {
+    @Binding var doc: BillingDocument
+    let missing: [TaxNote]
+
+    var body: some View {
+        PanelSheet(title: T("editor.note")) {
+            Form {
+                Section {
+                    TextField(T("editor.note.placeholder"), text: $doc.note, axis: .vertical)
+                        .lineLimit(3...10)
+                }
+                if doc.kind.isInvoice {
+                    ForEach(missing.filter { !doc.note.contains(T($0.textKey)) }, id: \.self) { note in
+                        Section {
+                            Button(T("note.insert")) { doc.addNote(T(note.textKey)) }
+                        } footer: {
+                            Text(T(note.textKey))
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -471,6 +470,9 @@ struct DocumentEditorView: View {
 struct DocumentDetailsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var doc: BillingDocument
+    /// Aus der Prüfliste: dieses Feld ist gemeint und gleich aktiv.
+    var focus: ChecklistItem.Key?
+    @FocusState private var focused: ChecklistItem.Key?
 
     var body: some View {
         let isInvoice = doc.kind.isInvoice
@@ -483,6 +485,7 @@ struct DocumentDetailsSheet: View {
                         TextField(T("editor.number"), text: $doc.number)
                             .multilineTextAlignment(.trailing)
                             .autocorrectionDisabled()
+                            .focused($focused, equals: .number)
                     }
                     DatePicker(T("editor.date"), selection: $doc.issueDate, displayedComponents: .date)
                     if isInvoice {
@@ -491,6 +494,7 @@ struct DocumentDetailsSheet: View {
                     DatePicker(isInvoice ? T("editor.due") : T("editor.validUntil"), selection: dateBinding(\.dueDate), displayedComponents: .date)
                     TextField(T("editor.reference"), text: $doc.buyerReference)
                         .autocorrectionDisabled()
+                        .focused($focused, equals: .buyerReference)
                 } footer: {
                     Text(T("editor.reference.footer"))
                 }
@@ -500,11 +504,12 @@ struct DocumentDetailsSheet: View {
                         Text(T("editor.discount.value", doc.discountBasisPoints / 100))
                     }
                 }
-                if !doc.customer.name.isEmpty {
-                    Section(T("editor.customer")) {
-                        PartyFields(party: $doc.customer, showsTax: true)
-                    }
-                }
+            }
+            .onAppear {
+                // Die Felder zeigen immer ein Datum; fehlt es im Dokument, wird das gezeigte auch wirklich eingetragen.
+                if isInvoice, doc.serviceDate == nil { doc.serviceDate = doc.issueDate }
+                if focus == .dueDate, doc.dueDate == nil { doc.dueDate = Calendar.current.date(byAdding: .day, value: 14, to: doc.issueDate) }
+                focused = focus
             }
             .navigationTitle(T("editor.details"))
             .navigationBarTitleDisplayMode(.inline)
@@ -545,7 +550,10 @@ struct PaymentsView: View {
                     }
                 }
             } footer: {
-                Text(T("sum.due") + ": " + doc.totals.dueCents.euro)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("sum.due") + ": " + doc.totals.dueCents.euro)
+                    if doc.sentAt == nil { Text(T("pay.draftHint")) }
+                }
             }
         }
         .navigationTitle(T("pay.title"))
@@ -568,6 +576,7 @@ struct LineItemRow: View {
         let quantity: String = Input.text(milli: item.quantityMilli) + " " + DocumentPDF.unitText(item.unit)
         let price: String = T("item.qtyAt", quantity, item.unitPriceCents.euro)
         if isSmallBusiness { return price }
+        if item.tax.category == .reverseCharge { return price + " · § 13b" }
         return price + " · " + T("item.taxShort", item.tax.percentText)
     }
 
@@ -712,12 +721,29 @@ struct CustomerPicker: View {
     @Environment(BillingStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let onPick: (Party) -> Void
+    @State private var current: Party
     @State private var search = ""
     @State private var newParty = Party()
+
+    init(current: Party = Party(), onPick: @escaping (Party) -> Void) {
+        self.onPick = onPick
+        _current = State(initialValue: current)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
+                // Steht schon ein Kunde auf dem Blatt, lässt sich seine Anschrift hier direkt berichtigen.
+                if !current.name.isEmpty, search.isEmpty {
+                    Section(T("editor.customer.edit")) {
+                        PartyFields(party: $current, showsTax: true)
+                        Button(T("customer.use")) {
+                            onPick(current)
+                            dismiss()
+                        }
+                        .disabled(current.name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
                 let list = store.customers.filter { search.isEmpty || $0.party.name.localizedCaseInsensitiveContains(search) }
                 if !list.isEmpty {
                     Section(T("customer.existing")) {

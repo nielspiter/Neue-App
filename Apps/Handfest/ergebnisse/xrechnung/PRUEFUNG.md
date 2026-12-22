@@ -1,15 +1,33 @@
-# Prüfung der E-Rechnungen (XRechnung 3.0, Syntax CII) – 16.12.2026
+# Prüfung der E-Rechnungen (XRechnung 3.0.2, Syntax CII) – 22.12.2026
 
-Prüfprogramm: Mustang-CLI 2.27.0 (Maven Central, org.mustangproject), enthält die Schematron-Regeln EN 16931 (CII) und XRechnung 3.0.
-Der KoSIT-Prüfer selbst war hier nicht ladbar (GitHub-Downloads gesperrt); Mustang nutzt dieselben Regelwerke.
-Quelle der Dateien: Test `ZZXRechnungExportTests` im Prüflauf 49789347003 (Bau + 40 Tests grün), aus dem Protokoll entnommen.
+Regelwerk: amtliche Prüfkonfiguration XRechnung der KoSIT (Fassung v2026-08-31): Schema CII D16B, Regeln EN 16931 (CEN 1.3.16),
+Regeln XRechnung 3.0.2. Ausgeführt mit Saxon-HE 12.5 und xmllint; Herkunft und Prüfsummen: `qa/regelwerk/QUELLEN.md`.
+Das ist das Regelwerk der KoSIT, nicht ihr Prüfprogramm (die Oberfläche „validator“ lief hier nicht).
+Die Dateien entstehen mit dem echten Speicher der App (`Tests/EInvoiceCases.swift`: Umwandeln, Abschlag, Storno).
 
-| Datei | Inhalt | Ergebnis |
+Nachprüfen: `bash Apps/Handfest/qa/e-rechnung-pruefen.sh` (Mac), unter Linux `SWIFTC=<swiftc>` davor.
+Derselbe Befehl läuft als Bauschritt vor den Tests (`project.yml`, Ziel HandfestTests): Eine ungültige Datei macht den Lauf rot.
+
+| Datei | Fall | Ergebnis |
 |---|---|---|
-| standard.xml | Rechnung mit 19 % und 7 %, Leistungsdatum, Zahlungsziel, IBAN | gültig (valid), 0 Fehler |
-| rabatt-teilzahlung.xml | dazu 3 % Rabatt und eine Teilzahlung | gültig (valid), 0 Fehler |
-| kleinunternehmer.xml | § 19 UStG ohne USt-IdNr. | erst **ungültig** (BR-CO-26: Verkäufer-Kennung fehlt) → in `XRechnung.swift` behoben (Steuernummer als Kennung BT-29), Datei mit Korrektur: gültig |
-| storno.xml | Stornorechnung (Typ 381) mit Verweis auf RE-2026-014 (17.12., Lauf 49953884039) | gültig (valid), 0 Fehler |
+| standard | 19 % und 7 %, Leistungsdatum, Zahlungsziel, IBAN | gültig |
+| rabatt-teilzahlung | 3 % Rabatt, Teilzahlung | gültig |
+| kleinunternehmer | § 19 UStG ohne USt-IdNr. | gültig |
+| storno | Stornorechnung (381) zur Standardrechnung | gültig |
+| kunden-email-ergaenzt | erst ohne E-Mail gesperrt, dann ergänzt | gültig |
+| par13b | § 13b mit USt-IdNr. des Kunden | gültig |
+| abschlag | Abschlag 30 % (875): 54,00 + 10,26 = 64,26 | gültig |
+| schlussrechnung | 180,00 + 34,20 = 214,20; Abschlag 64,26; Rest 126,00 + 23,94 = 149,94 | gültig |
+| schlussrechnung-zwei-abschlaege | 19 % und 7 %, 2,5 % Rabatt, zwei Abschläge, eine Zahlung; offen 396,72 | gültig |
+| schlussrechnung-par13b | § 13b, Abschlag 90,00 von 180,00 | gültig |
+| storno-schlussrechnung | hebt genau 149,94 auf | gültig |
+| storno-par13b | § 13b | gültig |
+| abzug-sonderzeichen | negative Position, Umlaute, Steuerzeichen, `<&>` | gültig |
 
-Nachprüfen: `java -jar Mustang-CLI-2.27.0.jar --action validate --source <datei>.xml`.
+Gegenproben, die durchfallen müssen (sonst wird der Lauf ebenfalls rot): falsche Summe (BR-CO-16), falsches Element (Schema),
+ohne E-Mail des Kunden (PEPPOL-EN16931-R010), § 13b ohne USt-IdNr. des Kunden (BR-AE-02). Alle vier zu Recht abgelehnt.
+
+Mehrere Abschläge: CII D16B erlaubt nur einen Verweis auf eine frühere Rechnung, darum steht jeder Abschlag mit Nummer, Datum,
+Netto und Steuer zusätzlich als Textzeile in der Datei; die Summe steht in `TotalPrepaidAmount`.
+
 Keine rechtliche Zusage: Die Dateien entsprechen den Prüfregeln; steuerliche Fragen klärt der Steuerberater.

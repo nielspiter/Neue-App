@@ -39,22 +39,38 @@ struct CustomersView: View {
                         }
                     }
                     .onDelete { offsets in
-                        for index in offsets { store.deleteCustomer(list[index].id) }
+                        let ids = offsets.map { list[$0].id }
+                        ids.forEach(store.deleteCustomer)
                     }
                 }
             }
             .listStyle(.insetGrouped)
-            .searchable(text: $search, prompt: T("customer.search"))
-            .navigationTitle(T("tab.customers"))
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        newCustomer = Customer()
-                    } label: {
-                        Image(systemName: "plus").accessibilityLabel(T("customer.new"))
+            .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.immediately)
+            .background(Palette.canvas.ignoresSafeArea())
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 8) {
+                    PageHeader(title: T("tab.customers")) {
+                        Button {
+                            newCustomer = Customer()
+                        } label: {
+                            Image(systemName: "person.badge.plus")
+                                .font(.title3)
+                                .foregroundStyle(Palette.ink)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                                .accessibilityLabel(T("customer.new"))
+                        }
+                        .buttonStyle(.plain)
                     }
+                    SearchBox(prompt: T("customer.search"), text: $search)
                 }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
+                .background(Palette.canvas.ignoresSafeArea(edges: .top))
             }
+            .navigationTitle(T("tab.customers"))
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
                 CustomerDetailView(customerID: id)
             }

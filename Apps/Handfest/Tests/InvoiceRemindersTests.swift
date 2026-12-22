@@ -26,4 +26,17 @@ final class InvoiceRemindersTests: XCTestCase {
         XCTAssertTrue(items[0].text.contains("RE-2026-014"))
         XCTAssertFalse(items[0].text.contains("Berg"))
     }
+
+    /// Prüfbericht P5: Weder die stornierte Rechnung noch die Stornorechnung wird angemahnt.
+    @MainActor
+    func testNoReminderForCancelledInvoiceOrItsStorno() throws {
+        let store = BillingStore(fileURL: nil)
+        let doc = invoice("RE-2026-014")
+        store.save(doc)
+        store.markSent(doc.id, date: date(2026, 12, 14))
+        XCTAssertEqual(InvoiceReminders.items(from: store.documents).count, 1)
+        let storno = try XCTUnwrap(store.cancel(doc.id, date: date(2026, 12, 15)))
+        store.markSent(storno.id, date: date(2026, 12, 15))
+        XCTAssertTrue(InvoiceReminders.items(from: store.documents).isEmpty)
+    }
 }

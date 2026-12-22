@@ -36,6 +36,31 @@ extension BillingData {
         company = try c.decodeIfPresent(Company.self, forKey: .company) ?? Company()
         usedNumbers = try c.decodeIfPresent([String].self, forKey: .usedNumbers) ?? []
     }
+
+    /// Ältere Fassungen kannten bei der Schlussrechnung nur die Summe der Abschläge und zogen auch stornierte ab.
+    /// Noch nicht gesendete Schlussrechnungen bekommen die einzelnen, gültigen Abschläge nachgetragen.
+    /// Ausgestellte Rechnungen bleiben, wie sie sind; passt die Summe nicht zu den Abschlägen, ebenfalls.
+    func migrated() -> BillingData {
+        var copy = self
+        for index in copy.documents.indices {
+            let doc = copy.documents[index]
+            guard doc.kind == .finalInvoice, doc.deductions == nil, doc.prepaidCents > 0, !doc.isLocked,
+                  let offerID = doc.convertedFrom else { continue }
+            let partials = documents.filter { $0.convertedFrom == offerID && $0.kind == .partialInvoice }
+            guard !partials.isEmpty, partials.reduce(0, { $0 + $1.totals.grossCents }) == doc.prepaidCents else { continue }
+            copy.documents[index].deduct(partials.filter { $0.cancelledByNumber == nil })
+        }
+        return copy
+    }
+}
+
+extension BillingDocument {
+    /// Zieht die Abschläge einzeln ab (macht daraus die Schlussrechnung); ohne Abschläge ist es eine normale Rechnung.
+    mutating func deduct(_ partials: [BillingDocument]) {
+        kind = partials.isEmpty ? .invoice : .finalInvoice
+        deductions = partials.isEmpty ? nil : partials.map(Deduction.init(partial:))
+        prepaidCents = deductions?.reduce(0) { $0 + $1.grossCents } ?? 0
+    }
 }
 
 /// Speicher für Angebote, Rechnungen, Kunden, Artikel und Firmendaten.
@@ -48,12 +73,22 @@ final class BillingStore {
 
     init(fileURL: URL? = BillingStore.defaultURL) {
         self.fileURL = fileURL
-        if let fileURL, let raw = try? Data(contentsOf: fileURL),
+        data = BillingData()
+        guard let fileURL, FileManager.default.fileExists(atPath: fileURL.path) else { return }
+        if let raw = try? Data(contentsOf: fileURL),
            let decoded = try? BillingStore.decoder.decode(BillingData.self, from: raw) {
-            data = decoded
+            data = decoded.migrated()
         } else {
-            data = BillingData()
+            // Nicht lesbar (beschädigt oder neuere Fassung): nie überschreiben, sondern vor dem ersten Schreiben beiseitelegen.
+            unreadableFile = true
         }
+    }
+
+    /// Die vorhandene Datei ließ sich nicht lesen; `persist()` legt sie einmal als Kopie „…-gesichert“ ab.
+    @ObservationIgnored private var unreadableFile = false
+
+    nonisolated static func backupURL(for url: URL) -> URL {
+        url.deletingPathExtension().appendingPathExtension("gesichert.json")
     }
 
     nonisolated static var defaultURL: URL? {
@@ -75,6 +110,14 @@ final class BillingStore {
 
     private func persist() {
         guard let fileURL else { return }
+        if unreadableFile {
+            let backup = BillingStore.backupURL(for: fileURL)
+            if !FileManager.default.fileExists(atPath: backup.path) {
+                // Ohne Kopie wird nicht geschrieben: lieber keine neue Änderung als alte Rechnungen verlieren.
+                guard (try? FileManager.default.copyItem(at: fileURL, to: backup)) != nil else { return }
+            }
+            unreadableFile = false
+        }
         do {
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try BillingStore.encoder.encode(data).write(to: fileURL, options: [.atomic, .completeFileProtection])
@@ -127,12 +170,23 @@ final class BillingStore {
             doc.dueDate = Calendar.current.date(byAdding: .day, value: 30, to: date)
         }
         if company.isSmallBusiness { doc.note = T("note.smallBusiness") }
+        if kind.isInvoice, company.prefersEInvoice { doc.wantsEInvoice = true }
         return doc
     }
 
     /// Speichert ein neues oder geändertes Dokument. Kunden ohne Eintrag landen im Kundenverzeichnis.
+    /// Ausgestellte Rechnungen sind gesperrt: Übernommen werden dort nur Zahlungen, die Wahl der Dateien zum Teilen und
+    /// eine noch fehlende E-Mail des Kunden.
     func save(_ doc: BillingDocument) {
         var doc = doc
+        if let index = data.documents.firstIndex(where: { $0.id == doc.id }), data.documents[index].isLocked {
+            data.documents[index].payments = doc.payments
+            data.documents[index].wantsEInvoice = doc.wantsEInvoice
+            // Die Empfänger-Adresse der E-Rechnung ist kein Rechnungsinhalt nach § 14 UStG: fehlt sie, darf sie dazu.
+            if data.documents[index].customer.email.isEmpty { data.documents[index].customer.email = doc.customer.email }
+            persist()
+            return
+        }
         if company.isSmallBusiness {
             for i in doc.items.indices { doc.items[i].tax = .smallBusiness }
         }
@@ -145,15 +199,19 @@ final class BillingStore {
         persist()
     }
 
-    func delete(_ id: UUID) {
-        let removed = document(id)
+    /// Löscht Entwürfe und Angebote. Ausgestellte Rechnungen bleiben (nur Storno); dann `false`.
+    @discardableResult
+    func delete(_ id: UUID) -> Bool {
+        guard let removed = document(id), !removed.isLocked else { return false }
         data.documents.removeAll { $0.id == id }
+        if removed.kind == .partialInvoice { refreshDeductions(of: removed.convertedFrom) }
         persist()
         // Bilder nur löschen, wenn kein anderes Dokument sie noch nutzt (Angebot → Rechnung teilt die Fotos).
-        guard fileURL != nil, let removed else { return }
+        guard fileURL != nil else { return true }
         let stillUsed = Set(data.documents.flatMap(\.photoFileNames))
         for name in removed.photoFileNames where !stillUsed.contains(name) { ImageStore.delete(name) }
         if removed.hasSignature { ImageStore.delete(ImageStore.signatureName(for: removed.id)) }
+        return true
     }
 
     /// Ein Tipp: aus dem Angebot wird eine Rechnung (das Angebot gilt danach als angenommen).
@@ -163,26 +221,52 @@ final class BillingStore {
         // Kein doppeltes Abrechnen (Astra Runde 2): gibt es schon die Rechnung zum Angebot, wird sie geöffnet statt neu erzeugt.
         if let existing = finalInvoice(for: offerID) { return existing }
         var invoice = Conversion.invoice(from: offer, number: nextNumber(for: .invoice, date: date), date: date, paymentDays: company.paymentDays)
-        // Gab es Abschläge, wird daraus die Schlussrechnung: bereits gestellte Abschläge (brutto) werden abgezogen.
-        let partials = partialInvoices(for: offerID)
-        if !partials.isEmpty {
-            invoice.kind = .finalInvoice
-            invoice.prepaidCents = partials.reduce(0) { $0 + $1.totals.grossCents }
-        }
+        if invoice.wantsEInvoice == nil, company.prefersEInvoice { invoice.wantsEInvoice = true }
+        // Gab es Abschläge, wird daraus die Schlussrechnung: gestellte, nicht stornierte Abschläge werden einzeln abgezogen.
+        invoice.deduct(partialInvoices(for: offerID))
         data.documents.append(invoice)
         setDecision(.accepted, for: offerID)
         persist()
         return invoice
     }
 
-    /// Rechnung oder Schlussrechnung, die schon aus diesem Angebot entstanden ist.
-    func finalInvoice(for offerID: UUID) -> BillingDocument? {
-        data.documents.first { $0.convertedFrom == offerID && ($0.kind == .invoice || $0.kind == .finalInvoice) }
+    /// Ein Abschlag fällt weg (gelöscht oder storniert): Eine noch nicht gesendete Schlussrechnung zieht ihn nicht mehr ab.
+    private func refreshDeductions(of offerID: UUID?) {
+        guard let offerID, let final = finalInvoice(for: offerID), !final.isLocked,
+              let index = data.documents.firstIndex(where: { $0.id == final.id }) else { return }
+        data.documents[index].deduct(partialInvoices(for: offerID))
     }
 
-    /// Abschlagsrechnungen zu diesem Angebot.
+    /// Gültige Rechnung oder Schlussrechnung, die schon aus diesem Angebot entstanden ist (stornierte zählen nicht).
+    func finalInvoice(for offerID: UUID) -> BillingDocument? {
+        data.documents.first {
+            $0.convertedFrom == offerID && ($0.kind == .invoice || $0.kind == .finalInvoice) && $0.cancelledByNumber == nil
+        }
+    }
+
+    /// Gültige Abschlagsrechnungen zu diesem Angebot (stornierte zählen nicht).
     func partialInvoices(for offerID: UUID) -> [BillingDocument] {
-        data.documents.filter { $0.convertedFrom == offerID && $0.kind == .partialInvoice }
+        data.documents.filter { $0.convertedFrom == offerID && $0.kind == .partialInvoice && $0.cancelledByNumber == nil }
+    }
+
+    /// Abgezogene Abschläge, die noch nicht gesendet oder noch nicht bezahlt sind (Hinweis an der Schlussrechnung).
+    func openDeductions(of doc: BillingDocument) -> [BillingDocument] {
+        guard doc.cancelsNumber == nil, doc.cancelledByNumber == nil else { return [] }
+        return (doc.deductions ?? []).compactMap { part in data.documents.first { $0.number == part.number } }
+            .filter { DocumentStatus.of($0) != .paid }
+    }
+
+    /// Ein Abschlag, den eine gesendete Schlussrechnung abzieht, lässt sich erst nach deren Storno stornieren.
+    func finalInvoiceBlockingCancel(of id: UUID) -> BillingDocument? {
+        guard let doc = document(id), doc.kind == .partialInvoice, let offerID = doc.convertedFrom,
+              let final = finalInvoice(for: offerID), final.isLocked,
+              final.deductions?.contains(where: { $0.number == doc.number }) ?? (final.prepaidCents > 0) else { return nil }
+        return final
+    }
+
+    /// Nummern aller anderen Dokumente (die Prüfliste meldet doppelte).
+    func otherNumbers(than id: UUID) -> Set<String> {
+        Set(data.documents.filter { $0.id != id }.map(\.number))
     }
 
     /// Abschlagsrechnung über einen Anteil des Angebots (z. B. 30 %). Nach der Schlussrechnung kein weiterer Abschlag.
@@ -204,7 +288,8 @@ final class BillingStore {
         guard let index = data.documents.firstIndex(where: { $0.id == id }) else { return nil }
         let original = data.documents[index]
         guard original.kind.isInvoice, original.sentAt != nil,
-              original.cancelledByNumber == nil, original.cancelsNumber == nil else { return nil }
+              original.cancelledByNumber == nil, original.cancelsNumber == nil,
+              finalInvoiceBlockingCancel(of: id) == nil else { return nil }
         var storno = BillingDocument(kind: .invoice, number: nextNumber(for: .invoice, date: date), issueDate: date)
         storno.customer = original.customer
         storno.buyerReference = original.buyerReference
@@ -212,11 +297,17 @@ final class BillingStore {
         storno.dueDate = date
         storno.items = original.items.filter { !$0.isSuggestion }.map { var item = $0; item.id = UUID(); return item }
         storno.discountBasisPoints = original.discountBasisPoints
+        // Auch die abgezogenen Abschläge: Der Storno hebt genau den Betrag auf, den das Original verlangt hat.
+        storno.prepaidCents = original.prepaidCents
+        storno.deductions = original.deductions
+        storno.note = original.note
+        for note in TaxNote.missing(in: original, company: original.issuer ?? company) { storno.addNote(T(note.textKey)) }
         storno.cancelsNumber = original.number
         storno.wantsEInvoice = original.wantsEInvoice
         storno.issuer = original.issuer
         data.documents[index].cancelledByNumber = storno.number
         data.documents.append(storno)
+        if original.kind == .partialInvoice { refreshDeductions(of: original.convertedFrom) }
         persist()
         return storno
     }
@@ -231,6 +322,7 @@ final class BillingStore {
         copy.items = source.items.map { var item = $0; item.id = UUID(); return item }
         copy.discountBasisPoints = source.discountBasisPoints
         copy.note = source.note
+        if copy.wantsEInvoice == nil { copy.wantsEInvoice = source.wantsEInvoice }
         data.documents.append(copy)
         persist()
         return copy
@@ -322,8 +414,14 @@ final class BillingStore {
     /// Löscht alles (Profil › Alle Daten löschen).
     func deleteAll() {
         data = BillingData()
+        if let fileURL {
+            // Auch eine beiseitegelegte alte Fassung und geteilte Zwischendateien (PDF, XML, CSV) verschwinden.
+            unreadableFile = false
+            try? FileManager.default.removeItem(at: BillingStore.backupURL(for: fileURL))
+            ImageStore.deleteAll()
+            SharedFiles.removeAll()
+        }
         persist()
-        if fileURL != nil { ImageStore.deleteAll() }
     }
 
     /// Ersetzt alles durch Beispieldaten (nur für Bildschirmfotos).

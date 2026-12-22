@@ -21,7 +21,8 @@ final class BillingTests: XCTestCase {
         d.serviceDate = date(2026, 12, 10)
         d.dueDate = date(2026, 12, 28)
         d.buyerReference = "Auftrag 77"
-        d.customer = Party(name: "Hausverwaltung Berg & Söhne", street: "Am Markt 1", postcode: "80333", city: "München")
+        d.customer = Party(name: "Hausverwaltung Berg & Söhne", street: "Am Markt 1", postcode: "80333", city: "München",
+                           email: "rechnung@berg-soehne.example")  // Pflicht der XRechnung (Prüfbericht P1)
         d.items = [
             LineItem(title: "Wand spachteln und streichen", quantityMilli: 42_500, unit: .squareMetre, unitPriceCents: 1_890),
             LineItem(title: "Anfahrt", quantityMilli: 1_000, unit: .lumpSum, unitPriceCents: 3_500),

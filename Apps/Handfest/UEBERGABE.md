@@ -4,7 +4,7 @@ Auftrag (Steuerung Konto 2, 14.12.): Umbau von Handfest zu „Angebote & E-Rechn
 (Tabelle Nr. 9, Zweig `claude/project-thread-cznay1`): Branchenführer bestimmen und erforschen, `Apps/Handfest/LEITBILD.md`,
 Soll mit Kernfunktionen und Menüführung des Branchenführers, eigenes Aussehen, Entwurfsseite (Design-Artifact) mit Platz 1–4
 je Bildschirm, danach mit Platz 1 als vorläufiger Wahl bauen (Vorbild: Fangbuch, Zweig `claude/fangbuch-leitbild`,
-`Apps/Fangbuch/entwuerfe/`). Zielgruppe: Handwerker und Kleinbetriebe; E-Rechnung (XRechnung/ZUGFeRD), Normen aus
+`Apps/Fangbuch/entwuerfe/`). Zielgruppe: Handwerker und Kleinbetriebe; E-Rechnung (XRechnung; ZUGFeRD nicht gebaut), Normen aus
 öffentlichen Quellen belegen; steuerliche/rechtliche Zusagen sind FRAGE an den Inhaber.
 
 Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). Commits nur mit `[skip ci]`.
@@ -219,3 +219,13 @@ Offen aus Konto 1:
   solche Zusage in der App, nur „erzeugt Dateien nach Norm X, Prüfung durch Steuerberater empfohlen“.
 - Wahl je Bildschirm auf der Entwurfsseite (bis dahin Platz 1).
 - Preis-Vorschlag 12,99 €/Monat, 134,99 €/Jahr, 7 Tage Test (Preis-Regel; Inhaber kann widersprechen).
+
+## Stand 22.12.2026: Prüfbericht P1–P6 und D1–D5 umgesetzt (Build 19)
+- **E-Rechnung:** Prüfliste verlangt E-Mail des Kunden und bei § 13b seine USt-IdNr.; 13 Beispiele gültig nach KoSIT-Regelwerk, geprüft bei
+  jedem Testlauf (`qa/e-rechnung-pruefen.sh`, Bauschritt von HandfestTests). ZUGFeRD ist **nicht** gebaut und wird nirgends versprochen (P7).
+- **Schlussrechnung:** Abschläge einzeln (`BillingDocument.deductions`), stornierte zählen nicht; alte Entwürfe werden beim Laden berichtigt
+  (`BillingData.migrated`), gesendete alte Rechnungen bleiben unverändert. Probe mit einer Datei der Fassung 18: `Tests/Altdaten`.
+- **Sperre:** `BillingDocument.isLocked`; `BillingStore.save` nimmt danach nur Zahlungen, die Wahl XRechnung und eine fehlende E-Mail an.
+- **Aufbau:** eigene Menüleiste `MetrivaShell` (weg auf Unterseiten), Blatt `PaperSheet`, Zollstock `Ruler`, Brief `LetterPDF`, Summen einmal
+  gerechnet in `DocumentSums` (Blatt, Vorschau, PDF).
+- **Offen (Inhaber):** P7 ZUGFeRD ja/nein, P8 Foto mit echter KI.

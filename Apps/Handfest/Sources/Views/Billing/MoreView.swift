@@ -5,6 +5,7 @@ import PhotoCore
 /// Bereich „Mehr“ (Entwurf Mehr-A1): Betrieb, Arbeiten, Konto (Abo, Hilfe, Datenschutz aus dem Kern).
 struct MoreView: View {
     @Environment(BillingStore.self) private var store
+    @Environment(Navigator.self) private var navigator
     @Environment(\.theme) private var theme
 
     /// Mehr (Schlussfassung v2, s6, Astras Gegenentwurf): oben der Briefkopf als gesetztes Blatt mit Raster –
@@ -75,7 +76,13 @@ struct MoreView: View {
             CoreSettingsView(
                 layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal],
                                            titles: [.subscription: T("more.account")]),
-                onDeleteAllData: { store.deleteAll() }
+                onDeleteAllData: {
+                    store.deleteAll()
+                    // Auch die Einstellungen der App (Erinnerung, Abschlag) und offene Seiten.
+                    UserDefaults.standard.removeObject(forKey: InvoiceReminders.settingKey)
+                    UserDefaults.standard.removeObject(forKey: DepositSetting.key)
+                    navigator.closeAll()
+                }
             ) {
                 Section {
                     VStack(spacing: 0) {
@@ -114,6 +121,14 @@ struct MoreView: View {
                         Label(T("more.smallBusiness"), systemImage: "percent")
                     }
                     .tint(theme.accent)
+                    Toggle(isOn: Binding(get: { store.company.prefersEInvoice }, set: { on in
+                        var company = store.company
+                        company.prefersEInvoice = on
+                        store.saveCompany(company)
+                    })) {
+                        Label(T("more.prefersEInvoice"), systemImage: "doc.badge.gearshape")
+                    }
+                    .tint(theme.accent)
                     Stepper(value: Binding(get: { store.company.paymentDays }, set: { days in
                         var company = store.company
                         company.paymentDays = days
@@ -147,8 +162,6 @@ struct MoreView: View {
                 }
                 Section {
                     DueReminderToggle()
-                } footer: {
-                    Text(T("due.footer"))
                 }
                 Section {
                     NavigationLink {
@@ -162,7 +175,16 @@ struct MoreView: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.canvas.ignoresSafeArea())
+            .safeAreaInset(edge: .top, spacing: 0) {
+                PageHeader(title: T("tab.more"))
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+                    .background(Palette.canvas.ignoresSafeArea(edges: .top))
+            }
             .navigationTitle(T("tab.more"))
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 }
@@ -406,21 +428,50 @@ struct LogoSection: View {
 }
 
 /// Schalter „Erinnern, wenn eine Rechnung fällig ist“; fragt beim Einschalten nach der Mitteilungs-Erlaubnis.
+/// Sagt nie „an“, wenn iOS keine Mitteilungen zulässt, und nennt ehrlich, wie viele gerade geplant sind.
 struct DueReminderToggle: View {
     @Environment(BillingStore.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @AppStorage(InvoiceReminders.settingKey) private var isOn = false
+    @State private var isDenied = false
+
+    private var planned: Int {
+        DueReminders.plan(InvoiceReminders.items(from: store.data.documents), group: InvoiceReminders.group, leadDays: 0)
+            .reduce(0) { $0 + $1.items.count }
+    }
 
     var body: some View {
-        Toggle(isOn: Binding(get: { isOn }, set: { on in
-            isOn = on
-            Task {
-                if on { _ = await Reminders.requestPermission() }
+        Toggle(isOn: Binding(get: { isOn && !isDenied }, set: { on in
+            Task { @MainActor in
+                let allowed = on ? await Reminders.requestPermission() : false
+                isOn = on && allowed
+                isDenied = on && !allowed
                 await InvoiceReminders.refresh(store.data.documents)
             }
         })) {
             Label(T("due.toggle"), systemImage: "bell")
         }
+        .task(id: scenePhase) {
+            // In den iPhone-Einstellungen kann sich die Erlaubnis geändert haben.
+            if isOn { isDenied = await !Reminders.isAuthorized() }
+        }
+        if isDenied {
+            Button(T("due.denied")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            .font(.footnote)
+        } else {
+            Text(isOn ? (planned == 0 ? T("due.noneNow") : T("due.planned", planned)) : T("due.footer"))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
+}
+
+private struct CSVKey: Equatable {
+    let year: Int
+    let documents: [BillingDocument]
 }
 
 /// Rechnungen eines Jahres als CSV-Datei für den Steuerberater teilen.
@@ -447,7 +498,7 @@ struct CSVExportSection: View {
         } footer: {
             Text(T("csv.footer"))
         }
-        .task(id: "\(year)-\(store.data.documents.count)") {
+        .task(id: CSVKey(year: year, documents: store.data.documents)) {
             if let first = years.first, !years.contains(year) { year = first }
             file = CSVExport.write(CSVExport.invoices(store.data.documents, year: year), year: year)
         }

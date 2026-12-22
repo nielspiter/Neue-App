@@ -16,6 +16,22 @@ final class Navigator {
     var offerPath: [DocRoute] = []
     var customerPath: [UUID] = []
 
+    /// Auf Unterseiten (Schreiben, Senden, Kunde) gibt es keine Menüleiste und kein Plus (Prüfbericht D1).
+    var hidesBar: Bool {
+        switch tab {
+        case "invoices": !invoicePath.isEmpty
+        case "offers": !offerPath.isEmpty
+        case "customers": !customerPath.isEmpty
+        default: false
+        }
+    }
+
+    func closeAll() {
+        invoicePath = []
+        offerPath = []
+        customerPath = []
+    }
+
     func open(_ doc: BillingDocument) {
         if doc.kind == .offer {
             tab = "offers"
@@ -30,6 +46,11 @@ final class Navigator {
 extension Int {
     /// Betrag in Cent als Euro-Text der Gerätesprache, z. B. „1.234,50 €“.
     var euro: String { (Decimal(self) / 100).formatted(.currency(code: "EUR").locale(LanguageSettings.shared.locale)) }
+
+    /// Runder Betrag ohne Nachkommastellen, z. B. „500 €“.
+    var wholeEuro: String {
+        (Decimal(self) / 100).formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(LanguageSettings.shared.locale))
+    }
 }
 
 extension DocumentStatus {
@@ -118,7 +139,7 @@ struct DocumentRow: View {
             }
             return number
         case .partlyPaid:
-            return number + " · " + T("row.partlyPaid", doc.totals.prepaidCents.euro)
+            return number + " · " + T("row.partlyPaid", doc.paidCents.euro)
         case .accepted, .declined:
             return number
         case .cancelled:

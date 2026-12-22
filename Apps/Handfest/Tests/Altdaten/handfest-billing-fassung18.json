@@ -1,0 +1,534 @@
+{
+ "articles": [
+  {
+   "id": "1789E80A-94F3-45EB-9CCE-C4590D7F6DDC",
+   "item": {
+    "detail": "",
+    "id": "715B6F54-04A3-4F3E-8553-5CEC524D363D",
+    "isSuggestion": false,
+    "quantityMilli": 1000,
+    "tax": {
+     "basisPoints": 1900,
+     "category": "S"
+    },
+    "title": "Anfahrt",
+    "unit": "H87",
+    "unitPriceCents": 3500
+   }
+  }
+ ],
+ "company": {
+  "bankName": "",
+  "bic": "",
+  "iban": "DE02 1203 0000 0000 2020 51",
+  "isSmallBusiness": false,
+  "logoFileName": "",
+  "party": {
+   "city": "München",
+   "contactPerson": "Jonas Kraus",
+   "countryCode": "DE",
+   "email": "info@maler-kraus.example",
+   "name": "Malerbetrieb Kraus",
+   "phone": "089 123456",
+   "postcode": "80331",
+   "street": "Hauptstr. 4",
+   "taxNumber": "",
+   "vatID": "DE123456789"
+  },
+  "paymentDays": 14
+ },
+ "customers": [
+  {
+   "id": "4499F53F-A39B-4DE4-9366-8F4D87225E66",
+   "party": {
+    "city": "Kassel",
+    "contactPerson": "",
+    "countryCode": "DE",
+    "email": "",
+    "name": "Familie Weber",
+    "phone": "",
+    "postcode": "34117",
+    "street": "Ring 2",
+    "taxNumber": "",
+    "vatID": ""
+   }
+  },
+  {
+   "id": "881C2939-0FD2-438C-83C1-0890C255B1D5",
+   "party": {
+    "city": "Kassel",
+    "contactPerson": "",
+    "countryCode": "DE",
+    "email": "",
+    "name": "Praxis Dr. Sommer",
+    "phone": "",
+    "postcode": "34117",
+    "street": "Ring 2",
+    "taxNumber": "",
+    "vatID": ""
+   }
+  }
+ ],
+ "documents": [
+  {
+   "buyerReference": "",
+   "customer": {
+    "city": "Kassel",
+    "contactPerson": "",
+    "countryCode": "DE",
+    "email": "",
+    "name": "Familie Weber",
+    "phone": "",
+    "postcode": "34117",
+    "street": "Ring 2",
+    "taxNumber": "",
+    "vatID": ""
+   },
+   "decision": "accepted",
+   "discountBasisPoints": 0,
+   "dueDate": "2026-12-01T12:00:00Z",
+   "hasSignature": false,
+   "id": "05507ABE-F04A-4020-8497-D10CC62C7BB3",
+   "issueDate": "2026-11-01T12:00:00Z",
+   "items": [
+    {
+     "detail": "",
+     "id": "CBFB5E2B-C632-46C3-9504-332C7854F3D9",
+     "isSuggestion": false,
+     "quantityMilli": 3000,
+     "tax": {
+      "basisPoints": 1900,
+      "category": "S"
+     },
+     "title": "Arbeitsstunde",
+     "unit": "HUR",
+     "unitPriceCents": 6000
+    }
+   ],
+   "kind": "offer",
+   "note": "",
+   "number": "AN-2026-001",
+   "payments": [],
+   "photoFileNames": [],
+   "prepaidCents": 0
+  },
+  {
+   "buyerReference": "",
+   "convertedFrom": "05507ABE-F04A-4020-8497-D10CC62C7BB3",
+   "customer": {
+    "city": "Kassel",
+    "contactPerson": "",
+    "countryCode": "DE",
+    "email": "",
+    "name": "Familie Weber",
+    "phone": "",
+    "postcode": "34117",
+    "street": "Ring 2",
+    "taxNumber": "",
+    "vatID": ""
+   },
+   "discountBasisPoints": 0,
+   "dueDate": "2026-11-16T12:00:00Z",
+   "hasSignature": false,
+   "id": "F4E6FAA8-A877-4B6C-BBFF-1F670A65D87D",
+   "issueDate": "2026-11-02T12:00:00Z",
+   "issuer": {
+    "bankName": "",
+    "bic": "",
+    "iban": "DE02 1203 0000 0000 2020 51",
+    "isSmallBusiness": false,
+    "logoFileName": "",
+    "party": {
+     "city": "München",
+     "contactPerson": "Jonas Kraus",
+     "countryCode": "DE",
+     "email": "info@maler-kraus.example",
+     "name": "Malerbetrieb Kraus",
+     "phone": "089 123456",
+     "postcode": "80331",
+     "street": "Hauptstr. 4",
+     "taxNumber": "",
+     "vatID": "DE123456789"
+    },
+    "paymentDays": 14
+   },
+   "items": [
+    {
+     "detail": "",
+     "id": "E5BF1C78-EA35-4F89-A38B-F30B405C2DD9",
+     "isSuggestion": false,
+     "quantityMilli": 1000,
+     "tax": {
+      "basisPoints": 1900,
+      "category": "S"
+     },
+     "title": "Abschlag 30 % auf Angebot AN-2026-001",
+     "unit": "LS",
+     "unitPriceCents": 5400
+    }
+   ],
+   "kind": "partialInvoice",
+   "note": "",
+   "number": "RE-2026-001",
+   "payments": [],
+   "photoFileNames": [],
+   "prepaidCents": 0,
+   "sentAt": "2026-11-02T12:00:00Z",
+   "serviceDate": "2026-11-02T12:00:00Z"
+  },
+  {
+   "buyerReference": "",
+   "cancelledByNumber": "RE-2026-003",
+   "convertedFrom": "05507ABE-F04A-4020-8497-D10CC62C7BB3",
+   "customer": {
+    "city": "Kassel",
+    "contactPerson": "",
+    "countryCode": "DE",
+    "email": "",
+    "name": "Familie Weber",
+    "phone": "",
+    "postcode": "34117",
+    "street": "Ring 2",
+    "taxNumber": "",
+    "vatID": ""
+   },
+   "discountBasisPoints": 0,
+   "dueDate": "2026-11-23T12:00:00Z",
+   "hasSignature": false,
+   "id": "69C636C6-368E-40B9-8711-1D0478F6F32B",
+   "issueDate": "2026-11-09T12:00:00Z",
+   "issuer": {
+    "bankName": "",
+    "bic": "",
+    "iban": "DE02 1203 0000 0000 2020 51",
+    "isSmallBusiness": false,
+    "logoFileName": "",
+    "party": {
+     "city": "München",
+     "contactPerson": "Jonas Kraus",
+     "countryCode": "DE",
+     "email": "info@maler-kraus.example",
+     "name": "Malerbetrieb Kraus",
+     "phone": "089 123456",
+     "postcode": "80331",
+     "street": "Hauptstr. 4",
+     "taxNumber": "",
+     "vatID": "DE123456789"
+    },
+    "paymentDays": 14
+   },
+   "items": [
+    {
+     "detail": "",
+     "id": "9CA0E3D9-8222-4847-9197-542EC411203C",
+     "isSuggestion": false,
+     "quantityMilli": 1000,
+     "tax": {
+      "basisPoints": 1900,
+      "category": "S"
+     },
+     "title": "Abschlag 20 % auf Angebot AN-2026-001",
+     "unit": "LS",
+     "unitPriceCents": 3600
+    }
+   ],
+   "kind": "partialInvoice",
+   "note": "",
+   "number": "RE-2026-002",
+   "payments": [],
+   "photoFileNames": [],
+   "prepaidCents": 0,
+   "sentAt": "2026-11-09T12:00:00Z",
+   "serviceDate": "2026-11-09T12:00:00Z"
+  },
+  {
+   "buyerReference": "",
+   "cancelsNumber": "RE-2026-002",
+   "customer": {
+    "city": "Kassel",
+    "contactPerson": "",
+    "countryCode": "DE",
+    "email": "",
+    "name": "Familie Weber",
+    "phone": "",
+    "postcode": "34117",
+    "street": "Ring 2",
+    "taxNumber": "",
+    "vatID": ""
+   },
+   "discountBasisPoints": 0,
+   "dueDate": "2026-11-10T12:00:00Z",
+   "hasSignature": false,
+   "id": "47460DFE-8572-4AB7-A8B5-9AD5D1E7AE9F",
+   "issueDate": "2026-11-10T12:00:00Z",
+   "issuer": {
+    "bankName": "",
+    "bic": "",
+    "iban": "DE02 1203 0000 0000 2020 51",
+    "isSmallBusiness": false,
+    "logoFileName": "",
+    "party": {
+     "city": "München",
+     "contactPerson": "Jonas Kraus",
+     "countryCode": "DE",
+     "email": "info@maler-kraus.example",
+     "name": "Malerbetrieb Kraus",
+     "phone": "089 123456",
+     "postcode": "80331",
+     "street": "Hauptstr. 4",
+     "taxNumber": "",
+     "vatID": "DE123456789"
+    },
+    "paymentDays": 14
+   },
+   "items": [
+    {
+     "detail": "",
+     "id": "93C40B4C-600D-4A92-B403-8EA7AA997B9E",
+     "isSuggestion": false,
+     "quantityMilli": 1000,
+     "tax": {
+      "basisPoints": 1900,
+      "category": "S"
+     },
+     "title": "Abschlag 20 % auf Angebot AN-2026-001",
+     "unit": "LS",
+     "unitPriceCents": 3600
+    }
+   ],
+   "kind": "invoice",
+   "note": "",
+   "number": "RE-2026-003",
+   "payments": [],
+   "photoFileNames": [],
+   "prepaidCents": 0,
+   "serviceDate": "2026-11-09T12:00:00Z"
+  },
+  {
+   "buyerReference": "",
+   "convertedFrom": "05507ABE-F04A-4020-8497-D10CC62C7BB3",
+   "customer": {
+    "city": "Kassel",
+    "contactPerson": "",
+    "countryCode": "DE",
+    "email": "",
+    "name": "Familie Weber",
+    "phone": "",
+    "postcode": "34117",
+    "street": "Ring 2",
+    "taxNumber": "",
+    "vatID": ""
+   },
+   "discountBasisPoints": 0,
+   "dueDate": "2026-12-04T12:00:00Z",
+   "hasSignature": false,
+   "id": "8F095B44-FEA9-4F9A-BC5C-95A3AC253445",
+   "issueDate": "2026-11-20T12:00:00Z",
+   "items": [
+    {
+     "detail": "",
+     "id": "CBFB5E2B-C632-46C3-9504-332C7854F3D9",
+     "isSuggestion": false,
+     "quantityMilli": 3000,
+     "tax": {
+      "basisPoints": 1900,
+      "category": "S"
+     },
+     "title": "Arbeitsstunde",
+     "unit": "HUR",
+     "unitPriceCents": 6000
+    }
+   ],
+   "kind": "finalInvoice",
+   "note": "",
+   "number": "RE-2026-004",
+   "payments": [],
+   "photoFileNames": [],
+   "prepaidCents": 10710,
+   "serviceDate": "2026-11-20T12:00:00Z"
+  },
+  {
+   "buyerReference": "",
+   "customer": {
+    "city": "Kassel",
+    "contactPerson": "",
+    "countryCode": "DE",
+    "email": "",
+    "name": "Praxis Dr. Sommer",
+    "phone": "",
+    "postcode": "34117",
+    "street": "Ring 2",
+    "taxNumber": "",
+    "vatID": ""
+   },
+   "decision": "accepted",
+   "discountBasisPoints": 0,
+   "dueDate": "2026-12-01T12:00:00Z",
+   "hasSignature": false,
+   "id": "3961FF8F-DEDA-4804-A0EA-3371BBEBF583",
+   "issueDate": "2026-11-01T12:00:00Z",
+   "items": [
+    {
+     "detail": "",
+     "id": "496B234E-6B38-4938-8805-5EE6F2A35E2D",
+     "isSuggestion": false,
+     "quantityMilli": 3000,
+     "tax": {
+      "basisPoints": 1900,
+      "category": "S"
+     },
+     "title": "Arbeitsstunde",
+     "unit": "HUR",
+     "unitPriceCents": 6000
+    }
+   ],
+   "kind": "offer",
+   "note": "",
+   "number": "AN-2026-002",
+   "payments": [],
+   "photoFileNames": [],
+   "prepaidCents": 0
+  },
+  {
+   "buyerReference": "",
+   "convertedFrom": "3961FF8F-DEDA-4804-A0EA-3371BBEBF583",
+   "customer": {
+    "city": "Kassel",
+    "contactPerson": "",
+    "countryCode": "DE",
+    "email": "",
+    "name": "Praxis Dr. Sommer",
+    "phone": "",
+    "postcode": "34117",
+    "street": "Ring 2",
+    "taxNumber": "",
+    "vatID": ""
+   },
+   "discountBasisPoints": 0,
+   "dueDate": "2026-11-17T12:00:00Z",
+   "hasSignature": false,
+   "id": "93B55CA4-9936-4D64-96B3-E5EA79DF9319",
+   "issueDate": "2026-11-03T12:00:00Z",
+   "issuer": {
+    "bankName": "",
+    "bic": "",
+    "iban": "DE02 1203 0000 0000 2020 51",
+    "isSmallBusiness": false,
+    "logoFileName": "",
+    "party": {
+     "city": "München",
+     "contactPerson": "Jonas Kraus",
+     "countryCode": "DE",
+     "email": "info@maler-kraus.example",
+     "name": "Malerbetrieb Kraus",
+     "phone": "089 123456",
+     "postcode": "80331",
+     "street": "Hauptstr. 4",
+     "taxNumber": "",
+     "vatID": "DE123456789"
+    },
+    "paymentDays": 14
+   },
+   "items": [
+    {
+     "detail": "",
+     "id": "DF663C52-0FE2-445C-8F19-19D960A7E7E5",
+     "isSuggestion": false,
+     "quantityMilli": 1000,
+     "tax": {
+      "basisPoints": 1900,
+      "category": "S"
+     },
+     "title": "Abschlag 50 % auf Angebot AN-2026-002",
+     "unit": "LS",
+     "unitPriceCents": 9000
+    }
+   ],
+   "kind": "partialInvoice",
+   "note": "",
+   "number": "RE-2026-005",
+   "payments": [],
+   "photoFileNames": [],
+   "prepaidCents": 0,
+   "sentAt": "2026-11-03T12:00:00Z",
+   "serviceDate": "2026-11-03T12:00:00Z"
+  },
+  {
+   "buyerReference": "",
+   "convertedFrom": "3961FF8F-DEDA-4804-A0EA-3371BBEBF583",
+   "customer": {
+    "city": "Kassel",
+    "contactPerson": "",
+    "countryCode": "DE",
+    "email": "",
+    "name": "Praxis Dr. Sommer",
+    "phone": "",
+    "postcode": "34117",
+    "street": "Ring 2",
+    "taxNumber": "",
+    "vatID": ""
+   },
+   "discountBasisPoints": 0,
+   "dueDate": "2026-12-05T12:00:00Z",
+   "hasSignature": false,
+   "id": "022D2D0C-B10A-40FD-9383-E959E014B1E5",
+   "issueDate": "2026-11-21T12:00:00Z",
+   "issuer": {
+    "bankName": "",
+    "bic": "",
+    "iban": "DE02 1203 0000 0000 2020 51",
+    "isSmallBusiness": false,
+    "logoFileName": "",
+    "party": {
+     "city": "München",
+     "contactPerson": "Jonas Kraus",
+     "countryCode": "DE",
+     "email": "info@maler-kraus.example",
+     "name": "Malerbetrieb Kraus",
+     "phone": "089 123456",
+     "postcode": "80331",
+     "street": "Hauptstr. 4",
+     "taxNumber": "",
+     "vatID": "DE123456789"
+    },
+    "paymentDays": 14
+   },
+   "items": [
+    {
+     "detail": "",
+     "id": "496B234E-6B38-4938-8805-5EE6F2A35E2D",
+     "isSuggestion": false,
+     "quantityMilli": 3000,
+     "tax": {
+      "basisPoints": 1900,
+      "category": "S"
+     },
+     "title": "Arbeitsstunde",
+     "unit": "HUR",
+     "unitPriceCents": 6000
+    }
+   ],
+   "kind": "finalInvoice",
+   "note": "",
+   "number": "RE-2026-006",
+   "payments": [
+    {
+     "amountCents": 5000,
+     "date": "2026-11-25T12:00:00Z",
+     "id": "AB99D395-BA60-42B8-9F90-A57CA157B6D1",
+     "note": ""
+    }
+   ],
+   "photoFileNames": [],
+   "prepaidCents": 10710,
+   "sentAt": "2026-11-21T12:00:00Z",
+   "serviceDate": "2026-11-21T12:00:00Z"
+  }
+ ],
+ "usedNumbers": [
+  "RE-2026-001",
+  "RE-2026-002",
+  "RE-2026-005",
+  "RE-2026-006"
+ ]
+}

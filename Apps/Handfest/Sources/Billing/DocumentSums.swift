@@ -1,0 +1,65 @@
+import Foundation
+
+/// Summenteil eines Dokuments, einmal gerechnet und überall gleich gezeigt: auf dem Blatt beim Schreiben, in der
+/// Vorschau und im PDF. Bei der Schlussrechnung steht jeder Abschlag einzeln mit Netto und Steuer (§ 14 Abs. 5 UStG).
+struct DocumentSums: Equatable, Sendable {
+    struct Row: Equatable, Sendable {
+        var title: String
+        var cents: Int
+        /// Zwischenergebnis (z. B. Rechnungsbetrag vor Abzug der Abschläge).
+        var strong = false
+    }
+
+    /// Netto, Rabatt, Steuer und – wenn noch etwas abgeht – der Rechnungsbetrag.
+    var head: [Row] = []
+    var deductions: [Deduction] = []
+    /// Nach den Abschlägen: Rest netto, Steuer auf den Rest; dann eingegangene Zahlungen.
+    var rest: [Row] = []
+    /// Die letzte, große Zahl.
+    var total: Row
+
+    init(_ doc: BillingDocument, isSmallBusiness: Bool) {
+        let t = doc.totals
+        if t.allowanceCents != 0 {
+            head.append(Row(title: T("sum.subtotal"), cents: t.lineNetCents))
+            head.append(Row(title: T("sum.discount", Input.text(milli: doc.discountBasisPoints * 10)), cents: -t.allowanceCents))
+        }
+        head.append(Row(title: T("sum.net"), cents: t.taxBasisCents))
+        if !isSmallBusiness {
+            for part in t.breakdown where part.rate.category == .standard {
+                head.append(Row(title: T("sum.vat", part.rate.percentText, Money.germanText(part.basisCents) + " €"), cents: part.taxCents))
+            }
+        }
+        // Dokumente aus älteren Fassungen kennen nur die Summe der Abschläge; sie steht weiter unter „Bereits bezahlt“.
+        let paid = doc.paidCents + (doc.deductions == nil ? doc.prepaidCents : 0)
+        deductions = doc.deductions ?? []
+        if !deductions.isEmpty || paid != 0 {
+            head.append(Row(title: T("sum.gross"), cents: t.grossCents, strong: true))
+        }
+        if !deductions.isEmpty {
+            let parts = doc.remainder
+            rest.append(Row(title: T("sum.restNet"), cents: parts.reduce(0) { $0 + $1.netCents }))
+            if !isSmallBusiness {
+                for part in parts where part.rate.category == .standard {
+                    rest.append(Row(title: T("sum.vat", part.rate.percentText, Money.germanText(part.netCents) + " €"), cents: part.taxCents))
+                }
+            }
+            if paid != 0 { rest.append(Row(title: T("sum.restGross"), cents: doc.claimCents, strong: true)) }
+        }
+        if paid != 0 { rest.append(Row(title: T("sum.paid"), cents: -paid)) }
+
+        let title: String
+        if doc.kind == .offer {
+            title = T("sum.offerTotal")
+        } else if doc.cancelsNumber != nil {
+            title = T("sum.storno")
+        } else if t.dueCents < 0 {
+            title = T("sum.credit")
+        } else if !deductions.isEmpty || paid != 0 {
+            title = T("sum.due")
+        } else {
+            title = T("sum.gross")
+        }
+        total = Row(title: title, cents: t.dueCents)
+    }
+}

@@ -8,7 +8,7 @@ enum XRechnungCII {
 
     static func xml(for source: BillingDocument, company: Company) -> String {
         var doc = source
-        doc.items = doc.items.filter { !$0.isSuggestion }
+        doc.items = doc.items.filter { !$0.isSuggestion }.map(positivePrice)
         if company.isSmallBusiness {
             for i in doc.items.indices { doc.items[i].tax = .smallBusiness }
         }
@@ -32,7 +32,7 @@ enum XRechnungCII {
         // Storno-Rechnung als Gutschrift (UNTDID 1001: 381) mit Verweis auf die aufgehobene Rechnung.
         x.leaf("ram:TypeCode", doc.cancelsNumber == nil ? doc.kind.typeCode : "381")
         x.date("ram:IssueDateTime", doc.issueDate)
-        if !doc.note.isEmpty { x.open("ram:IncludedNote"); x.leaf("ram:Content", doc.note); x.close() }
+        for note in notes(doc) { x.open("ram:IncludedNote"); x.leaf("ram:Content", note); x.close() }
         x.close()
 
         x.open("rsm:SupplyChainTradeTransaction")
@@ -41,7 +41,7 @@ enum XRechnungCII {
             x.open("ram:AssociatedDocumentLineDocument"); x.leaf("ram:LineID", String(index + 1)); x.close()
             x.open("ram:SpecifiedTradeProduct")
             x.leaf("ram:Name", item.title)
-            if !item.detail.isEmpty { x.leaf("ram:Description", item.detail) }
+            if !trimmed(item.detail).isEmpty { x.leaf("ram:Description", trimmed(item.detail)) }
             x.close()
             x.open("ram:SpecifiedLineTradeAgreement")
             x.open("ram:NetPriceProductTradePrice"); x.leaf("ram:ChargeAmount", Money.xml(item.unitPriceCents)); x.close()
@@ -64,32 +64,33 @@ enum XRechnungCII {
         x.leaf("ram:BuyerReference", doc.buyerReference)
         x.open("ram:SellerTradeParty")
         // BR-CO-26: Ohne USt-IdNr. (z. B. Kleinunternehmer) braucht der Verkäufer eine Kennung (BT-29); genommen wird die Steuernummer.
-        if seller.vatID.isEmpty {
-            x.leaf("ram:ID", seller.taxNumber.isEmpty ? seller.name : seller.taxNumber)
+        let sellerVAT = FieldFormat.compact(seller.vatID), buyerVAT = FieldFormat.compact(buyer.vatID)
+        if sellerVAT.isEmpty {
+            x.leaf("ram:ID", trimmed(seller.taxNumber).isEmpty ? seller.name : trimmed(seller.taxNumber))
         }
         x.leaf("ram:Name", seller.name)
         x.open("ram:DefinedTradeContact")
         x.leaf("ram:PersonName", seller.contactPerson)
         x.open("ram:TelephoneUniversalCommunication"); x.leaf("ram:CompleteNumber", seller.phone); x.close()
-        x.open("ram:EmailURIUniversalCommunication"); x.leaf("ram:URIID", seller.email); x.close()
+        x.open("ram:EmailURIUniversalCommunication"); x.leaf("ram:URIID", trimmed(seller.email)); x.close()
         x.close()
         address(&x, seller)
-        x.open("ram:URIUniversalCommunication"); x.leaf("ram:URIID", seller.email, attrs: [("schemeID", "EM")]); x.close()
-        if !seller.vatID.isEmpty {
-            x.open("ram:SpecifiedTaxRegistration"); x.leaf("ram:ID", seller.vatID, attrs: [("schemeID", "VA")]); x.close()
+        x.open("ram:URIUniversalCommunication"); x.leaf("ram:URIID", trimmed(seller.email), attrs: [("schemeID", "EM")]); x.close()
+        if !sellerVAT.isEmpty {
+            x.open("ram:SpecifiedTaxRegistration"); x.leaf("ram:ID", sellerVAT, attrs: [("schemeID", "VA")]); x.close()
         }
-        if !seller.taxNumber.isEmpty {
-            x.open("ram:SpecifiedTaxRegistration"); x.leaf("ram:ID", seller.taxNumber, attrs: [("schemeID", "FC")]); x.close()
+        if !trimmed(seller.taxNumber).isEmpty {
+            x.open("ram:SpecifiedTaxRegistration"); x.leaf("ram:ID", trimmed(seller.taxNumber), attrs: [("schemeID", "FC")]); x.close()
         }
         x.close()
         x.open("ram:BuyerTradeParty")
         x.leaf("ram:Name", buyer.name)
         address(&x, buyer)
-        if !buyer.email.isEmpty {
-            x.open("ram:URIUniversalCommunication"); x.leaf("ram:URIID", buyer.email, attrs: [("schemeID", "EM")]); x.close()
+        if !trimmed(buyer.email).isEmpty {
+            x.open("ram:URIUniversalCommunication"); x.leaf("ram:URIID", trimmed(buyer.email), attrs: [("schemeID", "EM")]); x.close()
         }
-        if !buyer.vatID.isEmpty {
-            x.open("ram:SpecifiedTaxRegistration"); x.leaf("ram:ID", buyer.vatID, attrs: [("schemeID", "VA")]); x.close()
+        if !buyerVAT.isEmpty {
+            x.open("ram:SpecifiedTaxRegistration"); x.leaf("ram:ID", buyerVAT, attrs: [("schemeID", "VA")]); x.close()
         }
         x.close()
         x.close()
@@ -105,7 +106,7 @@ enum XRechnungCII {
         if !company.iban.isEmpty {
             x.open("ram:SpecifiedTradeSettlementPaymentMeans")
             x.leaf("ram:TypeCode", "58")
-            x.open("ram:PayeePartyCreditorFinancialAccount"); x.leaf("ram:IBANID", company.iban.replacingOccurrences(of: " ", with: "")); x.close()
+            x.open("ram:PayeePartyCreditorFinancialAccount"); x.leaf("ram:IBANID", FieldFormat.compact(company.iban)); x.close()
             x.close()
         }
         for part in totals.breakdown {
@@ -147,14 +148,51 @@ enum XRechnungCII {
         if totals.prepaidCents != 0 { x.leaf("ram:TotalPrepaidAmount", Money.xml(totals.prepaidCents)) }
         x.leaf("ram:DuePayableAmount", Money.xml(totals.dueCents))
         x.close()
-        if let cancelled = doc.cancelsNumber {
-            x.open("ram:InvoiceReferencedDocument"); x.leaf("ram:IssuerAssignedID", cancelled); x.close()
+        // Bezug auf eine frühere Rechnung: Storno → Original. Das Format erlaubt hier genau einen Verweis; bei mehreren
+        // Abschlägen stehen Nummer, Netto und Steuer jedes Abschlags in den Hinweisen oben.
+        let abschlaege = doc.deductions ?? []
+        if let reference = doc.cancelsNumber ?? (abschlaege.count == 1 ? abschlaege[0].number : nil) {
+            x.open("ram:InvoiceReferencedDocument"); x.leaf("ram:IssuerAssignedID", reference); x.close()
         }
         x.close()
         x.close()
         x.close()
         return x.text
     }
+
+    /// Notiz des Nutzers und je abgezogenem Abschlag eine Zeile mit Nummer, Netto und Steuer (§ 14 Abs. 5 UStG).
+    static func notes(_ doc: BillingDocument) -> [String] {
+        var result = [trimmed(doc.note)].filter { !$0.isEmpty }
+        guard let deductions = doc.deductions, !deductions.isEmpty else { return result }
+        result += deductions.map { deduction in
+            "Abzüglich Abschlagsrechnung \(deduction.number) vom \(germanDate(deduction.issueDate)): "
+                + deduction.parts.map(noteText).joined(separator: "; ") + "; brutto " + Money.germanText(deduction.grossCents) + " EUR"
+        }
+        result.append("Restbetrag nach Abzug der Abschläge: " + doc.remainder.map(noteText).joined(separator: "; ")
+            + "; brutto " + Money.germanText(doc.claimCents) + " EUR")
+        return result
+    }
+
+    private static func noteText(_ part: Deduction.Part) -> String {
+        let tax = switch part.rate.category {
+        case .standard: "USt. \(part.rate.percentText) % " + Money.germanText(part.taxCents) + " EUR"
+        case .reverseCharge: "Steuerschuldnerschaft des Leistungsempfängers"
+        case .exempt, .zeroRated: "ohne USt."
+        }
+        return "netto " + Money.germanText(part.netCents) + " EUR, " + tax
+    }
+
+    /// Ein Abzug mit negativem Preis („Gutschrift −50 €“) wird als negative Menge geschrieben: Das Format verbietet
+    /// negative Preise (Regel BR-27), der Betrag bleibt gleich.
+    static func positivePrice(_ item: LineItem) -> LineItem {
+        guard item.unitPriceCents < 0 else { return item }
+        var copy = item
+        copy.unitPriceCents = -item.unitPriceCents
+        copy.quantityMilli = -item.quantityMilli
+        return copy
+    }
+
+    private static func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     static func exemptionReason(_ category: TaxCategory) -> String? {
         switch category {
@@ -217,8 +255,12 @@ struct XMLWriter {
         attrs.map { " \($0.0)=\"\(Self.escape($0.1))\"" }.joined()
     }
 
-    static func escape(_ s: String) -> String {
-        s.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+    static func escape(_ text: String) -> String {
+        // Steuerzeichen (z. B. aus kopiertem Text) sind in XML verboten und machen die ganze Datei unlesbar.
+        let s = String(String.UnicodeScalarView(text.unicodeScalars.filter {
+            ($0.value >= 0x20 || $0 == "\n" || $0 == "\t") && $0.value != 0xFFFE && $0.value != 0xFFFF
+        }))
+        return s.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
             .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
     }
 }

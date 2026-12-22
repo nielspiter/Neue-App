@@ -7,7 +7,6 @@ import PhotoCore
 struct JobTimelineView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
-    @Environment(\.shellClearance) private var shellClearance
     let offerID: UUID
     @State private var remindID: UUID?
     /// Beträge und Datumsspalte wachsen mit der eingestellten Textgröße.
@@ -40,13 +39,9 @@ struct JobTimelineView: View {
             .padding(.bottom, 24)
         }
         .background(Palette.canvas.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             if let action = mainAction(offer, line) {
-                action
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 8)
-                    .padding(.bottom, shellClearance)
-                    .background(Palette.canvas.opacity(0.96).ignoresSafeArea())
+                ActionBar { action }
             }
         }
         .navigationTitle("")
@@ -54,7 +49,6 @@ struct JobTimelineView: View {
         .sheet(item: Binding(get: { remindID.map { Target(id: $0) } }, set: { remindID = $0?.id })) { target in
             NavigationStack {
                 SendView(documentID: target.id)
-                    .environment(\.shellClearance, 0)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button(T("common.close")) { remindID = nil }
@@ -84,7 +78,6 @@ struct JobTimelineView: View {
 
     private func amounts(_ line: JobTimeline) -> some View {
         let inTarget = line.openCents - line.overdueCents
-        let total = max(1, line.paidCents + line.openCents)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 40) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -105,22 +98,14 @@ struct JobTimelineView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             if line.paidCents + line.openCents > 0 {
-                GeometryReader { geo in
-                    let parts: [(Int, Color)] = [(line.paidCents, AppRecipe.lime), (inTarget, Palette.ink), (line.overdueCents, Palette.alert)]
-                        .filter { $0.0 > 0 }
-                    let gap: CGFloat = 4
-                    let width = geo.size.width - gap * CGFloat(max(0, parts.count - 1))
-                    HStack(spacing: gap) {
-                        ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
-                            Capsule().fill(part.1).frame(width: width * CGFloat(part.0) / CGFloat(total))
-                        }
-                    }
-                }
-                .frame(height: 10)
-                .accessibilityHidden(true)
+                RulerBar(segments: [
+                    RulerBar.Segment(id: "paid", cents: line.paidCents, color: Palette.ruler),
+                    RulerBar.Segment(id: "target", cents: inTarget, color: Palette.inTarget),
+                    RulerBar.Segment(id: "overdue", cents: line.overdueCents, color: Palette.alert)
+                ], stepCents: RulerBar.step(for: line.paidCents + line.openCents))
                 HStack(spacing: 16) {
-                    if line.paidCents > 0 { legend(AppRecipe.lime, T("job.paidSum", line.paidCents.euro)) }
-                    if inTarget > 0 { legend(Palette.ink, T("start.inTarget", inTarget.euro)) }
+                    if line.paidCents > 0 { legend(Palette.ruler, T("job.paidSum", line.paidCents.euro)) }
+                    if inTarget > 0 { legend(Palette.inTarget, T("start.inTarget", inTarget.euro)) }
                     if line.overdueCents > 0 { legend(Palette.alert, T("start.overdueSum", line.overdueCents.euro)) }
                 }
                 .font(.subheadline)
@@ -208,6 +193,7 @@ struct JobTimelineView: View {
         switch state {
         case .none: return nil
         case .draft: return (T("row.draft"), Palette.muted)
+        case .cancelled: return (T("status.cancelled"), Palette.muted)
         case .paid(let date): return (T("job.paidOn", date.formatted(short)), Palette.limeInk)
         case .overdue(let days): return (days == 1 ? T("start.overdueOne") : T("start.overdueDays", days), Palette.alert)
         case .due(let date): return (T("row.dueOn", date.formatted(short)), Palette.muted)

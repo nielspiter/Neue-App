@@ -12,35 +12,20 @@ struct RootView: View {
     /// Ändert sich, wenn sich Fälligkeit, Versand oder Zahlung einer Rechnung ändert.
     private var dueSignature: String {
         store.data.documents.filter(\.kind.isInvoice)
-            .map { "\($0.id)\($0.dueDate?.timeIntervalSince1970 ?? 0)\($0.sentAt != nil)\($0.totals.dueCents)" }
+            .map { "\($0.id)\($0.dueDate?.timeIntervalSince1970 ?? 0)\($0.sentAt != nil)\($0.totals.dueCents)\($0.cancelledByNumber ?? "")" }
             .joined()
     }
 
     var body: some View {
         @Bindable var navigator = navigator
-        TabShell(
-            tabs: [
-                ShellTab(id: "invoices", title: T("tab.invoices"), systemImage: "doc.text") {
-                    InvoiceListView(onNew: { showNew = true })
-                        .environment(\.shellClearance, ShellClearance.dock)
-                },
-                ShellTab(id: "offers", title: T("tab.offers"), systemImage: "doc.badge.clock") {
-                    OfferListView(onNewOffer: { create(.offer) })
-                        .environment(\.shellClearance, ShellClearance.dock)
-                },
-                ShellTab(id: "customers", title: T("tab.customers"), systemImage: "person.2") {
-                    CustomersView()
-                        .environment(\.shellClearance, ShellClearance.dock)
-                },
-                ShellTab(id: "more", title: T("tab.more"), systemImage: "ellipsis") {
-                    MoreView()
-                        .environment(\.shellClearance, ShellClearance.dock)
-                }
-            ],
+        MetrivaShell(
             selection: $navigator.tab,
-            scanLabel: T("new.a11y"),
-            scanTitle: T("tab.new"),
-            onScan: { showNew = true }
+            hidesBar: navigator.hidesBar,
+            onNew: { showNew = true },
+            invoices: { InvoiceListView(onNew: { showNew = true }) },
+            offers: { OfferListView(onNewOffer: { create(.offer) }) },
+            customers: { CustomersView() },
+            more: { MoreView() }
         )
         .environment(navigator)
         // Fälligkeits-Mitteilungen neu planen, sobald sich Rechnungen ändern (nur wenn in „Mehr“ eingeschaltet).
@@ -51,6 +36,7 @@ struct RootView: View {
             ScreenshotSupport.openIfRequested(store: store, navigator: navigator)
             if ScreenshotSupport.shotOpen == "new" { showNew = true }
         }
+        .task { await ScreenshotSupport.scrollToEndIfRequested() }
         .sheet(isPresented: $showNew) {
             NewDocumentSheet { choice in
                 switch choice {
@@ -124,7 +110,7 @@ enum ScreenshotSupport {
         }
     }
 
-    /// `-shotOpen editor|offer|send|new`: öffnet eine Ansicht für die Bildschirmfotos.
+    /// `-shotOpen …`: öffnet eine Ansicht für die Bildschirmfotos (Liste bei `openIfRequested`).
     static var shotOpen: String? { UserDefaults.standard.string(forKey: "shotOpen") }
 
     /// Freies Beispielfoto des tropfenden Hahns (Resources/Samples/LIZENZEN.md).
@@ -135,6 +121,26 @@ enum ScreenshotSupport {
     /// Bei automatischen Bildschirmfotos das Beispielfoto statt des einfarbigen Platzhalters.
     static var shotImage: UIImage? {
         UserDefaults.standard.bool(forKey: "shotScan") ? sampleTap : nil
+    }
+
+    /// `-shotScrollTo end`: rollt die sichtbare Seite für das Foto ganz nach unten (Mehr, langes Blatt, Bezahlseite).
+    static func scrollToEndIfRequested() async {
+        guard UserDefaults.standard.string(forKey: "shotScrollTo") == "end" else { return }
+        func scrollViews(in view: UIView) -> [UIScrollView] {
+            let own = (view as? UIScrollView).map { [$0] } ?? []
+            return own + view.subviews.flatMap { scrollViews(in: $0) }
+        }
+        // Mehrmals, weil Listen ihre Höhe erst beim Rollen kennen.
+        for _ in 0..<12 {
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+            let long = windows.flatMap { scrollViews(in: $0) }.filter {
+                $0.window != nil && !$0.isHidden && $0.bounds.height > 300 && $0.contentSize.height > $0.bounds.height
+            }
+            guard let view = long.last else { continue }
+            let bottom = view.contentSize.height - view.bounds.height + view.adjustedContentInset.bottom
+            view.setContentOffset(CGPoint(x: view.contentOffset.x, y: max(-view.adjustedContentInset.top, bottom)), animated: false)
+        }
     }
 
     /// Beispiel-Antworten des Fragebogens, damit Plan- und Profil-Fotos echte Werte zeigen.
@@ -150,12 +156,28 @@ enum ScreenshotSupport {
         store.replaceAll(with: SampleData.make())
     }
 
+    /// `-shotOpen`: editor (Entwurf), send (E-Rechnung vollständig), sendMissing (E-Mail des Kunden fehlt), locked (gesendet),
+    /// final (Schlussrechnung mit Abschlag), storno, offer (gesendet), offerAccepted, converted (Stempel umgeklappt),
+    /// customer, pdf, pdfFinal, pdfStorno.
     static func openIfRequested(store: BillingStore, navigator: Navigator) {
+        func invoice(_ match: (BillingDocument) -> Bool) { if let doc = store.invoices.first(where: match) { navigator.open(doc) } }
         switch shotOpen {
-        case "editor", "send":
-            if let doc = store.invoices.first(where: { $0.sentAt == nil }) ?? store.invoices.first { navigator.open(doc) }
-        case "offer":
-            if let doc = store.offers.first(where: { $0.decision == nil }) { navigator.open(doc) }
+        case "editor", "send", "pdf": invoice { $0.customer.name == SampleData.draftCustomer && $0.sentAt == nil }
+        case "sendMissing": invoice { !$0.buyerReference.isEmpty && $0.customer.email.isEmpty }
+        case "locked": invoice { DocumentStatus.of($0) == .overdue }
+        case "final", "pdfFinal": invoice { $0.kind == .finalInvoice }
+        case "storno", "pdfStorno", "sendStorno": invoice { $0.cancelsNumber != nil }
+        case "offer": if let doc = store.offers.first(where: { $0.decision == nil }) { navigator.open(doc) }
+        case "offerAccepted":
+            if let doc = store.offers.first(where: { $0.decision == .accepted && store.finalInvoice(for: $0.id) == nil }) { navigator.open(doc) }
+        case "converted":
+            if let doc = store.offers.first(where: { $0.decision == .accepted && store.finalInvoice(for: $0.id) == nil }),
+               let made = store.convertToInvoice(doc.id) { navigator.open(made) }
+        case "customer":
+            if let customer = store.customers.first(where: { $0.party.name == SampleData.finalCustomer }) {
+                navigator.tab = "customers"
+                navigator.customerPath = [customer.id]
+            }
         default: break
         }
     }
@@ -163,6 +185,9 @@ enum ScreenshotSupport {
 
 /// Beispieldaten für Bildschirmfotos (alle Namen erfunden).
 enum SampleData {
+    static let draftCustomer = "Malerei Brandt"
+    static let finalCustomer = "Familie Öztürk"
+
     static func make(today: Date = .now) -> BillingData {
         let cal = Calendar.current
         func day(_ offset: Int) -> Date { cal.date(byAdding: .day, value: offset, to: today) ?? today }
@@ -196,28 +221,56 @@ enum SampleData {
         }
         let kruger = party("Bäckerei Krüger GmbH", "Marktplatz 3", "34117", "Kassel", email: "buchhaltung@krueger.example")
         let lenz = party("Hausverwaltung Lenz", "Lindenallee 40", "34119", "Kassel")
-        let ozturk = party("Familie Öztürk", "Gartenweg 7", "34131", "Kassel")
-        let stadt = party("Stadtwerke Beispielstadt", "Am Rathaus 1", "34121", "Kassel")
+        let ozturk = party(finalCustomer, "Gartenweg 7", "34131", "Kassel")
+        let stadt = party("Stadtwerke Beispielstadt", "Am Rathaus 1", "34121", "Kassel", email: "rechnung@stadtwerke.example")
         let wagner = party("Petra Wagner", "Bergstraße 22", "34128", "Kassel")
-        let brandt = party("Malerei Brandt", "Hafenstraße 5", "34125", "Kassel")
+        let brandt = party(draftCustomer, "Hafenstraße 5", "34125", "Kassel", email: "buero@malerei-brandt.example")
 
-        var docs: [BillingDocument] = [
-            doc(.invoice, "RE-2026-006", kruger, [hour, travel, tap], issued: -4),
-            doc(.invoice, "RE-2026-005", lenz, [hour, travel, tiles], issued: -23),
-            doc(.invoice, "RE-2026-004", ozturk, [hour, tap], issued: -12, paid: true),
-            doc(.invoice, "RE-2026-003", wagner, [hour, travel, tiles], issued: -6, partly: 30_000),
-            doc(.invoice, "RE-2026-007", brandt, [hour, travel], issued: 0, sent: false),
-            doc(.offer, "AN-2026-004", kruger, [hour, tiles, travel], issued: -2),
-            doc(.offer, "AN-2026-003", lenz, [hour, tap, travel], issued: -9),
-            doc(.offer, "AN-2026-002", ozturk, [hour, tap], issued: -15),
-            doc(.offer, "AN-2026-001", brandt, [hour, travel], issued: -30)
-        ]
-        var eInvoice = doc(.invoice, "RE-2026-002", stadt, [hour, travel, tap], issued: -8)
+        let year = cal.component(.year, from: today)
+        func number(_ prefix: String, _ value: Int) -> String { prefix + "-\(year)-" + String(format: "%03d", value) }
+
+        // Angebote; Lenz ist angenommen und noch nicht abgerechnet, Öztürk hat Abschlag und Schlussrechnung.
+        var offerLenz = doc(.offer, number("AN", 3), lenz, [hour, tap, travel], issued: -9)
+        offerLenz.decision = .accepted
+        var offerOzturk = doc(.offer, number("AN", 2), ozturk, [hour, tap, tiles], issued: -22)
+        offerOzturk.decision = .accepted
+        var offerBrandt = doc(.offer, number("AN", 1), brandt, [hour, travel], issued: -30)
+        offerBrandt.decision = .declined
+        let offerKruger = doc(.offer, number("AN", 4), kruger, [hour, tiles, travel], issued: -2)
+
+        // Storniert: falscher Empfänger, danach neu geschrieben.
+        var cancelled = doc(.invoice, number("RE", 1), wagner, [hour, travel], issued: -28)
+        var storno = doc(.invoice, number("RE", 3), wagner, [hour, travel], issued: -20)
+        cancelled.cancelledByNumber = storno.number
+        storno.cancelsNumber = cancelled.number
+        storno.dueDate = storno.issueDate
+
+        var partial = Conversion.partial(from: offerOzturk, basisPoints: 3_000, number: number("RE", 4), date: day(-16), paymentDays: 14)
+        partial.sentAt = day(-16)
+        partial.payments = [Payment(date: day(-9), amountCents: partial.totals.grossCents)]
+        var final = Conversion.invoice(from: offerOzturk, number: number("RE", 9), date: today, paymentDays: 14)
+        final.serviceDate = day(-1)
+        final.deduct([partial])
+
+        // Stadtwerke: E-Rechnung mit Leitweg-ID vollständig; Krüger: E-Mail fehlt noch.
+        var eInvoice = doc(.invoice, number("RE", 5), stadt, [hour, travel, tap], issued: -8)
         eInvoice.buyerReference = "04011000-12345-67"
-        docs.append(eInvoice)
-        docs[6].decision = .accepted
-        docs[7].decision = .accepted
-        docs[8].decision = .declined
+        var gap = doc(.invoice, number("RE", 7), kruger, [hour, travel, tap], issued: 0, sent: false)
+        gap.buyerReference = "Best. 4711"
+        gap.customer.email = ""
+
+        // Entwurf für eine Firma, alles vollständig: gleich mit XRechnung sendebereit.
+        var draft = doc(.invoice, number("RE", 8), brandt, [hour, travel, tap], issued: 0, sent: false)
+        draft.buyerReference = T("sample.reference")
+        draft.note = T("sample.note")
+
+        let docs: [BillingDocument] = [
+            offerBrandt, offerOzturk, offerLenz, offerKruger,
+            cancelled, storno, partial, final, eInvoice, gap,
+            doc(.invoice, number("RE", 2), lenz, [hour, travel, tiles], issued: -23),
+            doc(.invoice, number("RE", 6), wagner, [hour, travel, tiles], issued: -6, partly: 30_000),
+            draft
+        ]
 
         var data = BillingData()
         data.company = company

@@ -2,10 +2,10 @@ import SwiftUI
 import PhotoCore
 
 /// Bausteine der Schlussfassung v2 (entwuerfe/v2/metriva-v2.html): Listen ohne Karten mit feinen Linien,
-/// große leichte Zahl mit schmalem Limetten-Strich, Umriss-Knopf, Zustand als Punkt + Wort.
+/// große leichte Zahl, Umriss-Knopf, Zustand als Punkt + Wort.
 typealias Palette = AppRecipe.Palette
 
-/// Große, leichte Zahl mit Limetten-Strich darunter (Markenzeichen 1 auf Start, Rechnung).
+/// Große, leichte Zahl (offene Summe auf der Startseite).
 struct BigAmount: View {
     let text: String
     var size: CGFloat = 52
@@ -19,13 +19,6 @@ struct BigAmount: View {
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .padding(.bottom, 2)
-            .background(alignment: .bottom) {
-                Rectangle()
-                    .fill(AppRecipe.lime)
-                    .frame(height: max(4, size / 9))
-                    .offset(y: max(2, size / 16))
-            }
             .accessibilityAddTraits(.isHeader)
     }
 }
@@ -131,22 +124,14 @@ struct InkPillStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .multilineTextAlignment(.center)
             .foregroundStyle(AppRecipe.onInk)
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .background(AppRecipe.ink, in: Capsule())
             .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.8 : 1)
-    }
-}
-
-/// Hellgrüner Knopf (Tönung Limette) für die Foto-Vorschläge.
-struct LimeSoftStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .foregroundStyle(Palette.limeInk)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(Palette.limeSoft, in: Capsule())
-            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
