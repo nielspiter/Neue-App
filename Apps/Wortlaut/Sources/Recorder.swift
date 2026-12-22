@@ -1,13 +1,43 @@
 import AVFoundation
-import Speech
 import Observation
+import UserNotifications
 
-/// Nimmt den Ton auf (Datei m4a) und schreibt gleichzeitig mit Apples Spracherkennung **auf dem Gerät** ab.
-/// Ist die Sprache nicht ohne Internet verfügbar, wird trotzdem aufgenommen, aber nicht abgeschrieben (ehrlicher Hinweis).
+/// Nimmt den Ton auf und schreibt gleichzeitig **auf dem Gerät** ab. Ist die Sprache nicht ohne Internet verfügbar,
+/// wird trotzdem aufgenommen, aber nicht abgeschrieben (ehrlicher Hinweis).
+///
+/// Lange Gespräche: Anruf, Siri oder ein Kopfhörer-Wechsel halten nur kurz an, danach geht es von selbst weiter.
+/// Stille beendet die Abschrift nicht. Alle paar Sekunden wird der Zwischenstand gesichert (`RescueStore`).
 @MainActor
 @Observable
 final class Recorder {
-    enum Phase: Equatable { case idle, preparing, recording, paused, finished, failed(String) }
+    enum Phase: Equatable { case idle, preparing, recording, paused, interrupted, finishing, finished, failed(Failure) }
+    enum Failure: Equatable { case microphone, start, space }
+    enum Transcription: Equatable {
+        case on
+        /// Das iPhone kann diese Sprache nicht ohne Internet abschreiben.
+        case unsupported
+        /// Spracherkennung in den Einstellungen nicht erlaubt.
+        case notAllowed
+        /// Die Erkennung meldet wiederholt Fehler; es wird weiter versucht.
+        case stalled
+    }
+
+    /// Wartezeiten; in Tests verkürzt.
+    struct Timing {
+        /// So lange wartet Stopp auf die letzten Wörter.
+        var final: Double = 3
+        var resumeDelays: [Double] = [0, 0.5, 1, 2, 4]
+        var quietBase: Double = 0.5
+        var quietMax: Double = 8
+        var draftEvery: Double = 10
+        var tick: Double = 2
+        /// Kommt so lange kein Ton an, wird das Mikrofon neu gestartet.
+        var silenceOfInput: Double = 5
+        var settle: Double = 0.2
+        /// Neustart der Erkennung: ab hier in der nächsten Sprechpause, spätestens am zweiten Wert.
+        var rotateAfter: Double = 55
+        var rotateLatest: Double = 240
+    }
 
     private(set) var phase: Phase = .idle
     /// Aufgenommene Sekunden (ohne Pausen).
@@ -19,23 +49,42 @@ final class Recorder {
     private(set) var liveText = ""
     /// Zeitpunkte der Markierungen (Sekunden).
     private(set) var marks: [Double] = []
-    /// `false`, wenn das iPhone diese Sprache nicht ohne Internet abschreiben kann.
-    private(set) var transcribes = true
-    private(set) var fileURL: URL?
+    private(set) var transcription: Transcription = .on
+    /// Der Speicher ist voll: Die Aufnahme hält an, alles bis hierher ist gesichert.
+    private(set) var storageFull = false
+    private(set) var draft: RecordingDraft
     let languageCode: String
 
-    private let engine = AVAudioEngine()
-    private var tap: AudioTap?
-    private var recognizer: SFSpeechRecognizer?
-    private var task: SFSpeechRecognitionTask?
-    private var committed: [Word] = []
-    private var pending: [Word] = []
-    private var taskOffset: Double = 0
-    /// Fehler ohne erkannte Wörter hintereinander; ab drei wird nicht mehr neu gestartet (sonst Endlosschleife).
-    private var failuresInRow = 0
+    @ObservationIgnored private let input: any AudioInput
+    @ObservationIgnored private let speech: any SpeechEngine
+    @ObservationIgnored private let store: RescueStore
+    @ObservationIgnored private let alerts: any StopAlerts
+    @ObservationIgnored private let timing: Timing
+    @ObservationIgnored private var tap: AudioTap?
+    @ObservationIgnored private var assembler = TranscriptAssembler()
+    @ObservationIgnored private var session: (any SpeechSession)?
+    /// Kennung der laufenden Erkennung; verspätete Meldungen älterer werden verworfen.
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var sessionStart: Double = 0
+    @ObservationIgnored private var isEnding = false
+    @ObservationIgnored private var quietRounds = 0
+    @ObservationIgnored private var failures = 0
+    @ObservationIgnored private var restartTask: Task<Void, Never>?
+    @ObservationIgnored private var resumeTask: Task<Void, Never>?
+    @ObservationIgnored private var settleTask: Task<Void, Never>?
+    @ObservationIgnored private var ticker: Task<Void, Never>?
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    @ObservationIgnored private var lastSound = Date.now
 
-    init(languageCode: String = Recorder.preferredLanguage) {
+    init(languageCode: String = Recorder.preferredLanguage, input: (any AudioInput)? = nil, speech: (any SpeechEngine)? = nil,
+         store: RescueStore = .standard, alerts: (any StopAlerts)? = nil, timing: Timing = Timing()) {
         self.languageCode = languageCode
+        self.input = input ?? MicrophoneInput()
+        self.speech = speech ?? SystemSpeech()
+        self.store = store
+        self.alerts = alerts ?? SystemStopAlerts()
+        self.timing = timing
+        draft = RecordingDraft(id: UUID(), startedAt: .now, languageCode: languageCode)
     }
 
     /// Sprache der Erkennung: Einstellung „Ich“ oder Sprache des iPhones.
@@ -48,7 +97,7 @@ final class Recorder {
         return fallback[String(id.prefix(2))] ?? "de-DE"
     }
 
-    var isActive: Bool { phase == .recording || phase == .paused }
+    var isActive: Bool { phase == .recording || phase == .paused || phase == .interrupted }
 
     /// Nur für Bildschirmfotos (`-shotRecord YES`): zeigt eine laufende Beispiel-Aufnahme ohne Mikrofon.
     static func demo() -> Recorder {
@@ -59,7 +108,7 @@ final class Recorder {
         recorder.isDemo = true
         recorder.phase = .recording
         recorder.elapsed = 768
-        recorder.levels = (0..<40).map { Float(0.25 + 0.6 * abs(sin(Double($0) * 0.7))) }
+        recorder.levels = (0..<40).map { Float(0.2 + 0.7 * abs(sin(Double($0) * 0.9) * cos(Double($0) * 0.23))) }
         recorder.segments = lines.dropLast().enumerated().map { index, text in
             Segment(start: Double(index) * 120, end: Double(index) * 120 + 100, text: text)
         }
@@ -67,237 +116,399 @@ final class Recorder {
         return recorder
     }
 
-    private(set) var isDemo = false
+    @ObservationIgnored private(set) var isDemo = false
 
     // MARK: Ablauf
 
     func start() async {
         guard phase == .idle, !isDemo else { return }
         phase = .preparing
-        let micAllowed = await AVAudioApplication.requestRecordPermission()
+        let micAllowed = await input.requestPermission()
         // Wurde in der Zwischenzeit Stopp oder Verwerfen getippt, nicht mehr starten.
         guard phase == .preparing else { return }
-        guard micAllowed else {
-            phase = .failed(T("rec.error.mic"))
-            return
-        }
-        let speechStatus = await Self.requestSpeechAuthorization()
+        guard micAllowed else { phase = .failed(.microphone); return }
+        let speechAllowed = await speech.authorize()
         guard phase == .preparing else { return }
-        let recognizer = SFSpeechRecognizer(locale: Locale(identifier: languageCode))
-        transcribes = speechStatus == .authorized && (recognizer?.supportsOnDeviceRecognition ?? false)
-        self.recognizer = transcribes ? recognizer : nil
+        if speechAllowed {
+            transcription = await speech.prepare(languageCode: languageCode) ? .on : .unsupported
+            guard phase == .preparing else { return }
+        } else {
+            transcription = .notAllowed
+        }
+        if let free = Storage.freeBytes(), free > 0, free < 50_000_000 { phase = .failed(.space); return }
         do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
-            try session.setActive(true)
-            let input = engine.inputNode
-            let format = input.outputFormat(forBus: 0)
-            guard format.sampleRate > 0, format.channelCount > 0 else { throw RecorderError.noInput }
-            let url = Storage.newRecordingURL()
-            let settings: [String: Any] = [
-                AVFormatIDKey: kAudioFormatMPEG4AAC,
-                AVSampleRateKey: format.sampleRate,
-                AVNumberOfChannelsKey: Int(format.channelCount),
-                AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
-            ]
-            let file = try AVAudioFile(forWriting: url, settings: settings, commonFormat: format.commonFormat, interleaved: format.isInterleaved)
-            let tap = AudioTap(file: file, sampleRate: format.sampleRate) { [weak self] level, seconds in
-                Task { @MainActor in self?.update(level: level, seconds: seconds) }
-            }
+            draft.startedAt = .now
+            try input.activate()
+            try store.open(draft)
+            let tap = try AudioTap(url: store.audioURL(draft), partsFolder: store.folder(draft.id), onLevel: { [weak self] level, seconds in
+                onMain { self?.update(level: level, seconds: seconds) }
+            }, onFailure: { [weak self] in
+                onMain { self?.handleFullStorage() }
+            })
             self.tap = tap
-            fileURL = url
-            if transcribes { startRecognitionTask() }
-            Self.install(tap: tap, on: input, format: format)
-            engine.prepare()
-            try engine.start()
+            input.onConfigurationChange = { [weak self] in self?.inputMayHaveChanged() }
+            try input.start { tap.handle($0) }
+            lastSound = .now
             phase = .recording
+            observeSystem()
+            startTicker()
+            startSession()
         } catch {
-            phase = .failed(T("rec.error.start"))
-            cleanUpEngine()
+            tearDown()
+            store.clear(draft.id)
+            try? FileManager.default.removeItem(at: store.audioURL(draft))
+            phase = .failed(.start)
         }
     }
 
     func pause() {
         guard phase == .recording else { return }
-        tap?.setPaused(true)
-        engine.pause()
         phase = .paused
+        halt()
     }
 
+    /// Weiter nach Pause oder Unterbrechung. Ist das Mikrofon noch belegt, bleibt es angehalten.
     func resume() {
-        guard phase == .paused else { return }
-        do {
-            try engine.start()
-            tap?.setPaused(false)
-            phase = .recording
-        } catch {
-            phase = .failed(T("rec.error.start"))
-        }
+        guard phase == .paused || phase == .interrupted else { return }
+        resumeTask?.cancel()
+        if !tryToContinue() { phase = .interrupted }
     }
 
     func mark() {
         guard isActive else { return }
         marks.append(elapsed)
+        if !isDemo { saveDraft() }
     }
 
-    /// Beendet die Aufnahme und liefert die fertigen Absätze (markierte Stellen sind gesetzt).
-    func stop() -> [Segment] {
+    /// Beendet die Aufnahme, wartet kurz auf die letzten Wörter und liefert die fertigen Absätze.
+    @discardableResult
+    func stop(waitsForWords: Bool = true) async -> [Segment] {
         guard isActive || phase == .preparing else { return segments }
-        cleanUpEngine()
-        task?.finish()
-        task = nil
-        commitPending()
-        var result = Paragraphs.build(committed)
-        for index in result.indices where marks.contains(where: { $0 >= result[index].start - 1 && $0 <= result[index].end + 1 }) {
-            result[index].marked = true
+        guard phase != .preparing, !isDemo else { phase = .finished; return segments }
+        // Wartet gerade keine Erkennung (nach Stille), den aufgehobenen Ton noch abschreiben lassen.
+        if waitsForWords { startSession() }
+        phase = .finishing
+        input.stop()
+        restartTask?.cancel()
+        if waitsForWords, session != nil {
+            endSession()
+            let limit = Date.now.addingTimeInterval(timing.final + 0.2)
+            while session != nil, Date.now < limit { try? await Task.sleep(for: .milliseconds(30)) }
         }
-        segments = result
+        closeSession()
+        tearDown()
+        assembler.commitPending()
+        segments = Marks.apply(marks, to: assembler.segments)
         liveText = ""
+        saveDraft()
         phase = .finished
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-        return result
+        return segments
     }
 
-    /// Aufnahme verwerfen (Tondatei löschen).
-    func discard() {
-        _ = stop()
-        if let fileURL { try? FileManager.default.removeItem(at: fileURL) }
-        fileURL = nil
+    /// Aufnahme verwerfen (Ton und Zwischenstand löschen).
+    func discard() async {
+        await stop(waitsForWords: false)
+        try? FileManager.default.removeItem(at: store.audioURL(draft))
+        store.clear(draft.id)
+    }
+
+    /// Die App ist wieder vorn: Eine angehaltene Aufnahme sofort fortsetzen.
+    func appBecameActive() {
+        guard phase == .interrupted, !storageFull else { return }
+        continueWhenPossible()
+    }
+
+    private func tearDown() {
+        [restartTask, resumeTask, settleTask, ticker].forEach { $0?.cancel() }
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
+        observers = []
+        input.onConfigurationChange = nil
+        input.stop()
+        tap?.finish()
+        input.deactivate()
+        alerts.cancel()
+    }
+
+    /// Hält Ton und Erkennung an; alles bis hierher wird gesichert.
+    private func halt() {
+        input.stop()
+        restartTask?.cancel()
+        endSession()
+        tap?.closePart()
+        saveDraft()
+    }
+
+    @discardableResult
+    private func tryToContinue() -> Bool {
+        guard let tap else { return false }
+        do {
+            try input.activate()
+            try input.start { tap.handle($0) }
+        } catch {
+            input.stop()
+            return false
+        }
+        storageFull = false
+        tap.forgetFailure()
+        lastSound = .now
+        phase = .recording
+        alerts.cancel()
+        startSession()
+        return true
+    }
+
+    // MARK: Unterbrechungen
+
+    private func observeSystem() {
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) { [weak self] note in
+                let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                let type = raw.flatMap(AVAudioSession.InterruptionType.init(rawValue:))
+                onMain {
+                    switch type {
+                    case .began: self?.interruptionBegan()
+                    case .ended: self?.interruptionEnded()
+                    default: break
+                    }
+                }
+            },
+            center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: nil) { [weak self] note in
+                let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+                let reason = raw.flatMap(AVAudioSession.RouteChangeReason.init(rawValue:))
+                guard reason == .newDeviceAvailable || reason == .oldDeviceUnavailable || reason == .routeConfigurationChange else { return }
+                onMain { self?.inputMayHaveChanged() }
+            },
+            center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: nil) { [weak self] _ in
+                onMain { self?.interruptionBegan(); self?.interruptionEnded() }
+            }
+        ]
+    }
+
+    /// Anruf, Siri, Wecker: anhalten und sichern. Die Mitteilung kommt nur, wenn es nicht von selbst weitergeht.
+    private func interruptionBegan() {
+        guard phase == .recording else { return }
+        phase = .interrupted
+        halt()
+        alerts.schedule(after: 60)
+    }
+
+    private func interruptionEnded() {
+        guard phase == .interrupted else { return }
+        continueWhenPossible()
+    }
+
+    private func continueWhenPossible() {
+        resumeTask?.cancel()
+        resumeTask = Task { [weak self, timing] in
+            for delay in timing.resumeDelays {
+                if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
+                guard !Task.isCancelled, let self, self.phase == .interrupted else { return }
+                if self.tryToContinue() { return }
+            }
+            guard !Task.isCancelled, let self, self.phase == .interrupted else { return }
+            self.alerts.schedule(after: 1)
+        }
+    }
+
+    /// Kopfhörer an oder ab: kurz abwarten (meist kommen mehrere Meldungen) und das Mikrofon neu starten, wenn es steht.
+    private func inputMayHaveChanged() {
+        settleTask?.cancel()
+        settleTask = Task { [weak self, timing] in
+            try? await Task.sleep(for: .seconds(timing.settle))
+            guard !Task.isCancelled, let self, self.phase == .recording, !self.input.isHealthy else { return }
+            self.restartInput()
+        }
+    }
+
+    private func restartInput() {
+        guard phase == .recording, let tap else { return }
+        do {
+            try input.start { tap.handle($0) }
+            lastSound = .now
+        } catch {
+            interruptionBegan()
+            continueWhenPossible()
+        }
+    }
+
+    private func handleFullStorage() {
+        guard phase == .recording else { return }
+        storageFull = true
+        phase = .interrupted
+        halt()
+        alerts.schedule(after: 1)
+    }
+
+    // MARK: Zwischenstand
+
+    private func startTicker() {
+        ticker = Task { [weak self, timing] in
+            var lastDraft = Date.now
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(timing.tick))
+                guard !Task.isCancelled, let self else { return }
+                guard self.phase == .recording else { continue }
+                if Date.now.timeIntervalSince(lastDraft) >= timing.draftEvery {
+                    lastDraft = .now
+                    self.saveDraft()
+                }
+                if Date.now.timeIntervalSince(self.lastSound) >= timing.silenceOfInput { self.restartInput() }
+            }
+        }
+    }
+
+    private func saveDraft() {
+        draft.elapsed = elapsed
+        draft.segments = assembler.snapshot
+        draft.marks = marks
+        store.save(draft)
     }
 
     // MARK: Erkennung
 
-    private func startRecognitionTask() {
-        guard let recognizer, let tap else { return }
-        let request = SFSpeechAudioBufferRecognitionRequest()
-        request.requiresOnDeviceRecognition = true
-        request.shouldReportPartialResults = true
-        request.addsPunctuation = true
-        request.taskHint = .dictation
-        taskOffset = tap.swap(request: request)
-        task = Self.recognize(with: recognizer, request: request, offset: taskOffset) { [weak self] words, isFinal, failed in
-            Task { @MainActor in self?.handle(words: words, isFinal: isFinal, failed: failed) }
+    private func startSession() {
+        guard transcription == .on || transcription == .stalled, phase == .recording, session == nil, let tap else { return }
+        restartTask?.cancel()
+        generation += 1
+        let mine = generation
+        assembler.beginTask()
+        let offset = tap.beginHandover()
+        guard let new = speech.makeSession(offset: offset, onUpdate: { [weak self] update in
+            onMain { self?.handle(update, from: mine) }
+        }) else {
+            tap.detach()
+            transcription = .stalled
+            startSession(after: timing.quietMax)
+            return
+        }
+        session = new
+        sessionStart = offset
+        isEnding = false
+        tap.attach(new)
+    }
+
+    private func startSession(after delay: Double) {
+        restartTask?.cancel()
+        guard delay > 0 else { startSession(); return }
+        restartTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled else { return }
+            self?.startSession()
         }
     }
 
-    /// Außerhalb des Haupt-Threads anlegen: Die Erkennung meldet sich auf einem eigenen Thread.
-    nonisolated private static func recognize(
-        with recognizer: SFSpeechRecognizer, request: SFSpeechAudioBufferRecognitionRequest, offset: Double,
-        handler: @escaping @Sendable ([Word], Bool, Bool) -> Void
-    ) -> SFSpeechRecognitionTask {
-        recognizer.recognitionTask(with: request) { result, error in
-            let words = result?.bestTranscription.segments.map {
-                Word(text: $0.substring, start: offset + $0.timestamp, end: offset + $0.timestamp + $0.duration)
-            } ?? []
-            handler(words, result?.isFinal ?? false, error != nil)
+    private func handle(_ update: RecognitionUpdate, from sender: Int) {
+        guard sender == generation, let session else { return }
+        if !update.words.isEmpty {
+            quietRounds = 0
+            failures = 0
+            transcription = .on
+            if update.kind == .chunk {
+                assembler.commitChunk(update.words, now: elapsed)
+            } else {
+                assembler.update(update.words, now: elapsed, detectsReset: session.needsRotation)
+            }
+        }
+        let wasEnding = isEnding
+        switch update.kind {
+        case .partial, .chunk:
+            break
+        case .final:
+            closeSession()
+            // Lange Gespräche: Die Erkennung endet nach Pausen von selbst; dann gleich weiter.
+            startSession(after: update.words.isEmpty && !wasEnding ? nextQuietDelay() : 0)
+        case .noSpeech:
+            // Stille ist kein Fehler: mit wachsendem Abstand weiter versuchen. Der Ton dazwischen wird nachgeholt.
+            closeSession()
+            startSession(after: nextQuietDelay())
+        case .failed:
+            closeSession()
+            failures += 1
+            if failures >= 4 { transcription = .stalled }
+            startSession(after: min(timing.quietBase * pow(2, Double(failures - 1)), timing.quietMax * 3))
+        }
+        publish()
+    }
+
+    private func nextQuietDelay() -> Double {
+        quietRounds += 1
+        return min(timing.quietBase * pow(2, Double(quietRounds - 1)), timing.quietMax)
+    }
+
+    /// Bittet die Erkennung um ihr Endergebnis; kommt keins, wird nach kurzer Zeit das Zwischenergebnis übernommen.
+    /// Ton, der inzwischen eintrifft, hebt `AudioTap` für die nächste Erkennung auf.
+    private func endSession() {
+        guard let session, !isEnding else { return }
+        isEnding = true
+        tap?.detach()
+        session.endAudio()
+        let mine = generation
+        Task { [weak self, timing] in
+            try? await Task.sleep(for: .seconds(timing.final))
+            guard let self, self.generation == mine, self.session != nil else { return }
+            self.closeSession()
+            self.publish()
+            self.startSession()
         }
     }
 
-    private func handle(words: [Word], isFinal: Bool, failed: Bool) {
-        if !words.isEmpty { pending = words; failuresInRow = 0 }
-        if isFinal || failed {
-            commitPending()
-            if failed && words.isEmpty { failuresInRow += 1 }
-            if failuresInRow >= 3 { transcribes = false; return }
-            // Lange Gespräche: Die Erkennung endet nach Pausen von selbst; dann mit neuem Versatz weiter.
-            if phase == .recording || phase == .paused { startRecognitionTask() }
-        }
-        segments = Paragraphs.build(committed)
-        liveText = pending.map(\.text).joined(separator: " ")
+    private func closeSession() {
+        guard let session else { return }
+        self.session = nil
+        generation += 1
+        isEnding = false
+        tap?.detach()
+        session.cancel()
+        assembler.commitPending()
     }
 
-    private func commitPending() {
-        committed.append(contentsOf: pending)
-        pending = []
+    private func publish() {
+        segments = assembler.segments
+        liveText = assembler.liveText
     }
 
     private func update(level: Float, seconds: Double) {
+        lastSound = .now
         elapsed = seconds
         levels.removeFirst()
         levels.append(level)
+        rotateIfUseful(level: level)
     }
 
-    private func cleanUpEngine() {
-        engine.inputNode.removeTap(onBus: 0)
-        engine.stop()
-        tap?.finish()
+    /// Startet die bisherige Erkennung etwa jede Minute in einer Sprechpause neu, sonst wird sie mit der Zeit langsam.
+    private func rotateIfUseful(level: Float) {
+        guard let session, session.needsRotation, !isEnding, phase == .recording else { return }
+        let age = elapsed - sessionStart
+        let average = levels.reduce(0, +) / Float(levels.count)
+        let isQuiet = level < max(0.12, average * 0.5)
+        if age > timing.rotateLatest || (age > timing.rotateAfter && isQuiet) { endSession() }
     }
-
-    /// Außerhalb des Haupt-Threads: Der Ton-Rückruf läuft auf einem eigenen Thread.
-    nonisolated private static func install(tap: AudioTap, on node: AVAudioInputNode, format: AVAudioFormat) {
-        node.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
-            tap.handle(buffer)
-        }
-    }
-
-    nonisolated private static func requestSpeechAuthorization() async -> SFSpeechRecognizerAuthorizationStatus {
-        await withCheckedContinuation { continuation in
-            SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
-        }
-    }
-
-    enum RecorderError: Error { case noInput }
 }
 
-/// Nimmt die Ton-Puffer entgegen: schreibt sie in die Datei, gibt sie an die Erkennung und misst den Pegel.
-/// Thread-sicher über eine Sperre, weil der Ton-Thread und der Haupt-Thread beide zugreifen.
-final class AudioTap: @unchecked Sendable {
-    private let lock = NSLock()
-    private var file: AVAudioFile?
-    private var request: SFSpeechAudioBufferRecognitionRequest?
-    private var paused = false
-    private var frames: AVAudioFramePosition = 0
-    private let sampleRate: Double
-    private let onLevel: @Sendable (Float, Double) -> Void
-    private var lastReport: Double = -1
+/// Mitteilung, wenn eine Aufnahme angehalten hat und nicht von selbst weiterläuft.
+@MainActor
+protocol StopAlerts: AnyObject {
+    func schedule(after seconds: Double)
+    func cancel()
+}
 
-    init(file: AVAudioFile, sampleRate: Double, onLevel: @escaping @Sendable (Float, Double) -> Void) {
-        self.file = file
-        self.sampleRate = sampleRate
-        self.onLevel = onLevel
+@MainActor
+final class SystemStopAlerts: StopAlerts {
+    private static let id = "wortlaut.recording.stopped"
+
+    func schedule(after seconds: Double) {
+        let content = UNMutableNotificationContent()
+        content.title = T("rec.stopped.title")
+        content.body = T("rec.stopped.body")
+        content.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, seconds), repeats: false)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Self.id, content: content, trigger: trigger))
     }
 
-    func handle(_ buffer: AVAudioPCMBuffer) {
-        lock.lock()
-        guard !paused, let file else { lock.unlock(); return }
-        try? file.write(from: buffer)
-        request?.append(buffer)
-        frames += AVAudioFramePosition(buffer.frameLength)
-        let seconds = Double(frames) / sampleRate
-        let report = seconds - lastReport >= 0.1
-        if report { lastReport = seconds }
-        lock.unlock()
-        guard report else { return }
-        onLevel(Self.level(of: buffer), seconds)
-    }
-
-    /// Neue Erkennungs-Anfrage einsetzen; liefert die bisher aufgenommenen Sekunden (Versatz der Zeitmarken).
-    func swap(request new: SFSpeechAudioBufferRecognitionRequest) -> Double {
-        lock.lock(); defer { lock.unlock() }
-        request?.endAudio()
-        request = new
-        return Double(frames) / sampleRate
-    }
-
-    func setPaused(_ value: Bool) {
-        lock.lock(); paused = value; lock.unlock()
-    }
-
-    func finish() {
-        lock.lock(); defer { lock.unlock() }
-        request?.endAudio()
-        request = nil
-        file = nil
-    }
-
-    static func level(of buffer: AVAudioPCMBuffer) -> Float {
-        guard let data = buffer.floatChannelData, buffer.frameLength > 0 else { return 0 }
-        let samples = data[0]
-        var sum: Float = 0
-        for index in 0..<Int(buffer.frameLength) { sum += samples[index] * samples[index] }
-        let rms = (sum / Float(buffer.frameLength)).squareRoot()
-        // Etwa -50 dB … 0 dB auf 0 … 1.
-        let db = 20 * log10(max(rms, 0.000_01))
-        return max(0, min(1, (db + 50) / 50))
+    func cancel() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.id])
+        center.removeDeliveredNotifications(withIdentifiers: [Self.id])
     }
 }

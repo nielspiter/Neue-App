@@ -31,6 +31,8 @@ enum AppRecipe {
         static let line = AppRecipe.dynamic(0xE6E7EB, 0x2A2D35)
         /// Kopiertinte: Aufnehmen, Hauptknöpfe, Zeitspalte, Sprecherspur, Markierungen.
         static let brick = AppRecipe.dynamic(0x8C1C9A, 0xD37BE0)
+        /// Schrift und Zeichen auf Kopiertinte (im Dunkeln ist sie hell).
+        static let onBrick = AppRecipe.dynamic(0xFFFFFF, 0x1B0A1F)
         /// Fast schwarz: Nebenknöpfe, immer mit heller Schrift (`onFir`).
         static let fir = AppRecipe.dynamic(0x111827, 0x2A2D35)
         /// Schrift auf `fir`.
@@ -40,6 +42,10 @@ enum AppRecipe {
         /// Zweite Stimme in der Sprecherspur (die erste ist Kopiertinte), dritte und unbekannte Stimme grau.
         static let voice2 = AppRecipe.dynamic(0x111827, 0xF3F4F6)
         static let voice3 = AppRecipe.dynamic(0xC3C7CF, 0x5B6270)
+        /// Dritte benannte Stimme: helle Kopiertinte.
+        static let voiceThird = AppRecipe.dynamic(0xD9A3E0, 0x8A4A95)
+        /// Ältere Zeilen der Live-Abschrift.
+        static let faded = AppRecipe.dynamic(0x8B93A0, 0x7C828E)
         /// Löschen: Rot, nie Kopiertinte.
         static let danger = AppRecipe.dynamic(0xD92D20, 0xFF6B5E)
     }
@@ -60,6 +66,8 @@ enum AppRecipe {
 
     /// Ecken aller Karten und Knöpfe.
     static let radius: CGFloat = 18
+    /// Seitenrand aller Seiten.
+    static let margin: CGFloat = 20
 
     static let theme: Theme = {
         var theme = Theme(

@@ -12,6 +12,8 @@ final class Player {
     private var player: AVAudioPlayer?
     private var timer: Timer?
 
+    /// Alle Abspieler anhalten (eine Aufnahme beginnt).
+    static let stopAll = Notification.Name("wortlaut.player.stopAll")
     static let rates: [Float] = [1, 1.25, 1.5, 2]
 
     private var loadedURL: URL?
@@ -28,7 +30,8 @@ final class Player {
         duration = player.duration
     }
 
-    var hasAudio: Bool { player != nil }
+    /// Beispiel-Gespräche für Bildschirmfotos haben keinen Ton; die Bedienung soll dort trotzdem normal aussehen.
+    var hasAudio: Bool { player != nil || UserDefaults.standard.bool(forKey: "seedDemo") }
 
     func toggle() {
         guard let player else { return }
@@ -39,6 +42,7 @@ final class Player {
         } else {
             try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
             try? AVAudioSession.sharedInstance().setActive(true)
+            player.currentTime = currentTime
             player.rate = rate
             player.play()
             isPlaying = true
@@ -50,6 +54,19 @@ final class Player {
         let target = max(0, min(seconds, duration))
         player?.currentTime = target
         currentTime = target
+    }
+
+    /// Merkt die Stelle nur vor (beim Blättern): Abspielen beginnt dort.
+    func cue(to seconds: Double) {
+        guard !isPlaying else { return }
+        currentTime = max(0, min(seconds, duration))
+    }
+
+    func pause() {
+        guard isPlaying else { return }
+        player?.pause()
+        isPlaying = false
+        stopTimer()
     }
 
     func skip(_ delta: Double) { seek(to: currentTime + delta) }

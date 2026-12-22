@@ -1,0 +1,193 @@
+import XCTest
+@testable import Wortlaut
+
+final class AssemblerTests: XCTestCase {
+    private func words(_ text: String, from start: Double, step: Double = 0.4) -> [Word] {
+        text.split(separator: " ").enumerated().map { index, part in
+            Word(text: String(part), start: start + Double(index) * step, end: start + Double(index) * step + 0.3)
+        }
+    }
+
+    private func text(_ assembler: TranscriptAssembler) -> String { assembler.segments.map(\.text).joined(separator: " ") }
+
+    // P3: zehn Wörter, dann zwei neue ohne Endergebnis → zwölf Wörter.
+    func testRestartWithoutFinalKeepsEarlierWords() {
+        var assembler = TranscriptAssembler()
+        assembler.beginTask()
+        assembler.update(words("eins zwei drei vier fünf sechs sieben acht neun zehn", from: 0), now: 4)
+        assembler.update(words("elf zwölf", from: 8), now: 9)
+        assembler.commitPending()
+        XCTAssertEqual(text(assembler), "eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf")
+    }
+
+    func testRestartWithoutTimesKeepsEarlierWords() {
+        var assembler = TranscriptAssembler()
+        func untimed(_ text: String) -> [Word] { text.split(separator: " ").map { Word(text: String($0), start: 0, end: 0) } }
+        assembler.beginTask()
+        assembler.update(untimed("eins zwei drei vier fünf sechs sieben acht neun zehn"), now: 4)
+        assembler.update(untimed("elf zwölf"), now: 9)
+        assembler.commitPending()
+        let result = assembler.segments
+        XCTAssertEqual(result.map(\.text).joined(separator: " ").split(separator: " ").count, 12)
+        // Das neue Stück trägt die Zeit, zu der es eintraf.
+        XCTAssertGreaterThan(result.last?.end ?? 0, 8)
+    }
+
+    func testLateCompleteResultIsNotDoubled() {
+        var assembler = TranscriptAssembler()
+        assembler.beginTask()
+        assembler.update(words("eins zwei drei vier fünf sechs", from: 0), now: 3)
+        assembler.update(words("sieben acht", from: 8), now: 9)
+        assembler.update(words("eins zwei drei vier fünf sechs", from: 0) + words("sieben acht neun", from: 8), now: 10)
+        assembler.commitPending()
+        XCTAssertEqual(text(assembler), "eins zwei drei vier fünf sechs sieben acht neun")
+    }
+
+    func testCorrectionReplacesInsteadOfAdding() {
+        var assembler = TranscriptAssembler()
+        assembler.beginTask()
+        assembler.update(words("Guten Morgen Frau Weber wie geht", from: 0), now: 3)
+        assembler.update(words("Guten Morgen Frau", from: 0), now: 3.1)
+        assembler.update(words("Guten Morgen Frau Weber wie geht es", from: 0), now: 3.5)
+        assembler.commitPending()
+        XCTAssertEqual(text(assembler), "Guten Morgen Frau Weber wie geht es")
+    }
+
+    func testSameParagraphsAsFullRebuild() {
+        let first = words("a b c d e", from: 0), second = words("f g h", from: 6), third = words((0..<160).map { "w\($0)" }.joined(separator: " "), from: 8)
+        var assembler = TranscriptAssembler()
+        for part in [first, second, third] {
+            assembler.beginTask()
+            assembler.update(part, now: 0)
+        }
+        assembler.commitPending()
+        let expected = Paragraphs.build(first + second + third)
+        XCTAssertEqual(assembler.segments.map(\.text), expected.map(\.text))
+        XCTAssertEqual(assembler.segments.map(\.start), expected.map(\.start))
+        XCTAssertEqual(Set(assembler.segments.map(\.id)).count, expected.count)
+    }
+
+    // P7: 20.000 Wörter, jede weitere Meldung unter 5 ms.
+    func testStaysFastAfterTwentyThousandWords() {
+        var assembler = TranscriptAssembler()
+        for block in 0..<200 {
+            assembler.beginTask()
+            assembler.update(words((0..<100).map { "wort\($0)" }.joined(separator: " "), from: Double(block) * 60), now: 0)
+        }
+        assembler.commitPending()
+        XCTAssertEqual(assembler.segments.reduce(0) { $0 + $1.text.split(separator: " ").count }, 20_000)
+        let partial = words("noch ein Satz der gerade entsteht", from: 12_100)
+        let rounds = 200
+        let begin = Date.now
+        for _ in 0..<rounds {
+            assembler.update(partial, now: 12_103)
+            _ = assembler.segments
+            _ = assembler.liveText
+        }
+        let perCall = Date.now.timeIntervalSince(begin) / Double(rounds)
+        XCTAssertLessThan(perCall, 0.005)
+    }
+
+    func testMarksFindParagraphOrNearest() {
+        let segments = [Segment(start: 0, end: 5, text: "a"), Segment(start: 10, end: 15, text: "b"), Segment(start: 40, end: 45, text: "c")]
+        XCTAssertEqual(Marks.apply([12, 20], to: segments).map(\.marked), [false, true, false])
+        XCTAssertEqual(Marks.apply([39], to: segments).map(\.marked), [false, false, true])
+        XCTAssertTrue(Marks.apply([3], to: []).isEmpty)
+    }
+
+    // P8: Namen für alle unbenannten danach.
+    func testSpeakerScopes() {
+        let segments = [Segment(start: 0, end: 1, text: "a"), Segment(start: 1, end: 2, text: "b", speaker: "Ich"),
+                        Segment(start: 2, end: 3, text: "c"), Segment(start: 3, end: 4, text: "d", speaker: "Ich")]
+        XCTAssertEqual(SpeakerScope.assign("Frau Berger", to: segments[0].id, scope: .unnamedAfter, in: segments).map(\.speaker),
+                       ["Frau Berger", "Ich", "Frau Berger", "Ich"])
+        XCTAssertEqual(SpeakerScope.assign("Max", to: segments[1].id, scope: .sameName, in: segments).map(\.speaker), [nil, "Max", nil, "Max"])
+        XCTAssertEqual(SpeakerScope.assign("Max", to: segments[2].id, scope: .one, in: segments).map(\.speaker), [nil, "Ich", "Max", "Ich"])
+    }
+
+    // P8: Untertitel höchstens 84 Zeichen und 7 Sekunden, ohne Textverlust.
+    func testSubtitlesAreShort() {
+        let sentence = "Wir treffen uns am Donnerstag um neun Uhr im großen Saal und gehen die Liste gemeinsam durch."
+        let segment = Segment(start: 100, end: 160, text: Array(repeating: sentence, count: 4).joined(separator: " "), speaker: "Dr. Brandt")
+        let captions = Exporter.captions(for: segment, options: ExportOptions(speakers: true, timestamps: false))
+        XCTAssertGreaterThan(captions.count, 4)
+        for caption in captions {
+            XCTAssertLessThanOrEqual(caption.text.count, 84)
+            XCTAssertLessThanOrEqual(caption.end - caption.start, 7.001)
+        }
+        XCTAssertEqual(captions.first?.start, 100)
+        XCTAssertLessThanOrEqual(captions.last?.end ?? 999, 160.001)
+        XCTAssertEqual(zip(captions, captions.dropFirst()).filter { $0.end > $1.start + 0.001 }.count, 0)
+        XCTAssertEqual(captions.map(\.text).joined(separator: " "), "Dr. Brandt: " + segment.text)
+    }
+
+    func testSearchFindsSpeakerAndKeepsWholeWords() {
+        let long = "Guten Morgen zusammen, wir sprechen heute über die Blutwerte und danach über die Ernährung in den nächsten Wochen."
+        let source = TranscriptSearch.Source(id: UUID(), title: "Termin", segments: [
+            Segment(start: 0, end: 5, text: long), Segment(start: 9, end: 12, text: "Ja, gern.", speaker: "Frau Köhler")])
+        let named = TranscriptSearch.run("köhler", in: [source])
+        XCTAssertEqual(named.map(\.time), [9])
+        let hit = TranscriptSearch.run("Blutwerte", in: [source])[0].snippet
+        let allowed = Set(long.split(separator: " ").map(String.init) + ["…"])
+        XCTAssertTrue(hit.split(separator: " ").allSatisfy { allowed.contains(String($0)) }, hit)
+    }
+
+    // D3: das Gesprächsband ist maßstäblich.
+    func testBandIsToScale() {
+        let segments = [Segment(start: 0, end: 50, text: "a", speaker: "Dr. Brandt"), Segment(start: 50, end: 75, text: "b", speaker: "Ich", marked: true),
+                        Segment(start: 90, end: 100, text: "c", speaker: "Dr. Brandt")]
+        let band = Band.make(segments: segments, duration: 100, me: "Ich")
+        XCTAssertEqual(band.runs(fields: 20), [Band.Run(from: 0, to: 10, voice: .first), Band.Run(from: 10, to: 15, voice: .me),
+                                               Band.Run(from: 18, to: 20, voice: .first)])
+        XCTAssertEqual(band.marks, [50])
+        let both = Band.joined([band, band])
+        XCTAssertEqual(both.duration, 202.4, accuracy: 0.001)
+        XCTAssertEqual(both.marks.count, 2)
+    }
+}
+
+final class SummaryTests: XCTestCase {
+    /// Merkt sich, was das Modell zu lesen bekam.
+    private final class Log: @unchecked Sendable {
+        private let lock = NSLock()
+        private var stored: [(instructions: String, text: String)] = []
+        var all: [(instructions: String, text: String)] { lock.withLock { stored } }
+        func add(_ instructions: String, _ text: String) { lock.withLock { stored.append((instructions, text)) } }
+    }
+
+    // P5: Ein Punkt aus Minute 50 kommt an.
+    func testLateFactReachesTheSummary() async throws {
+        var paragraphs = Array(repeating: "Wir sprechen lange über viele verschiedene Dinge und kommen langsam voran.", count: 700)
+        paragraphs[620] = "Der Vertrag endet am dritten März."
+        let log = Log()
+        let result = try await OnDeviceSummary.summarize(paragraphs, languageCode: "de-DE", ask: { instructions, text in
+            log.add(instructions, text)
+            return text.contains("dritten März") ? "• Vertrag endet am dritten März" : "• Allgemeines"
+        })
+        XCTAssertTrue(result.contains("dritten März"))
+        XCTAssertGreaterThan(log.all.count, 8)
+        XCTAssertTrue(log.all.allSatisfy { $0.text.count <= OnDeviceSummary.sectionLength })
+        XCTAssertTrue(log.all.allSatisfy { $0.instructions.contains("German") })
+    }
+
+    func testFailureIsReported() async {
+        do {
+            _ = try await OnDeviceSummary.summarize(["Text"], languageCode: "pl-PL", ask: { _, _ in throw OnDeviceSummary.Failure.language })
+            XCTFail("Fehler erwartet")
+        } catch {
+            XCTAssertEqual(error as? OnDeviceSummary.Failure, .language)
+        }
+    }
+
+    func testTooLongSectionIsHalved() async throws {
+        let log = Log()
+        let text = Array(repeating: "Wort", count: 400).joined(separator: " ")
+        let result = try await OnDeviceSummary.summarize([text], languageCode: "fr-FR", ask: { instructions, part in
+            log.add(instructions, part)
+            if part.count > 1_100 { throw OnDeviceSummary.Failure.tooLong }
+            return "• Teil"
+        })
+        XCTAssertEqual(result, "• Teil\n• Teil")
+        XCTAssertEqual(log.all.count, 3)
+    }
+}

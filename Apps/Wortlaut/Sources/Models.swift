@@ -29,6 +29,8 @@ final class Conversation {
     var summary: String?
     /// Sprache der Erkennung, z. B. "de-DE".
     var languageCode: String
+    /// Zeitpunkte der Markierungen bei der Aufnahme (JSON `[Double]`); bleiben erhalten, wenn die Abschrift neu entsteht.
+    var marksData: Data?
     var folder: Folder?
 
     init(title: String, createdAt: Date = .now, duration: Double = 0, audioFile: String = "",
@@ -48,6 +50,11 @@ final class Conversation {
         set { segmentsData = (try? JSONEncoder().encode(newValue)) ?? Data() }
     }
 
+    var markTimes: [Double] {
+        get { marksData.flatMap { try? JSONDecoder().decode([Double].self, from: $0) } ?? [] }
+        set { marksData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
+    }
+
     var fullText: String { segments.map(\.text).joined(separator: " ") }
 
     /// Anfang des Textes für Listen.
@@ -60,7 +67,7 @@ final class Conversation {
     var markedCount: Int { segments.filter(\.marked).count }
 }
 
-/// Eigener Ordner mit Farbe (Index in `FolderPalette`).
+/// Eigener Ordner. (`colorIndex` stammt aus der ersten Fassung; die Ordner zeigen heute ihr Gesprächsband.)
 @Model
 final class Folder {
     var id: UUID
@@ -93,8 +100,9 @@ enum Storage {
         return folder
     }
 
-    static func newRecordingURL() -> URL {
-        recordingsFolder.appendingPathComponent(UUID().uuidString + ".m4a")
+    /// Freier Speicher in Bytes (`nil`, wenn das System nichts sagt).
+    static func freeBytes() -> Int64? {
+        (try? recordingsFolder.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage
     }
 
     /// Belegter Speicher aller Aufnahmen in Bytes.
@@ -109,9 +117,4 @@ enum Storage {
         let files = (try? FileManager.default.contentsOfDirectory(at: recordingsFolder, includingPropertiesForKeys: nil)) ?? []
         for url in files { try? FileManager.default.removeItem(at: url) }
     }
-}
-
-/// Feste Ordner-Farben (eigene Palette).
-enum FolderPalette {
-    static let hex: [UInt32] = [0x4B3BCB, 0x0E7C66, 0xD9822B, 0xC2416B, 0x2F6FB0, 0x7A6A2F]
 }

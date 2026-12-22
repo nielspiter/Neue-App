@@ -53,6 +53,7 @@ struct SearchView: View {
                         }
                         .textCase(nil)
                         .padding(.top, 10)
+                        .listRowInsets(EdgeInsets(top: 0, leading: AppRecipe.margin, bottom: 4, trailing: AppRecipe.margin))
                     }
                     .listSectionSeparator(.hidden)
                 }
@@ -209,7 +210,7 @@ struct SearchTarget: Hashable {
     let time: Double
 }
 
-/// Eine Fundstelle: links Zeitspalte (Uhrzeit im Gespräch, Sprecher), rechts der Satz an der Akzentlinie.
+/// Eine Fundstelle: links die Zeit im Gespräch, rechts Sprecher und Satz mit markierter Stelle.
 /// Die ganze Zeile ist der Knopf und springt an die Stelle.
 struct HitRow: View {
     let hit: TranscriptSearch.Hit
@@ -222,27 +223,23 @@ struct HitRow: View {
     var body: some View {
         Button(action: action) {
             HStack(alignment: .top, spacing: 0) {
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(TimeText.clock(hit.time))
-                        .font(AppRecipe.Typo.gantari(16, .semibold, relativeTo: .callout))
-                        .monospacedDigit()
-                        .foregroundStyle(P.ink)
+                Text(TimeText.clock(hit.time))
+                    .font(.subheadline).monospacedDigit()
+                    .foregroundStyle(P.muted)
+                    .padding(.top, 2)
+                    .frame(width: 58, alignment: .leading)
+                VStack(alignment: .leading, spacing: 2) {
                     if let speaker, !speaker.isEmpty {
-                        Text(speaker).font(.footnote).foregroundStyle(P.muted).lineLimit(1)
+                        Text(speaker).font(.system(.footnote, weight: .semibold)).foregroundStyle(P.ink).lineLimit(1)
                     }
+                    Text(highlighted)
+                        .font(.body)
+                        .foregroundStyle(P.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(width: 64, alignment: .trailing)
-                .padding(.trailing, 12)
-                .padding(.vertical, 10)
-                Text(highlighted)
-                    .font(.body)
-                    .foregroundStyle(P.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.leading, 14)
-                    .padding(.vertical, 10)
-                    .overlay(alignment: .leading) { Rectangle().fill(P.brick).frame(width: 2) }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(.vertical, 9)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

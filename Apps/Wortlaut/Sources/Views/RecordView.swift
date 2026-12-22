@@ -1,60 +1,71 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
-/// Ergebnis einer Aufnahme für das Speichern.
+/// Ergebnis einer Aufnahme für das Speichern: der letzte Zwischenstand mit den fertigen Absätzen.
 struct RecordingResult {
-    var fileName: String
+    var draft: RecordingDraft
     var duration: Double
-    var segments: [Segment]
-    var languageCode: String
 }
 
-/// Aufnahme nach Platz 1 (Aufnahme v4 „Hosentasche“, Hellzeile v10, Einigung Claude + Astra 15.12.):
-/// oben Status mit Zeilen-Zeichen und Sprache, riesige Zeit, darunter die Live-Abschrift groß an der Zeitspalte
-/// (Astra Runde 3: 2–3 Zeilen groß), unten Pegel, Markieren und Pause nebeneinander, darunter das breite Stopp-Feld
-/// (weniger wuchtig als in früheren Entwürfen) und die Frage nach der Einwilligung.
+/// Aufnahme: oben Status, Sprache und die Frage nach der Einwilligung, dann die große Zeit. Die Live-Abschrift läuft
+/// unten direkt über dem Pegel mit, ältere Zeilen wandern nach oben und werden blasser. Darunter Markieren, Pause, Stopp.
 struct RecordView: View {
     let onFinish: (RecordingResult?) -> Void
     @State private var recorder = UserDefaults.standard.bool(forKey: "shotRecord") ? Recorder.demo() : Recorder()
     @State private var confirmDiscard = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
 
     private typealias P = AppRecipe.Palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            bigTime
-                .padding(.top, 14)
-            liveText
-                .padding(.top, 6)
-            Spacer(minLength: 12)
-            levelBlock
-            controls
-                .padding(.top, 16)
-            stopField
-                .padding(.top, 10)
             Text(T("rec.consentAsk"))
                 .font(.subheadline)
                 .foregroundStyle(P.muted)
-                .padding(.top, 12)
+                .fixedSize(horizontal: false, vertical: true)
+            bigTime
+                .padding(.top, 10)
+            liveText
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                .clipped()
+                .padding(.bottom, 24)
+            levelBlock
+            if isFailed {
+                failureKeys.padding(.top, 16)
+            } else {
+                controls.padding(.top, 16)
+                stopField.padding(.top, 10)
+            }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, AppRecipe.margin)
         .padding(.top, 8)
-        .padding(.bottom, 8)
+        .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(P.paper.ignoresSafeArea())
         .task { await recorder.start() }
         .confirmationDialog(T("rec.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
             Button(T("rec.discard.confirm"), role: .destructive) {
-                recorder.discard()
-                onFinish(nil)
+                Task {
+                    await recorder.discard()
+                    onFinish(nil)
+                }
             }
             Button(T("rec.discard.keep"), role: .cancel) {}
         }
         .interactiveDismissDisabled()
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { recorder.appBecameActive() }
+        }
+    }
+
+    private var isFailed: Bool {
+        if case .failed = recorder.phase { return true }
+        return false
     }
 
     // MARK: Kopf
@@ -96,6 +107,8 @@ struct RecordView: View {
         switch recorder.phase {
         case .recording: return T("rec.state.running")
         case .paused: return T("rec.state.paused")
+        case .interrupted: return T("rec.state.interrupted")
+        case .finishing: return T("rec.state.finishing")
         case .preparing, .idle: return T("rec.state.preparing")
         case .finished: return T("rec.state.done")
         case .failed: return T("rec.state.failed")
@@ -107,7 +120,10 @@ struct RecordView: View {
         let code = String(recorder.languageCode.prefix(2))
         let locale = AppLanguageChoice.locale
         let name = locale.localizedString(forLanguageCode: code)?.capitalized(with: locale) ?? recorder.languageCode
-        return recorder.transcribes ? T("rec.lang.onDevice", name) : T("rec.lang.audioOnly", name)
+        switch recorder.transcription {
+        case .on, .stalled: return T("rec.lang.onDevice", name)
+        case .unsupported, .notAllowed: return T("rec.lang.audioOnly", name)
+        }
     }
 
     // MARK: Zeit und Live-Abschrift
@@ -130,52 +146,67 @@ struct RecordView: View {
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%02d:%02d", m, s)
     }
 
-    /// Zeitspalte wie auf der Startseite: links Uhrzeit im Gespräch, rechts an der Linie in Kopiertinte der letzte
-    /// fertige Satz (grau) und der Satz, der gerade erkannt wird (groß).
+    /// Mitlauftext, unten verankert: der Satz, der gerade entsteht, dunkel; ältere Absätze darüber blasser.
     @ViewBuilder
     private var liveText: some View {
-        if case .failed(let message) = recorder.phase {
-            liveLine(time: nil, text: message, current: true, color: P.brick)
-        } else if !recorder.transcribes {
-            liveLine(time: nil, text: T("rec.noTranscript"), current: false, color: P.muted)
-        } else if recorder.segments.isEmpty && recorder.liveText.isEmpty {
-            liveLine(time: nil, text: T("rec.waiting"), current: false, color: P.muted)
-        } else {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(liveEntries, id: \.id) { entry in
-                    liveLine(time: entry.time, text: entry.text, current: entry.current,
-                             color: entry.current ? P.ink : P.muted)
+        if let notice {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(notice).liveStyle(P.ink)
+                if recorder.phase == .failed(.microphone) || recorder.transcription == .notAllowed {
+                    Button(T("rec.openSettings")) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(P.brick)
+                    .frame(minHeight: 44)
                 }
             }
+        } else if recorder.segments.isEmpty && recorder.liveText.isEmpty {
+            Text(T("rec.waiting")).liveStyle(P.muted)
+        } else {
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(liveEntries, id: \.id) { entry in
+                    Text(entry.text).liveStyle(entry.current ? P.ink : P.faded)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Warum es gerade nicht wie erwartet läuft; hat Vorrang vor dem Mitlauftext.
+    private var notice: String? {
+        switch recorder.phase {
+        case .failed(.microphone): return T("rec.error.mic")
+        case .failed(.space): return T("rec.error.space")
+        case .failed(.start): return T("rec.error.start")
+        case .interrupted: return recorder.storageFull ? T("rec.storageFull") : T("rec.interrupted")
+        default: break
+        }
+        switch recorder.transcription {
+        case .on: return nil
+        case .unsupported: return T("rec.noTranscript")
+        case .notAllowed: return T("rec.speechNotAllowed")
+        case .stalled: return T("rec.stalled")
         }
     }
 
     private struct LiveEntry {
         let id: String
-        let time: Double
         let text: String
         let current: Bool
     }
 
-    /// Höchstens zwei Zeilen: der vorige Satz und der aktuelle (sonst die letzten beiden fertigen Absätze).
+    /// Die letzten Absätze und der Satz, der gerade erkannt wird. Was oben nicht mehr passt, wird abgeschnitten.
     private var liveEntries: [LiveEntry] {
-        let segments = recorder.segments
         let live = recorder.liveText.trimmingCharacters(in: .whitespacesAndNewlines)
-        var entries: [LiveEntry] = []
+        var entries = recorder.segments.suffix(live.isEmpty ? 7 : 6).map {
+            LiveEntry(id: $0.id.uuidString, text: $0.text, current: false)
+        }
         if live.isEmpty {
-            let lastTwo = Array(segments.suffix(2))
-            for (index, segment) in lastTwo.enumerated() {
-                entries.append(LiveEntry(id: segment.id.uuidString, time: segment.start,
-                                         text: Self.tail(segment.text, max: index == lastTwo.count - 1 ? 180 : 90),
-                                         current: index == lastTwo.count - 1))
-            }
+            if let last = entries.popLast() { entries.append(LiveEntry(id: last.id, text: last.text, current: true)) }
         } else {
-            if let previous = segments.last {
-                entries.append(LiveEntry(id: previous.id.uuidString, time: previous.start,
-                                         text: Self.tail(previous.text, max: 90), current: false))
-            }
-            entries.append(LiveEntry(id: "live", time: segments.last?.end ?? 0,
-                                     text: Self.tail(live, max: 180) + " …", current: true))
+            entries.append(LiveEntry(id: "live", text: Self.tail(live, max: 260), current: true))
         }
         return entries
     }
@@ -190,39 +221,13 @@ struct RecordView: View {
         return "… " + cut
     }
 
-    private func liveLine(time: Double?, text: String, current: Bool, color: Color) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            Text(time.map { Self.bigClock($0) } ?? "")
-                .font(.subheadline.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(P.ink)
-                .frame(width: 58, alignment: .trailing)
-                .padding(.trailing, 12)
-                .padding(.top, 9)
-            Text(text)
-                .font(AppRecipe.Typo.gantari(current ? 21 : 19, .regular, relativeTo: .title3))
-                .foregroundStyle(color)
-                .lineLimit(current ? 5 : 2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 12)
-                .padding(.top, 6)
-                .padding(.bottom, 14)
-                .overlay(alignment: .leading) { Rectangle().fill(P.brick).frame(width: 1.5) }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     // MARK: Pegel und Knöpfe
 
-    /// Pegel als Striche in Kopiertinte, darunter die Zahl der markierten Stellen.
+    /// Pegel als Striche in Kopiertinte; ab der ersten Markierung darunter ihre Anzahl.
     private var levelBlock: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("rec.level"))
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(P.muted)
-            LevelBars(levels: Array(recorder.levels.suffix(40)), active: recorder.phase == .recording)
-                .frame(height: 22)
+        VStack(alignment: .leading, spacing: 10) {
+            LevelBars(levels: recorder.levels, active: recorder.phase == .recording)
+                .frame(height: 34)
                 .frame(maxWidth: .infinity)
             if !recorder.marks.isEmpty {
                 Label(recorder.marks.count == 1 ? T("rec.marks.one") : T("rec.marks.n", recorder.marks.count),
@@ -234,17 +239,23 @@ struct RecordView: View {
         }
     }
 
+    /// Statt Stopp, wenn gar nicht aufgenommen wird.
+    private var failureKeys: some View {
+        OutlineKey(title: T("rec.close"), symbol: "xmark") { onFinish(nil) }
+    }
+
     private var controls: some View {
         HStack(spacing: 10) {
             OutlineKey(title: T("rec.mark"), symbol: "flag") { recorder.mark() }
                 .disabled(!recorder.isActive)
-            OutlineKey(title: recorder.phase == .paused ? T("rec.resume") : T("rec.pause"),
-                       symbol: recorder.phase == .paused ? "play.fill" : "pause") {
-                if recorder.phase == .paused { recorder.resume() } else { recorder.pause() }
+            OutlineKey(title: isHalted ? T("rec.resume") : T("rec.pause"), symbol: isHalted ? "play.fill" : "pause") {
+                if isHalted { recorder.resume() } else { recorder.pause() }
             }
             .disabled(!recorder.isActive)
         }
     }
+
+    private var isHalted: Bool { recorder.phase == .paused || recorder.phase == .interrupted }
 
     /// Breites Stopp-Feld in Kopiertinte (beendet und sichert).
     private var stopField: some View {
@@ -253,30 +264,50 @@ struct RecordView: View {
             finish()
         } label: {
             HStack(spacing: 14) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(Color.white)
-                    .frame(width: 16, height: 16)
-                Text(T("rec.stop"))
+                if recorder.phase == .finishing {
+                    ProgressView().tint(P.onBrick)
+                } else {
+                    RoundedRectangle(cornerRadius: 2, style: .continuous)
+                        .fill(P.onBrick)
+                        .frame(width: 16, height: 16)
+                }
+                Text(recorder.phase == .finishing ? T("rec.state.finishing") : T("rec.stop"))
                     .font(AppRecipe.Typo.gantari(21, .semibold, relativeTo: .title3))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(P.onBrick)
             }
             .frame(maxWidth: .infinity, minHeight: 64)
             .background(P.brick, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .disabled(recorder.phase == .finishing)
         .accessibilityLabel(T("rec.stop"))
     }
 
     private func finish() {
-        let segments = recorder.stop()
-        guard let url = recorder.fileURL, recorder.elapsed >= 1 else {
-            recorder.discard()
-            onFinish(nil)
-            return
+        guard !recorder.isDemo else { onFinish(nil); return }
+        Task {
+            await recorder.stop()
+            guard recorder.elapsed >= 1 else {
+                await recorder.discard()
+                onFinish(nil)
+                return
+            }
+            var draft = recorder.draft
+            draft.segments = recorder.segments
+            onFinish(RecordingResult(draft: draft, duration: recorder.elapsed))
         }
-        onFinish(RecordingResult(fileName: url.lastPathComponent, duration: recorder.elapsed,
-                                 segments: segments, languageCode: recorder.languageCode))
+    }
+}
+
+private extension Text {
+    /// Schrift des Mitlauftextes.
+    func liveStyle(_ color: Color) -> some View {
+        font(AppRecipe.Typo.gantari(22, .regular, relativeTo: .title3))
+            .foregroundStyle(color)
+            .lineSpacing(3)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -321,9 +352,9 @@ struct LevelBars: View {
             let count = levels.count
             let width = geo.size.width / CGFloat(max(count, 1))
             HStack(alignment: .center, spacing: 0) {
-                ForEach(Array(levels.enumerated()), id: \.offset) { index, level in
+                ForEach(Array(levels.enumerated()), id: \.offset) { _, level in
                     Capsule()
-                        .fill(AppRecipe.Palette.brick.opacity(active ? 0.35 + 0.65 * Double(index) / Double(max(count, 1)) : 0.25))
+                        .fill(AppRecipe.Palette.brick.opacity(active ? 1 : 0.3))
                         .frame(width: max(2, width * 0.55), height: max(4, geo.size.height * CGFloat(level)))
                         .frame(width: width)
                 }

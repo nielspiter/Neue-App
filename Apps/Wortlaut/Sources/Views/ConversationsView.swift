@@ -2,11 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite nach Platz 1 (Start v3, Hellzeile v10): große Überschrift, Aufnahmefläche mit Zeilen-Zeichen und
-/// Einwilligungs-Satz, Zeile „Nur auf diesem iPhone“, darunter die Gespräche nach Tagen an der Zeitspalte.
+/// Startseite: große Überschrift, „Heute 2 Gespräche“, darunter die Gespräche nach Tagen mit ihrem Gesprächsband.
+/// Alles steht an einer linken Kante (20 pt). Aufgenommen wird nur über den großen Knopf in der Menüleiste.
 struct ConversationsView: View {
     @Binding var path: [Conversation]
-    let onRecord: () -> Void
+    /// Anzahl der Gespräche, die nach einem Absturz gerettet wurden (0 = kein Hinweis).
+    var rescued = 0
+    var onDismissRescued: () -> Void = {}
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Query(sort: \Conversation.createdAt, order: .reverse) private var conversations: [Conversation]
@@ -16,38 +18,33 @@ struct ConversationsView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                Section {
-                    header
-                    recordButton
-                    trustLine
-                    if !core.purchases.hasAccess, !UserDefaults.standard.bool(forKey: "seedDemo") { allowanceLine }
+                header.plainRow(top: 12, bottom: 6)
+                if rescued > 0 { rescuedNote.plainRow(top: 6, bottom: 8) }
+                if !core.purchases.hasAccess, !UserDefaults.standard.bool(forKey: "seedDemo") {
+                    allowanceLine.plainRow(bottom: 6)
                 }
-                .listRowSeparator(.hidden)
-                .listRowBackground(P.paper)
-
                 if conversations.isEmpty {
-                    EmptyStateView(systemImage: "text.bubble", title: T("home.empty.title"), message: T("home.empty.body"))
-                        .listRowBackground(P.paper)
-                        .listRowSeparator(.hidden)
+                    emptyState.plainRow(top: 60)
                 }
+                let longest = conversations.map(\.duration).max() ?? 1
                 ForEach(days, id: \.day) { group in
-                    Section {
-                        ForEach(group.items) { conversation in
-                            NavigationLink(value: conversation) { ConversationRow(conversation: conversation) }
-                                .listRowBackground(P.paper)
-                                .listRowSeparator(.hidden)
-                                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 12))
+                    Text(group.title)
+                        .font(AppRecipe.Typo.gantari(15, .semibold, relativeTo: .subheadline))
+                        .foregroundStyle(P.ink)
+                        .accessibilityAddTraits(.isHeader)
+                        .plainRow(top: 20, bottom: 2)
+                    ForEach(group.items) { conversation in
+                        Button { path.append(conversation) } label: {
+                            ConversationRow(conversation: conversation, longest: longest)
                         }
-                        .onDelete { offsets in delete(offsets.map { group.items[$0] }) }
-                    } header: {
-                        Text(group.title)
-                            .font(AppRecipe.Typo.gantari(15, .semibold, relativeTo: .subheadline))
-                            .foregroundStyle(P.ink)
-                            .textCase(nil)
+                        .buttonStyle(.plain)
+                        .plainRow()
                     }
+                    .onDelete { offsets in delete(offsets.map { group.items[$0] }) }
                 }
             }
             .listStyle(.plain)
+            .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .background(P.paper)
             .navigationDestination(for: Conversation.self) { TranscriptView(conversation: $0) }
@@ -56,59 +53,68 @@ struct ConversationsView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .lastTextBaseline) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(T("home.title")).paperTitle()
-            Spacer()
             if !conversations.isEmpty {
-                Text("\(conversations.count)").font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
+                Text(todayText).font(.body).foregroundStyle(P.ink)
             }
+            Label(T("badge.onDevice"), systemImage: "lock")
+                .font(.subheadline)
+                .foregroundStyle(P.muted)
+                .labelStyle(TintedIconLabel())
         }
-        .padding(.top, 8)
-        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
     }
 
-    /// Aufnahmefläche: weiße Fläche mit Haarlinie, Titel, Zeilen-Zeichen-Knopf und Einwilligungs-Satz.
-    private var recordButton: some View {
-        Button {
-            Haptics.tap()
-            onRecord()
-        } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .center, spacing: 12) {
-                    Text(T("home.record"))
-                        .font(AppRecipe.Typo.gantari(30, .semibold, relativeTo: .title))
-                        .foregroundStyle(P.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 8)
-                    RecordKey(size: 72)
-                }
-                Text(T("q.consent.sub")).font(.subheadline).foregroundStyle(P.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .paperCard(padding: 18)
+    private var todayText: String {
+        let count = conversations.filter { Calendar.current.isDateInToday($0.createdAt) }.count
+        switch count {
+        case 0: return T("home.today.none")
+        case 1: return T("home.today.one")
+        default: return T("home.today", count)
         }
-        .buttonStyle(.plain)
-        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
     }
 
-    private var trustLine: some View {
-        Label(T("badge.onDevice"), systemImage: "lock")
-            .font(.subheadline)
-            .foregroundStyle(P.muted)
-            .labelStyle(TintedIconLabel())
-            .listRowInsets(EdgeInsets(top: 2, leading: 6, bottom: 6, trailing: 4))
+    private var rescuedNote: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(rescued == 1 ? T("home.rescued.one") : T("home.rescued", rescued))
+                    .font(.headline).foregroundStyle(P.ink)
+                Text(T("home.rescued.body")).font(.subheadline).foregroundStyle(P.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button(action: onDismissRescued) {
+                Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(P.muted)
+                    .frame(width: 32, height: 32).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("rec.close"))
+        }
+        .paperCard()
+    }
+
+    /// Leerer Start: ein leeres Band und der Hinweis auf den Aufnahmeknopf.
+    private var emptyState: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ConversationBand(band: Band(spans: [Band.Span(start: 0, end: 22, voice: .first), Band.Span(start: 24, end: 33, voice: .me),
+                                                Band.Span(start: 34, end: 60, voice: .first), Band.Span(start: 63, end: 78, voice: .me)],
+                                        marks: [40], duration: 100))
+            Text(T("home.empty.title")).paperHeading()
+            Text(T("home.empty.body")).font(.body).foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var allowanceLine: some View {
         let left = Allowance.leftThisWeek(dates: conversations.map(\.createdAt))
         return Button { core.isPaywallPresented = true } label: {
             Text(left == 1 ? T("home.left.one") : T("home.left", left))
-                .font(.footnote).foregroundStyle(P.muted)
-                .frame(maxWidth: .infinity)
+                .font(.subheadline).foregroundStyle(P.muted)
+                .underline()
+                .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 4, trailing: 4))
     }
 
     private struct DayGroup { let day: Date; let title: String; let items: [Conversation] }
@@ -134,125 +140,6 @@ struct ConversationsView: View {
     }
 }
 
-extension FolderPalette {
-    /// Farbe eines Ordners (feste Palette); ohne Ordner die Linienfarbe.
-    static func color(_ folder: Folder?) -> Color {
-        guard let folder else { return AppRecipe.Palette.line }
-        return Color(hex: hex[abs(folder.colorIndex) % hex.count])
-    }
-}
-
-/// Zeile eines Gesprächs an der Zeitspalte: links die Uhrzeit, dann die feine Linie in Kopiertinte, rechts Titel,
-/// Dauer in Minuten mit Ordner und die Sprecherspur (wer wann sprach).
-struct ConversationRow: View {
-    let conversation: Conversation
-    private typealias P = AppRecipe.Palette
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            Text(conversation.createdAt.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguageChoice.locale)))
-                .font(.subheadline.weight(.semibold)).monospacedDigit()
-                .foregroundStyle(P.ink)
-                .frame(width: 58, alignment: .trailing)
-                .padding(.top, 10)
-                .padding(.trailing, 12)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(conversation.title).font(.headline).foregroundStyle(P.ink).lineLimit(2)
-                Text(meta).font(.subheadline).foregroundStyle(P.muted).lineLimit(1)
-                SpeakerStrip(segments: conversation.segments, duration: conversation.duration)
-                    .frame(height: 6)
-                    .padding(.top, 3)
-            }
-            .padding(.vertical, 10)
-            .padding(.leading, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .leading) { Rectangle().fill(P.brick).frame(width: 1.5) }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var meta: String {
-        var parts = [T("folders.minutes", max(1, Int((conversation.duration / 60).rounded())))]
-        if let folder = conversation.folder { parts.append(folder.name) }
-        return parts.joined(separator: " · ")
-    }
-}
-
-/// Sprecherspur: dünner Streifen, der zeigt, wer wann sprach (erste Stimme Kopiertinte, zweite fast schwarz, sonst grau).
-/// Breite proportional zur Gesprächslänge (längstes Gespräch = volle Breite wäre zu unruhig, daher feste Breite).
-struct SpeakerStrip: View {
-    let segments: [Segment]
-    let duration: Double
-
-    var body: some View {
-        let parts = Self.parts(segments)
-        GeometryReader { geo in
-            HStack(spacing: 3) {
-                ForEach(parts.indices, id: \.self) { i in
-                    Capsule()
-                        .fill(Self.color(parts[i].voice))
-                        .frame(width: max(4, (geo.size.width - CGFloat(parts.count - 1) * 3) * parts[i].share))
-                }
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    /// Fasst aufeinanderfolgende Abschnitte derselben Stimme zusammen (höchstens 12 Stücke).
-    static func parts(_ segments: [Segment]) -> [(voice: Int, share: CGFloat)] {
-        var order: [String] = []
-        var runs: [(voice: Int, length: Double)] = []
-        for seg in segments {
-            let key = seg.speaker ?? "?"
-            if seg.speaker != nil, !order.contains(key) { order.append(key) }
-            let voice = seg.speaker == nil ? 2 : min(2, order.firstIndex(of: key) ?? 2)
-            let length = max(0.5, seg.end - seg.start)
-            if let last = runs.last, last.voice == voice { runs[runs.count - 1].length += length } else { runs.append((voice: voice, length: length)) }
-        }
-        if runs.isEmpty { return [(voice: 2, share: 1)] }
-        while runs.count > 12 {
-            let i = runs.indices.dropLast().min { runs[$0].length + runs[$0 + 1].length < runs[$1].length + runs[$1 + 1].length } ?? 0
-            runs[i].length += runs[i + 1].length
-            runs.remove(at: i + 1)
-        }
-        let total = runs.reduce(0) { $0 + $1.length }
-        return runs.map { (voice: $0.voice, share: CGFloat($0.length / total)) }
-    }
-
-    static func color(_ voice: Int) -> Color {
-        switch voice {
-        case 0: return AppRecipe.Palette.brick
-        case 1: return AppRecipe.Palette.voice2
-        default: return AppRecipe.Palette.voice3
-        }
-    }
-}
-
-/// Aufnahmeknopf mit dem Zeilen-Zeichen (senkrechter Strich + Punkt) auf Kopiertinte, Ecken 14 statt rund.
-struct RecordKey: View {
-    var size: CGFloat = 56
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: size * 0.2, style: .continuous)
-            .fill(AppRecipe.Palette.brick)
-            .frame(width: size, height: size)
-            .overlay(LineMark(height: size * 0.32).foregroundStyle(.white))
-            .accessibilityHidden(true)
-    }
-}
-
-/// Das Zeilen-Zeichen: senkrechter Strich (die Zeitspalte) und ein Punkt (das gesagte Wort).
-struct LineMark: View {
-    var height: CGFloat
-
-    var body: some View {
-        HStack(alignment: .bottom, spacing: height * 0.22) {
-            Capsule().frame(width: max(2, height * 0.16), height: height)
-            Circle().frame(width: height * 0.3, height: height * 0.3)
-        }
-    }
-}
-
 /// Label mit Symbol in Kopiertinte.
 struct TintedIconLabel: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -260,19 +147,5 @@ struct TintedIconLabel: LabelStyle {
             configuration.icon.foregroundStyle(AppRecipe.Palette.brick)
             configuration.title
         }
-    }
-}
-
-/// Kleines Schild „Nur hier“ (VoiceOver liest „Nur auf diesem iPhone“).
-struct OnDeviceBadge: View {
-    var body: some View {
-        Label(T("badge.here"), systemImage: "lock")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(AppRecipe.Palette.ink)
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(AppRecipe.Palette.card, in: Capsule())
-            .overlay(Capsule().stroke(AppRecipe.Palette.line, lineWidth: 1))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("badge.onDevice"))
     }
 }

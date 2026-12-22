@@ -36,12 +36,40 @@ enum Paragraphs {
     static func carryOver(from old: [Segment], to new: [Segment]) -> [Segment] {
         new.map { segment in
             var segment = segment
-            if let match = old.first(where: { $0.start < segment.end && segment.start < $0.end }) {
+            // Der Name kommt vom Absatz mit der längsten gemeinsamen Zeit.
+            func overlap(_ other: Segment) -> Double { min(other.end, segment.end) - max(other.start, segment.start) }
+            if let match = old.filter({ overlap($0) > 0 }).max(by: { overlap($0) < overlap($1) }) {
                 segment.speaker = match.speaker
                 segment.marked = match.marked
             }
             return segment
         }
+    }
+}
+
+/// Wen ein vergebener Name noch betrifft.
+enum SpeakerScope: Equatable {
+    /// Nur diesen Absatz.
+    case one
+    /// Alle Absätze, die bisher denselben Namen haben.
+    case sameName
+    /// Diesen und alle folgenden Absätze ohne Namen.
+    case unnamedAfter
+
+    static func assign(_ name: String?, to id: UUID, scope: SpeakerScope, in segments: [Segment]) -> [Segment] {
+        guard let index = segments.firstIndex(where: { $0.id == id }) else { return segments }
+        var result = segments
+        let old = segments[index].speaker
+        result[index].speaker = name
+        switch scope {
+        case .one: break
+        case .sameName:
+            guard let old, !old.isEmpty else { break }
+            for i in result.indices where result[i].speaker == old { result[i].speaker = name }
+        case .unnamedAfter:
+            for i in result.indices.dropFirst(index + 1) where (result[i].speaker ?? "").isEmpty { result[i].speaker = name }
+        }
+        return result
     }
 }
 
@@ -93,17 +121,34 @@ enum TranscriptSearch {
             }
             if titleHit && !found {
                 hits.append(Hit(conversationID: source.id, title: source.title, segmentIndex: 0,
-                                time: 0, snippet: source.segments.first.map { String($0.text.prefix(80)) } ?? ""))
+                                time: 0, snippet: source.segments.first.map { opening($0.text) } ?? ""))
+            } else if !found, let index = source.segments.firstIndex(where: {
+                $0.speaker?.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+            }) {
+                // Ein Sprecher heißt so: seine erste Stelle zeigen.
+                let segment = source.segments[index]
+                hits.append(Hit(conversationID: source.id, title: source.title, segmentIndex: index,
+                                time: segment.start, snippet: opening(segment.text)))
             }
         }
         return hits
     }
 
-    /// Satzstück um den Treffer, höchstens etwa 40 Zeichen davor und 60 danach.
+    /// Anfang eines Absatzes, an einer Wortgrenze gekürzt.
+    static func opening(_ text: String, limit: Int = 80) -> String {
+        guard text.count > limit else { return text }
+        let cut = text.prefix(limit)
+        return (cut.lastIndex(of: " ").map { String(cut[..<$0]) } ?? String(cut)) + " …"
+    }
+
+    /// Satzstück um den Treffer, höchstens etwa 40 Zeichen davor und 60 danach, an Wortgrenzen.
     static func snippet(_ text: String, around range: Range<String.Index>) -> String {
         let start = text.index(range.lowerBound, offsetBy: -40, limitedBy: text.startIndex) ?? text.startIndex
         let end = text.index(range.upperBound, offsetBy: 60, limitedBy: text.endIndex) ?? text.endIndex
-        var piece = String(text[start..<end]).trimmingCharacters(in: .whitespaces)
+        var from = start, to = end
+        if from > text.startIndex, let space = text[from..<range.lowerBound].firstIndex(of: " ") { from = text.index(after: space) }
+        if to < text.endIndex, let space = text[range.upperBound..<to].lastIndex(of: " ") { to = space }
+        var piece = String(text[from..<to]).trimmingCharacters(in: .whitespaces)
         if start > text.startIndex { piece = "… " + piece }
         if end < text.endIndex { piece += " …" }
         return piece

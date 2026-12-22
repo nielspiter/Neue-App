@@ -2,8 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ordner nach Platz 1 (Ordner v4 „Etiketten-Liste“, Hellzeile v10): große Überschrift mit „Bearbeiten“ rechts,
-/// kompakte Liste an Haarlinien mit Symbol-Kästchen (keine Kürzel, Astra Runde 3), Name, Anzahl und Gesamtdauer,
+/// Ordner: große Überschrift mit „Bearbeiten“ rechts, je Ordner Name, Gesamtdauer, Anzahl und das Gesprächsband,
 /// am Ende die Zeile „+ Neuer Ordner“ und „Ohne Ordner: n“. Umbenennen und Löschen per Wischen oder langem Druck.
 struct FoldersView: View {
     @Environment(CoreServices.self) private var core
@@ -16,61 +15,52 @@ struct FoldersView: View {
     @State private var renaming = false
     @State private var renameText = ""
     @State private var editMode: EditMode = .inactive
+    @State private var path = NavigationPath()
 
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
-                Section {
-                    header
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
-                }
-                .listRowBackground(P.paper)
-                .listSectionSeparator(.hidden)
+                header.plainRow(top: 12, bottom: 8)
 
-                Section {
-                    ForEach(folders) { folder in
-                        NavigationLink(value: folder) { FolderRow(folder: folder) }
-                            .listRowBackground(P.paper)
-                            .listRowSeparatorTint(P.line)
-                            .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: 16))
-                            .swipeActions(edge: .leading) {
-                                Button { startRename(folder) } label: {
-                                    Label(T("transcript.rename"), systemImage: "pencil")
-                                }
-                                .tint(P.fir)
+                ForEach(folders) { folder in
+                    Button { path.append(folder) } label: { FolderRow(folder: folder) }
+                        .buttonStyle(.plain)
+                        .plainRow()
+                        .swipeActions(edge: .leading) {
+                            Button { startRename(folder) } label: {
+                                Label(T("transcript.rename"), systemImage: "pencil")
                             }
-                            .contextMenu {
-                                Button(T("transcript.rename"), systemImage: "pencil") { startRename(folder) }
-                                Button(T("folders.delete"), systemImage: "trash", role: .destructive) {
-                                    delete(folder)
-                                }
-                            }
-                    }
-                    .onDelete { offsets in
-                        for folder in offsets.map({ folders[$0] }) { delete(folder) }
-                    }
-
-                    newFolderRow
-                        .listRowBackground(P.paper)
-                        .listRowSeparatorTint(P.line)
-                        .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 16))
-
-                    let loose = conversations.filter { $0.folder == nil }.count
-                    if loose > 0 {
-                        NavigationLink(value: FolderFilter.none) {
-                            Text(T("folders.loose", loose)).font(.subheadline).foregroundStyle(P.muted)
+                            .tint(P.fir)
                         }
-                        .listRowBackground(P.paper)
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 16))
-                    }
+                        .contextMenu {
+                            Button(T("transcript.rename"), systemImage: "pencil") { startRename(folder) }
+                            Button(T("folders.delete"), systemImage: "trash", role: .destructive) {
+                                delete(folder)
+                            }
+                        }
                 }
-                .listSectionSeparator(.hidden, edges: .top)
+                .onDelete { offsets in
+                    for folder in offsets.map({ folders[$0] }) { delete(folder) }
+                }
+
+                newFolderRow
+                    .plainRow(top: 10, bottom: 6)
+
+                let loose = conversations.filter { $0.folder == nil }.count
+                if loose > 0 {
+                    Button { path.append(FolderFilter.none) } label: {
+                        Text(T("folders.loose", loose)).font(.body).foregroundStyle(P.muted)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .plainRow()
+                }
             }
             .listStyle(.plain)
+            .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .background(P.paper)
             .environment(\.editMode, $editMode)
@@ -125,7 +115,6 @@ struct FoldersView: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.top, 8)
     }
 
     /// Letzte Zeile der Liste: „+ Neuer Ordner“ (gratis bis 2 Ordner, sonst Bezahlseite).
@@ -135,15 +124,15 @@ struct FoldersView: View {
             newName = ""
             naming = true
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 8) {
                 Image(systemName: "plus")
-                    .font(.title3.weight(.regular))
-                    .frame(width: 24)
+                    .font(.body.weight(.semibold))
                 Text(T("folders.new"))
                     .font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline))
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(P.muted)
+            .foregroundStyle(P.brick)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -163,45 +152,43 @@ struct FoldersView: View {
 
 enum FolderFilter: Hashable { case none }
 
-/// Zeile eines Ordners: Symbol im hellen Kästchen mit Haarlinie (kein Kürzel), Name, „n Gespräche · 2 Std. 10 Min.“.
+/// Zeile eines Ordners: Name, rechts die Gesamtdauer, darunter das Gesprächsband aller Gespräche in voller Breite.
 struct FolderRow: View {
     let folder: Folder
 
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: FolderRow.symbol(for: folder.name))
-                .font(.system(size: 18, weight: .regular))
-                .foregroundStyle(P.ink)
-                .frame(width: 40, height: 40)
-                .background(P.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(P.line, lineWidth: 1))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(folder.name)
-                    .font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline))
+                    .font(AppRecipe.Typo.gantari(20, .semibold, relativeTo: .title3))
+                    .foregroundStyle(P.ink)
+                    .lineLimit(2)
+                Spacer(minLength: 8)
+                Text(FolderRow.durationText(folder.totalDuration))
+                    .font(.body).monospacedDigit()
                     .foregroundStyle(P.ink)
                     .lineLimit(1)
-                Text(meta).font(.subheadline).monospacedDigit().foregroundStyle(P.muted).lineLimit(1)
+                    .fixedSize()
             }
+            Text(countText).font(.subheadline).foregroundStyle(P.muted).lineLimit(1)
+            ConversationBand(band: band)
         }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
-    private var meta: String {
+    private var countText: String {
         let count = folder.conversations.count
-        let countText = count == 1 ? T("folders.count.one") : T("folders.count", count)
-        return countText + " · " + FolderRow.durationText(folder.totalDuration)
+        return count == 1 ? T("folders.count.one") : T("folders.count", count)
     }
 
-    /// Symbol passend zu den mitgelieferten Ordnern, sonst ein Ordner.
-    static func symbol(for name: String) -> String {
-        if name == T("folder.health") { return "heart" }
-        if name == T("folder.study") { return "graduationcap" }
-        if name == T("folder.school") { return "pencil" }
-        if name == T("folder.work") { return "briefcase" }
-        return "folder"
+    private var band: Band {
+        guard !folder.conversations.isEmpty else { return Band(spans: [], marks: [], duration: 1) }
+        return Band.joined(folder.conversations.sorted { $0.createdAt < $1.createdAt }.map { BandCache.band(for: $0) })
     }
 
     /// Gesamtdauer: unter einer Stunde in Minuten, sonst Stunden und Minuten („2 Std. 10 Min.“).
@@ -215,17 +202,16 @@ struct FolderRow: View {
     }
 }
 
-/// Gespräche eines Ordners an der Zeitspalte wie auf der Startseite.
+/// Gespräche eines Ordners wie auf der Startseite.
 struct ConversationList: View {
     let title: String
     let items: [Conversation]
 
     var body: some View {
+        let longest = items.map(\.duration).max() ?? 1
         List(items) { conversation in
-            NavigationLink(value: conversation) { ConversationRow(conversation: conversation) }
-                .listRowBackground(AppRecipe.Palette.paper)
-                .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 12))
+            NavigationLink(value: conversation) { ConversationRow(conversation: conversation, longest: longest) }
+                .plainRow()
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)

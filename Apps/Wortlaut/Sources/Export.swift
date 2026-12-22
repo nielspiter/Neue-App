@@ -52,13 +52,56 @@ enum Exporter {
         return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
     }
 
-    /// Untertitel: Nummer, Zeitspanne, Text (Sprecher vorangestellt, wenn gewünscht).
+    /// Übliche Grenzen für Untertitel: zwei Zeilen zu 42 Zeichen, höchstens 7 Sekunden.
+    static let captionCharacters = 84
+    static let captionSeconds: Double = 7
+
+    struct Caption: Equatable {
+        var start: Double
+        var end: Double
+        var text: String
+    }
+
+    /// Untertitel: Nummer, Zeitspanne, Text (Sprecher am Anfang eines Absatzes, wenn gewünscht).
     static func srt(segments: [Segment], options: ExportOptions) -> String {
-        segments.enumerated().map { index, segment in
-            let end = max(segment.end, segment.start + 0.5)
-            let speaker = options.speakers ? (segment.speaker.map { "\($0): " } ?? "") : ""
-            return "\(index + 1)\n\(TimeText.srt(segment.start)) --> \(TimeText.srt(end))\n\(speaker)\(segment.text)\n"
+        segments.flatMap { captions(for: $0, options: options) }.enumerated().map { index, caption in
+            "\(index + 1)\n\(TimeText.srt(caption.start)) --> \(TimeText.srt(caption.end))\n\(caption.text)\n"
         }.joined(separator: "\n")
+    }
+
+    /// Teilt einen Absatz in lesbare Stücke, bevorzugt am Satzende. Die Zeit verteilt sich nach der Textlänge.
+    static func captions(for segment: Segment, options: ExportOptions) -> [Caption] {
+        let end = max(segment.end, segment.start + 0.5)
+        let speaker = options.speakers ? (segment.speaker.flatMap { $0.isEmpty ? nil : "\($0): " } ?? "") : ""
+        var pieces: [String] = []
+        var line = speaker
+        for word in segment.text.split(whereSeparator: \.isWhitespace).flatMap({ slices(String($0), limit: captionCharacters) }) {
+            let glue = line.isEmpty || line == speaker ? "" : " "
+            let endsSentence = line.count > captionCharacters / 2 && (line.last.map { ".!?…".contains($0) } ?? false)
+            if !line.isEmpty, line.count + glue.count + word.count > captionCharacters || endsSentence {
+                pieces.append(line.trimmingCharacters(in: .whitespaces))
+                line = word
+            } else {
+                line += glue + word
+            }
+        }
+        if !line.isEmpty { pieces.append(line) }
+        let total = Double(max(1, pieces.reduce(0) { $0 + $1.count }))
+        var start = segment.start
+        return pieces.map { piece in
+            let length = (end - segment.start) * Double(piece.count) / total
+            defer { start += length }
+            return Caption(start: start, end: start + min(length, captionSeconds), text: piece)
+        }
+    }
+
+    /// Ein einzelnes überlanges „Wort“ (z. B. eine Adresse) passt sonst in keinen Untertitel.
+    private static func slices(_ word: String, limit: Int) -> [String] {
+        guard word.count > limit else { return [word] }
+        var rest = Substring(word)
+        var result: [String] = []
+        while !rest.isEmpty { result.append(String(rest.prefix(limit))); rest = rest.dropFirst(limit) }
+        return result
     }
 
     static func pdf(title: String, date: String, summary: String?, segments: [Segment], options: ExportOptions) -> Data {
