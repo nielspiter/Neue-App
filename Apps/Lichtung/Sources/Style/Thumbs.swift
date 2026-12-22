@@ -44,6 +44,10 @@ struct DemoThumb: View {
     static let photos = ["demo-pasta", "demo-kaefer", "demo-fruehstueck", "demo-hund", "demo-salat", "demo-katze", "demo-pusteblume"]
     private static var cache: [String: UIImage] = [:]
 
+    static func color(_ hex: UInt32) -> Color {
+        Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+    }
+
     @MainActor static func photo(_ palette: Int) -> UIImage? {
         let name = photos[((palette % photos.count) + photos.count) % photos.count]
         if let hit = cache[name] { return hit }
@@ -159,6 +163,12 @@ private struct DemoOldScreenshot: View {
             .clipped()
     }
 
+    private static let dots: [UInt32] = [0xF2B134, 0xE5484D, 0x4CC38A, 0x5B8DEF]
+    private static func dot(_ row: Int, _ column: Int) -> Color { DemoThumb.color(dots[(row * 3 + column * 2) % 4]) }
+
+    /// Breite einer Chat-Blase in Hundertsteln.
+    private static func bubble(_ i: Int) -> CGFloat { CGFloat(48 + (i * 17) % 24) }
+
     private var ground: Color {
         switch kind {
         case "KARTE": return DemoThumb.color(0xDCEBDD)
@@ -183,7 +193,7 @@ private struct DemoOldScreenshot: View {
                 ForEach(0..<5, id: \.self) { i in
                     RoundedRectangle(cornerRadius: 7 * u, style: .continuous)
                         .fill(i % 2 == 0 ? Color(white: 0.91) : DemoThumb.color(0x5BB974))
-                        .frame(width: (48 + CGFloat((i * 17) % 24)) * u, height: 14 * u)
+                        .frame(width: Self.bubble(i) * u, height: 14 * u)
                         .frame(maxWidth: .infinity, alignment: i % 2 == 0 ? .leading : .trailing)
                 }
             }
@@ -193,7 +203,7 @@ private struct DemoOldScreenshot: View {
                 ForEach(0..<6, id: \.self) { r in
                     HStack(spacing: 4 * u) {
                         ForEach(0..<5, id: \.self) { c in
-                            Circle().fill(DemoThumb.color([0xF2B134, 0xE5484D, 0x4CC38A, 0x5B8DEF][(r * 3 + c * 2) % 4])).frame(width: 12 * u, height: 12 * u)
+                            Circle().fill(Self.dot(r, c)).frame(width: 12 * u, height: 12 * u)
                         }
                     }
                 }
