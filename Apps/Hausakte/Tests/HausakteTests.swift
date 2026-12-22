@@ -582,7 +582,8 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(count(Data("Reisepass Jana (2).pdf".utf8), in: centralDirectory(bytes)), 1)
         XCTAssertEqual(count(Data(".pdf".utf8), in: centralDirectory(bytes)), 3)
         XCTAssertEqual(count(Data(".csv".utf8), in: centralDirectory(bytes)), 1)
-        XCTAssertGreaterThan(bytes.count, pdf.count, "Inhalt ist wirklich drin")
+        // Entpackte Größe je Eintrag: Jede PDF ist vollständig enthalten (gepackt ist sie kleiner).
+        XCTAssertEqual(unpackedSizes(centralDirectory(bytes)).filter { $0 == pdf.count }.count, 3)
         ArchiveExport.clear()
         XCTAssertFalse(FileManager.default.fileExists(atPath: zip.path))
         XCTAssertThrowsError(try ArchiveExport.build(docs: [], people: []) { store.pdfURL(for: $0) })
@@ -595,6 +596,15 @@ final class SafetyTests: XCTestCase {
     private func centralDirectory(_ data: Data) -> Data {
         guard let start = data.range(of: Data([0x50, 0x4B, 0x01, 0x02])) else { return Data() }
         return Data(data[start.lowerBound...])
+    }
+
+    /// Entpackte Größen aller Einträge (Feld bei Byte 24, 4 Byte, je Kennung PK 01 02).
+    private func unpackedSizes(_ directory: Data) -> [Int] {
+        let raw = [UInt8](directory)
+        return raw.indices.compactMap { i in
+            guard i + 28 <= raw.count, raw[i] == 0x50, raw[i + 1] == 0x4B, raw[i + 2] == 0x01, raw[i + 3] == 0x02 else { return nil }
+            return (0..<4).reduce(0) { $0 | Int(raw[i + 24 + $1]) << (8 * $1) }
+        }
     }
 
     private func count(_ needle: Data, in data: Data) -> Int {
