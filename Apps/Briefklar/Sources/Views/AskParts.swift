@@ -1,84 +1,59 @@
 import SwiftUI
 import PhotoCore
 
-// MARK: - Rückfrage zum Ergebnis
-
-/// Antwort auf die Rückfrage, oben im Ergebnis.
-struct AnswerCard: View {
-    @Environment(\.theme) private var theme
-    let question: String
-    let answer: String
+/// Gespeicherte Rückfragen mit Antwort, die neueste zuerst.
+struct AnswersBlock: View {
+    let questions: [AskedQuestion]
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(question, systemImage: "questionmark.bubble.fill")
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(theme.accentSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(answer)
-                    .font(theme.font(.body))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
+        ForEach(Array(questions.reversed().enumerated()), id: \.offset) { _, asked in
+            PlainSection(title: asked.question) {
+                Text(asked.answer).font(.body).textSelection(.enabled).readingDirection(of: asked.answer)
             }
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
-/// „Frag nach“: eigene Frage oder ein Vorschlag; dieselben Fotos werden mit der Frage neu ausgewertet.
-struct AskCard: View {
-    @Environment(\.theme) private var theme
+/// „Frag nach“: Vorschläge als Zeilen mit Pfeil oder eine eigene Frage. Dieselben Fotos werden dazu neu ausgewertet.
+struct AskBlock: View {
     let asksLeft: Int
     let suggestions: [String]
     let onAsk: (String) -> Void
     @State private var text = ""
     @FocusState private var focused: Bool
 
+    private var question: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Label(T("ask.title"), systemImage: "bubble.left.and.text.bubble.right")
-                    .font(theme.font(.headline, weight: .semibold))
-                if asksLeft > 0 {
-                    Text(T("ask.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+        PlainSection(title: T("ask.title")) {
+            if asksLeft > 0 {
+                Text(T("ask.body")).font(.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 0) {
+                    Hairline()
                     ForEach(suggestions, id: \.self) { suggestion in
-                        Button { onAsk(suggestion) } label: {
-                            Label(suggestion, systemImage: "arrow.turn.down.right")
-                                .font(theme.font(.subheadline))
-                                .multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(theme.accentSecondary)
+                        ActionRow(title: suggestion) { onAsk(suggestion) }
+                        Hairline()
                     }
-                    HStack(spacing: 8) {
-                        TextField(T("ask.placeholder"), text: $text, axis: .vertical)
-                            .lineLimit(1...4)
-                            .focused($focused)
-                            .submitLabel(.send)
-                            .onSubmit(send)
-                            .textFieldStyle(.roundedBorder)
-                        Button(action: send) {
-                            Image(systemName: "arrow.up.circle.fill").font(.title2)
-                        }
-                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        .accessibilityLabel(T("ask.send"))
-                    }
-                    Text(T("ask.left", asksLeft)).font(theme.font(.caption)).foregroundStyle(.secondary)
-                } else {
-                    Text(T("ask.none")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
+                TextField(T("ask.placeholder"), text: $text, axis: .vertical)
+                    .font(.body)
+                    .lineLimit(1...4)
+                    .focused($focused)
+                    .frame(minHeight: 52)
+                    .overlay(alignment: .bottom) { Hairline() }
+                HStack(alignment: .firstTextBaseline) {
+                    Button(T("ask.send")) {
+                        focused = false
+                        onAsk(question)
+                    }
+                    .buttonStyle(.textLink)
+                    .disabled(question.isEmpty)
+                    Spacer(minLength: 12)
+                    Text(T("ask.left", asksLeft)).font(.subheadline).foregroundStyle(Palette.soft)
+                }
+            } else {
+                Text(T("ask.none")).font(.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
         }
-    }
-
-    private func send() {
-        let question = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !question.isEmpty else { return }
-        focused = false
-        onAsk(question)
     }
 }

@@ -2,190 +2,183 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: Wer schreibt, bis wann, was steht drin, was ist zu tun.
+/// Merkt sich über Rückfragen hinweg, welcher gespeicherte Brief zur laufenden Aufnahme gehört.
+/// Eine Rückfrage baut die Ergebnis-Ansicht neu auf; ohne dieses Gedächtnis entstünde der Brief doppelt.
+@MainActor
+final class ResultSession {
+    private var captureID: UUID?
+    private var item: LetterCase?
+
+    func item(for id: UUID) -> LetterCase? { captureID == id ? item : nil }
+
+    func remember(_ item: LetterCase, for id: UUID) {
+        self.item = item
+        captureID = id
+    }
+}
+
+/// Ergebnis nach dem Foto. Ein echter Brief ist sofort gespeichert, damit er beim Schließen nicht verloren geht.
 struct LetterResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
 
     let images: [UIImage]
-    let analysis: LetterAnalysis
+    let output: LetterAnalysis
     let isDemo: Bool
+    let captureID: UUID
+    let session: ResultSession
     let onRetake: () -> Void
     /// Rückfrage, die in diesem Ergebnis beantwortet ist.
-    var question: String? = nil
-    var asksLeft: Int = 0
-    var onAsk: (String) -> Void = { _ in }
-    /// Schließen; `true`, wenn der Brief gespeichert wurde.
-    let onDone: (Bool) -> Void
+    let question: String?
+    let asksLeft: Int
+    let onAsk: (String) -> Void
+    let onClose: () -> Void
 
-    @State private var savedCase: LetterCase?
-    @State private var showCase = false
-    @State private var receivedAt = Date.now
-    @State private var receiptConfirmed = false
-    @State private var showCalendar = false
-
-    private var plan: DeadlineRules.Plan {
-        DeadlineRules.plan(for: analysis, receivedAt: receiptConfirmed ? receivedAt : nil)
-    }
+    @State private var item: LetterCase?
+    @State private var isSaved = false
+    @State private var reminder: ReminderState?
 
     var body: some View {
-        NavigationStack {
+        Group {
+            if !output.isUsable {
+                notRecognised
+            } else if let item, let analysis = item.analysis {
+                VStack(spacing: 0) {
+                    header
+                    page(item, analysis)
+                    footer(item)
+                }
+            } else {
+                Color.clear
+            }
+        }
+        .background(Palette.surface.ignoresSafeArea())
+        .onAppear(perform: prepare)
+    }
+
+    /// Deckende Kopfzeile: Text rollt darunter durch, nie hinter der Uhr.
+    private var header: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Button(T("common.close"), action: onClose).buttonStyle(.textLink)
+                Spacer(minLength: 12)
+                Text(isSaved ? T("result.saved") : T("result.example")).font(.subheadline).foregroundStyle(Palette.soft)
+            }
+            .padding(.horizontal, 20)
+            .frame(minHeight: 52)
+            Hairline()
+        }
+    }
+
+    private func page(_ item: LetterCase, _ analysis: LetterAnalysis) -> some View {
+        ScrollViewReader { reader in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    if question != nil, output.answer.isEmpty {
+                        Text(T("ask.noAnswer")).font(.body).foregroundStyle(Palette.urgent)
+                    }
+                    LetterPage(item: item, analysis: analysis, images: images, isSaved: isSaved, onReminderState: { reminder = $0 },
+                               onCompleteStep: { item.completeStep(); try? context.save(); finishIfClosed(item) },
+                               onUndoStep: { item.undoStep(); try? context.save() })
+                    if !isDemo || ScreenshotSupport.showsAsk {
+                        AskBlock(asksLeft: max(asksLeft, ScreenshotSupport.showsAsk ? 2 : 0),
+                                 suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
+                            .id("ask")
+                    }
+                    LegalNote()
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
+                .padding(.bottom, 24)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .task {
+                // Nur für Bildschirmfotos (`-shotFocus ask|facts`).
+                guard let focus = ScreenshotSupport.focus else { return }
+                try? await Task.sleep(for: .milliseconds(900))
+                reader.scrollTo(focus, anchor: .top)
+            }
+        }
+    }
+
+    /// Ein Hauptknopf: Beispiel übernehmen, sonst erinnern lassen (solange noch nicht gefragt), sonst fertig.
+    private func footer(_ item: LetterCase) -> some View {
+        VStack(spacing: 0) {
+            Hairline()
             Group {
-                if analysis.isUsable {
-                    content
+                if !isSaved {
+                    Button(T("result.save")) { store(item) }
+                } else if reminder == .ask {
+                    Button(T("remind.ask")) { Task { reminder = await ReminderPlan.enable(item) } }
                 } else {
-                    notRecognised
+                    Button(T("result.done"), action: onClose)
                 }
             }
-            .screenBackground()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone(savedCase != nil) }
-                }
-            }
-            .navigationDestination(isPresented: $showCase) {
-                if let savedCase { LetterDetailView(item: savedCase) }
-            }
-            .sheet(isPresented: $showCalendar) {
-                if let date = plan.date {
-                    CalendarSheet(title: T(plan.isEstimated ? "calendar.title.open" : "calendar.title", analysis.subject), date: date,
-                                  notes: analysis.deadline.description) { showCalendar = false }
-                        .ignoresSafeArea()
-                }
-            }
-            .onAppear {
-                receivedAt = DeadlineRules.suggestedReceipt(letterDate: analysis.dateOfLetter, country: Letters.country)
-            }
+            .buttonStyle(.ink)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
         }
     }
 
     private var notRecognised: some View {
-        VStack(spacing: 16) {
-            Spacer()
-            if let first = images.first {
-                Image(uiImage: first).resizable().scaledToFill()
-                    .frame(width: 140, height: 190)
-                    .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if let first = images.first {
+                        Image(uiImage: first).resizable().scaledToFit().frame(maxHeight: 260)
+                            .overlay(Rectangle().stroke(Palette.line, lineWidth: 1))
+                            .accessibilityHidden(true)
+                    }
+                    Text(T("result.none.title")).font(.title2.weight(.semibold))
+                    Text(output.note.isEmpty ? T("result.none.body") : output.note).font(.body).readingDirection(of: output.note)
+                    Text(T("result.none.free")).font(.subheadline).foregroundStyle(Palette.soft)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Text(T("result.none.title")).font(theme.heading(.title2)).multilineTextAlignment(.center)
-            Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note)
-                .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Spacer()
-            Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
+            Button(T("result.none.retake"), action: onRetake).buttonStyle(.ink).padding(.horizontal, 20)
+            Button(T("common.close"), action: onClose).buttonStyle(.textLink).padding(.vertical, 8)
         }
-        .padding(28)
     }
 
-    private var content: some View {
-        ScrollViewReader { reader in
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                LetterHeader(analysis: analysis)
-                    .padding(.top, 4)
-                // Das Wichtigste in einem Satz ganz oben, die Frage nach dem Ankunftstag klein darunter.
-                OneSentenceCard(sentence: analysis.inOneSentence)
-                if let question, !analysis.answer.isEmpty {
-                    AnswerCard(question: question, answer: analysis.answer)
-                }
-                ScamCard(signs: ScamCheck.signs(for: analysis))
-                if plan.asksForReceipt || otherPlans.contains(where: \.asksForReceipt) {
-                    ReceiptCard(receivedAt: $receivedAt, confirmed: $receiptConfirmed, letterDate: analysis.dateOfLetter)
-                }
-                DeadlineBanner(
-                    deadline: plan.date,
-                    description: analysis.deadline.description,
-                    urgency: analysis.urgencyLevel,
-                    isEstimated: plan.isEstimated,
-                    calculation: plan.calculation,
-                    quote: analysis.deadline.quote,
-                    onCalendar: { showCalendar = true },
-                    kindLabel: analysis.otherDeadlines.isEmpty ? nil : Letters.deadlineKindLabel(analysis.deadline.kind),
-                    missingQuote: plan.missingQuote,
-                    onReply: analysis.reply.needed ? { withAnimation { reader.scrollTo("reply", anchor: .top) } } : nil
-                )
-                // Weitere Fristen getrennt, je mit eigener Stelle und Rechnung.
-                ForEach(Array(zip(analysis.otherDeadlines, otherPlans).enumerated()), id: \.offset) { _, pair in
-                    DeadlineBanner(deadline: pair.1.date, description: pair.0.description, urgency: analysis.urgencyLevel,
-                                   isEstimated: pair.1.isEstimated, calculation: pair.1.calculation, quote: pair.0.quote,
-                                   kindLabel: Letters.deadlineKindLabel(pair.0.kind), missingQuote: pair.1.missingQuote)
-                }
-                PlainWordsCard(analysis: analysis, showsSentence: false)
-                if !analysis.steps.isEmpty {
-                    SectionHeader(T("result.steps"), trailing: T("result.steps.count", analysis.steps.count))
-                    RoadmapView(steps: previewSteps)
-                }
-                Group {
-                    FactsCard(amounts: analysis.amounts, references: analysis.references)
-                        .id("facts")
-                    ReplyCard(analysis: analysis, onUsed: { badges.evaluate("replied", when: true) })
-                        .id("reply")
-                    TermsCard(terms: analysis.terms)
-                    HelpCard(help: analysis.help)
-                }
-                if !analysis.note.isEmpty {
-                    Label(analysis.note, systemImage: "exclamationmark.bubble")
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-                if !isDemo || ScreenshotSupport.showsAsk {
-                    AskCard(asksLeft: max(asksLeft, ScreenshotSupport.showsAsk ? 2 : 0),
-                            suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
-                        .id("ask")
-                }
-                if isDemo { DemoPill() }
-                LegalNote()
+    private func prepare() {
+        guard output.isUsable, item == nil else { return }
+        if let known = session.item(for: captureID) {
+            // Rückfrage: Fristen und Erklärung bleiben, wie sie waren; nur die Antwort kommt dazu.
+            item = known
+            isSaved = known.modelContext != nil
+            if let question, !output.answer.isEmpty {
+                known.add(question: question, answer: output.answer)
+                try? context.save()
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            return
         }
-        .task {
-            // Nur für Bildschirmfotos (`-shotFocus ask|facts|deadlines`).
-            guard let focus = ScreenshotSupport.focus else { return }
-            try? await Task.sleep(for: .milliseconds(500))
-            reader.scrollTo(focus, anchor: .top)
-        }
-        }
-        .safeAreaInset(edge: .bottom) {
-            Button {
-                save()
-            } label: {
-                Label(savedCase == nil ? T("result.save") : T("result.open"), systemImage: "tray.and.arrow.down.fill")
-            }
-            .buttonStyle(.primary)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            .background(.bar)
-        }
+        let pages = images.compactMap { ImagePrep.uploadJPEG(ImagePrep.resized($0, maxSide: 1400)) }
+        let new = LetterCase(analysis: output, pages: pages)
+        session.remember(new, for: captureID)
+        item = new
+        if !isDemo { store(new) }
     }
 
-    private var otherPlans: [DeadlineRules.Plan] {
-        analysis.otherDeadlines.map {
-            DeadlineRules.plan(for: $0, letterDate: analysis.dateOfLetter, receivedAt: receiptConfirmed ? receivedAt : nil)
+    private func store(_ item: LetterCase) {
+        context.insert(item)
+        do {
+            try context.save()
+            isSaved = true
+        } catch {
+            context.delete(item)
+            return
         }
+        let all = (try? context.fetch(FetchDescriptor<LetterCase>())) ?? []
+        Achievements.evaluate(cases: all, badges: badges)
     }
 
-    private var previewSteps: [RoadmapStep] {
-        let states = Letters.roadmapStates(stepCount: analysis.steps.count, completed: 0)
-        return analysis.steps.enumerated().map { index, step in
-            RoadmapStep(id: "\(index)", title: step.title, detail: step.detail, state: states[index])
-        }
-    }
-
-    /// Legt den Brief in "Meine Briefe" ab, plant Erinnerungen und öffnet den Fahrplan.
-    private func save() {
-        Haptics.tap()
-        if savedCase == nil {
-            let pages = images.compactMap { ImagePrep.uploadJPEG(ImagePrep.resized($0, maxSide: 1400)) }
-            let item = LetterCase(analysis: analysis, pages: pages, receivedAt: receiptConfirmed ? receivedAt : nil)
-            context.insert(item)
-            try? context.save()
-            savedCase = item
-            let all = (try? context.fetch(FetchDescriptor<LetterCase>())) ?? []
-            Achievements.evaluate(cases: all, badges: badges)
-            Task { await Letters.scheduleReminders(for: item) }
-        }
-        showCase = true
+    private func finishIfClosed(_ item: LetterCase) {
+        guard item.isClosed else { return }
+        ReminderPlan.cancel(item.id)
+        core.notePositiveMoment()
+        Achievements.evaluate(cases: (try? context.fetch(FetchDescriptor<LetterCase>())) ?? [], badges: badges)
     }
 }

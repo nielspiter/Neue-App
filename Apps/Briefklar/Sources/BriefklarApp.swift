@@ -22,18 +22,19 @@ struct BriefklarApp: App {
         _core = State(initialValue: services)
     }
 
-    /// Beispiel-Ergebnis für den Demo-Modus. Die Frist liegt immer drei Wochen in der Zukunft,
-    /// damit Beispiel und Bildschirmfotos nicht mit der Zeit "überfällig" werden.
+    /// Beispiel-Ergebnis für den Demo-Modus. Der Brief ist immer eine Woche alt, damit Beispiel und Bildschirmfotos nicht
+    /// mit der Zeit „überfällig“ werden. Die Erklärung kommt in der Sprache der App, der Brief bleibt deutsch.
     static func demoData() -> Data? {
         guard let url = Bundle.main.url(forResource: "DemoLetter", withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
         guard var analysis = try? JSONDecoder().decode(LetterAnalysis.self, from: data) else { return data }
-        let calendar = Calendar.current
-        if let deadline = calendar.date(byAdding: .day, value: 21, to: .now),
-           let letterDate = calendar.date(byAdding: .day, value: -7, to: .now) {
-            analysis.deadline.date = Letters.dayString(deadline)
+        if let letterDate = Calendar.current.date(byAdding: .day, value: -7, to: .now) {
+            let printed = "20.11.2026"
             analysis.letterDate = Letters.dayString(letterDate)
+            let german = letterDate.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "de_DE")))
+            analysis.reply.body = analysis.reply.body.replacingOccurrences(of: printed, with: german)
         }
+        analysis.useAppLanguage()
         return (try? JSONEncoder().encode(analysis)) ?? data
     }
 

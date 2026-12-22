@@ -13,22 +13,27 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 | Proxy-ID | `letter` (`proxy/src/recipes/letter.ts`) |
 | Abos | `briefklar.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `briefklar.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Briefe |
-| Aufbau | Menü mit Mittelknopf (dock), Fragebogen mit Zähler und linksbündig, direkt zur Kamera, Bezahlseite „Zeitleiste“, Analyse als Liste zum Abhaken, Hochformat-Rahmen (A4), Fahrplan als Stufen, Karten mit Rand, eckige Knöpfe, schlichter Hintergrund |
-| Farben | Blau `#1D4ED8`, Petrol `#0F9F8F` |
+| Aufbau | Eigene Leiste mit bündiger Kamera in der Mitte, Fragebogen mit Zähler und linksbündig, direkt zur Kamera, ruhige Bezahlseite, Hochformat-Rahmen (A4), Listen mit feinen Linien statt Kästen, ein dunkler Hauptknopf je Seite |
+| Farben | Postblau `#1746D1` nur für Antippbares, Hauptknopf `#10131A`, Orange `#C2410C` nur unter 7 Tagen, Gelb `#FFE58A` nur für die markierte Stelle |
+| Markenzeichen | Der Brief mit gelochtem Abriss: Fristsatz im Foto gelb markiert, eine Linie führt zum großen Datum; erledigt löst sich der Abriss |
+| Sprachen | de en fr es it pt nl pl, im Profil umstellbar (`briefklar.language`) |
 
 ## Eigener Nutzen
 - Bis zu vier Seiten pro Brief.
-- Ergebnis: Absender und Art des Briefs, **Frist groß** mit Countdown (bei berechneten Fristen deutlich als „geschätzt“
-  markiert, änderbar), Erklärung in einfachen Worten, das Wichtigste nummeriert, Beträge und Nummern zum Antippen
+- Ergebnis: Absender und Betreff, **Frist groß** auf dem Abriss, darüber die markierte Stelle im Brief. Die Stelle sucht die
+  Texterkennung auf dem iPhone; findet sie sie nicht sicher, steht nur der Wortlaut mit Hinweis da. Berechnete Fristen heißen
+  „geschätzt“, bis der Ankunftstag bestätigt ist, Erklärung in einfachen Worten, das Wichtigste nummeriert, Beträge und Nummern zum Antippen
   und Kopieren (Aktenzeichen, Steuernummer, IBAN), schwierige Wörter erklärt.
 - Erklärsprache wählbar: wie die App, einfaches Deutsch, Englisch, Türkisch, Arabisch, Ukrainisch, Russisch, Polnisch
   (im Profil zusätzlich Rumänisch, Persisch, Spanisch). Die Antwort an den Absender bleibt in der Sprache des Briefs.
 - Antwortentwurf (Widerspruch, Ratenzahlung, Unterlagen nachreichen …) zum Kopieren und Teilen, mit Platzhaltern.
-- Fahrplan je Brief zum Abhaken; Erinnerung 3 Tage vor der Frist und am Tag selbst (nur lokal auf dem iPhone).
+- Fahrplan je Brief zum Abhaken; Erinnerung 3 Tage vorher, am Vortag und am Tag selbst um 9 Uhr, für jede Frist des Briefs. Gefragt wird erst beim
+  Tippen auf „erinnern“; die Seite zeigt den wirklich geplanten nächsten Zeitpunkt.
 - Start wie ein Posteingang: „Als Nächstes“ mit dem dringendsten Brief, offene Briefe nach Frist sortiert.
 - Hilfe-Bereich: „Was tun, wenn …“ (Frist verpasst, kann nicht zahlen, nicht einverstanden, verstehe es nicht,
   Betrugsverdacht) und Beratungsstellen je Land (Verbraucherzentrale, Schuldnerberatung, Mieterbund, VdK,
   Beratungshilfe, Arbeiterkammer …).
+- Echte Briefe sind sofort gespeichert; Rückfragen und Antwort-Entwürfe bleiben beim Brief. PDFs lassen sich öffnen (4 Seiten).
 - Notizen und Originalseiten je Brief, Suche, Abzeichen.
 
 ## Rechtliche Grenze
@@ -45,7 +50,7 @@ Menschen, die noch Deutsch lernen, ältere Menschen und alle, die Fristen im Bli
 ## Offene Punkte (für Niels)
 - Name „Briefklar“ ist ein Arbeitsname: vor dem Start im App Store und beim Markenamt prüfen.
 - Datenschutz- und Hilfeseite: Name, Anschrift und Support-E-Mail eintragen (gelb markiert).
-- App Store Connect: App anlegen und die drei Abos mit den Kennungen oben (siehe `docs/EINRICHTUNG.md`).
+- App Store Connect: App anlegen und die zwei Abos mit den Kennungen oben (siehe `docs/EINRICHTUNG.md`).
 - Links der Beratungsstellen vor dem Start einmal anklicken (Stand 11/2026).
 - Rechtlich: Vor dem Start kurz prüfen lassen, ob die Hinweise zur Rechtsberatung reichen (Rechtsdienstleistungsgesetz).
 
@@ -59,13 +64,13 @@ Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
 | Feld | Inhalt | Warum |
 |---|---|---|
 | Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben. Vor dem Senden: Geburtsdatum und Versicherungsnummern werden auf dem iPhone schwarz überdeckt (Texterkennung auf dem Gerät), weitere Balken (z. B. über der eigenen Adresse) zieht der Nutzer selbst; gesendet und gespeichert wird nur das geschwärzte Foto. Aktenzeichen, Kundennummer und IBAN bleiben lesbar, weil Antwortschreiben und Betrugs-Prüfung sie brauchen. Die Erkennung ist eine Hilfe, keine Garantie, du prüfst die Vorschau vor dem Senden. | die Auswertung |
-| `app`, `locale`, `region` | App-Kennung, Sprache und Land der App | Antwort in der richtigen Sprache und Rechtslage |
+| `app`, `locale`, `region` | App-Kennung, Sprache des iPhones oder der App und Land | Antwort in der richtigen Sprache und Rechtslage |
 | `X-Device-Id` | zufällige Kennung dieser Installation, kein Name | Schutz vor Missbrauch (Anfragen je Gerät begrenzen) |
 | `description` | nur, wenn der Nutzer beim Fotografieren selbst etwas eintippt | Hinweis an die KI |
 | `user_question` | nur, wenn der Nutzer im Ergebnis „Frag nach“ nutzt (höchstens 280 Zeichen, dieselben Fotos erneut) | Antwort auf die Rückfrage |
 | `country` | Land für die Rechtslage (DE, AT, CH) | richtige Stellen und Regeln |
 | `today` | heutiges Datum | Einordnung der Fristen |
-| `explain_language` | nur, wenn eine andere Erklärsprache gewählt ist | Erklärung in dieser Sprache |
+| `explain_language` | immer, ausgeschrieben („Dutch“) | Erklärung in dieser Sprache |
 
 Nicht gesendet: Name, Adresse, Absender-Angaben für Briefe und PDFs, frühere Ergebnisse, Fotos aus dem Verlauf,
 Kaufdaten. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am gebauten Stand, dass vor der Zustimmung
@@ -73,8 +78,9 @@ und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen 
 in Fehlerprotokolle schreibt.
 
 ## Wünsche an den Kern
-- `Reminders`: einmalige Erinnerung an einem bestimmten Datum (die App plant das derzeit selbst in `Letters.swift`).
-- `RoadmapView`: optional ein zweiter Knopf beim aktuellen Schritt (z. B. „Rückgängig“ oder „Antwort öffnen“).
+- Eigene Farbe für Hauptknöpfe getrennt von der Akzentfarbe.
+- Zwischenspeicher der Auswertung für einen einzelnen Brief löschen.
+- Kern-Texte ohne Neustart in der gewählten Sprache.
 
 ## Familie
 Gehört zur Familie mit Champion Rotstift. Kein großer Umbau mehr (Fall-Akte, Verlauf kommen als Familien-Baustein);

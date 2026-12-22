@@ -9,20 +9,35 @@ enum DeadlineRules {
 
     /// Tage nach dem Briefdatum, an denen ein normal verschickter Brief als angekommen gilt.
     /// Deutschland: 4 Tage (§ 41 VwVfG, § 122 AO, seit 1.1.2025). Österreich und Schweiz: Briefe gelten erst
-    /// mit der Zustellung; ohne bekanntes Datum schlagen wir 3 Tage vor, der Nutzer bestätigt das echte Datum.
-    static func receiptOffsetDays(country: String) -> Int { country == "DE" ? 4 : 3 }
+    /// mit der Zustellung; ohne bekanntes Datum schlagen wir 3 Tage (AT) oder 1 Tag (CH) vor, der Nutzer bestätigt das echte Datum.
+    /// Vermieter, Firmen und Gerichte (förmliche Zustellung) haben keine solche Regel: dort nur 1 Tag, damit die
+    /// vorgeschlagene Frist nie zu spät liegt.
+    static func receiptOffsetDays(country: String, senderKind: String = "authority") -> Int {
+        guard postalRuleKinds.contains(senderKind) else { return 1 }
+        switch country {
+        case "DE": return 4
+        case "AT": return 3
+        default: return 1
+        }
+    }
+
+    /// Absender, für deren Post die gesetzliche Annahme „nach so vielen Tagen angekommen“ gilt.
+    static let postalRuleKinds: Set<String> = ["tax_office", "job_center", "employment_agency", "pension",
+                                               "health_insurance", "authority", "police"]
 
     /// Vorschlag für den Tag, an dem der Brief angekommen ist.
-    static func suggestedReceipt(letterDate: Date?, country: String, now: Date = .now, calendar: Calendar = .current) -> Date {
-        guard let letterDate,
-              let guess = calendar.date(byAdding: .day, value: receiptOffsetDays(country: country), to: letterDate) else { return now }
+    static func suggestedReceipt(letterDate: Date?, country: String, senderKind: String = "authority", now: Date = .now,
+                                 calendar: Calendar = .current) -> Date {
+        let offset = receiptOffsetDays(country: country, senderKind: senderKind)
+        guard let letterDate, let guess = calendar.date(byAdding: .day, value: offset, to: letterDate) else { return now }
         return min(guess, now)
     }
 
     /// Fristende: Beginn plus Zeitraum. Fällt das Ende auf Samstag, Sonntag oder einen landesweiten Feiertag,
     /// gilt der nächste Werktag (§ 193 BGB, § 31 VwVfG; AT § 33 AVG; CH Art. 78 OR). Nur landesweite Feiertage:
     /// regionale verschieben nicht, damit die App nie ein zu spätes Ende zeigt.
-    static func end(start: Date, amount: Int, unit: String, country: String = "DE",
+    /// `movesToWorkday: false` für Termine: Ein Termin verschiebt sich nicht von selbst.
+    static func end(start: Date, amount: Int, unit: String, country: String = "DE", movesToWorkday: Bool = true,
                     calendar: Calendar = .current) -> (date: Date, movedFromWeekend: Bool, original: Date)? {
         guard amount >= 1 else { return nil }
         let component: Calendar.Component
@@ -36,7 +51,7 @@ enum DeadlineRules {
         guard var date = calendar.date(byAdding: component, value: value, to: calendar.startOfDay(for: start)) else { return nil }
         let original = date
         var moved = false
-        while calendar.isDateInWeekend(date) || Holidays.isHoliday(date, country: country, calendar: calendar) {
+        while movesToWorkday, calendar.isDateInWeekend(date) || Holidays.isHoliday(date, country: country, calendar: calendar) {
             guard let next = calendar.date(byAdding: .day, value: 1, to: date) else { break }
             date = next
             moved = true
@@ -54,18 +69,23 @@ enum DeadlineRules {
         var asksForReceipt: Bool
         /// Der Brief nennt eine Frist, aber die Stelle fehlt: keine gerechnete Zahl zeigen (Messlatte Nr. 38).
         var missingQuote: Bool = false
+        /// Der Brief setzt eine Frist, nennt aber weder Datum noch Zeitraum („unverzüglich“): keine Zahl erfinden.
+        var noPeriod: Bool = false
+        /// Das gemeldete Datum steht so nicht im zitierten Satz: als offen zeigen und am Brief prüfen lassen.
+        var dateDiffers: Bool = false
     }
 
     /// Plan für die wichtigste Frist des Briefs.
     static func plan(for analysis: LetterAnalysis, receivedAt: Date?, country: String = Letters.country,
                      now: Date = .now, calendar: Calendar = .current) -> Plan {
-        plan(for: analysis.deadline, letterDate: analysis.dateOfLetter, receivedAt: receivedAt, country: country, now: now, calendar: calendar)
+        plan(for: analysis.deadline, letterDate: analysis.dateOfLetter, senderKind: analysis.sender.kind, receivedAt: receivedAt,
+             country: country, now: now, calendar: calendar)
     }
 
     /// Plan für eine einzelne Frist (Zahlung, Einspruch …), jede mit eigener Stelle und Rechnung.
-    static func plan(for d: LetterAnalysis.Deadline, letterDate: Date?, receivedAt: Date?, country: String = Letters.country,
+    static func plan(for d: LetterAnalysis.Deadline, letterDate: Date?, senderKind: String = "authority", receivedAt: Date?, country: String = Letters.country,
                      now: Date = .now, calendar: Calendar = .current) -> Plan {
-        if d.basis == "none" || d.kind == "none" {
+        if d.kind == "none" || (d.basis == "none" && !d.hasQuote) {
             return Plan(date: nil, isEstimated: false, calculation: "", asksForReceipt: false)
         }
         // Ohne wörtliche Stelle keine Zahl: lieber „nicht gefunden“ als eine erfundene Frist.
@@ -73,9 +93,10 @@ enum DeadlineRules {
             return Plan(date: nil, isEstimated: false, calculation: "", asksForReceipt: false, missingQuote: true)
         }
         let amount = Int(d.periodAmount.rounded())
+        let moves = d.kind != "appear"
         if d.hasPeriod, d.basis == "after_receipt" {
-            let start = receivedAt ?? suggestedReceipt(letterDate: letterDate, country: country, now: now, calendar: calendar)
-            if let end = end(start: start, amount: amount, unit: d.periodUnit, country: country, calendar: calendar) {
+            let start = receivedAt ?? suggestedReceipt(letterDate: letterDate, country: country, senderKind: senderKind, now: now, calendar: calendar)
+            if let end = end(start: start, amount: amount, unit: d.periodUnit, country: country, movesToWorkday: moves, calendar: calendar) {
                 return Plan(date: end.date, isEstimated: receivedAt == nil,
                             calculation: calculationText(startLabel: T("calc.received"), start: start, amount: amount,
                                                          unit: d.periodUnit, end: end, calendar: calendar),
@@ -83,17 +104,20 @@ enum DeadlineRules {
             }
         }
         if d.hasPeriod, d.basis == "after_letter_date", let start = letterDate,
-           let end = end(start: start, amount: amount, unit: d.periodUnit, country: country, calendar: calendar) {
+           let end = end(start: start, amount: amount, unit: d.periodUnit, country: country, movesToWorkday: moves, calendar: calendar) {
             return Plan(date: end.date, isEstimated: false,
                         calculation: calculationText(startLabel: T("calc.dated"), start: start, amount: amount,
                                                      unit: d.periodUnit, end: end, calendar: calendar),
                         asksForReceipt: false)
         }
-        // Festes Datum aus dem Brief, oder Rückfall auf das Datum der KI.
-        let date = Letters.parseDay(d.date)
-        let estimated = d.basis != "fixed_date" || d.isEstimated
-        return Plan(date: date, isEstimated: date != nil && estimated,
-                    calculation: date != nil && d.basis == "fixed_date" ? T("calc.fixed") : "", asksForReceipt: false)
+        // Ohne Datum und ohne rechenbaren Zeitraum keine Zahl: Das Datum der KI wäre geraten.
+        guard d.basis == "fixed_date", let date = Letters.parseDay(d.date) else {
+            return Plan(date: nil, isEstimated: false, calculation: "", asksForReceipt: false, noPeriod: true)
+        }
+        // Festes Datum: gilt nur als sicher, wenn genau dieser Tag im zitierten Satz steht.
+        let printed = QuoteDate.contains(date, in: d.quote)
+        return Plan(date: date, isEstimated: d.isEstimated || !printed, calculation: printed ? T("calc.fixed") : "",
+                    asksForReceipt: false, dateDiffers: !printed)
     }
 
     static func periodText(amount: Int, unit: String) -> String {
@@ -108,9 +132,9 @@ enum DeadlineRules {
     /// Z. B. „Angekommen 26. Nov. 2026 + 1 Monat = 26. Dez. 2026. Das fiel auf Samstag, deshalb gilt Montag, 28. Dez. 2026.“
     static func calculationText(startLabel: String, start: Date, amount: Int, unit: String,
                                 end: (date: Date, movedFromWeekend: Bool, original: Date), calendar: Calendar = .current) -> String {
-        var day = Date.FormatStyle.dateTime.day().month(.abbreviated).year()
+        var day = Date.FormatStyle(locale: AppLang.locale).day().month(.abbreviated).year()
         day.timeZone = calendar.timeZone
-        var weekday = Date.FormatStyle.dateTime.weekday(.wide)
+        var weekday = Date.FormatStyle(locale: AppLang.locale).weekday(.wide)
         weekday.timeZone = calendar.timeZone
         let reached = end.movedFromWeekend ? end.original : end.date
         var text = T("calc.line", startLabel, start.formatted(day), periodText(amount: amount, unit: unit), reached.formatted(day))

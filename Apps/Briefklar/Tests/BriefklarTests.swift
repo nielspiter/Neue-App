@@ -1,4 +1,6 @@
 import XCTest
+import SwiftData
+import UIKit
 import PhotoCore
 @testable import Briefklar
 
@@ -12,17 +14,21 @@ final class BriefklarTests: XCTestCase {
         let analysis = try demo()
         XCTAssertTrue(analysis.isUsable)
         XCTAssertEqual(analysis.sender.kind, "tax_office")
-        XCTAssertEqual(analysis.steps.count, 4)
+        XCTAssertEqual(analysis.steps.count, 3)
         XCTAssertEqual(analysis.urgencyLevel, .medium)
         XCTAssertTrue(analysis.reply.needed)
         XCTAssertNotNil(analysis.deadlineDate)
     }
 
+    /// Das Beispiel altert nicht: Der Brief ist eine Woche alt, die Frist liegt gerechnet in der Zukunft.
     func testDemoDataMovesDeadlineIntoFuture() throws {
         let data = try XCTUnwrap(BriefklarApp.demoData())
         let analysis = try JSONDecoder().decode(LetterAnalysis.self, from: data)
-        let deadline = try XCTUnwrap(analysis.deadlineDate)
-        XCTAssertEqual(Letters.daysLeft(until: deadline), 21)
+        let letterDate = try XCTUnwrap(analysis.dateOfLetter)
+        XCTAssertEqual(Letters.daysLeft(until: letterDate), -7)
+        let deadline = try XCTUnwrap(LetterCase(analysis: analysis, pages: []).deadline)
+        XCTAssertTrue((20...36).contains(Letters.daysLeft(until: deadline)))
+        XCTAssertFalse(analysis.reply.body.contains("20.11.2026"))
     }
 
     func testParseDay() {
@@ -30,6 +36,7 @@ final class BriefklarTests: XCTestCase {
         XCTAssertNil(Letters.parseDay(""))
         XCTAssertNil(Letters.parseDay("24.12.2026"))
         XCTAssertNil(Letters.parseDay("2026-13-01"))
+        XCTAssertNil(Letters.parseDay("2026-02-31"))
         let date = Letters.parseDay("2026-02-03")!
         XCTAssertEqual(Letters.dayString(date), "2026-02-03")
     }
@@ -41,16 +48,30 @@ final class BriefklarTests: XCTestCase {
         XCTAssertEqual(Letters.daysLeft(until: Letters.parseDay("2026-11-25")!, now: now), -2)
     }
 
-    func testRoadmapStates() {
-        XCTAssertEqual(Letters.roadmapStates(stepCount: 3, completed: 1), [.done, .current, .upcoming])
-        XCTAssertEqual(Letters.roadmapStates(stepCount: 2, completed: 2), [.done, .done])
+    func testStepsCompleteUndoAndReopen() throws {
+        let item = LetterCase(analysis: try demo(), pages: [])
+        item.completeStep()
+        item.completeStep()
+        XCTAssertEqual(item.completedSteps, 2)
+        item.undoStep()
+        XCTAssertEqual(item.completedSteps, 1)
+        XCTAssertFalse(item.isClosed)
+        item.completeStep()
+        item.completeStep()
+        XCTAssertTrue(item.isClosed)
+        item.reopen()
+        XCTAssertFalse(item.isClosed)
+        XCTAssertEqual(item.completedSteps, 2)
     }
 
+    /// Design D4: unter 7 Tagen oder vorbei dringend, sonst normale Schrift, nie Grün.
     func testTint() {
-        XCTAssertEqual(Letters.tint(days: 2, urgency: .low), .red)
-        XCTAssertEqual(Letters.tint(days: 10, urgency: .low), .orange)
-        XCTAssertEqual(Letters.tint(days: 30, urgency: .high), .green)
-        XCTAssertEqual(Letters.tint(days: nil, urgency: .high), .red)
+        XCTAssertTrue(Letters.isUrgent(days: 6))
+        XCTAssertTrue(Letters.isUrgent(days: -1))
+        XCTAssertFalse(Letters.isUrgent(days: 7))
+        XCTAssertEqual(Letters.tint(days: 2), Palette.urgent)
+        XCTAssertEqual(Letters.tint(days: 30), Palette.ink)
+        XCTAssertEqual(Letters.tint(days: nil), Palette.ink)
     }
 
     func testUnusableWhenNoLetter() throws {
@@ -156,7 +177,9 @@ final class BriefklarTests: XCTestCase {
         let draft = ReplyTemplates.draft(.extensionRequest, analysis: analysis)
         XCTAssertTrue(draft.subject.contains("214/5032/1187"))
         XCTAssertFalse(draft.body.isEmpty)
-        XCTAssertEqual(ReplyTemplates.draft(.ai, analysis: analysis).body, analysis.reply.body)
+        let own = ReplyTemplates.draft(.ai, analysis: analysis).body
+        XCTAssertTrue(analysis.reply.body.hasPrefix(own))
+        XCTAssertTrue(own.hasSuffix("Mit freundlichen Grüßen"))
     }
 
     func testIBANCheck() {
@@ -186,10 +209,10 @@ final class BriefklarTests: XCTestCase {
         let item = LetterCase(analysis: analysis, pages: [])
         XCTAssertNotNil(item.deadline)
         XCTAssertTrue(item.deadlineIsOpen)
-        XCTAssertEqual(Letters.deadlineText(item), T("deadline.probably.short", try XCTUnwrap(item.deadline).formatted(.dateTime.day().month(.abbreviated))))
+        XCTAssertEqual(Letters.deadlineText(item), T("deadline.estimated.short", try XCTUnwrap(item.deadline).dayMonthShort))
         let confirmed = LetterCase(analysis: analysis, pages: [], receivedAt: day("2026-11-24"))
         XCTAssertFalse(confirmed.deadlineIsOpen)
-        XCTAssertFalse(try XCTUnwrap(Letters.deadlineText(confirmed)).contains(T("deadline.probably.short", "")))
+        XCTAssertEqual(Letters.deadlineText(confirmed), try XCTUnwrap(confirmed.deadline).dayMonthShort)
     }
 
     /// Messlatte Nr. 38: Fehlt die wörtliche Stelle, rechnet die App keine Zahl.

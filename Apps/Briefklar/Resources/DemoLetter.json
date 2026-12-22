@@ -7,24 +7,24 @@
   "subject": "Steuerbescheid 2025",
   "letter_date": "2026-11-20",
   "letter_type": "decision",
-  "in_one_sentence": "Du musst 412 € an das Finanzamt nachzahlen. Bist du nicht einverstanden, kannst du Einspruch einlegen.",
+  "in_one_sentence": "Du musst 412 € an das Finanzamt nachzahlen.",
   "if_ignored": "Dann wird der Bescheid endgültig und es kommen Säumniszuschläge dazu.",
-  "summary": "Das Finanzamt hat deine Steuererklärung für 2025 geprüft. Es hat weniger Fahrtkosten anerkannt als du angegeben hast. Deshalb musst du 412,00 € nachzahlen.",
+  "summary": "Das Finanzamt hat deine Steuererklärung für 2025 geprüft. Es hat 180 Arbeitstage für den Weg zur Arbeit anerkannt. Du musst noch 412 € zahlen.",
   "key_points": [
-    "Du musst 412,00 € an das Finanzamt zahlen.",
-    "Grund: Statt 220 Arbeitstagen wurden nur 180 Tage mit Fahrten anerkannt.",
-    "Wenn du nicht einverstanden bist, kannst du innerhalb eines Monats Einspruch einlegen.",
+    "Anerkannt wurden 180 Arbeitstage.",
+    "Bist du nicht einverstanden, kannst du Einspruch einlegen.",
     "Ein Einspruch stoppt die Zahlung nicht automatisch."
   ],
   "deadline": {
     "date": "2026-12-24",
     "kind": "pay",
-    "description": "Bis dahin 412,00 € überweisen.",
+    "description": "412 € zahlen",
     "is_estimated": true,
     "basis": "after_receipt",
     "period_amount": 1,
     "period_unit": "months",
-    "quote": "Die Abschlusszahlung ist innerhalb eines Monats nach Bekanntgabe dieses Bescheids zu entrichten."
+    "quote": "Die Abschlusszahlung ist innerhalb eines Monats nach Bekanntgabe dieses Bescheids zu entrichten.",
+    "action": "412 € zahlen"
   },
   "other_deadlines": [
     {
@@ -35,7 +35,8 @@
       "basis": "after_receipt",
       "period_amount": 1,
       "period_unit": "months",
-      "quote": "Dieser Bescheid kann mit dem Einspruch angefochten werden. Der Einspruch ist innerhalb eines Monats nach Bekanntgabe dieses Bescheids einzulegen."
+      "quote": "Der Einspruch ist innerhalb eines Monats nach Bekanntgabe dieses Bescheids beim oben genannten Finanzamt schriftlich oder elektronisch einzulegen.",
+      "action": "Einspruch einlegen"
     }
   ],
   "urgency": "medium",
@@ -74,25 +75,21 @@
   "steps": [
     {
       "title": "Bescheid prüfen",
-      "detail": "Vergleiche die anerkannten Arbeitstage mit deinem Kalender oder deinen Unterlagen vom Arbeitgeber."
+      "detail": "Vergleiche die 180 Arbeitstage mit deinem Kalender."
     },
     {
-      "title": "Entscheiden: zahlen oder Einspruch",
-      "detail": "Stimmen die 180 Tage, überweise den Betrag. Waren es mehr, kannst du Einspruch einlegen und Belege nachreichen."
-    },
-    {
-      "title": "Zahlen oder Einspruch senden",
-      "detail": "Überweise mit Steuernummer im Verwendungszweck oder schicke den Einspruch über ELSTER oder per Brief."
+      "title": "Betrag überweisen",
+      "detail": "Gib die Steuernummer als Verwendungszweck an."
     },
     {
       "title": "Brief ablegen",
-      "detail": "Hebe den Bescheid mindestens bis zum nächsten Steuerjahr auf."
+      "detail": "Hebe den Bescheid für die nächste Steuererklärung auf."
     }
   ],
   "reply": {
     "needed": true,
     "subject": "Einspruch gegen den Einkommensteuerbescheid 2025, Steuernummer 214/5032/1187",
-    "body": "Sehr geehrte Damen und Herren,\n\nhiermit lege ich gegen den Einkommensteuerbescheid 2025 vom 20.11.2026 fristgerecht Einspruch ein.\n\nIm Bescheid wurden nur 180 Arbeitstage mit Fahrten zur Arbeit anerkannt. Ich bin im Jahr 2025 an [Anzahl] Tagen zur Arbeit gefahren. Eine Bestätigung meines Arbeitgebers reiche ich nach.\n\nIch bitte um Überprüfung und Änderung des Bescheids.\n\nMit freundlichen Grüßen\n\n[Vorname Nachname]\n[Adresse]\n[Datum], [Unterschrift]"
+    "body": "Sehr geehrte Damen und Herren,\n\nhiermit lege ich gegen den Einkommensteuerbescheid 2025 vom 20.11.2026 Einspruch ein.\n\nIm Bescheid wurden nur 180 Arbeitstage mit Fahrten zur Arbeit anerkannt. Ich bin im Jahr 2025 an [Anzahl] Tagen zur Arbeit gefahren. Eine Bestätigung meines Arbeitgebers reiche ich nach.\n\nIch bitte um Überprüfung und Änderung des Bescheids.\n\nMit freundlichen Grüßen\n\n[Vorname Nachname]\n[Adresse]\n[Datum], [Unterschrift]"
   },
   "terms": [
     {
@@ -106,10 +103,6 @@
     {
       "term": "Entfernungspauschale",
       "meaning": "Geld, das du für deinen Weg zur Arbeit von der Steuer absetzen kannst."
-    },
-    {
-      "term": "Rechtsbehelfsbelehrung",
-      "meaning": "Der Teil im Brief, der erklärt, wie und bis wann du dich wehren kannst."
     }
   ],
   "help": {

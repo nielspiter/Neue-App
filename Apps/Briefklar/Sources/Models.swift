@@ -61,10 +61,12 @@ struct LetterAnalysis: Codable, Equatable {
         var periodUnit: String = "none"
         /// Die Stelle im Brief, wörtlich.
         var quote: String = ""
+        /// Was zu tun ist, in wenigen Wörtern („412 € zahlen“). Fehlt bei älteren Briefen.
+        var action: String = ""
 
         enum CodingKeys: String, CodingKey {
             case date, kind, description, isEstimated = "is_estimated"
-            case basis, periodAmount = "period_amount", periodUnit = "period_unit", quote
+            case basis, periodAmount = "period_amount", periodUnit = "period_unit", quote, action
         }
 
         init(from decoder: Decoder) throws {
@@ -77,6 +79,7 @@ struct LetterAnalysis: Codable, Equatable {
             periodAmount = try c.decodeIfPresent(Double.self, forKey: .periodAmount) ?? 0
             periodUnit = try c.decodeIfPresent(String.self, forKey: .periodUnit) ?? "none"
             quote = try c.decodeIfPresent(String.self, forKey: .quote) ?? ""
+            action = try c.decodeIfPresent(String.self, forKey: .action) ?? ""
         }
 
         /// Der Zeitraum ist brauchbar, um auf dem Gerät zu rechnen.
@@ -132,6 +135,28 @@ struct LetterAnalysis: Codable, Equatable {
     /// Brauchbar heißt: Ein Brief wurde erkannt und erklärt.
     var isUsable: Bool { isLetter && !summary.isEmpty }
 
+    /// Ordnet die Fristen: zuerst die nächste kommende, dann vergangene, dann unklare. So geht keine frühere Frist unter,
+    /// und eine genannte, aber unklare Frist wird nicht als „keine Frist“ gezeigt.
+    func earliestDeadlineFirst(receivedAt: Date?, country: String, now: Date = .now) -> LetterAnalysis {
+        guard !otherDeadlines.isEmpty else { return self }
+        func rank(_ deadline: Deadline) -> (Int, Date) {
+            let plan = DeadlineRules.plan(for: deadline, letterDate: dateOfLetter, senderKind: sender.kind,
+                                          receivedAt: receivedAt, country: country, now: now)
+            if let date = plan.date { return (Letters.daysLeft(until: date, now: now) >= 0 ? 0 : 1, date) }
+            return (plan.missingQuote || plan.noPeriod ? 2 : 3, .distantFuture)
+        }
+        let ranked = allDeadlines.enumerated().map { (index: $0.offset, deadline: $0.element, rank: rank($0.element)) }
+        let sorted = ranked.sorted { a, b in
+            if a.rank.0 != b.rank.0 { return a.rank.0 < b.rank.0 }
+            if a.rank.1 != b.rank.1 { return a.rank.1 < b.rank.1 }
+            return a.index < b.index
+        }.map { $0.deadline }
+        var result = self
+        result.deadline = sorted[0]
+        result.otherDeadlinesRaw = Array(sorted.dropFirst()).filter { $0.kind != "none" }
+        return result
+    }
+
     var urgencyLevel: Urgency { Urgency(rawValue: urgency) ?? .medium }
     /// Frist laut KI (nur Rückfall, wenn auf dem Gerät nicht gerechnet werden kann).
     var deadlineDate: Date? { Letters.parseDay(deadline.date) }
@@ -152,7 +177,29 @@ enum Urgency: String, CaseIterable, Comparable {
     static func < (lhs: Urgency, rhs: Urgency) -> Bool { lhs.order < rhs.order }
 }
 
-/// Ein gespeicherter Brief mit Frist und Fahrplan ("Vorgang"). Liegt nur auf dem iPhone.
+/// Eine Rückfrage mit Antwort, zum Brief gespeichert.
+struct AskedQuestion: Codable, Equatable, Hashable {
+    var question: String
+    var answer: String
+}
+
+/// Angefangener Antwortbrief. Bleibt beim Brief gespeichert, bis der Nutzer eine andere Vorlage wählt.
+struct ReplyDraft: Codable, Equatable {
+    var kind: String
+    var recipient: String
+    var subject: String
+    var body: String
+}
+
+/// Eine Frist mit festem Tag, wie sie Start, Liste und Erinnerungen brauchen.
+struct DueDate: Equatable {
+    var kind: String
+    var date: Date
+    /// Ankunftstag oder Datum noch nicht bestätigt.
+    var isOpen: Bool
+}
+
+/// Ein gespeicherter Brief mit Fristen und Schritten. Liegt nur auf dem iPhone.
 @Model
 final class LetterCase {
     var id: UUID = UUID()
@@ -161,45 +208,169 @@ final class LetterCase {
     var senderKind: String = "other"
     var subject: String = ""
     var analysisData: Data?
-    /// Fotos der Seiten (verkleinert), nur lokal.
+    /// Fotos der Seiten (geschwärzt und verkleinert), nur lokal.
     @Attribute(.externalStorage) var pagesData: Data?
-    /// Frist; vom Nutzer änderbar.
+    /// Wichtigste Frist; vom Nutzer änderbar.
     var deadline: Date?
     var deadlineConfirmed: Bool = false
+    /// Der Nutzer hat das Datum selbst gesetzt: nicht mehr neu rechnen.
+    var deadlineManual: Bool = false
     /// Tag, an dem der Brief angekommen ist (Beginn der Frist), vom Nutzer bestätigt.
     var receivedAt: Date?
-    /// So viele Schritte des Fahrplans sind erledigt.
+    /// Land, dessen Regeln beim Speichern galten (leer bei älteren Briefen).
+    var country: String = ""
+    /// So viele Schritte sind erledigt.
     var completedSteps: Int = 0
     var closedAt: Date?
+    /// Der Nutzer möchte erinnert werden. Ob wirklich etwas geplant ist, sagt `ReminderState`.
     var remindersOn: Bool = true
     /// Eigene Notiz (z. B. "Am 3.12. angerufen, Frau Meier").
     var notes: String = ""
+    /// Fundstellen der Fristsätze auf den Fotos ([QuoteSpot?], Reihenfolge wie `allDeadlines`).
+    var spotsData: Data?
+    var questionsData: Data?
+    var draftData: Data?
+    /// Unsicher gelesene Werte, die der Nutzer am Brief bestätigt hat.
+    var checkedData: Data?
 
-    init(analysis: LetterAnalysis, pages: [Data], receivedAt: Date? = nil) {
+    init(analysis: LetterAnalysis, pages: [Data], receivedAt: Date? = nil, country: String = Letters.country) {
         self.sender = analysis.sender.name
         self.senderKind = analysis.sender.kind
         self.subject = analysis.subject
-        self.analysisData = try? JSONEncoder().encode(analysis)
+        // Die nächste Frist mit festem Tag steht vorn, damit Ergebnis, Liste und Erinnerung dieselbe zeigen.
+        let ordered = analysis.earliestDeadlineFirst(receivedAt: receivedAt, country: country)
+        self.analysisData = try? JSONEncoder().encode(ordered)
         self.pagesData = try? JSONEncoder().encode(pages)
         self.receivedAt = receivedAt
-        let plan = DeadlineRules.plan(for: analysis, receivedAt: receivedAt)
+        self.country = country
+        let plan = DeadlineRules.plan(for: ordered, receivedAt: receivedAt, country: country)
         self.deadline = plan.date
         self.deadlineConfirmed = !plan.isEstimated
     }
 
-    var analysis: LetterAnalysis? {
-        analysisData.flatMap { try? JSONDecoder().decode(LetterAnalysis.self, from: $0) }
+    private func decoded<Value: Decodable>(_ type: Value.Type, _ data: Data?) -> Value? {
+        data.flatMap { try? JSONDecoder().decode(type, from: $0) }
     }
 
-    var pages: [Data] {
-        pagesData.flatMap { try? JSONDecoder().decode([Data].self, from: $0) } ?? []
+    var analysis: LetterAnalysis? { decoded(LetterAnalysis.self, analysisData) }
+    var pages: [Data] { decoded([Data].self, pagesData) ?? [] }
+
+    var spots: [QuoteSpot?]? {
+        get { decoded([QuoteSpot?].self, spotsData) }
+        set { spotsData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+    var questions: [AskedQuestion] {
+        get { decoded([AskedQuestion].self, questionsData) ?? [] }
+        set { questionsData = try? JSONEncoder().encode(newValue) }
+    }
+    var draft: ReplyDraft? {
+        get { decoded(ReplyDraft.self, draftData) }
+        set { draftData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+    var checkedValues: Set<String> {
+        get { decoded(Set<String>.self, checkedData) ?? [] }
+        set { checkedData = try? JSONEncoder().encode(newValue) }
     }
 
     var steps: [LetterAnalysis.Step] { analysis?.steps ?? [] }
 
     var isClosed: Bool { closedAt != nil }
 
-    /// Frist ist nur vorgeschlagen (Ankunftstag nicht bestätigt): überall „voraussichtlich“ und neutral zeigen.
+    /// Land für Regeln: das beim Speichern gültige.
+    var rulesCountry: String { country.isEmpty ? Letters.country : country }
+
+    /// Rechnung zu einer Frist dieses Briefs.
+    func rule(for deadline: LetterAnalysis.Deadline, in analysis: LetterAnalysis) -> DeadlineRules.Plan {
+        DeadlineRules.plan(for: deadline, letterDate: analysis.dateOfLetter, senderKind: analysis.sender.kind,
+                           receivedAt: receivedAt, country: rulesCountry)
+    }
+
+    /// Alle Fristen mit Tag: die wichtigste (vom Nutzer änderbar) und die weiteren aus dem Brief.
+    var dueDates: [DueDate] {
+        guard let analysis else { return deadline.map { [DueDate(kind: "other", date: $0, isOpen: !deadlineConfirmed)] } ?? [] }
+        var result: [DueDate] = []
+        if let deadline { result.append(DueDate(kind: analysis.deadline.kind, date: deadline, isOpen: !deadlineConfirmed)) }
+        for other in analysis.otherDeadlines {
+            let plan = rule(for: other, in: analysis)
+            if let date = plan.date { result.append(DueDate(kind: other.kind, date: date, isOpen: plan.isEstimated)) }
+        }
+        return result
+    }
+
+    /// Die nächste Frist, die noch nicht vorbei ist; sind alle vorbei, die letzte.
+    func nextDue(now: Date = .now) -> DueDate? {
+        let sorted = dueDates.sorted { $0.date < $1.date }
+        return sorted.first { Letters.daysLeft(until: $0.date, now: now) >= 0 } ?? sorted.last
+    }
+
+    func add(question: String, answer: String) {
+        let asked = AskedQuestion(question: question, answer: answer)
+        if !questions.contains(asked) { questions.append(asked) }
+    }
+
+    /// Schritt abhaken; mit dem letzten ist der Brief erledigt.
+    func completeStep() {
+        completedSteps = min(completedSteps + 1, steps.count)
+        if completedSteps >= steps.count { close() }
+    }
+
+    func undoStep() { completedSteps = max(0, completedSteps - 1) }
+
+    func close() { closedAt = .now }
+
+    func reopen() {
+        closedAt = nil
+        completedSteps = min(completedSteps, max(0, steps.count - 1))
+    }
+
+    /// Frist von Hand setzen. Bleibt der Tag gleich, ist er damit bestätigt; nur ein offener Ankunftstag bleibt offen.
+    func setDeadline(_ date: Date?) {
+        guard let date else {
+            deadline = nil
+            deadlineConfirmed = true
+            deadlineManual = true
+            return
+        }
+        if let old = deadline, Calendar.current.isDate(old, inSameDayAs: date), !deadlineManual {
+            let waitsForReceipt = analysis.map { rule(for: $0.deadline, in: $0).asksForReceipt } ?? false
+            if !waitsForReceipt { deadlineConfirmed = true }
+            return
+        }
+        deadline = date
+        deadlineConfirmed = true
+        deadlineManual = true
+    }
+
+    /// Ankunftstag bestätigen: rechnet die Frist neu, außer der Nutzer hat sie selbst gesetzt.
+    func confirmReceipt(_ day: Date) {
+        receivedAt = day
+        guard !deadlineManual, let analysis else { return }
+        let plan = rule(for: analysis.deadline, in: analysis)
+        guard let date = plan.date else { return }
+        deadline = date
+        deadlineConfirmed = !plan.isEstimated
+    }
+
+    /// Was oben auf der Seite steht: ein Tag, „unklar“ (Brief nennt eine Frist, die App kann sie nicht rechnen) oder keine Frist.
+    enum MainDeadline: Equatable {
+        case dated(Date)
+        case missingQuote
+        case noPeriod
+        case none
+    }
+
+    var mainDeadline: MainDeadline {
+        if let deadline { return .dated(deadline) }
+        guard !deadlineManual, let analysis else { return .none }
+        let plan = rule(for: analysis.deadline, in: analysis)
+        if plan.missingQuote { return .missingQuote }
+        return plan.noPeriod ? .noPeriod : .none
+    }
+
+    /// Der Brief nennt wohl eine Frist, die App kann sie aber nicht rechnen.
+    var isUnclear: Bool { mainDeadline == .missingQuote || mainDeadline == .noPeriod }
+
+    /// Frist ist nur vorgeschlagen (Ankunftstag nicht bestätigt): überall „geschätzt“ und neutral zeigen.
     var deadlineIsOpen: Bool { deadline != nil && !deadlineConfirmed }
 
     var urgency: Urgency { analysis?.urgencyLevel ?? .medium }

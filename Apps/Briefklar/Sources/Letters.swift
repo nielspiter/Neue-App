@@ -1,6 +1,5 @@
 import Foundation
 import SwiftUI
-import UserNotifications
 import PhotoCore
 
 /// Rechenlogik rund um Briefe: Datum lesen, Fristen, Reihenfolge, Erinnerungen.
@@ -14,7 +13,10 @@ enum Letters {
         components.month = parts[1]
         components.day = parts[2]
         components.hour = 12
-        return Calendar.current.date(from: components)
+        // „31. Februar“ gibt es nicht: kein stilles Weiterzählen auf den 3. März.
+        guard let date = Calendar.current.date(from: components) else { return nil }
+        let found = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return found.year == parts[0] && found.month == parts[1] && found.day == parts[2] ? date : nil
     }
 
     static func dayString(_ date: Date, calendar: Calendar = .current) -> String {
@@ -29,39 +31,20 @@ enum Letters {
         return calendar.dateComponents([.day], from: from, to: to).day ?? 0
     }
 
-    /// Offene Briefe: zuerst nach Frist (nächste zuerst), ohne Frist nach Dringlichkeit, dann nach Eingang.
-    static func sortedOpen(_ cases: [LetterCase]) -> [LetterCase] {
-        cases.filter { !$0.isClosed }.sorted { a, b in
-            switch (a.deadline, b.deadline) {
+    /// Offene Briefe: zuerst nach der nächsten Frist, dann unklare Fristen, dann nach Dringlichkeit und Eingang.
+    static func sortedOpen(_ cases: [LetterCase], now: Date = .now) -> [LetterCase] {
+        let rows = cases.filter { !$0.isClosed }.map { (item: $0, due: $0.nextDue(now: now)?.date, unclear: $0.isUnclear) }
+        return rows.sorted { a, b in
+            switch (a.due, b.due) {
             case let (x?, y?): return x < y
             case (.some, nil): return true
             case (nil, .some): return false
             case (nil, nil):
-                if a.urgency != b.urgency { return a.urgency > b.urgency }
-                return a.createdAt > b.createdAt
+                if a.unclear != b.unclear { return a.unclear }
+                if a.item.urgency != b.item.urgency { return a.item.urgency > b.item.urgency }
+                return a.item.createdAt > b.item.createdAt
             }
-        }
-    }
-
-    /// Der Brief, um den man sich als Nächstes kümmern sollte.
-    static func nextUp(_ cases: [LetterCase]) -> LetterCase? { sortedOpen(cases).first }
-
-    struct Summary: Equatable {
-        var open: Int
-        var dueThisWeek: Int
-        var overdue: Int
-        var closed: Int
-    }
-
-    static func summary(of cases: [LetterCase], now: Date = .now) -> Summary {
-        let open = cases.filter { !$0.isClosed }
-        let days = open.compactMap { $0.deadline.map { daysLeft(until: $0, now: now) } }
-        return Summary(
-            open: open.count,
-            dueThisWeek: days.filter { (0...7).contains($0) }.count,
-            overdue: days.filter { $0 < 0 }.count,
-            closed: cases.count - open.count
-        )
+        }.map { $0.item }
     }
 
     /// Kurzer Text zur Frist, z. B. "Noch 5 Tage" oder "Heute fällig".
@@ -80,58 +63,61 @@ enum Letters {
         ["respond", "pay", "appear", "submit_documents", "objection", "other"].contains(kind) ? T("deadline.kind.\(kind)") : T("deadline.kind.other")
     }
 
-    /// „4 Schritte offen“ statt „0/4 erledigt“.
-    static func stepsLeftText(_ item: LetterCase) -> String {
-        let left = max(item.steps.count - item.completedSteps, 0)
-        switch left {
-        case 0: return T("letters.steps.none")
-        case 1: return T("letters.steps.one")
-        default: return T("letters.steps.left", left)
+    /// Nächste Frist eines Briefs als kurzer Text: „28. Dez.“ oder „28. Dez., geschätzt“.
+    static func deadlineText(_ item: LetterCase) -> String? {
+        guard let due = item.nextDue() else { return nil }
+        return due.isOpen ? T("deadline.estimated.short", due.date.dayMonthShort) : due.date.dayMonthShort
+    }
+
+    /// Weniger als eine Woche (oder vorbei): dringend.
+    static func isUrgent(days: Int) -> Bool { days < 7 }
+
+    static func tint(days: Int?) -> Color {
+        guard let days else { return Palette.ink }
+        return isUrgent(days: days) ? Palette.urgent : Palette.ink
+    }
+
+    /// Was bis zur Frist zu tun ist, in wenigen Wörtern. Zahlen aus der Auswertung nur, wenn sie auch bei den Beträgen
+    /// oder im zitierten Satz stehen, sonst der allgemeine Text zur Art der Frist.
+    static func actionText(_ deadline: LetterAnalysis.Deadline, in analysis: LetterAnalysis) -> String {
+        let action = deadline.action.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !action.isEmpty, action.count <= 48, numbers(in: action).allSatisfy({ number in
+            numbers(in: deadline.quote).contains(number) || analysis.amounts.contains { !$0.isUncertain && abs($0.value - number) < 0.005 }
+        }) { return action }
+        switch deadline.kind {
+        case "respond": return T("action.respond")
+        case "pay": return T("action.pay")
+        case "appear": return T("action.appear")
+        case "submit_documents": return T("action.submit_documents")
+        case "objection": return T("action.objection")
+        default: return T("action.other")
         }
     }
 
-    /// Farbe einer offenen (nur vorgeschlagenen) Frist: neutral, bis der Ankunftstag bestätigt ist.
-    static let openTint = Color.gray
-
-    /// Frist eines gespeicherten Briefs als kurzer Text, offen mit „voraussichtlich“.
-    static func deadlineText(_ item: LetterCase, style: Date.FormatStyle = .dateTime.day().month(.abbreviated)) -> String? {
-        guard let deadline = item.deadline else { return nil }
-        let text = deadline.formatted(style)
-        return item.deadlineIsOpen ? T("deadline.probably.short", text) : text
-    }
-
-    /// Farbe zur Frist: rot bis 3 Tage oder vorbei, orange bis 14 Tage, sonst ruhig.
-    static func tint(days: Int?, urgency: Urgency) -> Color {
-        if let days {
-            if days <= 3 { return .red }
-            if days <= 14 { return .orange }
-            return .green
-        }
-        switch urgency {
-        case .high: return .red
-        case .medium: return .orange
-        case .low: return .green
+    /// Zahlen im Text, deutsch oder englisch geschrieben („1.234,50“, „1,234.50“, „412“).
+    static func numbers(in text: String) -> [Double] {
+        guard let expression = try? NSRegularExpression(pattern: #"\d[\d.,\x{00A0}\x{202F}']*"#) else { return [] }
+        return expression.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
+            guard let range = Range(match.range, in: text) else { return nil }
+            var raw = String(text[range]).filter { $0.isNumber || $0 == "." || $0 == "," }
+            while let last = raw.last, !last.isNumber { raw.removeLast() }
+            // Das letzte Zeichen mit genau ein oder zwei Ziffern dahinter trennt die Cent.
+            guard let mark = raw.lastIndex(where: { !$0.isNumber }) else { return Double(raw) }
+            let decimals = raw[raw.index(after: mark)...]
+            let whole = raw[..<mark].filter(\.isNumber)
+            return decimals.count <= 2 ? Double("\(whole).\(decimals)") : Double("\(whole)\(decimals)")
         }
     }
 
-    static func symbol(forSender kind: String) -> String {
-        switch kind {
-        case "tax_office": return "building.columns.fill"
-        case "job_center", "employment_agency": return "briefcase.fill"
-        case "pension": return "figure.walk.circle.fill"
-        case "health_insurance": return "cross.case.fill"
-        case "insurer": return "umbrella.fill"
-        case "landlord": return "house.fill"
-        case "bank": return "creditcard.fill"
-        case "debt_collector": return "exclamationmark.triangle.fill"
-        case "court": return "scalemass.fill"
-        case "police": return "shield.lefthalf.filled"
-        case "utility": return "bolt.fill"
-        case "employer": return "person.2.fill"
-        case "school": return "graduationcap.fill"
-        case "authority": return "building.2.fill"
-        default: return "envelope.fill"
-        }
+    /// IBAN in Vierergruppen, alles andere wie gedruckt.
+    static func readable(_ value: String) -> String {
+        guard IBANCheck.looksLikeIBAN(value) else { return value }
+        let plain = value.filter { !$0.isWhitespace }
+        return stride(from: 0, to: plain.count, by: 4).map { start in
+            let from = plain.index(plain.startIndex, offsetBy: start)
+            let to = plain.index(from, offsetBy: 4, limitedBy: plain.endIndex) ?? plain.endIndex
+            return String(plain[from..<to])
+        }.joined(separator: " ")
     }
 
     static func senderLabel(_ kind: String) -> String {
@@ -167,26 +153,9 @@ enum Letters {
         }
     }
 
-    static func urgencyLabel(_ urgency: Urgency) -> String {
-        switch urgency {
-        case .low: return T("urgency.low")
-        case .medium: return T("urgency.medium")
-        case .high: return T("urgency.high")
-        }
-    }
-
     static func money(_ amount: LetterAnalysis.Amount) -> String {
         let code = amount.currency.count == 3 ? amount.currency.uppercased() : "EUR"
-        return amount.value.formatted(.currency(code: code))
-    }
-
-    /// Fahrplan-Schritte eines Briefs, mit dem Stand des Nutzers.
-    static func roadmapStates(stepCount: Int, completed: Int) -> [RoadmapStep.Status] {
-        (0..<stepCount).map { index in
-            if index < completed { return .done }
-            if index == completed { return .current }
-            return .upcoming
-        }
+        return amount.value.formatted(.currency(code: code).locale(AppLang.locale))
     }
 
     // MARK: Land und Erklärsprache
@@ -209,7 +178,12 @@ enum Letters {
         LanguageOption(id: "Polish", title: "Polski"),
         LanguageOption(id: "Romanian", title: "Română"),
         LanguageOption(id: "Persian", title: "فارسی"),
-        LanguageOption(id: "Spanish", title: "Español")
+        LanguageOption(id: "Spanish", title: "Español"),
+        LanguageOption(id: "French", title: "Français"),
+        LanguageOption(id: "Italian", title: "Italiano"),
+        LanguageOption(id: "Portuguese", title: "Português"),
+        LanguageOption(id: "Dutch", title: "Nederlands"),
+        LanguageOption(id: "German", title: "Deutsch")
     ]
 
     static func languageTitle(_ id: String) -> String {
@@ -220,41 +194,10 @@ enum Letters {
         }
     }
 
-    // MARK: Erinnerungen (nur auf dem iPhone)
-
-    static func reminderIDs(_ item: LetterCase) -> [String] {
-        ["briefklar.\(item.id.uuidString).early", "briefklar.\(item.id.uuidString).day"]
-    }
-
-    /// Erinnert drei Tage vor der Frist und am Tag selbst um 9 Uhr.
-    static func scheduleReminders(for item: LetterCase) async {
-        let ids = reminderIDs(item)
-        Reminders.cancel(ids)
-        guard item.remindersOn, !item.isClosed, let deadline = item.deadline else { return }
-        guard await Reminders.requestPermission() else { return }
-        let calendar = Calendar.current
-        // Offene Frist (Ankunftstag nicht bestätigt) heißt auch in der Mitteilung „voraussichtlich“.
-        let open = item.deadlineIsOpen
-        let plan: [(String, Int, String)] = [
-            (ids[0], -3, open ? T("notify.early.open", item.title) : T("notify.early", item.title)),
-            (ids[1], 0, open ? T("notify.day.open", item.title) : T("notify.day", item.title))
-        ]
-        for (id, offset, body) in plan {
-            guard let day = calendar.date(byAdding: .day, value: offset, to: deadline) else { continue }
-            var components = calendar.dateComponents([.year, .month, .day], from: day)
-            components.hour = 9
-            guard let fire = calendar.date(from: components), fire > .now else { continue }
-            let content = UNMutableNotificationContent()
-            content.title = T("notify.title")
-            content.body = body
-            content.sound = .default
-            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-            try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
-        }
-    }
-
-    static func cancelReminders(for item: LetterCase) {
-        Reminders.cancel(reminderIDs(item))
+    /// Sprache der Erklärung für den Dienst, immer ausgeschrieben („Dutch“), sonst käme sie in Niederländisch und Polnisch auf Englisch.
+    static var explainLanguage: String {
+        let chosen = OnboardingStore.load()["language"] ?? "app"
+        return chosen == "app" ? AppLang.englishName(AppLang.effective) : chosen
     }
 }
 

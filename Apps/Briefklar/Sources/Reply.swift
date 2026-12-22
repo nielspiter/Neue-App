@@ -34,25 +34,57 @@ enum ReplyTemplates {
         return kinds
     }
 
+    /// Das Wort aus der Rechtsbehelfsbelehrung; steht keines im zitierten Satz, das im Land übliche.
+    static func remedyWord(for analysis: LetterAnalysis, country: String = Letters.country) -> String {
+        let quotes = analysis.allDeadlines.map(\.quote).joined(separator: " ").lowercased()
+        for word in ["Einspruch", "Widerspruch", "Beschwerde", "Einsprache"] where quotes.contains(word.lowercased()) { return word }
+        switch country {
+        case "AT": return "Beschwerde"
+        case "CH": return "Einsprache"
+        default: return analysis.sender.kind == "tax_office" ? "Einspruch" : "Widerspruch"
+        }
+    }
+
+    /// Der KI-Entwurf endet oft mit „[Vorname Nachname] [Adresse] [Unterschrift]“. Das setzt schon das PDF ein.
+    static func withoutSignature(_ body: String) -> String {
+        var lines = body.components(separatedBy: "\n")
+        while let last = lines.last {
+            let rest = last.replacingOccurrences(of: #"\[[^\]]*\]"#, with: "", options: .regularExpression)
+                .trimmingCharacters(in: CharacterSet.whitespaces.union(.punctuationCharacters))
+            guard rest.isEmpty else { break }
+            lines.removeLast()
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    /// Noch auszufüllende Stellen in [eckigen Klammern].
+    static func openPlaceholders(_ texts: String...) -> Int {
+        texts.reduce(0) { sum, text in
+            guard let expression = try? NSRegularExpression(pattern: #"\[[^\]\n]+\]"#) else { return sum }
+            return sum + expression.numberOfMatches(in: text, range: NSRange(text.startIndex..., in: text))
+        }
+    }
+
     static func draft(_ kind: Kind, analysis: LetterAnalysis) -> Draft {
         let dated = analysis.dateOfLetter.map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "de_DE"))) } ?? "[Datum des Briefs]"
         let refs = analysis.references.filter { !$0.label.localizedCaseInsensitiveContains("IBAN") }.prefix(2)
             .map { "\($0.label): \($0.value)" }.joined(separator: ", ")
         let refLine = refs.isEmpty ? "" : ", \(refs)"
         let amount = analysis.amounts.first.map(Letters.money) ?? "[Betrag]"
+        let remedy = remedyWord(for: analysis)
         let greeting = "Sehr geehrte Damen und Herren,"
         let closing = "Mit freundlichen Grüßen"
         switch kind {
         case .ai:
-            return Draft(subject: analysis.reply.subject, body: analysis.reply.body)
+            return Draft(subject: analysis.reply.subject, body: withoutSignature(analysis.reply.body))
         case .objection:
             return Draft(
-                subject: "Widerspruch gegen Ihr Schreiben vom \(dated)\(refLine)",
+                subject: "\(remedy) gegen Ihr Schreiben vom \(dated)\(refLine)",
                 body: """
                 \(greeting)
 
-                gegen Ihr Schreiben (Bescheid) vom \(dated) lege ich hiermit fristgerecht Widerspruch ein. \
-                Falls in der Rechtsbehelfsbelehrung ein anderes Wort steht (zum Beispiel Einspruch oder Beschwerde), \
+                gegen Ihr Schreiben (Bescheid) vom \(dated) lege ich hiermit \(remedy) ein. \
+                Falls die Rechtsbehelfsbelehrung ein anderes Rechtsmittel nennt, \
                 gilt dieses Schreiben als solches.
 
                 Die Begründung reiche ich bis zum [Datum] nach. Bitte bestätigen Sie mir den Eingang dieses Schreibens.
@@ -112,10 +144,31 @@ enum ReplyTemplates {
 enum SenderProfile {
     static let nameKey = "briefklar.sender.name"
     static let addressKey = "briefklar.sender.address"
+    static let placeKey = "briefklar.sender.place"
+
+    static func delete() {
+        for key in [nameKey, addressKey, placeKey] { UserDefaults.standard.removeObject(forKey: key) }
+    }
 }
 
 /// Der Antwortbrief als PDF in Briefform (Absender, Empfänger, Ort und Datum, Betreff, Text, Unterschrift).
 enum ReplyPDF {
+    /// A4 mit Rand.
+    private final class Pages: UIPrintPageRenderer {
+        static let page = CGRect(x: 0, y: 0, width: 595.2, height: 841.8)
+        override var paperRect: CGRect { Self.page }
+        override var printableRect: CGRect { Self.page.insetBy(dx: 64, dy: 56) }
+    }
+
+    private static var folder: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("briefklar-pdf", isDirectory: true)
+    }
+
+    /// Löscht alle erstellten PDFs (beim Schließen des Schreib-Fensters und bei „Alle Daten löschen“).
+    static func deleteAll() {
+        try? FileManager.default.removeItem(at: folder)
+    }
+
     static func make(senderName: String, senderAddress: String, recipient: String, subject: String, body: String,
                      place: String, date: Date) -> URL? {
         func esc(_ text: String) -> String {
@@ -136,20 +189,18 @@ enum ReplyPDF {
         </body></html>
         """
         let formatter = UIMarkupTextPrintFormatter(markupText: html)
-        let renderer = UIPrintPageRenderer()
+        let renderer = Pages()
         renderer.addPrintFormatter(formatter, startingAtPageAt: 0)
-        let page = CGRect(x: 0, y: 0, width: 595.2, height: 841.8)
-        renderer.setValue(page, forKey: "paperRect")
-        renderer.setValue(page.insetBy(dx: 64, dy: 56), forKey: "printableRect")
         let data = NSMutableData()
-        UIGraphicsBeginPDFContextToData(data, page, nil)
+        UIGraphicsBeginPDFContextToData(data, Pages.page, nil)
         for index in 0..<max(renderer.numberOfPages, 1) {
             UIGraphicsBeginPDFPage()
             renderer.drawPage(at: index, in: UIGraphicsGetPDFContextBounds())
         }
         UIGraphicsEndPDFContext()
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(T("writer.filename")).pdf")
+        let url = folder.appendingPathComponent("\(T("writer.filename")).pdf")
         do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try data.write(to: url, options: .atomic)
             return url
         } catch {
