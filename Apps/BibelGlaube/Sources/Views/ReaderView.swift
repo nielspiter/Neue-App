@@ -171,7 +171,11 @@ struct ReaderView: View {
             if UserDefaults.standard.bool(forKey: "seedDemo"), let p = place?.split(separator: ":"), p.count == 2, let c = Int(p[1]) {
                 nav.open(ChapterRef(book: String(p[0]), chapter: c))
             }
-            if tools { selected = [16] }
+            if tools {
+                nav.open(ref, verse: 16)
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                selected = [16]
+            }
             if compare { compareTarget = VerseRef(book: ref.book, chapter: ref.chapter, verse: 16) }
             if listen { startAudio() }
         }

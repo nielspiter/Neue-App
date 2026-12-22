@@ -28,7 +28,7 @@ geführt), geladen über raw.githubusercontent.com am 22.12.2026. Begründung �
 - Zusammengezogene Verse der Quelle sind an der Satzgrenze geteilt (z. B. Psalm 13, Apostelgeschichte 19,40–41).
 - Bereinigt: fehlende Leerzeichen nach Satzzeichen, Zeichenfehler der Quelle, GROSS gedruckte Anfangswörter (Spanisch), Anführungszeichen
   (Deutsch), ein Druckfehler der Quelle in Psalm 119,105 („meine Fußes“ → „meines Fußes“). Fußnoten und fremde Überschriften entfallen.
-- Erzeuger: `werkzeuge/bibel_vollstaendig/` (`fertig.py` mit den Hilfen `lib.py`, `titel.py`, `de2.py`, `bau.py`; zuletzt `stellen.py`). Prüfung:
+- Erzeuger: `werkzeuge/bibel_vollstaendig/` (`fertig.py` mit den Hilfen `lib.py`, `titel.py`, `de2.py`, `bau.py`; danach `stellen.py` und `spanisch_anfang.py`). Prüfung:
   `BibelGlaubeTests` zählt Bücher, Kapitel und jeden Vers und prüft bekannte Stellen in allen acht Texten.
 
 Offen: Eine Prüfung Wort für Wort gegen eine gedruckte Ausgabe hat niemand gemacht; Druckfehler der Quellen bleiben möglich.

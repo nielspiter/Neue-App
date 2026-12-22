@@ -125,8 +125,29 @@ final class BibelGlaubeTests: XCTestCase {
     }
 
     func testQuoteDropsHebrewLetter() {
-        XCTAssertEqual(Bible.quote("Gimel. Wentel uw weg op den HEERE"), "Wentel uw weg op den HEERE")
+        XCTAssertEqual(Bible.quote("Gimel. Wentel uw weg op den HEERE;"), "Wentel uw weg op den HEERE")
         XCTAssertEqual(Bible.quote("Der HERR ist mein Hirte"), "Der HERR ist mein Hirte")
+    }
+
+    /// Ein Psalm steht in der Einzahl, ein Bereich in der Mehrzahl; getippt gelten beide.
+    func testPsalmNames() {
+        let ref = VerseRef(book: "PSA", chapter: 37, verse: 5)
+        let names = ["de": "Psalm 37,5", "en": "Psalm 37:5", "fr": "Psaume 37:5", "es": "Salmo 37:5",
+                     "it": "Salmo 37,5", "pt": "Salmo 37:5", "nl": "Psalm 37:5", "pl": "Psalm 37,5"]
+        for (lang, name) in names {
+            withLanguage(lang) {
+                XCTAssertEqual(ref.label, name)
+                XCTAssertEqual(RefParser.parse(ChapterRef(book: "PSA", chapter: 23).label)?.chapter, ChapterRef(book: "PSA", chapter: 23), lang)
+            }
+        }
+        withLanguage("de") {
+            XCTAssertEqual(PlanDay(index: 0, chapters: Array(Bible.chapters(of: "PSA").prefix(5))).label, "Psalmen 1–5")
+        }
+    }
+
+    func testLastWordNeverAlone() {
+        XCTAssertEqual(AppRecipe.keepLastWordsTogether("Notizen und Gebete."), "Notizen und\u{00A0}Gebete.")
+        XCTAssertEqual(AppRecipe.keepLastWordsTogether("Gebete"), "Gebete")
     }
 
     private func withLanguage(_ code: String, _ body: () throws -> Void) rethrows {

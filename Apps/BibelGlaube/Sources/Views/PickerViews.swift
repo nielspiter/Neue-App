@@ -294,6 +294,7 @@ struct SearchContent: View {
                         .autocorrectionDisabled()
                 }
                 .frame(minHeight: 44)
+                .listRowBackground(Palette.card)
             }
             // Wer eine Stelle statt eines Wortes tippt („Joh 3,16“), kommt direkt hin.
             if let place = typedPlace {
@@ -321,6 +322,8 @@ struct SearchContent: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .contentMargins(.top, 8, for: .scrollContent)
+        .listSectionSpacing(.compact)
         .paperBackground()
         .onChange(of: query) { _, new in
             if new.trimmingCharacters(in: .whitespaces).count >= 3 {

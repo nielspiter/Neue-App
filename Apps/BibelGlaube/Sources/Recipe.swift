@@ -80,13 +80,19 @@ enum AppRecipe {
             // Das Abo heißt in dieser App überall „Lucevia Plus“.
             texts = all.mapValues { $0.replacingOccurrences(of: "Premium", with: "Lucevia Plus") }
         }
-        for key in ownCoreKeys { texts[key] = T("core.\(key)") }
+        for key in ownCoreKeys { texts[key] = keepLastWordsTogether(T("core.\(key)")) }
         return texts
+    }
+
+    /// Geschütztes Leerzeichen vor dem letzten Wort: Es steht nie allein in der letzten Zeile.
+    static func keepLastWordsTogether(_ text: String) -> String {
+        guard let gap = text.lastIndex(of: " ") else { return text }
+        return text.replacingCharacters(in: gap...gap, with: "\u{00A0}")
     }
 
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
+        subheadline: keepLastWordsTogether(T("paywall.sub")),
         benefits: [
             PaywallBenefit(systemImage: "book", text: T("paywall.b.read"), freeValue: "✓", premiumValue: "✓"),
             PaywallBenefit(systemImage: "calendar", text: T("paywall.b.plans"), freeValue: "1", premiumValue: "∞"),

@@ -17,6 +17,16 @@ struct BookInfo: Identifiable, Hashable, Sendable {
         default: return T("book.\(code)")
         }
     }
+
+    /// Name in einer Stellenangabe: Ein einzelner Psalm steht in der Einzahl („Psalm 23“, nicht „Psalmen 23“).
+    var placeName: String {
+        guard code == "PSA" else { return name }
+        switch AppLang.current {
+        case "fr": return "Psaume"
+        case "es", "it", "pt": return "Salmo"
+        default: return "Psalm"
+        }
+    }
 }
 
 /// Eine Stelle: Buch, Kapitel, Vers. Gezählt wird in allen Übersetzungen gleich (englische Zählung), damit Markierungen,
@@ -34,7 +44,7 @@ struct VerseRef: Hashable, Codable, Sendable, Comparable {
     var label: String { label(in: Prefs.translation) }
 
     func label(in translation: Translation) -> String {
-        let name = bookInfo?.name ?? book
+        let name = bookInfo?.placeName ?? book
         let local = Numbering.local(self, in: translation)
         return "\(name) \(local.chapter)\(Bible.separator)\(local.verse)"
     }
@@ -49,7 +59,7 @@ struct ChapterRef: Hashable, Codable, Sendable {
     let book: String
     let chapter: Int
 
-    var label: String { "\(Bible.book(book)?.name ?? book) \(chapter)" }
+    var label: String { "\(Bible.book(book)?.placeName ?? book) \(chapter)" }
 }
 
 /// Gemeinfreie Übersetzungen, die in der App liegen (Belege: LIZENZ.md).
@@ -307,7 +317,7 @@ enum Numbering {
     static func label(_ refs: [VerseRef], in t: Translation) -> String {
         let sorted = refs.sorted()
         guard let first = sorted.first else { return "" }
-        let name = first.bookInfo?.name ?? first.book
+        let name = first.bookInfo?.placeName ?? first.book
         var parts: [String] = []
         var chapter = -1
         var i = 0
@@ -340,11 +350,12 @@ enum Bible {
     static var separator: String { commaSeparator ? "," : ":" }
 
     /// Bibelvers für sich allein (Tagesvers, Bild zum Mitnehmen): ohne den hebräischen Buchstaben, den Statenvertaling und
-    /// Reina-Valera in den alphabetischen Psalmen vor den Vers setzen („Gimel. Wentel uw weg …“).
+    /// Reina-Valera in den alphabetischen Psalmen vor den Vers setzen („Gimel. Wentel uw weg …“), und ohne Komma oder Semikolon am Ende.
     static func quote(_ text: String) -> String {
         text.replacingOccurrences(
             of: #"^(Aleph|Beth|Gimel|Daleth|He|Vau|Zain|Cheth|Heth|Teth|Jod|Caph|Lamed|Mem|Nun|Samech|Ain|Pe|Tsade|Tzaddi|Koph|Coph|Resch|Resh|Res|Schin|Sin|Thau|Tau)\.\s+"#,
             with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"[;,:]\s*$"#, with: "", options: .regularExpression)
     }
 
     /// Lädt eine Übersetzung einmal und hält sie im Speicher.
@@ -518,14 +529,14 @@ enum RefParser {
         let key = normalize(name)
         guard !key.isEmpty else { return nil }
         // Genauer Treffer zuerst, dann Anfang des Namens (in Bibel-Reihenfolge).
-        let candidates: (BookInfo) -> [String] = { b in [b.german, b.english, b.name, b.code].map(normalize) }
+        let candidates: (BookInfo) -> [String] = { b in [b.german, b.english, b.name, b.placeName, b.code].map(normalize) }
         if let exact = Bible.books.first(where: { candidates($0).contains(key) }) { return exact }
         if let code = abbreviations[key] { return Bible.book(code) }
         // Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch: Anfang des Buchnamens der
         // gewählten Sprache („Psau 23“, „Giov 3“), nur wenn er eindeutig ist; mehrdeutig („Jé“) zählt als nicht gefunden.
         let lang = AppLang.current
         if lang != "de" && lang != "en" {
-            let local = Bible.books.filter { normalize($0.name).hasPrefix(key) }
+            let local = Bible.books.filter { normalize($0.name).hasPrefix(key) || normalize($0.placeName).hasPrefix(key) }
             if local.count == 1 { return local.first }
             if local.count > 1 { return nil }
         }

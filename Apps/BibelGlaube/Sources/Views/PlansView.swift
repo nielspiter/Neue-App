@@ -507,7 +507,7 @@ struct DayDoneView: View {
                     // Vers zum Mitnehmen (Literata).
                     if let ref = takeaway, let text = Bible.text(translation)?.text(ref) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("„\(Bible.quote(text))“")
+                            Text("„\(AppRecipe.keepLastWordsTogether(Bible.quote(text)))“")
                                 .font(AppFont.scripture(20, relativeTo: .title3))
                                 .lineSpacing(4)
                                 .foregroundStyle(Palette.ink)

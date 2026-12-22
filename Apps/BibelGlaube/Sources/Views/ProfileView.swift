@@ -386,7 +386,7 @@ struct SettingsPage: View {
     }
 
     var body: some View {
-        CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]),
+        CoreSettingsView(layout: CoreSettingsLayout(order: [.subscription, .app, .privacy, .help, .legal]),
                          onDeleteAllData: deleteAll) {
             Section(T("me.settings")) {
                 Picker(selection: $language) {

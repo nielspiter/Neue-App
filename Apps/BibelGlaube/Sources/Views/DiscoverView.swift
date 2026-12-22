@@ -123,6 +123,7 @@ struct PrayerList: View {
                         .fontWeight(.semibold)
                 }
                 .frame(minHeight: 44)
+                .listRowBackground(Palette.card)
             } footer: {
                 Text(T("prayer.private"))
             }
@@ -142,6 +143,8 @@ struct PrayerList: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .contentMargins(.top, 8, for: .scrollContent)
+        .listSectionSpacing(.compact)
     }
 
     private func remove(_ offsets: IndexSet, from list: [Prayer]) {

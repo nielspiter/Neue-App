@@ -116,16 +116,20 @@ struct RootView: View {
                             .font(.footnote.weight(on ? .heavy : .medium))
                             .foregroundStyle(on ? Palette.ink : Palette.muted)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.7)
+                            .padding(.horizontal, 3)
                     }
                     .frame(maxWidth: .infinity, minHeight: 56, alignment: .top)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T(item.titleKey))
+                // Wie die Leiste von iOS: wächst nicht mit, sondern zeigt den Namen beim langen Drücken groß.
+                .accessibilityShowsLargeContentViewer { Label(T(item.titleKey), systemImage: item.symbol) }
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .padding(.bottom, 2)
         .background(Palette.card.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }

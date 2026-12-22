@@ -29,6 +29,10 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
   (`AppRecipe.ownCoreKeys`) und trägt die eigene Datenschutzseite als „Dienst“ ein; sonst stünde dort „Ein Foto wird an OpenAI übertragen“.
 - Sprache der Kern-Texte von der App setzbar. Der Kern folgt nur der iPhone-Sprache; die App liest deshalb die Textdatei des Kerns selbst
   und gibt sie als `AppConfig(texts:)` hinein (`AppRecipe.coreTexts`).
+- Datum auf der Bezahlseite in der Sprache der App: Bei App Französisch und iPhone Deutsch steht dort „le 29. Dezember 2026“
+  (Bild `sfr-8-bezahlseite-iphone-deutsch`); der Kern formatiert mit der iPhone-Sprache.
+- Bezahlseite: „Käufe wiederherstellen · Nutzungsbedingungen · Datenschutz“ in eine Zeile (jetzt drei Zeilen untereinander); Dunkel-Grund
+  #0B0B0F statt reinem Schwarz.
 - Name des Abos („Lucevia Plus“ statt „Premium“) als Einstellung statt Ersetzung in den Texten.
 - Eintrag in `scripts/aktive_apps.txt`, sobald die App in der CI gebaut werden soll (nur mit Ja der Steuerung).
 

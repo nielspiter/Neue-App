@@ -29,11 +29,11 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
-                dailyVerse.padding(.top, 22)
+                dailyVerse.padding(.top, 16)
                 planSection
-                    .padding(.top, 22)
+                    .padding(.top, 16)
                     .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
-                    .padding(.top, 24)
+                    .padding(.top, 12)
                 prayerRow.padding(.top, 18)
             }
             .padding(.horizontal, 20)
@@ -90,7 +90,7 @@ struct TodayView: View {
         let text = Bible.quote(Bible.text(translation)?.text(ref) ?? "")
         return VStack(alignment: .leading, spacing: 10) {
             SectionLabel(T("today.verse"))
-            Text(text)
+            Text(AppRecipe.keepLastWordsTogether(text))
                 .font(AppFont.scripture(22, relativeTo: .title2))
                 .lineSpacing(5)
                 .foregroundStyle(Palette.ink)
@@ -140,7 +140,7 @@ struct TodayView: View {
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 shelf(current: next?.book ?? planDay.chapters.last?.book)
-                    .padding(.top, 16)
+                    .padding(.top, 12)
                 Text("\(T(progress.doneCount == 1 ? "today.dayRead" : "today.daysRead", progress.doneCount)) · \(planDay.label)")
                     .font(.subheadline)
                     .foregroundStyle(Palette.muted)
@@ -159,7 +159,7 @@ struct TodayView: View {
                         .frame(maxWidth: .infinity, minHeight: 52)
                     }
                     .buttonStyle(.ink)
-                    .padding(.top, 18)
+                    .padding(.top, 14)
                 }
             }
         } else {
@@ -204,7 +204,7 @@ struct TodayView: View {
                         .font(.footnote)
                         .foregroundStyle(Palette.muted)
                 }
-                .frame(maxWidth: .infinity, minHeight: 48)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
