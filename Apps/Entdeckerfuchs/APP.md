@@ -66,7 +66,6 @@ Nicht übertragen: Name, genaues Alter, Ort, Album, Quizergebnisse, Erlaubnis-Da
 - App-ID, App in App Store Connect und zwei Abos (ohne Wochenabo) anlegen, wie in `docs/EINRICHTUNG.md`.
 - Altersfreigabe im App Store: 4+.
 - In App Store Connect bei beiden Abos **Familienfreigabe** einschalten (gilt dann für die ganze Familie).
-
 - Echtes Foto eines Baggers mit Rechten für das Beispiel-Album (bis dahin: Marienkäfer, Pusteblume, Katze, Taschenuhr, Stuhl, Barsch).
 - `docs/entdeckerfuchs/support.html`: Dort steht, Fotos mit Menschen würden „nie“ gesendet. Das ist zu viel versprochen.
 
