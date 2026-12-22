@@ -39,3 +39,7 @@ Nachprüfung Funktion (frischer Prüfer): Begrüßung scrollt bestanden · förm
 leicht/modern 8 · menschlich 7 · eigenständig 6 · Klarheit 7 · Handwerk 6 (Lauf 1: 8/7/6/7/5) → Ziel nicht erreicht.
 Neue D-Aufgaben → Lauf 5: D1 Fristband maßstäblich (1 Feld je Fristtag, Markenzeichen, Mini-Band in Akten) · D2 Begrüßung mit Beispielkarte statt Logo · D3 nichts hinter dem Hauptknopf · D4 Bezahlseite (teils Kern) · D5 Ich-Seite mit Summe, ohne Funkel-Symbol · D6 weniger Grautext (Verfahren, Fristen).
 Lauf 4 (b637308e6, Funktions-Rest) wartet auf CI 50998118684.
+
+## Lauf 4+5 · 22.12.2026 · b637308e6, 30de7e765 · noch nie gebaut (Mac-Läufer knapp, CI 51019312142 neu angestoßen)
+Nachprüfung Funktion (frischer Prüfer, nur Quelltext, daher höchstens „halb“): PL förmlich halb · Kern-Text-Test halb (schlägt laut fehl, wenn Kern fehlt) · Brief/Hilfeseite Text bestanden · Mehrzahl halb (IT/ES „1 aperte/abiertos“) · Fristband halb (Vorlesetext bei Tag 0/überfällig/Stufe 2) · Akten-Miniband halb · BallLine-Reste bestanden · Begrüßung halb · **Prüfen-Haken durchgefallen**: auch einschränkende Gründe bekommen ✓; außerhalb EU-Recht zeigt die App „Der Flug fällt unter das EU-Recht“ (falsche Aussage, alter Fehler) · Ich-Kopf halb · Verfahren halb · Fristen-Zeile teilweise (Bahn/Bus leer, „FRA → “).
+→ Lauf 6 beauftragt.
