@@ -149,6 +149,8 @@ final class EchteMediathekUITests: XCTestCase {
         let changed = app.alerts["Nichts gelöscht"]
         XCTAssertTrue(changed.waitForExistence(timeout: 15), "Hinweis fehlt")
         photo("nichts-geloescht")
+        changed.buttons.firstMatch.tap()
+        sleep(2)
         XCTAssertEqual(Int(label("ui.count", app)), before - 3, "Die übrigen Bilder der Serie müssen noch da sein")
     }
 }
