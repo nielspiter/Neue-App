@@ -1,0 +1,17 @@
+# Nachprüfung Restitu (Sammelklagen) · Zweig claude/sammelklagen-leitbild
+
+## Lauf 1 · 22.12.2026 · Commit 1016c6c8e · CI 50933979250 grün (63 Tests)
+Nachprüfer: frischer Unter-Agent, hat nicht gebaut. Funktion; Design folgt mit neuen Bildschirmfotos (Lauf 50934340087).
+
+| ID | Urteil | Beleg / Rest |
+|---|---|---|
+| P1 | bestanden (Gerät ungeprüft) | Models.swift markSent→markRegistered, CaseDetailView RegistrationBody, Tests testRegisteredProceedingHasNoDeadline, testProceedingTextsHaveNoPaymentWordsInAllLanguages. Rest: alte Klagen-Akten im Stand „wartet“ behalten eine Frist (→ Lauf 2) |
+| P2 | teilweise | Datei passt zur Befundtabelle; BfJ-Register nicht erreichbar, alle `verified:false`, Registerlink nur allgemein |
+| P3 | im Code bestanden, Gerät ungeprüft | SentFlow.afterSent bei erstem „wartet“, Hinweis bei Ablehnung in 8 Sprachen |
+| P4 | bestanden mit Vorbehalten | Netzdatei auf hebc7k erreichbar (200, gleich der mitgelieferten). Vorbehalte: eine unbekannte Angabe lässt ganze Datei scheitern; Hinweis „alter Stand“ nur in der Liste (→ Lauf 2) |
+| P5 | bestanden (Gerät ungeprüft) | Models.swift CaseFlow, Test testOverdueCaseCanBeClosed |
+| P6 | überwiegend bestanden | 7 Klagen in 8 Sprachen, „7 laufende“ entfernt |
+| neu | durchgefallen | docs/restitu/privacy.html sagt noch „in der App enthalten“ (→ Lauf 2) |
+| P7 | braucht Inhaber | Rechtsprüfung Briefe/RDG, App-Eintrag |
+
+Design-Noten: offen (warten auf Fotos).
