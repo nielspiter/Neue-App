@@ -181,8 +181,8 @@ enum Bildwerk {
     }
 
     /// Richtet das Original in voller Größe. `quelle` = Originaldaten, aus denen die Angaben übernommen werden.
-    /// Ein HEIC-Original bleibt HEIC (sonst oder falls das Gerät kein HEIC schreiben kann: JPEG). Das HDR-Zusatzbild des iPhones wird
-    /// mitgedreht und wieder eingesetzt. `mitOrt: false` (zum Teilen) lässt jeden Hinweis auf den Aufnahmeort weg.
+    /// Ein HEIC-Original bleibt HEIC (sonst oder falls das Gerät kein HEIC schreiben kann: JPEG). HDR bleibt erhalten
+    /// (zwei Wege, siehe unten). `mitOrt: false` (zum Teilen) lässt jeden Hinweis auf den Aufnahmeort weg.
     static func datei(_ k: Korrektur, original: CIImage, quelle: Data?, mitOrt: Bool = true) -> Datei? {
         let wunschraum = original.colorSpace.flatMap { $0.model == .rgb && $0.supportsOutput && !CGColorSpaceUsesITUR_2100TF($0) ? $0 : nil }
         guard let farbraum = wunschraum ?? CGColorSpace(name: CGColorSpace.displayP3),
@@ -197,52 +197,75 @@ enum Bildwerk {
             alt[kCGImagePropertyIPTCDictionary as String] = nil
         }
         let hdr = quelle.flatMap { hdrBild($0, grad: k.drehungGrad) }
-        let angaben = uebernommen(alt, breite: cg.width, hoehe: cg.height, mitHDR: hdr?.art == kCGImageAuxiliaryDataTypeHDRGainMap)
+        let angaben = uebernommen(alt, breite: cg.width, hoehe: cg.height, mitHDR: hdr != nil)
         let typ = bildquelle.flatMap { CGImageSourceGetType($0) as String? }.flatMap { UTType($0) }
         var ziele: [UTType] = [.jpeg]
         if let typ, typ.conforms(to: .heic) || typ.conforms(to: .heif) { ziele.insert(.heic, at: 0) }
+        let ort = ortsangabe(alt)
+        func fertig(_ daten: Data, _ ziel: UTType) -> Datei {
+            Datei(daten: daten, endung: ziel == .heic ? "heic" : "jpg", aufnahme: aufnahmeDatum(alt), breitengrad: ort?.breite, laengengrad: ort?.laenge)
+        }
+        if hdr == nil, #available(iOS 18.0, *), let bildquelle, istHDR(bildquelle), let quelle {
+            for ziel in ziele {
+                if let daten = mitNormHDR(k, original: original, quelle: quelle, angaben: angaben, farbraum: farbraum, ziel: ziel) { return fertig(daten, ziel) }
+            }
+        }
         for ziel in ziele {
             let puffer = NSMutableData()
             guard let schreiber = CGImageDestinationCreateWithData(puffer, ziel.identifier as CFString, 1, nil) else { continue }
             CGImageDestinationAddImage(schreiber, cg, angaben as CFDictionary)
-            if let hdr { CGImageDestinationAddAuxiliaryDataInfo(schreiber, hdr.art, hdr.info as CFDictionary) }
+            if let hdr { CGImageDestinationAddAuxiliaryDataInfo(schreiber, kCGImageAuxiliaryDataTypeHDRGainMap, hdr as CFDictionary) }
             guard CGImageDestinationFinalize(schreiber), puffer.length > 0 else { continue }
-            let ort = ortsangabe(alt)
-            return Datei(daten: puffer as Data, endung: ziel == .heic ? "heic" : "jpg",
-                         aufnahme: aufnahmeDatum(alt), breitengrad: ort?.breite, laengengrad: ort?.laenge)
+            return fertig(puffer as Data, ziel)
         }
         return nil
     }
 
     // MARK: HDR und was beim Sichern verloren geht
 
-    /// HDR-Zusatzbild (Karte der Helligkeits-Verstärkung) mit seiner Art, bereit zum Einsetzen in die Kopie.
-    struct HdrBild { let art: CFString; let info: [CFString: Any] }
+    // Zwei Wege, je nachdem wie das Original sein HDR beschreibt:
+    // 1. iPhones bis etwa iOS 17: ein Zusatzbild (Karte der Helligkeits-Verstärkung) nach Apples eigener Formel. Es wird mitgedreht und wieder eingesetzt.
+    // 2. Neuere iPhones (ISO-Norm), HLG/PQ und andere Kameras: Core Image rechnet Foto und HDR-Fassung mit derselben Korrektur und schreibt beides (ab iOS 18).
 
-    /// Findet das Zusatzbild, das Gradino unverändert weitergeben kann. Neuere iPhones (ab iOS 18) beschreiben die Stärke nach ISO-Norm;
-    /// diese Beschreibung geht vor, denn nach Apples älterer Formel gelesen würde dasselbe Bild viel zu hell leuchten.
-    private static func hdrFund(_ src: CGImageSource) -> HdrBild? {
-        func hole(_ art: CFString) -> HdrBild? {
-            guard let info = CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, art) as? [CFString: Any],
-                  let form = info[kCGImageAuxiliaryDataInfoDataDescription] as? [CFString: Any],
-                  let punkt = form[kCGImagePropertyPixelFormat] as? NSNumber,
-                  punkt.uint32Value == kCVPixelFormatType_OneComponent8 else { return nil } // farbige Karten: nicht unterstützt
-            return HdrBild(art: art, info: info)
-        }
-        if #available(iOS 18.0, *), CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, kCGImageAuxiliaryDataTypeISOGainMap) != nil {
-            return hole(kCGImageAuxiliaryDataTypeISOGainMap)
-        }
-        guard let alt = hole(kCGImageAuxiliaryDataTypeHDRGainMap) else { return nil }
-        // Ohne iOS 18 lässt sich die neuere Beschreibung nicht weitergeben (Fassung 2 des Zusatzbildes).
-        if let angaben = alt.info[kCGImageAuxiliaryDataInfoMetadata], CFGetTypeID(angaben as CFTypeRef) == CGImageMetadataGetTypeID(),
+    /// Zusatzbild nach Apples älterer Formel (Fassung 1). Fassung 2 so gelesen würde viel zu hell leuchten und geht darum Weg 2.
+    private static func apfelKarte(_ src: CGImageSource) -> [CFString: Any]? {
+        if #available(iOS 18.0, *), CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, kCGImageAuxiliaryDataTypeISOGainMap) != nil { return nil }
+        guard let info = CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, kCGImageAuxiliaryDataTypeHDRGainMap) as? [CFString: Any],
+              let form = info[kCGImageAuxiliaryDataInfoDataDescription] as? [CFString: Any],
+              let punkt = form[kCGImagePropertyPixelFormat] as? NSNumber,
+              punkt.uint32Value == kCVPixelFormatType_OneComponent8 else { return nil }
+        if let angaben = info[kCGImageAuxiliaryDataInfoMetadata], CFGetTypeID(angaben as CFTypeRef) == CGImageMetadataGetTypeID(),
            let fassung = CGImageMetadataCopyStringValueWithPath(angaben as! CGImageMetadata, nil, "HDRGainMap:HDRGainMapVersion" as CFString) as String?,
            (Int(fassung) ?? 0) > 65_536 { return nil }
-        return alt
+        return info
     }
 
-    /// Das HDR-Zusatzbild, wie das Foto ausgerichtet und um `grad` gedreht; nil = keines, das sich erhalten lässt.
-    static func hdrBild(_ quelle: Data, grad: Double) -> HdrBild? {
-        guard let src = CGImageSourceCreateWithData(quelle as CFData, nil), let fund = hdrFund(src),
+    /// Hat das Original überhaupt HDR (Zusatzbild oder HLG/PQ)?
+    private static func istHDR(_ src: CGImageSource) -> Bool {
+        if CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, kCGImageAuxiliaryDataTypeHDRGainMap) != nil { return true }
+        if #available(iOS 18.0, *), CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, kCGImageAuxiliaryDataTypeISOGainMap) != nil { return true }
+        let angaben = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [String: Any]
+        guard let profil = angaben?[kCGImagePropertyProfileName as String] as? String else { return false }
+        return profil.contains("HLG") || profil.contains("PQ") || profil.contains("2100")
+    }
+
+    /// Weg 2: normales Foto und HDR-Fassung, beide gleich gerichtet, in einer Datei.
+    @available(iOS 18.0, *)
+    private static func mitNormHDR(_ k: Korrektur, original: CIImage, quelle: Data, angaben: [String: Any], farbraum: CGColorSpace, ziel: UTType) -> Data? {
+        guard let leuchtend = CIImage(data: quelle, options: [.expandToHDR: true, .applyOrientationProperty: true]) else { return nil }
+        let normal = labor.anwenden(k, auf: original).settingProperties(angaben)
+        let hell = labor.anwenden(k, auf: leuchtend)
+        let optionen: [CIImageRepresentationOption: Any] = [
+            .hdrImage: hell, CIImageRepresentationOption(rawValue: kCGImageDestinationLossyCompressionQuality as String): 0.95
+        ]
+        return ziel == .heic
+            ? labor.context.heifRepresentation(of: normal, format: .RGBA8, colorSpace: farbraum, options: optionen)
+            : labor.context.jpegRepresentation(of: normal, colorSpace: farbraum, options: optionen)
+    }
+
+    /// Weg 1: das Zusatzbild, wie das Foto ausgerichtet und um `grad` gedreht; nil = keines, das sich erhalten lässt.
+    static func hdrBild(_ quelle: Data, grad: Double) -> [CFString: Any]? {
+        guard let src = CGImageSourceCreateWithData(quelle as CFData, nil), let info = apfelKarte(src),
               let karte = CIImage(data: quelle, options: [.auxiliaryHDRGainMap: true, .applyOrientationProperty: true, .colorSpace: NSNull()])
         else { return nil }
         let fertig = grad == 0 ? karte : labor.gedreht(karte, grad: grad)
@@ -255,10 +278,10 @@ enum Bildwerk {
             .render(fertig, toBitmap: &px, rowBytes: zeile, bounds: e, format: .L8, colorSpace: nil)
         let beschreibung: [CFString: Any] = [kCGImagePropertyWidth: w, kCGImagePropertyHeight: h, kCGImagePropertyBytesPerRow: zeile,
                                              kCGImagePropertyPixelFormat: kCVPixelFormatType_OneComponent8]
-        var neu = fund.info
+        var neu = info
         neu[kCGImageAuxiliaryDataInfoData] = Data(px) as CFData
         neu[kCGImageAuxiliaryDataInfoDataDescription] = beschreibung as CFDictionary
-        return HdrBild(art: fund.art, info: neu)
+        return neu
     }
 
     /// Was die Kopie nicht mehr kann. Die App sagt es vor dem Sichern.
@@ -268,11 +291,9 @@ enum Bildwerk {
         var liste: [Verlust] = istLive ? [.live] : []
         guard let quelle, let src = CGImageSourceCreateWithData(quelle as CFData, nil) else { return liste }
         func zusatz(_ art: CFString) -> Bool { CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, art) != nil }
-        if hdrFund(src) == nil {
-            // HDR in anderer Form (10-Bit HLG/PQ, farbige Karten mancher Kameras) schreibt Gradino nicht zurück.
-            var anders = zusatz(kCGImageAuxiliaryDataTypeHDRGainMap) || CIImage(data: quelle)?.colorSpace.map { CGColorSpaceUsesITUR_2100TF($0) } ?? false
-            if #available(iOS 18.0, *), zusatz(kCGImageAuxiliaryDataTypeISOGainMap) { anders = true }
-            if anders { liste.append(.hdr) }
+        if istHDR(src), apfelKarte(src) == nil {
+            // Weg 2 gibt es erst ab iOS 18.
+            if #available(iOS 18.0, *) {} else { liste.append(.hdr) }
         }
         if zusatz(kCGImageAuxiliaryDataTypePortraitEffectsMatte) { liste.append(.portraet) }
         if let typ = (CGImageSourceGetType(src) as String?).flatMap({ UTType($0) }), typ.conforms(to: .rawImage) { liste.append(.raw) }
