@@ -2,10 +2,17 @@ import XCTest
 @testable import Lichtprobe
 
 final class BefundTests: XCTestCase {
-    /// Helligkeiten in linearem Licht (0,18 = mittleres Grau).
-    private func m(_ h: Double = 0.18, horizont: Double? = nil, gesicht: Double? = nil, blau: Double = 1, kante: Double? = 0.2) -> Messung {
-        Messung(helligkeit: h, horizontGrad: horizont, gesichtHelligkeit: gesicht, blauRot: blau, kantenbreite: kante)
+    private func m(licht: LichtMass = .ausgewogen, horizont: Double? = nil, gesicht: (hell: Double, umgebung: Double)? = nil,
+                   farbe: FarbMass = .neutral, kante: Double? = 0.2) -> Messung {
+        Messung(licht: licht, farbe: farbe,
+                horizont: horizont.map { Horizont(grad: $0, lage: 0.5, abschnitte: Array(repeating: true, count: 16)) },
+                gesicht: gesicht.map { Messung.Gesicht(rahmen: .zero, helligkeit: $0.hell, umgebung: $0.umgebung) }, kantenbreite: kante)
     }
+
+    private let dunkel = LichtMass(lichter: 0.23, median: 0.045, ausgefressen: 0, farbverlust: 0, zeichnung: 0.045)
+    private let hell = LichtMass(lichter: 1, median: 0.7, ausgefressen: 0.5, farbverlust: 0.3, zeichnung: 0.5)
+
+    private func farbe(_ v: Double, einig: Double = 1) -> FarbMass { FarbMass(blauRot: v, einig: einig, ausgleich: v, messbar: true) }
 
     func testGutesBildHatKeinenBefund() {
         XCTAssertTrue(BefundRegeln.befunde(aus: m()).isEmpty)
@@ -18,26 +25,44 @@ final class BefundTests: XCTestCase {
     }
 
     func testKleineUndGrosseNeigungZaehlenNicht() {
-        XCTAssertTrue(BefundRegeln.befunde(aus: m(horizont: 0.5)).isEmpty)
-        XCTAssertTrue(BefundRegeln.befunde(aus: m(horizont: 30)).isEmpty, "30° ist Absicht, kein Fehler")
+        XCTAssertTrue(BefundRegeln.befunde(aus: m(horizont: 0.9)).isEmpty)
+        XCTAssertTrue(BefundRegeln.befunde(aus: m(horizont: 13)).isEmpty, "13° sieht nach Absicht aus")
     }
 
-    func testZuDunkelInHalbenStufen() {
-        let b = BefundRegeln.befunde(aus: m(0.045)) // zwei Stufen unter dem Ziel
-        XCTAssertEqual(b.first?.art, .dunkel)
-        XCTAssertEqual(b.first?.wert, 2.0)
+    func testZuDunkelNurSoWeitWieDieLichterReichen() {
+        let b = BefundRegeln.befunde(aus: m(licht: dunkel))
+        XCTAssertEqual(b.first, Befund(art: .dunkel, wert: 2))
+        XCTAssertLessThanOrEqual(0.23 * pow(2, 2.0), 1, "danach läuft nichts aus")
     }
 
-    func testGesichtImSchattenNurWennDunklerAlsBild() {
-        let b = BefundRegeln.befunde(aus: m(gesicht: 0.03))
-        XCTAssertTrue(b.contains { $0.art == .gesichtImSchatten })
-        XCTAssertFalse(BefundRegeln.befunde(aus: m(gesicht: 0.08)).contains { $0.art == .gesichtImSchatten }, "dunkle Haut ist kein Fehler")
+    /// Absichtlich dunkle und helle Motive: Es kommt auf die Lichter an, nicht auf den Durchschnitt.
+    func testAbsichtlichDunkelOderHellIstKeinFehler() {
+        let nacht = LichtMass(lichter: 0.9, median: 0.01, ausgefressen: 0.002, farbverlust: 0.002, zeichnung: 0.01)
+        let papier = LichtMass(lichter: 0.87, median: 0.75, ausgefressen: 0, farbverlust: 0, zeichnung: 0.75)
+        let weisserGrund = LichtMass(lichter: 1, median: 0.92, ausgefressen: 0.49, farbverlust: 0.02, zeichnung: 0.33)
+        let schwarzerGrund = LichtMass(lichter: 0.25, median: 0, ausgefressen: 0, farbverlust: 0, zeichnung: 0)
+        for l in [nacht, papier, weisserGrund, schwarzerGrund] { XCTAssertTrue(BefundRegeln.befunde(aus: m(licht: l)).isEmpty, "\(l)") }
+    }
+
+    func testZuHellIstBegrenzt() {
+        let b = BefundRegeln.befunde(aus: m(licht: hell)).first
+        XCTAssertEqual(b?.art, .hell)
+        XCTAssertEqual(b?.wert ?? 0, 2, accuracy: 0.001)
+        var extrem = hell
+        extrem.zeichnung = 0.94
+        XCTAssertEqual(extrem.zuHell, 2, "nie mehr als 2 Stufen dunkler")
+    }
+
+    func testGesichtImSchattenNurBeiGegenlicht() {
+        XCTAssertEqual(BefundRegeln.befunde(aus: m(gesicht: (hell: 0.0375, umgebung: 0.4))).first, Befund(art: .gesichtImSchatten, wert: 2.5))
+        XCTAssertTrue(BefundRegeln.befunde(aus: m(gesicht: (hell: 0.05, umgebung: 0.08))).isEmpty, "dunkle Haut vor dunklem Grund ist kein Fehler")
+        XCTAssertTrue(BefundRegeln.befunde(aus: m(gesicht: (hell: 0.1, umgebung: 0.4))).isEmpty, "dunkle Haut im Hellen ist kein Fehler")
     }
 
     func testFarbstich() {
-        XCTAssertEqual(BefundRegeln.befunde(aus: m(blau: 1.2)).first?.art, .zuBlau)
-        XCTAssertEqual(BefundRegeln.befunde(aus: m(blau: 1.2)).first?.wert, 600)
-        XCTAssertEqual(BefundRegeln.befunde(aus: m(blau: 0.8)).first?.art, .zuWarm)
+        XCTAssertEqual(BefundRegeln.befunde(aus: m(farbe: farbe(1.2))).first?.art, .zuBlau)
+        XCTAssertEqual(BefundRegeln.befunde(aus: m(farbe: farbe(0.8))).first?.art, .zuWarm)
+        XCTAssertTrue(BefundRegeln.befunde(aus: m(farbe: farbe(1.2, einig: 0.7))).isEmpty, "daneben gibt es neutrales Grau: kein Stich")
     }
 
     func testUnscharfIstEhrlichNichtReparierbar() {
@@ -48,26 +73,37 @@ final class BefundTests: XCTestCase {
     }
 
     func testVorschlagUndProbestreifen() {
-        let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: m(0.09, horizont: 2.4, blau: 1.2)))
+        let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: m(licht: dunkel, horizont: 2.4, farbe: farbe(1.2))))
         XCTAssertEqual(k.drehungGrad, -2.4, accuracy: 0.001)
-        XCTAssertEqual(k.belichtung, 1.0)
-        XCTAssertEqual(k.waerme, 600)
+        XCTAssertEqual(k.belichtung, 2)
+        XCTAssertEqual(k.waerme, 20, accuracy: 0.001)
         let streifen = Korrektur.probestreifen(k, art: .dunkel)
-        XCTAssertEqual(streifen.map(\.belichtung), [0, 0.5, 1, 1.5, 2])
+        XCTAssertEqual(streifen.map(\.belichtung), [1, 1.5, 2, 2.5, 3])
         XCTAssertEqual(streifen[2], k, "Mitte = Vorschlag")
     }
 
     func testAllesRichtenLaesstFarbstich() {
-        let befunde = BefundRegeln.befunde(aus: m(0.09, horizont: 2.4, blau: 1.2))
+        let befunde = BefundRegeln.befunde(aus: m(licht: dunkel, horizont: 2.4, farbe: farbe(1.2)))
         let k = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
         XCTAssertEqual(k.waerme, 0, "Farbstich nur auf Wunsch")
-        XCTAssertEqual(k.belichtung, 1.0)
+        XCTAssertEqual(k.belichtung, 2)
         XCTAssertTrue(BefundArt.zuBlau.istFarbe)
         XCTAssertFalse(BefundArt.dunkel.istFarbe)
     }
 
     func testFarbeStehtImmerUnten() {
-        let befunde = BefundRegeln.befunde(aus: m(0.09, horizont: 1.0, blau: 1.4, kante: 1.4))
+        let befunde = BefundRegeln.befunde(aus: m(licht: dunkel, horizont: 1.0, farbe: farbe(1.4), kante: 1.4))
         XCTAssertEqual(befunde.last?.art, .zuBlau)
+    }
+
+    /// „Nichts zu richten“ darf nichts loben, was nicht gemessen wurde.
+    func testSatzNenntNurGemessenes() {
+        let ohne = m(horizont: nil, farbe: FarbMass(blauRot: 1, einig: 0, ausgleich: 1, messbar: false), kante: nil)
+        XCTAssertEqual(BefundRegeln.nichtBeurteilt(ohne), [.horizont, .farbe, .schaerfe])
+        XCTAssertEqual(BefundRegeln.nichtBeurteilt(m(horizont: 13)), [.horizont], "stark gekippt: kein Urteil, also auch kein Lob")
+        XCTAssertEqual(BefundRegeln.nichtBeurteilt(m(horizont: 0.2)), [])
+        let satz = BefundText.unauffaellig(ohne)
+        XCTAssertTrue(satz.contains(T("befund.keiner.offen", [T("messung.horizont"), T("messung.farbe"), T("messung.schaerfe")].joined(separator: ", "))), satz)
+        XCTAssertFalse(BefundText.unauffaellig(m(horizont: 0.2)).contains(T("befund.keiner.offen", "")), satz)
     }
 }

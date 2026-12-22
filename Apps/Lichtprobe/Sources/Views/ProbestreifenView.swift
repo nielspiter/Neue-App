@@ -64,7 +64,7 @@ struct ProbestreifenView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     LebenderStreifen(bilder: bilder, gewaehlt: $gewaehlt, gefuellt: $gefuellt, hoehe: hoehe)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(gewaehlt == 2 ? T("streifen.vorschlag") : T("streifen.stufe", BefundText.streifen[gewaehlt]))
+                        Text(gewaehlt == 2 ? T("streifen.vorschlag") : T("streifen.stufe", BefundText.streifen(gewaehlt)))
                             .font(Schrift.kopf)
                             .foregroundStyle(Farbe.tinte)
                         Text(T("streifen.erklaerung.\(art.rawValue)"))

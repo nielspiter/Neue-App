@@ -10,32 +10,41 @@ struct LichtView: View {
     @Bindable var pruefung: Pruefung
     let onWaehlen: () -> Void
     @State private var streifen: StreifenZiel?
-    @State private var teilenURL: URL?
+    @State private var teilen: TeilenZiel?
+    @State private var bereitetVor = false
     @State private var meldung: String?
     @State private var zeigeOriginal = false
     @State private var rechnet = false
     @State private var letzterAbzug: Abzug?
     /// Probestreifen auf dem leeren Start (Beispielfoto).
     @State private var startBilder: [UIImage] = []
-    @State private var startStufe = 3
+    @State private var startStufe = 2
     @State private var startGefuellt = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                kopf
-                if pruefung.arbeitet {
-                    laedt
-                } else if pruefung.gerichtet != nil {
-                    ergebnis
-                } else if pruefung.hatFoto {
-                    befundZettel
-                } else {
-                    leer
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    kopf
+                    if pruefung.arbeitet {
+                        laedt
+                    } else if pruefung.gerichtet != nil {
+                        ergebnis
+                    } else if pruefung.hatFoto {
+                        befundZettel
+                    } else {
+                        leer
+                    }
                 }
+                .padding(.horizontal, 18)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 24)
+            // Der eine Hauptknopf steht fest über dem Menü, wie bei „Serien“.
+            if pruefung.hatFoto && !pruefung.arbeitet {
+                hauptknopf
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 10)
+            }
         }
         .laborGrund()
         .sheet(item: $streifen) { ziel in
@@ -46,8 +55,8 @@ struct LichtView: View {
                 }
             }
         }
+        .sheet(item: $teilen) { TeilenBlatt(datei: $0.datei).presentationDetents([.medium, .large]) }
         .onChange(of: pruefung.zeit) { _, _ in
-            teilenURL = nil
             meldung = nil
             letzterAbzug = nil
         }
@@ -55,20 +64,8 @@ struct LichtView: View {
     }
 
     private var kopf: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(AppRecipe.displayName)
-                    .font(Schrift.titel)
-                    .foregroundStyle(Farbe.tinte)
-                    .accessibilityAddTraits(.isHeader)
-                if let zeit = pruefung.zeit, !pruefung.arbeitet {
-                    Text(pruefung.istBeispiel ? T("start.beispielZeile") : T("start.zeile", zeit.local(.dateTime.hour().minute())))
-                        .font(Schrift.klein)
-                        .foregroundStyle(Farbe.leise)
-                }
-            }
-            Spacer(minLength: 8)
-            if pruefung.gerichtet != nil && !pruefung.arbeitet { teilen }
+        SeitenKopf(titel: AppRecipe.displayName, zeile: kopfZeile) {
+            if pruefung.gerichtet != nil && !pruefung.arbeitet { teilenKnopf }
             if !pruefung.hatFoto && !pruefung.arbeitet && !core.purchases.hasAccess {
                 Text(T("start.rest", WochenKontingent(defaults: .standard).uebrig()))
                     .font(.footnote)
@@ -77,22 +74,53 @@ struct LichtView: View {
                     .padding(.top, 16)
             }
         }
-        .padding(.top, 12)
     }
 
-    @ViewBuilder
-    private var teilen: some View {
-        if let teilenURL {
-            ShareLink(item: teilenURL) {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.system(size: 20, weight: .regular))
-                    .foregroundStyle(Farbe.cyan)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+    private var kopfZeile: String? {
+        guard let zeit = pruefung.zeit, !pruefung.arbeitet else { return nil }
+        return pruefung.istBeispiel ? T("start.beispielZeile") : T("start.zeile", zeit.local(.dateTime.hour().minute()))
+    }
+
+    /// Die Datei zum Teilen entsteht erst beim Tippen (volle Größe, ohne Aufnahmeort) und wird danach gelöscht.
+    private var teilenKnopf: some View {
+        Button {
+            bereitetVor = true
+            Task { @MainActor in
+                if let url = await pruefung.teilDatei() { teilen = TeilenZiel(datei: url) } else { meldung = T("ergebnis.fehler") }
+                bereitetVor = false
             }
-            .accessibilityLabel(T("ergebnis.teilen"))
+        } label: {
+            Group {
+                if bereitetVor {
+                    ProgressView()
+                } else {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 20, weight: .regular))
+                        .foregroundStyle(Farbe.cyan)
+                }
+            }
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(bereitetVor || rechnet)
+        .accessibilityLabel(T("ergebnis.teilen"))
+        .accessibilityHint(T("ergebnis.teilen.ohneOrt"))
+    }
+
+    // MARK: Hauptknopf
+
+    @ViewBuilder
+    private var hauptknopf: some View {
+        if pruefung.gerichtet != nil {
+            HauptKnopf(titel: T("ergebnis.sichern"), aktiv: !rechnet) { sichern() }
+        } else if pruefung.befunde.contains(where: { $0.reparierbar && !$0.art.istFarbe }) {
+            HauptKnopf(titel: T("befund.alles"), aktiv: !rechnet) { allesRichten() }
+        } else if let farbe = pruefung.befunde.first(where: \.reparierbar) {
+            // Nur ein Farbton: Geschmackssache, also nicht „richten“, sondern im Probestreifen wählen.
+            HauptKnopf(titel: T("streifen.mini")) { streifen = StreifenZiel(art: farbe.art) }
         } else {
-            ProgressView().frame(width: 44, height: 44)
+            HauptKnopf(titel: T("befund.anderes"), aktion: onWaehlen)
         }
     }
 
@@ -138,7 +166,7 @@ struct LichtView: View {
             guard startBilder.isEmpty else { return }
             startBilder = await Task.detached(priority: .userInitiated) {
                 // Mitte = Vorschlag wie im echten Probestreifen; der Horizont bleibt hier schief, das zeigt erst der Befund.
-                Bildwerk.fassungen(Korrektur.probestreifen(Korrektur(belichtung: 1), art: .dunkel), von: Bildwerk.beispiel(), kante: 1000)
+                Bildwerk.fassungen(Korrektur.probestreifen(Korrektur(belichtung: 2), art: .dunkel), von: Bildwerk.beispiel(), kante: 1000)
             }.value
         }
     }
@@ -160,7 +188,7 @@ struct LichtView: View {
         VStack(alignment: .leading, spacing: 16) {
             if let bild = pruefung.vorschauBild {
                 VStack(spacing: 8) {
-                    BefundBild(bild: bild, befunde: pruefung.befunde, gesicht: pruefung.messung?.gesichtRahmen)
+                    BefundBild(bild: bild, befunde: pruefung.befunde, messung: pruefung.messung)
                     LichtStreifen(pruefung: pruefung) { streifen = StreifenZiel(art: pruefung.lichtArt, stufe: $0) }
                 }
             }
@@ -168,9 +196,10 @@ struct LichtView: View {
                 Text(T("befund.keiner"))
                     .font(Schrift.kopf)
                     .foregroundStyle(Farbe.tinte)
-                Text(T("befund.keiner.text"))
+                Text(pruefung.messung.map(BefundText.unauffaellig) ?? "")
                     .font(Schrift.text)
                     .foregroundStyle(Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(pruefung.befunde.enumerated()), id: \.element.id) { index, b in
@@ -179,13 +208,6 @@ struct LichtView: View {
                     }
                 }
             }
-            HStack(spacing: 10) {
-                HauptKnopf(titel: T("befund.alles"),
-                           aktiv: !rechnet && pruefung.befunde.contains { $0.reparierbar && !$0.art.istFarbe }) { allesRichten() }
-                NebenKnopf(titel: T("befund.anderes"), aktion: onWaehlen)
-                    .frame(maxWidth: 150)
-            }
-            .padding(.top, 8)
         }
     }
 
@@ -211,9 +233,12 @@ struct LichtView: View {
                     }
                 }
                 Spacer(minLength: 8)
-                Text(BefundText.wert(b))
-                    .font(Schrift.wert)
-                    .foregroundStyle(Farbe.tinte)
+                if b.reparierbar {
+                    Text(BefundText.wert(b))
+                        .font(Schrift.wert)
+                        .foregroundStyle(Farbe.tinte)
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Farbe.leise)
+                }
             }
             .padding(.vertical, 12)
             .frame(minHeight: 48)
@@ -230,6 +255,8 @@ struct LichtView: View {
         if d.bool(forKey: "openStreifen") {
             d.set(false, forKey: "openStreifen")
             streifen = StreifenZiel(art: pruefung.lichtArt)
+        } else if let art = d.string(forKey: "openStreifenArt").flatMap(BefundArt.init(rawValue:)) {
+            streifen = StreifenZiel(art: art)
         } else if d.bool(forKey: "shotRichten") {
             d.set(false, forKey: "shotRichten")
             allesRichten()
@@ -244,10 +271,9 @@ struct LichtView: View {
         richten()
     }
 
-    /// Richtet mit der aktuellen Korrektur, legt einen Archiv-Eintrag an und bereitet die Datei zum Teilen vor.
+    /// Richtet mit der aktuellen Korrektur und legt einen Archiv-Eintrag an.
     private func richten() {
         rechnet = true
-        teilenURL = nil
         meldung = nil
         Task { @MainActor in
             let foto = pruefung.zeit
@@ -259,11 +285,6 @@ struct LichtView: View {
                 context.insert(abzug)
                 letzterAbzug = abzug
             }
-            let k = pruefung.korrektur
-            guard let datei = await pruefung.datei(), pruefung.zeit == foto, pruefung.korrektur == k else { return }
-            let url = FileManager.default.temporaryDirectory
-                .appendingPathComponent("\(AppRecipe.displayName)-\(Int(Date().timeIntervalSince1970)).\(datei.endung)")
-            if (try? datei.daten.write(to: url)) != nil { teilenURL = url }
             Bildwerk.fotoBereit()
         }
     }
@@ -273,11 +294,8 @@ struct LichtView: View {
     private var ergebnis: some View {
         VStack(alignment: .leading, spacing: 16) {
             if let bild = zeigeOriginal ? pruefung.vorschauBild : pruefung.gerichtet {
-                Image(uiImage: bild)
-                    .resizable()
-                    .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay(alignment: .bottomTrailing) { HaltenPille(vorher: zeigeOriginal) }
+                FotoFlaeche(bild: bild)
+                    .overlay(alignment: .bottom) { HaltenPille(vorher: zeigeOriginal) }
                     .onLongPressGesture(minimumDuration: 0.05, maximumDistance: 40, perform: {}, onPressingChanged: { zeigeOriginal = $0 })
                     .accessibilityLabel(T("ergebnis.bild"))
             }
@@ -288,23 +306,21 @@ struct LichtView: View {
                         .accessibilityHint(b.reparierbar ? T("befund.hinweis") : "")
                 }
             }
-            HauptKnopf(titel: T("ergebnis.sichern"), aktiv: !rechnet) { sichern() }
-            Text(meldung ?? T("ergebnis.original"))
+            Text(meldung ?? hinweis)
                 .font(Schrift.klein)
                 .foregroundStyle(meldung == nil ? Farbe.leise : Farbe.cyan)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
+    /// Vor dem Sichern: Es wird eine Kopie, und was diese Kopie nicht mehr kann.
+    private var hinweis: String {
+        ([T("ergebnis.original")] + pruefung.verluste.map { T("verlust.\($0.rawValue)") }).joined(separator: " ")
+    }
+
     private func ergebnisZeile(_ b: Befund) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Circle().fill(Farbe.marke(b.art)).frame(width: 8, height: 8)
-                .alignmentGuide(.firstTextBaseline) { d in d[VerticalAlignment.center] + 5 }
-            Text(BefundText.ergebnis(b, korrektur: pruefung.korrektur))
-                .font(Schrift.text)
-                .foregroundStyle(Farbe.tinte)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+            PunktZeile(farbe: Farbe.marke(b.art), text: BefundText.ergebnis(b, korrektur: pruefung.korrektur))
             Spacer(minLength: 4)
             if b.reparierbar {
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)).foregroundStyle(Farbe.leise)
@@ -353,45 +369,67 @@ struct HaltenPille: View {
     }
 }
 
-/// Foto mit Markierungen: gestrichelte Horizont-Linie, Kreis um das Gesicht (beide weiß).
+/// Foto mit Markierungen: Horizont dort gestrichelt, wo er wirklich zu sehen ist, Kreis um das Gesicht (beide weiß).
 struct BefundBild: View {
     let bild: UIImage
     let befunde: [Befund]
-    let gesicht: CGRect?
+    let messung: Messung?
 
     var body: some View {
-        Image(uiImage: bild)
-            .resizable()
-            .scaledToFit()
+        FotoFlaeche(bild: bild)
             .overlay {
                 GeometryReader { geo in
-                    let w = geo.size.width, h = geo.size.height
-                    if let horizont = befunde.first(where: { $0.art == .horizont }) {
-                        // Weiß mit leichtem Schatten: auf hellen und dunklen Fotos zu sehen.
-                        linie(w, h).stroke(Color.white, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [8, 7]))
-                            .shadow(color: .black.opacity(0.5), radius: 1.5)
-                        // Positiv = steigt nach rechts; in SwiftUI dreht ein negativer Winkel gegen den Uhrzeigersinn.
-                        .rotationEffect(.degrees(-horizont.wert))
+                    let rahmen = Self.eingepasst(bild.size, in: geo.size)
+                    ZStack(alignment: .topLeading) {
+                        if let h = messung?.horizont, befunde.contains(where: { $0.art == .horizont }) {
+                            linie(h, rahmen).stroke(Color.white, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [8, 7]))
+                                .shadow(color: .black.opacity(0.5), radius: 1.5)
+                        }
+                        if let g = messung?.gesicht?.rahmen, befunde.contains(where: { $0.art == .gesichtImSchatten }) {
+                            Ellipse()
+                                .stroke(Color.white, lineWidth: 2.5)
+                                .shadow(color: .black.opacity(0.4), radius: 1.5)
+                                .frame(width: g.width * rahmen.width * 1.25, height: g.height * rahmen.height * 1.35)
+                                .position(x: rahmen.minX + g.midX * rahmen.width, y: rahmen.minY + (1 - g.midY) * rahmen.height)
+                        }
                     }
-                    if let g = gesicht, befunde.contains(where: { $0.art == .gesichtImSchatten }) {
-                        Ellipse()
-                            .stroke(Color.white, lineWidth: 3)
-                            .frame(width: g.width * w * 1.5, height: g.height * h * 1.5)
-                            .position(x: g.midX * w, y: (1 - g.midY) * h)
-                    }
+                    .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+                    .clipShape(FotoForm(rahmen: rahmen))
                 }
                 .allowsHitTesting(false)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .accessibilityElement()
             .accessibilityLabel(T("befund.bild", befunde.count))
     }
 
-    private func linie(_ w: CGFloat, _ h: CGFloat) -> Path {
-        Path { p in
-            p.move(to: CGPoint(x: w * 0.06, y: h * 0.5))
-            p.addLine(to: CGPoint(x: w * 0.94, y: h * 0.5))
+    /// Wo ein mittig eingepasstes Bild in der Fläche liegt.
+    static func eingepasst(_ bild: CGSize, in flaeche: CGSize) -> CGRect {
+        guard bild.width > 0, bild.height > 0 else { return CGRect(origin: .zero, size: flaeche) }
+        let s = min(flaeche.width / bild.width, flaeche.height / bild.height)
+        let w = bild.width * s, h = bild.height * s
+        return CGRect(x: (flaeche.width - w) / 2, y: (flaeche.height - h) / 2, width: w, height: h)
+    }
+
+    /// Ein Strich je Abschnitt mit sichtbarer Kante; vor Personen und Dingen bleibt eine Lücke.
+    private func linie(_ h: Horizont, _ r: CGRect) -> Path {
+        let steigung = tan(h.grad * .pi / 180), feld = r.width / CGFloat(max(1, h.abschnitte.count))
+        func punkt(_ x: CGFloat) -> CGPoint { CGPoint(x: r.minX + x, y: r.minY + h.lage * r.height - (x - r.width / 2) * steigung) }
+        return Path { p in
+            var i = 0
+            while i < h.abschnitte.count {
+                guard h.abschnitte[i] else { i += 1; continue }
+                var j = i
+                while j < h.abschnitte.count, h.abschnitte[j] { j += 1 }
+                p.move(to: punkt(CGFloat(i) * feld))
+                p.addLine(to: punkt(CGFloat(j) * feld))
+                i = j
+            }
         }
+    }
+
+    private struct FotoForm: Shape {
+        let rahmen: CGRect
+        func path(in _: CGRect) -> Path { Path(roundedRect: rahmen, cornerRadius: 20, style: .continuous) }
     }
 }
 
@@ -402,7 +440,8 @@ struct LichtStreifen: View {
     @State private var bilder: [UIImage] = []
 
     var body: some View {
-        StreifenReihe(bilder: bilder, gewaehlt: 2, aktion: aktion)
+        // Ohne Licht-Befund ist die Mitte das unveränderte Foto, dann heißt sie auch so.
+        StreifenReihe(bilder: bilder, gewaehlt: 2, mitte: pruefung.korrektur.belichtung == 0 ? T("streifen.original") : T("streifen.mitte"), aktion: aktion)
             .task(id: pruefung.zeit) {
                 guard let vorschau = pruefung.vorschau else { return }
                 let stufen = Korrektur.probestreifen(pruefung.korrektur, art: pruefung.lichtArt)

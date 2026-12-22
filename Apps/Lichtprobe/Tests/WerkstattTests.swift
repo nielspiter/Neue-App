@@ -1,4 +1,6 @@
 import XCTest
+import CoreImage
+import SwiftUI
 @testable import Lichtprobe
 
 final class WerkstattTests: XCTestCase {
@@ -44,17 +46,83 @@ final class WerkstattTests: XCTestCase {
         XCTAssertEqual(stufen.map(\.belichtung), [0.5, 1.0, 1.5, 2.0, 2.5])
     }
 
-    func testBeispielfotoHatBefund() {
-        let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(Bildwerk.beispiel()))
-        XCTAssertTrue(befunde.contains { $0.art == .dunkel }, "Das Beispielfoto ist absichtlich zu dunkel: \(befunde)")
-        XCTAssertTrue(befunde.contains { $0.art == .horizont }, "Das Beispielfoto ist absichtlich schief: \(befunde)")
-        XCTAssertFalse(befunde.contains { $0.art == .unscharf }, "Das Beispielfoto ist scharf: \(befunde)")
+    /// Die Beispielfotos zeigen wirklich, wofür sie auf den Bildschirmfotos stehen: gemessen, nicht vorgegeben.
+    func testBeispielfotosHabenIhrenBefund() {
+        func arten(_ name: String) -> [BefundArt] { BefundRegeln.befunde(aus: Bildwerk.labor.messen(Bildwerk.beispiel(name))).map(\.art) }
+        XCTAssertEqual(Set(arten("kueste")), [.horizont, .dunkel])
+        XCTAssertEqual(arten("brandung"), [.horizont])
+        XCTAssertEqual(arten("hell"), [.hell])
+        XCTAssertEqual(arten("kuehl"), [.zuBlau])
+        XCTAssertEqual(arten("see"), [], "nichts zu richten")
     }
 
     func testErgebnisZeileSagtNurWasPassiertIst() {
-        let dunkel = Befund(art: .dunkel, wert: 1)
-        XCTAssertTrue(BefundText.gerichtet(.dunkel, Korrektur(belichtung: 1)))
-        XCTAssertFalse(BefundText.gerichtet(.dunkel, Korrektur(belichtung: 0)))
+        let dunkel = Befund(art: .dunkel, wert: 1), schief = Befund(art: .horizont, wert: 2.4)
+        XCTAssertTrue(BefundText.gerichtet(dunkel, Korrektur(belichtung: 1)))
+        XCTAssertFalse(BefundText.gerichtet(dunkel, Korrektur(belichtung: 0)))
         XCTAssertNotEqual(BefundText.ergebnis(dunkel, korrektur: Korrektur()), BefundText.erledigt(dunkel))
+        XCTAssertTrue(BefundText.gerichtet(schief, Korrektur(drehungGrad: -2.4)))
+        XCTAssertFalse(BefundText.gerichtet(schief, Korrektur(drehungGrad: 1)), "noch schiefer gedreht ist nicht „gerade gerichtet“")
+    }
+
+    // MARK: Sprache und Bezahlseite
+
+    /// Nach einem Sprachwechsel kommen auch die Texte des Kerns (Bezahlseite) in der neuen Sprache.
+    func testKernTexteFolgenDerGewaehltenSprache() {
+        let vorher = UserDefaults.standard.string(forKey: AppSprache.key)
+        defer { UserDefaults.standard.set(vorher, forKey: AppSprache.key) }
+        var gesehen = Set<String>()
+        for sprache in AppSprache.supported {
+            UserDefaults.standard.set(sprache, forKey: AppSprache.key)
+            let texte = AppRecipe.config.texts
+            XCTAssertGreaterThan(texte.count, 100, "\(sprache): Übersetzung des Kerns gefunden")
+            for key in ["paywall.cta.start", "paywall.fine.plain", "plan.yearly", "plan.lifetime", "paywall.unavailable"] {
+                XCTAssertFalse((texte[key] ?? "").isEmpty, "\(sprache) \(key)")
+            }
+            gesehen.insert(texte["paywall.fine.plain"] ?? "")
+            XCTAssertEqual(AppRecipe.paywall.subheadline, T("paywall.sub"))
+        }
+        XCTAssertEqual(gesehen.count, AppSprache.supported.count, "jede Sprache hat ihren eigenen Text")
+    }
+
+    /// Der Kern sagte „Auswertungen gehören zu Premium“. Hier sind fünf je Woche gratis.
+    func testPreisHinweisNenntGratisBefunde() {
+        XCTAssertEqual(AppRecipe.config.texts["onboarding.price.nofree"], T("kern.preis"))
+        XCTAssertTrue(T("kern.preis").contains("5"))
+    }
+
+    func testBeispielpreiseSindStimmig() {
+        let abo = AppRecipe.config.subscriptions
+        XCTAssertLessThan(abo.sampleYearlyPrice, 19.99, "Der Kern zeigt „Für immer“ im Beispiel mit 19,99 €; ein Jahr muss darunter liegen")
+        XCTAssertLessThan(abo.sampleMonthlyPrice, abo.sampleYearlyPrice)
+        XCTAssertLessThan(abo.sampleYearlyPrice / 12, abo.sampleMonthlyPrice)
+    }
+
+    // MARK: Serie
+
+    @MainActor
+    func testSerienZahlenErgebenAlleFotos() {
+        let bild = Bildwerk.verkleinert(Bildwerk.beispiel(), kante: 40), ui = UIImage()
+        func foto(_ befunde: [Befund], _ k: Korrektur = Korrektur(), _ e: SerienBild.Entscheidung = .offen, gesichert: Bool = false) -> SerienBild {
+            SerienBild(item: nil, vorschau: bild, vorher: ui, nachher: ui, befunde: befunde, korrektur: k, entscheidung: e, gesichert: gesichert)
+        }
+        let unscharf = [Befund(art: .unscharf, wert: 2)], dunkel = [Befund(art: .dunkel, wert: 1)]
+        let serie = Serie()
+        serie.bilder = [foto([]), foto([]), foto(unscharf), foto(dunkel, Korrektur(belichtung: 1)), foto(unscharf, Korrektur(), .weglassen),
+                        foto(dunkel, Korrektur(belichtung: 1), .offen, gesichert: true)]
+        let gruppen = Serie.gruppen(serie.bilder)
+        XCTAssertEqual(gruppen.map(\.zahl).reduce(0, +), serie.bilder.count)
+        XCTAssertEqual(gruppen.first { $0.lage == .gut }?.zahl, 2)
+        XCTAssertTrue(serie.stand.contains(T("serie.stand.gut", 2)), serie.stand)
+    }
+
+    func testDeutlichSchiefesFotoWirdNichtUngesehenGedreht() {
+        func braucht(_ grad: Double) -> Bool {
+            SerienBild(item: nil, vorschau: CIImage(color: .gray), vorher: UIImage(), nachher: UIImage(),
+                       befunde: [Befund(art: .horizont, wert: grad)], korrektur: Korrektur(drehungGrad: -grad)).brauchtBlick
+        }
+        XCTAssertTrue(braucht(3))
+        XCTAssertTrue(braucht(-4.4))
+        XCTAssertFalse(braucht(1.5))
     }
 }

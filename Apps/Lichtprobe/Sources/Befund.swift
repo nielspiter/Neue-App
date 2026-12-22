@@ -4,22 +4,32 @@ import CoreImage.CIFilterBuiltins
 import Vision
 import Accelerate
 
-/// Messwerte eines Bildes, alles auf dem Gerät ermittelt (Vision + Core Image). Nichts verlässt das Handy.
+/// Messwerte eines Bildes, alles auf dem Gerät ermittelt. Nichts verlässt das Handy.
 struct Messung: Equatable, Sendable {
-    /// Mittlere Helligkeit 0…1 in linearem Licht (0,18 = mittleres Grau). Linear, weil auch die Belichtung linear wirkt:
-    /// eine Blendenstufe verdoppelt genau diesen Wert.
-    var helligkeit: Double
-    /// Horizont-Neigung in Grad (positiv = steigt nach rechts, also gegen den Uhrzeigersinn gekippt), nil = kein Horizont gefunden.
-    var horizontGrad: Double?
-    /// Mittlere Helligkeit des größten Gesichts 0…1 in linearem Licht, nil = kein Gesicht.
-    var gesichtHelligkeit: Double?
-    /// Verhältnis Blau zu Rot auf den fast grauen Flächen (1 = neutral, > 1 = kühl, < 1 = warm).
-    /// Kräftige Farben (Himmel, Wald) zählen nicht; ohne graue Flächen steht hier 1.
-    var blauRot: Double
+    var licht: LichtMass
+    var farbe: FarbMass
+    /// nil = kein Horizont erkannt.
+    var horizont: Horizont? = nil
+    var gesicht: Gesicht? = nil
     /// Breite der schärfsten Kanten (Tausendstel der langen Bildkante, groß = unscharf), nil = keine Kanten im Bild.
-    var kantenbreite: Double?
-    /// Lage des größten Gesichts (0…1, Ursprung unten links wie bei Vision) für die Fettstift-Markierung.
-    var gesichtRahmen: CGRect? = nil
+    var kantenbreite: Double? = nil
+
+    /// Größtes Gesicht im Bild.
+    struct Gesicht: Equatable, Sendable {
+        /// Lage (0…1, Ursprung unten links wie bei Vision).
+        var rahmen: CGRect
+        /// Mittlere Helligkeit des Gesichts, linear 0…1.
+        var helligkeit: Double
+        /// Mittlerer Punkt der Helligkeiten im übrigen Bild, linear.
+        var umgebung: Double
+
+        /// Gegenlicht: Gesicht dunkel UND Umgebung deutlich hell. Dunkle Haut allein ist kein Fehler.
+        /// Ergebnis: So viele Stufen heller, bis das Gesicht mittelhell ist.
+        var imSchatten: Double? {
+            guard helligkeit <= 0.07, umgebung >= 0.25 else { return nil }
+            return min(3.5, max(1, LichtMass.halbe(log2(0.18 / max(helligkeit, 0.001)))))
+        }
+    }
 }
 
 enum BefundArt: String, CaseIterable, Codable, Sendable {
@@ -32,39 +42,31 @@ enum BefundArt: String, CaseIterable, Codable, Sendable {
 /// Ein Befund: was nicht stimmt, wie stark, und ob die App es reparieren kann.
 struct Befund: Identifiable, Equatable, Sendable {
     var art: BefundArt
-    /// Stärke in der Einheit der Art: Grad (horizont), Blendenstufen (dunkel/hell/gesichtImSchatten), Kelvin (Farbe), Kantenbreite (unscharf).
+    /// Stärke in der Einheit der Art: Grad (horizont), Blendenstufen (dunkel/hell/gesichtImSchatten), Prozent Blau/Rot (Farbe), Kantenbreite (unscharf).
     var wert: Double
     var reparierbar: Bool { art != .unscharf }
     var id: BefundArt { art }
 }
 
-/// Feste Regeln: aus Messwerten werden Befunde. Reine Logik, ohne Vision, damit sie getestet werden kann.
+/// Feste Regeln: aus Messwerten werden Befunde. Reine Logik, damit sie getestet werden kann.
 enum BefundRegeln {
-    /// Mittleres Grau in linearem Licht (entspricht 0,46 in Bildwerten).
-    static let zielHelligkeit = 0.18
-    static let horizontAbGrad = 0.8
+    static let horizontAbGrad = 1.0
     static let horizontBisGrad = 12.0
-    /// Ab dieser Abweichung in Blendenstufen gilt ein Bild als zu dunkel oder zu hell.
-    static let stufenAb = 0.8
-    /// Beim Gesicht erst deutlich später: Dunkle Haut ist kein Belichtungsfehler.
-    static let gesichtStufenAb = 1.5
-    static let farbeAb = 0.1
+    /// Ab hier dreht die Serie nicht mehr ungesehen, sondern bittet um einen Blick.
+    static let horizontAnsehenAb = 3.0
 
     static func befunde(aus m: Messung) -> [Befund] {
         var liste: [Befund] = []
-        if let g = m.horizontGrad, abs(g) >= horizontAbGrad, abs(g) <= horizontBisGrad {
-            liste.append(Befund(art: .horizont, wert: runde(g, 0.1)))
+        if let g = m.horizont?.grad, abs(g) >= horizontAbGrad, abs(g) <= horizontBisGrad {
+            liste.append(Befund(art: .horizont, wert: (g * 10).rounded() / 10))
         }
-        let stufen = log2(zielHelligkeit / max(m.helligkeit, 0.01))
-        if stufen >= stufenAb { liste.append(Befund(art: .dunkel, wert: runde(stufen, 0.5))) }
-        if stufen <= -stufenAb { liste.append(Befund(art: .hell, wert: runde(-stufen, 0.5))) }
-        if let gesicht = m.gesichtHelligkeit {
-            let gStufen = log2(zielHelligkeit / max(gesicht, 0.01)) - max(stufen, 0)
-            if gStufen >= gesichtStufenAb { liste.append(Befund(art: .gesichtImSchatten, wert: runde(gStufen, 0.5))) }
+        if let stufen = m.licht.zuDunkel { liste.append(Befund(art: .dunkel, wert: stufen)) }
+        if let stufen = m.licht.zuHell { liste.append(Befund(art: .hell, wert: stufen)) }
+        // Ist das ganze Foto zu dunkel, hilft zuerst das; das Gesicht wird dabei mit heller.
+        if m.licht.zuDunkel == nil, let stufen = m.gesicht?.imSchatten { liste.append(Befund(art: .gesichtImSchatten, wert: stufen)) }
+        if let stich = m.farbe.stich {
+            liste.append(Befund(art: stich > 1 ? .zuBlau : .zuWarm, wert: abs(stich - 1) * 100))
         }
-        let abweichung = m.blauRot - 1
-        if abweichung >= farbeAb { liste.append(Befund(art: .zuBlau, wert: kelvin(abweichung))) }
-        if abweichung <= -farbeAb { liste.append(Befund(art: .zuWarm, wert: kelvin(-abweichung))) }
         if let breite = m.kantenbreite, breite > Schaerfe.unscharfAb { liste.append(Befund(art: .unscharf, wert: breite)) }
         return liste.sorted { gewicht($0) > gewicht($1) }
     }
@@ -79,16 +81,30 @@ enum BefundRegeln {
         }
     }
 
-    static func kelvin(_ abweichung: Double) -> Double { runde(min(abweichung, 0.5) * 3000, 100) }
-    static func runde(_ x: Double, _ raster: Double) -> Double { (x / raster).rounded() * raster }
+    enum Pruefpunkt: String, CaseIterable { case horizont, licht, farbe, schaerfe }
+
+    /// Was sich an diesem Foto nicht beurteilen ließ. Darüber sagt die App nichts, statt „in Ordnung“ zu behaupten.
+    static func nichtBeurteilt(_ m: Messung) -> [Pruefpunkt] {
+        Pruefpunkt.allCases.filter { punkt in
+            switch punkt {
+            case .horizont: return m.horizont.map { abs($0.grad) > horizontBisGrad } ?? true
+            case .licht: return false
+            case .farbe: return !m.farbe.messbar
+            case .schaerfe: return m.kantenbreite == nil
+            }
+        }
+    }
 }
 
 /// Eine Korrektur, wie sie der Probestreifen einstellt. Alle Werte 0 = Original.
 struct Korrektur: Equatable, Codable, Sendable {
     var drehungGrad: Double = 0
-    var belichtung: Double = 0      // Blendenstufen
-    var schatten: Double = 0        // 0…1 Aufhellen der Schatten
-    var waerme: Double = 0          // Kelvin, positiv = wärmer
+    /// Blendenstufen. Heller: Lichter laufen weich aus. Dunkler: Weiß bleibt Weiß.
+    var belichtung: Double = 0
+    /// Aufhellen der Schatten in Blendenstufen (0…3,5).
+    var schatten: Double = 0
+    /// Ausgleich des Verhältnisses Blau/Rot in Prozent, positiv = wärmer.
+    var waerme: Double = 0
 
     /// Vorschlag zu den Befunden. `mitFarbe: false` lässt den Farbstich unangetastet
     /// („Alles richten“ ändert keinen Geschmack ungefragt; Farbe nur über den Probestreifen).
@@ -99,7 +115,7 @@ struct Korrektur: Equatable, Codable, Sendable {
             case .horizont: k.drehungGrad = -b.wert
             case .dunkel: k.belichtung = b.wert
             case .hell: k.belichtung = -b.wert
-            case .gesichtImSchatten: k.schatten = min(1, b.wert / 3)
+            case .gesichtImSchatten: k.schatten = b.wert
             case .zuBlau: k.waerme = b.wert
             case .zuWarm: k.waerme = -b.wert
             case .unscharf: break
@@ -113,14 +129,14 @@ struct Korrektur: Equatable, Codable, Sendable {
         [-1, -0.5, 0, 0.5, 1].map { basis.verschoben(art, um: $0) }
     }
 
-    /// Dieselbe Korrektur, bei einer Art um `s` Stufen verändert (Grad, Blenden, Viertel Schatten, 400 Kelvin).
+    /// Dieselbe Korrektur, bei einer Art um `s` Stufen verändert (Grad, Blenden, 12 Prozent Blau/Rot).
     func verschoben(_ art: BefundArt, um s: Double) -> Korrektur {
         var k = self
         switch art {
         case .horizont: k.drehungGrad += s
         case .dunkel, .hell: k.belichtung += s
-        case .gesichtImSchatten: k.schatten = min(1, max(0, schatten + s / 4))
-        case .zuBlau, .zuWarm: k.waerme += s * 400
+        case .gesichtImSchatten: k.schatten = min(3.5, max(0, schatten + s))
+        case .zuBlau, .zuWarm: k.waerme = min(60, max(-40, waerme + s * 12))
         case .unscharf: break
         }
         return k
@@ -131,69 +147,72 @@ struct Korrektur: Equatable, Codable, Sendable {
 struct Labor: @unchecked Sendable {
     let context = CIContext(options: [.cacheIntermediates: false])
 
-    /// `lage`: Horizont und Gesicht aus einer früheren Messung desselben Motivs übernehmen, statt die
-    /// (im Simulator langsame) Bilderkennung erneut zu starten – nur für die Beispielserie der Bildschirmfotos.
-    func messen(_ bild: CIImage, lage: Messung? = nil) -> Messung {
+    func messen(_ bild: CIImage) -> Messung {
+        let r = raster(bild)
+        return Messung(licht: LichtMass(r), farbe: FarbMass(r), horizont: Horizont.suchen(r), gesicht: gesicht(bild, r),
+                       kantenbreite: kantenbreite(bild))
+    }
+
+    /// Verkleinerte Fassung (1024 Punkte) in Bildwerten; daraus wird alles außer der Schärfe gemessen.
+    func raster(_ bild: CIImage, kante: CGFloat = 1024) -> Raster {
+        let klein = Bildwerk.feinVerkleinert(bild, kante: kante), e = klein.extent
+        let w = max(1, Int(e.width)), h = max(1, Int(e.height))
+        var px = [Float](repeating: 0, count: w * h * 4)
+        context.render(klein, toBitmap: &px, rowBytes: w * 16, bounds: CGRect(x: e.minX, y: e.minY, width: CGFloat(w), height: CGFloat(h)),
+                       format: .RGBAf, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+        var werte = [Float](repeating: 0, count: w * h * 3)
+        px.withUnsafeBufferPointer { q in
+            werte.withUnsafeMutableBufferPointer { z in
+                for i in 0..<(w * h) {
+                    z[i * 3] = min(1, max(0, q[i * 4]))
+                    z[i * 3 + 1] = min(1, max(0, q[i * 4 + 1]))
+                    z[i * 3 + 2] = min(1, max(0, q[i * 4 + 2]))
+                }
+            }
+        }
+        return Raster(breite: w, hoehe: h, werte: werte)
+    }
+
+    // MARK: Gesicht
+
+    private func gesicht(_ bild: CIImage, _ r: Raster) -> Messung.Gesicht? {
+        gesichtRahmen(bild).flatMap { Self.gesicht(in: $0, r) }
+    }
+
+    /// Helligkeit des Gesichts und des übrigen Bildes. `rahmen` 0…1 mit Ursprung unten links.
+    static func gesicht(in rahmen: CGRect, _ bild: Raster) -> Messung.Gesicht? {
+        let r = bild.verkleinert(auf: 256), hell = r.leuchtdichten()
+        var innen = 0.0, zahl = 0
+        var aussen: [Float] = []
+        for y in 0..<r.hoehe {
+            for x in 0..<r.breite {
+                let p = CGPoint(x: (Double(x) + 0.5) / Double(r.breite), y: 1 - (Double(y) + 0.5) / Double(r.hoehe))
+                if rahmen.contains(p) { innen += Double(hell[y * r.breite + x]); zahl += 1 } else { aussen.append(hell[y * r.breite + x]) }
+            }
+        }
+        guard zahl > 0 else { return nil }
+        return Messung.Gesicht(rahmen: rahmen, helligkeit: innen / Double(zahl), umgebung: Raster.anteil(aussen, 0.5))
+    }
+
+    /// Größtes Gesicht mit Vision; steht Vision nicht zur Verfügung (manche Simulatoren), mit der älteren Erkennung von Core Image.
+    func gesichtRahmen(_ bild: CIImage) -> CGRect? {
         let klein = Bildwerk.verkleinert(bild, kante: 768)
-        let e = klein.extent
-        var rahmen = lage?.gesichtRahmen
-        var grad = lage?.horizontGrad
-        if lage == nil {
-            let gesichter = VNDetectFaceRectanglesRequest()
-            try? VNImageRequestHandler(ciImage: klein, options: [:]).perform([gesichter])
-            rahmen = gesichter.results?.max(by: { $0.boundingBox.width < $1.boundingBox.width })?.boundingBox
-            grad = horizont(klein)
-        }
-        let gesicht = rahmen.map { f in
-            leuchtdichte(klein, in: CGRect(x: e.minX + f.minX * e.width, y: e.minY + f.minY * e.height,
-                                           width: f.width * e.width, height: f.height * e.height))
-        }
-        return Messung(helligkeit: leuchtdichte(klein, in: e), horizontGrad: grad, gesichtHelligkeit: gesicht,
-                       blauRot: farbVerhaeltnis(klein), kantenbreite: kantenbreite(bild), gesichtRahmen: rahmen)
-    }
-
-    /// Horizont-Neigung mit Gegenprobe. Eine einzelne Messung schwankt um gut ein Grad und bleibt bei kleinen Neigungen oft stumm
-    /// (Protokoll 22.12.2026). Darum wird das Bild siebenmal um bekannte Winkel gedreht gemessen und nur gewertet, worin sich die Mehrheit
-    /// einig ist. Weil jede Probe die Drehrichtung mitprüft, kann „gerade richten“ ein Bild nicht mehr schiefer machen.
-    func horizont(_ bild: CIImage) -> Double? { Self.einig(horizontStimmen(bild)) }
-
-    /// Je Probe die Neigung, die das ungedrehte Bild danach hätte.
-    func horizontStimmen(_ bild: CIImage) -> [Stimme] {
-        let klein = Bildwerk.verkleinert(bild, kante: 768)
-        return [-6, -4.5, -3, 0, 3, 4.5, 6].compactMap { probe -> Stimme? in
-            // Vision meldet den Winkel im Uhrzeigersinn; hier gilt gegen den Uhrzeigersinn als positiv.
-            horizontWinkel(probe == 0 ? klein : gedreht(klein, grad: probe)).map { Stimme(probe: probe, grad: -$0 - probe) }
+        let anfrage = VNDetectFaceRectanglesRequest()
+        do {
+            try VNImageRequestHandler(ciImage: klein, options: [:]).perform([anfrage])
+            return anfrage.results?.max(by: { $0.boundingBox.width < $1.boundingBox.width })?.boundingBox
+        } catch {
+            let e = klein.extent
+            let sucher = CIDetector(ofType: CIDetectorTypeFace, context: context, options: [CIDetectorAccuracy: CIDetectorAccuracyHigh])
+            guard let f = sucher?.features(in: klein).max(by: { $0.bounds.width < $1.bounds.width })?.bounds else { return nil }
+            return CGRect(x: (f.minX - e.minX) / e.width, y: (f.minY - e.minY) / e.height, width: f.width / e.width, height: f.height / e.height)
         }
     }
 
-    struct Stimme: Equatable, Sendable {
-        /// Um so viel Grad war das Bild für diese Messung gedreht.
-        var probe: Double
-        var grad: Double
-    }
-
-    /// Mitte der größten Gruppe, die höchstens ein Grad auseinanderliegt. Es braucht mindestens vier Stimmen, zwei Drittel aller Stimmen
-    /// und Zustimmung aus beiden Drehrichtungen. Sonst kein Befund: Teller, Tiere und Kleidung haben keinen Horizont.
-    static func einig(_ stimmen: [Stimme]) -> Double? {
-        let s = stimmen.sorted { $0.grad < $1.grad }
-        var beste: ArraySlice<Stimme> = []
-        for i in s.indices {
-            let gruppe = s[i...].prefix { $0.grad - s[i].grad <= 1 }
-            if gruppe.count > beste.count { beste = gruppe }
-        }
-        guard beste.count >= 4, beste.count * 3 >= s.count * 2,
-              beste.contains(where: { $0.probe < 0 }), beste.contains(where: { $0.probe > 0 }) else { return nil }
-        return beste[beste.startIndex + beste.count / 2].grad
-    }
-
-    func horizontWinkel(_ bild: CIImage) -> Double? {
-        let anfrage = VNDetectHorizonRequest()
-        try? VNImageRequestHandler(ciImage: bild, options: [:]).perform([anfrage])
-        return anfrage.results?.first.map { Double($0.angle) * 180 / .pi }
-    }
+    // MARK: Korrigieren
 
     /// Dreht gegen den Uhrzeigersinn (positiv) und schneidet so zu, dass keine leeren Ecken bleiben.
-    private func gedreht(_ bild: CIImage, grad: Double) -> CIImage {
+    func gedreht(_ bild: CIImage, grad: Double) -> CIImage {
         let f = CIFilter.straighten()
         f.inputImage = bild
         f.angle = Float(grad * .pi / 180)
@@ -203,79 +222,84 @@ struct Labor: @unchecked Sendable {
     func anwenden(_ k: Korrektur, auf bild: CIImage) -> CIImage {
         var out = bild
         if k.drehungGrad != 0 { out = gedreht(out, grad: k.drehungGrad) }
-        if k.belichtung != 0 {
-            let f = CIFilter.exposureAdjust()
-            f.inputImage = out
-            f.ev = Float(k.belichtung)
-            out = f.outputImage ?? out
-        }
-        if k.schatten != 0 {
-            out = schattenAufgehellt(out, k.schatten)
-        }
+        if k.schatten != 0 { out = schattenAufgehellt(out, k.schatten) }
+        if k.belichtung != 0 { out = belichtet(out, k.belichtung) }
         if k.waerme != 0 {
-            // `neutral` ist die Farbe des Lichts im Foto, `targetNeutral` das Ziel: kühles Licht (hohe Kelvin) wird neutral, das Bild also wärmer.
-            let f = CIFilter.temperatureAndTint()
+            let g = FarbMass.verstaerkung(1 + k.waerme / 100)
+            let f = CIFilter.colorMatrix()
             f.inputImage = out
-            f.neutral = CIVector(x: min(12_000, max(3_000, 6500 + k.waerme)), y: 0)
-            f.targetNeutral = CIVector(x: 6500, y: 0)
+            f.rVector = CIVector(x: g.rot, y: 0, z: 0, w: 0)
+            f.gVector = CIVector(x: 0, y: g.gruen, z: 0, w: 0)
+            f.bVector = CIVector(x: 0, y: 0, z: g.blau, w: 0)
+            f.aVector = CIVector(x: 0, y: 0, z: 0, w: 1)
             out = f.outputImage ?? out
         }
         return out.cropped(to: bild.extent)
     }
 
-    /// Hellt nur dunkle Bereiche auf (bis anderthalb Blenden); ab hellem Mittelgrau bleibt alles, wie es war.
-    /// Eigene Maske statt `highlightShadowAdjust`, weil der Filter auch den Himmel deutlich heller machte (gemessen 22.12.2026).
-    private func schattenAufgehellt(_ bild: CIImage, _ staerke: Double) -> CIImage {
-        let zug = CIFilter.colorMatrix()
-        zug.inputImage = bild
-        let v = CIVector(x: -0.2126 * 2, y: -0.7152 * 2, z: -0.0722 * 2, w: 0)
-        zug.rVector = v
-        zug.gVector = v
-        zug.bVector = v
-        zug.aVector = CIVector(x: 0, y: 0, z: 0, w: 1)
-        zug.biasVector = CIVector(x: 1, y: 1, z: 1, w: 0)
-        let klemme = CIFilter.colorClamp()
-        klemme.inputImage = zug.outputImage
-        let hell = CIFilter.exposureAdjust()
-        hell.inputImage = bild
-        hell.ev = Float(1.5 * staerke)
-        let mischer = CIFilter.blendWithMask()
-        mischer.inputImage = hell.outputImage
-        mischer.backgroundImage = bild
-        // Weiche Maske: Kanten im Gesicht bleiben erhalten, Übergänge ohne sichtbaren Rand.
-        mischer.maskImage = klemme.outputImage?.clampedToExtent()
+    /// Ausgangswert je Helligkeit für `stufen` Blenden. Heller: verdoppelt je Stufe, oberhalb von 0,8 weich auslaufend.
+    /// Dunkler: Tiefen und Mitten sinken, Weiß bleibt Weiß (sonst würde ausgebranntes Weiß nur grau).
+    static func belichtungsFaktor(_ hell: Double, _ stufen: Double) -> Double {
+        let g = pow(2, stufen)
+        guard stufen > 0 else { return g / (1 - (1 - g) * hell) }
+        let y = g * hell
+        guard y > 0.8 else { return g }
+        return g * (0.8 + 0.2 * (1 - exp(-(y - 0.8) / 0.2))) / y
+    }
+
+    private func belichtet(_ bild: CIImage, _ stufen: Double) -> CIImage {
+        verstaerkt(bild, nach: helligkeitsBild(bild), hoechstens: max(0, stufen)) { Self.belichtungsFaktor($0, stufen) }
+    }
+
+    /// Hellt nur dunkle Bereiche auf, höchstens um `stufen` Blenden; ab hellem Mittelgrau bleibt alles, wie es war.
+    /// Gerechnet wird mit der weichgezeichneten Helligkeit: Kanten im Gesicht bleiben erhalten.
+    private func schattenAufgehellt(_ bild: CIImage, _ stufen: Double) -> CIImage {
+        let weich = helligkeitsBild(bild).clampedToExtent()
             .applyingGaussianBlur(sigma: max(bild.extent.width, bild.extent.height) * 0.008).cropped(to: bild.extent)
-        return mischer.outputImage ?? bild
-    }
-
-    /// Mittlere Helligkeit eines Ausschnitts in linearem Licht.
-    func leuchtdichte(_ bild: CIImage, in rect: CGRect) -> Double {
-        let f = CIFilter.areaAverage()
-        f.inputImage = bild
-        f.extent = rect
-        guard let out = f.outputImage else { return 0 }
-        var px = [Float](repeating: 0, count: 4)
-        context.render(out, toBitmap: &px, rowBytes: 16, bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
-                       format: .RGBAf, colorSpace: CGColorSpace(name: CGColorSpace.linearSRGB))
-        return 0.2126 * Double(px[0]) + 0.7152 * Double(px[1]) + 0.0722 * Double(px[2])
-    }
-
-    /// Blau/Rot auf den fast grauen Flächen eines 96-Pixel-Bildes.
-    func farbVerhaeltnis(_ bild: CIImage) -> Double {
-        let mini = Bildwerk.verkleinert(bild, kante: 96)
-        let b = max(1, Int(mini.extent.width)), h = max(1, Int(mini.extent.height))
-        var px = [Float](repeating: 0, count: b * h * 4)
-        context.render(mini, toBitmap: &px, rowBytes: b * 16,
-                       bounds: CGRect(x: mini.extent.minX, y: mini.extent.minY, width: CGFloat(b), height: CGFloat(h)),
-                       format: .RGBAf, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
-        var rot = 0.0, blau = 0.0, zahl = 0
-        for i in stride(from: 0, to: px.count, by: 4) {
-            let hoch = max(px[i], px[i + 1], px[i + 2]), tief = min(px[i], px[i + 1], px[i + 2])
-            guard hoch > 0.12, hoch < 0.98, (hoch - tief) / hoch < 0.25 else { continue }
-            rot += Double(px[i]); blau += Double(px[i + 2]); zahl += 1
+        return verstaerkt(bild, nach: weich, hoechstens: stufen) { hell in
+            hell >= 0.4 ? 1 : min(pow(2, stufen), pow(max(hell, 0.0001) / 0.4, -0.75))
         }
-        guard zahl * 12 >= b * h, rot > 0 else { return 1 }
-        return blau / rot
+    }
+
+    /// Graubild der linearen Helligkeit.
+    private func helligkeitsBild(_ bild: CIImage) -> CIImage {
+        let f = CIFilter.colorMatrix()
+        f.inputImage = bild
+        let v = CIVector(x: 0.2126, y: 0.7152, z: 0.0722, w: 0)
+        f.rVector = v
+        f.gVector = v
+        f.bVector = v
+        f.aVector = CIVector(x: 0, y: 0, z: 0, w: 1)
+        return f.outputImage ?? bild
+    }
+
+    /// Multipliziert jeden Punkt mit `faktor(helligkeit)`; alle Farbkanäle gleich, damit Farbtöne bleiben.
+    /// Die Kurve kann nur Werte bis 1 ausgeben, darum steckt der größte Faktor (2^hoechstens) in einer eigenen Belichtung.
+    private func verstaerkt(_ bild: CIImage, nach helligkeit: CIImage, hoechstens: Double, faktor: (Double) -> Double) -> CIImage {
+        let zahl = 256, teiler = pow(2, hoechstens)
+        var kurve = [Float]()
+        kurve.reserveCapacity(zahl * 3)
+        for i in 0..<zahl {
+            // Eingang und Ausgang der Kurve in Bildwerten: feiner in den Tiefen, wo es darauf ankommt.
+            let hell = Double(Raster.linear(Float(i) / Float(zahl - 1)))
+            let y = Raster.bildwert(Float(faktor(hell) / teiler))
+            kurve += [y, y, y]
+        }
+        let f = CIFilter.colorCurves()
+        f.inputImage = helligkeit
+        f.curvesData = kurve.withUnsafeBufferPointer { Data(buffer: $0) }
+        f.curvesDomain = CIVector(x: 0, y: 1)
+        f.colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
+        guard let karte = f.outputImage else { return bild }
+        let mal = CIFilter.multiplyCompositing()
+        mal.inputImage = bild
+        mal.backgroundImage = karte
+        guard let out = mal.outputImage?.cropped(to: bild.extent) else { return bild }
+        guard hoechstens > 0 else { return out }
+        let heller = CIFilter.exposureAdjust()
+        heller.inputImage = out
+        heller.ev = Float(hoechstens)
+        return heller.outputImage ?? out
     }
 
     /// Schärfe am Original, höchstens auf 2400 px verkleinert (bei 768 px wäre feines Verwackeln unsichtbar).

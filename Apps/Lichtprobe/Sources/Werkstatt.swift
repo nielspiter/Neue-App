@@ -1,6 +1,8 @@
 import SwiftUI
 import SwiftData
 import CoreImage
+import CoreImage.CIFilterBuiltins
+import CoreVideo
 import Photos
 import PhotosUI
 import CoreLocation
@@ -72,16 +74,17 @@ enum BefundText {
     /// Zeile im Ergebnis, z. B. „Horizont 2,4° gekippt – gerade gerichtet.“ Ehrlich „gelassen“, wenn die gewählte Stufe
     /// den Punkt gar nicht verändert hat.
     static func ergebnis(_ b: Befund, korrektur k: Korrektur) -> String {
-        if b.reparierbar && !gerichtet(b.art, k) {
+        if b.reparierbar && !gerichtet(b, k) {
             return T(b.art.istFarbe ? "fertig.farbeGelassen" : "fertig.gelassen", titel(b.art))
         }
         return erledigt(b)
     }
 
     /// Hat die Korrektur diesen Punkt in die richtige Richtung verändert?
-    static func gerichtet(_ art: BefundArt, _ k: Korrektur) -> Bool {
-        switch art {
-        case .horizont: return k.drehungGrad != 0
+    static func gerichtet(_ b: Befund, _ k: Korrektur) -> Bool {
+        switch b.art {
+        // „Gerade“ nur, wenn von der Neigung höchstens ein halbes Grad bleibt; wer bewusst schief dreht, bekommt kein „gerade gerichtet“.
+        case .horizont: return k.drehungGrad != 0 && abs(b.wert + k.drehungGrad) <= 0.5
         case .dunkel: return k.belichtung > 0
         case .hell: return k.belichtung < 0
         case .gesichtImSchatten: return k.schatten > 0
@@ -103,8 +106,16 @@ enum BefundText {
         }
     }
 
-    /// Beschriftung der fünf Streifen.
-    static let streifen = ["−1", "−½", "0", "+½", "+1"]
+    /// Beschriftung der fünf Streifen. Die Mitte trägt ein Wort: Eine „0“ sähe nach „unverändert“ aus, dort steht aber der Vorschlag.
+    static func streifen(_ i: Int, mitte: String = T("streifen.mitte")) -> String { i == 2 ? mitte : ["−1", "−½", "", "+½", "+1"][i] }
+
+    /// Satz unter „Nichts zu richten“: nennt nur, was wirklich gemessen wurde, und sagt offen, was nicht.
+    static func unauffaellig(_ m: Messung) -> String {
+        let offen = BefundRegeln.nichtBeurteilt(m)
+        func namen(_ liste: [BefundRegeln.Pruefpunkt]) -> String { liste.map { T("messung.\($0.rawValue)") }.joined(separator: ", ") }
+        let gut = T("befund.keiner.text", namen(BefundRegeln.Pruefpunkt.allCases.filter { !offen.contains($0) }))
+        return offen.isEmpty ? gut : gut + " " + T("befund.keiner.offen", namen(offen))
+    }
 }
 
 extension Double {
@@ -135,6 +146,19 @@ enum Bildwerk {
         return out.transformed(by: CGAffineTransform(translationX: -out.extent.minX, y: -out.extent.minY))
     }
 
+    /// Wie `verkleinert`, aber mit Mittelung aller Bildpunkte (Lanczos): zum Messen, damit Rauschen und feine Muster nicht stören.
+    static func feinVerkleinert(_ bild: CIImage, kante: CGFloat) -> CIImage {
+        let e = bild.extent, lang = max(e.width, e.height)
+        guard lang > kante else { return bild }
+        let s = kante / lang
+        let f = CIFilter.lanczosScaleTransform()
+        f.inputImage = bild.transformed(by: CGAffineTransform(translationX: -e.minX, y: -e.minY)).clampedToExtent()
+        f.scale = Float(s)
+        f.aspectRatio = 1
+        let ziel = CGRect(x: 0, y: 0, width: max(1, (e.width * s).rounded(.down)), height: max(1, (e.height * s).rounded(.down)))
+        return f.outputImage?.cropped(to: ziel) ?? verkleinert(bild, kante: kante)
+    }
+
     static func ui(_ bild: CIImage) -> UIImage? {
         guard let cg = labor.context.createCGImage(bild, from: bild.extent) else { return nil }
         return UIImage(cgImage: cg)
@@ -157,16 +181,23 @@ enum Bildwerk {
     }
 
     /// Richtet das Original in voller Größe. `quelle` = Originaldaten, aus denen die Angaben übernommen werden.
-    /// Ein HEIC-Original bleibt HEIC (sonst oder falls das Gerät kein HEIC schreiben kann: JPEG).
-    static func datei(_ k: Korrektur, original: CIImage, quelle: Data?) -> Datei? {
-        let wunschraum = original.colorSpace.flatMap { $0.model == .rgb && $0.supportsOutput ? $0 : nil }
-        guard let farbraum = wunschraum ?? CGColorSpace(name: CGColorSpace.sRGB),
+    /// Ein HEIC-Original bleibt HEIC (sonst oder falls das Gerät kein HEIC schreiben kann: JPEG). Das HDR-Zusatzbild des iPhones wird
+    /// mitgedreht und wieder eingesetzt. `mitOrt: false` (zum Teilen) lässt jeden Hinweis auf den Aufnahmeort weg.
+    static func datei(_ k: Korrektur, original: CIImage, quelle: Data?, mitOrt: Bool = true) -> Datei? {
+        let wunschraum = original.colorSpace.flatMap { $0.model == .rgb && $0.supportsOutput && !CGColorSpaceUsesITUR_2100TF($0) ? $0 : nil }
+        guard let farbraum = wunschraum ?? CGColorSpace(name: CGColorSpace.displayP3),
               let roh = labor.context.createCGImage(labor.anwenden(k, auf: original), from: original.extent.integral,
                                                     format: .RGBA8, colorSpace: farbraum) else { return nil }
         let cg = ohneAlpha(roh)
         let bildquelle = quelle.flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
-        let alt = bildquelle.flatMap { CGImageSourceCopyPropertiesAtIndex($0, 0, nil) as? [String: Any] } ?? [:]
-        let angaben = uebernommen(alt, breite: cg.width, hoehe: cg.height)
+        var alt = bildquelle.flatMap { CGImageSourceCopyPropertiesAtIndex($0, 0, nil) as? [String: Any] } ?? [:]
+        if !mitOrt {
+            // Ort steht in den GPS-Angaben und manchmal als Klartext (Stadt, Land) in den IPTC-Angaben.
+            alt[kCGImagePropertyGPSDictionary as String] = nil
+            alt[kCGImagePropertyIPTCDictionary as String] = nil
+        }
+        let hdr = quelle.flatMap { hdrBild($0, grad: k.drehungGrad) }
+        let angaben = uebernommen(alt, breite: cg.width, hoehe: cg.height, mitHDR: hdr != nil)
         let typ = bildquelle.flatMap { CGImageSourceGetType($0) as String? }.flatMap { UTType($0) }
         var ziele: [UTType] = [.jpeg]
         if let typ, typ.conforms(to: .heic) || typ.conforms(to: .heif) { ziele.insert(.heic, at: 0) }
@@ -174,6 +205,7 @@ enum Bildwerk {
             let puffer = NSMutableData()
             guard let schreiber = CGImageDestinationCreateWithData(puffer, ziel.identifier as CFString, 1, nil) else { continue }
             CGImageDestinationAddImage(schreiber, cg, angaben as CFDictionary)
+            if let hdr { CGImageDestinationAddAuxiliaryDataInfo(schreiber, kCGImageAuxiliaryDataTypeHDRGainMap, hdr as CFDictionary) }
             guard CGImageDestinationFinalize(schreiber), puffer.length > 0 else { continue }
             let ort = ortsangabe(alt)
             return Datei(daten: puffer as Data, endung: ziel == .heic ? "heic" : "jpg",
@@ -181,6 +213,62 @@ enum Bildwerk {
         }
         return nil
     }
+
+    // MARK: HDR und was beim Sichern verloren geht
+
+    /// Das HDR-Zusatzbild (Helligkeits-Verstärkung) der iPhone-Kamera, wie das Foto ausgerichtet und gedreht; nil = keines vorhanden.
+    static func hdrBild(_ quelle: Data, grad: Double) -> [CFString: Any]? {
+        guard let src = CGImageSourceCreateWithData(quelle as CFData, nil),
+              let info = CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, kCGImageAuxiliaryDataTypeHDRGainMap) as? [CFString: Any],
+              let karte = CIImage(data: quelle, options: [.auxiliaryHDRGainMap: true, .applyOrientationProperty: true, .colorSpace: NSNull()])
+        else { return nil }
+        let fertig = grad == 0 ? karte : labor.gedreht(karte, grad: grad)
+        let e = karte.extent.integral, w = Int(e.width), h = Int(e.height)
+        guard w > 0, h > 0 else { return nil }
+        let zeile = (w + 63) / 64 * 64
+        var px = [UInt8](repeating: 0, count: zeile * h)
+        // Rohwerte ohne Farbumrechnung: Das Zusatzbild ist eine Karte, kein Foto.
+        CIContext(options: [.workingColorSpace: NSNull(), .outputColorSpace: NSNull()])
+            .render(fertig, toBitmap: &px, rowBytes: zeile, bounds: e, format: .L8, colorSpace: nil)
+        let beschreibung: [CFString: Any] = [kCGImagePropertyWidth: w, kCGImagePropertyHeight: h, kCGImagePropertyBytesPerRow: zeile,
+                                             kCGImagePropertyPixelFormat: kCVPixelFormatType_OneComponent8]
+        var neu: [CFString: Any] = [kCGImageAuxiliaryDataInfoData: Data(px) as CFData,
+                                    kCGImageAuxiliaryDataInfoDataDescription: beschreibung as CFDictionary]
+        if let angaben = info[kCGImageAuxiliaryDataInfoMetadata] { neu[kCGImageAuxiliaryDataInfoMetadata] = angaben }
+        return neu
+    }
+
+    /// Was die Kopie nicht mehr kann. Die App sagt es vor dem Sichern.
+    enum Verlust: String, CaseIterable, Sendable { case live, hdr, portraet, raw }
+
+    static func verluste(_ quelle: Data?, istLive: Bool) -> [Verlust] {
+        var liste: [Verlust] = istLive ? [.live] : []
+        guard let quelle, let src = CGImageSourceCreateWithData(quelle as CFData, nil) else { return liste }
+        func zusatz(_ art: CFString) -> Bool { CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, art) != nil }
+        if !zusatz(kCGImageAuxiliaryDataTypeHDRGainMap) {
+            // HDR in anderer Form (10-Bit HLG/PQ oder die Norm-Karte mancher Kameras) schreibt Gradino nicht zurück.
+            var anders = CIImage(data: quelle)?.colorSpace.map { CGColorSpaceUsesITUR_2100TF($0) } ?? false
+            if #available(iOS 18.0, *), zusatz(kCGImageAuxiliaryDataTypeISOGainMap) { anders = true }
+            if anders { liste.append(.hdr) }
+        }
+        if zusatz(kCGImageAuxiliaryDataTypePortraitEffectsMatte) { liste.append(.portraet) }
+        if let typ = (CGImageSourceGetType(src) as String?).flatMap({ UTType($0) }), typ.conforms(to: .rawImage) { liste.append(.raw) }
+        return liste
+    }
+
+    // MARK: Teilen
+
+    /// Eigener Ordner für Dateien, die gerade geteilt werden. Wird nach dem Teilen, beim Start und beim Löschen des Archivs geleert.
+    static var teilOrdner: URL { FileManager.default.temporaryDirectory.appendingPathComponent("Teilen", isDirectory: true) }
+
+    static func teilDatei(_ daten: Data, endung: String) -> URL? {
+        teilenAufraeumen()
+        try? FileManager.default.createDirectory(at: teilOrdner, withIntermediateDirectories: true)
+        let url = teilOrdner.appendingPathComponent("\(AppRecipe.displayName).\(endung)")
+        return (try? daten.write(to: url, options: .atomic)) == nil ? nil : url
+    }
+
+    static func teilenAufraeumen() { try? FileManager.default.removeItem(at: teilOrdner) }
 
     /// Fotos haben keine Durchsichtigkeit; ohne diesen Schritt würde HEIC eine leere Durchsichtigkeits-Ebene mitspeichern.
     private static func ohneAlpha(_ cg: CGImage) -> CGImage {
@@ -192,11 +280,17 @@ enum Bildwerk {
     }
 
     /// Angaben des Originals ohne das, was nach dem Richten nicht mehr stimmt (Größe, Ausrichtung, Farbprofil, Apple-interne Verweise).
-    private static func uebernommen(_ alt: [String: Any], breite: Int, hoehe: Int) -> [String: Any] {
+    private static func uebernommen(_ alt: [String: Any], breite: Int, hoehe: Int, mitHDR: Bool) -> [String: Any] {
         var neu = alt
         for key in [kCGImagePropertyPixelWidth, kCGImagePropertyPixelHeight, kCGImagePropertyProfileName, kCGImagePropertyColorModel,
                     kCGImagePropertyDepth, kCGImagePropertyHasAlpha, kCGImagePropertyMakerAppleDictionary] {
             neu[key as String] = nil
+        }
+        // Ältere iPhones merken sich die HDR-Stärke nur in zwei Apple-Feldern; ohne sie wäre das Zusatzbild wirkungslos.
+        // Alle anderen Apple-Felder (z. B. der Verweis auf den Film eines Live-Fotos) fallen weg.
+        if mitHDR, let apple = alt[kCGImagePropertyMakerAppleDictionary as String] as? [String: Any] {
+            let staerke = apple.filter { $0.key == "33" || $0.key == "48" }
+            if !staerke.isEmpty { neu[kCGImagePropertyMakerAppleDictionary as String] = staerke }
         }
         neu[kCGImagePropertyOrientation as String] = 1
         if var tiff = neu[kCGImagePropertyTIFFDictionary as String] as? [String: Any] {
@@ -259,8 +353,8 @@ enum Bildwerk {
 
     // MARK: Beispiele
 
-    /// Beispielfoto (gemeinfrei, docs/beispielfotos-lizenzen.md): Abend am Meer, absichtlich schief und zu dunkel.
-    static func beispiel(_ name: String = "meer") -> CIImage {
+    /// Beispielfoto (gemeinfrei, docs/beispielfotos-lizenzen.md): Kuh an der Küste, von Natur aus 2,5° schief, absichtlich 2 Stufen dunkler gemacht.
+    static func beispiel(_ name: String = "kueste") -> CIImage {
         if let url = Bundle.main.url(forResource: "beispiel-\(name)", withExtension: "jpg"), let bild = CIImage(contentsOf: url) {
             return bild
         }
@@ -273,9 +367,6 @@ enum Bildwerk {
         let datei = FileManager.default.temporaryDirectory.appendingPathComponent("shot-result-ready")
         FileManager.default.createFile(atPath: datei.path, contents: Data())
     }
-
-    /// Gemessene Lage des Beispielfotos (Tests: `testBeispielfotoHatBefund`), nur für Bildschirmfotos.
-    static let beispielLage = Messung(helligkeit: 0, horizontGrad: -2.5, gesichtHelligkeit: nil, blauRot: 1)
 
     /// Fünf Fassungen eines Bildes nebeneinander (Probestreifen).
     static func fassungen(_ stufen: [Korrektur], von bild: CIImage, kante: CGFloat) -> [UIImage] {
@@ -302,6 +393,8 @@ final class Pruefung {
     /// Das Foto ließ sich nicht laden oder lesen (z. B. nur in iCloud und kein Internet).
     var ladefehler = false
     var istBeispiel = false
+    /// Was die gesicherte Kopie nicht mehr kann (Live, HDR, …).
+    var verluste: [Bildwerk.Verlust] = []
     private var lauf = 0
     private var fertigeDatei: (korrektur: Korrektur, datei: Bildwerk.Datei)?
 
@@ -309,7 +402,7 @@ final class Pruefung {
 
     /// Holt Fotodaten und prüft sie. Klappt das Laden nicht, bleibt das bisherige Foto stehen und `ladefehler` wird gesetzt.
     @discardableResult
-    func laden(_ holen: () async throws -> Data?) async -> Bool {
+    func laden(istLive: Bool = false, _ holen: () async throws -> Data?) async -> Bool {
         lauf += 1
         let dieser = lauf
         arbeitet = true
@@ -321,24 +414,22 @@ final class Pruefung {
             ladefehler = true
             return false
         }
-        return await pruefen(bild, quelle: daten, beispiel: false, dieser: dieser)
+        return await pruefen(bild, quelle: daten, istLive: istLive, beispiel: false, dieser: dieser)
     }
 
     /// Prüft das mitgelieferte Beispielfoto (zählt nicht als Befund, kommt nicht ins Archiv).
-    func beispielLaden() async {
+    func beispielLaden(_ foto: CIImage? = nil) async {
         lauf += 1
         arbeitet = true
         ladefehler = false
-        // Bildschirmfotos (`-seedDemo YES`): Horizont wie gemessen vorgeben, die Bilderkennung braucht im Simulator zu lange.
-        let lage = UserDefaults.standard.bool(forKey: "seedDemo") ? Bildwerk.beispielLage : nil
-        await pruefen(Bildwerk.beispiel(), quelle: nil, beispiel: true, dieser: lauf, lage: lage)
+        await pruefen(foto ?? Bildwerk.beispiel(), quelle: nil, istLive: false, beispiel: true, dieser: lauf)
     }
 
     @discardableResult
-    private func pruefen(_ bild: CIImage, quelle: Data?, beispiel: Bool, dieser: Int, lage: Messung? = nil) async -> Bool {
-        let (klein, anzeige, m) = await Task.detached(priority: .userInitiated) {
+    private func pruefen(_ bild: CIImage, quelle: Data?, istLive: Bool, beispiel: Bool, dieser: Int) async -> Bool {
+        let (klein, anzeige, m, weg) = await Task.detached(priority: .userInitiated) {
             let klein = Bildwerk.verkleinert(bild, kante: 1400)
-            return (klein, Bildwerk.ui(klein), Bildwerk.labor.messen(bild, lage: lage))
+            return (klein, Bildwerk.ui(klein), Bildwerk.labor.messen(bild), Bildwerk.verluste(quelle, istLive: istLive))
         }.value
         guard dieser == lauf else { return false }
         arbeitet = false
@@ -353,6 +444,7 @@ final class Pruefung {
         korrektur = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
         gerichtet = nil
         fertigeDatei = nil
+        verluste = weg
         zeit = .now
         return true
     }
@@ -364,7 +456,16 @@ final class Pruefung {
         gerichtet = await Task.detached(priority: .userInitiated) { Bildwerk.ui(Bildwerk.labor.anwenden(k, auf: vorschau)) }.value
     }
 
-    /// Volle Auflösung für „In Fotos sichern“ und „Teilen“ (einmal gerechnet, dann gemerkt).
+    /// Volle Auflösung zum Teilen, ohne Aufnahmeort. Die Datei liegt nur bis zum Ende des Teilens im Zwischenspeicher.
+    func teilDatei() async -> URL? {
+        guard let original else { return nil }
+        let k = korrektur, quelle = self.quelle
+        return await Task.detached(priority: .userInitiated) {
+            Bildwerk.datei(k, original: original, quelle: quelle, mitOrt: false).flatMap { Bildwerk.teilDatei($0.daten, endung: $0.endung) }
+        }.value
+    }
+
+    /// Volle Auflösung für „In Fotos sichern“ (einmal gerechnet, dann gemerkt).
     func datei() async -> Bildwerk.Datei? {
         guard let original else { return nil }
         let k = korrektur, quelle = self.quelle

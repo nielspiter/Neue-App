@@ -1,15 +1,28 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Alle Befunde sind auf dem Foto wirklich gemessen; künstlich verschlechterte Fotos: docs/beispielfotos-lizenzen.md.
 1-fragebogen -shotStage 0
 2-start-leer -shotStage 2
 3-befund-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+3b-zu-hell-ergebnis -shotStage 2 -seedDemo YES -beispielFoto hell -shotScan YES
+3c-gesicht-schatten-ergebnis -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -shotScan YES
+3d-wirkt-kuehl-ergebnis -shotStage 2 -seedDemo YES -beispielFoto kuehl -shotScan YES
+3e-unscharf-ergebnis -shotStage 2 -seedDemo YES -beispielFoto katze -beispielWeich 5 -shotScan YES
+3f-nichts-zu-richten-ergebnis -shotStage 2 -seedDemo YES -beispielFoto see -shotScan YES
 4-probestreifen -shotStage 2 -seedDemo YES -openStreifen YES -shotScan YES
+4b-probestreifen-farbe -shotStage 2 -seedDemo YES -beispielFoto kuehl -openStreifenArt zuBlau -shotScan YES
 5-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -shotScan YES
+5b-gesicht-ergebnis -shotStage 2 -seedDemo YES -beispielFoto gegenlicht -shotRichten YES -shotScan YES
+5c-zu-hell-gerichtet-ergebnis -shotStage 2 -seedDemo YES -beispielFoto hell -shotRichten YES -shotScan YES
 6-serie-ergebnis -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES -shotScan YES
 6b-serie-gesperrt -shotStage 2 -startTab serien
-7-archiv -shotStage 2 -seedDemo YES -startTab archiv -shotScan YES
-7b-archiv-offen -shotStage 2 -seedDemo YES -startTab archiv -shotArchivOffen YES -shotScan YES
+6c-serie-gross-ergebnis -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES -shotSerieGross YES -shotScan YES
+7-archiv-ergebnis -shotStage 2 -seedDemo YES -startTab archiv -shotScan YES
+7b-archiv-offen-ergebnis -shotStage 2 -seedDemo YES -startTab archiv -shotArchivOffen YES -shotScan YES
 8-profil -shotStage 2 -startTab profil
-9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+8b-profil-unten -shotStage 2 -startTab profil -shotProfilUnten YES
+8c-loeschfrage -shotStage 2 -startTab profil -shotLoeschfrage YES
+9-bezahlseite -shotStage 2 -showPaywall YES
+9b-bezahlseite-nach-sprachwechsel -shotStage 2 -seedDemo YES -showPaywall YES -shotSprache fr -shotScan YES
 13-ladefehler -shotStage 2 -shotLadefehler YES
 14-start-fr -shotStage 2 -app.language fr
 15-serie-leer -shotStage 2 -startTab serien -core.devUnlock YES

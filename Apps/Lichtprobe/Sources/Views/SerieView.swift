@@ -1,6 +1,8 @@
 import SwiftUI
 import PhotosUI
+import CoreImage.CIFilterBuiltins
 import PhotoCore
+import UniformTypeIdentifiers
 
 /// Ein Foto der Serie mit eigenem Befund.
 struct SerienBild: Identifiable {
@@ -22,9 +24,12 @@ struct SerienBild: Identifiable {
     var entscheidung = Entscheidung.offen
     var gesichert = false
 
-    /// Unscharf oder stark gekippt: Darüber entscheidet der Mensch.
+    /// Was die gesicherte Kopie nicht mehr kann (Live, HDR, …).
+    var verluste: [Bildwerk.Verlust] = []
+
+    /// Unscharf oder deutlich gekippt (ab 3°): Darüber entscheidet der Mensch.
     var brauchtBlick: Bool {
-        befunde.contains { !$0.reparierbar || ($0.art == .horizont && abs($0.wert) > 6) }
+        befunde.contains { !$0.reparierbar || ($0.art == .horizont && abs($0.wert) >= BefundRegeln.horizontAnsehenAb) }
     }
 
     var lage: Lage {
@@ -39,12 +44,14 @@ struct SerienBild: Identifiable {
     }
 
     /// Prüft ein Foto und richtet die Vorschau. Farbe nur, wenn der Nutzer „Farbe mitrichten“ eingeschaltet hat.
-    static func pruefen(_ original: CIImage, item: PhotosPickerItem? = nil, mitFarbe: Bool, lage: Messung? = nil) -> SerienBild? {
+    static func pruefen(_ original: CIImage, item: PhotosPickerItem? = nil, mitFarbe: Bool, quelle: Data? = nil) -> SerienBild? {
         let klein = Bildwerk.verkleinert(original, kante: 600)
-        let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(original, lage: lage))
+        let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(original))
         let k = Korrektur.vorschlag(fuer: befunde, mitFarbe: mitFarbe)
         guard let vor = Bildwerk.ui(klein), let nach = Bildwerk.ui(Bildwerk.labor.anwenden(k, auf: klein)) else { return nil }
-        return SerienBild(item: item, vorschau: klein, vorher: vor, nachher: nach, befunde: befunde, korrektur: k)
+        let live = item?.supportedContentTypes.contains { $0.conforms(to: .livePhoto) } ?? false
+        return SerienBild(item: item, vorschau: klein, vorher: vor, nachher: nach, befunde: befunde, korrektur: k,
+                          verluste: Bildwerk.verluste(quelle, istLive: live))
     }
 
     mutating func neueKorrektur(_ k: Korrektur) {
@@ -54,185 +61,61 @@ struct SerienBild: Identifiable {
     }
 }
 
-/// Serie: bis zu 50 Fotos auf einmal, jedes mit eigenem Befund. Was einen Blick braucht, steht zuerst und trägt einen Punkt.
-/// Ein Hauptknopf fest über dem Menü: erst „N ansehen“, danach „N sichern“. Alles Weitere im Menü „…“. Nur mit Voll.
-struct SerieView: View {
-    @Environment(CoreServices.self) private var core
-    @State private var auswahl: [PhotosPickerItem] = []
-    @State private var bilder: [SerienBild] = []
-    @State private var fortschritt = 0
-    @State private var gesamt = 0
-    @State private var arbeitet = false
-    @State private var mitFarbe = false
-    @State private var meldung: String?
-    @State private var ansicht: SerienZiel?
-    @State private var zeigeAuswahl = false
+/// Die laufende Serie. Liegt in der App und nicht in der Ansicht, damit sie Reiter- und Sprachwechsel übersteht.
+@MainActor
+@Observable
+final class Serie {
+    var bilder: [SerienBild] = []
+    var fortschritt = 0
+    var gesamt = 0
+    var arbeitet = false
+    var mitFarbe = false
+    var meldung: String?
 
-    struct SerienZiel: Identifiable { let id: UUID }
+    var zuSichern: [SerienBild] { bilder.filter { $0.lage == .gerichtet } }
 
-    private var zuSichern: [SerienBild] { bilder.filter { $0.lage == .gerichtet } }
-    private var ansehen: [SerienBild] { bilder.filter { $0.lage == .ansehen } }
-    private var sortiert: [SerienBild] { bilder.filter(\.brauchtBlick) + bilder.filter { !$0.brauchtBlick } }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    kopf
-                    if !core.purchases.hasAccess || (bilder.isEmpty && !arbeitet) {
-                        einstieg
-                    } else {
-                        raster
-                    }
-                }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 24)
-            }
-            hauptknopf
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
-        }
-        .laborGrund()
-        .photosPicker(isPresented: $zeigeAuswahl, selection: $auswahl, maxSelectionCount: AppRecipe.serieMax,
-                      matching: .images, preferredItemEncoding: .current)
-        .onChange(of: auswahl) { _, neu in
-            guard !neu.isEmpty else { return }
-            auswahl = []
-            Task { await verarbeiten(neu) }
-        }
-        .onChange(of: mitFarbe) { _, _ in Task { await farbeUmstellen() } }
-        .sheet(item: $ansicht) { ziel in
-            SerienBildAnsicht(bilder: $bilder, id: ziel.id)
-        }
-        .task(id: core.purchases.hasAccess) { await beispielSerie() }
+    func leeren() {
+        bilder = []
+        meldung = nil
     }
 
-    private var kopf: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("serie.titel"))
-                    .font(Schrift.titel)
-                    .foregroundStyle(Farbe.tinte)
-                    .accessibilityAddTraits(.isHeader)
-                if arbeitet {
-                    Text(T("serie.arbeitet", fortschritt, gesamt)).etikett()
-                } else if !bilder.isEmpty && core.purchases.hasAccess {
-                    Text(T("serie.stand", bilder.count, zuSichern.count, ansehen.count)).etikett()
-                }
-            }
-            Spacer(minLength: 8)
-            if !bilder.isEmpty && !arbeitet && core.purchases.hasAccess { menue }
-        }
-        .padding(.top, 12)
+    /// „12 Fotos · 5 gerichtet · 4 gut · 3 ansehen“: Jedes Foto steht in genau einer Gruppe, die Zahlen ergeben zusammen alle Fotos.
+    var stand: String {
+        ([T("serie.stand", bilder.count)] + Self.gruppen(bilder).map { T("serie.stand.\(String(describing: $0.lage))", $0.zahl) }).joined(separator: " · ")
     }
 
-    private var menue: some View {
-        Menu {
-            if !ansehen.isEmpty && !zuSichern.isEmpty {
-                Button(T("serie.sichernKnopf", zuSichern.count), systemImage: "square.and.arrow.down") { Task { await sichern() } }
-            }
-            Toggle(T("serie.farbe"), isOn: $mitFarbe)
-            Button(T("serie.neu"), systemImage: "photo.on.rectangle") {
-                bilder = []
-                meldung = nil
-            }
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 20, weight: .regular))
-                .foregroundStyle(Farbe.cyan)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .accessibilityLabel(T("serie.mehr"))
-    }
-
-    /// Vor der Auswahl (und ohne Voll): was die Serie tut, mit Beispielfotos statt grauer Kästen.
-    private var einstieg: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(T("serie.leer")).font(Schrift.text).foregroundStyle(Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-            LazyVGrid(columns: Self.spalten, spacing: 4) {
-                ForEach(Array(["stadt", "wiese", "hund", "berge", "fruehstueck", "katze"].enumerated()), id: \.element) { i, name in
-                    SerienKachel(bild: UIImage(named: "beispiel-\(name).jpg"), punkt: i == 0)
-                }
-            }
-            .accessibilityHidden(true)
-            if core.purchases.hasAccess {
-                Toggle(isOn: $mitFarbe) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("serie.farbe")).font(Schrift.text).foregroundStyle(Farbe.tinte)
-                        Text(T("serie.farbe.text")).font(Schrift.klein).foregroundStyle(Farbe.leise)
-                    }
-                }
-                .tint(Farbe.cyan)
-            } else {
-                Text(T("serie.voll")).font(Schrift.text).foregroundStyle(Farbe.tinte)
-            }
-            if let meldung { Text(meldung).font(Schrift.klein).foregroundStyle(Farbe.cyan) }
-        }
-    }
-
-    private static let spalten = Array(repeating: GridItem(.flexible(), spacing: 4), count: 3)
-
-    private var raster: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            LazyVGrid(columns: Self.spalten, spacing: 4) {
-                ForEach(sortiert) { bild in
-                    Button { ansicht = SerienZiel(id: bild.id) } label: {
-                        SerienKachel(bild: bild.nachher, punkt: bild.lage == .ansehen, blass: bild.lage == .weggelassen)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("serie.bild", (bilder.firstIndex { $0.id == bild.id } ?? 0) + 1,
-                                          T("serie.lage.\(String(describing: bild.lage))")))
-                }
-            }
-            if let meldung {
-                Text(meldung).font(Schrift.klein).foregroundStyle(Farbe.cyan)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var hauptknopf: some View {
-        if !core.purchases.hasAccess {
-            HauptKnopf(titel: T("serie.vollAnsehen")) { core.isPaywallPresented = true }
-        } else if arbeitet {
-            ProgressView(value: Double(fortschritt), total: Double(max(1, gesamt))).tint(Farbe.cyan).frame(height: 54)
-        } else if bilder.isEmpty {
-            HauptKnopf(titel: T("serie.waehlen", AppRecipe.serieMax)) { zeigeAuswahl = true }
-        } else if let erstes = sortiert.first(where: { $0.lage == .ansehen }) {
-            HauptKnopf(titel: T("serie.ansehenKnopf", ansehen.count)) { ansicht = SerienZiel(id: erstes.id) }
-        } else if !zuSichern.isEmpty {
-            HauptKnopf(titel: T("serie.sichernKnopf", zuSichern.count)) { Task { await sichern() } }
-        } else {
-            HauptKnopf(titel: T("serie.waehlen", AppRecipe.serieMax)) { zeigeAuswahl = true }
-        }
+    static func gruppen(_ bilder: [SerienBild]) -> [(lage: SerienBild.Lage, zahl: Int)] {
+        let reihe: [SerienBild.Lage] = [.gesichert, .gerichtet, .gut, .weggelassen, .ansehen]
+        return reihe.map { lage in (lage: lage, zahl: bilder.filter { $0.lage == lage }.count) }.filter { $0.zahl > 0 }
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo YES -startTab serien`): zwölf verschiedene gemeinfreie Fotos, einige absichtlich
-    /// dunkel, hell, schief oder unscharf. Horizont ist hier vorgegeben, weil die Bilderkennung im Simulator langsam ist.
-    private func beispielSerie() async {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"), bilder.isEmpty, core.purchases.hasAccess else { return }
+    /// dunkel, hell oder unscharf gemacht. Gemessen wird wie bei echten Fotos.
+    func beispiele() async {
+        guard bilder.isEmpty else { return }
         bilder = await Task.detached(priority: .userInitiated) {
-            let liste: [(name: String, licht: Double, schief: Double, weich: Double)] = [
-                ("meer", 0.8, 0, 0), ("wiese", -1.4, 0, 0), ("hund", 0, 0, 0), ("berge", 0, 3, 0), ("katze", 0, 0, 5), ("stadt", -1.6, 0, 0),
-                ("kaefer", 0, 0, 0), ("strick", 0, 0, 0), ("fruehstueck", 0, 0, 6), ("jeans", -1.2, 0, 0), ("uhr", 0, 0, 0), ("salat", 0.9, 8, 0)
+            let liste: [(name: String, licht: Double, weich: Double)] = [
+                ("kueste", 0, 0), ("wiese", -2, 0), ("hund", 0, 0), ("brandung", 0, 0), ("katze", 0, 5), ("stadt", -2.2, 0),
+                ("kaefer", 0, 0), ("strick", 0, 0), ("fruehstueck", 0, 6), ("jeans", -2, 0), ("uhr", 0, 0), ("garten", 0, 0)
             ]
             return liste.compactMap { b in
-                var bild = Bildwerk.verkleinert(Bildwerk.beispiel(b.name), kante: 360)
+                var bild = Bildwerk.verkleinert(Bildwerk.beispiel(b.name), kante: 640)
                 let rand = bild.extent
-                bild = Bildwerk.labor.anwenden(Korrektur(drehungGrad: b.schief, belichtung: b.licht), auf: bild)
-                if b.weich > 0 { bild = bild.clampedToExtent().applyingGaussianBlur(sigma: b.weich / 2).cropped(to: rand) }
-                let lage = Messung(helligkeit: 0, horizontGrad: b.schief == 0 ? nil : b.schief, gesichtHelligkeit: nil, blauRot: 1, kantenbreite: nil)
-                return SerienBild.pruefen(bild, mitFarbe: false, lage: lage)
+                if b.licht != 0 {
+                    let f = CIFilter.exposureAdjust()
+                    f.inputImage = bild
+                    f.ev = Float(b.licht)
+                    bild = f.outputImage ?? bild
+                }
+                if b.weich > 0 { bild = bild.clampedToExtent().applyingGaussianBlur(sigma: b.weich).cropped(to: rand) }
+                return SerienBild.pruefen(bild, mitFarbe: false)
             }
         }.value
-        Bildwerk.fotoBereit()
     }
 
     /// Jedes Foto bekommt seinen eigenen Befund und Vorschlag. Ladefehler werden gezählt und gemeldet.
-    private func verarbeiten(_ items: [PhotosPickerItem]) async {
+    @discardableResult
+    func verarbeiten(_ items: [PhotosPickerItem]) async -> Bool {
         arbeitet = true
         bilder = []
         gesamt = items.count
@@ -244,17 +127,21 @@ struct SerieView: View {
             fortschritt += 1
             guard let daten = try? await item.loadTransferable(type: Data.self) else { nichtGeladen += 1; continue }
             let neu = await Task.detached(priority: .userInitiated) {
-                Bildwerk.bild(aus: daten).flatMap { SerienBild.pruefen($0, item: item, mitFarbe: farbe) }
+                Bildwerk.bild(aus: daten).flatMap { SerienBild.pruefen($0, item: item, mitFarbe: farbe, quelle: daten) }
             }.value
             if let neu { bilder.append(neu) } else { nichtGeladen += 1 }
         }
         arbeitet = false
-        if nichtGeladen > 0 { meldung = T("serie.nichtGeladen", nichtGeladen) }
-        if !bilder.isEmpty { core.notePositiveMoment() }
+        // Vor dem Sichern sagen, was fehlt und was die Kopien nicht mehr können.
+        let live = bilder.filter { $0.verluste.contains(.live) }.count, hdr = bilder.filter { $0.verluste.contains(.hdr) }.count
+        let saetze = [nichtGeladen > 0 ? T("serie.nichtGeladen", nichtGeladen) : nil, live > 0 ? T("serie.live", live) : nil,
+                      hdr > 0 ? T("serie.hdr", hdr) : nil].compactMap { $0 }
+        meldung = saetze.isEmpty ? nil : saetze.joined(separator: " ")
+        return !bilder.isEmpty
     }
 
     /// „Farbe mitrichten“ umgelegt: Vorschläge neu rechnen, selbst gewählte Stufen bleiben.
-    private func farbeUmstellen() async {
+    func farbeUmstellen() async {
         guard !bilder.isEmpty, !arbeitet else { return }
         let alt = bilder, farbe = mitFarbe
         let neu = await Task.detached(priority: .userInitiated) {
@@ -277,7 +164,7 @@ struct SerieView: View {
     }
 
     /// Volle Auflösung je Foto neu laden, richten, als Kopie in Fotos sichern. Sagt genau, was nicht geklappt hat.
-    private func sichern() async {
+    func sichern() async {
         let liste = zuSichern
         arbeitet = true
         meldung = nil
@@ -307,6 +194,160 @@ struct SerieView: View {
         arbeitet = false
         meldung = schlecht == 0 ? T("serie.gesichert", gut) : T("serie.teilsGesichert", gut, schlecht)
         if gut > 0 { Haptics.success() }
+    }
+}
+
+/// Serie: bis zu 50 Fotos auf einmal, jedes mit eigenem Befund. Was einen Blick braucht, steht zuerst und trägt einen Punkt.
+/// Ein Hauptknopf fest über dem Menü: erst „N ansehen“, danach „N sichern“. Alles Weitere im Menü „…“. Nur mit Voll.
+struct SerieView: View {
+    @Environment(CoreServices.self) private var core
+    @Bindable var serie: Serie
+    @State private var auswahl: [PhotosPickerItem] = []
+    @State private var ansicht: SerienZiel?
+    @State private var zeigeAuswahl = false
+
+    struct SerienZiel: Identifiable { let id: UUID }
+
+    private var bilder: [SerienBild] { serie.bilder }
+    private var zuSichern: [SerienBild] { serie.zuSichern }
+    private var ansehen: [SerienBild] { bilder.filter { $0.lage == .ansehen } }
+    private var sortiert: [SerienBild] { bilder.filter(\.brauchtBlick) + bilder.filter { !$0.brauchtBlick } }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    kopf
+                    if !core.purchases.hasAccess || (bilder.isEmpty && !serie.arbeitet) {
+                        einstieg
+                    } else {
+                        raster
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.bottom, 24)
+            }
+            hauptknopf
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+        }
+        .laborGrund()
+        .photosPicker(isPresented: $zeigeAuswahl, selection: $auswahl, maxSelectionCount: AppRecipe.serieMax,
+                      matching: .images, preferredItemEncoding: .current)
+        .onChange(of: auswahl) { _, neu in
+            guard !neu.isEmpty else { return }
+            auswahl = []
+            Task { if await serie.verarbeiten(neu) { core.notePositiveMoment() } }
+        }
+        .onChange(of: serie.mitFarbe) { _, _ in Task { await serie.farbeUmstellen() } }
+        .sheet(item: $ansicht) { ziel in
+            SerienBildAnsicht(bilder: $serie.bilder, id: ziel.id)
+        }
+        .task(id: core.purchases.hasAccess) {
+            guard UserDefaults.standard.bool(forKey: "seedDemo"), core.purchases.hasAccess else { return }
+            await serie.beispiele()
+            // Bildschirmfoto der Großansicht: erstes Foto, das einen Blick braucht.
+            if UserDefaults.standard.bool(forKey: "shotSerieGross"), let erstes = ansehen.first {
+                ansicht = SerienZiel(id: erstes.id)
+                try? await Task.sleep(for: .seconds(1))
+            }
+            Bildwerk.fotoBereit()
+        }
+    }
+
+    private var kopf: some View {
+        SeitenKopf(titel: T("serie.titel"), zeile: kopfZeile) {
+            if !bilder.isEmpty && !serie.arbeitet && core.purchases.hasAccess { menue }
+        }
+    }
+
+    private var kopfZeile: String? {
+        guard core.purchases.hasAccess else { return nil }
+        if serie.arbeitet { return T("serie.arbeitet", serie.fortschritt, serie.gesamt) }
+        return bilder.isEmpty ? nil : serie.stand
+    }
+
+    private var menue: some View {
+        Menu {
+            if !ansehen.isEmpty && !zuSichern.isEmpty {
+                Button(T("serie.sichernKnopf", zuSichern.count), systemImage: "square.and.arrow.down") { Task { await serie.sichern() } }
+            }
+            Toggle(T("serie.farbe"), isOn: $serie.mitFarbe)
+            Button(T("serie.neu"), systemImage: "photo.on.rectangle") {
+                serie.leeren()
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 20, weight: .regular))
+                .foregroundStyle(Farbe.cyan)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("serie.mehr"))
+    }
+
+    /// Vor der Auswahl (und ohne Voll): was die Serie tut, mit Beispielfotos statt grauer Kästen.
+    private var einstieg: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(T("serie.leer")).font(Schrift.text).foregroundStyle(Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+            LazyVGrid(columns: Self.spalten, spacing: 4) {
+                ForEach(Array(["stadt", "wiese", "hund", "berge", "fruehstueck", "katze"].enumerated()), id: \.element) { i, name in
+                    SerienKachel(bild: UIImage(named: "beispiel-\(name).jpg"), punkt: i == 0)
+                }
+            }
+            .accessibilityHidden(true)
+            if core.purchases.hasAccess {
+                Toggle(isOn: $serie.mitFarbe) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("serie.farbe")).font(Schrift.text).foregroundStyle(Farbe.tinte)
+                        Text(T("serie.farbe.text")).font(Schrift.klein).foregroundStyle(Farbe.leise)
+                    }
+                }
+                .tint(Farbe.cyan)
+            } else {
+                Text(T("serie.voll")).font(Schrift.text).foregroundStyle(Farbe.tinte)
+            }
+            if let meldung = serie.meldung { Text(meldung).font(Schrift.klein).foregroundStyle(Farbe.cyan) }
+        }
+    }
+
+    private static let spalten = Array(repeating: GridItem(.flexible(), spacing: 4), count: 3)
+
+    private var raster: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            LazyVGrid(columns: Self.spalten, spacing: 4) {
+                ForEach(sortiert) { bild in
+                    Button { ansicht = SerienZiel(id: bild.id) } label: {
+                        SerienKachel(bild: bild.nachher, punkt: bild.lage == .ansehen, blass: bild.lage == .weggelassen)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("serie.bild", (bilder.firstIndex { $0.id == bild.id } ?? 0) + 1,
+                                          T("serie.lage.\(String(describing: bild.lage))")))
+                }
+            }
+            if let meldung = serie.meldung {
+                Text(meldung).font(Schrift.klein).foregroundStyle(Farbe.cyan)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var hauptknopf: some View {
+        if !core.purchases.hasAccess {
+            HauptKnopf(titel: T("serie.vollAnsehen")) { core.isPaywallPresented = true }
+        } else if serie.arbeitet {
+            ProgressView(value: Double(serie.fortschritt), total: Double(max(1, serie.gesamt))).tint(Farbe.cyan).frame(height: 54)
+        } else if bilder.isEmpty {
+            HauptKnopf(titel: T("serie.waehlen", AppRecipe.serieMax)) { zeigeAuswahl = true }
+        } else if let erstes = sortiert.first(where: { $0.lage == .ansehen }) {
+            HauptKnopf(titel: T("serie.ansehenKnopf", ansehen.count)) { ansicht = SerienZiel(id: erstes.id) }
+        } else if !zuSichern.isEmpty {
+            HauptKnopf(titel: T("serie.sichernKnopf", zuSichern.count)) { Task { await serie.sichern() } }
+        } else {
+            HauptKnopf(titel: T("serie.waehlen", AppRecipe.serieMax)) { zeigeAuswahl = true }
+        }
     }
 }
 
@@ -380,24 +421,15 @@ struct SerienBildAnsicht: View {
     private func inhalt(_ bild: SerienBild, _ stelle: Int) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Image(uiImage: vorher ? bild.vorher : bild.nachher)
-                    .resizable()
-                    .scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay(alignment: .bottomTrailing) { HaltenPille(vorher: vorher) }
+                FotoFlaeche(bild: vorher ? bild.vorher : bild.nachher)
+                    .overlay(alignment: .bottom) { HaltenPille(vorher: vorher) }
                     .onLongPressGesture(minimumDuration: 0.05, maximumDistance: 40, perform: {}, onPressingChanged: { vorher = $0 })
                     .accessibilityLabel(T("ergebnis.bild"))
                 if bild.befunde.isEmpty {
                     Text(T("befund.keiner")).font(Schrift.text).foregroundStyle(Farbe.tinte)
                 }
                 ForEach(bild.befunde) { b in
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Circle().fill(Farbe.marke(b.art)).frame(width: 8, height: 8)
-                        Text(BefundText.ergebnis(b, korrektur: bild.korrektur))
-                            .font(Schrift.text)
-                            .foregroundStyle(Farbe.tinte)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    PunktZeile(farbe: Farbe.marke(b.art), text: BefundText.ergebnis(b, korrektur: bild.korrektur))
                 }
                 Button(T("streifen.mini")) {
                     streifen = StreifenZiel(art: bild.befunde.first(where: \.reparierbar)?.art ?? .dunkel)

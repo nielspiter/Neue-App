@@ -19,7 +19,7 @@ struct LebenderStreifen: View {
                 .frame(height: hoehe)
                 .accessibilityElement()
                 .accessibilityLabel(T("streifen.name"))
-                .accessibilityValue(T("streifen.stufe", BefundText.streifen[gewaehlt]))
+                .accessibilityValue(T("streifen.stufe", BefundText.streifen(gewaehlt)))
                 .accessibilityAdjustableAction { richtung in
                     waehle(gewaehlt + (richtung == .increment ? 1 : -1))
                 }
@@ -90,22 +90,24 @@ struct LebenderStreifen: View {
 /// Die fünf Werte unter einem Streifen. Kein Text liegt auf dem Foto.
 struct StufenWerte: View {
     let gewaehlt: Int
+    var mitte = T("streifen.mitte")
     let aktion: (Int) -> Void
 
     var body: some View {
         HStack(spacing: 2) {
             ForEach(0..<5, id: \.self) { i in
                 Button { aktion(i) } label: {
-                    Text(BefundText.streifen[i])
+                    Text(BefundText.streifen(i, mitte: mitte))
                         .font(.system(.footnote, design: .rounded, weight: i == gewaehlt ? .semibold : .regular))
                         .foregroundStyle(i == gewaehlt ? Farbe.cyan : Farbe.leise)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1) // fünf Werte nebeneinander, sonst bricht das Wort ab
                         .frame(maxWidth: .infinity, minHeight: 28)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(T("streifen.stufe", BefundText.streifen[i]))
+                .accessibilityLabel(T("streifen.stufe", BefundText.streifen(i, mitte: mitte)))
                 .accessibilityAddTraits(i == gewaehlt ? .isSelected : [])
             }
         }
@@ -116,6 +118,7 @@ struct StufenWerte: View {
 struct StreifenReihe: View {
     let bilder: [UIImage]
     let gewaehlt: Int
+    let mitte: String
     let aktion: (Int) -> Void
 
     var body: some View {
@@ -139,7 +142,7 @@ struct StreifenReihe: View {
                     .accessibilityHidden(true)
                 }
             }
-            StufenWerte(gewaehlt: gewaehlt, aktion: aktion)
+            StufenWerte(gewaehlt: gewaehlt, mitte: mitte, aktion: aktion)
         }
     }
 }

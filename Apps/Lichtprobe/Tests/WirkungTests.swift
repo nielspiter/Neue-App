@@ -31,6 +31,14 @@ final class WirkungTests: XCTestCase {
             meer.close()
             UIColor(red: 0.27, green: 0.37, blue: 0.47, alpha: 1).setFill()
             meer.fill()
+            // Wellen: Wasser ist unruhiger als der Himmel, wie auf echten Fotos.
+            ctx.cgContext.saveGState()
+            meer.addClip()
+            UIColor(red: 0.34, green: 0.45, blue: 0.55, alpha: 1).setFill()
+            for i in 0..<400 {
+                ctx.cgContext.fill(CGRect(x: CGFloat(i * 197 % 1200), y: 510 + CGFloat(i * 89 % 385), width: 34, height: 3))
+            }
+            ctx.cgContext.restoreGState()
             UIColor(red: 0.86, green: 0.85, blue: 0.78, alpha: 1).setFill()
             ctx.cgContext.fillEllipse(in: CGRect(x: 820, y: 150, width: 110, height: 110))
             UIColor(red: 0.12, green: 0.14, blue: 0.17, alpha: 1).setFill()
@@ -39,21 +47,184 @@ final class WirkungTests: XCTestCase {
         return CIImage(image: bild)!
     }
 
-    /// Steigung der Himmel-Meer-Grenze im Bild, unabhängig von Vision gemessen (Grad, positiv = steigt nach rechts).
+    /// Mittlere lineare Helligkeit eines Ausschnitts, unabhängig von der Messung der App.
+    private func hell(_ bild: CIImage, in rect: CGRect) -> Double {
+        let f = CIFilter.areaAverage()
+        f.inputImage = bild
+        f.extent = rect
+        var px = [Float](repeating: 0, count: 4)
+        labor.context.render(f.outputImage!, toBitmap: &px, rowBytes: 16, bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
+                             format: .RGBAf, colorSpace: CGColorSpace(name: CGColorSpace.linearSRGB))
+        return 0.2126 * Double(px[0]) + 0.7152 * Double(px[1]) + 0.0722 * Double(px[2])
+    }
+
+    /// Steigung der Himmel-Meer-Grenze im Bild, unabhängig von der Messung der App (Grad, positiv = steigt nach rechts).
     private func kanteGrad(_ bild: CIImage) -> Double {
         func grenze(_ x: CGFloat) -> Double {
             var letzte = 1.0
             for y in stride(from: bild.extent.height - 220, to: 100, by: -1) {
-                let hell = labor.leuchtdichte(bild, in: CGRect(x: x, y: y, width: 4, height: 1))
-                if hell < 0.2 && letzte >= 0.2 { return Double(y) }
-                letzte = hell
+                let h = hell(bild, in: CGRect(x: x, y: y, width: 4, height: 1))
+                if h < 0.2 && letzte >= 0.2 { return Double(y) }
+                letzte = h
             }
             return .nan
         }
         return atan2(grenze(1100) - grenze(100), 1000) * 180 / .pi
     }
 
-    // MARK: Horizont (P1)
+    private func fotos(_ ordner: String) throws -> [URL] {
+        let pfad = try XCTUnwrap(Bundle(for: Self.self).url(forResource: ordner, withExtension: nil))
+        return (FileManager.default.enumerator(at: pfad, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL }
+            .filter { $0.pathExtension == "jpg" } ?? []).sorted { $0.path < $1.path }
+    }
+    /// 29 Alltagsfotos der Projekte (Teil des Eichsatzes).
+    private func eichsatz() throws -> [URL] { try fotos("beispielfotos") }
+    /// 27 Handyfotos, die beim Eichen der Regeln nicht benutzt wurden (docs/messung.md).
+    private func pruefsatz() throws -> [URL] { try fotos("Pruefsatz") }
+
+    /// Dasselbe Foto anders belichtet, wie es die Kamera als 8-Bit-Datei speichert (Zeichnung über Weiß ist verloren).
+    private func belichtet(_ bild: CIImage, _ ev: Double) throws -> CIImage {
+        let f = CIFilter.exposureAdjust()
+        f.inputImage = bild
+        f.ev = Float(ev)
+        return CIImage(cgImage: try XCTUnwrap(labor.context.createCGImage(try XCTUnwrap(f.outputImage), from: bild.extent.integral,
+                                                                           format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))))
+    }
+
+    /// Mittlerer Abstand zweier Bilder in Bildwerten (0 = gleich).
+    private func abstand(_ a: Raster, _ b: Raster) -> Double {
+        guard a.werte.count == b.werte.count, !a.werte.isEmpty else { return 1 }
+        return sqrt(zip(a.werte, b.werte).reduce(0) { $0 + Double(($1.0 - $1.1) * ($1.0 - $1.1)) } / Double(a.werte.count))
+    }
+
+    private func arten(_ bild: CIImage) -> Set<BefundArt> { Set(BefundRegeln.befunde(aus: labor.messen(bild)).map(\.art)) }
+
+    // MARK: Nach dem Richten ist der Befund weg (Fehler 5 der Nachprüfung), je Befundart
+
+    private func pruefeWeg(_ bild: CIImage, _ art: BefundArt, _ text: String = "", file: StaticString = #filePath, line: UInt = #line) {
+        let befunde = BefundRegeln.befunde(aus: labor.messen(bild))
+        XCTAssertTrue(befunde.contains { $0.art == art }, "\(text) nicht erkannt: \(befunde)", file: file, line: line)
+        let danach = BefundRegeln.befunde(aus: labor.messen(labor.anwenden(Korrektur.vorschlag(fuer: befunde), auf: bild)))
+        XCTAssertFalse(danach.contains { $0.art == art }, "\(text) steht nach dem Richten wieder da: \(danach)", file: file, line: line)
+        XCTAssertFalse(danach.contains { $0.reparierbar }, "\(text) neuer Befund durch das Richten: \(danach)", file: file, line: line)
+    }
+
+    func testWegHorizontUndDunkel() {
+        pruefeWeg(Bildwerk.beispiel("kueste"), .horizont)
+        pruefeWeg(Bildwerk.beispiel("kueste"), .dunkel)
+        pruefeWeg(Bildwerk.beispiel("brandung"), .horizont)
+    }
+
+    func testWegHell() { pruefeWeg(Bildwerk.beispiel("hell"), .hell) }
+
+    /// Blau/Rot 1,2 und 0,8 auf einer grauen Fläche und an einem echten Foto.
+    func testWegFarbe() {
+        for (v, art) in [(1.2, BefundArt.zuBlau), (1.35, .zuBlau), (0.8, .zuWarm), (0.72, .zuWarm)] {
+            pruefeWeg(flaeche(0.7, 0.7 * (1 + v) / 2, 0.7 * v), art, "Stich \(v)")
+        }
+        pruefeWeg(Bildwerk.beispiel("kuehl"), .zuBlau)
+    }
+
+    /// Gesicht drei Stufen im Schatten vor hellem Himmel (gemalt, das Gesicht wird vorgegeben) und an einem echten Gesicht (erkannt).
+    func testWegGesichtImSchatten() throws {
+        let grund = flaeche(0.8, 0.85, 0.95)
+        let rahmen = CGRect(x: 220, y: 140, width: 200, height: 220)
+        let tief = 0.3 / 8 // normale Haut 0,3 linear, drei Stufen dunkler
+        let wert = Double(Raster.bildwert(Float(tief)))
+        let bild = flaeche(wert, wert, wert).cropped(to: rahmen).composited(over: grund)
+        let relativ = CGRect(x: rahmen.minX / 640, y: rahmen.minY / 480, width: rahmen.width / 640, height: rahmen.height / 480)
+        let vorher = try XCTUnwrap(Labor.gesicht(in: relativ, labor.raster(bild)))
+        let stufen = try XCTUnwrap(vorher.imSchatten, "\(vorher)")
+        let danach = labor.anwenden(Korrektur(schatten: stufen), auf: bild)
+        let nachher = try XCTUnwrap(Labor.gesicht(in: relativ, labor.raster(danach)))
+        XCTAssertNil(nachher.imSchatten, "\(nachher)")
+        XCTAssertGreaterThan(nachher.helligkeit, 0.14, "mittelhell")
+        XCTAssertEqual(nachher.umgebung, vorher.umgebung, accuracy: 0.02, "der Himmel bleibt")
+
+        let person = Bildwerk.beispiel("gegenlicht")
+        XCTAssertNotNil(labor.gesichtRahmen(person), "Gesicht erkannt")
+        pruefeWeg(person, .gesichtImSchatten)
+    }
+
+    func testUnscharfBleibtEhrlichStehen() {
+        let bild = weich(Bildwerk.beispiel("katze"), 5)
+        XCTAssertTrue(arten(bild).contains(.unscharf))
+        XCTAssertEqual(Korrektur.vorschlag(fuer: [Befund(art: .unscharf, wert: 2)]), Korrektur(), "kein Reparatur-Versprechen")
+    }
+
+    // MARK: Licht: keine Fehlalarme, echte Fehler finden, danach näher am Original
+
+    /// Abnahme der Nachprüfung: höchstens 3 von 29 guten Fotos mit Licht-Befund, weißes Blatt und Nachtbild ohne. Gemessen am Rechner: 0.
+    func testGuteFotosBleibenInRuhe() throws {
+        for (name, dateien) in [("Eichsatz", try eichsatz()), ("Prüfsatz", try pruefsatz())] {
+            var falsch: [String] = []
+            for datei in dateien {
+                try autoreleasepool {
+                    let licht = LichtMass(labor.raster(try XCTUnwrap(CIImage(contentsOf: datei))))
+                    if licht.zuDunkel != nil || licht.zuHell != nil { falsch.append("\(datei.lastPathComponent) \(licht)") }
+                }
+            }
+            print("LICHT \(name): \(falsch.count) Fehlalarme von \(dateien.count) \(falsch)")
+            XCTAssertGreaterThanOrEqual(dateien.count, 25)
+            XCTAssertLessThanOrEqual(falsch.count, 1, "\(name): \(falsch)")
+            for motiv in ["demo-rechnen", "demo-aufsatz", "demo-oats", "demo-barsch", "castle-night"] {
+                XCTAssertFalse(falsch.contains { $0.contains(motiv) }, "\(motiv) ist absichtlich hell oder dunkel")
+            }
+        }
+    }
+
+    func testZuDunkleUndZuHelleFotosWerdenBesser() throws {
+        for (name, dateien) in [("Eichsatz", try eichsatz()), ("Prüfsatz", try pruefsatz())] {
+            for (ev, mindestens) in [(-2.0, 0.8), (2.0, 0.5)] {
+                var erkannt = 0, naeher = 0, nochmal: [String] = [], verkehrt: [String] = []
+                for datei in dateien {
+                    try autoreleasepool {
+                        let original = Bildwerk.verkleinert(try XCTUnwrap(CIImage(contentsOf: datei)), kante: 640)
+                        let falsch = try belichtet(original, ev)
+                        let licht = LichtMass(labor.raster(falsch))
+                        if (ev < 0 ? licht.zuHell : licht.zuDunkel) != nil { verkehrt.append(datei.lastPathComponent) }
+                        guard let stufen = ev < 0 ? licht.zuDunkel : licht.zuHell else { return }
+                        erkannt += 1
+                        let gerichtet = labor.anwenden(Korrektur(belichtung: ev < 0 ? stufen : -stufen), auf: falsch)
+                        let o = labor.raster(original, kante: 256), v = labor.raster(falsch, kante: 256), n = labor.raster(gerichtet, kante: 256)
+                        if abstand(o, n) < abstand(o, v) { naeher += 1 }
+                        let danach = LichtMass(labor.raster(gerichtet))
+                        if danach.zuDunkel != nil || danach.zuHell != nil { nochmal.append(datei.lastPathComponent) }
+                    }
+                }
+                print("LICHT \(name) \(ev) Stufen: erkannt \(erkannt)/\(dateien.count), näher am Original \(naeher)/\(erkannt), danach noch Befund \(nochmal), falsche Richtung \(verkehrt)")
+                XCTAssertGreaterThanOrEqual(Double(erkannt), mindestens * Double(dateien.count), "\(name) \(ev)")
+                XCTAssertGreaterThanOrEqual(Double(naeher), 0.95 * Double(erkannt), "\(name) \(ev)")
+                XCTAssertLessThanOrEqual(nochmal.count, 1, "\(name) \(ev): \(nochmal)")
+                XCTAssertEqual(verkehrt, [], "\(name) \(ev)")
+            }
+        }
+    }
+
+    func testDunklerLaesstWeissWeiss() {
+        let weiss = labor.raster(labor.anwenden(Korrektur(belichtung: -2), auf: flaeche(1, 1, 1))).werte
+        XCTAssertGreaterThan(weiss.min() ?? 0, 0.98)
+        let grau = labor.raster(labor.anwenden(Korrektur(belichtung: -1), auf: flaeche(0.3, 0.3, 0.3))).werte
+        XCTAssertLessThan(grau.max() ?? 1, 0.25)
+    }
+
+    func testHellerLaesstLichterNichtAuslaufen() {
+        for wert in [0.5, 0.6, 0.7] {
+            let r = labor.raster(labor.anwenden(Korrektur(belichtung: 2), auf: flaeche(wert, wert, wert))).werte
+            XCTAssertLessThan(r.max() ?? 1, 0.9999, "\(wert) läuft aus")
+        }
+    }
+
+    func testSchattenWerdenHellerHimmelBleibt() {
+        let dunkel = flaeche(0.12, 0.12, 0.12).cropped(to: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let bild = dunkel.composited(over: flaeche(0.8, 0.8, 0.8))
+        let danach = labor.anwenden(Korrektur(schatten: 1.5), auf: bild)
+        let links = CGRect(x: 60, y: 100, width: 120, height: 200), rechts = CGRect(x: 460, y: 100, width: 120, height: 200)
+        XCTAssertGreaterThan(hell(danach, in: links), hell(bild, in: links) * 1.8)
+        XCTAssertEqual(hell(danach, in: rechts), hell(bild, in: rechts), accuracy: 0.02)
+    }
+
+    // MARK: Horizont
 
     func testHorizontWirdGerade() throws {
         for neigung in [2.4, -3.3, 5.0] {
@@ -61,101 +232,63 @@ final class WirkungTests: XCTestCase {
             let vorher = kanteGrad(bild)
             XCTAssertEqual(vorher, neigung, accuracy: 0.3, "Testbild")
             let m = labor.messen(bild)
-            XCTAssertEqual(m.horizontGrad ?? 0, vorher, accuracy: 0.6, "Vorzeichen und Betrag der Messung")
+            XCTAssertEqual(m.horizont?.grad ?? 0, vorher, accuracy: 0.3, "Vorzeichen und Betrag der Messung")
             let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: m), mitFarbe: false)
             let gerichtet = labor.anwenden(Korrektur(drehungGrad: k.drehungGrad), auf: bild)
-            XCTAssertLessThan(abs(kanteGrad(gerichtet)), 0.8, "nach dem Richten muss das Meer waagrecht sein (vorher \(vorher)°)")
-            XCTAssertLessThan(abs(labor.messen(gerichtet).horizontGrad ?? 0), 0.8)
+            XCTAssertLessThan(abs(kanteGrad(gerichtet)), 0.4, "nach dem Richten muss das Meer waagrecht sein (vorher \(vorher)°)")
         }
     }
 
     func testGeraderHorizontIstKeinBefund() {
-        XCTAssertFalse(BefundRegeln.befunde(aus: labor.messen(meer(hub: 0))).contains { $0.art == .horizont })
+        let m = labor.messen(meer(hub: 0))
+        XCTAssertEqual(m.horizont?.grad ?? 9, 0, accuracy: 0.2, "erkannt und gerade")
+        XCTAssertFalse(BefundRegeln.befunde(aus: m).contains { $0.art == .horizont })
     }
 
-    /// Echtes Foto (Abend am Meer), der Horizont fällt nach rechts.
+    /// Echte Fotos, von Natur aus schief aufgenommen.
     func testHorizontAmEchtenFoto() throws {
-        let foto = Bildwerk.beispiel()
-        let vorher = try XCTUnwrap(labor.horizont(foto), "Horizont gefunden")
-        XCTAssertLessThan(vorher, -1.5, "fällt nach rechts")
-        let nachher = try XCTUnwrap(labor.horizont(labor.anwenden(Korrektur(drehungGrad: -vorher), auf: foto)))
-        XCTAssertLessThan(abs(nachher), 0.8, "vorher \(vorher)°, nachher \(nachher)°")
-    }
-
-    func testHorizontNurMitMehrheit() {
-        func einig(_ grad: [Double], _ proben: [Double] = [-6, -4.5, -3, 3, 4.5, 6]) -> Double? {
-            Labor.einig(zip(proben, grad).map { Labor.Stimme(probe: $0, grad: $1) })
+        for (name, soll) in [("kueste", 2.5), ("brandung", 4.3)] {
+            let foto = Bildwerk.beispiel(name)
+            let vorher = try XCTUnwrap(Horizont.suchen(labor.raster(foto)), "\(name): Horizont gefunden")
+            XCTAssertEqual(vorher.grad, soll, accuracy: 0.4, name)
+            let nachher = try XCTUnwrap(Horizont.suchen(labor.raster(labor.anwenden(Korrektur(drehungGrad: -vorher.grad), auf: foto))), name)
+            XCTAssertLessThan(abs(nachher.grad), 0.4, "\(name): vorher \(vorher.grad)°, nachher \(nachher.grad)°")
         }
-        XCTAssertEqual(einig([2.25, 2.25, 2.38, 2.1, 0]) ?? 0, 2.25, accuracy: 0.01)
-        XCTAssertNil(einig([2.25, 2.25, 2.38, 0, -0.25, -0.25]), "Gleichstand: lieber kein Befund")
-        XCTAssertNil(einig([3, 3, 3]), "zu wenige Stimmen")
-        XCTAssertNil(einig([3, 3, 3, 3], [-6, -4.5, -3, -1.5]), "nur eine Drehrichtung")
-        XCTAssertNil(einig([]))
     }
 
-    /// Fotos ohne Meer oder Straße dürfen kaum je „Horizont gekippt“ melden (Teller, Tiere, Kleidung).
+    /// Abnahme der Nachprüfung: höchstens 1 falscher Horizont (vorher 5 von 29). Teller, Tiere, Hefte und Kleidung haben keinen.
     func testKaumFalscherHorizontAnEchtenFotos() throws {
-        var gemeldet: [String] = []
-        for datei in try testfotos() {
-            guard let bild = CIImage(contentsOf: datei) else { continue }
-            let stimmen = labor.horizontStimmen(bild)
-            print("STIMMEN \(datei.lastPathComponent) " + stimmen.map { "\($0.probe):\(String(format: "%.2f", $0.grad))" }.joined(separator: " "))
-            guard let grad = Labor.einig(stimmen) else { continue }
-            if abs(grad) >= BefundRegeln.horizontAbGrad, abs(grad) <= BefundRegeln.horizontBisGrad {
-                gemeldet.append("\(datei.lastPathComponent) \(String(format: "%.1f", grad))")
+        for (name, dateien) in [("Eichsatz", try eichsatz()), ("Prüfsatz", try pruefsatz())] {
+            var gemeldet: [String] = []
+            for datei in dateien {
+                try autoreleasepool {
+                    guard let h = Horizont.suchen(labor.raster(try XCTUnwrap(CIImage(contentsOf: datei)))) else { return }
+                    print("HORIZONT \(datei.lastPathComponent) \(String(format: "%.2f", h.grad))°")
+                    if abs(h.grad) >= BefundRegeln.horizontAbGrad, abs(h.grad) <= BefundRegeln.horizontBisGrad {
+                        gemeldet.append("\(datei.lastPathComponent) \(String(format: "%.1f", h.grad))")
+                    }
+                }
             }
+            print("HORIZONT \(name): gemeldet \(gemeldet.count) von \(dateien.count) \(gemeldet)")
+            XCTAssertLessThanOrEqual(gemeldet.count, 1, "\(name): \(gemeldet)")
         }
-        print("Horizont gemeldet: \(gemeldet)")
-        XCTAssertLessThanOrEqual(gemeldet.count, 6, "\(gemeldet)")
     }
 
-    private func testfotos() throws -> [URL] {
-        let ordner = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "beispielfotos", withExtension: nil))
-        return FileManager.default.enumerator(at: ordner, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL }
-            .filter { $0.pathExtension == "jpg" } ?? []
-    }
-
-    // MARK: Farbe (P1, P8)
+    // MARK: Farbe
 
     func testWaermerMachtWaermer() {
-        let bild = flaeche(0.5, 0.55, 0.62)
-        let vorher = labor.farbVerhaeltnis(bild)
-        XCTAssertLessThan(labor.farbVerhaeltnis(labor.anwenden(Korrektur(waerme: 600), auf: bild)), vorher - 0.02)
+        func blauRot(_ b: CIImage) -> Double { FarbMass(labor.raster(b)).blauRot }
+        let kuehl = flaeche(0.5, 0.55, 0.62)
+        XCTAssertLessThan(blauRot(labor.anwenden(Korrektur(waerme: 20), auf: kuehl)), blauRot(kuehl) - 0.15)
         let warm = flaeche(0.62, 0.57, 0.52)
-        XCTAssertGreaterThan(labor.farbVerhaeltnis(labor.anwenden(Korrektur(waerme: -600), auf: warm)), labor.farbVerhaeltnis(warm) + 0.02)
+        XCTAssertGreaterThan(blauRot(labor.anwenden(Korrektur(waerme: -16), auf: warm)), blauRot(warm) + 0.1)
     }
 
     func testBlauerHimmelIstKeinFarbstich() {
-        XCTAssertEqual(labor.farbVerhaeltnis(flaeche(0.35, 0.55, 0.85)), 1, "kräftiges Blau ist ein Motiv, kein Stich")
-        XCTAssertGreaterThan(labor.farbVerhaeltnis(flaeche(0.5, 0.55, 0.62)), 1 + BefundRegeln.farbeAb, "graue Fläche mit Blaustich")
-    }
-
-    // MARK: Licht (P2)
-
-    func testZuDunkelIstNachDemRichtenWeg() {
-        for wert in [0.23, 0.3] { pruefeLicht(wert, art: .dunkel) }
-    }
-
-    func testZuHellIstNachDemRichtenWeg() {
-        for wert in [0.7, 0.8] { pruefeLicht(wert, art: .hell) }
-    }
-
-    private func pruefeLicht(_ wert: Double, art: BefundArt) {
-        let bild = flaeche(wert, wert, wert)
-        let befunde = BefundRegeln.befunde(aus: labor.messen(bild))
-        XCTAssertTrue(befunde.contains { $0.art == art }, "\(wert): \(befunde)")
-        let danach = labor.anwenden(Korrektur.vorschlag(fuer: befunde), auf: bild)
-        let rest = BefundRegeln.befunde(aus: labor.messen(danach))
-        XCTAssertFalse(rest.contains { $0.art == .dunkel || $0.art == .hell }, "\(wert) danach: \(rest)")
-    }
-
-    func testSchattenWerdenHellerHimmelBleibt() {
-        let dunkel = flaeche(0.12, 0.12, 0.12).cropped(to: CGRect(x: 0, y: 0, width: 320, height: 480))
-        let bild = dunkel.composited(over: flaeche(0.8, 0.8, 0.8))
-        let danach = labor.anwenden(Korrektur(schatten: 1), auf: bild)
-        let links = CGRect(x: 60, y: 100, width: 120, height: 200), rechts = CGRect(x: 460, y: 100, width: 120, height: 200)
-        XCTAssertGreaterThan(labor.leuchtdichte(danach, in: links), labor.leuchtdichte(bild, in: links) * 1.8)
-        XCTAssertEqual(labor.leuchtdichte(danach, in: rechts), labor.leuchtdichte(bild, in: rechts), accuracy: 0.02)
+        let himmel = FarbMass(labor.raster(flaeche(0.35, 0.55, 0.85)))
+        XCTAssertNil(himmel.stich, "kräftiges Blau ist ein Motiv, kein Stich")
+        XCTAssertFalse(himmel.messbar)
+        XCTAssertNotNil(FarbMass(labor.raster(flaeche(0.5, 0.55, 0.62))).stich, "graue Fläche mit Blaustich")
     }
 
     // MARK: Schärfe (P3)
@@ -165,7 +298,7 @@ final class WirkungTests: XCTestCase {
     }
 
     func testBeispielbilderScharfUndUnscharf() {
-        for bild in [meer(hub: 50), Bildwerk.beispiel()] {
+        for bild in [meer(hub: 50), Bildwerk.beispiel("brandung")] {
             XCTAssertFalse(BefundRegeln.befunde(aus: labor.messen(bild)).contains { $0.art == .unscharf }, "scharf")
             XCTAssertTrue(BefundRegeln.befunde(aus: labor.messen(weich(bild, 6))).contains { $0.art == .unscharf }, "Weichzeichner 6")
         }
@@ -173,7 +306,7 @@ final class WirkungTests: XCTestCase {
 
     /// Eichung: gemeinfreie Fotos aus qa/beispielfotos, je scharf und weichgezeichnet. Höchstens 10 % Fehler je Gruppe.
     func testSchaerfeAnEchtenFotos() throws {
-        let dateien = try testfotos()
+        let dateien = try eichsatz()
         XCTAssertGreaterThanOrEqual(dateien.count, 20)
         var fehlalarm: [String] = [], uebersehen: [String] = []
         for datei in dateien {
@@ -192,7 +325,7 @@ final class WirkungTests: XCTestCase {
     /// Kleine Bilder (z. B. aus Nachrichten): Bis 21.12. galt jedes Bild unter etwa 600 px als unscharf.
     func testSchaerfeAnKleinenBildern() throws {
         var fehlalarm: [String] = [], uebersehen: [String] = []
-        let dateien = try testfotos()
+        let dateien = try eichsatz()
         for datei in dateien {
             autoreleasepool {
                 guard let gross = CIImage(contentsOf: datei) else { return XCTFail(datei.lastPathComponent) }
@@ -208,7 +341,7 @@ final class WirkungTests: XCTestCase {
     // MARK: Serie (P4, P5)
 
     func testSerieLaesstFarbeOhneSchalter() throws {
-        let blau = flaeche(0.5, 0.55, 0.66)
+        let blau = flaeche(0.5, 0.55, 0.62)
         let ohne = try XCTUnwrap(SerienBild.pruefen(blau, mitFarbe: false))
         XCTAssertTrue(ohne.befunde.contains { $0.art == .zuBlau })
         XCTAssertEqual(ohne.korrektur.waerme, 0)
@@ -216,7 +349,7 @@ final class WirkungTests: XCTestCase {
     }
 
     func testUnscharfesSerienBildLaesstSichTrotzdemSichern() throws {
-        var bild = try XCTUnwrap(SerienBild.pruefen(weich(Bildwerk.beispiel(), 6), mitFarbe: false))
+        var bild = try XCTUnwrap(SerienBild.pruefen(weich(Bildwerk.beispiel("katze"), 6), mitFarbe: false))
         XCTAssertEqual(bild.lage, .ansehen)
         bild.entscheidung = .weglassen
         XCTAssertEqual(bild.lage, .weggelassen)
@@ -275,6 +408,76 @@ final class WirkungTests: XCTestCase {
         XCTAssertNotNil(datei.aufnahme)
     }
 
+    // MARK: HDR (Fehler 3 der Nachprüfung)
+
+    /// Zwei echte iPhone-Fotos mit HDR-Zusatzbild (13 Pro: Stärke nur in Apple-Feldern; 17 Pro: Stärke im Zusatzbild).
+    func testHdrBleibtErhalten() throws {
+        for name in ["iphone13pro-hdr", "iphone17pro-hdr"] {
+            let ordner = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "Pruefsatz", withExtension: nil))
+            let quelle = try Data(contentsOf: ordner.appendingPathComponent("\(name).heic"))
+            let original = try XCTUnwrap(Bildwerk.bild(aus: quelle), name)
+            XCTAssertEqual(Bildwerk.verluste(quelle, istLive: false).filter { $0 == .hdr }, [], name)
+            let vorher = hoechste(quelle)
+            XCTAssertGreaterThan(vorher, 1.05, "\(name): das Original leuchtet heller als Weiß")
+            for k in [Korrektur(belichtung: 0.5), Korrektur(drehungGrad: 3)] {
+                let datei = try XCTUnwrap(Bildwerk.datei(k, original: original, quelle: quelle), name)
+                let src = try XCTUnwrap(CGImageSourceCreateWithData(datei.daten as CFData, nil))
+                XCTAssertNotNil(CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, kCGImageAuxiliaryDataTypeHDRGainMap), "\(name): HDR-Zusatzbild ist in der Kopie")
+                print("HDR \(name) \(datei.endung): Original \(vorher), Kopie \(hoechste(datei.daten))")
+                XCTAssertGreaterThan(hoechste(datei.daten), 1.05, "\(name): die Kopie leuchtet auch")
+            }
+        }
+    }
+
+    /// Hellster Punkt mit HDR (1 = Weiß ohne HDR).
+    private func hoechste(_ daten: Data) -> Double {
+        guard let bild = CIImage(data: daten, options: [.expandToHDR: true]) else { return 0 }
+        let f = CIFilter.areaMaximum()
+        f.inputImage = Bildwerk.verkleinert(bild, kante: 512)
+        f.extent = f.inputImage!.extent
+        var px = [Float](repeating: 0, count: 4)
+        labor.context.render(f.outputImage!, toBitmap: &px, rowBytes: 16, bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
+                             format: .RGBAf, colorSpace: CGColorSpace(name: CGColorSpace.extendedLinearSRGB))
+        return Double(px.prefix(3).max() ?? 0)
+    }
+
+    func testVerlusteWerdenGenannt() {
+        XCTAssertEqual(Bildwerk.verluste(nil, istLive: true), [.live])
+        XCTAssertEqual(Bildwerk.verluste(nil, istLive: false), [])
+        for v in Bildwerk.Verlust.allCases { XCTAssertNotEqual(T("verlust.\(v.rawValue)"), "verlust.\(v.rawValue)") }
+    }
+
+    // MARK: Teilen (Fehler 4 der Nachprüfung)
+
+    @MainActor
+    func testGeteilteDateiOhneOrtUndDanachWeg() async throws {
+        let quelle = try fotoDaten(.jpeg, raum: CGColorSpace.sRGB)
+        let p = Pruefung()
+        let geladen = await p.laden { quelle }
+        XCTAssertTrue(geladen)
+        await p.richten()
+        let fertig = await p.teilDatei()
+        let url = try XCTUnwrap(fertig)
+        let src = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
+        let angaben = try XCTUnwrap(CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [String: Any])
+        XCTAssertNil(angaben[kCGImagePropertyGPSDictionary as String], "kein Aufnahmeort")
+        XCTAssertNotNil(Bildwerk.aufnahmeDatum(angaben), "Aufnahmezeit bleibt")
+        XCTAssertFalse(String(decoding: try Data(contentsOf: url), as: UTF8.self).contains("GPSLatitude"), "auch nicht im XMP-Teil")
+        let gesichert = await p.datei()
+        XCTAssertNotNil(gesichert?.breitengrad, "die eigene Kopie in Fotos behält den Ort")
+
+        Bildwerk.teilenAufraeumen()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: Bildwerk.teilOrdner.path))
+    }
+
+    func testNieMehrAlsEineTeilDatei() throws {
+        _ = Bildwerk.teilDatei(Data([1]), endung: "jpg")
+        _ = Bildwerk.teilDatei(Data([2]), endung: "heic")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: Bildwerk.teilOrdner.path).count, 1)
+        Bildwerk.teilenAufraeumen()
+    }
+
     // MARK: Laden (P7)
 
     @MainActor
@@ -309,7 +512,7 @@ final class WirkungTests: XCTestCase {
         let datei = try XCTUnwrap(ergebnis)
         let bild = try XCTUnwrap(CIImage(data: datei.daten))
         XCTAssertEqual(bild.extent.size, Bildwerk.beispiel().extent.size)
-        XCTAssertGreaterThan(labor.messen(bild).helligkeit, labor.messen(Bildwerk.beispiel()).helligkeit * 1.4)
+        XCTAssertGreaterThan(LichtMass(labor.raster(bild)).median, LichtMass(labor.raster(Bildwerk.beispiel())).median * 2)
         let eintrag = await p.abzug()
         XCTAssertNotNil(eintrag)
     }

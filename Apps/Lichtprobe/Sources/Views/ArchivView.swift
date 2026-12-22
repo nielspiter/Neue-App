@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import CoreImage.CIFilterBuiltins
 
 /// Archiv: gerichtete Bilder mit Vorher/Nachher-Kante, neueste oben. Nur auf diesem Gerät gespeichert.
 struct ArchivView: View {
@@ -8,38 +9,36 @@ struct ArchivView: View {
     @Query(sort: \Abzug.datum, order: .reverse) private var abzuege: [Abzug]
 
     var body: some View {
-        NavigationStack {
+        VStack(alignment: .leading, spacing: 0) {
+            SeitenKopf(titel: T("archiv.titel"), zeile: abzuege.isEmpty ? T("archiv.leer") : nil)
+                .padding(.horizontal, 18)
+                .padding(.bottom, 6)
             List {
-                Section {
-                    if abzuege.isEmpty {
-                        Text(T("archiv.leer"))
-                            .font(Schrift.text)
-                            .foregroundStyle(Farbe.leise)
-                            .listRowBackground(Farbe.grund)
-                    }
-                    ForEach(abzuege) { abzug in
-                        Button { offen = abzug } label: { zeile(abzug) }
-                            .buttonStyle(.plain)
-                            .listRowBackground(Farbe.grund)
-                    }
-                    .onDelete { indizes in
-                        for i in indizes { context.delete(abzuege[i]) }
-                    }
-                } header: {
-                    Text(T("archiv.titel"))
-                        .font(Schrift.titel)
-                        .foregroundStyle(Farbe.tinte)
-                        .textCase(nil)
-                        .padding(.bottom, 6)
-                        .accessibilityAddTraits(.isHeader)
+                ForEach(abzuege) { abzug in
+                    Button { offen = abzug } label: { zeile(abzug) }
+                        .buttonStyle(.plain)
+                        .listRowBackground(Farbe.grund)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 18, bottom: 6, trailing: 18))
+                        .listRowSeparatorTint(Farbe.linie)
+                }
+                .onDelete { indizes in
+                    for i in indizes { context.delete(abzuege[i]) }
                 }
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .laborGrund()
-            .toolbar(.hidden, for: .navigationBar)
-            .task { await beispielArchiv() }
-            .sheet(item: $offen) { ArchivAnsicht(abzug: $0, punkte: punkteText($0)) }
+        }
+        .laborGrund()
+        .task { await beispielArchiv() }
+        .sheet(item: $offen) { abzug in
+            ArchivAnsicht(abzug: abzug, punkte: punkteText(abzug)) {
+                offen = nil
+                // Erst löschen, wenn das Blatt zu ist: Es zeigt den Eintrag noch, während es verschwindet.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(600))
+                    context.delete(abzug)
+                }
+            }
         }
     }
 
@@ -47,11 +46,16 @@ struct ArchivView: View {
     private func beispielArchiv() async {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), abzuege.isEmpty else { return }
         let paare = await Task.detached(priority: .userInitiated) {
-            let liste: [(name: String, licht: Double)] = [("meer", 0), ("berge", -1.6), ("wiese", -1.8)]
-            let ohneHorizont = Messung(helligkeit: 0, horizontGrad: nil, gesichtHelligkeit: nil, blauRot: 1)
+            let liste: [(name: String, licht: Double)] = [("kueste", 0), ("berge", -2), ("wiese", -2)]
             return liste.compactMap { b -> (vor: Data, nach: Data, punkte: [String])? in
-                let bild = Bildwerk.labor.anwenden(Korrektur(belichtung: b.licht), auf: Bildwerk.verkleinert(Bildwerk.beispiel(b.name), kante: 800))
-                let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild, lage: b.name == "meer" ? Bildwerk.beispielLage : ohneHorizont))
+                var bild = Bildwerk.verkleinert(Bildwerk.beispiel(b.name), kante: 800)
+                if b.licht != 0 {
+                    let f = CIFilter.exposureAdjust()
+                    f.inputImage = bild
+                    f.ev = Float(b.licht)
+                    bild = f.outputImage ?? bild
+                }
+                let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild))
                 let k = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
                 guard let vor = Bildwerk.jpeg(bild, qualitaet: 0.8),
                       let nach = Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: bild), qualitaet: 0.8) else { return nil }
@@ -64,7 +68,9 @@ struct ArchivView: View {
         if UserDefaults.standard.bool(forKey: "shotArchivOffen") {
             try? await Task.sleep(for: .milliseconds(300))
             offen = abzuege.first
+            try? await Task.sleep(for: .seconds(1))
         }
+        Bildwerk.fotoBereit()
     }
 
     private func zeile(_ abzug: Abzug) -> some View {
@@ -93,46 +99,93 @@ struct ArchivView: View {
     }
 }
 
-/// Ein Archiv-Eintrag groß: Kante ziehen vergleicht Vorher und Nachher.
+/// Ein Archiv-Eintrag groß: Kante ziehen vergleicht Vorher und Nachher. Das Blatt ist nur so hoch wie sein Inhalt.
 struct ArchivAnsicht: View {
     @Environment(\.dismiss) private var dismiss
     let abzug: Abzug
     let punkte: String
+    let loeschen: () -> Void
     @State private var kante: CGFloat = 0.5
+    @State private var fragt = false
+    @State private var teilen: TeilenZiel?
+    @State private var hoehe: CGFloat = 520
 
     var body: some View {
         let vorher = UIImage(data: abzug.vorher), nachher = UIImage(data: abzug.nachher)
         let groesse = nachher?.size ?? CGSize(width: 4, height: 3)
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text(abzug.datum.local(date: .abbreviated, time: .shortened)).etikett()
-                Spacer()
-                Button(T("streifen.fertig")) { dismiss() }
-                    .font(Schrift.etikett)
-                    .foregroundStyle(Farbe.cyan)
-                    .frame(minHeight: 44)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text(abzug.datum.local(date: .abbreviated, time: .shortened)).etikett()
+                    Spacer()
+                    Button(T("streifen.fertig")) { dismiss() }
+                        .font(Schrift.etikett)
+                        .foregroundStyle(Farbe.cyan)
+                        .frame(minHeight: 44)
+                }
+                Color.clear
+                    .aspectRatio(max(0.9, groesse.width / max(1, groesse.height)), contentMode: .fit)
+                    .overlay {
+                        GeometryReader { geo in
+                            VorherNachher(vorher: vorher, nachher: nachher, kante: kante)
+                                .gesture(DragGesture(minimumDistance: 0).onChanged { wert in
+                                    kante = min(1, max(0, wert.location.x / max(1, geo.size.width)))
+                                })
+                        }
+                        .aspectRatio(groesse.width / max(1, groesse.height), contentMode: .fit)
+                    }
+                HStack {
+                    Text(T("ergebnis.vorher"))
+                    Spacer()
+                    Text(T("ergebnis.nachher"))
+                }
+                .font(.footnote)
+                .foregroundStyle(Farbe.leise)
+                Text(punkte).font(Schrift.text).foregroundStyle(Farbe.tinte)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("archiv.klein")).font(.footnote).foregroundStyle(Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                Haarlinie()
+                HStack {
+                    knopf(T("ergebnis.teilen"), "square.and.arrow.up", Farbe.cyan) {
+                        if let url = Bildwerk.teilDatei(abzug.nachher, endung: "jpg") { teilen = TeilenZiel(datei: url) }
+                    }
+                    Spacer()
+                    knopf(T("archiv.loeschen"), "trash", .red) { fragt = true }
+                }
             }
-            GeometryReader { geo in
-                VorherNachher(vorher: vorher, nachher: nachher, kante: kante)
-                    .gesture(DragGesture(minimumDistance: 0).onChanged { wert in
-                        kante = min(1, max(0, wert.location.x / max(1, geo.size.width)))
-                    })
+            .padding(.horizontal, 18)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            .background {
+                GeometryReader { geo in
+                    Color.clear
+                        .onAppear { hoehe = geo.size.height }
+                        .onChange(of: geo.size.height) { _, neu in hoehe = neu }
+                }
             }
-            .aspectRatio(groesse.width / max(1, groesse.height), contentMode: .fit)
-            HStack {
-                Text(T("ergebnis.vorher"))
-                Spacer()
-                Text(T("ergebnis.nachher"))
-            }
-            .font(.footnote)
-            .foregroundStyle(Farbe.leise)
-            Text(punkte).font(Schrift.text).foregroundStyle(Farbe.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 8)
+        .scrollBounceBehavior(.basedOnSize)
         .laborGrund()
+        .presentationDetents([.height(hoehe)])
+        .sheet(item: $teilen) { TeilenBlatt(datei: $0.datei).presentationDetents([.medium, .large]) }
+        .alert(T("archiv.loeschen.frage"), isPresented: $fragt) {
+            Button(T("archiv.loeschen"), role: .destructive, action: loeschen)
+            Button(T("allgemein.abbrechen"), role: .cancel) {}
+        } message: {
+            Text(T("archiv.loeschen.text"))
+        }
+    }
+
+    private func knopf(_ titel: String, _ symbol: String, _ farbe: Color, aktion: @escaping () -> Void) -> some View {
+        Button(action: aktion) {
+            Label(titel, systemImage: symbol)
+                .font(Schrift.text)
+                .foregroundStyle(farbe)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

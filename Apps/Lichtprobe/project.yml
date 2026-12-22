@@ -54,8 +54,13 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - Tests
-      # Gemeinfreie Fotos zum Eichen der Schärfe; nur im Testpaket, nicht in der App.
+      - path: Tests
+        excludes: [Pruefsatz]
+      # Prüfsatz: gemeinfreie Fotos, die beim Eichen nicht benutzt wurden (docs/messung.md).
+      - path: Tests/Pruefsatz
+        type: folder
+        buildPhase: resources
+      # Gemeinfreie Fotos zum Eichen; nur im Testpaket, nicht in der App.
       - path: ../../qa/beispielfotos
         type: folder
         buildPhase: resources

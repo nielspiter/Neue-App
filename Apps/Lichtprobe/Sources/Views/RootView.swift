@@ -2,16 +2,19 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 import PhotoCore
+import UniformTypeIdentifiers
 
 /// Menü: Licht · Serien · [Foto prüfen] · Archiv · Profil (kein Posteingang, keine fremden Vorlagen).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
-    @State private var tab = "licht"
-    @State private var pruefung = Pruefung()
+    @Bindable var pruefung: Pruefung
+    let serie: Serie
+    @Binding var tab: String
     @State private var zeigeAuswahl = false
     @State private var auswahl: PhotosPickerItem?
     /// Zuletzt gewähltes Foto, für „Erneut versuchen“ nach einem Ladefehler.
     @State private var letztes: PhotosPickerItem?
+    @State private var gestartet = false
 
     private var kontingent: WochenKontingent { WochenKontingent(defaults: .standard) }
 
@@ -22,7 +25,7 @@ struct RootView: View {
                     LichtView(pruefung: pruefung, onWaehlen: fotoWaehlen)
                 },
                 ShellTab(id: "serien", title: T("tab.serien"), systemImage: "film") {
-                    SerieView()
+                    SerieView(serie: serie)
                 },
                 ShellTab(id: "archiv", title: T("tab.archiv"), systemImage: "archivebox") {
                     ArchivView()
@@ -66,7 +69,7 @@ struct RootView: View {
 
     /// Nur ein wirklich geprüftes Foto zählt für die Gratis-Grenze.
     private func laden(_ item: PhotosPickerItem) async {
-        guard await pruefung.laden({ try await item.loadTransferable(type: Data.self) }) else { return }
+        guard await pruefung.laden(istLive: item.supportedContentTypes.contains { $0.conforms(to: .livePhoto) }, { try await item.loadTransferable(type: Data.self) }) else { return }
         if !core.purchases.hasAccess { kontingent.zaehle() }
         core.notePositiveMoment()
     }
@@ -74,9 +77,14 @@ struct RootView: View {
     /// Nach dem Fragebogen direkt zur Auswahl; für Bildschirmfotos (`-seedDemo YES`, `-startTab serien`, `-shotLadefehler YES`) Beispiele.
     private func vorbereiten() {
         let defaults = UserDefaults.standard
-        if let start = defaults.string(forKey: "startTab") { tab = start }
+        if let start = defaults.string(forKey: "startTab"), !gestartet { tab = start }
+        gestartet = true
         if defaults.bool(forKey: "seedDemo"), !pruefung.hatFoto {
-            Task { await pruefung.beispielLaden() }
+            // `-beispielFoto <Name>`: anderes mitgeliefertes Foto; `-beispielWeich 5`: künstlich unscharf.
+            var foto = Bildwerk.beispiel(defaults.string(forKey: "beispielFoto") ?? "kueste")
+            let weich = defaults.double(forKey: "beispielWeich")
+            if weich > 0 { foto = foto.clampedToExtent().applyingGaussianBlur(sigma: weich).cropped(to: foto.extent) }
+            Task { await pruefung.beispielLaden(foto) }
             return
         }
         if defaults.bool(forKey: "shotLadefehler") {
