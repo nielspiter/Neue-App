@@ -34,7 +34,7 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(DocStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
-    @State private var nav = AppNav()
+    @Bindable var nav: AppNav
     @State private var showCamera = false
     @State private var showPicker = false
     @State private var showFiles = false
@@ -43,7 +43,6 @@ struct RootView: View {
     @State private var notice: ScanNotice?
     @State private var wasInBackground = false
     @AppStorage(Prefs.lockKey) private var lockEnabled = false
-    @AppStorage(Prefs.appearanceKey) private var appearance = 0
     @MainActor private static var didSeed = false
     private static let barHeight: CGFloat = 64
     private let guardian = LockGuard.shared
@@ -59,7 +58,7 @@ struct RootView: View {
                 startScan()
             }
             .onChange(of: nav.request) { _, request in handle(request) }
-            .onChange(of: store.docs) { _, docs in replan(docs) }
+            .onChange(of: store.docs) { _, _ in replan() }
             .onChange(of: scenePhase) { _, phase in phaseChanged(phase) }
     }
 
@@ -116,8 +115,6 @@ struct RootView: View {
 
             bar
         }
-        .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
-        .environment(nav)
         // Zusätzlich zum Sperrfenster: Auch die App darunter zeigt nichts.
         .overlay { if guardian.isLocked { LockView(onUnlock: guardian.unlock) } }
     }
@@ -132,7 +129,7 @@ struct RootView: View {
             guardian.unlock()
             // Verzeichnis war im gesperrten iPhone vielleicht nicht lesbar; Erlaubnis kann sich geändert haben.
             if store.isUnreadable { store.load() }
-            replan(store.docs)
+            replan()
         }
     }
 
@@ -186,7 +183,7 @@ struct RootView: View {
         } label: {
             VStack(spacing: 4) {
                 GlyphView(glyph: glyph, size: 24)
-                Text(title).font(Typo.text(11, .medium, .caption2)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(title).font(Typo.capped(11, limit: 14, .medium, .caption2)).lineLimit(1).minimumScaleFactor(0.6)
             }
             .foregroundStyle(on ? Palette.tab : Palette.quiet)
             .frame(maxWidth: .infinity, minHeight: 50)
@@ -266,18 +263,20 @@ struct RootView: View {
         if defaults.bool(forKey: "seedDemo") {
             if !Self.didSeed {
                 Self.didSeed = true
-                DemoData.seed(into: store)
+                if defaults.string(forKey: "shotScreen") == "leer" { store.wipe() } else { DemoData.seed(into: store) }
                 showForPhoto(defaults.string(forKey: "shotScreen"))
             }
         } else if scanned == nil, let pending = ScanInbox.load() {
             scanned = ScannedPages(source: pending)
         }
         guardian.start(enabled: lockEnabled)
-        replan(store.docs)
+        // Reste vom letzten Teilen (App dabei beendet) entfernen.
+        if scanned == nil, defaults.string(forKey: "shotScreen") != "export" { Cleanup.sharedCopies() }
+        replan()
         Task { await store.recognizePending() }
     }
 
-    /// Nur für Bildschirmfotos der CI: Startargument `-shotScreen papier|ablegen|sperre` (`mappen` und `export` in den Ansichten) mit der Beispiel-Akte.
+    /// Nur für Bildschirmfotos der CI: Startargument `-shotScreen papier|ablegen|sperre|leer` (weitere in den Ansichten) mit der Beispiel-Akte.
     private func showForPhoto(_ name: String?) {
         switch name {
         case "papier": nav.openDoc = store.upcoming().first
@@ -294,8 +293,8 @@ struct RootView: View {
         }
     }
 
-    private func replan(_ docs: [Doc]) {
-        Task { await ReminderPlanner.refresh(docs: docs) }
+    private func replan() {
+        Task { await ReminderPlanner.refresh(store: store) }
     }
 }
 

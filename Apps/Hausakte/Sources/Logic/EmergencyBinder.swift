@@ -83,11 +83,32 @@ enum EmergencyBinder {
         }
     }
 
-    /// Erstellt das PDF. `url(doc)` liefert die gespeicherte PDF des Papiers.
-    static func build(title: String, date: Date, sections: [Section], contacts: [String], url: (Doc) -> URL) -> Data {
+    enum BuildError: Error { case missingPDF, failed }
+
+    static var workDirectory: URL { FileManager.default.temporaryDirectory.appendingPathComponent("Notfallmappe", isDirectory: true) }
+
+    /// Nach dem Teilen aufräumen: Ausweise und Gesundheitspapiere bleiben nicht als Kopie liegen.
+    static func clear() { try? FileManager.default.removeItem(at: workDirectory) }
+
+    /// Erstellt das PDF und legt es zum Teilen in den Zwischenspeicher.
+    static func write(title: String, date: Date = .now, sections: [Section], contacts: [String], url: (Doc) -> URL) throws -> URL {
+        clear()
+        let data = try build(title: title, date: date, sections: sections, contacts: contacts, url: url)
+        try FileManager.default.createDirectory(at: workDirectory, withIntermediateDirectories: true)
+        let file = workDirectory.appendingPathComponent(ArchiveExport.clean(title) + ".pdf")
+        try data.write(to: file, options: [.atomic, .completeFileProtection])
+        return file
+    }
+
+    /// Erstellt das PDF. `url(doc)` liefert die gespeicherte PDF des Papiers. Fehlt eine, scheitert es laut, statt eine
+    /// unvollständige Mappe weiterzugeben.
+    static func build(title: String, date: Date, sections: [Section], contacts: [String], url: (Doc) -> URL) throws -> Data {
         var docPDFs: [UUID: PDFDocument] = [:]
         for section in sections {
-            for doc in section.docs { docPDFs[doc.id] = PDFDocument(url: url(doc)) }
+            for doc in section.docs {
+                guard let pdf = PDFDocument(url: url(doc)), pdf.pageCount > 0 else { throw BuildError.missingPDF }
+                docPDFs[doc.id] = pdf
+            }
         }
         let layout = plan(sections: sections, hasContacts: !contacts.isEmpty) { docPDFs[$0.id]?.pageCount ?? 0 }
 
@@ -125,7 +146,8 @@ enum EmergencyBinder {
             outline.insertChild(item, at: outline.numberOfChildren)
         }
         front.outlineRoot = outline
-        return front.dataRepresentation() ?? Data()
+        guard let data = front.dataRepresentation() else { throw BuildError.failed }
+        return data
     }
 
     // MARK: Zeichnen

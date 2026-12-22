@@ -6,18 +6,23 @@ import PhotoCore
 struct ArchiveView: View {
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
-    @State private var query = ""
+    /// Nur für Bildschirmfotos der CI: `-shotSearch <Wort>` und `-shotScreen mappe` (Mappe „Wohnen“ offen).
+    @State private var query = UserDefaults.standard.string(forKey: "shotSearch") ?? ""
+    @State private var path: [Folder] = UserDefaults.standard.string(forKey: "shotScreen") == "mappe" ? [.home] : []
     @State private var confirmRebuild = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    ScreenHeader(meta: meta, title: T("tab.archive")) { importMenu }
+                    ScreenHeader(meta: meta, title: T("tab.archive")) { if !store.docs.isEmpty { importMenu } }
                     if store.isUnreadable { unreadable }
-                    searchField
+                    if !store.docs.isEmpty { searchField }
                     if store.isUnreadable {
                         EmptyView()
+                    } else if store.docs.isEmpty {
+                        FirstPaperCard().padding(.horizontal, 20).padding(.top, 18)
+                        folderList
                     } else if query.trimmingCharacters(in: .whitespaces).isEmpty {
                         overview
                     } else {
@@ -35,8 +40,9 @@ struct ArchiveView: View {
     }
 
     private var meta: String {
-        let household = store.index.household.isEmpty ? T("archive.meta.plan") : T("archive.meta.household", store.index.household)
-        return household + " · " + T("archive.meta.count", store.docs.count)
+        let household = store.index.household
+        guard !store.docs.isEmpty else { return household.isEmpty ? "" : T("archive.meta.household", household) }
+        return (household.isEmpty ? "" : T("archive.meta.household", household) + " · ") + T("archive.meta.count", store.docs.count)
     }
 
     private var searchField: some View {
@@ -100,6 +106,22 @@ struct ArchiveView: View {
         }
     }
 
+    /// Alle Mappen als Liste, mit Stand.
+    @ViewBuilder private var folderList: some View {
+        let complete = Folder.allCases.filter { store.completeness(of: $0).isComplete && !store.docs(in: $0).isEmpty }.count
+        SectionLabel(title: T("archive.folders"),
+                     detail: store.docs.isEmpty ? nil : T("archive.complete", complete, Folder.allCases.count))
+            .padding(.top, 26)
+        VStack(spacing: 0) {
+            ForEach(Array(Folder.allCases.enumerated()), id: \.element) { i, folder in
+                NavigationLink(value: folder) { FolderRow(folder: folder, divider: i > 0) }
+                    .buttonStyle(.plain)
+            }
+        }
+        .surfaceBox()
+        .padding(.horizontal, 20).padding(.top, 12)
+    }
+
     @ViewBuilder private var overview: some View {
         let upcoming = store.upcoming()
         if let next = upcoming.first {
@@ -126,17 +148,7 @@ struct ArchiveView: View {
                 .padding(.horizontal, 20).padding(.top, 18)
         }
 
-        let complete = Folder.allCases.filter { store.completeness(of: $0).isComplete && !store.docs(in: $0).isEmpty }.count
-        SectionLabel(title: T("archive.folders"), detail: T("archive.complete", complete, Folder.allCases.count))
-            .padding(.top, 26)
-        VStack(spacing: 0) {
-            ForEach(Array(Folder.allCases.enumerated()), id: \.element) { i, folder in
-                NavigationLink(value: folder) { FolderRow(folder: folder, divider: i > 0) }
-                    .buttonStyle(.plain)
-            }
-        }
-        .surfaceBox()
-        .padding(.horizontal, 20).padding(.top, 12)
+        folderList
 
         let recent = store.docs.sorted { $0.created > $1.created }.prefix(3)
         if !recent.isEmpty {
@@ -150,6 +162,35 @@ struct ArchiveView: View {
             .surfaceBox()
             .padding(.horizontal, 20).padding(.top, 12)
         }
+    }
+}
+
+/// Leere Akte: ein Platz für das erste Papier und die beiden Wege dorthin.
+struct FirstPaperCard: View {
+    @Environment(AppNav.self) private var nav
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("archive.empty.title")).font(Typo.text(22, .semibold, .title2)).foregroundStyle(Palette.ink)
+            Text(T("archive.empty.body")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
+                .padding(.top, 8)
+            Button(T("archive.empty.scan")) { nav.request = .scan }
+                .buttonStyle(.slab)
+                .padding(.top, 20)
+            Menu {
+                Button { nav.request = .photos } label: { Label(T("import.photos"), systemImage: "photo") }
+                Button { nav.request = .files } label: { Label(T("import.files"), systemImage: "folder") }
+            } label: {
+                Text(T("archive.empty.import")).font(Typo.text(16, .medium)).foregroundStyle(Palette.quiet)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .contentShape(Rectangle())
+            }
+            .padding(.top, 4)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 20).padding(.top, 22).padding(.bottom, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceBox()
     }
 }
 
@@ -203,17 +244,20 @@ struct FolderRow: View {
     let folder: Folder
     let divider: Bool
     @Environment(DocStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let docs = store.docs(in: folder)
         let completeness = store.completeness(of: folder)
+        // In der ganz leeren Akte keine Mahnungen und keine leeren Rahmen: Es fehlt ja noch alles.
+        let isFresh = store.docs.isEmpty
         HStack(spacing: 14) {
-            PageThumb(url: docs.first.map { store.pdfURL(for: $0) })
+            if !isFresh, !typeSize.isAccessibilitySize { PageThumb(url: docs.first.map { store.pdfURL(for: $0) }) }
             VStack(alignment: .leading, spacing: 3) {
                 Text(folder.title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
                 Text(docs.isEmpty ? T("folder.empty") : T("me.papers", docs.count))
                     .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                if !completeness.missing.isEmpty {
+                if !completeness.missing.isEmpty, !isFresh {
                     Text(T("folder.gaps", completeness.missing.count))
                         .font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.missing)
                 }
@@ -239,10 +283,11 @@ struct FolderRow: View {
 struct RecentRow: View {
     let doc: Doc
     @Environment(DocStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 12) {
-            PageThumb(url: store.pdfURL(for: doc))
+            if !typeSize.isAccessibilitySize { PageThumb(url: store.pdfURL(for: doc)) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -271,28 +316,37 @@ struct SearchResults: View {
             if hits.isEmpty {
                 Text(T("search.none")).font(Typo.text(15)).foregroundStyle(Palette.sub).padding(20)
             }
-            ForEach(hits) { doc in
-                Button { nav.openDoc = doc } label: {
-                    HStack(alignment: .top, spacing: 12) {
-                        PageThumb(url: store.pdfURL(for: doc))
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                                Spacer()
-                                Text(doc.folder.title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
-                            }
-                            if let snippet = store.snippet(in: doc, for: query) {
-                                QuoteBracket(text: snippet)
-                                    .lineLimit(2)
+            VStack(spacing: 0) {
+                ForEach(Array(hits.enumerated()), id: \.element.id) { i, doc in
+                    Button { nav.openDoc = doc } label: {
+                        HStack(alignment: .top, spacing: 12) {
+                            PageThumb(url: store.pdfURL(for: doc))
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack(alignment: .firstTextBaseline) {
+                                    Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
+                                        .multilineTextAlignment(.leading)
+                                    Spacer(minLength: 8)
+                                    Text(doc.folder.title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
+                                        .fixedSize()
+                                }
+                                if let snippet = store.snippet(in: doc, for: query) {
+                                    QuoteBracket(text: snippet)
+                                        .lineLimit(2)
+                                }
                             }
                         }
+                        .padding(.vertical, 10).padding(.horizontal, 16)
+                        .contentShape(Rectangle())
+                        .overlay(alignment: .top) {
+                            if i > 0 { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
+                        }
                     }
-                    .padding(.vertical, 10).padding(.horizontal, 20)
-                    .contentShape(Rectangle())
-                    .hairline()
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
+            .surfaceBox()
+            .opacity(hits.isEmpty ? 0 : 1)
+            .padding(.horizontal, 20).padding(.top, 12)
         }
     }
 }

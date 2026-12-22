@@ -13,13 +13,14 @@ struct FilingDraft {
     var pdf: Data
     var pageCount: Int
 
-    /// Alles aus den Seiten ableiten (ohne Oberfläche, testbar).
-    static func make(pageTexts: [String], pdf: Data, pageCount: Int, now: Date = .now) -> FilingDraft {
+    /// Alles aus den Seiten ableiten (ohne Oberfläche, testbar). `hint`: Mappe aus der Begrüßung; gilt nur, wenn der Text
+    /// nichts verrät.
+    static func make(pageTexts: [String], pdf: Data, pageCount: Int, now: Date = .now, hint: Folder? = nil) -> FilingDraft {
         let text = pageTexts.joined(separator: "\n")
         let suggestion = Classifier.suggest(text: text)
         let hit = DeadlineFinder.find(pages: pageTexts, now: now)
         return FilingDraft(title: pageTexts.isEmpty ? "" : Classifier.title(for: text, kind: suggestion.kind), kind: suggestion.kind,
-                           folder: suggestion.folder, folderCertainty: suggestion.certainty, personID: nil,
+                           folder: suggestion.kind == .other ? hint ?? suggestion.folder : suggestion.folder, folderCertainty: suggestion.certainty, personID: nil,
                            deadline: hit?.deadline, pageTexts: pageTexts, pdf: pdf, pageCount: pageCount)
     }
 }
@@ -44,6 +45,7 @@ struct FilingView: View {
     @State private var titleParts: [String] = []
     @State private var editDeadline = false
     @State private var saveFailed = false
+    @State private var status: ReminderStatus = .notAsked
 
     var body: some View {
         NavigationStack {
@@ -62,6 +64,7 @@ struct FilingView: View {
             }
         }
         .task { await process() }
+        .task { status = await ReminderStatus.current() }
         .sheet(isPresented: $editDeadline) {
             if let draft {
                 DeadlineEditor(deadline: draft.deadline, suggestedKind: draft.kind.usualDeadline) { new in
@@ -70,7 +73,7 @@ struct FilingView: View {
                 }
             }
         }
-        .alert(T("filing.saveFailed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
+        .alert(T("filing.saveFailed"), isPresented: $saveFailed) { Button(T("common.close"), role: .cancel) {} }
     }
 
     private var working: some View {
@@ -97,22 +100,19 @@ struct FilingView: View {
                         .padding(.horizontal, 20).padding(.top, 10)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                Text(T("filing.storedHere")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 20).padding(.top, 10)
             }
             .padding(.bottom, 20)
         }
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 8) {
-                Button(action: file) {
-                    Text(T("filing.fileInto", d.folder.title)).lineLimit(1).minimumScaleFactor(0.7)
-                }
-                .buttonStyle(.slab)
-                .accessibilityIdentifier("fileButton")
-                Text(T("filing.storedHere")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button(action: file) {
+                Text(T("filing.fileInto", d.folder.title)).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 8)
-            .background(Palette.paper)
+            .buttonStyle(.slab)
+            .accessibilityIdentifier("fileButton")
+            .footerBar()
         }
     }
 
@@ -366,7 +366,7 @@ struct FilingView: View {
 
     /// Wann erinnert wird. Reicht der Vorlauf nicht mehr, steht hier der Tag, an dem es wirklich geschieht.
     private func remindLine(_ d: Deadline) -> String {
-        guard d.remind else { return T("remind.off") }
+        guard d.remind, status != .off, status != .denied else { return T("remind.off") }
         guard let at = ReminderPlanner.date(for: d, docID: UUID()) else { return T("remind.tooLate") }
         let onTime = Calendar.current.isDate(at, inSameDayAs: d.reminderDate())
         return onTime ? T("remind.when", at.numeric, leadText(d.leadDays)) : at.numeric
@@ -382,9 +382,10 @@ struct FilingView: View {
         guard draft == nil else { return }
         previews = source.previews()
         let pdf = source.pdfData(), count = source.pageCount
-        draft = FilingDraft.make(pageTexts: [], pdf: pdf, pageCount: count)
+        let hint = store.docs.isEmpty ? Prefs.firstFolder() : nil
+        draft = FilingDraft.make(pageTexts: [], pdf: pdf, pageCount: count, hint: hint)
         let texts = await source.texts()
-        let fresh = FilingDraft.make(pageTexts: texts, pdf: pdf, pageCount: count)
+        let fresh = FilingDraft.make(pageTexts: texts, pdf: pdf, pageCount: count, hint: hint)
         guard var d = draft else { return }
         d.pageTexts = texts
         if !touched.contains("kind") && !touched.contains("folder") {
@@ -461,6 +462,8 @@ struct DeadlineEditor: View {
                 }
             }
             .tint(Palette.tab)
+            .scrollContentBackground(.hidden)
+            .background(Palette.paper.ignoresSafeArea())
             .navigationTitle(T("deadline.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

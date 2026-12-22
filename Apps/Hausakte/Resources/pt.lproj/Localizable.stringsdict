@@ -50,22 +50,6 @@
 			<string>terminou há %d dias</string>
 		</dict>
 	</dict>
-	<key>doc.inDays</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>daqui a %d dia</string>
-			<key>other</key>
-			<string>daqui a %d dias</string>
-		</dict>
-	</dict>
 	<key>doc.pages</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

@@ -97,7 +97,7 @@ enum DemoPaper {
             text("P<D<<BERGER<<TOBIAS<<<<<<<<<<<<<<<<<<", 60, 430, 18, .regular, ink, mono: true)
         case .registration:
             box(CGRect(x: 0, y: 0, width: a4.width, height: a4.height), UIColor(red: 0.89, green: 0.95, blue: 0.89, alpha: 1))
-            text(line(0), 50, 46, 18, .bold, UIColor(red: 0.10, green: 0.35, blue: 0.22, alpha: 1))
+            text(line(0), 50, 48, 16, .bold, UIColor(red: 0.10, green: 0.35, blue: 0.22, alpha: 1))
             for row in 0..<9 {
                 for col in 0..<3 {
                     frame(CGRect(x: 50 + CGFloat(col) * 165, y: 96 + CGFloat(row) * 46, width: 165, height: 46),
@@ -120,7 +120,7 @@ enum DemoPaper {
             star.close()
             UIColor.white.setFill()
             star.fill()
-            text(line(0), 120, 54, 21, .bold, blue)
+            text(line(0), 118, 57, 16, .bold, blue)
             box(CGRect(x: 60, y: 104, width: 475, height: 3), blue)
             text(line(1), 60, 136, 17, .bold)
             for i in 2..<max(3, lines.count) { text(line(i), 60, 136 + CGFloat(i - 1) * 40, 13, .regular, ink, width: 470) }
@@ -137,7 +137,7 @@ enum DemoPaper {
             var x: CGFloat = 190
             for i in 0..<38 { let w: CGFloat = [1.5, 3, 2, 4][i * 7 % 4]; box(CGRect(x: x, y: 262, width: w, height: 54), ink); x += w + 2 }
         case .lease:
-            text(line(0), 60, 56, 26, .bold, ink, width: 475)
+            text(line(0), 60, 60, 24, .bold, ink, width: 475)
             box(CGRect(x: 60, y: 98, width: 475, height: 1.5), ink)
             text(line(1), 60, 116, 14)
             text(line(2), 60, 140, 14)
@@ -161,7 +161,7 @@ enum DemoPaper {
             }
         case .will:
             box(CGRect(x: 0, y: 0, width: 18, height: a4.height), UIColor(red: 0.18, green: 0.55, blue: 0.55, alpha: 1))
-            text(line(0), 60, 60, 30, .light, UIColor(red: 0.10, green: 0.40, blue: 0.42, alpha: 1))
+            text(line(0), 60, 62, 27, .light, UIColor(red: 0.10, green: 0.40, blue: 0.42, alpha: 1))
             text(line(1), 60, 108, 14)
             paragraphs(9, x: 60, y: 150, width: 460)
             let sign = UIBezierPath()

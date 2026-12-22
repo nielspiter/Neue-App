@@ -2,144 +2,236 @@ import SwiftUI
 import PhotoCore
 import StoreKit
 
-/// „Ich“ im Stil „Klammer“: oben die Hauptkarte mit der großen Zahl der genutzten Gratis-Papiere, Fortschrittsbalken
-/// und „Voll“ mit Preis, darunter „Nur auf diesem iPhone“, Haushalt und wenige Einstellungen (Face ID, Erinnerungen,
-/// Sprache, Aussehen). Abo, Datenschutz, Hilfe und Rechtliches kommen aus dem Kern (`CoreSettingsView`).
+/// „Ich“: genutzte Gratis-Papiere, wo die Papiere liegen, Haushalt, Einstellungen, eigene Daten, Kauf, Hilfe und Rechtliches.
+/// Eigene Seite statt `CoreSettingsView` des Kerns: Dessen Datenschutz-Block beschreibt die Übertragung von Fotos an einen
+/// KI-Dienst und lässt sich nicht abwählen; Folenda überträgt nichts. Kauf, Wiederherstellen, Abo verwalten, Rechtliches
+/// und „Alle Daten löschen“ stehen deshalb hier.
 struct MeView: View {
     @Environment(DocStore.self) private var store
     @Environment(CoreServices.self) private var core
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.remindersKey) private var reminders = true
     @AppStorage(Prefs.lockKey) private var lock = false
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @State private var status: ReminderStatus = .off
     @State private var household = ""
     @State private var newPerson = ""
     @State private var addingPerson = false
     @State private var exporting = false
     @State private var exported: SharedFile?
     @State private var exportFailed = false
+    @State private var confirmDelete = false
+    @State private var deleteFailed = false
+    @State private var showManage = false
+    @State private var restored: Bool?
+    @State private var versionTaps = 0
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]),
-                             onDeleteAllData: deleteAll) {
-                Section {
-                    usageHero
-                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 10, trailing: 0))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                    privacyStamp
-                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                } header: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .center) {
-                            Text(T("tab.me")).font(Typo.title).foregroundStyle(Palette.ink)
-                                .accessibilityAddTraits(.isHeader)
-                            Spacer()
-                        }
-                        Text(T("me.meta", store.docs.count, store.upcoming().count))
-                            .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                    }
-                    .textCase(nil)
-                    .padding(.bottom, 8)
-                } footer: {
-                    Text(core.purchases.hasAccess ? T("me.vollActive") : T("me.freeNote", DocStore.freeDocuments))
-                }
-
-                Section {
-                    TextField(T("me.householdName"), text: $household)
-                        .font(Typo.text(17))
-                        .onSubmit { store.setHousehold(household) }
-                        .submitLabel(.done)
-                        .listRowBackground(Palette.card)
-                    ForEach(store.people) { person in
-                        HStack(spacing: 12) {
-                            Text(String(person.name.prefix(1)).uppercased())
-                                .font(Typo.text(15, .semibold)).foregroundStyle(Palette.quiet)
-                                .frame(width: 32, height: 32)
-                                .background(Palette.surface, in: Circle())
-                                .accessibilityHidden(true)
-                            Text(person.name).font(Typo.text(17, .medium)).foregroundStyle(Palette.ink)
-                            Spacer()
-                            Text(T("me.papers", store.count(for: person))).font(Typo.text(14, .regular, .subheadline))
-                                .foregroundStyle(Palette.sub)
-                        }
-                        .listRowBackground(Palette.card)
-                    }
-                    .onDelete { offsets in
-                        offsets.map { store.people[$0] }.forEach(store.removePerson)
-                    }
-                    Button(T("me.addPerson")) { newPerson = ""; addingPerson = true }
-                        .font(Typo.text(16, .semibold)).foregroundStyle(Palette.quiet)
-                        .listRowBackground(Palette.card)
-                } header: {
-                    sectionTitle(T("me.household"))
-                }
-
-                Section {
-                    Toggle(isOn: $lock) {
-                        Text(T("me.faceID")).font(Typo.text(17))
-                    }
-                    .disabled(!AppLock.isAvailable && !lock)
-                    .onChange(of: lock) { _, on in
-                        guard on else { return }
-                        Task { if !(await AppLock.unlock()) { lock = false } }
-                    }
-                    .listRowBackground(Palette.card)
-                    Toggle(isOn: $reminders) {
-                        Text(T("me.reminders")).font(Typo.text(17))
-                    }
-                    .onChange(of: reminders) { _, on in
-                        Task {
-                            if on { await ReminderPlanner.askAndPlan(store: store) } else { await ReminderPlanner.refresh(docs: store.docs) }
-                        }
-                    }
-                    .listRowBackground(Palette.card)
-                    Picker(selection: $language) {
-                        Text(T("settings.language.system")).tag("")
-                        ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
-                    } label: {
-                        Text(T("settings.language")).font(Typo.text(17))
-                    }
-                    .listRowBackground(Palette.card)
-                    Picker(selection: $appearance) {
-                        Text(T("settings.appearance.system")).tag(0)
-                        Text(T("settings.appearance.light")).tag(1)
-                        Text(T("settings.appearance.dark")).tag(2)
-                    } label: {
-                        Text(T("settings.appearance")).font(Typo.text(17))
-                    }
-                    .listRowBackground(Palette.card)
-                } header: {
-                    sectionTitle(T("me.settings"))
-                }
-
-                Section {
-                    exportRow.listRowBackground(Palette.card)
-                    NavigationLink { DataSheetView() } label: { Text(T("me.datasheet")).font(Typo.text(17)) }
-                        .listRowBackground(Palette.card)
-                }
-            }
-            .tint(Palette.ok)
-            .scrollContentBackground(.hidden)
-            .background(Palette.paper.ignoresSafeArea())
-            .toolbar(.hidden, for: .navigationBar)
-            .sheet(item: $exported, onDismiss: ArchiveExport.clear) { file in ActivitySheet(items: [file.url]).ignoresSafeArea() }
-            .alert(T("me.export.failed"), isPresented: $exportFailed) { Button(T("common.close"), role: .cancel) {} }
-            .alert(T("me.addPerson"), isPresented: $addingPerson) {
-                TextField(T("me.personName"), text: $newPerson)
-                Button(T("common.save")) { store.addPerson(newPerson) }
-                Button(T("common.cancel"), role: .cancel) {}
-            }
+            page
+                // Nur für Bildschirmfotos der CI: `-shotScreen ichunten` zeigt das Ende der Seite.
+                .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScreen") == "ichunten" ? .bottom : nil)
+                .background(Palette.paper.ignoresSafeArea())
+                .toolbar(.hidden, for: .navigationBar)
         }
+        .sheet(item: $exported, onDismiss: ArchiveExport.clear) { file in ActivitySheet(items: [file.url]).ignoresSafeArea() }
+        .manageSubscriptionsSheet(isPresented: $showManage)
+        .modifier(MeAlerts(exportFailed: $exportFailed, deleteFailed: $deleteFailed, restored: $restored))
+        .alert(T("me.addPerson"), isPresented: $addingPerson) {
+            TextField(T("me.personName"), text: $newPerson)
+            Button(T("common.save")) { store.addPerson(newPerson) }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+        .confirmationDialog(T("me.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("me.delete.confirm"), role: .destructive, action: deleteAll)
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("me.delete.body"))
+        }
+        .task(id: scenePhase) { status = await ReminderStatus.current() }
         .onAppear {
             household = store.index.household
-            // Nur für Bildschirmfotos der CI: Export mit der Beispiel-Akte auslösen.
-            if UserDefaults.standard.string(forKey: "shotScreen") == "export", UserDefaults.standard.bool(forKey: "seedDemo") { exportAll() }
+            // Nur für Bildschirmfotos der CI: Export mit der Beispiel-Akte auslösen, Rückfrage zum Löschen zeigen.
+            guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+            switch UserDefaults.standard.string(forKey: "shotScreen") {
+            case "export": exportAll()
+            case "loeschen": confirmDelete = true
+            default: break
+            }
         }
-        .onDisappear { if household != store.index.household { store.setHousehold(household) } }
+        .onDisappear(perform: saveHousehold)
+    }
+
+    private var page: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ScreenHeader(meta: "", title: T("tab.me")).padding(.horizontal, -20)
+                usageHero.padding(.top, 16)
+                location.padding(.top, 12)
+                householdCard
+                settingsCard
+                dataCard
+                purchaseCard
+                helpCard
+                version
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+    }
+
+    // MARK: Oben
+
+    /// Große Zahl der abgelegten Papiere von den Gratis-Papieren, Balken und der Weg zu „Voll“.
+    private var usageHero: some View {
+        let used = store.docs.count
+        let free = DocStore.freeDocuments
+        let fraction = CGFloat(min(Double(used) / Double(max(free, 1)), 1))
+        let full = core.purchases.hasAccess
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("\(used)").font(Typo.hero(56)).foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                Text(full ? T("me.fullUsed") : T("me.freeUsed", free))
+                    .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            if !full {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Palette.surface)
+                        Capsule().fill(Palette.ink).frame(width: geo.size.width * fraction)
+                    }
+                }
+                .frame(height: 6)
+                .padding(.top, 8)
+                .accessibilityHidden(true)
+            }
+            Rectangle().fill(Palette.hair).frame(height: 1).padding(.top, 18)
+            Button { core.isPaywallPresented = true } label: {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(AppBrand.displayName + " " + T("me.voll")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                        Text(full ? T("me.vollActive") : PriceLine.text(core.purchases) ?? T("me.price.none"))
+                            .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    if !full { chevron }
+                }
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(full)
+        }
+        .padding(.horizontal, 18).padding(.top, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceBox()
+    }
+
+    /// Wo die Papiere liegen, auch das iPhone-Backup.
+    private var location: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("me.stamp.title")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+            Text(T("me.stamp.body")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 18).padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceBox()
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Haushalt und Einstellungen
+
+    private var householdCard: some View {
+        group(T("me.household")) {
+            TextField(T("me.householdName"), text: $household)
+                .font(Typo.text(17)).foregroundStyle(Palette.ink)
+                .onSubmit(saveHousehold)
+                .submitLabel(.done)
+                .padding(.horizontal, 18).frame(minHeight: 52)
+            ForEach(store.people) { person in
+                line
+                HStack(spacing: 12) {
+                    Text(person.name).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    Spacer(minLength: 8)
+                    Text(T("me.papers", store.count(for: person))).font(Typo.text(15, .regular, .subheadline))
+                        .foregroundStyle(Palette.sub)
+                    Menu {
+                        Button(T("me.removePerson"), role: .destructive) { store.removePerson(person) }
+                    } label: {
+                        Image(systemName: "ellipsis").font(.system(size: 17)).foregroundStyle(Palette.quiet)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(T("me.removePerson") + ": " + person.name)
+                }
+                .padding(.leading, 18).padding(.trailing, 6).frame(minHeight: 52)
+            }
+            line
+            Button { newPerson = ""; addingPerson = true } label: { row(T("me.addPerson"), symbol: "plus") }.buttonStyle(.plain)
+        }
+    }
+
+    private var settingsCard: some View {
+        group(T("me.settings")) {
+            Toggle(isOn: $lock) { Text(T("me.faceID")).font(Typo.text(17)).foregroundStyle(Palette.ink) }
+                .disabled(!AppLock.isAvailable && !lock)
+                .onChange(of: lock) { _, on in
+                    guard on else { return }
+                    Task { if !(await AppLock.unlock()) { lock = false } }
+                }
+                .padding(.horizontal, 18).frame(minHeight: 52)
+            line
+            Toggle(isOn: $reminders) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("me.reminders")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    // Schalter an, aber das iPhone lässt keine Mitteilungen durch: nicht so tun, als kämen welche.
+                    if status == .notAsked || status == .denied {
+                        Text(T("me.reminders.blocked")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.missing)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .onChange(of: reminders) { _, on in
+                Task {
+                    if on { await ReminderPlanner.askAndPlan(store: store) } else { await ReminderPlanner.refresh(store: store) }
+                    status = await ReminderStatus.current()
+                }
+            }
+            .padding(.horizontal, 18).padding(.vertical, 8).frame(minHeight: 52)
+            line
+            picker(T("settings.language"), $language) {
+                Text(T("settings.language.system")).tag("")
+                ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
+            }
+            line
+            picker(T("settings.appearance"), $appearance) {
+                Text(T("settings.appearance.system")).tag(0)
+                Text(T("settings.appearance.light")).tag(1)
+                Text(T("settings.appearance.dark")).tag(2)
+            }
+        }
+        .tint(Palette.ok)
+    }
+
+    // MARK: Daten, Kauf, Hilfe
+
+    private var dataCard: some View {
+        group(T("me.data")) {
+            exportRow
+            line
+            NavigationLink { DataSheetView() } label: { row(T("me.datasheet"), symbol: "chevron.right") }.buttonStyle(.plain)
+            line
+            Button { confirmDelete = true } label: { row(T("me.delete"), color: Palette.warn) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("deleteAll")
+        }
     }
 
     private var exportRow: some View {
@@ -149,95 +241,127 @@ struct MeView: View {
                     Text(T("me.export")).font(Typo.text(17)).foregroundStyle(Palette.ink)
                     Text(exporting ? T("me.export.working") : T("me.export.detail"))
                         .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 if exporting {
                     ProgressView()
                 } else {
-                    Image(systemName: "square.and.arrow.up").foregroundStyle(Palette.quiet)
+                    Image(systemName: "square.and.arrow.up").font(.system(size: 17)).foregroundStyle(Palette.quiet)
                 }
             }
+            .padding(.horizontal, 18).padding(.vertical, 12)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(exporting || store.docs.isEmpty)
+        .opacity(store.docs.isEmpty ? 0.45 : 1)
         .accessibilityIdentifier("exportAll")
     }
 
-    private func sectionTitle(_ title: String) -> some View {
-        Text(title).font(Typo.section).foregroundStyle(Palette.ink).textCase(nil)
+    private var purchaseCard: some View {
+        group(T("me.purchase"), note: purchaseNote) {
+            Button { Task { restored = await core.purchases.restore() } } label: { row(T("access.restoreLong")) }.buttonStyle(.plain)
+            line
+            Button { showManage = true } label: { row(T("me.manage"), symbol: "chevron.right") }.buttonStyle(.plain)
+            if core.purchases.developerUnlock {
+                line
+                Button { core.purchases.setDeveloperUnlock(false) } label: { row(T("me.testOff")) }.buttonStyle(.plain)
+            }
+        }
     }
 
-    /// Hauptkarte: große Zahl der abgelegten Papiere von den Gratis-Papieren, Balken, „Voll“ mit Preis.
-    private var usageHero: some View {
-        let used = store.docs.count
-        let free = DocStore.freeDocuments
-        let fraction = CGFloat(min(Double(used) / Double(max(free, 1)), 1))
-        let full = core.purchases.hasAccess
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .lastTextBaseline, spacing: 8) {
-                Text("\(used)").font(Typo.hero(64)).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.5)
-                Text(full ? T("me.papers", used) : T("me.freeUsed", free))
-                    .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+    private var purchaseNote: String {
+        if core.purchases.hasLifetime { return T("me.purchase.lifetime") }
+        return core.purchases.isPremium ? T("me.purchase.active") : T("me.purchase.none")
+    }
+
+    private var helpCard: some View {
+        group(T("me.help")) {
+            if let support = core.config.legal.support {
+                Button { openURL(support) } label: { row(T("me.support"), symbol: "arrow.up.right") }.buttonStyle(.plain)
+                line
+            }
+            Button { UserDefaults.standard.set(0, forKey: AppRoot.stageKey) } label: { row(T("me.intro"), symbol: "chevron.right") }
+                .buttonStyle(.plain)
+            line
+            Button { openURL(core.config.legal.terms) } label: { row(T("me.terms"), symbol: "arrow.up.right") }.buttonStyle(.plain)
+            line
+            Button { openURL(core.config.legal.privacy) } label: { row(T("me.privacy"), symbol: "arrow.up.right") }.buttonStyle(.plain)
+        }
+    }
+
+    private var version: some View {
+        let info = Bundle.main.infoDictionary
+        let number = info?["CFBundleShortVersionString"] as? String ?? "1.0", build = info?["CFBundleVersion"] as? String ?? "1"
+        return Text(AppBrand.displayName + " \(number) (\(build))")
+            .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+            // Testzugang für TestFlight (im App Store ohne Wirkung).
+            .onTapGesture {
+                versionTaps += 1
+                guard versionTaps >= 7, core.purchases.canUseDeveloperUnlock else { return }
+                versionTaps = 0
+                core.purchases.setDeveloperUnlock(!core.purchases.developerUnlock)
+                Haptics.success()
+            }
+            .padding(.top, 16)
+    }
+
+    // MARK: Bausteine
+
+    private func group<Content: View>(_ title: String, note: String? = nil, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(Typo.section).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 28).padding(.bottom, 10)
+            VStack(spacing: 0) { content() }.surfaceBox()
+            if let note {
+                Text(note).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 18).padding(.top, 8)
             }
-            if !full {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Palette.surface)
-                        Capsule().fill(Palette.ink).frame(width: geo.size.width * fraction)
-                    }
-                }
-                .frame(height: 8)
-                .accessibilityHidden(true)
-            }
-            Button { core.isPaywallPresented = true } label: {
-                HStack(alignment: .center) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(AppBrand.displayName + " " + T("me.voll")).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
-                        Text(full ? T("me.vollActive") : priceLine).font(Typo.text(13, .regular, .footnote))
-                            .foregroundStyle(Palette.sub)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 8)
-                    if !full {
-                        Text(T("me.view")).font(Typo.text(16, .semibold)).foregroundStyle(Palette.quiet)
-                    }
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(full)
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceBox()
     }
 
-    /// Karte „Nur auf diesem iPhone“ mit Zahlen (grünes Schild als Akzent).
-    private var privacyStamp: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label(T("me.stamp.title"), systemImage: "checkmark.shield")
-                .font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ok)
-            Text(T("me.stamp.body")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
+    private var line: some View { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 18) }
+
+    private var chevron: some View {
+        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub).accessibilityHidden(true)
+    }
+
+    private func row(_ title: String, symbol: String? = nil, color: Color = Palette.ink) -> some View {
+        HStack(spacing: 12) {
+            Text(title).font(Typo.text(17)).foregroundStyle(color)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("me.stamp.stats", store.docs.count)).font(Typo.text(12.5, .regular, .caption)).foregroundStyle(Palette.sub)
-                .padding(.top, 2)
+            Spacer(minLength: 8)
+            if let symbol {
+                Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.sub).accessibilityHidden(true)
+            }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceBox()
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, 18).padding(.vertical, 8)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
     }
 
-    private var priceLine: String {
-        let yearly = core.purchases.yearly?.displayPrice ?? AppRecipe.config.subscriptions.sampleYearlyPrice.money()
-        if let lifetime = core.purchases.lifetime?.displayPrice {
-            return T("me.price.both", yearly, lifetime)
+    private func picker<Value: Hashable, Options: View>(_ title: String, _ value: Binding<Value>,
+                                                        @ViewBuilder options: () -> Options) -> some View {
+        HStack(spacing: 8) {
+            Text(title).font(Typo.text(17)).foregroundStyle(Palette.ink).accessibilityHidden(true)
+            Spacer(minLength: 8)
+            Picker(title, selection: value, content: options)
+                .labelsHidden()
+                .tint(Palette.quiet)
         }
-        return T("me.price.yearly", yearly)
+        .padding(.leading, 18).padding(.trailing, 6).frame(minHeight: 52)
+    }
+
+    // MARK: Handlungen
+
+    private func saveHousehold() {
+        if household != store.index.household { store.setHousehold(household) }
     }
 
     /// Alle Papiere als ZIP packen (im Hintergrund) und das Teilen-Menü öffnen. Auch ohne Abo: Es sind Ihre Papiere.
@@ -254,10 +378,33 @@ struct MeView: View {
     }
 
     private func deleteAll() {
-        store.wipe()
-        ArchiveExport.clear()
-        ScanInbox.clear()
-        Task { await ReminderPlanner.refresh(docs: []) }
+        Task {
+            guard await Cleanup.eraseEverything(store: store) else {
+                deleteFailed = true
+                return
+            }
+            household = ""
+            core.resetOnboarding()
+        }
+    }
+}
+
+/// Meldungen auf „Ich“ (Export, Löschen, Käufe).
+private struct MeAlerts: ViewModifier {
+    @Binding var exportFailed: Bool
+    @Binding var deleteFailed: Bool
+    @Binding var restored: Bool?
+
+    func body(content: Content) -> some View {
+        content
+            .alert(T("me.export.failed"), isPresented: $exportFailed) { Button(T("common.close"), role: .cancel) {} }
+            .alert(T("me.delete.failed"), isPresented: $deleteFailed) { Button(T("common.close"), role: .cancel) {} }
+            .alert(restored == true ? T("me.vollActive") : T("access.none.title"),
+                   isPresented: Binding(get: { restored != nil }, set: { if !$0 { restored = nil } }), presenting: restored) { _ in
+                Button(T("common.close"), role: .cancel) {}
+            } message: { found in
+                if !found { Text(T("access.none.body")) }
+            }
     }
 }
 
@@ -270,6 +417,9 @@ struct DataSheetView: View {
                 Text(T("sheet.local.2"))
                 Text(T("sheet.local.3"))
             }
+            Section(T("sheet.backup.title")) {
+                Text(T("sheet.backup.1"))
+            }
             Section(T("sheet.out.title")) {
                 Text(T("sheet.out.1"))
                 Text(T("sheet.out.3"))
@@ -280,6 +430,9 @@ struct DataSheetView: View {
             }
         }
         .font(Typo.text(16))
+        .scrollContentBackground(.hidden)
+        .background(Palette.paper.ignoresSafeArea())
         .navigationTitle(T("me.datasheet"))
+        .toolbar(.visible, for: .navigationBar)
     }
 }

@@ -137,6 +137,70 @@ final class DeadlineFinderTests: XCTestCase {
         }
     }
 
+    /// Nachprüfung Fehler 2: Zwischen Bezugswort und Datum steht ein anderes Ziel oder ein neuer Satz → keine Frist.
+    func testOtherTargetThanDateGivesNothing() {
+        let texts = [
+            // Die beiden Sätze aus dem Bericht.
+            "Kündigungsfrist 4 Wochen zum Monatsende. Nächste Rechnung: 01.04.2027",
+            "Kündigungsfrist 3 Monate zum Quartalsende\nNächste Zahlung 01.07.2027",
+            "Kündigungsfrist 3 Monate zum Jahresende, Rechnung 01.04.2027",
+            "Kündigungsfrist 3 Monate zum Laufzeitende. Zahlung am 01.04.2027",
+            "Kündigungsfrist 3 Monate zum Vertragsende\nStand 01.07.2027",
+            "Kündigungsfrist 6 Wochen vor Vertragsende\n01.07.2027 Beitragsanpassung",
+            "Kündigungsfrist 3 Monate zum Monatsende (Rechnung 01.04.2027)",
+            "Kündigungsfrist 3 Monate vor Ende des Quartals, erste Rate 01.04.2027",
+            "Kündigungsfrist 4 Wochen zum 15. eines Monats, Zahlung 01.04.2027",
+            "Kündigungsfrist 3 Monate. Zum 01.04.2027 steigt der Beitrag",
+            "Kündigungsfrist beachten, Lieferung 6 Wochen vor 01.07.2027",
+            "Kündbar zum Monatsende. Nächste Rechnung 01.04.2027",
+            "Kündigung bis Monatsende möglich, Zahlung bis 01.04.2027",
+            "Notice period: 1 month to the end of a quarter. Next invoice: 01.04.2027",
+            "Notice period 3 months before the end of the year. Next payment 1 July 2027",
+            "Préavis de 3 mois avant la fin du trimestre. Prochaine facture : 01.07.2027",
+            "Préavis de 2 mois avant l'échéance\nProchain paiement 01.07.2027",
+            "Preaviso de 1 mes antes de fin de mes. Próxima factura: 01.04.2027",
+            "Preavviso di 3 mesi prima della fine dell'anno. Prossima fattura 01.04.2027",
+            "Aviso prévio de 30 dias antes do fim do mês. Próxima fatura 01.04.2027",
+            "Opzegtermijn 1 maand voor het einde van de maand. Volgende factuur 01.04.2027",
+            "Okres wypowiedzenia 3 miesiące przed końcem kwartału. Następna faktura 01.04.2027",
+            // Dasselbe Muster bei den anderen Fristarten.
+            "Gültig bis auf Widerruf. Stand 01.02.2027",
+            "Gültig bis 03.03.2019\n01.04.2027",
+            "Vertragsende offen, Rechnung 01.04.2027",
+            "Laufzeit bis Jahresende. Rechnung 01.04.2027",
+            "Garantie 2 Jahre. Nächste Wartung ab 01.03.2027",
+            "Garantie bis Monatsende, Lieferung 01.03.2027",
+            "Vertrag läuft ab 01.01.2027",
+            "Zahlung bis 01.04.2027, cancellation anytime",
+            "Pay by 01.04.2027. Cancellation: see terms",
+            "Fattura 12, scadenza 01.04.2027",
+            "TÜV Rheinland, Rechnung 02/27"
+        ]
+        for text in texts {
+            let hit = DeadlineFinder.find(pages: [text], now: now)
+            XCTAssertNil(hit, text + " → \(String(describing: hit?.date))")
+        }
+    }
+
+    /// Klare Sätze derselben Bauart bleiben erkannt.
+    func testDirectTargetStillCounts() {
+        func check(_ text: String, _ date: Date, _ certainty: Certainty, line: UInt = #line) {
+            let hit = DeadlineFinder.find(pages: [text], now: now)
+            XCTAssertEqual(hit?.date, date, text, line: line)
+            XCTAssertEqual(hit?.certainty, certainty, text, line: line)
+        }
+        check("Kündigungsfrist 3 Monate zum Vertragsende (31.12.2027)", day(2027, 9, 30), .sure)
+        check("Kündigungsfrist: 3 Monate zum Ende der Laufzeit am 31.12.2027", day(2027, 9, 30), .sure)
+        check("Kündigungsfrist 3 Monate zum\n31.12.2027", day(2027, 9, 30), .likely)
+        check("Kündbar bis zum 30.06.2027", day(2027, 6, 30), .sure)
+        check("Der Vertrag kann bis zum 30.06.2027 gekündigt werden", day(2027, 6, 30), .likely)
+        check("Nächste HU ist fällig im 02/27", day(2027, 2, 28), .likely)
+        check("Läuft ab am 03.03.2029", day(2029, 3, 3), .likely)
+        check("Scadenza 03/03/2029", day(2029, 3, 3), .likely)
+        check("Préavis de 3 mois avant l'échéance du 31.12.2027", day(2027, 9, 30), .sure)
+        check("Preavviso di 3 mesi prima della scadenza del 31.12.2027", day(2027, 9, 30), .sure)
+    }
+
     func testRangeRenewalAndWrappedSentence() {
         XCTAssertEqual(DeadlineFinder.find(pages: ["Gültigkeit 01.01.2027 – 01.01.2030"], now: now)?.date, day(2030, 1, 1))
         XCTAssertEqual(DeadlineFinder.find(pages: ["Kündbar bis 30.06.2027, sonst Verlängerung um ein Jahr"], now: now)?.date, day(2027, 6, 30))
@@ -284,13 +348,13 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(plan.entries.first?.page, 2)
         XCTAssertEqual(plan.contactsPage, 7)
 
-        let data = EmergencyBinder.build(title: "Notfallmappe Berger", date: .now, sections: sections,
+        let data = try EmergencyBinder.build(title: "Notfallmappe Berger", date: .now, sections: sections,
                                          contacts: ["Hausarzt · 089 123"]) { store.pdfURL(for: $0) }
         let pdf = try XCTUnwrap(PDFDocument(data: data))
         XCTAssertEqual(pdf.pageCount, plan.totalPages)
         XCTAssertEqual(pdf.outlineRoot?.numberOfChildren, 3)
 
-        let noContacts = EmergencyBinder.build(title: "X", date: .now, sections: sections, contacts: []) { store.pdfURL(for: $0) }
+        let noContacts = try EmergencyBinder.build(title: "X", date: .now, sections: sections, contacts: []) { store.pdfURL(for: $0) }
         XCTAssertEqual(PDFDocument(data: noContacts)?.pageCount, 6)
     }
 
@@ -380,13 +444,64 @@ final class ReminderFlowTests: XCTestCase {
     func testPermissionPlansAtOnce() async throws {
         let store = try storeWithDeadline(inDays: 400)
         let center = FakeCenter()
-        await ReminderPlanner.refresh(docs: store.docs, center: center, defaults: defaults)
+        await ReminderPlanner.refresh(store: store, center: center, defaults: defaults)
         XCTAssertTrue(center.pending.isEmpty, "ohne Erlaubnis nichts")
         await ReminderPlanner.askAndPlan(store: store, center: center, defaults: defaults)
         XCTAssertEqual(center.pending.count, 1)
         store.delete(try XCTUnwrap(store.docs.first))
-        await ReminderPlanner.refresh(docs: store.docs, center: center, defaults: defaults)
+        await ReminderPlanner.refresh(store: store, center: center, defaults: defaults)
         XCTAssertTrue(center.pending.isEmpty, "gelöschtes Papier erinnert nicht mehr")
+    }
+
+    /// Nachprüfung Fehler 4: Schalter aus oder keine Erlaubnis → 0 aktive, kein Datum in der Anzeige.
+    func testDisplayFollowsSwitchAndPermission() throws {
+        XCTAssertEqual(ReminderStatus.resolve(isWanted: false, promise: .sure), .off)
+        XCTAssertEqual(ReminderStatus.resolve(isWanted: true, promise: .ifAllowed), .notAsked)
+        XCTAssertEqual(ReminderStatus.resolve(isWanted: true, promise: .none), .denied)
+        XCTAssertEqual(ReminderStatus.resolve(isWanted: true, promise: .sure), .on)
+
+        let store = try storeWithDeadline(inDays: 400)
+        let doc = try XCTUnwrap(store.docs.first), deadline = try XCTUnwrap(doc.deadline)
+        XCTAssertEqual(ReminderPlanner.activeCount(docs: store.docs, status: .on), 1)
+        XCTAssertNotEqual(reminderText(deadline, docID: doc.id, status: .on, "deadlines.reminds"), T("remind.off"))
+        for status in [ReminderStatus.off, .notAsked, .denied] {
+            XCTAssertEqual(ReminderPlanner.activeCount(docs: store.docs, status: status), 0)
+            XCTAssertEqual(reminderText(deadline, docID: doc.id, status: status, "deadlines.reminds"), T("remind.off"))
+        }
+    }
+
+    /// Schalter unter „Ich“ aus: Geplantes verschwindet und es wird nicht um Erlaubnis gebeten.
+    func testSwitchOffRemovesPlans() async throws {
+        let store = try storeWithDeadline(inDays: 400)
+        let center = FakeCenter()
+        await ReminderPlanner.askAndPlan(store: store, center: center, defaults: defaults)
+        XCTAssertEqual(center.pending.count, 1)
+        defaults.set(false, forKey: Prefs.remindersKey)
+        await ReminderPlanner.refresh(store: store, center: center, defaults: defaults)
+        XCTAssertTrue(center.pending.isEmpty)
+        center.allowed = false
+        await ReminderPlanner.askAndPlan(store: store, center: center, defaults: defaults)
+        XCTAssertFalse(center.allowed, "nicht gefragt")
+    }
+
+    /// Nachprüfung Fehler 7: Verzeichnis unlesbar → Geplantes bleibt; wieder lesbar → normal geplant.
+    func testUnreadableIndexKeepsReminders() async throws {
+        let store = try storeWithDeadline(inDays: 400)
+        let center = FakeCenter()
+        await ReminderPlanner.askAndPlan(store: store, center: center, defaults: defaults)
+        let planned = center.pending
+        XCTAssertEqual(planned.count, 1)
+        let good = try Data(contentsOf: store.indexURL)
+        try Data("{ kaputt".utf8).write(to: store.indexURL)
+        let broken = DocStore(root: root)
+        XCTAssertTrue(broken.isUnreadable)
+        await ReminderPlanner.refresh(store: broken, center: center, defaults: defaults)
+        XCTAssertEqual(center.pending, planned)
+        XCTAssertFalse(ReminderPlanner.ledger(defaults).isEmpty)
+        try good.write(to: store.indexURL)
+        broken.load()
+        await ReminderPlanner.refresh(store: broken, center: center, defaults: defaults)
+        XCTAssertEqual(center.pending, planned)
     }
 
     func testRefusedPermissionPlansNothing() async throws {
@@ -476,7 +591,7 @@ final class SafetyTests: XCTestCase {
         XCTAssertTrue(store.saveFailed)
         XCTAssertTrue(store.docs.isEmpty, "nicht Gespeichertes steht nicht im Verzeichnis")
         XCTAssertEqual(try Data(contentsOf: store.indexURL), broken)
-        XCTAssertEqual(try Data(contentsOf: store.backupURL), broken)
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(store.backupURLs.first)), broken)
         XCTAssertTrue(FileManager.default.fileExists(atPath: store.pdfURL(for: saved).path))
 
         try store.rebuild()
@@ -484,8 +599,77 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(store.docs.map(\.id), [saved.id])
         await store.recognizePending()
         XCTAssertEqual(store.docs.first?.kind, .passport)
-        XCTAssertEqual(try Data(contentsOf: store.backupURL), broken, "alte Fassung bleibt als Kopie")
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(store.backupURLs.first)), broken, "alte Fassung bleibt als Kopie")
         XCTAssertEqual(DocStore(root: root).docs.count, 1)
+    }
+
+    /// Nachprüfung Fehler 6: Auch beim zweiten Schaden bleibt eine Kopie, beide Fassungen sind erhalten.
+    func testSecondDamageKeepsBothCopies() throws {
+        let first = DocStore(root: root)
+        let pdf = PDFMaker.pdf(from: [scanImage(["x"])])
+        try first.add(Doc(title: "Pass", kind: .passport, folder: .ids, pageCount: 1, pageTexts: ["x"]), pdf: pdf)
+        let one = Data("{ kaputt 1".utf8), two = Data("{ kaputt 2".utf8)
+        try one.write(to: first.indexURL)
+        try DocStore(root: root).rebuild()
+        try two.write(to: first.indexURL)
+        let store = DocStore(root: root)
+        XCTAssertTrue(store.isUnreadable)
+        store.load()
+        XCTAssertEqual(store.backupURLs.count, 2, "dieselbe Fassung wird nicht doppelt gesichert")
+        try store.rebuild()
+        XCTAssertEqual(try store.backupURLs.map { try Data(contentsOf: $0) }, [one, two])
+        XCTAssertEqual(DocStore(root: root).docs.count, 1)
+    }
+
+    /// Nachprüfung Fehler 3: „Alle Daten löschen“ lässt keine Kopie zurück, auch nicht die geteilte Notfallmappe.
+    func testEraseLeavesNoCopies() async throws {
+        let suite = "akte-test-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: Prefs.lockKey)
+        let store = DocStore(root: root)
+        store.addPerson("Jana")
+        store.setContacts(["Hausarzt"])
+        let pdf = PDFMaker.pdf(from: [scanImage(["Papier"])])
+        try store.add(Doc(title: "Ausweis", kind: .idCard, folder: .ids, pageCount: 1, pageTexts: [""]), pdf: pdf)
+        let binder = try EmergencyBinder.write(title: "Notfallmappe A/B", sections: EmergencyBinder.sections(for: [.ids], in: store.docs),
+                                               contacts: []) { store.pdfURL(for: $0) }
+        let zip = try ArchiveExport.build(docs: store.docs, people: store.people) { store.pdfURL(for: $0) }
+        let old = FileManager.default.temporaryDirectory.appendingPathComponent("Notfallmappe alt.pdf")
+        try pdf.write(to: old)
+        let inbox = root.deletingLastPathComponent().appendingPathComponent("inbox-" + UUID().uuidString)
+        ScanInbox.save(.pdf(pdf), in: inbox)
+        for url in [binder, zip, old] { XCTAssertTrue(FileManager.default.fileExists(atPath: url.path)) }
+
+        let gone = await Cleanup.eraseEverything(store: store, defaults: defaults, inbox: inbox, center: FakeCenter())
+        XCTAssertTrue(gone)
+        XCTAssertTrue(store.docs.isEmpty)
+        XCTAssertTrue(store.people.isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.path))
+        XCTAssertNil(ScanInbox.load(from: inbox))
+        XCTAssertNil(defaults.object(forKey: Prefs.lockKey))
+        let tmp = FileManager.default.temporaryDirectory
+        for url in [binder, zip, old] { XCTAssertFalse(FileManager.default.fileExists(atPath: url.path), url.lastPathComponent) }
+        let left = try FileManager.default.contentsOfDirectory(atPath: tmp.path).filter { $0.hasSuffix(".pdf") || $0.hasSuffix(".zip") }
+        XCTAssertEqual(left, [])
+    }
+
+    /// Fehlt eine PDF, gibt es keine unvollständige Notfallmappe.
+    func testEmergencyBinderFailsLoudly() throws {
+        let store = DocStore(root: root)
+        let doc = try store.add(Doc(title: "Ausweis", kind: .idCard, folder: .ids, pageCount: 1, pageTexts: [""]),
+                                pdf: PDFMaker.pdf(from: [scanImage(["x"])]))
+        try FileManager.default.removeItem(at: store.pdfURL(for: doc))
+        XCTAssertThrowsError(try EmergencyBinder.write(title: "X", sections: EmergencyBinder.sections(for: [.ids], in: store.docs),
+                                                       contacts: []) { store.pdfURL(for: $0) })
+    }
+
+    /// Die Antwort der Begrüßung bestimmt die Mappe nur, wenn der Text nichts verrät.
+    func testWelcomeAnswerIsOnlyAFallback() {
+        let unknown = FilingDraft.make(pageTexts: ["Sommerfest"], pdf: Data(), pageCount: 1, hint: .warranty)
+        XCTAssertEqual(unknown.folder, .warranty)
+        XCTAssertEqual(unknown.folderCertainty, .likely)
+        XCTAssertEqual(FilingDraft.make(pageTexts: ["REISEPASS"], pdf: Data(), pageCount: 1, hint: .warranty).folder, .ids)
     }
 
     /// Schlägt das Schreiben fehl, steht das Papier nicht im Verzeichnis und es bleibt keine PDF übrig.
@@ -613,6 +797,80 @@ final class SafetyTests: XCTestCase {
         var from = data.startIndex
         while let r = data.range(of: needle, in: from..<data.endIndex) { n += 1; from = r.upperBound }
         return n
+    }
+}
+
+/// Texte: Sprache, Datenschutz und Preise (Nachprüfung Fehler 1, 3, 5, 8).
+@MainActor
+final class WordingTests: XCTestCase {
+    private var before: String?
+
+    override func setUp() async throws { before = UserDefaults.standard.string(forKey: AppLang.key) }
+
+    override func tearDown() async throws {
+        if let before { UserDefaults.standard.set(before, forKey: AppLang.key) } else { UserDefaults.standard.removeObject(forKey: AppLang.key) }
+    }
+
+    private func table(_ code: String) throws -> [String: String] {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
+        let file = URL(fileURLWithPath: path).appendingPathComponent("Localizable.strings")
+        return try XCTUnwrap(NSDictionary(contentsOf: file) as? [String: String])
+    }
+
+    /// Kein Text der App nennt einen KI-Dienst, in keiner Sprache.
+    func testNoAIClaimInAnyLanguage() throws {
+        let words = try NSRegularExpression(pattern: "(?i)openai|chatgpt|anthropic|\\b(?:KI|AI|IA|SI)\\b[- ]?(?:Dienst|service|servicio|servizio|serviço|usług)|künstliche|artificial|artificielle|sztuczn")
+        for code in AppLang.codes {
+            let table = try table(code)
+            XCTAssertGreaterThan(table.count, 250, code)
+            for (key, text) in table {
+                XCTAssertNil(words.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)), code + " " + key + ": " + text)
+            }
+        }
+    }
+
+    /// Bezahlseite, „Ich“ und Begrüßung folgen der Wahl in der App, nicht dem iPhone.
+    func testScreensFollowChosenLanguage() throws {
+        let german = try table("de")
+        for code in AppLang.codes where code != "de" {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            for key in ["access.restore", "access.fine.yearly", "access.yearly", "me.delete.body", "me.manage", "me.stamp.body", "q.first.title"] {
+                XCTAssertNotEqual(T(key), german[key], code + " " + key)
+                XCTAssertNotEqual(T(key), key, code)
+            }
+        }
+    }
+
+    /// Die Rückfrage zum Löschen nennt die Papiere.
+    func testDeleteQuestionNamesDocuments() throws {
+        let words = ["de": "Papiere", "en": "documents", "fr": "documents", "es": "documentos", "it": "documenti", "pt": "documentos",
+                     "nl": "documenten", "pl": "dokumenty"]
+        for code in AppLang.codes {
+            let text = try XCTUnwrap(table(code)["me.delete.body"])
+            XCTAssertTrue(text.contains(try XCTUnwrap(words[code])), code)
+            XCTAssertTrue(text.contains("PDF") || text.contains("pdf"), code)
+        }
+    }
+
+    /// Ohne Antwort von Apple steht nirgends ein Preis.
+    func testNoPriceWithoutApple() {
+        XCTAssertNil(PriceLine.text(yearly: nil, lifetime: nil))
+        XCTAssertTrue(PriceLine.text(yearly: "8,49 €", lifetime: nil)?.contains("8,49") == true)
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            XCTAssertNil(T("me.price.none").rangeOfCharacter(from: .decimalDigits), code)
+        }
+    }
+
+    /// Das Beispiel der Begrüßung ist in jeder Sprache ein echtes Ergebnis der Erkennung.
+    func testWelcomeSampleIsRealInAllLanguages() throws {
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            let sample = try XCTUnwrap(WelcomeSample.make(now: day(2026, 12, 22)), code)
+            XCTAssertEqual(sample.hit.date, day(2027, 9, 30), code)
+            XCTAssertEqual(sample.hit.kind, .cancelBy, code)
+            XCTAssertEqual(sample.hit.certainty, .sure, code)
+        }
     }
 }
 
