@@ -293,3 +293,5 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - Die 16 App-Einträge aus koordination/APPLE_EINTRAEGE_ANLEITUNG.md konnte Zugang 2 nicht anlegen: Ihr Mac war für den Cloud-Chat nicht erreichbar (kein Ordner über Remote Control freigegeben, die Liste war leer).
 - Was nötig ist, damit wir es selbst machen: auf dem Mac in der Claude-App unter Einstellungen → Claude Code → Remote Control den Ordner „Bauplatz“ freigeben und die App offen lassen. Danach legt der Chat die Einträge im Browser an; Sie bestätigen nur die eine Verbindungsanfrage.
 - Alternative ohne Verbindung: die Tabelle in APPLE_EINTRAEGE_ANLEITUNG.md in App Store Connect abtippen (ca. 2 Minuten je App).
+
+- Margino (Rotstift): Soll „Frag nach“ auch bei gespeicherten Arbeiten in der Mappe gehen? Dann müssten die gespeicherten, geschwärzten Fotos erneut an die KI gesendet werden; das Datenblatt (APP.md) verspricht bisher das Gegenteil. Bis zur Entscheidung ist es abgeschaltet.

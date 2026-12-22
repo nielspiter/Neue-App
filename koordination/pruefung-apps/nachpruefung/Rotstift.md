@@ -1,0 +1,25 @@
+# Nachprüfung Rotstift (Margino)
+
+## Lauf 1 · 22.12.2026 · Funktion (frischer Prüfer, Stand 2a7c85921, CI 50963788964 grün, 38 Tests)
+# Nachprüfung Funktion Margino (Rotstift) · Stand 2a7c85921 (Quellen = 16367f8c4) · CI 50963788964 grün
+Belegt im Protokoll: AbnahmeTests 9/9, DataSheetTests 4/4, Rotstift gesamt 38 Tests, 0 Fehler. check_strings: „Übersetzungen OK“, alle neuen Schlüssel in 8 Sprachen.
+
+| ID | Urteil | Beleg / schlimmster Befund |
+|---|---|---|
+| P1 | bestanden | RootView.swift:43 `scan.images` (Kern: nach dem Schwärzen, ScanFlow.swift:430/436); SourceCompareSheet zeigt jede Seite mit „Seite n von m“ (OpenCheck.swift:174-186); Bild 4p-zwei-seiten zeigt Seite 1 und 2. Kein Test in der App, nur das Bild (2. Seite ist ein Beispielbild aus dem Bündel, RootView.swift:136). |
+| P2 | bestanden | `merging(reply:)` (Models.swift:102), ResultDraft.swift:52/80; Tests testReplyOnlyAddsTheAnswer, testSaveAskSaveGivesExactlyOneCorrection (genau 1 Arbeit, Entscheidung bleibt). Geprüft wird ResultDraft, nicht die Verdrahtung in RootView (`.id(scan.question)`, RootView.swift:73). |
+| P3 | teilweise | Datenschutz: Die Rückfrage aus der Mappe sendet die gespeicherten Seiten erneut (CorrectionDetailView.swift:182 `analyze(imagesJPEG: pages)`). APP.md (unverändert) sagt: `user_question` nur „im Ergebnis“ (APP.md:55), „Nicht gesendet: … Fotos aus dem Verlauf“ (APP.md:61), „Ein gespeichertes Ergebnis wird … ohne neuen Versand“ (APP.md:47). Abnahme verlangte „0 Bilder“; der Test erwartet 2 (DataSheetTests.swift `testFolderAskSendsOnlyTheDataSheetFields`, `expectImages: 2`). Keine Zugangsprüfung (`core.gate`) vor dem Senden: auch ohne Abo 3 KI-Aufrufe je gespeicherter Arbeit. |
+| P4 | bestanden | `pagesData` mit externalStorage (Models.swift:310); testAllPagesSurviveReload (Datei-Speicher, 2 Seiten nach Neuladen); Bild 5e-mappe-blatt zeigt „Blatt ansehen“. Umzug: neue Felder optional oder mit Standardwert (`asksUsed = 0`, `lastQuestion = ""`), kein VersionedSchema (RotstiftApp.swift:39); kein Test mit einem alten Speicher (testOldWorkWithoutPagesShowsPreview legt nur ein neues Objekt an). Alte Arbeiten: der Text „Das ganze Blatt, wie es gesendet wurde“ (source.hint) steht über einer 640-px-Vorschau nur von Seite 1. |
+| P5 | teilweise | Text in 8 Sprachen „Seite 4 oder Lösungsblatt“ (de:297 usw.), Test testFourthSlotIsPageFourOrAnswerKey prüft nur, ob „4“ im Titel steht (eine Sprache). Verlangtes Bildschirmfoto der Kamera nach dem 3. Foto fehlt (keine Zeile in screenshots.txt). |
+| P6 | teilweise | Löschen per Wischen, in der Mappe und bei „Alle Daten“ über `FollowUp.delete` (Grading.swift:184, OtherViews.swift:62/483, CorrectionDetailView.swift:102). Verlangt war ein Simulator-Test mit `pendingNotificationRequests`; die Tests ersetzen `cancel` durch eine Attrappe (testDeletingCancelsTheRepeatReminder, testDeleteAllFindsEveryRepeatReminderAndClearsGoalLog). Der Teil, der die offenen Erinnerungen abfragt (Grading.swift:202-206), ist ungetestet. |
+| P7 | bestanden | close() fragt bei `saved == nil` (CorrectionResultView.swift:96-105, 147-153); Bild 4q-schliessen-rueckfrage. Bild 4q stammt von 03:30, also vor 16367f8c4 (Knöpfe mit Umbruch „Ist richtig“). Im Beispiel-Modus sagt close.body „schon gezählt“, obwohl nichts gezählt wird. |
+| P8 | bestanden | `usesPassMark`/`passLine` (Grading.swift:54-68); Stepper mit eigenem Schlüssel ausgeblendet, Hinweis profile.pass.custom (OtherViews.swift:428-433); Test testCustomKeyIgnoresPassMarkAndDrivesThePassLine (Note bei 40/50/60 % gleich, Linie 51). Kleinigkeit: ProgressScreen beobachtet die `rotstift.limits.*`-Schlüssel nicht (OtherViews.swift:260), die Linie wird erst beim nächsten Neuzeichnen neu berechnet. |
+
+## Neue Aufgaben
+- **Rotstift-P3b (Inhaber: ja).** Entweder APP.md:47/55/61 ehrlich anpassen („Frag nach“ auch aus der Mappe: die gespeicherten, geschwärzten Seiten gehen erneut hinaus) und den Inhaber fragen; oder CorrectionDetailView.swift:182 auf `AnalysisClient.followUp` umstellen (0 Bilder, `previous_result`) und `previous_result` ins Datenblatt aufnehmen, Test auf `expectImages: 0`. Zusätzlich vor dem Senden `core.gate`/`purchases.hasAccess` prüfen oder die Entscheidung begründen.
+- **Rotstift-P4b.** AbnahmeTests: Test für den Umzug (Speicher mit Schema ohne `pagesData/asksUsed/lastQuestion` anlegen, mit dem aktuellen Modell öffnen; Arbeit lesbar, `sheetPages` = Vorschau). source.hint für ältere Arbeiten ohne Seiten abschwächen (CorrectionDetailView.swift:180, eigener Text in 8 Sprachen).
+- **Rotstift-P5b.** screenshots.txt: Bild der Kamera nach dem 3. Foto (4. Platz „Seite 4 oder Lösungsblatt“) aufnehmen.
+- **Rotstift-P6b.** Test im Simulator: echte Erinnerung mit `repeatReminderID` anlegen, `FollowUp.delete` mit echtem `Reminders.cancel`, danach fehlt die id in `pendingNotificationRequests()`; ebenso `cancelAllReminders()`.
+- **Rotstift-P7b.** Bilder 4-ergebnis, 4b, 4q nach 16367f8c4 neu aufnehmen; close.body im Beispiel-Modus ohne „schon gezählt“.
+
+Reaktion: P3b – Frag nach in der Mappe abgeschaltet (FolderAsk.enabled = false), bis der Inhaber das Datenblatt entscheidet. Design-Noten folgen mit neuen Bildern.
