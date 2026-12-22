@@ -19,19 +19,19 @@ struct BezahlAnsicht: View {
                     .padding(.top, HTStyle.Mass.abstand + 8)
                 beispielStrecke
                     .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, 22)
+                    .padding(.top, 14)
                 ausserdem
                     .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, 24)
+                    .padding(.top, 16)
                 HStack(alignment: .top, spacing: 18) {
                     spalte(T("pay.col.free"), ["pay.list.free.1", "pay.list.free.2", "pay.list.free.3"], plus: false)
                     spalte(T("pay.col.plus"), ["pay.list.plus.1", "pay.list.plus.2", "pay.list.plus.3"], plus: true)
                 }
                 .padding(.horizontal, HTStyle.Mass.rand)
-                .padding(.top, 24)
+                .padding(.top, 16)
                 preisZeile
                     .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, 28)
+                    .padding(.top, 16)
                 if let key = plus.hinweisKey {
                     Text(T(key))
                         .font(HTStyle.Schrift.klein)
