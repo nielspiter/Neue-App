@@ -22,8 +22,8 @@ Fortschritt je Übung. Keine Note für die Person.
 | Proxy-ID | `exercise` (`proxy/src/recipes/exercise.ts`) |
 | Abos | `haltungscheck.premium.yearly` (21,99 €, 7 Tage gratis), `haltungscheck.premium.monthly` (2,99 €) – Annahme 14.12.2026, siehe unten; kein Wochen-Abo, kein Einmalkauf (Entscheidung Niels 28.11.: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz) |
 | Gratis | Version 1.0: keine KI-Checks (Foto-Prüfung aus), Video-Auswertung auf dem iPhone immer gratis. Ab 1.1: 3 Technik-Checks mit KI-Fehlerliste |
-| Aufbau | Zeile „Haltungscheck“ aus `docs/VARIANTEN.md`: klassische Menüleiste mit Wörtern unter allen Zeichen, ohne schwebenden Knopf (Aufnahme über einen großen Knopf auf „Training“), Fortschritt in Abschnitten, Kacheln, linksbündig, Plan dann Hauptbereich (keine Bezahlseite vor dem ersten Ergebnis, Messlatte A1), Bezahlseite „Spotlight“, Analyse mit Ringen, Ecken-Rahmen, Fahrplan als Zeitleiste, Karten mit Schatten, Kapsel-Knöpfe einfarbig, gruppierter Hintergrund, Schrift normal/fett |
-| Aussehen | Grundstil „Bogen“ (gemeinsamer Platz 1 Claude + Astra, `entwuerfe/bewertung.md`): Grundfläche kühles Hellgrau `#F3F6FA`, weiße Karten, Text Tinte `#19212D`, ein Akzent Orange `#BE450F` (Dunkelmodus `#FF9562`), Rekorde in Petrol `#087467` (Dunkelmodus `#65D7C5`), Ecken 24 pt, Kapsel-Knöpfe, keine Verläufe; Schriften Plus Jakarta Sans (Titel) und Outfit (Text, dünne große Zahlen); Markenzeichen: ein Bogen je Satz bzw. Training (Wochenziel, Satzanzeige, Verlauf, Symbol). Alle Werte in `Sources/Log/Brand.swift` und `Sources/Recipe.swift` |
+| Aufbau | Zeile „Haltungscheck“ aus `docs/VARIANTEN.md`: klassische Menüleiste mit Wörtern unter allen Zeichen, ohne schwebenden Knopf (Aufnahme über einen großen Knopf auf „Training“), Fortschritt in Abschnitten, Kacheln, linksbündig, Plan dann Hauptbereich (keine Bezahlseite vor dem ersten Ergebnis, Messlatte A1), Bezahlseite „ruhig“, Analyse mit Ringen, Ecken-Rahmen, Fahrplan als Zeitleiste, Haarlinien ohne Schatten, Knöpfe einfarbig, schlichter Hintergrund, Schrift normal/fett |
+| Aussehen | Grundstil „Bogen“ (gemeinsamer Platz 1 Claude + Astra, `entwuerfe/bewertung.md`): Grundfläche kühles Hellgrau `#F3F6FA`, weiße Karten, Text Tinte `#19212D`, ein Akzent Orange `#C2410C` (Dunkelmodus `#FF9562`), Rekorde in Petrol `#087467` (Dunkelmodus `#65D7C5`), Ecken 24 pt, Kapsel-Knöpfe, keine Verläufe; Schriften Plus Jakarta Sans (Titel) und Outfit (Text, dünne große Zahlen); Markenzeichen: ein Bogen je Satz bzw. Training (Wochenziel, Satzanzeige, Verlauf, Symbol). Alle Werte in `Sources/Log/Brand.swift` und `Sources/Recipe.swift` |
 | Symbol | Drei flache Satz-Bögen auf einer Grundlinie, die ersten zwei in Tinte, der letzte in Orange, auf Weiß (`icon_motif.py`) |
 
 ## Eigener Nutzen
@@ -86,6 +86,16 @@ Nie übertragen: Videos (außer dem einen Standbild oben, auch nicht vom Selbsta
 `Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht Kopfzeilen und Felder mit dieser Liste (prüft den
 Foto-Weg direkt am `AnalysisClient`, unabhängig vom Schalter und von `PrivacyInfo.xcprivacy`).
 
+### Umbau 22.12.2026: was dazukam (alles nur auf dem iPhone)
+- **Sperrbildschirm-Anzeige** (Live-Aktivität, `Shared/`, `Widget/SetfolioWidget.swift`, neues Ziel `SetfolioWidget`, Kennung
+  `com.nielspiter.haltungscheck.widget`): Name des Trainings, Trainingszeit, Pause, nächster Satz. Kein Netz, kein Push.
+- **Mitteilung zum Pausen-Ende** (`Sources/Log/RestAlert.swift`): genau eine, nur für die laufende Pause; ohne Erlaubnis sagt die App das.
+- **Sicherung** (`Sources/Log/LogBackup.swift`): Trainings, Routinen, eigene Übungen, Körpermaße als JSON-Datei. Nicht enthalten:
+  Technik-Aufnahmen, Einstellungen, Fragebogen. Einlesen ergänzt nur Fehlendes. Zwischenkopien liegen in `tmp/teilen` und werden beim Start gelöscht.
+- **Bewegungsbogen** (`Sources/Log/MotionArc.swift`): Höhe = Wiederholungen im Verhältnis zum Ziel, Dicke = Gewicht. Er zeigt **keine** gemessene
+  Bewegungstiefe. Nur die orange Linie im Video-Bericht ist aus der Erkennung (Hüftpunkte je Standbild).
+- **Apple Health** ist nicht eingebaut und nirgends versprochen.
+
 ## Bedarfsblatt (Messlatte 3.0)
 
 - **Wer zahlt wofür:** Menschen, die ohne Trainer üben und die KI-Fehlerliste regelmäßig (etwa wöchentlich je Übung)
@@ -126,6 +136,9 @@ Formwerk bewertet den Körperbau (Muskelgruppen, Körperfett-Spanne). Haltungsch
 Soll-Konzept und Punktzahl: `SOLL.md`.
 
 ## Wünsche an den Kern
+- Kern-Texte sollten die in der App gewählte Sprache sofort übernehmen (heute erst nach dem nächsten Start über `AppleLanguages`).
+- `settings.privacy.*`, `settings.delete.message` und die Zustimmungs-Zeilen für Apps ohne KI-Dienst: eigene Fassung im Kern
+  statt Überschreiben je App (`AppRecipe.kernTexts`).
 - Gratis-Zähler je Übung (`AccessGate` mit Schlüssel), damit die erste Auswertung jeder Übung gratis ist.
 - Haken im Foto-Ablauf vor dem Senden (`ScanFlowConfig.precheck`), damit das iPhone die Person erst selbst erkennt und
   bei fehlender Erkennung ohne Übertragung absagt.

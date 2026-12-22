@@ -78,7 +78,7 @@ struct VideoReportView: View {
 
     private func failed(_ failure: VideoAnalyzer.Failure) -> some View {
         VStack(spacing: 18) {
-            Image(systemName: "video.slash.fill").font(.system(size: 44)).foregroundStyle(.orange)
+            Image(systemName: "video.slash").font(.system(size: 40, weight: .light)).foregroundStyle(.secondary)
             Text(failure == .tooFewFrames ? T("video.fail.pose") : T("video.fail.read")).font(Brand.heading(.title3))
                 .multilineTextAlignment(.center)
             Text(T("video.fail.tip")).font(Brand.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -109,44 +109,39 @@ struct VideoReportView: View {
         let findings = MotionRules.findings(exercise: exercise, key: output.keySample, samples: output.samples)
         let key = MotionRules.key(for: exercise)
         let reps = MotionRules.reps(output.samples.compactMap { $0.angles[key.joint] }, smallest: key.smallest)
+        var facts: [String] = [T("video.keyframe", output.keySample.time.oneDecimal), T("video.frames", output.samples.count)]
+        if reps > 0 { facts.append(T("video.reps", reps)) }
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                // Kopf-Karte zuerst: Ergebnis, Vorbehalt und Grenze der Video-Prüfung ohne Scrollen sichtbar, über dem festen
-                // Knopf „Im Verlauf speichern“ (Freigabe-Befund A12, vierte Runde). Kein grünes Gesamturteil, keine Entwarnung.
-                Card {
-                    HStack(alignment: .top, spacing: 16) {
-                        FaultCountBadge(count: findings.count, size: 64)
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(findings.isEmpty ? T("video.head.noDeviation") : T("video.head.count", findings.count))
-                                .font(Brand.heading(.title3))
-                                .lineLimit(nil)
-                                .fixedSize(horizontal: false, vertical: true)
-                            ForEach(VideoHonesty.reportHeadNoteKeys(hasFindings: !findings.isEmpty), id: \.self) { key in
-                                Label(T(key), systemImage: key == "video.limits" ? "info.circle" : (key == "video.noDeviation" ? "eye" : "ruler"))
-                                    .font(Brand.font(key == "video.head.d" ? .caption : .footnote))
-                                    .foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            FlowLayout(spacing: 6) {
-                                InfoPill(T("video.frames", output.samples.count), systemImage: "square.stack.3d.down.right")
-                                if reps > 0 { InfoPill(T("video.reps", reps), systemImage: "repeat") }
-                            }
-                        }
+                PhotoBand(image: output.keyImage) {
+                    PoseOverlayImage(image: output.keyImage, pose: output.keySample.pose,
+                                     results: AngleVerdict.mostImportant(results).map { [$0] } ?? [],
+                                     hipPath: output.samples.compactMap(\.pose.hip))
+                }
+                .padding(.horizontal, -20)
+
+                // Ergebnis, Vorbehalt und Grenze der Video-Prüfung stehen direkt unter dem Bild und über dem festen Knopf
+                // „Im Verlauf speichern“ (Freigabe-Befund A12). Kein grünes Gesamturteil, keine Entwarnung.
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(AngleVerdict.text(exercise: exercise, results: results)
+                         ?? (findings.isEmpty ? T("video.head.noDeviation") : T("video.head.count", findings.count)))
+                        .font(Brand.heading(.title2))
+                        .foregroundStyle(Brand.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ForEach(VideoHonesty.reportHeadNoteKeys(hasFindings: !findings.isEmpty), id: \.self) { key in
+                        Text(T(key))
+                            .font(Brand.font(.footnote))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(facts.joined(separator: " · "))
+                        .font(Brand.font(.footnote))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                    if output.samples.compactMap(\.pose.hip).count > 1 {
+                        Text(T("video.hippath")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                     }
                 }
-                .padding(.top, 8)
-
-                if exercise == .squat, let depth = TechniqueMath.squatDepth(knee: output.keySample.angles[.knee]) {
-                    DepthLine(depth: depth, fromVideo: true)
-                }
-
-                PoseOverlayImage(image: output.keyImage, pose: output.keySample.pose, results: results)
-                    .frame(maxWidth: .infinity, maxHeight: 380)
-                    .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-                    .overlay(alignment: .topLeading) {
-                        InfoPill(T("video.keyframe", output.keySample.time.oneDecimal), systemImage: "film")
-                            .padding(10)
-                    }
 
                 if let startImage = output.startImage, let start = output.startSample {
                     HStack(alignment: .top, spacing: 12) {

@@ -23,6 +23,14 @@ struct DiaryPlanView: View {
         return [byID["full_a"], byID["full_b"]].compactMap { $0 }
     }
 
+    private func howRow(_ number: Int, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text("\(number)").font(Brand.number(.title3)).foregroundStyle(Brand.accentText).frame(width: 20, alignment: .leading)
+            Text(text).font(Brand.font(.subheadline)).foregroundStyle(Brand.ink).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     var body: some View {
         let plan = planStore.plan
         let plans = Self.suggestion(for: plan)
@@ -35,15 +43,16 @@ struct DiaryPlanView: View {
                 .padding(.top, 28)
 
                 ForEach(plans) { starter in
-                    Card {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(starter.title).font(Brand.heading(.headline))
-                            Text(starter.detail).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
-                            FlowLayout(spacing: 8) {
-                                ForEach(starter.items) { Chip(LiftLibrary.lift($0.liftID).name) }
-                            }
-                        }
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(starter.title).font(Brand.heading(.title3)).foregroundStyle(Brand.ink)
+                        Text(starter.items.map { LiftLibrary.lift($0.liftID).name }.joined(separator: " · "))
+                            .font(Brand.font(.body))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 6)
+                    Divider().overlay(Brand.line)
                 }
                 if plans.count > 1 {
                     Text(T("dplan.alternate")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
@@ -52,11 +61,10 @@ struct DiaryPlanView: View {
 
                 SectionHeader(T("dplan.how"))
                 VStack(alignment: .leading, spacing: 10) {
-                    Label(T("dplan.how.1"), systemImage: "1.circle.fill")
-                    Label(T("dplan.how.2"), systemImage: "2.circle.fill")
-                    Label(T("dplan.how.3"), systemImage: "3.circle.fill")
+                    howRow(1, T("dplan.how.1"))
+                    howRow(2, T("dplan.how.2"))
+                    howRow(3, T("dplan.how.3"))
                 }
-                .font(Brand.font(.subheadline))
 
                 if plan?.painCaution == true {
                     PainCard(text: T("pain.onboarding"))

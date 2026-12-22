@@ -17,6 +17,9 @@ struct RootView: View {
     /// Gewichts-Einheit (Ich → Einheit): ein Wechsel zeichnet Verlauf und Ich neu, damit jedes Gewicht in der neuen Einheit steht.
     @AppStorage(WeightUnit.storageKey) private var unitRaw = WeightUnit.defaultUnit.rawValue
 
+    @Query private var customLifts: [CustomLift]
+    @Environment(\.scenePhase) private var scenePhase
+
     @State private var tab = "training"
     @State private var summaryID: SummaryRoute?
     @State private var exercise: Exercise = .squat
@@ -176,6 +179,12 @@ struct RootView: View {
         }
         .task {
             await prepareScreenshotRun()
+        }
+        // Zurück aus dem Hintergrund: abgelaufene Pause aufräumen, auch wenn das Training verkleinert ist.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            guard phase == .active else { return }
+            session.customNames = Dictionary(customLifts.map { ($0.liftID, $0.name) }, uniquingKeysWith: { first, _ in first })
+            session.refreshRest()
         }
     }
 

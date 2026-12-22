@@ -75,8 +75,19 @@ s-pl-5-training -shotStage 2 -seedDemo YES -app.language pl -AppleLanguages (pl)
 6d-koerpermasse -shotStage 2 -seedDemo YES -shotScreen measures
 6e-einstellungen -shotStage 2 -seedDemo YES -shotScreen settings
 4k-video-abweichung-englisch -shotStage 2 -seedDemo YES -shotVideo deviation -app.language en -AppleLanguages (en)
+3e-training-bearbeiten -shotStage 2 -seedDemo YES -shotScreen edit
+5b-training-details -shotStage 2 -seedDemo YES -shotScreen history
+6f-daten-sichern -shotStage 2 -seedDemo YES -shotScreen backup
+3f-pause-groesste-schrift -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9b-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl -AppleLanguages (pl)
+9c-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr)
 dark
 10-training-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES
+10b-pause-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES
+10c-start-dunkel -shotStage 2 -seedDemo YES
+10d-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab history
+10e-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+10f-video-dunkel -shotStage 2 -seedDemo YES -shotVideo deviation
 light
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -featureAIPhoto YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -featureAIPhoto YES

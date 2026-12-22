@@ -35,7 +35,7 @@ struct ProgressScreen: View {
                         .buttonStyle(.plain)
                     }
                     if let plan = planStore.plan {
-                        SectionHeader(T("progress.plan"), trailing: T("progress.plan.until", plan.blockEnd.formatted(.dateTime.day().month(.abbreviated))))
+                        SectionHeader(T("progress.plan"), trailing: T("progress.plan.until", plan.blockEnd.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale))))
                         RoadmapView(steps: roadmapSteps(plan))
                     }
                     SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
@@ -116,7 +116,7 @@ struct FaultBars: View {
             AxisMarks(values: checks.indices.map { String($0) }) { value in
                 AxisValueLabel {
                     if let index = value.as(String.self).flatMap(Int.init), checks.indices.contains(index) {
-                        Text(checks[index].date.formatted(.dateTime.day().month(.abbreviated)))
+                        Text(checks[index].date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)))
                     }
                 }
             }
@@ -281,7 +281,7 @@ struct ExerciseDetailView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(label).font(.caption.weight(.bold)).foregroundStyle(Brand.accentText)
-                    Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(.caption2).foregroundStyle(.secondary)
+                    Text(check.date.text(date: .abbreviated, time: .omitted)).font(.caption2).foregroundStyle(.secondary)
                 }
                 Spacer()
                 FaultCountBadge(count: check.faultCount, size: 38)
@@ -301,7 +301,7 @@ struct ExerciseDetailView: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(Brand.font(.subheadline, weight: .semibold))
+                    Text(check.date.text(date: .abbreviated, time: .omitted)).font(Brand.font(.subheadline, weight: .semibold))
                     if check.source == "video" {
                         Label(T("detail.video"), systemImage: "video.fill").font(.caption2.weight(.bold)).foregroundStyle(Brand.accentText)
                     }
@@ -362,7 +362,7 @@ struct DiaryEditor: View {
                     Text(T("diary.footer"))
                 }
             }
-            .navigationTitle(check.date.formatted(date: .abbreviated, time: .omitted))
+            .navigationTitle(check.date.text(date: .abbreviated, time: .omitted))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

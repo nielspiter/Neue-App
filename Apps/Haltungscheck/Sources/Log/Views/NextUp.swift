@@ -36,6 +36,13 @@ struct NextUp {
         return parts.joined(separator: " · ")
     }
 
+    /// „4 Übungen · 52 min“ für den großen Einstieg (Minuten nur, wenn es frühere Trainings gibt).
+    var shortDetail: String {
+        var parts = [T("starter.count", routine.items.count)]
+        if let typicalMinutes { parts.append(T("time.minutes", typicalMinutes)) }
+        return parts.joined(separator: " · ")
+    }
+
     static func find(routines: [Routine], workouts: [Workout]) -> NextUp? {
         guard let first = routines.first else { return nil }
         let recent = workouts.sorted { $0.start > $1.start }
@@ -91,25 +98,8 @@ enum WeeklyGoal {
     }
 }
 
-/// Fläche in Akzentfarbe mit Kartenecken (Band oben auf Verlauf und Training).
-struct AccentBand<Content: View>: View {
-    @Environment(\.theme) private var theme
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12, content: content)
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .foregroundStyle(.primary)
-            // Leicht (SOLL.md 22:55): helle Karte mit Haarlinie und weichem Schatten statt farbigem Band.
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous).stroke(Brand.line, lineWidth: 1))
-            .shadow(color: .black.opacity(0.05), radius: 12, y: 4)
-    }
-}
-
-/// Schwarzer Kapsel-Knopf auf der hellen Karte („Starten“; im Dunkelmodus weiß).
-struct OnAccentButtonStyle: ButtonStyle {
+/// Der eine gefüllte Hauptknopf im Akzent („Starten“, „Fortsetzen“).
+struct AccentButtonStyle: ButtonStyle {
     @Environment(\.theme) private var theme
     @Environment(\.isEnabled) private var isEnabled
     var fullWidth = false
@@ -117,12 +107,12 @@ struct OnAccentButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Brand.font(.headline, weight: .semibold))
-            .foregroundStyle(Color(.systemBackground))
+            .foregroundStyle(theme.onAccent)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
-            .padding(.horizontal, 18)
-            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: fullWidth ? 52 : 44)
-            .background(Color.primary.opacity(isEnabled ? 1 : 0.4), in: Capsule())
+            .padding(.horizontal, 20)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: fullWidth ? 54 : 44)
+            .background(theme.accent.opacity(isEnabled ? 1 : 0.4), in: RoundedRectangle(cornerRadius: fullWidth ? 18 : 14, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

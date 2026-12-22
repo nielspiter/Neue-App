@@ -181,13 +181,17 @@ struct TechniqueResultView: View {
             VStack(alignment: .leading, spacing: 16) {
                 topBar
                 photo
+                    .padding(.horizontal, -20)
+                if let verdict = AngleVerdict.text(exercise: exercise, results: results) {
+                    Text(verdict)
+                        .font(Brand.heading(.title2))
+                        .foregroundStyle(Brand.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if !results.isEmpty {
                     Label(T("angle.origin"), systemImage: "iphone")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                }
-                if exercise == .squat, let depth = TechniqueMath.squatDepth(knee: results.first { $0.joint == .knee }?.degrees) {
-                    DepthLine(depth: depth)
                 }
                 if !isDemo, images.count > 1 { extraPhotos }
                 if analysis.painFlag {
@@ -301,18 +305,18 @@ struct TechniqueResultView: View {
     }
 
     private var photo: some View {
-        ZStack(alignment: .topLeading) {
-            ZStack {
-                if let shownImage {
-                    PoseOverlayImage(image: shownImage, pose: detection?.pose, results: results, showsPhoto: showsPhoto)
-                } else {
-                    Color.secondary.opacity(0.1).frame(height: 320)
+        ZStack(alignment: .bottom) {
+            if let shownImage {
+                PhotoBand(image: shownImage) {
+                    PoseOverlayImage(image: shownImage, pose: detection?.pose,
+                                     results: AngleVerdict.mostImportant(results).map { [$0] } ?? [], showsPhoto: showsPhoto)
                 }
-                if detecting {
-                    ProgressView().tint(.white)
-                }
+            } else {
+                Brand.surface2.frame(height: 320)
             }
-            .frame(maxWidth: .infinity, maxHeight: 380)
+            if detecting {
+                ProgressView().frame(maxHeight: .infinity)
+            }
             if shownImage != nil, detection?.pose != nil {
                 // Umschalter mit beiden Wörtern: man sieht immer, was gerade gezeigt wird.
                 Picker(T("result.view.a11y"), selection: $showsPhoto.animation(.easeInOut(duration: 0.2))) {
@@ -323,10 +327,9 @@ struct TechniqueResultView: View {
                 .frame(width: 210)
                 .padding(4)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .padding(10)
+                .padding(12)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
     }
 
     /// Rückfrage zum Ergebnis, z. B. „Warum ist das ein Problem?“. Dieselben Fotos, keine weitere Gratis-Auswertung.

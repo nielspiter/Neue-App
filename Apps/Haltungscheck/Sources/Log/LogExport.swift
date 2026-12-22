@@ -24,8 +24,8 @@ enum LogExport {
 
     static func writeCSV(_ workouts: [Workout], custom: [CustomLift]) -> URL? {
         guard !workouts.isEmpty else { return nil }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(T("export.log.file") + ".csv")
         do {
+            let url = try ShareFolder.file(T("export.log.file") + ".csv")
             try csv(workouts, custom: custom).data(using: .utf8)?.write(to: url, options: .atomic)
             return url
         } catch {

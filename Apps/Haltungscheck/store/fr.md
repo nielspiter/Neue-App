@@ -46,7 +46,7 @@ PROGRÈS
 • Historique de toutes les séances avec série de semaines et calendrier.
 • Statistiques : volume, durée, répétitions et séances par semaine, séries par groupe musculaire, records personnels avec date.
 • Suivi du poids, de la masse grasse et des mensurations (taille, poitrine, hanches, bras, cuisse).
-• Export de toutes les séances sous forme de tableau (CSV).
+• Sauvegarde et restauration des données, export des séances en tableau (CSV).
 
 VÉRIFIER TA TECHNIQUE
 La page d’un exercice a un onglet « Technique » pour le squat, le soulevé de terre, la pompe, la planche sur les avant-bras, la fente et le développé militaire :
@@ -78,4 +78,4 @@ Première version de Setfolio : noter ses séances rapidement avec valeurs préc
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 26/30 · Untertitel 24/30 · Werbetext 159/170 · Schlüsselwörter 95/100 Zeichen (98 Bytes UTF-8) · Beschreibung 3222/4000 · Neu in 1.0 243/4000
+Name 26/30 · Untertitel 24/30 · Werbetext 159/170 · Schlüsselwörter 95/100 Zeichen (98 Bytes UTF-8) · Beschreibung 3241/4000 · Neu in 1.0 243/4000

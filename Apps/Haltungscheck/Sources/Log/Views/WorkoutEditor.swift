@@ -1,0 +1,139 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Gespeichertes Training bearbeiten oder ein vergessenes nachtragen. Rekorde, Verlauf und Vorschläge rechnen danach neu,
+/// weil sie immer aus den gespeicherten Sätzen entstehen.
+struct WorkoutEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Query private var custom: [CustomLift]
+    /// `nil` = nachtragen.
+    let workout: Workout?
+
+    @State private var draft: WorkoutDraft
+    @State private var picking = false
+    @State private var failed = false
+    @State private var confirmClose = false
+    @FocusState private var focused: Bool
+    @AppStorage(RPE.storageKey) private var rpeOn = false
+    private let initial: WorkoutDraft
+
+    init(workout: Workout?) {
+        self.workout = workout
+        let start = workout.map { WorkoutDraft($0) } ?? WorkoutDraft()
+        initial = start
+        _draft = State(initialValue: start)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                headSection
+                ForEach(draft.entries) { entry in
+                    exerciseSection(entry)
+                }
+                Section {
+                    Button(T("workout.add")) { picking = true }
+                } footer: {
+                    Text(T("edit.footer"))
+                }
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .navigationTitle(workout == nil ? T("edit.add.title") : T("edit.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(draft != initial)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) {
+                        if draft == initial { dismiss() } else { confirmClose = true }
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.save")) { save() }.disabled(!draft.canSave)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(T("common.done")) { focused = false }
+                }
+            }
+            .sheet(isPresented: $picking) {
+                LiftPickerSheet { ids in draft.add(liftIDs: ids) }
+            }
+            .confirmationDialog(T("edit.close.q"), isPresented: $confirmClose, titleVisibility: .visible) {
+                Button(T("edit.close.drop"), role: .destructive) { dismiss() }
+                Button(T("edit.close.stay"), role: .cancel) {}
+            }
+            .alert(T("save.failed.title"), isPresented: $failed) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("edit.failed.msg"))
+            }
+        }
+    }
+
+    private var headSection: some View {
+        Section {
+            TextField(T("finish.title"), text: $draft.title).focused($focused)
+            DatePicker(T("detail.date"), selection: $draft.start, in: ...Date.now)
+            Stepper(value: $draft.minutes, in: 1...600, step: 5) {
+                LabeledContent(T("detail.duration"), value: T("time.minutes", draft.minutes))
+            }
+            Picker(T("detail.feeling"), selection: $draft.feeling) {
+                Text(T("rpe.none")).tag(0)
+                ForEach(1...5, id: \.self) { value in Text(Feeling.label(value)).tag(value) }
+            }
+            TextField(T("finish.note"), text: $draft.note, axis: .vertical).lineLimit(1...5).focused($focused)
+        }
+    }
+
+    private func exerciseSection(_ entry: LoggedExercise) -> some View {
+        let lift = LiftLibrary.lift(entry.liftID, custom: custom)
+        return Section {
+            ForEach(Array(entry.sets.enumerated()), id: \.element.id) { index, set in
+                SetRow(number: number(entry.sets, index), set: set, previous: nil, measure: lift.measure, focused: $focused,
+                       onChange: { draft.update($0, in: entry.id) },
+                       onToggle: {
+                           var changed = set
+                           changed.done.toggle()
+                           draft.update(changed, in: entry.id)
+                       },
+                       onDelete: { draft.removeSet(set.id, from: entry.id) },
+                       showsRPE: rpeOn)
+            }
+            Button(T("workout.addset")) { draft.addSet(to: entry.id) }
+        } header: {
+            HStack {
+                Text(lift.name)
+                Spacer()
+                Button(role: .destructive) { draft.remove(entry.id) } label: {
+                    Image(systemName: "trash").frame(minWidth: 44, minHeight: 32)
+                }
+                .accessibilityLabel(T("workout.remove"))
+            }
+            .textCase(nil)
+        }
+    }
+
+    /// Nummer des Arbeitssatzes (Aufwärmsätze zählen nicht mit).
+    private func number(_ sets: [LoggedSet], _ index: Int) -> Int {
+        sets.prefix(index + 1).filter { $0.kind != .warmup }.count
+    }
+
+    private func save() {
+        focused = false
+        if let workout {
+            draft.apply(to: workout)
+        } else {
+            context.insert(draft.make())
+        }
+        do {
+            try context.save()
+            Haptics.success()
+            dismiss()
+        } catch {
+            context.rollback()
+            failed = true
+        }
+    }
+}

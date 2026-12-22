@@ -2,7 +2,7 @@
 """Erzeugt Apps/Haltungscheck/store/<lang>.md und prüft die Apple-Grenzen."""
 import pathlib, re, sys
 
-OUT = pathlib.Path("/home/user/Neue-App/Apps/Haltungscheck/store")
+OUT = pathlib.Path(__file__).resolve().parent
 EULA = "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
 PRIVACY = "https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html"
 LIMITS = {"name": 30, "subtitle": 30, "promo": 170, "keywords": 100, "description": 4000, "whatsnew": 4000}
@@ -36,7 +36,7 @@ FORTSCHRITT
 • Verlauf aller Trainings mit Wochen-Serie und Kalender.
 • Statistik: Volumen, Dauer, Wiederholungen und Trainings je Woche, Sätze je Muskelgruppe, persönliche Rekorde mit Datum.
 • Körpergewicht, Körperfett und Umfänge (Taille, Brust, Hüfte, Arm, Bein) mit Verlauf.
-• Alle Trainings als Tabelle (CSV) exportieren.
+• Daten sichern und wieder einlesen, Trainings als Tabelle (CSV) exportieren.
 
 TECHNIK PRÜFEN
 Auf der Übungs-Seite gibt es den Reiter „Technik“ für Kniebeuge, Kreuzheben, Liegestütz, Unterarmstütz, Ausfallschritt und Schulterdrücken:
@@ -84,7 +84,7 @@ PROGRESS
 • History of all workouts with weekly streak and calendar.
 • Statistics: volume, duration, reps and workouts per week, sets per muscle group, personal records with dates.
 • Track body weight, body fat and measurements (waist, chest, hips, arm, thigh).
-• Export all workouts as a table (CSV).
+• Back up and restore your data, export workouts as a table (CSV).
 
 CHECK YOUR TECHNIQUE
 The exercise page has a "Technique" tab for squat, deadlift, push-up, forearm plank, lunge and overhead press:
@@ -132,7 +132,7 @@ PROGRÈS
 • Historique de toutes les séances avec série de semaines et calendrier.
 • Statistiques : volume, durée, répétitions et séances par semaine, séries par groupe musculaire, records personnels avec date.
 • Suivi du poids, de la masse grasse et des mensurations (taille, poitrine, hanches, bras, cuisse).
-• Export de toutes les séances sous forme de tableau (CSV).
+• Sauvegarde et restauration des données, export des séances en tableau (CSV).
 
 VÉRIFIER TA TECHNIQUE
 La page d’un exercice a un onglet « Technique » pour le squat, le soulevé de terre, la pompe, la planche sur les avant-bras, la fente et le développé militaire :
@@ -180,7 +180,7 @@ PROGRESO
 • Historial de todos los entrenos con racha semanal y calendario.
 • Estadísticas: volumen, duración, repeticiones y sesiones por semana, series por grupo muscular, récords personales con fecha.
 • Registro de peso, grasa corporal y medidas (cintura, pecho, cadera, brazo, muslo).
-• Exporta todos los entrenos como tabla (CSV).
+• Guarda y recupera tus datos, exporta los entrenos como tabla (CSV).
 
 REVISA TU TÉCNICA
 La página de cada ejercicio tiene la pestaña «Técnica» para sentadilla, peso muerto, flexión, plancha de antebrazos, zancada y press militar:
@@ -228,7 +228,7 @@ PROGRESSI
 • Cronologia di tutti gli allenamenti con serie di settimane e calendario.
 • Statistiche: volume, durata, ripetizioni e allenamenti a settimana, serie per gruppo muscolare, record personali con data.
 • Annota peso, massa grassa e circonferenze (vita, petto, fianchi, braccio, coscia).
-• Esporta tutti gli allenamenti come tabella (CSV).
+• Backup e ripristino dei dati, esportazione degli allenamenti come tabella (CSV).
 
 CONTROLLA LA TECNICA
 La pagina di ogni esercizio ha la scheda «Tecnica» per squat, stacco da terra, piegamenti, plank sugli avambracci, affondi e lento avanti:
@@ -276,7 +276,7 @@ PROGRESSO
 • Histórico de todos os treinos com sequência semanal e calendário.
 • Estatísticas: volume, duração, repetições e treinos por semana, séries por grupo muscular, recordes pessoais com data.
 • Registo de peso, gordura corporal e medidas (cintura, peito, anca, braço, coxa).
-• Exporta todos os treinos como tabela (CSV).
+• Guarda e recupera os teus dados, exporta os treinos como tabela (CSV).
 
 VERIFICA A TUA TÉCNICA
 A página de cada exercício tem o separador «Técnica» para agachamento, peso morto, flexões, prancha de antebraços, afundos e press militar:
@@ -324,7 +324,7 @@ VOORTGANG
 • Geschiedenis van alle workouts met weekreeks en kalender.
 • Statistieken: volume, duur, herhalingen en trainingen per week, sets per spiergroep, persoonlijke records met datum.
 • Gewicht, vetpercentage en omtrekken bijhouden (taille, borst, heupen, arm, dijbeen).
-• Alle workouts exporteren als tabel (CSV).
+• Back-up maken en terugzetten, workouts exporteren als tabel (CSV).
 
 JE TECHNIEK CONTROLEREN
 De pagina van een oefening heeft een tabblad ‘Techniek’ voor squat, deadlift, push-up, onderarmplank, lunge en overhead press:
@@ -372,7 +372,7 @@ POSTĘPY
 • Historia wszystkich treningów z serią tygodni i kalendarzem.
 • Statystyki: objętość, czas, powtórzenia i treningi na tydzień, serie na grupę mięśni, rekordy osobiste z datą.
 • Zapisywanie masy ciała, tkanki tłuszczowej i obwodów (talia, klatka, biodra, ramię, udo).
-• Eksport wszystkich treningów jako tabela (CSV).
+• Kopia zapasowa i jej wczytanie, eksport treningów jako tabela (CSV).
 
 SPRAWDŹ TECHNIKĘ
 Strona ćwiczenia ma kartę „Technika” dla przysiadu, martwego ciągu, pompki, deski na przedramionach, wykroku i wyciskania nad głowę:

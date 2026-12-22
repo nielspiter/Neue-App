@@ -5,31 +5,31 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "exercise"
 
-    /// Grundstil „Bogen“ (v3, gemeinsamer Platz 1 Claude + Astra): kühles Hellgrau, weiße Karten, Orange als einziger Akzent,
-    /// weiße Schrift auf Orange, 24-pt-Ecken, Kapsel-Knöpfe; Schriften Plus Jakarta Sans/Outfit (Brand.swift).
-    /// Menü-Aufbau weiter nach Zeile „Haltungscheck“ (docs/VARIANTEN.md).
+    /// Weiß, ein Orange als einziger Akzent, Haarlinien statt Schatten, keine Verläufe (Design-Vorgabe Stand 12/2026);
+    /// Schriften Plus Jakarta Sans/Outfit (Brand.swift). Menü-Aufbau weiter nach Zeile „Haltungscheck“ (docs/VARIANTEN.md).
     static let theme = Theme(
         accent: Brand.accent,
-        accentSecondary: Brand.record,
-        onAccent: .white,
+        accentSecondary: Brand.accent,
+        onAccent: Brand.onAccent,
         fontDesign: .default,
         cornerRadius: Brand.corner,
         scanSymbol: "figure.strengthtraining.functional",
-        surface: .elevated,
+        surface: .outlined,
         buttonShape: .capsule,
         buttonFill: .solid,
-        backdrop: .grouped,
+        backdrop: .plain,
         headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .classic,
             onboardingProgress: .segments,
-            onboardingOptions: .tiles,
+            onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .planThenMain,
-            paywall: .spotlight,
+            paywall: .calm,
             discovery: .rings,
             captureFrame: .corners,
-            roadmap: .timeline
+            roadmap: .timeline,
+            profile: .list
         )
     )
 
@@ -43,7 +43,9 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "haltungscheck.premium.yearly",
             monthlyID: "haltungscheck.premium.monthly",
-            trialDays: 7
+            trialDays: 7,
+            sampleYearlyPrice: 21.99,
+            sampleMonthlyPrice: 2.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html")!,
@@ -54,6 +56,11 @@ enum AppRecipe {
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: true,
         proxy: proxyConfig(aiPhotoCheck: Features.aiPhotoCheck),
+        // Ohne Foto-Prüfung gibt es keinen KI-Dienst; der Kern würde sonst seinen Standard nennen.
+        aiService: Features.aiPhotoCheck ? .fromInfoPlist() : AIService(
+            name: "Setfolio",
+            privacy: URL(string: "https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html")!
+        ),
         texts: kernTexts
     )
 
@@ -79,7 +86,18 @@ enum AppRecipe {
         return [
             "onboarding.price.nofree": T("kern.price.nofree"),
             "onboarding.price.nofree.trial": T("kern.price.nofree.trial"),
-            "onboarding.price.nofree.unknown": T("kern.price.nofree.unknown")
+            "onboarding.price.nofree.unknown": T("kern.price.nofree.unknown"),
+            // Der Kern spricht von einem KI-Dienst, der Fotos bekommt. Setfolio sendet nichts, also steht das auch so da.
+            "settings.privacy.title": T("kern.privacy.title"),
+            "settings.privacy.body": T("kern.privacy.body"),
+            "settings.consent.none": T("kern.consent.none"),
+            "consent.privacyOf": T("kern.consent.privacy"),
+            "settings.delete.message": T("kern.delete.message"),
+            "settings.noFree": T("kern.nofree"),
+            // Kurz genug, dass die drei Links der Bezahlseite in eine Zeile passen.
+            "paywall.restore": T("kern.link.restore"),
+            "paywall.terms": T("kern.link.terms"),
+            "paywall.privacy": T("kern.link.privacy")
         ]
     }
 
@@ -92,7 +110,8 @@ enum AppRecipe {
             headline: Features.aiPhotoCheck ? T("paywall.headline") : T("paywall.headline.diary"),
             subheadline: Features.aiPhotoCheck ? T("paywall.sub") : T("paywall.sub.diary"),
             benefits: paywallBenefits(aiPhotoCheck: Features.aiPhotoCheck),
-            symbol: "dumbbell.fill"
+            symbol: "dumbbell",
+            freeNote: Features.aiPhotoCheck ? nil : T("paywall.free.diary")
         )
     }
 
@@ -168,9 +187,9 @@ enum AppRecipe {
             OnboardingQuestion(
                 id: "equipment", title: T("q.equipment.title"), subtitle: T("q.equipment.sub"),
                 kind: .choice([
-                    OnboardingOption("gym", title: T("q.equipment.gym"), subtitle: T("q.equipment.gym.sub"), systemImage: "dumbbell.fill"),
-                    OnboardingOption("home", title: T("q.equipment.home"), subtitle: T("q.equipment.home.sub"), systemImage: "house.fill"),
-                    OnboardingOption("both", title: T("q.equipment.both"), systemImage: "arrow.left.arrow.right")
+                    OnboardingOption("gym", title: T("q.equipment.gym"), subtitle: T("q.equipment.gym.sub")),
+                    OnboardingOption("home", title: T("q.equipment.home"), subtitle: T("q.equipment.home.sub")),
+                    OnboardingOption("both", title: T("q.equipment.both"), subtitle: T("q.equipment.both.sub"))
                 ])
             ),
             OnboardingQuestion(
@@ -185,17 +204,17 @@ enum AppRecipe {
             OnboardingQuestion(
                 id: "experience", title: T("q.exp.title"),
                 kind: .choice([
-                    OnboardingOption("beginner", title: T("q.exp.beginner"), subtitle: T("q.exp.beginner.sub"), systemImage: "leaf.fill"),
-                    OnboardingOption("intermediate", title: T("q.exp.intermediate"), subtitle: T("q.exp.intermediate.sub"), systemImage: "flame.fill"),
-                    OnboardingOption("advanced", title: T("q.exp.advanced"), subtitle: T("q.exp.advanced.sub"), systemImage: "bolt.horizontal.fill")
+                    OnboardingOption("beginner", title: T("q.exp.beginner"), subtitle: T("q.exp.beginner.sub")),
+                    OnboardingOption("intermediate", title: T("q.exp.intermediate"), subtitle: T("q.exp.intermediate.sub")),
+                    OnboardingOption("advanced", title: T("q.exp.advanced"), subtitle: T("q.exp.advanced.sub"))
                 ])
             ),
             OnboardingQuestion(
                 id: "pain", title: T("q.pain.title"), subtitle: T("q.pain.sub"),
                 kind: .choice([
-                    OnboardingOption("no", title: T("q.pain.no"), systemImage: "checkmark.circle.fill"),
-                    OnboardingOption("sometimes", title: T("q.pain.sometimes"), systemImage: "exclamationmark.circle.fill"),
-                    OnboardingOption("yes", title: T("q.pain.yes"), subtitle: T("q.pain.yes.sub"), systemImage: "cross.case.fill")
+                    OnboardingOption("no", title: T("q.pain.no")),
+                    OnboardingOption("sometimes", title: T("q.pain.sometimes")),
+                    OnboardingOption("yes", title: T("q.pain.yes"))
                 ])
             )
         ]

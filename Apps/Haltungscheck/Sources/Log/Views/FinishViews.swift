@@ -107,13 +107,14 @@ struct WorkoutSummaryView: View {
 
     private func content(_ workout: Workout) -> some View {
         let number = workouts.filter { $0.start <= workout.start }.count
-        let records = LogMath.newRecords(in: workout, all: workouts)
+        let records = LogMath.newRecords(in: workout, all: workouts, custom: custom)
         let streak = LogMath.weekStreak(workouts)
         return VStack(alignment: .leading, spacing: 16) {
             VStack(spacing: 8) {
-                Image(systemName: "checkmark.seal.fill")
-                    .font(.system(size: 54, weight: .semibold))
-                    .foregroundStyle(theme.accent)
+                MotionArcShape(height: 1)
+                    .stroke(theme.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .frame(width: 120, height: 64)
+                    .accessibilityHidden(true)
                 Text(T("summary.number", number)).font(Brand.heading(.title2)).multilineTextAlignment(.center)
                 Text(streak == 1 ? T("streak.one") : T("streak.many", streak))
                     .font(Brand.font(.subheadline))
@@ -136,7 +137,7 @@ struct WorkoutSummaryView: View {
                             Label {
                                 Text(LiftLibrary.lift(record.liftID, custom: custom).name + " · " + T("record.kind.\(record.kind)"))
                             } icon: {
-                                Image(systemName: "trophy.fill").foregroundStyle(Brand.accentText)
+                                Image(systemName: "trophy").foregroundStyle(Brand.record)
                             }
                         }
                     }
@@ -189,7 +190,8 @@ extension WorkoutSummaryView {
 struct RestSettingsSection: View {
     @Environment(WorkoutSession.self) private var session
     @State private var seconds = 90
-    @State private var asked = false
+    @State private var permission: RestAlert.Permission = .unknown
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Section {
@@ -200,15 +202,29 @@ struct RestSettingsSection: View {
                 }
             }
             .onChange(of: seconds) { _, value in session.restDefault = value }
-            Button(T("rest.notify")) {
-                Task { asked = await WorkoutSession.requestNotificationPermission() }
+            // Immer der echte Stand: nie „an“, wenn iOS die Mitteilungen gesperrt hat.
+            switch permission {
+            case .allowed:
+                Text(T("rest.notify.on")).foregroundStyle(.secondary)
+            case .denied:
+                Text(T("rest.denied")).foregroundStyle(.secondary)
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    Link(T("rest.denied.open"), destination: url)
+                }
+            case .notAsked, .unknown:
+                Button(T("rest.notify")) {
+                    Task {
+                        permission = await RestAlert.ask()
+                        session.rescheduleRestAlert()
+                    }
+                }
             }
-            .disabled(asked)
         } header: {
             Text(T("rest.title"))
         } footer: {
             Text(T("rest.footer"))
         }
         .onAppear { seconds = session.restDefault }
+        .task(id: scenePhase) { permission = await RestAlert.permission() }
     }
 }

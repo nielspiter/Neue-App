@@ -14,6 +14,8 @@ struct ProfileScreen: View {
     @AppStorage(RPE.storageKey) private var rpeOn = false
     @Query(sort: \TechniqueCheck.date) private var checks: [TechniqueCheck]
     @State private var exportURL: URL?
+    @State private var remindersBlocked = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -86,11 +88,20 @@ struct ProfileScreen: View {
                 .onChange(of: recheckReminder) { _, on in
                     Task { await updateRecheckReminder(on) }
                 }
+            if remindersBlocked {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("profile.rem.blocked")).font(.footnote).foregroundStyle(.secondary)
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        Link(T("rest.denied.open"), destination: url).font(.footnote)
+                    }
+                }
+            }
         } header: {
             Text(T("profile.reminders"))
         } footer: {
             Text(T("profile.reminders.footer"))
         }
+        .task(id: scenePhase) { await checkReminders() }
     }
 
     private var exportSection: some View {
@@ -121,11 +132,21 @@ struct ProfileScreen: View {
         .font(.footnote)
     }
 
+    /// Schalter nie auf „an“ lassen, wenn iOS die Mitteilungen inzwischen gesperrt hat.
+    private func checkReminders() async {
+        guard scenePhase == .active else { return }
+        remindersBlocked = await RestAlert.permission() == .denied
+        guard remindersBlocked else { return }
+        drillReminder = false
+        recheckReminder = false
+    }
+
     private func updateDrillReminder(_ on: Bool) async {
         Reminders.cancel(["haltungscheck.drill"])
         guard on else { return }
         guard await Reminders.requestPermission() else {
             drillReminder = false
+            remindersBlocked = true
             return
         }
         await Reminders.scheduleDaily(id: "haltungscheck.drill", hour: 18, minute: 0, title: AppRecipe.config.displayName, body: T("rem.drill"))
@@ -136,6 +157,7 @@ struct ProfileScreen: View {
         guard on else { return }
         guard await Reminders.requestPermission() else {
             recheckReminder = false
+            remindersBlocked = true
             return
         }
         // Samstag 10 Uhr: Zeit für eine neue Aufnahme der wichtigsten Übung.
@@ -156,6 +178,8 @@ struct ProfileScreen: View {
         badges.reset()
         drillReminder = false
         recheckReminder = false
-        Reminders.cancel(["haltungscheck.drill", "haltungscheck.recheck"])
+        Reminders.cancel(["haltungscheck.drill", "haltungscheck.recheck"] + Exercise.allCases.map { "haltungscheck.recheck.\($0.rawValue)" })
+        ShareFolder.clear()
+        exportURL = nil
     }
 }

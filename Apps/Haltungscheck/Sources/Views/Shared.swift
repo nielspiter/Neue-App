@@ -19,6 +19,8 @@ struct PoseOverlayImage: View {
     let pose: BodyPose?
     let results: [AngleResult]
     var showsPhoto = true
+    /// Weg der Hüfte über das ganze Video (Bildkoordinaten 0–1), im Akzent gezeichnet; das Strichbild tritt dann zurück.
+    var hipPath: [PosePoint] = []
 
     var body: some View {
         Image(uiImage: image)
@@ -36,8 +38,15 @@ struct PoseOverlayImage: View {
                                 path.addLine(to: CGPoint(x: b.x * size.width, y: b.y * size.height))
                             }
                         }
-                        .stroke(theme.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                        .stroke(hipPath.count > 1 ? Color.white : theme.accent,
+                                style: StrokeStyle(lineWidth: hipPath.count > 1 ? 2.5 : 4, lineCap: .round))
                         .shadow(color: .black.opacity(0.4), radius: 2)
+                        if hipPath.count > 1 {
+                            Path { path in
+                                path.addLines(hipPath.map { CGPoint(x: $0.x * size.width, y: $0.y * size.height) })
+                            }
+                            .stroke(theme.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                        }
                         let marks: [(result: AngleResult, spot: CGPoint)] = results.compactMap { (result: AngleResult) -> (result: AngleResult, spot: CGPoint)? in
                             guard let anchor = pose.anchor(for: result.joint) else { return nil }
                             return (result: result, spot: CGPoint(x: CGFloat(anchor.x) * size.width + 34, y: CGFloat(anchor.y) * size.height - 18))
@@ -400,41 +409,30 @@ struct PoseSketch: View {
     }
 }
 
-/// Erste Zeile bei der Kniebeuge: Tiefe erreicht ja, knapp oder nein.
-struct DepthLine: View {
-    @Environment(\.theme) private var theme
-    let depth: TechniqueMath.Depth
-    /// Im Video-Bericht: „Tiefe im Standbild“ und der Wert als Schätzung („geschätzt erreicht“), Freigabe-Befund A12.
-    var fromVideo = false
+/// Bild über die ganze Breite, ohne Ecken und Rahmen.
+struct PhotoBand<Content: View>: View {
+    let image: UIImage
+    var maxHeight: CGFloat = 440
+    @ViewBuilder let content: () -> Content
+
+    /// Hochkant bis 3:4 füllt die Breite (oben und unten etwas beschnitten), schmalere Bilder bleiben ganz zu sehen.
+    private var fills: Bool { image.size.height > 0 && image.size.width / image.size.height >= 0.7 }
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: symbol).font(.title3).foregroundStyle(color)
-            Text(fromVideo ? T("depth.title.video") : T("depth.title")).font(Brand.font(.headline))
-            Spacer()
-            Text(fromVideo ? T("depth.video.\(depth.rawValue)") : T("depth.\(depth.rawValue)"))
-                .font(Brand.heading(.headline)).foregroundStyle(color)
-                .multilineTextAlignment(.trailing)
+        Group {
+            if fills {
+                content()
+                    .frame(maxWidth: .infinity)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxHeight: maxHeight)
+            } else {
+                content()
+                    .frame(maxWidth: .infinity, maxHeight: maxHeight)
+            }
         }
-        .padding(14)
-        .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    private var symbol: String {
-        switch depth {
-        case .yes: return "arrow.down.to.line.compact"
-        case .almost: return "minus.circle.fill"
-        case .no: return "xmark.circle.fill"
-        }
-    }
-
-    private var color: Color {
-        switch depth {
-        case .yes: return .gray
-        case .almost: return .orange
-        case .no: return .red
-        }
+        .frame(maxWidth: .infinity)
+        .background(Brand.surface2)
+        .clipped()
     }
 }
 

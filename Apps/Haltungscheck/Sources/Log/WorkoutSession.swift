@@ -1,6 +1,7 @@
 import Foundation
 import Observation
-import UserNotifications
+import UIKit
+import PhotoCore
 
 /// Laufendes, noch nicht gespeichertes Training. Wird bei jeder Änderung auf dem iPhone abgelegt,
 /// damit es Schließen und Neustart der App übersteht (Soll P12).
@@ -29,7 +30,6 @@ struct ActiveWorkout: Codable, Equatable {
 final class WorkoutSession {
     private static let key = "satzbuch.activeWorkout"
     private static let restKey = "satzbuch.restDefault"
-    private static let restNotification = "satzbuch.rest"
 
     var current: ActiveWorkout? {
         didSet { save() }
@@ -41,13 +41,23 @@ final class WorkoutSession {
     private(set) var restEnd: Date?
     private(set) var restTotal: Int = 0
 
+    /// Mitteilungen; in Prüfungen durch einen Zähler ersetzt.
+    @ObservationIgnored private let alerts: any RestAlerting
+    /// Wartet auf das Ende der Pause, auch wenn das Training verkleinert ist.
+    @ObservationIgnored private var restTask: Task<Void, Never>?
+    /// Zuletzt abgehakte Übung, für „als Nächstes“ auf dem Sperrbildschirm.
+    @ObservationIgnored private var lastEntry: UUID?
+    /// Namen eigener Übungen (Kennung → Name), damit sie auch auf dem Sperrbildschirm stimmen.
+    @ObservationIgnored var customNames: [String: String] = [:]
+
     /// Standard-Pause in Sekunden (Einstellungen), 0 = aus.
     var restDefault: Int {
         get { UserDefaults.standard.object(forKey: Self.restKey) as? Int ?? 90 }
         set { UserDefaults.standard.set(newValue, forKey: Self.restKey) }
     }
 
-    init() {
+    init(alerts: any RestAlerting = SystemRestAlerts()) {
+        self.alerts = alerts
         if let data = UserDefaults.standard.data(forKey: Self.key) {
             current = try? JSONDecoder().decode(ActiveWorkout.self, from: data)
         }
@@ -55,7 +65,30 @@ final class WorkoutSession {
         if let end = current?.restEnd, end > Date.now {
             restEnd = end
             restTotal = current?.restTotal ?? Int(ceil(end.timeIntervalSinceNow))
+            watchRest(until: end)
+        } else if current?.restEnd != nil {
+            // Pause ist abgelaufen, während die App zu war.
+            persistRest()
         }
+        // Anzeige auf dem Sperrbildschirm an den gespeicherten Stand anpassen; ohne Training bleibt keine übrig.
+        syncLive()
+    }
+
+    // MARK: Sperrbildschirm
+
+    /// Nächster Satz als Text: „Kniebeuge · Satz 2 von 3“, leer, wenn alles erledigt ist.
+    var nextText: String {
+        guard let entries = current?.entries, let next = LogMath.nextOpen(entries, after: lastEntry) else { return "" }
+        let entry = entries[next.entry]
+        let name = customNames[entry.liftID] ?? LiftLibrary.lift(entry.liftID).name
+        return name + " · " + T("focus.set", next.set + 1, entry.sets.count)
+    }
+
+    /// Sperrbildschirm-Anzeige auf den aktuellen Stand bringen.
+    func syncLive() {
+        guard let current else { WorkoutLive.end(); return }
+        WorkoutLive.show(title: current.title,
+                         state: WorkoutLive.state(start: current.start, restEnd: restEnd, restTotal: restTotal, next: nextText))
     }
 
     /// Pausen-Uhr im Entwurf ablegen (wird mit dem laufenden Training gespeichert).
@@ -77,8 +110,10 @@ final class WorkoutSession {
 
     func startEmpty() {
         guard current == nil else { isPresented = true; return }
+        lastEntry = nil
         current = ActiveWorkout(title: Self.defaultTitle())
         isPresented = true
+        syncLive()
     }
 
     /// Startet eine Routine oder einen Einsteiger-Plan. Vorwerte füllt die Ansicht aus dem Verlauf.
@@ -97,14 +132,41 @@ final class WorkoutSession {
             entry.restSeconds = item.restSeconds
             return entry
         }
+        lastEntry = nil
         current = ActiveWorkout(title: title, routineID: routineID, entries: entries)
         isPresented = true
+        syncLive()
     }
 
     func discard() {
-        stopRest()
+        clearRest()
+        alerts.cancel(id: RestAlert.id)
+        lastEntry = nil
         current = nil
         isPresented = false
+        syncLive()
+    }
+
+    /// Fertiges Training aus dem Entwurf: nur Übungen mit mindestens einem erledigten Satz, offene Sätze fallen weg.
+    func makeWorkout(title: String, note: String, feeling: Int, end: Date = .now) -> Workout? {
+        guard let current else { return nil }
+        let entries = current.entries.compactMap { entry -> LoggedExercise? in
+            var kept = entry
+            kept.sets = entry.doneSets
+            kept.restChanged = nil
+            return kept.sets.isEmpty ? nil : kept
+        }
+        return Workout(start: current.start, end: end, title: title, note: note, feeling: feeling,
+                       routineID: current.routineID, entries: entries)
+    }
+
+    /// Beenden: `save` legt das Training ab. Der Entwurf verschwindet erst, wenn das geklappt hat; bei einem Fehler
+    /// (z. B. Speicher voll) bleibt alles stehen und lässt sich noch einmal speichern.
+    func finish(title: String, note: String, feeling: Int, save: (Workout) throws -> Void) throws -> Workout? {
+        guard let workout = makeWorkout(title: title, note: note, feeling: feeling) else { return nil }
+        try save(workout)
+        discard()
+        return workout
     }
 
     static func defaultTitle(now: Date = .now) -> String {
@@ -123,6 +185,7 @@ final class WorkoutSession {
         for id in liftIDs {
             current?.entries.append(LoggedExercise(liftID: id, sets: [LoggedSet()]))
         }
+        syncLive()
     }
 
     /// Übung tauschen (Gerät belegt): gleiche Satzzahl und Ziel, Werte leer, erledigte Sätze bleiben nur bei derselben Übung.
@@ -204,6 +267,15 @@ final class WorkoutSession {
         current?.entries[e].sets[s] = set
     }
 
+    /// Vorschlag „70 kg probieren“ übernehmen: gilt für alle offenen Arbeitssätze dieser Übung.
+    func applyAdvice(kg: Double?, reps: Int?, to entry: UUID) {
+        guard let e = index(of: entry), let sets = current?.entries[e].sets else { return }
+        for s in sets.indices where !sets[s].done && sets[s].kind.isWorking && sets[s].kind != .drop {
+            if let kg { current?.entries[e].sets[s].kg = kg }
+            if let reps { current?.entries[e].sets[s].reps = reps }
+        }
+    }
+
     func setNote(_ note: String, for entry: UUID) {
         guard let e = index(of: entry) else { return }
         current?.entries[e].note = note
@@ -214,9 +286,10 @@ final class WorkoutSession {
         var changed = set
         changed.done.toggle()
         update(changed, in: entry)
-        guard changed.done, rest else { return }
-        let seconds = restSeconds(for: entry)
-        if seconds > 0 { startRest(seconds: seconds) }
+        guard changed.done else { syncLive(); return }
+        lastEntry = entry
+        let seconds = rest ? restSeconds(for: entry) : 0
+        if seconds > 0 { startRest(seconds: seconds) } else { syncLive() }
     }
 
     private func index(of entry: UUID) -> Int? {
@@ -227,25 +300,22 @@ final class WorkoutSession {
 
     func startRest(seconds: Int) {
         restTotal = seconds
-        restEnd = Date.now.addingTimeInterval(TimeInterval(seconds))
-        persistRest()
-        scheduleRestNotification()
+        setRestEnd(Date.now.addingTimeInterval(TimeInterval(seconds)))
     }
 
     func adjustRest(by seconds: Int) {
         guard let end = restEnd else { return }
         let newEnd = end.addingTimeInterval(TimeInterval(seconds))
         if newEnd <= .now { stopRest(); return }
-        restEnd = newEnd
         restTotal = max(restTotal + seconds, 1)
-        persistRest()
-        scheduleRestNotification()
+        setRestEnd(newEnd)
     }
 
+    /// Pause von Hand beendet: Uhr und geplante Mitteilung weg.
     func stopRest() {
-        restEnd = nil
-        persistRest()
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.restNotification])
+        clearRest()
+        alerts.cancel(id: RestAlert.id)
+        syncLive()
     }
 
     func restRemaining(at date: Date = .now) -> Int? {
@@ -254,26 +324,66 @@ final class WorkoutSession {
         return left > 0 ? left : nil
     }
 
-    /// Mitteilung am Ende der Pause, falls die App im Hintergrund ist. Fragt nur, wenn schon erlaubt (keine Bitte mitten im Satz).
-    private func scheduleRestNotification() {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [Self.restNotification])
-        guard let restEnd else { return }
-        let interval = restEnd.timeIntervalSinceNow
-        guard interval > 1 else { return }
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
-            let content = UNMutableNotificationContent()
-            content.title = T("rest.done.title")
-            content.body = T("rest.done.body")
-            content.sound = .default
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
-            center.add(UNNotificationRequest(identifier: Self.restNotification, content: content, trigger: trigger))
+    /// App wieder vorn: Eine Pause, die inzwischen abgelaufen ist, aufräumen.
+    func refreshRest(now: Date = .now) {
+        guard let restEnd, restEnd <= now else { return }
+        finishRest()
+    }
+
+    private func setRestEnd(_ end: Date) {
+        restEnd = end
+        persistRest()
+        watchRest(until: end)
+        scheduleRestAlert(end: end)
+        syncLive()
+    }
+
+    private func clearRest() {
+        restTask?.cancel()
+        restTask = nil
+        restEnd = nil
+        persistRest()
+    }
+
+    /// Pause von selbst abgelaufen. Die Mitteilung bleibt stehen (sie kommt genau jetzt, falls die App hinten ist).
+    private func finishRest() {
+        clearRest()
+        syncLive()
+        Task { @MainActor in
+            if UIApplication.shared.applicationState == .active { Haptics.success() }
         }
     }
 
-    /// Einmal nach Erlaubnis fragen (in den Einstellungen bei „Pausen-Uhr“).
-    static func requestNotificationPermission() async -> Bool {
-        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+    private func watchRest(until end: Date) {
+        restTask?.cancel()
+        restTask = Task { @MainActor [weak self] in
+            // Gegen die Uhrzeit warten, nicht zählen: Im Hintergrund steht die App still.
+            while !Task.isCancelled {
+                let left = end.timeIntervalSinceNow
+                if left <= 0 { break }
+                try? await Task.sleep(nanoseconds: UInt64(min(left, 3_600) * 1_000_000_000) + 1_000_000)
+            }
+            guard !Task.isCancelled, let self, self.restEnd == end else { return }
+            self.finishRest()
+        }
+    }
+
+    /// Mitteilung zum Ende der Pause, damit sie auch bei gesperrtem iPhone ankommt. Nach dem Warten auf die Erlaubnis
+    /// wird geprüft, ob genau diese Pause noch läuft; sonst käme eine Meldung für eine schon beendete Pause.
+    private func scheduleRestAlert(end: Date) {
+        alerts.cancel(id: RestAlert.id)
+        let alerts = self.alerts
+        Task { @MainActor [weak self] in
+            guard await alerts.isAllowed() else { return }
+            guard let self, self.restEnd == end else { return }
+            guard let request = RestAlert.request(end: end, next: self.nextText) else { return }
+            alerts.add(request)
+        }
+    }
+
+    /// Nach einer gerade erteilten Erlaubnis die laufende Pause noch anmelden.
+    func rescheduleRestAlert() {
+        guard let restEnd else { return }
+        scheduleRestAlert(end: restEnd)
     }
 }

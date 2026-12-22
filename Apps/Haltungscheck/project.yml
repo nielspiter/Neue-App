@@ -24,8 +24,10 @@ targets:
     sources:
       - Sources
       - Resources
+      - Shared
     dependencies:
       - package: PhotoCore
+      - target: SetfolioWidget
     info:
       path: Generated/Info.plist
       properties:
@@ -41,6 +43,7 @@ targets:
         NSCameraUsageDescription: "Setfolio nutzt die Kamera für Videos deiner Übung. Die Videos werden nur auf deinem iPhone ausgewertet und nicht übertragen."
         NSMicrophoneUsageDescription: "Beim Aufnehmen eines Videos zeichnet iOS den Ton mit auf. Setfolio wertet den Ton nicht aus, und das Video verlässt dein iPhone nicht."
         ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
     settings:
@@ -51,6 +54,33 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # Anzeige auf dem Sperrbildschirm und in der Dynamic Island während eines Trainings (Shared/WorkoutActivity.swift).
+  SetfolioWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: ActivityKit.framework
+    info:
+      path: Generated/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: Setfolio
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.haltungscheck.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
   HaltungscheckTests:
     type: bundle.unit-test
     platform: iOS

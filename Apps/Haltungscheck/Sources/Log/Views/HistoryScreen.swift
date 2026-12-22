@@ -2,20 +2,21 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Reiter „Verlauf“ (Entwurf Verlauf-3, „Serien-Band und Zeitleiste“): Band in Akzentfarbe mit Wochen-Serie,
-/// 12 Mini-Wochenbalken und dem nächsten Training (Starten mit einem Tipp), darunter eine dichte Zeitleiste je Monat.
+/// Reiter „Verlauf“: oben die Wochen-Serie mit dem Wochenziel, darunter die Zeitleiste je Monat. Über das Plus lässt sich
+/// ein vergessenes Training nachtragen.
 struct HistoryScreen: View {
     @Environment(\.theme) private var theme
     @Environment(WorkoutSession.self) private var session
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
-    @Query(sort: \Routine.created) private var routines: [Routine]
+    @Query private var custom: [CustomLift]
     @AppStorage(WeeklyGoal.storageKey) private var storedGoal = 3
+    @State private var adding = false
 
     let onStart: () -> Void
 
     var body: some View {
-        let recordCounts = LogMath.recordCounts(workouts)
+        let recordCounts = LogMath.recordCounts(workouts, custom: custom)
         let months = HistoryMonth.group(workouts)
         NavigationStack {
             ScrollView {
@@ -23,25 +24,20 @@ struct HistoryScreen: View {
                     if session.current != nil {
                         ResumeCard()
                     }
-                    StreakBand(workouts: workouts,
-                               next: NextUp.find(routines: routines, workouts: workouts),
-                               goal: WeeklyGoal.value(plan: planStore.plan, stored: storedGoal),
-                               onStartNext: { routine in NextUp.start(routine, session: session, workouts: workouts) },
-                               onOpenTraining: onStart)
+                    StreakBand(workouts: workouts, goal: WeeklyGoal.value(plan: planStore.plan, stored: storedGoal))
                     if workouts.isEmpty {
-                        Card {
-                            EmptyStateView(systemImage: "list.bullet.rectangle.portrait", title: T("history.empty.title"),
-                                           message: T("history.empty.msg"), actionTitle: T("history.empty.cta"), action: onStart)
-                        }
+                        EmptyStateView(systemImage: "list.bullet.rectangle.portrait", title: T("history.empty.title"),
+                                       message: T("history.empty.msg"), actionTitle: T("history.empty.cta"), action: onStart)
                     } else {
                         ForEach(months) { month in
                             SectionHeader(month.title, trailing: T("history.count.month", month.workouts.count))
-                            VStack(spacing: 8) {
+                            VStack(spacing: 0) {
                                 ForEach(month.workouts) { workout in
                                     NavigationLink(value: workout.id) {
                                         TimelineRow(workout: workout, records: recordCounts[workout.id] ?? 0)
                                     }
                                     .buttonStyle(.plain)
+                                    Divider().overlay(Brand.line)
                                 }
                             }
                         }
@@ -52,6 +48,14 @@ struct HistoryScreen: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.history"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { adding = true } label: { Image(systemName: "plus") }
+                        .accessibilityLabel(T("edit.add.title"))
+                }
+            }
+            .sheet(isPresented: $adding) { WorkoutEditor(workout: nil) }
             .navigationDestination(for: UUID.self) { id in
                 if let workout = workouts.first(where: { $0.id == id }) {
                     WorkoutDetailView(workout: workout)
@@ -66,7 +70,7 @@ struct HistoryMonth: Identifiable {
     let id: Date
     let workouts: [Workout]
 
-    var title: String { id.formatted(.dateTime.month(.wide).year()) }
+    var title: String { id.formatted(.dateTime.month(.wide).year().locale(AppLanguage.locale)) }
 
     static func group(_ workouts: [Workout], calendar: Calendar = .current) -> [HistoryMonth] {
         let grouped = Dictionary(grouping: workouts) { workout -> Date in
@@ -78,100 +82,33 @@ struct HistoryMonth: Identifiable {
     }
 }
 
-/// Band in Akzentfarbe: große Serien-Zahl, Wochenziel, 12 Mini-Wochenbalken und „Als Nächstes“ mit Starten.
+/// Kopf des Verlaufs: große Serien-Zahl, Trainings dieser Woche und das Wochenziel als Reihe von Bögen.
 struct StreakBand: View {
-    @Environment(\.theme) private var theme
-    @Environment(WorkoutSession.self) private var session
     let workouts: [Workout]
-    let next: NextUp?
     let goal: Int
-    let onStartNext: (Routine) -> Void
-    let onOpenTraining: () -> Void
 
     var body: some View {
         let streak = LogMath.weekStreak(workouts)
         let thisWeek = WeeklyGoal.doneThisWeek(workouts)
-        AccentBand {
-            HStack(alignment: .bottom, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(streak)")
-                        .font(Brand.number(.largeTitle))
-                        .monospacedDigit()
-                    Text(streak == 1 ? T("band.weeks.one") : T("band.weeks"))
-                        .font(Brand.font(.subheadline, weight: .bold))
-                    Text(T("band.week", thisWeek, goal))
-                        .font(Brand.font(.caption, weight: .semibold))
-                        .opacity(0.8)
-                }
-                .accessibilityElement(children: .combine)
-                Spacer(minLength: 8)
-                // Hantel-Wochenziel statt Mini-Balken (Entwurf Verlauf-3, SOLL.md 7b).
-                BarbellGoal(done: thisWeek, goal: goal)
-                    .frame(width: 150, height: 52)
+        HStack(alignment: .bottom, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("\(streak)")
+                    .font(Brand.big(64))
+                    .monospacedDigit()
+                    .foregroundStyle(Brand.ink)
+                Text(streak == 1 ? T("band.weeks.one") : T("band.weeks"))
+                    .font(Brand.font(.body))
+                    .foregroundStyle(Brand.ink)
+                Text(T("band.week", thisWeek, goal))
+                    .font(Brand.font(.subheadline))
+                    .foregroundStyle(.secondary)
             }
-            Rectangle()
-                .fill(Brand.line)
-                .frame(height: 1)
-            nextRow
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 8)
+            BarbellGoal(done: thisWeek, goal: goal)
+                .frame(width: 150, height: 52)
         }
-    }
-
-    @ViewBuilder
-    private var nextRow: some View {
-        if let next {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("next.title").uppercased())
-                        .font(Brand.font(.caption2, weight: .bold))
-                        .opacity(0.8)
-                    Text(next.routine.name)
-                        .font(Brand.font(.headline, weight: .heavy))
-                        .lineLimit(1)
-                    Text(T("starter.count", next.routine.items.count))
-                        .font(Brand.font(.caption, weight: .semibold))
-                        .opacity(0.8)
-                }
-                .accessibilityElement(children: .combine)
-                Spacer(minLength: 8)
-                Button {
-                    onStartNext(next.routine)
-                } label: {
-                    Label(T("routine.start"), systemImage: "play.fill")
-                }
-                .buttonStyle(OnAccentButtonStyle())
-                .disabled(session.current != nil)
-                .accessibilityLabel(T("next.start.a11y", next.routine.name))
-            }
-        } else {
-            HStack(spacing: 12) {
-                Text(T("next.none"))
-                    .font(Brand.font(.subheadline, weight: .semibold))
-                Spacer(minLength: 8)
-                Button(T("tab.training"), action: onOpenTraining)
-                    .buttonStyle(OnAccentButtonStyle())
-            }
-        }
-    }
-}
-
-/// 12 kleine Wochenbalken (Trainings je Woche, älteste links, aktuelle Woche voll deckend).
-struct MiniWeekBars: View {
-    @Environment(\.theme) private var theme
-    let weeks: [Int]
-
-    var body: some View {
-        let top = max(weeks.max() ?? 0, 1)
-        HStack(alignment: .bottom, spacing: 3) {
-            ForEach(Array(weeks.enumerated()), id: \.offset) { index, count in
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(theme.onAccent.opacity(index == weeks.count - 1 ? 1 : (count > 0 ? 0.55 : 0.2)))
-                    .frame(height: 4 + 44 * CGFloat(count) / CGFloat(top))
-                    .frame(maxWidth: .infinity)
-            }
-        }
-        .frame(maxHeight: .infinity, alignment: .bottom)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("band.bars.a11y", weeks.reduce(0, +)))
+        .padding(.top, 8)
     }
 }
 
@@ -182,89 +119,83 @@ struct TimelineRow: View {
     var records: Int = 0
 
     var body: some View {
-        HStack(spacing: 14) {
-            VStack(spacing: 0) {
-                Text(workout.start.formatted(.dateTime.weekday(.abbreviated)).uppercased())
-                    .font(Brand.font(.caption2, weight: .bold))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                Text(workout.start.formatted(.dateTime.day()))
+        HStack(alignment: .top, spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(workout.start.formatted(.dateTime.day().locale(AppLanguage.locale)))
                     .font(theme.number(.title))
                     .monospacedDigit()
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Brand.ink)
+                Text(workout.start.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale)))
+                    .font(Brand.font(.footnote))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
-            .frame(minWidth: 44)
-            Rectangle()
-                .fill(Color.secondary.opacity(0.25))
-                .frame(width: 1)
-                .frame(maxHeight: .infinity)
+            .frame(minWidth: 44, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
                 Text(workout.title)
-                    .font(Brand.font(.headline))
-                    .foregroundStyle(.primary)
+                    .font(Brand.font(.body, weight: .medium))
+                    .foregroundStyle(Brand.ink)
                     .lineLimit(2)
                 Text(T("history.line", LogMath.duration(workout.duration), LogMath.volume(workout.volume), workout.doneSetCount))
                     .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
-                if let first = workout.entries.first(where: { !$0.doneSets.isEmpty }) {
-                    RepArcStrip(reps: first.doneSets.compactMap(\.reps))
-                        .frame(height: 18)
-                        .frame(maxWidth: 200, alignment: .leading)
-                }
                 if records > 0 {
-                    SmallChip(text: T("history.records", records), systemImage: "trophy.fill")
+                    Text(records == 1 ? T("history.records.one") : T("history.records", records))
+                        .font(Brand.font(.subheadline, weight: .medium))
+                        .foregroundStyle(Brand.record)
+                }
+                if let first = workout.entries.first(where: { !$0.doneSets.isEmpty }) {
+                    SetArcs(sets: first.doneSets.filter { $0.kind.isWorking })
+                        .frame(height: 30)
+                        .frame(maxWidth: 260, alignment: .leading)
+                        .padding(.top, 4)
                 }
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
-                .font(.footnote.weight(.bold))
+                .font(.footnote)
                 .foregroundStyle(.tertiary)
+                .padding(.top, 8)
                 .accessibilityHidden(true)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Karte „Training läuft“ mit Fortsetzen.
+/// Laufendes Training mit Fortsetzen; in der Pause zählt hier die Pausen-Uhr weiter, auch wenn das Training verkleinert ist.
 struct ResumeCard: View {
-    @Environment(\.theme) private var theme
     @Environment(WorkoutSession.self) private var session
 
     var body: some View {
         if let current = session.current {
-            Button {
-                session.isPresented = true
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "timer")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(theme.onAccent)
-                        .frame(width: 44, height: 44)
-                        .background(theme.accent, in: Circle())
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("resume.title")).font(Brand.font(.headline))
-                        TimelineView(.periodic(from: .now, by: 1)) { context in
-                            Text(T("resume.detail", current.title, LogMath.clock(context.date.timeIntervalSince(current.start))))
-                                .font(Brand.font(.subheadline))
-                                .foregroundStyle(.secondary)
-                                .monospacedDigit()
-                        }
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(session.restEnd == nil ? T("resume.title") : T("rest.title"))
+                        .font(Brand.font(.footnote))
+                        .foregroundStyle(.secondary)
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        let left = session.restRemaining(at: context.date)
+                        Text(LogMath.clock(left.map { TimeInterval($0) } ?? context.date.timeIntervalSince(current.start)))
+                            .font(Brand.big(44))
+                            .monospacedDigit()
+                            .foregroundStyle(Brand.ink)
                     }
-                    Spacer()
-                    Text(T("resume.cta")).font(Brand.font(.subheadline, weight: .semibold)).foregroundStyle(Brand.accentText)
+                    Text(current.title)
+                        .font(Brand.font(.body, weight: .medium))
+                        .foregroundStyle(Brand.ink)
+                        .lineLimit(1)
                 }
-                .padding(14)
-                .cardSurface(selected: true)
+                .accessibilityElement(children: .combine)
+                Button(T("resume.cta")) { session.isPresented = true }
+                    .buttonStyle(AccentButtonStyle(fullWidth: true))
             }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("resume.cta"))
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Brand.surface2, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
     }
 }
@@ -282,7 +213,7 @@ struct WorkoutCard: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(workout.title).font(Brand.font(.headline)).foregroundStyle(.primary)
                 Spacer()
-                Text(workout.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                Text(workout.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.locale)))
                     .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
             }
@@ -290,7 +221,7 @@ struct WorkoutCard: View {
                 Label(LogMath.duration(workout.duration), systemImage: "clock")
                 Label(LogMath.volume(workout.volume), systemImage: "scalemass")
                 if records > 0 {
-                    Label(T("history.records", records), systemImage: "trophy.fill").foregroundStyle(Brand.accentText)
+                    Label(records == 1 ? T("history.records.one") : T("history.records", records), systemImage: "trophy").foregroundStyle(Brand.record)
                 }
             }
             .font(Brand.font(.subheadline))
@@ -349,11 +280,12 @@ struct WorkoutDetailView: View {
     @Query private var custom: [CustomLift]
     let workout: Workout
     @State private var confirmDelete = false
+    @State private var editing = false
 
     var body: some View {
         List {
             Section {
-                LabeledContent(T("detail.date"), value: workout.start.formatted(date: .complete, time: .shortened))
+                LabeledContent(T("detail.date"), value: workout.start.text(date: .complete, time: .shortened))
                 LabeledContent(T("detail.duration"), value: LogMath.duration(workout.duration))
                 LabeledContent(T("detail.volume"), value: LogMath.volume(workout.volume))
                 LabeledContent(T("detail.sets"), value: "\(workout.doneSetCount)")
@@ -401,6 +333,12 @@ struct WorkoutDetailView: View {
         }
         .navigationTitle(workout.title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(T("edit.open")) { editing = true }
+            }
+        }
+        .sheet(isPresented: $editing) { WorkoutEditor(workout: workout) }
         .navigationDestination(for: LiftRoute.self) { route in
             LiftDetailView(liftID: route.id)
         }

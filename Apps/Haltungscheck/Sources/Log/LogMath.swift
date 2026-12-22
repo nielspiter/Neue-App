@@ -9,13 +9,22 @@ enum LogMath {
         return kg * (1 + Double(min(reps, 12)) / 30)
     }
 
+    /// Alle erledigten Sätze einer Übung in einem Training. Steht die Übung zweimal im Training, zählen beide Einträge zusammen.
+    static func doneSets(of liftID: String, in workout: Workout) -> [LoggedSet] {
+        doneSets(of: liftID, in: workout.entries)
+    }
+
+    /// Wie oben für schon gelesene Einträge (`Workout.entries` liest bei jedem Zugriff neu).
+    static func doneSets(of liftID: String, in entries: [LoggedExercise]) -> [LoggedSet] {
+        entries.filter { $0.liftID == liftID }.flatMap(\.doneSets)
+    }
+
     /// Letzte Sätze einer Übung vor `date` (für die Vorwert-Spalte).
     static func previousSets(liftID: String, before date: Date, in workouts: [Workout]) -> [LoggedSet] {
         let earlier = workouts.filter { $0.start < date }.sorted { $0.start > $1.start }
         for workout in earlier {
-            if let entry = workout.entries.first(where: { $0.liftID == liftID }), !entry.doneSets.isEmpty {
-                return entry.doneSets
-            }
+            let sets = doneSets(of: liftID, in: workout)
+            if !sets.isEmpty { return sets }
         }
         return []
     }
@@ -64,39 +73,80 @@ enum LogMath {
         return r
     }
 
-    /// Neue Rekorde in einem Training gegenüber allen Trainings davor: (Übung, Art des Rekords).
-    static func newRecords(in workout: Workout, all workouts: [Workout]) -> [(liftID: String, kind: String)] {
+    /// Bestwerte einer Reihe von Arbeitssätzen, Grundlage jedes Rekord-Vergleichs.
+    struct Best: Equatable {
+        var kg: Double = 0
+        var orm: Double = 0
+        /// Wiederholungen, bei Halte-Übungen Sekunden.
+        var reps: Int = 0
+
+        init(_ sets: [LoggedSet]) {
+            for set in sets where set.kind.isWorking && set.done {
+                kg = max(kg, set.kg ?? 0)
+                orm = max(orm, LogMath.oneRepMax(kg: set.kg ?? 0, reps: set.reps ?? 0))
+                reps = max(reps, set.reps ?? 0)
+            }
+        }
+
+        var isEmpty: Bool { kg == 0 && reps == 0 }
+
+        func merged(_ other: Best) -> Best {
+            var result = self
+            result.kg = max(kg, other.kg)
+            result.orm = max(orm, other.orm)
+            result.reps = max(reps, other.reps)
+            return result
+        }
+    }
+
+    /// Art des Rekords gegenüber allem davor oder `nil`. Eine Regel für Abschluss, Verlauf und Übungs-Seite.
+    /// Bei Halte-Übungen zählt nur die Zeit („time“), nie ein geschätztes Maximum.
+    static func recordKind(_ now: Best, over before: Best, isTime: Bool) -> String? {
+        // Erstes Mal ist kein Rekord, sondern ein Startwert.
+        guard !before.isEmpty, !now.isEmpty else { return nil }
+        if isTime { return now.reps > before.reps ? "time" : nil }
+        if now.kg > before.kg { return "heaviest" }
+        if now.orm > before.orm + 0.01 { return "orm" }
+        if now.reps > before.reps { return "reps" }
+        return nil
+    }
+
+    /// Übungen eines Trainings ohne Doppelte, in Reihenfolge.
+    private static func liftIDs(_ entries: [LoggedExercise]) -> [String] {
+        var seen = Set<String>()
+        return entries.map(\.liftID).filter { seen.insert($0).inserted }
+    }
+
+    /// Neue Rekorde in einem Training gegenüber allen Trainings davor: (Übung, Art des Rekords), je Übung höchstens einer.
+    static func newRecords(in workout: Workout, all workouts: [Workout], custom: [CustomLift] = []) -> [(liftID: String, kind: String)] {
+        let earlier = workouts.filter { $0.start < workout.start && $0.id != workout.id }.flatMap(\.entries)
+        let entries = workout.entries
         var found: [(liftID: String, kind: String)] = []
-        for entry in workout.entries {
-            let before = records(liftID: entry.liftID, in: workouts, before: workout.start)
-            // Erstes Mal ist kein Rekord, sondern ein Startwert.
-            guard !before.isEmpty else { continue }
-            let now = records(liftID: entry.liftID, in: [workout])
-            if now.heaviest > before.heaviest { found.append((liftID: entry.liftID, kind: "heaviest")) }
-            else if now.bestOneRepMax > before.bestOneRepMax + 0.01 { found.append((liftID: entry.liftID, kind: "orm")) }
-            else if now.mostReps > before.mostReps { found.append((liftID: entry.liftID, kind: "reps")) }
+        for id in liftIDs(entries) {
+            let before = Best(doneSets(of: id, in: earlier))
+            let now = Best(doneSets(of: id, in: entries))
+            let isTime = LiftLibrary.lift(id, custom: custom).measure == .time
+            if let kind = recordKind(now, over: before, isTime: isTime) { found.append((liftID: id, kind: kind)) }
         }
         return found
     }
 
     /// Zahl neuer Rekorde je Training in einem Durchgang (älteste zuerst), für die Karten im Verlauf.
-    static func recordCounts(_ workouts: [Workout]) -> [UUID: Int] {
-        var best: [String: (kg: Double, orm: Double, reps: Int)] = [:]
+    static func recordCounts(_ workouts: [Workout], custom: [CustomLift] = []) -> [UUID: Int] {
+        var best: [String: Best] = [:]
+        var times: [String: Bool] = [:]
         var counts: [UUID: Int] = [:]
         for workout in workouts.sorted(by: { $0.start < $1.start }) {
             var found = 0
-            for entry in workout.entries {
-                let sets = entry.doneSets.filter { $0.kind.isWorking }
-                guard !sets.isEmpty else { continue }
-                let kg = sets.map { $0.kg ?? 0 }.max() ?? 0
-                let orm = sets.map { oneRepMax(kg: $0.kg ?? 0, reps: $0.reps ?? 0) }.max() ?? 0
-                let reps = sets.map { $0.reps ?? 0 }.max() ?? 0
-                if let before = best[entry.liftID] {
-                    if kg > before.kg || orm > before.orm + 0.01 || reps > before.reps { found += 1 }
-                    best[entry.liftID] = (max(kg, before.kg), max(orm, before.orm), max(reps, before.reps))
-                } else {
-                    best[entry.liftID] = (kg, orm, reps)
-                }
+            let entries = workout.entries
+            for id in liftIDs(entries) {
+                let now = Best(doneSets(of: id, in: entries))
+                guard !now.isEmpty else { continue }
+                let isTime = times[id] ?? (LiftLibrary.lift(id, custom: custom).measure == .time)
+                times[id] = isTime
+                let before = best[id]
+                if let before, recordKind(now, over: before, isTime: isTime) != nil { found += 1 }
+                best[id] = before.map { $0.merged(now) } ?? now
             }
             counts[workout.id] = found
         }
@@ -116,8 +166,11 @@ enum LogMath {
     /// Regel: Ziel ist die Wiederholungszahl der Routine, sonst 10 (bei Halte-Übungen keine Steigerung ohne Ziel).
     /// Steigern nur, wenn jeder Arbeitssatz des letzten Mals das Ziel erreicht hat, mit demselben Gewicht.
     static func advice(lift: Lift, previous: [LoggedSet], target: Int?) -> Advice? {
-        let working = previous.filter { $0.kind.isWorking && $0.done }
+        // Dropsätze sind mit Absicht leichter und zählen für die Steigerung nicht mit.
+        let working = previous.filter { $0.kind.isWorking && $0.kind != .drop && $0.done }
         guard working.count >= 2 else { return nil }
+        // Ohne Ziel gibt es bei Halte-Übungen keinen Vorschlag: „10“ wären dort zehn Sekunden.
+        if lift.measure == .time, target == nil { return nil }
         let goal = target ?? 10
         if let short = working.enumerated().first(where: { ($0.element.reps ?? 0) < goal }) {
             return .hold(setNumber: short.offset + 1, got: short.element.reps ?? 0, target: goal)
@@ -274,8 +327,7 @@ enum LogMath {
     /// Bester Satz je Training einer Übung (für das Diagramm auf der Übungs-Seite), älteste zuerst.
     static func bestPerWorkout(liftID: String, in workouts: [Workout]) -> [(date: Date, kg: Double, oneRepMax: Double, reps: Int)] {
         workouts.sorted { $0.start < $1.start }.compactMap { workout in
-            guard let entry = workout.entries.first(where: { $0.liftID == liftID }) else { return nil }
-            let sets = entry.doneSets.filter { $0.kind.isWorking }
+            let sets = doneSets(of: liftID, in: workout).filter { $0.kind.isWorking }
             guard !sets.isEmpty else { return nil }
             let kg = sets.map { $0.kg ?? 0 }.max() ?? 0
             let orm = sets.map { oneRepMax(kg: $0.kg ?? 0, reps: $0.reps ?? 0) }.max() ?? 0
@@ -350,6 +402,21 @@ enum LogMath {
             if entries[candidate].sets.contains(where: { !$0.done }) {
                 return (candidate, position + step >= group.count)
             }
+        }
+        return nil
+    }
+
+    /// Nächster offener Satz nach der Übung `last`: Partner im Supersatz, sonst dieselbe Übung, sonst die erste offene.
+    static func nextOpen(_ entries: [LoggedExercise], after last: UUID?) -> (entry: Int, set: Int)? {
+        func open(_ index: Int) -> (entry: Int, set: Int)? {
+            entries[index].sets.firstIndex { !$0.done }.map { (entry: index, set: $0) }
+        }
+        if let last, let index = entries.firstIndex(where: { $0.id == last }) {
+            if let partner = nextInSuperset(entries, after: index), let found = open(partner.index) { return found }
+            if let found = open(index) { return found }
+        }
+        for index in entries.indices {
+            if let found = open(index) { return found }
         }
         return nil
     }

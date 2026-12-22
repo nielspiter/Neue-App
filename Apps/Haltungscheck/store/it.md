@@ -46,7 +46,7 @@ PROGRESSI
 • Cronologia di tutti gli allenamenti con serie di settimane e calendario.
 • Statistiche: volume, durata, ripetizioni e allenamenti a settimana, serie per gruppo muscolare, record personali con data.
 • Annota peso, massa grassa e circonferenze (vita, petto, fianchi, braccio, coscia).
-• Esporta tutti gli allenamenti come tabella (CSV).
+• Backup e ripristino dei dati, esportazione degli allenamenti come tabella (CSV).
 
 CONTROLLA LA TECNICA
 La pagina di ogni esercizio ha la scheda «Tecnica» per squat, stacco da terra, piegamenti, plank sugli avambracci, affondi e lento avanti:
@@ -78,4 +78,4 @@ Prima versione di Setfolio: segna gli allenamenti in fretta con i valori precede
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 26/30 · Untertitel 30/30 · Werbetext 156/170 · Schlüsselwörter 95/100 Zeichen (95 Bytes UTF-8) · Beschreibung 3041/4000 · Neu in 1.0 247/4000
+Name 26/30 · Untertitel 30/30 · Werbetext 156/170 · Schlüsselwörter 95/100 Zeichen (95 Bytes UTF-8) · Beschreibung 3072/4000 · Neu in 1.0 247/4000

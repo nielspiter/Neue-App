@@ -46,7 +46,7 @@ PROGRESO
 • Historial de todos los entrenos con racha semanal y calendario.
 • Estadísticas: volumen, duración, repeticiones y sesiones por semana, series por grupo muscular, récords personales con fecha.
 • Registro de peso, grasa corporal y medidas (cintura, pecho, cadera, brazo, muslo).
-• Exporta todos los entrenos como tabla (CSV).
+• Guarda y recupera tus datos, exporta los entrenos como tabla (CSV).
 
 REVISA TU TÉCNICA
 La página de cada ejercicio tiene la pestaña «Técnica» para sentadilla, peso muerto, flexión, plancha de antebrazos, zancada y press militar:
@@ -78,4 +78,4 @@ Primera versión de Setfolio: apunta tus entrenos rápido con los valores anteri
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 24/30 · Untertitel 28/30 · Werbetext 165/170 · Schlüsselwörter 96/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2980/4000 · Neu in 1.0 254/4000
+Name 24/30 · Untertitel 28/30 · Werbetext 165/170 · Schlüsselwörter 96/100 Zeichen (98 Bytes UTF-8) · Beschreibung 3003/4000 · Neu in 1.0 254/4000

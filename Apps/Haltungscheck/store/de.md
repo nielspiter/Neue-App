@@ -46,7 +46,7 @@ FORTSCHRITT
 • Verlauf aller Trainings mit Wochen-Serie und Kalender.
 • Statistik: Volumen, Dauer, Wiederholungen und Trainings je Woche, Sätze je Muskelgruppe, persönliche Rekorde mit Datum.
 • Körpergewicht, Körperfett und Umfänge (Taille, Brust, Hüfte, Arm, Bein) mit Verlauf.
-• Alle Trainings als Tabelle (CSV) exportieren.
+• Daten sichern und wieder einlesen, Trainings als Tabelle (CSV) exportieren.
 
 TECHNIK PRÜFEN
 Auf der Übungs-Seite gibt es den Reiter „Technik“ für Kniebeuge, Kreuzheben, Liegestütz, Unterarmstütz, Ausfallschritt und Schulterdrücken:
@@ -78,4 +78,4 @@ Die erste Version von Setfolio: Training schnell eintragen mit Vorwert und Pause
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 28/30 · Untertitel 24/30 · Werbetext 155/170 · Schlüsselwörter 96/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2962/4000 · Neu in 1.0 206/4000
+Name 28/30 · Untertitel 24/30 · Werbetext 155/170 · Schlüsselwörter 96/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2992/4000 · Neu in 1.0 206/4000

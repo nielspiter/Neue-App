@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Text zu einem zusammengesetzten Schlüssel (z. B. Beispiel-Fehler je Kennung).
 func localized(_ key: String) -> String {
-    NSLocalizedString(key, comment: "")
+    T(key)
 }
 
 /// Nur für automatische Bildschirmfotos in der CI (Startargumente, z. B. `-seedDemo YES -startTab progress`).
@@ -208,22 +208,11 @@ enum DemoArt {
             let w = size.width, h = size.height
             func point(_ p: PosePoint) -> CGPoint { CGPoint(x: p.x * w, y: p.y * h) }
             let floorY = max(pose.ankle?.y ?? 0.86, pose.wrist?.y ?? 0) * h + 18
-            let space = CGColorSpaceCreateDeviceRGB()
-            // Wand
-            let wall = [UIColor(red: 0.86, green: 0.84, blue: 0.80, alpha: 1).cgColor,
-                        UIColor(red: 0.74, green: 0.72, blue: 0.68, alpha: 1).cgColor] as CFArray
-            if let gradient = CGGradient(colorsSpace: space, colors: wall, locations: [0, 1]) {
-                cg.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: floorY), options: [])
-            }
-            // Holzboden
-            let floor = [UIColor(red: 0.62, green: 0.48, blue: 0.34, alpha: 1).cgColor,
-                         UIColor(red: 0.46, green: 0.34, blue: 0.24, alpha: 1).cgColor] as CFArray
-            if let gradient = CGGradient(colorsSpace: space, colors: floor, locations: [0, 1]) {
-                cg.saveGState()
-                cg.clip(to: CGRect(x: 0, y: floorY, width: w, height: h - floorY))
-                cg.drawLinearGradient(gradient, start: CGPoint(x: 0, y: floorY), end: CGPoint(x: 0, y: h), options: [])
-                cg.restoreGState()
-            }
+            // Kühles, einfarbiges Studio: Wand und Boden ohne Verlauf
+            UIColor(red: 0.89, green: 0.91, blue: 0.93, alpha: 1).setFill()
+            cg.fill(CGRect(x: 0, y: 0, width: w, height: floorY))
+            UIColor(red: 0.78, green: 0.81, blue: 0.84, alpha: 1).setFill()
+            cg.fill(CGRect(x: 0, y: floorY, width: w, height: h - floorY))
             // Schatten unter der Person
             UIColor.black.withAlphaComponent(0.18).setFill()
             let footX = (pose.ankle?.x ?? 0.5) * w
@@ -273,7 +262,7 @@ struct ScreenshotPreview: View {
         switch kind {
         case "timer":
             ZStack {
-                LinearGradient(colors: [Color(white: 0.32), Color(white: 0.18)], startPoint: .top, endPoint: .bottom)
+                Color(white: 0.24)
                     .ignoresSafeArea()
                 TimerOverlay(model: timer, exercise: .squat)
             }
@@ -318,18 +307,36 @@ enum DemoVideo {
             knees += [150, 132, bottom + 8, bottom, bottom + 10, 135, 155, top]
         }
         let lowest = bottoms.min() ?? top
-        let pose = DemoArt.pose(for: .squat)
         let samples: [FrameSample] = knees.enumerated().map { index, knee in
             let depth = max(0, min(1, (top - knee) / max(top - lowest, 1)))
-            return FrameSample(time: Double(index) * 0.25, pose: pose, angles: [
+            return FrameSample(time: Double(index) * 0.25, pose: pose(depth: depth), angles: [
                 .knee: knee,
                 .hip: 172 - depth * (172 - hipBottom),
                 .trunkLean: 8 + depth * (trunkBottom - 8)
             ])
         }
         let key = samples.min { ($0.angles[.knee] ?? top) < ($1.angles[.knee] ?? top) } ?? samples[0]
-        return .done(VideoAnalyzer.Output(samples: samples, keySample: key, keyImage: DemoArt.image(pose: pose),
+        return .done(VideoAnalyzer.Output(samples: samples, keySample: key, keyImage: DemoArt.image(pose: key.pose),
                                           aspect: DemoArt.aspect, startSample: nil, startImage: nil))
+    }
+}
+
+extension DemoVideo {
+    /// Zwischenstand der Beispiel-Figur: 0 = stehend, 1 = tiefster Punkt. So hat der gezeichnete Hüft-Weg eine echte Form.
+    static func pose(depth: Double) -> BodyPose {
+        let low = DemoArt.pose(for: .squat)
+        func p(_ x: Double, _ y: Double) -> PosePoint { PosePoint(x: x, y: y) }
+        let top = BodyPose(head: p(0.50, 0.10), shoulder: p(0.49, 0.20), elbow: p(0.56, 0.30), wrist: p(0.66, 0.30),
+                           hip: p(0.48, 0.45), knee: p(0.51, 0.65), ankle: p(0.52, 0.86))
+        func mix(_ a: PosePoint?, _ b: PosePoint?, bow: Double = 0) -> PosePoint? {
+            guard let a, let b else { return nil }
+            // Die Hüfte wandert beim Absenken in einem leichten Bogen nach hinten.
+            let bend = bow * depth * (1 - depth)
+            return PosePoint(x: a.x + (b.x - a.x) * depth - bend, y: a.y + (b.y - a.y) * depth)
+        }
+        return BodyPose(head: mix(top.head, low.head), shoulder: mix(top.shoulder, low.shoulder), elbow: mix(top.elbow, low.elbow),
+                        wrist: mix(top.wrist, low.wrist), hip: mix(top.hip, low.hip, bow: 0.12), knee: mix(top.knee, low.knee),
+                        ankle: mix(top.ankle, low.ankle))
     }
 }
 
@@ -370,6 +377,12 @@ struct ScreenshotScreen: View {
             }
         case "settings":
             ProfileScreen()
+        case "history":
+            NavigationStack { if let latest = workouts.first { WorkoutDetailView(workout: latest) } }
+        case "edit":
+            if let latest = workouts.first { WorkoutEditor(workout: latest) }
+        case "backup":
+            NavigationStack { BackupScreen() }
         case "faults":
             FaultsView(onCheck: { _ in })
         default:

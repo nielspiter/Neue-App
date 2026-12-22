@@ -46,7 +46,7 @@ PROGRESS
 • History of all workouts with weekly streak and calendar.
 • Statistics: volume, duration, reps and workouts per week, sets per muscle group, personal records with dates.
 • Track body weight, body fat and measurements (waist, chest, hips, arm, thigh).
-• Export all workouts as a table (CSV).
+• Back up and restore your data, export workouts as a table (CSV).
 
 CHECK YOUR TECHNIQUE
 The exercise page has a "Technique" tab for squat, deadlift, push-up, forearm plank, lunge and overhead press:
@@ -78,4 +78,4 @@ The first version of Setfolio: fast workout logging with last time's numbers and
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2715/4000 · Neu in 1.0 214/4000
+Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2742/4000 · Neu in 1.0 214/4000

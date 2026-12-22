@@ -14,7 +14,16 @@ enum AppLanguage {
     /// Gewählte Sprache; leer = wie das iPhone.
     static var chosen: String {
         get { UserDefaults.standard.string(forKey: storageKey) ?? "" }
-        set { UserDefaults.standard.set(newValue, forKey: storageKey) }
+        set {
+            UserDefaults.standard.set(newValue, forKey: storageKey)
+            // Bezahlseite und allgemeine Bildschirme des Kerns lesen die Sprache von iOS. Mit diesem Eintrag laufen sie ab dem
+            // nächsten Start in derselben Sprache; „wie das iPhone“ nimmt ihn wieder weg.
+            if !all.contains(where: { $0.code == newValue }) {
+                UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+            } else {
+                UserDefaults.standard.set([newValue], forKey: "AppleLanguages")
+            }
+        }
     }
 
     /// Sprache, in der die App tatsächlich läuft (gewählt oder die beste Übereinstimmung mit dem iPhone).
@@ -41,6 +50,15 @@ enum AppLanguage {
     static var locale: Locale {
         chosen.isEmpty ? .current : Locale(identifier: chosen)
     }
+
+    /// Kalender mit Wochentagen in der App-Sprache; der erste Wochentag bleibt der des iPhones.
+    static var calendar: Calendar {
+        var calendar = Calendar.current
+        let first = calendar.firstWeekday
+        calendar.locale = locale
+        calendar.firstWeekday = first
+        return calendar
+    }
 }
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
@@ -65,6 +83,11 @@ extension Double {
 }
 
 extension Date {
+    /// Datum in der App-Sprache (`formatted(date:time:)` nähme immer die des iPhones).
+    func text(date: Date.FormatStyle.DateStyle, time: Date.FormatStyle.TimeStyle) -> String {
+        formatted(Date.FormatStyle(date: date, time: time, locale: AppLanguage.locale))
+    }
+
     /// Abstand zu heute in Worten („gestern“, „letzte Woche“, „vor 3 Tagen“) in der App-Sprache, nicht der des iPhones.
     var relativeNamed: String {
         formatted(Date.RelativeFormatStyle(presentation: .named, locale: AppLanguage.locale))

@@ -46,7 +46,7 @@ PROGRESSO
 • Histórico de todos os treinos com sequência semanal e calendário.
 • Estatísticas: volume, duração, repetições e treinos por semana, séries por grupo muscular, recordes pessoais com data.
 • Registo de peso, gordura corporal e medidas (cintura, peito, anca, braço, coxa).
-• Exporta todos os treinos como tabela (CSV).
+• Guarda e recupera os teus dados, exporta os treinos como tabela (CSV).
 
 VERIFICA A TUA TÉCNICA
 A página de cada exercício tem o separador «Técnica» para agachamento, peso morto, flexões, prancha de antebraços, afundos e press militar:
@@ -78,4 +78,4 @@ Primeira versão do Setfolio: regista treinos depressa com os valores anteriores
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 27/30 · Untertitel 21/30 · Werbetext 156/170 · Schlüsselwörter 94/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2963/4000 · Neu in 1.0 248/4000
+Name 27/30 · Untertitel 21/30 · Werbetext 156/170 · Schlüsselwörter 94/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2990/4000 · Neu in 1.0 248/4000

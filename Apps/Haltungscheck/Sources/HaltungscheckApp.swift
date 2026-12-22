@@ -13,6 +13,8 @@ struct HaltungscheckApp: App {
     @AppStorage(AppLanguage.storageKey) private var language = ""
 
     init() {
+        // Geteilte Dateien und Video-Kopien vom letzten Mal nicht liegen lassen.
+        ShareFolder.clear()
         // Ohne KI-Foto-Prüfung (1.0) kein Beispiel-Ergebnis und keine Adresse: Der Kern kann nichts senden (Recipe.proxyConfig).
         let demo = AppRecipe.demoResult(aiPhotoCheck: Features.aiPhotoCheck)
         let store = PlanStore()

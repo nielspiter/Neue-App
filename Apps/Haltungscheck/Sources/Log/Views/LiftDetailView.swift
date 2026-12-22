@@ -94,7 +94,7 @@ struct LiftDetailView: View {
                     .frame(height: 180)
                     .accessibilityLabel(T("liftpage.chart.a11y", points.count))
                     if let last = points.last {
-                        Text(T("liftpage.last", last.date.formatted(date: .abbreviated, time: .omitted), unit.format(last.kg), last.reps))
+                        Text(T("liftpage.last", last.date.text(date: .abbreviated, time: .omitted), unit.format(last.kg), last.reps))
                             .font(Brand.font(.footnote))
                             .foregroundStyle(.secondary)
                     }
@@ -164,16 +164,18 @@ struct LiftDetailView: View {
             Text(T("liftpage.empty.msg")).foregroundStyle(.secondary)
         }
         ForEach(mine) { workout in
-            if let entry = workout.entries.first(where: { $0.liftID == liftID }) {
+            // Steht die Übung zweimal im Training, gehören beide Einträge hierher.
+            let sets = LogMath.doneSets(of: liftID, in: workout)
+            if !sets.isEmpty {
                 Card {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Text(workout.title).font(Brand.font(.headline))
                             Spacer()
-                            Text(workout.start.formatted(date: .abbreviated, time: .omitted))
+                            Text(workout.start.text(date: .abbreviated, time: .omitted))
                                 .font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                         }
-                        ForEach(Array(entry.doneSets.enumerated()), id: \.element.id) { index, set in
+                        ForEach(Array(sets.enumerated()), id: \.element.id) { index, set in
                             HStack {
                                 Text(set.kind.short ?? "\(index + 1)").foregroundStyle(.secondary).frame(width: 24, alignment: .leading)
                                 Text(SetText.short(set, measure: lift.measure)).monospacedDigit()
@@ -388,7 +390,7 @@ struct LiftDetailView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Brand.font(.subheadline))
                 if let date {
-                    Text(date.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
+                    Text(date.text(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer()

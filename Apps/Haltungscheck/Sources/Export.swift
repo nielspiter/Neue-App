@@ -26,8 +26,8 @@ enum ExportFile {
     /// Schreibt die Tabelle in eine Datei zum Teilen. Gibt `nil` zurück, wenn es nichts zu exportieren gibt.
     static func writeCSV(_ checks: [TechniqueCheck]) -> URL? {
         guard !checks.isEmpty else { return nil }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Haltungscheck-Verlauf.csv")
         do {
+            let url = try ShareFolder.file("Setfolio-Technik.csv")
             try csv(checks).data(using: .utf8)?.write(to: url, options: .atomic)
             return url
         } catch {
@@ -39,7 +39,7 @@ enum ExportFile {
     /// `hits`: Winkel im Ziel, nur wenn das iPhone sie aus Gelenkpunkten gerechnet hat; die Herkunft steht dabei.
     static func summary(exercise: Exercise, analysis: TechniqueAnalysis, hits: (inside: Int, total: Int) = (0, 0),
                         date: Date = .now) -> String {
-        var parts = ["\(exercise.title), \(date.formatted(date: .abbreviated, time: .omitted))"]
+        var parts = ["\(exercise.title), \(date.text(date: .abbreviated, time: .omitted))"]
         if let reason = analysis.notJudgeableReason {
             parts.append(T("notjudge.title") + ": " + localized("notjudge.\(reason)"))
             parts.append(T("share.footer"))

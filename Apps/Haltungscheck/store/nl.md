@@ -46,7 +46,7 @@ VOORTGANG
 • Geschiedenis van alle workouts met weekreeks en kalender.
 • Statistieken: volume, duur, herhalingen en trainingen per week, sets per spiergroep, persoonlijke records met datum.
 • Gewicht, vetpercentage en omtrekken bijhouden (taille, borst, heupen, arm, dijbeen).
-• Alle workouts exporteren als tabel (CSV).
+• Back-up maken en terugzetten, workouts exporteren als tabel (CSV).
 
 JE TECHNIEK CONTROLEREN
 De pagina van een oefening heeft een tabblad ‘Techniek’ voor squat, deadlift, push-up, onderarmplank, lunge en overhead press:
@@ -78,4 +78,4 @@ De eerste versie van Setfolio: snel workouts noteren met de waarden van vorige k
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 27/30 · Untertitel 29/30 · Werbetext 166/170 · Schlüsselwörter 97/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2931/4000 · Neu in 1.0 221/4000
+Name 27/30 · Untertitel 29/30 · Werbetext 166/170 · Schlüsselwörter 97/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2956/4000 · Neu in 1.0 221/4000

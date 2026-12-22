@@ -48,7 +48,7 @@ struct PlateCalculatorSheet: View {
                         .accessibilityLabel(T("plates.a11y", result.plates.map { unit.label(Self.format($0)) }.joined(separator: ", ")))
 
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(T("plates.perside").uppercased())
+                        Text(T("plates.perside"))
                             .font(Brand.label())
                             .foregroundStyle(.secondary)
                         if result.plates.isEmpty {

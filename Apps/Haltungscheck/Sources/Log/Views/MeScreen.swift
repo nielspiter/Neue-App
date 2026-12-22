@@ -25,7 +25,6 @@ struct MeScreen: View {
     }
     @State private var sheet: Sheet?
     @State private var pendingCheck: Exercise??
-    @State private var exportURL: URL?
 
     private var goal: Int { WeeklyGoal.value(plan: planStore.plan, stored: storedGoal) }
 
@@ -48,7 +47,6 @@ struct MeScreen: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.me"))
-            .task(id: workouts.count) { exportURL = LogExport.writeCSV(workouts, custom: custom) }
             .navigationDestination(for: LiftRoute.self) { LiftDetailView(liftID: $0.id) }
             .sheet(item: $sheet, onDismiss: {
                 if let pending = pendingCheck {
@@ -87,22 +85,22 @@ struct MeScreen: View {
         let left = max(goal - done, 0)
         let streak = LogMath.weekStreak(workouts)
         return VStack(alignment: .leading, spacing: 12) {
-            // Hantel-Wochenziel (Grundstil Wettkampfscheibe, SOLL.md 7b): je Training eine Scheibe, dazu die Tafel-Zahl.
-            HStack(alignment: .center, spacing: 12) {
-                BarbellGoal(done: done, goal: goal)
-                    .frame(height: 58)
-                    .frame(maxWidth: 240)
-                VStack(alignment: .trailing, spacing: 0) {
+            HStack(alignment: .lastTextBaseline, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: "\(done)/\(goal)")
-                        .font(Brand.number(.title))
+                        .font(Brand.big(56))
                         .monospacedDigit()
+                        .foregroundStyle(Brand.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                    Text(T("me.goal.week").uppercased())
-                        .font(Brand.label())
+                    Text(T("me.goal.week"))
+                        .font(Brand.font(.subheadline))
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityHidden(true)
+                Spacer(minLength: 8)
+                BarbellGoal(done: done, goal: goal)
+                    .frame(width: 170, height: 52)
             }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
@@ -116,9 +114,9 @@ struct MeScreen: View {
                         }
                     } label: {
                         Image(systemName: "slider.horizontal.3")
-                            .font(.body.weight(.bold))
+                            .font(.body)
                             .foregroundStyle(Brand.accentText)
-                            .frame(minWidth: 36, minHeight: 32)
+                            .frame(minWidth: 44, minHeight: 44)
                     }
                     .accessibilityLabel(T("me.goal.change"))
                 }
@@ -126,15 +124,12 @@ struct MeScreen: View {
                     .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                SmallChip(text: streak == 1 ? T("streak.one") : T("streak.many", streak), systemImage: "flame.fill")
-                Text(T("me.total", workouts.count))
-                    .font(Brand.font(.caption, weight: .semibold))
+                Text((streak == 1 ? T("streak.one") : T("streak.many", streak)) + " · " + T("me.total", workouts.count))
+                    .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
     }
 
     private func goalText(left: Int) -> String {
@@ -164,7 +159,7 @@ struct MeScreen: View {
             }
             Divider().overlay(Brand.line)
             NavigationLink { CalendarScreen() } label: {
-                RegisterRow(title: T("me.calendar"), value: Date.now.formatted(.dateTime.month(.abbreviated)))
+                RegisterRow(title: T("me.calendar"), value: Date.now.formatted(.dateTime.month(.abbreviated).locale(AppLanguage.locale)))
             }
             Divider().overlay(Brand.line)
             Button { sheet = .faults } label: {
@@ -185,53 +180,23 @@ struct MeScreen: View {
 
     private var moreRows: some View {
         VStack(spacing: 0) {
-            Button { sheet = .techniqueProgress } label: { row(T("me.techprogress"), "chart.line.uptrend.xyaxis") }
-                .buttonStyle(.plain)
-            Divider().padding(.leading, 52)
-            NavigationLink { LanguageScreen() } label: { row(T("me.language"), "globe") }
-                .buttonStyle(.plain)
-            Divider().padding(.leading, 52)
+            Button { sheet = .techniqueProgress } label: { RegisterRow(title: T("me.techprogress"), value: "") }
+            Divider().overlay(Brand.line)
+            NavigationLink { BackupScreen() } label: { RegisterRow(title: T("backup.title"), value: "") }
+            Divider().overlay(Brand.line)
+            NavigationLink { LanguageScreen() } label: { RegisterRow(title: T("me.language"), value: "") }
+            Divider().overlay(Brand.line)
             unitRow
-            if let exportURL {
-                Divider().padding(.leading, 52)
-                ShareLink(item: exportURL) { row(T("me.export"), "tablecells") }
-                    .buttonStyle(.plain)
-            }
         }
+        .buttonStyle(.plain)
         .cardSurface()
-    }
-
-    private func row(_ title: String, _ symbol: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.body.weight(.bold))
-                .foregroundStyle(Brand.accentText)
-                .frame(width: 28)
-            Text(title)
-                .font(Brand.font(.body))
-                .foregroundStyle(.primary)
-                .multilineTextAlignment(.leading)
-            Spacer(minLength: 4)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
-        }
-        .padding(.horizontal, 12)
-        .frame(minHeight: 50)
-        .contentShape(Rectangle())
     }
 
     /// „Einheit: kg / lb“ mit zwei Feldern zum Antippen; wirkt sofort auf alle Gewichte (gespeichert bleibt kg).
     private var unitRow: some View {
         HStack(spacing: 12) {
-            Image(systemName: "scalemass")
-                .font(.body.weight(.bold))
-                .foregroundStyle(Brand.accentText)
-                .frame(width: 28)
-                .accessibilityHidden(true)
             Text(T("me.unit"))
-                .font(Brand.font(.body))
+                .font(Brand.font(.body, weight: .medium))
                 .foregroundStyle(.primary)
             Spacer(minLength: 4)
             Picker(T("me.unit"), selection: $unitRaw) {
@@ -242,8 +207,8 @@ struct MeScreen: View {
             .pickerStyle(.segmented)
             .frame(width: 120)
         }
-        .padding(.horizontal, 12)
-        .frame(minHeight: 50)
+        .padding(.horizontal, 16)
+        .frame(minHeight: 52)
     }
 
     /// Kleine Abo-Zeile am Ende statt eines auffälligen Kastens.
@@ -252,7 +217,6 @@ struct MeScreen: View {
             core.isPaywallPresented = true
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: "sparkles").foregroundStyle(Brand.accentText)
                 Text(Features.aiPhotoCheck ? T("me.plus.line") : T("me.plus.line.diary"))
                     .font(Brand.font(.footnote, weight: .semibold))
                     .foregroundStyle(.secondary)
@@ -276,7 +240,7 @@ struct RegisterRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(title)
-                .font(Brand.font(.body, weight: .semibold))
+                .font(Brand.font(.body, weight: .medium))
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
@@ -292,40 +256,6 @@ struct RegisterRow: View {
         }
         .padding(.horizontal, 16)
         .frame(minHeight: 52)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Kachel im Raster „Ich“: Symbol in heller Akzent-Fläche, Name, kleine Zahl.
-struct MeTile: View {
-    @Environment(\.theme) private var theme
-    let title: String
-    let symbol: String
-    let detail: String
-    var highlighted = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: symbol)
-                .font(.headline.weight(.bold))
-                .foregroundStyle(Brand.accentText)
-                .frame(width: 36, height: 36)
-                .background(theme.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            Text(title)
-                .font(Brand.font(.subheadline, weight: .bold))
-                .foregroundStyle(.primary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-            Text(detail)
-                .font(Brand.font(.caption, weight: highlighted ? .bold : .regular))
-                .foregroundStyle(highlighted ? Brand.accentText : Color.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
-        .cardSurface()
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -547,15 +477,15 @@ struct RecordsCard: View {
 
     private func recordRow(_ liftID: String, kg: Double, date: Date?) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: "trophy.fill")
-                .foregroundStyle(Brand.accentText)
+            Image(systemName: "trophy")
+                .foregroundStyle(Brand.record)
                 .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(LiftLibrary.lift(liftID, custom: custom).name)
                     .font(Brand.font(.subheadline, weight: .semibold))
                     .foregroundStyle(.primary)
                 if let date {
-                    Text(date.formatted(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
+                    Text(date.text(date: .abbreviated, time: .omitted)).font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 4)
@@ -577,6 +507,7 @@ struct LiftsListScreen: View {
     @Query(sort: \CustomLift.created) private var custom: [CustomLift]
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @State private var search = ""
+    @State private var deleting: CustomLift?
 
     var body: some View {
         let used = Set(workouts.flatMap { $0.entries.map(\.liftID) })
@@ -595,16 +526,27 @@ struct LiftsListScreen: View {
                 }
                 .swipeActions {
                     if lift.isCustom, let own = custom.first(where: { $0.liftID == lift.id }) {
-                        Button(T("routine.delete"), role: .destructive) {
-                            context.delete(own)
-                            try? context.save()
-                        }
+                        Button(T("routine.delete")) { deleting = own }.tint(.red)
                     }
                 }
             }
         }
         .searchable(text: $search, prompt: T("picker.search"))
         .navigationTitle(T("me.lifts"))
+        .confirmationDialog(T("routine.delete.q", deleting?.name ?? ""), isPresented: Binding(
+            get: { deleting != nil }, set: { if !$0 { deleting = nil } }
+        ), titleVisibility: .visible) {
+            Button(T("routine.delete"), role: .destructive) {
+                if let deleting {
+                    context.delete(deleting)
+                    try? context.save()
+                }
+                deleting = nil
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("lift.delete.msg"))
+        }
     }
 }
 
@@ -624,7 +566,7 @@ struct CalendarScreen: View {
                     Button { shift(-1) } label: { Image(systemName: "chevron.left") }
                         .accessibilityLabel(T("calendar.prev"))
                     Spacer()
-                    Text(month.formatted(.dateTime.month(.wide).year())).font(Brand.heading(.title3))
+                    Text(month.formatted(.dateTime.month(.wide).year().locale(AppLanguage.locale))).font(Brand.heading(.title3))
                     Spacer()
                     Button { shift(1) } label: { Image(systemName: "chevron.right") }
                         .accessibilityLabel(T("calendar.next"))
@@ -657,7 +599,8 @@ struct MonthGrid: View {
         let days = calendar.range(of: .day, in: .month, for: month)?.count ?? 30
         let weekday = calendar.component(.weekday, from: month)
         let leading = (weekday - calendar.firstWeekday + 7) % 7
-        let symbols = Array(calendar.veryShortStandaloneWeekdaySymbols[(calendar.firstWeekday - 1)...] + calendar.veryShortStandaloneWeekdaySymbols[..<(calendar.firstWeekday - 1)])
+        let names = AppLanguage.calendar.veryShortStandaloneWeekdaySymbols
+        let symbols = Array(names[(calendar.firstWeekday - 1)...]) + Array(names[..<(calendar.firstWeekday - 1)])
         let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
         LazyVGrid(columns: columns, spacing: 6) {
             ForEach(Array(symbols.enumerated()), id: \.offset) { _, symbol in
@@ -674,7 +617,7 @@ struct MonthGrid: View {
                         .foregroundStyle(trained ? theme.onAccent : Color.primary)
                         .frame(maxWidth: .infinity, minHeight: 32)
                         .background(trained ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.clear), in: Circle())
-                        .accessibilityLabel(date.formatted(date: .long, time: .omitted) + (trained ? ", " + T("streak.day.yes") : ""))
+                        .accessibilityLabel(date.text(date: .long, time: .omitted) + (trained ? ", " + T("streak.day.yes") : ""))
                 }
             }
         }
@@ -742,7 +685,7 @@ struct MeasuresScreen: View {
                 .accessibilityLabel(T("measures.chart.a11y", item.title))
             }
             ForEach(entries) { m in
-                LabeledContent(m.date.formatted(date: .abbreviated, time: .omitted), value: item.format(m.weightKg, unit: unit))
+                LabeledContent(m.date.text(date: .abbreviated, time: .omitted), value: item.format(m.weightKg, unit: unit))
             }
             .onDelete { offsets in
                 for index in offsets where index < entries.count { context.delete(entries[index]) }
