@@ -6,7 +6,7 @@
 2d-abholung-bearbeiten -shotStage 2 -seedDemo YES -startTab shipments -shotDetail pickup
 3-abholen -shotStage 2 -seedDemo YES -startTab pickup
 4-retouren -shotStage 2 -seedDemo YES -startTab returns
-4b-neue-retoure -shotStage 2 -seedDemo YES -startTab returns -shotReturn YES
+4b-neue-retoure -shotStage 2 -startTab returns -shotReturn YES
 5-hinzufuegen -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES
 5b-nummer-erkannt -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES -shotNumber 1Z999AA10123456784
 5c-nummer-mehrdeutig -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES -shotNumber 01234567890123

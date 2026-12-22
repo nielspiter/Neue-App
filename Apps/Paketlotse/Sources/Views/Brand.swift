@@ -96,7 +96,7 @@ struct ArrivalBand: View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(Array(days.enumerated()), id: \.offset) { i, day in
                 let list = Self.items(shipments, on: day, calendar: calendar)
-                Button { if let first = list.first { onTap(first) } } label: { column(day, today: i == 0, count: list.count) }
+                Button { if let first = list.first { onTap(first) } } label: { DayColumn(day: day, today: i == 0, count: list.count) }
                     .buttonStyle(.plain)
                     .disabled(list.isEmpty)
                     .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)))
@@ -108,12 +108,20 @@ struct ArrivalBand: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
-    private func column(_ day: Date, today: Bool, count: Int) -> some View {
+    private struct DayColumn: View {
+        let day: Date
+        let today: Bool
+        let count: Int
+        // Wächst mit, aber nur bis zur Obergrenze des Streifens (`Typo` kennt diese Grenze nicht).
+        @ScaledMetric(relativeTo: .caption) private var small: CGFloat = 13
+        @ScaledMetric(relativeTo: .headline) private var number: CGFloat = 17
+
+        var body: some View {
         VStack(spacing: 3) {
             Text(day.formatted(.dateTime.weekday(.short).locale(AppLang.locale)))
-                .font(Typo.text(13, .regular, .caption)).foregroundStyle(today ? Palette.accent : Palette.muted)
+                .font(.system(size: small)).foregroundStyle(today ? Palette.accent : Palette.muted)
             Text(day.formatted(.dateTime.day().locale(AppLang.locale)).filter(\.isNumber))
-                .font(Typo.value(17, .headline)).foregroundStyle(today ? Palette.accent : Palette.ink)
+                .font(.system(size: number, weight: .semibold, design: .rounded)).foregroundStyle(today ? Palette.accent : Palette.ink)
             HStack(spacing: 3) {
                 ForEach(0..<min(count, 3), id: \.self) { _ in
                     RoundedRectangle(cornerRadius: 3, style: .continuous).fill(today ? Palette.accent : Palette.later).frame(width: 12, height: 12)
@@ -124,6 +132,7 @@ struct ArrivalBand: View {
         .lineLimit(1)
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
+        }
     }
 }
 
@@ -211,7 +220,7 @@ struct RouteStations: View {
                     }
                     .frame(height: 14)
                     // Nur die aktuelle Station beschriftet (Blindtest „Leicht“ Nr. 1: lange Wörter in 8 Sprachen).
-                    Text(i == n - 1 ? T(keys[i]) : " ").font(Typo.text(12, .semibold, .caption)).foregroundStyle(Palette.accent)
+                    Text(i == n - 1 ? (status == .pickupReady ? T(status.titleKey) : T(keys[i])) : " ").font(Typo.text(12, .semibold, .caption)).foregroundStyle(Palette.accent)
                         .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity)

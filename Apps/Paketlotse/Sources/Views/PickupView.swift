@@ -80,7 +80,10 @@ extension Shipment {
     var placeLine: String {
         let place = T(pickupPlace.titleKey), address = pickupAddress.trimmingCharacters(in: .whitespaces)
         if address.isEmpty { return place }
-        return address.localizedCaseInsensitiveContains(place) ? address : place + " · " + address
+        // „Packstation 127“ nennt den Ort schon, auch wenn die App ihn anders übersetzt („Packstation (paczkomat)“).
+        let named = address.localizedCaseInsensitiveContains(place)
+            || (pickupPlace == .packstation && address.localizedCaseInsensitiveContains("Packstation"))
+        return named ? address : place + " · " + address
     }
 
     /// „Noch 6 Tage · bis Mo., 28. Dez.“

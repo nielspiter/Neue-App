@@ -11,8 +11,10 @@ struct KassenStil {
     static let app = KassenStil(
         grund: Palette.paper, tinte: Palette.ink, leise: Palette.muted, linie: Palette.line, akzent: Palette.accent,
         aufAkzent: Palette.onAccent, auswahl: Palette.paper, radius: Palette.radius, knopfRadius: 28,
-        titelGross: Typo.head(32), titel: Typo.head(28, .title), text: Typo.text(17), textStark: Typo.text(17, .semibold),
-        klein: Typo.text(13, .regular, .footnote), preis: Typo.value(18, .headline)
+        // Textstile statt `Typo`: Nur sie beachten die Obergrenze (`dynamicTypeSize`) der festen Fußzeilen.
+        titelGross: .system(.largeTitle, weight: .semibold), titel: .system(.title, weight: .semibold), text: .system(.body),
+        textStark: .system(.body, weight: .semibold), klein: .system(.footnote),
+        preis: .system(.headline, design: .rounded).monospacedDigit()
     )
 }
 

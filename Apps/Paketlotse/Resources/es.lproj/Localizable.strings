@@ -161,7 +161,7 @@
 "status.attempted" = "Intento de entrega";
 "status.delayed" = "Retrasado";
 "detail.markReceived" = "Marcar como recibido";
-"detail.expected.today" = "Previsto hoy";
+"detail.expected.today" = "Hoy";
 "detail.expected.unknown" = "Fecha desconocida";
 "detail.source.carrier" = "Según %@ · consultado %@";
 "detail.source.user" = "Introducido por ti · %@";

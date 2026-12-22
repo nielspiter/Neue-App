@@ -161,7 +161,7 @@
 "status.attempted" = "Próba doręczenia";
 "status.delayed" = "Opóźniona";
 "detail.markReceived" = "Oznacz jako odebraną";
-"detail.expected.today" = "Oczekiwana dziś";
+"detail.expected.today" = "Dziś";
 "detail.expected.unknown" = "Termin nieznany";
 "detail.source.carrier" = "Według %@ · sprawdzono %@";
 "detail.source.user" = "Wpisane przez ciebie · %@";

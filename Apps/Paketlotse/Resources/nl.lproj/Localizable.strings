@@ -161,7 +161,7 @@
 "status.attempted" = "Bezorgpoging";
 "status.delayed" = "Vertraagd";
 "detail.markReceived" = "Markeren als ontvangen";
-"detail.expected.today" = "Vandaag verwacht";
+"detail.expected.today" = "Vandaag";
 "detail.expected.unknown" = "Datum onbekend";
 "detail.source.carrier" = "Volgens %@ · opgevraagd %@";
 "detail.source.user" = "Door jou ingevoerd · %@";

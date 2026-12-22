@@ -96,6 +96,8 @@ struct ShipmentDetailView: View {
                 Button(T("action.delete"), role: .destructive) { confirmDelete = true }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Palette.card)
         .navigationTitle(shipment.displayTitle)
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {

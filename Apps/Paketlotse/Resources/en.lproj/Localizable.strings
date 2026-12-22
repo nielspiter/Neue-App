@@ -161,7 +161,7 @@
 "status.attempted" = "Delivery attempted";
 "status.delayed" = "Delayed";
 "detail.markReceived" = "Mark as received";
-"detail.expected.today" = "Expected today";
+"detail.expected.today" = "Today";
 "detail.expected.unknown" = "Date unknown";
 "detail.source.carrier" = "According to %@ · checked %@";
 "detail.source.user" = "Entered by you · %@";

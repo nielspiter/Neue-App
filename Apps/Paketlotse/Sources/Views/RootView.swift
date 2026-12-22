@@ -95,7 +95,7 @@ struct RootView: View {
                     .frame(height: 24)
                     .overlay(alignment: .topTrailing) {
                         if badge > 0 {
-                            Text("\(badge)").font(.caption2.bold()).foregroundStyle(Palette.onAccent)
+                            Text("\(badge)").font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.onAccent)
                                 .padding(.horizontal, 5).padding(.vertical, 1)
                                 .background(Palette.accent, in: Capsule())
                                 .offset(x: 10, y: -6)
@@ -147,9 +147,13 @@ struct RootView: View {
     private func start() {
         let defaults = UserDefaults.standard
         if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
-        if defaults.bool(forKey: "seedDemo"), !Self.didSeed {
+        // Nur mit den Startargumenten der Bildschirmfotos: jedes Foto beginnt leer, Beispiele stehen so in der gezeigten Sprache.
+        if defaults.object(forKey: "shotStage") != nil, !Self.didSeed {
             Self.didSeed = true
-            DemoData.seed(into: context)
+            try? context.delete(model: Shipment.self)
+            try? context.delete(model: ReturnCase.self)
+            try? context.save()
+            if defaults.bool(forKey: "seedDemo") { DemoData.seed(into: context) }
         }
         if core.wantsImmediateScan { openAdd() }
         // Nur für Bildschirmfotos (`-shotAdd YES`): Hinzufügen sofort öffnen.
