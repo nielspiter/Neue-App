@@ -113,10 +113,9 @@ struct FlightsView: View {
                         gate(f)
                     }
                 }
-                Text(countdown(f, now: tick.date) + " · " + dayWord(f.departure) + " · " + (f.originAirport?.city ?? f.origin))
+                Text(whenAndWhere(f, now: tick.date))
                     .font(Typo.text(15)).foregroundStyle(Palette.muted)
-                RunwayLine(progress: f.departure > tick.date ? RunwayLine.untilDeparture(f.departure, now: tick.date)
-                           : RunwayLine.enRoute(departure: f.departure, arrival: f.arrival, now: tick.date))
+                RunwayLine(progress: progress(f, now: tick.date))
                     .padding(.top, 4)
             }
         }
@@ -149,6 +148,17 @@ struct FlightsView: View {
             }
             .accessibilityElement(children: .combine)
         }
+    }
+
+    /// „in 21 Std. · Morgen · Wien“.
+    private func whenAndWhere(_ f: Flight, now: Date) -> String {
+        let place: String = f.originAirport?.city ?? f.origin
+        return [countdown(f, now: now), dayWord(f.departure), place].joined(separator: " · ")
+    }
+
+    private func progress(_ f: Flight, now: Date) -> Double {
+        if f.departure > now { return RunwayLine.untilDeparture(f.departure, now: now) }
+        return RunwayLine.enRoute(departure: f.departure, arrival: f.arrival, now: now)
     }
 
     /// „in 21 Std.“; nach der eingetragenen Abflugzeit „laut Plan unterwegs“ (die App weiß es nicht besser).
