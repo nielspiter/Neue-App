@@ -70,7 +70,7 @@ struct RightsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(f.displayNumber) \(f.originAirport?.city ?? f.origin) → \(f.destinationAirport?.city ?? f.destination)")
                     .font(Typo.text(15, .bold, .headline)).lineLimit(2)
-                Text(f.scheduledDeparture.shortDay + " · " + summary(f) + (r.amount > 0 ? " · " + Double(r.amount).money() : ""))
+                Text(f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone) + " · " + summary(f) + (r.amount > 0 ? " · " + Double(r.amount).money() : ""))
                     .font(Typo.mono(12, .caption)).foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
@@ -80,6 +80,10 @@ struct RightsView: View {
                 OutlineTag(text: T("rights.notClaimed"), color: Palette.signal)
             } else if r.verdict == .needsAirline {
                 OutlineTag(text: T("rights.airlineAsk"), color: Palette.signal)
+            } else if r.verdict == .needsReroute {
+                OutlineTag(text: T("rights.rerouteAsk"), color: Palette.signal)
+            } else if r.verdict == .ukRules {
+                OutlineTag(text: T("rights.ukTag"))
             } else {
                 Text(T("rights.noClaim")).font(Typo.mono(11, .caption)).foregroundStyle(Palette.muted)
             }
@@ -109,25 +113,25 @@ struct RightsDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    FieldLabel(text: "\(flight.displayNumber) · \(flight.origin) → \(flight.destination) · \(flight.scheduledDeparture.shortDay)")
+                    FieldLabel(text: "\(flight.displayNumber) · \(flight.origin) → \(flight.destination) · \(flight.scheduledDeparture.shortDay(in: flight.originAirport?.timeZone))")
                     Spacer()
                     if flight.isSample { SampleTag() }
                 }
                 .padding(.top, 4)
                 PageTitle(text: T(headlineKey(r.verdict)), size: 28)
                 HStack(alignment: .bottom, spacing: 12) {
-                    if r.verdict != .needsAirline {
+                    if r.verdict.showsAmount {
                         Text(Double(r.amount).money()).font(Typo.light(64)).foregroundStyle(r.amount > 0 ? Palette.signal : Palette.ink)
                             .lineLimit(1).minimumScaleFactor(0.5)
                     }
-                    Stamp(text: "EU 261").padding(.bottom, 10)
+                    if r.verdict != .ukRules { Stamp(text: "EU 261").padding(.bottom, 10) }
                 }
                 if r.amount > 0 {
                     Text(T("rights.perPerson") + (r.reduced ? " · " + T("rights.reduced", Double(r.tier).money()) : ""))
                         .font(Typo.text(13)).foregroundStyle(Palette.muted)
                 }
                 // Kennt die App das Kürzel nicht, entscheidet der Sitz der Airline: fragen statt „kein Anspruch“.
-                if r.verdict == .needsAirline || (flight.airlineInEU != nil && flight.airline == nil) {
+                if flight.airline == nil, r.verdict == .needsAirline || flight.airlineInEU != nil {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(T("rights.airlineQuestion", flight.airlineCode)).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
                         Picker(T("rights.airlineQuestion", flight.airlineCode), selection: $flight.airlineInEU) {
@@ -141,6 +145,29 @@ struct RightsDetailView: View {
                     .padding(12)
                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .padding(.top, 10)
+                }
+                // Der Ersatzflug kam bald an: Ob es Geld gibt, hängt daran, wie viel früher er abflog (Art. 5 Abs. 1 c).
+                if Eu261.asksForReroute(flight.rightsInput) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("rights.rerouteQuestion")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
+                        Picker(T("rights.rerouteQuestion"), selection: $flight.rerouteEarlierMinutes) {
+                            Text(T("answer.open")).tag(Int?.none)
+                            Text(T("reroute.same")).tag(Int?.some(0))
+                            Text(T("reroute.hour1")).tag(Int?.some(60))
+                            Text(T("reroute.hour2")).tag(Int?.some(120))
+                            Text(T("reroute.more")).tag(Int?.some(180))
+                        }
+                        .pickerStyle(.menu)
+                        .accessibilityIdentifier("rerouteDeparture")
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.top, 10)
+                }
+                if r.verdict == .ukRules {
+                    Text(T("rights.ukText")).font(Typo.text(15)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 // Verbesserung Astra Runde 2: offene Ursache direkt unter dem Betrag, nicht erst in der Liste.
                 if case .depends = r.verdict {
@@ -159,7 +186,7 @@ struct RightsDetailView: View {
                     TableRow(strong: i == 0) {
                         Text(checkText(c)).font(Typo.text(15)).foregroundStyle(Palette.ink)
                         Spacer()
-                        if c.key == "rights.check.cause", c.passed == nil {
+                        if ["rights.check.cause", "rights.check.rerouteDeparture"].contains(c.key), c.passed == nil {
                             OutlineTag(text: T("rights.ask"), color: Palette.signal)
                         } else {
                             Text(checkValue(c)).font(Typo.mono(14))
@@ -200,6 +227,8 @@ struct RightsDetailView: View {
         case .depends: return "rights.head.depends"
         case .none: return "rights.head.none"
         case .needsAirline: return "rights.head.airline"
+        case .needsReroute: return "rights.head.reroute"
+        case .ukRules: return "rights.head.uk"
         case .unknown: return "rights.head.unknown"
         }
     }
@@ -207,7 +236,7 @@ struct RightsDetailView: View {
     private func checkText(_ c: Eu261.Check) -> String {
         switch c.key {
         case "rights.check.distance": return T(c.key, Int(c.value) ?? 0)
-        case "rights.check.delay", "rights.check.reroute": return T(c.key, c.value)
+        case "rights.check.delay", "rights.check.reroute", "rights.check.rerouteDeparture": return T(c.key, c.value)
         case "rights.check.notice": return T(c.key, Int(c.value) ?? 0)
         default: return T(c.key)
         }
@@ -230,7 +259,7 @@ struct RightsDetailView: View {
         case .deniedBoarding: what = T("letter.denied")
         default: what = T("letter.delayed", max(0, flight.arrivalDelayMinutes).hoursMinutes)
         }
-        return T("letter.body", airline, flight.displayNumber, flight.scheduledDeparture.shortDay,
+        return T("letter.body", airline, flight.displayNumber, flight.scheduledDeparture.fullDay(in: flight.originAirport?.timeZone),
                  flight.originAirport?.city ?? flight.origin, flight.destinationAirport?.city ?? flight.destination,
                  what, Double(r.amount).money(), flight.bookingCode.ifEmpty("—"))
     }

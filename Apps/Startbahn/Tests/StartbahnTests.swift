@@ -68,10 +68,38 @@ final class Eu261Tests: XCTestCase {
     func testCancellation() {
         XCTAssertEqual(Eu261.evaluate(input("ZRH", "VIE", "LX", .cancellation, late: nil, notice: 2)).verdict, .likely(amount: 250))
         XCTAssertEqual(Eu261.evaluate(input("ZRH", "VIE", "LX", .cancellation, late: nil, notice: 14)).verdict, .none)
-        // Ersatzflug kommt ≤ 2 h später an (bis 1.500 km): Hälfte.
-        let r = Eu261.evaluate(input("ZRH", "VIE", "LX", .cancellation, late: 90, notice: 3))
-        XCTAssertEqual(r.verdict, .likely(amount: 125))
-        XCTAssertTrue(r.reduced)
+        // Ersatzflug 90 min später am Ziel, 3 Tage vorher mitgeteilt: Ohne den Abflug des Ersatzflugs steht nichts fest.
+        var i = input("ZRH", "VIE", "LX", .cancellation, late: 90, notice: 3)
+        XCTAssertEqual(Eu261.evaluate(i).verdict, .needsReroute)
+        XCTAssertEqual(Eu261.evaluate(i).amount, 0)
+        i.rerouteEarlierMinutes = 0
+        XCTAssertEqual(Eu261.evaluate(i).verdict, .none)
+        i.rerouteEarlierMinutes = 60
+        XCTAssertEqual(Eu261.evaluate(i).verdict, .none)
+        // 2 h früher ab: Anspruch, wegen der kleinen Verspätung halbiert.
+        i.rerouteEarlierMinutes = 120
+        XCTAssertEqual(Eu261.evaluate(i).verdict, .likely(amount: 125))
+        XCTAssertTrue(Eu261.evaluate(i).reduced)
+        // 7 bis 13 Tage vorher gelten 2 h früher und 4 h später.
+        var w = input("ZRH", "VIE", "LX", .cancellation, late: 180, notice: 10)
+        XCTAssertEqual(Eu261.evaluate(w).verdict, .needsReroute)
+        w.rerouteEarlierMinutes = 120
+        XCTAssertEqual(Eu261.evaluate(w).verdict, .none)
+        w.rerouteEarlierMinutes = 180
+        XCTAssertEqual(Eu261.evaluate(w).verdict, .likely(amount: 250))
+        // Ab der Grenze braucht es die Frage nicht.
+        XCTAssertEqual(Eu261.evaluate(input("ZRH", "VIE", "LX", .cancellation, late: 120, notice: 3)).verdict, .likely(amount: 125))
+    }
+
+    /// N6: Abflug in Großbritannien ist nicht „kein Anspruch“, sondern eine andere Regelung.
+    func testBritishFlightsPointToUKRules() {
+        XCTAssertEqual(Eu261.evaluate(input("LHR", "JFK", "BA", late: 300)).verdict, .ukRules)
+        XCTAssertEqual(Eu261.evaluate(input("LHR", "VIE", "BA", late: 300)).verdict, .ukRules)
+        XCTAssertEqual(Eu261.evaluate(input("JFK", "LHR", "BA", late: 300)).verdict, .ukRules)
+        XCTAssertEqual(Eu261.evaluate(input("LHR", "JFK", "BA", late: 60)).verdict, .none)
+        XCTAssertEqual(Eu261.evaluate(input("JFK", "LHR", "UA", late: 300)).verdict, .none)
+        // Mit einer EU-Airline in die EU gilt weiter EU-Recht.
+        XCTAssertEqual(Eu261.evaluate(input("LHR", "VIE", "OS", late: 300)).verdict, .likely(amount: 250))
     }
 
     func testCauseAndDeniedBoarding() {

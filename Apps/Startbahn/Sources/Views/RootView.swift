@@ -32,7 +32,8 @@ struct RootView: View {
         .reviewPrompt(core: core, isBusy: nav.tab == .add)
         .onAppear(perform: start)
         .onChange(of: core.wantsImmediateScan) { _, want in if want { core.wantsImmediateScan = false; nav.tab = .add } }
-        .onChange(of: flights.map { "\($0.uuid)\($0.departure.timeIntervalSince1970)\($0.statusRaw)" }) { _, _ in replan() }
+        // Was in den Mitteilungen steht, entscheidet: Auch ein neues Gate, eine andere Nummer oder Strecke plant neu.
+        .onChange(of: ReminderPlanner.plans(flights: flights)) { _, _ in replan() }
         .onChange(of: core.purchases.hasAccess) { _, _ in replan() }
     }
 
@@ -59,7 +60,8 @@ struct RootView: View {
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: symbol).font(.system(size: 19, weight: on ? .semibold : .regular)).frame(height: 24)
-                Text(T(key)).font(Typo.text(10.5, .semibold, .caption2)).lineLimit(1).minimumScaleFactor(0.7)
+                // Feste Größe wie in Apples Leisten; langes Drücken zeigt den Reiter groß.
+                Text(T(key)).font(.custom("Onest-SemiBold", fixedSize: 11)).lineLimit(1)
             }
             .foregroundStyle(on ? Palette.accent : Palette.muted)
             .frame(maxWidth: .infinity, minHeight: 50)
@@ -67,6 +69,7 @@ struct RootView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T(key))
+        .accessibilityShowsLargeContentViewer { Label(T(key), systemImage: symbol) }
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityIdentifier("tab." + tab.rawValue)
     }

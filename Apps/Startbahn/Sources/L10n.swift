@@ -63,9 +63,24 @@ extension Double {
 }
 
 extension Date {
-    /// Kurzes Datum in der gewählten Sprache, z. B. „Mo., 14. Dez.“.
-    var shortDay: String {
-        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale))
+    /// Kurzes Datum in der gewählten Sprache, z. B. „Mo., 14. Dez.“, am Ort des Flughafens (nicht am Ort des iPhones):
+    /// Abflug New York 14.12. 18:40 bleibt der 14.12., auch wenn es in Wien schon der 15. ist.
+    func shortDay(in tz: TimeZone?) -> String { day(.dateTime.weekday(.abbreviated).day().month(.abbreviated), in: tz) }
+
+    /// Mit Jahr, für das Schreiben an die Airline.
+    func fullDay(in tz: TimeZone?) -> String { day(.dateTime.day().month(.wide).year(), in: tz) }
+
+    func day(_ style: Date.FormatStyle, in tz: TimeZone?) -> String {
+        var s = style.locale(AppLang.locale)
+        s.timeZone = tz ?? .current
+        return formatted(s)
+    }
+
+    /// Ganze Kalendertage bis zu diesem Zeitpunkt, gezählt in der Zeitzone des Flughafens.
+    func daysAhead(of now: Date, in tz: TimeZone?) -> Int {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = tz ?? .current
+        return cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: self)).day ?? 0
     }
 
     var dayAndTime: String {
@@ -79,14 +94,11 @@ extension Int {
 }
 
 extension Date {
-    /// Restzeit, z. B. „in 21 Std.“ / „in 21 hr.“.
-    func until(from now: Date) -> String {
-        let f = RelativeDateTimeFormatter()
-        f.locale = AppLang.locale
-        f.unitsStyle = .short
-        // Bis zwei Tage vorher in Stunden: „in 27 Std.“ sagt mehr als „in 1 Tag“.
-        let hours = Int(timeIntervalSince(now) / 3600)
-        if (1..<48).contains(hours) { return f.localizedString(from: DateComponents(hour: hours)) }
-        return f.localizedString(for: self, relativeTo: now)
+    /// Restzeit bis zum Abflug: unter 24 Stunden „noch 21 h 09 min“, sonst „morgen“ oder „in 3 Tagen“.
+    func countdown(from now: Date, in tz: TimeZone?) -> String {
+        let minutes = Int((timeIntervalSince(now) / 60).rounded(.up))
+        if minutes <= 24 * 60 { return T("time.left", max(0, minutes).hoursMinutes) }
+        let days = daysAhead(of: now, in: tz)
+        return days <= 1 ? T("day.tomorrow.low") : T("time.inDays", days)
     }
 }

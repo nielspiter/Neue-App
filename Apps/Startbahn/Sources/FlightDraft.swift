@@ -100,6 +100,8 @@ struct FlightDraft: Identifiable {
     /// Änderungen in einen gespeicherten Flug übernehmen.
     func apply(to flight: Flight) {
         guard let new = self.flight() else { return }
+        // Andere Airline: Eine frühere Antwort zu ihrem Sitz gilt nicht mehr.
+        if new.airlineCode != flight.airlineCode { flight.airlineInEU = nil }
         flight.number = new.number
         flight.origin = new.origin
         flight.destination = new.destination

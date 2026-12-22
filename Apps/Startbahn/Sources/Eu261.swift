@@ -10,6 +10,9 @@ import Foundation
 /// - Art. 7(2): Kürzung um 50 %, wenn die Ersatzbeförderung höchstens 2 h / 3 h / 4 h später ankommt (je Entfernungsstufe);
 ///   bei Verspätung über 3.500 km entsprechend 50 % bei 3 bis unter 4 h (EuGH Sturgeon Rn. 63).
 /// - Art. 5(1)(c): keine Entschädigung bei Annullierung, die ≥ 14 Tage vorher mitgeteilt wurde.
+/// - Art. 5(1)(c)(ii)/(iii): auch keine bei 7 bis 13 Tagen Vorlauf, wenn der Ersatzflug höchstens 2 h früher abfliegt und weniger
+///   als 4 h später ankommt; unter 7 Tagen bei höchstens 1 h früher und weniger als 2 h später.
+/// - Großbritannien hat seit dem Austritt eine eigene, fast gleiche Regelung (UK 261): dafür nur ein Hinweis, kein Betrag.
 /// - Art. 5(3): keine Entschädigung bei außergewöhnlichen Umständen (Unwetter, Fluglotsenstreik, Sicherheitsrisiko).
 /// - Frist (Deutschland): 3 Jahre ab Ende des Jahres des Flugs (§§ 195, 199 BGB).
 enum Eu261 {
@@ -37,6 +40,8 @@ enum Eu261 {
         var arrivalDelayMinutes: Int?
         /// Wie viele Tage vor dem Abflug die Annullierung mitgeteilt wurde.
         var cancellationNoticeDays: Int?
+        /// Wie viele Minuten der Ersatzflug früher abflog als geplant (0 = gleich oder später); `nil` = nicht bekannt.
+        var rerouteEarlierMinutes: Int?
         var cause: Cause = .unknown
         var flightDate: Date
         /// Sitz der Airline in der EU/EWR/Schweiz, wie ihn der Nutzer angegeben hat; `nil` = nicht angegeben.
@@ -52,8 +57,20 @@ enum Eu261 {
         case none
         /// Hängt am Sitz der Airline, und den kennt die App nicht: nachfragen statt „kein Anspruch“.
         case needsAirline
+        /// Annullierung mit bald angekommenem Ersatzflug: hängt an dessen Abflug, also erst fragen.
+        case needsReroute
+        /// EU-Recht gilt nicht, aber die britische Regelung kann gelten.
+        case ukRules
         /// Nicht zu prüfen (Flughafen unbekannt).
         case unknown
+
+        /// Steht ein Betrag (auch 0 €) fest? Bei offenen Fragen wird keiner gezeigt.
+        var showsAmount: Bool {
+            switch self {
+            case .likely, .depends, .none: return true
+            case .needsAirline, .needsReroute, .ukRules, .unknown: return false
+            }
+        }
     }
 
     /// Ein Prüfpunkt mit Text-Schlüssel und Ergebnis (für „Warum“).
@@ -75,7 +92,7 @@ enum Eu261 {
         var amount: Int {
             switch verdict {
             case .likely(let a), .depends(let a): return a
-            case .none, .unknown, .needsAirline: return 0
+            case .none, .unknown, .needsAirline, .needsReroute, .ukRules: return 0
             }
         }
     }
@@ -98,7 +115,27 @@ enum Eu261 {
     static func applies(from: Airport, to: Airport, airlineCode: String, airlineInEU: Bool? = nil) -> Bool? {
         if from.inEU261Area { return true }
         guard to.inEU261Area else { return false }
-        return airlineInEU ?? Airlines.find(airlineCode)?.euCarrier
+        // Die Tabelle weiß es sicher; die Antwort des Nutzers zählt nur für unbekannte Kürzel.
+        return Airlines.find(airlineCode)?.euCarrier ?? airlineInEU
+    }
+
+    /// Britische Airlines für die Frage, ob UK 261 gelten kann.
+    static let ukCarriers: Set<String> = ["BA", "VS", "LS", "BY", "W9", "RK", "LM"]
+
+    /// Kann die britische Regelung gelten? Abflug dort (jede Airline), oder Ankunft dort mit britischer oder EU-Airline.
+    static func ukMayApply(from: Airport, to: Airport, airlineCode: String) -> Bool {
+        if from.country == "GB" { return true }
+        return to.country == "GB" && (ukCarriers.contains(airlineCode.uppercased()) || Airlines.find(airlineCode)?.euCarrier == true)
+    }
+
+    /// Grenzen nach Art. 5(1)(c): Vorlauf unter 7 Tagen oder 7 bis 13 Tage.
+    static func rerouteLimits(noticeDays: Int) -> (earlier: Int, late: Int) { noticeDays < 7 ? (60, 120) : (120, 240) }
+
+    /// Muss nach dem Abflug des Ersatzflugs gefragt werden? Nur wenn er früh genug ankam, dass die Antwort entscheidet.
+    static func asksForReroute(_ input: Input) -> Bool {
+        guard input.disruption == .cancellation, let late = input.arrivalDelayMinutes else { return false }
+        let notice = input.cancellationNoticeDays ?? 0
+        return notice < 14 && late < rerouteLimits(noticeDays: notice).late
     }
 
     /// Frist zum Einfordern (Deutschland): 31.12. des dritten Jahres nach dem Flugjahr.
@@ -129,9 +166,21 @@ enum Eu261 {
             // Nur nachfragen, wenn die Antwort etwas ändert.
             var asEU = input
             asEU.airlineInEU = true
-            return done(evaluate(asEU, calendar: calendar).amount > 0 ? .needsAirline : .none)
+            let r = evaluate(asEU, calendar: calendar)
+            return done(r.amount > 0 || r.verdict == .needsReroute ? .needsAirline : .none)
         }
-        guard applies else { return done(.none) }
+        guard applies else {
+            // Nur bei einer Störung, die auch zählen würde: Großbritannien rechnet mit denselben Schwellen.
+            guard ukMayApply(from: a, to: b, airlineCode: input.airlineCode) else { return done(.none) }
+            let schwer: Bool
+            switch input.disruption {
+            case .none: schwer = false
+            case .delay: schwer = (input.arrivalDelayMinutes ?? 0) >= 180
+            case .cancellation: schwer = (input.cancellationNoticeDays ?? 0) < 14
+            case .deniedBoarding: schwer = true
+            }
+            return done(schwer ? .ukRules : .none)
+        }
 
         var reduced = false
         switch input.disruption {
@@ -149,6 +198,15 @@ enum Eu261 {
             let ok = notice < 14
             checks.append(Check(key: "rights.check.notice", value: "\(notice)", passed: ok))
             guard ok else { return done(.none) }
+            if asksForReroute(input) {
+                let grenze = rerouteLimits(noticeDays: notice).earlier
+                guard let frueher = input.rerouteEarlierMinutes else {
+                    checks.append(Check(key: "rights.check.rerouteDeparture", value: "?", passed: nil))
+                    return done(.needsReroute)
+                }
+                checks.append(Check(key: "rights.check.rerouteDeparture", value: Self.hm(frueher), passed: frueher > grenze))
+                if frueher <= grenze { return done(.none) }
+            }
             if let late = input.arrivalDelayMinutes, late <= reductionLimitMinutes(distanceKm: d, intraEU: intraEU) {
                 reduced = true
                 checks.append(Check(key: "rights.check.reroute", value: Self.hm(late), passed: nil))

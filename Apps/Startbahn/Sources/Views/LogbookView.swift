@@ -45,7 +45,7 @@ struct LogbookView: View {
                     }
                     ForEach(Array(flown.prefix(30).enumerated()), id: \.element.uuid) { i, f in
                         TableRow(strong: i == 0) {
-                            Text(f.scheduledDeparture.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(AppLang.locale)))
+                            Text(f.scheduledDeparture.day(.dateTime.day(.twoDigits).month(.twoDigits), in: f.originAirport?.timeZone))
                                 .font(Typo.mono(13)).foregroundStyle(Palette.muted).frame(width: 52, alignment: .leading)
                             Text("\(f.origin)–\(f.destination)").font(Typo.mono(15)).foregroundStyle(Palette.ink)
                             Text(f.displayNumber).font(Typo.text(12)).foregroundStyle(Palette.muted)
@@ -114,7 +114,7 @@ struct LogbookView: View {
             ShareLink(item: LogbookStats.csv(flown), preview: SharePreview(T("log.export"))) { Text(T("log.export")) }
                 .buttonStyle(BlockButtonStyle(outlined: true))
         } else {
-            Button(T("log.export") + " · Plus") { core.isPaywallPresented = true }
+            Button(T("log.export") + " · Plus") { Kasse.shared.offen = true }
                 .buttonStyle(BlockButtonStyle(outlined: true))
         }
     }

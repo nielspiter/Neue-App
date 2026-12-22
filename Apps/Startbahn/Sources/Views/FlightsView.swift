@@ -2,7 +2,18 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start (Design-Abnahme D1): Abflugzeit 72 pt mit Restzeit, Gate rechts, Startbahn, Bordkarte, Umstieg, danach die kommenden Flüge.
+/// Nur für Bildschirmfotos in der CI: `-shotRest 3` zeigt den Start so, als wären es noch drei Stunden bis zum Abflug.
+enum ShotTime {
+    static func now(_ real: Date, before departure: Date) -> Date {
+        #if DEBUG
+        let hours = UserDefaults.standard.double(forKey: "shotRest")
+        if hours > 0 { return departure.addingTimeInterval(-hours * 3600) }
+        #endif
+        return real
+    }
+}
+
+/// Start (Design-Abnahme D1): Abflugzeit 72 pt mit Restzeit, Gate rechts, Startbahn, Bordkarte, Umstieg, danach die weiteren Flüge.
 /// Vergangene Flüge stehen im Logbuch.
 struct FlightsView: View {
     @Environment(AppNav.self) private var nav
@@ -15,6 +26,8 @@ struct FlightsView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
+            Group {
+            if upcoming.isEmpty { leer } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if flights.contains(where: \.isSample) { sampleNote }
@@ -22,34 +35,25 @@ struct FlightsView: View {
                     if let next = upcoming.first {
                         if StartVariant.boardFirst {
                             // Alternative B (BEGRUENDUNG.md, Start): Abflugtafel zuerst, ohne große Zeit und Bordkarte.
-                            HStack {
-                                PageTitle(text: T("flights.board"))
-                                SourceTag(source: next.source)
-                            }
+                            PageTitle(text: T("flights.board"))
                         } else {
                             hero(next)
                         }
-                    } else {
-                        PageTitle(text: T("flights.empty.title"))
-                        Text(T("flights.empty.text")).font(Typo.text(15)).foregroundStyle(Palette.ink)
-                        Button(T("add.title")) { nav.tab = .add }
-                            .buttonStyle(BlockButtonStyle()).padding(.top, 16)
-                        if flights.isEmpty {
-                            Button(T("sample.show")) { DemoData.seed(into: context) }
-                                .buttonStyle(BlockButtonStyle(outlined: true)).padding(.top, 4)
-                                .accessibilityIdentifier("showSample")
-                        }
-                    }
-
-                    if !upcoming.isEmpty {
-                        if !StartVariant.boardFirst { SectionRow(title: T("flights.board"), trailing: "\(upcoming.count)") }
-                        ForEach(Array(upcoming.enumerated()), id: \.element.uuid) { i, f in
-                            NavigationLink(value: f.uuid) { boardRow(f, strong: i == 0) }.buttonStyle(.plain)
+                        // Der nächste Flug steht schon oben, hier kommt nur, was danach folgt.
+                        let rest = StartVariant.boardFirst ? upcoming : Array(upcoming.dropFirst())
+                        if !rest.isEmpty {
+                            if !StartVariant.boardFirst { SectionRow(title: T("flights.after")).padding(.top, 12) }
+                            ForEach(Array(rest.enumerated()), id: \.element.uuid) { i, f in
+                                NavigationLink(value: f.uuid) { boardRow(f, strong: i == 0) }.buttonStyle(.plain)
+                            }
                         }
                     }
                 }
                 .padding(.horizontal, 18).padding(.bottom, 24)
             }
+            }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
@@ -62,6 +66,37 @@ struct FlightsView: View {
             try? await Task.sleep(nanoseconds: 300_000_000)
             if let next = upcoming.first { path = [next.uuid] }
         }
+    }
+
+    /// Noch kein Flug: eine leere Bordkarte in der Mitte, die zwei Wege in Daumennähe.
+    private var leer: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PageTitle(text: T("flights.empty.title"))
+            ViewThatFits(in: .vertical) {
+                VStack(alignment: .leading, spacing: 18) {
+                    Spacer(minLength: 0)
+                    EmptyPass()
+                    leerSatz
+                    Spacer(minLength: 0)
+                }
+                ScrollView { leerSatz }
+            }
+            VStack(spacing: 4) {
+                Button(T("scan.button")) { nav.scan = true; nav.tab = .add }
+                    .buttonStyle(BlockButtonStyle())
+                    .accessibilityIdentifier("emptyScan")
+                Button(T("add.manual")) { nav.tab = .add }
+                    .buttonStyle(BlockButtonStyle(outlined: true))
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        }
+        .padding(.horizontal, 18).padding(.bottom, 14)
+    }
+
+    private var leerSatz: some View {
+        Text(T("flights.empty.text")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Solange Beispiele gezeigt werden: klar sagen und mit einem Tipp entfernen.
@@ -95,28 +130,32 @@ struct FlightsView: View {
     @ViewBuilder
     private func hero(_ f: Flight) -> some View {
         let tz = f.originAirport?.timeZone
-        HStack {
-            PageTitle(text: T("flights.next"))
-            SourceTag(source: f.source)
-        }
+        PageTitle(text: T("flights.next"))
         // Jede Minute neu, damit Restzeit und Flugzeug stimmen.
         TimelineView(.everyMinute) { tick in
+            let now = ShotTime.now(tick.date, before: f.departure)
             VStack(alignment: .leading, spacing: 8) {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         bigTime(f, tz)
                         Spacer(minLength: 8)
-                        gate(f)
+                        gate(f, .trailing)
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         bigTime(f, tz)
-                        gate(f)
+                        gate(f, .leading)
                     }
                 }
-                Text(whenAndWhere(f, now: tick.date))
-                    .font(Typo.text(15)).foregroundStyle(Palette.muted)
-                RunwayLine(progress: progress(f, now: tick.date))
-                    .padding(.top, 4)
+                RunwayLine(progress: progress(f, now: now))
+                    .padding(.top, 6)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        rest(f, now: now, tz: tz).lineLimit(1)
+                        Spacer(minLength: 8)
+                        ort(f).lineLimit(1)
+                    }
+                    VStack(alignment: .leading, spacing: 2) { rest(f, now: now, tz: tz); ort(f) }
+                }
             }
         }
         NavigationLink(value: f.uuid) {
@@ -126,13 +165,22 @@ struct FlightsView: View {
                        stubBottom: f.terminal.isEmpty ? nil : (T("detail.terminal"), f.terminal))
         }
         .buttonStyle(.plain)
-        .padding(.top, 12)
+        .padding(.top, 18)
 
         if upcoming.count > 1, let c = Plan.connection(from: upcoming[0], to: upcoming[1]) {
-            SectionRow(title: T("conn.title", Airports.find(c.airport)?.city ?? c.airport), trailing: c.gapMinutes.hoursMinutes)
-            ConnectionStrip(connection: c, arrival: upcoming[0].arrival, departure: upcoming[1].departure,
-                            timeZone: Airports.find(c.airport)?.timeZone)
+            ConnectionStrip(title: T("conn.title", Airports.find(c.airport)?.city ?? c.airport), connection: c,
+                            arrival: upcoming[0].arrival, departure: upcoming[1].departure, timeZone: Airports.find(c.airport)?.timeZone)
+                .padding(.top, 32)
         }
+    }
+
+    private func rest(_ f: Flight, now: Date, tz: TimeZone?) -> some View {
+        Text(f.departure > now ? f.departure.countdown(from: now, in: tz) : T("flights.underway"))
+            .font(Typo.text(22, .semibold, .title2).monospacedDigit()).foregroundStyle(Palette.ink)
+    }
+
+    private func ort(_ f: Flight) -> some View {
+        Text(f.originAirport?.city ?? f.origin).font(Typo.text(15)).foregroundStyle(Palette.muted)
     }
 
     private func bigTime(_ f: Flight, _ tz: TimeZone?) -> some View {
@@ -140,9 +188,9 @@ struct FlightsView: View {
     }
 
     @ViewBuilder
-    private func gate(_ f: Flight) -> some View {
+    private func gate(_ f: Flight, _ kante: HorizontalAlignment) -> some View {
         if !f.gate.isEmpty {
-            VStack(alignment: .trailing, spacing: 0) {
+            VStack(alignment: kante, spacing: 0) {
                 Text(T("detail.gate")).font(Typo.text(13)).foregroundStyle(Palette.muted)
                 Text(f.gate).font(Typo.light(28, .title)).foregroundStyle(Palette.ink).lineLimit(1)
             }
@@ -150,20 +198,9 @@ struct FlightsView: View {
         }
     }
 
-    /// „in 21 Std. · Morgen · Wien“.
-    private func whenAndWhere(_ f: Flight, now: Date) -> String {
-        let place: String = f.originAirport?.city ?? f.origin
-        return [countdown(f, now: now), dayWord(f.departure), place].joined(separator: " · ")
-    }
-
     private func progress(_ f: Flight, now: Date) -> Double {
         if f.departure > now { return RunwayLine.untilDeparture(f.departure, now: now) }
         return RunwayLine.enRoute(departure: f.departure, arrival: f.arrival, now: now)
-    }
-
-    /// „in 21 Std.“; nach der eingetragenen Abflugzeit „laut Plan unterwegs“ (die App weiß es nicht besser).
-    private func countdown(_ f: Flight, now: Date) -> String {
-        f.departure > now ? f.departure.until(from: now) : T("flights.underway")
     }
 
     private func boardRow(_ f: Flight, strong: Bool) -> some View {
@@ -171,13 +208,13 @@ struct FlightsView: View {
             Text(f.departure.clock(in: f.originAirport?.timeZone)).font(Typo.mono(15)).frame(width: 52, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(f.destinationAirport?.city ?? f.destination).font(Typo.text(16, .bold, .headline))
-                Text(f.displayNumber + " · " + f.departure.shortDay).font(Typo.mono(13, .caption)).foregroundStyle(Palette.muted)
+                Text(f.displayNumber + " · " + f.departure.shortDay(in: f.originAirport?.timeZone)).font(Typo.mono(13, .caption)).foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
             if f.departureDelayMinutes >= 15 {
                 FlapText(text: "+" + f.departureDelayMinutes.hoursMinutes, size: 14, warn: true)
-            } else {
-                SourceTag(source: f.source)
+            } else if f.isSample {
+                SampleTag()
             }
         }
         .foregroundStyle(Palette.ink)
@@ -185,12 +222,6 @@ struct FlightsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func dayWord(_ d: Date) -> String {
-        let cal = Calendar.current
-        if cal.isDateInToday(d) { return T("day.today") }
-        if cal.isDateInTomorrow(d) { return T("day.tomorrow") }
-        return d.shortDay
-    }
 }
 
 /// Vorbereitete Alternative für den Start (ENTSCHEIDUNGSWEG Nr. 10): `startVariant = board` zeigt die Abflugtafel zuerst

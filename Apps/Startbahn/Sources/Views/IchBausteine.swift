@@ -1,0 +1,157 @@
+import SwiftUI
+import StoreKit
+import PhotoCore
+
+/// Abschnitt im Bereich „Ich“: Überschrift, Zeilen mit Haarlinien, kleiner Zusatz. Keine Karten, alles auf einer Kante.
+struct IchTeil<Inhalt: View>: View {
+    var titel: String?
+    var fuss: String?
+    let inhalt: Inhalt
+    private let s = KassenStil.app
+
+    init(_ titel: String? = nil, fuss: String? = nil, @ViewBuilder inhalt: () -> Inhalt) {
+        self.titel = titel
+        self.fuss = fuss
+        self.inhalt = inhalt()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let titel {
+                Text(titel).font(s.textStark).foregroundStyle(s.tinte).padding(.bottom, 4).accessibilityAddTraits(.isHeader)
+            }
+            inhalt
+            if let fuss {
+                Text(fuss).font(s.klein).foregroundStyle(s.leise).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Zeile: Beschriftung links, Wert oder Schalter rechts; bei sehr großer Schrift untereinander.
+struct IchZeile<Wert: View>: View {
+    let titel: String
+    let wert: Wert
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
+    private let s = KassenStil.app
+
+    init(_ titel: String, @ViewBuilder wert: () -> Wert) {
+        self.titel = titel
+        self.wert = wert()
+    }
+
+    var body: some View {
+        let anordnung = schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                           : AnyLayout(HStackLayout(spacing: 12))
+        VStack(spacing: 0) {
+            anordnung {
+                Text(titel).font(s.text).foregroundStyle(s.tinte).multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                wert.font(s.text)
+            }
+            .padding(.vertical, 6)
+            .frame(minHeight: 52)
+            Rectangle().fill(s.linie).frame(height: 1)
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+/// Zeile, die etwas öffnet.
+struct IchKnopf: View {
+    let titel: String
+    var warnt = false
+    let aktion: () -> Void
+
+    init(_ titel: String, warnt: Bool = false, aktion: @escaping () -> Void) {
+        self.titel = titel
+        self.warnt = warnt
+        self.aktion = aktion
+    }
+
+    var body: some View {
+        Button(action: aktion) { IchPfeilZeile(titel: titel, warnt: warnt) }.buttonStyle(.plain)
+    }
+}
+
+struct IchPfeilZeile: View {
+    let titel: String
+    var warnt = false
+    private let s = KassenStil.app
+
+    var body: some View {
+        IchZeile(titel) {
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(warnt ? s.tinte : s.leise)
+        }
+    }
+}
+
+/// Abo, Datenschutz, Hilfe und Rechtliches: dieselben Wege wie im Kern, aber nur mit dem, was für diese App stimmt.
+struct IchAllgemein: View {
+    /// Datenschutz-Satz der App.
+    let datenschutz: String
+    /// Die App schickt Fotos an einen KI-Dienst: Zustimmung zeigen und zurücknehmen lassen.
+    var mitFotoDienst = false
+    let onAllesLoeschen: () -> Void
+
+    @Environment(CoreServices.self) private var core
+    @Environment(\.openURL) private var openURL
+    @State private var verwalten = false
+    @State private var loeschen = false
+    @State private var meldung: String?
+    @State private var versionTipps = 0
+    private let s = KassenStil.app
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 32) {
+            IchTeil(T("ich.sub")) {
+                if core.purchases.hasAccess {
+                    IchZeile(T("ich.plusActive")) { Image(systemName: "checkmark").foregroundStyle(s.akzent) }
+                } else {
+                    IchKnopf(T("ich.plus")) { Kasse.shared.offen = true }
+                }
+                IchKnopf(T("ich.manage")) { verwalten = true }
+                IchKnopf(T("ich.restore")) {
+                    Task { meldung = await core.purchases.restore() ? T("ich.plusActive") : T("pay.restore.none.title") }
+                }
+            }
+            IchTeil(T("ich.privacy"), fuss: datenschutz) {
+                if mitFotoDienst {
+                    if core.hasAIConsent {
+                        IchKnopf(T("ich.consent.withdraw", core.config.aiService.name)) { core.withdrawAIConsent() }
+                    }
+                    IchKnopf(T("ich.consent.privacy", core.config.aiService.name)) { openURL(core.config.aiService.privacy) }
+                }
+                IchKnopf(T("ich.policy")) { openURL(core.config.legal.privacy) }
+                IchKnopf(T("ich.terms")) { openURL(core.config.legal.terms) }
+                if let hilfe = core.config.legal.support { IchKnopf(T("ich.support")) { openURL(hilfe) } }
+                IchKnopf(T("ich.delete"), warnt: true) { loeschen = true }
+            }
+            Text(T("ich.version", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
+                .font(s.klein)
+                .foregroundStyle(s.leise)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    // Testzugang nur in TestFlight und Entwicklung (der Kern sperrt ihn sonst).
+                    versionTipps += 1
+                    guard versionTipps >= 7, core.purchases.canUseDeveloperUnlock else { return }
+                    versionTipps = 0
+                    core.purchases.setDeveloperUnlock(!core.purchases.developerUnlock)
+                }
+        }
+        .manageSubscriptionsSheet(isPresented: $verwalten)
+        .confirmationDialog(T("ich.delete.title"), isPresented: $loeschen, titleVisibility: .visible) {
+            Button(T("ich.delete.confirm"), role: .destructive) {
+                onAllesLoeschen()
+                core.resetOnboarding()
+            }
+        } message: {
+            Text(T("ich.delete.message"))
+        }
+        .alert(meldung ?? "", isPresented: Binding(get: { meldung != nil }, set: { if !$0 { meldung = nil } })) {
+            Button { meldung = nil } label: { Text(verbatim: "OK") }
+        }
+    }
+}

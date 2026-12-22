@@ -11,6 +11,7 @@ struct FlightDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
     @State private var confirmDelete = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let depTZ = flight.originAirport?.timeZone
@@ -18,8 +19,8 @@ struct FlightDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    FieldLabel(text: flight.displayNumber + " · " + flight.scheduledDeparture.formatted(
-                        .dateTime.weekday(.wide).day().month(.twoDigits).locale(AppLang.locale)))
+                    FieldLabel(text: flight.displayNumber + " · " + flight.scheduledDeparture.day(
+                        .dateTime.weekday(.wide).day().month(.twoDigits), in: depTZ))
                     Spacer()
                     SourceTag(source: flight.source)
                 }
@@ -30,16 +31,15 @@ struct FlightDetailView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     timeBlock(T("detail.departure"), planned: flight.scheduledDeparture, actual: flight.departure,
                               late: flight.departureDelayMinutes, tz: depTZ)
-                    TimelineView(.everyMinute) { tick in
-                        RunwayLine(progress: RunwayLine.enRoute(departure: flight.departure, arrival: flight.arrival, now: tick.date))
-                    }
                     timeBlock(T("detail.arrival"), planned: flight.scheduledArrival, actual: flight.arrival,
                               late: flight.arrivalDelayMinutes, tz: arrTZ)
                     if flight.status == .cancelled {
                         Text(T("status.cancelled")).font(Typo.text(14, .semibold)).foregroundStyle(Palette.signal)
                     }
                     Rectangle().fill(Palette.hair).frame(height: 1)
-                    HStack(alignment: .top, spacing: 0) {
+                    let zellen = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                                                              : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+                    zellen {
                         infoCell(T("detail.terminal"), flight.terminal)
                         infoCell(T("detail.gate"), flight.gate)
                         infoCell(T("detail.seat"), flight.seat)
@@ -144,7 +144,7 @@ struct FlightDetailView: View {
     private var shareText: String {
         let tz = flight.originAirport?.timeZone
         return T("detail.shareText", flight.displayNumber, flight.origin, flight.destination,
-                 flight.departure.shortDay, flight.departure.clock(in: tz))
+                 flight.departure.shortDay(in: tz), flight.departure.clock(in: tz))
     }
 }
 

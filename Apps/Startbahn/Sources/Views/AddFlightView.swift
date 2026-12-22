@@ -69,7 +69,6 @@ struct AddFlightView: View {
                     Button(T("add.next"), action: enter)
                         .buttonStyle(BlockButtonStyle())
                         .disabled(!ready)
-                        .opacity(ready ? 1 : 0.4)
                         .accessibilityIdentifier("addNext")
                     Text(T("add.handNote")).font(Typo.text(13)).foregroundStyle(Palette.muted)
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
@@ -78,6 +77,9 @@ struct AddFlightView: View {
                 .background(Palette.paper)
             }
             .toolbar(.hidden, for: .navigationBar)
+            .onAppear {
+                if nav.scan { nav.scan = false; showScanner = true }
+            }
             .sheet(item: $current, onDismiss: next) { draft in
                 ManualFlightView(draft: draft, step: total > 1 ? (total - queue.count, total) : nil, onSave: save)
             }
@@ -196,7 +198,7 @@ struct AddFlightView: View {
     /// Nächste Strecke zeigen; bei „Abbrechen“ endet die Reihe, nach der letzten geht es zu den Flügen.
     private func next() {
         // Vierter kommender Flug ohne Plus: Eingabe behalten, dann erst die Bezahlseite (nicht über dem offenen Blatt).
-        if waiting != nil { core.isPaywallPresented = true; return }
+        if waiting != nil { Kasse.shared.offen = true; return }
         guard goOn else { queue = []; total = 0; return }
         goOn = false
         if queue.isEmpty {

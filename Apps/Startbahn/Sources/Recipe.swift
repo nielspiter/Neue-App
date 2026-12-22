@@ -78,22 +78,8 @@ enum AppRecipe {
         freeNote: T("paywall.free", Plan.freeUpcoming)
     ) }
 
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "airplane", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "often", title: T("q.often.title"),
-                kind: .choice([
-                    OnboardingOption("rare", title: T("q.often.rare"), systemImage: "sun.max"),
-                    OnboardingOption("some", title: T("q.often.some"), systemImage: "suitcase"),
-                    OnboardingOption("often", title: T("q.often.often"), systemImage: "briefcase")
-                ])
-            )
-        ]
-    }
+    /// Keine Fragen: Was jemand selten oder oft fliegt, ändert in der App nichts.
+    static let fragen: [OnboardingQuestion] = []
 }
 
 /// Grundstil „Taktlinie“ (gemeinsamer Platz 1 Claude + Astra, Runde 2; `entwuerfe/abstimmung.md`): fast weißes kühles Grau,
@@ -101,20 +87,26 @@ enum AppRecipe {
 /// maßstäbliche Zeitachse). Alle Farben nur hier, damit ein Stilwechsel ohne Umbau geht. Ältere Stile: `entwuerfe/alt/`, `entwuerfe/auswahl.html`.
 enum Palette {
     // Rollfeld-Grün (15.12., 3. Blindprüfung): größte freie Farbton-Lücke im Stilregister (83–137°), 5,4:1 auf Weiß.
-    static let accent = dynamic(0x2F7A14, 0x8BD66B)
-    static let onAccent = dynamic(0xFFFFFF, 0xFFFFFF)
+    static let accent = dynamic(0x2A7D11, 0x8EDB6B)
+    static let onAccent = dynamic(0xFFFFFF, 0x0B1A06)
     static let ink = dynamic(0x142338, 0xEEF2F8)
     /// Verspätung und Geld: eigene Warnfarbe Bernstein, immer mit Wort daneben (Blindprüfung 2, 15.12.:
     /// Orchidee nur für Bedienung – Knöpfe, Auswahl, Reiter, Doppelpunkt).
     // Blindprüfung 3: nur noch EIN Akzent – Verspätung und Geld neutral in Tinte, die Bedeutung trägt das Wort.
     static let signal = dynamic(0x142338, 0xEEF2F8)
-    static let good = dynamic(0x2F7A14, 0x8BD66B)
+    static let good = dynamic(0x2A7D11, 0x8EDB6B)
     static let muted = dynamic(0x58687D, 0x9AA8BB)
     static let hair = dynamic(0xDCE3EC, 0x253041)
     static let tint = dynamic(0xEEF6E9, 0x1B2A14)
     static let signalTint = dynamic(0xEEF2F7, 0x161C26)
     static let surface = dynamic(0xEEF2F7, 0x161C26)
-    static let paper = dynamic(0xF7F9FC, 0x0B0E14)
+    static let paper = dynamic(0xF8FAFD, 0x0B0E14)
+    /// Startbahn: hinter und vor dem Flugzeug.
+    static let runwayPast = dynamic(0x142033, 0xF2F5FA)
+    static let runwayAhead = dynamic(0xC3CBD8, 0x465267)
+    /// Gesperrter Knopf (4,7:1).
+    static let disabled = dynamic(0xE1E4ED, 0x222B38)
+    static let disabledInk = dynamic(0x56637A, 0xA9B5C6)
     static let card = dynamic(0xFFFFFF, 0x121821)
     /// Ecken und Linien des Stils.
     static let radius: CGFloat = 18

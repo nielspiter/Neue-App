@@ -37,7 +37,7 @@ struct FieldLabel: View {
         Text(text)
             .font(Typo.label)
             .foregroundStyle(Palette.muted)
-            .lineLimit(1).minimumScaleFactor(0.7)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -85,12 +85,12 @@ struct FlapText: View {
                 HStack(spacing: 1) {
                     ForEach(Array(text.enumerated()), id: \.offset) { _, ch in
                         if ch == ":" {
-                            // Markenzeichen „Taktlinie“: Doppelpunkt aus zwei kurzen Strichen in der Akzentfarbe.
-                            VStack(spacing: size * 0.28) {
-                                Capsule().fill(Palette.accent).frame(width: size * 0.42, height: 3)
-                                Capsule().fill(Palette.accent).frame(width: size * 0.42, height: 3)
+                            // Doppelpunkt aus zwei runden Punkten in der Akzentfarbe (Striche lasen sich als Gleichheitszeichen).
+                            VStack(spacing: size * 0.36) {
+                                Circle().fill(Palette.accent).frame(width: size * 0.15, height: size * 0.15)
+                                Circle().fill(Palette.accent).frame(width: size * 0.15, height: size * 0.15)
                             }
-                            .padding(.horizontal, size * 0.12)
+                            .padding(.horizontal, size * 0.13)
                         } else {
                         Text(String(ch))
                             .font(Typo.light(size * 1.6))
@@ -114,10 +114,25 @@ struct BoardingPassCard<Main: View, Stub: View>: View {
     @ViewBuilder var stub: Stub
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Bei sehr großer Schrift wird der Abriss breiter, damit „Terminal“/„Sitz“ lesbar bleiben (Bildschirmfoto 18.12.).
-    private var stubWidth: CGFloat { typeSize.isAccessibilitySize ? baseStubWidth * 1.35 : baseStubWidth }
+    private var stubWidth: CGFloat { baseStubWidth }
 
+    /// Bei Bedienungshilfe-Größen steht der Abschnitt unter der Karte, die Perforation läuft dann waagrecht.
     var body: some View {
+        if typeSize.isAccessibilitySize { hoch } else { quer }
+    }
+
+    private var hoch: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            main.padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            Rectangle().fill(Color.clear).frame(height: 2)
+                .overlay(Rectangle().stroke(Palette.hair, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+            stub.padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: Palette.rule))
+    }
+
+    private var quer: some View {
         HStack(spacing: 0) {
             main.padding(.horizontal, 14).padding(.vertical, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -152,8 +167,46 @@ struct FlightPass: View {
     var aircraft = ""
     var stubTop: (String, String)
     var stubBottom: (String, String)? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Kürzel mit seiner Uhrzeit als eine Zeile (sehr große Schrift); passt sie nicht, steht die Zeit darunter.
+    private func ortZeit(_ code: String, _ d: Date) -> some View {
+        let zeit = d.clock(in: Airports.find(code)?.timeZone)
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 16) { Text(code); Text(zeit) }
+            VStack(alignment: .leading, spacing: 0) { Text(code); Text(zeit) }
+        }
+        .font(Typo.light(28, .title))
+    }
+
+    private func abschnitt(_ paar: (String, String)) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(paar.0).font(Typo.label).foregroundStyle(Palette.muted)
+            Text(paar.1).font(Typo.mono(17)).foregroundStyle(Palette.ink)
+        }
+    }
 
     var body: some View {
+        if typeSize.isAccessibilitySize {
+            BoardingPassCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    ortZeit(from, dep)
+                    ortZeit(to, arr)
+                }
+                .foregroundStyle(Palette.ink)
+            } stub: {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 28) { abschnitt(stubTop); if let stubBottom { abschnitt(stubBottom) } }
+                    VStack(alignment: .leading, spacing: 10) { abschnitt(stubTop); if let stubBottom { abschnitt(stubBottom) } }
+                }
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            normal
+        }
+    }
+
+    private var normal: some View {
         BoardingPassCard {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
@@ -186,71 +239,74 @@ struct FlightPass: View {
     }
 }
 
-/// Umstieg als Hauptfigur (Design-Abnahme D1): maßstäbliche Linie, 6 pt hoch, der Puffer als grüner Abschnitt mit „45 min Luft“ darüber.
-/// Was angenommen ist (Weg, Gateschluss), steht erst nach Antippen da.
+/// Umstieg: maßstäbliche Linie von der Ankunft bis zum Abflug. Grau ist, was Weg und Gateschluss brauchen, grün die Reserve bis zum Abflug.
 struct ConnectionStrip: View {
+    let title: String
     let connection: Plan.Connection
     var arrival: Date
     var departure: Date
     var timeZone: TimeZone?
-    @State private var showAssumptions = false
+
+    /// Anteil der Reserve an der ganzen Umsteigezeit.
+    static func share(_ c: Plan.Connection) -> Double {
+        c.gapMinutes > 0 ? min(1, max(0, Double(c.spareMinutes) / Double(c.gapMinutes))) : 0
+    }
 
     var body: some View {
-        let atGate = arrival.addingTimeInterval(TimeInterval(connection.walkMinutes * 60))
-        let gateClose = departure.addingTimeInterval(TimeInterval(-Plan.gateCloseMinutes * 60))
         let good = connection.buffer != .missed
-        let tone: Color = connection.buffer == .good ? Palette.good : Palette.signal
-        VStack(alignment: .leading, spacing: 6) {
-            GeometryReader { geo in
-                let total = max(1, departure.timeIntervalSince(arrival))
-                let from = geo.size.width * CGFloat(min(1, max(0, atGate.timeIntervalSince(arrival) / total)))
-                let to = geo.size.width * CGFloat(min(1, max(0, gateClose.timeIntervalSince(arrival) / total)))
-                ZStack(alignment: .topLeading) {
-                    Text(good ? T("conn.air", connection.spareMinutes.hoursMinutes) : T("conn.missed"))
-                        .font(Typo.text(17, .semibold, .headline)).foregroundStyle(tone).lineLimit(1).minimumScaleFactor(0.7)
-                        .frame(width: geo.size.width)
-                        // Mittig über dem Abschnitt, aber nie über den Rand hinaus.
-                        .offset(x: good ? min(max((from + to) / 2 - geo.size.width / 2, -geo.size.width / 4), geo.size.width / 4) : 0)
-                    Capsule().fill(Palette.hair).frame(height: 6).offset(y: 28)
-                    if good { Capsule().fill(tone).frame(width: max(6, to - from), height: 6).offset(x: from, y: 28) }
+        let need = connection.gapMinutes - connection.spareMinutes
+        VStack(alignment: .leading, spacing: 8) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) { kopf.lineLimit(1); Spacer(minLength: 8); dauer.lineLimit(1) }
+                VStack(alignment: .leading, spacing: 2) { kopf; dauer }
+            }
+            Group {
+                if good {
+                    // Zahl in Grün, der Bezug dahinter in Tinte.
+                    Text(T("conn.reserve", connection.spareMinutes.hoursMinutes)).foregroundColor(Palette.good).font(Typo.text(15, .semibold))
+                        + Text(" " + T("conn.after", need)).foregroundColor(Palette.ink).font(Typo.text(15))
+                } else {
+                    Text(T("conn.missed")).font(Typo.text(15, .semibold)).foregroundColor(Palette.ink)
                 }
             }
-            .frame(height: 36)
+            .fixedSize(horizontal: false, vertical: true)
+            GeometryReader { geo in
+                ZStack(alignment: .trailing) {
+                    Capsule().fill(Palette.runwayAhead)
+                    if good { Capsule().fill(Palette.good).frame(width: max(8, geo.size.width * CGFloat(Self.share(connection)))) }
+                }
+            }
+            .frame(height: 8)
             HStack(alignment: .top) {
                 moment(arrival, T("conn.arrive"), .leading)
                 Spacer()
                 moment(departure, T("detail.departure"), .trailing)
             }
-            if showAssumptions {
-                Text(T("conn.assume", connection.walkMinutes, Plan.gateCloseMinutes))
-                    .font(Typo.text(13)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
-        .contentShape(Rectangle())
-        .onTapGesture { withAnimation(.snappy) { showAssumptions.toggle() } }
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
         .accessibilityHint(T("conn.assume", connection.walkMinutes, Plan.gateCloseMinutes))
+    }
+
+    private var kopf: some View { Text(title).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink) }
+    private var dauer: some View {
+        Text(connection.gapMinutes.hoursMinutes).font(Typo.text(17, .semibold, .headline).monospacedDigit()).foregroundStyle(Palette.ink)
     }
 
     private func moment(_ d: Date, _ label: String, _ align: HorizontalAlignment) -> some View {
         VStack(alignment: align, spacing: 2) {
             Text(d.clock(in: timeZone)).font(Typo.text(15, .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
-            Text(label).font(Typo.text(11.5, .regular, .caption)).foregroundStyle(Palette.muted)
+            Text(label).font(Typo.text(13, .regular, .caption)).foregroundStyle(Palette.muted)
         }
     }
-
 }
 
-/// Markenzeichen „Flug auf der Startbahn“ (Design-Abnahme D2): Mittelstriche einer Bahn über die volle Breite, darauf das Flugzeug
-/// von oben. Auf dem Start rückt es mit der Restzeit vor, im Flug und im Logbuch zeigt dieselbe Bahn die Strecke.
+/// Markenzeichen „Die Startbahn“: zwölf Mittelstriche für die letzten 24 Stunden vor dem Abflug (je zwei Stunden), darauf das
+/// Flugzeug an der echten Stelle, am Ende die grüne Schwelle. Im Logbuch zeigt dieselbe Bahn den Weg um die Erde.
 struct RunwayLine: View {
-    /// 0 = Bahnanfang, 1 = Bahnende.
+    /// 0 = Bahnanfang, 1 = Schwelle.
     let progress: Double
 
-    private static let dash = dynamicDash
-    private static var dynamicDash: Color { Palette.dynamic(0xAEBBC8, 0x4A586A) }
+    static let strokes = 12
 
     /// Fortschritt bis zum Abflug: Das Flugzeug rollt in den letzten 24 Stunden los.
     static func untilDeparture(_ departure: Date, now: Date) -> Double {
@@ -263,19 +319,28 @@ struct RunwayLine: View {
         return min(1, max(0, now.timeIntervalSince(departure) / arrival.timeIntervalSince(departure)))
     }
 
+    /// Wie viele Mittelstriche schon hinter dem Flugzeug liegen.
+    static func passed(_ progress: Double) -> Int { Int((min(1, max(0, progress)) * Double(strokes)).rounded(.down)) }
+
     var body: some View {
         GeometryReader { geo in
-            let plane: CGFloat = 28
-            let x = CGFloat(min(1, max(0, progress))) * max(0, geo.size.width - plane)
+            let plane: CGFloat = 24, schwelle: CGFloat = 16
+            let bahn = max(1, geo.size.width - schwelle)
+            let p = CGFloat(min(1, max(0, progress)))
+            let x = p * max(0, bahn - plane)
             ZStack(alignment: .leading) {
                 Canvas { ctx, size in
-                    var left: CGFloat = 0
-                    while left + 14 <= size.width {
+                    let feld = bahn / CGFloat(Self.strokes), strich = feld * 0.62
+                    for i in 0..<Self.strokes {
+                        let left = CGFloat(i) * feld + (feld - strich) / 2
                         // Unter dem Flugzeug bleibt die Bahn frei.
-                        if left + 14 < x - 4 || left > x + plane + 4 {
-                            ctx.fill(Path(CGRect(x: left, y: size.height / 2 - 1.5, width: 14, height: 3)), with: .color(Self.dash))
-                        }
-                        left += 24
+                        guard left + strich < x - 2 || left > x + plane + 2 else { continue }
+                        ctx.fill(Path(roundedRect: CGRect(x: left, y: size.height / 2 - 1.5, width: strich, height: 3), cornerRadius: 1.5),
+                                 with: .color(left < x ? Palette.runwayPast : Palette.runwayAhead))
+                    }
+                    for i in 0..<2 {
+                        ctx.fill(Path(roundedRect: CGRect(x: size.width - 9 + CGFloat(i) * 6, y: 4, width: 3, height: size.height - 8), cornerRadius: 1.5),
+                                 with: .color(Palette.accent))
                     }
                 }
                 Image(systemName: "airplane").resizable().scaledToFit()
@@ -284,8 +349,41 @@ struct RunwayLine: View {
                     .offset(x: x)
             }
         }
-        .frame(height: 30)
+        .frame(height: 28)
         .accessibilityHidden(true)
+    }
+}
+
+/// Leere Bordkarte: gestrichelter Rand, Striche statt Kürzel.
+struct EmptyPass: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            HStack {
+                Text(verbatim: "– – –")
+                Spacer(minLength: 8)
+                Image(systemName: "airplane").font(.system(size: 22))
+                Spacer(minLength: 8)
+                Text(verbatim: "– – –")
+            }
+            .font(Typo.light(30, .title))
+            .padding(.horizontal, 20)
+            Line().stroke(Palette.runwayAhead, style: StrokeStyle(lineWidth: 1.5, dash: [5, 5])).frame(width: 2)
+            Image(systemName: "barcode.viewfinder").font(.system(size: 34, weight: .light)).frame(width: 92)
+        }
+        .foregroundStyle(Palette.muted)
+        .frame(height: 150)
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
+            .stroke(Palette.runwayAhead, style: StrokeStyle(lineWidth: 1.5, dash: [7, 6])))
+        .accessibilityHidden(true)
+    }
+
+    private struct Line: Shape {
+        func path(in rect: CGRect) -> Path {
+            var p = Path()
+            p.move(to: CGPoint(x: rect.midX, y: rect.minY + 14))
+            p.addLine(to: CGPoint(x: rect.midX, y: rect.maxY - 14))
+            return p
+        }
     }
 }
 
@@ -370,13 +468,23 @@ struct PageTitle: View {
 /// Knopf im Stil: Block, vollflächig (Haupt) oder umrandet.
 struct BlockButtonStyle: ButtonStyle {
     var outlined = false
-    func makeBody(configuration: Configuration) -> some View {
+
+    func makeBody(configuration: Configuration) -> some View { BlockButton(configuration: configuration, outlined: outlined) }
+}
+
+private struct BlockButton: View {
+    let configuration: ButtonStyleConfiguration
+    let outlined: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
         configuration.label
             // Blindprüfung 3: schlanker Hauptknopf; Zweitaktionen als Textverweis ohne Rahmen.
             .font(Typo.text(16, outlined ? .regular : .semibold, .headline))
             .frame(maxWidth: .infinity, minHeight: outlined ? 44 : 56)
-            .foregroundStyle(outlined ? Palette.accent : Palette.onAccent)
-            .background(outlined ? Color.clear : Palette.accent, in: Capsule())
+            .foregroundStyle(outlined ? Palette.accent : isEnabled ? Palette.onAccent : Palette.disabledInk)
+            // Gesperrt bleibt lesbar: eigene Farben statt Durchsichtigkeit.
+            .background(outlined ? Color.clear : isEnabled ? Palette.accent : Palette.disabled, in: Capsule())
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }

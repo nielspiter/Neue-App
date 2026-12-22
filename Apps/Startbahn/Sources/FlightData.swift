@@ -106,11 +106,17 @@ struct LogbookStats: Equatable {
     /// Tabelle zum Teilen (Komma-getrennt, UTF-8). Zeiten in UTC, damit sie eindeutig sind.
     static func csv(_ flights: [Flight]) -> String {
         let iso = ISO8601DateFormatter()
+        /// Flugtag am Abflugort, wie er auf der Buchung steht.
+        func localDay(_ f: Flight) -> String {
+            var cal = Calendar(identifier: .gregorian)
+            cal.timeZone = f.originAirport?.timeZone ?? .current
+            let c = cal.dateComponents([.year, .month, .day], from: f.scheduledDeparture)
+            return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+        }
         func q(_ s: String) -> String { s.contains(where: { $0 == "," || $0 == "\"" || $0 == "\n" }) ? "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : s }
         var lines = ["date,flight,from,to,departure_utc,arrival_utc,km,minutes,aircraft,seat,status"]
         for f in flights.filter({ !$0.isSample }).sorted(by: { $0.scheduledDeparture < $1.scheduledDeparture }) {
-            let day = String(iso.string(from: f.scheduledDeparture).prefix(10))
-            lines.append([day, f.number, f.origin, f.destination, iso.string(from: f.departure), iso.string(from: f.arrival),
+            lines.append([localDay(f), f.number, f.origin, f.destination, iso.string(from: f.departure), iso.string(from: f.arrival),
                           f.distanceKm.map { String(Int($0.rounded())) } ?? "", String(f.durationMinutes), q(f.aircraft),
                           q(f.seat), f.statusRaw].joined(separator: ","))
         }

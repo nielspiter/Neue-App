@@ -147,7 +147,7 @@ AHI	Amahai		ID	-3.3461	128.9272	Asia/Jayapura
 AHJ	Hongyuan	Ngawa Hongyuan	CN	32.5292	102.3569	Asia/Shanghai
 AHL	Aishalton		GY	2.4865	-59.3134	America/Guyana
 AHM	Ashland	Ashland Municipal/Sumner Parker Field	US	42.1903	-122.6606	America/Los_Angeles
-AHN	Athen	Athens/Ben Epps	US	33.9486	-83.3259	America/New_York
+AHN	Athens	Athens/Ben Epps	US	33.9486	-83.3259	America/New_York
 AHO	Alghero	Alghero / Fertilia	IT	40.6321	8.2908	Europe/Rome
 AHS	Ahuas		HN	15.4722	-84.3522	America/Tegucigalpa
 AHU	Al Hoceima	Cherif Al Idrissi	MA	35.1771	-3.8395	Africa/Casablanca
@@ -280,7 +280,7 @@ APA	Denver	Centennial	US	39.5701	-104.8493	America/Denver
 APB	Apolo		BO	-14.7356	-68.4119	America/La_Paz
 APC	Napa	Napa County	US	38.2132	-122.2807	America/Los_Angeles
 APD	Bone	Arung Palakka	ID	-4.4589	120.3069	Asia/Makassar
-APF	Neapel	Naples Municipal	US	26.1524	-81.7756	America/New_York
+APF	Naples	Naples Municipal	US	26.1524	-81.7756	America/New_York
 APG	Aberdeen	Phillips Army Air Field (Aberdeen Proving Ground)	US	39.4655	-76.1683	America/New_York
 APH	Bowling Green	Ap Hill Lz (Fort Ap Hill)	US	38.0689	-77.3190	America/New_York
 API	Apiay	Gomez Nino Apiay Air Base	CO	4.0761	-73.5627	America/Bogota
@@ -675,7 +675,7 @@ BJW	Bajawa	Soa	ID	-8.7075	121.0575	Asia/Makassar
 BJX	Silao	Del Bajio	MX	20.9935	-101.4810	America/Mexico_City
 BJY	Batajnica	Batajnica Air Base	RS	44.9353	20.2575	Europe/Belgrade
 BJZ	Badajoz		ES	38.8913	-6.8213	Europe/Madrid
-BKA	Moskau	Bykovo	RU	55.6172	38.0600	Europe/Moscow
+BKA	Moscow	Bykovo	RU	55.6172	38.0600	Europe/Moscow
 BKB	Bikaner	Nal	IN	28.0706	73.2072	Asia/Kolkata
 BKC	Buckland		US	65.9816	-161.1491	America/Anchorage
 BKD	Breckenridge	Stephens County	US	32.7188	-98.8916	America/Chicago
@@ -1187,7 +1187,7 @@ CIN	Carroll	Arthur N Neu	US	42.0467	-94.7887	America/Chicago
 CIO	Concepcion	Teniente Col Carmelo Peralta	PY	-23.4400	-57.4300	America/Asuncion
 CIP	Chipata		ZM	-13.5583	32.5872	Africa/Lusaka
 CIQ	Chiquimula		GT	14.8309	-89.5209	America/Guatemala
-CIR	Kairo	Cairo Regional	US	37.0641	-89.2195	America/Chicago
+CIR	Cairo	Cairo Regional	US	37.0641	-89.2195	America/Chicago
 CIS	Abariringa	Canton	KI	-2.7681	-171.7100	Pacific/Kanton
 CIT	Shymkent		KZ	42.3642	69.4789	Asia/Almaty
 CIU	Sault Ste Marie	Chippewa County	US	46.2508	-84.4724	America/Detroit
@@ -1215,7 +1215,7 @@ CKG	Chongqing	Chongqing Jiangbei	CN	29.7192	106.6420	Asia/Shanghai
 CKH	Chokurdah	Chokurdakh	RU	70.6231	147.9020	Asia/Srednekolymsk
 CKI	Minjilang	Croker Island	AU	-11.1650	132.4830	Australia/Darwin
 CKK	Ash Flat	Sharp County Regional	US	36.2649	-91.5627	America/Chicago
-CKL	Moskau	Chkalovskiy	RU	55.8783	38.0617	Europe/Moscow
+CKL	Moscow	Chkalovskiy	RU	55.8783	38.0617	Europe/Moscow
 CKM	Clarksdale	Fletcher Field	US	34.2997	-90.5123	America/Chicago
 CKN	Crookston	Crookston Municipal/Kirkwood Field	US	47.8408	-96.6222	America/Chicago
 CKO	Cornelio Procopio		BR	-23.1525	-50.6025	America/Sao_Paulo
@@ -2060,7 +2060,7 @@ FLI	Flateyri	Holt	IS	66.0142	-23.4417	Atlantic/Reykjavik
 FLL	Fort Lauderdale	Fort Lauderdale/Hollywood	US	26.0717	-80.1497	America/New_York
 FLM	Filadelfia		PY	-22.3600	-60.0500	America/Asuncion
 FLN	Florianopolis	Hercilio Luz	BR	-27.6703	-48.5525	America/Sao_Paulo
-FLO	Florenz	Florence Regional	US	34.1854	-79.7239	America/New_York
+FLO	Florence	Florence Regional	US	34.1854	-79.7239	America/New_York
 FLP	Flippin	Marion County Regional	US	36.2909	-92.5902	America/Chicago
 FLR	Firenze	Firenze / Peretola	IT	43.8100	11.2051	Europe/Rome
 FLS	Whitemark	Flinders Island	AU	-40.0917	147.9930	Australia/Hobart
@@ -2079,7 +2079,7 @@ FMM	Memmingen	Memmingen Allgau	DE	47.9888	10.2395	Europe/Berlin
 FMN	Farmington	Four Corners Regional	US	36.7413	-108.2299	America/Denver
 FMO	Munster	Munster Osnabruck	DE	52.1346	7.6848	Europe/Berlin
 FMS	Fort Madison	Fort Madison Municipal	US	40.6591	-91.3277	America/Chicago
-FMU	Florenz	Florence Municipal	US	43.9828	-124.1114	America/Los_Angeles
+FMU	Florence	Florence Municipal	US	43.9828	-124.1114	America/Los_Angeles
 FMY	Fort Myers	Page Field	US	26.5866	-81.8632	America/New_York
 FNA	Freetown	Lungi	SL	8.6164	-13.1955	Africa/Freetown
 FNB	Neubrandenburg		DE	53.6022	13.3060	Europe/Berlin
@@ -2553,7 +2553,7 @@ HEI	Busum	Heide-Busum	DE	54.1533	8.9017	Europe/Berlin
 HEK	Heihe		CN	50.1716	127.3089	Asia/Shanghai
 HES	Hermiston	Hermiston Municipal	US	45.8282	-119.2592	America/Los_Angeles
 HET	Hohhot	Baita	CN	40.8514	111.8240	Asia/Shanghai
-HEW	Athen	Athen Helenikon	GR	37.8933	23.7261	Europe/Athens
+HEW	Athens	Athen Helenikon	GR	37.8933	23.7261	Europe/Athens
 HEZ	Natchez	Hardy-Anders Field/Natchez-Adams County	US	31.6137	-91.2973	America/Chicago
 HFA	Haifa		IL	32.8094	35.0431	Asia/Jerusalem
 HFD	Hartford	Hartford-Brainard	US	41.7367	-72.6494	America/New_York
@@ -4238,7 +4238,7 @@ MME	Durham	Durham Tees Valley	GB	54.5092	-1.4294	Europe/London
 MMF	Mamfe		CM	5.7042	9.3064	Africa/Douala
 MMG	Mount Magnet		AU	-28.1161	117.8420	Australia/Perth
 MMH	Mammoth Lakes	Mammoth Yosemite	US	37.6241	-118.8388	America/Los_Angeles
-MMI	Athen	McMinn County	US	35.3992	-84.5618	America/New_York
+MMI	Athens	McMinn County	US	35.3992	-84.5618	America/New_York
 MMJ	Matsumoto		JP	36.1668	137.9230	Asia/Tokyo
 MMK	Murmansk		RU	68.7817	32.7508	Europe/Moscow
 MML	Marshall	Southwest Minnesota Regional Marshall/Ryan Field	US	44.4517	-95.8244	America/Chicago
@@ -4548,7 +4548,7 @@ NAT	São Gonçalo do Amarante	Greater Natal	BR	-5.7688	-35.3663	America/Fortalez
 NAU	Napuka Island		PF	-14.1768	-141.2670	Pacific/Tahiti
 NAV	Nevşehir	Nevşehir Kapadokya	TR	38.7719	34.5345	Europe/Istanbul
 NAW	Narathiwat		TH	6.5199	101.7430	Asia/Bangkok
-NAY	Peking	Beijing Nanyuan	CN	39.7828	116.3880	Asia/Shanghai
+NAY	Beijing	Beijing Nanyuan	CN	39.7828	116.3880	Asia/Shanghai
 NBC	Nizhnekamsk	Begishevo	RU	55.5647	52.0925	Europe/Moscow
 NBE	Enfidha	Enfidha-Hammamet	TN	36.0758	10.4386	Africa/Tunis
 NBG	New Orleans	New Orleans NAS JRB (Alvin Callender Field)	US	29.8272	-90.0266	America/Chicago
@@ -5000,7 +5000,7 @@ OSB	Osage Beach	Grand Glaize-Osage Beach	US	38.1104	-92.6806	America/Chicago
 OSC	Oscoda	Oscoda/Wurtsmith	US	44.4515	-83.3942	America/Detroit
 OSD	Ostersund		SE	63.1944	14.5003	Europe/Stockholm
 OSE	Omora		PG	-7.8278	147.0806	Pacific/Port_Moresby
-OSF	Moskau	Ostafyevo	RU	55.5117	37.5072	Europe/Moscow
+OSF	Moscow	Ostafyevo	RU	55.5117	37.5072	Europe/Moscow
 OSH	Oshkosh	Wittman Regional	US	43.9844	-88.5570	America/Chicago
 OSI	Osijek		HR	45.4627	18.8102	Europe/Zagreb
 OSK	Oskarshamn		SE	57.3505	16.4980	Europe/Stockholm
@@ -5638,7 +5638,7 @@ REG	Reggio Calabria		IT	38.0712	15.6516	Europe/Rome
 REI	Regina		GF	4.3147	-52.1317	America/Cayenne
 REL	Rawson	Almirante Marco Andres Zar	AR	-43.2105	-65.2703	America/Argentina/Catamarca
 REN	Orenburg	Orenburg Central	RU	51.7958	55.4567	Asia/Yekaterinburg
-REO	Rom	Rome State	US	42.5777	-117.8854	America/Boise
+REO	Rome	Rome State	US	42.5777	-117.8854	America/Boise
 REQ	Requena		PE	-5.0670	-73.8670	America/Lima
 RER	Retalhuleu		GT	14.5210	-91.6973	America/Guatemala
 RES	Resistencia		AR	-27.4500	-59.0561	America/Argentina/Cordoba
@@ -5720,9 +5720,9 @@ RLO	Merlo	Valle Del Conlara	AR	-32.3847	-65.1865	America/Argentina/San_Luis
 RLT	Arlit		NE	18.7904	7.3659	Africa/Niamey
 RMA	Roma		AU	-26.5450	148.7750	Australia/Brisbane
 RMB	Buraimi		OM	24.2330	55.7830	Asia/Muscat
-RME	Rom	Griffiss	US	43.2338	-75.4070	America/New_York
+RME	Rome	Griffiss	US	43.2338	-75.4070	America/New_York
 RMF	Marsa Alam		EG	25.5571	34.5837	Africa/Cairo
-RMG	Rom	Richard B Russell Regional - J H Towers Field	US	34.3516	-85.1586	America/New_York
+RMG	Rome	Richard B Russell Regional - J H Towers Field	US	34.3516	-85.1586	America/New_York
 RMI	Rimini	Rimini / Miramare - Federico Fellini	IT	44.0203	12.6117	Europe/Rome
 RMK	Renmark		AU	-34.1964	140.6740	Australia/Adelaide
 RML	Colombo	Colombo Int Arpt Ratmalana	LK	6.8220	79.8862	Asia/Colombo
@@ -7075,7 +7075,7 @@ VLU	Velikiye Luki		RU	56.3811	30.6081	Europe/Moscow
 VLV	Valera	Dr. Antonio Nicolas Briceno	VE	9.3405	-70.5841	America/Caracas
 VME	Villa Reynolds		AR	-33.7299	-65.3874	America/Argentina/San_Luis
 VMU	Baimuru		PG	-7.4969	144.8199	Pacific/Port_Moresby
-VNC	Venedig	Venice Municipal	US	27.0713	-82.4400	America/New_York
+VNC	Venice	Venice Municipal	US	27.0713	-82.4400	America/New_York
 VND	Vangaindrano		MG	-23.3508	47.5817	Indian/Antananarivo
 VNE	Vannes/Meucon	Vannes-Meucon	FR	47.7233	-2.7186	Europe/Paris
 VNO	Vilnius		LT	54.6341	25.2858	Europe/Vilnius

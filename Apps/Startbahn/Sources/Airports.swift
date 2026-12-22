@@ -4,7 +4,8 @@ import Foundation
 /// `Resources/airports.tsv` (Quelle: Datensatz „airportsdata“ 2026-12-07, MIT-Lizenz, Koordinaten auf 4 Stellen gerundet).
 struct Airport: Hashable, Identifiable, Sendable {
     let iata: String
-    let city: String
+    /// Stadt laut Tabelle (meist englisch oder örtlich). Angezeigt wird `city`.
+    let baseCity: String
     let country: String
     let lat: Double
     let lon: Double
@@ -13,9 +14,38 @@ struct Airport: Hashable, Identifiable, Sendable {
     var name: String = ""
 
     var id: String { iata }
+    /// Stadt in der Sprache der App.
+    var city: String { cityName(in: AppLang.current) }
+
+    func cityName(in language: String) -> String { CityNames.byCode[iata]?.name(in: language) ?? baseCity }
     var timeZone: TimeZone { TimeZone(identifier: timeZoneID) ?? .gmt }
     /// Gilt die EU-Verordnung 261/2004 bei Abflug hier? (EU, Island, Norwegen, Liechtenstein, Schweiz)
     var inEU261Area: Bool { Airports.eu261Countries.contains(country) }
+}
+
+/// Namen der bekanntesten Städte in den acht Sprachen der App (`Resources/citynames.tsv`): zum Anzeigen und zum Suchen.
+struct CityNames: Sendable {
+    /// Unterscheidet mehrere Flughäfen einer Stadt, z. B. „Heathrow“.
+    let suffix: String
+    let names: [String]
+
+    static let languages = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
+
+    func name(in language: String) -> String {
+        let name = names[Self.languages.firstIndex(of: language) ?? 1]
+        return suffix.isEmpty ? name : name + " " + suffix
+    }
+
+    static let byCode: [String: CityNames] = {
+        guard let url = Bundle.main.url(forResource: "citynames", withExtension: "tsv"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [:] }
+        var table: [String: CityNames] = [:]
+        for line in text.split(separator: "\n") {
+            let p = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+            if p.count == 10 { table[p[0]] = CityNames(suffix: p[1], names: Array(p[2...])) }
+        }
+        return table
+    }()
 }
 
 enum Airports {
@@ -28,67 +58,67 @@ enum Airports {
     ]
 
     static let common: [Airport] = [
-        Airport(iata: "VIE", city: "Wien", country: "AT", lat: 48.1103, lon: 16.5697, timeZoneID: "Europe/Vienna"),
-        Airport(iata: "SZG", city: "Salzburg", country: "AT", lat: 47.7933, lon: 13.0043, timeZoneID: "Europe/Vienna"),
-        Airport(iata: "INN", city: "Innsbruck", country: "AT", lat: 47.2602, lon: 11.3440, timeZoneID: "Europe/Vienna"),
-        Airport(iata: "GRZ", city: "Graz", country: "AT", lat: 46.9911, lon: 15.4396, timeZoneID: "Europe/Vienna"),
-        Airport(iata: "FRA", city: "Frankfurt", country: "DE", lat: 50.0379, lon: 8.5622, timeZoneID: "Europe/Berlin"),
-        Airport(iata: "MUC", city: "München", country: "DE", lat: 48.3538, lon: 11.7861, timeZoneID: "Europe/Berlin"),
-        Airport(iata: "BER", city: "Berlin", country: "DE", lat: 52.3667, lon: 13.5033, timeZoneID: "Europe/Berlin"),
-        Airport(iata: "HAM", city: "Hamburg", country: "DE", lat: 53.6304, lon: 9.9882, timeZoneID: "Europe/Berlin"),
-        Airport(iata: "DUS", city: "Düsseldorf", country: "DE", lat: 51.2895, lon: 6.7668, timeZoneID: "Europe/Berlin"),
-        Airport(iata: "CGN", city: "Köln/Bonn", country: "DE", lat: 50.8659, lon: 7.1427, timeZoneID: "Europe/Berlin"),
-        Airport(iata: "STR", city: "Stuttgart", country: "DE", lat: 48.6899, lon: 9.2220, timeZoneID: "Europe/Berlin"),
-        Airport(iata: "ZRH", city: "Zürich", country: "CH", lat: 47.4582, lon: 8.5555, timeZoneID: "Europe/Zurich"),
-        Airport(iata: "GVA", city: "Genf", country: "CH", lat: 46.2381, lon: 6.1090, timeZoneID: "Europe/Zurich"),
-        Airport(iata: "AMS", city: "Amsterdam", country: "NL", lat: 52.3105, lon: 4.7683, timeZoneID: "Europe/Amsterdam"),
-        Airport(iata: "BRU", city: "Brüssel", country: "BE", lat: 50.9010, lon: 4.4844, timeZoneID: "Europe/Brussels"),
-        Airport(iata: "CDG", city: "Paris CDG", country: "FR", lat: 49.0097, lon: 2.5479, timeZoneID: "Europe/Paris"),
-        Airport(iata: "ORY", city: "Paris Orly", country: "FR", lat: 48.7262, lon: 2.3652, timeZoneID: "Europe/Paris"),
-        Airport(iata: "NCE", city: "Nizza", country: "FR", lat: 43.6584, lon: 7.2159, timeZoneID: "Europe/Paris"),
-        Airport(iata: "LHR", city: "London Heathrow", country: "GB", lat: 51.4700, lon: -0.4543, timeZoneID: "Europe/London"),
-        Airport(iata: "LGW", city: "London Gatwick", country: "GB", lat: 51.1537, lon: -0.1821, timeZoneID: "Europe/London"),
-        Airport(iata: "DUB", city: "Dublin", country: "IE", lat: 53.4264, lon: -6.2499, timeZoneID: "Europe/Dublin"),
-        Airport(iata: "MAD", city: "Madrid", country: "ES", lat: 40.4983, lon: -3.5676, timeZoneID: "Europe/Madrid"),
-        Airport(iata: "BCN", city: "Barcelona", country: "ES", lat: 41.2974, lon: 2.0833, timeZoneID: "Europe/Madrid"),
-        Airport(iata: "PMI", city: "Palma", country: "ES", lat: 39.5517, lon: 2.7388, timeZoneID: "Europe/Madrid"),
-        Airport(iata: "AGP", city: "Málaga", country: "ES", lat: 36.6749, lon: -4.4991, timeZoneID: "Europe/Madrid"),
-        Airport(iata: "LPA", city: "Gran Canaria", country: "ES", lat: 27.9319, lon: -15.3866, timeZoneID: "Atlantic/Canary"),
-        Airport(iata: "TFS", city: "Teneriffa Süd", country: "ES", lat: 28.0445, lon: -16.5725, timeZoneID: "Atlantic/Canary"),
-        Airport(iata: "LIS", city: "Lissabon", country: "PT", lat: 38.7742, lon: -9.1342, timeZoneID: "Europe/Lisbon"),
-        Airport(iata: "FAO", city: "Faro", country: "PT", lat: 37.0144, lon: -7.9659, timeZoneID: "Europe/Lisbon"),
-        Airport(iata: "FCO", city: "Rom", country: "IT", lat: 41.8003, lon: 12.2389, timeZoneID: "Europe/Rome"),
-        Airport(iata: "MXP", city: "Mailand", country: "IT", lat: 45.6306, lon: 8.7281, timeZoneID: "Europe/Rome"),
-        Airport(iata: "VCE", city: "Venedig", country: "IT", lat: 45.5053, lon: 12.3519, timeZoneID: "Europe/Rome"),
-        Airport(iata: "NAP", city: "Neapel", country: "IT", lat: 40.8860, lon: 14.2908, timeZoneID: "Europe/Rome"),
-        Airport(iata: "ATH", city: "Athen", country: "GR", lat: 37.9364, lon: 23.9445, timeZoneID: "Europe/Athens"),
-        Airport(iata: "HER", city: "Heraklion", country: "GR", lat: 35.3397, lon: 25.1803, timeZoneID: "Europe/Athens"),
-        Airport(iata: "CPH", city: "Kopenhagen", country: "DK", lat: 55.6180, lon: 12.6508, timeZoneID: "Europe/Copenhagen"),
-        Airport(iata: "ARN", city: "Stockholm", country: "SE", lat: 59.6498, lon: 17.9238, timeZoneID: "Europe/Stockholm"),
-        Airport(iata: "OSL", city: "Oslo", country: "NO", lat: 60.1976, lon: 11.1004, timeZoneID: "Europe/Oslo"),
-        Airport(iata: "HEL", city: "Helsinki", country: "FI", lat: 60.3172, lon: 24.9633, timeZoneID: "Europe/Helsinki"),
-        Airport(iata: "KEF", city: "Reykjavík", country: "IS", lat: 63.9850, lon: -22.6056, timeZoneID: "Atlantic/Reykjavik"),
-        Airport(iata: "WAW", city: "Warschau", country: "PL", lat: 52.1657, lon: 20.9671, timeZoneID: "Europe/Warsaw"),
-        Airport(iata: "KRK", city: "Krakau", country: "PL", lat: 50.0777, lon: 19.7848, timeZoneID: "Europe/Warsaw"),
-        Airport(iata: "PRG", city: "Prag", country: "CZ", lat: 50.1008, lon: 14.2600, timeZoneID: "Europe/Prague"),
-        Airport(iata: "BUD", city: "Budapest", country: "HU", lat: 47.4298, lon: 19.2611, timeZoneID: "Europe/Budapest"),
-        Airport(iata: "IST", city: "Istanbul", country: "TR", lat: 41.2753, lon: 28.7519, timeZoneID: "Europe/Istanbul"),
-        Airport(iata: "AYT", city: "Antalya", country: "TR", lat: 36.8987, lon: 30.8005, timeZoneID: "Europe/Istanbul"),
-        Airport(iata: "DXB", city: "Dubai", country: "AE", lat: 25.2532, lon: 55.3657, timeZoneID: "Asia/Dubai"),
-        Airport(iata: "DOH", city: "Doha", country: "QA", lat: 25.2731, lon: 51.6081, timeZoneID: "Asia/Qatar"),
-        Airport(iata: "HRG", city: "Hurghada", country: "EG", lat: 27.1783, lon: 33.7994, timeZoneID: "Africa/Cairo"),
-        Airport(iata: "JFK", city: "New York JFK", country: "US", lat: 40.6413, lon: -73.7781, timeZoneID: "America/New_York"),
-        Airport(iata: "EWR", city: "Newark", country: "US", lat: 40.6895, lon: -74.1745, timeZoneID: "America/New_York"),
-        Airport(iata: "ORD", city: "Chicago", country: "US", lat: 41.9742, lon: -87.9073, timeZoneID: "America/Chicago"),
-        Airport(iata: "LAX", city: "Los Angeles", country: "US", lat: 33.9416, lon: -118.4085, timeZoneID: "America/Los_Angeles"),
-        Airport(iata: "SFO", city: "San Francisco", country: "US", lat: 37.6213, lon: -122.3790, timeZoneID: "America/Los_Angeles"),
-        Airport(iata: "MIA", city: "Miami", country: "US", lat: 25.7959, lon: -80.2870, timeZoneID: "America/New_York"),
-        Airport(iata: "YYZ", city: "Toronto", country: "CA", lat: 43.6777, lon: -79.6248, timeZoneID: "America/Toronto"),
-        Airport(iata: "BKK", city: "Bangkok", country: "TH", lat: 13.6900, lon: 100.7501, timeZoneID: "Asia/Bangkok"),
-        Airport(iata: "SIN", city: "Singapur", country: "SG", lat: 1.3644, lon: 103.9915, timeZoneID: "Asia/Singapore"),
-        Airport(iata: "HND", city: "Tokio Haneda", country: "JP", lat: 35.5494, lon: 139.7798, timeZoneID: "Asia/Tokyo"),
-        Airport(iata: "GRU", city: "São Paulo", country: "BR", lat: -23.4356, lon: -46.4731, timeZoneID: "America/Sao_Paulo"),
-        Airport(iata: "CPT", city: "Kapstadt", country: "ZA", lat: -33.9715, lon: 18.6021, timeZoneID: "Africa/Johannesburg")
+        Airport(iata: "VIE", baseCity: "Wien", country: "AT", lat: 48.1103, lon: 16.5697, timeZoneID: "Europe/Vienna"),
+        Airport(iata: "SZG", baseCity: "Salzburg", country: "AT", lat: 47.7933, lon: 13.0043, timeZoneID: "Europe/Vienna"),
+        Airport(iata: "INN", baseCity: "Innsbruck", country: "AT", lat: 47.2602, lon: 11.3440, timeZoneID: "Europe/Vienna"),
+        Airport(iata: "GRZ", baseCity: "Graz", country: "AT", lat: 46.9911, lon: 15.4396, timeZoneID: "Europe/Vienna"),
+        Airport(iata: "FRA", baseCity: "Frankfurt", country: "DE", lat: 50.0379, lon: 8.5622, timeZoneID: "Europe/Berlin"),
+        Airport(iata: "MUC", baseCity: "München", country: "DE", lat: 48.3538, lon: 11.7861, timeZoneID: "Europe/Berlin"),
+        Airport(iata: "BER", baseCity: "Berlin", country: "DE", lat: 52.3667, lon: 13.5033, timeZoneID: "Europe/Berlin"),
+        Airport(iata: "HAM", baseCity: "Hamburg", country: "DE", lat: 53.6304, lon: 9.9882, timeZoneID: "Europe/Berlin"),
+        Airport(iata: "DUS", baseCity: "Düsseldorf", country: "DE", lat: 51.2895, lon: 6.7668, timeZoneID: "Europe/Berlin"),
+        Airport(iata: "CGN", baseCity: "Köln/Bonn", country: "DE", lat: 50.8659, lon: 7.1427, timeZoneID: "Europe/Berlin"),
+        Airport(iata: "STR", baseCity: "Stuttgart", country: "DE", lat: 48.6899, lon: 9.2220, timeZoneID: "Europe/Berlin"),
+        Airport(iata: "ZRH", baseCity: "Zürich", country: "CH", lat: 47.4582, lon: 8.5555, timeZoneID: "Europe/Zurich"),
+        Airport(iata: "GVA", baseCity: "Genf", country: "CH", lat: 46.2381, lon: 6.1090, timeZoneID: "Europe/Zurich"),
+        Airport(iata: "AMS", baseCity: "Amsterdam", country: "NL", lat: 52.3105, lon: 4.7683, timeZoneID: "Europe/Amsterdam"),
+        Airport(iata: "BRU", baseCity: "Brüssel", country: "BE", lat: 50.9010, lon: 4.4844, timeZoneID: "Europe/Brussels"),
+        Airport(iata: "CDG", baseCity: "Paris CDG", country: "FR", lat: 49.0097, lon: 2.5479, timeZoneID: "Europe/Paris"),
+        Airport(iata: "ORY", baseCity: "Paris Orly", country: "FR", lat: 48.7262, lon: 2.3652, timeZoneID: "Europe/Paris"),
+        Airport(iata: "NCE", baseCity: "Nizza", country: "FR", lat: 43.6584, lon: 7.2159, timeZoneID: "Europe/Paris"),
+        Airport(iata: "LHR", baseCity: "London Heathrow", country: "GB", lat: 51.4700, lon: -0.4543, timeZoneID: "Europe/London"),
+        Airport(iata: "LGW", baseCity: "London Gatwick", country: "GB", lat: 51.1537, lon: -0.1821, timeZoneID: "Europe/London"),
+        Airport(iata: "DUB", baseCity: "Dublin", country: "IE", lat: 53.4264, lon: -6.2499, timeZoneID: "Europe/Dublin"),
+        Airport(iata: "MAD", baseCity: "Madrid", country: "ES", lat: 40.4983, lon: -3.5676, timeZoneID: "Europe/Madrid"),
+        Airport(iata: "BCN", baseCity: "Barcelona", country: "ES", lat: 41.2974, lon: 2.0833, timeZoneID: "Europe/Madrid"),
+        Airport(iata: "PMI", baseCity: "Palma", country: "ES", lat: 39.5517, lon: 2.7388, timeZoneID: "Europe/Madrid"),
+        Airport(iata: "AGP", baseCity: "Málaga", country: "ES", lat: 36.6749, lon: -4.4991, timeZoneID: "Europe/Madrid"),
+        Airport(iata: "LPA", baseCity: "Gran Canaria", country: "ES", lat: 27.9319, lon: -15.3866, timeZoneID: "Atlantic/Canary"),
+        Airport(iata: "TFS", baseCity: "Teneriffa Süd", country: "ES", lat: 28.0445, lon: -16.5725, timeZoneID: "Atlantic/Canary"),
+        Airport(iata: "LIS", baseCity: "Lissabon", country: "PT", lat: 38.7742, lon: -9.1342, timeZoneID: "Europe/Lisbon"),
+        Airport(iata: "FAO", baseCity: "Faro", country: "PT", lat: 37.0144, lon: -7.9659, timeZoneID: "Europe/Lisbon"),
+        Airport(iata: "FCO", baseCity: "Rom", country: "IT", lat: 41.8003, lon: 12.2389, timeZoneID: "Europe/Rome"),
+        Airport(iata: "MXP", baseCity: "Mailand", country: "IT", lat: 45.6306, lon: 8.7281, timeZoneID: "Europe/Rome"),
+        Airport(iata: "VCE", baseCity: "Venedig", country: "IT", lat: 45.5053, lon: 12.3519, timeZoneID: "Europe/Rome"),
+        Airport(iata: "NAP", baseCity: "Neapel", country: "IT", lat: 40.8860, lon: 14.2908, timeZoneID: "Europe/Rome"),
+        Airport(iata: "ATH", baseCity: "Athen", country: "GR", lat: 37.9364, lon: 23.9445, timeZoneID: "Europe/Athens"),
+        Airport(iata: "HER", baseCity: "Heraklion", country: "GR", lat: 35.3397, lon: 25.1803, timeZoneID: "Europe/Athens"),
+        Airport(iata: "CPH", baseCity: "Kopenhagen", country: "DK", lat: 55.6180, lon: 12.6508, timeZoneID: "Europe/Copenhagen"),
+        Airport(iata: "ARN", baseCity: "Stockholm", country: "SE", lat: 59.6498, lon: 17.9238, timeZoneID: "Europe/Stockholm"),
+        Airport(iata: "OSL", baseCity: "Oslo", country: "NO", lat: 60.1976, lon: 11.1004, timeZoneID: "Europe/Oslo"),
+        Airport(iata: "HEL", baseCity: "Helsinki", country: "FI", lat: 60.3172, lon: 24.9633, timeZoneID: "Europe/Helsinki"),
+        Airport(iata: "KEF", baseCity: "Reykjavík", country: "IS", lat: 63.9850, lon: -22.6056, timeZoneID: "Atlantic/Reykjavik"),
+        Airport(iata: "WAW", baseCity: "Warschau", country: "PL", lat: 52.1657, lon: 20.9671, timeZoneID: "Europe/Warsaw"),
+        Airport(iata: "KRK", baseCity: "Krakau", country: "PL", lat: 50.0777, lon: 19.7848, timeZoneID: "Europe/Warsaw"),
+        Airport(iata: "PRG", baseCity: "Prag", country: "CZ", lat: 50.1008, lon: 14.2600, timeZoneID: "Europe/Prague"),
+        Airport(iata: "BUD", baseCity: "Budapest", country: "HU", lat: 47.4298, lon: 19.2611, timeZoneID: "Europe/Budapest"),
+        Airport(iata: "IST", baseCity: "Istanbul", country: "TR", lat: 41.2753, lon: 28.7519, timeZoneID: "Europe/Istanbul"),
+        Airport(iata: "AYT", baseCity: "Antalya", country: "TR", lat: 36.8987, lon: 30.8005, timeZoneID: "Europe/Istanbul"),
+        Airport(iata: "DXB", baseCity: "Dubai", country: "AE", lat: 25.2532, lon: 55.3657, timeZoneID: "Asia/Dubai"),
+        Airport(iata: "DOH", baseCity: "Doha", country: "QA", lat: 25.2731, lon: 51.6081, timeZoneID: "Asia/Qatar"),
+        Airport(iata: "HRG", baseCity: "Hurghada", country: "EG", lat: 27.1783, lon: 33.7994, timeZoneID: "Africa/Cairo"),
+        Airport(iata: "JFK", baseCity: "New York JFK", country: "US", lat: 40.6413, lon: -73.7781, timeZoneID: "America/New_York"),
+        Airport(iata: "EWR", baseCity: "Newark", country: "US", lat: 40.6895, lon: -74.1745, timeZoneID: "America/New_York"),
+        Airport(iata: "ORD", baseCity: "Chicago", country: "US", lat: 41.9742, lon: -87.9073, timeZoneID: "America/Chicago"),
+        Airport(iata: "LAX", baseCity: "Los Angeles", country: "US", lat: 33.9416, lon: -118.4085, timeZoneID: "America/Los_Angeles"),
+        Airport(iata: "SFO", baseCity: "San Francisco", country: "US", lat: 37.6213, lon: -122.3790, timeZoneID: "America/Los_Angeles"),
+        Airport(iata: "MIA", baseCity: "Miami", country: "US", lat: 25.7959, lon: -80.2870, timeZoneID: "America/New_York"),
+        Airport(iata: "YYZ", baseCity: "Toronto", country: "CA", lat: 43.6777, lon: -79.6248, timeZoneID: "America/Toronto"),
+        Airport(iata: "BKK", baseCity: "Bangkok", country: "TH", lat: 13.6900, lon: 100.7501, timeZoneID: "Asia/Bangkok"),
+        Airport(iata: "SIN", baseCity: "Singapur", country: "SG", lat: 1.3644, lon: 103.9915, timeZoneID: "Asia/Singapore"),
+        Airport(iata: "HND", baseCity: "Tokio Haneda", country: "JP", lat: 35.5494, lon: 139.7798, timeZoneID: "Asia/Tokyo"),
+        Airport(iata: "GRU", baseCity: "São Paulo", country: "BR", lat: -23.4356, lon: -46.4731, timeZoneID: "America/Sao_Paulo"),
+        Airport(iata: "CPT", baseCity: "Kapstadt", country: "ZA", lat: -33.9715, lon: 18.6021, timeZoneID: "Africa/Johannesburg")
     ]
 
     static let all: [Airport] = common + loadTable()
@@ -101,26 +131,45 @@ enum Airports {
         return text.split(separator: "\n").compactMap { line in
             let p = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
             guard p.count == 7, let lat = Double(p[4]), let lon = Double(p[5]) else { return nil }
-            return Airport(iata: p[0], city: p[1], country: p[3], lat: lat, lon: lon, timeZoneID: p[6], name: p[2])
+            return Airport(iata: p[0], baseCity: p[1], country: p[3], lat: lat, lon: lon, timeZoneID: p[6], name: p[2])
         }
     }
 
-    /// Treffer zu Kürzel, Stadt oder Name; genaues Kürzel zuerst, dann die häufigen. Ohne Eingabe die häufigen nach Stadt.
+    /// Suchwörter je Flughafen, einmal vorbereitet: alle Städtenamen (alle Sprachen, ohne Akzente) und der Name des Flughafens.
+    private struct Entry {
+        let airport: Airport
+        /// Große Städte mit Namen in allen Sprachen stehen vor gleichnamigen kleinen Orten („Rome“ in Georgia).
+        let known: Bool
+        let cities: [String]
+        let name: String
+    }
+
+    private static let index: [Entry] = all.map { a in
+        let names = CityNames.byCode[a.iata]
+        let cities = ([a.baseCity] + (names.map { n in n.names + n.names.map { $0 + " " + n.suffix } } ?? [])).map(fold)
+        return Entry(airport: a, known: names != nil, cities: Array(Set(cities)), name: fold(a.name))
+    }
+
+    /// Treffer zu Kürzel, Stadt (in jeder Sprache der App) oder Name; genaues Kürzel zuerst, dann die großen Städte.
+    /// Ohne Eingabe die häufigen nach Stadt.
     static func search(_ query: String, limit: Int = 40) -> [Airport] {
         let q = fold(query.trimmingCharacters(in: .whitespaces))
         guard !q.isEmpty else { return common.sorted { $0.city < $1.city } }
         var ranked: [(Int, Airport)] = []
-        for a in all {
-            let city = fold(a.city)
-            if a.iata.lowercased() == q { ranked.append((0, a)) }
-            else if city.hasPrefix(q) { ranked.append((1, a)) }
-            else if q.count >= 3, city.contains(q) || fold(a.name).contains(q) { ranked.append((2, a)) }
+        for e in index {
+            if e.airport.iata.lowercased() == q { ranked.append((0, e.airport)) }
+            else if e.known, e.cities.contains(where: { $0.hasPrefix(q) }) { ranked.append((1, e.airport)) }
+            else if e.cities.contains(q) { ranked.append((2, e.airport)) }
+            else if e.cities.contains(where: { $0.hasPrefix(q) }) { ranked.append((3, e.airport)) }
+            else if q.count >= 3, e.cities.contains(where: { $0.contains(q) }) || e.name.contains(q) { ranked.append((4, e.airport)) }
         }
         // `common` steht vorn in `all`; die Sortierung nach Rang ist über den Index stabil.
         return ranked.enumerated().sorted { ($0.element.0, $0.offset) < ($1.element.0, $1.offset) }.prefix(limit).map(\.element.1)
     }
 
-    private static func fold(_ s: String) -> String { s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
+    private static func fold(_ s: String) -> String { s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+        // Diese Buchstaben haben keinen Grundbuchstaben für `folding`.
+        .replacingOccurrences(of: "ł", with: "l").replacingOccurrences(of: "ß", with: "ss").replacingOccurrences(of: "ı", with: "i") }
 
     static func find(_ iata: String) -> Airport? { byCode[iata.uppercased()] }
 
