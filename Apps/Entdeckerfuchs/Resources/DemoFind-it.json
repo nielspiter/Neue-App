@@ -1,0 +1,78 @@
+{
+  "language": "it",
+  "subject_kind": "animal",
+  "name": "Coccinella",
+  "display_name": "una coccinella",
+  "category": "animals",
+  "confidence": "fairly_sure",
+  "look_closer": "Ha dei puntini neri sul dorso rosso?",
+  "alternative": "una cimice rossa",
+  "explanation": [
+    "La coccinella è un piccolo insetto con le ali dure e rosse.",
+    "Mangia gli afidi e così aiuta le piante.",
+    "Nella tua foto sta su una foglia verde."
+  ],
+  "fun_fact": "Sotto le ali rosse la coccinella nasconde ali sottili per volare.",
+  "traits": [
+    "red",
+    "round",
+    "tiny",
+    "alive",
+    "has_legs",
+    "flies",
+    "outdoors"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+    {
+      "question": "Che cosa mangia la coccinella?",
+      "options": [
+        "Afidi",
+        "Mele",
+        "Erba"
+      ],
+      "correct": 0
+    },
+    {
+      "question": "Di che colore è il suo dorso?",
+      "options": [
+        "Blu",
+        "Rosso",
+        "Viola"
+      ],
+      "correct": 1
+    },
+    {
+      "question": "La coccinella sa volare?",
+      "options": [
+        "No, mai",
+        "Solo d'inverno",
+        "Sì"
+      ],
+      "correct": 2
+    }
+  ],
+  "mission": "Trova un'altra cosa rossa.",
+  "parent_tip": "Chiedete a cena: quali animali aiutano le piante in giardino?",
+  "refusal": "",
+  "questions": [
+    {
+      "question": "Perché è così rossa?",
+      "answer": "Il rosso è un avviso. Gli uccelli imparano che ha un sapore amaro. Perciò di solito la lasciano in pace."
+    },
+    {
+      "question": "Come passa l'inverno?",
+      "answer": "In autunno cerca un rifugio, per esempio sotto le foglie o la corteccia. Spesso molte coccinelle stanno vicine. In primavera si svegliano."
+    },
+    {
+      "question": "I puntini dicono la sua età?",
+      "answer": "No, è solo una favola. Il numero di puntini mostra di che specie è. Una coccinella non riceve mai puntini nuovi."
+    }
+  ],
+  "features": [
+    "Ali dure rosse",
+    "Puntini neri",
+    "Sei zampe corte"
+  ]
+}

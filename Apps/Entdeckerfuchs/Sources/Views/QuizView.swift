@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Quiz aus dem eigenen Album: läuft ganz ohne Internet. Kein Zeitdruck, keine Strafe für falsche Antworten.
+/// Farbfragen und Vorlesen machen es auch für Kinder spielbar, die noch nicht lesen.
 struct QuizView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Find.date, order: .reverse) private var finds: [Find]
@@ -14,104 +14,264 @@ struct QuizView: View {
     @State private var index = 0
     @State private var pick: Int?
     @State private var stars = 0
+    @ScaledMetric(relativeTo: .title) private var questionSize: CGFloat = 26
+    private let profile = FamilyProfile(answers: OnboardingStore.load())
     let onDiscover: () -> Void
+    let onParents: () -> Void
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if finds.count < 2 {
-                        EmptyStateView(systemImage: "questionmark.bubble.fill", title: T("quiz.empty.title"),
-                                       message: T("quiz.empty.body"), actionTitle: T("home.discover"), action: onDiscover)
-                            .padding(.top, 30)
-                    } else if index >= items.count, !items.isEmpty {
-                        finished
-                    } else if index < items.count {
-                        question(items[index])
-                    }
-                }
-                .padding(20)
+        VStack(spacing: 0) {
+            PageHeader(title: T("tab.quiz"), onParents: onParents)
+            if items.isEmpty {
+                MessageBody(title: T("quiz.empty.title"), message: T("quiz.empty.body"))
+                Button(T("home.go"), action: onDiscover)
+                    .buttonStyle(FoxButtonStyle())
+                    .padding(24)
+            } else if index < items.count {
+                question(items[index])
+            } else {
+                finished
             }
-            .screenBackground()
-            .navigationTitle(T("tab.quiz"))
-            .onAppear { if items.isEmpty { start() } }
-            .onChange(of: finds.count) { _, _ in if items.isEmpty { start() } }
-            .onDisappear { reader.stop() }
         }
+        .onAppear { if items.isEmpty { start() } }
+        .onChange(of: finds.count) { _, _ in if items.isEmpty { start() } }
+        .onDisappear { reader.stop() }
     }
 
     private func start() {
-        let source = finds.compactMap { find -> (name: String, quiz: [QuizQuestion])? in
-            (find.name, find.analysis?.quiz ?? [])
+        // Quiz erst ab zwei Funden, sonst käme dieselbe Frage immer wieder.
+        guard finds.count >= 2 else {
+            items = []
+            return
         }
-        let seed = UInt64(bitPattern: Int64(DailyAllowance.dayStamp().hashValue)) &+ UInt64(round)
-        items = AlbumQuiz.build(from: source, count: 5, seed: seed)
+        let source = finds.map { find -> QuizSource in
+            let analysis = find.analysis
+            return QuizSource(name: find.name, quiz: analysis?.quiz ?? [], hasPicture: find.photo != nil, traits: find.traits,
+                              language: analysis?.textLanguage ?? AppLang.effective)
+        }
+        // Jeden Tag und jede Runde eine andere, aber feste Reihenfolge.
+        let day = Calendar.current.ordinality(of: .day, in: .era, for: .now) ?? 0
+        items = AlbumQuiz.build(from: source, count: 5, seed: UInt64(day * 100 + round + 1))
         index = 0
         pick = nil
         stars = 0
+        readQuestion()
+    }
+
+    private func parts(_ item: AlbumQuizItem) -> [ReadAloud.Part] {
+        ([item.question] + item.options).map { .init($0, language: item.language) }
+    }
+
+    private func readQuestion() {
+        guard profile.autoRead, items.indices.contains(index) else { return }
+        reader.speak(parts(items[index]))
     }
 
     private func question(_ item: AlbumQuizItem) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            ProgressView(value: Double(index), total: Double(max(items.count, 1)))
-                .tint(theme.accent)
-            if let find = finds.first(where: { $0.name == item.findName }), item.id.hasPrefix("p") {
-                HStack { Spacer(); FindThumb(find: find, size: 140); Spacer() }
-            }
-            HStack(alignment: .top) {
-                Text(item.question).font(theme.heading(.title2))
-                Spacer()
-                Button { reader.speak([item.question] + item.options) } label: {
-                    Image(systemName: "speaker.wave.2.circle.fill").font(.largeTitle)
+        VStack(spacing: 0) {
+            VStack(spacing: 18) {
+                steps
+                Spacer(minLength: 0)
+                if let find = finds.first(where: { $0.name == item.findName }) {
+                    FindSticker(find: find, size: 220)
                 }
-                .accessibilityLabel(T("read.start"))
-                .tint(theme.accent)
-            }
-            QuizBlock(question: "", options: item.options, correct: item.correct, pick: Binding(
-                get: { pick },
-                set: { value in
-                    pick = value
-                    if value == item.correct { stars += 1 }
-                    record(item: item, right: value == item.correct)
+                Text(item.question)
+                    .font(.system(size: questionSize, weight: .heavy, design: .rounded))
+                    .foregroundStyle(Color.foxInk)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                SpeakerButton { reader.toggle(parts(item)) }
+                Spacer(minLength: 0)
+                AnswerArea(options: item.options, correct: item.correct, language: item.language, pick: pick) { choice in
+                    answer(item, choice: choice)
                 }
-            ), onRead: { reader.speak(item.options) })
-            if pick != nil {
-                Button(T("quiz.next")) {
-                    withAnimation {
-                        pick = nil
-                        index += 1
-                    }
-                }
-                .buttonStyle(.primary)
             }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 8)
+            .fillsScreenOrScrolls()
+            // Platz ist immer reserviert, damit beim Antworten nichts springt.
+            VStack(spacing: 8) {
+                Text(feedback(item) ?? " ")
+                    .font(.fox(.headline, .bold))
+                    .foregroundStyle(Color.foxInk)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                Button(T(index + 1 < items.count ? "quiz.next" : "quiz.finish"), action: next)
+                    .buttonStyle(FoxButtonStyle(height: 60))
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
+            .opacity(pick == nil ? 0 : 1)
+            .disabled(pick == nil)
+            .accessibilityHidden(pick == nil)
         }
     }
 
-    private var finished: some View {
-        VStack(spacing: 18) {
-            FoxView(size: 130)
-            Text(T("quiz.done", stars, items.count)).font(theme.heading(.title)).multilineTextAlignment(.center)
-            HStack(spacing: 6) {
-                ForEach(0..<items.count, id: \.self) { i in
-                    Image(systemName: i < stars ? "star.fill" : "star").foregroundStyle(.yellow).font(.title)
-                }
+    /// Kleine Punkte: wie viele Fragen noch kommen.
+    private var steps: some View {
+        HStack(spacing: 10) {
+            ForEach(items.indices, id: \.self) { step in
+                Circle()
+                    .fill(step <= index ? Color.foxOrange : Color.foxLine)
+                    .frame(width: 12, height: 12)
             }
-            Text(T("quiz.done.body")).font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("quiz.step", index + 1, items.count))
+    }
+
+    private func feedback(_ item: AlbumQuizItem) -> String? {
+        pick.map { $0 == item.correct ? T("quiz.right") : T("quiz.notQuite", item.options[item.correct]) }
+    }
+
+    private func answer(_ item: AlbumQuizItem, choice: Int) {
+        let right = choice == item.correct
+        withAnimation { pick = choice }
+        if right { stars += 1 }
+        QuizLog.record(right: right)
+        if let find = finds.first(where: { $0.name == item.findName }) {
+            find.quizAsked += 1
+            if right { find.quizCorrect += 1 }
+            try? context.save()
+        }
+        Achievements.evaluate(context: context, badges: badges)
+        if profile.autoRead {
+            let answerPart = ReadAloud.Part(item.options[item.correct], language: item.language)
+            reader.speak(right ? [.init(T("quiz.right"))] : [.init(T("quiz.notQuite", "")), answerPart])
+        }
+    }
+
+    private func next() {
+        withAnimation {
+            pick = nil
+            index += 1
+        }
+        if index < items.count { readQuestion() } else { reader.stop() }
+    }
+
+    private var finished: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 20) {
+                Spacer(minLength: 0)
+                FoxView(size: 180)
+                Text(T("quiz.done", stars, items.count))
+                    .font(.fox(.largeTitle, .heavy))
+                    .foregroundStyle(Color.foxInk)
+                    .multilineTextAlignment(.center)
+                HStack(spacing: 8) {
+                    ForEach(items.indices, id: \.self) { step in
+                        Image(systemName: step < stars ? "star.fill" : "star")
+                            .font(.fox(.title, .bold))
+                            .foregroundStyle(step < stars ? Color.foxAccentText : Color.foxLine)
+                    }
+                }
+                .accessibilityHidden(true)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 24)
+            .fillsScreenOrScrolls()
             Button(T("quiz.again")) {
                 round += 1
                 start()
             }
-            .buttonStyle(.primary)
+            .buttonStyle(FoxButtonStyle())
+            .padding(24)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 20)
+    }
+}
+
+/// Antworten: drei Farbfelder nebeneinander, wenn alle Antworten Farben sind, sonst breite Knöpfe.
+/// Falsch ist nicht schlimm: Die richtige Antwort bekommt den Haken.
+struct AnswerArea: View {
+    let options: [String]
+    let correct: Int
+    let language: String
+    let pick: Int?
+    let onPick: (Int) -> Void
+
+    var body: some View {
+        if let colors = KidColor.all(options, language: language) {
+            HStack(alignment: .top, spacing: 12) {
+                ForEach(options.indices, id: \.self) { index in
+                    button(index) { swatch(colors[index], title: options[index], index: index) }
+                }
+            }
+            .frame(maxWidth: .infinity)
+        } else {
+            VStack(spacing: 12) {
+                ForEach(options.indices, id: \.self) { index in
+                    button(index) { wide(options[index], index: index) }
+                }
+            }
+        }
     }
 
-    private func record(item: AlbumQuizItem, right: Bool) {
-        guard let find = finds.first(where: { $0.name == item.findName }) else { return }
-        find.quizAsked += 1
-        if right { find.quizCorrect += 1 }
-        try? context.save()
-        Achievements.evaluate(context: context, badges: badges)
+    private func button(_ index: Int, @ViewBuilder label: () -> some View) -> some View {
+        Button {
+            guard pick == nil else { return }
+            if index == correct { Haptics.success() } else { Haptics.tap() }
+            onPick(index)
+        } label: {
+            label()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(options[index])
+        .accessibilityAddTraits(pick != nil && index == correct ? [.isSelected] : [])
     }
+
+    private func swatch(_ color: KidColor, title: String, index: Int) -> some View {
+        VStack(spacing: 8) {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(color.color)
+                .overlay {
+                    if color == .white || color == .black {
+                        RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.foxLine, lineWidth: 2)
+                    }
+                }
+                .overlay {
+                    if let mark = mark(index) {
+                        Image(systemName: mark)
+                            .font(.system(size: 40, weight: .heavy))
+                            .foregroundStyle(color.needsDarkMark ? Color.black.opacity(0.75) : Color.white)
+                    }
+                }
+                .aspectRatio(1, contentMode: .fit)
+                .frame(maxWidth: 104)
+            Text(title)
+                .font(.fox(.headline, .bold))
+                .foregroundStyle(Color.foxInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .opacity(isFaded(index) ? 0.35 : 1)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+    }
+
+    private func wide(_ title: String, index: Int) -> some View {
+        HStack(spacing: 12) {
+            Text(title)
+                .font(.fox(.title3, .bold))
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if let mark = mark(index) { Image(systemName: mark).font(.fox(.title3, .heavy)) }
+        }
+        .foregroundStyle(Color.foxInk)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 64)
+        .background(Color.foxSky, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .opacity(isFaded(index) ? 0.45 : 1)
+        .contentShape(Rectangle())
+    }
+
+    private func mark(_ index: Int) -> String? {
+        guard let pick else { return nil }
+        if index == correct { return "checkmark" }
+        return index == pick ? "arrow.uturn.backward" : nil
+    }
+
+    private func isFaded(_ index: Int) -> Bool { pick != nil && index != correct }
 }

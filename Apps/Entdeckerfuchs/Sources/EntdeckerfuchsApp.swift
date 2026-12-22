@@ -5,11 +5,24 @@ import PhotoCore
 @main
 struct EntdeckerfuchsApp: App {
     @State private var core: CoreServices
-    @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @State private var badges: BadgeStore
+    @AppStorage(AppLang.key) private var language = ""
+    /// Zählt „Alle Daten löschen“: Danach baut sich die App neu auf und kennt keine alten Antworten mehr.
+    @AppStorage(Prefs.resets) private var resets = 0
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoFind", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        ExplorerBook.removeOldFiles()
+        _core = State(initialValue: Self.makeCore())
+        _badges = State(initialValue: BadgeStore(badges: AppRecipe.badges))
+    }
+
+    /// Dienste des Kerns mit Texten in der gewählten Sprache.
+    @MainActor
+    private static func makeCore() -> CoreServices {
+        let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoData.result())
+        // Die Bezahlseite des Kerns bleibt immer zu: Diese App zeigt ihre eigene, nur hinter der Elternsperre.
+        core.isPaywallPresented = false
+        return core
     }
 
     var body: some Scene {
@@ -22,9 +35,17 @@ struct EntdeckerfuchsApp: App {
                 plan: { _, next in ParentSetupView(onContinue: next) },
                 main: { RootView() }
             )
+            // Neue Sprache oder alles gelöscht: alle Ansichten neu aufbauen.
+            .id("\(language)-\(resets)")
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, AppLang.locale)
+            .onChange(of: language) { _, _ in
+                core = Self.makeCore()
+                badges = BadgeStore(badges: AppRecipe.badges)
+                Task { await WeekendReminder.refreshTexts() }
+            }
         }
         .modelContainer(for: Find.self)
     }

@@ -1,0 +1,78 @@
+{
+  "language": "nl",
+  "subject_kind": "animal",
+  "name": "Lieveheersbeestje",
+  "display_name": "een lieveheersbeestje",
+  "category": "animals",
+  "confidence": "fairly_sure",
+  "look_closer": "Heeft het zwarte stippen op zijn rode rug?",
+  "alternative": "een vuurwants",
+  "explanation": [
+    "Een lieveheersbeestje is een kleine kever met rode dekschilden.",
+    "Het eet bladluizen en helpt zo de planten.",
+    "Op jouw foto zit het op een groen blad."
+  ],
+  "fun_fact": "Onder de rode schilden verstopt het lieveheersbeestje dunne vleugels om te vliegen.",
+  "traits": [
+    "red",
+    "round",
+    "tiny",
+    "alive",
+    "has_legs",
+    "flies",
+    "outdoors"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+    {
+      "question": "Wat eet een lieveheersbeestje graag?",
+      "options": [
+        "Bladluizen",
+        "Appels",
+        "Gras"
+      ],
+      "correct": 0
+    },
+    {
+      "question": "Welke kleur heeft zijn rug?",
+      "options": [
+        "Blauw",
+        "Rood",
+        "Paars"
+      ],
+      "correct": 1
+    },
+    {
+      "question": "Kan een lieveheersbeestje vliegen?",
+      "options": [
+        "Nee, nooit",
+        "Alleen in de winter",
+        "Ja"
+      ],
+      "correct": 2
+    }
+  ],
+  "mission": "Vind nog iets dat rood is.",
+  "parent_tip": "Vraag bij het eten: welke dieren helpen planten in de tuin?",
+  "refusal": "",
+  "questions": [
+    {
+      "question": "Waarom is het zo rood?",
+      "answer": "De rode kleur is een waarschuwing. Vogels leren dat rode kevers bitter smaken. Daarom laten ze het meestal met rust."
+    },
+    {
+      "question": "Hoe komt het de winter door?",
+      "answer": "In de herfst zoekt het een veilige plek, bijvoorbeeld onder bladeren of schors. Vaak kruipen er veel bij elkaar. In de lente worden ze weer wakker."
+    },
+    {
+      "question": "Vertellen de stippen hoe oud het is?",
+      "answer": "Nee, dat is een sprookje. Het aantal stippen laat zien welke soort het is. Er komen nooit nieuwe stippen bij."
+    }
+  ],
+  "features": [
+    "Rode dekschilden",
+    "Zwarte stippen",
+    "Zes korte pootjes"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "language": "pt",
+  "subject_kind": "animal",
+  "name": "Joaninha",
+  "display_name": "uma joaninha",
+  "category": "animals",
+  "confidence": "fairly_sure",
+  "look_closer": "Tem pontos pretos nas costas vermelhas?",
+  "alternative": "um percevejo vermelho",
+  "explanation": [
+    "A joaninha é um pequeno inseto com asas duras e vermelhas.",
+    "Come pulgões e assim ajuda as plantas.",
+    "Na tua foto está em cima de uma folha verde."
+  ],
+  "fun_fact": "Debaixo das asas vermelhas, a joaninha esconde asas finas para voar.",
+  "traits": [
+    "red",
+    "round",
+    "tiny",
+    "alive",
+    "has_legs",
+    "flies",
+    "outdoors"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+    {
+      "question": "O que come a joaninha?",
+      "options": [
+        "Pulgões",
+        "Maçãs",
+        "Relva"
+      ],
+      "correct": 0
+    },
+    {
+      "question": "De que cor são as suas costas?",
+      "options": [
+        "Azul",
+        "Vermelho",
+        "Roxo"
+      ],
+      "correct": 1
+    },
+    {
+      "question": "A joaninha sabe voar?",
+      "options": [
+        "Não, nunca",
+        "Só no inverno",
+        "Sim"
+      ],
+      "correct": 2
+    }
+  ],
+  "mission": "Encontra outra coisa vermelha.",
+  "parent_tip": "Perguntem ao jantar: que animais ajudam as plantas do jardim?",
+  "refusal": "",
+  "questions": [
+    {
+      "question": "Porque é tão vermelha?",
+      "answer": "O vermelho é um aviso. Os pássaros aprendem que ela sabe mal. Por isso, quase sempre a deixam em paz."
+    },
+    {
+      "question": "Como passa o inverno?",
+      "answer": "No outono procura um abrigo, por exemplo debaixo de folhas ou de casca de árvore. Muitas joaninhas juntam-se. Na primavera acordam."
+    },
+    {
+      "question": "Os pontos mostram a idade?",
+      "answer": "Não, isso é só uma história. O número de pontos mostra de que espécie é. Uma joaninha nunca ganha pontos novos."
+    }
+  ],
+  "features": [
+    "Asas duras vermelhas",
+    "Pontos pretos",
+    "Seis patas curtas"
+  ]
+}

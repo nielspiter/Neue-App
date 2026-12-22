@@ -1,0 +1,78 @@
+{
+  "language": "pl",
+  "subject_kind": "animal",
+  "name": "Biedronka",
+  "display_name": "biedronka",
+  "category": "animals",
+  "confidence": "fairly_sure",
+  "look_closer": "Czy ma czarne kropki na czerwonym grzbiecie?",
+  "alternative": "kowal bezskrzydły",
+  "explanation": [
+    "Biedronka to mały chrząszcz z czerwonymi pokrywami.",
+    "Zjada mszyce i tak pomaga roślinom.",
+    "Na twoim zdjęciu siedzi na zielonym liściu."
+  ],
+  "fun_fact": "Pod czerwonymi pokrywami biedronka chowa cienkie skrzydła do latania.",
+  "traits": [
+    "red",
+    "round",
+    "tiny",
+    "alive",
+    "has_legs",
+    "flies",
+    "outdoors"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+    {
+      "question": "Co je biedronka?",
+      "options": [
+        "Mszyce",
+        "Jabłka",
+        "Trawę"
+      ],
+      "correct": 0
+    },
+    {
+      "question": "Jaki kolor ma jej grzbiet?",
+      "options": [
+        "Niebieski",
+        "Czerwony",
+        "Fioletowy"
+      ],
+      "correct": 1
+    },
+    {
+      "question": "Czy biedronka umie latać?",
+      "options": [
+        "Nie, nigdy",
+        "Tylko zimą",
+        "Tak"
+      ],
+      "correct": 2
+    }
+  ],
+  "mission": "Znajdź coś jeszcze czerwonego.",
+  "parent_tip": "Zapytajcie przy kolacji: które zwierzęta pomagają roślinom w ogrodzie?",
+  "refusal": "",
+  "questions": [
+    {
+      "question": "Dlaczego jest taka czerwona?",
+      "answer": "Czerwony kolor to ostrzeżenie. Ptaki uczą się, że czerwone chrząszcze są gorzkie. Dlatego zwykle zostawiają ją w spokoju."
+    },
+    {
+      "question": "Jak spędza zimę?",
+      "answer": "Jesienią szuka kryjówki, na przykład pod liśćmi lub korą. Często wiele biedronek siedzi razem. Wiosną znów się budzą."
+    },
+    {
+      "question": "Czy kropki mówią, ile ma lat?",
+      "answer": "Nie, to tylko bajka. Liczba kropek pokazuje, jaki to gatunek. Biedronce nigdy nie przybywa kropek."
+    }
+  ],
+  "features": [
+    "Czerwone pokrywy",
+    "Czarne kropki",
+    "Sześć krótkich nóg"
+  ]
+}

@@ -2,11 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis: erst groß, was der Fuchs erkannt hat (und wie sicher), dann Schutzsatz, Erklärung zum Vorlesen,
-/// "Wusstest du?", Mini-Quiz und als nächster Schritt die Entdecker-Aufgabe. Unten: ins Album kleben.
+/// Ergebnis: Foto, Name, Schutzsatz, zwei Sätze vom Fuchs zum Vorlesen. Mehr nicht. Rätsel, Fragen und „Wusstest du?“
+/// kommen, sobald der Sticker im Album klebt.
 struct FindResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @State private var reader = ReadAloud()
 
@@ -16,364 +16,354 @@ struct FindResultView: View {
     let keepPhoto: Bool
     let isDemo: Bool
     let onAgain: () -> Void
-    /// Mit dem Hinweis der Familie neu auswerten (zählt nicht als neue Entdeckung).
+    /// Mit dem Hinweis der Familie neu auswerten (zählt nicht als neue Entdeckung). `nil` = schon zweimal gefragt.
     var onReask: ((String) -> Void)? = nil
     let onDone: (_ saved: Bool) -> Void
 
-    /// Antwort auf "Schau mal genau hin" (nil = noch nicht beantwortet).
+    /// Antwort auf „Schau mal genau hin“ bei einer unsicheren Vermutung (nil = noch nicht beantwortet).
     @State private var lookAnswer: Bool?
-    @State private var quizPicks: [Int: Int] = [:]
-    @State private var saved = false
     @State private var showWrong = false
-    @State private var correctedName = ""
+    @State private var sticker: StickerMaker.Result?
+    @State private var saving = false
+    @State private var savedFind: Find?
+    @ScaledMetric(relativeTo: .largeTitle) private var nameSize: CGFloat = 36
+    @ScaledMetric(relativeTo: .title3) private var textSize: CGFloat = 20
 
-    private var safety: SafetyLevel { analysis.effectiveSafety }
-    /// Wenn das Kind "nein" sagt, nimmt der Fuchs die zweite Vermutung.
-    private var shownName: String {
-        if !correctedName.isEmpty { return correctedName }
-        if lookAnswer == false, !analysis.alternative.isEmpty { return analysis.alternative }
-        return analysis.displayName
-    }
+    /// Bei einer unsicheren Vermutung fragt der Fuchs zuerst nach einem Merkmal.
+    private var asksFirst: Bool { analysis.certainty == .guess && !analysis.lookCloser.isEmpty && lookAnswer != true }
 
     var body: some View {
         if !analysis.isUsable {
             RefusalView(
-                title: analysis.subjectKind == "person" ? T("person.title") : analysis.subjectKind == "unsuitable" ? T("unsuitable.title") : T("unclear.title"),
+                title: refusalTitle,
                 message: analysis.refusal.isEmpty ? T("unclear.body") : analysis.refusal,
-                retake: onAgain, close: { onDone(false) }
+                mainTitle: T("refusal.again"), main: onAgain,
+                secondTitle: T("common.close"), second: { onDone(false) }
             )
+        } else if let savedFind {
+            FindDetailView(find: savedFind, isNew: true, onDone: { onDone(true) }, onAgain: onAgain)
         } else {
-            content
+            result
         }
     }
 
-    private var content: some View {
+    private var refusalTitle: String {
+        switch analysis.subjectKind {
+        case "person": return T("person.title")
+        case "unsuitable": return T("unsuitable.title")
+        default: return T("unclear.title")
+        }
+    }
+
+    private var result: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                header
-                if let note = SafetyRules.note(for: safety, aiNote: analysis.safetyNote) {
-                    safetyCard(note)
+            VStack(alignment: .leading, spacing: 20) {
+                photo
+                VStack(alignment: .leading, spacing: 20) {
+                    title
+                    if let line = analysis.safetyLine { WarningBand(level: analysis.effectiveSafety, text: line) }
+                    if asksFirst { question } else { explanation }
+                    VStack(spacing: 0) {
+                        Button(T("result.wrong")) { showWrong = true }.buttonStyle(QuietButtonStyle())
+                        Text(T("result.ai"))
+                            .font(.fox(.footnote))
+                            .foregroundStyle(Color.foxQuiet)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
-                if analysis.certainty != .sure, !analysis.lookCloser.isEmpty, correctedName.isEmpty {
-                    lookCloserCard
-                }
-                explanationCard
-                if let features = analysis.features, !features.isEmpty {
-                    FeatureChips(features: features)
-                }
-                if !analysis.funFact.isEmpty { funFactCard }
-                if !analysis.followUps.isEmpty {
-                    FollowUpBlock(followUps: analysis.followUps, reader: reader, bigText: profile.ageBand == .small)
-                }
-                if !analysis.quiz.isEmpty { quizCard }
-                if !analysis.mission.isEmpty { missionCard }
-                Text(T("result.ai"))
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(.secondary)
-                Button { showWrong = true } label: {
-                    Label(T("result.wrong"), systemImage: "hand.thumbsdown")
-                }
-                .font(theme.font(.subheadline))
-                .foregroundStyle(.secondary)
-                Color.clear.frame(height: 110)
+                .padding(.horizontal, 24)
             }
-            .padding(20)
+            .padding(.bottom, 16)
         }
         .scrollIndicators(.hidden)
-        .screenBackground()
-        .overlay(alignment: .bottom) { bottomBar }
+        .ignoresSafeArea(edges: .top)
+        .overlay(alignment: .topTrailing) {
+            CloseButton(onPhoto: true) { onDone(false) }.padding(.trailing, 16).padding(.top, 8)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Button(action: save) { Text(T("result.save")) }
+                .buttonStyle(FoxButtonStyle())
+                .disabled(saving)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 10)
+                .background(Color.foxPaper.ignoresSafeArea())
+        }
+        .foxBackground()
         .onAppear {
+            ShotArgs.markResult()
             if profile.autoRead { reader.speak(readParts) }
         }
         .onDisappear { reader.stop() }
-        .alert(T("result.wrong.title"), isPresented: $showWrong) {
-            TextField(T("result.wrong.placeholder"), text: $correctedName)
-            Button(T("common.ok")) {}
-            if let onReask {
-                Button(T("result.wrong.reask")) {
-                    let hint = correctedName
-                    correctedName = ""
-                    if !hint.trimmingCharacters(in: .whitespaces).isEmpty { onReask(hint) }
-                }
-            }
-            Button(T("common.cancel"), role: .cancel) { correctedName = "" }
-        } message: {
-            Text(T("result.wrong.message"))
+        .task {
+            if keepPhoto, sticker == nil { sticker = await StickerMaker.make(from: image) }
+            if ShotArgs.flag("shotStick") { save() }
+        }
+        .sheet(isPresented: $showWrong) {
+            WrongNameSheet(analysis: analysis, canReask: onReask != nil, onReask: { hint in
+                reader.stop()
+                onReask?(hint)
+            }, onRename: { name in rename(to: name) })
         }
     }
 
-    private var readParts: [String] {
-        var parts = [T("result.read.intro", shownName)]
-        if let note = SafetyRules.note(for: safety, aiNote: analysis.safetyNote) { parts.append(note) }
-        parts += analysis.explanation
+    private var readParts: [ReadAloud.Part] {
+        let language = analysis.textLanguage
+        var parts = [ReadAloud.Part(analysis.name, language: language)]
+        if let line = analysis.safetyLine { parts.append(.init(line + ".")) }
+        if asksFirst {
+            parts.append(.init(analysis.lookCloser, language: language))
+        } else {
+            parts += analysis.explanation.prefix(2).map { .init($0, language: language) }
+        }
         return parts
     }
 
     // MARK: Teile
 
-    private var header: some View {
-        HStack(alignment: .top, spacing: 14) {
-            ZStack(alignment: .bottomTrailing) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 118, height: 118)
-                    .clipShape(Circle())
-                    .overlay(Circle().strokeBorder(theme.accent, lineWidth: 4))
-                StickerView(category: analysis.kind, size: 40).offset(x: 6, y: 6)
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                if isDemo { DemoPill() }
-                Text(T(analysis.certainty == .sure ? "result.sure" : analysis.certainty == .fairlySure ? "result.fairly" : "result.guess"))
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                Text(shownName)
-                    .font(theme.heading(.largeTitle))
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(3)
-                    .accessibilityAddTraits(.isHeader)
-                Label(analysis.certainty.title, systemImage: analysis.certainty.symbol)
-                    .font(theme.font(.footnote, weight: .semibold))
-                    .foregroundStyle(theme.accentSecondary)
-            }
-            Spacer(minLength: 0)
-        }
+    private var photo: some View {
+        Color.foxSky
+            .frame(height: 300)
+            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .clipped()
+            .accessibilityElement()
+            .accessibilityLabel(analysis.name)
+            .accessibilityAddTraits(.isImage)
     }
 
-    private func safetyCard(_ note: String) -> some View {
-        Label {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(safety.title).font(theme.font(.headline, weight: .heavy))
-                Text(note).font(theme.font(.body))
-            }
-        } icon: {
-            Image(systemName: safety.symbol).font(.title2)
-        }
-        .foregroundStyle(Color(hex: 0x7A3300))
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(hex: 0xFFE2B8), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    private var lookCloserCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label(T("result.look"), systemImage: "magnifyingglass")
-                .font(theme.heading(.headline))
-            Text(analysis.lookCloser).font(theme.font(.title3, weight: .semibold))
-            HStack(spacing: 12) {
-                answerButton(T("common.yes"), value: true)
-                answerButton(T("common.no"), value: false)
-            }
-            if let answer = lookAnswer {
-                Text(answer ? T("result.look.yes") : (analysis.alternative.isEmpty ? T("result.look.noAlt") : T("result.look.no", analysis.alternative)))
-                    .font(theme.font(.body))
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(18)
-        .cardSurface()
-    }
-
-    private func answerButton(_ title: String, value: Bool) -> some View {
-        Button {
-            Haptics.tap()
-            withAnimation { lookAnswer = value }
-        } label: {
-            Text(title)
-                .font(theme.font(.title3, weight: .bold))
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .background(lookAnswer == value ? theme.accent : theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
-                .foregroundStyle(lookAnswer == value ? .white : theme.accent)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var explanationCard: some View {
-        HStack(alignment: .top, spacing: 12) {
-            FoxView(size: 54)
-            FoxBubble {
-                VStack(alignment: .leading, spacing: 10) {
-                    ForEach(Array(analysis.explanation.enumerated()), id: \.offset) { _, sentence in
-                        Text(sentence).font(theme.font(profile.ageBand == .small ? .title3 : .body))
-                    }
-                    Button { reader.toggle(readParts) } label: {
-                        Label(reader.isSpeaking ? T("read.stop") : T("read.start"),
-                              systemImage: reader.isSpeaking ? "stop.circle.fill" : "speaker.wave.2.circle.fill")
-                            .font(theme.font(.headline, weight: .bold))
-                    }
-                    .tint(theme.accent)
+    private var title: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if isDemo { DemoPill() }
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    name.fixedSize()
+                    certainty.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    name
+                    certainty
                 }
             }
         }
     }
 
-    private var funFactCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(T("result.fact"), systemImage: "lightbulb.max.fill")
-                .font(theme.heading(.headline))
-                .foregroundStyle(theme.accentSecondary)
-            Text(analysis.funFact).font(theme.font(.body))
-            Button { reader.speak([analysis.funFact]) } label: {
-                Label(T("read.start"), systemImage: "speaker.wave.2.fill").font(theme.font(.subheadline, weight: .semibold))
-            }
-            .tint(theme.accentSecondary)
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
+    /// In einer Zeile, nie getrennt; nur bei den sehr großen Schriften darf der Name umbrechen.
+    private var name: some View {
+        Text(analysis.name)
+            .font(.system(size: nameSize, weight: .heavy, design: .rounded))
+            .foregroundStyle(Color.foxInk)
+            .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+            .minimumScaleFactor(typeSize.isAccessibilitySize ? 0.5 : 0.6)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    private var quizCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Label(T("result.quiz"), systemImage: "questionmark.bubble.fill").font(theme.heading(.title3))
-            ForEach(Array(analysis.quiz.enumerated()), id: \.offset) { index, q in
-                QuizBlock(question: q.question, options: q.options, correct: q.correct, pick: Binding(
-                    get: { quizPicks[index] },
-                    set: { quizPicks[index] = $0 }
-                ), onRead: { reader.speak([q.question] + q.options) })
-            }
-        }
-        .padding(18)
-        .cardSurface()
+    private var certainty: some View {
+        Text(analysis.certainty.title)
+            .font(.fox(.subheadline, .semibold))
+            .foregroundStyle(Color.foxQuiet)
     }
 
-    private var missionCard: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "flag.checkered")
-                .font(.title)
-                .foregroundStyle(.white)
-                .frame(width: 56, height: 56)
-                .background(theme.gradient, in: RoundedRectangle(cornerRadius: 14))
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("result.mission")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                Text(analysis.mission).font(theme.font(.headline, weight: .bold))
+    private var explanation: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if !analysis.explanation.isEmpty {
+                Text(analysis.explanation.prefix(2).joined(separator: " "))
+                    .font(.system(size: textSize, weight: .medium, design: .rounded))
+                    .lineSpacing(3)
+                    .foregroundStyle(Color.foxInk)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            ReadButton(reader: reader, parts: readParts)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
     }
 
-    private var bottomBar: some View {
-        VStack(spacing: 8) {
-            Button {
-                save()
-            } label: {
-                Label(saved ? T("result.saved") : T("result.save"), systemImage: saved ? "checkmark.seal.fill" : "book.closed.fill")
+    private var question: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(lookAnswer == false ? secondGuess : analysis.lookCloser)
+                .font(.system(size: textSize, weight: .bold, design: .rounded))
+                .foregroundStyle(Color.foxInk)
+                .fixedSize(horizontal: false, vertical: true)
+            if lookAnswer == nil {
+                HStack(spacing: 12) {
+                    Button(T("common.yes")) { answer(true) }.buttonStyle(SkyButtonStyle(height: 64))
+                    Button(T("common.no")) { answer(false) }.buttonStyle(SkyButtonStyle(height: 64))
+                }
+            } else if let onReask, !analysis.alternative.isEmpty {
+                Button(T("result.look.again")) {
+                    reader.stop()
+                    onReask(analysis.alternative)
+                }
+                .buttonStyle(SkyButtonStyle(height: 64))
             }
-            .buttonStyle(.primary)
-            .disabled(saved)
-            HStack {
-                Button(T("result.again"), action: onAgain)
-                Spacer()
-                Button(T("result.done")) { onDone(saved) }
-            }
-            .font(theme.font(.body, weight: .semibold))
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-        .background(.bar)
+    }
+
+    private var secondGuess: String {
+        analysis.alternative.isEmpty ? T("result.look.noAlt") : T("result.look.no", analysis.alternative)
+    }
+
+    private func answer(_ yes: Bool) {
+        Haptics.tap()
+        withAnimation { lookAnswer = yes }
+        if profile.autoRead {
+            if yes { reader.speak(readParts) } else { reader.speak([.init(secondGuess)]) }
+        }
     }
 
     // MARK: Speichern
 
-    private func save() {
-        var final = analysis
-        if !correctedName.isEmpty {
-            final.name = correctedName
-            final.displayName = correctedName
-        } else if lookAnswer == false, !analysis.alternative.isEmpty {
-            final.displayName = analysis.alternative
-            final.name = Self.stripArticle(analysis.alternative)
+    private func save() { store(analysis) }
+
+    /// Nur der Name ist neu: Texte zum alten Namen fallen weg (siehe `FindAnalysis.renamed`).
+    private func rename(to name: String) { store(analysis.renamed(to: name)) }
+
+    private func store(_ final: FindAnalysis) {
+        guard !saving else { return }
+        saving = true
+        reader.stop()
+        Task { @MainActor in
+            var picture: UIImage?
+            if keepPhoto {
+                if let ready = sticker { picture = ready.image } else { picture = await StickerMaker.make(from: image).image }
+            }
+            let find = Self.stick(final, picture: picture?.pngData(), context: context)
+            Achievements.evaluate(context: context, badges: badges)
+            Haptics.success()
+            saving = false
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) { savedFind = find }
         }
-        // Gleiches Ding = gleicher Album-Eintrag: vorhandenen Fund mit gleichem Namen auffrischen.
-        let name = final.name
-        let existing = (try? context.fetch(FetchDescriptor<Find>(predicate: #Predicate { $0.name == name }))) ?? []
-        let photo = keepPhoto ? ImagePrep.thumbnailJPEG(image) : nil
-        let find: Find
-        if let first = existing.first {
-            find = first
-            find.date = .now
-            if photo != nil { find.photo = photo }
-        } else {
-            find = Find(analysis: final, photo: photo)
-            context.insert(find)
-        }
-        let answered = quizPicks.count
-        let right = quizPicks.filter { analysis.quiz.indices.contains($0.key) && analysis.quiz[$0.key].correct == $0.value }.count
-        find.quizAsked += answered
-        find.quizCorrect += right
-        try? context.save()
-        Haptics.success()
-        withAnimation { saved = true }
-        Achievements.evaluate(context: context, badges: badges)
     }
 
-    /// "ein Marienkäfer" → "Marienkäfer" (für den Album-Namen der zweiten Vermutung).
+    /// Gleiches Ding = gleicher Album-Eintrag: Er zählt mit, wie oft es gefunden wurde, und behält den ersten Tag.
+    @MainActor
+    static func stick(_ analysis: FindAnalysis, picture: Data?, context: ModelContext, now: Date = .now) -> Find {
+        let name = analysis.name
+        let known = (try? context.fetch(FetchDescriptor<Find>(predicate: #Predicate<Find> { $0.name == name }))) ?? []
+        let find: Find
+        if let first = known.first {
+            find = first
+            find.timesFound += 1
+            find.date = now
+            // Ein nur umbenannter Fund hat keine Texte: vorhandene nicht überschreiben.
+            if !analysis.explanation.isEmpty { find.update(from: analysis) }
+            if let picture { find.photo = picture }
+        } else {
+            find = Find(analysis: analysis, photo: picture)
+            find.date = now
+            find.firstDate = now
+            context.insert(find)
+        }
+        try? context.save()
+        return find
+    }
+
+    /// "ein Marienkäfer" → "Marienkäfer" (für den Namen der zweiten Vermutung), in allen acht Sprachen.
     static func stripArticle(_ text: String) -> String {
-        let articles = ["ein ", "eine ", "einen ", "a ", "an ", "the ", "der ", "die ", "das "]
+        let articles = ["einen ", "eine ", "ein ", "der ", "die ", "das ", "an ", "a ", "the ", "une ", "un ", "les ", "le ", "la ",
+                        "una ", "uno ", "unos ", "unas ", "el ", "los ", "las ", "il ", "lo ", "gli ", "i ", "um ", "uma ", "o ", "os ", "as ",
+                        "een ", "het ", "de ", "l'", "l’", "un'", "un’"]
         let lower = text.lowercased()
-        for a in articles where lower.hasPrefix(a) {
-            return String(text.dropFirst(a.count))
+        for article in articles where lower.hasPrefix(article) {
+            return String(text.dropFirst(article.count))
         }
         return text
     }
 }
 
-/// Eine Quizfrage mit großen Antwort-Knöpfen. Falsch ist nicht schlimm: Die richtige Antwort wird gezeigt.
-struct QuizBlock: View {
-    @Environment(\.theme) private var theme
-    let question: String
-    let options: [String]
-    let correct: Int
-    @Binding var pick: Int?
-    let onRead: () -> Void
+/// „Das stimmt nicht“: Merkmal prüfen, richtigen Namen nennen, neu fragen oder nur den Namen ändern.
+struct WrongNameSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let analysis: FindAnalysis
+    let canReask: Bool
+    let onReask: (String) -> Void
+    let onRename: (String) -> Void
+    @State private var name = ""
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if !question.isEmpty {
-                HStack(alignment: .top) {
-                    Text(question).font(theme.font(.headline, weight: .semibold))
-                    Spacer()
-                    Button(action: onRead) { Image(systemName: "speaker.wave.2.fill") }
-                        .accessibilityLabel(T("read.start"))
-                        .tint(theme.accent)
-                }
-            }
-            ForEach(Array(options.enumerated()), id: \.offset) { index, option in
-                Button {
-                    guard pick == nil else { return }
-                    index == correct ? Haptics.success() : Haptics.tap()
-                    withAnimation { pick = index }
-                } label: {
-                    HStack {
-                        Text(option).font(theme.font(.body, weight: .semibold))
-                        Spacer()
-                        if pick != nil, index == correct {
-                            Image(systemName: "star.fill").foregroundStyle(.yellow)
-                        } else if pick == index {
-                            Image(systemName: "arrow.uturn.left.circle").foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(12)
-                    .background(background(for: index), in: RoundedRectangle(cornerRadius: 10))
-                }
-                .buttonStyle(.plain)
-            }
-            if let pick {
-                Text(pick == correct ? T("quiz.right") : T("quiz.notQuite", options[correct]))
-                    .font(theme.font(.subheadline))
-                    .foregroundStyle(.secondary)
-            }
-        }
+    private var clean: String { String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)) }
+    /// Nur Namen, die auch der Fuchs sagen dürfte.
+    private var isAllowed: Bool {
+        !clean.isEmpty && !ContentGuard.contains(clean, any: ContentGuard.blockedList(for: AppLang.effective))
     }
 
-    private func background(for index: Int) -> Color {
-        guard let pick else { return theme.accent.opacity(0.08) }
-        if index == correct { return Color.green.opacity(0.22) }
-        if index == pick { return Color.gray.opacity(0.18) }
-        return theme.accent.opacity(0.05)
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(alignment: .top) {
+                    Text(T("result.wrong.title"))
+                        .font(.fox(.title, .heavy))
+                        .foregroundStyle(Color.foxInk)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    CloseButton { dismiss() }
+                }
+                if !analysis.lookCloser.isEmpty {
+                    Text(analysis.lookCloser).font(.fox(.body)).foregroundStyle(Color.foxQuiet)
+                }
+                if !analysis.alternative.isEmpty {
+                    Button(T("result.maybe", analysis.alternative)) { name = FindResultView.stripArticle(analysis.alternative) }
+                        .buttonStyle(SkyButtonStyle())
+                }
+                TextField(T("result.wrong.placeholder"), text: $name)
+                    .font(.fox(.title3, .semibold))
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 56)
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.foxLine, lineWidth: 1.5))
+                if canReask {
+                    Button(T("result.wrong.reask")) { finish(onReask) }
+                        .buttonStyle(FoxButtonStyle(height: 56))
+                        .disabled(!isAllowed)
+                    Button(T("result.wrong.rename")) { finish(onRename) }
+                        .buttonStyle(QuietButtonStyle())
+                        .disabled(!isAllowed)
+                } else {
+                    Button(T("result.wrong.rename")) { finish(onRename) }
+                        .buttonStyle(FoxButtonStyle(height: 56))
+                        .disabled(!isAllowed)
+                }
+                Text(T(canReask ? "result.wrong.note" : "result.wrong.noteNoReask"))
+                    .font(.fox(.footnote))
+                    .foregroundStyle(Color.foxQuiet)
+            }
+            .padding(24)
+        }
+        .foxBackground()
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func finish(_ action: (String) -> Void) {
+        let text = clean
+        dismiss()
+        action(text)
+    }
+}
+
+/// Eine Zeile Schutz, immer gleich gestaltet.
+struct WarningBand: View {
+    let level: SafetyLevel
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: level.symbol).font(.fox(.headline, .bold))
+            Text(text).font(.fox(.headline, .bold)).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(Color.foxWarnText)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color.foxWarnFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct ReadButton: View {
+    let reader: ReadAloud
+    let parts: [ReadAloud.Part]
+
+    var body: some View {
+        Button { reader.toggle(parts) } label: {
+            Label(reader.isSpeaking ? T("read.stop") : T("read.start"), systemImage: reader.isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
+        }
+        .buttonStyle(SkyButtonStyle())
     }
 }

@@ -5,101 +5,104 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "kids"
 
-    /// Fuchsorange und Tannengrün: warm und verspielt, aber ruhig genug für Eltern.
+    /// Eine Aktionsfarbe, weißer Grund, runde Schrift. Zweite Farbe gleich der ersten = nirgends ein Verlauf.
     static let theme = Theme(
-        accent: Color(hex: 0xE2622B),
-        accentSecondary: Color(hex: 0x1F7A6C),
+        accent: Color(hex: 0xD9480F),
+        accentSecondary: Color(hex: 0xD9480F),
         onAccent: .white,
         fontDesign: .rounded,
-        cornerRadius: 26,
-        scanSymbol: "binoculars.fill",
-        surface: .elevated,
-        buttonShape: .block,
-        buttonFill: .gradient,
+        cornerRadius: 22,
+        scanSymbol: "camera.fill",
+        surface: .filled,
+        buttonShape: .rounded,
+        buttonFill: .solid,
         backdrop: .plain,
         headingWeight: .heavy,
         layout: LayoutVariants(
-            shell: .dock,
             onboardingProgress: .bar,
-            onboardingOptions: .tiles,
+            onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .planThenMain,
-            paywall: .comparison,
-            discovery: .rings,
-            captureFrame: .rounded,
-            roadmap: .cards
+            paywall: .comparison
         )
     )
 
     /// Gratis-Entdeckungen pro Tag (die App zählt selbst, siehe `DailyAllowance`).
     static let freePerDay = 3
 
-    static let config = AppConfig(
-        id: appID,
-        displayName: "Entdeckerfuchs",
-        theme: theme,
-        freeScans: freePerDay,
+    static let aiService = AIService.fromInfoPlist()
+
+    static let subscriptions = SubscriptionConfig(
+        yearlyID: "entdeckerfuchs.premium.yearly",
+        monthlyID: "entdeckerfuchs.premium.monthly",
         // Bewusst kein Wochenabo (Messlatte A4, Familien zahlen lieber übersichtlich).
-        subscriptions: SubscriptionConfig(
-            yearlyID: "entdeckerfuchs.premium.yearly",
-            monthlyID: "entdeckerfuchs.premium.monthly",
-            weeklyID: nil,
-            trialDays: 7
-        ),
-        legal: LegalLinks(
-            privacy: URL(string: "https://nielspiter.github.io/Neue-App/entdeckerfuchs/privacy.html")!,
-            terms: LegalLinks.appleStandardTerms,
-            support: URL(string: "https://nielspiter.github.io/Neue-App/entdeckerfuchs/support.html")
-        ),
-        minimumAge: nil,
-        showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        weeklyID: nil,
+        trialDays: 7,
+        sampleYearlyPrice: 24.99,
+        sampleMonthlyPrice: 3.99
     )
 
-    /// Die Bezahlseite sieht nur ein Erwachsener (hinter der Elternsperre). Alles Gratis ist ehrlich markiert.
-    static let paywall = PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: T("paywall.sub", freePerDay),
-        benefits: [
-            PaywallBenefit(systemImage: "binoculars.fill", text: T("paywall.b.finds"), freeValue: T("paywall.b.finds.free"), premiumValue: "∞"),
-            PaywallBenefit(systemImage: "books.vertical.fill", text: T("paywall.b.album"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "speaker.wave.2.fill", text: T("paywall.b.read"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "questionmark.bubble.fill", text: T("paywall.b.quiz"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "chart.bar.doc.horizontal.fill", text: T("paywall.b.week"), freeValue: "✓")
-        ],
-        symbol: "binoculars.fill"
+    static let legal = LegalLinks(
+        privacy: URL(string: "https://nielspiter.github.io/Neue-App/entdeckerfuchs/privacy.html")!,
+        terms: LegalLinks.appleStandardTerms,
+        support: URL(string: "https://nielspiter.github.io/Neue-App/entdeckerfuchs/support.html")
     )
 
-    static let badges: [Badge] = [
-        Badge(id: "first", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "sparkles"),
-        Badge(id: "five", title: T("badge.five"), detail: T("badge.five.d"), systemImage: "5.circle.fill"),
-        Badge(id: "twenty", title: T("badge.twenty"), detail: T("badge.twenty.d"), systemImage: "books.vertical.fill"),
-        Badge(id: "animals", title: T("badge.animals"), detail: T("badge.animals.d"), systemImage: "pawprint.fill"),
-        Badge(id: "vehicles", title: T("badge.vehicles"), detail: T("badge.vehicles.d"), systemImage: "car.side.fill"),
-        Badge(id: "plants", title: T("badge.plants"), detail: T("badge.plants.d"), systemImage: "leaf.fill"),
-        Badge(id: "nature", title: T("badge.nature"), detail: T("badge.nature.d"), systemImage: "mountain.2.fill"),
-        Badge(id: "home", title: T("badge.home"), detail: T("badge.home.d"), systemImage: "house.fill"),
-        Badge(id: "food", title: T("badge.food"), detail: T("badge.food.d"), systemImage: "carrot.fill"),
-        Badge(id: "tech", title: T("badge.tech"), detail: T("badge.tech.d"), systemImage: "gearshape.2.fill"),
-        Badge(id: "buildings", title: T("badge.buildings"), detail: T("badge.buildings.d"), systemImage: "building.columns.fill"),
-        Badge(id: "toys", title: T("badge.toys"), detail: T("badge.toys.d"), systemImage: "puzzlepiece.fill"),
-        Badge(id: "month", title: T("badge.month"), detail: T("badge.month.d"), systemImage: "calendar.badge.checkmark"),
-        Badge(id: "allpages", title: T("badge.allpages"), detail: T("badge.allpages.d"), systemImage: "square.grid.3x3.fill"),
-        Badge(id: "quiz", title: T("badge.quiz"), detail: T("badge.quiz.d"), systemImage: "star.circle.fill"),
-        Badge(id: "mission", title: T("badge.mission"), detail: T("badge.mission.d"), systemImage: "flag.checkered")
-    ]
+    /// Wird bei jedem Sprachwechsel neu gebaut, damit auch die Seiten des Kerns in der gewählten Sprache sprechen.
+    static var config: AppConfig {
+        AppConfig(
+            id: appID,
+            displayName: "Entdeckerfuchs",
+            theme: theme,
+            freeScans: freePerDay,
+            subscriptions: subscriptions,
+            legal: legal,
+            minimumAge: nil,
+            showsEatingDisorderHelp: false,
+            showsMedicalDisclaimer: false,
+            aiService: aiService,
+            texts: coreTexts
+        )
+    }
+
+    private static var coreTexts: [String: String] {
+        var texts = CoreTexts.all(for: AppLang.effective)
+        // Im Fragebogen kann ein Kind dabei sein: Preise stehen erst hinter der Elternsperre (Seite „Was es kostet“).
+        for key in ["onboarding.price", "onboarding.price.trial", "onboarding.price.free"] { texts[key] = T("q.free") }
+        return texts
+    }
+
+    /// Nur für den Kern nötig; die App zeigt ihre eigene Bezahlseite (`FamilyPlanView`) hinter der Elternsperre.
+    static var paywall: PaywallContent {
+        PaywallContent(headline: T("paywall.headline"), subheadline: nil, benefits: [], symbol: "camera.fill")
+    }
+
+    static var badges: [Badge] {
+        let symbols: [(String, String)] = [
+            ("first", "sparkles"), ("five", "hand.raised.fingers.spread.fill"), ("twenty", "books.vertical.fill"),
+            ("animals", "pawprint.fill"), ("vehicles", "car.side.fill"), ("plants", "leaf.fill"), ("nature", "mountain.2.fill"),
+            ("home", "house.fill"), ("food", "carrot.fill"), ("tech", "gearshape.2.fill"), ("buildings", "building.columns.fill"),
+            ("toys", "puzzlepiece.fill"), ("month", "calendar"), ("allpages", "square.grid.3x3.fill"), ("quiz", "star.fill"),
+            ("mission", "flag.checkered")
+        ]
+        return symbols.map { Badge(id: $0.0, title: T("badge.\($0.0)"), detail: T("badge.\($0.0).d"), systemImage: $0.1) }
+    }
 
     /// Fragebogen für die Eltern: drei kurze Seiten, jede ändert das Ergebnis.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "binoculars.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .showcase(imageName: "Welcome", lines: [
+                    ShowcaseLine(T("q.welcome.b1"), systemImage: "camera.fill"),
+                    ShowcaseLine(T("q.welcome.b2"), systemImage: "speaker.wave.2.fill"),
+                    ShowcaseLine(T("q.welcome.b3"), systemImage: "lock.fill")
+                ], footnote: nil)
             ),
             OnboardingQuestion(
                 id: "age", title: T("q.age.title"), subtitle: T("q.age.sub"),
                 kind: .choice(AgeBand.allCases.map {
-                    OnboardingOption($0.rawValue, title: $0.title, subtitle: T("q.age.\($0 == .small ? "small" : $0 == .middle ? "middle" : "big").sub"), systemImage: $0.symbol)
+                    OnboardingOption($0.rawValue, title: $0.title, subtitle: T("q.age.\($0.word).sub"), systemImage: $0.symbol)
                 })
             ),
             OnboardingQuestion(
@@ -117,6 +120,14 @@ enum AppRecipe {
             )
         ]
     }
+}
+
+/// Schalter der Familie, die mehrere Ansichten lesen.
+enum Prefs {
+    /// Sticker aus dem Foto ausschneiden (ab Werk an; die Eltern sehen den Schalter vor der ersten Entdeckung).
+    static let keepPhotos = "kids.keepPhotos"
+    static let seenIntro = "kids.seenIntro"
+    static let resets = "kids.resets"
 }
 
 /// Gratis-Entdeckungen pro Tag. Unbrauchbare Fotos und abgelehnte Fotos zählen nicht.
@@ -141,5 +152,10 @@ enum DailyAllowance {
         let count = used(now: now, defaults: defaults) + 1
         defaults.set(dayStamp(now), forKey: dayKey)
         defaults.set(count, forKey: countKey)
+    }
+
+    static func clear(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: dayKey)
+        defaults.removeObject(forKey: countKey)
     }
 }

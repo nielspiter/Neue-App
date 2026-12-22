@@ -348,4 +348,242 @@ final class EntdeckerfuchsTests: XCTestCase {
         let url = try ExplorerBook(title: "Test", entries: entries).write()
         XCTAssertEqual(url.pathExtension, "pdf")
     }
+
+    // MARK: Acht Sprachen
+
+    private func table(_ code: String) throws -> [String: String] {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"), "Sprache \(code) fehlt")
+        return try XCTUnwrap(NSDictionary(contentsOfFile: path + "/Localizable.strings") as? [String: String])
+    }
+
+    func testEveryLanguageHasAllTexts() throws {
+        let german = Set(try table("de").keys)
+        XCTAssertGreaterThan(german.count, 300)
+        // Schlüssel, die erst zur Laufzeit zusammengesetzt werden.
+        var needed: Set<String> = ["guard.refusal", "badge.done", "badge.open"]
+        for band in AgeBand.allCases { needed.formUnion(["age.\(band.word)", "q.age.\(band.word).sub"]) }
+        needed.formUnion(Interest.allCases.map { "interest.\($0.rawValue)" })
+        needed.formUnion(FindCategory.allCases.map { "cat.\($0.rawValue)" })
+        needed.formUnion([Certainty.sure, .fairlySure, .guess].map { "certainty.\($0.rawValue)" })
+        for level in SafetyLevel.allCases where level != .none { needed.formUnion(["safety.\(level.rawValue)", "safety.\(level.rawValue).note"]) }
+        needed.formUnion(Mission.all.map { "mission.\($0.id)" })
+        needed.formUnion(MonthChallenge.all.map { "month.\($0.id)" })
+        needed.formUnion(KidColor.allCases.map { "color.\($0.rawValue)" })
+        needed.formUnion((0..<ExplorerRank.steps.count).map { "rank.\($0)" })
+        needed.formUnion((Array(3...8) + Array(12...19)).map { "num.\($0)" })
+        needed.formUnion(AlbumView.Mode.allCases.map { "album.mode.\($0.rawValue)" })
+        needed.formUnion(RootView.Tab.allCases.map { "tab.\($0.rawValue)" })
+        for badge in AppRecipe.badges { needed.formUnion(["badge.\(badge.id)", "badge.\(badge.id).d"]) }
+        for (code, _) in AppLang.options {
+            let texts = try table(code)
+            XCTAssertEqual(Set(texts.keys), german, code)
+            for key in needed { XCTAssertFalse((texts[key] ?? "").isEmpty, "\(code): \(key)") }
+        }
+    }
+
+    func testCoreTextsComeInEveryLanguage() {
+        for (code, _) in AppLang.options {
+            let texts = CoreTexts.all(for: code)
+            for key in ["plan.yearly", "paywall.cta.trial", "paywall.fine.trialDate", "paywall.privacy", "settings.cancel"] {
+                XCTAssertFalse((texts[key] ?? "").isEmpty, "Kern-Text \(key) fehlt in \(code)")
+            }
+        }
+        XCTAssertNotEqual(CoreTexts.all(for: "pl")["plan.yearly"], CoreTexts.all(for: "de")["plan.yearly"])
+    }
+
+    func testLanguageChoiceWinsOverTheIPhone() {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        UserDefaults.standard.set("pl", forKey: AppLang.key)
+        XCTAssertEqual(AppLang.effective, "pl")
+        XCTAssertEqual(T("tab.parents"), "Rodzice")
+        XCTAssertTrue(AppLang.locale.identifier.hasPrefix("pl"))
+        XCTAssertEqual(AppRecipe.config.texts["plan.yearly"], CoreTexts.all(for: "pl")["plan.yearly"])
+        XCTAssertEqual(AppLang.speechCode(for: "pl", preferred: ["de-DE"]), "pl-PL")
+        XCTAssertEqual(AppLang.speechCode(for: "en", preferred: ["de-DE", "en-US"]), "en-US")
+        XCTAssertFalse(ParentGateTask(a: 13, b: 7).prompt.contains(where: \.isNumber), "Auch auf Polnisch stehen Wörter statt Ziffern da")
+    }
+
+    func testDemoExistsInEveryLanguage() throws {
+        var names = Set<String>()
+        for (code, _) in AppLang.options {
+            let find = try XCTUnwrap(DemoData.find(for: code), code)
+            XCTAssertTrue(find.isUsable, code)
+            XCTAssertEqual(find.textLanguage, code)
+            XCTAssertEqual(find.quiz.count, 3, "\(code): die Wortprüfung darf nichts Harmloses streichen")
+            XCTAssertEqual(find.followUps.count, 3, code)
+            XCTAssertEqual(find.features?.count, 3, code)
+            XCTAssertEqual(find.quiz.filter { KidColor.all($0.options, language: code) != nil }.count, 1, "\(code): Farbfrage wird erkannt")
+            names.insert(find.name)
+        }
+        XCTAssertEqual(names.count, AppLang.options.count)
+    }
+
+    func testContentGuardWorksInEveryLanguage() {
+        for (code, _) in AppLang.options {
+            XCTAssertFalse(ContentGuard.blockedList(for: code).isEmpty, code)
+            XCTAssertFalse(ContentGuard.falseSafetyList(for: code).isEmpty, code)
+        }
+        XCTAssertTrue(ContentGuard.contains("Ten grzyb jest jadalny.", any: ContentGuard.falseSafetyList(for: "pl")))
+        XCTAssertTrue(ContentGuard.contains("Ce champignon est comestible.", any: ContentGuard.falseSafetyList(for: "fr")))
+        XCTAssertFalse(ContentGuard.contains("Dat is een grote beer.", any: ContentGuard.blockedList(for: "nl")), "Ein Bär ist kein Bier")
+    }
+
+    // MARK: Schutz
+
+    func testBerriesFromTheBushAreNeverJustFood() {
+        XCTAssertGreaterThanOrEqual(SafetyRules.effective(kind: "food", category: .food, proposed: .none, traits: ["grows"]), .dontEat)
+        XCTAssertGreaterThanOrEqual(SafetyRules.effective(kind: "food", category: .food, proposed: .none, traits: ["outdoors"]), .dontEat)
+        XCTAssertGreaterThanOrEqual(SafetyRules.effective(kind: "thing", category: .home, proposed: .none, traits: ["alive"]), .dontTouch)
+        XCTAssertEqual(SafetyRules.effective(kind: "food", category: .food, proposed: .none, traits: ["indoors"]), .none)
+    }
+
+    func testAIWarningNeverReplacesTheFixedSentence() throws {
+        var animal = try demo()
+        animal.safetyNote = "Du darfst ihn ruhig streicheln."
+        let text = try XCTUnwrap(animal.cleaned.safetyText)
+        XCTAssertEqual(text, T("safety.dont_touch.note"), "Bei Natur zählt nur der feste Satz")
+        XCTAssertEqual(animal.cleaned.safetyLine, T("safety.dont_touch"))
+        let tool = try XCTUnwrap(SafetyRules.note(for: .askAdult, aiNote: "Die Schere ist scharf."))
+        XCTAssertTrue(tool.hasPrefix(T("safety.ask_adult.note")))
+        XCTAssertTrue(tool.hasSuffix("Die Schere ist scharf."))
+    }
+
+    func testRenamedFindKeepsProtectionAndDropsWrongTexts() throws {
+        let renamed = try demo().cleaned.renamed(to: "Feuerwanze")
+        XCTAssertEqual(renamed.name, "Feuerwanze")
+        XCTAssertTrue(renamed.explanation.isEmpty)
+        XCTAssertTrue(renamed.quiz.isEmpty)
+        XCTAssertTrue(renamed.followUps.isEmpty)
+        XCTAssertTrue(renamed.funFact.isEmpty)
+        XCTAssertEqual(renamed.certainty, .guess)
+        XCTAssertEqual(renamed.effectiveSafety, .dontTouch)
+    }
+
+    // MARK: Album und Quiz
+
+    @MainActor
+    func testSameThingIsCountedInsteadOfDoubled() throws {
+        let context = try XCTUnwrap(container).mainContext
+        let analysis = try demo().cleaned
+        let monday = Date(timeIntervalSince1970: 1_800_000_000)
+        let first = FindResultView.stick(analysis, picture: nil, context: context, now: monday)
+        let again = FindResultView.stick(analysis, picture: Data([1]), context: context, now: monday.addingTimeInterval(86_400))
+        XCTAssertEqual(first.persistentModelID, again.persistentModelID)
+        XCTAssertEqual(again.timesFound, 2)
+        XCTAssertEqual(again.firstDate, monday, "Der erste Tag bleibt")
+        XCTAssertNotNil(again.photo)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Find>()), 1)
+        // Nur umbenannt auf einen bekannten Namen: vorhandene Erklärung bleibt stehen.
+        _ = FindResultView.stick(analysis.renamed(to: analysis.name), picture: nil, context: context, now: monday)
+        XCTAssertFalse(again.analysis?.explanation.isEmpty ?? true)
+    }
+
+    func testFreeSlotsAlwaysFillTheRow() {
+        for count in 0...12 {
+            let free = StickerPage.freeSlots(for: count)
+            XCTAssertTrue((1...3).contains(free))
+            XCTAssertEqual((count + free) % 3, 0)
+        }
+    }
+
+    func testQuizAsksNothingWithoutAPicture() {
+        let quiz = [QuizQuestion(question: "Was frisst er?", options: ["Gras", "Heu", "Laub"], correct: 0)]
+        let hidden = ["Hase", "Igel", "Fuchs"].map { QuizSource(name: $0, quiz: quiz, hasPicture: false, traits: ["red"], language: "de") }
+        XCTAssertTrue(AlbumQuiz.build(from: hidden, count: 9, seed: 7).allSatisfy { $0.kind == .knowledge })
+        let shown = ["Hase", "Igel", "Fuchs"].map { QuizSource(name: $0, quiz: quiz, hasPicture: true, traits: ["red"], language: "de") }
+        let items = AlbumQuiz.build(from: shown, count: 9, seed: 7)
+        XCTAssertEqual(items.filter { $0.kind == .name }.count, 3)
+        let colors = items.filter { $0.kind == .color }
+        XCTAssertEqual(colors.count, 3)
+        for item in colors {
+            XCTAssertEqual(KidColor.match(item.options[item.correct], language: item.language), .red)
+            XCTAssertEqual(Set(item.options).count, 3)
+        }
+        let mixed = QuizSource(name: "Ball", quiz: [], hasPicture: true, traits: ["red", "blue"], language: "de")
+        XCTAssertTrue(AlbumQuiz.build(from: [mixed], count: 9, seed: 7).isEmpty, "Bei zwei Farben wären zwei Antworten richtig")
+    }
+
+    func testColorWords() {
+        XCTAssertEqual(KidColor.match("Rot", language: "de"), .red)
+        XCTAssertEqual(KidColor.match("violett.", language: "de"), .purple)
+        XCTAssertEqual(KidColor.match("Czerwony", language: "pl"), .red)
+        XCTAssertNil(KidColor.match("Apfel", language: "de"))
+        XCTAssertNil(KidColor.all(["Rot", "Apfel"], language: "de"))
+    }
+
+    func testQuizLogCountsPerDay() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "kids-quizlog"))
+        defaults.removePersistentDomain(forName: "kids-quizlog")
+        let now = Date()
+        QuizLog.record(right: true, now: now, defaults: defaults)
+        QuizLog.record(right: false, now: now, defaults: defaults)
+        QuizLog.record(right: true, now: now.addingTimeInterval(-10 * 86_400), defaults: defaults)
+        let report = WeekReport.make(finds: [], quiz: QuizLog.load(defaults: defaults), now: now)
+        XCTAssertEqual(report.quizRate ?? 0, 0.5, accuracy: 0.001, "Nur die letzten sieben Tage zählen")
+        QuizLog.clear(defaults: defaults)
+        XCTAssertTrue(QuizLog.load(defaults: defaults).isEmpty)
+    }
+
+    // MARK: Sticker und wartende Fotos
+
+    func testStickerShapes() async throws {
+        let photo = drawn { c in
+            c.setFillColor(UIColor.systemTeal.cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: 640, height: 480))
+        }
+        let round = StickerMaker.round(photo)
+        XCTAssertEqual(round.size, CGSize(width: StickerMaker.side, height: StickerMaker.side))
+        XCTAssertEqual(alpha(of: round, x: 2, y: 2), 0, "Ecken sind durchsichtig")
+        XCTAssertEqual(alpha(of: round, x: 220, y: 220), 255)
+        let subject = drawn(CGSize(width: 100, height: 50)) { c in
+            c.setFillColor(UIColor.red.cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: 100, height: 50))
+        }
+        let sticker = StickerMaker.outlined(subject)
+        XCTAssertEqual(max(sticker.size.width, sticker.size.height), StickerMaker.side, accuracy: 1)
+        XCTAssertGreaterThan(sticker.size.width, sticker.size.height, "Form des Motivs bleibt")
+        XCTAssertTrue(StickerMaker.isClean(subject: CGSize(width: 300, height: 400), photo: CGSize(width: 900, height: 1200)))
+        XCTAssertFalse(StickerMaker.isClean(subject: CGSize(width: 900, height: 1200), photo: CGSize(width: 900, height: 1200)))
+        XCTAssertFalse(StickerMaker.isClean(subject: CGSize(width: 20, height: 20), photo: CGSize(width: 900, height: 1200)))
+        // Auch ohne Motiv (oder wenn der Simulator nicht freistellen kann) kommt immer ein Sticker heraus.
+        let made = await StickerMaker.make(from: photo)
+        XCTAssertGreaterThan(made.image.size.width, 0)
+        for seed in 0..<40 { XCTAssertTrue((2.0...6.0).contains(abs(StickerMaker.tilt(seed: seed)))) }
+    }
+
+    private func alpha(of image: UIImage, x: Int, y: Int) -> Int {
+        guard let cg = image.cgImage, let dot = cg.cropping(to: CGRect(x: x, y: y, width: 1, height: 1)),
+              let context = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return -1 }
+        context.draw(dot, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        guard let data = context.data else { return -1 }
+        return Int(data.load(fromByteOffset: 3, as: UInt8.self))
+    }
+
+    func testWaitingPhotosAreLimitedAndDeletable() {
+        PendingPhotos.clear()
+        defer { PendingPhotos.clear() }
+        let photo = drawn { c in
+            c.setFillColor(UIColor.orange.cgColor)
+            c.fill(CGRect(x: 0, y: 0, width: 640, height: 480))
+        }
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        for index in 0..<PendingPhotos.limit { XCTAssertTrue(PendingPhotos.add(photo, now: start.addingTimeInterval(Double(index)))) }
+        XCTAssertFalse(PendingPhotos.add(photo, now: start.addingTimeInterval(99)), "Mehr als fünf Fotos warten nie")
+        XCTAssertEqual(PendingPhotos.all().count, PendingPhotos.limit)
+        PendingPhotos.remove(PendingPhotos.all()[0])
+        XCTAssertEqual(PendingPhotos.all().count, PendingPhotos.limit - 1)
+        PendingPhotos.clear()
+        XCTAssertTrue(PendingPhotos.all().isEmpty)
+    }
+
+    /// Im Fragebogen kann ein Kind dabei sein: Dort steht kein Preis, erst hinter der Elternsperre.
+    func testNoPriceBeforeTheParentGate() {
+        for key in ["onboarding.price", "onboarding.price.trial", "onboarding.price.free"] {
+            let text = AppRecipe.config.texts[key] ?? ""
+            XCTAssertTrue(text.contains("%d"), key)
+            XCTAssertFalse(text.contains("%@") || text.contains("€"), key)
+        }
+    }
 }

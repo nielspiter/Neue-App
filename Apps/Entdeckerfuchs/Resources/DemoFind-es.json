@@ -1,0 +1,78 @@
+{
+  "language": "es",
+  "subject_kind": "animal",
+  "name": "Mariquita",
+  "display_name": "una mariquita",
+  "category": "animals",
+  "confidence": "fairly_sure",
+  "look_closer": "¿Tiene puntos negros en la espalda roja?",
+  "alternative": "una chinche roja",
+  "explanation": [
+    "La mariquita es un escarabajo pequeño con alas duras y rojas.",
+    "Come pulgones y así ayuda a las plantas.",
+    "En tu foto está sobre una hoja verde."
+  ],
+  "fun_fact": "Debajo de las alas rojas, la mariquita esconde unas alas finas para volar.",
+  "traits": [
+    "red",
+    "round",
+    "tiny",
+    "alive",
+    "has_legs",
+    "flies",
+    "outdoors"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+    {
+      "question": "¿Qué come la mariquita?",
+      "options": [
+        "Pulgones",
+        "Manzanas",
+        "Hierba"
+      ],
+      "correct": 0
+    },
+    {
+      "question": "¿De qué color es su espalda?",
+      "options": [
+        "Azul",
+        "Rojo",
+        "Morado"
+      ],
+      "correct": 1
+    },
+    {
+      "question": "¿Puede volar una mariquita?",
+      "options": [
+        "No, nunca",
+        "Solo en invierno",
+        "Sí"
+      ],
+      "correct": 2
+    }
+  ],
+  "mission": "Encuentra otra cosa de color rojo.",
+  "parent_tip": "Preguntad en la cena: ¿qué animales ayudan a las plantas del jardín?",
+  "refusal": "",
+  "questions": [
+    {
+      "question": "¿Por qué es tan roja?",
+      "answer": "El color rojo es un aviso. Los pájaros aprenden que sabe amarga. Por eso casi siempre la dejan en paz."
+    },
+    {
+      "question": "¿Cómo pasa el invierno?",
+      "answer": "En otoño busca un escondite, por ejemplo bajo hojas o corteza. Muchas mariquitas se juntan. En primavera se despiertan."
+    },
+    {
+      "question": "¿Los puntos dicen su edad?",
+      "answer": "No, eso es un cuento. El número de puntos muestra de qué tipo es. A una mariquita nunca le salen puntos nuevos."
+    }
+  ],
+  "features": [
+    "Alas duras rojas",
+    "Puntos negros",
+    "Seis patas cortas"
+  ]
+}

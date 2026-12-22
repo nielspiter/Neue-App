@@ -1,166 +1,228 @@
-import SwiftUI
+import AVFoundation
 import PhotosUI
-import Vision
+import SwiftUI
 import PhotoCore
 
 /// Eigener Entdecken-Ablauf dieser App (statt des Kern-Ablaufs), weil ein Kind ihn bedient:
-/// 1. Vor dem Senden prüft das iPhone selbst, ob ein Mensch auf dem Foto ist. Dann wird nichts gesendet.
+/// 1. Vor dem Senden sucht das iPhone selbst nach Menschen auf dem Foto. Findet es einen, wird nichts gesendet.
 /// 2. Die Bezahlseite erscheint hier nie; das regelt der Hauptbereich hinter der Elternsperre.
 struct DiscoverFlow: View {
     @Environment(CoreServices.self) private var core
-    @Environment(\.theme) private var theme
-    @Environment(\.modelContext) private var context
-    @Environment(BadgeStore.self) private var badges
 
     let profile: FamilyProfile
     let keepPhotos: Bool
+    /// Foto, das ohne Internet aufgehoben wurde und jetzt angeschaut werden soll.
+    var waiting: URL?
     let onClose: (_ savedFind: Bool) -> Void
 
-    enum Phase: Equatable {
+    enum Phase {
         case intro
         case camera
-        case checking(UIImage)
-        case person(UIImage)
+        case cameraDenied
+        case person
+        case notChecked
         case thinking(UIImage)
         case result(UIImage, FindAnalysis)
         case failed(UIImage, AnalysisError)
-
-        static func == (a: Phase, b: Phase) -> Bool { a.key == b.key }
-        var key: Int {
-            switch self {
-            case .intro: return 0
-            case .camera: return 1
-            case .checking: return 2
-            case .person: return 3
-            case .thinking: return 4
-            case .result: return 5
-            case .failed: return 6
-            }
-        }
     }
+
+    /// So oft darf die Familie dasselbe Foto mit einem Hinweis noch einmal anschauen lassen.
+    static let maxReasks = 2
 
     @State private var phase: Phase = .intro
     @State private var pickerItem: PhotosPickerItem?
     @State private var task: Task<Void, Never>?
+    @State private var reasks = 0
+    @State private var openWaiting: URL?
+    @State private var showSettingsGate = false
+    @AppStorage(Prefs.seenIntro) private var seenIntro = false
 
-    private var isScreenshot: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
+    private var isScreenshot: Bool { ShotArgs.flag("shotScan") }
+    private var hasCamera: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
 
     var body: some View {
-        Group {
-            switch phase {
-            case .intro:
-                intro
-            case .camera:
-                CameraPicker { image in
-                    if let image { check(image) } else { withAnimation { phase = .intro } }
-                }
-                .ignoresSafeArea()
-            case .checking(let image), .thinking(let image):
-                ThinkingView(image: image, onCancel: {
-                    task?.cancel()
-                    withAnimation { phase = .intro }
-                })
-            case .person:
-                RefusalView(
-                    title: T("person.title"), message: T("person.body"), sleeping: false,
-                    retake: { withAnimation { phase = .intro } }, close: { onClose(false) }
-                )
-            case .result(let image, let analysis):
-                FindResultView(
-                    image: image, analysis: analysis, profile: profile, keepPhoto: keepPhotos, isDemo: core.analysis.isDemo,
-                    onAgain: { withAnimation { phase = .intro } },
-                    onReask: { hint in send(image, hint: hint) },
-                    onDone: { saved in onClose(saved) }
-                )
-            case .failed(let image, let error):
-                FailedView(image: image, error: error, retry: { send(image) },
-                           retake: { withAnimation { phase = .intro } }, close: { onClose(false) })
-            }
-        }
-        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: phase)
-        .onAppear {
-            if isScreenshot, case .intro = phase {
-                send(DemoPhotos.image("demo-kaefer") ?? ImagePrep.placeholder(color: UIColor(theme.accentSecondary)))
-            }
-        }
-        .onDisappear { task?.cancel() }
-        .onChange(of: pickerItem) { _, item in
-            guard let item else { return }
-            Task {
-                if let data = try? await item.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data) {
-                    check(image)
-                }
+        content
+            .foxBackground()
+            .onAppear(perform: begin)
+            .onDisappear { task?.cancel() }
+            .onChange(of: pickerItem) { _, item in
+                guard let item else { return }
                 pickerItem = nil
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data) {
+                        check(image)
+                    } else {
+                        phase = .notChecked
+                    }
+                }
             }
+            .fullScreenCover(isPresented: $showSettingsGate) {
+                ParentGateView(reason: T("gate.reason.settings"), onPass: {
+                    showSettingsGate = false
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                }, onCancel: { showSettingsGate = false })
+            }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch phase {
+        case .intro:
+            intro
+        case .camera:
+            CameraPicker { image in
+                if let image { check(image) } else { phase = .intro }
+            }
+            .ignoresSafeArea()
+        case .cameraDenied:
+            VStack(spacing: 0) {
+                closeRow
+                MessageBody(title: T("camera.denied.title"), message: T("camera.denied.body"))
+                VStack(spacing: 4) {
+                    PhotosPicker(selection: $pickerItem, matching: .images) { Text(T("intro.library")) }
+                        .buttonStyle(FoxButtonStyle())
+                    Button(T("camera.denied.settings")) { showSettingsGate = true }
+                        .buttonStyle(QuietButtonStyle())
+                }
+                .padding(24)
+            }
+        case .person:
+            RefusalView(title: T("person.title"), message: T("person.body"), sleeping: false,
+                        mainTitle: T("refusal.again"), main: { phase = .intro }, secondTitle: T("common.close"), second: { onClose(false) })
+        case .notChecked:
+            RefusalView(title: T("notchecked.title"), message: T("notchecked.body"), sleeping: false,
+                        mainTitle: T("refusal.again"), main: { phase = .intro }, secondTitle: T("common.close"), second: { onClose(false) })
+        case .thinking(let image):
+            ThinkingView(image: image, onCancel: {
+                task?.cancel()
+                phase = .intro
+            })
+        case .result(let image, let analysis):
+            FindResultView(
+                image: image, analysis: analysis, profile: profile, keepPhoto: keepPhotos, isDemo: core.analysis.isDemo,
+                onAgain: { phase = .intro },
+                onReask: reaskAction(for: image),
+                onDone: { saved in onClose(saved) }
+            )
+        case .failed(let image, let error):
+            FailedView(error: error, retry: { send(image) }, keep: keepAction(for: image, error: error),
+                       retake: { phase = .intro }, close: { onClose(false) })
         }
+    }
+
+    private var closeRow: some View {
+        HStack {
+            Spacer()
+            CloseButton { onClose(false) }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
     }
 
     // MARK: Vor der Kamera
 
     private var intro: some View {
-        VStack(spacing: 20) {
-            HStack {
-                Spacer()
-                Button { onClose(false) } label: {
-                    Image(systemName: "xmark.circle.fill").font(.title).foregroundStyle(.secondary)
+        VStack(spacing: 0) {
+            closeRow
+            VStack(spacing: 24) {
+                Spacer(minLength: 0)
+                FoxView(size: 150)
+                Text(T("intro.title"))
+                    .font(.fox(.largeTitle, .heavy))
+                    .foregroundStyle(Color.foxInk)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 16) {
+                    rule("camera.fill", T("intro.rule.things"))
+                    rule("person.fill.xmark", T("intro.rule.people"))
+                    rule("hand.raised.fill", T("intro.rule.touch"))
                 }
-                .accessibilityLabel(T("common.close"))
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
-            FoxView(size: 140)
-            Text(T("intro.title")).font(theme.heading(.largeTitle)).multilineTextAlignment(.center)
-            VStack(alignment: .leading, spacing: 12) {
-                rule("checkmark.circle.fill", T("intro.rule.things"), .green)
-                rule("person.crop.circle.badge.xmark", T("intro.rule.people"), .orange)
-                rule("hand.raised.fill", T("intro.rule.touch"), .orange)
+            .padding(.horizontal, 28)
+            .fillsScreenOrScrolls()
+            VStack(spacing: 4) {
+                if hasCamera {
+                    Button(T("intro.camera"), action: openCamera).buttonStyle(FoxButtonStyle())
+                    PhotosPicker(selection: $pickerItem, matching: .images) { Text(T("intro.library")) }
+                        .buttonStyle(QuietButtonStyle())
+                } else {
+                    PhotosPicker(selection: $pickerItem, matching: .images) { Text(T("intro.library")) }
+                        .buttonStyle(FoxButtonStyle())
+                }
+                if !core.purchases.hasAccess {
+                    Text(T("intro.left", DailyAllowance.left()))
+                        .font(.fox(.footnote, .medium))
+                        .foregroundStyle(Color.foxQuiet)
+                }
             }
-            .padding(18)
-            .cardSurface()
-            Spacer(minLength: 0)
-            Button {
-                withAnimation { phase = UIImagePickerController.isSourceTypeAvailable(.camera) ? .camera : .intro }
-            } label: {
-                Label(T("intro.camera"), systemImage: "camera.fill")
-            }
-            .buttonStyle(.primary)
-            .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
-            PhotosPicker(selection: $pickerItem, matching: .images) {
-                Label(T("intro.library"), systemImage: "photo.on.rectangle")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.secondary)
-            if !core.purchases.hasAccess {
-                Text(T("intro.left", DailyAllowance.left()))
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(.secondary)
-            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 12)
         }
-        .padding(24)
-        .screenBackground()
     }
 
-    private func rule(_ symbol: String, _ text: String, _ color: Color) -> some View {
-        Label {
-            Text(text).font(theme.font(.body, weight: .medium))
-        } icon: {
-            Image(systemName: symbol).foregroundStyle(color).font(.title3)
+    private func rule(_ symbol: String, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Image(systemName: symbol)
+                .font(.fox(.title3, .semibold))
+                .foregroundStyle(Color.foxAccentText)
+                .frame(width: 32)
+            Text(text).font(.fox(.title3, .semibold)).foregroundStyle(Color.foxInk)
         }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Ablauf
 
+    private func begin() {
+        guard case .intro = phase else { return }
+        if let shot = ShotArgs.string("shotCamera") {
+            if shot == "denied" { phase = .cameraDenied }
+        } else if isScreenshot {
+            if let photo = DemoData.photo("demo-kaefer") { send(photo) }
+        } else if let waiting, let data = try? Data(contentsOf: waiting), let image = UIImage(data: data) {
+            check(image, from: waiting)
+        } else if seenIntro, hasCamera, AVCaptureDevice.authorizationStatus(for: .video) == .authorized {
+            // Ab dem zweiten Mal ohne Umweg in die Kamera; „Abbrechen“ dort führt zu den Regeln und zur Fotoauswahl.
+            phase = .camera
+        }
+    }
+
+    private func openCamera() {
+        seenIntro = true
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            phase = .camera
+        case .notDetermined:
+            Task {
+                let allowed = await AVCaptureDevice.requestAccess(for: .video)
+                phase = allowed ? .camera : .cameraDenied
+            }
+        default:
+            phase = .cameraDenied
+        }
+    }
+
     /// Erst auf dem Gerät nach Menschen suchen, dann senden.
-    private func check(_ image: UIImage) {
-        phase = .checking(image)
+    /// - Parameter file: aufgehobenes Foto, das danach nicht mehr gebraucht wird.
+    private func check(_ image: UIImage, from file: URL? = nil) {
+        openWaiting = file
+        reasks = 0
+        phase = .thinking(image)
         task?.cancel()
         task = Task { @MainActor in
-            let hasPerson = await PersonCheck.containsPerson(image)
+            let verdict = await PersonCheck.verdict(for: image)
             guard !Task.isCancelled else { return }
-            if hasPerson {
-                Haptics.warning()
-                withAnimation { phase = .person(image) }
-            } else {
+            switch verdict {
+            case .clear:
                 send(image)
+            case .person:
+                Haptics.warning()
+                forgetWaiting()
+                phase = .person
+            case .unknown:
+                Haptics.warning()
+                forgetWaiting()
+                phase = .notChecked
             }
         }
     }
@@ -184,18 +246,21 @@ struct DiscoverFlow: View {
             }
             do {
                 var context = profile.context
-                if let hint { context["description"] = String(hint.prefix(80)) }
-                let raw = try await core.analysis.analyze(FindAnalysis.self, imageJPEG: jpeg, context: context)
+                if let hint { context["description"] = String(hint.prefix(60)) }
+                let answer = try await core.analysis.analyzeDetailed(FindAnalysis.self, imagesJPEG: [jpeg], context: context)
+                var raw = answer.output
+                raw.language = AppLang.answerLanguage
                 let analysis = raw.cleaned
-                let elapsed = Date().timeIntervalSince(started)
-                if elapsed < 2.0 { try await Task.sleep(nanoseconds: UInt64((2.0 - elapsed) * 1_000_000_000)) }
+                let wait = isScreenshot ? 0 : 1.6 - Date().timeIntervalSince(started)
+                if wait > 0 { try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000)) }
                 try Task.checkCancellation()
                 if analysis.isUsable {
-                    if !core.purchases.hasAccess && hint == nil { DailyAllowance.record() }
-                    core.notePositiveMoment()
+                    // Dasselbe Foto noch einmal (Antwort lag schon auf dem iPhone) kostet keine Entdeckung.
+                    if !core.purchases.hasAccess, hint == nil, !answer.fromCache { DailyAllowance.record() }
                     Haptics.success()
                 }
-                withAnimation { phase = .result(image, analysis) }
+                forgetWaiting()
+                phase = .result(image, analysis)
             } catch is CancellationError {
                 return
             } catch let error as AnalysisError {
@@ -207,232 +272,152 @@ struct DiscoverFlow: View {
             }
         }
     }
-}
 
-/// Sucht auf dem iPhone (ohne Internet) nach Gesichtern und Menschen.
-enum PersonCheck {
-    enum Verdict: Equatable {
-        /// Kein Mensch gefunden: darf gesendet werden.
-        case clear
-        /// Mensch, Gesicht, Körper oder Hand als Hauptmotiv gefunden.
-        case person
-        /// Prüfung nicht möglich (Bild unlesbar, Vision-Fehler): im Zweifel nicht senden.
-        case unknown
-    }
-
-    /// Was Vision gefunden hat, als einfache Zahlen. Getrennt von Vision, damit die Regeln testbar sind.
-    struct Findings {
-        var faceConfidences: [Float] = []
-        /// Sicherheit und Bildanteil (0...1) je gefundenem Menschen.
-        var humans: [(confidence: Float, area: CGFloat)] = []
-        var bodyConfidences: [Float] = []
-        /// Bildanteil (0...1), den jede gefundene Hand überspannt.
-        var handAreas: [CGFloat] = []
-    }
-
-    /// Bewusst vorsichtig: lieber ein Foto zu viel ablehnen (auch Puppen, Plakate, Spiegelbilder).
-    /// Eine Hand, die etwas hält, ist erlaubt; eine Hand als Hauptmotiv (über ein Viertel des Bildes) nicht.
-    static func decide(_ f: Findings) -> Verdict {
-        let found = f.faceConfidences.contains { $0 > 0.4 }
-            || f.humans.contains { $0.confidence > 0.4 && $0.area > 0.02 }
-            || f.bodyConfidences.contains { $0 > 0.4 }
-            || f.handAreas.contains { $0 > 0.25 }
-        return found ? .person : .clear
-    }
-
-    static func containsPerson(_ image: UIImage) async -> Bool {
-        await verdict(for: image) != .clear
-    }
-
-    static func verdict(for image: UIImage) async -> Verdict {
-        // Bilder ohne CGImage (z. B. aus CIImage) erst zeichnen; geht das nicht, wird nicht gesendet.
-        let drawn: CGImage? = image.cgImage ?? (image.size.width > 0 && image.size.height > 0
-            ? UIGraphicsImageRenderer(size: image.size).image { _ in image.draw(at: .zero) }.cgImage : nil)
-        guard let cg = drawn, cg.width > 0, cg.height > 0 else { return .unknown }
-        let orientation = image.cgImage == nil ? CGImagePropertyOrientation.up : CGImagePropertyOrientation(image.imageOrientation)
-        return await Task.detached(priority: .userInitiated) { PersonCheck.verdict(for: cg, orientation: orientation) }.value
-    }
-
-    static func verdict(for cg: CGImage, orientation: CGImagePropertyOrientation = .up) -> Verdict {
-        let faces = VNDetectFaceRectanglesRequest()
-        let humans = VNDetectHumanRectanglesRequest()
-        humans.upperBodyOnly = false
-        let bodies = VNDetectHumanBodyPoseRequest()
-        let hands = VNDetectHumanHandPoseRequest()
-        hands.maximumHandCount = 2
-        let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation)
-        // Gesichter und Menschen-Umrisse sind Pflicht: geht das nicht, wird nicht gesendet.
-        do {
-            try handler.perform([faces, humans])
-        } catch {
-            return .unknown
+    private func reaskAction(for image: UIImage) -> ((String) -> Void)? {
+        guard reasks < Self.maxReasks else { return nil }
+        return { hint in
+            reasks += 1
+            send(image, hint: hint)
         }
-        // Körperhaltung und Hände sind Zusatz: Manche Geräte (und der Simulator) haben diese Modelle nicht.
-        // Fehlen sie, entscheiden Gesicht und Umriss allein, statt jedes Foto abzulehnen.
-        try? handler.perform([bodies])
-        try? handler.perform([hands])
-        var f = Findings()
-        f.faceConfidences = (faces.results ?? []).map(\.confidence)
-        f.humans = (humans.results ?? []).map { (confidence: $0.confidence, area: $0.boundingBox.width * $0.boundingBox.height) }
-        f.bodyConfidences = (bodies.results ?? []).map(\.confidence)
-        f.handAreas = (hands.results ?? []).map { obs in
-            guard let points = try? obs.recognizedPoints(.all).values.filter({ $0.confidence > 0.3 }), points.count > 5 else { return 0 }
-            let xs = points.map(\.location.x), ys = points.map(\.location.y)
-            return ((xs.max() ?? 0) - (xs.min() ?? 0)) * ((ys.max() ?? 0) - (ys.min() ?? 0))
-        }
-        return decide(f)
     }
-}
 
-extension CGImagePropertyOrientation {
-    init(_ o: UIImage.Orientation) {
-        switch o {
-        case .up: self = .up
-        case .down: self = .down
-        case .left: self = .left
-        case .right: self = .right
-        case .upMirrored: self = .upMirrored
-        case .downMirrored: self = .downMirrored
-        case .leftMirrored: self = .leftMirrored
-        case .rightMirrored: self = .rightMirrored
-        @unknown default: self = .up
+    // MARK: Fotos ohne Internet aufheben
+
+    private func forgetWaiting() {
+        if let openWaiting { PendingPhotos.remove(openWaiting) }
+        openWaiting = nil
+    }
+
+    /// Nur wenn der Fehler vom Netz kommt und noch Platz ist. Ein schon aufgehobenes Foto bleibt einfach liegen.
+    private func keepAction(for image: UIImage, error: AnalysisError) -> (() -> Void)? {
+        switch error {
+        case .offline, .server, .rateLimited, .paused: break
+        default: return nil
+        }
+        if openWaiting != nil { return { onClose(false) } }
+        guard PendingPhotos.all().count < PendingPhotos.limit else { return nil }
+        return {
+            PendingPhotos.add(image)
+            onClose(false)
         }
     }
 }
 
-/// Kamera des iPhones (Systemkamera, ohne Bearbeiten).
-struct CameraPicker: UIViewControllerRepresentable {
-    let onImage: (UIImage?) -> Void
-
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.sourceType = .camera
-        picker.cameraCaptureMode = .photo
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(onImage: onImage) }
-
-    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        let onImage: (UIImage?) -> Void
-        init(onImage: @escaping (UIImage?) -> Void) { self.onImage = onImage }
-
-        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-            let image = (info[.originalImage] as? UIImage).map { ImagePrep.resized($0, maxSide: 2048) }
-            onImage(image)
-        }
-
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            onImage(nil)
-        }
-    }
-}
-
-/// Der Fuchs denkt nach: rundes Foto mit kreisenden Ringen (Aufbau-Variante "Ringe").
+/// Der Fuchs denkt nach: Das Foto liegt als runder Sticker da, der Fuchs schaut es sich an.
 struct ThinkingView: View {
-    @Environment(\.theme) private var theme
     let image: UIImage
     let onCancel: () -> Void
-    @State private var spin = false
     @State private var line = 0
-    private let timer = Timer.publish(every: 1.6, on: .main, in: .common).autoconnect()
+    private let timer = Timer.publish(every: 1.8, on: .main, in: .common).autoconnect()
 
     private var lines: [String] { [T("think.1"), T("think.2"), T("think.3")] }
 
     var body: some View {
-        VStack(spacing: 28) {
+        VStack(spacing: 32) {
             Spacer()
-            ZStack {
-                Circle()
-                    .trim(from: 0, to: 0.7)
-                    .stroke(theme.gradient, style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                    .frame(width: 250, height: 250)
-                    .rotationEffect(.degrees(spin ? 360 : 0))
-                Circle()
-                    .trim(from: 0, to: 0.4)
-                    .stroke(theme.accent.opacity(0.35), style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                    .frame(width: 280, height: 280)
-                    .rotationEffect(.degrees(spin ? -360 : 0))
+            ZStack(alignment: .bottomTrailing) {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
-                    .frame(width: 210, height: 210)
+                    .frame(width: 240, height: 240)
                     .clipShape(Circle())
-                FoxView(size: 86, thinking: true)
-                    .offset(x: 100, y: 96)
+                    .overlay(Circle().strokeBorder(.white, lineWidth: 9))
+                    .shadow(color: Color(uiColor: UIColor(rgb: 0x1B1F3B)).opacity(0.18), radius: 6, x: 0, y: 3)
+                    .rotationEffect(.degrees(-4))
+                    .accessibilityHidden(true)
+                FoxView(size: 120, thinking: true).offset(x: 34, y: 34)
             }
-            .animation(.linear(duration: 2.4).repeatForever(autoreverses: false), value: spin)
             Text(lines[line % lines.count])
-                .font(theme.heading(.title2))
+                .font(.fox(.title2, .heavy))
+                .foregroundStyle(Color.foxInk)
                 .multilineTextAlignment(.center)
-                .contentTransition(.opacity)
-                .id(line)
+                .frame(minHeight: 70, alignment: .top)
+                .padding(.top, 20)
             Spacer()
-            Button(T("common.cancel"), action: onCancel)
-                .font(theme.font(.body))
-                .foregroundStyle(.secondary)
+            Button(T("common.cancel"), action: onCancel).buttonStyle(QuietButtonStyle())
         }
         .padding(28)
-        .screenBackground()
-        .onAppear { spin = true }
-        .onReceive(timer) { _ in withAnimation { line += 1 } }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onReceive(timer) { _ in line += 1 }
+    }
+}
+
+/// Fuchs, Überschrift und ein Satz, mittig.
+struct MessageBody: View {
+    let title: String
+    let message: String
+    var sleeping = false
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Spacer(minLength: 0)
+            FoxView(size: 170, sleeping: sleeping)
+            Text(title)
+                .font(.fox(.title, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .accessibilityAddTraits(.isHeader)
+            Text(message)
+                .font(.fox(.title3))
+                .foregroundStyle(Color.foxQuiet)
+            Spacer(minLength: 0)
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 28)
+        .fillsScreenOrScrolls()
     }
 }
 
 /// Freundliche Ablehnung (Mensch auf dem Foto, unklares Foto, ungeeignetes Motiv, heute keine Entdeckung mehr).
 struct RefusalView: View {
-    @Environment(\.theme) private var theme
     let title: String
     let message: String
     var sleeping = false
-    var retakeTitle: String? = nil
-    let retake: (() -> Void)?
-    let close: () -> Void
+    let mainTitle: String
+    let main: () -> Void
+    let secondTitle: String
+    let second: () -> Void
 
     var body: some View {
-        VStack(spacing: 20) {
-            Spacer()
-            FoxView(size: 150, sleeping: sleeping)
-            Text(title).font(theme.heading(.title)).multilineTextAlignment(.center)
-            Text(message).font(theme.font(.title3)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Spacer()
-            if let retake {
-                Button(retakeTitle ?? T("refusal.again"), action: retake).buttonStyle(.primary)
+        VStack(spacing: 0) {
+            MessageBody(title: title, message: message, sleeping: sleeping)
+            VStack(spacing: 4) {
+                Button(mainTitle, action: main).buttonStyle(FoxButtonStyle())
+                Button(secondTitle, action: second).buttonStyle(QuietButtonStyle())
             }
-            Button(T("common.close"), action: close).buttonStyle(.secondary)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 12)
         }
-        .padding(28)
-        .screenBackground()
+        .foxBackground()
     }
 }
 
 /// Technischer Fehler: verständlich, mit nächstem Schritt. Zählt nicht als Entdeckung.
 struct FailedView: View {
-    @Environment(\.theme) private var theme
-    let image: UIImage
     let error: AnalysisError
     let retry: () -> Void
+    /// Foto für später aufheben, falls möglich.
+    let keep: (() -> Void)?
     let retake: () -> Void
     let close: () -> Void
 
     var body: some View {
-        VStack(spacing: 18) {
-            Spacer()
-            FoxView(size: 120, sleeping: true)
-            Text(T("failed.title")).font(theme.heading(.title2))
-            Text(error.errorDescription ?? "").font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Text(T("failed.notCounted")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Spacer()
-            if error != .notConfigured {
-                Button(T("common.retry"), action: retry).buttonStyle(.primary)
+        VStack(spacing: 0) {
+            MessageBody(title: T("failed.title"), message: (error.errorDescription ?? "") + " " + T("failed.notCounted"), sleeping: true)
+            VStack(spacing: 8) {
+                if error == .notConfigured {
+                    Button(T("common.close"), action: close).buttonStyle(FoxButtonStyle())
+                } else {
+                    Button(T("common.retry"), action: retry).buttonStyle(FoxButtonStyle())
+                    if let keep { Button(T("failed.keep"), action: keep).buttonStyle(SkyButtonStyle()) }
+                    HStack {
+                        Button(T("refusal.again"), action: retake).buttonStyle(QuietButtonStyle())
+                        Button(T("common.close"), action: close).buttonStyle(QuietButtonStyle())
+                    }
+                }
             }
-            Button(T("refusal.again"), action: retake).buttonStyle(.secondary)
-            Button(T("common.close"), action: close).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 12)
         }
-        .padding(28)
-        .screenBackground()
+        .foxBackground()
     }
 }

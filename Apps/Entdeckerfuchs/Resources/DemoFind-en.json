@@ -1,0 +1,78 @@
+{
+  "language": "en",
+  "subject_kind": "animal",
+  "name": "Ladybird",
+  "display_name": "a ladybird",
+  "category": "animals",
+  "confidence": "fairly_sure",
+  "look_closer": "Does it have black dots on its red back?",
+  "alternative": "a firebug",
+  "explanation": [
+    "A ladybird is a small beetle with red wing covers.",
+    "It eats greenfly and helps the plants.",
+    "In your photo it is sitting on a green leaf."
+  ],
+  "fun_fact": "The ladybird hides thin wings for flying under its red wing covers.",
+  "traits": [
+    "red",
+    "round",
+    "tiny",
+    "alive",
+    "has_legs",
+    "flies",
+    "outdoors"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+    {
+      "question": "What does a ladybird like to eat?",
+      "options": [
+        "Greenfly",
+        "Apples",
+        "Grass"
+      ],
+      "correct": 0
+    },
+    {
+      "question": "What colour is its back?",
+      "options": [
+        "Blue",
+        "Red",
+        "Purple"
+      ],
+      "correct": 1
+    },
+    {
+      "question": "Can a ladybird fly?",
+      "options": [
+        "No, never",
+        "Only in winter",
+        "Yes"
+      ],
+      "correct": 2
+    }
+  ],
+  "mission": "Find something else that is red.",
+  "parent_tip": "Ask at dinner: which animals help plants in the garden?",
+  "refusal": "",
+  "questions": [
+    {
+      "question": "Why is the ladybird so red?",
+      "answer": "The red colour is a warning. Birds learn that red beetles taste bitter. So they mostly leave it alone."
+    },
+    {
+      "question": "How does a ladybird spend the winter?",
+      "answer": "In autumn it looks for a safe hiding place, for example under leaves or bark. Many ladybirds often huddle together. In spring they wake up again."
+    },
+    {
+      "question": "Do the dots show its age?",
+      "answer": "No, that is just a story. The number of dots shows which kind it is. A ladybird never gets new dots."
+    }
+  ],
+  "features": [
+    "Red wing covers",
+    "Black dots",
+    "Six short legs"
+  ]
+}

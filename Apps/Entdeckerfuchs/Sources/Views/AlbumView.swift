@@ -2,197 +2,229 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Sammelalbum: neun Seiten (Tiere, Pflanzen, Fahrzeuge ...), jede mit ihren Stickern. Abzeichen darunter.
+/// Sticker-Album: je Thema eine Reihe Plätze, drei Sticker nebeneinander, freie Plätze gestrichelt.
+/// Dazu der Verlauf nach Tagen und die Abzeichen.
 struct AlbumView: View {
-    @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Find.date, order: .reverse) private var finds: [Find]
     let onDiscover: () -> Void
+    let onParents: () -> Void
 
-    private let columns = [GridItem(.adaptive(minimum: 150), spacing: 14)]
-    enum Mode: Hashable { case pages, timeline }
-    @State private var mode: Mode = UserDefaults.standard.string(forKey: "albumMode") == "timeline" ? .timeline : .pages
-
-    /// Verlauf: alle Funde nach Tagen, neueste oben (wie ein Entdecker-Tagebuch).
-    @ViewBuilder private var timeline: some View {
-        if finds.isEmpty {
-            EmptyStateView(systemImage: "calendar", title: T("album.empty.title"), message: T("album.empty.body"),
-                           actionTitle: T("home.discover"), action: onDiscover)
-        } else {
-            let days = Dictionary(grouping: finds) { Calendar.current.startOfDay(for: $0.date) }
-            ForEach(days.keys.sorted(by: >), id: \.self) { day in
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                        .font(theme.font(.subheadline, weight: .bold))
-                        .foregroundStyle(.secondary)
-                    ForEach(days[day] ?? []) { find in
-                        NavigationLink {
-                            FindDetailView(find: find)
-                        } label: {
-                            HStack(spacing: 14) {
-                                FindThumb(find: find, size: 52)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(find.name).font(theme.font(.headline, weight: .semibold))
-                                    Text(find.category.title).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                            }
-                            .padding(12)
-                            .cardSurface()
-                            .accessibilityElement(children: .combine)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-        }
-    }
+    enum Mode: String, CaseIterable { case stickers, timeline, badges }
+    @State private var mode = ShotArgs.string("albumMode").flatMap(Mode.init) ?? .stickers
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    RankCard(count: finds.count)
-                    Picker(T("album.mode"), selection: $mode) {
-                        Text(T("album.mode.pages")).tag(Mode.pages)
-                        Text(T("album.mode.timeline")).tag(Mode.timeline)
-                    }
-                    .pickerStyle(.segmented)
-                    if mode == .pages {
-                        Text(T("album.count", finds.count, FindCategory.allCases.filter { c in finds.contains { $0.category == c } }.count))
-                            .font(theme.font(.subheadline, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                        LazyVGrid(columns: columns, spacing: 14) {
-                            ForEach(FindCategory.allCases) { category in
-                                NavigationLink(value: category) {
-                                    pageTile(category)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        SectionHeader(T("album.badges"))
-                        BadgeGrid(store: badges)
-                    } else {
-                        timeline
-                    }
+            VStack(spacing: 0) {
+                PageHeader(title: T("tab.album"), onParents: onParents)
+                Picker(T("album.mode"), selection: $mode) {
+                    ForEach(Mode.allCases, id: \.self) { Text(T("album.mode.\($0.rawValue)")).tag($0) }
                 }
-                .padding(20)
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
+                ScrollView {
+                    Group {
+                        switch mode {
+                        case .stickers: stickers
+                        case .timeline: timeline
+                        case .badges: BadgePage(count: finds.count, badges: badges)
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 32)
+                }
+                .scrollIndicators(.hidden)
             }
-            .screenBackground()
-            .onChange(of: mode) { _, new in UserDefaults.standard.set(new == .timeline ? "timeline" : "pages", forKey: "albumMode") }
-            .navigationTitle(T("tab.album"))
-            .navigationDestination(for: FindCategory.self) { category in
-                AlbumPageView(category: category, finds: finds.filter { $0.category == category }, onDiscover: onDiscover)
+            .foxBackground()
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Find.self) { find in
+                FindDetailView(find: find).toolbar(.visible, for: .navigationBar).navigationBarTitleDisplayMode(.inline)
             }
         }
     }
 
-    private func pageTile(_ category: FindCategory) -> some View {
-        let count = finds.filter { $0.category == category }.count
-        return VStack(alignment: .leading, spacing: 10) {
-            StickerView(category: category, size: 52)
-                .saturation(count == 0 ? 0 : 1)
-                .opacity(count == 0 ? 0.5 : 1)
-            Text(category.title).font(theme.heading(.headline))
-            Text(count == 0 ? T("album.page.empty") : T("album.page.count", count))
-                .font(theme.font(.footnote))
-                .foregroundStyle(.secondary)
+    // MARK: Sticker
+
+    /// Themen mit Stickern zuerst, damit das Album nie mit leeren Seiten beginnt.
+    private var themes: [FindCategory] {
+        let filled = Set(finds.map(\.category))
+        return FindCategory.allCases.filter { filled.contains($0) } + FindCategory.allCases.filter { !filled.contains($0) }
+    }
+
+    private var stickers: some View {
+        VStack(alignment: .leading, spacing: 32) {
+            if finds.isEmpty {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(T("album.empty")).font(.fox(.title3)).foregroundStyle(Color.foxQuiet)
+                    Button(T("home.go"), action: onDiscover).buttonStyle(FoxButtonStyle())
+                }
+            } else {
+                MonthTask(finds: finds)
+            }
+            ForEach(themes) { theme in
+                StickerPage(theme: theme, finds: finds.filter { $0.category == theme })
+            }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
+    }
+
+    // MARK: Verlauf
+
+    /// Alle Funde nach Tagen, neueste oben (wie ein Entdecker-Tagebuch).
+    @ViewBuilder private var timeline: some View {
+        if finds.isEmpty {
+            Text(T("album.empty")).font(.fox(.title3)).foregroundStyle(Color.foxQuiet).frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            let days = Dictionary(grouping: finds) { Calendar.current.startOfDay(for: $0.date) }
+            LazyVStack(alignment: .leading, spacing: 24) {
+                ForEach(days.keys.sorted(by: >), id: \.self) { day in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(Self.dayTitle(day))
+                            .font(.fox(.title3, .heavy))
+                            .foregroundStyle(Color.foxInk)
+                            .accessibilityAddTraits(.isHeader)
+                        ForEach(days[day] ?? []) { find in
+                            NavigationLink(value: find) { row(find) }.buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static func dayTitle(_ day: Date) -> String {
+        if Calendar.current.isDateInToday(day) { return T("album.today") }
+        if Calendar.current.isDateInYesterday(day) { return T("album.yesterday") }
+        return day.formatted(Date.FormatStyle(locale: AppLang.locale).weekday(.wide).day().month(.wide))
+    }
+
+    private func row(_ find: Find) -> some View {
+        HStack(spacing: 16) {
+            FindSticker(find: find, size: 72)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(find.name).font(.fox(.title3, .bold)).foregroundStyle(Color.foxInk)
+                Text(find.category.title).font(.fox(.subheadline)).foregroundStyle(Color.foxQuiet)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 6)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Eine Album-Seite mit allen Funden dieser Art.
-struct AlbumPageView: View {
-    @Environment(\.theme) private var theme
-    let category: FindCategory
+/// Eine Album-Seite: Überschrift und Plätze in Dreierreihen, immer bis zur vollen Reihe aufgefüllt.
+struct StickerPage: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let theme: FindCategory
     let finds: [Find]
-    let onDiscover: () -> Void
+
+    /// Freie Plätze: Die Reihe wird voll, und nach einer vollen Reihe wartet die nächste.
+    static func freeSlots(for count: Int) -> Int { 3 - count % 3 }
+
+    private var columns: [GridItem] { Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3) }
 
     var body: some View {
-        ScrollView {
-            if finds.isEmpty {
-                EmptyStateView(systemImage: category.symbol, title: T("album.empty.title"), message: T("album.empty.body"),
-                               actionTitle: T("home.discover"), action: onDiscover)
-                    .padding(.top, 40)
-            } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 16)], spacing: 18) {
-                    ForEach(finds) { find in
-                        NavigationLink {
-                            FindDetailView(find: find)
-                        } label: {
-                            VStack(spacing: 6) {
-                                FindThumb(find: find, size: 84)
-                                Text(find.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2).multilineTextAlignment(.center)
-                            }
+        VStack(alignment: .leading, spacing: 14) {
+            Text(theme.title)
+                .font(.fox(.title2, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: columns, spacing: 16) {
+                ForEach(finds) { find in
+                    NavigationLink(value: find) {
+                        VStack(spacing: 4) {
+                            FindSticker(find: find, size: 104)
+                            Text(find.name)
+                                .font(.fox(.subheadline, .semibold))
+                                .foregroundStyle(Color.foxInk)
+                                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                                .minimumScaleFactor(0.65)
+                                .multilineTextAlignment(.center)
                         }
-                        .buttonStyle(.plain)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
                 }
-                .padding(20)
+                ForEach(0..<Self.freeSlots(for: finds.count), id: \.self) { _ in EmptySlot() }
             }
         }
-        .screenBackground()
-        .navigationTitle(category.title)
     }
 }
 
-/// Ein Fund im Album: Erklärung zum erneuten Vorlesen, Wusstest du, Schutzsatz.
-struct FindDetailView: View {
-    @Environment(\.theme) private var theme
-    @State private var reader = ReadAloud()
-    let find: Find
+/// Monats-Aufgabe: ein Satz und Pfoten zum Mitzählen.
+struct MonthTask: View {
+    let finds: [Find]
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 14) {
-                    FindThumb(find: find, size: 96)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(find.name).font(theme.heading(.title))
-                        Text(find.date.formatted(date: .abbreviated, time: .omitted))
-                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    }
+        let month = MonthChallenge.ofTheMonth()
+        let done = month.progress(finds: finds)
+        VStack(alignment: .leading, spacing: 8) {
+            Text(month.title).font(.fox(.title3, .bold)).foregroundStyle(Color.foxInk)
+            HStack(spacing: 8) {
+                ForEach(0..<month.target, id: \.self) { index in
+                    Image(systemName: index < done ? "pawprint.fill" : "pawprint")
+                        .font(.fox(.title2, .semibold))
+                        .foregroundStyle(index < done ? Color.foxAccentText : Color.foxLine)
                 }
-                if let analysis = find.analysis {
-                    if let note = SafetyRules.note(for: analysis.effectiveSafety, aiNote: analysis.safetyNote) {
-                        Label(note, systemImage: analysis.effectiveSafety.symbol)
-                            .font(theme.font(.body, weight: .semibold))
-                            .foregroundStyle(Color(hex: 0x7A3300))
-                            .padding(14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color(hex: 0xFFE2B8), in: RoundedRectangle(cornerRadius: 16))
-                    }
-                    FoxBubble {
-                        VStack(alignment: .leading, spacing: 8) {
-                            ForEach(Array(analysis.explanation.enumerated()), id: \.offset) { _, s in Text(s).font(theme.font(.body)) }
-                            Button { reader.toggle([find.name] + analysis.explanation) } label: {
-                                Label(reader.isSpeaking ? T("read.stop") : T("read.start"), systemImage: "speaker.wave.2.circle.fill")
-                                    .font(theme.font(.headline, weight: .bold))
-                            }
-                        }
-                    }
-                    if !analysis.funFact.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Label(T("result.fact"), systemImage: "lightbulb.max.fill").font(theme.heading(.headline))
-                            Text(analysis.funFact).font(theme.font(.body))
-                        }
-                        .padding(16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .cardSurface()
-                    }
-                    if !analysis.followUps.isEmpty {
-                        FollowUpBlock(followUps: analysis.followUps, reader: reader)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(month.title + ". " + T("home.month.progress", done, month.target))
+    }
+}
+
+/// Rang und Abzeichen. Erreichte Abzeichen sind Sticker, die anderen gestrichelte Plätze mit dem, was zu tun ist.
+struct BadgePage: View {
+    let count: Int
+    let badges: BadgeStore
+
+    private static let colors: [UInt32] = [0xF0672A, 0x2F6BFF, 0x2E9E4F, 0x8A4FD8, 0xD6337C, 0x0E9BB8]
+
+    var body: some View {
+        let rank = ExplorerRank.of(finds: count)
+        VStack(alignment: .leading, spacing: 32) {
+            HStack(spacing: 16) {
+                StickerImage(image: StickerCache.drawn(symbol: rank.symbol, color: UIColor(rgb: 0xF0672A)), size: 96, tilt: -4)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(rank.title).font(.fox(.title2, .heavy)).foregroundStyle(Color.foxInk)
+                    if let next = rank.nextAt {
+                        ProgressView(value: rank.progress(finds: count)).tint(Color.foxOrange)
+                        Text(T("rank.next", next - count, ExplorerRank.of(finds: next).title))
+                            .font(.fox(.subheadline)).foregroundStyle(Color.foxQuiet)
+                    } else {
+                        Text(T("rank.top")).font(.fox(.subheadline)).foregroundStyle(Color.foxQuiet)
                     }
                 }
             }
-            .padding(20)
+            .accessibilityElement(children: .combine)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 3), spacing: 24) {
+                ForEach(Array(badges.all.enumerated()), id: \.element.id) { index, badge in
+                    cell(badge, unlocked: badges.isUnlocked(badge.id), color: Self.colors[index % Self.colors.count], tilt: StickerMaker.tilt(seed: index))
+                }
+            }
         }
-        .screenBackground()
-        .onDisappear { reader.stop() }
+    }
+
+    private func cell(_ badge: Badge, unlocked: Bool, color: UInt32, tilt: Double) -> some View {
+        VStack(spacing: 4) {
+            if unlocked {
+                StickerImage(image: StickerCache.drawn(symbol: badge.systemImage, color: UIColor(rgb: color)), size: 84, tilt: tilt)
+            } else {
+                EmptySlot(size: 84).overlay {
+                    Image(systemName: badge.systemImage).font(.system(size: 26, weight: .semibold)).foregroundStyle(Color.foxLine)
+                }
+            }
+            Text(badge.title)
+                .font(.fox(.footnote, .bold))
+                .foregroundStyle(Color.foxInk)
+            Text(badge.detail)
+                .font(.fox(.caption))
+                .foregroundStyle(Color.foxQuiet)
+        }
+        .multilineTextAlignment(.center)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(T(unlocked ? "badge.done" : "badge.open"))
     }
 }

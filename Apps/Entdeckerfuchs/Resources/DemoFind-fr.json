@@ -1,0 +1,78 @@
+{
+  "language": "fr",
+  "subject_kind": "animal",
+  "name": "Coccinelle",
+  "display_name": "une coccinelle",
+  "category": "animals",
+  "confidence": "fairly_sure",
+  "look_closer": "A-t-elle des points noirs sur son dos rouge ?",
+  "alternative": "un gendarme",
+  "explanation": [
+    "Une coccinelle est un petit insecte aux ailes dures et rouges.",
+    "Elle mange des pucerons et aide ainsi les plantes.",
+    "Sur ta photo, elle est posée sur une feuille verte."
+  ],
+  "fun_fact": "Sous ses ailes rouges, la coccinelle cache des ailes fines pour voler.",
+  "traits": [
+    "red",
+    "round",
+    "tiny",
+    "alive",
+    "has_legs",
+    "flies",
+    "outdoors"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+    {
+      "question": "Que mange la coccinelle ?",
+      "options": [
+        "Des pucerons",
+        "Des pommes",
+        "De l'herbe"
+      ],
+      "correct": 0
+    },
+    {
+      "question": "De quelle couleur est son dos ?",
+      "options": [
+        "Bleu",
+        "Rouge",
+        "Violet"
+      ],
+      "correct": 1
+    },
+    {
+      "question": "La coccinelle peut-elle voler ?",
+      "options": [
+        "Non, jamais",
+        "Seulement en hiver",
+        "Oui"
+      ],
+      "correct": 2
+    }
+  ],
+  "mission": "Trouve autre chose de rouge.",
+  "parent_tip": "Au dîner, demandez : quels animaux aident les plantes du jardin ?",
+  "refusal": "",
+  "questions": [
+    {
+      "question": "Pourquoi est-elle si rouge ?",
+      "answer": "Le rouge est un avertissement. Les oiseaux apprennent qu'elle a un goût amer. Alors ils la laissent souvent tranquille."
+    },
+    {
+      "question": "Comment passe-t-elle l'hiver ?",
+      "answer": "En automne, elle cherche un abri, par exemple sous des feuilles ou de l'écorce. Beaucoup de coccinelles se serrent ensemble. Au printemps, elles se réveillent."
+    },
+    {
+      "question": "Les points montrent-ils son âge ?",
+      "answer": "Non, c'est une légende. Le nombre de points indique son espèce. Une coccinelle ne gagne jamais de nouveaux points."
+    }
+  ],
+  "features": [
+    "Ailes dures rouges",
+    "Points noirs",
+    "Six petites pattes"
+  ]
+}

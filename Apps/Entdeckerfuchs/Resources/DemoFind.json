@@ -1,11 +1,12 @@
 {
+  "language": "de",
   "subject_kind": "animal",
   "name": "Marienkäfer",
   "display_name": "ein Marienkäfer",
   "category": "animals",
   "confidence": "fairly_sure",
   "look_closer": "Hat er schwarze Punkte auf dem roten Rücken?",
-  "alternative": "ein Feuerwanzen-Käfer",
+  "alternative": "eine Feuerwanze",
   "explanation": [
     "Ein Marienkäfer ist ein kleiner Käfer mit roten Flügeldecken.",
     "Er frisst Blattläuse und hilft so den Pflanzen.",
