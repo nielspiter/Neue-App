@@ -2,79 +2,145 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil (SOLL Bildschirm 8): Geburtsdaten, Sprache, Häuser-System, tägliche Mitteilung, Datenblatt, Export; Abo, Datenschutz und Löschen vom Kern.
+/// Profil (SOLL Bildschirm 8): Geburtsdaten, Sprache, Startseite, Häuser-System, tägliche Mitteilung, Datenblatt, Export;
+/// Abo, Datenschutz und Löschen vom Kern.
 struct ProfileScreen: View {
+    let birth: BirthData?
     let onEditBirth: () -> Void
     @Environment(\.modelContext) private var context
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(BadgeStore.self) private var badges
-    @AppStorage("aspekta.reminder") private var reminder = false
-    @AppStorage("aspekta.reminderHour") private var reminderHour = 8
+    @AppStorage(DailyReminder.enabledKey) private var reminder = false
+    @AppStorage(DailyReminder.hourKey) private var reminderHour = 8
+    @AppStorage(StartPage.key) private var startPage = "today"
+    @AppStorage(HouseChoice.key) private var houses = Ephemeris.HouseSystem.placidus.rawValue
     @Query(sort: \DiaryEntry.createdAt) private var entries: [DiaryEntry]
-    @State private var exportURL: URL?
+    @State private var reminderState: DailyReminder.State = .off
+    @State private var export: ExportFile?
+    @State private var exportFailed = false
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
-                Section {
-                    Button(action: onEditBirth) {
-                        HStack {
-                            Text(T("profile.birth")).foregroundStyle(Ink.ink)
-                            Spacer()
-                            Text(BirthStore.load()?.placeName ?? T("profile.birth.missing")).foregroundStyle(Ink.mute)
-                        }
+            VStack(spacing: 0) {
+                PageTitle(text: T("tab.profile")).padding(.horizontal, 20)
+                CoreSettingsView(appSectionFirst: true, onDeleteAllData: { AppData.wipe(context: context); badges.reset() }) {
+                    meSection
+                    reminderSection
+                    dataSection
+                    Section {
+                        BadgeGrid(store: badges).padding(.vertical, 6)
+                    } header: {
+                        Text(T("profile.badges"))
                     }
-                    LanguagePicker()
-                } header: {
-                    Text(T("profile.me"))
-                }
-                Section {
-                    Toggle(T("profile.reminder"), isOn: $reminder)
-                        .onChange(of: reminder) { _, on in
-                            Task {
-                                if on, !(await Reminders.requestPermission()) { reminder = false }
-                                await reschedule()
-                            }
-                        }
-                    if reminder {
-                        Picker(T("profile.reminder.hour"), selection: $reminderHour) {
-                            ForEach([6, 7, 8, 9, 12, 19, 21], id: \.self) { hour in
-                                Text(String(format: "%02d:00", hour)).tag(hour)
-                            }
-                        }
-                        .onChange(of: reminderHour) { _, _ in Task { await reschedule() } }
+                    Section {
+                        Text(T("note.entertainment")).font(.footnote).foregroundStyle(Ink.mute)
                     }
-                } header: {
-                    Text(T("profile.reminder.header"))
-                } footer: {
-                    Text(T("profile.reminder.footer"))
                 }
-                Section {
-                    dataRow(T("data.birth"), T("data.stays"))
-                    dataRow(T("data.place"), T("data.apple"))
-                    dataRow(T("data.photo"), T("data.proxy"))
-                    dataRow(T("data.diary"), T("data.stays"))
-                    dataRow(T("data.sky"), T("data.stays"))
-                    if !entries.isEmpty {
-                        Button(T("profile.export")) { exportURL = DiaryExport.write(entries) }
-                        if let exportURL {
-                            ShareLink(item: exportURL) { Text(T("profile.export.share")) }
-                        }
-                    }
-                } header: {
-                    Text(T("data.header"))
-                }
-                Section {
-                    BadgeGrid(store: badges)
-                } header: {
-                    Text(T("profile.badges"))
-                }
-                Section {
-                    Text(T("note.entertainment"))
-                        .font(.footnote)
-                        .foregroundStyle(Ink.mute)
+                .scrollContentBackground(.hidden)
+                .defaultScrollAnchor(ShotArgs.anchor)
+            }
+            .background(Ink.sheet.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .task(id: scenePhase) {
+            if scenePhase == .active { await refreshReminder() }
+        }
+        .sheet(item: $export, onDismiss: DiaryExport.removeFile) { file in
+            ShareSheet(url: file.url).presentationDetents([.medium, .large])
+        }
+        .alert(T("profile.export.failed"), isPresented: $exportFailed) { Button("OK", role: .cancel) {} }
+    }
+
+    private var meSection: some View {
+        Section {
+            Button(action: onEditBirth) {
+                HStack {
+                    Text(T("profile.birth")).foregroundStyle(Ink.ink)
+                    Spacer()
+                    Text(birth?.placeName ?? T("profile.birth.missing")).foregroundStyle(Ink.mute)
                 }
             }
-            .navigationTitle(T("tab.profile"))
+            Picker(T("profile.start"), selection: $startPage) {
+                ForEach(StartPage.options, id: \.self) { Text(T("tab.\($0)")).tag($0) }
+            }
+            Picker(T("profile.houses"), selection: $houses) {
+                Text(T("houses.placidus")).tag(Ephemeris.HouseSystem.placidus.rawValue)
+                Text(T("houses.whole")).tag(Ephemeris.HouseSystem.wholeSign.rawValue)
+            }
+            LanguagePicker()
+        } header: {
+            Text(T("profile.me"))
+        } footer: {
+            Text(T("profile.language.footer"))
+        }
+    }
+
+    // MARK: Mitteilung
+
+    /// Der Schalter steht nur auf „an“, wenn wirklich etwas geplant ist.
+    private var reminderBinding: Binding<Bool> {
+        Binding {
+            if case .planned = reminderState { return true }
+            return false
+        } set: { on in
+            Task {
+                if on { _ = await Reminders.requestPermission() }
+                reminder = on
+                await refreshReminder()
+            }
+        }
+    }
+
+    private var reminderSection: some View {
+        Section {
+            Toggle(T("profile.reminder"), isOn: reminderBinding).disabled(birth == nil)
+            if case .planned = reminderState {
+                Picker(T("profile.reminder.hour"), selection: $reminderHour) {
+                    ForEach([6, 7, 8, 9, 12, 19, 21], id: \.self) { hour in
+                        Text(DateText.time(Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now) ?? .now)).tag(hour)
+                    }
+                }
+                .onChange(of: reminderHour) { _, _ in Task { await refreshReminder() } }
+            }
+            if reminderState == .blocked {
+                Button(T("common.settings")) { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+                    .foregroundStyle(Ink.midnight)
+            }
+        } header: {
+            Text(T("profile.reminder.header"))
+        } footer: {
+            switch reminderState {
+            case .off: Text(T("profile.reminder.footer"))
+            case .blocked: Text(T("profile.reminder.blocked"))
+            case .planned(let next): Text(T("profile.reminder.next", DateText.day(next), DateText.time(next), DailyReminder.days))
+            }
+        }
+    }
+
+    @MainActor private func refreshReminder() async {
+        reminderState = await DailyReminder.refresh(birth: birth)
+    }
+
+    // MARK: Daten
+
+    private var dataSection: some View {
+        Section {
+            dataRow(T("data.birth"), T("data.stays"))
+            dataRow(T("data.place"), T("data.apple"))
+            dataRow(T("data.photo"), T("data.proxy"))
+            dataRow(T("data.diary"), T("data.stays"))
+            dataRow(T("data.sky"), T("data.stays"))
+            if !entries.isEmpty {
+                Button(T("profile.export")) {
+                    if let url = DiaryExport.write(entries) { export = ExportFile(url: url) } else { exportFailed = true }
+                }
+                .foregroundStyle(Ink.midnight)
+            }
+        } header: {
+            Text(T("data.header"))
+        } footer: {
+            if !entries.isEmpty { Text(T("profile.export.footer")) }
         }
     }
 
@@ -85,38 +151,20 @@ struct ProfileScreen: View {
             Text(value).font(.footnote).foregroundStyle(Ink.mute).multilineTextAlignment(.trailing)
         }
     }
-
-    @MainActor private func reschedule() async {
-        Reminders.cancel(["aspekta.daily"])
-        guard reminder else { return }
-        await Reminders.scheduleDaily(id: "aspekta.daily", hour: reminderHour, minute: 0, title: T("reminder.title"), body: T("reminder.body"))
-    }
-
-    private func deleteAll() {
-        Reminders.cancel(["aspekta.daily"])
-        try? context.delete(model: DiaryEntry.self)
-        try? context.delete(model: Companion.self)
-        try? context.save()
-        BirthStore.clear()
-        badges.reset()
-    }
 }
 
-/// Tagebuch als Textdatei (SOLL P11), ohne Fotos.
-enum DiaryExport {
-    static func write(_ entries: [DiaryEntry]) -> URL? {
-        var lines = ["date;mood;text;keywords;transits"]
-        let formatter = ISO8601DateFormatter()
-        for e in entries {
-            let text = e.text.replacingOccurrences(of: ";", with: ",").replacingOccurrences(of: "\n", with: " ")
-            lines.append([formatter.string(from: e.createdAt), String(e.mood), text, e.keywords.joined(separator: " "), e.transitKeys.joined(separator: " ")].joined(separator: ";"))
-        }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("aspekta-tagebuch.csv")
-        do {
-            try lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
-            return url
-        } catch {
-            return nil
-        }
+struct ExportFile: Identifiable {
+    let url: URL
+    var id: URL { url }
+}
+
+/// Teilen-Blatt von iOS. Die Datei wird gelöscht, sobald das Blatt zu ist.
+struct ShareSheet: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
     }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }

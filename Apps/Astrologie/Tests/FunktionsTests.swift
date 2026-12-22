@@ -1,0 +1,290 @@
+import XCTest
+import SwiftData
+import SwiftUI
+import PhotoCore
+@testable import Aspekta
+
+/// Wirkung der Funktionen: Speichern, Ändern, Löschen, Mitteilungen, Eingaben, Startseite, Sprache, Export.
+@MainActor
+final class FunktionsTests: XCTestCase {
+    private var defaults: UserDefaults!
+    private var container: ModelContainer!
+    private var context: ModelContext { container.mainContext }
+    private let suite = "aspekta.tests"
+
+    override func setUp() async throws {
+        UserDefaults().removePersistentDomain(forName: suite)
+        defaults = UserDefaults(suiteName: suite)
+        container = try ModelContainer(for: DiaryEntry.self, Companion.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    override func tearDown() async throws {
+        UserDefaults.standard.removeObject(forKey: AspektaLanguage.key)
+        UserDefaults().removePersistentDomain(forName: suite)
+    }
+
+    private func picture(_ width: CGFloat = 2400, _ height: CGFloat = 1800) -> UIImage {
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { c in
+            UIColor.systemTeal.setFill()
+            c.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        }
+    }
+
+    // MARK: P2 Tagebuch
+
+    func testDiaryEntryWithPhotoCanBeSavedChangedAndDeleted() throws {
+        let reading = DiaryReading(isUsable: true, keywords: ["Park", "Licht"], scene: "outdoor", moodGuess: "good", reflection: "Viel Licht.", needsSupport: false, tip: "")
+        let entry = try DiaryStore.add(mood: 4, text: "  Sonne im Park \n", photo: picture(), reading: reading, birth: .demo, context: context)
+        var stored = try context.fetch(FetchDescriptor<DiaryEntry>())
+        XCTAssertEqual(stored.count, 1)
+        XCTAssertEqual(stored[0].text, "Sonne im Park")
+        XCTAssertEqual(stored[0].keywords, ["Park", "Licht"])
+        XCTAssertEqual(stored[0].reflection, "Viel Licht.")
+        let image = try XCTUnwrap(stored[0].photo.flatMap(UIImage.init(data:)))
+        XCTAssertEqual(max(image.size.width, image.size.height), 1600)
+        XCTAssertNotNil(Thumbnails.image(for: stored[0]))
+        // Dieselben Transite wie auf „Heute“.
+        XCTAssertEqual(stored[0].transitKeys, DailyReading(natal: NatalChart(birth: .demo).reliable, date: .now).hits.map(\.key))
+
+        try DiaryStore.update(entry, mood: 2, text: "Doch müde", context: context)
+        stored = try context.fetch(FetchDescriptor<DiaryEntry>())
+        XCTAssertEqual(stored[0].mood, 2)
+        XCTAssertEqual(stored[0].text, "Doch müde")
+        XCTAssertNotNil(stored[0].photo, "Ändern behält das Foto")
+
+        try DiaryStore.delete(entry, context: context)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<DiaryEntry>()), 0)
+    }
+
+    func testMoodStripUsesCalendarDays() {
+        let now = Date(timeIntervalSince1970: 1_798_000_000)
+        let day = { (n: Int) in Calendar.current.date(byAdding: .day, value: -n, to: now)! }
+        let points = MoodStrip.points([(date: day(0), mood: 5), (date: day(0), mood: 3), (date: day(10), mood: 2), (date: day(40), mood: 1)], now: now)
+        XCTAssertEqual(points, [MoodStrip.Point(day: 17, mood: 2), MoodStrip.Point(day: 27, mood: 4)])
+    }
+
+    // MARK: P3 Vergleich
+
+    func testCompanionUsesBirthTimeAndPlace() throws {
+        var draft = BirthDraft(timeKnown: true)
+        draft.name = " Lena "
+        XCTAssertNil(draft.birthData(needsPlace: false), "mit Uhrzeit braucht es den Ort")
+        draft.place = PlaceChoice(name: "Sydney", detail: "", latitude: -33.87, longitude: 151.21, timeZoneID: "Australia/Sydney")
+        func chart(hour: Int) throws -> NatalChart {
+            draft.time = Calendar.current.date(from: DateComponents(year: 1995, month: 6, day: 15, hour: hour))!
+            let birth = try XCTUnwrap(draft.birthData(needsPlace: false))
+            context.insert(Companion(name: birth.name, birth: birth))
+            try context.save()
+            return NatalChart(birth: birth)
+        }
+        let early = try chart(hour: 1), late = try chart(hour: 23)
+        XCTAssertGreaterThan(Aspects.separation(early.positions[.moon]!.longitude, late.positions[.moon]!.longitude), 10)
+        XCTAssertGreaterThan(Aspects.separation(early.ascendant!, late.ascendant!), 10)
+        // Gespeichert und wieder gelesen: Zeit, Zone und Ort sind noch da.
+        let saved = try XCTUnwrap(try context.fetch(FetchDescriptor<Companion>()).first?.birth)
+        XCTAssertTrue(saved.timeKnown)
+        XCTAssertEqual(saved.name, "Lena")
+        XCTAssertEqual(saved.timeZoneID, "Australia/Sydney")
+        XCTAssertEqual(BirthDraft(birth: saved).birthData(needsPlace: true), saved)
+    }
+
+    func testCompanionWithoutTimeLeavesOutMoon() throws {
+        let birth = try XCTUnwrap(BirthDraft(timeKnown: false).birthData(needsPlace: false))
+        let them = NatalChart(birth: birth)
+        XCTAssertNil(them.ascendant)
+        let result = Synastry(NatalChart(birth: .demo), them)
+        XCTAssertFalse(result.links.isEmpty)
+        XCTAssertFalse(result.links.contains { $0.b == .moon })
+    }
+
+    // MARK: P6 Mitteilungen und Teilen
+
+    func testReminderTextIsTheLineOfThatDay() throws {
+        let now = Date(timeIntervalSince1970: 1_798_000_000)
+        let notes = DailyReminder.plan(birth: .demo, hour: 8, from: now)
+        XCTAssertGreaterThanOrEqual(notes.count, DailyReminder.days - 1)
+        XCTAssertGreaterThan(Set(notes.map(\.body)).count, 5)
+        let natal = NatalChart(birth: .demo).reliable
+        for note in notes {
+            XCTAssertGreaterThan(note.date, now)
+            XCTAssertEqual(Calendar.current.component(.hour, from: note.date), 8)
+            XCTAssertTrue(note.body.hasPrefix(T(DailyReading(natal: natal, date: note.date).headlineKey)))
+        }
+        XCTAssertEqual(Set(notes.map(\.id)).count, notes.count)
+        XCTAssertTrue(Set(notes.map(\.id)).isSubset(of: Set(DailyReminder.ids())))
+    }
+
+    func testReminderNeverClaimsToBePlannedWithoutPermission() async {
+        let off = await DailyReminder.refresh(birth: .demo, defaults: defaults)
+        XCTAssertEqual(off, .off)
+        defaults.set(true, forKey: DailyReminder.enabledKey)
+        let missing = await DailyReminder.refresh(birth: nil, defaults: defaults)
+        XCTAssertEqual(missing, .off)
+        // Im Test-Simulator ist die Erlaubnis nicht erteilt.
+        if await !Reminders.isAuthorized() {
+            let state = await DailyReminder.refresh(birth: .demo, defaults: defaults)
+            XCTAssertEqual(state, .blocked)
+        }
+    }
+
+    func testDayCardIsARealPicture() throws {
+        let card = DayCard(headline: T("day.good.1"), reason: "Mond Trigon Geburts-Sonne", day: "Dienstag", illuminated: 0.4, waxing: true)
+        let image = try XCTUnwrap(UIImage(data: try card.png()))
+        XCTAssertEqual(image.size.width * image.scale, 1080)
+        XCTAssertEqual(image.size.height * image.scale, 1350)
+    }
+
+    // MARK: P7 Eingaben und Löschen
+
+    func testAgeLimitUsesTheExactBirthday() {
+        let now = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 12))!
+        let birthday = Calendar.current.date(from: DateComponents(year: 2010, month: 12, day: 22))!
+        let tomorrow = Calendar.current.date(from: DateComponents(year: 2010, month: 12, day: 23, hour: 18))!
+        XCTAssertTrue(AgeRule.isOldEnough(day: birthday, now: now))
+        XCTAssertFalse(AgeRule.isOldEnough(day: tomorrow, now: now))
+    }
+
+    func testPlaceSearchReportsProblemsAndNeverGuessesTheTimeZone() async {
+        let place = PlaceChoice(name: "Lima", detail: "Peru", latitude: -12, longitude: -77, timeZoneID: nil)
+        let offline = PlaceFinder(lookup: { _ in throw URLError(.notConnectedToInternet) }, zone: { _ in nil })
+        await offline.search("Lima")
+        XCTAssertEqual(offline.status, .offline)
+
+        let empty = PlaceFinder(lookup: { _ in [] }, zone: { _ in nil })
+        await empty.search("Xyzzy")
+        XCTAssertEqual(empty.status, .nothing)
+
+        let noZone = PlaceFinder(lookup: { _ in [place] }, zone: { _ in nil })
+        await noZone.search("Lima")
+        XCTAssertEqual(noZone.results, [place])
+        let rejected = await noZone.resolve(place)
+        XCTAssertNil(rejected)
+        XCTAssertEqual(noZone.status, .noZone)
+
+        let good = PlaceFinder(lookup: { _ in [place] }, zone: { _ in "America/Lima" })
+        let resolved = await good.resolve(place)
+        XCTAssertEqual(resolved?.timeZoneID, "America/Lima")
+
+        var draft = BirthDraft(timeKnown: false)
+        draft.place = place
+        XCTAssertNil(draft.birthData(needsPlace: true), "ohne Zeitzone wird nicht gerechnet")
+    }
+
+    func testDeleteRemovesEverythingStored() throws {
+        try DiaryStore.add(mood: 3, text: "a", photo: picture(400, 300), reading: nil, birth: .demo, context: context)
+        context.insert(Companion(name: "Lena", birth: .demo))
+        SkyPlace.remember(latitude: 48.2082, longitude: 16.3738, defaults: defaults)
+        defaults.set(Data([1]), forKey: BirthStore.key)
+        defaults.set(true, forKey: DailyReminder.enabledKey)
+        defaults.set(9, forKey: DailyReminder.hourKey)
+        defaults.set("sky", forKey: StartPage.key)
+        defaults.set("wholeSign", forKey: HouseChoice.key)
+        let file = try XCTUnwrap(DiaryExport.write(try context.fetch(FetchDescriptor<DiaryEntry>())))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+
+        AppData.wipe(context: context, defaults: defaults)
+
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<DiaryEntry>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Companion>()), 0)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        for key in (defaults.persistentDomain(forName: suite) ?? [:]).keys { XCTFail("übrig: \(key)") }
+        XCTAssertNil(SkyPlace.current(birth: nil, defaults: defaults))
+    }
+
+    func testExportKeepsSeparatorsQuotesAndUmlauts() throws {
+        let entry = DiaryEntry(mood: 4, text: "Müde; aber \"gut\"\nzweite Zeile", keywords: ["See"], transitKeys: [])
+        let text = DiaryExport.text([entry])
+        XCTAssertTrue(text.contains("\"Müde; aber \"\"gut\"\"\nzweite Zeile\""))
+        XCTAssertTrue(DiaryExport.field("=1+1").hasPrefix("\"'="))
+        let url = try XCTUnwrap(DiaryExport.write([entry]))
+        XCTAssertEqual(try Data(contentsOf: url).prefix(3), Data([0xEF, 0xBB, 0xBF]))
+        DiaryExport.removeFile()
+    }
+
+    // MARK: P4 Ort
+
+    func testSkyPlaceIsRoundedAndFallsBackToBirthplaceWithItsTimeZone() {
+        XCTAssertNil(SkyPlace.current(birth: nil, defaults: defaults), "kein erfundener Himmel")
+        let fallback = SkyPlace.current(birth: .demo, defaults: defaults)
+        XCTAssertEqual(fallback?.birthPlace, "Wien")
+        XCTAssertEqual(fallback?.timeZone.identifier, "Europe/Vienna")
+        SkyPlace.remember(latitude: 52.5234, longitude: 13.4115, defaults: defaults)
+        let here = SkyPlace.current(birth: .demo, defaults: defaults)
+        XCTAssertEqual(here?.latitude, 52.5)
+        XCTAssertEqual(here?.longitude, 13.4)
+        XCTAssertEqual(here?.isHere, true)
+    }
+
+    func testSkyListSplitsAtTheHorizon() {
+        let place = SkyPlace(latitude: 48.2, longitude: 16.4, timeZone: .gmt, birthPlace: nil)
+        let rows = SkyRow.all(at: Date(timeIntervalSince1970: 1_797_600_000), place: place)
+        XCTAssertEqual(rows.count, 10)
+        XCTAssertEqual(rows.map(\.pos.altitude), rows.map(\.pos.altitude).sorted(by: >))
+        for row in rows where abs(row.pos.altitude) > 1.5 { XCTAssertEqual(row.isUp, row.pos.altitude > 0) }
+    }
+
+    // MARK: P8 Startseite und Sprache
+
+    func testEveryAnswerOpensItsPage() throws {
+        let question = try XCTUnwrap(AppRecipe.questions.first { $0.id == "use" })
+        guard case .choice(let options) = question.kind else { return XCTFail("eine Antwort, damit sie eindeutig wirkt") }
+        XCTAssertEqual(options.map(\.id), StartPage.options)
+        XCTAssertEqual(StartPage.current(defaults: defaults), "today")
+        for option in options {
+            StartPage.save(answer: option.id, defaults: defaults)
+            XCTAssertEqual(StartPage.current(defaults: defaults), option.id)
+        }
+        StartPage.save(answer: "unbekannt", defaults: defaults)
+        XCTAssertEqual(StartPage.current(defaults: defaults), options.last?.id)
+    }
+
+    func testDatesFollowTheAppLanguage() {
+        let date = Date(timeIntervalSince1970: 1_797_600_000) // 18.12.2026
+        UserDefaults.standard.set("fr", forKey: AspektaLanguage.key)
+        XCTAssertTrue(DateText.day(date).contains("décembre"), DateText.day(date))
+        UserDefaults.standard.set("pl", forKey: AspektaLanguage.key)
+        XCTAssertTrue(DateText.day(date).contains("grudnia"), DateText.day(date))
+        UserDefaults.standard.set("de", forKey: AspektaLanguage.key)
+        XCTAssertEqual(DateText.nearTime(date.addingTimeInterval(86_400), reference: date, zone: .gmt).prefix(2), "Sa")
+        XCTAssertFalse(DateText.nearTime(date, reference: date, zone: .gmt).contains("Fr"))
+    }
+
+    // MARK: Zeichnungen
+
+    /// Die helle Fläche der Mondscheibe entspricht dem beleuchteten Anteil und liegt auf der richtigen Seite.
+    func testMoonDiscShowsTheRealPhase() {
+        for k in [0.1, 0.35, 0.5, 0.8] {
+            let path = MoonDisc.litPath(center: .zero, radius: 100, illuminated: k, brightSide: 90)
+            var inside = 0, total = 0
+            for x in stride(from: -99.0, through: 99, by: 2) {
+                for y in stride(from: -99.0, through: 99, by: 2) where x * x + y * y < 9_900 {
+                    total += 1
+                    if path.contains(CGPoint(x: x, y: y)) { inside += 1 }
+                }
+            }
+            XCTAssertEqual(Double(inside) / Double(total), k, accuracy: 0.03)
+        }
+        let thin = MoonDisc.litPath(center: .zero, radius: 100, illuminated: 0.1, brightSide: 270).boundingRect
+        XCTAssertLessThan(thin.maxX, 5)
+    }
+
+    func testWheelSpreadsCrowdedPlanetsAndKeepsOrder() {
+        let crowded: [Planet: Double] = [.sun: 359, .mercury: 1, .venus: 2, .mars: 3, .moon: 180]
+        let placed = WheelLayout.spread(crowded, gap: 14)
+        let values = Array(placed.values)
+        for i in values.indices { for j in values.indices where i < j { XCTAssertGreaterThanOrEqual(Aspects.separation(values[i], values[j]), 13.5) } }
+        XCTAssertEqual(placed[.moon]!, 180, accuracy: 0.001)
+        XCTAssertGreaterThan(Ephemeris.norm(placed[.mars]! - placed[.venus]!), 0)
+        XCTAssertLessThan(Ephemeris.norm(placed[.mars]! - placed[.venus]!), 180)
+    }
+
+    func testEveryPlanetAndSignHasADrawnGlyph() {
+        for body in Planet.allCases { XCTAssertFalse(GlyphData.paths(GlyphData.planets[body] ?? "", in: CGRect(x: 0, y: 0, width: 24, height: 24)).stroke.isEmpty) }
+        for sign in Sign.allCases {
+            let box = GlyphData.paths(GlyphData.signs[sign] ?? "", in: CGRect(x: 0, y: 0, width: 24, height: 24)).stroke.boundingRect
+            XCTAssertTrue(CGRect(x: 0, y: 0, width: 24, height: 24).contains(box), "\(sign)")
+        }
+    }
+}

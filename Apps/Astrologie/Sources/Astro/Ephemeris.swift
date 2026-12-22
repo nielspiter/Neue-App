@@ -1,18 +1,18 @@
 import Foundation
 
 /// Horoskop-Rechnung komplett auf dem Gerät (keine Bibliothek, keine Netzverbindung).
-/// Rechenwege: JPL „Approximate Positions of the Planets“ (Keplerbahnen, Tabelle 1, 1800–2050),
-/// Mond nach P. Schlyter (Bahnelemente + 12 Störungsglieder), Häuser nach Placidus (Iteration über Halbbögen).
-/// Geprüft gegen PyEphem (VSOP87/ELP) an 400 Zufallszeitpunkten 1925–2045, größte Abweichung in Grad:
-/// Sonne 0,008 · Mond 0,085 · Merkur/Venus 0,018 · Mars 0,044 · Jupiter 0,134 · Saturn 0,169 · Uranus 0,033 ·
-/// Neptun 0,018 · Pluto 0,015 · Aszendent-Höhe über dem Horizont 0,007. Referenz-Skript: Apps/Astrologie/tools/astro_ref.py
+/// Planeten: gekürzte VSOP87-Reihen (SeriesData.swift) mit Lichtlaufzeit, Aberration und Nutation; Mond: Brownsche Mondtheorie;
+/// Pluto: Keplerbahn der NASA/JPL (Tabelle 1, 1800–2050); Häuser nach Placidus (Iteration über Halbbögen) oder ganze Zeichen.
+/// Geprüft gegen Swiss Ephemeris an 3000 Zufallszeitpunkten 1920–2050 (tools/pruefung/): größte Abweichung siehe APP.md.
 public enum Body: String, CaseIterable, Codable, Sendable {
     case sun, moon, mercury, venus, mars, jupiter, saturn, uranus, neptune, pluto, node
 }
 
 public struct EclipticPosition: Equatable, Sendable {
-    public var longitude: Double   // 0..<360, tropisch, Äquinoktium des Datums
+    public var longitude: Double   // 0..<360, tropisch, wahres Äquinoktium des Datums
     public var latitude: Double
+    /// Abstand von der Erde in Astronomischen Einheiten (0 = unbekannt, z. B. Mondknoten).
+    public var distance: Double = 0
 }
 
 public enum Ephemeris {
@@ -51,36 +51,45 @@ public enum Ephemeris {
         let u = (t - 1820) / 100; return -20 + 32 * u * u
     }
 
-    // a, e, I, L, Perihel, Knoten – Werte J2000 und Änderung je Jahrhundert
-    typealias Elements = (base: [Double], rate: [Double])
-    static let elements: [String: Elements] = [
-        "mercury": ([0.38709927, 0.20563593, 7.00497902, 252.25032350, 77.45779628, 48.33076593],
-                    [0.00000037, 0.00001906, -0.00594749, 149472.67411175, 0.16047689, -0.12534081]),
-        "venus": ([0.72333566, 0.00677672, 3.39467605, 181.97909950, 131.60246718, 76.67984255],
-                  [0.00000390, -0.00004107, -0.00078890, 58517.81538729, 0.00268329, -0.27769418]),
-        "earth": ([1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0.0],
-                  [0.00000562, -0.00004392, -0.01294668, 35999.37244981, 0.32327364, 0.0]),
-        "mars": ([1.52371034, 0.09339410, 1.84969142, -4.55343205, -23.94362959, 49.55953891],
-                 [0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343]),
-        "jupiter": ([5.20288700, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909],
-                    [-0.00011607, -0.00013253, -0.00183714, 3034.74612775, 0.21252668, 0.20469106]),
-        "saturn": ([9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448],
-                   [-0.00125060, -0.00050991, 0.00193609, 1222.49362201, -0.41897216, -0.28867794]),
-        "uranus": ([19.18916464, 0.04725744, 0.77263783, 313.23810451, 170.95427630, 74.01692503],
-                   [-0.00196176, -0.00004397, -0.00242939, 428.48202785, 0.40805281, 0.04240589]),
-        "neptune": ([30.06992276, 0.00859048, 1.77004347, -55.12002969, 44.96476227, 131.78422574],
-                    [0.00026291, 0.00005105, 0.00035372, 218.45945325, -0.32241464, -0.00508664]),
-        "pluto": ([39.48211675, 0.24882730, 17.14001206, 238.92903833, 224.06891629, 110.30393684],
-                  [-0.00031596, 0.00005170, 0.00004818, 145.20780515, -0.04062942, -0.01183482]),
-    ]
+    // MARK: Planeten
 
-    /// Allgemeine Präzession in Länge, Grad je Jahrhundert (J2000 → Datum).
-    static let precession = 5028.796195 / 3600.0
+    /// Pluto (nicht in VSOP87 enthalten): a, e, I, L, Perihel, Knoten – Werte J2000 und Änderung je Jahrhundert.
+    static let plutoBase: [Double] = [39.48211675, 0.24882730, 17.14001206, 238.92903833, 224.06891629, 110.30393684]
+    static let plutoRate: [Double] = [-0.00031596, 0.00005170, 0.00004818, 145.20780515, -0.04062942, -0.01183482]
 
-    static func heliocentric(_ name: String, _ T: Double) -> (Double, Double, Double) {
-        let el = elements[name]!
+    struct Vector: Equatable, Sendable {
+        var x: Double, y: Double, z: Double
+        var length: Double { (x * x + y * y + z * z).squareRoot() }
+    }
+
+    /// Eine VSOP87-Größe (Länge, Breite oder Abstand) zur Zeit t in Jahrtausenden seit J2000.
+    static func series(_ powers: [[Double]], _ t: Double) -> Double {
+        var sum = 0.0, factor = 1.0
+        for terms in powers {
+            var part = 0.0
+            var i = 0
+            while i + 2 < terms.count {
+                part += terms[i] * cos(terms[i + 1] + terms[i + 2] * t)
+                i += 3
+            }
+            sum += part * factor
+            factor *= t
+        }
+        return sum
+    }
+
+    /// Ort um die Sonne (Ekliptik und Äquinoktium J2000, Astronomische Einheiten); T = Jahrhunderte seit J2000 (TT).
+    static func heliocentric(_ name: String, _ T: Double) -> Vector {
+        if name == "pluto" { return pluto(T) }
+        guard let table = SeriesData.planets[name] else { return Vector(x: 0, y: 0, z: 0) }
+        let t = T / 10
+        let l = series(table[0], t), b = series(table[1], t), r = series(table[2], t)
+        return Vector(x: r * cos(b) * cos(l), y: r * cos(b) * sin(l), z: r * sin(b))
+    }
+
+    static func pluto(_ T: Double) -> Vector {
         var v = [Double](repeating: 0, count: 6)
-        for i in 0..<6 { v[i] = el.base[i] + el.rate[i] * T }
+        for i in 0..<6 { v[i] = plutoBase[i] + plutoRate[i] * T }
         let (a, e, I, L, w, O) = (v[0], v[1], v[2], v[3], v[4], v[5])
         let M = norm(L - w) * rad
         let om = (w - O) * rad
@@ -91,67 +100,147 @@ public enum Ephemeris {
         let x = (co * cO - so * sO * cI) * xp + (-so * cO - co * sO * cI) * yp
         let y = (co * sO + so * cO * cI) * xp + (-so * sO + co * cO * cI) * yp
         let z = (so * sI) * xp + (co * sI) * yp
-        return (x, y, z)
+        return Vector(x: x, y: y, z: z)
     }
 
-    static func geocentric(_ name: String, _ T: Double) -> EclipticPosition {
-        let (ex, ey, ez) = heliocentric("earth", T)
-        var x = -ex, y = -ey, z = -ez
-        if name != "sun" {
-            let (px, py, pz) = heliocentric(name, T)
-            x = px - ex; y = py - ey; z = pz - ez
-        }
-        let lon = norm(atan2(y, x) / rad + precession * T)
-        let lat = atan2(z, (x * x + y * y).squareRoot()) / rad
-        return EclipticPosition(longitude: lon, latitude: lat)
-    }
+    /// Lichtlaufzeit je Astronomischer Einheit in Tagen.
+    static let lightDaysPerAU = 0.005775518331
 
-    /// Mond nach Schlyter; dd = JD(TT) − 2451543,5.
-    static func moon(_ dd: Double) -> EclipticPosition {
-        let N = norm(125.1228 - 0.0529538083 * dd), i = 5.1454, w = norm(318.0634 + 0.1643573223 * dd)
-        let e = 0.054900, M = norm(115.3654 + 13.0649929509 * dd)
-        let Ms = norm(356.0470 + 0.9856002585 * dd), ws = norm(282.9404 + 4.70935e-5 * dd)
-        var E = M * rad + e * sin(M * rad) * (1 + e * cos(M * rad))
-        for _ in 0..<5 { E -= (E - e * sin(E) - M * rad) / (1 - e * cos(E)) }
-        let xv = cos(E) - e, yv = (1 - e * e).squareRoot() * sin(E)
-        let v = atan2(yv, xv) / rad
-        let cN = cos(N * rad), sN = sin(N * rad), vw = (v + w) * rad
-        let x = cN * cos(vw) - sN * sin(vw) * cos(i * rad)
-        let y = sN * cos(vw) + cN * sin(vw) * cos(i * rad)
-        let z = sin(vw) * sin(i * rad)
-        var lon = atan2(y, x) / rad
-        var lat = atan2(z, (x * x + y * y).squareRoot()) / rad
-        let Ls = Ms + ws, Lm = M + w + N, D = Lm - Ls, F = Lm - N
-        func s(_ a: Double) -> Double { sin(a * rad) }
-        lon += -1.274 * s(M - 2 * D) + 0.658 * s(2 * D) - 0.186 * s(Ms) - 0.059 * s(2 * M - 2 * D)
-            - 0.057 * s(M - 2 * D + Ms) + 0.053 * s(M + 2 * D) + 0.046 * s(2 * D - Ms) + 0.041 * s(M - Ms)
-            - 0.035 * s(D) - 0.031 * s(M + Ms) - 0.015 * s(2 * F - 2 * D) + 0.011 * s(M - 4 * D)
-        lat += -0.173 * s(F - 2 * D) - 0.055 * s(M - F - 2 * D) - 0.046 * s(M + F - 2 * D) + 0.033 * s(F + 2 * D) + 0.017 * s(2 * M + F)
-        return EclipticPosition(longitude: norm(lon), latitude: lat)
-    }
-
-    /// Alle Körper für einen Zeitpunkt (JD in UT, Jahr für ΔT).
-    public static func positions(jdUT: Double, year: Double) -> [Body: EclipticPosition] {
-        let jd = jdUT + deltaT(year: year) / 86400
-        let T = (jd - 2451545.0) / 36525.0
-        var out: [Body: EclipticPosition] = [:]
-        for b in Body.allCases {
-            switch b {
-            case .moon: out[b] = moon(jd - 2451543.5)
-            case .node: out[b] = EclipticPosition(longitude: norm(125.04452 - 1934.136261 * T), latitude: 0)
-            default: out[b] = geocentric(b.rawValue, T)
+    /// Scheinbarer Ort von der Erde aus. Lichtlaufzeit und Aberration zusammen: Planet UND Erde zur früheren Zeit
+    /// (Meeus, „planetarische Aberration“).
+    static func geocentric(_ name: String, _ T: Double, nutation: Double) -> EclipticPosition {
+        var delay = 0.0
+        var v = Vector(x: 0, y: 0, z: 0)
+        for _ in 0..<2 {
+            let earlier = T - delay / 36525
+            let earth = heliocentric("earth", earlier)
+            if name == "sun" {
+                v = Vector(x: -earth.x, y: -earth.y, z: -earth.z)
+            } else {
+                let p = heliocentric(name, earlier)
+                v = Vector(x: p.x - earth.x, y: p.y - earth.y, z: p.z - earth.z)
             }
+            delay = v.length * lightDaysPerAU
         }
+        let lon = atan2(v.y, v.x) / rad
+        let lat = atan2(v.z, (v.x * v.x + v.y * v.y).squareRoot()) / rad
+        let ofDate = precess(longitude: lon, latitude: lat, T)
+        return EclipticPosition(longitude: norm(ofDate.longitude + nutation), latitude: ofDate.latitude, distance: v.length)
+    }
+
+    /// Von der Ekliptik J2000 zur Ekliptik des Datums (Meeus, Kapitel 21).
+    static func precess(longitude: Double, latitude: Double, _ T: Double) -> (longitude: Double, latitude: Double) {
+        let eta = (47.0029 * T - 0.03302 * T * T) / 3600 * rad
+        let node = (174.876384 + (-869.8089 * T + 0.03536 * T * T) / 3600) * rad
+        let p = (5029.0966 * T + 1.11113 * T * T) / 3600 * rad
+        let l = longitude * rad, b = latitude * rad
+        let a = cos(eta) * cos(b) * sin(node - l) - sin(eta) * sin(b)
+        let c = cos(b) * cos(node - l)
+        let s = cos(eta) * sin(b) + sin(eta) * cos(b) * sin(node - l)
+        return (norm((p + node - atan2(a, c)) / rad), asin(max(-1, min(1, s))) / rad)
+    }
+
+    /// Nutation in Länge und Schiefe (Grad), die vier größten Glieder (Meeus, Kapitel 22; Rest unter 0,5″).
+    static func nutation(_ T: Double) -> (longitude: Double, obliquity: Double) {
+        let o = (125.04452 - 1934.136261 * T) * rad
+        let s = (280.4665 + 36000.7698 * T) * rad, m = (218.3165 + 481267.8813 * T) * rad
+        let dl = -17.20 * sin(o) - 1.32 * sin(2 * s) - 0.23 * sin(2 * m) + 0.21 * sin(2 * o)
+        let de = 9.20 * cos(o) + 0.57 * cos(2 * s) + 0.10 * cos(2 * m) - 0.09 * cos(2 * o)
+        return (dl / 3600, de / 3600)
+    }
+
+    // MARK: Mond
+
+    /// Mond nach der verbesserten Brownschen Theorie (Improved Lunar Ephemeris), T = Jahrhunderte seit J2000 (TT).
+    static func moon(_ T: Double, nutation: Double) -> EclipticPosition {
+        let arc = 3600 / rad           // Bogensekunden je Bogenmaß
+        func wave(_ turns: Double) -> Double { sin(2 * Double.pi * turns) }
+        func turn(_ turns: Double) -> Double { 2 * Double.pi * (turns - turns.rounded(.down)) }
+        let T2 = T * T
+        let s1 = wave(0.19833 + 0.05611 * T), s2 = wave(0.27869 + 0.04508 * T), s3 = wave(0.16827 - 0.36903 * T)
+        let s4 = wave(0.34734 - 5.37261 * T), s5 = wave(0.10498 - 5.37899 * T), s6 = wave(0.42681 - 0.41855 * T)
+        let s7 = wave(0.14943 - 5.37511 * T)
+        let dL0 = 0.84 * s1 + 0.31 * s2 + 14.27 * s3 + 7.26 * s4 + 0.28 * s5 + 0.24 * s6
+        let dL = 2.94 * s1 + 0.31 * s2 + 14.27 * s3 + 9.34 * s4 + 1.12 * s5 + 0.83 * s6
+        let dLS = -6.40 * s1 - 1.89 * s6
+        let dF = 0.21 * s1 + 0.31 * s2 + 14.27 * s3 - 88.70 * s4 - 15.30 * s5 + 0.24 * s6 - 1.86 * s7
+        let dD = dL0 - dLS
+        let dGamma = -3332e-9 * wave(0.59734 - 5.37261 * T) - 539e-9 * wave(0.35498 - 5.37899 * T) - 64e-9 * wave(0.39943 - 5.37511 * T)
+        let L0 = turn(0.60643382 + 1336.85522467 * T - 0.00000313 * T2) + dL0 / arc
+        let l = turn(0.37489701 + 1325.55240982 * T + 0.00002565 * T2) + dL / arc
+        let ls = turn(0.99312619 + 99.99735956 * T - 0.00000044 * T2) + dLS / arc
+        let F = turn(0.25909118 + 1342.22782980 * T - 0.00000892 * T2) + dF / arc
+        let D = turn(0.82736186 + 1236.85308708 * T - 0.00000397 * T2) + dD / arc
+        let facL = 1.000002208, facS = 0.997504612 - 0.002495388 * T, facF = 1.000002708 + 139.978 * dGamma
+
+        var lon = 0.0, ds = 0.0, gamma = 0.0, parallax = 3422.7
+        let table = SeriesData.moon
+        var i = 0
+        while i + 7 < table.count {
+            let p = table[i + 4], q = table[i + 5], r = table[i + 6], s = table[i + 7]
+            let factor = pow(facL, abs(p)) * pow(facS, abs(q)) * pow(facF, abs(r))
+            let angle = p * l + q * ls + r * F + s * D
+            let si = factor * sin(angle), co = factor * cos(angle)
+            lon += table[i] * si
+            ds += table[i + 1] * si
+            gamma += table[i + 2] * co
+            parallax += table[i + 3] * co
+            i += 8
+        }
+        // Breite: Zusatzglieder (Weite, l, l', D; F immer einfach).
+        let extra: [Double] = [-526.069, 0, 0, -2, -3.352, 0, 0, -4, 44.297, 1, 0, -2, -6.0, 1, 0, -4, 20.599, -1, 0, 0,
+                               -30.598, -1, 0, -2, -24.649, -2, 0, 0, -2.0, -2, 0, -2, -22.571, 0, 1, -2, 10.985, 0, -1, -2]
+        var n = 0.0
+        for k in stride(from: 0, to: extra.count, by: 4) {
+            let factor = pow(facL, abs(extra[k + 1])) * pow(facS, abs(extra[k + 2])) * facF
+            n += extra[k] * factor * sin(extra[k + 1] * l + extra[k + 2] * ls + F + extra[k + 3] * D)
+        }
+        // Störungen durch Venus und Jupiter.
+        let planetary: [Double] = [0.82, 0.7736, -62.5512, 0.31, 0.0466, -125.1025, 0.35, 0.5785, -25.1042, 0.66, 0.4591, 1335.8075,
+                                   0.64, 0.3130, -91.5680, 1.14, 0.1480, 1331.2898, 0.21, 0.5918, 1056.5859, 0.44, 0.5784, 1322.8595,
+                                   0.24, 0.2275, -5.7374, 0.28, 0.2965, 2.6929, 0.33, 0.3132, 6.3368]
+        for k in stride(from: 0, to: planetary.count, by: 3) { lon += planetary[k] * wave(planetary[k + 1] + planetary[k + 2] * T) }
+        let S = F + ds / arc
+        let lat = facF * (18518.511 + 1.189 + gamma) * sin(S) - 6.24 * sin(3 * S) + n
+        let distance = arc * 4.263521e-5 / (0.999953253 * parallax)   // Erdradius in Astronomischen Einheiten
+        return EclipticPosition(longitude: norm((L0 + lon / arc) / rad + nutation), latitude: lat / 3600, distance: distance)
+    }
+
+    /// Jahrhunderte seit J2000 in Terrestrischer Zeit.
+    static func centuries(jdUT: Double) -> Double {
+        let year = 2000 + (jdUT - 2451545.0) / 365.25
+        return (jdUT + deltaT(year: year) / 86400 - 2451545.0) / 36525.0
+    }
+
+    /// Ein einzelner Körper (für die Suche nach Auf- und Untergang).
+    public static func position(of body: Body, jdUT: Double) -> EclipticPosition {
+        let T = centuries(jdUT: jdUT), nut = nutation(T)
+        switch body {
+        case .moon: return moon(T, nutation: nut.longitude)
+        case .node: return EclipticPosition(longitude: norm(125.04452 - 1934.136261 * T + 0.0020708 * T * T + nut.longitude), latitude: 0)
+        default: return geocentric(body.rawValue, T, nutation: nut.longitude)
+        }
+    }
+
+    /// Alle Körper für einen Zeitpunkt (JD in UT).
+    public static func positions(jdUT: Double) -> [Body: EclipticPosition] {
+        var out: [Body: EclipticPosition] = [:]
+        for b in Body.allCases { out[b] = position(of: b, jdUT: jdUT) }
         return out
     }
 
     public static func positions(at date: Date) -> [Body: EclipticPosition] {
-        let jd = julianDay(date)
-        let year = 2000 + (jd - 2451545.0) / 365.25
-        return positions(jdUT: jd, year: year)
+        positions(jdUT: julianDay(date))
     }
 
-    public static func obliquity(_ T: Double) -> Double { 23.439291 - 0.0130042 * T }
+    /// Wahre Schiefe der Ekliptik (mit Nutation).
+    public static func obliquity(_ T: Double) -> Double { 23.439291 - 0.0130042 * T + nutation(T).obliquity }
+
+    /// Scheinbare Sternzeit in Greenwich (mit Nutation).
+    public static func apparentSiderealTime(_ jdUT: Double) -> Double {
+        let T = (jdUT - 2451545.0) / 36525.0
+        return norm(gmst(jdUT) + nutation(T).longitude * cos(obliquity(T) * rad))
+    }
 
     public static func gmst(_ jdUT: Double) -> Double {
         let T = (jdUT - 2451545.0) / 36525.0
@@ -164,19 +253,30 @@ public enum Ephemeris {
     public static func angles(jdUT: Double, latitude: Double, longitude: Double) -> Angles {
         let T = (jdUT - 2451545.0) / 36525.0
         let eps = obliquity(T) * rad
-        let ramc = norm(gmst(jdUT) + longitude) * rad
+        let ramc = norm(apparentSiderealTime(jdUT) + longitude) * rad
         let phi = latitude * rad
         let mc = norm(atan2(sin(ramc), cos(ramc) * cos(eps)) / rad)
-        let asc = norm(atan2(cos(ramc), -(sin(ramc) * cos(eps) + tan(phi) * sin(eps))) / rad)
+        var asc = norm(atan2(cos(ramc), -(sin(ramc) * cos(eps) + tan(phi) * sin(eps))) / rad)
+        // Nördlich und südlich der Polarkreise liefert die Formel zeitweise den untergehenden Punkt; der Aszendent steht im Osten.
+        let ra = atan2(sin(asc * rad) * cos(eps), cos(asc * rad))
+        if sin(ramc - ra) > 1e-9 { asc = norm(asc + 180) }
         return Angles(ascendant: asc, midheaven: mc, ramc: ramc / rad, obliquity: eps / rad)
     }
 
     public enum HouseSystem: String, Codable, CaseIterable, Sendable { case placidus, wholeSign }
 
+    /// Ab dieser Breite gehen manche Grade der Ekliptik nie auf oder unter: Placidus ist dort nicht definiert.
+    public static let placidusLimit = 66.0
+
+    /// Welches System wirklich gerechnet wird (über 66° Breite immer ganze Zeichen).
+    public static func usedSystem(_ wanted: HouseSystem, latitude: Double) -> HouseSystem {
+        abs(latitude) >= placidusLimit ? .wholeSign : wanted
+    }
+
     /// 12 Häuserspitzen (Index 0 = 1. Haus). Placidus über 66° Breite nicht definiert → ganze Zeichen.
     public static func houses(jdUT: Double, latitude: Double, longitude: Double, system: HouseSystem = .placidus) -> [Double] {
         let a = angles(jdUT: jdUT, latitude: latitude, longitude: longitude)
-        if system == .wholeSign || abs(latitude) >= 66 {
+        if usedSystem(system, latitude: latitude) == .wholeSign {
             let start = floor(a.ascendant / 30) * 30
             return (0..<12).map { norm(start + Double($0) * 30) }
         }

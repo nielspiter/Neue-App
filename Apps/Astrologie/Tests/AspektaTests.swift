@@ -17,39 +17,6 @@ final class AspektaTests: XCTestCase {
         XCTAssertEqual([c.year, c.month, c.day, c.hour, c.minute], [1995, 6, 15, 12, 30])
     }
 
-    func testDailyReadingHasThreeDosAndDontsWithoutRepeats() {
-        let natal = NatalChart(birth: .demo).positions
-        var headlines = Set<String>()
-        for offset in 0..<30 {
-            let date = Date(timeIntervalSince1970: 1_800_000_000 + Double(offset) * 86_400)
-            let reading = DailyReading(natal: natal, date: date)
-            XCTAssertEqual(reading.dos.count, 3)
-            XCTAssertEqual(reading.donts.count, 3)
-            XCTAssertEqual(Set(reading.dos.map(\.key)).count, 3)
-            XCTAssertEqual(Set(reading.donts.map(\.key)).count, 3)
-            XCTAssertTrue(reading.headlineKey.hasPrefix("day."))
-            headlines.insert(reading.headlineKey)
-        }
-        // SOLL X3: über 30 Tage nicht immer derselbe Satz.
-        XCTAssertGreaterThan(headlines.count, 3)
-    }
-
-    func testPatternReportNeedsFourteenDays() {
-        let few = (0..<10).map { _ in (mood: 3, keys: ["moon.square.sun"]) }
-        XCTAssertFalse(PatternReport(entries: few).isReady)
-        XCTAssertTrue(PatternReport(entries: few).findings.isEmpty)
-    }
-
-    func testPatternReportFindsClearLinkAndReportsNoneOtherwise() {
-        var entries: [(mood: Int, keys: [String])] = []
-        for i in 0..<20 { entries.append(i % 3 == 0 ? (mood: 1, keys: ["moon.square.sun"]) : (mood: 4, keys: ["venus.trine.moon"])) }
-        let report = PatternReport(entries: entries)
-        XCTAssertTrue(report.isReady)
-        XCTAssertEqual(report.findings.first.map { abs($0.difference) > 2 }, true)
-        let flat = (0..<20).map { i in (mood: 3, keys: [i % 2 == 0 ? "moon.square.sun" : "venus.trine.moon"]) }
-        XCTAssertTrue(PatternReport(entries: flat).findings.isEmpty)
-    }
-
     func testTransitKeyRoundTrip() {
         let hit = TransitHit(transiting: .moon, natal: .sun, kind: .square, exactness: 1, weight: 1)
         XCTAssertEqual(hit.key, "moon.square.sun")

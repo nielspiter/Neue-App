@@ -1,143 +1,217 @@
 import SwiftUI
 import MapKit
+import CoreLocation
 
 /// Geburtsdaten eingeben (SOLL P2): Name, Datum, Zeit (mit „weiß ich nicht“), Ort über die Karten-Suche von Apple.
-/// Alles bleibt auf dem Gerät; nur das Suchwort für den Ort geht an Apple (Datenblatt).
+/// Alles bleibt auf dem Gerät; nur das Suchwort (und bei Bedarf der gewählte Ort für die Zeitzone) geht an Apple (Datenblatt).
 struct BirthSetupView: View {
-    var existing: BirthData? = BirthStore.load()
     let onDone: () -> Void
+    @State private var draft: BirthDraft
 
-    @State private var name = ""
-    @State private var day = Calendar.current.date(from: DateComponents(year: 1995, month: 6, day: 15)) ?? .now
-    @State private var time = Calendar.current.date(from: DateComponents(year: 1995, month: 6, day: 15, hour: 12)) ?? .now
-    @State private var timeKnown = true
-    @State private var place: PlaceChoice?
-    @State private var query = ""
-    @State private var results: [PlaceChoice] = []
-    @State private var searching = false
-    @State private var didLoad = false
+    init(existing: BirthData? = BirthStore.load(), onDone: @escaping () -> Void) {
+        self.onDone = onDone
+        _draft = State(initialValue: existing.map(BirthDraft.init(birth:)) ?? BirthDraft())
+    }
+
+    private var isOldEnough: Bool { AgeRule.isOldEnough(day: draft.day) }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField(T("birth.name"), text: $name)
-                        .textContentType(.givenName)
-                } footer: {
-                    Text(T("birth.name.footer"))
-                }
-                Section {
-                    DatePicker(T("birth.date"), selection: $day, in: ...Date.now, displayedComponents: .date)
-                    Toggle(T("birth.time.known"), isOn: $timeKnown)
-                    if timeKnown {
-                        DatePicker(T("birth.time"), selection: $time, displayedComponents: .hourAndMinute)
-                    }
-                } footer: {
-                    Text(timeKnown ? T("birth.time.footer") : T("birth.time.unknown"))
-                }
-                Section {
-                    if let place {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(place.name)
-                                Text(place.timeZoneID).font(.caption).foregroundStyle(Ink.mute)
-                            }
-                            Spacer()
-                            Button(T("birth.place.change")) { self.place = nil }
-                        }
-                    } else {
-                        TextField(T("birth.place.search"), text: $query)
-                            .textInputAutocapitalization(.words)
-                            .onSubmit { Task { await search() } }
-                        if searching { ProgressView() }
-                        ForEach(results) { choice in
-                            Button {
-                                place = choice
-                                results = []
-                            } label: {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(choice.name).foregroundStyle(Ink.ink)
-                                    Text(choice.detail).font(.caption).foregroundStyle(Ink.mute)
-                                }
-                            }
-                        }
-                    }
-                } header: {
-                    Text(T("birth.place"))
-                } footer: {
-                    Text(T("birth.place.footer"))
-                }
-                Section {
-                    Text(T("birth.note"))
-                        .font(.footnote)
-                        .foregroundStyle(Ink.mute)
-                }
-            }
-            .navigationTitle(T("birth.title"))
-            .safeAreaInset(edge: .bottom) {
-                InkButton(title: T("birth.save")) { save() }
-                    .disabled(place == nil)
-                    .opacity(place == nil ? 0.4 : 1)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
-                    .background(Ink.sheet.opacity(0.95))
-            }
-            .onChange(of: query) { _, text in
-                guard text.count >= 3 else { results = []; return }
-                Task { await search() }
-            }
-            .onAppear(perform: load)
+        VStack(spacing: 0) {
+            PageTitle(text: T("birth.title")).padding(.horizontal, 20)
+            BirthForm(draft: $draft, ageMessage: isOldEnough ? nil : T("birth.age", AgeRule.minimum), note: T("birth.note"), needsPlace: true)
         }
-    }
-
-    private func load() {
-        guard !didLoad else { return }
-        didLoad = true
-        guard let birth = existing else { return }
-        name = birth.name
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = TimeZone(identifier: birth.timeZoneID) ?? .gmt
-        let c = cal.dateComponents([.year, .month, .day, .hour, .minute], from: birth.instant)
-        // Ortszeit des Geburtsorts als Wanduhr-Zeit in der Zeitzone des iPhones zeigen.
-        day = Calendar.current.date(from: DateComponents(year: c.year, month: c.month, day: c.day)) ?? day
-        time = Calendar.current.date(from: DateComponents(year: c.year, month: c.month, day: c.day, hour: c.hour, minute: c.minute)) ?? time
-        timeKnown = birth.timeKnown
-        place = PlaceChoice(name: birth.placeName, detail: "", latitude: birth.latitude, longitude: birth.longitude, timeZoneID: birth.timeZoneID)
-    }
-
-    @MainActor private func search() async {
-        let text = query.trimmingCharacters(in: .whitespaces)
-        guard text.count >= 2 else { return }
-        searching = true
-        defer { searching = false }
-        let request = MKLocalSearch.Request()
-        request.naturalLanguageQuery = text
-        request.resultTypes = .address
-        guard let response = try? await MKLocalSearch(request: request).start(), text == query.trimmingCharacters(in: .whitespaces) else { return }
-        results = response.mapItems.prefix(6).map { item in
-            let mark = item.placemark
-            let detail = [mark.administrativeArea, mark.country].compactMap { $0 }.joined(separator: ", ")
-            return PlaceChoice(name: item.name ?? mark.locality ?? text, detail: detail,
-                               latitude: mark.coordinate.latitude, longitude: mark.coordinate.longitude,
-                               timeZoneID: item.timeZone?.identifier ?? TimeZone.current.identifier)
+        .background(Ink.sheet.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom) {
+            InkButton(title: T("birth.save"), action: save)
+                .disabled(draft.birthData(needsPlace: true) == nil || !isOldEnough)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(Ink.sheet.ignoresSafeArea())
         }
     }
 
     private func save() {
-        guard let place else { return }
-        let instant = BirthStore.instant(day: day, time: timeKnown ? time : nil, timeZoneID: place.timeZoneID)
-        let birth = BirthData(name: name.trimmingCharacters(in: .whitespaces), instant: instant, timeKnown: timeKnown,
-                              latitude: place.latitude, longitude: place.longitude, placeName: place.name, timeZoneID: place.timeZoneID)
+        guard isOldEnough, let birth = draft.birthData(needsPlace: true) else { return }
         BirthStore.save(birth)
         onDone()
     }
 }
 
-struct PlaceChoice: Identifiable, Equatable {
-    var id: String { "\(name)|\(latitude)|\(longitude)" }
-    let name: String
-    let detail: String
-    let latitude: Double
-    let longitude: Double
-    let timeZoneID: String
+/// Formular für Geburtsdaten: eigene Daten und Personen zum Vergleich.
+struct BirthForm: View {
+    @Binding var draft: BirthDraft
+    var ageMessage: String?
+    let note: String
+    let needsPlace: Bool
+
+    var body: some View {
+        Form {
+            Section {
+                TextField(T("birth.name"), text: $draft.name).textContentType(.givenName)
+            } footer: {
+                Text(T("birth.name.footer"))
+            }
+            Section {
+                DatePicker(T("birth.date"), selection: $draft.day, in: ...Date.now, displayedComponents: .date)
+                Toggle(T(needsPlace ? "birth.time.known" : "birth.time.known.other"), isOn: $draft.timeKnown)
+                if draft.timeKnown {
+                    DatePicker(T("birth.time"), selection: $draft.time, displayedComponents: .hourAndMinute)
+                }
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    if let ageMessage {
+                        Label(ageMessage, systemImage: "exclamationmark.circle")
+                            .font(InkFont.text(15, weight: .medium))
+                            .foregroundStyle(Ink.ink)
+                    }
+                    Text(T(draft.timeKnown ? "birth.time.footer" : "birth.time.unknown"))
+                }
+            }
+            PlaceSection(place: $draft.place, footer: T(needsPlace || draft.timeKnown ? "birth.place.footer" : "birth.place.optional"))
+            Section {
+                Text(note).font(.footnote).foregroundStyle(Ink.mute)
+            }
+            .listRowBackground(Color.clear)
+        }
+        .scrollContentBackground(.hidden)
+        .environment(\.locale, AspektaLanguage.locale)
+    }
+}
+
+/// Ortssuche mit klaren Meldungen: kein Netz, nichts gefunden, keine Zeitzone.
+@MainActor
+@Observable
+final class PlaceFinder {
+    enum Status: Equatable { case idle, searching, offline, nothing, noZone }
+    enum Failure: Error { case nothing }
+
+    private(set) var status: Status = .idle
+    private(set) var results: [PlaceChoice] = []
+    private var latest = ""
+    @ObservationIgnored private let lookup: (String) async throws -> [PlaceChoice]
+    @ObservationIgnored private let zone: (PlaceChoice) async -> String?
+
+    init(lookup: @escaping (String) async throws -> [PlaceChoice] = PlaceFinder.appleSearch,
+         zone: @escaping (PlaceChoice) async -> String? = PlaceFinder.appleZone) {
+        self.lookup = lookup
+        self.zone = zone
+    }
+
+    func search(_ query: String) async {
+        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        latest = text
+        guard text.count >= 2 else { results = []; status = .idle; return }
+        status = .searching
+        do {
+            let found = try await lookup(text)
+            guard text == latest else { return }
+            results = found
+            status = found.isEmpty ? .nothing : .idle
+        } catch {
+            guard text == latest, !Task.isCancelled else { return }
+            results = []
+            status = error is Failure ? .nothing : .offline
+        }
+    }
+
+    /// Ort mit Zeitzone; fehlt sie, wird sie zum Ort nachgeschlagen. Nie stillschweigend die Zeitzone des iPhones.
+    func resolve(_ choice: PlaceChoice) async -> PlaceChoice? {
+        if choice.timeZoneID != nil { return choice }
+        status = .searching
+        guard let id = await zone(choice) else { status = .noZone; return nil }
+        status = .idle
+        var complete = choice
+        complete.timeZoneID = id
+        return complete
+    }
+
+    nonisolated static func appleSearch(_ text: String) async throws -> [PlaceChoice] {
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = text
+        request.resultTypes = .address
+        let response: MKLocalSearch.Response
+        do {
+            response = try await MKLocalSearch(request: request).start()
+        } catch let error as MKError where error.code == .placemarkNotFound {
+            throw Failure.nothing
+        }
+        return response.mapItems.prefix(6).map { item in
+            let mark = item.placemark
+            let detail = [mark.administrativeArea, mark.country].compactMap { $0 }.joined(separator: ", ")
+            return PlaceChoice(name: item.name ?? mark.locality ?? text, detail: detail, latitude: mark.coordinate.latitude,
+                               longitude: mark.coordinate.longitude, timeZoneID: item.timeZone?.identifier)
+        }
+    }
+
+    nonisolated static func appleZone(_ choice: PlaceChoice) async -> String? {
+        let marks = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: choice.latitude, longitude: choice.longitude))
+        return marks?.first?.timeZone?.identifier
+    }
+}
+
+struct PlaceSection: View {
+    @Binding var place: PlaceChoice?
+    let footer: String
+    @State private var finder = PlaceFinder()
+    @State private var query = ""
+
+    var body: some View {
+        Section {
+            if let place {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(place.name).foregroundStyle(Ink.ink)
+                        Text(T("birth.zone", place.timeZoneID ?? "–")).font(.caption).foregroundStyle(Ink.mute)
+                    }
+                    Spacer()
+                    Button(T("birth.place.change")) { self.place = nil; query = "" }.foregroundStyle(Ink.midnight)
+                }
+            } else {
+                TextField(T("birth.place.search"), text: $query)
+                    .textInputAutocapitalization(.words)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                    .onSubmit { Task { await finder.search(query) } }
+                switch finder.status {
+                case .searching: ProgressView()
+                case .offline: message(T("birth.place.offline"), retry: true)
+                case .nothing: message(T("birth.place.nothing"), retry: false)
+                case .noZone: message(T("birth.place.nozone"), retry: false)
+                case .idle: EmptyView()
+                }
+                ForEach(finder.results) { choice in
+                    Button {
+                        Task { if let ready = await finder.resolve(choice) { place = ready } }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(choice.name).foregroundStyle(Ink.ink)
+                            if !choice.detail.isEmpty { Text(choice.detail).font(.caption).foregroundStyle(Ink.mute) }
+                        }
+                    }
+                }
+            }
+        } header: {
+            Text(T("birth.place"))
+        } footer: {
+            Text(footer)
+        }
+        // Kurz warten, bis das Tippen aufhört: weniger Anfragen, keine überholten Ergebnisse.
+        .task(id: query) {
+            guard place == nil, query.count >= 3 else { return }
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard !Task.isCancelled else { return }
+            await finder.search(query)
+        }
+    }
+
+    private func message(_ text: String, retry: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(text, systemImage: "exclamationmark.circle").font(InkFont.text(15)).foregroundStyle(Ink.ink)
+            if retry {
+                Button(T("birth.place.retry")) { Task { await finder.search(query) } }
+                    .foregroundStyle(Ink.midnight)
+                    .frame(minHeight: 44)
+            }
+        }
+    }
 }

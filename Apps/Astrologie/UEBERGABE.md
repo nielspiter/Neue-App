@@ -1,5 +1,13 @@
 # Übergabe Astrologie (Projekt-id „astrologie“)
 
+## Stand 22.12.2026: Funktions- und Design-Aufgaben P1–P8, D1–D6
+- Rechnung neu (genaue Reihen), Auf-/Untergang minutengenau, Mondphase, Ortszeit des Geburtsorts, Häuser-System wählbar, Mondzeichen ohne Uhrzeit „A oder B“.
+- Muster-Bericht mit Zufallsprobe; Tagebuch als eigener Bereich (ansehen, ändern, löschen); Vergleich mit Zeit und Ort; Tagessatz gilt den ganzen Tag
+  und kommt als Mitteilung (30 Tage voraus); Transite mit Anfang/Ende; Tageskarte als Bild; Ortssuche mit Fehlermeldungen; Startseite nach Antwort.
+- Design: Himmelsbogen (Heute und Himmel dieselbe Figur), normale Leiste, Tun/Lassen zweispaltig, Geburtsrad mit gezeichneten Zeichen.
+- Startargumente für Fotos: `-shotNow <Sekunden>`, `-shotBottom YES`, `-shotEntry YES`, `-shotCompare YES`, `-shotAllPositions YES`.
+- Am Gerät ungeprüft: Kamera-Einblendung, Kompass, Standort, Eintreffen der Mitteilungen. KI-Foto-Auswertung ungeprüft.
+
 ## Stand 18.12.2026 (Konto 1, Besitzer „1 App-Programmierung › Astrologie“)
 - Erledigt: CI-Fehler SkyScreen behoben; Entwürfe (5 Grundstile + Co–Star-Nachzeichnung, 5 Bildschirme × 5 Varianten, `entwuerfe/`), Blindprüfung
   (`entwuerfe/abstimmung.md`), Platz 1 eingebaut (Himmelsuhr, drei Pfeiler, Horizont-Streifen + Kamera-Blatt, Tabellen-Bezahlseite, Plus-Sperre

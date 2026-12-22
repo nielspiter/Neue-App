@@ -1,0 +1,15 @@
+import Foundation
+// liest Zeilen: jd lat lon ; gibt Laengen aller Koerper, asc, mc, haeuser, hoehe/azimut sonne/mond aus
+while let line = readLine() {
+  let v = line.split(separator: " ").map { Double($0)! }
+  let jd = v[0], lat = v[1], lon = v[2]
+  let d = Date(timeIntervalSince1970: (jd - 2440587.5) * 86400)
+  let p = Ephemeris.positions(at: d)
+  let a = Ephemeris.angles(jdUT: jd, latitude: lat, longitude: lon)
+  let h = Ephemeris.houses(jdUT: jd, latitude: lat, longitude: lon)
+  let s = Sky.now(d, latitude: lat, longitude: lon)
+  var o = Body.allCases.map { p[$0]!.longitude }
+  o += [a.ascendant, a.midheaven] + h
+  o += [s[.sun]!.altitude, s[.sun]!.azimuth, s[.moon]!.altitude, s[.moon]!.azimuth]
+  print(o.map { String($0) }.joined(separator: " "))
+}

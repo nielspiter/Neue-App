@@ -38,7 +38,7 @@ Stärkste Alternative: Co–Star gratis; kostenlose Web-Rechner (astro.com) für
 - **Schluss nie:** Gesundheit, Schwangerschaft, Tod, Unfall, Geld-/Börsenentscheidungen, Trennungsratschläge, Vorhersagen über Dritte.
 - **Sperrfehler:** Planetenstand falsch um mehr als 1° (gegen Referenz-Ephemeride); Geburtsdaten im Klartext beim Proxy; angstmachende
   Texte; Abo-Bedingungen unklar.
-- **Genauigkeit:** Sonne bis Mars ≤ 0,05°, Mond ≤ 0,1°, Jupiter/Saturn ≤ 0,2°, Uranus bis Pluto ≤ 0,05°, Aszendent ≤ 0,05° (gemessen 14.12.: 0,008 / 0,085 / 0,13–0,17 / ≤ 0,033 / 0,007 gegen PyEphem, 400 Zeitpunkte; Orben sind 5–8°, also ohne Einfluss auf die Deutung).
+- **Genauigkeit:** alle Körper ≤ 0,02°, Aszendent/Häuser ≤ 0,01°, Auf-/Untergang ≤ 2 Min. (gemessen 22.12.2026 gegen Swiss Ephemeris, Werte in APP.md; Tests/ReferenzTests.swift).
 - **„Nicht beurteilbar“:** Muster-Bericht erst ab 14 Tagebuch-Tagen; ohne Geburtszeit keine Häuser/Aszendent (deutlich gesagt).
 
 ## 4. Die stärksten Konkurrenten und Alternativen

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Himmel per Kamera: Höhe/Azimut der Körper und Abbildung auf den Kamerabildschirm.
-/// Geprüft gegen PyEphem (tools/sky_ref_test.py): Höhe max. 0,16°, Azimut max. 0,56° (nahe Zenit), Mond mit Parallaxe 0,12°.
+/// Geprüft gegen Swiss Ephemeris (tools/pruefung/).
 public struct Horizontal: Equatable, Sendable {
     public var altitude: Double  // Grad über dem Horizont
     public var azimuth: Double   // Grad ab Nord über Ost
@@ -15,10 +15,14 @@ public enum Sky {
         let e = Ephemeris.obliquity(T) * rad, l = p.longitude * rad, b = p.latitude * rad
         let ra = atan2(sin(l) * cos(e) - tan(b) * sin(e), cos(l))
         let dec = asin(sin(b) * cos(e) + cos(b) * sin(e) * sin(l))
-        let H = (Ephemeris.gmst(jdUT) + longitude) * rad - ra, phi = latitude * rad
+        let H = (Ephemeris.apparentSiderealTime(jdUT) + longitude) * rad - ra, phi = latitude * rad
         var alt = asin(sin(phi) * sin(dec) + cos(phi) * cos(dec) * cos(H)) / rad
         let az = atan2(-cos(dec) * sin(H), sin(dec) * cos(phi) - cos(dec) * sin(phi) * cos(H)) / rad
-        if isMoon { alt -= 0.9507 * cos(alt * rad) }
+        if isMoon {
+            // Parallaxe: Der Mond ist nah, von der Erdoberfläche steht er bis zu 1° tiefer als vom Erdmittelpunkt.
+            let sinP = p.distance > 0 ? 4.263521e-5 / p.distance : 0.016593
+            alt = atan2(sin(alt * rad) - sinP, cos(alt * rad)) / rad
+        }
         return Horizontal(altitude: alt, azimuth: Ephemeris.norm(az))
     }
 

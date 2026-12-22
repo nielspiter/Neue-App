@@ -4,105 +4,157 @@ import CoreMotion
 import CoreLocation
 import PhotoCore
 
-/// Himmel per Kamera (SOLL V1): Handy an den Himmel halten → Sonne, Mond und Planeten werden eingeblendet, auch unter dem Horizont.
+/// Himmel (SOLL V1): dieselbe Zeichnung wie auf „Heute“, dazu die Planeten; auf Knopfdruck die Kamera mit Einblendung.
 /// Lage kommt aus den Bewegungs-Sensoren, Planetenstand aus der eigenen Rechnung (Sky.swift). Kamera-Bild und Standort bleiben auf dem Gerät.
 struct SkyScreen: View {
     let birth: BirthData?
+    let onSetup: () -> Void
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.openURL) private var openURL
     @State private var sensors = SkySensors()
     @State private var cameraAllowed = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
     @State private var started = false
-
+    @State private var showsBelow = false
     @State private var focus: Planet = .moon
+
+    /// Genauer Standort dieser Sitzung, sonst der gemerkte, sonst der Geburtsort; nil = unbekannt (dann kein erfundener Himmel).
+    private var place: SkyPlace? {
+        if let c = sensors.location { return SkyPlace(latitude: c.latitude, longitude: c.longitude, timeZone: .current, birthPlace: nil) }
+        return SkyPlace.current(birth: birth)
+    }
 
     var body: some View {
         ZStack {
             if started {
-                if cameraAllowed { CameraPreview().ignoresSafeArea() } else { Color.black.ignoresSafeArea() }
-                SkyOverlay(sensors: sensors, natal: birth.map { NatalChart(birth: $0).positions })
-                    .ignoresSafeArea()
-                VStack(spacing: 10) {
-                    HStack {
-                        Spacer()
-                        Button {
-                            sensors.stop()
-                            started = false
-                        } label: {
-                            Text(T("sky.close"))
-                                .font(InkFont.text(15, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 16)
-                                .frame(minHeight: 44)
-                                .background(.black.opacity(0.45), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    Spacer()
-                    statusLine
-                    focusCard
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 90)
+                camera
             } else {
                 intro
             }
         }
-        .background(Ink.sheet)
-        .onDisappear { sensors.stop() }
+        .background(Ink.sheet.ignoresSafeArea())
+        .onDisappear { sensors.stop(); started = false }
     }
 
-    /// Platz 1 s3-v5 (Blindprüfung): Startseite ohne Kamera – wer gerade oben steht, Höhe, Richtung; auch tagsüber und bei Wolken nützlich.
+    // MARK: Übersicht (D1, D5)
+
     private var intro: some View {
-        let lat: Double = sensors.location?.latitude ?? Self.stored("sky.lastLat") ?? birth?.latitude ?? 48.2
-        let lon: Double = sensors.location?.longitude ?? Self.stored("sky.lastLon") ?? birth?.longitude ?? 16.37
-        let now = Sky.now(.now, latitude: lat, longitude: lon)
-        var rows: [SkyRow] = []
-        for b in DailyReading.bodies {
-            if let pos = now[b] { rows.append(SkyRow(body: b, pos: pos)) }
-        }
-        rows.sort { $0.pos.altitude > $1.pos.altitude }
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                Text(T("sky.title")).font(InkFont.title(26)).padding(.top, 8)
-                HorizonStrip(rows: rows)
-                    .frame(height: 130)
-                VStack(spacing: 0) {
-                    ForEach(rows) { row in
-                        HStack {
-                            Circle().fill(row.body == .sun ? Ink.sun : Ink.midnight).frame(width: 8, height: 8)
-                                .opacity(row.pos.altitude < 0 ? 0.35 : 1)
-                            Text(TransitText.body(row.body)).font(InkFont.text(16, weight: .medium))
-                                .foregroundStyle(row.pos.altitude < 0 ? Ink.mute : Ink.ink)
-                            Spacer()
-                            Text(SkyText.row(row.pos))
-                                .font(InkFont.mono(14))
-                                .foregroundStyle(Ink.mute)
-                        }
-                        .padding(.vertical, 11)
-                        Divider().overlay(Ink.line)
+        TimelineView(.periodic(from: .now, by: 60)) { _ in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    PageTitle(text: T("sky.title"))
+                    if let place {
+                        overview(place, now: SkyClock.now)
+                    } else {
+                        Text(T("sky.noplace")).font(InkFont.text(16)).foregroundStyle(Ink.mute)
+                        InkButton(title: T("sky.uselocation"), systemImage: "location") { sensors.locate() }
+                        InkLink(title: T("setup.button"), action: onSetup).frame(maxWidth: .infinity)
                     }
+                    locationProblem
                 }
-                Text(T("sky.text")).font(InkFont.small()).foregroundStyle(Ink.mute)
-                InkButton(title: T("sky.start"), systemImage: "camera.viewfinder") {
-                    Task { await start() }
-                }
-                Text(T("sky.private")).font(InkFont.small(12)).foregroundStyle(Ink.mute)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .defaultScrollAnchor(ShotArgs.anchor)
         }
     }
 
-    private static func stored(_ key: String) -> Double? {
-        UserDefaults.standard.object(forKey: key) as? Double
+    @ViewBuilder private func overview(_ place: SkyPlace, now: Date) -> some View {
+        let sky = SkyArcModel.cached(date: now, place: place, withPlanets: true)
+        let rows = SkyRow.all(at: now, place: place)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(place.birthPlace.map { T("arc.birthplace", $0) } ?? T("sky.here")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+            Text(sky.phaseText).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+        }
+        SkyArc(model: sky)
+        InkButton(title: T("sky.start"), systemImage: "camera.viewfinder") { Task { await start() } }
+        if !place.isHere {
+            InkLink(title: T("sky.uselocation"), systemImage: "location") { sensors.locate() }.frame(maxWidth: .infinity)
+        }
+        VStack(spacing: 0) {
+            ForEach(rows.filter(\.isUp)) { row($0) }
+            let below = rows.filter { !$0.isUp }
+            if !below.isEmpty {
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { showsBelow.toggle() }
+                } label: {
+                    HStack {
+                        Text(T(rows.count == below.count ? "sky.below.all" : "sky.below.count", below.count)).font(InkFont.text(16)).foregroundStyle(Ink.mute)
+                        Spacer()
+                        Image(systemName: showsBelow ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.mute)
+                    }
+                    .frame(minHeight: 48)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if showsBelow { ForEach(below) { row($0) } }
+            }
+        }
+        Text(T("sky.text")).font(InkFont.small()).foregroundStyle(Ink.mute)
+        Text(T("sky.private")).font(InkFont.small()).foregroundStyle(Ink.mute)
+    }
+
+    private func row(_ item: SkyRow) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                AstroGlyph(planet: item.body, size: 20, color: item.body == .sun ? Ink.sun : (item.isUp ? Ink.midnight : Ink.mute))
+                Text(TransitText.body(item.body)).font(InkFont.text(17, weight: .medium)).foregroundStyle(item.isUp ? Ink.ink : Ink.mute)
+                Spacer()
+                Text(SkyText.row(item.pos, isUp: item.isUp)).font(InkFont.mono(15)).foregroundStyle(Ink.mute)
+            }
+            .frame(minHeight: 48)
+            Divider().overlay(Ink.line)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var locationProblem: some View {
+        switch sensors.problem {
+        case .none: EmptyView()
+        case .denied:
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("sky.location.denied")).font(InkFont.small()).foregroundStyle(Ink.ink)
+                InkLink(title: T("common.settings")) { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+            }
+        case .failed:
+            Text(T("sky.location.failed")).font(InkFont.small()).foregroundStyle(Ink.ink)
+        }
+    }
+
+    // MARK: Kamera
+
+    private var camera: some View {
+        ZStack {
+            if cameraAllowed { CameraPreview().ignoresSafeArea() } else { Color.black.ignoresSafeArea() }
+            if let place { SkyOverlay(sensors: sensors, place: place, natal: birth.map { NatalChart(birth: $0).positions }).ignoresSafeArea() }
+            VStack(spacing: 10) {
+                HStack {
+                    Spacer()
+                    Button {
+                        sensors.stop()
+                        started = false
+                    } label: {
+                        Text(T("sky.close"))
+                            .font(InkFont.text(15, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 44)
+                            .background(.black.opacity(0.55), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+                Spacer()
+                statusLine
+                focusCard
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+        }
     }
 
     /// Blatt unten in der Kamera (aus s3-v3): Planet wählen, Satz „steht gerade dort“ mit Höhe, Richtung und Geburtsstand.
     private var focusCard: some View {
-        let coordinate = sensors.location ?? sensors.fallback ?? CLLocationCoordinate2D(latitude: 48.2, longitude: 16.37)
-        let h = Sky.now(.now, latitude: coordinate.latitude, longitude: coordinate.longitude)[focus]
-        let natal = birth.flatMap { NatalChart(birth: $0).positions[focus] }
+        let item = place.flatMap { place in SkyRow.all(at: .now, place: place).first { $0.body == focus } }
+        let natal = birth.flatMap { NatalChart(birth: $0).reliable[focus] }
         return VStack(alignment: .leading, spacing: 10) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -111,8 +163,8 @@ struct SkyScreen: View {
                             focus = b
                         } label: {
                             Text(TransitText.body(b))
-                                .font(InkFont.text(14, weight: .medium))
-                                .foregroundStyle(b == focus ? Color.white : Ink.ink)
+                                .font(InkFont.text(15, weight: .medium))
+                                .foregroundStyle(b == focus ? Ink.onMidnight : Ink.ink)
                                 .padding(.horizontal, 14)
                                 .frame(minHeight: 44)
                                 .background(b == focus ? Ink.midnight : Ink.card, in: Capsule())
@@ -121,15 +173,15 @@ struct SkyScreen: View {
                     }
                 }
             }
-            if let h {
-                Text(SkyText.focus(focus, h))
+            if let item {
+                Text(SkyText.focus(focus, item.pos, isUp: item.isUp))
                     .font(InkFont.text(15))
                     .foregroundStyle(Ink.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let natal {
                 Text(T("sky.natal", TransitText.degree(natal.longitude)))
-                    .font(InkFont.small(12))
+                    .font(InkFont.small())
                     .foregroundStyle(Ink.mute)
             }
         }
@@ -137,13 +189,20 @@ struct SkyScreen: View {
         .background(Ink.sheet, in: RoundedRectangle(cornerRadius: Ink.radius, style: .continuous))
     }
 
+    private var statusText: String {
+        if !cameraAllowed { return T("sky.camera.denied") }
+        if !sensors.hasMotion { return T("sky.nomotion") }
+        return place?.isHere == true ? T("sky.hint") : T("sky.nolocation")
+    }
+
     private var statusLine: some View {
-        Text(sensors.location == nil ? T("sky.nolocation") : T("sky.hint"))
+        Text(statusText)
             .font(InkFont.small())
             .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(.black.opacity(0.45), in: Capsule())
+            .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     @MainActor private func start() async {
@@ -152,7 +211,7 @@ struct SkyScreen: View {
         } else {
             cameraAllowed = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
         }
-        sensors.start(fallback: birth)
+        sensors.start()
         started = true
         badges.evaluate("sky_1", when: true)
     }
@@ -166,18 +225,29 @@ final class SkySensors: NSObject, CLLocationManagerDelegate {
     var altitude: Double = 0
     var roll: Double = 0
     var location: CLLocationCoordinate2D?
-    var fallback: CLLocationCoordinate2D?
+    private(set) var hasMotion = true
+    enum Problem { case none, denied, failed }
+    private(set) var problem: Problem = .none
 
     @ObservationIgnored private let motion = CMMotionManager()
     @ObservationIgnored private let locations = CLLocationManager()
 
-    func start(fallback birth: BirthData?) {
-        if let birth { fallback = CLLocationCoordinate2D(latitude: birth.latitude, longitude: birth.longitude) }
+    /// Standort einmal holen (fragt beim ersten Mal um Erlaubnis).
+    func locate() {
+        problem = .none
         locations.delegate = self
         locations.desiredAccuracy = kCLLocationAccuracyKilometer
-        locations.requestWhenInUseAuthorization()
-        locations.requestLocation()
-        guard motion.isDeviceMotionAvailable else { return }
+        switch locations.authorizationStatus {
+        case .notDetermined: locations.requestWhenInUseAuthorization()
+        case .denied, .restricted: problem = .denied
+        default: locations.requestLocation()
+        }
+    }
+
+    func start() {
+        locate()
+        hasMotion = motion.isDeviceMotionAvailable
+        guard hasMotion else { return }
         motion.deviceMotionUpdateInterval = 1.0 / 30
         let frames = CMMotionManager.availableAttitudeReferenceFrames()
         let frame: CMAttitudeReferenceFrame = frames.contains(.xTrueNorthZVertical) ? .xTrueNorthZVertical : .xMagneticNorthZVertical
@@ -195,19 +265,22 @@ final class SkySensors: NSObject, CLLocationManagerDelegate {
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        location = locations.last?.coordinate
-        // Für die Himmelsuhr auf „Heute“: grob gerundet, nur auf dem Gerät.
-        if let c = location {
-            UserDefaults.standard.set((c.latitude * 10).rounded() / 10, forKey: "sky.lastLat")
-            UserDefaults.standard.set((c.longitude * 10).rounded() / 10, forKey: "sky.lastLon")
-        }
+        guard let c = locations.last?.coordinate else { return }
+        location = c
+        problem = .none
+        // Für „Heute“ gemerkt: auf 0,1° gerundet (etwa 10 km), nur auf dem Gerät.
+        SkyPlace.remember(latitude: c.latitude, longitude: c.longitude)
     }
 
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        problem = (error as? CLError)?.code == .denied ? .denied : .failed
+    }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways {
-            manager.requestLocation()
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways: manager.requestLocation()
+        case .denied, .restricted: problem = .denied
+        default: break
         }
     }
 }
@@ -249,6 +322,7 @@ struct SkyPose: Equatable {
 /// Einblendung: Horizont-Linie, Himmelsrichtungen, Planeten (eigene Geburts-Stellung als Ring dazu).
 struct SkyOverlay: View {
     let sensors: SkySensors
+    let place: SkyPlace
     let natal: [Planet: EclipticPosition]?
 
     /// Ein sichtbarer Himmelskörper mit Bildschirm-Position (0…1).
@@ -281,8 +355,7 @@ struct SkyOverlay: View {
     }
 
     private func placed(date: Date, aspect: Double) -> [Placed] {
-        let coordinate = sensors.location ?? sensors.fallback ?? CLLocationCoordinate2D(latitude: 48.2, longitude: 16.37)
-        let now = Sky.now(date, latitude: coordinate.latitude, longitude: coordinate.longitude)
+        let now = Sky.now(date, latitude: place.latitude, longitude: place.longitude)
         var result: [Placed] = []
         for b in DailyReading.bodies {
             guard let h = now[b] else { continue }
@@ -377,77 +450,40 @@ struct CameraPreview: UIViewRepresentable {
     }
 }
 
-/// Eine Zeile der Liste „Wer ist gerade oben?“.
-struct SkyRow: Identifiable {
+/// Ein Himmelskörper mit Höhe und Richtung.
+struct SkyRow: Identifiable, Equatable {
     let body: Planet
     let pos: Horizontal
+    /// Sichtbar über dem (ebenen) Horizont, wie bei Auf- und Untergang mit Lichtbrechung gerechnet.
+    let isUp: Bool
     var id: Planet { body }
+
+    /// Alle zehn, die höchsten zuerst.
+    static func all(at date: Date, place: SkyPlace) -> [SkyRow] {
+        let sky = Sky.now(date, latitude: place.latitude, longitude: place.longitude)
+        return DailyReading.bodies.compactMap { body in
+            sky[body].map { SkyRow(body: body, pos: $0, isUp: SkyDay.clearance(body, at: date, latitude: place.latitude, longitude: place.longitude) >= 0) }
+        }
+        .sorted { $0.pos.altitude > $1.pos.altitude }
+    }
 }
 
-/// Himmelsrichtung in 8 Stufen (Kürzel je Sprache).
+/// Höhe und Himmelsrichtung in Worten (8 Richtungen, Kürzel je Sprache).
 enum SkyText {
-    /// „32° hoch · SO“ bzw. „unter dem Horizont · NW“.
-    static func row(_ pos: Horizontal) -> String {
-        let dir = direction(pos.azimuth)
-        if pos.altitude < 0 { return T("sky.row.below", dir) }
-        let height = Int(pos.altitude.rounded())
-        return T("sky.row", height, dir)
+    /// „32° hoch · SO“ bzw. nur die Richtung, wenn der Körper unter dem Horizont steht.
+    static func row(_ pos: Horizontal, isUp: Bool) -> String {
+        isUp ? T("sky.row", max(0, Int(pos.altitude.rounded())), direction(pos.azimuth)) : direction(pos.azimuth)
     }
 
     /// „Mars steht gerade 32° über dem Horizont, Richtung SO.“
-    static func focus(_ body: Planet, _ pos: Horizontal) -> String {
-        let name = TransitText.body(body)
-        let dir = direction(pos.azimuth)
-        if pos.altitude < 0 { return T("sky.focus.below", name, dir) }
-        let height = Int(pos.altitude.rounded())
-        return T("sky.focus.up", name, height, dir)
+    static func focus(_ body: Planet, _ pos: Horizontal, isUp: Bool) -> String {
+        let name = TransitText.body(body), dir = direction(pos.azimuth)
+        return isUp ? T("sky.focus.up", name, max(0, Int(pos.altitude.rounded())), dir) : T("sky.focus.below", name, dir)
     }
 
     static func direction(_ azimuth: Double) -> String {
         let keys = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
         let i = Int(((Ephemeris.norm(azimuth) + 22.5) / 45).rounded(.down)) % 8
         return T("sky.dir.\(keys[i])")
-    }
-}
-
-/// Horizont-Streifen (s3-v5): waagrecht die Himmelsrichtung (N–O–S–W–N), senkrecht die Höhe; Linie = Horizont.
-struct HorizonStrip: View {
-    let rows: [SkyRow]
-
-    var body: some View {
-        Canvas { context, size in
-            let horizonY = size.height * 0.62
-            let rect = CGRect(origin: .zero, size: size)
-            context.fill(Path(roundedRect: rect, cornerRadius: Ink.radius), with: .color(Ink.mist))
-            var line = Path()
-            line.move(to: CGPoint(x: 0, y: horizonY))
-            line.addLine(to: CGPoint(x: size.width, y: horizonY))
-            context.stroke(line, with: .color(Ink.mute.opacity(0.6)), lineWidth: 1)
-            for (i, key) in ["sky.n", "sky.e", "sky.s", "sky.w", "sky.n"].enumerated() {
-                let x = CGFloat(i) / 4 * (size.width - 24) + 12
-                context.draw(Text(T(key)).font(.system(size: 10, weight: .medium)).foregroundColor(Ink.mute),
-                             at: CGPoint(x: x, y: size.height - 10))
-            }
-            // Beschriftungen, die sich überdecken würden, weglassen (die höher stehende behält ihre).
-            var labelled: [CGPoint] = []
-            for row in rows {
-                let body = row.body
-                let pos = row.pos
-                let x = CGFloat(Ephemeris.norm(pos.azimuth) / 360) * (size.width - 24) + 12
-                let y = horizonY - CGFloat(pos.altitude / 90) * (horizonY - 14)
-                let clampedY = min(max(y, 10), size.height - 22)
-                let dot: CGFloat = body == .sun || body == .moon ? 9 : 6
-                let color = body == .sun ? Ink.sun : Ink.midnight
-                context.fill(Path(ellipseIn: CGRect(x: x - dot / 2, y: clampedY - dot / 2, width: dot, height: dot)),
-                             with: .color(color.opacity(pos.altitude < 0 ? 0.3 : 1)))
-                let labelAt = CGPoint(x: x, y: clampedY - 11)
-                let free = !labelled.contains { abs($0.x - labelAt.x) < 46 && abs($0.y - labelAt.y) < 14 }
-                if pos.altitude >= 0 && free {
-                    labelled.append(labelAt)
-                    context.draw(Text(TransitText.body(body)).font(.system(size: 10)).foregroundColor(Ink.ink), at: labelAt)
-                }
-            }
-        }
-        .accessibilityHidden(true)
     }
 }

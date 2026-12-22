@@ -3,18 +3,18 @@
 **Aspekta verbindet das eigene Geburtshoroskop mit dem echten Himmel und mit dem eigenen Alltag.** Astrologie als Spiegel, nicht als Wahrsagerei:
 
 - **Heute:** ein Satz für den Tag, je drei Dinge „eher tun“ und „eher lassen“ – jedes mit Grund („weil der Mond im Trigon zu deiner Venus steht“).
-  Oben die **Himmelsuhr**: wann der Mond heute über dem Horizont steht, Punkt = jetzt.
+  Oben der **Himmelsbogen**: Sonne und Mond dort, wo sie gerade stehen, der Mond in echter Phase, mit Auf- und Untergangszeiten.
 - **Himmel:** wer gerade oben steht (Höhe, Richtung) – und mit der Kamera am echten Himmel finden, auch Planeten unter dem Horizont;
   unter jedem steht, wo er bei der eigenen Geburt war.
-- **Tagebuch:** abends Foto, Satz, Stimmung (3 Tipps). Nach 14 Tagen zählt die App ehrlich nach: „An 5 Tagen mit Mond Quadrat Sonne lag deine
+- **Tagebuch:** abends Foto, Satz, Stimmung (3 Tipps). Nach 14 Tagen prüft die App ehrlich nach und meldet nur, was reiner Zufall fast nie schafft: „An 9 Tagen mit Mond Quadrat Sonne lag deine
   Stimmung bei 2,4 (sonst 3,6)“ – oder „kein Zusammenhang, auch das ist ein Ergebnis“. Zusammenhang, kein Beweis.
-- **Horoskop:** Sonne, Mond, Aszendent als drei Pfeiler, alle Planeten mit Grad und Haus, Messkreis mit Gradteilung, Vergleiche mit Freunden.
+- **Horoskop:** Geburtsrad mit gezeichneten Planetenzeichen zum Antippen, darunter Sonne, Mond, Aszendent; alle Stellungen mit Grad und Haus; Vergleiche mit Freunden.
 
 Für wen: Menschen von 18 bis 40, die Co–Star oder CHANI kennen, gern Tagebuch führen und Wert auf Datenschutz legen.
 
 ## Was Aspekta anders macht als die Großen (Co–Star, Nebula, CHANI)
 - **Kein Konto, keine Telefonnummer, keine Kontakte.** Geburtsdaten, Horoskop, Himmel und Tagebuch-Sätze bleiben auf dem iPhone; gerechnet wird
-  auf dem Gerät (eigene Planetenrechnung, Abweichung unter 0,2°). Nur das Tagebuch-Foto geht mit Zustimmung zur Auswertung.
+  auf dem Gerät (eigene Planetenrechnung, Abweichung unter 0,02°). Nur das Tagebuch-Foto geht mit Zustimmung zur Auswertung.
 - **Begründung statt Orakel:** jeder Hinweis mit dem Himmelsstand dahinter; freundlicher Ton, keine Angst-Aussagen zu Gesundheit, Geld oder Trennung.
 - **Ehrlicher Abgleich:** die einzige der Apps, die prüft, ob die Sterne zu den eigenen Tagen passen – und es sagt, wenn nicht.
 - **Günstiger und ohne Einzelkauf:** Plus 34,99 €/Jahr (7 Tage gratis) oder 4,99 €/Monat; gratis bleiben Horoskop, Tagessatz, Himmel, Tagebuch,
@@ -26,9 +26,9 @@ Für wen: Menschen von 18 bis 40, die Co–Star oder CHANI kennen, gern Tagebuch
 |---|---|
 | Name | Aspekta (Ersatz: SkyTally) |
 | Aussehen | Grundstil „Mitternacht“: Weiß, Mitternachtsblau als einziger Akzent, Sonnenorange nur als „jetzt“-Punkt; Ersatz „Dämmerung“ und „Sternkarte“ fertig umschaltbar |
-| Heute | Himmelsuhr + Tagessatz mit Grund + Tun/Lassen untereinander |
-| Horoskop | drei Pfeiler + Tabelle zuerst, großer Kreis eine Ebene tiefer |
-| Himmel | Horizont-Streifen und Liste als Start, Kamera mit Planeten-Blatt |
+| Heute | Himmelsbogen + Tagessatz mit Grund + Tun/Lassen nebeneinander |
+| Horoskop | Geburtsrad zuerst, drei Werte darunter, Tabelle auf Wunsch |
+| Himmel | derselbe Himmelsbogen und Liste als Start, Kamera mit Planeten-Blatt |
 | Tagebuch | Muster-Bericht „x von y Tagen“ mit „kein Beweis“ |
 | Bezahlseite | Tabelle Gratis/Plus, im Code durchgesetzt |
 | Daten | alles auf dem iPhone außer dem Tagebuch-Foto (mit Zustimmung) |

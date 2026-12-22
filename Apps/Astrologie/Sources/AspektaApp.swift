@@ -10,8 +10,14 @@ struct AspektaApp: App {
     @AppStorage(AspektaLanguage.key) private var language = ""
 
     init() {
+        // Reste einer früheren Weitergabe gehören nicht aufs Gerät.
+        DiaryExport.removeFile()
+        _core = State(initialValue: Self.makeCore())
+    }
+
+    private static func makeCore() -> CoreServices {
         let demo = Bundle.main.url(forResource: "DemoDiary", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
     }
 
     var body: some Scene {
@@ -19,11 +25,13 @@ struct AspektaApp: App {
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
-                onAnswers: { _ in },
+                onAnswers: { StartPage.save(answer: $0["use"]) },
                 // Plan-Seite des Kerns = Geburtsdaten eingeben (bleiben auf dem Gerät).
                 plan: { _, next in BirthSetupView(onDone: next) },
-                main: { RootView().id(language) }
+                main: { RootContainer() }
             )
+            // Bezahlseite und eigene Kern-Texte in der neuen Sprache.
+            .onChange(of: language) { _, _ in core = Self.makeCore() }
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)

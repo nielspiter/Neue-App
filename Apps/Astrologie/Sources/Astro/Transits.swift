@@ -52,4 +52,39 @@ public enum Transits {
         }
         return w > 0 ? s / w : 0
     }
+
+    /// Wie lange ein Transit wirkt: vom Eintritt in den Orbis bis zum Austritt (auf etwa ein Hundertstel der Schrittweite genau).
+    /// Sucht höchstens 400 Schritte in jede Richtung; nil, wenn der Transit zum Zeitpunkt gar nicht gilt.
+    public static func window(_ hit: TransitHit, natal: [Body: EclipticPosition], at date: Date) -> DateInterval? {
+        guard let target = natal[hit.natal]?.longitude else { return nil }
+        let orb = hit.kind.orb * 0.5
+        func active(_ t: Double) -> Bool {
+            let p = Ephemeris.position(of: hit.transiting, jdUT: Ephemeris.julianDay(Date(timeIntervalSinceReferenceDate: t)))
+            return abs(Aspects.separation(p.longitude, target) - hit.kind.rawValue) <= orb
+        }
+        let step: Double
+        switch hit.transiting {
+        case .moon: step = 1800
+        case .sun, .mercury, .venus, .mars, .node: step = 6 * 3600
+        case .jupiter, .saturn: step = 24 * 3600
+        case .uranus, .neptune, .pluto: step = 5 * 24 * 3600
+        }
+        let now = date.timeIntervalSinceReferenceDate
+        guard active(now) else { return nil }
+        func edge(_ direction: Double) -> Double {
+            var inside = now
+            for _ in 0..<400 {
+                let next = inside + direction * step
+                if active(next) { inside = next; continue }
+                var outside = next
+                for _ in 0..<7 {
+                    let mid = (inside + outside) / 2
+                    if active(mid) { inside = mid } else { outside = mid }
+                }
+                return inside
+            }
+            return inside
+        }
+        return DateInterval(start: Date(timeIntervalSinceReferenceDate: edge(-1)), end: Date(timeIntervalSinceReferenceDate: edge(1)))
+    }
 }

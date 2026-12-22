@@ -1,0 +1,17 @@
+import Foundation
+if CommandLine.arguments.count > 1 {
+ while let line = readLine() { let v = line.split(separator: " ").map { Double($0)! }
+  let d = Date(timeIntervalSince1970: v[0]); let to = d.addingTimeInterval(86400)
+  var o: [String] = []
+  for b in [Body.sun,.moon,.saturn,.venus] { let c = SkyDay.crossings(b, from: d, to: to, latitude: v[1], longitude: v[2])
+    o.append(c.map { ($0.rising ? "r" : "s") + String($0.date.timeIntervalSince1970) }.joined(separator: ",")) }
+  let m = MoonPhase(at: d)
+  let a = Ephemeris.angles(jdUT: Ephemeris.julianDay(d), latitude: v[1], longitude: v[2])
+  print(o.joined(separator: "|") + "|\(m.elongation),\(m.illuminated),\(a.ascendant),\(a.midheaven)")
+ }
+} else {
+ let t = Date(); var x = 0.0
+ for i in 0..<20 { let p = SkyDay.pass(.moon, at: Date(timeIntervalSince1970: 1.79e9+Double(i)*8e4), latitude: 48, longitude: 16); x += p.set?.timeIntervalSince1970 ?? 0
+  let q = SkyDay.pass(.sun, at: Date(timeIntervalSince1970: 1.79e9+Double(i)*8e4), latitude: 48, longitude: 16); x += q.set?.timeIntervalSince1970 ?? 0 }
+ print("ms je Paar", Date().timeIntervalSince(t)*1000/20, x > 0)
+}

@@ -2,238 +2,183 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Mein Horoskop“ (SOLL P1, Bildschirm 2): Kreis als feines Messinstrument mit Gradeinteilung, darunter die Planeten-Tabelle;
-/// Antippen öffnet die Deutung. Darunter Vergleiche mit Freunden (SOLL P5, V4).
+/// „Mein Horoskop“ (SOLL P1, Bildschirm 2): Geburtsrad, darunter Sonne, Mond, Aszendent in einer Zeile; alle Stellungen auf Wunsch.
+/// Darunter Vergleiche mit Freunden (SOLL P5, V4).
 struct ChartScreen: View {
     let birth: BirthData?
     let onSetup: () -> Void
+    @AppStorage(HouseChoice.key) private var houses = Ephemeris.HouseSystem.placidus.rawValue
     @State private var selected: Planet?
-    @State private var showWheel = false
+    @State private var showAll = UserDefaults.standard.bool(forKey: "shotAllPositions")
+    @State private var path = NavigationPath()
+    @Query(sort: \Companion.createdAt) private var companions: [Companion]
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     if let birth {
-                        let chart = NatalChart(birth: birth)
+                        let system = Ephemeris.HouseSystem(rawValue: houses) ?? .placidus
+                        let chart = NatalChart(birth: birth, system: system)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(birth.name.isEmpty ? T("chart.title") : birth.name).font(InkFont.title(26))
+                            PageTitle(text: birth.name.isEmpty ? T("chart.title") : birth.name)
                             Text(subtitle(birth)).font(InkFont.small()).foregroundStyle(Ink.mute)
                         }
-                        pillars(chart)
+                        VStack(spacing: 14) {
+                            BirthWheel(chart: chart, selected: $selected)
+                                .frame(width: 280, height: 280)
+                                .frame(maxWidth: .infinity)
+                            meaning(chart)
+                        }
+                        BigThree(chart: chart)
                         if chart.ascendant == nil {
                             Text(T("chart.notime")).font(InkFont.small()).foregroundStyle(Ink.mute)
                         }
-                        planetTable(chart)
-                        wheelButton(chart)
+                        positions(chart, birth: birth, system: system)
                         CompareSection(myBirth: birth)
                     } else {
-                        InkCard {
-                            VStack(alignment: .leading, spacing: 12) {
-                                Text(T("setup.title")).font(InkFont.title())
-                                InkButton(title: T("setup.button"), action: onSetup)
-                            }
-                        }
+                        PageTitle(text: T("tab.chart"))
+                        SetupCard(onSetup: onSetup)
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
             }
-            .background(Ink.sheet)
-            .navigationTitle(T("tab.chart"))
-            .navigationBarTitleDisplayMode(.inline)
+            .defaultScrollAnchor(ShotArgs.anchor)
+            .background(Ink.sheet.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Companion.self) { companion in
+                if let birth { CompareDetail(mine: birth, companion: companion) }
+            }
+        }
+        .onChange(of: companions.count, initial: true) { _, _ in
+            // Nur für Bildschirmfotos (`-shotCompare YES`): ersten Vergleich öffnen.
+            if UserDefaults.standard.bool(forKey: "shotCompare"), path.isEmpty, let first = companions.first { path.append(first) }
         }
     }
 
-    /// Platz 1 s2-v3 mit den drei Pfeilern aus v4 (Blindprüfung): Sonne, Mond, Aszendent als drei ruhige Felder über der Tabelle.
-    private func pillars(_ chart: NatalChart) -> some View {
-        HStack(spacing: 8) {
-            pillar(T("body.sun"), chart.positions[.sun].map { TransitText.sign(TransitText.sign(of: $0.longitude)) }, T("chart.pillar.sun"))
-            pillar(T("body.moon"), chart.positions[.moon].map { TransitText.sign(TransitText.sign(of: $0.longitude)) }, T("chart.pillar.moon"))
-            pillar(T("chart.asc"), chart.ascendant.map { TransitText.sign(TransitText.sign(of: $0)) }, T("chart.pillar.asc"))
-        }
-    }
-
-    private func pillar(_ title: String, _ value: String?, _ meaning: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(InkFont.small(12)).foregroundStyle(Ink.mute)
-            Text(value ?? "–").font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Text(meaning).font(InkFont.small(12)).foregroundStyle(Ink.midnight)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Ink.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Kleiner Kreis unter der Tabelle; Antippen öffnet ihn groß (Messkreis mit Gradteilung, wie s2-v2).
-    private func wheelButton(_ chart: NatalChart) -> some View {
-        Button {
-            showWheel = true
-        } label: {
-            HStack(spacing: 14) {
-                ChartWheel(chart: chart, selected: nil)
-                    .frame(width: 84, height: 84)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("chart.wheel.open")).font(InkFont.text(16, weight: .medium)).foregroundStyle(Ink.ink)
-                    Text(T("chart.houses.note")).font(InkFont.small(12)).foregroundStyle(Ink.mute)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(Ink.mute)
+    /// Satz zum angetippten Planeten; sonst der Hinweis, dass man tippen kann.
+    @ViewBuilder private func meaning(_ chart: NatalChart) -> some View {
+        Group {
+            if let selected {
+                Text(T("meaning.\(selected.rawValue)", TransitText.signs(chart.signs(of: selected)))).foregroundStyle(Ink.ink)
+            } else {
+                Text(T("chart.wheel.hint")).foregroundStyle(Ink.mute)
             }
         }
-        .buttonStyle(.plain)
-        .sheet(isPresented: $showWheel) {
-            NavigationStack {
-                ScrollView {
-                    ChartWheel(chart: chart, selected: selected)
-                        .frame(maxWidth: .infinity)
-                        .aspectRatio(1, contentMode: .fit)
-                        .padding(20)
-                }
-                .background(Ink.sheet)
-                .navigationTitle(T("chart.title"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(T("sky.close")) { showWheel = false }
-                    }
-                }
-            }
-        }
+        .font(InkFont.text(15))
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, minHeight: 40, alignment: .top)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func subtitle(_ birth: BirthData) -> String {
-        var style = Date.FormatStyle(date: .long, time: birth.timeKnown ? .shortened : .omitted)
-        style.timeZone = TimeZone(identifier: birth.timeZoneID) ?? .gmt
-        return "\(birth.instant.formatted(style)) · \(birth.placeName)"
+        DateText.long(birth.instant, withTime: birth.timeKnown, zone: TimeZone(identifier: birth.timeZoneID) ?? .gmt) + " · " + birth.placeName
     }
 
-    private func planetTable(_ chart: NatalChart) -> some View {
-        VStack(spacing: 0) {
-            ForEach(DailyReading.bodies + [.node], id: \.self) { body in
-                if let p = chart.positions[body] {
-                    Button {
-                        withAnimation(.easeOut(duration: 0.2)) { selected = selected == body ? nil : body }
-                    } label: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Text(TransitText.body(body)).font(InkFont.text(16, weight: .medium)).foregroundStyle(Ink.ink)
-                                Spacer()
-                                Text(TransitText.degree(p.longitude)).font(InkFont.mono(14)).foregroundStyle(Ink.ink)
-                                if let house = chart.house(of: p.longitude) {
-                                    Text(T("chart.house", house)).font(InkFont.mono(12)).foregroundStyle(Ink.mute).frame(width: 44, alignment: .trailing)
-                                }
-                            }
-                            if selected == body {
-                                Text(T("meaning.\(body.rawValue)", TransitText.sign(TransitText.sign(of: p.longitude))))
-                                    .font(InkFont.small())
-                                    .foregroundStyle(Ink.mute)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .padding(.vertical, 12)
+    // MARK: Alle Stellungen
+
+    private func positions(_ chart: NatalChart, birth: BirthData, system: Ephemeris.HouseSystem) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { showAll.toggle() }
+            } label: {
+                HStack {
+                    Text(T("chart.all")).font(InkFont.title(18)).foregroundStyle(Ink.ink)
+                    Spacer()
+                    Image(systemName: showAll ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.mute)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if showAll {
+                ForEach(DailyReading.bodies + [.node], id: \.self) { body in
+                    if let longitude = chart.positions[body]?.longitude {
+                        row(TransitText.body(body), value: value(chart, body, longitude), house: chart.house(of: longitude),
+                            detail: selected == body ? T("meaning.\(body.rawValue)", TransitText.signs(chart.signs(of: body))) : nil,
+                            glyph: body) { selected = selected == body ? nil : body }
                     }
-                    .buttonStyle(.plain)
-                    Divider().overlay(Ink.line)
+                }
+                if let asc = chart.ascendant { row(T("chart.asc"), value: TransitText.degree(asc)) }
+                if let mc = chart.midheaven { row(T("chart.mc"), value: TransitText.degree(mc)) }
+                if chart.houses != nil {
+                    Text(T(houseNote(birth: birth, system: system))).font(InkFont.small()).foregroundStyle(Ink.mute).padding(.top, 12)
                 }
             }
-            if let asc = chart.ascendant {
-                row(T("chart.asc"), TransitText.degree(asc))
-            }
-            if let mc = chart.midheaven {
-                row(T("chart.mc"), TransitText.degree(mc))
-            }
         }
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text(title).font(InkFont.text(16, weight: .medium))
-                Spacer()
-                Text(value).font(InkFont.mono(14))
+    private func houseNote(birth: BirthData, system: Ephemeris.HouseSystem) -> String {
+        let used = Ephemeris.usedSystem(system, latitude: birth.latitude)
+        if used != system { return "chart.houses.polar" }
+        return used == .placidus ? "chart.houses.note" : "chart.houses.whole"
+    }
+
+    /// Ohne Geburtszeit kein Grad beim Mond (er läuft bis zu 15° am Tag), sonst „14° Zwillinge“.
+    private func value(_ chart: NatalChart, _ body: Planet, _ longitude: Double) -> String {
+        if chart.reliable[body] == nil || chart.uncertainSigns[body] != nil { return TransitText.signs(chart.signs(of: body)) }
+        return TransitText.degree(longitude)
+    }
+
+    private func row(_ title: String, value: String, house: Int? = nil, detail: String? = nil, glyph: Planet? = nil, tap: (() -> Void)? = nil) -> some View {
+        Button {
+            withAnimation(.easeOut(duration: 0.2)) { tap?() }
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    if let glyph { AstroGlyph(planet: glyph, size: 18).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 } }
+                    Text(title).font(InkFont.text(16, weight: .medium)).foregroundStyle(Ink.ink)
+                    Spacer(minLength: 8)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(value).font(InkFont.text(16)).foregroundStyle(Ink.ink)
+                        if let house { Text(T("chart.house", house)).font(InkFont.small()).foregroundStyle(Ink.mute) }
+                    }
+                }
+                if let detail {
+                    Text(detail).font(InkFont.text(15)).foregroundStyle(Ink.mute).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Divider().overlay(Ink.line).padding(.top, 6)
             }
-            .padding(.vertical, 12)
-            Divider().overlay(Ink.line)
+            .padding(.top, 10)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .allowsHitTesting(tap != nil)
     }
 }
 
-/// Horoskop-Kreis: Zeichen-Ring mit Gradstrichen, Aszendent links (wenn bekannt), Planetenpunkte, feine Aspekt-Linien.
-struct ChartWheel: View {
+/// Sonne, Mond, Aszendent in einer Zeile, ohne Kästen (D4).
+struct BigThree: View {
     let chart: NatalChart
-    var selected: Planet?
-    var other: [Planet: EclipticPosition]? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Canvas { context, size in
-            let r = min(size.width, size.height) / 2
-            let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            let offset = chart.ascendant ?? 0
-            func point(_ lon: Double, _ radius: CGFloat) -> CGPoint {
-                // Aszendent links (180°), Tierkreis läuft gegen den Uhrzeigersinn.
-                let a = (180 + (lon - offset)) * .pi / 180
-                return CGPoint(x: c.x + radius * CGFloat(cos(a)), y: c.y - radius * CGFloat(sin(a)))
-            }
-            let outer = r - 2, inner = r * 0.82, planetR = r * 0.66, aspectR = r * 0.5
-            context.stroke(Path(ellipseIn: CGRect(x: c.x - outer, y: c.y - outer, width: outer * 2, height: outer * 2)), with: .color(Ink.line), lineWidth: 1)
-            context.stroke(Path(ellipseIn: CGRect(x: c.x - inner, y: c.y - inner, width: inner * 2, height: inner * 2)), with: .color(Ink.line), lineWidth: 1)
-            context.stroke(Path(ellipseIn: CGRect(x: c.x - aspectR, y: c.y - aspectR, width: aspectR * 2, height: aspectR * 2)), with: .color(Ink.line), lineWidth: 0.5)
-            // Gradstriche: jedes Grad fein, alle 10° länger, Zeichengrenzen durchgehend.
-            for deg in stride(from: 0, to: 360, by: 1) {
-                let len: CGFloat = deg % 30 == 0 ? (outer - inner) : (deg % 10 == 0 ? 8 : 3)
-                var p = Path()
-                p.move(to: point(Double(deg), outer))
-                p.addLine(to: point(Double(deg), outer - len))
-                context.stroke(p, with: .color(deg % 30 == 0 ? Ink.mute.opacity(0.5) : Ink.line), lineWidth: deg % 30 == 0 ? 1 : 0.5)
-            }
-            for sign in Sign.allCases {
-                let mid = Double(sign.rawValue) * 30 + 15
-                let text = Text(String(T(sign.key).prefix(3))).font(.system(size: 10, weight: .medium)).foregroundColor(Ink.mute)
-                context.draw(text, at: point(mid, (outer + inner) / 2 + 3))
-            }
-            // Aspekt-Linien zwischen den Planeten.
-            for aspect in Aspects.between(chart.positions, chart.positions, sameChart: true) where aspect.a != .node && aspect.b != .node && aspect.kind != .conjunction {
-                guard let pa = chart.positions[aspect.a], let pb = chart.positions[aspect.b] else { continue }
-                var line = Path()
-                line.move(to: point(pa.longitude, aspectR))
-                line.addLine(to: point(pb.longitude, aspectR))
-                let tense = aspect.kind == .square || aspect.kind == .opposition
-                let highlighted = selected == nil || selected == aspect.a || selected == aspect.b
-                context.stroke(line, with: .color((tense ? Ink.tense : Ink.midnight).opacity(highlighted ? 0.55 : 0.12)), lineWidth: 0.8)
-            }
-            // Planeten.
-            for (body, pos) in chart.positions where body != .node {
-                let p = point(pos.longitude, planetR)
-                let isSun = body == .sun
-                let size: CGFloat = selected == body ? 12 : 8
-                context.fill(Path(ellipseIn: CGRect(x: p.x - size / 2, y: p.y - size / 2, width: size, height: size)), with: .color(isSun ? Ink.sun : Ink.midnight))
-                var tick = Path()
-                tick.move(to: point(pos.longitude, inner))
-                tick.addLine(to: point(pos.longitude, inner - 6))
-                context.stroke(tick, with: .color(Ink.midnight), lineWidth: 1)
-                let label = Text(String(T("body.\(body.rawValue)").prefix(2))).font(.system(size: 9, weight: .semibold)).foregroundColor(Ink.ink)
-                context.draw(label, at: point(pos.longitude, planetR - 14))
-            }
-            if let other {
-                for (body, pos) in other where body != .node {
-                    let p = point(pos.longitude, inner - 12)
-                    context.stroke(Path(ellipseIn: CGRect(x: p.x - 4, y: p.y - 4, width: 8, height: 8)), with: .color(Ink.midnight), lineWidth: 1.2)
-                }
-            }
-            // Aszendent-Markierung.
-            if chart.ascendant != nil {
-                var asc = Path()
-                asc.move(to: point(offset, outer + 1))
-                asc.addLine(to: point(offset, aspectR))
-                context.stroke(asc, with: .color(Ink.ink.opacity(0.6)), lineWidth: 1)
-            }
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        layout {
+            item(T("body.sun"), TransitText.signs(chart.signs(of: .sun)), T("chart.pillar.sun"))
+            item(T("body.moon"), TransitText.signs(chart.signs(of: .moon)), T("chart.pillar.moon"))
+            item(T("chart.asc"), chart.ascendant.map { TransitText.sign(Sign(longitude: $0)) } ?? "–", T("chart.pillar.asc"))
         }
-        .accessibilityElement()
-        .accessibilityLabel(T("chart.wheel.a11y"))
+    }
+
+    private func item(_ title: String, _ value: String, _ meaning: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 5) {
+                Circle().fill(Ink.sun).frame(width: 6, height: 6)
+                Text(title).font(InkFont.small()).foregroundStyle(Ink.mute)
+            }
+            Text(value).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
+                .lineLimit(2).minimumScaleFactor(0.7)
+            Text(meaning).font(InkFont.small()).foregroundStyle(Ink.mute)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
+
+// MARK: Vergleiche
 
 /// Vergleiche (SOLL P5/V4): Personen eintippen, Synastrie auf dem Gerät, ohne Einzelkauf.
 struct CompareSection: View {
@@ -247,41 +192,29 @@ struct CompareSection: View {
     static let freeCompanions = 2
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(T("compare.title")).font(InkFont.title(20))
-                Spacer()
-                Button {
-                    if companions.count < Self.freeCompanions || core.purchases.hasAccess {
-                        adding = true
-                    } else {
-                        core.isPaywallPresented = true
-                    }
-                } label: {
-                    Image(systemName: "plus").font(.system(size: 15, weight: .semibold))
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-                .accessibilityLabel(T("compare.add"))
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("compare.title")).font(InkFont.title(20)).foregroundStyle(Ink.ink).accessibilityAddTraits(.isHeader)
             if companions.isEmpty {
-                Text(T("compare.empty")).font(InkFont.small()).foregroundStyle(Ink.mute)
+                Text(T("compare.empty")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
             }
             ForEach(companions) { companion in
-                NavigationLink {
-                    CompareDetail(mine: myBirth, companion: companion)
-                } label: {
+                NavigationLink(value: companion) {
                     HStack {
-                        Text(companion.name).font(InkFont.text(16)).foregroundStyle(Ink.ink)
+                        Text(companion.displayName).font(InkFont.text(16)).foregroundStyle(Ink.ink)
                         Spacer()
                         if let birth = companion.birth {
-                            Text(TransitText.sign(TransitText.sign(of: NatalChart(birth: birth).positions[.sun]?.longitude ?? 0)))
-                                .font(InkFont.small()).foregroundStyle(Ink.mute)
+                            Text(TransitText.signs(NatalChart(birth: birth).signs(of: .sun))).font(InkFont.small()).foregroundStyle(Ink.mute)
                         }
                         Image(systemName: "chevron.right").font(.system(size: 12)).foregroundStyle(Ink.mute)
                     }
-                    .padding(.vertical, 10)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                Divider().overlay(Ink.line)
+            }
+            InkLink(title: T("compare.add"), systemImage: "plus") {
+                if companions.count < Self.freeCompanions || core.purchases.hasAccess { adding = true } else { core.isPaywallPresented = true }
             }
         }
         .sheet(isPresented: $adding) {
@@ -297,87 +230,102 @@ struct CompareSection: View {
     }
 }
 
-/// Eingabe einer Person zum Vergleich: dieselbe Geburtsdaten-Seite, aber ohne Speichern als eigene Daten.
+extension Companion {
+    var displayName: String { name.isEmpty ? T("compare.someone") : name }
+}
+
+/// Eingabe einer Person zum Vergleich: dieselben Felder wie bei den eigenen Daten; der Ort ist nur mit Uhrzeit nötig.
 struct CompanionForm: View {
     let onSave: (BirthData) -> Void
     let onCancel: () -> Void
-    @State private var name = ""
-    @State private var day = Calendar.current.date(from: DateComponents(year: 1995, month: 1, day: 1)) ?? .now
-    @State private var time = Calendar.current.date(from: DateComponents(year: 1995, month: 1, day: 1, hour: 12)) ?? .now
-    @State private var timeKnown = false
+    @State private var draft = BirthDraft(timeKnown: false)
 
     var body: some View {
         NavigationStack {
-            Form {
-                TextField(T("birth.name"), text: $name)
-                DatePicker(T("birth.date"), selection: $day, in: ...Date.now, displayedComponents: .date)
-                Toggle(T("birth.time.known"), isOn: $timeKnown)
-                if timeKnown {
-                    DatePicker(T("birth.time"), selection: $time, displayedComponents: .hourAndMinute)
-                }
-                Section {
-                    Text(T("compare.form.note")).font(.footnote).foregroundStyle(Ink.mute)
-                }
-            }
-            .navigationTitle(T("compare.add"))
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel"), action: onCancel) }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        // Ohne Ort: Zeitzone des iPhones; Häuser werden für Vergleiche nicht gebraucht.
-                        let zone = TimeZone.current.identifier
-                        let instant = BirthStore.instant(day: day, time: timeKnown ? time : nil, timeZoneID: zone)
-                        onSave(BirthData(name: name.isEmpty ? T("compare.someone") : name, instant: instant, timeKnown: false,
-                                         latitude: 0, longitude: 0, placeName: "", timeZoneID: zone))
+            BirthForm(draft: $draft, note: T("compare.form.note"), needsPlace: false)
+                .background(Ink.sheet.ignoresSafeArea())
+                .navigationTitle(T("compare.add"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel"), action: onCancel) }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(T("common.save")) { if let birth = draft.birthData(needsPlace: false) { onSave(birth) } }
+                            .disabled(draft.birthData(needsPlace: false) == nil)
                     }
                 }
-            }
         }
     }
 }
 
-/// Ergebnis eines Vergleichs: gemeinsamer Kreis + die stärksten Verbindungen mit Satz.
+/// Rechnung hinter einem Vergleich: die stärksten Winkel zwischen zwei Menschen. Fehlt eine Geburtszeit, bleibt deren Mond draußen.
+struct Synastry {
+    let links: [Aspect]
+    /// Anteil leichter Verbindungen (0…1).
+    let harmony: Double
+
+    init(_ mine: NatalChart, _ theirs: NatalChart) {
+        links = Array(Aspects.between(mine.reliable, theirs.reliable).filter { $0.a != .node && $0.b != .node }.prefix(8))
+        harmony = links.isEmpty ? 0.5 : Double(links.filter { $0.kind == .trine || $0.kind == .sextile }.count) / Double(links.count)
+    }
+
+    var key: String { harmony >= 0.6 ? "compare.easy" : (harmony <= 0.3 ? "compare.growth" : "compare.mixed") }
+}
+
+/// Ergebnis eines Vergleichs: gemeinsamer Kreis, Sonne/Mond/Aszendent der Person und die stärksten Verbindungen mit Satz.
 struct CompareDetail: View {
     let mine: BirthData
     let companion: Companion
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @State private var selected: Planet?
+    @State private var confirmDelete = false
+    @State private var isGone = false
 
     var body: some View {
-        let me = NatalChart(birth: mine)
-        let them = companion.birth.map { NatalChart(birth: $0).positions } ?? [:]
-        let links = Aspects.between(me.positions, them)
-            .filter { $0.a != .node && $0.b != .node }
-            .sorted { $0.exactness < $1.exactness }
-            .prefix(8)
-        let harmony = links.isEmpty ? 0 : Double(links.filter { $0.kind == .trine || $0.kind == .sextile }.count) / Double(links.count)
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                ChartWheel(chart: me, other: them)
-                    .aspectRatio(1, contentMode: .fit)
-                Text(T(harmony >= 0.6 ? "compare.easy" : (harmony <= 0.3 ? "compare.growth" : "compare.mixed"), companion.name))
-                    .font(InkFont.lead(22))
-                ForEach(Array(links.enumerated()), id: \.offset) { _, link in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("compare.link", T("body.\(link.a.rawValue)"), TransitText.aspect(link.kind), T("body.\(link.b.rawValue)")))
-                            .font(InkFont.text(15, weight: .medium))
-                        Text(T("compare.kind.\(link.kind)")).font(InkFont.small()).foregroundStyle(Ink.mute)
+            if !isGone, let theirBirth = companion.birth {
+                let me = NatalChart(birth: mine), them = NatalChart(birth: theirBirth)
+                let result = Synastry(me, them)
+                VStack(alignment: .leading, spacing: 20) {
+                    Text(T(result.key, companion.displayName)).font(InkFont.lead(22)).foregroundStyle(Ink.ink)
+                    VStack(spacing: 8) {
+                        BirthWheel(chart: me, other: them.positions, selected: $selected)
+                            .frame(maxWidth: 320)
+                            .frame(maxWidth: .infinity)
+                        Text(T("compare.rings", companion.displayName)).font(InkFont.small()).foregroundStyle(Ink.mute)
+                            .frame(maxWidth: .infinity)
                     }
-                    .padding(.vertical, 4)
+                    BigThree(chart: them)
+                    if !theirBirth.timeKnown { Text(T("compare.notime", companion.displayName)).font(InkFont.small()).foregroundStyle(Ink.mute) }
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(Array(result.links.enumerated()), id: \.offset) { _, link in
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(T("compare.link", T("body.\(link.a.rawValue)"), TransitText.aspect(link.kind), T("body.\(link.b.rawValue)")))
+                                    .font(InkFont.text(16, weight: .medium)).foregroundStyle(Ink.ink)
+                                Text(T("compare.kind.\(link.kind)")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                            }
+                        }
+                    }
+                    Button(role: .destructive) { confirmDelete = true } label: {
+                        Text(T("compare.delete")).font(InkFont.text(15)).foregroundStyle(.red).frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
-                Button(role: .destructive) {
-                    context.delete(companion)
-                    try? context.save()
-                    dismiss()
-                } label: {
-                    Text(T("compare.delete")).font(InkFont.small())
-                }
-                .padding(.top, 12)
+                .padding(20)
             }
-            .padding(20)
         }
-        .background(Ink.sheet)
-        .navigationTitle(companion.name)
+        .background(Ink.sheet.ignoresSafeArea())
+        .navigationTitle(isGone ? "" : companion.displayName)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .confirmationDialog(T("compare.delete"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("compare.delete"), role: .destructive) {
+                isGone = true
+                context.delete(companion)
+                try? context.save()
+                dismiss()
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
     }
 }

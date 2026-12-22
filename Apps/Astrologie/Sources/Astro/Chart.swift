@@ -56,6 +56,40 @@ public struct NatalChart: Sendable {
             ascendant = a.ascendant; midheaven = a.midheaven
             houses = Ephemeris.houses(jdUT: jd, latitude: birth.latitude, longitude: birth.longitude, system: system)
         }
+        if birth.timeKnown {
+            uncertainSigns = [:]
+            reliable = positions
+        } else {
+            uncertainSigns = Self.signChanges(on: date, timeZoneID: birth.timeZoneID)
+            // Der Mond läuft am Tag bis zu 15° weit: Ohne Uhrzeit wären seine Winkel geraten.
+            reliable = positions.filter { $0.key != .moon }
+        }
+    }
+
+    /// Ohne Geburtszeit: Körper, die an diesem Kalendertag das Zeichen gewechselt haben, mit beiden Zeichen.
+    public var uncertainSigns: [Body: [Sign]]
+    /// Stellungen, aus denen Aspekte und Transite gerechnet werden dürfen (ohne Geburtszeit fehlt der Mond).
+    public var reliable: [Body: EclipticPosition]
+
+    /// Mögliche Zeichen eines Körpers: fast immer eines, ohne Geburtszeit am Tag eines Wechsels zwei.
+    public func signs(of body: Body) -> [Sign] {
+        if let both = uncertainSigns[body] { return both }
+        return positions[body].map { [Sign(longitude: $0.longitude)] } ?? []
+    }
+
+    static func signChanges(on date: Date, timeZoneID: String) -> [Body: [Sign]] {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: timeZoneID) ?? .gmt
+        let start = cal.startOfDay(for: date)
+        let end = cal.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+        let first = Ephemeris.positions(at: start), last = Ephemeris.positions(at: end)
+        var out: [Body: [Sign]] = [:]
+        for body in Body.allCases {
+            guard let a = first[body], let b = last[body] else { continue }
+            let from = Sign(longitude: a.longitude), to = Sign(longitude: b.longitude)
+            if from != to { out[body] = [from, to] }
+        }
+        return out
     }
 
     /// Haus (1–12) eines Längengrads.

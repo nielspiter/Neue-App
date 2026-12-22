@@ -1,32 +1,40 @@
 import SwiftUI
 import PhotoCore
 
-/// Grundstil nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25): weiß/kühles Hellgrau, feine Linien,
-/// iOS-Systemschrift (Zahlen in SF Pro Rounded), EINE Akzentfarbe Mitternachtsblau #1B2550, Sonnenorange #FF7A2F nur als Punkt.
-/// Alle Stil-Werte stehen hier zentral, damit ein späterer Wechsel des Grundstils nur diese Datei betrifft.
+/// Grundstil nach Projektstandard Design (koordination/DESIGN_STANDARD.md) und Design-Blindprüfung vom 22.12.2026 (D1–D6):
+/// kühles, sehr helles Grau #F5F7FB, feine Linien, iOS-Systemschrift, EINE Akzentfarbe Mitternachtsblau #1B2350, Orange #F47B2B
+/// nur für Sonne, Mond und Aszendent. Alle Stil-Werte stehen hier zentral.
 enum Ink {
-    private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
+    static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
             UIColor(Color(hex: traits.userInterfaceStyle == .dark ? dark : light))
         })
     }
 
-    /// Hintergrund: Weiß (Dunkelmodus: echtes Dunkel).
-    static let sheet = dynamic(0xFFFFFF, 0x0B0B0F)
-    /// Fläche: sehr helles kühles Grau.
-    static let card = dynamic(0xF6F7F9, 0x16171C)
+    /// Hintergrund aller Bildschirme.
+    static let sheet = dynamic(0xF5F7FB, 0x0B0B0F)
+    /// Fläche darauf.
+    static let card = dynamic(0xFFFFFF, 0x16171C)
     static let ink = dynamic(0x111318, 0xF2F3F5)
-    static let mute = dynamic(0x6B7280, 0x9CA3AF)
-    static let line = dynamic(0xECEDF0, 0x2A2C33)
-    /// Akzent des gewählten Grundstils (Platz 1 Mitternachtsblau, im Dunkelmodus aufgehellt). Name bleibt „midnight“, damit alle Bildschirme
-    /// unverändert bleiben; die Farbe kommt aus `Stil.current` (Alternativen vorbereitet, ENTSCHEIDUNGSWEG Nr. 10).
+    static let mute = dynamic(0x5B6275, 0x9CA3AF)
+    static let line = dynamic(0xD9DEE8, 0x2A2C33)
+    /// Akzent des gewählten Grundstils (im Dunkelmodus aufgehellt). Name bleibt „midnight“; die Farbe kommt aus `Stil.current`.
     static var midnight: Color { dynamic(Stil.current.accent.light, Stil.current.accent.dark) }
+    /// Schrift auf der Akzentfarbe: hell weiß, im Dunkelmodus dunkel (dort ist der Akzent hell).
+    static let onMidnight = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Helle Tönung des Akzents.
     static var mist: Color { dynamic(Stil.current.tint.light, Stil.current.tint.dark) }
-    /// Zweitfarbe nur als Punkt (Sonne, „jetzt“-Markierung): Sonnenorange bei Mitternacht.
+    /// Zweitfarbe: Sonne und die drei Hauptpunkte im Rad.
     static var sun: Color { Color(hex: Stil.current.dot) }
     /// Fordernde Aspekte: ruhiges Grau-Blau statt Alarmrot (kein Angst-Ton, SOLL X2).
     static let tense = dynamic(0x8A93B5, 0x7A84A8)
+    /// Gesperrter Knopf: gut lesbar, aber deutlich nicht aktiv (D6).
+    static let disabledFill = dynamic(0xE3E6EE, 0x24262E)
+    static let disabledText = dynamic(0x5B6275, 0xA6ACBA)
+    /// Mondscheibe: beleuchtete Seite, Schatten, Rand.
+    static let moonLight = dynamic(0xFFFFFF, 0xF2F3F5)
+    static var moonShade: Color { dynamic(Stil.current.accent.light, 0x2B3358) }
+    static var moonEdge: Color { dynamic(Stil.current.accent.light, 0x8E9BD6) }
     static let radius: CGFloat = 20
 }
 
@@ -38,7 +46,7 @@ struct Stil {
     let tint: (light: UInt32, dark: UInt32)
     let dot: UInt32
 
-    static let mitternacht = Stil(id: "mitternacht", accent: (0x1B2550, 0x9DAEFF), tint: (0xEEF0F8, 0x1C2140), dot: 0xFF7A2F)
+    static let mitternacht = Stil(id: "mitternacht", accent: (0x1B2350, 0x9DAEFF), tint: (0xEAEDF6, 0x1C2140), dot: 0xF47B2B)
     static let daemmerung = Stil(id: "daemmerung", accent: (0xB23A86, 0xF08CC8), tint: (0xF8EAF3, 0x2E1626), dot: 0x4C5BD4)
     static let sternkarte = Stil(id: "sternkarte", accent: (0x2747D9, 0x8FA6FF), tint: (0xEAEFFF, 0x18213F), dot: 0xF5B400)
 
@@ -51,18 +59,21 @@ struct Stil {
     }
 }
 
+/// Schriften wachsen mit der Schriftgröße des iPhones mit (gerechnet beim Zeichnen; `RootView` zeichnet nach einer Änderung neu).
 enum InkFont {
-    /// Große, leichte Zahl (Gradangaben, Stimmung).
-    static func number(_ size: CGFloat) -> Font { .system(size: size, weight: .light, design: .rounded) }
-    static func title(_ size: CGFloat = 22) -> Font { .system(size: size, weight: .semibold) }
+    static func scaled(_ size: CGFloat) -> CGFloat {
+        let style: UIFont.TextStyle = size >= 24 ? .title1 : (size >= 18 ? .title3 : (size >= 15 ? .body : .footnote))
+        return UIFontMetrics(forTextStyle: style).scaledValue(for: size)
+    }
+    static func title(_ size: CGFloat = 22) -> Font { .system(size: scaled(size), weight: .semibold) }
     /// Tagessatz: groß, regular, nicht fett.
-    static func lead(_ size: CGFloat = 28) -> Font { .system(size: size, weight: .regular) }
-    static func text(_ size: CGFloat = 16, weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight) }
-    static func small(_ size: CGFloat = 13) -> Font { .system(size: size, weight: .regular) }
-    static func mono(_ size: CGFloat = 12) -> Font { .system(size: size, weight: .regular, design: .rounded).monospacedDigit() }
+    static func lead(_ size: CGFloat = 28) -> Font { .system(size: scaled(size), weight: .regular) }
+    static func text(_ size: CGFloat = 16, weight: Font.Weight = .regular) -> Font { .system(size: scaled(size), weight: weight) }
+    static func small(_ size: CGFloat = 13) -> Font { .system(size: scaled(size), weight: .regular) }
+    static func mono(_ size: CGFloat = 13) -> Font { .system(size: scaled(size), weight: .regular).monospacedDigit() }
 }
 
-/// Feine Karte: hellgraue Fläche, keine Schatten.
+/// Feine Karte: weiße Fläche auf hellgrauem Grund, keine Schatten.
 struct InkCard<Content: View>: View {
     var padding: CGFloat = 18
     @ViewBuilder var content: Content
@@ -75,6 +86,29 @@ struct InkCard<Content: View>: View {
     }
 }
 
+/// Seitentitel: 16 pt unter der Statusleiste, auf jedem Bildschirm gleich (D6).
+struct PageTitle<Trailing: View>: View {
+    let text: String
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(text)
+                .font(InkFont.title(28))
+                .foregroundStyle(Ink.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            trailing
+        }
+        .padding(.top, 16)
+    }
+}
+
+extension PageTitle where Trailing == EmptyView {
+    init(text: String) { self.init(text: text) { EmptyView() } }
+}
+
 /// Kleine graue Überschrift in Satzschreibung (keine Großbuchstaben-Etiketten).
 struct InkLabel: View {
     let text: String
@@ -83,43 +117,46 @@ struct InkLabel: View {
     }
 }
 
-/// Hauptknopf: Pille in Mitternachtsblau.
+/// Hauptknopf: Pille in Mitternachtsblau, 56 pt. Gesperrt bleibt die Schrift mühelos lesbar.
 struct InkButton: View {
     let title: String
     var systemImage: String?
     let action: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if let systemImage { Image(systemName: systemImage) }
-                Text(title)
+                Text(title).multilineTextAlignment(.center)
             }
             .font(InkFont.text(17, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(Ink.midnight, in: Capsule())
+            .foregroundStyle(isEnabled ? Ink.onMidnight : Ink.disabledText)
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(isEnabled ? Ink.midnight : Ink.disabledFill, in: Capsule())
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }
 }
 
-/// Zweitknopf: feine Linie.
-struct InkOutlineButton: View {
+/// Zweitweg als Textlink, 15 pt, mit voller Tippfläche.
+struct InkLink: View {
     let title: String
     var systemImage: String?
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 if let systemImage { Image(systemName: systemImage) }
                 Text(title)
             }
-            .font(InkFont.text(16, weight: .medium))
-            .foregroundStyle(Ink.ink)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .overlay(Capsule().stroke(Ink.line, lineWidth: 1))
+            .font(InkFont.text(15, weight: .medium))
+            .foregroundStyle(Ink.midnight)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

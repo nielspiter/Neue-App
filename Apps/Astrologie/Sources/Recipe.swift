@@ -10,18 +10,18 @@ enum AppRecipe {
     /// Grundstil nach Projektstandard Design 23:25 (Werte zentral in `Ink`, Style.swift).
     static let theme = Theme(
         accent: Ink.midnight,
-        accentSecondary: Ink.sun,
-        onAccent: .white,
-        fontDesign: .rounded,
+        accentSecondary: Ink.midnight,   // eine Akzentfarbe, nirgends ein Verlauf
+        onAccent: Ink.onMidnight,
+        fontDesign: .default,
         cornerRadius: 20,
         scanSymbol: "book.closed",
         surface: .outlined,
         buttonShape: .capsule,
         buttonFill: .solid,
-        backdrop: .plain,
+        backdrop: .grouped,
         headingWeight: .semibold,
         layout: LayoutVariants(
-            shell: .dock,
+            shell: .classic,   // normale Leiste mit fünf Zielen (D2)
             onboardingProgress: .counter,
             onboardingOptions: .rows,
             onboardingCentered: true,
@@ -35,7 +35,7 @@ enum AppRecipe {
         )
     )
 
-    static let config = AppConfig(
+    static var config: AppConfig { AppConfig(
         id: appID,
         displayName: displayName,
         theme: theme,
@@ -66,12 +66,14 @@ enum AppRecipe {
             "consent.control.title": T("core.consent.control.title"),
             "consent.control.detail": T("core.consent.control.detail"),
             "consent.agree": T("core.consent.agree"),
-            "capture.private": T("core.capture.private")
+            "capture.private": T("core.capture.private"),
+            "settings.delete.message": T("core.settings.delete.message"),
+            "settings.privacy.body": T("core.settings.privacy.body")
         ]
-    )
+    ) }
 
     /// Ehrlich (SOLL 2): Horoskop, Tagestext, Himmel, Vergleiche und Tagebuch-Schreiben bleiben gratis; begrenzt sind nur die KI-Auswertungen.
-    static let paywall = PaywallContent(
+    static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
@@ -82,7 +84,7 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "person.2", text: T("paywall.b.compare"), freeValue: "2", premiumValue: "∞")
         ],
         symbol: "circle.circle"
-    )
+    ) }
 
     /// Tagebuch-Foto: ein Foto des Tages. Gesendet wird nur das Foto; Satz, Stimmung und Geburtsdaten bleiben auf dem Gerät (SOLL 8).
     static func diaryConfig() -> ScanFlowConfig {
@@ -113,11 +115,12 @@ enum AppRecipe {
             ),
             OnboardingQuestion(
                 id: "use", title: T("q.use.title"), subtitle: T("q.use.sub"),
-                kind: .multiChoice([
-                    OnboardingOption("daily", title: T("q.use.daily"), systemImage: "sun.max"),
+                // Kennungen = `StartPage.options`: Die Antwort bestimmt, womit die App startet.
+                kind: .choice([
+                    OnboardingOption("today", title: T("q.use.today"), systemImage: "sun.max"),
+                    OnboardingOption("chart", title: T("q.use.chart"), systemImage: "circle.circle"),
                     OnboardingOption("diary", title: T("q.use.diary"), systemImage: "book.closed"),
-                    OnboardingOption("sky", title: T("q.use.sky"), systemImage: "camera.viewfinder"),
-                    OnboardingOption("people", title: T("q.use.people"), systemImage: "person.2")
+                    OnboardingOption("sky", title: T("q.use.sky"), systemImage: "moon.stars")
                 ])
             )
         ]

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import UIKit
 
 /// Eigene Geburtsdaten: nur auf dem Gerät (UserDefaults, Datenblatt SOLL.md 8). Nie Teil eines KI-Kontexts.
 enum BirthStore {
@@ -32,9 +33,105 @@ enum BirthStore {
 }
 
 extension BirthData {
+    static let demoFriend = BirthData(name: "Lena", instant: Date(timeIntervalSince1970: 772_300_800), timeKnown: true,
+                                      latitude: 53.5511, longitude: 9.9937, placeName: "Hamburg", timeZoneID: "Europe/Berlin")
     /// Beispiel für Bildschirmfotos und Demo (erfundene Person).
     static let demo = BirthData(name: "Mara", instant: Date(timeIntervalSince1970: 717_000_000), timeKnown: true,
                                 latitude: 48.2082, longitude: 16.3738, placeName: "Wien", timeZoneID: "Europe/Vienna")
+}
+
+/// Ort aus der Suche. Ohne Zeitzone ist er nicht brauchbar: Die Uhrzeit ließe sich nicht umrechnen.
+struct PlaceChoice: Identifiable, Equatable {
+    var id: String { "\(name)|\(latitude)|\(longitude)" }
+    var name: String
+    var detail: String
+    var latitude: Double
+    var longitude: Double
+    var timeZoneID: String?
+}
+
+/// Eingaben der Geburtsdaten-Seite (eigene Daten und Personen zum Vergleich).
+struct BirthDraft: Equatable {
+    var name = ""
+    var day: Date
+    var time: Date
+    var timeKnown: Bool
+    var place: PlaceChoice?
+
+    init(timeKnown: Bool = true) {
+        day = Calendar.current.date(from: DateComponents(year: 1995, month: 6, day: 15)) ?? .now
+        time = Calendar.current.date(from: DateComponents(year: 1995, month: 6, day: 15, hour: 12)) ?? .now
+        self.timeKnown = timeKnown
+    }
+
+    /// Gespeicherte Daten wieder zeigen: Ortszeit des Geburtsorts als Wanduhr-Zeit in der Zeitzone des iPhones.
+    init(birth: BirthData) {
+        self.init(timeKnown: birth.timeKnown)
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: birth.timeZoneID) ?? .gmt
+        let c = cal.dateComponents([.year, .month, .day, .hour, .minute], from: birth.instant)
+        name = birth.name
+        day = Calendar.current.date(from: DateComponents(year: c.year, month: c.month, day: c.day)) ?? day
+        time = Calendar.current.date(from: DateComponents(year: c.year, month: c.month, day: c.day, hour: c.hour, minute: c.minute)) ?? time
+        if !birth.placeName.isEmpty {
+            place = PlaceChoice(name: birth.placeName, detail: "", latitude: birth.latitude, longitude: birth.longitude, timeZoneID: birth.timeZoneID)
+        }
+    }
+
+    /// nil, solange etwas Nötiges fehlt. Ohne Ort geht es nur ohne Uhrzeit (Personen zum Vergleich): Mittag in Weltzeit,
+    /// kein Aszendent, keine Häuser.
+    func birthData(needsPlace: Bool) -> BirthData? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let place, let zone = place.timeZoneID {
+            let instant = BirthStore.instant(day: day, time: timeKnown ? time : nil, timeZoneID: zone)
+            return BirthData(name: trimmed, instant: instant, timeKnown: timeKnown, latitude: place.latitude, longitude: place.longitude,
+                             placeName: place.name, timeZoneID: zone)
+        }
+        guard !needsPlace, !timeKnown else { return nil }
+        return BirthData(name: trimmed, instant: BirthStore.instant(day: day, time: nil, timeZoneID: "GMT"), timeKnown: false,
+                         latitude: 0, longitude: 0, placeName: "", timeZoneID: "GMT")
+    }
+}
+
+/// Tagebuch sichern, ändern, löschen. Meldet Fehler weiter, statt sie zu verschlucken.
+@MainActor
+enum DiaryStore {
+    @discardableResult
+    static func add(mood: Int, text: String, photo: UIImage?, reading: DiaryReading?, birth: BirthData?, date: Date = .now, context: ModelContext) throws -> DiaryEntry {
+        let entry = DiaryEntry(createdAt: date, mood: mood, text: text.trimmingCharacters(in: .whitespacesAndNewlines),
+                               photo: photo.flatMap(jpeg), keywords: reading?.keywords ?? [], reflection: reading?.reflection ?? "",
+                               transitKeys: birth.map { transitKeys(birth: $0, date: date) } ?? [])
+        context.insert(entry)
+        try context.save()
+        return entry
+    }
+
+    static func update(_ entry: DiaryEntry, mood: Int, text: String, context: ModelContext) throws {
+        entry.mood = mood
+        entry.text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        try context.save()
+    }
+
+    static func delete(_ entry: DiaryEntry, context: ModelContext) throws {
+        context.delete(entry)
+        try context.save()
+    }
+
+    /// Dieselben Transite, mit denen „Heute“ den Tagessatz begründet (Himmel von 12 Uhr).
+    static func transitKeys(birth: BirthData, date: Date) -> [String] {
+        DailyReading(natal: NatalChart(birth: birth).reliable, date: date).hits.map(\.key)
+    }
+
+    /// Längste Seite 1600 Punkte; neu gezeichnet, also ohne Aufnahmeort und Kameradaten.
+    static func jpeg(_ image: UIImage) -> Data? {
+        let scale = min(1, 1600 / max(image.size.width, image.size.height, 1))
+        let size = CGSize(width: (image.size.width * scale).rounded(), height: (image.size.height * scale).rounded())
+        let format = UIGraphicsImageRendererFormat.default()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format)
+            .image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+            .jpegData(compressionQuality: 0.7)
+    }
 }
 
 /// Ein Tagebuch-Tag: Stimmung 1…5, Satz, optional Foto und was die KI darin gelesen hat; dazu die Transite dieses Tages

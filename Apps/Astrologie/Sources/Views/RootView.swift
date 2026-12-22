@@ -2,41 +2,59 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menüleiste: Heute · Horoskop · [Tagebuch-Foto] · Himmel · Profil (UEBERGABE.md, SOLL 11).
+/// Zeichnet die App neu, wenn Sprache oder Schriftgröße wechseln (Texte und Schriften werden beim Zeichnen gerechnet).
+struct RootContainer: View {
+    @AppStorage(AspektaLanguage.key) private var language = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Liegt hier, damit ein Sprachwechsel im Profil nicht auf die Startseite springt.
+    @State private var tab = StartPage.current()
+
+    var body: some View { RootView(tab: $tab).id("\(language)|\(typeSize)") }
+}
+
+/// Menüleiste: Heute · Horoskop · Tagebuch · Himmel · Profil (D2: kein Mittelknopf).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
-    @State private var tab = "today"
+    @Binding var tab: String
     @State private var showScan = false
     @State private var showQuickEntry = false
     @State private var showBirth = false
     @State private var birth: BirthData? = BirthStore.load()
     @MainActor private static var didSeed = false
+    @MainActor private static var usedStartTab = false
 
     var body: some View {
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "sun.max") {
-                    TodayView(birth: birth, onDiary: { showScan = true }, onQuickEntry: { showQuickEntry = true }, onSetup: { showBirth = true })
+                    TodayView(birth: birth, onPhoto: { showScan = true }, onText: { showQuickEntry = true },
+                              onSetup: { showBirth = true }, onOpenDiary: { tab = "diary" })
                 },
                 ShellTab(id: "chart", title: T("tab.chart"), systemImage: "circle.circle") {
                     ChartScreen(birth: birth, onSetup: { showBirth = true })
                 },
-                ShellTab(id: "sky", title: T("tab.sky"), systemImage: "camera.viewfinder") {
-                    SkyScreen(birth: birth)
+                ShellTab(id: "diary", title: T("tab.diary"), systemImage: "book.closed") {
+                    DiaryScreen(birth: birth, onPhoto: { showScan = true }, onText: { showQuickEntry = true })
+                },
+                ShellTab(id: "sky", title: T("tab.sky"), systemImage: "moon.stars") {
+                    SkyScreen(birth: birth, onSetup: { showBirth = true })
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
-                    ProfileScreen(onEditBirth: { showBirth = true })
+                    ProfileScreen(birth: birth, onEditBirth: { showBirth = true })
                 }
             ],
             selection: $tab,
-            scanLabel: T("scan.button"),
-            labelsAllTabs: true,
+            scanLabel: T("today.diary.photo"),
+            hidesScanButtonOn: ["today", "chart", "diary", "sky", "profile"],
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
         .onAppear { seedForScreenshots() }
+        // Mitteilungen reichen 30 Tage voraus: bei jedem Öffnen und nach geänderten Geburtsdaten neu planen.
+        .task(id: birth) { _ = await DailyReminder.refresh(birth: birth) }
         .sheet(isPresented: $showBirth, onDismiss: { birth = BirthStore.load() }) {
             BirthSetupView(onDone: {
                 birth = BirthStore.load()
@@ -44,7 +62,10 @@ struct RootView: View {
             })
         }
         .sheet(isPresented: $showQuickEntry) {
-            DiaryEntrySheet(image: nil, reading: nil, birth: birth) { showQuickEntry = false }
+            DiaryEntrySheet(image: nil, reading: nil, birth: birth) { saved in
+                showQuickEntry = false
+                if saved { tab = "diary" }
+            }
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<DiaryReading, DiaryEntrySheet>(
@@ -55,8 +76,8 @@ struct RootView: View {
                 },
                 onClose: { showScan = false }
             ) { scan in
-                DiaryEntrySheet(image: scan.image, reading: scan.output, birth: birth) {
-                    tab = "today"
+                DiaryEntrySheet(image: scan.image, reading: scan.output, birth: birth) { saved in
+                    if saved { tab = "diary" }
                     scan.close()
                 }
             }
@@ -72,7 +93,7 @@ struct RootView: View {
     /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab chart`).
     private func seedForScreenshots() {
         let defaults = UserDefaults.standard
-        if let start = defaults.string(forKey: "startTab") { tab = start }
+        if !Self.usedStartTab, let start = defaults.string(forKey: "startTab") { tab = start; Self.usedStartTab = true }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true
         if BirthStore.load() == nil { BirthStore.save(.demo); birth = .demo }
@@ -84,19 +105,24 @@ struct RootView: View {
     }
 }
 
-/// Beispiel-Tagebuch (16 Tage) für Bildschirmfotos und den ersten Eindruck im Demo-Modus.
+/// Beispiel-Tagebuch (16 Tage) und ein Vergleich, nur für Bildschirmfotos.
 @MainActor
 enum DemoDiary {
     static func seed(context: ModelContext, birth: BirthData) {
-        let natal = NatalChart(birth: birth).positions
         let texts = T("demo.diary").split(separator: "|").map(String.init)
         let moods = [4, 3, 2, 4, 5, 3, 2, 3, 4, 4, 2, 3, 5, 4, 3, 2]
-        for i in 0..<16 {
-            let date = Calendar.current.date(byAdding: .day, value: -16 + i, to: .now) ?? .now
-            let keys = Transits.today(natal: natal, at: date, limit: 6).map(\.key)
-            let text = texts.isEmpty ? "" : texts[i % texts.count]
-            context.insert(DiaryEntry(createdAt: date, mood: moods[i], text: text, transitKeys: keys))
+        // Reihenfolge vom ältesten zum neuesten Tag; Fotos liegen bei Frühstück (12), Essen (3) und Park (8).
+        let order = [0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 14, 15, 12, 13, 3, 8]
+        let photos = [12: ("demo-fruehstueck", "demo.kw.breakfast"), 3: ("demo-pasta", "demo.kw.dinner"), 8: ("demo-wiese", "demo.kw.park")]
+        for (position, i) in order.enumerated() {
+            let date = Calendar.current.date(byAdding: .day, value: -order.count + position, to: SkyClock.now) ?? SkyClock.now
+            let photo = photos[i]
+            let data = photo.flatMap { Bundle.main.url(forResource: $0.0, withExtension: "jpg") }.flatMap { try? Data(contentsOf: $0) }
+            context.insert(DiaryEntry(createdAt: date, mood: moods[i], text: texts.isEmpty ? "" : texts[i % texts.count], photo: data,
+                                      keywords: photo.map { T($0.1).components(separatedBy: ", ") } ?? [],
+                                      transitKeys: DiaryStore.transitKeys(birth: birth, date: date)))
         }
+        context.insert(Companion(name: "Lena", birth: .demoFriend))
         try? context.save()
     }
 }
