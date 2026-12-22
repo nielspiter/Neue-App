@@ -62,10 +62,10 @@ Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js
 | 19 | Astrologie | astrologie-leitbild | – | **Z2** · **in Arbeit Z2 seit 22.12. 08:16 Wien (3 Prüfung › Nr. 17–21)** · Design bewertet ([Bericht](design/Astrologie.md)) |
 | 20 | Autolupe | fahrzeugcheck-leitbild | Text „noch nicht möglich“ | **Z2** · offen · Design bewertet ([Bericht](design/Autolupe.md)) |
 | 21 | Bauchgefuehl | schwangerschaft-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Bauchgefuehl.md)) |
-| 22 | BibelGlaube | bibel-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/BibelGlaube.md)) |
+| 22 | BibelGlaube | bibel-leitbild | – | **Z2** · **in Arbeit Z2 seit 22.12. 08:16 Wien (3 Prüfung › Nr. 22–28)** · Funktionsprüfung und Umsetzung · Design bewertet ([Bericht](design/BibelGlaube.md)) |
 | 23 | Blattkunde | pflanzen-leitbild | wenig Tests (10) | **Z2** · **in Arbeit Z2 (Lauf 3)** · Lauf 2 (Code bfb0edac9, CI 50974448084 grün, 23 Tests): bestanden P1 P3 P5 P6 P7 P8 D1 D2 D4 D5 D6 D7 D10 D11 D12, teilweise P2 (Kern) P4 D3 (Kern) D8 D9 (größtenteils Kern), Noten 7,5/7/7,5/7,5/7 → Lauf 3 (D13–D17, Rest P4/D8) · Lauf 1: Noten 8/7/7,5/7,5/6,5 ([Nachprüfung](nachpruefung/Blattkunde.md)) · P2/D3/D9/D10 brauchen Kern |
-| 24 | Fangbuch | fangbuch-leitbild | 2 abgeschaltete Teile | **Z2** · offen · Design bewertet ([Bericht](design/Fangbuch.md)) |
-| 25 | Fundwert | fundwert-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Fundwert.md)) |
+| 24 | Fangbuch | fangbuch-leitbild | 2 abgeschaltete Teile | **Z2** · **in Arbeit Z2 seit 22.12. 08:16 Wien (3 Prüfung › Nr. 22–28)** · Funktionsprüfung und Umsetzung · Design bewertet ([Bericht](design/Fangbuch.md)) |
+| 25 | Fundwert | fundwert-leitbild | – | **Z2** · **in Arbeit Z2 seit 22.12. 08:16 Wien (3 Prüfung › Nr. 22–28)** · Funktionsprüfung und Umsetzung · Design bewertet ([Bericht](design/Fundwert.md)) |
 | 26 | GainPlate | gp-0356-auswahl | 8 abgeschaltete Teile, Text „noch nicht möglich“ | **Z2** · offen · Design bewertet ([Bericht](design/GainPlate.md)) |
 | 27 | Haltungscheck | training-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Haltungscheck.md)) |
 | 28 | Kartenwert | kartenwert-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Kartenwert.md)) |
