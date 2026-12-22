@@ -280,7 +280,9 @@ struct BodyOutline: Codable, Equatable {
     /// auch wenn das iPhone mal näher und mal weiter weg stand.
     func inBody(_ point: CGPoint) -> CGPoint {
         guard bodyHeight > 0 else { return .zero }
-        return CGPoint(x: (Double(point.x) - axis) / bodyHeight, y: (Double(point.y) - top) / bodyHeight)
+        let x: Double = (Double(point.x) - axis) / bodyHeight
+        let y: Double = (Double(point.y) - top) / bodyHeight
+        return CGPoint(x: x, y: y)
     }
 }
 

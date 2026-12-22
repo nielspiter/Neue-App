@@ -47,13 +47,18 @@ enum ExampleBody {
     /// Stützpunkte der Linie, im Uhrzeigersinn ab dem Scheitel.
     static func anchors(_ variation: Variation = Variation()) -> [CGPoint] {
         let flat = rightSide + leftSide
-        let angle = variation.lean * .pi / 180
-        return stride(from: 0, to: flat.count, by: 2).map { index in
-            let y = flat[index + 1]
-            let x = shifted(flat[index], y, variation)
-            let fromMiddle = y - 0.5
-            return CGPoint(x: x * cos(angle) - fromMiddle * sin(angle), y: x * sin(angle) + fromMiddle * cos(angle) + 0.5)
+        let angle: Double = variation.lean * Double.pi / 180
+        let cosine: Double = cos(angle), sine: Double = sin(angle)
+        var result: [CGPoint] = []
+        for index in stride(from: 0, to: flat.count, by: 2) {
+            let y: Double = flat[index + 1]
+            let x: Double = shifted(flat[index], y, variation)
+            let fromMiddle: Double = y - 0.5
+            let turnedX: Double = x * cosine - fromMiddle * sine
+            let turnedY: Double = x * sine + fromMiddle * cosine
+            result.append(CGPoint(x: turnedX, y: turnedY + 0.5))
         }
+        return result
     }
 
     private static func shifted(_ x: Double, _ y: Double, _ variation: Variation) -> Double {
@@ -88,10 +93,15 @@ enum ExampleBody {
     }
 
     private static func spline(_ a: CGFloat, _ b: CGFloat, _ c: CGFloat, _ d: CGFloat, _ t: CGFloat) -> CGFloat {
-        let linear = (c - a) * t
-        let square = (2 * a - 5 * b + 4 * c - d) * t * t
-        let cube = (3 * b - a - 3 * c + d) * t * t * t
-        return (2 * b + linear + square + cube) / 2
+        let first: CGFloat = c - a
+        let left: CGFloat = 2 * a - 5 * b
+        let right: CGFloat = 4 * c - d
+        let inner: CGFloat = 3 * (b - c)
+        let cube: CGFloat = inner - a + d
+        // Horner-Form von ((cube · t + left + right) · t + first) · t + 2b.
+        let high: CGFloat = cube * t + left + right
+        let sum: CGFloat = (high * t + first) * t
+        return b + sum / 2
     }
 
     /// Die Linie als Fläche in einem Bild: `scale` = Körperhöhe im Verhältnis zur Bildhöhe.
@@ -99,8 +109,11 @@ enum ExampleBody {
         let height = Double(size.height) * scale
         let top = Double(size.height) * (1 - scale) / 2
         let path = CGMutablePath()
-        let points = curve(variation).map {
-            CGPoint(x: Double(size.width) * center + Double($0.x) * height, y: top + Double($0.y) * height)
+        let middle = Double(size.width) * center
+        let points: [CGPoint] = curve(variation).map { point in
+            let x: Double = middle + Double(point.x) * height
+            let y: Double = top + Double(point.y) * height
+            return CGPoint(x: x, y: y)
         }
         path.addLines(between: points)
         path.closeSubpath()

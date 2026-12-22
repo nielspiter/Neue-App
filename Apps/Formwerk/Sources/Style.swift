@@ -41,7 +41,7 @@ extension Font {
 /// Große Zahl (64 pt in Normalgröße), eine Zeile, schrumpft statt abzuschneiden.
 struct BigFigure: View {
     let text: String
-    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat
+    @ScaledMetric private var size: CGFloat
 
     init(_ text: String, size: CGFloat = 64) {
         self.text = text
