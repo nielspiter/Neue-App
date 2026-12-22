@@ -303,3 +303,5 @@
 "access.error" = "Aankoop niet voltooid";
 "access.none.title" = "Geen aankoop gevonden";
 "access.none.body" = "Dit Apple-account heeft geen actief abonnement en geen eenmalige aankoop voor Folenda.";
+"tab.emergency.short" = "Noodmap";
+"deadline.enterRow" = "Termijn nog invullen";

@@ -31,8 +31,8 @@ struct MeView: View {
     var body: some View {
         NavigationStack {
             page
-                // Nur für Bildschirmfotos der CI: `-shotScreen ichunten` zeigt das Ende der Seite.
-                .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScreen") == "ichunten" ? .bottom : nil)
+                // Nur für Bildschirmfotos der CI: `-shotScreen ichmitte|ichunten` zeigt Mitte oder Ende der Seite.
+                .defaultScrollAnchor(Self.shotAnchor)
                 .background(Palette.paper.ignoresSafeArea())
                 .toolbar(.hidden, for: .navigationBar)
         }
@@ -44,7 +44,7 @@ struct MeView: View {
             Button(T("common.save")) { store.addPerson(newPerson) }
             Button(T("common.cancel"), role: .cancel) {}
         }
-        .confirmationDialog(T("me.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
+        .alert(T("me.delete.title"), isPresented: $confirmDelete) {
             Button(T("me.delete.confirm"), role: .destructive, action: deleteAll)
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
@@ -62,6 +62,14 @@ struct MeView: View {
             }
         }
         .onDisappear(perform: saveHousehold)
+    }
+
+    private static var shotAnchor: UnitPoint? {
+        switch UserDefaults.standard.string(forKey: "shotScreen") {
+        case "ichmitte": return .center
+        case "ichunten": return .bottom
+        default: return nil
+        }
     }
 
     private var page: some View {

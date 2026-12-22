@@ -303,3 +303,5 @@
 "access.error" = "Achat non finalisé";
 "access.none.title" = "Aucun achat trouvé";
 "access.none.body" = "Ce compte Apple n’a ni abonnement actif ni achat unique pour Folenda.";
+"tab.emergency.short" = "Urgence";
+"deadline.enterRow" = "Échéance à saisir";

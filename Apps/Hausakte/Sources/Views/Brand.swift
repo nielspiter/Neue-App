@@ -460,18 +460,22 @@ enum PageThumbs {
         if isCard, ink.width > ink.height * 1.25, ink.width > size.width * 0.4, ink.height > size.height * 0.15 {
             return (ink.intersection(whole), true)
         }
-        // Oberer Teil der Seite; seitlich dort, wo am meisten steht.
+        // Oberer Teil der Seite, ab dem linken Rand der Schrift, damit der Titel vorn nicht angeschnitten ist. Steht links
+        // fast nichts (schmaler Bon in der Blattmitte), dort, wo am meisten steht.
         let height = min(size.height * headPart, size.height)
         let width = min(height * aspect, size.width)
         let top = max(0, min(ink.minY - unit * 1.5, size.height - height))
         let windowCols = max(1, Int(width / unit))
         let rowRange = Int(top / unit)..<min(rows, Int((top + height) / unit))
-        var bestX = 0, bestInk = -1
+        let leftX = max(0, minX - 1)
+        var bestX = 0, bestInk = -1, leftInk = -1
         for start in 0...max(0, cols - windowCols) {
             var sum = 0
             for y in rowRange { for x in start..<(start + windowCols) where gray[y * cols + x] < 200 { sum += 255 - Int(gray[y * cols + x]) } }
+            if start == leftX { leftInk = sum }
             if sum > bestInk { bestInk = sum; bestX = start }
         }
+        if leftInk >= 0, Double(leftInk) >= 0.55 * Double(bestInk) { bestX = leftX }
         let left = min(max(0, CGFloat(bestX) * unit), size.width - width)
         return (CGRect(x: left, y: top, width: width, height: height).integral.intersection(whole), false)
     }

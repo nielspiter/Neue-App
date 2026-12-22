@@ -125,7 +125,7 @@ struct FilingView: View {
                         .offset(x: CGFloat(i) * 5, y: CGFloat(i) * 5)
                 }
             }
-            .frame(width: 64, height: 82, alignment: .topLeading)
+            .frame(width: 52 + CGFloat(max(previews.count, 1) - 1) * 5, height: 82, alignment: .topLeading)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 TextField(T("filing.titlePlaceholder"), text: Binding(
@@ -134,7 +134,6 @@ struct FilingView: View {
                     .lineLimit(1...4)
                     .textInputAutocapitalization(.words)
                     .foregroundStyle(Palette.ink)
-                Text(T("filing.pages", d.pageCount)).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                 if recognizing {
                     HStack(spacing: 6) {
                         ProgressView().controlSize(.small).tint(Palette.quiet)
@@ -142,7 +141,9 @@ struct FilingView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
-                    Text(T("filing.recognizedHere")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                    Text(T("filing.pages", d.pageCount) + " · " + T("filing.recognizedHere"))
+                        .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -206,11 +207,11 @@ struct FilingView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(sourceLine(dl)).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
                 ForEach(Array(ctx.before.enumerated()), id: \.offset) { _, line in
-                    Text(line).font(Typo.text(15)).foregroundStyle(Palette.ink).lineLimit(2)
+                    Text(line).font(Typo.text(15)).foregroundStyle(Palette.sub).lineLimit(1)
                 }
                 QuoteBracket(text: quote, quoted: false, emphasized: true, accent: true)
                 ForEach(Array(ctx.after.enumerated()), id: \.offset) { _, line in
-                    Text(line).font(Typo.text(15)).foregroundStyle(Palette.ink).lineLimit(2)
+                    Text(line).font(Typo.text(15)).foregroundStyle(Palette.sub).lineLimit(1)
                 }
             }
             .padding(16)

@@ -303,3 +303,5 @@
 "access.error" = "Compra no completada";
 "access.none.title" = "No se encontró ninguna compra";
 "access.none.body" = "Esta cuenta de Apple no tiene ninguna suscripción activa ni compra única de Folenda.";
+"tab.emergency.short" = "Emergencia";
+"deadline.enterRow" = "Falta el plazo";
