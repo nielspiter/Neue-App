@@ -20,3 +20,9 @@ Design-Noten: offen (warten auf Fotos).
 leicht/modern 8 · menschlich 7 · eigenständig 6 · Klarheit 7 · Handwerk 5 (vorher 8/8/7/9/7) → Ziel 9 nicht erreicht, Lauf 2.
 Neue Aufgaben (Prüfer): D1 Begrüßungsfoto leer · D2 Fristbalken doppelt (Linie + Striche), im Dunkelmodus fehlt er · D3 Hauptknopf in 3b und Summe in 2 von der Menüleiste angeschnitten · D4 Ich/Bezahlseite grau, Du/Sie gemischt, abgeschnittene Zeile, Testtext „Beispielpreise“ (Teil davon im Kern) · D5 „Angaben prüfen“ in jeder Klagen-Zeile · D6 Beispieldaten widersprüchlich („Dez..“, „LUFTHANSA Lufthansa“, drei Reisetage), Platzhalter zu blass.
 Hinweis: Marktführer-Bilder fehlen im Repo (Vergleich nur aus Kenntnis).
+
+## Lauf 2 · 22.12.2026 · Umsetzung
+Teil A b2abbe2bf (CI 50951749142 grün, 65 Tests): alte Klagen-Akten ohne Frist + Umstellung, Datenschutzseite, Netzliste überspringt kaputte Einträge, Hinweis „alter Stand“ auch im Einzelbild, Bezahlwort-Test über proc.*/reg.*.
+Teil B b656b0bc9 (CI 50960140962 grün, 66 Tests): D1 eigene Begrüßung, D2 ein Fristbalken, D3 Knopf über der Leiste, D4 Ich-Seite, D5 Hinweis einmal über der Liste, D6 einheitliche Beispieldaten.
+Bleibt im Kern: Du-Form der Kern-Texte, Kartenradius Ich-Seite, Bezahlseiten-Hinweis „Beispielpreise“, Vergleichsbalken. Offen: Platzhalterfarbe #9CA3AF hat nur 2,5:1.
+Nachprüfung Lauf 2: wartet auf Fotos-Lauf 50960283500.
