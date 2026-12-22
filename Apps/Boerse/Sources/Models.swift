@@ -275,6 +275,17 @@ enum Verbuchung {
         try? context.save()
     }
 
+    /// Antwort auf „Was war zuerst?“: Käufe und Verkäufe dieses Tages bekommen eine Uhrzeit in der genannten Reihenfolge.
+    static func ordne(_ offen: Rechner.OffeneReihenfolge, verkaufZuerst: Bool, in context: ModelContext, calendar: Calendar = .current) {
+        for b in alle(context) where b.isin.uppercased() == offen.isin && b.art.bewegtStuecke && calendar.isDate(b.datum, inSameDayAs: offen.tag) {
+            let stunde = b.art == .kapitalmassnahme ? 12 : (b.art == .verkauf) == verkaufZuerst ? 9 : 15
+            b.datum = calendar.date(bySettingHour: stunde, minute: 0, second: 0, of: offen.tag) ?? b.datum
+            b.mitUhrzeit = true
+        }
+        rechneNeu(offen.isin, papierArt: nil, in: context)
+        try? context.save()
+    }
+
     /// Neuer Name für das Wertpapier und alle seine Buchungen.
     static func benenne(_ position: Position, _ name: String, in context: ModelContext) {
         let sauber = name.trimmingCharacters(in: .whitespaces)

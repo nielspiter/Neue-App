@@ -72,13 +72,8 @@ struct ProfilView: View {
     // MARK: Teile
 
     private var depotTeil: some View {
-        teil(T("profile.section.depot"), T("profile.depot.footer")) {
-            zeile(T("profile.country")) {
-                Picker(T("profile.country"), selection: $landRaw) {
-                    ForEach(Steuerland.allCases) { land in Text(land.titel).tag(land.rawValue) }
-                }
-                .labelsHidden()
-            }
+        teil(T("profile.section.depot"), steuerHinweis + " " + T("profile.depot.footer")) {
+            auswahl(T("profile.country"), $landRaw, Steuerland.allCases.map(\.rawValue)) { Steuerland(rawValue: $0)?.titel ?? $0 }
             if landRaw == Steuerland.de.rawValue {
                 schalter(T("profile.joint"), $gemeinsam)
                     .onChange(of: gemeinsam) { _, an in
@@ -92,18 +87,23 @@ struct ProfilView: View {
         }
     }
 
+    /// Was im gewählten Land gilt (stand früher vor dem ersten Start).
+    private var steuerHinweis: String {
+        switch Steuerland(rawValue: landRaw) ?? .de {
+        case .de: return T("plan.tax.de")
+        case .at: return T("plan.tax.at")
+        case .ch: return T("plan.tax.ch")
+        }
+    }
+
     private var sperrTeil: some View {
         teil(nil, T("profile.lock.footer")) { schalter(T("profile.lock"), $sperre) }
     }
 
     private var spracheTeil: some View {
         teil(nil, nil) {
-            zeile(T("profile.section.language")) {
-                Picker(T("profile.section.language"), selection: $language) {
-                    Text(T("language.system")).tag("")
-                    ForEach(AppSprache.supported, id: \.self) { code in Text(AppSprache.nativeName(code)).tag(code) }
-                }
-                .labelsHidden()
+            auswahl(T("profile.section.language"), $language, [""] + AppSprache.supported) {
+                $0.isEmpty ? T("language.system") : AppSprache.nativeName($0)
             }
         }
     }
@@ -130,7 +130,7 @@ struct ProfilView: View {
             if !Zugang.plus(core) {
                 knopf(T("profile.export.locked")) { Kasse.shared.offen = true }
             } else if let exportURL {
-                ShareLink(item: exportURL) { zeilenInhalt(T("profile.export")) { pfeil } }.buttonStyle(.plain)
+                ShareLink(item: exportURL) { pfeilZeile(T("profile.export")) }.buttonStyle(.plain)
             } else {
                 Text(T("profile.export.empty")).font(stil.text).foregroundStyle(stil.gedaempft).frame(minHeight: 52)
             }
@@ -186,7 +186,42 @@ struct ProfilView: View {
     }
 
     private func knopf(_ titel: String, aktion: @escaping () -> Void) -> some View {
-        Button(action: aktion) { zeilenInhalt(titel) { pfeil } }.buttonStyle(.plain)
+        Button(action: aktion) { pfeilZeile(titel) }.buttonStyle(.plain)
+    }
+
+    /// Der Pfeil bleibt in jeder Schriftgröße rechts neben dem Text.
+    private func pfeilZeile(_ titel: String) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Text(titel).font(stil.text).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                pfeil
+            }
+            .padding(.vertical, 6)
+            .frame(minHeight: 52)
+            Rectangle().fill(stil.linie).frame(height: stil.linieFein)
+        }
+        .contentShape(Rectangle())
+    }
+
+    /// Auswahl, deren Wert auch bei sehr großer Schrift ganz dasteht.
+    private func auswahl(_ titel: String, _ wahl: Binding<String>, _ werte: [String], name: @escaping (String) -> String) -> some View {
+        zeile(titel) {
+            Menu {
+                Picker(titel, selection: wahl) { ForEach(werte, id: \.self) { Text(name($0)).tag($0) } }
+            } label: {
+                HStack(spacing: schriftgroesse.isAccessibilitySize ? 12 : 6) {
+                    Text(name(wahl.wrappedValue)).font(stil.text).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.system(size: schriftgroesse.isAccessibilitySize ? 20 : 12, weight: .semibold))
+                }
+                .foregroundStyle(stil.akzent)
+                .frame(minHeight: 40)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel(titel)
+            .accessibilityValue(name(wahl.wrappedValue))
+        }
     }
 
     private func schalter(_ titel: String, _ an: Binding<Bool>) -> some View {
@@ -231,8 +266,9 @@ struct ProfilView: View {
     }
 
     private func allesLoeschen() {
-        try? context.delete(model: Buchung.self)
-        try? context.delete(model: Position.self)
+        // Einzeln, damit offene Listen jede Löschung mitbekommen.
+        for b in buchungen { context.delete(b) }
+        for p in positionen { context.delete(p) }
         try? context.save()
         exportURL = nil
         Eingang.app.leere()

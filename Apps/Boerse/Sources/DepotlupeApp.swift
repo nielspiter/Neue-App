@@ -31,6 +31,7 @@ struct DepotlupeApp: App {
             .id(language)
             .onChange(of: language) { _, _ in core.paywall = AppRecipe.paywall }
         }
-        .modelContainer(for: [Position.self, Buchung.self])
+        // Bildschirmfotos (`-shotStage`) beginnen jedes Mal leer und im Speicher; sonst liegt alles auf dem iPhone.
+        .modelContainer(for: [Position.self, Buchung.self], inMemory: UserDefaults.standard.object(forKey: "shotStage") != nil)
     }
 }

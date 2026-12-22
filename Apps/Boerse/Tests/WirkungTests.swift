@@ -261,6 +261,63 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(Rechner.fehlendeKaeufe([frueh, spaet])[isin] ?? 0, 10, accuracy: 0.0001)
     }
 
+    /// M1: morgens 10 für 1.100 € verkauft, nachmittags 10 für 1.200 € gekauft, Bestand vorher 10 zu 1.000 € → 100 € Gewinn,
+    /// auch wenn am selben Tag eine Ausschüttung eines anderen Papiers ohne Uhrzeit gebucht ist.
+    func testSaleAndRepurchaseOnOneDay() throws {
+        let alt = BuchungsDaten(datum: tag(3, 2), art: .kauf, isin: isin, stueck: 10, kurs: 100, betrag: 1000)
+        let start = Calendar.current.startOfDay(for: tag(5, 4))
+        var verkauf = BuchungsDaten(datum: start.addingTimeInterval(9 * 3600), art: .verkauf, isin: isin, stueck: 10, kurs: 110, betrag: 1100)
+        var kauf = BuchungsDaten(datum: start.addingTimeInterval(15 * 3600), art: .kauf, isin: isin, stueck: 10, kurs: 120, betrag: 1200)
+        let fremd = BuchungsDaten(datum: start.addingTimeInterval(12 * 3600), art: .ausschuettung, isin: "DE0008404005", stueck: 15, kurs: 1, betrag: 15)
+        var eigene = fremd
+        eigene.isin = isin
+        // Ohne Uhrzeiten ist die Reihenfolge offen: fragen.
+        XCTAssertEqual(Rechner.offeneReihenfolgen([alt, kauf, verkauf, fremd]).map(\.isin), [isin])
+        verkauf.mitUhrzeit = true
+        XCTAssertEqual(Rechner.offeneReihenfolgen([alt, kauf, verkauf, fremd]).count, 1, "eine Uhrzeit allein reicht nicht")
+        kauf.mitUhrzeit = true
+        for liste in [[alt, verkauf, kauf, fremd, eigene], [fremd, eigene, kauf, verkauf, alt]] {
+            XCTAssertTrue(Rechner.offeneReihenfolgen(liste).isEmpty)
+            XCTAssertEqual(Rechner.verkaeufe(liste).map(\.ergebnis), [100])
+            let p = try XCTUnwrap(Rechner.position(aus: liste, isin: isin, name: "", art: .etf))
+            XCTAssertEqual(p.stueck, 10, accuracy: 0.0001)
+            XCTAssertEqual(p.einstand, 1200, accuracy: 0.001)
+        }
+        // Ohne früheren Bestand kann nur der Kauf zuerst gewesen sein: keine Frage.
+        kauf.mitUhrzeit = false
+        XCTAssertTrue(Rechner.offeneReihenfolgen([kauf, verkauf]).isEmpty)
+    }
+
+    /// M1: Die Antwort auf die Frage ändert Ergebnis und Bestand wirklich.
+    func testAnswerToOrderQuestionCounts() throws {
+        buche(.kauf, tag(3, 2), 10, 100)
+        buche(.kauf, tag(5, 4), 10, 120)
+        buche(.verkauf, tag(5, 4), 10, 110)
+        let offen = try XCTUnwrap(Rechner.offeneReihenfolgen(try buchungen().map(\.daten)).first)
+        Verbuchung.ordne(offen, verkaufZuerst: true, in: context)
+        XCTAssertTrue(Rechner.offeneReihenfolgen(try buchungen().map(\.daten)).isEmpty)
+        XCTAssertEqual(Rechner.verkaeufe(try buchungen().map(\.daten)).map(\.ergebnis), [100])
+        XCTAssertEqual(try positionen().first?.einstand ?? 0, 1200, accuracy: 0.001)
+        Verbuchung.ordne(offen, verkaufZuerst: false, in: context)
+        XCTAssertEqual(Rechner.verkaeufe(try buchungen().map(\.daten)).map(\.ergebnis), [0])
+        XCTAssertEqual(try positionen().first?.einstand ?? 0, 1100, accuracy: 0.001)
+    }
+
+    /// D1: Der Stand steht einmal oben und nur bei Abweichung noch einmal in der Zeile; die Zeilen ergeben die Summe.
+    func testCalculationSheetNamesTheDateOnce() {
+        func p(_ name: String, _ stueck: Double, _ kurs: Double, _ stand: Date) -> Position {
+            Position(isin: name, name: name, art: .aktie, stueck: stueck, einstand: 1, letzterKurs: kurs, kursStand: stand)
+        }
+        let h = Herkunft.summe([p("A", 10, 20, tag(5, 4)), p("B", 5, 10, tag(5, 4)), p("C", 1, 5, tag(3, 2))])
+        XCTAssertEqual(h.kopf, T("source.asof", tag(5, 4).local(date: .numeric, time: .omitted)))
+        XCTAssertEqual(h.zeilen.count, 4)
+        XCTAssertEqual(h.markiert, 3)
+        XCTAssertEqual(h.zeilen[3].rechts, 255.0.geld)
+        XCTAssertFalse(h.zeilen[0].klein?.contains("·") ?? true)
+        XCTAssertTrue(h.zeilen[2].klein?.contains(tag(3, 2).local(date: .numeric, time: .omitted)) ?? false)
+        XCTAssertTrue(h.fuss.isEmpty)
+    }
+
     func testSellingMoreThanHeldIsReported() {
         let kauf = BuchungsDaten(datum: tag(1, 5), art: .kauf, isin: isin, stueck: 4, kurs: 100, betrag: 400)
         let verkauf = BuchungsDaten(datum: tag(2, 5), art: .verkauf, isin: isin, stueck: 10, kurs: 110, betrag: 1100)

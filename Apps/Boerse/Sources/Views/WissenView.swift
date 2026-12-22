@@ -60,7 +60,7 @@ struct WissenView: View {
                     ForEach(gefiltert) { begriff in
                         zeile(begriff)
                     }
-                    Text(T("disclaimer.short"))
+                    Text(T("disclaimer.line"))
                         .font(stil.notiz)
                         .foregroundStyle(stil.gedaempft)
                         .padding(.top, stil.abstandAbschnitt)
@@ -79,7 +79,7 @@ struct WissenView: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(stil.gedaempft)
                 .accessibilityHidden(true)
-            TextField(T("glossary.search"), text: $suche)
+            TextField(T("glossary.search"), text: $suche, prompt: Text(T("glossary.search")).foregroundStyle(stil.gedaempft))
                 .font(stil.text)
                 .foregroundStyle(stil.tinte)
                 .autocorrectionDisabled()
@@ -187,7 +187,7 @@ struct WissenView: View {
                     if let titel = b.rechnungTitel {
                         Text(titel).font(stil.notiz).foregroundStyle(stil.gedaempft)
                     }
-                    Text(rechnung).font(stil.zahl).foregroundStyle(stil.tinte)
+                    Text(rechnung).font(stil.zahl).monospacedDigit().foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.leading, 12)
                 .overlay(alignment: .leading) { Rectangle().fill(stil.akzent).frame(width: 2) }

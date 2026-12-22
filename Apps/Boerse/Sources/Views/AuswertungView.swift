@@ -27,7 +27,7 @@ struct AuswertungView: View {
                         Kasse.shared.offen = true
                     }
                 }
-                Text(T("disclaimer.short"))
+                Text(T("disclaimer.line"))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
             }
@@ -86,13 +86,15 @@ struct AuswertungView: View {
     private func zeile(farbe: Color, text: String, euro: Int) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Circle().fill(farbe).frame(width: 10, height: 10)
+                Capsule().fill(farbe).frame(width: 3, height: 24)
                 Text(text)
                     .font(stil.text)
                     .foregroundStyle(stil.tinte)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 12)
                 Text(Self.euroText(Double(euro), stellen: 0))
                     .font(stil.zahl)
+                    .monospacedDigit()
                     .foregroundStyle(stil.tinte)
             }
             .padding(.vertical, 12)

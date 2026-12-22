@@ -167,9 +167,7 @@ struct ErfassenView: View {
                 Text(T("capture.drop")).font(Stil.schrift(.sora, .regular, 20, .title3)).foregroundStyle(stil.tinte)
                 VStack(alignment: .leading, spacing: 12) {
                     Capsule().fill(stil.linie).frame(width: 150, height: 7)
-                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(stil.akzentHell)
-                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(stil.akzent, lineWidth: 1.5))
-                        .frame(height: 34)
+                    Color.clear.frame(height: 34).belegMarke()
                     Capsule().fill(stil.linie).frame(width: 190, height: 7)
                     Capsule().fill(stil.linie).frame(width: 120, height: 7)
                 }
@@ -213,6 +211,7 @@ struct ErfassenView: View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
                 Text(titel).font(stil.text).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(stil.gedaempft)
             }
@@ -585,6 +584,7 @@ struct EntwurfFormular: View {
 
     /// Gebühren, Steuern und Uhrzeit sind bei der Handeingabe eingeklappt; bei erkannten Werten offen.
     @State private var mehrOffen = false
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     private var zusatzOffen: Binding<Bool> {
         Binding(get: { mehrOffen || !entwurf.unsicher.isDisjoint(with: [.gebuehren, .steuern, .quellensteuer])
@@ -733,6 +733,7 @@ struct EntwurfFormular: View {
                     .foregroundStyle(stil.tinte)
                 Text(wert.isEmpty ? T("confirm.missing") : wert)
                     .font(stil.gesamtwert)
+                    .minimumScaleFactor(0.6)
                     .foregroundStyle(wert.isEmpty ? stil.pruefen : stil.tinte)
                 if let zeile = entwurf.originalZeile(feld) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -754,7 +755,7 @@ struct EntwurfFormular: View {
                         Text(zeile)
                             .font(.system(.footnote, design: .monospaced))
                             .foregroundStyle(stil.tinte)
-                            .lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
                             .padding(10)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(stil.karte, in: RoundedRectangle(cornerRadius: stil.radiusKlein, style: .continuous))
@@ -798,7 +799,8 @@ struct EntwurfFormular: View {
 
     private func feld(_ titel: String, text: Binding<String>, tastatur: UIKeyboardType, pruef: PruefFeld? = nil) -> some View {
         let offen = pruef.map { entwurf.offenePruefung.contains($0) } ?? false
-        return HStack {
+        return FlexZeile(ausrichtung: .center) {
+            HStack(spacing: 8) {
             Text(titel).foregroundStyle(stil.gedaempft)
             if entwurf.quelle == .dokument {
                 if offen || text.wrappedValue.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -813,10 +815,11 @@ struct EntwurfFormular: View {
                         .accessibilityLabel(T("check.read"))
                 }
             }
-            Spacer(minLength: 12)
-            TextField(titel, text: bestaetigend(text, pruef))
+            }
+            FlexLuecke()
+            TextField(titel, text: bestaetigend(text, pruef), prompt: Text(verbatim: "–").foregroundStyle(stil.gedaempft))
                 .keyboardType(tastatur)
-                .multilineTextAlignment(.trailing)
+                .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
                 .autocorrectionDisabled()
                 .font(stil.zahl)
                 .foregroundStyle(stil.tinte)

@@ -18,6 +18,9 @@ struct DepotView: View {
     @AppStorage(DepotEinstellung.freistellungKey) private var freistellung = 1000.0
 
     @State private var herkunft: Herkunft?
+    @Namespace private var raum
+    @State private var shotAuswertung = false
+    @State private var shotPosition = false
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     private var daten: [PositionsDaten] { positionen.map(\.daten) }
@@ -34,6 +37,7 @@ struct DepotView: View {
                 VStack(alignment: .leading, spacing: stil.abstandAbschnitt) {
                     if positionen.contains(where: \.beispiel) { beispielHinweis }
                     fehlendeKaeufe
+                    offeneReihenfolge
                     if positionen.isEmpty {
                         leer
                     } else {
@@ -43,12 +47,10 @@ struct DepotView: View {
                             SteuerUndGebuehren(freibetrag: Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr),
                                                jahr: jahr, bis: erfasstBis, freistellung: freistellung,
                                                gebuehren: Rechner.kostenImJahr(positionen: daten, buchungen: buchungsDaten,
-                                                                               depotgebuehr: depotgebuehr, stichtag: .now).ordergebuehren)
+                                                                               depotgebuehr: depotgebuehr, stichtag: .now).ordergebuehren) { herkunft = $0 }
                                 .id("steuer")
                         } else {
-                            PlusHinweis(titel: T("depot.locked.title"), text: T("depot.locked.text")) {
-                                Kasse.shared.offen = true
-                            }
+                            Button { Kasse.shared.offen = true } label: { DepotZeile(titel: T("depot.locked.title")) }.buttonStyle(.plain)
                         }
                     }
                     let anzahlVerkauft = Rechner.verkaeufe(buchungsDaten).count
@@ -56,18 +58,11 @@ struct DepotView: View {
                         NavigationLink {
                             VerkaufteView()
                         } label: {
-                            HStack {
-                                Label(T("sold.open", String(anzahlVerkauft)), systemImage: "doc.plaintext")
-                                    .font(stil.textStark)
-                                    .foregroundStyle(stil.tinte)
-                                Spacer()
-                                Image(systemName: "chevron.right").foregroundStyle(stil.gedaempft)
-                            }
-                            .depotKarte()
+                            DepotZeile(titel: T("sold.open", String(anzahlVerkauft)))
                         }
                         .buttonStyle(.plain)
                     }
-                    Text(T("disclaimer.short"))
+                    Text(T("disclaimer.line"))
                         .font(stil.notiz)
                         .foregroundStyle(stil.gedaempft)
                 }
@@ -81,7 +76,20 @@ struct DepotView: View {
             }
             }
             }
-            .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
+            .navigationDestination(isPresented: $shotAuswertung) { AuswertungView() }
+            .navigationDestination(isPresented: $shotPosition) {
+                if let p = positionen.max(by: { $0.wert < $1.wert }) { PositionView(position: p) }
+            }
+            .task {
+                // Nur für Bildschirmfotos: `-shotOpen auswertung|position`.
+                let ziel = UserDefaults.standard.string(forKey: "shotOpen")
+                guard ziel == "auswertung" || ziel == "position" else { return }
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                if ziel == "auswertung" { shotAuswertung = true } else { shotPosition = true }
+            }
+            .sheet(item: $herkunft) { h in
+                if h.markiert != nil { BelegBlatt(herkunft: h).markenZiel("depotwert", in: raum) } else { BelegBlatt(herkunft: h) }
+            }
             .grundFlaeche()
             .toolbar(.hidden, for: .navigationBar)
             .tint(stil.tinte)
@@ -137,17 +145,38 @@ struct DepotView: View {
                 .foregroundStyle(stil.tinte)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .padding(.bottom, 2)
-                // Die Marke aus dem Beleg als Strich: Diese Zahl lässt sich antippen.
-                .overlay(alignment: .bottom) { Capsule().fill(stil.markenStrich).frame(height: 3) }
+                .padding(.horizontal, 6).padding(.vertical, 4)
+                // Dieselbe Marke wie im Beleg: Diese Zahl ist belegt und lässt sich antippen.
+                .belegMarke()
+                .markenQuelle("depotwert", in: raum)
                 .herkunftAntippbar { herkunft = .summe(positionen) }
             if let stand = Rechner.stand(daten) {
                 Text(T(positionen.contains(where: \.beispiel) ? "depot.value.demo" : "depot.value.source", stand.local(date: .long, time: .omitted)))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .padding(.bottom, 16)
         .accessibilityElement(children: .contain)
+    }
+
+    /// Kauf und Verkauf am selben Tag ohne Uhrzeit: einmal fragen, weil die Reihenfolge das Ergebnis ändert.
+    @ViewBuilder
+    private var offeneReihenfolge: some View {
+        if let offen = Rechner.offeneReihenfolgen(buchungen.filter { !$0.beispiel }.map(\.daten)).first {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("order.ask", offen.tag.local(date: .abbreviated, time: .omitted),
+                       buchungen.first { $0.isin.uppercased() == offen.isin && !$0.name.isEmpty }?.name ?? offen.isin))
+                    .font(stil.text)
+                    .foregroundStyle(stil.pruefen)
+                    .fixedSize(horizontal: false, vertical: true)
+                FlexZeile(ausrichtung: .center, abstand: 10) {
+                    Button(T("order.buy")) { Verbuchung.ordne(offen, verkaufZuerst: false, in: context) }.buttonStyle(NebenTaste())
+                    Button(T("order.sell")) { Verbuchung.ordne(offen, verkaufZuerst: true, in: context) }.buttonStyle(NebenTaste())
+                }
+            }
+        }
     }
 
     /// Mehr verkauft als gekauft erfasst: sichtbar sagen, dass ein Kaufbeleg fehlt.
@@ -179,8 +208,9 @@ struct DepotView: View {
                 } label: {
                     HStack(spacing: 4) {
                         Text(T("depot.analysis.link"))
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
                     }
+                    .frame(minHeight: 44)
                     .font(stil.textStark)
                     .foregroundStyle(stil.akzent)
                 }
@@ -211,8 +241,8 @@ struct DepotView: View {
 
     private var leer: some View {
         VStack(alignment: .leading, spacing: 20) {
-            MusterBeleg()
-            Text(T("depot.empty.text"))
+            LeeresDepot().padding(.bottom, 12)
+            Text(T("depot.empty.line"))
                 .font(stil.abschnitt)
                 .foregroundStyle(stil.tinte)
                 .fixedSize(horizontal: false, vertical: true)
@@ -232,13 +262,13 @@ struct PositionsZeile: View {
     /// Anteil am Depotwert (0–100).
     let prozent: Double
 
-    /// Farbe des Abschnitts im Band.
+    /// Farbe des Abschnitts im Band, als Strich vor der Zeile.
     let farbe: Color
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Circle().fill(farbe).frame(width: 10, height: 10)
+        HStack(alignment: .top, spacing: 12) {
+            Capsule().fill(farbe).frame(width: 3, height: 32).padding(.top, 3)
             VStack(alignment: .leading, spacing: 3) {
                 Text(position.name)
                     .font(stil.text)
@@ -285,6 +315,7 @@ struct DepotBand: View {
     @State private var gewaehlt: String?
 
     private static let fuge: CGFloat = 2
+    private static let dicke: CGFloat = 16
 
     /// Breiten der Abschnitte: Die Fugen gehen anteilig ab, die Verhältnisse bleiben wahr.
     static func breiten(_ werte: [Double], gesamt: CGFloat) -> [CGFloat] {
@@ -301,9 +332,10 @@ struct DepotBand: View {
                 HStack(alignment: .bottom, spacing: Self.fuge) {
                     ForEach(Array(teile.enumerated()), id: \.element.id) { index, teil in
                         Rectangle().fill(teil.farbe)
-                            .frame(width: breiten[index], height: 56)
+                            .frame(width: breiten[index], height: Self.dicke)
                             .offset(y: gewaehlt == teil.id ? -6 : 0)
-                            .contentShape(Rectangle())
+                            // Schmales Band, aber mit dem Daumen zu treffen.
+                            .contentShape(Rectangle().inset(by: -14))
                             .onTapGesture { withAnimation(.snappy) { gewaehlt = gewaehlt == teil.id ? nil : teil.id } }
                             .accessibilityElement()
                             .accessibilityLabel(teil.name)
@@ -311,17 +343,17 @@ struct DepotBand: View {
                             .accessibilityAddTraits(.isButton)
                     }
                 }
-                .frame(height: 62, alignment: .bottom)
+                .frame(height: Self.dicke + 6, alignment: .bottom)
                 // Oben 6 pt Luft für den angehobenen Abschnitt; die Rundung sitzt an den Enden des Bands.
                 .mask(alignment: .bottom) {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).frame(height: gewaehlt == nil ? 56 : 62)
+                    RoundedRectangle(cornerRadius: 5, style: .continuous).frame(height: gewaehlt == nil ? Self.dicke : Self.dicke + 6)
                 }
             }
-            .frame(height: 62)
+            .frame(height: Self.dicke + 6)
             if let teil = teile.first(where: { $0.id == gewaehlt }) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(teil.name).font(stil.textStark).foregroundStyle(stil.tinte).lineLimit(1)
-                    Spacer(minLength: 8)
+                FlexZeile {
+                    Text(teil.name).font(stil.textStark).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
+                    FlexLuecke()
                     Text(teil.wert.geld).font(stil.textStark).monospacedDigit().foregroundStyle(stil.tinte)
                 }
                 .accessibilityHidden(true)
@@ -330,8 +362,34 @@ struct DepotBand: View {
     }
 }
 
-/// Leichte Karte: Freistellungsauftrag bzw. Freibetrag (AT: KESt, CH: Verrechnungssteuer) mit Quelle und Zeitraum,
-/// darunter die direkt bezahlten Gebühren der letzten 12 Monate.
+/// Zeile auf dem Depot mit feiner Linie: Beschriftung, Wert und Pfeil. Erklärungen stehen erst im Blatt dahinter.
+struct DepotZeile: View {
+    let titel: String
+    var wert: String? = nil
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                FlexZeile {
+                    Text(titel).foregroundStyle(stil.tinte).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    FlexLuecke()
+                    if let wert { Text(wert).monospacedDigit().foregroundStyle(stil.tinte) }
+                }
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(stil.gedaempft)
+            }
+            .font(Stil.schrift(.figtree, .regular, 17, .body))
+            .padding(.vertical, 8)
+            .frame(minHeight: 52)
+            Rectangle().fill(stil.linie).frame(height: stil.linieFein)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(T("depot.explain"))
+    }
+}
+
+/// Zwei Zeilen: Steuer des Landes (DE: Freistellungsauftrag, AT: KESt, CH: Verrechnungssteuer) und Gebühren der letzten zwölf Monate.
+/// Zeitraum, Rechnung und Hinweise öffnen sich beim Antippen.
 struct SteuerUndGebuehren: View {
     let freibetrag: Rechner.Freibetrag
     let jahr: Int
@@ -340,102 +398,50 @@ struct SteuerUndGebuehren: View {
     /// Freistellungsauftrag bei der Bank (nur DE, aus dem Profil).
     var freistellung: Double = 0
     let gebuehren: Double
-
-    private var zeitraum: String {
-        T("depot.period", String(jahr), bis.local(date: .abbreviated, time: .omitted))
-    }
+    let zeige: (Herkunft) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(zeitraum)
-                .font(stil.notiz)
-                .foregroundStyle(stil.gedaempft)
-            switch freibetrag.land {
-            case .de:
-                deutschland
-            case .at:
-                kopfZeile(T("allowance.at.title", String(jahr)), freibetrag.einbehalten.geld)
-                Text(T("allowance.at.text", freibetrag.verbraucht.geld))
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
-            case .ch:
-                kopfZeile(T("allowance.ch.title", String(jahr)), freibetrag.einbehalten.geld)
-                Text(T("allowance.ch.text", freibetrag.verbraucht.geld))
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
+        VStack(spacing: 0) {
+            Button { zeige(steuerErklaerung) } label: { DepotZeile(titel: steuerTitel, wert: steuerWert) }.buttonStyle(.plain)
+            Button { zeige(Herkunft(kopf: T("depot.fees.title") + " · " + gebuehren.geld, fuss: T("depot.fees.period"))) } label: {
+                DepotZeile(titel: T("depot.fees.short"), wert: gebuehren.geld)
             }
-            Text(T("allowance.note"))
-                .font(stil.notiz)
-                .foregroundStyle(stil.gedaempft)
-            Rectangle().fill(stil.linie).frame(height: stil.linieFein)
-                .padding(.vertical, 4)
-            kopfZeile(T("depot.fees.title"), gebuehren.geld)
-            Text(T("depot.fees.period"))
-                .font(stil.notiz)
-                .foregroundStyle(stil.gedaempft)
-        }
-        .depotKarte()
-    }
-
-    /// DE: Freistellungsauftrag aus dem Profil (sonst Sparer-Pauschbetrag) als feine Segmentleiste.
-    @ViewBuilder
-    private var deutschland: some View {
-        let mitAuftrag = freistellung > 0
-        let grenze = mitAuftrag ? freistellung : (freibetrag.grenze ?? 0)
-        let rest = max(0, grenze - freibetrag.verbraucht)
-        kopfZeile(mitAuftrag ? T("profile.exemption") : T("allowance.title", String(jahr)),
-                  freibetrag.verbraucht.geldGanz + " / " + grenze.geldGanz)
-        SegmentLeiste(anteil: grenze > 0 ? min(1, freibetrag.verbraucht / grenze) : 0)
-        Text(mitAuftrag ? T("depot.order.left", rest.geld) : T("allowance.left", rest.geld))
-            .font(stil.text)
-            .monospacedDigit()
-            .foregroundStyle(stil.tinte)
-        if mitAuftrag, freibetrag.verbraucht > freistellung {
-            Text(T("allowance.order.over", freistellung.geld))
-                .font(stil.notiz)
-                .foregroundStyle(stil.gedaempft)
-        }
-        if freibetrag.ausVerkaeufen > 0 {
-            Text(T("allowance.split", freibetrag.ausAusschuettungen.geld, freibetrag.ausVerkaeufen.geld))
-                .font(stil.notiz)
-                .foregroundStyle(stil.gedaempft)
+            .buttonStyle(.plain)
         }
     }
 
-    private func kopfZeile(_ titel: String, _ wert: String) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(titel)
-                Spacer(minLength: 12)
-                Text(wert).monospacedDigit().fixedSize()
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(titel).fixedSize(horizontal: false, vertical: true)
-                Text(wert).monospacedDigit()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+    private var mitAuftrag: Bool { freistellung > 0 }
+    private var grenze: Double { mitAuftrag ? freistellung : (freibetrag.grenze ?? 0) }
+
+    private var steuerTitel: String {
+        switch freibetrag.land {
+        case .de: return mitAuftrag ? T("profile.exemption") : T("allowance.title", String(jahr))
+        case .at: return T("allowance.at.short")
+        case .ch: return T("allowance.ch.short")
         }
-        .font(stil.textStark)
-        .foregroundStyle(stil.tinte)
-        .accessibilityElement(children: .combine)
     }
-}
 
-/// Feine Segmentleiste 0 … Grenze (20 schmale Felder, gefüllt im Akzent).
-struct SegmentLeiste: View {
-    let anteil: Double
-    var anzahl: Int = 20
+    private var steuerWert: String {
+        freibetrag.land == .de ? freibetrag.verbraucht.geldGanz + " / " + grenze.geldGanz : freibetrag.einbehalten.geld
+    }
 
-    var body: some View {
-        let voll = anteil > 0 ? max(1, Int((min(1, anteil) * Double(anzahl)).rounded())) : 0
-        HStack(spacing: 3) {
-            ForEach(0..<anzahl, id: \.self) { index in
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(index < voll ? stil.akzent : stil.linie)
-                    .frame(height: 6)
+    /// Alles, was früher als Kleintext auf dem Depot stand.
+    private var steuerErklaerung: Herkunft {
+        var saetze: [String] = []
+        switch freibetrag.land {
+        case .de:
+            let rest = max(0, grenze - freibetrag.verbraucht)
+            saetze.append(mitAuftrag ? T("depot.order.left", rest.geld) : T("allowance.left", rest.geld))
+            if mitAuftrag, freibetrag.verbraucht > freistellung { saetze.append(T("allowance.order.over", freistellung.geld)) }
+            if freibetrag.ausVerkaeufen > 0 {
+                saetze.append(T("allowance.split", freibetrag.ausAusschuettungen.geld, freibetrag.ausVerkaeufen.geld))
             }
+        case .at: saetze.append(T("allowance.at.text", freibetrag.verbraucht.geld))
+        case .ch: saetze.append(T("allowance.ch.text", freibetrag.verbraucht.geld))
         }
-        .accessibilityHidden(true)
+        saetze.append(T("allowance.note"))
+        return Herkunft(kopf: steuerTitel + " " + steuerWert + "\n" + T("depot.period", String(jahr), bis.local(date: .abbreviated, time: .omitted)),
+                        fuss: saetze.joined(separator: "\n\n"))
     }
 }
 
@@ -453,26 +459,6 @@ struct Skala: View {
         }
         .frame(height: hoehe)
         .accessibilityHidden(true)
-    }
-}
-
-/// Ruhige Buchungszeile: Titel links, Betrag rechts.
-struct BelegZeile: View {
-    let titel: String
-    let wert: Double
-    var stark = false
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(titel)
-                .font(stark ? stil.textStark : stil.text)
-                .foregroundStyle(stil.tinte)
-            Spacer(minLength: 12)
-            Text(wert.geld)
-                .font(stark ? stil.textStark : stil.zahl)
-                .monospacedDigit()
-                .foregroundStyle(stil.tinte)
-        }
     }
 }
 

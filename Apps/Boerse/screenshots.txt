@@ -11,6 +11,8 @@
 6-wissen -shotStage 2 -seedDemo YES -startTab wissen
 7-ich -shotStage 2 -seedDemo YES -startTab ich
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+3d-auswertung -shotStage 2 -seedDemo YES -shotOpen auswertung
+3e-position -shotStage 2 -seedDemo YES -shotOpen position
 3-depot-oesterreich -shotStage 2 -seedDemo YES -depot.land at -shotScroll steuer
 7-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab ich -app.language fr
 9-en-depot -shotStage 2 -seedDemo YES -app.language en
@@ -19,7 +21,11 @@
 10-depot-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ertraege-groesste-schrift -shotStage 2 -seedDemo YES -startTab ausschuettungen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ich-pl-groesste-schrift -shotStage 2 -seedDemo YES -startTab ich -app.language pl -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-position-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen position -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-depotwert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab ich -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+3c-depotwert-dunkel -shotStage 2 -seedDemo YES -shotOpen summe
 3-depot-dunkel -shotStage 2 -seedDemo YES
 3b-belegzeile-dunkel -shotStage 2 -seedDemo YES -shotOpen belegzeile
 light

@@ -48,17 +48,18 @@ struct Stil {
         Stil.farbe(0xCDD3DC, 0x454C58)
     ]
 
-    /// Das Depot als ein Band: fünf Abstufungen des Akzents, größte Position zuerst (Design-Abnahme D1).
+    /// Das Depot als ein Band: fünf klar unterscheidbare kühle Töne, größte Position zuerst, keiner heller als #8DBECB.
     var band: [Color] = [
         Stil.farbe(0x00596B, 0x5CC3D6),
-        Stil.farbe(0x2C7C8C, 0x47A2B3),
-        Stil.farbe(0x64A3AF, 0x387F8D),
-        Stil.farbe(0x9BC5CD, 0x7FA9B8),
-        Stil.farbe(0xCDE3E7, 0xB9D3DC)
+        Stil.farbe(0x2E8A9C, 0x3A93A6),
+        Stil.farbe(0x8DBECB, 0xB9D3DC),
+        Stil.farbe(0x3C6E9F, 0x7FA9DE),
+        Stil.farbe(0x7A8FA6, 0x8894A8)
     ]
 
-    /// Strich unter einer Zahl, die ihre Belegzeile zeigt.
-    var markenStrich: Color = Stil.farbe(0x9CCBDA, 0x2F6F7E)
+    /// Die Marke, das Markenzeichen von Belego: Fläche und Rand um eine belegte Zahl.
+    var markeFlaeche: Color = Stil.farbe(0xDCEEF3, 0x12343C)
+    var markeRand: Color = Stil.farbe(0x02596D, 0x5CC1D3)
 
     // MARK: Schriften (Sora für Zahlen/Titel, Figtree für Text; Rangordnung: Gesamtwert groß und leicht, Titel, Abschnitt, Text, Notiz)
 
@@ -78,6 +79,9 @@ struct Stil {
     var notiz: Font = Stil.schrift(.figtree, .regular, 13, .footnote)
     /// Zahlen in Zeilen (gleich breite Ziffern über .monospacedDigit()).
     var zahl: Font = Stil.schrift(.figtree, .medium, 16, .body)
+    /// Zeilen im Rechenweg.
+    var zeile: Font = Stil.schrift(.figtree, .regular, 15, .subheadline)
+    var zeileStark: Font = Stil.schrift(.figtree, .semibold, 15, .subheadline)
     /// Ziffern des Zählwerks der Freibetrag-Uhr (leicht, groß).
     var zaehlwerk: Font = Stil.schrift(.sora, .light, 30, .title2)
     /// Überschrift über einem Abschnitt (Satzschreibung, keine Versalien).
@@ -153,7 +157,8 @@ struct Stil {
         gesamtwert = .system(.largeTitle, weight: .light); gesamtwertStark = .system(.largeTitle, weight: .semibold)
         titel = .system(.title, weight: .semibold); abschnitt = .system(.headline, weight: .regular)
         text = .system(.body); textStark = .system(.body, weight: .semibold); notiz = .system(.footnote)
-        zahl = .system(.body, weight: .medium); zaehlwerk = .system(.title2, weight: .light); marke = .system(.headline, weight: .semibold)
+        zahl = .system(.body, weight: .medium); zaehlwerk = .system(.title2, weight: .light)
+        zeile = .system(.subheadline); zeileStark = .system(.subheadline, weight: .semibold); marke = .system(.headline, weight: .semibold)
     }
 
     /// Farbe mit eigener Fassung für den dunklen Modus.
@@ -258,6 +263,7 @@ struct SeitenKopf<Zusatz: View>: View {
             Text(titel)
                 .font(stil.titel)
                 .foregroundStyle(stil.tinte)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             zusatz
@@ -293,6 +299,8 @@ struct HauptTaste: ButtonStyle {
         configuration.label
             .font(stil.textStark)
             .foregroundStyle(stil.aufTaste)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 56)
             .padding(.horizontal, stil.rand)
             .background(stil.taste, in: RoundedRectangle(cornerRadius: stil.radiusTaste, style: .continuous))
@@ -306,10 +314,43 @@ struct NebenTaste: ButtonStyle {
         configuration.label
             .font(stil.textStark)
             .foregroundStyle(stil.tinte)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 50)
             .padding(.horizontal, stil.rand)
             .background(stil.karte, in: RoundedRectangle(cornerRadius: stil.radiusTaste, style: .continuous))
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+extension View {
+    /// Dieselbe Marke überall: Fläche, Ecken 6 pt, Rand 1 pt. Höchstens eine je Bildschirm.
+    func belegMarke() -> some View {
+        background(stil.markeFlaeche, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(stil.markeRand, lineWidth: 1))
+    }
+}
+
+/// Zeile, deren Teile bei sehr großer Schrift untereinander stehen statt sich zu quetschen.
+struct FlexZeile<Inhalt: View>: View {
+    var ausrichtung: VerticalAlignment = .firstTextBaseline
+    var abstand: CGFloat = 12
+    @ViewBuilder let inhalt: () -> Inhalt
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
+
+    var body: some View {
+        let anordnung = schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                           : AnyLayout(HStackLayout(alignment: ausrichtung, spacing: abstand))
+        anordnung(inhalt).frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Dehnt sich nur nebeneinander aus, untereinander verschwindet es.
+struct FlexLuecke: View {
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
+
+    var body: some View {
+        if !schriftgroesse.isAccessibilitySize { Spacer(minLength: 8) }
     }
 }

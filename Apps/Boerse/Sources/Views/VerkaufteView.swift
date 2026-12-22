@@ -43,10 +43,10 @@ struct VerkaufteView: View {
             Marke(String(jahr))
             ForEach(Array(liste.enumerated()), id: \.offset) { _, verkauf in
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline) {
+                    FlexZeile {
                         Text(namen[verkauf.isin] ?? verkauf.isin)
-                            .font(stil.text).foregroundStyle(stil.tinte).lineLimit(1)
-                        Spacer(minLength: 12)
+                            .font(stil.text).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
+                        FlexLuecke()
                         Text(VerkaufteView.mitVorzeichen(verkauf.ergebnis))
                             .font(stil.zahl).monospacedDigit().foregroundStyle(stil.tinte)
                     }
@@ -56,9 +56,9 @@ struct VerkaufteView: View {
                 .accessibilityElement(children: .combine)
             }
             Divider()
-            HStack {
+            FlexZeile {
                 Text(T("sold.sum")).font(stil.textStark).foregroundStyle(stil.tinte)
-                Spacer()
+                FlexLuecke()
                 Text(VerkaufteView.mitVorzeichen(summe)).font(stil.zahl).fontWeight(.semibold).monospacedDigit().foregroundStyle(stil.tinte)
             }
         }

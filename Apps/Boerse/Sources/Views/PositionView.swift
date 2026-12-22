@@ -25,18 +25,14 @@ struct PositionView: View {
                 NavigationLink {
                     PositionAngabenView(position: position, onLeer: { dismiss() })
                 } label: {
-                    HStack {
-                        Text(T("position.more"))
-                            .font(stil.textStark)
-                            .foregroundStyle(stil.tinte)
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(stil.gedaempft)
-                    }
-                    .depotKarte()
+                    DepotZeile(titel: T("position.more"))
                 }
                 .buttonStyle(.plain)
-                Button(T("position.delete"), role: .destructive) { loeschenFragen = true }
-                    .font(stil.text)
+                Button { loeschenFragen = true } label: {
+                    Text(T("position.delete")).font(stil.text).foregroundStyle(stil.minus)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .padding(stil.rand)
         }
@@ -124,7 +120,7 @@ struct PositionView: View {
                     }
                 }
                 ZeitleistenPunkt(letzter: true) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    FlexZeile {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(T("position.history.now"))
                                 .font(stil.text)
@@ -139,7 +135,7 @@ struct PositionView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
-                        Spacer(minLength: 8)
+                        FlexLuecke()
                         Text(T("position.pieces", position.stueck.eingabe))
                             .font(stil.textStark)
                             .monospacedDigit()
@@ -195,7 +191,7 @@ struct PositionView: View {
 
     private func betragsZeile(_ titel: String, _ zusatz: String?, _ wert: String, nachrangig: Bool = false) -> some View {
         VStack(spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            FlexZeile {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(titel)
                         .font(nachrangig ? stil.notiz : stil.text)
@@ -208,7 +204,7 @@ struct PositionView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Spacer(minLength: 12)
+                FlexLuecke()
                 Text(wert)
                     .font(nachrangig ? stil.notiz : stil.textStark)
                     .monospacedDigit()
@@ -256,6 +252,7 @@ struct ZeitleistenPunkt<Inhalt: View>: View {
 /// Ein Schritt der Bestandsentstehung: Datum, „Stück × Kurs“, Stückänderung, Betrag und Gebühr.
 struct BestandsSchrittZeile: View {
     let schritt: Rechner.BestandsSchritt
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     private var links: String {
         let handel = schritt.kurs > 0 ? abs(schritt.aenderung).eingabe + " × " + schritt.kurs.geld : ""
@@ -270,7 +267,7 @@ struct BestandsSchrittZeile: View {
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        FlexZeile {
             VStack(alignment: .leading, spacing: 3) {
                 Text(schritt.datum.local(date: .numeric, time: .omitted))
                     .font(stil.text)
@@ -282,8 +279,8 @@ struct BestandsSchrittZeile: View {
                     .foregroundStyle(stil.gedaempft)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 3) {
+            FlexLuecke()
+            VStack(alignment: schriftgroesse.isAccessibilitySize ? .leading : .trailing, spacing: 3) {
                 Text(T("position.pieces", (schritt.aenderung >= 0 ? "+ " : "− ") + abs(schritt.aenderung).eingabe))
                     .font(stil.textStark)
                     .monospacedDigit()
@@ -315,6 +312,7 @@ struct PositionAngabenView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Buchung.datum, order: .reverse) private var alleBuchungen: [Buchung]
     @State private var korrektur: Buchung?
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
     @State private var kursText = ""
     @State private var nameText = ""
     @State private var terText = ""
@@ -330,12 +328,12 @@ struct PositionAngabenView: View {
                         .font(stil.zahl)
                         .autocorrectionDisabled()
                 }
-                HStack {
+                FlexZeile {
                     Text(T("position.price"))
-                    Spacer()
-                    TextField("0", text: $kursText)
+                    FlexLuecke()
+                    TextField("0", text: $kursText, prompt: blass("0"))
                         .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
+                        .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
                         .font(stil.zahl)
                         .onSubmit(kursUebernehmen)
                 }
@@ -344,20 +342,20 @@ struct PositionAngabenView: View {
                         Text(art.titel).tag(art)
                     }
                 }
-                HStack {
+                FlexZeile {
                     Text(T("position.ter"))
-                    Spacer()
-                    TextField("0,20", text: $terText)
+                    FlexLuecke()
+                    TextField("0,20", text: $terText, prompt: blass("0,20"))
                         .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
+                        .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
                         .font(stil.zahl)
                 }
-                HStack {
+                FlexZeile {
                     Text(T("position.country"))
-                    Spacer()
+                    FlexLuecke()
                     TextField("DE", text: Binding(get: { position.land ?? "" },
-                                                  set: { position.land = $0.isEmpty ? nil : String($0.uppercased().prefix(3)) }))
-                        .multilineTextAlignment(.trailing)
+                                                  set: { position.land = $0.isEmpty ? nil : String($0.uppercased().prefix(3)) }), prompt: blass("DE"))
+                        .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                 }
@@ -368,12 +366,12 @@ struct PositionAngabenView: View {
                         Text(branche.titel).tag(branche.rawValue)
                     }
                 }
-                HStack {
+                FlexZeile {
                     Text(T("position.provider"))
-                    Spacer()
+                    FlexLuecke()
                     TextField("Vanguard", text: Binding(get: { position.anbieter ?? "" },
-                                                        set: { position.anbieter = $0.isEmpty ? nil : $0 }))
-                        .multilineTextAlignment(.trailing)
+                                                        set: { position.anbieter = $0.isEmpty ? nil : $0 }), prompt: blass("Vanguard"))
+                        .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
                         .autocorrectionDisabled()
                 }
                 Button(T("common.save"), action: speichern)
@@ -414,6 +412,9 @@ struct PositionAngabenView: View {
             terText = position.laufendeKostenProzent?.eingabe ?? ""
         }
     }
+
+    /// Platzhalter mit genug Kontrast (der von iOS ist zu hell).
+    private func blass(_ text: String) -> Text { Text(verbatim: text).foregroundStyle(stil.gedaempft) }
 
     private func entferne(_ weg: [Buchung]) {
         if Verbuchung.bleibtBestand(position.isin, ohne: weg, in: context) {
@@ -487,9 +488,10 @@ struct BuchungKorrektur: View {
 /// Eine Buchung in Listen: Art, Datum, Betrag.
 struct BuchungsZeile: View {
     let buchung: Buchung
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        FlexZeile {
             VStack(alignment: .leading, spacing: 2) {
                 Text(buchung.art.titel)
                     .font(stil.textStark)
@@ -500,10 +502,11 @@ struct BuchungsZeile: View {
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
             }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
+            FlexLuecke()
+            VStack(alignment: schriftgroesse.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
                 Text(buchung.art == .kapitalmassnahme && buchung.betrag == 0 ? "–" : buchung.betrag.geld)
                     .font(stil.zahl)
+                    .monospacedDigit()
                     .foregroundStyle(stil.tinte)
                 if buchung.gebuehren > 0 || buchung.steuern + buchung.quellensteuer > 0 {
                     Text(T("booking.fees.taxes", buchung.gebuehren.geld, (buchung.steuern + buchung.quellensteuer).geld))

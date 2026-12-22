@@ -1,40 +1,17 @@
 import SwiftUI
 import PhotoCore
 
-/// Nach dem Fragebogen: was Belego für dieses Land und Ziel zeigt, dazu der Pflicht-Hinweis.
+/// Nach dem Fragebogen: drei Schritte, sonst nichts. Der Steuerhinweis zum Land steht im Bereich „Ich“.
 struct StartplanView: View {
     let answers: OnboardingAnswers
     let onContinue: () -> Void
 
-    private var land: Steuerland { Steuerland(rawValue: answers["land"] ?? "") ?? .de }
-
-    private var steuerZeile: String {
-        switch land {
-        case .de: return T("plan.tax.de")
-        case .at: return T("plan.tax.at")
-        case .ch: return T("plan.tax.ch")
-        }
-    }
-
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Text(T("plan.title"))
-                    .font(stil.titel)
-                    .foregroundStyle(stil.tinte)
-                    .accessibilityAddTraits(.isHeader)
-                MusterBeleg()
-                Text(T("plan.step1"))
-                    .font(stil.abschnitt)
-                    .foregroundStyle(stil.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(steuerZeile)
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(stil.rand)
+        ViewThatFits(in: .vertical) {
+            inhalt(gestreckt: true)
+            ScrollView { inhalt(gestreckt: false) }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 Text(T("disclaimer.first"))
@@ -60,35 +37,73 @@ struct StartplanView: View {
         .grundFlaeche()
     }
 
+    private func inhalt(gestreckt: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("plan.title"))
+                .font(stil.titel)
+                .foregroundStyle(stil.tinte)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 12)
+            ForEach(["plan.a", "plan.b", "plan.c"], id: \.self) { schritt in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T(schritt)).font(Stil.schrift(.sora, .regular, 20, .title3)).foregroundStyle(stil.tinte)
+                    Text(T(schritt + ".sub")).font(stil.text).foregroundStyle(stil.gedaempft)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 20)
+                .frame(maxWidth: .infinity, maxHeight: gestreckt ? 150 : nil, alignment: .leading)
+                .overlay(alignment: .top) { Rectangle().fill(stil.linie).frame(height: stil.linieFein) }
+            }
+        }
+        .padding(stil.rand)
+    }
+
     /// Merker: nach dem Start gleich „Erfassen“ öffnen.
     static let gleichErfassenKey = "depot.gleichErfassen"
 }
 
-/// Stilisierte Abrechnung mit einer markierten Zeile: zeigt ohne Worte, was die App liest (Design-Abnahme D4).
+/// Eine Abrechnung mit vier Beispielzeilen: zeigt, welche Zeile Belego sucht.
 struct MusterBeleg: View {
-    var hoehe: CGFloat = 220
+    /// Auf großen iPhones mehr Luft zwischen den Zeilen.
+    private var luft: CGFloat { max(4, (UIScreen.main.bounds.height - 667) / 14) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 13) {
-            strich(110, stark: true)
-            strich(190)
-            strich(150)
+        VStack(alignment: .leading, spacing: luft) {
+            Text(T("booking.buy")).font(stil.marke).foregroundStyle(stil.tinte).padding(.horizontal, 6)
+            PapierZeile(links: T("field.pieces"), rechts: 10.0.eingabe)
+            PapierZeile(links: T("field.price"), rechts: 296.05.geldImmer)
             PapierZeile(links: T("field.amount"), rechts: 2960.5.geldImmer, markiert: true)
-            strich(170)
-            strich(120)
-            if hoehe > 250 {
-                strich(200)
-                strich(90)
-            }
+            PapierZeile(links: T("field.fees"), rechts: 4.9.geldImmer)
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, minHeight: hoehe, alignment: .topLeading)
+        .padding(.horizontal, 14).padding(.vertical, 18)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(stil.grund, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(stil.linie, lineWidth: 1))
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .accessibilityHidden(true)
     }
+}
 
-    private func strich(_ breite: CGFloat, stark: Bool = false) -> some View {
-        Capsule().fill(stark ? stil.gedaempft.opacity(0.5) : stil.linie).frame(width: breite, height: stark ? 10 : 7)
+/// Noch kein Beleg: das Depot als leeres Formular mit gestricheltem Band und drei freien Zeilen.
+struct LeeresDepot: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("depot.value.title")).font(stil.marke).foregroundStyle(stil.tinte)
+            Text(verbatim: "–").font(stil.gesamtwert).foregroundStyle(stil.gedaempft).padding(.top, 4)
+            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                .stroke(stil.gedaempft, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                .frame(height: 16).padding(.top, 24).padding(.bottom, 14)
+            ForEach([150, 190, 120] as [CGFloat], id: \.self) { breite in
+                HStack(spacing: 12) {
+                    Capsule().fill(stil.linie).frame(width: 3, height: 32)
+                    Capsule().fill(stil.linie).frame(width: breite, height: 8)
+                    Spacer(minLength: 8)
+                    Capsule().fill(stil.linie).frame(width: 56, height: 8)
+                }
+                .padding(.vertical, 10)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityHidden(true)
     }
 }

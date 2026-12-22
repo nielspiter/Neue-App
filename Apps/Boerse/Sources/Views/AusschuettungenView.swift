@@ -72,7 +72,7 @@ struct AusschuettungenView: View {
                             }
                         }
                     }
-                    Text(T("payouts.footnote"))
+                    Text((daten.letzte.map { T("payouts.asof", $0.local(date: .numeric, time: .omitted)) + ". " } ?? "") + T("payouts.footnote"))
                         .font(stil.notiz)
                         .foregroundStyle(stil.gedaempft)
                         .fixedSize(horizontal: false, vertical: true)
@@ -92,14 +92,14 @@ struct AusschuettungenView: View {
     }
 
     private var jahresWahl: some View {
-        HStack(spacing: 18) {
-            Button { jahr -= 1 } label: { Image(systemName: "chevron.left") }
+        HStack(spacing: 4) {
+            Button { jahr -= 1 } label: { pfeil("chevron.left").padding(.leading, -12) }
                 .accessibilityLabel(T("payouts.year.prev"))
             Text(String(jahr))
                 .font(stil.abschnitt)
                 .monospacedDigit()
                 .foregroundStyle(stil.tinte)
-            Button { jahr += 1 } label: { Image(systemName: "chevron.right") }
+            Button { jahr += 1 } label: { pfeil("chevron.right") }
                 .accessibilityLabel(T("payouts.year.next"))
                 .disabled(jahr >= Calendar.current.component(.year, from: .now))
             Spacer()
@@ -108,53 +108,45 @@ struct AusschuettungenView: View {
         .foregroundStyle(stil.akzent)
     }
 
-    private var anordnung: AnyLayout {
-        schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-                                           : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: 12))
+    private func pfeil(_ name: String) -> some View {
+        Image(systemName: name).font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 44).contentShape(Rectangle())
     }
 
-    /// Netto erhalten groß, rechts die einbehaltene Steuer, darunter brutto, Anzahl und Stand.
+    /// Netto erhalten groß, darunter höchstens eine Zeile (sehr große Schrift: zwei); rechts die Steuer, wenn eine einbehalten wurde.
     private func kopf(_ daten: Rechner.AusschuettungsJahr) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            anordnung {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(daten.netto.geld)
-                        .font(stil.gesamtwert)
-                        .monospacedDigit()
-                        .foregroundStyle(stil.tinte)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Text(T("payouts.net.title"))
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.gedaempft)
-                }
-                if !schriftgroesse.isAccessibilitySize { Spacer(minLength: 8) }
-                if daten.steuer > 0 {
-                    VStack(alignment: schriftgroesse.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                        Text(daten.steuer.geld)
-                            .font(stil.zahl)
-                            .monospacedDigit()
-                            .foregroundStyle(stil.tinte)
-                        Text(T("payouts.tax"))
-                            .font(stil.notiz)
-                            .foregroundStyle(stil.gedaempft)
-                    }
+        let gross = schriftgroesse.isAccessibilitySize
+        let anzahl = daten.anzahl == 1 ? T("payouts.count.one") : T("payouts.count", String(daten.anzahl))
+        // Brutto nur, wenn es sich vom Netto unterscheidet.
+        let brutto = abs(daten.brutto - daten.netto) > 0.004 ? T("payouts.gross", daten.brutto.geld) : nil
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(daten.netto.geld)
+                .font(stil.gesamtwert)
+                .monospacedDigit()
+                .foregroundStyle(stil.tinte)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Group {
+                if daten.anzahl == 0 {
+                    Text(T("payouts.none"))
+                } else if gross {
+                    Text(T("payouts.net.low"))
+                    Text(anzahl)
+                } else {
+                    Text(T("payouts.net.low") + " · " + anzahl)
                 }
             }
-            if daten.anzahl > 0, let letzte = daten.letzte {
-                Text(daten.anzahl == 1
-                     ? T("payouts.summary.one", daten.brutto.geld, letzte.local(date: .numeric, time: .omitted))
-                     : T("payouts.summary", daten.brutto.geld, String(daten.anzahl), letzte.local(date: .numeric, time: .omitted)))
-                    .font(stil.notiz)
-                    .monospacedDigit()
-                    .foregroundStyle(stil.gedaempft)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text(T("payouts.none"))
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
+            .fixedSize(horizontal: false, vertical: true)
+            if let brutto, daten.anzahl > 0 {
+                FlexZeile {
+                    Text(brutto)
+                    FlexLuecke()
+                    if daten.steuer > 0 { Text(T("payouts.tax") + " " + daten.steuer.geld) }
+                }
             }
         }
+        .font(stil.notiz)
+        .monospacedDigit()
+        .foregroundStyle(stil.gedaempft)
         .accessibilityElement(children: .combine)
     }
 
@@ -171,7 +163,7 @@ struct AusschuettungenView: View {
                         .foregroundStyle(stil.gedaempft)
                         .lineLimit(1)
                         .fixedSize()
-                        .frame(minWidth: 40, alignment: .leading)
+                        .frame(minWidth: 44, alignment: .leading)
                         .padding(.top, 3)
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(Array(liste.enumerated()), id: \.offset) { eintrag in
@@ -231,6 +223,7 @@ struct JahresSaeulen: View {
 
     var body: some View {
         let groesster = max(werte.max() ?? 0, moeglich.max() ?? 0)
+        let hoechster = groesster > 0 ? werte.firstIndex(of: groesster) : nil
         HStack(alignment: .bottom, spacing: 6) {
             ForEach(0..<12, id: \.self) { index in
                 let wert = index < werte.count ? werte[index] : 0
@@ -249,6 +242,16 @@ struct JahresSaeulen: View {
                         }
                     }
                     .frame(height: Self.voll, alignment: .bottom)
+                    // Der höchste Monat nennt seinen Betrag, daran lassen sich die anderen ablesen.
+                    .overlay(alignment: .top) {
+                        if index == hoechster {
+                            Text(groesster.geldGanz).font(Stil.schrift(.figtree, .medium, 12, .caption)).monospacedDigit()
+                                .foregroundStyle(stil.tinte).lineLimit(1).fixedSize()
+                                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                                // An den Rändern nach innen, damit nichts aus dem Bild läuft.
+                                .offset(x: index < 1 ? 14 : index > 10 ? -14 : 0, y: -20)
+                        }
+                    }
                     Text(index < namen.count ? namen[index] : "").font(stil.notiz).foregroundStyle(stil.gedaempft).lineLimit(1).fixedSize()
                         // Zwölf Buchstaben nebeneinander: größer passt nicht, die Liste darunter wächst voll mit.
                         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -256,6 +259,7 @@ struct JahresSaeulen: View {
                 .frame(maxWidth: .infinity)
             }
         }
+        .padding(.top, 22)
         // Die Liste und die Zeile der Annahmen darunter nennen jeden Monat mit Betrag; hier zählt nur das Bild.
         .accessibilityHidden(true)
     }

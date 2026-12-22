@@ -193,6 +193,7 @@ struct Bezahlseite: View {
                 Text(tarif.titel).font(s.textStark).foregroundStyle(s.tinte)
                 if tarif.testTage > 0 {
                     Text(T("pay.trial.note", tarif.testTage)).font(s.klein).foregroundStyle(s.akzent)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if tarif.guenstiger {
                     Text(T("pay.cheaper")).font(s.klein).foregroundStyle(s.leise)
@@ -230,28 +231,42 @@ struct Bezahlseite: View {
     /// Gratis gegen Plus, ohne Symbole.
     private var vorteile: some View {
         let gross = schriftgroesse.isAccessibilitySize
-        return VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Spacer()
-                Text(T("pay.col.free")).frame(width: gross ? 110 : 56)
-                Text(verbatim: "Plus").foregroundStyle(s.akzent).frame(width: gross ? 80 : 56)
+        return VStack(alignment: .leading, spacing: 0) {
+            if !gross {
+                HStack(spacing: 12) {
+                    Spacer()
+                    Text(T("pay.col.free")).frame(width: 56)
+                    Text(verbatim: "Plus").foregroundStyle(s.akzent).frame(width: 56)
+                }
+                .font(s.klein)
+                .foregroundStyle(s.leise)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.bottom, 6)
             }
-            .font(s.klein)
-            .foregroundStyle(s.leise)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .padding(.bottom, 6)
             ForEach(core.paywall.benefits) { b in
                 Rectangle().fill(s.linie).frame(height: 1)
-                HStack(spacing: 12) {
-                    Text(b.text).font(s.text).foregroundStyle(s.tinte).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Text(b.freeValue ?? "–").foregroundStyle(s.leise).frame(width: gross ? 70 : 56)
-                    Text(b.premiumValue ?? "✓").foregroundStyle(s.akzent).frame(width: gross ? 70 : 56)
+                if gross {
+                    // Große Schrift: volle Breite für den Text, sonst brechen lange Wörter mitten durch.
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(b.text).font(s.text).foregroundStyle(s.tinte).fixedSize(horizontal: false, vertical: true)
+                        Text(T("pay.col.free") + " " + (b.freeValue ?? "–")).foregroundStyle(s.leise)
+                        Text(verbatim: "Plus " + (b.premiumValue ?? "✓")).foregroundStyle(s.akzent)
+                    }
+                    .font(s.textStark)
+                    .padding(.vertical, 14)
+                    .accessibilityElement(children: .combine)
+                } else {
+                    HStack(spacing: 12) {
+                        Text(b.text).font(s.text).foregroundStyle(s.tinte).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Text(b.freeValue ?? "–").foregroundStyle(s.leise).frame(width: 56)
+                        Text(b.premiumValue ?? "✓").foregroundStyle(s.akzent).frame(width: 56)
+                    }
+                    .font(s.textStark.monospacedDigit())
+                    .padding(.vertical, 11)
+                    .accessibilityElement(children: .combine)
                 }
-                .font(s.textStark)
-                .padding(.vertical, 11)
-                .accessibilityElement(children: .combine)
             }
         }
     }

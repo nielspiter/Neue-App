@@ -16,9 +16,16 @@ struct KassenStil {
     )
 }
 
-/// Erste Seite: das Papier mit der markierten Zeile, das Markenzeichen von Belego.
+/// Erste Seite: eine Abrechnung mit vier echten Beispielzeilen, die gesuchte in der Marke. Darunter, wie sie sich rechnet. Das Markenzeichen von Belego.
 struct WillkommensBild: View {
-    var body: some View { MusterBeleg(hoehe: 300) }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            MusterBeleg()
+            Text(T("field.amount") + " = " + T("field.pieces") + " × " + T("field.price"))
+                .font(KassenStil.app.textStark).foregroundStyle(stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
 }
 
 /// Bezahlseite: nur die markierte Zeile.

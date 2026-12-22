@@ -520,19 +520,48 @@ enum Rechner {
 
     // MARK: Buchen
 
-    /// Buchungen in zeitlicher Reihenfolge nach Kalendertag. Am selben Tag zählt der Kauf vor der Kapitalmaßnahme und dem Verkauf,
-    /// denn Belege nennen meist nur das Datum. Nur wenn an einem Tag alle Uhrzeiten ausdrücklich gesetzt sind, zählen diese.
+    /// Buchungen in zeitlicher Reihenfolge nach Kalendertag, je Tag Wertpapier für Wertpapier. Am selben Tag zählt der Kauf vor der
+    /// Kapitalmaßnahme und dem Verkauf, denn Belege nennen meist nur das Datum. Uhrzeiten zählen, sobald alle Käufe und Verkäufe
+    /// dieses einen Wertpapiers an dem Tag eine haben; Ausschüttungen und andere Papiere spielen dafür keine Rolle.
     static func zeitlich(_ buchungen: [BuchungsDaten], calendar: Calendar = .current) -> [BuchungsDaten] {
         func rang(_ art: BuchungsArt) -> Int { art == .kauf ? 0 : art == .kapitalmassnahme ? 1 : 2 }
+        typealias Eintrag = EnumeratedSequence<[BuchungsDaten]>.Element
         let tage = Dictionary(grouping: Array(buchungen.enumerated())) { calendar.startOfDay(for: $0.element.datum) }
         return tage.keys.sorted().flatMap { tag -> [BuchungsDaten] in
-            let liste = tage[tag] ?? []
-            let nachUhrzeit = liste.allSatisfy { $0.element.mitUhrzeit }
-            return liste.sorted { a, b in
-                if nachUhrzeit, a.element.datum != b.element.datum { return a.element.datum < b.element.datum }
-                return (rang(a.element.art), a.offset) < (rang(b.element.art), b.offset)
-            }.map { $0.element }
+            let papiere = Dictionary(grouping: tage[tag] ?? []) { $0.element.isin.uppercased() }
+            return papiere.keys.sorted().flatMap { isin -> [BuchungsDaten] in
+                let liste: [Eintrag] = papiere[isin] ?? []
+                let bewegt = liste.filter { $0.element.art.bewegtStuecke }
+                let nachUhrzeit = bewegt.allSatisfy { $0.element.mitUhrzeit }
+                let sortiert = bewegt.sorted { a, b in
+                    if nachUhrzeit, a.element.datum != b.element.datum { return a.element.datum < b.element.datum }
+                    return (rang(a.element.art), a.offset) < (rang(b.element.art), b.offset)
+                }
+                return (sortiert + liste.filter { !$0.element.art.bewegtStuecke }).map { $0.element }
+            }
         }
+    }
+
+    /// Kauf und Verkauf desselben Wertpapiers an einem Tag, an dem schon Bestand da war, ohne Uhrzeiten: Die Reihenfolge ändert das
+    /// Ergebnis, die App muss fragen. Ohne früheren Bestand kann nur der Kauf zuerst gewesen sein.
+    struct OffeneReihenfolge: Equatable, Identifiable {
+        let isin: String
+        let tag: Date
+        var id: String { isin + String(tag.timeIntervalSince1970) }
+    }
+
+    static func offeneReihenfolgen(_ buchungen: [BuchungsDaten], calendar: Calendar = .current) -> [OffeneReihenfolge] {
+        var ergebnis: [OffeneReihenfolge] = []
+        for (isin, liste) in Dictionary(grouping: buchungen.filter { $0.art.bewegtStuecke && !$0.isin.isEmpty }, by: { $0.isin.uppercased() }) {
+            for (tag, amTag) in Dictionary(grouping: liste, by: { calendar.startOfDay(for: $0.datum) }) {
+                guard amTag.contains(where: { $0.art == .kauf }), amTag.contains(where: { $0.art == .verkauf }),
+                      !amTag.allSatisfy({ $0.mitUhrzeit }),
+                      let vorher = position(aus: liste.filter { calendar.startOfDay(for: $0.datum) < tag }, isin: isin, name: "", art: .aktie),
+                      vorher.stueck > 0.000_001 else { continue }
+                ergebnis.append(OffeneReihenfolge(isin: isin, tag: tag))
+            }
+        }
+        return ergebnis.sorted { ($0.tag, $0.isin) < ($1.tag, $1.isin) }
     }
 
     /// Bestand eines Wertpapiers allein aus seinen Buchungen, zeitlich nachgespielt. Die Reihenfolge des Erfassens spielt keine Rolle.
