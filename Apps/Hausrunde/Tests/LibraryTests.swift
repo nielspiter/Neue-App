@@ -67,7 +67,7 @@ final class LibraryTests: XCTestCase {
         let shape = DemoData.loop(center: (47.99, 7.86), meters: 7400, wobble: 0.22, seed: 1)
         let best = DemoData.timed(shape, secPerKm: 310.3)
         let last = DemoData.timed(shape, secPerKm: 312, perKm: [1.02, 0.97, 0.99, 1.0, 1.04, 1.07, 0.98, 1.0])
-        let kinds = RouteBook.compareSplits(today: last, best: best, every: 1000).map { RouteVerdict.of($0.best.map { b in $0.today - b }) }
+        let kinds = RouteBook.compareSplits(today: last, best: best, every: 1000).map { split in RouteVerdict.of(split.best.map { split.today - $0 }) }
         XCTAssertTrue(kinds.contains(.faster))
         XCTAssertTrue(kinds.contains(.slower))
         XCTAssertTrue(kinds.contains(.even))
