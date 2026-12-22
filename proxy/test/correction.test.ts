@@ -41,15 +41,28 @@ test("correction: Rezept hat den Nachschritt", () => {
 test("correction: Position der Antwort auf dem Blatt (mark) im Schema und bereinigt", () => {
   const task = (recipe.schema as any).properties.tasks.items;
   assert.ok(task.required.includes("mark"));
-  assert.deepEqual(task.properties.mark.required, ["page", "x", "y"]);
+  assert.deepEqual(task.properties.mark.required, ["page", "x", "x_end", "y"]);
+  assert.equal(task.properties.mark.additionalProperties, false);
   const out = finalizeCorrection({
     work_type: "closed", points_printed: false,
     tasks: [
-      { verdict: "correct", points_awarded: 1, points_max: 1, mark: { page: 1, x: 0.25, y: 0.3 } },
-      { verdict: "wrong", points_awarded: 0, points_max: 1, mark: { page: 2, x: 1.4, y: 0.3 } },
+      { verdict: "correct", points_awarded: 1, points_max: 1, mark: { page: 1, x: 0.25, x_end: 0.4, y: 0.3 } },
+      { verdict: "wrong", points_awarded: 0, points_max: 1, mark: { page: 2, x: 1.4, x_end: 1.5, y: 0.3 } },
       { verdict: "wrong", points_awarded: 0, points_max: 1 },
     ],
   }) as any;
-  assert.deepEqual(out.tasks.map((t: any) => t.mark), [{ page: 1, x: 0.25, y: 0.3 }, { page: 0, x: 0, y: 0 }, { page: 0, x: 0, y: 0 }]);
-  assert.deepEqual(cleanMark({ page: 0, x: 0.5, y: 0.5 }), { page: 0, x: 0, y: 0 });
+  assert.deepEqual(out.tasks.map((t: any) => t.mark), [
+    { page: 1, x: 0.25, x_end: 0.4, y: 0.3 }, { page: 0, x: 0, x_end: 0, y: 0 }, { page: 0, x: 0, x_end: 0, y: 0 },
+  ]);
+  assert.deepEqual(cleanMark({ page: 0, x: 0.5, y: 0.5 }), { page: 0, x: 0, x_end: 0, y: 0 });
+});
+
+test("correction: rechter Rand x_end tolerant (fehlt, ungültig oder links von x → gleich x)", () => {
+  assert.deepEqual(cleanMark({ page: 1, x: 0.3, y: 0.5 }), { page: 1, x: 0.3, x_end: 0.3, y: 0.5 });
+  assert.deepEqual(cleanMark({ page: 1, x: 0.3, x_end: "0.6", y: 0.5 }), { page: 1, x: 0.3, x_end: 0.3, y: 0.5 });
+  assert.deepEqual(cleanMark({ page: 1, x: 0.3, x_end: 1.2, y: 0.5 }), { page: 1, x: 0.3, x_end: 0.3, y: 0.5 });
+  assert.deepEqual(cleanMark({ page: 1, x: 0.3, x_end: 0.1, y: 0.5 }), { page: 1, x: 0.3, x_end: 0.3, y: 0.5 });
+  assert.deepEqual(cleanMark({ page: 1, x: 0.3, x_end: Number.NaN, y: 0.5 }), { page: 1, x: 0.3, x_end: 0.3, y: 0.5 });
+  assert.deepEqual(cleanMark({ page: 2, x: 0.2, x_end: 0.6, y: 0.5 }), { page: 2, x: 0.2, x_end: 0.6, y: 0.5 });
+  assert.ok(recipe.system("de").includes("x_end"));
 });

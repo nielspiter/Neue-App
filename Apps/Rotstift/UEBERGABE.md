@@ -7,6 +7,20 @@
 - „Frag nach“ in der Mappe aus (FolderAsk.enabled = false), Entscheidung Datenblatt in FUER_NIELS_AM_ENDE.md.
 - Lauf 2 (Commit „Prüfung Lauf 2“): Akzent Koralle, Zeichen auf dem Foto (Proxy-Feld `mark`, Proxy muss neu veröffentlicht und nach hebc7k), große Schrift, Alert beim Schließen, Tests. CI 50980276144. Nächste Schritte: Kompilierfehler beheben, Bildschirmfotos (neu: 4p, 4q, 5e), frischer Nachprüfer (Funktion + Design-Noten, Ziel ≥ 9), Ergebnis nachpruefung/Rotstift.md, TestFlight.
 
+## Prüfrunde 22.12., Lauf 4
+- Geändert: D9-Rest (Stern-Farbe Graphit statt Bernstein; PDF-Bogen Haken richtig/teilweise Graphit, Kreuz und „?“ Koralle).
+  D7: Proxy-Feld `mark.x_end` (rechter Rand der Antwort, Pflicht im strengen Schema, tolerant gelesen, fehlt → = x),
+  App `TaskMark.xEnd`; Zeichen-Spalte rechts von max(x_end) + 8 pt, ohne Platz am äußeren rechten Rand, kein Zeichen
+  fällt weg (in den Ausschnitt geklemmt), alle Paare ≥ 20 pt senkrecht. Demo-JSONs mit x_end.
+  Leseprüfung zeigt die Seite der offenen Aufgabe; Blatt-Höhe je angezeigter Seite. Ehrliche Texte (`close.body` ohne
+  Zähler-Aussage, `ask.none.unsaved` vor dem Speichern), Einzahl-Schlüssel `.one` (ask.left, result.practice.title,
+  text.count), 8 Sprachen. Datenblatt: `services` aufgenommen, DataSheetTests mit consentService wie im Betrieb,
+  neuer Test „ohne Zustimmung keine Anfrage“. ResultDraft sucht die gespeicherte Arbeit über die Kennung
+  (Speichern → Löschen → Speichern ergibt genau 1 Arbeit, Test).
+- Offen: Proxy neu veröffentlichen (x_end; ohne Neuveröffentlichung gilt x_end = x). `FolderAsk.perWork` bleibt 3
+  (Kern-Wert `ScanLimits.reanalyses` ist `internal`). P5b Kamera-Bildschirmfoto mit 3 Fotos: nur per UI-Test
+  (Auslöser 3× tippen), Rotstift hat kein UI-Test-Ziel → nicht gemacht. CI nicht angestoßen, Swift ungeprüft.
+
 ## Teil 2 (Konto 2, besitzer seit 20.12.), Stand 2026-12-20 ca. 14:45 Wien
 - Auftrag Inhaber 20.12.: Zugang 2 übernimmt alle Apps. besitzer in projekte/hausaufgaben.json umgestellt.
 - TestFlight: Steuerung hat Lauf 50629194011 (Zweigstand 17494682) gestartet, weil alle alten Builds abgelaufen waren. Ergebnis prüfen.

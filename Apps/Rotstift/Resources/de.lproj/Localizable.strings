@@ -72,6 +72,7 @@
 "result.strengths" = "Kann schon gut";
 "result.focus" = "Üben wir noch";
 "result.practice.title" = "%d Übungsaufgaben warten";
+"result.practice.title.one" = "1 Übungsaufgabe wartet";
 "result.practice.body" = "Passend zu den Fehlern, mit Tipp und Lösung.";
 "result.disclaimer" = "Vorschlag der KI, ohne Gewähr. Es gilt die Bewertung der Lehrkraft.";
 "result.save" = "Speichern und nachbereiten";
@@ -299,6 +300,7 @@
 "scan.key.hint" = "Die vierte Seite der Arbeit oder, wenn du sie hast, die Lösungen aus dem Buch oder von der Lehrkraft. Ein Lösungsblatt nimmt Margino als Maßstab.";
 "text.title" = "Text und Sprache";
 "text.count" = "%d Fehler";
+"text.count.one" = "1 Fehler";
 "text.limit" = "Bei Handschrift kann die KI einzelne Fehler übersehen, weil sie beim Lesen glättet. Lies den Text am besten noch einmal selbst.";
 "text.marked" = "Fehler im Text";
 "text.mostly" = "Am häufigsten: %@ (%d×)";
@@ -339,7 +341,9 @@
 "ask.placeholder" = "z. B. Warum ist Aufgabe 3 falsch?";
 "ask.send" = "Frage senden";
 "ask.left" = "Noch %d Rückfragen zu dieser Arbeit";
+"ask.left.one" = "Noch 1 Rückfrage zu dieser Arbeit";
 "ask.none" = "Zu dieser Arbeit sind alle 3 Rückfragen gestellt. Deine Entscheidungen und Punkte bleiben gespeichert. Eine weitere Frage geht nur mit einem neuen Foto, das zählt als neue Korrektur.";
+"ask.none.unsaved" = "Zu dieser Arbeit sind alle 3 Rückfragen gestellt. Eine weitere Frage geht nur mit einem neuen Foto, das zählt als neue Korrektur.";
 "ask.suggest.why" = "Warum ist Aufgabe %@ falsch?";
 "ask.suggest.rule" = "Erklär mir die Regel bei „%@“";
 "ask.suggest.simpler" = "Erklär es einfacher, für ein Kind";
@@ -444,7 +448,7 @@
 "result.score.open" = "%d noch offen";
 "source.page" = "Seite %d von %d";
 "close.title" = "Arbeit speichern?";
-"close.body" = "Diese Korrektur ist schon gezählt. Ohne Speichern sind Ergebnis und deine Entscheidungen weg.";
+"close.body" = "Ohne Speichern sind Ergebnis und deine Entscheidungen weg.";
 "close.body.demo" = "Beispiel-Ergebnis. Ohne Speichern sind dieses Ergebnis und deine Entscheidungen weg.";
 "close.save" = "Speichern";
 "close.discard" = "Verwerfen";

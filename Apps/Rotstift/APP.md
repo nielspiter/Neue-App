@@ -55,13 +55,15 @@ Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
 | `user_question` | nur, wenn der Nutzer im Ergebnis „Frag nach“ nutzt (höchstens 280 Zeichen, dieselben Fotos erneut) | Antwort auf die Rückfrage |
 | `role` | Rolle aus dem Fragebogen (Lehrkraft, Nachhilfe, Eltern) | Ton und Strenge |
 | `level` | Schulstufe aus dem Fragebogen (Grundschule, Sek. I, Oberstufe) | richtige Erwartung an Lösungen |
+| `services` | Kennung des KI-Dienstes, dem der Nutzer zugestimmt hat (z. B. `openai`), vom Kern beigelegt; kein Personenbezug | der Vermittler sendet nur an diesen Dienst |
 
 Belegt am gebauten Stand: `Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht sie Feld für Feld mit dieser Liste.
 
 Nicht gesendet: Name, Adresse, Absender-Angaben für Briefe und PDFs, frühere Ergebnisse, Fotos aus dem Verlauf,
-Kaufdaten. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am gebauten Stand, dass vor der Zustimmung
-und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen und dass der Vermittler keine Fotos
-in Fehlerprotokolle schreibt.
+Kaufdaten. Ohne Zustimmung geht keine Anfrage hinaus: `Tests/DataSheetTests.swift`
+(`testNoRequestWithoutConsent`) baut den Client wie im Betrieb (mit dem zugestimmten Dienst wie `CoreServices`) und
+prüft, dass ohne Zustimmung nichts abgefangen wird. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am
+gebauten Stand, dass die Fotos keine Ortsangaben tragen und dass der Vermittler keine Fotos in Fehlerprotokolle schreibt.
 
 ## Wünsche an den Kern
 - Keine zwingenden. Schön wäre: Seiten in der Kamera nachträglich umsortieren oder löschen können.

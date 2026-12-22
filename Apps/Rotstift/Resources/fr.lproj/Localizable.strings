@@ -72,6 +72,7 @@
 "result.strengths" = "Déjà acquis";
 "result.focus" = "À travailler";
 "result.practice.title" = "%d exercices vous attendent";
+"result.practice.title.one" = "1 exercice vous attend";
 "result.practice.body" = "Adaptés aux erreurs, avec indice et solution.";
 "result.disclaimer" = "Proposition de l'IA, sans garantie. Seule l'évaluation de l'enseignant fait foi.";
 "result.save" = "Enregistrer et revoir";
@@ -299,6 +300,7 @@
 "scan.key.hint" = "La quatrième page du devoir ou, si vous l'avez, les solutions du manuel ou de l'enseignant. Margino prend un corrigé comme référence.";
 "text.title" = "Texte et langue";
 "text.count" = "%d erreurs";
+"text.count.one" = "1 erreur";
 "text.limit" = "Avec l'écriture manuscrite, l'IA peut manquer certaines erreurs, car elle lisse en lisant. Relisez de préférence le texte vous-même.";
 "text.marked" = "Erreurs dans le texte";
 "text.mostly" = "Le plus souvent : %@ (%d×)";
@@ -339,7 +341,9 @@
 "ask.placeholder" = "p. ex. Pourquoi l'exercice 3 est-il faux ?";
 "ask.send" = "Envoyer la question";
 "ask.left" = "Encore %d questions possibles sur ce devoir";
+"ask.left.one" = "Encore 1 question possible sur ce devoir";
 "ask.none" = "Les 3 questions de suivi de ce devoir ont été posées. Vos décisions et vos points restent enregistrés. Une autre question nécessite une nouvelle photo, qui compte comme une nouvelle correction.";
+"ask.none.unsaved" = "Les 3 questions de suivi de ce devoir ont été posées. Une autre question nécessite une nouvelle photo, qui compte comme une nouvelle correction.";
 "ask.suggest.why" = "Pourquoi l'exercice %@ est-il faux ?";
 "ask.suggest.rule" = "Explique-moi la règle pour « %@ »";
 "ask.suggest.simpler" = "Explique-le plus simplement, pour un enfant";
@@ -444,7 +448,7 @@
 "result.score.open" = "%d encore à vérifier";
 "source.page" = "Page %d sur %d";
 "close.title" = "Enregistrer ce devoir ?";
-"close.body" = "Cette correction est déjà comptée. Sans enregistrer, le résultat et vos décisions sont perdus.";
+"close.body" = "Sans enregistrer, le résultat et vos décisions sont perdus.";
 "close.body.demo" = "Résultat d'exemple. Sans enregistrer, ce résultat et vos décisions sont perdus.";
 "close.save" = "Enregistrer";
 "close.discard" = "Supprimer";

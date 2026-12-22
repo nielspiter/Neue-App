@@ -72,6 +72,7 @@
 "result.strengths" = "Kan al goed";
 "result.focus" = "Nog oefenen";
 "result.practice.title" = "%d oefenopdrachten wachten";
+"result.practice.title.one" = "1 oefenopdracht wacht";
 "result.practice.body" = "Passend bij de fouten, met tip en oplossing.";
 "result.disclaimer" = "Voorstel van de AI, zonder garantie. De beoordeling van de leerkracht geldt.";
 "result.save" = "Opslaan en nabespreken";
@@ -299,6 +300,7 @@
 "scan.key.hint" = "De vierde pagina van het werk of, als je ze hebt, de antwoorden uit het boek of van de leerkracht. Een antwoordblad gebruikt Margino als maatstaf.";
 "text.title" = "Tekst en taal";
 "text.count" = "%d fouten";
+"text.count.one" = "1 fout";
 "text.limit" = "Bij handschrift kan de AI losse fouten missen, omdat hij bij het lezen gladstrijkt. Lees de tekst het best nog één keer zelf.";
 "text.marked" = "Fouten in de tekst";
 "text.mostly" = "Het vaakst: %@ (%d×)";
@@ -339,7 +341,9 @@
 "ask.placeholder" = "bijv. Waarom is opdracht 3 fout?";
 "ask.send" = "Vraag versturen";
 "ask.left" = "Nog %d vragen over dit werk";
+"ask.left.one" = "Nog 1 vraag over dit werk";
 "ask.none" = "Alle 3 de vragen over dit werk zijn gesteld. Je beslissingen en punten blijven bewaard. Nog een vraag kan alleen met een nieuwe foto, en die telt als nieuwe correctie.";
+"ask.none.unsaved" = "Alle 3 de vragen over dit werk zijn gesteld. Nog een vraag kan alleen met een nieuwe foto, en die telt als nieuwe correctie.";
 "ask.suggest.why" = "Waarom is opdracht %@ fout?";
 "ask.suggest.rule" = "Leg me de regel bij “%@” uit";
 "ask.suggest.simpler" = "Leg het eenvoudiger uit, voor een kind";
@@ -444,7 +448,7 @@
 "result.score.open" = "%d nog open";
 "source.page" = "Pagina %d van %d";
 "close.title" = "Dit werk bewaren?";
-"close.body" = "Deze correctie is al geteld. Zonder bewaren zijn het resultaat en je beslissingen weg.";
+"close.body" = "Zonder bewaren zijn het resultaat en je beslissingen weg.";
 "close.body.demo" = "Voorbeeldresultaat. Zonder bewaren zijn dit resultaat en je beslissingen weg.";
 "close.save" = "Bewaren";
 "close.discard" = "Weggooien";

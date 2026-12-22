@@ -261,7 +261,7 @@ struct CorrectionResultView: View {
                         HStack(spacing: 12) {
                             Image(systemName: "pencil.and.list.clipboard").font(.title2).foregroundStyle(theme.accentSecondary)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(T("result.practice.title", analysis.practice.count)).font(theme.font(.headline, weight: .semibold))
+                                Text(analysis.practice.count == 1 ? T("result.practice.title.one") : T("result.practice.title", analysis.practice.count)).font(theme.font(.headline, weight: .semibold))
                                 Text(T("result.practice.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                             }
                         }
@@ -269,7 +269,7 @@ struct CorrectionResultView: View {
                 }
 
                 if !isDemo {
-                    AskCard(asksLeft: asksLeft, suggestions: askSuggestions, onAsk: onAsk).id("ask")
+                    AskCard(asksLeft: asksLeft, suggestions: askSuggestions, onAsk: onAsk, isSaved: saved != nil).id("ask")
                 }
 
                 if !analysis.note.isEmpty {
@@ -503,7 +503,7 @@ struct CorrectionResultView: View {
 
     private func starColor(_ task: TaskResult) -> Color {
         if task.excluded || task.needsCheck { return Color.secondary.opacity(0.55) }
-        return task.verdict == .unanswered || task.verdict == .wrong ? Color.secondary.opacity(0.4) : Color(hex: 0xE0A400)
+        return task.verdict == .unanswered || task.verdict == .wrong ? Color.secondary.opacity(0.4) : Color.verdictRight
     }
 
     private var saveBar: some View {

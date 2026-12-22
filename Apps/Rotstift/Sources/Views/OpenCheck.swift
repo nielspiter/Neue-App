@@ -7,7 +7,7 @@ import PhotoCore
 struct OpenCheckCard: View {
     @Environment(\.theme) private var theme
     @Binding var task: TaskResult
-    /// Alle Seiten; die Vorschau zeigt die erste, der Vergleich alle.
+    /// Alle Seiten; die Vorschau zeigt die Seite, auf der die offene Antwort steht (sonst die erste), der Vergleich alle.
     let images: [UIImage]
     let remaining: Int
     var onChange: () -> Void
@@ -16,6 +16,18 @@ struct OpenCheckCard: View {
     /// Was unsicher ist, groß und genau einmal („124 oder 144?“); ohne Hinweis die gelesene Antwort.
     private var readingLine: String {
         task.readingNote.isEmpty ? T("open.read", task.studentAnswer.isEmpty ? "–" : task.studentAnswer) : task.readingNote
+    }
+
+    /// Index der Seite für die kleine Vorschau: die Seite aus `mark.page` der offenen Aufgabe, wenn es sie gibt;
+    /// ohne gültige Position (oder Seite fehlt) die erste.
+    static func previewIndex(for task: TaskResult, pageCount: Int) -> Int {
+        guard let mark = task.mark, mark.isValid, mark.pageIndex >= 0, mark.pageIndex < pageCount else { return 0 }
+        return mark.pageIndex
+    }
+
+    private var previewImage: UIImage? {
+        let index = OpenCheckCard.previewIndex(for: task, pageCount: images.count)
+        return images.indices.contains(index) ? images[index] : images.first
     }
 
     var body: some View {
@@ -32,8 +44,8 @@ struct OpenCheckCard: View {
                         Color.clear
                             .frame(width: 54, height: 72)
                             .overlay(alignment: .top) {
-                                if let first = images.first {
-                                    Image(uiImage: first).resizable().scaledToFill()
+                                if let preview = previewImage {
+                                    Image(uiImage: preview).resizable().scaledToFill()
                                 }
                             }
                             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -108,13 +120,29 @@ struct SheetPhotoStrip: View {
     var onMarkTap: (Int) -> Void = { _ in }
     let onTap: () -> Void
     @State private var width: CGFloat = 0
+    /// Angezeigte Seite (0 = erste); Höhe und Seitenverhältnis gelten je Seite.
+    @State private var selection = 0
 
-    /// Gezeigte Höhe: ohne `minHeight` fest, sonst bis knapp unter das tiefste Zeichen (ohne Zeichen `minHeight`).
+    /// Gezeigte Höhe der angezeigten Seite.
     private var shownHeight: CGFloat {
+        SheetPhotoStrip.pageHeight(forPage: selection, images: images.map(\.size), marks: marks, width: width,
+                               height: height, minHeight: minHeight)
+    }
+
+    /// Gezeigte Höhe einer Seite: ohne `minHeight` fest, sonst bis knapp unter das tiefste Zeichen dieser Seite
+    /// (ohne Zeichen auf dieser Seite `minHeight`). Seitenverhältnis und Zeichen nur dieser Seite, nie über alle Seiten.
+    static func pageHeight(forPage index: Int, images: [CGSize], marks: [PhotoMark], width: CGFloat,
+                       height: CGFloat, minHeight: CGFloat?) -> CGFloat {
         guard let minHeight else { return height }
-        guard width > 0, let first = images.first, first.size.width > 0, !marks.isEmpty else { return min(height, minHeight) }
-        let fullHeight = width * first.size.height / first.size.width
-        let bottom = CGFloat(marks.map(\.y).max() ?? 0) * fullHeight + PhotoMarkLayout.size + 16
+        let onPage = marks.filter { $0.page == index }
+        guard width > 0, images.indices.contains(index), images[index].width > 0, images[index].height > 0, !onPage.isEmpty else {
+            return min(height, minHeight)
+        }
+        let size = images[index]
+        let fullHeight = width * size.height / size.width
+        let placed = PhotoMarkLayout.positions(onPage, imageSize: size, view: CGSize(width: width, height: fullHeight))
+        let lowest = placed.map { $0.point.y }.max() ?? 0
+        let bottom = lowest + PhotoMarkLayout.size + 16
         return min(height, max(minHeight, bottom))
     }
 
@@ -122,7 +150,7 @@ struct SheetPhotoStrip: View {
         let height = shownHeight
         Group {
             if images.count > 1 {
-                TabView {
+                TabView(selection: $selection) {
                     ForEach(Array(images.enumerated()), id: \.offset) { index, image in
                         page(image, index: index)
                             .overlay(alignment: .topLeading) {
@@ -132,6 +160,7 @@ struct SheetPhotoStrip: View {
                                     .background(.thinMaterial, in: Capsule())
                                     .padding(8)
                             }
+                            .tag(index)
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .always))
@@ -142,6 +171,10 @@ struct SheetPhotoStrip: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: height)
+        .animation(.easeInOut(duration: 0.2), value: selection)
+        .onChange(of: images.count) { _, count in
+            if selection >= count { selection = 0 }
+        }
         .background {
             GeometryReader { geo in
                 Color.clear
@@ -184,16 +217,28 @@ struct SheetPhotoStrip: View {
 }
 
 /// Ein Korrekturzeichen auf dem Foto: welche Aufgabe, welche Seite (0 = erste), wo (Anteil 0…1), welches Zeichen.
+/// `x` ist die Mitte der Antwort, `xEnd` ihr rechter Rand (fehlt oder ungültig → wie `x`).
 struct PhotoMark: Identifiable, Equatable {
     enum Kind: Equatable { case check, half, cross, question }
     let task: Int
     let page: Int
     let x: Double
+    let xEnd: Double
     let y: Double
     let kind: Kind
     /// Reihenfolge beim Zeichnen (Reihenfolge des Blatts).
     let order: Int
     var id: Int { task }
+
+    init(task: Int, page: Int, x: Double, xEnd: Double? = nil, y: Double, kind: Kind, order: Int) {
+        self.task = task
+        self.page = page
+        self.x = x
+        self.xEnd = TaskMark.cleanEnd(xEnd, x: x)
+        self.y = y
+        self.kind = kind
+        self.order = order
+    }
 
     /// Zeichen aus dem Ergebnis: nur Aufgaben mit gültiger Position auf einer vorhandenen Seite, ohne nicht gewertete.
     static func from(_ tasks: [TaskResult], pageCount: Int) -> [PhotoMark] {
@@ -209,14 +254,15 @@ struct PhotoMark: Identifiable, Equatable {
                 case .wrong, .unanswered: kind = .cross
                 }
             }
-            result.append(PhotoMark(task: index, page: mark.pageIndex, x: mark.x, y: mark.y, kind: kind, order: result.count))
+            result.append(PhotoMark(task: index, page: mark.pageIndex, x: mark.x, xEnd: mark.xEnd, y: mark.y, kind: kind, order: result.count))
         }
         return result
     }
 }
 
-/// Wo die Zeichen auf einer Seite stehen (Rotstift-D7): in einer eigenen Randspalte neben der längsten Antwort,
-/// nie auf einer Antwort, und mit mindestens `minGap` pt senkrechtem Abstand zueinander.
+/// Wo die Zeichen auf einer Seite stehen (Rotstift-D7): in einer eigenen Spalte rechts neben dem rechten Rand der
+/// breitesten Antwort (`xEnd`), nie auf einer Antwort, und mit mindestens `minGap` pt senkrechtem Abstand zwischen
+/// allen Zeichen. Kein Zeichen fällt weg: was außerhalb des sichtbaren Ausschnitts läge, wird hineingeklemmt.
 enum PhotoMarkLayout {
     /// Ein gesetztes Zeichen und sein Mittelpunkt in der Ansicht.
     struct Placed: Identifiable {
@@ -228,55 +274,64 @@ enum PhotoMarkLayout {
     /// Zeichengröße und Mindestabstand (Mitte zu Mitte, senkrecht) in pt.
     static let size: CGFloat = 18
     static let minGap: CGFloat = 20
+    /// Abstand zwischen dem rechten Rand der breitesten Antwort und dem Zeichenrahmen, in pt.
+    static let columnGap: CGFloat = 8
+    /// Abstand des Zeichenrahmens zum Rand der Ansicht, in pt.
+    static let edge: CGFloat = 4
 
-    /// Position jedes sichtbaren Zeichens in der Ansicht (`view` groß), wenn das Bild füllend, oben bündig und waagerecht
-    /// mittig gezeigt wird. Zeichen, die unterhalb oder oberhalb des sichtbaren Ausschnitts lägen, fehlen im Ergebnis.
+    /// Mitte der Zeichen-Spalte in der Ansicht: rechts neben dem rechten Rand der breitesten Antwort; ist dort kein Platz,
+    /// am äußeren rechten Rand (nie nach innen auf den Text).
+    static func column(_ marks: [PhotoMark], imageSize: CGSize, view: CGSize) -> CGFloat {
+        guard imageSize.width > 0, imageSize.height > 0, view.width > 0, view.height > 0 else { return 0 }
+        let scale = max(view.width / imageSize.width, view.height / imageSize.height)
+        let shownWidth = imageSize.width * scale
+        let left = (view.width - shownWidth) / 2
+        let half = size / 2
+        let minX = half + edge
+        let maxX = view.width - half - edge
+        guard maxX >= minX else { return view.width / 2 }
+        let rightEnd = CGFloat(marks.map { $0.xEnd }.max() ?? 0)
+        let wanted = left + rightEnd * shownWidth + columnGap + half
+        return min(max(wanted, minX), maxX)
+    }
+
+    /// Position jedes Zeichens in der Ansicht (`view` groß), wenn das Bild füllend, oben bündig und waagerecht mittig
+    /// gezeigt wird. Alle Zeichen stehen in derselben Spalte, von oben nach unten in der Reihenfolge des Blatts, jedes
+    /// höchstens so weit nach unten geschoben wie für den Mindestabstand nötig. Zeichen unterhalb oder oberhalb des
+    /// sichtbaren Ausschnitts werden an dessen Rand geklemmt. Nur wenn der Ausschnitt für alle Zeichen mit vollem
+    /// Abstand zu klein ist, werden sie gleichmäßig über den Ausschnitt verteilt (dann enger als `minGap`).
     static func positions(_ marks: [PhotoMark], imageSize: CGSize, view: CGSize) -> [Placed] {
         guard !marks.isEmpty, imageSize.width > 0, imageSize.height > 0, view.width > 0, view.height > 0 else { return [] }
         let scale = max(view.width / imageSize.width, view.height / imageSize.height)
-        let shownWidth = imageSize.width * scale
         let shownHeight = imageSize.height * scale
-        let left = (view.width - shownWidth) / 2
         let half = size / 2
-        let minX = half + 4
-        let maxX = view.width - half - 4
-        let step = size + 6
+        let x = column(marks, imageSize: imageSize, view: view)
+        let top = half
+        let bottom = max(top, min(view.height, shownHeight) - half)
 
-        // Randspalte rechts der längsten Antwort; passt sie dort nicht hin, links vor der am weitesten links stehenden.
-        let rightmost = marks.map(\.x).max() ?? 0
-        let leftmost = marks.map(\.x).min() ?? 0
-        var column = left + CGFloat(rightmost + 0.06) * shownWidth + half
-        var direction: CGFloat = 1
-        if column > maxX {
-            let leftColumn = left + CGFloat(leftmost - 0.06) * shownWidth - half
-            if leftColumn >= minX {
-                column = leftColumn
-                direction = -1
-            } else {
-                column = maxX
-                direction = -1
+        let sorted = marks.sorted { $0.y == $1.y ? $0.order < $1.order : $0.y < $1.y }
+        var ys: [CGFloat] = sorted.map { min(max(CGFloat($0.y) * shownHeight, top), bottom) }
+        // Von oben nach unten: jedes Zeichen mindestens `minGap` unter dem vorigen.
+        for index in ys.indices where index > 0 {
+            ys[index] = max(ys[index], ys[index - 1] + minGap)
+        }
+        // Ragt die Spalte unten hinaus: von unten her in den Ausschnitt zurückschieben, Abstände bleiben.
+        if let last = ys.last, last > bottom {
+            ys[ys.count - 1] = bottom
+            for index in stride(from: ys.count - 2, through: 0, by: -1) {
+                ys[index] = min(ys[index], ys[index + 1] - minGap)
             }
         }
-        column = min(max(column, minX), maxX)
-
+        // Passen nicht alle mit vollem Abstand hinein: gleichmäßig verteilen, keins fällt weg.
+        if let first = ys.first, first < top {
+            let step = ys.count > 1 ? (bottom - top) / CGFloat(ys.count - 1) : 0
+            for index in ys.indices {
+                ys[index] = top + CGFloat(index) * step
+            }
+        }
         var placed: [Placed] = []
-        func free(_ point: CGPoint) -> Bool {
-            placed.allSatisfy { abs($0.point.x - point.x) >= size + 2 || abs($0.point.y - point.y) >= minGap }
-        }
-        for mark in marks.sorted(by: { $0.y == $1.y ? $0.order < $1.order : $0.y < $1.y }) {
-            let wanted = CGFloat(mark.y) * shownHeight
-            // Erst in der Spalte, dann eine Spalte weiter nach außen; geht beides nicht, rutscht das Zeichen nach unten.
-            let options = [column, column + direction * step].filter { $0 >= minX && $0 <= maxX }
-            var point = CGPoint(x: column, y: wanted)
-            if let x = options.first(where: { free(CGPoint(x: $0, y: wanted)) }) {
-                point.x = x
-            } else {
-                var y = wanted
-                while !free(CGPoint(x: column, y: y)) { y += minGap / 2 }
-                point.y = y
-            }
-            guard point.y > half && point.y < view.height - half else { continue }
-            placed.append(Placed(mark: mark, point: point))
+        for (index, mark) in sorted.enumerated() {
+            placed.append(Placed(mark: mark, point: CGPoint(x: x, y: ys[index])))
         }
         return placed
     }

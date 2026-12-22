@@ -33,7 +33,9 @@ export const recipe: AnalysisRecipe = {
         certainty: oneOf("sure", "check"),
         reading_note: str,
         // Wo die Antwort auf dem Blatt steht (für die Korrekturzeichen auf dem Foto in der App). page 0 = nicht gefunden.
-        mark: obj({ page: int, x: num, y: num }),
+        // x_end = rechter Rand der Antwort (Rotstift-D7: Zeichen-Spalte rechts neben allen Antworten, nie auf dem Text).
+        // Im strengen Schema Pflicht; der Nachschritt und die App lesen es tolerant (fehlt oder ungültig → wie x).
+        mark: obj({ page: int, x: num, x_end: num, y: num }),
       }),
     ),
     points_printed: bool,
@@ -95,7 +97,7 @@ Rules:
 - answer: empty string, unless the user asks a follow-up question about this work. Then answer it here like a patient tutor: concrete, about this very work (name the task or the word), step by step where it helps, at most about 120 words, in the requested language. Start with the rule in one or two plain sentences (e.g. "Last week means the past. The past of see is saw."), then one example sentence from the work. Further examples or tips only after a line that says "Mehr:" / "More:". If they ask for exercises, give them here with solutions at the end.
 - think_question_child: only for "wrong" or "partly" tasks that are "sure": one short question to the child (informal "du" in German) that leads them to find the mistake themselves, matched to the school level (simple and concrete for primary school, more abstract later). It must NOT contain the correct answer or the corrected word; it points at the first step or the rule (e.g. "Du hast weniger als eine ganze Pizza und gibst etwas ab. Kannst du danach zwei ganze haben?"). Empty string for correct, unanswered or "check" tasks.
 - hint_child: only when think_question_child is filled: one short tip that shows the child the first concrete step or the rule to apply (informal "du" in German), matched to the school level. Still must NOT contain the correct answer or the corrected word (e.g. "7 · 8 ist dasselbe wie 8 · 8 minus einmal 8."). Empty string otherwise.
-- mark: where the learner's answer to this task is on the photos, so the app can put a tick or cross next to it. page = number of the photo (1 = first photo), x and y = the middle of the learner's answer as a fraction of that photo's width and height (0 = left/top edge, 1 = right/bottom edge, e.g. x 0.25, y 0.3). Only give a position you can really see; if the answer cannot be located (no answer written, free text spread over many lines, answer key page), set page to 0 and x and y to 0.
+- mark: where the learner's answer to this task is on the photos, so the app can put a tick or cross next to it. page = number of the photo (1 = first photo), x and y = the middle of the learner's answer as a fraction of that photo's width and height (0 = left/top edge, 1 = right/bottom edge, e.g. x 0.25, y 0.3). x_end = the right end of the learner's answer on that line, as a fraction of the photo's width (at least x, e.g. x 0.25, x_end 0.42), so the app can put the mark to the right of the writing and never on it. Only give a position you can really see; if the answer cannot be located (no answer written, free text spread over many lines, answer key page), set page to 0 and x, x_end and y to 0.
 - note_adult: one short factual sentence for the parent or teacher (what went wrong, typical misconception). Empty if correct.
 - error_type: the main cause. "careless" = slip despite knowing it, "understanding" = concept not yet understood.
 - strengths: 1 to 3 concrete things the pupil can already do. practice_focus: 1 to 3 concrete skills to practise.
@@ -148,14 +150,18 @@ export function finalizeCorrection(raw: unknown): unknown {
   return r;
 }
 
-/** Position der Antwort auf dem Blatt: nur gültige Werte (Seite ab 1, x und y zwischen 0 und 1), sonst Seite 0 = keine Marke. */
-export function cleanMark(raw: unknown): { page: number; x: number; y: number } {
+/**
+ * Position der Antwort auf dem Blatt: nur gültige Werte (Seite ab 1, x und y zwischen 0 und 1), sonst Seite 0 = keine Marke.
+ * x_end (rechter Rand der Antwort) ist tolerant: fehlt, ungültig, außerhalb 0–1 oder links von x → gleich x.
+ */
+export function cleanMark(raw: unknown): { page: number; x: number; x_end: number; y: number } {
   const m = raw as any;
-  const none = { page: 0, x: 0, y: 0 };
+  const none = { page: 0, x: 0, x_end: 0, y: 0 };
   if (!m || typeof m !== "object") return none;
   const page = typeof m.page === "number" && Number.isFinite(m.page) ? Math.round(m.page) : 0;
   const x = typeof m.x === "number" && Number.isFinite(m.x) ? m.x : -1;
   const y = typeof m.y === "number" && Number.isFinite(m.y) ? m.y : -1;
   if (page < 1 || x < 0 || x > 1 || y < 0 || y > 1) return none;
-  return { page, x, y };
+  const end = typeof m.x_end === "number" && Number.isFinite(m.x_end) && m.x_end >= x && m.x_end <= 1 ? m.x_end : x;
+  return { page, x, x_end: end, y };
 }

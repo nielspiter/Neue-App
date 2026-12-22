@@ -590,7 +590,7 @@ struct TextReviewCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(T("text.title"), trailing: T("text.count", review.corrections.count))
+            SectionHeader(T("text.title"), trailing: review.corrections.count == 1 ? T("text.count.one") : T("text.count", review.corrections.count))
             Card {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(T("text.marked"), systemImage: "pencil.line")
@@ -759,6 +759,8 @@ struct AskCard: View {
     var intro: String? = nil
     /// Die Frage ist unterwegs (nur in der Mappe; im Ergebnis zeigt der Kern den Warteschirm).
     var busy = false
+    /// Die Arbeit ist in der Mappe gespeichert (sonst sagt „alle Rückfragen gestellt“ nicht „bleibt gespeichert“).
+    var isSaved = true
     @State private var text = ""
     @FocusState private var focused: Bool
 
@@ -799,10 +801,11 @@ struct AskCard: View {
                         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityLabel(T("ask.send"))
                     }
-                    Text(T("ask.left", asksLeft) + " " + T("ask.resend")).font(.system(.caption)).foregroundStyle(Color.subtleText)
+                    Text((asksLeft == 1 ? T("ask.left.one") : T("ask.left", asksLeft)) + " " + T("ask.resend")).font(.system(.caption)).foregroundStyle(Color.subtleText)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(T("ask.none")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
+                    // „Bleibt gespeichert“ nur, wenn die Arbeit wirklich gespeichert ist.
+                    Text(isSaved ? T("ask.none") : T("ask.none.unsaved")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

@@ -14,6 +14,9 @@ final class ResultDraft {
     private(set) var analysis: CorrectionAnalysis?
     /// Schon gespeicherte Arbeit dieser Aufnahme.
     private(set) var saved: Correction?
+    /// Kennung der gespeicherten Arbeit, getrennt gemerkt: Nach dem Löschen in der Mappe darf die Arbeit selbst nicht mehr
+    /// gelesen werden (SwiftData stürzt sonst ab); gesucht wird deshalb nur über diese Kennung.
+    private(set) var savedID: UUID?
 
     /// Was die Ergebnis-Ansicht zeigen soll. Neue Aufnahme: die Auswertung der KI. Antwort auf eine Rückfrage zur
     /// selben Aufnahme: die bisherige Arbeitskopie mit der neuen Antwort. Ändert nichts (darf beim Zeichnen laufen).
@@ -27,6 +30,7 @@ final class ResultDraft {
         if captureID != self.captureID {
             self.captureID = captureID
             saved = nil
+            savedID = nil
         }
         self.analysis = analysis
     }
@@ -37,9 +41,19 @@ final class ResultDraft {
     }
 
     /// Gespeicherte Arbeit, solange es sie noch gibt (sie kann in der Nachbereitung gelöscht worden sein).
+    /// Liest nie Felder der gemerkten Arbeit, sondern sucht sie über die Kennung neu im Speicher.
     var savedCorrection: Correction? {
-        guard let saved, !saved.isDeleted, saved.modelContext != nil else { return nil }
-        return saved
+        guard let saved, !saved.isDeleted, let context = saved.modelContext else { return nil }
+        return stored(in: context)
+    }
+
+    /// Die gespeicherte Arbeit dieser Aufnahme in `context`, gesucht über die Kennung; `nil`, wenn sie gelöscht ist.
+    func stored(in context: ModelContext) -> Correction? {
+        guard let id = savedID else { return nil }
+        var descriptor = FetchDescriptor<Correction>(predicate: #Predicate<Correction> { $0.id == id })
+        descriptor.fetchLimit = 1
+        guard let found = (try? context.fetch(descriptor))?.first, !found.isDeleted else { return nil }
+        return found
     }
 
     /// Speichern: beim ersten Mal neu anlegen, danach immer dieselbe Arbeit aktualisieren (nie doppelt).
@@ -48,7 +62,7 @@ final class ResultDraft {
     func save(_ analysis: CorrectionAnalysis, pages: [Data], thumbnail: Data?, learner: Learner,
               asksUsed: Int, question: String?, in context: ModelContext) -> (correction: Correction, isNew: Bool) {
         self.analysis = analysis
-        if let existing = savedCorrection {
+        if let existing = stored(in: context) {
             existing.update(analysis)
             existing.asksUsed = max(existing.asksUsed, asksUsed)
             if let question, !question.isEmpty { existing.lastQuestion = question }
@@ -61,6 +75,7 @@ final class ResultDraft {
         context.insert(item)
         try? context.save()
         saved = item
+        savedID = item.id
         return (item, true)
     }
 
@@ -69,6 +84,7 @@ final class ResultDraft {
         captureID = nil
         analysis = nil
         saved = nil
+        savedID = nil
     }
 }
 
@@ -80,6 +96,9 @@ enum FolderAsk {
     /// dass Fotos aus dem Verlauf nicht gesendet werden; „Frag nach“ in der Mappe müsste sie erneut senden.
     static let enabled = false
     /// Rückfragen je Arbeit, insgesamt (gleich wie `ScanLimits.reanalyses` im Kern).
+    /// Bewusst doppelt: `ScanLimits` ist im Kern `internal` (Packages/PhotoCore/…/Capture/ScanFlow.swift) und von der App
+    /// aus nicht sichtbar; der Kern wird für eine App nicht geändert. Ändert der Kern den Wert, hier mitziehen
+    /// (die Texte `ask.none` nennen ebenfalls 3). Im Ergebnis gilt ohnehin der Zähler des Kerns (`ScanResult.reanalysesLeft`).
     static let perWork = 3
 
     /// Angaben für die Rückfrage: Rolle und Schulstufe aus dem Fragebogen und die Frage.

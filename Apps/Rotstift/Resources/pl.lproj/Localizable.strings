@@ -72,6 +72,7 @@
 "result.strengths" = "Już to umie";
 "result.focus" = "To jeszcze ćwiczymy";
 "result.practice.title" = "Ćwiczenia do zrobienia: %d";
+"result.practice.title.one" = "1 ćwiczenie do zrobienia";
 "result.practice.body" = "Dopasowane do błędów, ze wskazówką i rozwiązaniem.";
 "result.disclaimer" = "Propozycja AI, bez gwarancji. Obowiązuje ocena nauczyciela.";
 "result.save" = "Zapisz i omów";
@@ -299,6 +300,7 @@
 "scan.key.hint" = "Czwarta strona pracy albo, jeśli je masz, odpowiedzi z podręcznika lub od nauczyciela. Klucz odpowiedzi Margino traktuje jako wzorzec.";
 "text.title" = "Tekst i język";
 "text.count" = "Błędy: %d";
+"text.count.one" = "1 błąd";
 "text.limit" = "Przy piśmie odręcznym AI może przeoczyć pojedyncze błędy, bo podczas czytania wygładza tekst. Najlepiej przeczytaj tekst jeszcze raz samodzielnie.";
 "text.marked" = "Błędy w tekście";
 "text.mostly" = "Najczęściej: %@ (%d×)";
@@ -339,7 +341,9 @@
 "ask.placeholder" = "np. Dlaczego zadanie 3 jest źle rozwiązane?";
 "ask.send" = "Wyślij pytanie";
 "ask.left" = "Pozostałe pytania do tej pracy: %d";
+"ask.left.one" = "Pozostało 1 pytanie do tej pracy";
 "ask.none" = "Zadano już wszystkie 3 pytania do tej pracy. Twoje decyzje i punkty pozostają zapisane. Kolejne pytanie wymaga nowego zdjęcia, które liczy się jako nowa korekta.";
+"ask.none.unsaved" = "Zadano już wszystkie 3 pytania do tej pracy. Kolejne pytanie wymaga nowego zdjęcia, które liczy się jako nowa korekta.";
 "ask.suggest.why" = "Dlaczego zadanie %@ jest źle rozwiązane?";
 "ask.suggest.rule" = "Wyjaśnij mi regułę przy „%@”";
 "ask.suggest.simpler" = "Wyjaśnij prościej, dla dziecka";
@@ -444,7 +448,7 @@
 "result.score.open" = "%d do sprawdzenia";
 "source.page" = "Strona %d z %d";
 "close.title" = "Zapisać tę pracę?";
-"close.body" = "Ta korekta została już policzona. Bez zapisania wynik i twoje decyzje przepadną.";
+"close.body" = "Bez zapisania wynik i twoje decyzje przepadną.";
 "close.body.demo" = "Przykładowy wynik. Bez zapisania ten wynik i twoje decyzje przepadną.";
 "close.save" = "Zapisz";
 "close.discard" = "Odrzuć";

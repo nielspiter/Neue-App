@@ -42,23 +42,37 @@ final class DataSheetTests: XCTestCase {
         }
     }
 
+    /// KI-Dienst wie im Betrieb (`CoreServices` gibt `config.aiService` als `consentService` an den Client).
+    private let service = AppRecipe.config.aiService
+    /// Zustimmung vor dem Test, um sie danach wiederherzustellen.
+    private var consentBefore = false
+
     override func setUp() {
         super.setUp()
         Recorder.requests = []
         Recorder.status = 400
         Recorder.answer = Data("{}".utf8)
+        consentBefore = AIConsent.isGiven(for: service)
+        AIConsent.give(for: service)
     }
 
+    override func tearDown() {
+        if consentBefore { AIConsent.give(for: service) } else { AIConsent.withdraw() }
+        super.tearDown()
+    }
+
+    /// Client wie im echten Betrieb: mit dem Dienst, dem zugestimmt sein muss (wie `CoreServices`).
     private func client() -> AnalysisClient {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [Recorder.self]
         return AnalysisClient(appID: AppRecipe.appID,
                               proxy: ProxyConfig(baseURL: URL(string: "https://vermittler.example")!, sharedSecret: "test-secret"),
+                              consentService: service,
                               session: URLSession(configuration: config))
     }
 
-    /// Erlaubte Felder laut Datenblatt.
-    private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images"]
+    /// Erlaubte Felder laut Datenblatt. `services` legt der Kern bei: Kennung des zugestimmten KI-Dienstes, kein Personenbezug.
+    private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images", "services"]
     private let allowedContext: Set<String> = ["description", "user_question", "role", "level"]
     private let allowedHeaders: Set<String> = ["Content-Type", "X-App-Secret", "X-Device-Id"]
 
@@ -74,6 +88,7 @@ final class DataSheetTests: XCTestCase {
         let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: recorded.body) as? [String: Any], file: file, line: line)
         XCTAssertEqual(Set(json.keys), allowedTopLevel, file: file, line: line)
         XCTAssertEqual((json["images"] as? [String])?.count, expectImages, file: file, line: line)
+        XCTAssertEqual(json["services"] as? [String], [service.id], "nur die Kennung des zugestimmten Dienstes", file: file, line: line)
         let context = try XCTUnwrap(json["context"] as? [String: String], file: file, line: line)
         XCTAssertTrue(Set(context.keys).isSubset(of: allowedContext), "Felder außerhalb des Datenblatts: \(Set(context.keys).subtracting(allowedContext))", file: file, line: line)
         return context
@@ -111,6 +126,24 @@ final class DataSheetTests: XCTestCase {
         XCTAssertEqual(sent["user_question"], "Warum ist Aufgabe e falsch?")
         XCTAssertNil(sent["previous_result"])
         XCTAssertFalse(sent.values.contains { $0.contains("Lena") })
+    }
+
+    /// Ohne Zustimmung zur KI-Auswertung verlässt keine Anfrage das iPhone: Der Kern bricht vor dem Versand mit
+    /// `AnalysisError.consentMissing` ab (AnalysisClient, „Letzte Schranke vor dem Versand“).
+    func testNoRequestWithoutConsent() async throws {
+        AIConsent.withdraw()
+        let context = AppRecipe.context(answers: OnboardingAnswers(values: ["role": "parent"]))
+        do {
+            _ = try await client().analyze(CorrectionAnalysis.self, imagesJPEG: [image], context: context)
+            XCTFail("ohne Zustimmung darf es kein Ergebnis geben")
+        } catch let error as AnalysisError {
+            XCTAssertEqual(error, .consentMissing)
+        }
+        XCTAssertTrue(Recorder.requests.isEmpty, "ohne Zustimmung keine Anfrage")
+        // Mit Zustimmung geht dieselbe Anfrage hinaus (Gegenprobe, dass der Test wirklich abfängt).
+        AIConsent.give(for: service)
+        _ = try? await client().analyze(CorrectionAnalysis.self, imagesJPEG: [image], context: context)
+        XCTAssertEqual(Recorder.requests.count, 1)
     }
 
     func testContextFromAnswersHasOnlyRoleAndLevel() {

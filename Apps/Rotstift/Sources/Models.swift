@@ -217,11 +217,49 @@ struct TaskResult: Codable, Equatable, Identifiable {
     var errorKind: ErrorType { ErrorType(rawValue: errorType) ?? .none }
 }
 
-/// Position der Schülerantwort auf dem Blatt: Seite ab 1, Mitte der Antwort als Anteil von Breite und Höhe (0 bis 1).
+/// Position der Schülerantwort auf dem Blatt: Seite ab 1, Mitte der Antwort als Anteil von Breite und Höhe (0 bis 1),
+/// dazu der rechte Rand der Antwort `xEnd` (Rotstift-D7: Zeichen-Spalte rechts neben allen Antworten). `xEnd` wird
+/// tolerant gelesen: fehlt (ältere Arbeiten), ist ungültig, außerhalb 0…1 oder links von `x` → gleich `x`.
 struct TaskMark: Codable, Equatable {
     var page: Int
     var x: Double
     var y: Double
+    var xEnd: Double
+
+    init(page: Int, x: Double, y: Double, xEnd: Double? = nil) {
+        self.page = page
+        self.x = x
+        self.y = y
+        self.xEnd = TaskMark.cleanEnd(xEnd, x: x)
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case page, x, y, xEnd = "x_end"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let page = try c.decode(Int.self, forKey: .page)
+        let x = try c.decode(Double.self, forKey: .x)
+        let y = try c.decode(Double.self, forKey: .y)
+        // Ein kaputter rechter Rand macht die Marke nie ungültig: dann gilt er wie x.
+        let end: Double? = try? c.decodeIfPresent(Double.self, forKey: .xEnd)
+        self.init(page: page, x: x, y: y, xEnd: end)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(page, forKey: .page)
+        try c.encode(x, forKey: .x)
+        try c.encode(y, forKey: .y)
+        try c.encode(xEnd, forKey: .xEnd)
+    }
+
+    /// Rechter Rand nur, wenn er eine endliche Zahl in 0…1 ist und nicht links von `x` liegt; sonst `x`.
+    static func cleanEnd(_ end: Double?, x: Double) -> Double {
+        guard let end, end.isFinite, (0...1).contains(end), end >= x else { return x }
+        return end
+    }
 
     var isValid: Bool { page >= 1 && (0...1).contains(x) && (0...1).contains(y) }
     /// Index der Seite in der Liste der Fotos (0 = erste Seite).

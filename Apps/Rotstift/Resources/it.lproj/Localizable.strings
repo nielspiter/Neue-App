@@ -72,6 +72,7 @@
 "result.strengths" = "Sa già fare bene";
 "result.focus" = "Ci esercitiamo ancora";
 "result.practice.title" = "%d esercizi ti aspettano";
+"result.practice.title.one" = "1 esercizio ti aspetta";
 "result.practice.body" = "Adatti agli errori, con suggerimento e soluzione.";
 "result.disclaimer" = "Proposta dell'IA, senza garanzia. Vale la valutazione dell'insegnante.";
 "result.save" = "Salva e ripassa";
@@ -299,6 +300,7 @@
 "scan.key.hint" = "La quarta pagina del compito oppure, se le hai, le soluzioni del libro o dell'insegnante. Margino usa un foglio delle soluzioni come riferimento.";
 "text.title" = "Testo e lingua";
 "text.count" = "%d errori";
+"text.count.one" = "1 errore";
 "text.limit" = "Con la scrittura a mano l'IA può non vedere singoli errori, perché leggendo tende a correggere. Meglio rileggere il testo anche tu.";
 "text.marked" = "Errori nel testo";
 "text.mostly" = "Più frequente: %@ (%d×)";
@@ -339,7 +341,9 @@
 "ask.placeholder" = "es. Perché l'esercizio 3 è sbagliato?";
 "ask.send" = "Invia domanda";
 "ask.left" = "Ancora %d domande su questo compito";
+"ask.left.one" = "Ancora 1 domanda su questo compito";
 "ask.none" = "Hai già fatto tutte e 3 le domande su questo compito. Le tue decisioni e i punti restano salvati. Un'altra domanda richiede una nuova foto, che conta come nuova correzione.";
+"ask.none.unsaved" = "Hai già fatto tutte e 3 le domande su questo compito. Un'altra domanda richiede una nuova foto, che conta come nuova correzione.";
 "ask.suggest.why" = "Perché l'esercizio %@ è sbagliato?";
 "ask.suggest.rule" = "Spiegami la regola di «%@»";
 "ask.suggest.simpler" = "Spiegalo più semplice, per un bambino";
@@ -444,7 +448,7 @@
 "result.score.open" = "%d ancora da controllare";
 "source.page" = "Pagina %d di %d";
 "close.title" = "Salvare questo compito?";
-"close.body" = "Questa correzione è già stata conteggiata. Senza salvare, il risultato e le tue decisioni vanno persi.";
+"close.body" = "Senza salvare, il risultato e le tue decisioni vanno persi.";
 "close.body.demo" = "Risultato di esempio. Senza salvare, questo risultato e le tue decisioni vanno persi.";
 "close.save" = "Salva";
 "close.discard" = "Scarta";

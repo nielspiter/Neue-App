@@ -17,7 +17,7 @@
       "note_adult": "Einmaleins-Reihe mit 7 noch nicht sicher.",
       "certainty": "sure",
       "reading_note": "",
-      "mark": {"page": 1, "x": 0.24, "y": 0.154}
+      "mark": {"page": 1, "x": 0.24, "x_end": 0.26, "y": 0.154}
     },
     {
       "number": "b",
@@ -32,7 +32,7 @@
       "note_adult": "",
       "certainty": "sure",
       "reading_note": "",
-      "mark": {"page": 1, "x": 0.31, "y": 0.189}
+      "mark": {"page": 1, "x": 0.31, "x_end": 0.34, "y": 0.189}
     },
     {
       "number": "c",
@@ -47,7 +47,7 @@
       "note_adult": "",
       "certainty": "sure",
       "reading_note": "",
-      "mark": {"page": 1, "x": 0.25, "y": 0.229}
+      "mark": {"page": 1, "x": 0.25, "x_end": 0.26, "y": 0.229}
     },
     {
       "number": "d",
@@ -62,7 +62,7 @@
       "note_adult": "",
       "certainty": "sure",
       "reading_note": "",
-      "mark": {"page": 1, "x": 0.33, "y": 0.264}
+      "mark": {"page": 1, "x": 0.33, "x_end": 0.355, "y": 0.264}
     },
     {
       "number": "e",
@@ -77,7 +77,7 @@
       "note_adult": "Wenn 124 dasteht: Teilprodukte falsch zusammengesetzt (120 + 4 statt 120 + 24).",
       "certainty": "check",
       "reading_note": "124 oder 144? Die 2 könnte auch eine 4 sein",
-      "mark": {"page": 1, "x": 0.29, "y": 0.303}
+      "mark": {"page": 1, "x": 0.29, "x_end": 0.32, "y": 0.303}
     },
     {
       "number": "f",
@@ -92,7 +92,7 @@
       "note_adult": "",
       "certainty": "sure",
       "reading_note": "",
-      "mark": {"page": 1, "x": 0.25, "y": 0.342}
+      "mark": {"page": 1, "x": 0.25, "x_end": 0.27, "y": 0.342}
     }
   ],
   "points_printed": false,

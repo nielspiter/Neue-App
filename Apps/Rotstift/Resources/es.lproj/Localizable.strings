@@ -72,6 +72,7 @@
 "result.strengths" = "Ya lo domina";
 "result.focus" = "Aún por practicar";
 "result.practice.title" = "%d ejercicios te esperan";
+"result.practice.title.one" = "1 ejercicio te espera";
 "result.practice.body" = "Pensados para los errores, con pista y solución.";
 "result.disclaimer" = "Propuesta de la IA, sin garantía. Vale la nota del profesor.";
 "result.save" = "Guardar y repasar";
@@ -299,6 +300,7 @@
 "scan.key.hint" = "La cuarta página del trabajo o, si las tienes, las soluciones del libro o del profesor. Margino toma un solucionario como referencia.";
 "text.title" = "Texto y lengua";
 "text.count" = "%d errores";
+"text.count.one" = "1 error";
 "text.limit" = "Con letra manuscrita, la IA puede pasar por alto algún error porque suaviza al leer. Lo mejor es que vuelvas a leer el texto tú.";
 "text.marked" = "Errores en el texto";
 "text.mostly" = "Lo más frecuente: %@ (%d×)";
@@ -339,7 +341,9 @@
 "ask.placeholder" = "p. ej. ¿Por qué está mal el ejercicio 3?";
 "ask.send" = "Enviar pregunta";
 "ask.left" = "Quedan %d preguntas sobre este trabajo";
+"ask.left.one" = "Queda 1 pregunta sobre este trabajo";
 "ask.none" = "Ya has hecho las 3 preguntas sobre este trabajo. Tus decisiones y puntos siguen guardados. Otra pregunta necesita una foto nueva, que cuenta como una corrección nueva.";
+"ask.none.unsaved" = "Ya has hecho las 3 preguntas sobre este trabajo. Otra pregunta necesita una foto nueva, que cuenta como una corrección nueva.";
 "ask.suggest.why" = "¿Por qué está mal el ejercicio %@?";
 "ask.suggest.rule" = "Explícame la regla de «%@»";
 "ask.suggest.simpler" = "Explícalo más fácil, para un niño";
@@ -444,7 +448,7 @@
 "result.score.open" = "%d aún por revisar";
 "source.page" = "Página %d de %d";
 "close.title" = "¿Guardar este trabajo?";
-"close.body" = "Esta corrección ya se ha contado. Si no guardas, se pierden el resultado y tus decisiones.";
+"close.body" = "Si no guardas, se pierden el resultado y tus decisiones.";
 "close.body.demo" = "Resultado de ejemplo. Si no guardas, se pierden este resultado y tus decisiones.";
 "close.save" = "Guardar";
 "close.discard" = "Descartar";

@@ -53,6 +53,8 @@ struct CorrectionSheetPage: View {
 
     /// Koralle in Schriftstärke (Rotstift-D9), fest hell wie Papier.
     private let red = Color(hex: 0xC8372D)
+    /// Graphit für Haken (richtig, teilweise), fest dunkel wie auf Papier – unabhängig vom Dunkelmodus.
+    private let graphite = Color(hex: 0x1C1C1E)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -81,7 +83,7 @@ struct CorrectionSheetPage: View {
                 let task = analysis.tasks[index]
                 HStack(alignment: .top, spacing: 10) {
                     Text(task.excluded ? "–" : task.needsCheck ? "?" : mark(task.verdict)).font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(task.needsCheck ? Color(hex: 0xC8372D) : red).frame(width: 18)
+                        .foregroundStyle(markColor(task)).frame(width: 18)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("\(task.number)  \(task.question)").font(.system(size: 12, weight: .semibold))
                         Text(T("sheet.answer", task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer)).font(.system(size: 11))
@@ -145,6 +147,17 @@ struct CorrectionSheetPage: View {
         case .openWork: return T("hold.open.title")
         case .needsCheck(let n): return n == 1 ? T("hold.check.title.one") : T("hold.check.title", n)
         case .estimatedPoints: return T("hold.points.title")
+        }
+    }
+
+    /// Rotstift-D9 auf dem Bogen: Haken (richtig, teilweise) in Graphit, Kreuz und „?“ in Koralle, „–“ in Grau.
+    private func markColor(_ task: TaskResult) -> Color {
+        if task.excluded { return Color(white: 0.35) }
+        if task.needsCheck { return red }
+        switch task.verdict {
+        case .correct, .partly: return graphite
+        case .wrong: return red
+        case .unanswered: return Color(white: 0.35)
         }
     }
 
