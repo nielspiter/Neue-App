@@ -99,7 +99,7 @@ struct WatchListView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("tab.watch")).font(Typo.head(watches.isEmpty ? 44 : 30)).foregroundStyle(Palette.ink)
+            Text(T("tab.watch")).font(Typo.head(30)).foregroundStyle(Palette.ink)
             if notificationsOff && !watches.isEmpty { notificationWarning }
         }
         .padding(.top, 16)

@@ -58,7 +58,7 @@
 "paywall.free" = "Gratuit : %1$d surveillances, %2$d photos lues, vérification à l'ouverture.";
 "paywall.headline" = "LimitBell Plus";
 "paywall.sub" = "Plus de veilles, plus de photos et vérification en arrière-plan.";
-"q.finish" = "C'est parti";
+"q.finish" = "C’est parti";
 "q.welcome.title" = "Votre prix, surveillé.";
 "settings.alarms" = "Notifications de prix";
 "settings.appearance" = "Apparence";

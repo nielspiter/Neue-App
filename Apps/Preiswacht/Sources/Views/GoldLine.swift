@@ -210,6 +210,8 @@ struct BoughtStairs: View {
                     let x = min(max(0, g.x(max(day, steps.first?.date ?? day))), g.size.width)
                     Circle().fill(Palette.mark).frame(width: 13, height: 13).position(x: x, y: g.y(min(g.high, max(g.low, paid))))
                     Text(T("bought.point")).font(Typo.label).foregroundStyle(Palette.muted).fixedSize()
+                        // Beschriftung im Bild: größer verdeckt sie die Linie.
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         .position(x: min(max(34, x), geo.size.width - 40), y: g.y(min(g.high, max(g.low, paid))) - 16)
                 }
             }
