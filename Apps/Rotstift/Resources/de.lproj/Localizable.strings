@@ -373,6 +373,7 @@
 "source.compare" = "Foto und Abschrift vergleichen";
 "source.title" = "Foto und Abschrift";
 "source.hint" = "Das ganze Blatt, wie es gesendet wurde (geschwärzt). Darunter steht, was Margino gelesen hat. Zum Vergrößern mit zwei Fingern ziehen.";
+"source.hint.preview" = "Bei dieser älteren Arbeit ist nur eine kleine Vorschau der ersten Seite gespeichert, nicht das ganze gesendete Blatt. Darunter steht, was Margino gelesen hat. Zum Vergrößern mit zwei Fingern ziehen.";
 "source.transcript" = "So hat Margino gelesen";
 "source.done" = "Fertig";
 "result.counts" = "%d richtig · %d falsch · %d offen";
@@ -443,6 +444,7 @@
 "source.page" = "Seite %d von %d";
 "close.title" = "Arbeit speichern?";
 "close.body" = "Diese Korrektur ist schon gezählt. Ohne Speichern sind Ergebnis und deine Entscheidungen weg.";
+"close.body.demo" = "Beispiel-Ergebnis: Hier wird nichts gezählt. Ohne Speichern sind Ergebnis und deine Entscheidungen weg.";
 "close.save" = "Speichern";
 "close.discard" = "Verwerfen";
 "close.keep" = "Weiter ansehen";

@@ -137,6 +137,8 @@ struct TaskResult: Codable, Equatable, Identifiable {
     var unreadable: Bool = false
     /// „Ohne diese Aufgabe werten“: zählt weder für Punkte noch für die Note, wird überall als „nicht gewertet“ genannt.
     var excluded: Bool = false
+    /// Wo die Antwort auf dem Blatt steht (für die Korrekturzeichen auf dem Foto); fehlt bei älteren Arbeiten → keine Marke.
+    var mark: TaskMark?
 
     var id: String { number + question }
 
@@ -144,7 +146,7 @@ struct TaskResult: Codable, Equatable, Identifiable {
         case number, question, studentAnswer = "student_answer", correctAnswer = "correct_answer", verdictRaw = "verdict"
         case pointsAwarded = "points_awarded", pointsMax = "points_max", errorType = "error_type"
         case explanationChild = "explanation_child", thinkQuestion = "think_question_child", hintChild = "hint_child", noteAdult = "note_adult"
-        case certainty, readingNote = "reading_note", confirmed, unreadable, excluded
+        case certainty, readingNote = "reading_note", confirmed, unreadable, excluded, mark
     }
 
     init(from decoder: Decoder) throws {
@@ -166,6 +168,8 @@ struct TaskResult: Codable, Equatable, Identifiable {
         confirmed = try c.decodeIfPresent(Bool.self, forKey: .confirmed) ?? false
         unreadable = try c.decodeIfPresent(Bool.self, forKey: .unreadable) ?? false
         excluded = try c.decodeIfPresent(Bool.self, forKey: .excluded) ?? false
+        // Ungültige oder fehlende Position (Seite 0, Werte außerhalb 0…1): keine Marke, nie ein Fehler beim Laden.
+        mark = (try? c.decodeIfPresent(TaskMark.self, forKey: .mark))?.flatMap { $0.isValid ? $0 : nil }
     }
 
     /// Muss noch von einem Menschen geprüft werden. Solange das so ist, ist die Aufgabe „offen“:
@@ -211,6 +215,17 @@ struct TaskResult: Codable, Equatable, Identifiable {
 
     var verdict: Verdict { Verdict(rawValue: verdictRaw) ?? .wrong }
     var errorKind: ErrorType { ErrorType(rawValue: errorType) ?? .none }
+}
+
+/// Position der Schülerantwort auf dem Blatt: Seite ab 1, Mitte der Antwort als Anteil von Breite und Höhe (0 bis 1).
+struct TaskMark: Codable, Equatable {
+    var page: Int
+    var x: Double
+    var y: Double
+
+    var isValid: Bool { page >= 1 && (0...1).contains(x) && (0...1).contains(y) }
+    /// Index der Seite in der Liste der Fotos (0 = erste Seite).
+    var pageIndex: Int { page - 1 }
 }
 
 struct PracticeItem: Codable, Equatable {
@@ -346,6 +361,9 @@ final class Correction {
         get { pagesData.flatMap { try? PropertyListDecoder().decode([Data].self, from: $0) } ?? [] }
         set { pagesData = Correction.encodePages(newValue) }
     }
+
+    /// Ob die gesendeten Seiten gespeichert sind (ältere Arbeiten haben nur die kleine Vorschau von Seite 1).
+    var hasStoredPages: Bool { pagesData != nil && !pages.isEmpty }
 
     /// Was „Blatt ansehen“ zeigt: alle Seiten, bei älteren Arbeiten wenigstens die Vorschau.
     var sheetPages: [Data] {

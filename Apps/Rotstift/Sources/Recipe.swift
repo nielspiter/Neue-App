@@ -15,6 +15,12 @@ enum AppRecipe {
         ? UIColor(red: 0.96, green: 0.96, blue: 0.97, alpha: 1)
         : UIColor(red: 0x11 / 255, green: 0x13 / 255, blue: 0x17 / 255, alpha: 1) })
     static let onGraphite = Color(UIColor { $0.userInterfaceStyle == .dark ? .black : .white })
+    /// Markenzeichen „Rotstift auf dem Blatt“ (Design-Prüfung 22.12., Rotstift-D1): Koralle #FF5A4E, im Dunkelmodus heller
+    /// (#FF7A6E), damit die feinen Striche auf dunklem Grund gut lesbar bleiben. Nur für Korrekturzeichen auf dem Foto,
+    /// den Punkt „offen“ und kleine Zeichen – nie als Fläche, Hintergrund oder Textfarbe für Fließtext. Graphit bleibt für Hauptknöpfe.
+    static let coral = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0xFF / 255, green: 0x7A / 255, blue: 0x6E / 255, alpha: 1)
+        : UIColor(red: 0xFF / 255, green: 0x5A / 255, blue: 0x4E / 255, alpha: 1) })
 
     static let theme = Theme(
         accent: graphite,

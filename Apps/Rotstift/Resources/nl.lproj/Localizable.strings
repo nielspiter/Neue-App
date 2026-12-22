@@ -373,6 +373,7 @@
 "source.compare" = "Foto en afschrift vergelijken";
 "source.title" = "Foto en afschrift";
 "source.hint" = "Het hele blad zoals het is verstuurd (zwartgemaakt). Daaronder staat wat Margino heeft gelezen. Knijp met twee vingers om te vergroten.";
+"source.hint.preview" = "Van dit oudere werk is alleen een kleine voorvertoning van de eerste pagina bewaard, niet het hele verstuurde blad. Daaronder staat wat Margino heeft gelezen. Knijp met twee vingers om te vergroten.";
 "source.transcript" = "Zo heeft Margino gelezen";
 "source.done" = "Klaar";
 "result.counts" = "%d goed · %d fout · %d open";
@@ -443,6 +444,7 @@
 "source.page" = "Pagina %d van %d";
 "close.title" = "Dit werk bewaren?";
 "close.body" = "Deze correctie is al geteld. Zonder bewaren zijn het resultaat en je beslissingen weg.";
+"close.body.demo" = "Voorbeeldresultaat: hier wordt niets geteld. Zonder bewaren zijn het resultaat en je beslissingen weg.";
 "close.save" = "Bewaren";
 "close.discard" = "Weggooien";
 "close.keep" = "Verder bekijken";

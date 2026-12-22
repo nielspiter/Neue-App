@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recipe, finalizeCorrection } from "../src/recipes/correction.ts";
+import { recipe, finalizeCorrection, cleanMark } from "../src/recipes/correction.ts";
 
 test("correction: unsicher gelesen heißt immer prüfen", () => {
   const out = finalizeCorrection({
@@ -36,4 +36,20 @@ test("correction: Punkte in Grenzen, falsch hat keine Punkte", () => {
 
 test("correction: Rezept hat den Nachschritt", () => {
   assert.equal(typeof recipe.finalize, "function");
+});
+
+test("correction: Position der Antwort auf dem Blatt (mark) im Schema und bereinigt", () => {
+  const task = (recipe.schema as any).properties.tasks.items;
+  assert.ok(task.required.includes("mark"));
+  assert.deepEqual(task.properties.mark.required, ["page", "x", "y"]);
+  const out = finalizeCorrection({
+    work_type: "closed", points_printed: false,
+    tasks: [
+      { verdict: "correct", points_awarded: 1, points_max: 1, mark: { page: 1, x: 0.25, y: 0.3 } },
+      { verdict: "wrong", points_awarded: 0, points_max: 1, mark: { page: 2, x: 1.4, y: 0.3 } },
+      { verdict: "wrong", points_awarded: 0, points_max: 1 },
+    ],
+  }) as any;
+  assert.deepEqual(out.tasks.map((t: any) => t.mark), [{ page: 1, x: 0.25, y: 0.3 }, { page: 0, x: 0, y: 0 }, { page: 0, x: 0, y: 0 }]);
+  assert.deepEqual(cleanMark({ page: 0, x: 0.5, y: 0.5 }), { page: 0, x: 0, y: 0 });
 });

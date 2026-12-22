@@ -373,6 +373,7 @@
 "source.compare" = "Comparer photo et transcription";
 "source.title" = "Photo et transcription";
 "source.hint" = "La feuille entière telle qu'elle a été envoyée (masquée). En dessous, ce que Margino a lu. Écartez deux doigts pour zoomer.";
+"source.hint.preview" = "Pour ce travail plus ancien, seul un petit aperçu de la première page est enregistré, pas toute la feuille envoyée. En dessous, ce que Margino a lu. Écartez deux doigts pour zoomer.";
 "source.transcript" = "Ce que Margino a lu";
 "source.done" = "Terminé";
 "result.counts" = "%d justes · %d faux · %d en attente";
@@ -443,6 +444,7 @@
 "source.page" = "Page %d sur %d";
 "close.title" = "Enregistrer ce devoir ?";
 "close.body" = "Cette correction est déjà comptée. Sans enregistrer, le résultat et vos décisions sont perdus.";
+"close.body.demo" = "Résultat d'exemple : rien n'est compté ici. Sans enregistrer, le résultat et vos décisions sont perdus.";
 "close.save" = "Enregistrer";
 "close.discard" = "Supprimer";
 "close.keep" = "Continuer à regarder";

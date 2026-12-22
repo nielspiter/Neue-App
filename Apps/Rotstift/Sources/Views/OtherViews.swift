@@ -97,22 +97,28 @@ struct FolderView: View {
 /// Zeile einer Arbeit in der Mappe.
 struct CorrectionRow: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     let correction: Correction
     var showLearner = false
 
+    /// Ab den Bedienungshilfe-Schriftgrößen alles untereinander über die volle Breite (Rotstift-D2).
+    private var large: Bool { typeSize >= .accessibility1 }
+
     var body: some View {
         HStack(spacing: 12) {
-            SheetThumb(data: correction.photo, subject: correction.subject, width: 38)
+            // Ergebnis als Ring statt grauem Mini-Foto (Rotstift-D4).
+            if !large { ScoreRing(correction: correction, size: 38) }
             VStack(alignment: .leading, spacing: 3) {
                 Text(correction.topic.isEmpty ? correction.subject.title : correction.topic)
-                    .font(theme.font(.headline, weight: .semibold)).lineLimit(2)
+                    .font(theme.font(.headline, weight: .semibold)).lineLimit(large ? nil : 2)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 6) {
+                let meta = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 6))
+                meta {
                     if showLearner {
                         Image(systemName: correction.learner.symbol).foregroundStyle(theme.accentSecondary)
                     }
                     Text(correction.createdAt.shortDay)
-                    Text("·")
+                    if !large { Text("·") }
                     if FollowUp.isComplete(correction) {
                         Label(T("row.done"), systemImage: "checkmark.circle.fill").foregroundStyle(Color(hex: 0x2E8B57))
                     } else {
@@ -125,18 +131,21 @@ struct CorrectionRow: View {
                     Text(correction.excludedTasks == 1 ? T("excluded.one") : T("excluded.many", correction.excludedTasks))
                         .font(.system(.caption))
                         .foregroundStyle(Color.subtleText)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                if large { trailingText }
             }
             Spacer(minLength: 4)
-            if let grade = correction.grade {
-                GradeBadge(grade: grade)
-            } else {
-                Text(correction.isSettled ? T("task.points", correction.pointsAwarded.points, correction.pointsMax.points) : T("state.open.read"))
-                    .font(.system(.caption, weight: .semibold)).monospacedDigit()
-                    .foregroundStyle(correction.isSettled ? Color.secondary : Color(hex: 0xB86E00))
-            }
+            if !large { trailingText }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// Punkte rechts (die Note steht im Ring), solange offen „offen“.
+    private var trailingText: some View {
+        Text(correction.isSettled ? T("task.points", correction.pointsAwarded.points, correction.pointsMax.points) : T("state.open.read"))
+            .font(.system(.caption, weight: .semibold)).monospacedDigit()
+            .foregroundStyle(correction.isSettled ? Color.secondary : Color(hex: 0xB86E00))
     }
 }
 
@@ -162,6 +171,7 @@ struct LearnerFilterMenu: View {
 /// Lernstand: Verlauf der Ergebnisse, Fächer, häufigste Fehlerarten, Abzeichen.
 struct ProgressScreen: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     @AppStorage(Learner.countKey) private var learnerCount = 1
     @Query(sort: \Correction.createdAt) private var corrections: [Correction]
@@ -215,13 +225,17 @@ struct ProgressScreen: View {
                         Button { collectionSubject = subjectFilter; showCollection = true } label: {
                             Card {
                                 HStack(spacing: 12) {
-                                    Image(systemName: "tray.full.fill").font(.title2).foregroundStyle(theme.accent)
+                                    // Große Schrift: Symbol weg, damit der Titel die ganze Breite hat (keine Trennung mitten im Wort).
+                                    if typeSize < .accessibility1 {
+                                        Image(systemName: "tray.full.fill").font(.title2).foregroundStyle(theme.accent)
+                                    }
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(T("collection.title")).font(theme.font(.headline, weight: .semibold))
+                                            .fixedSize(horizontal: false, vertical: true)
                                         Text(T("collection.teaser")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
-                                    Spacer()
+                                    Spacer(minLength: 0)
                                     Image(systemName: "chevron.right").foregroundStyle(.tertiary)
                                 }
                             }
@@ -259,6 +273,15 @@ struct ProgressScreen: View {
     /// Prozent, ab denen die schwächste bestandene Note beginnt.
     private var passLine: Double { GradingScale.current.passLine(passMark: GradingScale.currentPassMark) }
 
+    /// Drei Datumsmarken (bei 10 %, Mitte und 90 % des Zeitraums), damit die Beschriftung am Rand nicht abgeschnitten wird.
+    private var dateMarks: [Date] {
+        let dates = shown.filter(\.isSettled).map(\.createdAt)
+        guard let first = dates.min(), let last = dates.max() else { return [] }
+        let span = last.timeIntervalSince(first)
+        guard span > 0 else { return [first] }
+        return [0.1, 0.5, 0.9].map { first.addingTimeInterval(span * $0) }
+    }
+
     private var chart: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
@@ -280,6 +303,15 @@ struct ProgressScreen: View {
                     }
                 }
                 .chartYScale(domain: 0...100)
+                // Höchstens drei Datumsmarken, etwas vom Rand abgerückt: nichts wird abgeschnitten, auch bei großer Schrift (Rotstift-D2).
+                .chartXAxis {
+                    AxisMarks(values: dateMarks) { value in
+                        AxisGridLine()
+                        AxisValueLabel {
+                            Text(value.as(Date.self) ?? .now, format: .dateTime.day().month(.defaultDigits))
+                        }
+                    }
+                }
                 .chartYAxis {
                     AxisMarks(values: [0, 50, 100]) { value in
                         AxisGridLine()

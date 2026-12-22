@@ -373,6 +373,7 @@
 "source.compare" = "Compare photo and transcript";
 "source.title" = "Photo and transcript";
 "source.hint" = "The whole sheet as it was sent (blacked out). Below is what Margino read. Pinch to zoom.";
+"source.hint.preview" = "For this older work only a small preview of the first page is stored, not the whole sheet that was sent. Below is what Margino read. Pinch to zoom.";
 "source.transcript" = "What Margino read";
 "source.done" = "Done";
 "result.counts" = "%d correct · %d wrong · %d open";
@@ -443,6 +444,7 @@
 "source.page" = "Page %d of %d";
 "close.title" = "Save this work?";
 "close.body" = "This correction has already been counted. Without saving, the result and your decisions are lost.";
+"close.body.demo" = "Sample result: nothing is counted here. Without saving, the result and your decisions are lost.";
 "close.save" = "Save";
 "close.discard" = "Discard";
 "close.keep" = "Keep looking";

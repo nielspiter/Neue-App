@@ -137,7 +137,7 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     if let open, let analysis = open.analysis, let openIndex {
                         NavigationLink { CorrectionDetailView(correction: open) } label: {
-                            HomeRow(thumb: open.photo, subject: open.subject,
+                            HomeRow(leading: .symbol("questionmark", open: true),
                                     title: T("home.open.task", analysis.tasks[openIndex].number),
                                     subtitle: "\(open.subject.title) · \(open.topic)", warning: true)
                         }
@@ -149,8 +149,7 @@ struct HomeView: View {
                             MistakeCollectionView(corrections: corrections.filter { $0.learner == goal.learner },
                                                   initialSubject: goal.subject)
                         } label: {
-                            HomeRow(thumb: corrections.first { $0.subject == goal.subject && $0.learner == goal.learner }?.photo,
-                                    subject: goal.subject,
+                            HomeRow(leading: .symbol("target", open: false),
                                     title: T("home.todo.goal", goal.text),
                                     subtitle: goal.works == 1 ? T("goal.works.one") : T("goal.works", goal.works), warning: false)
                         }
@@ -158,7 +157,7 @@ struct HomeView: View {
                     }
                     if let next, let step = FollowUp.nextStep(next) {
                         NavigationLink { CorrectionDetailView(correction: next) } label: {
-                            HomeRow(thumb: next.photo, subject: next.subject, title: T("next.\(step.key)"),
+                            HomeRow(leading: .symbol(step.symbol, open: false), title: T("next.\(step.key)"),
                                     subtitle: "\(next.subject.title) · \(next.topic)", warning: false)
                         }
                         .buttonStyle(.plain)
@@ -183,10 +182,11 @@ struct HomeView: View {
                 ForEach(Array(corrections.prefix(3).enumerated()), id: \.element.id) { index, correction in
                     if index > 0 { HomeDivider() }
                     NavigationLink { CorrectionDetailView(correction: correction) } label: {
-                        HomeRow(thumb: correction.photo, subject: correction.subject,
+                        // Ergebnis als Ring statt grauem Mini-Foto (Rotstift-D4): Zeilen ohne Lesen des Titels unterscheidbar.
+                        HomeRow(leading: .score(correction),
                                 title: correction.topic.isEmpty ? correction.subject.title : correction.topic,
                                 subtitle: "\(correction.subject.title) · \(correction.createdAt.shortDay)",
-                                warning: !correction.isSettled, trailing: recentTrailing(correction))
+                                warning: !correction.isSettled)
                     }
                     .buttonStyle(.plain)
                 }
@@ -194,42 +194,54 @@ struct HomeView: View {
             .homeList()
         }
     }
-
-    /// Rechts in der Zeile: Note, sonst Punkte, sonst „offen“.
-    private func recentTrailing(_ correction: Correction) -> String {
-        if let grade = correction.grade { return grade.short }
-        return correction.isSettled ? correction.percent.percentText : T("state.open")
-    }
 }
 
-/// Zeile der Listen auf „Heute“: kleines Blatt 40 pt, Titel, Unterzeile; Warnung nur als Punkt.
+/// Was links in einer Zeile auf „Heute“ steht: das Ergebnis als Ring oder ein Zeichen im Kreis.
+enum HomeRowLeading {
+    case score(Correction)
+    case symbol(String, open: Bool)
+}
+
+/// Zeile der Listen auf „Heute“: Ring 40 pt, Titel, Unterzeile; Warnung nur als Punkt.
+/// Ab den Bedienungshilfe-Schriftgrößen steht alles untereinander über die volle Breite (Rotstift-D2), ohne Ring.
 struct HomeRow: View {
     @Environment(\.theme) private var theme
-    let thumb: Data?
-    let subject: Subject
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let leading: HomeRowLeading
     let title: String
     let subtitle: String
     let warning: Bool
     var trailing: String? = nil
 
     var body: some View {
-        HStack(spacing: 12) {
-            SheetThumb(data: thumb, subject: subject, width: 40)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    if warning {
-                        Circle().fill(Color.verdictOpen).frame(width: 8, height: 8).accessibilityHidden(true)
+        Group {
+            if typeSize >= .accessibility1 {
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        titleLine(limit: nil)
+                        Text(subtitle).font(.system(.caption)).foregroundStyle(Color.subtleText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let trailing {
+                            Text(trailing).font(.system(.subheadline, weight: .semibold)).monospacedDigit()
+                        }
                     }
-                    Text(title).font(theme.font(.subheadline, weight: .semibold))
-                        .multilineTextAlignment(.leading).lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    chevron
                 }
-                Text(subtitle).font(.system(.caption)).foregroundStyle(Color.subtleText).lineLimit(1)
+            } else {
+                HStack(spacing: 12) {
+                    leadingView
+                    VStack(alignment: .leading, spacing: 2) {
+                        titleLine(limit: 2)
+                        Text(subtitle).font(.system(.caption)).foregroundStyle(Color.subtleText).lineLimit(1)
+                    }
+                    Spacer(minLength: 8)
+                    if let trailing {
+                        Text(trailing).font(.system(.subheadline, weight: .semibold)).monospacedDigit()
+                    }
+                    chevron
+                }
             }
-            Spacer(minLength: 8)
-            if let trailing {
-                Text(trailing).font(.system(.subheadline, weight: .semibold)).monospacedDigit()
-            }
-            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -237,16 +249,89 @@ struct HomeRow: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
+
+    private func titleLine(limit: Int?) -> some View {
+        HStack(spacing: 6) {
+            if warning {
+                Circle().fill(Color.verdictOpen).frame(width: 8, height: 8).accessibilityHidden(true)
+            }
+            Text(title).font(theme.font(.subheadline, weight: .semibold))
+                .multilineTextAlignment(.leading).lineLimit(limit)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private var leadingView: some View {
+        switch leading {
+        case .score(let correction):
+            ScoreRing(correction: correction)
+        case .symbol(let name, let open):
+            Image(systemName: name)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(open ? Color.verdictOpen : Color.primary)
+                .frame(width: 40, height: 40)
+                .overlay(Circle().strokeBorder(Color.hairline, lineWidth: 1.5))
+                .accessibilityHidden(true)
+        }
+    }
+
+    private var chevron: some View {
+        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary)
+    }
+}
+
+/// Ergebnis einer Arbeit als Ring (Rotstift-D4): Note oder Prozent in der Mitte, Füllstand als Bogen in Graphit;
+/// noch offen (unsicher gelesen): nur ein Punkt in Koralle.
+struct ScoreRing: View {
+    let correction: Correction
+    var size: CGFloat = 40
+
+    var body: some View {
+        ZStack {
+            Circle().strokeBorder(Color.hairline, lineWidth: 1.5)
+            if correction.isSettled {
+                Circle()
+                    .inset(by: 0.75)
+                    .trim(from: 0, to: max(0.02, min(1, correction.percent / 100)))
+                    .stroke(Color.primary, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text(label)
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(5)
+            } else {
+                Circle().fill(Color.verdictOpen).frame(width: 10, height: 10)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var label: String {
+        if let grade = correction.grade { return grade.short }
+        return "\(Int(correction.percent.rounded()))"
+    }
+
+    private var accessibilityText: String {
+        guard correction.isSettled else { return T("state.open") }
+        if let grade = correction.grade { return T("a11y.grade", grade.short, grade.word) }
+        return correction.percent.percentText
+    }
 }
 
 /// Trennlinie #E6E8EB zwischen den Zeilen (im dunklen Modus eine leise helle Linie).
 struct HomeDivider: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         Rectangle()
             .fill(Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.12)
                                   : UIColor(red: 0xE6 / 255, green: 0xE8 / 255, blue: 0xEB / 255, alpha: 1) }))
             .frame(height: 1)
-            .padding(.leading, 66)
+            .padding(.leading, typeSize >= .accessibility1 ? 14 : 66)
     }
 }
 
@@ -300,6 +385,16 @@ struct PaperCard: View {
 }
 
 extension FollowUpStep {
+    /// Zeichen für „Zu tun“ auf „Heute“.
+    var symbol: String {
+        switch self {
+        case .discuss: return "bubble.left.and.bubble.right"
+        case .understand: return "lightbulb"
+        case .practice: return "pencil"
+        case .repeatLater: return "arrow.clockwise"
+        }
+    }
+
     var key: String {
         switch self {
         case .discuss: return "discuss"

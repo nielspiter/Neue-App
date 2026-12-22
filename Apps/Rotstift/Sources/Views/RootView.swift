@@ -67,7 +67,9 @@ struct RootView: View {
                             try? await Task.sleep(for: .milliseconds(600))
                             showScan = true
                         }
-                    }
+                    },
+                    // Beispiel-Modus mit eigenem Foto: Die Positionen gehören zum Beispielblatt, also keine Zeichen aufs Foto.
+                    showsMarks: !scan.isDemo || ScreenshotSupport.shotImages != nil
                 )
                 // Neue Antwort (Rückfrage): Ansicht neu aufbauen, mit der Arbeitskopie aus `draft` und der neuen Antwort.
                 .id(scan.question ?? ""))

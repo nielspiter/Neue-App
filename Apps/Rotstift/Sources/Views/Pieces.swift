@@ -126,11 +126,11 @@ extension Color {
     static let verdictRight = Color(hex: 0x1F9D55)
     /// Falsch: Kreuz.
     static let verdictWrong = Color(hex: 0xD7263D)
-    /// Offen: Fragezeichen, Warnpunkt.
-    static let verdictOpen = Color(hex: 0xD98200)
+    /// Offen: Fragezeichen, Warnpunkt – in der Akzentfarbe der App (Koralle, Rotstift-D1).
+    static let verdictOpen = AppRecipe.coral
 }
 
-/// Zeichen in der Randspalte (Markenzeichen, Rotstift-D4): Häkchen grün, Kreuz rot, Fragezeichen orange, 22 pt, ohne Kreisfläche.
+/// Zeichen in der Randspalte (Markenzeichen, Rotstift-D4): Häkchen grün, Kreuz rot, Fragezeichen Koralle, 22 pt, ohne Kreisfläche.
 struct VerdictMark: View {
     let verdict: Verdict
     /// Offen (unsicher gelesen, noch nicht bewertet): Fragezeichen statt Haken oder Kreuz.
@@ -173,6 +173,8 @@ struct TaskCard: View {
     var onChange: (() -> Void)?
     /// Hinweis zur Lesung („124 oder 144?“) zeigen; aus, wenn ihn die Leseprüfung darüber schon zeigt.
     var showsReadingNote = true
+    /// Steigt, wenn diese Aufgabe von außen geöffnet werden soll (Tippen auf ihr Zeichen auf dem Foto); 0 = nie.
+    var openSignal = 0
     @State private var expanded = false
     /// Kinderansicht: Erklärung nach der Denkfrage aufgedeckt.
     @State private var revealed = UserDefaults.standard.bool(forKey: "shotReveal")
@@ -181,12 +183,13 @@ struct TaskCard: View {
     private var childHint: String { PracticeSheet.safeHint(task.hintChild, answer: task.correctAnswer) }
 
     init(task: Binding<TaskResult>, audience: Audience, editable: Bool = true, maxEditable: Bool = false,
-         showsReadingNote: Bool = true, onChange: (() -> Void)? = nil) {
+         showsReadingNote: Bool = true, openSignal: Int = 0, onChange: (() -> Void)? = nil) {
         _task = task
         self.audience = audience
         self.editable = editable
         self.maxEditable = maxEditable
         self.showsReadingNote = showsReadingNote
+        self.openSignal = openSignal
         self.onChange = onChange
         // Nur für Bildschirmfotos (`-shotExpand YES`): unsichere Aufgaben aufgeklappt zeigen.
         _expanded = State(initialValue: (UserDefaults.standard.bool(forKey: "shotExpand") && task.wrappedValue.needsCheck)
@@ -232,6 +235,10 @@ struct TaskCard: View {
         }
         .padding(14)
         .cardSurface()
+        .onChange(of: openSignal) { _, signal in
+            guard signal > 0 else { return }
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { expanded = true }
+        }
         .overlay {
             if task.needsCheck {
                 RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
@@ -370,24 +377,24 @@ struct TaskCard: View {
                 Button {
                     Haptics.tick(); task.decide(correct: true); onChange?()
                 } label: { Label(T("task.decide.correct"), systemImage: "checkmark") }
-                    .buttonStyle(.bordered).tint(Color.verdictRight)
+                    .buttonStyle(DecisionChipStyle())
                 Button {
                     Haptics.tick(); task.decide(correct: false); onChange?()
                 } label: { Label(T("task.decide.wrong"), systemImage: "xmark") }
-                    .buttonStyle(.bordered).tint(Color.verdictWrong)
+                    .buttonStyle(DecisionChipStyle())
             }
             if !task.unreadable {
                 Button {
                     Haptics.tick(); task.markUnreadable(); onChange?()
                 } label: { Label(T("task.decide.unreadable"), systemImage: "eye.slash") }
-                    .buttonStyle(.bordered).tint(.primary)
+                    .buttonStyle(DecisionChipStyle())
             } else {
                 Text(T("task.unreadable.body")).font(.system(.caption)).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     Haptics.tick(); task.exclude(); onChange?()
                 } label: { Label(T("task.decide.exclude"), systemImage: "minus.circle") }
-                    .buttonStyle(.bordered).tint(.primary)
+                    .buttonStyle(DecisionChipStyle())
             }
         }
     }
@@ -802,4 +809,20 @@ struct AskCard: View {
 extension Color {
     /// Nebentext: dunkler als das System-Grau, damit er auch draußen und mit großer Schrift lesbar bleibt.
     static let subtleText = Color.primary.opacity(0.68)
+}
+
+/// Feine Linie über einem weißen Fußbereich (#ECEDF0, im Dunkelmodus eine leise helle Linie).
+struct FooterLine: View {
+    var body: some View {
+        Rectangle()
+            .fill(Color.hairline)
+            .frame(height: 1)
+            .accessibilityHidden(true)
+    }
+}
+
+extension Color {
+    /// Feine Linie #ECEDF0 (Design-Standard), im Dunkelmodus eine leise helle Linie.
+    static let hairline = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.14)
+                                          : UIColor(red: 0xEC / 255, green: 0xED / 255, blue: 0xF0 / 255, alpha: 1) })
 }

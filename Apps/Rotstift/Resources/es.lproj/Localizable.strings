@@ -373,6 +373,7 @@
 "source.compare" = "Comparar foto y transcripción";
 "source.title" = "Foto y transcripción";
 "source.hint" = "La hoja entera tal como se envió (con datos tapados). Debajo, lo que ha leído Margino. Pellizca para ampliar.";
+"source.hint.preview" = "De este trabajo antiguo solo se guardó una vista previa pequeña de la primera página, no la hoja entera enviada. Debajo, lo que ha leído Margino. Pellizca para ampliar.";
 "source.transcript" = "Lo que ha leído Margino";
 "source.done" = "Listo";
 "result.counts" = "%d bien · %d mal · %d pendientes";
@@ -443,6 +444,7 @@
 "source.page" = "Página %d de %d";
 "close.title" = "¿Guardar este trabajo?";
 "close.body" = "Esta corrección ya se ha contado. Si no guardas, se pierden el resultado y tus decisiones.";
+"close.body.demo" = "Resultado de ejemplo: aquí no se cuenta nada. Si no guardas, se pierden el resultado y tus decisiones.";
 "close.save" = "Guardar";
 "close.discard" = "Descartar";
 "close.keep" = "Seguir viendo";

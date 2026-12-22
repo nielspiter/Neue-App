@@ -373,6 +373,7 @@
 "source.compare" = "Confronta foto e trascrizione";
 "source.title" = "Foto e trascrizione";
 "source.hint" = "Il foglio intero, come è stato inviato (oscurato). Sotto c'è ciò che Margino ha letto. Per ingrandire allarga con due dita.";
+"source.hint.preview" = "Di questo lavoro meno recente è salvata solo una piccola anteprima della prima pagina, non l'intero foglio inviato. Sotto c'è ciò che Margino ha letto. Per ingrandire allarga con due dita.";
 "source.transcript" = "Così ha letto Margino";
 "source.done" = "Fine";
 "result.counts" = "%d giusti · %d sbagliati · %d da fare";
@@ -443,6 +444,7 @@
 "source.page" = "Pagina %d di %d";
 "close.title" = "Salvare questo compito?";
 "close.body" = "Questa correzione è già stata conteggiata. Senza salvare, il risultato e le tue decisioni vanno persi.";
+"close.body.demo" = "Risultato di esempio: qui non viene conteggiato nulla. Senza salvare, il risultato e le tue decisioni vanno persi.";
 "close.save" = "Salva";
 "close.discard" = "Scarta";
 "close.keep" = "Continua a guardare";

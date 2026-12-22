@@ -64,6 +64,8 @@ struct CorrectionDetailView: View {
                         .padding(.horizontal, 20)
                         .padding(.bottom, 24)
                     }
+                    // Platz unter dem letzten Inhalt (Rotstift-D3): Nichts Schwebendes verdeckt die Schritte der Nachbereitung.
+                    .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 72) }
                 }
             } else {
                 EmptyStateView(systemImage: "questionmark.circle", title: T("detail.broken.title"), message: T("detail.broken.body"))
@@ -71,6 +73,8 @@ struct CorrectionDetailView: View {
             if celebrate { ConfettiView().allowsHitTesting(false) }
         }
         .screenBackground()
+        // Der schwebende Foto-Knopf der Menüleiste lag über „Fehler verstehen“ (Bild 5e); hier gibt es oben schon genug Wege.
+        .hidesShellScanButton()
         .navigationTitle(correction.subject.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Color(uiColor: .systemBackground), for: .navigationBar)
@@ -78,7 +82,8 @@ struct CorrectionDetailView: View {
         .sheet(isPresented: $showSheet) {
             SourceCompareSheet(images: correction.sheetPages.compactMap { UIImage(data: $0) },
                                lines: sourceLines,
-                               text: correction.analysis?.shownTextReview?.originalText ?? "")
+                               text: correction.analysis?.shownTextReview?.originalText ?? "",
+                               hint: correction.hasStoredPages ? T("source.hint") : T("source.hint.preview"))
         }
         .toolbar {
             if let analysis = correction.analysis {

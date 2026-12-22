@@ -26,6 +26,8 @@ struct CorrectionResultView: View {
     let onDone: (Bool) -> Void
     /// Gespeichert und gleich die nächste Arbeit fotografieren (mehrere Arbeiten am Stück).
     var onNext: (() -> Void)? = nil
+    /// Korrekturzeichen auf dem Foto zeigen (aus im Beispiel-Modus mit eigenem Foto: die Positionen gehören zum Beispielblatt).
+    let showsMarks: Bool
 
     /// Arbeitskopie: Punkte lassen sich ändern, die Note rechnet sofort neu.
     @State private var analysis: CorrectionAnalysis
@@ -33,8 +35,9 @@ struct CorrectionResultView: View {
     init(images: [UIImage], analysis: CorrectionAnalysis, captureID: UUID, draft: ResultDraft, isDemo: Bool,
          onRetake: @escaping () -> Void,
          question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
-         onDone: @escaping (Bool) -> Void, onNext: (() -> Void)? = nil) {
+         onDone: @escaping (Bool) -> Void, onNext: (() -> Void)? = nil, showsMarks: Bool = true) {
         self.onNext = onNext
+        self.showsMarks = showsMarks
         self.images = images
         self.captureID = captureID
         self.draft = draft
@@ -55,6 +58,10 @@ struct CorrectionResultView: View {
     @State private var confirmClose = false
     /// „Nur offene Stellen“ (Abstimmung mit Astra): blendet richtige Aufgaben aus, bei langen Arbeiten.
     @State private var onlyOpen = false
+    /// Tippen auf ein Zeichen im Foto: diese Aufgabe aufklappen und dorthin rollen (Rotstift-D1).
+    @State private var openTask: Int?
+    @State private var openTick = 0
+    @State private var scrollTarget: String?
 
     private var grade: Grade {
         GradingScale.current.grade(percent: analysis.percent, passMark: GradingScale.currentPassMark)
@@ -93,7 +100,8 @@ struct CorrectionResultView: View {
                     }
                 }
             }
-            .confirmationDialog(T("close.title"), isPresented: $confirmClose, titleVisibility: .visible) {
+            // Als Hinweisfenster in der Mitte (Rotstift-D3): keine Blase über „Schließen“, alle drei Knöpfe ganz sichtbar.
+            .alert(T("close.title"), isPresented: $confirmClose) {
                 Button(T("close.save")) {
                     save()
                     onDone(true)
@@ -101,7 +109,8 @@ struct CorrectionResultView: View {
                 Button(T("close.discard"), role: .destructive) { onDone(false) }
                 Button(T("close.keep"), role: .cancel) {}
             } message: {
-                Text(T("close.body"))
+                // Im Beispiel-Modus wird nichts gezählt (Rotstift-P7b).
+                Text(isDemo ? T("close.body.demo") : T("close.body"))
             }
             .navigationDestination(isPresented: $showFollowUp) {
                 if let saved {
@@ -114,7 +123,8 @@ struct CorrectionResultView: View {
                                 .buttonStyle(.secondary)
                                 .padding(.horizontal, 20)
                                 .padding(.vertical, 10)
-                                .background(.bar)
+                                .background(Color(uiColor: .systemBackground))
+                                .overlay(alignment: .top) { FooterLine() }
                             }
                         }
                 }
@@ -235,9 +245,11 @@ struct CorrectionResultView: View {
                 ForEach(mistakesFirst(analysis.tasks).filter { !onlyOpen || analysis.tasks[$0].verdict != .correct || analysis.tasks[$0].needsCheck }, id: \.self) { index in
                     // „124 oder 144?“ genau einmal: steht die Stelle schon in der Leseprüfung oben, hier nicht noch einmal.
                     TaskCard(task: $analysis.tasks[index], audience: audience, maxEditable: !analysis.pointsPrinted,
-                             showsReadingNote: !(audience == .adult && index == analysis.tasksToCheck.first)) {
+                             showsReadingNote: !(audience == .adult && index == analysis.tasksToCheck.first),
+                             openSignal: openTask == index ? openTick : 0) {
                         syncSaved()
                     }
+                    .id("task-\(index)")
                 }
 
                 if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
@@ -276,6 +288,11 @@ struct CorrectionResultView: View {
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) { saveBar }
+        .onChange(of: scrollTarget) { _, target in
+            guard let target else { return }
+            withAnimation(.easeInOut(duration: 0.35)) { reader.scrollTo(target, anchor: .top) }
+            scrollTarget = nil
+        }
         .onAppear {
             // Nur für automatische Bildschirmfotos: zum gezeigten Teil rollen.
             guard let focus = ScreenshotSupport.focus else { return }
@@ -285,10 +302,12 @@ struct CorrectionResultView: View {
     }
 
     /// Oben das Blatt über die volle Breite, direkt darunter der Stand „4 von 6 richtig“ (Rotstift-D1, D5).
-    /// Rote Zeichen auf dem Foto gibt es nicht: Margino kennt keine verlässliche Position einer Aufgabe auf dem Blatt.
+    /// Auf dem Blatt: Haken, Kreuz oder „?“ in Koralle neben jeder Antwort, deren Stelle die KI angegeben hat.
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SheetPhotoStrip(images: images, height: 300) { showSource = true }
+            SheetPhotoStrip(images: images, height: 300,
+                            marks: showsMarks ? PhotoMark.from(analysis.tasks, pageCount: images.count) : [],
+                            onMarkTap: jump(toTask:)) { showSource = true }
                 .padding(.top, 8)
             Text(T("result.score", analysis.correctCount, analysis.gradedCount))
                 .font(.system(size: 34, weight: .semibold))
@@ -430,6 +449,21 @@ struct CorrectionResultView: View {
         }
     }
 
+    /// Zeichen auf dem Foto angetippt: offene Stelle → Leseprüfung oben, sonst die Aufgabe aufklappen und hinrollen.
+    private func jump(toTask index: Int) {
+        guard analysis.tasks.indices.contains(index) else { return }
+        if audience == .adult && index == analysis.tasksToCheck.first {
+            scrollTarget = "open"
+            return
+        }
+        if onlyOpen && analysis.tasks[index].verdict == .correct && !analysis.tasks[index].needsCheck {
+            onlyOpen = false
+        }
+        openTask = index
+        openTick += 1
+        scrollTarget = "task-\(index)"
+    }
+
     /// Zählung über der Aufgabenliste, gleiche Grundmenge wie in allen Ansichten.
     /// Eine unsichere Lesung wurde entschieden (richtig, falsch oder ohne Wertung) und ist nicht mehr offen.
     private var hasDecidedReading: Bool {
@@ -504,7 +538,9 @@ struct CorrectionResultView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
-        .background(.bar)
+        // Fußbereich weiß mit feiner Linie oben statt grauem Band (Rotstift-D5).
+        .background(Color(uiColor: .systemBackground))
+        .overlay(alignment: .top) { FooterLine() }
     }
 
     /// Speichert die Arbeit und öffnet die Nachbereitung.

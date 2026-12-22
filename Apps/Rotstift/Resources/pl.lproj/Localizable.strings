@@ -373,6 +373,7 @@
 "source.compare" = "Porównaj zdjęcie i odczyt";
 "source.title" = "Zdjęcie i odczyt";
 "source.hint" = "Cała kartka tak, jak została wysłana (zaczerniona). Poniżej to, co odczytał Margino. Aby powiększyć, rozsuń dwoma palcami.";
+"source.hint.preview" = "Przy tej starszej pracy zapisano tylko mały podgląd pierwszej strony, a nie całą wysłaną kartkę. Poniżej to, co odczytał Margino. Aby powiększyć, rozsuń dwoma palcami.";
 "source.transcript" = "Tak odczytał Margino";
 "source.done" = "Gotowe";
 "result.counts" = "%d dobrze · %d źle · %d otwarte";
@@ -443,6 +444,7 @@
 "source.page" = "Strona %d z %d";
 "close.title" = "Zapisać tę pracę?";
 "close.body" = "Ta korekta została już policzona. Bez zapisania wynik i twoje decyzje przepadną.";
+"close.body.demo" = "Przykładowy wynik: tutaj nic nie jest liczone. Bez zapisania wynik i twoje decyzje przepadną.";
 "close.save" = "Zapisz";
 "close.discard" = "Odrzuć";
 "close.keep" = "Oglądaj dalej";

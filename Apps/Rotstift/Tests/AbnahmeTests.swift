@@ -134,6 +134,76 @@ final class AbnahmeTests: XCTestCase {
         XCTAssertEqual(old.sheetPages, [Data([7])])
     }
 
+    // MARK: P4b: Umzug eines alten Speichers (ohne pagesData, asksUsed, lastQuestion, ohne Zeichen-Positionen)
+
+    @MainActor
+    func testStoreFromBeforePagesOpensWithCurrentModel() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("rotstift-alt-\(UUID().uuidString).store")
+        defer {
+            for suffix in ["", "-shm", "-wal"] { try? FileManager.default.removeItem(atPath: url.path + suffix) }
+        }
+        // Gespeicherte Auswertung wie früher: ohne `mark` an den Aufgaben.
+        let demoURL = try XCTUnwrap(Bundle.main.url(forResource: "DemoRechnen", withExtension: "json"))
+        var json = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: demoURL)) as? [String: Any])
+        let tasks = try XCTUnwrap(json["tasks"] as? [[String: Any]])
+        json["tasks"] = tasks.map { task -> [String: Any] in
+            var old = task
+            old.removeValue(forKey: "mark")
+            return old
+        }
+        let analysisData = try JSONSerialization.data(withJSONObject: json)
+        let id = UUID()
+        do {
+            let old = try ModelContainer(for: Schema([AlterSpeicher.Correction.self]),
+                                         configurations: ModelConfiguration(url: url, cloudKitDatabase: .none))
+            let work = AlterSpeicher.Correction(id: id, analysisData: analysisData, photo: Data([7, 7]))
+            old.mainContext.insert(work)
+            try old.mainContext.save()
+        }
+        let current = try ModelContainer(for: Correction.self,
+                                         configurations: ModelConfiguration(url: url, cloudKitDatabase: .none))
+        let loaded = try XCTUnwrap(try current.mainContext.fetch(FetchDescriptor<Correction>()).first { $0.id == id })
+        let analysis = try XCTUnwrap(loaded.analysis, "Alte Arbeit bleibt lesbar")
+        XCTAssertEqual(analysis.tasks.count, 6)
+        XCTAssertTrue(analysis.tasks.allSatisfy { $0.mark == nil }, "Ohne Position keine Zeichen auf dem Foto")
+        XCTAssertTrue(PhotoMark.from(analysis.tasks, pageCount: 1).isEmpty)
+        XCTAssertTrue(loaded.pages.isEmpty)
+        XCTAssertFalse(loaded.hasStoredPages, "Blatt ansehen sagt ehrlich: nur die Vorschau")
+        XCTAssertEqual(loaded.sheetPages, [Data([7, 7])])
+        XCTAssertEqual(loaded.asksUsed, 0)
+        XCTAssertEqual(loaded.lastQuestion, "")
+    }
+
+    // MARK: D1: Korrekturzeichen auf dem Foto
+
+    func testMarksFollowTheSheetAndTheDecisions() throws {
+        var analysis = try rechnen()
+        let marks = PhotoMark.from(analysis.tasks, pageCount: 1)
+        XCTAssertEqual(marks.count, 6)
+        XCTAssertEqual(marks.first { analysis.tasks[$0.task].number == "a" }?.kind, .cross)
+        XCTAssertEqual(marks.first { analysis.tasks[$0.task].number == "e" }?.kind, .question)
+        XCTAssertEqual(marks.filter { $0.kind == .check }.count, 4)
+        XCTAssertEqual(marks.map(\.order), Array(0..<6))
+        // Entschieden: aus „?“ wird Haken; nicht gewertet: kein Zeichen; Seite fehlt: kein Zeichen.
+        let e = try XCTUnwrap(analysis.tasks.firstIndex { $0.number == "e" })
+        analysis.tasks[e].decide(correct: true)
+        XCTAssertEqual(PhotoMark.from(analysis.tasks, pageCount: 1).first { $0.task == e }?.kind, .check)
+        analysis.tasks[e].exclude()
+        XCTAssertNil(PhotoMark.from(analysis.tasks, pageCount: 1).first { $0.task == e })
+        XCTAssertTrue(PhotoMark.from(analysis.tasks, pageCount: 0).isEmpty)
+    }
+
+    func testInvalidMarkIsIgnored() throws {
+        let json = #"{"number": "1", "question": "q", "mark": {"page": 0, "x": 0, "y": 0}}"#
+        XCTAssertNil(try JSONDecoder().decode(TaskResult.self, from: Data(json.utf8)).mark)
+        let outside = #"{"number": "1", "question": "q", "mark": {"page": 1, "x": 1.4, "y": 0.2}}"#
+        XCTAssertNil(try JSONDecoder().decode(TaskResult.self, from: Data(outside.utf8)).mark)
+        let broken = #"{"number": "1", "question": "q", "mark": "oben"}"#
+        XCTAssertNil(try JSONDecoder().decode(TaskResult.self, from: Data(broken.utf8)).mark)
+        let good = #"{"number": "1", "question": "q", "mark": {"page": 2, "x": 0.5, "y": 0.25}}"#
+        XCTAssertEqual(try JSONDecoder().decode(TaskResult.self, from: Data(good.utf8)).mark, TaskMark(page: 2, x: 0.5, y: 0.25))
+    }
+
     // MARK: P5: vier Plätze, der vierte heißt Seite 4 oder Lösungsblatt
 
     func testFourthSlotIsPageFourOrAnswerKey() {
@@ -198,5 +268,39 @@ final class AbnahmeTests: XCTestCase {
         // 0 bis 15 Punkte: 5 Punkte (ab 45 %) ist die schwächste bestandene Note.
         XCTAssertFalse(GradingScale.points.usesPassMark(defaults: defaults))
         XCTAssertEqual(GradingScale.points.passLine(defaults: defaults), 45, accuracy: 0.001)
+    }
+}
+
+/// Datenmodell der Arbeit, wie es vor Rotstift-P4 gespeichert wurde (ohne `pagesData`, `asksUsed`, `lastQuestion`).
+/// Nur für den Umzugstest: Gleicher Name wie heute, damit der Speicher dieselbe Tabelle hat.
+enum AlterSpeicher {
+    @Model
+    final class Correction {
+        var id: UUID = UUID()
+        var createdAt: Date = Date()
+        var subjectRaw: String = "other"
+        var topic: String = ""
+        var learnerRaw: String = "hare"
+        var analysisData: Data?
+        @Attribute(.externalStorage) var photo: Data?
+        var pointsAwarded: Double = 0
+        var pointsMax: Double = 0
+        var openTasks: Int = 0
+        var excludedTasks: Int = 0
+        var practiceDoneRaw: String = ""
+        var discussedAt: Date?
+        var understoodAt: Date?
+        var repeatedAt: Date?
+
+        init(id: UUID, analysisData: Data, photo: Data) {
+            self.id = id
+            self.subjectRaw = "math"
+            self.topic = "Rechnen"
+            self.analysisData = analysisData
+            self.photo = photo
+            self.pointsAwarded = 4
+            self.pointsMax = 5
+            self.openTasks = 1
+        }
     }
 }
