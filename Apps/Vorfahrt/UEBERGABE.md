@@ -3,6 +3,14 @@
 Zweig: `claude/fuehrerschein-leitbild` (von `claude/project-thread-hebc7k`). Projektdatei: koordination/projektseite/projekte/fuehrerschein.json (cznay1).
 Entscheidungen: koordination/entscheidungen/fuehrerschein.md (cznay1). Wecker: trig_01GPbU4CDXrnG5R61dxJXxLE (Teil 5); alter trig_01WP5AwnHEW2Ky8FtkrHsfb2 (Teil 4) noch aktiv, Löschen war blockiert – Steuerung gebeten.
 
+## Stand 22.12.2026 (Funktionsprüfung und Umbau, gilt vor allem darunter)
+- Gebaut: echte Gratis-Grenze (15 Übungsantworten am Tag), Prüfungsreife aus eigenen Treffern je Lernstufe, Übungsprüfung mit Zurück, Markieren,
+  Übersicht, Fortsetzen nach Neustart und Nachlesen, Prüfungsart Erweiterung, 58 Schilder mit Bedeutung, gezeichnete Kreuzungen, Erinnerung,
+  Sprache der Fragen, dunkles Aussehen, eigene Ich-Seite, Straße als Markenzeichen (Themen, Heute, Plan, nach der Etappe).
+- `scripts/aktive_apps.txt` auf diesem Zweig enthält „Vorfahrt“, sonst baut die CI die App nicht. Der alte Zweig `-lauf` wird nicht mehr gebraucht.
+- Nach dem nächsten Zusammenführen muss der Vermittlungsdienst neu veröffentlicht werden (Rezept `fuehrerschein` Fassung 2: Antwort in der App-Sprache).
+- Braucht den Inhaber: amtlicher Fragenkatalog samt Videos (Lizenz), Name und Anschrift auf der Datenschutzseite, App-Eintrag und Kaufartikel.
+
 ## Stand 14.12.2026 ~21:30 Wien
 - Erledigt: Leitbild v1, Soll v1, Entwürfe v1 (entwuerfe/: stile.json, auswahl.html, 30 Bilder, bewertung.md, quelle/build.py erzeugt alles neu),
   Abstimmung Runde 1 (entwuerfe/abstimmung.md: Claude + Claude blind; Frage V2 fiel als „Kopie“ durch → V3).

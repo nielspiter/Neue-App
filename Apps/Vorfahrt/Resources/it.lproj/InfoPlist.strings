@@ -1,3 +1,3 @@
 "CFBundleDisplayName" = "Etavo";
-"NSCameraUsageDescription" = "Per fotografare un cartello che vuoi capire.";
-"NSPhotoLibraryUsageDescription" = "Per scegliere la foto di un cartello.";
+"NSCameraUsageDescription" = "Per fotografare un cartello e riceverne la spiegazione.";
+"NSPhotoLibraryUsageDescription" = "Per scegliere una foto esistente di un cartello.";

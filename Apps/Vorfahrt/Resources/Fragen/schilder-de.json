@@ -1,0 +1,350 @@
+[
+ {
+  "number": "101",
+  "group": "danger",
+  "name": "Gefahrstelle",
+  "meaning": "Warnt vor einer Gefahr, oft mit einem Zusatzzeichen genauer erklärt. Langsamer fahren und bremsbereit sein."
+ },
+ {
+  "number": "102",
+  "group": "danger",
+  "name": "Kreuzung mit Vorfahrt von rechts",
+  "meaning": "An der nächsten Kreuzung oder Einmündung gilt rechts vor links."
+ },
+ {
+  "number": "103",
+  "group": "danger",
+  "name": "Kurve",
+  "meaning": "Eine gefährliche Kurve kommt. Vor der Kurve abbremsen, nicht erst darin."
+ },
+ {
+  "number": "114",
+  "group": "danger",
+  "name": "Schleuder- oder Rutschgefahr",
+  "meaning": "Die Fahrbahn kann bei Nässe oder Schmutz rutschig sein. Tempo senken, nicht ruckartig lenken oder bremsen."
+ },
+ {
+  "number": "124",
+  "group": "danger",
+  "name": "Stau",
+  "meaning": "Hier ist mit stehendem Verkehr zu rechnen. Abstand vergrößern und bremsbereit sein."
+ },
+ {
+  "number": "125",
+  "group": "danger",
+  "name": "Gegenverkehr",
+  "meaning": "Ab hier kommt Ihnen Verkehr auf derselben Fahrbahn entgegen. Rechts bleiben."
+ },
+ {
+  "number": "131",
+  "group": "danger",
+  "name": "Ampel",
+  "meaning": "Eine Lichtzeichenanlage kommt, oft hinter einer Kurve oder außerorts. Mit Rot rechnen."
+ },
+ {
+  "number": "133",
+  "group": "danger",
+  "name": "Fußgänger",
+  "meaning": "Hier sind Menschen zu Fuß auf oder an der Fahrbahn. Langsamer fahren."
+ },
+ {
+  "number": "136",
+  "group": "danger",
+  "name": "Kinder",
+  "meaning": "Kinder können plötzlich auf die Fahrbahn laufen. Langsam und bremsbereit fahren."
+ },
+ {
+  "number": "138",
+  "group": "danger",
+  "name": "Radverkehr",
+  "meaning": "Hier kreuzen oder fahren viele Radfahrer. Auf den toten Winkel und Abstand achten."
+ },
+ {
+  "number": "151",
+  "group": "danger",
+  "name": "Bahnübergang",
+  "meaning": "Ein Bahnübergang kommt. Schienenfahrzeuge haben Vorrang, ab hier nicht überholen."
+ },
+ {
+  "number": "201",
+  "group": "priority",
+  "name": "Andreaskreuz",
+  "meaning": "Schienenfahrzeuge haben Vorrang. Warten, wenn sich ein Zug nähert, Schranken sich senken oder rotes Licht blinkt."
+ },
+ {
+  "number": "205",
+  "group": "priority",
+  "name": "Vorfahrt gewähren",
+  "meaning": "Der Verkehr auf der anderen Straße fährt zuerst. Anhalten nur, wenn nötig."
+ },
+ {
+  "number": "206",
+  "group": "priority",
+  "name": "Halt. Vorfahrt gewähren.",
+  "meaning": "Immer anhalten, auch wenn frei ist. Danach Vorfahrt gewähren."
+ },
+ {
+  "number": "208",
+  "group": "priority",
+  "name": "Vorrang des Gegenverkehrs",
+  "meaning": "An der Engstelle fährt der Gegenverkehr zuerst. Sie warten."
+ },
+ {
+  "number": "301",
+  "group": "priority",
+  "name": "Vorfahrt",
+  "meaning": "Sie haben Vorfahrt, aber nur an der nächsten Kreuzung oder Einmündung."
+ },
+ {
+  "number": "306",
+  "group": "priority",
+  "name": "Vorfahrtstraße",
+  "meaning": "Sie haben Vorfahrt, bis die Vorfahrtstraße aufgehoben wird. Außerorts ist Parken auf der Fahrbahn verboten."
+ },
+ {
+  "number": "307",
+  "group": "priority",
+  "name": "Ende der Vorfahrtstraße",
+  "meaning": "Die Vorfahrtstraße endet. Ohne andere Zeichen gilt dann rechts vor links."
+ },
+ {
+  "number": "308",
+  "group": "priority",
+  "name": "Vorrang vor dem Gegenverkehr",
+  "meaning": "An der Engstelle dürfen Sie zuerst fahren. Der Gegenverkehr wartet."
+ },
+ {
+  "number": "720",
+  "group": "priority",
+  "name": "Grünpfeil",
+  "meaning": "Bei Rot dürfen Sie nach dem Anhalten rechts abbiegen, wenn niemand behindert oder gefährdet wird."
+ },
+ {
+  "number": "209",
+  "group": "regulatory",
+  "name": "Vorgeschriebene Fahrtrichtung rechts",
+  "meaning": "Sie müssen hier rechts abbiegen."
+ },
+ {
+  "number": "215",
+  "group": "regulatory",
+  "name": "Kreisverkehr",
+  "meaning": "Rechts herum fahren. Steht darüber „Vorfahrt gewähren“, hat der Verkehr im Kreis Vorfahrt."
+ },
+ {
+  "number": "220",
+  "group": "regulatory",
+  "name": "Einbahnstraße",
+  "meaning": "Fahren nur in Pfeilrichtung."
+ },
+ {
+  "number": "222",
+  "group": "regulatory",
+  "name": "Rechts vorbei",
+  "meaning": "Am Hindernis oder an der Insel rechts vorbeifahren."
+ },
+ {
+  "number": "224",
+  "group": "regulatory",
+  "name": "Haltestelle",
+  "meaning": "Haltestelle für Bus oder Straßenbahn. Bis zu 15 m davor und dahinter nicht parken, auf Fahrgäste achten."
+ },
+ {
+  "number": "237",
+  "group": "regulatory",
+  "name": "Radweg",
+  "meaning": "Weg nur für den Radverkehr. Autos dürfen ihn nicht benutzen."
+ },
+ {
+  "number": "239",
+  "group": "regulatory",
+  "name": "Gehweg",
+  "meaning": "Weg nur für Fußgänger. Andere dürfen ihn nur mit Zusatzzeichen benutzen."
+ },
+ {
+  "number": "240",
+  "group": "regulatory",
+  "name": "Gemeinsamer Geh- und Radweg",
+  "meaning": "Fußgänger und Radfahrer teilen sich diesen Weg. Autos dürfen ihn nicht benutzen."
+ },
+ {
+  "number": "242.1",
+  "group": "regulatory",
+  "name": "Beginn einer Fußgängerzone",
+  "meaning": "Nur für Fußgänger. Fahrzeuge nur mit Zusatzzeichen, dann mit Schrittgeschwindigkeit."
+ },
+ {
+  "number": "244.1",
+  "group": "regulatory",
+  "name": "Beginn einer Fahrradstraße",
+  "meaning": "Autos nur mit Zusatzzeichen. Höchstens 30 km/h, Radfahrer dürfen nebeneinander fahren."
+ },
+ {
+  "number": "245",
+  "group": "regulatory",
+  "name": "Bussonderfahrstreifen",
+  "meaning": "Dieser Fahrstreifen ist für Linienbusse. Andere nur, wenn ein Zusatzzeichen es erlaubt."
+ },
+ {
+  "number": "250",
+  "group": "regulatory",
+  "name": "Verbot für Fahrzeuge aller Art",
+  "meaning": "Kein Fahrzeug darf hier fahren. Schieben ist erlaubt."
+ },
+ {
+  "number": "251",
+  "group": "regulatory",
+  "name": "Verbot für Kraftwagen",
+  "meaning": "Autos und andere mehrspurige Kraftfahrzeuge dürfen hier nicht fahren."
+ },
+ {
+  "number": "253",
+  "group": "regulatory",
+  "name": "Verbot für Kraftfahrzeuge über 3,5 t",
+  "meaning": "Gilt für Lkw über 3,5 t, auch mit Anhänger. Pkw und Busse sind nicht gemeint."
+ },
+ {
+  "number": "254",
+  "group": "regulatory",
+  "name": "Verbot für Radverkehr",
+  "meaning": "Radfahrer dürfen hier nicht fahren."
+ },
+ {
+  "number": "259",
+  "group": "regulatory",
+  "name": "Verbot für Fußgänger",
+  "meaning": "Fußgänger dürfen hier nicht gehen."
+ },
+ {
+  "number": "262",
+  "group": "regulatory",
+  "name": "Tatsächliche Masse",
+  "meaning": "Verboten für Fahrzeuge, die gerade mehr wiegen als angegeben (Fahrzeug mit Ladung und Insassen)."
+ },
+ {
+  "number": "264",
+  "group": "regulatory",
+  "name": "Tatsächliche Breite",
+  "meaning": "Verboten für Fahrzeuge, die breiter sind als angegeben, Ladung und Spiegel zählen mit."
+ },
+ {
+  "number": "265",
+  "group": "regulatory",
+  "name": "Tatsächliche Höhe",
+  "meaning": "Verboten für Fahrzeuge, die höher sind als angegeben, Ladung und Dachbox zählen mit."
+ },
+ {
+  "number": "267",
+  "group": "regulatory",
+  "name": "Verbot der Einfahrt",
+  "meaning": "Hier dürfen Sie nicht hineinfahren, meist das Ende einer Einbahnstraße."
+ },
+ {
+  "number": "270.1",
+  "group": "regulatory",
+  "name": "Beginn einer Umweltzone",
+  "meaning": "Einfahrt nur mit der Umweltplakette, die das Zusatzzeichen zeigt."
+ },
+ {
+  "number": "272",
+  "group": "regulatory",
+  "name": "Verbot des Wendens",
+  "meaning": "Hier dürfen Sie nicht wenden. Abbiegen bleibt erlaubt."
+ },
+ {
+  "number": "274",
+  "group": "regulatory",
+  "name": "Zulässige Höchstgeschwindigkeit",
+  "meaning": "Sie dürfen höchstens so schnell fahren wie angegeben, hier 30 km/h."
+ },
+ {
+  "number": "274.1",
+  "group": "regulatory",
+  "name": "Beginn einer Tempo-30-Zone",
+  "meaning": "In der ganzen Zone höchstens 30 km/h. An Kreuzungen gilt meist rechts vor links."
+ },
+ {
+  "number": "274.2",
+  "group": "regulatory",
+  "name": "Ende einer Tempo-30-Zone",
+  "meaning": "Die Zone endet. Innerorts gelten wieder 50 km/h, wenn nichts anderes steht."
+ },
+ {
+  "number": "276",
+  "group": "regulatory",
+  "name": "Überholverbot für Kraftfahrzeuge aller Art",
+  "meaning": "Sie dürfen hier keine mehrspurigen Kraftfahrzeuge und keine Krafträder mit Beiwagen überholen."
+ },
+ {
+  "number": "277",
+  "group": "regulatory",
+  "name": "Überholverbot für Kraftfahrzeuge über 3,5 t",
+  "meaning": "Lkw über 3,5 t dürfen hier nicht überholen. Pkw dürfen es weiter."
+ },
+ {
+  "number": "278",
+  "group": "regulatory",
+  "name": "Ende der Höchstgeschwindigkeit",
+  "meaning": "Die angezeigte Höchstgeschwindigkeit ist aufgehoben. Es gilt wieder das übliche Tempo."
+ },
+ {
+  "number": "282",
+  "group": "regulatory",
+  "name": "Ende sämtlicher Streckenverbote",
+  "meaning": "Alle bisherigen Tempolimits und Überholverbote dieser Strecke enden."
+ },
+ {
+  "number": "283",
+  "group": "regulatory",
+  "name": "Absolutes Haltverbot",
+  "meaning": "Hier ist jedes Halten auf der Fahrbahn verboten."
+ },
+ {
+  "number": "286",
+  "group": "regulatory",
+  "name": "Eingeschränktes Haltverbot",
+  "meaning": "Halten bis 3 Minuten ist erlaubt, länger nur zum Ein- und Aussteigen oder Be- und Entladen."
+ },
+ {
+  "number": "310",
+  "group": "guide",
+  "name": "Ortstafel",
+  "meaning": "Ab hier gelten die Regeln für innerorts, zum Beispiel höchstens 50 km/h."
+ },
+ {
+  "number": "314",
+  "group": "guide",
+  "name": "Parken",
+  "meaning": "Hier dürfen Sie parken. Zusatzzeichen können Zeit oder Fahrzeuge einschränken."
+ },
+ {
+  "number": "325.1",
+  "group": "guide",
+  "name": "Beginn eines verkehrsberuhigten Bereichs",
+  "meaning": "Schrittgeschwindigkeit fahren, Kinder dürfen auf der Straße spielen. Parken nur auf markierten Flächen. Beim Verlassen Vorfahrt gewähren."
+ },
+ {
+  "number": "330.1",
+  "group": "guide",
+  "name": "Autobahn",
+  "meaning": "Hier beginnt die Autobahn. Nur Kraftfahrzeuge über 60 km/h, kein Wenden, kein Halten."
+ },
+ {
+  "number": "331.1",
+  "group": "guide",
+  "name": "Kraftfahrstraße",
+  "meaning": "Hier beginnt eine Kraftfahrstraße. Nur Kraftfahrzeuge über 60 km/h, kein Wenden, kein Halten auf der Fahrbahn."
+ },
+ {
+  "number": "350",
+  "group": "guide",
+  "name": "Fußgängerüberweg",
+  "meaning": "Zebrastreifen: Wer hinüber will, hat Vorrang. Langsam heranfahren, dort nicht überholen."
+ },
+ {
+  "number": "357",
+  "group": "guide",
+  "name": "Sackgasse",
+  "meaning": "Die Straße endet, mit dem Auto geht es dort nicht weiter."
+ }
+]

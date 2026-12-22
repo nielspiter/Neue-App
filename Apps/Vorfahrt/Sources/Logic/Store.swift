@@ -2,17 +2,31 @@ import Foundation
 import Observation
 
 /// Lernstand, nur auf dem iPhone (eine JSON-Datei im App-Ordner, kein Konto, kein Netz).
+/// Neue Felder immer optional, damit ältere Lernstände weiter laden.
 struct LearningData: Codable, Equatable {
     var cards: [String: CardState] = [:]
     var exams: [ExamRecord] = []
-    /// Tage, an denen eine Etappe geschafft wurde (für die Serie).
+    /// Tage, an denen eine Etappe geschafft wurde (für die Serie und die Strecke).
     var doneDays: [Date] = []
     var examDate: Date?
-    var signPhotosUsed = 0
-    /// Fortschritt der heutigen Etappe (optional, damit ältere Lernstände ohne diese Felder weiter laden).
+    /// Termin nur ungefähr bekannt (aus dem Fragebogen), wird dann mit „ca.“ gezeigt.
+    var examDateIsRough: Bool?
+    var examKind: ExamKind?
+    /// Fortschritt der heutigen Etappe.
     var legDay: Date?
     var legTotal: Int?
     var legDone: Int?
+    /// Etappe wurde auf die Gratis-Grenze gekürzt.
+    var legCapped: Bool?
+    /// Übungsantworten heute (für die Gratis-Grenze).
+    var practiceDay: Date?
+    var practiceCount: Int?
+    /// Treffer je Lernabschnitt (Schlüssel = `Stage.rawValue`), Grundlage der Prüfungsreife.
+    var tallies: [String: HitTally]?
+    /// Angefangene Übungsprüfung.
+    var openExam: ExamDraft?
+    /// Tägliche Erinnerung: Minuten seit Mitternacht, nil = aus.
+    var reminderMinutes: Int?
 }
 
 struct ExamRecord: Codable, Equatable, Identifiable {
@@ -22,21 +36,52 @@ struct ExamRecord: Codable, Equatable, Identifiable {
     let passed: Bool
     /// Fehlerpunkte je Thema.
     let byTopic: [String: Int]
+    var kind: ExamKind?
+    /// Gestellte Fragen und eigene Antworten, zum Nachlesen im Verlauf.
+    var questionIDs: [String]?
+    var answers: [String: ExamAnswer]?
+    /// Von selbst abgegeben, weil die Übungszeit vorbei war.
+    var timeUp: Bool?
+
+    var rules: ExamRules { ExamRules(kind ?? .first) }
+
+    func wrong(in bank: [Question]) -> [Question] {
+        guard let ids = questionIDs else { return [] }
+        let byID = Dictionary(bank.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return ids.compactMap { byID[$0] }.filter { !$0.isRight(answers?[$0.id] ?? ExamAnswer()) }
+    }
+}
+
+/// Wo steht die Prüfung zeitlich?
+enum ExamDay: Equatable {
+    case none, past, today
+    case ahead(Int)
 }
 
 @MainActor @Observable
 final class LearningStore {
     private(set) var data: LearningData
     private(set) var bank: [Question]
+    /// Tagesgrenze ohne Vollversion (`FreeLimits.legQuestions`), nil = ohne Grenze. Setzt die App nach dem Kaufstand.
+    var practiceLimit: Int?
+    /// Der Lernstand war beim Start nicht lesbar; eine Kopie der Datei liegt daneben.
+    private(set) var wasDamaged = false
     private let url: URL?
+    @ObservationIgnored private var readinessCache: (key: String, value: Readiness.Estimate)?
 
     init(bank: [Question], url: URL? = LearningStore.defaultURL) {
         self.bank = bank
         self.url = url
-        if let url, let raw = try? Data(contentsOf: url), let d = try? JSONDecoder().decode(LearningData.self, from: raw) {
+        guard let url, let raw = try? Data(contentsOf: url) else { data = LearningData(); return }
+        if let d = try? JSONDecoder().decode(LearningData.self, from: raw) {
             data = d
         } else {
+            // Nie einfach überschreiben: Datei zur Seite legen, dann neu beginnen.
             data = LearningData()
+            wasDamaged = true
+            let copy = Self.damagedURL(for: url)
+            try? FileManager.default.removeItem(at: copy)
+            try? FileManager.default.moveItem(at: url, to: copy)
         }
     }
 
@@ -45,61 +90,202 @@ final class LearningStore {
             .appendingPathComponent("vorfahrt-lernstand.json")
     }
 
+    nonisolated static func damagedURL(for url: URL) -> URL { url.appendingPathExtension("defekt") }
+
     /// Sprache gewechselt: gleiche Kennungen, neue Texte.
     func reload(bank: [Question]) { self.bank = bank }
 
     func state(_ id: String) -> CardState { data.cards[id] ?? CardState() }
 
+    // MARK: Antworten
+
+    /// Eine Übungsantwort (Etappe, Thema, gemerkte Fragen …). Zählt für die Tagesgrenze.
     func record(_ q: Question, correct: Bool, leg: Bool = false, now: Date = .now) {
+        let day = Calendar.current.startOfDay(for: now)
         if leg {
-            let day = Calendar.current.startOfDay(for: now)
             if data.legDay != day {
                 // Erste Antwort des Tages: Umfang der Etappe festhalten, damit „noch N Fragen“ gleichmäßig sinkt.
-                data.legDay = day; data.legTotal = todayPlan.total; data.legDone = 0
+                let plan = todayPlan(now: now)
+                data.legCapped = plan.total < fullPlan(now: now).total ? true : nil
+                data.legTotal = plan.total
+                data.legDay = day; data.legDone = 0
             }
             data.legDone = (data.legDone ?? 0) + 1
         }
-        data.cards[q.id] = Leitner.answer(state(q.id), correct: correct, now: now)
+        if data.practiceDay != day { data.practiceDay = day; data.practiceCount = 0 }
+        data.practiceCount = (data.practiceCount ?? 0) + 1
+        apply(q, correct: correct, now: now)
         save()
     }
 
-    /// Heutige Etappe: beantwortet und Gesamtumfang (vor der ersten Antwort = Plan von heute).
-    func legProgress(now: Date = .now) -> (done: Int, total: Int) {
-        if let d = data.legDay, Calendar.current.isDate(d, inSameDayAs: now), let t = data.legTotal {
-            let done = min(data.legDone ?? 0, t)
-            return (done, t)
-        }
-        return (0, todayPlan.total)
+    /// Lernkasten und Trefferquote fortschreiben.
+    private func apply(_ q: Question, correct: Bool, now: Date) {
+        let before = state(q.id)
+        var all = data.tallies ?? [:]
+        var t = all[String(before.stage.rawValue)] ?? HitTally()
+        t.total += 1
+        if correct { t.right += 1 }
+        all[String(before.stage.rawValue)] = t
+        data.tallies = all
+        data.cards[q.id] = Leitner.answer(before, correct: correct, now: now)
+    }
+
+    func practiceCount(now: Date = .now) -> Int {
+        guard let d = data.practiceDay, Calendar.current.isDate(d, inSameDayAs: now) else { return 0 }
+        return data.practiceCount ?? 0
+    }
+
+    /// Übrige Gratis-Fragen heute, nil = ohne Grenze.
+    func practiceLeft(now: Date = .now) -> Int? {
+        practiceLimit.map { max(0, $0 - practiceCount(now: now)) }
+    }
+
+    /// Fragen einer Übungsrunde: Antworten gemischt und auf die Tagesgrenze gekürzt. Leer = Grenze erreicht.
+    func round(_ questions: [Question], now: Date = .now) -> [Question] {
+        var rng = SystemRandomNumberGenerator()
+        let list = practiceLeft(now: now).map { Array(questions.prefix($0)) } ?? questions
+        return list.map { $0.shuffled(using: &rng) }
     }
 
     func toggleFlag(_ q: Question) {
         var s = state(q.id); s.flagged.toggle(); data.cards[q.id] = s; save()
     }
 
+    // MARK: Tagesetappe
+
+    /// Heutige Etappe: beantwortet und Gesamtumfang (vor der ersten Antwort = Plan von heute).
+    func legProgress(now: Date = .now) -> (done: Int, total: Int) {
+        if let d = data.legDay, Calendar.current.isDate(d, inSameDayAs: now), let t = data.legTotal {
+            let done = min(data.legDone ?? 0, t)
+            // Gratis-Grenze mit anderen Runden aufgebraucht: Mehr geht heute nicht, die begonnene Etappe gilt als geschafft.
+            if done > 0, practiceLeft(now: now) == 0 { return (done, done) }
+            // Ist gar keine Frage mehr da (alles beantwortet, nichts fällig), ist die Etappe fertig.
+            return done < t && openLegQuestions(now: now).isEmpty ? (t, t) : (done, t)
+        }
+        return (0, todayPlan(now: now).total)
+    }
+
+    /// Etappe von heute abschließen, sobald alle Fragen beantwortet sind.
     func finishLeg(now: Date = .now) {
+        let p = legProgress(now: now)
+        guard p.total > 0, p.done >= p.total else { return }
         let day = Calendar.current.startOfDay(for: now)
         if !data.doneDays.contains(day) { data.doneDays.append(day); save() }
     }
 
-    func addExam(questions: [Question], wrong: [Question], now: Date = .now) -> ExamRecord {
-        let r = ExamRules.evaluate(wrong: wrong)
+    func isLegDone(now: Date = .now) -> Bool {
+        data.doneDays.contains { Calendar.current.isDate($0, inSameDayAs: now) }
+    }
+
+    func todayPlan(now: Date = .now) -> DailyPlan.Leg { fullPlan(now: now).capped(to: practiceLeft(now: now)) }
+
+    /// Plan ohne Gratis-Grenze.
+    private func fullPlan(now: Date) -> DailyPlan.Leg {
+        DailyPlan.today(newLeft: newQuestions.count, due: dueQuestions(now: now).count, daysLeft: planningDays(now: now))
+    }
+
+    /// Kaufstand hat sich geändert. Nach dem Kauf wächst eine gekürzte Etappe auf den vollen Umfang.
+    func setAccess(_ unlimited: Bool, now: Date = .now) {
+        practiceLimit = unlimited ? nil : FreeLimits.legQuestions
+        guard unlimited, data.legCapped == true, let d = data.legDay, Calendar.current.isDate(d, inSameDayAs: now) else { return }
+        data.legTotal = max(data.legTotal ?? 0, (data.legDone ?? 0) + fullPlan(now: now).total)
+        data.legCapped = nil
+        save()
+    }
+
+    /// Alle Fragen, die heute als Etappe in Frage kommen: erst Wiederholungen, dann neue (Themen gemischt).
+    private func openLegQuestions(now: Date) -> [Question] {
+        var rng = SeededRNG(seed: UInt64(Calendar.current.ordinality(of: .day, in: .era, for: now) ?? 1))
+        return dueQuestions(now: now).shuffled(using: &rng) + newQuestions.shuffled(using: &rng)
+    }
+
+    /// Noch offene Fragen der heutigen Etappe.
+    func todayQuestions(now: Date = .now) -> [Question] {
+        let p = legProgress(now: now)
+        let left = max(0, p.total - p.done)
+        if let d = data.legDay, Calendar.current.isDate(d, inSameDayAs: now) {
+            return Array(openLegQuestions(now: now).prefix(left))
+        }
+        let plan = todayPlan(now: now)
+        let all = openLegQuestions(now: now)
+        let due = dueQuestions(now: now).count
+        return Array(all.prefix(due).prefix(plan.review)) + Array(all.dropFirst(due).prefix(plan.fresh))
+    }
+
+    /// Fragen, die bis zur Prüfung nach heutigem Plan nicht mehr drankommen.
+    func unseenAtExam(now: Date = .now) -> Int {
+        DailyPlan.unseenAtExam(newLeft: newQuestions.count, due: dueQuestions(now: now).count,
+                               daysLeft: planningDays(now: now), limit: practiceLimit)
+    }
+
+    // MARK: Übungsprüfung
+
+    var examRules: ExamRules { ExamRules(data.examKind ?? .first) }
+
+    func startExam(now: Date = .now) -> ExamDraft {
+        var rng = SystemRandomNumberGenerator()
+        let questions = examRules.draw(from: bank, using: &rng).map { $0.shuffled(using: &rng) }
+        let draft = ExamDraft(kind: examRules.kind, questions: questions, start: now)
+        data.openExam = draft
+        save()
+        return draft
+    }
+
+    func saveExam(_ draft: ExamDraft?) { data.openExam = draft; save() }
+
+    /// Abgeben: bewertet, in den Verlauf, jede beantwortete Frage in den Lernkasten.
+    @discardableResult
+    func submitExam(_ draft: ExamDraft, timeUp: Bool = false, now: Date = .now) -> ExamRecord {
+        let questions = draft.questions(from: bank)
+        let wrong = draft.wrong(in: questions)
+        let r = draft.rules.evaluate(wrong: wrong)
         var by: [String: Int] = [:]
         for q in wrong { by[q.topic.rawValue, default: 0] += q.points }
-        let rec = ExamRecord(date: now, errorPoints: r.errorPoints, passed: r.passed, byTopic: by)
+        let rec = ExamRecord(date: now, errorPoints: r.errorPoints, passed: r.passed, byTopic: by, kind: draft.kind,
+                             questionIDs: draft.questionIDs, answers: draft.answers, timeUp: timeUp ? true : nil)
         data.exams.append(rec)
-        for q in questions { record(q, correct: !wrong.contains(q), now: now) }
+        let wrongIDs = Set(wrong.map(\.id))
+        // Offene Fragen kosten Punkte, sagen aber nichts über das Können: Lernkasten und Trefferquote bleiben.
+        for q in questions where !draft.answer(q.id).isEmpty { apply(q, correct: !wrongIDs.contains(q.id), now: now) }
+        data.openExam = nil
         save()
         return rec
     }
 
-    /// „Alle Daten löschen“ aus den Einstellungen des Kerns.
-    func deleteAll() {
-        data = LearningData()
-        if let url { try? FileManager.default.removeItem(at: url) }
+    /// Eine offene Prüfung, deren Zeit abgelaufen ist, wird beim nächsten Öffnen abgegeben (wie in der echten Prüfung).
+    @discardableResult
+    func submitExpiredExam(now: Date = .now) -> ExamRecord? {
+        guard let d = data.openExam, d.isTimeUp(now: now) else { return nil }
+        // Nichts beantwortet: keine Prüfung, also auch kein Eintrag im Verlauf.
+        guard d.answeredCount > 0 else { saveExam(nil); return nil }
+        // Zeitpunkt der Abgabe ist das Ende der Übungszeit, nicht das Öffnen der App.
+        return submitExam(d, timeUp: true, now: d.end)
     }
 
-    func setExamDate(_ d: Date?) { data.examDate = d; save() }
-    func useSignPhoto() { data.signPhotosUsed += 1; save() }
+    func examsToday(now: Date = .now) -> Int {
+        data.exams.filter { Calendar.current.isDate($0.date, inSameDayAs: now) }.count
+    }
+
+    // MARK: Einstellungen
+
+    func setExamDate(_ d: Date?, rough: Bool = false) {
+        data.examDate = d
+        data.examDateIsRough = d != nil && rough ? true : nil
+        save()
+    }
+
+    func setExamKind(_ k: ExamKind) { data.examKind = k; save() }
+    func setReminder(minutes: Int?) { data.reminderMinutes = minutes; save() }
+
+    /// „Alle Daten löschen“: Lernstand samt Sicherungskopie einer beschädigten Datei.
+    func deleteAll() {
+        data = LearningData()
+        wasDamaged = false
+        if let url {
+            try? FileManager.default.removeItem(at: url)
+            try? FileManager.default.removeItem(at: Self.damagedURL(for: url))
+        }
+    }
 
     // MARK: Auswertungen
 
@@ -109,80 +295,113 @@ final class LearningStore {
         Leitner.counts(data.cards, ids: bank.filter { $0.topic == topic }.map(\.id))
     }
 
-    var daysLeft: Int? {
-        guard let d = data.examDate else { return nil }
+    func examDay(now: Date = .now) -> ExamDay {
+        guard let d = data.examDate else { return .none }
         let cal = Calendar.current
-        return max(0, cal.dateComponents([.day], from: cal.startOfDay(for: .now), to: cal.startOfDay(for: d)).day ?? 0)
+        let days = cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: d)).day ?? 0
+        return days < 0 ? .past : days == 0 ? .today : .ahead(days)
     }
 
-    var dueQuestions: [Question] { bank.filter { Leitner.isDue(state($0.id), now: .now) } }
+    /// Tage für den Plan; ein vergangener Termin zählt wie keiner.
+    func planningDays(now: Date = .now) -> Int? {
+        switch examDay(now: now) {
+        case .none, .past: nil
+        case .today: 0
+        case .ahead(let n): n
+        }
+    }
+
+    /// Strecke bis zur Prüfung: geschaffte Etappen, Nummer der jetzigen und Anteil des Wegs (0…1).
+    func road(now: Date = .now) -> (stage: Int, total: Int, progress: Double) {
+        let done = data.doneDays.count
+        let finished = isLegDone(now: now)
+        let left = max(1, (planningDays(now: now) ?? 28) - (finished ? 1 : 0))
+        let p = legProgress(now: now)
+        let part = finished || p.total == 0 ? 0 : Double(p.done) / Double(p.total)
+        return (max(1, done + (finished ? 0 : 1)), done + left, min(1, (Double(done) + part) / Double(done + left)))
+    }
+
+    func dueQuestions(now: Date = .now) -> [Question] { bank.filter { Leitner.isDue(state($0.id), now: now) } }
     var newQuestions: [Question] { bank.filter { state($0.id).stage == .new } }
     var flagged: [Question] { bank.filter { state($0.id).flagged } }
-
-    var todayPlan: DailyPlan.Leg {
-        DailyPlan.today(newLeft: newQuestions.count, due: dueQuestions.count, daysLeft: daysLeft)
-    }
-
-    /// Fragen der heutigen Etappe: erst Wiederholungen, dann neue (Themen gemischt).
-    func todayQuestions() -> [Question] {
-        let p = todayPlan
-        var rng = SeededRNG(seed: UInt64(Calendar.current.ordinality(of: .day, in: .era, for: .now) ?? 1))
-        return Array(dueQuestions.shuffled(using: &rng).prefix(p.review))
-            + Array(newQuestions.shuffled(using: &rng).prefix(p.fresh))
-    }
 
     func questions(topic: Topic) -> [Question] { bank.filter { $0.topic == topic } }
 
     /// Fragen zu einem Verkehrszeichen (Nummer ohne Zusatz, z. B. "274" für "274-30").
     func questions(sign: String) -> [Question] {
-        let base = sign.split(separator: "-").first.map(String.init) ?? sign
+        let base = SignCatalog.base(sign)
         return bank.filter { $0.sign == base }
     }
 
-    var readiness: Readiness.Estimate { Readiness.estimate(bank: bank, states: data.cards) }
+    var stageTallies: [Stage: HitTally] {
+        var out: [Stage: HitTally] = [:]
+        for (k, v) in data.tallies ?? [:] { if let s = Int(k).flatMap(Stage.init(rawValue:)) { out[s] = v } }
+        return out
+    }
 
-    var streak: Int {
+    var readiness: Readiness.Estimate {
+        let t = stageTallies
+        // Die Simulation kostet etwas Rechenzeit: nur neu rechnen, wenn sich etwas geändert hat.
+        let c = counts
+        let key = Stage.allCases.map { "\(c[$0] ?? 0)/\(t[$0]?.right ?? 0)/\(t[$0]?.total ?? 0)" }.joined(separator: "|") + examRules.kind.rawValue
+        if let cache = readinessCache, cache.key == key { return cache.value }
+        let value = Readiness.estimate(bank: bank, states: data.cards, tallies: t, rules: examRules)
+        readinessCache = (key, value)
+        return value
+    }
+
+    func streak(now: Date = .now) -> Int {
         let cal = Calendar.current
         let days = Set(data.doneDays.map { cal.startOfDay(for: $0) })
-        var d = cal.startOfDay(for: .now)
+        var d = cal.startOfDay(for: now)
         if !days.contains(d) { d = cal.date(byAdding: .day, value: -1, to: d)! }
         var n = 0
         while days.contains(d) { n += 1; d = cal.date(byAdding: .day, value: -1, to: d)! }
         return n
     }
 
-    /// Nur für automatische Bildschirmfotos (`-seedDemo YES`): ein glaubwürdiger Lernstand nach knapp zwei Wochen
-    /// (Etappe 12, drei Übungsprüfungen, Prüfung in 38 Tagen, 7 Fragen der heutigen Etappe beantwortet). Nur bei leerem Lernstand.
+    /// Nur für automatische Bildschirmfotos (`-seedDemo YES`): Ein Lernender übt elf Tage lang über dieselben Wege wie in der
+    /// App (`record`, `submitExam`), dazu drei Übungsprüfungen nachmittags; heute sind sieben Fragen beantwortet.
+    /// So passen Lernkasten, Verlauf und Prüfungsreife zusammen. Nur bei leerem Lernstand.
     func seedDemo(now: Date = .now) {
         guard data.cards.isEmpty, data.exams.isEmpty else { return }
         let cal = Calendar.current
-        let day = cal.startOfDay(for: now)
-        data.examDate = cal.date(byAdding: .day, value: 38, to: day)
-        for (i, q) in bank.enumerated() {
-            var c = CardState()
-            switch i % 10 {
-            case 0, 1, 2, 3:
-                c.stage = .solid; c.right = 3; c.due = cal.date(byAdding: .day, value: 1 + i % 6, to: day)!
-            case 4, 5:
-                c.stage = .almost; c.right = 1
-                c.due = i % 60 == 4 ? day : cal.date(byAdding: .day, value: 2, to: day)!
-            case 6:
-                c.stage = .shaky; c.right = 1; c.wrong = 1
-                c.due = i % 60 == 6 ? day : cal.date(byAdding: .day, value: 1, to: day)!
-            default:
-                continue
+        let today = cal.startOfDay(for: now)
+        func at(_ offset: Int, _ hour: Int, _ minute: Int) -> Date {
+            cal.date(bySettingHour: hour, minute: minute, second: 0, of: cal.date(byAdding: .day, value: offset, to: today)!)!
+        }
+        data.examDate = cal.date(byAdding: .day, value: 38, to: today)
+        var rng = SeededRNG(seed: 7)
+        func knows(_ q: Question) -> Bool {
+            let chance: Double = switch state(q.id).stage { case .new: 0.74; case .shaky: 0.84; case .almost: 0.93; case .solid: 0.97 }
+            return Double.random(in: 0..<1, using: &rng) < chance
+        }
+        for offset in -11 ... -1 {
+            let time = at(offset, 17, 20)
+            for q in todayQuestions(now: time) { record(q, correct: knows(q), leg: true, now: time) }
+            finishLeg(now: time)
+            if [-7, -4, -1].contains(offset) {
+                let questions = examRules.draw(from: bank, using: &rng)
+                var draft = ExamDraft(kind: .first, questions: questions, start: at(offset, 18, 5 + offset + 11))
+                for q in questions {
+                    let right = q.answers.filter(\.correct).compactMap(\.origin)
+                    // Mit jeder Prüfung sicherer.
+                    let ok = Double.random(in: 0..<1, using: &rng) < 0.96 + Double(offset) * 0.018
+                    if q.isNumber { draft.setNumber(ok ? q.number : (q.number ?? 0) + 5, in: q.id) }
+                    else if ok { right.forEach { draft.toggle($0, in: q.id) } }
+                    else { draft.toggle(q.answers.first { !$0.correct }?.origin ?? 0, in: q.id) }
+                }
+                submitExam(draft, now: at(offset, 18, 33 + offset + 11))
             }
-            data.cards[q.id] = c
         }
-        for (n, (points, ok)) in [(14, false), (9, true), (6, true)].enumerated() {
-            let d = cal.date(byAdding: .day, value: -6 + n * 2, to: day)!
-            data.exams.append(ExamRecord(date: d, errorPoints: points, passed: ok, byTopic: ["priority": ok ? 0 : 5]))
-        }
-        data.doneDays = (1...11).compactMap { cal.date(byAdding: .day, value: -$0, to: day) }
-        data.legDay = day
-        data.legTotal = todayPlan.total + 7
-        data.legDone = 7
+        for q in todayQuestions(now: now).prefix(7) { record(q, correct: knows(q), leg: true, now: now) }
         save()
+    }
+
+    /// Nur für Bildschirmfotos: Gratis-Fragen des Tages sind verbraucht (`-shotLimit YES`).
+    func seedLimitReached(now: Date = .now) {
+        data.practiceDay = Calendar.current.startOfDay(for: now)
+        data.practiceCount = FreeLimits.legQuestions
     }
 
     private func save() {

@@ -3,6 +3,7 @@ import PhotoCore
 
 /// Gratis-Grenzen (ehrliche Bezahlseite: was gratis bleibt, steht auf der Bezahlseite und im Profil).
 enum FreeLimits {
+    /// Übungsantworten am Tag, egal ob Etappe, Thema oder gemerkte Fragen (Übungsprüfungen zählen nicht).
     static let legQuestions = 15
     static let examsPerDay = 1
     static let signPhotos = 3
@@ -43,20 +44,28 @@ enum AppRecipe {
         return theme
     }()
 
-    static let config = AppConfig(
-        id: appID,
-        displayName: "Etavo",
-        theme: theme,
-        freeScans: FreeLimits.signPhotos,
-        subscriptions: SubscriptionConfig(oneTime: OneTimeOffers(lifetimeID: "vorfahrt.bis.zur.pruefung", listedFirst: true)),
-        legal: LegalLinks(
-            privacy: URL(string: "https://nielspiter.github.io/Neue-App/vorfahrt/privacy.html")!,
-            terms: LegalLinks.appleStandardTerms,
-            support: URL(string: "https://nielspiter.github.io/Neue-App/vorfahrt/support.html")
-        ),
-        // Die ruhige Bezahlseite des Kerns nennt sonst „Kündigen … während der Gratis-Tage“ – bei einem Einmalkauf falsch.
-        texts: ["paywall.calm.cancel": T("paywall.cancel.own")]
-    )
+    /// Neu berechnet bei jedem Sprachwechsel (die Texte des Kerns hängen an der App-Sprache).
+    static var config: AppConfig {
+        AppConfig(
+            id: appID,
+            displayName: "Etavo",
+            theme: theme,
+            freeScans: FreeLimits.signPhotos,
+            subscriptions: SubscriptionConfig(oneTime: OneTimeOffers(lifetimeID: "vorfahrt.bis.zur.pruefung", listedFirst: true)),
+            legal: LegalLinks(
+                privacy: URL(string: "https://nielspiter.github.io/Neue-App/vorfahrt/privacy.html")!,
+                terms: LegalLinks.appleStandardTerms,
+                support: URL(string: "https://nielspiter.github.io/Neue-App/vorfahrt/support.html")
+            ),
+            texts: KernTexts.all()
+        )
+    }
+
+    /// Alle Dienste des Kerns. Kein Beispiel-Ergebnis: Ist die Auswertung nicht erreichbar, sagt die App das ehrlich,
+    /// statt irgendein Schild zu „erkennen“.
+    @MainActor static func services() -> CoreServices {
+        CoreServices(config: config, paywall: paywall, demoResult: nil)
+    }
 
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
@@ -64,11 +73,10 @@ enum AppRecipe {
         benefits: [
             PaywallBenefit(systemImage: "road.lanes", text: T("paywall.b.legs"), freeValue: "\(FreeLimits.legQuestions)", premiumValue: "∞"),
             PaywallBenefit(systemImage: "octagon", text: T("paywall.b.exams"), freeValue: "\(FreeLimits.examsPerDay)", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "camera", text: T("paywall.b.photos"), freeValue: "\(FreeLimits.signPhotos)", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "triangle", text: T("paywall.b.signs"), freeValue: "✓", premiumValue: "✓")
+            PaywallBenefit(systemImage: "camera", text: T("paywall.b.photos"), freeValue: "\(FreeLimits.signPhotos)", premiumValue: "∞")
         ],
         symbol: "road.lanes",
-        freeNote: T("paywall.free")
+        freeNote: T("paywall.free", FreeLimits.legQuestions, FreeLimits.examsPerDay, FreeLimits.signPhotos)
     ) }
 
     static var questions: [OnboardingQuestion] {
@@ -78,10 +86,10 @@ enum AppRecipe {
                 kind: .info(systemImage: "road.lanes", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
             ),
             OnboardingQuestion(
-                id: "country", title: T("q.country.title"),
+                id: "kind", title: T("q.kind.title"), subtitle: T("q.kind.sub"),
                 kind: .choice([
-                    OnboardingOption("de", title: T("q.country.de")),
-                    OnboardingOption("at", title: T("q.country.at"))
+                    OnboardingOption("first", title: T("q.kind.first")),
+                    OnboardingOption("extension", title: T("q.kind.ext"))
                 ])
             ),
             OnboardingQuestion(
@@ -97,7 +105,7 @@ enum AppRecipe {
     }
 
     /// Ungefährer Prüfungstermin aus dem Fragebogen (im Profil genau einstellbar).
-    static func examDate(_ answers: OnboardingAnswers) -> Date? {
+    static func examDate(_ answers: OnboardingAnswers, now: Date = .now) -> Date? {
         let days: Int
         switch answers["when"] {
         case "2w": days = 14
@@ -105,13 +113,11 @@ enum AppRecipe {
         case "2m": days = 60
         default: return nil
         }
-        return Calendar.current.date(byAdding: .day, value: days, to: .now)
+        return Calendar.current.date(byAdding: .day, value: days, to: now)
     }
 
-    /// Beispiel-Ergebnis für den Demo-Modus (ohne Proxy, z. B. Bildschirmfotos).
-    static let demoResult: Data? = """
-    {"found":"sign","signs":[{"number":"205","name":"Vorfahrt gewähren","category":"priority",
-    "meaning":"Du musst Fahrzeugen auf der kreuzenden Straße Vorfahrt lassen.","what_to_do":"Anhalten nur, wenn jemand kommt.",
-    "certainty":"high"}],"country_hint":"DE","confidence":0.95,"note":"Nicht verwechseln: Bei „Stopp“ (Zeichen 206) musst du immer anhalten."}
-    """.data(using: .utf8)
+    /// Prüfungsart aus dem Fragebogen (im Profil änderbar).
+    static func examKind(_ answers: OnboardingAnswers) -> ExamKind {
+        answers["kind"] == "extension" ? .extended : .first
+    }
 }

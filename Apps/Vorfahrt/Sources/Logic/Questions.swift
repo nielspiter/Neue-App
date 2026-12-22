@@ -16,6 +16,8 @@ struct Question: Codable, Identifiable, Hashable, Sendable {
     struct Answer: Codable, Hashable, Sendable {
         let text: String
         let correct: Bool
+        /// Platz in der Fragensammlung. Bleibt beim Mischen gleich, damit gespeicherte Prüfungen lesbar bleiben.
+        var origin: Int?
     }
     let id: String
     let topic: Topic
@@ -24,13 +26,15 @@ struct Question: Codable, Identifiable, Hashable, Sendable {
     let points: Int
     let text: String
     /// Ankreuz-Antworten (leer bei Zahlenfrage).
-    let answers: [Answer]
+    var answers: [Answer]
     /// Richtige Zahl bei Zahlenfragen (z. B. „Wie viele Meter …?“).
     let number: Double?
     let unit: String?
     let explanation: String
     /// Gezeichnetes Verkehrszeichen (Nummer nach StVO-Katalog, z. B. "205"), falls die Frage eines zeigt.
     let sign: String?
+    /// Gezeichnete Kreuzung von oben, falls die Frage eine zeigt.
+    var scene: JunctionScene?
 
     var isNumber: Bool { number != nil }
 
@@ -47,6 +51,35 @@ struct Question: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
+extension Question {
+    /// Gleiche Frage, Antworten in neuer Reihenfolge (sonst stünde die richtige fast immer oben).
+    func shuffled<R: RandomNumberGenerator>(using rng: inout R) -> Question {
+        var q = self
+        q.answers = answers.shuffled(using: &rng)
+        return q
+    }
+
+    /// Feste Reihenfolge aus einer gespeicherten Prüfung.
+    func ordered(by origins: [Int]) -> Question {
+        let byOrigin = Dictionary(answers.enumerated().map { ($1.origin ?? $0, $1) }, uniquingKeysWith: { a, _ in a })
+        let list = origins.compactMap { byOrigin[$0] }
+        guard list.count == answers.count else { return self }
+        var q = self
+        q.answers = list
+        return q
+    }
+
+    /// Originalplätze der angekreuzten Antworten.
+    func origins(of selected: Set<Int>) -> [Int] {
+        selected.sorted().filter { answers.indices.contains($0) }.map { answers[$0].origin ?? $0 }.sorted()
+    }
+}
+
+/// Kreuzungen, die `JunctionView` zeichnet. Das gelbe Auto ist immer das eigene und kommt von unten.
+enum JunctionScene: String, Codable, CaseIterable, Sendable {
+    case right, left, oncomingLeft, tee, bothLeft, rightAndOncoming
+}
+
 /// Fragensammlung je Sprache (Resources/Fragen/fragen-<sprache>.json; fehlt die Sprache, gilt Deutsch).
 enum QuestionBank {
     static let languages = ["de", "en"]
@@ -56,7 +89,11 @@ enum QuestionBank {
         guard let url = bundle.url(forResource: "fragen-\(lang)", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let list = try? JSONDecoder().decode([Question].self, from: data) else { return [] }
-        return list
+        return list.map { q in
+            var q = q
+            for i in q.answers.indices { q.answers[i].origin = i }
+            return q
+        }
     }
 
     /// Prüft eine Sammlung auf Fehler (für Tests und Freigabe): Kennung doppelt, Punkte außerhalb 2–5,
@@ -94,5 +131,30 @@ enum QuestionSearch {
 
     static func fold(_ s: String) -> String {
         s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de"))
+    }
+}
+
+/// Übersicht der wichtigsten Verkehrszeichen (Resources/Fragen/schilder-<sprache>.json, Quelle tools/schilder.py).
+struct SignInfo: Codable, Identifiable, Hashable, Sendable {
+    enum Group: String, Codable, CaseIterable, Sendable { case danger, priority, regulatory, guide }
+    let number: String
+    let group: Group
+    let name: String
+    let meaning: String
+    var id: String { number }
+}
+
+enum SignCatalog {
+    static func load(language: String, bundle: Bundle = .main) -> [SignInfo] {
+        let lang = QuestionBank.languages.contains(language) ? language : "de"
+        guard let url = bundle.url(forResource: "schilder-\(lang)", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let list = try? JSONDecoder().decode([SignInfo].self, from: data) else { return [] }
+        return list
+    }
+
+    /// Nummer ohne Wert-Zusatz, z. B. "274" für "274-30".
+    static func base(_ number: String) -> String {
+        number.split(separator: "-").first.map(String.init) ?? number
     }
 }

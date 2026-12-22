@@ -37,8 +37,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: "Zum Fotografieren eines Verkehrszeichens, das du erklärt haben möchtest."
-        NSPhotoLibraryUsageDescription: "Zum Auswählen eines Fotos von einem Verkehrszeichen."
+        NSCameraUsageDescription: "Damit Sie ein Verkehrszeichen fotografieren und erklären lassen können."
+        NSPhotoLibraryUsageDescription: "Damit Sie ein vorhandenes Foto eines Verkehrszeichens auswählen können."
         # Grundstil „Etappe“ (leicht und modern): Nata Sans Light/Regular/SemiBold, SIL OFL 1.1 (Resources/Fonts/OFL-NataSans.txt).
         UIAppFonts: [NataSans-Light.ttf, NataSans-Regular.ttf, NataSans-SemiBold.ttf]
         ProxyBaseURL: $(PROXY_BASE_URL)

@@ -317,7 +317,8 @@
     "correct": false
    }
   ],
-  "explanation": "Without signs, traffic from the right has priority (StVO § 8)."
+  "explanation": "Without signs, traffic from the right has priority (StVO § 8).",
+  "scene": "right"
  },
  {
   "id": "p02",
@@ -431,7 +432,8 @@
     "correct": false
    }
   ],
-  "explanation": "Turning left, you let oncoming traffic pass (StVO § 9)."
+  "explanation": "Turning left, you let oncoming traffic pass (StVO § 9).",
+  "scene": "oncomingLeft"
  },
  {
   "id": "p07",
@@ -460,7 +462,7 @@
   "topic": "priority",
   "basis": "G",
   "points": 4,
-  "text": "You enter a roundabout with this sign. What is right?",
+  "text": "You enter a roundabout. This sign and “Give way” (sign 205) above it stand at the entrance. What is right?",
   "answers": [
    {
     "text": "Traffic in the roundabout has priority",
@@ -475,7 +477,7 @@
     "correct": true
    }
   ],
-  "explanation": "Do not signal when entering, signal right when leaving (StVO § 8).",
+  "explanation": "With signs 215 and 205 together, traffic in the roundabout has priority. Do not signal when entering, signal right when leaving (StVO § 8 para. 1a).",
   "sign": "215"
  },
  {
@@ -521,7 +523,7 @@
     "correct": false
    }
   ],
-  "explanation": "Maximum speed: applies until lifted or a new sign.",
+  "explanation": "Maximum speed: applies until it is lifted or replaced by another sign. A junction alone does not end it.",
   "sign": "274"
  },
  {
@@ -766,7 +768,7 @@
     "correct": false
    },
    {
-    "text": "Children under 150 cm, also in the back seat",
+    "text": "This rule also applies in the back seat",
     "correct": true
    }
   ],
@@ -1063,9 +1065,9 @@
   "topic": "behaviour",
   "basis": "B",
   "points": 3,
-  "text": "What minimum design speed must a vehicle have to use the motorway (km/h)?",
+  "text": "Only motor vehicles designed to go faster than … km/h may use the motorway.",
   "answers": [],
-  "explanation": "Only vehicles that can go faster than 60 km/h may use the motorway (StVO § 18).",
+  "explanation": "The design speed must be above 60 km/h (StVO § 18 para. 1).",
   "number": 60,
   "unit": "km/h"
  },
@@ -1140,9 +1142,9 @@
   "topic": "behaviour",
   "basis": "G",
   "points": 3,
-  "text": "Up to how many metres before a junction is parking forbidden (from where the kerb lines meet)?",
+  "text": "There is no cycle path beside the road. Up to how many metres before a junction is parking forbidden (from where the kerb lines meet)?",
   "answers": [],
-  "explanation": "No parking within 5 m before and after junctions (StVO § 12).",
+  "explanation": "No parking within 5 m before and after junctions. With a cycle path on the right beside the road it is 8 m before them (StVO § 12 para. 3).",
   "number": 5,
   "unit": "m"
  },
@@ -1450,7 +1452,7 @@
   "points": 4,
   "text": "Up to how many metres before and after a bus stop sign is parking forbidden?",
   "answers": [],
-  "explanation": "Up to 15 m before and after bus stop signs (StVO § 12).",
+  "explanation": "Up to 15 m before and after bus stop signs (StVO Annex 2, sign 224).",
   "number": 15,
   "unit": "m"
  },
@@ -1474,7 +1476,7 @@
     "correct": true
    }
   ],
-  "explanation": "Signal when leaving, do not signal when entering, do not stop inside (StVO § 9a)."
+  "explanation": "Signal when leaving, do not signal when entering, do not stop inside (StVO § 8 para. 1a)."
  },
  {
   "id": "v24",
@@ -1945,7 +1947,7 @@
   "points": 4,
   "text": "Outside towns: up to how many metres before and after a St Andrew's cross is parking forbidden?",
   "answers": [],
-  "explanation": "In towns up to 5 m each, outside towns up to 50 m each (StVO § 12).",
+  "explanation": "In towns up to 5 m each, outside towns up to 50 m each (StVO Annex 2, sign 201).",
   "number": 50,
   "unit": "m"
  },
@@ -1956,7 +1958,7 @@
   "points": 4,
   "text": "Up to how many metres before a zebra crossing is stopping forbidden?",
   "answers": [],
-  "explanation": "No stopping on zebra crossings and up to 5 m before them (StVO § 12).",
+  "explanation": "No stopping on zebra crossings and up to 5 m before them (StVO Annex 2, sign 293).",
   "number": 5,
   "unit": "m"
  },
@@ -2255,7 +2257,7 @@
     "correct": true
    }
   ],
-  "explanation": "Carry part I and your licence; part II belongs safely at home (FZV § 11, FeV § 4)."
+  "explanation": "Carry part I and your licence; part II belongs safely at home (FZV § 13 Abs. 6, FeV § 4)."
  },
  {
   "id": "t13",
@@ -3198,7 +3200,7 @@
   "points": 3,
   "text": "In town: up to how many metres before and after a St Andrew's cross must you not park?",
   "answers": [],
-  "explanation": "In town no parking up to 5 m before and after a St Andrew's cross, outside towns up to 50 m (StVO § 12).",
+  "explanation": "In town no parking up to 5 m before and after a St Andrew's cross, outside towns up to 50 m (StVO Annex 2, sign 201).",
   "number": 5,
   "unit": "m"
  },
@@ -3209,7 +3211,7 @@
   "points": 3,
   "text": "Up to how many metres before traffic lights must you not stop if you would hide them?",
   "answers": [],
-  "explanation": "Stopping is not allowed up to 10 m before traffic lights if you would hide them (StVO § 12).",
+  "explanation": "Stopping is not allowed up to 10 m before traffic lights if you would hide them (StVO § 37 para. 1).",
   "number": 10,
   "unit": "m"
  },
@@ -3332,7 +3334,8 @@
     "correct": false
    }
   ],
-  "explanation": "Without signs, priority to the right applies at crossroads and T-junctions (StVO § 8)."
+  "explanation": "Without signs, priority to the right applies at crossroads and T-junctions (StVO § 8).",
+  "scene": "tee"
  },
  {
   "id": "p24",
@@ -3848,7 +3851,7 @@
   "text": "A row of white triangles (shark teeth) is marked across your lane. What does it mean?",
   "answers": [
    {
-    "text": "This is the give-way line, I give way",
+    "text": "I must give way here",
     "correct": true
    },
    {
@@ -3856,11 +3859,11 @@
     "correct": false
    },
    {
-    "text": "If necessary I stop at this line",
+    "text": "If traffic comes, I wait",
     "correct": true
    }
   ],
-  "explanation": "The give-way line (sign 342) shows where to wait when you must give way."
+  "explanation": "Shark teeth (sign 342) highlight an existing duty to give way, for example at a cycle highway."
  },
  {
   "id": "v46",
@@ -4058,7 +4061,7 @@
     "correct": false
    }
   ],
-  "explanation": "Number plates must always be readable (FZV § 10). So clean them before driving."
+  "explanation": "Number plates must always be readable (StVO § 23 para. 1). So clean them before driving."
  },
  {
   "id": "b29",
@@ -4355,7 +4358,8 @@
     "correct": true
    }
   ],
-  "explanation": "Opposing left-turners turn in front of each other unless the situation or the layout of the junction requires otherwise (StVO § 9 para. 4)."
+  "explanation": "Opposing left-turners turn in front of each other unless the situation or the layout of the junction requires otherwise (StVO § 9 para. 4).",
+  "scene": "bothLeft"
  },
  {
   "id": "p30",
@@ -4378,6 +4382,7 @@
    }
   ],
   "explanation": "On a priority road (sign 306) you have priority. Still stay careful (StVO § 1).",
+  "scene": "right",
   "sign": "306"
  },
  {
@@ -4400,7 +4405,8 @@
     "correct": true
    }
   ],
-  "explanation": "Without lights and without signs, priority to the right applies (StVO § 8). If priority signs are on the traffic-light post, they apply."
+  "explanation": "Without lights and without signs, priority to the right applies (StVO § 8). If priority signs are on the traffic-light post, they apply.",
+  "scene": "right"
  },
  {
   "id": "p32",
@@ -4445,7 +4451,8 @@
     "correct": true
    }
   ],
-  "explanation": "When turning left you must let oncoming vehicles pass – also on a priority road (StVO § 9 para. 3)."
+  "explanation": "When turning left you must let oncoming vehicles pass – also on a priority road (StVO § 9 para. 3).",
+  "scene": "oncomingLeft"
  },
  {
   "id": "v44",
@@ -4481,7 +4488,7 @@
     "correct": true
    },
    {
-    "text": "Trams, when there is no room on the left (as a rule on the right)",
+    "text": "With a tram, as a rule",
     "correct": true
    },
    {
@@ -5064,5 +5071,51 @@
    }
   ],
   "explanation": "Dirt and oil residues do not belong in the sewer. Car washes treat the water."
+ },
+ {
+  "id": "p34",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Junction without signs or lights. You drive the yellow car straight on, the blue one comes from the left. What applies?",
+  "answers": [
+   {
+    "text": "I may go first",
+    "correct": true
+   },
+   {
+    "text": "The blue car may go first",
+    "correct": false
+   },
+   {
+    "text": "I stay ready to brake",
+    "correct": true
+   }
+  ],
+  "explanation": "Seen from the blue car you come from the right, so blue must wait (priority to the right, StVO § 8). Never force your priority.",
+  "scene": "left"
+ },
+ {
+  "id": "p35",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Junction without signs or lights. You drive the yellow car and want to turn left. Whom must you let pass?",
+  "answers": [
+   {
+    "text": "The blue car from the right",
+    "correct": true
+   },
+   {
+    "text": "The grey car coming towards me",
+    "correct": true
+   },
+   {
+    "text": "Nobody",
+    "correct": false
+   }
+  ],
+  "explanation": "Blue comes from the right (StVO § 8), grey comes towards you and you turn left (StVO § 9 para. 3). You wait for both.",
+  "scene": "rightAndOncoming"
  }
 ]

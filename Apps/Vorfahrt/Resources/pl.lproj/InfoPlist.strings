@@ -1,3 +1,3 @@
 "CFBundleDisplayName" = "Etavo";
-"NSCameraUsageDescription" = "Aby sfotografować znak, który chcesz zrozumieć.";
-"NSPhotoLibraryUsageDescription" = "Aby wybrać zdjęcie znaku.";
+"NSCameraUsageDescription" = "Aby sfotografować znak drogowy i zobaczyć wyjaśnienie.";
+"NSPhotoLibraryUsageDescription" = "Aby wybrać istniejące zdjęcie znaku drogowego.";

@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import AVFoundation
 import PhotoCore
 
 /// Antwort der Schild-Kamera (Proxy-Rezept `fuehrerschein`).
@@ -17,167 +18,216 @@ struct SignResult: Codable, Equatable {
     let country_hint: String
     let confidence: Double
     let note: String
+
+    /// Nur ein wirklich erkanntes Schild verbraucht ein Gratis-Foto.
+    var countsAsScan: Bool { found != "none" && !signs.isEmpty }
 }
 
-/// Schilder: oben die Schild-Kamera (Foto → Name, Bedeutung, Sicherheit, passende Fragen), darunter alle Zeichen der Übungsfragen.
-/// Ergebnis-Aufbau Platz 1 „Foto mit Erkennungsrahmen“: Foto oben mit Rahmen, Hinweis „wird nicht gespeichert“, darunter Name groß.
+/// Schilder: oben die Schild-Kamera (Foto → Name, Bedeutung, Sicherheit, passende Fragen), darunter die Übersicht der
+/// wichtigsten Zeichen nach Gruppen; Antippen zeigt das Zeichen groß mit Bedeutung.
 struct SignsView: View {
     @Environment(LearningStore.self) private var store
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
-    @State private var showPicker = false
+    @Environment(\.openURL) private var openURL
+    @AppStorage(ContentLang.key) private var content = ""
+    @State private var picker: PickerSource?
+    @State private var wanted: PickerSource = .camera
     @State private var showConsent = false
+    @State private var showDenied = false
     @State private var photo: UIImage?
     @State private var result: SignResult?
     @State private var busy = false
     @State private var error: String?
     @State private var wrongSign = false
+    @State private var group: SignInfo.Group?
+    @State private var detail: SignInfo?
 
-    private var knownSigns: [String] {
-        Array(Set(store.bank.compactMap(\.sign))).sorted()
+    enum PickerSource: Int, Identifiable {
+        case camera, library
+        var id: Int { rawValue }
     }
-    private var freeLeft: Int { max(0, FreeLimits.signPhotos - store.data.signPhotosUsed) }
+
+    private var catalog: [SignInfo] { SignCatalog.load(language: ContentLang.resolve(choice: content, app: AppLang.current)) }
 
     var body: some View {
+        let all = catalog
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let photo {
-                    resultBlock(photo).padding(.top, 8)
+                    resultBlock(photo)
                 } else {
-                    Text(T("tab.signs")).font(AppFont.pageTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                        .padding(.horizontal, 20).padding(.top, 8)
-                    Text(T("signs.intro")).font(AppFont.body).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 20).padding(.top, 6)
-                    LaneButton(title: T("signs.photo"), systemImage: "camera") { startPhoto() }
-                        .padding(.horizontal, 20).padding(.top, 16)
-                    if !core.purchases.hasAccess {
-                        Text(T("signs.freeLeft", freeLeft, FreeLimits.signPhotos)).font(AppFont.small).foregroundStyle(Palette.muted)
-                            .padding(.horizontal, 20).padding(.top, 6)
-                    }
-                }
-                StopLine().padding(.horizontal, 20).padding(.vertical, 24)
-                Text(T("signs.all")).font(AppFont.section).foregroundStyle(Palette.ink).padding(.horizontal, 20)
-                ForEach(knownSigns, id: \.self) { n in
-                    Button { practice(n) } label: {
-                        HStack(spacing: 16) {
-                            SignView(number: n, size: 52)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(T("sign.\(n)")).font(AppFont.bodyBold).foregroundStyle(Palette.ink)
-                                Text(T("signs.number", n) + " · " + T("signs.questions", store.questions(sign: n).count))
-                                    .font(AppFont.small).foregroundStyle(Palette.muted)
-                            }
-                            Spacer()
-                            Image(systemName: "arrow.right").foregroundStyle(Palette.muted).accessibilityHidden(true)
+                    ScreenTitle(text: T("tab.signs"))
+                    Text(T("signs.intro")).font(AppFont.body).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                    LaneButton(title: T("signs.photo"), systemImage: "camera") { startPhoto(.camera) }.padding(.top, 20)
+                    HStack(alignment: .center, spacing: 12) {
+                        UnderlineButton(title: T("signs.library")) { startPhoto(.library) }
+                        Spacer(minLength: 0)
+                        if !core.purchases.hasAccess {
+                            Text(T("signs.freeLeft", core.gate.freeScansLeft, FreeLimits.signPhotos))
+                                .font(AppFont.small).foregroundStyle(Palette.muted).multilineTextAlignment(.trailing)
                         }
-                        .frame(minHeight: 64)
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .padding(.horizontal, 20)
-                    LaneDivider().padding(.horizontal, 20)
+                    .padding(.top, 6)
                 }
+                Text(T("signs.gallery")).font(AppFont.section).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader).padding(.top, 28)
+                Text(T("signs.gallery.note", all.count)).font(AppFont.small).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                groups.padding(.top, 14)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12, alignment: .top)], alignment: .leading, spacing: 22) {
+                    ForEach(all.filter { group == nil || $0.group == group }) { s in tile(s) }
+                }
+                .padding(.top, 20)
             }
-            .padding(.bottom, 24)
+            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 32)
         }
+        .shotScroll()
         .onAppear { showDemoIfRequested() }
-        .sheet(isPresented: $showPicker) {
-            ImagePicker { img in showPicker = false; if let img { analyze(img) } }.ignoresSafeArea()
+        .sheet(item: $picker) { source in
+            ImagePicker(source: source == .camera ? .camera : .photoLibrary) { img in
+                picker = nil
+                if let img { analyze(img) }
+            }
+            .ignoresSafeArea()
+        }
+        .sheet(item: $detail) { s in
+            SignDetail(info: s, count: store.questions(sign: s.number).count) {
+                detail = nil
+                Task { try? await Task.sleep(nanoseconds: 450_000_000); practice(s.number) }
+            }
         }
         .alert(T("consent.title"), isPresented: $showConsent) {
-            Button(T("consent.yes")) { core.giveAIConsent(); showPicker = true }
+            Button(T("consent.yes")) { core.giveAIConsent(); openPicker() }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
-            Text(T("consent.text", core.config.aiService.name))
+            Text(T("consent.text", core.config.aiService.name, core.config.aiService.name))
+        }
+        .alert(T("signs.camera.denied.title"), isPresented: $showDenied) {
+            Button(T("common.openSettings")) { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } }
+            Button(T("signs.library")) { picker = .library }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("signs.camera.denied"))
         }
     }
 
-    /// Ergebnis (Design v2, Platz 1 Astra-a „Schild verstanden“): Kopf „Schild erkannt“ mit „Neu scannen“, das Zeichen selbst gezeichnet
-    /// neben Nummer, Name und Erkennungs-Sicherheit, darunter die Bedeutung in einem Satz, das eigene Foto (wird nicht gespeichert),
-    /// was zu tun ist, „passende Fragen üben“ und „Falsches Schild erkannt?“.
-    @ViewBuilder private func resultBlock(_ img: UIImage) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(headerTitle).font(AppFont.text(28, weight: .semibold, relativeTo: .title)).foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                Button { startPhoto() } label: {
-                    Label(T("signs.rescan"), systemImage: "camera").font(AppFont.bodyBold).foregroundStyle(Palette.ink)
-                        .frame(minHeight: 44)
+    // MARK: Übersicht
+
+    private var groups: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip(T("signs.group.all"), on: group == nil) { group = nil }
+                ForEach(SignInfo.Group.allCases, id: \.self) { g in
+                    chip(T("signs.group.\(g.rawValue)"), on: group == g) { group = g }
                 }
-                .buttonStyle(.plain)
-                .disabled(busy)
+            }
+            .padding(.horizontal, 24).padding(.vertical, 1)
+        }
+        .padding(.horizontal, -24)
+    }
+
+    private func chip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(AppFont.body).foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                .padding(.horizontal, 16).frame(minHeight: 44)
+                .background(on ? Palette.accent : Palette.card, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func tile(_ s: SignInfo) -> some View {
+        Button { detail = s } label: {
+            VStack(spacing: 10) {
+                SignView(number: s.number, size: 68)
+                Text(s.name).font(AppFont.small).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .top).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(s.name)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    // MARK: Ergebnis
+
+    /// Kopf „Schild erkannt“, das Zeichen neben Nummer, Name und Sicherheit, darunter Bedeutung, was zu tun ist, das eigene Foto
+    /// (wird nicht gespeichert), „passende Fragen üben“ und „Falsches Schild erkannt?“.
+    @ViewBuilder private func resultBlock(_ img: UIImage) -> some View {
+        ScreenTitle(text: headerTitle)
+        if busy {
+            HStack(spacing: 10) { ProgressView().tint(Palette.accent); Text(T("signs.reading")).font(AppFont.body).foregroundStyle(Palette.ink) }
+                .padding(.top, 18)
+            photoCard(img).padding(.top, 18)
+        } else if let error {
+            Text(error).font(AppFont.text(18)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
+            photoCard(img).padding(.top, 18)
+            LaneButton(title: T("common.retry"), systemImage: "arrow.clockwise") { analyze(img) }.padding(.top, 20)
+        } else if let r = result, let s = r.signs.first, r.found != "none" {
+            recognized(s, note: r.note, img: img)
+        } else if result != nil {
+            Text(T("signs.noneFound")).font(AppFont.text(18)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
+            photoCard(img).padding(.top, 18)
+            LaneButton(title: T("signs.rescan"), systemImage: "camera") { startPhoto(.camera) }.padding(.top, 20)
+        }
+        if !busy {
+            HStack(spacing: 24) {
+                UnderlineButton(title: T("signs.another")) { reset(); startPhoto(.camera) }
+                UnderlineButton(title: T("common.close")) { reset() }
             }
             .padding(.top, 8)
-
-            if busy {
-                HStack(spacing: 10) { ProgressView().tint(Palette.accent); Text(T("signs.reading")).font(AppFont.body).foregroundStyle(Palette.ink) }
-                    .padding(.top, 18)
-                photoCard(img).padding(.top, 18)
-            } else if let error {
-                Text(error).font(AppFont.body).foregroundStyle(Palette.bad).padding(.top, 18)
-                photoCard(img).padding(.top, 18)
-            } else if let r = result, let s = r.signs.first, r.found != "none" {
-                recognized(s, note: r.note, img: img)
-            } else if result != nil {
-                Text(T("signs.noneFound")).font(AppFont.body).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 18)
-                photoCard(img).padding(.top, 18)
-            }
-            UnderlineButton(title: T("signs.another")) { reset() }.padding(.top, 10)
         }
-        .padding(.horizontal, 24)
     }
 
     private var headerTitle: String {
-        if busy { return T("tab.signs") }
-        if let r = result, r.found != "none", !r.signs.isEmpty { return T("signs.recognized") }
+        if !busy, let r = result, r.found != "none", !r.signs.isEmpty { return T("signs.recognized") }
         return T("tab.signs")
     }
 
     @ViewBuilder private func recognized(_ s: SignResult.Sign, note: String, img: UIImage) -> some View {
-        let base = s.number.split(separator: "-").first.map(String.init) ?? s.number
+        let sure = level(s.certainty)
         HStack(alignment: .top, spacing: 20) {
-            if SignView.drawn.contains(base) {
-                SignView(number: s.number, size: 112)
+            if SignView.drawn.contains(SignCatalog.base(s.number)) {
+                SignView(number: s.number, size: 104)
             } else {
-                Image(uiImage: img).resizable().scaledToFill().frame(width: 112, height: 112)
+                Image(uiImage: img).resizable().scaledToFill().frame(width: 104, height: 104)
                     .clipShape(RoundedRectangle(cornerRadius: Radius.small)).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("signs.number", s.number.isEmpty ? "?" : s.number)).font(AppFont.small).foregroundStyle(Palette.muted)
-                Text(s.name).font(AppFont.text(26, weight: .semibold, relativeTo: .title2)).foregroundStyle(Palette.ink)
+                if !s.number.isEmpty { Text(T("signs.number", s.number)).font(AppFont.small).foregroundStyle(Palette.muted) }
+                Text(s.name).font(AppFont.head(24, relativeTo: .title2)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T("signs.recognition", T("certainty.\(level(s.certainty) - 1)")))
-                    .font(AppFont.smallBold).foregroundStyle(level(s.certainty) == 3 ? Palette.ok : level(s.certainty) == 2 ? Palette.warn : Palette.bad)
+                Text(T("signs.recognition", T("certainty.\(sure - 1)")))
+                    .font(AppFont.smallBold).foregroundStyle(sure == 3 ? Palette.ok : sure == 2 ? Palette.warn : Palette.bad)
             }
         }
-        .padding(.top, 22)
-        if level(s.certainty) == 1 {
-            Text(T("signs.certainty.low")).font(AppFont.small).foregroundStyle(Palette.bad).padding(.top, 8)
+        .padding(.top, 20)
+        if sure == 1 {
+            Text(T("signs.certainty.low")).font(AppFont.small).foregroundStyle(Palette.bad)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
         }
         Text(s.meaning).font(AppFont.text(18)).foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true).padding(.top, 20)
-        photoCard(img).padding(.top, 18)
         Text(s.what_to_do).font(AppFont.body).foregroundStyle(Palette.muted)
-            .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
         if !note.isEmpty {
             Text(note).font(AppFont.small).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
         }
-        let qs = store.questions(sign: s.number)
-        if !qs.isEmpty {
-            LaneButton(title: T("signs.practice", qs.count)) { practice(s.number) }.padding(.top, 22)
-        }
-        Button { wrongSign = true } label: {
-            Text(T("signs.wrong")).font(AppFont.bodyBold).underline().foregroundStyle(Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 44)
-        }
-        .buttonStyle(.plain)
-        .padding(.top, 6)
+        let count = store.questions(sign: s.number).count
+        if count > 0 { LaneButton(title: T("signs.practice", count)) { practice(s.number) }.padding(.top, 20) }
+        photoCard(img).padding(.top, 20)
+        UnderlineButton(title: T("signs.wrong")) { wrongSign = true }.padding(.top, 8)
         if wrongSign {
-            Text(T("signs.wrongHint")).font(AppFont.small).foregroundStyle(Palette.ink)
+            Text(T("signs.wrongHint")).font(AppFont.body).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14).frame(maxWidth: .infinity, alignment: .leading)
                 .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.small))
         }
     }
@@ -185,11 +235,11 @@ struct SignsView: View {
     /// Das eigene Foto in einer ruhigen Karte mit Erkennungsrahmen und Hinweis, dass es nicht gespeichert wird.
     private func photoCard(_ img: UIImage) -> some View {
         Image(uiImage: img).resizable().scaledToFill()
-            .frame(height: 180).frame(maxWidth: .infinity).clipped()
+            .frame(minWidth: 0, maxWidth: .infinity).frame(height: 180).clipped()
             .overlay { CornerFrame().stroke(Palette.marker, lineWidth: 3).padding(28) }
             .overlay(alignment: .bottomLeading) {
                 Text(T("signs.notStored")).font(AppFont.smallBold).foregroundStyle(Palette.ink)
-                    .padding(.horizontal, 8).padding(.vertical, 5)
+                    .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(Palette.bg.opacity(0.9), in: Capsule()).padding(12)
             }
             .clipShape(RoundedRectangle(cornerRadius: Radius.card))
@@ -201,8 +251,15 @@ struct SignsView: View {
 
     private func reset() { photo = nil; result = nil; error = nil; wrongSign = false }
 
-    /// Nur für automatische Bildschirmfotos (`-shotSign YES`): Ergebnis „Vorfahrt gewähren“ ohne Kamera und ohne Netz.
+    /// Nur für automatische Bildschirmfotos: `-shotSign YES` = Ergebnis „Vorfahrt gewähren“ ohne Kamera und ohne Netz,
+    /// `-shotSignError YES` = kein Netz, `-shotAlert consent|denied` = Hinweise, `-shotDetail 306` = ein Schild groß.
     private func showDemoIfRequested() {
+        switch UserDefaults.standard.string(forKey: "shotAlert") {
+        case "consent": showConsent = true
+        case "denied": showDenied = true
+        default: break
+        }
+        if let n = UserDefaults.standard.string(forKey: "shotDetail") { detail = catalog.first { $0.number == n } }
         guard photo == nil, UserDefaults.standard.bool(forKey: "shotSign") else { return }
         let scene = ZStack {
             LinearGradient(colors: [Color(hex: 0x9FB4C7), Color(hex: 0xD8DEE4)], startPoint: .top, endPoint: .bottom)
@@ -214,35 +271,78 @@ struct SignsView: View {
         r.scale = 2
         guard let img = r.uiImage else { return }
         photo = img
+        if UserDefaults.standard.bool(forKey: "shotSignError") { error = AnalysisError.offline.errorDescription; return }
         result = SignResult(found: "sign", signs: [SignResult.Sign(
             number: "205", name: T("sign.205"), category: "priority",
             meaning: T("signs.demo.meaning"), what_to_do: T("signs.demo.todo"), certainty: "high")],
             country_hint: "DE", confidence: 0.94, note: "")
     }
 
+    // MARK: Ablauf
+
     private func practice(_ n: String) {
-        let qs = store.questions(sign: n)
-        guard !qs.isEmpty else { return }
-        nav.session = Session(kind: .sign(n), questions: qs)
+        nav.practice(store.questions(sign: n), kind: .sign(n), store: store, core: core)
     }
 
-    private func startPhoto() {
-        if !core.purchases.hasAccess && freeLeft == 0 { core.isPaywallPresented = true; return }
-        if AIConsent.isGiven(for: core.config.aiService) { showPicker = true } else { showConsent = true }
+    private func startPhoto(_ source: PickerSource) {
+        guard core.gate.canScan else { core.isPaywallPresented = true; return }
+        wanted = source
+        if core.hasAIConsent { openPicker() } else { showConsent = true }
+    }
+
+    /// Kamera nur mit Erlaubnis öffnen (sonst zeigt iOS nur Schwarz). Ohne Kamera (Simulator) die Fotos.
+    private func openPicker() {
+        guard wanted == .camera, UIImagePickerController.isSourceTypeAvailable(.camera) else { picker = .library; return }
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized: picker = .camera
+        case .notDetermined:
+            Task { if await AVCaptureDevice.requestAccess(for: .video) { picker = .camera } else { showDenied = true } }
+        default: showDenied = true
+        }
     }
 
     private func analyze(_ img: UIImage) {
         photo = img; result = nil; error = nil; wrongSign = false; busy = true
         Task {
             defer { busy = false }
-            guard let jpeg = img.downscaled(maxSide: 1280).jpegData(compressionQuality: 0.75) else { return }
+            guard let jpeg = img.downscaled(maxSide: 1280).jpegData(compressionQuality: 0.75) else { error = T("signs.error"); return }
             do {
-                result = try await core.analysis.analyze(SignResult.self, imageJPEG: jpeg, context: [:])
-                store.useSignPhoto()
+                // Der Kern meldet dem Dienst die iPhone-Sprache; die in der App gewählte Sprache geht darum extra mit.
+                let answer = try await core.analysis.analyzeDetailed(SignResult.self, imagesJPEG: [jpeg],
+                                                                     context: ["answer_language": AppLang.current])
+                result = answer.output
+                if answer.output.countsAsScan, !answer.fromCache { core.gate.recordSuccessfulScan() }
             } catch {
                 self.error = (error as? LocalizedError)?.errorDescription ?? T("signs.error")
             }
         }
+    }
+}
+
+/// Ein Zeichen groß mit Name, Bedeutung und passenden Fragen.
+struct SignDetail: View {
+    let info: SignInfo
+    let count: Int
+    let onPractice: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                SignView(number: info.number, size: 150).frame(maxWidth: .infinity).padding(.top, 36)
+                Text(T("signs.number", info.number)).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 28)
+                Text(info.name).font(AppFont.head(26)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                Text(info.meaning).font(AppFont.text(18)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+                if count > 0 { LaneButton(title: T("signs.practice", count), action: onPractice).padding(.top, 28) }
+                UnderlineButton(title: T("common.close")) { dismiss() }.padding(.top, 8)
+            }
+            .padding(.horizontal, 24).padding(.bottom, 24)
+        }
+        .asphalt()
+        .presentationDetents([.fraction(0.72), .large])
+        .presentationDragIndicator(.visible)
     }
 }
 
@@ -258,13 +358,14 @@ struct CornerFrame: Shape {
     }
 }
 
-/// Kamera (oder Fotos, wenn keine Kamera da ist, z. B. im Simulator).
+/// Kamera oder Fotos.
 struct ImagePicker: UIViewControllerRepresentable {
+    let source: UIImagePickerController.SourceType
     let onPick: (UIImage?) -> Void
     func makeCoordinator() -> Coordinator { Coordinator(onPick: onPick) }
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let c = UIImagePickerController()
-        c.sourceType = UIImagePickerController.isSourceTypeAvailable(.camera) ? .camera : .photoLibrary
+        c.sourceType = UIImagePickerController.isSourceTypeAvailable(source) ? source : .photoLibrary
         c.delegate = context.coordinator
         return c
     }

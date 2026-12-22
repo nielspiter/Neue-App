@@ -317,7 +317,8 @@
     "correct": false
    }
   ],
-  "explanation": "Ohne Regelung gilt rechts vor links (StVO § 8)."
+  "explanation": "Ohne Regelung gilt rechts vor links (StVO § 8).",
+  "scene": "right"
  },
  {
   "id": "p02",
@@ -431,7 +432,8 @@
     "correct": false
    }
   ],
-  "explanation": "Wer links abbiegt, lässt den entgegenkommenden Verkehr durch (StVO § 9)."
+  "explanation": "Wer links abbiegt, lässt den entgegenkommenden Verkehr durch (StVO § 9).",
+  "scene": "oncomingLeft"
  },
  {
   "id": "p07",
@@ -460,7 +462,7 @@
   "topic": "priority",
   "basis": "G",
   "points": 4,
-  "text": "Sie fahren in einen Kreisverkehr mit diesem Zeichen. Was ist richtig?",
+  "text": "Sie fahren in einen Kreisverkehr. An der Einfahrt stehen dieses Zeichen und darüber „Vorfahrt gewähren“ (Zeichen 205). Was ist richtig?",
   "answers": [
    {
     "text": "Wer im Kreis fährt, hat Vorfahrt",
@@ -475,7 +477,7 @@
     "correct": true
    }
   ],
-  "explanation": "Beim Hineinfahren nicht blinken, beim Hinausfahren rechts blinken (StVO § 8).",
+  "explanation": "Stehen Zeichen 215 und 205 zusammen, hat der Verkehr im Kreis Vorfahrt. Beim Einfahren nicht blinken, beim Ausfahren rechts blinken (StVO § 8 Abs. 1a).",
   "sign": "215"
  },
  {
@@ -521,7 +523,7 @@
     "correct": false
    }
   ],
-  "explanation": "Zulässige Höchstgeschwindigkeit: gilt bis zur Aufhebung oder zur nächsten Kreuzung mit neuem Zeichen.",
+  "explanation": "Zulässige Höchstgeschwindigkeit: gilt, bis sie aufgehoben oder durch ein anderes Zeichen ersetzt wird. Eine Kreuzung allein beendet sie nicht.",
   "sign": "274"
  },
  {
@@ -766,7 +768,7 @@
     "correct": false
    },
    {
-    "text": "Kinder unter 150 cm, auch auf dem Rücksitz",
+    "text": "Diese Regel gilt auch auf dem Rücksitz",
     "correct": true
    }
   ],
@@ -1063,9 +1065,9 @@
   "topic": "behaviour",
   "basis": "B",
   "points": 3,
-  "text": "Wie schnell muss ein Fahrzeug bauartbedingt mindestens fahren können, um auf die Autobahn zu dürfen (km/h)?",
+  "text": "Auf die Autobahn dürfen nur Kraftfahrzeuge, die bauartbedingt schneller fahren können als … km/h.",
   "answers": [],
-  "explanation": "Nur Fahrzeuge, die mehr als 60 km/h fahren können, dürfen auf die Autobahn (StVO § 18).",
+  "explanation": "Die durch die Bauart bestimmte Höchstgeschwindigkeit muss über 60 km/h liegen (StVO § 18 Abs. 1).",
   "number": 60,
   "unit": "km/h"
  },
@@ -1140,9 +1142,9 @@
   "topic": "behaviour",
   "basis": "G",
   "points": 3,
-  "text": "Bis wie viele Meter vor einer Kreuzung ist Parken verboten (ab Schnittpunkt der Fahrbahnkanten)?",
+  "text": "Neben der Fahrbahn gibt es keinen Radweg. Bis wie viele Meter vor einer Kreuzung ist Parken verboten (ab Schnittpunkt der Fahrbahnkanten)?",
   "answers": [],
-  "explanation": "Vor und hinter Kreuzungen und Einmündungen bis je 5 m kein Parken (StVO § 12).",
+  "explanation": "Vor und hinter Kreuzungen und Einmündungen bis je 5 m kein Parken. Liegt rechts neben der Fahrbahn ein Radweg, sind es davor 8 m (StVO § 12 Abs. 3).",
   "number": 5,
   "unit": "m"
  },
@@ -1450,7 +1452,7 @@
   "points": 4,
   "text": "Bis zu wie vielen Metern vor und hinter einem Haltestellenschild ist Parken verboten?",
   "answers": [],
-  "explanation": "Vor und hinter Haltestellenschildern bis zu je 15 m (StVO § 12).",
+  "explanation": "Vor und hinter Haltestellenschildern bis zu je 15 m (StVO Anlage 2, Zeichen 224).",
   "number": 15,
   "unit": "m"
  },
@@ -1474,7 +1476,7 @@
     "correct": true
    }
   ],
-  "explanation": "Ausfahren ankündigen, beim Einfahren nicht blinken, im Kreis nicht halten (StVO § 9a)."
+  "explanation": "Ausfahren ankündigen, beim Einfahren nicht blinken, im Kreis nicht halten (StVO § 8 Abs. 1a)."
  },
  {
   "id": "v24",
@@ -1945,7 +1947,7 @@
   "points": 4,
   "text": "Außerorts: Bis zu wie vielen Metern vor und hinter einem Andreaskreuz ist Parken verboten?",
   "answers": [],
-  "explanation": "Innerorts bis zu je 5 m, außerorts bis zu je 50 m (StVO § 12).",
+  "explanation": "Innerorts bis zu je 5 m, außerorts bis zu je 50 m (StVO Anlage 2, Zeichen 201).",
   "number": 50,
   "unit": "m"
  },
@@ -1956,7 +1958,7 @@
   "points": 4,
   "text": "Bis zu wie vielen Metern vor einem Zebrastreifen ist Halten verboten?",
   "answers": [],
-  "explanation": "Auf Fußgängerüberwegen und bis zu 5 m davor darf man nicht halten (StVO § 12).",
+  "explanation": "Auf Fußgängerüberwegen und bis zu 5 m davor darf man nicht halten (StVO Anlage 2, Zeichen 293).",
   "number": 5,
   "unit": "m"
  },
@@ -2255,7 +2257,7 @@
     "correct": true
    }
   ],
-  "explanation": "Teil I und Führerschein mitführen; Teil II gehört sicher nach Hause (FZV § 11, FeV § 4)."
+  "explanation": "Teil I und Führerschein mitführen; Teil II gehört sicher nach Hause (FZV § 13 Abs. 6, FeV § 4)."
  },
  {
   "id": "t13",
@@ -3198,7 +3200,7 @@
   "points": 3,
   "text": "Innerorts: Bis zu wie vielen Metern vor und hinter einem Andreaskreuz dürfen Sie nicht parken?",
   "answers": [],
-  "explanation": "Innerorts gilt bis zu je 5 m vor und hinter Andreaskreuzen Parkverbot, außerorts bis zu je 50 m (StVO § 12).",
+  "explanation": "Innerorts gilt bis zu je 5 m vor und hinter Andreaskreuzen Parkverbot, außerorts bis zu je 50 m (StVO Anlage 2, Zeichen 201).",
   "number": 5,
   "unit": "m"
  },
@@ -3209,7 +3211,7 @@
   "points": 3,
   "text": "Bis zu wie vielen Metern vor einer Ampel dürfen Sie nicht halten, wenn Sie sie dadurch verdecken?",
   "answers": [],
-  "explanation": "Halten ist bis zu 10 m vor Lichtzeichen unzulässig, wenn sie dadurch verdeckt werden (StVO § 12).",
+  "explanation": "Halten ist bis zu 10 m vor Lichtzeichen unzulässig, wenn sie dadurch verdeckt werden (StVO § 37 Abs. 1).",
   "number": 10,
   "unit": "m"
  },
@@ -3332,7 +3334,8 @@
     "correct": false
    }
   ],
-  "explanation": "Ohne Zeichen gilt rechts vor links an Kreuzungen und Einmündungen (StVO § 8)."
+  "explanation": "Ohne Zeichen gilt rechts vor links an Kreuzungen und Einmündungen (StVO § 8).",
+  "scene": "tee"
  },
  {
   "id": "p24",
@@ -3848,7 +3851,7 @@
   "text": "Quer über Ihren Fahrstreifen ist eine Reihe weißer Dreiecke (Haifischzähne) markiert. Was bedeutet das?",
   "answers": [
    {
-    "text": "Hier ist die Wartelinie, ich gewähre Vorfahrt",
+    "text": "Ich muss hier Vorfahrt gewähren",
     "correct": true
    },
    {
@@ -3856,11 +3859,11 @@
     "correct": false
    },
    {
-    "text": "Ich halte wenn nötig an dieser Linie",
+    "text": "Wenn Verkehr kommt, warte ich",
     "correct": true
    }
   ],
-  "explanation": "Die Wartelinie (Zeichen 342) zeigt, wo man wartet, wenn man Vorfahrt gewähren muss."
+  "explanation": "Haifischzähne (Zeichen 342) heben eine bestehende Wartepflicht hervor, zum Beispiel an einem Radschnellweg."
  },
  {
   "id": "v46",
@@ -4058,7 +4061,7 @@
     "correct": false
    }
   ],
-  "explanation": "Kennzeichen müssen stets gut lesbar sein (FZV § 10). Vor der Fahrt also freimachen."
+  "explanation": "Kennzeichen müssen stets gut lesbar sein (StVO § 23 Abs. 1). Vor der Fahrt also freimachen."
  },
  {
   "id": "b29",
@@ -4355,7 +4358,8 @@
     "correct": true
    }
   ],
-  "explanation": "Einander entgegenkommende Linksabbieger biegen voreinander ab, außer die Lage oder die Gestaltung der Kreuzung verlangt es anders (StVO § 9 Abs. 4)."
+  "explanation": "Einander entgegenkommende Linksabbieger biegen voreinander ab, außer die Lage oder die Gestaltung der Kreuzung verlangt es anders (StVO § 9 Abs. 4).",
+  "scene": "bothLeft"
  },
  {
   "id": "p30",
@@ -4378,6 +4382,7 @@
    }
   ],
   "explanation": "Auf der Vorfahrtstraße (Zeichen 306) haben Sie Vorfahrt. Trotzdem vorsichtig bleiben (StVO § 1).",
+  "scene": "right",
   "sign": "306"
  },
  {
@@ -4400,7 +4405,8 @@
     "correct": true
    }
   ],
-  "explanation": "Ohne Ampel und ohne Zeichen gilt rechts vor links (StVO § 8). Stehen Vorfahrtzeichen am Ampelmast, gelten diese."
+  "explanation": "Ohne Ampel und ohne Zeichen gilt rechts vor links (StVO § 8). Stehen Vorfahrtzeichen am Ampelmast, gelten diese.",
+  "scene": "right"
  },
  {
   "id": "p32",
@@ -4445,7 +4451,8 @@
     "correct": true
    }
   ],
-  "explanation": "Wer links abbiegt, muss entgegenkommende Fahrzeuge durchfahren lassen – auch auf der Vorfahrtstraße (StVO § 9 Abs. 3)."
+  "explanation": "Wer links abbiegt, muss entgegenkommende Fahrzeuge durchfahren lassen – auch auf der Vorfahrtstraße (StVO § 9 Abs. 3).",
+  "scene": "oncomingLeft"
  },
  {
   "id": "v44",
@@ -4481,7 +4488,7 @@
     "correct": true
    },
    {
-    "text": "Straßenbahnen, wenn kein Platz links ist (in der Regel rechts)",
+    "text": "Bei einer Straßenbahn, in der Regel",
     "correct": true
    },
    {
@@ -5064,5 +5071,51 @@
    }
   ],
   "explanation": "Schmutz und Ölreste gehören nicht ins Abwasser. Waschanlagen reinigen das Wasser."
+ },
+ {
+  "id": "p34",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Kreuzung ohne Zeichen und ohne Ampel. Sie fahren das gelbe Auto geradeaus, das blaue kommt von links. Was gilt?",
+  "answers": [
+   {
+    "text": "Ich darf zuerst fahren",
+    "correct": true
+   },
+   {
+    "text": "Das blaue Auto darf zuerst fahren",
+    "correct": false
+   },
+   {
+    "text": "Ich bleibe bremsbereit",
+    "correct": true
+   }
+  ],
+  "explanation": "Von Blau aus gesehen kommen Sie von rechts, also muss Blau warten (rechts vor links, StVO § 8). Vorfahrt nie erzwingen.",
+  "scene": "left"
+ },
+ {
+  "id": "p35",
+  "topic": "priority",
+  "basis": "G",
+  "points": 5,
+  "text": "Kreuzung ohne Zeichen und ohne Ampel. Sie fahren das gelbe Auto und wollen links abbiegen. Wen müssen Sie durchfahren lassen?",
+  "answers": [
+   {
+    "text": "Das blaue Auto von rechts",
+    "correct": true
+   },
+   {
+    "text": "Das graue Auto, das entgegenkommt",
+    "correct": true
+   },
+   {
+    "text": "Niemanden",
+    "correct": false
+   }
+  ],
+  "explanation": "Blau kommt von rechts (StVO § 8), Grau kommt entgegen, und Sie biegen links ab (StVO § 9 Abs. 3). Sie warten auf beide.",
+  "scene": "rightAndOncoming"
  }
 ]

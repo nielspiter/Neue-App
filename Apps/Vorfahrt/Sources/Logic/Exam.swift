@@ -1,29 +1,43 @@
 import Foundation
 
-/// Regeln der Übungsprüfung Klasse B (Ersterwerb), nach FeV Anlage 7 (Annahme, vor Freigabe gegengeprüft):
-/// 30 Fragen (20 Grundstoff, 10 Zusatzstoff), bestanden bei höchstens 10 Fehlerpunkten,
-/// nicht bestanden, wenn zwei Fragen mit 5 Fehlerpunkten falsch sind.
-enum ExamRules {
-    static let basicCount = 20
-    static let classCount = 10
-    static let maxPoints = 10
-    static let minutes = 45
+/// Prüfungsart Klasse B: erster Führerschein oder Erweiterung (z. B. schon AM oder A1). Davon hängen Fragenzahl
+/// und erlaubte Fehlerpunkte ab (FeV Anlage 7).
+enum ExamKind: String, Codable, CaseIterable, Sendable {
+    case first, extended
+    var titleKey: String { self == .first ? "exam.kind.first" : "exam.kind.extension" }
+}
+
+/// Regeln der Übungsprüfung Klasse B nach FeV Anlage 7:
+/// Ersterwerb 30 Fragen (20 Grundstoff, 10 Zusatzstoff), höchstens 10 Fehlerpunkte;
+/// Erweiterung 20 Fragen (10 + 10), höchstens 6 Fehlerpunkte.
+/// In beiden Fällen nicht bestanden, wenn zwei Fragen mit 5 Fehlerpunkten falsch sind.
+struct ExamRules: Equatable, Sendable {
+    let kind: ExamKind
+    init(_ kind: ExamKind = .first) { self.kind = kind }
+
+    var basicCount: Int { kind == .first ? 20 : 10 }
+    var classCount: Int { 10 }
+    var count: Int { basicCount + classCount }
+    var maxPoints: Int { kind == .first ? 10 : 6 }
+    /// Übungszeit dieser App (die FeV nennt keine Minuten; in der App steht darum „Übungszeit“).
+    var minutes: Int { kind == .first ? 45 : 30 }
 
     struct Result: Equatable, Sendable {
         let errorPoints: Int
         let wrongFivePointers: Int
-        var passed: Bool { errorPoints <= ExamRules.maxPoints && wrongFivePointers < 2 }
+        let maxPoints: Int
+        var passed: Bool { errorPoints <= maxPoints && wrongFivePointers < 2 }
     }
 
     /// Ergebnis aus den falsch beantworteten Fragen.
-    static func evaluate(wrong: [Question]) -> Result {
+    func evaluate(wrong: [Question]) -> Result {
         Result(errorPoints: wrong.reduce(0) { $0 + $1.points },
-               wrongFivePointers: wrong.filter { $0.points == 5 }.count)
+               wrongFivePointers: wrong.filter { $0.points == 5 }.count, maxPoints: maxPoints)
     }
 
-    /// Fragen für eine Übungsprüfung ziehen: 20 Grundstoff + 10 Zusatzstoff, Themen möglichst gestreut.
-    /// Reicht der Vorrat nicht, wird mit dem vorhandenen aufgefüllt (Übungsfragen, Fassung 1).
-    static func draw<R: RandomNumberGenerator>(from bank: [Question], using rng: inout R) -> [Question] {
+    /// Fragen für eine Übungsprüfung ziehen: Grundstoff + Zusatzstoff, Themen möglichst gestreut.
+    /// Reicht der Vorrat nicht, wird mit dem vorhandenen aufgefüllt.
+    func draw<R: RandomNumberGenerator>(from bank: [Question], using rng: inout R) -> [Question] {
         func pick(_ list: [Question], _ n: Int) -> [Question] {
             // Je Thema reihum eine Frage, damit jedes Thema vorkommt.
             var byTopic = Dictionary(grouping: list.shuffled(using: &rng), by: \.topic)
@@ -35,20 +49,23 @@ enum ExamRules {
             }
             return out
         }
-        let basic = pick(bank.filter { $0.basis == .basic }, basicCount)
-        let cls = pick(bank.filter { $0.basis == .classB }, classCount)
-        var all = basic + cls
-        if all.count < basicCount + classCount {
-            let rest = bank.filter { q in !all.contains(q) }.shuffled(using: &rng)
-            all += rest.prefix(basicCount + classCount - all.count)
+        var all = pick(bank.filter { $0.basis == .basic }, basicCount) + pick(bank.filter { $0.basis == .classB }, classCount)
+        if all.count < count {
+            let taken = Set(all.map(\.id))
+            all += bank.filter { !taken.contains($0.id) }.shuffled(using: &rng).prefix(count - all.count)
         }
         return all
     }
 }
 
-/// Ehrliche Prüfungsreife: geschätzte Bestehens-Chance als Spanne (keine Ampel), mit Begründung.
-/// Rechnung: Trefferwahrscheinlichkeit je Lernabschnitt × simulierte Prüfungen; die Spanne wird breiter,
-/// je weniger Fragen schon beantwortet sind.
+/// Eigene Treffer je Lernabschnitt: Wie oft war die Antwort richtig, als die Frage in diesem Abschnitt lag?
+struct HitTally: Codable, Equatable, Sendable {
+    var right = 0
+    var total = 0
+}
+
+/// Prüfungsreife als Spanne: aus den eigenen Trefferquoten je Lernabschnitt werden Übungsprüfungen simuliert.
+/// Die Spanne kommt aus der Unsicherheit dieser Quoten, also aus der Zahl der eigenen Antworten.
 enum Readiness {
     struct Estimate: Equatable, Sendable {
         let low: Int
@@ -57,53 +74,77 @@ enum Readiness {
         let confidence: Int
         let weakest: Topic?
         let strongest: Topic?
+        /// Anzahl eigener Antworten, auf denen die Schätzung beruht.
+        let answers: Int
     }
 
-    /// Angenommene Trefferquote je Abschnitt (Schätzung aus Lernkasten-Studien, keine Messung dieser App).
-    static func hitRate(_ s: Stage) -> Double {
-        switch s { case .new: 0.45; case .shaky: 0.6; case .almost: 0.85; case .solid: 0.97 }
+    /// Startannahme, solange es kaum eigene Antworten gibt. Zählt nur wie `priorWeight` Antworten.
+    static func prior(_ s: Stage) -> Double {
+        switch s { case .new: 0.45; case .shaky: 0.6; case .almost: 0.85; case .solid: 0.95 }
+    }
+    static let priorWeight = 6.0
+
+    static func rate(_ s: Stage, _ tallies: [Stage: HitTally]) -> (mean: Double, error: Double) {
+        let t = tallies[s] ?? HitTally()
+        let n = Double(t.total) + priorWeight
+        let mean = (Double(t.right) + prior(s) * priorWeight) / n
+        return (mean, (mean * (1 - mean) / n).squareRoot())
     }
 
-    static func estimate(bank: [Question], states: [String: CardState], runs: Int = 600) -> Estimate {
-        guard !bank.isEmpty else { return Estimate(low: 0, high: 0, confidence: 0, weakest: nil, strongest: nil) }
-        var rng = SeededRNG(seed: 42)
-        var passes = 0
-        for _ in 0..<runs {
-            let exam = ExamRules.draw(from: bank, using: &rng)
-            var wrong: [Question] = []
-            for q in exam where Double.random(in: 0..<1, using: &rng) > hitRate(states[q.id]?.stage ?? .new) {
-                wrong.append(q)
+    static func estimate(bank: [Question], states: [String: CardState], tallies: [Stage: HitTally],
+                         rules: ExamRules = ExamRules(), runs: Int = 300) -> Estimate {
+        let answers = tallies.values.reduce(0) { $0 + $1.total }
+        guard !bank.isEmpty else { return Estimate(low: 0, high: 0, confidence: 0, weakest: nil, strongest: nil, answers: 0) }
+        func stage(_ q: Question) -> Stage { states[q.id]?.stage ?? .new }
+        var rates: [Stage: (mean: Double, error: Double)] = [:]
+        for s in Stage.allCases { rates[s] = rate(s, tallies) }
+
+        /// Anteil bestandener Prüfungen, wenn alle Quoten um `shift` Standardfehler verschoben sind.
+        func passShare(shift: Double) -> Double {
+            var rng = SeededRNG(seed: 42)
+            var passes = 0
+            for _ in 0..<runs {
+                let wrong = rules.draw(from: bank, using: &rng).filter { q in
+                    let r = rates[stage(q)] ?? (0.5, 0)
+                    return Double.random(in: 0..<1, using: &rng) > min(0.995, max(0.02, r.mean + shift * r.error))
+                }
+                if rules.evaluate(wrong: wrong).passed { passes += 1 }
             }
-            if ExamRules.evaluate(wrong: wrong).passed { passes += 1 }
+            return Double(passes) / Double(runs) * 100
         }
-        let p = Double(passes) / Double(runs) * 100
-        let answered = bank.filter { (states[$0.id]?.stage ?? .new) != .new }.count
-        let share = Double(answered) / Double(bank.count)
-        // Wenig beantwortet → breite Spanne.
-        let half: Double = share < 0.3 ? 20 : share < 0.7 ? 12 : 7
-        let confidence = share < 0.3 ? 0 : share < 0.7 ? 1 : 2
-        let low = Int(max(0, (p - half).rounded()))
-        let high = Int(min(100, (p + half).rounded()))
-        // Schwächstes/stärkstes Thema nach mittlerer Trefferquote.
-        var rate: [Topic: Double] = [:]
+        let a = passShare(shift: -1), b = passShare(shift: 1)
+        // Nie schmaler als 6 Punkte: Eine Schätzung auf den Punkt genau wäre gelogen.
+        let mid = (a + b) / 2, half = max(3, abs(b - a) / 2)
+        let low = Int(max(0, min(94, mid - half)).rounded()), high = Int(min(100, max(6, mid + half)).rounded())
+        let confidence = answers < 100 ? 0 : answers < 300 ? 1 : 2
+
+        // Schwächstes/stärkstes Thema: mittlere erwartete Trefferquote der Fragen dieses Themas.
+        var perTopic: [Topic: Double] = [:]
         for t in Topic.allCases {
             let qs = bank.filter { $0.topic == t }
             guard !qs.isEmpty else { continue }
-            rate[t] = qs.map { hitRate(states[$0.id]?.stage ?? .new) }.reduce(0, +) / Double(qs.count)
+            perTopic[t] = qs.reduce(0) { $0 + (rates[stage($1)]?.mean ?? 0.5) } / Double(qs.count)
         }
-        let sorted = rate.sorted { $0.value == $1.value ? $0.key.rawValue < $1.key.rawValue : $0.value < $1.value }
+        let sorted = perTopic.sorted { $0.value == $1.value ? $0.key.rawValue < $1.key.rawValue : $0.value < $1.value }
         return Estimate(low: low, high: high, confidence: confidence,
-                        weakest: answered == 0 ? nil : sorted.first?.key,
-                        strongest: answered == 0 ? nil : sorted.last?.key)
+                        weakest: answers == 0 ? nil : sorted.first?.key,
+                        strongest: answers == 0 ? nil : sorted.last?.key, answers: answers)
     }
 }
 
-/// Tagesetappe: wie viele neue Fragen und Wiederholungen heute, damit bis zum Prüfungstermin alles mindestens „fast“ ist.
+/// Tagesetappe: wie viele neue Fragen und Wiederholungen heute, damit bis zum Prüfungstermin möglichst alles dran war.
 enum DailyPlan {
     struct Leg: Equatable, Sendable {
         let fresh: Int
         let review: Int
         var total: Int { fresh + review }
+
+        /// Gekürzt auf die Tagesgrenze: Wiederholungen zuerst, dann Neues.
+        func capped(to limit: Int?) -> Leg {
+            guard let limit, total > limit else { return self }
+            let r = min(review, max(0, limit))
+            return Leg(fresh: min(fresh, max(0, limit) - r), review: r)
+        }
     }
 
     /// - Parameters:
@@ -118,6 +159,23 @@ enum DailyPlan {
         if let d = daysLeft, d <= 3 { fresh = 0 }
         let review = min(due, 30)
         return Leg(fresh: fresh, review: review)
+    }
+
+    /// Rechnet den Plan Tag für Tag bis zur Prüfung durch (jede Antwort richtig, also der günstige Fall) und sagt,
+    /// wie viele der heute noch neuen Fragen bis dahin nicht drankommen. Grundlage für den Satz im Plan.
+    static func unseenAtExam(newLeft: Int, due: Int, daysLeft: Int?, limit: Int?) -> Int {
+        let days = daysLeft ?? 28
+        var left = newLeft
+        var waiting: [Int: Int] = [0: due]
+        for day in 0..<max(0, days) {
+            let ready = waiting.filter { $0.key <= day }.values.reduce(0, +)
+            let leg = today(newLeft: left, due: ready, daysLeft: daysLeft == nil ? nil : days - day).capped(to: limit)
+            left -= leg.fresh
+            for key in waiting.keys where key <= day { waiting[key] = nil }
+            waiting[day + 1, default: 0] += ready - leg.review + leg.fresh
+            waiting[day + 3, default: 0] += leg.review
+        }
+        return left
     }
 }
 

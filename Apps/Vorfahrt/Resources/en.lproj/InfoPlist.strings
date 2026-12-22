@@ -1,3 +1,3 @@
 "CFBundleDisplayName" = "Etavo";
-"NSCameraUsageDescription" = "To photograph a traffic sign you want explained.";
-"NSPhotoLibraryUsageDescription" = "To choose a photo of a traffic sign.";
+"NSCameraUsageDescription" = "So you can photograph a traffic sign and have it explained.";
+"NSPhotoLibraryUsageDescription" = "So you can choose an existing photo of a traffic sign.";

@@ -1,0 +1,350 @@
+[
+ {
+  "number": "101",
+  "group": "danger",
+  "name": "Danger point",
+  "meaning": "Warns of a hazard, often explained by an additional panel. Slow down and be ready to brake."
+ },
+ {
+  "number": "102",
+  "group": "danger",
+  "name": "Junction with priority from the right",
+  "meaning": "At the next junction, traffic from the right has priority."
+ },
+ {
+  "number": "103",
+  "group": "danger",
+  "name": "Bend",
+  "meaning": "A dangerous bend is ahead. Brake before the bend, not in it."
+ },
+ {
+  "number": "114",
+  "group": "danger",
+  "name": "Risk of skidding",
+  "meaning": "The road can be slippery when wet or dirty. Slow down, no sudden steering or braking."
+ },
+ {
+  "number": "124",
+  "group": "danger",
+  "name": "Traffic queues",
+  "meaning": "Expect stationary traffic. Increase your distance and be ready to brake."
+ },
+ {
+  "number": "125",
+  "group": "danger",
+  "name": "Two-way traffic",
+  "meaning": "From here traffic comes towards you on the same carriageway. Keep right."
+ },
+ {
+  "number": "131",
+  "group": "danger",
+  "name": "Traffic lights",
+  "meaning": "Traffic lights are ahead, often after a bend or outside towns. Expect a red light."
+ },
+ {
+  "number": "133",
+  "group": "danger",
+  "name": "Pedestrians",
+  "meaning": "People on foot are on or near the road. Slow down."
+ },
+ {
+  "number": "136",
+  "group": "danger",
+  "name": "Children",
+  "meaning": "Children may run into the road suddenly. Drive slowly and be ready to brake."
+ },
+ {
+  "number": "138",
+  "group": "danger",
+  "name": "Cyclists",
+  "meaning": "Many cyclists cross or ride here. Watch your blind spot and keep your distance."
+ },
+ {
+  "number": "151",
+  "group": "danger",
+  "name": "Level crossing",
+  "meaning": "A level crossing is ahead. Rail vehicles have priority, no overtaking from here."
+ },
+ {
+  "number": "201",
+  "group": "priority",
+  "name": "St Andrew's cross",
+  "meaning": "Rail vehicles have priority. Wait if a train approaches, barriers close or a red light flashes."
+ },
+ {
+  "number": "205",
+  "group": "priority",
+  "name": "Give way",
+  "meaning": "Traffic on the other road goes first. Stop only if necessary."
+ },
+ {
+  "number": "206",
+  "group": "priority",
+  "name": "Stop and give way",
+  "meaning": "Always stop, even when the road is clear. Then give way."
+ },
+ {
+  "number": "208",
+  "group": "priority",
+  "name": "Priority for oncoming traffic",
+  "meaning": "At the narrow point, oncoming traffic goes first. You wait."
+ },
+ {
+  "number": "301",
+  "group": "priority",
+  "name": "Priority",
+  "meaning": "You have priority, but only at the next junction."
+ },
+ {
+  "number": "306",
+  "group": "priority",
+  "name": "Priority road",
+  "meaning": "You have priority until the priority road ends. Outside towns, parking on the carriageway is forbidden."
+ },
+ {
+  "number": "307",
+  "group": "priority",
+  "name": "End of priority road",
+  "meaning": "The priority road ends. Without other signs, traffic from the right then has priority."
+ },
+ {
+  "number": "308",
+  "group": "priority",
+  "name": "Priority over oncoming traffic",
+  "meaning": "At the narrow point you may go first. Oncoming traffic waits."
+ },
+ {
+  "number": "720",
+  "group": "priority",
+  "name": "Green arrow",
+  "meaning": "At a red light you may turn right after stopping, if nobody is hindered or endangered."
+ },
+ {
+  "number": "209",
+  "group": "regulatory",
+  "name": "Turn right only",
+  "meaning": "You must turn right here."
+ },
+ {
+  "number": "215",
+  "group": "regulatory",
+  "name": "Roundabout",
+  "meaning": "Drive around to the right. With “Give way” above it, traffic in the roundabout has priority."
+ },
+ {
+  "number": "220",
+  "group": "regulatory",
+  "name": "One-way street",
+  "meaning": "Drive only in the direction of the arrow."
+ },
+ {
+  "number": "222",
+  "group": "regulatory",
+  "name": "Pass on the right",
+  "meaning": "Pass the obstacle or island on the right."
+ },
+ {
+  "number": "224",
+  "group": "regulatory",
+  "name": "Bus or tram stop",
+  "meaning": "Bus or tram stop. No parking up to 15 m before and after it, watch for passengers."
+ },
+ {
+  "number": "237",
+  "group": "regulatory",
+  "name": "Cycle path",
+  "meaning": "For cyclists only. Cars must not use it."
+ },
+ {
+  "number": "239",
+  "group": "regulatory",
+  "name": "Footpath",
+  "meaning": "For pedestrians only. Others may use it only if an additional panel allows it."
+ },
+ {
+  "number": "240",
+  "group": "regulatory",
+  "name": "Shared path",
+  "meaning": "Pedestrians and cyclists share this path. Cars must not use it."
+ },
+ {
+  "number": "242.1",
+  "group": "regulatory",
+  "name": "Pedestrian zone begins",
+  "meaning": "For pedestrians only. Vehicles only if a panel allows it, then at walking pace."
+ },
+ {
+  "number": "244.1",
+  "group": "regulatory",
+  "name": "Cycle street begins",
+  "meaning": "Cars only if a panel allows it. No more than 30 km/h, cyclists may ride side by side."
+ },
+ {
+  "number": "245",
+  "group": "regulatory",
+  "name": "Bus lane",
+  "meaning": "This lane is for buses. Others only if an additional panel allows it."
+ },
+ {
+  "number": "250",
+  "group": "regulatory",
+  "name": "No vehicles",
+  "meaning": "No vehicle may drive here. Pushing a bicycle is allowed."
+ },
+ {
+  "number": "251",
+  "group": "regulatory",
+  "name": "No motor cars",
+  "meaning": "Cars and other multi-track motor vehicles must not drive here."
+ },
+ {
+  "number": "253",
+  "group": "regulatory",
+  "name": "No goods vehicles over 3.5 t",
+  "meaning": "Applies to lorries over 3.5 t, also with trailers. Cars and buses are not meant."
+ },
+ {
+  "number": "254",
+  "group": "regulatory",
+  "name": "No cycling",
+  "meaning": "Cyclists must not ride here."
+ },
+ {
+  "number": "259",
+  "group": "regulatory",
+  "name": "No pedestrians",
+  "meaning": "Pedestrians must not walk here."
+ },
+ {
+  "number": "262",
+  "group": "regulatory",
+  "name": "Actual weight limit",
+  "meaning": "Forbidden for vehicles that currently weigh more than shown (vehicle with load and occupants)."
+ },
+ {
+  "number": "264",
+  "group": "regulatory",
+  "name": "Actual width limit",
+  "meaning": "Forbidden for vehicles wider than shown, including load and mirrors."
+ },
+ {
+  "number": "265",
+  "group": "regulatory",
+  "name": "Actual height limit",
+  "meaning": "Forbidden for vehicles higher than shown, including load and roof box."
+ },
+ {
+  "number": "267",
+  "group": "regulatory",
+  "name": "No entry",
+  "meaning": "You must not enter here, usually the end of a one-way street."
+ },
+ {
+  "number": "270.1",
+  "group": "regulatory",
+  "name": "Low-emission zone begins",
+  "meaning": "Entry only with the emission sticker shown on the additional panel."
+ },
+ {
+  "number": "272",
+  "group": "regulatory",
+  "name": "No U-turns",
+  "meaning": "You must not make a U-turn here. Turning off is still allowed."
+ },
+ {
+  "number": "274",
+  "group": "regulatory",
+  "name": "Speed limit",
+  "meaning": "You may drive no faster than shown, here 30 km/h."
+ },
+ {
+  "number": "274.1",
+  "group": "regulatory",
+  "name": "30 km/h zone begins",
+  "meaning": "No more than 30 km/h in the whole zone. At junctions, traffic from the right usually has priority."
+ },
+ {
+  "number": "274.2",
+  "group": "regulatory",
+  "name": "30 km/h zone ends",
+  "meaning": "The zone ends. In towns, 50 km/h applies again unless signed otherwise."
+ },
+ {
+  "number": "276",
+  "group": "regulatory",
+  "name": "No overtaking",
+  "meaning": "You must not overtake multi-track motor vehicles or motorcycles with sidecars here."
+ },
+ {
+  "number": "277",
+  "group": "regulatory",
+  "name": "No overtaking for goods vehicles over 3.5 t",
+  "meaning": "Lorries over 3.5 t must not overtake here. Cars still may."
+ },
+ {
+  "number": "278",
+  "group": "regulatory",
+  "name": "End of speed limit",
+  "meaning": "The speed limit shown ends. The usual limit applies again."
+ },
+ {
+  "number": "282",
+  "group": "regulatory",
+  "name": "End of all restrictions",
+  "meaning": "All speed limits and overtaking bans on this stretch end."
+ },
+ {
+  "number": "283",
+  "group": "regulatory",
+  "name": "No stopping",
+  "meaning": "Any stopping on the carriageway is forbidden here."
+ },
+ {
+  "number": "286",
+  "group": "regulatory",
+  "name": "No parking",
+  "meaning": "Stopping up to 3 minutes is allowed, longer only for getting in or out or loading."
+ },
+ {
+  "number": "310",
+  "group": "guide",
+  "name": "Town sign",
+  "meaning": "From here the rules for built-up areas apply, for example no more than 50 km/h."
+ },
+ {
+  "number": "314",
+  "group": "guide",
+  "name": "Parking",
+  "meaning": "You may park here. Additional panels can limit time or vehicles."
+ },
+ {
+  "number": "325.1",
+  "group": "guide",
+  "name": "Traffic-calmed area begins",
+  "meaning": "Drive at walking pace, children may play in the street. Park only in marked spaces. Give way when leaving."
+ },
+ {
+  "number": "330.1",
+  "group": "guide",
+  "name": "Motorway",
+  "meaning": "The motorway begins here. Only motor vehicles faster than 60 km/h, no U-turns, no stopping."
+ },
+ {
+  "number": "331.1",
+  "group": "guide",
+  "name": "Expressway",
+  "meaning": "An expressway begins here. Only motor vehicles faster than 60 km/h, no U-turns, no stopping on the carriageway."
+ },
+ {
+  "number": "350",
+  "group": "guide",
+  "name": "Zebra crossing",
+  "meaning": "Pedestrians who want to cross go first. Approach slowly, no overtaking there."
+ },
+ {
+  "number": "357",
+  "group": "guide",
+  "name": "Dead end",
+  "meaning": "The road ends, you cannot drive any further."
+ }
+]

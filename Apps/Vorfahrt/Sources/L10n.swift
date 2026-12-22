@@ -38,6 +38,56 @@ enum AppLang {
     }
 }
 
+/// Sprache der Übungsfragen und Schilder-Texte (vorhanden: Deutsch, Englisch). Leer = passend zur App-Sprache.
+enum ContentLang {
+    static let key = "content.language"
+    static let codes = ["de", "en"]
+
+    static var choice: String { UserDefaults.standard.string(forKey: key) ?? "" }
+
+    static var current: String { resolve(choice: choice, app: AppLang.current) }
+
+    /// Englisch nur, wenn gewählt oder App auf Englisch; sonst Deutsch (Sprache der Prüfung).
+    static func resolve(choice: String, app: String) -> String {
+        if codes.contains(choice) { return choice }
+        return app == "en" ? "en" : "de"
+    }
+}
+
+/// Texte des Kerns in der gewählten App-Sprache. Der Kern selbst folgt nur der iPhone-Sprache; ohne diese Übergabe
+/// wären Bezahlseite und Fehlermeldungen in einer anderen Sprache als der Rest der App.
+enum KernTexts {
+    static func all(language: String = AppLang.current) -> [String: String] {
+        var out = base(language: language)
+        for (key, value) in own(language: language) { out[key] = value }
+        return out
+    }
+
+    /// Vorhandene Übersetzungen des Kerns.
+    static func base(language: String) -> [String: String] {
+        guard let url = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle"),
+              let core = Bundle(url: url),
+              let file = core.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language)
+        else { return [:] }
+        return table(file)
+    }
+
+    /// Eigene Wortlaute der App (Schlüssel „kern.…“): Einmalkauf statt Abo, Anrede wie in der App.
+    static func own(language: String) -> [String: String] {
+        guard let file = Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language)
+        else { return [:] }
+        var out: [String: String] = [:]
+        for (key, value) in table(file) where key.hasPrefix("kern.") { out[String(key.dropFirst(5))] = value }
+        return out
+    }
+
+    private static func table(_ url: URL) -> [String: String] {
+        guard let data = try? Data(contentsOf: url),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) else { return [:] }
+        return plist as? [String: String] ?? [:]
+    }
+}
+
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
 func T(_ key: String) -> String {
     AppLang.bundle.localizedString(forKey: key, value: nil, table: nil)

@@ -1,4 +1,6 @@
-# App-Store-Texte Etavo (8 Sprachen) – Fassung 2, 15.12.2026
+# App-Store-Texte Etavo (8 Sprachen) – Fassung 3, 22.12.2026
+
+Fassung 3: Anrede wie in der App (DE Sie, FR vous, PT förmlich), ehrlicher Satz zur Sprache der Fragen (Deutsch und Englisch), Auswertung wie gebaut.
 
 Fassung 2 = Astra-Gegenlesen (docs/qualitaet/gegenlesen/frage-store-fuehrerschein-1.md auf cznay1) übernommen, plus Kauf-Zeile (was der Einmalkauf
 freischaltet, laut App: unbegrenzt Etappen, Übungsprüfungen, Schild-Fotos). Fassung 1 steht in store/texte-fassung1.md.
@@ -12,26 +14,26 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
 ## Deutsch – de-DE
 - Name: Etavo: Führerschein Klasse B
 - Untertitel: Theorieprüfung in Deutschland
-- Werbetext: Täglich 15 Fragen gratis für die Theorieprüfung in Deutschland. Dein Prüfungstermin und dein Lernstand bestimmen, was du übst.
+- Werbetext: Täglich 15 Fragen gratis für die Theorieprüfung in Deutschland. Ihr Prüfungstermin und Ihr Lernstand bestimmen, was Sie üben.
 - Beschreibung – Einstieg:
-  Du machst deinen Führerschein in Deutschland? Mit Etavo übst du jeden Tag für die Theorieprüfung der Klasse B.
+  Sie machen Ihren Führerschein in Deutschland? Mit Etavo üben Sie jeden Tag für die Theorieprüfung der Klasse B.
 
   Etavo verwendet selbst entwickelte Übungsfragen zum deutschen Prüfungsstoff, unter anderem zur StVO und FeV. Die App enthält nicht den amtlichen Fragenkatalog.
 - Beschreibung – Funktionen:
-  Das erwartet dich:
-  • Dein täglicher Lernplan: Etavo wählt anhand deines Prüfungstermins und Lernstands neue Fragen und Wiederholungen aus.
-  • Vier Lernstufen: Fragen, die du falsch beantwortest, kommen gezielt wieder.
+  Das erwartet Sie:
+  • Ihr täglicher Lernplan: Etavo wählt anhand Ihres Prüfungstermins und Lernstands neue Fragen und Wiederholungen aus.
+  • Vier Lernstufen: Fragen, die Sie falsch beantworten, kommen gezielt wieder.
   • Antworten auswählen, Zahlen eingeben und Fehlerpunkte verstehen – mit kurzen Erklärungen und Verweisen auf die Vorschriften.
-  • Übungstests mit 30 Fragen und einer Auswertung nach Themen.
-  • Eine Einschätzung deines Lernstands mit Begründung statt einer einfachen grünen oder roten Ampel.
-  • Fotografiere ein Verkehrszeichen und lass dir seine Bedeutung erklären. Das Foto wird zur Analyse übertragen.
-  • Suche nach Fragen, speichere schwierige Aufgaben und übe gezielt Zahlenfragen.
+  • Übungsprüfungen mit 30 Fragen (Erweiterung: 20) und Ihren Antworten zum Nachlesen.
+  • Eine Einschätzung Ihres Lernstands mit Begründung statt einer einfachen grünen oder roten Ampel.
+  • Fotografieren Sie ein Verkehrszeichen und lassen Sie sich seine Bedeutung erklären. Das Foto wird zur Analyse übertragen.
+  • Fragen suchen, schwierige Aufgaben merken und gezielt Zahlenfragen üben.
 
-  In acht Sprachen verfügbar. Ohne Konto und ohne Werbung. Dein Lernstand bleibt auf deinem iPhone.
+  App in acht Sprachen, Übungsfragen auf Deutsch und Englisch. Ohne Konto und ohne Werbung. Ihr Lernstand bleibt auf Ihrem iPhone.
 - Beschreibung – Preis:
   Kostenlos enthalten: 15 Fragen und ein Übungstest pro Tag, die Verkehrszeichenübersicht und drei Fotoanalysen.
 
-  „Bis zur Prüfung“: einmaliger In-App-Kauf, kein Abo. Damit übst du ohne Tageslimit: unbegrenzt Fragen, Übungstests und Fotoanalysen.
+  „Bis zur Prüfung“: einmaliger In-App-Kauf, kein Abo. Damit üben Sie ohne Tageslimit: unbegrenzt Fragen, Übungstests und Fotoanalysen.
 - Stichwörter: fahrschule,verkehrszeichen,vorfahrt,stvo,übungsfragen,fehlerpunkte,verkehrsregeln,lernen 
 
 ## English – en-GB
@@ -52,7 +54,7 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   • Take a photo of a road sign to find out what it means. The photo is sent for analysis.
   • Search for questions, save difficult ones and practise numerical questions separately.
 
-  Available in eight languages. No account, no ads. Your progress stays on your iPhone.
+  App in eight languages, practice questions in English and German. No account, no ads. Your progress stays on your iPhone.
 - Beschreibung – Preis:
   Free: 15 questions and one mock test a day, a road sign guide and three photo analyses.
 
@@ -61,22 +63,22 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
 
 ## Français – fr-FR
 - Name: Etavo : Permis B en Allemagne
-- Untertitel: Révise le code de la route
-- Werbetext: Tu passes le permis B en Allemagne ? Révise gratuitement avec 15 questions par jour, choisies en fonction de ta date d’examen et de tes progrès.
+- Untertitel: Révisez le code de la route
+- Werbetext: Vous passez le permis B en Allemagne ? 15 questions gratuites par jour, choisies selon votre date d’examen et vos progrès.
 - Beschreibung – Einstieg:
-  Tu prépares le permis B en Allemagne ? Avec Etavo, révise un peu chaque jour pour l’examen théorique.
+  Vous préparez le permis B en Allemagne ? Avec Etavo, révisez un peu chaque jour pour l’examen théorique.
 
   Etavo propose ses propres questions d’entraînement, conçues à partir du programme allemand, notamment du StVO et de la FeV. L’application ne contient pas la banque officielle de questions.
 - Beschreibung – Funktionen:
-  Avec Etavo, tu peux :
-  • Suivre un programme de révision adapté à la date de ton examen et à tes progrès.
-  • Avancer en quatre étapes et revoir les questions qui t’ont posé problème.
-  • T’entraîner avec des questions à choix multiple ou à réponse chiffrée et comprendre tes erreurs grâce à de courtes explications.
-  • Passer des examens blancs de 30 questions et consulter tes résultats par thème.
-  • Obtenir une estimation de ton niveau de préparation et comprendre sur quoi elle repose.
+  Avec Etavo, vous pouvez :
+  • Suivre un programme de révision adapté à la date de votre examen et à vos progrès.
+  • Avancer en quatre étapes et revoir les questions qui vous ont posé problème.
+  • Vous entraîner avec des questions à choix multiple ou à réponse chiffrée et comprendre vos erreurs grâce à de courtes explications.
+  • Passer des examens blancs de 30 questions et consulter vos réponses.
+  • Obtenir une estimation de votre niveau de préparation et comprendre sur quoi elle repose.
   • Photographier un panneau pour découvrir sa signification. La photo est envoyée pour analyse.
 
-  Disponible en huit langues, sans compte ni publicité. Ta progression reste sur ton iPhone.
+  Application en huit langues, questions en allemand et en anglais. Sans compte ni publicité. Votre progression reste sur votre iPhone.
 - Beschreibung – Preis:
   Gratuit : 15 questions et un examen blanc par jour, un guide des panneaux et trois analyses de photos.
 
@@ -96,11 +98,11 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   • Seguir un plan de estudio adaptado a la fecha de tu examen y a tus resultados.
   • Avanzar en cuatro etapas y volver a practicar las preguntas que has fallado.
   • Resolver preguntas de opción múltiple y de respuesta numérica, con explicaciones breves y referencias a la normativa alemana.
-  • Hacer simulacros de 30 preguntas y consultar tus resultados por temas.
+  • Hacer simulacros de 30 preguntas y repasar tus respuestas.
   • Ver una estimación de tu nivel de preparación y entender cómo se calcula.
   • Hacer una foto de una señal de tráfico para descubrir qué significa. La foto se envía para su análisis.
 
-  Disponible en ocho idiomas, sin cuenta y sin anuncios. Tu progreso se guarda en tu iPhone.
+  Aplicación en ocho idiomas, preguntas en alemán e inglés. Sin cuenta y sin anuncios. Tu progreso se guarda en tu iPhone.
 - Beschreibung – Preis:
   Gratis: 15 preguntas y un simulacro al día, una guía de señales de tráfico y tres análisis de fotos.
 
@@ -124,7 +126,7 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   • Vedere una stima del tuo livello di preparazione e capire su cosa si basa.
   • Fotografare un segnale stradale per scoprirne il significato. La foto viene inviata per l’analisi.
 
-  Disponibile in otto lingue, senza account e senza pubblicità. I tuoi progressi restano sul tuo iPhone.
+  App in otto lingue, domande in tedesco e inglese. Senza account e senza pubblicità. I tuoi progressi restano sul tuo iPhone.
 - Beschreibung – Preis:
   Gratis: 15 domande e una simulazione al giorno, una guida ai segnali stradali e tre analisi di foto.
 
@@ -133,22 +135,22 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
 
 ## Português – pt-PT
 - Name: Etavo: Carta B na Alemanha
-- Untertitel: Pratica para o exame de código
-- Werbetext: Vais tirar a carta na Alemanha? Treina com 15 perguntas grátis por dia, escolhidas de acordo com a data do exame e o teu progresso.
+- Untertitel: Prepare o exame de código
+- Werbetext: Vai tirar a carta na Alemanha? 15 perguntas grátis por dia, escolhidas de acordo com a data do exame e o seu progresso.
 - Beschreibung – Einstieg:
-  Vais tirar a carta de condução da categoria B na Alemanha? Com a Etavo, podes preparar-te para o exame de código um pouco todos os dias.
+  Vai tirar a carta de condução da categoria B na Alemanha? Com a Etavo, pode preparar-se para o exame de código um pouco todos os dias.
 
   A Etavo utiliza perguntas próprias, elaboradas com base no programa do exame alemão, incluindo os regulamentos StVO e FeV. A aplicação não contém o banco oficial de perguntas.
 - Beschreibung – Funktionen:
-  Com a Etavo, podes:
-  • Seguir um plano de estudo adaptado à data do exame e ao teu progresso.
-  • Avançar em quatro etapas e voltar a praticar as perguntas a que respondeste incorretamente.
+  Com a Etavo, pode:
+  • Seguir um plano de estudo adaptado à data do exame e ao seu progresso.
+  • Avançar em quatro etapas e voltar a praticar as perguntas a que respondeu incorretamente.
   • Resolver perguntas de escolha múltipla e de resposta numérica, com explicações breves e referências à legislação alemã.
-  • Fazer testes de 30 perguntas e consultar os resultados por tema.
-  • Ver uma estimativa do teu nível de preparação e perceber como é calculada.
+  • Fazer testes de 30 perguntas e rever as suas respostas.
+  • Ver uma estimativa do seu nível de preparação e perceber como é calculada.
   • Fotografar um sinal de trânsito para saber o que significa. A fotografia é enviada para análise.
 
-  Disponível em oito línguas, sem conta e sem publicidade. O teu progresso fica guardado no teu iPhone.
+  Aplicação em oito línguas, perguntas em alemão e inglês. Sem conta e sem publicidade. O seu progresso fica guardado no seu iPhone.
 - Beschreibung – Preis:
   Grátis: 15 perguntas e um teste por dia, um guia de sinais de trânsito e três análises de fotografias.
 
@@ -170,11 +172,11 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   • Een dagelijks leerplan volgen dat past bij je examendatum en je voortgang.
   • In vier stappen leren en vragen die je fout had opnieuw oefenen.
   • Meerkeuzevragen en vragen met een getal als antwoord oefenen, met korte uitleg en verwijzingen naar de Duitse verkeersregels.
-  • Proefexamens van 30 vragen maken en je resultaten per onderwerp bekijken.
+  • Proefexamens van 30 vragen maken en je antwoorden nalezen.
   • Zien hoe goed je bent voorbereid en waarop die inschatting is gebaseerd.
   • Een verkeersbord fotograferen om te ontdekken wat het betekent. De foto wordt voor analyse verstuurd.
 
-  Beschikbaar in acht talen, zonder account en zonder advertenties. Je voortgang blijft op je iPhone.
+  App in acht talen, vragen in het Duits en Engels. Zonder account en zonder advertenties. Je voortgang blijft op je iPhone.
 - Beschreibung – Preis:
   Gratis: 15 vragen en één proefexamen per dag, een overzicht van verkeersborden en drie fotoanalyses.
 
@@ -198,7 +200,7 @@ Grenzen geprüft (tools: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter
   • Sprawdzić swój poziom przygotowania i dowiedzieć się, na czym opiera się ta ocena.
   • Zrobić zdjęcie znaku drogowego i poznać jego znaczenie. Zdjęcie jest przesyłane do analizy.
 
-  Aplikacja jest dostępna w ośmiu językach, bez konta i bez reklam. Twoje postępy są zapisywane na Twoim iPhonie.
+  Aplikacja w ośmiu językach, pytania po niemiecku i angielsku. Bez konta i bez reklam. Twoje postępy są zapisywane na Twoim iPhonie.
 - Beschreibung – Preis:
   Za darmo: 15 pytań i jeden egzamin próbny dziennie, przegląd znaków drogowych oraz trzy analizy zdjęć.
 

@@ -1,32 +1,30 @@
 import SwiftUI
 import UIKit
 
-/// Grundstil „Etappe“ (Platz 1 der Entwürfe Fassung 2, entwuerfe/bewertung.md; leicht und modern, SOLL 9d):
-/// Weiß, viel Luft, Haarlinien statt Rahmen, Knöpfe in Tinte als Pille, Signalgelb aus dem App-Symbol nur als Leuchtstift
-/// (Markierung unter Schlüsselzahlen, gefahrener Teil der Tagesetappe). Keine Schatten.
-/// Alle Farben und Schriften nur hier, damit ein anderer Grundstil ohne Umbau der Bildschirme geht.
+/// Grundstil „Etappe“: Weiß, viel Luft, Haarlinien statt Rahmen, Knöpfe in Tinte als Pille, dazu als Markenzeichen
+/// die Straße (`RoadView`) mit gelbem Punkt. Dunkel: echtes Dunkel (#0B0B0F), Tinte und Papier tauschen.
+/// Alle Farben und Schriften nur hier.
 enum Palette {
-    static let bg = Color(hex: 0xFFFFFF)
-    static let ink = Color(hex: 0x121417)
-    static let muted = Color(hex: 0x6B7178)
+    static let bg = Color(light: 0xFFFFFF, dark: 0x0B0B0F)
+    static let ink = Color(light: 0x121417, dark: 0xF2F3F5)
+    static let muted = Color(light: 0x666C74, dark: 0xA3A8B0)
     /// Hauptknöpfe und aktive Elemente (Tinte); Text darauf `onAccent`.
-    static let accent = Color(hex: 0x121417)
-    static let onAccent = Color(hex: 0xFFFFFF)
-    /// Leuchtstift-Gelb aus dem App-Symbol – nur Markierungen, nie Flächen.
-    static let marker = Color(hex: 0xFFD23F)
-    static let card = Color(hex: 0xF5F6F8)
-    static let line = Color(hex: 0xE6E8EB)
-    static let ok = Color(hex: 0x1F9D63)
-    static let warn = Color(hex: 0xE08A00)
-    static let bad = Color(hex: 0xE5484D)
-    static let newLane = Color(hex: 0xD9DCE0)
+    static let accent = Color(light: 0x121417, dark: 0xF2F3F5)
+    static let onAccent = Color(light: 0xFFFFFF, dark: 0x121417)
+    /// Gelb aus dem App-Symbol: das eigene Auto und kleine Markierungen, nie Flächen.
+    static let marker = Color(hex: 0xFFD02E)
+    static let card = Color(light: 0xF5F6F8, dark: 0x1A1B21)
+    static let line = Color(light: 0xE6E8EB, dark: 0x2C2E35)
+    static let ok = Color(light: 0x14784A, dark: 0x4CC38A)
+    static let warn = Color(light: 0x9A5B00, dark: 0xF0A840)
+    static let bad = Color(light: 0xC9343A, dark: 0xFF7A7E)
+    /// Ruhige Umrisse, die noch gut zu sehen sind (leere Punkte, Kästchen).
+    static let outline = Color(light: 0x9AA0A6, dark: 0x6F757D)
+    static let asphalt = Color(light: 0x2A2D31, dark: 0x34373D)
     static let signRed = Color(hex: 0xD7262B)
     static let signYellow = Color(hex: 0xFFC400)
     static let signBlue = Color(hex: 0x1F5FAF)
-
-    static func stage(_ s: Stage) -> Color {
-        switch s { case .new: newLane; case .shaky: bad; case .almost: warn; case .solid: ok }
-    }
+    static let signInk = Color(hex: 0x121417)
 }
 
 enum Radius {
@@ -49,7 +47,7 @@ enum AppFont {
         let name = weight == .heavy || weight == .black || weight == .bold || weight == .semibold ? "NataSans-SemiBold" : "NataSans-Regular"
         return .custom(name, size: size, relativeTo: style)
     }
-    static let hero = number(56)
+    static let hero = number(52)
     static let pageTitle = head(32, relativeTo: .largeTitle)
     static let section = head(19, relativeTo: .title3)
     static let body = text(16)
@@ -61,6 +59,13 @@ enum AppFont {
 extension Color {
     init(hex: UInt32) {
         self.init(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+    }
+}
+
+extension Color {
+    /// Eigene Farbe je Aussehen (hell/dunkel).
+    init(light: UInt32, dark: UInt32) {
+        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(Color(hex: dark)) : UIColor(Color(hex: light)) })
     }
 }
 
@@ -96,11 +101,21 @@ struct LaneButton: View {
             .padding(.horizontal, 22)
             .frame(maxWidth: .infinity, minHeight: 54)
             .foregroundStyle(filled ? Palette.onAccent : Palette.ink)
+            .padding(.vertical, 6)
             .background(filled ? Palette.accent : Palette.bg, in: Capsule())
-            .overlay(Capsule().stroke(Palette.line, lineWidth: filled ? 0 : 1))
+            .overlay { if !filled { Capsule().stroke(Palette.outline, lineWidth: 1) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Seitentitel.
+struct ScreenTitle: View {
+    let text: String
+    var body: some View {
+        Text(text).font(AppFont.pageTitle).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -111,34 +126,9 @@ struct UnderlineButton: View {
     var body: some View {
         Button(action: action) {
             Text(title).font(AppFont.bodyBold).underline().foregroundStyle(Palette.ink)
-                .frame(minWidth: 44, minHeight: 44)
+                .multilineTextAlignment(.leading).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-}
-
-/// Lernkasten als Strecke: vier Abschnitte nebeneinander, Breite nach Anzahl, schmal und gerundet (optional gestrichelte Mittellinie).
-struct LaneBar: View {
-    let counts: [Stage: Int]
-    var height: CGFloat = 40
-    var dashed = true
-    var body: some View {
-        let total = max(1, Stage.allCases.reduce(0) { $0 + (counts[$1] ?? 0) })
-        GeometryReader { geo in
-            HStack(spacing: 0) {
-                ForEach(Stage.allCases, id: \.self) { s in
-                    Rectangle().fill(Palette.stage(s))
-                        .frame(width: geo.size.width * CGFloat(counts[s] ?? 0) / CGFloat(total))
-                }
-            }
-            .overlay {
-                if dashed { LaneDivider(color: Palette.bg.opacity(0.85)) }
-            }
-            .clipShape(Capsule())
-        }
-        .frame(height: height)
-        .accessibilityElement()
-        .accessibilityLabel(Stage.allCases.map { "\(T($0.titleKey)) \(counts[$0] ?? 0)" }.joined(separator: ", "))
     }
 }
 
@@ -178,6 +168,6 @@ enum Haptic {
 }
 
 extension View {
-    /// Heller Hintergrund über den ganzen Bildschirm (Name aus Fassung 1 beibehalten).
+    /// Grundfarbe über den ganzen Bildschirm.
     func asphalt() -> some View { background(Palette.bg.ignoresSafeArea()) }
 }

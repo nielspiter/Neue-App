@@ -2,113 +2,253 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Ich (Platz 1 „Termin groß, Kauf ehrlich“): Prüfungstermin groß, Einstellungen als Zeilen, ehrlicher Einmalkauf
-/// mit „was gratis bleibt“, Datenhinweis, Hinweis „Übungsfragen, nicht der amtliche Katalog“.
+/// Ich: Prüfungstermin groß, Lernen (Prüfungsart, Erinnerung, Sprachen), ehrlicher Einmalkauf mit „was gratis bleibt“,
+/// Datenschutz mit Zustimmung und Löschen, Hilfe und Rechtliches. Alles auf einer Seite, ohne Umweg.
 struct ProfileView: View {
     @Environment(LearningStore.self) private var store
     @Environment(CoreServices.self) private var core
+    @Environment(AppNav.self) private var nav
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var phase
     @AppStorage(AppLang.key) private var language = ""
+    @AppStorage(ContentLang.key) private var content = ""
     @State private var editDate = false
-    @State private var draftDate = Calendar.current.date(byAdding: .day, value: 30, to: .now)!
     @State private var showLanguages = false
-    @State private var showSettings = false
+    @State private var showContent = false
+    @State private var showKinds = false
+    @State private var confirmDelete = false
     @State private var buying = false
+    @State private var message: String?
+    @State private var reminder = StageReminder.Status.off
+    @State private var taps = 0
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("me.yourExam")).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 8)
-                HStack(alignment: .lastTextBaseline) {
-                    Text(store.data.examDate.map { $0.formatted(.dateTime.day().month(.twoDigits).locale(AppLang.locale)) } ?? T("me.noDate"))
-                        .font(AppFont.hero).foregroundStyle(Palette.ink).minimumScaleFactor(0.5).lineLimit(1)
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 0) {
-                        if let d = store.daysLeft { Text(T("me.daysLeft", d)).font(AppFont.body).foregroundStyle(Palette.ink) }
-                        UnderlineButton(title: T("me.change")) { draftDate = store.data.examDate ?? draftDate; editDate = true }
-                    }
-                }
-                StopLine().padding(.top, 6)
-                row(T("me.classCountry"), T("me.classCountryValue")) {}
+                examBlock
+                title(T("me.section.learn"))
+                row(T("exam.kind"), T(store.examRules.kind.titleKey)) { showKinds = true }
+                reminderBlock
+                StopLine()
                 row(T("me.language"), language.isEmpty ? T("me.language.device") : AppLang.nativeName(language)) { showLanguages = true }
-                row(T("me.settings"), "") { showSettings = true }
-                purchaseBox.padding(.top, 22)
-                Text(T("me.local")).font(AppFont.small).foregroundStyle(Palette.ink)
-                    .padding(.leading, 12).padding(.vertical, 4)
-                    .overlay(alignment: .leading) { Rectangle().fill(Palette.ok).frame(width: 3) }
-                    .padding(.top, 20)
-                Text(T("legal.practice")).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 12)
+                row(T("me.contentLanguage"), AppLang.nativeName(ContentLang.resolve(choice: content, app: AppLang.current))) { showContent = true }
+                purchaseBox.padding(.top, 28)
+                privacyBlock
+                title(T("me.section.help"))
+                if let help = core.config.legal.support { row(T("me.help"), symbol: "arrow.up.right") { openURL(help) } }
+                row(T("me.terms"), symbol: "arrow.up.right") { openURL(core.config.legal.terms) }
+                Text(T("legal.practice")).font(AppFont.small).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 20)
+                version
             }
-            .padding(.horizontal, 20).padding(.bottom, 24)
+            .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 32)
         }
-        .sheet(isPresented: $editDate) { dateSheet.presentationDetents([.medium]) }
-        .confirmationDialog(T("me.language"), isPresented: $showLanguages) {
+        .shotScroll()
+        .sheet(isPresented: $editDate) { ExamDateSheet().environment(store) }
+        .confirmationDialog(T("exam.kind"), isPresented: $showKinds, titleVisibility: .visible) {
+            Button(T("q.kind.first")) { store.setExamKind(.first) }
+            Button(T("q.kind.ext")) { store.setExamKind(.extended) }
+        }
+        .confirmationDialog(T("me.language"), isPresented: $showLanguages, titleVisibility: .visible) {
             Button(T("me.language.device")) { language = "" }
             ForEach(AppLang.codes, id: \.self) { c in Button(AppLang.nativeName(c)) { language = c } }
         }
-        .sheet(isPresented: $showSettings) {
-            NavigationStack {
-                CoreSettingsView(onDeleteAllData: { store.deleteAll() }) {
-                    Section { Text(T("legal.practice")).font(AppFont.small) }
-                }
-            }
+        .confirmationDialog(T("me.contentLanguage"), isPresented: $showContent, titleVisibility: .visible) {
+            ForEach(ContentLang.codes, id: \.self) { c in Button(AppLang.nativeName(c)) { content = c } }
         }
+        .alert(T("me.delete.title"), isPresented: $confirmDelete) {
+            Button(T("me.delete.yes"), role: .destructive) { deleteAll() }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { Text(T("me.delete.msg")) }
+        .alert(T("buy.title"), isPresented: Binding { message != nil } set: { if !$0 { message = nil } }) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: { Text(message ?? "") }
+        .task(id: phase) { reminder = await StageReminder.current(wanted: store.data.reminderMinutes) }
     }
 
-    private func row(_ title: String, _ value: String, action: @escaping () -> Void) -> some View {
+    // MARK: Bausteine
+
+    private func title(_ t: String) -> some View {
+        Text(t).font(AppFont.section).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            .padding(.top, 32).padding(.bottom, 4)
+    }
+
+    private func row(_ title: String, _ value: String = "", symbol: String = "chevron.right", color: Color = Palette.ink,
+                     action: @escaping () -> Void) -> some View {
         VStack(spacing: 0) {
             Button(action: action) {
-                HStack {
-                    Text(title).font(AppFont.body).foregroundStyle(Palette.ink)
-                    Spacer()
-                    Text(value).font(AppFont.body).foregroundStyle(Palette.muted)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Palette.muted).accessibilityHidden(true)
+                HStack(spacing: 10) {
+                    Text(title).font(AppFont.body).foregroundStyle(color).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    if !value.isEmpty { Text(value).font(AppFont.body).foregroundStyle(Palette.muted).multilineTextAlignment(.trailing) }
+                    if !symbol.isEmpty {
+                        Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).accessibilityHidden(true)
+                    }
                 }
-                .frame(minHeight: 52).contentShape(Rectangle())
+                .padding(.vertical, 8).frame(minHeight: 54).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            Rectangle().fill(Palette.line).frame(height: 1)
+            StopLine()
         }
     }
 
+    // MARK: Termin
+
+    private var examBlock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("me.yourExam")).font(AppFont.body).foregroundStyle(Palette.muted)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(store.data.examDate.map { $0.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)) } ?? T("me.noDate"))
+                    .font(AppFont.hero).foregroundStyle(Palette.ink).minimumScaleFactor(0.5).lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                UnderlineButton(title: T("me.change")) { editDate = true }
+            }
+            Text(dayLine).font(AppFont.body).foregroundStyle(store.examDay() == .past ? Palette.warn : Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var dayLine: String {
+        switch store.examDay() {
+        case .none: return T("plan.noDate")
+        case .past: return T("road.captionPast")
+        case .today: return T("road.captionToday")
+        case .ahead(let n): return T("me.daysLeft", n) + (store.data.examDateIsRough == true ? " · " + T("me.about") : "")
+        }
+    }
+
+    // MARK: Erinnerung
+
+    private var reminderBlock: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle(isOn: Binding { store.data.reminderMinutes != nil } set: { setReminder($0 ? 18 * 60 : nil) }) {
+                Text(T("remind.title")).font(AppFont.body).foregroundStyle(Palette.ink)
+            }
+            .tint(Palette.ok).frame(minHeight: 54)
+            if let minutes = store.data.reminderMinutes {
+                if reminder == .blocked {
+                    Text(T("remind.blocked")).font(AppFont.small).foregroundStyle(Palette.warn).fixedSize(horizontal: false, vertical: true)
+                    UnderlineButton(title: T("common.openSettings")) {
+                        if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) }
+                    }
+                } else {
+                    DatePicker(T("remind.time"), selection: Binding { Self.time(minutes) } set: { setReminder(Self.minutes($0)) },
+                               displayedComponents: .hourAndMinute)
+                        .font(AppFont.body).foregroundStyle(Palette.ink).environment(\.locale, AppLang.locale).padding(.bottom, 10)
+                }
+            }
+        }
+    }
+
+    static func time(_ minutes: Int) -> Date {
+        Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
+    }
+
+    static func minutes(_ d: Date) -> Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+        return (c.hour ?? 18) * 60 + (c.minute ?? 0)
+    }
+
+    private func setReminder(_ minutes: Int?) {
+        store.setReminder(minutes: minutes)
+        guard let minutes else { StageReminder.disable(); reminder = .off; return }
+        reminder = .active
+        Task { reminder = await StageReminder.enable(minutes: minutes) }
+    }
+
+    // MARK: Kauf
+
     private var purchaseBox: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let price = core.purchases.lifetime?.displayPrice
+        return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(T("buy.title")).font(AppFont.head(24)).foregroundStyle(Palette.ink)
-                Spacer()
-                Text(core.purchases.lifetime?.displayPrice ?? T("buy.samplePrice")).font(AppFont.head(26)).foregroundStyle(Palette.ink)
+                Text(T("buy.title")).font(AppFont.head(22)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                if let price, !core.purchases.hasAccess { Text(price).font(AppFont.head(22)).foregroundStyle(Palette.ink) }
             }
             if core.purchases.hasAccess {
-                Text(T("buy.owned")).font(AppFont.bodyBold).foregroundStyle(Palette.ok)
+                Text(core.purchases.hasLifetime ? T("buy.owned") : T("me.test.on")).font(AppFont.bodyBold).foregroundStyle(Palette.ok)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(T("buy.terms")).font(AppFont.small).foregroundStyle(Palette.muted)
+                Text(T("buy.terms")).font(AppFont.body).foregroundStyle(Palette.muted)
                 Text(T("buy.what")).font(AppFont.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                 Text(T("buy.free", FreeLimits.legQuestions, FreeLimits.examsPerDay, FreeLimits.signPhotos))
                     .font(AppFont.small).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-                LaneButton(title: T("buy.button", core.purchases.lifetime?.displayPrice ?? T("buy.samplePrice"))) { buy() }
-                    .disabled(buying)
-                HStack { Spacer(); UnderlineButton(title: T("buy.restore")) { Task { _ = await core.purchases.restore() } }; Spacer() }
+                if let price {
+                    LaneButton(title: T("buy.button", price)) { buy() }.disabled(buying).opacity(buying ? 0.5 : 1).padding(.top, 6)
+                } else {
+                    // Nie einen Preis zeigen, den Apple nicht geliefert hat.
+                    Text(T("buy.noPrice")).font(AppFont.small).foregroundStyle(Palette.warn).fixedSize(horizontal: false, vertical: true)
+                    LaneButton(title: T("common.retry"), systemImage: "arrow.clockwise", filled: false) {
+                        Task { await core.purchases.reloadProducts() }
+                    }
+                    .disabled(core.purchases.isLoading)
+                }
+                UnderlineButton(title: T("buy.restore")) { restore() }
             }
         }
-        .padding(18)
-        .overlay(RoundedRectangle(cornerRadius: Radius.card).stroke(Palette.line, lineWidth: 1))
-    }
-
-    private var dateSheet: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(T("me.yourExam")).font(AppFont.section).foregroundStyle(Palette.ink)
-            DatePicker("", selection: $draftDate, in: Date()..., displayedComponents: .date)
-                .datePickerStyle(.wheel).labelsHidden().environment(\.locale, AppLang.locale)
-            LaneButton(title: T("common.save"), systemImage: "checkmark") { store.setExamDate(draftDate); editDate = false }
-            UnderlineButton(title: T("me.noDateYet")) { store.setExamDate(nil); editDate = false }
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
-        .asphalt()
-        .preferredColorScheme(.light)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.card))
     }
 
     private func buy() {
-        guard let p = core.purchases.lifetime else { core.isPaywallPresented = true; return }
+        guard let p = core.purchases.lifetime else { return }
         buying = true
-        Task { defer { buying = false }; _ = try? await core.purchases.purchase(p) }
+        Task {
+            defer { buying = false }
+            do {
+                switch try await core.purchases.purchase(p) {
+                case .active: break
+                case .pending: message = T("buy.pending")
+                case .cancelled: break
+                }
+            } catch { message = T("buy.failed") }
+        }
+    }
+
+    private func restore() {
+        Task { message = await core.purchases.restore() ? T("buy.restored") : T("buy.notFound") }
+    }
+
+    // MARK: Datenschutz
+
+    @ViewBuilder private var privacyBlock: some View {
+        title(T("me.section.privacy"))
+        Text(T("me.local", core.config.aiService.name)).font(AppFont.body).foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)
+        StopLine()
+        if core.hasAIConsent {
+            row(T("me.consent.given"), symbol: "") { core.withdrawAIConsent() }
+        } else {
+            Text(T("me.consent.none")).font(AppFont.body).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.vertical, 14)
+            StopLine()
+        }
+        row(T("me.privacyPolicy"), symbol: "arrow.up.right") { openURL(core.config.legal.privacy) }
+        row(T("me.delete"), symbol: "", color: Palette.bad) { confirmDelete = true }
+    }
+
+    private func deleteAll() {
+        store.deleteAll()
+        StageReminder.disable()
+        reminder = .off
+        nav.tab = "today"
+        core.resetOnboarding()
+    }
+
+    /// Siebenmal antippen schaltet in Testfassungen (TestFlight, nie im App Store) den vollen Umfang frei.
+    private var version: some View {
+        let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        return Text(T("me.version", v) + (core.purchases.developerUnlock ? " · " + T("me.test.on") : ""))
+            .font(AppFont.small).foregroundStyle(Palette.muted).frame(minHeight: 44).contentShape(Rectangle())
+            .onTapGesture {
+                taps += 1
+                guard taps >= 7, core.purchases.canUseDeveloperUnlock else { return }
+                taps = 0
+                core.purchases.setDeveloperUnlock(!core.purchases.developerUnlock)
+            }
     }
 }
