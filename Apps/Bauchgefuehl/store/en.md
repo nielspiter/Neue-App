@@ -27,11 +27,11 @@ TOOLS – FREE
 CHECK FOOD
 Take a photo of a meal, a package or a menu: for each ingredient Trinota shows "Fine", "It depends" or "Better not", with the reason and a better alternative – following the German recommendations (Gesund ins Leben). Where a photo cannot show something, the app asks instead of guessing. Plus a food list that works without internet.
 
-BAUCHGEFÜHL PLUS
+TRINOTA PLUS
 Unlimited food checks, a PDF report for your midwife or doctor, birth plan, name list and bump photos week by week. 7 days free, then the yearly or monthly price shown in your currency in the App Store, cancel any time. No weekly plan.
 
 YOUR DATA
-No account, no ads. The app stores your appointments, readings, entries and bump photos inside itself on your iPhone. Only the photo from a food check goes – with your consent – to an AI service for analysis, and it is not stored there.
+No account, no ads. The app stores your appointments, readings, entries and bump photos inside itself on your iPhone. When you check a meal, the photo and the details needed (week, diet, toxoplasmosis answer, caffeine) go to an AI service with your consent and without your name. It may keep requests for a short time.
 
 IMPORTANT
 Trinota is not a medical device and does not replace advice from your midwife or doctor. If you have bleeding, your waters break, severe pain or any worry, call your hospital or midwife straight away.

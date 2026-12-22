@@ -12,6 +12,12 @@ enum ScreenshotSupport {
 
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
+    /// `-shotTool contractions` öffnet im Reiter Werkzeuge gleich dieses Werkzeug.
+    static var startPath: [Tool] { UserDefaults.standard.string(forKey: "shotTool").flatMap(Tool.init(rawValue:)).map { [$0] } ?? [] }
+
+    /// `-shotSheet urgent|end|due` zeigt diese Seite.
+    static var sheet: String? { UserDefaults.standard.string(forKey: "shotSheet") }
+
     /// Gemeinfreies Beispielfoto aus `Resources/DemoPhotos` (Herkunft in LIZENZEN.md). Nur für Beispielbilder.
     static func photo(_ name: String) -> UIImage? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
@@ -22,16 +28,16 @@ enum ScreenshotSupport {
         photo(name).flatMap { ImagePrep.thumbnailJPEG($0) }
     }
 
-    /// Termin und Folsäure-Tage für Beispielbilder (Woche 23+4, Serie von 12 Tagen).
+    /// Termin und Folsäure-Tage für Beispielbilder (Woche 23+4 oder `-shotWeek 36`, Serie von 12 Tagen).
     static func prepareDefaults() {
         guard isActive else { return }
         let defaults = UserDefaults.standard
-        let calendar = Calendar.current
-        if Pregnancy.storedDue == nil {
-            let due = calendar.date(byAdding: .day, value: 280 - (23 * 7 + 4), to: calendar.startOfDay(for: .now)) ?? .now
-            defaults.set(due.timeIntervalSince1970, forKey: Pregnancy.dueKey)
-            defaults.set("vegetarian", forKey: Pregnancy.dietKey)
-        }
+        let calendar = CalendarDay.calendar
+        let week = defaults.integer(forKey: "shotWeek")
+        if let due = DueInput.week(week > 0 ? week : 23, 4).due() { Pregnancy.setDue(due) }
+        defaults.set("vegetarian", forKey: Pregnancy.dietKey)
+        defaults.set("us1,us2", forKey: CareStep.doneKey)
+        defaults.set("measure,kicks", forKey: RecentTools.key)
         if SupplementLog.days(defaults).isEmpty {
             let days = (1...12).compactMap { calendar.date(byAdding: .day, value: -$0, to: .now) }.map { SupplementLog.dayString($0) }
             defaults.set(days, forKey: SupplementLog.key)
@@ -55,7 +61,6 @@ enum ScreenshotSupport {
             return calendar.date(bySettingHour: hour, minute: 15, second: 0, of: day) ?? day
         }
 
-        // (Name, Ampel, Tage zurück, Uhrzeit, Art)
         // (Schlüssel, Ampel, Tage zurück, Uhrzeit, Art, Risiko)
         let samples: [(String, Verdict, Int, Int, String, String)] = [
             ("salad", .ok, 0, 7, "dish", "none"),
@@ -101,6 +106,11 @@ enum ScreenshotSupport {
         context.insert(KickSession(start: ago(1, hour: 21), end: ago(1, hour: 21).addingTimeInterval(52 * 60), count: 10))
         let visit = calendar.date(bySettingHour: 9, minute: 30, second: 0, of: calendar.date(byAdding: .day, value: 3, to: .now) ?? .now) ?? .now
         context.insert(Appointment(date: visit, kind: "checkup", note: "", remind: false))
+        // Wehen der letzten halben Stunde für das Bild des Wehen-Timers.
+        for (minutes, seconds) in [(29.0, 48.0), (22.0, 52.0), (15.0, 55.0)] {
+            let start = Date.now.addingTimeInterval(-minutes * 60)
+            context.insert(Contraction(start: start, end: start.addingTimeInterval(seconds)))
+        }
         context.insert(SymptomLog(date: ago(1, hour: 20), symptoms: ["back", "heartburn"], mood: 4, note: ""))
         try? context.save()
         Checklists.seedIfNeeded(context: context)

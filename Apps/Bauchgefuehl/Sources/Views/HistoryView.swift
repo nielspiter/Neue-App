@@ -4,7 +4,6 @@ import PhotoCore
 
 /// Verlauf: alle Prüfungen nach Tagen, mit Ampel-Filter und Wochen-Übersicht.
 struct HistoryView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Query(sort: \FoodCheck.date, order: .reverse) private var checks: [FoodCheck]
     @State private var filter: Verdict?
@@ -34,6 +33,7 @@ struct HistoryView: View {
                 if checks.isEmpty {
                     EmptyStateView(systemImage: "fork.knife.circle", title: T("history.empty.title"),
                                    message: T("history.empty.body"), actionTitle: T("home.scan.button"), action: onScan)
+                        .frame(maxHeight: .infinity)
                 } else {
                     List {
                         Section { summary.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
@@ -51,8 +51,9 @@ struct HistoryView: View {
                     .scrollContentBackground(.hidden)
                 }
             }
-            .screenBackground()
-            .navigationTitle(T("tab.history"))
+            .passBackground()
+            .navigationTitle(T("tool.checks"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if !checks.isEmpty {
                     ToolbarItem(placement: .primaryAction) {
@@ -66,16 +67,7 @@ struct HistoryView: View {
     }
 
     private var summary: some View {
-        let lastWeek = checks.filter { $0.date > Date.now.addingTimeInterval(-7 * 86_400) }
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                count(.ok, lastWeek)
-                count(.caution, lastWeek)
-                count(.avoid, lastWeek)
-            }
-            Text(T("history.week", lastWeek.count))
-                .font(theme.font(.footnote))
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 8) {
             Picker(T("history.filter"), selection: $filter) {
                 Text(T("history.all")).tag(Verdict?.none)
                 Text(Verdict.ok.short).tag(Verdict?.some(.ok))
@@ -83,25 +75,10 @@ struct HistoryView: View {
                 Text(Verdict.avoid.short).tag(Verdict?.some(.avoid))
             }
             .pickerStyle(.segmented)
+            Text(T("history.week", checks.filter { $0.date > Date.now.addingTimeInterval(-7 * 86_400) }.count))
+                .font(Pass.caption).foregroundStyle(Pass.mute)
         }
         .padding(.vertical, 6)
-    }
-
-    private func count(_ verdict: Verdict, _ list: [FoodCheck]) -> some View {
-        let number = list.filter { $0.verdict == verdict || (verdict == .avoid && $0.verdict == .unclear) }.count
-        return VStack(spacing: 4) {
-            Text("\(number)")
-                .font(.system(.title, design: theme.fontDesign, weight: .bold))
-                .foregroundStyle(verdict.color)
-                .monospacedDigit()
-            Text(verdict.short)
-                .font(theme.font(.caption))
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .cardSurface()
-        .accessibilityElement(children: .combine)
     }
 
     private func row(_ check: FoodCheck) -> some View {
@@ -110,28 +87,24 @@ struct HistoryView: View {
                 if let data = check.photo, let image = UIImage(data: data) {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
-                    check.verdict.color.opacity(0.18)
-                        .overlay(Image(systemName: "fork.knife").foregroundStyle(check.verdict.color))
+                    Pass.background.overlay(Image(systemName: "fork.knife").foregroundStyle(Pass.mute))
                 }
             }
             .frame(width: 52, height: 52)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(alignment: .bottomTrailing) {
-                VerdictDot(verdict: check.verdict, size: 20).offset(x: 5, y: 5)
-            }
             VStack(alignment: .leading, spacing: 3) {
                 Text(check.dishName.isEmpty ? T("history.unnamed") : check.dishName)
-                    .font(theme.font(.body, weight: .semibold))
-                    .lineLimit(1)
-                Text(check.analysis?.verdictReason ?? "")
-                    .font(theme.font(.caption))
-                    .foregroundStyle(.secondary)
+                    .font(Pass.body(17))
+                    .foregroundStyle(Pass.ink)
                     .lineLimit(2)
+                Label(check.verdict.short, systemImage: check.verdict.symbol)
+                    .font(Pass.body(15, relativeTo: .subheadline))
+                    .foregroundStyle(check.verdict.color)
             }
             Spacer(minLength: 4)
             Text(check.date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguage.locale)))
-                .font(theme.font(.caption))
-                .foregroundStyle(.secondary)
+                .font(Pass.caption)
+                .foregroundStyle(Pass.mute)
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
@@ -159,16 +132,15 @@ struct CheckDetailSheet: View {
                                            answers: .constant(check.answers), editable: false)
                     }
                     if check.week > 0 {
-                        Label(T("history.detail.week", check.week, check.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale))),
-                              systemImage: "calendar")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                        Text(T("history.detail.week", check.week, check.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale))))
+                            .font(Pass.caption)
+                            .foregroundStyle(Pass.mute)
                     }
                     BauchSourceNote()
                 }
                 .padding(20)
             }
-            .screenBackground()
+            .passBackground()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.done")) { dismiss() }

@@ -95,7 +95,12 @@ final class SymptomLog {
 }
 
 enum Symptoms {
-    static let all = ["nausea", "heartburn", "back", "tired", "swelling", "headache", "sleep", "cramps", "constipation", "cravings", "mood"]
+    static let all = ["nausea", "heartburn", "back", "tired", "swelling", "headache", "sleep", "cramps", "constipation", "cravings"]
+
+    /// Beschwerden als Text; unbekannte Schlüssel aus älteren Fassungen fallen weg.
+    static func text(_ log: SymptomLog) -> String {
+        log.symptoms.filter(all.contains).map { T("sym.\($0)") }.joined(separator: ", ")
+    }
 }
 
 /// Termin (Vorsorge, Ultraschall …) mit Erinnerung am Vortag.
@@ -183,6 +188,27 @@ enum ContractionMath {
         return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
     }
 
+    /// Hinweis zum Anrufen, nie eine Entwarnung.
+    enum Advice: Equatable {
+        case none
+        /// Regelmäßig nach der Faustregel oder sehr dicht.
+        case call
+        /// Vor 37+0: mindestens vier Wehen in einer Stunde sind früh und gehören sofort abgeklärt.
+        case early
+    }
+
+    static func advice(_ all: [Contraction], week: Int?, now: Date = .now) -> Advice {
+        if let week, week < 37, lastHour(all, now: now).count >= 4 { return .early }
+        return suggestsCalling(all, now: now) || isDense(all, now: now) ? .call : .none
+    }
+
+    /// Mindestens sechs Wehen in 20 Minuten, im Mittel 45 Sekunden oder länger: nicht erst eine Stunde abwarten.
+    static func isDense(_ all: [Contraction], now: Date = .now) -> Bool {
+        let recent = lastHour(all, now: now).filter { now.timeIntervalSince($0.start) <= 20 * 60 }
+        guard recent.count >= 6, let duration = averageDuration(recent) else { return false }
+        return duration >= 45
+    }
+
     /// Faustregel 5-1-1: seit mindestens einer Stunde alle 5 Minuten oder öfter, je mindestens 1 Minute.
     /// Nur ein Hinweis zum Anrufen, keine Diagnose.
     static func suggestsCalling(_ all: [Contraction], now: Date = .now) -> Bool {
@@ -205,6 +231,11 @@ enum DurationText {
 enum Checklists {
     static let bag = (1...18).map { "bag.\($0)" }
     static let plan = (1...10).map { "plan.\($0)" }
+
+    /// Hat sie in einer Liste schon etwas Eigenes (abgehakt oder ergänzt)? Das bleibt auch ohne Abo offen.
+    static func hasOwnEntries(_ items: [ListItem], list: String) -> Bool {
+        items.contains { $0.list == list && ($0.done || $0.key.isEmpty) }
+    }
 
     /// Legt die Vorschläge einmal an.
     @MainActor

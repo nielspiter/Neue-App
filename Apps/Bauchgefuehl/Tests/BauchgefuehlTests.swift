@@ -123,7 +123,7 @@ final class BauchgefuehlTests: XCTestCase {
     func testWeekFromDueDate() {
         let calendar = Calendar(identifier: .gregorian)
         let now = calendar.date(from: DateComponents(year: 2026, month: 6, day: 1, hour: 10))!
-        let due = Pregnancy.dueDate(fromWeek: 12, now: now, calendar: calendar)
+        let due = DueInput.week(12, 0).due(now: now, calendar: calendar)!
         XCTAssertEqual(Pregnancy.daysUntilDue(due, now: now, calendar: calendar), 196)
         let progress = Pregnancy.progress(due: due, now: now, calendar: calendar)
         XCTAssertEqual(progress.week, 12)

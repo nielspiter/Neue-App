@@ -2,13 +2,11 @@ import SwiftUI
 import SwiftData
 import Charts
 import PhotosUI
-import UserNotifications
 import PhotoCore
 
 // MARK: - Messwerte (Gewicht, Blutdruck, Blutzucker) – ohne Bewertung, ohne Zielwerte
 
 struct MeasureView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Query(sort: \HealthValue.date, order: .reverse) private var values: [HealthValue]
     @State var kind: MeasureKind
@@ -27,12 +25,12 @@ struct MeasureView: View {
                 Section {
                     Chart(shown.reversed()) { value in
                         LineMark(x: .value(T("measure.date"), value.date), y: .value(kind.title, value.value), series: .value("s", "upper"))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(Pass.stamp)
                         PointMark(x: .value(T("measure.date"), value.date), y: .value(kind.title, value.value))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(Pass.stamp)
                         if kind == .bloodPressure {
                             LineMark(x: .value(T("measure.date"), value.date), y: .value(T("measure.lower"), value.value2), series: .value("s", "lower"))
-                                .foregroundStyle(theme.accentSecondary)
+                                .foregroundStyle(Pass.mute)
                         }
                     }
                     .chartYScale(domain: .automatic(includesZero: false))
@@ -41,12 +39,12 @@ struct MeasureView: View {
                 }
             }
             Section {
-                if shown.isEmpty { Text(T("measure.empty")).foregroundStyle(.secondary) }
+                if shown.isEmpty { Text(T("measure.empty")).foregroundStyle(Pass.mute) }
                 ForEach(shown) { value in
                     HStack {
                         Text(value.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))
                         Spacer()
-                        Text(Self.text(value)).monospacedDigit().font(theme.font(.body, weight: .semibold))
+                        Text(Self.text(value)).monospacedDigit().font(Pass.body(17, bold: true))
                     }
                 }
                 .onDelete { offsets in
@@ -56,7 +54,15 @@ struct MeasureView: View {
             } footer: {
                 Text(T("measure.footer"))
             }
+            // Allgemeiner Hinweis, immer gleich: Die App beurteilt den eingetragenen Wert nicht.
+            if kind == .bloodPressure {
+                Section {
+                    Text(T("measure.bp.hint")).font(Pass.body(16)).foregroundStyle(Pass.ink)
+                    UrgentLink()
+                }
+            }
         }
+        .passBackground()
         .navigationTitle(T("tool.measure"))
         .toolbar { Button { showAdd = true } label: { Label(T("common.add"), systemImage: "plus") } }
         .sheet(isPresented: $showAdd) { AddMeasureSheet(kind: kind, last: shown.first) }
@@ -100,12 +106,14 @@ private struct AddMeasureSheet: View {
                         Text("mmol/l").tag("mmol/l")
                     }
                 }
+                if first != nil, !isPlausible { Text(T("measure.implausible")).font(Pass.body(15)).foregroundStyle(Pass.ink) }
             }
+            .passBackground()
             .navigationTitle(kind.title)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save"), action: save).disabled(number(value) == nil || (kind == .bloodPressure && number(value2) == nil))
+                    Button(T("common.save"), action: save).disabled(!isPlausible)
                 }
             }
             .onAppear {
@@ -116,13 +124,17 @@ private struct AddMeasureSheet: View {
         .presentationDetents([.medium])
     }
 
-    private func number(_ text: String) -> Double? {
-        Double(text.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces))
+    private var first: Double? { MeasureRules.number(value) }
+    private var second: Double? { MeasureRules.number(value2) }
+
+    private var isPlausible: Bool {
+        guard let first, kind != .bloodPressure || second != nil else { return false }
+        return MeasureRules.isPlausible(kind, value: first, value2: second ?? 0, unit: unit)
     }
 
     private func save() {
-        guard let first = number(value) else { return }
-        context.insert(HealthValue(date: date, kind: kind, value: first, value2: number(value2) ?? 0, unit: kind == .glucose ? unit : ""))
+        guard let first, isPlausible else { return }
+        context.insert(HealthValue(date: date, kind: kind, value: first, value2: second ?? 0, unit: kind == .glucose ? unit : ""))
         try? context.save()
         dismiss()
     }
@@ -131,7 +143,6 @@ private struct AddMeasureSheet: View {
 // MARK: - Beschwerden und Stimmung (Chips antippen, Speichern)
 
 struct SymptomsView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Query(sort: \SymptomLog.date, order: .reverse) private var logs: [SymptomLog]
     @State private var picked: Set<String> = []
@@ -141,23 +152,26 @@ struct SymptomsView: View {
 
     var body: some View {
         List {
-            Section(T("sym.today")) {
+            Section {
                 FlowChips(items: Symptoms.all, title: { T("sym.\($0)") }, picked: $picked)
                 Picker(T("sym.mood"), selection: $mood) {
                     Text("–").tag(0)
                     ForEach(1...5, id: \.self) { Text(T("mood.\($0)")).tag($0) }
                 }
                 TextField(T("sym.note"), text: $note, axis: .vertical)
-                Button(saved ? T("common.saved") : T("common.save"), action: save)
-                    .font(theme.font(.headline))
-                    .disabled(picked.isEmpty && mood == 0 && note.isEmpty)
+                Button(saved && isEmpty ? T("common.saved") : T("common.save"), action: save)
+                    .buttonStyle(PassButtonStyle(height: 50))
+                    .disabled(isEmpty)
+            } footer: {
+                Text(T("sym.footer"))
             }
+            Section { UrgentLink() }
             Section(T("sym.history")) {
                 if logs.isEmpty { Text(T("sym.empty")).foregroundStyle(.secondary) }
                 ForEach(logs) { log in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(log.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale))).font(.caption).foregroundStyle(.secondary)
-                        Text(log.symptoms.map { T("sym.\($0)") }.joined(separator: " · "))
+                        Text(Symptoms.text(log))
                         if log.mood > 0 { Text(T("mood.\(log.mood)")).font(.caption) }
                         if !log.note.isEmpty { Text(log.note).font(.caption).foregroundStyle(.secondary) }
                     }
@@ -168,8 +182,11 @@ struct SymptomsView: View {
                 }
             }
         }
+        .passBackground()
         .navigationTitle(T("tool.symptoms"))
     }
+
+    private var isEmpty: Bool { picked.isEmpty && mood == 0 && note.isEmpty }
 
     private func save() {
         context.insert(SymptomLog(symptoms: Symptoms.all.filter(picked.contains), mood: mood, note: note))
@@ -180,7 +197,6 @@ struct SymptomsView: View {
 
 /// Antippbare Chips in mehreren Zeilen.
 struct FlowChips: View {
-    @Environment(\.theme) private var theme
     let items: [String]
     let title: (String) -> String
     @Binding var picked: Set<String>
@@ -193,10 +209,10 @@ struct FlowChips: View {
                     if on { picked.remove(item) } else { picked.insert(item) }
                 } label: {
                     Text(title(item))
-                        .font(theme.font(.subheadline, weight: .semibold))
+                        .font(Pass.body(15, bold: true, relativeTo: .subheadline))
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundStyle(on ? theme.onAccent : Color.primary)
-                        .background(on ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.12)), in: Capsule())
+                        .foregroundStyle(on ? Color.white : Pass.ink)
+                        .background(on ? Pass.fill : Pass.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -206,39 +222,60 @@ struct FlowChips: View {
     }
 }
 
-// MARK: - Termine mit Erinnerung am Vortag (Mitteilung auf dem iPhone)
+// MARK: - Termine mit Erinnerung (Mitteilung auf dem iPhone)
 
 struct AppointmentsView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Appointment.date) private var items: [Appointment]
     @State private var showAdd = false
+    @State private var edited: Appointment?
+    @State private var notice: AppointmentReminder.Outcome?
+
+    private var upcoming: [Appointment] { items.filter { $0.date >= .now } }
+    private var past: [Appointment] { items.filter { $0.date < .now }.reversed() }
 
     var body: some View {
         List {
-            let upcoming = items.filter { $0.date >= Calendar.current.startOfDay(for: .now) }
-            let past = items.filter { $0.date < Calendar.current.startOfDay(for: .now) }.reversed()
+            if notice == .denied { Section { NotificationsOffHint() } }
+            if notice == .tooLate { Section { Text(T("appt.toolate")).font(Pass.body(15)).foregroundStyle(Pass.ink) } }
             Section(T("appt.upcoming")) {
-                if upcoming.isEmpty { Text(T("appt.empty")).foregroundStyle(.secondary) }
-                ForEach(upcoming) { row($0) }
-                    .onDelete { offsets in offsets.map { upcoming[$0] }.forEach(remove) }
+                if upcoming.isEmpty { Text(T("appt.empty")).foregroundStyle(Pass.mute) }
+                rows(upcoming)
             }
             if !past.isEmpty {
-                Section(T("appt.past")) {
-                    ForEach(Array(past)) { row($0) }
-                }
+                Section(T("appt.past")) { rows(past) }
             }
         }
+        .passBackground()
         .navigationTitle(T("tool.appointments"))
         .toolbar { Button { showAdd = true } label: { Label(T("common.add"), systemImage: "plus") } }
-        .sheet(isPresented: $showAdd) { AddAppointmentSheet() }
+        .sheet(isPresented: $showAdd) { AppointmentSheet(item: nil) { notice = $0 } }
+        .sheet(item: $edited) { AppointmentSheet(item: $0) { notice = $0 } }
+    }
+
+    private func rows(_ list: [Appointment]) -> some View {
+        ForEach(list) { item in
+            Button { edited = item } label: { row(item) }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("appt.edit"))
+        }
+        .onDelete { offsets in offsets.map { list[$0] }.forEach(remove) }
     }
 
     private func row(_ item: Appointment) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(item.title).font(.headline)
-            Text(item.date.formatted(Date.FormatStyle(date: .complete, time: .shortened, locale: AppLanguage.locale))).font(.subheadline).foregroundStyle(.secondary)
-            if !item.note.isEmpty { Text(item.note).font(.caption) }
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.title).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
+                Text(item.date.formatted(Date.FormatStyle(date: .complete, time: .shortened, locale: AppLanguage.locale)))
+                    .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
+                if !item.note.isEmpty { Text(item.note).font(Pass.caption).foregroundStyle(Pass.mute) }
+            }
+            Spacer(minLength: 8)
+            if item.remind, item.date > .now {
+                Image(systemName: "bell").foregroundStyle(Pass.mute).accessibilityLabel(T("appt.remind"))
+            }
         }
+        .contentShape(Rectangle())
     }
 
     private func remove(_ item: Appointment) {
@@ -248,13 +285,27 @@ struct AppointmentsView: View {
     }
 }
 
-private struct AddAppointmentSheet: View {
+/// Termin anlegen oder ändern.
+private struct AppointmentSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var kind = "checkup"
-    @State private var date = Calendar.current.date(byAdding: .day, value: 7, to: .now) ?? .now
-    @State private var note = ""
-    @State private var remind = true
+    let item: Appointment?
+    let onSaved: (AppointmentReminder.Outcome?) -> Void
+    @State private var kind: String
+    @State private var date: Date
+    @State private var note: String
+    @State private var remind: Bool
+
+    init(item: Appointment?, onSaved: @escaping (AppointmentReminder.Outcome?) -> Void) {
+        self.item = item
+        self.onSaved = onSaved
+        let calendar = CalendarDay.calendar
+        let nextWeek = calendar.date(byAdding: .day, value: 7, to: .now) ?? .now
+        _kind = State(initialValue: item?.kindRaw ?? "checkup")
+        _date = State(initialValue: item?.date ?? calendar.date(bySettingHour: 9, minute: 0, second: 0, of: nextWeek) ?? nextWeek)
+        _note = State(initialValue: item?.note ?? "")
+        _remind = State(initialValue: item?.remind ?? true)
+    }
 
     var body: some View {
         NavigationStack {
@@ -263,58 +314,56 @@ private struct AddAppointmentSheet: View {
                     ForEach(Appointment.kinds, id: \.self) { Text(T("appt.\($0)")).tag($0) }
                 }
                 DatePicker(T("appt.date"), selection: $date)
-                TextField(T("appt.note"), text: $note)
-                Toggle(T("appt.remind"), isOn: $remind)
+                TextField(T("appt.note"), text: $note, axis: .vertical)
+                Toggle(T("appt.remind"), isOn: $remind).tint(Pass.fill)
             }
-            .navigationTitle(T("appt.new"))
+            .passBackground()
+            .navigationTitle(item == nil ? T("appt.new") : T("appt.edit"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        let item = Appointment(date: date, kind: kind, note: note, remind: remind)
-                        context.insert(item)
-                        try? context.save()
-                        if remind { Task { await AppointmentReminder.schedule(item) } }
-                        dismiss()
-                    }
-                }
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.save"), action: save) }
             }
         }
     }
-}
 
-enum AppointmentReminder {
-    static func id(_ item: Appointment) -> String { "appt.\(item.id.uuidString)" }
-
-    /// Erinnerung am Vortag um 18 Uhr (liegt der Vortag in der Vergangenheit, zwei Stunden vorher).
-    static func schedule(_ item: Appointment) async {
-        guard await Reminders.requestPermission() else { return }
-        let calendar = Calendar.current
-        var fire = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: calendar.date(byAdding: .day, value: -1, to: item.date) ?? item.date) ?? item.date
-        if fire <= .now { fire = item.date.addingTimeInterval(-2 * 3600) }
-        guard fire > .now else { return }
-        let content = UNMutableNotificationContent()
-        content.title = item.title
-        content.body = T("appt.reminder.body", item.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))
-        content.sound = .default
-        let trigger = UNCalendarNotificationTrigger(dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire), repeats: false)
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id(item), content: content, trigger: trigger))
-    }
-
-    static func cancel(_ item: Appointment) {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id(item)])
+    private func save() {
+        let saved = item ?? Appointment(date: date, kind: kind, note: note, remind: remind)
+        if item == nil { context.insert(saved) }
+        saved.date = date
+        saved.kindRaw = kind
+        saved.note = note
+        saved.remind = remind
+        try? context.save()
+        AppointmentReminder.cancel(saved)
+        onSaved(nil)
+        if remind, date > .now {
+            Task {
+                let outcome = await AppointmentReminder.schedule(saved)
+                // Kommt keine Mitteilung, bleibt der Schalter nicht an.
+                if outcome != .scheduled {
+                    saved.remind = false
+                    try? context.save()
+                    onSaved(outcome)
+                }
+            }
+        }
+        dismiss()
     }
 }
 
 // MARK: - Listen: Kliniktasche, Geburtsplan, Namen
 
 struct ChecklistView: View {
+    @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Query(sort: \ListItem.order) private var all: [ListItem]
     let list: String
     @State private var newText = ""
 
     private var items: [ListItem] { all.filter { $0.list == list } }
+    /// Ohne Abo bleiben eigene Einträge lesbar, abhakbar und löschbar; Neues gehört bei Plus-Listen zum Abo.
+    private var canAdd: Bool { list == "bag" || core.purchases.hasAccess }
 
     var body: some View {
         List {
@@ -326,11 +375,11 @@ struct ChecklistView: View {
                     } label: {
                         HStack {
                             Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(item.done ? Color.accentColor : Color.secondary)
+                                .foregroundStyle(Pass.stamp)
                                 .font(.title3)
-                            Text(item.title).foregroundStyle(.primary).strikethrough(item.done && list == "bag")
+                            Text(item.title).foregroundStyle(Pass.ink).strikethrough(item.done && list == "bag")
                         }
-                        .frame(minHeight: 36)
+                        .frame(minHeight: 44)
                     }
                     .accessibilityAddTraits(item.done ? .isSelected : [])
                 }
@@ -338,18 +387,19 @@ struct ChecklistView: View {
                     offsets.map { items[$0] }.forEach { context.delete($0) }
                     try? context.save()
                 }
-                HStack {
+                if canAdd { HStack {
                     TextField(T("list.add.\(list)"), text: $newText).onSubmit(add)
                     Button(action: add) { Image(systemName: "plus.circle.fill") }
                         .disabled(newText.trimmingCharacters(in: .whitespaces).isEmpty)
                         .accessibilityLabel(T("common.add"))
-                }
+                } }
             } header: {
                 Text(T("list.progress", items.filter(\.done).count, items.count))
             } footer: {
                 Text(T("list.footer.\(list)"))
             }
         }
+        .passBackground()
         .navigationTitle(T("tool.\(list)"))
         .onAppear { Checklists.seedIfNeeded(context: context) }
         .toolbar {
@@ -375,17 +425,19 @@ struct ChecklistView: View {
 // MARK: - Bauchfotos je Woche (bleiben auf dem iPhone)
 
 struct BumpPhotosView: View {
+    @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Query(sort: \BumpPhoto.date, order: .reverse) private var photos: [BumpPhoto]
     @State private var pick: PhotosPickerItem?
+    @State private var asked: BumpPhoto?
 
     var body: some View {
         ScrollView {
-            PhotosPicker(selection: $pick, matching: .images) {
-                Label(T("bump.add"), systemImage: "camera.fill").frame(maxWidth: .infinity, minHeight: 50)
+            if core.purchases.hasAccess, !PregnancyPhase.current().isClosed {
+                PhotosPicker(selection: $pick, matching: .images) { Label(T("bump.add"), systemImage: "photo") }
+                    .buttonStyle(PassButtonStyle())
+                    .padding()
             }
-            .buttonStyle(.borderedProminent)
-            .padding()
             if photos.isEmpty {
                 Text(T("bump.empty")).foregroundStyle(.secondary).padding()
             }
@@ -398,12 +450,13 @@ struct BumpPhotosView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                                 .accessibilityLabel(T("bump.a11y", item.week))
                         }
-                        Text(T("bump.week", item.week)).font(.subheadline.weight(.semibold))
-                    }
-                    .contextMenu {
-                        Button(T("common.delete"), role: .destructive) {
-                            context.delete(item)
-                            try? context.save()
+                        HStack {
+                            Text(item.week > 0 ? T("bump.week", item.week)
+                                 : item.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: AppLanguage.locale)))
+                                .font(Pass.body(15, bold: true, relativeTo: .subheadline)).foregroundStyle(Pass.ink)
+                            Spacer()
+                            Button { asked = item } label: { Image(systemName: "trash").foregroundStyle(Pass.mute).frame(width: 44, height: 44) }
+                                .accessibilityLabel(T("common.delete"))
                         }
                     }
                 }
@@ -411,12 +464,21 @@ struct BumpPhotosView: View {
             .padding(.horizontal)
             Text(T("bump.footer")).font(.footnote).foregroundStyle(.secondary).padding()
         }
+        .passBackground()
         .navigationTitle(T("tool.bump"))
+        .confirmationDialog(T("bump.delete.q"), isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }), titleVisibility: .visible) {
+            Button(T("common.delete"), role: .destructive) {
+                if let asked { context.delete(asked) }
+                try? context.save()
+                asked = nil
+            }
+        }
         .onChange(of: pick) { _, item in
             guard let item else { return }
             Task {
-                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                if let data = try? await item.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data, maxSide: 1600) {
                     let week = Pregnancy.currentWeek ?? 0
+                    // Neu gezeichnet: Ort und Aufnahmedaten des Fotos werden nicht mit gespeichert.
                     context.insert(BumpPhoto(week: week, photo: image.jpegData(compressionQuality: 0.8)))
                     try? context.save()
                 }

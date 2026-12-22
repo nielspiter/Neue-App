@@ -18,16 +18,6 @@ struct LexiconEntry: Identifiable, Hashable {
         case dairy, meat, fish, eggs, drinks, plants
         var id: String { rawValue }
 
-        var symbol: String {
-            switch self {
-            case .dairy: return "drop.fill"
-            case .meat: return "fork.knife"
-            case .fish: return "fish.fill"
-            case .eggs: return "oval.fill"
-            case .drinks: return "cup.and.saucer.fill"
-            case .plants: return "carrot.fill"
-            }
-        }
     }
 
     /// Quelle mit Stand. Texte unter `source.<rawValue>`.
@@ -43,7 +33,7 @@ struct LexiconEntry: Identifiable, Hashable {
         self.id = id
         self.verdict = verdict
         self.category = category
-        self.keywords = keywords
+        self.keywords = keywords + (LexiconWords.extra[id] ?? [])
         self.ifYes = yes
         self.ifNo = no
         self.source = source
@@ -174,8 +164,11 @@ enum Lexicon {
         let lower = text.lowercased()
         guard !lower.isEmpty else { return nil }
         let words = Set(lower.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty })
+        let vinegar = AlcoholNet.isVinegar(text)
         let hits = entries.filter { entry in
-            entry.keywords.contains { keyword in
+            // Rotweinessig ist kein Wein.
+            if vinegar, entry.id == "alcohol" { return false }
+            return entry.keywords.contains { keyword in
                 // Kurze Wörter nur ganz ("Wein" nicht in "Weintrauben", "Mett" nicht in "Mettwurst-frei").
                 keyword.count < 6 && !keyword.contains(" ") ? words.contains(keyword) : lower.contains(keyword)
             }

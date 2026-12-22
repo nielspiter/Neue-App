@@ -27,11 +27,11 @@ WERKZEUGE – GRATIS
 ESSEN PRÜFEN
 Fotografiere Essen, Packung oder Speisekarte: Trinota zeigt je Zutat „Passt“, „Kommt darauf an“ oder „Lieber nicht“, mit Grund und besserer Alternative – nach den deutschen Empfehlungen (Gesund ins Leben). Wo das Foto etwas nicht zeigen kann, fragt die App nach, statt zu raten. Dazu eine Lebensmittel-Liste, die ohne Internet funktioniert.
 
-BAUCHGEFÜHL PLUS
+TRINOTA PLUS
 Unbegrenzt Essen prüfen, Bericht als PDF für Hebamme oder Ärztin, Geburtsplan, Namensliste und Bauchfotos Woche für Woche. 7 Tage gratis, danach 29,99 € im Jahr oder 5,99 € im Monat, jederzeit kündbar. Kein Wochenabo.
 
 DEINE DATEN
-Kein Konto, keine Werbung. Termin, Werte, Einträge und Bauchfotos speichert die App in sich auf deinem iPhone. Nur das Foto der Essens-Prüfung geht – nach deiner Zustimmung – zur Auswertung an einen KI-Dienst und wird dort nicht gespeichert.
+Kein Konto, keine Werbung. Termin, Werte, Einträge und Bauchfotos speichert die App in sich auf deinem iPhone. Lässt du ein Essen prüfen, gehen nach deiner Zustimmung das Foto und nötige Angaben (Woche, Ernährung, Toxoplasmose-Angabe, Koffein) ohne Namen an einen KI-Dienst. Er kann Anfragen kurz aufbewahren.
 
 WICHTIG
 Trinota ist kein Medizinprodukt und ersetzt keine Beratung durch Hebamme oder Ärztin. Bei Blutung, Fruchtwasser, starken Schmerzen oder Sorge ruf sofort deine Klinik oder Hebamme an.

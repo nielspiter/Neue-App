@@ -1,4 +1,15 @@
-# Bauchgefühl (Arbeitsname, Ordner `Bauchgefuehl`)
+# Trinota (Ordner `Bauchgefuehl`)
+
+> **Fassung 3 (22.12.2026).** Wo ältere Abschnitte abweichen, gilt dies:
+> - **Aussehen:** `Sources/Style.swift` (`Pass`), eine Akzentfarbe `#B23A7A`, Grund `#F6F8FB`, SF Pro. Markenzeichen: gezeichnete Frucht je Woche
+>   (`FruitDrawing.swift`, Pfade in `FruitPaths.swift`, erzeugt von `qa/fruechte.py`).
+> - **Termin:** Kalendertag `bauch.dueDay` ohne Uhrzeit; vier Wege (`DueInput`): Termin, Woche, letzte Periode mit Zykluslänge, Embryo-Transfer.
+> - **Größe und Gewicht:** gerechnet in `Growth` (`Weeks.swift`): Robinson/Fleming 1975, Haase-Regel, Hadlock 1991. Keine getippten Werte.
+> - **Warnzeichen:** `Warning.swift`, `UrgentView.swift` (Quelle CDC „Hear Her“). Die App wertet nichts aus und beruhigt nie.
+> - **Ende:** `PregnancyPhase` (Geburt oder Verlust), `ClosingView.swift`. Danach keine Wochen, keine Baby-Inhalte, keine Erinnerungen; Einträge bleiben.
+> - **Werkzeuge:** `Tools.swift`. Plus: Geburtsplan, Namen, Bauchfotos, Bericht. Eigene Einträge bleiben auch ohne Abo offen.
+> - **Sprachen:** 8; Umschalten in der App wirkt sofort, auch auf die Seiten des Kerns und die Antworten der KI (`answer_language`,
+>   wirkt erst nach Veröffentlichung des Proxys).
 
 **Zweck:** In der Schwangerschaft Essen, Packung, Etikett, Speisekarte oder Getränk fotografieren und sofort sehen:
 **Passt es, nur mit Vorsicht, oder lieber nicht?** Mit Grund und sicherer Alternative für jede Zutat.
@@ -14,7 +25,7 @@ Restaurant und beim Einkaufen unsicher sind, was sie essen dürfen (Rohmilchkäs
 | Abos | `bauchgefuehl.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `bauchgefuehl.premium.monthly` (5,99 €). Bewusst **kein Wochenabo** (Messlatte A4, Branchenbericht 02: Wochenabos wirken bei Schwangerschafts-Apps unseriös). Vorgabe des Inhabers (28.11.): 7 Tage kostenlos, danach Abo; ein Einzelkauf für seltene Anlässe liegt ihm als allgemeine Frage vor |
 | Gratis | 3 Foto-Prüfungen; Lebensmittel-Liste, Koffein-Zähler, Folsäure-/Jod-Erinnerung und Verlauf immer frei |
 | Aufbau (Zeile „Bauchgefühl“ in `docs/VARIANTEN.md`) | Menü mit großem Mittelknopf, Fragebogen mit Balken, Kacheln, mittig, Einstieg direkt mit Foto (drei Seiten vorher), Bezahlseite als Liste mit Test-Zeitleiste, Analyse als Liste zum Abhaken, runder Kamerarahmen, Fahrplan als Zeitleiste, Karten mit Rand, abgerundete Knöpfe mit Verlauf, getönter Hintergrund, runde Schrift halbfett |
-| Farben | Rosé `#C4527A`, Apricot `#F0A27A`; Ampel grün `#2E9E6A`, gelb `#E59A1C`, rot `#D6455D` |
+| Farben | Malve `#B23A7A`; Stufen grün `#1F7A4D`, orange `#B45F00`, rot `#B3263F` (dunkel aufgehellt) |
 | Datenschutz | `docs/bauchgefuehl/privacy.html`, `docs/bauchgefuehl/support.html` |
 
 ## Eigener Nutzen (anders als die anderen Apps)
@@ -71,7 +82,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden nur diese Angaben üb
 | Ernährungsform (vegetarisch, vegan, pescetarisch) | wenn gewählt | passende Alternativen |
 | Toxoplasmose-Status (nur „immun“ oder „nicht immun“) | wenn gewählt | Erklärung bei rohem Fleisch; ändert die Stufe nicht, die Tabelle auf dem Gerät setzt rohes Fleisch immer auf Rot |
 | Koffein heute in mg | wenn über 0 | Hinweis auf den Tagesrest |
-| Sprache, Region | immer | Antwort in der richtigen Sprache |
+| Sprache der App, Region | immer | Antwort in der richtigen Sprache |
 
 Nicht übertragen: Termin, Verlauf, Antworten auf die Gelb-Fragen, Folsäure-Tage, Abzeichen. Angaben, die das Urteil
 färben könnten, gehen nicht mit; die Antworten auf die Gelb-Fragen werden nur auf dem Gerät verrechnet.

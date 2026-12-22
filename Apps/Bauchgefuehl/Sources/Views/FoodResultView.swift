@@ -4,7 +4,6 @@ import PhotoCore
 
 /// Ergebnis direkt nach dem Foto: große Ampel, Zutaten mit Entscheidungsfragen, Koffein, speichern.
 struct FoodResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -49,16 +48,16 @@ struct FoodResultView: View {
                         ShareLink(item: ShareSummary.text(analysis, verdict: verdict, answers: answers)) {
                             Image(systemName: "square.and.arrow.up")
                                 .font(.headline)
-                                .frame(width: 36, height: 36)
-                                .background(.thinMaterial, in: Circle())
+                                .frame(width: 44, height: 44)
+                                .foregroundStyle(Pass.ink)
                         }
                         .accessibilityLabel(T("share.button"))
                     }
                     Button { onDone(false) } label: {
                         Image(systemName: "xmark")
                             .font(.headline)
-                            .frame(width: 36, height: 36)
-                            .background(.thinMaterial, in: Circle())
+                            .frame(width: 44, height: 44)
+                            .foregroundStyle(Pass.ink)
                     }
                     .accessibilityLabel(T("common.close"))
                 }
@@ -67,14 +66,11 @@ struct FoodResultView: View {
                 } else if analysis.isUsable {
                     CheckDetailContent(analysis: analysis, verdict: verdict, photo: shownPhoto, answers: $answers)
                     if analysis.caffeineMg > 0 { caffeineCard }
-                    Button(action: correct) {
-                        Label(T("result.correct"), systemImage: "square.and.pencil")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                    }
-                    if verdict >= .avoid, let support = core.config.legal.support {
-                        Link(destination: support) {
-                            Label(T("result.report"), systemImage: "exclamationmark.bubble")
-                                .font(theme.font(.subheadline, weight: .semibold))
+                    VStack(alignment: .leading, spacing: 0) {
+                        Button(T("result.correct"), action: correct).buttonStyle(PassLinkStyle())
+                        Button(T("result.another")) { onRetake() }.buttonStyle(PassLinkStyle())
+                        if verdict >= .avoid, let support = core.config.legal.support {
+                            Link(T("result.report"), destination: support).buttonStyle(PassLinkStyle())
                         }
                     }
                     BauchSourceNote()
@@ -86,7 +82,7 @@ struct FoodResultView: View {
         }
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) { actions }
-        .screenBackground()
+        .background(Pass.background.ignoresSafeArea())
         .sheet(isPresented: $showCorrection) {
             CorrectionSheet(title: T("correct.title"), fields: correctionFields) { changes in
                 reanalyze?(changes)
@@ -110,88 +106,66 @@ struct FoodResultView: View {
     }
 
     private var confirmCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if let photo = shownPhoto {
-                Image(uiImage: photo).resizable().scaledToFill()
-                    .frame(maxWidth: .infinity).frame(height: 170)
-                    .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        VStack(alignment: .leading, spacing: 16) {
+            if let photo = shownPhoto { ResultPhoto(image: photo) }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("confirm.title")).font(Pass.head(30, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
+                Text(T("confirm.sub", analysis.dishName)).font(Pass.body(16)).foregroundStyle(Pass.mute)
             }
-            Text(T("confirm.title")).font(theme.font(.title2, weight: .bold))
-            Text(T("confirm.sub", analysis.dishName)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(analysis.items) { item in
-                    Label(item.name, systemImage: "checkmark.circle")
-                        .font(theme.font(.body))
+            PassGroup {
+                ForEach(Array(analysis.items.enumerated()), id: \.offset) { index, item in
+                    if index > 0 { PassRule() }
+                    Text(item.name).font(Pass.body(17)).foregroundStyle(Pass.ink)
+                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                 }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardSurface()
-            Label(T("confirm.why"), systemImage: "info.circle")
-                .font(theme.font(.footnote))
-                .foregroundStyle(.secondary)
+            Text(T("confirm.why")).font(Pass.caption).foregroundStyle(Pass.mute)
         }
     }
 
     private var caffeineCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(T("result.caffeine.title"), systemImage: "cup.and.saucer.fill")
-                    .font(theme.heading(.headline))
-                Text(T("result.caffeine.body", analysis.caffeineMg, caffeineToday, Caffeine.dailyLimit))
-                    .font(theme.font(.subheadline))
-                    .foregroundStyle(.secondary)
-                CaffeineBar(today: caffeineToday, adding: addCaffeine ? analysis.caffeineMg : 0)
-                Toggle(T("result.caffeine.add"), isOn: $addCaffeine)
-                    .font(theme.font(.subheadline))
-            }
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("result.caffeine.title")).font(Pass.head(17, relativeTo: .headline)).foregroundStyle(Pass.ink)
+            Text(T("result.caffeine.body", analysis.caffeineMg, caffeineToday, Caffeine.dailyLimit))
+                .font(Pass.body(16)).foregroundStyle(Pass.mute)
+            CaffeineBar(today: caffeineToday, adding: addCaffeine ? analysis.caffeineMg : 0)
+            if canSave { Toggle(T("result.caffeine.add"), isOn: $addCaffeine).font(Pass.body(16)).tint(Pass.fill) }
         }
     }
 
     private var unusable: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "camera.metering.unknown")
-                .font(.system(size: 52))
-                .foregroundStyle(theme.accent)
-            Text(T("result.unusable.title"))
-                .font(theme.heading(.title2))
-                .multilineTextAlignment(.center)
-            Text(analysis.note.isEmpty ? T("result.unusable.body") : analysis.note)
-                .font(theme.font(.body))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Text(T("result.unusable.free"))
-                .font(theme.font(.footnote))
-                .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("result.unusable.title")).font(Pass.head(30, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
+            Text(analysis.note.isEmpty ? T("result.unusable.body") : analysis.note).font(Pass.body(17)).foregroundStyle(Pass.ink)
+            Text(T("result.unusable.free")).font(Pass.caption).foregroundStyle(Pass.mute)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 40)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 24)
     }
 
+    /// Ein Beispiel ist keine Prüfung: Es kommt nicht in den Verlauf und zählt kein Koffein.
+    static func canSave(isDemo: Bool, isScreenshot: Bool = ScreenshotSupport.isActive) -> Bool { !isDemo || isScreenshot }
+    private var canSave: Bool { Self.canSave(isDemo: isDemo) }
+
     private var actions: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 0) {
             if needsConfirmation {
-                Button(T("confirm.yes")) { withAnimation { confirmed = true } }
-                    .buttonStyle(.primary)
-                Button(T("confirm.change")) { correct() }
-                    .buttonStyle(.secondary)
+                Button(T("confirm.yes")) { withAnimation { confirmed = true } }.buttonStyle(PassButtonStyle())
+                Button(T("confirm.change")) { correct() }.buttonStyle(PassLinkStyle())
             } else if analysis.isUsable {
-                Button(T("result.save")) { save() }
-                    .buttonStyle(.primary)
-                Button(T("result.another")) { onRetake() }
-                    .buttonStyle(.secondary)
+                Button(canSave ? T("result.save") : T("common.close")) { canSave ? save() : onDone(false) }.buttonStyle(PassButtonStyle())
             } else {
-                Button(T("result.retake")) { onRetake() }
-                    .buttonStyle(.primary)
+                Button(T("result.retake")) { onRetake() }.buttonStyle(PassButtonStyle())
             }
         }
         .padding(.horizontal, 20)
         .padding(.top, 10)
         .padding(.bottom, 6)
-        .background(.bar)
+        .background(Pass.background)
     }
 
     private func save() {
+        guard canSave else { return }
         let week = Pregnancy.currentWeek ?? 0
         let check = FoodCheck(analysis: analysis, verdict: verdict, week: week,
                               photo: images.first.flatMap { ImagePrep.thumbnailJPEG($0) })
@@ -208,9 +182,23 @@ struct FoodResultView: View {
     }
 }
 
-/// Inhalt einer Prüfung (auch im Verlauf): Ampel-Kopf, Zutaten, sicher genießen, selbst prüfen, gut für dich.
+/// Foto des Gerichts, ohne Marke darauf.
+struct ResultPhoto: View {
+    let image: UIImage
+
+    var body: some View {
+        // Das Bild als Überlagerung: So bestimmt es nie die Breite der Seite.
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 200)
+            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .clipShape(RoundedRectangle(cornerRadius: Pass.corner, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Inhalt einer Prüfung (auch im Verlauf): worauf es ankommt, die eine Frage, dann Zutaten und Hinweise.
 struct CheckDetailContent: View {
-    @Environment(\.theme) private var theme
     let analysis: FoodCheckAnalysis
     let verdict: Verdict
     let photo: UIImage?
@@ -221,149 +209,75 @@ struct CheckDetailContent: View {
     /// Reihenfolge einmal ohne Antworten festlegen, damit Zeilen beim Antworten nicht springen.
     private var items: [FoodItem] { SafetyRules.sortedItems(analysis) }
     private var isMenu: Bool { analysis.photoKind == "menu" }
+    private var open: (item: FoodItem, text: String)? {
+        verdict == .avoid ? nil : SafetyRules.openQuestion(analysis, answers: answers)
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 24) {
             header
-            itemsCard
-            if !analysis.labelText.isEmpty { labelCard }
-            if !analysis.makeItSafe.isEmpty {
-                listCard(title: T("result.safe.title"), symbol: "flame.fill", lines: analysis.makeItSafe)
+            itemList
+            if !analysis.labelText.isEmpty { labelText }
+            if !analysis.makeItSafe.isEmpty { lines(T("result.safe.title"), analysis.makeItSafe) }
+            if !analysis.checkYourself.isEmpty { lines(T("result.check.title"), analysis.checkYourself) }
+            if !analysis.goodForYou.isEmpty, verdict != .avoid {
+                lines(T("result.good.title"), analysis.goodForYou.map { NutrientStyle.name($0.nutrient) + ": " + $0.note })
             }
-            if !analysis.checkYourself.isEmpty {
-                listCard(title: T("result.check.title"), symbol: "text.magnifyingglass", lines: analysis.checkYourself)
-            }
-            if !analysis.goodForYou.isEmpty, verdict != .avoid { goodCard }
-            if !analysis.note.isEmpty {
-                Label(analysis.note, systemImage: "info.circle")
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(.secondary)
-            }
+            Text(T("result.estimate.note") + " " + T("confidence.\(analysis.shownConfidence)") + "."
+                 + (analysis.note.isEmpty ? "" : " " + analysis.note))
+                .font(Pass.caption)
+                .foregroundStyle(Pass.mute)
         }
     }
 
-    /// Grundstil „Mutterpass“: Foto randlos mit Urteil als Stempel, darunter Gericht als Feldname und Urteil als Schlagzeile (linksbündig).
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ZStack(alignment: .bottomTrailing) {
-                Group {
-                    if let photo {
-                        Image(uiImage: photo).resizable().scaledToFill()
-                    } else {
-                        Pass.ink.overlay(Image(systemName: "fork.knife").font(.system(size: 44)).foregroundStyle(Color.white.opacity(0.7)))
-                    }
-                }
-                .frame(height: 200)
-                .frame(maxWidth: .infinity)
-                .clipped()
-                VerdictStamp(verdict: verdict)
-                    .padding(14)
+        VStack(alignment: .leading, spacing: 12) {
+            if let photo { ResultPhoto(image: photo) }
+            VStack(alignment: .leading, spacing: 4) {
+                PassCaption(analysis.dishName)
+                Text(T(ResultHeadline.key(analysis, verdict: verdict, answers: answers)))
+                    .font(Pass.head(30, relativeTo: .largeTitle))
+                    .foregroundStyle(Pass.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
             }
-            .clipShape(RoundedRectangle(cornerRadius: Pass.corner))
-            .accessibilityHidden(true)
-            PassCaption(analysis.dishName + " · " + T("result.estimate")).padding(.top, 6)
-            Text(verdict.title)
-                .font(Pass.head(28, relativeTo: .largeTitle))
-                .foregroundStyle(Pass.ink)
-            // Astra Runde 1 (hoch): Unsicherheit direkt beim Urteil zeigen.
-            Text(T("result.estimate.note"))
-                .font(Pass.body(13, relativeTo: .footnote))
-                .foregroundStyle(Pass.ink)
-                .padding(.horizontal, 10).padding(.vertical, 8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Pass.blue, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            Text(verdict == .ok && answers.isEmpty ? T("result.ok.sub") : analysis.verdictReason)
-                .font(Pass.body(16))
-                .foregroundStyle(Pass.ink)
-            HStack(spacing: 8) {
-                InfoPill(T("confidence.\(analysis.shownConfidence)"), systemImage: "gauge.with.dots.needle.33percent", tint: Pass.mute)
-                if analysis.containsAlcohol {
-                    InfoPill(T("result.alcohol"), systemImage: "wineglass", tint: Verdict.avoid.color)
-                }
+            if let open {
+                symbolLine(.caution, ResultHeadline.line(name: open.item.name, question: open.text))
+                if editable { answerButtons(open.item) }
+            } else {
+                symbolLine(verdict, reason)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var reason: String {
+        if verdict == .ok { return answers.isEmpty ? T("result.ok.sub") : T("result.ok.answered") }
+        return analysis.containsAlcohol ? T("result.alcohol") + ". " + analysis.verdictReason : analysis.verdictReason
+    }
+
+    private func symbolLine(_ level: Verdict, _ text: String) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VerdictDot(verdict: level, size: 24)
+            Text(text).font(Pass.body(17)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+        }
         .accessibilityElement(children: .combine)
     }
 
-    private var itemsCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(T(isMenu ? "result.menu.title" : "result.items.title")).font(theme.heading(.headline))
-                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                    itemRow(item)
-                    if index < items.count - 1 { Divider() }
-                }
-            }
+    private func answerButtons(_ item: FoodItem) -> some View {
+        HStack(spacing: 10) {
+            answerButton(T("answer.yes"), selected: answers[item.name] == true) { set(item, true) }
+            answerButton(T("answer.no"), selected: answers[item.name] == false) { set(item, false) }
         }
-    }
-
-    private func itemRow(_ item: FoodItem) -> some View {
-        let answer = answers[item.name]
-        let level = SafetyRules.itemVerdict(item, answer: answer)
-        let question = SafetyRules.decidingQuestion(item)
-        let table = SafetyRules.fromTable(item)
-        return HStack(alignment: .top, spacing: 12) {
-            VerdictDot(verdict: level, size: 26)
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(item.name).font(theme.font(.body, weight: .semibold))
-                    Spacer(minLength: 6)
-                    VerdictTag(verdict: level, text: SafetyRules.isModerate(item, level: level) ? T("verdict.moderate") : nil)
-                }
-                if level != .ok, let risk = RiskName.text(item.risk) {
-                    Label(risk, systemImage: "exclamationmark.shield")
-                        .font(theme.font(.caption, weight: .semibold))
-                        .foregroundStyle(level.color)
-                }
-                if !item.reason.isEmpty {
-                    Text(item.reason).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                }
-                if !item.saferOption.isEmpty {
-                    Label(isMenu ? T("result.menu.ask", item.saferOption) : item.saferOption, systemImage: "arrow.turn.down.right")
-                        .font(theme.font(.subheadline))
-                        .foregroundStyle(theme.accent)
-                }
-                if let question { questionBox(item: item, question: question.text, answer: answer) }
-                Text(table.map { T("result.from.table", $0.sourceText) } ?? T("result.from.ai"))
-                    .font(theme.font(.caption2))
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    /// Gelb heißt „kommt darauf an“: die eine Frage, die Antwort entscheidet die Stufe auf dem Gerät.
-    private func questionBox(item: FoodItem, question: String, answer: Bool?) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(question, systemImage: "questionmark.bubble.fill")
-                .font(theme.font(.subheadline, weight: .semibold))
-            if editable {
-                HStack(spacing: 8) {
-                    answerButton(T("answer.yes"), selected: answer == true) { set(item, true) }
-                    answerButton(T("answer.no"), selected: answer == false) { set(item, false) }
-                    if answer == nil {
-                        Text(T("answer.unknown")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    }
-                }
-            } else if let answer {
-                Text(answer ? T("answer.was.yes") : T("answer.was.no"))
-                    .font(theme.font(.caption))
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Verdict.caution.color.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func answerButton(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(theme.font(.subheadline, weight: .semibold))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 7)
-                .foregroundStyle(selected ? theme.onAccent : theme.accent)
-                .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Capsule())
+                .font(Pass.body(16, bold: true))
+                .foregroundStyle(selected ? Color.white : Pass.stamp)
+                .frame(minWidth: 84, minHeight: 44)
+                .background(selected ? Pass.fill : Pass.tint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -376,55 +290,78 @@ struct CheckDetailContent: View {
         }
     }
 
-    private var labelCard: some View {
-        Card {
-            DisclosureGroup {
-                Text(analysis.labelText)
-                    .font(.system(.footnote, design: .monospaced))
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
-                Text(T("result.label.hint"))
-                    .font(theme.font(.caption))
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 4)
-            } label: {
-                Label(T("result.label.title"), systemImage: "text.viewfinder").font(theme.heading(.headline))
-            }
-            .tint(.primary)
-        }
-    }
+    // MARK: Zutaten
 
-    private func listCard(title: String, symbol: String, lines: [String]) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(title, systemImage: symbol).font(theme.heading(.headline))
-                ForEach(lines, id: \.self) { line in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Circle().fill(theme.accent).frame(width: 6, height: 6)
-                        Text(line).font(theme.font(.subheadline))
-                    }
+    private var itemList: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            title(T(isMenu ? "result.menu.title" : "result.items.title"))
+            PassGroup {
+                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                    if index > 0 { PassRule() }
+                    itemRow(item).padding(.vertical, 14)
                 }
             }
         }
     }
 
-    private var goodCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(T("result.good.title"), systemImage: "heart.fill").font(theme.heading(.headline))
-                ForEach(analysis.goodForYou) { note in
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: NutrientStyle.symbol(note.nutrient))
-                            .foregroundStyle(Verdict.ok.color)
-                            .frame(width: 24)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(NutrientStyle.name(note.nutrient)).font(theme.font(.subheadline, weight: .semibold))
-                            Text(note.note).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        }
+    private func itemRow(_ item: FoodItem) -> some View {
+        let answer = answers[item.name]
+        let level = SafetyRules.itemVerdict(item, answer: answer)
+        let question = SafetyRules.decidingQuestion(item)
+        let table = SafetyRules.fromTable(item)
+        return HStack(alignment: .top, spacing: 12) {
+            VerdictDot(verdict: level, size: 18)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.name).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
+                if level != .ok, let risk = RiskName.text(item.risk) {
+                    Text(risk).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(level.color)
+                }
+                if !item.reason.isEmpty { Text(item.reason).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink) }
+                if !item.saferOption.isEmpty {
+                    Text(isMenu ? T("result.menu.ask", item.saferOption) : item.saferOption)
+                        .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
+                }
+                // Die oberste offene Frage steht schon im Kopf.
+                if let question, open?.item.name != item.name {
+                    Text(question.text).font(Pass.body(15, bold: true, relativeTo: .subheadline)).foregroundStyle(Pass.ink).padding(.top, 4)
+                    if editable {
+                        answerButtons(item)
+                    } else if let answer {
+                        Text(answer ? T("answer.was.yes") : T("answer.was.no")).font(Pass.caption).foregroundStyle(Pass.mute)
                     }
                 }
+                Text(table.map { T("result.from.table", $0.sourceText) } ?? T("result.from.ai")).font(Pass.caption).foregroundStyle(Pass.mute)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: Weitere Abschnitte
+
+    private func title(_ text: String) -> some View {
+        Text(text).font(Pass.head(17, relativeTo: .headline)).foregroundStyle(Pass.ink).accessibilityAddTraits(.isHeader)
+    }
+
+    private func lines(_ heading: String, _ lines: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            title(heading)
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                Text(line).font(Pass.body(16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var labelText: some View {
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(analysis.labelText).font(Pass.body(15, relativeTo: .subheadline)).textSelection(.enabled)
+                Text(T("result.label.hint")).font(Pass.caption).foregroundStyle(Pass.mute)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+        } label: {
+            title(T("result.label.title"))
+        }
+        .tint(Pass.stamp)
     }
 }

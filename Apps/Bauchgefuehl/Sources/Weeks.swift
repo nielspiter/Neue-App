@@ -1,13 +1,42 @@
 import Foundation
 
-/// Woche für Woche: Größe als Vergleich (eigene Worte, keine Bilder des Leitbilds) und Richtwerte.
-/// Richtwerte nach üblichen Wachstumstabellen; bis Woche 19 Scheitel–Steiß, ab Woche 20 Scheitel–Fuß gemessen.
+/// Durchschnittliches Wachstum, gerechnet aus veröffentlichten Formeln (nichts getippt).
+/// Quelle steht in der App unter jeder Woche (`week.source`).
+enum Growth {
+    /// Robinson HP, Fleming JEE (1975), Br J Obstet Gynaecol 82:702: Scheitel–Steiß-Länge in Millimetern aus dem Schwangerschaftstag
+    /// (gültig etwa 6+0 bis 13+6). Umgestellt aus Tage = 8,052 · √(1,037 · SSL) + 23,73.
+    static func crownRumpMm(day: Int) -> Double {
+        let root = max((Double(day) - 23.73) / 8.052, 0)
+        return root * root / 1.037
+    }
+
+    /// Regel nach Haase, umgerechnet von Mondmonaten (4 Wochen) auf Wochen: bis zum 5. Monat Monat², danach Monat · 5.
+    /// Länge von Kopf bis Fuß in Zentimetern; ab dem Termin zählt die App nicht weiter hoch.
+    static func crownHeelCm(week: Int) -> Double {
+        let month = Double(min(week, 40)) / 4
+        return month <= 5 ? month * month : month * 5
+    }
+
+    /// Hadlock FP u. a. (1991), Radiology 181:129: geschätztes Gewicht im Mittel, ln(g) = 0,578 + 0,332 · Woche − 0,00354 · Woche².
+    static func weightG(week: Int) -> Double {
+        let w = Double(min(week, 40))
+        return exp(0.578 + 0.332 * w - 0.00354 * w * w)
+    }
+
+    /// Auf zwei Stellen gerundet: 567 → 570, 1210 → 1200. Genauer ist ein Mittelwert nicht.
+    static func rounded(_ grams: Double) -> Int {
+        let step: Double = grams < 100 ? 5 : (grams < 1000 ? 10 : 100)
+        return Int((grams / step).rounded() * step)
+    }
+}
+
+/// Woche für Woche: Vergleich mit einer Frucht (eigene Zeichnung, `Fruit`) und Richtwerte aus `Growth`.
+/// Bis Woche 13 zählt die Länge („so groß wie“), danach das Gewicht („so schwer wie“): Ein Baby von 29 cm ist nicht
+/// so groß wie eine Grapefruit, aber so schwer. `week` sind vollendete Wochen (23 = 23+0 bis 23+6).
 /// Texte: `wk.<n>.baby`, `wk.<n>.you`, `wk.<n>.tip`, `size.<key>` in Localizable.strings.
 struct WeekInfo: Identifiable, Equatable {
     let week: Int
     let sizeKey: String
-    let lengthCm: Double
-    let weightG: Int
 
     var id: Int { week }
     var size: String { T("size.\(sizeKey)") }
@@ -15,78 +44,109 @@ struct WeekInfo: Identifiable, Equatable {
     var you: String { T("wk.\(week).you") }
     var tip: String { T("wk.\(week).tip") }
 
-    /// „ca. 30 cm · ca. 600 g“; sehr frühe Wochen nur in Millimetern ohne Gewicht.
-    var measures: String {
-        if lengthCm < 1 { return T("size.mm", Int((lengthCm * 10).rounded(.up))) }
-        if weightG < 1 { return T("size.cm", lengthCm.oneDecimal) }
-        if weightG >= 1000 { return T("size.cm.kg", lengthCm.whole, (Double(weightG) / 1000).oneDecimal) }
-        return T("size.cm.g", lengthCm.whole, weightG)
-    }
-
     static let first = 4
     static let last = 42
+    /// Ab hier Kopf–Fuß statt Scheitel–Steiß und Vergleich nach Gewicht.
+    static let firstByWeight = 14
+
+    var isByWeight: Bool { week >= Self.firstByWeight }
+
+    /// Länge in cm; `nil` für die Wochen 4 und 5 (dafür gibt es keine gültige Formel).
+    var lengthCm: Double? {
+        if week < 6 { return nil }
+        return isByWeight ? Growth.crownHeelCm(week: week) : Growth.crownRumpMm(day: week * 7) / 10
+    }
+
+    /// Gewicht erst ab Woche 14; davor ist es zu ungenau.
+    var weightG: Int? { isByWeight ? Growth.rounded(Growth.weightG(week: week)) : nil }
+
+    /// Beschriftung der Messlinie: „29 cm“, „23 mm“.
+    var lengthText: String {
+        guard let lengthCm else { return T("size.tiny") }
+        if lengthCm < 6 { return T("unit.mm", Int((lengthCm * 10).rounded())) }
+        return T("unit.cm", Int(lengthCm.rounded()))
+    }
+
+    var weightText: String? {
+        guard let weightG else { return nil }
+        return weightG >= 1000 ? T("unit.kg", (Double(weightG) / 1000).oneDecimal) : T("unit.g", weightG)
+    }
+
+    /// „So schwer wie eine Grapefruit“ bzw. „So groß wie eine Himbeere“.
+    var headline: String { T(isByWeight ? "week.headline.weight" : "week.headline.size", size) }
+
+    /// „Etwa 29 cm von Kopf bis Fuß, rund 570 g“.
+    var measures: String {
+        guard lengthCm != nil else { return T("size.tiny") }
+        guard let weightText else { return T("size.sitting", lengthText) }
+        return T("size.standing", lengthText, weightText)
+    }
 
     static let all: [WeekInfo] = [
-        WeekInfo(week: 4, sizeKey: "poppy", lengthCm: 0.1, weightG: 0),
-        WeekInfo(week: 5, sizeKey: "sesame", lengthCm: 0.2, weightG: 0),
-        WeekInfo(week: 6, sizeKey: "lentil", lengthCm: 0.6, weightG: 0),
-        WeekInfo(week: 7, sizeKey: "blueberry", lengthCm: 1.3, weightG: 0),
-        WeekInfo(week: 8, sizeKey: "raspberry", lengthCm: 1.6, weightG: 1),
-        WeekInfo(week: 9, sizeKey: "cherry", lengthCm: 2.3, weightG: 2),
-        WeekInfo(week: 10, sizeKey: "strawberry", lengthCm: 3.1, weightG: 4),
-        WeekInfo(week: 11, sizeKey: "fig", lengthCm: 4.1, weightG: 7),
-        WeekInfo(week: 12, sizeKey: "lime", lengthCm: 5.4, weightG: 14),
-        WeekInfo(week: 13, sizeKey: "peapod", lengthCm: 7.4, weightG: 23),
-        WeekInfo(week: 14, sizeKey: "lemon", lengthCm: 8.7, weightG: 43),
-        WeekInfo(week: 15, sizeKey: "apple", lengthCm: 10.1, weightG: 70),
-        WeekInfo(week: 16, sizeKey: "avocado", lengthCm: 11.6, weightG: 100),
-        WeekInfo(week: 17, sizeKey: "pear", lengthCm: 13.0, weightG: 140),
-        WeekInfo(week: 18, sizeKey: "pepper", lengthCm: 14.2, weightG: 190),
-        WeekInfo(week: 19, sizeKey: "tomato", lengthCm: 15.3, weightG: 240),
-        WeekInfo(week: 20, sizeKey: "banana", lengthCm: 25.6, weightG: 300),
-        WeekInfo(week: 21, sizeKey: "carrot", lengthCm: 26.7, weightG: 360),
-        WeekInfo(week: 22, sizeKey: "papaya", lengthCm: 27.8, weightG: 430),
-        WeekInfo(week: 23, sizeKey: "grapefruit", lengthCm: 28.9, weightG: 500),
-        WeekInfo(week: 24, sizeKey: "corn", lengthCm: 30.0, weightG: 600),
-        WeekInfo(week: 25, sizeKey: "cauliflower", lengthCm: 34.6, weightG: 660),
-        WeekInfo(week: 26, sizeKey: "lettuce", lengthCm: 35.6, weightG: 760),
-        WeekInfo(week: 27, sizeKey: "cabbage", lengthCm: 36.6, weightG: 875),
-        WeekInfo(week: 28, sizeKey: "eggplant", lengthCm: 37.6, weightG: 1000),
-        WeekInfo(week: 29, sizeKey: "butternut", lengthCm: 38.6, weightG: 1150),
-        WeekInfo(week: 30, sizeKey: "cucumber", lengthCm: 39.9, weightG: 1300),
-        WeekInfo(week: 31, sizeKey: "coconut", lengthCm: 41.1, weightG: 1500),
-        WeekInfo(week: 32, sizeKey: "kohlrabi", lengthCm: 42.4, weightG: 1700),
-        WeekInfo(week: 33, sizeKey: "pineapple", lengthCm: 43.7, weightG: 1900),
-        WeekInfo(week: 34, sizeKey: "melon", lengthCm: 45.0, weightG: 2100),
-        WeekInfo(week: 35, sizeKey: "honeydew", lengthCm: 46.2, weightG: 2400),
-        WeekInfo(week: 36, sizeKey: "romaine", lengthCm: 47.4, weightG: 2600),
-        WeekInfo(week: 37, sizeKey: "chard", lengthCm: 48.6, weightG: 2900),
-        WeekInfo(week: 38, sizeKey: "leek", lengthCm: 49.8, weightG: 3100),
-        WeekInfo(week: 39, sizeKey: "watermelon", lengthCm: 50.7, weightG: 3300),
-        WeekInfo(week: 40, sizeKey: "pumpkin", lengthCm: 51.2, weightG: 3400),
-        WeekInfo(week: 41, sizeKey: "pumpkin", lengthCm: 51.5, weightG: 3500),
-        WeekInfo(week: 42, sizeKey: "pumpkin", lengthCm: 51.7, weightG: 3600)
-    ]
+        // nach Länge (Scheitel–Steiß)
+        "poppy", "sesame", "lentil", "blueberry", "raspberry", "cherry", "strawberry", "fig", "lime", "peapod",
+        // nach Gewicht: 14 = 90 g … 40 = 3,6 kg
+        "kiwi", "lemon", "peach", "apple", "pear", "avocado", "tomato", "mango", "cucumber", "grapefruit",
+        "papaya", "cauliflower", "coconut", "pointedcabbage", "butternut", "hokkaido", "pineapple", "redcabbage", "cabbage", "honeydew",
+        "melon", "spaghettisquash", "watermelon", "smallpumpkin", "jackfruit", "bigwatermelon", "pumpkin", "pumpkin", "pumpkin"
+    ].enumerated().map { WeekInfo(week: first + $0.offset, sizeKey: $0.element) }
 
     /// Woche zwischen 4 und 42 (davor zeigt die App Woche 4).
     static func info(for week: Int) -> WeekInfo {
-        let w = min(max(week, first), last)
-        return all.first { $0.week == w } ?? all[0]
+        all[min(max(week, first), last) - first]
     }
 
-    /// Meilensteine und übliche Vorsorge (Deutschland), als Hinweis in der Zeitleiste.
-    static func milestone(for week: Int) -> String? {
-        switch week {
-        case 9...12: return T("ms.us1")
-        case 13: return T("ms.tri2")
-        case 19...22: return T("ms.us2")
-        case 24...27: return T("ms.glucose")
-        case 28: return T("ms.tri3")
-        case 29...32: return T("ms.us3")
-        case 34: return T("ms.leave")
-        case 37: return T("ms.term")
-        case 40: return T("ms.due")
-        default: return nil
-        }
+    /// Meilensteine und übliche Vorsorge (Deutschland), als Hinweis auf der Wochenseite.
+    static func milestone(for week: Int) -> CareStep? {
+        CareStep.all.first { $0.isVisit && $0.contains(week: week) } ?? CareStep.all.first { $0.contains(week: week) }
+    }
+}
+
+/// Übliche Vorsorge und Meilensteine in vollendeten Wochen („8+0 bis 11+6“).
+/// Ultraschall: Mutterschafts-Richtlinien des G-BA, Abschnitt A.5 (8+0–11+6, 18+0–21+6, 28+0–31+6); Zuckertest 24+0–27+6.
+struct CareStep: Identifiable, Equatable {
+    let id: String
+    let weeks: ClosedRange<Int>
+    /// Untersuchung zum Abhaken; sonst nur ein Meilenstein.
+    let isVisit: Bool
+
+    var title: String { T("ms.\(id)") }
+
+    func contains(week: Int) -> Bool { weeks.contains(week) }
+
+    var range: String {
+        weeks.count == 1 ? "\(weeks.lowerBound)+0" : T("care.range", "\(weeks.lowerBound)+0", "\(weeks.upperBound)+6")
+    }
+
+    enum State: Equatable { case done, now, past, upcoming }
+
+    /// Ein Haken nur, wenn sie ihn selbst gesetzt hat. Vergangenes ohne Haken heißt „Zeitraum vorbei“, nie „erledigt“.
+    func state(week: Int?, done: Set<String>) -> State {
+        if isVisit, done.contains(id) { return .done }
+        guard let week else { return .upcoming }
+        if contains(week: week) { return .now }
+        return week > weeks.upperBound ? .past : .upcoming
+    }
+
+    static let all: [CareStep] = [
+        CareStep(id: "us1", weeks: 8...11, isVisit: true),
+        CareStep(id: "tri2", weeks: 13...13, isVisit: false),
+        CareStep(id: "us2", weeks: 18...21, isVisit: true),
+        CareStep(id: "glucose", weeks: 24...27, isVisit: true),
+        CareStep(id: "tri3", weeks: 28...28, isVisit: false),
+        CareStep(id: "us3", weeks: 28...31, isVisit: true),
+        CareStep(id: "leave", weeks: 34...34, isVisit: false),
+        CareStep(id: "term", weeks: 37...37, isVisit: false),
+        CareStep(id: "due", weeks: 40...40, isVisit: false)
+    ]
+
+    static let doneKey = "bauch.careDone"
+
+    static func done(_ raw: String) -> Set<String> { Set(raw.split(separator: ",").map(String.init)) }
+
+    static func toggled(_ id: String, in raw: String) -> String {
+        var set = done(raw)
+        if set.remove(id) == nil { set.insert(id) }
+        return set.sorted().joined(separator: ",")
     }
 }

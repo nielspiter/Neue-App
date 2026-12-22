@@ -1,37 +1,74 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-begruessung -shotStage 0
-2-woche -shotStage 0 -shotQuestion 1
+# Vor allen Beispieldaten: noch kein Termin eingetragen.
+1b-heute-leer -shotStage 2
+2-termin -shotStage 1 -seedDemo YES
+2b-termin-periode -shotStage 1 -seedDemo YES -shotDueWay lastPeriod
 3-heute -shotStage 2 -seedDemo YES
 3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+3d-heute-ueber-termin -shotStage 2 -seedDemo YES -shotWeek 42
 4a-zutaten -shotStage 2 -seedDemo YES -shotScan YES -shotConfirm YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 5-woche -shotStage 2 -seedDemo YES -startTab week
+5b-woche-9 -shotStage 2 -seedDemo YES -startTab week -shotWeek 9
+5c-woche-37 -shotStage 2 -seedDemo YES -startTab week -shotWeek 37
 6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools
+6b-werkzeuge-37 -shotStage 2 -seedDemo YES -startTab tools -shotWeek 37
+6c-wehen -shotStage 2 -seedDemo YES -startTab tools -shotTool contractions -shotWeek 37
+6d-tritte -shotStage 2 -seedDemo YES -startTab tools -shotTool kicks
+6e-vorsorge -shotStage 2 -seedDemo YES -startTab tools -shotTool care
+6f-termine -shotStage 2 -seedDemo YES -startTab tools -shotTool appointments
+6g-liste -shotStage 2 -seedDemo YES -startTab tools -shotTool lexicon
+6h-koffein -shotStage 2 -seedDemo YES -startTab tools -shotTool caffeine
+6i-werte -shotStage 2 -seedDemo YES -startTab tools -shotTool measure
+6j-geprueft -shotStage 2 -seedDemo YES -startTab tools -shotTool checks
 7-profil -shotStage 2 -seedDemo YES -startTab profile
+7b-profil-ende -shotStage 2 -seedDemo YES -startTab profile -shotProfileEnd YES
+7c-loeschen -shotStage 2 -seedDemo YES -startTab profile -shotDeleteAsk YES
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+9-warnzeichen -shotStage 2 -seedDemo YES -shotSheet urgent
+9b-beenden -shotStage 2 -seedDemo YES -shotSheet end
+9c-abschluss-geburt -shotStage 2 -seedDemo YES -bauch.phase born
+9d-abschluss-verlust -shotStage 2 -seedDemo YES -bauch.phase loss
 dark
-9-heute-dunkel -shotStage 2 -seedDemo YES -startTab home
-
+d-heute -shotStage 2 -seedDemo YES
+d-woche -shotStage 2 -seedDemo YES -startTab week
+d-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+d-werkzeuge -shotStage 2 -seedDemo YES -startTab tools
+d-profil -shotStage 2 -seedDemo YES -startTab profile
+d-abschluss-verlust -shotStage 2 -seedDemo YES -bauch.phase loss
 light
-# Store-Bilder je Sprache (App-Texte in der Sprache; Kern-Bildschirme bleiben deutsch, bis der Kern übersetzt ist)
-en-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language en
-en-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language en
-en-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language en
-fr-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language fr
-fr-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language fr
-fr-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language fr
-es-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language es
-es-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language es
-es-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language es
-it-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language it
-it-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language it
-it-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language it
-pt-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language pt
-pt-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language pt
-pt-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language pt
-nl-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language nl
-nl-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language nl
-nl-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language nl
-pl-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language pl
-pl-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language pl
-pl-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language pl
+# Große Schrift
+g-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+g-woche -shotStage 2 -seedDemo YES -startTab week -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+g-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+g-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+g-warnzeichen -shotStage 2 -seedDemo YES -shotSheet urgent -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+en-heute -shotStage 2 -seedDemo YES -startTab home -app.language en
+en-woche -shotStage 2 -seedDemo YES -startTab week -app.language en
+en-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language en
+en-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language en
+fr-heute -shotStage 2 -seedDemo YES -startTab home -app.language fr
+fr-woche -shotStage 2 -seedDemo YES -startTab week -app.language fr
+fr-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language fr
+fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
+es-heute -shotStage 2 -seedDemo YES -startTab home -app.language es
+es-woche -shotStage 2 -seedDemo YES -startTab week -app.language es
+es-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language es
+es-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language es
+it-heute -shotStage 2 -seedDemo YES -startTab home -app.language it
+it-woche -shotStage 2 -seedDemo YES -startTab week -app.language it
+it-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language it
+it-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language it
+pt-heute -shotStage 2 -seedDemo YES -startTab home -app.language pt
+pt-woche -shotStage 2 -seedDemo YES -startTab week -app.language pt
+pt-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language pt
+pt-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pt
+nl-heute -shotStage 2 -seedDemo YES -startTab home -app.language nl
+nl-woche -shotStage 2 -seedDemo YES -startTab week -app.language nl
+nl-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language nl
+nl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language nl
+pl-heute -shotStage 2 -seedDemo YES -startTab home -app.language pl
+pl-woche -shotStage 2 -seedDemo YES -startTab week -app.language pl
+pl-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language pl
+pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl

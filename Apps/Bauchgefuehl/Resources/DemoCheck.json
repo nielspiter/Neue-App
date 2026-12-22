@@ -14,7 +14,7 @@
       "risk": "toxoplasma",
       "reason": "Ob das Hack ganz durchgegart ist, sehe ich auf dem Foto nicht. Rosa Stellen sind roh.",
       "safer_option": "Soße so lange köcheln lassen, bis kein Hack mehr rosa ist.",
-      "question": "Ist das Hackfleisch ganz durchgegart, ohne rosa Stellen?",
+      "question": "innen nicht mehr rosa?",
       "if_yes": "ok",
       "if_no": "avoid"
     },

@@ -27,11 +27,11 @@ STRUMENTI – GRATIS
 CONTROLLA IL CIBO
 Fotografa un piatto, una confezione o un menu: per ogni ingrediente Trinota mostra «Va bene», «Dipende» o «Meglio di no», con il motivo e un'alternativa migliore – secondo le raccomandazioni tedesche (Gesund ins Leben). Dove la foto non basta, l'app chiede invece di tirare a indovinare. In più, un elenco di alimenti che funziona senza internet.
 
-BAUCHGEFÜHL PLUS
+TRINOTA PLUS
 Controlli del cibo illimitati, rapporto in PDF per la tua ostetrica o il tuo medico, piano del parto, elenco dei nomi e foto della pancia settimana per settimana. 7 giorni gratis, poi 29,99 € all'anno o 5,99 € al mese, disdicibile in qualsiasi momento. Nessun abbonamento settimanale.
 
 I TUOI DATI
-Nessun account, nessuna pubblicità. L'app conserva al suo interno, sul tuo iPhone, appuntamenti, valori, annotazioni e foto della pancia. Solo la foto del controllo del cibo viene inviata – con il tuo consenso – a un servizio di IA per l'analisi e lì non viene conservata.
+Nessun account, nessuna pubblicità. L'app conserva al suo interno, sul tuo iPhone, appuntamenti, valori, annotazioni e foto della pancia. Quando controlli un cibo, la foto e i dati necessari (settimana, alimentazione, toxoplasmosi, caffeina) vanno, con il tuo consenso e senza nome, a un servizio di IA. Può conservare le richieste per poco tempo.
 
 IMPORTANTE
 Trinota non è un dispositivo medico e non sostituisce la consulenza di un'ostetrica o di un medico. In caso di sanguinamento, perdita di liquido amniotico, dolori forti o preoccupazione, chiama subito il tuo ospedale o la tua ostetrica.

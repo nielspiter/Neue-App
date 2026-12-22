@@ -30,3 +30,10 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - 2026-12-15 07:36 Wien · Konto 2 · Prüflauf 49478909850 grün; TestFlight Trinota leicht (verbessert) Lauf 49479845673 grün.
 - 2026-12-16 12:55 Wien · Konto 1 · auftraege.md 16.12. 11:00 (Konto 1 wieder Besitzer) · Besitzer gesetzt; Design-Stand geprüft (Standard erfüllt); Astra ohne Guthaben gemeldet.
 - 2026-12-16 15:55 Wien · Konto 1 · App-Store-Bilder in 7 Sprachen neu (Lauf grün): Datum jetzt je Sprache, französische Überschrift korrekt, englisches Wochen-Bild nicht mehr leer; französischer Text „de la taille de un“ → „comme un“ (Bilder beim nächsten Lauf).
+
+## Fassung 3 (22.12.2026): Funktionsprüfung und Design D1 bis D5
+- Ende der Schwangerschaft (Geburt, Verlust) mit eigener ruhiger Seite; Warnzeichen mit Anrufknopf; Termin als Kalendertag mit vier Eingabewegen.
+- Größe und Gewicht aus Formeln statt getippter Tabelle; Vorsorge-Fenster in vollendeten Wochen, Haken nur von Hand.
+- Kein falsches Grün: strengeres Gesamturteil der KI bleibt, Tabelle in allen 8 Sprachen, Essig ist kein Alkohol, Beispiel wird nie gespeichert.
+- Frucht-Zeichnung als Markenzeichen, neue Reihenfolge auf „Heute“, Ergebnis mit einer Überschrift und einer Frage, Wehen-Balken erst ab Woche 36.
+- Geprüft auf Linux: Typprüfung gegen nachgebaute SwiftUI-Schnittstellen und Logik-Tests; Beweis am Gerät nur über CI und Fotos.

@@ -27,11 +27,11 @@ HERRAMIENTAS – GRATIS
 COMPRUEBA LA COMIDA
 Haz una foto de un plato, un envase o una carta: Trinota muestra por ingrediente «Va bien», «Depende» o «Mejor no», con el motivo y una alternativa mejor, según las recomendaciones alemanas (Gesund ins Leben). Si la foto no permite saberlo, la app pregunta en lugar de adivinar. Además, una lista de alimentos que funciona sin internet.
 
-BAUCHGEFÜHL PLUS
+TRINOTA PLUS
 Comprobaciones de comida ilimitadas, informe en PDF para tu matrona o tu médico, plan de parto, lista de nombres y fotos de la barriga semana a semana. 7 días gratis, después 29,99 € al año o 5,99 € al mes, cancelable en cualquier momento. Sin suscripción semanal.
 
 TUS DATOS
-Sin cuenta, sin publicidad. La app guarda en sí misma, en tu iPhone, tus citas, valores, anotaciones y fotos de la barriga. Solo la foto de la comprobación de comida se envía, con tu consentimiento, a un servicio de IA para su análisis y allí no se guarda.
+Sin cuenta, sin publicidad. La app guarda en sí misma, en tu iPhone, tus citas, valores, anotaciones y fotos de la barriga. Al revisar una comida, la foto y los datos necesarios (semana, alimentación, toxoplasmosis, cafeína) se envían con tu consentimiento y sin tu nombre a un servicio de IA. Puede guardar las consultas poco tiempo.
 
 IMPORTANTE
 Trinota no es un producto sanitario y no sustituye el consejo de tu matrona o tu médico. Si tienes sangrado, pérdida de líquido amniótico, dolor intenso o te preocupa algo, llama enseguida a tu hospital o a tu matrona.

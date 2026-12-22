@@ -1,5 +1,12 @@
 # Übergabe Schwangerschaft (Trinota, Ordner Bauchgefuehl) · Stand 16.12.2026 12:55 Wien (Konto 1, wieder Besitzer)
 
+## Stand 22.12. · Fassung 3 (Funktionsprüfung P1 bis P8, Design D1 bis D5)
+- Überblick in `APP.md` (oberster Kasten) und `VERLAUF.md`. Neue Dateien: `Warning`, `Tools`, `OwnReminders`, `LexiconWords`, `FruitDrawing`, `FruitPaths`,
+  `Views/ClosingView`, `Views/UrgentView`, `Views/DueDateView`.
+- Startargumente für Fotos: `-shotWeek 37`, `-shotTool contractions`, `-shotSheet urgent|end|due`, `-shotDueWay lastPeriod`, `-shotProfileEnd YES`,
+  `-shotDeleteAsk YES`, `-bauch.phase born|loss`.
+- Offen (Inhaber): Name, Anschrift und E-Mail auf der Datenschutz- und Hilfeseite. Proxy neu veröffentlichen (Antwortsprache, kurze Fragen).
+
 ## Stand 16.12. · Konto 1 wieder Besitzer (auftraege.md 16.12. 11:00)
 - Design nach DESIGN_STANDARD.md ist gebaut („Trinota leicht“, Malve #B43E7C) und auf TestFlight. Offen: Astra-Blindtest `frage-design-trinota-v2-1`
   (eingereicht, scheitert an insufficient_quota → gemeldet). Sobald Astra Guthaben hat: Ergebnis aus docs/qualitaet/gegenlesen/ abholen, Einwände einbauen.

@@ -1,82 +1,67 @@
 import SwiftUI
 import PhotoCore
 
-/// Vorsorge-Fahrplan (Bildschirm-Katalog: Zeitleiste der üblichen Untersuchungen bei Pregnancy+, What to Expect, BabyCenter;
-/// hier im Stil des Vorsorgehefts als Tabelle Woche → Untersuchung mit Stand). Texte aus den Meilensteinen der Wochen.
+/// Vorsorge-Fahrplan: übliche Untersuchungen in Deutschland mit Zeitraum. Abhaken tut nur sie selbst.
 struct CarePlanView: View {
-    @AppStorage(Pregnancy.dueKey) private var dueRaw: Double = 0
+    @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
+    @AppStorage(CareStep.doneKey) private var doneRaw = ""
 
-    struct Step: Identifiable {
-        let weeks: ClosedRange<Int>
-        let key: String
-        var id: String { key }
-    }
-
-    static let steps: [Step] = [
-        Step(weeks: 9...12, key: "ms.us1"),
-        Step(weeks: 13...13, key: "ms.tri2"),
-        Step(weeks: 19...22, key: "ms.us2"),
-        Step(weeks: 24...27, key: "ms.glucose"),
-        Step(weeks: 28...28, key: "ms.tri3"),
-        Step(weeks: 29...32, key: "ms.us3"),
-        Step(weeks: 34...34, key: "ms.leave"),
-        Step(weeks: 37...37, key: "ms.term"),
-        Step(weeks: 40...40, key: "ms.due")
-    ]
-
-    private var current: Int? {
-        dueRaw > 0 ? Pregnancy.progress(due: Date(timeIntervalSince1970: dueRaw)).week : nil
-    }
+    private var week: Int? { CalendarDay.date(dueDay).map { Pregnancy.progress(due: $0).week } }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+        List {
+            Section {
+                ForEach(CareStep.all) { step in
+                    let state = step.state(week: week, done: CareStep.done(doneRaw))
+                    if step.isVisit {
+                        Button { doneRaw = CareStep.toggled(step.id, in: doneRaw) } label: { row(step, state) }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(state == .done ? .isSelected : [])
+                            .accessibilityHint(T("care.toggle"))
+                    } else {
+                        row(step, state)
+                    }
+                }
+            } footer: {
                 Text(T("care.footer"))
-                    .font(Pass.body(14))
-                    .foregroundStyle(Pass.mute)
-                    .padding(.bottom, 12)
-                PassRule()
-                ForEach(Self.steps) { step in
-                    row(step)
-                    PassRule(strong: false)
-                }
-                NavigationLink { AppointmentsView() } label: {
-                    PassRow(number: "calendar", title: T("tool.appointments"))
-                }
-                .buttonStyle(.plain)
             }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 100)
+            Section {
+                NavigationLink { AppointmentsView() } label: { Label(T("tool.appointments"), systemImage: "calendar").foregroundStyle(Pass.ink) }
+            }
         }
-        .background(Pass.background.ignoresSafeArea())
+        .passBackground()
         .navigationTitle(T("tool.care"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func row(_ step: Step) -> some View {
-        let week = current ?? 0
-        let done = current != nil && week > step.weeks.upperBound
-        let now = current != nil && step.weeks.contains(week)
-        let range = step.weeks.lowerBound == step.weeks.upperBound
-            ? "\(step.weeks.lowerBound)" : "\(step.weeks.lowerBound)–\(step.weeks.upperBound)"
-        return HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(range)
-                .font(Pass.head(17, relativeTo: .headline))
-                .foregroundStyle(now ? Pass.stamp : Pass.ink)
-                .frame(minWidth: 54, alignment: .leading)
-                .monospacedDigit()
-            Text(T(step.key))
-                .font(Pass.body(16, bold: now))
-                .foregroundStyle(done ? Pass.mute : Pass.ink)
-                .strikethrough(false)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if now {
-                PassStamp(T("week.now"), angle: 0)
-            } else if done {
-                Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Pass.mute)
-                    .accessibilityLabel(T("care.done"))
+    private func row(_ step: CareStep, _ state: CareStep.State) -> some View {
+        HStack(alignment: .center, spacing: 14) {
+            Group {
+                if step.isVisit {
+                    Image(systemName: state == .done ? "checkmark.circle.fill" : "circle").font(.system(size: 22)).foregroundStyle(Pass.stamp)
+                } else {
+                    Circle().fill(Pass.rule).frame(width: 8, height: 8)
+                }
             }
+            .frame(width: 28)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(step.title).font(Pass.body(17, bold: state == .now)).foregroundStyle(state == .past ? Pass.mute : Pass.ink)
+                Text(step.range + note(step, state)).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute).monospacedDigit()
+            }
+            Spacer(minLength: 0)
         }
-        .padding(.vertical, 12)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private func note(_ step: CareStep, _ state: CareStep.State) -> String {
+        switch state {
+        case .now: return " · " + T("week.now")
+        case .done: return " · " + T("care.done")
+        case .past: return step.isVisit ? " · " + T("care.past") : ""
+        case .upcoming: return ""
+        }
     }
 }

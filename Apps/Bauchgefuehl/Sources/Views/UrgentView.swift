@@ -1,0 +1,76 @@
+import SwiftUI
+import PhotoCore
+
+/// „Wann sofort anrufen?“: Warnzeichen, eigene Nummer, Notruf. Immer gratis, ohne Internet, ohne Auswertung.
+struct UrgentView: View {
+    @Environment(\.openURL) private var openURL
+    @AppStorage(Warning.numberKey) private var number = ""
+    @FocusState private var editing: Bool
+    /// Nach Geburt oder Verlust gelten andere Zeichen (und keine Kindsbewegungen mehr).
+    let afterwards: Bool
+
+    init(afterwards: Bool = PregnancyPhase.current().isClosed) { self.afterwards = afterwards }
+
+    private var emergency: String? { Warning.emergencyNumber(region: PhotoCore.AppLanguage.region) }
+
+    var body: some View {
+        List {
+            Section {
+                TextField(T("urgent.number"), text: $number)
+                    .keyboardType(.phonePad)
+                    .focused($editing)
+                    .frame(minHeight: 44)
+                if let url = Warning.telURL(number) {
+                    Button { openURL(url) } label: { Label(T("urgent.call", number), systemImage: "phone.fill") }
+                        .buttonStyle(PassButtonStyle(height: 50))
+                        .listRowSeparator(.hidden)
+                }
+            } footer: {
+                Text(T("urgent.number.footer"))
+            }
+            Section {
+                ForEach(afterwards ? Warning.afterwards : Warning.callNow, id: \.self) { key in
+                    Text(T(afterwards ? "urgent.after.\(key)" : "urgent.call.\(key)")).font(Pass.body(17)).foregroundStyle(Pass.ink)
+                        .padding(.vertical, 4)
+                }
+            } header: {
+                heading(T("urgent.call.title"))
+            } footer: {
+                Text(T("urgent.call.footer"))
+            }
+            Section {
+                ForEach(Warning.emergency, id: \.self) { key in
+                    Text(T("urgent.sos.\(key)")).font(Pass.body(17)).foregroundStyle(Pass.ink).padding(.vertical, 4)
+                }
+                if let emergency, let url = Warning.telURL(emergency) {
+                    Button { openURL(url) } label: { Label(T("urgent.sos.button", emergency), systemImage: "phone.fill") }
+                        .buttonStyle(PassLinkStyle())
+                }
+            } header: {
+                heading(T("urgent.sos.title"))
+            } footer: {
+                Text(T("urgent.source"))
+            }
+        }
+        .passBackground()
+        .navigationTitle(T("urgent.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button(T("common.done")) { editing = false }
+            }
+        }
+    }
+
+    private func heading(_ text: String) -> some View {
+        Text(text).font(Pass.head(17, relativeTo: .headline)).foregroundStyle(Pass.ink).textCase(nil)
+    }
+}
+
+/// Verweis auf die Warnzeichen, überall gleich.
+struct UrgentLink: View {
+    var body: some View {
+        NavigationLink { UrgentView() } label: { Label(T("urgent.title"), systemImage: "phone").foregroundStyle(Pass.stamp) }
+    }
+}

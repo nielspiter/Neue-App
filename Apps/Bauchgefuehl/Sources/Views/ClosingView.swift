@@ -1,0 +1,170 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Begleitung beenden. Fragt nur, was sie wissen muss, und sagt vorher, was passiert.
+struct EndPregnancySheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Query private var appointments: [Appointment]
+    @State private var chosen: PregnancyPhase?
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    Text(T("end.title")).font(Pass.head(30, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    PassGroup {
+                        choice(.born, T("end.born"))
+                        PassRule()
+                        choice(.loss, T("end.loss"))
+                    }
+                    Text(T("end.what")).font(Pass.body(16)).foregroundStyle(Pass.mute)
+                }
+                .padding(20)
+            }
+            .passBackground()
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } } }
+            .safeAreaInset(edge: .bottom) {
+                Button(T("end.confirm")) {
+                    guard let chosen else { return }
+                    // Künftige Termine bleiben stehen, erinnern aber nicht mehr.
+                    appointments.filter { $0.date > .now }.forEach { $0.remind = false }
+                    try? context.save()
+                    dismiss()
+                    PregnancyPhase.close(chosen)
+                    Task { await OwnReminders.cancelAll() }
+                }
+                .buttonStyle(PassButtonStyle())
+                .disabled(chosen == nil)
+                .padding(20)
+                .background(Pass.background)
+            }
+        }
+    }
+
+    private func choice(_ phase: PregnancyPhase, _ title: String) -> some View {
+        Button { chosen = phase } label: {
+            HStack {
+                Text(title).font(Pass.body(17)).foregroundStyle(Pass.ink).multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Image(systemName: chosen == phase ? "checkmark.circle.fill" : "circle").font(.system(size: 22)).foregroundStyle(Pass.stamp)
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 60)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(chosen == phase ? .isSelected : [])
+    }
+}
+
+/// Nach Geburt oder Verlust: wenige Worte, Hilfe, die eigenen Einträge. Keine Wochen, keine Baby-Inhalte, keine Werbung.
+struct ClosingView: View {
+    @Environment(CoreServices.self) private var core
+    let phase: PregnancyPhase
+
+    private var isGermany: Bool { PhotoCore.AppLanguage.region == "DE" }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("closing.\(phase.rawValue).title")).font(Pass.head(30, relativeTo: .largeTitle)).foregroundStyle(Pass.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(T("closing.\(phase.rawValue).body")).font(Pass.body(17)).lineSpacing(3).foregroundStyle(Pass.ink)
+                    }
+                    PassGroup {
+                        NavigationLink { UrgentView(afterwards: true) } label: { PassRow(symbol: "phone", title: T("urgent.title")) }
+                            .buttonStyle(.plain)
+                        PassRule()
+                        NavigationLink { SupportView(phase: phase) } label: { PassRow(symbol: "heart", title: T("closing.help")) }
+                            .buttonStyle(.plain)
+                    }
+                    PassGroup {
+                        NavigationLink { ArchiveView() } label: { PassRow(symbol: "tray", title: T("closing.entries")) }.buttonStyle(.plain)
+                        PassRule()
+                        NavigationLink { AppointmentsView() } label: { PassRow(symbol: "calendar", title: T("tool.appointments")) }.buttonStyle(.plain)
+                        PassRule()
+                        NavigationLink { ClosedSettingsView() } label: { PassRow(symbol: "gearshape", title: T("closing.settings")) }.buttonStyle(.plain)
+                    }
+                }
+                .padding(20)
+            }
+            .passBackground()
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+/// Wer jetzt hilft. Rechte und Nummern nur für Deutschland, sonst allgemein.
+struct SupportView: View {
+    let phase: PregnancyPhase
+
+    private var keys: [String] {
+        let base = phase == .loss ? ["midwife", "practice", "talk"] : ["postnatal", "mood"]
+        guard PhotoCore.AppLanguage.region == "DE" else { return base }
+        return base + (phase == .loss ? ["leave.de", "phone.de"] : ["phone.de"])
+    }
+
+    var body: some View {
+        List {
+            ForEach(keys, id: \.self) { key in
+                Section {
+                    Text(T("support.\(key)")).font(Pass.body(17)).lineSpacing(3).foregroundStyle(Pass.ink).padding(.vertical, 4)
+                    if key == "phone.de", let url = Warning.telURL("0800 1110111") {
+                        Link("0800 1110111", destination: url).font(Pass.body(17, bold: true)).foregroundStyle(Pass.stamp)
+                    }
+                }
+            }
+        }
+        .passBackground()
+        .navigationTitle(T("closing.help"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Eigene Einträge nach dem Ende: ansehen, teilen, löschen. Nur, was es wirklich gibt.
+struct ArchiveView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(\.modelContext) private var context
+    @State private var opened: FoodCheck?
+    @State private var tools: [Tool] = []
+
+    var body: some View {
+        List {
+            if tools.isEmpty { Text(T("closing.entries.none")).foregroundStyle(Pass.mute) }
+            ForEach(tools) { tool in
+                NavigationLink { ToolDestination(tool: tool, onScan: {}, onOpenCheck: { opened = $0 }) } label: {
+                    Label { Text(tool.title).foregroundStyle(Pass.ink) } icon: { Image(systemName: tool.symbol).foregroundStyle(Pass.stamp) }
+                        .font(Pass.body(17)).frame(minHeight: 44)
+                }
+            }
+        }
+        .passBackground()
+        .navigationTitle(T("closing.entries"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $opened) { CheckDetailSheet(check: $0) }
+        .onAppear { tools = Archive.tools(context, hasAccess: core.purchases.hasAccess) }
+    }
+}
+
+@MainActor
+enum Archive {
+    static func tools(_ context: ModelContext, hasAccess: Bool) -> [Tool] {
+        func has<Model: PersistentModel>(_ type: Model.Type) -> Bool { ((try? context.fetchCount(FetchDescriptor<Model>())) ?? 0) > 0 }
+        var out: [Tool] = []
+        if has(HealthValue.self) { out.append(.measure) }
+        if has(SymptomLog.self) { out.append(.symptoms) }
+        if has(KickSession.self) { out.append(.kicks) }
+        if has(Contraction.self) { out.append(.contractions) }
+        if has(BumpPhoto.self) { out.append(.bump) }
+        for tool in [Tool.plan, .names] where ToolStatus.hasOwnEntries(tool, context: context) { out.append(tool) }
+        if has(FoodCheck.self) { out.append(.checks) }
+        if hasAccess, out.contains(where: { [.measure, .symptoms, .kicks, .contractions].contains($0) }) { out.append(.report) }
+        return out
+    }
+}

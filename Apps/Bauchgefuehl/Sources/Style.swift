@@ -1,29 +1,29 @@
 import SwiftUI
 import PhotoCore
 
-/// Grundstil „Trinota leicht“ (Projektstandard Design 23:25; vorher „Mutterpass“, entwuerfe/stile-neu.json).
-/// Alle Farben, Schriften und Formen der App-eigenen Bildschirme kommen nur von hier,
-/// damit ein Wechsel auf einen anderen Grundstil ohne Umbau der Abläufe geht.
+/// Grundstil „Trinota leicht“ (koordination/DESIGN_STANDARD.md): Weiß/kühles Hellgrau, SF Pro, eine Akzentfarbe „Malve“.
+/// Alle Farben, Schriften und Formen der App-eigenen Bildschirme kommen nur von hier.
 enum Pass {
-    // Projektstandard Design 23:25 (koordination/DESIGN_STANDARD.md): weiß/kühles Hellgrau, feine Karten, SF Pro,
-    // eine eigene Akzentfarbe „Malve“. Namen der Werte bleiben, damit alle Bildschirme ohne Umbau folgen.
     static let ink = Color.dynamic(light: 0x111827, dark: 0xF3F4F6)
-    static let mute = Color.dynamic(light: 0x6B7280, dark: 0x9CA3AF)
-    static let rule = Color.dynamic(light: 0xECEDF0, dark: 0x2A2B31)
-    /// Helle Tönung der Akzentfarbe (Flächen, Marken).
-    static let blue = Color.dynamic(light: 0xF8EBF2, dark: 0x3A1F2E)
-    /// Akzentfarbe Malve (Weiß darauf ca. 5,3:1).
-    static let stamp = Color.dynamic(light: 0xB43E7C, dark: 0xE37DB0)
+    static let mute = Color.dynamic(light: 0x5F6673, dark: 0x9CA3AF)
+    static let rule = Color.dynamic(light: 0xE6E8EC, dark: 0x2A2B31)
+    /// Akzentfarbe Malve für Schrift, Symbole und Linien (auf Weiß ca. 5,6:1).
+    static let stamp = Color.dynamic(light: 0xB23A7A, dark: 0xE37DB0)
+    /// Akzentfarbe als Fläche unter weißer Schrift, hell und dunkel gleich.
+    static let fill = Color.dynamic(light: 0xB23A7A, dark: 0xB23A7A)
+    /// Fläche der Frucht-Zeichnung.
+    static let fruit = Color.dynamic(light: 0xF9E3EE, dark: 0x3A1F2E)
+    /// Helle Tönung für Hinweise.
+    static let tint = Color.dynamic(light: 0xF9EEF4, dark: 0x2B1A24)
     static let paper = Color.dynamic(light: 0xFFFFFF, dark: 0x16171C)
-    static let background = Color.dynamic(light: 0xF6F7F9, dark: 0x0B0B0F)
-    static let tape = Color.dynamic(light: 0xF8EBF2, dark: 0x3A1F2E)
+    static let background = Color.dynamic(light: 0xF6F8FB, dark: 0x0B0B0F)
 
-    // MARK: Schriften: SF Pro (Titel semibold), große Zahlen SF Pro Rounded leicht; wachsen mit der Systemschrift
+    // MARK: Schriften: SF Pro, Titel halbfett, große Zahlen leicht; wachsen mit der Systemschrift
     static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
         .system(size: scaled(size, style), weight: .semibold)
     }
     static func number(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
-        .system(size: scaled(size, style), weight: .light, design: .rounded)
+        .system(size: scaled(size, style), weight: .light)
     }
     static func body(_ size: CGFloat = 16, bold: Bool = false, relativeTo style: Font.TextStyle = .body) -> Font {
         .system(size: scaled(size, style), weight: bold ? .semibold : .regular)
@@ -69,7 +69,7 @@ extension Color {
     }
 }
 
-/// Feldname („BABY HEUTE“).
+/// Kleine graue Beschriftung über einem Inhalt.
 struct PassCaption: View {
     let text: String
     init(_ text: String) { self.text = text }
@@ -77,126 +77,98 @@ struct PassCaption: View {
         Text(text)
             .font(Pass.caption)
             .foregroundStyle(Pass.mute)
-            .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Kleine Marke als Pille in der Akzentfarbe (ersetzt den früheren Stempel; Standard 23:25 verbietet Stempel).
-struct PassStamp: View {
-    let text: String
-    init(_ text: String, angle: Double = 0) { self.text = text }
-    var body: some View {
-        Text(text)
-            .font(.system(size: 13, weight: .semibold))
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .foregroundStyle(Pass.stamp)
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Pass.blue, in: Capsule())
-    }
-}
-
-/// Tintenlinie (1,5 pt) oder Haarlinie.
+/// Haarlinie.
 struct PassRule: View {
-    var strong = true
     var body: some View {
         Rectangle().fill(Pass.rule).frame(height: 1)
     }
 }
 
-/// Feine weiße Karte (Radius 20, sehr leichter Schatten), wie im Projektstandard.
-struct PassField<Content: View>: View {
-    @ViewBuilder var content: Content
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) { content }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Pass.paper, in: RoundedRectangle(cornerRadius: Pass.corner, style: .continuous))
-            .shadow(color: .black.opacity(0.05), radius: 8, y: 4)
+/// Der eine gefüllte Knopf je Seite.
+struct PassButtonStyle: ButtonStyle {
+    var height: CGFloat = 56
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Pass.head(17, relativeTo: .headline))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, 18).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(Pass.fill.opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
     }
 }
 
-/// Markenzeichen: ruhige Linie über 40 Wochen mit den drei Dritteln und einem Punkt für heute (Blindtest v2: statt 40 Säulen).
-struct GravidogramStrip: View {
-    let week: Int
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            GeometryReader { proxy in
-                let w = proxy.size.width
-                let x = w * CGFloat(min(max(week, 0), 40)) / 40
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Pass.rule).frame(height: 6)
-                    Capsule().fill(Pass.stamp).frame(width: max(x, 6), height: 6)
-                    ForEach([13, 27], id: \.self) { k in
-                        Rectangle().fill(Pass.paper).frame(width: 2, height: 6).offset(x: w * CGFloat(k) / 40 - 1)
-                    }
-                    Circle().fill(Pass.paper).frame(width: 18, height: 18)
-                        .overlay(Circle().stroke(Pass.stamp, lineWidth: 4))
-                        .offset(x: min(max(x - 9, 0), w - 18))
-                }
-                .frame(height: 18)
-            }
-            .frame(height: 18)
-            HStack {
-                Text(T("home.trimester.short", 1))
-                Spacer()
-                Text(T("home.trimester.short", 2))
-                Spacer()
-                Text(T("home.trimester.short", 3))
-            }
-            .font(Pass.caption)
-            .foregroundStyle(Pass.mute)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("home.progress.a11y"))
-        .accessibilityValue(T("week.title", week))
+/// Verweis als Text in der Akzentfarbe, mindestens 44 pt hoch.
+struct PassLinkStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Pass.body(16, bold: true))
+            .foregroundStyle(Pass.stamp.opacity(configuration.isPressed ? 0.6 : 1))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
     }
 }
 
-/// Markenzeichen 2: Maßband mit der Länge des Babys (0–50 cm) statt Obst-Bild.
-struct TapeMeasure: View {
-    let lengthCm: Double
-    var body: some View {
-        Canvas { ctx, size in
-            let inset: CGFloat = 4
-            let step = (size.width - inset * 2) / 50
-            ctx.fill(Path(CGRect(x: 0, y: 6, width: size.width, height: size.height - 10)), with: .color(Pass.tape))
-            for c in 0...50 {
-                let x = inset + CGFloat(c) * step
-                let h: CGFloat = c % 10 == 0 ? 14 : (c % 5 == 0 ? 10 : 6)
-                ctx.fill(Path(CGRect(x: x, y: 6, width: 1, height: h)), with: .color(Pass.mute.opacity(0.6)))
-                if c % 10 == 0 {
-                    ctx.draw(Text("\(c)").font(.system(size: 8, weight: .semibold)).foregroundColor(Pass.mute),
-                             at: CGPoint(x: x + 6, y: size.height - 9))
-                }
-            }
-            let mark = inset + CGFloat(min(max(lengthCm, 0), 50)) * step
-            ctx.fill(Path(CGRect(x: inset, y: 2, width: mark - inset, height: 3)), with: .color(Pass.stamp))
-            ctx.fill(Path(CGRect(x: mark - 1, y: 0, width: 3, height: size.height)), with: .color(Pass.stamp))
-        }
-        .frame(height: 34)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Zeile mit feinem Symbol, Titel und Wert rechts (Blindtest v2: keine Nummern in Akzentfarbe).
+/// Zeile einer Liste, 60 pt: Symbol, Titel, Stand rechts, Pfeil.
 struct PassRow: View {
     let symbol: String
     let title: String
     var value: String = ""
-    init(number: String, title: String, value: String = "") { self.symbol = number; self.title = title; self.value = value }
+    var locked = false
+
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol.count > 2 ? symbol : "arrow.right")
-                .font(.system(size: 17, weight: .regular))
+            Image(systemName: symbol)
+                .font(.system(size: 20, weight: .regular))
+                .foregroundStyle(Pass.stamp)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    name.lineLimit(1)
+                    Spacer(minLength: 8)
+                    status.lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 2) { name; status }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Image(systemName: locked ? "lock" : "chevron.right")
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Pass.mute)
-                .frame(width: 26)
-            Text(title).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
-            Spacer(minLength: 8)
-            Text(value).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute).monospacedDigit()
-            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Pass.mute.opacity(0.5))
+                .accessibilityHidden(true)
         }
-        .padding(.vertical, 13)
+        .padding(.vertical, 8)
+        .frame(minHeight: 60)
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View { Text(title).font(Pass.body(17)).foregroundStyle(Pass.ink) }
+    private var status: some View { Text(value).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute).monospacedDigit() }
+}
+
+/// Weiße Gruppe mit Haarlinien zwischen den Zeilen (statt Karte an Karte).
+struct PassGroup<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) { content }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Pass.paper, in: RoundedRectangle(cornerRadius: Pass.corner, style: .continuous))
+    }
+}
+
+extension View {
+    /// Einheitlicher Grund für alle Listen und Seiten der App, auch hinter der Titelleiste.
+    func passBackground() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Pass.background.ignoresSafeArea())
+            .toolbarBackground(Pass.background, for: .navigationBar)
     }
 }

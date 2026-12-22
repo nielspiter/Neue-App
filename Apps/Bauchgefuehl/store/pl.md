@@ -27,11 +27,11 @@ NARZĘDZIA – ZA DARMO
 SPRAWDŹ JEDZENIE
 Zrób zdjęcie posiłku, opakowania lub karty dań: Trinota pokazuje przy każdym składniku „Pasuje”, „Zależy” lub „Lepiej nie”, z powodem i lepszą alternatywą – według niemieckich zaleceń (Gesund ins Leben). Gdy zdjęcie czegoś nie pokazuje, aplikacja dopytuje zamiast zgadywać. Do tego lista produktów, która działa bez internetu.
 
-BAUCHGEFÜHL PLUS
+TRINOTA PLUS
 Nielimitowane sprawdzanie jedzenia, raport w PDF dla położnej lub lekarki, plan porodu, lista imion i zdjęcia brzuszka tydzień po tygodniu. 7 dni za darmo, potem cena rocznie lub miesięcznie w twojej walucie widoczna w App Store, z możliwością rezygnacji w każdej chwili. Bez subskrypcji tygodniowej.
 
 TWOJE DANE
-Bez konta, bez reklam. Wizyty, wyniki, wpisy i zdjęcia brzuszka aplikacja zapisuje w sobie, na twoim iPhonie. Tylko zdjęcie ze sprawdzania jedzenia trafia – po twojej zgodzie – do usługi AI do analizy i nie jest tam przechowywane.
+Bez konta, bez reklam. Wizyty, wyniki, wpisy i zdjęcia brzuszka aplikacja zapisuje w sobie, na twoim iPhonie. Gdy sprawdzasz jedzenie, zdjęcie i potrzebne dane (tydzień, dieta, toksoplazmoza, kofeina) trafiają po twojej zgodzie i bez imienia do usługi AI. Może ona krótko przechowywać zapytania.
 
 WAŻNE
 Trinota nie jest wyrobem medycznym i nie zastępuje porady położnej ani lekarza. W razie krwawienia, odpłynięcia wód płodowych, silnego bólu lub niepokoju zadzwoń od razu do swojego szpitala lub położnej.

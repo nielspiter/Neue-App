@@ -3,12 +3,13 @@ import XCTest
 
 /// Fassung 2 (Leitbild Pregnancy+): Wochen, Wehen, Sprachen.
 final class SchwangerschaftTests: XCTestCase {
-    func testWeekTableIsComplete() {
+    func testWeekTableIsComplete() throws {
         XCTAssertEqual(WeekInfo.all.map(\.week), Array(WeekInfo.first...WeekInfo.last))
-        // Länge und Gewicht wachsen nie rückwärts.
-        for (a, b) in zip(WeekInfo.all, WeekInfo.all.dropFirst()) {
-            XCTAssertLessThanOrEqual(a.lengthCm, b.lengthCm, "Woche \(b.week)")
-            XCTAssertLessThanOrEqual(a.weightG, b.weightG, "Woche \(b.week)")
+        // Länge und Gewicht wachsen nie rückwärts, auch nicht beim Wechsel der Messart in Woche 14.
+        XCTAssertNil(WeekInfo.info(for: 5).lengthCm, "vor Woche 6 gibt es keine gültige Formel")
+        for (a, b) in zip(WeekInfo.all, WeekInfo.all.dropFirst()) where a.week >= 6 {
+            XCTAssertLessThanOrEqual(try XCTUnwrap(a.lengthCm), try XCTUnwrap(b.lengthCm), "Woche \(b.week)")
+            XCTAssertLessThanOrEqual(a.weightG ?? 0, try XCTUnwrap(b.isByWeight ? b.weightG : 0), "Woche \(b.week)")
         }
         XCTAssertEqual(WeekInfo.info(for: 1).week, 4)
         XCTAssertEqual(WeekInfo.info(for: 50).week, 42)

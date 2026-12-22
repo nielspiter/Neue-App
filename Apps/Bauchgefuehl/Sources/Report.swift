@@ -13,8 +13,14 @@ enum ReportBuilder {
         var appointments: [Appointment]
     }
 
+    static let limit = 40
+
     static func lines(_ input: Input, now: Date = .now) -> [(title: Bool, text: String)] {
         var out: [(title: Bool, text: String)] = []
+        // Gekürztes wird genannt, nie still weggelassen.
+        func more(_ count: Int) {
+            if count > limit { out.append((false, T("report.more", count - limit))) }
+        }
         out.append((true, T("report.title")))
         out.append((false, T("report.created", now.formatted(Date.FormatStyle(date: .long, time: .shortened, locale: AppLanguage.locale)))))
         if let due = input.due {
@@ -26,30 +32,34 @@ enum ReportBuilder {
             let rows = input.values.filter { $0.kind == kind && $0.date >= since }.sorted { $0.date > $1.date }
             guard !rows.isEmpty else { continue }
             out.append((true, kind.title))
-            rows.prefix(20).forEach { out.append((false, "\($0.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   \(MeasureView.text($0))")) }
+            rows.prefix(limit).forEach { out.append((false, "\($0.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   \(MeasureView.text($0))")) }
+            more(rows.count)
         }
         let kicks = input.kicks.filter { $0.end != nil && $0.start >= since }.sorted { $0.start > $1.start }
         if !kicks.isEmpty {
             out.append((true, T("tool.kicks")))
-            kicks.prefix(20).forEach { out.append((false, "\($0.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   " + T("kick.row", $0.count, DurationText.clock($0.duration)))) }
+            kicks.prefix(limit).forEach { out.append((false, "\($0.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   " + T("kick.row", $0.count, DurationText.clock($0.duration)))) }
+            more(kicks.count)
         }
         let wehen = input.contractions.filter { $0.end != nil && $0.start >= since }.sorted { $0.start > $1.start }
         if !wehen.isEmpty {
             out.append((true, T("tool.contractions")))
-            for (i, c) in wehen.prefix(30).enumerated() {
+            for (i, c) in wehen.prefix(limit).enumerated() {
                 var row = "\(c.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))   " + T("ctr.row.duration", DurationText.clock(c.duration ?? 0))
                 if let gap = ContractionMath.interval(wehen, at: i) { row += "   " + T("ctr.row.interval", DurationText.clock(gap)) }
                 out.append((false, row))
             }
+            more(wehen.count)
         }
         let sym = input.symptoms.filter { $0.date >= since }.sorted { $0.date > $1.date }
         if !sym.isEmpty {
             out.append((true, T("tool.symptoms")))
-            sym.prefix(30).forEach { log in
-                var row = log.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: AppLanguage.locale)) + "   " + log.symptoms.map { T("sym.\($0)") }.joined(separator: ", ")
+            sym.prefix(limit).forEach { log in
+                var row = log.date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: AppLanguage.locale)) + "   " + Symptoms.text(log)
                 if !log.note.isEmpty { row += " – " + log.note }
                 out.append((false, row))
             }
+            more(sym.count)
         }
         let upcoming = input.appointments.filter { $0.date >= Calendar.current.startOfDay(for: now) }.sorted { $0.date < $1.date }
         if !upcoming.isEmpty {
@@ -61,11 +71,18 @@ enum ReportBuilder {
         return out
     }
 
+    /// Eigener Unterordner, damit sich alle geteilten Berichte auf einmal löschen lassen.
+    static var folder: URL { FileManager.default.temporaryDirectory.appendingPathComponent("report", isDirectory: true) }
+
+    /// Beim Start der App und bei „Alles löschen“.
+    static func cleanUp() { try? FileManager.default.removeItem(at: folder) }
+
     /// Schreibt das PDF in den temporären Ordner und gibt den Pfad zurück.
     static func pdf(_ input: Input) -> URL? {
         let page = CGRect(x: 0, y: 0, width: 595, height: 842)
         let renderer = UIGraphicsPDFRenderer(bounds: page)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(T("report.file") + ".pdf")
+        let url = folder.appendingPathComponent(T("report.file") + ".pdf")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let titleFont = UIFont.systemFont(ofSize: 15, weight: .bold)
         let bodyFont = UIFont.systemFont(ofSize: 11)
         do {

@@ -5,13 +5,21 @@ import PhotoCore
 @main
 struct BauchgefuehlApp: App {
     @State private var core: CoreServices
-    @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @State private var badges: BadgeStore
     @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system.rawValue
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        Pregnancy.migrate()
         ScreenshotSupport.prepareDefaults()
+        // Geteilte PDF-Dateien vom letzten Mal wegräumen.
+        ReportBuilder.cleanUp()
+        _core = State(initialValue: Self.services())
+        _badges = State(initialValue: BadgeStore(badges: AppRecipe.badges))
+    }
+
+    @MainActor private static func services() -> CoreServices {
+        let demo = Bundle.main.url(forResource: "DemoCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
     }
 
     var body: some Scene {
@@ -19,15 +27,21 @@ struct BauchgefuehlApp: App {
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
-                onAnswers: { Pregnancy.store(answers: $0) },
-                // Einstieg wie Leitbild: nach dem Fragebogen direkt „Heute“.
-                plan: { _, next in Color.clear.onAppear(perform: next) },
+                onAnswers: { _ in },
+                plan: { _, next in DueDateSetupPage(onDone: next) },
                 main: { RootView() }
             )
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
-            .followsAppLanguage(language)
+            .environment(\.locale, AppLanguage.locale)
+            // Sprachwechsel wirkt sofort: Die Dienste entstehen neu, weil der Kern seine Texte beim Anlegen bekommt.
+            .id(ObjectIdentifier(core))
+            .onChange(of: language) { _, _ in
+                core = Self.services()
+                badges = BadgeStore(badges: AppRecipe.badges)
+                Task { await SupplementLog.refreshText() }
+            }
         }
         .modelContainer(for: [FoodCheck.self, CaffeineEntry.self, KickSession.self, Contraction.self, HealthValue.self,
                               SymptomLog.self, Appointment.self, ListItem.self, BumpPhoto.self])

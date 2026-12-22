@@ -1,32 +1,42 @@
 import SwiftUI
 import PhotoCore
 
-/// Reiter „Woche“: Zeitleiste 4–42 oben, darunter die gewählte Woche (Baby, Du, Tipp, Meilenstein). Blätterbar.
+/// Reiter „Woche“: Leiste 4–42 oben, darunter die gewählte Woche mit der Frucht. Beim Wischen wächst sie stufenlos mit.
 struct WeekView: View {
-    @Environment(\.theme) private var theme
-    @AppStorage(Pregnancy.dueKey) private var dueRaw: Double = 0
+    @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
     @State private var selected: Int?
+    @State private var editsDue = false
 
-    private var current: Int {
-        dueRaw > 0 ? Pregnancy.progress(due: Date(timeIntervalSince1970: dueRaw)).week : 12
-    }
+    private var current: Int? { CalendarDay.date(dueDay).map { Pregnancy.progress(due: $0).week } }
+    /// Ohne Termin beginnt die Leiste vorn; keine Woche gilt dann als „jetzt“.
+    private var shown: Int { selected ?? min(max(current ?? WeekInfo.first, WeekInfo.first), WeekInfo.last) }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 timeline
-                TabView(selection: Binding(get: { selected ?? max(current, WeekInfo.first) }, set: { selected = $0 })) {
-                    ForEach(WeekInfo.all) { info in
-                        ScrollView { WeekPage(info: info, isCurrent: info.week == current).padding(20).padding(.bottom, 90) }
+                GeometryReader { outer in
+                    TabView(selection: Binding(get: { shown }, set: { selected = $0 })) {
+                        ForEach(WeekInfo.all) { info in
+                            ScrollView {
+                                WeekPage(info: info, isCurrent: info.week == current, pageWidth: outer.size.width,
+                                         originX: outer.frame(in: .global).minX, onAddDue: current == nil ? { editsDue = true } : nil)
+                                    .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 32)
+                            }
+                            .scrollIndicators(.hidden)
                             .tag(info.week)
+                        }
                     }
+                    .tabViewStyle(.page(indexDisplayMode: .never))
                 }
-                .tabViewStyle(.page(indexDisplayMode: .never))
             }
             .background(Pass.background.ignoresSafeArea())
+            .toolbarBackground(Pass.background, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .navigationTitle(T("tab.week"))
             .navigationBarTitleDisplayMode(.inline)
         }
+        .sheet(isPresented: $editsDue) { DueDateSheet() }
     }
 
     private var timeline: some View {
@@ -34,134 +44,98 @@ struct WeekView: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 0) {
                     ForEach(WeekInfo.first...WeekInfo.last, id: \.self) { week in
-                        let isSel = week == (selected ?? max(current, WeekInfo.first))
-                        Button { withAnimation { selected = week } } label: {
-                            VStack(spacing: 3) {
-                                Text("\(week)").font(isSel ? Pass.head(18, relativeTo: .headline) : Pass.body(15, bold: true))
-                                Rectangle()
-                                    .fill(WeekInfo.milestone(for: week) != nil ? Pass.stamp : (week == current ? Pass.ink : .clear))
-                                    .frame(width: 14, height: 3)
-                            }
-                            .frame(width: isSel ? 52 : 40, height: 46)
-                            .foregroundStyle(isSel ? Color.white : (week <= current ? Pass.ink : Pass.mute))
-                            .background(isSel ? Pass.stamp : Color.clear, in: Capsule())
+                        let isSelected = week == shown
+                        Button { withAnimation(.snappy) { selected = week } } label: {
+                            Text("\(week)")
+                                .font(.system(size: 17, weight: isSelected || week == current ? .semibold : .regular))
+                                .monospacedDigit()
+                                .foregroundStyle(isSelected ? Color.white : (week == current ? Pass.stamp : Pass.mute))
+                                .frame(width: 44, height: 44)
+                                .background {
+                                    if isSelected { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Pass.fill) }
+                                }
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .id(week)
-                        .accessibilityLabel(T("week.a11y", week))
-                        .accessibilityAddTraits(isSel ? .isSelected : [])
+                        .accessibilityLabel(T("week.title", week))
+                        .accessibilityAddTraits(isSelected ? .isSelected : [])
                     }
                 }
                 .padding(.horizontal, 12)
             }
-            .overlay(alignment: .bottom) { PassRule() }
             .scrollIndicators(.hidden)
-            .onAppear { proxy.scrollTo(max(current, WeekInfo.first), anchor: .center) }
+            .frame(height: 52)
+            .background(Pass.background)
+            .clipped()
+            .onAppear { proxy.scrollTo(shown, anchor: .center) }
             .onChange(of: selected) { _, week in
-                if let week { withAnimation { proxy.scrollTo(week, anchor: .center) } }
+                if let week { withAnimation(.snappy) { proxy.scrollTo(week, anchor: .center) } }
+            }
+            .onChange(of: dueDay) { _, _ in
+                selected = nil
+                proxy.scrollTo(shown, anchor: .center)
             }
         }
     }
 }
 
-/// Eine Wochenseite (auch auf „Heute“ in Kurzform).
+/// Eine Wochenseite.
 struct WeekPage: View {
-    @Environment(\.theme) private var theme
     let info: WeekInfo
     var isCurrent = false
-    @State private var part = 0
+    var pageWidth: CGFloat = 0
+    var originX: CGFloat = 0
+    var onAddDue: (() -> Void)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center) {
-                PassCaption(T("week.title", info.week) + " · " + T("home.trimester.short", Pregnancy.trimester(week: info.week)))
-                Spacer()
-                if isCurrent { PassStamp(T("week.now")) }
-            }
-            Text(info.size.isEmpty ? T("week.title", info.week) : T("week.headline", info.size))
-                .font(Pass.head(34, relativeTo: .largeTitle))
-                .foregroundStyle(Pass.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 22) {
-                partTab(T("week.baby"), 0)
-                partTab(T("week.you"), 1)
-                partTab(T("week.tip"), 2)
-            }
-            .accessibilityElement(children: .contain)
-            PassRule(strong: false).padding(.top, -10)
-            Text(part == 0 ? info.baby : (part == 1 ? info.you : info.tip))
-                .font(Pass.body(16))
-                .lineSpacing(4)
-                .foregroundStyle(Pass.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(spacing: 0) {
-                PassRule()
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        PassCaption(T("size.like"))
-                        Text(info.size).font(Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
-                    }
-                    Spacer(minLength: 12)
-                    Text(info.measures).font(Pass.head(18, relativeTo: .headline)).foregroundStyle(Pass.ink).multilineTextAlignment(.trailing)
-                }
-                .padding(.vertical, 10)
-                PassRule(strong: false)
-            }
-            if let milestone = WeekInfo.milestone(for: info.week) {
-                NavigationLink { CarePlanView() } label: {
-                    HStack(alignment: .top, spacing: 10) {
-                        Rectangle().fill(Pass.stamp).frame(width: 4)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(milestone).font(Pass.body(15, bold: true)).foregroundStyle(Pass.ink)
-                            Text(T("tool.care")).font(Pass.body(13, relativeTo: .footnote)).foregroundStyle(Pass.mute)
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Pass.rule)
-                    }
+        VStack(alignment: .leading, spacing: 20) {
+            fruit
+            VStack(alignment: .leading, spacing: 4) {
+                PassCaption(T("week.title", info.week) + " · " + T("home.trimester.short", Pregnancy.trimester(week: info.week))
+                            + (isCurrent ? " · " + T("week.now") : ""))
+                Text(info.headline).font(Pass.head(28, relativeTo: .title)).foregroundStyle(Pass.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                }
-                .buttonStyle(.plain)
+                    .accessibilityAddTraits(.isHeader)
+                Text(info.measures).font(Pass.body(16)).foregroundStyle(Pass.mute)
             }
-            Text(T("week.source")).font(Pass.body(12, relativeTo: .caption)).foregroundStyle(Pass.mute)
+            if let onAddDue {
+                Button(T("home.nodue.button"), action: onAddDue).buttonStyle(PassLinkStyle())
+            }
+            part(T("week.baby"), info.baby)
+            part(T("week.you"), info.you)
+            part(T("week.tip"), info.tip)
+            if let step = WeekInfo.milestone(for: info.week) {
+                PassGroup {
+                    NavigationLink { CarePlanView() } label: { PassRow(symbol: "list.bullet.rectangle", title: step.title, value: step.range) }
+                        .buttonStyle(.plain)
+                }
+            }
+            Text(T("week.source")).font(Pass.caption).foregroundStyle(Pass.mute)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func partTab(_ title: String, _ tag: Int) -> some View {
-        Button { part = tag } label: {
-            Text(title)
-                .font(Pass.body(15, bold: true))
-                .foregroundStyle(part == tag ? Pass.ink : Pass.mute)
-                .padding(.bottom, 6)
-                .overlay(alignment: .bottom) { Rectangle().fill(part == tag ? Pass.stamp : .clear).frame(height: 3) }
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(part == tag ? .isSelected : [])
-    }
-}
-
-/// Größenvergleich: eigener Kreis, der mit der Woche wächst (keine Obst-Bilder des Leitbilds).
-struct SizeCard: View {
-    @Environment(\.theme) private var theme
-    let info: WeekInfo
-
-    var body: some View {
-        Card {
-            HStack(spacing: 16) {
-                ZStack {
-                    Circle().fill(theme.accentSecondary.opacity(0.18)).frame(width: 84, height: 84)
-                    Circle().fill(theme.gradient)
-                        .frame(width: 18 + 60 * CGFloat(info.week - WeekInfo.first) / CGFloat(WeekInfo.last - WeekInfo.first),
-                               height: 18 + 60 * CGFloat(info.week - WeekInfo.first) / CGFloat(WeekInfo.last - WeekInfo.first))
-                }
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("size.like")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    Text(info.size).font(theme.heading(.title3))
-                    Text(info.measures).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
+    /// Größe aus der Lage der Seite: Halb zwischen Woche 23 und 24 gewischt, ist die Frucht 23,5 Wochen groß.
+    private var fruit: some View {
+        GeometryReader { proxy in
+            let offset = pageWidth > 0 ? (proxy.frame(in: .global).midX - originX - pageWidth / 2) / pageWidth : 0
+            let side = 240 * FruitDrawing.growth(week: Double(info.week) - Double(min(max(offset, -1), 1)))
+            HStack(alignment: .bottom, spacing: 18) {
+                FruitDrawing(key: info.sizeKey).frame(width: side, height: side)
+                MeasureLine(text: info.lengthText).frame(height: side)
             }
+            .frame(width: proxy.size.width, height: 240, alignment: .center)
         }
-        .accessibilityElement(children: .combine)
+        .frame(height: 240)
+        .accessibilityHidden(true)
+    }
+
+    private func part(_ title: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(Pass.head(17, relativeTo: .headline)).foregroundStyle(Pass.ink).accessibilityAddTraits(.isHeader)
+            Text(text).font(Pass.body(17)).lineSpacing(3).foregroundStyle(Pass.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }

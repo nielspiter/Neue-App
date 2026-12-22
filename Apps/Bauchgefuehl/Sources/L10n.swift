@@ -54,6 +54,19 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 }
 
+/// Texte des Kerns in einer bestimmten Sprache. Der Kern richtet sich sonst nach der Sprache des iPhones; stellt man die App
+/// im Profil um, blieben Bezahlseite, Zustimmung und Einstellungen in der alten Sprache stehen.
+enum CoreStrings {
+    /// Leer bei „Wie das iPhone“ oder wenn das Paket nicht gefunden wird: Dann gilt der Kern selbst.
+    static func table(language: String) -> [String: String] {
+        guard !language.isEmpty,
+              let core = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle").flatMap(Bundle.init(url:)),
+              let file = core.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language),
+              let table = NSDictionary(contentsOf: file) as? [String: String] else { return [:] }
+        return table
+    }
+}
+
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
 func T(_ key: String) -> String {
     AppLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)
@@ -61,13 +74,6 @@ func T(_ key: String) -> String {
 
 func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: AppLanguage.bundle.localizedString(forKey: key, value: nil, table: nil), locale: AppLanguage.locale, arguments: args)
-}
-
-extension View {
-    /// Zeichnet alles neu, sobald die Sprache wechselt, und stellt Zahlen und Datum auf die gewählte Sprache.
-    func followsAppLanguage(_ raw: String) -> some View {
-        self.id(raw).environment(\.locale, AppLanguage.locale)
-    }
 }
 
 extension Double {

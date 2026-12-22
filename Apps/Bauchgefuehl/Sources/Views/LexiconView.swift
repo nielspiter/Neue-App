@@ -3,7 +3,6 @@ import PhotoCore
 
 /// Lebensmittel-Liste zum Nachschlagen: Suche, Bereiche, Ampel mit kurzer Begründung. Immer frei, ohne Internet.
 struct LexiconView: View {
-    @Environment(\.theme) private var theme
     @State private var query = ""
     @State private var category: LexiconEntry.Category?
 
@@ -16,7 +15,7 @@ struct LexiconView: View {
             List {
                 if Lexicon.isExpired() {
                     Label(T("lexicon.expired"), systemImage: "calendar.badge.exclamationmark")
-                        .font(theme.font(.footnote, weight: .semibold))
+                        .font(Pass.body(15, bold: true))
                         .foregroundStyle(Verdict.caution.color)
                 }
                 Section {
@@ -27,24 +26,15 @@ struct LexiconView: View {
                 Section {
                     ForEach(results) { entry in
                         HStack(alignment: .top, spacing: 12) {
-                            VerdictDot(verdict: entry.verdict, size: 28)
+                            VerdictDot(verdict: entry.verdict, size: 18)
                             VStack(alignment: .leading, spacing: 4) {
-                                HStack {
-                                    Text(entry.name).font(theme.font(.body, weight: .semibold))
-                                    Spacer(minLength: 6)
-                                    VerdictTag(verdict: entry.verdict)
-                                }
-                                Text(entry.detail)
-                                    .font(theme.font(.subheadline))
-                                    .foregroundStyle(.secondary)
+                                Text(entry.name).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
+                                Text(entry.detail).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink)
                                 if let question = entry.question {
                                     Text(T("lexicon.depends") + " " + question)
-                                        .font(theme.font(.footnote, weight: .medium))
-                                        .foregroundStyle(entry.verdict.color)
+                                        .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(entry.verdict.color)
                                 }
-                                Text(entry.sourceText)
-                                    .font(theme.font(.caption2))
-                                    .foregroundStyle(.tertiary)
+                                Text(entry.sourceText).font(Pass.caption).foregroundStyle(Pass.mute)
                             }
                         }
                         .padding(.vertical, 4)
@@ -52,8 +42,8 @@ struct LexiconView: View {
                     }
                     if results.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(T("lexicon.none")).font(theme.font(.subheadline))
-                            Button(T("lexicon.scan"), action: onScan).buttonStyle(.primary)
+                            Text(T("lexicon.none")).font(Pass.body(16))
+                            Button(T("lexicon.scan"), action: onScan).buttonStyle(PassButtonStyle(height: 50))
                         }
                         .padding(.vertical, 6)
                     }
@@ -66,9 +56,9 @@ struct LexiconView: View {
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
-            .screenBackground()
-            .navigationTitle(T("tab.lexicon"))
+            .passBackground()
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(T("tool.lexicon"))
             .searchable(text: $query, prompt: T("lexicon.search"))
         }
     }
@@ -76,9 +66,9 @@ struct LexiconView: View {
     private var categoryPicker: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                chip(nil, title: T("lexicon.all"), symbol: "square.grid.2x2.fill")
+                chip(nil, title: T("lexicon.all"))
                 ForEach(LexiconEntry.Category.allCases) { item in
-                    chip(item, title: T("cat.\(item.rawValue)"), symbol: item.symbol)
+                    chip(item, title: T("cat.\(item.rawValue)"))
                 }
             }
             .padding(.horizontal, 16)
@@ -86,18 +76,17 @@ struct LexiconView: View {
         .scrollIndicators(.hidden)
     }
 
-    private func chip(_ value: LexiconEntry.Category?, title: String, symbol: String) -> some View {
+    private func chip(_ value: LexiconEntry.Category?, title: String) -> some View {
         let selected = category == value
         return Button {
             withAnimation(.snappy) { category = value }
         } label: {
-            Label(title, systemImage: symbol)
-                .font(theme.font(.subheadline, weight: .semibold))
+            Text(title)
+                .font(Pass.body(15, bold: true, relativeTo: .subheadline))
                 .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .foregroundStyle(selected ? theme.onAccent : .primary)
-                .background(selected ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.cardBackground), in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.secondary.opacity(selected ? 0 : 0.25)))
+                .frame(minHeight: 44)
+                .foregroundStyle(selected ? Color.white : Pass.ink)
+                .background(selected ? Pass.fill : Pass.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
