@@ -462,8 +462,15 @@ struct PriceStairs: View {
         }
     }
 
+    /// Drei Tage mit Abstand zum Rand, damit keine Beschriftung abgeschnitten wird.
+    private var dayMarks: [Date] {
+        guard let a = points.first?.date, let b = points.last?.date, b > a else { return [] }
+        let span = b.timeIntervalSince(a)
+        return [0.12, 0.5, 0.86].map { a.addingTimeInterval(span * $0) }
+    }
+
     @AxisContentBuilder private var xAxis: some AxisContent {
-        AxisMarks(values: .automatic(desiredCount: 3)) { _ in
+        AxisMarks(values: dayMarks) { _ in
             AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(AppLang.locale))
         }
     }
