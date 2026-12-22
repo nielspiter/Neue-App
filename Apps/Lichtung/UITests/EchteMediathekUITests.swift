@@ -1,3 +1,4 @@
+import Vision
 import XCTest
 
 /// Läuft mit echten Bildern in der Fotos-Mediathek des Simulators: Zugriff, Durchsicht, Video abspielen, Abbruch und
@@ -16,19 +17,43 @@ final class EchteMediathekUITests: XCTestCase {
         return app
     }
 
-    /// Tippt in einer Systemabfrage auf den ersten passenden Knopf.
+    /// Tippt in einer Systemabfrage auf den ersten passenden Knopf. Findet die Bedienhilfen-Abfrage ihn nicht (iOS 26 zeigt manche
+    /// Abfragen in einem eigenen Prozess), wird der Knopf auf dem Bildschirm gelesen und an seiner Stelle getippt.
     private func answer(_ labels: [String], in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let match = NSPredicate(format: "label IN %@", labels)
-        let end = Date().addingTimeInterval(20)
+        let end = Date().addingTimeInterval(30)
+        var seen: [String] = []
         while Date() < end {
-            for host in [springboard, app] {
-                let button = host.buttons.matching(match).firstMatch
-                if button.exists, button.isHittable { button.tap(); return }
+            sleep(1)
+            let button = springboard.buttons.matching(match).firstMatch
+            if button.exists, button.isHittable { button.tap(); return }
+            let words = read()
+            seen = words.map(\.text)
+            if let hit = words.first(where: { word in labels.contains { plain($0) == plain(word.text) } }) {
+                springboard.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: hit.center.x, dy: hit.center.y)).tap()
+                return
             }
-            usleep(300_000)
         }
-        let seen = springboard.buttons.allElementsBoundByIndex.prefix(20).map(\.label)
-        XCTFail("Systemabfrage nicht gefunden: \(labels), Knöpfe: \(seen)", file: file, line: line)
+        XCTFail("Systemabfrage nicht gefunden: \(labels). Auf dem Bildschirm: \(seen.joined(separator: " | "))", file: file, line: line)
+    }
+
+    private func plain(_ s: String) -> String {
+        s.replacingOccurrences(of: "’", with: "'").lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Text auf dem Bildschirm mit Mittelpunkt in Punkten.
+    private func read() -> [(text: String, center: CGPoint)] {
+        let image = XCUIScreen.main.screenshot().image
+        guard let cg = image.cgImage else { return [] }
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.recognitionLanguages = ["en-US", "de-DE"]
+        try? VNImageRequestHandler(cgImage: cg, options: [:]).perform([request])
+        return (request.results ?? []).compactMap { found in
+            guard let text = found.topCandidates(1).first?.string else { return nil }
+            let box = found.boundingBox
+            return (text, CGPoint(x: box.midX * image.size.width, y: (1 - box.midY) * image.size.height))
+        }
     }
 
     private func label(_ id: String, _ app: XCUIApplication) -> String { app.staticTexts[id].label }
@@ -36,7 +61,7 @@ final class EchteMediathekUITests: XCTestCase {
     private func wait(_ what: String, timeout: TimeInterval, _ condition: () -> Bool) {
         let end = Date().addingTimeInterval(timeout)
         while Date() < end { if condition() { return }; usleep(400_000) }
-        XCTFail(what)
+        XCTFail(what + ". Auf dem Bildschirm: " + read().map(\.text).joined(separator: " | "))
     }
 
     private func photo(_ name: String) {

@@ -101,12 +101,7 @@ final class LibraryStore {
         case .limited: access = .limited
         default: access = .denied
         }
-        if hasAccess {
-            #if DEBUG
-            await UITestSupport.seedIfAsked()
-            #endif
-            await scan()
-        }
+        if hasAccess { await scan() }
     }
 
     /// Beim Start und bei jeder Rückkehr in die App: Zugriff prüfen, abgleichen, bei neuen Bildern neu durchsehen.
@@ -129,6 +124,9 @@ final class LibraryStore {
         isScanning = true
         progress = 0
         needsScan = false
+        #if DEBUG
+        await UITestSupport.seedIfAsked()
+        #endif
         startObserving()
         let now = Date.now
         let update: @Sendable (Double) -> Void = { [weak self] value in

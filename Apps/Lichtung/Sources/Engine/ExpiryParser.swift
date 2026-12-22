@@ -276,12 +276,10 @@ enum ExpiryParser {
     private static let untilBefore = compile(#"(?<!\p{L})(?:bis|bis zum|until|till|through|jusqu'au|hasta|hasta el|fino al|até|até a|tot|tot en met|do dnia)\s*:?\s*$"#)
     private static let validText = regex(validUntilWords)
 
-    /// Das nächstgelegene Wort in dieser und der vorigen Zeile (höchstens 60 Zeichen) entscheidet, notfalls das direkt danach.
+    /// Das nächstgelegene Wort davor (höchstens 60 Zeichen, auch über Zeilen hinweg) entscheidet, notfalls das direkt danach.
     private static func role(_ ns: NSString, _ range: NSRange) -> DateRole {
         let from = max(0, range.location - 60)
-        var before = ns.substring(with: NSRange(location: from, length: range.location - from))
-        let lines = before.components(separatedBy: "\n")
-        if lines.count > 2 { before = lines.suffix(2).joined(separator: "\n") }
+        let before = ns.substring(with: NSRange(location: from, length: range.location - from))
         let b = before as NSString
         let bWhole = NSRange(location: 0, length: b.length)
         let end = range.location + range.length

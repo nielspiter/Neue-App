@@ -3,6 +3,18 @@
 Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/speicher-leitbild` (von hebc7k) · Koordination auf `cznay1`
 (koordination/projektseite/projekte/speicher.json, entscheidungen/speicher.md, HUERDEN.md).
 
+## Stand 22.12.2026 (Zugang 2, Umsetzung der Prüfung) – ZUERST LESEN
+- Umgesetzt: P1–P8 und D1–D6 aus `koordination/pruefung-apps/Lichtung.md` und `design/Lichtung.md` (cznay1). Lauf-Nummern: `git log`.
+- **Löschen** geht nur über `LibraryStore.delete`: Gratis-Grenze → `DeletionGuard.check` (bleibendes Bild noch da? kein neuer Favorit?) →
+  iOS-Rückfrage → `PhotoLibraryServing.delete` gibt zurück, was wirklich weg ist. Bilanz und Zähler nur daraus. Nie an dieser Stelle vorbei löschen.
+- **Mediathek-Abgleich:** Beobachter + `refresh()` bei jeder Rückkehr. `sync` nimmt Gelöschtes und neue Favoriten heraus; neue Bilder → neue Durchsicht.
+- **Ablauf-Erkennung:** nur ein Datum neben Flug-/Einlass-/„gültig bis“-Wort ist „sicher“. Neue Wörter in `ExpiryParser` immer mit Beispiel in
+  `Tests/ExpirySafetyTests.swift`, danach `ReadingCache.version` erhöhen.
+- **UI-Test mit echten Bildern:** `UITests/EchteMediathekUITests.swift` legt Bilder in der Simulator-Mediathek an (`Engine/UITestSupport.swift`, nur DEBUG).
+- Bewusst anders als im Designbericht: Die Summe heißt „Gelöscht“, nicht „Frei“ (Entscheidung 15.12.: Dateigröße ist nicht freier Speicher, 30 Tage „Zuletzt gelöscht“).
+- Am Gerät ungeprüft: Mediathek mit „iPhone-Speicher optimieren“, sehr große Mediathek (Dauer), Schwellen für Serien und Augen an echten Fotos,
+  20 echte fremde Screenshots.
+
 ## Stand 14.12.2026 21:20 Wien (Teil 1)
 - Entwürfe v1: Apps/Lichtung/entwuerfe/ (lichtung-entwuerfe.json, auswahl.html, bilder/, bewertung.md, werkzeug/build.py+render.js zum Neu-Erzeugen).
   Zweitbewertung blind fertig (Mittel in bewertung.md). Platz 1: Stil Kontaktbogen; Start = V5 + MB-Maßstab aus V2, Ich = V5, sonst V2.

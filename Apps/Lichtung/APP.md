@@ -17,8 +17,8 @@ den aggressiven „Cleaner“-Apps mit Wochenabo misstrauen.
 | Gratis | Durchsicht und Megabyte-Anzeige unbegrenzt; Löschen bis 150 Bilder/Monat gratis (Annahme) |
 | Bereiche | siehe `SOLL.md` |
 
-| Aufbau | Grundstil „Saldo Karten“ (Azur #1D7CF2, Entwürfe Fassung 2); je Bildschirm Platz 1 laut `entwuerfe/abstimmung.md` und `BEGRUENDUNG.md`. Kern: `Theme.premium`, Leiste `.dock` mit „Durchgang“ in der Mitte, Bezahlseite `.calm`, Profil `.list` |
-| Datenblatt | Nichts wird übertragen. Fotozugriff (voll oder begrenzt). Auf dem iPhone: Bilanz je Monat, Gratis-Zähler, Sprache, Erinnerung |
+| Aufbau | Grundstil „Saldo Karten“ (Azur #1677F2, Entwürfe Fassung 2); je Bildschirm Platz 1 laut `entwuerfe/abstimmung.md` und `BEGRUENDUNG.md`. Kern: `Theme.premium`, Leiste `.dock` mit „Durchgang“ in der Mitte, Bezahlseite `.calm`, Profil `.list` |
+| Datenblatt | Nichts wird übertragen. Fotozugriff (voll oder begrenzt). Auf dem iPhone: Bilanz je Monat, Gratis-Zähler, Sprache, Erinnerung, Merkliste „behalten“, gelesene Screenshots (Art, Datum, erste Zeile; Zwischenspeicher, nicht im Backup). „Groß ansehen“ lädt ein Original, das nur in iCloud liegt, auf dieses iPhone |
 
 Stand: 18.12.2026, erster echter Bau grün (34 Tests), Archiv für TestFlight gebaut; Upload wartet auf den App-Eintrag in App Store Connect. Soll-Konzept: `SOLL.md`.
 
@@ -27,7 +27,7 @@ Stand: 18.12.2026, erster echter Bau grün (34 Tests), Archiv für TestFlight ge
    (Lichtung überschreibt die Texte und nennt „Apple“ als Bilderkennung auf dem Gerät).
 2. Eigener Gratis-Zähler: Lichtung zählt Löschungen je Monat (150), nicht Auswertungen. Profil und Bezahlseite sollten einen
    App-eigenen Zähler anzeigen können (jetzt `freeScans: 0` und eigene Zeile im Profil).
-3. Kern-Texte nur DE/EN: Bezahlseite und Profil-Blöcke erscheinen in FR/ES/IT/PT/NL/PL englisch.
+3. (erledigt 22.12.2026: Kern-Texte in 8 Sprachen, Kern-Stand 4e7bac5b8 übernommen)
 4. Schriften Geist / Geist Mono (Entwurf) sind nicht eingebunden; `Style.swift` nutzt Systemschrift + Monospace.
 5. Bezahlseite: Der Erinnerungstext unter den Tarifen wird vom unteren Bereich verdeckt; bei größter Schrift ist das Abzeichen „Günstiger …“
    abgeschnitten (Blindprüfung 18.12.2026, `docs/screenshots/Lichtung-9c-bezahlseite.jpg`, `…-bezahlseite-groesste-schrift.jpg`).
