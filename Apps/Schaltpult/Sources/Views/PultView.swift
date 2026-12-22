@@ -10,7 +10,7 @@ struct PultView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            VStack(spacing: 28) {
                 if store.current == nil {
                     SignalButton(title: T("pult.addFirst"), symbol: "plus") { nav.tab = .devices }
                 } else {
@@ -23,7 +23,16 @@ struct PultView: View {
                 }
                 HStack(alignment: .top, spacing: 14) {
                     VStack(spacing: 10) {
-                        if showDigits { digits } else { dpad.padding(.vertical, 18) }
+                        // Selten gebrauchtes oben, damit das Steuerkreuz tiefer im Daumenbereich liegt.
+                        HStack(spacing: 8) {
+                            PultKey(T("key.source")) { store.press(.source) }
+                            PultKey("123", selected: showDigits) { showDigits.toggle() }
+                            PultKey(height: 52, action: { nav.showKeyboard = true }) {
+                                Image(systemName: "keyboard").font(.system(size: 20, weight: .medium))
+                            }
+                            .accessibilityLabel(T("key.keyboard"))
+                        }
+                        if showDigits { digits } else { dpad.padding(.vertical, 32) }
                         HStack(spacing: 8) {
                             PultKey(T("key.back"), symbol: "arrow.uturn.backward") { store.press(.back) }
                             PultKey(T("key.home"), symbol: "house") { store.press(.home) }
@@ -35,14 +44,6 @@ struct PultView: View {
                         HStack(spacing: 8) {
                             PultKey(T("key.chDown"), symbol: "chevron.down", repeats: true) { store.press(.channelDown) }
                             PultKey(T("key.chUp"), symbol: "chevron.up", repeats: true) { store.press(.channelUp) }
-                        }
-                        HStack(spacing: 8) {
-                            PultKey(T("key.source")) { store.press(.source) }
-                            PultKey("123", selected: showDigits) { showDigits.toggle() }
-                            PultKey(height: 52, action: { nav.showKeyboard = true }) {
-                                Image(systemName: "keyboard").font(.system(size: 20, weight: .medium))
-                            }
-                            .accessibilityLabel(T("key.keyboard"))
                         }
                     }
                     VolumeRail()
