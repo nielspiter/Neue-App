@@ -36,7 +36,7 @@ struct FilesView: View {
                 Rectangle().fill(Palette.line).frame(height: 1)
                 ForEach(list) { c in
                     Button { nav.openCase = c } label: {
-                        LineRow(title: c.title, subtitle: line(c)) {
+                        LineRow(title: c.shortTitle, subtitle: line(c)) {
                             Image(systemName: c.kind.symbol).font(.body).foregroundStyle(Palette.muted)
                         }
                     }
@@ -50,6 +50,7 @@ struct FilesView: View {
         switch c.stage {
         case .paid: return T("files.line.paid", c.paidAmount.money())
         case .rejected: return T("stage.rejected")
+        case .registered: return T("stage.registered")
         default:
             if let d = c.activeDeadline { return T("files.line.deadline", d.shortDay) }
             return T(c.stage == .conciliation ? "stage.conciliation" : (c.kind == .proceeding ? "stage.draft.proceeding" : "stage.draft"))

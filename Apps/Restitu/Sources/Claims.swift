@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 // MARK: - Bordkarte lesen (auf dem iPhone, ohne Server)
 
@@ -179,12 +180,18 @@ struct CheckInput: Equatable {
 struct Proceeding: Codable, Identifiable, Equatable {
     enum Kind: String, Codable, CaseIterable { case data, energy, telecom, finance, travel, consumer }
 
+    /// Übersetzte Texte je Sprache (Deutsch steht in `title`/`affected`).
+    struct Texts: Codable, Equatable {
+        let title: String?
+        let affected: String?
+    }
+
     let id: String
     let kind: Kind
     let title: String
     let plaintiff: String
     let defendant: String
-    /// Wer betroffen sein kann (ein Satz, Deutsch; in der App mit Hinweis auf die Quelle).
+    /// Wer betroffen sein kann (ein Satz, Deutsch; Übersetzungen in `i18n`).
     let affected: String
     let court: String?
     let source: URL
@@ -198,24 +205,94 @@ struct Proceeding: Codable, Identifiable, Equatable {
     let registration: Registration?
     /// Datum, an dem die Angaben zuletzt mit der Quelle verglichen wurden (JJJJ-MM-TT).
     let asOf: String?
+    /// Seit wann die Anmeldung laut Quelle offen ist (JJJJ-MM-TT), falls bekannt.
+    let openSince: String?
+    /// Verbandsklageregister (Bundesamt für Justiz), in dem man sich anmeldet.
+    let register: URL?
+    let i18n: [String: Texts]?
 
     enum Registration: String, Codable { case open, soon, closed, unknown }
 
     var countryCode: String { (country ?? "DE").uppercased() }
     var registrationState: Registration { registration ?? .unknown }
+    var registerLink: URL { register ?? ProceedingCatalog.registerURL }
+
+    /// Titel und Betroffene in der gewählten App-Sprache (sonst Deutsch).
+    func localTitle(_ lang: String = AppLang.current) -> String {
+        lang == "de" ? title : (i18n?[lang]?.title ?? title)
+    }
+
+    func localAffected(_ lang: String = AppLang.current) -> String {
+        lang == "de" ? affected : (i18n?[lang]?.affected ?? affected)
+    }
+}
+
+/// Die Liste der Verfahren als Datei: Stand (`updated`) und Einträge. Ältere Fassung: nur die Liste.
+struct ProceedingSnapshot: Equatable {
+    var updated: Date?
+    var proceedings: [Proceeding]
 }
 
 enum ProceedingCatalog {
     static let registerURL = URL(string: "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html")!
+    /// Öffentliche Datei ohne Nutzerdaten; die App lädt sie nur herunter (GET ohne Zusatzangaben), gesendet wird nichts.
+    static let remoteURL = URL(string: "https://raw.githubusercontent.com/nielspiter/Neue-App/claude/project-thread-hebc7k/Apps/Restitu/Resources/verfahren.json")!
+    /// Ab so vielen Tagen gilt der Stand als alt und wird deutlich gezeigt.
+    static let staleDays = 30
+
+    private struct FileForm: Codable {
+        let updated: String?
+        let proceedings: [Proceeding]
+    }
 
     static func load(bundle: Bundle = .main) -> [Proceeding] {
+        loadSnapshot(bundle: bundle)?.proceedings ?? []
+    }
+
+    static func loadSnapshot(bundle: Bundle = .main) -> ProceedingSnapshot? {
         guard let url = bundle.url(forResource: "verfahren", withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return [] }
-        return decode(data)
+              let data = try? Data(contentsOf: url) else { return nil }
+        return snapshot(data)
     }
 
     static func decode(_ data: Data) -> [Proceeding] {
-        (try? JSONDecoder().decode([Proceeding].self, from: data)) ?? []
+        snapshot(data)?.proceedings ?? []
+    }
+
+    /// Liest beide Formen (Objekt mit `updated` + `proceedings` oder nur die Liste). Leere oder kaputte Dateien: nil.
+    static func snapshot(_ data: Data) -> ProceedingSnapshot? {
+        let decoder = JSONDecoder()
+        if let file = try? decoder.decode(FileForm.self, from: data), !file.proceedings.isEmpty {
+            let updated = file.updated.flatMap(day) ?? file.proceedings.compactMap { $0.asOf.flatMap(day) }.max()
+            return ProceedingSnapshot(updated: updated, proceedings: file.proceedings)
+        }
+        if let list = try? decoder.decode([Proceeding].self, from: data), !list.isEmpty {
+            return ProceedingSnapshot(updated: list.compactMap { $0.asOf.flatMap(day) }.max(), proceedings: list)
+        }
+        return nil
+    }
+
+    /// „2026-12-21“ → Datum (Mittag UTC, damit es in jeder Zeitzone derselbe Tag bleibt).
+    static func day(_ text: String) -> Date? {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "yyyy-MM-dd"
+        return f.date(from: text).map { $0.addingTimeInterval(12 * 3600) }
+    }
+
+    /// Der neuere von zwei Ständen (gleich alt: der erste).
+    static func newer(_ a: ProceedingSnapshot?, _ b: ProceedingSnapshot?) -> ProceedingSnapshot? {
+        guard let a else { return b }
+        guard let b else { return a }
+        return (b.updated ?? .distantPast) > (a.updated ?? .distantPast) ? b : a
+    }
+
+    /// Stand älter als 30 Tage (oder unbekannt)?
+    static func isStale(_ updated: Date?, now: Date = .now) -> Bool {
+        guard let updated else { return true }
+        return now.timeIntervalSince(updated) > Double(staleDays) * 86_400
     }
 
     /// Länder im Katalog, sortiert (für den Land-Filter).
@@ -238,6 +315,144 @@ enum ProceedingCatalog {
             let items = list.filter { $0.kind == k }
             return items.isEmpty ? nil : (k, items)
         }
+    }
+}
+
+/// Hält die Liste der Verfahren: mitgeliefert, zuletzt geladen (Zwischenspeicher auf dem iPhone) oder frisch aus dem Netz –
+/// es gilt der neueste Stand. Ohne Netz bleibt die mitgelieferte bzw. zuletzt geladene Liste.
+@MainActor
+@Observable
+final class CatalogStore {
+    static let shared = CatalogStore()
+
+    private(set) var proceedings: [Proceeding] = []
+    private(set) var updated: Date?
+    private(set) var isLoading = false
+    private var didRefresh = false
+    private let cacheURL: URL?
+
+    init(bundle: Bundle = .main, cacheURL: URL? = CatalogStore.defaultCacheURL) {
+        self.cacheURL = cacheURL
+        let cached = cacheURL.flatMap { try? Data(contentsOf: $0) }.flatMap(ProceedingCatalog.snapshot)
+        if let best = ProceedingCatalog.newer(ProceedingCatalog.loadSnapshot(bundle: bundle), cached) { apply(best) }
+    }
+
+    nonisolated static var defaultCacheURL: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("verfahren.json")
+    }
+
+    var isStale: Bool { ProceedingCatalog.isStale(updated) }
+
+    func proceeding(id: String) -> Proceeding? { proceedings.first { $0.id == id } }
+
+    /// Einmal je App-Start nachladen.
+    func refreshIfNeeded() async {
+        guard !didRefresh else { return }
+        didRefresh = true
+        await refresh()
+    }
+
+    /// Lädt die öffentliche Datei (kein Konto, keine Kennung, keine Cookies). Nur ein neuerer Stand ersetzt den alten.
+    func refresh() async {
+        isLoading = true
+        defer { isLoading = false }
+        let config = URLSessionConfiguration.ephemeral
+        config.httpShouldSetCookies = false
+        config.httpCookieAcceptPolicy = .never
+        config.timeoutIntervalForRequest = 15
+        let session = URLSession(configuration: config)
+        defer { session.finishTasksAndInvalidate() }
+        var request = URLRequest(url: ProceedingCatalog.remoteURL, cachePolicy: .reloadIgnoringLocalCacheData)
+        request.httpMethod = "GET"
+        guard let result = try? await session.data(for: request) else { return }
+        let (data, response) = result
+        guard (response as? HTTPURLResponse)?.statusCode == 200, data.count < 1_000_000,
+              let fresh = ProceedingCatalog.snapshot(data) else { return }
+        let current = ProceedingSnapshot(updated: updated, proceedings: proceedings)
+        guard ProceedingCatalog.newer(current, fresh) == fresh, fresh != current else { return }
+        apply(fresh)
+        if let cacheURL {
+            try? FileManager.default.createDirectory(at: cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? data.write(to: cacheURL, options: .atomic)
+        }
+    }
+
+    private func apply(_ snapshot: ProceedingSnapshot) {
+        proceedings = snapshot.proceedings
+        updated = snapshot.updated
+    }
+}
+
+// MARK: - Anmeldung im Verbandsklageregister
+
+/// Angaben, die man bei der Anmeldung im Register des Bundesamts für Justiz eintippt (§ 46 VDuG): zum Kopieren.
+/// Kein Brief an die Gegenseite, keine Zahlfrist, kein Konto – die Anmeldung geht nur über das Register.
+enum RegistrationFields {
+    static func fields(_ c: CaseFile, _ p: Proceeding?) -> [LetterBuilder.Field] {
+        var out = [
+            LetterBuilder.Field(label: T("reg.f.name"), value: c.passengerName),
+            LetterBuilder.Field(label: T("reg.f.address"), value: c.address),
+            LetterBuilder.Field(label: T("reg.f.customer"), value: c.customerNumber),
+            LetterBuilder.Field(label: T("reg.f.defendant"), value: p?.defendant ?? c.counterparty)
+        ]
+        if let court = p?.court { out.append(LetterBuilder.Field(label: T("reg.f.court"), value: court)) }
+        if let number = p?.caseNumber { out.append(LetterBuilder.Field(label: T("reg.f.casenumber"), value: number)) }
+        out.append(LetterBuilder.Field(label: T("reg.f.subject"), value: p?.localTitle() ?? c.reference))
+        return out
+    }
+
+    /// Alle Angaben als Text zum Kopieren (leere Felder als „noch eintragen“).
+    static func text(_ c: CaseFile, _ p: Proceeding?) -> String {
+        let head = T("letter.subject.proceeding", p?.defendant ?? c.counterparty)
+        return ([head] + lines(fields(c, p))).joined(separator: "\n")
+    }
+
+    /// „Bezeichnung: Wert“ je Feld; leere Felder als „noch eintragen“.
+    static func lines(_ fields: [LetterBuilder.Field]) -> [String] {
+        fields.map { f in
+            let value = f.value.isEmpty ? T("reg.f.empty") : f.value
+            return "\(f.label): \(value)"
+        }
+    }
+
+    /// Satz zum Stand der Anmeldung.
+    static func stepText(_ c: CaseFile) -> String {
+        switch c.stage {
+        case .draft: return T("reg.step.draft")
+        case .registered, .waitingFirst, .waitingSecond, .conciliation:
+            let day = (c.registeredAt ?? c.sentAt ?? c.createdAt).formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
+            return T("reg.step.registered", day)
+        case .paid: return T("case.step.paid", c.paidAmount.money())
+        case .rejected: return T("reg.step.ended")
+        }
+    }
+
+    static func actionTitle(_ a: CaseAction) -> String {
+        switch a {
+        case .letter: return T("case.letter")
+        case .markSent: return T("case.markSent")
+        case .remind: return T("deadlines.remind")
+        case .markReminded: return T("case.markReminded")
+        case .paid: return T("deadlines.paid")
+        case .rejected: return T("case.rejected")
+        case .conciliation: return T("case.conciliation")
+        case .conciliationLink: return T("case.soep")
+        case .openRegister: return T("reg.open")
+        case .markRegistered: return T("reg.markRegistered")
+        case .proceedingEnded: return T("reg.ended")
+        }
+    }
+
+    /// Alles, was der Bildschirm einer Verbandsklage-Akte zeigen kann (für den Test „kein Zahlungstext“).
+    static func screenTexts(_ c: CaseFile, _ p: Proceeding?) -> [String] {
+        var out = fields(c, p).flatMap { [$0.label, $0.value] }
+        out += [text(c, p), stepText(c), LetterBuilder.full(c)]
+        out += CaseFlow.actions(c).map(actionTitle)
+        out += ["reg.title", "reg.hint", "reg.copy", "reg.copied", "reg.copyAll", "reg.unknown", "reg.f.empty", "stage.registered",
+                "stage.draft.proceeding"].map { T($0) }
+        if let p { out += [p.localTitle(), p.localAffected()] }
+        return out
     }
 }
 
@@ -270,6 +485,10 @@ enum LetterBuilder {
     }
 
     static func body(_ c: CaseFile, reminder: Bool = false, now: Date = .now) -> String {
+        // Verbandsklage: kein Brief an die Gegenseite, nur die Angaben für das Register (ohne Frist und Konto).
+        if c.kind == .proceeding {
+            return RegistrationFields.lines(RegistrationFields.fields(c, nil)).joined(separator: "\n")
+        }
         let deadline = Calendar.current.date(byAdding: .day, value: reminder ? Deadlines.secondDays : Deadlines.firstDays, to: now) ?? now
         let dl = deadline.formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
         var lines: [String] = []
@@ -286,7 +505,7 @@ enum LetterBuilder {
             lines.append(T("letter.ground.facts", c.reference.isEmpty ? c.counterparty : c.reference, date))
             lines.append(T("letter.ground.claim", c.claimAmount.money(), T(c.sourceKey.isEmpty ? "src.rail2021" : c.sourceKey)))
         case .proceeding:
-            lines.append(T("letter.proceeding.body", c.counterparty))
+            break
         }
         lines.append(T("letter.deadline", dl))
         lines.append(T("letter.bank"))

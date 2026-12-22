@@ -88,6 +88,11 @@ struct RootView: View {
             let all = (try? context.fetch(FetchDescriptor<CaseFile>())) ?? []
             nav.openCase = all.first { $0.kind == .flight && $0.isOpen }
         }
+        // Nur für automatische Bildschirmfotos (`-shotOpenProceeding YES`): die Verbandsklage-Akte öffnen.
+        if defaults.bool(forKey: "shotOpenProceeding") {
+            let all = (try? context.fetch(FetchDescriptor<CaseFile>())) ?? []
+            nav.openCase = all.first { $0.kind == .proceeding }
+        }
         replan()
     }
 
@@ -123,8 +128,10 @@ enum DemoData {
         fr.amountLow = 400; fr.amountHigh = 400; fr.sourceKey = "src.eu261.art7"
         fr.markSent(day(-199)); fr.markPaid(amount: 400, day(-150))
 
-        let fw = CaseFile(kind: .proceeding, counterparty: "HanseWerk Natur", reference: T("demo.heating"), createdAt: day(-3))
-        fw.proceedingID = "vzbv-hansewerk-fernwaerme"
+        let fwID = "vzbv-hansewerk-fernwaerme"
+        let fw = CaseFile(kind: .proceeding, counterparty: "HanseWerk Natur",
+                          reference: CatalogStore.shared.proceeding(id: fwID)?.localTitle() ?? T("demo.heating"), createdAt: day(-3))
+        fw.proceedingID = fwID
 
         [lh, db, fr, fw].forEach { context.insert($0) }
         try? context.save()

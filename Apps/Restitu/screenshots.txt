@@ -8,6 +8,7 @@
 5-akten -shotStage 2 -seedDemo YES -startTab files
 6-fall -shotStage 2 -seedDemo YES -startTab files -shotOpenCase YES
 6b-brief -shotStage 2 -seedDemo YES -startTab files -shotOpenCase YES -shotLetter YES
+6c-anmeldung -shotStage 2 -seedDemo YES -startTab files -shotOpenProceeding YES
 7-ich -shotStage 2 -seedDemo YES -startTab me
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark

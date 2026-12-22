@@ -18,7 +18,7 @@ struct DeadlinesView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 32) {
                 ScreenHeader(title: T("tab.deadlines"))
                 if let c = lead { leadBlock(c) } else { emptyBlock }
                 if !rest.isEmpty { later }
@@ -39,6 +39,8 @@ struct DeadlinesView: View {
         return VStack(alignment: .leading, spacing: 16) {
             sentence(party: c.counterparty, days: left, amount: c.claimAmount, overdue: overdue)
                 .accessibilityIdentifier("leadSentence")
+            // Restitu-D1: wer am Zug ist, direkt unter dem Satz.
+            BallLine(file: c).padding(.vertical, 4)
             Text(explain(c)).font(Typo.text(16, .regular, .callout)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 4) {
@@ -80,17 +82,26 @@ struct DeadlinesView: View {
         }
     }
 
+    /// Restitu-D4: einspaltig, Name einzeilig (17 pt), Stand darunter (15 pt), nur eine Linie zwischen den Zeilen.
     private var later: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("deadlines.later")).font(Typo.text(14, .medium, .footnote)).foregroundStyle(Palette.muted)
                 .padding(.bottom, 4)
-            Rectangle().fill(Palette.line).frame(height: 1)
-            ForEach(rest) { c in
+            ForEach(Array(rest.enumerated()), id: \.element.uuid) { i, c in
                 Button { nav.openCase = c } label: {
-                    LineRow(title: c.title, subtitle: status(c)) {
-                        Text(c.activeDeadline?.formatted(.dateTime.day().month(.twoDigits).locale(AppLang.locale)) ?? T("deadlines.open.short"))
-                            .font(Typo.value(16, .body)).foregroundStyle(Palette.ink)
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(c.shortTitle).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.ink)
+                                .lineLimit(1).minimumScaleFactor(0.85)
+                            Text(status(c)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                                .lineLimit(1).minimumScaleFactor(0.85)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Palette.muted)
                     }
+                    .padding(.vertical, 12)
+                    .overlay(alignment: .top) { if i > 0 { Rectangle().fill(Palette.line).frame(height: 1) } }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -100,6 +111,7 @@ struct DeadlinesView: View {
     private func status(_ c: CaseFile) -> String {
         switch c.stage {
         case .draft: return T(c.kind == .proceeding ? "stage.draft.proceeding" : "stage.draft")
+        case .registered: return T("stage.registered")
         case .waitingFirst: return T("stage.waitingFirst")
         case .waitingSecond: return T("stage.waitingSecond")
         case .conciliation: return T("stage.conciliation")
@@ -121,7 +133,6 @@ struct DeadlinesView: View {
                 Text(T("deadlines.saved", Commission.saved(on: recovered).money()))
                     .font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
             }
-            if let c = lead { DeadlineThread(file: c, compact: true).padding(.top, 6) }
         }
         .accessibilityElement(children: .combine)
     }

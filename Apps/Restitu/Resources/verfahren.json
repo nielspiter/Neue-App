@@ -1,114 +1,336 @@
-[
- {
-  "id": "vzbv-1und1-preiserhoehung",
-  "kind": "telecom",
-  "country": "DE",
-  "title": "Preiserhöhungen Festnetz-Internet",
-  "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
-  "defendant": "1&1 Telecom GmbH",
-  "affected": "Festnetz-Internet-Kundinnen und -Kunden von 1&1 mit Preiserhöhung 2023 (5 €) oder Herbst 2026 (3 €), auch ehemalige.",
-  "court": null,
-  "caseNumber": null,
-  "registration": "soon",
-  "asOf": "2026-12-17",
-  "source": "https://www.vzbv.de/pressemitteilungen/verbraucherzentrale-startet-sammelklage-gegen-11",
-  "verified": false,
-  "remedy": true
- },
- {
-  "id": "vzbv-neusw-fernwaerme",
-  "kind": "energy",
-  "country": "DE",
-  "title": "Fernwärme-Preise Neubrandenburg",
-  "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
-  "defendant": "Neubrandenburger Stadtwerke GmbH",
-  "affected": "Fernwärme-Kundinnen und -Kunden der Stadtwerke Neubrandenburg mit Preiserhöhungen der letzten Jahre.",
-  "court": "Oberlandesgericht Rostock",
-  "caseNumber": "3 VKl 1/25",
-  "registration": "open",
-  "asOf": "2026-12-17",
-  "source": "https://www.verbraucherzentrale.de/verbandsklagen/sammelklage-gegen-stadtwerke-neubrandenburg-114139",
-  "verified": false,
-  "remedy": true
- },
- {
-  "id": "vzbv-avacon-fernwaerme",
-  "kind": "energy",
-  "country": "DE",
-  "title": "Fernwärme-Preise Avacon",
-  "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
-  "defendant": "Avacon Natur GmbH",
-  "affected": "Fernwärme-Kundinnen und -Kunden mit eigenem Vertrag bei Avacon Natur und Preiserhöhungen.",
-  "court": null,
-  "caseNumber": null,
-  "registration": "open",
-  "asOf": "2026-12-17",
-  "source": "https://www.verbraucherzentrale.de/verfahren/avacon",
-  "verified": false,
-  "remedy": true
- },
- {
-  "id": "vzbv-hansewerk-fernwaerme",
-  "kind": "energy",
-  "country": "DE",
-  "title": "Fernwärme-Preise HanseWerk",
-  "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
-  "defendant": "HanseWerk Natur GmbH",
-  "affected": "Fernwärme-Kundinnen und -Kunden von HanseWerk Natur mit Preiserhöhungen ab 2022.",
-  "court": "Hanseatisches Oberlandesgericht Hamburg",
-  "caseNumber": null,
-  "registration": "unknown",
-  "asOf": "2026-12-17",
-  "source": "https://www.vzbv.de/sammelklagen",
-  "verified": false,
-  "remedy": true
- },
- {
-  "id": "vzbv-debeka-stornoabzug",
-  "kind": "finance",
-  "country": "DE",
-  "title": "Stornoabzug Lebensversicherung",
-  "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
-  "defendant": "Debeka Lebensversicherungsverein a. G.",
-  "affected": "Kundinnen und Kunden der Debeka-Lebensversicherung, denen bei Kündigung ein Stornoabzug berechnet wurde.",
-  "court": "Oberlandesgericht Koblenz",
-  "caseNumber": "2 VKl 1/25",
-  "registration": "unknown",
-  "asOf": "2026-12-17",
-  "source": "https://www.vzbv.de/sammelklagen",
-  "verified": false,
-  "remedy": true
- },
- {
-  "id": "vzbv-meta-datenleck-2021",
-  "kind": "data",
-  "country": "DE",
-  "title": "Datenleck 2021 (Facebook)",
-  "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
-  "defendant": "Meta Platforms Ireland Ltd.",
-  "affected": "Facebook-Nutzerinnen und -Nutzer, deren Telefonnummer 2021 im veröffentlichten Datensatz stand.",
-  "court": "Hanseatisches Oberlandesgericht Hamburg",
-  "caseNumber": null,
-  "registration": "open",
-  "asOf": "2026-12-17",
-  "source": "https://www.verbraucherzentrale.de/node/102433",
-  "verified": false,
-  "remedy": false
- },
- {
-  "id": "vzbv-vodafone-preiserhoehung",
-  "kind": "telecom",
-  "country": "DE",
-  "title": "Preiserhöhung Kabel-Internet 2023",
-  "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
-  "defendant": "Vodafone Deutschland GmbH",
-  "affected": "Vodafone-Kundinnen und -Kunden mit Kabel-Internet und der Preiserhöhung 2023.",
-  "court": "Oberlandesgericht Hamm",
-  "caseNumber": null,
-  "registration": "closed",
-  "asOf": "2026-12-17",
-  "source": "https://www.verbraucherzentrale.de/verfahren/vodafone",
-  "verified": false,
-  "remedy": true
- }
-]
+{
+ "updated": "2026-12-21",
+ "proceedings": [
+  {
+   "id": "vzbv-1und1-preiserhoehung",
+   "kind": "telecom",
+   "country": "DE",
+   "title": "Preiserhöhung 1&1 Internet",
+   "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
+   "defendant": "1&1 Telecom GmbH",
+   "affected": "Festnetz-Internet-Kundinnen und -Kunden von 1&1 mit Preiserhöhung 2023 (5 €) oder Herbst 2026 (3 €), auch ehemalige.",
+   "court": null,
+   "caseNumber": null,
+   "registration": "soon",
+   "asOf": "2026-12-21",
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
+   "source": "https://www.vzbv.de/pressemitteilungen/verbraucherzentrale-startet-sammelklage-gegen-11",
+   "verified": false,
+   "remedy": true,
+   "i18n": {
+    "en": {
+     "title": "1&1 internet price increase",
+     "affected": "1&1 landline internet customers with the 2023 price increase (€5) or the autumn 2026 increase (€3), including former customers."
+    },
+    "fr": {
+     "title": "Hausse de prix internet 1&1",
+     "affected": "Clients internet fixe de 1&1 touchés par la hausse de 2023 (5 €) ou de l’automne 2026 (3 €), anciens clients compris."
+    },
+    "es": {
+     "title": "Subida de precio internet 1&1",
+     "affected": "Clientes de internet fijo de 1&1 con la subida de 2023 (5 €) o de otoño de 2026 (3 €), también antiguos clientes."
+    },
+    "it": {
+     "title": "Aumento prezzi internet 1&1",
+     "affected": "Clienti internet su rete fissa di 1&1 con l’aumento del 2023 (5 €) o dell’autunno 2026 (3 €), anche ex clienti."
+    },
+    "pt": {
+     "title": "Aumento de preço internet 1&1",
+     "affected": "Clientes de internet fixa da 1&1 com o aumento de 2023 (5 €) ou do outono de 2026 (3 €), incluindo antigos clientes."
+    },
+    "nl": {
+     "title": "Prijsverhoging internet 1&1",
+     "affected": "Vaste-internetklanten van 1&1 met de prijsverhoging van 2023 (€ 5) of najaar 2026 (€ 3), ook oud-klanten."
+    },
+    "pl": {
+     "title": "Podwyżka cen internetu 1&1",
+     "affected": "Klienci internetu stacjonarnego 1&1 objęci podwyżką z 2023 r. (5 €) lub z jesieni 2026 r. (3 €), także byli klienci."
+    }
+   }
+  },
+  {
+   "id": "vzbv-neusw-fernwaerme",
+   "kind": "energy",
+   "country": "DE",
+   "title": "Fernwärme Neubrandenburg",
+   "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
+   "defendant": "Neubrandenburger Stadtwerke GmbH",
+   "affected": "Fernwärme-Kundinnen und -Kunden der Stadtwerke Neubrandenburg mit Preiserhöhungen der letzten Jahre.",
+   "court": "Oberlandesgericht Rostock",
+   "caseNumber": "3 VKl 1/25",
+   "registration": "open",
+   "asOf": "2026-12-21",
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
+   "source": "https://www.verbraucherzentrale.de/verbandsklagen/sammelklage-gegen-stadtwerke-neubrandenburg-114139",
+   "verified": false,
+   "remedy": true,
+   "i18n": {
+    "en": {
+     "title": "District heating Neubrandenburg",
+     "affected": "District heating customers of Stadtwerke Neubrandenburg with price increases in recent years."
+    },
+    "fr": {
+     "title": "Chauffage urbain Neubrandenburg",
+     "affected": "Clients du chauffage urbain des Stadtwerke Neubrandenburg ayant subi des hausses de prix ces dernières années."
+    },
+    "es": {
+     "title": "Calefacción urbana Neubrandenburg",
+     "affected": "Clientes de calefacción urbana de Stadtwerke Neubrandenburg con subidas de precio en los últimos años."
+    },
+    "it": {
+     "title": "Teleriscaldamento Neubrandenburg",
+     "affected": "Clienti del teleriscaldamento di Stadtwerke Neubrandenburg con aumenti di prezzo negli ultimi anni."
+    },
+    "pt": {
+     "title": "Aquecimento urbano Neubrandenburg",
+     "affected": "Clientes de aquecimento urbano da Stadtwerke Neubrandenburg com aumentos de preço nos últimos anos."
+    },
+    "nl": {
+     "title": "Stadsverwarming Neubrandenburg",
+     "affected": "Klanten van stadsverwarming van Stadtwerke Neubrandenburg met prijsverhogingen in de afgelopen jaren."
+    },
+    "pl": {
+     "title": "Ciepło systemowe Neubrandenburg",
+     "affected": "Klienci ciepła systemowego Stadtwerke Neubrandenburg z podwyżkami cen w ostatnich latach."
+    }
+   }
+  },
+  {
+   "id": "vzbv-avacon-fernwaerme",
+   "kind": "energy",
+   "country": "DE",
+   "title": "Fernwärme Avacon",
+   "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
+   "defendant": "Avacon Natur GmbH",
+   "affected": "Fernwärme-Kundinnen und -Kunden mit eigenem Vertrag bei Avacon Natur und Preiserhöhungen.",
+   "court": "Oberlandesgericht Celle",
+   "caseNumber": "13 VKl 1/25",
+   "registration": "open",
+   "openSince": "2026-01-09",
+   "asOf": "2026-12-21",
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
+   "source": "https://www.verbraucherzentrale.de/verfahren/avacon",
+   "verified": false,
+   "remedy": true,
+   "i18n": {
+    "en": {
+     "title": "District heating Avacon",
+     "affected": "District heating customers with their own contract with Avacon Natur and price increases."
+    },
+    "fr": {
+     "title": "Chauffage urbain Avacon",
+     "affected": "Clients du chauffage urbain ayant leur propre contrat avec Avacon Natur et des hausses de prix."
+    },
+    "es": {
+     "title": "Calefacción urbana Avacon",
+     "affected": "Clientes de calefacción urbana con contrato propio con Avacon Natur y subidas de precio."
+    },
+    "it": {
+     "title": "Teleriscaldamento Avacon",
+     "affected": "Clienti del teleriscaldamento con contratto proprio con Avacon Natur e aumenti di prezzo."
+    },
+    "pt": {
+     "title": "Aquecimento urbano Avacon",
+     "affected": "Clientes de aquecimento urbano com contrato próprio com a Avacon Natur e aumentos de preço."
+    },
+    "nl": {
+     "title": "Stadsverwarming Avacon",
+     "affected": "Klanten van stadsverwarming met een eigen contract bij Avacon Natur en prijsverhogingen."
+    },
+    "pl": {
+     "title": "Ciepło systemowe Avacon",
+     "affected": "Klienci ciepła systemowego z własną umową z Avacon Natur i podwyżkami cen."
+    }
+   }
+  },
+  {
+   "id": "vzbv-hansewerk-fernwaerme",
+   "kind": "energy",
+   "country": "DE",
+   "title": "Fernwärme HanseWerk",
+   "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
+   "defendant": "HanseWerk Natur GmbH",
+   "affected": "Fernwärme-Kundinnen und -Kunden von HanseWerk Natur mit Preiserhöhungen ab 2022.",
+   "court": "Schleswig-Holsteinisches Oberlandesgericht",
+   "caseNumber": "5 VKl 1/23",
+   "registration": "unknown",
+   "asOf": "2026-12-21",
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
+   "source": "https://www.vzbv.de/sammelklagen",
+   "verified": false,
+   "remedy": false,
+   "i18n": {
+    "en": {
+     "title": "District heating HanseWerk",
+     "affected": "District heating customers of HanseWerk Natur with price increases from 2022."
+    },
+    "fr": {
+     "title": "Chauffage urbain HanseWerk",
+     "affected": "Clients du chauffage urbain de HanseWerk Natur ayant subi des hausses de prix depuis 2022."
+    },
+    "es": {
+     "title": "Calefacción urbana HanseWerk",
+     "affected": "Clientes de calefacción urbana de HanseWerk Natur con subidas de precio desde 2022."
+    },
+    "it": {
+     "title": "Teleriscaldamento HanseWerk",
+     "affected": "Clienti del teleriscaldamento di HanseWerk Natur con aumenti di prezzo dal 2022."
+    },
+    "pt": {
+     "title": "Aquecimento urbano HanseWerk",
+     "affected": "Clientes de aquecimento urbano da HanseWerk Natur com aumentos de preço desde 2022."
+    },
+    "nl": {
+     "title": "Stadsverwarming HanseWerk",
+     "affected": "Klanten van stadsverwarming van HanseWerk Natur met prijsverhogingen vanaf 2022."
+    },
+    "pl": {
+     "title": "Ciepło systemowe HanseWerk",
+     "affected": "Klienci ciepła systemowego HanseWerk Natur z podwyżkami cen od 2022 r."
+    }
+   }
+  },
+  {
+   "id": "vzbv-debeka-stornoabzug",
+   "kind": "finance",
+   "country": "DE",
+   "title": "Stornoabzug Debeka",
+   "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
+   "defendant": "Debeka Lebensversicherungsverein a. G.",
+   "affected": "Kundinnen und Kunden der Debeka-Lebensversicherung, denen bei Kündigung ein Stornoabzug berechnet wurde.",
+   "court": "Oberlandesgericht Koblenz",
+   "caseNumber": "2 VKl 1/25",
+   "registration": "open",
+   "openSince": "2026-01-29",
+   "asOf": "2026-12-21",
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
+   "source": "https://www.vzbv.de/sammelklagen",
+   "verified": false,
+   "remedy": true,
+   "i18n": {
+    "en": {
+     "title": "Debeka cancellation deduction",
+     "affected": "Debeka life insurance customers who were charged a cancellation deduction when they cancelled."
+    },
+    "fr": {
+     "title": "Retenue de résiliation Debeka",
+     "affected": "Clients de l’assurance vie Debeka à qui une retenue a été facturée lors de la résiliation."
+    },
+    "es": {
+     "title": "Descuento por rescisión Debeka",
+     "affected": "Clientes del seguro de vida Debeka a quienes se cobró un descuento al rescindir el contrato."
+    },
+    "it": {
+     "title": "Penale di riscatto Debeka",
+     "affected": "Clienti dell’assicurazione vita Debeka a cui è stata addebitata una penale alla disdetta."
+    },
+    "pt": {
+     "title": "Dedução por resgate Debeka",
+     "affected": "Clientes do seguro de vida Debeka a quem foi cobrada uma dedução ao cancelar o contrato."
+    },
+    "nl": {
+     "title": "Afkoopkorting Debeka",
+     "affected": "Klanten van de Debeka-levensverzekering bij wie bij opzegging een afkoopkorting is ingehouden."
+    },
+    "pl": {
+     "title": "Potrącenie przy wypowiedzeniu Debeka",
+     "affected": "Klienci ubezpieczenia na życie Debeka, którym przy wypowiedzeniu naliczono potrącenie."
+    }
+   }
+  },
+  {
+   "id": "vzbv-meta-datenleck-2021",
+   "kind": "data",
+   "country": "DE",
+   "title": "Datenleck Facebook 2021",
+   "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
+   "defendant": "Meta Platforms Ireland Ltd.",
+   "affected": "Facebook-Nutzerinnen und -Nutzer, deren Telefonnummer 2021 im veröffentlichten Datensatz stand.",
+   "court": "Hanseatisches Oberlandesgericht Hamburg",
+   "caseNumber": "11 VKl 1/24",
+   "registration": "unknown",
+   "asOf": "2026-12-21",
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
+   "source": "https://www.verbraucherzentrale.de/node/102433",
+   "verified": false,
+   "remedy": false,
+   "i18n": {
+    "en": {
+     "title": "Facebook data leak 2021",
+     "affected": "Facebook users whose phone number was in the data set published in 2021."
+    },
+    "fr": {
+     "title": "Fuite de données Facebook 2021",
+     "affected": "Utilisateurs de Facebook dont le numéro de téléphone figurait dans les données publiées en 2021."
+    },
+    "es": {
+     "title": "Filtración de datos Facebook 2021",
+     "affected": "Usuarios de Facebook cuyo número de teléfono figuraba en los datos publicados en 2021."
+    },
+    "it": {
+     "title": "Fuga di dati Facebook 2021",
+     "affected": "Utenti di Facebook il cui numero di telefono era nei dati pubblicati nel 2021."
+    },
+    "pt": {
+     "title": "Fuga de dados Facebook 2021",
+     "affected": "Utilizadores do Facebook cujo número de telefone estava nos dados publicados em 2021."
+    },
+    "nl": {
+     "title": "Datalek Facebook 2021",
+     "affected": "Facebook-gebruikers van wie het telefoonnummer in 2021 in de gepubliceerde gegevens stond."
+    },
+    "pl": {
+     "title": "Wyciek danych Facebook 2021",
+     "affected": "Użytkownicy Facebooka, których numer telefonu znalazł się w danych opublikowanych w 2021 r."
+    }
+   }
+  },
+  {
+   "id": "vzbv-vodafone-preiserhoehung",
+   "kind": "telecom",
+   "country": "DE",
+   "title": "Preiserhöhung Vodafone Kabel",
+   "plaintiff": "Verbraucherzentrale Bundesverband (vzbv)",
+   "defendant": "Vodafone Deutschland GmbH",
+   "affected": "Vodafone-Kundinnen und -Kunden mit Kabel-Internet und der Preiserhöhung 2023.",
+   "court": "Oberlandesgericht Hamm",
+   "caseNumber": "I-12 VKl 1/23",
+   "registration": "unknown",
+   "asOf": "2026-12-21",
+   "register": "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html",
+   "source": "https://www.verbraucherzentrale.de/verfahren/vodafone",
+   "verified": false,
+   "remedy": true,
+   "i18n": {
+    "en": {
+     "title": "Vodafone cable price increase",
+     "affected": "Vodafone cable internet customers with the 2023 price increase."
+    },
+    "fr": {
+     "title": "Hausse de prix Vodafone câble",
+     "affected": "Clients internet par câble de Vodafone touchés par la hausse de prix de 2023."
+    },
+    "es": {
+     "title": "Subida de precio Vodafone cable",
+     "affected": "Clientes de internet por cable de Vodafone con la subida de precio de 2023."
+    },
+    "it": {
+     "title": "Aumento prezzi Vodafone cavo",
+     "affected": "Clienti internet via cavo di Vodafone con l’aumento di prezzo del 2023."
+    },
+    "pt": {
+     "title": "Aumento de preço Vodafone cabo",
+     "affected": "Clientes de internet por cabo da Vodafone com o aumento de preço de 2023."
+    },
+    "nl": {
+     "title": "Prijsverhoging Vodafone kabel",
+     "affected": "Klanten van Vodafone-kabelinternet met de prijsverhoging van 2023."
+    },
+    "pl": {
+     "title": "Podwyżka cen Vodafone kablowy",
+     "affected": "Klienci internetu kablowego Vodafone objęci podwyżką cen z 2023 r."
+    }
+   }
+  }
+ ]
+}

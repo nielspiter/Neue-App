@@ -176,8 +176,185 @@ final class RestituTests: XCTestCase {
         for p in list {
             XCTAssertTrue(p.source.absoluteString.hasPrefix("https://"), p.id)
             XCTAssertNotNil(p.registration, p.id)
-            XCTAssertNotNil(p.asOf, p.id)
+            XCTAssertNotNil(p.asOf.flatMap(ProceedingCatalog.day), p.id)
         }
+    }
+
+    /// Sammelklagen-P2: jeder Eintrag mit Registerlink und Prüfdatum; berichtigte Angaben laut Prüfbericht 21.12.2026.
+    func testBundledCatalogHasRegisterLinkAndCorrections() throws {
+        let list = ProceedingCatalog.load(bundle: Bundle(for: CaseFile.self))
+        for p in list {
+            let link = try XCTUnwrap(p.register, p.id)
+            XCTAssertEqual(link.host, "www.bundesjustizamt.de", p.id)
+            XCTAssertFalse(p.verified, "\(p.id): niemand hat das Register selbst geprüft")
+        }
+        func entry(_ id: String) throws -> Proceeding { try XCTUnwrap(list.first { $0.id == id }, id) }
+        let hanse = try entry("vzbv-hansewerk-fernwaerme")
+        XCTAssertEqual(hanse.court, "Schleswig-Holsteinisches Oberlandesgericht")
+        XCTAssertEqual(hanse.caseNumber, "5 VKl 1/23")
+        XCTAssertFalse(hanse.remedy)
+        let avacon = try entry("vzbv-avacon-fernwaerme")
+        XCTAssertEqual(avacon.court, "Oberlandesgericht Celle")
+        XCTAssertEqual(avacon.caseNumber, "13 VKl 1/25")
+        XCTAssertEqual(avacon.openSince, "2026-01-09")
+        XCTAssertEqual(try entry("vzbv-debeka-stornoabzug").registrationState, .open)
+        XCTAssertEqual(try entry("vzbv-meta-datenleck-2021").caseNumber, "11 VKl 1/24")
+        let vodafone = try entry("vzbv-vodafone-preiserhoehung")
+        XCTAssertNotEqual(vodafone.registrationState, .closed)
+        XCTAssertEqual(vodafone.caseNumber, "I-12 VKl 1/23")
+    }
+
+    /// Sammelklagen-P6: Klagentexte in allen 8 Sprachen.
+    func testBundledCatalogIsTranslated() {
+        let list = ProceedingCatalog.load(bundle: Bundle(for: CaseFile.self))
+        for p in list {
+            for lang in AppLang.codes where lang != "de" {
+                let t = p.i18n?[lang]
+                XCTAssertFalse((t?.title ?? "").isEmpty, "\(p.id) \(lang)")
+                XCTAssertFalse((t?.affected ?? "").isEmpty, "\(p.id) \(lang)")
+                XCTAssertNotEqual(p.localTitle(lang), p.title, "\(p.id) \(lang)")
+            }
+            XCTAssertEqual(p.localTitle("de"), p.title)
+        }
+    }
+
+    /// Sammelklagen-P4: Dateiform mit Stand, ältere Listenform, neuerer Stand gewinnt, „älter als 30 Tage“.
+    func testCatalogSnapshotFreshnessAndNewer() throws {
+        let entry = """
+        {"id":"a","kind":"energy","title":"T","plaintiff":"vzbv","defendant":"X","affected":"…","court":null,
+         "source":"https://www.vzbv.de","verified":false,"remedy":true,"asOf":"2026-11-01"}
+        """
+        let wrapped = try XCTUnwrap(ProceedingCatalog.snapshot(Data("{\"updated\":\"2026-12-21\",\"proceedings\":[\(entry)]}".utf8)))
+        let plain = try XCTUnwrap(ProceedingCatalog.snapshot(Data("[\(entry)]".utf8)))
+        XCTAssertEqual(wrapped.proceedings.count, 1)
+        XCTAssertEqual(wrapped.updated, ProceedingCatalog.day("2026-12-21"))
+        XCTAssertEqual(plain.updated, ProceedingCatalog.day("2026-11-01"))
+        XCTAssertNil(ProceedingCatalog.snapshot(Data("{\"updated\":\"2026-12-21\",\"proceedings\":[]}".utf8)))
+        XCTAssertNil(ProceedingCatalog.snapshot(Data("<html>404</html>".utf8)))
+        XCTAssertEqual(ProceedingCatalog.newer(plain, wrapped), wrapped)
+        XCTAssertEqual(ProceedingCatalog.newer(wrapped, plain), wrapped)
+        XCTAssertEqual(ProceedingCatalog.newer(nil, plain), plain)
+        let updated = try XCTUnwrap(wrapped.updated)
+        XCTAssertFalse(ProceedingCatalog.isStale(updated, now: updated.addingTimeInterval(29 * 86_400)))
+        XCTAssertTrue(ProceedingCatalog.isStale(updated, now: updated.addingTimeInterval(31 * 86_400)))
+        XCTAssertTrue(ProceedingCatalog.isStale(nil))
+        XCTAssertEqual(ProceedingCatalog.remoteURL.host, "raw.githubusercontent.com")
+        XCTAssertNil(ProceedingCatalog.remoteURL.query, "keine Angaben über den Nutzer in der Adresse")
+    }
+
+    func testBundledCatalogHasDate() throws {
+        let snapshot = try XCTUnwrap(ProceedingCatalog.loadSnapshot(bundle: Bundle(for: CaseFile.self)))
+        XCTAssertEqual(snapshot.updated, ProceedingCatalog.day("2026-12-21"))
+    }
+
+    // MARK: Verbandsklage-Akte (Sammelklagen-P1)
+
+    private func proceedingCase() -> (CaseFile, Proceeding?) {
+        let p = ProceedingCatalog.load(bundle: Bundle(for: CaseFile.self)).first { $0.id == "vzbv-hansewerk-fernwaerme" }
+        let c = CaseFile(kind: .proceeding, counterparty: "HanseWerk Natur GmbH", reference: p?.title ?? "Fernwärme HanseWerk")
+        c.proceedingID = "vzbv-hansewerk-fernwaerme"
+        c.passengerName = "Erika Mustermann"
+        c.address = "Musterweg 1, 24103 Kiel"
+        return (c, p)
+    }
+
+    func testRegisteredProceedingHasNoDeadline() {
+        let (c, _) = proceedingCase()
+        XCTAssertEqual(CaseFlow.actions(c).first, .openRegister)
+        XCTAssertTrue(CaseFlow.actions(c).contains(.markRegistered))
+        XCTAssertFalse(CaseFlow.actions(c).contains(.letter))
+        c.markRegistered(date(2026, 12, 1))
+        XCTAssertEqual(c.stage, .registered)
+        XCTAssertNil(c.activeDeadline)
+        XCTAssertTrue(c.isOpen)
+        // Auch der allgemeine Schritt „gesendet“ startet bei einer Verbandsklage keine Zahlfrist.
+        let (d, _) = proceedingCase()
+        d.markSent(date(2026, 12, 1))
+        XCTAssertEqual(d.stage, .registered)
+        XCTAssertNil(d.activeDeadline)
+        XCTAssertNil(d.sentAt)
+        XCTAssertTrue(ReminderPlanner.plans(cases: [c, d], calendar: cal).isEmpty)
+        XCTAssertTrue(Ledger.byDeadline([c, d]).isEmpty)
+    }
+
+    func testRegistrationFieldsCarryRegisterData() {
+        let (c, p) = proceedingCase()
+        let fields = RegistrationFields.fields(c, p)
+        let values = fields.map(\.value)
+        XCTAssertTrue(values.contains("Erika Mustermann"))
+        XCTAssertTrue(values.contains("Musterweg 1, 24103 Kiel"))
+        XCTAssertTrue(values.contains("HanseWerk Natur GmbH"))
+        XCTAssertTrue(values.contains("5 VKl 1/23"))
+        XCTAssertTrue(values.contains("Schleswig-Holsteinisches Oberlandesgericht"))
+        let text = RegistrationFields.text(c, p)
+        XCTAssertTrue(text.contains("5 VKl 1/23"))
+        XCTAssertFalse(text.contains("[IBAN"))
+    }
+
+    /// Kein Text einer Verbandsklage-Akte spricht von Zahlung oder Konto – in allen 8 Sprachen und in jedem Stand.
+    func testProceedingTextsHaveNoPaymentWordsInAllLanguages() {
+        let forbidden: [String: [String]] = [
+            "de": ["zahlen", "konto"], "en": ["pay", "account"], "fr": ["payer", "payez", "compte"],
+            "es": ["pagar", "pague", "cuenta"], "it": ["pagare", "paghi", "conto"], "pt": ["pagar", "pague", "conta"],
+            "nl": ["betalen", "rekening"], "pl": ["zapłać", "zapłac", "konto", "rachunek"]
+        ]
+        let defaults = UserDefaults.standard
+        let previous = defaults.string(forKey: AppLang.key)
+        defer { defaults.set(previous, forKey: AppLang.key) }
+        for lang in AppLang.codes {
+            defaults.set(lang, forKey: AppLang.key)
+            XCTAssertNotEqual(T("reg.open"), "reg.open", "Texte für \(lang) nicht geladen")
+            let (c, p) = proceedingCase()
+            var texts = RegistrationFields.screenTexts(c, p)
+            c.markRegistered(date(2026, 12, 1))
+            texts += RegistrationFields.screenTexts(c, p)
+            c.markRejected(date(2026, 12, 2))
+            texts += RegistrationFields.screenTexts(c, p)
+            XCTAssertGreaterThan(texts.count, 20)
+            for text in texts {
+                for word in forbidden[lang] ?? [] {
+                    XCTAssertFalse(text.lowercased().contains(word), "\(lang): „\(text)“ enthält „\(word)“")
+                }
+            }
+        }
+    }
+
+    // MARK: Abschließen nach Fristende (Sammelklagen-P5)
+
+    func testOverdueCaseCanBeClosed() {
+        let cur = Calendar.current
+        func day(_ y: Int, _ m: Int, _ d: Int) -> Date { cur.date(from: DateComponents(year: y, month: m, day: d))! }
+        let c = CaseFile(kind: .flight, counterparty: "Lufthansa")
+        c.markSent(day(2026, 10, 1))
+        let late = day(2026, 12, 20)
+        XCTAssertTrue(CaseFlow.isOverdue(c, now: late))
+        let first = CaseFlow.actions(c, now: late)
+        XCTAssertEqual(first.first, .remind)
+        XCTAssertTrue(first.contains(.paid))
+        XCTAssertTrue(first.contains(.rejected))
+        c.markReminded(day(2026, 11, 1))
+        let second = CaseFlow.actions(c, now: late)
+        XCTAssertEqual(second.first, .conciliation)
+        XCTAssertTrue(second.contains(.paid))
+        XCTAssertTrue(second.contains(.rejected))
+        c.markPaid(amount: 400, late)
+        XCTAssertFalse(c.isOpen)
+        XCTAssertEqual(CaseFlow.actions(c, now: late), [])
+        let early = CaseFile(kind: .flight, counterparty: "Lufthansa")
+        early.markSent(day(2026, 12, 10))
+        XCTAssertEqual(CaseFlow.actions(early, now: day(2026, 12, 20)), [.paid, .rejected])
+    }
+
+    // MARK: Ball im Feld (Restitu-D1)
+
+    func testBallLineTurnAndTicks() {
+        XCTAssertTrue(BallLine.theirTurn(daysLeft: 4))
+        XCTAssertTrue(BallLine.theirTurn(daysLeft: 0))
+        XCTAssertFalse(BallLine.theirTurn(daysLeft: -1))
+        XCTAssertFalse(BallLine.theirTurn(daysLeft: nil))
+        XCTAssertEqual(BallLine.openTicks(daysLeft: 4), 4)
+        XCTAssertEqual(BallLine.openTicks(daysLeft: 25), 14)
+        XCTAssertEqual(BallLine.openTicks(daysLeft: -3), 0)
     }
 
     // MARK: Erinnerungen und Anschreiben

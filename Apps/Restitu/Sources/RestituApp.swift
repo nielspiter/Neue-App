@@ -48,6 +48,26 @@ final class AppNav {
     var openCase: CaseFile?
 }
 
+/// Nach „Als gesendet“ (Sammelklagen-P3): beim ersten Mal die iOS-Abfrage für Mitteilungen zeigen, dann die Erinnerung planen.
+enum SentFlow {
+    static var remindersOn: Bool { UserDefaults.standard.object(forKey: Prefs.remindersKey) as? Bool ?? true }
+
+    /// Gibt `true` zurück, wenn Mitteilungen abgelehnt sind (dann zeigt die Akte einen kurzen Hinweis).
+    @MainActor
+    static func afterSent(cases: [CaseFile]) async -> Bool {
+        guard remindersOn else { return false }
+        if await Reminders.promise() == .ifAllowed { await Reminders.requestPermission() }
+        await ReminderPlanner.refresh(cases: cases)
+        return await Reminders.promise() == .none
+    }
+
+    /// Erinnerungen sind eingeschaltet, Mitteilungen aber in iOS abgelehnt.
+    static func remindersBlocked() async -> Bool {
+        guard remindersOn else { return false }
+        return await Reminders.promise() == .none
+    }
+}
+
 /// Lokale Erinnerungen an Fristen (Frist 1, Frist 2, Verjährung). Alles bleibt auf dem iPhone.
 enum ReminderPlanner {
     static let prefix = "restitu."

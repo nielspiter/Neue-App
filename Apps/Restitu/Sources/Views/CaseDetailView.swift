@@ -7,11 +7,14 @@ import PhotoCore
 struct CaseDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Query private var cases: [CaseFile]
     @Bindable var file: CaseFile
     @State private var showLetter = false
     @State private var reminderLetter = false
     @State private var paying = false
     @State private var confirmDelete = false
+    /// Mitteilungen abgelehnt: kurzer Hinweis, dass keine Erinnerung kommt (Sammelklagen-P3).
+    @State private var remindersOff = false
 
     var body: some View {
         ScrollView {
@@ -20,13 +23,18 @@ struct CaseDetailView: View {
                     Text(file.counterparty).font(Typo.head(28)).foregroundStyle(Palette.ink)
                     Text(subtitle).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                 }
-                if file.kind != .proceeding { DeadlineThread(file: file) }
-                nextStep
-                if file.claimAmount > 0 { amountBlock }
-                if !file.reasonKeys.isEmpty { reasons }
-                if let lim = file.limitation, file.isOpen {
-                    Text(T("case.limitation", lim.formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))))
-                        .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+                if file.kind == .proceeding {
+                    RegistrationBody(file: file, paying: $paying)
+                } else {
+                    if [.draft, .waitingFirst, .waitingSecond].contains(file.stage) { BallLine(file: file) }
+                    nextStep
+                    if remindersOff, file.activeDeadline != nil { remindersHint }
+                    if file.claimAmount > 0 { amountBlock }
+                    if !file.reasonKeys.isEmpty { reasons }
+                    if let lim = file.limitation, file.isOpen {
+                        Text(T("case.limitation", lim.formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))))
+                            .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+                    }
                 }
                 Button(role: .destructive) { confirmDelete = true } label: {
                     Text(T("case.delete")).font(Typo.text(15, .regular, .callout))
@@ -42,6 +50,13 @@ struct CaseDetailView: View {
         .onAppear {
             // Nur für automatische Bildschirmfotos (`-shotLetter YES`): Brief direkt zeigen.
             if UserDefaults.standard.bool(forKey: "shotLetter"), file.kind != .proceeding { showLetter = true }
+        }
+        .task { if file.activeDeadline != nil { remindersOff = await SentFlow.remindersBlocked() } }
+        // Erstes „Als gesendet“ (hier oder im Brief): Erlaubnis für Mitteilungen erfragen und die Erinnerung planen.
+        .onChange(of: file.stageRaw) { _, raw in
+            guard raw == Deadlines.Stage.waitingFirst.rawValue || raw == Deadlines.Stage.waitingSecond.rawValue else { return }
+            let list = cases
+            Task { remindersOff = await SentFlow.afterSent(cases: list) }
         }
         .confirmationDialog(T("case.delete.q"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("case.delete"), role: .destructive) {
@@ -59,52 +74,58 @@ struct CaseDetailView: View {
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    /// Ein Satz + ein Hauptknopf + Textlink – je nach Stand.
+    /// Ein Satz + ein Hauptknopf + Textlinks – je nach Stand (CaseFlow.actions). Auch nach Fristende bleiben
+    /// „Geld ist da“ und „abgelehnt“ erreichbar (Sammelklagen-P5).
     @ViewBuilder private var nextStep: some View {
+        let actions = CaseFlow.actions(file)
         VStack(alignment: .leading, spacing: 12) {
             Text(stepText).font(Typo.text(20, .regular, .title3)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            switch file.stage {
-            case .draft:
-                MainButton(title: T(file.kind == .proceeding ? "case.prepare.proceeding" : "case.letter")) {
-                    reminderLetter = false; showLetter = true
-                }
-                .accessibilityIdentifier("openLetter")
-                TextLink(title: T("case.markSent")) { file.markSent(); Haptics.success() }
-            case .waitingFirst:
-                if overdue {
-                    MainButton(title: T("deadlines.remind")) { reminderLetter = true; showLetter = true }
-                    TextLink(title: T("case.markReminded")) { file.markReminded() }
-                } else {
-                    MainButton(title: T("deadlines.paid")) { paying = true }
-                    TextLink(title: T("case.rejected")) { file.markRejected() }
-                }
-            case .waitingSecond:
-                if overdue {
-                    MainButton(title: T("case.conciliation")) { file.markConciliation() }
-                    Link(T("case.soep"), destination: URL(string: "https://schlichtung-reise-und-verkehr.de")!)
+            if let main = actions.first {
+                MainButton(title: RegistrationFields.actionTitle(main)) { perform(main) }
+                    .accessibilityIdentifier(main == .letter ? "openLetter" : "main.\(main.rawValue)")
+            }
+            ForEach(Array(actions.dropFirst()), id: \.self) { a in
+                if a == .conciliationLink {
+                    Link(RegistrationFields.actionTitle(a), destination: URL(string: "https://schlichtung-reise-und-verkehr.de")!)
                         .font(Typo.text(16, .semibold, .callout)).foregroundStyle(Palette.accent)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 } else {
-                    MainButton(title: T("deadlines.paid")) { paying = true }
-                    TextLink(title: T("case.rejected")) { file.markRejected() }
+                    TextLink(title: RegistrationFields.actionTitle(a)) { perform(a) }
+                        .accessibilityIdentifier("action.\(a.rawValue)")
                 }
-            case .conciliation:
-                MainButton(title: T("deadlines.paid")) { paying = true }
-                Link(T("case.soep"), destination: URL(string: "https://schlichtung-reise-und-verkehr.de")!)
-                    .font(Typo.text(16, .semibold, .callout)).foregroundStyle(Palette.accent)
-            case .rejected:
-                MainButton(title: T("case.conciliation")) { file.markConciliation() }
-            case .paid:
-                EmptyView()
             }
         }
     }
 
-    private var overdue: Bool { (file.activeDeadline.map { Deadlines.daysLeft(until: $0) } ?? 0) < 0 }
+    private func perform(_ a: CaseAction) {
+        switch a {
+        case .letter: reminderLetter = false; showLetter = true
+        case .markSent: file.markSent(); Haptics.success()
+        case .remind: reminderLetter = true; showLetter = true
+        case .markReminded: file.markReminded()
+        case .paid: paying = true
+        case .rejected, .proceedingEnded: file.markRejected()
+        case .conciliation: file.markConciliation()
+        case .conciliationLink, .openRegister, .markRegistered: break
+        }
+    }
+
+    private var remindersHint: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("case.remindersOff")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                Link(T("case.remindersOff.open"), destination: url)
+                    .font(Typo.text(14, .semibold, .footnote)).foregroundStyle(Palette.accent)
+            }
+        }
+        .accessibilityIdentifier("remindersOff")
+    }
 
     private var stepText: String {
         switch file.stage {
-        case .draft: return T(file.kind == .proceeding ? "case.step.draft.proceeding" : "case.step.draft")
+        case .draft: return T("case.step.draft")
         case .waitingFirst, .waitingSecond:
             guard let d = file.activeDeadline else { return "" }
             let left = Deadlines.daysLeft(until: d)
@@ -112,6 +133,7 @@ struct CaseDetailView: View {
         case .conciliation: return T("case.step.conciliation")
         case .rejected: return T("case.step.rejected")
         case .paid: return T("case.step.paid", file.paidAmount.money())
+        case .registered: return RegistrationFields.stepText(file)
         }
     }
 
@@ -135,6 +157,102 @@ struct CaseDetailView: View {
                 Text(T(file.sourceKey)).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
             }
         }
+    }
+}
+
+/// Verbandsklage (Sammelklagen-P1): kein Brief, keine Zahlfrist. Registerfelder zum Kopieren, Link zum Register,
+/// danach Stand „angemeldet“.
+@MainActor
+struct RegistrationBody: View {
+    @Bindable var file: CaseFile
+    @Binding var paying: Bool
+    @State private var copied: String?
+    @State private var catalog = CatalogStore.shared
+
+    private var proceeding: Proceeding? { catalog.proceeding(id: file.proceedingID) }
+
+    var body: some View {
+        let actions = CaseFlow.actions(file)
+        VStack(alignment: .leading, spacing: 18) {
+            Text(RegistrationFields.stepText(file)).font(Typo.text(20, .regular, .title3)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("registrationStep")
+            if let main = actions.first {
+                MainButton(title: RegistrationFields.actionTitle(main)) { perform(main) }
+                    .accessibilityIdentifier("main.\(main.rawValue)")
+            }
+            ForEach(Array(actions.dropFirst()), id: \.self) { a in
+                TextLink(title: RegistrationFields.actionTitle(a)) { perform(a) }
+                    .accessibilityIdentifier("action.\(a.rawValue)")
+            }
+            if file.isOpen { fieldsBlock }
+            if proceeding == nil, !file.proceedingID.isEmpty {
+                Text(T("reg.unknown")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
+            }
+            Text(T("reg.hint")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func perform(_ a: CaseAction) {
+        switch a {
+        case .openRegister: UIApplication.shared.open(proceeding?.registerLink ?? ProceedingCatalog.registerURL)
+        case .markRegistered: file.markRegistered(); Haptics.success()
+        case .paid: paying = true
+        case .proceedingEnded, .rejected: file.markRejected()
+        default: break
+        }
+    }
+
+    /// Eigene Angaben zum Eintippen, Angaben zum Verfahren zum Kopieren.
+    private var fieldsBlock: some View {
+        let fields = RegistrationFields.fields(file, proceeding)
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(T("reg.title")).font(Typo.text(14, .medium, .footnote)).foregroundStyle(Palette.muted)
+                Spacer()
+                Button(copied == "*" ? T("reg.copied") : T("reg.copyAll")) {
+                    UIPasteboard.general.string = RegistrationFields.text(file, proceeding)
+                    copied = "*"
+                }
+                .font(Typo.text(15, .semibold, .callout)).foregroundStyle(Palette.accent)
+                .accessibilityIdentifier("copyAll")
+            }
+            .padding(.bottom, 6)
+            editable(fields[0].label, $file.passengerName)
+            editable(fields[1].label, $file.address)
+            editable(fields[2].label, $file.customerNumber)
+            ForEach(fields.dropFirst(3), id: \.label) { f in fixedRow(f) }
+        }
+    }
+
+    private func editable(_ label: String, _ text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+            TextField(T("reg.f.empty"), text: text, axis: .vertical)
+                .font(Typo.text(16, .regular, .body)).foregroundStyle(Palette.ink)
+        }
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+
+    private func fixedRow(_ f: LetterBuilder.Field) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(f.label).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+                Text(f.value).font(Typo.text(16, .regular, .body)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+            }
+            Spacer(minLength: 0)
+            Button(copied == f.label ? T("reg.copied") : T("reg.copy")) {
+                UIPasteboard.general.string = f.value
+                copied = f.label
+            }
+            .font(Typo.text(14, .semibold, .footnote)).foregroundStyle(Palette.accent)
+        }
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
 }
 

@@ -1,62 +1,69 @@
 import SwiftUI
 
-/// Markenzeichen „Fristfaden“: feine Linie mit Knoten Geschickt → Frist 1 → Frist 2 → Schlichtung und einem „heute“-Punkt.
-struct DeadlineThread: View {
+/// Markenzeichen „Ball im Feld“ (Restitu-D1): links „Sie“, rechts die Gegenseite; der Punkt (18 pt, Akzent) liegt auf der Seite,
+/// die gerade am Zug ist. Darunter 14 Tagesstriche: verstrichene gefüllt, offene hohl. Ist die Frist um, rollt der Punkt zu „Sie“ zurück.
+struct BallLine: View {
     let file: CaseFile
-    var compact = false
     var now: Date = .now
+    @State private var ballRight = false
 
-    private struct Knot { let label: String; let date: Date?; let done: Bool }
+    static let ticks = 14
 
-    private var knots: [Knot] {
-        let s = file.stage
-        let first = file.sentAt.map { Deadlines.firstDeadline(sent: $0) }
-        let second = file.remindedAt.map { Deadlines.secondDeadline(reminded: $0) }
-        return [
-            Knot(label: T("thread.sent"), date: file.sentAt, done: file.sentAt != nil),
-            Knot(label: T("thread.first"), date: first, done: [.waitingSecond, .conciliation, .paid, .rejected].contains(s)),
-            Knot(label: T("thread.second"), date: second, done: [.conciliation, .paid, .rejected].contains(s)),
-            Knot(label: T("thread.conciliation"), date: file.conciliationAt, done: s == .paid)
-        ]
-    }
+    private var daysLeft: Int? { file.activeDeadline.map { Deadlines.daysLeft(until: $0, now: now) } }
+
+    /// Die Gegenseite ist am Zug, solange ihre Frist läuft.
+    static func theirTurn(daysLeft: Int?) -> Bool { (daysLeft ?? -1) >= 0 }
+
+    /// Offene (hohle) Tagesstriche: so viele, wie Tage übrig sind, höchstens 14.
+    static func openTicks(daysLeft: Int?) -> Int { min(max(daysLeft ?? 0, 0), ticks) }
 
     var body: some View {
-        let list = knots
-        let current = list.firstIndex { !$0.done } ?? list.count
-        VStack(alignment: .leading, spacing: 8) {
-            GeometryReader { geo in
-                let w = geo.size.width, step = w / CGFloat(list.count - 1)
-                ZStack(alignment: .leading) {
-                    Rectangle().fill(Palette.line).frame(height: 1.5)
-                    Rectangle().fill(Palette.accent).frame(width: min(w, step * CGFloat(max(current - 1, 0)) + (current > 0 && current < list.count ? step / 2 : 0)), height: 1.5)
-                    ForEach(Array(list.enumerated()), id: \.offset) { i, k in
-                        Circle()
-                            .fill(k.done ? Palette.accent : Palette.paper)
-                            .overlay(Circle().stroke(i == current ? Palette.accent : (k.done ? Palette.accent : Palette.line), lineWidth: 1.5))
-                            .frame(width: i == current ? 12 : 9, height: i == current ? 12 : 9)
-                            .position(x: CGFloat(i) * step, y: 6)
-                    }
-                }
-                .frame(height: 12)
+        let left = daysLeft
+        let theirs = Self.theirTurn(daysLeft: left)
+        let open = Self.openTicks(daysLeft: left)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("ball.you")).font(Typo.text(14, theirs ? .regular : .semibold, .footnote))
+                    .foregroundStyle(theirs ? Palette.muted : Palette.accent)
+                Spacer(minLength: 12)
+                Text(file.counterparty).font(Typo.text(14, theirs ? .semibold : .regular, .footnote))
+                    .foregroundStyle(theirs ? Palette.accent : Palette.muted)
+                    .lineLimit(1)
             }
-            .frame(height: 12)
-            .padding(.horizontal, 6)
-            if !compact {
-                HStack(alignment: .top, spacing: 0) {
-                    ForEach(Array(list.enumerated()), id: \.offset) { i, k in
-                        VStack(alignment: i == 0 ? .leading : i == list.count - 1 ? .trailing : .center, spacing: 2) {
-                            Text(k.label).font(Typo.text(12, i == current ? .semibold : .regular, .caption))
-                                .foregroundStyle(i == current ? Palette.accent : Palette.muted)
-                            Text(k.date?.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)) ?? " ")
-                                .font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
-                        }
-                        .frame(maxWidth: .infinity, alignment: i == 0 ? .leading : i == list.count - 1 ? .trailing : .center)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Palette.line).frame(height: 2)
+                    Circle().fill(Palette.accent).frame(width: 18, height: 18)
+                        .offset(x: ballRight ? geo.size.width - 18 : 0)
+                }
+                .frame(height: 18)
+            }
+            .frame(height: 18)
+            if left != nil {
+                HStack(spacing: 4) {
+                    ForEach(0..<Self.ticks, id: \.self) { i in
+                        let filled = i < Self.ticks - open
+                        Capsule()
+                            .fill(filled ? Palette.accent : Color.clear)
+                            .overlay(Capsule().stroke(Palette.accent, lineWidth: 1.2))
+                            .frame(maxWidth: .infinity, minHeight: 10, maxHeight: 10)
                     }
                 }
             }
         }
+        .onAppear {
+            if left != nil, !theirs {
+                // Frist um: Der Punkt rollt von der Gegenseite zurück zu „Sie“.
+                ballRight = true
+                withAnimation(.spring(response: 0.7, dampingFraction: 0.75).delay(0.25)) { ballRight = false }
+            } else {
+                ballRight = theirs
+            }
+        }
+        .onChange(of: theirs) { _, on in withAnimation(.spring(response: 0.7, dampingFraction: 0.75)) { ballRight = on } }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(list.enumerated().map { "\($0.element.label)\($0.element.done ? " ✓" : "")" }.joined(separator: ", "))
+        .accessibilityLabel(theirs ? T("ball.a11y.them", file.counterparty, left ?? 0) : T("ball.a11y.you"))
+        .accessibilityIdentifier("ballLine")
     }
 }
 

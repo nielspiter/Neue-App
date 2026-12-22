@@ -304,6 +304,8 @@ enum Deadlines {
 
     enum Stage: String, Codable, CaseIterable {
         case draft, waitingFirst, waitingSecond, conciliation, paid, rejected
+        /// Nur bei Verbandsklagen: im Register angemeldet. Keine Zahlfrist, das Verfahren läuft beim Gericht.
+        case registered
     }
 
     static func firstDeadline(sent: Date, calendar: Calendar = .current) -> Date {

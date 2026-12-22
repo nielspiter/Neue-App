@@ -45,6 +45,11 @@ final class CaseFile {
     var rejectedAt: Date?
     /// Bei Verbandsverfahren: Kennung im Katalog (Resources/verfahren.json).
     var proceedingID: String = ""
+    /// Bei Verbandsverfahren: eigene Anschrift und Kunden- oder Vertragsnummer für die Anmeldung im Register (nur auf dem iPhone).
+    var address: String = ""
+    var customerNumber: String = ""
+    /// Bei Verbandsverfahren: Tag der Anmeldung im Register (vom Nutzer bestätigt).
+    var registeredAt: Date?
     var notes: String = ""
 
     init(kind: CaseKind, counterparty: String, reference: String = "", createdAt: Date = .now) {
@@ -83,8 +88,13 @@ final class CaseFile {
         switch stage {
         case .waitingFirst: return sentAt.map { Deadlines.firstDeadline(sent: $0) }
         case .waitingSecond: return remindedAt.map { Deadlines.secondDeadline(reminded: $0) }
-        case .draft, .conciliation, .paid, .rejected: return nil
+        case .draft, .conciliation, .paid, .rejected, .registered: return nil
         }
+    }
+
+    /// Kurzer Name für Listen (einzeilig): bei Verbandsklagen der Name der Klage, sonst Gegenseite und Kennung.
+    var shortTitle: String {
+        kind == .proceeding && !reference.isEmpty ? reference : title
     }
 
     /// Spätester Tag, an dem der Anspruch noch geltend gemacht werden kann.
@@ -92,9 +102,19 @@ final class CaseFile {
 
     // MARK: Schritte (eine Stelle für alle Bildschirme)
 
+    /// Anschreiben gesendet: Frist 1 läuft. Bei Verbandsklagen gibt es kein Anschreiben und keine Zahlfrist –
+    /// dort heißt der Schritt „im Register angemeldet“.
     func markSent(_ date: Date = .now) {
+        if kind == .proceeding { markRegistered(date); return }
         sentAt = date
         stage = .waitingFirst
+    }
+
+    /// Im Verbandsklageregister angemeldet (nur Verbandsklagen): keine Frist für die Gegenseite.
+    func markRegistered(_ date: Date = .now) {
+        registeredAt = date
+        sentAt = nil
+        stage = .registered
     }
 
     func markReminded(_ date: Date = .now) {
@@ -116,6 +136,41 @@ final class CaseFile {
     func markRejected(_ date: Date = .now) {
         rejectedAt = date
         stage = .rejected
+    }
+}
+
+/// Was man in einer Akte als Nächstes tun kann (eine Stelle für Bildschirm und Tests). Das erste Element ist der Hauptknopf.
+enum CaseAction: String, Equatable {
+    case letter, markSent, remind, markReminded, paid, rejected, conciliation, conciliationLink
+    case openRegister, markRegistered, proceedingEnded
+}
+
+enum CaseFlow {
+    /// Frist abgelaufen (nur bei laufender Frist).
+    static func isOverdue(_ c: CaseFile, now: Date = .now) -> Bool {
+        guard let d = c.activeDeadline else { return false }
+        return Deadlines.daysLeft(until: d, now: now) < 0
+    }
+
+    static func actions(_ c: CaseFile, now: Date = .now) -> [CaseAction] {
+        if c.kind == .proceeding {
+            switch c.stage {
+            case .draft: return [.openRegister, .markRegistered]
+            case .registered, .waitingFirst, .waitingSecond, .conciliation: return [.openRegister, .paid, .proceedingEnded]
+            case .paid, .rejected: return []
+            }
+        }
+        let overdue = isOverdue(c, now: now)
+        switch c.stage {
+        case .draft: return [.letter, .markSent]
+        // Auch nach Fristende kann das Geld noch kommen oder eine Absage: Akte bleibt abschließbar.
+        case .waitingFirst: return overdue ? [.remind, .markReminded, .paid, .rejected] : [.paid, .rejected]
+        case .waitingSecond: return overdue ? [.conciliation, .conciliationLink, .paid, .rejected] : [.paid, .rejected]
+        case .conciliation: return [.paid, .conciliationLink]
+        case .rejected: return [.conciliation]
+        case .registered: return [.paid, .rejected]
+        case .paid: return []
+        }
     }
 }
 

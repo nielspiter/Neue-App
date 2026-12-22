@@ -27,7 +27,8 @@ enum AppRecipe {
             onboardingOptions: .tiles,
             onboardingCentered: false,
             entry: .straightToScan,
-            paywall: .timeline,
+            // Restitu-D5: ruhige Bezahlseite ohne Verlaufs-Kästchen; beide Tarife ganz sichtbar.
+            paywall: .calm,
             discovery: .calm,
             captureFrame: .none,
             roadmap: .cards
@@ -54,9 +55,11 @@ enum AppRecipe {
     )
 
     /// Bezahlseite V2 „Gratis zuerst“: Prüfen und eine Akte bleiben gratis; Plus ohne Provision auf das Geld.
+    /// Restitu-D5: kein Symbol oben, stattdessen der Vergleich „400 € – Portal behielte 120 €, Restitu 0 €“ (der Kern bietet
+    /// keinen eigenen Kopf-Baustein; die Balken stehen deshalb als Satz, siehe VERLAUF).
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
+        subheadline: T("paywall.compare", Double(400).money(), Commission.saved(on: 400).money(), Double(0).money()) + "\n" + T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "checkmark.seal", text: T("paywall.b.check"), freeValue: "✓", premiumValue: "✓"),
             PaywallBenefit(systemImage: "folder", text: T("paywall.b.cases"),
@@ -64,7 +67,7 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "bell", text: T("paywall.b.reminders")),
             PaywallBenefit(systemImage: "percent", text: T("paywall.b.nocommission"))
         ],
-        symbol: "arrow.uturn.backward",
+        symbol: "",
         freeNote: T("paywall.free")
     ) }
 
@@ -91,7 +94,8 @@ enum AppRecipe {
 enum Palette {
     static let accent = dynamic(0x1D3C8F, 0x8FA8F0)
     static let onAccent = dynamic(0xFFFFFF, 0x0B1430)
-    static let tint = dynamic(0xEAEEF8, 0x18213A)
+    /// Helle Tönung des Akzents (Restitu-D2/D3: Kamerafeld, „betrifft Sie“).
+    static let tint = dynamic(0xEEF3FA, 0x18213A)
     static let ink = dynamic(0x111318, 0xF2F3F5)
     /// Nebentext (≥ 4,5:1 auf #F6F7F9, Auflage 4 Blindtest).
     static let muted = dynamic(0x4B5260, 0xA3A9B5)

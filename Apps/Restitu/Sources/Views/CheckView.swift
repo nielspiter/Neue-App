@@ -15,6 +15,7 @@ struct CheckView: View {
     @State private var scanning = false
     @State private var scannedPass: BoardingPass?
     @State private var hasInput = false
+    @State private var noCamera = false
 
     private var result: Assessment? { hasInput ? input.assess() : nil }
 
@@ -60,21 +61,61 @@ struct CheckView: View {
 
     // MARK: Start: zwei Wege
 
+    /// Restitu-D2: Kamerafeld (300 pt, Ecken 20, helle Fläche) mit Umriss einer Bordkarte; „Bordkarte scannen“ ist der Hauptknopf,
+    /// „Angaben eintippen“ der Textlink. Ohne Kamera (z. B. Simulator) erklärt ein Hinweis, dass nur Eintippen geht.
     private var startBlock: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             Text(T("check.intro")).font(Typo.text(26, .regular, .title2)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("check.intro.sub")).font(Typo.text(15, .regular, .callout)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            if PassScanner.isAvailable {
-                MainButton(title: T("check.scan"), symbol: "barcode.viewfinder") { scanning = true }
+            Button(action: startScan) { cameraField }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("check.scan"))
+            VStack(spacing: 4) {
+                MainButton(title: T("check.scan"), symbol: "barcode.viewfinder", action: startScan)
                     .accessibilityIdentifier("scanButton")
                 TextLink(title: T("check.manual")) { editing = true }
-            } else {
-                MainButton(title: T("check.manual")) { editing = true }
+                    .accessibilityIdentifier("manualButton")
             }
             Text(T("check.private")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
         }
+        .alert(T("check.noCamera"), isPresented: $noCamera) {
+            Button(T("check.manual")) { editing = true }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("check.noCamera.sub"))
+        }
+    }
+
+    private func startScan() {
+        if PassScanner.isAvailable { scanning = true } else { noCamera = true }
+    }
+
+    /// Helles Kamerafeld mit nachgezeichneter Bordkarte und Strichcode (feine Linien in der Akzentfarbe).
+    private var cameraField: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.tint)
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Capsule().fill(Palette.accent.opacity(0.35)).frame(width: 64, height: 8)
+                    Spacer()
+                    Image(systemName: "airplane").font(.system(size: 15, weight: .regular)).foregroundStyle(Palette.accent.opacity(0.6))
+                }
+                HStack(spacing: 10) {
+                    Capsule().fill(Palette.accent.opacity(0.25)).frame(width: 44, height: 14)
+                    Rectangle().fill(Palette.accent.opacity(0.25)).frame(height: 1)
+                    Capsule().fill(Palette.accent.opacity(0.25)).frame(width: 44, height: 14)
+                }
+                Capsule().fill(Palette.accent.opacity(0.18)).frame(width: 120, height: 8)
+                Barcode().fill(Palette.accent.opacity(0.7)).frame(height: 44)
+            }
+            .padding(20)
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(Palette.accent.opacity(0.5), style: StrokeStyle(lineWidth: 1.2, dash: [6, 4])))
+            .padding(.horizontal, 28)
+        }
+        .frame(height: 300)
+        .frame(maxWidth: .infinity)
+        .accessibilityIdentifier("cameraField")
     }
 
     // MARK: Gelesen
@@ -205,6 +246,23 @@ struct CheckView: View {
         hasInput = false
         nav.tab = .files
         nav.openCase = c
+    }
+}
+
+/// Strichcode als Form (feste Strichbreiten, wirkt wie PDF417 auf einer Bordkarte).
+struct Barcode: Shape {
+    private static let widths: [CGFloat] = [3, 1, 2, 1, 1, 3, 2, 1, 3, 1, 2, 2, 1, 1, 3, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 2]
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let unit = rect.width / (Self.widths.reduce(0, +) * 2)
+        var x = rect.minX
+        for (i, w) in Self.widths.enumerated() {
+            let width = w * unit
+            if i % 2 == 0 { path.addRect(CGRect(x: x, y: rect.minY, width: width, height: rect.height)) }
+            x += width * 2
+        }
+        return path
     }
 }
 
