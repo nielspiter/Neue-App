@@ -65,3 +65,8 @@ Ansitz-Uhr läuft mit (P4a/D5); Stundenwind auch bei Handwind (P4b); Fehlertext 
 Sicherung mit Anlagedatum, Test vergleicht Datum/Ort (P7). Offen mit Begründung: D1 Beige = Ladebild von Apple-Karten (in SwiftUI nicht abschaltbar);
 D3 „Kollisionen ausblenden“ nur grob (Namen nicht-Sitze erst nah); P1a Stärke-Stepper macht Apple-Wert zum Handwert (gewollt: Hand hat Vorrang).
 Als Nächstes: Fotolauf 50927059105 (wartet auf Mac) → Design-Blindprüfung → Nachprüfung Runde 2.
+
+### Nachprüfung Runde 2 (frischer Prüfer, 22.12.) – Bericht: [JagdKarte-nachpruefung2.md](JagdKarte-nachpruefung2.md)
+Alle Lücken aus R1 bestanden (D3 nur am Gerät). Neu durchgefallen: stille Bundesland-Vorgabe Hessen (P6-Rückschritt), Rollen-Frage ohne Wirkung, STORE.md versprach AT/CH; D8-Foto (Uhrzeit, Koordinaten).
+Nachgebessert in ad5ddbf4b: Hinweis „deutsches Recht, AT/CH eigene Regeln“ immer; Bundesland- und Rollen-Frage entfernt; Ansitz-Uhr nach Mitternacht/Rückkehr; Abschuss-Foto mit 9:41 und Sitz; Plan-Karte dunkel; Ich-Knöpfe Tinte; STORE/BEGRUENDUNG angepasst.
+Offen: CI 50941661595 (wartet auf Mac), dann neuer Fotolauf + Design-Blindprüfung R3 + Nachprüfung R3 (letzte erlaubte Runde).
