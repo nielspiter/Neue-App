@@ -34,7 +34,7 @@ struct RecordView: View {
                 .overlay(alignment: .bottomLeading) { liveText }
                 .clipped()
                 .mask(VStack(spacing: 0) {
-                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 44)
+                    LinearGradient(colors: [.clear, .clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 44)
                     Color.black
                 })
                 .padding(.top, 8)

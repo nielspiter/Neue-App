@@ -218,12 +218,9 @@ struct ProfileView: View {
         AppLanguageChoice.locale.localizedString(forIdentifier: code) ?? code
     }
 
-    /// Kurz für die Zeile unter „Ich“: „Deutsch“, bei mehreren Ländern „Deutsch (AT)“.
+    /// Kurz für die Zeile unter „Ich“: „Deutsch“ (das Land steht in der Auswahl).
     static func shortLanguageName(_ code: String) -> String {
-        let parts = code.split(separator: "-").map(String.init)
-        let name = AppLanguageChoice.locale.localizedString(forLanguageCode: parts[0])?.capitalized(with: AppLanguageChoice.locale) ?? code
-        let hasVariants = languages.filter { $0.hasPrefix(parts[0] + "-") }.count > 1
-        return hasVariants && parts.count > 1 ? "\(name) (\(parts[1]))" : name
+        AppLanguageChoice.locale.localizedString(forLanguageCode: String(code.prefix(2)))?.capitalized(with: AppLanguageChoice.locale) ?? code
     }
 
     static func isOnDevice(_ code: String) -> Bool {
