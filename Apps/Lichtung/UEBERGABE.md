@@ -4,7 +4,7 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
 (koordination/projektseite/projekte/speicher.json, entscheidungen/speicher.md, HUERDEN.md).
 
 ## Stand 22.12.2026 abends (Zugang 2, zweiter Durchgang nach der Nachprüfung) – ZUERST LESEN
-- Grundlage: `koordination/pruefung-apps/nachpruefung/Lichtung.md` (cznay1), Fehler 1–17, Gestaltung 1–6. Läufe: siehe unten „Läufe“.
+- Grundlage: `koordination/pruefung-apps/nachpruefung/Lichtung.md` (cznay1), Fehler 1–17, Gestaltung 1–6. Code 933b70cbf: CI-Lauf 51036452343 grün, Bilder: Lauf 51011918367 (37 Bilder, alle durchgesehen).
 - **Grundregel:** im Zweifel nicht vorschlagen und nie vorwählen.
 - **Zwei Fassungen des Berichts:** `LibraryStore.base` = Ergebnis der Durchsicht, `report`/`shown` = `base.applying(choices)`. Entfernen und ergänzen nur
   in `base`, entscheiden nur über `keep`, `mark`, `choose`, `keepSeries`, `restore` (→ `Choices`, gemerkt unter `lichtung.choices`). So gilt jede
