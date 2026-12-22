@@ -83,17 +83,24 @@ final class WirkungTests: XCTestCase {
     }
 
     func testHorizontNurMitMehrheit() {
-        XCTAssertEqual(Labor.einig([2.25, 2.25, 2.38, 2.1, 0]) ?? 0, 2.25, accuracy: 0.01)
-        XCTAssertNil(Labor.einig([2.25, 2.25, 2.38, 0, -0.25, -0.25]), "Gleichstand: lieber kein Befund")
-        XCTAssertNil(Labor.einig([3, 3]), "zu wenige Stimmen")
-        XCTAssertNil(Labor.einig([]))
+        func einig(_ grad: [Double], _ proben: [Double] = [-6, -4.5, -3, 3, 4.5, 6]) -> Double? {
+            Labor.einig(zip(proben, grad).map { Labor.Stimme(probe: $0, grad: $1) })
+        }
+        XCTAssertEqual(einig([2.25, 2.25, 2.38, 2.1, 0]) ?? 0, 2.25, accuracy: 0.01)
+        XCTAssertNil(einig([2.25, 2.25, 2.38, 0, -0.25, -0.25]), "Gleichstand: lieber kein Befund")
+        XCTAssertNil(einig([3, 3, 3]), "zu wenige Stimmen")
+        XCTAssertNil(einig([3, 3, 3, 3], [-6, -4.5, -3, -1.5]), "nur eine Drehrichtung")
+        XCTAssertNil(einig([]))
     }
 
     /// Fotos ohne Meer oder Straße dürfen kaum je „Horizont gekippt“ melden (Teller, Tiere, Kleidung).
     func testKaumFalscherHorizontAnEchtenFotos() throws {
         var gemeldet: [String] = []
         for datei in try testfotos() {
-            guard let bild = CIImage(contentsOf: datei), let grad = labor.horizont(bild) else { continue }
+            guard let bild = CIImage(contentsOf: datei) else { continue }
+            let stimmen = labor.horizontStimmen(bild)
+            print("STIMMEN \(datei.lastPathComponent) " + stimmen.map { "\($0.probe):\(String(format: "%.2f", $0.grad))" }.joined(separator: " "))
+            guard let grad = Labor.einig(stimmen) else { continue }
             if abs(grad) >= BefundRegeln.horizontAbGrad, abs(grad) <= BefundRegeln.horizontBisGrad {
                 gemeldet.append("\(datei.lastPathComponent) \(String(format: "%.1f", grad))")
             }

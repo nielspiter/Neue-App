@@ -155,25 +155,35 @@ struct Labor: @unchecked Sendable {
     /// Horizont-Neigung mit Gegenprobe. Eine einzelne Messung schwankt um gut ein Grad und bleibt bei kleinen Neigungen oft stumm
     /// (Protokoll 22.12.2026). Darum wird das Bild siebenmal um bekannte Winkel gedreht gemessen und nur gewertet, worin sich die Mehrheit
     /// einig ist. Weil jede Probe die Drehrichtung mitprüft, kann „gerade richten“ ein Bild nicht mehr schiefer machen.
-    func horizont(_ bild: CIImage) -> Double? {
+    func horizont(_ bild: CIImage) -> Double? { Self.einig(horizontStimmen(bild)) }
+
+    /// Je Probe die Neigung, die das ungedrehte Bild danach hätte.
+    func horizontStimmen(_ bild: CIImage) -> [Stimme] {
         let klein = Bildwerk.verkleinert(bild, kante: 768)
-        let stimmen = [-6, -4.5, -3, 0, 3, 4.5, 6].compactMap { probe -> Double? in
+        return [-6, -4.5, -3, 0, 3, 4.5, 6].compactMap { probe -> Stimme? in
             // Vision meldet den Winkel im Uhrzeigersinn; hier gilt gegen den Uhrzeigersinn als positiv.
-            horizontWinkel(probe == 0 ? klein : gedreht(klein, grad: probe)).map { -$0 - probe }
+            horizontWinkel(probe == 0 ? klein : gedreht(klein, grad: probe)).map { Stimme(probe: probe, grad: -$0 - probe) }
         }
-        return Self.einig(stimmen)
     }
 
-    /// Mitte der größten Gruppe, die höchstens ein Grad auseinanderliegt; nil ohne klare Mehrheit aus mindestens drei Stimmen.
-    static func einig(_ stimmen: [Double]) -> Double? {
-        let s = stimmen.sorted()
-        var beste: ArraySlice<Double> = []
+    struct Stimme: Equatable, Sendable {
+        /// Um so viel Grad war das Bild für diese Messung gedreht.
+        var probe: Double
+        var grad: Double
+    }
+
+    /// Mitte der größten Gruppe, die höchstens ein Grad auseinanderliegt. Es braucht mindestens vier Stimmen, zwei Drittel aller Stimmen
+    /// und Zustimmung aus beiden Drehrichtungen. Sonst kein Befund: Teller, Tiere und Kleidung haben keinen Horizont.
+    static func einig(_ stimmen: [Stimme]) -> Double? {
+        let s = stimmen.sorted { $0.grad < $1.grad }
+        var beste: ArraySlice<Stimme> = []
         for i in s.indices {
-            let gruppe = s[i...].prefix { $0 - s[i] <= 1 }
+            let gruppe = s[i...].prefix { $0.grad - s[i].grad <= 1 }
             if gruppe.count > beste.count { beste = gruppe }
         }
-        guard beste.count >= 3, beste.count * 2 > s.count else { return nil }
-        return beste[beste.startIndex + beste.count / 2]
+        guard beste.count >= 4, beste.count * 3 >= s.count * 2,
+              beste.contains(where: { $0.probe < 0 }), beste.contains(where: { $0.probe > 0 }) else { return nil }
+        return beste[beste.startIndex + beste.count / 2].grad
     }
 
     func horizontWinkel(_ bild: CIImage) -> Double? {
