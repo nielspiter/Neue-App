@@ -9,9 +9,9 @@
   "von": "1 App-Programmierung › Pflanzen bestimmen (Konto 1)",
   "ampel": "gelb",
   "fortschritt": 80,
-  "stand": "Fertige Fassung, Prüflauf grün (19.12.), alle 16 Bildschirmfotos neu; Ergebnis-Bildschirm verfeinert (Beispiel-Marke lesbar, Gift-Hinweis). TestFlight wartet nur noch auf den App-Eintrag bei Apple.",
+  "stand": "Prüfung aller Apps (22.12.): Lauf 2 gebaut und grün (23 Tests, neue Bildschirmfotos): Düngetag im Wochenstreifen, Hinweis mit Weg in die Einstellungen, Herbar-Papierstreifen, ruhigerer Gift-Kopf, Bezahlseite auch bei größter Schrift lesbar. Unabhängige Nachprüfung läuft. TestFlight wartet auf den App-Eintrag bei Apple.",
   "stand_datum": "2026-12-18",
-  "naechstes": "TestFlight-Upload neu starten, sobald der App-Eintrag angelegt ist (vorbereitet). iCloud erst mit Ihrem Ja.",
+  "naechstes": "Nachprüfung Lauf 2 auswerten, offene Punkte nachbessern bis alle Noten ≥ 9; danach TestFlight-Upload, sobald der App-Eintrag angelegt ist. iCloud erst mit Ihrem Ja.",
   "niels_muss": "Einmalig den App-Eintrag in App Store Connect anlegen (ca. 3 Min.), Anleitung: koordination/FUER_NIELS_AM_ENDE.md, Abschnitt pflanzen. Danach lädt der Chat die App sofort hoch.",
   "aufgaben": [
     {
