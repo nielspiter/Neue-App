@@ -79,7 +79,10 @@ struct RootView: View {
             case "menu": showMenu = true
             // Foto zeigt den häufigsten Weg: Abschuss vom Sitz aus (Sitzname statt Koordinaten).
             case "harvest":
-                if let f = facilities.first(where: { $0.name == "Bachsitz" }) { openEntry(.harvest, f.coord, f.id) } else { openEntry(.harvest, nil, nil) }
+                // Kurz warten, bis die Beispieldaten geladen sind (sonst fehlt der Sitz und das Blatt öffnet zu früh).
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    if let f = facilities.first(where: { $0.name == "Bachsitz" }) { openEntry(.harvest, f.coord, f.id) } else { openEntry(.harvest, nil, nil) }
+                }
             case "sighting": openEntry(.sighting, nil, nil)
             case "facility": openEntry(.facility, nil, nil)
             case "draw": openEntry(.revier, nil, nil)
