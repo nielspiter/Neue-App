@@ -11,7 +11,7 @@ einen ehrlichen Prüfbericht haben: was auffällt, wie sicher das ist, was man d
 - **Fahrgestellnummer** per Kamera oder Tippen, ohne Internet entschlüsselt (Hersteller, Modelljahr, Werk, Prüfziffer) und mit dem Inserat abgeglichen; Rückruf-Suche beim KBA/NHTSA als Link.
 - **Vergleich** von bis zu drei Autos nebeneinander.
 - **Checklisten** für Probefahrt, Papiere, Kaufvertrag und Fragen – zum Abhaken je Auto.
-- **Ohne Konto.** Autos und Berichte bleiben auf dem iPhone; nur die Fotos einer Station gehen zur Auswertung an die KI und werden dort nicht gespeichert.
+- **Ohne Konto.** Autos und Berichte bleiben auf dem iPhone; nur die Fotos einer Station gehen zur Auswertung an die KI. Wir speichern sie nicht.
 - **8 Sprachen** (DE, EN, FR, ES, IT, PT, NL, PL) mit Umschalter im Profil, km oder Meilen, Hell- und Dunkelmodus.
 - **Gratis:** eine vollständige Besichtigung, Fahrgestellnummer, Checklisten, Vergleich. Danach Abo (Vorschlag 6,99 €/Monat oder 24,99 €/Jahr, 3 Tage gratis).
 
