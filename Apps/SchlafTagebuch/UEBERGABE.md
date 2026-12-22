@@ -4,6 +4,15 @@ Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-th
 Rahmen: Schlaf-Tagebuch, sanfter Wecker, Verlauf; keine Meditations-Inhalte, keine Diagnose (kein Medizinprodukt),
 Daten bleiben auf dem Gerät. Zweig `claude/schlaf-leitbild` (vom Sammelzweig `claude/project-thread-hebc7k`), Commits nur `[skip ci]`.
 
+## Stand 22.12.2026: Umbau „Funktion und Aussehen“ (gilt vor allem Älteren unten)
+- Wecker: `AlarmEngine` (eine Instanz `shared`, stiller Ton hält wach, erholt sich nach Anruf/Siri/Kopfhörer-Wechsel, Fenster kürzt sich
+  bei naher Weckzeit), `SystemAlarm.swift` (iOS 26: System-Wecker 1 Min nach der Weckzeit mit Aufstehen/Schlummern), sechs Mitteilungen.
+  `NightState` merkt die laufende Nacht, `NightRecovery` setzt sie nach einem Neustart fort oder schließt sie ab.
+- Ehrlichkeit: `SafetyLevel` (Zeile auf der Startseite) und „So klingelt der Wecker“ (`AlarmFactsSheet`, mit Probe) sagen nur, was erlaubt ist.
+- Aussehen: Weckrampe aus 20 Strichen (`RampViews.swift`) überall; weißer/schwarzer Grund; eigener Einstieg `IntroView`; Verlauf als Balken.
+- Neu: Tabelle (CSV) gratis (`SleepExport.swift`), drei Töne, Verlauf „Alle“ nach Monaten, Eintrag als Entwurf (`MorningDraft`).
+- Tests der Wirkung: `Tests/WakeTests.swift`. Nur am echten iPhone prüfbar: Liste in `APP.md`, Offene Punkte.
+
 ## Übernahme aller Apps durch Konto 2 (14.12.2026 15:15 UTC, Anweisung des Inhabers direkt in diesem Chat)
 Dieser Chat hat auf Anweisung des Inhabers (an-zweiten-zugang.md 17:55/18:25) 10 neue App-Chats angelegt und allen 21 Konto-2-Chats
 (20 Apps + Videos) je einen stündlichen Wecker gegeben; die Wecker schaltet eine einmalige Runde Mi 16.12. 9:00 Wien ab

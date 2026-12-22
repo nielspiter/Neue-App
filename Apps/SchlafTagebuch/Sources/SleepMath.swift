@@ -49,6 +49,13 @@ enum SleepMath {
         return values.reduce(0, +) / Double(values.count)
     }
 
+    /// Mittlere Zeit im Bett (von „Gute Nacht“ bis zum Aufstehen, ohne Abzug).
+    static func averageInBed(_ nights: [NightFacts]) -> TimeInterval? {
+        let values = nights.compactMap(\.inBed)
+        guard !values.isEmpty else { return nil }
+        return values.reduce(0, +) / Double(values.count)
+    }
+
     struct NoteComparison: Equatable {
         let note: EveningNote
         let withNote: Double
@@ -92,6 +99,15 @@ enum SleepMath {
         return T("duration.hm", minutes / 60, minutes % 60)
     }
 
+    /// Uhrzeit so, wie sie der Nutzer schreibt: „07:00“ oder „7:00 AM“.
+    static func clockLabel(minutesOfDay: Int, calendar: Calendar = .current) -> String {
+        let m = ((minutesOfDay % 1440) + 1440) % 1440
+        guard let date = calendar.date(from: DateComponents(year: 2026, month: 1, day: 15, hour: m / 60, minute: m % 60)) else {
+            return clockText(minutesOfDay: m)
+        }
+        return date.local(date: .omitted, time: .shortened)
+    }
+
     /// Minuten ab 18:00 als Uhrzeit, z. B. 327 → „23:27“.
     static func clockText(eveningMinutes: Int) -> String {
         clockText(minutesOfDay: (eveningMinutes + 18 * 60) % (24 * 60))
@@ -116,6 +132,26 @@ enum AlarmPlan {
         return calendar.date(byAdding: .day, value: 1, to: today) ?? today
     }
 
+    /// Längste Zeit, die der Wecker am Stück klingelt.
+    static let ringMinutes = 30
+
+    static func silentAfter(alarm: Date) -> Date { alarm.addingTimeInterval(Double(ringMinutes) * 60) }
+
+    /// Wer sich erst kurz vor der Weckzeit hinlegt, soll nicht sofort geweckt werden: Das sanfte Fenster nimmt dann
+    /// höchstens die Hälfte der verbleibenden Zeit ein.
+    static func effectiveWindow(_ window: Int, alarm: Date, now: Date) -> Int {
+        let left = Int(alarm.timeIntervalSince(now) / 60)
+        return max(0, min(window, left / 2))
+    }
+
+    /// Anteil der Rampe, der schon erklungen ist (0…1).
+    static func progress(at now: Date, alarm: Date, windowMinutes: Int) -> Double {
+        let start = windowStart(alarm: alarm, windowMinutes: windowMinutes)
+        if now >= alarm { return 1 }
+        guard windowMinutes > 0, now > start else { return 0 }
+        return now.timeIntervalSince(start) / alarm.timeIntervalSince(start)
+    }
+
     static func windowStart(alarm: Date, windowMinutes: Int) -> Date {
         alarm.addingTimeInterval(-Double(max(0, windowMinutes)) * 60)
     }
@@ -132,5 +168,58 @@ enum AlarmPlan {
     /// Klingelt der Wecker zu diesem Zeitpunkt (Fenster begonnen)?
     static func isRinging(at now: Date, alarm: Date, windowMinutes: Int) -> Bool {
         now >= windowStart(alarm: alarm, windowMinutes: windowMinutes)
+    }
+}
+
+/// Rechnung der Weckrampe: 20 Striche zu je zwei Minuten vor der Weckzeit. Nur die Striche im sanften Fenster steigen an.
+enum RampScale {
+    static let bars = 20
+    static let minutesPerBar = AlarmSettings.maxWindow / bars
+
+    static func activeBars(window: Int) -> Int { min(bars, max(0, Int((Double(window) / Double(minutesPerBar)).rounded()))) }
+
+    /// Höhe 0…1 des Strichs; 0 = noch still.
+    static func level(bar: Int, window: Int) -> Double {
+        let active = activeBars(window: window)
+        guard active > 0, bar >= bars - active, bar < bars else { return 0 }
+        return Double(bar - (bars - active) + 1) / Double(active)
+    }
+
+    /// Fenster (gerade Minuten, 0…40), wenn der linke Griff bei `share` (0 = ganz links, 1 = Weckzeit) steht.
+    static func window(atShare share: Double) -> Int {
+        let bar = ((1 - min(1, max(0, share))) * Double(bars)).rounded()
+        return Int(bar) * minutesPerBar
+    }
+
+    /// Neue Weckzeit (Minuten ab Mitternacht) beim Ziehen am rechten Griff: je 9 Punkt fünf Minuten.
+    static func alarm(from minutes: Int, dragged points: Double) -> Int {
+        let steps = Int((points / 9).rounded())
+        // Auf volle fünf Minuten einrasten, sobald gezogen wird.
+        let base = steps == 0 ? minutes : Int((Double(minutes) / 5).rounded()) * 5
+        return ((base + steps * 5) % 1440 + 1440) % 1440
+    }
+}
+
+/// Was mit einer Nacht geschieht, die beim Öffnen der App noch offen ist (App oder iPhone wurde nachts neu gestartet).
+enum NightRecovery: Equatable {
+    /// Weiter mit dem Nachtbildschirm.
+    case resume(NightState)
+    /// Nacht abschließen und nach dem Gefühl fragen; die Zeit lässt sich dort ändern.
+    case finish(wake: Date)
+
+    static func decide(bedtime: Date, storedAlarm: Date?, state: NightState?, now: Date = .now) -> NightRecovery {
+        if let stopped = state?.stoppedAt { return .finish(wake: max(stopped, bedtime)) }
+        let alarm = state?.alarm ?? storedAlarm
+        if let alarm {
+            if now < alarm {
+                return .resume(NightState(startedAt: bedtime, alarm: alarm, window: state?.window ?? 0))
+            }
+            // Kurz nach der Weckzeit geöffnet = jetzt aufgestanden, viel später = Weckzeit als bester Anhalt.
+            return .finish(wake: now.timeIntervalSince(alarm) < 3 * 3600 ? now : alarm)
+        }
+        if now.timeIntervalSince(bedtime) < 14 * 3600 {
+            return .resume(NightState(startedAt: bedtime, alarm: nil, window: 0))
+        }
+        return .finish(wake: bedtime.addingTimeInterval(8 * 3600))
     }
 }

@@ -1,7 +1,9 @@
 import Foundation
 import AVFoundation
+import AudioToolbox
 import UserNotifications
 import Observation
+import PhotoCore
 
 /// Einstellungen des Weckers (nur auf dem iPhone, UserDefaults).
 enum AlarmSettings {
@@ -10,85 +12,222 @@ enum AlarmSettings {
     static let windowKey = "nacht.alarm.window"
     static let enabledKey = "nacht.alarm.enabled"
     static let snoozeKey = "nacht.alarm.snooze"
+    static let soundKey = "nacht.alarm.sound"
+    static let vibrateKey = "nacht.alarm.vibrate"
     static let reminderKey = "nacht.reminder.enabled"
     static let reminderHourKey = "nacht.reminder.hour"
     static let reminderMinuteKey = "nacht.reminder.minute"
 
-    /// Fenster, die man wählen kann (Minuten). 0 = ohne sanften Anlauf, klingelt genau zur Weckzeit.
-    static let windows = [0, 10, 20, 30]
+    /// Längstes sanftes Fenster in Minuten. 0 = ohne sanften Anlauf, klingelt genau zur Weckzeit.
+    static let maxWindow = 40
+
+    static let all = [hourKey, minuteKey, windowKey, enabledKey, snoozeKey, soundKey, vibrateKey,
+                      reminderKey, reminderHourKey, reminderMinuteKey]
+}
+
+/// Die Wecktöne, alle selbst erzeugt und unter 30 Sekunden (sonst spielt iOS bei Mitteilungen den Standardton).
+enum AlarmSound: String, CaseIterable, Identifiable {
+    case bells = "morgenglocken", bowl = "klangschale", wood = "holzklang"
+
+    var id: String { rawValue }
+    var fileName: String { rawValue + ".wav" }
+
+    var title: String {
+        switch self {
+        case .bells: return T("sound.bells")
+        case .bowl: return T("sound.bowl")
+        case .wood: return T("sound.wood")
+        }
+    }
+
+    static var chosen: AlarmSound {
+        AlarmSound(rawValue: UserDefaults.standard.string(forKey: AlarmSettings.soundKey) ?? "") ?? .bells
+    }
+}
+
+/// Stand der laufenden Nacht außerhalb des Arbeitsspeichers. So geht nichts verloren, wenn iOS die App nachts beendet,
+/// und die Tasten des System-Weckers wirken auch ohne offene App.
+struct NightState: Codable, Equatable {
+    var startedAt: Date
+    var alarm: Date?
+    var window: Int
+    /// Gesetzt, wenn am System-Wecker „Aufstehen“ getippt wurde.
+    var stoppedAt: Date?
+
+    static let key = "nacht.running"
+
+    static func load(_ defaults: UserDefaults = .standard) -> NightState? {
+        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(NightState.self, from: $0) }
+    }
+
+    func save(_ defaults: UserDefaults = .standard) {
+        if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key) }
+    }
+
+    static func clear(_ defaults: UserDefaults = .standard) { defaults.removeObject(forKey: key) }
 }
 
 /// Der Wecker. Solange die Nacht läuft, bleibt die App mit einem stillen Ton wach (Hintergrund-Audio); im Fenster
-/// beginnt der eigene Glockenton leise und wird bis zur Weckzeit voll laut. Als Sicherung plant die App zusätzlich
-/// Mitteilungen mit Ton zur Weckzeit und ab iOS 26 einen System-Wecker (SystemAlarm), falls die App beendet wurde.
+/// beginnt der Weckton leise und wird bis zur Weckzeit voll laut. Falls iOS die App beendet, sichern zwei Wege ab:
+/// ab iOS 26 der System-Wecker (SystemAlarm, eine Minute nach der Weckzeit), sonst Mitteilungen mit Ton.
 @MainActor
 @Observable
 final class AlarmEngine {
+    static let shared = AlarmEngine()
+
+    /// Nur Tests stellen auf `false`: dann ohne Systemabfragen und ohne echte Planung.
+    private let plansBackups: Bool
+
+    init(plansBackups: Bool = true) { self.plansBackups = plansBackups }
+
     enum State: Equatable {
         case idle
         case sleeping(alarm: Date?, window: Int)
         case ringing(alarm: Date)
     }
 
+    /// Was wirklich gestellt ist (nach dem Planen bei iOS nachgefragt), nicht was gewünscht war.
+    struct Safety: Equatable {
+        var checked = false
+        var system: Date?
+        var notification: Date?
+        var isEmpty: Bool { system == nil && notification == nil }
+    }
+
     private(set) var state: State = .idle
     private(set) var startedAt: Date?
+    private(set) var safety = Safety()
+    /// iPhone so leise gestellt, dass der Ton der App nicht weckt.
+    private(set) var volumeTooLow = false
+    /// Ton geht an Kopfhörer oder einen anderen Lautsprecher statt ans iPhone.
+    private(set) var playsElsewhere = false
 
     private var silence: AVAudioPlayer?
     private var chime: AVAudioPlayer?
     private var timer: Timer?
+    private var observers: [NSObjectProtocol] = []
+    /// Zählt bei jedem Stellen, Schlummern und Beenden hoch: Ein überholtes Planen räumt hinter sich auf.
+    private var plan = 0
 
-    static let backupIDs = ["nacht.alarm.backup.0", "nacht.alarm.backup.1", "nacht.alarm.backup.2"]
+    static let backupIDs = (0..<6).map { "nacht.alarm.backup.\($0)" }
+    /// Minuten nach der Weckzeit, zu denen Mitteilungen mit Ton kommen.
+    static let backupMinutes = [0, 1, 2, 4, 6, 10]
+    static let testID = "nacht.alarm.test"
+    /// Unter dieser Lautstärke warnt der Nachtbildschirm.
+    static let quietBelow: Float = 0.35
 
     var isRunning: Bool { state != .idle }
 
+    /// Weckzeit, die gerade gilt (nach dem Schlummern die neue).
+    var currentAlarm: Date? {
+        switch state {
+        case .idle: return nil
+        case let .sleeping(alarm, _): return alarm
+        case let .ringing(alarm): return alarm
+        }
+    }
+
+    var currentWindow: Int {
+        if case let .sleeping(_, window) = state { return window }
+        return NightState.load()?.window ?? 0
+    }
+
     /// Nacht beginnen. `alarm == nil`: ohne Wecker (nur Tagebuch).
     func start(alarm: Date?, windowMinutes: Int, now: Date = .now) {
-        startedAt = now
-        state = .sleeping(alarm: alarm, window: windowMinutes)
+        let window = alarm.map { AlarmPlan.effectiveWindow(windowMinutes, alarm: $0, now: now) } ?? 0
+        run(NightState(startedAt: now, alarm: alarm, window: window))
+    }
+
+    /// Nach einem Neustart der App in der Nacht weitermachen.
+    func resume(_ night: NightState) { run(night) }
+
+    private func run(_ night: NightState) {
+        startedAt = night.startedAt
+        state = .sleeping(alarm: night.alarm, window: night.window)
+        night.save()
+        plan += 1
+        safety = Safety()
         // Ohne Wecker bleibt die App nicht wach: Hintergrund-Audio nur, wenn morgens wirklich ein Ton kommt (Apple 2.5.4).
-        guard let alarm else { return }
-        configureSession()
-        silence = player(resource: "stille", volume: 0.0)
-        silence?.play()
-        scheduleBackup(at: alarm)
+        guard let alarm = night.alarm else { return }
+        observeAudio()
+        keepAwake()
         startTimer()
+        arm(at: alarm)
     }
 
     /// Schlummern: Ton aus, in `minutes` Minuten wieder (kurzer Anlauf von zwei Minuten).
     func snooze(minutes: Int, now: Date = .now) {
+        guard var night = NightState.load() else { return }
         chime?.stop()
+        chime = nil
         let next = now.addingTimeInterval(Double(minutes) * 60)
-        state = .sleeping(alarm: next, window: min(2, minutes))
-        Self.cancelBackup()
-        scheduleBackup(at: next)
+        night.alarm = next
+        night.window = min(2, minutes)
+        night.save()
+        plan += 1
+        safety = Safety()
+        cancelBackups()
+        if isRunning { state = .sleeping(alarm: next, window: night.window) }
+        arm(at: next)
     }
 
     /// Wecker aus und Nacht beenden. Gibt den Beginn der Nacht zurück.
     @discardableResult
     func stop() -> Date? {
+        plan += 1
         timer?.invalidate()
         timer = nil
         chime?.stop()
         silence?.stop()
         chime = nil
         silence = nil
-        Self.cancelBackup()
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
+        observers = []
+        cancelBackups()
+        if state != .idle {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
         let began = startedAt
         state = .idle
         startedAt = nil
+        safety = Safety()
+        NightState.clear()
         return began
     }
 
-    /// Ton kurz anspielen (Einstellungen), höchstens drei Sekunden.
-    func preview() {
-        configureSession()
-        let sample = player(resource: "morgenglocken", volume: 0.6)
+    // MARK: Tasten des System-Weckers (laufen auch ohne offene App)
+
+    /// „Aufstehen“ am System-Wecker: Ton aus, Zeitpunkt merken. Die Nacht schließt der Nachtbildschirm oder der nächste Start.
+    func systemStop(now: Date = .now) {
+        guard var night = NightState.load() else { return }
+        _ = stop()
+        night.stoppedAt = now
+        night.save()
+        NotificationCenter.default.post(name: Self.stoppedBySystem, object: now)
+    }
+
+    func systemSnooze(now: Date = .now) {
+        let stored = UserDefaults.standard.integer(forKey: AlarmSettings.snoozeKey)
+        snooze(minutes: stored > 0 ? stored : 9, now: now)
+    }
+
+    static let stoppedBySystem = Notification.Name("nacht.stoppedBySystem")
+
+    // MARK: Anhören
+
+    /// Ton kurz anspielen (Einstellungen), höchstens vier Sekunden.
+    func preview(_ sound: AlarmSound) {
+        guard state == .idle else { return }
+        chime?.stop()
+        activateSession()
+        let sample = player(sound.rawValue, volume: 0.6)
         chime = sample
         sample?.play()
         Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
-            if self?.state == .idle { self?.chime?.stop() }
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            guard let self, self.state == .idle, self.chime === sample else { return }
+            self.chime?.stop()
+            self.chime = nil
         }
     }
 
@@ -105,33 +244,87 @@ final class AlarmEngine {
     }
 
     func tick(now: Date) {
-        switch state {
-        case .idle:
-            return
-        case let .sleeping(alarm, window):
+        guard state != .idle else { return }
+        checkOutput()
+        // Nach Anruf, Siri oder dem Wecker einer anderen App steht der stille Ton: wieder anwerfen, sonst schläft die App ein.
+        if silence?.isPlaying != true { keepAwake() }
+        if case let .sleeping(alarm, window) = state {
             guard let alarm, AlarmPlan.isRinging(at: now, alarm: alarm, windowMinutes: window) else { return }
-            if chime == nil || chime?.isPlaying == false {
-                chime = player(resource: "morgenglocken", volume: 0)
-                chime?.numberOfLoops = -1
-                chime?.play()
-            }
-            chime?.volume = AlarmPlan.volume(at: now, alarm: alarm, windowMinutes: window)
+            ring(volume: AlarmPlan.volume(at: now, alarm: alarm, windowMinutes: window))
             if now >= alarm { state = .ringing(alarm: alarm) }
-        case .ringing:
-            chime?.volume = 1
-            if chime?.isPlaying == false { chime?.play() }
+        } else if case let .ringing(alarm) = state {
+            guard now < AlarmPlan.silentAfter(alarm: alarm) else {
+                chime?.stop()
+                return
+            }
+            ring(volume: 1)
+            if UserDefaults.standard.object(forKey: AlarmSettings.vibrateKey) as? Bool ?? true {
+                AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+            }
         }
     }
 
+    private func ring(volume: Float) {
+        if chime == nil {
+            // Läuft noch ein Hörbuch, wird es beim Wecken leiser.
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.duckOthers])
+            chime = player(AlarmSound.chosen.rawValue, volume: volume)
+        }
+        if chime?.isPlaying == false { chime?.play() }
+        chime?.volume = volume
+    }
+
+    /// Klingt der Weckton gerade?
+    var isSounding: Bool { chime?.isPlaying == true }
+    /// Hält der stille Ton die App wach?
+    var isHoldingAwake: Bool { silence?.isPlaying == true }
+
     // MARK: Ton
 
-    private func configureSession() {
+    /// Zusammen mit anderen Apps abspielbar: Wer mit einem Hörbuch einschläft, beendet damit nicht unseren Wecker.
+    private func activateSession() {
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, options: [])
+        try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? session.setActive(true)
     }
 
-    private func player(resource: String, volume: Float) -> AVAudioPlayer? {
+    private func keepAwake() {
+        activateSession()
+        if silence == nil { silence = player("stille", volume: 1) }
+        silence?.play()
+    }
+
+    private func checkOutput() {
+        let session = AVAudioSession.sharedInstance()
+        volumeTooLow = session.outputVolume < Self.quietBelow
+        playsElsewhere = session.currentRoute.outputs.contains { $0.portType != .builtInSpeaker }
+    }
+
+    private func observeAudio() {
+        guard observers.isEmpty else { return }
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+            guard raw == AVAudioSession.InterruptionType.ended.rawValue else { return }
+            MainActor.assumeIsolated { self?.tick(now: .now) }
+        })
+        observers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
+            // Nur echte Gerätewechsel; das eigene Einschalten des Tons meldet sich hier auch.
+            let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+            guard raw == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue
+                || raw == AVAudioSession.RouteChangeReason.newDeviceAvailable.rawValue else { return }
+            MainActor.assumeIsolated { self?.tick(now: .now) }
+        })
+        observers.append(center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.silence = nil
+                self?.chime = nil
+                self?.tick(now: .now)
+            }
+        })
+    }
+
+    private func player(_ resource: String, volume: Float) -> AVAudioPlayer? {
         guard let url = Bundle.main.url(forResource: resource, withExtension: "wav"),
               let player = try? AVAudioPlayer(contentsOf: url) else { return nil }
         player.numberOfLoops = -1
@@ -140,35 +333,111 @@ final class AlarmEngine {
         return player
     }
 
-    // MARK: Sicherung über Mitteilungen
+    // MARK: Sicherung, falls iOS die App beendet
 
-    private func scheduleBackup(at alarm: Date) {
-        let center = UNUserNotificationCenter.current()
-        for (index, id) in Self.backupIDs.enumerated() {
-            let content = UNMutableNotificationContent()
-            content.title = T("alarm.backup.title")
-            content.body = T("alarm.backup.body")
-            content.sound = UNNotificationSound(named: UNNotificationSoundName("morgenglocken.wav"))
-            content.interruptionLevel = .timeSensitive
-            let date = alarm.addingTimeInterval(Double(index) * 120)
-            let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
-            let request = UNNotificationRequest(identifier: id, content: content,
-                                                trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
-            center.add(request)
+    private func arm(at alarm: Date) {
+        guard plansBackups else { return }
+        // Bei automatischen Bildschirmfotos keine Systemabfrage (bliebe auf allen Fotos stehen); gezeigt wird der Normalfall.
+        if UserDefaults.standard.bool(forKey: "seedDemo") {
+            safety = Safety(checked: true, system: SystemWake.time(for: alarm), notification: nil)
+            return
         }
-        #if canImport(AlarmKit)
-        if #available(iOS 26.0, *) {
-            Task { await SystemAlarm.schedule(at: alarm.addingTimeInterval(60)) }
+        let mine = plan
+        Task {
+            // Erst fragen, dann planen: Ohne Erlaubnis verwirft iOS die Mitteilung.
+            var result = Safety()
+            result.system = await SystemWake.schedule(at: alarm)
+            if mine == plan, await Reminders.requestPermission(), mine == plan {
+                result.notification = await Self.scheduleNotifications(at: alarm)
+            }
+            guard mine == plan else {
+                // Inzwischen aufgestanden: Diese Planung gehört niemandem mehr. Nach dem Schlummern räumt die neue selbst auf.
+                if !isRunning { cancelBackups() }
+                return
+            }
+            result.checked = true
+            safety = result
         }
-        #endif
     }
 
-    static func cancelBackup() {
+    /// Plant die Mitteilungen und fragt nach, ob iOS sie angenommen hat.
+    static func scheduleNotifications(at alarm: Date, now: Date = .now) async -> Date? {
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: backupIDs)
-        center.removeDeliveredNotifications(withIdentifiers: backupIDs)
-        #if canImport(AlarmKit)
-        if #available(iOS 26.0, *) { SystemAlarm.cancel() }
-        #endif
+        for (id, minutes) in zip(backupIDs, backupMinutes) {
+            let date = alarm.addingTimeInterval(Double(minutes) * 60)
+            guard date > now else { continue }
+            try? await center.add(request(id: id, at: date, title: T("alarm.backup.title"), body: T("alarm.backup.body")))
+        }
+        let pending = Set(await center.pendingNotificationRequests().map(\.identifier))
+        return zip(backupIDs, backupMinutes).first { pending.contains($0.0) }
+            .map { alarm.addingTimeInterval(Double($0.1) * 60) }
+    }
+
+    static func request(id: String, at date: Date, title: String, body: String) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = UNNotificationSound(named: UNNotificationSoundName(AlarmSound.chosen.fileName))
+        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
+        return UNNotificationRequest(identifier: id, content: content,
+                                     trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
+    }
+
+    private func cancelBackups() {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: Self.backupIDs)
+        center.removeDeliveredNotifications(withIdentifiers: Self.backupIDs)
+        SystemWake.cancel()
+    }
+
+    /// Probe der Sicherung: klingelt in zehn Sekunden, ohne dass die App offen sein muss.
+    /// Liefert `false`, wenn weder System-Wecker noch Mitteilung erlaubt sind.
+    static func testBackup() async -> Bool {
+        let date = Date.now.addingTimeInterval(10)
+        if await SystemWake.schedule(at: date, test: true) != nil { return true }
+        guard await Reminders.requestPermission() else { return false }
+        do {
+            try await UNUserNotificationCenter.current().add(request(id: testID, at: date, title: T("facts.test.title"), body: T("facts.test.body")))
+            return true
+        } catch {
+            return false
+        }
+    }
+}
+
+/// Erinnerung an die Schlafenszeit. Der Schalter steht nur auf „an“, wenn iOS die Erinnerung wirklich angenommen hat.
+enum BedtimeReminder {
+    static let id = "nacht.reminder"
+
+    /// Einschalten: fragt nach der Erlaubnis. `false` = abgelehnt, nichts geplant, Schalter bleibt aus.
+    @discardableResult
+    static func enable(hour: Int, minute: Int, defaults: UserDefaults = .standard) async -> Bool {
+        guard await Reminders.requestPermission() else {
+            disable(defaults: defaults)
+            return false
+        }
+        await Reminders.scheduleDaily(id: id, hour: hour, minute: minute, title: T("reminder.title"), body: T("reminder.body"))
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests().contains { $0.identifier == id }
+        // Uhrzeit mitspeichern: Sonst stünde nach dem nächsten Start 0:00 statt der Vorgabe.
+        defaults.set(hour, forKey: AlarmSettings.reminderHourKey)
+        defaults.set(minute, forKey: AlarmSettings.reminderMinuteKey)
+        defaults.set(pending, forKey: AlarmSettings.reminderKey)
+        return pending
+    }
+
+    static func disable(defaults: UserDefaults = .standard) {
+        Reminders.cancel([id])
+        defaults.set(false, forKey: AlarmSettings.reminderKey)
+    }
+
+    /// Beim Start und nach einem Sprachwechsel: Text erneuern; wurde die Erlaubnis in iOS entzogen, Schalter aus.
+    static func refresh(defaults: UserDefaults = .standard) async {
+        guard defaults.bool(forKey: AlarmSettings.reminderKey) else { return }
+        guard await Reminders.isAuthorized() else {
+            disable(defaults: defaults)
+            return
+        }
+        await enable(hour: defaults.integer(forKey: AlarmSettings.reminderHourKey),
+                     minute: defaults.integer(forKey: AlarmSettings.reminderMinuteKey), defaults: defaults)
     }
 }

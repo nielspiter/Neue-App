@@ -33,15 +33,54 @@ enum AppSprache {
         return Bundle.preferredLocalizations(from: supported, forPreferences: Locale.preferredLanguages).first ?? "en"
     }
 
-    /// Für Datum und Zahlen: bei „Wie das iPhone“ die Einstellungen des iPhones, sonst die gewählte Sprache.
-    static var locale: Locale {
-        chosen.isEmpty ? Locale.autoupdatingCurrent : Locale(identifier: chosen)
+    /// Für Datum und Zahlen: Sprache wie angezeigt, Land und 12- oder 24-Stunden-Uhr wie im iPhone.
+    static var locale: Locale { locale(code: code, device: .current) }
+
+    static func locale(code: String, device: Locale) -> Locale {
+        if device.language.languageCode?.identifier == code { return device }
+        var parts = Locale.Components(languageCode: Locale.LanguageCode(code), languageRegion: device.region)
+        parts.hourCycle = device.hourCycle
+        return Locale(components: parts)
+    }
+
+    /// Wahl anwenden: ab dem nächsten Start sprechen auch Systemfenster und Datumsangaben des Kerns diese Sprache.
+    static func applyToSystem(_ code: String, defaults: UserDefaults = .standard) {
+        if code.isEmpty {
+            defaults.removeObject(forKey: "AppleLanguages")
+        } else {
+            defaults.set([code], forKey: "AppleLanguages")
+        }
     }
 
     static var bundle: Bundle {
         guard let path = Bundle.main.path(forResource: code, ofType: "lproj"),
               let bundle = Bundle(path: path) else { return .main }
         return bundle
+    }
+}
+
+/// Texte des Kerns (Bezahlseite) in der gewählten Sprache. Der Kern selbst folgt nur der Sprache des iPhones.
+enum KernTexte {
+    static func table(_ code: String = AppSprache.code) -> [String: String] {
+        guard let url = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle"),
+              let kern = Bundle(url: url),
+              let file = kern.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: code),
+              let table = NSDictionary(contentsOf: file) as? [String: String] else { return [:] }
+        return table
+    }
+
+    /// Eigene Wortlaute: durchgehend „Sie“, kurze Verweise in einer Zeile, keine Rede von „Auswertungen“, die es hier nicht gibt.
+    static let ownKeys = ["paywall.trialNote", "paywall.trialNote.ask", "paywall.unavailable", "paywall.calm.charge",
+                          "paywall.calm.cancel", "paywall.fine.trialDate", "paywall.fine.plain", "paywall.restore",
+                          "paywall.terms", "paywall.privacy", "trial.notification", "paywall.pending.message"]
+
+    static var all: [String: String] {
+        var texts = table()
+        for key in ownKeys {
+            let own = "core.\(key)"
+            texts[key] = T(own)
+        }
+        return texts
     }
 }
 

@@ -25,7 +25,7 @@ enum SleepProtocol {
         var summary: [(String, String)] = [(T("pdf.nights"), "\(recent.count)")]
         if let duration = SleepMath.averageDuration(recent) { summary.append((T("pdf.avgDuration"), SleepMath.durationText(duration))) }
         if let bed = SleepMath.bedtimeRegularity(recent) {
-            summary.append((T("pdf.avgBedtime"), T("pdf.bedtime.value", SleepMath.clockText(eveningMinutes: bed.eveningMinutes), bed.spread)))
+            summary.append((T("pdf.avgBedtime"), T("pdf.bedtime.value", SleepMath.clockLabel(minutesOfDay: bed.eveningMinutes + 18 * 60), bed.spread)))
         }
         if let feeling = SleepMath.averageFeeling(recent) {
             summary.append((T("pdf.avgFeeling"), feeling.oneDecimal + " / 5"))
@@ -56,14 +56,8 @@ enum SleepProtocol {
         return report.data()
     }
 
-    /// Schreibt das PDF in einen vorläufigen Ordner (zum Teilen) und gibt die Adresse zurück.
+    /// Schreibt das PDF in den Zwischenordner (zum Teilen) und gibt die Adresse zurück.
     static func file(_ nights: [NightFacts], now: Date = .now) -> URL? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(T("pdf.filename") + ".pdf")
-        do {
-            try pdf(nights, now: now).write(to: url, options: .atomic)
-            return url
-        } catch {
-            return nil
-        }
+        ShareFiles.write(pdf(nights, now: now), name: T("pdf.filename") + ".pdf")
     }
 }

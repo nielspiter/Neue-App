@@ -1,244 +1,318 @@
 import SwiftUI
 import SwiftData
-import Charts
 import PhotoCore
 
-/// Verlauf (Nachtdruck, Platz 1 Astra-5-1): durchschnittliche Zeit im Bett groß, Bettzeit-Spannen je Nacht auf einer
-/// gemeinsamen Zeitachse (aus den echten Zeitpunkten, über Mitternacht), darunter Gefühl und Vergleich der Abende.
-struct TrendView: View {
-    @Environment(CoreServices.self) private var core
-    @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
-    @State private var days = 7
+/// Eine Zeile im Verlaufsbild: eine Nacht, oder in der Gesamtansicht der Schnitt eines Monats. Stunden ab 18:00 des Abends.
+struct BedSpan: Identifiable, Equatable {
+    let id: Date
+    let label: String
+    let start: Double
+    let end: Double
+    let isLast: Bool
 
-    private var hasAccess: Bool { core.purchases.hasAccess }
+    var length: TimeInterval { (end - start) * 3600 }
 
-    private var range: [Night] {
-        // Ab Mitternacht vor (days - 1) Tagen: jeder Wochentag höchstens einmal in der 7-Tage-Ansicht.
-        let calendar = Calendar.current
-        let start = calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: .now)) ?? .now
-        return nights.filter { ($0.wakeTime ?? .distantPast) >= start }
-    }
-
-    private var facts: [NightFacts] { range.map(\.facts) }
-
-    struct Span: Identifiable {
-        let id: Date
-        let label: String
-        let start: Double
-        let end: Double
-        let isLast: Bool
-    }
-
-    /// Stunden seit 18:00 des Abends, an dem die Nacht begann (Zeitumstellung über echte Zeitabstände).
-    static func hoursSinceEvening(_ date: Date, evening: Date) -> Double { date.timeIntervalSince(evening) / 3600 }
-
+    /// 18:00 des Abends, zu dem eine Zubettgehzeit gehört. Wer zwischen Mittag und 18:00 ins Bett geht (Schichtarbeit),
+    /// bekommt den Abend desselben Tages; der Balken beginnt dann links der Achse.
     static func evening(for bed: Date, calendar: Calendar = .current) -> Date {
         let day = calendar.startOfDay(for: bed)
-        let six = calendar.date(byAdding: .hour, value: 18, to: day) ?? day
-        return bed < six ? (calendar.date(byAdding: .day, value: -1, to: six) ?? six) : six
+        let six = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: day) ?? day
+        let noon = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day
+        return bed < noon ? (calendar.date(byAdding: .day, value: -1, to: six) ?? six) : six
     }
 
-    private var spans: [Span] {
-        let finished = range.filter { $0.wakeTime != nil }.reversed()
-        let lastID = finished.last?.id
-        return finished.map { night in
-            let evening = Self.evening(for: night.bedtime)
-            let day = night.wakeTime ?? night.bedtime
-            let label = days <= 7 ? day.local(.dateTime.weekday(.abbreviated)) : day.local(.dateTime.day().month(.defaultDigits))
-            return Span(id: day, label: label,
-                        start: Self.hoursSinceEvening(night.bedtime, evening: evening),
-                        end: Self.hoursSinceEvening(night.wakeTime ?? night.bedtime, evening: evening),
-                        isLast: night.id == lastID)
+    static func nights(_ nights: [NightFacts], short: Bool, calendar: Calendar = .current) -> [BedSpan] {
+        let finished = nights.filter { $0.wakeTime != nil }.sorted { $0.bedtime < $1.bedtime }
+        return finished.enumerated().map { index, night in
+            let evening = evening(for: night.bedtime, calendar: calendar)
+            let wake = night.wakeTime ?? night.bedtime
+            return BedSpan(id: night.bedtime,
+                           label: short ? wake.local(.dateTime.weekday(.abbreviated)) : wake.local(.dateTime.day().month(.defaultDigits)),
+                           start: night.bedtime.timeIntervalSince(evening) / 3600,
+                           end: wake.timeIntervalSince(evening) / 3600,
+                           isLast: index == finished.count - 1)
         }
+    }
+
+    /// Je Monat die mittlere Zubettgeh- und Aufstehzeit.
+    static func months(_ facts: [NightFacts], calendar: Calendar = .current) -> [BedSpan] {
+        let groups = Dictionary(grouping: facts.filter { $0.wakeTime != nil }) { night in
+            calendar.dateInterval(of: .month, for: night.wakeTime ?? night.bedtime)?.start ?? night.bedtime
+        }
+        let keys = groups.keys.sorted()
+        return keys.map { key in
+            let spans = nights(groups[key] ?? [], short: true, calendar: calendar)
+            let count = Double(max(spans.count, 1))
+            return BedSpan(id: key, label: key.local(.dateTime.month(.abbreviated).year(.twoDigits)),
+                           start: spans.map(\.start).reduce(0, +) / count,
+                           end: spans.map(\.end).reduce(0, +) / count,
+                           isLast: key == keys.last)
+        }
+    }
+
+    /// Achse mindestens 21 bis 10 Uhr, bei Schichtarbeit so weit wie nötig.
+    static func domain(_ spans: [BedSpan]) -> ClosedRange<Double> {
+        let low = min(3, (spans.map(\.start).min() ?? 3).rounded(.down))
+        let high = max(16, (spans.map(\.end).max() ?? 16).rounded(.up))
+        return low...high
+    }
+
+    /// Beschriftete Stunden (ab 18:00): 22, 0, 3, 6, 9 Uhr, dazu weitere Dreierschritte bei langen Achsen.
+    static func ticks(_ domain: ClosedRange<Double>) -> [Double] {
+        let late = stride(from: 6.0, through: 48.0, by: 3).filter { $0 <= domain.upperBound - 0.5 }
+        // Wird die Achse sehr lang, reicht jede zweite Marke.
+        let thin = late.count > 6 ? late.enumerated().filter { $0.offset % 2 == 0 }.map(\.element) : late
+        let early: [Double] = domain.upperBound - domain.lowerBound <= 16 ? [4] : []
+        return early + thin
+    }
+}
+
+/// Verlauf: mittlere Zeit im Bett groß, Bettzeiten je Nacht als Balken auf einer gemeinsamen Zeitachse, darunter
+/// Regelmäßigkeit, Gefühl und Vergleich der Abende.
+struct TrendView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
+    @State private var range = Range(rawValue: UserDefaults.standard.string(forKey: "shotRange") ?? "") ?? .week
+
+    enum Range: String, CaseIterable, Identifiable {
+        case week, month, all
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .week: return T("trend.7")
+            case .month: return T("trend.30")
+            case .all: return T("trend.all")
+            }
+        }
+        var days: Int? {
+            switch self {
+            case .week: return 7
+            case .month: return 30
+            case .all: return nil
+            }
+        }
+    }
+
+    private var hasAccess: Bool {
+        #if DEBUG
+        // Nur für Bildschirmfotos: Ansicht mit Tintono Plus.
+        if UserDefaults.standard.bool(forKey: "shotPlus") { return true }
+        #endif
+        return core.purchases.hasAccess
+    }
+
+    private var facts: [NightFacts] { Self.select(nights.map(\.facts), days: range.days) }
+
+    /// Nächte im Zeitraum, ab Mitternacht vor (days − 1) Tagen: jeder Wochentag höchstens einmal in der 7-Tage-Ansicht.
+    static func select(_ nights: [NightFacts], days: Int?, now: Date = .now, calendar: Calendar = .current) -> [NightFacts] {
+        let finished = nights.filter { $0.wakeTime != nil }
+        guard let days else { return finished }
+        let start = calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: now)) ?? now
+        return finished.filter { ($0.wakeTime ?? .distantPast) >= start }
     }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                SerifTitle(T("tab.trend"), style: .title)
-                rangeTabs
-                if days > AppRecipe.freeHistoryDays && !hasAccess {
-                    lockedCard
-                } else if spans.isEmpty {
-                    Text(T("trend.empty")).foregroundStyle(Palette.muted).nachtCard()
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("tab.trend"))
+                rangeTabs.padding(.top, 10)
+                if range != .week && !hasAccess {
+                    lockedCard.padding(.top, 24)
+                } else if facts.isEmpty {
+                    empty.padding(.top, 48)
                 } else {
-                    headline
-                    spanChart
-                    feelingLine
-                    comparisonCard
+                    content
                 }
             }
-            .padding(.horizontal, 22)
+            .padding(.horizontal, Metrics.side)
             .padding(.top, 12)
-            .padding(.bottom, 16)
+            .padding(.bottom, 20)
         }
         .nachtBackground()
     }
 
+    @ViewBuilder private var content: some View {
+        let spans = range == .all ? BedSpan.months(facts) : BedSpan.nights(facts, short: range == .week)
+        if let average = SleepMath.averageInBed(facts) {
+            Text(SleepMath.durationText(average)).font(Typo.book(52)).monospacedDigit().padding(.top, 18)
+            Text(T("trend.inbed.average")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+        }
+        SpanChart(spans: spans, dense: range == .month).padding(.top, 22)
+        VStack(spacing: 0) {
+            if let bed = SleepMath.bedtimeRegularity(facts) {
+                valueRow(T("trend.bedtime"), SleepMath.clockLabel(minutesOfDay: bed.eveningMinutes + 18 * 60),
+                         facts.count > 1 ? T("trend.spread", bed.spread) : nil)
+            }
+            if let sleep = SleepMath.averageDuration(facts) {
+                valueRow(T("trend.duration"), SleepMath.durationText(sleep), T("trend.duration.sub"))
+            }
+            if let feeling = SleepMath.averageFeeling(facts) {
+                valueRow(T("trend.feeling"), T("trend.feeling.value", feeling.oneDecimal), nil)
+            }
+        }
+        .padding(.top, 18)
+        comparison.padding(.top, 28)
+    }
+
     private var rangeTabs: some View {
-        HStack(spacing: 24) {
-            ForEach([7, 30], id: \.self) { value in
-                let on = days == value
-                Button { days = value } label: {
-                    VStack(spacing: 4) {
-                        Text(value == 7 ? T("trend.7") : T("trend.30")).font(Typo.text(17, bold: on))
-                            .foregroundStyle(on ? Palette.mint : Palette.ink)
-                        Rectangle().fill(on ? Palette.accent : .clear).frame(height: 2)
-                    }
-                    .fixedSize()
-                    .frame(minHeight: 44)
+        HStack(spacing: 8) {
+            ForEach(Range.allCases) { item in
+                let on = range == item
+                Button { range = item } label: {
+                    ChipLabel(text: item.title, on: on, wide: true)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
             }
-            Spacer()
-        }
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
-    }
-
-    private var headline: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if let average = SleepMath.averageDuration(facts) {
-                Text(SleepMath.durationText(average)).font(Typo.book(44, relativeTo: .largeTitle))
-            }
-            Text(T("trend.inbed.average")).font(Typo.text(16)).foregroundStyle(Palette.muted)
-            Text(T("diary.count", spans.count)).font(Typo.text(16)).foregroundStyle(Palette.muted)
         }
     }
 
-    private var spanChart: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("trend.spans.title")).font(Typo.title(21))
-            Chart(spans) { span in
-                BarMark(xStart: .value(T("trend.axis.hours"), span.start),
-                        xEnd: .value(T("trend.axis.hours"), span.end),
-                        y: .value(T("trend.axis.day"), span.label),
-                        height: .fixed(days <= 7 ? 4 : 3))
-                    .foregroundStyle(span.isLast ? Palette.mint : Palette.muted)
-                    .accessibilityLabel(Text(span.label))
-                    .accessibilityValue(Text("\(Self.clock(span.start)) – \(Self.clock(span.end))"))
-                RuleMark(x: .value("0", 6.0)).foregroundStyle(Palette.line).lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
-            }
-            .chartXScale(domain: chartDomain)
-            .chartPlotStyle { $0.clipped() }
-            .chartXAxis {
-                // Keine Beschriftung ganz am rechten Rand (wurde zu „0…“ abgeschnitten).
-                AxisMarks(values: [4.0, 6.0, 9.0, 12.0, 15.0].filter { $0 <= chartDomain.upperBound - 2 }) { value in
-                    AxisGridLine().foregroundStyle(Palette.line)
-                    AxisValueLabel { Text(Self.clock(value.as(Double.self) ?? 0)).font(Typo.text(13, relativeTo: .caption)).foregroundStyle(Palette.muted) }
-                }
-            }
-            .chartYAxis {
-                AxisMarks { value in
-                    AxisValueLabel { Text(value.as(String.self) ?? "").font(Typo.text(14, relativeTo: .caption, bold: true)).foregroundStyle(Palette.ink) }
-                }
-            }
-            .frame(height: CGFloat(max(4, spans.count)) * (days <= 7 ? 38 : 16) + 30)
-            if let last = spans.last {
-                Text("\(last.label) · \(Self.clock(last.start)) – \(Self.clock(last.end))")
-                    .font(Typo.text(16, bold: true)).foregroundStyle(Palette.mint)
-            }
-            Text(T("trend.spans.note")).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
-        }
-        .nachtCard(padding: 14)
-    }
-
-    /// Zeitachse mindestens 21:00–10:00, bei Schichtarbeit so weit wie nötig (keine Striche über den Rand).
-    private var chartDomain: ClosedRange<Double> {
-        let low = min(3.0, (spans.map(\.start).min() ?? 3).rounded(.down))
-        let high = max(16.0, (spans.map(\.end).max() ?? 16).rounded(.up))
-        return low...high
-    }
-
-    /// Uhrzeit aus „Stunden seit 18:00“.
-    static func clock(_ hours: Double) -> String {
-        let minutes = Int((hours * 60).rounded()) + 18 * 60
-        return SleepMath.clockText(minutesOfDay: ((minutes % 1440) + 1440) % 1440)
-    }
-
-    private var feelingLine: some View {
+    private func valueRow(_ title: String, _ value: String, _ detail: String?) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(T("trend.feeling")).font(Typo.text(16)).foregroundStyle(Palette.muted)
-            Spacer()
-            if let average = SleepMath.averageFeeling(facts) {
-                Text(T("trend.feeling.value", average.oneDecimal)).font(Typo.book(22, relativeTo: .title3))
-            } else {
-                Text("–").foregroundStyle(Palette.muted)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(Typo.text(17))
+                if let detail { Text(detail).font(Typo.text(14)).foregroundStyle(Palette.muted) }
             }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 12)
+            Text(value).font(Typo.book(20, bold: true)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
         }
-        .nachtCard(padding: 12)
+        .padding(.vertical, 12)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
-    private var comparisonCard: some View {
-        let comparisons = SleepMath.comparisons(facts).prefix(3)
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            StepRamp(levels: StepRamp.full, filled: 0).frame(height: 110).padding(.bottom, 20)
+            PageTitle(T("trend.empty"), size: 21)
+            Text(T("trend.empty.sub")).font(Typo.text(16)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private var comparison: some View {
+        let items = Array(SleepMath.comparisons(facts).prefix(3))
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("trend.compare")).font(Typo.title(21))
+            PageTitle(T("trend.compare"), size: 21)
             if !hasAccess {
-                Button { core.isPaywallPresented = true } label: {
-                    Label(T("trend.compare.locked"), systemImage: "lock")
-                        .font(.subheadline).frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.secondary)
-            } else if comparisons.isEmpty {
-                Text(T("trend.compare.empty")).font(.subheadline).foregroundStyle(Palette.muted)
+                Text(T("trend.compare.locked.sub")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("trend.locked.button")) { core.isPaywallPresented = true }.buttonStyle(QuietButtonStyle())
+            } else if items.isEmpty {
+                Text(T("trend.compare.empty")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
-                ForEach(Array(comparisons), id: \.note) { item in
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text(T("trend.compare.with", item.note.title))
-                                .font(Typo.text(16)).foregroundStyle(Palette.ink)
-                            Spacer()
-                            Text(T("trend.compare.values",
-                                   item.withNote.oneDecimal,
-                                   item.withoutNote.oneDecimal))
-                                .font(Typo.text(16, bold: true)).foregroundStyle(Palette.ink)
-                        }
-                        GeometryReader { proxy in
-                            HStack(spacing: 6) {
-                                Rectangle().fill(Palette.ink).frame(width: proxy.size.width * 0.48 * item.withNote / 5)
-                                Rectangle().fill(Palette.muted.opacity(0.5)).frame(width: proxy.size.width * 0.48 * item.withoutNote / 5)
-                            }
-                        }
-                        .frame(height: 6)
-                        .accessibilityHidden(true)
+                ForEach(items, id: \.note) { item in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(item.note.title).font(Typo.text(17, bold: true))
+                        compareBar(T("trend.compare.on"), item.withNote, Palette.accent)
+                        compareBar(T("trend.compare.off"), item.withoutNote, Palette.quiet)
                     }
+                    .padding(.vertical, 6)
+                    .accessibilityElement(children: .combine)
                 }
-                Text(T("trend.compare.note")).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
+                Text(T("trend.compare.note")).font(Typo.text(14)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .nachtCard(padding: 14)
+    }
+
+    private func compareBar(_ title: String, _ value: Double, _ color: Color) -> some View {
+        HStack(spacing: 10) {
+            Text(title).font(Typo.text(14)).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.6)
+                .frame(width: typeSize.isAccessibilitySize ? 96 : 56, alignment: .leading)
+            GeometryReader { proxy in
+                Capsule().fill(color).frame(width: proxy.size.width * value / 5, height: 10)
+                    .frame(maxHeight: .infinity)
+            }
+            .frame(height: 14)
+            Text(value.oneDecimal).font(Typo.text(15, bold: true)).monospacedDigit().fixedSize()
+        }
     }
 
     private var lockedCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(T("trend.locked.title")).font(Typo.title(21)).frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 10) {
+            PageTitle(range == .month ? T("trend.locked.title") : T("trend.locked.title.all"), size: 21)
             Text(T("trend.locked.body")).font(Typo.text(16)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
             Button(T("trend.locked.button")) { core.isPaywallPresented = true }
-                .buttonStyle(.primary)
+                .buttonStyle(MainButtonStyle())
+                .padding(.top, 10)
         }
-        .nachtCard(padding: 20)
     }
 }
 
-/// Zubettgehzeiten als Punkte auf einem Streifen von 22:00 bis 02:00.
-struct BedtimeStrip: View {
-    let minutes: [Int]
+/// Bettzeiten als runde Balken; links der Tag, rechts die Dauer, oben die Uhrzeiten.
+struct SpanChart: View {
+    let spans: [BedSpan]
+    var dense = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var big: Bool { typeSize.isAccessibilitySize }
+    private var labelWidth: CGFloat { big ? 84 : (dense ? 48 : 52) }
+    private var valueWidth: CGFloat { big ? 104 : 64 }
+    private var rowHeight: CGFloat { big ? 44 : (dense ? 22 : 32) }
+    private var barHeight: CGFloat { dense ? 10 : 14 }
 
     var body: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Palette.line).frame(height: 4)
-                ForEach(Array(minutes.enumerated()), id: \.offset) { _, value in
-                    let share = min(1, max(0, Double(value - 240) / 240))
-                    Circle().fill(Palette.accent.opacity(0.8))
-                        .frame(width: 10, height: 10)
-                        .offset(x: share * (proxy.size.width - 10))
+        let domain = BedSpan.domain(spans)
+        let length = domain.upperBound - domain.lowerBound
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Color.clear.frame(width: labelWidth, height: 1)
+                GeometryReader { proxy in
+                    ForEach(BedSpan.ticks(domain), id: \.self) { tick in
+                        Text("\((Int(tick) + 18) % 24)")
+                            .font(Typo.text(13)).monospacedDigit().foregroundStyle(Palette.muted)
+                            .fixedSize()
+                            .position(x: proxy.size.width * (tick - domain.lowerBound) / length, y: 9)
+                    }
+                }
+                .frame(height: big ? 30 : 18)
+                Color.clear.frame(width: valueWidth, height: 1)
+            }
+            .accessibilityHidden(true)
+            ZStack {
+                HStack(spacing: 8) {
+                    Color.clear.frame(width: labelWidth)
+                    GeometryReader { proxy in
+                        ForEach(BedSpan.ticks(domain), id: \.self) { tick in
+                            Rectangle().fill(Palette.line).frame(width: 1, height: proxy.size.height)
+                                .position(x: proxy.size.width * (tick - domain.lowerBound) / length, y: proxy.size.height / 2)
+                        }
+                    }
+                    Color.clear.frame(width: valueWidth)
+                }
+                VStack(spacing: 0) {
+                    ForEach(spans) { span in row(span, domain: domain, length: length) }
                 }
             }
-            .frame(maxHeight: .infinity)
         }
-        .frame(height: 14)
-        .accessibilityHidden(true)
+    }
+
+    private func row(_ span: BedSpan, domain: ClosedRange<Double>, length: Double) -> some View {
+        HStack(spacing: 8) {
+            Text(span.label)
+                .font(Typo.text(dense ? 12 : 14, bold: span.isLast)).foregroundStyle(span.isLast ? Palette.ink : Palette.muted)
+                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                .frame(width: labelWidth, alignment: .leading)
+            GeometryReader { proxy in
+                let start = proxy.size.width * (span.start - domain.lowerBound) / length
+                let width = max(barHeight, proxy.size.width * (span.end - span.start) / length)
+                Capsule().fill(span.isLast ? Palette.accent : Palette.quiet)
+                    .frame(width: width, height: barHeight)
+                    .position(x: start + width / 2, y: proxy.size.height / 2)
+            }
+            Text(SleepMath.durationText(span.length))
+                .font(Typo.text(dense ? 12 : 13, bold: span.isLast)).foregroundStyle(span.isLast ? Palette.ink : Palette.muted)
+                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                .frame(width: valueWidth, alignment: .trailing)
+        }
+        .frame(height: rowHeight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(span.label)
+        .accessibilityValue(SleepMath.durationText(span.length))
     }
 }

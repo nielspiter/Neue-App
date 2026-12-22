@@ -111,6 +111,9 @@ final class Night {
         return SleepMath.sleepDuration(bed: bedtime, wake: wakeTime, latencyMinutes: latency.rawValue)
     }
 
+    /// Zeit im Bett ohne Abzug.
+    var inBed: TimeInterval? { wakeTime.map { max(0, $0.timeIntervalSince(bedtime)) } }
+
     var isComplete: Bool { wakeTime != nil && Feeling.range.contains(feeling) }
 
     var facts: NightFacts {
@@ -127,6 +130,8 @@ struct NightFacts: Equatable, Sendable {
     var latencyMinutes: Int = 0
     var wakeups: Int = 0
     var notes: Set<EveningNote> = []
+
+    var inBed: TimeInterval? { wakeTime.map { max(0, $0.timeIntervalSince(bedtime)) } }
 
     var duration: TimeInterval? {
         guard let wakeTime else { return nil }

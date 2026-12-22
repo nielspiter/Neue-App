@@ -2,11 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Farben von Nachtbuch nach dem Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026, Vorrang vor „Nachtdruck“):
-/// helle, kühle Grundlage wie Cal AI, weiße Karten, eine eigene Akzentfarbe „Nachtlicht-Bernstein“ (15.12.2026: Lavendelblau fiel bei Astra
-/// und im Blindtest durch, zu nah an Indigo; Grün ist im Portfolio vierfach belegt), echtes Dunkel im dunklen Modus.
-/// Bernstein nur als Fläche (Knopf, Treppe, Unterstreichung); Schrift bleibt Grafit, weil Bernstein auf Weiß zu schwach ist.
-/// Der Nachtbildschirm ist immer tiefschwarz (blendet nachts nicht).
+/// Farben nach dem Projektstandard Design (koordination/DESIGN_STANDARD.md): ein Grund auf allen Seiten, auch auf denen des
+/// Kerns (Weiß, dunkel Schwarz), Flächen in kühlem Hellgrau ohne Rahmen und Schatten, eine Akzentfarbe Bernstein.
+/// Bernstein nur als Fläche; als Schrift auf Hell gilt `link` (dunkles Bernstein, 6,6:1).
 enum Palette {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -16,90 +14,131 @@ enum Palette {
         })
     }
 
-    /// Akzent Nachtlicht-Bernstein (Honig): Hauptknopf, Treppe, Auswahl-Strich. Nur Fläche, nie kleine Schrift auf Weiß.
-    static let accent = dynamic(0xDE9226, 0xD99A3E)
-    /// Schrift auf dem Akzent (Grafit, ca. 7:1).
-    static let onAccent = dynamic(0x191C23, 0x0B0B0F)
-    /// Hervorgehobene Schrift und Symbole: hell Grafit (lesbar), dunkel gedämpftes Bernstein.
-    static let accentInk = dynamic(0x191C23, 0xE0A957)
-    /// Früherer Name für hervorgehobene Schrift.
-    static let mint = accentInk
-    /// Helle Tönung des Akzents (Hinterlegung einer Auswahl).
+    static let accent = dynamic(0xDD9228, 0xDD9228)
+    static let onAccent = dynamic(0x111418, 0x111418)
+    /// Tippbare Schrift.
+    static let link = dynamic(0x8A5200, 0xE0A957)
     static let accentSoft = dynamic(0xFCF1DF, 0x2E2414)
-    static let ground = dynamic(0xF6F7F9, 0x0B0B0F)
-    static let card = dynamic(0xFFFFFF, 0x16171C)
-    static let line = dynamic(0xECEDF0, 0x26272D)
-    static let ink = dynamic(0x111827, 0xF3F4F6)
-    static let muted = dynamic(0x6B7280, 0x9CA3AF)
-    static let sage = accent
-    static let sageSoft = accentSoft
-    /// Nachtbildschirm (immer dunkel).
-    static let night = Color(hex: 0x0B0B0F)
+    static let ground = dynamic(0xFFFFFF, 0x000000)
+    static let card = dynamic(0xF5F6F8, 0x16171C)
+    static let line = dynamic(0xE6E8EC, 0x2A2B31)
+    /// Stiller Strich der Rampe, Balken vergangener Nächte.
+    static let quiet = dynamic(0xC9D1DB, 0x4A4F59)
+    static let ink = dynamic(0x111418, 0xF3F4F6)
+    static let muted = dynamic(0x5F6672, 0x9CA3AF)
+
+    /// Nachtbildschirm (immer dunkel, blendet nachts nicht).
+    static let night = Color(hex: 0x000000)
     static let nightInk = Color(hex: 0xF3F4F6)
     static let nightMuted = Color(hex: 0x9CA3AF)
-    static let nightLine = Color(hex: 0x26272D)
-    /// Gedämpftes Bernstein für den Nachtbildschirm (blendet im dunklen Raum nicht).
-    static let nightAccent = Color(hex: 0xC98A2E)
+    static let nightLine = Color(hex: 0x33353C)
+    static let nightAccent = Color(hex: 0xDD9228)
 }
 
-/// Schrift nach Projektstandard: iOS-Systemschrift, große Zahlen und Uhrzeiten in SF Pro Rounded (leicht),
-/// Titel semibold, Text regular. Wächst mit der eingestellten Schriftgröße.
+/// Seitenrand aller Seiten.
+enum Metrics {
+    static let side: CGFloat = 20
+    static let button: CGFloat = 56
+}
+
+/// Systemschrift, Uhrzeiten und Zahlen in SF Pro Rounded. Wächst mit der eingestellten Schriftgröße (gedeckelt, damit
+/// große Uhrzeiten auf den Bildschirm passen).
 enum Typo {
-    /// Zahlen, Uhrzeiten (SF Pro Rounded). `bold` = semibold.
-    static func book(_ size: CGFloat, relativeTo style: Font.TextStyle = .body, bold: Bool = false) -> Font {
-        .system(size: size, weight: bold ? .semibold : (size >= 34 ? .light : .regular), design: .rounded)
+    static func book(_ size: CGFloat, bold: Bool = false) -> Font {
+        scaled(size, weight: bold ? .semibold : (size >= 34 ? .light : .regular), rounded: true)
     }
-    static func text(_ size: CGFloat = 17, relativeTo style: Font.TextStyle = .body, bold: Bool = false) -> Font {
-        .system(size: size, weight: bold ? .semibold : .regular)
+    static func text(_ size: CGFloat = 17, bold: Bool = false) -> Font { scaled(size, weight: bold ? .semibold : .regular) }
+    static func title(_ size: CGFloat) -> Font { scaled(size, weight: .semibold) }
+    static var body: Font { text(17) }
+    static var label: Font { text(13, bold: true) }
+
+    static func scaled(_ size: CGFloat, weight: UIFont.Weight, rounded: Bool = false) -> Font {
+        var font = UIFont.systemFont(ofSize: size, weight: weight)
+        if rounded, let design = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: design, size: size) }
+        let limit = size >= 34 ? size * 1.15 : (size >= 24 ? size * 1.5 : size * 2)
+        return Font(UIFontMetrics(forTextStyle: .body).scaledFont(for: font, maximumPointSize: limit))
     }
-    static func title(_ size: CGFloat) -> Font { .system(size: size, weight: .semibold) }
-    static let body = text(17)
-    static let label = text(13, relativeTo: .footnote, bold: true)
+}
+
+/// Der eine Hauptknopf der App: Pille, 56 Punkt, Bernstein.
+struct MainButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typo.text(17, bold: true))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(isEnabled ? Palette.onAccent : Palette.muted)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: Metrics.button)
+            .background(isEnabled ? Palette.accent : Palette.card, in: Capsule())
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+/// Zweiter Knopf: gleiche Pille, neutrale Fläche.
+struct QuietButtonStyle: ButtonStyle {
+    var fill: Color = Palette.card
+    var ink: Color = Palette.ink
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Typo.text(17, bold: true))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(ink)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: Metrics.button)
+            .background(fill, in: Capsule())
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
 }
 
 extension View {
-    /// Weiße Karte (Radius 20, sehr leichter Schatten, feine Linie) nach Projektstandard.
+    /// Fläche in kühlem Hellgrau, Radius 20, ohne Rahmen und Schatten.
     func nachtCard(padding: CGFloat = 16) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.line, lineWidth: 1))
-            .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 4)
     }
 
-    /// Helle kühle Grundfläche, Grundschrift System.
     func nachtBackground() -> some View {
         self.font(Typo.body)
             .foregroundStyle(Palette.ink)
             .background(Palette.ground.ignoresSafeArea())
     }
+
+    /// Fester Knopf unten auf deckendem Grund: Inhalt endet sauber darüber.
+    func bottomAction<Action: View>(@ViewBuilder _ action: () -> Action) -> some View {
+        let content = action()
+        return safeAreaInset(edge: .bottom, spacing: 0) {
+            content
+                .padding(.horizontal, Metrics.side)
+                .padding(.top, 10)
+                .padding(.bottom, 10)
+                .frame(maxWidth: .infinity)
+                .background(Palette.ground)
+        }
+    }
 }
 
-/// Überschrift in SF Pro semibold (keine Serifen, Projektstandard).
-struct SerifTitle: View {
+/// Seitentitel.
+struct PageTitle: View {
     let text: String
-    var style: Font.TextStyle = .largeTitle
+    var size: CGFloat = 30
 
-    init(_ text: String, style: Font.TextStyle = .largeTitle) {
+    init(_ text: String, size: CGFloat = 30) {
         self.text = text
-        self.style = style
+        self.size = size
     }
 
     var body: some View {
         Text(text)
-            .font(Typo.title(Self.size(style)))
+            .font(Typo.title(size))
             .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
-    }
-
-    static func size(_ style: Font.TextStyle) -> CGFloat {
-        switch style {
-        case .largeTitle: return 34
-        case .title: return 30
-        case .title2: return 24
-        case .title3: return 21
-        default: return 19
-        }
     }
 }
 
@@ -114,25 +153,22 @@ struct SectionLabel: View {
             .font(Typo.label)
             .foregroundStyle(Palette.muted)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Gefühl 1 bis 5 als neutrale Zahl in SF Pro Rounded (keine Gesichter, keine Wertungsfarbe; Astra Runde 2).
-/// Name bleibt für die Aufrufstellen.
-struct FeelingFace: View {
+/// Gefühl 1 bis 5 als neutrale Zahl (keine Gesichter, keine Wertungsfarbe).
+struct FeelingMark: View {
     let value: Int
     var size: CGFloat = 28
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 1) {
             Text(value > 0 ? "\(value)" : "–").font(Typo.book(size * 0.9, bold: true)).foregroundStyle(Palette.ink)
-            Text("/5").font(Typo.text(size * 0.45)).foregroundStyle(Palette.muted)
+            Text("/5").font(Typo.text(max(12, size * 0.45))).foregroundStyle(Palette.muted)
         }
-        .frame(minWidth: size, minHeight: size)
+        .fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Feeling.title(value))
     }
-
-    /// Früher Wertungsfarbe je Gefühl; jetzt überall gleich (keine gute/schlechte Färbung).
-    static func fill(_ value: Int) -> Color { Palette.card }
 }

@@ -3,232 +3,217 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“ (Nachtdruck, Platz 1 Claude-6-1): Schlafprotokoll als Dokument oben, dann Wecker, Abo und Daten, Sprache, Hilfe.
-/// Linien statt Karten, keine Symbole vor den Zeilen.
-/// Eigene Liste statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto- und KI-Übertragung beschreibt,
-/// die es in Nachtbuch nicht gibt.
+/// „Ich“: Schlafprotokoll oben, dann Wecker, Abo, Sprache, Daten und Hilfe. Linien statt Karten, keine Symbole vor den Zeilen.
+/// Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto- und KI-Übertragung beschreibt, die es hier nicht gibt.
 struct ProfileScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
+    @Environment(\.openURL) private var openURL
     @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
     @AppStorage(AlarmSettings.hourKey) private var hour = 7
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
+    @AppStorage(AlarmSettings.enabledKey) private var enabled = true
     @AppStorage(AlarmSettings.windowKey) private var window = 20
     @AppStorage(AlarmSettings.snoozeKey) private var snooze = 9
-    @AppStorage(AlarmSettings.reminderKey) private var reminder = false
-    @AppStorage(AlarmSettings.reminderHourKey) private var reminderHour = 22
-    @AppStorage(AlarmSettings.reminderMinuteKey) private var reminderMinute = 45
+    @AppStorage(AlarmSettings.soundKey) private var sound = AlarmSound.bells.rawValue
     @AppStorage(AppSprache.key) private var language = ""
     @State private var showAlarm = false
+    @State private var showFacts = false
     @State private var protocolURL: URL?
+    @State private var tableURL: URL?
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var restoreMessage: String?
+    @State private var level: SafetyLevel?
     /// Plan und Verlängerung des laufenden Abos, z. B. „Jährlich · verlängert sich am 23. Dezember 2027“.
     @State private var subscriptionLine: String?
-    @Environment(\.openURL) private var openURL
 
-    private var finishedFacts: [NightFacts] { nights.filter { $0.wakeTime != nil }.map(\.facts) }
-
-    private var reminderTime: Binding<Date> {
-        Binding(
-            get: { Calendar.current.date(bySettingHour: reminderHour, minute: reminderMinute, second: 0, of: .now) ?? .now },
-            set: { date in
-                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-                reminderHour = parts.hour ?? 22
-                reminderMinute = parts.minute ?? 45
-                scheduleReminder()
-            }
-        )
-    }
+    private var finished: [Night] { nights.filter { $0.wakeTime != nil } }
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(T("profile.pdf.kicker")).font(Typo.label).foregroundStyle(Palette.muted)
-                        Text(T("profile.pdf.title")).font(Typo.title(24))
-                        Text(T("profile.pdf.footer")).font(Typo.text(15, relativeTo: .subheadline)).foregroundStyle(Palette.muted)
-                        Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 4)
-                        Group {
-                            if core.purchases.hasAccess {
-                                if let protocolURL {
-                                    ShareLink(item: protocolURL) {
-                                        Text(T("profile.pdf.share")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.accentInk)
-                                    }
-                                } else {
-                                    Text(T("profile.pdf.empty")).foregroundStyle(Palette.muted)
-                                }
-                            } else {
-                                Button { core.isPaywallPresented = true } label: {
-                                    Text(T("profile.pdf.locked")).font(Typo.text(17, bold: true)).foregroundStyle(Palette.accentInk)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .frame(minHeight: 44)
-                    }
-                    .padding(16)
-                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.line, lineWidth: 1))
-                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-                    .listRowBackground(Palette.ground)
-                    .listRowSeparator(.hidden)
+        ScrollViewReader { reader in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    PageTitle(T("tab.me"))
+                    protocolCard.padding(.top, 14)
+                    alarmSection
+                    subscriptionSection
+                    languageSection
+                    dataSection
+                    Color.clear.frame(height: 1).id("ende")
                 }
-                .listRowBackground(Palette.ground)
-                Section {
-                    Button { showAlarm = true } label: {
-                        row("alarm", T("profile.alarm"), T("profile.alarm.value", SleepMath.clockText(minutesOfDay: hour * 60 + minute),
-                                                              window == 0 ? T("window.off.short") : T("window.minutes", window)))
-                    }
-                    Button { showAlarm = true } label: {
-                        row("bell", T("settings.sound"), T("settings.sound.name"))
-                    }
-                    Button { showAlarm = true } label: {
-                        row("zzz", T("profile.snooze"), T("profile.snooze.value", snooze))
-                    }
-                    Toggle(isOn: $reminder) {
-                        Label(T("profile.reminder"), systemImage: "moon.zzz")
-                    }
-                    .onChange(of: reminder) { _, _ in scheduleReminder() }
-                    if reminder {
-                        DatePicker(T("profile.reminder.time"), selection: reminderTime, displayedComponents: .hourAndMinute)
-                    }
-                } header: {
-                    SectionLabel(T("profile.section.alarm"))
-                }
-                .listRowBackground(Palette.ground)
-                Section {
-                    if core.purchases.isPremium {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("profile.sub.active")).foregroundStyle(Palette.mint)
-                            if let subscriptionLine {
-                                Text(subscriptionLine).font(.footnote).foregroundStyle(Palette.muted)
-                            }
-                        }
-                        .task { await loadSubscriptionLine() }
-                    } else {
-                        Button { core.isPaywallPresented = true } label: {
-                            Label(T("profile.sub.get"), systemImage: "moon.stars")
-                        }
-                    }
-                    Button { showManage = true } label: {
-                        Label(T("profile.sub.manage"), systemImage: "creditcard")
-                    }
-                    Button {
-                        Task {
-                            let ok = await core.purchases.restore()
-                            restoreMessage = ok ? T("profile.restore.ok") : T("profile.restore.none")
-                        }
-                    } label: {
-                        Label(T("profile.restore"), systemImage: "arrow.clockwise")
-                    }
-                } header: {
-                    SectionLabel(T("profile.section.sub"))
-                } footer: {
-                    Text(T("profile.sub.footer"))
-                }
-                .listRowBackground(Palette.ground)
-                Section {
-                    Picker(selection: $language) {
-                        Text(T("language.system")).tag("")
-                        ForEach(AppSprache.supported, id: \.self) { code in
-                            Text(AppSprache.nativeName(code)).tag(code)
-                        }
-                    } label: {
-                        Label(T("profile.section.language"), systemImage: "globe")
-                    }
-                } header: {
-                    SectionLabel(T("profile.section.language"))
-                } footer: {
-                    Text(T("profile.language.footer"))
-                }
-                .listRowBackground(Palette.ground)
-                Section {
-                    Label(T("profile.private"), systemImage: "lock.shield")
-                        .foregroundStyle(.secondary)
-                    Button { openURL(core.config.legal.privacy) } label: {
-                        Label(T("profile.privacy"), systemImage: "hand.raised")
-                    }
-                    Button { openURL(core.config.legal.terms) } label: {
-                        Label(T("profile.terms"), systemImage: "doc.plaintext")
-                    }
-                    if let support = core.config.legal.support {
-                        Button { openURL(support) } label: {
-                            Label(T("profile.help"), systemImage: "questionmark.circle")
-                        }
-                    }
-                    Button(role: .destructive) { confirmDelete = true } label: {
-                        Label(T("profile.delete"), systemImage: "trash")
-                    }
-                } header: {
-                    SectionLabel(T("profile.section.privacy"))
-                } footer: {
-                    Text(T("profile.disclaimer"))
-                }
-                .listRowBackground(Palette.ground)
+                .padding(.horizontal, Metrics.side)
+                .padding(.top, 12)
+                .padding(.bottom, 20)
             }
-            .listStyle(.plain)
-            .labelStyle(.titleOnly)
-            .font(Typo.body)
-            .foregroundStyle(Palette.ink)
-            .tint(Palette.mint)
-            .listRowBackground(Palette.ground)
-            .listRowSeparatorTint(Palette.line)
-            .scrollContentBackground(.hidden)
-            .background(Palette.ground)
-            .safeAreaInset(edge: .top) {
-                SerifTitle(T("tab.me"), style: .title)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 22).padding(.top, 12).padding(.bottom, 4)
-                    .background(Palette.ground)
+            .onAppear {
+                // Nur für Bildschirmfotos: `-shotScroll bottom` zeigt das Ende der Seite.
+                if UserDefaults.standard.string(forKey: "shotScroll") == "bottom" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { reader.scrollTo("ende", anchor: .bottom) }
+                }
             }
-            .manageSubscriptionsSheet(isPresented: $showManage)
-            .confirmationDialog(T("profile.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button(T("profile.delete"), role: .destructive, action: deleteAll)
-            }
-            .alert(restoreMessage ?? "", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
-                Button(T("common.done")) { restoreMessage = nil }
-            }
-            .toolbar(.hidden, for: .navigationBar)
+        }
+        .nachtBackground()
+        .manageSubscriptionsSheet(isPresented: $showManage)
+        .confirmationDialog(T("profile.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("profile.delete"), role: .destructive) { DataEraser.eraseAll(in: context); prepareFiles() }
+        }
+        .alert(restoreMessage ?? "", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
+            Button(T("common.done")) { restoreMessage = nil }
         }
         .sheet(isPresented: $showAlarm) { AlarmSettingsSheet() }
-        .onAppear(perform: makeProtocol)
-        .onChange(of: nights.count) { _, _ in makeProtocol() }
+        .sheet(isPresented: $showFacts, onDismiss: refresh) { AlarmFactsSheet() }
+        .onAppear(perform: prepareFiles)
+        .onChange(of: nights.count) { _, _ in prepareFiles() }
+        .task { level = await SafetyLevel.current() }
+        .task { if core.purchases.products.isEmpty { await core.purchases.loadProducts() } }
     }
 
-    private func row(_ symbol: String, _ title: String, _ value: String) -> some View {
+    private func refresh() { Task { level = await SafetyLevel.current() } }
+
+    // MARK: Abschnitte
+
+    private var protocolCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("profile.pdf.kicker")).font(Typo.text(14)).foregroundStyle(Palette.muted)
+            Text(T("profile.pdf.title")).font(Typo.title(21))
+            Text(T("profile.pdf.footer")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+            Group {
+                if finished.isEmpty {
+                    Text(T("profile.pdf.empty")).foregroundStyle(Palette.ink)
+                } else if core.purchases.hasAccess, let protocolURL {
+                    ShareLink(item: protocolURL) { linkText(T("profile.pdf.share")) }
+                } else {
+                    Button { core.isPaywallPresented = true } label: { linkText(T("profile.pdf.locked")) }.buttonStyle(.plain)
+                }
+            }
+            .font(Typo.text(16))
+            .padding(.top, 6)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .nachtCard()
+    }
+
+    @ViewBuilder private var alarmSection: some View {
+        header(T("profile.section.alarm"))
+        row(T("profile.alarm"), value: enabled ? SleepMath.clockLabel(minutesOfDay: hour * 60 + minute) : T("window.off.short")) { showAlarm = true }
+        row(T("settings.window"), value: window == 0 ? T("window.off.short") : T("window.minutes", window)) { showAlarm = true }
+        row(T("settings.sound"), value: (AlarmSound(rawValue: sound) ?? .bells).title) { showAlarm = true }
+        row(T("profile.snooze"), value: T("profile.snooze.value", snooze)) { showAlarm = true }
+        row(T("facts.title"), value: safetyValue) { showFacts = true }
+        ReminderToggle()
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+
+    @ViewBuilder private var subscriptionSection: some View {
+        header(T("profile.section.sub"))
+        if core.purchases.isPremium {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("profile.sub.active")).font(Typo.text(17))
+                if let subscriptionLine { Text(subscriptionLine).font(Typo.text(14)).foregroundStyle(Palette.muted) }
+            }
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .task { await loadSubscriptionLine() }
+        } else {
+            row(T("profile.sub.get"), value: core.purchases.yearly.map { T("profile.sub.price", $0.displayPrice) }) { core.isPaywallPresented = true }
+        }
+        row(T("profile.sub.manage")) { showManage = true }
+        row(T("profile.restore")) {
+            Task {
+                let ok = await core.purchases.restore()
+                restoreMessage = ok ? T("profile.restore.ok") : T("profile.restore.none")
+            }
+        }
+        footer(T("profile.sub.footer"))
+    }
+
+    @ViewBuilder private var languageSection: some View {
+        header(T("profile.section.language"))
         HStack {
-            Text(title).foregroundStyle(Palette.ink)
+            Text(T("profile.language.app")).font(Typo.text(17))
             Spacer()
-            Text(value).monospacedDigit().foregroundStyle(Palette.muted)
+            Picker(T("profile.section.language"), selection: $language) {
+                Text(T("language.system")).tag("")
+                ForEach(AppSprache.supported, id: \.self) { code in
+                    Text(AppSprache.nativeName(code)).tag(code)
+                }
+            }
+            .labelsHidden()
+            .tint(Palette.link)
+        }
+        .frame(minHeight: 52)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+        footer(T("profile.language.footer"))
+    }
+
+    @ViewBuilder private var dataSection: some View {
+        header(T("profile.section.privacy"))
+        if let tableURL, !finished.isEmpty {
+            ShareLink(item: tableURL) { rowLabel(T("profile.csv"), value: nil) }
+        }
+        row(T("profile.privacy")) { openURL(core.config.legal.privacy) }
+        row(T("profile.terms")) { openURL(core.config.legal.terms) }
+        if let support = core.config.legal.support {
+            row(T("profile.help")) { openURL(support) }
+        }
+        row(T("profile.delete")) { confirmDelete = true }
+        footer(T("profile.private") + "\n\n" + T("profile.disclaimer"))
+    }
+
+    // MARK: Bausteine
+
+    private var safetyValue: String {
+        switch level {
+        case .system: return T("safety.short.system")
+        case .notification: return T("safety.short.notification")
+        case .open, .missing: return T("safety.short.missing")
+        default: return ""
         }
     }
 
-    private func makeProtocol() {
-        let facts = finishedFacts
+    private func linkText(_ text: String) -> some View {
+        Text(text).font(Typo.text(16, bold: true)).foregroundStyle(Palette.link).frame(minHeight: 44, alignment: .leading)
+    }
+
+    private func header(_ text: String) -> some View {
+        SectionLabel(text).padding(.top, 30).padding(.bottom, 2)
+    }
+
+    private func footer(_ text: String) -> some View {
+        Text(text).font(Typo.text(14)).foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 10)
+    }
+
+    private func row(_ title: String, value: String? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) { rowLabel(title, value: value) }.buttonStyle(.plain)
+    }
+
+    private func rowLabel(_ title: String, value: String?) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                Text(title).font(Typo.text(17)).foregroundStyle(Palette.ink).fixedSize()
+                Spacer(minLength: 12)
+                if let value { Text(value).font(Typo.text(16)).monospacedDigit().foregroundStyle(Palette.muted).fixedSize() }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(Typo.text(17)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                if let value { Text(value).font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true) }
+            }
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+
+    private func prepareFiles() {
+        let facts = finished.map(\.facts)
         protocolURL = facts.isEmpty ? nil : SleepProtocol.file(facts)
-    }
-
-    private func scheduleReminder() {
-        let id = "nacht.reminder"
-        guard reminder else {
-            Reminders.cancel([id])
-            return
-        }
-        Task {
-            _ = await Reminders.requestPermission()
-            await Reminders.scheduleDaily(id: id, hour: reminderHour, minute: reminderMinute,
-                                          title: T("reminder.title"), body: T("reminder.body"))
-        }
-    }
-
-    private func deleteAll() {
-        try? context.delete(model: Night.self)
-        try? context.save()
-        Reminders.cancel(["nacht.reminder"])
-        AlarmEngine.cancelBackup()
+        tableURL = facts.isEmpty ? nil : NightTable.file(finished)
     }
 
     /// Liest aus StoreKit, welches Abo läuft und ob es sich verlängert (ehrliche Angabe statt nur „aktiv“).
@@ -248,5 +233,19 @@ struct ProfileScreen: View {
             subscriptionLine = renews ? T("profile.sub.renews", plan, date) : T("profile.sub.ends", plan, date)
             return
         }
+    }
+}
+
+/// „Alle Daten löschen“: Nächte, laufende Nacht, Wecker-Einstellungen, geplante Mitteilungen und Zwischendateien.
+enum DataEraser {
+    @MainActor
+    static func eraseAll(in context: ModelContext, defaults: UserDefaults = .standard) {
+        for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] { context.delete(night) }
+        try? context.save()
+        AlarmEngine.shared.stop()
+        BedtimeReminder.disable(defaults: defaults)
+        NightState.clear(defaults)
+        for key in AlarmSettings.all + [SleepPlan.needKey] { defaults.removeObject(forKey: key) }
+        ShareFiles.clear()
     }
 }

@@ -21,6 +21,13 @@ enum DemoNights {
         (13, 345, 430, 3, .to30, 1, [.stress])
     ]
 
+    /// Einzelne ältere Nächte für die Gesamtansicht: (Tage zurück, Zubett-Minute ab 18:00, Minuten im Bett, Gefühl)
+    static let older: [(Int, Int, Int, Int)] = [
+        (35, 330, 440, 3), (42, 345, 430, 3), (49, 320, 455, 4),
+        (65, 360, 415, 2), (72, 350, 420, 3), (79, 340, 430, 3),
+        (95, 375, 400, 2), (102, 365, 410, 3), (109, 370, 405, 2)
+    ]
+
     static func insert(into context: ModelContext, now: Date = .now, calendar: Calendar = .current) {
         let today = calendar.startOfDay(for: now)
         for (back, evening, inBed, feeling, latency, wakeups, notes) in rows {
@@ -32,6 +39,15 @@ enum DemoNights {
             night.feeling = feeling
             night.latency = latency
             night.wakeups = wakeups
+            context.insert(night)
+        }
+        for (back, evening, inBed, feeling) in older {
+            guard let day = calendar.date(byAdding: .day, value: -back - 1, to: today),
+                  let six = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: day) else { continue }
+            let bed = six.addingTimeInterval(Double(evening) * 60)
+            let night = Night(bedtime: bed)
+            night.wakeTime = bed.addingTimeInterval(Double(inBed) * 60)
+            night.feeling = feeling
             context.insert(night)
         }
         try? context.save()
