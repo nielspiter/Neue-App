@@ -43,3 +43,8 @@ Lauf 4 (b637308e6, Funktions-Rest) wartet auf CI 50998118684.
 ## Lauf 4+5 · 22.12.2026 · b637308e6, 30de7e765 · noch nie gebaut (Mac-Läufer knapp, CI 51019312142 neu angestoßen)
 Nachprüfung Funktion (frischer Prüfer, nur Quelltext, daher höchstens „halb“): PL förmlich halb · Kern-Text-Test halb (schlägt laut fehl, wenn Kern fehlt) · Brief/Hilfeseite Text bestanden · Mehrzahl halb (IT/ES „1 aperte/abiertos“) · Fristband halb (Vorlesetext bei Tag 0/überfällig/Stufe 2) · Akten-Miniband halb · BallLine-Reste bestanden · Begrüßung halb · **Prüfen-Haken durchgefallen**: auch einschränkende Gründe bekommen ✓; außerhalb EU-Recht zeigt die App „Der Flug fällt unter das EU-Recht“ (falsche Aussage, alter Fehler) · Ich-Kopf halb · Verfahren halb · Fristen-Zeile teilweise (Bahn/Bus leer, „FRA → “).
 → Lauf 6 beauftragt.
+
+## Lauf 6 · 22.12.2026 · 221c9642e · CI 51043144215 grün (72 Tests, erster Bau von Lauf 4–6)
+Nachprüfung Funktion (frischer Prüfer, mit Testbelegen): bestanden: Flug außerhalb EU (testInboundNonEUCarrierNotCovered, testReasonKinds), Haken/Minus-Einordnung aller Gründe, Ich-Kopf 8 Sprachen (testPluralTexts), Fristband maßstäblich + Vorlesetext (testFristbandIsProportional, testFristbandAccessibility), Fristen-Zeile (testRouteLine), PL förmlich (testCoreTextOverridesAreFormal), Prozentzeichen, P1, P5, P6. halb: Ansicht ReasonRow, Stand-Zeile, Begrüßungskarte, P2 (Register gesperrt), P4 (Nachladen am Gerät ungeprüft). Am Gerät ungeprüft: P3.
+Neu offen: am Fristtag „hat noch 0 Tage“ ohne eigenen Satz; BEGRUENDUNG.md nennt noch DeadlineThread/Fristfaden; Förmlichkeitstest lückenhaft (DE-Verben, PL-Befehlsknöpfe aus dem Kern); DE Ich-Kopf ohne „im Jahr“.
+Design-Noten Lauf 6: warten auf Fotos-Lauf 51092184261.
