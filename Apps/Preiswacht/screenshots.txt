@@ -1,12 +1,21 @@
 # LimitBell: Name und Startargumente (scripts/screenshots.sh). Beispiele ohne Shop-Link, kein Abruf im Netz.
 1-willkommen -shotStage 0
 2-wache -shotStage 2 -seedDemo YES -shotTab watch
+2c-leer -shotStage 2 -shotTab watch
 3-hinzufuegen -shotStage 2 -seedDemo YES -shotTab watch -shotAdd YES
+3b-von-hand -shotStage 2 -seedDemo YES -shotTab watch -shotAdd YES -shotHand YES
 4-detail -shotStage 2 -seedDemo YES -shotTab watch -shotDetail YES
+4b-ziehen -shotStage 2 -seedDemo YES -shotTab watch -shotDetail YES -shotDrag YES
 5-gekauft -shotStage 2 -seedDemo YES -shotTab bought
 6-ich -shotStage 2 -seedDemo YES -shotTab me
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+9-wache-en -shotStage 2 -seedDemo YES -shotTab watch -app.language en
+9-detail-pl -shotStage 2 -seedDemo YES -shotTab watch -shotDetail YES -app.language pl
+9-gekauft-pl -shotStage 2 -seedDemo YES -shotTab bought -app.language pl
+10-wache-groesste-schrift -shotStage 2 -seedDemo YES -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-detail-groesste-schrift -shotStage 2 -seedDemo YES -shotTab watch -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-gekauft-groesste-schrift -shotStage 2 -seedDemo YES -shotTab bought -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 8-wache-dunkel -shotStage 2 -seedDemo YES -shotTab watch
+8-detail-dunkel -shotStage 2 -seedDemo YES -shotTab watch -shotDetail YES
 light
-9-wache-en -shotStage 2 -seedDemo YES -shotTab watch -AppleLanguages (en)

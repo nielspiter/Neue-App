@@ -89,7 +89,8 @@ struct RootView: View {
                                 .padding(.horizontal, 5).background(Palette.accent, in: Capsule()).offset(x: 10, y: -6)
                         }
                     }
-                Text(T(key).upper).font(Typo.label).lineLimit(1).minimumScaleFactor(0.7)
+                // Feste Größe wie in Apples Leisten; langes Drücken zeigt den Reiter groß.
+                Text(T(key)).font(.custom("Onest-Medium", fixedSize: 11)).lineLimit(1)
                 Capsule().fill(on ? Palette.accent : Color.clear).frame(width: 18, height: 3)
             }
             .foregroundStyle(on ? Palette.ink : Palette.muted)
@@ -98,12 +99,13 @@ struct RootView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T(key))
+        .accessibilityShowsLargeContentViewer { Text(T(key)) }
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func openAdd() {
         guard PriceRules.canAdd(activeCount: activeCount, hasAccess: core.purchases.hasAccess) else {
-            core.isPaywallPresented = true
+            Kasse.shared.offen = true
             return
         }
         nav.showAdd = true
@@ -114,7 +116,7 @@ struct RootView: View {
         let list = watches
         Task {
             await takeShared()
-            await WatchService.checkAll(list) { try? context.save() }
+            await WatchService.refreshAll(list) { try? context.save() }
             try? context.save()
             await WatchService.replanDeadlines(context)
         }
@@ -130,7 +132,7 @@ struct RootView: View {
         if !new.isEmpty { nav.tab = .watch }
         let left = await WatchService.adoptShared(waiting + new, context: context, hasAccess: core.purchases.hasAccess)
         UserDefaults.standard.set(left, forKey: Prefs.waitingLinksKey)
-        if left.contains(where: { new.contains($0) }) { core.isPaywallPresented = true }
+        if left.contains(where: { new.contains($0) }) { Kasse.shared.offen = true }
         if !new.isEmpty { _ = await Reminders.requestPermission() }
     }
 }

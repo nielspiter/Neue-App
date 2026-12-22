@@ -5,12 +5,14 @@ import UIKit
 /// Haarlinien statt schwerer Karten, große leichte Differenzbeträge, Türkis des App-Symbols als einziger Akzent, Gelb nur für die Schwelle.
 /// Alle Farben und Maße nur hier.
 enum Palette {
-    static let accent = dynamic(0x007C85, 0x3CC8D6)
+    static let accent = dynamic(0x007B83, 0x3CC8D6)
     static let onAccent = dynamic(0xFFFFFF, 0x04191B)
     static let ink = dynamic(0x14243B, 0xEEF3F6)
     /// Wunschpreis-Schwelle (nur dafür).
-    static let mark = hex(0xF2C200)
+    static let mark = hex(0xF0BE00)
     static let onMark = hex(0x14243B)
+    /// Was bis zum Wunschpreis noch fehlt.
+    static let gapFill = dynamic(0xFFF6D1, 0x3A3010)
     static let down = dynamic(0x007463, 0x4FD6B5)
     static let up = dynamic(0xAD3B55, 0xFF8AA0)
     static let muted = dynamic(0x52647A, 0x9AA9B6)
@@ -23,7 +25,7 @@ enum Palette {
     static let rule: CGFloat = 1
     /// Kartenrand und knappe Frist (Design-Abnahme D4).
     static let border = dynamic(0xE1E8EE, 0x2C3740)
-    static let soon = dynamic(0xB45F00, 0xFFB45E)
+    static let soon = dynamic(0x8A5A00, 0xFFB45E)
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in

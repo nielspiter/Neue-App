@@ -34,6 +34,8 @@ struct ShopLink: Codable, Hashable, Identifiable {
     var error: String = ""
     /// Gewählte Variante der Seite (Artikelnummer), leer = Seite hat nur eine.
     var variantKey: String = ""
+    /// Währung, die die Seite nennt (`nil` = keine Angabe, gilt als Währung der Wache).
+    var currency: String? = nil
 
     var url: URL? { PriceRules.normalizedURL(urlString) }
     var displayShop: String { shop.isEmpty ? (url?.host().map(PriceRules.shortHost) ?? "") : shop }
@@ -100,12 +102,17 @@ final class Watch {
     /// Shops nach Gesamtpreis, günstigster lieferbarer oben.
     var rankedLinks: [ShopLink] {
         links.sorted { a, b in
+            // Andere Währung: Die Zahlen sind nicht vergleichbar, also ans Ende.
+            if sameCurrency(a) != sameCurrency(b) { return sameCurrency(a) }
             let sa = a.inStock != false, sb = b.inStock != false
             if (a.price != nil) != (b.price != nil) { return a.price != nil }
             if sa != sb { return sa }
             return (linkTotal(a) ?? .infinity) < (linkTotal(b) ?? .infinity)
         }
     }
+
+    /// Nur Shops in der Währung der Wache zählen für „günstigster“, Treppe und Alarm.
+    func sameCurrency(_ link: ShopLink) -> Bool { link.currency == nil || link.currency == currency }
 
     /// Preis plus Versand in einem Shop. Ein vom Nutzer eingetragener Versand gilt für alle Shops.
     func linkTotal(_ link: ShopLink) -> Double? {
@@ -264,7 +271,8 @@ enum PriceRules {
         if let last = watch.notifiedPrice, newPrice >= last - 0.004 { return nil }
         if watch.isPurchased {
             guard let paid = watch.purchasePrice, newPrice < paid - 0.004 else { return nil }
-            if let deadline = watch.deadline, now > deadline { return nil }
+            // Der letzte Fristtag zählt ganz, nicht nur bis zur Uhrzeit des Kaufs.
+            if let deadline = watch.deadline, daysLeft(until: deadline, now: now) < 0 { return nil }
             return .droppedAfterPurchase(price: newPrice, saving: paid - newPrice)
         }
         // Wunschpreis gilt für Preis + Versand.
@@ -288,14 +296,11 @@ enum PriceRules {
     /// So lange zählt ein gelesener Shop-Preis, wenn die Seite danach nicht mehr erreichbar ist.
     static let linkFreshness: TimeInterval = 3 * 86_400
 
-    /// Schrittweite der Plus/Minus-Knöpfe am Wunschpreis.
-    static func targetStep(_ value: Double) -> Double { value < 20 ? 0.5 : value < 200 ? 1 : 5 }
-
-    /// Wunschpreis um eine Stufe ändern, auf die Stufe gerundet, nie unter eine Stufe.
-    static func stepTarget(_ value: Double, up: Bool) -> Double {
-        let step = targetStep(value)
-        let raw = up ? (value / step + 0.001).rounded(.down) * step + step : (value / step - 0.001).rounded(.up) * step - step
-        return max(step, (raw * 100).rounded() / 100)
+    /// Reihenfolge auf dem Start: erreichte zuerst, dann der kleinste Abstand in Geld; ohne Ziel oder Preis ans Ende.
+    static func closestFirst(_ a: Watch, _ b: Watch) -> Bool {
+        let ga = gap(current: a.currentTotal, target: a.targetPrice) ?? .infinity
+        let gb = gap(current: b.currentTotal, target: b.targetPrice) ?? .infinity
+        return ga == gb ? a.createdAt > b.createdAt : ga < gb
     }
 
     static func isDue(lastCheck: Date?, now: Date = Date()) -> Bool {
@@ -321,6 +326,7 @@ enum PriceRules {
         case "noPrice": return T("status.error.noPrice")
         case "blocked": return T("status.error.blocked")
         case "variants": return T("status.error.variants")
+        case "from": return T("status.error.from")
         default: return T("status.error.network")
         }
     }

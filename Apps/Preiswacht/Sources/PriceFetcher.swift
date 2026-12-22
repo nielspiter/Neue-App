@@ -44,14 +44,14 @@ enum PriceParser {
         let stock = stockValue(meta(html, "product:availability") ?? meta(html, "og:availability")
             ?? firstMatch(html, #"itemprop=["']availability["'][^>]*(?:href|content)=["']([^"']+)["']"#))
         for key in ["product:price:amount", "og:price:amount"] {
-            if let raw = meta(html, key), let p = number(raw) {
+            if let raw = meta(html, key), let p = machineNumber(raw) {
                 let cur = meta(html, "product:price:currency") ?? meta(html, "og:price:currency")
                 return Found(price: p, currency: cur, title: title, inStock: stock)
             }
         }
         if let raw = firstMatch(html, #"itemprop=["']price["'][^>]*content=["']([^"']+)["']"#)
             ?? firstMatch(html, #"content=["']([^"']+)["'][^>]*itemprop=["']price["']"#),
-           let p = number(raw) {
+           let p = machineNumber(raw) {
             let cur = firstMatch(html, #"itemprop=["']priceCurrency["'][^>]*content=["']([A-Za-z]{3})["']"#)
             return Found(price: p, currency: cur, title: title, inStock: stock)
         }
@@ -108,7 +108,7 @@ enum PriceParser {
 
     private static func amount(_ any: Any?) -> Double? {
         if let n = any as? NSNumber { return n.doubleValue > 0 ? n.doubleValue : nil }
-        if let s = any as? String { return number(s) }
+        if let s = any as? String { return machineNumber(s) }
         return nil
     }
 
@@ -178,7 +178,7 @@ enum PriceParser {
             if let v = rate["value"] as? NSNumber { return v.doubleValue }
             if let s = rate["value"] as? String {
                 let t = s.trimmingCharacters(in: .whitespaces)
-                return t == "0" || t == "0.00" || t == "0,00" ? 0 : number(t)
+                return t == "0" || t == "0.00" || t == "0,00" ? 0 : machineNumber(t)
             }
             return nil
         }
@@ -274,7 +274,15 @@ enum PriceParser {
             .replacingOccurrences(of: "&#39;", with: "'").replacingOccurrences(of: "&#x27;", with: "'")
     }
 
-    /// „1.299,00 €“, „1,299.00“, „1299“, „19.9“ → Zahl.
+    /// Preis aus maschinenlesbaren Shop-Daten: Steht nur ein Punkt darin, ist er immer das Dezimalzeichen („1299.000“ = 1.299).
+    static func machineNumber(_ raw: String) -> Double? {
+        let s = raw.filter { "0123456789.,".contains($0) }
+        guard !s.contains(","), s.filter({ $0 == "." }).count == 1 else { return number(raw) }
+        guard let v = Double(s), v > 0, v < 10_000_000 else { return nil }
+        return v
+    }
+
+    /// Eingabe eines Menschen: „1.299,00 €“, „1,299.00“, „1299“, „19.9“ → Zahl.
     static func number(_ raw: String) -> Double? {
         let s = raw.filter { "0123456789.,".contains($0) }
         guard !s.isEmpty else { return nil }

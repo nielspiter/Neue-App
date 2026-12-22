@@ -16,15 +16,10 @@ struct BoughtView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    Text(T("tab.bought")).font(Typo.head(30)).foregroundStyle(Palette.ink).padding(.top, 16).padding(.bottom, 18)
                     if bought.isEmpty {
-                        Text(T("tab.bought")).font(Typo.head(44)).foregroundStyle(Palette.ink).padding(.top, 16)
-                        Text(T("bought.lead")).font(Typo.text(15, .medium)).foregroundStyle(Palette.muted).padding(.top, 4)
-                        GaugeRule().padding(.vertical, 12)
-                    } else {
-                        header
-                    }
-                    if bought.isEmpty {
-                        Text(T("bought.empty")).font(Typo.text(16)).foregroundStyle(Palette.ink).padding(.top, 8)
+                        Text(T("bought.empty")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     ForEach(bought) { w in
                         ReceiptCard(watch: w)
@@ -32,11 +27,19 @@ struct BoughtView: View {
                                 Button { w.archived = true; saveAndReplan() } label: { Label(T("bought.done"), systemImage: "checkmark") }
                                 Button(role: .destructive) { context.delete(w); saveAndReplan() } label: { Label(T("action.delete"), systemImage: "trash") }
                             }
-                            .padding(.bottom, 16)
+                            .padding(.bottom, 28)
                     }
-                    BlockButton(title: T("bought.add"), symbol: "plus", filled: bought.isEmpty) { showAdd = true }
-                        .padding(.top, bought.isEmpty ? 20 : 4).padding(.bottom, 24)
-                        .accessibilityIdentifier("addPurchase")
+                    if bought.isEmpty {
+                        BlockButton(title: T("bought.add")) { showAdd = true }
+                            .padding(.top, 24)
+                            .accessibilityIdentifier("addPurchase")
+                    } else {
+                        Button(T("bought.add")) { showAdd = true }
+                            .font(Typo.text(16, .medium)).foregroundStyle(Palette.accent)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .padding(.bottom, 24)
+                            .accessibilityIdentifier("addPurchase")
+                    }
                 }
                 .padding(.horizontal, 20)
             }
@@ -54,22 +57,6 @@ struct BoughtView: View {
         Task { await WatchService.replanDeadlines(context) }
     }
 
-    /// Überschrift; die Summe steht nur da, wenn sie mehr sagt als eine einzelne Karte (mindestens zwei günstigere Käufe).
-    private var header: some View {
-        let open = bought.filter { Claim.saving($0) != nil && !Claim.expired($0) }
-        let currencies = Set(open.map(\.currency))
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(T("tab.bought")).font(Typo.head(30)).foregroundStyle(Palette.ink)
-            if open.count > 1, currencies.count == 1, let currency = currencies.first {
-                Text(T("bought.total.sum", open.compactMap(Claim.saving).reduce(0, +).money(currency)))
-                    .font(Typo.text(15, .medium)).foregroundStyle(Palette.muted)
-            } else {
-                Text(T("bought.lead")).font(Typo.text(15, .medium)).foregroundStyle(Palette.muted)
-            }
-        }
-        .padding(.top, 16).padding(.bottom, 16)
-        .accessibilityElement(children: .combine)
-    }
 }
 
 /// Rechnet aus, ob sich Nachfragen lohnt.
@@ -117,7 +104,7 @@ struct ClaimButton: View {
     }
 }
 
-/// Ein Kauf als Karte (Design-Abnahme D4): bezahlt durchgestrichen, heute groß, Frist, Knopf – jede Aussage einmal.
+/// Ein Kauf: was es zurückzuholen gibt als größte Zahl, die Treppe mit dem Kaufpunkt, Frist und genau ein Knopf.
 struct ReceiptCard: View {
     let watch: Watch
 
@@ -128,34 +115,32 @@ struct ReceiptCard: View {
             NavigationLink(value: watch.uuid) { summary }.buttonStyle(.plain)
             if saving != nil { ClaimButton(watch: watch) }
         }
-        .padding(16)
-        .background(Palette.paper, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.border, lineWidth: 1))
     }
 
     private var summary: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(watch.displayShop).font(Typo.label).foregroundStyle(Palette.muted).lineLimit(1)
-                Spacer(minLength: 8)
-                if let d = watch.deadline {
-                    let left = PriceRules.daysLeft(until: d)
-                    Text(left < 0 ? T("bought.expired") : T("bought.left", left)).font(Typo.text(13, .medium, .caption))
-                        .foregroundStyle(left < 0 ? Palette.muted : Palette.soon)
-                }
-            }
-            Text(watch.title).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text((watch.current ?? watch.purchasePrice).map { $0.money(watch.currency) } ?? "–")
-                    .font(Typo.price(28)).foregroundStyle(Palette.ink)
-                if saving != nil, let paid = watch.purchasePrice {
-                    Text(paid.money(watch.currency)).strikethrough().font(Typo.price(16)).foregroundStyle(Palette.muted)
-                        .accessibilityLabel(T("bought.paid") + " " + paid.money(watch.currency))
-                }
+        VStack(alignment: .leading, spacing: 8) {
+            Text(saving.map { T("bought.claimable", $0.money(watch.currency)) } ?? watch.title)
+                .font(Typo.price(34, .bold, .largeTitle)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(zeile).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            BoughtStairs(watch: watch).frame(height: 120)
+            if let d = watch.deadline {
+                let left = PriceRules.daysLeft(until: d)
+                Text(left < 0 ? T("bought.expired") : left == 0 ? T("bought.lastDay") : left == 1 ? T("bought.left.one") : T("bought.left", left))
+                    .font(Typo.text(15, .medium)).foregroundStyle(left < 0 ? Palette.muted : Palette.soon)
             }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// „Akku-Staubsauger · jetzt 369,00 €, bezahlt 399,00 €“.
+    private var zeile: String {
+        let now = (watch.current ?? watch.purchasePrice ?? 0).money(watch.currency)
+        let paid = (watch.purchasePrice ?? 0).money(watch.currency)
+        let preise = T("bought.prices", now, paid)
+        return saving == nil ? preise : watch.title + " · " + preise
     }
 }
 

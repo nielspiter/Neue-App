@@ -6,7 +6,7 @@ import PhotoCore
 
 @main
 struct PreiswachtApp: App {
-    @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: AppRecipe.demoResult)
+    @State private var core = Kasse.dienste(CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: AppRecipe.demoResult))
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
     @Environment(\.scenePhase) private var phase
@@ -19,15 +19,15 @@ struct PreiswachtApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    if let focus = answers["focus"] { UserDefaults.standard.set(focus, forKey: Prefs.focusKey) }
-                },
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView() }
-            )
+            AppWurzel(fragen: AppRecipe.fragen, onAntworten: { _ in }) {
+                CoreRoot(
+                    questions: AppRecipe.fragen,
+                    finishTitle: T("q.finish"),
+                    onAnswers: { _ in },
+                    plan: { _, next in Color.clear.onAppear(perform: next) },
+                    main: { RootView() }
+                )
+            }
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
@@ -58,7 +58,6 @@ enum BackgroundCheck {
 
 /// Einstellungen der App (nur lokal).
 enum Prefs {
-    static let focusKey = "preis.focus"
     static let alarmsKey = "preis.alarms"
     static let appearanceKey = "preis.appearance"
     /// Wird gesetzt, solange Plus aktiv ist (Hintergrundprüfung).

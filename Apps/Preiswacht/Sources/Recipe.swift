@@ -73,23 +73,8 @@ enum AppRecipe {
         freeNote: T("paywall.free", PriceRules.freeWatches, freePhotos)
     ) }
 
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "tag", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "focus", title: T("q.focus.title"),
-                kind: .choice([
-                    OnboardingOption("tech", title: T("q.focus.tech"), systemImage: "desktopcomputer"),
-                    OnboardingOption("home", title: T("q.focus.home"), systemImage: "sofa"),
-                    OnboardingOption("kids", title: T("q.focus.kids"), systemImage: "figure.and.child.holdinghands"),
-                    OnboardingOption("all", title: T("q.focus.all"), systemImage: "tag")
-                ])
-            )
-        ]
-    }
+    /// Keine Fragen: Worauf jemand wartet, ändert in der App nichts.
+    static let fragen: [OnboardingQuestion] = []
 
     /// Beispiel-Ergebnis, solange der Proxy nicht eingerichtet ist (Demo-Modus, Bildschirmfotos).
     static let demoResult: Data? = """

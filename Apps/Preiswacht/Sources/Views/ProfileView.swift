@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Ich“: Zahlen, Einstellungen (Sprache, Alarme, Aussehen), Datenblatt; Abo, Datenschutz, Hilfe und Rechtliches aus dem Kern.
+/// „Ich“: Zahlen, Einstellungen (Sprache, Alarme, Aussehen), Datenblatt, Abo und Rechtliches (`IchAllgemein`).
 struct ProfileView: View {
     @Environment(\.modelContext) private var context
     @Query private var watches: [Watch]
@@ -20,50 +20,49 @@ struct ProfileView: View {
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]),
-                             onDeleteAllData: deleteAll) {
-                Section {
-                    // Entwurf „Datenblatt zuerst“ (Platz 1, Runde 1): in drei Zeilen, was bleibt und was hinausgeht.
-                    VStack(alignment: .leading, spacing: 8) {
-                        sheetLine(T("sheet.local.title"), T("me.sheet.local"))
-                        sheetLine(T("sheet.out.title"), T("me.sheet.out"))
-                        sheetLine(T("sheet.never.title"), T("me.sheet.never"))
+            ScrollView {
+                VStack(alignment: .leading, spacing: 32) {
+                    savedHeader.padding(.top, 16)
+                    IchTeil {
+                        VStack(alignment: .leading, spacing: 8) {
+                            sheetLine(T("sheet.local.title"), T("me.sheet.local"))
+                            sheetLine(T("sheet.out.title"), T("me.sheet.out"))
+                            sheetLine(T("sheet.never.title"), T("me.sheet.never"))
+                        }
+                        .padding(.bottom, 8)
+                        .accessibilityElement(children: .combine)
+                        NavigationLink { DataSheetView() } label: { IchPfeilZeile(titel: T("me.datasheet")) }.buttonStyle(.plain)
                     }
-                    .padding(.vertical, 6)
-                    .accessibilityElement(children: .combine)
-                    NavigationLink { DataSheetView() } label: {
-                        Label(T("me.datasheet"), systemImage: "list.bullet.rectangle")
-                    }
-                } header: {
-                    savedHeader.textCase(nil)
-                }
-
-                Section(T("me.settings")) {
-                    Picker(selection: $language) {
-                        Text(T("settings.language.system")).tag("")
-                        ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
-                    } label: {
-                        Label(T("settings.language"), systemImage: "character.bubble")
-                    }
-                    Toggle(isOn: $alarms) {
-                        Label(T("settings.alarms"), systemImage: "bell")
-                    }
-                    .onChange(of: alarms) { _, on in
-                        Task {
-                            if on { _ = await Reminders.requestPermission() }
-                            await WatchService.planDeadlines(watches)
+                    IchTeil(T("me.settings")) {
+                        IchZeile(T("settings.language")) {
+                            Picker(T("settings.language"), selection: $language) {
+                                Text(T("settings.language.system")).tag("")
+                                ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
+                            }
+                            .labelsHidden()
+                        }
+                        IchZeile(T("settings.alarms")) { Toggle(T("settings.alarms"), isOn: $alarms).labelsHidden() }
+                            .onChange(of: alarms) { _, on in
+                                Task {
+                                    if on { _ = await Reminders.requestPermission() }
+                                    await WatchService.planDeadlines(watches)
+                                }
+                            }
+                        IchZeile(T("settings.appearance")) {
+                            Picker(T("settings.appearance"), selection: $appearance) {
+                                Text(T("settings.appearance.system")).tag(0)
+                                Text(T("settings.appearance.light")).tag(1)
+                                Text(T("settings.appearance.dark")).tag(2)
+                            }
+                            .labelsHidden()
                         }
                     }
-                    Picker(selection: $appearance) {
-                        Text(T("settings.appearance.system")).tag(0)
-                        Text(T("settings.appearance.light")).tag(1)
-                        Text(T("settings.appearance.dark")).tag(2)
-                    } label: {
-                        Label(T("settings.appearance"), systemImage: "moon")
-                    }
+                    IchAllgemein(datenschutz: T("sheet.out.1") + " " + T("sheet.out.2"), mitFotoDienst: true, onAllesLoeschen: deleteAll)
                 }
-
+                .padding(.horizontal, 20).padding(.bottom, 24)
             }
+            .tint(Palette.accent)
+            .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
         }
     }

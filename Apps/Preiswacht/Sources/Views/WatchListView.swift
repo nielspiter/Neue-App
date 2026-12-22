@@ -16,9 +16,7 @@ struct WatchListView: View {
     @Query(sort: \Watch.createdAt, order: .reverse) private var all: [Watch]
 
     private var watches: [Watch] {
-        all.filter { !$0.archived && !$0.isPurchased }.sorted {
-            (PriceRules.fill(current: $0.currentTotal, target: $0.targetPrice)) > (PriceRules.fill(current: $1.currentTotal, target: $1.targetPrice))
-        }
+        all.filter { !$0.archived && !$0.isPurchased }.sorted(by: PriceRules.closestFirst)
     }
 
     var body: some View {
@@ -37,8 +35,7 @@ struct WatchListView: View {
                                 }
                         }
                         if watches.count > 1 {
-                            Text(T("list.others").upper).font(Typo.label).foregroundStyle(Palette.muted)
-                                .padding(.top, 22).padding(.bottom, 4)
+                            Spacer(minLength: 0).frame(height: 18)
                             GaugeRule()
                         }
                         ForEach(watches.dropFirst()) { w in
@@ -102,14 +99,8 @@ struct WatchListView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(T("tab.watch")).font(Typo.head(watches.isEmpty ? 44 : 30)).foregroundStyle(Palette.ink)
-            }
-            let reached = watches.filter { PriceRules.gap(current: $0.currentTotal, target: $0.targetPrice) == 0 }.count
-            Text(T("list.summary", watches.count, reached))
-                .font(Typo.text(15, .medium)).foregroundStyle(Palette.muted)
+            Text(T("tab.watch")).font(Typo.head(watches.isEmpty ? 44 : 30)).foregroundStyle(Palette.ink)
             if notificationsOff && !watches.isEmpty { notificationWarning }
-            GaugeRule().padding(.top, 10).padding(.bottom, 4)
         }
         .padding(.top, 16)
     }
@@ -138,26 +129,33 @@ struct WatchListView: View {
 
 struct WatchRow: View {
     let watch: Watch
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var zeile: AnyLayout {
+        typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                                     : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
+            zeile {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(watch.displayShop).font(Typo.label).foregroundStyle(Palette.muted).lineLimit(1)
                     Text(watch.title.isEmpty ? watch.displayShop : watch.title)
-                        .font(Typo.text(16, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
+                        .font(Typo.text(16, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 }
-                Spacer(minLength: 8)
-                Text(watch.current.map { $0.money(watch.currency) } ?? "–")
-                    .font(Typo.price(20)).foregroundStyle(Palette.ink)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+                    // Immer der Preis, der mit dem Wunschpreis verglichen wird, also samt Versand.
+                    Text(watch.currentTotal.map { $0.money(watch.currency) } ?? "–")
+                        .font(Typo.price(20)).foregroundStyle(Palette.ink)
+                    ShippingNote(watch: watch)
+                }
             }
-            HStack(alignment: .center, spacing: 12) {
+            zeile {
                 if watch.current != nil { StairLine(watch: watch).frame(width: 100, height: 32) }
-                Spacer(minLength: 0)
-                status.multilineTextAlignment(.trailing)
-            }
-            if watch.url != nil, let last = watch.lastCheck {
-                Text(T("status.checked", last.ago())).font(Typo.text(12, .medium, .caption)).foregroundStyle(Palette.muted)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                status.multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
             }
         }
         .padding(.vertical, 14)
@@ -168,8 +166,8 @@ struct WatchRow: View {
     @ViewBuilder private var status: some View {
         if watch.isSoldOut {
             Text(T("status.soldOut")).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.up)
-        } else if watch.lastError == "variants" {
-            Text(T("status.error.variants")).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.up)
+        } else if ["variants", "from"].contains(watch.lastError) {
+            Text(PriceRules.errorText(watch.lastError)).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.up)
         } else if let gap = PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice), let target = watch.targetPrice {
             if gap == 0 {
                 Text(T("status.reached")).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.down)
@@ -179,6 +177,17 @@ struct WatchRow: View {
             }
         } else if !watch.lastError.isEmpty {
             Text(PriceRules.errorText(watch.lastError)).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.up)
+        }
+    }
+}
+
+/// „mit 4,90 € Versand“, nur wenn der Versand in der großen Zahl steckt.
+struct ShippingNote: View {
+    let watch: Watch
+
+    var body: some View {
+        if let ship = watch.shipping, ship > 0, watch.current != nil {
+            Text(T("price.withShipping", ship.money(watch.currency))).font(Typo.label).foregroundStyle(Palette.muted)
         }
     }
 }
@@ -195,26 +204,19 @@ struct NextHitHero: View {
             Text(T(reached ? "list.next.reached" : "list.next")).font(Typo.label).foregroundStyle(reached ? Palette.down : Palette.muted)
             Text(watch.title.isEmpty ? watch.displayShop : watch.title)
                 .font(Typo.text(18, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
-            Text(watch.current.map { $0.money(watch.currency) } ?? "–")
+            Text(watch.currentTotal.map { $0.money(watch.currency) } ?? "–")
                 .font(Typo.price(60, .bold, .largeTitle)).foregroundStyle(Palette.ink)
                 .minimumScaleFactor(0.5).lineLimit(1)
+            ShippingNote(watch: watch)
             if watch.current != nil {
                 StairLine(watch: watch).frame(maxWidth: .infinity).frame(height: 96).padding(.vertical, 6)
             }
-            Group {
-                if let target = watch.targetPrice {
-                    Text(T("list.next.target", target.money(watch.currency), watch.displayShop))
-                } else {
-                    Text(watch.displayShop)
-                }
-            }
-            .font(Typo.text(14, .medium)).foregroundStyle(Palette.muted)
             if watch.isSoldOut {
-                Text(T("status.soldOut")).font(Typo.text(14, .medium)).foregroundStyle(Palette.up)
-            } else if let gap = PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice), gap > 0 {
-                Text(T("detail.gap", gap.money(watch.currency))).font(Typo.text(14, .medium)).foregroundStyle(Palette.ink)
+                Text(T("status.soldOut")).font(Typo.text(15, .medium)).foregroundStyle(Palette.up)
             } else if reached, let target = watch.targetPrice, let total = watch.currentTotal, target - total > 0.004 {
-                Text(T("list.next.below", (target - total).money(watch.currency))).font(Typo.text(14, .medium)).foregroundStyle(Palette.ink)
+                Text(T("list.next.below", (target - total).money(watch.currency))).font(Typo.text(15, .medium)).foregroundStyle(Palette.down)
+            } else if let target = watch.targetPrice, let gap = PriceRules.gap(current: watch.currentTotal, target: target), gap > 0 {
+                Text(T("status.gap", gap.money(watch.currency), target.money(watch.currency))).font(Typo.text(15, .medium)).foregroundStyle(Palette.ink)
             }
         }
         .padding(.top, 18)

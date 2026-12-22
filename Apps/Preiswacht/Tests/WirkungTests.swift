@@ -275,12 +275,131 @@ final class WirkungTests: XCTestCase {
         XCTAssertGreaterThan(y, p.last?.y ?? 99)
     }
 
-    func testTargetSteps() {
-        XCTAssertEqual(PriceRules.stepTarget(150, up: true), 151)
-        XCTAssertEqual(PriceRules.stepTarget(150, up: false), 149)
-        XCTAssertEqual(PriceRules.stepTarget(279, up: false), 275)
-        XCTAssertEqual(PriceRules.stepTarget(279, up: true), 280)
-        XCTAssertEqual(PriceRules.stepTarget(0.5, up: false), 0.5)
+    // D2: Ziehen an der Goldlinie ändert den Wunschpreis in ganzen Euro und bleibt im Bild.
+    func testDraggingTheGoldLineChangesThePrice() {
+        let now = Date()
+        let steps = [349.0, 319, 284].enumerated().map { StairGeometry.Step(date: now.addingTimeInterval(TimeInterval($0.offset - 3) * 86_400), price: $0.element) }
+        let g = StairGeometry(steps: steps, target: 279, size: CGSize(width: 240, height: 170), now: now)
+        XCTAssertEqual(g.price(atY: g.y(279)), 279, accuracy: 0.001)
+        let tiefer = g.price(atY: g.y(279) + 20)
+        XCTAssertLessThan(tiefer, 279)
+        XCTAssertEqual(tiefer, tiefer.rounded(), accuracy: 0.0001)
+        XCTAssertGreaterThan(g.price(atY: g.y(279) - 20), 279)
+        XCTAssertGreaterThanOrEqual(g.price(atY: 10_000), g.low.rounded(.down))
+        XCTAssertLessThanOrEqual(g.price(atY: -10_000), g.high.rounded(.up))
+        // Die Treppe hat keine schrägen Stücke und endet heute.
+        for (a, b) in zip(g.corners, g.corners.dropFirst()) { XCTAssertTrue(a.x == b.x || a.y == b.y) }
+        XCTAssertEqual(g.corners.last?.x ?? 0, 240, accuracy: 0.001)
+        XCTAssertEqual(StairGeometry.step(12), 0.1)
+    }
+
+    // D1: Oben steht der kleinste Abstand, gerechnet mit Versand.
+    func testListIsOrderedByRealGap() {
+        let kopfhoerer = Watch(title: "K", shop: "", price: 284, source: .manual, targetPrice: 279)
+        let leuchte = Watch(title: "L", shop: "", price: 72, source: .manual, targetPrice: 75, shipping: 4.9)
+        let erreicht = Watch(title: "E", shop: "", price: 40, source: .manual, targetPrice: 50)
+        let ohne = Watch(title: "O", shop: "", price: nil, source: .web)
+        XCTAssertEqual([ohne, kopfhoerer, leuchte, erreicht].sorted(by: PriceRules.closestFirst).map(\.title), ["E", "L", "K", "O"])
+        XCTAssertEqual((leuchte.currentTotal ?? 0) - (leuchte.targetPrice ?? 0), PriceRules.gap(current: leuchte.currentTotal, target: 75) ?? -1, accuracy: 0.001)
+    }
+
+    // N1: „ab 79 €“ ist kein Preis.
+    func testFromPriceNeverRings() async {
+        let html = #"<script type="application/ld+json">{"@type":"Product","name":"Schuh","offers":{"@type":"AggregateOffer","lowPrice":"79.00","highPrice":"129.00","priceCurrency":"EUR"}}</script>"#
+        let w = Watch(title: "Schuh", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
+        let center = FakeCenter()
+        let gelesen = await WatchService.check(w, fetcher: fetcher(["https://a.example/p": html]), center: center)
+        XCTAssertFalse(gelesen)
+        XCTAssertEqual(w.marks.count, 1)
+        XCTAssertEqual(w.links.first?.error, "from")
+        XCTAssertEqual(w.lastError, "from")
+        XCTAssertNotEqual(PriceRules.errorText("from"), PriceRules.errorText("network"))
+        let n = await center.delivered.count
+        XCTAssertEqual(n, 0)
+    }
+
+    // N2: Ohne Netz geöffnet, danach mit Netz: sofort wieder prüfen.
+    func testOfflineOpenDoesNotBlockTheNextCheck() async {
+        let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
+        await WatchService.checkAll([w], fetcher: fetcher([:]), center: FakeCenter())
+        XCTAssertEqual(w.links.first?.error, "network")
+        XCTAssertNil(w.lastCheck)
+        let n = await WatchService.checkAll([w], fetcher: fetcher(["https://a.example/p": page("90.00")]), center: FakeCenter())
+        XCTAssertEqual(n, 1)
+        XCTAssertEqual(w.current, 90)
+    }
+
+    func testTwoRefreshesLoadEachPageOnce() async {
+        let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
+        let traffic = Traffic(), center = FakeCenter()
+        let html = page("90.00")
+        let f = PriceFetcher { request in
+            await traffic.start(request.url!.absoluteString)
+            try await Task.sleep(nanoseconds: 50_000_000)
+            await traffic.end()
+            return (Data(html.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        }
+        async let a = WatchService.refreshAll([w], fetcher: f, center: center)
+        async let b = WatchService.refreshAll([w], fetcher: f, center: center)
+        let summe = await a + b
+        XCTAssertEqual(summe, 1)
+        let loads = await traffic.order.count, rings = await center.delivered.count
+        XCTAssertEqual(loads, 1)
+        XCTAssertEqual(rings, 1)
+    }
+
+    // N3: Franken und Euro sind keine vergleichbaren Zahlen.
+    func testOtherCurrencyIsShownButNeverCompared() async {
+        let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
+        w.addLink("https://b.example/p")
+        let chf = page("95.00").replacingOccurrences(of: "EUR", with: "CHF")
+        let center = FakeCenter()
+        await WatchService.check(w, fetcher: fetcher(["https://a.example/p": page("101.00"), "https://b.example/p": chf]), center: center)
+        XCTAssertEqual(w.currency, "EUR")
+        XCTAssertEqual(w.current, 101)
+        XCTAssertEqual(w.rankedLinks.first?.displayShop, "a.example")
+        XCTAssertEqual(w.links.first { $0.displayShop == "b.example" }?.currency, "CHF")
+        var n = await center.delivered.count
+        XCTAssertEqual(n, 0)
+        await WatchService.check(w, fetcher: fetcher(["https://a.example/p": page("99.00"), "https://b.example/p": chf]), center: center)
+        n = await center.delivered.count
+        XCTAssertEqual(n, 1)
+    }
+
+    // N5: Shop-Daten mit drei Nachkommastellen.
+    func testMachinePricesKeepTheDecimalPoint() {
+        XCTAssertEqual(PriceParser.extract(html: page("1299.000"))?.price, 1299)
+        XCTAssertEqual(PriceParser.extract(html: page("49.990"))?.price ?? 0, 49.99, accuracy: 0.0001)
+        XCTAssertEqual(PriceParser.extract(html: page("1.299,00"))?.price, 1299)
+        // Beim Eintippen bleibt der Punkt vor drei Ziffern ein Tausenderpunkt.
+        XCTAssertEqual(PriceParser.number("1.299"), 1299)
+    }
+
+    // N6: Der letzte Fristtag zählt bis Mitternacht.
+    func testLastDayOfTheDeadlineStillCounts() throws {
+        let cal = Calendar.current
+        let morgens = try XCTUnwrap(cal.date(bySettingHour: 9, minute: 0, second: 0, of: Date()))
+        let abends = try XCTUnwrap(cal.date(bySettingHour: 20, minute: 0, second: 0, of: Date()))
+        let w = Watch(title: "Sauger", shop: "x", price: 400, source: .web)
+        w.purchasedAt = morgens.addingTimeInterval(-14 * 86_400)
+        w.purchasePrice = 400
+        w.deadline = morgens
+        XCTAssertEqual(PriceRules.alert(for: w, newPrice: 360, now: abends), .droppedAfterPurchase(price: 360, saving: 40))
+        XCTAssertNil(PriceRules.alert(for: w, newPrice: 360, now: abends.addingTimeInterval(86_400)))
+    }
+
+    // Beispieldaten: Für jede Wache gilt Preis minus Ziel = gezeigter Abstand, und oben steht der kleinste.
+    func testDemoNumbersAddUp() throws {
+        UserDefaults.standard.set(true, forKey: "seedDemo")
+        defer { UserDefaults.standard.removeObject(forKey: "seedDemo") }
+        let c = try container()
+        ShotDemo.seedIfNeeded(c.mainContext)
+        let offen = try c.mainContext.fetch(FetchDescriptor<Watch>()).filter { !$0.isPurchased }.sorted(by: PriceRules.closestFirst)
+        XCTAssertEqual(offen.count, 4)
+        let abstaende = offen.map { ($0.currentTotal ?? 0) - ($0.targetPrice ?? 0) }
+        XCTAssertEqual(abstaende, abstaende.sorted())
+        XCTAssertEqual(abstaende.first ?? 0, 1.9, accuracy: 0.001)
+        XCTAssertTrue(offen.allSatisfy { w in w.links.isEmpty || w.rankedLinks.first?.price == w.current })
     }
 
     // P8: Bezahlseite sagt, was wirklich gilt.

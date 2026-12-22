@@ -111,6 +111,18 @@ enum WatchService {
         return found
     }
 
+    private static var refreshing = false
+
+    /// Prüfung beim Öffnen und im Hintergrund: Läuft schon eine, tut eine zweite nichts (sonst doppelte Abrufe und Mitteilungen).
+    @discardableResult
+    static func refreshAll(_ watches: [Watch], fetcher: PriceFetcher = PriceFetcher(), center: AlertCenter = SystemAlertCenter(),
+                           afterEach: () -> Void = {}) async -> Int {
+        guard !refreshing else { return 0 }
+        refreshing = true
+        defer { refreshing = false }
+        return await checkAll(watches, fetcher: fetcher, center: center, afterEach: afterEach)
+    }
+
     /// Eine Wache mit allen ihren Shops prüfen. `true`, wenn mindestens ein Preis gelesen wurde.
     @discardableResult
     static func check(_ watch: Watch, fetcher: PriceFetcher = PriceFetcher(), center: AlertCenter = SystemAlertCenter()) async -> Bool {
@@ -129,6 +141,10 @@ enum WatchService {
             link.error = f == .noPrice ? "noPrice" : f == .blocked ? "blocked" : f == .variants ? "variants" : "network"
         case .success(let found) where found.needsChoice:
             link.error = "variants"
+        case .success(let found) where found.isFromPrice:
+            // „ab 79 €“ sagt nicht, was die gemeinte Ausführung kostet: kein Messpunkt, kein Alarm.
+            link.error = "from"
+            if watch.title.isEmpty, let t = found.title { watch.title = PriceParser.decodeEntities(t) }
         case .success(let found):
             link.error = ""
             link.price = found.price
@@ -136,12 +152,17 @@ enum WatchService {
             link.inStock = found.inStock
             link.readAt = now
             if !found.variantKey.isEmpty { link.variantKey = found.variantKey }
-            if let cur = found.currency, cur.count == 3 { watch.currency = cur.uppercased() }
+            if let cur = found.currency, cur.count == 3 {
+                link.currency = cur.uppercased()
+                // Die Währung der Wache steht mit dem ersten Preis fest und wechselt danach nicht mehr.
+                if watch.marks.isEmpty { watch.currency = cur.uppercased() }
+            }
             if watch.title.isEmpty, let t = found.title { watch.title = PriceParser.decodeEntities(t) }
         }
         link.checkedAt = now
         watch.links[i] = link
-        watch.lastCheck = now
+        // Ohne Netz wurde nichts geprüft: beim nächsten Öffnen sofort wieder versuchen, nicht erst in einer Stunde.
+        if link.error != "network" { watch.lastCheck = now }
         let ok = link.error.isEmpty
         watch.lastError = watch.links.contains { $0.error.isEmpty && $0.price != nil } ? "" : link.error
         guard ok, let best = settle(watch, now: now), best.id == id, let price = best.price else { return ok }
@@ -153,7 +174,7 @@ enum WatchService {
     @discardableResult
     static func settle(_ watch: Watch, now: Date = Date()) -> ShopLink? {
         let usable = watch.rankedLinks.filter {
-            $0.price != nil && $0.error != "variants" && now.timeIntervalSince($0.readAt ?? .distantPast) < PriceRules.linkFreshness
+            $0.price != nil && !["variants", "from"].contains($0.error) && watch.sameCurrency($0) && now.timeIntervalSince($0.readAt ?? .distantPast) < PriceRules.linkFreshness
         }
         guard let best = usable.first, let price = best.price else { return nil }
         watch.urlString = best.urlString
@@ -238,7 +259,7 @@ enum WatchService {
     static func backgroundRefresh(container: ModelContainer) async {
         let context = container.mainContext
         let watches = (try? context.fetch(FetchDescriptor<Watch>())) ?? []
-        await checkAll(watches) { try? context.save() }
+        await refreshAll(watches) { try? context.save() }
         try? context.save()
     }
 }
