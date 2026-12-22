@@ -391,7 +391,7 @@
 "start.check.allok" = "All %@ checks look fine";
 "start.check.details" = "View full results";
 "start.check.open" = "Check";
-"start.check.summary" = "%1$@ of %2$@ checks need attention";
+"start.check.summary" = "Needs attention: %1$@ of %2$@ checks";
 "start.killswitch.note" = "Disconnect protection on: while the tunnel connects or after it drops, iOS blocks internet access.";
 "start.pause.left" = "Auto-protect paused, %@ left";
 "start.place.cellular" = "Mobile data";

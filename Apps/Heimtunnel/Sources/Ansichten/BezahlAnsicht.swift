@@ -9,6 +9,8 @@ struct BezahlAnsicht: View {
     @EnvironmentObject private var plus: PlusStore
     @Environment(\.dismiss) private var schliessen
 
+    @State private var beispielAn = false
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -92,43 +94,18 @@ struct BezahlAnsicht: View {
         VStack(alignment: .leading, spacing: 6) {
             Haarlinie()
                 .padding(.bottom, 10)
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("pay.example.from"))
-                Spacer(minLength: HTStyle.Mass.eng)
-                Text(T("route.home"))
-            }
-            .font(HTStyle.Schrift.zeile)
-            .foregroundStyle(HTStyle.Farbe.text)
-            HStack(spacing: 0) {
-                beispielHalt
-                GestrichelteLinie()
-                    .stroke(HTStyle.Farbe.akzent, style: StrokeStyle(lineWidth: HTStyle.Mass.linie, lineCap: .round))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 10)
-                beispielHalt
-                GestrichelteLinie()
-                    .stroke(HTStyle.Farbe.akzent, style: StrokeStyle(lineWidth: HTStyle.Mass.linie, lineCap: .round))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 10)
-                Circle()
-                    .fill(HTStyle.Farbe.akzent)
-                    .frame(width: 10, height: 10)
-            }
-            .frame(height: 10)
-            .accessibilityHidden(true)
+            // Dieselbe Röhre wie auf „Unterwegs“: Beim Öffnen füllt sie sich von selbst.
+            StreckeAnsicht(zustand: beispielAn ? .verbunden : .aus,
+                           befund: WLANBefund(name: T("pay.example.from"), sicherheit: .offen, anmeldeseite: .keine,
+                                              zuhause: .nichtGeprueft, vertraut: false),
+                           zuhauseName: T("route.home"))
+                .onAppear { beispielAn = true }
             Text(T("pay.example.caption"))
                 .font(HTStyle.Schrift.klein)
                 .foregroundStyle(HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private var beispielHalt: some View {
-        Circle()
-            .fill(HTStyle.Farbe.grund)
-            .overlay(Circle().stroke(HTStyle.Farbe.akzent, lineWidth: HTStyle.Mass.linie))
-            .frame(width: 8, height: 8)
     }
 
     // MARK: Außerdem in Plus
