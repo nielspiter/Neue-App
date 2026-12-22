@@ -57,3 +57,11 @@ Nur Quelltext gelesen. Pfade relativ zu Apps/JagdKarte/.
 | D5 Ansitz | umgesetzt | Kompass 220 pt mit Büchsenlicht-Bogen 6 pt #FFC400; Fotos rechnen mit 9:41 (ScreenshotSupport.now) |
 | D6 Eintrag | umgesetzt | Auswahl Tinte/weiß mit Rand #D5DADD; Geschlecht/Alter erst nach Wildart; Strecke ohne Balken, Zahl 28 pt |
 Kern 22.12. (8 Sprachen, Sofort-Erinnerungen) übernommen (Commit d68965cd5, nur Packages/). Nachprüfung: folgt nach Bildschirmfotos.
+
+### Nachprüfung Runde 1 (frischer Prüfer, nur Quelltext, 22.12.)
+bestanden: P1, P4, P5 (kein Versprechen), P6, P7, D2, D4 (mit Abweichungen) · nur am Gerät: P2, P3 (Berechtigung), D3, D5 · **durchgefallen: D1 (Beige-Ladebild), D6 (Speichern ohne Wildart möglich)**.
+Nachgebessert in 7690cdd8f (CI 50931571522 läuft): Bearbeiten behält Ort (P2a); Speichern erst nach Wildart (D6); Hauptknopf an Kirrung/Kamera = Sichtung ohne Sitz (D4);
+Ansitz-Uhr läuft mit (P4a/D5); Stundenwind auch bei Handwind (P4b); Fehlertext weg beim Ausschalten (P3a); AT/CH-Hinweis auch an der Strecke (P6);
+Sicherung mit Anlagedatum, Test vergleicht Datum/Ort (P7). Offen mit Begründung: D1 Beige = Ladebild von Apple-Karten (in SwiftUI nicht abschaltbar);
+D3 „Kollisionen ausblenden“ nur grob (Namen nicht-Sitze erst nah); P1a Stärke-Stepper macht Apple-Wert zum Handwert (gewollt: Hand hat Vorrang).
+Als Nächstes: Fotolauf 50927059105 (wartet auf Mac) → Design-Blindprüfung → Nachprüfung Runde 2.
