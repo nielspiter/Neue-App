@@ -365,8 +365,8 @@ enum ColorMath {
         let area = CGRect(x: point.x - r, y: point.y - r, width: 2 * r, height: 2 * r).intersection(bounds)
         guard !area.isNull, area.width >= 1, area.height >= 1, let crop = image.cropping(to: area.integral) else { return nil }
         let side = 16
-        guard let pixels = pixels(of: crop, side: side) else { return nil }
-        let sorted = pixels.map { (hex: $0, lab: lab($0)) }.sorted { $0.lab.l < $1.lab.l }
+        guard let dots = pixels(of: crop, side: side) else { return nil }
+        let sorted = dots.map { (hex: $0, lab: lab($0)) }.sorted { $0.lab.l < $1.lab.l }
         let cut = sorted.count / 5
         let middle = Array(sorted[cut..<(sorted.count - cut)])
         guard !middle.isEmpty else { return nil }
