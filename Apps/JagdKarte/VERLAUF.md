@@ -81,3 +81,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 22.12. ~04:00 Wien: Fotos 50935932950 ok; Design-Blindprüfung R2 (7/6/7/7/6) → D8/D9/D11/D12 umgesetzt (c0a63b34a), D7/D10 Kern gemeldet; Nachprüfung R2 → nachgebessert ad5ddbf4b; CI 50941661595 wartet auf Mac. Nächste Runde: CI, Fotos, Design R3, Nachprüfung R3.
 - 22.12. ~05:00 Wien: Nachprüfung R3 fertig (Store-Text korrigiert); Fotos 439e2d007; Design-Blindprüfung R3 8/7/8/7/6 → D13–D17 umgesetzt (8175744ff), CI 50958651921 wartet auf Mac. Nächste Runde: CI, Fotos, letzte Bildkontrolle.
 - 22.12. ~06:00 Wien: CI 50958651921 grün (D13–D17); Fotos 50972296316 ok bis auf 4-abschuss (Blatt öffnete zu früh) → Foto-Start verzögert, Lauf 50976373622 wartet auf Mac.
+- 22.12. ~06:30 Wien: Abschuss-Foto korrekt (Lauf 50976373622); Prüfauftrag Nr. 9 abgeschlossen, Tabelle/Bericht/Projektseite nachgezogen.

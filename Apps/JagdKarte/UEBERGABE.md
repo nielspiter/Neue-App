@@ -9,13 +9,13 @@ Wild-Sichtungen; keine Flurstücke/Katasterdaten. Daten bleiben auf dem Gerät.
 Arbeitszweig `claude/jagdkarte-leitbild` (von `claude/project-thread-hebc7k`). Commits nur `[skip ci]`; kein Prüflauf ohne Ja.
 Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 
-## Aktuell (22.12.2026, Auftrag „ALLE APPS PRÜFEN, VERBESSERN, NACHPRÜFEN“, koordination/pruefung-apps/ABLAUF.md Nr. 9)
-- Prüfbericht P1–P7 + Designbericht D1–D6 (cznay1 `koordination/pruefung-apps/JagdKarte.md`, `design/JagdKarte.md`) umgesetzt
-  bis auf P5 (Jagdzeiten, braucht Netzfreigabe von Niels). Commit 2f57862a8, CI 50927045073 grün, 15 Tests (6 neu).
-  Neu: Wind mit Uhrzeit/Verfall, Ortswahl auf der Karte (`PlacePicker.swift`, kein Beispiel-Ort mehr), Geruchsfahne (`ScentFlag`),
-  neue Sitzkarte, Ansitz-Kompass 220 pt, Sicherung Fassung 2, Berechtigungs-Schritt in `testflight.yml` (+ `Config/archiv_berechtigungen.txt`).
-- Kern 22.12. (Bezahlseite und Kern-Texte in 8 Sprachen) übernommen (d68965cd5) – Befund „Bezahlseite nur DE/EN“ damit erledigt.
-- Nachprüfung Runde 1 erledigt, Nachbesserung 7690cdd8f (CI 50931571522). Offen: CI-Ergebnis, Fotos (Lauf 50927059105), Design-Blindprüfung, Nachprüfung Runde 2; danach TestFlight, sobald der App-Eintrag da ist.
+## Aktuell (22.12.2026, Prüfauftrag „ALLE APPS PRÜFEN“ Nr. 9 – fertig)
+- Umgesetzt: P1–P4, P6, P7 (Funktion) und D1–D17 (drei Design-Blindprüfungen), drei Nachprüfungen durch frische Prüfer;
+  Berichte auf cznay1 `koordination/pruefung-apps/JagdKarte*.md` und `design/JagdKarte*.md`. CI 50958651921 grün (15 Tests), Fotos aktuell.
+- Kern 22.12. (8 Sprachen) übernommen. Kern-Befunde Bezahlseite/Begrüßung an Steuerung gemeldet.
+- Offen nur durch Niels: P5 Jagdzeiten (Netzfreigabe Gesetzestexte), App-Eintrag bei Apple → dann `testflight.yml` app=JagdKarte
+  (Berechtigungs-Schritt für Apple Wetter ist eingebaut). Jede Runde `apple-setup.yml` prüfen.
+- Am Gerät zu prüfen (TestFlight): Ortswahl, Apple-Wetter-Berechtigung, Namen-Ausblenden auf der Karte.
 
 ## Stand 21.12.2026 (Zugang 2 = Besitzer seit Auftrag 20.12. „Zugang 1 Sparmodus“)
 - App fertig gebaut, Prüflauf grün (CI 50567630297), Design-Blindtest bestanden, BEGRUENDUNG.md und VORSTELLUNG.md fertig.
