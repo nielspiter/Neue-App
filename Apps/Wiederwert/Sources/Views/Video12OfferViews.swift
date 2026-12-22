@@ -155,7 +155,7 @@ struct OfferListSection: View {
             }
             .task {
                 guard let shot = TaskShots.offers, shot != "list", publishing == nil else { return }
-                try? await Task.sleep(for: .seconds(1))
+                try? await Task.sleep(for: .milliseconds(300))
                 publishing = Video12Offer.publishOrder(chosen)
             }
         }
@@ -394,7 +394,8 @@ struct OfferPublishSheet: View {
             guard TaskShots.offers == "window", window == nil else { return }
             BoerseSafety.reset()
             BoerseSafety.giveConsent(boerse.id, now: .now)
-            try? await Task.sleep(for: .seconds(1))
+            // Kurz: Der Auslöser wartet höchstens 8 s; am 22.12. kam das Foto vor dem Ausfüllen (w72a, w72b).
+            try? await Task.sleep(for: .milliseconds(300))
             openWindow(item, boerse: boerse, steps: steps)
         }
         .sheet(item: $consentFor) { boerse in

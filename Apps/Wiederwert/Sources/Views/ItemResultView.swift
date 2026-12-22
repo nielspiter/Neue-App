@@ -888,8 +888,9 @@ struct ItemResultView: View {
                     enlargedPhoto = 0
                 } label: {
                     Color.clear
-                        .frame(maxWidth: .infinity).frame(height: 280)
-                        .overlay { Image(uiImage: shot).resizable().scaledToFill() }
+                        .frame(maxWidth: .infinity).frame(height: 320)
+                        // Oben beginnen: Kragen und Etikett gehören ins Bild.
+                        .overlay(alignment: .top) { Image(uiImage: shot).resizable().scaledToFill() }
                         .clipShape(shape)
                         .contentShape(shape)
                 }
