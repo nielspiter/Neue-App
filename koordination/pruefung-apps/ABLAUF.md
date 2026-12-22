@@ -74,7 +74,7 @@ Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js
 | 31 | Pendelplan | eltern-leitbild | 2 abgeschaltete Teile | **Z2** · offen · Design bewertet ([Bericht](design/Pendelplan.md)) |
 | 32 | Pulsbuch | blutdruck-leitbild | wenig Tests (12) | **Z2** · offen · Design bewertet ([Bericht](design/Pulsbuch.md)) |
 | 33 | Rezeptheft | rezepte-leitbild | – | **Z2** · offen · Design offen (keine Bilder) |
-| 34 | Rotstift | hausaufgaben-leitbild | Text „noch nicht möglich“ | **Z2** · offen · Design bewertet ([Bericht](design/Rotstift.md)) |
+| 34 | Rotstift | hausaufgaben-leitbild | Text „noch nicht möglich“ | **Z2** · **in Arbeit Z2 seit 22.12. 01:15 Wien (Prüfung, Chat Hausaufgaben Teil 2)** · Design bewertet ([Bericht](design/Rotstift.md)) |
 | 35 | SchlafTagebuch | schlaf-leitbild | wenig Tests (11) | **Z2** · offen · Design bewertet ([Bericht](design/SchlafTagebuch.md)) |
 | 36 | Verabredet | partnersuche-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Verabredet.md)) |
 | 37 | Vorfahrt | fuehrerschein-leitbild | wenig Tests (10) | **Z2** · offen · Design bewertet ([Bericht](design/Vorfahrt.md)) |
