@@ -64,7 +64,7 @@ final class WirkungTests: XCTestCase {
             XCTAssertEqual(try XCTUnwrap(m.horizontGrad), vorher, accuracy: 0.5, "Vorzeichen und Betrag der Messung")
             let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: m), mitFarbe: false)
             let gerichtet = labor.anwenden(Korrektur(drehungGrad: k.drehungGrad), auf: bild)
-            XCTAssertLessThan(abs(kanteGrad(gerichtet)), 0.8, "nach dem Richten muss das Meer waagrecht sein (vorher \\(vorher)°)")
+            XCTAssertLessThan(abs(kanteGrad(gerichtet)), 0.8, "nach dem Richten muss das Meer waagrecht sein (vorher \(vorher)°)")
             XCTAssertLessThan(abs(labor.messen(gerichtet).horizontGrad ?? 0), 0.8)
         }
     }
@@ -75,7 +75,23 @@ final class WirkungTests: XCTestCase {
         let vorher = try XCTUnwrap(labor.horizont(foto), "Horizont gefunden")
         XCTAssertLessThan(vorher, -1, "fällt nach rechts")
         let nachher = labor.horizont(labor.anwenden(Korrektur(drehungGrad: -vorher), auf: foto)) ?? 0
-        XCTAssertLessThan(abs(nachher), 0.8, "vorher \\(vorher)°, nachher \\(nachher)°")
+        XCTAssertLessThan(abs(nachher), 0.8, "vorher \(vorher)°, nachher \(nachher)°")
+    }
+
+    func testProtokollHorizont() {
+        func zeile(_ name: String, _ bild: CIImage) {
+            let werte = stride(from: -6.0, through: 6, by: 1.5).map { d -> String in
+                let w = labor.horizontWinkel(d == 0 ? bild : labor.anwenden(Korrektur(drehungGrad: d), auf: bild))
+                return "\(d):" + (w.map { String(format: "%.2f", $0) } ?? "nil")
+            }
+            print("HORIZONT \(name) \(bild.extent.size) \(werte.joined(separator: " "))")
+        }
+        for (name, bild) in [("steigt50", meer(hub: 50)), ("faellt70", meer(hub: -70)), ("eben", meer(hub: 0)),
+                             ("foto", Bildwerk.beispiel()), ("berge", Bildwerk.beispiel("berge"))] {
+            zeile(name, bild)
+            zeile(name + "-768", Bildwerk.verkleinert(bild, kante: 768))
+            zeile(name + "-1000", Bildwerk.verkleinert(bild, kante: 1000))
+        }
     }
 
     // MARK: Farbe (P1, P8)
@@ -84,7 +100,8 @@ final class WirkungTests: XCTestCase {
         let bild = flaeche(0.5, 0.55, 0.62)
         let vorher = labor.farbVerhaeltnis(bild)
         XCTAssertLessThan(labor.farbVerhaeltnis(labor.anwenden(Korrektur(waerme: 600), auf: bild)), vorher - 0.02)
-        XCTAssertGreaterThan(labor.farbVerhaeltnis(labor.anwenden(Korrektur(waerme: -600), auf: bild)), vorher + 0.02)
+        let warm = flaeche(0.62, 0.57, 0.52)
+        XCTAssertGreaterThan(labor.farbVerhaeltnis(labor.anwenden(Korrektur(waerme: -600), auf: warm)), labor.farbVerhaeltnis(warm) + 0.02)
     }
 
     func testBlauerHimmelIstKeinFarbstich() {
@@ -105,10 +122,10 @@ final class WirkungTests: XCTestCase {
     private func pruefeLicht(_ wert: Double, art: BefundArt) {
         let bild = flaeche(wert, wert, wert)
         let befunde = BefundRegeln.befunde(aus: labor.messen(bild))
-        XCTAssertTrue(befunde.contains { $0.art == art }, "\\(wert): \\(befunde)")
+        XCTAssertTrue(befunde.contains { $0.art == art }, "\(wert): \(befunde)")
         let danach = labor.anwenden(Korrektur.vorschlag(fuer: befunde), auf: bild)
         let rest = BefundRegeln.befunde(aus: labor.messen(danach))
-        XCTAssertFalse(rest.contains { $0.art == .dunkel || $0.art == .hell }, "\\(wert) danach: \\(rest)")
+        XCTAssertFalse(rest.contains { $0.art == .dunkel || $0.art == .hell }, "\(wert) danach: \(rest)")
     }
 
     func testSchattenWerdenHellerHimmelBleibt() {
@@ -116,8 +133,8 @@ final class WirkungTests: XCTestCase {
         let bild = dunkel.composited(over: flaeche(0.8, 0.8, 0.8))
         let danach = labor.anwenden(Korrektur(schatten: 1), auf: bild)
         let links = CGRect(x: 60, y: 100, width: 120, height: 200), rechts = CGRect(x: 460, y: 100, width: 120, height: 200)
-        XCTAssertGreaterThan(labor.leuchtdichte(danach, in: links), labor.leuchtdichte(bild, in: links) * 1.2)
-        XCTAssertEqual(labor.leuchtdichte(danach, in: rechts), labor.leuchtdichte(bild, in: rechts), accuracy: 0.1)
+        XCTAssertGreaterThan(labor.leuchtdichte(danach, in: links), labor.leuchtdichte(bild, in: links) * 1.8)
+        XCTAssertEqual(labor.leuchtdichte(danach, in: rechts), labor.leuchtdichte(bild, in: rechts), accuracy: 0.02)
     }
 
     // MARK: Schärfe (P3)
@@ -148,9 +165,9 @@ final class WirkungTests: XCTestCase {
                 if (labor.kantenbreite(weich(bild, sigma)) ?? 0) <= Schaerfe.unscharfAb { uebersehen.append(datei.lastPathComponent) }
             }
         }
-        print("Schärfe-Eichung: \\(dateien.count) Fotos, Fehlalarm \\(fehlalarm), übersehen \\(uebersehen)")
-        XCTAssertLessThanOrEqual(fehlalarm.count * 10, dateien.count, "Fehlalarm: \\(fehlalarm)")
-        XCTAssertLessThanOrEqual(uebersehen.count * 10, dateien.count, "übersehen: \\(uebersehen)")
+        print("Schärfe-Eichung: \(dateien.count) Fotos, Fehlalarm \(fehlalarm), übersehen \(uebersehen)")
+        XCTAssertLessThanOrEqual(fehlalarm.count * 10, dateien.count, "Fehlalarm: \(fehlalarm)")
+        XCTAssertLessThanOrEqual(uebersehen.count * 10, dateien.count, "übersehen: \(uebersehen)")
     }
 
     // MARK: Serie (P4, P5)

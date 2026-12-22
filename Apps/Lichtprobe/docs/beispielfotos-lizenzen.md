@@ -4,7 +4,7 @@ Nur gemeinfreie Fotos (CC0 oder Public Domain) aus `qa/beispielfotos/` (dort Urh
 
 | Datei | Vorlage | Lizenz |
 | --- | --- | --- |
-| beispiel-meer.jpg | Stilfaden/demo-kleid-schwarz.jpg, absichtlich verschlechtert: um 1,6° gedreht, 2 Blenden dunkler | CC0 |
+| beispiel-meer.jpg | Stilfaden/demo-kleid-schwarz.jpg, absichtlich verschlechtert: um 1,6° gedreht, 2,4 Blenden dunkler | CC0 |
 | beispiel-berge.jpg | Haarbild/demo-haar-lang.jpg | CC0 |
 | beispiel-stadt.jpg | Haarbild/demo-haar-blond.jpg | CC0 |
 | beispiel-hund.jpg | Pfotencheck/demo-hund.jpg | Public Domain |

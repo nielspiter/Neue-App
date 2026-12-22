@@ -165,7 +165,7 @@ struct Labor: @unchecked Sendable {
         return nil
     }
 
-    private func horizontWinkel(_ bild: CIImage) -> Double? {
+    func horizontWinkel(_ bild: CIImage) -> Double? {
         let anfrage = VNDetectHorizonRequest()
         try? VNImageRequestHandler(ciImage: bild, options: [:]).perform([anfrage])
         return anfrage.results?.first.map { Double($0.angle) * 180 / .pi }
@@ -189,11 +189,7 @@ struct Labor: @unchecked Sendable {
             out = f.outputImage ?? out
         }
         if k.schatten != 0 {
-            let f = CIFilter.highlightShadowAdjust()
-            f.inputImage = out
-            f.shadowAmount = Float(k.schatten)
-            f.highlightAmount = 1
-            out = f.outputImage ?? out
+            out = schattenAufgehellt(out, k.schatten)
         }
         if k.waerme != 0 {
             // `neutral` ist die Farbe des Lichts im Foto, `targetNeutral` das Ziel: kühles Licht (hohe Kelvin) wird neutral, das Bild also wärmer.
@@ -204,6 +200,31 @@ struct Labor: @unchecked Sendable {
             out = f.outputImage ?? out
         }
         return out.cropped(to: bild.extent)
+    }
+
+    /// Hellt nur dunkle Bereiche auf (bis anderthalb Blenden); ab hellem Mittelgrau bleibt alles, wie es war.
+    /// Eigene Maske statt `highlightShadowAdjust`, weil der Filter auch den Himmel deutlich heller machte (gemessen 22.12.2026).
+    private func schattenAufgehellt(_ bild: CIImage, _ staerke: Double) -> CIImage {
+        let zug = CIFilter.colorMatrix()
+        zug.inputImage = bild
+        let v = CIVector(x: -0.2126 * 2, y: -0.7152 * 2, z: -0.0722 * 2, w: 0)
+        zug.rVector = v
+        zug.gVector = v
+        zug.bVector = v
+        zug.aVector = CIVector(x: 0, y: 0, z: 0, w: 1)
+        zug.biasVector = CIVector(x: 1, y: 1, z: 1, w: 0)
+        let klemme = CIFilter.colorClamp()
+        klemme.inputImage = zug.outputImage
+        let hell = CIFilter.exposureAdjust()
+        hell.inputImage = bild
+        hell.ev = Float(1.5 * staerke)
+        let mischer = CIFilter.blendWithMask()
+        mischer.inputImage = hell.outputImage
+        mischer.backgroundImage = bild
+        // Weiche Maske: Kanten im Gesicht bleiben erhalten, Übergänge ohne sichtbaren Rand.
+        mischer.maskImage = klemme.outputImage?.clampedToExtent()
+            .applyingGaussianBlur(sigma: max(bild.extent.width, bild.extent.height) * 0.008).cropped(to: bild.extent)
+        return mischer.outputImage ?? bild
     }
 
     /// Mittlere Helligkeit eines Ausschnitts in linearem Licht.
