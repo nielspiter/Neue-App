@@ -27,3 +27,7 @@ Zuerst lesen (auf origin/claude/project-thread-cznay1, mit `git show`): koordina
 - Keine nicht öffentlichen iOS-Felder (`value(forKey:)` auf Apple-Klassen) und keine undokumentierten Adressen: Ablehnungsrisiko.
 - Preise ohne Antwort von Apple nie als echte Preise zeigen (auch unter „Ich“ und in Grenz-Hinweisen); „7 Tage gratis“ nur bei Anspruch.
 - Datenschutzseite nennt alles, was die App speichert.
+- Alles, was die App misst oder behauptet, auch an guten Alltagsbeispielen prüfen: Fehlalarme sind schlimmer als ein verpasster Befund. Testgrenzen nicht an das Ergebnis anpassen.
+- Geteilte Dateien ohne Aufnahmeort (oder mit Schalter); Zwischendateien wieder löschen; sagen, was beim Sichern verloren geht.
+- Fragen im Fragebogen nur, wenn die Antwort in der App etwas ändert.
+- Beispielpreise auf der Bezahlseite stimmig (Einmalkauf nie billiger als das Jahr, nur weil der Kern-Beispielwert stehen blieb).
