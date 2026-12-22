@@ -86,7 +86,7 @@ Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js
 | 43 | Zyklus | zyklus-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Zyklus.md)) |
 | 44 | Briefklar | pruefung-briefklar | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · **in Arbeit Z2 seit 22.12. 08:17 Wien (3 Prüfung › Nr. 44–51 ältere Apps)** · Design bewertet ([Bericht](design/Briefklar.md)) |
 | 45 | Entdeckerfuchs | pruefung-entdeckerfuchs | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · **in Arbeit Z2 seit 22.12. 08:17 Wien (3 Prüfung › Nr. 44–51 ältere Apps)** · Design bewertet ([Bericht](design/Entdeckerfuchs.md)) |
-| 46 | Farbsaison | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Farbsaison.md)) |
+| 46 | Farbsaison | pruefung-farbsaison | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · **in Arbeit Z2 seit 22.12. 08:17 Wien (3 Prüfung › Nr. 44–51 ältere Apps)** · Design bewertet ([Bericht](design/Farbsaison.md)) |
 | 47 | Formwerk | project-thread-hebc7k | nur DE/EN, wenig Tests (11), alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Formwerk.md)) |
 | 48 | Gruenteller | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Gruenteller.md)) |
 | 49 | Haarbild | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Haarbild.md)) |
