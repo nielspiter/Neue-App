@@ -75,10 +75,10 @@ Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js
 | 32 | Pulsbuch | blutdruck-leitbild | wenig Tests (12) | **Z2** · vorgemerkt 22.12. 08:20 Wien für Chat „Alle Apps zu TestFlight (Konto 2)“, noch nicht begonnen · Design bewertet ([Bericht](design/Pulsbuch.md)) |
 | 33 | Rezeptheft | rezepte-leitbild | – | **Z2** · vorgemerkt 22.12. 08:20 Wien für Chat „Alle Apps zu TestFlight (Konto 2)“, noch nicht begonnen · Design offen (keine Bilder) |
 | 34 | Rotstift | hausaufgaben-leitbild | Text „noch nicht möglich“ | **Z2** · **in Arbeit Z2 seit 22.12. 01:15 Wien (Prüfung, Chat Hausaufgaben Teil 2)** · Design bewertet ([Bericht](design/Rotstift.md)) |
-| 35 | SchlafTagebuch | schlaf-leitbild | wenig Tests (11) | **Z2** · offen · Design bewertet ([Bericht](design/SchlafTagebuch.md)) |
-| 36 | Verabredet | partnersuche-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Verabredet.md)) |
-| 37 | Vorfahrt | fuehrerschein-leitbild | wenig Tests (10) | **Z2** · offen · Design bewertet ([Bericht](design/Vorfahrt.md)) |
-| 38 | Wandklar | wandklar-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Wandklar.md)) |
+| 35 | SchlafTagebuch | schlaf-leitbild | wenig Tests (11) | **Z2** · **in Arbeit Z2 seit 22.12. 08:16 Wien (3 Prüfung › Nr. 35–43 Schlaf bis Zyklus)** · Design bewertet ([Bericht](design/SchlafTagebuch.md)) |
+| 36 | Verabredet | partnersuche-leitbild | – | **Z2** · **in Arbeit Z2 seit 22.12. 08:16 Wien (3 Prüfung › Nr. 35–43 Schlaf bis Zyklus)** · Design bewertet ([Bericht](design/Verabredet.md)) |
+| 37 | Vorfahrt | fuehrerschein-leitbild | wenig Tests (10) | **Z2** · **in Arbeit Z2 seit 22.12. 08:16 Wien (3 Prüfung › Nr. 35–43 Schlaf bis Zyklus)** · Design bewertet ([Bericht](design/Vorfahrt.md)) |
+| 38 | Wandklar | wandklar-leitbild | – | **Z2** · **in Arbeit Z2 seit 22.12. 08:16 Wien (3 Prüfung › Nr. 35–43 Schlaf bis Zyklus)** · Design bewertet ([Bericht](design/Wandklar.md)) |
 | 39 | Wegbuch | fahrtenbuch-leitbild | 1 abgeschaltete Teile | **Z2** · offen · Design bewertet ([Bericht](design/Wegbuch.md)) |
 | 40 | Wohnidee | einrichten-leitbild | wenig Tests (5), Text „noch nicht möglich“ | **Z2** · offen · Design bewertet ([Bericht](design/Wohnidee.md)) |
 | 41 | Wortfang | sprachen-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Wortfang.md)) |
