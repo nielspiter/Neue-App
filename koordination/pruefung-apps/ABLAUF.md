@@ -63,7 +63,7 @@ Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js
 | 20 | Autolupe | fahrzeugcheck-leitbild | Text „noch nicht möglich“ | **Z2** · offen · Design bewertet ([Bericht](design/Autolupe.md)) |
 | 21 | Bauchgefuehl | schwangerschaft-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Bauchgefuehl.md)) |
 | 22 | BibelGlaube | bibel-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/BibelGlaube.md)) |
-| 23 | Blattkunde | pflanzen-leitbild | wenig Tests (10) | **Z2** · **in Arbeit Z2 (Lauf 2 gebaut: Code bfb0edac9, CI 50974448084 grün, 23 Tests; Nachprüfung läuft)** · Lauf 1 (Code ea2b3a68, CI 50934408059 grün, 18 Tests): bestanden P1 P5 P8 D2 D4 D5 D6, teilweise P2 P3 P4 P6 P7 D1 D3, Noten 8/7/7,5/7,5/6,5 → Lauf 2 ([Nachprüfung](nachpruefung/Blattkunde.md)) · D3/P2 brauchen Kern |
+| 23 | Blattkunde | pflanzen-leitbild | wenig Tests (10) | **Z2** · **in Arbeit Z2 (Lauf 3)** · Lauf 2 (Code bfb0edac9, CI 50974448084 grün, 23 Tests): bestanden P1 P3 P5 P6 P7 P8 D1 D2 D4 D5 D6 D7 D10 D11 D12, teilweise P2 (Kern) P4 D3 (Kern) D8 D9 (größtenteils Kern), Noten 7,5/7/7,5/7,5/7 → Lauf 3 (D13–D17, Rest P4/D8) · Lauf 1: Noten 8/7/7,5/7,5/6,5 ([Nachprüfung](nachpruefung/Blattkunde.md)) · P2/D3/D9/D10 brauchen Kern |
 | 24 | Fangbuch | fangbuch-leitbild | 2 abgeschaltete Teile | **Z2** · offen · Design bewertet ([Bericht](design/Fangbuch.md)) |
 | 25 | Fundwert | fundwert-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Fundwert.md)) |
 | 26 | GainPlate | gp-0356-auswahl | 8 abgeschaltete Teile, Text „noch nicht möglich“ | **Z2** · offen · Design bewertet ([Bericht](design/GainPlate.md)) |

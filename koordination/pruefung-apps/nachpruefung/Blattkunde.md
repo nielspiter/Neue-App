@@ -44,3 +44,55 @@ Nachprüfer: frischer Unter-Agent, hat nicht gebaut. Tests: 18 von 18 grün (Job
 **Blattkunde-D10 Markenzeichen Herbarblatt zu Ende bauen** (`1-begruessung`, `5-herbar`, `6-profil`) · Lösung: zwei Klebestreifen 6×28 pt #E4ECE7 schräg (±8°) über den Fotoecken jedes Blatts; Begrüßung zeigt statt Verlaufs-Blatt ein Herbarblatt 200 pt (Monstera, „Nr. 0001“), Häkchen-Kreise weg; Abzeichen als Mini-Blätter 56 pt statt Verlaufskreise. · Abnahme: kein Farbverlauf auf `1` und `6`, Streifen auf jedem Blatt.
 **Blattkunde-D11 Ergebnis-Kopf in einer Fläche** (`4-ergebnis`) · Stört: Warnfläche, drei Kästen und „Beispiel“ übereinander, der Name steht erst bei y≈665. · Lösung: Raster als Zeile in die Warnfläche #FFF6F4 (Trennlinie 1 pt #F3D9D3, Werte 15 pt), „Beispiel“ als Marke aufs Foto oben links, Foto 4:3 → 16:10. · Abnahme: „Fensterblatt“ oberhalb y=560 auf dem Bild.
 **Blattkunde-D12 Größte Schrift** (`bezahlseite-groesste-schrift`) · Lösung: Untertitel linksbündig, `dynamicTypeSize(...accessibility2)`, Pläne direkt unter dem Titel. · Abnahme: mindestens ein Preis ohne Scrollen sichtbar.
+
+## Lauf 2 · 22.12.2026 · Code bfb0edac9 · CI 50974448084 grün
+Nachprüfer: frischer Unter-Agent, hat nicht gebaut. Geprüft: Quelltext (Diff baef9d011..bfb0edac9), 23 Tests, 20 Bilder (Stand 155a5b035, Pixelproben), check_strings „Übersetzungen OK“ (286 Schlüssel × 8 Sprachen). Noten vor dem Lesen alter Noten festgelegt.
+**Ergebnis: nicht bestanden → Lauf 3.** Keine Note ≥ 9; teilweise P2 (Kern), P4, D3 (Kern), D8, D9 (größtenteils Kern).
+
+### 1. Noten
+| Note | Lauf 2 |
+|---|---|
+| leicht/modern | 7,5 |
+| menschlich statt KI | 7 |
+| eigenständig | 7,5 |
+| Klarheit | 7,5 |
+| Handwerk | 7 |
+
+- Leicht 7,5: Start/Garten/Doktor luftig auf #F5F9F8; Begrüßung, Haushalt, Zustimmung, Bezahlseite auf System-Grau #F3F2F7, unter der Menüleiste Weiß → wirkt wie zwei Apps.
+- Menschlich 7: Belegnummer, Streifen, Mini-Blätter gut; Schild-Kachel in der Zustimmung und „du“ auf der Bezahlseite brechen.
+- Eigenständig 7,5: Wochenstreifen, Herbarblätter, Fallblatt eigen; Fragebogen/Zustimmung/Bezahlseite Hausstandard; Streifen kaum sichtbar.
+- Klarheit 7,5: Start klar, Garten-Satz passt zu Tropfen; „Gegossen“ liest sich als Status; „Beispiel“ und „Ihr Foto“ zugleich.
+- Handwerk 7: Abzeichen halb unter Menüleiste (6-profil), Gratis-Satz halb unter Knopfblock (7-bezahlseite), Umbrüche „Nr./0001“ und „3/cm“, „tes-“ bei größter Schrift, 9-start-haarlinie = 9-start-kuehlbogen byte-gleich.
+
+### 2. Aufgaben
+| ID | Urteil | Beleg |
+|---|---|---|
+| P1 | bestanden | Raster in Warnfläche (Herbar.swift:606–607), Haushalt mit Häuschen, testHouseholdUnknownCountsAsCaution |
+| P2 | teilweise (Kern) | Text ehrlich, Knopf ruft scan.retake (RootView.swift:56); Kern-Wunsch APP.md:26 |
+| P3 | bestanden | 3-start zeigt Zitronenbaum heute fällig; testDemoGardenDueTodayAndWateredRemovesIt |
+| P4 | teilweise | Hinweis + „Einstellungen öffnen“ (GardenView.swift:294–340, ProfileScreen.swift:872); testReminderPermissionStepsAndSettingsHint; fehlt Bild des Hinweises und Test, der anstehende Mitteilungen zählt; am Gerät ungeprüft |
+| P5 | bestanden | Stempel aus promise(); Hinweis über Nachkontrolle (DoctorViews.swift:196) |
+| P6 | bestanden | 7-bezahlseite-polnisch ganz polnisch; Sprachwechsel ohne Neustart = Kern-Wunsch |
+| P7 | bestanden | Düngetag im Streifen (5-garten), „Kein Dünger nötig“ (Garden.swift:65), testFertilizeLabelWithoutNeed, testWeekMarksSeparateWateredDueAndFertilize |
+| P8 | bestanden | 5-detail-eigener-name; Lichtmessung am Gerät ungeprüft |
+| D1 | bestanden | tapedCorners (Herbar.swift:543–567); Sichtbarkeit → D15 |
+| D2 | bestanden | kein Violett, Hauptknopf #12805C |
+| D3 | teilweise (Kern) | Dock-Kameraknopf bleibt; hidesScanButtonOn wirkt bei .dock nicht |
+| D4 | bestanden | 4-ergebnis, 8-ergebnis-dunkel |
+| D5 | bestanden | Namen einmal, Tropfen 16 pt |
+| D6 | bestanden | „2 Wochen nicht gießen“, 4 Schritte |
+| D7 | bestanden | drei Zustände + Heute-Kapsel, am Bild nachgerechnet |
+| D8 | teilweise | Zustimmung und Doktor gelöst; 6-profil Abzeichen halb unter Menüleiste, 7-bezahlseite Gratis-Satz (Kern), 4-ergebnis „Nicht verwechseln mit“ halb unter Knopf |
+| D9 | teilweise (größtenteils Kern) | Profil #F5F9F8; Kern-Seiten #F3F2F7; Schild-Kachel |
+| D10 | bestanden | kein Verlauf, Mini-Blätter; Herbarblatt in Begrüßung braucht Kern |
+| D11 | bestanden | Gift-Kopf eine Fläche, „Fensterblatt“ y≈523 |
+| D12 | bestanden | Preis bei größter Schrift sichtbar |
+| Fingerprobe | bestanden | testDemoStepsMentionFingerTestOnce |
+
+### 3. Neue Aufgaben (nach Wirkung)
+- **D13 „Sie“ auch auf der Bezahlseite:** App-Texte überschreiben paywall.trialNote, paywall.trialNote.ask, trial.reminder.detail, trial.reminder.detail.ask, paywall.calm.free (8 Sprachen). Abnahme: 7-bezahlseite ohne du/dich/dir.
+- **D14 Nichts halb an Leisten:** Profil-Abzeichen so setzen, dass eine Abschnittsgrenze an der Menüleiste liegt (oder eine Zeile mit 3 Blättern, Namen 11 pt einzeilig); Ergebnis: unten Platz = Knopfblock + 16 pt, „Nicht verwechseln mit“ nach „Pflege“ oder zugeklappt; Kern-Wunsch freeNote sichtbar. Abnahme: 6-profil und 4-ergebnis ohne halb verdeckte Kachel/Karte.
+- **D15 Papierstreifen sichtbar:** 34×9 pt, #DCE7DF 85 %, halb über den Fotorand, ±8°, dunkel #4A5A51. Abnahme: auf 5-herbar je Blatt zwei Streifen ohne Vergrößern erkennbar.
+- **D16 Handlung statt Status:** „Als gegossen markieren“ o. ä. (8 Sprachen), danach kurz „Gegossen ✓“. Abnahme: Knopftext ist eine Handlung.
+- **D17 Feine Umbrüche:** U+00A0 in „Nr. 0001“ (q.welcome.l1.d) und „3 cm“ (DemoPlant.json), Begrüßungszeile kürzen. Abnahme: keine Zahl allein in einer Zeile.
+- Nebenbefunde: 9-start-haarlinie/-kuehlbogen byte-gleich prüfen; im Demo-Fall „Ihr Foto“ weglassen; Profil-Hinweis „Mitteilungen verboten“ mit Schließen-Knopf; Kern-Wünsche freeNote halb verdeckt und Silbentrennung „tes-“ in APP.md ergänzen.
