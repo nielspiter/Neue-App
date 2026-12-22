@@ -98,3 +98,22 @@ Stand 37465e8ab (Zweig claude/hausaufgaben-leitbild). CI 50980276144 grün, head
 4. **Rotstift-D10 Mappe-Detail ruhiger (5e).** Lücke unter „Blatt ansehen“ auf 16 pt; aktueller Schritt: Rand 1 pt #ECEDF0 + 3 pt Koralle-Strich links statt 2 pt Schwarz; „Punkte stimmen so“ als Chip weiß, Rand 1 pt #D1D5DB, Text #111827; „%d Aufgabe(n)“ per Plural-Regel in 8 Sprachen. Abnahme: 5e zeigt „1 Aufgabe mit Fehlern“, kein schwarzer Kasten.
 5. **Rotstift-D11 Blatt zuschneiden (4-ergebnis).** Fotohöhe 300→220 pt und oben auf Inhalt zuschneiden (leere Heftlinien unten ~40 % der Fläche). Abnahme: „4 von 6 richtig“ und „Erst diese Stelle prüfen“ samt Chips ohne Rollen über dem Hauptknopf.
 6. **Rotstift-D12 Größte Schrift Bezahlseite.** Badge „Günstiger pro Monat“ unter den Titel, mehrzeilig. Abnahme: bezahlseite-groesste-schrift ohne abgeschnittenen Text.
+
+## Lauf 3 · 22.12.2026 · Funktion (neuer frischer Prüfer, Stand 7b4aef7e5, CI 51029889409: App-Bau + App-Tests grün, Kern-Tests abgebrochen/Wartezeit)
+| ID | Urteil | Kurzbeleg |
+|---|---|---|
+| P1 | bestanden | alle Seiten „Seite n von m“ (OpenCheck.swift:419-423) |
+| P2 | bestanden | testReplyOnlyAddsTheAnswer, testSaveAskSaveGivesExactlyOneCorrection |
+| P3 | braucht Inhaber | aus (FolderAsk.enabled=false); Weg (a) nur Text + previous_result ins Datenblatt oder (b) APP.md ändern |
+| P4 | bestanden | testAllPagesSurviveReload, testStoreFromBeforePagesOpensWithCurrentModel |
+| P5 / P5b | teilweise / nicht bestanden | Text da; Kamera-Bild fehlt, ohne Kern machbar über -qaShutter + UI-Test |
+| P6 / P6b | bestanden | RepeatReminderCenter + 2 Tests mit Attrappe |
+| P7 / P7b | bestanden | Rückfrage beim Schließen; Demo-Text ohne Zähler-Aussage (8 Sprachen) |
+| P8 | bestanden | testCustomKeyIgnoresPassMarkAndDrivesThePassLine |
+| mark | bestanden | cleanMark + testInvalidMarkIsIgnored |
+| Datenschutz | teilweise | Kern sendet zusätzlich `services` (AnalysisClient.swift:140), nicht im Datenblatt; Test ohne consentService |
+| D7 Code | teilweise | Spalte nach Antwort-Mitte; breite Antworten überdeckt, Ausweichen nach innen, Zeichen still verworfen |
+| D9 Code | teilweise | Bernstein 0xE0A400 (CorrectionResultView.swift:506); PDF-Haken Koralle statt Graphit (SheetExport.swift:84) |
+| D10 Plural | bestanden | follow.understand.d.one in 8 Sprachen |
+Neu: close.body „schon gezählt“ falsch bei Abo/Zwischenspeicher; Einzahl fehlt bei ask.left, result.practice.title, en text.count; Leseprüfung zeigt immer Seite 1 statt mark.page; SheetPhotoStrip-Höhe nur nach Seite 1; FolderAsk.perWork doppelt zu ScanLimits.reanalyses; ask.none verspricht Speichern vor dem Speichern; Risiko Speichern→Löschen→erneut Speichern ungetestet.
+→ Lauf 4 (Bau), Design-Prüfung Lauf 3 folgt mit neuen Bildern.
