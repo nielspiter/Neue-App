@@ -221,13 +221,26 @@ struct CheckDetailContent: View {
             if !analysis.makeItSafe.isEmpty { lines(T("result.safe.title"), analysis.makeItSafe) }
             if !analysis.checkYourself.isEmpty { lines(T("result.check.title"), analysis.checkYourself) }
             if !analysis.goodForYou.isEmpty, verdict != .avoid {
-                lines(T("result.good.title"), analysis.goodForYou.map { NutrientStyle.name($0.nutrient) + ": " + $0.note })
+                lines(T("result.good.title"), goodLines)
             }
-            Text(T("result.estimate.note") + " " + T("confidence.\(analysis.shownConfidence)") + "."
-                 + (analysis.note.isEmpty ? "" : " " + analysis.note))
+            Text(estimateNote)
                 .font(Pass.caption)
                 .foregroundStyle(Pass.mute)
         }
+    }
+
+    /// Texte einzeln zusammengesetzt: Verschachtelt in der Ansicht braucht der Übersetzer dafür zu lange.
+    private var goodLines: [String] {
+        analysis.goodForYou.map { entry -> String in
+            let name: String = NutrientStyle.name(entry.nutrient)
+            return "\(name): \(entry.note)"
+        }
+    }
+
+    private var estimateNote: String {
+        let confidence: String = T("confidence.\(analysis.shownConfidence)")
+        let base: String = "\(T("result.estimate.note")) \(confidence)."
+        return analysis.note.isEmpty ? base : "\(base) \(analysis.note)"
     }
 
     private var header: some View {
@@ -253,7 +266,7 @@ struct CheckDetailContent: View {
 
     private var reason: String {
         if verdict == .ok { return answers.isEmpty ? T("result.ok.sub") : T("result.ok.answered") }
-        return analysis.containsAlcohol ? T("result.alcohol") + ". " + analysis.verdictReason : analysis.verdictReason
+        return analysis.containsAlcohol ? "\(T("result.alcohol")). \(analysis.verdictReason)" : analysis.verdictReason
     }
 
     private func symbolLine(_ level: Verdict, _ text: String) -> some View {
