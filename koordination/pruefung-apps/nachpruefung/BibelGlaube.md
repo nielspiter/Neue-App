@@ -1,0 +1,114 @@
+# Nachprüfung BibelGlaube (Lucevia) · Zweig claude/bibel-leitbild
+
+## Lauf 1 · 22.12.2026 · Code 8986c9de6 · Tests liefen noch nie (CI-Lauf 51106068727 wartet)
+**Ergebnis: nicht bestanden → Lauf 2.** Zwei frische Prüfer (Funktion, Design blind).
+
+| Note | vor dem Umbau | Lauf 1 |
+|---|---|---|
+| leicht/modern | 8 | 8 |
+| menschlich statt KI | 8 | 7,5 |
+| eigenständig | 8 | 7,5 |
+| Klarheit | 8 | 8 |
+| Handwerk | 7 | 7 |
+
+# BibelGlaube (Lucevia) · Nachprüfung Funktion · Lauf 1
+Zweig claude/bibel-leitbild, App-Code 8986c9de6. Kein App-Test ist bisher gelaufen: Logik ohne Bild höchstens „teilweise“.
+Bibeltexte: alle 8 Dateien selbst gezählt und Wort für Wort mit den in LIZENZ.md genannten Quelldateien verglichen (neu geladen, alle 8 SHA-256 stimmen mit LIZENZ.md überein). Ausnahme: NL Haggai, dort ist die Quelldatei selbst defekt.
+
+## Ergebnis
+| ID | Urteil | Beleg |
+| --- | --- | --- |
+| P1 Vollständige Bibel | **durchgefallen** | Stimmt: 7 × 31.102, BSB 31.086 Verse, 1.189 Kapitel, keine leeren Verse, 116 Überschriften, keine Klammer-Marken, Ps 51 im Bild 17 (Zählung ab 3; 51,12 „Schaffe in mir“ nur in der Datei geprüft). Falsch: Wörter fehlen oder sind verklebt, Verse sind gegeneinander verschoben, gedruckte Nummern stimmen in NL und ES teils nicht (Einzelheiten A–C). |
+| P2 Vorlesen | teilweise, Test steht aus | ReadAloud.swift, ReaderView `startAudio`/`heard`; Bild 16 zeigt Leiste und Vers 1. Ton, Pause, Kapitelwechsel, Anruf: am Gerät ungeprüft. Unterbrechung (Anruf) wird nirgends behandelt, der Zustand bliebe „playing“. |
+| P3 Erinnerung ehrlich | teilweise, Test steht aus | Reminder.swift: abgelehnt → Schalter aus, Hinweis, Weg in die Einstellungen; feste Kennung = höchstens eine Mitteilung. Logik ohne Fund. Kein Bild vom abgelehnten Zustand (12 und 11 zeigen nur „aus“). |
+| P4 Serie, Tageswechsel, Pläne | teilweise, Test steht aus | Tageswechsel (AppNav.refreshToday), Speichern und Verschieben im Quelltext richtig. Fehler: Serie reißt bei Reise nach Westen (D); letzter Tag eines Plans lässt sich nicht wieder öffnen (E). |
+| P5 Suche und Stelle | teilweise | Bild 18: „3 Treffer“, 1. Korinther 13,13 vorn; in allen 8 Sprachen nachgerechnet, 1Kor 13,13 immer dabei. „Mal 3,20“ → Maleachi 4,2 nur im Quelltext verfolgt, Test steht aus. |
+| P6 Datenschutz und Löschen | teilweise, Test steht aus | Bild 19: kein Foto-/KI-Satz. `AppReset` löscht alle 5 Datenarten und alle „bibel.“-Schlüssel, der Kern auch die Antworten aus dem Fragebogen. Kein Bild oder Test nach dem Löschen. Datenschutzseite: Verantwortlicher ist noch Platzhalter. |
+| P7 Bezahlseite, Sprache, Bewertung | teilweise | Bilder 8 und sfr-8: Texte folgen der App-Sprache, aber „le 29. Dezember 2026“ auf der französischen Seite. „Gebetsliste 1“ nur in Recipe.swift, auf keinem Bild sichtbar. Bewertungsfrage erst ab 4 guten Momenten, ungetestet. |
+| P8 Vergleichen | **durchgefallen** | Joh 3,16 stimmt (Bild 15, vier der acht Texte sichtbar). „Gleiche Stelle“ gilt aber in rund 80 Versen nicht (B). |
+| D1 Bücherregal | bestanden | Bilder 3-heute, 11: Bücher verschieden dick, aktuelles herausgezogen mit Name. |
+| D2 Unterer Rand | bestanden | Bilder 3-heute, 11, 12, sfr-3, snl-3: ein Knopf über der Leiste, nichts angeschnitten. |
+| D3 Ich und Pläne | bestanden | Bilder 5 und 7: „Tag 41 lesen“ in der oberen Hälfte, „1 Eintrag“, sieben Kreise. |
+
+## Belege zu den Bibeltexten
+**A Fehlende, falsche oder verklebte Wörter.** Der Bau hat meist den alten eBible-Text behalten, obwohl die genannte Quelle es richtig hat.
+- **DE**, Quelle jeweils richtig: Joh 8,12 „sondern **wir** das Licht des Lebens haben“ (ist Tagesvers) · Ps 1,1 „auf den Weg Sünder“ (Tag 1 des Psalmen-Plans) · Mk 1,13 „in der Wüste Tage“ (40 fehlt; Tag 1 des Markus-Plans) · Ri 11,25 „gerechtet **518heeft** oder“ · Jos 3,5 „morgen wir der HERR“ · Jos 13,30 „nämlich Städte“ (sechzig fehlt) · Spr 7,18 „laß und buhlen“ · 1. Mose 2,13 „um um“ · 2Sam 5,13 und 2Chr 9,6 „gekommmen“.
+- **FR**: 175 Verse mit rund 190 verklebten Wörtern, fast alle in Evangelien und Offenbarung. Vaterunser Mt 6,13 „délivre-nous **dumalin**“, Mt 5,44 „etpriez“, Joh 20,17 „trouvermes … leurque“, Offb 3,5 „nomdu … etje“. Satzteile fehlen: 1Mo 2,5 · 1Mo 27,45 · Ps 106,46 · Jer 31,7 · Mt 19,18 („honore ton père et ta mère“) · 1Petr 1,15 · Offb 13,1. Doppelt: Apg 19,40/41 · Hebr 12,28/29.
+- **NL**: Pred 5,20 endet nach „Want hij zal niet veel gedenken“ · Dan 6,10 ohne „(hij nu had in zijn opperzaal open vensters …)“ · Hiob 41,7 „huis“ statt „huid“.
+- EN, ES, PT, IT, PL: kein Textverlust gegen die Quelle. BSB weicht an 4 Stellen von der genannten Datei ab. PT: Psalm 119 trägt „Aleph.“ als Überschrift.
+
+**B Verschobene Verse** (derselbe Schlüssel zeigt einen anderen Vers; Vergleichen, Markierungen und Übersetzungswechsel treffen daneben):
+- 1Kön 22,44–53 in ES, PT, NL · 1Chr 21,16–28 und Ri 14,19–20, 1Chr 1,30–32 in ES · **Joh 1,38–51 und Neh 8,1–18 in NL** · 2Kön 2,13–14 in PL.
+- Beispiel Joh 1,46: EN „Can anything good come from Nazareth?“, NL „Filippus vond Nathanael“.
+- Die Tests finden das nicht: Sie zählen nur Verse.
+
+**C Gedruckte Nummern** (Hinweis in der App: „zeigt immer die Nummern der gewählten Ausgabe“):
+- NL: rund 250 Verse tragen die englische statt der gedruckten Nummer: 2Mo 6, Hiob 38,39–41,34, Pred 5, Jes 9, Dan 6, Hos 2 und 12–14, Mi 5, 2Kor 13. Beispiel: Hiob 41,1 ist in der Quelle 40,20.
+- ES: Hiob 39,27–40,5 trägt neunmal die Nummer 39,30.
+
+**Markierungen aus der alten Fassung:** DE, EN und IT behalten ihren Vers. FR (1.314 Verse), PL (1.248), NL (920) und ES (129) zeigen danach auf einen anderen Vers; 101 Schlüssel in FR und je 6 in NL und PL gibt es nicht mehr (Eintrag mit leerem Text). PT hat einen neuen Text, nicht verglichen. Eine Umrechnung fehlt. Es betrifft nur Geräte, auf denen die alte Fassung schon lief.
+
+**Lizenz:** Gemeinfrei-Angaben in App und LIZENZ.md passen zusammen. Nicht richtig: „Der Wortlaut ist nicht verändert“ und bei DE/FR/NL die Herkunft „open-bibles“ bzw. die genannte Quelldatei, weil dort überwiegend der alte eBible-Text steckt.
+
+## Weitere Befunde
+- **D Serie:** `ReadingDay.day` speichert Mitternacht als Zeitpunkt. Nachgerechnet: 5 Tage in Berlin bis 21.12., dann New York: am 22.12. zeigt die App 0, nach dem Lesen 1 statt 6.
+- **E Plan:** Den letzten Tag versehentlich abgehakt → der Plan gilt als fertig, PlanDetailView findet ihn nicht mehr und bietet „Plan beginnen“. Der Test `testReopenDay` prüft nur das Datenmodell, nicht den Weg in der App.
+- **Bilder:** spl-, spt-, ses-, sit-3-heute, 9-heute-dunkel und 4-lesen sind älter als 8986c9de6 (zeigen noch „Psalmy 37,5“, „Psalmen 37,5“; im dunklen Bild verdeckt die Leiste den Knopf). Sie belegen den jetzigen Stand nicht.
+- check_strings.py: Ergebnis 0, keine fehlenden Texte. Im Testcode kein sicherer Fehler gefunden (von Hand gelesen, nicht kompiliert).
+
+## Neue Aufgaben
+| ID | Problem | Änderung | Abnahme | Inhaber |
+| --- | --- | --- | --- | --- |
+| BibelGlaube-P9 | Fehlende, falsche, verklebte Wörter (A) | `werkzeuge/bibel_vollstaendig/fertig.py`: für DE, FR, NL die in LIZENZ.md genannte Quelle als Haupttext nehmen, alten Text nur für Lücken der Quelle (NL Haggai). Dateien neu erzeugen, Ausnahmen einzeln in LIZENZ.md nennen | Wortvergleich Datei gegen Quelle: nur gelistete Ausnahmen; alle Stellen aus A richtig; neuer Test `testKnownFormerTypos` | nein |
+| BibelGlaube-P10 | Verse verschoben (B) | `fertig.py`: die genannten Abschnitte je Ausgabe zuordnen (Verse teilen bzw. zusammenlegen), gedruckte Nummer nach `stellen.txt` | Joh 1,46, Neh 8,1, 1Kön 22,50, 1Chr 21,25, 2Kön 2,14 in allen 8 Texten derselbe Vers; als Test. Zusätzlich Längenvergleich je Kapitel ohne Versatz | nein |
+| BibelGlaube-P11 | Falsche gedruckte Nummern NL und ES (C) | `stellen.txt` für NL aus den Nummern der Quelle erzeugen; ES Hiob 39 mit einer gedruckten Ausgabe abgleichen | NL Hiob 41,1 zeigt 40,20 und 2Mo 6,2 zeigt 6,1; in ES keine neun Verse mit gleicher Nummer | nein |
+| BibelGlaube-P12 | Alte Markierungen landen auf falschem Vers | `Models.swift` und `RootView`: einmalige Umrechnung beim ersten Start; war FR, ES, NL oder PL eingestellt, Schlüssel über eine Tabelle alt → neu umsetzen. Lief die alte Fassung nirgends, genügt ein Vermerk in APP.md | Test: alte FR-Markierung Ps 51,12 liegt danach auf 51,10; kein Eintrag mit leerem Text | nein |
+| BibelGlaube-P13 | Serie reißt bei Zeitzonenwechsel | `Models.swift` `ReadingDay`: Kalendertag als Text („2026-12-21“) speichern, alte Einträge umsetzen; `ReadingStats.streak` damit rechnen | Test Berlin → New York: nach dem Lesen am 22. Serie 6; New York → Berlin ebenso | nein |
+| BibelGlaube-P14 | Fertiger Plan nicht wieder zu öffnen | `PlansView.swift` `PlanDetailView`: jüngsten fertigen Durchgang anzeigen, solange kein neuer läuft; Tag zurücknehmen erlauben; „Noch einmal beginnen“ als Knopf; Zeile unter „Abgeschlossen“ antippbar | Letzten Tag abhaken, zurücknehmen → Plan läuft mit allen Haken weiter (Test) | nein |
+| BibelGlaube-P15 | Aussagen zu den Texten stimmen nicht | `about.footer` in 8 Sprachen und `Translation.source` in Bible.swift nach P9–P11 an die Wahrheit anpassen; LIZENZ.md ebenso | Text nennt die wirkliche Quelle und Art der Bearbeitung | nein |
+| BibelGlaube-P16 | Belege fehlen oder sind alt | Ersten Testlauf auswerten; alle Bilder mit aktuellem Code neu; neue Bilder: Erinnerung abgelehnt, Zustand nach „Alle Daten löschen“, Bezahlseite mit Vergleichsliste | Testlauf grün, Bilder jünger als der letzte Code-Stand | nein |
+
+Bekannt, nicht neu: französisches Datum auf der Bezahlseite (Kern), Name und Anschrift auf der Datenschutzseite (Inhaber: ja).
+
+# BibelGlaube (Lucevia) – Design-Blindprüfung, neuer Prüfer 1
+Gesehen: alle 57 App-Bilder und 7 Marktführer-Bilder einzeln, dazu nur DESIGN_STANDARD.md. Kontraste am JPEG gemessen (Näherung).
+
+## Noten
+- **Leicht/modern: 8,0** – `3-heute`, `4-lesen`: weiß, viel Luft, eine Akzentfarbe, feine Linien; deutlich leichter als der Marktführer. Dagegen: `12-einstellungen-sprache` mit schwerem blauem Block, `5-plaene` mit drei Lagen (Karte, Karte, Leiste) übereinander.
+- **Menschlich statt KI: 7,5** – Datumskopf, Lesezeichen in der Menüleiste und Bücherregal wirken entworfen. `1-fragebogen` (Buchsymbol + drei Haken), `6-entdecken` und `7-ich` (Symbol + Zeile + Pfeil) sind Baukasten.
+- **Eigenständig: 7,5** – das Regal aus 66 Buchrücken (`3-heute`, `11-tag-geschafft`) ist ein echtes Markenzeichen, aber nur dort. Einstieg, Pläne, Ich und Bezahlseite könnten zu jeder App gehören.
+- **Klarheit: 8,0** – `3-heute`: „4. Mose 14 lesen“ ist sofort klar. `5-plaene` nicht: drei Lese-Aufforderungen, zweimal „Heute lesen“, fünf Haken neben „2 Tage offen“.
+- **Handwerk: 7,0** – Lesetext und Sprachen sitzen sauber. Aber: Knopf im Dunkelmodus angeschnitten (`9-heute-dunkel`), blauer Kasten unten eckig (`12`, `19`), deutsches Datum im französischen Text (`sfr-8`), Platzhalter nur ca. 2:1, leere Hälften (`6`, `7`).
+
+**Schnitt 7,6.** Besser als der Marktführer in Leichtigkeit und beim Fortschrittsbild, noch nicht auf Höhe von Cal AI/Flighty.
+
+## Aufgaben (nach Wirkung)
+**BibelGlaube-D4 – Pläne: eine Aufgabe statt drei** (`5-plaene`, `9-plaene-dunkel`, alle `s*-5-plaene`)
+- Stört: „Tag 41 lesen“, „Lesen“ und „Weiterlesen“ konkurrieren; „Heute lesen“ steht doppelt; der zweite Plan ist unten angeschnitten; fünf Haken widersprechen „2 Tage offen“.
+- Lösung: Leiste „Weiterlesen“ auf Pläne weglassen. Rückstand-Karte (165 pt) wird eine 44-pt-Zeile unter den Tageskreisen: „2 Tage im Rückstand“ + Textknopf „Aufholen“ (öffnet Verschieben/Nachlesen). Zweite Überschrift heißt „Weitere Pläne“, deren Knopf nur Umriss (1 pt #2C3A9E auf Weiß).
+- Abnahme: genau ein gefüllter blauer Knopf im Bild; „Heute lesen“ einmal; „Johannes 13“ samt Fortschrittsbalken vollständig über der Menüleiste.
+
+**BibelGlaube-D5 – Markenzeichen: das Bücherregal durch die ganze App** (`1-fragebogen`, `2-erster-plan`, `13-plan-ganz`, `7-ich`, `8-bezahlseite`)
+- Stört: das Beste der App fehlt beim ersten Eindruck, beim Kauf und im eigenen Bereich; dort steht ein Standard-Buchsymbol oder nichts.
+- Lösung: `1-fragebogen`: Buchsymbol raus, Regal über volle Breite, 140 pt hoch, Rücken füllen sich einmal von links (0,8 s; bei „Bewegung reduzieren“ sofort fertig). `2`: Regal 96 pt, Psalmen angehoben. `13`: Regal 72 pt statt des 4-pt-Balkens. `7`: Regal 120 pt unter dem Titel mit „x von 66 Büchern begonnen“, Tipp öffnet das Buch. `8`: Regal 64 pt statt Symbol.
+- Abnahme: Regal auf allen fünf Bildern in gleicher Zeichnung; auf `1` und `8` kein Buchsymbol mehr; auf `7` keine leere untere Bildhälfte.
+
+**BibelGlaube-D6 – Heute: Hauptknopf immer ganz sichtbar** (`9-heute-dunkel`, `21-heute-grosse-schrift`)
+- Stört: bei dreizeiligem Vers schneidet die Menüleiste „4. Mose 14 lesen“ halb ab; bei großer Schrift ist kein Knopf zu sehen. Das helle Bild passt nur knapp.
+- Lösung: Knopf (52 pt) fest 12 pt über der Menüleiste, Inhalt scrollt dahinter mit weichem Verlauf. Abstand Vers→Trennlinie 20 statt 36 pt; Zeile „40 Tage gelesen · 4. Mose 14–16“ entfällt (steht in der Liste).
+- Abnahme: Knopf auf hell, dunkel und großer Schrift vollständig, mindestens 12 pt Abstand zur Leiste.
+
+**BibelGlaube-D7 – Einstellungen: blauen Klotz und Formfehler weg** (`12-einstellungen-sprache`, `19-einstellungen-abo`)
+- Stört: großer Block oben rund, unten eckig; die Zeilen darunter hängen ohne Karte; die Gruppe „Einstellungen“ hat dagegen eine Karte; Funkel-Symbol wirkt nach KI.
+- Lösung: eine Karte #F5F7FA, Radius 20, drei Zeilen je 52 pt: „Lucevia Plus“ (kleines Lesezeichen #2C3A9E, rechts „Ansehen“), „Käufe wiederherstellen“, „Abo verwalten“. Sprache/Übersetzung zuerst, Abo als letzte Gruppe.
+- Abnahme: keine vollflächig blaue Zeile, alle Ecken gleich rund, Text aller Zeilen an derselben linken Kante.
+
+**BibelGlaube-D8 – Bezahlseite: Nutzen zeigen, Rechtliches bündeln** (`8-bezahlseite`, `9-bezahlseite-dunkel`, `sfr-8-…`)
+- Stört: nirgends steht konkret, was Plus bringt; Testzeit und Abbuchung stehen mehrfach; drei Links untereinander kosten ca. 150 pt; „29. Dezember“ mitten im französischen Text, dort auch „tu“ und „vous“ gemischt; Zeile „Si vous autorisez…“ angeschnitten.
+- Lösung: drei Zeilen Nutzen (15 pt, je 28 pt hoch, konkrete Plus-Funktionen). Kalenderzeile bleibt, im Kleingedruckten entfällt die Wiederholung. Links in einer Zeile, 12 pt #6B7280, mit „·“, Tippfläche 44 pt. Datum in der App-Sprache („29 décembre“), durchgehend „tu“.
+- Abnahme: Nutzen, beide Preise und Knopf ohne Anschnitt auf einem Bild; Links in einer Zeile; kein deutsches Wort auf `sfr-8`.
+
+**BibelGlaube-D9 – Entdecken und Ich: Inhalt statt leerer Listen, lesbare Hinweise** (`6-entdecken`, `7-ich`, `10-stelle-waehlen`, `3-heute`)
+- Stört: sechsmal „6 Verse“ sagt nichts, darunter rund 290 pt leer; Suchfeld klebt auf `7` an „Psalmen“; Platzhalter ca. 2:1, leere Auswahlkreise ca. 1,3:1 – kaum sichtbar.
+- Lösung: je Thema Zeile 72 pt: Name 17 pt halbfett, darunter der Anfang eines Verses in der Leseschrift 15 pt #6B7280, „6 Verse“ entfällt. Platzhalter #6B7280, Kreise 1,5 pt #8A93A3, Abstand Suchfeld→Liste 20 pt.
+- Abnahme: Themenliste reicht bis kurz über die Leiste, jede Zeile mit eigenem Verstext; Platzhalter mindestens 4,5:1, Kreise mindestens 3:1.
