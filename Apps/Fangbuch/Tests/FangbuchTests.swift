@@ -131,8 +131,9 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(verdict(.zander, .nw, day(15, 4), .measured(60)), .closedSeason)
         XCTAssertEqual(verdict(.zander, .nw, day(15, 6), .measured(41)), .legal)
         XCTAssertEqual(verdict(.burbot, .nw, day(15, 6), .measured(41)), .protected)
-        // Unlisted species have no rule in NRW.
-        XCTAssertEqual(verdict(.perch, .nw, day(15, 6), .unknown), .legal)
+        // Unlisted species are unknown to our table: never green.
+        XCTAssertEqual(verdict(.perch, .nw, day(15, 6), .unknown), .notVerified)
+        XCTAssertEqual(verdict(.perch, .nw, day(15, 6), .measured(30)), .notVerified)
         // Eel closed season only in the main Rhine: ask to check the water.
         let eel = RuleCheck.evaluate(species: .eel, region: .nw, date: day(15, 10), length: .measured(60), calendar: calendar)
         XCTAssertEqual(eel.verdict, .checkArea)
@@ -148,7 +149,7 @@ final class FangbuchTests: XCTestCase {
         // Eel 30 cm: undersized by the general 35 cm, but 28 cm applies in coastal districts.
         XCTAssertEqual(verdict(.eel, .ni, day(15, 6), .measured(30)), .checkArea)
         XCTAssertEqual(verdict(.brown_trout, .ni, day(1, 1), .measured(30)), .closedSeason)
-        XCTAssertEqual(verdict(.perch, .ni, day(1, 1), .unknown), .legal)
+        XCTAssertEqual(verdict(.perch, .ni, day(1, 1), .unknown), .notVerified)
         XCTAssertTrue(FishingRegion.ni.isVerified)
     }
 
@@ -712,16 +713,18 @@ final class FangbuchTests: XCTestCase {
         XCTAssertNotEqual(FishSpecies.pike.title, "Hecht")
     }
 
-    /// Längenbalken: Mindestmaß-Strich bei 80 % der Skala, wenn der Fang darunter liegt; ohne Mindestmaß kein Strich.
+    /// Längenbalken (Design D2): ein Maßstab für alle, 100 cm = Spaltenbreite. Der Hecht ist deutlich länger als der Barsch.
     @MainActor
     func testLengthBarFractions() {
-        let below = LengthBar.fractions(lengthCm: 40, minCm: 50)
-        XCTAssertEqual(below.length, 0.64, accuracy: 0.001)
-        XCTAssertEqual(below.min ?? 0, 0.8, accuracy: 0.001)
-        let free = LengthBar.fractions(lengthCm: 30, minCm: 0)
-        XCTAssertNil(free.min)
-        XCTAssertEqual(free.length, 0.8, accuracy: 0.001)
+        let pike = LengthBar.fractions(lengthCm: 78, minCm: 50)
+        XCTAssertEqual(pike.length, 0.78, accuracy: 0.001)
+        XCTAssertEqual(pike.min ?? 0, 0.5, accuracy: 0.001)
+        let perch = LengthBar.fractions(lengthCm: 31, minCm: 0)
+        XCTAssertNil(perch.min)
+        XCTAssertEqual(perch.length, 0.31, accuracy: 0.001)
+        XCTAssertGreaterThan(pike.length, perch.length * 2)
         XCTAssertEqual(LengthBar.fractions(lengthCm: 0, minCm: 0).length, 0)
+        XCTAssertEqual(LengthBar.fractions(lengthCm: 180, minCm: 0).length, 1)
     }
 
     /// Tageslinie: 6:00 liegt bei einem Viertel, 18:30 kurz hinter drei Vierteln.

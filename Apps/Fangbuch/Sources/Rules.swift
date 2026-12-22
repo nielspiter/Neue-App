@@ -36,6 +36,9 @@ struct FishRule: Equatable {
     var seasons: [SeasonRule]
     /// Obergrenze eines Entnahmefensters (z. B. Hessen: Hecht 50 bis 90 cm), sonst `nil`.
     var maxSizeCm: Double? = nil
+    /// Kleinstes Schonmaß, das in irgendeinem Gewässer der Region gilt (bei Maßen „je nach Gewässer“). Darunter ist der Fisch
+    /// überall untermaßig, dann heißt es „zurück“ und nicht nur „Gewässer prüfen“.
+    var floorCm: Double? = nil
 
     static let free = FishRule(minSizeCm: nil, minSizeArea: nil, seasons: [])
 
@@ -53,9 +56,9 @@ struct RegionTable {
     let checked: String
     /// Ablaufdatum: bis dahin muss die Tabelle erneut mit der Quelle verglichen werden. Danach gilt sie als nicht geprüft.
     let reviewBy: String
+    /// Nur ausdrücklich eingetragene Arten. Eine Art, die hier fehlt, gilt als nicht geprüft und bekommt nie Grün
+    /// (falsche Freigabe ist der schlimmste Fehler); „ohne Schonbestimmung“ steht als `.free` in der Tabelle.
     let rules: [FishSpecies: FishRule]
-    /// Arten, die nicht in der Verordnung stehen, haben dort keine Schonbestimmung.
-    let unlistedIsFree: Bool
 
     /// Ende des Ablauftags (deutsche Zeit).
     var reviewDeadline: Date? {
@@ -73,8 +76,7 @@ struct RegionTable {
 
     func rule(for species: FishSpecies) -> FishRule? {
         guard species != .other else { return nil }
-        if let rule = rules[species] { return rule }
-        return unlistedIsFree ? .free : nil
+        return rules[species]
     }
 }
 
@@ -133,12 +135,10 @@ enum RulesTables {
             // Ohne Schonbestimmungen laut Anlage
             .chub: .free, .brook_trout: .free, .bream: .free, .perch: .free, .prussian_carp: .free, .gudgeon: .free,
             .white_bream: .free, .ruffe: .free, .bleak: .free, .roach: .free, .rudd: .free, .catfish: .free, .vimba: .free
-        ],
-        unlistedIsFree: false
+        ]
     )
 
     /// Nordrhein-Westfalen: Landesfischereiverordnung (LFischVO) §§ 1 bis 3, gültig ab 03.07.2026, verglichen am 28.11.2026.
-    /// Arten, die dort nicht genannt sind, haben keine landesweite Schonzeit und kein Mindestmaß.
     /// Baden-Württemberg: LFischVO § 1 (landesrecht-bw.de), gültig ab 04.02.2022, verglichen am 28.11.2026.
     static let badenWuerttemberg = RegionTable(
         region: .bw,
@@ -156,7 +156,7 @@ enum RulesTables {
             .bullhead: FishRule(minSizeCm: nil, seasons: [.allYear()]),
             .lake_trout: FishRule(minSizeCm: 50, seasons: [.range(MonthDay(1, 10), MonthDay(28, 2))]),
             // Hochrhein 35 cm, Fließgewässer über 800 m 20 cm, sonst 25 cm: unter 35 cm heißt es "Gewässer prüfen".
-            .brown_trout: FishRule(minSizeCm: 35, minSizeArea: "area.bw.trout", seasons: [.range(MonthDay(1, 10), MonthDay(28, 2))]),
+            .brown_trout: FishRule(minSizeCm: 35, minSizeArea: "area.bw.trout", seasons: [.range(MonthDay(1, 10), MonthDay(28, 2))], floorCm: 20),
             .rainbow_trout: FishRule(minSizeCm: nil, seasons: [.range(MonthDay(1, 10), MonthDay(28, 2))]),
             .huchen: FishRule(minSizeCm: 70, minSizeArea: "area.bw.danube", seasons: [.range(MonthDay(1, 2), MonthDay(31, 5), area: "area.bw.danube")]),
             .char: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(1, 10), MonthDay(28, 2))]),
@@ -164,7 +164,7 @@ enum RulesTables {
             .grayling: FishRule(minSizeCm: 30, seasons: [.range(MonthDay(1, 2), MonthDay(30, 4))]),
             .whitefish: FishRule(minSizeCm: 30, seasons: [.range(MonthDay(15, 10), MonthDay(10, 1))]),
             .pike: FishRule(minSizeCm: 50, seasons: [.range(MonthDay(15, 2), MonthDay(15, 5)), .range(MonthDay(1, 2), MonthDay(30, 4), area: "area.bw.main")]),
-            .zander: FishRule(minSizeCm: 50, minSizeArea: "area.bw.zander", seasons: [.range(MonthDay(1, 4), MonthDay(15, 5)), .range(MonthDay(1, 2), MonthDay(30, 4), area: "area.bw.main")]),
+            .zander: FishRule(minSizeCm: 50, minSizeArea: "area.bw.zander", seasons: [.range(MonthDay(1, 4), MonthDay(15, 5)), .range(MonthDay(1, 2), MonthDay(30, 4), area: "area.bw.main")], floorCm: 45),
             .eel: FishRule(minSizeCm: 50, minSizeArea: "area.bw.rhine", seasons: [.range(MonthDay(15, 9), MonthDay(1, 3), area: "area.bw.rhine")]),
             .burbot: FishRule(minSizeCm: 30, seasons: [.range(MonthDay(1, 11), MonthDay(28, 2))]),
             .carp: FishRule(minSizeCm: 35, seasons: []),
@@ -173,8 +173,7 @@ enum RulesTables {
             .asp: FishRule(minSizeCm: 40, minSizeArea: "area.bw.danube", seasons: [.range(MonthDay(1, 3), MonthDay(31, 5), area: "area.bw.danube")]),
             .nase: FishRule(minSizeCm: 35, seasons: [.range(MonthDay(15, 3), MonthDay(31, 5))]),
             .ide: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(1, 4), MonthDay(31, 5))])
-        ],
-        unlistedIsFree: true
+        ]
     )
 
     /// Hessen: HFischV §§ 1–2 (rv.hessenrecht.hessen.de), vom 14.04.2023, gültig ab 29.04.2023, verglichen am 28.11.2026.
@@ -203,13 +202,14 @@ enum RulesTables {
             .lake_trout: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(1, 10), MonthDay(31, 3))], maxSizeCm: 60),
             .barbel: FishRule(minSizeCm: 40, seasons: [.range(MonthDay(1, 5), MonthDay(30, 6))], maxSizeCm: 60),
             .pike: FishRule(minSizeCm: 50, seasons: [.range(MonthDay(1, 2), MonthDay(15, 4))], maxSizeCm: 90),
-            .carp: FishRule(minSizeCm: 45, seasons: [.range(MonthDay(15, 3), MonthDay(31, 5))], maxSizeCm: 60),
+            // Die Verordnung nennt den Karpfen nur als Wildform; für Zuchtformen gilt die Zeile nicht.
+            .carp: FishRule(minSizeCm: 45, minSizeArea: "area.he.carp",
+                            seasons: [.range(MonthDay(15, 3), MonthDay(31, 5), area: "area.he.carp")], maxSizeCm: 60),
             .nase: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(15, 3), MonthDay(30, 4))], maxSizeCm: 40),
             .rudd: FishRule(minSizeCm: 20, seasons: [.range(MonthDay(15, 3), MonthDay(31, 5))], maxSizeCm: 30),
             .tench: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(1, 5), MonthDay(30, 6))], maxSizeCm: 45),
             .zander: FishRule(minSizeCm: 50, seasons: [])
-        ],
-        unlistedIsFree: true
+        ]
     )
 
     /// Niedersachsen: Binnenfischereiordnung §§ 2–4 (NI-VORIS), zuletzt geändert 22.12.2005, verglichen am 28.11.2026.
@@ -232,15 +232,14 @@ enum RulesTables {
             .bitterling: FishRule(minSizeCm: nil, seasons: [.allYear()]),
             .pike: FishRule(minSizeCm: 40, seasons: [.range(MonthDay(1, 2), MonthDay(15, 4))]),
             .zander: FishRule(minSizeCm: 35, seasons: [.range(MonthDay(15, 3), MonthDay(30, 4))]),
-            .eel: FishRule(minSizeCm: 35, minSizeArea: "area.ni.eel", seasons: []),
+            .eel: FishRule(minSizeCm: 35, minSizeArea: "area.ni.eel", seasons: [], floorCm: 28),
             .brown_trout: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(15, 10), MonthDay(15, 2))]),
             .rainbow_trout: FishRule(minSizeCm: 25, seasons: []),
             .grayling: FishRule(minSizeCm: 30, seasons: [.range(MonthDay(1, 3), MonthDay(15, 5))]),
             .barbel: FishRule(minSizeCm: 35, seasons: []),
             .burbot: FishRule(minSizeCm: 35, seasons: []),
             .catfish: FishRule(minSizeCm: 50, seasons: [])
-        ],
-        unlistedIsFree: true
+        ]
     )
 
     static let northRhineWestphalia = RegionTable(
@@ -270,8 +269,7 @@ enum RulesTables {
             .carp: FishRule(minSizeCm: 35, seasons: []),
             .ide: FishRule(minSizeCm: 25, seasons: []),
             .tench: FishRule(minSizeCm: 25, seasons: [])
-        ],
-        unlistedIsFree: true
+        ]
     )
 }
 
@@ -313,7 +311,7 @@ enum Verdict: String, CaseIterable {
     var suggestsRelease: Bool { self == .protected || self == .closedSeason || self == .undersized || self == .oversized }
     /// Grün nur, wenn wirklich alles laut Tabelle passt.
     var isGreen: Bool { self == .legal }
-    /// Ampel in einem Wort: „Darf mit“, „Zurücksetzen“ oder „Noch offen“.
+    /// Ampel in einem Wort: „Laut Tabelle maßig“ (nie eine Erlaubnis), „Zurücksetzen“ oder „Noch offen“.
     var decision: String {
         if isGreen { return T("decision.keep") }
         if suggestsRelease { return T("decision.release") }
@@ -373,6 +371,9 @@ enum RuleCheck {
             }
         }
         if let min = rule.minSizeCm {
+            if let floor = rule.floorCm, sizeVerdict(min: floor, length: length) == .undersized {
+                return RuleOutcome(verdict: .undersized, rule: rule, tableFound: true, areaNote: rule.minSizeArea)
+            }
             let verdict = sizeVerdict(min: min, length: length)
             if verdict != .legal {
                 if let area = rule.minSizeArea, verdict == .undersized {
@@ -384,7 +385,10 @@ enum RuleCheck {
         if let max = rule.maxSizeCm {
             let verdict = maxSizeVerdict(max: max, length: length)
             if verdict != .legal {
-                return RuleOutcome(verdict: verdict, rule: rule, tableFound: true, areaNote: areaNote)
+                if let area = rule.minSizeArea, verdict == .oversized {
+                    return RuleOutcome(verdict: .checkArea, rule: rule, tableFound: true, areaNote: area)
+                }
+                return RuleOutcome(verdict: verdict, rule: rule, tableFound: true, areaNote: areaNote ?? rule.minSizeArea)
             }
         }
         if let areaNote {

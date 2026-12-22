@@ -87,6 +87,8 @@ enum CatchWeather {
         guard isEnabled, abs(item.date.timeIntervalSinceNow) < freshWindow, !item.hasWeather else { return }
         guard let location = await OneShotLocation().fetch() else { return }
         let coordinate = rounded(location.coordinate)
+        // Der Ort gehört zum Fang, auch wenn der Wetterdienst nicht antwortet (am Wasser oft kein Netz).
+        item.store(place: coordinate)
         do {
             let current = try await WeatherService.shared.weather(
                 for: CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude), including: .current)

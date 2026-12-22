@@ -6,7 +6,12 @@ Zuständig seit 14.12.2026 ca. 16:20 Wien: **Konto 2** (ab ~16:20 Chat „Fangbu
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`). Arbeitszweig `claude/fangbuch-leitbild`,
 abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[skip ci]`; ein Prüflauf erst für die fertige Testversion.
 
-## STAND 16.12. (Konto 1, Besitzer seit 11:00 Wien) – hier anfangen
+## STAND 22.12. (Zugang 2) – hier anfangen
+- Funktionen P1–P6, P8 und Design D1–D5 umgesetzt (Tests: `Tests/LeitbildTests.swift`). P7 (Karte der eigenen Fangplätze) wartet auf den Inhaber.
+- Regel-Tabellen: welche Zeilen am Original noch zu bestätigen sind, steht in `APP.md`, „Stand der Prüfung“.
+- Am Gerät ungeprüft: Kamera, Ausfahren und Tippen des Maßbands, Mitteilungen, Dateifenster, Wetter.
+
+## STAND 16.12. (Konto 1, Besitzer seit 11:00 Wien)
 - Faire Obergrenze `Sources/FairCap.swift` (Abo 25/Tag, 150/Monat; Testwoche 10/Tag, 30 gesamt; Hinweis ab 20/8), Bezahlseite ehrlich
   („bis 25/Tag“, Ampel „✓“ / „ohne Grenze“), Grenze erreicht → ruhiges Blatt mit „Ohne Foto eintragen“. Tests `Tests/FairCapTests.swift`.
   Prüflauf grün 49784187674; Testversion 6 TestFlight-Lauf 49790099241.

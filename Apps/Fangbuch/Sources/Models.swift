@@ -62,7 +62,7 @@ struct CatchAnalysis: Codable, Equatable {
         CatchAnalysis(
             isFish: true,
             species: SpeciesInfo(speciesID: species.rawValue, commonName: name, latinName: "", confidence: "confirmed"),
-            alternatives: [], features: [], hasReference: true, lengthCm: lengthCm, lengthLowCm: lengthCm,
+            alternatives: [], features: [], hasReference: lengthCm > 0, lengthCm: lengthCm, lengthLowCm: lengthCm,
             lengthHighCm: lengthCm, weightG: 0, sizeBasis: "", handling: "", funFact: "", tip: ""
         )
     }
@@ -178,6 +178,8 @@ extension FishingRegion {
 
 @Model
 final class Catch {
+    /// Feste Kennung, damit eine Sicherung beim Einlesen keine Doppelten anlegt. Leer bei Fängen aus älteren Fassungen.
+    var uid: String = ""
     var date: Date = Date()
     var species: String = ""
     var speciesID: String = FishSpecies.other.rawValue
@@ -214,6 +216,7 @@ final class Catch {
     init(analysis: CatchAnalysis, species: FishSpecies? = nil, name: String? = nil, region: FishingRegion,
          lengthCm: Double, measured: Bool, bait: Bait, water: String, released: Bool, photo: Data?, date: Date = .now) {
         let corrected = species != nil
+        self.uid = UUID().uuidString
         self.date = date
         self.speciesID = (species ?? analysis.fishSpecies).rawValue
         self.species = (name ?? species?.title ?? analysis.species.commonName).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -232,13 +235,16 @@ final class Catch {
         refreshVerdict()
     }
 
-    /// Text zum Teilen eines Fangs (ohne Ort und Koordinaten).
-    var shareText: String {
+    /// Text zum Teilen eines Fangs: ohne Gewässer, ohne Ort, ohne Koordinaten.
+    var shareText: String { sharingText(withWater: false) }
+
+    /// Mit Gewässernamen nur, wenn der Nutzer das ausdrücklich wählt. Koordinaten nie.
+    func sharingText(withWater: Bool) -> String {
         var parts = [displaySpecies]
         if lengthCm > 0 { parts.append(displayLength) }
         let place = water.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !place.isEmpty { parts.append(place) }
-        parts.append(date.formatted(date: .abbreviated, time: .omitted))
+        if withWater, !place.isEmpty { parts.append(place) }
+        parts.append(date.formatted(.dateTime.day().month(.abbreviated).year().locale(FangLanguage.locale)))
         return parts.joined(separator: " · ") + "\n" + T("share.footer")
     }
 
@@ -269,8 +275,13 @@ final class Catch {
         skyRaw = snapshot.sky.rawValue
         pressureTrendRaw = snapshot.trend?.rawValue ?? ""
         weatherAuto = true
-        latitude = coordinate?.latitude
-        longitude = coordinate?.longitude
+        if let coordinate { store(place: coordinate) }
+    }
+
+    /// Ungefährer Ort (gerundet), nur auf dem iPhone.
+    func store(place coordinate: CLLocationCoordinate2D) {
+        latitude = coordinate.latitude
+        longitude = coordinate.longitude
     }
 
     var analysis: CatchAnalysis? {
@@ -312,8 +323,9 @@ final class Catch {
     /// Nach einer Änderung (Länge, Art) die Einordnung neu berechnen und merken.
     func refreshVerdict() {
         let result = outcome
-        verdictRaw = result.verdict.rawValue
-        minSizeCm = result.rule?.minSizeCm ?? 0
+        let minimum = result.rule?.minSizeCm ?? 0
+        if verdictRaw != result.verdict.rawValue { verdictRaw = result.verdict.rawValue }
+        if minSizeCm != minimum { minSizeCm = minimum }
     }
 
     var displayWater: String { water.isEmpty ? T("water.unknown") : water }
@@ -437,6 +449,16 @@ enum CatchInsights {
         return counts.max { $0.value == $1.value ? $0.key.rawValue > $1.key.rawValue : $0.value < $1.value }?.key
     }
 
+    /// Zahl der sicher bestimmten Arten. „Art nicht bestätigt“ ist keine Art und zählt nirgends mit.
+    static func speciesCount(_ catches: [Catch]) -> Int {
+        records(catches).filter { $0.key != unconfirmedKey }.count
+    }
+
+    /// Jahre mit Fängen, neuestes zuerst.
+    static func years(_ catches: [Catch], calendar: Calendar = .current) -> [Int] {
+        Set(catches.map { calendar.component(.year, from: $0.date) }).sorted(by: >)
+    }
+
     static func fishingDays(_ catches: [Catch], calendar: Calendar = .current) -> Int {
         Set(catches.map { calendar.startOfDay(for: $0.date) }).count
     }
@@ -446,7 +468,7 @@ enum CatchInsights {
         let query = text.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return catches }
         return catches.filter { item in
-            [item.displaySpecies, item.water, item.bait.title, item.note].contains {
+            [item.displaySpecies, item.water, item.bait.title, item.rig, item.note].contains {
                 $0.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) != nil
             }
         }

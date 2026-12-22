@@ -21,7 +21,15 @@ struct BiteView: View {
                     } else {
                         let hours = CatchInsights.hourCounts(catches)
                         BiteClock(counts: hours, now: .now)
-                        windows(CatchInsights.bestWindows(hours))
+                        if let best = CatchInsights.ownBestWindows(catches) {
+                            windows(best)
+                        } else {
+                            Text(T("bite.tooFew", catches.count, CatchInsights.minimumForBest))
+                                .font(FangStyle.text(.body))
+                                .foregroundStyle(FangStyle.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        DayLine(today: CatchInsights.today(catches), best: CatchInsights.ownBestWindows(catches)?.first)
                     }
                     SeasonBandTable(region: profile.region, targets: profile.targets)
                     if !catches.isEmpty {
@@ -31,9 +39,10 @@ struct BiteView: View {
                 }
                 .padding(.horizontal, FangStyle.gutter)
                 .padding(.top, 8)
-                .padding(.bottom, 24)
+                .padding(.bottom, FangStyle.dockOverhang + 24)
             }
             .fangBackground()
+            .fangTopBar(line: false)
             .navigationTitle(T("tab.bite"))
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -134,11 +143,11 @@ struct BiteSection: View {
             }
             Text(T("bite.basis", catches.count, catches.filter { $0.pressureHPa != nil }.count))
                 .font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
-            if let top = pressure.max(by: { $0.count < $1.count }), pressure.map(\.count).reduce(0, +) >= 3 {
+            if let top = pressure.max(by: { $0.count < $1.count }), pressure.map(\.count).reduce(0, +) >= CatchInsights.minimumForBest {
                 Text(T("bite.pressure", top.band.title))
                     .font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.ink)
             }
-            if let best, best.count > 0, catches.count >= 3 {
+            if let best, best.count > 0, catches.count >= CatchInsights.minimumForBest {
                 Text(T("bite.insight", best.part.title))
                     .font(FangStyle.text(.footnote, bold: true)).foregroundStyle(FangStyle.ink)
             }
@@ -248,10 +257,10 @@ struct SeasonBandTable: View {
 
     private var table: RegionTable? { RulesTables.table(for: region, now: now) }
 
-    /// Zeilen: die Zielfische (wenn die Tabelle eine Regel für sie hat), sonst die Arten mit Schonzeit nach Name, höchstens `limit`.
+    /// Zeilen: die Zielfische (steht einer nicht in der Tabelle, heißt es dort „nicht geprüft“), sonst die Arten mit Schonzeit nach Name, höchstens `limit`.
     static func species(table: RegionTable?, targets: [FishSpecies], limit: Int = 8) -> [FishSpecies] {
         guard let table else { return [] }
-        let chosen = targets.filter { table.rule(for: $0) != nil }
+        let chosen = targets.filter { $0 != .other }
         if !chosen.isEmpty { return chosen }
         let withSeason = table.rules.filter { !$0.value.seasons.isEmpty }.map(\.key)
         return Array(withSeason.sorted { $0.title < $1.title }.prefix(limit))
@@ -272,9 +281,7 @@ struct SeasonBandTable: View {
                 }
                 VStack(spacing: 6) {
                     ForEach(Self.species(table: table, targets: targets), id: \.self) { species in
-                        if let rule = table.rule(for: species) {
-                            row(species: species, rule: rule)
-                        }
+                        row(species: species, rule: table.rule(for: species))
                     }
                 }
                 .padding(.vertical, 4)
@@ -300,6 +307,11 @@ struct SeasonBandTable: View {
                 }
                 .frame(height: 16)
                 .accessibilityHidden(true)
+                if hasAreaSeason(table) {
+                    Text(T("band.area"))
+                        .font(FangStyle.text(.footnote))
+                        .foregroundStyle(FangStyle.sub)
+                }
                 Text(T("season.today.source", table.checked) + " · " + T("rules.stricter"))
                     .font(FangStyle.text(.footnote))
                     .foregroundStyle(FangStyle.sub)
@@ -311,16 +323,25 @@ struct SeasonBandTable: View {
         }
     }
 
-    private func row(species: FishSpecies, rule: FishRule) -> some View {
-        let segments = SeasonBandMath.segments(rule.seasons)
-        let empty: String? = segments.isEmpty ? (rule.seasons.isEmpty ? T("calendar.noSeason") : T("calendar.status.area")) : nil
+    private func hasAreaSeason(_ table: RegionTable) -> Bool {
+        Self.species(table: table, targets: targets).contains { species in
+            table.rule(for: species)?.seasons.contains { $0.area != nil } ?? false
+        }
+    }
+
+    /// `rule` = `nil`: Art steht nicht in der geprüften Tabelle.
+    private func row(species: FishSpecies, rule: FishRule?) -> some View {
+        let seasons = rule?.seasons ?? []
+        let segments = SeasonBandMath.segments(seasons)
+        let area = SeasonBandMath.areaSegments(seasons)
+        let empty: String? = rule == nil ? T("plan.status.unknown") : (seasons.isEmpty ? T("calendar.noSeason") : nil)
         return HStack(spacing: Self.spacing) {
             Text(species.title)
                 .font(FangStyle.text(.subheadline, bold: true))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(width: Self.nameWidth, alignment: .leading)
-            SeasonBand(segments: segments, height: 24, emptyText: empty)
+            SeasonBand(segments: segments, areaSegments: area, height: 24, emptyText: empty)
             Text(sizeText(rule))
                 .font(FangStyle.display(17, relativeTo: .body))
                 .monospacedDigit()
@@ -333,15 +354,17 @@ struct SeasonBandTable: View {
         .accessibilityLabel(accessibility(species: species, rule: rule))
     }
 
-    private func sizeText(_ rule: FishRule) -> String {
+    private func sizeText(_ rule: FishRule?) -> String {
+        guard let rule else { return "?" }
         guard let min = rule.minSizeCm else { return "–" }
         if let max = rule.maxSizeCm { return T("result.range.short", min.whole, max.whole) }
         return min.whole
     }
 
-    private func accessibility(species: FishSpecies, rule: FishRule) -> String {
+    private func accessibility(species: FishSpecies, rule: FishRule?) -> String {
         var parts = [species.title]
-        parts.append(rule.seasons.isEmpty ? T("calendar.noSeason") : rule.seasons.map(\.text).joined(separator: ", "))
+        guard let rule else { return species.title + ", " + T("plan.status.unknown") }
+        parts.append(rule.seasons.isEmpty ? T("calendar.noSeason") : rule.seasons.map { $0.area == nil ? $0.text : T("calendar.areaOnly", $0.text) }.joined(separator: ", "))
         if let min = rule.minSizeCm { parts.append(T("calendar.min", CatchInsights.cm(min))) }
         return parts.joined(separator: ", ")
     }
@@ -349,6 +372,15 @@ struct SeasonBandTable: View {
 
 /// Beißzeit je Stunde und beste Zeitfenster (reine Logik, getestet).
 extension CatchInsights {
+    /// Erst ab so vielen eigenen Fängen nennt die App eine „beste Zeit“; darunter wäre es Zufall.
+    static let minimumForBest = 5
+
+    /// Beste Zeitfenster, `nil` bei zu wenigen Fängen.
+    static func ownBestWindows(_ catches: [Catch], calendar: Calendar = .current) -> [BiteWindow]? {
+        guard catches.count >= minimumForBest else { return nil }
+        return bestWindows(hourCounts(catches, calendar: calendar))
+    }
+
     /// Fänge je Stunde (0 bis 23).
     static func hourCounts(_ catches: [Catch], calendar: Calendar = .current) -> [Int] {
         var counts = Array(repeating: 0, count: 24)

@@ -210,6 +210,11 @@ enum SeasonBandMath {
         (start(day) + end(day)) / 2
     }
 
+    /// Nur die Schonzeiten, die bloß in bestimmten Gewässern gelten.
+    static func areaSegments(_ seasons: [SeasonRule]) -> [ClosedRange<Double>] {
+        segments(seasons.filter { $0.area != nil }, includeAreas: true)
+    }
+
     /// Schonzeit-Abschnitte auf dem Band, sortiert und zusammengefasst. Ganzjährig = ganzes Band; über den Jahreswechsel
     /// (z. B. 1.10. bis 15.3.) zwei Abschnitte. Schonzeiten nur für bestimmte Gewässer zählen nur mit `includeAreas`.
     static func segments(_ seasons: [SeasonRule], includeAreas: Bool = false) -> [ClosedRange<Double>] {
@@ -264,6 +269,8 @@ enum SeasonBandMath {
 /// Jahresband mit 12 Monaten, schraffierter Schonzeit und Heute-Linie.
 struct SeasonBand: View {
     let segments: [ClosedRange<Double>]
+    /// Schonzeiten, die nur in bestimmten Gewässern gelten: gestrichelt, damit sie nie unterschlagen werden.
+    var areaSegments: [ClosedRange<Double>] = []
     /// Lage von heute in Monaten (0 bis 12), `nil` = keine Linie.
     var today: Double? = nil
     var height: CGFloat = 22
@@ -278,6 +285,11 @@ struct SeasonBand: View {
             for month in 1..<12 {
                 let mx = x(Double(month))
                 context.fill(Path(CGRect(x: mx - 0.5, y: 0, width: FangStyle.hair, height: size.height)), with: .color(FangStyle.hairline))
+            }
+            for segment in areaSegments {
+                let rect = CGRect(x: x(segment.lowerBound), y: 0, width: max(x(segment.upperBound) - x(segment.lowerBound), 2), height: size.height)
+                context.stroke(Path(roundedRect: rect.insetBy(dx: 1, dy: 1), cornerRadius: 4), with: .color(FangStyle.bad.opacity(0.7)),
+                               style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
             }
             // Schonzeit als leise Fläche mit feiner Kante
             for segment in segments {
@@ -296,7 +308,7 @@ struct SeasonBand: View {
         }
         .frame(height: height)
         .overlay(alignment: .leading) {
-            if segments.isEmpty, let emptyText {
+            if segments.isEmpty, areaSegments.isEmpty, let emptyText {
                 Text(emptyText)
                     .font(FangStyle.text(.footnote))
                     .foregroundStyle(FangStyle.sub)
@@ -388,12 +400,15 @@ struct TallyMarks: View {
 
 // MARK: - Fangliste als Tabelle (Markenzeichen 2)
 
-/// Spalten der Fangliste: Zeit · Art · cm · Köder · ✓/↩.
+/// Spalten der Fangliste: Zeit · Art (darunter Köder und „zurück“) · Länge.
 enum CatchTable {
     static let time: CGFloat = 54
-    static let cm: CGFloat = 50
-    static let bait: CGFloat = 92
-    static let mark: CGFloat = 38
+    static let cm: CGFloat = 70
+
+    /// Unterzeile unter der Art: Köder und, wenn der Fisch zurückgesetzt wurde, das Wort „zurück“ (reine Logik, getestet).
+    static func subline(bait: Bait, released: Bool) -> String {
+        [bait == .other ? "" : bait.title, released ? T("table.released") : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
 
     /// Länge in der Tabelle: gemessen nur die Zahl, geschätzt mit „≈“, unbekannt „–“ (reine Logik, getestet).
     static func cmText(lengthCm: Double, measured: Bool) -> String {
@@ -423,14 +438,7 @@ struct CatchTableHeader: View {
             HStack(spacing: 0) {
                 Text(T("table.time")).frame(width: CatchTable.time, alignment: .leading)
                 Text(T("table.species")).padding(.leading, 8).frame(maxWidth: .infinity, alignment: .leading)
-                Text(T("table.cm")).padding(.trailing, 8).frame(width: CatchTable.cm, alignment: .trailing)
-                Text(T("table.bait")).padding(.leading, 8).frame(width: CatchTable.bait, alignment: .leading)
-                HStack(spacing: 1) {
-                    Image(systemName: "checkmark")
-                    Image(systemName: "arrow.uturn.backward")
-                }
-                .font(.system(size: 12, weight: .bold))
-                .frame(width: CatchTable.mark)
+                Text(T("table.cm")).frame(width: CatchTable.cm, alignment: .trailing)
             }
             .font(FangStyle.label(13))
             .lineLimit(1)
@@ -456,13 +464,20 @@ struct CatchTableRow: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(width: CatchTable.time, alignment: .leading)
-            column
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 2) {
                 if let item {
                     Text(item.displaySpecies)
                         .font(FangStyle.text(.body))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    let sub = CatchTable.subline(bait: item.bait, released: item.released)
+                    if !sub.isEmpty {
+                        Text(sub)
+                            .font(FangStyle.text(.footnote))
+                            .foregroundStyle(FangStyle.sub)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
                     if item.lengthCm > 0 {
                         LengthBar(lengthCm: item.lengthCm, minCm: item.minSizeCm, measured: item.measured)
                             .padding(.vertical, 3)
@@ -482,33 +497,14 @@ struct CatchTableRow: View {
                 }
             }
             .padding(.horizontal, 8)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            column
             Text(item.map { CatchTable.cmText(lengthCm: $0.lengthCm, measured: $0.measured) } ?? "")
                 .font(FangStyle.display(24, relativeTo: .title3))
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .padding(.trailing, 8)
+                .minimumScaleFactor(0.6)
                 .frame(width: CatchTable.cm, alignment: .trailing)
-            column
-            Text(item?.bait.title ?? "")
-                .font(FangStyle.text(.subheadline))
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
-                .padding(.horizontal, 8)
-                .frame(width: CatchTable.bait, alignment: .leading)
-            column
-            Group {
-                if let item {
-                    Image(systemName: item.released ? "arrow.uturn.backward" : "checkmark")
-                        .font(.system(size: 16, weight: .semibold))
-                        .accessibilityLabel(item.released ? T("result.log.released") : T("result.log.kept"))
-                } else {
-                    Color.clear
-                }
-            }
-            .frame(width: CatchTable.mark)
         }
         .frame(minHeight: 48)
         .fixedSize(horizontal: false, vertical: true)
@@ -520,13 +516,10 @@ struct CatchTableRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var column: some View {
-        Rectangle().fill(FangStyle.hairline).frame(width: FangStyle.hair)
-    }
 }
 
-/// Längenbalken einer Fangzeile: Petrol-Strich bis zur Länge, kurzer Strich beim Mindestmaß (falls es eins gibt).
-/// Unter dem Mindestmaß wird der Balken in der Warnfarbe gezeichnet; geschätzte Längen sind heller.
+/// Längenbalken einer Fangzeile im Maßstab des Maßbands: Die Spaltenbreite sind bei jedem Fang 100 cm, damit ein Hecht deutlich
+/// länger ist als ein Barsch. Kurzer roter Strich beim Mindestmaß (falls es eins gibt). Unter dem Mindestmaß wird der Balken in der Warnfarbe gezeichnet; geschätzte Längen sind heller.
 struct LengthBar: View {
     let lengthCm: Double
     let minCm: Double
@@ -534,8 +527,7 @@ struct LengthBar: View {
 
     /// Anteil der Länge und des Mindestmaßes an der Balkenbreite (reine Logik, getestet).
     static func fractions(lengthCm: Double, minCm: Double) -> (length: Double, min: Double?) {
-        let scale = max(max(lengthCm, minCm) * 1.25, 1)
-        return (min(lengthCm / scale, 1), minCm > 0 ? minCm / scale : nil)
+        (TapeMath.position(lengthCm, max: TapeMath.standard), minCm > 0 ? TapeMath.position(minCm, max: TapeMath.standard) : nil)
     }
 
     var body: some View {
@@ -543,20 +535,20 @@ struct LengthBar: View {
         let below = minCm > 0 && lengthCm < minCm
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(FangStyle.hairline).frame(height: 3)
+                Capsule().fill(FangStyle.hairline).frame(height: 4)
                 Capsule()
                     .fill(below ? FangStyle.warn : FangStyle.petrol)
                     .opacity(measured ? 1 : 0.55)
-                    .frame(width: max(geo.size.width * parts.length, 3), height: 3)
+                    .frame(width: max(geo.size.width * parts.length, 4), height: 4)
                 if let mark = parts.min {
-                    Rectangle().fill(FangStyle.ink)
-                        .frame(width: 1.5, height: 9)
-                        .offset(x: geo.size.width * mark - 0.75)
+                    Rectangle().fill(FangStyle.notch)
+                        .frame(width: 2, height: 10)
+                        .offset(x: geo.size.width * mark - 1)
                 }
             }
             .frame(maxHeight: .infinity)
         }
-        .frame(height: 9)
+        .frame(height: 10)
         .accessibilityHidden(true)
     }
 }

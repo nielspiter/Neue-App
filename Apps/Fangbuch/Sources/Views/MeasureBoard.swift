@@ -30,6 +30,14 @@ struct MeasureBoard: View {
         return min(max(start, 0), max(top - 20, 0))
     }
 
+    /// Nur knapp am Schonmaß (höchstens 6 cm daneben) lohnt der vergrößerte Ausschnitt.
+    static func isClose(length: Double, range: ClosedRange<Double>?, minSize: Double) -> Bool {
+        guard minSize > 0 else { return false }
+        let low = min(range?.lowerBound ?? length, length)
+        let high = max(range?.upperBound ?? length, length)
+        return low - minSize <= 6 && minSize - high <= 6
+    }
+
     /// Abstand der kleinen Teilstriche in cm: 1 cm, bei langen Brettern 5 cm.
     static func tickStep(span: Double, width: CGFloat) -> Double {
         guard span > 0 else { return 1 }

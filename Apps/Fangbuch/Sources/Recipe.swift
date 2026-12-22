@@ -48,7 +48,10 @@ enum AppRecipe {
             monthlyID: "fangbuch.premium.monthly",
             // Bewusst kein Wochenabo (Marktbericht 06: Erkennungszeichen der Billig-Klone).
             weeklyID: nil,
-            trialDays: 7
+            trialDays: 7,
+            // Nur für Bildschirmfotos (Kern: nur im Testbau, mit Hinweis): die entschiedenen Preise.
+            sampleYearlyPrice: 24.99,
+            sampleMonthlyPrice: 4.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/fangbuch/privacy.html")!,
@@ -57,7 +60,11 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        texts: [
+            "paywall.terms": T("core.terms"),
+            "settings.delete.message": T("core.delete.message")
+        ]
     )
 
     static var paywall: PaywallContent { PaywallContent(

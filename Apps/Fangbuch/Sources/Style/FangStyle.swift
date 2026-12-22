@@ -38,6 +38,11 @@ enum FangStyle {
     /// Ampel: zurück, Schonzeit, Schonmaß-Linie.
     static let bad = dynamic(light: 0xC62828, dark: 0xFF6B60)
 
+    /// Schonmaß-Kerbe auf dem Maßband.
+    static let notch = dynamic(light: 0xD5302F, dark: 0xFF6B60)
+    /// Haarlinie unter der Kopfleiste und am Maßband.
+    static let barLine = dynamic(light: 0xE3E8EC, dark: 0x2C2F34)
+
     /// Farbe mit eigenem Wert in der dunklen Fassung.
     static func dynamic(light: UInt32, dark: UInt32) -> Color {
         func ui(_ v: UInt32) -> UIColor {
@@ -118,5 +123,17 @@ extension View {
     /// Grund des Grundstils hinter dem ganzen Bildschirm.
     func fangBackground() -> some View {
         background(FangStyle.paper.ignoresSafeArea())
+    }
+
+    /// Deckende Kopfleiste: Beim Scrollen läuft kein Text hinter Uhr und Kopfleiste. Mit Haarlinie, wenn dort Knöpfe stehen.
+    func fangTopBar(line: Bool = true) -> some View {
+        safeAreaInset(edge: .top, spacing: 0) {
+            Rectangle()
+                .fill(line ? FangStyle.barLine : FangStyle.paper)
+                .frame(height: 1)
+                .background(FangStyle.paper.ignoresSafeArea(edges: .top))
+                .accessibilityHidden(true)
+        }
+        .toolbarBackground(FangStyle.paper, for: .navigationBar)
     }
 }

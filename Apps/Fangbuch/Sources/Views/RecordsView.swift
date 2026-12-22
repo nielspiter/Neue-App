@@ -37,12 +37,20 @@ struct RecordsView: View {
                         BiteSection(catches: catches).id("bite")
                     }
                     VStack(alignment: .leading, spacing: 10) {
+                        FangLabel(T("water.goals"), ruled: true)
+                        RoadmapView(steps: SeasonGoals.steps(catches: catches, onScan: onScan))
+                        Text(T("tip.\((Calendar.current.ordinality(of: .day, in: .year, for: .now) ?? 1) % 7)"))
+                            .font(FangStyle.text(.footnote))
+                            .foregroundStyle(FangStyle.sub)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
                         FangLabel(T("records.badges"), ruled: true)
                         BadgeGrid(store: badges)
                     }
                 }
                 .padding(.horizontal, FangStyle.gutter)
-                .padding(.bottom, 24)
+                .padding(.bottom, FangStyle.dockOverhang + 24)
             }
             .onAppear {
                 if ScreenshotSupport.shotFocus == "bite" { proxy.scrollTo("bite", anchor: .top) }
@@ -52,6 +60,7 @@ struct RecordsView: View {
         .navigationTitle(T("stats.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        .fangTopBar()
         .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: "") } }
     }
 
@@ -66,7 +75,7 @@ struct RecordsView: View {
         let speciesText: String = " " + T("stats.sum.species") + " "
         let releasedText: String = " " + T("stats.sum.released")
         let first: Text = Text(verbatim: String(catches.count)).font(big) + Text(verbatim: catchesText).font(small)
-        let second: Text = Text(verbatim: String(records.count)).font(big) + Text(verbatim: speciesText).font(small)
+        let second: Text = Text(verbatim: String(CatchInsights.speciesCount(catches))).font(big) + Text(verbatim: speciesText).font(small)
         let third: Text = Text(verbatim: T("stats.percent", share)).font(big) + Text(verbatim: releasedText).font(small)
         return (first + second + third)
             .foregroundStyle(FangStyle.ink)

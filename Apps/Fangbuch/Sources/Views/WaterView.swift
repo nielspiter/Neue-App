@@ -2,10 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Heute“ nach Entwurf v3 Heute, Platz 1 (Grundstil „Chartreuse und Tusche“): Wochentag und großes Datum, darunter
-/// Gewässer und Köder für heute, die Messbrett-Leiste, das Schonzeit-Band der eigenen Zielfische und die heutige Seite des
-/// Fangbuchs als linierte Tabelle (Zeit · Art · cm · Köder · ✓/↩). Unten breit der Chartreuse-Knopf „Fang eintragen“,
-/// „ohne Foto eintragen“ als Textlink. Saisonziele und Tipp folgen unter der Tabelle.
+/// Start „Heute“ (Design D1): großes Datum, dann drei Blöcke mit Luft dazwischen: Gewässer und Köder, Schonzeit der eigenen
+/// Zielfische, Fangliste von heute. Der einzige Fang-Knopf ist der runde in der Menüleiste; „ohne Foto eintragen“ ist ein Textlink.
+/// Die Tageslinie steht unter „Beißzeit“, Saisonziele und Tipp unter „Rekorde und Statistik“.
 struct WaterView: View {
     static let waterKey = "fangbuch.water"
 
@@ -16,7 +15,6 @@ struct WaterView: View {
     @State private var showManual = false
     @State private var editingSession = false
     @State private var opened: Catch?
-    let onScan: () -> Void
     let onShowLog: () -> Void
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
@@ -27,25 +25,22 @@ struct WaterView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 32) {
                     header
                     sessionRow
-                    DayLine(today: today, best: CatchInsights.bestWindows(CatchInsights.hourCounts(catches), limit: 1).first)
-                    FangRuler()
                     seasonToday
-                    todayTable
-                    if !catches.isEmpty {
-                        FangLink(title: T("water.recent.all"), action: onShowLog)
+                    VStack(alignment: .leading, spacing: 8) {
+                        todayTable
+                        links
                     }
-                    goals
-                    tip
                 }
                 .padding(.horizontal, FangStyle.gutter)
                 .padding(.top, 8)
-                .padding(.bottom, 24)
+                // Der runde Fang-Knopf ragt über die Leiste: Die letzte Zeile lässt sich ganz darüber schieben.
+                .padding(.bottom, FangStyle.dockOverhang + 24)
             }
             .fangBackground()
-            .safeAreaInset(edge: .bottom, spacing: 0) { catchButtons }
+            .fangTopBar(line: false)
             .navigationTitle(T("tab.today"))
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
@@ -108,6 +103,7 @@ struct WaterView: View {
         let region = profile.region
         let table = RulesTables.table(for: region)
         let closed = SeasonToday.closed(targets: profile.targets, region: region)
+        let extra = SeasonToday.hints(targets: profile.targets, region: region)
         let shown = closed.isEmpty ? profile.targets : closed
         let segments = SeasonToday.segments(for: shown, region: region)
         return NavigationLink {
@@ -119,7 +115,7 @@ struct WaterView: View {
                         HatchBox()
                             .frame(width: 22, height: 14)
                     }
-                    Text(table == nil ? T("calendar.title") : SeasonToday.sentence(closed))
+                    Text(table == nil ? T("calendar.title") : SeasonToday.sentence(closed, targets: profile.targets))
                         .font(FangStyle.text(.body, bold: true))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
@@ -127,8 +123,13 @@ struct WaterView: View {
                 }
                 if let table {
                     MonthInitialsRow()
-                    SeasonBand(segments: segments, today: SeasonBandMath.middle(MonthDay(date: .now)), height: 22)
+                    SeasonBand(segments: segments, areaSegments: SeasonToday.areaSegments(for: shown, region: region), today: SeasonBandMath.middle(MonthDay(date: .now)), height: 22)
                         .accessibilityHidden(true)
+                    ForEach(extra, id: \.self) { line in
+                        Text(line)
+                            .font(FangStyle.text(.footnote, bold: true))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Text(T("season.today.source", table.checked))
                         .font(FangStyle.text(.footnote))
                         .foregroundStyle(FangStyle.sub)
@@ -179,65 +180,27 @@ struct WaterView: View {
         return FairCap.hintText(left: FairCap.left(inTrial: inTrial, usage: usage))
     }
 
-    // MARK: Fang eintragen (unten, breit)
+    // MARK: Leise Wege unter der Fangliste
 
-    private var catchButtons: some View {
-        VStack(spacing: 2) {
-            Button(action: onScan) {
-                Label(T("today.catch"), systemImage: "camera")
+    /// „Ohne Foto eintragen“, ganzes Fangbuch und der Stand der Bestimmungen: als Text, damit der runde Fang-Knopf der einzige bleibt.
+    private var links: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FangLink(title: T("manual.button"), systemImage: "pencil") { showManual = true }
+            if !catches.isEmpty {
+                FangLink(title: T("water.recent.all"), systemImage: "book.closed", action: onShowLog)
             }
-            .buttonStyle(FangPrimaryButtonStyle())
-            .accessibilityHint(T("scan.button"))
-            HStack(spacing: 12) {
-                FangLink(title: T("manual.button"), systemImage: "pencil") { showManual = true }
-                if !core.purchases.hasAccess {
-                    Spacer(minLength: 0)
-                    Text(T("water.free", core.gate.freeScansLeft))
-                        .font(FangStyle.text(.footnote))
-                        .foregroundStyle(FangStyle.sub)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.trailing)
-                } else if let capHint {
-                    // Faire Obergrenze (`FairCap`): erst kurz vor der Grenze ein kleiner, ruhiger Satz.
-                    Spacer(minLength: 0)
-                    Text(capHint)
-                        .font(FangStyle.text(.footnote))
-                        .foregroundStyle(FangStyle.sub)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.trailing)
-                }
+            if let line = core.purchases.hasAccess ? capHint : T("water.free", core.gate.freeScansLeft) {
+                Text(line)
+                    .font(FangStyle.text(.footnote))
+                    .foregroundStyle(FangStyle.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
             }
         }
-        .padding(.horizontal, FangStyle.gutter)
-        .padding(.top, 10)
-        // Der runde Fang-Knopf der Menüleiste ragt über die Leiste hinaus; ohne diesen Abstand verdeckt er den Knopf (Fotos 15.12.).
-        .padding(.bottom, FangStyle.dockOverhang)
-        .background {
-            FangStyle.paper
-                .overlay(alignment: .top) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
-        }
-    }
-
-    // MARK: Saisonziele
-
-    private var goals: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            FangLabel(T("water.goals"), ruled: true)
-            RoadmapView(steps: SeasonGoals.steps(catches: catches, onScan: onScan))
-        }
-        .padding(.top, 8)
-    }
-
-    private var tip: some View {
-        let day = Calendar.current.ordinality(of: .day, in: .year, for: .now) ?? 1
-        return Text(T("tip.\(day % 7)"))
-            .font(FangStyle.text(.footnote))
-            .foregroundStyle(FangStyle.sub)
-            .padding(.top, 4)
     }
 }
 
-/// Kompakte Tageslinie auf „Heute“: 24 Stunden als feine Linie, die beste Beißzeit aus allen eigenen Fängen als Petrol-Strich,
+/// Kompakte Tageslinie unter „Beißzeit“: 24 Stunden als feine Linie, die beste Beißzeit aus allen eigenen Fängen als Petrol-Strich,
 /// heutige Fänge als Punkte, die aktuelle Uhrzeit als kurzer Strich (ersetzt die große Rekord-Karte, Prüfer v4).
 struct DayLine: View {
     let today: [Catch]
@@ -325,23 +288,49 @@ enum TodayPage {
 
 /// Schonzeit-Hinweis auf „Heute“ (reine Logik, getestet).
 enum SeasonToday {
-    /// Arten, die heute laut geprüfter Tabelle in Schonzeit sind (nicht ganzjährig geschützte). Mit Zielfischen nur diese,
-    /// sonst alle Arten der Tabelle. Ohne geprüfte Tabelle leer.
+    /// Was die Aussage „keiner ist geschont“ einschränkt: Zielfische, deren Schonzeit heute nur in bestimmten Gewässern gilt,
+    /// und Zielfische, die gar nicht in der geprüften Tabelle stehen. Nie weglassen, sonst wirkt der Satz zu günstig.
+    static func hints(targets: [FishSpecies], region: FishingRegion, now: Date = .now, calendar: Calendar = .current) -> [String] {
+        guard let table = RulesTables.table(for: region, now: now) else { return [] }
+        let area = targets.filter { SeasonCalendarView.status(species: $0, region: region, now: now, calendar: calendar) == .checkArea }
+        let unknown = targets.filter { $0 != .other && table.rule(for: $0) == nil }
+        var lines: [String] = []
+        if !area.isEmpty { lines.append(T("season.today.area", names(area))) }
+        if !unknown.isEmpty { lines.append(T("season.today.unknown", names(unknown))) }
+        return lines
+    }
+
+    static func names(_ species: [FishSpecies]) -> String {
+        species.map(\.title).sorted().joined(separator: ", ")
+    }
+
+    static func areaSegments(for species: [FishSpecies], region: FishingRegion, now: Date = .now) -> [ClosedRange<Double>] {
+        guard let table = RulesTables.table(for: region, now: now) else { return [] }
+        return SeasonBandMath.merged(species.compactMap { table.rule(for: $0) }.flatMap { SeasonBandMath.areaSegments($0.seasons) })
+    }
+
+    /// Arten, die heute laut geprüfter Tabelle in Schonzeit sind. Mit Zielfischen nur diese (dann auch ganzjährig geschonte),
+    /// sonst alle Arten der Tabelle mit laufender Schonzeit. Ohne geprüfte Tabelle leer.
     static func closed(targets: [FishSpecies], region: FishingRegion, now: Date = .now,
                        calendar: Calendar = .current) -> [FishSpecies] {
         guard let table = RulesTables.table(for: region, now: now) else { return [] }
         let pool = targets.isEmpty ? Array(table.rules.keys) : targets
         return pool.filter {
-            SeasonCalendarView.status(species: $0, region: region, now: now, calendar: calendar) == .closedSeason
+            let status = SeasonCalendarView.status(species: $0, region: region, now: now, calendar: calendar)
+            return status == .closedSeason || (!targets.isEmpty && status == .protected)
         }
         .sorted { $0.title < $1.title }
     }
 
-    static func sentence(_ species: [FishSpecies]) -> String {
+    static func sentence(_ species: [FishSpecies], targets: [FishSpecies]? = nil) -> String {
         switch species.count {
-        case 0: return T("season.today.none")
+        case 0: return targets?.isEmpty == true ? T("season.today.none.all") : T("season.today.none")
         case 1: return T("season.today.one", species[0].title)
-        default: return T("season.today.many", ListFormatter.localizedString(byJoining: species.map(\.title)))
+        default:
+            let list = ListFormatter()
+            list.locale = FangLanguage.locale
+            let titles = species.map(\.title)
+            return T("season.today.many", list.string(from: titles) ?? titles.joined(separator: ", "))
         }
     }
 
@@ -368,7 +357,7 @@ enum SeasonGoals {
         [
             Goal(id: "first", target: 1, value: catches.count),
             Goal(id: "measured", target: 1, value: catches.filter(\.measured).count),
-            Goal(id: "species", target: 5, value: CatchInsights.records(catches).count),
+            Goal(id: "species", target: 5, value: CatchInsights.speciesCount(catches)),
             Goal(id: "waters", target: 3, value: CatchInsights.waters(catches).count),
             Goal(id: "catches", target: 25, value: catches.count)
         ]

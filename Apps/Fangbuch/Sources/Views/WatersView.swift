@@ -44,9 +44,10 @@ struct WatersView: View {
                 }
                 .padding(.horizontal, FangStyle.gutter)
                 .padding(.top, 8)
-                .padding(.bottom, 24)
+                .padding(.bottom, FangStyle.dockOverhang + 24)
             }
             .fangBackground()
+            .fangTopBar(line: false)
             .navigationTitle(T("tab.waters"))
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -122,9 +123,10 @@ struct WaterCatchesView: View {
                 }
             }
             .padding(.horizontal, FangStyle.gutter)
-            .padding(.bottom, 24)
+            .padding(.bottom, FangStyle.dockOverhang + 24)
         }
         .fangBackground()
+        .fangTopBar()
         .navigationTitle(stat.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)

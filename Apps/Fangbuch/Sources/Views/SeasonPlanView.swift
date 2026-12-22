@@ -1,173 +1,77 @@
 import SwiftUI
 import PhotoCore
 
-/// Nach dem Fragebogen: "Dein Fangbuch ist bereit". Zeigt, ob die Regeln des Bundeslands geprüft sind,
-/// den heutigen Stand der Zielfische (Schonzeit oder frei, Schonmaß), Schonzeit-Erinnerungen und den Ablauf.
+/// Nach dem Fragebogen: „Dein Fangbuch ist bereit“ (Design D5). Weißer Grund, leichte Überschrift, die Zielfische als
+/// Schonzeit-Streifen wie unter „Beißzeit“, der Schalter für Erinnerungen und der Ablauf in drei Sätzen. Keine Karten, keine Symbole.
 /// Danach geht es direkt in die App (Bezahlseite erst nach den Gratis-Fängen).
 struct SeasonPlanView: View {
-    @Environment(\.theme) private var theme
-    @AppStorage(SeasonReminders.enabledKey) private var remindersOn = false
     let profile: AnglerProfile
     let onContinue: () -> Void
 
-    @State private var appeared = false
-    private let now = Date.now
-
     var body: some View {
         ScrollView {
-            VStack(spacing: 18) {
-                hero
-                regionCard
-                if !profile.targets.isEmpty { targetsCard }
-                howCard
-                privacyCard
+            VStack(alignment: .leading, spacing: 32) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("plan.title"))
+                        .font(FangStyle.display(40, relativeTo: .largeTitle))
+                        .foregroundStyle(FangStyle.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(profile.region == .other ? T("plan.subtitle.other") : T("plan.subtitle", profile.region.title))
+                        .font(FangStyle.text(.body))
+                        .foregroundStyle(FangStyle.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                VStack(alignment: .leading, spacing: 20) {
+                    SeasonBandTable(region: profile.region, targets: profile.targets)
+                    if profile.region.isVerified {
+                        if !profile.targets.isEmpty { SeasonReminderToggle(profile: profile) }
+                    } else {
+                        Text(T("plan.unverified.still"))
+                            .font(FangStyle.text(.body))
+                            .foregroundStyle(FangStyle.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 14) {
+                    FangLabel(T("plan.how"))
+                    ForEach(Array(Self.steps(for: profile.region).enumerated()), id: \.offset) { index, step in
+                        HStack(alignment: .firstTextBaseline, spacing: 14) {
+                            Text(verbatim: String(index + 1))
+                                .font(FangStyle.display(22, relativeTo: .title3))
+                                .foregroundStyle(FangStyle.petrol)
+                                .monospacedDigit()
+                            Text(step)
+                                .font(FangStyle.text(.body))
+                                .foregroundStyle(FangStyle.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                Text(T("plan.privacy"))
+                    .font(FangStyle.text(.footnote))
+                    .foregroundStyle(FangStyle.sub)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, FangStyle.gutter)
+            .padding(.top, 24)
             .padding(.bottom, 24)
         }
-        .screenBackground()
-        .safeAreaInset(edge: .bottom) {
+        .fangBackground()
+        .fangTopBar(line: false)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             Button(T("plan.cta"), action: onContinue)
-                .buttonStyle(.primary)
-                .padding(.horizontal, 20)
+                .buttonStyle(FangPrimaryButtonStyle())
+                .padding(.horizontal, FangStyle.gutter)
                 .padding(.vertical, 10)
-                .background(.bar)
-        }
-        .onAppear { withAnimation(.spring(response: 0.7, dampingFraction: 0.8)) { appeared = true } }
-    }
-
-    private var hero: some View {
-        VStack(spacing: 12) {
-            ZStack {
-                Circle().stroke(theme.accent.opacity(0.15), lineWidth: 2).frame(width: 130, height: 130)
-                Circle().stroke(theme.accent.opacity(0.25), lineWidth: 2).frame(width: 96, height: 96)
-                    .scaleEffect(appeared ? 1 : 0.6)
-                Image(systemName: "fish.fill")
-                    .font(.system(size: 40, weight: .semibold))
-                    .foregroundStyle(theme.gradient)
-                    .offset(x: appeared ? 0 : -40)
-            }
-            .accessibilityHidden(true)
-            Text(T("plan.title")).font(theme.heading(.largeTitle)).multilineTextAlignment(.center)
-            Text(profile.region == .other ? T("plan.subtitle.other") : T("plan.subtitle", profile.region.title))
-                .font(theme.font(.title3))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding(.top, 20)
-    }
-
-    private var regionCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(profile.region.isVerified ? T("plan.region.verified") : T("plan.region.notVerified"),
-                      systemImage: profile.region.isVerified ? "checkmark.seal.fill" : "doc.text.magnifyingglass")
-                    .font(theme.font(.headline, weight: .semibold))
-                    .foregroundStyle(profile.region.isVerified ? theme.accent : .orange)
-                if let table = RulesTables.table(for: profile.region) {
-                    Text(T("rules.source", table.source, table.version, table.checked, table.reviewBy))
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
-                } else {
-                    Text(T("rules.notVerified", profile.region.phrase)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Label(T("plan.unverified.still"), systemImage: "checkmark.circle")
-                        .font(theme.font(.subheadline, weight: .medium))
-                }
-            }
+                .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
         }
     }
 
-    private var targetsCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("plan.today")).font(theme.heading(.headline))
-                ForEach(profile.targets) { species in
-                    let outcome = RuleCheck.evaluate(species: species, region: profile.region, date: now, length: .unknown, club: ClubRules.rule(for: species))
-                    HStack(spacing: 10) {
-                        Image(systemName: statusSymbol(outcome))
-                            .foregroundStyle(statusTint(outcome))
-                            .frame(width: 22)
-                        Text(species.title).font(theme.font(.subheadline, weight: .semibold))
-                        Spacer()
-                        Text(statusText(outcome)).font(theme.font(.caption)).foregroundStyle(.secondary)
-                            .multilineTextAlignment(.trailing)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-                if profile.region.isVerified {
-                    Toggle(isOn: $remindersOn) {
-                        Label(T("plan.reminders"), systemImage: "bell.badge")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                    }
-                    .tint(theme.accent)
-                    .onChange(of: remindersOn) { _, _ in
-                        Task { await SeasonReminders.reschedule(profile: profile) }
-                    }
-                }
-            }
-        }
-    }
-
-    private func statusSymbol(_ outcome: RuleOutcome) -> String {
-        switch outcome.verdict {
-        case .protected, .closedSeason: return "calendar.badge.exclamationmark"
-        case .notVerified: return "questionmark.circle"
-        default: return "checkmark.circle"
-        }
-    }
-
-    private func statusTint(_ outcome: RuleOutcome) -> Color {
-        switch outcome.verdict {
-        case .protected, .closedSeason: return .red
-        case .notVerified, .checkArea: return .secondary
-        default: return theme.accent
-        }
-    }
-
-    private func statusText(_ outcome: RuleOutcome) -> String {
-        switch outcome.verdict {
-        case .protected: return T("plan.status.protected")
-        case .closedSeason: return T("plan.status.closed")
-        case .notVerified: return T("plan.status.unknown")
-        default:
-            if let min = outcome.rule?.minSizeCm {
-                if let max = outcome.rule?.maxSizeCm {
-                    return T("plan.status.open.min", T("rules.window", min.whole, CatchInsights.cm(max)))
-                }
-                return T("plan.status.open.min", CatchInsights.cm(min))
-            }
-            return T("plan.status.open")
-        }
-    }
-
-    private var howCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(T("plan.how")).font(theme.heading(.headline))
-                step(1, T("plan.how.1"), "camera.fill")
-                step(2, T("plan.how.2"), "ruler.fill")
-                step(3, T("plan.how.3"), "book.closed.fill")
-            }
-        }
-    }
-
-    private func step(_ number: Int, _ text: String, _ symbol: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text("\(number)")
-                .font(theme.font(.subheadline, weight: .bold))
-                .foregroundStyle(theme.onAccent)
-                .frame(width: 28, height: 28)
-                .background(theme.gradient, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            Text(text).font(theme.font(.subheadline))
-            Spacer(minLength: 0)
-            Image(systemName: symbol).foregroundStyle(theme.accent.opacity(0.6))
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var privacyCard: some View {
-        Label(T("plan.privacy"), systemImage: "lock.fill")
-            .font(theme.font(.footnote))
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
+    /// Den Satz über die amtliche Tabelle gibt es nur, wo wir eine haben.
+    static func steps(for region: FishingRegion) -> [String] {
+        [T("plan.how.1"), region.isVerified ? T("plan.how.2") : "", T("plan.how.3")].filter { !$0.isEmpty }
     }
 }

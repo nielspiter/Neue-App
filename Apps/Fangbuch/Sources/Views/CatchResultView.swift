@@ -28,6 +28,9 @@ struct CatchResultView: View {
     @State private var released = false
     @State private var releaseTouched = false
     @State private var saved = false
+    @State private var saveFailed = false
+    @State private var note = ""
+    @State private var rig = ""
     @State private var newRecord = false
     @State private var prepared = false
     /// Vom Nutzer bestätigte oder berichtigte Art (`nil` = Vorschlag der KI).
@@ -42,7 +45,10 @@ struct CatchResultView: View {
         if let chosenSpecies { return chosenSpecies == analysis.fishSpecies ? analysis.species.commonName : chosenSpecies.title }
         return analysis.species.commonName
     }
-    private var lengthInfo: LengthInfo { measuredOn ? .measured(measuredLength) : analysis.lengthInfo }
+    private var lengthInfo: LengthInfo {
+        guard measuredOn else { return analysis.lengthInfo }
+        return measuredLength > 0 ? .measured(measuredLength) : .unknown
+    }
     private var outcome: RuleOutcome {
         if chosenSpecies != nil {
             return RuleCheck.evaluate(species: species, region: region, date: now, length: lengthInfo, club: club)
@@ -81,6 +87,11 @@ struct CatchResultView: View {
             if newRecord { ConfettiView().allowsHitTesting(false) }
         }
         .onAppear(perform: prepare)
+        .alert(T("save.failed.title"), isPresented: $saveFailed) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("save.failed.body"))
+        }
         .sheet(isPresented: $pickingSpecies) {
             SpeciesPicker(selection: Binding(get: { species }, set: { setSpecies($0) }))
         }
@@ -91,8 +102,8 @@ struct CatchResultView: View {
             // Entwurf v3 Fang (Platz 1): Foto oben, darauf das Stempel-Urteil; Art groß mit Sicherheit, Merkmale als Satz,
             // die Spanne groß und das Messbrett mit Schonmaß-Linie; dann Nachmessen / Art ändern, Regel mit Quelle, Eintrag.
             VStack(alignment: .leading, spacing: 0) {
-                header
-                    .zIndex(1)
+                CatchTapeHeader(image: image, verdict: verdict, species: species, length: lengthInfo.best, range: boardRange,
+                                minSize: outcome.rule?.minSizeCm ?? 0)
                 VStack(alignment: .leading, spacing: 16) {
                     titleBlock
                     lengthBlock
@@ -107,30 +118,14 @@ struct CatchResultView: View {
                     if isDemo { DemoPill() }
                 }
                 .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, 30)
+                .padding(.top, 20)
                 .padding(.bottom, 24)
             }
         }
+        .scrollDismissesKeyboard(.interactively)
         .fangBackground()
+        .fangTopBar()
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
-    }
-
-    // MARK: Kopf: Foto mit Stempel
-
-    private var header: some View {
-        Image(uiImage: image)
-            .resizable().scaledToFill()
-            .frame(height: 210)
-            .frame(maxWidth: .infinity)
-            .background(FangStyle.photoBackdrop)
-            .clipped()
-            .accessibilityHidden(true)
-            .overlay(alignment: .bottomTrailing) {
-                VerdictStamp(verdict: verdict)
-                    .padding(.trailing, FangStyle.gutter)
-                    .offset(y: 24)
-                    .animation(.easeInOut, value: verdict)
-            }
     }
 
     // MARK: Art, Sicherheit, Merkmale
@@ -184,7 +179,10 @@ struct CatchResultView: View {
             .foregroundStyle(FangStyle.ink)
             .accessibilityElement(children: .combine)
             if let best = lengthInfo.best {
-                MeasureBoard(length: best, range: boardRange, minSize: outcome.rule?.minSizeCm ?? 0)
+                // Knapp am Schonmaß: derselbe Ausschnitt größer, sonst reicht das Maßband im Kopf.
+                if MeasureBoard.isClose(length: best, range: boardRange, minSize: outcome.rule?.minSizeCm ?? 0) {
+                    MeasureBoard(length: best, range: boardRange, minSize: outcome.rule?.minSizeCm ?? 0)
+                }
             } else {
                 Text(T("result.length.noReference"))
                     .font(FangStyle.text(.subheadline, bold: true))
@@ -233,12 +231,8 @@ struct CatchResultView: View {
     private var measureBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
             FangLabel(T("result.measure.toggle"), ruled: true)
-            Stepper(value: $measuredLength, in: 1...250, step: 0.5) {
-                Text(T("result.measure.value", CatchInsights.cm(measuredLength)))
-                    .font(FangStyle.display(26, relativeTo: .title2))
-                    .monospacedDigit()
-            }
-            .disabled(saved)
+            LengthEntry(value: $measuredLength)
+                .disabled(saved)
             Text(T("result.measure.hint")).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
         }
         .foregroundStyle(FangStyle.ink)
@@ -331,6 +325,8 @@ struct CatchResultView: View {
                 BaitPicker(selection: $bait, baits: AnglerProfile(answers: OnboardingStore.load()).orderedBaits)
                     .disabled(saved)
             }
+            entryField(T("log.rig.placeholder"), text: $rig)
+            entryField(T("catch.note"), text: $note)
             Picker(T("result.log.fate"), selection: Binding(get: { released }, set: { released = $0; releaseTouched = true })) {
                 Text(T("result.log.released")).tag(true)
                 Text(T("result.log.kept")).tag(false)
@@ -347,6 +343,14 @@ struct CatchResultView: View {
         .onChange(of: verdict) { _, new in
             if !releaseTouched { released = !new.isGreen }
         }
+    }
+
+    private func entryField(_ title: String, text: Binding<String>) -> some View {
+        TextField(title, text: text, axis: .vertical)
+            .font(FangStyle.text(.body))
+            .padding(.vertical, 8)
+            .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
+            .disabled(saved)
     }
 
     private var extras: some View {
@@ -462,12 +466,22 @@ struct CatchResultView: View {
         guard !saved, analysis.isUsable else { return }
         let existing = (try? context.fetch(FetchDescriptor<Catch>())) ?? []
         let length = measuredOn ? measuredLength : (analysis.hasReference ? analysis.lengthCm : 0)
-        let record = length > 0 && measuredOn && chosenSpecies != nil && CatchInsights.isNewRecord(species: speciesName, lengthCm: length, among: existing)
+        let isMeasured = measuredOn && length > 0
+        let record = isMeasured && chosenSpecies != nil && CatchInsights.isNewRecord(species: speciesName, lengthCm: length, among: existing)
         let item = Catch(analysis: analysis, species: chosenSpecies, name: chosenSpecies == nil ? nil : speciesName,
-                         region: region, lengthCm: length, measured: measuredOn, bait: bait, water: water,
+                         region: region, lengthCm: length, measured: isMeasured, bait: bait, water: water,
                          released: released, photo: ImagePrep.thumbnailJPEG(image), date: now)
+        item.rig = rig.trimmingCharacters(in: .whitespacesAndNewlines)
+        item.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
         context.insert(item)
-        try? context.save()
+        do {
+            try context.save()
+        } catch {
+            // Nie „gespeichert“ zeigen, wenn es nicht stimmt.
+            context.delete(item)
+            saveFailed = true
+            return
+        }
         Task { @MainActor in
             await CatchWeather.attach(to: item)
             try? context.save()

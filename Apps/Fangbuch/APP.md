@@ -8,13 +8,13 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 
 | Was | Wert |
 |---|---|
-| Ordner / Anzeigename | `Apps/Fangbuch` / „Fangbuch“ |
+| Ordner / Anzeigename | `Apps/Fangbuch` / „Finmetra“ (Name im Store und in der App) |
 | Bundle-ID | `com.nielspiter.fangbuch` |
 | Proxy-ID | `fishing` (`proxy/src/recipes/fishing.ts`) |
 | Abos | `fangbuch.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis laut `Recipe.swift`), `fangbuch.premium.monthly` (4,99 €); bewusst **kein Wochenabo** |
 | Gratis | 3 Fänge bestimmen; Fangbuch, Rekorde, Köder-Statistik und Fangliste bleiben ohne Abo nutzbar |
 | Aufbau | Menü nach Leitbild (`LEITBILD.md`, 14.12.2026): Leiste mit Mittelknopf, Heute · Gewässer · [Fang] · Beißzeit · Ich (Fangbuch und Rekorde unter Ich); vorher Menü klassisch, Fragebogen mit Zähler, Zeilen, Titel mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Fängen, Messlatte A1), Bezahlseite „Vergleich“, Analyse mit kreisendem Ring, Rahmen mit Ecken, Fahrplan als Zeitleiste, Karten mit Rand, Knöpfe eckig mit Verlauf, Hintergrund gruppiert, Schrift normal/halbfett |
-| Farben | Seeblau `#1C4FD6` (dunkel `#4F7DFF`), Signalorange `#D9480F` (dunkel `#F26B2A`), Ecken 12, Überschriften kräftig (Grunddesign-Empfehlung 14.12.2026, `entwuerfe/auswahl.html`); vorher Schilfoliv/Blinker-Gold |
+| Farben | Petrol `#0E9AA7` (Flächen `#0A7F8A`, dunkel `#2CC2CF`), weißer Grund, rote Schonmaß-Kerbe `#D5302F`; alle Werte in `Sources/Style/FangStyle.swift` |
 
 ## Eigener Nutzen
 - **Fangkarte mit Messbrett:** Länge als Balken auf einem Maßband, Schätzspanne dahinter, Schonmaß als rote Linie.
@@ -29,6 +29,17 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - **Fangliste teilen:** Jahr je Gewässer und Art zusammengefasst (Anzahl, entnommen, Längen), z. B. für die Fangmeldung.
 - **Rekorde je Art** mit Konfetti beim neuen persönlichen Rekord, **Köder-Statistik** (welcher Köder fängt welche Art).
 - „Am Wasser“: Gewässer und Köder für heute einmal einstellen, jeder Fang übernimmt sie; Saisonziele als Zeitleiste.
+
+- **Maßband (Markenzeichen, `MeasureTape.swift`):** volle Breite unter dem Fangfoto, ein Maßstab für alle Fische (100 cm), Fisch in
+  seiner Länge, Schonmaß als rote Kerbe, fährt beim Öffnen aus. Die Balken im Fangbuch haben denselben Maßstab.
+- **Sichern und ausgeben (`CatchBackup.swift`):** Fangliste je Jahr, Tabelle (CSV) aller Fänge, Sicherungsdatei anlegen und einlesen.
+
+## Regel-Tabellen: Stand der Prüfung (22.12.2026)
+- Eine Art, die in der Tabelle fehlt, gilt überall als „nicht geprüft“ und wird nie grün. Der Karpfen in Hessen steht dort nur als Wildform
+  und führt immer zu „Gewässer prüfen“.
+- Am 22.12. ließ sich die Tabelle nur über Suchergebnisse gegenlesen, die amtlichen Seiten waren aus der Arbeitsumgebung nicht erreichbar.
+  **Nicht bestätigt**: Bayern Seeforelle und Seesaibling; Hessen Quappe und Karausche; Nordrhein-Westfalen Schonzeiten (neuere
+  Fassungen der Verordnung bis 3.7.2026); Baden-Württemberg und Niedersachsen großteils nur gegen ältere Fassungen. Vor dem Einreichen am Original prüfen.
 
 ## Besonderheiten
 - Schonmaß und Schonzeit immer als Hinweis „ohne Gewähr, bitte selbst prüfen“; Gewässerordnung geht vor.
@@ -60,6 +71,9 @@ herauslösen.
 ## Wünsche an den Kern / Apple-Einrichtung
 - **Apple-Einrichtung (erledigt 28.11.2026):** Die App-ID `com.nielspiter.fangbuch` hat die Fähigkeit **WeatherKit**.
   `project.yml` setzt `FANGBUCH_WEATHERKIT: "YES"` und `CODE_SIGN_ENTITLEMENTS: Config/WeatherKit.entitlements`.
+- Kern-Texte (Bezahlseite, Zustimmung, Einstellungen) sollen der Sprachwahl in der App sofort folgen; jetzt erst ab dem nächsten Öffnen
+  (`FangLanguage.syncSystem`, Hinweis steht unter der Sprachwahl).
+- Verweise unten auf der Bezahlseite sollen in allen 8 Sprachen in eine Zeile passen (hier: kürzeres Wort für die AGB).
 - Zustimmung vor dem ersten Foto mit Namen des KI-Dienstes (Messlatte A21).
 - Tägliche Gratis-Auswertung statt fester Gesamtzahl (Messlatte B6.4).
 
@@ -70,7 +84,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nach der Zustimmung (Ke
 
 | Feld | Inhalt | Wann |
 | --- | --- | --- |
-| Fotos | 1 bis 4 verkleinerte JPEGs des Fangs (ohne Ortsangaben laut Kern, noch zu prüfen) | bei jeder Auswertung |
+| Fotos | 1 bis 4 verkleinerte JPEGs des Fangs (neu geschrieben, ohne Ortsangaben der Kamera) | bei jeder Auswertung |
 | app, locale, region | `fishing`, Sprache, Land des Geräts | bei jeder Auswertung |
 | context.state | gewähltes Bundesland oder Land (Name) | bei jeder Auswertung |
 | context.targets | Kennungen der Zielfische, z. B. `pike, zander` | wenn gewählt |
@@ -82,6 +96,9 @@ Zurück kommen Temperatur, Luftdruck, Luftdruck-Verlauf und Himmel. Ort und Wett
 gespeichert. Ohne Freigabe oder ohne Netz trägt der Nutzer das Wetter selbst ein; dann verlässt nichts das iPhone.
 
 Route zum Gewässer (Gewässer-Seite, nur auf Tippen): öffnet Apple Karten mit dem gemittelten, gerundeten Ort der eigenen Fänge dort; Finmetra selbst sendet dabei nichts.
+
+Sichern und Teilen: nur auf Tippen, an den Ort, den der Nutzer im Apple-Fenster wählt. Der Fang-Text nennt das Gewässer nur, wenn der
+Nutzer es einschaltet, nie Koordinaten. Die Sicherungsdatei enthält den gerundeten Ort (steht dort als Hinweis).
 
 Nicht gesendet: Gewässername, Standort an den KI-Dienst, Fangbuch, Länge von Hand, Köder, Regeln. Die Ampel rechnet das iPhone.
 Bundesland und Zielfische färben nur die Wahrscheinlichkeit der Art, nicht das Urteil; die Regel kommt aus der Tabelle.

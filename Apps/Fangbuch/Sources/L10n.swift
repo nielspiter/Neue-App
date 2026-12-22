@@ -26,6 +26,21 @@ enum FangLanguage {
         choice.isEmpty ? .autoupdatingCurrent : Locale(identifier: current)
     }
 
+    /// Merker: Die Systemsprache dieser App haben wir gesetzt (und dürfen sie wieder entfernen).
+    static let systemKey = "app.language.system"
+
+    /// Gewählte Sprache auch an iOS melden, damit Bezahlseite und Kern-Seiten ab dem nächsten Öffnen folgen.
+    static func syncSystem(_ defaults: UserDefaults = .standard) {
+        let chosen = defaults.string(forKey: key) ?? ""
+        if codes.contains(chosen) {
+            defaults.set([chosen], forKey: "AppleLanguages")
+            defaults.set(true, forKey: systemKey)
+        } else if defaults.bool(forKey: systemKey) {
+            defaults.removeObject(forKey: "AppleLanguages")
+            defaults.removeObject(forKey: systemKey)
+        }
+    }
+
     /// Name der Sprache in ihrer eigenen Sprache, z. B. „Français“.
     static func nativeName(_ code: String) -> String {
         let name = Locale(identifier: code).localizedString(forLanguageCode: code) ?? code

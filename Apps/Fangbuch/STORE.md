@@ -49,7 +49,7 @@ Die Beschreibungen sind am 16.12.2026 nach dem neuen Satz zur fairen Obergrenze 
 
 **Werbetext (146):** Fang fotografieren, Art und Länge als Schätzung sehen, Schonmaß auf dem Messbrett prüfen. Dein Fangbuch bleibt privat. Kein Konto, kein Wochenabo.
 
-**Beschreibung (3647 Zeichen):**
+**Beschreibung (3699 Zeichen):**
 
 Finmetra ist dein privates Fangtagebuch. Du fotografierst deinen Fang, Finmetra schätzt Art und Länge und zeigt dir auf einem digitalen Messbrett, wie die Länge zum Schonmaß deines Bundeslands steht. Dann trägst du den Fang mit Gewässer und Köder ein.
 
@@ -71,7 +71,7 @@ DEIN FANGBUCH
 • Fänge nach Angeltagen mit Gewässer, Köder und Wetter, Filter nach Art, alles nachträglich änderbar.
 • Persönliche Rekorde je Art (nur mit gemessener Länge) und Köder-Statistik: was bei dir wirklich fängt.
 • Beißzeit aus deinen eigenen Fängen, nach Tageszeit und Luftdruck. Keine erfundene Vorhersage.
-• Fangliste des Jahres je Gewässer und Art zum Teilen, zum Beispiel für die Fangmeldung beim Verein.
+• Fangliste je Jahr, Gewässer und Art zum Teilen, zum Beispiel für die Fangmeldung beim Verein. Dazu Tabelle und Sicherungsdatei, die du selbst ablegst.
 • „Heute am Wasser“: Gewässer und Köder einmal einstellen, jeder Fang übernimmt sie.
 
 GUT ZU WISSEN

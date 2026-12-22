@@ -11,6 +11,8 @@ struct LogView: View {
     @State private var search = ""
     @State private var showManual = false
     @State private var opened: Catch?
+    @State private var showBackup = false
+    @State private var pendingDelete: Catch?
     let onScan: () -> Void
     /// `true`: im Bereich „Ich“ geöffnet (dort gibt es schon einen Navigationsstapel).
     var embedded = false
@@ -22,8 +24,6 @@ struct LogView: View {
     }
 
     private var days: [LogPage.Day] { LogPage.days(filtered) }
-
-    private var year: Int { Calendar.current.component(.year, from: .now) }
 
     var body: some View {
         if embedded {
@@ -51,7 +51,17 @@ struct LogView: View {
         .navigationTitle(T("tab.log"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
+        .fangTopBar()
         .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
+        .navigationDestination(isPresented: $showBackup) { BackupView() }
+        .confirmationDialog(T("detail.delete.confirm"), isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+                            titleVisibility: .visible) {
+            Button(T("detail.delete"), role: .destructive) {
+                if let item = pendingDelete { delete([item]) }
+                pendingDelete = nil
+            }
+            Button(T("common.cancel"), role: .cancel) { pendingDelete = nil }
+        }
         .sheet(isPresented: $showManual) { ManualEntryView() }
         .toolbar {
             ToolbarItem(placement: .principal) { Text(verbatim: "") }
@@ -60,8 +70,8 @@ struct LogView: View {
             }
             if !catches.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: CatchInsights.seasonList(catches, year: year)) {
-                        Label(T("log.export"), systemImage: "square.and.arrow.up")
+                    Button { showBackup = true } label: {
+                        Label(T("backup.title"), systemImage: "square.and.arrow.up")
                     }
                 }
             }
@@ -87,8 +97,11 @@ struct LogView: View {
                         Button { opened = item } label: { CatchTableRow(item: item) }
                             .buttonStyle(.plain)
                             .fangRow()
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button(T("detail.delete")) { pendingDelete = item }
+                                    .tint(FangStyle.bad)
+                            }
                     }
-                    .onDelete { offsets in delete(offsets.map { day.items[$0] }) }
                 }
                 if days.isEmpty {
                     Text(T("log.none"))
@@ -104,7 +117,7 @@ struct LogView: View {
                     .id("logEnd")
                     .fangRow()
                 // Platz unter der letzten Zeile, damit sie sich immer über die Menüleiste schieben lässt.
-                Color.clear.frame(height: 72).fangRow()
+                Color.clear.frame(height: 96).fangRow()
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)

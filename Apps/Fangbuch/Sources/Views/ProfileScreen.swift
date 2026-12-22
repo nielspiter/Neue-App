@@ -5,22 +5,19 @@ import PhotoCore
 /// Reiter „Ich“ (eigener Bereich wie im Leitbild): oben Fangbuch und Rekorde, darunter Bundesland, Zielfische,
 /// Schonzeit-Erinnerungen, Lieblingsköder und die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
-    enum MeLink: Hashable { case log, records }
+    enum MeLink: Hashable { case log, records, backup }
 
     @Environment(\.modelContext) private var context
     @Environment(\.theme) private var theme
     @Query private var catches: [Catch]
     @State private var path: [MeLink] = []
     @Environment(BadgeStore.self) private var badges
-    @AppStorage(SeasonReminders.enabledKey) private var remindersOn = false
     @AppStorage(FangLanguage.key) private var language = ""
     @State private var profile = AnglerProfile(answers: OnboardingStore.load())
-    @State private var remindersDenied = false
     let onScan: () -> Void
 
-    private var year: Int { Calendar.current.component(.year, from: .now) }
     private var clubRules: [(FishSpecies, ClubRule)] {
-        FishSpecies.targets.compactMap { species in ClubRules.rule(for: species).map { (species, $0) } }
+        FishSpecies.selectable.compactMap { species in ClubRules.rule(for: species).map { (species, $0) } }
     }
 
     /// Kopf nach Entwurf v3 Ich (Platz 1): „Dein Fangbuch · nur auf diesem iPhone“, groß „41 Fänge“,
@@ -52,14 +49,14 @@ struct ProfileScreen: View {
     static func headline(_ catches: [Catch]) -> (count: String, detail: String)? {
         guard let first = catches.map(\.date).min() else { return nil }
         let since = first.formatted(.dateTime.month(.wide).year().locale(FangLanguage.locale))
-        return (T("me.head.count", catches.count), T("me.head.detail", CatchInsights.records(catches).count, since))
+        return (T("me.head.count", catches.count), T("me.head.detail", CatchInsights.speciesCount(catches), since))
     }
 
     /// „41 Fänge · 9 Arten · seit Mai 2026“; ohne Fänge ein Satz zum Anfangen.
     static func summary(_ catches: [Catch]) -> String {
         guard let first = catches.map(\.date).min() else { return T("me.summary.empty") }
         let since = first.formatted(.dateTime.month(.wide).year())
-        return T("me.summary", catches.count, CatchInsights.records(catches).count, since)
+        return T("me.summary", catches.count, CatchInsights.speciesCount(catches), since)
     }
 
     var body: some View {
@@ -78,6 +75,8 @@ struct ProfileScreen: View {
                     } label: {
                         Label(T("settings.language"), systemImage: "character.bubble")
                     }
+                } footer: {
+                    Text(T("settings.language.hint"))
                 }
                 Section {
                     Picker(T("profile.region"), selection: $profile.region) {
@@ -88,8 +87,7 @@ struct ProfileScreen: View {
                     } label: {
                         Label(T("calendar.title"), systemImage: "calendar")
                     }
-                    Toggle(isOn: $remindersOn) { Label(T("plan.reminders"), systemImage: "bell.badge") }
-                        .disabled(!profile.region.isVerified)
+                    SeasonReminderToggle(profile: profile)
                     ForEach(clubRules, id: \.0) { entry in
                         LabeledContent {
                             Text(entry.1.summary)
@@ -114,11 +112,9 @@ struct ProfileScreen: View {
                     NavigationLink(value: MeLink.records) {
                         Label(T("me.records"), systemImage: "trophy")
                     }
-                    .badge(CatchInsights.records(catches).count)
-                    if !catches.isEmpty {
-                        ShareLink(item: CatchInsights.seasonList(catches, year: year)) {
-                            Label(T("log.export"), systemImage: "square.and.arrow.up")
-                        }
+                    .badge(CatchInsights.speciesCount(catches))
+                    NavigationLink(value: MeLink.backup) {
+                        Label(T("backup.title"), systemImage: "externaldrive")
                     }
                     LabeledContent {
                         Text(T("me.badges.count", badges.unlocked.count, badges.all.count))
@@ -137,7 +133,7 @@ struct ProfileScreen: View {
                 } header: {
                     Text(T("profile.section.targets"))
                 } footer: {
-                    Text(remindersDenied ? T("profile.reminders.denied") : T("profile.targets.footer"))
+                    Text(T("profile.targets.footer"))
                 }
                 Section {
                     ForEach(Bait.allCases.filter { $0 != .other }) { bait in
@@ -151,6 +147,7 @@ struct ProfileScreen: View {
             }
             .scrollContentBackground(.hidden)
             .fangBackground()
+            .fangTopBar(line: false)
             .navigationTitle(T("tab.me"))
             .toolbar(.hidden, for: .navigationBar)
             .onAppear {
@@ -160,23 +157,14 @@ struct ProfileScreen: View {
                 switch link {
                 case .log: LogView(onScan: onScan, embedded: true)
                 case .records: RecordsView(onScan: onScan, embedded: true)
+                case .backup: BackupView()
                 }
             }
             .onChange(of: profile) { _, new in
                 var answers = OnboardingStore.load()
                 new.apply(to: &answers)
                 OnboardingStore.save(answers)
-                reschedule()
             }
-            .onChange(of: remindersOn) { _, _ in reschedule() }
-        }
-    }
-
-    private func reschedule() {
-        let current = profile
-        Task {
-            let ok = await SeasonReminders.reschedule(profile: current)
-            remindersDenied = !ok
         }
     }
 
@@ -198,8 +186,17 @@ struct ProfileScreen: View {
         try? context.save()
         badges.reset()
         SeasonReminders.cancelAll()
-        UserDefaults.standard.removeObject(forKey: WaterView.waterKey)
-        UserDefaults.standard.removeObject(forKey: Bait.storageKey)
-        UserDefaults.standard.removeObject(forKey: SeasonReminders.enabledKey)
+        LocalData.clear()
+        FangLanguage.syncSystem()
+    }
+}
+
+/// Was die App neben den Fängen auf dem iPhone merkt.
+enum LocalData {
+    /// Wird mit „Alle Daten löschen“ entfernt. Die Zähler der Bestimmungen (`AnalysisQuota`) bleiben, das sagt der Löschdialog.
+    static let keys = [WaterView.waterKey, Bait.storageKey, ClubRules.storageKey, SeasonReminders.enabledKey, FangLanguage.key]
+
+    static func clear(_ defaults: UserDefaults = .standard) {
+        for key in keys { defaults.removeObject(forKey: key) }
     }
 }

@@ -63,10 +63,10 @@ struct SeasonCalendarView: View {
                         .accessibilityElement(children: .combine)
                     }
                 } header: {
-                    Text(T("calendar.today", now.formatted(date: .long, time: .omitted)))
+                    Text(T("calendar.today", now.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: FangLanguage.locale))))
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
-                        if table.unlistedIsFree { Text(T("calendar.unlisted")) }
+                        Text(T("calendar.unlisted"))
                         Link(T("rules.source", table.source, table.version, table.checked, table.reviewBy), destination: table.sourceURL)
                         Text(T("rules.stricter"))
                     }
@@ -79,6 +79,7 @@ struct SeasonCalendarView: View {
         }
         .navigationTitle(T("calendar.title"))
         .toolbar(.visible, for: .navigationBar)
+        .fangTopBar()
     }
 
     private func seasonText(_ rule: FishRule) -> String {
@@ -93,7 +94,7 @@ struct SeasonCalendarView: View {
         case .protected: return T("plan.status.protected")
         case .closedSeason: return T("plan.status.closed")
         case .checkArea: return T("calendar.status.area")
-        default: return T("plan.status.open")
+        default: return T("calendar.noSeason.today")
         }
     }
 }

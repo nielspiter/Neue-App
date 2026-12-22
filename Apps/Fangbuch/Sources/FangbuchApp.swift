@@ -10,6 +10,7 @@ struct FangbuchApp: App {
     @AppStorage(FangLanguage.key) private var language = ""
 
     init() {
+        FangLanguage.syncSystem()
         let demo = Bundle.main.url(forResource: "DemoCatch", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
@@ -31,6 +32,7 @@ struct FangbuchApp: App {
             .environment(\.locale, FangLanguage.locale)
             .id(language)
             .onChange(of: language) { _, _ in
+                FangLanguage.syncSystem()
                 badges = BadgeStore(badges: AppRecipe.badges)
                 core.paywall = AppRecipe.paywall
             }
@@ -45,11 +47,18 @@ enum Achievements {
     static func evaluate(catches: [Catch], badges: BadgeStore, newRecord: Bool = false) {
         badges.evaluate("first_catch", when: !catches.isEmpty)
         badges.evaluate("measured", when: catches.contains(where: \.measured))
-        badges.evaluate("species_5", when: CatchInsights.records(catches).filter { $0.key != CatchInsights.unconfirmedKey }.count >= 5)
+        badges.evaluate("species_5", when: CatchInsights.speciesCount(catches) >= 5)
         badges.evaluate("catches_25", when: catches.count >= 25)
         badges.evaluate("release_10", when: catches.filter(\.released).count >= 10)
         badges.evaluate("waters_3", when: CatchInsights.waters(catches).count >= 3)
         if newRecord { badges.evaluate("record", when: true) }
+    }
+
+    /// Beim Start: gespeicherte Ampeln mit der heutigen Tabelle abgleichen (z. B. nach einer Korrektur der Regeln).
+    static func refreshVerdicts(context: ModelContext) {
+        let all = (try? context.fetch(FetchDescriptor<Catch>())) ?? []
+        for item in all { item.refreshVerdict() }
+        if context.hasChanges { try? context.save() }
     }
 
     static func evaluate(context: ModelContext, badges: BadgeStore, newRecord: Bool = false) {

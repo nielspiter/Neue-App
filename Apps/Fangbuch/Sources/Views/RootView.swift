@@ -11,6 +11,8 @@ struct RootView: View {
     @State private var shotCatch: Catch?
     @State private var shotCalendar = false
     @State private var shotClub = false
+    @State private var shotManual = false
+    @State private var shotBackup = false
     /// Faire Obergrenze erreicht (`FairCap`): ruhiger Satz statt Kamera.
     @State private var capReached: AnalysisStart?
 
@@ -32,7 +34,7 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "sunrise") {
-                    WaterView(onScan: { openScan() }, onShowLog: { tab = "me" })
+                    WaterView(onShowLog: { tab = "me" })
                 },
                 secondTab,
                 ShellTab(id: "bite", title: T("tab.bite"), systemImage: "clock") {
@@ -43,8 +45,8 @@ struct RootView: View {
                 }
             ],
             selection: $tab,
+            // Ohne Wort darunter zeichnet der Kern den Fang-Knopf 64 pt groß (Design D1): ein Knopf für den Fang, sonst keiner.
             scanLabel: T("scan.button"),
-            scanTitle: T("tab.catch"),
             onScan: { openScan() }
         )
         .badgeCelebration(store: badges)
@@ -58,18 +60,28 @@ struct RootView: View {
             case "club":
                 ClubRules.set(ClubRule(minSizeCm: 60), for: .pike)
                 shotClub = true
+            case "manual": shotManual = true
+            case "backup": shotBackup = true
             default: break
             }
+            Achievements.refreshVerdicts(context: context)
             if FairCap.shotReached { capReached = .dayCapReached }
         }
         // Testwoche oder Abo: für die faire Obergrenze (`FairCap`), nur aus StoreKit auf diesem iPhone.
         .task(id: core.purchases.hasAccess) { await FangbuchTrial.refresh() }
+        // Nur die nächsten Termine passen in die Planung: bei jedem Start nachplanen, ohne nach Erlaubnis zu fragen.
+        .task {
+            guard UserDefaults.standard.bool(forKey: SeasonReminders.enabledKey) else { return }
+            await SeasonReminders.reschedule(profile: AnglerProfile(answers: OnboardingStore.load()), port: .silent)
+        }
         .sheet(isPresented: Binding(get: { capReached != nil }, set: { if !$0 { capReached = nil } })) {
             CapReachedSheet(start: capReached ?? .dayCapReached)
         }
         .sheet(item: $shotCatch) { item in
             NavigationStack { CatchDetailView(item: item) }
         }
+        .sheet(isPresented: $shotManual) { ManualEntryView() }
+        .sheet(isPresented: $shotBackup) { NavigationStack { BackupView() } }
         .sheet(isPresented: $shotClub) { ClubRuleEditor(species: .pike) }
         .sheet(isPresented: $shotCalendar) {
             NavigationStack { SeasonCalendarView(region: AnglerProfile(answers: OnboardingStore.load()).region) }
