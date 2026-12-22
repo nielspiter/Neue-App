@@ -35,6 +35,19 @@ enum LupeLanguage {
     }
 }
 
+/// Texte des Kerns in einer bestimmten Sprache. Der Kern richtet sich sonst nach der Sprache des iPhones; stellt man die App
+/// im Profil um, blieben Bezahlseite und Zustimmung in der alten Sprache stehen.
+enum CoreStrings {
+    /// Leeres Ergebnis bei „Wie das iPhone“ oder wenn das Paket nicht gefunden wird: Dann gilt der Kern selbst.
+    static func table(language: String) -> [String: String] {
+        guard !language.isEmpty,
+              let core = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle").flatMap(Bundle.init(url:)),
+              let file = core.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language),
+              let table = NSDictionary(contentsOf: file) as? [String: String] else { return [:] }
+        return table
+    }
+}
+
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings).
 func T(_ key: String) -> String {
     LupeLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)
@@ -76,6 +89,15 @@ enum Fmt {
     /// Entfernung in der gewählten Einheit („118.400 km“ oder „73.570 mi“).
     static func distance(km: Double) -> String {
         Units.current == .miles ? int(km / Units.kmPerMile) + " mi" : int(km) + " km"
+    }
+
+    /// „3 Befunde“, „1 Befund“, „ohne Befund“.
+    static func findings(_ count: Int) -> String {
+        switch count {
+        case 0: return T("state.clear")
+        case 1: return T("findings.one")
+        default: return T("findings.many", count)
+        }
     }
 
     static func date(_ date: Date) -> String {

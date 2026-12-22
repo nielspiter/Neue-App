@@ -1,16 +1,17 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 import PhotoCore
 
-/// Prüfbericht (Platz 1 „Urteil zuerst“, `entwuerfe/bilder/bericht-2.jpg`): Urteil in einem Satz, Hinweis „kein Gutachten“,
-/// Verhandlungsspanne, Befunde nach Gewicht mit Sicherheitsstufe und Begründung, Verhandlungsliste, Reifen und Kilometer.
+/// Prüfbericht in drei Ebenen: Urteil, Spanne, Befunde in zwei Zeilen. Begründung, Sicherheit und Foto nach Antippen,
+/// danach Reifen, Kilometer und offene Stationen. Der Hinweis „kein Gutachten“ steht einmal am Ende.
 struct ReportView: View {
     @Environment(GarageStore.self) private var store
     let inspectionID: UUID
-    let startWalk: (UUID) -> Void
+    let openWalk: (UUID, StationID?) -> Void
 
-    @State private var pdfURL: URL?
-    @State private var showDetails = true
+    @State private var openID: UUID?
+    @State private var showQuestions = false
     @State private var confirmDelete = false
     @Environment(\.dismiss) private var dismiss
 
@@ -18,148 +19,175 @@ struct ReportView: View {
         Group {
             if let inspection = store.inspection(inspectionID), let car = store.car(inspection.carID) {
                 content(inspection, car)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            ShareLink(item: ReportFile(inspection: inspection, car: car),
+                                      preview: SharePreview(T("report.pdf.title", car.displayName))) {
+                                Image(systemName: "square.and.arrow.up")
+                            }
+                            .tint(Lupe.fg)
+                            .accessibilityLabel(T("report.share"))
+                        }
+                    }
             } else {
                 Text(T("report.missing")).lupe(.body).foregroundStyle(Lupe.mute).padding()
             }
         }
         .lupeScreen()
         .navigationBarTitleDisplayMode(.inline)
+        .onDisappear { ReportExport.cleanUp() }
     }
 
     private func content(_ inspection: Inspection, _ car: Car) -> some View {
         let range = Rules.negotiation(inspection.findings, askingPrice: car.askingPrice)
-        let verdict = Rules.verdict(inspection)
         let counted = inspection.counted
         return ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                LupeHeader(label: T("report.label", car.displayName, Fmt.dayMonth(inspection.started), Fmt.time(inspection.started)),
-                           title: nil) {
-                    if let pdfURL {
-                        ShareLink(item: pdfURL) {
-                            HStack(spacing: 6) {
-                                Glyph(kind: .share, size: 16)
-                                Text(T("report.pdf"))
-                            }
-                        }
-                        .buttonStyle(LupeChipStyle())
-                    }
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    Text(car.displayName + " · " + Fmt.dayMonth(inspection.started)).lupe(.body).foregroundStyle(Lupe.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if inspection.hasSample { SampleTag() }
                 }
-                Text(T(verdict.key)).lupe(.title).foregroundStyle(Lupe.fg)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(T(counted.count == 1 ? "report.sub.one" : "report.sub", counted.count, inspection.clearCount, inspection.photoCount))
-                    .lupe(.body).foregroundStyle(Lupe.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(T("report.noExpertise")).lupe(.noteStrong).foregroundStyle(Lupe.fg)
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .lupeBox(fill: Color.clear, dashed: true)
-                    .fixedSize(horizontal: false, vertical: true)
-                if inspection.stations.contains(where: \.isDemo) {
-                    DemoPill()
+                VerdictText(text: T(Rules.verdict(inspection, listedKm: car.mileageKm).key))
+                    .padding(.top, 4)
+                if range.high > 0 {
+                    AmountBlock(low: range.low, high: range.high, caption: T("report.range"))
+                        .padding(.top, 12)
+                } else {
+                    Text(T("report.noFindings", inspection.doneCount)).font(.body).foregroundStyle(Lupe.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
                 }
-                rangeBlock(range, car)
-                findingsBlock(counted)
-                negotiationList(counted, range)
-                detailsBlock(inspection, car)
+                findings(counted, inspection)
+                    .padding(.top, 10)
+                facts(inspection, car, range)
                 openStations(inspection)
+                questions(counted)
+                measurements(inspection, car)
                 footer(inspection, car)
             }
-            .padding(Lupe.margin)
+            .padding(.horizontal, Lupe.margin)
+            .padding(.top, 4)
+            .padding(.bottom, Lupe.groupGap)
         }
-        .task(id: inspection) { pdfURL = ReportExport.write(inspection: inspection, car: car) }
-    }
-
-    // MARK: Spanne
-
-    @ViewBuilder
-    private func rangeBlock(_ range: (low: Double, high: Double), _ car: Car) -> some View {
-        if range.high > 0 {
-            VStack(alignment: .leading, spacing: 6) {
-                EstimateRange(low: range.low, high: range.high, caption: T("report.range"), style: .text) { Fmt.euro($0) }
-                    .foregroundStyle(Lupe.ac)
-                RangeBar(low: range.low, high: range.high, maximum: max(1000, (range.high * 1.4 / 500).rounded(.up) * 500))
-                if let realistic = Rules.realisticPrice(askingPrice: car.askingPrice, range: range) {
-                    HStack {
-                        Text(T("report.realistic")).lupe(.note).foregroundStyle(Lupe.mute)
-                        Spacer()
-                        Text(Fmt.euroRange(realistic.low, realistic.high)).lupe(.mono).foregroundStyle(Lupe.fg)
-                    }
-                }
-                SourceNote(.estimated)
-            }
+        .onAppear {
+            if UserDefaults.standard.bool(forKey: "shotOpenFinding") { openID = counted.first { $0.photoIndex != nil }?.id }
         }
     }
 
     // MARK: Befunde
 
-    @ViewBuilder
-    private func findingsBlock(_ counted: [Finding]) -> some View {
-        if counted.isEmpty {
-            Text(T("report.noFindings")).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
-        } else {
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(counted) { finding in
-                    FindingRow(finding: finding)
-                    LupeRule()
+    private func findings(_ counted: [Finding], _ inspection: Inspection) -> some View {
+        VStack(spacing: 0) {
+            ForEach(counted) { finding in
+                FindingLine(finding: finding, isOpen: openID == finding.id, onTap: {
+                    withAnimation(.easeOut(duration: 0.2)) { openID = openID == finding.id ? nil : finding.id }
+                }) {
+                    if let image = photo(finding, inspection) {
+                        SpotPhoto(image: image, spot: finding.spot, height: 190)
+                    }
                 }
             }
         }
     }
 
+    /// Foto mit der Fundstelle, sonst das erste Foto der Station.
+    private func photo(_ finding: Finding, _ inspection: Inspection) -> UIImage? {
+        let names = inspection.record(finding.station).photos
+        let index = finding.photoIndex ?? 0
+        guard names.indices.contains(index) else { return nil }
+        return store.image(names[index], inspectionID: inspection.id)
+    }
+
+    // MARK: Was sonst wichtig ist
+
     @ViewBuilder
-    private func negotiationList(_ counted: [Finding], _ range: (low: Double, high: Double)) -> some View {
-        let asks = counted.filter { !$0.question.isEmpty }
+    private func facts(_ inspection: Inspection, _ car: Car, _ range: (low: Double, high: Double)) -> some View {
+        if range.high > 0, let after = Rules.realisticPrice(askingPrice: car.askingPrice, range: range) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("report.realistic")).font(.body).foregroundStyle(Lupe.fg)
+                Spacer(minLength: 8)
+                Text(Fmt.euroRange(after.low, after.high)).font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
+            }
+            .frame(minHeight: 52)
+            .accessibilityElement(children: .combine)
+        }
+        if !inspection.warningLights.isEmpty {
+            WarningLights(names: inspection.warningLights).padding(.top, 16)
+        }
+        if let read = inspection.odometer, let listed = car.mileageKm, Rules.odometerConflict(read: read, listed: listed) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("report.odometer.conflict", Fmt.distance(km: read), Fmt.distance(km: listed))).lupe(.rowTitle).foregroundStyle(Lupe.warn)
+                Text(T("report.odometer.hint")).lupe(.body).foregroundStyle(Lupe.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 16)
+        }
+    }
+
+    @ViewBuilder
+    private func openStations(_ inspection: Inspection) -> some View {
+        let open = StationID.allCases.filter { !inspection.record($0).done }
+        if !open.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T(open.count == 1 ? "report.open.one" : "report.open", open.count)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                Text(open.map(\.title).joined(separator: ", ")).lupe(.body).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { openWalk(inspection.carID, open.first) } label: { Text(T("report.continue")) }
+                    .buttonStyle(LupeButtonStyle(kind: .frame, compact: true))
+                    .padding(.top, 4)
+            }
+            .padding(.top, Lupe.groupGap)
+        }
+    }
+
+    @ViewBuilder
+    private func questions(_ counted: [Finding]) -> some View {
+        let asks = counted.map(\.question).filter { !$0.isEmpty }
         if !asks.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                FieldLabel(T("report.negotiation"))
-                ForEach(asks) { finding in
-                    ReasonRow(finding.question, because: finding.reason, confidence: finding.confidence)
-                }
-                if range.high > 0 {
-                    HStack {
-                        Text(T("report.negotiation.total")).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
-                        Spacer()
-                        Text(Fmt.euroRange(range.low, range.high)).lupe(.mono).foregroundStyle(Lupe.fg)
+            DisclosureGroup(isExpanded: $showQuestions) {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(asks, id: \.self) { question in
+                        Text(question).font(.body).foregroundStyle(Lupe.fg)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 8)
+            } label: {
+                Text(T("report.negotiation")).lupe(.rowTitle).foregroundStyle(Lupe.fg).frame(minHeight: 44)
             }
+            .tint(Lupe.mute)
+            .padding(.top, Lupe.groupGap - 12)
         }
     }
 
     // MARK: Reifen, Kilometer
 
     @ViewBuilder
-    private func detailsBlock(_ inspection: Inspection, _ car: Car) -> some View {
-        let km = inspection.odometer ?? car.mileageKm
-        let usual = Rules.usualMileage(firstRegistration: car.firstRegistrationDate, now: inspection.started)
-        if inspection.treadFront != nil || inspection.treadRear != nil || (km != nil && usual != nil) {
-            DisclosureGroup(isExpanded: $showDetails) {
-                VStack(alignment: .leading, spacing: 14) {
-                    if inspection.treadFront != nil || inspection.treadRear != nil {
-                        VStack(alignment: .leading, spacing: 6) {
-                            FieldLabel(T("report.tread"))
-                            TreadScale(front: inspection.treadFront, rear: inspection.treadRear)
-                        }
-                    }
-                    if let km, let usual {
-                        VStack(alignment: .leading, spacing: 6) {
-                            FieldLabel(T("report.km"))
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(Fmt.distance(km: km)).lupe(.monoBig).foregroundStyle(Lupe.fg)
-                                Spacer()
-                                Text(T(mileageKey(Rules.mileageCheck(km, usual: usual)))).lupe(.noteStrong).foregroundStyle(Lupe.fg)
-                            }
-                            MileageStrip(km: km, usual: usual)
-                            SourceNote(.calculated, source: T("report.km.source"))
-                        }
-                    }
-                }
-                .padding(.top, 8)
-            } label: {
-                FieldLabel(T("report.details"))
+    private func measurements(_ inspection: Inspection, _ car: Car) -> some View {
+        if inspection.treadFront != nil || inspection.treadRear != nil {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("report.tread")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                TreadScale(front: inspection.treadFront, rear: inspection.treadRear)
             }
-            .tint(Lupe.fg)
+            .padding(.top, Lupe.groupGap)
+        }
+        let km = inspection.odometer ?? car.mileageKm
+        if let km, let usual = Rules.usualMileage(firstRegistration: car.firstRegistrationDate, now: inspection.started) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Fmt.distance(km: km)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                    Spacer(minLength: 8)
+                    Text(T(mileageKey(Rules.mileageCheck(km, usual: usual)))).lupe(.body).foregroundStyle(Lupe.mute)
+                        .multilineTextAlignment(.trailing)
+                }
+                MileageStrip(km: km, usual: usual)
+                Text(T("report.km.source", Fmt.distance(km: Rules.kmPerYear.lowerBound), Fmt.distance(km: Rules.kmPerYear.upperBound)))
+                    .lupe(.note).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, Lupe.groupGap)
         }
     }
 
@@ -171,84 +199,106 @@ struct ReportView: View {
         }
     }
 
-    @ViewBuilder
-    private func openStations(_ inspection: Inspection) -> some View {
-        let open = StationID.allCases.filter { !inspection.record($0).done }
-        if !open.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                FieldLabel(T("report.open", open.count))
-                Text(open.map { "\($0.number) \($0.title)" }.joined(separator: " · ")).lupe(.note).foregroundStyle(Lupe.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button { startWalk(inspection.carID) } label: { Text(T("report.continue")) }
-                    .buttonStyle(LupeButtonStyle(kind: .frame, compact: true))
-            }
-        }
-    }
+    // MARK: Ende
 
     private func footer(_ inspection: Inspection, _ car: Car) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            LupeRule(thick: true).padding(.top, 8)
+        VStack(alignment: .leading, spacing: 6) {
             Toggle(isOn: Binding(get: { store.car(car.id)?.compare ?? false }, set: { store.setCompared(car.id, $0) })) {
-                Text(T("report.inCompare")).lupe(.body).foregroundStyle(Lupe.fg)
+                Text(T("report.inCompare")).font(.body).foregroundStyle(Lupe.fg)
             }
-            .tint(Lupe.ac)
+            .tint(Lupe.btn)
+            .frame(minHeight: 52)
             Button(role: .destructive) { confirmDelete = true } label: {
-                Text(T("report.delete")).lupe(.noteStrong).foregroundStyle(Lupe.warn)
-                    .frame(minHeight: 44)
+                Text(T("report.delete")).font(.body).foregroundStyle(Lupe.warn)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .confirmationDialog(T("report.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("report.delete"), role: .destructive) {
-                    store.deleteInspection(inspection.id)
                     dismiss()
+                    store.deleteInspection(inspection.id)
                 }
             }
+            Text(T(inspection.hasSample ? "demo.note" : "report.noExpertise")).lupe(.note).foregroundStyle(Lupe.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+        }
+        .padding(.top, Lupe.groupGap)
+    }
+}
+
+/// PDF zum Teilen. Es entsteht erst, wenn wirklich geteilt wird.
+struct ReportFile: Transferable, Sendable {
+    let inspection: Inspection
+    let car: Car
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .pdf) { file in
+            let url = try await MainActor.run { try ReportExport.write(inspection: file.inspection, car: file.car) }
+            return SentTransferredFile(url)
         }
     }
 }
 
-/// PDF des Prüfberichts (Kern-Baustein `ReportPDF`), als Datei im Zwischenordner zum Teilen.
+/// Inhalt und Datei des Prüfberichts (Kern-Baustein `ReportPDF`). Die Datei liegt nur kurz im Zwischenordner.
 enum ReportExport {
-    @MainActor
-    static func write(inspection: Inspection, car: Car) -> URL? {
+    static var folder: URL { FileManager.default.temporaryDirectory.appendingPathComponent("Pruefberichte", isDirectory: true) }
+
+    /// Geteilte Dateien wegräumen: beim Start, beim Verlassen des Berichts und bei „Alle Daten löschen“.
+    static func cleanUp() { try? FileManager.default.removeItem(at: folder) }
+
+    static func blocks(inspection: Inspection, car: Car) -> [ReportBlock] {
         let range = Rules.negotiation(inspection.findings, askingPrice: car.askingPrice)
-        var blocks: [ReportBlock] = []
-        blocks.append(.heading(T(Rules.verdict(inspection).key)))
-        blocks.append(.paragraph(T(inspection.counted.count == 1 ? "report.sub.one" : "report.sub", inspection.counted.count, inspection.clearCount, inspection.photoCount)))
-        blocks.append(.note(T("report.noExpertise")))
-        var facts: [(String, String)] = []
+        var blocks: [ReportBlock] = [.heading(T(Rules.verdict(inspection, listedKm: car.mileageKm).key))]
+        if inspection.hasSample { blocks.append(.note(T("demo.note"))) }
+        var facts: [(String, String)] = [(T("ms.walk"), T("walk.done", inspection.doneCount))]
+        if range.high > 0 { facts.append((T("report.range"), Fmt.euroRange(range.low, range.high))) }
         if !car.vin.isEmpty { facts.append((T("form.vin"), car.vin)) }
         if !car.firstRegistration.isEmpty { facts.append((T("form.firstReg"), car.firstRegistration)) }
-        if let km = car.mileageKm { facts.append((T("form.km"), Fmt.distance(km: km))) }
+        if let km = car.mileageKm { facts.append((T("pdf.km.listing"), Fmt.distance(km: km))) }
+        if let km = inspection.odometer { facts.append((T("result.odometer"), Fmt.distance(km: km))) }
         if let price = car.askingPrice { facts.append((T("form.price"), Fmt.euro(price))) }
-        if range.high > 0 { facts.append((T("report.range"), Fmt.euroRange(range.low, range.high))) }
-        if !facts.isEmpty { blocks.append(.keyValues(facts)) }
+        let tread = [inspection.treadFront.map { T("report.tread.front", Fmt.mm($0)) }, inspection.treadRear.map { T("report.tread.rear", Fmt.mm($0)) }]
+            .compactMap { $0 }
+        if !tread.isEmpty { facts.append((T("report.tread"), tread.joined(separator: ", "))) }
+        if !inspection.warningLights.isEmpty { facts.append((T("result.warnings"), inspection.warningLights.joined(separator: ", "))) }
+        blocks.append(.keyValues(facts))
         let rows = inspection.counted.map { f in
-            [String(f.station.number), f.title, f.confidence.title, f.discountHigh > 0 ? Fmt.euroRange(f.discountLow, f.discountHigh) : "–"]
+            [f.station.title, f.reason.isEmpty ? f.title : f.title + ". " + f.reason, f.confidence.title,
+             f.discountHigh > 0 ? Fmt.euroRange(f.discountLow, f.discountHigh) : "–"]
         }
         if !rows.isEmpty {
             blocks.append(.heading(T("report.findings")))
             blocks.append(.table(ReportTable(columns: [
-                .init(T("report.col.station"), share: 0.6, alignment: .right),
+                .init(T("report.col.station"), share: 1.3),
                 .init(T("report.col.finding"), share: 3),
-                .init(T("report.col.confidence"), share: 1.2),
-                .init(T("report.col.euro"), share: 1.2, alignment: .right),
+                .init(T("report.col.confidence"), share: 1),
+                .init(T("report.col.euro"), share: 1.1, alignment: .right),
             ], rows: rows)))
         }
-        let asks = inspection.counted.filter { !$0.question.isEmpty }
+        let asks = inspection.counted.map(\.question).filter { !$0.isEmpty }
         if !asks.isEmpty {
             blocks.append(.heading(T("report.negotiation")))
-            for f in asks { blocks.append(.paragraph("• " + f.question)) }
+            for question in asks { blocks.append(.paragraph("• " + question)) }
         }
+        let open = StationID.allCases.filter { !inspection.record($0).done }
+        if !open.isEmpty {
+            blocks.append(.heading(T(open.count == 1 ? "report.open.one" : "report.open", open.count)))
+            blocks.append(.paragraph(open.map(\.title).joined(separator: ", ")))
+        }
+        blocks.append(.note(T("report.noExpertise")))
+        return blocks
+    }
+
+    static func write(inspection: Inspection, car: Car) throws -> URL {
         let pdf = ReportPDF(title: T("report.pdf.title", car.displayName), subtitle: Fmt.date(inspection.started),
-                            blocks: blocks, footerNote: T("report.pdf.footer"))
+                            blocks: blocks(inspection: inspection, car: car), footerNote: T("report.pdf.footer"))
+        cleanUp()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let safeName = car.displayName.filter { $0.isLetter || $0.isNumber }.prefix(40)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Rondaro-\(safeName).pdf")
-        do {
-            try pdf.data().write(to: url, options: .atomic)
-            return url
-        } catch {
-            return nil
-        }
+        let url = folder.appendingPathComponent("Rondaro-\(safeName).pdf")
+        try pdf.data().write(to: url, options: [.atomic, .completeFileProtection])
+        return url
     }
 }

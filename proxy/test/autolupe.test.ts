@@ -84,3 +84,30 @@ test("autolupe: plausible tread and odometer stay", () => {
   assert.equal(out.tread_rear_mm, 0);
   assert.equal(out.odometer_km, 118400);
 });
+
+test("autolupe: spot of a finding is kept only when complete and inside the photo", () => {
+  const base = { location: "Dent", kind: "dent", severity: "major", confidence: "high", reason: "", seller_question: "", discount_low: 100, discount_high: 200 };
+  const out = finalize({
+    is_vehicle: true, findings: [
+      { ...base, photo: 2, spot_x: 0.66, spot_y: 0.33 },
+      { ...base, photo: 5, spot_x: 0.5, spot_y: 0.5 },
+      { ...base, photo: 1, spot_x: 1.2, spot_y: 0.5 },
+      base,
+    ],
+  }) as any;
+  assert.deepEqual(out.findings.map((f: any) => [f.photo, f.spot_x, f.spot_y]), [[2, 0.66, 0.33], [0, 0, 0], [0, 0, 0], [0, 0, 0]]);
+  // Alles, was die ausgelieferte App liest, bleibt unverändert.
+  assert.equal(out.findings[0].location, "Dent");
+  assert.equal(out.findings[0].discount_high, 200);
+});
+
+test("autolupe: prompt asks for the spot without guessing and keeps retake_tip for unusable photos", () => {
+  const item = (recipe.schema as any).properties.findings.items;
+  for (const key of ["photo", "spot_x", "spot_y"]) {
+    assert.ok(item.properties[key], key);
+    assert.ok(item.required.includes(key), key);
+  }
+  const system = recipe.system("de");
+  assert.match(system, /Never guess a position/);
+  assert.match(system, /Never use it for optional extra photos/);
+});

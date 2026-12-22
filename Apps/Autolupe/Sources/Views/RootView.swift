@@ -19,23 +19,32 @@ enum LupeSheet: Identifiable {
     }
 }
 
-/// Hauptbereich: Garage · Berichte · [Besichtigung starten] · Checklisten · Profil (klassische Leiste, eigene Zeichnung).
+/// Laufender Rundgang (Vollbild), optional gleich an einer Station.
+struct OpenWalk: Identifiable {
+    let id: UUID
+    var station: StationID?
+}
+
+/// Hauptbereich: Garage · Berichte · Checklisten · Profil (klassische Leiste, eigene Zeichnung).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(GarageStore.self) private var store
-    @State private var tab = "garage"
+    @State private var tab = RootView.lastTab
     @State private var sheet: LupeSheet?
-    /// Laufender Rundgang (Vollbild).
-    @State private var walk: Inspection.ID?
+    @State private var walk: OpenWalk?
+    /// Geöffneter Bericht im Reiter „Berichte“.
+    @State private var reportPath: [UUID] = []
     @MainActor private static var didSeed = false
+    /// Zuletzt gewählter Reiter: bleibt, wenn im Profil Sprache oder Einheit wechseln und die Ansichten neu entstehen.
+    @MainActor private static var lastTab = "garage"
 
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                GarageView(sheet: $sheet, startWalk: startWalk)
+                GarageView(sheet: $sheet, openWalk: openWalk, newWalk: newWalk, openReport: openReport)
                     .tag("garage")
                     .toolbar(.hidden, for: .tabBar)
-                ReportsView(startWalk: startWalk)
+                ReportsView(path: $reportPath, openWalk: openWalk)
                     .tag("reports")
                     .toolbar(.hidden, for: .tabBar)
                 ChecklistsView()
@@ -45,9 +54,9 @@ struct RootView: View {
                     .tag("profile")
                     .toolbar(.hidden, for: .tabBar)
             }
-            LupeTabBar(selection: $tab, running: store.runningInspection) {
+            LupeTabBar(selection: $tab, running: runningElsewhere) {
                 if let running = store.runningInspection {
-                    walk = running.id
+                    walk = OpenWalk(id: running.id)
                 } else {
                     sheet = .newInspection
                 }
@@ -58,30 +67,17 @@ struct RootView: View {
         .sheet(item: $sheet) { item in
             switch item {
             case .newInspection:
-                CarFormView(mode: .new) { car, walkNow in
-                    sheet = nil
-                    if walkNow {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { startWalk(car.id) }
-                    }
-                }
+                CarFormView(mode: .new) { car, walkNow in finishSheet(walkNow ? car : nil) }
             case .vin:
-                VinView(car: store.currentCar) { car in
-                    sheet = nil
-                    if let car {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { startWalk(car.id) }
-                    }
-                }
+                VinView(car: store.currentCar) { car in finishSheet(car) }
             case .editCar(let car):
                 CarFormView(mode: .edit(car)) { _, _ in sheet = nil }
             }
         }
-        .fullScreenCover(item: Binding(
-            get: { walk.map(WalkID.init) },
-            set: { walk = $0?.id }
-        )) { item in
-            WalkView(inspectionID: item.id) { showReport in
+        .fullScreenCover(item: $walk) { item in
+            WalkView(inspectionID: item.id, startAt: item.station) { showReport in
                 walk = nil
-                if showReport { tab = "reports" }
+                if showReport { openReport(item.id) }
             }
         }
         .reviewPrompt(core: core, isBusy: sheet != nil || walk != nil)
@@ -91,37 +87,57 @@ struct RootView: View {
             // Nur für Bildschirmfotos (`-shotScan YES`): Rundgang des Beispiel-Autos mit Ergebnis öffnen.
             if UserDefaults.standard.bool(forKey: "shotScan") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    if let car = store.currentCar { startWalk(car.id) }
+                    if let car = store.currentCar { newWalk(car.id) }
                 }
                 return
             }
             // Einstieg `.straightToScan`: direkt zur ersten Besichtigung (Angaben sind freiwillig).
-            if store.runningInspection == nil, sheet == nil { sheet = .newInspection }
+            if store.reports.isEmpty, sheet == nil { sheet = .newInspection }
         }
+        .onChange(of: tab) { _, new in Self.lastTab = new }
         .onAppear(perform: prepare)
     }
 
-    private func startWalk(_ carID: UUID) {
-        let inspection = store.startInspection(for: carID)
-        walk = inspection.id
+    /// Zeile „Rundgang fortsetzen“ über der Leiste. In der Garage nur, wenn gerade ein anderes Auto zu sehen ist,
+    /// sonst stünde dieselbe Aufforderung zweimal auf dem Bildschirm.
+    private var runningElsewhere: Inspection? {
+        guard let running = store.runningInspection else { return nil }
+        return tab == "garage" && running.carID == store.currentCar?.id ? nil : running
+    }
+
+    private func finishSheet(_ car: Car?) {
+        sheet = nil
+        guard let car else { return }
+        // Erst das Blatt schließen lassen, dann den Vollbild-Rundgang öffnen.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { openWalk(car.id, nil) }
+    }
+
+    private func openWalk(_ carID: UUID, _ station: StationID?) {
+        walk = OpenWalk(id: store.startInspection(for: carID).id, station: station)
+    }
+
+    private func newWalk(_ carID: UUID) {
+        walk = OpenWalk(id: store.newInspection(for: carID).id)
+    }
+
+    private func openReport(_ inspectionID: UUID) {
+        tab = "reports"
+        reportPath = [inspectionID]
     }
 
     private func prepare() {
         let defaults = UserDefaults.standard
-        if let start = defaults.string(forKey: "startTab") { tab = start }
+        if let start = defaults.string(forKey: "startTab"), !Self.didSeed { tab = start }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true
-        DemoData.seed(into: store)
-        // Nur für Bildschirmfotos (`-shotOpen vin`): Fahrgestellnummer-Ansicht öffnen.
-        if defaults.string(forKey: "shotOpen") == "vin" {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { sheet = .vin }
+        DemoData.seed(into: store, partial: defaults.bool(forKey: "shotPartial"))
+        // Nur für Bildschirmfotos: `-shotOpen vin` Fahrgestellnummer, `-shotOpen walk` Rundgang des ersten Autos.
+        let open = defaults.string(forKey: "shotOpen")
+        guard open == "vin" || open == "walk" else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            if open == "vin" { sheet = .vin } else if let car = store.currentCar { openWalk(car.id, nil) }
         }
     }
-}
-
-/// Hülle für den Vollbild-Rundgang (`fullScreenCover(item:)` braucht `Identifiable`).
-struct WalkID: Identifiable {
-    let id: UUID
 }
 
 /// Klassische Leiste: vier Reiter, aktiver Reiter mit 3-pt-Strich oben und fettem Wort, darüber mittig der

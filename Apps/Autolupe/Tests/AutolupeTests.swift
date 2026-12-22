@@ -1,5 +1,6 @@
 import XCTest
 import UIKit
+import AVFoundation
 import PhotoCore
 @testable import Autolupe
 
@@ -228,6 +229,14 @@ final class AutolupeTests: XCTestCase {
         XCTAssertNoThrow(try JSONDecoder().decode(StationAnalysis.self, from: StationAnalysis.demoJSON))
     }
 
+    /// Echte Antwort mit einem Befund samt Fundstelle auf dem zweiten Foto.
+    private func realAnalysis() -> StationAnalysis {
+        StationAnalysis(findings: [
+            .init(location: "Delle", kind: "dent", severity: "major", confidence: "high", reason: "Reflex knickt", sellerQuestion: "Woher?",
+                  discountLow: 200, discountHigh: 400, photo: 2, spotX: 0.6, spotY: 0.3),
+        ])
+    }
+
     // MARK: Speicher
 
     private func tempDir() -> URL {
@@ -248,8 +257,8 @@ final class AutolupeTests: XCTestCase {
         let store = GarageStore(directory: dir)
         let car = store.save(Car(name: "VW Golf VII", vin: "WVWZZZAUZGW123456", mileageKm: 118_400, askingPrice: 12_900))
         let inspection = store.startInspection(for: car.id, now: fixedNow)
-        let analysis = try JSONDecoder().decode(StationAnalysis.self, from: StationAnalysis.demoJSON)
-        store.apply(analysis, station: .fenderFR, images: [image(), image()], to: inspection.id, isDemo: true,
+        let analysis = realAnalysis()
+        store.apply(analysis, station: .fenderFR, images: [image(), image()], to: inspection.id, isDemo: false,
                     countsAnalysis: true, now: fixedNow)
         store.toggle("cl.drive.1", car: car.id)
 
@@ -272,7 +281,7 @@ final class AutolupeTests: XCTestCase {
         let store = GarageStore(directory: dir)
         let car = store.save(Car(name: "Test"))
         let inspection = store.startInspection(for: car.id, now: fixedNow)
-        let analysis = try JSONDecoder().decode(StationAnalysis.self, from: StationAnalysis.demoJSON)
+        let analysis = realAnalysis()
         store.apply(analysis, station: .front, images: [image()], to: inspection.id, isDemo: false, countsAnalysis: true, now: fixedNow)
         store.apply(StationAnalysis(summary: "nichts"), station: .front, images: [], to: inspection.id, isDemo: false,
                     countsAnalysis: false, now: fixedNow)
@@ -313,5 +322,329 @@ final class AutolupeTests: XCTestCase {
         XCTAssertTrue(store.cars.isEmpty)
         let files = try FileManager.default.contentsOfDirectory(atPath: dir.path)
         XCTAssertTrue(files.contains { $0.hasPrefix("garage-unlesbar-") })
+    }
+
+    // MARK: Fundstelle, unklares Foto, Beispiel (P1, P3, D4)
+
+    func testSpotIsReadOnlyWhenPlausible() throws {
+        let json = Data("""
+        {"findings": [
+          {"location": "a", "photo": 2, "spot_x": 0.6, "spot_y": 0.3},
+          {"location": "b", "photo": 3, "spot_x": 0.6, "spot_y": 0.3},
+          {"location": "c", "photo": 1, "spot_x": 1.4, "spot_y": 0.3},
+          {"location": "d"}]}
+        """.utf8)
+        let list = try JSONDecoder().decode(StationAnalysis.self, from: json).findings(for: .front, photoCount: 2)
+        XCTAssertEqual(list[0].photoIndex, 1)
+        XCTAssertEqual(list[0].spot, CGPoint(x: 0.6, y: 0.3))
+        XCTAssertNil(list[1].spot, "drittes Foto gibt es nicht")
+        XCTAssertNil(list[2].spot, "außerhalb des Bildes")
+        XCTAssertNil(list[3].spot, "alte Antwort ohne Fundstelle")
+    }
+
+    func testOldReportsWithoutNewFieldsStayReadable() throws {
+        var inspection = Inspection(carID: UUID(), started: fixedNow)
+        inspection.findings = [finding(200, 300)]
+        let raw = try JSONSerialization.jsonObject(with: JSONEncoder().encode(inspection)) as? [String: Any]
+        let old = try XCTUnwrap(raw)
+        // Leere Felder schreibt der Kodierer gar nicht: So sahen die Dateien vor der Änderung aus.
+        let item = try XCTUnwrap((old["findings"] as? [[String: Any]])?.first)
+        XCTAssertNil(item["photoIndex"])
+        let data = try JSONSerialization.data(withJSONObject: old)
+        XCTAssertEqual(try JSONDecoder().decode(Inspection.self, from: data).findings.count, 1)
+    }
+
+    func testRingStaysOnTheSpotInsideTheCrop() {
+        let box = CGSize(width: 360, height: 220)
+        // Hochkant-Foto: Der Ausschnitt folgt der Stelle, der Ring bleibt ganz sichtbar.
+        for spot in [CGPoint(x: 0.5, y: 0.1), CGPoint(x: 0.02, y: 0.98), CGPoint(x: 0.6, y: 0.5)] {
+            let rect = SpotCrop.imageRect(image: CGSize(width: 900, height: 1200), box: box, spot: spot)
+            XCTAssertLessThanOrEqual(rect.minY, 0)
+            XCTAssertGreaterThanOrEqual(rect.maxY, box.height - 0.01, "kein leerer Rand")
+            XCTAssertGreaterThanOrEqual(rect.maxX, box.width - 0.01)
+            let ring = SpotCrop.ringCenter(imageRect: rect, box: box, spot: spot, ring: 44)
+            XCTAssertTrue((26...334).contains(ring.x))
+            XCTAssertTrue((26...194).contains(ring.y))
+        }
+        let rect = SpotCrop.imageRect(image: CGSize(width: 900, height: 1200), box: box, spot: CGPoint(x: 0.6, y: 0.5))
+        let ring = SpotCrop.ringCenter(imageRect: rect, box: box, spot: CGPoint(x: 0.6, y: 0.5), ring: 44)
+        XCTAssertEqual(ring.x, 216, accuracy: 0.01)
+        XCTAssertEqual(ring.y, 110, accuracy: 0.01)
+    }
+
+    @MainActor
+    func testUnclearPhotoLeavesStationOpen() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = GarageStore(directory: dir)
+        let id = store.startInspection(for: store.save(Car(name: "A")).id, now: fixedNow).id
+        store.apply(StationAnalysis(summary: "", retakeTip: "Zu dunkel."), station: .front, images: [image()], to: id, isDemo: false,
+                    countsAnalysis: true, now: fixedNow)
+        XCTAssertEqual(store.inspection(id)?.state(.front), .open, "zu dunkel ist kein „ohne Befund“")
+        XCTAssertEqual(store.inspection(id)?.record(.front).retakeTip, "Zu dunkel.")
+        XCTAssertEqual(store.inspection(id)?.doneCount, 0)
+        store.apply(realAnalysis(), station: .front, images: [image(), image()], to: id, isDemo: false, countsAnalysis: true, now: fixedNow)
+        XCTAssertEqual(store.inspection(id)?.state(.front), .flag)
+        XCTAssertNil(store.inspection(id)?.record(.front).retakeTip)
+    }
+
+    func testTipWithFindingsIsNotInconclusive() {
+        var analysis = realAnalysis()
+        analysis.retakeTip = "Noch näher ran."
+        XCTAssertFalse(analysis.isInconclusive)
+        XCTAssertFalse(StationAnalysis(treadVisible: true, treadFrontMm: 3, retakeTip: "Tipp").isInconclusive)
+        XCTAssertTrue(StationAnalysis(retakeTip: "Zu dunkel.").isInconclusive)
+    }
+
+    @MainActor
+    func testSampleNeverCountsAndIsMarked() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = GarageStore(directory: dir)
+        let id = store.startInspection(for: store.save(Car(name: "A")).id, now: fixedNow).id
+        store.apply(.sample(for: .fenderFR), station: .fenderFR, images: [image()], to: id, isDemo: true, countsAnalysis: true, now: fixedNow)
+        XCTAssertFalse(store.freeInspectionUsed, "ein Beispiel verbraucht die Gratis-Besichtigung nicht")
+        XCTAssertEqual(store.analysesToday(now: fixedNow), 0)
+        XCTAssertEqual(store.inspection(id)?.hasSample, true)
+        XCTAssertEqual(store.inspection(id)?.findings.count, 3)
+        XCTAssertTrue(StationAnalysis.sample(for: .engine).findings.isEmpty, "nur der Kotflügel hat ein Beispiel")
+        XCTAssertNotNil(SamplePhoto.image, "Beispielbild liegt in der App")
+    }
+
+    // MARK: Urteil (P2)
+
+    private func complete(_ stations: [StationID] = StationID.allCases) -> Inspection {
+        var inspection = Inspection(carID: UUID(), started: fixedNow)
+        for station in stations { inspection.update(station) { $0.done = true } }
+        return inspection
+    }
+
+    func testVerdictNeedsTheImportantStations() {
+        // Neun Stationen, aber ohne Motorraum: noch kein Urteil.
+        func without(_ skip: Set<StationID>) -> Inspection { complete(StationID.allCases.filter { !skip.contains($0) }) }
+        XCTAssertEqual(Rules.verdict(without([.engine, .front, .rear])), .tooEarly)
+        XCTAssertEqual(Rules.verdict(without([.trunk, .front, .rear])), .unremarkable)
+    }
+
+    func testVerdictClarifiesLightsOdometerAndUncertainDanger() {
+        var lights = complete()
+        lights.update(.interior) { $0.warningLights = ["Airbag"] }
+        XCTAssertEqual(Rules.verdict(lights), .clarifyFirst)
+        var odometer = complete()
+        odometer.update(.interior) { $0.odometerKm = 152_000 }
+        XCTAssertEqual(Rules.verdict(odometer, listedKm: 118_400), .clarifyFirst)
+        XCTAssertEqual(Rules.verdict(odometer, listedKm: 150_000), .unremarkable)
+        var unsure = complete()
+        unsure.findings = [finding(.engine, .critical, "low", 0, 0)]
+        XCTAssertEqual(Rules.verdict(unsure), .clarifyFirst)
+        // Ernstes gilt auch, wenn erst eine Station fertig ist.
+        var early = complete([.engine])
+        early.findings = [finding(.engine, .critical, "high", 1000, 2000)]
+        XCTAssertEqual(Rules.verdict(early), .workshopFirst)
+    }
+
+    func testIllegalTreadIsNeverUnremarkable() {
+        var inspection = complete()
+        inspection.update(.tires) { $0.treadFrontMm = 1.4 }
+        XCTAssertEqual(Rules.verdict(inspection), .withDiscount)
+        inspection.update(.tires) { $0.treadFrontMm = 1.6 }
+        XCTAssertEqual(Rules.verdict(inspection), .unremarkable)
+    }
+
+    func testOdometerConflictIgnoresRounding() {
+        XCTAssertFalse(Rules.odometerConflict(read: 118_400, listed: 118_000))
+        XCTAssertFalse(Rules.odometerConflict(read: 121_000, listed: 118_400), "Fahrten während des Verkaufs")
+        XCTAssertTrue(Rules.odometerConflict(read: 130_000, listed: 118_400))
+        XCTAssertFalse(Rules.odometerConflict(read: nil, listed: 118_400))
+    }
+
+    func testBestNeedsTwoFairReports() {
+        let clean = complete()
+        var flawed = complete()
+        flawed.findings = [finding(200, 300)]
+        XCTAssertEqual(Rules.bestInspection([(clean, 12_000), (flawed, 9_000)]), clean.id)
+        XCTAssertNil(Rules.bestInspection([(clean, 12_000)]), "allein ist nichts der Beste")
+        let short = complete([.front])
+        XCTAssertNil(Rules.bestInspection([(short, 5_000), (flawed, 9_000)]), "kaum angesehen zählt nicht")
+        var sample = complete()
+        sample.update(.front) { $0.isDemo = true }
+        XCTAssertNil(Rules.bestInspection([(sample, 5_000), (flawed, 9_000)]), "Beispiele zählen nicht")
+        let cheaper = complete()
+        XCTAssertEqual(Rules.bestInspection([(clean, 12_000), (cheaper, 11_000)]), cheaper.id)
+        XCTAssertNil(Rules.bestInspection([(clean, 12_000), (cheaper, 12_000)]), "Gleichstand: keiner")
+    }
+
+    // MARK: Rundgang weiterführen, löschen (P4, P5)
+
+    @MainActor
+    func testWalkContinuesUntilAllStationsAreDone() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = GarageStore(directory: dir)
+        let car = store.save(Car(name: "A"))
+        let first = store.startInspection(for: car.id, now: fixedNow)
+        store.skip(.front, in: first.id)
+        store.apply(realAnalysis(), station: .fenderFR, images: [], to: first.id, isDemo: false, countsAnalysis: true, now: fixedNow)
+        store.finish(first.id, now: fixedNow)
+        let again = store.startInspection(for: car.id, now: fixedNow.addingTimeInterval(60))
+        XCTAssertEqual(again.id, first.id, "Bericht ansehen beendet den Rundgang nicht endgültig")
+        XCTAssertNil(again.finished)
+        for station in StationID.allCases where station != .front {
+            store.apply(StationAnalysis(), station: station, images: [], to: first.id, isDemo: false, countsAnalysis: false, now: fixedNow)
+        }
+        XCTAssertEqual(store.inspection(first.id)?.resumeStation, .front, "übersprungene Station ist wieder erreichbar")
+        store.apply(StationAnalysis(), station: .front, images: [], to: first.id, isDemo: false, countsAnalysis: false, now: fixedNow)
+        XCTAssertNotEqual(store.startInspection(for: car.id, now: fixedNow.addingTimeInterval(120)).id, first.id)
+        XCTAssertEqual(store.reports.count, 1, "leerer Rundgang ist kein Bericht")
+        XCTAssertEqual(store.latestInspection(for: car.id)?.id, first.id)
+    }
+
+    @MainActor
+    func testDeleteCarRemovesReportsPhotosAndTicks() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = GarageStore(directory: dir)
+        let keep = store.save(Car(name: "Bleibt"))
+        let car = store.save(Car(name: "Weg"))
+        let id = store.startInspection(for: car.id, now: fixedNow).id
+        store.apply(realAnalysis(), station: .front, images: [image(), image()], to: id, isDemo: false, countsAnalysis: true, now: fixedNow)
+        store.toggle("cl.drive.1", car: car.id)
+        let photo = store.photoURL(try XCTUnwrap(store.inspection(id)?.record(.front).photos.first), inspectionID: id)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: photo.path))
+        store.deleteCar(car.id)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: photo.path))
+        XCTAssertNil(store.inspection(id))
+        XCTAssertFalse(store.isChecked("cl.drive.1", car: car.id))
+        XCTAssertEqual(store.currentCar?.id, keep.id)
+    }
+
+    @MainActor
+    func testDeleteAllLeavesNothingBehind() throws {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data("kaputt".utf8).write(to: dir.appendingPathComponent("garage.json"))
+        let store = GarageStore(directory: dir)
+        let car = store.save(Car(name: "A"))
+        let id = store.startInspection(for: car.id, now: fixedNow).id
+        store.apply(realAnalysis(), station: .front, images: [image()], to: id, isDemo: false, countsAnalysis: true, now: fixedNow)
+        CarDraft(car: Car(name: "Entwurf"), price: "1", km: "2").save()
+        let pdf = try ReportExport.write(inspection: try XCTUnwrap(store.inspection(id)), car: car)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: pdf.path))
+        store.deleteAll()
+        XCTAssertNil(CarDraft.load())
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pdf.path))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: dir.path), ["garage.json"], "keine Fotos, keine Sicherungen")
+    }
+
+    // MARK: Teilen (P6)
+
+    func testReportFileCarriesReasonsAndOpenStations() throws {
+        var inspection = complete([.front, .tires])
+        inspection.findings = [finding(200, 300)]
+        inspection.findings[0].reason = "Heller als die Tür"
+        inspection.update(.tires) { $0.treadFrontMm = 2.4 }
+        let blocks = ReportExport.blocks(inspection: inspection, car: Car(name: "Golf", mileageKm: 118_400))
+        var text = ""
+        for block in blocks {
+            switch block {
+            case .heading(let t), .paragraph(let t), .note(let t): text += t + "\n"
+            case .keyValues(let rows): text += rows.map { $0.0 + ": " + $0.1 }.joined(separator: "\n") + "\n"
+            case .table(let table): text += table.rows.map { $0.joined(separator: " | ") }.joined(separator: "\n") + "\n"
+            default: break
+            }
+        }
+        XCTAssertTrue(text.contains("Heller als die Tür"))
+        XCTAssertTrue(text.contains(Fmt.mm(2.4)))
+        XCTAssertTrue(text.contains(StationID.engine.title), "offene Stationen stehen dabei")
+        XCTAssertTrue(text.contains(T("report.noExpertise")))
+        XCTAssertFalse(text.contains(T("demo.note")))
+        inspection.update(.front) { $0.isDemo = true }
+        let marked = ReportExport.blocks(inspection: inspection, car: Car(name: "Golf"))
+        XCTAssertTrue(marked.contains { if case .note(let t) = $0 { return t == T("demo.note") } else { return false } })
+        ReportExport.cleanUp()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: ReportExport.folder.path))
+    }
+
+    // MARK: Fahrgestellnummer (P7)
+
+    func testModelYearOnlyWhereTheMakeUsesIt() {
+        // BMW und Mercedes setzen Stelle 10 in Europa anders: keine Aussage.
+        XCTAssertNil(VIN("WBA8E9105GK123456").modelYear(referenceYear: 2026))
+        XCTAssertNil(VIN("WDD2050041R123456").modelYear(referenceYear: 2026))
+        // T = 1996 oder 2026: Die Erstzulassung entscheidet.
+        XCTAssertEqual(VIN("WVWZZZAUZTW123456").modelYear(referenceYear: 2026, registrationYear: 1997), 1996)
+        XCTAssertEqual(VIN("WVWZZZAUZTW123456").modelYear(referenceYear: 2026, registrationYear: 2026), 2026)
+        // Lagerwagen, zwei Jahre später zugelassen: normal.
+        XCTAssertEqual(ListingMatch.year(2016, registrationYear: 2018), .match)
+    }
+
+    func testCameraAccessIsAskedNotHidden() {
+        XCTAssertEqual(VinScannerView.CameraAccess.from(.notDetermined), .ask)
+        XCTAssertEqual(VinScannerView.CameraAccess.from(.authorized), .allowed)
+        XCTAssertEqual(VinScannerView.CameraAccess.from(.denied), .denied)
+        XCTAssertEqual(VinScannerView.CameraAccess.from(.restricted), .denied)
+    }
+
+    // MARK: Texte (P8, D3, D6)
+
+    private func table(_ language: String) throws -> [String: String] {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: language))
+        return try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+    }
+
+    func testCoreTextsFollowTheChosenLanguage() throws {
+        for language in LupeLanguage.codes where !language.isEmpty {
+            let core = CoreStrings.table(language: language)
+            XCTAssertGreaterThan(core.count, 100, "Kern-Texte \(language) gefunden")
+            let own = try table(language)
+            for key in AppRecipe.ownCoreKeys {
+                XCTAssertNotNil(core[key], "\(key) gibt es im Kern")
+                XCTAssertFalse((own["core." + key] ?? "").isEmpty, "\(language) \(key)")
+            }
+        }
+        XCTAssertNotEqual(CoreStrings.table(language: "fr")["paywall.privacy"], CoreStrings.table(language: "de")["paywall.privacy"])
+        XCTAssertTrue(CoreStrings.table(language: "").isEmpty)
+    }
+
+    func testChecklistLinesAreShortAndKeepTheDetail() throws {
+        for language in LupeLanguage.codes where !language.isEmpty {
+            let texts = try table(language)
+            for key in Checklist.allCases.flatMap(\.itemKeys) {
+                let short = try XCTUnwrap(texts[key]), detail = try XCTUnwrap(texts[key + ".d"])
+                XCTAssertLessThanOrEqual(short.split(separator: " ").count, 6, "\(language) \(key)")
+                XCTAssertGreaterThan(detail.count, short.count - 1, "\(language) \(key)")
+            }
+        }
+    }
+
+    func testNoFixedPricesOrBuyAdviceInTexts() throws {
+        for language in LupeLanguage.codes where !language.isEmpty {
+            for (key, text) in try table(language) {
+                XCTAssertNil(text.range(of: #"(6|24)[.,]99"#, options: .regularExpression), "\(language) \(key): Preise nennt nur Apple")
+            }
+        }
+        XCTAssertNil(try table("de")["verdict.discount"]?.range(of: "Kaufbar"))
+    }
+
+    // MARK: Draufsicht (D1)
+
+    func testStationsSitOnTheCarWithoutOverlapping() {
+        let points = StationID.allCases.map(\.mapPoint)
+        for point in points {
+            XCTAssertTrue((0...100).contains(point.x))
+            XCTAssertTrue((0...220).contains(point.y))
+        }
+        // Bei 300 pt Höhe: Abstand mindestens ein großer Punkt (30 pt) plus Rand.
+        let k = 300 / CarDrawing.size.height
+        for i in points.indices {
+            for j in points.indices where j > i {
+                let d = hypot(points[i].x - points[j].x, points[i].y - points[j].y) * k
+                XCTAssertGreaterThan(d, 34, "\(StationID.allCases[i]) und \(StationID.allCases[j])")
+            }
+        }
+        let outline = CarShape(steps: CarDrawing.outline).path(in: CGRect(x: 0, y: 0, width: 200, height: 300)).boundingRect
+        XCTAssertEqual(outline.height, 300, accuracy: 1)
+        XCTAssertEqual(outline.midX, 100, accuracy: 1)
     }
 }

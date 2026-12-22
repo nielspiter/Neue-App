@@ -25,9 +25,12 @@ struct VinView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    LupeHeader(label: T("vin.label"), title: vin.isWellFormed ? sentence : T("vin.title"))
+                    Text(vin.isWellFormed ? sentence : T("vin.title")).lupe(.title).foregroundStyle(Lupe.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                     TextField("WVWZZZAUZGW123456", text: $text)
-                        .font(Lupe.font(.monoBig))
+                        .font(.title3.monospaced())
+                        .minimumScaleFactor(0.7)
                         .foregroundStyle(Lupe.fg)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
@@ -36,15 +39,15 @@ struct VinView: View {
                             // Nur für Bildschirmfotos (`-shotOpen vin`): Nummer des Beispiel-Autos zeigen.
                             if text.isEmpty, UserDefaults.standard.string(forKey: "shotOpen") == "vin" { text = car?.vin ?? "" }
                         }
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, 14)
                         .frame(minHeight: 52)
-                        .lupeBox()
+                        .background(Lupe.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .onChange(of: text) { _, new in
                             let cleaned = String(VIN.clean(new).prefix(17))
                             if cleaned != new { text = cleaned }
                         }
                         .accessibilityLabel(T("form.vin"))
-                    if VinScannerView.isAvailable {
+                    if VinScannerView.isSupported {
                         Button {
                             focused = false
                             showScanner = true
@@ -56,10 +59,12 @@ struct VinView: View {
                         }
                         .buttonStyle(LupeButtonStyle(kind: .frame, compact: true))
                     }
-                    FinStrip(vin: vin, large: true)
+                    if vin.isWellFormed || !vin.invalidPositions.isEmpty {
+                        FinStrip(vin: vin, large: true, registrationYear: car?.registrationYear)
+                    }
                     status
                     if vin.isWellFormed {
-                        FinLegend(vin: vin)
+                        FinLegend(vin: vin, registrationYear: car?.registrationYear)
                         comparison
                         hints
                         actions
@@ -85,10 +90,11 @@ struct VinView: View {
         }
     }
 
+    private var modelYear: Int? { vin.modelYear(referenceYear: year, registrationYear: car?.registrationYear) }
+
     /// Ergebnis als Satz: „Ein Golf VII aus Wolfsburg, Modelljahr 2016.“
     private var sentence: String {
         let name = vin.modelName ?? vin.manufacturer?.brand ?? T("vin.unknownMake")
-        let modelYear = vin.modelYear(referenceYear: year)
         switch (vin.plantName, modelYear) {
         case (let plant?, let y?): return T("vin.sentence.full", name, plant, String(y))
         case (nil, let y?): return T("vin.sentence.year", name, String(y))
@@ -141,7 +147,6 @@ struct VinView: View {
         let listingMake = car?.listingMake ?? ""
         let listingModel = car?.listingModel ?? ""
         let regYear = car?.registrationYear
-        let modelYear = vin.modelYear(referenceYear: year)
         return [
             Row(id: "make", field: T("vin.row.make"), decoded: vin.manufacturer?.brand ?? "–", listing: listingMake,
                 match: ListingMatch.make(vin.manufacturer?.brand, listing: listingMake)),
@@ -160,7 +165,7 @@ struct VinView: View {
         let matching = known.filter { $0.match == .match }
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
-                FieldLabel(T("vin.compare"))
+                Text(T("vin.compare")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                 Spacer()
                 if !known.isEmpty {
                     Text(T("vin.compare.count", matching.count, known.count)).lupe(.noteStrong).foregroundStyle(Lupe.fg)
@@ -177,7 +182,7 @@ struct VinView: View {
                         }
                     }
                     .frame(width: 18)
-                    Text(row.field).lupe(.note).foregroundStyle(Lupe.mute).frame(minWidth: 70, alignment: .leading)
+                    Text(row.field).lupe(.body).foregroundStyle(Lupe.mute).frame(minWidth: 70, alignment: .leading)
                     Text(row.decoded).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                     Spacer(minLength: 6)
                     Text(row.listing.isEmpty ? T("vin.notInListing") : T("vin.listing", row.listing))
@@ -187,6 +192,11 @@ struct VinView: View {
                 .padding(.vertical, 9)
                 .accessibilityElement(children: .combine)
                 LupeRule()
+            }
+            if vin.manufacturer != nil, modelYear == nil {
+                // Viele Marken nutzen Stelle 10 in Europa anders: lieber keine Aussage als ein falsches Jahr.
+                Text(T("vin.year.notUsed")).lupe(.note).foregroundStyle(Lupe.mute).padding(.top, 8)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if car == nil || (car?.listingMake.isEmpty ?? true) {
                 Text(T("vin.compare.hint")).lupe(.note).foregroundStyle(Lupe.mute).padding(.top, 6)

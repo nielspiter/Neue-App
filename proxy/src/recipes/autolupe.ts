@@ -35,7 +35,7 @@ export function answerLanguage(language: string, context: Record<string, string>
 export const recipe: AnalysisRecipe = {
   id: "autolupe",
   schemaName: "used_car_station_check",
-  version: "1",
+  version: "2",
   schema: obj({
     is_vehicle: bool,
     summary: str,
@@ -48,6 +48,9 @@ export const recipe: AnalysisRecipe = {
       seller_question: str,
       discount_low: num,
       discount_high: num,
+      photo: num,
+      spot_x: num,
+      spot_y: num,
     })),
     tread_visible: bool,
     tread_front_mm: num,
@@ -82,10 +85,11 @@ What to return:
   - reason: one sentence with the visible evidence ("lighter than the door when viewed against the light, finer surface – probably repainted").
   - seller_question: one polite, concrete question the buyer should ask the seller about this finding ("Was the front right wing repainted or replaced? Is there an invoice?"). Empty only for severity "note".
   - discount_low and discount_high: a realistic range in euros that a buyer can negotiate for this finding, based on typical independent workshop prices in Germany for the repair (e.g. repainting one panel 250–450, two new mid-range tyres 160–320, brake discs and pads on one axle 250–450). 0 and 0 for severity "note". Never more than ${MAX_DISCOUNT} per finding; for bigger damage use severity "critical" instead.
+  - photo, spot_x, spot_y: where the finding is. photo is the number of the photo (1 for the first). spot_x and spot_y are the centre of the spot as fractions of that photo, 0 to 1, measured from its top left corner (0.5, 0.5 is the middle). If you cannot point to one spot in one photo, return 0, 0, 0. Never guess a position.
 - tread_visible: true only if you can actually estimate the tread depth. tread_front_mm / tread_rear_mm: estimated depth in mm for the axle(s) you can see, otherwise 0.
 - odometer_visible: true only if the odometer reading is clearly readable. odometer_km: the reading in km (convert miles to km), otherwise 0.
 - warning_lights: names of warning lights that are lit in the instrument cluster (e.g. "engine", "airbag", "ABS"), otherwise empty.
-- retake_tip: if the photos are too dark, blurred or show the wrong area, one short tip for a better photo; otherwise "".
+- retake_tip: one short tip for a better photo, only if the photos are too dark, too blurred or show the wrong area, so that you cannot judge this station. If you can judge it, return "". Never use it for optional extra photos.
 - answer: only if the user asks a follow-up question, otherwise "".
 
 Rules:
@@ -113,7 +117,15 @@ Rules:
 type Finding = {
   location: string; kind: string; severity: string; confidence: string; reason: string;
   seller_question: string; discount_low: number; discount_high: number;
+  photo?: number; spot_x?: number; spot_y?: number;
 };
+
+/** Fundstelle nur, wenn vollständig und im Bild; sonst alles 0 (die App zeigt dann keinen Ring). Ältere Apps lesen die Felder nicht. */
+function spot(f: Finding): { photo: number; spot_x: number; spot_y: number } {
+  const inside = (v: unknown) => typeof v === "number" && v >= 0 && v <= 1;
+  const known = [1, 2, 3, 4].includes(f.photo as number) && inside(f.spot_x) && inside(f.spot_y);
+  return known ? { photo: f.photo!, spot_x: f.spot_x!, spot_y: f.spot_y! } : { photo: 0, spot_x: 0, spot_y: 0 };
+}
 
 const roundTo = (value: number, step: number) => Math.round(value / step) * step;
 const clampNumber = (value: unknown, min: number, max: number) => {
@@ -140,6 +152,7 @@ export function finalize(raw: unknown): unknown {
         confidence: ["low", "medium", "high"].includes(f.confidence) ? f.confidence : "low",
         discount_low: roundTo(low, 10),
         discount_high: roundTo(high, 10),
+        ...spot(f),
       };
     });
   }

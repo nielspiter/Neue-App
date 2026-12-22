@@ -47,21 +47,21 @@ enum StationID: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
-    /// Lage auf der Draufsicht (0…1 in Breite und Höhe der Zeichenfläche). Außen = Karosserie, innen = Motor, Innenraum, Kofferraum.
-    var mapPoint: (x: Double, y: Double) {
+    /// Lage auf der Draufsicht im Zeichenraster 100 × 220 (`CarDrawing`). Außen = Karosserie, innen = Motor, Innenraum, Kofferraum.
+    var mapPoint: CGPoint {
         switch self {
-        case .front: return (0.5, 0.04)
-        case .fenderFR: return (0.92, 0.20)
-        case .sideR: return (0.92, 0.50)
-        case .rearR: return (0.92, 0.76)
-        case .rear: return (0.5, 0.96)
-        case .rearL: return (0.08, 0.76)
-        case .sideL: return (0.08, 0.50)
-        case .fenderFL: return (0.08, 0.20)
-        case .engine: return (0.5, 0.22)
-        case .interior: return (0.5, 0.50)
-        case .tires: return (0.92, 0.34)
-        case .trunk: return (0.5, 0.82)
+        case .front: return CGPoint(x: 50, y: 3)
+        case .fenderFR: return CGPoint(x: 92, y: 22)
+        case .sideR: return CGPoint(x: 96, y: 104)
+        case .rearR: return CGPoint(x: 95, y: 170)
+        case .rear: return CGPoint(x: 50, y: 219)
+        case .rearL: return CGPoint(x: 5, y: 170)
+        case .sideL: return CGPoint(x: 4, y: 104)
+        case .fenderFL: return CGPoint(x: 8, y: 22)
+        case .engine: return CGPoint(x: 50, y: 38)
+        case .interior: return CGPoint(x: 50, y: 130)
+        case .tires: return CGPoint(x: 98, y: 58)
+        case .trunk: return CGPoint(x: 50, y: 186)
         }
     }
 
@@ -133,6 +133,17 @@ struct Finding: Codable, Identifiable, Hashable, Sendable {
     var discountHigh: Double
     /// Vom Nutzer als „stimmt nicht“ markiert: zählt nirgends mehr.
     var dismissed = false
+    /// Fundstelle auf einem Foto der Station, falls die Auswertung sie nennt: Foto-Nummer ab 0, Lage 0…1 von links oben.
+    /// Freiwillig, damit ältere gespeicherte Berichte lesbar bleiben.
+    var photoIndex: Int?
+    var spotX: Double?
+    var spotY: Double?
+
+    /// Ungefähre Fundstelle; `nil`, wenn unbekannt oder außerhalb des Bildes.
+    var spot: CGPoint? {
+        guard let spotX, let spotY, (0...1).contains(spotX), (0...1).contains(spotY) else { return nil }
+        return CGPoint(x: spotX, y: spotY)
+    }
 
     var confidence: Confidence { Confidence(confidenceRaw) }
 
@@ -160,7 +171,10 @@ struct StationRecord: Codable, Hashable, Sendable {
     var odometerKm: Double?
     var warningLights: [String] = []
     var analyzedAt: Date?
+    /// Beispiel-Ergebnis (Auswertung nicht eingerichtet): sichtbar markiert, zählt in keinem Vergleich.
     var isDemo = false
+    /// Foto-Tipp, wenn die Fotos für eine Aussage nicht reichten. Die Station bleibt dann offen.
+    var retakeTip: String?
 }
 
 enum StationState: Equatable, Sendable {
@@ -216,6 +230,17 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
     }
 
     var doneCount: Int { stations.filter(\.done).count }
+    var isComplete: Bool { doneCount >= StationID.allCases.count }
+    /// Enthält Beispiel-Ergebnisse.
+    var hasSample: Bool { stations.contains(where: \.isDemo) }
+    /// Genug gesehen für ein Urteil: 9 von 12 Stationen, darunter Motorraum, Innenraum und Reifen.
+    var isConclusive: Bool {
+        doneCount >= Rules.conclusiveStations && Rules.keyStations.allSatisfy { record($0).done }
+    }
+    /// Wo es weitergeht: nächste offene, sonst die erste übersprungene Station.
+    var resumeStation: StationID? {
+        nextOpen(after: nil) ?? StationID.allCases.first { !record($0).done }
+    }
     var flagCount: Int { counted.filter(\.isFlag).count }
     var photoCount: Int { stations.reduce(0) { $0 + $1.photos.count } }
     /// Stationen ohne Befund.
@@ -236,6 +261,8 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
     var treadFront: Double? { record(.tires).treadFrontMm }
     var treadRear: Double? { record(.tires).treadRearMm }
     var odometer: Double? { record(.interior).odometerKm }
+    /// Warnleuchten, die auf den Fotos des Innenraums leuchten.
+    var warningLights: [String] { record(.interior).warningLights }
 }
 
 /// Regeln ohne KI: Verhandlungsspanne, Urteil, Kilometer-Plausibilität. Alles auf dem iPhone gerechnet.
@@ -252,6 +279,10 @@ enum Rules {
     static let recommendedTreadMm = 3.0
     /// Faustregel Laufleistung: 9.000–13.500 km je Jahr (übliche Spanne in Deutschland, KBA-Mittel etwa 12.000 km).
     static let kmPerYear = 9_000.0...13_500.0
+    /// Ab so vielen Stationen gilt der Rundgang als aussagekräftig …
+    static let conclusiveStations = 9
+    /// … aber nur, wenn diese drei dabei sind: Dort sitzen die teuren und die sicherheitswichtigen Mängel.
+    static let keyStations: [StationID] = [.engine, .interior, .tires]
 
     /// Verhandlungsspanne aus den Befunden. Unsichere Befunde zählen nur nach oben (nicht in die sichere Untergrenze).
     /// Untergrenze auf 50 abgerundet, Obergrenze auf 50 aufgerundet; mit Angebotspreis höchstens 35 % davon.
@@ -285,27 +316,60 @@ enum Rules {
         case tooEarly
         /// Ernster Mangel: erst Fachwerkstatt.
         case workshopFirst
-        /// Kaufbar, aber nur mit Abschlag.
+        /// Ernster, aber unsicherer Verdacht, Warnleuchte an oder Tacho passt nicht zum Inserat: erst klären.
+        case clarifyFirst
+        /// Befunde da: nachfragen und verhandeln. Sagt bewusst nicht „kaufbar“.
         case withDiscount
-        /// Unauffällig: Probefahrt entscheidet.
+        /// Auf den Fotos nichts aufgefallen.
         case unremarkable
 
         var key: String {
             switch self {
             case .tooEarly: return "verdict.tooEarly"
             case .workshopFirst: return "verdict.workshop"
+            case .clarifyFirst: return "verdict.clarify"
             case .withDiscount: return "verdict.discount"
             case .unremarkable: return "verdict.ok"
             }
         }
     }
 
-    /// Urteil in einem Satz. Ab 9 von 12 Stationen gilt der Rundgang als aussagekräftig.
-    static func verdict(_ inspection: Inspection) -> Verdict {
+    /// Urteil in einem Satz, vorsichtig: Ernstes zuerst, dann Ungeklärtes, dann „zu wenig gesehen“.
+    static func verdict(_ inspection: Inspection, listedKm: Double? = nil) -> Verdict {
         let counted = inspection.counted
-        if counted.contains(where: { $0.severity == .critical && $0.confidence != .low }) { return .workshopFirst }
-        if inspection.doneCount < 9 { return .tooEarly }
-        return counted.isEmpty ? .unremarkable : .withDiscount
+        let critical = counted.filter { $0.severity == .critical }
+        if critical.contains(where: { $0.confidence != .low }) { return .workshopFirst }
+        if !critical.isEmpty || !inspection.warningLights.isEmpty { return .clarifyFirst }
+        if odometerConflict(read: inspection.odometer, listed: listedKm) { return .clarifyFirst }
+        if !inspection.isConclusive { return .tooEarly }
+        return counted.isEmpty && !isTreadIllegal(inspection) ? .unremarkable : .withDiscount
+    }
+
+    /// Abgelesener Tacho und Inserat liegen deutlich auseinander: mehr als 2.000 km und mehr als 3 %.
+    /// Kleinere Abstände sind normal (gerundete Inserate, Fahrten während des Verkaufs).
+    static func odometerConflict(read: Double?, listed: Double?) -> Bool {
+        guard let read, let listed, read > 0, listed > 0 else { return false }
+        return abs(read - listed) > max(2_000, listed * 0.03)
+    }
+
+    /// Geschätztes Profil unter der gesetzlichen Grenze.
+    static func isTreadIllegal(_ inspection: Inspection) -> Bool {
+        [inspection.treadFront, inspection.treadRear].compactMap { $0 }.contains { $0 < legalTreadMm }
+    }
+
+    /// Bester im Vergleich: nur unter aussagekräftigen, echten Rundgängen; wenigste Befunde, dann niedrigerer Preis nach Abzug.
+    /// `nil`, wenn weniger als zwei vergleichbar sind oder die besten gleichauf liegen.
+    static func bestInspection(_ entries: [(inspection: Inspection, price: Double?)]) -> UUID? {
+        let fair = entries.filter { $0.inspection.isConclusive && !$0.inspection.hasSample }
+        guard fair.count > 1 else { return nil }
+        func score(_ i: Inspection) -> Int { i.flagCount * 2 + i.counted.count }
+        let sorted = fair.sorted {
+            let a = score($0.inspection), b = score($1.inspection)
+            return a != b ? a < b : ($0.price ?? .infinity) < ($1.price ?? .infinity)
+        }
+        let first = sorted[0], second = sorted[1]
+        if score(first.inspection) == score(second.inspection), first.price == second.price { return nil }
+        return first.inspection.id
     }
 
     /// Übliche Laufleistung für das Alter (in km), z. B. 2016 → 2026,9: etwa 97.000–146.000 km.

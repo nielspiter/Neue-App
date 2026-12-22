@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Eigene Liniensymbole im 24er-Raster, eckige Enden (keine SF-Symbole im farbigen Kreis).
 enum GlyphKind {
-    case garage, reports, checklist, profile, walk, camera, share, close, check, dash, chevron, link
+    case garage, reports, checklist, profile, walk, camera, share, close, check, dash, chevron, link, plus
 }
 
 struct Glyph: View {
@@ -73,6 +73,9 @@ struct GlyphShape: Shape {
             line([(4, 12), (10, 18), (20, 6)])
         case .dash:
             line([(6, 12), (18, 12)])
+        case .plus:
+            line([(12, 4), (12, 20)])
+            line([(4, 12), (20, 12)])
         case .chevron:
             line([(9, 5), (16, 12), (9, 19)])
         case .link:

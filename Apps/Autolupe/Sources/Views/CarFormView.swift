@@ -2,6 +2,25 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
+/// Angefangene Eingabe eines neuen Autos: bleibt beim Wegwischen erhalten, weg nach dem Speichern und bei „Alle Daten löschen“.
+struct CarDraft: Codable, Equatable {
+    var car: Car
+    var price: String
+    var km: String
+
+    static let key = "al.draft"
+
+    static func load() -> CarDraft? {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(CarDraft.self, from: $0) }
+    }
+
+    func save() {
+        if let raw = try? JSONEncoder().encode(self) { UserDefaults.standard.set(raw, forKey: Self.key) }
+    }
+
+    static func clear() { UserDefaults.standard.removeObject(forKey: key) }
+}
+
 /// Auto anlegen oder ändern: Angaben aus dem Inserat, alle freiwillig. Der Entwurf bleibt beim Wegwischen erhalten,
 /// ein Doppeltipp legt nichts doppelt an.
 struct CarFormView: View {
@@ -22,8 +41,7 @@ struct CarFormView: View {
     @State private var isSaving = false
     @State private var loaded = false
     @State private var showScanner = false
-
-    private static let draftKey = "al.draft"
+    @State private var confirmDelete = false
 
     private var isNew: Bool {
         if case .new = mode { return true }
@@ -34,7 +52,9 @@ struct CarFormView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    LupeHeader(label: T(isNew ? "form.label.new" : "form.label.edit"), title: T(isNew ? "form.title.new" : "form.title.edit"))
+                    Text(T(isNew ? "form.title.new" : "form.title.edit")).lupe(.title).foregroundStyle(Lupe.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                     Text(T("form.hint")).lupe(.body).foregroundStyle(Lupe.mute)
                         .fixedSize(horizontal: false, vertical: true)
                     field(T("form.name"), text: $car.name, prompt: "VW Golf VII 1.4 TSI")
@@ -47,7 +67,7 @@ struct CarFormView: View {
                         field(T("form.place"), text: $car.place, prompt: "Leipzig")
                     }
                     field(T("form.vin"), text: $car.vin, prompt: "WVWZZZAUZGW123456", mono: true)
-                    if VinScannerView.isAvailable {
+                    if VinScannerView.isSupported {
                         Button { showScanner = true } label: {
                             HStack(spacing: 8) {
                                 Glyph(kind: .camera, size: 18)
@@ -56,10 +76,9 @@ struct CarFormView: View {
                         }
                         .buttonStyle(LupeButtonStyle(kind: .frame, compact: true))
                     }
-                    if !car.vin.isEmpty {
-                        FinStrip(vin: VIN(car.vin))
-                    }
-                    FieldLabel(T("form.listing")).padding(.top, 6)
+                    Text(T("form.listing")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 14)
                     HStack(alignment: .top, spacing: 10) {
                         field(T("form.make"), text: $car.listingMake, prompt: "VW")
                         field(T("form.model"), text: $car.listingModel, prompt: "Golf")
@@ -99,11 +118,11 @@ struct CarFormView: View {
                 .buttonStyle(LupeButtonStyle(kind: .accent))
                 .disabled(isSaving)
                 Button { save(walk: false) } label: { Text(T("form.saveOnly")) }
-                    .buttonStyle(LupeButtonStyle(kind: .frame, compact: true))
+                    .buttonStyle(QuietButtonStyle())
                     .disabled(isSaving)
             } else {
                 Button { save(walk: false) } label: { Text(T("common.save")) }
-                    .buttonStyle(LupeButtonStyle(kind: .block))
+                    .buttonStyle(LupeButtonStyle(kind: .accent))
                     .disabled(isSaving)
             }
         }
@@ -119,22 +138,34 @@ struct CarFormView: View {
                 Text(T(original.discarded ? "form.restore" : "form.discard"))
             }
             .buttonStyle(LupeButtonStyle(kind: .frame, compact: true))
+            Button(role: .destructive) { confirmDelete = true } label: {
+                Text(T("form.delete")).font(.body).foregroundStyle(Lupe.warn)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .confirmationDialog(T("form.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(T("form.delete"), role: .destructive) {
+                    dismiss()
+                    store.deleteCar(original.id)
+                }
+            }
         }
     }
 
     private func field(_ label: String, text: Binding<String>, prompt: String, keyboard: UIKeyboardType = .default,
                        mono: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            FieldLabel(label)
+            Text(label).lupe(.note).foregroundStyle(Lupe.mute)
             TextField(prompt, text: text)
-                .font(Lupe.font(mono ? .mono : .body))
+                .font(mono ? .body.monospaced() : .body)
                 .foregroundStyle(Lupe.fg)
                 .keyboardType(keyboard)
                 .textInputAutocapitalization(mono ? .characters : .sentences)
                 .autocorrectionDisabled(mono)
-                .padding(.horizontal, 10)
-                .frame(minHeight: 44)
-                .lupeBox()
+                .padding(.horizontal, 14)
+                .frame(minHeight: 48)
+                .background(Lupe.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -150,8 +181,7 @@ struct CarFormView: View {
             price = original.askingPrice.map { Fmt.int($0) } ?? ""
             km = original.mileageKm.map { Fmt.int(Units.current == .miles ? $0 / Units.kmPerMile : $0) } ?? ""
         case .new:
-            if let raw = UserDefaults.standard.data(forKey: Self.draftKey),
-               let draft = try? JSONDecoder().decode(Draft.self, from: raw) {
+            if let draft = CarDraft.load() {
                 car = draft.car
                 price = draft.price
                 km = draft.km
@@ -159,17 +189,9 @@ struct CarFormView: View {
         }
     }
 
-    private struct Draft: Codable {
-        var car: Car
-        var price: String
-        var km: String
-    }
-
     private func saveDraft() {
         guard isNew, loaded, !isSaving else { return }
-        if let raw = try? JSONEncoder().encode(Draft(car: car, price: price, km: km)) {
-            UserDefaults.standard.set(raw, forKey: Self.draftKey)
-        }
+        CarDraft(car: car, price: price, km: km).save()
     }
 
     private func save(walk: Bool) {
@@ -188,7 +210,7 @@ struct CarFormView: View {
             result.name = [m.brand, VIN(result.vin).modelName ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
         }
         let saved = store.save(result)
-        if isNew { UserDefaults.standard.removeObject(forKey: Self.draftKey) }
+        if isNew { CarDraft.clear() }
         Haptics.success()
         onDone(saved, walk)
     }
