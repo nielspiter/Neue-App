@@ -1,13 +1,11 @@
 import SwiftUI
 import SwiftData
-import UIKit
 import PhotoCore
 
-/// „Abholen“ (SOLL.md V2): Abholcode groß zum Vorzeigen, Ort, Frist mit Erinnerung, „Abgeholt“ mit einem Tipp.
+/// „Abholen“ (SOLL.md V2): der Abholschein füllt den Schirm, der Code ist aus einem Meter lesbar, darunter nur „Abgeholt“.
 struct PickupView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Shipment.createdAt, order: .reverse) private var shipments: [Shipment]
-    @State private var selection: UUID?
 
     private var items: [Shipment] {
         shipments.filter(\.needsPickup)
@@ -18,13 +16,14 @@ struct PickupView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Headline(meta: items.isEmpty ? T("tab.pickup") : T("pickup.count", items.count), title: T("pickup.head"))
                     if items.isEmpty {
+                        Headline(meta: "", title: T("tab.pickup"))
                         EmptyHint(symbol: "building.2", title: T("pickup.empty.title"), text: T("pickup.empty.text"))
+                    } else {
+                        Headline(meta: items.count == 1 ? T("pickup.count.one") : T("pickup.count", items.count), title: T("pickup.head"))
                     }
                     ForEach(items) { s in
                         PickupCard(shipment: s) {
-                            Haptics.success()
                             withAnimation { s.record(.delivered) }
                             try? context.save()
                         }
@@ -38,96 +37,58 @@ struct PickupView: View {
                 if let s = shipments.first(where: { $0.uuid == id }) { ShipmentDetailView(shipment: s) }
             }
             .toolbar(.hidden, for: .navigationBar)
+            .modifier(BrightWhileVisible(active: !items.isEmpty))
         }
     }
 }
 
-/// Abholschein mit großem Code (gut lesbar bei Sonne), darunter „Abgeholt“ und Bearbeiten.
+/// Ein Schein mit seinem Knopf. „Abgeholt“ reißt den Abschnitt ab, erst danach wandert die Sendung ins Archiv.
 struct PickupCard: View {
     let shipment: Shipment
     let onPickedUp: () -> Void
-    @State private var showFull = false
+    @State private var torn = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button { showFull = true } label: { PickupTicket(shipment: shipment, large: true) }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("pickup.code") + " " + shipment.pickupCode.map { String($0) }.joined(separator: " "))
-                .accessibilityHint(T("pickup.full.hint"))
-            HStack(spacing: 8) {
-                Button(action: onPickedUp) {
-                    Text(T("pickup.done")).frame(maxWidth: .infinity)
+        VStack(spacing: 12) {
+            PickupSlip(place: shipment.placeLine, code: shipment.pickupCode.isEmpty ? T("ticket.noCode") : shipment.pickupCode,
+                       title: "\(shipment.displayTitle) · \(shipment.carrier.displayName)", stub: shipment.deadlineLine, torn: torn)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(shipment.displayTitle + ", " + shipment.placeLine)
+                .accessibilityValue(T("pickup.code") + " " + shipment.pickupCode.map { String($0) }.joined(separator: " ") + ", " + shipment.deadlineLine)
+                .zIndex(1)
+            Button(T("pickup.done")) {
+                Haptics.success()
+                withAnimation(.easeIn(duration: 0.5)) { torn = true }
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 520_000_000)
+                    onPickedUp()
                 }
-                .buttonStyle(.primary)
-                NavigationLink(value: shipment.uuid) {
-                    Image(systemName: "square.and.pencil").font(.body.weight(.semibold))
-                        .foregroundStyle(Palette.ink)
-                        .frame(width: 52, height: 50)
-                        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.frame, lineWidth: 1))
-                }
-                .accessibilityLabel(T("pickup.edit"))
+            }
+            .buttonStyle(PinkButtonStyle())
+            .disabled(torn)
+            .accessibilityIdentifier("pickedUp")
+            NavigationLink(value: shipment.uuid) {
+                Text(T("pickup.edit")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
             }
         }
-        .padding(.bottom, 8)
-        .fullScreenCover(isPresented: $showFull) {
-            PickupFullscreen(shipment: shipment) {
-                showFull = false
-                onPickedUp()
-            }
-        }
+        .padding(.bottom, 16)
     }
 }
 
-/// Vollbild zum Vorzeigen am Schalter oder an der Packstation: Code riesig, Bildschirm auf volle Helligkeit,
-/// „Abgeholt“ direkt hier (Astra Runde 1, Punkt 4). Helligkeit wird beim Schließen zurückgesetzt.
-struct PickupFullscreen: View {
-    let shipment: Shipment
-    let onPickedUp: () -> Void
-    @Environment(\.dismiss) private var dismiss
-    @State private var previousBrightness: CGFloat?
+extension Shipment {
+    /// Ort einmal genannt: „Packstation 127, Lindenstraße 4“ statt „Packstation · Packstation 127 …“.
+    var placeLine: String {
+        let place = T(pickupPlace.titleKey), address = pickupAddress.trimmingCharacters(in: .whitespaces)
+        if address.isEmpty { return place }
+        return address.localizedCaseInsensitiveContains(place) ? address : place + " · " + address
+    }
 
-    var body: some View {
-        VStack(spacing: 18) {
-            HStack {
-                Spacer()
-                Button(T("action.close")) { dismiss() }
-                    .font(Typo.text(17, .semibold, .body))
-                    .foregroundStyle(Palette.ink)
-            }
-            Spacer()
-            Text(T(shipment.pickupPlace.titleKey)).font(Typo.label).foregroundStyle(Palette.muted)
-            Text(shipment.pickupCode.isEmpty ? T("ticket.noCode") : shipment.pickupCode)
-                .font(.system(size: 84, weight: .heavy, design: .monospaced))
-                .foregroundStyle(Color.black)
-                .lineLimit(1).minimumScaleFactor(0.3)
-                .padding(.vertical, 24).padding(.horizontal, 12)
-                .frame(maxWidth: .infinity)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Color.black, lineWidth: 2))
-                .accessibilityLabel(T("pickup.code") + " " + shipment.pickupCode.map { String($0) }.joined(separator: " "))
-            Text("\(shipment.displayTitle) · \(shipment.carrier.displayName)")
-                .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.muted)
-            if !shipment.pickupAddress.isEmpty {
-                Text(shipment.pickupAddress).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.center)
-            }
-            Spacer()
-            Button {
-                Haptics.success()
-                onPickedUp()
-            } label: {
-                Text(T("pickup.done")).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.primary)
-        }
-        .padding(20)
-        .background(Palette.paper.ignoresSafeArea())
-        .onAppear {
-            previousBrightness = UIScreen.main.brightness
-            UIScreen.main.brightness = 1
-        }
-        .onDisappear {
-            if let b = previousBrightness { UIScreen.main.brightness = b }
-        }
+    /// „Noch 6 Tage · bis Mo., 28. Dez.“
+    var deadlineLine: String {
+        guard let d = pickupDeadline else { return T("slip.noDeadline") }
+        let days = Ledger.daysUntil(d)
+        if days < 0 { return T("pickup.overdue", d.shortDay) }
+        let rest = days == 0 ? T("slip.today") : days == 1 ? T("slip.day") : T("slip.days", days)
+        return rest + " · " + T("ticket.until", d.shortDay)
     }
 }

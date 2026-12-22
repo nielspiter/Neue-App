@@ -31,108 +31,118 @@ struct AddShipmentView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                if scanning {
-                    Section {
-                        LabelScanner { text in take(text) }
-                            .frame(height: 260)
-                            .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                            .listRowInsets(EdgeInsets())
-                    } footer: {
-                        Text(T("add.scan.footer"))
-                    }
-                }
-
-                Section {
-                    HStack {
-                        TextField(T("add.number.placeholder"), text: $number)
-                            .font(Typo.value(19, .body))
-                            .textInputAutocapitalization(.characters)
-                            .autocorrectionDisabled()
-                            .focused($numberFocused)
-                            .onChange(of: number) { _, _ in carrierID = nil }
-                            .accessibilityIdentifier("numberField")
-                        PasteButton(payloadType: String.self) { strings in
-                            if let s = strings.first { take(s) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(T("add.new")).font(Typo.head(32)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    if scanning {
+                        VStack(alignment: .leading, spacing: 8) {
+                            LabelScanner { text in take(text) }
+                                .frame(height: 240)
+                                .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+                            Text(T("add.scan.footer")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
                         }
-                        .labelStyle(.iconOnly)
-                        .buttonBorderShape(.capsule)
                     }
-                    if camera == .denied && DataScannerViewController.isSupported {
-                        Text(T("add.scan.denied")).font(.caption).foregroundStyle(Palette.muted)
-                        Button(T("add.scan.settings")) {
-                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    numberField
+                    if Carriers.normalize(number).isEmpty {
+                        // Genau ein farbiger Knopf: erst Einfügen, mit einer Nummer im Feld dann Speichern.
+                        PasteBar(onText: take).frame(height: 56).accessibilityIdentifier("pasteButton")
+                        if scannerAvailable, !scanning {
+                            Button(T("add.scan")) { scanning = true }
+                                .font(Typo.text(17, .semibold)).foregroundStyle(Palette.accent)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                        } else if camera == .denied && DataScannerViewController.isSupported {
+                            // Kamera vorhanden, aber nicht erlaubt. Ohne Kamera steht hier nichts.
+                            Text(T("add.scan.denied")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                            Button(T("add.scan.settings")) {
+                                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                            }
+                            .font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
                         }
-                    } else if camera == .unknown {
-                        EmptyView()
-                    } else if !scannerAvailable {
-                        Text(T("add.scan.unavailable")).font(.caption).foregroundStyle(Palette.muted)
-                    } else if !scanning {
-                        Button { scanning = true } label: { Label(T("add.scan"), systemImage: "barcode.viewfinder") }
-                    }
-                } header: {
-                    Text(T("add.number"))
-                }
-
-                if !Carriers.normalize(number).isEmpty {
-                    carrierSection
-                    Section(T("add.name")) {
-                        TextField(T("add.name.placeholder"), text: $title)
+                    } else {
+                        carrierSection
+                        TextField(T("add.name"), text: $title)
+                            .font(Typo.text(17))
+                            .padding(.vertical, 12)
+                            .overlay(alignment: .bottom) { Rectangle().fill(Palette.slipEdge).frame(height: 1) }
+                        Button(T("action.save"), action: save)
+                            .buttonStyle(PinkButtonStyle())
+                            .disabled(!canSave)
+                            .accessibilityIdentifier("saveButton")
                     }
                 }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
             }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Palette.paper)
             .task {
+                // Nur für Bildschirmfotos: `-shotNumber` füllt das Feld.
+                if let n = UserDefaults.standard.string(forKey: "shotNumber") { take(n) }
                 // Erst fragen, dann prüfen: Ohne Erlaubnis meldet der Scanner immer „nicht verfügbar“.
                 camera = DataScannerViewController.isSupported ? await CameraAccess.request() : .denied
                 scanning = scannerAvailable && number.isEmpty
             }
-            .navigationTitle(T("add.title"))
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("action.save"), action: save).bold().disabled(!canSave)
-                        .accessibilityIdentifier("saveButton")
-                }
             }
         }
+    }
+
+    private var numberField: some View {
+        TextField(T("add.number"), text: $number)
+            .font(Typo.value(22, .title2))
+            .textInputAutocapitalization(.characters)
+            .autocorrectionDisabled()
+            .submitLabel(.done)
+            .focused($numberFocused)
+            .onChange(of: number) { _, _ in carrierID = nil }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 64)
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(numberFocused ? Palette.accent : Palette.slipEdge, lineWidth: numberFocused ? 2 : 1))
+            .accessibilityIdentifier("numberField")
     }
 
     /// Erkannt: eindeutig mit „Ändern“; mehrdeutig als Auswahl (Freigabetest: nie still falsch).
     @ViewBuilder
     private var carrierSection: some View {
-        Section {
+        VStack(alignment: .leading, spacing: 0) {
             if let c = chosen {
-                HStack(spacing: 12) {
-                    CarrierBadge(carrier: c, size: 34)
-                    Text(carrierID == nil ? T("add.detected", c.displayName) : c.displayName)
-                        .font(Typo.text(14, .heavy, .subheadline))
-                        .foregroundStyle(Palette.good)
-                        .padding(.horizontal, 6).padding(.vertical, 3)
-                        .background(Palette.good.opacity(0.12), in: Capsule())
-                    Spacer()
-                    Menu(T("action.change")) { carrierMenu }
+                HStack(spacing: 10) {
+                    Circle().fill(Palette.hex(c.hue)).frame(width: 10, height: 10)
+                    Text(carrierID == nil ? T("add.detected", c.displayName) : c.displayName).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    Spacer(minLength: 8)
+                    Menu(T("action.change")) { carrierMenu }.font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent)
                 }
+                .frame(minHeight: 52)
             } else {
                 Text(T(candidates.isEmpty ? "add.carrier.unknown" : candidates.count == 1 ? "add.carrier.maybe" : "add.carrier.ambiguous"))
-                    .font(.subheadline).foregroundStyle(Palette.signal)
+                    .font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 6)
                 ForEach(candidates.isEmpty ? Carriers.all : candidates) { c in
                     Button {
                         Haptics.tick()
                         carrierID = c.id
                     } label: {
-                        HStack(spacing: 12) {
-                            CarrierBadge(carrier: c, size: 30)
-                            Text(c.displayName).foregroundStyle(.primary)
+                        HStack(spacing: 10) {
+                            Circle().fill(Palette.hex(c.hue)).frame(width: 10, height: 10)
+                            Text(c.displayName).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                            Spacer(minLength: 0)
                         }
+                        .frame(minHeight: 52)
+                        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
                 if !candidates.isEmpty {
-                    Menu(T("add.carrier.other")) { carrierMenu }
+                    Menu(T("add.carrier.other")) { carrierMenu }.font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent)
+                        .frame(minHeight: 44)
                 }
             }
-        } header: {
-            Text(T("add.carrier"))
         }
     }
 
@@ -143,7 +153,8 @@ struct AddShipmentView: View {
     }
 
     private func take(_ text: String) {
-        guard let found = Carriers.extractNumber(from: text) ?? Carriers.candidates(in: text).first else { return }
+        let found = Carriers.fieldText(from: text)
+        guard !found.isEmpty else { return }
         Haptics.success()
         number = found
         carrierID = nil

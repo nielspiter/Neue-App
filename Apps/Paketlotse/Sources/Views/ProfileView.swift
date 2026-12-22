@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Ich“: Zahlen, Einstellungen (Sprache, Erinnerungen, Aussehen), Datenblatt; Abo, Datenschutz, Hilfe und Rechtliches
-/// kommen aus dem Kern (`CoreSettingsView`).
+/// „Ich“: Zahlen, Einstellungen (Sprache, Erinnerungen, Aussehen), Datenblatt, Abo und Rechtliches (`IchAllgemein`).
+/// Nicht `CoreSettingsView`: Deren Datenschutz-Teil beschreibt eine Foto-Auswertung durch einen KI-Dienst, die es hier nicht gibt.
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -15,60 +15,55 @@ struct ProfileView: View {
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]),
-                             onDeleteAllData: deleteAll) {
-                Section {
-                    HStack {
-                        stat(shipments.filter(\.isOpen).count, T("me.open"))
-                        stat(shipments.filter { !$0.isOpen }.count, T("me.delivered"))
-                        stat(returns.filter { $0.phase != .done }.count, T("me.returns"))
+            ScrollView {
+                VStack(alignment: .leading, spacing: 32) {
+                    Text(T("tab.me")).font(Typo.head(32)).foregroundStyle(Palette.ink).padding(.top, 22)
+                        .accessibilityAddTraits(.isHeader)
+                    IchTeil {
+                        IchZeile(T("me.count.shipments")) { Text("\(shipments.filter(\.isOpen).count)").foregroundStyle(Palette.muted) }
+                        IchZeile(T("me.count.returns")) { Text("\(returns.filter { $0.phase != .done }.count)").foregroundStyle(Palette.muted) }
+                        if !core.purchases.hasAccess { planRow.padding(.top, 14) }
                     }
-                    .padding(.vertical, 6)
-                    if !core.purchases.hasAccess { planRow }
-                } header: {
-                    Text(T("tab.me")).font(.largeTitle.weight(.heavy)).foregroundStyle(.primary).textCase(nil)
-                }
-
-                Section(T("me.settings")) {
-                    Picker(selection: $language) {
-                        Text(T("settings.language.system")).tag("")
-                        ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
-                    } label: {
-                        Label(T("settings.language"), systemImage: "character.bubble")
-                    }
-                    Toggle(isOn: $reminders) {
-                        Label(T("settings.reminders"), systemImage: "bell")
-                    }
-                    .onChange(of: reminders) { _, on in
-                        Task {
-                            if on { _ = await Reminders.requestPermission() }
-                            await ReminderPlanner.refresh(shipments: shipments, returns: returns)
+                    IchTeil(T("me.settings")) {
+                        IchZeile(T("settings.language")) {
+                            Picker(T("settings.language"), selection: $language) {
+                                Text(T("settings.language.system")).tag("")
+                                ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
+                            }
+                            .labelsHidden()
                         }
-                    }
-                    if reminders {
-                        ForEach(ReminderPlanner.Kind.allCases) { kind in
-                            ReminderKindToggle(kind: kind) {
-                                Task { await ReminderPlanner.refresh(shipments: shipments, returns: returns) }
+                        IchZeile(T("settings.appearance")) {
+                            Picker(T("settings.appearance"), selection: $appearance) {
+                                Text(T("settings.appearance.system")).tag(0)
+                                Text(T("settings.appearance.light")).tag(1)
+                                Text(T("settings.appearance.dark")).tag(2)
+                            }
+                            .labelsHidden()
+                        }
+                        IchZeile(T("settings.reminders")) { Toggle(T("settings.reminders"), isOn: $reminders).labelsHidden() }
+                            .onChange(of: reminders) { _, on in
+                                Task {
+                                    if on { _ = await Reminders.requestPermission() }
+                                    await ReminderPlanner.refresh(shipments: shipments, returns: returns)
+                                }
+                            }
+                        if reminders {
+                            ForEach(ReminderPlanner.Kind.allCases) { kind in
+                                ReminderKindToggle(kind: kind) {
+                                    Task { await ReminderPlanner.refresh(shipments: shipments, returns: returns) }
+                                }
                             }
                         }
                     }
-                    Picker(selection: $appearance) {
-                        Text(T("settings.appearance.system")).tag(0)
-                        Text(T("settings.appearance.light")).tag(1)
-                        Text(T("settings.appearance.dark")).tag(2)
-                    } label: {
-                        Label(T("settings.appearance"), systemImage: "moon")
+                    IchTeil {
+                        NavigationLink { DataSheetView() } label: { IchPfeilZeile(titel: T("me.datasheet")) }.buttonStyle(.plain)
                     }
+                    IchAllgemein(datenschutz: T("me.datasheet.footer") + " " + T("sheet.out.1"), onAllesLoeschen: deleteAll)
                 }
-
-                Section {
-                    NavigationLink { DataSheetView() } label: {
-                        Label(T("me.datasheet"), systemImage: "list.bullet.rectangle")
-                    }
-                } footer: {
-                    Text(T("me.datasheet.footer"))
-                }
+                .padding(.horizontal, 16).padding(.bottom, 24)
             }
+            .tint(Palette.accent)
+            .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
         }
     }
@@ -83,21 +78,9 @@ struct ProfileView: View {
                 .tint(open >= Ledger.freeOpenShipments ? Palette.signal : Palette.accent)
             Text(T(open >= Ledger.freeOpenShipments ? "me.plan.full" : "me.plan.free"))
                 .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
-            Button(T("me.plan.see")) { core.isPaywallPresented = true }
-                .font(Typo.text(15, .semibold, .subheadline))
-                .foregroundStyle(Palette.accent)
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .contain)
-    }
-
-    private func stat(_ n: Int, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text("\(n)").font(.system(size: 28, weight: .heavy)).foregroundStyle(Palette.accent)
-            Text(label).font(.caption).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
     }
 
     private func deleteAll() {
@@ -108,7 +91,7 @@ struct ProfileView: View {
     }
 }
 
-/// Einzelner Schalter je Erinnerungsart, eingerückt unter „Erinnerungen“.
+/// Einzelner Schalter je Erinnerungsart, unter „Erinnerungen“.
 struct ReminderKindToggle: View {
     let kind: ReminderPlanner.Kind
     let onChange: () -> Void
@@ -121,9 +104,7 @@ struct ReminderKindToggle: View {
     }
 
     var body: some View {
-        Toggle(T(kind.titleKey), isOn: $on)
-            .font(Typo.text(15, .regular, .subheadline))
-            .padding(.leading, 28)
+        IchZeile(T(kind.titleKey)) { Toggle(T(kind.titleKey), isOn: $on).labelsHidden() }
             .onChange(of: on) { _, _ in onChange() }
     }
 }
@@ -139,7 +120,6 @@ struct DataSheetView: View {
             }
             Section(T("sheet.out.title")) {
                 row("safari", T("sheet.out.1"))
-                row("arrow.triangle.2.circlepath", T("sheet.out.2"))
             }
             Section(T("sheet.never.title")) {
                 row("person.crop.circle.badge.xmark", T("sheet.never.1"))

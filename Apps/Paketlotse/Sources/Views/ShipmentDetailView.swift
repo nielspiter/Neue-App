@@ -35,7 +35,7 @@ struct ShipmentDetailView: View {
                         Label(T("detail.open", shipment.carrier.displayName), systemImage: "safari")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.primary)
+                    .buttonStyle(PinkButtonStyle())
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 }
                 if shipment.isOpen {
@@ -201,7 +201,8 @@ struct ShipmentDetailView: View {
         } header: {
             Text(T("tab.pickup"))
         } footer: {
-            Text(T("pickup.footer"))
+            Text(shipment.pickupDeadline.map { ReminderPlanner.pickupDate($0) == nil } ?? false
+                 ? T("remind.tooLate") : T("pickup.footer"))
         }
     }
 }

@@ -19,7 +19,7 @@ enum AppRecipe {
         surface: .outlined,
         buttonShape: .capsule,
         buttonFill: .solid,
-        backdrop: .grouped,
+        backdrop: .plain,
         headingWeight: .heavy,
         layout: LayoutVariants(
             shell: .floating,
@@ -68,30 +68,14 @@ enum AppRecipe {
         freeNote: T("paywall.free", Ledger.freeOpenShipments)
     ) }
 
-    /// Kurz: Begrüßung und eine Frage, dann geht es direkt zum Hinzufügen (Einstieg `straightToScan`).
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "shippingbox", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "focus", title: T("q.focus.title"),
-                kind: .choice([
-                    OnboardingOption("incoming", title: T("q.focus.incoming"), systemImage: "shippingbox"),
-                    OnboardingOption("pickup", title: T("q.focus.pickup"), systemImage: "building.2"),
-                    OnboardingOption("returns", title: T("q.focus.returns"), systemImage: "arrow.uturn.backward"),
-                    OnboardingOption("all", title: T("q.focus.all"), systemImage: "square.grid.2x2")
-                ])
-            )
-        ]
-    }
+    /// Keine Fragen: Nach der Begrüßung geht es direkt zum Hinzufügen.
+    static let fragen: [OnboardingQuestion] = []
 }
 
 /// Grundstil „Leicht“ nach koordination/DESIGN_STANDARD.md (Inhaber 14.12.2026 23:25): Weiß, feine Flächen und Linien,
 /// Systemschrift, EINE Akzentfarbe „Pakuno-Pink“ (#C41E6E, Stilregister). Alle Farben nur hier.
 enum Palette {
-    static let accent = dynamic(0xC41E6E, 0xFF5FA2)
+    static let accent = dynamic(0xC21F6E, 0xFF5FA2)
     static let accent2 = dynamic(0x111318, 0xF2F3F5)
     static let onAccent = dynamic(0xFFFFFF, 0x1A0610)
     static let ink = dynamic(0x111318, 0xF2F3F5)
@@ -99,11 +83,15 @@ enum Palette {
     static let signal = dynamic(0x111318, 0xF2F3F5)
     static let good = dynamic(0x15803D, 0x4ADE80)
     static let bad = dynamic(0xB91C1C, 0xF87171)
-    static let muted = dynamic(0x6B7280, 0x9CA3AF)
+    static let muted = dynamic(0x4B5563, 0x9CA3AF)
     static let line = dynamic(0xECEDF0, 0x26272E)
     /// Feine Umrandung von Flächen (statt dicker dunkler Rahmen).
     static let frame = dynamic(0xECEDF0, 0x2A2B33)
     static let tint = dynamic(0xFCE7F1, 0x3A1628)
+    /// Rand und Lochreihe des Abholscheins.
+    static let slipEdge = dynamic(0xD9DEE5, 0x3A3D47)
+    /// Pakete an späteren Tagen im Wochenstreifen.
+    static let later = dynamic(0xF3A9CB, 0x8A3A60)
     static let paper = dynamic(0xFFFFFF, 0x0B0B0F)
     static let card = dynamic(0xF6F7F9, 0x16171C)
     static let radius: CGFloat = 20

@@ -1,12 +1,25 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Sprache über -app.language.
-1-begruessung -shotStage 0
+# Pakuno: Name und Startargumente (scripts/screenshots.sh). Sprache über -app.language.
+1-willkommen -shotStage 0
 2-sendungen -shotStage 2 -seedDemo YES -startTab shipments
+2b-leer -shotStage 2 -startTab shipments
+2c-sendung -shotStage 2 -seedDemo YES -startTab shipments -shotDetail today
+2d-abholung-bearbeiten -shotStage 2 -seedDemo YES -startTab shipments -shotDetail pickup
 3-abholen -shotStage 2 -seedDemo YES -startTab pickup
-4-ruecksendungen -shotStage 2 -seedDemo YES -startTab returns
-5-ich -shotStage 2 -seedDemo YES -startTab me
-6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-8-en-sendungen -shotStage 2 -seedDemo YES -startTab shipments -app.language en
-9-en-ruecksendungen -shotStage 2 -seedDemo YES -startTab returns -app.language en
-10-hinzufuegen -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES
+4-retouren -shotStage 2 -seedDemo YES -startTab returns
+4b-neue-retoure -shotStage 2 -seedDemo YES -startTab returns -shotReturn YES
+5-hinzufuegen -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES
+5b-nummer-erkannt -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES -shotNumber 1Z999AA10123456784
+5c-nummer-mehrdeutig -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES -shotNumber 01234567890123
+5d-plus -shotStage 2 -seedDemo YES -startTab shipments -shotPlus YES
+6-ich -shotStage 2 -seedDemo YES -startTab me
+7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+9-sendungen-en -shotStage 2 -seedDemo YES -startTab shipments -app.language en
+9-retouren-pl -shotStage 2 -seedDemo YES -startTab returns -app.language pl
+9-abholen-pl -shotStage 2 -seedDemo YES -startTab pickup -app.language pl
+10-sendungen-groesste-schrift -shotStage 2 -seedDemo YES -startTab shipments -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-abholen-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-retouren-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-7-sendungen-dunkel -shotStage 2 -seedDemo YES -startTab shipments
+8-sendungen-dunkel -shotStage 2 -seedDemo YES -startTab shipments
+8-abholen-dunkel -shotStage 2 -seedDemo YES -startTab pickup
+light

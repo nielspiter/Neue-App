@@ -64,10 +64,9 @@ struct Headline: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(meta).font(Typo.label).foregroundStyle(Palette.muted)
+            if !meta.isEmpty { Text(meta).font(Typo.text(15)).foregroundStyle(Palette.muted) }
             Text(title).font(Typo.head(32)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 22)
@@ -77,120 +76,95 @@ struct Headline: View {
     }
 }
 
-/// Wochen-Ankunftsband (Markenzeichen 1): sieben Tagesspalten, jedes erwartete Paket als kleines Etikett an seinem Tag.
-/// Bei großer Schrift oder vielen Paketen zeigt eine Spalte nur noch die Zahl.
+/// Wochenstreifen: sieben Tage mit Datum, je erwarteter Sendung ein kleiner Würfel. Tippen springt zur Zeile.
 struct ArrivalBand: View {
     let shipments: [Shipment]
     var calendar: Calendar = .current
     var now: Date = .now
-    @Environment(\.dynamicTypeSize) private var typeSize
+    let onTap: (Shipment) -> Void
 
     private var days: [Date] {
         let start = calendar.startOfDay(for: now)
         return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
     }
 
-    private func items(on day: Date) -> [Shipment] {
-        shipments.filter { s in
-            guard let e = s.expectedDate else { return false }
-            return calendar.isDate(e, inSameDayAs: day)
-        }
+    static func items(_ shipments: [Shipment], on day: Date, calendar: Calendar = .current) -> [Shipment] {
+        shipments.filter { s in s.expectedDate.map { calendar.isDate($0, inSameDayAs: day) } ?? false }
     }
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
             ForEach(Array(days.enumerated()), id: \.offset) { i, day in
-                column(day, today: i == 0)
-                if i < 6 { Rectangle().fill(Palette.line).frame(width: 1) }
+                let list = Self.items(shipments, on: day, calendar: calendar)
+                Button { if let first = list.first { onTap(first) } } label: { column(day, today: i == 0, count: list.count) }
+                    .buttonStyle(.plain)
+                    .disabled(list.isEmpty)
+                    .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)))
+                    .accessibilityValue("\(list.count)")
             }
         }
-        .frame(minHeight: 104)
-        .background(Palette.paper)
-        .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.frame, lineWidth: 1))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(T("band.a11y", shipments.filter { $0.expectedDate != nil }.count))
+        .frame(minHeight: 64)
+        // Sieben Spalten: größer als das passt kein Datum mehr hinein, die Liste darunter wächst voll mit.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
-    private func column(_ day: Date, today: Bool) -> some View {
-        let list = items(on: day)
-        let compact = typeSize.isAccessibilitySize || list.count > 3
-        return VStack(spacing: 4) {
-            Text(day.formatted(.dateTime.weekday(.abbreviated)))
-                .font(Typo.text(12, .semibold, .caption))
-                .foregroundStyle(today ? Palette.accent : Palette.muted)
-                .lineLimit(1).minimumScaleFactor(0.6)
-            if compact {
-                if !list.isEmpty {
-                    Text("\(list.count)").font(Typo.value(20)).foregroundStyle(today ? Palette.onAccent : Palette.accent)
-                }
-            } else {
-                ForEach(list) { s in
-                    Text(s.displayTitle)
-                        .font(Typo.text(12, .semibold, .caption))
-                        .lineLimit(1).truncationMode(.tail)
-                        .padding(.horizontal, 3).padding(.vertical, 4)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .foregroundStyle(today ? Palette.onAccent : Palette.ink)
-                        .background(today ? Palette.accent : Palette.tint, in: RoundedRectangle(cornerRadius: 5))
+    private func column(_ day: Date, today: Bool, count: Int) -> some View {
+        VStack(spacing: 3) {
+            Text(day.formatted(.dateTime.weekday(.short).locale(AppLang.locale)))
+                .font(Typo.text(13, .regular, .caption)).foregroundStyle(today ? Palette.accent : Palette.muted)
+            Text(day.formatted(.dateTime.day().locale(AppLang.locale)).filter(\.isNumber))
+                .font(Typo.value(17, .headline)).foregroundStyle(today ? Palette.accent : Palette.ink)
+            HStack(spacing: 3) {
+                ForEach(0..<min(count, 3), id: \.self) { _ in
+                    RoundedRectangle(cornerRadius: 3, style: .continuous).fill(today ? Palette.accent : Palette.later).frame(width: 12, height: 12)
                 }
             }
-            Spacer(minLength: 0)
+            .frame(height: 12)
         }
-        .padding(.vertical, 6).padding(.horizontal, 3)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(today ? Palette.tint : Color.clear)
+        .lineLimit(1)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
     }
 }
 
-/// Abholschein (Markenzeichen 2): großer Code links, abtrennbarer Abschnitt rechts mit den Tagen bis zur Frist.
+/// Abholschein (Markenzeichen 2): auf dem Start klein, mit Code, Lochkante und Frist.
 struct PickupTicket: View {
     let shipment: Shipment
-    var large = false
-
-    private var daysLeft: Int? { shipment.pickupDeadline.map { Ledger.daysUntil($0) } }
 
     var body: some View {
-        HStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(placeLine).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(2)
+                Text(shipment.placeLine).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(shipment.pickupCode.isEmpty ? T("ticket.noCode") : shipment.pickupCode)
-                    .font(Typo.value(large ? 36 : 30)).foregroundStyle(Palette.ink)
+                    .font(Typo.value(34, .largeTitle)).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.5)
-                    .textSelection(.enabled)
                 Text("\(shipment.displayTitle) · \(shipment.carrier.displayName)")
-                    .font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.muted).lineLimit(1)
+                    .font(Typo.text(15)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(12)
+            .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            Rectangle().fill(Color.clear).frame(width: 1)
-                .overlay(Rectangle().stroke(Palette.frame, lineWidth: 1))
-            VStack(spacing: 2) {
-                if let d = daysLeft {
-                    Text("\(max(d, 0))").font(Typo.value(30)).foregroundStyle(d <= 3 ? Palette.signal : Palette.ink)
-                    Text(T("ticket.daysLeft")).font(Typo.text(11.5, .semibold, .caption))
-                        .foregroundStyle(d <= 3 ? Palette.signal : Palette.ink)
-                        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
-                    if let date = shipment.pickupDeadline {
-                        Text(T("ticket.until", date.shortDay)).font(Typo.text(12.5, .medium, .caption))
-                            .foregroundStyle(Palette.muted)
-                            .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+            .background(Palette.paper, in: SlipPart(side: .top, corner: 20, notch: 8))
+            .overlay(SlipPart(side: .top, corner: 20, notch: 8, closed: false).stroke(Palette.slipEdge, lineWidth: 1))
+            Text(shipment.deadlineLine).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 14).padding(.vertical, 11)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.paper, in: SlipPart(side: .stub, corner: 20, notch: 8))
+                .overlay(SlipPart(side: .stub, corner: 20, notch: 8, closed: false).stroke(Palette.slipEdge, lineWidth: 1))
+                .overlay(alignment: .top) {
+                    GeometryReader { geo in
+                        Path { p in
+                            p.move(to: CGPoint(x: 14, y: 0))
+                            p.addLine(to: CGPoint(x: geo.size.width - 12, y: 0))
+                        }
+                        .stroke(Palette.slipEdge, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.01, 7]))
                     }
-                } else {
-                    Text("–").font(Typo.value(30)).foregroundStyle(Palette.muted)
+                    .frame(height: 1)
                 }
-            }
-            .frame(width: 88)
-            .padding(.vertical, 10)
         }
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.frame, lineWidth: 1))
         .accessibilityElement(children: .combine)
-    }
-
-    private var placeLine: String {
-        let place = T(shipment.pickupPlace.titleKey)
-        return shipment.pickupAddress.isEmpty ? place : "\(place) · \(shipment.pickupAddress)"
     }
 }
 

@@ -30,25 +30,18 @@
 
 "carrier.other" = "Weltweit (17TRACK)";
 
-"summary.none" = "Nichts unterwegs";
-"summary.line" = "%d offen · %d heute · %d abholen";
 "group.today" = "Heute erwartet";
 "group.pickup" = "Abholen";
 "group.problem" = "Problem";
 "group.onTheWay" = "Unterwegs";
 "group.delivered" = "Zugestellt";
-"list.expected" = "erwartet %@";
-"list.pickupBy" = "abholen bis %@";
 "empty.title" = "Noch keine Sendung";
 "empty.text" = "Scanne das Etikett oder füge die Nummer aus der Versandmail ein. Den Paketdienst erkennt die App selbst.";
 
 "add.title" = "Sendung hinzufügen";
 "add.scan" = "Etikett scannen";
 "add.scan.footer" = "Tippe auf die Sendungsnummer oder den Strichcode. Das Kamerabild wird nicht gespeichert.";
-"add.scan.unavailable" = "Scannen geht auf diesem Gerät nicht. Füge die Nummer ein oder tippe sie ab.";
 "add.number" = "Sendungsnummer";
-"add.number.placeholder" = "Nummer eingeben oder einfügen";
-"add.carrier" = "Paketdienst";
 "add.detected" = "%@ erkannt";
 "add.carrier.ambiguous" = "Diese Nummer passt zu mehreren Diensten. Welcher ist es?";
 "add.carrier.unknown" = "Dienst nicht erkannt. Bitte auswählen:";
@@ -70,17 +63,14 @@
 "pickup.place" = "Ort";
 "pickup.address" = "Adresse oder Name des Orts";
 "pickup.deadline" = "Abholen bis";
-"pickup.footer" = "Einen Tag vor der Frist erinnert dich die App. Packstationen, die nur die DHL-App akzeptieren, öffnen sich mit diesem Code nicht.";
+"pickup.footer" = "Vor Ende der Frist erinnert dich die App. Packstationen, die nur die DHL-App akzeptieren, öffnen sich mit diesem Code nicht.";
 "pickup.count" = "%d Sendungen warten auf dich";
 "pickup.empty.title" = "Nichts abzuholen";
 "pickup.empty.text" = "Liegt ein Paket in der Packstation oder Filiale, setze den Stand auf „Liegt zur Abholung“ und trage den Code ein.";
 "pickup.edit" = "Abholung bearbeiten";
-"pickup.until" = "bis %@ · noch %d Tage";
 "pickup.overdue" = "Frist abgelaufen (%@)";
 "pickup.done" = "Abgeholt";
 
-"returns.openSum" = "Noch offen";
-"returns.openSum.detail" = "aus %d Rücksendungen";
 "returns.open" = "Offen";
 "returns.done" = "Erstattet";
 "returns.add" = "Rücksendung anlegen";
@@ -89,7 +79,6 @@
 "returns.empty.text" = "Trage ein, was zurückgeht. Die App erinnert dich an die Frist und daran, ob das Geld angekommen ist.";
 "returns.step.by" = "Zurück bis";
 "returns.step.sent" = "Abgeschickt";
-"returns.step.refund" = "Geld da";
 "returns.field.title" = "Was geht zurück?";
 "returns.field.shop" = "Shop";
 "returns.field.amount" = "Betrag in Euro";
@@ -105,9 +94,6 @@
 "remind.return" = "Rücksendefrist endet am %@.";
 "remind.refund" = "Sind %@ zurück auf deinem Konto? Jetzt prüfen.";
 
-"me.open" = "offen";
-"me.delivered" = "zugestellt";
-"me.returns" = "Rücksendungen";
 "me.settings" = "Einstellungen";
 "me.datasheet" = "Datenschutz";
 "me.datasheet.footer" = "Kein Konto, keine Werbung. Deine Sendungen werden nur in dieser App auf diesem iPhone gespeichert.";
@@ -125,7 +111,6 @@
 "sheet.local.3" = "Erinnerungen plant das iPhone selbst, ohne Server.";
 "sheet.out.title" = "Geht nur auf dein Tippen hinaus";
 "sheet.out.1" = "„Bei … ansehen“ öffnet die Seite des Paketdienstes mit der Sendungsnummer.";
-"sheet.out.2" = "Automatische Abfrage (kommt später, abschaltbar): nur Sendungsnummer und Paketdienst, nichts wird dort gespeichert.";
 "sheet.never.title" = "Gibt es nicht";
 "sheet.never.1" = "Kein Konto, keine Anmeldung.";
 "sheet.never.2" = "Keine Werbung, keine Weitergabe an Werbefirmen.";
@@ -139,16 +124,7 @@
 "paywall.b.noads" = "Keine Werbung, kein Konto";
 "paywall.free" = "Ohne Plus bleiben bis zu %d offene Sendungen gratis, mit allen Grundfunktionen.";
 
-"q.welcome.title" = "Alle Pakete an einem Ort";
-"q.welcome.sub" = "Pakuno zeigt, was heute kommt, was du abholen musst und wo noch Geld aus einer Rücksendung aussteht.";
-"q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS und mehr: der Dienst wird erkannt";
-"q.welcome.b2" = "Abholcode groß zum Vorzeigen";
-"q.welcome.b3" = "Bis zu 5 aktive Pakete gratis, ohne Konto, ohne Werbung";
-"q.focus.title" = "Was ist dir am wichtigsten?";
-"q.focus.incoming" = "Wissen, wann es kommt";
-"q.focus.pickup" = "Abholen nicht vergessen";
-"q.focus.returns" = "Geld aus Rücksendungen";
-"q.focus.all" = "Alles davon";
+"q.welcome.title" = "Der Abholcode, groß genug zum Vorzeigen.";
 "q.finish" = "Erste Sendung hinzufügen";
 
 "demo.shoes" = "Laufschuhe";
@@ -161,16 +137,10 @@
 "demo.shirt" = "Hemd";
 
 /* Entwurf Runde 2 (Briefmarke) */
-"band.a11y" = "Ankunftsband: %d Pakete in den nächsten 7 Tagen";
 "ticket.noCode" = "Code fehlt";
-"ticket.daysLeft" = "Tage Frist";
-"ruler.left" = "noch %d Tage";
-"ruler.total" = "Frist %d Tage";
 "row.pickup" = "Abh.";
 "head.none" = "Nichts unterwegs.";
-"head.onTheWay" = "%d unterwegs, heute nichts.";
-"head.counts" = "Heute %d, abholen %d.";
-"pickup.head" = "Zeigen, scannen, mitnehmen.";
+"pickup.head" = "Abholen";
 "detail.number" = "Sendungsnummer";
 "route.added" = "Eingetragen";
 "route.transit" = "Unterwegs";
@@ -178,16 +148,11 @@
 "route.out" = "Im Wagen";
 "route.done" = "Da";
 "ticket.until" = "bis %@";
-"pickup.full.hint" = "Antippen zeigt den Code im Vollbild.";
-"action.close" = "Schließen";
-"returns.sum.toSend" = "noch zurückzuschicken";
-"returns.sum.refund" = "Erstattung ausstehend";
 "returns.next.send" = "Bis %@ abschicken";
 "returns.next.sendLate" = "Frist verpasst (%@) – beim Shop nachfragen";
 "returns.next.refund" = "Erstattung bis %@ prüfen";
 "returns.next.refundLate" = "Erstattung überfällig – beim Shop nachfragen";
 "returns.next.setDeadline" = "Rücksendefrist eintragen";
-"band.title" = "Diese Woche";
 "plus.title" = "Was kommt dazu?";
 "plus.shipment" = "Paket hinzufügen";
 "plus.shipment.sub" = "Etikett scannen oder Nummer einfügen";
@@ -203,7 +168,6 @@
 "me.plan.count" = "%d von %d aktiven Sendungen (gratis)";
 "me.plan.free" = "Ein Platz wird frei, sobald eine Sendung zugestellt oder gelöscht ist.";
 "me.plan.full" = "Alle Plätze belegt. Ein Platz wird frei, sobald eine Sendung zugestellt ist – oder mit Plus unbegrenzt.";
-"me.plan.see" = "Plus ansehen";
 "settings.remind.expected" = "Liefertag";
 "settings.remind.pickup" = "Abholfrist (Vortag)";
 "settings.remind.returnBy" = "Rücksendefrist (2 Tage vorher)";
@@ -212,3 +176,81 @@
 "add.carrier.maybe" = "Könnte dieser Dienst sein. Bitte bestätigen:";
 "add.scan.denied" = "Die Kamera ist für Pakuno nicht erlaubt. Schalte sie in den Einstellungen ein oder füge die Nummer ein.";
 "add.scan.settings" = "Einstellungen öffnen";
+
+/* Eigene Bezahlseite und Einstieg */
+"pay.cta.trial" = "%d Tage kostenlos testen";
+"pay.cta.start" = "Jetzt starten";
+"pay.year" = "Jährlich";
+"pay.month" = "Monatlich";
+"pay.per" = "pro %@";
+"pay.cheaper" = "Günstiger pro Monat";
+"pay.trial.note" = "%d Tage gratis testen";
+"pay.period.year" = "Jahr";
+"pay.period.month" = "Monat";
+"pay.fine.trial" = "%1$d Tage gratis. Erste Abbuchung am %2$@: %3$@ pro %4$@. Verlängert sich automatisch. Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.";
+"pay.fine.plain" = "%1$@ pro %2$@. Verlängert sich automatisch, jederzeit in den Einstellungen kündbar.";
+"pay.reminder" = "Wir erinnern dich an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
+"pay.reminder.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor der Gratis-Test endet.";
+"pay.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.";
+"pay.retry" = "Nochmal versuchen";
+"pay.dev" = "Testzugang freischalten (nur TestFlight)";
+"pay.sample" = "Beispielpreise, nur für Bildschirmfotos.";
+"pay.pending.title" = "Kauf wartet auf Freigabe";
+"pay.pending.message" = "Sobald der Kauf freigegeben ist, wird Plus automatisch aktiv.";
+"pay.error.title" = "Kauf nicht abgeschlossen";
+"pay.restore.none.title" = "Kein aktives Abo gefunden";
+"pay.restore.none.message" = "Mit dieser Apple-ID gibt es gerade kein aktives Abo für diese App.";
+"pay.notification" = "Dein Gratis-Test endet morgen. Wenn du weitermachen willst, musst du nichts tun.";
+"pay.close" = "Schließen";
+"pay.back" = "Zurück";
+"pay.col.free" = "Gratis";
+"pay.restore" = "Wiederherstellen";
+"pay.terms" = "Bedingungen";
+"pay.privacy" = "Datenschutz";
+"pay.line.trial" = "Erste Abbuchung %1$@: %2$@ pro %3$@";
+"pay.line" = "%1$@ pro %2$@, jederzeit kündbar";
+"onb.price.trial" = "Kostenlos nutzbar. Plus ist freiwillig: %1$d Tage gratis, danach %2$@ pro %3$@.";
+"onb.price" = "Kostenlos nutzbar. Plus ist freiwillig: %1$@ pro %2$@.";
+"onb.price.none" = "Kostenlos nutzbar. Plus ist freiwillig.";
+"ich.sub" = "Abo";
+"ich.plusActive" = "Plus ist aktiv";
+"ich.manage" = "Abo verwalten oder kündigen";
+"ich.restore" = "Käufe wiederherstellen";
+"ich.privacy" = "Datenschutz";
+"ich.policy" = "Datenschutz";
+"ich.terms" = "Nutzungsbedingungen";
+"ich.support" = "Hilfe und Kontakt";
+"ich.delete" = "Alle Daten löschen";
+"ich.delete.title" = "Wirklich alles löschen?";
+"ich.delete.confirm" = "Alles löschen";
+"ich.version" = "Version %@";
+"ich.consent.withdraw" = "Zustimmung zur Auswertung durch %@ zurücknehmen";
+"ich.consent.privacy" = "Datenschutz von %@";
+"ich.plus" = "Plus ansehen";
+"ich.delete.message" = "Alle Daten und Einstellungen dieser App werden von diesem iPhone gelöscht. Ein Abo bleibt bestehen.";
+"add.new" = "Neue Sendung";
+"head.today.one" = "Heute kommt: %@";
+"head.today.many" = "Heute kommen %d Pakete.";
+"head.nothingToday" = "Heute kommt nichts.";
+"head.way.one" = "1 Paket ist noch offen.";
+"head.way.many" = "%d Pakete sind noch offen.";
+"head.pickup.title" = "Heute etwas abholen?";
+"head.pickup.one" = "Abholen: %@";
+"head.pickup.many" = "%d Pakete warten auf dich.";
+"head.pickup.today" = "Abholen: %@, nur noch heute";
+"head.pickup.day" = "Abholen: %@, noch 1 Tag";
+"head.pickup.days" = "Abholen: %1$@, noch %2$d Tage";
+"pickup.count.one" = "1 Sendung wartet auf dich";
+"slip.days" = "Noch %d Tage";
+"slip.day" = "Noch 1 Tag";
+"slip.today" = "Nur noch heute";
+"slip.noDeadline" = "Keine Frist eingetragen";
+"returns.sum.pending" = "%@ kommen noch";
+"returns.sum.send" = "%@ noch zurückschicken";
+"returns.done.on" = "Geld da am %@";
+"returns.next.waiting" = "Wartet auf die Erstattung";
+"remind.pickup.today" = "Heute ist der letzte Abholtag (%@).";
+"remind.tooLate" = "Für eine Erinnerung vor dieser Frist ist es zu spät.";
+"me.count.shipments" = "Offene Sendungen";
+"me.count.returns" = "Offene Rücksendungen";
+"q.welcome.line" = "Dazu alle Pakete und Retouren in einer Liste. Bis zu 5 offene Sendungen gratis, ohne Konto.";

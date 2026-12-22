@@ -30,25 +30,18 @@
 
 "carrier.other" = "Wereldwijd (17TRACK)";
 
-"summary.none" = "Niets onderweg";
-"summary.line" = "%d open · %d vandaag · %d op te halen";
 "group.today" = "Vandaag verwacht";
 "group.pickup" = "Ophalen";
 "group.problem" = "Probleem";
 "group.onTheWay" = "Onderweg";
 "group.delivered" = "Bezorgd";
-"list.expected" = "verwacht %@";
-"list.pickupBy" = "ophalen tot %@";
 "empty.title" = "Nog geen zendingen";
 "empty.text" = "Scan het etiket of plak het nummer uit de verzendmail. De app herkent de vervoerder zelf.";
 
 "add.title" = "Zending toevoegen";
 "add.scan" = "Etiket scannen";
 "add.scan.footer" = "Tik op het trackingnummer of de barcode. Het camerabeeld wordt niet bewaard.";
-"add.scan.unavailable" = "Scannen kan niet op dit apparaat. Plak het nummer of typ het over.";
 "add.number" = "Trackingnummer";
-"add.number.placeholder" = "Nummer invoeren of plakken";
-"add.carrier" = "Vervoerder";
 "add.detected" = "%@ herkend";
 "add.carrier.ambiguous" = "Dit nummer past bij meerdere vervoerders. Welke is het?";
 "add.carrier.unknown" = "Vervoerder niet herkend. Kies er een:";
@@ -70,17 +63,14 @@
 "pickup.place" = "Plek";
 "pickup.address" = "Adres of naam van de plek";
 "pickup.deadline" = "Ophalen tot";
-"pickup.footer" = "De app herinnert je een dag voor de uiterste datum. Packstations die alleen de DHL-app accepteren, openen niet met deze code.";
+"pickup.footer" = "De app herinnert je voordat de termijn afloopt. Kluizen die alleen de DHL-app accepteren, gaan niet open met deze code.";
 "pickup.count" = "%d zendingen wachten op je";
 "pickup.empty.title" = "Niets op te halen";
 "pickup.empty.text" = "Ligt er een pakket in een Packstation of op het postkantoor, zet de status dan op “Klaar om op te halen” en vul de code in.";
 "pickup.edit" = "Ophaling bewerken";
-"pickup.until" = "tot %@ · nog %d dagen";
 "pickup.overdue" = "Uiterste datum verstreken (%@)";
 "pickup.done" = "Opgehaald";
 
-"returns.openSum" = "Nog open";
-"returns.openSum.detail" = "uit %d retouren";
 "returns.open" = "Open";
 "returns.done" = "Terugbetaald";
 "returns.add" = "Retour toevoegen";
@@ -89,7 +79,6 @@
 "returns.empty.text" = "Vul in wat terug gaat. De app herinnert je aan de uiterste datum en of het geld is aangekomen.";
 "returns.step.by" = "Terug vóór";
 "returns.step.sent" = "Verstuurd";
-"returns.step.refund" = "Geld binnen";
 "returns.field.title" = "Wat gaat er terug?";
 "returns.field.shop" = "Webshop";
 "returns.field.amount" = "Bedrag in euro";
@@ -105,9 +94,6 @@
 "remind.return" = "De retourtermijn eindigt op %@.";
 "remind.refund" = "Is %@ terug op je rekening? Controleer het nu.";
 
-"me.open" = "open";
-"me.delivered" = "bezorgd";
-"me.returns" = "Retouren";
 "me.settings" = "Instellingen";
 "me.datasheet" = "Privacy";
 "me.datasheet.footer" = "Geen account, geen reclame. Je zendingen worden alleen in deze app op deze iPhone bewaard.";
@@ -125,7 +111,6 @@
 "sheet.local.3" = "De iPhone plant herinneringen zelf in, zonder server.";
 "sheet.out.title" = "Gaat alleen weg als je tikt";
 "sheet.out.1" = "„Bekijk bij …” opent de pagina van de vervoerder met het trackingnummer.";
-"sheet.out.2" = "Automatische opvraag (komt later, uit te schakelen): alleen trackingnummer en vervoerder, daar wordt niets bewaard.";
 "sheet.never.title" = "Bestaat niet";
 "sheet.never.1" = "Geen account, geen inlog.";
 "sheet.never.2" = "Geen reclame, geen doorgave aan reclamebedrijven.";
@@ -139,16 +124,7 @@
 "paywall.b.noads" = "Geen reclame, geen account";
 "paywall.free" = "Zonder Plus blijven tot %d open zendingen gratis, met alle basisfuncties.";
 
-"q.welcome.title" = "Alle pakketten op één plek";
-"q.welcome.sub" = "Pakuno laat zien wat er vandaag komt, wat je moet ophalen en waar nog geld van een retour openstaat.";
-"q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS en meer: de vervoerder wordt herkend";
-"q.welcome.b2" = "Afhaalcode groot om te laten zien";
-"q.welcome.b3" = "Tot 5 actieve pakketten gratis, geen account, geen reclame";
-"q.focus.title" = "Wat vind je het belangrijkst?";
-"q.focus.incoming" = "Weten wanneer het komt";
-"q.focus.pickup" = "Ophalen niet vergeten";
-"q.focus.returns" = "Geld van retouren";
-"q.focus.all" = "Alles hiervan";
+"q.welcome.title" = "Je ophaalcode, groot genoeg om te laten zien.";
 "q.finish" = "Eerste zending toevoegen";
 
 "demo.shoes" = "Hardloopschoenen";
@@ -161,16 +137,10 @@
 "demo.shirt" = "Overhemd";
 
 /* Entwurf Runde 2 (Briefmarke) */
-"band.a11y" = "Aankomstbalk: %d pakketten in de komende 7 dagen";
 "ticket.noCode" = "Code ontbreekt";
-"ticket.daysLeft" = "dagen termijn";
-"ruler.left" = "nog %d dagen";
-"ruler.total" = "termijn %d dagen";
 "row.pickup" = "Oph.";
 "head.none" = "Niets onderweg.";
-"head.onTheWay" = "%d onderweg, vandaag niets.";
-"head.counts" = "Vandaag %d, ophalen %d.";
-"pickup.head" = "Laten zien, scannen, meenemen.";
+"pickup.head" = "Ophalen";
 "detail.number" = "Zendingsnummer";
 "route.added" = "Toegevoegd";
 "route.transit" = "Onderweg";
@@ -178,16 +148,11 @@
 "route.out" = "In de bus";
 "route.done" = "Binnen";
 "ticket.until" = "tot %@";
-"pickup.full.hint" = "Tik om de code schermvullend te tonen.";
-"action.close" = "Sluiten";
-"returns.sum.toSend" = "nog terug te sturen";
-"returns.sum.refund" = "terugbetaling open";
 "returns.next.send" = "Terugsturen vóór %@";
 "returns.next.sendLate" = "Termijn verlopen (%@) – vraag het de winkel";
 "returns.next.refund" = "Terugbetaling controleren vóór %@";
 "returns.next.refundLate" = "Terugbetaling te laat – vraag het de winkel";
 "returns.next.setDeadline" = "Retourtermijn invullen";
-"band.title" = "Deze week";
 "plus.title" = "Wat wil je toevoegen?";
 "plus.shipment" = "Pakket toevoegen";
 "plus.shipment.sub" = "Label scannen of nummer plakken";
@@ -203,7 +168,6 @@
 "me.plan.count" = "%d van %d actieve zendingen (gratis)";
 "me.plan.free" = "Er komt een plek vrij zodra een zending is bezorgd of verwijderd.";
 "me.plan.full" = "Alle plekken bezet. Er komt er een vrij als een zending is bezorgd – of onbeperkt met Plus.";
-"me.plan.see" = "Plus bekijken";
 "settings.remind.expected" = "Bezorgdag";
 "settings.remind.pickup" = "Ophaaltermijn (dag ervoor)";
 "settings.remind.returnBy" = "Retourtermijn (2 dagen ervoor)";
@@ -212,3 +176,81 @@
 "add.carrier.maybe" = "Dit zou de vervoerder kunnen zijn. Bevestig:";
 "add.scan.denied" = "Pakuno mag de camera niet gebruiken. Zet dit aan in Instellingen of plak het nummer.";
 "add.scan.settings" = "Instellingen openen";
+
+/* Eigene Bezahlseite und Einstieg */
+"pay.cta.trial" = "%d dagen gratis proberen";
+"pay.cta.start" = "Nu starten";
+"pay.year" = "Jaarlijks";
+"pay.month" = "Maandelijks";
+"pay.per" = "per %@";
+"pay.cheaper" = "Goedkoper per maand";
+"pay.trial.note" = "%d dagen gratis proberen";
+"pay.period.year" = "jaar";
+"pay.period.month" = "maand";
+"pay.fine.trial" = "%1$d dagen gratis. Eerste afschrijving op %2$@: %3$@ per %4$@. Wordt automatisch verlengd. Op elk moment opzegbaar, uiterlijk 24 uur voor het einde.";
+"pay.fine.plain" = "%1$@ per %2$@. Wordt automatisch verlengd en kan op elk moment in Instellingen worden opgezegd.";
+"pay.reminder" = "We herinneren je op dag %d met een melding voordat de gratis proefperiode afloopt.";
+"pay.reminder.ask" = "Als je meldingen toestaat, herinneren we je op dag %d voordat de gratis proefperiode afloopt.";
+"pay.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
+"pay.retry" = "Opnieuw proberen";
+"pay.dev" = "Testtoegang ontgrendelen (alleen TestFlight)";
+"pay.sample" = "Voorbeeldprijzen, alleen voor schermafbeeldingen.";
+"pay.pending.title" = "Aankoop wacht op goedkeuring";
+"pay.pending.message" = "Zodra de aankoop is goedgekeurd, wordt Plus automatisch actief.";
+"pay.error.title" = "Aankoop niet voltooid";
+"pay.restore.none.title" = "Geen actief abonnement gevonden";
+"pay.restore.none.message" = "Met dit Apple-ID is er op dit moment geen actief abonnement voor deze app.";
+"pay.notification" = "Je gratis proefperiode loopt morgen af. Als je wilt doorgaan, hoef je niets te doen.";
+"pay.close" = "Sluiten";
+"pay.back" = "Terug";
+"pay.col.free" = "Gratis";
+"pay.restore" = "Herstellen";
+"pay.terms" = "Voorwaarden";
+"pay.privacy" = "Privacy";
+"pay.line.trial" = "Eerste afschrijving %1$@: %2$@ per %3$@";
+"pay.line" = "%1$@ per %2$@, op elk moment opzegbaar";
+"onb.price.trial" = "Gratis te gebruiken. Plus is optioneel: %1$d dagen gratis, daarna %2$@ per %3$@.";
+"onb.price" = "Gratis te gebruiken. Plus is optioneel: %1$@ per %2$@.";
+"onb.price.none" = "Gratis te gebruiken. Plus is optioneel.";
+"ich.sub" = "Abonnement";
+"ich.plusActive" = "Plus is actief";
+"ich.manage" = "Abonnement beheren of opzeggen";
+"ich.restore" = "Aankopen herstellen";
+"ich.privacy" = "Privacy";
+"ich.policy" = "Privacy";
+"ich.terms" = "Gebruiksvoorwaarden";
+"ich.support" = "Hulp en contact";
+"ich.delete" = "Alle gegevens verwijderen";
+"ich.delete.title" = "Echt alles verwijderen?";
+"ich.delete.confirm" = "Alles verwijderen";
+"ich.version" = "Versie %@";
+"ich.consent.withdraw" = "Toestemming voor analyse door %@ intrekken";
+"ich.consent.privacy" = "Privacy van %@";
+"ich.plus" = "Plus bekijken";
+"ich.delete.message" = "Alle gegevens en instellingen van deze app worden van deze iPhone verwijderd. Een abonnement blijft lopen.";
+"add.new" = "Nieuw pakket";
+"head.today.one" = "Vandaag komt: %@";
+"head.today.many" = "Vandaag komen er %d pakketten.";
+"head.nothingToday" = "Vandaag komt er niets.";
+"head.way.one" = "1 pakket staat nog open.";
+"head.way.many" = "%d pakketten staan nog open.";
+"head.pickup.title" = "Vandaag iets ophalen?";
+"head.pickup.one" = "Ophalen: %@";
+"head.pickup.many" = "%d pakketten wachten op je.";
+"head.pickup.today" = "Ophalen: %@, alleen vandaag nog";
+"head.pickup.day" = "Ophalen: %@, nog 1 dag";
+"head.pickup.days" = "Ophalen: %1$@, nog %2$d dagen";
+"pickup.count.one" = "1 pakket wacht op je";
+"slip.days" = "Nog %d dagen";
+"slip.day" = "Nog 1 dag";
+"slip.today" = "Alleen vandaag nog";
+"slip.noDeadline" = "Geen termijn ingevuld";
+"returns.sum.pending" = "%@ komt nog";
+"returns.sum.send" = "%@ nog terugsturen";
+"returns.done.on" = "Terugbetaald op %@";
+"returns.next.waiting" = "Wacht op de terugbetaling";
+"remind.pickup.today" = "Vandaag is de laatste ophaaldag (%@).";
+"remind.tooLate" = "Het is te laat voor een herinnering vóór deze termijn.";
+"me.count.shipments" = "Open pakketten";
+"me.count.returns" = "Open retouren";
+"q.welcome.line" = "En al je pakketten en retouren in één lijst. Tot 5 open pakketten gratis, zonder account.";

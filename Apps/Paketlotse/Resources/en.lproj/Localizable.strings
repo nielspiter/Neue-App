@@ -30,25 +30,18 @@
 
 "carrier.other" = "Worldwide (17TRACK)";
 
-"summary.none" = "Nothing on the way";
-"summary.line" = "%d open · %d today · %d to pick up";
 "group.today" = "Expected today";
 "group.pickup" = "Pick up";
 "group.problem" = "Problem";
 "group.onTheWay" = "In transit";
 "group.delivered" = "Delivered";
-"list.expected" = "expected %@";
-"list.pickupBy" = "pick up by %@";
 "empty.title" = "No shipments yet";
 "empty.text" = "Scan the label or paste the number from the shipping email. The app recognizes the carrier by itself.";
 
 "add.title" = "Add shipment";
 "add.scan" = "Scan label";
 "add.scan.footer" = "Tap the tracking number or the barcode. The camera image is not saved.";
-"add.scan.unavailable" = "Scanning isn’t available on this device. Paste the number or type it in.";
 "add.number" = "Tracking number";
-"add.number.placeholder" = "Enter or paste number";
-"add.carrier" = "Carrier";
 "add.detected" = "%@ detected";
 "add.carrier.ambiguous" = "This number matches several carriers. Which one is it?";
 "add.carrier.unknown" = "Carrier not recognized. Please choose:";
@@ -70,17 +63,14 @@
 "pickup.place" = "Place";
 "pickup.address" = "Address or name of the place";
 "pickup.deadline" = "Pick up by";
-"pickup.footer" = "The app reminds you one day before the deadline. Packstations that only accept the DHL app will not open with this code.";
+"pickup.footer" = "The app reminds you before the deadline ends. Lockers that only accept the DHL app do not open with this code.";
 "pickup.count" = "%d shipments waiting for you";
 "pickup.empty.title" = "Nothing to pick up";
 "pickup.empty.text" = "If a parcel is waiting at a Packstation or post office, set the status to “Ready for pickup” and enter the code.";
 "pickup.edit" = "Edit pickup";
-"pickup.until" = "until %@ · %d days left";
 "pickup.overdue" = "Deadline passed (%@)";
 "pickup.done" = "Picked up";
 
-"returns.openSum" = "Still open";
-"returns.openSum.detail" = "from %d returns";
 "returns.open" = "Open";
 "returns.done" = "Refunded";
 "returns.add" = "Add return";
@@ -89,7 +79,6 @@
 "returns.empty.text" = "Add what is going back. The app reminds you of the deadline and of whether the money has arrived.";
 "returns.step.by" = "Return by";
 "returns.step.sent" = "Sent";
-"returns.step.refund" = "Money back";
 "returns.field.title" = "What is going back?";
 "returns.field.shop" = "Shop";
 "returns.field.amount" = "Amount in euros";
@@ -105,9 +94,6 @@
 "remind.return" = "Return deadline ends on %@.";
 "remind.refund" = "Is %@ back in your account? Check now.";
 
-"me.open" = "open";
-"me.delivered" = "delivered";
-"me.returns" = "Returns";
 "me.settings" = "Settings";
 "me.datasheet" = "Privacy";
 "me.datasheet.footer" = "No account, no ads. Your shipments are only stored in this app on this iPhone.";
@@ -125,7 +111,6 @@
 "sheet.local.3" = "The iPhone schedules reminders itself, without a server.";
 "sheet.out.title" = "Only sent when you tap";
 "sheet.out.1" = "“View on …” opens the carrier’s page with the tracking number.";
-"sheet.out.2" = "Automatic lookup (coming later, can be turned off): only tracking number and carrier, nothing is stored there.";
 "sheet.never.title" = "Does not exist";
 "sheet.never.1" = "No account, no sign-in.";
 "sheet.never.2" = "No ads, no sharing with advertising companies.";
@@ -139,16 +124,7 @@
 "paywall.b.noads" = "No ads, no account";
 "paywall.free" = "Without Plus, up to %d open shipments stay free, with all basic features.";
 
-"q.welcome.title" = "All parcels in one place";
-"q.welcome.sub" = "Pakuno shows what arrives today, what you have to pick up and where money from a return is still outstanding.";
-"q.welcome.b1" = "DHL, Hermes, DPD, GLS, UPS and more: the carrier is recognized";
-"q.welcome.b2" = "Pickup code in large type to show";
-"q.welcome.b3" = "Up to 5 active parcels free, no account, no ads";
-"q.focus.title" = "What matters most to you?";
-"q.focus.incoming" = "Knowing when it arrives";
-"q.focus.pickup" = "Not forgetting to pick up";
-"q.focus.returns" = "Money from returns";
-"q.focus.all" = "All of these";
+"q.welcome.title" = "Your pickup code, big enough to show.";
 "q.finish" = "Add first shipment";
 
 "demo.shoes" = "Running shoes";
@@ -161,16 +137,10 @@
 "demo.shirt" = "Shirt";
 
 /* Entwurf Runde 2 (Briefmarke) */
-"band.a11y" = "Arrival strip: %d parcels in the next 7 days";
 "ticket.noCode" = "No code";
-"ticket.daysLeft" = "days left";
-"ruler.left" = "%d days left";
-"ruler.total" = "%d-day window";
 "row.pickup" = "Pick";
 "head.none" = "Nothing on the way.";
-"head.onTheWay" = "%d on the way, none today.";
-"head.counts" = "Today %d, to collect %d.";
-"pickup.head" = "Show, scan, take it home.";
+"pickup.head" = "Pickup";
 "detail.number" = "Tracking number";
 "route.added" = "Added";
 "route.transit" = "In transit";
@@ -178,16 +148,11 @@
 "route.out" = "On the van";
 "route.done" = "Here";
 "ticket.until" = "until %@";
-"pickup.full.hint" = "Tap to show the code full screen.";
-"action.close" = "Close";
-"returns.sum.toSend" = "still to send back";
-"returns.sum.refund" = "refund pending";
 "returns.next.send" = "Send back by %@";
 "returns.next.sendLate" = "Deadline missed (%@) – ask the shop";
 "returns.next.refund" = "Check refund by %@";
 "returns.next.refundLate" = "Refund overdue – ask the shop";
 "returns.next.setDeadline" = "Add return deadline";
-"band.title" = "This week";
 "plus.title" = "What would you like to add?";
 "plus.shipment" = "Add parcel";
 "plus.shipment.sub" = "Scan the label or paste the number";
@@ -203,7 +168,6 @@
 "me.plan.count" = "%d of %d active shipments (free)";
 "me.plan.free" = "A slot frees up as soon as a shipment is delivered or deleted.";
 "me.plan.full" = "All slots used. One frees up when a shipment is delivered – or go unlimited with Plus.";
-"me.plan.see" = "See Plus";
 "settings.remind.expected" = "Delivery day";
 "settings.remind.pickup" = "Pickup deadline (day before)";
 "settings.remind.returnBy" = "Return deadline (2 days before)";
@@ -212,3 +176,81 @@
 "add.carrier.maybe" = "Could be this carrier. Please confirm:";
 "add.scan.denied" = "Pakuno is not allowed to use the camera. Turn it on in Settings or paste the number.";
 "add.scan.settings" = "Open settings";
+
+/* Eigene Bezahlseite und Einstieg */
+"pay.cta.trial" = "Try free for %d days";
+"pay.cta.start" = "Start now";
+"pay.year" = "Yearly";
+"pay.month" = "Monthly";
+"pay.per" = "per %@";
+"pay.cheaper" = "Cheaper per month";
+"pay.trial.note" = "%d-day free trial";
+"pay.period.year" = "year";
+"pay.period.month" = "month";
+"pay.fine.trial" = "%1$d days free. First charge on %2$@: %3$@ per %4$@. Renews automatically. Cancel anytime, at least 24 hours before it ends.";
+"pay.fine.plain" = "%1$@ per %2$@. Renews automatically, cancel anytime in Settings.";
+"pay.reminder" = "We will remind you on day %d with a notification before the free trial ends.";
+"pay.reminder.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
+"pay.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
+"pay.retry" = "Try again";
+"pay.dev" = "Unlock test access (TestFlight only)";
+"pay.sample" = "Sample prices, for screenshots only.";
+"pay.pending.title" = "Purchase awaiting approval";
+"pay.pending.message" = "As soon as the purchase is approved, Plus becomes active automatically.";
+"pay.error.title" = "Purchase not completed";
+"pay.restore.none.title" = "No active subscription found";
+"pay.restore.none.message" = "There is currently no active subscription for this app with this Apple ID.";
+"pay.notification" = "Your free trial ends tomorrow. If you'd like to continue, you don't need to do anything.";
+"pay.close" = "Close";
+"pay.back" = "Back";
+"pay.col.free" = "Free";
+"pay.restore" = "Restore";
+"pay.terms" = "Terms";
+"pay.privacy" = "Privacy";
+"pay.line.trial" = "First charge %1$@: %2$@ per %3$@";
+"pay.line" = "%1$@ per %2$@, cancel anytime";
+"onb.price.trial" = "Free to use. Plus is optional: %1$d days free, then %2$@ per %3$@.";
+"onb.price" = "Free to use. Plus is optional: %1$@ per %2$@.";
+"onb.price.none" = "Free to use. Plus is optional.";
+"ich.sub" = "Subscription";
+"ich.plusActive" = "Plus is active";
+"ich.manage" = "Manage or cancel subscription";
+"ich.restore" = "Restore purchases";
+"ich.privacy" = "Privacy";
+"ich.policy" = "Privacy";
+"ich.terms" = "Terms";
+"ich.support" = "Help & contact";
+"ich.delete" = "Delete all data";
+"ich.delete.title" = "Really delete everything?";
+"ich.delete.confirm" = "Delete everything";
+"ich.version" = "Version %@";
+"ich.consent.withdraw" = "Withdraw consent to analysis by %@";
+"ich.consent.privacy" = "Privacy at %@";
+"ich.plus" = "See Plus";
+"ich.delete.message" = "All data and settings of this app will be deleted from this iPhone. A subscription stays active.";
+"add.new" = "New parcel";
+"head.today.one" = "Today: %@";
+"head.today.many" = "%d parcels arrive today.";
+"head.nothingToday" = "Nothing arrives today.";
+"head.way.one" = "1 parcel is still open.";
+"head.way.many" = "%d parcels are still open.";
+"head.pickup.title" = "Picking up today?";
+"head.pickup.one" = "To pick up: %@";
+"head.pickup.many" = "%d parcels are waiting for you.";
+"head.pickup.today" = "To pick up: %@, last day today";
+"head.pickup.day" = "To pick up: %@, 1 day left";
+"head.pickup.days" = "To pick up: %1$@, %2$d days left";
+"pickup.count.one" = "1 parcel is waiting for you";
+"slip.days" = "%d days left";
+"slip.day" = "1 day left";
+"slip.today" = "Last day";
+"slip.noDeadline" = "No deadline entered";
+"returns.sum.pending" = "%@ still to come";
+"returns.sum.send" = "%@ still to send back";
+"returns.done.on" = "Refunded on %@";
+"returns.next.waiting" = "Waiting for the refund";
+"remind.pickup.today" = "Today is the last pickup day (%@).";
+"remind.tooLate" = "It is too late for a reminder before this deadline.";
+"me.count.shipments" = "Open parcels";
+"me.count.returns" = "Open returns";
+"q.welcome.line" = "Plus all parcels and returns in one list. Up to 5 open parcels free, no account.";

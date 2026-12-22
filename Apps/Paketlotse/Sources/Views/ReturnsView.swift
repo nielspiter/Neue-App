@@ -23,12 +23,12 @@ struct ReturnsView: View {
                                   text: T("returns.empty.text"), button: T("returns.add")) { add() }
                     }
                     if !open.isEmpty {
-                        GroupHeader(title: T("returns.open"), count: open.count, tint: Palette.signal)
+                        GroupHeader(title: T("returns.open"))
                         ForEach(open) { r in row(r) }
                     }
                     if !done.isEmpty {
-                        GroupHeader(title: T("returns.done"), count: done.count)
-                        ForEach(done) { r in row(r).opacity(0.75) }
+                        GroupHeader(title: T("returns.done"))
+                        ForEach(done) { r in row(r) }
                     }
                 }
                 .padding(.horizontal, 16)
@@ -40,23 +40,23 @@ struct ReturnsView: View {
         }
     }
 
-    /// Zwei Summen statt einer (Astra Runde 1, Punkt 5): was noch zurück muss, und welches Geld noch aussteht.
+    /// Titel, dann das Geld, das noch kommt, darunter, was noch zurück muss.
     private var sumCard: some View {
-        HStack(alignment: .top, spacing: 16) {
-            sum(Ledger.toSendSum(cases), T("returns.sum.toSend"))
-            sum(Ledger.refundPendingSum(cases), T("returns.sum.refund"))
+        let pending = Ledger.refundPendingSum(cases), toSend = Ledger.toSendSum(cases)
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(T("tab.returns")).font(Typo.head(32)).foregroundStyle(Palette.ink).padding(.bottom, 10)
+                .accessibilityAddTraits(.isHeader)
+            if pending > 0 {
+                Text(T("returns.sum.pending", pending.money())).font(Typo.value(28, .title)).foregroundStyle(Palette.ink)
+            }
+            if toSend > 0 {
+                Text(T("returns.sum.send", toSend.money())).font(pending > 0 ? Typo.text(17) : Typo.value(28, .title))
+                    .foregroundStyle(pending > 0 ? Palette.muted : Palette.ink)
+            }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 22)
-    }
-
-    private func sum(_ value: Double, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value.money()).font(Typo.value(34, .largeTitle)).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.5)
-            Text(label).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8)).lineLimit(2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
@@ -72,7 +72,7 @@ struct ReturnsView: View {
 
     private func add() {
         guard Ledger.canAddReturn(openCount: open.count, hasAccess: core.purchases.hasAccess) else {
-            core.isPaywallPresented = true
+            Kasse.shared.offen = true
             return
         }
         nav.addReturn = true
@@ -80,56 +80,66 @@ struct ReturnsView: View {
     }
 }
 
-/// Eine Rücksendung als Tabellenzeile: Name und Betrag, darunter die nächste Handlung und die drei Stufen.
+/// Eine Rücksendung: Name und Betrag, eine Linie mit drei Punkten (zurück, unterwegs, Geld) und nur der nächste Schritt in Worten.
 struct ReturnRow: View {
     let item: ReturnCase
 
-    private var next: (String, Color)? {
-        switch Ledger.nextStep(item) {
-        case .sendBy(let d): return (T("returns.next.send", d.shortDay), Palette.signal)
-        case .sendLate(let d): return (T("returns.next.sendLate", d.shortDay), Palette.bad)
-        case .checkRefund(let d): return (T("returns.next.refund", d.shortDay), Palette.ink)
-        case .refundLate: return (T("returns.next.refundLate"), Palette.bad)
-        case .setDeadline: return (T("returns.next.setDeadline"), Palette.muted)
-        case .none: return nil
+    /// Nächster Schritt mit genau einem Datum; ohne bekanntes Datum steht keines da.
+    static func text(_ item: ReturnCase, now: Date = .now) -> String {
+        switch Ledger.nextStep(item, now: now) {
+        case .sendBy(let d): return T("returns.next.send", d.shortDay)
+        case .sendLate(let d): return T("returns.next.sendLate", d.shortDay)
+        case .checkRefund(let d): return T("returns.next.refund", d.shortDay)
+        case .refundLate: return T("returns.next.refundLate")
+        case .setDeadline: return T("returns.next.setDeadline")
+        case .none: return item.refundedAt.map { T("returns.done.on", $0.shortDay) } ?? T("returns.next.waiting")
         }
     }
 
+    private var late: Bool {
+        switch Ledger.nextStep(item) {
+        case .sendLate, .refundLate: return true
+        default: return false
+        }
+    }
+
+    /// Erledigte Punkte: abgeschickt, unterwegs zum Shop, Geld da.
+    private var reached: Int { item.phase == .done ? 3 : item.phase == .waitingRefund ? 2 : 0 }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.title).font(Typo.text(16, .bold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
-                    if !item.shop.isEmpty { Text(item.shop).font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.muted) }
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) { name; Spacer(minLength: 12); amount.fixedSize() }
+                VStack(alignment: .leading, spacing: 2) { name; amount }
+            }
+            HStack(spacing: 0) {
+                ForEach(0..<3, id: \.self) { i in
+                    if i > 0 { Rectangle().fill(i < reached ? Palette.accent : Palette.slipEdge).frame(height: 2) }
+                    Circle().fill(i < reached ? Palette.accent : Palette.paper).frame(width: 8, height: 8)
+                        .overlay(Circle().stroke(i < reached ? Palette.accent : Palette.muted, lineWidth: 1.5))
                 }
-                Spacer()
-                Text(item.amount.money(item.currency)).font(Typo.value(20, .headline))
-                    .foregroundStyle(item.phase == .done ? Palette.good : Palette.ink)
             }
-            if let n = next {
-                Label(n.0, systemImage: "arrow.right.circle").font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(n.1)
-            }
-            HStack(spacing: 6) {
-                step(T("returns.step.by"), item.returnBy, done: item.sentAt != nil, warn: item.phase == .toSend)
-                step(T("returns.step.sent"), item.sentAt, done: item.sentAt != nil)
-                step(T("returns.step.refund"), item.refundedAt ?? item.refundBy, done: item.refundedAt != nil,
-                     warn: item.phase == .waitingRefund)
-            }
+            .padding(.vertical, 4)
+            .accessibilityHidden(true)
+            Text(Self.text(item)).font(Typo.text(15, item.phase == .done ? .regular : .semibold))
+                .foregroundStyle(late ? Palette.bad : item.phase == .done ? Palette.muted : Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 14)
         .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    private func step(_ label: String, _ date: Date?, done: Bool, warn: Bool = false) -> some View {
-        let late = warn && (date.map { Ledger.daysUntil($0) < 0 } ?? false)
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(Typo.text(11.5, .semibold, .caption2)).foregroundStyle(Palette.ink.opacity(0.75))
-            Text((done ? "✓ " : "") + (date?.shortDay ?? "—")).font(Typo.text(13, .bold, .caption))
-                .foregroundStyle(late ? Palette.bad : (done ? Palette.good : Palette.ink))
+    private var name: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(item.title).font(Typo.text(16, .bold, .headline)).foregroundStyle(Palette.ink)
+            if !item.shop.isEmpty { Text(item.shop).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var amount: some View {
+        Text(item.amount.money(item.currency)).font(Typo.value(20, .headline)).foregroundStyle(Palette.ink)
     }
 }
 
@@ -140,7 +150,7 @@ struct ReturnEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var title = ""
     @State private var shop = ""
-    @State private var amount: Double = 0
+    @State private var amount = ""
     @State private var hasReturnBy = true
     @State private var returnBy = Calendar.current.date(byAdding: .day, value: 14, to: .now) ?? .now
     @State private var sent = false
@@ -156,12 +166,14 @@ struct ReturnEditor: View {
                 Section {
                     TextField(T("returns.field.title"), text: $title)
                     TextField(T("returns.field.shop"), text: $shop)
-                    TextField(T("returns.field.amount"), value: $amount, format: .number.precision(.fractionLength(2)))
+                    TextField(T("returns.field.amount"), text: $amount)
                         .keyboardType(.decimalPad)
                 }
                 Section {
                     Toggle(T("returns.field.hasBy"), isOn: $hasReturnBy)
                     if hasReturnBy { DatePicker(T("returns.step.by"), selection: $returnBy, displayedComponents: .date) }
+                } footer: {
+                    if hasReturnBy, !sent, ReminderPlanner.returnDate(returnBy) == nil { Text(T("remind.tooLate")) }
                 }
                 Section {
                     Toggle(T("returns.field.sent"), isOn: $sent.animation())
@@ -194,7 +206,7 @@ struct ReturnEditor: View {
         guard !loaded else { return }
         loaded = true
         guard let r = existing else { return }
-        title = r.title; shop = r.shop; amount = r.amount
+        title = r.title; shop = r.shop; amount = MoneyInput.text(r.amount)
         hasReturnBy = r.returnBy != nil
         if let d = r.returnBy { returnBy = d }
         sent = r.sentAt != nil
@@ -208,7 +220,7 @@ struct ReturnEditor: View {
         let r = existing ?? ReturnCase(title: title)
         r.title = title.trimmingCharacters(in: .whitespaces)
         r.shop = shop.trimmingCharacters(in: .whitespaces)
-        r.amount = max(0, amount)
+        r.amount = MoneyInput.value(amount) ?? 0
         r.returnBy = hasReturnBy ? returnBy : nil
         r.sentAt = sent ? sentAt : nil
         r.refundBy = sent ? refundBy : nil

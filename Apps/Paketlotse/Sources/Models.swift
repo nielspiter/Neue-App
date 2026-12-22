@@ -183,6 +183,29 @@ final class ReturnCase {
     var openAmount: Double { phase == .done ? 0 : amount }
 }
 
+/// Betrag aus einem Textfeld: „49,95“, „1.299,00“, „1299.00“. Gilt sofort beim Tippen, nicht erst beim Verlassen des Felds.
+enum MoneyInput {
+    static func value(_ text: String) -> Double? {
+        var t = text.filter { "0123456789.,".contains($0) }
+        guard !t.isEmpty else { return nil }
+        let dot = t.lastIndex(of: "."), comma = t.lastIndex(of: ",")
+        if let dot, let comma {
+            t = dot > comma ? t.replacingOccurrences(of: ",", with: "") : t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
+        } else if comma != nil {
+            t = t.replacingOccurrences(of: ",", with: ".")
+        } else if dot != nil, t.split(separator: ".").last?.count == 3 {
+            t = t.replacingOccurrences(of: ".", with: "")
+        }
+        guard let v = Double(t), v >= 0, v < 1_000_000 else { return nil }
+        return v
+    }
+
+    /// Betrag zum Bearbeiten, leer bei null.
+    static func text(_ value: Double) -> String {
+        value > 0 ? value.formatted(.number.precision(.fractionLength(2)).grouping(.never).locale(AppLang.locale)) : ""
+    }
+}
+
 /// Rechnungen für den Rücksende-Wächter und die Liste, ohne Ansicht (testbar).
 enum Ledger {
     /// Summe „noch offen“ über alle Rücksendungen.
@@ -236,13 +259,16 @@ enum Ledger {
     static func group(of s: Shipment, now: Date = .now, calendar: Calendar = .current) -> Group {
         if s.status.isException { return .problem }
         if s.needsPickup { return .pickup }
+        // Heute als „In Zustellung“ eingetragen: Es kommt heute, auch wenn der alte Termin gestern war.
+        if s.status == .outForDelivery, let last = s.events.last(where: { $0.status == .outForDelivery }) {
+            return daysUntil(last.date, from: now, calendar: calendar) == 0 ? .today : .overdue
+        }
         // Ein verstrichener Termin zählt nicht als heute: Der Nutzer soll den Stand nachsehen.
         if let e = s.expectedDate {
             let days = daysUntil(e, from: now, calendar: calendar)
             if days < 0 { return .overdue }
             if days == 0 { return .today }
         }
-        if s.status == .outForDelivery { return .today }
         return .onTheWay
     }
 

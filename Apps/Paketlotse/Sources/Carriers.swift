@@ -139,9 +139,39 @@ enum Carriers {
         return tokens.first { !detect($0).isEmpty }
     }
 
-    static func candidates(in text: String) -> [String] {
+    /// Muster der Dienste, wie sie auf Etiketten und in Mails stehen: mit Leerzeichen, Punkten oder Strichen dazwischen.
+    private static let spaced: [String] = {
+        let s = "[ \\-.\u{00A0}]{0,2}"
+        func digits(_ n: String) -> String { "(?:" + s + "[0-9])" + n }
+        func signs(_ n: String) -> String { "(?:" + s + "[0-9A-Z])" + n }
+        let dhl = "00340434".map { String($0) }.joined(separator: s)
+        return ["1" + s + "Z" + signs("{16}"), "J" + s + "J" + s + "D" + digits("{14,20}"), "J" + s + "V" + s + "G" + s + "L" + digits("{8,20}"),
+                dhl + digits("{12}"), "[A-Z]{2}" + digits("{9}") + s + "[A-Z]{2}", "3" + s + "S" + signs("{11,13}"),
+                "9" + s + "9" + digits("{16}"), "H" + digits("{19}"), "TBA" + digits("{9,15}")]
+            .map { "(?<![A-Za-z0-9])" + $0 + "(?![A-Za-z0-9])" }
+    }()
+
+    /// Datum und Uhrzeit gehören nie zur Nummer („Lieferung am 21.12.2026 0034 …“).
+    private static func withoutDates(_ text: String) -> String {
+        let date = #"(?<![0-9.])(?:0?[1-9]|[12][0-9]|3[01])\.(?:0?[1-9]|1[0-2])\.(?:[0-9]{4}|[0-9]{2})?(?![0-9])"#
+        let iso = #"(?<![0-9])20[0-9]{2}-[01][0-9]-[0-3][0-9](?![0-9])"#
+        let clock = #"(?<![0-9])[0-2]?[0-9]:[0-5][0-9](?![0-9])"#
+        return [date, iso, clock].reduce(text) { $0.replacingOccurrences(of: $1, with: "\n", options: .regularExpression) }
+    }
+
+    static func candidates(in raw: String) -> [String] {
+        let text = withoutDates(raw)
         // Zusammenhängende Blöcke aus Ziffern/Buchstaben, Leerzeichen innerhalb von Ziffernfolgen zulassen (z. B. „0034 0434 …“).
         var out: [String] = []
+        // Zuerst bekannte Muster im ganzen Text, sonst zerfiele „1Z 999 AA1 01 2345 6784“ in Bruchstücke.
+        for p in spaced {
+            guard let re = try? NSRegularExpression(pattern: p) else { continue }
+            let whole = text as NSString
+            for m in re.matches(in: text, range: NSRange(location: 0, length: whole.length)) {
+                let token = normalize(whole.substring(with: m.range))
+                if !out.contains(token) { out.append(token) }
+            }
+        }
         let pattern = #"[A-Za-z0-9]{2,}(?:[ \-.][0-9]{2,})*"#
         guard let re = try? NSRegularExpression(pattern: pattern) else { return [] }
         let ns = text as NSString
@@ -150,6 +180,11 @@ enum Carriers {
             if token.count >= 8, token.contains(where: \.isNumber), !out.contains(token) { out.append(token) }
         }
         return out
+    }
+
+    /// Was beim Einfügen oder Antippen ins Feld kommt: die erkannte Nummer, sonst der ganze Text statt eines Bruchstücks.
+    static func fieldText(from text: String) -> String {
+        extractNumber(from: text) ?? text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static func matches(_ s: String, _ pattern: String) -> Bool {

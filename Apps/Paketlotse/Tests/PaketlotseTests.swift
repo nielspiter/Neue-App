@@ -203,15 +203,112 @@ final class WirkungTests: XCTestCase {
         XCTAssertFalse(Carriers.isCertain("ZT4X1A2B"))
     }
 
-    /// P7
-    func testYesterdayIsOverdueNotToday() {
+    /// N2: Heute als „In Zustellung“ eingetragen → heute, auch wenn der erwartete Tag gestern war. Ein alter Eintrag bleibt überfällig.
+    func testOutForDeliveryTodayBeatsOldDate() {
         let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups")
         s.expectedDate = day(-1)
         XCTAssertEqual(Ledger.group(of: s), .overdue)
         s.record(.outForDelivery)
-        XCTAssertEqual(Ledger.group(of: s), .overdue)
+        XCTAssertEqual(Ledger.group(of: s), .today)
         s.expectedDate = nil
         XCTAssertEqual(Ledger.group(of: s), .today)
+
+        let old = Shipment(number: "1Z999AA10123456784", carrierID: "ups")
+        old.expectedDate = day(-1)
+        old.record(.outForDelivery, at: day(-1))
+        XCTAssertEqual(Ledger.group(of: old), .overdue)
+    }
+
+    /// N1: Nummern mit Leerzeichen, wie sie auf Etiketten und in Mails stehen.
+    func testSpacedNumbersAreFoundWhole() {
+        func check(_ text: String, _ number: String, _ service: String, line: UInt = #line) {
+            XCTAssertEqual(Carriers.fieldText(from: text), number, line: line)
+            XCTAssertEqual(Carriers.detect(Carriers.fieldText(from: text)).first?.id, service, line: line)
+        }
+        check("1Z 999 AA1 01 2345 6784", "1Z999AA10123456784", "ups")
+        check("Dein Paket 1Z 999 AA1 01 2345 6784 ist unterwegs", "1Z999AA10123456784", "ups")
+        check("RR 123 456 785 DE", "RR123456785DE", "dpag")
+        check("Lieferung am 21.12.2026 0034 0434 1612 3456 7890", "00340434161234567890", "dhl")
+        check("21.12.2026, 14:30 Uhr: JJD 0003 9000 7786 5612 39", "JJD000390007786561239", "dhl")
+        // Kein Muster: der ganze Text bleibt stehen, kein Bruchstück.
+        XCTAssertEqual(Carriers.fieldText(from: "  Bestellung AB-7  "), "Bestellung AB-7")
+        XCTAssertNil(Carriers.extractNumber(from: "Lieferung am 21.12.2026"))
+    }
+
+    /// N3: Frist morgen, jetzt 15 Uhr: Die Vortags-Erinnerung um 9 Uhr ist vorbei, es bleibt genau eine in der Zukunft.
+    func testShortDeadlineStillGetsReminder() throws {
+        let cal = Calendar.current
+        let now = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 15)))
+        let tomorrow = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 12)))
+        let s = Shipment(number: "01234567890123", carrierID: "dpd")
+        s.record(.pickupReady, at: now)
+        s.pickupCode = "123"
+        s.pickupDeadline = tomorrow
+        let plans = ReminderPlanner.plans(shipments: [s], returns: [], calendar: cal, now: now)
+        XCTAssertEqual(plans.count, 1)
+        XCTAssertEqual(plans.first?.date, cal.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 9)))
+        XCTAssertEqual(plans.first?.body, T("remind.pickup.today", tomorrow.shortDay))
+
+        let r = ReturnCase(title: "Kleid", amount: 10, returnBy: tomorrow)
+        let back = ReminderPlanner.plans(shipments: [], returns: [r], calendar: cal, now: now)
+        XCTAssertEqual(back.map(\.date), [cal.date(from: DateComponents(year: 2026, month: 12, day: 21, hour: 18))])
+
+        // Frist heute, 19 Uhr: Es gibt keinen Zeitpunkt mehr, die App sagt das statt still nichts zu tun.
+        let late = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 19)))
+        XCTAssertNil(ReminderPlanner.pickupDate(tomorrow, now: late, calendar: cal))
+        XCTAssertTrue(ReminderPlanner.plans(shipments: [s], returns: [r], calendar: cal, now: late).isEmpty)
+    }
+
+    /// N5: Der Betrag gilt so, wie er im Feld steht.
+    func testAmountInput() {
+        XCTAssertEqual(MoneyInput.value("49,95"), 49.95)
+        XCTAssertEqual(MoneyInput.value("49.95"), 49.95)
+        XCTAssertEqual(MoneyInput.value("1.299,00 €"), 1299)
+        XCTAssertEqual(MoneyInput.value("1,299.00"), 1299)
+        XCTAssertEqual(MoneyInput.value("1.299"), 1299)
+        XCTAssertEqual(MoneyInput.value("20"), 20)
+        XCTAssertNil(MoneyInput.value(""))
+        XCTAssertEqual(MoneyInput.value(MoneyInput.text(49.95)), 49.95)
+    }
+
+    /// D3: Sätze statt Zähler, Einzahl und Mehrzahl.
+    func testHeadlineSentences() {
+        let shoes = Shipment(number: "1Z999AA10123456784", carrierID: "ups", title: "Laufschuhe")
+        shoes.expectedDate = .now
+        let jacket = Shipment(number: "01234567890123", carrierID: "dpd", title: "Jacke")
+        jacket.record(.pickupReady)
+        jacket.pickupCode = "1"
+        jacket.pickupDeadline = day(6)
+        XCTAssertEqual(HeadlineText.make(open: [shoes, jacket]).title, T("head.today.one", "Laufschuhe"))
+        XCTAssertEqual(HeadlineText.make(open: [shoes, jacket]).second, T("head.pickup.days", "Jacke", 6))
+        jacket.pickupDeadline = day(1)
+        XCTAssertEqual(HeadlineText.make(open: [jacket]).second, T("head.pickup.day", "Jacke"))
+        let book = Shipment(number: "1Z999AA10123456785", carrierID: "ups", title: "Buch")
+        book.expectedDate = .now
+        XCTAssertEqual(HeadlineText.make(open: [shoes, book]).title, T("head.today.many", 2))
+        XCTAssertEqual(HeadlineText.make(open: []).title, T("head.none"))
+    }
+
+    /// D3: „Packstation“ steht nur einmal, auch wenn die Adresse schon damit beginnt.
+    func testPlaceIsNamedOnce() {
+        let s = Shipment(number: "01234567890123", carrierID: "dpd")
+        s.pickupPlace = .packstation
+        s.pickupAddress = T("place.packstation") + " 127"
+        XCTAssertEqual(s.placeLine, T("place.packstation") + " 127")
+        s.pickupAddress = "Lindenstraße 4"
+        XCTAssertEqual(s.placeLine, T("place.packstation") + " · Lindenstraße 4")
+        s.pickupAddress = ""
+        XCTAssertEqual(s.placeLine, T("place.packstation"))
+    }
+
+    /// D5: Der nächste Schritt nennt genau ein Datum.
+    func testReturnRowNamesOneStep() {
+        let by = day(9)
+        XCTAssertEqual(ReturnRow.text(ReturnCase(title: "Kleid", amount: 10, returnBy: by)), T("returns.next.send", by.shortDay))
+        let sent = ReturnCase(title: "Stiefel", amount: 10, returnBy: by)
+        sent.sentAt = day(-4)
+        sent.refundBy = day(10)
+        XCTAssertEqual(ReturnRow.text(sent), T("returns.next.refund", day(10).shortDay))
     }
 
     /// P6

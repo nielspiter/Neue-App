@@ -5,21 +5,21 @@ import PhotoCore
 
 @main
 struct PaketlotseApp: App {
-    @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+    @State private var core = Kasse.dienste(CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall))
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    if let focus = answers["focus"] { UserDefaults.standard.set(focus, forKey: Prefs.focusKey) }
-                },
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView() }
-            )
+            AppWurzel(fragen: AppRecipe.fragen, onAntworten: { _ in core.wantsImmediateScan = true }) {
+                CoreRoot(
+                    questions: AppRecipe.fragen,
+                    finishTitle: T("q.finish"),
+                    onAnswers: { _ in },
+                    plan: { _, next in Color.clear.onAppear(perform: next) },
+                    main: { RootView() }
+                )
+            }
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
@@ -34,7 +34,6 @@ struct PaketlotseApp: App {
 
 /// Einstellungen der App (nur lokal).
 enum Prefs {
-    static let focusKey = "paket.focus"
     static let remindersKey = "paket.reminders"
     static let appearanceKey = "paket.appearance"
 }
@@ -114,34 +113,49 @@ enum ReminderPlanner {
         }
     }
 
-    static func plans(shipments: [Shipment], returns: [ReturnCase], calendar: Calendar = .current,
+    /// Uhrzeiten am Fristtag selbst, wenn die übliche Erinnerung davor schon vorbei ist.
+    private static let lastDayHours = [9, 12, 15, 18]
+
+    private static func at(_ day: Date, _ hour: Int, _ offset: Int, _ calendar: Calendar) -> Date {
+        let d = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: day)) ?? day
+        return calendar.date(bySettingHour: hour, minute: 0, second: 0, of: d) ?? d
+    }
+
+    /// Abholfrist: am Vortag um 9 Uhr, bei kurzer Frist am Fristtag. `nil` = es bleibt kein Zeitpunkt mehr.
+    static func pickupDate(_ deadline: Date, now: Date = .now, calendar: Calendar = .current) -> Date? {
+        ([at(deadline, 9, -1, calendar)] + lastDayHours.map { at(deadline, $0, 0, calendar) }).first { $0 > now }
+    }
+
+    /// Rücksendefrist: zwei Tage vorher um 18 Uhr, bei kurzer Frist am Vorabend oder am Fristtag.
+    static func returnDate(_ by: Date, now: Date = .now, calendar: Calendar = .current) -> Date? {
+        ([at(by, 18, -2, calendar), at(by, 18, -1, calendar)] + lastDayHours.map { at(by, $0, 0, calendar) }).first { $0 > now }
+    }
+
+    static func plans(shipments: [Shipment], returns: [ReturnCase], calendar: Calendar = .current, now: Date = .now,
                       enabled: Set<Kind> = Set(Kind.allCases)) -> [Plan] {
-        func at(_ day: Date, hour: Int, offset: Int = 0) -> Date {
-            let d = calendar.date(byAdding: .day, value: offset, to: calendar.startOfDay(for: day)) ?? day
-            return calendar.date(bySettingHour: hour, minute: 0, second: 0, of: d) ?? d
-        }
         var out: [Plan] = []
         for s in shipments where s.isOpen {
             let key = s.uuid.uuidString
             if enabled.contains(.expected), let e = s.expectedDate, !s.needsPickup {
-                out.append(Plan(id: prefix + "exp." + key, date: at(e, hour: 8), title: s.displayTitle, body: T("remind.expected")))
+                out.append(Plan(id: prefix + "exp." + key, date: at(e, 8, 0, calendar), title: s.displayTitle, body: T("remind.expected")))
             }
-            if enabled.contains(.pickup), s.needsPickup, let d = s.pickupDeadline {
-                out.append(Plan(id: prefix + "pick." + key, date: at(d, hour: 9, offset: -1), title: s.displayTitle,
-                                body: T("remind.pickup", d.shortDay)))
+            if enabled.contains(.pickup), s.needsPickup, let d = s.pickupDeadline, let when = pickupDate(d, now: now, calendar: calendar) {
+                let lastDay = calendar.isDate(when, inSameDayAs: d)
+                out.append(Plan(id: prefix + "pick." + key, date: when, title: s.displayTitle,
+                                body: T(lastDay ? "remind.pickup.today" : "remind.pickup", d.shortDay)))
             }
         }
         for r in returns {
             let key = r.uuid.uuidString
             switch r.phase {
             case .toSend:
-                if enabled.contains(.returnBy), let by = r.returnBy {
-                    out.append(Plan(id: prefix + "ret." + key, date: at(by, hour: 18, offset: -2), title: r.title,
+                if enabled.contains(.returnBy), let by = r.returnBy, let when = returnDate(by, now: now, calendar: calendar) {
+                    out.append(Plan(id: prefix + "ret." + key, date: when, title: r.title,
                                     body: T("remind.return", by.shortDay)))
                 }
             case .waitingRefund:
                 if enabled.contains(.refund), let by = r.refundBy {
-                    out.append(Plan(id: prefix + "ref." + key, date: at(by, hour: 10, offset: 1), title: r.title,
+                    out.append(Plan(id: prefix + "ref." + key, date: at(by, 10, 1, calendar), title: r.title,
                                     body: T("remind.refund", r.amount.money(r.currency))))
                 }
             case .done:

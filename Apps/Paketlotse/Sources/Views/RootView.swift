@@ -101,7 +101,8 @@ struct RootView: View {
                                 .offset(x: 10, y: -6)
                         }
                     }
-                Text(T(key)).font(Typo.text(11, .semibold, .caption2)).lineLimit(1).minimumScaleFactor(0.7)
+                // Feste Größe wie in Apples Leisten; langes Drücken zeigt den Reiter groß.
+                Text(T(key)).font(.system(size: 11, weight: .semibold)).lineLimit(1)
             }
             .foregroundStyle(on ? Palette.ink : Palette.muted)
             .frame(maxWidth: .infinity, minHeight: 52)
@@ -109,6 +110,7 @@ struct RootView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T(key))
+        .accessibilityShowsLargeContentViewer { Label(T(key), systemImage: symbol) }
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
@@ -120,7 +122,7 @@ struct RootView: View {
 
     private func openAddShipment() {
         guard Ledger.canAdd(openCount: openCount, hasAccess: core.purchases.hasAccess) else {
-            core.isPaywallPresented = true
+            Kasse.shared.offen = true
             return
         }
         nav.addReturn = false
@@ -130,7 +132,7 @@ struct RootView: View {
     private func openAddReturn() {
         guard Ledger.canAddReturn(openCount: returns.filter { $0.phase != .done }.count,
                                   hasAccess: core.purchases.hasAccess) else {
-            core.isPaywallPresented = true
+            Kasse.shared.offen = true
             return
         }
         nav.addReturn = true
@@ -152,6 +154,8 @@ struct RootView: View {
         if core.wantsImmediateScan { openAdd() }
         // Nur für Bildschirmfotos (`-shotAdd YES`): Hinzufügen sofort öffnen.
         if defaults.bool(forKey: "shotAdd") { openAddShipment() }
+        if defaults.bool(forKey: "shotReturn") { openAddReturn() }
+        if defaults.bool(forKey: "shotPlus") { nav.showPlus = true }
         replan()
     }
 
@@ -188,7 +192,7 @@ enum DemoData {
         jacket.record(.pickupReady, at: day(-1))
         jacket.pickupCode = "482 913"
         jacket.pickupPlace = .packstation
-        jacket.pickupAddress = "Packstation 127, Lindenstraße 4"
+        jacket.pickupAddress = T("place.packstation") + " 127, Lindenstraße 4"
         jacket.pickupDeadline = day(6)
 
         let lamp = Shipment(number: "TBA123456789012", carrierID: "amazon", title: T("demo.lamp"), createdAt: day(-6))
@@ -196,11 +200,11 @@ enum DemoData {
 
         [shoes, book, cable, jacket, lamp].forEach { context.insert($0) }
 
-        let dress = ReturnCase(title: T("demo.dress"), shop: "Zalando", amount: 49.95, returnBy: day(9), createdAt: day(-5))
-        let boots = ReturnCase(title: T("demo.boots"), shop: "About You", amount: 34.95, returnBy: day(20), createdAt: day(-8))
+        let dress = ReturnCase(title: T("demo.dress"), shop: "Modehaus", amount: 49.95, returnBy: day(9), createdAt: day(-5))
+        let boots = ReturnCase(title: T("demo.boots"), shop: "Schuhladen", amount: 34.95, returnBy: day(20), createdAt: day(-8))
         boots.sentAt = day(-4)
         boots.refundBy = Ledger.defaultRefundBy(sentAt: day(-4))
-        let shirt = ReturnCase(title: T("demo.shirt"), shop: "H&M", amount: 19.99, createdAt: day(-20))
+        let shirt = ReturnCase(title: T("demo.shirt"), shop: "Modehaus", amount: 19.99, returnBy: day(-10), createdAt: day(-20))
         shirt.sentAt = day(-15)
         shirt.refundedAt = day(-3)
         [dress, boots, shirt].forEach { context.insert($0) }

@@ -13,9 +13,7 @@ struct CarrierBadge: View {
             Text(carrier.displayName)
                 .font(Typo.text(13, .medium, .footnote))
                 .foregroundStyle(Palette.muted)
-                .lineLimit(1).minimumScaleFactor(0.7)
         }
-        .frame(maxWidth: size * 2.4, alignment: .trailing)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(carrier.displayName)
     }
@@ -48,21 +46,28 @@ struct ShipmentTile: View {
     private var dayText: String {
         if shipment.needsPickup { return T("row.pickup") }
         guard let e = shipment.expectedDate, shipment.isOpen else { return "–" }
-        return e.formatted(.dateTime.weekday(.abbreviated))
+        return e.formatted(.dateTime.weekday(.short).locale(AppLang.locale))
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        let gross = typeSize.isAccessibilitySize
+        let zeile = gross ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        zeile {
             Text(dayText).font(Typo.text(13, .bold, .footnote)).foregroundStyle(Palette.ink)
-                .frame(width: 40, alignment: .leading).lineLimit(1).minimumScaleFactor(0.6)
+                .fixedSize()
+                .frame(minWidth: gross ? 0 : 40, alignment: .leading)
             VStack(alignment: .leading, spacing: 3) {
-                Text(shipment.displayTitle).font(Typo.text(16, .bold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
+                Text(shipment.displayTitle).font(Typo.text(16, .bold, .headline)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 StatusChip(status: shipment.status)
             }
-            Spacer(minLength: 0)
+            if !gross { Spacer(minLength: 0) }
             CarrierBadge(carrier: shipment.carrier, size: 40)
         }
         .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -86,21 +91,6 @@ struct GroupHeader: View {
     }
 }
 
-/// Großer Titel oben links (Überschriften „heavy“).
-struct ScreenTitle: View {
-    let title: String
-    var subtitle: String? = nil
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if let subtitle { Text(subtitle).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8)) }
-            Text(title).font(Typo.head(32))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityAddTraits(.isHeader)
-    }
-}
-
 /// Leerer Zustand als Zettel mit gestricheltem Rand, linksbündig (kein zentriertes Symbol-Satz-Knopf-Muster).
 struct EmptyHint: View {
     let symbol: String
@@ -114,7 +104,7 @@ struct EmptyHint: View {
             Text(title).font(Typo.head(22, .title2)).foregroundStyle(Palette.ink)
             Text(text).font(Typo.text(15)).foregroundStyle(Palette.ink.opacity(0.85))
             if let button {
-                Button(button, action: action).buttonStyle(.primary).padding(.top, 4)
+                Button(button, action: action).buttonStyle(PinkButtonStyle()).padding(.top, 4)
             }
         }
         .padding(18)
