@@ -138,13 +138,16 @@ final class NeugestaltungTests: XCTestCase {
         UserDefaults.standard.set("de", forKey: FundLanguage.key)
         _ = AppRecipe.makeCore()
         let german = (AppRecipe.paywall.headline, AppRecipe.badges[0].title, FurnitureRecipe.badges[0].title)
-        XCTAssertEqual(CoreText.current("paywall.restore"), "Käufe wiederherstellen")
+        XCTAssertEqual(CoreText.current("paywall.restore"), "Wiederherstellen")
+        XCTAssertEqual(CoreText.current("paywall.terms"), "Nutzungsbedingungen")
         UserDefaults.standard.set("fr", forKey: FundLanguage.key)
         let core = AppRecipe.makeCore()
         XCTAssertNotEqual(core.paywall.headline, german.0)
         XCTAssertNotEqual(AppRecipe.badges[0].title, german.1)
         XCTAssertNotEqual(FurnitureRecipe.badges[0].title, german.2)
-        XCTAssertNotEqual(CoreText.current("paywall.restore"), "Käufe wiederherstellen")
+        // Eigener Wortlaut und reiner Kern-Text wechseln beide.
+        XCTAssertEqual(CoreText.current("paywall.restore"), "Restaurer")
+        XCTAssertEqual(CoreText.current("paywall.terms"), "Conditions d'utilisation")
         XCTAssertEqual(CoreText.current("settings.delete.message"), T("core.delete.message"))
     }
 
