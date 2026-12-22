@@ -158,20 +158,23 @@ struct BezahlAnsicht: View {
         }
     }
 
-    /// Preis und „Einmalkauf · kein Abo“ nebeneinander; reicht der Platz nicht (z. B. Englisch, große Schrift), steht der Zusatz darunter.
-    private var preisZeile: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .lastTextBaseline, spacing: 12) {
-                preisZahl
-                Spacer(minLength: HTStyle.Mass.eng)
-                einmalkaufZweizeilig
-            }
+    /// Preis und „Einmalkauf · kein Abo“ nebeneinander; bei großer Schrift steht der Zusatz darunter.
+    /// Kein `ViewThatFits`: Mit schrumpfendem Text darin kann die Anordnung endlos rechnen; bei der größten Schrift blieb
+    /// der Bildschirm leer (Bild 10c, Lauf 51086966141).
+    @ViewBuilder private var preisZeile: some View {
+        if grosseSchrift {
             VStack(alignment: .leading, spacing: 4) {
                 preisZahl
                 einmalkaufText
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: .lastTextBaseline, spacing: 12) {
+                preisZahl
+                Spacer(minLength: HTStyle.Mass.eng)
+                einmalkaufZweizeilig
+            }
         }
     }
 

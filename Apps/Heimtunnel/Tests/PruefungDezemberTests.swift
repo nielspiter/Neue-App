@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 @testable import Heimtunnel
 
 /// Tagebuch: echte Zeiten statt erfundener Dauer.
@@ -222,5 +223,30 @@ final class NachpruefungTests: XCTestCase {
     func testZeichenOhneFarbeLesbar() {
         let b = WLANBefund(name: "Café", sicherheit: .offen, anmeldeseite: .keine, zuhause: .nichtGeprueft, vertraut: false)
         XCTAssertEqual(WLANBewertung.zeugnis(b).zeilen.map { Befundzeichen($0, befund: b) }, [.kreuz, .haken, .strich])
+    }
+}
+
+/// Bei der größten iPhone-Schrift muss die Bezahlseite stehen, statt endlos zu rechnen (leeres Bild 10c, 22.12.2026).
+@MainActor
+final class GroessteSchriftTests: XCTestCase {
+    func testBezahlseiteStehtBeiGroessterSchrift() {
+        let werte = UserDefaults.standard
+        let vorher = werte.object(forKey: "seedDemo")
+        werte.set(true, forKey: "seedDemo")
+        defer { werte.set(vorher, forKey: "seedDemo") }
+        let start = Date()
+        for breite in [320.0, 393.0] {
+            let seite = UIHostingController(rootView: BezahlAnsicht()
+                .environmentObject(PlusStore())
+                .environment(\.dynamicTypeSize, .accessibility5))
+            let fenster = UIWindow(frame: CGRect(x: 0, y: 0, width: breite, height: 852))
+            fenster.rootViewController = seite
+            fenster.isHidden = false
+            fenster.layoutIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+            XCTAssertEqual(seite.view.bounds.width, breite, accuracy: 0.5)
+            fenster.isHidden = true
+        }
+        XCTAssertLessThan(Date().timeIntervalSince(start), 15)
     }
 }
