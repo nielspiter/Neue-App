@@ -60,36 +60,40 @@ struct OpenCheckCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // Drei Wege, gleich groß: richtig, falsch, unlesbar (bzw. ohne Wertung, wenn schon unlesbar).
-                HStack(spacing: 8) {
-                    Button {
-                        Haptics.tick(); withAnimation { task.decide(correct: true) }; onChange()
-                    } label: { Label(T("task.decide.correct"), systemImage: "checkmark").frame(maxWidth: .infinity) }
-                        .tint(Color.verdictRight)
-                    Button {
-                        Haptics.tick(); withAnimation { task.decide(correct: false) }; onChange()
-                    } label: { Label(T("task.decide.wrong"), systemImage: "xmark").frame(maxWidth: .infinity) }
-                        .tint(Color.verdictWrong)
-                    if task.unreadable {
-                        Button {
-                            Haptics.tick(); withAnimation { task.exclude() }; onChange()
-                        } label: { Label(T("task.decide.exclude.short"), systemImage: "minus.circle").frame(maxWidth: .infinity) }
-                            .tint(.primary)
-                    } else {
-                        Button {
-                            Haptics.tick(); withAnimation { task.markUnreadable() }; onChange()
-                        } label: { Label(T("task.decide.unreadable"), systemImage: "eye.slash").frame(maxWidth: .infinity) }
-                            .tint(.primary)
-                    }
+                // Passen sie nicht in eine Zeile (lange Sprache, große Schrift), stehen sie untereinander.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { decisionButtons }
+                    VStack(spacing: 8) { decisionButtons }
                 }
                 .buttonStyle(.bordered)
-                .controlSize(.large)
                 .labelStyle(.titleOnly)
                 .font(.system(.subheadline, weight: .semibold))
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+                .lineLimit(1)
             }
         }
         .sheet(isPresented: $showSource) { SourceCompareSheet(images: images, lines: [(task.number, task.question, task.studentAnswer)]) }
+    }
+
+    @ViewBuilder private var decisionButtons: some View {
+        Button {
+            Haptics.tick(); withAnimation { task.decide(correct: true) }; onChange()
+        } label: { Label(T("task.decide.correct"), systemImage: "checkmark").frame(maxWidth: .infinity) }
+            .tint(Color.verdictRight)
+        Button {
+            Haptics.tick(); withAnimation { task.decide(correct: false) }; onChange()
+        } label: { Label(T("task.decide.wrong"), systemImage: "xmark").frame(maxWidth: .infinity) }
+            .tint(Color.verdictWrong)
+        if task.unreadable {
+            Button {
+                Haptics.tick(); withAnimation { task.exclude() }; onChange()
+            } label: { Label(T("task.decide.exclude.short"), systemImage: "minus.circle").frame(maxWidth: .infinity) }
+                .tint(.primary)
+        } else {
+            Button {
+                Haptics.tick(); withAnimation { task.markUnreadable() }; onChange()
+            } label: { Label(T("task.decide.unreadable"), systemImage: "eye.slash").frame(maxWidth: .infinity) }
+                .tint(.primary)
+        }
     }
 }
 
