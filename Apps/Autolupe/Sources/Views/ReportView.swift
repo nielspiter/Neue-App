@@ -8,7 +8,8 @@ import PhotoCore
 struct ReportView: View {
     @Environment(GarageStore.self) private var store
     let inspectionID: UUID
-    let openWalk: (UUID, StationID?) -> Void
+    /// Diesen Rundgang fortsetzen (Rundgang-ID).
+    let resumeWalk: (UUID, StationID?) -> Void
 
     @State private var openID: UUID?
     @State private var showQuestions = false
@@ -53,7 +54,7 @@ struct ReportView: View {
                 if range.high > 0 {
                     AmountBlock(low: range.low, high: range.high, caption: T("report.range"))
                         .padding(.top, 12)
-                } else {
+                } else if inspection.remarkCount == 0 {
                     Text(T("report.noFindings", inspection.doneCount)).font(.body).foregroundStyle(Lupe.mute)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
@@ -112,8 +113,8 @@ struct ReportView: View {
             .frame(minHeight: 52)
             .accessibilityElement(children: .combine)
         }
-        if !inspection.warningLights.isEmpty {
-            WarningLights(names: inspection.warningLights).padding(.top, 16)
+        if !inspection.record(.interior).warningLights.isEmpty {
+            WarningLights(inspectionID: inspection.id).padding(.top, 16)
         }
         if let read = inspection.odometer, let listed = car.mileageKm, Rules.odometerConflict(read: read, listed: listed) {
             VStack(alignment: .leading, spacing: 4) {
@@ -133,7 +134,7 @@ struct ReportView: View {
                 Text(T(open.count == 1 ? "report.open.one" : "report.open", open.count)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                 Text(open.map(\.title).joined(separator: ", ")).lupe(.body).foregroundStyle(Lupe.mute)
                     .fixedSize(horizontal: false, vertical: true)
-                Button { openWalk(inspection.carID, open.first) } label: { Text(T("report.continue")) }
+                Button { resumeWalk(inspection.id, open.first) } label: { Text(T("report.continue")) }
                     .buttonStyle(LupeButtonStyle(kind: .frame, compact: true))
                     .padding(.top, 4)
             }
@@ -252,6 +253,7 @@ enum ReportExport {
         let range = Rules.negotiation(inspection.findings, askingPrice: car.askingPrice)
         var blocks: [ReportBlock] = [.heading(T(Rules.verdict(inspection, listedKm: car.mileageKm).key))]
         if inspection.hasSample { blocks.append(.note(T("demo.note"))) }
+        for issue in inspection.issues { blocks.append(.paragraph(issue.text)) }
         var facts: [(String, String)] = [(T("ms.walk"), T("walk.done", inspection.doneCount))]
         if range.high > 0 { facts.append((T("report.range"), Fmt.euroRange(range.low, range.high))) }
         if !car.vin.isEmpty { facts.append((T("form.vin"), car.vin)) }

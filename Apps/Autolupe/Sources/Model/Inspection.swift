@@ -173,8 +173,26 @@ struct StationRecord: Codable, Hashable, Sendable {
     var analyzedAt: Date?
     /// Beispiel-Ergebnis (Auswertung nicht eingerichtet): sichtbar markiert, zählt in keinem Vergleich.
     var isDemo = false
-    /// Foto-Tipp, wenn die Fotos für eine Aussage nicht reichten. Die Station bleibt dann offen.
+    /// Foto-Tipp, wenn die Fotos nicht oder nicht ganz reichten. Reichten sie für keine Aussage, bleibt die Station offen;
+    /// sonst (Innenraum bei ausgeschaltetem Motor) steht sie auf „nachsehen“.
     var retakeTip: String?
+    /// Vom Nutzer bestätigt: Die Warnleuchten gingen bei laufendem Motor aus.
+    var warningLightsCleared: Bool?
+}
+
+/// Auffälligkeit aus Messwerten statt aus einem Befund der KI. Station, Karte, Bericht und Vergleich zeigen dieselbe.
+enum StationIssue: Hashable, Sendable {
+    case warningLights([String])
+    case illegalTread(Double)
+    case odometer(read: Double, listed: Double)
+
+    var text: String {
+        switch self {
+        case .warningLights(let names): return T("issue.lights", names.joined(separator: ", "))
+        case .illegalTread(let mm): return T("issue.tread", Fmt.mm(mm))
+        case .odometer(let read, let listed): return T("report.odometer.conflict", Fmt.distance(km: read), Fmt.distance(km: listed))
+        }
+    }
 }
 
 enum StationState: Equatable, Sendable {
@@ -196,6 +214,8 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
     var finished: Date?
     var stations: [StationRecord] = StationID.allCases.map { StationRecord(station: $0) }
     var findings: [Finding] = []
+    /// Kilometer laut Inserat, vom Speicher aus dem Auto übernommen (für den Abgleich mit dem Tacho).
+    var listedKm: Double?
 
     func record(_ station: StationID) -> StationRecord {
         stations.first { $0.station == station } ?? StationRecord(station: station)
@@ -225,8 +245,50 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
         let record = record(station)
         guard record.done else { return .open }
         let here = findings.filter { $0.station == station && $0.counts }
-        if here.contains(where: \.isFlag) { return .flag }
-        return here.isEmpty ? .clear : .check
+        if here.contains(where: \.isFlag) || (station == .tires && Rules.isTreadIllegal(self)) { return .flag }
+        return here.isEmpty && issues(at: station).isEmpty && record.retakeTip == nil ? .clear : .check
+    }
+
+    /// Auffällige Messwerte einer Station. Was die KI schon als Befund nennt, steht nicht doppelt da.
+    func issues(at station: StationID) -> [StationIssue] {
+        guard record(station).done else { return [] }
+        func isFound(_ kind: String) -> Bool { findings.contains { $0.station == station && $0.counts && $0.kind == kind } }
+        switch station {
+        case .interior:
+            var list: [StationIssue] = []
+            if !warningLights.isEmpty, !isFound("warning_light") { list.append(.warningLights(warningLights)) }
+            if let read = odometer, let listed = listedKm, Rules.odometerConflict(read: read, listed: listed), !isFound("odometer") {
+                list.append(.odometer(read: read, listed: listed))
+            }
+            return list
+        case .tires:
+            guard Rules.isTreadIllegal(self), !isFound("tire"),
+                  let lowest = [treadFront, treadRear].compactMap({ $0 }).min() else { return [] }
+            return [.illegalTread(lowest)]
+        default:
+            return []
+        }
+    }
+
+    var issues: [StationIssue] { StationID.allCases.flatMap { issues(at: $0) } }
+    /// Alles, was auffiel: Befunde der KI und auffällige Messwerte.
+    var remarkCount: Int { counted.count + issues.count }
+    /// Mindestens eine Station ist „auffällig“ oder das Urteil verlangt erst eine Klärung.
+    var isAlarming: Bool {
+        let verdict = Rules.verdict(self)
+        return verdict == .workshopFirst || verdict == .clarifyFirst || StationID.allCases.contains { state($0) == .flag }
+    }
+
+    /// Wohin nach „Überspringen“: zur nächsten offenen Station, sonst zum Bericht, ganz ohne Ergebnis zurück.
+    enum SkipStep: Equatable, Sendable {
+        case station(StationID)
+        case report
+        case close
+    }
+
+    func stepAfterSkipping(_ station: StationID) -> SkipStep {
+        if let next = nextOpen(after: station) { return .station(next) }
+        return doneCount > 0 ? .report : .close
     }
 
     var doneCount: Int { stations.filter(\.done).count }
@@ -261,8 +323,11 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
     var treadFront: Double? { record(.tires).treadFrontMm }
     var treadRear: Double? { record(.tires).treadRearMm }
     var odometer: Double? { record(.interior).odometerKm }
-    /// Warnleuchten, die auf den Fotos des Innenraums leuchten.
-    var warningLights: [String] { record(.interior).warningLights }
+    /// Warnleuchten, die auf den Fotos des Innenraums leuchten und noch nicht geklärt sind.
+    var warningLights: [String] {
+        let interior = record(.interior)
+        return interior.warningLightsCleared == true ? [] : interior.warningLights
+    }
 }
 
 /// Regeln ohne KI: Verhandlungsspanne, Urteil, Kilometer-Plausibilität. Alles auf dem iPhone gerechnet.
@@ -277,8 +342,9 @@ enum Rules {
     static let legalTreadMm = 1.6
     /// Empfohlene Mindesttiefe Sommerreifen (ADAC): 3 mm.
     static let recommendedTreadMm = 3.0
-    /// Faustregel Laufleistung: 9.000–13.500 km je Jahr (übliche Spanne in Deutschland, KBA-Mittel etwa 12.000 km).
-    static let kmPerYear = 9_000.0...13_500.0
+    /// Faustregel Laufleistung: 5.000–17.000 km je Jahr. Oben das Mittel der Diesel (KBA 2024: 16.984 km), unten gut ein
+    /// Drittel weniger als das Mittel der Benziner (2025: 8.406 km), weil ältere Autos noch weniger fahren.
+    static let kmPerYear = 5_000.0...17_000.0
     /// Ab so vielen Stationen gilt der Rundgang als aussagekräftig …
     static let conclusiveStations = 9
     /// … aber nur, wenn diese drei dabei sind: Dort sitzen die teuren und die sicherheitswichtigen Mängel.
@@ -340,7 +406,7 @@ enum Rules {
         let critical = counted.filter { $0.severity == .critical }
         if critical.contains(where: { $0.confidence != .low }) { return .workshopFirst }
         if !critical.isEmpty || !inspection.warningLights.isEmpty { return .clarifyFirst }
-        if odometerConflict(read: inspection.odometer, listed: listedKm) { return .clarifyFirst }
+        if odometerConflict(read: inspection.odometer, listed: listedKm ?? inspection.listedKm) { return .clarifyFirst }
         if !inspection.isConclusive { return .tooEarly }
         return counted.isEmpty && !isTreadIllegal(inspection) ? .unremarkable : .withDiscount
     }
@@ -357,18 +423,27 @@ enum Rules {
         [inspection.treadFront, inspection.treadRear].compactMap { $0 }.contains { $0 < legalTreadMm }
     }
 
-    /// Bester im Vergleich: nur unter aussagekräftigen, echten Rundgängen; wenigste Befunde, dann niedrigerer Preis nach Abzug.
-    /// `nil`, wenn weniger als zwei vergleichbar sind oder die besten gleichauf liegen.
+    /// Bester im Vergleich: nur unter aussagekräftigen, echten Rundgängen. Ein Auto, das erst in die Werkstatt soll oder bei dem
+    /// erst etwas zu klären ist, gewinnt nie. Es zählen zuerst die deutlichen Mängel, dann alles Übrige, dann der Preis nach Abzug.
+    /// `nil`, wenn weniger als zwei vergleichbar sind, keines in Frage kommt oder die besten gleichauf liegen.
     static func bestInspection(_ entries: [(inspection: Inspection, price: Double?)]) -> UUID? {
         let fair = entries.filter { $0.inspection.isConclusive && !$0.inspection.hasSample }
         guard fair.count > 1 else { return nil }
-        func score(_ i: Inspection) -> Int { i.flagCount * 2 + i.counted.count }
-        let sorted = fair.sorted {
+        func score(_ i: Inspection) -> (Int, Int) {
+            // Verbotenes Profil wiegt wie ein deutlicher Mangel, auch wenn die KI es nicht als Befund nennt.
+            let bareTread = i.state(.tires) == .flag && !i.counted.contains { $0.station == .tires && $0.isFlag }
+            return (i.flagCount + (bareTread ? 1 : 0), i.remarkCount)
+        }
+        let eligible = fair.filter { entry in
+            let result = verdict(entry.inspection)
+            return result == .withDiscount || result == .unremarkable
+        }
+        let sorted = eligible.sorted {
             let a = score($0.inspection), b = score($1.inspection)
             return a != b ? a < b : ($0.price ?? .infinity) < ($1.price ?? .infinity)
         }
-        let first = sorted[0], second = sorted[1]
-        if score(first.inspection) == score(second.inspection), first.price == second.price { return nil }
+        guard let first = sorted.first else { return nil }
+        if sorted.count > 1, score(first.inspection) == score(sorted[1].inspection), first.price == sorted[1].price { return nil }
         return first.inspection.id
     }
 

@@ -7,7 +7,7 @@ struct VinView: View {
     @Environment(GarageStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
-    /// Aktuelles Auto: Ohne eigene Nummer bekommt es die eingetippte; sonst entsteht ein neues Auto.
+    /// Aktuelles Auto: Ohne eigene Nummer bekommt es die eingetippte; sonst fragt das Speichern, wem sie gehört.
     let car: Car?
     /// Fertig; mit Auto = Rundgang starten.
     let onDone: (Car?) -> Void
@@ -15,6 +15,8 @@ struct VinView: View {
     @State private var text = ""
     @State private var showMore = false
     @State private var isSaving = false
+    @State private var askOwner = false
+    @State private var walkAfterSave = false
     @State private var showScanner = false
     @FocusState private var focused: Bool
 
@@ -60,11 +62,11 @@ struct VinView: View {
                         .buttonStyle(LupeButtonStyle(kind: .frame, compact: true))
                     }
                     if vin.isWellFormed || !vin.invalidPositions.isEmpty {
-                        FinStrip(vin: vin, large: true, registrationYear: car?.registrationYear)
+                        FinStrip(vin: vin, large: true, registrationYear: listed?.registrationYear)
                     }
                     status
                     if vin.isWellFormed {
-                        FinLegend(vin: vin, registrationYear: car?.registrationYear)
+                        FinLegend(vin: vin, registrationYear: listed?.registrationYear)
                         comparison
                         hints
                         actions
@@ -90,14 +92,21 @@ struct VinView: View {
         }
     }
 
-    private var modelYear: Int? { vin.modelYear(referenceYear: year, registrationYear: car?.registrationYear) }
+    /// Auto, mit dessen Inserat verglichen wird: nur, wenn die Nummer zu ihm gehören kann (noch keine, dieselbe oder berichtigt).
+    private var listed: Car? {
+        guard let car else { return nil }
+        return car.vin.isEmpty || vin.isLikelyCorrection(of: VIN(car.vin)) ? car : nil
+    }
+
+    private var modelYearText: String? { vin.modelYearText(referenceYear: year, registrationYear: listed?.registrationYear) }
+    private var modelYear: Int? { vin.modelYear(referenceYear: year, registrationYear: listed?.registrationYear) }
 
     /// Ergebnis als Satz: „Ein Golf VII aus Wolfsburg, Modelljahr 2016.“
     private var sentence: String {
         let name = vin.modelName ?? vin.manufacturer?.brand ?? T("vin.unknownMake")
-        switch (vin.plantName, modelYear) {
-        case (let plant?, let y?): return T("vin.sentence.full", name, plant, String(y))
-        case (nil, let y?): return T("vin.sentence.year", name, String(y))
+        switch (vin.plantName, modelYearText) {
+        case (let plant?, let y?): return T("vin.sentence.full", name, plant, y)
+        case (nil, let y?): return T("vin.sentence.year", name, y)
         case (let plant?, nil): return T("vin.sentence.plant", name, plant)
         case (nil, nil): return T("vin.sentence.name", name)
         }
@@ -144,19 +153,25 @@ struct VinView: View {
     }
 
     private var rows: [Row] {
-        let listingMake = car?.listingMake ?? ""
-        let listingModel = car?.listingModel ?? ""
-        let regYear = car?.registrationYear
+        let listingMake = listed?.listingMake ?? ""
+        let listingModel = listed?.listingModel ?? ""
+        let regYear = listed?.registrationYear
         return [
             Row(id: "make", field: T("vin.row.make"), decoded: vin.manufacturer?.brand ?? "–", listing: listingMake,
                 match: ListingMatch.make(vin.manufacturer?.brand, listing: listingMake)),
             Row(id: "model", field: T("vin.row.model"), decoded: vin.modelName.map { "\($0) (\(vin.modelCode ?? ""))" } ?? "–",
-                listing: listingModel, match: ListingMatch.model(vin.modelName, listing: listingModel)),
-            Row(id: "year", field: T("vin.row.year"), decoded: modelYear.map { String($0) } ?? "–",
-                listing: car?.firstRegistration ?? "", match: ListingMatch.year(modelYear, registrationYear: regYear)),
+                listing: listingModel, match: ListingMatch.model(vin.model, listing: listingModel)),
+            Row(id: "year", field: T("vin.row.year"), decoded: modelYearText ?? "–",
+                listing: listed?.firstRegistration ?? "", match: ListingMatch.year(modelYear, registrationYear: regYear)),
             Row(id: "plant", field: T("vin.row.plant"), decoded: vin.plantName ?? (vin.plantCode.map { String($0) } ?? "–"),
                 listing: "", match: .unknown),
         ]
+    }
+
+    /// Was im Inserat steht; ohne belegte Aussage ausdrücklich „nicht abgeglichen“.
+    private func note(_ row: Row) -> String {
+        if row.listing.isEmpty { return T("vin.notInListing") }
+        return T(row.match == .unknown ? "vin.notCompared" : "vin.listing", row.listing)
     }
 
     private var comparison: some View {
@@ -185,7 +200,7 @@ struct VinView: View {
                     Text(row.field).lupe(.body).foregroundStyle(Lupe.mute).frame(minWidth: 70, alignment: .leading)
                     Text(row.decoded).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                     Spacer(minLength: 6)
-                    Text(row.listing.isEmpty ? T("vin.notInListing") : T("vin.listing", row.listing))
+                    Text(note(row))
                         .lupe(.note).foregroundStyle(row.match == .mismatch ? Lupe.warn : Lupe.mute)
                         .multilineTextAlignment(.trailing)
                 }
@@ -193,12 +208,12 @@ struct VinView: View {
                 .accessibilityElement(children: .combine)
                 LupeRule()
             }
-            if vin.manufacturer != nil, modelYear == nil {
+            if vin.manufacturer != nil, modelYearText == nil {
                 // Viele Marken nutzen Stelle 10 in Europa anders: lieber keine Aussage als ein falsches Jahr.
                 Text(T("vin.year.notUsed")).lupe(.note).foregroundStyle(Lupe.mute).padding(.top, 8)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if car == nil || (car?.listingMake.isEmpty ?? true) {
+            if listed == nil || (listed?.listingMake.isEmpty ?? true) {
                 Text(T("vin.compare.hint")).lupe(.note).foregroundStyle(Lupe.mute).padding(.top, 6)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -253,22 +268,27 @@ struct VinView: View {
                 .disabled(isSaving)
         }
         .padding(.top, 6)
+        .confirmationDialog(T("vin.other.title"), isPresented: $askOwner, titleVisibility: .visible) {
+            Button(T("vin.other.fix", car?.displayName ?? "")) { save(for: car, walk: walkAfterSave) }
+            Button(T("vin.other.new")) { save(for: nil, walk: walkAfterSave) }
+        }
     }
 
+    /// Trägt das Auto schon eine andere Nummer, entscheidet der Nutzer: berichtigen oder ein neues Auto.
     private func save(walk: Bool) {
         guard !isSaving, vin.isComplete else { return }
-        isSaving = true
-        var target: Car
-        if let car, car.vin.isEmpty || VIN(car.vin) == vin {
-            target = car
+        if let car, !car.vin.isEmpty, VIN(car.vin) != vin {
+            walkAfterSave = walk
+            askOwner = true
         } else {
-            target = Car()
+            save(for: car, walk: walk)
         }
-        target.vin = vin.text
-        if target.name.trimmed.isEmpty, let m = vin.manufacturer {
-            target.name = [m.brand, vin.modelName ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
-        }
-        let saved = store.save(target)
+    }
+
+    private func save(for owner: Car?, walk: Bool) {
+        guard !isSaving else { return }
+        isSaving = true
+        let saved = store.saveVin(vin, for: owner)
         Haptics.success()
         onDone(walk ? saved : nil)
     }

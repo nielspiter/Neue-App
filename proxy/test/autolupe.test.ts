@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage } from "../src/recipes/autolupe.ts";
+import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage, odometerTolerance } from "../src/recipes/autolupe.ts";
 import { cleanContext } from "../src/index.ts";
 
 test("autolupe: context from the app survives cleaning and reaches the prompt", () => {
@@ -110,4 +110,19 @@ test("autolupe: prompt asks for the spot without guessing and keeps retake_tip f
   const system = recipe.system("de");
   assert.match(system, /Never guess a position/);
   assert.match(system, /Never use it for optional extra photos/);
+});
+
+test("autolupe: small odometer differences are not a finding, same limits as in the app", () => {
+  assert.equal(odometerTolerance(50_000), 2000);
+  assert.equal(odometerTolerance(118_400), 3552);
+  const text = recipe.userText(cleanContext({ station: "interior", listed_mileage_km: "118400" }), "de");
+  assert.match(text, /up to 3552 km is normal/);
+  assert.doesNotMatch(text, /mention a difference as a finding/);
+});
+
+test("autolupe: self-test lights with the engine off are no warning lights", () => {
+  const system = recipe.system("de");
+  assert.match(system, /ENGINE IS RUNNING/);
+  assert.match(system, /self-test/);
+  assert.match(system, /never additionally as a finding/);
 });

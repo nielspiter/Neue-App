@@ -98,37 +98,70 @@ struct VIN: Equatable, Sendable {
     /// Reihenfolge der Jahreszeichen ab 1980 (ohne I, O, Q, U, Z und 0), Zyklus 30 Jahre.
     static let yearCodes: [Character] = Array("ABCDEFGHJKLMNPRSTVWXY123456789")
 
-    /// Modelljahr aus Stelle 10. Zwei mögliche Jahre (z. B. G = 1986 oder 2016): In Nordamerika entscheidet
-    /// Stelle 7 (Ziffer = bis 2009, Buchstabe = ab 2010); sonst gilt das jüngste Jahr, das nicht in der Zukunft liegt.
-    /// Außerhalb Nordamerikas nur bei Marken, die das Zeichen durchgehend setzen (`Manufacturer.usesYearCode`); bei anderen
-    /// bedeutet Stelle 10 etwas anderes, dann gibt es keine Aussage statt eines falschen Jahres.
-    /// Mit Erstzulassung gilt von beiden Jahren das nähere (T = 1996 oder 2026).
-    func modelYear(referenceYear: Int, registrationYear: Int? = nil) -> Int? {
-        guard isWellFormed, let code = char(10), let index = VIN.yearCodes.firstIndex(of: code) else { return nil }
+    /// Mögliche Modelljahre aus Stelle 10, das ältere zuerst; leer, wenn die Stelle nichts Belegtes aussagt.
+    /// Jedes Zeichen steht für zwei Jahre (S = 1995 oder 2025). Es entscheidet, in dieser Reihenfolge: in Nordamerika
+    /// Stelle 7 (Ziffer = bis 2009, Buchstabe = ab 2010), sonst die Erstzulassung (das nähere Jahr), sonst das erkannte
+    /// Modell (alle Modelle der Tabelle kamen nach 2000). Hilft nichts davon, bleiben beide Jahre stehen.
+    /// Außerhalb Nordamerikas nur bei Marken, die das Zeichen belegt setzen (`Manufacturer.usesYearCode`).
+    func modelYears(referenceYear: Int, registrationYear: Int? = nil) -> [Int] {
+        guard isWellFormed, let code = char(10), let index = VIN.yearCodes.firstIndex(of: code) else { return [] }
         let older = 1980 + index
         let newer = older + 30
         if isNorthAmerican, let seventh = char(7) {
-            return seventh.isNumber ? older : newer
+            return [seventh.isNumber ? older : newer]
         }
-        guard manufacturer?.usesYearCode == true else { return nil }
-        guard newer <= referenceYear + 1 else { return older }
-        if let registrationYear, abs(registrationYear - older) < abs(registrationYear - newer) { return older }
-        return newer
+        guard manufacturer?.usesYearCode == true else { return [] }
+        guard newer <= referenceYear + 1 else { return [older] }
+        if let registrationYear {
+            return [abs(registrationYear - older) < abs(registrationYear - newer) ? older : newer]
+        }
+        return model == nil ? [older, newer] : [newer]
+    }
+
+    /// Das Modelljahr, wenn es eindeutig ist.
+    func modelYear(referenceYear: Int, registrationYear: Int? = nil) -> Int? {
+        let years = modelYears(referenceYear: referenceYear, registrationYear: registrationYear)
+        return years.count == 1 ? years[0] : nil
+    }
+
+    /// „2016“ oder „1995 oder 2025“; `nil` ohne Aussage.
+    func modelYearText(referenceYear: Int, registrationYear: Int? = nil) -> String? {
+        let years = modelYears(referenceYear: referenceYear, registrationYear: registrationYear)
+        guard let first = years.first else { return nil }
+        return years.count > 1 ? T("vin.year.or", String(first), String(years[1])) : String(first)
     }
 
     // MARK: Hersteller, Modell, Werk
 
     var manufacturer: Manufacturer? { Manufacturer.lookup(wmi) }
 
-    /// Modellcode (Stellen 7–8) beim VW-Konzern in Europa, z. B. „AU“ = Golf VII.
+    /// Modellcode (Stellen 7–8) beim VW-Konzern, z. B. „AU“ = Golf VII.
     var modelCode: String? {
         guard isWellFormed, let m = manufacturer, m.group == .vwGroup else { return nil }
         return String(chars[6...7])
     }
 
-    var modelName: String? {
-        guard let code = modelCode else { return nil }
-        return VIN.vwModels[code]
+    /// Modell nach der belegten Tabelle; `nil`, wenn der Code dort nicht (oder bei einer anderen Marke) steht.
+    var model: VehicleModel? {
+        guard let code = modelCode, let brand = manufacturer?.brand, let model = VehicleModel.table[code],
+              model.brands.contains(brand) else { return nil }
+        return model
+    }
+
+    var modelName: String? { model?.name }
+
+    /// Vorschlag für den Namen eines neuen Autos („Volkswagen Golf VII“). Steht der Code für mehrere Modelle, nur die Marke.
+    var suggestedName: String? {
+        guard let brand = manufacturer?.brand else { return nil }
+        guard let model, !model.isAmbiguous else { return brand }
+        return brand + " " + model.name
+    }
+
+    /// Wahrscheinlich dieselbe Nummer mit Tippfehler: gleich lang und höchstens zwei Stellen anders, oder die alte war unvollständig.
+    func isLikelyCorrection(of old: VIN) -> Bool {
+        guard old.isWellFormed else { return true }
+        guard old.text.count == text.count else { return false }
+        return zip(old.text, text).filter { $0 != $1 }.count <= 2
     }
 
     /// Werk (Stelle 11). Klartext nur, wo die Zuordnung bekannt ist (VW, Audi); sonst nur das Zeichen.
@@ -142,19 +175,63 @@ struct VIN: Equatable, Sendable {
     /// Laufende Nummer (Stellen 12–17).
     var serial: String { isWellFormed ? String(text.suffix(6)) : "" }
 
-    /// Modellcodes des VW-Konzerns (Stellen 7–8), nur gängige und sichere Zuordnungen.
-    static let vwModels: [String: String] = [
-        "1K": "Golf V/VI", "AU": "Golf VII", "CD": "Golf VIII", "AW": "Polo VI", "6R": "Polo V",
-        "3C": "Passat B6/B7", "3G": "Passat B8", "5N": "Tiguan I", "AD": "Tiguan II", "1T": "Touran I",
-        "5E": "Octavia III", "NX": "Octavia IV", "8V": "A3 (8V)", "8K": "A4 (B8)", "8W": "A4 (B9)",
-        "5F": "Leon III", "KL": "Leon IV",
-    ]
-
     /// Werke je Marke (Stelle 11), nur bekannte Zuordnungen.
     static let plants: [String: [Character: String]] = [
         "Volkswagen": ["W": "Wolfsburg", "E": "Emden", "H": "Hannover", "P": "Zwickau"],
         "Audi": ["A": "Ingolstadt", "N": "Neckarsulm", "1": "Győr"],
     ]
+}
+
+/// Modell hinter einem Code (Stellen 7–8) des VW-Konzerns. Nur öffentlich belegte Codes (Quellen je Zeile in `ZAHLEN.md`);
+/// ein Code ohne Beleg fehlt hier und führt zu „nicht abgleichbar“, nie zu einem Verdacht.
+struct VehicleModel: Equatable, Sendable {
+    /// Anzeige („Golf VII“). Teilen sich mehrere Modelle den Code, stehen alle da („Leon III, Ateca“).
+    let name: String
+    let brands: [String]
+    /// Modellnamen, die zu diesem Code passen (klein, ohne Zeichen). Die Namen der ganzen Tabelle sind zugleich die
+    /// einzigen, die einem anderen Code widersprechen können.
+    let names: [String]
+    /// Passen auch, sind aber zu mehrdeutig für einen Widerspruch („CC“ steht auch für den Hubraum).
+    var alsoFits: [String] = []
+
+    var isAmbiguous: Bool { name.contains(",") }
+
+    private static func vw(_ name: String, _ names: String..., also: [String] = []) -> VehicleModel {
+        VehicleModel(name: name, brands: ["Volkswagen"], names: names, alsoFits: also)
+    }
+
+    private static func audi(_ name: String, _ names: String...) -> VehicleModel {
+        VehicleModel(name: name, brands: ["Audi"], names: names)
+    }
+
+    private static func seat(_ name: String, _ names: String...) -> VehicleModel {
+        VehicleModel(name: name, brands: ["SEAT"], names: names)
+    }
+
+    private static func skoda(_ name: String, _ names: String...) -> VehicleModel {
+        VehicleModel(name: name, brands: ["Škoda"], names: names)
+    }
+
+    static let table: [String: VehicleModel] = [
+        "1K": vw("Golf V/VI, Jetta", "golf", "jetta"), "5G": vw("Golf VII", "golf"), "AU": vw("Golf VII", "golf"),
+        "CD": vw("Golf VIII", "golf"), "BU": vw("Jetta VII", "jetta"), "6R": vw("Polo V", "polo"), "AW": vw("Polo VI", "polo"),
+        "3C": vw("Passat, CC", "passat", also: ["cc"]), "3G": vw("Passat B8", "passat"),
+        "AN": vw("Arteon", "arteon", also: ["cc"]), "3H": vw("Arteon", "arteon", also: ["cc"]),
+        "5N": vw("Tiguan", "tiguan"), "AD": vw("Tiguan II", "tiguan"), "BW": vw("Tiguan II", "tiguan"), "AX": vw("Tiguan II", "tiguan"),
+        "1T": vw("Touran", "touran"), "A1": vw("T-Roc", "troc"), "C1": vw("T-Cross", "tcross"),
+        "E2": vw("ID.4", "id4", also: ["id5"]), "E8": vw("ID.4", "id4", also: ["id5"]),
+        "2K": vw("Caddy", "caddy"),
+        "7N": VehicleModel(name: "Sharan, Alhambra", brands: ["Volkswagen", "SEAT"], names: ["sharan", "alhambra"]),
+        "8V": audi("A3 (8V)", "a3", "s3", "rs3"), "GA": audi("Q2", "q2", "sq2"), "8U": audi("Q3", "q3", "rsq3"),
+        "F3": audi("Q3 II", "q3", "rsq3"), "8R": audi("Q5", "q5", "sq5"),
+        "5F": seat("Leon III, Ateca", "leon", "ateca"), "KL": seat("Leon IV", "leon"), "K1": seat("Born", "born"),
+        "NE": skoda("Octavia III", "octavia"), "NX": skoda("Octavia IV", "octavia"), "PJ": skoda("Fabia IV", "fabia"),
+        "NW": skoda("Scala, Kamiq", "scala", "kamiq"), "NU": skoda("Karoq", "karoq"), "NS": skoda("Kodiaq", "kodiaq"),
+        "3V": skoda("Superb III", "superb"), "NP": skoda("Superb III", "superb"),
+    ]
+
+    /// Alle Modellnamen der Tabelle.
+    static let known = Set(table.values.flatMap(\.names))
 }
 
 /// Hersteller nach WMI (Stellen 1–3). Häufigste Marken in Europa und Nordamerika.
@@ -166,11 +243,9 @@ struct Manufacturer: Equatable, Sendable {
     /// Zusatz („Pkw“, „Nutzfahrzeuge“, „USA“ …), leer wenn keiner.
     let detail: String
     let group: Group
-    /// Setzt diese Marke das Modelljahr-Zeichen (Stelle 10) auch in Europa durchgehend? Nur sichere Fälle; Mercedes-Benz,
-    /// BMW, Ford, Renault, Peugeot, Citroën, Fiat, Toyota und andere nutzen die Stelle in Europa anders oder uneinheitlich.
-    var usesYearCode: Bool {
-        group == .vwGroup || ["Porsche", "Opel", "Volvo", "Saab", "Jaguar", "Land Rover", "Hyundai", "Kia", "Tesla"].contains(brand)
-    }
+    /// Setzt diese Marke das Modelljahr-Zeichen (Stelle 10) auch in Europa? Nur belegte Fälle (`ZAHLEN.md`); bei allen anderen
+    /// steht kein Jahr, denn ein falsches Jahr wäre ein falscher Verdacht.
+    var usesYearCode: Bool { group == .vwGroup || ["Opel", "Volvo", "Tesla"].contains(brand) }
     /// Marke für die Werk-Tabelle.
     var wmiBrand: String { brand }
 
@@ -182,16 +257,20 @@ struct Manufacturer: Equatable, Sendable {
         Manufacturer(brand: brand, detail: detail, group: vw ? .vwGroup : .other)
     }
 
-    /// WMI-Tabelle (Stand 12/2026, gängige Kennungen nach SAE/ISO-Zuteilung).
+    /// WMI-Tabelle (Stand 12/2026): jede Kennung gegen eine öffentliche Liste geprüft, siehe `ZAHLEN.md`.
     static let table: [String: Manufacturer] = [
-        "WVW": m("Volkswagen", "Pkw", vw: true), "WV1": m("Volkswagen", "Nutzfahrzeuge", vw: true),
+        "WVW": m("Volkswagen", "Pkw", vw: true), "WVG": m("Volkswagen", "SUV", vw: true),
+        "1VW": m("Volkswagen", "USA", vw: true), "1V2": m("Volkswagen", "USA", vw: true),
+        "3VW": m("Volkswagen", "Mexiko", vw: true), "3VV": m("Volkswagen", "Mexiko", vw: true),
+        "WV1": m("Volkswagen", "Nutzfahrzeuge", vw: true),
         "WV2": m("Volkswagen", "Bus", vw: true), "WAU": m("Audi", vw: true), "WUA": m("Audi", "Sport", vw: true),
+        "WA1": m("Audi", "SUV", vw: true), "TRU": m("Audi", "Ungarn", vw: true),
         "TMB": m("Škoda", vw: true), "VSS": m("SEAT", vw: true), "WP0": m("Porsche"), "WP1": m("Porsche", "SUV"),
         "WBA": m("BMW"), "WBS": m("BMW", "M"), "WBY": m("BMW", "i"), "WMW": m("MINI"),
         "WDB": m("Mercedes-Benz"), "WDD": m("Mercedes-Benz"), "WDC": m("Mercedes-Benz", "SUV"),
         "W1K": m("Mercedes-Benz"), "W1N": m("Mercedes-Benz", "SUV"), "W1V": m("Mercedes-Benz", "Van"), "WME": m("smart"),
         "W0L": m("Opel"), "W0V": m("Opel"), "WF0": m("Ford", "Deutschland"),
-        "VF1": m("Renault"), "VF3": m("Peugeot"), "VF7": m("Citroën"), "VR3": m("Peugeot"), "VR7": m("Citroën"),
+        "VF1": m("Renault"), "VF3": m("Peugeot"), "VF7": m("Citroën"), "VR1": m("DS"), "VR3": m("Peugeot"), "VR7": m("Citroën"),
         "UU1": m("Dacia"), "ZFA": m("Fiat"), "ZAR": m("Alfa Romeo"), "ZFF": m("Ferrari"), "ZHW": m("Lamborghini"),
         "SAL": m("Land Rover"), "SAJ": m("Jaguar"), "YV1": m("Volvo"), "YS3": m("Saab"),
         "KMH": m("Hyundai"), "TMA": m("Hyundai", "Tschechien"), "KNA": m("Kia"), "KNE": m("Kia"), "U5Y": m("Kia", "Slowakei"),
@@ -214,26 +293,27 @@ enum ListingMatch: Equatable, Sendable {
     /// Steht nicht im Inserat (oder nicht in der Nummer): keine Aussage.
     case unknown
 
-    /// Hersteller: gleich, wenn eine Angabe die andere enthält („VW“ ↔ „Volkswagen“ über Kurzformen).
+    /// Hersteller gegen Inserat. „Passt nicht“ nur, wenn im Inserat eine bekannte andere Marke steht, die auch nicht unter
+    /// derselben Kennung verkauft wird. Unbekanntes und Tippfehler: keine Aussage.
     static func make(_ decoded: String?, listing: String) -> ListingMatch {
-        let l = normalize(listing)
-        guard let decoded, !l.isEmpty else { return .unknown }
-        let d = normalize(decoded)
-        let aliases: [String: [String]] = [
-            "volkswagen": ["vw"], "mercedesbenz": ["mercedes", "mb", "benz"], "skoda": ["škoda"], "citroen": ["citroën"],
-            "landrover": ["rangerover"], "alfaromeo": ["alfa"], "mini": ["bmwmini"],
-        ]
-        let names = [d] + (aliases[d] ?? [])
-        return names.contains { l.contains($0) || $0.contains(l) } ? .match : .mismatch
+        guard let decoded, !listing.trimmed.isEmpty else { return .unknown }
+        let own = normalize(decoded)
+        let found = makes(in: listing)
+        if found.contains(own) || !found.isDisjoint(with: sameCode[own] ?? []) { return .match }
+        let short = normalize(listing)
+        if short.count >= 3, own.hasPrefix(short) { return .match } // „Merc“
+        if found.isEmpty || !found.isDisjoint(with: sharedPlants[own] ?? []) { return .unknown }
+        return .mismatch
     }
 
-    /// Modell: gleich, wenn das erste Wort des Inserats im entschlüsselten Namen steht („Golf“ ↔ „Golf VII“).
-    static func model(_ decoded: String?, listing: String) -> ListingMatch {
-        guard let decoded else { return .unknown }
-        let first = listing.split(separator: " ").first.map(String.init) ?? ""
-        let l = normalize(first)
-        guard !l.isEmpty else { return .unknown }
-        return normalize(decoded).contains(l) ? .match : .mismatch
+    /// Modell gegen Inserat. „Passt nicht“ nur bei eindeutigem Widerspruch: Der Code ist belegt, im Inserat steht ein anderer
+    /// belegter Modellname und keiner, der zum Code passt.
+    static func model(_ model: VehicleModel?, listing: String) -> ListingMatch {
+        guard let model, !listing.trimmed.isEmpty else { return .unknown }
+        let parts = words(listing)
+        func contains(_ name: String) -> Bool { parts.contains { mentions(name, in: $0) } }
+        if (model.names + model.alsoFits).contains(where: contains) { return .match }
+        return VehicleModel.known.contains(where: contains) ? .mismatch : .unknown
     }
 
     /// Modelljahr gegen Erstzulassung: Das Modelljahr beginnt oft im Vorjahr, und Lagerwagen werden bis zu zwei Jahre später
@@ -241,6 +321,62 @@ enum ListingMatch: Equatable, Sendable {
     static func year(_ modelYear: Int?, registrationYear: Int?) -> ListingMatch {
         guard let modelYear, let registrationYear else { return .unknown }
         return (-1...2).contains(registrationYear - modelYear) ? .match : .mismatch
+    }
+
+    /// Marken, die unter derselben Hersteller-Kennung verkauft werden: gilt als passend.
+    private static let sameCode: [String: Set<String>] = [
+        "seat": ["cupra"], "citroen": ["ds"], "ds": ["citroen"], "fiat": ["abarth"], "opel": ["vauxhall"], "mini": ["bmw"],
+        "hyundai": ["genesis"], "toyota": ["scion"], "nissan": ["infiniti", "datsun"], "jeep": ["chrysler", "dodge"],
+    ]
+
+    /// Marken, die Autos füreinander bauen oder früher zusammengehörten: kein Widerspruch, aber auch keine Bestätigung.
+    private static let sharedPlants: [String: Set<String>] = {
+        let groups: [Set<String>] = [
+            ["renault", "dacia", "alpine", "nissan", "mitsubishi", "smart", "mercedesbenz", "opel", "fiat"],
+            ["peugeot", "citroen", "ds", "opel", "fiat", "toyota", "mitsubishi", "alfaromeo", "lancia", "jeep", "chrysler", "dodge", "abarth"],
+            ["toyota", "lexus", "subaru", "suzuki", "mazda"], ["suzuki", "opel", "fiat", "subaru"], ["ford", "mazda"],
+            ["jaguar", "landrover"], ["hyundai", "kia"], ["bmw", "mini", "alpina"],
+            ["opel", "chevrolet", "saab"], ["volvo", "polestar"], ["mercedesbenz", "chrysler", "smart"],
+        ]
+        var result: [String: Set<String>] = [:]
+        for group in groups {
+            for make in group { result[make, default: []].formUnion(group.subtracting([make])) }
+        }
+        return result
+    }()
+
+    /// Schreibweisen je Marke. Nur diese Marken können widersprechen.
+    private static let makeWords: [String: [String]] = [
+        "volkswagen": ["volkswagen", "vw"], "mercedesbenz": ["mercedes", "benz", "mb", "amg", "maybach"], "bmw": ["bmw"], "mini": ["mini"],
+        "audi": ["audi"], "skoda": ["skoda"], "seat": ["seat"], "cupra": ["cupra"], "porsche": ["porsche"], "opel": ["opel"],
+        "vauxhall": ["vauxhall"], "ford": ["ford"], "renault": ["renault"], "dacia": ["dacia"], "alpine": ["alpine"], "peugeot": ["peugeot"],
+        "citroen": ["citroen"], "ds": ["ds", "ds3", "ds4", "ds5", "ds7", "ds9"], "fiat": ["fiat"], "abarth": ["abarth"],
+        "alfaromeo": ["alfa"], "lancia": ["lancia"], "ferrari": ["ferrari"], "lamborghini": ["lamborghini"], "jeep": ["jeep"],
+        "chrysler": ["chrysler"], "dodge": ["dodge"], "landrover": ["landrover", "rangerover"], "jaguar": ["jaguar"], "volvo": ["volvo"],
+        "polestar": ["polestar"], "saab": ["saab"], "hyundai": ["hyundai"], "genesis": ["genesis"], "kia": ["kia"], "toyota": ["toyota"],
+        "lexus": ["lexus"], "scion": ["scion"], "honda": ["honda"], "nissan": ["nissan"], "infiniti": ["infiniti"], "datsun": ["datsun"],
+        "mazda": ["mazda"], "suzuki": ["suzuki"], "mitsubishi": ["mitsubishi"], "subaru": ["subaru"], "chevrolet": ["chevrolet"],
+        "tesla": ["tesla"], "smart": ["smart"], "alpina": ["alpina"], "man": ["man"],
+    ]
+
+    private static func makes(in listing: String) -> Set<String> {
+        let parts = words(listing)
+        return Set(makeWords.filter { entry in entry.value.contains { parts.contains($0) } }.keys)
+    }
+
+    /// Wörter einer Angabe, dazu je zwei benachbarte zusammen („Land Rover“ → landrover, „RS 3“ → rs3, „T-Roc“ → troc).
+    private static func words(_ text: String) -> Set<String> {
+        let single = text.split { !$0.isLetter && !$0.isNumber }.map { normalize(String($0)) }.filter { !$0.isEmpty }
+        return Set(single + zip(single, single.dropFirst()).map { $0 + $1 })
+    }
+
+    /// Steht der Modellname in diesem Wort? Kurze Namen nur am Wortanfang und nicht vor weiteren Ziffern
+    /// („a3sportback“ ja, „a35“ nein), lange auch mittendrin („egolf“, „golf7“).
+    private static func mentions(_ name: String, in word: String) -> Bool {
+        if name.count <= 2, !name.contains(where: \.isNumber) { return word == name }
+        guard name.contains(where: \.isNumber) else { return word.contains(name) }
+        guard word.hasPrefix(name) else { return false }
+        return !(word.dropFirst(name.count).first?.isNumber ?? false)
     }
 
     private static func normalize(_ text: String) -> String {

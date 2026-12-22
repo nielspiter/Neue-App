@@ -85,7 +85,7 @@
 "tip.engine.1" = "Oil and coolant: level, colour, foam under the cap?";
 "tip.engine.2" = "Damp, oily spots on or under the engine?";
 "tip.engine.3" = "Wing bolts: tool marks suggest a replacement.";
-"tip.interior.1" = "Ignition on: do warning lights go out once the engine runs?";
+"tip.interior.1" = "Run the engine outdoors: which warning lights stay on?";
 "tip.interior.2" = "Photograph the odometer, wear on steering wheel, pedals, seat.";
 "tip.interior.3" = "Damp carpet or a smell of mould?";
 "tip.tires.1" = "Tread depth front and rear, even wear?";
@@ -102,7 +102,7 @@
 "walk.pause" = "Close the walk-round";
 "walk.report" = "To the report";
 "walk.cap.title" = "Enough analyses for today";
-"walk.cap.text" = "Your subscription includes up to %ld analyses a day. You can continue tomorrow; checklists and reports work any time.";
+"walk.cap.text" = "There are up to %ld analyses a day. You can continue tomorrow; checklists and reports work any time.";
 "scan.title" = "Station %ld · %@";
 "scan.step.1" = "Looking at paint, gaps and edges …";
 "scan.step.2" = "Searching for rust, dents and wear …";
@@ -140,7 +140,7 @@
 "report.tread.none" = "not read";
 "report.km.usual" = "typical %@ to %@";
 "report.km.ok" = "in line with age";
-"report.km.low" = "unusually low – check records";
+"report.km.low" = "low mileage – look at the service book";
 "report.km.high" = "high mileage – expect wear";
 "report.km.source" = "Rule of thumb for Germany: %@ to %@ a year.";
 "report.open" = "%ld stations still open";
@@ -167,7 +167,7 @@
 "reports.row.price" = "Asking price";
 "reports.row.findings" = "Findings";
 "reports.row.realistic" = "Minus room to negotiate, estimated";
-"reports.best.note" = "Highlighted: the car with the fewest findings in the photos; if equal, the cheaper one. This is not advice to buy.";
+"reports.best.note" = "Highlighted: the car with the mildest findings in the photos; if equal, the cheaper one. Never a car where something has to be cleared up first. This is not advice to buy.";
 "reports.discarded" = "discarded";
 "form.title.new" = "What does the ad say?";
 "form.title.edit" = "Car details";
@@ -347,7 +347,7 @@
 "report.share" = "Share report as PDF";
 "pdf.km.listing" = "Mileage in the ad";
 "reports.row.stations" = "Stations done";
-"reports.best.none" = "For a fair comparison at least two cars need 9 stations each, including engine bay, interior and tyres.";
+"reports.best.none" = "No car is highlighted. This takes two cars with 9 stations each, including engine bay, interior and tyres. Cars where something has to be cleared up first and ties do not count.";
 "demo.none" = "There is no sample for this station.";
 "demo.note" = "Sample with a staged picture: this is what a result looks like. It says nothing about your car. Not an expert report.";
 "demo.tag" = "Sample";
@@ -367,13 +367,27 @@
 "vin.scan.denied.text" = "Allow Rondaro to use the camera in Settings, or type the number.";
 "vin.scan.denied.settings" = "Open Settings";
 "vin.scan.denied.type" = "Type the number";
-"vin.year.notUsed" = "In Europe this make does not use position 10 consistently for the model year, so none is shown.";
+"vin.year.notUsed" = "For this make there is no proof that position 10 gives the model year in Europe, so none is shown.";
 "core.onboarding.price.nofree" = "The first inspection is free. After that %1$@ per %2$@, cancel anytime. Nothing is charged before that.";
 "core.onboarding.price.nofree.trial" = "The first inspection is free. With a subscription: %3$d days free, then %1$@ per %2$@, cancel anytime.";
 "core.onboarding.price.nofree.unknown" = "The first inspection is free. You will see the price for more before anything is charged.";
 "core.settings.noFree" = "The first inspection is free, more with a subscription.";
 "core.settings.getPremium" = "See subscription";
-"core.settings.delete.message" = "This deletes cars, reports, photos, ticks, unfinished entries, cached analyses, your answer from the start and your consent to AI analysis. Language, unit and the note whether the free inspection was used stay. Your subscription continues with Apple.";
+"core.settings.delete.message" = "This deletes cars, reports, photos, ticks, unfinished entries, cached analyses, your answer from the start and your consent to AI analysis. Language, unit and the note whether the free inspection was used stay, and in the keychain a random device ID against abuse. Your subscription continues with Apple.";
 "core.settings.language" = "Change iPhone language";
 "core.paywall.restore" = "Restore";
 "core.paywall.terms" = "Terms";
+
+/* Vorprüfung Teil B, 22.12.2026 */
+"issue.lights" = "Warning light on: %@";
+"issue.tread" = "Tyre tread %@, illegal below 1.6 mm";
+"result.warnings.off" = "Goes out with the engine running";
+"result.warnings.on" = "Stays on after all";
+"result.warnings.cleared" = "Went out with the engine running: %@";
+"result.kept" = "Your earlier result for this station is kept.";
+"vin.year.or" = "%@ or %@";
+"vin.notCompared" = "Ad: %@ – we could not compare this";
+"vin.other.title" = "This car already has a different number. What would you like to do?";
+"vin.other.fix" = "Correct the number: %@";
+"vin.other.new" = "Add a new car";
+"form.firstReg.hint" = "We could not read the first registration. Write it like this: 03/2016";

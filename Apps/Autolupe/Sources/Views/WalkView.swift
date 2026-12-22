@@ -113,16 +113,7 @@ struct WalkView: View {
 
     @ViewBuilder
     private func lastResult(_ inspection: Inspection) -> some View {
-        let record = inspection.record(current)
-        let text: String? = {
-            if record.done {
-                let here = inspection.findings(at: current).filter(\.counts)
-                return here.isEmpty ? T("result.verdict.clear") : Fmt.findings(here.count) + ": " + here.map(\.title).joined(separator: ", ")
-            }
-            if let tip = record.retakeTip { return T("walk.unclear", tip) }
-            return record.skipped ? T("walk.skipped") : nil
-        }()
-        if let text {
+        if let text = StationText.lastResult(inspection, current) {
             Text(text).lupe(.body).foregroundStyle(inspection.state(current) == .flag ? Lupe.warn : Lupe.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
@@ -157,9 +148,7 @@ struct WalkView: View {
                 .buttonStyle(LupeButtonStyle(kind: .accent))
                 .accessibilityLabel(T("walk.shoot.a11y", current.number, current.title))
                 Button {
-                    store.skip(current, in: inspectionID)
-                    Haptics.tick()
-                    advance()
+                    skip()
                 } label: { Text(T("walk.skip")) }
                     .buttonStyle(QuietButtonStyle())
             }
@@ -181,10 +170,25 @@ struct WalkView: View {
         current = next
     }
 
+    /// Überspringen; war es die letzte offene Station, geht es zum Bericht statt stehen zu bleiben.
+    private func skip() {
+        store.skip(current, in: inspectionID)
+        Haptics.tick()
+        switch store.inspection(inspectionID)?.stepAfterSkipping(current) ?? .close {
+        case .station(let next):
+            current = next
+        case .report:
+            store.finish(inspectionID)
+            onClose(true)
+        case .close:
+            onClose(false)
+        }
+    }
+
     private func open(_ station: StationID) {
-        // Faire Grenze im Abo (Kosten je Tag). Die Gratis-Besichtigung ist davon nicht betroffen.
+        // Faire Grenze (Kosten je Tag), auch gratis: Unklare Fotos verbrauchen keinen Gratis-Versuch, kosten aber.
         let isFree = store.isFree(inspectionID, station: station)
-        if !isFree, core.purchases.hasAccess, store.isOverDailyCap {
+        if isFree || core.purchases.hasAccess, store.isOverDailyCap {
             showCapAlert = true
             return
         }

@@ -122,6 +122,7 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
     /// Die Fotos reichten nicht für eine Aussage (zu dunkel, unscharf, falsche Stelle): kein „ohne Befund“.
     var isInconclusive: Bool {
         isVehicle && !retakeTip.trimmed.isEmpty && findings.isEmpty && treadFront == nil && treadRear == nil && odometer == nil
+            && warningLights.isEmpty
     }
 
     /// Befunde dieser Station für den Bericht. `photoCount` = Zahl der ausgewerteten Fotos (für die Fundstelle).

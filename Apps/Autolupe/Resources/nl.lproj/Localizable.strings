@@ -85,7 +85,7 @@
 "tip.engine.1" = "Olie en koelvloeistof: peil, kleur, schuim onder de dop?";
 "tip.engine.2" = "Vochtige, olieachtige plekken op of onder de motor?";
 "tip.engine.3" = "Bouten van spatborden: gereedschapssporen wijzen op vervanging.";
-"tip.interior.1" = "Contact aan: gaan waarschuwingslampjes uit als de motor loopt?";
+"tip.interior.1" = "Motor buiten laten draaien: welke waarschuwingslampjes blijven aan?";
 "tip.interior.2" = "Kilometerstand fotograferen, slijtage van stuur, pedalen, stoel.";
 "tip.interior.3" = "Vochtige vloerbedekking of schimmelgeur?";
 "tip.tires.1" = "Profieldiepte voor en achter, gelijkmatig versleten?";
@@ -102,7 +102,7 @@
 "walk.pause" = "Rondgang sluiten";
 "walk.report" = "Naar het rapport";
 "walk.cap.title" = "Genoeg analyses voor vandaag";
-"walk.cap.text" = "Het abonnement omvat tot %ld analyses per dag. Morgen verder; checklists en rapporten werken altijd.";
+"walk.cap.text" = "Er zijn tot %ld analyses per dag. Morgen verder; checklists en rapporten werken altijd.";
 "scan.title" = "Punt %ld · %@";
 "scan.step.1" = "Lak, naden en randen bekijken …";
 "scan.step.2" = "Zoeken naar roest, deuken en slijtage …";
@@ -140,7 +140,7 @@
 "report.tread.none" = "niet afgelezen";
 "report.km.usual" = "gebruikelijk %@ tot %@";
 "report.km.ok" = "past bij de leeftijd";
-"report.km.low" = "opvallend weinig – bewijzen nakijken";
+"report.km.low" = "weinig gereden – bekijk het onderhoudsboekje";
 "report.km.high" = "veel gereden – rekening houden met slijtage";
 "report.km.source" = "Vuistregel voor Duitsland: %@ tot %@ per jaar.";
 "report.open" = "%ld punten nog open";
@@ -167,7 +167,7 @@
 "reports.row.price" = "Vraagprijs";
 "reports.row.findings" = "Bevindingen";
 "reports.row.realistic" = "Min de ruimte, geschat";
-"reports.best.note" = "Uitgelicht: de auto met de minste bevindingen op de foto's; bij gelijke stand de goedkopere. Dit is geen koopadvies.";
+"reports.best.note" = "Uitgelicht: de auto met de lichtste bevindingen op de foto's; bij gelijke stand de goedkopere. Nooit een auto waar eerst iets opgehelderd moet worden. Dit is geen koopadvies.";
 "reports.discarded" = "afgewezen";
 "form.title.new" = "Wat staat er in de advertentie?";
 "form.title.edit" = "Autogegevens";
@@ -347,7 +347,7 @@
 "report.share" = "Rapport als PDF delen";
 "pdf.km.listing" = "Kilometers in de advertentie";
 "reports.row.stations" = "Punten klaar";
-"reports.best.none" = "Voor een eerlijke vergelijking zijn bij twee auto's 9 punten nodig, met motorruimte, interieur en banden.";
+"reports.best.none" = "Geen auto uitgelicht. Daarvoor zijn twee auto's met elk 9 punten nodig, met motorruimte, interieur en banden. Auto's waar eerst iets opgehelderd moet worden en een gelijke stand tellen niet.";
 "demo.none" = "Voor dit punt is er geen voorbeeld.";
 "demo.note" = "Voorbeeld met nagemaakt beeld: zo ziet een resultaat eruit. Het zegt niets over jouw auto. Geen expertise.";
 "demo.tag" = "Voorbeeld";
@@ -367,13 +367,27 @@
 "vin.scan.denied.text" = "Sta Rondaro de camera toe in Instellingen, of typ het nummer.";
 "vin.scan.denied.settings" = "Instellingen openen";
 "vin.scan.denied.type" = "Nummer typen";
-"vin.year.notUsed" = "Dit merk gebruikt positie 10 in Europa niet altijd voor het modeljaar. Daarom staat er hier geen.";
+"vin.year.notUsed" = "Voor dit merk is niet aangetoond dat positie 10 in Europa het modeljaar aangeeft. Daarom staat er hier geen.";
 "core.onboarding.price.nofree" = "De eerste keuring is gratis. Daarna %1$@ per %2$@, op elk moment opzegbaar. Eerder wordt er niets afgeschreven.";
 "core.onboarding.price.nofree.trial" = "De eerste keuring is gratis. Met abonnement: %3$d dagen gratis proberen, daarna %1$@ per %2$@, op elk moment opzegbaar.";
 "core.onboarding.price.nofree.unknown" = "De eerste keuring is gratis. De prijs voor meer zie je voordat er iets wordt afgeschreven.";
 "core.settings.noFree" = "De eerste keuring is gratis, meer met een abonnement.";
 "core.settings.getPremium" = "Abonnement bekijken";
-"core.settings.delete.message" = "Verwijderd worden auto's, rapporten, foto's, vinkjes, onafgemaakte invoer, tijdelijk bewaarde analyses, je antwoord bij de start en je toestemming voor AI-analyse. Taal, eenheid en of de gratis keuring is gebruikt blijven staan. Je abonnement loopt door bij Apple.";
+"core.settings.delete.message" = "Verwijderd worden auto's, rapporten, foto's, vinkjes, onafgemaakte invoer, tijdelijk bewaarde analyses, je antwoord bij de start en je toestemming voor AI-analyse. Taal, eenheid en of de gratis keuring is gebruikt blijven staan, plus een willekeurige apparaatcode in de sleutelhanger tegen misbruik. Je abonnement loopt door bij Apple.";
 "core.settings.language" = "iPhone-taal wijzigen";
 "core.paywall.restore" = "Herstellen";
 "core.paywall.terms" = "Voorwaarden";
+
+/* Vorprüfung Teil B, 22.12.2026 */
+"issue.lights" = "Waarschuwingslampje aan: %@";
+"issue.tread" = "Bandenprofiel %@, verboden onder 1,6 mm";
+"result.warnings.off" = "Gaat uit bij draaiende motor";
+"result.warnings.on" = "Blijft toch aan";
+"result.warnings.cleared" = "Ging uit bij draaiende motor: %@";
+"result.kept" = "Je eerdere resultaat voor dit punt blijft bewaard.";
+"vin.year.or" = "%@ of %@";
+"vin.notCompared" = "Advertentie: %@ – konden we niet vergelijken";
+"vin.other.title" = "Deze auto heeft al een ander nummer. Wat wil je doen?";
+"vin.other.fix" = "Nummer verbeteren: %@";
+"vin.other.new" = "Nieuwe auto toevoegen";
+"form.firstReg.hint" = "De eerste registratie konden we niet lezen. Schrijf het zo: 03/2016";

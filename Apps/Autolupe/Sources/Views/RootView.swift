@@ -41,10 +41,10 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                GarageView(sheet: $sheet, openWalk: openWalk, newWalk: newWalk, openReport: openReport)
+                GarageView(sheet: $sheet, openWalk: openWalk, resumeWalk: resumeWalk, newWalk: newWalk, openReport: openReport)
                     .tag("garage")
                     .toolbar(.hidden, for: .tabBar)
-                ReportsView(path: $reportPath, openWalk: openWalk)
+                ReportsView(path: $reportPath, resumeWalk: resumeWalk)
                     .tag("reports")
                     .toolbar(.hidden, for: .tabBar)
                 ChecklistsView()
@@ -114,6 +114,12 @@ struct RootView: View {
 
     private func openWalk(_ carID: UUID, _ station: StationID?) {
         walk = OpenWalk(id: store.startInspection(for: carID).id, station: station)
+    }
+
+    /// Genau dieser Rundgang, nicht der neueste desselben Autos.
+    private func resumeWalk(_ inspectionID: UUID, _ station: StationID?) {
+        guard let inspection = store.resumeInspection(inspectionID) else { return }
+        walk = OpenWalk(id: inspection.id, station: station)
     }
 
     private func newWalk(_ carID: UUID) {

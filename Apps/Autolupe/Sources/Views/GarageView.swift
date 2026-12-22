@@ -7,8 +7,10 @@ struct GarageView: View {
     @Environment(GarageStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var sheet: LupeSheet?
-    /// Rundgang öffnen, optional gleich an einer Station.
+    /// Rundgang eines Autos beginnen (Auto-ID), optional gleich an einer Station.
     let openWalk: (UUID, StationID?) -> Void
+    /// Genau diesen Rundgang öffnen (Rundgang-ID), auch wenn er fertig ist.
+    let resumeWalk: (UUID, StationID?) -> Void
     let newWalk: (UUID) -> Void
     let openReport: (UUID) -> Void
     /// Angetippte Station; ohne Wahl gilt der wichtigste Befund.
@@ -39,7 +41,7 @@ struct GarageView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            if store.cars.count > 1 {
+            if store.showsCarChooser {
                 Menu {
                     ForEach(store.activeCars) { car in carButton(car) }
                     if !store.discardedCars.isEmpty {
@@ -85,7 +87,7 @@ struct GarageView: View {
     @ViewBuilder
     private func carFile(_ car: Car) -> some View {
         let inspection = store.latestInspection(for: car.id).flatMap { $0.doneCount > 0 ? $0 : nil }
-        let station = selected ?? inspection?.counted.first?.station
+        let station = selected ?? inspection?.counted.first?.station ?? StationID.allCases.first { inspection?.issues(at: $0).isEmpty == false }
         Button { sheet = .editCar(car) } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(car.displayName).lupe(.title).foregroundStyle(Lupe.fg)
@@ -124,6 +126,10 @@ struct GarageView: View {
         return parts.joined(separator: " · ")
     }
 
+    private func openStation(_ car: Car, _ inspection: Inspection?, _ station: StationID?) {
+        if let inspection { resumeWalk(inspection.id, station) } else { openWalk(car.id, station) }
+    }
+
     /// Eine Zeile zur gewählten Stelle. Befund: weiter zum Bericht. Sonst: diese Station fotografieren.
     @ViewBuilder
     private func stationRow(_ car: Car, _ inspection: Inspection?, _ station: StationID?) -> some View {
@@ -131,14 +137,18 @@ struct GarageView: View {
             let finding = inspection?.counted.first { $0.station == station }
             Button {
                 Haptics.tick()
-                if finding != nil, let inspection { openReport(inspection.id) } else { openWalk(car.id, station) }
+                if let inspection, finding != nil || !inspection.issues(at: station).isEmpty {
+                    openReport(inspection.id)
+                } else {
+                    openStation(car, inspection, station)
+                }
             } label: {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(finding?.title ?? station.title).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                        Text(StationText.title(inspection, station, finding)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                             .minimumScaleFactor(0.85)
-                        Text(rowDetail(inspection, station, finding)).lupe(.note).foregroundStyle(Lupe.mute)
+                        Text(StationText.detail(inspection, station, finding)).lupe(.note).foregroundStyle(Lupe.mute)
                     }
                     .multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
@@ -162,15 +172,6 @@ struct GarageView: View {
         }
     }
 
-    private func rowDetail(_ inspection: Inspection?, _ station: StationID, _ finding: Finding?) -> String {
-        let number = T("report.station", station.number)
-        if let finding {
-            let more = (inspection?.counted.filter { $0.station == station }.count ?? 1) - 1
-            return [number, finding.confidence.title, more > 0 ? T("garage.more", more) : nil].compactMap { $0 }.joined(separator: " · ")
-        }
-        return number + " · " + (inspection?.state(station) ?? .open).title
-    }
-
     private func mainTitle(_ inspection: Inspection?) -> String {
         guard let inspection else { return T("garage.startWalk") }
         return inspection.isComplete ? T("garage.report") : T("garage.continue", inspection.doneCount)
@@ -178,7 +179,7 @@ struct GarageView: View {
 
     private func mainAction(_ car: Car, _ inspection: Inspection?) {
         Haptics.tap()
-        if let inspection, inspection.isComplete { openReport(inspection.id) } else { openWalk(car.id, nil) }
+        if let inspection, inspection.isComplete { openReport(inspection.id) } else { openStation(car, inspection, nil) }
     }
 
     private func links(_ car: Car, _ inspection: Inspection?) -> some View {
@@ -189,7 +190,7 @@ struct GarageView: View {
                 if inspection.isComplete {
                     LinkRow(title: T("garage.newWalk")) { newWalk(car.id) }
                 } else {
-                    LinkRow(title: T("garage.report"), value: Fmt.findings(inspection.counted.count)) { openReport(inspection.id) }
+                    LinkRow(title: T("garage.report"), value: Fmt.findings(inspection.remarkCount)) { openReport(inspection.id) }
                 }
             }
         }
