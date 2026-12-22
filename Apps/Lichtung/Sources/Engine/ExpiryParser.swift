@@ -170,7 +170,7 @@ enum ExpiryParser {
     /// Was wie ein Datum aussieht, aber von keinem der Muster oben gelesen wurde → Zweifel.
     private static let leftoverLong = compile(#"(?<!\d)\d{1,4}[^\S\n]?[./-][^\S\n]?\d{1,2}[^\S\n]?[./-][^\S\n]?\d{2,4}(?!\d)"#)
     private static let leftoverShort = compile(#"(?<![\d.,:/-])(\d{1,2})[./](\d{1,2})(?![\d.,:/])"#)
-    private static let leftoverMonthYear = compile(#"(?<![\d./-])\d{1,2}[/.-]20\d{2}(?!\d)"#)
+    private static let leftoverMonthYear = compile(#"(?<![\d./-])\d{1,2}[^\S\n]*[/.-][^\S\n]*20\d{2}(?!\d)"#)
     private static let leftoverName = compile(#"(?<!\d)\d{1,2}\.?[^\S\n]+\p{L}{3,}\.?[^\S\n]+20\d{2}(?!\d)|\p{L}{3,}\.?[^\S\n]+\d{1,2},?[^\S\n]+20\d{2}(?!\d)"#)
     private static let anyYear = compile(#"(?<!\d)(20\d{2})(/\d{2})?(?!\d)"#)
     private static let anyWord = compile(#"(?<!\p{L})\p{L}{3,}(?!\p{L})"#)
@@ -469,10 +469,13 @@ enum ExpiryParser {
             default: proven = [.validUntil, .event]
             }
             let days = Set(usable.map(\.date)).count
+            // Steht zweimal „gültig bis“ da, müssen auch zwei Fristen gelesen sein (die Texterkennung verschluckt manchmal eine).
+            let promised = validText.numberOfMatches(in: low, range: NSRange(location: 0, length: (low as NSString).length))
             let endsClearly = usable.contains { $0.date == last && $0.role == .validUntil }
             let sure = !reading.doubt
                 && usable.contains { $0.certain && proven.contains($0.role) }
                 && usable.contains { $0.certain && $0.date == last }
+                && usable.filter { $0.role == .validUntil }.count >= promised
                 && reading.dates.allSatisfy { $0.latest <= last }
                 // Aufgenommen, als es noch galt. Ein Bild von einem alten Termin ist eine Erinnerung, kein Ticket.
                 && last >= calendar.startOfDay(for: captured)

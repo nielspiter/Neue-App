@@ -59,7 +59,7 @@ final class ExpirySafetyTests: XCTestCase {
         "Museum Ticket\nEinlass 18.10.2026\nZusatztermin 25/10", "Train ticket\nDeparture 25 Oct 27",
         // Gutscheine: Geldwert, zwei Fristen, Monat ohne Tag
         "Gutschein 50 €\nGuthaben gültig bis 31.10.2026", "Gutschein\ngültig bis 31.10.2026\ngültig bis 12/2026",
-        "Gift card\nValid until 31 October 2026",
+        "Gutschein\ngültig bis 31.10.2026\ngültig bis 1212026", "Gift card\nValid until 31 October 2026",
         // „ab“ ist keine Frist
         "Paketshop\nAbholcode 418-22\nabholbereit ab 18.10.2026",
         // Erinnerung an einen alten Termin, kein Ticket
@@ -95,10 +95,11 @@ final class ExpirySafetyTests: XCTestCase {
         XCTAssertEqual(f?.readDate, day(2026, 11, 20))
         XCTAssertEqual(f?.expiresOn, day(2026, 11, 27))
         let item = LibItem(id: "p", bytes: 1, date: nil, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1, isScreenshot: true)
-        let shot = ExpiredShot(item: item, kind: .parcelCode, expiresOn: day(2026, 11, 27), dateFromText: true, confidence: 0.9, headline: "",
-                               readDate: day(2026, 11, 20))
-        XCTAssertTrue(shot.reasonText.contains("20"), shot.reasonText)
-        XCTAssertFalse(shot.reasonText.contains("27"), shot.reasonText)
+        // Angezeigt wird in der Zeitzone des Geräts, darum hier mit dessen Kalender.
+        let read = DemoLibrary.date(2026, 11, 20), buffered = DemoLibrary.date(2026, 11, 27)
+        let shot = ExpiredShot(item: item, kind: .parcelCode, expiresOn: buffered, dateFromText: true, confidence: 0.9, headline: "", readDate: read)
+        XCTAssertTrue(shot.reasonText.contains(Fmt.dayMonth(read)), shot.reasonText)
+        XCTAssertFalse(shot.reasonText.contains(Fmt.dayMonth(buffered)), shot.reasonText)
     }
 
     func testClearlyExpiredSamples() {
