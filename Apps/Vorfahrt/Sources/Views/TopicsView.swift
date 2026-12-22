@@ -13,8 +13,12 @@ struct TopicsView: View {
     @State private var editDate = false
 
     private var ordered: [Topic] {
-        Topic.allCases.map { ($0, store.counts(topic: $0)[.shaky] ?? 0) }
-            .sorted { $0.1 == $1.1 ? $0.0.rawValue < $1.0.rawValue : $0.1 > $1.1 }.map(\.0)
+        var shaky: [Topic: Int] = [:]
+        for t in Topic.allCases { shaky[t] = store.counts(topic: t)[.shaky] ?? 0 }
+        return Topic.allCases.sorted { (a: Topic, b: Topic) -> Bool in
+            let x = shaky[a] ?? 0, y = shaky[b] ?? 0
+            return x == y ? a.rawValue < b.rawValue : x > y
+        }
     }
 
     var body: some View {

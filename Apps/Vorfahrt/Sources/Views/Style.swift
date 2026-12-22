@@ -69,18 +69,7 @@ extension Color {
     }
 }
 
-/// Gestrichelte Leitlinie als Trenner.
-struct LaneDivider: View {
-    var color: Color = Palette.line
-    var body: some View {
-        Line().stroke(color, style: StrokeStyle(lineWidth: 1, dash: [8, 6])).frame(height: 1).accessibilityHidden(true)
-    }
-    private struct Line: Shape {
-        func path(in r: CGRect) -> Path { Path { $0.move(to: CGPoint(x: 0, y: r.midY)); $0.addLine(to: CGPoint(x: r.maxX, y: r.midY)) } }
-    }
-}
-
-/// Abschluss eines Blocks: feine Haarlinie (früher dicke Haltelinie; leicht und modern).
+/// Feine Haarlinie als Trenner.
 struct StopLine: View {
     var body: some View { Rectangle().fill(Palette.line).frame(height: 1).accessibilityHidden(true) }
 }

@@ -62,11 +62,16 @@ struct ExamHomeView: View {
                 RangeBar(low: r.low, high: r.high).padding(.top, 6)
                 Text(reason(r)).font(AppFont.body).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
-                Text(T("exam.basis", r.answers) + " " + T("today.certainty", T("certainty.\(r.confidence)")) + ". " + T("today.estimateNote"))
+                Text(basis(r))
                     .font(AppFont.small).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             }
         }
+    }
+
+    private func basis(_ r: Readiness.Estimate) -> String {
+        let certainty = T("today.certainty", T("certainty.\(r.confidence)")) + "."
+        return [T("exam.basis", r.answers), certainty, T("today.estimateNote")].joined(separator: " ")
     }
 
     private func reason(_ r: Readiness.Estimate) -> String {
@@ -316,8 +321,13 @@ struct ExamRunView: View {
                 }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T("exam.question", i + 1, draft.questionIDs.count) + ", "
-                            + (done ? T("exam.state.answered") : T("exam.state.open")) + (marked ? ", " + T("exam.state.marked") : ""))
+        .accessibilityLabel(cellLabel(i, done: done, marked: marked))
+    }
+
+    private func cellLabel(_ i: Int, done: Bool, marked: Bool) -> String {
+        var parts = [T("exam.question", i + 1, draft.questionIDs.count), done ? T("exam.state.answered") : T("exam.state.open")]
+        if marked { parts.append(T("exam.state.marked")) }
+        return parts.joined(separator: ", ")
     }
 
     /// Nur für automatische Bildschirmfotos: Übersicht mit einigen Antworten.
