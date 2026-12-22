@@ -26,3 +26,7 @@ Teil A b2abbe2bf (CI 50951749142 grün, 65 Tests): alte Klagen-Akten ohne Frist 
 Teil B b656b0bc9 (CI 50960140962 grün, 66 Tests): D1 eigene Begrüßung, D2 ein Fristbalken, D3 Knopf über der Leiste, D4 Ich-Seite, D5 Hinweis einmal über der Liste, D6 einheitliche Beispieldaten.
 Bleibt im Kern: Du-Form der Kern-Texte, Kartenradius Ich-Seite, Bezahlseiten-Hinweis „Beispielpreise“, Vergleichsbalken. Offen: Platzhalterfarbe #9CA3AF hat nur 2,5:1.
 Nachprüfung Lauf 2: wartet auf Fotos-Lauf 50960283500.
+
+### Lauf 2 · Nachprüfung Funktion (frischer Prüfer) · 6d10d9b73 · CI 50951749142/50960140962/50969323370 grün (66 Tests)
+A1 alte Klagen-Akten bestanden · A2 Datenschutzseite bestanden (support.html sagt noch „laufende“) · A3 kaputte Einträge bestanden · A4 Hinweis im Einzelbild bestanden · A5 Bezahlwort-Test teilweise (Wortliste lückenhaft) · B1 Begrüßung teilweise (kein Blättern bei sehr großer Schrift → Knopf kann verschwinden; kein Schutzschritt entfallen) · B2 Fristbalken im Code ok, aber Punkt liegt auf der falschen Seite · B3 Knopf über Leiste bestanden (Begriffe Brief/Anschreiben gemischt) · B4 teilweise (Kern-Texte in Du-Form auf Bezahlseite/Erinnerung) · B5 bestanden · B6 bestanden.
+→ Lauf 3 beauftragt (alle Punkte oben).
