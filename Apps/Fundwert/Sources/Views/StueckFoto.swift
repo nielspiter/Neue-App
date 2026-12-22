@@ -22,6 +22,7 @@ enum Freisteller {
     }
 
     /// `nil`, wenn kein Motiv zu erkennen ist (oder im Simulator, der das nicht kann): Dann bleibt das ganze Foto stehen.
+    @MainActor
     static func cut(_ image: UIImage) async -> FreiesFoto? {
         #if DEBUG
         // Nur Bildschirmfotos: Der Simulator kann nicht freistellen. Für die Beispielvase liegt das Ergebnis bei.

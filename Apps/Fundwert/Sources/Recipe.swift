@@ -44,8 +44,9 @@ enum AppRecipe {
     static var ownTexts: [String: String] {
         [
             "consent.title": T("core.consent.title"),
-            "consent.what.title": T("core.consent.send.title"),
-            "consent.what.lead": T("core.consent.send.detail"),
+            // Nur diese Zeile nennt den Empfänger (%@).
+            "consent.who.title": T("core.consent.send.title"),
+            "consent.details.text": T("core.consent.send.detail"),
             "consent.stays.title": T("core.consent.local.title"),
             "consent.stays.lead": T("core.consent.local.detail"),
             "consent.agree": T("core.consent.agree"),

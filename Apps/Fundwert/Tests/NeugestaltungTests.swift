@@ -154,6 +154,17 @@ final class NeugestaltungTests: XCTestCase {
         }
     }
 
+    /// Eigene Wortlaute haben dieselben Platzhalter wie der Kern-Text, sonst stünde „%@“ auf dem Bildschirm.
+    func testOwnCoreTextsKeepThePlaceholders() throws {
+        let german = CoreTexts.table("de")
+        UserDefaults.standard.set("de", forKey: FundLanguage.key)
+        for (key, own) in AppRecipe.ownTexts {
+            // Die faire Grenze steht hier als fertige Zahl.
+            let core = try XCTUnwrap(german[key], key)
+            XCTAssertEqual(own.components(separatedBy: "%").count, core.components(separatedBy: "%").count, key)
+        }
+    }
+
     // MARK: P6 Marke ohne Wert
 
     func testMarkWithoutValueIsAResultWithoutPrice() throws {
