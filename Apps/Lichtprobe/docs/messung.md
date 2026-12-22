@@ -38,7 +38,7 @@ Nur fast graue Flächen; neun Zehntel davon müssen in dieselbe Richtung zeigen.
 Künstliche Stiche von 20 bis 35 % werden je nach Motiv nur bei etwa 10 bis 22 % der Fotos erkannt; nach dem Ausgleich war kein einziger mehr da.
 
 ## Gesicht
-Erst wenn das Gesicht dunkel (bis 7 % linear) und die Umgebung hell ist (Mitte ab 25 %). An 38 Fotos mit Gesicht aus dem breiten Satz: ein Befund (dunkle Person vor weißem Himmel).
+Erst wenn das Gesicht dunkel (bis 7 % linear) und das hellste Viertel der Umgebung hell ist (ab 35 %). An 38 Fotos mit Gesicht aus dem breiten Satz: ein Befund (dunkle Person vor weißem Himmel).
 
 ## Schärfe
 Siehe `Sources/Schaerfe.swift`. Geeicht und geprüft an denselben 29 Fotos; Verwackeln wird nur teilweise erkannt (48 von 58).

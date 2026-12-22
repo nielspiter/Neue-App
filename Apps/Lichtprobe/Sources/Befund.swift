@@ -20,13 +20,13 @@ struct Messung: Equatable, Sendable {
         var rahmen: CGRect
         /// Mittlere Helligkeit des Gesichts, linear 0…1.
         var helligkeit: Double
-        /// Mittlerer Punkt der Helligkeiten im übrigen Bild, linear.
+        /// So hell ist das hellste Viertel des übrigen Bildes mindestens, linear. (Nicht die Mitte: Haare und Kleidung sind im Gegenlicht auch dunkel.)
         var umgebung: Double
 
         /// Gegenlicht: Gesicht dunkel UND Umgebung deutlich hell. Dunkle Haut allein ist kein Fehler.
         /// Ergebnis: So viele Stufen heller, bis das Gesicht mittelhell ist.
         var imSchatten: Double? {
-            guard helligkeit <= 0.07, umgebung >= 0.25 else { return nil }
+            guard helligkeit <= 0.07, umgebung >= 0.35 else { return nil }
             return min(3.5, max(1, LichtMass.halbe(log2(0.18 / max(helligkeit, 0.001)))))
         }
     }
@@ -191,7 +191,7 @@ struct Labor: @unchecked Sendable {
             }
         }
         guard zahl > 0 else { return nil }
-        return Messung.Gesicht(rahmen: rahmen, helligkeit: innen / Double(zahl), umgebung: Raster.anteil(aussen, 0.5))
+        return Messung.Gesicht(rahmen: rahmen, helligkeit: innen / Double(zahl), umgebung: Raster.anteil(aussen, 0.75))
     }
 
     /// Größtes Gesicht mit Vision; steht Vision nicht zur Verfügung (manche Simulatoren), mit der älteren Erkennung von Core Image.

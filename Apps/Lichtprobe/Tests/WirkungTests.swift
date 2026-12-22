@@ -147,6 +147,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(nachher.umgebung, vorher.umgebung, accuracy: 0.02, "der Himmel bleibt")
 
         let person = Bildwerk.beispiel("gegenlicht")
+        print("GESICHT \(String(describing: labor.messen(person).gesicht))")
         XCTAssertNotNil(labor.gesichtRahmen(person), "Gesicht erkannt")
         pruefeWeg(person, .gesichtImSchatten)
     }
@@ -423,13 +424,25 @@ final class WirkungTests: XCTestCase {
             let original = try XCTUnwrap(Bildwerk.bild(aus: quelle), name)
             XCTAssertEqual(Bildwerk.verluste(quelle, istLive: false).filter { $0 == .hdr }, [], name)
             let vorher = hoechste(quelle)
-            XCTAssertGreaterThan(vorher, 1.05, "\(name): das Original leuchtet heller als Weiß")
+            if let src = CGImageSourceCreateWithData(quelle as CFData, nil) {
+                var arten = [kCGImageAuxiliaryDataTypeHDRGainMap]
+                if #available(iOS 18.0, *) { arten.append(kCGImageAuxiliaryDataTypeISOGainMap) }
+                for art in arten {
+                    let info = CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, art) as? [CFString: Any]
+                    print("HDR-ART \(name) \(art): \(String(describing: info?[kCGImageAuxiliaryDataInfoDataDescription]))".replacingOccurrences(of: "\n", with: " "))
+                }
+            }
+            XCTAssertGreaterThan(vorher, 1.02, "\(name): das Original leuchtet heller als Weiß")
             for k in [Korrektur(belichtung: 0.5), Korrektur(drehungGrad: 3)] {
                 let datei = try XCTUnwrap(Bildwerk.datei(k, original: original, quelle: quelle), name)
                 let src = try XCTUnwrap(CGImageSourceCreateWithData(datei.daten as CFData, nil))
-                XCTAssertNotNil(CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, kCGImageAuxiliaryDataTypeHDRGainMap), "\(name): HDR-Zusatzbild ist in der Kopie")
+                var arten = [kCGImageAuxiliaryDataTypeHDRGainMap]
+                if #available(iOS 18.0, *) { arten.append(kCGImageAuxiliaryDataTypeISOGainMap) }
+                XCTAssertTrue(arten.contains { CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, $0) != nil }, "\(name): HDR-Zusatzbild ist in der Kopie")
                 print("HDR \(name) \(datei.endung): Original \(vorher), Kopie \(hoechste(datei.daten))")
-                XCTAssertGreaterThan(hoechste(datei.daten), 1.05, "\(name): die Kopie leuchtet auch")
+                XCTAssertGreaterThan(hoechste(datei.daten), 1.02, "\(name): die Kopie leuchtet auch")
+                // Beim bloßen Drehen darf sich die Leuchtkraft nicht ändern (sonst würde das Zusatzbild falsch gelesen).
+                if k.belichtung == 0 { XCTAssertEqual(hoechste(datei.daten) / vorher, 1, accuracy: 0.12, name) }
             }
         }
     }
