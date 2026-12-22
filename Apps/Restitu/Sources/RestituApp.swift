@@ -45,31 +45,32 @@ struct RestituApp: App {
     }
 }
 
-/// Eigene Begrüßung (Lauf 2 D1): Zeichen 64 pt, Titel 34 pt semibold, ein Satz 17 pt grau, Pillenknopf 56 pt, Rand 16 pt.
+/// Eigene Begrüßung (Lauf 5 D2): Wortmarke oben, Titel, ein Satz, darunter eine Beispielkarte („Lufthansa hat noch 4 Tage …“
+/// mit Fristband), direkt darunter der fest stehende Knopf. Der Inhalt sitzt unten am Knopf (keine große Lücke) und scrollt
+/// bei großer Schrift.
 struct WelcomeView: View {
     let onStart: () -> Void
 
     var body: some View {
-        // Inhalt scrollt, der Knopf steht fest unten: auch bei sehr großer Schrift (iPhone SE) immer erreichbar.
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Image("Logo").resizable().scaledToFit()
-                    .frame(width: 64, height: 64)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .accessibilityHidden(true)
-                Text(T("q.welcome.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 24)
-                Text(T("q.welcome.sub")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 12)
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Restitu").font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.accent)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 32)
+                    Text(T("q.welcome.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("q.welcome.sub")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 12)
+                    exampleCard.padding(.top, 24)
+                }
+                .frame(maxWidth: .infinity, minHeight: geo.size.height - 8, alignment: .topLeading)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.top, 96)
-            .padding(.bottom, 16)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom) {
             Button(action: onStart) {
                 Text(T("welcome.start")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.onAccent)
@@ -84,6 +85,24 @@ struct WelcomeView: View {
         }
         .background(Palette.paper.ignoresSafeArea())
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// Beispiel, wie die App eine Frist zeigt (fester Beispielfall, keine echten Daten).
+    private var exampleCard: some View {
+        let now = Date.now
+        let start = Calendar.current.date(byAdding: .day, value: -26, to: now) ?? now
+        let end = Calendar.current.date(byAdding: .day, value: 4, to: now) ?? now
+        return VStack(alignment: .leading, spacing: 16) {
+            LeadSentence.text(party: "Lufthansa", days: 4, amount: 400, overdue: false, size: 20)
+                .fixedSize(horizontal: false, vertical: true)
+            Fristband(total: Deadlines.firstDays, elapsed: Deadlines.firstDays - 4, start: start, end: end)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.paper, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("welcomeExample")
     }
 }
 

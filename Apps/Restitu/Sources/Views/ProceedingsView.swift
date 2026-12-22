@@ -11,6 +11,7 @@ struct ProceedingsView: View {
     @State private var store = CatalogStore.shared
     @State private var selected: Proceeding?
     @State private var country: String?
+    @State private var explainUnverified = false
 
     private var joined: Set<String> { Set(cases.map(\.proceedingID).filter { !$0.isEmpty }) }
 
@@ -21,19 +22,15 @@ struct ProceedingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 ScreenHeader(title: T("tab.proceedings"))
+                // Lauf 5 D6: Einleitung in einer Zeile, darunter Stand + Hinweis als eine graue Zeile (Erklärung beim Antippen).
                 Text(T("proc.intro")).font(Typo.text(16, .regular, .callout)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                freshness
+                VStack(alignment: .leading, spacing: 10) {
+                    if store.isStale { StaleListHint(updated: store.updated) }
+                    freshness(list)
+                }
                 if !mine.isEmpty { yours(mine) }
                 if ProceedingCatalog.countries(list).count > 1 { countryFilter(list) }
-                let unverified = list.filter { !$0.verified }.count
-                if unverified > 0 {
-                    // Nur für die Einträge, die wirklich niemand im Register nachgesehen hat (Zahl statt Pauschalsatz).
-                    Label(TPlural("proc.unverified.hint", count: list.count, unverified, list.count), systemImage: "info.circle")
-                        .font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("unverifiedHint")
-                }
                 let groups = ProceedingCatalog.grouped(others)
                 ForEach(groups.indices, id: \.self) { i in
                     let kind = groups[i].0, items = groups[i].1
@@ -60,14 +57,26 @@ struct ProceedingsView: View {
         .refreshable { await store.refresh() }
     }
 
-    /// Stand der Liste; älter als 30 Tage deutlich auf heller Fläche.
-    @ViewBuilder private var freshness: some View {
-        let day = store.updated.map { $0.formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale)) } ?? "–"
-        if store.isStale {
-            StaleListHint(updated: store.updated)
-        } else {
-            Text(T("proc.updated", day)).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
-                .accessibilityIdentifier("catalogUpdated")
+    /// „Stand 21.12. · 7 Einträge noch nicht im Register geprüft ⓘ“ (13 pt grau); Antippen erklärt, was das heißt.
+    private func freshness(_ list: [Proceeding]) -> some View {
+        let day = store.updated.map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(AppLang.locale)) } ?? "–"
+        let unverified = list.filter { !$0.verified }.count
+        let text = unverified > 0 ? TPlural("proc.line", count: unverified, day, unverified) : T("proc.updated", day)
+        return Button { if unverified > 0 { explainUnverified = true } } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(text).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.subtle)
+                    .fixedSize(horizontal: false, vertical: true)
+                if unverified > 0 {
+                    Image(systemName: "info.circle").font(.footnote).foregroundStyle(Palette.subtle)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("catalogLine")
+        .alert(T("proc.unverified.title"), isPresented: $explainUnverified) {
+            Button(T("common.done"), role: .cancel) {}
+        } message: {
+            Text(T("proc.unverified.long"))
         }
     }
 

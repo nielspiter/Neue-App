@@ -105,6 +105,11 @@ enum Palette {
     static let paid = dynamic(0x15803D, 0x4ADE80)
     static let bad = dynamic(0xB91C1C, 0xF87171)
     static let line = dynamic(0xECEDF0, 0x26272E)
+    /// Nebentext klein (Fristband-Beschriftung, Kopfzeilen), DESIGN_STANDARD #6B7280.
+    static let subtle = dynamic(0x6B7280, 0x9CA3AF)
+    /// Fristband: verstrichene Tage / offene Tage (Lauf 5 D1).
+    static let bandDone = dynamic(0x1D3C8F, 0x8FA4E8)
+    static let bandOpen = dynamic(0xEAEEF8, 0x1E2330)
     /// Platzhalter in Eingabefeldern (≥ 3:1 auf Weiß).
     static let placeholder = dynamic(0x8E8E93, 0x8E8E93)  // ≥3:1 auf Weiß (3,3:1) und auf Dunkel
     static let paper = dynamic(0xFFFFFF, 0x0B0B0F)

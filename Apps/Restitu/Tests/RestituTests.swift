@@ -500,7 +500,7 @@ final class RestituTests: XCTestCase {
         }
     }
 
-    /// Ein- und Mehrzahl in allen 8 Sprachen (Nachprüfung Lauf 4): „1 von 1 Eintrag“, „1 day“.
+    /// Ein- und Mehrzahl in allen 8 Sprachen: „1 Akte“, „1 entry“.
     func testPluralTexts() {
         let defaults = UserDefaults.standard
         let previous = defaults.string(forKey: AppLang.key)
@@ -510,46 +510,56 @@ final class RestituTests: XCTestCase {
         XCTAssertEqual(PluralRule.category(7, language: "pl"), "other")
         for lang in AppLang.codes {
             defaults.set(lang, forKey: AppLang.key)
-            let one = TPlural("ball.a11y.them", count: 1, "LH", 1)
-            let many = TPlural("ball.a11y.them", count: 5, "LH", 5)
-            XCTAssertFalse(one.contains("ball."), lang)
-            XCTAssertNotEqual(one.replacingOccurrences(of: "1", with: "5"), many, lang)
-            let hint = TPlural("proc.unverified.hint", count: 7, 1, 7)
-            XCTAssertTrue(hint.contains("1") && hint.contains("7"), lang)
+            for key in ["proc.line", "me.header"] {
+                let one = key == "proc.line" ? TPlural(key, count: 1, "21.12.", 1) : TPlural(key, count: 1, "2026", 1, 1)
+                XCTAssertFalse(one.contains(key), "\(lang) \(key)")
+            }
         }
         defaults.set("en", forKey: AppLang.key)
-        XCTAssertTrue(TPlural("ball.a11y.them", count: 1, "LH", 1).contains("1 day left"))
-        XCTAssertTrue(TPlural("proc.unverified.hint", count: 7, 1, 7).contains("1 of 7 entries"))
+        XCTAssertTrue(TPlural("proc.line", count: 1, "12/21", 1).contains("1 entry not"))
+        XCTAssertTrue(TPlural("proc.line", count: 7, "12/21", 7).contains("7 entries not"))
+        defaults.set("de", forKey: AppLang.key)
+        XCTAssertEqual(TPlural("me.header", count: 4, "2026", 4, 2), "zurückgeholt 2026 · 4 Akten, 2 offen")
+        XCTAssertEqual(TPlural("me.header", count: 1, "2026", 1, 1), "zurückgeholt 2026 · 1 Akte, 1 offen")
     }
 
-    func testBallLineTurnAndTicks() {
-        // Gegenseite am Zug, solange die Frist läuft – auch am letzten Tag (wie CaseFlow.isOverdue erst ab < 0).
-        XCTAssertTrue(BallLine.theirTurn(daysLeft: 25))
-        XCTAssertTrue(BallLine.theirTurn(daysLeft: 4))
-        XCTAssertTrue(BallLine.theirTurn(daysLeft: 0))
-        XCTAssertFalse(BallLine.theirTurn(daysLeft: -1))
-        XCTAssertFalse(BallLine.theirTurn(daysLeft: nil))
-        XCTAssertEqual(BallLine.openTicks(daysLeft: 25), 14)
-        XCTAssertEqual(BallLine.openTicks(daysLeft: 4), 4)
-        XCTAssertEqual(BallLine.openTicks(daysLeft: -3), 0)
+    /// Lauf 5 D1: Fristband verhältnisgleich – ein Stück je Fristtag, verstrichene Tage gefüllt, „heute“ an der Grenze.
+    func testFristbandIsProportional() throws {
         let cur = Calendar.current
         let today = cur.startOfDay(for: .now)
-        for d in -3...20 {
-            // Hervorgehobene Seite == Seite des Punkts (1 = Gegenseite, 0 = Sie).
-            XCTAssertEqual(BallLine.dotFraction(daysLeft: d), BallLine.theirTurn(daysLeft: d) ? 1 : 0, "\(d)")
-            // Gefüllt von rechts: genau die verbleibenden Tage.
-            let filled = (0..<BallLine.ticks).filter { BallLine.isFilled($0, daysLeft: d) }
-            XCTAssertEqual(filled.count, BallLine.openTicks(daysLeft: d), "\(d)")
-            if let first = filled.first { XCTAssertEqual(filled.last, BallLine.ticks - 1); XCTAssertEqual(filled.count, BallLine.ticks - first) }
-            // Gleiche Grenze wie die Akte: „Sie am Zug“ genau dann, wenn überfällig.
-            let c = CaseFile(kind: .flight, counterparty: "LH")
-            c.markSent(cur.date(byAdding: .day, value: d - Deadlines.firstDays, to: today)!)
-            XCTAssertEqual(Deadlines.daysLeft(until: c.activeDeadline!, now: .now), d)
-            XCTAssertEqual(BallLine.theirTurn(daysLeft: d), !CaseFlow.isOverdue(c), "\(d)")
+        func day(_ n: Int) -> Date { cur.date(byAdding: .day, value: n, to: today)! }
+        // Beispielfall der Bildschirmfotos: Brief vor 26 Tagen, Frist 1 (30 Tage) → 26 von 30, noch 4 Tage.
+        let lh = CaseFile(kind: .flight, counterparty: "Lufthansa")
+        lh.markSent(day(-26))
+        let d = try XCTUnwrap(Fristband.days(lh))
+        XCTAssertEqual(d.total, 30)
+        XCTAssertEqual(d.elapsed, 26)
+        XCTAssertEqual(Deadlines.daysLeft(until: lh.activeDeadline!), d.total - d.elapsed)
+        XCTAssertEqual(Fristband.fraction(total: d.total, elapsed: d.elapsed), 26.0 / 30.0, accuracy: 0.0001)
+        XCTAssertNotNil(Fristband(file: lh))
+        // Frist 2: 14 Stücke.
+        lh.markReminded(day(-3))
+        let second = try XCTUnwrap(Fristband.days(lh))
+        XCTAssertEqual(second.total, 14)
+        XCTAssertEqual(second.elapsed, 3)
+        // Überfällig: alles gefüllt, nie mehr als die Frist.
+        let late = CaseFile(kind: .rail, counterparty: "DB")
+        late.markSent(day(-45))
+        XCTAssertEqual(try XCTUnwrap(Fristband.days(late)).elapsed, 30)
+        XCTAssertEqual(Fristband.fraction(total: 30, elapsed: 30), 1, accuracy: 0.0001)
+        // Ohne laufende Frist kein Band (Entwurf, Verbandsklage, erledigt).
+        XCTAssertNil(Fristband.days(CaseFile(kind: .flight, counterparty: "X")))
+        let proceeding = CaseFile(kind: .proceeding, counterparty: "Y")
+        proceeding.markRegistered(day(-2))
+        XCTAssertNil(Fristband.days(proceeding))
+        for n in 0...30 {
+            let c = CaseFile(kind: .flight, counterparty: "Z")
+            c.markSent(day(-n))
+            let x = try XCTUnwrap(Fristband.days(c))
+            XCTAssertEqual(x.elapsed, n, "\(n)")
+            XCTAssertEqual(Fristband.fraction(total: x.total, elapsed: x.elapsed), Double(n) / 30, accuracy: 0.0001)
         }
     }
-
-
 
     // MARK: Erinnerungen und Anschreiben
 

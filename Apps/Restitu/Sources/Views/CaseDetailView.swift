@@ -26,7 +26,7 @@ struct CaseDetailView: View {
                 if file.kind == .proceeding {
                     RegistrationBody(file: file, paying: $paying)
                 } else {
-                    if file.activeDeadline != nil { BallLine(file: file) }
+                    if let band = Fristband(file: file) { band }
                     nextStep
                     if remindersOff, file.activeDeadline != nil { remindersHint }
                     if file.claimAmount > 0 { amountBlock }

@@ -39,10 +39,10 @@ struct DeadlinesView: View {
         return VStack(alignment: .leading, spacing: 16) {
             sentence(party: c.counterparty, days: left, amount: c.claimAmount, overdue: overdue)
                 .accessibilityIdentifier("leadSentence")
-            // Restitu-D1: wer am Zug ist, direkt unter dem Satz.
-            BallLine(file: c)
-            Text(explain(c)).font(Typo.text(16, .regular, .callout)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
+            // Lauf 5 D1/D6: Fristband direkt unter dem Satz, darunter eine graue Zeile „LH 1172 · FRA → LIS“.
+            if let band = Fristband(file: c) { band }
+            Text(routeLine(c)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.subtle)
+                .lineLimit(1).minimumScaleFactor(0.85)
             VStack(spacing: 4) {
                 MainButton(title: T(overdue ? "deadlines.remind" : "deadlines.open")) {
                     if overdue { letterFor = c } else { nav.openCase = c }
@@ -52,25 +52,13 @@ struct DeadlinesView: View {
         }
     }
 
-    /// „Lufthansa hat noch 4 Tage, um Ihnen 400 € zu zahlen.“ – Tage in Akzentfarbe, Betrag fett.
     private func sentence(party: String, days: Int, amount: Double, overdue: Bool) -> Text {
-        if overdue {
-            return (Text(T("deadlines.sentence.overdue.a", party)) + Text(amount.money()).bold() + Text(T("deadlines.sentence.overdue.b")))
-                .font(Typo.text(30, .regular, .title))
-                .foregroundColor(Palette.ink)
-        }
-        let dayText = days == 1 ? T("deadlines.day1") : T("deadlines.days", days)
-        return (Text(T("deadlines.sentence.a", party)) + Text(dayText).foregroundColor(Palette.accent)
-                + Text(T("deadlines.sentence.b")) + Text(amount.money()).bold() + Text(T("deadlines.sentence.c")))
-            .font(Typo.text(30, .regular, .title))
-            .foregroundColor(Palette.ink)
+        LeadSentence.text(party: party, days: days, amount: amount, overdue: overdue, size: 30)
     }
 
-    private func explain(_ c: CaseFile) -> String {
-        let route = c.origin.isEmpty ? "" : " \(c.origin) → \(c.destination)"
-        let end = c.activeDeadline.map { $0.shortDay } ?? ""
-        let sent = (c.stage == .waitingSecond ? c.remindedAt : c.sentAt).map { $0.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)) } ?? ""
-        return T("deadlines.explain", c.reference + route, sent, end)
+    /// „LH 1172 · FRA → LIS“ (eine Zeile statt des Erklärsatzes).
+    private func routeLine(_ c: CaseFile) -> String {
+        LeadSentence.routeLine(c)
     }
 
     private var emptyBlock: some View {
@@ -170,5 +158,27 @@ struct PaidSheet: View {
             .onAppear { amount = file.claimAmount }
         }
         .presentationDetents([.medium])
+    }
+}
+
+/// Der große Satz der Startseite (auch als Beispiel auf der Begrüßung): Tage in Akzentfarbe, Betrag fett.
+enum LeadSentence {
+    static func text(party: String, days: Int, amount: Double, overdue: Bool, size: CGFloat) -> Text {
+        if overdue {
+            return (Text(T("deadlines.sentence.overdue.a", party)) + Text(amount.money()).bold() + Text(T("deadlines.sentence.overdue.b")))
+                .font(Typo.text(size, .regular, .title))
+                .foregroundColor(Palette.ink)
+        }
+        let dayText = days == 1 ? T("deadlines.day1") : T("deadlines.days", days)
+        return (Text(T("deadlines.sentence.a", party)) + Text(dayText).foregroundColor(Palette.accent)
+                + Text(T("deadlines.sentence.b")) + Text(amount.money()).bold() + Text(T("deadlines.sentence.c")))
+            .font(Typo.text(size, .regular, .title))
+            .foregroundColor(Palette.ink)
+    }
+
+    static func routeLine(_ c: CaseFile) -> String {
+        var parts = [c.reference]
+        if !c.origin.isEmpty { parts.append("\(c.origin) → \(c.destination)") }
+        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }

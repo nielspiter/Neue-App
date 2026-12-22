@@ -14,12 +14,19 @@ struct ProfileView: View {
         NavigationStack {
             CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]),
                              onDeleteAllData: deleteAll) {
+                // Lauf 5 D5: Kopf ohne eigene Karte – Betrag 40 pt leicht, darunter eine graue Zeile.
                 Section {
-                    Text(summary).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 4)
                 } header: {
-                    Text(T("tab.me")).font(Typo.head(32)).foregroundStyle(Palette.ink).textCase(nil)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(T("tab.me")).font(Typo.head(32)).foregroundStyle(Palette.ink)
+                        Text(recovered.money()).font(Typo.light(40)).foregroundStyle(Palette.ink)
+                            .padding(.top, 8)
+                            .accessibilityIdentifier("meRecovered")
+                        Text(summary).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.subtle)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .textCase(nil)
+                    .padding(.bottom, 8)
                 }
 
                 Section(T("me.settings")) {
@@ -62,13 +69,18 @@ struct ProfileView: View {
             // der App (an der Liste selbst wirkt `listRowSeparatorTint` nicht); Kern-Zeilen und Eckenradius legt der Kern fest.
             .scrollContentBackground(.hidden)
             .background(Palette.card.ignoresSafeArea())
+            // Lauf 5 D5: Fußzeile frei über der Leiste.
+            .contentMargins(.bottom, 96, for: .scrollContent)
         }
     }
 
     /// „Auf diesem iPhone: 4 Akten, davon 2 offen. 2026 zurückgeholt: 422,48 €.“
+    private var year: Int { Calendar.current.component(.year, from: .now) }
+    private var recovered: Double { Ledger.recovered(cases, year: year) }
+
+    /// „zurückgeholt 2026 · 4 Akten, 2 offen“
     private var summary: String {
-        let year = Calendar.current.component(.year, from: .now)
-        return T("me.summary", cases.count, cases.filter(\.isOpen).count, String(year), Ledger.recovered(cases, year: year).money())
+        TPlural("me.header", count: cases.count, String(year), cases.count, cases.filter(\.isOpen).count)
     }
 
     private func deleteAll() {

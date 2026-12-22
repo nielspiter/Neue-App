@@ -27,8 +27,10 @@ struct CheckView: View {
                 if let r = result { followBlock(r) } else if hasInput { missingBlock }
             }
             .padding(.horizontal, 20)
+            // Lauf 5 D3: 24 pt Luft über dem fest stehenden Knopf (dessen Höhe hält `safeAreaInset` frei).
             .padding(.bottom, 24)
         }
+        .contentMargins(.bottom, (result?.high ?? 0) > 0 ? 24 : 0, for: .scrollContent)
         .background(Palette.paper)
         // Lauf 2 D3: „Brief erstellen“ fest über der Leiste (weißer Grund, feine Linie oben).
         .safeAreaInset(edge: .bottom) {
@@ -216,13 +218,18 @@ struct CheckView: View {
                     .font(Typo.value(48, .largeTitle)).foregroundStyle(Palette.ink)
                     .accessibilityIdentifier("resultAmount")
             }
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(r.reasonKeys, id: \.self) { key in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("–").foregroundStyle(Palette.muted)
+            // Lauf 5 D3: Gründe als Zeilen mit Haken (16 pt, Akzent), Text 15 pt.
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(r.reasonKeys.enumerated()), id: \.element) { i, key in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Image(systemName: "checkmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.accent)
+                            .accessibilityHidden(true)
                         Text(T(key)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
                     }
+                    .padding(.vertical, 10)
+                    .overlay(alignment: .top) { if i > 0 { Rectangle().fill(Palette.line).frame(height: 1) } }
                 }
             }
             Text(T("check.source", T(r.sourceKey), T("certainty.\(r.certainty.rawValue)")))

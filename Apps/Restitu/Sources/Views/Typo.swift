@@ -19,6 +19,11 @@ enum Typo {
 
     static let label = text(13, .medium, .footnote)
 
+    /// Große Beträge leicht (SF Pro Rounded, light), z. B. „422,48 €“ im Profil.
+    static func light(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
+        make(size, .light, style, rounded: true).monospacedDigit()
+    }
+
     private static func make(_ size: CGFloat, _ weight: Font.Weight, _ style: Font.TextStyle, rounded: Bool) -> Font {
         var font = UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
         if rounded, let d = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: d, size: size) }

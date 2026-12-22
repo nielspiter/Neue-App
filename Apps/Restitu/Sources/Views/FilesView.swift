@@ -36,7 +36,7 @@ struct FilesView: View {
                 Rectangle().fill(Palette.line).frame(height: 1)
                 ForEach(list) { c in
                     Button { nav.openCase = c } label: {
-                        LineRow(title: c.shortTitle, subtitle: line(c)) {
+                        LineRow(title: c.shortTitle, subtitle: line(c), accessory: mini(c)) {
                             Image(systemName: c.kind.symbol).font(.body).foregroundStyle(Palette.muted)
                         }
                     }
@@ -44,6 +44,12 @@ struct FilesView: View {
                 }
             }
         }
+    }
+
+    /// Kleines Fristband (72 × 4 pt) für offene Akten mit laufender Frist (Lauf 5 D1).
+    private func mini(_ c: CaseFile) -> AnyView? {
+        guard c.isOpen, let d = Fristband.days(c) else { return nil }
+        return AnyView(MiniFristband(fraction: Fristband.fraction(total: d.total, elapsed: d.elapsed)))
     }
 
     private func line(_ c: CaseFile) -> String {
