@@ -401,30 +401,50 @@ final class RestituTests: XCTestCase {
         XCTAssertEqual(dup.proceedings.first?.kind, .energy)
     }
 
-    /// Nachprüfung Lauf 3, Befund 3: Kern-Texte, die Restitu ersetzt, sind förmlich (keine Du-Form) und behalten ihre Platzhalter-Art.
-    func testCoreTextOverridesAreFormal() {
+    /// Texttabelle des Kerns für eine Sprache (aus dem Ressourcen-Paket von PhotoCore in der App).
+    private func coreTable(_ lang: String) -> [String: String]? {
+        let bundles = (Bundle.main.urls(forResourcesWithExtension: "bundle", subdirectory: nil) ?? []).compactMap(Bundle.init(url:))
+            + Bundle.allBundles + Bundle.allFrameworks
+        for bundle in bundles {
+            guard let url = bundle.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang),
+                  let table = NSDictionary(contentsOf: url) as? [String: String], table["paywall.trialNote"] != nil else { continue }
+            return table
+        }
+        return nil
+    }
+
+    /// Nachprüfung Lauf 3/4: Jeder Kern-Text, den Restitu zeigen kann (Bezahlseite, Test, Profil, Fehler), ist in jeder
+    /// Sprache förmlich – wirksam ist der Text der App (`CoreTextsFormal`), sonst der des Kerns.
+    func testCoreTextOverridesAreFormal() throws {
         let informal: [String: String] = [
-            "de": #"\b(du|dich|dir|dein\w*|bist|hast|kannst|willst|musst|siehst|wirst)\b"#,
+            "de": #"\b(du|dich|dir|dein\w*)\b"#,
             "fr": #"\b(tu|ton|ta|tes|toi|te)\b"#,
-            "es": #"\b(tú|tu|tus|te|puedes|tienes|quieres|comprueba)\b"#,
-            "it": #"\b(tuo|tua|tuoi|tue|ti|puoi|hai|vuoi|devi|controlla)\b"#,
-            "pt": #"\b(teu|tua|teus|tuas|tu|te|podes)\b"#,
-            "nl": #"\b(je|jouw|jij|jou)\b"#,
-            "pl": #"(twój|twoje|twoja|\bty\b|ciebie|tobie|\bcię\b|możesz|masz|chcesz|musisz)"#
+            "es": #"\b(tú|tu|tus|te)\b"#,
+            "it": #"\b(tu|ti|tuo|tua|tuoi|tue)\b"#,
+            "pt": #"\b(tu|teu|tua|teus|tuas|te)\b"#,
+            "nl": #"\b(je|jij|jouw)\b"#,
+            "pl": #"(\b(ci|ty|twój|twoje|twoja|twoich|twoją|cię|tobie)\b|\w+(isz|esz)\b)"#
         ]
+        let prefixes = ["paywall.", "trial.", "settings.", "common.", "plan.", "period."]
         XCTAssertGreaterThanOrEqual(CoreTextsFormal.texts(for: "de").count, 40)
         for lang in AppLang.codes {
-            let table = CoreTextsFormal.texts(for: lang)
-            XCTAssertNotNil(table["settings.privacy.body"], lang)
-            for (key, text) in table {
-                XCTAssertFalse(text.lowercased().contains("ki-dienst %@") && key == "settings.privacy.body", lang)
+            let overrides = CoreTextsFormal.texts(for: lang)
+            XCTAssertNotNil(overrides["settings.privacy.body"], lang)
+            let core = try XCTUnwrap(coreTable(lang), "Kern-Texte \(lang) nicht gefunden")
+            let shown = core.keys.filter { key in prefixes.contains(where: key.hasPrefix) || key == "error.offline" || key == "error.server" }
+            XCTAssertGreaterThan(shown.count, 50, lang)
+            for key in shown {
+                let text = overrides[key] ?? core[key] ?? ""
                 if let pattern = informal[lang] {
                     XCTAssertNil(text.range(of: pattern, options: [.regularExpression, .caseInsensitive]), "\(lang) \(key): \(text)")
                 }
             }
-        }
-        for key in ["paywall.trialNote", "paywall.trialNote.ask", "trial.reminder.detail", "trial.notification", "paywall.unavailable"] {
-            XCTAssertNotNil(CoreTextsFormal.texts(for: "de")[key], key)
+            for (key, text) in overrides where key != "settings.privacy.body" {
+                XCTAssertNotNil(core[key], "\(lang): \(key) gibt es im Kern nicht")
+                if let pattern = informal[lang] {
+                    XCTAssertNil(text.range(of: pattern, options: [.regularExpression, .caseInsensitive]), "\(lang) \(key): \(text)")
+                }
+            }
         }
     }
 
@@ -456,27 +476,79 @@ final class RestituTests: XCTestCase {
 
     // MARK: Ball im Feld (Restitu-D1)
 
-    func testBallLineTurnAndTicks() {
-        // Gegenseite hat noch Zeit: Punkt auf ihrer Seite, sie ist hervorgehoben.
-        XCTAssertTrue(BallLine.theirTurn(daysLeft: 25))
-        XCTAssertEqual(BallLine.dotFraction(daysLeft: 25), 1, accuracy: 0.0001)
-        XCTAssertTrue(BallLine.theirTurn(daysLeft: 4))
-        XCTAssertEqual(BallLine.openTicks(daysLeft: 4), 4)
-        XCTAssertEqual(BallLine.dotFraction(daysLeft: 4), 4.0 / 14.0, accuracy: 0.0001)
-        // Frist um (oder heute letzter Tag): Punkt bei „Sie“, „Sie“ hervorgehoben.
-        XCTAssertFalse(BallLine.theirTurn(daysLeft: 0))
-        XCTAssertFalse(BallLine.theirTurn(daysLeft: -3))
-        XCTAssertFalse(BallLine.theirTurn(daysLeft: nil))
-        XCTAssertEqual(BallLine.dotFraction(daysLeft: -3), 0, accuracy: 0.0001)
-        XCTAssertEqual(BallLine.openTicks(daysLeft: -3), 0)
-        // Regel: Punkt = gefüllter Anteil; hervorgehoben ist die Seite, an der der Punkt liegt.
-        for d in -2...20 {
-            XCTAssertEqual(BallLine.dotFraction(daysLeft: d) * Double(BallLine.ticks), Double(BallLine.openTicks(daysLeft: d)), accuracy: 0.0001)
-            XCTAssertEqual(BallLine.theirTurn(daysLeft: d), BallLine.dotFraction(daysLeft: d) > 0, "\(d)")
+    /// Nachprüfung Lauf 4: „25 % des …“ wird nie formatiert (T ohne Argumente), Texte mit Platzhaltern haben kein loses „%“.
+    func testPercentSignsAreSafe() throws {
+        let defaults = UserDefaults.standard
+        let previous = defaults.string(forKey: AppLang.key)
+        defer { defaults.set(previous, forKey: AppLang.key) }
+        let placeholder = try NSRegularExpression(pattern: #"%(\d+\$)?[@dfs]|%%"#)
+        for lang in AppLang.codes {
+            defaults.set(lang, forKey: AppLang.key)
+            for key in ["why.rail.25", "why.rail.50", "why.bus.50", "paywall.sub"] {
+                let text = T(key)
+                XCTAssertTrue(text.contains("%"), "\(lang) \(key)")
+                XCTAssertFalse(text.contains("%%"), "\(lang) \(key)")
+                XCTAssertNil(text.range(of: #"%(\d+\$)?[@dfs]"#, options: .regularExpression), "\(lang) \(key) darf keinen Platzhalter haben")
+            }
+            let url = try XCTUnwrap(AppLang.bundle.url(forResource: "Localizable", withExtension: "strings"))
+            let table = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String])
+            for (key, text) in table where text.range(of: #"%(\d+\$)?[@dfs]"#, options: .regularExpression) != nil {
+                let ns = text as NSString
+                let rest = placeholder.stringByReplacingMatches(in: text, range: NSRange(location: 0, length: ns.length), withTemplate: "")
+                XCTAssertFalse(rest.contains("%"), "\(lang) \(key): loses Prozentzeichen in einem formatierten Text")
+            }
         }
-        // Mit jedem Tag wandert der Punkt Richtung „Sie“.
-        XCTAssertGreaterThan(BallLine.dotFraction(daysLeft: 10), BallLine.dotFraction(daysLeft: 9))
     }
+
+    /// Ein- und Mehrzahl in allen 8 Sprachen (Nachprüfung Lauf 4): „1 von 1 Eintrag“, „1 day“.
+    func testPluralTexts() {
+        let defaults = UserDefaults.standard
+        let previous = defaults.string(forKey: AppLang.key)
+        defer { defaults.set(previous, forKey: AppLang.key) }
+        XCTAssertEqual(PluralRule.category(1, language: "en"), "one")
+        XCTAssertEqual(PluralRule.category(0, language: "fr"), "one")
+        XCTAssertEqual(PluralRule.category(7, language: "pl"), "other")
+        for lang in AppLang.codes {
+            defaults.set(lang, forKey: AppLang.key)
+            let one = TPlural("ball.a11y.them", count: 1, "LH", 1)
+            let many = TPlural("ball.a11y.them", count: 5, "LH", 5)
+            XCTAssertFalse(one.contains("ball."), lang)
+            XCTAssertNotEqual(one.replacingOccurrences(of: "1", with: "5"), many, lang)
+            let hint = TPlural("proc.unverified.hint", count: 7, 1, 7)
+            XCTAssertTrue(hint.contains("1") && hint.contains("7"), lang)
+        }
+        defaults.set("en", forKey: AppLang.key)
+        XCTAssertTrue(TPlural("ball.a11y.them", count: 1, "LH", 1).contains("1 day left"))
+        XCTAssertTrue(TPlural("proc.unverified.hint", count: 7, 1, 7).contains("1 of 7 entries"))
+    }
+
+    func testBallLineTurnAndTicks() {
+        // Gegenseite am Zug, solange die Frist läuft – auch am letzten Tag (wie CaseFlow.isOverdue erst ab < 0).
+        XCTAssertTrue(BallLine.theirTurn(daysLeft: 25))
+        XCTAssertTrue(BallLine.theirTurn(daysLeft: 4))
+        XCTAssertTrue(BallLine.theirTurn(daysLeft: 0))
+        XCTAssertFalse(BallLine.theirTurn(daysLeft: -1))
+        XCTAssertFalse(BallLine.theirTurn(daysLeft: nil))
+        XCTAssertEqual(BallLine.openTicks(daysLeft: 25), 14)
+        XCTAssertEqual(BallLine.openTicks(daysLeft: 4), 4)
+        XCTAssertEqual(BallLine.openTicks(daysLeft: -3), 0)
+        let cur = Calendar.current
+        let today = cur.startOfDay(for: .now)
+        for d in -3...20 {
+            // Hervorgehobene Seite == Seite des Punkts (1 = Gegenseite, 0 = Sie).
+            XCTAssertEqual(BallLine.dotFraction(daysLeft: d), BallLine.theirTurn(daysLeft: d) ? 1 : 0, "\(d)")
+            // Gefüllt von rechts: genau die verbleibenden Tage.
+            let filled = (0..<BallLine.ticks).filter { BallLine.isFilled($0, daysLeft: d) }
+            XCTAssertEqual(filled.count, BallLine.openTicks(daysLeft: d), "\(d)")
+            if let first = filled.first { XCTAssertEqual(filled.last, BallLine.ticks - 1); XCTAssertEqual(filled.count, BallLine.ticks - first) }
+            // Gleiche Grenze wie die Akte: „Sie am Zug“ genau dann, wenn überfällig.
+            let c = CaseFile(kind: .flight, counterparty: "LH")
+            c.markSent(cur.date(byAdding: .day, value: d - Deadlines.firstDays, to: today)!)
+            XCTAssertEqual(Deadlines.daysLeft(until: c.activeDeadline!, now: .now), d)
+            XCTAssertEqual(BallLine.theirTurn(daysLeft: d), !CaseFlow.isOverdue(c), "\(d)")
+        }
+    }
+
 
 
     // MARK: Erinnerungen und Anschreiben

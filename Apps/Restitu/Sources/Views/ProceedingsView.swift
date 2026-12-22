@@ -29,7 +29,7 @@ struct ProceedingsView: View {
                 let unverified = list.filter { !$0.verified }.count
                 if unverified > 0 {
                     // Nur für die Einträge, die wirklich niemand im Register nachgesehen hat (Zahl statt Pauschalsatz).
-                    Label(T("proc.unverified.hint", unverified, list.count), systemImage: "info.circle")
+                    Label(TPlural("proc.unverified.hint", count: list.count, unverified, list.count), systemImage: "info.circle")
                         .font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("unverifiedHint")

@@ -270,7 +270,6 @@
 "case.remindersOff" = "Les notifications sont désactivées. Restitu ne peut pas vous rappeler la fin du délai.";
 "case.remindersOff.open" = "Activer les notifications";
 "ball.you" = "Vous";
-"ball.a11y.them" = "C’est à %1$@ d’agir, encore %2$d jours.";
 "ball.a11y.you" = "C’est à vous d’agir.";
 "proc.stale" = "Cette liste date de plus de 30 jours (état au %@). Veuillez vérifier l’état des inscriptions dans le registre.";
 "proc.updated" = "Liste à jour au %@";
@@ -280,4 +279,8 @@
 "check.noCamera.sub" = "Cet appareil ne peut pas lire de code-barres. Veuillez saisir les informations.";
 "paywall.compare" = "Sur %1$@, un portail garderait %2$@, Restitu %3$@.";
 "welcome.start" = "Commencer";
-"proc.unverified.hint" = "Vérifiez les informations : %1$d entrées sur %2$d reposent sur des communiqués de l’association de consommateurs et n’ont pas encore été comparées au registre.";
+"proc.unverified.hint.one" = "Vérifiez les informations – pas encore comparées au registre : %1$d sur %2$d entrée (informations issues des communiqués de l’association de consommateurs).";
+"proc.unverified.hint.other" = "Vérifiez les informations – pas encore comparées au registre : %1$d sur %2$d entrées (informations issues des communiqués de l’association de consommateurs).";
+"ball.a11y.them.one" = "C’est à %1$@ d’agir, encore %2$d jour.";
+"ball.a11y.them.other" = "C’est à %1$@ d’agir, encore %2$d jours.";
+"ball.a11y.today" = "C’est à %@ d’agir, le délai se termine aujourd’hui.";

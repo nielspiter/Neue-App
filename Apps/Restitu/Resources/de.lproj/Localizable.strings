@@ -270,7 +270,6 @@
 "case.remindersOff" = "Mitteilungen sind ausgeschaltet. Restitu kann Sie nicht an das Fristende erinnern.";
 "case.remindersOff.open" = "Mitteilungen einschalten";
 "ball.you" = "Sie";
-"ball.a11y.them" = "%1$@ ist am Zug, noch %2$d Tage.";
 "ball.a11y.you" = "Sie sind am Zug.";
 "proc.stale" = "Diese Liste ist älter als 30 Tage (Stand %@). Bitte den Stand der Anmeldung im Register prüfen.";
 "proc.updated" = "Stand der Liste: %@";
@@ -280,4 +279,8 @@
 "check.noCamera.sub" = "Dieses Gerät kann keinen Strichcode lesen. Bitte die Angaben eintippen.";
 "paywall.compare" = "Bei %1$@ behielte ein Portal %2$@, Restitu %3$@.";
 "welcome.start" = "Loslegen";
-"proc.unverified.hint" = "Angaben prüfen: %1$d von %2$d Einträgen stammen aus Berichten der Verbraucherzentrale und sind noch nicht im Register nachgesehen.";
+"proc.unverified.hint.one" = "Angaben prüfen – noch nicht im Register nachgesehen: %1$d von %2$d Eintrag (Angaben aus Berichten der Verbraucherzentrale).";
+"proc.unverified.hint.other" = "Angaben prüfen – noch nicht im Register nachgesehen: %1$d von %2$d Einträgen (Angaben aus Berichten der Verbraucherzentrale).";
+"ball.a11y.them.one" = "%1$@ ist am Zug, noch %2$d Tag.";
+"ball.a11y.them.other" = "%1$@ ist am Zug, noch %2$d Tage.";
+"ball.a11y.today" = "%@ ist am Zug, die Frist endet heute.";

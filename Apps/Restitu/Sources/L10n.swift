@@ -39,12 +39,33 @@ enum AppLang {
 }
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
+/// Ohne Argumente wird nichts formatiert: Ein Prozentzeichen wie in „25 % des Ticketpreises“ bleibt, wie es ist.
+/// Texte mit Platzhaltern (%@, %d) laufen durch `String(format:)` und schreiben ein Prozentzeichen als „%%“
+/// (Test `testPercentSignsAreSafe`).
 func T(_ key: String) -> String {
     AppLang.bundle.localizedString(forKey: key, value: nil, table: nil)
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLang.locale, arguments: args)
+}
+
+/// Text mit Ein- und Mehrzahl: Schlüssel `<key>.one` oder `<key>.other`, je nach `count` und Sprache
+/// (Französisch: 0 und 1 = Einzahl). Polnische Mehrzahlformen werden in den Texten selbst so gebaut, dass `other` passt.
+func TPlural(_ key: String, count: Int, _ args: CVarArg...) -> String {
+    T(key + "." + PluralRule.category(count, language: AppLang.current), args)
+}
+
+/// Wie `T(_:_:)`, aber mit einer schon gesammelten Argumentliste.
+func T(_ key: String, _ args: [CVarArg]) -> String {
+    String(format: T(key), locale: AppLang.locale, arguments: args)
+}
+
+enum PluralRule {
+    static func category(_ count: Int, language: String) -> String {
+        if language == "fr" { return count <= 1 ? "one" : "other" }
+        return count == 1 ? "one" : "other"
+    }
 }
 
 extension Double {

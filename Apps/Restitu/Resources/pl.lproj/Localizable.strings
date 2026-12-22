@@ -270,7 +270,6 @@
 "case.remindersOff" = "Powiadomienia są wyłączone. Restitu nie może przypomnieć o końcu terminu.";
 "case.remindersOff.open" = "Włącz powiadomienia";
 "ball.you" = "Pan/Pani";
-"ball.a11y.them" = "Ruch po stronie %1$@, zostało dni: %2$d.";
 "ball.a11y.you" = "Teraz Pana/Pani kolej.";
 "proc.stale" = "Ta lista ma ponad 30 dni (stan na %@). Proszę sprawdzić stan zgłoszeń w rejestrze.";
 "proc.updated" = "Stan listy: %@";
@@ -280,4 +279,8 @@
 "check.noCamera.sub" = "To urządzenie nie odczyta kodu kreskowego. Proszę wpisać dane ręcznie.";
 "paywall.compare" = "Przy %1$@ portal zatrzymałby %2$@, Restitu %3$@.";
 "welcome.start" = "Zaczynamy";
-"proc.unverified.hint" = "Proszę sprawdzić dane: %1$d z %2$d wpisów opiera się na komunikatach organizacji konsumenckiej i nie zostało jeszcze porównanych z rejestrem.";
+"proc.unverified.hint.one" = "Proszę sprawdzić dane – jeszcze nieporównane z rejestrem: %1$d z %2$d wpisu (dane z komunikatów organizacji konsumenckiej).";
+"proc.unverified.hint.other" = "Proszę sprawdzić dane – jeszcze nieporównane z rejestrem: %1$d z %2$d wpisów (dane z komunikatów organizacji konsumenckiej).";
+"ball.a11y.them.one" = "Ruch po stronie %1$@, został %2$d dzień.";
+"ball.a11y.them.other" = "Ruch po stronie %1$@, zostało dni: %2$d.";
+"ball.a11y.today" = "Ruch po stronie %@, termin kończy się dziś.";

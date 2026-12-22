@@ -17,7 +17,7 @@ Kategorie: Dienstprogramme (Zweitkategorie Reisen) · Alter 4+ · Muttersprachle
   • Bordkarte mit der Kamera lesen – der Strichcode wird auf dem iPhone erkannt – oder alles eintippen
   • Ergebnis mit Rechenweg und Quelle: welcher Betrag, welche Voraussetzungen erfüllt sind und wovon es noch abhängt
 
-  IHR EIGENES ANSCHREIBEN
+  IHR EIGENER BRIEF
   • Fertiger Brief an die Fluggesellschaft oder das Bahnunternehmen, zum Kopieren, Teilen oder Mailen
   • Sie schicken ihn selbst – das Geld kommt direkt zu Ihnen
 

@@ -8,7 +8,7 @@ Einziger Netzwerkaufruf der App: `CatalogStore.refresh()` in `Sources/Claims.swi
 ## Was das iPhone verlässt
 Keine Nutzerdaten. Kein Proxy, keine KI, kein Konto, kein Analyse-Werkzeug. Beim Herunterladen der Klagen-Liste sieht GitHub wie bei jedem
 Seitenabruf die IP-Adresse; Restitu sendet dabei nichts über den Nutzer und erhebt nichts. Bordkarte: Strichcode-Erkennung auf dem Gerät (VisionKit), kein Foto gespeichert.
-Anschreiben verschickt der Nutzer selbst (Teilen-Menü/Mail). Links (BfJ-Register, Schlichtungsstelle, Quellen) öffnen nur Safari.
+Briefe verschickt der Nutzer selbst (Teilen-Menü/Mail). Links (BfJ-Register, Schlichtungsstelle, Quellen) öffnen nur Safari.
 
 ## Vorgeschlagene Antworten
 1. „Erfassen Sie oder Ihre Drittanbieter Daten?“ → **Nein, wir erfassen keine Daten** („Data Not Collected“).

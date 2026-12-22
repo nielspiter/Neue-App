@@ -142,6 +142,12 @@ enum CoreTextsFormal {
             "settings.consent.none": "Brak zgody na analizę przez %@. Przed następnym zdjęciem zapytamy o nią.",
             "settings.delete.message": "Sprawy, postępy i ustawienia zostaną usunięte z tego iPhone'a. Subskrypcja pozostaje aktywna.",
             "trial.notification": "Bezpłatny okres próbny kończy się jutro. Aby kontynuować, nie trzeba nic robić.",
+            "trial.reminder.detail": "Wyślemy powiadomienie, że okres próbny wkrótce się kończy.",
+            "trial.reminder.detail.ask": "Po zezwoleniu na powiadomienia przypomnimy, że okres próbny wkrótce się kończy.",
+            "paywall.trialNote": "W dniu %d wyślemy powiadomienie, zanim skończy się bezpłatny okres próbny.",
+            "paywall.trialNote.ask": "Po zezwoleniu na powiadomienia przypomnimy w dniu %d, zanim skończy się bezpłatny okres próbny.",
+            "plan.lifetime.detail": "Jednorazowa płatność, bez subskrypcji",
+            "paywall.calm.free": "Bez subskrypcji pozostaje bezpłatnych analiz: %d.",
             "settings.privacy.body": "Bez konta, bez AI, bez zdjęć na serwerach. Sprawy zostają tylko na tym iPhonie. Aplikacja pobiera jedynie publiczną listę pozwów zbiorowych; nic o Panu/Pani nie jest wysyłane.",
         ],
     ]

@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Markenzeichen „Ball im Feld“ (Restitu-D1, Lauf 3): EIN Balken aus 14 Tagesstücken (8 pt hoch, Radius 4).
-/// Gefüllt (Akzent) sind die Tage, die die Gegenseite noch hat; der Punkt (12 pt) sitzt an der Grenze und wandert mit
-/// jedem Tag Richtung „Sie“. Mehr als 14 Tage: alles gefüllt, Punkt bei der Gegenseite. Frist um: Punkt bei „Sie“.
-/// Hervorgehoben ist immer die Seite, neben der der Punkt liegt (wer am Zug ist).
+/// Markenzeichen „Ball im Feld“ (Restitu-D1, Lauf 4): EIN Balken aus 14 Tagesstücken (8 pt hoch, Radius 4).
+/// Gefüllt (Akzent, von rechts = Seite der Gegenseite) sind die Tage, die die Gegenseite noch hat (höchstens 14).
+/// Der Punkt (12 pt) steht nicht auf dem Balken, sondern am Ende der Seite, die am Zug ist, und diese Seite ist
+/// hervorgehoben: Gegenseite, solange ihre Frist läuft (auch am letzten Tag), „Sie“ erst nach Fristende.
 struct BallLine: View {
     let file: CaseFile
     var now: Date = .now
@@ -12,20 +12,21 @@ struct BallLine: View {
 
     private var daysLeft: Int? { file.activeDeadline.map { Deadlines.daysLeft(until: $0, now: now) } }
 
-    /// Die Gegenseite ist am Zug, solange sie noch mindestens einen Tag hat; sonst sind Sie am Zug.
-    static func theirTurn(daysLeft: Int?) -> Bool { openTicks(daysLeft: daysLeft) > 0 }
+    /// Gegenseite am Zug, solange die Frist läuft (heute eingeschlossen) – wie `CaseFlow.isOverdue` erst ab < 0.
+    static func theirTurn(daysLeft: Int?) -> Bool { (daysLeft ?? -1) >= 0 }
 
-    /// Offene Tagesstücke: so viele, wie Tage übrig sind, höchstens 14.
+    /// Gefüllte Tagesstücke: so viele, wie der Gegenseite noch Tage bleiben, höchstens 14.
     static func openTicks(daysLeft: Int?) -> Int { min(max(daysLeft ?? 0, 0), ticks) }
 
-    /// Lage des Punkts (0 = links bei „Sie“, 1 = rechts bei der Gegenseite): genau der gefüllte Anteil (verbleibende Tage).
-    static func dotFraction(daysLeft: Int?) -> Double { Double(openTicks(daysLeft: daysLeft)) / Double(ticks) }
+    /// Ist Stück `index` (0 = links bei „Sie“) gefüllt? Gefüllt wird von rechts.
+    static func isFilled(_ index: Int, daysLeft: Int?) -> Bool { index >= ticks - openTicks(daysLeft: daysLeft) }
+
+    /// Lage des Punkts: 1 = rechts bei der Gegenseite, 0 = links bei „Sie“ – immer die hervorgehobene Seite.
+    static func dotFraction(daysLeft: Int?) -> Double { theirTurn(daysLeft: daysLeft) ? 1 : 0 }
 
     var body: some View {
         let left = daysLeft
         let theirs = Self.theirTurn(daysLeft: left)
-        let filled = Self.openTicks(daysLeft: left)
-        let fraction = Self.dotFraction(daysLeft: left)
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text(T("ball.you")).font(Typo.text(13, theirs ? .regular : .semibold, .footnote))
@@ -35,30 +36,30 @@ struct BallLine: View {
                     .foregroundStyle(theirs ? Palette.accent : Palette.muted)
                     .lineLimit(1)
             }
-            GeometryReader { geo in
-                let gap: CGFloat = 3
-                let w = geo.size.width
-                let segment = (w - gap * CGFloat(Self.ticks - 1)) / CGFloat(Self.ticks)
-                ZStack(alignment: .leading) {
-                    HStack(spacing: gap) {
-                        ForEach(0..<Self.ticks, id: \.self) { i in
-                            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                                .fill(i < filled ? Palette.accent : Palette.tint)
-                                .frame(width: segment, height: 8)
-                        }
+            HStack(spacing: 6) {
+                dot.opacity(theirs ? 0 : 1)
+                HStack(spacing: 3) {
+                    ForEach(0..<Self.ticks, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(Self.isFilled(i, daysLeft: left) ? Palette.accent : Palette.tint)
+                            .frame(maxWidth: .infinity, minHeight: 8, maxHeight: 8)
                     }
-                    Circle().fill(Palette.accent)
-                        .overlay(Circle().stroke(Palette.paper, lineWidth: 2))
-                        .frame(width: 12, height: 12)
-                        .offset(x: min(max(CGFloat(fraction) * w - 6, 0), w - 12))
                 }
-                .frame(height: 12)
+                dot.opacity(theirs ? 1 : 0)
             }
-            .frame(height: 12)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(theirs ? T("ball.a11y.them", file.counterparty, left ?? 0) : T("ball.a11y.you"))
+        .accessibilityLabel(a11y(theirs: theirs, left: left))
         .accessibilityIdentifier("ballLine")
+    }
+
+    private var dot: some View {
+        Circle().fill(Palette.accent).frame(width: 12, height: 12)
+    }
+
+    private func a11y(theirs: Bool, left: Int?) -> String {
+        guard theirs, let left else { return T("ball.a11y.you") }
+        return left == 0 ? T("ball.a11y.today", file.counterparty) : TPlural("ball.a11y.them", count: left, file.counterparty, left)
     }
 }
 

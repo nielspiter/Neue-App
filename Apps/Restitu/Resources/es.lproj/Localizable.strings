@@ -270,7 +270,6 @@
 "case.remindersOff" = "Las notificaciones están desactivadas. Restitu no puede avisarle del fin del plazo.";
 "case.remindersOff.open" = "Activar notificaciones";
 "ball.you" = "Usted";
-"ball.a11y.them" = "Le toca a %1$@, quedan %2$d días.";
 "ball.a11y.you" = "Le toca a usted.";
 "proc.stale" = "Esta lista tiene más de 30 días (datos del %@). Compruebe el estado de la inscripción en el registro.";
 "proc.updated" = "Lista a fecha de %@";
@@ -280,4 +279,8 @@
 "check.noCamera.sub" = "Este dispositivo no puede leer códigos de barras. Introduzca los datos a mano.";
 "paywall.compare" = "De %1$@, un portal se quedaría %2$@; Restitu, %3$@.";
 "welcome.start" = "Empezar";
-"proc.unverified.hint" = "Compruebe los datos: %1$d de %2$d entradas se basan en comunicados de la asociación de consumidores y aún no se han cotejado con el registro.";
+"proc.unverified.hint.one" = "Compruebe los datos – aún sin cotejar con el registro: %1$d de %2$d entrada (datos de comunicados de la asociación de consumidores).";
+"proc.unverified.hint.other" = "Compruebe los datos – aún sin cotejar con el registro: %1$d de %2$d entradas (datos de comunicados de la asociación de consumidores).";
+"ball.a11y.them.one" = "Le toca a %1$@, queda %2$d día.";
+"ball.a11y.them.other" = "Le toca a %1$@, quedan %2$d días.";
+"ball.a11y.today" = "Le toca a %@, el plazo termina hoy.";

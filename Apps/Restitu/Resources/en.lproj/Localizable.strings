@@ -270,7 +270,6 @@
 "case.remindersOff" = "Notifications are off. Restitu cannot remind you when the deadline ends.";
 "case.remindersOff.open" = "Turn on notifications";
 "ball.you" = "You";
-"ball.a11y.them" = "%1$@ must act, %2$d days left.";
 "ball.a11y.you" = "It is your turn.";
 "proc.stale" = "This list is more than 30 days old (as of %@). Please check the registration status in the register.";
 "proc.updated" = "List as of %@";
@@ -280,4 +279,8 @@
 "check.noCamera.sub" = "This device cannot read barcodes. Please type in the details.";
 "paywall.compare" = "On %1$@ a claims portal would keep %2$@, Restitu %3$@.";
 "welcome.start" = "Get started";
-"proc.unverified.hint" = "Check the details: %1$d of %2$d entries are based on consumer association reports and have not yet been checked against the register.";
+"proc.unverified.hint.one" = "Check the details – not yet checked against the register: %1$d of %2$d entry (details from consumer association reports).";
+"proc.unverified.hint.other" = "Check the details – not yet checked against the register: %1$d of %2$d entries (details from consumer association reports).";
+"ball.a11y.them.one" = "%1$@ must act, %2$d day left.";
+"ball.a11y.them.other" = "%1$@ must act, %2$d days left.";
+"ball.a11y.today" = "%@ must act, the deadline ends today.";

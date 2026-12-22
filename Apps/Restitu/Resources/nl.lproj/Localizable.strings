@@ -270,7 +270,6 @@
 "case.remindersOff" = "Meldingen staan uit. Restitu kan u niet herinneren aan het einde van de termijn.";
 "case.remindersOff.open" = "Meldingen inschakelen";
 "ball.you" = "U";
-"ball.a11y.them" = "%1$@ is aan zet, nog %2$d dagen.";
 "ball.a11y.you" = "U bent aan zet.";
 "proc.stale" = "Deze lijst is ouder dan 30 dagen (stand %@). Controleer de stand van de aanmelding in het register.";
 "proc.updated" = "Stand van de lijst: %@";
@@ -280,4 +279,8 @@
 "check.noCamera.sub" = "Dit apparaat kan geen streepjescode lezen. Typ de gegevens in.";
 "paywall.compare" = "Bij %1$@ houdt een claimbureau %2$@ in, Restitu %3$@.";
 "welcome.start" = "Beginnen";
-"proc.unverified.hint" = "Controleer de gegevens: %1$d van %2$d items zijn gebaseerd op berichten van de consumentenorganisatie en nog niet met het register vergeleken.";
+"proc.unverified.hint.one" = "Controleer de gegevens – nog niet met het register vergeleken: %1$d van %2$d item (gegevens uit berichten van de consumentenorganisatie).";
+"proc.unverified.hint.other" = "Controleer de gegevens – nog niet met het register vergeleken: %1$d van %2$d items (gegevens uit berichten van de consumentenorganisatie).";
+"ball.a11y.them.one" = "%1$@ is aan zet, nog %2$d dag.";
+"ball.a11y.them.other" = "%1$@ is aan zet, nog %2$d dagen.";
+"ball.a11y.today" = "%@ is aan zet, de termijn eindigt vandaag.";
