@@ -85,7 +85,7 @@
 "tip.engine.1" = "Öl und Kühlmittel: Stand, Farbe, Schaum unter dem Deckel?";
 "tip.engine.2" = "Feuchte, ölige Stellen am Motor oder darunter?";
 "tip.engine.3" = "Schrauben an Kotflügeln: Werkzeugspuren deuten auf Tausch.";
-"tip.interior.1" = "Zündung an: Warnleuchten gehen aus, wenn der Motor läuft?";
+"tip.interior.1" = "Motor im Freien laufen lassen: Welche Warnleuchten bleiben an?";
 "tip.interior.2" = "Kilometerstand fotografieren, Abnutzung von Lenkrad, Pedalen, Sitz.";
 "tip.interior.3" = "Feuchter Teppich oder Geruch nach Schimmel?";
 "tip.tires.1" = "Profiltiefe vorn und hinten, Reifen gleichmäßig abgefahren?";
@@ -102,7 +102,7 @@
 "walk.pause" = "Rundgang schließen";
 "walk.report" = "Zum Prüfbericht";
 "walk.cap.title" = "Für heute genug ausgewertet";
-"walk.cap.text" = "Im Abo gibt es bis zu %ld Auswertungen am Tag. Morgen geht es weiter; Checklisten und Berichte gehen jederzeit.";
+"walk.cap.text" = "Es gibt bis zu %ld Auswertungen am Tag. Morgen geht es weiter; Checklisten und Berichte gehen jederzeit.";
 "scan.title" = "Station %ld · %@";
 "scan.step.1" = "Lack, Spalten und Kanten ansehen …";
 "scan.step.2" = "Rost, Dellen und Verschleiß suchen …";
@@ -140,7 +140,7 @@
 "report.tread.none" = "nicht abgelesen";
 "report.km.usual" = "üblich %@ bis %@";
 "report.km.ok" = "passt zum Alter";
-"report.km.low" = "auffällig wenig – Belege prüfen";
+"report.km.low" = "wenig gefahren – Serviceheft ansehen";
 "report.km.high" = "viel gefahren – Verschleiß einplanen";
 "report.km.source" = "Faustregel für Deutschland: %@ bis %@ im Jahr.";
 "report.open" = "%ld Stationen noch offen";
@@ -167,7 +167,7 @@
 "reports.row.price" = "Angebotspreis";
 "reports.row.findings" = "Befunde";
 "reports.row.realistic" = "Abzüglich Spielraum, geschätzt";
-"reports.best.note" = "Hervorgehoben ist das Auto mit den wenigsten Befunden auf den Fotos, bei Gleichstand das günstigere. Das ist keine Kaufempfehlung.";
+"reports.best.note" = "Hervorgehoben ist das Auto mit den leichtesten Befunden auf den Fotos, bei Gleichstand das günstigere. Autos, bei denen erst etwas zu klären ist, nie. Das ist keine Kaufempfehlung.";
 "reports.discarded" = "verworfen";
 "form.title.new" = "Was steht im Inserat?";
 "form.title.edit" = "Angaben zum Auto";
@@ -347,7 +347,7 @@
 "report.share" = "Prüfbericht als PDF teilen";
 "pdf.km.listing" = "Kilometer laut Inserat";
 "reports.row.stations" = "Stationen fertig";
-"reports.best.none" = "Für einen fairen Vergleich brauchen mindestens zwei Autos je 9 Stationen, darunter Motorraum, Innenraum und Reifen.";
+"reports.best.none" = "Kein Auto ist hervorgehoben. Dafür brauchen zwei Autos je 9 Stationen, darunter Motorraum, Innenraum und Reifen. Autos, bei denen erst etwas zu klären ist, und ein Gleichstand zählen nicht.";
 "demo.none" = "Zu dieser Station gibt es kein Beispiel.";
 "demo.note" = "Beispiel mit nachgestelltem Bild: So sieht ein Ergebnis aus. Es sagt nichts über dein Auto. Kein Gutachten.";
 "demo.tag" = "Beispiel";
@@ -367,13 +367,27 @@
 "vin.scan.denied.text" = "Erlaube Rondaro die Kamera in den Einstellungen, oder tippe die Nummer ein.";
 "vin.scan.denied.settings" = "Einstellungen öffnen";
 "vin.scan.denied.type" = "Nummer eintippen";
-"vin.year.notUsed" = "Diese Marke nutzt Stelle 10 in Europa nicht einheitlich für das Modelljahr. Deshalb steht hier keines.";
+"vin.year.notUsed" = "Für diese Marke ist nicht belegt, dass Stelle 10 in Europa das Modelljahr nennt. Deshalb steht hier keines.";
 "core.onboarding.price.nofree" = "Die erste Besichtigung ist gratis. Danach %1$@ pro %2$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "core.onboarding.price.nofree.trial" = "Die erste Besichtigung ist gratis. Mit Abo: %3$d Tage kostenlos testen, danach %1$@ pro %2$@, jederzeit kündbar.";
 "core.onboarding.price.nofree.unknown" = "Die erste Besichtigung ist gratis. Den Preis für weitere siehst du, bevor irgendetwas abgebucht wird.";
 "core.settings.noFree" = "Die erste Besichtigung ist gratis, weitere mit Abo.";
 "core.settings.getPremium" = "Abo ansehen";
-"core.settings.delete.message" = "Gelöscht werden Autos, Berichte, Fotos, Häkchen, angefangene Eingaben, zwischengespeicherte Auswertungen, deine Antwort vom Start und die Zustimmung zur KI-Auswertung. Es bleiben Sprache, Einheit und der Vermerk, ob die Gratis-Besichtigung genutzt ist. Dein Abo läuft bei Apple weiter.";
+"core.settings.delete.message" = "Gelöscht werden Autos, Berichte, Fotos, Häkchen, angefangene Eingaben, zwischengespeicherte Auswertungen, deine Antwort vom Start und die Zustimmung zur KI-Auswertung. Es bleiben Sprache, Einheit und der Vermerk, ob die Gratis-Besichtigung genutzt ist, dazu im Schlüsselbund eine zufällige Gerätekennung gegen Missbrauch. Dein Abo läuft bei Apple weiter.";
 "core.settings.language" = "iPhone-Sprache ändern";
 "core.paywall.restore" = "Wiederherstellen";
 "core.paywall.terms" = "Bedingungen";
+
+/* Vorprüfung Teil B, 22.12.2026 */
+"issue.lights" = "Warnleuchte an: %@";
+"issue.tread" = "Reifenprofil %@, unter 1,6 mm verboten";
+"result.warnings.off" = "Geht bei laufendem Motor aus";
+"result.warnings.on" = "Leuchtet doch weiter";
+"result.warnings.cleared" = "Ging bei laufendem Motor aus: %@";
+"result.kept" = "Dein früheres Ergebnis zu dieser Station bleibt erhalten.";
+"vin.year.or" = "%@ oder %@";
+"vin.notCompared" = "Inserat: %@ – konnten wir nicht abgleichen";
+"vin.other.title" = "Dieses Auto hat schon eine andere Nummer. Was möchtest du tun?";
+"vin.other.fix" = "Nummer berichtigen: %@";
+"vin.other.new" = "Neues Auto anlegen";
+"form.firstReg.hint" = "Die Erstzulassung konnten wir nicht lesen. Schreib sie so: 03/2016";

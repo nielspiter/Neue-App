@@ -85,7 +85,7 @@
 "tip.engine.1" = "Aceite y refrigerante: ¿nivel, color, espuma bajo el tapón?";
 "tip.engine.2" = "¿Zonas húmedas o aceitosas en el motor o debajo?";
 "tip.engine.3" = "Tornillos de las aletas: marcas de herramienta indican cambio.";
-"tip.interior.1" = "Contacto: ¿se apagan los testigos con el motor en marcha?";
+"tip.interior.1" = "Motor en marcha, al aire libre: ¿qué testigos siguen encendidos?";
 "tip.interior.2" = "Fotografía el cuentakilómetros, desgaste de volante, pedales y asiento.";
 "tip.interior.3" = "¿Moqueta húmeda u olor a moho?";
 "tip.tires.1" = "Profundidad del dibujo delante y detrás, ¿desgaste uniforme?";
@@ -102,7 +102,7 @@
 "walk.pause" = "Cerrar la vuelta";
 "walk.report" = "Ir al informe";
 "walk.cap.title" = "Suficientes análisis por hoy";
-"walk.cap.text" = "La suscripción incluye hasta %ld análisis al día. Sigue mañana; listas e informes funcionan siempre.";
+"walk.cap.text" = "Hay hasta %ld análisis al día. Sigue mañana; listas e informes funcionan siempre.";
 "scan.title" = "Punto %ld · %@";
 "scan.step.1" = "Revisando pintura, huecos y bordes …";
 "scan.step.2" = "Buscando óxido, bollos y desgaste …";
@@ -140,7 +140,7 @@
 "report.tread.none" = "no leído";
 "report.km.usual" = "habitual: %@ a %@";
 "report.km.ok" = "acorde a la edad";
-"report.km.low" = "sorprendentemente bajo: revisa comprobantes";
+"report.km.low" = "pocos km: mira el libro de mantenimiento";
 "report.km.high" = "muchos km: cuenta con desgaste";
 "report.km.source" = "Regla general para Alemania: de %@ a %@ al año.";
 "report.open" = "%ld puntos pendientes";
@@ -167,7 +167,7 @@
 "reports.row.price" = "Precio pedido";
 "reports.row.findings" = "Hallazgos";
 "reports.row.realistic" = "Menos el margen, estimado";
-"reports.best.note" = "Destacado: el coche con menos hallazgos en las fotos; en caso de empate, el más barato. No es una recomendación de compra.";
+"reports.best.note" = "Destacado: el coche con los hallazgos más leves en las fotos; en caso de empate, el más barato. Nunca un coche con algo por aclarar. No es una recomendación de compra.";
 "reports.discarded" = "descartado";
 "form.title.new" = "¿Qué dice el anuncio?";
 "form.title.edit" = "Datos del coche";
@@ -347,7 +347,7 @@
 "report.share" = "Compartir el informe en PDF";
 "pdf.km.listing" = "Kilómetros del anuncio";
 "reports.row.stations" = "Puntos hechos";
-"reports.best.none" = "Para comparar bien, al menos dos coches necesitan 9 puntos, incluidos motor, interior y neumáticos.";
+"reports.best.none" = "Ningún coche destacado. Hacen falta dos coches con 9 puntos cada uno, incluidos motor, interior y neumáticos. No cuentan los coches con algo por aclarar ni los empates.";
 "demo.none" = "No hay ejemplo para este punto.";
 "demo.note" = "Ejemplo con imagen recreada: así es un resultado. No dice nada de tu coche. No es un peritaje.";
 "demo.tag" = "Ejemplo";
@@ -367,13 +367,27 @@
 "vin.scan.denied.text" = "Permite la cámara a Rondaro en Ajustes o escribe el número.";
 "vin.scan.denied.settings" = "Abrir Ajustes";
 "vin.scan.denied.type" = "Escribir el número";
-"vin.year.notUsed" = "En Europa esta marca no usa siempre la posición 10 para el año del modelo, por eso no se indica.";
+"vin.year.notUsed" = "Para esta marca no está probado que la posición 10 indique el año del modelo en Europa, por eso no aparece.";
 "core.onboarding.price.nofree" = "La primera inspección es gratis. Después %1$@ al %2$@, cancelable en cualquier momento. Antes no se cobra nada.";
 "core.onboarding.price.nofree.trial" = "La primera inspección es gratis. Con suscripción: %3$d días de prueba gratuita y después %1$@ al %2$@, cancelable en cualquier momento.";
 "core.onboarding.price.nofree.unknown" = "La primera inspección es gratis. Verás el precio de las siguientes antes de que se cobre nada.";
 "core.settings.noFree" = "La primera inspección es gratis; las demás, con suscripción.";
 "core.settings.getPremium" = "Ver la suscripción";
-"core.settings.delete.message" = "Se eliminan coches, informes, fotos, marcas, entradas sin terminar, análisis en caché, tu respuesta del inicio y tu consentimiento para el análisis con IA. Quedan el idioma, la unidad y si ya usaste la inspección gratis. Tu suscripción sigue con Apple.";
+"core.settings.delete.message" = "Se eliminan coches, informes, fotos, marcas, entradas sin terminar, análisis en caché, tu respuesta del inicio y tu consentimiento para el análisis con IA. Quedan el idioma, la unidad y si ya usaste la inspección gratis, y en el llavero un identificador aleatorio del dispositivo contra abusos. Tu suscripción sigue con Apple.";
 "core.settings.language" = "Cambiar el idioma del iPhone";
 "core.paywall.restore" = "Restaurar";
 "core.paywall.terms" = "Condiciones";
+
+/* Vorprüfung Teil B, 22.12.2026 */
+"issue.lights" = "Testigo encendido: %@";
+"issue.tread" = "Dibujo del neumático %@, prohibido por debajo de 1,6 mm";
+"result.warnings.off" = "Se apaga con el motor en marcha";
+"result.warnings.on" = "Sigue encendido";
+"result.warnings.cleared" = "Se apagó con el motor en marcha: %@";
+"result.kept" = "Se conserva tu resultado anterior de este punto.";
+"vin.year.or" = "%@ o %@";
+"vin.notCompared" = "Anuncio: %@ – no pudimos compararlo";
+"vin.other.title" = "Este coche ya tiene otro número. ¿Qué quieres hacer?";
+"vin.other.fix" = "Corregir el número: %@";
+"vin.other.new" = "Añadir un coche nuevo";
+"form.firstReg.hint" = "No pudimos leer la primera matriculación. Escríbela así: 03/2016";

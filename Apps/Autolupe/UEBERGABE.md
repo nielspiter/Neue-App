@@ -5,6 +5,13 @@ Autolupe; nach jedem Fix `git checkout claude/fahrzeugcheck-lauf && git merge --
 `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/fahrzeugcheck-lauf`; höchstens 3 echte Bau-Läufe am Tag).
 Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, Listen vollständig überschreiben). Entscheidungen/Annahmen: `koordination/entscheidungen/fahrzeugcheck.md`.
 
+## Stand 22.12.2026 abends (Vorprüfung Teil B, N1–N8 behoben)
+- Sätze zu Station und Bericht nur über `Model/StationText.swift`; Messwert-Auffälligkeiten (Warnleuchte, Profil, Tacho) über `Inspection.issues`.
+  So sagen Station, Karte, Bericht, PDF und Vergleich dasselbe. `Inspection.listedKm` füllt der Speicher aus dem Auto.
+- Rundgang aus Karte oder Bericht öffnen: `resumeInspection(Rundgang-ID)`, nie über das Auto.
+- FIN-Tabellen nur mit Beleg (`ZAHLEN.md`); „passt nicht“ nur bei eindeutigem Widerspruch, sonst „konnten wir nicht abgleichen“.
+- Proxy-Rezept Fassung 3 (Warnleuchten nur bei laufendem Motor, Tacho-Toleranz), Schema unverändert. Muss veröffentlicht werden (`proxy.yml`).
+
 ## Stand 22.12.2026 (Funktions- und Designprüfung umgesetzt)
 - Karte: `Views/TopViewMap.swift` (Zeichnung `CarDrawing` im Raster 100 × 220, `CarMap`), Bausteine: `Views/Bausteine.swift` (Urteil, Betrag, Kapsel-Schalter,
   Befund-Zeile, Foto mit Ring, Fortschrittslinie). Farben nur in `Style/Pruefbericht.swift` (Stil `frischluft`; neu `btn`, `pin`, `dot`, `ring`, `thumb`).

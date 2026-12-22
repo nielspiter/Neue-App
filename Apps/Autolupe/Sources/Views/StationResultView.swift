@@ -27,7 +27,9 @@ struct StationResultView: View {
     private var output: StationAnalysis { scan.isDemo ? .sample(for: station) : scan.output }
     private var list: [Finding] { (inspection?.findings ?? []).filter { $0.station == station } }
     /// Befund, dessen Stelle markiert ist: der aufgeklappte, sonst der erste mit Fundstelle.
-    private var marked: Finding? { list.first { $0.id == openID } ?? list.first { $0.spot != nil && $0.counts } }
+    /// Auf unklaren Fotos nie: Der Ring gehörte zum früheren Foto.
+    private var marked: Finding? { output.isInconclusive ? nil : list.first { $0.id == openID } ?? list.first { $0.spot != nil && $0.counts } }
+    private var issues: [StationIssue] { inspection?.issues(at: station) ?? [] }
 
     var body: some View {
         ScrollView {
@@ -41,6 +43,11 @@ struct StationResultView: View {
                     Text(output.retakeTip).font(.body).foregroundStyle(Lupe.fg)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
+                    if inspection?.record(station).done == true {
+                        Text(T("result.kept")).lupe(.body).foregroundStyle(Lupe.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 8)
+                    }
                 } else {
                     result
                 }
@@ -92,11 +99,7 @@ struct StationResultView: View {
 
     private var verdict: String {
         if output.isInconclusive { return T("result.verdict.unclear") }
-        let active = list.filter(\.counts)
-        if active.contains(where: { $0.severity == .critical && $0.confidence != .low }) { return T("result.verdict.workshop") }
-        if active.contains(where: \.isFlag) { return T("result.verdict.flag") }
-        if !active.isEmpty || !output.warningLights.isEmpty { return T("result.verdict.check") }
-        return T("result.verdict.clear")
+        return inspection.map { StationText.verdict($0, station) } ?? ""
     }
 
     @ViewBuilder
@@ -106,7 +109,17 @@ struct StationResultView: View {
             AmountBlock(low: range.low, high: range.high, caption: T("report.range"))
                 .padding(.top, 10)
         }
-        if list.isEmpty, !output.summary.isEmpty {
+        ForEach(issues.filter { if case .warningLights = $0 { return false } else { return true } }, id: \.self) { issue in
+            Text(issue.text).lupe(.rowTitle).foregroundStyle(Lupe.warn)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+        }
+        if let tip = inspection?.record(station).retakeTip {
+            Text(tip).font(.body).foregroundStyle(Lupe.fg)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+        }
+        if list.isEmpty, issues.isEmpty, !output.summary.isEmpty {
             Text(output.summary).font(.body).foregroundStyle(Lupe.fg)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
@@ -159,7 +172,7 @@ struct StationResultView: View {
             .frame(minHeight: 52)
         }
         if !output.warningLights.isEmpty {
-            WarningLights(names: output.warningLights)
+            WarningLights(inspectionID: inspectionID)
                 .padding(.top, 16)
         }
     }
@@ -197,17 +210,36 @@ struct StationResultView: View {
     }
 }
 
-/// Warnleuchten, die auf dem Foto leuchten. Ob sie bei laufendem Motor ausgehen, muss vor Ort geprüft werden.
+/// Warnleuchten, die auf dem Foto leuchten. Mit nur eingeschalteter Zündung leuchten sie bei jedem Auto; darum lässt sich hier
+/// mit einem Tipp sagen, dass sie bei laufendem Motor ausgehen.
 struct WarningLights: View {
-    let names: [String]
+    @Environment(GarageStore.self) private var store
+    let inspectionID: UUID
+
+    private var record: StationRecord? { store.inspection(inspectionID)?.record(.interior) }
+    private var isCleared: Bool { record?.warningLightsCleared == true }
+    private var names: String { (record?.warningLights ?? []).joined(separator: ", ") }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(T("result.warnings") + ": " + names.joined(separator: ", ")).lupe(.rowTitle).foregroundStyle(Lupe.warn)
+            Text(T(isCleared ? "result.warnings.cleared" : "issue.lights", names)).lupe(.rowTitle)
+                .foregroundStyle(isCleared ? Lupe.mute : Lupe.warn)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("result.warnings.hint")).lupe(.body).foregroundStyle(Lupe.mute)
-                .fixedSize(horizontal: false, vertical: true)
+            if !isCleared {
+                Text(T("result.warnings.hint")).lupe(.body).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button {
+                store.setWarningLightsCleared(!isCleared, in: inspectionID)
+                Haptics.tick()
+            } label: {
+                Text(T(isCleared ? "result.warnings.on" : "result.warnings.off"))
+                    .lupe(.bodyStrong).foregroundStyle(Lupe.ac)
+                    .multilineTextAlignment(.leading)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
-        .accessibilityElement(children: .combine)
     }
 }

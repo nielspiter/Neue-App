@@ -27,29 +27,61 @@ struct Car: Codable, Identifiable, Hashable, Sendable {
         return trimmed.isEmpty ? T("car.unnamed") : trimmed
     }
 
-    /// Erstzulassung als Datum (Monatsanfang), aus „03/2016“, „3.2016“ oder „2016“.
+    /// Erstzulassung als Datum (Monatsanfang), aus „05.03.2016“ (Fahrzeugschein), „03/2016“, „03/16“, „2016-03“ oder „2016“.
     var firstRegistrationDate: Date? { Car.parseRegistration(firstRegistration) }
 
     var registrationYear: Int? {
-        firstRegistrationDate.map { Calendar(identifier: .gregorian).component(.year, from: $0) }
+        firstRegistrationDate.map { Car.utc.component(.year, from: $0) }
     }
 
-    static func parseRegistration(_ text: String) -> Date? {
-        let parts = text.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }
-        var month = 1
-        var year: Int?
-        if parts.count >= 2 {
-            month = parts[0]
-            year = parts[1]
-        } else if parts.count == 1 {
-            year = parts[0]
-        }
-        guard var y = year, (1...12).contains(month) else { return nil }
-        if y < 100 { y += y > 50 ? 1900 : 2000 }
-        guard (1950...2100).contains(y) else { return nil }
+    /// Das Datum steht in Weltzeit; mit der Zeitzone des iPhones würde aus dem 1.1.2016 westlich von London 2015.
+    private static let utc: Calendar = {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "UTC")!
-        return cal.date(from: DateComponents(year: y, month: month, day: 1))
+        return cal
+    }()
+
+    /// Steht etwas im Feld, das sich nicht als Datum lesen lässt? Dann sagt es das Formular, statt still nichts abzugleichen.
+    var isRegistrationUnreadable: Bool { !firstRegistration.trimmed.isEmpty && firstRegistrationDate == nil }
+
+    static func parseRegistration(_ text: String) -> Date? {
+        var numbers = text.split(whereSeparator: { !$0.isNumber }).map(String.init)
+        // Ohne Trennzeichen getippt: „05032016“, „032016“, „0316“.
+        if numbers.count == 1, let only = numbers.first {
+            let d = Array(only).map(String.init)
+            switch d.count {
+            case 8: numbers = [d[0...1].joined(), d[2...3].joined(), d[4...7].joined()]
+            case 6: numbers = [d[0...1].joined(), d[2...5].joined()]
+            case 4 where (Int(only) ?? 0) < 1950: numbers = [d[0...1].joined(), d[2...3].joined()]
+            default: break
+            }
+        }
+        // Monat als Wort („5. März 2016“): Das Jahr ist sicher, der Monat bleibt offen.
+        if let first = text.firstIndex(where: \.isNumber), let last = text.lastIndex(where: \.isNumber),
+           text[first...last].contains(where: \.isLetter) {
+            numbers = numbers.filter { $0.count == 4 }
+        }
+        let parts = numbers.compactMap { Int($0) }
+        let yearFirst = (parts.first ?? 0) >= 1000
+        var day = 1
+        var month = 1
+        var year = 0
+        switch parts.count {
+        case 1:
+            year = parts[0]
+        case 2:
+            (month, year) = yearFirst ? (parts[1], parts[0]) : (parts[0], parts[1])
+        case 3:
+            (day, month, year) = yearFirst ? (parts[2], parts[1], parts[0]) : (parts[0], parts[1], parts[2])
+            // Amerikanisch „03/15/2016“: 15 kann nur der Tag sein.
+            if !yearFirst, month > 12, day <= 12 { swap(&day, &month) }
+        default:
+            return nil
+        }
+        guard (1...12).contains(month), (1...31).contains(day), year >= 0 else { return nil }
+        if year < 100 { year += year > 50 ? 1900 : 2000 }
+        guard (1950...2100).contains(year) else { return nil }
+        return utc.date(from: DateComponents(year: year, month: month, day: 1))
     }
 }
 
@@ -113,14 +145,19 @@ final class GarageStore {
     /// Verworfene Autos: bleiben über die Autowahl erreichbar.
     var discardedCars: [Car] { cars.filter(\.discarded) }
 
+    /// Autowahl zeigen: bei mehreren Autos und immer, wenn eines verworfen ist (sonst wäre das einzige Auto unerreichbar).
+    var showsCarChooser: Bool { data.cars.count > 1 || !discardedCars.isEmpty }
+
     /// Alle Rundgänge, neueste zuerst.
     var inspections: [Inspection] { data.inspections.sorted { $0.started > $1.started } }
     /// Berichte: Rundgänge mit mindestens einer ausgewerteten Station.
     var reports: [Inspection] { inspections.filter { $0.doneCount > 0 } }
 
-    /// Angefangener Rundgang (noch nicht alle Stationen fertig oder übersprungen, nicht abgeschlossen).
+    /// Angefangener Rundgang (noch nicht alle Stationen fertig oder übersprungen, nicht abgeschlossen, Auto nicht verworfen).
     var runningInspection: Inspection? {
-        inspections.first { $0.finished == nil && $0.nextOpen(after: nil) != nil && $0.doneCount > 0 }
+        inspections.first {
+            $0.finished == nil && $0.nextOpen(after: nil) != nil && $0.doneCount > 0 && car($0.carID)?.discarded != true
+        }
     }
 
     /// Autos im Vergleich (höchstens drei, mit Bericht).
@@ -199,6 +236,33 @@ final class GarageStore {
         return inspection(latest.id) ?? latest
     }
 
+    /// Genau diesen Rundgang wieder öffnen (Station oder „Fortsetzen“ antippen). Legt nie einen neuen an und springt nie zu
+    /// einem anderen Rundgang desselben Autos. Ein fertiger bleibt fertig.
+    @discardableResult
+    func resumeInspection(_ id: UUID) -> Inspection? {
+        guard let found = inspection(id) else { return nil }
+        if found.finished != nil, !found.isComplete { change(id) { $0.finished = nil } }
+        return inspection(id)
+    }
+
+    /// Fahrgestellnummer sichern: beim genannten Auto (auch als Berichtigung), ohne Auto als neues.
+    func saveVin(_ vin: VIN, for car: Car?) -> Car {
+        var target = car ?? Car()
+        target.vin = vin.text
+        if target.name.trimmed.isEmpty, let name = vin.suggestedName { target.name = name }
+        return save(target)
+    }
+
+    /// Warnleuchte ging bei laufendem Motor aus (oder leuchtet doch weiter). Gleichlautende Befunde der KI zählen mit.
+    func setWarningLightsCleared(_ cleared: Bool, in inspectionID: UUID) {
+        change(inspectionID) { inspection in
+            inspection.update(.interior) { $0.warningLightsCleared = cleared }
+            for i in inspection.findings.indices where inspection.findings[i].station == .interior && inspection.findings[i].kind == "warning_light" {
+                inspection.findings[i].dismissed = cleared
+            }
+        }
+    }
+
     /// Ausdrücklich ein neuer Rundgang; der alte Bericht bleibt. Ein noch leerer Rundgang wird wiederverwendet.
     func newInspection(for carID: UUID, now: Date = .now) -> Inspection {
         if let empty = data.inspections.first(where: { $0.carID == carID && $0.doneCount == 0 }) {
@@ -224,17 +288,23 @@ final class GarageStore {
 
     /// Ergebnis einer Station übernehmen. Ersetzt frühere Befunde dieser Station (neues Foto, neu ausgewertet).
     /// `countsAnalysis`: zählt als Auswertung (Gratis-Grenze, faire Grenze) – bei Neu-Auswertungen derselben Fotos nicht.
-    /// Ein Beispiel-Ergebnis zählt nie und verbraucht die Gratis-Besichtigung nicht.
+    /// Ein Beispiel-Ergebnis zählt nie und verbraucht die Gratis-Besichtigung nicht. Ein unklares Foto auch nicht, und es
+    /// ersetzt kein früheres Ergebnis. Rückgabe: Wurde das Ergebnis übernommen?
+    @discardableResult
     func apply(_ analysis: StationAnalysis, station: StationID, images: [UIImage], to inspectionID: UUID,
-               isDemo: Bool, countsAnalysis: Bool, now: Date = .now) {
-        let files = storePhotos(images, inspectionID: inspectionID, station: station)
-        let counts = countsAnalysis && !isDemo
+               isDemo: Bool, countsAnalysis: Bool, now: Date = .now) -> Bool {
         let unclear = analysis.isInconclusive
-        if counts {
-            if data.freeInspectionID == nil { data.freeInspectionID = inspectionID }
-            data.dailyAnalyses[Self.dayKey(now), default: 0] += 1
+        // Kosten entstehen auch bei unklaren Fotos, darum zählen sie für die faire Grenze am Tag.
+        if countsAnalysis, !isDemo { data.dailyAnalyses[Self.dayKey(now), default: 0] += 1 }
+        let counts = countsAnalysis && !isDemo && !unclear
+        let before = inspection(inspectionID)?.record(station)
+        if unclear, before?.done == true {
+            persist()
+            return false
         }
-        let old = inspection(inspectionID)?.record(station).photos ?? []
+        if counts, data.freeInspectionID == nil { data.freeInspectionID = inspectionID }
+        let files = storePhotos(images, inspectionID: inspectionID, station: station)
+        let old = before?.photos ?? []
         change(inspectionID) { inspection in
             inspection.findings.removeAll { $0.station == station }
             let photos = files.isEmpty ? old : files
@@ -243,18 +313,22 @@ final class GarageStore {
                 record.done = !unclear
                 record.skipped = false
                 record.photos = photos
-                record.retakeTip = unclear ? analysis.retakeTip : nil
+                // Neben einer klaren Aussage zählt der Tipp nur im Innenraum (Motor war aus); sonst wäre er bloß ein Extra-Wunsch.
+                record.retakeTip = (unclear || station == .interior) && !analysis.retakeTip.trimmed.isEmpty ? analysis.retakeTip : nil
                 record.summary = analysis.summary
                 if counts { record.analyses += 1 }
                 record.treadFrontMm = analysis.treadFront
                 record.treadRearMm = analysis.treadRear
                 record.odometerKm = analysis.odometer
+                // „Ging aus“ gilt weiter, wenn dieselben Leuchten nur neu ausgewertet wurden.
+                if Set(record.warningLights) != Set(analysis.warningLights) || !images.isEmpty { record.warningLightsCleared = nil }
                 record.warningLights = analysis.warningLights
                 record.analyzedAt = now
                 record.isDemo = isDemo
             }
         }
         if !files.isEmpty { removePhotos(old.filter { !files.contains($0) }, inspectionID: inspectionID) }
+        return !unclear
     }
 
     /// Befund als „stimmt nicht“ markieren oder zurücknehmen.
@@ -375,6 +449,7 @@ final class GarageStore {
         guard let raw = try? Data(contentsOf: fileURL) else { return }
         do {
             data = try JSONDecoder().decode(GarageData.self, from: raw)
+            syncListedKm()
         } catch {
             // Unlesbare Datei nicht überschreiben: beiseitelegen, leer weitermachen.
             let backup = directory.appendingPathComponent("garage-unlesbar-\(Int(Date().timeIntervalSince1970)).json")
@@ -383,7 +458,16 @@ final class GarageStore {
         }
     }
 
+    /// Kilometer laut Inserat an jeden Rundgang heften, damit Station, Karte, Bericht und Vergleich dasselbe sagen.
+    private func syncListedKm() {
+        for i in data.inspections.indices {
+            let km = car(data.inspections[i].carID)?.mileageKm
+            if data.inspections[i].listedKm != km { data.inspections[i].listedKm = km }
+        }
+    }
+
     private func persist() {
+        syncListedKm()
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             let raw = try JSONEncoder().encode(data)

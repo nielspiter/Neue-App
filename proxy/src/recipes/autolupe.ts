@@ -27,6 +27,18 @@ export function answerLanguage(language: string, context: Record<string, string>
   return LANGUAGES[wanted] ?? "English";
 }
 
+/** Ab diesem Abstand zwischen Tacho und Inserat gibt es einen Befund. Dieselbe Regel wie `Rules.odometerConflict` in der App. */
+export function odometerTolerance(listedKm: number): number {
+  return Math.max(2000, Math.round(listedKm * 0.03));
+}
+
+function mileageLine(listed: string): string {
+  const km = Number(listed);
+  const line = `Mileage according to the ad: ${listed} km.`;
+  if (!Number.isFinite(km) || km <= 0) return line;
+  return `${line} If you can read the odometer, compare. A difference of up to ${odometerTolerance(km)} km is normal (rounded ads, test drives): do not mention it at all. Only a larger difference is a finding of kind "odometer".`;
+}
+
 /**
  * Autolupe: Gebrauchtwagen-Besichtigung. Je Auswertung eine Station des Rundgangs mit bis zu vier Fotos.
  * Liefert Befunde mit Stelle, Art, Schwere, Sicherheit, Begründung, Frage an den Verkäufer und Abschlag-Spanne.
@@ -35,7 +47,7 @@ export function answerLanguage(language: string, context: Record<string, string>
 export const recipe: AnalysisRecipe = {
   id: "autolupe",
   schemaName: "used_car_station_check",
-  version: "2",
+  version: "3",
   schema: obj({
     is_vehicle: bool,
     summary: str,
@@ -71,7 +83,7 @@ What to look for (only what the photos really show):
 - Glass and lights: chips and cracks in the windscreen, cloudy or mismatched headlights, moisture inside lights.
 - Tyres and brakes: tread depth (estimate in mm only if the tread is clearly visible, e.g. with a coin or gauge), uneven wear, cracks, deep grooves or a high lip on brake discs.
 - Engine bay: oil or coolant leaks, wet or oily spots, foam under the oil cap, tool marks on wing bolts (sign of replaced parts), missing covers.
-- Interior: warning lights that are on, odometer reading, wear of steering wheel, pedals and seat compared with the mileage, damp carpet, signs of water.
+- Interior: warning lights that stay on with the engine running, odometer reading, wear of steering wheel, pedals and seat compared with the mileage, damp carpet, signs of water.
 - Boot: water or rust in the spare wheel well, welds, creased floor panel (sign of a rear impact).
 
 What to return:
@@ -88,8 +100,8 @@ What to return:
   - photo, spot_x, spot_y: where the finding is. photo is the number of the photo (1 for the first). spot_x and spot_y are the centre of the spot as fractions of that photo, 0 to 1, measured from its top left corner (0.5, 0.5 is the middle). If you cannot point to one spot in one photo, return 0, 0, 0. Never guess a position.
 - tread_visible: true only if you can actually estimate the tread depth. tread_front_mm / tread_rear_mm: estimated depth in mm for the axle(s) you can see, otherwise 0.
 - odometer_visible: true only if the odometer reading is clearly readable. odometer_km: the reading in km (convert miles to km), otherwise 0.
-- warning_lights: names of warning lights that are lit in the instrument cluster (e.g. "engine", "airbag", "ABS"), otherwise empty.
-- retake_tip: one short tip for a better photo, only if the photos are too dark, too blurred or show the wrong area, so that you cannot judge this station. If you can judge it, return "". Never use it for optional extra photos.
+- warning_lights: names of warning lights that stay lit in the instrument cluster while the ENGINE IS RUNNING (e.g. "engine", "airbag", "ABS"), otherwise empty. With only the ignition on, every healthy car lights airbag, ABS, engine, battery and oil as a self-test. If the rev counter shows 0, or battery or oil pressure lights are lit together with several others, the engine is off: return an empty list, do not add a finding for them, and use retake_tip to ask for a photo of the dashboard with the engine running. Report lit warning lights only here, never additionally as a finding.
+- retake_tip: one short tip for a better photo, only if the photos are too dark, too blurred or show the wrong area, so that you cannot judge this station. If you can judge it, return "". The only other use: interior photos taken with the engine off (see warning_lights). Never use it for optional extra photos.
 - answer: only if the user asks a follow-up question, otherwise "".
 
 Rules:
@@ -104,7 +116,7 @@ Rules:
     ];
     if (ctx.car_model) lines.push(`Car according to the ad: ${ctx.car_model}.`);
     if (ctx.first_registration_year) lines.push(`First registration: ${ctx.first_registration_year}.`);
-    if (ctx.listed_mileage_km) lines.push(`Mileage according to the ad: ${ctx.listed_mileage_km} km. If you can read the odometer, compare and mention a difference as a finding.`);
+    if (ctx.listed_mileage_km) lines.push(mileageLine(ctx.listed_mileage_km));
     if (ctx.seller_type === "dealer") lines.push("The seller is a dealer (ask about warranty and service history).");
     if (ctx.seller_type === "private") lines.push("The seller is a private person.");
     if (ctx.description) lines.push(`The buyer adds: "${ctx.description}".`);

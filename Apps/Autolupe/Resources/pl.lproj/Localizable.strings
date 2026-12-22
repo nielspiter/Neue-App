@@ -85,7 +85,7 @@
 "tip.engine.1" = "Olej i płyn chłodniczy: poziom, kolor, piana pod korkiem?";
 "tip.engine.2" = "Wilgotne, oleiste miejsca na silniku lub pod nim?";
 "tip.engine.3" = "Śruby błotników: ślady narzędzi wskazują na wymianę.";
-"tip.interior.1" = "Zapłon: czy kontrolki gasną po uruchomieniu silnika?";
+"tip.interior.1" = "Silnik uruchomiony na zewnątrz: które kontrolki nadal świecą?";
 "tip.interior.2" = "Sfotografuj licznik, zużycie kierownicy, pedałów, fotela.";
 "tip.interior.3" = "Wilgotna wykładzina lub zapach pleśni?";
 "tip.tires.1" = "Głębokość bieżnika z przodu i z tyłu, równe zużycie?";
@@ -102,7 +102,7 @@
 "walk.pause" = "Zamknij obchód";
 "walk.report" = "Do raportu";
 "walk.cap.title" = "Wystarczy analiz na dziś";
-"walk.cap.text" = "Abonament obejmuje do %ld analiz dziennie. Kontynuuj jutro; listy i raporty działają zawsze.";
+"walk.cap.text" = "Dostępnych jest do %ld analiz dziennie. Kontynuuj jutro; listy i raporty działają zawsze.";
 "scan.title" = "Punkt %ld · %@";
 "scan.step.1" = "Sprawdzam lakier, szczeliny i krawędzie …";
 "scan.step.2" = "Szukam rdzy, wgnieceń i zużycia …";
@@ -140,7 +140,7 @@
 "report.tread.none" = "nie odczytano";
 "report.km.usual" = "typowo od %@ do %@";
 "report.km.ok" = "zgodny z wiekiem";
-"report.km.low" = "podejrzanie mało – sprawdź dokumenty";
+"report.km.low" = "mały przebieg – zajrzyj do książki serwisowej";
 "report.km.high" = "duży przebieg – licz się ze zużyciem";
 "report.km.source" = "Reguła dla Niemiec: od %@ do %@ rocznie.";
 "report.open" = "Punkty do zrobienia: %ld";
@@ -167,7 +167,7 @@
 "reports.row.price" = "Cena wywoławcza";
 "reports.row.findings" = "Usterki";
 "reports.row.realistic" = "Po odjęciu pola negocjacji, szacunkowo";
-"reports.best.note" = "Wyróżnione auto ma najmniej usterek na zdjęciach, a przy remisie jest tańsze. To nie jest rada, by je kupić.";
+"reports.best.note" = "Wyróżnione auto ma najlżejsze usterki na zdjęciach, a przy remisie jest tańsze. Nigdy auto, przy którym trzeba najpierw coś wyjaśnić. To nie jest rada, by je kupić.";
 "reports.discarded" = "odrzucone";
 "form.title.new" = "Co jest w ogłoszeniu?";
 "form.title.edit" = "Dane auta";
@@ -347,7 +347,7 @@
 "report.share" = "Udostępnij raport jako PDF";
 "pdf.km.listing" = "Przebieg z ogłoszenia";
 "reports.row.stations" = "Gotowe punkty";
-"reports.best.none" = "Do uczciwego porównania co najmniej dwa auta potrzebują 9 punktów, w tym silnik, wnętrze i opony.";
+"reports.best.none" = "Żadne auto nie jest wyróżnione. Potrzebne są dwa auta po 9 punktów, w tym silnik, wnętrze i opony. Auta, przy których trzeba najpierw coś wyjaśnić, i remisy się nie liczą.";
 "demo.none" = "Dla tego punktu nie ma przykładu.";
 "demo.note" = "Przykład z odtworzonym obrazem: tak wygląda wynik. Nic nie mówi o twoim aucie. To nie ekspertyza.";
 "demo.tag" = "Przykład";
@@ -367,13 +367,27 @@
 "vin.scan.denied.text" = "Zezwól Rondaro na aparat w Ustawieniach albo wpisz numer.";
 "vin.scan.denied.settings" = "Otwórz Ustawienia";
 "vin.scan.denied.type" = "Wpisz numer";
-"vin.year.notUsed" = "Ta marka w Europie nie zawsze używa pozycji 10 jako roku modelowego, dlatego go tu nie ma.";
+"vin.year.notUsed" = "Dla tej marki nie ma dowodu, że pozycja 10 oznacza w Europie rok modelowy, dlatego go tu nie ma.";
 "core.onboarding.price.nofree" = "Pierwsze oględziny są za darmo. Potem %1$@ za %2$@, w każdej chwili możesz zrezygnować. Wcześniej nic nie jest pobierane.";
 "core.onboarding.price.nofree.trial" = "Pierwsze oględziny są za darmo. Z subskrypcją: bezpłatny okres próbny %3$d dni, potem %1$@ za %2$@, w każdej chwili możesz zrezygnować.";
 "core.onboarding.price.nofree.unknown" = "Pierwsze oględziny są za darmo. Cenę kolejnych zobaczysz, zanim cokolwiek zostanie pobrane.";
 "core.settings.noFree" = "Pierwsze oględziny za darmo, kolejne z subskrypcją.";
 "core.settings.getPremium" = "Zobacz subskrypcję";
-"core.settings.delete.message" = "Usunięte zostaną auta, raporty, zdjęcia, zaznaczenia, niedokończone wpisy, analizy w pamięci podręcznej, twoja odpowiedź ze startu i zgoda na analizę AI. Zostają język, jednostka i informacja, czy darmowe oględziny są wykorzystane. Subskrypcja trwa dalej w Apple.";
+"core.settings.delete.message" = "Usunięte zostaną auta, raporty, zdjęcia, zaznaczenia, niedokończone wpisy, analizy w pamięci podręcznej, twoja odpowiedź ze startu i zgoda na analizę AI. Zostają język, jednostka i informacja, czy darmowe oględziny są wykorzystane, a w pęku kluczy losowy identyfikator urządzenia przeciw nadużyciom. Subskrypcja trwa dalej w Apple.";
 "core.settings.language" = "Zmień język iPhone'a";
 "core.paywall.restore" = "Przywróć";
 "core.paywall.terms" = "Warunki";
+
+/* Vorprüfung Teil B, 22.12.2026 */
+"issue.lights" = "Świeci kontrolka: %@";
+"issue.tread" = "Bieżnik %@, poniżej 1,6 mm zabroniony";
+"result.warnings.off" = "Gaśnie przy pracującym silniku";
+"result.warnings.on" = "Jednak nadal świeci";
+"result.warnings.cleared" = "Zgasła przy pracującym silniku: %@";
+"result.kept" = "Wcześniejszy wynik dla tego punktu zostaje.";
+"vin.year.or" = "%@ lub %@";
+"vin.notCompared" = "Ogłoszenie: %@ – nie mogliśmy porównać";
+"vin.other.title" = "To auto ma już inny numer. Co chcesz zrobić?";
+"vin.other.fix" = "Popraw numer: %@";
+"vin.other.new" = "Dodaj nowe auto";
+"form.firstReg.hint" = "Nie udało się odczytać pierwszej rejestracji. Wpisz ją tak: 03/2016";

@@ -7,7 +7,7 @@ struct ReportsView: View {
     @Environment(GarageStore.self) private var store
     /// Geöffneter Bericht (auch von der Garage und vom Rundgang gesetzt).
     @Binding var path: [UUID]
-    let openWalk: (UUID, StationID?) -> Void
+    let resumeWalk: (UUID, StationID?) -> Void
     @State private var mode = "compare"
 
     private var canCompare: Bool { store.compared.count > 1 }
@@ -35,7 +35,7 @@ struct ReportsView: View {
             .lupeScreen()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
-                ReportView(inspectionID: id, openWalk: openWalk)
+                ReportView(inspectionID: id, resumeWalk: resumeWalk)
             }
         }
         .onAppear {
@@ -83,6 +83,7 @@ struct ReportsView: View {
                             CarMap(inspection: col.inspection, height: 130, compact: true)
                             Text(shortName(col.car)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                                 .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                            if col.inspection.hasSample { SampleTag() }
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
@@ -90,10 +91,11 @@ struct ReportsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(col.car.displayName + ", " + Fmt.findings(col.inspection.counted.count))
+                    .accessibilityLabel([col.car.displayName, col.inspection.hasSample ? T("demo.tag") : nil,
+                                         Fmt.findings(col.inspection.remarkCount)].compactMap { $0 }.joined(separator: ", "))
                 }
             }
-            row(T("reports.row.findings"), cols, best, warn: { $0.inspection.flagCount > 0 }) { "\($0.inspection.counted.count)" }
+            row(T("reports.row.findings"), cols, best, warn: { $0.inspection.isAlarming }) { "\($0.inspection.remarkCount)" }
             row(T("reports.row.price"), cols, best) { $0.car.askingPrice.map { Fmt.euro($0) } ?? "–" }
             row(T("reports.row.realistic"), cols, best, strong: true) { $0.realistic.map { Fmt.euro($0.high) } ?? "–" }
             if cols.contains(where: { !$0.inspection.isComplete }) {
@@ -153,8 +155,7 @@ struct ReportsView: View {
 
     private func reportRow(_ inspection: Inspection) -> some View {
         let car = store.car(inspection.carID)
-        let detail = [Fmt.dayMonth(inspection.started), T("walk.done", inspection.doneCount),
-                      car?.discarded == true ? T("reports.discarded") : nil].compactMap { $0 }.joined(separator: " · ")
+        let detail = StationText.report(inspection, discarded: car?.discarded == true)
         return VStack(spacing: 0) {
             Button { path.append(inspection.id) } label: {
                 HStack(spacing: 10) {
@@ -164,8 +165,8 @@ struct ReportsView: View {
                         Text(detail).lupe(.note).foregroundStyle(Lupe.mute)
                     }
                     Spacer(minLength: 8)
-                    Text(Fmt.findings(inspection.counted.count)).lupe(.body)
-                        .foregroundStyle(inspection.flagCount > 0 ? Lupe.warn : Lupe.mute)
+                    Text(Fmt.findings(inspection.remarkCount)).lupe(.body)
+                        .foregroundStyle(inspection.isAlarming ? Lupe.warn : Lupe.mute)
                     Glyph(kind: .chevron, size: 12).foregroundStyle(Lupe.mute)
                 }
                 .frame(minHeight: 64)

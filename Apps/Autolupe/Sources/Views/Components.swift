@@ -17,7 +17,7 @@ struct FinStrip: View {
         guard vin.isWellFormed else { return false }
         switch position {
         case 7, 8: return vin.modelName != nil
-        case 10: return vin.modelYear(referenceYear: referenceYear, registrationYear: registrationYear) != nil
+        case 10: return !vin.modelYears(referenceYear: referenceYear, registrationYear: registrationYear).isEmpty
         case 11: return vin.plantName != nil
         default: return false
         }
@@ -97,8 +97,8 @@ struct FinLegend: View {
             if let ninth = vin.char(9), vin.isWellFormed {
                 entry(String(ninth), T("vin.check.short"), accent: false)
             }
-            if let year = vin.modelYear(referenceYear: referenceYear, registrationYear: registrationYear), let code = vin.char(10) {
-                entry(String(code), T("vin.year.value", String(year)), accent: true)
+            if let year = vin.modelYearText(referenceYear: referenceYear, registrationYear: registrationYear), let code = vin.char(10) {
+                entry(String(code), T("vin.year.value", year), accent: true)
             }
             if let code = vin.plantCode {
                 if let plant = vin.plantName {

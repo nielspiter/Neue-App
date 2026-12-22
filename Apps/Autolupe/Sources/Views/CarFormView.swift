@@ -66,6 +66,10 @@ struct CarFormView: View {
                         field(T("form.firstReg"), text: $car.firstRegistration, prompt: "03/2016", keyboard: .numbersAndPunctuation)
                         field(T("form.place"), text: $car.place, prompt: "Leipzig")
                     }
+                    if car.isRegistrationUnreadable {
+                        Text(T("form.firstReg.hint")).lupe(.note).foregroundStyle(Lupe.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     field(T("form.vin"), text: $car.vin, prompt: "WVWZZZAUZGW123456", mono: true)
                     if VinScannerView.isSupported {
                         Button { showScanner = true } label: {
@@ -206,9 +210,7 @@ struct CarFormView: View {
         } else {
             result.mileageKm = nil
         }
-        if result.name.isEmpty, let m = VIN(result.vin).manufacturer {
-            result.name = [m.brand, VIN(result.vin).modelName ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
-        }
+        if result.name.isEmpty, let name = VIN(result.vin).suggestedName { result.name = name }
         let saved = store.save(result)
         if isNew { CarDraft.clear() }
         Haptics.success()

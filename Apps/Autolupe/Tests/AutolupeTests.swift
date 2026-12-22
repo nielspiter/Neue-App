@@ -106,8 +106,8 @@ final class AutolupeTests: XCTestCase {
         XCTAssertEqual(ListingMatch.make("Mercedes-Benz", listing: "Mercedes"), .match)
         XCTAssertEqual(ListingMatch.make("Škoda", listing: "Skoda"), .match)
         XCTAssertEqual(ListingMatch.make("BMW", listing: ""), .unknown)
-        XCTAssertEqual(ListingMatch.model("Golf VII", listing: "Golf 1.4 TSI"), .match)
-        XCTAssertEqual(ListingMatch.model("Golf VII", listing: "Polo"), .mismatch)
+        XCTAssertEqual(ListingMatch.model(VIN("WVWZZZAUZGW123456").model, listing: "Golf 1.4 TSI"), .match)
+        XCTAssertEqual(ListingMatch.model(VIN("WVWZZZAUZGW123456").model, listing: "Polo"), .mismatch)
         XCTAssertEqual(ListingMatch.year(2016, registrationYear: 2016), .match)
         XCTAssertEqual(ListingMatch.year(2016, registrationYear: 2015), .match)
         XCTAssertEqual(ListingMatch.year(2016, registrationYear: 2019), .mismatch)
@@ -193,9 +193,9 @@ final class AutolupeTests: XCTestCase {
         XCTAssertNotNil(first)
         let usual = Rules.usualMileage(firstRegistration: first, now: fixedNow)
         XCTAssertNotNil(usual)
-        // Etwa 10,8 Jahre: 9.000–13.500 km je Jahr.
-        XCTAssertEqual(usual!.lowerBound, 97_000, accuracy: 1_500)
-        XCTAssertEqual(usual!.upperBound, 146_000, accuracy: 2_000)
+        // Etwa 10,8 Jahre: 5.000–17.000 km je Jahr.
+        XCTAssertEqual(usual!.lowerBound, 53_900, accuracy: 1_000)
+        XCTAssertEqual(usual!.upperBound, 183_300, accuracy: 2_500)
         XCTAssertEqual(Rules.mileageCheck(118_400, usual: usual!), .usual)
         XCTAssertEqual(Rules.mileageCheck(40_000, usual: usual!), .low)
         XCTAssertEqual(Car.parseRegistration("2016").map { Calendar(identifier: .gregorian).component(.year, from: $0) }, 2016)
@@ -625,6 +625,366 @@ final class AutolupeTests: XCTestCase {
             }
         }
         XCTAssertNil(try table("de")["verdict.discount"]?.range(of: "Kaufbar"))
+    }
+
+    // MARK: Vorprüfung Teil B (N1–N8)
+
+    /// Gibt einen leeren Speicher in einem eigenen Ordner; der Ordner verschwindet nach dem Test.
+    @MainActor
+    private func freshStore() -> GarageStore {
+        let dir = tempDir()
+        addTeardownBlock { _ = try? FileManager.default.removeItem(at: dir) }
+        return GarageStore(directory: dir)
+    }
+
+    private func yearMonth(_ text: String) -> String? {
+        guard let date = Car.parseRegistration(text) else { return nil }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        let c = cal.dateComponents([.year, .month], from: date)
+        return "\(c.year ?? 0)-\(c.month ?? 0)"
+    }
+
+    func testRegistrationReadsAllCommonFormats() {
+        for (text, wanted) in ["05.03.2016": "2016-3", "01.12.2019": "2019-12", "15.03.2016": "2016-3", "2016-03": "2016-3",
+                               "2016-03-15": "2016-3", "03/16": "2016-3", "03/2016": "2016-3", "3.2016": "2016-3", "2016": "2016-1",
+                               "05032016": "2016-3", "032016": "2016-3", "0316": "2016-3", "03/15/2016": "2016-3",
+                               "5. März 2016": "2016-1", "EZ 03/2016": "2016-3", "11/98": "1998-11"] {
+            XCTAssertEqual(yearMonth(text), wanted, text)
+        }
+        for text in ["13/2016", "32.01.2016", "neu", "", "03/3016"] { XCTAssertNil(yearMonth(text), text) }
+        XCTAssertTrue(Car(firstRegistration: "13/2016").isRegistrationUnreadable)
+        XCTAssertFalse(Car(firstRegistration: "").isRegistrationUnreadable)
+        XCTAssertFalse(Car(firstRegistration: "05.03.2016").isRegistrationUnreadable)
+    }
+
+    func testRegistrationYearDoesNotDependOnTheTimeZone() {
+        let saved = NSTimeZone.default
+        defer { NSTimeZone.default = saved }
+        NSTimeZone.default = TimeZone(identifier: "America/Los_Angeles")!
+        XCTAssertEqual(Car(firstRegistration: "2016").registrationYear, 2016)
+    }
+
+    func testRealCarsRaiseNoModelSuspicion() {
+        func match(_ code: String, _ listing: String, wmi: String = "WVW") -> ListingMatch {
+            ListingMatch.model(VIN("\(wmi)ZZZ\(code)ZGW123456").model, listing: listing)
+        }
+        for listing in ["Golf7", "e-Golf", "eGolf", "VW Golf", "Golf Variant 1.6 TDI", "Der Golf"] {
+            XCTAssertEqual(match("AU", listing), .match, listing)
+        }
+        XCTAssertEqual(match("1K", "Jetta"), .match)
+        XCTAssertEqual(match("1K", "Golf VI"), .match)
+        XCTAssertEqual(match("3C", "Passat CC"), .match)
+        XCTAssertEqual(match("3C", "CC 2.0 TDI"), .match)
+        for listing in ["Audi A3", "S3", "RS 3", "A3Sportback"] { XCTAssertEqual(match("8V", listing, wmi: "WAU"), .match, listing) }
+        XCTAssertEqual(match("5F", "Ateca", wmi: "VSS"), .match)
+        XCTAssertEqual(match("5F", "Cupra Leon ST", wmi: "VSS"), .match)
+        XCTAssertEqual(match("A1", "T-Roc", wmi: "WVG"), .match)
+        // Eindeutiger Widerspruch bleibt einer.
+        XCTAssertEqual(match("AU", "Polo"), .mismatch)
+        XCTAssertEqual(match("5N", "Touran", wmi: "WVG"), .mismatch)
+        XCTAssertEqual(match("8V", "A3x Q3", wmi: "WAU"), .match)
+        // Keine Aussage: unbekannter Name, unbelegter Code, Hubraum statt Modell.
+        XCTAssertEqual(match("AU", "Scirocco"), .unknown)
+        XCTAssertEqual(match("1T", "1400 cc"), .unknown)
+        XCTAssertEqual(match("5E", "Octavia", wmi: "TMB"), .unknown)
+        XCTAssertEqual(match("AU", ""), .unknown)
+        // Ein Code gilt nur bei seiner Marke.
+        XCTAssertNil(VIN("WAUZZZ5FZGW123456").model)
+    }
+
+    func testBrandsUnderTheSameCodeRaiseNoSuspicion() {
+        func match(_ wmi: String, _ listing: String) -> ListingMatch {
+            ListingMatch.make(Manufacturer.lookup(wmi)?.brand, listing: listing)
+        }
+        XCTAssertEqual(match("VSS", "Cupra"), .match)
+        XCTAssertEqual(match("VF7", "DS"), .match)
+        XCTAssertEqual(match("VF7", "DS3"), .match)
+        XCTAssertEqual(match("ZFA", "Abarth"), .match)
+        XCTAssertEqual(match("W0L", "Vauxhall"), .match)
+        XCTAssertEqual(match("WVW", "VW Golf"), .match)
+        XCTAssertEqual(match("SAL", "Range Rover"), .match)
+        // Tippfehler und Marken aus gemeinsamen Werken: keine Aussage. Fremde Marke: Widerspruch.
+        XCTAssertEqual(match("WVW", "Volxwagen"), .unknown)
+        XCTAssertEqual(match("VF1", "Dacia"), .unknown)
+        XCTAssertEqual(match("WVW", "Opel"), .mismatch)
+        XCTAssertEqual(match("WBA", "Audi"), .mismatch)
+    }
+
+    func testVolkswagenSuvCodeIsKnown() {
+        let tiguan = VIN("WVGZZZ5NZGW123456")
+        XCTAssertEqual(tiguan.manufacturer?.brand, "Volkswagen")
+        XCTAssertEqual(tiguan.modelName, "Tiguan")
+        XCTAssertEqual(tiguan.modelYear(referenceYear: 2026), 2016)
+        XCTAssertEqual(VIN("WVGZZZ1TZGW123456").modelName, "Touran")
+    }
+
+    func testTwoPossibleYearsAreBothNamed() {
+        // Golf III von 1995: Der Modellcode 1H steht nicht in der Tabelle, S = 1995 oder 2025.
+        let golf3 = VIN("WVWZZZ1HZSW123456")
+        XCTAssertEqual(golf3.modelYears(referenceYear: 2026), [1995, 2025])
+        XCTAssertNil(golf3.modelYear(referenceYear: 2026), "kein einzelnes Jahr behaupten")
+        let text = golf3.modelYearText(referenceYear: 2026) ?? ""
+        XCTAssertTrue(text.contains("1995") && text.contains("2025"))
+        XCTAssertEqual(golf3.modelYears(referenceYear: 2026, registrationYear: 1995), [1995])
+        XCTAssertEqual(ListingMatch.year(golf3.modelYear(referenceYear: 2026, registrationYear: 1995), registrationYear: 1995), .match)
+        // Erkanntes neueres Modell: nur ein Jahr ist möglich.
+        XCTAssertEqual(VIN("WVWZZZAUZGW123456").modelYears(referenceYear: 2026), [2016])
+    }
+
+    func testRenaultGivesNoYearAndNoSuspicion() {
+        let clio = VIN("VF1RFB00661234567")
+        XCTAssertTrue(clio.isWellFormed)
+        XCTAssertEqual(clio.manufacturer?.brand, "Renault")
+        XCTAssertEqual(clio.modelYears(referenceYear: 2026), [], "Stelle 10 ist bei Renault nicht als Modelljahr belegt")
+        XCTAssertNil(clio.model)
+        XCTAssertEqual(ListingMatch.make(clio.manufacturer?.brand, listing: "Renault"), .match)
+        XCTAssertEqual(ListingMatch.model(clio.model, listing: "Clio"), .unknown)
+        XCTAssertEqual(ListingMatch.year(clio.modelYear(referenceYear: 2026, registrationYear: 2021), registrationYear: 2021), .unknown)
+        XCTAssertEqual(VIN("KNAZZZ1HZSW123456").modelYears(referenceYear: 2026), [], "auch Kia: nicht belegt")
+    }
+
+    @MainActor
+    func testCompleteWalkReopensAndNeverStartsAnother() throws {
+        let store = freshStore()
+        let car = store.save(Car(name: "A"))
+        let id = store.startInspection(for: car.id, now: fixedNow).id
+        for station in StationID.allCases {
+            store.apply(StationAnalysis(), station: station, images: [], to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
+        }
+        store.finish(id, now: fixedNow)
+        XCTAssertEqual(store.resumeInspection(id)?.id, id)
+        XCTAssertEqual(store.inspections.count, 1, "kein stiller neuer Rundgang")
+        XCTAssertNotNil(store.inspection(id)?.finished, "fertig bleibt fertig")
+        XCTAssertNil(store.resumeInspection(UUID()))
+    }
+
+    @MainActor
+    func testResumeOpensTheChosenReportNotTheNewest() throws {
+        let store = freshStore()
+        let car = Car(name: "A")
+        var older = Inspection(carID: car.id, started: fixedNow, finished: fixedNow)
+        for station in StationID.allCases.prefix(5) { older.update(station) { $0.done = true } }
+        var newer = Inspection(carID: car.id, started: fixedNow.addingTimeInterval(3600))
+        for station in StationID.allCases.prefix(2) { newer.update(station) { $0.done = true } }
+        store.importDemo(cars: [car], inspections: [older, newer])
+        XCTAssertEqual(store.resumeInspection(older.id)?.id, older.id)
+        XCTAssertNil(store.inspection(older.id)?.finished)
+        XCTAssertEqual(store.inspections.count, 2)
+        XCTAssertEqual(store.startInspection(for: car.id, now: fixedNow).id, newer.id, "über das Auto käme der falsche Rundgang")
+    }
+
+    @MainActor
+    func testWarningLightCanBeClearedAndEveryPlaceAgrees() throws {
+        let store = freshStore()
+        let car = store.save(Car(name: "A"))
+        let id = store.startInspection(for: car.id, now: fixedNow).id
+        for station in StationID.allCases {
+            store.apply(StationAnalysis(), station: station, images: [], to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
+        }
+        store.apply(StationAnalysis(warningLights: ["Airbag"]), station: .interior, images: [], to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
+        var seen = try XCTUnwrap(store.inspection(id))
+        XCTAssertEqual(Rules.verdict(seen), .clarifyFirst)
+        XCTAssertEqual(seen.state(.interior), .check, "die Karte sagt nicht „ohne Befund“")
+        XCTAssertEqual(StationText.lastResult(seen, .interior), T("issue.lights", "Airbag"))
+        XCTAssertEqual(StationText.verdict(seen, .interior), T("result.verdict.check"))
+        XCTAssertEqual(seen.remarkCount, 1)
+        store.setWarningLightsCleared(true, in: id)
+        seen = try XCTUnwrap(store.inspection(id))
+        XCTAssertEqual(Rules.verdict(seen), .unremarkable)
+        XCTAssertEqual(seen.state(.interior), .clear)
+        XCTAssertEqual(StationText.lastResult(seen, .interior), T("result.verdict.clear"))
+        store.setWarningLightsCleared(false, in: id)
+        XCTAssertEqual(store.inspection(id).map { Rules.verdict($0) }, .clarifyFirst)
+    }
+
+    func testIllegalTreadShowsAtStationMapAndReport() {
+        var inspection = complete()
+        inspection.update(.tires) { $0.treadFrontMm = 1.2 }
+        XCTAssertEqual(inspection.state(.tires), .flag)
+        XCTAssertEqual(StationText.lastResult(inspection, .tires), T("issue.tread", Fmt.mm(1.2)))
+        XCTAssertEqual(StationText.verdict(inspection, .tires), T("result.verdict.flag"))
+        XCTAssertEqual(StationText.title(inspection, .tires, nil), T("issue.tread", Fmt.mm(1.2)))
+        // Nennt die KI es selbst als Befund, steht es nur einmal da.
+        inspection.findings = [Finding(station: .tires, title: "Profil", kind: "tire", severity: .critical, confidenceRaw: "high", reason: "",
+                                       question: "", discountLow: 0, discountHigh: 0)]
+        XCTAssertEqual(inspection.remarkCount, 1)
+    }
+
+    func testInteriorPhotoWithEngineOffIsNotAllClear() {
+        var inspection = complete()
+        inspection.update(.interior) {
+            $0.odometerKm = 90_000
+            $0.retakeTip = "Motor laufen lassen."
+        }
+        XCTAssertEqual(inspection.state(.interior), .check)
+        XCTAssertEqual(StationText.lastResult(inspection, .interior), "Motor laufen lassen.")
+    }
+
+    @MainActor
+    func testTipBesideAResultCountsOnlyInTheInterior() {
+        let store = freshStore()
+        let id = store.startInspection(for: store.save(Car(name: "A")).id, now: fixedNow).id
+        store.apply(StationAnalysis(odometerVisible: true, odometerKm: 90_000, retakeTip: "Näher heran."), station: .interior, images: [],
+                    to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
+        store.apply(StationAnalysis(treadVisible: true, treadFrontMm: 6, retakeTip: "Näher heran."), station: .tires, images: [],
+                    to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
+        XCTAssertEqual(store.inspection(id)?.state(.interior), .check)
+        XCTAssertEqual(store.inspection(id)?.state(.tires), .clear)
+    }
+
+    @MainActor
+    func testOdometerConflictShowsAtTheStationToo() throws {
+        let store = freshStore()
+        var car = store.save(Car(name: "A", mileageKm: 118_400))
+        let id = store.startInspection(for: car.id, now: fixedNow).id
+        store.apply(StationAnalysis(odometerVisible: true, odometerKm: 152_000), station: .interior, images: [], to: id, isDemo: false,
+                    countsAnalysis: false, now: fixedNow)
+        XCTAssertEqual(store.inspection(id)?.state(.interior), .check)
+        XCTAssertEqual(store.inspection(id)?.issues, [.odometer(read: 152_000, listed: 118_400)])
+        car.mileageKm = 152_000
+        store.save(car)
+        XCTAssertEqual(store.inspection(id)?.state(.interior), .clear, "Inserat berichtigt: Hinweis weg")
+    }
+
+    func testDangerousCarIsNeverHighlighted() {
+        var danger = complete()
+        danger.findings = [finding(.engine, .critical, "high", 1000, 2000)]
+        var scratches = complete()
+        scratches.findings = [StationID.front, .rear, .sideL, .sideR].map { finding($0, .minor, "high", 50, 100) }
+        XCTAssertEqual(Rules.bestInspection([(danger, 5_000), (scratches, 9_000)]), scratches.id)
+        var lights = complete()
+        lights.update(.interior) { $0.warningLights = ["ABS"] }
+        XCTAssertEqual(Rules.bestInspection([(lights, 5_000), (scratches, 9_000)]), scratches.id)
+        var odometer = complete()
+        odometer.listedKm = 90_000
+        odometer.update(.interior) { $0.odometerKm = 150_000 }
+        XCTAssertEqual(Rules.bestInspection([(odometer, 5_000), (scratches, 9_000)]), scratches.id)
+        XCTAssertNil(Rules.bestInspection([(danger, 5_000), (lights, 9_000)]), "kein Auto kommt in Frage")
+        var bald = complete()
+        bald.update(.tires) { $0.treadRearMm = 1.1 }
+        XCTAssertEqual(Rules.bestInspection([(bald, 5_000), (scratches, 9_000)]), scratches.id, "verbotenes Profil wiegt schwerer als Kratzer")
+    }
+
+    func testNormalMileageIsNotSuspicious() throws {
+        // Zehn Jahre alter Benziner mit 85.000 km: ganz normal (KBA-Mittel der Benziner 8.400–9.600 km im Jahr).
+        let usual = try XCTUnwrap(Rules.usualMileage(firstRegistration: Car.parseRegistration("12/2016"), now: fixedNow))
+        XCTAssertEqual(Rules.mileageCheck(85_000, usual: usual), .usual)
+        XCTAssertEqual(Rules.mileageCheck(165_000, usual: usual), .usual, "Diesel im Mittel")
+        XCTAssertEqual(Rules.mileageCheck(20_000, usual: usual), .low)
+        XCTAssertNil(try table("de")["report.km.low"]?.range(of: "auffällig"))
+    }
+
+    @MainActor
+    func testUnclearPhotoKeepsTheEarlierResult() throws {
+        let store = freshStore()
+        let id = store.startInspection(for: store.save(Car(name: "A")).id, now: fixedNow).id
+        let serious = StationAnalysis(findings: [
+            .init(location: "Öl im Kühlwasser", kind: "leak", severity: "critical", confidence: "high", reason: "", sellerQuestion: "",
+                  discountLow: 0, discountHigh: 0),
+        ])
+        XCTAssertTrue(store.apply(serious, station: .engine, images: [image()], to: id, isDemo: false, countsAnalysis: true, now: fixedNow))
+        let photos = try XCTUnwrap(store.inspection(id)?.record(.engine).photos)
+        let dark = StationAnalysis(retakeTip: "Zu dunkel.")
+        XCTAssertFalse(store.apply(dark, station: .engine, images: [image()], to: id, isDemo: false, countsAnalysis: true, now: fixedNow))
+        let after = try XCTUnwrap(store.inspection(id))
+        XCTAssertEqual(Rules.verdict(after), .workshopFirst)
+        XCTAssertEqual(after.record(.engine).photos, photos)
+        XCTAssertNotNil(store.image(photos[0], inspectionID: id), "das alte Foto liegt noch da")
+        XCTAssertEqual(store.reports.count, 1)
+        XCTAssertEqual(after.record(.engine).analyses, 1)
+    }
+
+    @MainActor
+    func testUnclearPhotosDoNotUseUpTheFreeTries() throws {
+        let store = freshStore()
+        let id = store.startInspection(for: store.save(Car(name: "A")).id, now: fixedNow).id
+        for _ in 0..<3 {
+            store.apply(StationAnalysis(retakeTip: "Zu dunkel."), station: .engine, images: [image()], to: id, isDemo: false,
+                        countsAnalysis: true, now: fixedNow)
+        }
+        XCTAssertTrue(store.isFree(id, station: .engine))
+        XCTAssertFalse(store.freeInspectionUsed)
+        XCTAssertEqual(store.analysesToday(now: fixedNow), 3, "für die Tagesgrenze zählen sie, denn sie kosten")
+        store.apply(realAnalysis(), station: .engine, images: [image()], to: id, isDemo: false, countsAnalysis: true, now: fixedNow)
+        XCTAssertTrue(store.freeInspectionUsed)
+        XCTAssertTrue(store.isFree(id, station: .engine), "ein Versuch ist noch übrig")
+    }
+
+    @MainActor
+    func testOnlyDiscardedCarStaysReachable() {
+        let store = freshStore()
+        let car = store.save(Car(name: "A"))
+        XCTAssertFalse(store.showsCarChooser)
+        let id = store.startInspection(for: car.id, now: fixedNow).id
+        store.apply(realAnalysis(), station: .front, images: [], to: id, isDemo: false, countsAnalysis: true, now: fixedNow)
+        XCTAssertEqual(store.runningInspection?.id, id)
+        store.setDiscarded(car.id, true)
+        XCTAssertNil(store.currentCar)
+        XCTAssertTrue(store.showsCarChooser)
+        XCTAssertNil(store.runningInspection, "kein „Rundgang fortsetzen“ für ein verworfenes Auto")
+        store.setDiscarded(car.id, false)
+        XCTAssertEqual(store.runningInspection?.id, id)
+    }
+
+    @MainActor
+    func testCorrectingTheVinKeepsTheCar() {
+        let store = freshStore()
+        let car = store.save(Car(name: "Golf", vin: "WVWZZZAUZGW123465", listingMake: "VW", listingModel: "Golf"))
+        let fixed = VIN("WVWZZZAUZGW123456")
+        XCTAssertTrue(fixed.isLikelyCorrection(of: VIN(car.vin)))
+        XCTAssertFalse(VIN("WBA8E9105GK123456").isLikelyCorrection(of: VIN(car.vin)))
+        XCTAssertTrue(fixed.isLikelyCorrection(of: VIN("WVWZZZAUZGW12345")), "unvollständig eingetippt")
+        let saved = store.saveVin(fixed, for: car)
+        XCTAssertEqual(store.cars.count, 1)
+        XCTAssertEqual(saved.id, car.id)
+        XCTAssertEqual(store.cars.first?.vin, fixed.text)
+        XCTAssertEqual(store.cars.first?.listingMake, "VW")
+        XCTAssertEqual(store.saveVin(VIN("WVWZZZ1KZGW123456"), for: nil).name, "Volkswagen", "1K kann Golf oder Jetta sein")
+        XCTAssertEqual(store.cars.count, 2)
+    }
+
+    func testSampleIsNamedEverywhere() {
+        var inspection = complete([.front, .fenderFR])
+        inspection.findings = [finding(.fenderFR, .major, "high", 200, 400)]
+        let found = inspection.findings.first
+        XCTAssertFalse(StationText.detail(inspection, .fenderFR, found).contains(T("demo.tag")))
+        XCTAssertFalse(StationText.report(inspection, discarded: false).contains(T("demo.tag")))
+        inspection.update(.fenderFR) { $0.isDemo = true }
+        XCTAssertTrue(StationText.detail(inspection, .fenderFR, found).contains(T("demo.tag")))
+        XCTAssertFalse(StationText.detail(inspection, .front, nil).contains(T("demo.tag")), "nur die Beispiel-Station")
+        XCTAssertTrue(StationText.lastResult(inspection, .fenderFR)?.contains(T("demo.tag")) ?? false)
+        XCTAssertTrue(StationText.report(inspection, discarded: false).contains(T("demo.tag")))
+    }
+
+    func testSkippingTheLastStationLeadsOn() {
+        var inspection = complete(StationID.allCases.filter { $0 != .trunk && $0 != .rear })
+        inspection.update(.rear) { $0.skipped = true }
+        XCTAssertEqual(inspection.stepAfterSkipping(.rear), .station(.trunk))
+        inspection.update(.trunk) { $0.skipped = true }
+        XCTAssertEqual(inspection.stepAfterSkipping(.trunk), .report)
+        var nothing = Inspection(carID: UUID(), started: fixedNow)
+        for station in StationID.allCases { nothing.update(station) { $0.skipped = true } }
+        XCTAssertEqual(nothing.stepAfterSkipping(.trunk), .close)
+    }
+
+    func testDeleteTextNamesTheDeviceID() throws {
+        let words = ["de": "Gerätekennung", "en": "device ID", "fr": "identifiant", "es": "identificador", "it": "identificativo",
+                     "pt": "identificador", "nl": "apparaatcode", "pl": "identyfikator"]
+        for (language, word) in words {
+            XCTAssertTrue(try table(language)["core.settings.delete.message"]?.contains(word) ?? false, language)
+        }
+    }
+
+    /// „Kaufbar“ in jeder Sprache: Das Urteil mit Befunden darf nicht zum Kauf raten.
+    func testVerdictNeverSaysBuy() throws {
+        let words = ["de": "kauf", "en": "buy", "fr": "achet", "es": "compr", "it": "compra", "pt": "compr", "nl": "koop", "pl": "kup"]
+        for (language, word) in words {
+            for key in ["verdict.discount", "verdict.ok", "verdict.clarify", "verdict.workshop", "verdict.tooEarly"] {
+                let text = try XCTUnwrap(table(language)[key])
+                XCTAssertFalse(text.lowercased().contains(word), "\(language) \(key)")
+            }
+        }
     }
 
     // MARK: Draufsicht (D1)
