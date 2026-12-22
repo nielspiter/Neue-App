@@ -1,66 +1,67 @@
 # Startbahn (Avinota): Nachprüfung
-**Lauf 1, 22.12.** · Zweig `claude/flugtracker-leitbild` @ 0750d8787 · Pfade ab `Apps/Startbahn/`. Nur Quelltext gelesen und nachgerechnet, nichts auf einem iPhone gesehen.
+**Lauf 2, 22.12.** · Zweig `claude/flugtracker-leitbild` @ 929b94401 · Pfade ab `Apps/Startbahn/`. Nur Quelltext gelesen und nachgerechnet, nichts auf einem iPhone gesehen.
 
-Mac-Lauf 50965197709: grün, Commit 7f912958f (Prüf-Zweig), 33 Tests. App-Quelltext identisch mit dem Endstand (Unterschied nur `scripts/aktive_apps.txt`), danach keine Änderung.
+Mac-Lauf 50988052679: grün, 39 Tests, 0 Fehler, Commit 94300b9d7 (Prüf-Zweig). Unterschied zum Endstand nur `scripts/aktive_apps.txt`.
 
-Ergebnis: 5 bestanden, 0 durchgefallen, 2 offen (Inhaber). Die schweren Fehler liegen außerhalb der P-Liste (N1 bis N3).
+In Lauf 1 war keine P-Aufgabe durchgefallen. Ergebnis: 6 bestanden, 0 durchgefallen; P3 und P7 bleiben offen (Inhaber). **Funktion: BESTANDEN**, soweit ohne Flugdaten-Quelle möglich; der Rechtstext zu Großbritannien braucht vor dem Einreichen das Ja des Inhabers.
 
 | ID | Ergebnis | Beleg |
 |---|---|---|
-| P1 Beispiele | bestanden | kein automatisches Anlegen `Sources/Views/RootView.swift:74-81`; nicht mitgezählt in Gratis-Grenze `Sources/FlightData.swift:39-46`, Logbuch `:92`, CSV `:111`, Rechte `Views/RightsView.swift:15`, Erinnerungen `StartbahnApp.swift:107`; Entfernen `Views/ProfileView.swift:73`. Tests prüfen 3 frei/4. gesperrt und leere Werte echt (Rechte-Filter ohne Test) |
-| P2 erfundene Flüge | bestanden | keine Suche mehr; `Sources/FlightDraft.swift:39-52` lässt Zeiten leer, `:89` sperrt Speichern; Bordkarte `Views/AddFlightView.swift:84-91`. Test prüft leere Felder |
-| P3 echte Flugdaten | offen (Inhaber) | kein Netzaufruf; Texte sagen es offen (`sheet.out.1`, `STORE.md:39`) |
-| P4 Erinnerungen | bestanden | Speichern → `RootView.swift:35,83-86` → `StartbahnApp.swift:84-95` fragt und plant; Ablehnung sichtbar `Views/FlightsView.swift:21,81-93`. Test würde fehlendes Fragen oder Planen bemerken. Inhalt kann veralten, siehe N5 |
-| P5 Mehrstrecken | bestanden | `FlightDraft.swift:71-73`, `AddFlightView.swift:188-207`; Test VIE–FRA–JFK mit Ortszeiten. Die Blattfolge selbst ist ohne Test |
-| P6 Tabellen | bestanden | 61 + 7.903 = 7.964 Flughäfen, keine Doppelten, alle Zeitzonen gültig (nachgezählt); 163 Airlines; `needsAirline` `Sources/Eu261.swift:98-133`. Suche versagt in 7 Sprachen (N2), Antwort zur Airline bleibt kleben (N4) |
-| P7 Push | offen (Inhaber) | erst nach P3 |
+| P3, P7 | offen (Inhaber) | unverändert, kein Netzaufruf |
+| N1 Flugtag | bestanden | `Sources/L10n.swift` `day(_:in:)`; alle Aufrufe geben die Zone des Abflughafens mit (Liste, Detail, Rechte, Logbuch, Teilen, CSV), Schreiben mit Jahr `Views/RightsView.swift` `letter`. Test JFK 14.12. 18:40 wäre beim alten Stand rot |
+| N2 Suche | bestanden | Suche in Python nachgebaut: alle 120 Städtezeilen gültig, 7.964 Kürzel ohne Doppelte; Vienna, Munich, Rome, Tokyo, Cape Town, Monachium, Ginevra richtig auf Platz 1. Lücke bei Ferienzielen siehe M1 |
+| N3 Ersatzflug | bestanden | `Sources/Eu261.swift` `asksForReroute`, Grenzen 1 h/2 h und 2 h/4 h stimmen mit Art. 5 Abs. 1 c; Frage in `RightsView.swift`. Tests decken 3 Tage/90 min und 10 Tage/3 h. Lücke ohne Ankunftsangabe siehe M2 |
+| N4 Airline | bestanden | Tabelle zuerst (`Eu261.applies`), Antwort wird bei neuer Airline gelöscht (`FlightDraft.apply`), Frage nur bei unbekanntem Kürzel; Test mit genau dem Ablauf |
+| N5 Erinnerung | bestanden | `Views/RootView.swift:36` vergleicht jetzt die Pläne selbst; Test prüft nur den Planer, die Verknüpfung ist gelesen |
+| N6 Großbritannien | bestanden, Freigabe offen (Inhaber) | LHR–JFK und LHR–VIE mit BA → eigener Hinweis ohne Betrag; EU-Airline in die EU bleibt EU-Recht. Rechtstext nicht freigegeben |
 
-Nachgerechnet (Python): PMI–VIE 1.458 km, VIE–LIS 2.305, FRA–JFK 6.189, HAM–PMI 1.659, CDG–RUN 9.369 km; Stufen 250/400/600 € und 3-Stunden-Grenze stimmen. Sprachen: `check_strings.py` ohne Fehler.
+Umbau: Der vierte Flug wartet weiter auf Plus und wird nach dem Kauf gespeichert (`AddFlightView.swift`), die neue Bezahlseite nennt Preis und Abbuchungstag.
 
 ## Neue Aufgaben
-- **Startbahn-N1** Anspruchsschreiben nennt den falschen Flugtag. `Views/RightsView.swift:233` nutzt `scheduledDeparture.shortDay`; `Sources/L10n.swift` rechnet das in der Zeitzone des iPhones und ohne Jahr. Beispiel: Abflug JFK 14.12. 18:40 ist in Wien 15.12. 00:40, das Schreiben sagt „Di., 15. Dez.“. Gleicher Fehler in Tafel, „Heute/Morgen“, Detail, Teilen-Text und Rechte-Liste (`FlightsView.swift:156,174,188`, `FlightDetailView.swift:21,147`, `RightsView.swift:73,112`): Uhrzeit in Ortszeit, Tag in iPhone-Zeit. Änderung: `shortDay(in:)` mit der Zeitzone des Abflughafens, im Schreiben mit Jahr. Abnahme: Test mit iPhone-Zone Wien und Abflug JFK 14.12.2026 18:40 → überall 14.12., Schreiben enthält 2026.
-- **Startbahn-N2** Flughafensuche kennt nur deutsche Städtenamen. „Vienna“, „Munich“, „Lisbon“, „Prague“, „Geneva“, „Cologne“, „Tokyo“, „Singapore“, „Cape Town“ liefern 0 Treffer; „Rome“ zeigt Bila und Belmullet statt FCO (nachgerechnet mit `Airports.search`). Betrifft 7 von 8 Sprachen. Änderung: Tabelle um englischen und örtlichen Namen ergänzen, alle durchsuchen, Anzeige in App-Sprache oder englisch. Abnahme: Test mit 20 Städten je Sprache, richtiger Flughafen unter den ersten 3.
-- **Startbahn-N3** Rechner verspricht Geld bei Annullierung mit kaum späterem Ersatzflug. `Eu261.swift:147-155` prüft nur „unter 14 Tage“. Nach Art. 5 Abs. 1 c entfällt der Anspruch bei 7–13 Tagen Vorlauf, wenn der Ersatz höchstens 2 h früher abfliegt und weniger als 4 h später ankommt, unter 7 Tagen bei höchstens 1 h früher und weniger als 2 h später. ZRH–VIE, 3 Tage vorher, 90 min später ergibt heute 125 €; der alte Test `Tests/StartbahnTests.swift:72-74` schreibt das sogar fest. Änderung: bei Ankunft unter der Grenze nach dem Abflug des Ersatzflugs fragen; bis dahin „hängt davon ab“. Abnahme: Tests 3 Tage/90 min/Abflug gleich → kein Anspruch; Abflug 2 h früher → 125 €; 10 Tage/3 h später → kein Anspruch.
-- **Startbahn-N4** Antwort „Airline sitzt in der EU“ überstimmt die bekannte Airline. `Eu261.swift:101` nimmt `airlineInEU` vor der Tabelle, `FlightDraft.apply` (`:101-111`) setzt es beim Ändern der Flugnummer nicht zurück, und die Frage ist dann ausgeblendet (`RightsView.swift:130`). Q9 „Ja“, Nummer auf UA ändern, JFK–FRA 5 h später → 600 € statt kein Anspruch, nicht mehr korrigierbar. Änderung: Tabelle zuerst; bei neuer Airline `airlineInEU = nil`. Abnahme: Test mit genau diesem Ablauf → `.none`.
-- **Startbahn-N5** Erinnerung zeigt alte Angaben. `RootView.swift:35` vergleicht nur Kennung, Abflug und Stand; wer Gate, Nummer oder Strecke ändert, bekommt den alten Text bis zum nächsten Start. Änderung: wie bei Paketlotse `ReminderPlanner.plans(...)` selbst vergleichen. Abnahme: Test: Gate „F 27“ eintragen → Vergleichswert ändert sich, Text enthält das Gate.
-- **Startbahn-N6** Großbritannien: „Voraussichtlich kein Anspruch“ ist irreführend. Für Abflüge dort gilt eine eigene, fast gleiche Regelung (UK 261); LHR–JFK mit BA und LHR–VIE mit BA zeigen heute „kein Anspruch“. Änderung: bei Beteiligung von GB eigener Text „Nach EU-Recht nicht, britische Regelung prüfen“. Abnahme: Test LHR–JFK, 5 h später → eigener Hinweis statt „kein Anspruch“. Rechtstext vom Inhaber freigeben lassen.
+- **Startbahn-M1** Ferieninseln sind nicht zu finden. „Mallorca“, „Majorca“, „Kreta“, „Zypern“ liefern 0 Treffer, „Crete“ nur Sitia; ebenso „Kiew“, „Cracow“ sowie „Muenchen“, „Koeln“, „Zuerich“ ohne Umlaut-Taste. Änderung: Suchwörter (Insel, Region, zweite Schreibweise, ae/oe/ue) zu `citynames.tsv` ergänzen, nur für die Suche. Abnahme: Test: Mallorca → PMI, Kreta → HER, Zypern → LCA, Muenchen → MUC unter den ersten 3.
+- **Startbahn-M2** Rest von N3: Wer nur „annulliert“ einträgt und die Ankunft mit dem Ersatzflug nicht angibt, bekommt sofort den vollen Betrag und das fertige Schreiben, ohne Frage nach einem Ersatzflug (`Eu261.asksForReroute` endet ohne Ankunft; der Hinweis steht nur klein im Bearbeiten-Blatt). ZRH–VIE, 3 Tage vorher, Ursache Airline → „Ihnen stehen voraussichtlich zu: 250 €“, auch wenn der Ersatzflug 30 min später ankam. Änderung: bei Annullierung unter 14 Tagen „Gab es einen Ersatzflug?“ fragen (nein / ja mit Ankunft); bis dahin „hängt vom Ersatzflug ab“. Abnahme: Test: Annullierung ohne Angabe → kein fester Betrag; „kein Ersatzflug“ → 250 €.
+- **Startbahn-M3** „Alle Daten löschen“ verspricht auch „Einstellungen“ (`ich.delete.message`, 8 Sprachen); Sprache, Aussehen und Erinnerungs-Schalter bleiben aber gespeichert (`Views/ProfileView.swift` `deleteAll` löscht nur Flüge). Gilt genauso für Preiswacht und Paketlotse. Änderung: Schlüssel aus `Prefs` und `AppLang.key` mit löschen oder „und Einstellungen“ streichen. Abnahme: Test: Löschen → Schlüssel leer, oder Text angepasst.
 
 
 ---
-# Design neu benotet (blind), Lauf 1
+# Design neu benotet (blind), Lauf 2
 
-# Startbahn (sichtbarer Name: Avinota) – Design-Blindprüfung, 22.12.2026
-Grundlage: 12 Einzelbilder, kein Sammelblatt. Maße in pt sind aus 414 px breiten Bildern abgelesen, also ungefähr. Keine älteren Berichte gelesen.
+# Startbahn (Avinota) – Design-Blindprüfung
+Geprüft: alle 19 Bilder, einschließlich Dunkel (Flüge), Englisch, Polnisch und größter Schrift (Flüge, Ich, Rechte, Bezahlseite). Hinweis: 9-leer-groesste-schrift.jpg zeigt nicht den leeren Zustand, sondern einen Flug. Der leere Zustand in größter Schrift ist damit ungeprüft.
 
-| Kriterium | Note | Bilddetail |
+| Note | Wert | Bilddetail |
 |---|---|---|
-| leicht/modern | 8 | 2-fluege: kühler Grund, dünne große Uhrzeit, nur eine Karte, Listen mit Haarlinien. Abzug: oben fünf Blöcke bis zur Menüleiste ohne Atempause. |
-| menschlich statt KI | 7 | Bordkarte mit Abriss (2-fluege, 3-neu) wirkt erdacht. 1-fragebogen (Verlaufs-Flugzeug, drei Haken) und 7-bezahlseite (Symbolkachel mit Verlauf und Schein) sind Baukasten. |
-| eigenständig | 7 | Bordkarte und Umstiegsbalken hat keine andere App auf start-1/2. Große dünne Zahl plus Linienliste teilt sie aber mit Preiswacht, Restitu, Monatsrest. |
-| Klarheit | 7 | 4-rechte: „500 € offen“ und „Jetzt fordern“ sitzen sofort. 2-fluege: „06=50“ liest sich als Gleichung, „45 min Luft“ bleibt ohne Erklärung. |
-| Handwerk | 6 | 8/9: Menü „Rec…“, „Log…“, ungleich große Wörter; „Gate“ rund 25 pt eingerückt über „F 27“. 3-neu: „Weiter“ nur etwa 1,5:1 Kontrast. 7: „du“, sonst „Sie“. |
+| Leicht/modern | 8 | 2-fluege: große dünne 06:50, viel Luft, nur eine Karte. Unten verdichtet es sich: Reservebalken, vier Uhrzeiten und Liste. |
+| Menschlich statt KI | 9 | Bordkarte mit Abriss und die Startbahn, auf der das Flugzeug von 20 h auf 3 h vorrückt, sind durchdacht, kein Zierrat. |
+| Eigenständig | 9 | Startbahnlinie kehrt im Logbuch als „Einmal um die Erde“ wieder; keine Vergleichs-App des Hauses hat Ähnliches. |
+| Klarheit | 8 | Zeit, Gate und Rest in 2 Sekunden da. Es fehlt aber der Tag: „06:50 · noch 20 h“ ohne „Morgen“; 08:15 in der Karte ohne Beschriftung. |
+| Handwerk | 7 | 9-ich-groesste-schrift: „Wie das“ ist oben sichtbar abgeschnitten, vom Pfeil fehlt eine Hälfte. 2b-detail: rechte Kartenhälfte leer, „Löschen“ klebt an der Leiste. |
 
 ## Aufgaben nach Wirkung
-**Startbahn-D1 – Markenzeichen „Die Startbahn“** (2-fluege, 10-dunkel, 2b-detail). Stört: Die Strichlinie mit Flugzeug steht auf beiden Bildern gleich links und sagt nichts; Restzeit steht nur klein als „in 1 Tag · Morgen · Wien“.
-Lösung: Linie wird zur echten Startbahn der letzten 24 Stunden: volle Breite, 28 pt hoch, 12 Mittelstriche (je 2 Stunden, 3 pt stark). Vergangene Striche #142033, kommende #C3CBD8; Flugzeug 24 pt an der echten Stelle, am rechten Ende zwei kurze Schwellenbalken in #2A7D11. Direkt darunter links „noch 21 h 09 min“ (22 pt, halbfett, Beispielwert), rechts „Wien“ (15 pt). Über 24 Stunden steht das Flugzeug am Anfang und der Text lautet „morgen“ bzw. „in 3 Tagen“. In 2b entfällt die Linie zwischen den Zeiten. Dunkel: vergangen #F2F5FA, kommend #465267, grün #8EDB6B.
-Abnahme: Zwei Bilder mit 20 und 3 Stunden Rest zeigen das Flugzeug an klar verschiedenen Stellen; „in 1 Tag · Morgen“ ist weg.
+### Startbahn-D1 · 9-ich-groesste-schrift.jpg · Abgeschnittene Auswahl
+- Stört: Bei größter Schrift werden die Auswahlwerte in eine feste Höhe gezwängt und oben gekappt, außerdem eingerückt.
+- Lösung: Ab Bedienungshilfen-Größen Beschriftung und Wert untereinander, beide linksbündig am Rand (18 pt), Wert ohne feste Höhe, mehrzeilig, Pfeil 20 pt rechts daneben, 12 pt Abstand oben und unten. Gilt für Sprache und Aussehen.
+- Abnahme: „Wie das iPhone“ ist vollständig lesbar und beginnt an derselben Kante wie „Sprache“.
+### Startbahn-D2 · 2-fluege.jpg (auch EN, PL, dunkel) · Tag fehlt
+- Stört: Wer um 9:41 „06:50“ liest, muss den Tag aus „noch 20 h“ errechnen. „20 h 00 min“ ist unnötig genau.
+- Lösung: Titel „Nächster Abflug“ durch „Morgen ab Wien“ ersetzen (28 pt; sonst „Heute ab …“ oder „Mi. 23. Dez. ab …“), darunter 06:50. Rechts unter der Bahn „Wien“ streichen. Rest über 12 h auf volle Stunden: „noch 20 h“. Unter 08:15 in der Karte „Ankunft“ (12 pt #666D73). Gate auf die Grundlinie der 06:50 setzen.
+- Abnahme: Tag und Ort stehen in der ersten Zeile, F 27 und 06:50 haben dieselbe Grundlinie.
+### Startbahn-D3 · 2-fluege-3-stunden.jpg · Markenzeichen: die Bahn wird lebendig
+- Stört: Die Startbahn ist ein starkes Zeichen, sagt aber zwischen 20 h und 3 h nur „mehr Striche“; nichts passiert am Reisetag.
+- Lösung: Die letzten 24 h in einer Bahn von 40 pt Höhe statt 20 pt. Ab 3 h drei beschriftete Marken als 2 × 12 pt Striche: „Los“, „Boarding“, „Start“, Uhrzeiten 12 pt darunter, nur soweit eingetragen. Flugzeug 28 pt. Beim Abflug hebt es in 0,8 s mit 12 Grad Neigung über die grünen Schwellenstriche ab, danach wird die Bahn zur Strecke VIE–FRA. Dieselbe Bahn auf Sperrbildschirm und Dynamic Island. Bei „Bewegung reduzieren“ nur Überblenden.
+- Abnahme: Das 3-Stunden-Bild unterscheidet sich klar vom 20-Stunden-Bild; mindestens zwei Marken mit Uhrzeit sind lesbar.
+### Startbahn-D4 · 2b-detail.jpg · Bordkarte verloren
+- Stört: Das Detail zeigt einen gewöhnlichen Schattenkasten statt der Bordkarte, 06:50 und 08:15 links gestapelt, rechts Leere. „Teilen“ und „Ändern“ wirken ungleich, „Löschen“ sitzt 15 pt über der Leiste.
+- Lösung: Dieselbe Bordkarte mit Abriss, 180 pt hoch, ohne Schatten: links VIE 06:50, rechts FRA 08:15 (je 34 pt), Bahn dazwischen, Abriss mit Gate, Sitz, Terminal. „Teilen“ als Symbol oben rechts, „Ändern“ als Textknopf daneben. „Löschen“ ans Ende, 24 pt Abstand, #B3261E. Der grüne Großknopf entfällt.
+- Abnahme: Karte in 2b hat Kerben und Abriss wie in 2-fluege, kein leeres Viertel, „Löschen“ frei über der Leiste.
+### Startbahn-D5 · 4-rechte.jpg, 9-rechte-groesste-schrift.jpg · Erst Geld, dann Recht
+- Stört: Drei Zeilen Verordnungstext vor dem Knopf; in größter Schrift liegen neun Zeilen davor, der Knopf ist außer Sicht. Nicht klar, welchen Flug „Jetzt fordern“ meint.
+- Lösung: Reihenfolge: 500 €, „offen aus 2 Flügen“, Knopf „250 € für EW 9581 fordern“, Flugliste, danach der Rechtstext (13 pt) mit dem Hinweis zusammengefasst. In der Liste „nicht gefordert“ durch „offen“ ersetzen, Betrag rechts 17 pt.
+- Abnahme: In größter Schrift ist der Knopf ohne Scrollen zu sehen, sein Text nennt den Flug.
+### Startbahn-D6 · 3-neu.jpg · Toter Knopf, tote Fläche
+- Lösung: „Weiter“ erst zeigen, wenn eine Flugnummer eingetippt ist, dann direkt über der Tastatur. Scan-Karte 160 pt statt 123 pt hoch, Symbol 44 pt. Tagesauswahl linksbündig mit dem Rand, „25. Dez.“ mit 18 pt Abstand zum rechten Rand.
+- Abnahme: Kein grauer Großknopf im Anfangszustand; die Scan-Karte ist eindeutig der erste Schritt.
 
-**Startbahn-D2 – Uhrzeit lesbar machen** (2-fluege, 2b, 8, 10). Stört: Zwei waagrechte grüne Striche zwischen 06 und 50 sind ein Gleichheitszeichen.
-Lösung: Zwei runde Punkte, je 6 pt bei der 64-pt-Zahl (4 pt bei 40 pt), Mittenabstand 20 pt bzw. 13 pt, Farbe #2A7D11, dunkel #8EDB6B, senkrecht mittig zur Ziffernhöhe.
-Abnahme: Alle großen Zeiten lesen sich als „06:50“, kein waagrechter Strich mehr.
 
-**Startbahn-D3 – Große Schrift reparieren** (8, 9). Stört: Menüwörter abgeschnitten und verschieden groß; „von Hand“ drückt den Titel in zwei Zeilen; „VIE“ und „FRA“ kleben aneinander.
-Lösung: Menüwörter immer 11 pt, alle gleich, keine Kürzung; lange Berührung zeigt sie groß. Bei Bedienungshilfe-Größen: „von Hand“ weg, „Gate“ linksbündig bei 19 pt, Bordkarte senkrecht: „VIE 06:50“, „FRA 08:15“, dann Abriss waagrecht, darunter Sitz und Terminal nebeneinander.
-Abnahme: Fünf volle, gleich große Menüwörter; Gate und F 27 auf einer linken Kante; Flughafenkürzel mit mindestens 16 pt Abstand.
+---
 
-**Startbahn-D4 – Startseite entdoppeln** (2-fluege, 10). Stört: „von Hand“ viermal; der Flug 06:50 steht oben, in der Karte und nochmals in der Tafel; „45 min Luft“ ohne Bezug.
-Lösung: „von Hand“ hier ganz streichen (Herkunft bleibt in 2b). Tafel heißt „Danach“, beginnt mit 10:05 New York, ohne Zähler. Umstieg: links „Umstieg Frankfurt“, rechts „1 h 50 min“, darunter „45 min Reserve nach 65 min Mindestumstieg“ (15 pt, Zahl #2A7D11); grüner Abschnitt rechtsbündig bis zum Abflug. 32 pt Abstand vor Umstieg und Tafel.
-Abnahme: Kein „von Hand“, 06:50 nur einmal, Balken ohne Rückfrage verständlich.
-
-**Startbahn-D5 – Einstieg und Bezahlseite in dieselbe Hand** (1, 7). Stört: Andere Schrift, reinweißer Grund und Knöpfe mit etwa 8 pt Ecken statt Pillenform; Verlaufs-Symbole; drei Textlinks mit je 55 pt Abstand; „du“ statt „Sie“.
-Lösung: Titelschrift und Textschrift der Startseite, Grund #F8FAFD, Knopf 56 pt als Pille #2A7D11. In 1 statt Flugzeug und Hakenliste eine Muster-Bordkarte (350 × 118 pt, VIE–FRA, als „Beispiel“ bezeichnet), darunter drei Zeilen ohne Symbole. In 7 Symbolkachel weg, Titel linksbündig; „Wenn Sie Mitteilungen erlauben, erinnern wir Sie …“; Links in einer Zeile, 13 pt, Tippfläche 44 pt.
-Abnahme: 1, 2 und 7 nebeneinander zeigen gleiche Schrift, Grund und Knopfform; kein Verlauf, kein „du“.
-
-**Startbahn-D6 – Leere und Eingabe** (2c-leer, 3-neu). Stört: 2c ist unter „Beispiel ansehen“ rund 500 pt leer, vier Zeilen Text stehen vor dem Knopf und der Scan fehlt als Weg; „Weiter“ in 3 ist unlesbar.
-Lösung: 2c zeigt eine leere Bordkarte (gestrichelter Rand #C3CBD8, „– – –“ statt Kürzel, 150 pt hoch) auf Bildmitte, ein Satz „Bordkarte scannen, der Rest füllt sich.“, Knopf „Bordkarte scannen“ 56 pt unten, darunter „Von Hand eintragen“. 3: gesperrter Knopf Fläche #E1E4ED, Schrift #56637A.
-Abnahme: 2c hat Karte in der Mitte und Knopf in Daumennähe; gesperrtes „Weiter“ hat mindestens 4,5:1.

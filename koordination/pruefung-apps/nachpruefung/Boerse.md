@@ -1,64 +1,68 @@
 # Boerse (Belego): Nachprüfung
-**Lauf 1, 22.12.** · Zweig `claude/boerse-leitbild` @ bd773082c · Pfade ab `Apps/Boerse/`. Nur Quelltext gelesen und nachgerechnet, nichts auf einem iPhone gesehen.
+**Lauf 2, 22.12.** · Zweig `claude/boerse-leitbild` @ 39a1a2133 · Pfade ab `Apps/Boerse/`. Nur Quelltext gelesen und nachgerechnet, nichts auf einem iPhone gesehen.
 
-Mac-Lauf 50960770748: grün, Commit 42dd24716 (Prüf-Zweig), 44 Tests. App-Quelltext identisch mit dem Endstand (Unterschied nur `scripts/aktive_apps.txt`), danach keine Änderung.
+Mac-Lauf 51006082673: grün, 58 Tests, 0 Fehler, Commit c04391675 (Prüf-Zweig). Unterschied zum Endstand nur `scripts/aktive_apps.txt`. Der Fotolauf 51050149228 ist abgebrochen, der zweite Teil der Fotos vom Endstand fehlt.
 
-Ergebnis: 4 bestanden, 3 durchgefallen, 1 offen (Inhaber).
+Ergebnis: 9 bestanden, 0 durchgefallen, 1 offen (Inhaber). **Funktion: BESTANDEN**, soweit ohne echte Belege prüfbar.
 
 | ID | Ergebnis | Beleg |
 |---|---|---|
-| P1 echte Belege | offen (Inhaber) | alle Lesetests mit erfundenen Mustern |
-| P2 Bestand aus Buchungen | **durchgefallen** | Neurechnen, Löschen, Dublette gehen (`Sources/Models.swift:230-313`), die drei Abnahme-Tests prüfen echt. Aber: `Rechner.zeitlich` (`Sources/Rechner.swift:503-508`) sortiert nach Uhrzeit, obwohl der Kommentar „am selben Tag Kauf zuerst“ zusagt. Belege tragen 12:00 (`DokumentLeser.swift:452`), Handeingaben die aktuelle Uhrzeit (`Views/ErfassenView.swift:369`). Kauf 10 Stück von Hand um 18 Uhr + Verkauf 10 per Beleg am selben Tag → Bestand 10 statt 0 (nachgerechnet), ohne Warnung. Außerdem wirkt beim Korrigieren weder Name noch Art auf die Position (`Models.swift:293-302`), obwohl beide Felder angeboten werden |
-| P3 Kosten ehrlich | bestanden | `Rechner.swift:137-140`, `Views/AuswertungView.swift:124-154` („unbekannt“/„mindestens“ statt 0,00 €), TER-Frage `ErfassenView.swift:94-108,319-328`, Land nur Aktie/Anleihe `Models.swift:319-324` |
-| P4 Fremdwährung | **durchgefallen** | Kurs, Kurswert, Brutto, Quellensteuer werden umgerechnet. Gebühren (`DokumentLeser.swift:296-299`, Summe `:553-565`) und einbehaltene Steuern (`:301-303`) lesen die Zahl ohne Währung: „Provision USD 10,00“ wird zu 10,00 €, mit grünem Haken und ohne Rückfrage (`ErfassenView.swift:435-454` markiert nur den Betrag). Genau das ursprüngliche Problem; der Kommentar `:264-265` „nie ein Dollar-Betrag als Euro“ stimmt nicht. Kein Test mit USD-Gebühr |
-| P5 Datum, Art, Auszug | bestanden | `ErfassenView.swift:438-439,687,729-743`; Auszug `DokumentLeser.swift:358-363`, `ErfassenView.swift:262-265`. Tests prüfen Sperre und Erkennung |
-| P6 gemeinsam veranlagt | bestanden | Schalter `Views/ProfilView.swift:49-56` → `Rechner.swift:64-68` → Anzeige `Views/DepotView.swift:341-348`: 2.000 €. Wer schon vor dem Update umgeschaltet hatte, bleibt bei 1.000 € |
-| P7 Export, Beispiel | bestanden | `Rechner.swift:569-586` (0,5873 bleibt), ohne Beispiele `ProfilView.swift:195`; Hinweis und Entfernen `DepotView.swift:31,95-109`, `DemoDaten.swift:67-71` |
-| P8 Zusagen, Sperre | **durchgefallen** | Sperre über dem Vollbild ist gebaut und echt getestet (`Sources/AppSperre.swift:67-79`), Vorjahresmuster gebaut (`Views/AusschuettungenView.swift:19-52`). Nicht erfüllt ist „jede Zusage hat Datei:Zeile“: `STORE.md:37` „Jede Zahl zeigt, aus welchem Beleg sie stammt“ (8 Sprachen); die Herkunft wird nirgends je Zahl gezeigt, nur als Anzahl (`ProfilView.swift:224`). `STORE.md:27` „Depot in einem Satz“ und „ruhige Balken“ gibt es auch nicht mehr. Dazu widerlegt das neue Teilen eine Datenschutz-Zusage (N1) |
+| P1 echte Belege | offen (Inhaber) | weiter nur erfundene Muster in `Tests/` |
+| P2 Bestand | bestanden | Sortierung nach Kalendertag, Kauf zuerst `Sources/Rechner.swift:525-536`; Test mit Kauf 18 Uhr und Verkauf 12 Uhr in beiden Reihenfolgen, wäre beim alten Stand rot. Sonderfall siehe M1 |
+| P4 Fremdwährung | bestanden | Gebühren und drei Steuerfelder laufen über `inHeim` (`Sources/DokumentLeser.swift`, `parse`); ohne Kurs leer und gesperrt (`Views/ErfassenView.swift:722`). Nachgerechnet: 10 USD bei 1,25 → 8,00 €, Ende 808,00 € |
+| P8 Zusagen | bestanden | Tabelle `STORE.md:307-325`; „Jede Zahl…“, „in einem Satz“, „Balken“ nicht mehr vorhanden; die Belegzeile gibt es wirklich (`Views/BelegBlatt.swift`) |
+| N1 geteilte Belege | bestanden | `Views/RootView.swift` `onOpenURL` → `Sources/Eingang.swift` `hole` liest in den Speicher und löscht sofort, also auch bei Abbruch oder Bezahlseite; Altreste beim Start, Export und Ordner bei „Daten löschen“ (`ProfilView.swift`). Tests echt. Teilen aus fremder App nur am Gerät sichtbar |
+| N2 gleicher Tag | bestanden | wie P2; Hinweis „Hier fehlt ein Kauf“ auch bei leerem Depot (`DepotView.swift:36,155`) |
+| N3 Gebühren, Steuern | bestanden | wie P4; vertauschtes Paar: 25 USD → 23,04 € statt 27,13 € und Rückfrage auf allen Feldern. Ohne Euro-Endbetrag auf dem Beleg nicht erkennbar, dann wird nur der Betrag rückgefragt |
+| N4 Name, Art | bestanden | `Sources/Models.swift` `aendere`/`benenne`, Feld in `PositionAngabenView`; Test prüft Position und alle Buchungen |
+| N5 Store-Texte | bestanden | siehe P8 |
+| N6 Netto-Säulen | bestanden | `Rechner.erwartetProMonat` netto (100 − 26 = 74), Beträge als vorlesbare Zeile `AusschuettungenView.swift` |
 
-Nachgerechnet (Python): Verkauf vor Kauf erfasst → 6 Stück/600 €; 25 USD bei EUR/USD 1,25 → 20 €, Quellensteuer 3 €. Sprachen: `check_strings.py` ohne Fehler.
+Neu gespeicherte Belegzeilen: Der Filter lässt nur Zeilen mit bekannter Beschriftung oder ISIN durch und sperrt Name-, Konto- und Adresswörter; der Text in der App sagt das richtig.
 
 ## Neue Aufgaben
-- **Boerse-N1** Geteilte Belege bleiben vollständig auf dem iPhone liegen, durch den Umbau neu. `project.yml` meldet PDF/Bilder mit `LSSupportsOpeningDocumentsInPlace: false` an; iOS legt dafür eine Kopie im Eingangsordner der App ab, die die App selbst löschen muss. Im ganzen Quelltext gibt es kein `removeItem`. Die App sagt aber „Name, Adresse und IBAN werden nicht gespeichert“ (`capture.tip3`), und „Daten löschen“ (`ProfilView.swift:213-218`) räumt weder Kopien noch die Export-Datei weg. Änderung: Datei nach dem Lesen, bei Abbruch und ohne freien Zugang löschen; beim Start und bei „Daten löschen“ den Eingangsordner und `Belego.csv` leeren. Abnahme: Test: Datei in den Eingangsordner legen, lesen bzw. abbrechen → Ordner leer; Daten löschen → Ordner und Export leer.
-- **Boerse-N2** (zu P2) Reihenfolge am selben Tag. Änderung: in `Rechner.zeitlich` nach Kalendertag sortieren, dann Kauf, Kapitalmaßnahme, Verkauf; Uhrzeit nur, wenn der Nutzer sie ausdrücklich gesetzt hat. Bleibt ein Verkauf größer als der Bestand, sichtbar warnen. Abnahme: Test Kauf 18:00 + Verkauf 12:00 am selben Tag → Bestand 0 und Verkauf mit Ergebnis; Verkauf 10 bei Bestand 4 → Hinweis.
-- **Boerse-N3** (zu P4) Gebühren und Steuern in fremder Währung. Änderung: `summe` und die drei Steuerfelder über `Betrag` und `inHeim` führen; ohne Kurs leer lassen und als „bitte prüfen“ sperren. Steht „Ausmachender Betrag“ in Euro auf dem Beleg, Umrechnung dagegen prüfen (ein Druck „USD/EUR 1,0850“ ergibt sonst 27,13 € statt 23,04 €). Abnahme: Tests „Provision USD 10,00“ bei Kurs 1,25 → 8,00 €; ohne Kurs → leer, Speichern gesperrt; vertauschtes Paar → Rückfrage.
-- **Boerse-N4** (zu P2) Falsch gelesener Name ist nicht korrigierbar. `rechneNeu` nimmt immer Name und Art der vorhandenen Position. Änderung: in `Verbuchung.aendere` geänderten Namen und geänderte Art in die Position übernehmen; Namensfeld in `PositionAngabenView`. Abnahme: Test: Name und Art einer Buchung ändern → Position zeigt beides.
-- **Boerse-N5** (zu P8) Store-Texte angleichen: Zusage zur Herkunft jeder Zahl streichen oder „aus Beleg/von Hand“ je Buchung anzeigen; „in einem Satz“ und „Balken“ durch das heutige Aussehen ersetzen, 8 Sprachen und VORSTELLUNG.md. Abnahme: Liste jeder Zusage mit Datei:Zeile.
-- **Boerse-N6** Jahressäulen mischen Brutto und Netto. Erhaltene Säulen sind netto (`AusschuettungenView.swift:45`), die gestrichelten Vorjahreswerte brutto (`Rechner.swift:348`): Bei 26 % Abzug wirkt dieselbe Zahlung rund 36 % höher. Zudem hat die Annahme keinen Betrag und ist für VoiceOver verborgen (`:231`). Änderung: Vorjahr ebenfalls netto; Beträge der möglichen Zahlungen als Zeile nennen. Abnahme: Test: gleiche Gutschrift in beiden Jahren → gleiche Säulenhöhe; VoiceOver liest die möglichen Monate.
+- **Boerse-M1** Verkauf und Rückkauf am selben Tag ergeben ein falsches Verkaufsergebnis (geht in die Steuerübersicht ein). Bestand 10 Stück zu 1.000 €, morgens 10 verkauft für 1.100 €, nachmittags 10 gekauft für 1.200 €: richtig 100 € Gewinn, die App zeigt 0 €. Uhrzeiten eintragen hilft nur, wenn **jede** Buchung dieses Tages eine hat, auch die anderer Wertpapiere: `verkaeufe` ruft `zeitlich` mit allen Buchungen auf (`Rechner.swift:201,530`), `position` nur mit dem einen Wertpapier (`:541`). Bestand und Ergebnis widersprechen sich dann. Änderung: Uhrzeit-Regel je Wertpapier und Tag, Ausschüttungen nicht mitzählen; hat ein Tag Kauf und Verkauf desselben Papiers bei schon vorhandenem Bestand und fehlen Uhrzeiten, danach fragen. Abnahme: Test mit obigen Zahlen, gesetzten Uhrzeiten und einer Ausschüttung eines anderen Papiers am selben Tag → Ergebnis 100 €.
 
 
 ---
-# Design neu benotet (blind), Lauf 1
+# Design neu benotet (blind), Lauf 2
 
 # Boerse (Belego) – Design-Blindprüfung
-Gesehen: alle 14 Bilder. `3-depot-oesterreich` ist bytegleich mit `3-depot`, belegt also nichts Eigenes.
+Geprüft: alle 12 vorhandenen Bilder, darunter Dunkel (Depot), Englisch (Depot), Polnisch (Erfassen), größte Schrift (Erträge, Bezahlseite). Nicht vorhanden, daher nicht bewertet: Auswertung, Wissen, Position im Detail, Ergebnis nach dem Erfassen, Erfassen auf Deutsch, leeres Depot, Bezahlseite in Normalgröße, Depot in größter Schrift. Bild 3-depot-oesterreich zeigt nur den nach unten gescrollten Zustand.
 
-| Note | Punkte | Bilddetail |
+| Note | Wert | Bilddetail |
 |---|---|---|
-| leicht/modern | 8 | `3-depot`: weißer Grund, dünne große Summe, ein einziger Farbbalken statt Kuchen. Abzug: `1-begruessung`, `8-bezahlseite` auf Grau #F2F2F7 wirken wie eine andere App |
-| menschlich statt KI | 7 | `6-wissen` rechnet mit der eigenen Abrechnung („630,50 € + 1,50 € = 632,00 €“), das ist erdacht, nicht erzeugt. Abzug: `1-begruessung` ist Baukasten (Symbol mit Verlauf, drei Häkchen) |
-| eigenständig | 7 | Markierte Zeile „Kurswert 2.960,50 €“ in `2-startplan` ist ein eigenes Bild, kommt danach aber nie wieder. Zahl + Balken + Liste ähnelt Handfest und Monatsrest |
-| Klarheit | 8 | `2c-leer`: ein Satz, ein Knopf „Abrechnung erfassen“. Abzug: `4-erfassen` hat drei Wege, der Hauptknopf klebt 330 pt unter den anderen |
-| Handwerk | 7 | `7-ich`: Titel links bei 20 pt, Inhalt bei 36 pt; „Freistellungs-/auftrag“ umbrochen. `3-depot-dunkel`: letzte zwei Balkenteile fast schwarz |
+| Leicht/modern | 8 | 3-depot: weißer Grund, dünne große Summe, Liste ohne Kästen. Der 57 pt hohe, dunkle Verteilungsbalken ist der schwerste Teil und wiederholt die Prozente der Liste. |
+| Menschlich statt KI | 8 | Die markierte Belegzeile „Kurswert 2.960,50 €“ ist eine echte Idee. 3-depot-oesterreich endet dagegen mit sechs Zeilen grauem Kleintext in einem Kasten. |
+| Eigenständig | 7 | Markierte Zeile ist eigen, kommt auf dem Depot aber nur als dünner Strich unter der Summe an. Runder Mittelknopf wie bei Kartenwert, Handfest, Pfotencheck. |
+| Klarheit | 8 | Summe, Verteilung und Knopf „Erfassen“ sofort verständlich. 5-ausschuettungen: „479,95 € netto“ und „479,95 € brutto“ wirken wie ein Doppel. |
+| Handwerk | 6 | 3c-depotwert: Zeilen in #B1B1B1 auf Weiß (Kontrast etwa 2,1:1), Beträge mal rechts, mal links unten, letzte Zeile „Position“ abgeschnitten. |
 
 ## Aufgaben nach Wirkung
-**Boerse-D1 Markenzeichen „Belegzeile“** (`3-depot`, `5-ausschuettungen`, `6-wissen`)
-- Stört: Die stärkste Idee, die markierte Zeile im Papier, endet nach dem Einstieg.
-- Lösung: Tipp auf jede Euro-Zahl öffnet von unten den Ausschnitt der echten Abrechnung (Höhe 220 pt, Grund #FFFFFF, Rand 1 pt #D5E0E4); genau diese Zeile liegt in der Marke (Füllung #DDEFF6, Rand 1,5 pt #02596D, Ecken 8 pt), übrige Zeilen auf 35 % Deckkraft. Darunter eine Zeile „Kauf vom 17.11.2026“. Im Depot trägt die Summe als Hinweis dieselbe Marke als 3 pt starken Strich #9CCBDA darunter. Von Hand Erfasstes: „Von Ihnen eingetragen“, nie ein nachgemachter Beleg.
-- Abnahme: Neues Bild `3b-belegzeile` zeigt Depotzahl und dieselbe Zahl markiert im Beleg.
-**Boerse-D2 Einstieg zeigt das Produkt** (`1-begruessung`, `1-fragebogen-land`)
-- Stört: Baukasten-Symbol mit Verlauf nach Weinrot (Farbe kommt sonst nicht vor), andere Schrift als im Rest, grauer Grund, halber Schirm leer.
-- Lösung: Grund #FFFFFF, Titel in der Schrift von „Depot“, 32 pt. Symbol und drei Häkchen entfallen; dafür das Papier aus `2-startplan` (Breite 350 pt, Höhe 300 pt) mit der Marke „Kurswert“, darunter ein Satz 17 pt „Foto rein, Belego erklärt jede Zeile.“ Länder als Zeilen 56 pt mit Trennlinie #E3EAED statt weißer Pillen.
-- Abnahme: Kein Weinrot, kein Grau, `1` und `2` nebeneinander sehen aus wie eine App.
-**Boerse-D3 Bezahlseite öffnen** (`8-bezahlseite`, `…-groesste-schrift`)
-- Stört: Fester Fuß füllt 260 von 670 pt und schneidet den Hinweis „Wenn du Mitteilungen erlaubst“ mitten durch; dort „du“, sonst überall „Sie“.
-- Lösung: Fest bleiben nur Knopf (56 pt) und eine Preiszeile 13 pt. Kleingedrucktes rollt mit; Wiederherstellen · Bedingungen · Datenschutz in eine Zeile. „erinnern wir Sie“. Grund #FFFFFF. Bei größter Schrift Unterzeile höchstens 28 pt, damit der Jahrespreis ohne Rollen sichtbar ist.
-- Abnahme: Fuß höchstens 130 pt, keine halbe Textzeile, kein „dich“.
-**Boerse-D4 Erfassen als eine Fläche** (`4-erfassen`)
-- Stört: Zwischen Zeile „Von Hand eingeben“ und Knopf liegt tote Fläche; kein Bild davon, was gesucht ist.
-- Lösung: Oben Papierfläche 350 × 260 pt (#F0F6F9, Ecken 20 pt), ganz antippbar, „Abrechnung hierher“ 20 pt; direkt darunter Hauptknopf 56 pt, dann die zwei Zeilen. „Noch 3 kostenlos“ 13 pt unter den Knopf.
-- Abnahme: Alle Wege in den oberen zwei Dritteln, Abstand zwischen ihnen höchstens 24 pt.
-**Boerse-D5 „Ich“ ausrichten** (`7-ich`, `7-ich-franzoesisch`)
-- Lösung: Alles auf linken Rand 20 pt; Hellgrau (etwa #9A9A9F) wird #5B6B73; die Beträge „1.000 €“ und „0 €“ einzeilig neben „Freistellungsauftrag“ (Symbole links entfallen, das gibt 40 pt Breite). „16 Belege“ und „16 Buchungen“: Buchungen weglassen.
-- Abnahme: Titel, Überschriften und Zeilen an einer Kante, kein getrenntes Wort auf Deutsch.
-**Boerse-D6 Balken im Dunkeln** (`3-depot-dunkel`): Teile 4 und 5 auf #7FA9B8 und #B9D3DC. Abnahme: alle fünf Teile und Punkte auf einen Blick unterscheidbar.
+### Boerse-D1 · 3c-depotwert.jpg · Rechenweg lesbar machen
+- Stört: Das Vertrauensblatt ist der schwächste Bildschirm: blassgrau, Beträge springen, Text unten angeschnitten.
+- Lösung: Blatt beim Öffnen auf Inhaltshöhe (mindestens 560 pt). Name 15 pt #10201F, einzeilig, bei Platzmangel in der Mitte gekürzt. Darunter „85 × 128,40 €“ 13 pt #50535C. Betrag immer rechtsbündig in fester Spalte, 15 pt, Ziffern gleich breit. Das Datum steht einmal oben statt fünfmal. Innerer Rahmen entfällt. 12 pt Luft vor der Summenzeile. Die Zeile „Stück × letzter bekannter Kurs“ ganz weglassen.
+- Abnahme: Alle fünf Beträge stehen exakt untereinander, nichts angeschnitten, Kontrast mindestens 4,5:1.
+### Boerse-D2 · 3-depot.jpg, 3c-depotwert.jpg · Markenzeichen „Textmarker-Zeile“
+- Stört: Das beste Motiv der App (markierte Zeile) lebt nur im Einstieg und im Blatt.
+- Lösung: Jede belegte Zahl trägt dieselbe Marke: Fläche #DCEEF3, Ecken 6 pt, Rand 1 pt #02596D, 6 pt Innenabstand; dunkel Fläche #12343C, Rand #5CC1D3. Auf dem Depot ersetzt sie den Strich unter der Summe. Antippen: Die Marke gleitet in 0,35 s als dieselbe Form an ihre Stelle im Beleg oder Rechenweg. Sonst nirgends markieren, höchstens eine Marke je Bildschirm.
+- Abnahme: 3-depot zeigt die Summe in genau der Marke, die auf 1-begruessung um „Kurswert“ liegt.
+### Boerse-D3 · 3-depot.jpg, 3-depot-dunkel.jpg · Balken leichter
+- Stört: 57 pt hoher Block, dazu fünf ähnliche Blaugrüntöne; die beiden hellsten Punkte sind kaum zu unterscheiden.
+- Lösung: Balken 16 pt hoch, Ecken 5 pt, Lücken 2 pt. Punkte in der Liste durch 3 × 32 pt hohe Striche in der Segmentfarbe ersetzen; hellster Ton nicht heller als #8DBECB. Gewonnene 41 pt gehen an den Abstand zwischen Summe und Verteilung (je 20 pt).
+- Abnahme: Die Summe ist das stärkste Element, jede Farbe ist ihrer Zeile auf den ersten Blick zuzuordnen.
+### Boerse-D4 · 1-begruessung.jpg, 2-startplan.jpg · Zweimal dasselbe Bild
+- Stört: Beide Seiten zeigen dieselbe Belegskizze mit grauen Balken; darunter je etwa 200 pt Leere; der Beleg selbst hat unten einen leeren Rest.
+- Lösung: Seite 1: Beleg mit vier echten Beispielzeilen (Stück 10, Kurs 296,05 €, Kurswert 2.960,50 € markiert, Gebühr 4,90 €), 15 pt, Höhe nach Inhalt, darunter der Satz „Kurswert = Stück × Kurs“. Seite 2 ganz ohne Skizze: drei kurze Zeilen „Fotografieren · Prüfen · Fertig“ in 20 pt. Steuerhinweis erst im Bereich „Ich“.
+- Abnahme: Kein Bild kommt doppelt vor, Seite 1 enthält lesbare Zeilen statt grauer Balken.
+### Boerse-D5 · 5-ausschuettungen.jpg, 10-ertraege-groesste-schrift.jpg · Kopf ordnen
+- Stört: Netto und Brutto gleich, Nebensatz bricht mit hängendem „·“ um; in größter Schrift füllt er vier Zeilen.
+- Lösung: Unter der Zahl nur „netto erhalten · 7 Gutschriften“ (13 pt #50535C). Brutto nur zeigen, wenn es abweicht. „Stand“ ans Listenende. In größter Schrift kein „·“, sondern eigene Zeilen. Julibalken trägt „365 €“ in 12 pt darüber.
+- Abnahme: Höchstens eine Nebenzeile normal, zwei in größter Schrift, kein Zeilenende mit „·“.
+### Boerse-D6 · 3-depot-oesterreich.jpg · Steuerkasten entlasten
+- Lösung: Kasten auflösen; zwei Zeilen mit Trennlinie #E3E9EC: „Einbehaltene KESt 0,00 €“ und „Gebühren, 12 Monate 16,20 €“, 17 pt. Erklärungen erst nach Antippen im Blatt aus D1.
+- Abnahme: Kein Absatz mit mehr als einer Zeile auf dem Depot.
+
+
+---
+

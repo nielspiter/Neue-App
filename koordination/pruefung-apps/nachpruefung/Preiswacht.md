@@ -1,64 +1,68 @@
 # Preiswacht (LimitBell): Nachprüfung
-**Lauf 1, 22.12.** · Zweig `claude/preisalarme-leitbild` @ f856523c2 · Pfade ab `Apps/Preiswacht/`. Nur Quelltext gelesen und nachgerechnet, nichts auf einem iPhone gesehen.
+**Lauf 2, 22.12.** · Zweig `claude/preisalarme-leitbild` @ e879eab2b · Pfade ab `Apps/Preiswacht/`. Nur Quelltext gelesen und nachgerechnet, nichts auf einem iPhone gesehen.
 
-Mac-Lauf 50931053200: grün, Commit 278d2a2e5 (Prüf-Zweig), 33 Tests. **Danach wurde noch Quelltext geändert:** `Sources/Views/WatchDetailView.swift:469` (drei Zahlen der Datumsachse). Der Endstand f856523c2 ist nicht gebaut (auch der Foto-Lauf 50973589634 enthält ihn nicht).
+Mac-Lauf 50987031086: grün, 41 Tests, 0 Fehler, Commit e4cd4f16f (Prüf-Zweig). Unterschied zum Endstand nur `scripts/aktive_apps.txt`; der Endstand ist damit gebaut.
 
-Ergebnis: 5 bestanden, 1 durchgefallen, 2 offen (Inhaber).
+Ergebnis: 6 bestanden, 1 durchgefallen; P2 und P3 bleiben offen (Inhaber). **Funktion: NICHT BESTANDEN** (N3/M1).
 
 | ID | Ergebnis | Beleg |
 |---|---|---|
-| P1 Alarm | bestanden | Preis eintragen `Sources/Views/WatchDetailView.swift:496-503` → `Sources/WatchService.swift:178-194` → Zustellung mit `trigger: nil` `:19-28`; `notifiedPrice` erst nach Annahme `:193`; Anzeige bei offener App `:41-48`. Schwäche: Die Tests nutzen `FakeCenter`; wäre `SystemAlertCenter` (`:16-38`) kaputt, blieben sie grün. Simulator-Abnahme „binnen 5 s“ liegt nicht vor |
-| P2 echte Shops | offen (Inhaber) | keine einzige echte Shop-Seite in `Tests/`; Hinweis in der App ehrlich, `STORE.md:11` nicht (siehe N4) |
-| P3 KI-Dienst | offen (Inhaber) | Guthaben; kein neuer Probelauf belegt |
-| P4 Ausführung, Lieferbarkeit | **durchgefallen** | Einzeln gelistete Ausführungen und „ausverkauft“ stimmen (`Sources/PriceFetcher.swift:207-239`, `WatchService.swift:130,148`). Nennt die Seite aber nur `lowPrice`/`highPrice`, liest der Parser den Ab-Preis und setzt `isFrom` (`PriceFetcher.swift:153-156`); `WatchService.apply` (`:132-148`) wertet das nicht aus. Beispiel 79–129 €, Wunsch 100 €: Alarm „erreicht“ bei 79 €. Nur beim Anlegen über Link gibt es einen Hinweis (`Views/AddWatchView.swift:322`), bei geteilten Links und weiteren Shops nicht. Kein Test berührt `isFromPrice` |
-| P5 Hintergrund | bestanden | älteste zuerst, 3 gleichzeitig, Speichern je Seite `WatchService.swift:76-112`; 8 s `PriceFetcher.swift:311-316`; Abbruch `:329`, `WatchService.swift:126`. Tests prüfen Reihenfolge, Höchstzahl, Speicherzahl, Abbruch echt. Lücke „ohne Netz“ siehe N2 |
-| P6 Fristen | bestanden | speichern `Views/WatchDetailView.swift:559-563`, `Views/BoughtView.swift:211-213`; löschen/erledigt `BoughtView.swift:32-33,52-55`; Alles löschen `Views/ProfileView.swift:114`; Planung `WatchService.swift:197-208`. Test prüft Planung in 12 Tagen und 0 nach Löschen |
-| P7 mehrere Shops, Teilen | bestanden | `Sources/Models.swift:101-140`, `WatchService.swift:154-174,216-235`, `Share/ShareViewController.swift:26-49`, `Shared/ShareInbox.swift`. Erweiterung selbst ungetestet; App-Gruppe muss bei Apple angelegt sein. Fremdwährung siehe N3 |
-| P8 Bezahlseite | bestanden | `Sources/Recipe.swift:67-80` = Verhalten: 3 Wachen `Models.swift:162`, 5 Fotos, Hintergrund nur mit Plus `Sources/PreiswachtApp.swift:52`, Nachkauf-Wache frei |
+| P2, P3 | offen (Inhaber) | unverändert |
+| P4 Ausführung | bestanden | siehe N1 |
+| N1 „ab“-Preis | bestanden | `Sources/WatchService.swift` `apply`: kein Messpunkt, kein Alarm; `settle` schließt „from“ aus; beim Anlegen über Link wird er nicht übernommen; Hinweis mit Weg zu „Von Hand“ in der Shop-Zeile. Test 79–129 € bei Wunsch 100 € wäre beim alten Stand rot. Anzeige danach siehe M2 |
+| N2 ohne Netz | bestanden | `lastCheck` bleibt bei Netzfehler stehen, `refreshAll` sperrt den Doppellauf; beide Tests echt |
+| N3 Währungen | **durchgefallen** | Der Test (Euro-Wache mit CHF-Shop) stimmt. Die Änderung schaltet aber Alarme außerhalb des Euro ab: „Kauf eintragen“ (`Views/BoughtView.swift:187`) legt immer eine Euro-Wache an, weil keine Währung übergeben wird. Früher übernahm die Prüfung die Währung der Seite (alter Stand `WatchService.swift:139`), jetzt nur noch, solange kein Preis da ist. Ein polnischer Kauf für 399 zł mit Shop-Link zeigt „399 €“, der Shop heißt „andere Währung, nicht verglichen“, und die Nachkauf-Wache meldet nie. Einzelheiten M1 |
+| N4 Texte | bestanden | `STORE.md` und `intro.3`: „Shops, die ihren Preis lesbar mitliefern“, „bei der nächsten Prüfung“; Zusagen-Tabelle vorhanden |
+| N5 Nachkommastellen | bestanden | `Sources/PriceFetcher.swift` `machineNumber` für Shop-Daten und Meta-Angaben; „1299.000“ → 1.299, „49.990“ → 49,99, Eingabe „1.299“ bleibt 1.299 |
+| N6 Frist, Bau | bestanden | `Sources/Models.swift` `alert` vergleicht Kalendertage; Test 9 Uhr/20 Uhr; Endstand gebaut |
 
-Nachgerechnet (Python): „1.299,00“, „1,299.00“, „19.99“ richtig; Vorschlag 84,99 → 76, 200 → 180, 22,22 → 19,90 richtig. Falsch: „1299.000“ → 1.299.000 und „49.990“ → 49.990 (N5).
-Sprachen: `check_strings.py` ohne Fehler, 8 Sprachen vollständig.
+Umbau: Goldlinie schreibt den Wunschpreis und setzt den gemeldeten Preis zurück (`WatchDetailView.swift` `setTarget`), Ziehen und Tippen führen zum selben Wert.
 
 ## Neue Aufgaben
-- **Preiswacht-N1** (zu P4) Falscher Alarm bei „ab“-Preisen. Änderung: in `WatchService.apply` bei `found.isFromPrice` keinen Messpunkt schreiben und nicht melden, stattdessen eigener Stand „ab“-Preis (`link.error = "from"`) mit Text und Weg zu „Von Hand“; `settle` diesen Stand wie `variants` ausschließen. Abnahme: Test mit AggregateOffer 79–129 €, Wunschpreis 100 €: 0 Mitteilungen, 0 neue Messpunkte, Hinweis in der Shop-Zeile.
-- **Preiswacht-N2** Ohne Netz geöffnet = eine Stunde blind. `apply` setzt `watch.lastCheck` auch bei `.network` (`WatchService.swift:142-144`), `isDue` sperrt dann 3.600 s (`Models.swift:301-304`). Änderung: bei Netzfehler `lastCheck` unverändert lassen, `checkedAt` und Fehler nur am Link. Dazu `RootView.refresh` gegen doppeltes Laufen sperren (Start löst `:42` und voraussichtlich `:44` aus). Abnahme: Test: Netzfehler, danach sofort `checkAll` ohne `force` mit Netz → 1 Preis gelesen; zwei gleichzeitige `refresh` → jede Seite einmal geladen, eine Mitteilung.
-- **Preiswacht-N3** Shops in verschiedenen Währungen werden als gleiche Zahl verglichen. `ShopLink` hat keine Währung, `apply` überschreibt `watch.currency` mit der zuletzt gelesenen (`WatchService.swift:139`), `rankedLinks` sortiert nur die Zahl. Beispiel: 100 CHF gegen 101 € sortiert falsch, die Anzeige wechselt je nach Ladereihenfolge. Änderung: Währung je `ShopLink`; abweichende Währung anzeigen, aber nicht für „günstigster“, Treppe und Alarm verwenden. Abnahme: Test € + CHF: Alarm nur aus der Währung der Wache, `watch.currency` bleibt.
-- **Preiswacht-N4** Text verspricht zu viel: `STORE.md:11` „bewacht jeden Preis, den Sie finden – im Laden, in jedem Online-Shop“. Ladenpreise werden nie geprüft, viele Shops lassen es nicht zu; gratis meldet die App nur nach dem Öffnen, `intro.3` sagt „meldet sich, sobald er erreicht ist“. Änderung: in 8 Sprachen „in Online-Shops, die ihren Preis lesbar mitliefern; Ladenpreise mit neuem Foto“ und „bei der nächsten Prüfung“. Abnahme: kein „jeder Online-Shop“/„jeden Preis“ mehr; jede Zusage mit Datei:Zeile.
-- **Preiswacht-N5** Preis mit drei Nachkommastellen in Shop-Daten wird vertausendfacht (`PriceFetcher.swift:291-293`, für Shop-Daten gerufen in `amount` `:109-113` und bei den Meta-Angaben `:46-57`). Änderung: für maschinenlesbare Preise eigener Leser: nur Punkt vorhanden = immer Dezimalpunkt; `number` nur für Eingaben. Abnahme: Test „1299.000“ → 1.299, „49.990“ → 49,99; Eingabe „1.299“ bleibt 1.299.
-- **Preiswacht-N6** Letzter Fristtag fällt aus, und Endstand ungebaut. `deadline` trägt die Uhrzeit des Kaufs (`BoughtView.swift:206`, `WatchDetailView.swift:551`), `alert` vergleicht `now > deadline` (`Models.swift:267`), die Karte zeigt aber den ganzen Tag „0 Tage“. Änderung: auf das Tagesende vergleichen (`daysLeft < 0`); danach Mac-Lauf des Endstands. Abnahme: Test Frist heute 9 Uhr, jetzt 20 Uhr → Meldung; grüner Lauf zum letzten Commit.
+- **Preiswacht-M1** (zu N3, schwer) Falsche Währung ohne Ausweg, still ohne Alarm. Drei Wege: (a) „Kauf eintragen“ ist immer Euro (siehe N3); (b) geteilter Link mit „ab“-Preis: Die Währung der Seite wird verworfen (`WatchService.apply`, Fall `isFromPrice`), der danach von Hand eingetragene Preis steht in Euro; (c) Handeingabe mit Link: Die Währung kommt vom iPhone, bei Schweizer iPhone und Euro-Shop wird nie verglichen. Die Währung ist nirgends wählbar. Betrifft Polen, Schweiz, Großbritannien. Änderung: Währung im Preisfeld sichtbar und wählbar (auch später); bei „Kauf eintragen“ Währung des iPhones; solange nur Handpreise da sind und genau eine Shop-Währung gelesen wurde, diese vorschlagen; Währung auch beim „ab“-Preis merken. Abnahme: Test: Kauf 399 PLN mit Link, Seite 349 PLN → 1 Mitteilung, Anzeige in zł; geteilter Link „ab“ in PLN, Preis von Hand → zł.
+- **Preiswacht-M2** Liste fordert weiter „Bitte Ihren Preis eintragen“, obwohl er eingetragen ist. `WatchListView.swift` `status` prüft `lastError == "from"` vor dem Abstand; bei Seiten mit „ab“-Preis steht der Fehler nach jeder Prüfung wieder da, „noch X € bis Y €“ erscheint nie. Änderung: Hinweis nur, solange kein eigener Preis vorhanden ist. Abnahme: Test: Wache mit Handpreis 120 €, Ziel 100 €, Seite „ab“ → Zeile nennt 20 € Abstand.
+- **Preiswacht-M3** „Alle Daten löschen“ verspricht auch „Einstellungen“; Sprache, Aussehen und Alarm-Schalter bleiben (`Views/ProfileView.swift` `deleteAll`). Änderung und Abnahme wie Startbahn-M3.
 
 
 ---
-# Design neu benotet (blind), Lauf 1
+# Design neu benotet (blind), Lauf 2
 
-# Preiswacht – Design-Blindprüfung
-Gesehen: alle 10 Bilder. (`4-detail` und `6-ich` sind laut Dateizeit 3 Minuten älter als die übrigen.)
+# Preiswacht (LimitBell) – Design-Blindprüfung
+Geprüft: alle 19 Bilder, einschließlich Dunkel (Wache, Detail), Englisch (Wache), Polnisch (Detail, Gekauft), größter Schrift (Wache, Detail, Gekauft, Bezahlseite).
 
-| Note | Punkte | Bilddetail |
+| Note | Wert | Bilddetail |
 |---|---|---|
-| leicht/modern | 8 | `2-wache`: weiß, fast ohne Kästen, 284,00 € groß und dünn. Abzug: `6-ich` ist grauer Kartenstapel |
-| menschlich statt KI | 8 | Preistreppe, die auf die goldene Wunschlinie sinkt, ist eine echte Idee. Abzug: `1-willkommen` Baukasten mit Symbol und drei Häkchen |
-| eigenständig | 8 | Treppe + Gold zieht sich durch Hauptzahl, kleine Zeilen und `4-detail`; im Vergleich hat nur Notenpult eine Treppe, ohne Ziellinie. Es fehlt der Moment, in dem man sie anfasst |
-| Klarheit | 6 | `2-wache`: Stehleuchte kostet 72,00 €, darunter „noch 1,90 € bis 75,00 €“. 72 liegt schon unter 75, die Aussage widerspricht sich |
-| Handwerk | 6 | `4-detail`: Achse endet mit „16.…“; kleinste Schrift etwa 11 pt; `2-wache`: vierte Zeile von der Leiste zerschnitten; `5-gekauft` zur Hälfte leer |
+| Leicht/modern | 9 | 2-wache: Weiß, eine große dünne Zahl, keine einzige Karte, nur Haarlinien. |
+| Menschlich statt KI | 8 | Preistreppe über gelber Wunschlinie ist eine klare Handschrift. 2c-leer fällt mit „01 02 03“ und drei Textabsätzen in das übliche Muster zurück. |
+| Eigenständig | 8 | Treppe zieht sich durch Begrüßung, Wache, Detail und Bezahlseite. Leiste mit Turm eigen; das Türkis liegt nah an Boerse (#027A83 gegen #02596D). |
+| Klarheit | 8 | „noch 1,90 € bis 75,00 €“ sagt alles. Dass die gelbe Pille verschiebbar ist (4b-ziehen), sieht man nicht; „Watch“ auf Englisch liest sich als Armbanduhr. |
+| Handwerk | 7 | 4-detail: rund 60 pt Leere zwischen gelber Linie und Datum; „76,90 €“ sitzt 4–5 pt weiter rechts als „Stehleuchte“; in 2-wache liegt der Kopfhörer-Punkt auf der Ziellinie, obwohl 5 € fehlen. |
 
 ## Aufgaben nach Wirkung
-**Preiswacht-D1 Zahlen, die aufgehen** (`2-wache`, `8`, `9`, `6-ich`)
-- Stört: 72,00 € gegen Ziel 75,00 € mit „noch 1,90 €“ (vermutlich fehlt der Versand); außerdem heißt der Kopfhörer mit 5,00 € Abstand „Am nächsten am Ziel“, obwohl die Leuchte nur 1,90 € entfernt ist.
-- Lösung: Große Zahl ist immer der Preis, der mit dem Ziel verglichen wird, also samt Versand („76,90 €“, darunter 13 pt „mit 4,90 € Versand“, falls das der Grund ist). Reihenfolge und Überschrift nach demselben Abstand. Ist das Ziel erreicht: „Ziel erreicht“ in #007B83 statt „noch“.
-- Abnahme: Für jede Zeile gilt Preis minus Ziel = gezeigter Abstand; oben steht der kleinste Abstand.
-**Preiswacht-D2 Markenzeichen „Goldlinie ziehen“** (`4-detail`, `3-hinzufuegen`)
-- Stört: Der Wunschpreis wird mit Minus/Plus in einer eigenen Zeile gestellt, obwohl die Linie darüber genau das ist.
-- Lösung: Goldlinie 3 pt #F0BE00 mit Griff rechts (Pille 88 × 36 pt, Preis 17 pt, Trefferfläche 44 pt). Hoch- und Runterziehen ändert den Preis in 1-€-Schritten mit Tastgefühl; die Fläche zwischen Treppe und Linie füllt sich #FFF6D1, dazu live „noch 5,00 €“. Minus/Plus und das Etikett „Wunschpreis“ entfallen; Tipp auf die Pille öffnet die Zifferneingabe, Vorlesehilfe kann stufenweise ändern. Fällt der Preis darunter, läuft die Treppe einmal durch die Linie.
-- Abnahme: Griff an der Linie sichtbar, keine Stellknöpfe, neues Bild `4b-ziehen` mit verschobener Linie.
-**Preiswacht-D3 Diagramm sauber** (`4-detail`)
-- Lösung: Nur zwei Datumsangaben, links „16. Nov.“ und rechts „Heute“, 13 pt; Preisachse nur höchster und jetziger Preis, die 250er-Linie entfällt. „1 M / 3 M / Alles“: gewählter Wert mit Strich 2 pt wie in `3-hinzufuegen`. Block Tiefster/Durchschnitt/Höchster kürzen auf „Tiefster Preis bisher“ 15 pt.
-- Abnahme: Keine Auslassungspunkte, Shops beginnen über y = 560 pt.
-**Preiswacht-D4 Gekauft mit Treppe** (`5-gekauft`)
-- Stört: Einziger Schirm ohne Markenzeichen; der Gewinn (30 €) steht nirgends.
-- Lösung: Ohne Rahmenkasten. „30,00 € zurückholen“ 34 pt, darunter „Akku-Staubsauger · jetzt 369 €, bezahlt 399 €“ 15 pt, Treppe 120 pt hoch mit Punkt „gekauft“, „Noch 8 Tage“ 15 pt #8A5A00. Knopf 56 pt. „Kauf hinzufügen“ nur als Textknopf.
-- Abnahme: 30,00 € ist die größte Zahl, nur eine gefüllte Fläche.
-**Preiswacht-D5 Einstieg** (`1-willkommen`)
-- Lösung: Etikett-Symbol und Häkchen weg; dafür die Treppe über volle Breite, 220 pt hoch, die sich einmal bis zur Goldlinie zeichnet. Titel in der Schrift von „Wache“, 34 pt; ein Satz 17 pt #4B5B66 „Foto oder Link rein. Wir melden uns, wenn Ihr Preis da ist.“
-- Abnahme: Treppe und Goldlinie sind schon auf Bild 1 zu sehen.
-**Preiswacht-D6 Bezahlseite und Ich** (`7`, `6`, `…-groesste-schrift`): Fuß höchstens 130 pt (heute 280), Kleingedrucktes rollt mit; „erinnern wir Sie“ statt „dich“; Symbol flach #007B83 ohne Verlauf und Leuchten. `6-ich` auf #FFFFFF mit Trennlinien statt Karten; Funkel-Symbol weg. Abnahme: kein „du“, kein Grau, keine Karte.
+### Preiswacht-D1 · 4-detail.jpg, 4b-ziehen.jpg, 3b-von-hand.jpg · Wunschpreis greifbar
+- Stört: Die Pille sieht wie ein Etikett aus, nichts verrät das Ziehen; darunter ein Loch bis zur Datumszeile.
+- Lösung: Pille 44 pt hoch, rechts darin zwei kleine Pfeile auf und ab (10 pt, #10203A), beim ersten Öffnen einmal 8 pt auf und ab wippen. Diagramm 200 pt hoch statt etwa 100; Datumszeile 8 pt unter die tiefste Linie. Beim Ziehen zeigt eine gestrichelte Linie #C9CED6 den alten Wert. In größter Schrift Pillentext mindestens 20 pt.
+- Abnahme: Pfeile in der Pille sichtbar, Abstand Linie zu „16. Nov.“ höchstens 12 pt außerhalb des Ziehens.
+### Preiswacht-D2 · 2-wache.jpg und Mitteilung · Markenzeichen: Treffer-Moment
+- Stört: Die Treppe steigt nur ab. Der Moment, für den man die App lädt (Wunschpreis erreicht), kommt in keinem Bild vor.
+- Lösung: Bei Treffer fällt die letzte Stufe in 0,6 s auf die gelbe Linie, diese wird von 2 auf 6 pt stark (#EFBE00) und schwingt einmal wie eine angeschlagene Glocke (3 pt Ausschlag, 0,5 s, ein Tippgefühl). Darüber „75,00 € erreicht“ in 34 pt, Hauptknopf „Zum Shop“ (#027A83). Das getroffene Produkt steht oben. Bei „Bewegung reduzieren“ nur die dicke Linie.
+- Abnahme: Neues Bild „wache-treffer“ zeigt die Treppe auf der dicken gelben Linie, eine Überschrift, einen Knopf.
+### Preiswacht-D3 · 2-wache.jpg, 9-wache-en.jpg · Kleine Treppen ehrlich zeichnen
+- Stört: Beim Kopfhörer berührt der Punkt die gelbe Linie, obwohl noch 5,00 € fehlen; das wirkt wie „erreicht“. „€5.00 to go to €279.00“ ist holprig.
+- Lösung: Vor Erreichen immer mindestens 5 pt Abstand zwischen Punkt und Linie; Punkt 5 pt statt 7 pt. Text rechts: „noch 5,00 €“ in 15 pt, Zielpreis nur im Detail; Englisch „€5.00 to go“. Bereichsname Englisch „Prices“ statt „Watch“.
+- Abnahme: Zwischen jedem Punkt und der Linie ist Weiß sichtbar, jede rechte Nebenzeile hat höchstens drei Wörter.
+### Preiswacht-D4 · 2c-leer.jpg · Leerer Anfang
+- Stört: Sieben Zeilen Anleitung, darunter 270 pt nichts.
+- Lösung: Nummern und Absätze weg. Leere Treppe als gestrichelte Linie #C9CED6 über durchgezogener gelber Linie, 160 pt hoch, randlos wie in 1-willkommen. Darunter „Was soll billiger werden?“ 28 pt, Knopf „Preisschild fotografieren“, Textknopf „Link einfügen“. Den Teilen-Weg aus Safari erst nach dem ersten Eintrag erklären.
+- Abnahme: Höchstens 15 Wörter außer Titel und Leiste, Knopf im unteren Drittel.
+### Preiswacht-D5 · 10-gekauft-, 10-wache-, 10-detail-groesste-schrift.jpg · Knopf in Sicht
+- Stört: „Erstattung anfragen“ wird von der Leiste halb verdeckt; Kernaussage „noch 1,90 €“ in der Wache ebenso.
+- Lösung: In Bedienungshilfen-Größen: Gekauft: Betrag, „Noch 8 Tage“, Knopf, danach Einzelheiten und Linie. Wache: Versandzeile nach unten, „noch 1,90 €“ direkt unter den Preis, dann Treppe. Titel höchstens 40 pt.
+- Abnahme: Knopf und „noch 1,90 €“ sind ohne Scrollen vollständig sichtbar.
+### Preiswacht-D6 · 2-wache, 4-detail, 5-gekauft, 6-ich · Feinschliff
+- Lösung: Große Zahlen um ihren linken Leerraum (4–5 pt) nach links rücken. In „Ich“ die Überschrift „Noch 1,90 € bis zur ersten Ersparnis“ durch „Preise auf Wache: 4“ (echte Anzahl) ersetzen (28 pt). In „Gekauft“ bei nur einem Kauf die Linie 160 pt statt 65 pt hoch, „399 €“ und „369 €“ daran.
+- Abnahme: Die „7“ steht bündig unter dem „S“ von „Stehleuchte“; die Fläche unter „Kauf hinzufügen“ ist kleiner als 170 pt.
+
+
+---
+
