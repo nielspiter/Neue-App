@@ -55,8 +55,10 @@ enum DemoLibrary {
         ]
         r.expired = expired.enumerated().map { i, e in
             let captured = Calendar.current.date(byAdding: .day, value: -2, to: e.3) ?? e.3
+            // Abholcodes: Im Bild steht das Datum, dazu kommen 7 Tage Puffer.
+            let read = e.2 == .parcelCode ? Calendar.current.date(byAdding: .day, value: -7, to: e.3) : e.3
             return ExpiredShot(item: shot("demo-exp-\(i)", e.6, captured, head: e.0), kind: e.2, expiresOn: e.3,
-                               dateFromText: e.4, confidence: e.5, headline: e.1)
+                               dateFromText: e.4, confidence: e.5, headline: e.1, readDate: e.4 ? read : nil)
         }
 
         // 41 Serien, zusammen ca. 1,48 GB, die erste ist „Seeufer, 12. Okt.“ mit 7 Bildern.
@@ -103,6 +105,11 @@ enum DemoLibrary {
         r.oldScreenshots = (0..<212).map { i in
             shot("demo-old-\(i)", 1_700 + Int64(i % 5), date(year - 2, 1 + (i % 12), 1 + (i % 28)), head: oldHeads[i % oldHeads.count])
         }
+        // Bildschirmfoto „ungelesen“: Ein Teil ist noch nicht gelesen.
+        if UserDefaults.standard.bool(forKey: "shotUnread") {
+            r.unread = Set(r.oldScreenshots.enumerated().filter { $0.offset % 3 == 1 }.map(\.element.id))
+            r.items = r.oldScreenshots
+        }
 
         // Große Videos (9, zusammen 6,5 GB) – die wählt man selbst.
         let vids: [(String, Int64, Double, Int, Date, Bool, String)] = [
@@ -118,7 +125,8 @@ enum DemoLibrary {
         ]
         r.videos = vids.map { v in
             LibItem(id: "demo-\(v.0)", bytes: v.1 * mb, date: v.4, isVideo: true, duration: v.2, pixelWidth: v.3 * 16 / 9,
-                    pixelHeight: v.3, isScreenRecording: v.5, demo: DemoLook(head: "", tone: 0.3, label: v.6, palette: palette(for: "demo-\(v.0)-x")))
+                    pixelHeight: v.3, isScreenRecording: v.5,
+                    demo: DemoLook(head: v.5 ? "SPIEL" : "", tone: 0.3, label: v.6, palette: Self.motif[v.0] ?? 0))
         }
 
         // Durchgang: 112 Bilder im Monat, Bordkarte und Code zuerst.
@@ -130,12 +138,17 @@ enum DemoLibrary {
             month.append(photo("demo-month-\(i)", Int64(2_200_000 + (i % 7) * 400_000), passStart.addingTimeInterval(Double(110 - i) * step),
                                tone: 0.3 + Double(i % 5) * 0.1))
         }
-        r.items = month
+        r.items += month
         r.scannedCount = 8_412
         r.scannedBytes = 38_000_000_000
+        r.scannedIsEstimate = true
         r.scannedAt = now
         return r
     }
+
+    /// Welches Beispielfoto zu welchem Beispielvideo passt (Nummer in `DemoThumb.photos`).
+    private static let motif = ["vid-oma": 5, "vid-hochzeit": 0, "vid-kita": 4, "vid-konzert": 3, "vid-grado": 6, "vid-schulweg": 1,
+                                "vid-garten": 6, "vid-rad": 2]
 
     /// Bilanz-Beispiel: 6,1 GB seit September.
     static func ledger(now: Date = .now) -> Ledger {
@@ -152,7 +165,7 @@ enum DemoLibrary {
     }
 
     /// Beispiel-Löschung für das Bildschirmfoto der Bilanz (`-shotBalance YES`).
-    static var deletion: DeletionResult {
+    static func deletion(remaining: ByteSum) -> DeletionResult {
         DeletionResult(bytes: 1_908_000_000, count: 132, area: nil, date: .now, lines: [
             DeletionLine(title: T("balance.line.count", AreaKind.series.title, 118), bytes: 980_000_000),
             DeletionLine(title: T("balance.line.count", T("balance.line.videos"), 2), bytes: 890_000_000),
@@ -160,6 +173,6 @@ enum DemoLibrary {
             DeletionLine(title: T("demo.boarding"), bytes: 4_200_000),
             DeletionLine(title: T("demo.parcel"), bytes: 3_100_000),
             DeletionLine(title: T("balance.line.count", AreaKind.expired.title, 9), bytes: 25_600_000),
-        ], remaining: 2_470_000_000)
+        ], remaining: remaining)
     }
 }

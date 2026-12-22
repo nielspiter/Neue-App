@@ -7,30 +7,33 @@ enum AppRecipe {
     static let appID = "lichtung"
 
     /// Kern-Gestaltung „premium“ mit Azur #1677F2 als einziger Akzentfarbe (Grundstil „Saldo Karten“, DESIGN_STANDARD).
-    static let theme = Theme.premium(
-        accent: Color(hex: 0x1677F2),
-        onAccent: .white,
-        scanSymbol: "rectangle.stack",
-        layout: LayoutVariants(
-            shell: .dock,
-            onboardingProgress: .counter,
-            onboardingOptions: .rows,
-            onboardingCentered: false,
-            entry: .planThenMain,
-            paywall: .calm,
-            discovery: .calm,
-            captureFrame: .none,
-            roadmap: .timeline,
-            consent: .rows,
-            privacyLine: .belowTitle,
-            profile: .list
-        )
+    static let theme: Theme = {
+        var theme = Theme.premium(accent: Color(hex: 0x1677F2), onAccent: .white, scanSymbol: "hand.draw", layout: layout)
+        // Pillen wie in der ganzen App, auch auf den Seiten des Kerns (Fragebogen, Bezahlseite).
+        theme.buttonShape = .capsule
+        return theme
+    }()
+
+    private static let layout = LayoutVariants(
+        shell: .dock,
+        onboardingProgress: .counter,
+        onboardingOptions: .rows,
+        onboardingCentered: false,
+        entry: .planThenMain,
+        paywall: .calm,
+        discovery: .calm,
+        captureFrame: .none,
+        roadmap: .timeline,
+        consent: .rows,
+        privacyLine: .belowTitle,
+        profile: .list
     )
 
     /// Bilderkennung von Apple auf dem iPhone (nicht übers Internet). Wird im Profil beim Datenschutz genannt.
     static let onDevice = AIService(name: "Apple", privacy: URL(string: "https://www.apple.com/legal/privacy/")!)
 
-    static let config = AppConfig(
+    /// Wird bei jedem Sprachwechsel neu gebildet, damit auch die Kern-Texte sofort mitwechseln.
+    static var config: AppConfig { AppConfig(
         id: appID,
         displayName: "FotoSaldo",
         theme: theme,
@@ -53,20 +56,40 @@ enum AppRecipe {
         showsMedicalDisclaimer: false,
         proxy: ProxyConfig(baseURL: nil, sharedSecret: ""),
         aiService: onDevice,
-        texts: [
+        texts: texts
+    ) }
+
+    /// Kern-Texte in der App-Sprache, darüber die eigenen Wortlaute. Der Kern sagt „Premium“, die App „FotoSaldo Voll“: hier einheitlich.
+    static var texts: [String: String] {
+        let full = T("paywall.headline")
+        var result = CoreStrings.table(LichtLanguage.current).mapValues { $0.replacingOccurrences(of: "Premium", with: full) }
+        let own = [
             "settings.privacy.title": T("kern.privacy.title"),
             "settings.privacy.body": T("kern.privacy.body"),
             "settings.consent.none": T("kern.consent.none"),
             "settings.noFree": T("kern.noFree"),
             "settings.demoMode": T("kern.demoMode"),
             "settings.delete.message": T("kern.delete.message"),
+            // Die Sprache wählt man oben in „Ich“; dieser Verweis öffnet die iOS-Seite der App (Fotozugriff, Mitteilungen).
+            "settings.language": T("kern.settings.ios"),
             "paywall.calm.free": T("kern.paywall.free"),
             // Kurze Verweise, damit alle drei unter dem Kaufknopf in eine Zeile passen (Lichtung-D6).
             "paywall.restore": T("kern.paywall.restore"),
             "paywall.terms": T("kern.paywall.terms"),
-            "paywall.privacy": T("kern.paywall.privacy")
+            "paywall.privacy": T("kern.paywall.privacy"),
+            // Hier gehören keine „Auswertungen“ zum Abo: Durchsehen ist gratis, nur Löschen über 150 im Monat kostet.
+            "onboarding.price.nofree": T("kern.price"),
+            "onboarding.price.nofree.trial": T("kern.price.trial"),
+            "onboarding.price.nofree.unknown": T("kern.price.unknown")
         ]
-    )
+        result.merge(own) { _, new in new }
+        if CoreStrings.isMixed {
+            // Der Kern setzt den Abbuchungstag in der iPhone-Sprache ein; darum hier ohne Datum, aber mit derselben Aussage.
+            result["paywall.calm.charge"] = T("kern.paywall.charge")
+            result["paywall.fine.trialDate"] = T("kern.paywall.fine")
+        }
+        return result
+    }
 
     static var paywall: PaywallContent {
         PaywallContent(
@@ -75,10 +98,10 @@ enum AppRecipe {
             benefits: [
                 PaywallBenefit(systemImage: "trash", text: T("paywall.b.delete"), freeValue: T("paywall.b.delete.free"), premiumValue: "∞"),
                 PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.reasons"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "rectangle.stack", text: T("paywall.b.pass"), freeValue: "✓", premiumValue: "✓"),
+                PaywallBenefit(systemImage: "hand.draw", text: T("paywall.b.pass"), freeValue: "✓", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "chart.bar", text: T("paywall.b.balance"), freeValue: "✓", premiumValue: "✓")
             ],
-            symbol: "rectangle.stack",
+            symbol: "chart.bar",
             freeNote: T("paywall.free")
         )
     }
@@ -87,7 +110,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "rectangle.stack", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .info(systemImage: "chart.bar", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),

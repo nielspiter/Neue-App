@@ -33,6 +33,14 @@ enum Fmt {
     }
 
     static func bytes(_ b: Int64) -> String { ByteFormat.string(b) }
+
+    /// Größe zum Anzeigen: gemessen ohne, geschätzt immer mit „ca.“.
+    static func size(_ sum: ByteSum) -> String { sum.isEstimate ? T("size.approx", bytes(sum.bytes)) : bytes(sum.bytes) }
+    static func size(_ items: [LibItem]) -> String { size(ByteSum(items)) }
+    static func size(_ item: LibItem) -> String { size(ByteSum(bytes: item.bytes, isEstimate: item.isEstimate)) }
+
+    /// "9:40", an anderen Tagen "14.12., 10:02"
+    static func stamp(_ date: Date) -> String { Calendar.current.isDateInToday(date) ? time(date) : dayTime(date) }
 }
 
 extension ScreenshotKind {
@@ -66,7 +74,8 @@ extension AreaKind {
 extension ExpiredShot {
     /// Grund in einem Satz: „Flug am 3.11. – vorbei“.
     var reasonText: String {
-        let day = Fmt.dayMonth(expiresOn)
+        // Nur das Datum zeigen, das im Bild steht, nie eines mit zugerechneten Tagen.
+        let day = Fmt.dayMonth(readDate ?? expiresOn)
         if !dateFromText && kind != .oneTimeCode { return T("why.estimated", kind.title) }
         if dateFromText && !isSure { return T("why.unsure", day) }
         switch kind {
@@ -81,6 +90,12 @@ extension ExpiredShot {
     }
 
     var displayTitle: String { headline.isEmpty ? kind.title : headline }
+
+    /// Woher die Einschätzung kommt: gelesenes Datum, unsicher gelesenes Datum oder gar kein Datum.
+    var sourceText: String {
+        let key = isSure ? "expired.source.text" : (dateFromText ? "expired.source.guess" : "expired.source.none")
+        return T(key, Fmt.size(item))
+    }
 }
 
 /// Seitenkopf: kleine Zeile in Versalien und große Überschrift.
@@ -107,11 +122,11 @@ struct ScanningCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("scan.running")).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-            LengthBar(fraction: store.progress, color: LStyle.fg, height: 6)
+            LengthBar(fraction: store.progress, color: LStyle.ac, height: 6)
             Text(T("scan.running.detail")).textRole(.note).foregroundStyle(LStyle.mute)
         }
-        .padding(16)
-        .lEdge()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .lCard()
     }
 }
 
@@ -132,7 +147,6 @@ struct LichtSheets: ViewModifier {
                 LimitSheet()
                     .environment(store)
                     .environment(core)
-                    .presentationDetents([.medium, .large])
             }
             .alert(T("delete.failed.title"), isPresented: Binding(get: { active && store.deleteFailed }, set: { store.deleteFailed = $0 })) {
                 Button(T("action.ok"), role: .cancel) {}
@@ -144,11 +158,36 @@ struct LichtSheets: ViewModifier {
             } message: {
                 Text(T("delete.changed.body"))
             }
+            .alert(T("wipe.title"), isPresented: Binding(get: { active && store.wipe != nil }, set: { if !$0 { store.wipe = nil } })) {
+                // Der Alarm leert `wipe` beim Schließen, darum hier festhalten.
+                if let warning = store.wipe {
+                    Button(T("wipe.keepOne")) { answer(warning, keepOne: true) }
+                    Button(T("wipe.all"), role: .destructive) { answer(warning, keepOne: false) }
+                    Button(T("action.cancel"), role: .cancel) {}
+                }
+            } message: {
+                Text(T("wipe.body", store.wipe?.keep.count ?? 0))
+            }
     }
 }
 
 extension View {
     func lichtSheets(active: Bool) -> some View { modifier(LichtSheets(active: active)) }
+}
+
+extension LichtSheets {
+    private func answer(_ warning: WipeWarning, keepOne: Bool) {
+        Task {
+            // Erst den Alarm schließen, dann fragt iOS nach.
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            if await store.resolveWipe(warning, keepOne: keepOne) { core.notePositiveMoment() }
+        }
+    }
+}
+
+/// Titel der Löschleiste: „5 gewählt · 8,5 MB“ oder „Nichts gewählt“.
+func selectionTitle(_ chosen: [LibItem]) -> String {
+    chosen.isEmpty ? T("bar.none") : T("bar.selected", chosen.count, Fmt.size(chosen))
 }
 
 /// Gemeinsames Löschen aus allen Ansichten: Abo-Stand holen, löschen, Fehler melden.

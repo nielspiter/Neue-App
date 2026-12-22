@@ -9,7 +9,7 @@ struct SeriesCandidate: Equatable {
 }
 
 /// Messwerte eines Bildes für die Wahl des besten Bildes einer Serie.
-struct ShotMetrics: Hashable {
+struct ShotMetrics: Hashable, Codable {
     /// Schärfe (Laplace-Varianz), höher = schärfer.
     var sharpness: Double
     /// Gesichtsqualität von Apple (0…1), nil = kein Gesicht.
@@ -24,8 +24,10 @@ struct ShotMetrics: Hashable {
 }
 
 /// Grund, warum ein Bild bleibt oder weg kann.
-enum ShotReason: String, Hashable {
+enum ShotReason: String, Hashable, Codable {
     case sharpest, eyesOpen, bestFace, favorite
+    /// Selbst entschieden: als bleibendes Bild gewählt oder bewusst behalten.
+    case yourChoice, kept
     /// Kein belegter Grund: Die Bilder sind nur ähnlich.
     case similar
     case blurry, eyesClosed, nearDuplicate, tooDark, tooBright
@@ -37,10 +39,10 @@ enum SeriesGrouping {
     static let maxGap: TimeInterval = 10
     /// Abstand der Bild-Merkmale (Apple-Bilderkennung), bis zu dem zwei Bilder als ähnlich gelten.
     static let similarDistance: Float = 0.55
-    /// Abstand, bis zu dem zwei gleich große Bilder als exakt gleich gelten.
-    static let duplicateDistance: Float = 0.02
 
     /// Gruppiert zeitlich nahe, ähnliche Bilder. `distance` vergleicht zwei Bilder (nil = unbekannt → nicht ähnlich).
+    /// Ein Bild kommt nur dazu, wenn es ALLEN Bildern der Serie ähnelt, nicht nur dem vorigen: Sonst könnte ein Schwenk vom Haus
+    /// zum Garten eine einzige Serie werden, in der nur ein Bild bleibt (Nachprüfung 22.12.2026, Fehler 6).
     /// Ergebnis: nur Gruppen mit mindestens zwei Bildern, in Aufnahme-Reihenfolge.
     static func group(_ items: [SeriesCandidate], maxGap: TimeInterval = maxGap, threshold: Float = similarDistance,
                       distance: (SeriesCandidate, SeriesCandidate) -> Float?) -> [[SeriesCandidate]] {
@@ -49,7 +51,7 @@ enum SeriesGrouping {
         var current: [SeriesCandidate] = []
         for item in sorted {
             if let last = current.last, item.date.timeIntervalSince(last.date) <= maxGap,
-               let d = distance(last, item), d <= threshold {
+               current.allSatisfy({ (distance($0, item) ?? .infinity) <= threshold }) {
                 current.append(item)
             } else {
                 if current.count >= 2 { groups.append(current) }
@@ -111,22 +113,35 @@ enum SeriesGrouping {
         return .nearDuplicate
     }
 
-    /// Exakt gleiche Bilder: gleiche Pixelgröße und Abstand fast null. Gibt Gruppen von Kennungen zurück.
-    static func duplicates(_ items: [SeriesCandidate], distance: (SeriesCandidate, SeriesCandidate) -> Float?) -> [[String]] {
-        var buckets: [String: [SeriesCandidate]] = [:]
-        for item in items { buckets["\(item.pixelWidth)x\(item.pixelHeight)", default: []].append(item) }
-        var result: [[String]] = []
-        for (_, bucket) in buckets where bucket.count > 1 {
-            var used = Set<String>()
-            for (i, a) in bucket.enumerated() where !used.contains(a.id) {
-                var group = [a.id]
-                for b in bucket[(i + 1)...] where !used.contains(b.id) {
-                    if let d = distance(a, b), d <= duplicateDistance { group.append(b.id); used.insert(b.id) }
-                }
-                if group.count > 1 { used.insert(a.id); result.append(group) }
+    /// Bilder, die eine Kopie haben könnten: gleiche Pixelgröße und fast gleiches Vorschaubild. Das ist nur die Vorauswahl;
+    /// ob es wirklich Kopien sind, entscheidet allein der Dateiinhalt (`copies`).
+    /// Ohne Vorschaubild (nil) zählt ein Bild als möglich, sobald es ein zweites in derselben Größe gibt.
+    static func possibleCopies(_ items: [SeriesCandidate], thumb: (String) -> UInt64?) -> Set<String> {
+        var result = Set<String>()
+        for (_, bucket) in Dictionary(grouping: items, by: { "\($0.pixelWidth)x\($0.pixelHeight)" }) where bucket.count > 1 {
+            var known: [(id: String, print: UInt64)] = []
+            for item in bucket {
+                if let print = thumb(item.id) { known.append((item.id, print)) } else { result.insert(item.id) }
             }
+            var twin = [Bool](repeating: false, count: known.count)
+            for i in known.indices {
+                for j in known.index(after: i)..<known.endIndex where (known[i].print ^ known[j].print).nonzeroBitCount <= 4 {
+                    twin[i] = true
+                    twin[j] = true
+                }
+            }
+            for i in known.indices where twin[i] { result.insert(known[i].id) }
         }
         return result
+    }
+
+    /// Exakte Kopien: gleiche Prüfsumme des ganzen Dateiinhalts. Ohne Prüfsumme (nur in iCloud) kein Vorschlag. Ältestes zuerst.
+    static func copies(_ items: [SeriesCandidate], digest: (String) -> String?) -> [[String]] {
+        var groups: [String: [SeriesCandidate]] = [:]
+        for item in items { if let sum = digest(item.id) { groups[sum, default: []].append(item) } }
+        return groups.values.filter { $0.count > 1 }
+            .map { $0.sorted { ($0.date, $0.id) < ($1.date, $1.id) }.map(\.id) }
+            .sorted { ($0.first ?? "") < ($1.first ?? "") }
     }
 
     /// Laplace-Varianz eines Graustufenbildes (Zeilen hintereinander) als Schärfe-Maß.

@@ -14,6 +14,21 @@ enum UITestSupport {
 
     static var isOn: Bool { UserDefaults.standard.bool(forKey: "uiTestSeed") }
 
+    /// `-shotBottom YES`: Bildschirmfoto vom Ende einer langen Seite („Ich“ ganz unten).
+    static func scrollDownIfAsked() async {
+        guard UserDefaults.standard.bool(forKey: "shotBottom") else { return }
+        func scrolls(_ view: UIView) -> [UIScrollView] { ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrolls) }
+        for _ in 0..<6 {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+            let longest = windows.flatMap(scrolls).filter { $0.window != nil && $0.contentSize.height > $0.bounds.height }
+                .max { $0.contentSize.height < $1.contentSize.height }
+            guard let longest else { continue }
+            let end = longest.contentSize.height - longest.bounds.height + longest.adjustedContentInset.bottom
+            longest.setContentOffset(CGPoint(x: 0, y: end), animated: false)
+        }
+    }
+
     static func seedIfAsked() async {
         guard isOn, !UserDefaults.standard.bool(forKey: "uiTestSeeded") else { return }
         let day: TimeInterval = 86_400

@@ -18,7 +18,7 @@ den aggressiven „Cleaner“-Apps mit Wochenabo misstrauen.
 | Bereiche | siehe `SOLL.md` |
 
 | Aufbau | Grundstil „Saldo Karten“ (Azur #1677F2, Entwürfe Fassung 2); je Bildschirm Platz 1 laut `entwuerfe/abstimmung.md` und `BEGRUENDUNG.md`. Kern: `Theme.premium`, Leiste `.dock` mit „Durchgang“ in der Mitte, Bezahlseite `.calm`, Profil `.list` |
-| Datenblatt | Nichts wird übertragen. Fotozugriff (voll oder begrenzt). Auf dem iPhone: Bilanz je Monat, Gratis-Zähler, Sprache, Erinnerung, Merkliste „behalten“, gelesene Screenshots (Art, Datum, erste Zeile; Zwischenspeicher, nicht im Backup). „Groß ansehen“ lädt ein Original, das nur in iCloud liegt, auf dieses iPhone |
+| Datenblatt | Nichts wird übertragen. Fotozugriff (voll oder begrenzt). Auf dem iPhone: Bilanz je Monat, Gratis-Zähler, Sprache, Erinnerung, Entscheidungen (behalten, gewählt, vorgemerkt), gelesene Screenshots (Art, Datum, erste Zeile), letzte Durchsicht mit Messwerten und Prüfsummen (Zwischenspeicher, nicht im Backup). „Groß ansehen“ lädt ein Original, das nur in iCloud liegt, auf dieses iPhone |
 
 Stand: 18.12.2026, erster echter Bau grün (34 Tests), Archiv für TestFlight gebaut; Upload wartet auf den App-Eintrag in App Store Connect. Soll-Konzept: `SOLL.md`.
 
@@ -29,6 +29,11 @@ Stand: 18.12.2026, erster echter Bau grün (34 Tests), Archiv für TestFlight ge
    App-eigenen Zähler anzeigen können (jetzt `freeScans: 0` und eigene Zeile im Profil).
 3. (erledigt 22.12.2026: Kern-Texte in 8 Sprachen, Kern-Stand 4e7bac5b8 übernommen)
 4. Schriften Geist / Geist Mono (Entwurf) sind nicht eingebunden; `Style.swift` nutzt Systemschrift + Monospace.
+4a. `Config/L10n.swift`: Der Kern nimmt Texte, Zahlen und Datum immer in der iPhone-Sprache. FotoSaldo hat eine eigene Sprachwahl und legt darum
+   alle Kern-Texte der gewählten Sprache über `texts:` darüber (`CoreStrings`). Nicht lösbar in der App: `Date.formatted` und `Locale.current` im Kern
+   (Tag der ersten Abbuchung). Wunsch: `CoreText.language`/`CoreText.locale` setzbar machen und überall verwenden.
+4b. `PremiumMetrics.buttonHeight` ist 50, die App nutzt 54: Der Knopf im Fragebogen ist 4 Punkt niedriger. Wunsch: Höhe im Theme wählbar.
+4c. `CoreSettingsView`: Zeilen „Sprache ändern“, „Premium freischalten“ und die Zeile zur KI-Zustimmung abschaltbar machen, wenn die App sie selbst hat.
 5. Bezahlseite: Der Erinnerungstext unter den Tarifen wird vom unteren Bereich verdeckt; bei größter Schrift ist das Abzeichen „Günstiger …“
    abgeschnitten (Blindprüfung 18.12.2026, `docs/screenshots/Lichtung-9c-bezahlseite.jpg`, `…-bezahlseite-groesste-schrift.jpg`).
 6. `TabShell`: Der Abstand für die Leiste (`safeAreaInset`) kommt in `NavigationStack`-Seiten nicht an; feste Fußleisten lagen hinter der Leiste.

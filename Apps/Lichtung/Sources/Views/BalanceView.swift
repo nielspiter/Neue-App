@@ -9,7 +9,6 @@ import UniformTypeIdentifiers
 struct BalanceView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let result: DeletionResult
     @State private var revealed = false
@@ -31,11 +30,11 @@ struct BalanceView: View {
                 Receipt(result: result, revealed: revealed, animated: !reduceMotion)
                     .shadow(color: Color.black.opacity(0.07), radius: 10, x: 0, y: 5)
                 help
-                if result.remaining > 0 {
+                if result.remaining.bytes > 0 {
                     HStack {
                         Text(T("balance.remaining")).foregroundStyle(LStyle.fg)
                         Spacer(minLength: 8)
-                        Text(Fmt.bytes(result.remaining)).foregroundStyle(LStyle.sub)
+                        Text(Fmt.size(result.remaining)).foregroundStyle(LStyle.sub)
                     }
                     .textRole(.body)
                     .accessibilityElement(children: .combine)
@@ -50,7 +49,6 @@ struct BalanceView: View {
         .lichtBackground()
         .onAppear { revealed = true }
         .alert(T("balance.undoTitle"), isPresented: $showsHelp) {
-            Button(T("balance.openPhotos")) { openPhotos() }
             Button(T("action.ok"), role: .cancel) {}
         } message: {
             Text(T("balance.explain") + "\n\n"
@@ -71,10 +69,6 @@ struct BalanceView: View {
         }
     }
 
-    private func openPhotos() {
-        if let url = URL(string: "photos-redirect://") { openURL(url) }
-    }
-
     /// Letzte 6 Monate: gelöscht je Monat als Säulen, laufender Monat in Akzent.
     private var history: some View {
         let cal = Calendar.current
@@ -88,7 +82,7 @@ struct BalanceView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(T("balance.sixMonths")).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
                 Spacer()
-                Text(Fmt.bytes(months.reduce(0) { $0 + $1.1 })).lFont(.mono(15, .semibold)).foregroundStyle(LStyle.fg)
+                Text(Fmt.size(ByteSum(bytes: months.reduce(0) { $0 + $1.1 }, isEstimate: store.ledger.totalIsEstimate))).lFont(.mono(15, .semibold)).foregroundStyle(LStyle.fg)
             }
             HStack(alignment: .bottom, spacing: 10) {
                 ForEach(Array(months.enumerated()), id: \.offset) { i, m in
@@ -131,7 +125,7 @@ struct Receipt: View {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         Text(line.title).lineLimit(2)
                         Spacer(minLength: 8)
-                        Text("−" + Fmt.bytes(line.bytes))
+                        Text("−" + Fmt.size(ByteSum(bytes: line.bytes, isEstimate: line.isEstimate)))
                     }
                     .textRole(.body)
                     .foregroundStyle(LStyle.fg)
@@ -149,7 +143,7 @@ struct Receipt: View {
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 3) {
-                    Text(Fmt.bytes(result.bytes)).lFont(.mono(28, .semibold)).foregroundStyle(LStyle.fg)
+                    Text(Fmt.size(ByteSum(bytes: result.bytes, isEstimate: result.isEstimate))).lFont(.mono(28, .semibold)).foregroundStyle(LStyle.fg)
                         .lineLimit(1).minimumScaleFactor(0.7)
                     Rectangle().fill(LStyle.fg).frame(height: 1.5)
                     Rectangle().fill(LStyle.fg).frame(height: 1.5)

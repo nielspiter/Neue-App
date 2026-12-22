@@ -54,7 +54,7 @@ struct MediaViewer: View {
     }
 
     private var caption: String {
-        [item.date.map(Fmt.dayMonthShort), item.isVideo ? ByteFormat.duration(item.duration) : nil, Fmt.bytes(item.bytes)]
+        [item.date.map(Fmt.dayMonthShort), item.isVideo ? ByteFormat.duration(item.duration) : nil, Fmt.size(item)]
             .compactMap { $0 }.joined(separator: " · ")
     }
 
@@ -80,7 +80,7 @@ struct MediaViewer: View {
                 try? await Task.sleep(nanoseconds: 200_000_000)
             }
         } else {
-            let result = await LibraryScanner.load(asset, side: 3000, timeout: 60, network: true)
+            let result = await SystemPhotoSource.load(asset, side: 3000, timeout: 60, network: true)
             if let cg = result.image { image = UIImage(cgImage: cg) } else { failed = true }
         }
     }

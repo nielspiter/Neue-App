@@ -42,7 +42,7 @@ struct SeriesListView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     BackLabel()
                     PageHead(kicker: nil, title: T("series.title"),
-                             detail: T("series.detail", series.count, Fmt.bytes(proposal.reduce(0) { $0 + $1.bytes })))
+                             detail: T("series.detail", series.count, Fmt.size(proposal)))
                     if store.isScanning && series.isEmpty { ScanningCard() }
                     if series.isEmpty && !store.isScanning {
                         Text(T("series.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 20)
@@ -55,11 +55,10 @@ struct SeriesListView: View {
                                     Text(T("detail.duplicates", store.report?.count(.duplicates) ?? 0)).textRole(.note).foregroundStyle(LStyle.mute)
                                 }
                                 Spacer()
-                                Text(Fmt.bytes(store.report?.bytes(.duplicates) ?? 0)).lFont(.mono(14, .bold)).foregroundStyle(LStyle.fg)
-                                Image(systemName: "chevron.right").foregroundStyle(LStyle.mute)
+                                Text(Fmt.size(store.report?.sum(.duplicates) ?? ByteSum())).textRole(.body).foregroundStyle(LStyle.sub)
+                                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(LStyle.edge)
                             }
-                            .padding(12)
-                            .lEdge()
+                            .lCard(padding: 14)
                         }
                         .buttonStyle(.plain)
                     }
@@ -75,7 +74,7 @@ struct SeriesListView: View {
                 .padding(.top, 12)
                 .padding(.bottom, 20)
             }
-            DeleteBar(title: T("bar.seriesAll", proposal.count, Fmt.bytes(proposal.reduce(0) { $0 + $1.bytes })),
+            DeleteBar(title: proposal.isEmpty ? T("bar.none") : T("series.bar", proposal.count, Fmt.size(proposal)),
                       detail: T("bar.bestStays"), enabled: !proposal.isEmpty && !busy) {
                 busy = true
                 Task {
@@ -99,7 +98,7 @@ private struct SeriesRow: View {
                 Text(series.date.map(Fmt.dayMonthShort) ?? "–").textRole(.bodyStrong).foregroundStyle(LStyle.fg)
                 Text(T("series.count", series.members.count)).textRole(.note).foregroundStyle(LStyle.mute)
                 Spacer()
-                Text(T("series.rowAway", series.deletable().count, Fmt.bytes(series.deletableBytes)))
+                Text(T("series.rowAway", series.deletable().count, Fmt.size(series.deletable().map(\.item))))
                     .textRole(.note).foregroundStyle(LStyle.sub)
             }
             PhotoStrip(items: series.members.map(\.item), keep: series.keepIndex)
@@ -122,14 +121,24 @@ struct PhotoStrip: View {
 
     var body: some View {
         HStack(spacing: 6) {
+            // Höchstens 5 Bilder; sind es mehr, steht auf dem letzten, wie viele noch folgen.
+            let rest = ordered.count - 5
             ForEach(ordered.prefix(5)) { item in
-                let stays = item.id == ordered.first?.id || item.isFavorite
+                let stays = item.id == ordered.first?.id || item.isProtected
+                let isLast = rest > 0 && item.id == ordered[4].id
                 AssetThumb(item: item)
                     .frame(maxWidth: .infinity)
                     .frame(height: 64)
                     .opacity(stays ? 1 : 0.45)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay(alignment: .bottomTrailing) { if item.isFavorite { FavoriteMark() } }
+                    .overlay {
+                        if isLast {
+                            Text("+\(rest)").lFont(.mono(15, .semibold)).foregroundStyle(LStyle.fg)
+                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(Capsule().fill(LStyle.card.opacity(0.92)))
+                        }
+                    }
                     .contentShape(Rectangle())
                     .modifier(OpenOnTap(item: item, action: onOpen))
             }
@@ -171,17 +180,20 @@ struct SeriesDetailView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.dismiss) private var dismiss
     let seriesID: String
-    /// Kennung statt Platz: Fällt während des Ansehens ein Bild weg, zeigt die Wahl nicht plötzlich auf ein anderes.
-    @State private var keepID: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var busy = false
     @State private var viewing: LibItem?
+
+    /// Bei Bedienhilfen-Schrift kleineres Bild, damit man auch sieht, was gelöscht wird (Nachprüfung 22.12.2026, Gestaltung 2).
+    private var large: Bool { typeSize.isAccessibilitySize }
 
     private var series: PhotoSeries? { store.report?.series.first { $0.id == seriesID } }
 
     var body: some View {
         if let s = series {
-            let k = s.index(keeping: keepID)
-            let away = s.deletable(keep: k)
+            // Die Wahl steht im Bericht selbst: Sie gilt auch für „alle Vorschläge löschen“ und bleibt gemerkt.
+            let k = s.keepIndex
+            let away = s.deletable()
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
@@ -197,11 +209,12 @@ struct SeriesDetailView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(T("series.ask")).lFont(.head(28)).foregroundStyle(LStyle.fg)
                                 .accessibilityAddTraits(.isHeader)
-                            Text([s.date.map(Fmt.dayMonthShort), T("series.count", s.members.count)].compactMap { $0 }.joined(separator: " · "))
-                                .font(.system(.subheadline)).foregroundStyle(LStyle.sub)
+                            if !large { Text([s.date.map(Fmt.dayMonthShort), T("series.count", s.members.count)].compactMap { $0 }.joined(separator: " · "))
+                                .font(.system(.subheadline)).foregroundStyle(LStyle.sub) }
                         }
                         keeper(s, k)
                         others(s, k)
+                        if !large { Text(T("series.hint")).textRole(.note).foregroundStyle(LStyle.mute) }
                         Button {
                             store.keepSeries(s)
                             dismiss()
@@ -215,7 +228,7 @@ struct SeriesDetailView: View {
                     .padding(.top, 12)
                     .padding(.bottom, 20)
                 }
-                DeleteBar(title: T("series.bar", away.count, Fmt.bytes(away.reduce(0) { $0 + $1.item.bytes })),
+                DeleteBar(title: away.isEmpty ? T("bar.none") : T("series.bar", away.count, Fmt.size(away.map(\.item))),
                           detail: T("bar.iosAsks"), enabled: !away.isEmpty && !busy) {
                     busy = true
                     Task {
@@ -241,49 +254,59 @@ struct SeriesDetailView: View {
 
     private func keeper(_ s: PhotoSeries, _ k: Int) -> some View {
         let item = s.members[k].item
-        let reasons = k == s.keepIndex ? s.keepReasons : [ShotReason]()
-        let why = reasons.isEmpty ? T("reason.yourChoice") : reasons.map(\.label).joined(separator: " · ")
+        let why = s.keepReasons.map(\.label).joined(separator: " · ")
         return VStack(alignment: .leading, spacing: 8) {
             Button { viewing = item } label: {
                 AssetThumb(item: item)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 260)
+                    .frame(height: large ? 180 : 260)
                     .clipShape(RoundedRectangle(cornerRadius: LStyle.radius, style: .continuous))
                     .overlay(alignment: .bottomTrailing) { if item.isFavorite { FavoriteMark().padding(6) } }
+                    .overlay(alignment: .topLeading) {
+                        if large {
+                            Text(T("series.keepBadge")).textRole(.bodyStrong).foregroundStyle(LStyle.ac)
+                                .padding(.horizontal, 12).padding(.vertical, 4)
+                                .background(Capsule().fill(LStyle.card)).padding(10)
+                        }
+                    }
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("series.keeps", k + 1))
             .accessibilityHint(T("viewer.open"))
             .accessibilityIdentifier("series.keeper")
-            HStack(spacing: 6) {
-                Text(T("series.keepBadge")).textRole(.bodyStrong).foregroundStyle(LStyle.ac)
-                Text(why).textRole(.body).foregroundStyle(LStyle.sub)
+            if !large {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(T("series.keepBadge")).textRole(.bodyStrong).foregroundStyle(LStyle.ac)
+                    Text(why).textRole(.body).foregroundStyle(LStyle.sub)
+                }
             }
         }
     }
 
     private func others(_ s: PhotoSeries, _ k: Int) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        let width: CGFloat = large ? 140 : 84
+        return ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .top, spacing: 8) {
                 ForEach(Array(s.members.enumerated()).filter { $0.offset != k }, id: \.element.id) { i, member in
-                    let stays = member.item.isFavorite
-                    let reason = s.rejectReason(i, keep: k).label
+                    let stays = member.item.isProtected
+                    let reason = s.rejectReason(i).label
                     VStack(alignment: .leading, spacing: 4) {
                         AssetThumb(item: member.item)
-                            .frame(width: 84, height: 84)
+                            .frame(width: width, height: 84)
                             .opacity(stays ? 1 : 0.45)
                             .clipShape(RoundedRectangle(cornerRadius: LStyle.smallRadius, style: .continuous))
-                            .overlay(alignment: .bottomTrailing) { if stays { FavoriteMark() } }
-                        Text(reason).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(1).frame(width: 84, alignment: .leading)
+                            .overlay(alignment: .bottomTrailing) { if member.item.isFavorite { FavoriteMark() } }
+                        Text(reason).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(1).minimumScaleFactor(0.7).frame(width: width, alignment: .leading)
                     }
                     .contentShape(Rectangle())
-                    .onTapGesture { keepID = member.id }
+                    .onTapGesture { store.choose(member.id, in: s) }
+                    .accessibilityIdentifier("series.other")
                     .onLongPressGesture { viewing = member.item }
                     .accessibilityElement(children: .ignore)
                     .accessibilityAddTraits(.isButton)
                     .accessibilityLabel(T("series.keepThis", i + 1, reason))
-                    .accessibilityAction { keepID = member.id }
+                    .accessibilityAction { store.choose(member.id, in: s) }
                     .accessibilityAction(named: Text(T("viewer.open"))) { viewing = member.item }
                 }
             }

@@ -39,6 +39,68 @@ final class ExpirySafetyTests: XCTestCase {
         "Boarding pass\nDate 12/10/2026",
     ]
 
+    /// Gegenbeispiele des Nachprüfers und selbst gesuchte (22.12.2026): Es gilt noch etwas, was ein einfacher Blick auf das erste
+    /// Datum übersieht. Keines davon darf vorausgewählt werden, auch nicht lange danach.
+    static let stillValid: [String] = [
+        // Hin und zurück
+        "Zugticket\nHinfahrt 18.10.2026\nRückfahrt 25.10.2026\n€ 59,80",
+        "Zugticket\nHinfahrt 18.10.26\nRückfahrt 25.10.26 € 59,80",
+        "Bahnticket\nHin- und Rückfahrt\nHinfahrt 18.10.2026",
+        "Billet train\nDépart 18/10/2026\nAller-retour",
+        "Boarding pass\nFlight LX 40\nDeparture 18 October 2026\nTrip 1 of 2",
+        // Amerikanisch oder europäisch
+        "Concert ticket\nDoors 10/12/2026", "Concert ticket\nDoors 10.12.2026", "Concert ticket\nDoors 10-12-2026",
+        // Mehrere Tage, mehrere Fahrten
+        "Festival Ticket\nEinlass 18.10.2026\n3-Tages-Ticket", "Ticket gültig ab 18.10.2026\n6 Tage", "Parkticket\nBeginn 18.10.2026\n72 h",
+        "Hotel\nReservierung\nAnreise 18.10.2026\n5 Nächte", "10er-Karte\nEintrittskarte\nEinlass 18.10.2026",
+        "Wochenkarte Ticket\nBeginn 18.10.2026", "Theater Saison 2026/27\nEintrittskarte Vorstellung 18.10.2026",
+        // Verlegt, abgesagt, zweites Datum in anderer Schreibweise
+        "Konzert\nEinlass 18.10.2026\nverschoben, neuer Termin folgt", "Konzert\nEinlass 18.10.2026\nabgesagt, Erstattung läuft",
+        "Museum Ticket\nEinlass 18.10.2026\nZusatztermin 25/10", "Train ticket\nDeparture 25 Oct 27",
+        // Gutscheine: Geldwert, zwei Fristen, Monat ohne Tag
+        "Gutschein 50 €\nGuthaben gültig bis 31.10.2026", "Gutschein\ngültig bis 31.10.2026\ngültig bis 12/2026",
+        "Gift card\nValid until 31 October 2026",
+        // „ab“ ist keine Frist
+        "Paketshop\nAbholcode 418-22\nabholbereit ab 18.10.2026",
+        // Erinnerung an einen alten Termin, kein Ticket
+        "Flug nach Wien\n8. März 2014 war der Flug",
+    ]
+
+    func testStillValidIsNeverSure() {
+        for text in Self.stillValid {
+            XCTAssertNotEqual(eval(text, day(2026, 10, 1))?.isSure, true, text)
+        }
+    }
+
+    /// Beispiel a der Nachprüfung: Der Preis in der nächsten Zeile darf das Rückfahrt-Datum nicht verdrängen.
+    func testReturnDateSurvivesPriceInNextLine() {
+        let f = eval("Zugticket\nHinfahrt 18.10.2026\nRückfahrt 25.10.2026\n€ 59,80", day(2026, 10, 1))
+        XCTAssertEqual(f?.expiresOn, day(2026, 10, 25))
+        XCTAssertFalse(f!.isExpired(now: day(2026, 10, 19), calendar: cal))
+        XCTAssertFalse(f!.isSure)
+        // Ohne Preis ist alles klar: beide Fahrten gelesen, die spätere zählt.
+        XCTAssertEqual(eval("Zugticket\nHinfahrt 18.10.2026\nRückfahrt 25.10.2026", day(2026, 10, 1))?.isSure, true)
+    }
+
+    /// Beispiel b: 04/03/2027 kann der 3. April sein.
+    func testUSDateWithoutKnownWordUsesLaterDay() {
+        let f = eval("Concert ticket\nDoors 04/03/2027", day(2027, 1, 10))
+        XCTAssertEqual(f?.expiresOn, day(2027, 4, 3))
+        XCTAssertFalse(f!.isSure)
+    }
+
+    /// Gezeigt wird das Datum, das im Bild steht; die 7 Tage Puffer bleiben im Hintergrund (Fehler 10).
+    func testParcelShowsDateFromImage() {
+        let f = eval("Paketshop Kirchengasse\nAbholcode 418-22\nabholbereit bis 20.11.2026", day(2026, 11, 12))
+        XCTAssertEqual(f?.readDate, day(2026, 11, 20))
+        XCTAssertEqual(f?.expiresOn, day(2026, 11, 27))
+        let item = LibItem(id: "p", bytes: 1, date: nil, isVideo: false, duration: 0, pixelWidth: 1, pixelHeight: 1, isScreenshot: true)
+        let shot = ExpiredShot(item: item, kind: .parcelCode, expiresOn: day(2026, 11, 27), dateFromText: true, confidence: 0.9, headline: "",
+                               readDate: day(2026, 11, 20))
+        XCTAssertTrue(shot.reasonText.contains("20"), shot.reasonText)
+        XCTAssertFalse(shot.reasonText.contains("27"), shot.reasonText)
+    }
+
     func testClearlyExpiredSamples() {
         for s in Self.expired {
             let captured = cal.date(byAdding: .day, value: -10, to: day(s.y, s.m, s.d))!
@@ -105,6 +167,10 @@ final class ExpirySafetyTests: XCTestCase {
         for trap in Self.traps {
             let text = LibraryScanner.recognizeText(draw(trap)) ?? ""
             XCTAssertNotEqual(eval(text, day(2026, 9, 28))?.isSure, true, "Falsch sicher: \(text)")
+        }
+        for sample in Self.stillValid {
+            let text = LibraryScanner.recognizeText(draw(sample)) ?? ""
+            XCTAssertNotEqual(eval(text, day(2026, 10, 1))?.isSure, true, "Falsch sicher: \(text)")
         }
     }
 

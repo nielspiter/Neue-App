@@ -8,7 +8,8 @@ struct PassView: View {
     @Environment(CoreServices.self) private var core
     let onClose: () -> Void
     @State private var drag: CGSize = .zero
-    @State private var history: [(String, Bool)] = []
+    /// Stand vor jeder Entscheidung, zum Zurücknehmen.
+    @State private var history: [Choices] = []
     @State private var busy = false
     @State private var viewing: LibItem?
     // Einmal je Bericht und Monat berechnet, nicht bei jeder Bewegung des Fingers.
@@ -19,11 +20,11 @@ struct PassView: View {
 
     private var month: Date { store.report?.passMonth ?? PassMonth.preset(now: .now) }
     private var queue: [LibItem] {
-        let marked = Set(store.passTrash)
-        return all.filter { !store.passKept.contains($0.id) && !marked.contains($0.id) }
+        let marked = store.choices.trashIDs, kept = store.choices.kept
+        return all.filter { !kept.contains($0.id) && !marked.contains($0.id) }
     }
     /// Der Weg-Stapel gilt über alle Monate, damit nichts Vorgemerktes unbemerkt verschwindet.
-    private var trashItems: [LibItem] { store.passTrash.compactMap { byID[$0] } }
+    private var trashItems: [LibItem] { store.trashItems(byID) }
 
     var body: some View {
         let queue = self.queue
@@ -38,8 +39,8 @@ struct PassView: View {
                     .padding(.top, 14)
             } else {
                 done
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
             trashLine
         }
         .lichtBackground()
@@ -47,6 +48,8 @@ struct PassView: View {
         .mediaViewer($viewing)
         .onAppear(perform: rebuild)
         .onChange(of: store.reportVersion) { _, _ in rebuild() }
+        // Nach jeder Entscheidung stimmen auch die Hinweise wieder: „ein besseres Bild bleibt“ steht nur da, wenn es noch so ist.
+        .onChange(of: store.choices) { _, _ in hints = store.report?.passHints() ?? [:] }
     }
 
     private func rebuild() {
@@ -98,7 +101,7 @@ struct PassView: View {
 
     /// Eine Zeile unter dem Bild: Datum, Größe und der Grund, falls es einen gibt.
     private func line(_ item: LibItem) -> String {
-        var parts = [item.date.map(Fmt.dayMonth), Fmt.bytes(item.bytes)].compactMap { $0 }
+        var parts = [item.date.map(Fmt.dayMonth), Fmt.size(store.sized(item))].compactMap { $0 }
         if item.isFavorite { parts.append(T("reason.favorite")) }
         switch hints[item.id] {
         case .expired(let shot)?: parts.append(shot.reasonText)
@@ -112,7 +115,7 @@ struct PassView: View {
     private func card(_ item: LibItem) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             AssetThumb(item: item, contentMode: .fill)
-                .frame(maxWidth: .infinity, minHeight: 180, maxHeight: 440)
+                .frame(maxWidth: .infinity, minHeight: 180, maxHeight: .infinity)
                 .background(LStyle.tint)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .overlay {
@@ -171,6 +174,7 @@ struct PassView: View {
                 .textRole(.body).foregroundStyle(LStyle.mute)
         }
         .padding(LStyle.gutter)
+        .padding(.top, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -179,7 +183,7 @@ struct PassView: View {
         let trash = trashItems
         if !trash.isEmpty {
             HStack(spacing: 10) {
-                Text(T("pass.stackLine", trash.count, Fmt.bytes(trash.reduce(0) { $0 + $1.bytes })))
+                Text(T("pass.stackLine", trash.count, Fmt.size(trash)))
                     .font(.system(.subheadline)).foregroundStyle(LStyle.sub)
                 Spacer(minLength: 8)
                 Button {
@@ -199,23 +203,25 @@ struct PassView: View {
             .monospacedDigit()
             .padding(.horizontal, LStyle.gutter)
             .padding(.vertical, 6)
+        } else {
+            Color.clear.frame(height: 12)
         }
     }
 
     private func choose(_ month: Date) {
         history = []
-        store.report?.passMonth = month
+        store.choosePassMonth(month)
     }
 
     private func decide(_ item: LibItem, keep: Bool) {
         withAnimation(.easeOut(duration: 0.2)) {
-            if keep { store.passKept.insert(item.id) } else { store.passTrash.append(item.id) }
-            history.append((item.id, keep))
+            history.append(store.choices)
+            if keep { store.keep(item.id) } else { store.mark(item.id) }
         }
     }
 
     private func undo() {
         guard let last = history.popLast() else { return }
-        if last.1 { store.passKept.remove(last.0) } else { store.passTrash.removeAll { $0 == last.0 } }
+        store.restore(last)
     }
 }

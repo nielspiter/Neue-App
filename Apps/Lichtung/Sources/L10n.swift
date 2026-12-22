@@ -38,6 +38,21 @@ enum LichtLanguage {
     }
 }
 
+/// Texte des Kerns (Fragebogen-Rahmen, Bezahlseite, „Ich“) in der Sprache der App. Der Kern richtet sich sonst nach dem iPhone;
+/// ohne das ergäbe App-Sprache Französisch auf einem deutschen iPhone ein Gemisch (Nachprüfung 22.12.2026, Fehler 16).
+enum CoreStrings {
+    /// Alle Kern-Texte einer Sprache aus dem mitgelieferten Ressourcen-Paket des Kerns.
+    static func table(_ language: String) -> [String: String] {
+        guard let url = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle"), let core = Bundle(url: url),
+              let file = core.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language),
+              let entries = NSDictionary(contentsOf: file) as? [String: String] else { return [:] }
+        return entries
+    }
+
+    /// App-Sprache und iPhone-Sprache sind verschieden. Datumsangaben, die der Kern selbst einsetzt, wären dann in der iPhone-Sprache.
+    static var isMixed: Bool { Locale.current.language.languageCode?.identifier != LichtLanguage.current }
+}
+
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
 func T(_ key: String) -> String {
     LichtLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)

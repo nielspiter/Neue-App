@@ -11,9 +11,24 @@ final class LibraryStore {
     enum Access: Equatable { case notAsked, denied, limited, full }
 
     var access: Access = .notAsked
-    var report: LibraryReport? { didSet { reportVersion += 1 } }
-    /// Zählt jede Änderung des Berichts, damit Ansichten Berechnetes nur dann erneuern.
+    /// Ergebnis der Durchsicht ohne Rücksicht auf die Entscheidungen. Nur hier wird etwas entfernt oder ergänzt.
+    private(set) var base: LibraryReport?
+    /// Was die App zeigt und vorschlägt: `base` nach allen Entscheidungen (behalten, gewählt, vorgemerkt).
+    private(set) var shown: LibraryReport?
+    var report: LibraryReport? {
+        get { shown }
+        set { install(newValue) }
+    }
+    /// Zählt jede neue oder geänderte Durchsicht (nicht jede Entscheidung), damit Ansichten Berechnetes nur dann erneuern.
     private(set) var reportVersion = 0
+    /// Behalten, gewählt, vorgemerkt. Ändern nur über `decide`.
+    private(set) var choices = Choices()
+    /// Größen, die erst beim Vormerken gemessen wurden.
+    private(set) var measured: [String: Int64] = [:]
+    /// Offener Reiter; bleibt beim Sprachwechsel erhalten.
+    var tab = "start"
+    /// Durchgang öffnen (Knopf in der Mitte, Zeile auf dem Start, Mitteilung am Monatsersten).
+    var showsPass = false
     var isScanning = false
     /// Weitere Screenshots werden gerade gelesen.
     var isReading = false
@@ -31,20 +46,9 @@ final class LibraryStore {
     var deleteFailed = false
     /// Die Mediathek hat sich seit der Durchsicht geändert: nichts gelöscht, Vorschläge erneuert.
     var libraryChanged = false
+    /// Von einem Motiv bliebe kein Bild: erst fragen.
+    var wipe: WipeWarning?
     private(set) var isDeleting = false
-    /// Was im Durchgang zum Löschen gesammelt wurde (Kennungen).
-    var passTrash: [String] = []
-    /// Bewusst behalten: bleibt auf diesem iPhone gespeichert und kommt im Durchgang nicht wieder (Nachbesserung nach 40 Videos).
-    var passKept: Set<String> = [] {
-        didSet { if !isDemo { defaults.set(Array(passKept), forKey: Self.keptKey) } }
-    }
-    static let keptKey = "lichtung.pass.kept"
-    /// Serien, bei denen „Alle behalten“ gewählt wurde (Kennungen der Bilder); kommen nicht wieder.
-    var seriesKept: Set<String> = [] {
-        didSet { if !isDemo { defaults.set(Array(seriesKept), forKey: Self.seriesKeptKey) } }
-    }
-    static let seriesKeptKey = "lichtung.series.kept"
-
     @ObservationIgnored private let library: PhotoLibraryServing
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var isObserving = false
@@ -52,33 +56,142 @@ final class LibraryStore {
     /// Anzahl der Bilder beim letzten Abgleich: Sind es mehr geworden, lohnt eine neue Durchsicht.
     @ObservationIgnored private var knownCount: Int?
     @ObservationIgnored private var needsScan = false
+    /// Von Hand gewählter Monat des Durchgangs; sonst gilt die Voreinstellung.
+    @ObservationIgnored private var chosenMonth: Date?
+    /// Steigt bei „Alle Daten löschen“: Eine noch laufende Durchsicht von davor wird dann verworfen statt wieder gespeichert.
+    @ObservationIgnored private var epoch = 0
+    @ObservationIgnored private let cancelReminder: () -> Void
 
-    init(demo: Bool = DemoLibrary.isOn, library: PhotoLibraryServing = SystemPhotoLibrary(), defaults: UserDefaults = .standard) {
+    init(demo: Bool = DemoLibrary.isOn, library: PhotoLibraryServing = SystemPhotoLibrary(), defaults: UserDefaults = .standard,
+         cancelReminder: @escaping () -> Void = LibraryStore.removeReminder) {
         isDemo = demo
         self.library = library
         self.defaults = defaults
+        self.cancelReminder = cancelReminder
         if demo {
-            access = .full
-            report = DemoLibrary.report()
             ledger = DemoLibrary.ledger()
             allowance = FreeAllowance(month: FreeAllowance.monthKey(.now), used: 38)
-            if UserDefaults.standard.bool(forKey: "shotBalance") { lastDeletion = DemoLibrary.deletion }
-            if UserDefaults.standard.bool(forKey: "shotLimit") {
-                allowance.used = FreeAllowance.limit
-                limitReached = true
-            }
-            if let r = report {
-                // Durchgang: 23 Bilder schon auf dem Weg-Stapel
-                passTrash = Array(r.passOrder.dropFirst(60).prefix(23).map(\.id))
-                // Bildschirmfoto mit einem Foto statt des Screenshots zuerst
-                if UserDefaults.standard.bool(forKey: "shotPassPhoto") { passKept = Set(r.expired.map(\.id)) }
-            }
+            access = .full
+            install(DemoLibrary.report())
+            prepareDemo()
         } else {
             ledger = Ledger.load(defaults)
             allowance = FreeAllowance.load(defaults)
             access = Self.currentAccess()
-            passKept = Set(defaults.stringArray(forKey: Self.keptKey) ?? [])
-            seriesKept = Set(defaults.stringArray(forKey: Self.seriesKeptKey) ?? [])
+            choices = Choices.load(defaults)
+        }
+    }
+
+    /// Zustände für die Bildschirmfotos, je Startargument einer.
+    private func prepareDemo() {
+        let shot = UserDefaults.standard
+        switch shot.string(forKey: "shotAccess") {
+        case "limited": access = .limited
+        case "denied": access = .denied
+        case "ask": access = .notAsked
+        default: break
+        }
+        guard let r = base else { return }
+        // Durchgang: 23 Bilder schon auf dem Weg-Stapel
+        choices.trash = r.passOrder.dropFirst(60).prefix(23).map { Choices.Mark(id: $0.id) }
+        // Bildschirmfoto mit einem Foto statt des Screenshots zuerst
+        if shot.bool(forKey: "shotPassPhoto") { choices.kept = Set(r.passOrder.prefix(2).map(\.id)) }
+        rederive()
+        if shot.bool(forKey: "shotBalance") { lastDeletion = DemoLibrary.deletion(remaining: r.proposed) }
+        if shot.bool(forKey: "shotLimit") {
+            allowance.used = FreeAllowance.limit
+            limitReached = true
+        }
+        if shot.bool(forKey: "shotPart") {
+            pending = PendingDeletion(items: Array(r.oldScreenshots.prefix(164)), area: .oldScreenshots)
+            limitReached = true
+        }
+        if shot.bool(forKey: "shotWipe") { wipe = WipeWarning(items: r.series[0].members.map(\.item), keep: [r.series[0].members[2].id], premium: false) }
+    }
+
+    // MARK: Bericht und Entscheidungen
+
+    private func install(_ report: LibraryReport?) {
+        base = report
+        if let r = base, r.motifs.isEmpty { base?.motifs = r.linkedMotifs() }
+        rederive()
+        reportVersion += 1
+    }
+
+    private func rederive() { shown = base?.applying(choices) }
+
+    /// Jede Entscheidung läuft hier durch: merken und alle Vorschläge sofort danach richten.
+    private func decide(_ change: (inout Choices) -> Void) {
+        var next = choices
+        change(&next)
+        guard next != choices else { return }
+        choices = next
+        if !isDemo { next.save(defaults) }
+        rederive()
+    }
+
+    /// Durchgang „Behalten“: Das Bild kommt in keinem Bereich mehr als Vorschlag vor.
+    func keep(_ id: String) { decide { $0.keep([id]) } }
+
+    /// Durchgang „Weg“: vormerken. Beruhte der Hinweis darauf, dass ein anderes Bild bleibt, wird das mitgemerkt.
+    func mark(_ id: String) {
+        var others: [String] = []
+        if let hint = shown?.passHints()[id] {
+            switch hint {
+            case .series, .duplicate:
+                let away = choices.trashIDs
+                others = (base?.motifs.first { $0.contains(id) } ?? []).filter { $0 != id && !away.contains($0) }
+            case .expired: break
+            }
+        }
+        decide { $0.mark(id, because: others) }
+        measure(id)
+    }
+
+    /// Letzte Entscheidung im Durchgang zurücknehmen.
+    func restore(_ earlier: Choices) { decide { $0 = earlier } }
+
+    /// Serie: Dieses Bild bleibt. Gilt auch für „alle Vorschläge löschen“ und nach einem Neustart.
+    func choose(_ id: String, in series: PhotoSeries) {
+        decide { $0.choose(id, among: series.members.map(\.id)) }
+    }
+
+    /// „Alle behalten“: Serie verschwindet aus den Vorschlägen und kommt bei der nächsten Durchsicht nicht wieder.
+    func keepSeries(_ series: PhotoSeries) { decide { $0.keep(series.members.map(\.id)) } }
+
+    /// „Ich“: Behaltenes wieder vorschlagen lassen.
+    func forgetKept() {
+        decide {
+            $0.kept = []
+            $0.keepers = []
+        }
+    }
+
+    /// Wie viele der sichtbaren Bilder bewusst behalten sind.
+    var keptCount: Int {
+        let stays = choices.protected
+        guard !stays.isEmpty, let items = base?.items else { return 0 }
+        return items.reduce(0) { $0 + (stays.contains($1.id) ? 1 : 0) }
+    }
+
+    func choosePassMonth(_ month: Date) {
+        chosenMonth = month
+        base?.passMonth = month
+        rederive()
+        reportVersion += 1
+    }
+
+    /// Weg-Stapel mit gemessenen Größen, in der Reihenfolge des Vormerkens.
+    func trashItems(_ byID: [String: LibItem]) -> [LibItem] { choices.trash.compactMap { byID[$0.id].map(sized) } }
+
+    func sized(_ item: LibItem) -> LibItem { item.isEstimate ? item.sized(measured[item.id]) : item }
+
+    /// Echte Größe eines vorgemerkten Bildes nachmessen, damit die Bilanz nicht schätzen muss.
+    private func measure(_ id: String) {
+        guard !isDemo, measured[id] == nil, let item = base?.items.first(where: { $0.id == id }), item.isEstimate else { return }
+        Task { [weak self] in
+            let bytes = await Task.detached(priority: .utility) { await SystemPhotoSource(remembers: false).size(of: item) }.value
+            if let bytes { self?.measured[id] = bytes }
         }
     }
 
@@ -116,6 +229,12 @@ final class LibraryStore {
         access = Self.currentAccess()
         guard hasAccess else { return }
         if report == nil {
+            // Die letzte Durchsicht sofort zeigen und im Hintergrund erneuern.
+            if !Self.ignoresChanges, !isScanning,
+               let saved = await Task.detached(priority: .userInitiated, operation: { ReportArchive.load() }).value, report == nil {
+                install(saved)
+                await sync()
+            }
             await scan()
         } else if Self.ignoresChanges {
             return
@@ -126,7 +245,8 @@ final class LibraryStore {
     }
 
     func scan() async {
-        guard !isDemo, hasAccess, !isScanning else { return }
+        // Eine nachgebaute Mediathek (Tests) hat keine Bilder zum Durchsehen.
+        guard !isDemo, hasAccess, !isScanning, library is SystemPhotoLibrary else { return }
         isScanning = true
         progress = 0
         needsScan = false
@@ -139,16 +259,27 @@ final class LibraryStore {
             Task { @MainActor [weak self] in self?.progress = value }
         }
         let limit = Self.videoLimit
+        let started = epoch
         var result = await Task.detached(priority: .userInitiated) { () -> LibraryReport in
             await LibraryScanner(videoLimit: limit).scan(now: now, progress: update)
         }.value
-        // Schon ganz auf „behalten“ gesetzte Serien nicht wieder zeigen; der gewählte Monat bleibt.
-        result.series.removeAll { s in s.members.allSatisfy { seriesKept.contains($0.id) } }
-        if let month = report?.passMonth { result.passMonth = month }
-        report = result
+        guard started == epoch else {
+            FileCache.clear()
+            isScanning = false
+            return
+        }
+        // Der von Hand gewählte Monat bleibt.
+        if let chosenMonth { result.passMonth = chosenMonth }
+        install(result)
         knownCount = result.scannedCount
         isScanning = false
         progress = 1
+        // Für den nächsten Start merken (Zwischenspeicher auf diesem iPhone).
+        let saved = result
+        Task.detached(priority: .utility) {
+            ReadingCache.save(saved.readings)
+            ReportArchive.save(saved)
+        }
         // Was während der Durchsicht gelöscht wurde, gleich wieder herausnehmen.
         await sync()
     }
@@ -175,13 +306,17 @@ final class LibraryStore {
     func readMoreScreenshots() async {
         guard !isDemo, !isReading, !isScanning, let next = report?.nextUnread(limit: LibraryScanner.screenshotsPerRun), !next.isEmpty else { return }
         isReading = true
+        let started = epoch
         progress = 0
         let update: @Sendable (Double) -> Void = { [weak self] value in
             Task { @MainActor [weak self] in self?.progress = value }
         }
         let fresh = await Task.detached(priority: .userInitiated) { await LibraryScanner().readMore(next, progress: update) }.value
-        report?.take(fresh, tried: next, now: .now)
-        if let readings = report?.readings { ReadingCache.save(readings) }
+        if started == epoch, var current = base {
+            current.take(fresh, tried: next, now: .now)
+            install(current)
+            ReadingCache.save(current.readings)
+        }
         isReading = false
     }
 
@@ -208,54 +343,60 @@ final class LibraryStore {
 
     /// Gelöschte Bilder und neue Favoriten aus den Vorschlägen nehmen.
     func sync() async {
-        guard !isDemo, let current = report, !isDeleting else { return }
+        guard !isDemo, let current = base, !isDeleting else { return }
         let known = current.knownIDs
         let ids = Array(known)
         let library = self.library
         let (status, count) = await Task.detached(priority: .userInitiated) { (library.status(of: ids), library.assetCount()) }.value
-        guard !isDeleting, var next = report else { return }
+        guard !isDeleting, var next = base else { return }
         // Zwischenzeitlich neu durchgesehen: Bilder, die nicht abgefragt wurden, gelten als vorhanden.
         var full = status
         for item in next.items where !known.contains(item.id) { full[item.id] = item.isFavorite }
         let removed = next.items.filter { full[$0.id] == nil }.count
         next.sync(with: full)
-        report = next
         let missing = known.subtracting(status.keys)
-        passTrash.removeAll { missing.contains($0) }
+        // Vormerkungen verschwundener Bilder fallen weg. „Behalten“ bleibt gemerkt: Bei begrenztem Zugriff sind Bilder nur nicht sichtbar.
+        if choices.trash.contains(where: { missing.contains($0.id) }) {
+            choices.trash.removeAll { missing.contains($0.id) }
+            choices.save(defaults)
+        }
+        install(next)
         if let knownCount, count > knownCount - removed { needsScan = true }
         self.knownCount = count
-    }
-
-    /// „Alle behalten“: Serie verschwindet aus den Vorschlägen und kommt bei der nächsten Durchsicht nicht wieder.
-    func keepSeries(_ series: PhotoSeries) {
-        seriesKept.formUnion(series.members.map(\.id))
-        report?.series.removeAll { $0.id == series.id }
     }
 
     // MARK: Löschen
 
     /// Löscht nach iOS-Rückfrage. Prüft vorher die Gratis-Grenze und ob der Vorschlag noch stimmt. Danach Bilanz.
-    /// Gezählt wird nur, was wirklich gelöscht wurde.
-    func delete(_ items: [LibItem], area: AreaKind?, premium: Bool) async -> Bool {
+    /// Gezählt wird nur, was wirklich gelöscht wurde. `allowWipe` = Die Person hat ausdrücklich zugestimmt, dass von einem Motiv nichts bleibt.
+    func delete(_ items: [LibItem], area: AreaKind?, premium: Bool, allowWipe: Bool = false) async -> Bool {
         var seen = Set<String>()
-        let unique = items.filter { seen.insert($0.id).inserted }
+        let unique = items.filter { seen.insert($0.id).inserted }.map(sized)
         guard !unique.isEmpty, !isDeleting else { return false }
         let now = Date.now
         guard allowance.allows(unique.count, premium: premium, now: now) else {
-            pending = PendingDeletion(items: unique, area: area)
+            pending = PendingDeletion(items: unique, area: area, allowWipe: allowWipe)
             limitReached = true
             return false
         }
         isDeleting = true
-        let before = report
+        let before = base
         var gone = Set(unique.map(\.id))
         // Schon vorher nicht mehr da: aus den Listen nehmen, aber nicht zählen.
         var missing = Set<String>()
         if !isDemo {
             let library = self.library
-            let check = DeletionGuard.idsToCheck(unique.map(\.id), in: before)
+            let check = DeletionGuard.idsToCheck(unique.map(\.id), in: before, choices: choices)
             let status = await Task.detached(priority: .userInitiated) { library.status(of: check) }.value
-            guard case .allowed(let ids) = DeletionGuard.check(unique.map(\.id), area: area, report: before, library: status) else {
+            let ids: [String]
+            switch DeletionGuard.check(unique.map(\.id), area: area, report: before, choices: choices, library: status, allowWipe: allowWipe) {
+            case .allowed(let present):
+                ids = present
+            case .wipes(let keep):
+                isDeleting = false
+                wipe = WipeWarning(items: unique, keep: keep, premium: premium)
+                return false
+            case .changed:
                 isDeleting = false
                 libraryChanged = true
                 needsScan = true
@@ -284,56 +425,77 @@ final class LibraryStore {
         let deleted = unique.filter { gone.contains($0.id) }
         let bytes = deleted.reduce(0) { $0 + $1.bytes }
         allowance = allowance.recording(deleted.count, premium: premium, now: now)
-        ledger.record(bytes: bytes, count: deleted.count, area: area, now: now)
+        let estimated = deleted.contains(where: \.isEstimate)
+        ledger.record(bytes: bytes, count: deleted.count, area: area, now: now, isEstimate: estimated)
         if !isDemo {
             allowance.save(defaults)
             ledger.save(defaults)
         }
         let lines = Self.lines(for: deleted, in: before)
-        report?.remove(gone.union(missing))
-        if let knownCount { self.knownCount = knownCount - gone.count - missing.count }
-        passTrash.removeAll { gone.contains($0) || missing.contains($0) }
+        let removed = gone.union(missing)
+        choices.forget(removed)
+        if !isDemo { choices.save(defaults) }
+        if var after = base {
+            after.remove(removed)
+            install(after)
+            if !isDemo {
+                let saved = after
+                Task.detached(priority: .utility) { ReportArchive.save(saved) }
+            }
+        }
+        if let knownCount { self.knownCount = knownCount - removed.count }
         pending = nil
         lastDeletion = DeletionResult(bytes: bytes, count: deleted.count, area: area, date: now,
-                                      lines: lines, remaining: report?.proposedBytes ?? 0)
+                                      lines: lines, remaining: report?.proposed ?? ByteSum(), isEstimate: estimated)
         return true
     }
 
     /// Von dem, was an der Gratis-Grenze hängen blieb, so viele löschen, wie diesen Monat noch gratis sind.
     func deletePendingWithinLimit() async -> Bool {
         guard let pending, freeLeft > 0 else { return false }
-        return await delete(Array(pending.items.prefix(freeLeft)), area: pending.area, premium: false)
+        return await delete(Array(pending.items.prefix(freeLeft)), area: pending.area, premium: false, allowWipe: pending.allowWipe)
+    }
+
+    /// Antwort auf „Von einem Motiv bliebe kein Bild“: je ein Bild behalten oder wirklich alle löschen.
+    func resolveWipe(_ warning: WipeWarning, keepOne: Bool) async -> Bool {
+        wipe = nil
+        guard keepOne else { return await delete(warning.items, area: nil, premium: warning.premium, allowWipe: true) }
+        decide { $0.keep(warning.keep) }
+        return await delete(warning.items.filter { !warning.keep.contains($0.id) }, area: nil, premium: warning.premium)
     }
 
     /// Posten für den Auszug der Bilanz: abgelaufene Screenshots einzeln (bis 5), der Rest nach Art zusammengefasst,
     /// größte zuerst.
     static func lines(for items: [LibItem], in report: LibraryReport?) -> [DeletionLine] {
         var single: [DeletionLine] = []
-        var groups: [String: (bytes: Int64, count: Int)] = [:]
+        var groups: [String: [LibItem]] = [:]
         var order: [String] = []
-        func add(_ title: String, _ bytes: Int64) {
+        func add(_ title: String, _ item: LibItem) {
             if groups[title] == nil { order.append(title) }
-            groups[title, default: (0, 0)].bytes += bytes
-            groups[title, default: (0, 0)].count += 1
+            groups[title, default: []].append(item)
         }
         let sorted = items.sorted { $0.bytes > $1.bytes }
         for item in sorted {
             if let shot = report?.expired.first(where: { $0.id == item.id }) {
-                if single.count < 5 { single.append(DeletionLine(title: shot.displayTitle, bytes: item.bytes)) }
-                else { add(AreaKind.expired.title, item.bytes) }
+                if single.count < 5 { single.append(DeletionLine(title: shot.displayTitle, bytes: item.bytes, isEstimate: item.isEstimate)) }
+                else { add(AreaKind.expired.title, item) }
             } else if report?.series.contains(where: { s in s.members.contains { $0.id == item.id } }) == true {
-                add(AreaKind.series.title, item.bytes)
+                add(AreaKind.series.title, item)
             } else if report?.duplicates.contains(where: { g in g.extras.contains { $0.id == item.id } }) == true {
-                add(AreaKind.duplicates.title, item.bytes)
+                add(AreaKind.duplicates.title, item)
             } else if item.isVideo {
-                add(T("balance.line.videos"), item.bytes)
+                add(T("balance.line.videos"), item)
             } else if item.isScreenshot {
-                add(T("balance.line.screenshots"), item.bytes)
+                add(T("balance.line.screenshots"), item)
             } else {
-                add(T("balance.line.photos"), item.bytes)
+                add(T("balance.line.photos"), item)
             }
         }
-        let grouped = order.map { t in DeletionLine(title: T("balance.line.count", t, groups[t]?.count ?? 0), bytes: groups[t]?.bytes ?? 0) }
+        let grouped = order.map { title -> DeletionLine in
+            let members = groups[title] ?? []
+            let sum = ByteSum(members)
+            return DeletionLine(title: T("balance.line.count", title, members.count), bytes: sum.bytes, isEstimate: sum.isEstimate)
+        }
         return single + grouped.sorted { $0.bytes > $1.bytes }
     }
 
@@ -344,6 +506,24 @@ final class LibraryStore {
 
     static let reminderKey = "lichtung.monthlyReminder"
     static let reminderID = "lichtung.monthly"
+
+    nonisolated static func removeReminder() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["lichtung.monthly"])
+    }
+
+    /// Ist die Erinnerung wirklich geplant und darf sie erscheinen? Nur dann zeigt „Ich“ sie als eingeschaltet.
+    static func reminderIsActive() async -> Bool {
+        let center = UNUserNotificationCenter.current()
+        let status = await center.notificationSettings().authorizationStatus
+        guard status == .authorized || status == .provisional else { return false }
+        return await center.pendingNotificationRequests().contains { $0.identifier == reminderID }
+    }
+
+    /// Nach einem Sprachwechsel mit neuem Text planen.
+    static func renewReminder(title: String, body: String) async {
+        guard await reminderIsActive() else { return }
+        _ = await setMonthlyReminder(true, title: title, body: body)
+    }
 
     static func setMonthlyReminder(_ on: Bool, title: String, body: String) async -> Bool {
         let center = UNUserNotificationCenter.current()
@@ -362,14 +542,28 @@ final class LibraryStore {
         return true
     }
 
-    /// Alle Daten der App auf diesem iPhone löschen (Bilanz, Zähler bleibt bis Monatsende).
+    /// „Alle Daten löschen“: alles, was die App auf diesem iPhone gemerkt hat, auch Zwischenspeicher, Sprache und die geplante
+    /// Erinnerung. Nur der Gratis-Zähler des laufenden Monats bleibt; das steht in der Rückfrage (Nachprüfung 22.12.2026, Fehler 15).
     func resetLocalData() {
+        epoch += 1
+        cancelReminder()
         ledger = Ledger()
-        ledger.save(defaults)
+        choices = Choices()
+        measured = [:]
+        pending = nil
+        wipe = nil
+        lastDeletion = nil
+        chosenMonth = nil
+        tab = "start"
+        for key in [Ledger.key, Choices.key, "lichtung.pass.kept", "lichtung.series.kept", Self.reminderKey, LichtLanguage.key, "core.positiveMoments"] {
+            defaults.removeObject(forKey: key)
+        }
+        if isDemo { return }
         ReadingCache.clear()
-        passTrash = []
-        passKept = []
-        seriesKept = []
+        FileCache.clear()
+        ReportArchive.clear()
+        // Auch das gerade Angezeigte (erkannte Titelzeilen) vergessen; beim nächsten Öffnen wird neu durchgesehen.
+        install(nil)
     }
 }
 
@@ -377,12 +571,13 @@ final class LibraryStore {
 struct PendingDeletion: Equatable {
     let items: [LibItem]
     let area: AreaKind?
+    var allowWipe = false
 }
 
 /// Lädt kleine Vorschaubilder aus der Mediathek.
 enum ThumbLoader {
     static func image(id: String, side: CGFloat) async -> UIImage? {
         guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject else { return nil }
-        return await LibraryScanner.load(asset, side: side).image.map { UIImage(cgImage: $0) }
+        return await SystemPhotoSource.load(asset, side: side).image.map { UIImage(cgImage: $0) }
     }
 }

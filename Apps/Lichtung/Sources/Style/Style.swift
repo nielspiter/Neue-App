@@ -16,12 +16,13 @@ enum LStyle {
         })
     }
 
-    /// Grund: kühles Hellgrau / echtes Dunkel
-    static let bg = dynamic(0xF6F7F9, 0x0B0B0F)
+    /// Grund: kühles Hellgrau / Schwarz. Genau die Systemfarbe, die auch der Kern hinter Fragebogen, Bezahlseite und „Ich“ legt,
+    /// damit alle Seiten nebeneinander denselben Grund haben (Nachprüfung 22.12.2026, Gestaltung 5).
+    static let bg = Color(uiColor: .systemGroupedBackground)
     /// Text
     static let fg = dynamic(0x0B0B0F, 0xF4F5F7)
     /// Nebentext (≥ 4,5:1 auf `bg` und `card`)
-    static let mute = dynamic(0x6B7280, 0x9CA3AF)
+    static let mute = dynamic(0x5F6672, 0x9CA3AF)
     /// Akzent Azur (einzige Markenfarbe)
     static let ac = dynamic(0x1677F2, 0x4C9AFF)
     /// Fläche gefüllter Knöpfe: auch im Dunkeln kräftig genug für weiße Schrift
@@ -31,7 +32,7 @@ enum LStyle {
     static let card = dynamic(0xFFFFFF, 0x16171C)
     static let line = dynamic(0xECEDF0, 0x2A2C33)
     /// Neutrale Fläche für Bildplatzhalter und Balken-Grund
-    static let tint = dynamic(0xF1F2F4, 0x23252B)
+    static let tint = dynamic(0xE6E8EC, 0x23252B)
 
     static let radius: CGFloat = 20
     static let smallRadius: CGFloat = 12
@@ -47,11 +48,11 @@ enum LStyle {
         switch area {
         case .expired: return ac
         case .series, .duplicates, .oldScreenshots: return dynamic(0x8DBDF8, 0x2F63A6)
-        case .videos: return dynamic(0xC9DDF5, 0x274160)
+        case .videos: return dynamic(0xB9D4F6, 0x274160)
         }
     }
     /// Rest der Mediathek im Balken
-    static let rest = dynamic(0xE9EEF3, 0x23252B)
+    static let rest = dynamic(0xDDE3EA, 0x23252B)
 }
 
 // MARK: Schrift
@@ -125,7 +126,8 @@ struct LengthBar: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(LStyle.tint)
-                Capsule().fill(color).frame(width: max(4, geo.size.width * min(1, max(0, fraction))))
+                // Bei 0 bleibt der Balken leer, ohne Punkt am Anfang.
+                if fraction > 0 { Capsule().fill(color).frame(width: max(height, geo.size.width * min(1, fraction))) }
             }
         }
         .frame(height: height)
@@ -139,8 +141,8 @@ struct LibraryBar: View {
 
     /// Sicher weg · kurz prüfen · groß, als Anteil an allem.
     static func fractions(_ report: LibraryReport) -> [(area: AreaKind, share: Double)] {
-        let check = report.bytes(.series) + report.bytes(.duplicates) + report.bytes(.oldScreenshots)
-        let parts: [(AreaKind, Int64)] = [(.expired, report.bytes(.expired)), (.series, check), (.videos, report.bytes(.videos))]
+        let safe = report.bytes(.expired)
+        let parts: [(AreaKind, Int64)] = [(.expired, safe), (.series, report.proposed.bytes - safe), (.videos, report.bytes(.videos))]
         let whole = max(1, report.scannedBytes, parts.reduce(0) { $0 + $1.1 })
         return parts.filter { $0.1 > 0 }.map { ($0.0, Double($0.1) / Double(whole)) }
     }

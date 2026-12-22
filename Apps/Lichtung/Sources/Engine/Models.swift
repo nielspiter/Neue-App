@@ -7,7 +7,7 @@ enum AreaKind: String, CaseIterable, Identifiable, Codable {
 }
 
 /// Aussehen eines Beispielbildes im Demo-Modus (ohne Fotozugriff).
-struct DemoLook: Hashable {
+struct DemoLook: Hashable, Codable {
     /// Kopfzeile eines Beispiel-Screenshots (z. B. "OS 211 VIE-BER"); leer = Foto.
     var head: String = ""
     /// Helligkeit des Beispielfotos 0…1.
@@ -18,10 +18,11 @@ struct DemoLook: Hashable {
     var palette: Int = 0
 }
 
-/// Ein Bild oder Video der Mediathek mit echter Dateigröße.
-struct LibItem: Identifiable, Hashable {
+/// Ein Bild oder Video der Mediathek.
+struct LibItem: Identifiable, Hashable, Codable {
     let id: String
-    let bytes: Int64
+    /// Dateigröße: gemessen, oder geschätzt, solange `isEstimate` gilt.
+    var bytes: Int64
     let date: Date?
     let isVideo: Bool
     let duration: Double
@@ -31,7 +32,21 @@ struct LibItem: Identifiable, Hashable {
     var isScreenRecording: Bool = false
     /// In der Fotos-App als Favorit markiert: wird nie zum Löschen vorgeschlagen.
     var isFavorite: Bool = false
+    /// In FotoSaldo bewusst behalten oder als bleibendes Bild gewählt: wird nirgends mehr zum Löschen vorgeschlagen.
+    var isKept: Bool = false
+    /// Größe nur geschätzt (iOS nennt sie nicht, ohne die Datei zu lesen): immer mit „ca.“ anzeigen.
+    var isEstimate: Bool = false
     var demo: DemoLook? = nil
+
+    var isProtected: Bool { isFavorite || isKept }
+
+    func sized(_ exact: Int64?) -> LibItem {
+        guard let exact else { return self }
+        var next = self
+        next.bytes = exact
+        next.isEstimate = false
+        return next
+    }
 
     /// Kurzangabe der Qualität: "4K", "1080p", "720p".
     var qualityLabel: String {
@@ -43,15 +58,100 @@ struct LibItem: Identifiable, Hashable {
     }
 }
 
+/// Summe von Dateigrößen. `isEstimate`, sobald auch nur eine davon geschätzt ist.
+struct ByteSum: Equatable {
+    var bytes: Int64 = 0
+    var isEstimate = false
+
+    init(bytes: Int64 = 0, isEstimate: Bool = false) {
+        self.bytes = bytes
+        self.isEstimate = isEstimate
+    }
+
+    init(_ items: [LibItem]) {
+        for item in items { bytes += item.bytes; if item.isEstimate { isEstimate = true } }
+    }
+
+    static func + (a: ByteSum, b: ByteSum) -> ByteSum { ByteSum(bytes: a.bytes + b.bytes, isEstimate: a.isEstimate || b.isEstimate) }
+}
+
+/// Was die Person entschieden hat. Gilt in allen Bereichen, nicht nur dort, wo es entschieden wurde
+/// (Nachprüfung 22.12.2026, Fehler 2–4), und wird auf diesem iPhone gemerkt.
+struct Choices: Codable, Equatable {
+    /// Zum Löschen vorgemerkt (Weg-Stapel des Durchgangs). `because` = Bilder desselben Motivs, auf die sich der Hinweis
+    /// „ein ähnliches, besseres Bild bleibt“ stützte.
+    struct Mark: Codable, Equatable {
+        let id: String
+        var because: [String] = []
+    }
+
+    /// „Behalten“ im Durchgang und „Alle behalten“ in einer Serie.
+    var kept: Set<String> = []
+    /// In einer Serie selbst als bleibendes Bild gewählt.
+    var keepers: Set<String> = []
+    var trash: [Mark] = []
+
+    var trashIDs: Set<String> { Set(trash.map(\.id)) }
+    var protected: Set<String> { kept.union(keepers) }
+
+    mutating func keep(_ ids: [String]) {
+        trash.removeAll { ids.contains($0.id) }
+        kept.formUnion(ids)
+    }
+
+    mutating func mark(_ id: String, because: [String]) {
+        kept.remove(id)
+        keepers.remove(id)
+        trash.removeAll { $0.id == id }
+        trash.append(Mark(id: id, because: because))
+    }
+
+    /// Dieses Bild bleibt in seiner Serie; die frühere Wahl gilt nicht mehr.
+    mutating func choose(_ id: String, among members: [String]) {
+        keepers.subtract(members)
+        trash.removeAll { $0.id == id }
+        keepers.insert(id)
+    }
+
+    /// Gelöschte Bilder vergessen.
+    mutating func forget(_ ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        trash.removeAll { ids.contains($0.id) }
+        kept.subtract(ids)
+        keepers.subtract(ids)
+    }
+
+    // MARK: Speicher (UserDefaults)
+
+    static let key = "lichtung.choices"
+    /// Frühere Fassungen merkten „behalten“ unter zwei eigenen Schlüsseln.
+    private static let oldKeys = ["lichtung.pass.kept", "lichtung.series.kept"]
+
+    static func load(_ defaults: UserDefaults) -> Choices {
+        if let data = defaults.data(forKey: key), let saved = try? JSONDecoder().decode(Choices.self, from: data) { return saved }
+        var result = Choices()
+        for old in oldKeys { result.kept.formUnion(defaults.stringArray(forKey: old) ?? []) }
+        return result
+    }
+
+    func save(_ defaults: UserDefaults) {
+        guard let data = try? JSONEncoder().encode(self) else { return }
+        defaults.set(data, forKey: Self.key)
+        for old in Self.oldKeys { defaults.removeObject(forKey: old) }
+    }
+}
+
 /// Abgelaufener Screenshot mit Art, Datum und Grund.
-struct ExpiredShot: Identifiable, Hashable {
-    let item: LibItem
+struct ExpiredShot: Identifiable, Hashable, Codable {
+    var item: LibItem
     let kind: ScreenshotKind
     let expiresOn: Date
     let dateFromText: Bool
     let confidence: Double
     /// Erkannter Kopf des Screenshots (erste sinnvolle Zeile), für die Liste.
     let headline: String
+    /// Das Datum, wie es im Bild steht (bei Abholcodes ohne die zugegebenen Tage).
+    var readDate: Date? = nil
     var id: String { item.id }
     /// Sicher erkannt → vorausgewählt. Unsicher → „vermutlich“, nicht vorausgewählt.
     var isSure: Bool { dateFromText && confidence >= ExpiryParser.sureConfidence }
@@ -64,67 +164,64 @@ struct ScreenshotReading: Codable, Equatable {
 }
 
 /// Ein Bild einer Serie mit Messwerten und Grund.
-struct SeriesMember: Identifiable, Hashable {
-    let item: LibItem
+struct SeriesMember: Identifiable, Hashable, Codable {
+    var item: LibItem
     let metrics: ShotMetrics
     var id: String { item.id }
 }
 
 /// Serie ähnlicher Bilder (innerhalb von Sekunden aufgenommen) mit vorgeschlagenem besten Bild.
-struct PhotoSeries: Identifiable, Hashable {
+struct PhotoSeries: Identifiable, Hashable, Codable {
     let id: String
     let members: [SeriesMember]
     let keepIndex: Int
     let keepReasons: [ShotReason]
 
-    /// Bestes Bild wählen. Favoriten gehen vor. nil, wenn nichts vorzuschlagen ist (unter 2 Bildern oder nur Favoriten).
-    static func make(id: String, members: [SeriesMember]) -> PhotoSeries? {
-        guard members.count >= 2, members.contains(where: { !$0.item.isFavorite }) else { return nil }
-        let favorites = members.indices.filter { members[$0].item.isFavorite }
-        if !favorites.isEmpty {
-            let best = SeriesGrouping.best(favorites.map { members[$0].metrics })
-            return PhotoSeries(id: id, members: members, keepIndex: favorites[best.index], keepReasons: [.favorite])
-        }
+    /// Bestes Bild wählen. Die eigene Wahl geht vor, dann Favoriten, dann bewusst Behaltenes.
+    /// nil, wenn nichts vorzuschlagen ist (unter 2 Bildern oder nur geschützte).
+    static func make(id: String, members: [SeriesMember], chosen: Set<String> = []) -> PhotoSeries? {
+        guard members.count >= 2, members.contains(where: { !$0.item.isProtected }) else { return nil }
         let best = SeriesGrouping.best(members.map(\.metrics))
+        if let own = members.firstIndex(where: { chosen.contains($0.id) }) {
+            return PhotoSeries(id: id, members: members, keepIndex: own, keepReasons: own == best.index ? best.reasons : [.yourChoice])
+        }
+        let favorites = members.indices.filter { members[$0].item.isFavorite }
+        let kept = members.indices.filter { members[$0].item.isKept }
+        for (group, reason) in [(favorites, ShotReason.favorite), (kept, ShotReason.kept)] where !group.isEmpty {
+            let first = SeriesGrouping.best(group.map { members[$0].metrics })
+            return PhotoSeries(id: id, members: members, keepIndex: group[first.index], keepReasons: [reason])
+        }
         return PhotoSeries(id: id, members: members, keepIndex: best.index, keepReasons: best.reasons)
     }
 
     var date: Date? { members.first?.item.date }
     var totalBytes: Int64 { members.reduce(0) { $0 + $1.item.bytes } }
-    /// Was weg kann, wenn `keep` bleibt. Favoriten sind nie dabei.
-    func deletable(keep: Int? = nil) -> [SeriesMember] {
-        let k = keep ?? keepIndex
-        return members.enumerated().filter { $0.offset != k && !$0.element.item.isFavorite }.map(\.element)
-    }
-    var deletableBytes: Int64 { deletable().reduce(0) { $0 + $1.item.bytes } }
-
-    /// Platz des vom Nutzer gewählten Bildes; gibt es das Bild nicht mehr, gilt wieder der Vorschlag.
-    func index(keeping id: String?) -> Int {
-        guard let id, let i = members.firstIndex(where: { $0.id == id }) else { return keepIndex }
-        return i
+    /// Was weg kann. Favoriten und Behaltenes sind nie dabei.
+    func deletable() -> [SeriesMember] {
+        members.enumerated().filter { $0.offset != keepIndex && !$0.element.item.isProtected }.map(\.element)
     }
 
-    func rejectReason(_ index: Int, keep: Int) -> ShotReason {
+    func rejectReason(_ index: Int) -> ShotReason {
         if members[index].item.isFavorite { return .favorite }
-        return SeriesGrouping.rejectReason(members[index].metrics, best: members[keep].metrics)
+        if members[index].item.isKept { return .kept }
+        return SeriesGrouping.rejectReason(members[index].metrics, best: members[keepIndex].metrics)
     }
 }
 
-/// Exakt gleiche Bilder: das erste bleibt, die Kopien können weg. Ist ein Favorit dabei, bleibt der Favorit.
-struct DuplicateGroup: Identifiable, Hashable {
-    let items: [LibItem]
+/// Bilder mit gleichem Dateiinhalt: das erste bleibt, die Kopien können weg. Favoriten und Behaltenes bleiben immer.
+struct DuplicateGroup: Identifiable, Hashable, Codable {
+    var items: [LibItem]
 
     init(items: [LibItem]) {
-        self.items = items.filter(\.isFavorite) + items.filter { !$0.isFavorite }
+        self.items = items.filter(\.isProtected) + items.filter { !$0.isProtected }
     }
 
     var id: String { items.first?.id ?? "" }
-    var extras: [LibItem] { items.dropFirst().filter { !$0.isFavorite } }
-    var extraBytes: Int64 { extras.reduce(0) { $0 + $1.bytes } }
+    var extras: [LibItem] { items.dropFirst().filter { !$0.isProtected } }
 }
 
 /// Ergebnis einer Durchsicht der Mediathek.
-struct LibraryReport {
+struct LibraryReport: Codable {
     var expired: [ExpiredShot] = []
     var series: [PhotoSeries] = []
     var duplicates: [DuplicateGroup] = []
@@ -144,11 +241,81 @@ struct LibraryReport {
     var unreadable: Set<String> = []
     /// So viele Bilder mit zeitlichem Nachbarn wurden aus Zeitgründen nicht auf Serien verglichen (die ältesten).
     var seriesUnchecked = 0
+    /// So viele Bilder konnten nicht auf Kopien geprüft werden (Zeit oder nur in iCloud).
+    var copiesUnchecked = 0
+    /// Bilder, die dasselbe zeigen (Serie und Kopien zusammen), das beste zuerst. Bleibt stehen, auch wenn welche gelöscht werden:
+    /// Die letzte Prüfung vor dem Löschen sieht daran, ob von einem Motiv noch etwas übrig ist.
+    var motifs: [[String]] = []
     var scannedAt: Date = .now
     /// Wie viele Bilder und Videos angesehen wurden.
     var scannedCount: Int = 0
-    /// Summe der Dateigrößen der angesehenen Bilder und Videos.
+    /// Summe der Dateigrößen der angesehenen Bilder und Videos, meist zum Teil geschätzt.
     var scannedBytes: Int64 = 0
+    var scannedIsEstimate = false
+
+    /// Serien und Kopien-Gruppen, die ein Bild gemeinsam haben, zu Motiven verbinden.
+    func linkedMotifs() -> [[String]] {
+        var groups: [[String]] = series.map { s in
+            let keep = s.members[s.keepIndex].id
+            return [keep] + s.members.map(\.id).filter { $0 != keep }
+        }
+        groups += duplicates.map { $0.items.map(\.id) }
+        var result: [[String]] = []
+        var place: [String: Int] = [:]
+        for group in groups {
+            let hits = Set(group.compactMap { place[$0] }).sorted()
+            guard let target = hits.first else {
+                for id in group { place[id] = result.count }
+                result.append(group)
+                continue
+            }
+            var merged = result[target]
+            for other in hits.dropFirst() { merged += result[other]; result[other] = [] }
+            var seen = Set(merged)
+            merged += group.filter { seen.insert($0).inserted }
+            result[target] = merged
+            for id in merged { place[id] = target }
+        }
+        return result.filter { $0.count > 1 }
+    }
+
+    /// Der Bericht, wie ihn die App zeigt: Behaltenes und Vorgemerktes aus allen Bereichen genommen, eigene Wahl beachtet.
+    /// In einer Serie zählt nur, was nicht schon auf dem Weg-Stapel liegt: So kann nie das vorgemerkte Bild als „bleibt“ gelten.
+    func applying(_ choices: Choices) -> LibraryReport {
+        let away = choices.trashIDs, stays = choices.protected
+        func open(_ item: LibItem) -> Bool { !item.isFavorite && !away.contains(item.id) && !stays.contains(item.id) }
+        func marked(_ item: LibItem) -> LibItem {
+            var next = item
+            next.isKept = stays.contains(item.id)
+            return next
+        }
+        var r = self
+        r.expired = expired.filter { open($0.item) }
+        r.oldScreenshots = oldScreenshots.filter(open)
+        r.videos = videos.filter(open)
+        r.series = series.compactMap { s in
+            let members = s.members.filter { !away.contains($0.id) }.map { SeriesMember(item: marked($0.item), metrics: $0.metrics) }
+            return PhotoSeries.make(id: s.id, members: members, chosen: choices.keepers)
+        }
+        r.duplicates = duplicates.compactMap { g in
+            let group = DuplicateGroup(items: g.items.filter { !away.contains($0.id) }.map(marked))
+            return group.extras.isEmpty ? nil : group
+        }
+        return r
+    }
+
+    /// Gemessene Größen überall eintragen.
+    mutating func apply(sizes: [String: Int64]) {
+        items = items.map { $0.sized(sizes[$0.id]) }
+        for i in expired.indices { expired[i].item = expired[i].item.sized(sizes[expired[i].id]) }
+        oldScreenshots = oldScreenshots.map { $0.sized(sizes[$0.id]) }
+        videos = videos.map { $0.sized(sizes[$0.id]) }
+        series = series.map { s in
+            PhotoSeries(id: s.id, members: s.members.map { SeriesMember(item: $0.item.sized(sizes[$0.id]), metrics: $0.metrics) },
+                        keepIndex: s.keepIndex, keepReasons: s.keepReasons)
+        }
+        for i in duplicates.indices { duplicates[i].items = duplicates[i].items.map { $0.sized(sizes[$0.id]) } }
+    }
 
     func items(in month: Date, calendar: Calendar = .current) -> [LibItem] {
         guard let end = calendar.date(byAdding: .month, value: 1, to: month) else { return [] }
@@ -182,18 +349,35 @@ struct LibraryReport {
         }
     }
 
-    /// Was in einem Bereich weg könnte: die Vorschläge, bei alten Screenshots und Videos alles zum Selbst-Wählen.
+    /// Was in einem Bereich weg könnte: die Vorschläge, bei alten Screenshots (nur gelesene) und Videos alles zum Selbst-Wählen.
     func candidates(_ area: AreaKind) -> [LibItem] {
         switch area {
-        case .oldScreenshots: return oldScreenshots
+        case .oldScreenshots: return oldScreenshots.filter { !unread.contains($0.id) }
         case .videos: return videos
         default: return proposal(area)
         }
     }
 
-    func bytes(_ area: AreaKind) -> Int64 {
-        candidates(area).reduce(0) { $0 + $1.bytes }
+    /// Bereiche, die in die große Zahl zählen: alles außer großen Videos (die wählt man selbst).
+    static let counted: [AreaKind] = [.expired, .series, .duplicates, .oldScreenshots]
+
+    /// Die eine Rechenregel für alle Summen (Start, Balken, Zeilen, Bilanz): Jedes Bild zählt einmal, im ersten Bereich, in dem es
+    /// steht. Darum ergeben die Zeilen ohne Videos genau die große Zahl.
+    func sum(_ area: AreaKind) -> ByteSum {
+        guard Self.counted.contains(area) else { return ByteSum(candidates(area)) }
+        var seen = Set<String>()
+        for other in Self.counted {
+            let fresh = candidates(other).filter { seen.insert($0.id).inserted }
+            if other == area { return ByteSum(fresh) }
+        }
+        return ByteSum()
     }
+
+    /// „Können weg“: Summe der gezählten Bereiche, ohne große Videos.
+    var proposed: ByteSum { Self.counted.reduce(ByteSum()) { $0 + sum($1) } }
+    var proposedBytes: Int64 { proposed.bytes }
+
+    func bytes(_ area: AreaKind) -> Int64 { sum(area).bytes }
 
     /// Anzahl, die in der Zeile steht (Screenshots, Serien, Kopien, Videos).
     func count(_ area: AreaKind) -> Int {
@@ -206,26 +390,13 @@ struct LibraryReport {
         }
     }
 
-    /// Bereiche, die in die große Zahl zählen: alles außer großen Videos (die wählt man selbst).
-    static let counted: [AreaKind] = [.expired, .series, .duplicates, .oldScreenshots]
-
-    /// Summe der Vorschläge; ein Bild, das in mehreren Bereichen steht, zählt nur einmal (Hinweis Astra).
-    var proposedBytes: Int64 {
-        var seen = Set<String>()
-        var sum: Int64 = 0
-        for area in Self.counted {
-            for item in candidates(area) where seen.insert(item.id).inserted { sum += item.bytes }
-        }
-        return sum
-    }
-
     /// Gründe, warum Bilder im Durchgang zur Löschung vorgeschlagen werden (ohne Eintrag = kein Vorschlag).
     func passHints() -> [String: PassHint] {
         var hints: [String: PassHint] = [:]
         for g in duplicates { for item in g.extras { hints[item.id] = .duplicate } }
         for s in series {
-            for i in s.members.indices where i != s.keepIndex && !s.members[i].item.isFavorite {
-                hints[s.members[i].id] = .series(s.rejectReason(i, keep: s.keepIndex))
+            for i in s.members.indices where i != s.keepIndex && !s.members[i].item.isProtected {
+                hints[s.members[i].id] = .series(s.rejectReason(i))
             }
         }
         for shot in expired { hints[shot.id] = .expired(shot) }
@@ -263,7 +434,7 @@ struct LibraryReport {
                 if let f = reading.finding {
                     if f.isExpired(now: now, calendar: calendar) {
                         expired.append(ExpiredShot(item: item, kind: f.kind, expiresOn: f.expiresOn, dateFromText: f.dateFromText,
-                                                   confidence: f.confidence, headline: reading.headline))
+                                                   confidence: f.confidence, headline: reading.headline, readDate: f.readDate))
                     }
                     continue
                 }
@@ -356,6 +527,14 @@ enum PassHint: Hashable {
     case duplicate
 }
 
+/// Von manchen Motiven bliebe kein Bild übrig: Die App fragt, statt still zu löschen.
+struct WipeWarning: Equatable {
+    let items: [LibItem]
+    /// Je Motiv das Bild, das sich zum Behalten anbietet.
+    let keep: [String]
+    let premium: Bool
+}
+
 /// Was gerade gelöscht wurde (für die Bilanz).
 struct DeletionResult: Identifiable, Equatable {
     let id = UUID()
@@ -365,12 +544,14 @@ struct DeletionResult: Identifiable, Equatable {
     let date: Date
     /// Posten des Auszugs („Bordkarte VIE → BER −4 MB“).
     var lines: [DeletionLine] = []
-    /// Was danach noch als Vorschlag übrig ist („Kann noch weg“).
-    var remaining: Int64 = 0
+    /// Was danach noch als Vorschlag übrig ist („Kann noch weg“), nach derselben Rechenregel wie auf dem Start.
+    var remaining = ByteSum()
+    var isEstimate = false
 }
 
 /// Ein Posten im Auszug der Bilanz.
 struct DeletionLine: Hashable {
     let title: String
     let bytes: Int64
+    var isEstimate = false
 }

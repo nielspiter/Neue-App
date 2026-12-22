@@ -7,11 +7,14 @@ struct Ledger: Codable, Equatable {
         var count: Int = 0
         var byArea: [String: Int64] = [:]
         var countByArea: [String: Int] = [:]
+        /// true, wenn eine der Größen nur geschätzt war (fehlt in Daten früherer Fassungen).
+        var estimated: Bool?
     }
 
     var months: [String: Month] = [:]
 
     var totalFreed: Int64 { months.values.reduce(0) { $0 + $1.freed } }
+    var totalIsEstimate: Bool { months.values.contains { $0.estimated == true } }
     /// Erster Monat mit Löschung ("2026-09").
     var firstMonth: String? { months.filter { $0.value.freed > 0 }.keys.min() }
 
@@ -19,7 +22,7 @@ struct Ledger: Codable, Equatable {
         months[FreeAllowance.monthKey(date, calendar: calendar)] ?? Month()
     }
 
-    mutating func record(bytes: Int64, count: Int, area: AreaKind?, now: Date, calendar: Calendar = .current) {
+    mutating func record(bytes: Int64, count: Int, area: AreaKind?, now: Date, isEstimate: Bool = false, calendar: Calendar = .current) {
         let key = FreeAllowance.monthKey(now, calendar: calendar)
         var m = months[key] ?? Month()
         m.freed += max(0, bytes)
@@ -27,6 +30,7 @@ struct Ledger: Codable, Equatable {
         let a = area?.rawValue ?? "pass"
         m.byArea[a, default: 0] += max(0, bytes)
         m.countByArea[a, default: 0] += max(0, count)
+        if isEstimate { m.estimated = true }
         months[key] = m
     }
 
@@ -37,7 +41,7 @@ struct Ledger: Codable, Equatable {
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: 1))
     }
 
-    private static let key = "lichtung.ledger"
+    static let key = "lichtung.ledger"
 
     static func load(_ defaults: UserDefaults = .standard) -> Ledger {
         guard let data = defaults.data(forKey: key), let l = try? JSONDecoder().decode(Ledger.self, from: data) else { return Ledger() }

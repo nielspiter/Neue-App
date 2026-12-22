@@ -14,6 +14,8 @@ struct ExpiryFinding: Equatable, Codable, Sendable {
     let dateFromText: Bool
     /// 0…1, wird als Sicherheitsstufe angezeigt.
     let confidence: Double
+    /// Das Datum, wie es im Bild steht (ohne die Puffer-Tage bei Abholcodes). Nur das darf als „gelesen“ gezeigt werden.
+    var readDate: Date? = nil
 
     /// Nur „sicher“, wenn das Datum bei einem Veranstaltungs- oder „gültig bis“-Wort steht. Nur das wird vorausgewählt.
     var isSure: Bool { dateFromText && confidence >= ExpiryParser.sureConfidence }
@@ -28,6 +30,9 @@ struct ExpiryFinding: Equatable, Codable, Sendable {
 ///
 /// Grundsatz (Prüfung 22.12.2026, Lichtung-P1): Lieber „vermutlich“ als falsch „sicher“. Preise, Versionen und
 /// Kaufdaten sind kein Ablaufdatum; mehrdeutige Angaben zählen mit dem späteren Tag und nie als sicher.
+/// Zweiter Durchgang (Nachprüfung 22.12.2026): „Sicher“ gibt es nur, wenn die App JEDE datumsähnliche Angabe im Bild verstanden
+/// hat. Bleibt etwas übrig (Preis neben einem Datum, Rückfahrt ohne Datum, Mehrfachkarte, verschobener Termin, Geldwert),
+/// steht der Screenshot höchstens als „Datum unsicher“ in der Liste und wird nie vorausgewählt.
 enum ExpiryParser {
     static let sureConfidence = 0.8
 
@@ -102,6 +107,14 @@ enum ExpiryParser {
         let role: DateRole
         /// false bei mehrdeutiger Schreibweise (US/EU) oder fehlendem Jahr mit Tag vor der Aufnahme.
         let certain: Bool
+        /// Spätester Tag, der mit der Schreibweise gemeint sein kann.
+        let latest: Date
+    }
+
+    /// Alles, was im Text nach einem Datum aussieht. `doubt` = etwas davon ließ sich nicht sicher deuten.
+    struct Reading: Equatable, Sendable {
+        var dates: [FoundDate] = []
+        var doubt = false
     }
 
     /// Ganze Monatsnamen und übliche Abkürzungen. Nur ganze Wörter zählen („Mail“ ist nicht „Mai“).
@@ -129,11 +142,15 @@ enum ExpiryParser {
     private static let needYear: Set<String> = ["out", "set", "ago", "may", "mar", "march", "mag", "gen", "lis", "lut", "sie", "gru"]
 
     private static let currency = #"(?:€|\$|£|chf|eur|euro|euros|usd|gbp|pln|zł|fr\.)"#
-    private static let amountBefore = compile(currency + #"\s*$|(?:preis|price|prix|precio|prezzo|preço|prijs|cena|summe|total|totale|gesamt|betrag|kostet|amount)\s*:?\s*$"#)
-    private static let amountAfter = compile(#"^\s*(?:"# + currency + #"(?!\p{L})|%|,-|kg|km|mb|gb)"#)
+    private static let priceWord = #"(?:preis|price|prix|precio|prezzo|preço|prijs|cena|summe|total|totale|gesamt|betrag|kostet|amount)"#
+    /// Preis in derselben Zeile: Die Zahl ist kein Datum. Steht der Preis erst in der nächsten Zeile, bleibt es ein Datum, aber mit Zweifel.
+    private static let amountBefore = compile(currency + #"[^\S\n]*$|"# + priceWord + #"[^\S\n]*:?[^\S\n]*$"#)
+    private static let amountAfter = compile(#"^[^\S\n]*(?:"# + currency + #"(?!\p{L})|%|,-|kg|km|mb|gb)"#)
+    private static let amountNear = compile(#"^\s*"# + currency + #"(?!\p{L})"#)
+    private static let amountAbove = compile(currency + #"\s*$|"# + priceWord + #"\s*:?\s*$"#)
     private static let versionBefore = compile(#"(?<!\p{L})(?:ios|ipados|macos|watchos|android|version|vers\.|ver\.|v|update|build|kapitel|abschnitt|§)\s*$"#)
 
-    private static let iso = compile(#"(?<!\d)(20\d{2})-(\d{1,2})-(\d{1,2})(?!\d)"#)
+    private static let iso = compile(#"(?<!\d)(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)"#)
     /// 03.11.2026 · 3. 11. 2026 · 3.11.26
     private static let dotYear = compile(#"(?<![\d.:/,-])(\d{1,2})\.\s?(\d{1,2})\.(?:\s?(\d{4})|(\d{2}))(?![\d:]|[.,]\d)"#)
     /// 3.11. – ohne Jahr nur mit Schlusspunkt, sonst ist es ein Preis oder eine Version.
@@ -145,20 +162,52 @@ enum ExpiryParser {
     /// May 12, 2025 · Nov 3
     private static let monthDay = compile(#"(?<![\p{L}\d]|\d\s|\d\.\s)(\p{L}{3,})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?![\d:.\p{L}])(?:,?\s+(\d{4})(?!\d))?"#)
 
-    private static let english = regex(["the", "your", "valid", "departure", "departs", "flight", "seat", "date", "time", "order", "admission", "boarding pass", "expires"])
+    /// 25OCT26 · 03NOV · wie auf Bordkarten
+    private static let compact = compile(#"(?<![\p{L}\d])(\d{1,2})(jan|feb|mar|mär|mrz|apr|may|mai|jun|jul|aug|sept|sep|oct|okt|nov|dec|dez|dic|déc|fev|fév|ene|abr|ago|ott|gen|mag|giu|lug)(\d{4}|\d{2})?(?![\p{L}\d])"#)
+    /// „25 Oct 27“: zweistelliges Jahr nach dem Monatsnamen, oder doch eine Uhrzeit?
+    private static let shortYear = compile(#"^,?[^\S\n]*'?([2-5]\d)(?![\d:.,])"#)
+
+    /// Was wie ein Datum aussieht, aber von keinem der Muster oben gelesen wurde → Zweifel.
+    private static let leftoverLong = compile(#"(?<!\d)\d{1,4}[^\S\n]?[./-][^\S\n]?\d{1,2}[^\S\n]?[./-][^\S\n]?\d{2,4}(?!\d)"#)
+    private static let leftoverShort = compile(#"(?<![\d.,:/-])(\d{1,2})[./](\d{1,2})(?![\d.,:/])"#)
+    private static let leftoverMonthYear = compile(#"(?<![\d./-])\d{1,2}[/.-]20\d{2}(?!\d)"#)
+    private static let leftoverName = compile(#"(?<!\d)\d{1,2}\.?[^\S\n]+\p{L}{3,}\.?[^\S\n]+20\d{2}(?!\d)|\p{L}{3,}\.?[^\S\n]+\d{1,2},?[^\S\n]+20\d{2}(?!\d)"#)
+    private static let anyYear = compile(#"(?<!\d)(20\d{2})(/\d{2})?(?!\d)"#)
+    private static let anyWord = compile(#"(?<!\p{L})\p{L}{3,}(?!\p{L})"#)
+
+    /// Wörter, die es nur im Englischen gibt: Zahlen-Daten können dann Monat/Tag/Jahr sein.
+    private static let englishWords = ["the", "your", "you", "valid", "departure", "departs", "flight*", "seat*", "date", "time", "order",
+                                       "admission", "boarding pass", "expires", "doors", "row", "section", "venue", "until", "through", "on",
+                                       "at", "and", "for", "from", "to", "event", "passenger*", "reservation", "please", "show", "starts"]
+    private static let english = regex(englishWords)
+    /// Wörter aus Sprachen, in denen der Tag immer vor dem Monat steht.
+    private static let dayFirstWords = ["bis", "und", "uhr", "für", "flug*", "bordkarte*", "einlass*", "gültig*", "reservierung*", "anreise*", "abreise*",
+                                        "hinfahrt*", "rückfahrt*", "fahrkarte*", "eintrittskarte*", "gutschein*", "abholcode*", "sitzplatz*", "konzert*",
+                                        "vol", "départ*", "le", "du", "au", "carte d'embarquement", "valable*", "séance", "siège", "arrivée",
+                                        "vuelo", "salida*", "tarjeta de embarque", "válido*", "hasta", "asiento", "fecha", "llegada",
+                                        "volo", "partenza*", "carta d'imbarco", "valido*", "biglietto", "arrivo",
+                                        "voo", "partida*", "cartão de embarque", "até", "bilhete*", "assento", "chegada",
+                                        "vlucht*", "vertrek*", "instapkaart*", "geldig*", "aankomst",
+                                        "wylot*", "karta pokładowa", "ważny*", "ważna*", "bilet*", "przyjazd"]
+    private static let dayFirst = regex(dayFirstWords)
 
     /// Alle Daten im Text (ohne Rolle). Jahr fehlt → Jahr der Aufnahme (liegt das Datum dann > 60 Tage davor, das Folgejahr).
     static func dates(in text: String, captured: Date, calendar: Calendar) -> [Date] {
-        found(in: text, captured: captured, calendar: calendar).map(\.date)
+        read(text, captured: captured, calendar: calendar).dates.map(\.date)
     }
 
-    static func found(in text: String, captured: Date, calendar: Calendar) -> [FoundDate] {
+    private static func hit(_ re: NSRegularExpression, _ s: String) -> Bool {
+        re.firstMatch(in: s, range: NSRange(location: 0, length: (s as NSString).length)) != nil
+    }
+
+    static func read(_ text: String, captured: Date, calendar: Calendar) -> Reading {
         let low = normalized(text)
         let ns = low as NSString
         let whole = NSRange(location: 0, length: ns.length)
         let capYear = calendar.component(.year, from: captured)
-        let isEnglish = english.firstMatch(in: low, range: whole) != nil
-        var result: [FoundDate] = []
+        let isEnglish = hit(english, low), isDayFirst = hit(dayFirst, low)
+        var result = Reading()
+        var covered: [NSRange] = []
 
         func int(_ m: NSTextCheckingResult, _ i: Int) -> Int? {
             m.range(at: i).location == NSNotFound ? nil : Int(ns.substring(with: m.range(at: i)))
@@ -169,74 +218,127 @@ enum ExpiryParser {
                   calendar.component(.month, from: date) == mo else { return nil } // 31.2. gibt es nicht
             return date
         }
-        /// Preis, Prozent oder Versionsnummer davor oder danach → kein Datum.
-        func isNumberNotDate(_ range: NSRange) -> Bool {
+        func before(_ range: NSRange) -> String {
             let from = max(0, range.location - 16)
-            let before = ns.substring(with: NSRange(location: from, length: range.location - from))
-            let end = range.location + range.length
-            let after = ns.substring(with: NSRange(location: end, length: min(8, ns.length - end)))
-            func hit(_ re: NSRegularExpression, _ s: String) -> Bool {
-                re.firstMatch(in: s, range: NSRange(location: 0, length: (s as NSString).length)) != nil
-            }
-            return hit(amountBefore, before) || hit(versionBefore, before) || hit(amountAfter, after)
+            return ns.substring(with: NSRange(location: from, length: range.location - from))
         }
-        func add(_ m: NSTextCheckingResult, _ d: Int, _ mo: Int, _ y: Int?, certain: Bool = true) {
-            guard !isNumberNotDate(m.range) else { return }
+        func after(_ range: NSRange) -> String {
+            let end = range.location + range.length
+            return ns.substring(with: NSRange(location: end, length: min(12, ns.length - end)))
+        }
+        /// Preis, Prozent oder Versionsnummer in derselben Zeile → kein Datum.
+        func isNumberNotDate(_ range: NSRange) -> Bool {
+            hit(amountBefore, before(range)) || hit(versionBefore, before(range)) || hit(amountAfter, after(range))
+        }
+        /// `y` nil = kein Jahr angegeben. `fullYear` = vierstellig, dann kann es kein Preis sein.
+        func add(_ m: NSTextCheckingResult, _ d: Int, _ mo: Int, _ y: Int?, fullYear: Bool = false, certain: Bool = true) {
+            covered.append(m.range)
+            if !fullYear, isNumberNotDate(m.range) { result.doubt = true; return }
+            // „Rückfahrt 25.10.2026“, darunter „€ 59,80“: Datum zählt, aber nichts wird als sicher behauptet.
+            if hit(amountNear, after(m.range)) || hit(amountAbove, before(m.range)) { result.doubt = true }
             var sure = certain
             var date: Date
+            var latest: Date
             if var year = y {
                 if year < 100 { year += 2000 }
-                guard let exact = day(d, mo, year) else { return }
+                guard let exact = day(d, mo, year) else { result.doubt = true; return }
                 date = exact
+                latest = exact
             } else {
-                guard let guess = day(d, mo, capYear) else { return }
+                guard let guess = day(d, mo, capYear) else { result.doubt = true; return }
                 date = guess
+                latest = guess
                 if let limit = calendar.date(byAdding: .day, value: -60, to: captured), date < limit {
                     date = day(d, mo, capYear + 1) ?? date
+                    latest = date
                 } else if date < calendar.startOfDay(for: captured) {
                     // „5.11.“ auf einem Bild vom 20.12.: vorbei oder nächstes Jahr? Nicht sicher.
                     sure = false
+                    latest = day(d, mo, capYear + 1) ?? date
+                }
+                // „25 Oct 27“: Ist die Zahl dahinter das Jahr, gilt der spätere Tag.
+                let rest = after(m.range)
+                if let short = shortYear.firstMatch(in: rest, range: NSRange(location: 0, length: (rest as NSString).length)),
+                   let yy = Int((rest as NSString).substring(with: short.range(at: 1))), let other = day(d, mo, 2000 + yy) {
+                    sure = false
+                    date = max(date, other)
+                    latest = max(latest, other)
                 }
             }
-            result.append(FoundDate(date: date, role: role(ns, m.range), certain: sure))
+            result.dates.append(FoundDate(date: date, role: role(ns, m.range), certain: sure, latest: latest))
+        }
+        /// Zahlen-Datum a/b/Jahr. Nur wenn die Sprache eindeutig den Tag zuerst nennt, ist es sicher.
+        func numeric(_ m: NSTextCheckingResult, _ a: Int, _ b: Int, _ y: Int, dots: Bool) {
+            let full = y >= 1000
+            if a > 12 || a == b { add(m, a, b, y, fullYear: full); return }
+            if b > 12 { add(m, b, a, y, fullYear: full); return }
+            let clear = dots ? (!isEnglish || isDayFirst) : (isDayFirst && !isEnglish)
+            if clear {
+                add(m, a, b, y, fullYear: full)
+            } else {
+                // 12/10/2026: 12. Oktober oder 10. Dezember. Es zählt der spätere Tag, nie als sicher.
+                add(m, min(a, b), max(a, b), y, fullYear: full, certain: false)
+            }
         }
 
         for m in iso.matches(in: low, range: whole) {
-            if let y = int(m, 1), let mo = int(m, 2), let d = int(m, 3) { add(m, d, mo, y) }
+            if let y = int(m, 1), let mo = int(m, 2), let d = int(m, 3) { add(m, d, mo, y, fullYear: true) }
         }
         for m in dotYear.matches(in: low, range: whole) {
-            if let d = int(m, 1), let mo = int(m, 2), let y = int(m, 3) ?? int(m, 4) { add(m, d, mo, y) }
+            if let a = int(m, 1), let b = int(m, 2), let y = int(m, 3) ?? int(m, 4) { numeric(m, a, b, y, dots: true) }
         }
         for m in dotShort.matches(in: low, range: whole) {
             if let d = int(m, 1), let mo = int(m, 2) { add(m, d, mo, nil) }
         }
         for m in slash.matches(in: low, range: whole) {
-            guard let a = int(m, 1), let b = int(m, 2), let y = int(m, 3) else { continue }
-            if a > 12 { add(m, a, b, y) } else if b > 12 { add(m, b, a, y) }
-            else if a == b || !isEnglish { add(m, a, b, y) }
-            else {
-                // 12/10/2026 auf Englisch: 12. Oktober oder 10. Dezember. Es zählt der spätere Tag, nie als sicher.
-                add(m, min(a, b), max(a, b), y, certain: false)
-            }
+            if let a = int(m, 1), let b = int(m, 2), let y = int(m, 3) { numeric(m, a, b, y, dots: false) }
         }
         for m in dash.matches(in: low, range: whole) {
-            if let d = int(m, 1), let mo = int(m, 2), let y = int(m, 3) { add(m, d, mo, y) }
+            if let a = int(m, 1), let b = int(m, 2), let y = int(m, 3) { numeric(m, a, b, y, dots: false) }
         }
-        for m in dayMonth.matches(in: low, range: whole) {
-            let name = ns.substring(with: m.range(at: 2))
-            guard let d = int(m, 1), let mo = months[name] else { continue }
-            let y = int(m, 3)
-            if y == nil && needYear.contains(name) { continue }
-            add(m, d, mo, y)
+        func named(_ m: NSTextCheckingResult, dayAt: Int, nameAt: Int, yearAt: Int, needsYear: Bool) {
+            let name = ns.substring(with: m.range(at: nameAt))
+            guard let d = int(m, dayAt), let mo = months[name] else { return }
+            let y = int(m, yearAt)
+            if y == nil && needsYear && needYear.contains(name) { result.doubt = true; return }
+            add(m, d, mo, y, fullYear: (y ?? 0) >= 1000)
         }
-        for m in monthDay.matches(in: low, range: whole) {
-            let name = ns.substring(with: m.range(at: 1))
-            guard let mo = months[name], let d = int(m, 2) else { continue }
-            let y = int(m, 3)
-            if y == nil && needYear.contains(name) { continue }
-            add(m, d, mo, y)
+        for m in dayMonth.matches(in: low, range: whole) { named(m, dayAt: 1, nameAt: 2, yearAt: 3, needsYear: true) }
+        for m in monthDay.matches(in: low, range: whole) where !covered.contains(where: { NSIntersectionRange($0, m.range).length > 0 }) {
+            named(m, dayAt: 2, nameAt: 1, yearAt: 3, needsYear: true)
         }
+        for m in compact.matches(in: low, range: whole) { named(m, dayAt: 1, nameAt: 2, yearAt: 3, needsYear: false) }
+
+        if !result.doubt { result.doubt = hasLeftovers(low, covered: covered, last: result.dates.map(\.date).max(), calendar: calendar) }
         return result
+    }
+
+    /// Gibt es im Text noch etwas, das ein weiteres Datum sein kann („25/10“, „12/2026“, „25. října 2027“, „Saison 2026/27“)?
+    private static func hasLeftovers(_ low: String, covered: [NSRange], last: Date?, calendar: Calendar) -> Bool {
+        let ns = low as NSString
+        let whole = NSRange(location: 0, length: ns.length)
+        func free(_ range: NSRange) -> Bool { !covered.contains { NSIntersectionRange($0, range).length > 0 } }
+        for re in [leftoverLong, leftoverMonthYear, leftoverName] where re.matches(in: low, range: whole).contains(where: { free($0.range) }) {
+            return true
+        }
+        for m in leftoverShort.matches(in: low, range: whole) where free(m.range) {
+            guard let a = Int(ns.substring(with: m.range(at: 1))), let b = Int(ns.substring(with: m.range(at: 2))), a > 0, b > 0 else { continue }
+            guard (a <= 31 && b <= 12) || (a <= 12 && b <= 31) else { continue }
+            let from = max(0, m.range.location - 16), end = m.range.location + m.range.length
+            let price = hit(amountAbove, ns.substring(with: NSRange(location: from, length: m.range.location - from)))
+                || hit(amountNear, ns.substring(with: NSRange(location: end, length: min(12, ns.length - end))))
+            if !price { return true }
+        }
+        let lastYear = last.map { calendar.component(.year, from: $0) } ?? 0
+        for m in anyYear.matches(in: low, range: whole) where free(m.range) {
+            if m.range(at: 2).location != NSNotFound { return true }
+            if let y = Int(ns.substring(with: m.range(at: 1))), y > lastYear { return true }
+        }
+        for m in anyWord.matches(in: low, range: whole) where free(m.range) {
+            let word = ns.substring(with: m.range)
+            if months[word] != nil && !needYear.contains(word) { return true }
+        }
+        return false
     }
 
     // MARK: Rolle eines Datums
@@ -244,7 +346,8 @@ enum ExpiryParser {
     private static let validUntilWords = ["gültig bis", "valid until", "valid through", "valid thru", "expires*", "expiry*", "expiration*",
                                           "ablauf*", "läuft ab", "valable jusqu*", "expire le", "válido hasta", "caduca*", "valido fino*",
                                           "scade*", "scadenza", "válido até", "expira*", "geldig tot*", "verloopt*", "ważny do",
-                                          "ważna do", "ważne do", "einlösbar bis", "einzulösen bis"]
+                                          "ważna do", "ważne do", "einlösbar bis", "einzulösen bis",
+                                          "lagerfrist*", "abholfrist*", "pick up by"]
     private static let rolePatterns: [(role: DateRole, regex: NSRegularExpression)] = [
         (.validUntil, regex(validUntilWords)),
         (.event, regex([
@@ -256,7 +359,7 @@ enum ExpiryParser {
             "anreise*", "abreise*", "check-in", "check-out", "aufenthalt*", "tisch", "table for", "reservierung für", "reservierung am",
             "arrivée", "llegada", "arrivo", "chegada", "aankomst", "przyjazd", "wyjazd", "termin", "appointment",
         ])),
-        (.pickup, regex(["abhol*", "lagerfrist*", "pick up by", "pickup*", "ready for pick*", "retrait*", "recog*", "ritiro*", "levantamento*",
+        (.pickup, regex(["abhol*", "pickup*", "ready for pick*", "retrait*", "recog*", "ritiro*", "levantamento*",
                          "afhalen*", "afhaal*", "odbior*", "odbiór*"])),
         (.purchase, regex(["gekauft*", "kaufdatum", "kauf vom", "bestellt*", "bestelldatum*", "bestellung vom", "buchungsdatum", "gebucht*",
                            "buchung vom", "rechnung*", "ausgestellt*", "ausstellungsdatum", "erstellt*", "vorverkauf*", "verkauf*",
@@ -302,26 +405,58 @@ enum ExpiryParser {
             }
         }
         if best.role != .purchase, untilBefore.firstMatch(in: before, range: bWhole) != nil {
-            return best.role == .pickup ? .pickup : .validUntil
+            return .validUntil
         }
         return best.role
     }
+
+    // MARK: Zweifel
+
+    /// Gilt mehrmals oder länger als einen Tag.
+    private static let multiWords = ["mehrfachkarte*", "mehrfahrten*", "5er*", "6er*", "10er*", "zehnerkarte*", "streifenkarte*", "*wochenkarte*", "*wochenticket*",
+                                     "*monatskarte*", "*monatsticket*", "*jahreskarte*", "*jahresticket*", "saisonkarte*", "dauerkarte*", "abo", "abonnement*",
+                                     "mehrtages*", "mehrtägig*", "festivalpass*", "season ticket*", "season pass*", "multi*", "weekly*", "monthly*",
+                                     "annual*", "travelcard*", "interrail*", "eurail*", "carnet*", "abono*", "forfait*", "abbonamento*", "multicorsa*",
+                                     "settimanale", "mensile", "annuale", "assinatura*", "semanal", "mensal", "mensual", "anual", "hebdomadaire", "mensuel*",
+                                     "annuel*", "maandkaart*", "weekkaart*", "strippenkaart*", "rittenkaart*", "jaarkaart*", "karnet*", "miesięczn*",
+                                     "tygodniow*", "roczn*", "wieloprzejazdow*"]
+    /// Es gibt eine Rückfahrt: Dann müssen auch zwei Tage im Bild stehen.
+    private static let returnWords = ["hin- und rück*", "hin und rück*", "hin und zurück", "hin-/rück*", "rückfahrt*", "rückflug*", "rückreise*", "return*", "round trip*",
+                                      "round-trip*", "roundtrip*", "inbound", "retour*", "aller-retour*", "aller/retour*", "vuelta", "regreso", "ritorno",
+                                      "volta", "regresso", "terugreis*", "terugvlucht*", "heen en terug", "powrót*", "powrotn*", "z powrotem"]
+    /// Termin verlegt oder abgesagt, unbefristet, flexibel, Geldwert: nie als vorbei behaupten.
+    private static let openWords = ["verschoben*", "verlegt*", "nachhol*", "neuer termin", "ersatztermin*", "abgesagt*", "erstattung*", "verlängert*",
+                                    "postponed", "rescheduled", "cancelled", "canceled", "refund*", "extended", "reporté*", "annulé*", "rembours*",
+                                    "aplazad*", "pospuest*", "cancelad*", "reembols*", "rinviat*", "posticipat*", "annullat*", "rimbors*", "adiad*", "reagendad*",
+                                    "verplaatst*", "uitgesteld*", "geannuleerd*", "przełożon*", "odwołan*", "zwrot*",
+                                    "unbefristet*", "unbegrenzt gültig", "auf weiteres", "ohne ablaufdatum", "kein ablaufdatum", "no expiry*", "never expires",
+                                    "does not expire", "illimité*", "sin caducidad", "senza scadenza", "sem validade", "onbeperkt geldig", "bezterminow*",
+                                    "flex*", "open ticket*", "offenes ticket", "offene rück*",
+                                    "guthaben*", "restguthaben*", "restwert*", "wertgutschein*", "geschenk*", "gift*", "carte cadeau*", "chèque-cadeau*", "avoir",
+                                    "tarjeta regalo*", "buono regalo*", "carta regalo*", "cartão presente*", "vale-oferta*", "cadeau*", "podarunkow*"]
+    private static let multi = regex(multiWords)
+    private static let returning = regex(returnWords)
+    private static let openEnded = regex(openWords)
+    /// „Fahrt 1 von 2“, „+1 Tag“
+    private static let partOf = compile(#"(?<![\d.,:/])[1-9][^\S\n]*(?:von|of|sur|de|di|van|z|/)[^\S\n]*[2-9](?![\d.,:/])|\(\+\d\)|\+\d[^\S\n]*(?:tag|day|jour|día|giorno|dia|dag)"#)
+    /// „3 Nächte“, „30 days“, „72 h“
+    private static let duration = compile(#"(?<![\d.,:/])(?:[2-9]|[1-9]\d)[^\S\n]*-?[^\S\n]*(?:tage?n?|tages[\p{L}-]*|nächten?|nights?|days?|wochen|weeks?|monaten?|months?|jahren?|years?|nuits?|jours?|semaines?|mois|ans|noches|días|semanas|meses|años|notti|giorni|settimane|mesi|anni|noites|dias|anos|nachten|dagen|weken|maanden|jaar|nocy|dni|tygodni|miesięcy|lat)(?!\p{L})|(?<![\d.,:/])(?:24|36|48|72|96|120)[^\S\n]*-?[^\S\n]*(?:h|std|stunden|hours?|hrs|heures|horas|ore|uur|godz\p{L}*)(?!\p{L})"#)
 
     // MARK: Entscheidung
 
     /// nil = kein Vorschlag (kein bekannter Typ und kein „gültig bis“).
     static func evaluate(text: String, captured: Date, calendar: Calendar = .current) -> ExpiryFinding? {
         let kind = classify(text)
+        let low = normalized(text)
+        let reading = read(text, captured: captured, calendar: calendar)
         // Kauf-, Bestell- und Rechnungsdaten sagen nichts darüber, wann etwas abläuft.
-        let usable = found(in: text, captured: captured, calendar: calendar).filter { $0.role != .purchase }
+        let usable = reading.dates.filter { $0.role != .purchase }
 
         func after(_ days: Int, _ date: Date) -> Date { calendar.date(byAdding: .day, value: days, to: date) ?? date }
 
         if kind == .other {
-            let low = normalized(text)
-            guard validText.firstMatch(in: low, range: NSRange(location: 0, length: (low as NSString).length)) != nil,
-                  let last = usable.map(\.date).max() else { return nil }
-            return ExpiryFinding(kind: .other, expiresOn: last, dateFromText: true, confidence: 0.6)
+            guard hit(validText, low), let last = usable.map(\.date).max() else { return nil }
+            return ExpiryFinding(kind: .other, expiresOn: last, dateFromText: true, confidence: 0.6, readDate: last)
         }
         if kind == .oneTimeCode {
             return ExpiryFinding(kind: kind, expiresOn: after(1, captured), dateFromText: false, confidence: 0.9)
@@ -329,16 +464,24 @@ enum ExpiryParser {
         if let last = usable.map(\.date).max() {
             let proven: Set<DateRole>
             switch kind {
-            case .voucher: proven = [.validUntil]
-            case .parcelCode: proven = [.validUntil, .pickup]
+            // „abholbereit ab“ ist keine Frist, „Lagerfrist bis“ schon.
+            case .voucher, .parcelCode: proven = [.validUntil]
             default: proven = [.validUntil, .event]
             }
-            let sure = usable.contains { found in
-                found.certain && proven.contains(found.role)
-            } && usable.allSatisfy { $0.certain || $0.date < last }
+            let days = Set(usable.map(\.date)).count
+            let endsClearly = usable.contains { $0.date == last && $0.role == .validUntil }
+            let sure = !reading.doubt
+                && usable.contains { $0.certain && proven.contains($0.role) }
+                && usable.contains { $0.certain && $0.date == last }
+                && reading.dates.allSatisfy { $0.latest <= last }
+                // Aufgenommen, als es noch galt. Ein Bild von einem alten Termin ist eine Erinnerung, kein Ticket.
+                && last >= calendar.startOfDay(for: captured)
+                && !hit(multi, low) && !hit(openEnded, low) && !hit(partOf, low)
+                && (!hit(returning, low) || days >= 2)
+                && (!hit(duration, low) || days >= 2 || endsClearly)
             // Abholcodes: ein paar Tage Puffer nach dem genannten Datum
             return ExpiryFinding(kind: kind, expiresOn: after(kind == .parcelCode ? 7 : 0, last), dateFromText: true,
-                                 confidence: sure ? 0.9 : 0.6)
+                                 confidence: sure ? 0.9 : 0.6, readDate: last)
         }
         // Faustregel ohne Datum: so lange gilt so etwas meist
         let days: [ScreenshotKind: Int] = [.boardingPass: 3, .parcelCode: 14, .ticket: 120, .voucher: 365, .reservation: 60]

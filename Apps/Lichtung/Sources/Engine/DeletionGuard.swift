@@ -1,45 +1,68 @@
 import Foundation
 import Photos
 
-/// Letzte Prüfung vor dem Löschen (Lichtung-P2). Die Liste der App kann veraltet sein: Wurde das bleibende Bild
-/// inzwischen in der Fotos-App gelöscht, dürfen die übrigen nicht auch noch weg.
+/// Die eine letzte Prüfung vor jedem Löschen, egal aus welchem Bereich. Sie verlässt sich nicht auf die gezeigte Liste, sondern
+/// sieht nach, was es in der Mediathek wirklich noch gibt und was in der App schon entschieden wurde. Drei Regeln:
+/// 1. Von jedem Motiv (Serie und Kopien zusammen) bleibt ein Bild, das noch da und nicht selbst vorgemerkt ist.
+/// 2. Favoriten und bewusst Behaltenes werden aus keinem Vorschlag gelöscht.
+/// 3. Im Durchgang darf man jedes Bild selbst wegwischen; bliebe von einem Motiv nichts übrig, fragt die App vorher ausdrücklich.
 enum DeletionGuard {
     enum Verdict: Equatable {
         /// Diese Kennungen dürfen gelöscht werden (es gibt sie noch).
         case allowed([String])
-        /// Die Mediathek hat sich so geändert, dass der Vorschlag nicht mehr stimmt. Nichts löschen.
+        /// Der Vorschlag stimmt nicht mehr. Nichts löschen, neu durchsehen.
         case changed
+        /// Nur Durchgang: Von mindestens einem Motiv bliebe kein Bild. `keep` = je Motiv das Bild, das bleiben sollte.
+        case wipes(keep: [String])
+    }
+
+    private static func groups(_ report: LibraryReport?) -> [[String]] {
+        guard let report else { return [] }
+        // Motive aus der Durchsicht (mit schon gelöschten Bildern) und die Gruppen, wie sie jetzt sind.
+        return report.motifs + report.linkedMotifs()
     }
 
     /// Alle Kennungen, deren Stand vor dem Löschen in der Mediathek nachgesehen werden muss.
-    static func idsToCheck(_ ids: [String], in report: LibraryReport?) -> [String] {
+    static func idsToCheck(_ ids: [String], in report: LibraryReport?, choices: Choices = Choices()) -> [String] {
         let wanted = Set(ids)
         var all = wanted
-        for s in report?.series ?? [] where s.members.contains(where: { wanted.contains($0.id) }) {
-            all.formUnion(s.members.map(\.id))
-        }
-        for g in report?.duplicates ?? [] where g.items.contains(where: { wanted.contains($0.id) }) {
-            all.formUnion(g.items.map(\.id))
-        }
+        for group in groups(report) where group.contains(where: { wanted.contains($0) }) { all.formUnion(group) }
+        for mark in choices.trash where wanted.contains(mark.id) { all.formUnion(mark.because) }
         return Array(all)
     }
 
     /// `library`: Kennung → Favorit, nur vorhandene Bilder. `area` = Bereich, dessen Vorschlag gelöscht wird, nil = Durchgang.
-    static func check(_ ids: [String], area: AreaKind?, report: LibraryReport?, library: [String: Bool]) -> Verdict {
+    /// `report` = Bericht ohne Rücksicht auf die Entscheidungen, `choices` = die Entscheidungen.
+    static func check(_ ids: [String], area: AreaKind?, report: LibraryReport?, choices: Choices = Choices(),
+                      library: [String: Bool], allowWipe: Bool = false) -> Verdict {
         let wanted = Set(ids)
-        // Von jeder Serie und jeder Kopien-Gruppe muss mindestens ein Bild, das bleiben soll, noch da sein.
-        let groups = (report?.series ?? []).map { $0.members.map(\.id) } + (report?.duplicates ?? []).map { $0.items.map(\.id) }
-        for group in groups where group.contains(where: { wanted.contains($0) }) {
-            let staying = group.filter { !wanted.contains($0) }
-            // Im Durchgang darf man bewusst alle Bilder einer Serie wegwischen, in den Vorschlägen nie.
-            if staying.isEmpty && area == nil { continue }
-            if !staying.contains(where: { library[$0] != nil }) { return .changed }
-        }
-        // Seit der Durchsicht zum Favoriten geworden: kein Vorschlag mehr.
-        let suggested: Set<AreaKind> = [.expired, .series, .duplicates]
-        if let area, suggested.contains(area), ids.contains(where: { library[$0] == true }) { return .changed }
         let present = ids.filter { library[$0] != nil }
-        return present.isEmpty ? .changed : .allowed(present)
+        guard !present.isEmpty else { return .changed }
+        let away = choices.trashIDs
+        func survives(_ group: [String]) -> Bool {
+            group.contains { !wanted.contains($0) && library[$0] != nil && !away.contains($0) }
+        }
+        var touched = groups(report).filter { $0.contains { wanted.contains($0) } }
+
+        if let area {
+            // Vorschläge der App: nie ein Favorit, nie etwas bewusst Behaltenes.
+            let suggested: Set<AreaKind> = [.expired, .series, .duplicates]
+            let stays = choices.protected
+            if suggested.contains(area), ids.contains(where: { library[$0] == true || stays.contains($0) }) { return .changed }
+            // In dem Bereich selbst muss in jeder einzelnen Gruppe das versprochene Bild noch da sein.
+            if area == .series { touched += (report?.series ?? []).map { $0.members.map(\.id) }.filter { $0.contains { wanted.contains($0) } } }
+            if area == .duplicates { touched += (report?.duplicates ?? []).map { $0.items.map(\.id) }.filter { $0.contains { wanted.contains($0) } } }
+            return touched.allSatisfy(survives) ? .allowed(present) : .changed
+        }
+
+        // Durchgang: auch die Bilder, auf die sich der Hinweis beim Vormerken stützte.
+        for mark in choices.trash where wanted.contains(mark.id) && !mark.because.isEmpty { touched.append(mark.because + [mark.id]) }
+        if allowWipe { return .allowed(present) }
+        var keep: [String] = []
+        for group in touched where !survives(group) && !group.contains(where: { keep.contains($0) }) {
+            if let best = group.first(where: { wanted.contains($0) && library[$0] != nil }) { keep.append(best) }
+        }
+        return keep.isEmpty ? .allowed(present) : .wipes(keep: keep)
     }
 
     /// „Nicht erlauben“ in der iOS-Rückfrage ist kein Fehler.

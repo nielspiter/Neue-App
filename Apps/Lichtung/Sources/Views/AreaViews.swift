@@ -19,15 +19,15 @@ struct VideosView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     BackLabel()
-                    Text(T("videos.title")).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-                    HStack(alignment: .lastTextBaseline, spacing: 10) {
-                        Text(Fmt.bytes(videos.reduce(0) { $0 + $1.bytes })).lFont(.display(48)).foregroundStyle(LStyle.fg)
+                    PageHead(kicker: nil, title: T("videos.title"))
+                    if !videos.isEmpty { HStack(alignment: .lastTextBaseline, spacing: 10) {
+                        Text(Fmt.size(videos)).lFont(.display(40)).foregroundStyle(LStyle.fg)
                             .lineLimit(1).minimumScaleFactor(0.6)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("videos.count", videos.count)).textRole(.note).foregroundStyle(LStyle.fg)
                             Text(T("videos.largest")).textRole(.note).foregroundStyle(LStyle.mute)
                         }
-                    }
+                    } }
                     if videos.isEmpty {
                         Text(T("videos.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 20)
                     }
@@ -38,7 +38,7 @@ struct VideosView: View {
                 .padding(.top, 12)
                 .padding(.bottom, 20)
             }
-            DeleteBar(title: T("bar.selected", chosen.count, Fmt.bytes(chosen.reduce(0) { $0 + $1.bytes })),
+            DeleteBar(title: selectionTitle(chosen),
                       detail: T("videos.original"), enabled: !chosen.isEmpty && !busy) {
                 busy = true
                 Task {
@@ -77,7 +77,7 @@ struct VideosView: View {
                         HStack {
                             Text(VideoText.title(video)).textRole(.bodyStrong).foregroundStyle(LStyle.fg).lineLimit(1)
                             Spacer(minLength: 4)
-                            Text(Fmt.bytes(video.bytes)).lFont(.mono(15, .semibold)).foregroundStyle(LStyle.fg)
+                            Text(Fmt.size(video)).lFont(.mono(15, .semibold)).foregroundStyle(LStyle.fg)
                         }
                         Text(VideoText.detail(video)).textRole(.note).foregroundStyle(LStyle.mute)
                         LengthBar(fraction: Double(video.bytes) / Double(maxBytes), color: on ? LStyle.ac : LStyle.mute.opacity(0.45), height: 4)
@@ -106,7 +106,6 @@ enum VideoText {
     static func detail(_ video: LibItem) -> String {
         var parts = [ByteFormat.duration(video.duration), video.qualityLabel]
         if let d = video.date { parts.append(Fmt.dayMonth(d)) }
-        if video.isFavorite { parts.append(T("reason.favorite")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -146,7 +145,7 @@ struct DuplicatesView: View {
                 LazyVStack(alignment: .leading, spacing: 18) {
                     BackLabel()
                     PageHead(kicker: nil, title: AreaKind.duplicates.title,
-                             detail: T("dups.detail", extras.count, Fmt.bytes(extras.reduce(0) { $0 + $1.bytes })))
+                             detail: T("dups.detail", extras.count, Fmt.size(extras)))
                     if groups.isEmpty {
                         Text(T("dups.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 20)
                     } else {
@@ -155,7 +154,7 @@ struct DuplicatesView: View {
                     ForEach(groups) { g in
                         VStack(alignment: .leading, spacing: 6) {
                             PhotoStrip(items: g.items, keep: 0) { viewing = $0 }
-                            Text(T("dups.row", g.items.count, g.extras.count, Fmt.bytes(g.extraBytes)))
+                            Text(T("dups.row", g.items.count, g.extras.count, Fmt.size(g.extras)))
                                 .textRole(.note).foregroundStyle(LStyle.mute)
                         }
                     }
@@ -164,7 +163,7 @@ struct DuplicatesView: View {
                 .padding(.top, 12)
                 .padding(.bottom, 20)
             }
-            DeleteBar(title: T("bar.selected", extras.count, Fmt.bytes(extras.reduce(0) { $0 + $1.bytes })),
+            DeleteBar(title: selectionTitle(extras),
                       detail: T("dups.bar"), enabled: !extras.isEmpty && !busy) {
                 busy = true
                 Task {
@@ -201,7 +200,7 @@ struct OldScreenshotsView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     BackLabel()
                     HStack(alignment: .firstTextBaseline) {
-                        PageHead(kicker: nil, title: AreaKind.oldScreenshots.title, detail: T("old.detail", shots.count))
+                        PageHead(kicker: nil, title: AreaKind.oldScreenshots.title)
                         if !read.isEmpty {
                             Button(allOn ? T("expired.selectNone") : T("expired.selectAll")) {
                                 if allOn { selected.subtract(read) } else { selected.formUnion(read) }
@@ -209,8 +208,10 @@ struct OldScreenshotsView: View {
                             .textRole(.bodyStrong)
                             .foregroundStyle(LStyle.ac)
                             .buttonStyle(.plain)
+                            .lineLimit(1)
                         }
                     }
+                    Text(T("old.detail", shots.count)).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, -8)
                     if !unread.isEmpty { unreadNote(unread.count) }
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 74), spacing: 8)], spacing: 8) {
                         ForEach(shots) { shot in cell(shot, isUnread: unread.contains(shot.id)) }
@@ -220,7 +221,7 @@ struct OldScreenshotsView: View {
                 .padding(.top, 12)
                 .padding(.bottom, 20)
             }
-            DeleteBar(title: T("bar.selected", chosen.count, Fmt.bytes(chosen.reduce(0) { $0 + $1.bytes })),
+            DeleteBar(title: selectionTitle(chosen),
                       detail: T("bar.iosAsks"), enabled: !chosen.isEmpty && !busy) {
                 busy = true
                 Task {
@@ -264,7 +265,7 @@ struct OldScreenshotsView: View {
             .overlay(alignment: .topTrailing) { CheckBox(on: on).background(Circle().fill(LStyle.card.opacity(0.8))).padding(5) }
             .overlay(alignment: .bottom) {
                 if isUnread {
-                    Text(T("old.badge")).font(.system(size: 10, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(T("old.badge")).font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         .foregroundStyle(LStyle.fg).padding(.horizontal, 6).padding(.vertical, 3)
                         .background(Capsule().fill(LStyle.card.opacity(0.92))).padding(5)
                 }

@@ -90,6 +90,24 @@ final class EchteMediathekUITests: XCTestCase {
         XCTAssertGreaterThan(Int(label("ui.count", app)) ?? 0, 0)
     }
 
+    /// „Alle Daten löschen“ ganz unten in „Ich“: Die Rückfrage nennt, was gelöscht wird und was bleibt, danach beginnt die App von vorn.
+    func testAlleDatenLoeschen() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-shotStage", "2", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        app.launch()
+        app.buttons["Ich"].firstMatch.tap()
+        let delete = app.buttons["Alle Daten löschen"].firstMatch
+        for _ in 0..<8 where !(delete.exists && delete.isHittable) { app.swipeUp() }
+        XCTAssertTrue(delete.waitForExistence(timeout: 5))
+        delete.tap()
+        let confirm = app.buttons["Alles löschen"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10), "Rückfrage fehlt")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Gratis-Zähler dieses Monats'")).firstMatch.exists)
+        photo("alle-daten-loeschen")
+        confirm.tap()
+        XCTAssertTrue(app.staticTexts["Aufräumen mit Begründung"].waitForExistence(timeout: 15), "Die App sollte von vorn beginnen")
+    }
+
     func testDurchsichtUndLoeschenMitEchtenBildern() throws {
         var app = launch()
         allowAccess(app)

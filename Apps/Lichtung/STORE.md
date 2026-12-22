@@ -18,13 +18,13 @@ Name überall: **FotoSaldo** (9 Zeichen).
 
 | Sprache | Untertitel (≤ 30) | Werbetext (≤ 170) |
 | --- | --- | --- |
-| DE | Fotos ausmisten, Platz sparen | Abgelaufene Bordkarten, Tickets und Codes finden, je Serie das beste Foto behalten – mit Grund und echten Megabyte. Kein Wochenabo. |
-| EN | Declutter photos, save space | Find expired boarding passes, tickets and codes, keep the best shot of each series – with a reason and real megabytes. No weekly plan. |
+| DE | Fotos ausmisten, Platz sparen | Abgelaufene Bordkarten, Tickets und Codes finden, je Serie das beste Foto behalten – mit Grund und Größe. Kein Wochenabo. |
+| EN | Declutter photos, save space | Find expired boarding passes, tickets and codes, keep the best shot of each series – with a reason and its size. No weekly plan. |
 | FR | Trier ses photos, gagner place | Retrouvez cartes d'embarquement, billets et codes expirés, gardez la meilleure photo de chaque série – avec la raison et les vrais Mo. |
 | ES | Ordena fotos, ahorra espacio | Encuentra tarjetas de embarque, entradas y códigos caducados, conserva la mejor foto de cada serie, con motivo y megas reales. |
 | IT | Riordina foto, salva spazio | Trova carte d'imbarco, biglietti e codici scaduti, tieni la foto migliore di ogni serie, con il motivo e i veri megabyte. |
 | PT | Arrume fotos, poupe espaço | Encontre cartões de embarque, bilhetes e códigos expirados, guarde a melhor foto de cada série, com o motivo e os megabytes reais. |
-| NL | Foto's opruimen, ruimte sparen | Vind verlopen instapkaarten, tickets en codes, houd per serie de beste foto – met reden en echte megabytes. Geen weekabonnement. |
+| NL | Foto's opruimen, ruimte sparen | Vind verlopen instapkaarten, tickets en codes, houd per serie de beste foto – met reden en grootte. Geen weekabonnement. |
 | PL | Porządkuj zdjęcia, oszczędzaj | Znajdź nieaktualne karty pokładowe, bilety i kody, zachowaj najlepsze zdjęcie z serii – z powodem i prawdziwymi megabajtami. |
 
 Stichwörter DE (≤ 100): `speicher,aufräumen,duplikate,screenshots,ähnliche,fotos,löschen,bordkarte,serie,videos,mediathek`
@@ -42,7 +42,7 @@ Du entscheidest. „Alle behalten“ merkt sich die Serie.
 
 **Durchgang** – Einen Monat Foto für Foto durchgehen: nach links weg, nach rechts behalten. Gelöscht wird erst am Ende, gesammelt.
 
-**Echte Megabyte** – Jeder Vorschlag zeigt seine Größe. Nach dem Löschen kommt ein Auszug: was gelöscht wurde, was noch weg kann,
+**Größe bei jedem Vorschlag** – Jeder Vorschlag zeigt seine Größe. Nach dem Löschen kommt ein Auszug: was gelöscht wurde, was noch weg kann,
 und wie du Fotos 30 Tage lang zurückholst.
 
 **Große Videos** – Die größten zuerst, nichts vorausgewählt.
@@ -66,7 +66,7 @@ codes: FotoSaldo reads the date in the image right on your iPhone and tells you 
 
 **Pass** – Go through one month photo by photo: left to delete, right to keep. Nothing is deleted until the end, all at once.
 
-**Real megabytes** – Every suggestion shows its size. After deleting you get a statement: what was deleted, what can still go, and how
+**The size of every suggestion** – Every suggestion shows its size. After deleting you get a statement: what was deleted, what can still go, and how
 to restore photos for 30 days.
 
 **Large videos** – Biggest first, nothing preselected.

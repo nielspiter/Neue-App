@@ -101,22 +101,30 @@ final class DeletionSafetyTests: XCTestCase {
         XCTAssertEqual(left.deletable().count, 1)
     }
 
-    /// Fällt beim Ansehen ein Bild weg, zeigt die eigene Wahl weiter auf dasselbe Bild.
+    /// Die eigene Wahl gilt dem Bild, nicht seinem Platz: Fällt ein anderes weg, bleibt es dabei.
     func testChosenKeeperIsRememberedByID() throws {
         let s = try XCTUnwrap(series(["a", "b", "c"], best: "b"))
-        XCTAssertEqual(s.index(keeping: "c"), 2)
-        XCTAssertEqual(s.index(keeping: "gibt es nicht"), s.keepIndex)
-        let shorter = try XCTUnwrap(series(["b", "c"], best: "b"))
-        XCTAssertEqual(shorter.members[shorter.index(keeping: "c")].id, "c")
+        let own = try XCTUnwrap(PhotoSeries.make(id: "a", members: s.members, chosen: ["c"]))
+        XCTAssertEqual(own.members[own.keepIndex].id, "c")
+        XCTAssertEqual(own.keepReasons, [.yourChoice])
+        XCTAssertEqual(own.deletable().map(\.id), ["a", "b"])
+        let shorter = try XCTUnwrap(PhotoSeries.make(id: "a", members: Array(s.members.dropFirst()), chosen: ["c"]))
+        XCTAssertEqual(shorter.members[shorter.keepIndex].id, "c")
+        let gone = try XCTUnwrap(PhotoSeries.make(id: "a", members: s.members, chosen: ["gibt es nicht"]))
+        XCTAssertEqual(gone.keepIndex, s.keepIndex)
     }
 
-    func testPassMayRemoveWholeSeriesButNotWithStaleKeeper() throws {
+    /// Im Durchgang darf man alle Bilder einer Serie wegwischen, aber die App fragt vorher ausdrücklich. In den Vorschlägen nie.
+    func testPassAsksBeforeRemovingWholeSeries() throws {
         let s = try XCTUnwrap(series(["a", "b", "c"], best: "b"))
         let r = report(series: [s])
         let all: [String: Bool] = ["a": false, "b": false, "c": false]
-        XCTAssertEqual(DeletionGuard.check(["a", "b", "c"], area: nil, report: r, library: all), .allowed(["a", "b", "c"]))
+        XCTAssertEqual(DeletionGuard.check(["a", "b", "c"], area: nil, report: r, library: all), .wipes(keep: ["b"]))
+        XCTAssertEqual(DeletionGuard.check(["a", "b", "c"], area: nil, report: r, library: all, allowWipe: true), .allowed(["a", "b", "c"]))
         XCTAssertEqual(DeletionGuard.check(["a", "b", "c"], area: .series, report: r, library: all), .changed)
-        XCTAssertEqual(DeletionGuard.check(["a", "c"], area: nil, report: r, library: ["a": false, "c": false]), .changed)
+        // Das beste ist schon außerhalb gelöscht: Auch dann nicht still die letzten beiden.
+        XCTAssertEqual(DeletionGuard.check(["a", "c"], area: nil, report: r, library: ["a": false, "c": false]), .wipes(keep: ["a"]))
+        XCTAssertEqual(DeletionGuard.check(["a"], area: nil, report: r, library: all), .allowed(["a"]))
     }
 
     // MARK: P2 – Favoriten
@@ -125,7 +133,8 @@ final class DeletionSafetyTests: XCTestCase {
         let s = try XCTUnwrap(series(["a", "b", "c"], best: "b", favorites: ["a"]))
         XCTAssertEqual(s.members[s.keepIndex].id, "a", "Der Favorit bleibt, auch wenn ein anderes Bild schärfer ist")
         XCTAssertEqual(s.keepReasons, [.favorite])
-        XCTAssertEqual(s.deletable(keep: 1).map(\.id), ["c"], "Favorit bleibt auch bei eigener Wahl")
+        let own = try XCTUnwrap(PhotoSeries.make(id: "a", members: s.members, chosen: ["b"]))
+        XCTAssertEqual(own.deletable().map(\.id), ["c"], "Favorit bleibt auch bei eigener Wahl")
         XCTAssertNil(series(["a", "b"], best: "b", favorites: ["a", "b"]))
 
         let group = DuplicateGroup(items: [item("x"), item("y", favorite: true), item("z")])

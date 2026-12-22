@@ -6,14 +6,13 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LibraryStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
-    @State private var tab = "start"
-    @State private var showPass = false
 
     var body: some View {
+        @Bindable var store = store
         TabShell(
             tabs: [
                 ShellTab(id: "start", title: T("tab.start"), systemImage: "chart.bar") {
-                    StartView(onPass: { showPass = true })
+                    StartView(onPass: { store.showsPass = true })
                 },
                 ShellTab(id: "expired", title: T("tab.expired"), systemImage: "doc.text") {
                     NavigationStack { gated { ExpiredView() }.dockPadded() }
@@ -25,33 +24,34 @@ struct RootView: View {
                     MeView()
                 }
             ],
-            selection: $tab,
+            selection: $store.tab,
             scanLabel: T("tab.pass.label"),
             scanTitle: T("tab.pass"),
-            onScan: { showPass = true }
+            onScan: { store.showsPass = true }
         )
         .tint(LStyle.ac)
-        .fullScreenCover(isPresented: $showPass) {
-            PassView(onClose: { showPass = false })
+        .fullScreenCover(isPresented: $store.showsPass) {
+            PassView(onClose: { store.showsPass = false })
                 .environment(store)
                 .environment(core)
         }
-        .lichtSheets(active: !showPass)
-        .reviewPrompt(core: core, isBusy: showPass)
+        .lichtSheets(active: !store.showsPass)
+        .reviewPrompt(core: core, isBusy: store.showsPass)
         .task { await store.refresh() }
         // Zurück aus der Fotos-App oder den Einstellungen: abgleichen, bei neuen Bildern neu durchsehen.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await store.refresh() } }
         }
         #if DEBUG
+        .task { await UITestSupport.scrollDownIfAsked() }
         .overlay(alignment: .top) { if UITestSupport.isOn { UITestPanel() } }
         #endif
         .onAppear {
             switch ScreenshotSupport.startTab {
-            case "expired": tab = "expired"
-            case "series", "serie": tab = "series"
-            case "me": tab = "me"
-            case "pass": showPass = true
+            case "expired": store.tab = "expired"
+            case "series", "serie": store.tab = "series"
+            case "me": store.tab = "me"
+            case "pass": store.showsPass = true
             default: break
             }
         }

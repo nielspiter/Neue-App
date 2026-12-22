@@ -136,11 +136,25 @@ final class SeriesGroupingTests: XCTestCase {
         XCTAssertEqual(SeriesGrouping.rejectReason(metrics[2], best: metrics[1]), .nearDuplicate)
     }
 
-    func testDuplicatesNeedSameSizeAndZeroDistance() {
-        let items = [c("a1", 0), c("a2", 9999), c("a3", 50, 1000, 1000), c("b1", 5)]
-        let zero: (SeriesCandidate, SeriesCandidate) -> Float? = { a, b in a.id.first == b.id.first ? 0.0 : 0.8 }
-        let groups = SeriesGrouping.duplicates(items, distance: zero)
-        XCTAssertEqual(groups.map { Set($0) }, [Set(["a1", "a2"])])
+    /// Das Vorschaubild ist nur die Vorauswahl. Kopien sind es erst bei gleichem Dateiinhalt (Fehler 5).
+    func testCopiesNeedSameContent() {
+        let items = [c("alt", 0), c("neu", 9999), c("fast", 50), c("klein", 5, 1000, 1000), c("wolke", 7)]
+        let thumbs: [String: UInt64] = ["alt": 0b1111, "neu": 0b1111, "fast": 0b1110, "klein": 0b1111]
+        XCTAssertEqual(SeriesGrouping.possibleCopies(items) { thumbs[$0] }, ["alt", "neu", "fast", "wolke"])
+        // „fast“ sieht gleich aus und ist gleich groß, hat aber anderen Inhalt; „wolke“ liegt nur in iCloud.
+        let sums = ["alt": "A", "neu": "A", "fast": "B"]
+        XCTAssertEqual(SeriesGrouping.copies(items) { sums[$0] }, [["alt", "neu"]])
+    }
+
+    /// Ein Schwenk: Jedes Bild ähnelt dem vorigen, das letzte aber nicht mehr dem ersten (Fehler 6).
+    func testChainOfSimilarShotsIsNotOneSeries() {
+        let items = (0..<6).map { c("\($0)", Double($0)) }
+        let step: (SeriesCandidate, SeriesCandidate) -> Float? = { a, b in Float(abs((Int(a.id) ?? 0) - (Int(b.id) ?? 0))) * 0.25 }
+        let groups = SeriesGrouping.group(items, distance: step)
+        XCTAssertEqual(groups.map { $0.map(\.id) }, [["0", "1", "2"], ["3", "4", "5"]])
+        for group in groups {
+            for a in group { for b in group { XCTAssertLessThanOrEqual(step(a, b) ?? 1, SeriesGrouping.similarDistance) } }
+        }
     }
 
     func testLaplacianFlatVsEdges() {

@@ -14,7 +14,10 @@ struct ExpiredView: View {
 
     private var shots: [ExpiredShot] { store.report?.expired ?? [] }
     private var chosen: [ExpiredShot] { shots.filter { selected.contains($0.id) } }
-    private var allOn: Bool { !shots.isEmpty && selected.count == shots.count }
+    /// „Alle sicheren“ wählt nur, was sicher vorbei ist. Unsicheres tippt man einzeln an.
+    private var sure: [ExpiredShot] { shots.filter(\.isSure) }
+    private var allOn: Bool { !sure.isEmpty && sure.allSatisfy { selected.contains($0.id) } }
+    @State private var showsInfo = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -22,16 +25,19 @@ struct ExpiredView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     BackLabel()
                     HStack(alignment: .firstTextBaseline) {
-                        PageHead(kicker: nil, title: T("expired.title"),
-                                 detail: T("expired.detail", shots.count, Fmt.bytes(shots.reduce(0) { $0 + $1.item.bytes })))
-                        if !shots.isEmpty {
-                            Button(allOn ? T("expired.selectNone") : T("expired.selectAll")) {
-                                selected = allOn ? [] : Set(shots.map(\.id))
+                        PageHead(kicker: nil, title: T("expired.title"))
+                        if !sure.isEmpty {
+                            Button(allOn ? T("expired.selectNone") : T("expired.selectSure")) {
+                                selected = allOn ? [] : selected.union(sure.map(\.id))
                             }
                             .textRole(.bodyStrong)
                             .foregroundStyle(LStyle.ac)
                             .buttonStyle(.plain)
+                            .lineLimit(1)
                         }
+                    }
+                    if !shots.isEmpty {
+                        Text(headline).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, -10)
                     }
                     if store.isScanning && shots.isEmpty { ScanningCard() }
                     if shots.isEmpty && !store.isScanning {
@@ -48,7 +54,9 @@ struct ExpiredView: View {
                                         if i < rows.count - 1 { ThinRule() }
                                     }
                                 }
-                                .lCard(padding: 14)
+                                .padding(.vertical, 4)
+                                .padding(.horizontal, 14)
+                                .lCard(padding: 0)
                             }
                         }
                     }
@@ -73,13 +81,32 @@ struct ExpiredView: View {
         .onChange(of: shots.count) { _, _ in preselect() }
     }
 
+    /// „12 sicher vorbei · 20 MB · 2 zum Prüfen“
+    private var headline: String {
+        let unsure = shots.count - sure.count
+        var parts: [String] = []
+        if !sure.isEmpty { parts.append(T("expired.sure", sure.count, Fmt.size(sure.map(\.item)))) }
+        if unsure > 0 { parts.append(T("expired.unsure", unsure)) }
+        return parts.joined(separator: " · ")
+    }
+
     /// Hinweis + großer Löschknopf „3 löschen · 12 MB“.
     private var bottom: some View {
-        let bytes = chosen.reduce(0) { $0 + $1.item.bytes }
         let enabled = !chosen.isEmpty && !busy
-        return VStack(spacing: 10) {
-            Text(T("expired.hint")).textRole(.note).foregroundStyle(LStyle.mute)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        return VStack(spacing: 6) {
+            // Eine Zeile, der Rest hinter dem Info-Zeichen (Nachprüfung 22.12.2026, Gestaltung 4).
+            Button { showsInfo = true } label: {
+                HStack(spacing: 6) {
+                    Text(T("expired.hint.short")).textRole(.note).lineLimit(1).minimumScaleFactor(0.8)
+                    Image(systemName: "info.circle").font(.system(size: 14))
+                    Spacer(minLength: 0)
+                }
+                .foregroundStyle(LStyle.mute)
+                .frame(minHeight: 28)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("expired.hint"))
             Button {
                 busy = true
                 Task {
@@ -88,14 +115,21 @@ struct ExpiredView: View {
                     busy = false
                 }
             } label: {
-                Text(T("expired.deleteN", chosen.count, Fmt.bytes(bytes))).frame(maxWidth: .infinity)
+                Text(chosen.isEmpty ? T("bar.none") : T("expired.deleteN", chosen.count, Fmt.size(chosen.map(\.item))))
+                    .lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
             }
             .buttonStyle(LButtonStyle())
             .disabled(!enabled)
         }
         .padding(.horizontal, LStyle.gutter)
-        .padding(.vertical, 12)
+        .padding(.top, 8)
+        .padding(.bottom, 12)
         .background(LStyle.bg)
+        .alert(T("expired.hint.short"), isPresented: $showsInfo) {
+            Button(T("action.ok"), role: .cancel) {}
+        } message: {
+            Text(T("expired.hint"))
+        }
     }
 
     private func preselect() {
@@ -109,7 +143,7 @@ struct ExpiredView: View {
         return HStack(alignment: .center, spacing: 12) {
             Button { viewing = shot.item } label: {
                 AssetThumb(item: shot.item)
-                    .frame(width: 44, height: 58)
+                    .frame(width: 42, height: 54)
                     .lEdge()
                     .contentShape(Rectangle())
             }
@@ -120,9 +154,9 @@ struct ExpiredView: View {
             } label: {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(shot.displayTitle).textRole(.bodyStrong).foregroundStyle(LStyle.fg).lineLimit(2)
+                        Text(shot.displayTitle).textRole(.bodyStrong).foregroundStyle(LStyle.fg).lineLimit(2).minimumScaleFactor(0.9)
                         Text(shot.reasonText).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(2)
-                        Text(T(shot.isSure ? "expired.source.text" : "expired.source.guess", Fmt.bytes(shot.item.bytes)))
+                        Text(shot.sourceText)
                             .textRole(.note).foregroundStyle(shot.isSure ? LStyle.ac : LStyle.mute)
                     }
                     Spacer(minLength: 6)
@@ -134,6 +168,6 @@ struct ExpiredView: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(on ? .isSelected : [])
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 8)
     }
 }

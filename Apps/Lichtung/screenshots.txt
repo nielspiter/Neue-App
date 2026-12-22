@@ -1,23 +1,38 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 # -seedDemo YES zeigt Beispieldaten ohne Fotozugriff (Bordkarte VIE→BER, Abholcode 418-22, Konzert 12.5., 2,4 GB).
 1-fragebogen -shotStage 0
-2-fotozugriff -shotStage 1 -seedDemo YES
+1b-fragebogen-ziel -shotStage 0 -shotQuestion 1
+2-fotozugriff -shotStage 1 -seedDemo YES -shotAccess ask
+2b-zugriff-abgelehnt -shotStage 2 -seedDemo YES -shotAccess denied
+2c-zugriff-begrenzt -shotStage 2 -seedDemo YES -shotAccess limited
 3-start -shotStage 2 -seedDemo YES
 4-abgelaufen -shotStage 2 -seedDemo YES -startTab expired
+4b-abgelaufen-unten -shotStage 2 -seedDemo YES -startTab expired -shotBottom YES
 5-serie -shotStage 2 -seedDemo YES -startTab serie
 5b-serien -shotStage 2 -seedDemo YES -startTab series
 6-durchgang -shotStage 2 -seedDemo YES -startTab pass -shotPassPhoto YES
 6b-durchgang-screenshot -shotStage 2 -seedDemo YES -startTab pass
+6c-kein-bild-uebrig -shotStage 2 -seedDemo YES -startTab pass -shotPassPhoto YES -shotWipe YES
 7-bilanz -shotStage 2 -seedDemo YES -shotBalance YES
 8-videos -shotStage 2 -seedDemo YES -startTab videos
 8b-duplikate -shotStage 2 -seedDemo YES -startTab duplicates
 8c-alte-screenshots -shotStage 2 -seedDemo YES -startTab old
+8d-ungelesen -shotStage 2 -seedDemo YES -startTab old -shotUnread YES
 9-ich -shotStage 2 -seedDemo YES -startTab me
+9a-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotBottom YES
 9b-grenze -shotStage 2 -seedDemo YES -startTab me -shotLimit YES
+9d-teil-loeschen -shotStage 2 -seedDemo YES -startTab old -shotPart YES
+9e-loeschrueckfrage -shotStage 2 -seedDemo YES -startTab me -shotBottom YES -shotDeleteAsk YES
 9c-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# App auf Französisch, iPhone auf Deutsch: Kern-Texte müssen mitwechseln.
+9f-bezahlseite-franz-app -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
+9g-ich-franz-app -shotStage 2 -seedDemo YES -startTab me -app.language fr
+9h-ich-unten-franz-app -shotStage 2 -seedDemo YES -startTab me -shotBottom YES -app.language fr
 dark
 3-start-dunkel -shotStage 2 -seedDemo YES
+5-serie-dunkel -shotStage 2 -seedDemo YES -startTab serie
 7-bilanz-dunkel -shotStage 2 -seedDemo YES -shotBalance YES
+9-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
 light
 3-start-englisch -shotStage 2 -seedDemo YES -app.language en
 7-bilanz-englisch -shotStage 2 -seedDemo YES -shotBalance YES -app.language en
