@@ -415,7 +415,15 @@ struct FilingView: View {
             return
         }
         // Erkennung noch nicht fertig: im Hintergrund zu Ende führen, das Papier ist schon abgelegt.
-        if recognizing { Task { [store] in await store.readText(of: saved.id) } }
+        if recognizing {
+            Task { [store] in
+                await store.readText(of: saved.id)
+                // Erst jetzt eine Frist gefunden: jetzt um Erlaubnis bitten, sonst bliebe die Erinnerung aus.
+                if doc.deadline == nil, store.docs.first(where: { $0.id == saved.id })?.deadline?.remind == true {
+                    await ReminderPlanner.askAndPlan(store: store)
+                }
+            }
+        }
         Haptics.success()
         core.notePositiveMoment()
         if doc.deadline?.remind == true {
