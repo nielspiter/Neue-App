@@ -11,7 +11,6 @@ struct AusschuettungenView: View {
     @Query(sort: \Buchung.datum, order: .reverse) private var buchungen: [Buchung]
     @Query private var positionen: [Position]
     @State private var herkunft: Herkunft?
-    @Environment(\.dynamicTypeSize) private var schriftgroesse
     @State private var jahr = Calendar.current.component(.year, from: .now)
 
     private var auswertung: Rechner.AusschuettungsJahr {
