@@ -140,33 +140,149 @@ extension Color {
         : UIColor(red: 0xC8 / 255, green: 0x37 / 255, blue: 0x2D / 255, alpha: 1) })
 }
 
-/// Zeichen in der Randspalte (Markenzeichen, Rotstift-D4/D9): Häkchen Graphit, Kreuz und Fragezeichen Koralle, 22 pt, ohne Kreisfläche.
+extension PhotoMark.Kind {
+    /// Ein Zeichen je Urteil, gleich auf dem Foto, in der Aufgabenliste und in den Kinder-Chips (Rotstift-D24):
+    /// offen „?“ im Kreis, richtig Haken, teilweise halber Haken, falsch und ohne Antwort Kreuz.
+    static func of(verdict: Verdict, open: Bool) -> PhotoMark.Kind {
+        if open { return .question }
+        switch verdict {
+        case .correct: return .check
+        case .partly: return .half
+        case .wrong, .unanswered: return .cross
+        }
+    }
+}
+
+/// Handstrich-Zeichen in der Farbe seines Urteils (Rotstift-D9/D24): Haken und halber Haken Graphit, Kreuz und „?“ Koralle,
+/// überall dieselbe Strichstärke. `onPaper`: auf dem Foto des Blatts (immer weißes Papier) feste helle-Modus-Farben,
+/// sonst verschwände der helle Graphit des Dunkelmodus auf dem Papier.
+struct MarkGlyph: View {
+    let kind: PhotoMark.Kind
+    var variant = 0
+    var size: CGFloat = 22
+    var onPaper = false
+    /// Anteil des gezeichneten Strichs (0…1), für das Nachziehen auf dem Foto.
+    var progress: CGFloat = 1
+
+    /// Eine Strichstärke für alle Handstrich-Zeichen.
+    static let lineWidth: CGFloat = 2.5
+
+    var body: some View {
+        HandMark(kind: kind, variant: variant)
+            .trim(from: 0, to: progress)
+            .stroke(MarkGlyph.color(kind, onPaper: onPaper),
+                    style: StrokeStyle(lineWidth: MarkGlyph.lineWidth, lineCap: .round, lineJoin: .round))
+            .frame(width: size, height: size)
+    }
+
+    static func color(_ kind: PhotoMark.Kind, onPaper: Bool) -> Color {
+        switch kind {
+        case .check, .half: return onPaper ? Color(hex: 0x1C1C1E) : Color.verdictRight
+        case .cross, .question: return onPaper ? Color(hex: 0xFF5A4E) : AppRecipe.coral
+        }
+    }
+}
+
+/// Zeichen in der Randspalte (Markenzeichen, Rotstift-D4/D9/D24): derselbe Handstrich wie auf dem Foto, 22 pt, ohne Kreisfläche.
+/// Nicht gewertete Aufgaben tragen einen grauen Strich (auf dem Foto haben sie kein Zeichen).
 struct VerdictMark: View {
     let verdict: Verdict
     /// Offen (unsicher gelesen, noch nicht bewertet): Fragezeichen statt Haken oder Kreuz.
     var isOpen = false
+    /// Nicht gewertet: grauer Strich.
+    var excluded = false
+    /// Fassung des Handstrichs (wie auf dem Foto: Index der Aufgabe).
+    var variant = 0
 
     var body: some View {
-        let (symbol, color): (String, Color) = {
-            if isOpen { return ("questionmark", Color.verdictOpen) }
-            switch verdict {
-            case .correct: return ("checkmark", Color.verdictRight)
-            case .partly: return ("checkmark", Color.verdictRight)
-            case .wrong: return ("xmark", Color.verdictWrong)
-            case .unanswered: return ("minus", .secondary)
-            }
-        }()
         ZStack {
-            if verdict == .partly && !isOpen {
-                HalfCheck()
-                    .stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                    .frame(width: 22, height: 19)
+            if excluded && !isOpen {
+                Image(systemName: "minus").font(.system(size: 22, weight: .bold)).foregroundStyle(.secondary)
             } else {
-                Image(systemName: symbol).font(.system(size: 22, weight: .bold)).foregroundStyle(color)
+                MarkGlyph(kind: PhotoMark.Kind.of(verdict: verdict, open: isOpen), variant: variant, size: 22)
             }
         }
         .frame(width: 34, height: 34)
-        .accessibilityLabel(isOpen ? T("state.notGraded") : T("verdict.\(verdict.rawValue)"))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(isOpen ? T("state.notGraded") : excluded ? T("excluded.short") : T("verdict.\(verdict.rawValue)"))
+    }
+}
+
+/// Graue Kapsel-Linie #E6E8EB (im Dunkelmodus eine leise helle Linie), für Kapseln und Nebenknöpfe.
+extension Color {
+    static let chipBorder = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.18)
+                                            : UIColor(red: 0xE6 / 255, green: 0xE8 / 255, blue: 0xEB / 255, alpha: 1) })
+}
+
+/// Nebenknopf (Rotstift-D18): weiß mit 1-pt-Rand, Graphit-Text, mindestens 44 pt hoch. Neben genau einem schwarzen Hauptknopf.
+struct OutlineButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(.body, weight: .semibold))
+            .foregroundStyle(AppRecipe.graphite)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.horizontal, 16)
+            .background(Capsule().fill(Color.primary.opacity(configuration.isPressed ? 0.08 : 0)))
+            .overlay(Capsule().strokeBorder(Color.chipBorder, lineWidth: 1))
+            .contentShape(Capsule())
+            .opacity(isEnabled ? 1 : 0.4)
+    }
+}
+
+/// Fächer als waagrecht rollende Kapseln (Rotstift-D17) statt Segmentschalter: jedes Fach ganz lesbar, feste Reihenfolge
+/// (`Subject.allCases`), wächst mit der Schriftgröße. Gewählt Graphit mit weißer Schrift, sonst 1-pt-Rand.
+struct SubjectCapsules: View {
+    let subjects: [Subject]
+    @Binding var selection: Subject?
+
+    /// Feste Reihenfolge wie `Subject.allCases`, jedes Fach einmal – egal in welcher Reihenfolge die Fächer ankommen.
+    static func order<S: Sequence>(_ subjects: S) -> [Subject] where S.Element == Subject {
+        let present = Set(subjects)
+        return Subject.allCases.filter { present.contains($0) }
+    }
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                capsule(T("collection.all"), value: nil)
+                ForEach(SubjectCapsules.order(subjects), id: \.self) { subject in
+                    capsule(subject.title, value: subject)
+                }
+            }
+            .padding(.vertical, 1)
+        }
+        .scrollClipDisabled()
+    }
+
+    private func capsule(_ title: String, value: Subject?) -> some View {
+        let selected = selection == value
+        return Button {
+            Haptics.tick()
+            withAnimation(.easeInOut(duration: 0.2)) { selection = value }
+        } label: {
+            Text(title)
+                .font(.system(.subheadline, weight: .semibold))
+                .lineLimit(1)
+                .fixedSize()
+                .foregroundStyle(selected ? AppRecipe.onGraphite : AppRecipe.graphite)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 36)
+                .background(Capsule().fill(selected ? AppRecipe.graphite : Color.clear))
+                .overlay(Capsule().strokeBorder(selected ? Color.clear : Color.chipBorder, lineWidth: 1))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+extension String {
+    /// Themen wie „Plus/Minus“ nicht nach dem Schrägstrich umbrechen (Rotstift-D22): Wortverbinder U+2060 dahinter.
+    var keepingSlashTogether: String {
+        replacingOccurrences(of: "/", with: "/\u{2060}")
     }
 }
 
@@ -185,6 +301,8 @@ struct TaskCard: View {
     var showsReadingNote = true
     /// Steigt, wenn diese Aufgabe von außen geöffnet werden soll (Tippen auf ihr Zeichen auf dem Foto); 0 = nie.
     var openSignal = 0
+    /// Fassung des Handstrichs vorn (wie auf dem Foto: Index der Aufgabe).
+    var markVariant = 0
     @State private var expanded = false
     /// Kinderansicht: Erklärung nach der Denkfrage aufgedeckt.
     @State private var revealed = UserDefaults.standard.bool(forKey: "shotReveal")
@@ -193,8 +311,9 @@ struct TaskCard: View {
     private var childHint: String { PracticeSheet.safeHint(task.hintChild, answer: task.correctAnswer) }
 
     init(task: Binding<TaskResult>, audience: Audience, editable: Bool = true, maxEditable: Bool = false,
-         showsReadingNote: Bool = true, openSignal: Int = 0, onChange: (() -> Void)? = nil) {
+         showsReadingNote: Bool = true, openSignal: Int = 0, markVariant: Int = 0, onChange: (() -> Void)? = nil) {
         _task = task
+        self.markVariant = markVariant
         self.audience = audience
         self.editable = editable
         self.maxEditable = maxEditable
@@ -212,7 +331,7 @@ struct TaskCard: View {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { expanded.toggle() }
             } label: {
                 HStack(alignment: .center, spacing: 12) {
-                    VerdictMark(verdict: task.excluded ? .unanswered : task.verdict, isOpen: task.needsCheck)
+                    VerdictMark(verdict: task.verdict, isOpen: task.needsCheck, excluded: task.excluded, variant: markVariant)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("task.number", task.number)).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
                         Text(task.question).font(theme.font(.subheadline, weight: .semibold))

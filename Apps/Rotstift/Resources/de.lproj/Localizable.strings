@@ -200,7 +200,7 @@
 "folder.empty.title" = "Noch keine Arbeiten";
 "folder.empty.body" = "Korrigierte Arbeiten landen hier, nach Fach sortiert.";
 "row.done" = "nachbereitet";
-"row.open" = "Nachbereitung offen";
+"row.open" = "offen";
 
 /* Lernprofile */
 "learner.hare" = "Hase";
@@ -459,3 +459,4 @@
 "profile.pass.custom" = "Mit dem Schlüssel deiner Schule gelten dessen Grenzen, die Bestehensgrenze ist darin enthalten. Ändern unter „Notenschlüssel“.";
 "home.todo" = "Zu tun";
 "home.todo.goal" = "%@ üben";
+"home.last" = "Letzte Arbeit";

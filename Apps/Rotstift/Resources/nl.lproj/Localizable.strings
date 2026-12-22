@@ -200,7 +200,7 @@
 "folder.empty.title" = "Nog geen werk";
 "folder.empty.body" = "Nagekeken werk komt hier terecht, gesorteerd per vak.";
 "row.done" = "nabesproken";
-"row.open" = "Nabespreken open";
+"row.open" = "open";
 
 /* Lernprofile */
 "learner.hare" = "Haas";
@@ -459,3 +459,4 @@
 "profile.pass.custom" = "Met de sleutel van je school gelden de grenzen daarvan; de voldoendegrens zit er al in. Wijzigen onder ‘Cijfersleutel’.";
 "home.todo" = "Te doen";
 "home.todo.goal" = "Oefenen: %@";
+"home.last" = "Laatste werk";

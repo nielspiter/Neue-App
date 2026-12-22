@@ -200,7 +200,7 @@
 "folder.empty.title" = "Aún no hay trabajos";
 "folder.empty.body" = "Los trabajos corregidos aparecen aquí, ordenados por asignatura.";
 "row.done" = "repasado";
-"row.open" = "Repaso pendiente";
+"row.open" = "pendiente";
 
 /* Lernprofile */
 "learner.hare" = "Liebre";
@@ -459,3 +459,4 @@
 "profile.pass.custom" = "Con la escala de tu centro se aplican sus límites, que ya incluyen la nota de aprobado. Cámbialos en «Escala de notas».";
 "home.todo" = "Pendiente";
 "home.todo.goal" = "Practicar: %@";
+"home.last" = "Último trabajo";

@@ -175,20 +175,17 @@ enum ScreenshotSupport {
         return Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
     }
 
+    /// Schon einmal gesät in diesem Programmlauf (die Saat darf eine laufende Sitzung nie zurücksetzen).
+    private static var didSeed = false
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
-        // Die Bildschirmfotos laufen nacheinander auf derselben Installation: Beispieldaten liegen dann schon vor.
-        // Für den Beleg „nicht gewertet“ in der Mappe die offene Stelle der vorhandenen Arbeit nachträglich herausnehmen.
-        if UserDefaults.standard.bool(forKey: "seedDemo"), UserDefaults.standard.string(forKey: "shotDecide") == "exclude" {
-            for correction in (try? context.fetch(FetchDescriptor<Correction>())) ?? [] where correction.openTasks > 0 {
-                guard var analysis = correction.analysis else { continue }
-                for index in analysis.tasksToCheck { analysis.tasks[index].exclude() }
-                correction.update(analysis)
-            }
-            try? context.save()
-        }
-        guard UserDefaults.standard.bool(forKey: "seedDemo"),
-              ((try? context.fetchCount(FetchDescriptor<Correction>())) ?? 0) == 0,
-              let demo = demo() else { return }
+        // Rotstift-D30: Die Bildschirmfotos laufen nacheinander auf derselben Installation. Früher blieben Änderungen
+        // eines Bildes (z. B. „ohne Wertung“ aus 4j) für die folgenden stehen, so glich 5-mappe dem Bild 5d und 3-heute
+        // zeigte andere Zeilen als 9-heute-dunkel. Jetzt beginnt jedes Bild mit `-seedDemo` mit frischer, gleicher Saat.
+        guard UserDefaults.standard.bool(forKey: "seedDemo"), !didSeed, let demo = demo() else { return }
+        didSeed = true
+        try? context.delete(model: Correction.self)
+        try? context.save()
         // Fach, Thema, Tage zurück, erreichter Anteil, Nachbereitung (0 bis 4 Schritte erledigt)
         let samples: [(Subject, String, Int, Double, Int)] = [
             (.math, demo.topic, 0, demo.percent / 100, 1),

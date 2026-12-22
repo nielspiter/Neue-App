@@ -18,9 +18,14 @@ struct MistakeCollectionView: View {
     @State private var showPicker = false
     private var chosen: [PracticeSheet.Item] { sheetItems.filter { !excluded.contains($0.id) } }
 
+    /// Gleiche Reihenfolge wie im Lernstand (`Subject.allCases`, Rotstift-D17).
     private var available: [Subject] {
-        Array(Set(corrections.map(\.subject))).sorted { $0.rawValue < $1.rawValue }
+        SubjectCapsules.order(corrections.map(\.subject))
     }
+
+    /// Das Lernziel ist noch nicht geübt: dann ist „Diese Woche üben“ der eine schwarze Hauptknopf und
+    /// „Übungsblatt erstellen“ ein Nebenknopf; sonst umgekehrt (Rotstift-D18: genau ein schwarzer Knopf).
+    @State private var goalPracticed = false
 
     private var shown: [Correction] {
         corrections
@@ -33,22 +38,23 @@ struct MistakeCollectionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if available.count > 1 {
-                    Picker(T("collection.subject"), selection: $subject) {
-                        Text(T("collection.all")).tag(Subject?.none)
-                        ForEach(available, id: \.self) { Text($0.title).tag(Subject?.some($0)) }
-                    }
-                    .pickerStyle(.segmented)
+                    SubjectCapsules(subjects: available, selection: $subject)
                 }
-                if let goal = Insights.goals(corrections).first(where: { subject == nil || $0.subject == subject }) {
-                    LearningGoalCard(goal: goal) {
-                        Button {
+                let goal = Insights.goals(corrections).first(where: { subject == nil || $0.subject == subject })
+                if let goal {
+                    LearningGoalCard(goal: goal, onPracticed: { goalPracticed = $0 }) { practiced in
+                        let button = Button {
                             Haptics.tick()
                             subject = goal.subject
                             showSheet = true
                         } label: {
                             Label(T("goal.practice"), systemImage: "pencil.and.list.clipboard")
                         }
-                        .buttonStyle(.primary)
+                        if practiced {
+                            button.buttonStyle(OutlineButtonStyle())
+                        } else {
+                            button.buttonStyle(.primary)
+                        }
                     }
                 }
                 Card {
@@ -85,15 +91,19 @@ struct MistakeCollectionView: View {
                                 Text(T("collection.pick", chosen.count, sheetItems.count)).font(.subheadline.weight(.semibold))
                             }
                         }
-                        Button {
+                        let makeButton = Button {
                             Haptics.tick()
                             showSheet = true
                         } label: {
                             Label(chosen.count == 1 ? T("collection.sheet.make.one") : T("collection.sheet.make.n", chosen.count),
                                   systemImage: "printer")
                         }
-                        .buttonStyle(.primary)
                         .disabled(chosen.isEmpty)
+                        if goal != nil && !goalPracticed {
+                            makeButton.buttonStyle(OutlineButtonStyle())
+                        } else {
+                            makeButton.buttonStyle(.primary)
+                        }
                     }
                 }
                 if shown.isEmpty {

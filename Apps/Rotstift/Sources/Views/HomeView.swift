@@ -32,6 +32,7 @@ struct HomeView: View {
                             Label(T("home.scan"), systemImage: "camera.fill").frame(minHeight: 56)
                         }
                         .buttonStyle(.primary)
+                        lastWork
                         todo
                         recent
                     }
@@ -122,6 +123,30 @@ struct HomeView: View {
         .padding(.vertical, 8)
     }
 
+    // MARK: Letzte Arbeit
+
+    /// Große Zahl der letzten fest bewerteten Arbeit (Rotstift-D20, Maßstab Cal AI): Note oder Prozent groß im Handkreis,
+    /// darunter der Unterschied zur vorigen Arbeit im selben Fach.
+    @ViewBuilder
+    private var lastWork: some View {
+        if let last = corrections.first(where: \.isSettled) {
+            NavigationLink { CorrectionDetailView(correction: last) } label: {
+                LastWorkCard(correction: last, trend: HomeView.trend(of: last, in: corrections))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// Unterschied in Prozentpunkten zur vorigen fest bewerteten Arbeit im selben Fach für dasselbe Kind; ohne vorige nil.
+    static func trend(of correction: Correction, in corrections: [Correction]) -> Double? {
+        let previous = corrections
+            .filter { $0.isSettled && $0.subject == correction.subject && $0.learner == correction.learner
+                && $0.createdAt < correction.createdAt }
+            .max { $0.createdAt < $1.createdAt }
+        guard let previous else { return nil }
+        return correction.percent - previous.percent
+    }
+
     // MARK: Zu tun
 
     /// Offene Lesung und Lernziel als Zeilen einer weißen Liste; ohne beides der nächste Schritt der Nachbereitung.
@@ -139,7 +164,7 @@ struct HomeView: View {
                         NavigationLink { CorrectionDetailView(correction: open) } label: {
                             HomeRow(leading: .symbol("questionmark", open: true),
                                     title: T("home.open.task", analysis.tasks[openIndex].number),
-                                    subtitle: "\(open.subject.title) · \(open.topic)", warning: true)
+                                    subtitle: "\(open.subject.title) · \(open.topic)", warning: false)
                         }
                         .buttonStyle(.plain)
                     }
@@ -183,10 +208,11 @@ struct HomeView: View {
                     if index > 0 { HomeDivider() }
                     NavigationLink { CorrectionDetailView(correction: correction) } label: {
                         // Ergebnis als Ring statt grauem Mini-Foto (Rotstift-D4): Zeilen ohne Lesen des Titels unterscheidbar.
+                        // Offen zeigt der Handkreis selbst ein „?“; kein zweiter Punkt am Titel (Rotstift-D15).
                         HomeRow(leading: .score(correction),
                                 title: correction.topic.isEmpty ? correction.subject.title : correction.topic,
                                 subtitle: "\(correction.subject.title) · \(correction.createdAt.shortDay)",
-                                warning: !correction.isSettled)
+                                warning: false)
                     }
                     .buttonStyle(.plain)
                 }
@@ -219,7 +245,7 @@ struct HomeRow: View {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 4) {
                         titleLine(limit: nil)
-                        Text(subtitle).font(.system(.caption)).foregroundStyle(Color.subtleText)
+                        Text(subtitle.keepingSlashTogether).font(.system(.caption)).foregroundStyle(Color.subtleText)
                             .fixedSize(horizontal: false, vertical: true)
                         if let trailing {
                             Text(trailing).font(.system(.subheadline, weight: .semibold)).monospacedDigit()
@@ -233,7 +259,7 @@ struct HomeRow: View {
                     leadingView
                     VStack(alignment: .leading, spacing: 2) {
                         titleLine(limit: 2)
-                        Text(subtitle).font(.system(.caption)).foregroundStyle(Color.subtleText).lineLimit(1)
+                        Text(subtitle.keepingSlashTogether).font(.system(.caption)).foregroundStyle(Color.subtleText).lineLimit(1)
                     }
                     Spacer(minLength: 8)
                     if let trailing {
@@ -255,7 +281,8 @@ struct HomeRow: View {
             if warning {
                 Circle().fill(Color.verdictOpen).frame(width: 8, height: 8).accessibilityHidden(true)
             }
-            Text(title).font(theme.font(.subheadline, weight: .semibold))
+            // „Plus/Minus“ bleibt zusammen (Rotstift-D22).
+            Text(title.keepingSlashTogether).font(theme.font(.subheadline, weight: .semibold))
                 .multilineTextAlignment(.leading).lineLimit(limit)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -281,27 +308,33 @@ struct HomeRow: View {
 }
 
 /// Ergebnis einer Arbeit als eingekreiste Zahl (Markenzeichen „Rotstift-Note“, Rotstift-D8): Note oder Prozent,
-/// handgezogen in Koralle umkreist wie vom Lehrer (statt Prozentring); noch offen (unsicher gelesen): nur ein Punkt in Koralle.
+/// handgezogen in Koralle umkreist wie vom Lehrer (statt Prozentring); noch offen (unsicher gelesen): „?“ in Koralle
+/// im selben Handkreis – das einzige Offen-Zeichen der Zeile (Rotstift-D15).
+/// Ab 80 pt (Karte „Letzte Arbeit“, Rotstift-D20) groß und leicht: 48 pt, gerundet.
 /// Name bleibt `ScoreRing`, damit alle Aufrufer gleich bleiben.
 struct ScoreRing: View {
     let correction: Correction
     var size: CGFloat = 40
 
+    private var large: Bool { size >= 80 }
+
     var body: some View {
         ZStack {
+            HandCircle(variant: Int(correction.createdAt.timeIntervalSinceReferenceDate.rounded()) % 3)
+                .stroke(AppRecipe.coral, style: StrokeStyle(lineWidth: large ? 2.5 : 2, lineCap: .round, lineJoin: .round))
+                .rotationEffect(.degrees(-6))
+                .padding(large ? 2 : 1)
             if correction.isSettled {
-                HandCircle(variant: Int(correction.createdAt.timeIntervalSinceReferenceDate.rounded()) % 3)
-                    .stroke(AppRecipe.coral, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                    .rotationEffect(.degrees(-6))
-                    .padding(1)
                 Text(label)
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .font(.system(size: large ? 48 : 16, weight: large ? .light : .semibold, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .padding(6)
+                    .padding(large ? 8 : 6)
             } else {
-                Circle().fill(Color.verdictOpen).frame(width: 10, height: 10)
+                Text(verbatim: "?")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Color.verdictOpen)
             }
         }
         .frame(width: size, height: size)
@@ -318,6 +351,49 @@ struct ScoreRing: View {
         guard correction.isSettled else { return T("state.open") }
         if let grade = correction.grade { return T("a11y.grade", grade.short, grade.word) }
         return correction.percent.percentText
+    }
+}
+
+/// Karte „Letzte Arbeit“ auf „Heute“ (Rotstift-D20): Note groß im Handkreis, Thema, Datum und Punkte, Trend.
+struct LastWorkCard: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let correction: Correction
+    /// Prozentpunkte gegenüber der vorigen Arbeit im selben Fach; nil ohne vorige.
+    let trend: Double?
+
+    var body: some View {
+        let layout = typeSize >= .accessibility1
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+        layout {
+            ScoreRing(correction: correction, size: 88)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("home.last")).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
+                Text((correction.topic.isEmpty ? correction.subject.title : correction.topic).keepingSlashTogether)
+                    .font(theme.font(.headline, weight: .semibold))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("detail.meta", correction.createdAt.shortDay, correction.pointsAwarded.points, correction.pointsMax.points))
+                    .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let trend, abs(trend.rounded()) >= 1 {
+                    let amount = abs(trend.rounded()).points
+                    // Trend 15 pt (Textstil „subheadline“, wächst mit der Schrift).
+                    Label(trend > 0 ? T("progress.trend.up", amount) : T("progress.trend.down", amount),
+                          systemImage: trend > 0 ? "arrow.up.right" : "arrow.down.right")
+                        .font(.system(.subheadline, weight: .semibold))
+                        .foregroundStyle(trend > 0 ? Color.verdictRight : Color.coralText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .homeList()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

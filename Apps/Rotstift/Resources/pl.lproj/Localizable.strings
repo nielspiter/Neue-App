@@ -200,7 +200,7 @@
 "folder.empty.title" = "Jeszcze brak prac";
 "folder.empty.body" = "Sprawdzone prace trafiają tutaj, posortowane według przedmiotu.";
 "row.done" = "omówione";
-"row.open" = "Omówienie otwarte";
+"row.open" = "otwarte";
 
 /* Lernprofile */
 "learner.hare" = "Zając";
@@ -459,3 +459,4 @@
 "profile.pass.custom" = "Przy skali twojej szkoły obowiązują jej progi, w tym próg zaliczenia. Zmienisz je w „Skali ocen”.";
 "home.todo" = "Do zrobienia";
 "home.todo.goal" = "Ćwiczyć: %@";
+"home.last" = "Ostatnia praca";

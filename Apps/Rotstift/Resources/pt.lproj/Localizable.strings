@@ -200,7 +200,7 @@
 "folder.empty.title" = "Ainda sem trabalhos";
 "folder.empty.body" = "Os trabalhos corrigidos ficam aqui, ordenados por disciplina.";
 "row.done" = "revisto";
-"row.open" = "Revisão por fazer";
+"row.open" = "pendente";
 
 /* Lernprofile */
 "learner.hare" = "Lebre";
@@ -459,3 +459,4 @@
 "profile.pass.custom" = "Com a escala da tua escola aplicam-se os limites dela, que já incluem o limite de aprovação. Altera-os em «Escala de notas».";
 "home.todo" = "Por fazer";
 "home.todo.goal" = "Praticar: %@";
+"home.last" = "Último trabalho";

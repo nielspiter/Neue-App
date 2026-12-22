@@ -200,7 +200,7 @@
 "folder.empty.title" = "No work yet";
 "folder.empty.body" = "Corrected work lands here, sorted by subject.";
 "row.done" = "followed up";
-"row.open" = "Follow-up open";
+"row.open" = "open";
 
 /* Lernprofile */
 "learner.hare" = "Hare";
@@ -459,3 +459,4 @@
 "profile.pass.custom" = "With your school's key, its limits apply and already include the pass mark. Change them under “Grading key”.";
 "home.todo" = "To do";
 "home.todo.goal" = "Practise: %@";
+"home.last" = "Latest work";

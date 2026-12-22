@@ -21,6 +21,21 @@
   (Kern-Wert `ScanLimits.reanalyses` ist `internal`). P5b Kamera-Bildschirmfoto mit 3 Fotos: nur per UI-Test
   (Auslöser 3× tippen), Rotstift hat kein UI-Test-Ziel → nicht gemacht. CI nicht angestoßen, Swift ungeprüft.
 
+## Prüfrunde 22.12., Lauf 5 (Design)
+- Geändert (D13–D30 ohne Kern): Leseprüfung-Chips mit eigener Anordnung `DecisionRowLayout` (natürliche Breite, sonst
+  untereinander, kein „…“); Datumsmarken außen nach innen verankert. Kinder-Chips: Kreuz zuerst, dann halber Haken, dann
+  Haken (`childChipOrder`). „Heute“: ein Offen-Zeichen je Zeile („?“ im Handkreis), neue Karte „Letzte Arbeit“ (48 pt im
+  Handkreis 88 pt, Trend zur vorigen Arbeit im Fach). Ergebnis: Zählung nur einmal (Kopf-Zahl für Erwachsene nur solange
+  offen oder ohne Note), Kopfleiste Kreuz 44 × 44 + Titel + „Für mich/Fürs Kind“, Korrekturbogen als Zeile im Inhalt.
+  Fächer als Kapseln (`SubjectCapsules`, Reihenfolge `Subject.allCases`) in Lernstand und Fehler-Sammlung; genau ein
+  schwarzer Knopf in der Fehler-Sammlung (`OutlineButtonStyle`). Ein Handstrich je Urteil auf Foto, Liste und Chips
+  (`MarkGlyph`, Haken Graphit, Kreuz/„?“ Koralle, Strich 2,5 pt). Mappe-Zeile dichter, „offen“ kurz. „/“ mit Wortverbinder.
+  Bezahlseite-Symbol `pencil.and.scribble`. Fenster mit `presentationBackground` weiß; Bogen-Vorschau volle Breite, A4,
+  ohne Leerfläche. `-seedDemo` sät je Programmstart frisch (gleiche Daten in 3, 5, 9). Neue Tests `Tests/DesignTests.swift`.
+- Offen im Kern (nicht angefasst): D23 Fragebogen-Zeilen (nur `.rows`/`.tiles`), D26 Paywall-X bei größter Schrift,
+  D27 Vorteile über dem Knopf, Untergrund Profil (`CoreSettingsView`) und 2b „So geht es hinaus“ (Kern `Redaction`).
+- CI nicht angestoßen, Swift ungeprüft (Layout-Protokoll, `AxisValueLabel(anchor:)`, `pencil.and.scribble` prüfen).
+
 ## Teil 2 (Konto 2, besitzer seit 20.12.), Stand 2026-12-20 ca. 14:45 Wien
 - Auftrag Inhaber 20.12.: Zugang 2 übernimmt alle Apps. besitzer in projekte/hausaufgaben.json umgestellt.
 - TestFlight: Steuerung hat Lauf 50629194011 (Zweigstand 17494682) gestartet, weil alle alten Builds abgelaufen waren. Ergebnis prüfen.

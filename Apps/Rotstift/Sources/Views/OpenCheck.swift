@@ -72,16 +72,14 @@ struct OpenCheckCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // Drei Wege, gleich groß: richtig, falsch, unlesbar (bzw. ohne Wertung, wenn schon unlesbar).
-                // Passen sie nicht in eine Zeile (lange Sprache, große Schrift), stehen sie untereinander.
+                // Passen sie nicht ganz (natürliche Breite) in eine Zeile – lange Sprache, große Schrift –, stehen sie
+                // untereinander; nie mit „…“ abgeschnitten (Rotstift-D13).
                 // Drei gleich schwere Chips (Rotstift-D5): feine Linie, dunkler Text, kein Pastellgrün/-rot.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { decisionButtons }
-                    VStack(spacing: 8) { decisionButtons }
-                }
-                .buttonStyle(DecisionChipStyle())
-                .labelStyle(.titleOnly)
-                .font(.system(.subheadline, weight: .semibold))
-                .lineLimit(1)
+                DecisionRowLayout(spacing: 8) { decisionButtons }
+                    .buttonStyle(DecisionChipStyle())
+                    .labelStyle(.titleOnly)
+                    .font(.system(.subheadline, weight: .semibold))
+                    .multilineTextAlignment(.center)
             }
         }
         .sheet(isPresented: $showSource) { SourceCompareSheet(images: images, lines: [(task.number, task.question, task.studentAnswer)]) }
@@ -245,15 +243,7 @@ struct PhotoMark: Identifiable, Equatable {
         var result: [PhotoMark] = []
         for (index, task) in tasks.enumerated() {
             guard !task.excluded, let mark = task.mark, mark.isValid, mark.pageIndex < pageCount else { continue }
-            let kind: Kind
-            if task.needsCheck { kind = .question }
-            else {
-                switch task.verdict {
-                case .correct: kind = .check
-                case .partly: kind = .half
-                case .wrong, .unanswered: kind = .cross
-                }
-            }
+            let kind = Kind.of(verdict: task.verdict, open: task.needsCheck)
             result.append(PhotoMark(task: index, page: mark.pageIndex, x: mark.x, xEnd: mark.xEnd, y: mark.y, kind: kind, order: result.count))
         }
         return result
@@ -352,10 +342,9 @@ struct PhotoMarksOverlay: View {
             ZStack(alignment: .topLeading) {
                 ForEach(placed) { item in
                     Button { Haptics.tick(); onTap(item.mark.task) } label: {
-                        HandMark(kind: item.mark.kind, variant: item.mark.task % 3)
-                            .trim(from: 0, to: drawn ? 1 : 0)
-                            .stroke(AppRecipe.coral, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                            .frame(width: PhotoMarkLayout.size, height: PhotoMarkLayout.size)
+                        // Derselbe Handstrich in derselben Farbe je Urteil wie in der Aufgabenliste (Rotstift-D24).
+                        MarkGlyph(kind: item.mark.kind, variant: item.mark.task % 3, size: PhotoMarkLayout.size,
+                                  onPaper: true, progress: drawn ? 1 : 0)
                             .animation(reduceMotion ? nil : Animation.easeOut(duration: 0.3).delay(0.2 + Double(item.mark.order) * 0.25), value: drawn)
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
@@ -437,6 +426,67 @@ struct HandMark: Shape {
     }
 }
 
+/// Drei Entscheidungs-Chips in einer Zeile, gleich breit – aber nur, wenn jeder in seiner natürlichen Breite (eine Zeile,
+/// ohne Kürzen) hineinpasst; sonst untereinander über die volle Breite (Rotstift-D13). `ViewThatFits` maß die Chips mit
+/// `maxWidth: .infinity` und hielt die Zeile für passend, obwohl „Ohne Wertung“ dann abgeschnitten wurde.
+struct DecisionRowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    /// Ob alle Chips gleich breit in eine Zeile der Breite `width` passen (jeder so breit wie der breiteste in natürlicher Breite).
+    static func fitsInRow(naturalWidths: [CGFloat], spacing: CGFloat, width: CGFloat) -> Bool {
+        guard !naturalWidths.isEmpty else { return true }
+        let widest = naturalWidths.max() ?? 0
+        let needed = widest * CGFloat(naturalWidths.count) + spacing * CGFloat(naturalWidths.count - 1)
+        return needed <= width + 0.5
+    }
+
+    private func inRow(_ subviews: Subviews, width: CGFloat) -> Bool {
+        DecisionRowLayout.fitsInRow(naturalWidths: subviews.map { $0.sizeThatFits(.unspecified).width },
+                                    spacing: spacing, width: width)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard !subviews.isEmpty else { return .zero }
+        let count = CGFloat(subviews.count)
+        let natural = subviews.map { $0.sizeThatFits(.unspecified) }
+        guard let width = proposal.width, width.isFinite else {
+            let widest = natural.map(\.width).max() ?? 0
+            return CGSize(width: widest * count + spacing * (count - 1), height: natural.map(\.height).max() ?? 0)
+        }
+        if inRow(subviews, width: width) {
+            let cell = ProposedViewSize(width: (width - spacing * (count - 1)) / count, height: nil)
+            let height = subviews.map { $0.sizeThatFits(cell).height }.max() ?? 0
+            return CGSize(width: width, height: height)
+        }
+        let full = ProposedViewSize(width: width, height: nil)
+        let heights = subviews.map { $0.sizeThatFits(full).height }
+        return CGSize(width: width, height: heights.reduce(0, +) + spacing * (count - 1))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let count = CGFloat(subviews.count)
+        if inRow(subviews, width: bounds.width) {
+            let cellWidth = (bounds.width - spacing * (count - 1)) / count
+            let cell = ProposedViewSize(width: cellWidth, height: bounds.height)
+            var x = bounds.minX
+            for subview in subviews {
+                subview.place(at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading, proposal: cell)
+                x += cellWidth + spacing
+            }
+        } else {
+            let full = ProposedViewSize(width: bounds.width, height: nil)
+            var y = bounds.minY
+            for subview in subviews {
+                let height = subview.sizeThatFits(full).height
+                subview.place(at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading,
+                              proposal: ProposedViewSize(width: bounds.width, height: height))
+                y += height + spacing
+            }
+        }
+    }
+}
+
 /// Entscheidungs-Chip (Rotstift-D5): 36 pt hoch, feine Linie, dunkler Text; gedrückt leicht gefüllt.
 struct DecisionChipStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -504,5 +554,7 @@ struct SourceCompareSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button(T("source.done")) { dismiss() } }
             }
         }
+        // Gleicher Untergrund wie die übrigen Fenster der App (Rotstift-D28).
+        .presentationBackground(Color(uiColor: .systemBackground))
     }
 }

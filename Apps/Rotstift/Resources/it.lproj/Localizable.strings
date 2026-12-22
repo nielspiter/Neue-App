@@ -200,7 +200,7 @@
 "folder.empty.title" = "Ancora nessun compito";
 "folder.empty.body" = "I compiti corretti finiscono qui, ordinati per materia.";
 "row.done" = "ripassato";
-"row.open" = "Ripasso da fare";
+"row.open" = "da fare";
 
 /* Lernprofile */
 "learner.hare" = "Lepre";
@@ -459,3 +459,4 @@
 "profile.pass.custom" = "Con la scala della tua scuola valgono le sue soglie, che includono già la sufficienza. Modificale in «Scala dei voti».";
 "home.todo" = "Da fare";
 "home.todo.goal" = "Esercitarsi: %@";
+"home.last" = "Ultimo compito";

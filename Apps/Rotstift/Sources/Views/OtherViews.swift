@@ -109,7 +109,7 @@ struct CorrectionRow: View {
             // Ergebnis als Ring statt grauem Mini-Foto (Rotstift-D4).
             if !large { ScoreRing(correction: correction, size: 38) }
             VStack(alignment: .leading, spacing: 3) {
-                Text(correction.topic.isEmpty ? correction.subject.title : correction.topic)
+                Text((correction.topic.isEmpty ? correction.subject.title : correction.topic).keepingSlashTogether)
                     .font(theme.font(.headline, weight: .semibold)).lineLimit(large ? nil : 2)
                     .fixedSize(horizontal: false, vertical: true)
                 let meta = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 6))
@@ -119,14 +119,20 @@ struct CorrectionRow: View {
                     }
                     Text(correction.createdAt.shortDay)
                     if !large { Text("·") }
+                    // Zeichen dicht am Wort statt Label-Abstand (Rotstift-D21), Meta-Zeile nie umbrochen.
                     if FollowUp.isComplete(correction) {
-                        Label(T("row.done"), systemImage: "checkmark.circle.fill").foregroundStyle(Color.verdictRight)
+                        HStack(spacing: 4) {
+                            Image(systemName: "checkmark.circle.fill")
+                            Text(T("row.done"))
+                        }
+                        .foregroundStyle(Color.verdictRight)
                     } else {
                         Text(T("row.open"))
                     }
                 }
                 .font(.system(.caption))
                 .foregroundStyle(Color.subtleText)
+                .lineLimit(large ? nil : 1)
                 if correction.excludedTasks > 0 {
                     Text(correction.excludedTasks == 1 ? T("excluded.one") : T("excluded.many", correction.excludedTasks))
                         .font(.system(.caption))
@@ -202,12 +208,9 @@ struct ProgressScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     // Das Lernziel steht auf „Heute“; hier Verlauf je Kind und Fach.
+                    // Fächer als Kapseln statt Segmentschalter: „Sachkunde“ ganz lesbar, feste Reihenfolge (Rotstift-D17).
                     if subjectsAvailable.count > 1 {
-                        Picker(T("collection.subject"), selection: $subjectFilter.animation()) {
-                            Text(T("collection.all")).tag(Subject?.none)
-                            ForEach(subjectsAvailable, id: \.self) { Text($0.title).tag(Subject?.some($0)) }
-                        }
-                        .pickerStyle(.segmented)
+                        SubjectCapsules(subjects: subjectsAvailable, selection: $subjectFilter)
                     }
                     if shown.count < 2 {
                         Card {
@@ -282,6 +285,14 @@ struct ProgressScreen: View {
         return [0.1, 0.5, 0.9].map { first.addingTimeInterval(span * $0) }
     }
 
+    /// Anker der Datumsmarke: bei mehreren Marken die erste links bündig, die letzte rechts bündig an ihrem Strich, sonst mittig.
+    static func dateLabelAnchor(index: Int, count: Int) -> UnitPoint {
+        guard count > 1 else { return .top }
+        if index == 0 { return .topLeading }
+        if index == count - 1 { return .topTrailing }
+        return .top
+    }
+
     private var chart: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
@@ -304,11 +315,13 @@ struct ProgressScreen: View {
                 }
                 .chartYScale(domain: 0...100)
                 // Höchstens drei Datumsmarken, etwas vom Rand abgerückt: nichts wird abgeschnitten, auch bei großer Schrift (Rotstift-D2).
+                // Die erste Marke hängt nach rechts, die letzte nach links an ihrem Strich (Rotstift-D13: sonst „19.…“ am Rand).
                 .chartXAxis {
                     AxisMarks(values: dateMarks) { value in
                         AxisGridLine()
-                        AxisValueLabel {
+                        AxisValueLabel(anchor: ProgressScreen.dateLabelAnchor(index: value.index, count: value.count)) {
                             Text(value.as(Date.self) ?? .now, format: .dateTime.day().month(.defaultDigits))
+                                .fixedSize()
                         }
                     }
                 }

@@ -80,7 +80,8 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "pencil.and.list.clipboard", text: T("paywall.b.practice"), freeValue: "✓"),
             PaywallBenefit(systemImage: "chart.line.uptrend.xyaxis", text: T("paywall.b.progress"), freeValue: "✓")
         ],
-        symbol: "checkmark.circle.fill"
+        // Markennäher als ein allgemeiner Haken (Rotstift-D25): Stift mit Handstrich, SF Symbols 5 (ab iOS 17).
+        symbol: "pencil.and.scribble"
     )
 
     static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {

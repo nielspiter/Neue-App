@@ -6,6 +6,8 @@ import PhotoCore
 enum CorrectionSheet {
     /// Breite einer A4-Seite in Punkten.
     static let pageWidth: CGFloat = 595
+    /// Höhe einer A4-Seite in Punkten (Seitenverhältnis 1 : 1,414).
+    static let pageHeight: CGFloat = 842
 
     @MainActor
     static func makePDF(analysis: CorrectionAnalysis, date: Date) -> URL? {
@@ -172,25 +174,42 @@ struct CorrectionSheetPage: View {
 }
 
 /// Vorschau eines Blattes (Korrekturbogen, Übungsblatt) vor dem Teilen oder Drucken.
+/// Rotstift-D29: Das Blatt füllt die Breite und ist mindestens so hoch wie eine A4-Seite; die Höhe des Rahmens folgt der
+/// verkleinerten Seite (vorher blieb die unverkleinerte Höhe stehen, darunter lag eine große leere Fläche).
 struct SheetPreview<Page: View>: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
     let page: Page
     let makePDF: @MainActor () -> URL?
     @State private var url: URL?
+    /// Gemessene Höhe der Seite in voller Größe (595 pt breit).
+    @State private var pageHeight: CGFloat = CorrectionSheet.pageHeight
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                page
-                    .frame(width: CorrectionSheet.pageWidth)
-                    .scaleEffect(previewScale, anchor: .top)
-                    .frame(width: CorrectionSheet.pageWidth * previewScale, alignment: .top)
-                    .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
-                    .padding(.vertical, 16)
-                    .frame(maxWidth: .infinity)
+            GeometryReader { geo in
+                let scale = SheetPreview.scale(forWidth: geo.size.width)
+                ScrollView {
+                    page
+                        .frame(width: CorrectionSheet.pageWidth)
+                        .frame(minHeight: CorrectionSheet.pageHeight, alignment: .top)
+                        .background(Color.white)
+                        .background {
+                            GeometryReader { inner in
+                                Color.clear
+                                    .onAppear { pageHeight = inner.size.height }
+                                    .onChange(of: inner.size.height) { _, height in pageHeight = height }
+                            }
+                        }
+                        .scaleEffect(scale, anchor: .topLeading)
+                        .frame(width: CorrectionSheet.pageWidth * scale, height: pageHeight * scale, alignment: .topLeading)
+                        .overlay(Rectangle().strokeBorder(Color.hairline, lineWidth: 1))
+                        .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
+                        .padding(.vertical, 16)
+                        .frame(maxWidth: .infinity)
+                }
             }
-            .background(Color(uiColor: .secondarySystemBackground))
+            .background(Color(uiColor: .systemBackground))
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -205,10 +224,13 @@ struct SheetPreview<Page: View>: View {
             }
             .task { @MainActor in url = makePDF() }
         }
+        // Gleicher Untergrund wie die übrigen Fenster der App (Rotstift-D28).
+        .presentationBackground(Color(uiColor: .systemBackground))
     }
 
-    /// Ein A4-Blatt passt in die Breite des iPhones.
-    private var previewScale: CGFloat {
-        min(1, (UIScreen.main.bounds.width - 24) / CorrectionSheet.pageWidth)
+    /// Verkleinerung, mit der ein A4-Blatt die verfügbare Breite bis auf 16 pt Rand je Seite füllt (nie vergrößert).
+    static func scale(forWidth width: CGFloat) -> CGFloat {
+        guard width > 0 else { return 1 }
+        return min(1, max(0.1, (width - 32) / CorrectionSheet.pageWidth))
     }
 }

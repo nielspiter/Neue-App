@@ -200,7 +200,7 @@
 "folder.empty.title" = "Aucun devoir pour l'instant";
 "folder.empty.body" = "Les devoirs corrigés arrivent ici, classés par matière.";
 "row.done" = "revu";
-"row.open" = "Suivi à faire";
+"row.open" = "à revoir";
 
 /* Lernprofile */
 "learner.hare" = "Lièvre";
@@ -459,3 +459,4 @@
 "profile.pass.custom" = "Avec le barème de votre école, ses seuils s'appliquent et incluent déjà le seuil de réussite. Modifiez-les dans « Barème ».";
 "home.todo" = "À faire";
 "home.todo.goal" = "S'entraîner : %@";
+"home.last" = "Dernier devoir";

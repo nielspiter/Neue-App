@@ -89,15 +89,21 @@ struct CorrectionResultView: View {
             // Deckende weiße Kopfleiste bis unter die Statusleiste: beim Rollen scheint kein Text hinter Uhr und „Schließen“ durch.
             .toolbarBackground(Color(uiColor: .systemBackground), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
+            // Drei Teile (Rotstift-D19): Kreuz zum Schließen, Titel mittig, „Für mich / Fürs Kind“.
+            // Der Korrekturbogen steht als Zeile im Inhalt unter „Blatt vergleichen“.
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { close() }
+                    Button { close() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(Color.primary)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(T("common.close"))
                 }
                 if analysis.isUsable {
                     ToolbarItem(placement: .topBarTrailing) { audienceMenu }
-                    ToolbarItem(placement: .topBarTrailing) {
-                        SheetShareButton(analysis: analysis, date: .now)
-                    }
                 }
             }
             // Als Hinweisfenster in der Mitte (Rotstift-D3): keine Blase über „Schließen“, alle drei Knöpfe ganz sichtbar.
@@ -210,8 +216,12 @@ struct CorrectionResultView: View {
 
                 if audience == .adult { adultSummary } else { childSummary }
 
-                Button { showSource = true } label: {
-                    Label(T("source.compare"), systemImage: "doc.text.magnifyingglass")
+                VStack(alignment: .leading, spacing: 14) {
+                    Button { showSource = true } label: {
+                        Label(T("source.compare"), systemImage: "doc.text.magnifyingglass")
+                            .font(.system(.subheadline, weight: .semibold))
+                    }
+                    SheetShareButton(analysis: analysis, date: .now)
                         .font(.system(.subheadline, weight: .semibold))
                 }
                 .sheet(isPresented: $showSource) {
@@ -246,7 +256,7 @@ struct CorrectionResultView: View {
                     // „124 oder 144?“ genau einmal: steht die Stelle schon in der Leseprüfung oben, hier nicht noch einmal.
                     TaskCard(task: $analysis.tasks[index], audience: audience, maxEditable: !analysis.pointsPrinted,
                              showsReadingNote: !(audience == .adult && index == analysis.tasksToCheck.first),
-                             openSignal: openTask == index ? openTick : 0) {
+                             openSignal: openTask == index ? openTick : 0, markVariant: index % 3) {
                         syncSaved()
                     }
                     .id("task-\(index)")
@@ -301,28 +311,41 @@ struct CorrectionResultView: View {
         }
     }
 
+    /// Großer Stand „4 von 6 richtig“ unter dem Blatt: fürs Kind immer, für Erwachsene nur, solange etwas offen ist
+    /// (oder bei freien Texten). Steht fest, zeigt die Karte darunter Note und Punkte; der Kopf wiederholt sie nicht (Rotstift-D16).
+    private var showsHeaderScore: Bool {
+        CorrectionResultView.headerScoreVisible(audience: audience, openCount: analysis.openCount, gradeHold: analysis.gradeHold)
+    }
+
+    static func headerScoreVisible(audience: Audience, openCount: Int, gradeHold: GradeHold?) -> Bool {
+        audience == .child || openCount > 0 || gradeHold != nil
+    }
+
     /// Oben das Blatt über die volle Breite, direkt darunter der Stand „4 von 6 richtig“ (Rotstift-D1, D5).
-    /// Auf dem Blatt: Haken, Kreuz oder „?“ in Koralle neben jeder Antwort, deren Stelle die KI angegeben hat.
+    /// Auf dem Blatt: Haken und halber Haken in Graphit, Kreuz und „?“ in Koralle neben jeder Antwort, deren Stelle die KI angegeben hat.
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             SheetPhotoStrip(images: images, height: 300, minHeight: 220,
                             marks: showsMarks ? PhotoMark.from(analysis.tasks, pageCount: images.count) : [],
                             onMarkTap: jump(toTask:)) { showSource = true }
                 .padding(.top, 8)
-            Text(T("result.score", analysis.correctCount, analysis.gradedCount))
-                .font(.system(size: 34, weight: .semibold))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.top, 6)
+            if showsHeaderScore {
+                Text(T("result.score", analysis.correctCount, analysis.gradedCount))
+                    .font(.system(size: 34, weight: .semibold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.top, 6)
+            }
             if analysis.openCount > 0 {
                 Label(T("result.score.open", analysis.openCount), systemImage: "questionmark")
                     .font(.system(.subheadline, weight: .semibold))
                     .foregroundStyle(Color.coralText)
             }
-            Text(analysis.topic.isEmpty ? analysis.subjectKind.title : analysis.topic)
+            Text((analysis.topic.isEmpty ? analysis.subjectKind.title : analysis.topic).keepingSlashTogether)
                 .font(theme.heading(.title3))
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, showsHeaderScore ? 0 : 6)
             if !analysis.levelGuess.isEmpty {
                 Text(analysis.levelGuess).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
             }
@@ -341,6 +364,14 @@ struct CorrectionResultView: View {
                         syncSaved()
                     }
                 }
+                // Solange etwas offen ist: keine Punkte, keine Prozente und keine zweite Zählung – der Stand steht
+                // schon groß unter dem Blatt (Rotstift-D16: jede Zahl einmal).
+                if analysis.openCount > 0 {
+                    if let note = analysis.excludedNote {
+                        Label(note, systemImage: "minus.circle").font(.system(.caption, weight: .semibold))
+                            .foregroundStyle(Color.subtleText)
+                    }
+                } else {
                 HStack(alignment: .center, spacing: 20) {
                     if analysis.gradeHold == nil {
                         GradeStamp(grade: grade, size: 112)
@@ -352,12 +383,6 @@ struct CorrectionResultView: View {
                             Label(note, systemImage: "minus.circle").font(.system(.caption, weight: .semibold))
                                 .foregroundStyle(Color.subtleText)
                         }
-                        if analysis.openCount > 0 {
-                            // Solange etwas offen ist: keine Punkte und keine Prozente, nur was feststeht.
-                            Text(T("result.counts", analysis.correctCount, analysis.mistakes.count, analysis.openCount))
-                                .font(.system(.title3, weight: .semibold)).monospacedDigit()
-                                .fixedSize(horizontal: false, vertical: true)
-                        } else {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(analysis.pointsAwarded.points)
                                 .font(.system(size: 40, weight: .semibold, design: .default)).monospacedDigit()
@@ -378,8 +403,8 @@ struct CorrectionResultView: View {
                             }
                             .foregroundStyle(Color.primary)
                         }
-                        }
                     }
+                }
                 }
                 if !analysis.pointsPrinted && analysis.pointsConfirmed {
                     Label(T("result.points.estimated"), systemImage: "info.circle")
@@ -423,13 +448,21 @@ struct CorrectionResultView: View {
                         }
                     }
                     .accessibilityHidden(true)
-                } else if !rightTasks.isEmpty {
+                } else if !childChips.isEmpty {
                     // Astra 2-b: konkret nennen, was schon stimmt, statt Sterne (keine zweite, indirekte Note).
+                    // Rotstift-D14: die Aufgaben mit Kreuz zuerst – der Satz darunter sagt „Schau dir die Aufgaben mit Kreuz an“.
+                    // Dieselben Handstriche wie auf dem Foto und in der Liste (Rotstift-D24).
                     FlowLayout(spacing: 16) {
-                        ForEach(Array(rightTasks.enumerated()), id: \.offset) { _, task in
-                            Label(T("task.number", task.number), systemImage: "checkmark")
-                                .font(.system(.subheadline, weight: .semibold))
-                                .foregroundStyle(Color.primary)
+                        ForEach(childChips, id: \.index) { chip in
+                            let task = analysis.tasks[chip.index]
+                            HStack(spacing: 6) {
+                                MarkGlyph(kind: chip.kind, variant: chip.index % 3, size: 16)
+                                Text(T("task.number", task.number))
+                                    .font(.system(.subheadline, weight: .semibold))
+                                    .foregroundStyle(Color.primary)
+                            }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(T("task.number", task.number) + ", " + T("verdict.\(task.verdict.rawValue)"))
                         }
                     }
                 }
@@ -486,10 +519,8 @@ struct CorrectionResultView: View {
         return analysis.excludedNote.map { base + " · " + $0 } ?? base
     }
 
-    /// Aufgaben, die sicher richtig sind (Kinderansicht „stimmt schon“).
-    private var rightTasks: [TaskResult] {
-        analysis.tasks.filter { !$0.excluded && !$0.needsCheck && $0.verdict == .correct }
-    }
+    /// Chips der Kinderansicht: zuerst mit Kreuz, dann halb richtig, dann richtig.
+    private var childChips: [ChildChip] { childChipOrder(analysis.tasks) }
 
     private func starSymbol(_ task: TaskResult) -> String {
         if task.excluded { return "minus.circle" }
@@ -569,6 +600,34 @@ struct CorrectionResultView: View {
         saved.asksUsed = max(saved.asksUsed, asksUsed)
         if let question, !question.isEmpty { saved.lastQuestion = question }
         try? context.save()
+    }
+}
+
+/// Ein Chip der Kinderansicht: welche Aufgabe (Index) mit welchem Zeichen.
+struct ChildChip: Equatable {
+    let index: Int
+    let kind: PhotoMark.Kind
+}
+
+/// Kinder-Chips (Rotstift-D14): Aufgaben mit Kreuz (falsch, ohne Antwort) zuerst, dann halb richtige, zuletzt richtige;
+/// innerhalb gleich wie auf dem Blatt. Offene und nicht gewertete Aufgaben bekommen keinen Chip.
+func childChipOrder(_ tasks: [TaskResult]) -> [ChildChip] {
+    func rank(_ kind: PhotoMark.Kind) -> Int {
+        switch kind {
+        case .cross: return 0
+        case .half: return 1
+        case .check: return 2
+        case .question: return 3
+        }
+    }
+    let chips = tasks.indices.compactMap { index -> ChildChip? in
+        let task = tasks[index]
+        guard !task.excluded, !task.needsCheck else { return nil }
+        return ChildChip(index: index, kind: PhotoMark.Kind.of(verdict: task.verdict, open: false))
+    }
+    return chips.sorted { lhs, rhs in
+        let (l, r) = (rank(lhs.kind), rank(rhs.kind))
+        return l == r ? lhs.index < rhs.index : l < r
     }
 }
 

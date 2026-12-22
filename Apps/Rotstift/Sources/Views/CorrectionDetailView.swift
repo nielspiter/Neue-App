@@ -107,7 +107,7 @@ struct CorrectionDetailView: View {
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     SubjectLabel(subject: correction.subject)
-                    Text(correction.topic.isEmpty ? correction.subject.title : correction.topic)
+                    Text((correction.topic.isEmpty ? correction.subject.title : correction.topic).keepingSlashTogether)
                         .font(theme.heading(.title3))
                         .fixedSize(horizontal: false, vertical: true)
                     Text(correction.isSettled ? T("detail.meta", correction.createdAt.shortDay, correction.pointsAwarded.points, correction.pointsMax.points)
@@ -265,7 +265,8 @@ struct CorrectionDetailView: View {
                 Text(T("result.tasks.edit")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
             }
             ForEach(analysis.tasks.indices, id: \.self) { index in
-                TaskCard(task: taskBinding(analysis, index), audience: audience, maxEditable: !analysis.pointsPrinted)
+                TaskCard(task: taskBinding(analysis, index), audience: audience, maxEditable: !analysis.pointsPrinted,
+                         markVariant: index % 3)
             }
         }
     }
