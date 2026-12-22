@@ -9,7 +9,15 @@ Wild-Sichtungen; keine Flurstücke/Katasterdaten. Daten bleiben auf dem Gerät.
 Arbeitszweig `claude/jagdkarte-leitbild` (von `claude/project-thread-hebc7k`). Commits nur `[skip ci]`; kein Prüflauf ohne Ja.
 Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 
-## Aktuell (21.12.2026, Zugang 2 = Besitzer seit Auftrag 20.12. „Zugang 1 Sparmodus“)
+## Aktuell (22.12.2026, Auftrag „ALLE APPS PRÜFEN, VERBESSERN, NACHPRÜFEN“, koordination/pruefung-apps/ABLAUF.md Nr. 9)
+- Prüfbericht P1–P7 + Designbericht D1–D6 (cznay1 `koordination/pruefung-apps/JagdKarte.md`, `design/JagdKarte.md`) umgesetzt
+  bis auf P5 (Jagdzeiten, braucht Netzfreigabe von Niels). Commit 2f57862a8, CI 50927045073 grün, 15 Tests (6 neu).
+  Neu: Wind mit Uhrzeit/Verfall, Ortswahl auf der Karte (`PlacePicker.swift`, kein Beispiel-Ort mehr), Geruchsfahne (`ScentFlag`),
+  neue Sitzkarte, Ansitz-Kompass 220 pt, Sicherung Fassung 2, Berechtigungs-Schritt in `testflight.yml` (+ `Config/archiv_berechtigungen.txt`).
+- Kern 22.12. (Bezahlseite und Kern-Texte in 8 Sprachen) übernommen (d68965cd5) – Befund „Bezahlseite nur DE/EN“ damit erledigt.
+- Offen: Nachprüfung durch frischen Prüfer, neue Bildschirmfotos (Lauf 50927059105) + Design-Blindprüfung; danach TestFlight, sobald der App-Eintrag da ist.
+
+## Stand 21.12.2026 (Zugang 2 = Besitzer seit Auftrag 20.12. „Zugang 1 Sparmodus“)
 - App fertig gebaut, Prüflauf grün (CI 50567630297), Design-Blindtest bestanden, BEGRUENDUNG.md und VORSTELLUNG.md fertig.
 - **TestFlight blockiert:** App-Eintrag bei Apple fehlt (apple-setup Lauf 50746188343: „fehlt JagdKarte (com.nielspiter.jagdkarte)“);
   steht in `koordination/FUER_NIELS_AM_ENDE.md`. Jede Runde erneut prüfen (`apple-setup.yml` per dispatch, ubuntu, billig); sobald da: `testflight.yml` app=JagdKarte.
