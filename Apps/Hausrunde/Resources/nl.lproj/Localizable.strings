@@ -245,3 +245,5 @@
 "history.units.one" = "1 sessie";
 "history.periodLine.one" = "%1$d sessie · tijd %2$@ · %3$d op vaste rondjes";
 "loc.lost" = "Locatietoegang is uitgezet. Je sessie is gepauzeerd en bewaard. Tik na het toestaan op ‘Verder’.";
+"core.onboarding.price.nofree" = "Opnemen is gratis. Plus kost %1$@ per %2$@, altijd opzegbaar.";
+"core.onboarding.price.nofree.trial" = "Opnemen is gratis. Plus: %3$d dagen gratis proberen, daarna %1$@ per %2$@, altijd opzegbaar.";

@@ -245,3 +245,5 @@
 "history.units.one" = "1 trening";
 "history.periodLine.one" = "%1$d trening · czas %2$@ · %3$d na stałych trasach";
 "loc.lost" = "Dostęp do lokalizacji został wyłączony. Trening jest wstrzymany i zapisany. Po zezwoleniu dotknij „Wznów”.";
+"core.onboarding.price.nofree" = "Nagrywanie jest bezpłatne. Plus kosztuje %1$@ za %2$@, rezygnacja w każdej chwili.";
+"core.onboarding.price.nofree.trial" = "Nagrywanie jest bezpłatne. Plus: %3$d dni za darmo, potem %1$@ za %2$@, rezygnacja w każdej chwili.";

@@ -13,6 +13,7 @@ struct SummaryView: View {
     let mode: Mode
     let onDone: () -> Void
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
@@ -99,12 +100,16 @@ struct SummaryView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(target?.name ?? sport.title) · \(start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale)))")
                 .font(S.text(15, weight: .semibold)).foregroundStyle(S.sub)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            // Zeit und Abstand gehören in eine Zeile; bei sehr großer Schrift steht der Abstand darunter, nie halb umgebrochen.
+            let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                                                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            line {
                 Text(RouteMath.durationText(moving)).font(S.num(64)).foregroundStyle(S.ink).monospacedDigit()
                     .minimumScaleFactor(0.6).lineLimit(1)
                 if let target, compares {
                     let d = moving - target.bestTime
                     Text(Units.gap(d)).font(S.num(30)).foregroundStyle(d > 0 ? S.behind : S.ahead).monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.6)
                 }
             }
             FlowLayout(spacing: 14) {

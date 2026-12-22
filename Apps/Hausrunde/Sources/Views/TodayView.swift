@@ -27,6 +27,8 @@ struct TodayView: View {
     // MARK: Start
 
     /// Die häufigste Runde (zuerst in der bevorzugten Sportart), sonst ein freier Start.
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     private var mainCard: some View {
         let sport = ([AppRecipe.mainSport] + Sport.allCases).first { likelyRoute($0) != nil } ?? AppRecipe.mainSport
         let route = likelyRoute(sport)
@@ -54,7 +56,8 @@ struct TodayView: View {
             .background(S.card)
             .hrCardEdge()
             if !recorder.isActive {
-                HStack(spacing: 10) {
+                let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+                row {
                     ForEach(Sport.allCases.filter { $0 != sport }) { other in
                         Button { onStart(other, nil) } label: {
                             Label(other.title, systemImage: other.symbol)

@@ -245,3 +245,5 @@
 "history.units.one" = "1 Einheit";
 "history.periodLine.one" = "%1$d Einheit · Zeit %2$@ · %3$d auf Hausrunden";
 "loc.lost" = "Der Standort ist nicht mehr freigegeben. Die Einheit ist pausiert und gesichert. Nach dem Erlauben auf „Weiter“ tippen.";
+"core.onboarding.price.nofree" = "Aufzeichnen ist gratis. Plus kostet %1$@ pro %2$@, jederzeit kündbar.";
+"core.onboarding.price.nofree.trial" = "Aufzeichnen ist gratis. Plus: %3$d Tage gratis testen, danach %1$@ pro %2$@, jederzeit kündbar.";

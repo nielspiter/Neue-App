@@ -245,3 +245,5 @@
 "history.units.one" = "1 séance";
 "history.periodLine.one" = "%1$d séance · temps %2$@ · %3$d sur boucles";
 "loc.lost" = "L’accès à la position a été retiré. La séance est en pause et enregistrée. Après l’autorisation, touche « Reprendre ».";
+"core.onboarding.price.nofree" = "L’enregistrement est gratuit. Plus coûte %1$@ par %2$@, résiliable à tout moment.";
+"core.onboarding.price.nofree.trial" = "L’enregistrement est gratuit. Plus : %3$d jours d’essai gratuit, puis %1$@ par %2$@, résiliable à tout moment.";

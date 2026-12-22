@@ -59,15 +59,20 @@ struct PlusView: View {
                         .frame(width: 44, height: 44, alignment: .leading)
                 }
                 .accessibilityLabel(T("plus.close"))
-                RouteRace(shape: Self.shape, mine: 4520, best: 4550, names: (T("rec.legend.you"), T("routes.best")))
-                    .frame(maxWidth: .infinity).frame(height: 180)
+                // Größte Schrift: gleich zum Preis, das Bild entfällt.
+                if !size.isAccessibilitySize {
+                    RouteRace(shape: Self.shape, mine: 4520, best: 4550, names: (T("rec.legend.you"), T("routes.best")))
+                        .frame(maxWidth: .infinity).frame(height: 180)
+                }
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("paywall.headline")).font(S.head(30)).foregroundStyle(S.ink)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .accessibilityAddTraits(.isHeader)
-                    Text(T("me.plus.body")).font(S.text(16)).foregroundStyle(S.sub)
+                    if !size.isAccessibilitySize { Text(T("me.plus.body")).font(S.text(16)).foregroundStyle(S.sub) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 offers
+                if size.isAccessibilitySize { Text(T("me.plus.body")).font(S.text(16)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true) }
                 Text(T("paywall.free")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
                 // Bei sehr großer Schrift scrollt das Kleingedruckte mit, sonst verdeckte es die Tarife.
                 if size.isAccessibilitySize { small }
@@ -112,15 +117,18 @@ struct PlusView: View {
             action()
             Haptics.tick()
         } label: {
+            let price = Text(offer.price).font(S.num(26, bold: false)).foregroundStyle(S.ink).monospacedDigit().lineLimit(1).fixedSize()
             HStack(spacing: 14) {
                 Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 22)).foregroundStyle(on ? S.ink : S.track)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(S.text(18, weight: .medium)).foregroundStyle(S.ink)
+                    if size.isAccessibilitySize { price }
                     if let note { Text(note).font(S.text(13)).foregroundStyle(S.sub) }
                 }
                 Spacer(minLength: 8)
-                Text(offer.price).font(S.num(26, bold: false)).foregroundStyle(S.ink).monospacedDigit()
+                if !size.isAccessibilitySize { price }
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .frame(minHeight: 62)
             .contentShape(Rectangle())
         }

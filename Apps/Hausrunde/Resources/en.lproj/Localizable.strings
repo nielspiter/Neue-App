@@ -245,3 +245,5 @@
 "history.units.one" = "1 session";
 "history.periodLine.one" = "%1$d session · time %2$@ · %3$d on home routes";
 "loc.lost" = "Location access was turned off. Your session is paused and saved. After allowing it, tap “Resume”.";
+"core.onboarding.price.nofree" = "Recording is free. Plus costs %1$@ per %2$@, cancel anytime.";
+"core.onboarding.price.nofree.trial" = "Recording is free. Plus: %3$d days free, then %1$@ per %2$@, cancel anytime.";

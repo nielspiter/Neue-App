@@ -245,3 +245,5 @@
 "history.units.one" = "1 sesión";
 "history.periodLine.one" = "%1$d sesión · tiempo %2$@ · %3$d en rutas de casa";
 "loc.lost" = "Se ha retirado el acceso a la ubicación. La sesión está en pausa y guardada. Tras permitirlo, toca «Seguir».";
+"core.onboarding.price.nofree" = "Grabar es gratis. Plus cuesta %1$@ al %2$@, cancelable cuando quieras.";
+"core.onboarding.price.nofree.trial" = "Grabar es gratis. Plus: %3$d días de prueba gratis, después %1$@ al %2$@, cancelable cuando quieras.";

@@ -32,6 +32,9 @@ struct RecordView: View {
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 10)
+        // Ein Blick beim Laufen: Alles bleibt ohne Scrollen auf einem Bildschirm. Die wichtigste Zahl ist schon 112 Punkt groß,
+        // deshalb wachsen die übrigen Texte nur bis zur letzten normalen Stufe mit.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .hrScreen()
         .fullScreenCover(isPresented: $showsPlus) { PlusView() }
         .task(id: rec.recognizedLive) {

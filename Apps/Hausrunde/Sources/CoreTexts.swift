@@ -16,6 +16,8 @@ enum CoreTexts {
         "onboarding.skip",
         "onboarding.multiple",
         "onboarding.progress",
+        "onboarding.price.nofree",
+        "onboarding.price.nofree.trial",
         "paywall.cta.trial",
         "paywall.cta.start",
         "paywall.cta.then",

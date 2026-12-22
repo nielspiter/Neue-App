@@ -245,3 +245,5 @@
 "history.units.one" = "1 sessione";
 "history.periodLine.one" = "%1$d sessione · tempo %2$@ · %3$d su percorsi di casa";
 "loc.lost" = "L’accesso alla posizione è stato tolto. La sessione è in pausa e salvata. Dopo averlo consentito, tocca «Riprendi».";
+"core.onboarding.price.nofree" = "Registrare è gratis. Plus costa %1$@ al %2$@, disdici quando vuoi.";
+"core.onboarding.price.nofree.trial" = "Registrare è gratis. Plus: %3$d giorni di prova gratis, poi %1$@ al %2$@, disdici quando vuoi.";

@@ -45,7 +45,10 @@ enum S {
         if size >= 40 { name = "Jost-Light" } else { name = bold ? "Jost-Medium" : "Jost-Regular" }
         return .custom(name, size: size, relativeTo: size > 40 ? .largeTitle : .title2)
     }
-    static func head(_ size: CGFloat = 22) -> Font { .custom("Jost-SemiBold", size: size, relativeTo: .title2) }
+    static func head(_ size: CGFloat = 22) -> Font { 
+        // Seitentitel wachsen wie Apples große Titel langsamer, sonst bricht „Hausrunden“ mitten im Wort.
+        .custom("Jost-SemiBold", size: size, relativeTo: size >= 28 ? .largeTitle : .title2)
+    }
     static func text(_ size: CGFloat = 16, weight: Font.Weight = .regular) -> Font {
         let name: String
         switch weight {
@@ -124,6 +127,9 @@ struct StartButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(S.text(17, weight: .medium))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 12)
             .foregroundStyle(S.onAc)
             .frame(maxWidth: .infinity, minHeight: height)
             .background(color.opacity(configuration.isPressed ? 0.8 : 1))
