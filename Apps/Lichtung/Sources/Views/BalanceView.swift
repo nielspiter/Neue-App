@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import PhotoCore
+import UniformTypeIdentifiers
 
 /// Bilanz nach dem Löschen (Lichtung-D4): ein Kassenzettel mit gezahnter Unterkante. Die Posten laufen nacheinander ein,
 /// unten die doppelt unterstrichene Summe. Bewusst „Gelöscht“ und nicht „Frei“: Platz wird erst frei, wenn
@@ -12,7 +13,6 @@ struct BalanceView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let result: DeletionResult
     @State private var revealed = false
-    @State private var share: Image?
     @State private var showsHelp = false
 
     var body: some View {
@@ -22,13 +22,11 @@ struct BalanceView: View {
                     Text(T("balance.title")).lFont(.head(28)).foregroundStyle(LStyle.fg)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    if let share {
-                        ShareLink(item: share, preview: SharePreview("FotoSaldo", image: share)) {
-                            Image(systemName: "square.and.arrow.up").font(.system(size: 19, weight: .medium)).foregroundStyle(LStyle.fg)
-                                .frame(width: 44, height: 44)
-                        }
-                        .accessibilityLabel(T("balance.share"))
+                    ShareLink(item: SharedReceipt(result: result), preview: SharePreview("FotoSaldo")) {
+                        Image(systemName: "square.and.arrow.up").font(.system(size: 19, weight: .medium)).foregroundStyle(LStyle.fg)
+                            .frame(width: 44, height: 44)
                     }
+                    .accessibilityLabel(T("balance.share"))
                 }
                 Receipt(result: result, revealed: revealed, animated: !reduceMotion)
                     .shadow(color: Color.black.opacity(0.07), radius: 10, x: 0, y: 5)
@@ -50,13 +48,7 @@ struct BalanceView: View {
             .padding(LStyle.gutter)
         }
         .lichtBackground()
-        .onAppear {
-            revealed = true
-            let renderer = ImageRenderer(content: Receipt(result: result, revealed: true, animated: false)
-                .frame(width: 340).padding(20).background(Color(white: 0.96)).environment(\.colorScheme, .light))
-            renderer.scale = 3
-            if let ui = renderer.uiImage { share = Image(uiImage: ui) }
-        }
+        .onAppear { revealed = true }
         .alert(T("balance.undoTitle"), isPresented: $showsHelp) {
             Button(T("balance.openPhotos")) { openPhotos() }
             Button(T("action.ok"), role: .cancel) {}
@@ -183,6 +175,26 @@ struct Receipt: View {
                 p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
             }
         }
+    }
+}
+
+/// Der Zettel als Bild zum Teilen. Gezeichnet wird erst, wenn wirklich geteilt wird, nicht schon beim Öffnen der Bilanz.
+struct SharedReceipt: Transferable {
+    let result: DeletionResult
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .png) { receipt in
+            try await receipt.png()
+        }
+        .suggestedFileName("FotoSaldo.png")
+    }
+
+    @MainActor func png() throws -> Data {
+        let renderer = ImageRenderer(content: Receipt(result: result)
+            .frame(width: 340).padding(20).background(Color(white: 0.96)).environment(\.colorScheme, .light))
+        renderer.scale = 3
+        guard let data = renderer.uiImage?.pngData() else { throw CocoaError(.fileWriteUnknown) }
+        return data
     }
 }
 

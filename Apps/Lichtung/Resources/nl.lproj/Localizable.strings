@@ -184,7 +184,7 @@
 "tab.pass" = "Ronde";
 "tab.pass.label" = "Maandronde starten";
 "tab.series" = "Series";
-"tab.start" = "Open plek";
+"tab.start" = "FotoSaldo";
 "videos.count" = "in %d video’s boven 100 MB";
 "videos.empty" = "Geen video’s boven 100 MB.";
 "videos.from" = "Video van %@";

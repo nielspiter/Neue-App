@@ -184,7 +184,7 @@
 "tab.pass" = "Passage";
 "tab.pass.label" = "Lancer le passage du mois";
 "tab.series" = "Séries";
-"tab.start" = "Clairière";
+"tab.start" = "FotoSaldo";
 "videos.count" = "dans %d vidéos de plus de 100 Mo";
 "videos.empty" = "Aucune vidéo de plus de 100 Mo.";
 "videos.from" = "Vidéo du %@";

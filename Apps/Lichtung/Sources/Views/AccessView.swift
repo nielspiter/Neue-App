@@ -17,29 +17,28 @@ struct AccessView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     row("1", T("access.b1"))
                     row("2", T("access.b2"))
-                    row("3", T("access.b3"))
+                    row("3", T("access.b3"), last: true)
                 }
-                .lEdge()
+                .lCard(padding: 4)
                 Text(T("access.limited")).textRole(.note).foregroundStyle(LStyle.mute)
 
                 if store.access == .denied {
                     Text(T("access.denied")).textRole(.body).foregroundStyle(LStyle.ac)
-                    Button(T("access.settings")) {
+                    Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                    }
+                    } label: { Text(T("access.settings")).frame(maxWidth: .infinity) }
                     .buttonStyle(LButtonStyle())
-                    .frame(maxWidth: .infinity)
                 } else if !store.hasAccess {
-                    Button(T("access.allow")) {
+                    Button {
                         Task {
                             await store.requestAccess()
                             if store.hasAccess { onContinue?() }
                         }
-                    }
+                    } label: { Text(T("access.allow")).frame(maxWidth: .infinity) }
                     .buttonStyle(LButtonStyle())
                 }
                 if let onContinue, store.hasAccess || store.access == .denied {
-                    Button(T("access.continue"), action: onContinue)
+                    Button(action: onContinue) { Text(T("access.continue")).frame(maxWidth: .infinity) }
                         .buttonStyle(LButtonStyle(kind: store.hasAccess ? .filled : .outline))
                 }
             }
@@ -48,13 +47,13 @@ struct AccessView: View {
         .lichtBackground()
     }
 
-    private func row(_ n: String, _ text: String) -> some View {
+    private func row(_ n: String, _ text: String, last: Bool = false) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Text(n).lFont(.mono(13, .bold)).foregroundStyle(LStyle.ac)
             Text(text).textRole(.body).foregroundStyle(LStyle.fg)
             Spacer(minLength: 0)
         }
         .padding(12)
-        .overlay(alignment: .bottom) { ThinRule() }
+        .overlay(alignment: .bottom) { if !last { ThinRule().padding(.horizontal, 12) } }
     }
 }

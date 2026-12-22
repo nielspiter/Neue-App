@@ -184,7 +184,7 @@
 "tab.pass" = "Przegląd";
 "tab.pass.label" = "Rozpocznij przegląd miesiąca";
 "tab.series" = "Serie";
-"tab.start" = "Polana";
+"tab.start" = "FotoSaldo";
 "videos.count" = "w filmach ponad 100 MB: %d";
 "videos.empty" = "Brak filmów ponad 100 MB.";
 "videos.from" = "Film z %@";

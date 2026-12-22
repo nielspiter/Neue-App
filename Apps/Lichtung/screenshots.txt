@@ -20,6 +20,7 @@ dark
 7-bilanz-dunkel -shotStage 2 -seedDemo YES -shotBalance YES
 light
 3-start-englisch -shotStage 2 -seedDemo YES -app.language en
+7-bilanz-englisch -shotStage 2 -seedDemo YES -shotBalance YES -app.language en
 5-serie-grosse-schrift -shotStage 2 -seedDemo YES -startTab serie -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 3-start-grosse-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 9c-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR

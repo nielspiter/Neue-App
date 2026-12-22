@@ -184,7 +184,7 @@
 "tab.pass" = "Giro";
 "tab.pass.label" = "Avvia il giro del mese";
 "tab.series" = "Serie";
-"tab.start" = "Radura";
+"tab.start" = "FotoSaldo";
 "videos.count" = "in %d video oltre 100 MB";
 "videos.empty" = "Nessun video oltre 100 MB.";
 "videos.from" = "Video del %@";

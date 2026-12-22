@@ -199,19 +199,26 @@ struct DeleteBar: View {
     let enabled: Bool
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
+        // Bei sehr großer Schrift steht der Knopf unter dem Text, sonst bricht „Löschen“ mitten im Wort um.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
         VStack(spacing: 0) {
             ThinRule()
-            HStack(spacing: 12) {
+            layout {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-                    Text(detail).textRole(.note).foregroundStyle(LStyle.mute)
+                    if !typeSize.isAccessibilitySize { Text(detail).textRole(.note).foregroundStyle(LStyle.mute) }
                 }
-                Spacer(minLength: 8)
-                Button(T("action.delete"), action: action)
-                    .buttonStyle(LButtonStyle())
-                    .disabled(!enabled)
-                    .accessibilityIdentifier("bar.delete")
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                Button(action: action) {
+                    Text(T("action.delete")).lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil)
+                }
+                .buttonStyle(LButtonStyle())
+                .disabled(!enabled)
+                .accessibilityIdentifier("bar.delete")
             }
             .padding(.horizontal, LStyle.gutter)
             .padding(.vertical, 12)

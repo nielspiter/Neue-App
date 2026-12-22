@@ -76,7 +76,13 @@ struct DemoThumb: View {
                 }
             }
         } else {
-            GeometryReader { geo in DemoScreenshot(head: look.head, width: geo.size.width, height: geo.size.height) }
+            GeometryReader { geo in
+                if look.head.contains(" ") {
+                    DemoScreenshot(head: look.head, width: geo.size.width, height: geo.size.height)
+                } else {
+                    DemoOldScreenshot(kind: look.head, width: geo.size.width, height: geo.size.height)
+                }
+            }
         }
     }
 }
@@ -131,5 +137,92 @@ private struct DemoScreenshot: View {
         .frame(width: width, height: height, alignment: .topLeading)
         .background(Color(red: 0.80, green: 0.89, blue: 0.99))
         .clipped()
+    }
+}
+
+/// Gezeichneter alter Screenshot ohne Datum: Notiz, Karte, Chat, Rezept, Shop, Spiel, Wetter.
+private struct DemoOldScreenshot: View {
+    let kind: String
+    let width: CGFloat
+    let height: CGFloat
+
+    private func bar(_ share: CGFloat, _ h: CGFloat = 5, _ color: Color = Color(white: 0.80)) -> some View {
+        RoundedRectangle(cornerRadius: h * width / 200, style: .continuous).fill(color)
+            .frame(width: width * share, height: h * width / 100)
+    }
+
+    var body: some View {
+        let u = width / 100
+        content(u)
+            .frame(width: width, height: height, alignment: .top)
+            .background(ground)
+            .clipped()
+    }
+
+    private var ground: Color {
+        switch kind {
+        case "KARTE": return DemoThumb.color(0xDCEBDD)
+        case "SPIEL": return DemoThumb.color(0x2B2F4A)
+        case "WETTER": return DemoThumb.color(0x7DB3E8)
+        default: return .white
+        }
+    }
+
+    @ViewBuilder private func content(_ u: CGFloat) -> some View {
+        switch kind {
+        case "KARTE":
+            ZStack {
+                Rectangle().fill(Color.white).frame(width: 9 * u, height: height * 1.4).rotationEffect(.degrees(28))
+                Rectangle().fill(Color.white).frame(width: 6 * u, height: height * 1.4).rotationEffect(.degrees(-50))
+                Rectangle().fill(DemoThumb.color(0xA9CDF2)).frame(width: 130 * u, height: 16 * u).rotationEffect(.degrees(-14)).offset(y: 42 * u)
+                Image(systemName: "mappin.circle.fill").font(.system(size: 22 * u)).foregroundStyle(DemoThumb.color(0xE5484D))
+            }
+            .frame(width: width, height: height)
+        case "CHAT":
+            VStack(spacing: 6 * u) {
+                ForEach(0..<5, id: \.self) { i in
+                    RoundedRectangle(cornerRadius: 7 * u, style: .continuous)
+                        .fill(i % 2 == 0 ? Color(white: 0.91) : DemoThumb.color(0x5BB974))
+                        .frame(width: (48 + CGFloat((i * 17) % 24)) * u, height: 14 * u)
+                        .frame(maxWidth: .infinity, alignment: i % 2 == 0 ? .leading : .trailing)
+                }
+            }
+            .padding(.horizontal, 8 * u).padding(.top, 18 * u)
+        case "SPIEL":
+            VStack(spacing: 4 * u) {
+                ForEach(0..<6, id: \.self) { r in
+                    HStack(spacing: 4 * u) {
+                        ForEach(0..<5, id: \.self) { c in
+                            Circle().fill(DemoThumb.color([0xF2B134, 0xE5484D, 0x4CC38A, 0x5B8DEF][(r * 3 + c * 2) % 4])).frame(width: 12 * u, height: 12 * u)
+                        }
+                    }
+                }
+            }
+            .padding(.top, 20 * u)
+        case "WETTER":
+            VStack(spacing: 4 * u) {
+                Image(systemName: "cloud.sun.fill").font(.system(size: 26 * u)).foregroundStyle(.white)
+                Text("17°").font(.system(size: 30 * u, weight: .light)).foregroundStyle(.white)
+                ForEach(0..<3, id: \.self) { _ in bar(0.7, 4, Color.white.opacity(0.5)) }
+            }
+            .padding(.top, 18 * u)
+        case "REZEPT", "SHOP":
+            VStack(alignment: .leading, spacing: 6 * u) {
+                if let photo = DemoThumb.photo(kind == "REZEPT" ? 4 : 0), kind == "REZEPT" {
+                    Image(uiImage: photo).resizable().scaledToFill().frame(width: width, height: 62 * u).clipped()
+                } else {
+                    Image(systemName: "handbag.fill").font(.system(size: 34 * u)).foregroundStyle(DemoThumb.color(0xB98A5E))
+                        .frame(width: width, height: 62 * u).background(Color(white: 0.95))
+                }
+                Group { bar(0.7, 7, Color(white: 0.35)); bar(0.5); bar(0.8); bar(0.62) }.padding(.leading, 8 * u)
+            }
+        default:
+            VStack(alignment: .leading, spacing: 7 * u) {
+                bar(0.55, 8, Color(white: 0.25))
+                ForEach(0..<7, id: \.self) { i in bar(0.5 + CGFloat((i * 13) % 32) / 100) }
+            }
+            .padding(.horizontal, 8 * u).padding(.top, 16 * u)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }

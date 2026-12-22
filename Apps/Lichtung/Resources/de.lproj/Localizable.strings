@@ -15,7 +15,7 @@
 "action.ok" = "OK";
 "area.duplicates" = "Duplikate";
 "area.expired" = "Abgelaufen";
-"area.oldScreenshots" = "Screenshots alt";
+"area.oldScreenshots" = "Alte Screenshots";
 "area.series" = "Serien";
 "area.videos" = "Große Videos";
 "balance.deleted" = "%d Bilder und Videos";
@@ -175,7 +175,7 @@
 "series.title" = "Serien";
 "start.asOf" = "Stand %@";
 "start.empty.body" = "FotoSaldo hat nichts gefunden, das sicher weg kann. Ziehe nach unten, um neu zu suchen.";
-"start.empty.title" = "Hier ist es schon licht.";
+"start.empty.title" = "Hier ist schon aufgeräumt.";
 "start.footer" = "%1$@ Bilder und Videos angesehen · %2$@ · Summe echter Dateigrößen";
 "start.limited" = "Begrenzter Zugriff: FotoSaldo sieht nur die Bilder, die du freigegeben hast.";
 "start.limited.change" = "Freigabe ändern";

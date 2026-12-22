@@ -184,7 +184,7 @@
 "tab.pass" = "Ronda";
 "tab.pass.label" = "Iniciar a ronda do mês";
 "tab.series" = "Séries";
-"tab.start" = "Clareira";
+"tab.start" = "FotoSaldo";
 "videos.count" = "em %d vídeos acima de 100 MB";
 "videos.empty" = "Nenhum vídeo acima de 100 MB.";
 "videos.from" = "Vídeo de %@";

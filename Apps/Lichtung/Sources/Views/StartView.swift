@@ -13,6 +13,7 @@ enum StartRoute: Hashable {
 struct StartView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var path: [StartRoute] = []
     @State private var showsInfo = false
     let onPass: () -> Void
@@ -183,7 +184,7 @@ struct StartView: View {
                 .accessibilityHidden(true)
         }
         .textRole(.body)
-        .lineLimit(1).minimumScaleFactor(0.8)
+        .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
         .frame(minHeight: 60)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

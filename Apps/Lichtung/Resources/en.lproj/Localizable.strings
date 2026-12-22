@@ -184,7 +184,7 @@
 "tab.pass" = "Review";
 "tab.pass.label" = "Start monthly review";
 "tab.series" = "Series";
-"tab.start" = "Clearing";
+"tab.start" = "FotoSaldo";
 "videos.count" = "in %d videos over 100 MB";
 "videos.empty" = "No videos over 100 MB.";
 "videos.from" = "Video from %@";

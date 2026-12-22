@@ -43,7 +43,7 @@ enum DemoLibrary {
             ("STADTHALLE 12.5.", T("demo.concert"), .ticket, date(year, 5, 12), true, 0.95, 3_000),
             ("HOTEL BERGEN", T("demo.hotel"), .reservation, date(year, 11, 6), true, 0.9, 1_400),
             ("SENDUNG 00340", T("demo.tracking"), .parcelCode, date(year, 11, 21), true, 0.9, 1_100),
-            ("PARKSCHEIN", T("demo.parking"), .ticket, date(year, 9, 30), false, 0.55, 600),
+            ("PARKSCHEIN A14", T("demo.parking"), .ticket, date(year, 9, 30), false, 0.55, 600),
             ("CODE 482913", T("demo.code"), .oneTimeCode, inPass(4), false, 0.9, 400),
             ("ÖBB WIEN-GRAZ", T("demo.train"), .ticket, date(year, 10, 18), true, 0.9, 1_800),
             ("KINO 7 REIHE F", T("demo.cinema"), .ticket, date(year, 10, 4), true, 0.9, 2_200),
@@ -99,8 +99,9 @@ enum DemoLibrary {
         }
 
         // Alte Screenshots (älter als 1 Jahr, ohne Datum), ca. 250 MB
+        let oldHeads = ["NOTIZ", "KARTE", "CHAT", "REZEPT", "SHOP", "SPIEL", "WETTER"]
         r.oldScreenshots = (0..<212).map { i in
-            shot("demo-old-\(i)", 1_700 + Int64(i % 5), date(year - 2, 1 + (i % 12), 1 + (i % 28)), head: "")
+            shot("demo-old-\(i)", 1_700 + Int64(i % 5), date(year - 2, 1 + (i % 12), 1 + (i % 28)), head: oldHeads[i % oldHeads.count])
         }
 
         // Große Videos (9, zusammen 6,5 GB) – die wählt man selbst.
@@ -122,8 +123,11 @@ enum DemoLibrary {
 
         // Durchgang: 112 Bilder im Monat, Bordkarte und Code zuerst.
         var month: [LibItem] = [r.expired[0].item, r.expired[6].item]
+        // Gleichmäßig vom Monatsanfang bis jetzt (höchstens bis Monatsende), nichts in der Zukunft.
+        let monthEnd = Calendar.current.date(byAdding: .month, value: 1, to: passStart) ?? now
+        let step = min(now, monthEnd).timeIntervalSince(passStart) / 112
         for i in 0..<110 {
-            month.append(photo("demo-month-\(i)", Int64(2_200_000 + (i % 7) * 400_000), passStart.addingTimeInterval(Double(110 - i) * 3_600 * 5),
+            month.append(photo("demo-month-\(i)", Int64(2_200_000 + (i % 7) * 400_000), passStart.addingTimeInterval(Double(110 - i) * step),
                                tone: 0.3 + Double(i % 5) * 0.1))
         }
         r.items = month
