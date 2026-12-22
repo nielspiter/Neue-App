@@ -29,9 +29,9 @@
 "allowance.title" = "Tax allowance %@";
 "allowance.left" = "Remaining: %@";
 "allowance.order.over" = "Recorded income exceeds your exemption amount (%@). Tax may be withheld.";
-"allowance.at.title" = "Investment income tax (KESt) %@";
+"allowance.at.title" = "Tax withheld (KESt) %@";
 "allowance.at.text" = "Recorded income this year: %@. Many types of investment income are subject to 27.5%% KESt.";
-"allowance.ch.title" = "Withholding tax %@";
+"allowance.ch.title" = "Swiss tax withheld %@";
 "allowance.ch.text" = "Recorded income this year: %@. A full refund may be possible if the conditions are met.";
 "allowance.note" = "Estimate based on recorded payouts, gains and losses. Tax rules may affect the result. No tax advice.";
 "allowance.split" = "Payouts %@ · Realised gains %@";

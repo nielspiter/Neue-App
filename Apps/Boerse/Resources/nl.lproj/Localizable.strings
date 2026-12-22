@@ -29,9 +29,9 @@
 "allowance.title" = "Vrijstelling %@";
 "allowance.left" = "Nog beschikbaar: %@";
 "allowance.order.over" = "De vastgelegde opbrengsten zijn hoger dan de vrijstelling (%@). De bank kan belasting inhouden.";
-"allowance.at.title" = "KESt %@";
+"allowance.at.title" = "Ingehouden KESt %@";
 "allowance.at.text" = "Vastgelegde opbrengsten dit jaar: %@. Voor veel beleggingsinkomsten geldt 27,5 %% KESt.";
-"allowance.ch.title" = "Bronbelasting %@";
+"allowance.ch.title" = "Ingehouden Zwitserse bronbelasting %@";
 "allowance.ch.text" = "Vastgelegde opbrengsten dit jaar: %@. Onder bepaalde voorwaarden is volledige terugbetaling mogelijk.";
 "allowance.note" = "Schatting op basis van vastgelegde uitkeringen, winsten en verliezen. Belastingregels kunnen de uitkomst beïnvloeden. Geen belastingadvies.";
 "allowance.split" = "Uitkeringen %@ · Verkoopwinst %@";

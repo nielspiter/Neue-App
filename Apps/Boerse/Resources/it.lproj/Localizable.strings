@@ -29,9 +29,9 @@
 "allowance.title" = "Franchigia %@";
 "allowance.left" = "Disponibile: %@";
 "allowance.order.over" = "I proventi registrati superano l’importo esente (%@). La banca potrebbe trattenere delle imposte.";
-"allowance.at.title" = "KESt %@";
+"allowance.at.title" = "KESt trattenuta %@";
 "allowance.at.text" = "Proventi registrati quest’anno: %@. Per molti redditi finanziari la KESt è del 27,5 %%.";
-"allowance.ch.title" = "Imposta preventiva %@";
+"allowance.ch.title" = "Imposta preventiva trattenuta %@";
 "allowance.ch.text" = "Proventi registrati quest’anno: %@. A determinate condizioni è possibile ottenere un rimborso integrale.";
 "allowance.note" = "Stima basata su distribuzioni, plusvalenze e perdite registrate. Le norme fiscali possono modificare il risultato. Nessuna consulenza fiscale.";
 "allowance.split" = "Distribuzioni %@ · Plusvalenze %@";

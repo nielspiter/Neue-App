@@ -29,9 +29,9 @@
 "allowance.title" = "Importe exento %@";
 "allowance.left" = "Disponible: %@";
 "allowance.order.over" = "Los rendimientos registrados superan el importe exento (%@). Puede aplicarse una retención.";
-"allowance.at.title" = "KESt %@";
+"allowance.at.title" = "KESt retenida %@";
 "allowance.at.text" = "Rendimientos registrados este año: %@. Muchos rendimientos de inversiones están sujetos a una KESt del 27,5 %%.";
-"allowance.ch.title" = "Impuesto anticipado suizo %@";
+"allowance.ch.title" = "Impuesto anticipado retenido %@";
 "allowance.ch.text" = "Rendimientos registrados este año: %@. Si se cumplen los requisitos, es posible obtener un reembolso íntegro.";
 "allowance.note" = "Estimación basada en las distribuciones, ganancias y pérdidas registradas. Las normas fiscales pueden modificar el resultado. No constituye asesoramiento fiscal.";
 "allowance.split" = "Distribuciones %@ · Ganancias realizadas %@";

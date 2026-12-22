@@ -29,9 +29,9 @@
 "allowance.title" = "Abattement %@";
 "allowance.left" = "Encore disponible : %@";
 "allowance.order.over" = "Les revenus enregistrés dépassent le montant exonéré (%@). Une retenue d’impôt est possible.";
-"allowance.at.title" = "KESt %@";
+"allowance.at.title" = "KESt retenue %@";
 "allowance.at.text" = "Revenus enregistrés cette année : %@. De nombreux revenus de placements sont soumis à une KESt de 27,5 %%.";
-"allowance.ch.title" = "Impôt anticipé %@";
+"allowance.ch.title" = "Impôt anticipé retenu %@";
 "allowance.ch.text" = "Revenus enregistrés cette année : %@. Un remboursement intégral est possible sous certaines conditions.";
 "allowance.note" = "Estimation fondée sur les distributions, gains et pertes enregistrés. Les règles fiscales peuvent modifier le résultat. Aucun conseil fiscal.";
 "allowance.split" = "Distributions %@ · Gains de vente %@";

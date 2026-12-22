@@ -29,9 +29,9 @@
 "allowance.title" = "Isenção %@";
 "allowance.left" = "Disponível: %@";
 "allowance.order.over" = "Os rendimentos registados excedem o montante isento (%@). Pode haver retenção de imposto.";
-"allowance.at.title" = "KESt %@";
+"allowance.at.title" = "KESt retida %@";
 "allowance.at.text" = "Rendimentos registados este ano: %@. A taxa de KESt aplicável a muitos rendimentos de investimentos é de 27,5 %%.";
-"allowance.ch.title" = "Imposto antecipado suíço %@";
+"allowance.ch.title" = "Imposto antecipado retido %@";
 "allowance.ch.text" = "Rendimentos registados este ano: %@. Em determinadas condições, é possível obter o reembolso integral.";
 "allowance.note" = "Estimativa baseada nas distribuições, ganhos e perdas registados. As regras fiscais podem alterar o resultado. Não constitui aconselhamento fiscal.";
 "allowance.split" = "Distribuições %@ · Mais-valias %@";

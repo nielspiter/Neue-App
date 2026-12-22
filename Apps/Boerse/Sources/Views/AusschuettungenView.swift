@@ -246,7 +246,9 @@ struct JahresSaeulen: View {
                         }
                     }
                     .frame(height: Self.voll, alignment: .bottom)
-                    Text(index < namen.count ? namen[index] : "").font(stil.notiz).foregroundStyle(stil.gedaempft).lineLimit(1)
+                    Text(index < namen.count ? namen[index] : "").font(stil.notiz).foregroundStyle(stil.gedaempft).lineLimit(1).fixedSize()
+                        // Zwölf Buchstaben nebeneinander: größer passt nicht, die Liste darunter wächst voll mit.
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 }
                 .frame(maxWidth: .infinity)
             }

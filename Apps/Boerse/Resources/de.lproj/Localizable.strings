@@ -29,9 +29,9 @@
 "allowance.title" = "Freibetrag %@";
 "allowance.left" = "Noch frei: %@";
 "allowance.order.over" = "Ihre erfassten Erträge übersteigen den Freistellungsauftrag (%@). Ein Steuerabzug ist möglich.";
-"allowance.at.title" = "KESt %@";
+"allowance.at.title" = "Einbehaltene KESt %@";
 "allowance.at.text" = "Erfasste Erträge dieses Jahr: %@. Für viele Wertpapiererträge beträgt die KESt 27,5 %%.";
-"allowance.ch.title" = "Verrechnungssteuer %@";
+"allowance.ch.title" = "Einbehaltene Verrechnungssteuer %@";
 "allowance.ch.text" = "Erfasste Erträge dieses Jahr: %@. Unter bestimmten Voraussetzungen ist eine vollständige Rückerstattung möglich.";
 "allowance.note" = "Schätzung aus erfassten Ausschüttungen, Verkaufsgewinnen und Verlusten. Steuerliche Sonderregeln können das Ergebnis ändern. Keine Steuerberatung.";
 "allowance.split" = "Ausschüttungen %@ · Verkaufsgewinne %@";

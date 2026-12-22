@@ -29,9 +29,9 @@
 "allowance.title" = "Kwota wolna %@";
 "allowance.left" = "Pozostało: %@";
 "allowance.order.over" = "Zarejestrowane dochody przekraczają kwotę zwolnienia (%@). Bank może pobrać podatek.";
-"allowance.at.title" = "KESt %@";
+"allowance.at.title" = "Pobrany KESt %@";
 "allowance.at.text" = "Dochody zarejestrowane w tym roku: %@. Stawka KESt dla wielu dochodów kapitałowych wynosi 27,5%%.";
-"allowance.ch.title" = "Podatek u źródła %@";
+"allowance.ch.title" = "Pobrany podatek u źródła %@";
 "allowance.ch.text" = "Zarejestrowane dochody w tym roku: %@. Po spełnieniu określonych warunków możliwy jest pełny zwrot podatku.";
 "allowance.note" = "Szacunek na podstawie zarejestrowanych wypłat, zysków i strat. Przepisy podatkowe mogą zmienić wynik. Bez porad podatkowych.";
 "allowance.split" = "Wypłaty %@ · Zyski ze sprzedaży %@";
