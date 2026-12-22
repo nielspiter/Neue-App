@@ -400,7 +400,7 @@ struct FindingResultView: View {
         Achievements.evaluate(spots: all, readings: readings, badges: badges)
         core.notePositiveMoment()
         let center = reminders
-        Task { if remind { await center.enable(spots: all) } else { await center.sync(spots: all) } }
+        Task { if remind { _ = await center.enable(spots: all) } else { await center.sync(spots: all) } }
         onDone(spot)
     }
 }

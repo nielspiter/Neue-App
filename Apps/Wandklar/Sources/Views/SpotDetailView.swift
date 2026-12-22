@@ -345,7 +345,7 @@ struct SpotDetailView: View {
     private func replan(ask: Bool) {
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
         let center = reminders
-        Task { if ask { await center.enable(spots: all) } else { await center.sync(spots: all) } }
+        Task { if ask { _ = await center.enable(spots: all) } else { await center.sync(spots: all) } }
     }
 
     private func persist() {

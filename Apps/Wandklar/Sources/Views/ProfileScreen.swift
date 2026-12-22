@@ -217,7 +217,7 @@ struct ReminderPage: View {
                         Text(T("rem.ask")).font(Style.text()).foregroundStyle(Style.ink).fixedSize(horizontal: false, vertical: true)
                         Button(T("rem.allow")) {
                             let center = reminders, all = Array(spots)
-                            Task { await center.enable(spots: all) }
+                            Task { _ = await center.enable(spots: all) }
                         }
                         .buttonStyle(.chalkPrimary)
                     }
@@ -257,7 +257,7 @@ struct ReminderPage: View {
         spot.remindsMe = on
         try? context.save()
         let center = reminders, all = Array(spots)
-        Task { if on { await center.enable(spots: all) } else { await center.sync(spots: all) } }
+        Task { if on { _ = await center.enable(spots: all) } else { await center.sync(spots: all) } }
     }
 }
 
