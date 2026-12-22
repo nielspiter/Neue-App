@@ -30,3 +30,7 @@ Nachprüfung Lauf 2: wartet auf Fotos-Lauf 50960283500.
 ### Lauf 2 · Nachprüfung Funktion (frischer Prüfer) · 6d10d9b73 · CI 50951749142/50960140962/50969323370 grün (66 Tests)
 A1 alte Klagen-Akten bestanden · A2 Datenschutzseite bestanden (support.html sagt noch „laufende“) · A3 kaputte Einträge bestanden · A4 Hinweis im Einzelbild bestanden · A5 Bezahlwort-Test teilweise (Wortliste lückenhaft) · B1 Begrüßung teilweise (kein Blättern bei sehr großer Schrift → Knopf kann verschwinden; kein Schutzschritt entfallen) · B2 Fristbalken im Code ok, aber Punkt liegt auf der falschen Seite · B3 Knopf über Leiste bestanden (Begriffe Brief/Anschreiben gemischt) · B4 teilweise (Kern-Texte in Du-Form auf Bezahlseite/Erinnerung) · B5 bestanden · B6 bestanden.
 → Lauf 3 beauftragt (alle Punkte oben).
+
+## Lauf 3 · 22.12.2026 · 6377f32f2 · CI 50980813622 grün (67 Tests)
+Nachprüfung Funktion (frischer Prüfer): Begrüßung scrollt bestanden · förmliche Kern-Texte DE/ES/IT/NL bestanden, PL 4 Bezahlseiten-Texte noch Du-Form (durchgefallen) · Platzhalter alle passend · Bezahlwörter bestanden · „Brief“ statt „Anschreiben“ teilweise (Store-Text, privacy.html) · Hilfeseite bestanden · Liste/Doppel-IDs/EU-Erkennung bestanden · Fristbalken teilweise (bei 1–6 Tagen Punkt neben „Sie“, aber Gegenseite hervorgehoben; am Fristtag „Sie am Zug“).
+→ Lauf 4 beauftragt. Design-Noten: warten auf Fotos-Lauf 50987416009.
