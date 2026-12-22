@@ -48,11 +48,6 @@ enum Quota {
         let n = used.filter { $0 >= month.start && $0 < month.end }.count
         return max(0, freeAdvicePerMonth - n)
     }
-
-    /// Kalenderwoche nach ISO (für den Kopf „KW 51“).
-    static func weekNumber(_ date: Date) -> Int {
-        Calendar(identifier: .iso8601).component(.weekOfYear, from: date)
-    }
 }
 
 /// Gespräch nur bei angenommenem Treffen; es schließt 48 Std. nach dem Termin, außer beide verlängern (+48 Std.).
@@ -92,6 +87,13 @@ enum AgeRule {
         age(birthDate: birthDate, now: now, calendar: calendar) >= minimum
     }
 
+    /// Startwert der Auswahl nach dem Tipp auf „Geburtsdatum wählen“: Mitte des im Fragebogen genannten Jahres.
+    static func suggestedBirthDate(year: Int?, now: Date, calendar: Calendar = .current) -> Date {
+        let latest = latestBirthDate(now: now, calendar: calendar)
+        guard let year, let middle = calendar.date(from: DateComponents(year: year, month: 7, day: 1)) else { return latest }
+        return min(middle, latest)
+    }
+
     /// Spätestes erlaubtes Geburtsdatum (für die Auswahl im Steckbrief).
     static func latestBirthDate(now: Date, calendar: Calendar = .current) -> Date {
         calendar.date(byAdding: .year, value: -minimum, to: now) ?? now
@@ -111,13 +113,64 @@ enum ApplicationText {
 
     static func isValid(_ text: String) -> Bool {
         let c = clean(text)
-        return !c.isEmpty && c.count <= limit
+        return !c.isEmpty && c.count <= limit && !isOnlyStarter(c)
+    }
+
+    /// Angebotene Satzanfänge. Ein Anfang allein ist noch kein Satz.
+    static let starterKeys = ["apply.start1", "apply.start2", "apply.start3"]
+
+    static func isOnlyStarter(_ text: String) -> Bool {
+        starterKeys.contains { clean(T($0)) == clean(text) }
     }
 
     /// Beim Tippen: mehr als 200 Zeichen werden abgeschnitten, kein zweiter Absatz.
     static func limited(_ text: String) -> String {
         String(text.replacingOccurrences(of: "\n", with: " ").prefix(limit))
     }
+}
+
+/// Einfacher Textfilter (Apple 1.2), läuft nur auf dem iPhone: keine Kontaktdaten in Plänen, Bewerbungen und Steckbrief,
+/// keine groben Beleidigungen. Bewusst eng, damit Alltagssätze (Uhrzeit, Datum, Hausnummer) nie hängen bleiben.
+enum TextGuard {
+    enum Problem: String {
+        case contact, offensive
+        var messageKey: String { "guard.\(rawValue)" }
+    }
+
+    /// - Parameter allowsContact: `true` im Gespräch zu einem zugesagten Treffen.
+    static func problem(in text: String, allowsContact: Bool = false) -> Problem? {
+        if !allowsContact, hasContact(text) { return .contact }
+        return isOffensive(text) ? .offensive : nil
+    }
+
+    static func hasContact(_ text: String) -> Bool {
+        if matches(#"(?i)https?://|\bwww\.|[^\s@]+@[^\s@]+\.[a-z]{2,}"#, text) { return true }
+        // Datumsangaben zuerst entfernen („24.12.2026“), dann erst nach Rufnummern suchen (ab 9 Ziffern).
+        let rest = text.replacingOccurrences(of: #"(?<![\d./])\d{1,2}[./]\s?\d{1,2}[./]\s?(\d{2,4})?(?![./]?\d)"#, with: " | ", options: .regularExpression)
+        guard let regex = try? NSRegularExpression(pattern: #"\+?\d[\d \-/().]{6,}\d"#) else { return false }
+        let ns = rest as NSString
+        return regex.matches(in: rest, range: NSRange(location: 0, length: ns.length)).contains { match in
+            ns.substring(with: match.range).filter(\.isNumber).count >= 9
+        }
+    }
+
+    private static func matches(_ pattern: String, _ text: String) -> Bool {
+        text.range(of: pattern, options: .regularExpression) != nil
+    }
+
+    /// Ganze Wörter, ohne Akzente und Großschreibung verglichen.
+    static func isOffensive(_ text: String) -> Bool {
+        let plain = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en"))
+        return plain.split { !$0.isLetter }.contains { blocked.contains(String($0)) }
+    }
+
+    private static let blocked: Set<String> = [
+        "hure", "schlampe", "fotze", "wichser", "hurensohn", "arschloch", "nutte", "missgeburt",
+        "whore", "slut", "cunt", "bitch", "asshole", "faggot", "nigger",
+        "salope", "connard", "connasse", "encule",
+        "puta", "gilipollas", "puttana", "stronzo", "stronza", "vadia",
+        "kankerhoer", "klootzak", "kurwa", "dziwka", "suka"
+    ]
 }
 
 /// Satzbaukasten „Vorschlagen“: feste Vorlage je Sprache mit vier Platzhaltern (Prüfer-Vorschlag, damit die Satzstellung

@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen, Foto-KI.
 /// Aufbau-Variante (Vorschlag, Abstand ≥ 7 von 15 zu jeder vergebenen Zeile in docs/VARIANTEN.md):
-/// quiet · counter · rows · links · planThenMain · comparison · checklist · none · stepper · outlined · block, solid · tinted ·
+/// quiet · counter · rows · links · planThenMain · calm · checklist · none · stepper · outlined · block, solid · tinted ·
 /// serif, heavy. Die Menüleiste ist eigen (Vorschlagen in der Mitte statt Kamera), deshalb `quiet` nur als Kennung.
 enum AppRecipe {
     /// Kennung im Vermittlungs-Dienst (`proxy/src/recipes/verabredet.ts`): Echtheits-Prüfung und Foto-Rat.
@@ -13,7 +13,8 @@ enum AppRecipe {
     static let theme: Theme = {
         var theme = Theme(
             accent: Palette.accent,
-            accentSecondary: Palette.marker,
+            // Gleich wie der Akzent: So zeichnet der Kern nirgends einen Verlauf.
+            accentSecondary: Palette.accent,
             onAccent: Palette.onAccent,
             fontDesign: .default,
             cornerRadius: 14,
@@ -29,17 +30,19 @@ enum AppRecipe {
                 onboardingOptions: .rows,
                 onboardingCentered: false,
                 entry: .planThenMain,
-                paywall: .comparison,
+                paywall: .calm,
                 discovery: .checklist,
                 captureFrame: .none,
-                roadmap: .stepper
+                roadmap: .stepper,
+                consent: .rows,
+                profile: .list
             )
         )
         theme.system = .premium
         return theme
     }()
 
-    static let config = AppConfig(
+    static var config: AppConfig { AppConfig(
         id: appID,
         displayName: T("app.name"),
         theme: theme,
@@ -57,38 +60,50 @@ enum AppRecipe {
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/verabredet/support.html")
         ),
-        minimumAge: AgeRule.minimum
-    )
-
-    static var paywall: PaywallContent { PaywallContent(
-        headline: T("paywall.headline", T("app.name")),
-        subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "doc.text", text: T("paywall.b.plans"),
-                           freeValue: "\(Quota.freePlans)", premiumValue: "\(Quota.plusPlans)"),
-            PaywallBenefit(systemImage: "envelope", text: T("paywall.b.applications"),
-                           freeValue: "\(Quota.freeApplications)", premiumValue: "\(Quota.plusApplications)"),
-            PaywallBenefit(systemImage: "camera", text: T("paywall.b.advice"),
-                           freeValue: T("paywall.advice.free"), premiumValue: T("paywall.advice.plus")),
-            PaywallBenefit(systemImage: "checkmark.shield", text: T("paywall.b.verify"),
-                           freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "arrow.up", text: T("paywall.b.noboost"),
-                           freeValue: T("common.no"), premiumValue: T("common.no"))
-        ],
-        symbol: "cup.and.saucer",
-        freeNote: T("paywall.free", Quota.freePlans, Quota.freeApplications)
+        minimumAge: AgeRule.minimum,
+        texts: CoreWording.table(AppLang.current)
     ) }
+
+    /// Ehrlich: Ganz oben steht, dass es noch keine echten Mitglieder gibt. Bei sehr großer Schrift steht der Satz unter den
+    /// Preisen statt darüber, damit der Preis ohne Blättern sichtbar bleibt.
+    @MainActor static var paywall: PaywallContent {
+        paywall(largeText: UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory)
+    }
+
+    static func paywall(largeText: Bool) -> PaywallContent {
+        let free = T("paywall.free", Quota.freePlans, Quota.freeApplications)
+        return PaywallContent(
+            headline: T("paywall.headline", T("app.name")),
+            subheadline: largeText ? nil : T("paywall.preview"),
+            benefits: [
+                PaywallBenefit(systemImage: "calendar.badge.plus", text: T("paywall.b.plans", Quota.plusPlans, Quota.freePlans)),
+                PaywallBenefit(systemImage: "envelope", text: T("paywall.b.applications", Quota.plusApplications, Quota.freeApplications)),
+                PaywallBenefit(systemImage: "camera", text: T("paywall.b.advice")),
+                PaywallBenefit(systemImage: "equal.circle", text: T("paywall.b.noboost"))
+            ],
+            symbol: "circle.grid.2x1.fill",
+            freeNote: largeText ? T("paywall.preview") + " " + free : free
+        )
+    }
 
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "cup.and.saucer", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .showcase(imageName: "Willkommen", lines: [
+                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.d"), systemImage: "pencil"),
+                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "envelope"),
+                    ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.d"), systemImage: "bubble.left")
+                ], footnote: T("q.welcome.foot"))
             ),
             OnboardingQuestion(id: "birthYear", title: T("q.age.title"), subtitle: T("q.age.sub"), kind: .birthYear),
             OnboardingQuestion(
                 id: "city", title: T("q.city.title"), subtitle: T("q.city.sub"),
                 kind: .choice(Cities.all.map { OnboardingOption($0.id, title: $0.name, systemImage: "mappin") })
+            ),
+            OnboardingQuestion(
+                id: "seeking", title: T("q.seeking.title"), subtitle: T("q.seeking.sub"),
+                kind: .choice(Seeking.allCases.map { OnboardingOption($0.rawValue, title: T($0.titleKey)) })
             ),
             OnboardingQuestion(
                 id: "intent", title: T("q.intent.title"),
@@ -114,30 +129,31 @@ enum AppRecipe {
             analyzingSteps: mode == .verify
                 ? [T("verify.step1"), T("verify.step2"), T("verify.step3")]
                 : [T("advice.step1"), T("advice.step2")],
-            consentNote: T("consent.note"),
+            // Keine Vorprüfung auf dem iPhone: Deren „Neues Foto“ öffnet die Kamera des Kerns und schickte nur ein Bild ohne
+            // die Profilfotos. Licht und Schärfe beurteilt die Foto-KI selbst.
+            checksPhotoQuality: false,
+            consentNote: T(mode == .verify ? "consent.note.verify" : "consent.note.advice"),
             startsWithFrontCamera: true,
             isFreeOfCharge: true,
-            context: { ["mode": mode.rawValue, "photo_count": "\(photoCount)"] },
-            capturePrivacyLine: T("verify.privacy")
+            context: { ["mode": mode.rawValue, "photo_count": "\(photoCount)", "answer_language": AppLang.current] },
+            capturePrivacyLine: T(mode == .verify ? "verify.privacy" : "advice.footer")
         )
     }
 }
 
-/// Grundstil „Doppelpunkt“ (v2, gemeinsamer Platz 1 Claude-Blindprüfung + Astra, `entwuerfe/v2/abstimmung-stil.md`; DESIGN_STANDARD):
-/// leicht und modern – Weiß, Jade als einziger Akzent, Minze für den Doppelpunkt, keine Schatten, feine offene Linien.
-/// Alle Farben nur hier. (Namen der Werte bleiben, damit ein Stilwechsel nur diese Stelle betrifft.)
+/// Grundstil „Doppelpunkt“: leicht und modern – Weiß, Jade als einziger Akzent, keine Schatten, feine offene Linien.
+/// Dunkelmodus nach Verabredet-D3. Alle Farben nur hier.
 enum Palette {
-    static let accent = dynamic(0x007565, 0x54DCC0)
+    static let accent = dynamic(0x007A5E, 0x3FD0A4)
     static let onAccent = dynamic(0xFFFFFF, 0x06201B)
-    /// Zweiter Akzent (Minze, Doppelpunkt/„diese Woche“). Text darauf immer dunkel (`onMarker`).
-    static let marker = dynamic(0x65DEB2, 0x98EBCF)
-    static let onMarker = hex(0x17211F)
-    static let ink = dynamic(0x17211F, 0xF1F7F5)
-    static let sub = dynamic(0x586A65, 0xA8BCB5)
-    static let hair = dynamic(0xE3EBE8, 0x2B3935)
-    static let paper = dynamic(0xFFFFFF, 0x101514)
-    static let card = dynamic(0xFFFFFF, 0x192320)
-    static let tint = dynamic(0xF3F8F6, 0x192320)
+    /// Zarte Fläche in der Akzentfarbe (gewählte Zustände, Hinweise). Text darauf: `ink`.
+    static let soft = dynamic(0xE4F3EE, 0x17332A)
+    static let ink = dynamic(0x17211F, 0xF2F5F4)
+    static let sub = dynamic(0x586A65, 0x9AA8A3)
+    static let hair = dynamic(0xE3EBE8, 0x2A3632)
+    static let paper = dynamic(0xFFFFFF, 0x0E1412)
+    static let card = dynamic(0xFFFFFF, 0x18211E)
+    static let tint = dynamic(0xF3F8F6, 0x18211E)
     static let warn = dynamic(0xC2362B, 0xFF8A80)
     /// Ecken von Karten und Feldern.
     static let radius: CGFloat = 14

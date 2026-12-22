@@ -60,11 +60,11 @@ Entscheidungsweg: `koordination/entscheidungen/partnersuche.md` (cznay1).
 - **Alternativen:** 5A „Mein Steckbrief“ mit großen Fotos und Einstellungsliste (`astra-5A.png`; besser beim ersten Ausfüllen, weil Lücken sofort sichtbar sind), Profil-Fortschritt in Prozent wie Tinder (Video-Hinweis, bewusst nicht).
 - **Vorbereitet:** `ProfilePreview` und `ProfileEditView` sind getrennte Bausteine – Reihenfolge tauschbar.
 
-## 8 Echtheits-Prüfung + Foto-Rat – Bild `Verabredet-7-echtheit.jpg` (Kern-Ablauf `ScanFlowView`)
+## 8 Echtheits-Prüfung + Foto-Rat – Bild `Verabredet-7b-echtheit-beispiel.jpg` (Kern-Ablauf `ScanFlowView`)
 - **Ziel:** mit einem Selfie „Echt geprüft“ mit Datum bekommen; ehrlicher Rat zu den eigenen Profilfotos.
 - **Warum so:** Fakes und Bots sind Klage Nr. 1 bei Tinder; nie „Fake“ als Urteil, sondern „nicht bestätigt, bitte neues Selfie“ mit Sicherheitsstufe (Trust-Bausteine); Foto-Rat bewertet nie Attraktivität oder Körper (Kern-Schutz). Zustimmung vor dem ersten Senden (Kern).
 - **Alternativen:** Video-Selfie mit Kopfbewegung wie Tinder (sicherer, braucht aber Anbieter-Vertrag), Ausweis-Prüfung (Kosten, Daten).
-- **Vorbereitet:** Rezept `proxy/src/recipes/verabredet.ts` mit Tests; ohne Vermittler-Adresse Beispiel-Ergebnis (`DemoCheck.json`).
+- **Vorbereitet:** Rezept `proxy/src/recipes/verabredet.ts` mit Tests; ohne Vermittler-Adresse Beispiel-Ergebnis (`DemoCheck` in `VerabredetApp.swift`).
 
 ## 9 Bezahlseite – Entwurf 6A, Bild `Verabredet-8-bezahlseite.jpg` (Kern `PaywallView`)
 - **Ziel:** ehrlich sehen, was Plus mehr bringt und was es kostet; jederzeit kündbar.

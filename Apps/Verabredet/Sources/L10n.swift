@@ -25,7 +25,9 @@ enum AppLang {
 
     /// Für Zahlen und Datum (z. B. „Samstag“ / „samedi“).
     static var locale: Locale {
-        choice.isEmpty ? .autoupdatingCurrent : Locale(identifier: current)
+        // „Wie das iPhone“ mit einer Sprache, die es hier nicht gibt: Datum und Texte einheitlich auf Englisch.
+        let phone = String((Locale.preferredLanguages.first ?? "").prefix(2)).lowercased()
+        return choice.isEmpty && phone == current ? .autoupdatingCurrent : Locale(identifier: current)
     }
 
     /// Name der Sprache in ihrer eigenen Sprache, z. B. „Français“.
@@ -49,6 +51,35 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLang.locale, arguments: args)
 }
 
+/// Texte des Kerns (Bezahlseite, Zustimmung, Kamera, Fehler, Einstellungen) in der gewählten App-Sprache.
+/// Der Kern selbst richtet sich nach der iPhone-Sprache; hier bekommt er alle Texte ausdrücklich mit. Grundlage ist seine
+/// eigene Übersetzung („Premium“ heißt hier „Plus“), darüber liegen die Texte dieser App mit dem Vorsatz `core.`.
+enum CoreWording {
+    static let prefix = "core."
+
+    static func table(_ language: String) -> [String: String] {
+        var out: [String: String] = [:]
+        for (key, value) in kern(language) { out[key] = value.replacingOccurrences(of: "Premium", with: "Plus") }
+        for (key, value) in strings(in: .main, language: language) where key.hasPrefix(prefix) {
+            out[String(key.dropFirst(prefix.count))] = value
+        }
+        return out
+    }
+
+    /// Übersetzung des Kerns aus seinem Ressourcen-Paket.
+    static func kern(_ language: String) -> [String: String] {
+        guard let url = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle"),
+              let bundle = Bundle(url: url) else { return [:] }
+        return strings(in: bundle, language: language)
+    }
+
+    static func strings(in bundle: Bundle, language: String) -> [String: String] {
+        guard let path = bundle.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: language),
+              let table = NSDictionary(contentsOfFile: path) as? [String: String] else { return [:] }
+        return table
+    }
+}
+
 /// Datumsangaben in der gewählten Sprache. Uhrzeiten immer 24-Stunden („15:00“), wie im Programmheft.
 enum Dates {
     static func formatter(_ template: String, fixed: Bool = false) -> DateFormatter {
@@ -56,6 +87,16 @@ enum Dates {
         f.locale = AppLang.locale
         if fixed { f.dateFormat = template } else { f.setLocalizedDateFormatFromTemplate(template) }
         return f
+    }
+}
+
+extension Dates {
+    /// „22.–29. Dez.“, je Sprache richtig geschrieben.
+    static func range(from: Date, to: Date) -> String {
+        let f = DateIntervalFormatter()
+        f.locale = AppLang.locale
+        f.dateTemplate = "dMMM"
+        return f.string(from: from, to: to)
     }
 }
 

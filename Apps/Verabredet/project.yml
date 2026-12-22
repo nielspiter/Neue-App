@@ -38,7 +38,7 @@ targets:
         UIAppFonts: [Inter-Variable.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "PlanDuo braucht die Kamera für das Selfie der Echtheits-Prüfung. Das Selfie geht nur zur Prüfung an den KI-Dienst und wird nicht gespeichert."
-        NSPhotoLibraryUsageDescription: "PlanDuo öffnet deine Fotos, damit du Bilder für deinen Steckbrief auswählst."
+        NSPhotoLibraryUsageDescription: "PlanDuo öffnet Ihre Fotos, damit Sie Bilder für Ihren Steckbrief auswählen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

@@ -8,6 +8,11 @@ enum Intent: String, Codable, CaseIterable, Identifiable, Hashable {
     var titleKey: String { "intent.\(rawValue)" }
 }
 
+/// Für den Filter „Wen möchten Sie treffen?“.
+enum Gender: String, Codable, Hashable {
+    case woman, man
+}
+
 /// Eine andere Person, wie andere sie sehen: Vorname, Alter, Stadt, Beruf, Absicht, drei Sätze, Echtheits-Zeichen.
 /// Nie ein genauer Ort, nie ein Nachname.
 struct Person: Codable, Identifiable, Hashable {
@@ -18,7 +23,65 @@ struct Person: Codable, Identifiable, Hashable {
     var job: String
     var intent: Intent
     var sentences: [String]
+    /// Datum einer bestandenen Echtheits-Prüfung. Beispielpersonen haben nie eine (sie sind erfunden).
     var verifiedAt: Date?
+    var gender: Gender
+    /// Erfundene Person des Beispiel-Dienstes: trägt überall die Marke „Beispiel“.
+    var isSample: Bool
+
+    /// „Sophie, 29“ mit geschütztem Leerzeichen, damit das Alter nie allein in die nächste Zeile rutscht.
+    var nameAge: String { "\(firstName),\u{00A0}\(age)" }
+}
+
+/// Wen man treffen möchte.
+enum Seeking: String, Codable, CaseIterable, Identifiable, Hashable {
+    case everyone, women, men
+    var id: String { rawValue }
+    var titleKey: String { "seeking.\(rawValue)" }
+
+    func matches(_ gender: Gender) -> Bool {
+        switch self {
+        case .everyone: return true
+        case .women: return gender == .woman
+        case .men: return gender == .man
+        }
+    }
+}
+
+/// Filter des Wochenblatts. Alle Bedingungen gelten zusammen.
+struct PlanFilter: Codable, Equatable {
+    static let ages = 18...80
+
+    var seeking: Seeking = .everyone
+    var minAge = PlanFilter.ages.lowerBound
+    /// `ages.upperBound` heißt „80 und älter“.
+    var maxAge = PlanFilter.ages.upperBound
+    /// Leer = alle Stadtteile. Stadtteile einer anderen Stadt zählen nicht.
+    var districts: [String] = []
+    var intent: Intent?
+
+    func matches(_ plan: DatePlan, owner: Person) -> Bool {
+        guard seeking.matches(owner.gender), owner.age >= minAge else { return false }
+        if maxAge < Self.ages.upperBound, owner.age > maxAge { return false }
+        if let intent, owner.intent != intent { return false }
+        let here = districts(in: plan.cityID)
+        return here.isEmpty || here.contains(plan.district)
+    }
+
+    func districts(in cityID: String) -> [String] {
+        let known = Cities.city(cityID).districts
+        return districts.filter(known.contains)
+    }
+
+    /// Zahl der gesetzten Bedingungen (steht am Filter-Knopf).
+    func activeCount(cityID: String) -> Int {
+        var n = 0
+        if seeking != .everyone { n += 1 }
+        if minAge > Self.ages.lowerBound || maxAge < Self.ages.upperBound { n += 1 }
+        if !districts(in: cityID).isEmpty { n += 1 }
+        if intent != nil { n += 1 }
+        return n
+    }
 }
 
 enum PlanStatus: String, Codable, Hashable {
@@ -45,6 +108,8 @@ struct DatePlan: Codable, Identifiable, Hashable {
 
 enum ApplicationStatus: String, Codable, Hashable {
     case pending, accepted, declined
+    /// Von der Person zurückgezogen, die sich beworben hat.
+    case withdrawn
 }
 
 /// Bewerbung auf einen Plan: genau ein Satz (höchstens 200 Zeichen, `ApplicationText`).
@@ -99,14 +164,34 @@ struct Verification: Codable, Equatable {
     var checkedAt: Date
     var validUntil: Date
     var confirmed: Bool
-    /// Beispiel-Ergebnis (Vermittlungs-Dienst noch nicht eingerichtet): wird als „Beispiel“ gekennzeichnet.
+    /// Beispiel-Ergebnis aus älteren Fassungen. Zählt nie als bestanden; neue werden nicht mehr gespeichert.
     var isDemo: Bool
+    /// Profilfotos zum Zeitpunkt der Prüfung.
+    var photos: [String]?
+    /// Davon als dieselbe Person bestätigt.
+    var matched: [String]?
 
-    func isValid(at now: Date) -> Bool { confirmed && now < validUntil }
+    /// Gilt nur für genau die geprüften Fotos: Kommt ein Foto dazu oder wird ein nicht bestätigtes zum ersten Foto,
+    /// muss neu geprüft werden. Löschen ist erlaubt.
+    func isValid(at now: Date, photoFiles: [String]) -> Bool {
+        guard confirmed, !isDemo, now < validUntil, let first = photoFiles.first else { return false }
+        guard (matched ?? []).contains(first) else { return false }
+        return Set(photoFiles).isSubset(of: Set(photos ?? []))
+    }
 
-    static func make(confirmed: Bool, isDemo: Bool, now: Date, calendar: Calendar = .current) -> Verification {
-        let until = calendar.date(byAdding: .month, value: 6, to: now) ?? now.addingTimeInterval(182 * 86_400)
-        return Verification(checkedAt: now, validUntil: until, confirmed: confirmed, isDemo: isDemo)
+    static func until(from now: Date, calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .month, value: 6, to: now) ?? now.addingTimeInterval(182 * 86_400)
+    }
+
+    /// `nil` bei einem Beispiel-Ergebnis: Es wurde nichts geprüft, also wird nichts gemerkt.
+    static func make(from output: CheckOutput, isDemo: Bool, checked: [String], allPhotos: [String], now: Date) -> Verification? {
+        guard !isDemo else { return nil }
+        let same = output.verification.compared.filter(\.isSame).compactMap { c in
+            checked.indices.contains(c.photo - 1) ? checked[c.photo - 1] : nil
+        }
+        return Verification(checkedAt: now, validUntil: until(from: now),
+                            confirmed: output.usable && output.verification.isConfirmed && !same.isEmpty,
+                            isDemo: false, photos: allPhotos, matched: same)
     }
 }
 
@@ -147,6 +232,19 @@ struct MyProfile: Codable, Equatable {
         if sentences.filter({ !$0.trimmingCharacters(in: .whitespaces).isEmpty }).count < 3 { out.append("profile.missing.sentences") }
         return out
     }
+
+    /// Vorname und Volljährigkeit: ohne beides kein Plan und keine Bewerbung.
+    func isReady(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        guard let birthDate, AgeRule.isAdult(birthDate: birthDate, now: now, calendar: calendar) else { return false }
+        return !firstName.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// „Daniel, 37“; ohne Vornamen „Vorname fehlt“.
+    var displayName: String {
+        firstName.isEmpty ? T("me.noName") : firstName + (age().map { ",\u{00A0}\($0)" } ?? "")
+    }
+
+    func isVerified(at now: Date = .now) -> Bool { verification?.isValid(at: now, photoFiles: photoFiles) ?? false }
 
     func age(now: Date = .now, calendar: Calendar = .current) -> Int? {
         birthDate.map { AgeRule.age(birthDate: $0, now: now, calendar: calendar) }

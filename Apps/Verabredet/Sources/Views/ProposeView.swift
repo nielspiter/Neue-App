@@ -1,27 +1,28 @@
 import SwiftUI
 import PhotoCore
 
-/// Vorschlagen auf einer Seite, alles vorausgewählt (Platz 1 „2B“, Abstimmung v2, Claude blind 23:20): oben der Satz, den
-/// andere lesen, darunter Was · Wann (drei Vorschläge, zeitlich sortiert, „Andere Zeit“ klappt Tag und Uhrzeit auf) · Stadtteil.
-/// Im besten Fall: ein Tipp auf „Plan aushängen“. Frühere Fassung (4 Schritte, 2A) ist als Bild in entwuerfe/v2/astra/screens.
+/// Vorschlagen auf einer Seite, alles vorausgewählt (Platz 1 „2B“): oben der Satz, den andere lesen, darunter Was · Wann ·
+/// Dauer · Stadtteil. Im besten Fall ein Tipp auf „Plan aushängen“. Eigener Text gilt sofort, ohne extra „OK“.
 struct ProposeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    @State private var what = T(ProposeView.suggestionKeys[0])
+    @State private var suggestion = ProposeView.suggestionKeys[0]
     @State private var custom = ""
     @State private var ownOpen = false
-    @State private var day: Date = ProposeView.defaultDay()
-    @State private var time = ProposeView.times[2]
+    @State private var start = ProposeView.quickSlots()[0]
     @State private var otherTime = false
+    @State private var minutes = 120
     @State private var district = ""
     @State private var showPaywall = false
+    @State private var showEdit = false
     @State private var error: String?
     @AppStorage(Prefs.rulesKey) private var rulesAccepted = false
+    @FocusState private var focused: Bool
 
-    static let times = ["10:00", "11:30", "15:00", "18:00", "19:30"]
     static let suggestionKeys = ["propose.s1", "propose.s2", "propose.s3", "propose.s4", "propose.s5", "propose.s6"]
 
     private var plus: Bool { core.purchases.hasAccess }
@@ -29,250 +30,236 @@ struct ProposeView: View {
     private var left: Int { dating.plansLeft(plus: plus, now: .now) }
     private var chosenDistrict: String { district.isEmpty ? (city.districts.first ?? "") : district }
 
-    /// Nächster Samstag (oder heute + 1, wenn schon Samstag ist).
-    static func defaultDay(now: Date = .now, calendar: Calendar = .current) -> Date {
-        next(weekday: 7, now: now, calendar: calendar)
+    private var what: String { Self.title(suggestion: T(suggestion), custom: custom, usesOwn: ownOpen) }
+
+    /// Was ausgehängt wird: der eigene Text, sobald das Feld offen ist, sonst der gewählte Vorschlag.
+    static func title(suggestion: String, custom: String, usesOwn: Bool) -> String {
+        usesOwn ? custom.trimmingCharacters(in: .whitespacesAndNewlines) : suggestion
     }
 
-    static func next(weekday: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
-        let start = calendar.startOfDay(for: now)
+    static func next(weekday: Int, hour: Int, minute: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
+        let base = calendar.startOfDay(for: now)
         for offset in 1...7 {
-            if let d = calendar.date(byAdding: .day, value: offset, to: start), calendar.component(.weekday, from: d) == weekday { return d }
+            if let day = calendar.date(byAdding: .day, value: offset, to: base), calendar.component(.weekday, from: day) == weekday,
+               let date = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) { return date }
         }
-        return calendar.date(byAdding: .day, value: 1, to: start) ?? start
+        return base.addingTimeInterval(36 * 3_600)
     }
 
     /// Drei schnelle Zeiten (Fr 18:00, Sa 11:30, Sa 15:00), zeitlich sortiert.
-    private var quickSlots: [(Date, String)] {
-        let sat = Self.defaultDay(), fri = Self.next(weekday: 6)
-        let slots: [(Date, String)] = [(sat, "15:00"), (fri, "18:00"), (sat, "11:30")]
-        return slots.sorted { (Self.combine($0.0, $0.1) ?? .distantFuture) < (Self.combine($1.0, $1.1) ?? .distantFuture) }
+    static func quickSlots(now: Date = .now, calendar: Calendar = .current) -> [Date] {
+        [next(weekday: 6, hour: 18, minute: 0, now: now, calendar: calendar),
+         next(weekday: 7, hour: 11, minute: 30, now: now, calendar: calendar),
+         next(weekday: 7, hour: 15, minute: 0, now: now, calendar: calendar)].sorted()
     }
-
-    private var days: [Date] {
-        let cal = Calendar.current
-        let start = cal.startOfDay(for: .now)
-        return (1...7).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
-    }
-
-    static func combine(_ day: Date, _ time: String) -> Date? {
-        let parts = time.split(separator: ":").compactMap { Int($0) }
-        guard parts.count == 2 else { return nil }
-        return Calendar.current.date(bySettingHour: parts[0], minute: parts[1], second: 0, of: day)
-    }
-
-    private var startDate: Date? { Self.combine(day, time) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             topBar
-            if !rulesAccepted {
-                ScrollView { HouseRulesCard().padding(16) }
+            if dating.paused {
+                ScrollView { PausedBanner().padding(20) }
+            } else if !rulesAccepted {
+                ScrollView { HouseRulesCard().padding(20) }
             } else if left == 0 {
                 quotaFull
             } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(T("propose.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
-                            .accessibilityAddTraits(.isHeader)
-                            .padding(.horizontal, 16).padding(.bottom, 12)
-                        sentence
-                            .padding(16)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Palette.tint)
-                        VStack(alignment: .leading, spacing: 22) {
-                            whatSection
-                            whenSection
-                            districtSection
-                            if let error { Text(error).font(Typo.small).foregroundStyle(Palette.warn) }
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.top, 20)
-                        .padding(.bottom, 24)
-                    }
-                }
-                .scrollDismissesKeyboard(.interactively)
+                form
                 bottom
             }
         }
         .paperBackground()
         .paywallCover($showPaywall)
+        .sheet(isPresented: $showEdit) {
+            ProfileEditView(profile: dating.me, hint: T("edit.needed")) { dating.saveProfile($0) }
+        }
+    }
+
+    private var form: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("propose.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                sentence.padding(.top, 12)
+                Hair().padding(.top, 20)
+                VStack(alignment: .leading, spacing: 26) {
+                    whatSection
+                    whenSection
+                    VStack(spacing: 0) {
+                        menuRow(T("propose.district.kicker", city.name), value: chosenDistrict) {
+                            Picker(T("propose.step.district"), selection: Binding(get: { chosenDistrict }, set: { district = $0 })) {
+                                ForEach(city.districts, id: \.self) { Text($0).tag($0) }
+                            }
+                        }
+                        Hair()
+                        menuRow(T("fact.duration"), value: Durations.text(minutes)) {
+                            Picker(T("fact.duration"), selection: $minutes) {
+                                ForEach(Durations.choices, id: \.self) { Text(Durations.text($0)).tag($0) }
+                            }
+                        }
+                        Hair()
+                    }
+                }
+                .padding(.top, 22)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.interactively)
     }
 
     private var topBar: some View {
         HStack {
-            Button { dismiss() } label: {
-                Label(T("common.cancel"), systemImage: "xmark").labelStyle(.titleAndIcon)
-            }
-            .font(Typo.text(15, .medium, .body))
-            .foregroundStyle(Palette.ink)
-            Spacer()
-            Text(T("propose.left", left, Quota.maxPlans(plus: plus))).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
+            Button(T("common.cancel")) { dismiss() }
+                .buttonStyle(.plain)
+                .font(Typo.text(16, .medium, .body))
+                .foregroundStyle(Palette.ink)
+                .frame(minHeight: 44)
+            Spacer(minLength: 12)
+            Text(T("propose.left", left, Quota.maxPlans(plus: plus))).font(Typo.small).foregroundStyle(Palette.sub)
+                .multilineTextAlignment(.trailing)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
     }
 
-    private func sectionHead(_ title: String, action: String, _ run: @escaping () -> Void) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(title).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-            Spacer(minLength: 8)
-            Button(action, action: run).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.accent)
-        }
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var whatSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionHead(T("propose.what.kicker"), action: T("propose.what.ownToggle")) {
-                withAnimation(.easeInOut(duration: 0.2)) { ownOpen.toggle() }
-            }
+        VStack(alignment: .leading, spacing: 12) {
+            sectionTitle(T("propose.what.kicker"))
             FlowLayout(spacing: 8) {
                 ForEach(Self.suggestionKeys, id: \.self) { key in
-                    WordChip(title: T(key), selected: what == T(key)) {
-                        what = T(key)
+                    WordChip(title: T(key), selected: !ownOpen && suggestion == key) {
+                        suggestion = key
+                        ownOpen = false
+                        focused = false
+                        error = nil
                         Haptics.tick()
                     }
                 }
+                WordChip(title: T("propose.what.ownToggle"), selected: ownOpen) {
+                    ownOpen = true
+                    focused = true
+                    Haptics.tick()
+                }
             }
             if ownOpen {
-                HStack(spacing: 8) {
-                    TextField(T("propose.what.placeholder"), text: $custom)
-                        .font(Typo.text(16, .regular, .body))
-                        .padding(10)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-                        .submitLabel(.done)
-                        .onSubmit(takeCustom)
-                        .onChange(of: custom) { _, new in if new.count > 90 { custom = String(new.prefix(90)) } }
-                    Button(T("common.ok"), action: takeCustom)
-                        .font(Typo.text(15, .bold, .body))
-                        .foregroundStyle(Palette.onAccent)
-                        .padding(.horizontal, 14).frame(minHeight: 44)
-                        .background(Palette.accent, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                        .disabled(custom.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
+                TextField(T("propose.what.placeholder"), text: $custom)
+                    .font(Typo.text(17, .regular, .body))
+                    .foregroundStyle(Palette.ink)
+                    .padding(14)
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
+                        .stroke(focused ? Palette.accent : Palette.hair, lineWidth: 1))
+                    .focused($focused)
+                    .submitLabel(.done)
+                    .onChange(of: custom) { _, new in
+                        if new.count > 90 { custom = String(new.prefix(90)) }
+                        error = nil
+                    }
             }
         }
     }
 
     private var whenSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionHead(T("propose.when.kicker"), action: T("propose.when.other")) {
-                withAnimation(.easeInOut(duration: 0.2)) { otherTime.toggle() }
-            }
-            HStack(spacing: 0) {
-                ForEach(Array(quickSlots.enumerated()), id: \.offset) { _, slot in
-                    SegmentCell(title: "\(slot.0.weekdayShort) \(slot.1)",
-                                selected: Calendar.current.isDate(slot.0, inSameDayAs: day) && time == slot.1, mono: true) {
-                        day = slot.0; time = slot.1
-                    }
-                }
-            }
-            if otherTime {
-                Kicker(text: T("propose.day"))
-                HStack(spacing: 0) {
-                    ForEach(days.prefix(4), id: \.self) { d in
-                        SegmentCell(title: d.weekdayShort, sub: d.dayNumber, selected: Calendar.current.isDate(d, inSameDayAs: day)) { day = d }
-                    }
-                }
-                HStack(spacing: 0) {
-                    ForEach(days.dropFirst(4), id: \.self) { d in
-                        SegmentCell(title: d.weekdayShort, sub: d.dayNumber, selected: Calendar.current.isDate(d, inSameDayAs: day)) { day = d }
-                    }
-                }
-                Kicker(text: T("propose.time"))
-                HStack(spacing: 0) {
-                    ForEach(Self.times, id: \.self) { t in
-                        SegmentCell(title: t, selected: time == t, mono: true) { time = t }
-                    }
-                }
-            }
-        }
-    }
-
-    private var districtSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(T("propose.district.kicker", city.name)).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-            FlowLayout(spacing: 8) {
-                ForEach(city.districts, id: \.self) { d in
-                    WordChip(title: d, selected: chosenDistrict == d) {
-                        district = d
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return VStack(alignment: .leading, spacing: 12) {
+            sectionTitle(T("propose.when.kicker"))
+            layout {
+                ForEach(Self.quickSlots(), id: \.self) { slot in
+                    SegmentCell(title: "\(slot.weekdayShort) \(slot.timeText)", selected: !otherTime && start == slot) {
+                        start = slot
+                        otherTime = false
                         Haptics.tick()
                     }
                 }
             }
+            SegmentCell(title: otherTime ? start.shortDayTime : T("propose.when.other"), selected: otherTime) {
+                withAnimation(.easeInOut(duration: 0.2)) { otherTime = true }
+            }
+            if otherTime {
+                DatePicker(T("propose.when.other"), selection: $start, in: Self.range(), displayedComponents: [.date, .hourAndMinute])
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+                    .frame(maxWidth: .infinity)
+            }
         }
     }
 
-    /// Der Lückensatz: feste Vorlage je Sprache, Teile hervorgehoben (Was grün unterstrichen, Wann im Leuchtmarker).
+    /// Eigene Pläne gelten für die kommende Woche (wie das Wochenblatt), frühestens in einer Stunde.
+    static func range(now: Date = .now) -> ClosedRange<Date> {
+        now.addingTimeInterval(3_600)...now.addingTimeInterval(8 * 86_400)
+    }
+
+    private func menuRow<Items: View>(_ title: String, value: String, @ViewBuilder items: () -> Items) -> some View {
+        Menu { items() } label: {
+            HStack(spacing: 10) {
+                Text(title).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Text(value).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.accent)
+                    .multilineTextAlignment(.trailing)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.sub)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Der Satz, den andere lesen: feste Vorlage je Sprache, die gewählten Teile in Grün.
     private var sentence: some View {
-        let dayText = day.weekdayLong
-        let segments = ProposalSentence.segments(
-            template: T("propose.sentence"),
-            what: what.isEmpty ? T("propose.gap.what") : what,
-            day: dayText, time: time,
-            district: chosenDistrict
-        )
-        let text = segments.reduce(Text("")) { acc, seg in acc + styled(seg) }
-        return text
-            .font(Typo.head(22, .title2))
-            .foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(ProposalSentence.plain(template: T("propose.sentence"), what: what.isEmpty ? T("propose.gap.what") : what,
-                                                        day: dayText, time: time,
-                                                        district: chosenDistrict))
-    }
-
-    private func styled(_ seg: ProposalSentence.Segment) -> Text {
-        switch seg.part {
-        case .none:
-            return Text(seg.text)
-        case .what:
-            return Text(seg.text).foregroundColor(what.isEmpty ? Palette.sub : Palette.accent).underline(true, color: what.isEmpty ? Palette.sub : Palette.accent)
-        case .day, .time:
-            return Text(seg.text).foregroundColor(Palette.onMarker).underline(true, color: Palette.marker)
-        case .district:
-            return Text(seg.text).foregroundColor(Palette.accent).underline(true, color: Palette.accent)
+        let shown = what.isEmpty ? T("propose.gap.what") : what
+        let segments = ProposalSentence.segments(template: T("propose.sentence"), what: shown, day: start.longDay,
+                                                 time: start.timeText, district: chosenDistrict)
+        return segments.reduce(Text("")) { acc, seg in
+            acc + Text(seg.text).foregroundColor(seg.part == nil ? Palette.ink : Palette.accent)
         }
+        .font(Typo.head(21, .title3))
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var bottom: some View {
         VStack(spacing: 8) {
+            if let error {
+                Text(error).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             Button(T("propose.post")) { post() }.buttonStyle(.block)
-                .disabled(what.isEmpty || chosenDistrict.isEmpty)
-            Text(T("propose.privacy")).font(Typo.small).foregroundStyle(Palette.sub).multilineTextAlignment(.center)
+                .disabled(what.isEmpty)
+                .opacity(what.isEmpty ? 0.5 : 1)
+            NoteLine(text: T("propose.privacy"))
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 12)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
         .background(Palette.paper)
+        .overlay(alignment: .top) { Hair() }
     }
 
     private var quotaFull: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            DoubleRule()
-            Text(T("propose.full.title")).font(Typo.head(28)).foregroundStyle(Palette.ink)
-            Text(T("propose.full.body", Quota.maxPlans(plus: plus))).font(Typo.body).foregroundStyle(Palette.sub)
-            Button(T("propose.full.mine")) { nav.tab = .mine; dismiss() }.buttonStyle(.blockOutline)
-            if !plus {
-                Button(T("propose.full.plus")) { showPaywall = true }.buttonStyle(.block)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("propose.full.title")).font(Typo.head(28)).foregroundStyle(Palette.ink)
+                Text(T("propose.full.body", Quota.maxPlans(plus: plus))).font(Typo.body).foregroundStyle(Palette.sub)
+                Button(T("propose.full.mine")) { nav.tab = .mine; dismiss() }.buttonStyle(.block)
+                if !plus {
+                    Button(T("propose.full.plus", Quota.plusPlans)) { showPaywall = true }.buttonStyle(.blockOutline)
+                }
             }
-            Spacer()
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(20)
         }
-        .padding(16)
-    }
-
-    private func takeCustom() {
-        let clean = custom.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clean.isEmpty else { return }
-        what = clean
-        withAnimation(.easeInOut(duration: 0.2)) { ownOpen = false }
     }
 
     private func post() {
-        guard let start = startDate else { return }
+        focused = false
         do {
-            try dating.propose(what: what, start: start, district: chosenDistrict, plus: plus, now: .now)
+            try dating.propose(what: what, start: start, district: chosenDistrict, durationMinutes: minutes, plus: plus, now: .now)
             Haptics.success()
             nav.tab = .mine
             dismiss()
@@ -280,6 +267,10 @@ struct ProposeView: View {
             showPaywall = true
         } catch DatingError.planInPast {
             self.error = T("propose.error.past")
+        } catch DatingError.profileIncomplete, DatingError.notAdult {
+            showEdit = true
+        } catch DatingError.textBlocked(let problem) {
+            self.error = T(problem.messageKey)
         } catch {
             self.error = T("propose.error")
         }

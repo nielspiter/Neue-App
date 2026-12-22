@@ -7,7 +7,7 @@ import PhotoCore
 struct SettingsView: View {
     @Environment(ActiveDatingService.self) private var dating
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
-    @AppStorage(Prefs.pausedKey) private var paused = false
+    @Environment(AppNav.self) private var nav
 
     var body: some View {
         CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]),
@@ -28,7 +28,7 @@ struct SettingsView: View {
                 }
             }
             Section {
-                Toggle(isOn: $paused) {
+                Toggle(isOn: Binding(get: { dating.paused }, set: { dating.setPaused($0) })) {
                     Label(T("pause.toggle"), systemImage: "pause.circle")
                 }
                 .tint(Palette.accent)
@@ -36,19 +36,22 @@ struct SettingsView: View {
                 Text(T("pause.footer"))
             }
             Section {
-                Text(T("sample.settings")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("sample.settings")).font(Typo.small).foregroundStyle(Palette.sub)
             }
         }
+        .paperList()
+        .atBottomForScreenshots()
         .navigationTitle(T("me.settings"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func deleteAll() {
+        Companion.forget(dating.meetings)
         PhotoStore.deleteAll()
         dating.deleteAll(now: .now)
+        nav.reset()
         UserDefaults.standard.removeObject(forKey: Prefs.checkInKey)
         UserDefaults.standard.removeObject(forKey: Prefs.rulesKey)
-        UserDefaults.standard.removeObject(forKey: Prefs.pausedKey)
         Task {
             let center = UNUserNotificationCenter.current()
             let ids = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(CheckIn.prefix) }
@@ -69,13 +72,15 @@ struct BlockedView: View {
             }
             ForEach(people) { person in
                 HStack {
-                    Text("\(person.firstName), \(person.age)")
-                    Spacer()
+                    PersonLine(person: person)
+                    Spacer(minLength: 8)
                     Button(T("blocked.undo")) { dating.unblock(personID: person.id) }
                 }
             }
         }
+        .paperList()
         .navigationTitle(T("me.blocked"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -87,6 +92,7 @@ struct DataSheetView: View {
                 row("iphone", T("sheet.local.1"))
                 row("person.crop.square", T("sheet.local.2"))
                 row("bell", T("sheet.local.3"))
+                row("flag", T("sheet.local.4"))
             }
             Section(T("sheet.ai.title")) {
                 row("checkmark.shield", T("sheet.ai.1"))
@@ -103,10 +109,24 @@ struct DataSheetView: View {
                 row("arrow.up.circle", T("sheet.never.3"))
             }
         }
+        .paperList()
         .navigationTitle(T("me.datasheet"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func row(_ symbol: String, _ text: String) -> some View {
-        Label { Text(text).font(.subheadline) } icon: { Image(systemName: symbol).foregroundStyle(Palette.accent) }
+        Label { Text(text).font(Typo.text(15, .regular, .subheadline)) } icon: { Image(systemName: symbol).foregroundStyle(Palette.accent) }
+    }
+}
+
+extension View {
+    /// Bildschirmfotos (`-shotScrollEnd YES`, nur Entwickler-Fassung): die Seite ganz unten zeigen.
+    @ViewBuilder
+    func atBottomForScreenshots() -> some View {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "shotScrollEnd") { defaultScrollAnchor(.bottom) } else { self }
+        #else
+        self
+        #endif
     }
 }

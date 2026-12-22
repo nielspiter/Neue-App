@@ -1,17 +1,26 @@
 import SwiftUI
 import UIKit
+import UserNotifications
 import PhotoCore
 
 @main
 struct VerabredetApp: App {
     @State private var core: CoreServices
     @State private var dating = ActiveDatingService.live()
+    /// Liegt hier und nicht im Hauptbereich, damit ein Sprachwechsel nicht auf den ersten Reiter zurückspringt.
+    @State private var nav = AppNav()
+    @Environment(\.scenePhase) private var scenePhase
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        _core = State(initialValue: Self.makeCore())
+    }
+
+    /// Kern-Dienste in der gewählten App-Sprache (Texte, Bezahlseite, Beispiel-Ergebnis).
+    @MainActor
+    private static func makeCore() -> CoreServices {
+        CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoCheck.data())
     }
 
     var body: some Scene {
@@ -20,17 +29,21 @@ struct VerabredetApp: App {
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
                 onAnswers: { answers in
-                    dating.applyOnboarding(cityID: answers["city"], intent: answers["intent"])
+                    dating.applyOnboarding(cityID: answers["city"], intent: answers["intent"], seeking: answers["seeking"])
                 },
                 plan: { _, next in Color.clear.onAppear(perform: next) },
                 main: { RootView() }
             )
             .environment(core)
             .environment(dating)
+            .environment(nav)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
             .id(language)
-            .onChange(of: language) { _, _ in
+            .onChange(of: language) { _, _ in core = Self.makeCore() }
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                dating.refresh(now: .now)
                 core.paywall = AppRecipe.paywall
             }
         }
@@ -42,7 +55,6 @@ enum Prefs {
     static let appearanceKey = "verabredet.appearance"
     static let checkInKey = "verabredet.checkins"
     static let rulesKey = "verabredet.rulesAccepted"
-    static let pausedKey = "verabredet.paused"
 }
 
 /// Navigation zwischen den Reitern.
@@ -52,9 +64,29 @@ final class AppNav {
     enum Tab: String, CaseIterable { case plans, mine, meetings, me }
     var tab: Tab = .plans
     var showPropose = false
+    var showFilter = false
+    /// Offener Plan im Wochenblatt.
+    var weekPath: [UUID] = []
+    /// Einstellungen im Reiter „Ich“ offen.
+    var showSettings = false
+
+    /// Nach „Alle Daten löschen“: wieder am Anfang.
+    func reset() {
+        tab = .plans
+        weekPath = []
+        showSettings = false
+        showFilter = false
+        showPropose = false
+    }
+
+    /// Plan im Wochenblatt öffnen, von jedem Reiter aus.
+    func open(planID: UUID) {
+        tab = .plans
+        weekPath = [planID]
+    }
 }
 
-/// Eigene Profilfotos: JPEG-Dateien in „Application Support/Profilfotos“ (nur dieses iPhone, bis der Server kommt).
+/// Eigene Profilfotos: JPEG-Dateien in „Application Support/Profilfotos“ (nur dieses iPhone).
 enum PhotoStore {
     static var folder: URL {
         let base = (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
@@ -105,36 +137,84 @@ enum PhotoStore {
 
 /// Treffen-Begleiter: Rückmelde-Erinnerung je Treffen (an/aus nur auf dem iPhone) und Text zum Teilen.
 enum Companion {
-    static func isOn(_ meeting: Meeting) -> Bool {
-        let ids = UserDefaults.standard.stringArray(forKey: Prefs.checkInKey) ?? []
-        return ids.contains(meeting.id.uuidString)
+    enum Outcome: Equatable {
+        case on, off
+        /// Mitteilungen sind nicht erlaubt: Es ist nichts geplant.
+        case denied
+        /// Der Zeitpunkt ist vorbei oder das Treffen abgesagt.
+        case tooLate
+    }
+
+    private static var ids: [String] {
+        get { UserDefaults.standard.stringArray(forKey: Prefs.checkInKey) ?? [] }
+        set { UserDefaults.standard.set(newValue, forKey: Prefs.checkInKey) }
+    }
+
+    /// Reine Regel (getestet): „an“ heißt immer, dass wirklich etwas geplant ist.
+    static func outcome(wantsOn: Bool, meeting: Meeting, now: Date, allowed: Bool) -> Outcome {
+        guard wantsOn else { return .off }
+        guard CheckIn.shouldSchedule(meeting, now: now) else { return .tooLate }
+        return allowed ? .on : .denied
     }
 
     @MainActor
-    static func set(_ on: Bool, for meeting: Meeting, partnerName: String) async {
-        var ids = UserDefaults.standard.stringArray(forKey: Prefs.checkInKey) ?? []
-        ids.removeAll { $0 == meeting.id.uuidString }
-        Reminders.cancel([CheckIn.id(for: meeting)])
-        if on {
-            guard await Reminders.requestPermission() else {
-                UserDefaults.standard.set(ids, forKey: Prefs.checkInKey)
-                return
-            }
-            ids.append(meeting.id.uuidString)
-            if CheckIn.shouldSchedule(meeting, now: .now) {
-                await Reminders.scheduleOnce(id: CheckIn.id(for: meeting), at: CheckIn.date(for: meeting),
-                                             title: T("checkin.title"), body: T("checkin.body", partnerName))
-            }
-        }
-        UserDefaults.standard.set(ids, forKey: Prefs.checkInKey)
+    static func set(_ on: Bool, for meeting: Meeting) async -> Outcome {
+        forget([meeting])
+        guard on else { return .off }
+        guard CheckIn.shouldSchedule(meeting, now: .now) else { return .tooLate }
+        let result = outcome(wantsOn: true, meeting: meeting, now: .now, allowed: await Reminders.requestPermission())
+        guard result == .on else { return result }
+        // Ohne Namen: Die Mitteilung steht auf dem Sperrbildschirm.
+        await Reminders.scheduleOnce(id: CheckIn.id(for: meeting), at: CheckIn.date(for: meeting),
+                                     title: T("checkin.title"), body: T("checkin.body"))
+        guard await isScheduled(meeting) else { return .denied }
+        ids.append(meeting.id.uuidString)
+        return .on
+    }
+
+    /// Fragt das iPhone, statt sich auf den gemerkten Schalter zu verlassen (Erlaubnis kann später entzogen werden).
+    static func isScheduled(_ meeting: Meeting) async -> Bool {
+        guard await Reminders.isAuthorized() else { return false }
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        return pending.contains { $0.identifier == CheckIn.id(for: meeting) }
+    }
+
+    /// Absagen, Blockieren, Löschen: geplante Erinnerungen dieser Treffen entfernen.
+    static func forget(_ meetings: [Meeting]) {
+        guard !meetings.isEmpty else { return }
+        Reminders.cancel(meetings.map(CheckIn.id(for:)))
+        let gone = Set(meetings.map(\.id.uuidString))
+        ids.removeAll { gone.contains($0) }
     }
 
     /// Nachricht an die Vertrauensperson (über das Teilen-Menü, ohne Konto der Vertrauensperson). Nur Stadtteil, Zeit,
-    /// Vorname und Alter, die Rückmeldezeit; nie ein genauer Ort, den die App gar nicht kennt.
+    /// Vorname und Alter, die Rückmeldezeit; nie ein genauer Ort, den die App gar nicht kennt. Bei einer Beispielperson
+    /// steht vorn, dass es kein echtes Treffen ist.
     static func shareText(meeting: Meeting, plan: DatePlan?, partner: Person?) -> String {
         let name = partner.map { "\($0.firstName) (\($0.age))" } ?? "–"
         let what = plan?.what ?? ""
         let place = plan.map { "\($0.district), \(Cities.city($0.cityID).name)" } ?? ""
-        return T("share.text", name, meeting.start.shortDayTime, what, place, CheckIn.date(for: meeting).timeText)
+        let text = T("share.text", name, meeting.start.shortDayTime, what, place, CheckIn.date(for: meeting).timeText)
+        return partner?.isSample == true ? T("share.sample") + " " + text : text
     }
+}
+
+/// Beispiel-Ergebnis der Foto-KI, solange der Vermittlungs-Dienst nicht eingerichtet ist: in der Sprache der App.
+enum DemoCheck {
+    static var output: CheckOutput {
+        CheckOutput(
+            mode: "verify", usable: true,
+            verification: .init(status: "confirmed", confidence: .high, compared: [
+                .init(photo: 1, match: "same_person", reason: T("demo.reason.same")),
+                .init(photo: 2, match: "not_compared", reason: T("demo.reason.group"))
+            ], strongFilter: false, lightOk: true, retakeTip: ""),
+            photoAdvice: [
+                .init(photo: 1, kind: "ok", advice: T("demo.advice.ok"), because: T("demo.advice.ok.why")),
+                .init(photo: 2, kind: "group", advice: T("demo.advice.group"), because: T("demo.advice.group.why"))
+            ],
+            note: ""
+        )
+    }
+
+    static func data() -> Data? { try? JSONEncoder().encode(output) }
 }

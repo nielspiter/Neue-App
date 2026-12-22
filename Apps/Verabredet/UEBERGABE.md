@@ -141,3 +141,12 @@ Nächste Schritte (Reihenfolge nach „Stau zuerst“):
 - TestFlight 50253320146: Archiv gebaut, Upload „Error Downloading App Information“ = App-Eintrag fehlt. App-ID angelegt (Apple einrichten 50256088252, nochmals geprüft: Eintrag fehlt noch).
   Steht in `koordination/FUER_NIELS_AM_ENDE.md` → „Apple-Einträge“. Sobald `Apple einrichten` „✓“ statt „✗ fehlt Verabredet“ zeigt: TestFlight erneut starten (Befehl oben).
 - ACHTUNG: Commits auf `claude/partnersuche-leitbild` immer mit `[skip ci]` – sonst baut die CI GainPlate/Wiederwert (aktive_apps.txt des Sammelzweigs). Fotos per `screenshots.yml`-Dispatch mit `apps=Verabredet`.
+
+## Stand 22.12.2026 (Ehrlichkeit, Funktionen, Aussehen)
+- Kern-Stand `4e7bac5b8` übernommen (nur `Packages/`). `scripts/aktive_apps.txt` nennt auf diesem Zweig nur `Verabredet` (nie in den Sammelzweig mischen);
+  damit baut die CI beim Push die eigene App, `[skip ci]` ist nur noch für reine Text-Stände nötig. Der Wegwerf-Zweig `claude/partnersuche-lauf` entfällt.
+- Eigenes beginnt leer; Beispiel-Personen tragen überall die Marke „Beispiel“ und nie „echt“. Zusage, Bewerbungen und Antwort nur auf Tipp „Beispiel … ansehen“.
+- Neu: Filter (wen, Alter, Absicht, Stadtteil), Bewerbung zurückziehen, Textfilter, Pflichtangaben vor Plan/Bewerbung, Pause mit Wirkung, Prüfung an die
+  geprüften Fotos gebunden, Erklärseite vor dem Selfie, beschädigte Datei wird beiseitegelegt, Kern-Seiten in der App-Sprache und auf „Sie“.
+- Offen (braucht den Inhaber): Konto, Server, Moderation, Mitteilungen bei Zusage; Anschrift und E-Mail in `docs/verabredet/*.html`; Vermittlungs-Dienst neu
+  veröffentlichen (Rezept mit `answer_language`).

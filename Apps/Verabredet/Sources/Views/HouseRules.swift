@@ -9,8 +9,7 @@ struct HouseRulesCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Kicker(text: T("rules.kicker"))
-            Text(T("rules.title")).font(Typo.head(24, .title2)).foregroundStyle(Palette.ink).padding(.top, 4)
-            DoubleRule().padding(.top, 8)
+            Text(T("rules.title")).font(Typo.head(24, .title2)).foregroundStyle(Palette.ink).padding(.top, 4).padding(.bottom, 6)
             ForEach(1...4, id: \.self) { n in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text("\(n)").font(Typo.mono(20, .title3)).foregroundStyle(Palette.accent).frame(width: 22, alignment: .leading)
@@ -28,29 +27,48 @@ struct HouseRulesCard: View {
             .padding(.top, 16)
             .accessibilityIdentifier("rulesAgree")
         }
-        .padding(16)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
     }
 }
 
-/// Hinweis oben auf dem Wochenblatt, solange der Steckbrief pausiert ist.
+/// Hinweis oben, solange pausiert ist: Vorschlagen und Bewerben ruhen, bis man fortsetzt.
 struct PausedBanner: View {
-    @AppStorage(Prefs.pausedKey) private var paused = false
+    @Environment(ActiveDatingService.self) private var dating
 
     var body: some View {
-        if paused {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: "pause.fill").foregroundStyle(Palette.onMarker)
-                Text(T("pause.banner")).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.onMarker)
+        if dating.paused {
+            VStack(alignment: .leading, spacing: 8) {
+                Label(T("pause.banner"), systemImage: "pause.circle")
+                    .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Button(T("pause.resume")) { paused = false }
-                    .font(Typo.text(14, .bold, .subheadline)).foregroundStyle(Palette.onMarker)
+                Button(T("pause.resume")) { dating.setPaused(false) }
+                    .buttonStyle(.plain)
+                    .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
+                    .frame(minHeight: 32)
             }
-            .padding(10)
-            .background(Palette.marker, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .padding(.top, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(Palette.soft, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+            .padding(.top, 14)
         }
+    }
+}
+
+/// Einmaliger Hinweis, wenn die gespeicherten Daten nicht lesbar waren (sie liegen beiseite und werden nicht überschrieben).
+struct DamageNotice: View {
+    @Environment(ActiveDatingService.self) private var dating
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(T("damage.notice"), systemImage: "exclamationmark.triangle")
+                .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("common.understood")) { dating.dismissDamageNotice() }
+                .buttonStyle(.plain)
+                .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
+                .frame(minHeight: 32)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
     }
 }

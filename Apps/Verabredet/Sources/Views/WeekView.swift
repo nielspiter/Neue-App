@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Start „Wochenblatt“ (SOLL.md V1, V2; Grundstil „Doppelpunkt“): Pläne der kommenden sieben Tage nach Tag, Uhrzeit groß
-/// und leicht, Person klein; im Kopf der eigene Wochenzähler „n Bewerbungen frei diese Woche“.
+/// Start „Wochenblatt“ (SOLL.md V1, V2; Verabredet-D2): Pläne der kommenden Tage nach Tag, links die Uhrzeit, rechts zwei
+/// Kreise mit dem Stand. Oben steht unübersehbar, dass alle Personen Beispiele sind.
 struct WeekView: View {
     @Environment(CoreServices.self) private var core
     @Environment(ActiveDatingService.self) private var dating
@@ -11,7 +11,6 @@ struct WeekView: View {
     private var now: Date { .now }
     private var plus: Bool { core.purchases.hasAccess }
     private var city: City { Cities.city(dating.me.cityID) }
-    private var plans: [DatePlan] { dating.weekPlans(now: now, cityID: city.id) }
 
     private struct DayGroup: Identifiable {
         let day: Date
@@ -21,30 +20,27 @@ struct WeekView: View {
 
     private var days: [DayGroup] {
         let cal = Calendar.current
-        let start = cal.startOfDay(for: now)
-        let all = plans
-        return (0..<7).compactMap { offset -> DayGroup? in
-            guard let day = cal.date(byAdding: .day, value: offset, to: start) else { return nil }
-            let list = all.filter { cal.isDate($0.start, inSameDayAs: day) }
-            return list.isEmpty ? nil : DayGroup(day: day, plans: list)
-        }
+        let grouped = Dictionary(grouping: dating.weekPlans(now: now, cityID: city.id)) { cal.startOfDay(for: $0.start) }
+        return grouped.keys.sorted().map { DayGroup(day: $0, plans: grouped[$0] ?? []) }
     }
 
     var body: some View {
-        NavigationStack {
+        @Bindable var nav = nav
+        let days = self.days
+        NavigationStack(path: $nav.weekPath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     header
+                    if dating.recoveredFromDamage { DamageNotice().padding(.top, 14) }
                     PausedBanner()
                     if days.isEmpty {
                         empty
                     } else {
+                        StateLegend().padding(.top, 16)
                         ForEach(days) { entry in
                             dayBlock(entry.day, entry.plans)
                         }
                     }
-                    Text(T("sample.note")).font(Typo.small).foregroundStyle(Palette.sub)
-                        .padding(.top, 20)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
@@ -55,74 +51,67 @@ struct WeekView: View {
                 PlanDetailView(planID: id)
             }
         }
+        .sheet(isPresented: $nav.showFilter) {
+            FilterView()
+                .environment(dating)
+        }
     }
 
-    /// Kopf nach Grundstil „Doppelpunkt“: Markenzeile, großer Titel, Woche und Stadt, daneben der eigene Wochenzähler
-    /// (nur ausgehende Bewerbungen; eingehende Antworten zeigt „Meine“).
     private var header: some View {
-        let week = Quota.week(containing: now)
-        let last = week.end.addingTimeInterval(-1)
         let left = dating.applicationsLeft(plus: plus, now: now)
+        let last = Calendar.current.date(byAdding: .day, value: 7, to: now) ?? now
+        let active = dating.filter.activeCount(cityID: city.id)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                DuoDots(size: 8)
-                Text(T("app.name")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-                Spacer(minLength: 0)
-                Text(city.name).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-            }
-            .padding(.top, 8)
-            Text(T("week.title")).font(Typo.head(36, .largeTitle)).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 22)
-            HStack(alignment: .lastTextBaseline, spacing: 12) {
-                Text(T("week.kicker", Quota.weekNumber(now), "\(week.start.dayNumber)–\(last.dayMonth)", city.name))
-                    .font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub)
-                Spacer(minLength: 0)
-                Button {
-                    if left == 0 && !plus { core.isPaywallPresented = true }
-                } label: {
-                    HStack(alignment: .lastTextBaseline, spacing: 6) {
-                        Text("\(left)").font(Typo.mono(34, .title)).foregroundStyle(left == 0 ? Palette.warn : Palette.accent)
-                        Text(T(left == 1 ? "week.left.caption.one" : "week.left.caption")).font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.sub)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: 110, alignment: .leading)
-                    }
+            BrandBar {
+                Button { nav.showFilter = true } label: {
+                    Label(active > 0 ? T("filter.active", active) : T("filter.title"), systemImage: "line.3.horizontal.decrease")
+                        .font(Typo.text(15, .semibold, .subheadline))
+                        .foregroundStyle(Palette.accent)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("stamp.a11y", left))
+                .accessibilityIdentifier("filterButton")
             }
-            .padding(.top, 6)
+            Text(T("week.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 14)
+            Text("\(city.name) · \(Dates.range(from: now, to: last))")
+                .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                .padding(.top, 4)
+            Text(T("stamp.a11y", left))
+                .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(left == 0 ? Palette.warn : Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+            NoteLine(text: T("sample.note")).padding(.top, 10)
         }
-        .padding(.bottom, 8)
     }
 
+    /// Leer aus zwei Gründen, mit je einem passenden Weg: Der Filter lässt nichts übrig, oder es gibt keine Pläne.
+    @ViewBuilder
     private var empty: some View {
+        let unfiltered = dating.weekPlans(now: now, cityID: city.id, filtered: false)
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("week.empty.title", city.name)).font(Typo.head(24)).foregroundStyle(Palette.ink)
-            Text(T("week.empty.body")).font(Typo.body).foregroundStyle(Palette.sub)
-            Button(T("week.empty.action")) { nav.showPropose = true }.buttonStyle(.block)
+            if unfiltered.isEmpty {
+                Text(T("week.empty.title", city.name)).font(Typo.head(24, .title2)).foregroundStyle(Palette.ink)
+                Text(T("week.empty.body")).font(Typo.body).foregroundStyle(Palette.sub)
+                Button(T("week.empty.action")) { nav.showPropose = true }.buttonStyle(.block)
+            } else {
+                Text(T("filter.empty.title")).font(Typo.head(24, .title2)).foregroundStyle(Palette.ink)
+                Text(T("filter.empty.body", unfiltered.count)).font(Typo.body).foregroundStyle(Palette.sub)
+                Button(T("filter.reset")) { dating.setFilter(PlanFilter()) }.buttonStyle(.block)
+                Button(T("filter.change")) { nav.showFilter = true }.buttonStyle(.blockOutline)
+            }
         }
-        .padding(.vertical, 24)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 32)
     }
 
-    /// Tagesname unterbricht eine feine Linie; darunter die Pläne des Tages, nach Uhrzeit sortiert.
     private func dayBlock(_ day: Date, _ list: [DatePlan]) -> some View {
-        let applied = list.contains { dating.myApplication(for: $0.id) != nil }
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 10) {
-                Text(day.longDay).font(Typo.text(14, .medium, .subheadline)).foregroundStyle(Palette.sub)
-                    .lineLimit(1)
-                if applied { DuoDots(size: 6) }
-                Hair()
-            }
-            .padding(.top, 26)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(day.longDay)
-            .accessibilityAddTraits(.isHeader)
-            ForEach(list.sorted { $0.start < $1.start }) { plan in
+        VStack(alignment: .leading, spacing: 0) {
+            SectionLine(text: day.longDay).padding(.top, 22)
+            ForEach(list) { plan in
                 NavigationLink(value: plan.id) {
                     PlanRow(plan: plan)
                 }
@@ -132,44 +121,64 @@ struct WeekView: View {
     }
 }
 
-/// Eine Zeile im Wochenblatt: Uhrzeit groß und leicht in fester Spalte, rechts Aktivität, Stadtteil, Person klein.
-/// Kein Kasten, keine Pille: die Uhrzeit trägt die Zeile (Grundstil „Doppelpunkt“).
+/// Eine Zeile im Wochenblatt: Uhrzeit in fester Spalte, Aktivität, Stadtteil, Person; rechts die zwei Kreise.
+/// Bei sehr großer Schrift stehen Uhrzeit und Kreise über dem Text.
 struct PlanRow: View {
     @Environment(ActiveDatingService.self) private var dating
+    @Environment(\.dynamicTypeSize) private var typeSize
     let plan: DatePlan
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(plan.start.timeText).font(Typo.mono(34, .title)).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .frame(width: 104, alignment: .leading)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(plan.what).font(Typo.text(19, .medium, .headline)).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("\(plan.district) · \(Durations.text(plan.durationMinutes))")
-                    .font(Typo.text(15, .regular, .subheadline))
-                    .foregroundStyle(Palette.sub)
-                if let person = dating.person(plan.ownerID) {
-                    PersonLine(person: person).padding(.top, 2)
+        let state = dating.state(of: plan)
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .center) {
+                        time
+                        Spacer(minLength: 8)
+                        StateDots(state: state)
+                    }
+                    details
                 }
-                if let mine = dating.myApplication(for: plan.id) {
-                    Label(T(mine.status == .pending ? "plan.applied" : "plan.answered"), systemImage: "checkmark")
-                        .font(Typo.text(13, .semibold, .footnote))
-                        .foregroundStyle(Palette.accent)
+            } else {
+                HStack(alignment: .top, spacing: 12) {
+                    time.frame(width: 74, alignment: .leading)
+                    details
+                    StateDots(state: state).padding(.top, 2)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 14)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint(T("plan.open.hint"))
     }
+
+    private var time: some View {
+        Text(plan.start.timeText).font(Typo.mono(26, .title2)).foregroundStyle(Palette.ink)
+            .lineLimit(1).minimumScaleFactor(0.7)
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(plan.what).font(Typo.text(18, .medium, .headline)).foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("\(plan.district) · \(Durations.text(plan.durationMinutes))")
+                .font(Typo.text(15, .regular, .subheadline))
+                .foregroundStyle(Palette.sub)
+                .fixedSize(horizontal: false, vertical: true)
+            if let person = dating.person(plan.ownerID) {
+                PersonLine(person: person).padding(.top, 2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 }
 
 enum Durations {
+    static let choices = [60, 90, 120, 180]
+
     static func text(_ minutes: Int) -> String {
         if minutes % 60 == 0 { return T("duration.hours", minutes / 60) }
         if minutes == 90 { return T("duration.ninety") }

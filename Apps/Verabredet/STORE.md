@@ -29,7 +29,7 @@ Regeln für diesen Text:
 
 **Untertitel (27):** Echte Treffen statt Wischen
 
-**Werbetext (151):** Schlag ein echtes Treffen vor – Flohmarkt am Samstag, Lesung am Donnerstag. Wer mitwill, bewirbt sich mit einem Satz. Gespräche gibt es nur mit Termin.
+**Werbetext (157):** Schlagen Sie ein echtes Treffen vor – Flohmarkt am Samstag, Lesung am Donnerstag. Wer mitwill, bewirbt sich mit einem Satz. Gespräche gibt es nur mit Termin.
 
 **Stichwörter (92):** partnersuche,dating,treffen,kennenlernen,singles,date,verabredung,ernst,beziehung,wochenende
 
@@ -37,25 +37,25 @@ Regeln für diesen Text:
 {Name} dreht die Partnersuche um: Zuerst steht der Plan, dann kommt die Person.
 
 DAS WOCHENBLATT
-Statt eines Stapels aus Gesichtern siehst du die Pläne der Woche in deiner Stadt, nach Tag geordnet: Uhrzeit, was, welcher Stadtteil. Die Person steht klein darunter.
+Statt eines Stapels aus Gesichtern sehen Sie die Pläne der Woche in Ihrer Stadt, nach Tag geordnet: Uhrzeit, was, welcher Stadtteil. Die Person steht klein darunter.
 
 VORSCHLAGEN AUF EINER SEITE
-Was, wann, Stadtteil – alles ist schon vorausgewählt, oft reicht ein Tipp. Dein Plan liest sich wie ein Satz: „Mein Plan: Flohmarkt, danach Kaffee – am Samstag um 15:00 in Wieden. Wer kommt mit?“ Andere sehen nur den Stadtteil, nie deinen genauen Ort.
+Was, wann, Stadtteil – alles ist schon vorausgewählt, oft reicht ein Tipp. Ihr Plan liest sich wie ein Satz: „Mein Plan: Flohmarkt, danach Kaffee – am Samstag um 15:00 in Wieden. Wer kommt mit?“ Andere sehen nur den Stadtteil, nie Ihren genauen Ort.
 
 BEWERBEN MIT EINEM SATZ
-Ein Satz, höchstens 200 Zeichen, warum du mitkommen willst. Ein paar Bewerbungen pro Woche – das hält das Wochenblatt ruhig und ehrlich.
+Ein Satz, höchstens 200 Zeichen, warum Sie mitkommen möchten. Ein paar Bewerbungen pro Woche – das hält das Wochenblatt ruhig und ehrlich.
 
 GESPRÄCH NUR MIT TERMIN
-Ein Gespräch öffnet sich erst, wenn ein Treffen zugesagt ist, und schließt 48 Stunden danach, außer ihr verlängert beide.
+Ein Gespräch öffnet sich erst, wenn ein Treffen zugesagt ist, und schließt 48 Stunden danach, außer beide verlängern.
 
 ECHTHEITS-PRÜFUNG UND FOTO-RAT
-Ein Selfie wird mit deinen Profilfotos verglichen und auf starke Filter geprüft. Das Ergebnis zeigt, womit verglichen wurde und wie sicher die Prüfung ist. Der Foto-Rat sagt dir, ob Licht und Bildausschnitt passen – ohne dein Aussehen zu bewerten.
+Ein Selfie wird mit Ihren ersten drei Profilfotos verglichen und auf starke Filter geprüft. Das Ergebnis zeigt, womit verglichen wurde und wie sicher die Prüfung ist. Der Foto-Rat sagt, ob Licht und Bildausschnitt passen, ohne Ihr Aussehen zu bewerten.
 
 TREFFEN-BEGLEITER
-Teile Zeit und Stadtteil mit einer Vertrauensperson und lass dich zwei Stunden nach Beginn erinnern, Bescheid zu geben.
+Teilen Sie Zeit und Stadtteil mit einer Vertrauensperson und lassen Sie sich zwei Stunden nach Beginn erinnern, Bescheid zu geben.
 
 SICHER UND FAIR
-Melden und Blockieren mit zwei Tipps. Nur ab 18. Keine Werbung, kein Kauf von Sichtbarkeit. Für die Prüfung gehen Selfie und bis zu drei Profilfotos an einen KI-Dienst; gespeichert werden sie dort nicht.
+Melden und Blockieren mit zwei Tipps. Nur ab 18. Keine Werbung, kein Kauf von Sichtbarkeit. Für die Prüfung gehen Selfie und bis zu drei Profilfotos an einen KI-Dienst. Wir speichern sie nicht; der KI-Dienst kann Anfragen kurz vorhalten.
 
 Gratis: 1 eigener Plan und 2 Bewerbungen pro Woche, Echtheits-Prüfung immer. {Name} Plus (Monat oder Jahr): 3 Pläne gleichzeitig, 5 Bewerbungen pro Woche, Foto-Rat jederzeit. Kein Wochenabo. Kündbar in den iPhone-Einstellungen.
 

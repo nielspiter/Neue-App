@@ -36,21 +36,13 @@ struct Kicker: View {
     }
 }
 
-/// Trenner unter einem Titel: eine feine Haarlinie (Stil „Doppelpunkt“; früher doppelte Kopflinie).
-struct DoubleRule: View {
-    var body: some View {
-        Rectangle().fill(Palette.hair).frame(height: Palette.hairline)
-            .accessibilityHidden(true)
-    }
-}
-
-/// Markenzeichen: zwei Punkte (Duo) – Jade und Minze.
+/// Markenzeichen: zwei Kreise (Duo) – einer voll, daneben ein freier Platz. Dieselbe Sprache wie `StateDots`.
 struct DuoDots: View {
     var size: CGFloat = 7
     var body: some View {
         HStack(spacing: size * 0.4) {
             Circle().fill(Palette.accent).frame(width: size, height: size)
-            Circle().fill(Palette.marker).frame(width: size, height: size)
+            Circle().strokeBorder(Palette.accent, lineWidth: max(1.2, size * 0.18)).frame(width: size, height: size)
         }
         .accessibilityHidden(true)
     }
@@ -80,92 +72,130 @@ struct Hair: View {
     }
 }
 
-/// Stellvertreter für ein Personenbild (Beispiel-Personen haben keine Fotos): Kopf und Schultern als Fläche, rund.
-struct Silhouette: View {
+/// Beispielpersonen haben keine Fotos: ein stiller Kreis mit dem Anfangsbuchstaben statt eines erfundenen Bildes.
+struct InitialCircle: View {
+    let name: String
     var size: CGFloat = 24
+
     var body: some View {
-        ZStack {
-            Circle().fill(Palette.hair)
-            GeometryReader { geo in
-                let w = geo.size.width
-                Circle().fill(Palette.sub).frame(width: w * 0.38, height: w * 0.38).position(x: w / 2, y: w * 0.36)
-                Ellipse().fill(Palette.sub).frame(width: w * 0.78, height: w * 0.6).position(x: w / 2, y: w * 0.98)
-            }
-            .clipped()
-        }
-        .frame(width: size, height: size)
-        .clipShape(Circle())
-        .accessibilityHidden(true)
+        Text(name.prefix(1).uppercased())
+            .font(.custom("Inter", fixedSize: size * 0.42).weight(.semibold))
+            .foregroundStyle(Palette.accent)
+            .frame(width: size, height: size)
+            .background(Palette.soft, in: Circle())
+            .accessibilityHidden(true)
     }
 }
 
-/// Zeichen „echt“ (Echtheits-Prüfung bestanden): grünes Schild mit Wort, nie nur Farbe.
+/// Marke „Beispiel“: steht an jeder erfundenen Person, überall wo ihr Name steht.
+struct SampleMark: View {
+    var body: some View {
+        Text(T("common.sample"))
+            .font(Typo.text(12, .semibold, .caption))
+            .foregroundStyle(Palette.sub)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 7).padding(.vertical, 2)
+            .overlay(Capsule().stroke(Palette.sub.opacity(0.45), lineWidth: 1))
+            .accessibilityLabel(T("sample.person.a11y"))
+    }
+}
+
+/// Zeichen „echt“ (Echtheits-Prüfung bestanden): grünes Schild mit Wort; ist kein Platz, nur das Schild.
 struct VerifiedMark: View {
     var date: Date?
-    var demo = false
+
     var body: some View {
-        HStack(spacing: 3) {
-            Image(systemName: "checkmark.shield").font(.system(size: 12, weight: .semibold))
-            Text(date.map { T("verified.short.date", $0.dayMonth) } ?? T("verified.short"))
-                .font(Typo.text(13, .bold, .footnote))
-            if demo {
-                Text(T("common.sample")).font(Typo.text(11, .semibold, .caption2)).foregroundStyle(Palette.sub)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 3) {
+                symbol
+                Text(label).font(Typo.text(13, .semibold, .footnote)).lineLimit(1).fixedSize()
             }
+            symbol
         }
         .foregroundStyle(Palette.accent)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+    }
+
+    private var label: String { date.map { T("verified.short.date", $0.dayMonth) } ?? T("verified.short") }
+    private var symbol: some View { Image(systemName: "checkmark.shield").font(.system(size: 12, weight: .semibold)) }
+}
+
+/// Was hinter dem Namen steht: „Beispiel“ bei erfundenen Personen, sonst „echt“, wenn geprüft.
+struct PersonMark: View {
+    let person: Person
+
+    var body: some View {
+        if person.isSample { SampleMark() } else if let date = person.verifiedAt { VerifiedMark(date: date) }
     }
 }
 
-/// Eine Person klein unter dem Plan: Bild-Stellvertreter, Vorname, Alter, „echt“. Der Plan bleibt das Hauptobjekt.
+/// Eine Person klein unter dem Plan: Anfangsbuchstabe, Vorname, Alter, Marke. Der Name bleibt immer in einer Zeile.
 struct PersonLine: View {
     let person: Person
-    var detail: String?
+    var size: CGFloat = 22
 
     var body: some View {
-        HStack(spacing: 8) {
-            Silhouette(size: 22)
-            DuoDots(size: 6)
-            Text("\(person.firstName), \(person.age)").font(Typo.text(14, .medium, .subheadline)).foregroundStyle(Palette.ink)
-                .lineLimit(1).fixedSize()
-            if let detail {
-                Text(detail).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub).lineLimit(1)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                InitialCircle(name: person.firstName, size: size)
+                name
+                PersonMark(person: person)
             }
-            if person.verifiedAt != nil { VerifiedMark() }
+            VStack(alignment: .leading, spacing: 4) {
+                name
+                PersonMark(person: person)
+            }
         }
-    }
-}
-
-/// Hervorgehobene Kachel (früher Stempelrahmen): zarte Fläche, große leichte Zahl.
-struct Stamp: View {
-    let top: String
-    let big: String
-    let bottom: String
-    var color: Color = Palette.ink
-    var bigFont: Font = Typo.mono(30, .title)
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(top).font(Typo.text(12, .semibold, .caption))
-            Text(big).font(bigFont).monospacedDigit().multilineTextAlignment(.center)
-            Text(bottom).font(Typo.text(12, .bold, .caption)).multilineTextAlignment(.center)
-        }
-        .foregroundStyle(color)
-        .padding(.horizontal, 12).padding(.vertical, 8)
-        .background(Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
+
+    private var name: some View {
+        Text(person.nameAge).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.ink)
+            .lineLimit(1).fixedSize()
+    }
 }
 
-/// Leuchtmarker hinter einem Wort (nur für das, was diese Woche zählt).
-struct Marked: View {
+/// Leiser grauer Hinweis (13 Punkt), z. B. „Alle Personen hier sind Beispiele“.
+struct NoteLine: View {
     let text: String
-    var font: Font = Typo.head(30)
+
     var body: some View {
-        Text(text).font(font).foregroundStyle(Palette.onMarker)
-            .padding(.horizontal, 6)
-            .background(Palette.marker, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        Text(text).font(Typo.small).foregroundStyle(Palette.sub)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Runder Drei-Punkte-Knopf für selten Gebrauchtes (Melden, Absagen).
+struct MoreMenu<Items: View>: View {
+    @ViewBuilder var items: Items
+
+    var body: some View {
+        Menu { items } label: {
+            Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.ink)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("mine.more"))
+    }
+}
+
+/// Abschnittstitel mit feiner Linie.
+struct SectionLine: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(text).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.sub)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
+            Hair()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -190,7 +220,7 @@ extension ButtonStyle where Self == BlockButtonStyle {
     static var blockOutline: BlockButtonStyle { BlockButtonStyle(filled: false) }
 }
 
-/// Auswahlfeld in einer Reihe (Tag, Uhrzeit, Absicht): dunkel gefüllt, wenn gewählt, sonst hellgraue Fläche.
+/// Auswahlfeld in einer Reihe (Uhrzeit, Absicht): grün gefüllt, wenn gewählt, sonst nur eine Linie.
 struct SegmentCell: View {
     let title: String
     var sub: String?
@@ -207,10 +237,11 @@ struct SegmentCell: View {
                     Text(sub).font(Typo.text(11, .regular, .caption2)).lineLimit(1)
                 }
             }
-            .foregroundStyle(selected ? Palette.card : Palette.ink)
+            .foregroundStyle(selected ? Palette.onAccent : Palette.ink)
+            .padding(.horizontal, 6)
             .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.vertical, 4)
-            .background(selected ? Palette.ink : Palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(selected ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(selected ? Color.clear : Palette.hair, lineWidth: 1))
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
@@ -240,33 +271,7 @@ struct WordChip: View {
     }
 }
 
-/// Zeile einer Faktentabelle („Stadtteil · Wieden, 4. Bezirk“).
-struct FactRow: View {
-    let label: String
-    let value: String
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(label).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub).frame(width: 92, alignment: .leading)
-                    Text(value).font(Typo.text(15, .regular, .body)).foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(label).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
-                    Text(value).font(Typo.text(15, .regular, .body)).foregroundStyle(Palette.ink)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.vertical, 9)
-            Hair()
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Bildschirm-Hintergrund des Stils (sehr helles, kühles Grau, ohne Verlauf).
+/// Bildschirm-Hintergrund des Stils (Weiß, dunkel ein grünliches Schwarz; ohne Verlauf).
 extension View {
     func paperBackground() -> some View {
         background(Palette.paper.ignoresSafeArea())
@@ -284,6 +289,13 @@ struct PaywallCover: ViewModifier {
                 .environment(core)
                 .environment(\.theme, AppRecipe.theme)
         }
+    }
+}
+
+/// Listen und Formulare auf demselben Grund wie der Rest der App.
+extension View {
+    func paperList() -> some View {
+        scrollContentBackground(.hidden).background(Palette.paper.ignoresSafeArea())
     }
 }
 

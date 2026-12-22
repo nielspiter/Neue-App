@@ -1,11 +1,38 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Sprache über -app.language.
+# Name und Startargumente je Bildschirmfoto. "dark"/"light" steht als eigene Zeile und gilt ab da. Sprache über -app.language.
+light
 1-begruessung -shotStage 0
+1b-frage-wen -shotStage 0 -shotQuestion 3
 2-wochenblatt -shotStage 2 -seedDemo YES -startTab plans
+2b-plan-bewerben -shotStage 2 -seedDemo YES -openPlan free
+2c-plan-beworben -shotStage 2 -seedDemo YES -openPlan applied
+2d-filter -shotStage 2 -seedDemo YES -shotFilter YES
+2e-filter-leer -shotStage 2 -seedDemo YES -shotNoMatch YES
 3-meine-plaene -shotStage 2 -seedDemo YES -startTab mine
+3b-meine-plaene-leer -shotStage 2 -shotEmpty YES -startTab mine
 4-treffen -shotStage 2 -seedDemo YES -startTab meetings
+4b-treffen-leer -shotStage 2 -shotEmpty YES -startTab meetings
 5-ich -shotStage 2 -seedDemo YES -startTab me
-6-vorschlagen -shotStage 2 -seedDemo YES -startTab plans -shotFreeSlot YES -showPropose YES
-7-echtheit -shotStage 2 -seedDemo YES -shotScan YES
+5b-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotScrollEnd YES
+5c-ich-leer -shotStage 2 -shotEmpty YES -startTab me
+5d-steckbrief-bearbeiten -shotStage 2 -seedDemo YES -startTab me -shotEdit YES
+5e-einstellungen -shotStage 2 -seedDemo YES -startTab me -shotSettings YES
+5f-einstellungen-unten -shotStage 2 -seedDemo YES -startTab me -shotSettings YES -shotScrollEnd YES
+6-vorschlagen -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES
+7-echtheit-vorher -shotStage 2 -seedDemo YES -startTab me -shotVerifyIntro YES
+7b-echtheit-beispiel -shotStage 2 -seedDemo YES -startTab me -shotScan YES
+7c-zustimmung -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotConsent YES
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-9-wochenblatt-dunkel -shotStage 2 -seedDemo YES -startTab plans dark
+8b-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
 10-en-wochenblatt -shotStage 2 -seedDemo YES -startTab plans -app.language en
+11-gross-wochenblatt -shotStage 2 -seedDemo YES -startTab plans -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11b-gross-treffen -shotStage 2 -seedDemo YES -startTab meetings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11c-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+9-wochenblatt-dunkel -shotStage 2 -seedDemo YES -startTab plans
+9b-begruessung-dunkel -shotStage 0
+9c-treffen-dunkel -shotStage 2 -seedDemo YES -startTab meetings
+9d-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
+9e-vorschlagen-dunkel -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES
+9f-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+9g-echtheit-dunkel -shotStage 2 -seedDemo YES -startTab me -shotScan YES
+9h-einstellungen-dunkel -shotStage 2 -seedDemo YES -startTab me -shotSettings YES
