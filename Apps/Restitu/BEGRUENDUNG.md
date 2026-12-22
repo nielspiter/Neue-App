@@ -29,7 +29,7 @@ Grundstile `…/v2/bilder/grundstil-1..5.png`, umschaltbare Vorschau `…/v2/aus
 - **Annahmen:** Nutzer haben selten mehr als 3 offene Fälle; eine Frist ist wichtiger als eine Übersicht.
 - **Alternativen:** V2 Fristfaden groß (`varianten/1-2.jpg`, 92 Punkte – besser bei vielen gleichzeitigen Fällen), V3 Zwei-Wochen-Leiste (`1-3.jpg`, besser für Vielreisende),
   V4 ruhiger Satz ohne Liste (`1-4.jpg`, noch leichter, aber „Danach“ fehlt); Marktführer `1-1.jpg` („bis zu … $“-Betrag oben – bewusst nicht).
-- **Vorbereitet:** Fristfaden ist als eigene Ansicht `DeadlineThread` gebaut (im Fall-Detail im Einsatz) und kann auf den Start gezogen werden.
+- **Vorbereitet:** Der frühere Fristfaden (`DeadlineThread`) ist entfernt; an seiner Stelle steht das „Fristband“ (`Fristband`/`MiniFristband` in Sources/Views/Brand.swift) auf Fristen, im Fall-Detail und klein in den Akten.
 
 ## 2 Prüfen – `Restitu-3-pruefen.jpg`, Ergebnis: `Restitu-3b-pruefen-ergebnis.jpg`
 - **Ziel:** in unter einer Minute wissen, ob und wie viel Geld zusteht, und warum.
@@ -51,7 +51,7 @@ Grundstile `…/v2/bilder/grundstil-1..5.png`, umschaltbare Vorschau `…/v2/aus
 
 ## 4 Fall (Akte) und Brief – `Restitu-6-fall.jpg`, `Restitu-6b-brief.jpg`
 - **Ziel:** wissen, wo der Fall steht, und mit einem Tipp den nächsten Schritt tun (Brief, Erinnerung, Schlichtung, „Geld ist da“).
-- **Warum so (V2 „Fristfaden über dem eigenen Brief“; Fristfaden inzwischen ersetzt durch das „Fristband“: ein Stück je Fristtag, verstrichene Tage gefüllt, „heute“ als Kreis, darunter Brief-Tag und Fristende):** 94 Punkte, höchster Wert. Markenzeichen Fristfaden Geschickt → Frist 1 → Frist 2 → Schlichtung.
+- **Warum so (V2 „Fristfaden über dem eigenen Brief“; Fristfaden inzwischen ersetzt durch das „Fristband“: ein Stück je Fristtag, verstrichene Tage gefüllt, „heute“ als Kreis, darunter Brief-Tag und Fristende):** 94 Punkte, höchster Wert. Markenzeichen ist jetzt das Fristband (früher Fristfaden: Geschickt → Frist 1 → Erinnerung → Frist 2).
   Brief als eigener Vollbildschirm mit feiner Unterstreichung der zu prüfenden Felder (Auflage 2), IBAN nur als Platzhalter (wird nie gespeichert, Astra-Einwand).
   Ein breiter Hauptknopf + Textlink „Geld ist da“ (Auflage 3). Schlichtung: Schlichtungsstelle Reise & Verkehr (früher söp, Name 2024 geändert, Link angepasst).
 - **Alternativen:** V3 Amtsformular Feld für Feld (`4-3.jpg`, besser für die BfJ-Anmeldung), V4 Ein Schritt pro Seite (`4-4.jpg`, besser für Ungeübte); Marktführer `4-1.jpg`.
