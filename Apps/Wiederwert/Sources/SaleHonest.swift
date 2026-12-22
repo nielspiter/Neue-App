@@ -24,10 +24,9 @@ enum SaleHonest {
     static let maxSoldPrice = 100_000.0
 
     /// `nil` = der Betrag passt (der Knopf ist frei).
-    static func soldPriceProblem(_ text: String) -> PriceProblem? {
-        let cleaned = text.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
-        if cleaned.isEmpty { return .empty }
-        guard let value = Double(cleaned), value >= 0 else { return .notNumber }
+    static func soldPriceProblem(_ text: String, locale: Locale = .current) -> PriceProblem? {
+        if text.trimmingCharacters(in: .whitespaces).isEmpty { return .empty }
+        guard let value = Amount.parse(text, locale: locale) else { return .notNumber }
         return value < maxSoldPrice ? nil : .tooLarge
     }
 

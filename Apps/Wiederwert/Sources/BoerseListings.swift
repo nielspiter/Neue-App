@@ -75,13 +75,13 @@ enum BoerseListings {
     }
 
     /// Ältere Teile: Anzeigen aus den bisherigen Feldern ableiten (ohne Datum, das gab es dort nicht).
-    static func derived(listed: [Boerse.ID], online: [ListingPlatform], soldOn: ListingPlatform?,
-                        removed: [ListingPlatform]) -> [BoerseListing] {
+    static func derived(listed: [Boerse.ID], online: [Boerse.ID], soldOn: Boerse.ID?,
+                        removed: [Boerse.ID]) -> [BoerseListing] {
         var byID: [Boerse.ID: BoerseListing.Status] = [:]
         for id in listed { byID[id] = .listed }
-        for platform in online { if let id = Boerse.ID(rawValue: platform.rawValue) { byID[id] = .listed } }
-        for platform in removed { if let id = Boerse.ID(rawValue: platform.rawValue) { byID[id] = .removed } }
-        if let soldOn, let id = Boerse.ID(rawValue: soldOn.rawValue) { byID[id] = .sold }
+        for id in online { byID[id] = .listed }
+        for id in removed { byID[id] = .removed }
+        if let soldOn { byID[soldOn] = .sold }
         return Boerse.ID.allCases.compactMap { id in byID[id].map { BoerseListing(boerse: id, status: $0) } }
     }
 
@@ -131,7 +131,7 @@ extension ClosetItem {
     /// Bis „Inserat ändern und löschen“ (WW-0086) alles übernimmt, bleiben Verkauf und „dort gelöscht“ dort maßgeblich.
     var listings: [BoerseListing] {
         get {
-            let sold = (stage.isSold && !soldPlatformRaw.isEmpty) ? ListingPlatform(rawValue: soldPlatformRaw) : nil
+            let sold = (stage.isSold && !soldPlatformRaw.isEmpty) ? Boerse.ID(rawValue: soldPlatformRaw) : nil
             let derived = BoerseListings.derived(listed: listedBoersen, online: SoldElsewhere.platforms(onlinePlatformsRaw),
                                                  soldOn: sold, removed: SoldElsewhere.platforms(removedPlatformsRaw))
             return BoerseListings.merged(stored: BoerseListings.decode(listingsData) ?? [], derived: derived)
@@ -167,9 +167,8 @@ extension ClosetItem {
             if listing.draft == nil, let index = list.firstIndex(where: { $0.boerse == listing.boerse }) {
                 list[index].draft = BoerseDraft()
             }
-            if let platform = ListingPlatform(rawValue: listing.boerse.rawValue),
-               SoldElsewhere.platforms(removedPlatformsRaw).contains(platform) {
-                removedPlatformsRaw = SoldElsewhere.toggled(removedPlatformsRaw, platform)
+            if SoldElsewhere.platforms(removedPlatformsRaw).contains(listing.boerse) {
+                removedPlatformsRaw = SoldElsewhere.toggled(removedPlatformsRaw, listing.boerse)
             }
         }
         listings = list

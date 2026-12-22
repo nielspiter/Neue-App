@@ -1500,7 +1500,7 @@
 "ww277.archive.resultHandover" = "Resultado: «Passar o anúncio» e passos individuais";
 "ww277.archive.resultHandover.note" = "Na página logo a seguir à foto: o botão «Passar o anúncio» em baixo, «O teu anúncio» com «Editar» e «Copiar» por campo e o cartão «Anunciar em marketplaces». Por predefinição mostra os marketplaces com marcas e «Criar oferta».";
 "ww277.offer.title" = "Onde deve aparecer a oferta?";
-"ww277.offer.lead" = "Marca os marketplaces. Cada um recebe um anúncio preenchido com os campos desse marketplace. Podes escolher entre os marketplaces do teu perfil.";
+"ww277.offer.lead" = "Um anúncio pronto por marketplace.";
 "ww277.offer.on" = "marcado";
 "ww277.offer.off" = "não marcado";
 "ww277.offer.create" = "Criar oferta";
@@ -1508,13 +1508,11 @@
 "ww277.offer.created" = "Anúncios criados: %d";
 "ww277.offer.empty" = "Ainda sem anúncios. Fotografa um artigo e toca em «Criar oferta».";
 "ww277.offer.list.title" = "Os teus anúncios por marketplace";
-"ww277.offer.list.lead" = "Os anúncios marcados são publicados. «Corrigir» altera dados individuais de um anúncio.";
-"ww277.offer.fields" = "Preenchido: %@";
 "ww277.offer.missing" = "Ainda em falta: %@";
 "ww277.offer.correct" = "Corrigir";
 "ww277.offer.online" = "Está online em %@";
 "ww277.offer.publish" = "Publicar (%d)";
-"ww277.offer.publish.note" = "Publicar significa: o Etikami entrega cada anúncio à app ou ao site do marketplace e tu envias lá. O Etikami nunca inicia sessão com a tua palavra-passe e nunca anuncia nada sozinho.";
+"ww277.offer.publish.note" = "O Etikami prepara, tu envias lá. O Etikami nunca inicia sessão com a tua palavra-passe.";
 "ww277.offer.open" = "Verificar e publicar anúncios";
 "ww277.offer.state.prepared" = "pronto a publicar";
 "ww277.offer.state.handedOver" = "entregue, envia-o no marketplace";
@@ -1522,9 +1520,8 @@
 "ww277.offer.state.sold" = "vendido";
 "ww277.offer.state.removed" = "apagado lá";
 "ww277.publish.title" = "Publicar";
-"ww277.publish.progress" = "Oferta %d de %d";
-"ww277.publish.handOver" = "Entregar a %@";
-"ww277.publish.handOver.note" = "É entregue à app %@ ou ao seu site, se faltar a app. As fotos ficam então em Fotos, o título e a descrição ficam copiados. Lá, escolhe as fotos, cola o texto, toca nas opções como aqui indicado e envia.";
+"ww277.publish.handOver" = "Com a app %@";
+"ww277.publish.handOver.note" = "O Etikami põe as fotos em Fotos, copia título e descrição e abre %@. Lá, escolhe as fotos, cola o texto e envia.";
 "ww277.publish.opened.app" = "%@ está aberto. Envia lá. Depois, no artigo, em «Os teus anúncios por marketplace», toca em «Está online em …».";
 "ww277.publish.opened.web" = "A app %@ não está instalada, o site está aberto. Envia lá.";
 "ww277.publish.opened.failed" = "Não foi possível abrir %@. Tenta de novo.";
@@ -1541,10 +1538,10 @@
 "ww277.archive.bargainTab" = "Separador «Verificar oferta»";
 "ww277.archive.bargainTab.note" = "O separador «Verificar oferta» na barra em baixo.";
 /* WW-0083: Fenster der Börse in der App */
-"ww.window.open" = "Publicar no %@ na janela da app (teste)";
-"ww.window.note" = "Inicias sessão tu mesmo no %@ na janela; o Etikami nunca vê a tua palavra-passe. Depois o Etikami preenche título, descrição, preço e fotos. A categoria e os campos de escolha escolhes lá e envias tu.";
-"ww.window.hint" = "Inicia sessão no %@ (se for preciso), deixa a página «Publicar anúncio» aberta e toca:";
-"ww.window.fill" = "Preencher formulário";
+"ww.window.open" = "Publicar no %@ (teste)";
+"ww.window.note" = "Inicias sessão tu no %@. O Etikami preenche os campos que reconhece. Envias tu.";
+"ww.window.hint" = "Inicia sessão no %@ e abre «Publicar anúncio». O Etikami preenche sozinho.";
+"ww.window.fill" = "Preencher de novo";
 "ww.window.filled" = "Preenchido: %@. Escolhe o resto no formulário e envia tu.";
 "ww.window.none" = "Não foi encontrado nenhum campo adequado nesta página do %@. Inicia sessão e abre «Publicar anúncio», depois toca de novo.";
 "ww.window.reload" = "Recarregar página";
@@ -1552,7 +1549,7 @@
 "ww.window.field.description" = "Descrição";
 "ww.window.field.price" = "Preço";
 "ww.window.field.photos" = "Fotos";
-"ww.window.login" = "Inicie sessão primeiro aqui em %@. Assim que o formulário abrir, o Etikami preenche tudo.";
+"ww.window.login" = "Inicia sessão primeiro aqui no %@. Quando o formulário abrir, o Etikami preenche os campos que reconhece.";
 "ww.window.missing" = "Ainda em falta: %@.";
 "ww.window.field.condition" = "Estado";
 "ww.window.field.priceKind" = "Tipo de preço";
@@ -1564,9 +1561,6 @@
 "ww277.offer.check.a11y" = "Anúncios: %1$d, prontos: %2$d";
 "ww277.publish.stage" = "Marketplace %1$d de %2$d";
 "ww277.publish.stage.a11y" = "Marketplace %1$d de %2$d: %3$@";
-"ww277.publish.row.done" = "entregue";
-"ww277.publish.row.now" = "agora";
-"ww277.publish.row.later" = "a seguir";
 "result.tag.range" = "Estimativa: %1$@–%2$@";
 "result.tag.suggested" = "Sugestão";
 "result.tag.a11y" = "Preço %1$@, estimativa %2$@ a %3$@";
@@ -1575,3 +1569,12 @@
 "stack.receipt.title" = "vendido esta semana";
 "bargain.scale.low" = "barato";
 "bargain.scale.high" = "caro";
+"ww.window.ok" = "OK";
+"ww.window.again" = "Abrir mesmo assim";
+"ww.window.google" = "O Google bloqueia muitas vezes a sessão em janelas de apps. Se falhar, entra no %@ com e-mail e palavra-passe.";
+"ww.window.sent.title" = "Enviaste no %@?";
+"ww.window.sent.yes" = "Sim, enviado";
+"ww.window.sent.no" = "Ainda não";
+"ww.window.sent.back" = "Voltar ao formulário";
+"ww277.publish.fields" = "Todos os dados";
+"ww277.publish.handOver.note.text" = "O Etikami põe as fotos em Fotos, copia a descrição e abre %1$@. O título é sugerido pelo %1$@. Lá, escolhe as fotos, cola o texto e envia.";

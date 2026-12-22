@@ -278,6 +278,42 @@ enum Video12Offer {
         return BoerseDrafts.applying(proposal, draft: item.draft(on: id), boerse: boerse)
     }
 
+    /// Titel für das Formular im Fenster. Anders als die Kleinanzeigen-App setzt die Webseite ihn nicht selbst: Darum kommt er
+    /// auch dort mit, wo `steps` keine Titel-Zeile hat (N1: Bis 22.12.2026 blieb er bei Kleinanzeigen leer).
+    static func windowTitle(for item: ClosetItem, boerse id: Boerse.ID, showPrice: Bool) -> String {
+        if let own = item.draft(on: id)?.overrides[BoerseField.title.rawValue], !own.isEmpty { return own }
+        let facts = BoerseDrafts.facts(for: item, boerse: Boerse.find(id), setup: BoerseSetup.load(),
+                                       preferences: BoersePreferences.load(for: id), showPrice: showPrice,
+                                       confirmed: item.confirmedFacts)
+        return facts?.title ?? Selling.safeTitle(of: item)
+    }
+
+    /// Alles, was das Fenster der Börse in das Formular einträgt.
+    static func windowPayload(for item: ClosetItem, boerse id: Boerse.ID, showPrice: Bool, photos: [Data]) -> MarketWindow.Payload {
+        MarketWindow.payload(steps: steps(for: item, boerse: id, showPrice: showPrice), photos: photos, boerse: id,
+                             title: windowTitle(for: item, boerse: id, showPrice: showPrice))
+    }
+
+    /// N2: nach dem Fenster festhalten, was der Nutzer sagt: abgeschickt = „online“, noch nicht = „übergeben“ (mit den
+    /// Werten, wie bei `handOver`). Zählt für die Tagesgrenze und gegen doppelte Anzeigen (`BoerseSafety`).
+    static func finishWindow(_ item: ClosetItem, boerse id: Boerse.ID, sent: Bool, steps: [BoerseStep], now: Date,
+                             defaults: UserDefaults = .standard) {
+        var values = BoerseChanges.snapshot(steps)
+        values[BoerseChanges.photosKey] = item.photoFingerprint
+        item.recordHandedOver(id, now: now, values: values)
+        if item.listingReadyAt == nil { item.listingReadyAt = now }
+        if sent {
+            item.listedBoersenRaw = BoerseListed.setting(item.listedBoersenRaw, id, listed: true)
+            item.recordListed(id, listed: true, now: now)
+        }
+        BoerseSafety.record(id, itemID: item.id, now: now, defaults: defaults)
+    }
+
+    /// Hinweis vor der Übergabe an die App: Wo die Börse den Titel selbst setzt, ist nur die Beschreibung kopiert.
+    static func handOverNoteKey(_ steps: [BoerseStep]) -> String {
+        steps.contains { $0.field == .title } ? "ww277.publish.handOver.note" : "ww277.publish.handOver.note.text"
+    }
+
     /// Text für die Zwischenablage bei der Übergabe: Titel (wo Wiederwert ihn schreibt) und Beschreibung.
     static func clipboardText(_ steps: [BoerseStep]) -> String {
         [BoerseField.title, .description].compactMap { field in steps.first { $0.field == field }?.value }
@@ -309,14 +345,14 @@ enum Video12Offer {
     /// Texte des Ablaufs (für Tests: alle in DE und EN vorhanden).
     static let keys: [String] = [
         "ww277.offer.title", "ww277.offer.lead", "ww277.offer.on", "ww277.offer.off", "ww277.offer.create",
-        "ww277.offer.createNext", "ww277.offer.created", "ww277.offer.list.title", "ww277.offer.list.lead",
-        "ww277.offer.fields", "ww277.offer.missing", "ww277.offer.correct", "ww277.offer.online", "ww277.offer.publish",
+        "ww277.offer.createNext", "ww277.offer.created", "ww277.offer.list.title",
+        "ww277.offer.missing", "ww277.offer.correct", "ww277.offer.online", "ww277.offer.publish",
         "ww277.offer.publish.note", "ww277.offer.open", "ww277.offer.state.prepared", "ww277.offer.state.handedOver",
         "ww277.offer.state.listed", "ww277.offer.state.sold", "ww277.offer.state.removed", "ww277.publish.title",
-        "ww277.publish.progress", "ww277.publish.handOver", "ww277.publish.handOver.note", "ww277.publish.opened.app",
+        "ww277.publish.handOver", "ww277.publish.handOver.note", "ww277.publish.handOver.note.text", "ww277.publish.opened.app",
         "ww277.publish.opened.web", "ww277.publish.opened.failed", "ww277.publish.ebay", "ww277.publish.next",
         "ww277.publish.finish", "ww277.publish.done", "ww277.offer.check.count", "ww277.offer.check.scope",
         "ww277.offer.check.open", "ww277.offer.check.ready", "ww277.offer.check.a11y", "ww277.publish.stage",
-        "ww277.publish.stage.a11y", "ww277.publish.row.done", "ww277.publish.row.now", "ww277.publish.row.later",
+        "ww277.publish.stage.a11y",
     ]
 }

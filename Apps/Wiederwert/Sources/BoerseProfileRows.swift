@@ -60,9 +60,9 @@ enum BoerseProfileRows {
         return ebayFirst ? rows.filter { $0.boerse == .ebay } + rows.filter { $0.boerse != .ebay } : rows
     }
 
-    static func rows(defaults: UserDefaults = .standard, ebay: EbayConnect.State) -> [BoerseProfileRow] {
-        // WW-0249 (A2): Ohne Verbinden (`BoerseSafety.connectingAvailable`) wirken die Schalter nicht, darum kein „Aus“.
-        let switches = BoerseSafety.connectingAvailable
+    static func rows(defaults: UserDefaults = .standard, ebay: EbayConnect.State,
+                     switches: Bool = BoerseSafety.windowAvailable) -> [BoerseProfileRow] {
+        // WW-0249 (A2): Ohne Fenster der Börse (`BoerseSafety.windowAvailable`) wirken die Schalter nicht, darum kein „Aus“.
         return rows(chosen: BoerseSetup.load(defaults: defaults).chosen, ebay: ebay,
                     allOff: switches && BoerseSafety.isAllOff(defaults: defaults),
                     isEnabled: { !switches || BoerseSafety.isEnabled($0, defaults: defaults) },

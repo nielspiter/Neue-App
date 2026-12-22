@@ -24,14 +24,22 @@ enum BoerseDrafts {
         return setup
     }
 
+    /// Angaben der Sache mit den festen Angaben der Börse (auch der Titel, den Kleinanzeigen in seiner App selbst setzt).
+    static func facts(for item: ClosetItem, boerse: Boerse, setup base: BoerseSetup, preferences: BoerseDefaults,
+                      showPrice: Bool, confirmed: Set<String>, newSurface: Bool = NewSurface.isOn,
+                      newFlow: Bool = NewFlow.isOn) -> BoerseItemFacts? {
+        BoerseAssistant.facts(for: item, boerse: boerse, setup: setup(base, with: preferences),
+                              showPrice: showPrice, confirmed: confirmed, shipping: preferences.shipping,
+                              newSurface: newSurface, carrier: preferences.carrier,
+                              signature: preferences.signature, newFlow: newFlow)
+    }
+
     /// Vorschlag für diese Börse aus den Angaben der Sache und den festen Angaben der Börse.
     static func proposal(for item: ClosetItem, boerse: Boerse, setup base: BoerseSetup, preferences: BoerseDefaults,
                          showPrice: Bool, confirmed: Set<String>, newSurface: Bool = NewSurface.isOn,
                          newFlow: Bool = NewFlow.isOn) -> [BoerseStep] {
-        guard let facts = BoerseAssistant.facts(for: item, boerse: boerse, setup: setup(base, with: preferences),
-                                                showPrice: showPrice, confirmed: confirmed, shipping: preferences.shipping,
-                                                newSurface: newSurface, carrier: preferences.carrier,
-                                                signature: preferences.signature, newFlow: newFlow) else { return [] }
+        guard let facts = Self.facts(for: item, boerse: boerse, setup: base, preferences: preferences, showPrice: showPrice,
+                                confirmed: confirmed, newSurface: newSurface, newFlow: newFlow) else { return [] }
         return BoerseAssistant.steps(for: boerse, facts: facts)
     }
 

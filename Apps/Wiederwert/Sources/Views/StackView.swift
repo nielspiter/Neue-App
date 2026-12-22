@@ -298,6 +298,11 @@ struct StackView: View {
                 if TaskShots.opensPlan { openedPlan = target } else { opened = target }
             }
             .task {
+                // Nur für Belegbilder (`-shotOffers …`): Inserate je Börse gleich öffnen.
+                if TaskShots.offers != nil {
+                    try? await Task.sleep(for: .seconds(1))
+                    showOffers = true
+                }
                 // WW-0247: einmal beim Laden Altdaten reparieren (vorbereitet ohne Anzeige je Börse); nichts wird gelöscht.
                 if items.reduce(0, { $0 + $1.repairMissingDrafts() }) > 0 { try? context.save() }
             }

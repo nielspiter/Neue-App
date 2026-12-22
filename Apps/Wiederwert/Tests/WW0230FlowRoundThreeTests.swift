@@ -16,7 +16,7 @@ final class WW0230FlowRoundThreeTests: XCTestCase {
         let thing = try item()
         thing.setDraft(BoerseDraft(), on: .vinted, now: now)
         thing.recordHandedOver(.vinted, now: now, values: ["title": "Pullover"])
-        let vinted = try XCTUnwrap(ListingPlatform(rawValue: "vinted"))
+        let vinted = try XCTUnwrap(Boerse.ID(rawValue: "vinted"))
         thing.removedPlatformsRaw = SoldElsewhere.toggled(thing.removedPlatformsRaw, vinted)
         thing.recordRemoved(.vinted, now: now)
         XCTAssertEqual(thing.stand(on: .vinted).kind, .removed)

@@ -1500,7 +1500,7 @@
 "ww277.archive.resultHandover" = "Résultat : « Transmettre l'annonce » et étapes individuelles";
 "ww277.archive.resultHandover.note" = "Sur la page juste après la photo : le bouton « Transmettre l'annonce » en bas, « Ton annonce » avec « Modifier » et « Copier » par champ et la carte « Publier sur les plateformes ». Par défaut, elle affiche les plateformes avec des coches et « Créer l'offre ».";
 "ww277.offer.title" = "Où l'offre doit-elle apparaître ?";
-"ww277.offer.lead" = "Coche les plateformes. Chacune reçoit une annonce remplie avec les champs de cette plateforme. Tu peux choisir parmi les plateformes de ton profil.";
+"ww277.offer.lead" = "Une annonce prête par plateforme.";
 "ww277.offer.on" = "cochée";
 "ww277.offer.off" = "non cochée";
 "ww277.offer.create" = "Créer l'offre";
@@ -1508,13 +1508,11 @@
 "ww277.offer.created" = "Annonces créées : %d";
 "ww277.offer.empty" = "Pas encore d'annonce. Photographie un objet et touche « Créer l'offre ».";
 "ww277.offer.list.title" = "Tes annonces par plateforme";
-"ww277.offer.list.lead" = "Les annonces cochées sont publiées. « Corriger » modifie des détails isolés d'une annonce.";
-"ww277.offer.fields" = "Rempli : %@";
 "ww277.offer.missing" = "Encore manquant : %@";
 "ww277.offer.correct" = "Corriger";
 "ww277.offer.online" = "En ligne sur %@";
 "ww277.offer.publish" = "Publier (%d)";
-"ww277.offer.publish.note" = "Publier signifie : Etikami transmet chaque annonce à l'app ou au site de la plateforme, et tu l'envoies là-bas. Etikami ne se connecte jamais avec ton mot de passe et ne publie jamais rien de lui-même.";
+"ww277.offer.publish.note" = "Etikami prépare, c'est toi qui envoies là-bas. Etikami ne se connecte jamais avec ton mot de passe.";
 "ww277.offer.open" = "Vérifier et publier les annonces";
 "ww277.offer.state.prepared" = "prête à publier";
 "ww277.offer.state.handedOver" = "transmise, à envoyer sur la plateforme";
@@ -1522,9 +1520,8 @@
 "ww277.offer.state.sold" = "vendue";
 "ww277.offer.state.removed" = "supprimée là-bas";
 "ww277.publish.title" = "Publier";
-"ww277.publish.progress" = "Offre %d sur %d";
-"ww277.publish.handOver" = "Transmettre à %@";
-"ww277.publish.handOver.note" = "Est transmise à l'app %@, ou à son site web si l'app est absente. Les photos sont alors dans ton app Photos, le titre et la description sont copiés. Là-bas, choisis les photos, colle le texte, touche les choix comme indiqué ici et envoie.";
+"ww277.publish.handOver" = "Avec l'app %@";
+"ww277.publish.handOver.note" = "Etikami met les photos dans Photos, copie le titre et la description et ouvre %@. Là-bas, choisis les photos, colle le texte et envoie.";
 "ww277.publish.opened.app" = "%@ est ouvert. Envoie l'annonce là-bas. Ensuite, dans l'objet, sous « Tes annonces par plateforme », touche « En ligne sur … ».";
 "ww277.publish.opened.web" = "L'app %@ est absente, le site web est ouvert. Envoie l'annonce là-bas.";
 "ww277.publish.opened.failed" = "Impossible d'ouvrir %@. Réessaie, s'il te plaît.";
@@ -1541,10 +1538,10 @@
 "ww277.archive.bargainTab" = "Onglet « Vérifier une offre »";
 "ww277.archive.bargainTab.note" = "L'onglet « Vérifier une offre » dans la barre du bas.";
 /* WW-0083: Fenster der Börse in der App */
-"ww.window.open" = "Publier sur %@ dans la fenêtre de l'app (test)";
-"ww.window.note" = "Tu te connectes toi-même à %@ dans la fenêtre ; Etikami ne voit jamais ton mot de passe. Ensuite Etikami remplit le titre, la description, le prix et les photos. Tu choisis la catégorie et les champs à choix là-bas et tu envoies toi-même.";
-"ww.window.hint" = "Connecte-toi à %@ (si nécessaire), laisse la page « Déposer une annonce » ouverte, puis touche :";
-"ww.window.fill" = "Remplir le formulaire";
+"ww.window.open" = "Publier sur %@ (test)";
+"ww.window.note" = "Tu te connectes toi-même à %@. Etikami remplit les champs qu'il reconnaît. C'est toi qui envoies.";
+"ww.window.hint" = "Connecte-toi à %@ et ouvre « Déposer une annonce ». Etikami remplit alors tout seul.";
+"ww.window.fill" = "Remplir à nouveau";
 "ww.window.filled" = "Rempli : %@. Choisis le reste dans le formulaire et envoie toi-même.";
 "ww.window.none" = "Aucun champ adapté trouvé sur cette page de %@. Connecte-toi et ouvre « Déposer une annonce », puis touche à nouveau.";
 "ww.window.reload" = "Recharger la page";
@@ -1552,7 +1549,7 @@
 "ww.window.field.description" = "Description";
 "ww.window.field.price" = "Prix";
 "ww.window.field.photos" = "Photos";
-"ww.window.login" = "Connectez-vous d’abord ici à %@. Dès que le formulaire est ouvert, Etikami remplit tout.";
+"ww.window.login" = "Connecte-toi d'abord ici à %@. Dès que le formulaire est ouvert, Etikami remplit les champs qu'il reconnaît.";
 "ww.window.missing" = "Encore à remplir : %@.";
 "ww.window.field.condition" = "État";
 "ww.window.field.priceKind" = "Type de prix";
@@ -1564,9 +1561,6 @@
 "ww277.offer.check.a11y" = "Annonces : %1$d, dont prêtes : %2$d";
 "ww277.publish.stage" = "Plateforme %1$d sur %2$d";
 "ww277.publish.stage.a11y" = "Plateforme %1$d sur %2$d : %3$@";
-"ww277.publish.row.done" = "transmise";
-"ww277.publish.row.now" = "maintenant";
-"ww277.publish.row.later" = "à venir";
 "result.tag.range" = "Estimation : %1$@–%2$@";
 "result.tag.suggested" = "Suggestion";
 "result.tag.a11y" = "Prix %1$@, estimation %2$@ à %3$@";
@@ -1575,3 +1569,12 @@
 "stack.receipt.title" = "vendu cette semaine";
 "bargain.scale.low" = "bas";
 "bargain.scale.high" = "élevé";
+"ww.window.ok" = "OK";
+"ww.window.again" = "Ouvrir quand même";
+"ww.window.google" = "Google bloque souvent la connexion dans les fenêtres d'app. Si elle échoue, connecte-toi à %@ avec e-mail et mot de passe.";
+"ww.window.sent.title" = "L'as-tu envoyée sur %@ ?";
+"ww.window.sent.yes" = "Oui, envoyée";
+"ww.window.sent.no" = "Pas encore";
+"ww.window.sent.back" = "Retour au formulaire";
+"ww277.publish.fields" = "Toutes les données";
+"ww277.publish.handOver.note.text" = "Etikami met les photos dans Photos, copie la description et ouvre %1$@. %1$@ propose le titre. Là-bas, choisis les photos, colle le texte et envoie.";

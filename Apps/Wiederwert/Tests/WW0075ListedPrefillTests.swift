@@ -41,7 +41,7 @@ final class WW0075ListedPrefillTests: XCTestCase {
     }
 
     func testUmschaltenBehaeltEingestellteAltePlattform() {
-        let listed: [ListingPlatform] = [.vinted, .kleinanzeigen]
+        let listed: [Boerse.ID] = [.vinted, .kleinanzeigen]
         // Verkauft zuerst auf Vinted gewählt, dann auf eBay umgestellt: Vinted ist eingestellt, kommt zurück.
         XCTAssertEqual(SoldElsewhere.switched(online: [.kleinanzeigen], from: .vinted, to: .ebay, listed: listed),
                        [.vinted, .kleinanzeigen])

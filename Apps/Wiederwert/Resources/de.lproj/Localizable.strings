@@ -1414,7 +1414,7 @@
 "sold.soldOn.other" = "Andere Börse / nicht angeben";
 "sold.soldOn.other.note" = "Der Erlös zählt dann unter „Börse nicht angegeben“.";
 "sold.reason.empty" = "Trag ein, was du bekommen hast. Verschenkt? Dann 0.";
-"sold.reason.notNumber" = "Das ist kein Betrag. Bitte nur Ziffern, Cent nach einem Komma.";
+"sold.reason.notNumber" = "Das ist kein eindeutiger Betrag. Bitte so: 1299,50";
 "sold.reason.tooLarge" = "Der Betrag ist zu groß. Bitte unter 100.000 bleiben.";
 "plan.header.given" = "Verschenkt";
 "done.body.given" = "Verschenkt und verschickt.";
@@ -1500,7 +1500,7 @@
 "ww277.archive.resultHandover" = "Ergebnis: „Inserat weitergeben“ und Einzelschritte";
 "ww277.archive.resultHandover.note" = "Auf der Seite direkt nach dem Foto: der Knopf „Inserat weitergeben“ unten, „Dein Inserat“ mit „Ändern“ und „Kopieren“ je Feld und die Karte „Bei den Börsen einstellen“. Ab Werk stehen dort die Börsen mit Häkchen und „Angebot erstellen“.";
 "ww277.offer.title" = "Wo soll das Angebot erscheinen?";
-"ww277.offer.lead" = "Hake die Börsen an. Für jede entsteht ein fertig ausgefülltes Inserat mit den Feldern dieser Börse. Zur Wahl stehen die Börsen aus deinem Profil.";
+"ww277.offer.lead" = "Je Börse entsteht ein fertiges Inserat.";
 "ww277.offer.on" = "angehakt";
 "ww277.offer.off" = "nicht angehakt";
 "ww277.offer.create" = "Angebot erstellen";
@@ -1508,13 +1508,11 @@
 "ww277.offer.created" = "Inserate angelegt: %d";
 "ww277.offer.empty" = "Noch keine Inserate. Fotografiere ein Teil und tippe auf „Angebot erstellen“.";
 "ww277.offer.list.title" = "Deine Inserate je Börse";
-"ww277.offer.list.lead" = "Mit Häkchen wird veröffentlicht. „Korrigieren“ ändert einzelne Angaben eines Inserats.";
-"ww277.offer.fields" = "Ausgefüllt: %@";
 "ww277.offer.missing" = "Fehlt noch: %@";
 "ww277.offer.correct" = "Korrigieren";
 "ww277.offer.online" = "Ist bei %@ online";
 "ww277.offer.publish" = "Veröffentlichen (%d)";
-"ww277.offer.publish.note" = "Veröffentlichen heißt: Etikami übergibt jedes Inserat an die App oder Webseite der Börse, abschicken tust du es dort. Etikami meldet sich nie mit deinem Passwort an und stellt nichts von selbst ein.";
+"ww277.offer.publish.note" = "Etikami bereitet vor, abschicken tust du es dort. Etikami meldet sich nie mit deinem Passwort an.";
 "ww277.offer.open" = "Inserate prüfen und veröffentlichen";
 "ww277.offer.state.prepared" = "bereit zum Veröffentlichen";
 "ww277.offer.state.handedOver" = "übergeben, bei der Börse abschicken";
@@ -1522,9 +1520,8 @@
 "ww277.offer.state.sold" = "verkauft";
 "ww277.offer.state.removed" = "dort gelöscht";
 "ww277.publish.title" = "Veröffentlichen";
-"ww277.publish.progress" = "Angebot %d von %d";
-"ww277.publish.handOver" = "An %@ übergeben";
-"ww277.publish.handOver.note" = "Wird an die App von %@ übergeben, fehlt sie, an die Webseite. Die Fotos liegen dann in deinen Fotos, Titel und Beschreibung sind kopiert. Dort Fotos wählen, Text einfügen, die Auswahlfelder wie hier antippen und abschicken.";
+"ww277.publish.handOver" = "Mit der App von %@";
+"ww277.publish.handOver.note" = "Etikami legt die Fotos in deine Fotos, kopiert Titel und Beschreibung und öffnet %@. Dort Fotos wählen, Text einfügen und abschicken.";
 "ww277.publish.opened.app" = "%@ ist offen. Dort abschicken. Danach im Teil unter „Deine Inserate je Börse“ auf „Ist bei … online“ tippen.";
 "ww277.publish.opened.web" = "Die App von %@ fehlt, die Webseite ist offen. Dort abschicken.";
 "ww277.publish.opened.failed" = "%@ ließ sich nicht öffnen. Versuch es noch einmal.";
@@ -1541,10 +1538,10 @@
 "ww277.archive.bargainTab" = "Reiter „Angebot prüfen“";
 "ww277.archive.bargainTab.note" = "Der Reiter „Angebot prüfen“ in der Leiste unten.";
 /* WW-0083: Fenster der Börse in der App */
-"ww.window.open" = "Im App-Fenster bei %@ einstellen (Test)";
-"ww.window.note" = "Du meldest dich im Fenster selbst bei %@ an; Etikami sieht dein Passwort nicht. Dann trägt Etikami Titel, Beschreibung, Preis und Fotos ein. Kategorie und Auswahlfelder wählst du dort, abschicken tust du selbst.";
-"ww.window.hint" = "Bei %@ anmelden (falls nötig), die Seite „Anzeige aufgeben“ offen lassen, dann tippen:";
-"ww.window.fill" = "Formular ausfüllen";
+"ww.window.open" = "Bei %@ einstellen (Test)";
+"ww.window.note" = "Du meldest dich selbst bei %@ an. Etikami füllt die Felder aus, die es erkennt. Abschicken tust du.";
+"ww.window.hint" = "Melde dich bei %@ an und öffne „Anzeige aufgeben“. Etikami füllt dann von selbst aus.";
+"ww.window.fill" = "Noch einmal ausfüllen";
 "ww.window.filled" = "Eingetragen: %@. Den Rest im Formular wählen und selbst abschicken.";
 "ww.window.none" = "Auf dieser Seite von %@ wurde kein passendes Feld gefunden. Erst anmelden und „Anzeige aufgeben“ öffnen, dann noch einmal tippen.";
 "ww.window.reload" = "Seite neu laden";
@@ -1552,7 +1549,7 @@
 "ww.window.field.description" = "Beschreibung";
 "ww.window.field.price" = "Preis";
 "ww.window.field.photos" = "Fotos";
-"ww.window.login" = "Bitte zuerst hier bei %@ anmelden. Sobald das Formular offen ist, trägt Etikami alles ein.";
+"ww.window.login" = "Bitte zuerst hier bei %@ anmelden. Sobald das Formular offen ist, füllt Etikami die Felder aus, die es erkennt.";
 "ww.window.missing" = "Noch offen: %@.";
 "ww.window.field.condition" = "Zustand";
 "ww.window.field.priceKind" = "Preisart";
@@ -1564,9 +1561,6 @@
 "ww277.offer.check.a11y" = "Inserate: %1$d, davon fertig: %2$d";
 "ww277.publish.stage" = "Börse %1$d von %2$d";
 "ww277.publish.stage.a11y" = "Börse %1$d von %2$d: %3$@";
-"ww277.publish.row.done" = "übergeben";
-"ww277.publish.row.now" = "jetzt dran";
-"ww277.publish.row.later" = "kommt noch";
 "result.tag.range" = "Schätzung: %1$@–%2$@";
 "result.tag.suggested" = "Vorschlag";
 "result.tag.a11y" = "Preis %1$@, Schätzung %2$@ bis %3$@";
@@ -1575,3 +1569,12 @@
 "stack.receipt.title" = "diese Woche verkauft";
 "bargain.scale.low" = "günstig";
 "bargain.scale.high" = "teuer";
+"ww.window.ok" = "OK";
+"ww.window.again" = "Trotzdem öffnen";
+"ww.window.google" = "Google sperrt die Anmeldung in App-Fenstern oft. Klappt sie nicht, melde dich bei %@ mit E-Mail und Passwort an.";
+"ww.window.sent.title" = "Hast du es bei %@ abgeschickt?";
+"ww.window.sent.yes" = "Ja, abgeschickt";
+"ww.window.sent.no" = "Noch nicht";
+"ww.window.sent.back" = "Zurück zum Formular";
+"ww277.publish.fields" = "Alle Angaben";
+"ww277.publish.handOver.note.text" = "Etikami legt die Fotos in deine Fotos, kopiert die Beschreibung und öffnet %1$@. Den Titel schlägt %1$@ selbst vor. Dort Fotos wählen, Text einfügen und abschicken.";

@@ -49,9 +49,11 @@ final class WW0249TextsTests: XCTestCase {
         XCTAssertFalse(T("earn2.fastest.oneDay").contains("1"))
     }
 
-    /// A1: Ohne Verbinden (WW-0083 fehlt) zeigt das Profil „Verbinden mit Börsen“ nicht; die Seite ist nur dort erreichbar.
+    /// A1: Ohne Fenster der Börse zeigt das Profil „Verbinden mit Börsen“ nicht. Seit N2 (22.12.2026) gelten die Regeln für das
+    /// Fenster in den Test-Fassungen: Dann steht die Seite im Profil, und das Fenster fragt vorher nach der Zustimmung.
     func testOhneVerbindenKeineZeile() throws {
-        XCTAssertFalse(BoerseSafety.connectingAvailable, "das Fenster in der App gibt es noch nicht")
+        XCTAssertFalse(BoerseSafety.connectingAvailable, "eBay direkt gibt es noch nicht")
+        XCTAssertEqual(BoerseSafety.windowAvailable, MarketWindow.available)
         let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let sources = app.appendingPathComponent("Sources")
         guard let files = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil) else {
@@ -61,8 +63,8 @@ final class WW0249TextsTests: XCTestCase {
         for case let url as URL in files where url.pathExtension == "swift" {
             let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
             if text.contains("BoerseSafetyView()") { sites.append(url.lastPathComponent) }
-            if text.contains("BoerseConsentSheet("), url.lastPathComponent != "BoerseSafetyView.swift" {
-                XCTFail("Zustimmungsblatt außerhalb der Seite: \(url.lastPathComponent)")
+            if text.contains("BoerseConsentSheet("), !["BoerseSafetyView.swift", "Video12OfferViews.swift"].contains(url.lastPathComponent) {
+                XCTFail("Zustimmungsblatt außerhalb der Seite und des Fensters: \(url.lastPathComponent)")
             }
             for key in ["\"safety.lead\"", "\"safety.point.login\"", "\"safety.title\""]
             where text.contains("T(" + key) && url.lastPathComponent != "BoerseSafetyView.swift" && url.lastPathComponent != "OtherViews.swift" {
@@ -71,7 +73,7 @@ final class WW0249TextsTests: XCTestCase {
         }
         XCTAssertEqual(sites, ["OtherViews.swift"], "die Seite wird nur an einer Stelle geöffnet")
         let profile = try String(contentsOf: sources.appendingPathComponent("Views/OtherViews.swift"), encoding: .utf8)
-        let guarded = try XCTUnwrap(profile.range(of: "if BoerseSafety.connectingAvailable {"))
+        let guarded = try XCTUnwrap(profile.range(of: "if BoerseSafety.windowAvailable {"))
         let link = try XCTUnwrap(profile.range(of: "BoerseSafetyView()"))
         XCTAssertLessThan(guarded.lowerBound, link.lowerBound)
         XCTAssertLessThan(profile.distance(from: guarded.lowerBound, to: link.lowerBound), 200, "Zeile steht hinter der Bedingung")
@@ -86,10 +88,12 @@ final class WW0249TextsTests: XCTestCase {
         setup.chosen = [.vinted, .kleinanzeigen]
         setup.save(defaults: defaults)
         defaults.set(true, forKey: BoerseSafety.allOffKey)
-        let rows = BoerseProfileRows.rows(defaults: defaults, ebay: .notAvailable)
+        let rows = BoerseProfileRows.rows(defaults: defaults, ebay: .notAvailable, switches: false)
         XCTAssertEqual(rows.count, 2)
         XCTAssertFalse(rows.contains { $0.connection == .off }, "kein Zustand ohne Wirkung")
         XCTAssertTrue(BoerseSafety.isAllOff(defaults: defaults), "gespeicherter Wert bleibt")
+        let withWindow = BoerseProfileRows.rows(defaults: defaults, ebay: .notAvailable, switches: true)
+        XCTAssertTrue(withWindow.allSatisfy { $0.connection == .off }, "mit dem Fenster wirkt der Notschalter")
     }
 
     /// A8: „Neuer Ablauf“ schaltet „Anzeige je Börse“ mit ein.

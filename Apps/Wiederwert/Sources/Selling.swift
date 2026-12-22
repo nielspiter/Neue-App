@@ -487,9 +487,8 @@ extension Selling {
     }
 
     /// Eingetippter Preis („24,50“, „24 €“) als Zahl; `nil`, wenn leer oder nicht größer null.
-    static func parsePrice(_ text: String) -> Double? {
-        let cleaned = text.replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." }
-        guard let value = Double(cleaned), value > 0 else { return nil }
+    static func parsePrice(_ text: String, locale: Locale = .current) -> Double? {
+        guard let value = Amount.parse(text, locale: locale), value > 0 else { return nil }
         return value
     }
 

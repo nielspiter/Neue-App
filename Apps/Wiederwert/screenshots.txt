@@ -176,3 +176,15 @@ privat-beleg-5-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profi
 privat-beleg-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -showPaywall YES
 privat-beleg-7-dunkel-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -AppleInterfaceStyle Dark
 privat-beleg-8-groesste-schrift-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Nachprüfung 22.12.2026: Inserate je Börse, „Veröffentlichen“ und das Fenster der Börse (nachgebautes Formular).
+privat-w70a-inserate -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers list
+privat-w70b-inserate-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers list -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w71a-veroeffentlichen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish
+privat-w71b-veroeffentlichen-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w71c-veroeffentlichen-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish -AppleInterfaceStyle Dark
+privat-w72a-fenster -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers window
+privat-w72b-fenster-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers window -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w71d-veroeffentlichen-englisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish -AppleLanguages (en) -AppleLocale en_US
+privat-w72c-fenster-englisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers window -AppleLanguages (en) -AppleLocale en_US
+privat-w71e-veroeffentlichen-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w72d-fenster-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers window -AppleLanguages (pl) -AppleLocale pl_PL

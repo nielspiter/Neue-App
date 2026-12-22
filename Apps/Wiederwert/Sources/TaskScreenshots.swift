@@ -169,10 +169,40 @@ enum TaskShots {
         try? context.save()
     }
 
+    /// `-shotOffers list | publish | window` (mit `-seedDemo YES`, neue Oberfläche): Inserate je Börse für zwei Teile, das
+    /// Blatt „Veröffentlichen“ oder das Fenster der Börse mit einem nachgebauten Formular.
+    nonisolated static var offers: String? {
+        let defaults = UserDefaults.standard
+        return defaults.bool(forKey: "seedDemo") ? defaults.string(forKey: "shotOffers") : nil
+    }
+
+    private static func createOffersIfRequested(context: ModelContext) {
+        guard offers != nil else { return }
+        UserDefaults.standard.set(true, forKey: taskShotDirtyKey)
+        let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
+        for item in all.filter({ $0.stage < .listed && $0.analysis != nil }).prefix(2) {
+            if item.askingPrice <= 0 || !item.origin.isConfirmed {
+                PriceStep.apply(PriceDecision(askingPrice: TaskScene.ownPrice, origin: .own), to: item)
+            }
+            Video12Offer.create(on: item, boersen: [.kleinanzeigen, .vinted], now: .now)
+        }
+        try? context.save()
+    }
+
+    /// Nachgebautes Formular für das Belegbild (keine echte Seite einer Börse, die verlangt eine Anmeldung).
+    nonisolated static let sampleForm = """
+    <meta name=viewport content='width=device-width'><style>body{font:17px -apple-system;margin:20px}label{display:block;margin:14px 0 4px}\
+    input,textarea,select{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #ccc;border-radius:8px}</style>
+    <h2>Beispiel-Formular</h2><input type=file multiple accept='image/*'><label for=t>Titel</label><input id=t>
+    <label for=b>Beschreibung</label><textarea id=b rows=6></textarea><label for=p>Preis</label><input id=p value='0,00'>
+    <label for=k>Kategorie</label><select id=k><option>Bitte wählen</select>
+    """
+
     /// Nach dem Beispielbestand: den Zustand der Szene herstellen.
     static func apply(context: ModelContext) {
         guard !didApply else { return }
         didApply = true
+        createOffersIfRequested(context: context)
         spreadSalesIfRequested(context: context)
         guard let scene = Self.scene else { return }
         let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []

@@ -1414,7 +1414,7 @@
 "sold.soldOn.other" = "Inna platforma / nie podawaj";
 "sold.soldOn.other.note" = "Zarobki liczą się wtedy w „Platforma niepodana”.";
 "sold.reason.empty" = "Wpisz, ile dostałeś(aś). Oddane? Wtedy 0.";
-"sold.reason.notNumber" = "To nie jest kwota. Użyj tylko cyfr, z groszami po kropce.";
+"sold.reason.notNumber" = "To nie jest jednoznaczna kwota. Użyj cyfr, grosze po przecinku, np. 1299,50.";
 "sold.reason.tooLarge" = "Kwota jest zbyt duża. Zostań poniżej 100 000.";
 "plan.header.given" = "Oddane";
 "done.body.given" = "Oddane i wysłane.";
@@ -1500,7 +1500,7 @@
 "ww277.archive.resultHandover" = "Wynik: „Przekaż ogłoszenie” i pojedyncze kroki";
 "ww277.archive.resultHandover.note" = "Na stronie zaraz po zdjęciu: przycisk „Przekaż ogłoszenie” na dole, „Twoje ogłoszenie” z „Edytuj” i „Kopiuj” dla każdego pola oraz karta „Wystaw na platformach”. Domyślnie pokazuje platformy z haczykami i „Utwórz ofertę”.";
 "ww277.offer.title" = "Gdzie ma się pojawić oferta?";
-"ww277.offer.lead" = "Zaznacz platformy. Każda dostaje wypełnione ogłoszenie z polami tej platformy. Możesz wybierać spośród platform w swoim profilu.";
+"ww277.offer.lead" = "Dla każdej platformy gotowe ogłoszenie.";
 "ww277.offer.on" = "zaznaczone";
 "ww277.offer.off" = "niezaznaczone";
 "ww277.offer.create" = "Utwórz ofertę";
@@ -1508,13 +1508,11 @@
 "ww277.offer.created" = "Utworzone ogłoszenia: %d";
 "ww277.offer.empty" = "Jeszcze nie ma ogłoszeń. Sfotografuj przedmiot i dotknij „Utwórz ofertę”.";
 "ww277.offer.list.title" = "Twoje ogłoszenia według platform";
-"ww277.offer.list.lead" = "Zaznaczone ogłoszenia zostaną opublikowane. „Popraw” zmienia pojedyncze dane ogłoszenia.";
-"ww277.offer.fields" = "Wypełnione: %@";
 "ww277.offer.missing" = "Jeszcze brakuje: %@";
 "ww277.offer.correct" = "Popraw";
 "ww277.offer.online" = "Jest w sieci na %@";
 "ww277.offer.publish" = "Opublikuj (%d)";
-"ww277.offer.publish.note" = "Publikowanie oznacza: Etikami przekazuje każde ogłoszenie do aplikacji lub strony platformy, a ty wysyłasz je tam samodzielnie. Etikami nigdy nie loguje się twoim hasłem i nigdy niczego sam nie wystawia.";
+"ww277.offer.publish.note" = "Etikami przygotowuje, ty wysyłasz tam. Etikami nigdy nie loguje się twoim hasłem.";
 "ww277.offer.open" = "Sprawdź i opublikuj ogłoszenia";
 "ww277.offer.state.prepared" = "gotowe do publikacji";
 "ww277.offer.state.handedOver" = "przekazane, wyślij na platformie";
@@ -1522,9 +1520,8 @@
 "ww277.offer.state.sold" = "sprzedane";
 "ww277.offer.state.removed" = "usunięte tam";
 "ww277.publish.title" = "Opublikuj";
-"ww277.publish.progress" = "Oferta %d z %d";
-"ww277.publish.handOver" = "Przekaż do %@";
-"ww277.publish.handOver.note" = "Zostaje przekazane do aplikacji %@ lub jej strony, jeśli aplikacji brakuje. Zdjęcia są wtedy w twoich Zdjęciach, tytuł i opis są skopiowane. Tam wybierz zdjęcia, wklej tekst, dotknij opcji tak, jak pokazano tutaj, i wyślij.";
+"ww277.publish.handOver" = "Przez aplikację %@";
+"ww277.publish.handOver.note" = "Etikami zapisuje zdjęcia w Zdjęciach, kopiuje tytuł i opis i otwiera %@. Tam wybierz zdjęcia, wklej tekst i wyślij.";
 "ww277.publish.opened.app" = "%@ jest otwarte. Wyślij tam. Potem w przedmiocie, w „Twoje ogłoszenia według platform”, dotknij „Jest w sieci na …”.";
 "ww277.publish.opened.web" = "Aplikacji %@ brakuje, otwarto stronę. Wyślij tam.";
 "ww277.publish.opened.failed" = "Nie udało się otworzyć %@. Spróbuj ponownie.";
@@ -1541,10 +1538,10 @@
 "ww277.archive.bargainTab" = "Zakładka „Sprawdź ofertę”";
 "ww277.archive.bargainTab.note" = "Zakładka „Sprawdź ofertę” w dolnym pasku.";
 /* WW-0083: Fenster der Börse in der App */
-"ww.window.open" = "Wystaw na %@ w oknie aplikacji (test)";
-"ww.window.note" = "W oknie sam logujesz się do %@; Etikami nigdy nie widzi twojego hasła. Potem Etikami wpisuje tytuł, opis, cenę i zdjęcia. Kategorię i pola wyboru wybierasz tam i sam wysyłasz.";
-"ww.window.hint" = "Zaloguj się do %@ (jeśli trzeba), zostaw otwartą stronę „Dodaj ogłoszenie”, a potem dotknij:";
-"ww.window.fill" = "Wypełnij formularz";
+"ww.window.open" = "Wystaw na %@ (test)";
+"ww.window.note" = "Sam logujesz się do %@. Etikami wypełnia pola, które rozpozna. Wysyłasz ty.";
+"ww.window.hint" = "Zaloguj się do %@ i otwórz „Dodaj ogłoszenie”. Etikami wypełni je wtedy samo.";
+"ww.window.fill" = "Wypełnij ponownie";
 "ww.window.filled" = "Wpisano: %@. Resztę wybierz w formularzu i wyślij sam.";
 "ww.window.none" = "Na tej stronie %@ nie znaleziono pasującego pola. Najpierw się zaloguj i otwórz „Dodaj ogłoszenie”, potem dotknij ponownie.";
 "ww.window.reload" = "Odśwież stronę";
@@ -1552,7 +1549,7 @@
 "ww.window.field.description" = "Opis";
 "ww.window.field.price" = "Cena";
 "ww.window.field.photos" = "Zdjęcia";
-"ww.window.login" = "Najpierw zaloguj się tutaj w %@. Gdy formularz się otworzy, Etikami wypełni wszystko.";
+"ww.window.login" = "Najpierw zaloguj się tutaj do %@. Gdy formularz się otworzy, Etikami wypełni pola, które rozpozna.";
 "ww.window.missing" = "Jeszcze brakuje: %@.";
 "ww.window.field.condition" = "Stan";
 "ww.window.field.priceKind" = "Rodzaj ceny";
@@ -1564,9 +1561,6 @@
 "ww277.offer.check.a11y" = "Ogłoszenia: %1$d, gotowe: %2$d";
 "ww277.publish.stage" = "Platforma %1$d z %2$d";
 "ww277.publish.stage.a11y" = "Platforma %1$d z %2$d: %3$@";
-"ww277.publish.row.done" = "przekazane";
-"ww277.publish.row.now" = "teraz";
-"ww277.publish.row.later" = "później";
 "result.tag.range" = "Szacunek: %1$@–%2$@";
 "result.tag.suggested" = "Propozycja";
 "result.tag.a11y" = "Cena %1$@, szacunek od %2$@ do %3$@";
@@ -1575,3 +1569,12 @@
 "stack.receipt.title" = "sprzedane w tym tygodniu";
 "bargain.scale.low" = "tanio";
 "bargain.scale.high" = "drogo";
+"ww.window.ok" = "OK";
+"ww.window.again" = "Otwórz mimo to";
+"ww.window.google" = "Google często blokuje logowanie w oknach aplikacji. Jeśli się nie uda, zaloguj się do %@ e-mailem i hasłem.";
+"ww.window.sent.title" = "Czy wysłano na %@?";
+"ww.window.sent.yes" = "Tak, wysłano";
+"ww.window.sent.no" = "Jeszcze nie";
+"ww.window.sent.back" = "Wróć do formularza";
+"ww277.publish.fields" = "Wszystkie dane";
+"ww277.publish.handOver.note.text" = "Etikami zapisuje zdjęcia w Zdjęciach, kopiuje opis i otwiera %1$@. Tytuł proponuje samo %1$@. Tam wybierz zdjęcia, wklej tekst i wyślij.";

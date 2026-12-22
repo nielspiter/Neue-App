@@ -9,10 +9,12 @@ import Foundation
 
 enum BoerseSafety {
     /// WW-0249 (Textrunde A1/A2, Koordination 10.12. 07:54): Gibt es überhaupt ein Verbinden, das diese Regeln betreffen?
-    /// Heute nein: Das Fenster in der App (WW-0083) ist noch nicht gebaut. Solange das so ist, zeigt das Profil die Seite
-    /// „Verbinden mit Börsen“ nicht und „Deine Börsen“ kein „Aus“ (kein Schalter ohne Wirkung). EINZIGE Stelle zum
-    /// Einschalten, wenn WW-0083 da ist. Gespeicherte Werte bleiben unberührt.
+    /// Direkt verbinden (eBay): heute nein. Ob die Regeln überhaupt etwas betreffen, sagt `windowAvailable`.
     static let connectingAvailable = false
+
+    /// Betreffen diese Regeln etwas in dieser Fassung? Ja, sobald es das Fenster der Börse gibt (WW-0083, heute nur in
+    /// Test-Fassungen) oder das direkte Verbinden. Dann zeigt das Profil „Verbinden mit Börsen“ mit den Schaltern.
+    static var windowAvailable: Bool { connectingAvailable || MarketWindow.available }
 
     /// Höchstens so viele Weitergaben je Börse und Kalendertag. Annahme zum Schutz vor Kontosperre, vor dem Start
     /// mit den Regeln der Börsen abgleichen (Recherche WW-0080).
@@ -54,12 +56,13 @@ enum BoerseSafety {
     // MARK: Prüfen
 
     /// Reihenfolge: Notschalter, Ausschalter, Zustimmung, doppelt, Tagesgrenze. `listed`: Häkchen „eingestellt“ am Teil (WW-0071).
-    static func check(_ id: Boerse.ID, itemID: UUID, listed: Bool, now: Date, calendar: Calendar = .current,
-                      defaults: UserDefaults = .standard) -> Decision {
+    /// `again`: Der Nutzer hat die Warnung vor einer doppelten Anzeige gelesen und will das Fenster trotzdem öffnen.
+    static func check(_ id: Boerse.ID, itemID: UUID, listed: Bool, now: Date, again: Bool = false,
+                      calendar: Calendar = .current, defaults: UserDefaults = .standard) -> Decision {
         if isAllOff(defaults: defaults) { return .allSwitchedOff }
         if !isEnabled(id, defaults: defaults) { return .switchedOff }
         if consentDate(id, defaults: defaults) == nil { return .needsConsent }
-        if listed || handedOverItems(id, defaults: defaults).contains(itemID) { return .alreadyListed }
+        if !again, listed || handedOverItems(id, defaults: defaults).contains(itemID) { return .alreadyListed }
         if count(id, on: now, calendar: calendar, defaults: defaults) >= dailyLimit { return .dailyLimitReached(limit: dailyLimit) }
         return .allowed
     }

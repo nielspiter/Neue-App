@@ -28,6 +28,8 @@ final class WW0083MarketWindowTests: XCTestCase {
         XCTAssertEqual(MarketWindow.priceDigits("28 €"), "28")
         XCTAssertEqual(MarketWindow.priceDigits("12,50 € VB"), "12,50")
         XCTAssertEqual(MarketWindow.priceDigits("zu verschenken"), "")
+        XCTAssertEqual(MarketWindow.priceDigits("1.299 €", locale: Locale(identifier: "de_DE")), "1299", "nicht 1,30")
+        XCTAssertEqual(MarketWindow.priceDigits("1.299,50", locale: Locale(identifier: "de_DE")), "1299,50")
     }
 
     func testScriptCarriesPayloadSafely() {

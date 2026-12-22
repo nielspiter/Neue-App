@@ -1414,7 +1414,7 @@
 "sold.soldOn.other" = "Other marketplace / don't say";
 "sold.soldOn.other.note" = "The earnings then count under “Marketplace not given”.";
 "sold.reason.empty" = "Enter what you received. Gave it away? Then 0.";
-"sold.reason.notNumber" = "That is not an amount. Please use digits only, with cents after a point.";
+"sold.reason.notNumber" = "That is not a clear amount. Please use this form: 1299.50";
 "sold.reason.tooLarge" = "The amount is too large. Please stay below 100,000.";
 "plan.header.given" = "Given away";
 "done.body.given" = "Given away and shipped.";
@@ -1500,7 +1500,7 @@
 "ww277.archive.resultHandover" = "Result: “Pass on listing” and single steps";
 "ww277.archive.resultHandover.note" = "On the page right after the photo: the “Pass on listing” button at the bottom, “Your listing” with “Edit” and “Copy” per field and the card “List on marketplaces”. By default it shows the marketplaces with ticks and “Create offer”.";
 "ww277.offer.title" = "Where should the offer appear?";
-"ww277.offer.lead" = "Tick the marketplaces. Each one gets a filled-in listing with that marketplace’s fields. You can choose from the marketplaces in your profile.";
+"ww277.offer.lead" = "Each marketplace gets a finished listing.";
 "ww277.offer.on" = "ticked";
 "ww277.offer.off" = "not ticked";
 "ww277.offer.create" = "Create offer";
@@ -1508,13 +1508,11 @@
 "ww277.offer.created" = "Listings created: %d";
 "ww277.offer.empty" = "No listings yet. Photograph an item and tap “Create offer”.";
 "ww277.offer.list.title" = "Your listings per marketplace";
-"ww277.offer.list.lead" = "Ticked listings get published. “Correct” changes single details of a listing.";
-"ww277.offer.fields" = "Filled in: %@";
 "ww277.offer.missing" = "Still missing: %@";
 "ww277.offer.correct" = "Correct";
 "ww277.offer.online" = "Is online at %@";
 "ww277.offer.publish" = "Publish (%d)";
-"ww277.offer.publish.note" = "Publishing means: Etikami hands each listing over to the marketplace app or website, and you send it off there. Etikami never signs in with your password and never lists anything by itself.";
+"ww277.offer.publish.note" = "Etikami prepares it, you send it off there. Etikami never signs in with your password.";
 "ww277.offer.open" = "Check and publish listings";
 "ww277.offer.state.prepared" = "ready to publish";
 "ww277.offer.state.handedOver" = "handed over, send it off at the marketplace";
@@ -1522,9 +1520,8 @@
 "ww277.offer.state.sold" = "sold";
 "ww277.offer.state.removed" = "deleted there";
 "ww277.publish.title" = "Publish";
-"ww277.publish.progress" = "Offer %d of %d";
-"ww277.publish.handOver" = "Hand over to %@";
-"ww277.publish.handOver.note" = "Gets handed over to the %@ app, or its website if the app is missing. The photos are then in your Photos, title and description are copied. There, pick the photos, paste the text, tap the choices as shown here and send it off.";
+"ww277.publish.handOver" = "With the %@ app";
+"ww277.publish.handOver.note" = "Etikami puts the photos in your Photos, copies title and description and opens %@. There, pick the photos, paste the text and send it off.";
 "ww277.publish.opened.app" = "%@ is open. Send it off there. Then, in the item under “Your listings per marketplace”, tap “Is online at …”.";
 "ww277.publish.opened.web" = "The %@ app is missing, the website is open. Send it off there.";
 "ww277.publish.opened.failed" = "%@ could not be opened. Please try again.";
@@ -1541,10 +1538,10 @@
 "ww277.archive.bargainTab" = "“Check offer” tab";
 "ww277.archive.bargainTab.note" = "The “Check offer” tab in the bar at the bottom.";
 /* WW-0083: Fenster der Börse in der App */
-"ww.window.open" = "List on %@ in the app window (test)";
-"ww.window.note" = "You sign in to %@ yourself in the window; Etikami never sees your password. Then Etikami fills in title, description, price and photos. You pick the category and choice fields there and send it yourself.";
-"ww.window.hint" = "Sign in to %@ (if needed), keep the “post an ad” page open, then tap:";
-"ww.window.fill" = "Fill in the form";
+"ww.window.open" = "List on %@ (test)";
+"ww.window.note" = "You sign in to %@ yourself. Etikami fills in the fields it recognises. You send it.";
+"ww.window.hint" = "Sign in to %@ and open “post an ad”. Etikami then fills it in by itself.";
+"ww.window.fill" = "Fill in again";
 "ww.window.filled" = "Filled in: %@. Pick the rest in the form and send it yourself.";
 "ww.window.none" = "No matching field was found on this %@ page. Sign in and open “post an ad” first, then tap again.";
 "ww.window.reload" = "Reload page";
@@ -1552,7 +1549,7 @@
 "ww.window.field.description" = "Description";
 "ww.window.field.price" = "Price";
 "ww.window.field.photos" = "Photos";
-"ww.window.login" = "Please sign in to %@ here first. Once the form is open, Etikami fills everything in.";
+"ww.window.login" = "Please sign in to %@ here first. Once the form is open, Etikami fills in the fields it recognises.";
 "ww.window.missing" = "Still open: %@.";
 "ww.window.field.condition" = "Condition";
 "ww.window.field.priceKind" = "Price type";
@@ -1564,9 +1561,6 @@
 "ww277.offer.check.a11y" = "Listings: %1$d, ready: %2$d";
 "ww277.publish.stage" = "Marketplace %1$d of %2$d";
 "ww277.publish.stage.a11y" = "Marketplace %1$d of %2$d: %3$@";
-"ww277.publish.row.done" = "handed over";
-"ww277.publish.row.now" = "up now";
-"ww277.publish.row.later" = "still to come";
 "result.tag.range" = "Estimate: %1$@–%2$@";
 "result.tag.suggested" = "Suggestion";
 "result.tag.a11y" = "Price %1$@, estimate %2$@ to %3$@";
@@ -1575,3 +1569,12 @@
 "stack.receipt.title" = "sold this week";
 "bargain.scale.low" = "low";
 "bargain.scale.high" = "high";
+"ww.window.ok" = "OK";
+"ww.window.again" = "Open anyway";
+"ww.window.google" = "Google often blocks signing in inside app windows. If it fails, sign in to %@ with e-mail and password.";
+"ww.window.sent.title" = "Did you send it off on %@?";
+"ww.window.sent.yes" = "Yes, sent";
+"ww.window.sent.no" = "Not yet";
+"ww.window.sent.back" = "Back to the form";
+"ww277.publish.fields" = "All details";
+"ww277.publish.handOver.note.text" = "Etikami puts the photos in your Photos, copies the description and opens %1$@. %1$@ suggests the title itself. There, pick the photos, paste the text and send it off.";

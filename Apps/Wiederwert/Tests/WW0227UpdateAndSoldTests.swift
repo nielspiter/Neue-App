@@ -17,12 +17,12 @@ final class WW0227UpdateAndSoldTests: XCTestCase {
         thing.setDraft(BoerseDraft(), on: .vinted, now: now)
         thing.recordHandedOver(.vinted, now: now, values: ["title": "Pullover"])
         XCTAssertEqual(SoldElsewhere.handedOverPlatforms(of: thing).map(\.rawValue), ["vinted"])
-        let soldOn = try XCTUnwrap(ListingPlatform.allCases.first { $0.rawValue == "ebay" })
+        let soldOn = try XCTUnwrap(Boerse.ID(rawValue: "ebay"))
         XCTAssertTrue(SoldElsewhere.prefill(of: thing, soldOn: soldOn, includeHandedOver: true).map(\.rawValue).contains("vinted"))
         XCTAssertFalse(SoldElsewhere.prefill(of: thing, soldOn: soldOn, includeHandedOver: false).map(\.rawValue).contains("vinted"),
                        "ohne neuen Ablauf wie bisher")
         // Verkaufs-Börse im Blatt umgestellt (vorher Vinted, jetzt eBay): Vinted war nur übergeben und muss wieder dazu.
-        let vinted = try XCTUnwrap(ListingPlatform(rawValue: "vinted"))
+        let vinted = try XCTUnwrap(Boerse.ID(rawValue: "vinted"))
         let switched = SoldElsewhere.switched(online: [], from: vinted, to: soldOn,
                                               listed: SoldElsewhere.listedPlatforms(of: thing) + SoldElsewhere.handedOverPlatforms(of: thing))
         XCTAssertEqual(switched, [vinted], "nur übergebene Börse geht beim Umschalten nicht verloren")

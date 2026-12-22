@@ -424,7 +424,7 @@ struct ProfileScreen: View {
                         }
                         // WW-0084: Sicherheitsrahmen für das Verbinden (Notschalter, Ausschalter, Zustimmung, Tagesgrenze).
                         // WW-0249 (A1): nur, wenn es ein Verbinden gibt; sonst versprächen die Texte ein Fenster, das fehlt.
-                        if BoerseSafety.connectingAvailable {
+                        if BoerseSafety.windowAvailable {
                             NavigationLink {
                                 BoerseSafetyView()
                             } label: {

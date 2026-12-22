@@ -1,0 +1,231 @@
+import XCTest
+import WebKit
+@testable import Wiederwert
+
+/// Nachprüfung 22.12.2026 (N1–N5): das Fenster der Börse mit den ECHTEN Daten der App (`Video12Offer.steps` und
+/// `MarketWindow.payload` über `Video12Offer.windowPayload`), nicht mit von Hand gebauten. Formulare nachgebaut, im Browser des
+/// iPhones (WebKit) und mit demselben Beobachter wie in der App. Die echten Seiten verlangen eine Anmeldung, also nicht geprüft.
+@MainActor
+final class MarketWindowRealDataTests: XCTestCase {
+    private var windows: [UIWindow] = []
+
+    override func tearDown() async throws {
+        windows.forEach { $0.isHidden = true }
+        windows = []
+    }
+
+    private func item(price: Double = 1299) throws -> ClosetItem {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
+        let analysis = try JSONDecoder().decode(ResaleAnalysis.self, from: Data(contentsOf: url))
+        let item = ClosetItem(analysis: analysis, photo: nil, strategy: .fair)
+        PriceStep.apply(PriceDecision(askingPrice: price, origin: .own), to: item)
+        return item
+    }
+
+    private let photo = Data([0xFF, 0xD8, 0xFF, 0xD9])
+
+    private func payload(_ id: Boerse.ID, item: ClosetItem) -> MarketWindow.Payload {
+        Video12Offer.windowPayload(for: item, boerse: id, showPrice: true, photos: [photo, photo])
+    }
+
+    /// Fenster wie in der App, sichtbar (sonst bremst WebKit die Zeitgeber), mit einer Seite unter der Adresse der Börse.
+    private func holder(_ id: Boerse.ID, html: String, base: String? = nil, item: ClosetItem) throws -> MarketWebHolder {
+        let holder = MarketWebHolder(boerse: Boerse.find(id), payload: payload(id, item: item))
+        let view = holder.makeWebView()
+        view.frame = CGRect(x: 0, y: 0, width: 390, height: 700)
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        let window = scene.map(UIWindow.init(windowScene:)) ?? UIWindow(frame: view.frame)
+        window.addSubview(view)
+        window.isHidden = false
+        windows.append(window)
+        let address = try XCTUnwrap(base.flatMap(URL.init(string:)) ?? MarketWindow.startURL(id))
+        view.loadHTMLString("<meta name=viewport content='width=device-width'><body>" + html, baseURL: address)
+        return holder
+    }
+
+    private func value(_ script: String, _ holder: MarketWebHolder) async throws -> String {
+        let view = try XCTUnwrap(holder.webView)
+        return try await view.evaluateJavaScript("String(" + script + ")") as? String ?? ""
+    }
+
+    private func wait(_ seconds: Double, until done: () async throws -> Bool) async throws -> Bool {
+        let end = Date().addingTimeInterval(seconds)
+        while Date() < end {
+            if try await done() { return true }
+            try await Task.sleep(for: .milliseconds(250))
+        }
+        return try await done()
+    }
+
+    // MARK: N1: echte Daten für alle 7 Börsen
+
+    func testEveryMarketplaceGetsTitleTextAndPrice() throws {
+        let item = try item()
+        for boerse in Boerse.all {
+            let steps = Video12Offer.steps(for: item, boerse: boerse.id, showPrice: true)
+            let payload = self.payload(boerse.id, item: item)
+            XCTAssertFalse(payload.title.isEmpty, "\(boerse.name): Titel fehlt")
+            XCTAssertEqual(payload.description, steps.first { $0.field == .description }?.value, boerse.name)
+            XCTAssertFalse(payload.description.isEmpty, boerse.name)
+            XCTAssertEqual(payload.price, "1299", boerse.name)
+            XCTAssertEqual(payload.photos.count, 2, boerse.name)
+            XCTAssertEqual(MarketWindow.wanted(payload), ["title", "description", "price", "photos"], boerse.name)
+            if let shown = steps.first(where: { $0.field == .title })?.value { XCTAssertEqual(payload.title, shown, boerse.name) }
+        }
+    }
+
+    func testMissingTitleIsReported() {
+        let empty = MarketWindow.Payload(title: "", description: "Text", price: "28", photos: ["AA=="])
+        XCTAssertTrue(MarketWindow.wanted(empty).contains("title"))
+        XCTAssertTrue(MarketWindow.resultText("description,price,photos", boerse: Boerse.find(.kleinanzeigen), payload: empty)
+            .contains(T("ww.window.missing", T("ww.window.field.title"))))
+    }
+
+    func testHandOverNoteSaysWhatIsCopied() throws {
+        let item = try item()
+        let kleinanzeigen = Video12Offer.steps(for: item, boerse: .kleinanzeigen, showPrice: true)
+        XCTAssertEqual(Video12Offer.handOverNoteKey(kleinanzeigen), "ww277.publish.handOver.note.text", "nur die Beschreibung ist kopiert")
+        XCTAssertFalse(Video12Offer.clipboardText(kleinanzeigen).hasPrefix(payload(.kleinanzeigen, item: item).title + "\n\n"))
+        XCTAssertEqual(Video12Offer.handOverNoteKey(Video12Offer.steps(for: item, boerse: .vinted, showPrice: true)), "ww277.publish.handOver.note")
+        XCTAssertEqual(T("ww277.publish.handOver.note.text", "Kleinanzeigen").components(separatedBy: "Kleinanzeigen").count, 3)
+    }
+
+    func testKleinanzeigenFormIsFilledWithoutATap() async throws {
+        let item = try item()
+        let holder = try holder(.kleinanzeigen, html: """
+        <input id=ad-title><textarea id=ad-description></textarea><input id=ad-price-amount><input type=file multiple accept='image/*'>
+        """, item: item)
+        let filled = try await wait(20) { holder.filledAll }
+        XCTAssertTrue(filled, "\(holder.done)")
+        let title = try await value("document.getElementById('ad-title').value", holder)
+        XCTAssertEqual(title, payload(.kleinanzeigen, item: item).title)
+        let price = try await value("document.getElementById('ad-price-amount').value", holder)
+        XCTAssertEqual(price, "1299")
+        let files = try await value("document.querySelector('input[type=file]').files.length", holder)
+        XCTAssertEqual(files, "2")
+    }
+
+    // MARK: N3: spät und in Schritten
+
+    func testLateSecondStepIsFilledWithoutATap() async throws {
+        let item = try item()
+        let holder = try holder(.willhaben, html: """
+        <div id=r><label>Titel<input id=t></label></div><script>setTimeout(function(){ r.innerHTML =
+        '<label>Beschreibung<textarea id=b></textarea></label><label>Preis<input id=p value="0,00"></label><input type=file>' }, 10000)</script>
+        """, item: item)
+        let first = try await wait(8) { holder.done == ["title"] }
+        XCTAssertTrue(first, "Schritt 1: \(holder.done)")
+        let second = try await wait(25) { holder.filledAll }
+        XCTAssertTrue(second, "Schritt 2: \(holder.done)")
+        let price = try await value("document.getElementById('p').value", holder)
+        XCTAssertEqual(price, "1299", "vorbelegte 0,00 ersetzt")
+    }
+
+    // MARK: N4: schwierige Felder, Unterrahmen, fremde Adressen
+
+    func testShadowDOMAndRichTextInWebKit() async throws {
+        let item = try item()
+        let holder = try holder(.tutti, html: """
+        <div id=h></div><label>Beschreibung</label><div class=ql-container><div class=ql-editor contenteditable=true style='min-height:60px'><p><br></p></div></div>
+        <script>h.attachShadow({mode:'open'}).innerHTML = '<label>Titel<input></label><label>Preis<input></label>'</script>
+        """, item: item)
+        let filled = try await wait(20) { holder.done == ["title", "description", "price"] }
+        XCTAssertTrue(filled, "\(holder.done)")
+    }
+
+    func testForeignPageGetsNothing() async throws {
+        let item = try item()
+        let html = "<label>Titel<input id=t></label><label>Preis<input id=p></label>"
+        let holder = try holder(.kleinanzeigen, html: html, base: "https://example.com/", item: item)
+        try await Task.sleep(for: .seconds(4))
+        await holder.fillAgain()
+        let title = try await value("document.getElementById('t').value", holder)
+        XCTAssertEqual(title, "", "nur auf Seiten der Börse")
+        XCTAssertTrue(holder.done.isEmpty)
+    }
+
+    func testAllowedHosts() {
+        for boerse in Boerse.all {
+            XCTAssertTrue(MarketWindow.allowsFilling(host: MarketWindow.startURL(boerse.id)?.host ?? "", boerse: boerse.id), boerse.name)
+        }
+        XCTAssertFalse(MarketWindow.allowsFilling(host: "notkleinanzeigen.de", boerse: .kleinanzeigen))
+        XCTAssertFalse(MarketWindow.allowsFilling(host: "kleinanzeigen.de.example.com", boerse: .kleinanzeigen))
+        XCTAssertFalse(MarketWindow.allowsFilling(host: "accounts.google.com", boerse: .vinted))
+        XCTAssertTrue(MarketWindow.isGoogleSignIn(host: "accounts.google.com"))
+    }
+
+    // MARK: N5: neue Fenster und Rückfragen
+
+    /// Aufrufe über `evaluateJavaScript` gelten in WebKit als Tipp des Nutzers, also wie im echten Fenster.
+    func testBlankLinkOpensInTheSameWindow() async throws {
+        let holder = try holder(.vinted, html: "<a id=l target=_blank href='about:blank'>Weiter</a>", item: item())
+        let loaded = try await wait(10) { try await self.value("document.getElementById('l') !== null", holder) == "true" }
+        XCTAssertTrue(loaded)
+        _ = try await value("document.getElementById('l').click()", holder)
+        let left = try await wait(10) { try await self.value("document.getElementById('l') === null", holder) == "true" }
+        XCTAssertTrue(left, "der Link lädt im selben Fenster")
+        XCTAssertNil(holder.popup, "kein zweites Fenster")
+    }
+
+    func testSignInWindowComesAsItsOwnSheet() async throws {
+        let holder = try holder(.vinted, html: "<p id=x>x</p>", item: item())
+        _ = try await wait(10) { try await self.value("document.getElementById('x') !== null", holder) == "true" }
+        _ = try await value("(window.w = window.open('about:blank', 'anmelden', 'width=300,height=300')) !== null", holder)
+        let popup = try XCTUnwrap(holder.popup, "Anmelde-Fenster der Seite fehlt")
+        XCTAssertFalse(popup.webView === holder.webView)
+        holder.webViewDidClose(popup.webView)
+        XCTAssertNil(holder.popup)
+    }
+
+    func testPageQuestionsGetTheUsersAnswer() async throws {
+        let holder = try holder(.vinted, html: "<p id=x>x</p>", item: item())
+        _ = try await wait(10) { try await self.value("document.getElementById('x') !== null", holder) == "true" }
+        var asked: [String] = []
+        holder.showQuestion = { question in
+            asked.append(question.message)
+            question.answer("")
+        }
+        let yes = try await value("confirm('Entwurf verwerfen?')", holder)
+        XCTAssertEqual(yes, "true")
+        holder.showQuestion = { $0.answer(nil) }
+        let no = try await value("confirm('Entwurf verwerfen?')", holder)
+        XCTAssertEqual(no, "false")
+        // Verschwindet die Rückfrage unbeantwortet, gilt „nein“ (kein Absturz, kein Hängen).
+        holder.showQuestion = { _ in }
+        let gone = try await value("confirm('weg')", holder)
+        XCTAssertEqual(gone, "false")
+        XCTAssertEqual(asked, ["Entwurf verwerfen?"])
+    }
+
+    // MARK: N2: nach dem Fenster
+
+    func testAnswerAfterTheWindowSetsTheStateAndWarnsNextTime() throws {
+        let suite = "MarketWindowRealData-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let now = Date(timeIntervalSince1970: 1_798_000_000)
+        for (sent, wanted) in [(true, BoerseListing.Status.listed), (false, .handedOver)] {
+            let item = try item()
+            Video12Offer.create(on: item, boersen: [.willhaben], now: now)
+            func check(again: Bool = false) -> BoerseSafety.Decision {
+                BoerseSafety.check(.willhaben, itemID: item.id, listed: item.isListed(on: .willhaben), now: now, again: again, defaults: defaults)
+            }
+            BoerseSafety.revokeConsent(.willhaben, defaults: defaults)
+            XCTAssertEqual(check(), .needsConsent)
+            BoerseSafety.giveConsent(.willhaben, now: now, defaults: defaults)
+            XCTAssertEqual(check(), .allowed)
+            Video12Offer.finishWindow(item, boerse: .willhaben, sent: sent, steps: Video12Offer.steps(for: item, boerse: .willhaben, showPrice: true),
+                                      now: now, defaults: defaults)
+            XCTAssertEqual(item.listing(on: .willhaben)?.status, wanted)
+            XCTAssertEqual(item.isListed(on: .willhaben), sent)
+            XCTAssertNotNil(item.listing(on: .willhaben)?.handedOverValues)
+            XCTAssertEqual(check(), .alreadyListed, "zweites Öffnen warnt")
+            XCTAssertEqual(check(again: true), .allowed, "nach der Warnung auf Wunsch")
+        }
+        for _ in 0..<BoerseSafety.dailyLimit { BoerseSafety.record(.willhaben, itemID: UUID(), now: now, defaults: defaults) }
+        XCTAssertEqual(BoerseSafety.check(.willhaben, itemID: UUID(), listed: false, now: now, defaults: defaults),
+                       .dailyLimitReached(limit: BoerseSafety.dailyLimit))
+        XCTAssertEqual(BoerseSafety.check(.willhaben, itemID: UUID(), listed: true, now: now, again: true, defaults: defaults),
+                       .dailyLimitReached(limit: BoerseSafety.dailyLimit), "die Tagesgrenze gilt auch nach der Warnung")
+    }
+}

@@ -23,10 +23,10 @@ struct SellPlanView: View {
     @State private var soldPriceText = ""
     @State private var showSoldSheet = false
     /// DA-Z2-0014 (nur neue Oberfläche): Verkaufsplattform und weitere Plattformen im Verkaufs-Blatt.
-    @State private var soldOn: ListingPlatform = .vinted
+    @State private var soldOn: Boerse.ID = .vinted
     /// WW-0256: vorgeschlagene Plattform für „Verkauft auf“ (`nil` = aus einer früheren Angabe des Nutzers).
-    @State private var suggestedSoldOn: ListingPlatform?
-    @State private var stillOnline: [ListingPlatform] = []
+    @State private var suggestedSoldOn: Boerse.ID?
+    @State private var stillOnline: [Boerse.ID] = []
     /// WW-0258 (N-2, nur Vorschau „Nach dem Übergeben“): „Andere Börse / nicht angeben“ gewählt.
     @State private var soldOnUnspecified = false
     /// WW-0259 (N-3, nur Vorschau): Rückfrage vor „Verkauf zurücknehmen“.
@@ -513,6 +513,10 @@ struct SellPlanView: View {
                 .planPrimaryButton()
                 .disabled(parsedSoldPrice == nil)
             // WW-0258 (N-2, nur Vorschau): Warum der Knopf gesperrt ist, steht darunter.
+            if NewSurface.isOn, !PreviewFlag.after.isOn, !soldPriceText.isEmpty, let problem = SaleHonest.soldPriceProblem(soldPriceText) {
+                Text(problem.text).font(theme.font(.footnote)).foregroundStyle(Color.openText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if PreviewFlag.after.isOn, let problem = SaleHonest.soldPriceProblem(soldPriceText) {
                 Text(problem.text).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -540,7 +544,7 @@ struct SellPlanView: View {
         .environment(\.theme, theme)
         .onAppear {
             guard NewSurface.isOn else { return }
-            soldOn = SoldElsewhere.soldPlatform(item)
+            soldOn = SoldElsewhere.suggested(for: item)
             soldOnUnspecified = false
             suggestedSoldOn = SoldElsewhere.isSuggestion(item) ? soldOn : nil
             stillOnline = SoldElsewhere.prefill(of: item, soldOn: soldOn)
@@ -561,7 +565,8 @@ struct SellPlanView: View {
                 Text(T("sold.stillOnline")).font(theme.font(.footnote)).foregroundStyle(Color.quietText).padding(.top, 4)
                     .accessibilityAddTraits(.isHeader)
                 soldStillOnlineLayout {
-                    ForEach(ListingPlatform.allCases.filter { soldOnOpen || $0 != soldOn }) { platform in
+                    let offered: [Boerse.ID] = SoldElsewhere.offered(for: item, chosen: BoerseSetup.load().chosen)
+                    ForEach(offered.filter { soldOnOpen || $0 != soldOn }) { platform in
                         Toggle(platform.name, isOn: Binding(
                             get: { stillOnline.contains(platform) },
                             set: { on in
@@ -591,7 +596,7 @@ struct SellPlanView: View {
     /// WW-0258 (N-2, nur Vorschau): Auswahl mit „Andere Börse / nicht angeben“ (`nil`). Wird diese gewählt, kommt die bisher
     /// gewählte Börse wieder in „Noch online auf“, wenn sie dort eingestellt oder übergeben ist; wird danach eine Börse
     /// gewählt, fällt sie aus „Noch online auf“ heraus (wie beim Umschalten zwischen Börsen).
-    private var soldOnSelection: Binding<ListingPlatform?> {
+    private var soldOnSelection: Binding<Boerse.ID?> {
         Binding(
             get: { soldOnUnspecified ? nil : soldOn },
             set: { new in
@@ -609,13 +614,13 @@ struct SellPlanView: View {
         )
     }
 
-    /// Segmente; bei größter Schrift passen drei Namen nicht nebeneinander: dann ein Auswahlmenü.
+    /// Alle Börsen der App als Auswahlmenü.
     @ViewBuilder private var soldOnPicker: some View {
         if PreviewFlag.after.isOn {
             // WW-0258 (N-2): vier Wahlen passen nicht nebeneinander, darum ein Auswahlmenü.
             Picker(T("sold.soldOn"), selection: soldOnSelection) {
-                ForEach(ListingPlatform.allCases) { Text($0.name).tag(Optional($0)) }
-                Text(T("sold.soldOn.other")).tag(ListingPlatform?.none)
+                ForEach(SoldElsewhere.all) { Text(verbatim: $0.name).tag(Optional($0)) }
+                Text(T("sold.soldOn.other")).tag(Boerse.ID?.none)
             }
             .pickerStyle(.menu)
             .accessibilityLabel(T("sold.soldOn"))
@@ -624,25 +629,19 @@ struct SellPlanView: View {
                 Text(T("sold.soldOn.other.note")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        } else if SoldElsewhere.stacks(on: NewSurface.isOn, size: dynamicTypeSize) {
+        } else {
+            // N6: sieben Börsen passen in keine Segmentleiste, darum immer ein Auswahlmenü.
             Picker(T("sold.soldOn"), selection: $soldOn) {
-                ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
+                ForEach(SoldElsewhere.all) { Text(verbatim: $0.name).tag($0) }
             }
             .pickerStyle(.menu)
-            .accessibilityLabel(T("sold.soldOn"))
-            .onChange(of: soldOn) { old, new in soldOnChanged(from: old, to: new) }
-        } else {
-            Picker(T("sold.soldOn"), selection: $soldOn) {
-                ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
-            }
-            .adaptiveSegments()
             .accessibilityLabel(T("sold.soldOn"))
             .onChange(of: soldOn) { old, new in soldOnChanged(from: old, to: new) }
         }
     }
 
     /// WW-0075 (nur neue Oberfläche): Häkchen „eingestellt“ bleibt beim Umschalten der Verkaufs-Plattform erhalten.
-    private func soldOnChanged(from old: ListingPlatform, to new: ListingPlatform) {
+    private func soldOnChanged(from old: Boerse.ID, to new: Boerse.ID) {
         if NewSurface.isOn {
             // WW-0228: im neuen Ablauf auch nur übergebene Börsen nicht verlieren.
             let handed = SoldElsewhere.includesHandedOver ? SoldElsewhere.handedOverPlatforms(of: item) : []
@@ -653,10 +652,10 @@ struct SellPlanView: View {
         }
     }
 
-    /// Knöpfe nebeneinander, bei größter Schrift untereinander (kein Abschneiden).
+    /// Knöpfe nebeneinander mit Umbruch, bei größter Schrift untereinander (kein Abschneiden).
     private var soldStillOnlineLayout: AnyLayout {
         SoldElsewhere.stacks(on: NewSurface.isOn, size: dynamicTypeSize)
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(FlowLayout(spacing: 8))
     }
 
     /// Nach dem Verkauf: die anderen Plattformen, bei denen die Anzeige noch zu löschen ist. Öffnet nur die feste Seite.
@@ -674,7 +673,7 @@ struct SellPlanView: View {
                             Text(platform.name).font(theme.font(.body))
                             if !SoldElsewhere.stacks(on: NewSurface.isOn, size: dynamicTypeSize) { Spacer() }
                             Button {
-                                // Feste Adresse der Plattform, keine Daten darin (`ListingPlatform.sellURL`).
+                                // Feste Adresse der Plattform, keine Daten darin (`Boerse.ID.sellURL`).
                                 Task { await UIApplication.shared.open(platform.sellURL) }
                             } label: {
                                 // WW-0260 (N-4, nur Vorschau): ehrlich benannt; die feste Adresse ist nicht „Meine Anzeigen“.
@@ -710,8 +709,7 @@ struct SellPlanView: View {
     }
 
     private var parsedSoldPrice: Double? {
-        let cleaned = soldPriceText.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
-        guard let value = Double(cleaned), value >= 0, value < 100_000 else { return nil }
+        guard let value = Amount.parse(soldPriceText), value < SaleHonest.maxSoldPrice else { return nil }
         return value
     }
 

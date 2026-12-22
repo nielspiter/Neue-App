@@ -1,0 +1,55 @@
+// Schwierige NACHGEBAUTE Formulare (Nachprüfung 22.12.2026, N1/N3/N4): iframe, Shadow DOM, Textfelder ohne Beschriftung, späte und
+// mehrstufige Formulare. Der Beobachter der App (`watchFunction`) stößt das Ausfüllen an, wie im Fenster.
+// Beweist nicht, dass die echten Seiten der Börsen genauso aussehen. Aufruf: node qa/schwere-formulare.js Sources/MarketWindow.swift
+const fs=require('fs'),{chromium}=require('playwright');
+const src=fs.readFileSync(process.argv[2],'utf8');
+const teil=n=>src.match(new RegExp(n+' = #"""\\n([\\s\\S]*?)\\n    """#'))[1];
+const fn=teil('fillFunction'),watch=teil('watchFunction');
+const px=Buffer.from([0xff,0xd8,0xff,0xd9]).toString('base64');
+const P={title:'Levi\'s 501 Jeans W32',description:"Zeile 1 lang genug\nZeile 2 ok",price:'28,50',photos:[px,px],ids:{},condition:'Sehr gut',priceKind:'',location:''};
+const js='('+fn+')('+JSON.stringify(P)+')';
+const F='<label>Titel<input id=a></label><label>Beschreibung<textarea id=b></textarea></label><label>Preis<input id=c></label><input type=file multiple>';
+const T={
+'iframe gleiche Herkunft':`<iframe srcdoc='${F}' width=400 height=400></iframe>`,
+'Shadow DOM offen':`<div id=h></div><script>h.attachShadow({mode:'open'}).innerHTML='${F}'</script>`,
+'Rich-Text ohne Beschriftung am Feld (Quill-Art)':`<label>Titel<input></label><label>Beschreibung</label><div class=ql-container><div class=ql-editor contenteditable=true style="min-height:60px"><p><br></p></div></div><label>Preis<input></label><input type=file>`,
+'Rich-Text role=textbox mit aria-label (ProseMirror-Art)':`<label>Titel<input></label><div role=textbox aria-label=Beschreibung class=ProseMirror contenteditable=true style="min-height:60px"><p><br></p></div><label>Preis<input></label><input type=file>`,
+'contenteditable=plaintext-only':`<label>Titel<input></label><div aria-label=Beschreibung contenteditable=plaintext-only style="min-height:60px"></div><label>Preis<input></label><input type=file>`,
+'Englisch':`<label>Title<input></label><label>Subtitle<input id=u></label><label>Description<textarea></textarea></label><label>Shipping price<input id=v></label><label>Price<input type=number step=.01></label><label>Condition<select><option>Choose<option>Sehr gut</select></label><input type=file multiple accept="image/*">`,
+'Englisch, Titel heisst "Item name"':`<label>Item name<input></label><label>Tell buyers about it<textarea></textarea></label><label>Price<input></label><input type=file>`,
+'Hinweis enthaelt "suchen" (eBay-Art)':`<label for=t>Titel</label><input id=t aria-describedby=x placeholder="Woerter, nach denen Kaeufer suchen"><label>Beschreibung<textarea></textarea></label><label>Preis<input></label><input type=file>`,
+'Beschriftung als span ohne Verknuepfung':`<div><span>Titel</span><input class=f></div><div><span>Beschreibung</span><textarea class=f></textarea></div><div><span>Preis</span><input class=f></div><input type=file>`,
+'Preis vorbelegt 0,00':`<label>Titel<input></label><label>Beschreibung<textarea></textarea></label><label>Preis<input value="0,00"></label><input type=file>`,
+'Mindestgebot vor Preis (Auktion)':`<label>Titel<input></label><label>Beschreibung<textarea></textarea></label><label>Startpreis<input id=start></label><label>Sofort-Kaufen-Preis<input id=sofort></label><input type=file>`,
+};
+(async()=>{const b=await chromium.launch();let bad=0;
+ const pruef=(ok,...m)=>{if(!ok)bad++;console.log(ok?'OK    ':'FEHLER',...m)};
+ const vier=['title','description','price','photos'];
+ for(const[n,h]of Object.entries(T)){const g=await b.newPage();await g.setContent('<body>'+h);let r;try{r=await g.evaluate(js)}catch(e){r='FEHLER '+e.message.split('\n')[0]}
+  const ex=await g.evaluate(()=>({sub:document.getElementById('u')?.value,ship:document.getElementById('v')?.value}));
+  const fehlt=vier.filter(x=>!r.split(',').includes(x));pruef(!fehlt.length&&!ex.sub&&!ex.ship,n,'→',r||'(nichts)',fehlt.length?'fehlt: '+fehlt.join(' '):'');await g.close();}
+ // Mit dem Beobachter der App: `messageHandlers` wie in WebKit, danach füllt das Fenster.
+ const seite=async(html,p=P)=>{const g=await b.newPage();g.laeufe=0;await g.exposeFunction('wwMeldung',async()=>{g.laeufe++;await g.evaluate('('+fn+')('+JSON.stringify(p)+')').catch(()=>{})});
+  await g.setContent('<body>'+html);await g.evaluate(()=>{window.webkit={messageHandlers:{wwFormular:{postMessage:()=>window.wwMeldung()}}}});await g.evaluate(watch);return g;};
+ const werte=g=>g.evaluate(()=>[...document.querySelectorAll('input:not([type=file]),textarea')].map(e=>e.value));
+ const fotos=g=>g.evaluate(()=>document.querySelector('input[type=file]')?.files.length||0);
+ const soll=[P.title,P.description,P.price],gleich=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ let g=await seite(`<div id=r></div><script>setTimeout(()=>r.innerHTML=\`${F}\`,10000)</script>`);await g.waitForTimeout(13000);
+ pruef(gleich(await werte(g),soll)&&await fotos(g)===2,'Feld erscheint nach 10 s, ohne Tipp',JSON.stringify(await werte(g)));await g.close();
+ g=await seite(`<div id=r><label>Titel<input></label></div><script>setTimeout(()=>r.innerHTML='<label>Beschreibung<textarea></textarea></label><label>Preis<input></label><input type=file multiple>',10000)</script>`);
+ await g.waitForTimeout(2500);const s1=await werte(g);await g.waitForTimeout(10500);const s2=await werte(g);
+ pruef(s1[0]===P.title&&gleich(s2,soll.slice(1))&&await fotos(g)===2,'Mehrstufig: Schritt 2 nach 10 s, ohne Tipp',JSON.stringify([s1,s2]));await g.close();
+ g=await seite(`<div id=h></div><script>setTimeout(()=>h.attachShadow({mode:'open'}).innerHTML='${F}',4000)</script>`);await g.waitForTimeout(7500);
+ pruef(await g.evaluate(()=>document.getElementById('h').shadowRoot.querySelector('input').value)===P.title,'Shadow DOM erscheint spät');await g.close();
+ // Die Seite tauscht das Foto-Feld nach dem Hochladen aus: Fotos dürfen nicht doppelt kommen.
+ g=await seite(`<label>Titel<input></label><div id=f><input type=file multiple></div><script>window.n=0;f.addEventListener('change',e=>{n+=e.target.files.length;f.innerHTML='<input type=file multiple>'})</script>`);await g.waitForTimeout(6000);
+ pruef(await g.evaluate(()=>window.n)===2,'Foto-Feld wird ersetzt: Fotos nur einmal','Fotos: '+await g.evaluate(()=>window.n)+', Läufe: '+g.laeufe);await g.close();
+ // Der Nutzer leert ein ausgefülltes Feld oder tippt selbst: nichts überschreibt ihn.
+ g=await seite(F);await g.waitForTimeout(1500);await g.fill('#a','');await g.click('#c');await g.keyboard.press('Control+a');await g.keyboard.type('19');await g.waitForTimeout(4500);
+ pruef(gleich(await werte(g),['',P.description,'19']),'Geleertes und selbst getipptes Feld bleibt',JSON.stringify(await werte(g)));
+ await g.evaluate('('+fn+')('+JSON.stringify({...P,again:true})+')');pruef((await werte(g))[0]===P.title,'Knopf füllt das geleerte Feld wieder');await g.close();
+ // Kleinanzeigen: feste Kennungen, Titel aus der App (bis 22.12.2026 blieb er leer).
+ g=await b.newPage();await g.setContent('<body><input id=ad-title><textarea id=ad-description></textarea><input id=ad-price-amount><input type=file>');
+ const K={...P,ids:{title:'ad-title',description:'ad-description',price:'ad-price-amount'}};const rk=await g.evaluate('('+fn+')('+JSON.stringify(K)+')');
+ pruef(vier.every(x=>rk.split(',').includes(x))&&await g.evaluate(()=>document.getElementById('ad-title').value)===P.title,'Kleinanzeigen, feste Kennungen →',rk);
+ await b.close();process.exit(bad?1:0)})();

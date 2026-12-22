@@ -68,7 +68,7 @@ extension StackItemEdit {
         return true
     }
 
-    /// Text fürs Eingabefeld: ohne Tausenderpunkt (sonst läse `parsePrice` „1.250“ als 1,25).
+    /// Text fürs Eingabefeld: ohne Tausenderpunkt.
     static func purchaseText(of item: ClosetItem, locale: Locale = .current) -> String {
         guard item.purchasePrice > 0 else { return "" }
         return item.purchasePrice.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(locale))
