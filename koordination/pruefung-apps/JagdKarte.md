@@ -39,3 +39,21 @@ Nur Quelltext gelesen. Pfade relativ zu Apps/JagdKarte/.
 **JagdKarte-P6 Bundesland-Frage ohne Wirkung** · Änderung: bis P5 Frage und Zeile entfernen oder q.region.sub auf „für spätere Jagdzeiten“ kürzen; AT/CH: Nachtzeit- und Jagdjahr-Satz als deutsches Recht kennzeichnen (dortige Jagdjahre nicht geprüft, unsicher). · Abnahme: kein Text verspricht Altersklassen je Land. · nein
 
 **JagdKarte-P7 Sicherung unvollständig** · Änderung: F.lastCheck, H.windRaw, H/S.revierID ergänzen (optional, version 2); restore setzen. · Abnahme: testBackupRoundTrip vergleicht alle Felder, alte Datei lädt weiter. · nein
+
+## Umsetzung 22.12. (Zugang 2, Jagd-Karte-Chat) · Commit 2f57862a8 · CI 50927045073 grün, 15 Tests (6 neu)
+| ID | Stand | Beleg |
+|---|---|---|
+| P1 Wind alt | umgesetzt | WindStore.swift: Uhrzeit je Wert, Handwert verfällt um Mitternacht, Apple nach 3 h „unbekannt“, Neuabruf nach 30 Min., bei Rückkehr (scenePhase) und alle 10 Min. (JagdKarteApp.swift); Karte zeigt „Stand 16:40“. Tests testHandWindExpiresAtMidnight, testForecastWindExpires |
+| P2 erfundener Ort | umgesetzt | Forms.swift startCoord → optional, kein DemoData.center; [+] nimmt Kartenmitte (MapFocus, RootView.swift); Ort-Zeile öffnet Kartenwahl (PlacePicker.swift), ohne Ort Speichern gesperrt; Ansitz ohne Ort zeigt Hinweis statt Licht. Test testNoInventedPlace |
+| P3 Apple Wetter | Code umgesetzt, Berechtigung erst am Upload belegbar | Fehlertext/kein-Ort-Text im WindPicker; testflight.yml Schritt „Berechtigungen ins Archiv“ + Config/archiv_berechtigungen.txt |
+| P4 anderer Tag | umgesetzt | WindStore.wind(at:) + Apple-Stundenwerte 9 Tage; SitView: anderer Tag ohne Vorhersage = „Wind für diesen Tag unbekannt“, keine Bewertung. Test testWindForOtherDay |
+| P5 Jagdzeiten | offen, **braucht Inhaber** (Netzfreigabe Gesetzestexte) | – |
+| P6 Bundesland | umgesetzt | q.region.sub „sobald geprüft in der App“; AT/CH: Fußnote „deutsches Bundesjagdgesetz“ im Ansitz |
+| P7 Sicherung | umgesetzt | Backup Fassung 2 (lastCheck, wind, revierID); Tests testBackupRoundTrip (alle Felder), testBackupVersion1StillLoads |
+| D1 Statusleiste/Logo | umgesetzt (Beige = Ladebild von Apple-Karten, nicht abschaltbar) | eigene Knöpfe 12 pt unter Statusleiste, untere Karten 34 pt höher |
+| D2 Geruchsfahne | umgesetzt | ScentFlag (Game.swift), 40°-Keil 450 m, 3 Stufen 28/17/8 %, Farben #1F6B4A/#C98200/#C62828, Haken/Welle/Kreuz am Namen. Test testScentFlag |
+| D3 Zeichenhaufen | umgesetzt | Sitz-Punkt 32 pt, Grenze durchgehend 2,5 pt #14181A, Abschüsse/Sichtungen nur mit Ebene oder nah, Namen 13 pt mit weißem Rand |
+| D4 Sitzkarte | umgesetzt, Abweichung | Hauptknopf heißt „Abschuss hier“ (echte Wirkung) statt „Hier ansitzen“ (hätte keine Wirkung = Schein); Rest unter „…“ |
+| D5 Ansitz | umgesetzt | Kompass 220 pt mit Büchsenlicht-Bogen 6 pt #FFC400; Fotos rechnen mit 9:41 (ScreenshotSupport.now) |
+| D6 Eintrag | umgesetzt | Auswahl Tinte/weiß mit Rand #D5DADD; Geschlecht/Alter erst nach Wildart; Strecke ohne Balken, Zahl 28 pt |
+Kern 22.12. (8 Sprachen, Sofort-Erinnerungen) übernommen (Commit d68965cd5, nur Packages/). Nachprüfung: folgt nach Bildschirmfotos.
