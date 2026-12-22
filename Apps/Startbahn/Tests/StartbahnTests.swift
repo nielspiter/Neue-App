@@ -66,7 +66,22 @@ final class Eu261Tests: XCTestCase {
     }
 
     func testCancellation() {
-        XCTAssertEqual(Eu261.evaluate(input("ZRH", "VIE", "LX", .cancellation, late: nil, notice: 2)).verdict, .likely(amount: 250))
+        // M2: Ohne Angabe zum Ersatzflug steht kein Betrag fest; „kein Ersatzflug“ ergibt die volle Stufe.
+        var offen = input("ZRH", "VIE", "LX", .cancellation, late: nil, notice: 3)
+        XCTAssertEqual(Eu261.evaluate(offen).verdict, .needsReroute)
+        XCTAssertEqual(Eu261.evaluate(offen).amount, 0)
+        offen.rerouted = true
+        XCTAssertEqual(Eu261.evaluate(offen).verdict, .needsReroute, "ja, aber Ankunft fehlt noch")
+        offen.rerouted = false
+        XCTAssertEqual(Eu261.evaluate(offen).verdict, .likely(amount: 250))
+        // Eine stehen gebliebene Ankunftszeit ändert daran nichts.
+        offen.arrivalDelayMinutes = 30
+        XCTAssertEqual(Eu261.evaluate(offen).verdict, .likely(amount: 250))
+        // Unwetter: nichts zu holen, also auch keine Frage.
+        XCTAssertEqual(Eu261.evaluate(input("ZRH", "VIE", "LX", .cancellation, late: nil, notice: 3, cause: .extraordinary)).verdict, .none)
+        // Nicht bei Verspätung und nicht bei Nichtbeförderung.
+        XCTAssertFalse(Eu261.asksIfRerouted(input("ZRH", "VIE", "LX", .delay, late: nil)))
+        XCTAssertFalse(Eu261.asksIfRerouted(input("ZRH", "VIE", "LX", .deniedBoarding, late: nil)))
         XCTAssertEqual(Eu261.evaluate(input("ZRH", "VIE", "LX", .cancellation, late: nil, notice: 14)).verdict, .none)
         // Ersatzflug 90 min später am Ziel, 3 Tage vorher mitgeteilt: Ohne den Abflug des Ersatzflugs steht nichts fest.
         var i = input("ZRH", "VIE", "LX", .cancellation, late: 90, notice: 3)

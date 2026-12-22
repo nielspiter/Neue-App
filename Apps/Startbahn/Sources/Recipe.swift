@@ -96,6 +96,7 @@ enum Palette {
     static let signal = dynamic(0x142338, 0xEEF2F8)
     static let good = dynamic(0x2A7D11, 0x8EDB6B)
     static let muted = dynamic(0x58687D, 0x9AA8BB)
+    static let danger = dynamic(0xB3261E, 0xFF8A80)
     static let hair = dynamic(0xDCE3EC, 0x253041)
     static let tint = dynamic(0xEEF6E9, 0x1B2A14)
     static let signalTint = dynamic(0xEEF2F7, 0x161C26)

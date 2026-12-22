@@ -187,7 +187,8 @@ final class WirkungTests: XCTestCase {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = wien
         let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 9, minute: 41))!
-        XCTAssertEqual(now.addingTimeInterval(21 * 3600 + 9 * 60).countdown(from: now, in: wien), T("time.left", "21 h 09 min"))
+        XCTAssertEqual(now.addingTimeInterval(21 * 3600 + 9 * 60).countdown(from: now, in: wien), T("time.hours", 21))
+        XCTAssertEqual(now.addingTimeInterval(3 * 3600 + 9 * 60).countdown(from: now, in: wien), T("time.left", "3 h 09 min"))
         XCTAssertEqual(now.addingTimeInterval(27 * 3600).countdown(from: now, in: wien), T("day.tomorrow.low"))
         XCTAssertEqual(now.addingTimeInterval(3 * 86_400).countdown(from: now, in: wien), T("time.inDays", 3))
     }
@@ -271,6 +272,76 @@ final class WirkungTests: XCTestCase {
         let c = Plan.Connection(airport: "FRA", gapMinutes: 110, walkMinutes: 45)
         XCTAssertEqual(c.spareMinutes, 45)
         XCTAssertEqual(ConnectionStrip.share(c), 45.0 / 110, accuracy: 0.0001)
+    }
+
+    // M1: Ferieninseln, zweite Schreibweisen und Umlaute ohne Umlaut-Taste.
+    func testHolidayPlacesAreFound() {
+        for (word, code) in [("Mallorca", "PMI"), ("Majorca", "PMI"), ("Kreta", "HER"), ("Crete", "HER"), ("Zypern", "LCA"), ("Cypr", "LCA"),
+                             ("Muenchen", "MUC"), ("Koeln", "CGN"), ("Zuerich", "ZRH"), ("Kiew", "KBP"), ("Cracow", "KRK"), ("Sizilien", "CTA"),
+                             ("Kanaren", "LPA"), ("Santorini", "JTR"), ("Malediven", "MLE")] {
+            XCTAssertTrue(Airports.search(word).prefix(3).contains { $0.iata == code }, "\(word) → \(Airports.search(word).prefix(3).map(\.iata))")
+        }
+        XCTAssertTrue(SearchWords.byCode.keys.allSatisfy { Airports.find($0) != nil })
+        // Nur für die Suche: Angezeigt wird weiter der Name der Stadt.
+        XCTAssertEqual(Airports.find("PMI")?.cityName(in: "de"), "Palma")
+    }
+
+    // M3: Löschen nimmt auch die Einstellungen mit.
+    func testDeleteAllClearsFlightsAndSettings() throws {
+        let container = try ModelContainer(for: Flight.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        container.mainContext.insert(own(0))
+        try container.mainContext.save()
+        let suite = "test.reset.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let keys = [AppLang.key, Prefs.remindersKey, Prefs.appearanceKey]
+        for key in keys { store.set("x", forKey: key) }
+        ProfileView.erase(container.mainContext, defaults: store)
+        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Flight>()), 0)
+        for key in keys { XCTAssertNil(store.object(forKey: key), key) }
+    }
+
+    // D2: Der Titel nennt Tag und Ort, gezählt am Abflugort.
+    func testDepartureTitleNamesDayAndCity() throws {
+        let wien = try XCTUnwrap(TimeZone(identifier: "Europe/Vienna"))
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = wien
+        let dep = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 6, minute: 50)))
+        XCTAssertEqual(dep.departureTitle(from: dep.addingTimeInterval(-20 * 3600), city: "Wien", in: wien), T("hero.tomorrow", "Wien"))
+        XCTAssertEqual(dep.departureTitle(from: dep.addingTimeInterval(-3 * 3600), city: "Wien", in: wien), T("hero.today", "Wien"))
+        XCTAssertEqual(dep.departureTitle(from: dep.addingTimeInterval(-4 * 86_400), city: "Wien", in: wien), T("hero.day", dep.shortDay(in: wien), "Wien"))
+    }
+
+    // D3: Nur eingetragene Zeiten werden zu Marken; Beschriftungen liegen nie übereinander.
+    func testRunwayMarks() {
+        let f = own(0)
+        XCTAssertEqual(DepartureRunway.marks(f).map(\.label), [T("runway.start")])
+        f.boardingAt = f.departure.addingTimeInterval(-40 * 60)
+        f.leaveAt = f.departure.addingTimeInterval(-150 * 60)
+        let marks = DepartureRunway.marks(f)
+        XCTAssertEqual(marks.count, 3)
+        XCTAssertEqual(marks.map(\.at), marks.map(\.at).sorted())
+        let x = DepartureRunway.centers(marks, width: 360, label: 62)
+        for (a, b) in zip(x, x.dropFirst()) { XCTAssertGreaterThanOrEqual(b - a, 62) }
+        XCTAssertLessThanOrEqual((x.last ?? 999) + 31, 360)
+        // Eine Zeit nach dem Abflug oder vom Vortag ist keine Marke.
+        f.leaveAt = f.departure.addingTimeInterval(-20 * 3600)
+        f.boardingAt = f.departure.addingTimeInterval(600)
+        XCTAssertEqual(DepartureRunway.marks(f).count, 1)
+        XCTAssertTrue(RunwayLine.showsCloseUp(f.departure, now: f.departure.addingTimeInterval(-3 * 3600)))
+        XCTAssertFalse(RunwayLine.showsCloseUp(f.departure, now: f.departure.addingTimeInterval(-20 * 3600)))
+        XCTAssertFalse(RunwayLine.showsCloseUp(f.departure, now: f.departure))
+    }
+
+    // D3: Auf den Sperrbildschirm kommt nur der nächste eigene Flug der letzten vier Stunden.
+    func testLiveActivityPicksTheRightFlight() {
+        let f = own(0), sample = DemoData.flights()[0]
+        XCTAssertNil(FlightLive.current([f], now: f.departure.addingTimeInterval(-5 * 3600)))
+        XCTAssertEqual(FlightLive.current([f], now: f.departure.addingTimeInterval(-3 * 3600))?.uuid, f.uuid)
+        XCTAssertNil(FlightLive.current([f], now: f.departure))
+        XCTAssertNil(FlightLive.current([sample], now: sample.departure.addingTimeInterval(-3600)))
+        f.status = .cancelled
+        XCTAssertNil(FlightLive.current([f], now: f.departure.addingTimeInterval(-3 * 3600)))
     }
 
     func testSubscriptionIsAlwaysCalledPlus() {

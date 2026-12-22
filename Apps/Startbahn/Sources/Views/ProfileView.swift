@@ -48,14 +48,10 @@ struct ProfileView: View {
 
     private var einstellungen: some View {
         IchTeil(T("me.settings")) {
-            IchZeile(T("settings.language")) {
-                Picker(T("settings.language"), selection: $language) {
-                    Text(T("settings.language.system")).tag("")
-                    ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
-                }
-                .labelsHidden()
-                .accessibilityIdentifier("languagePicker")
+            IchAuswahl(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
+                $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
             }
+            .accessibilityIdentifier("languagePicker")
             IchZeile(T("settings.reminders")) {
                 Toggle(T("settings.reminders"), isOn: $reminders).labelsHidden()
             }
@@ -70,20 +66,22 @@ struct ProfileView: View {
                     if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
                 }
             }
-            IchZeile(T("settings.appearance")) {
-                Picker(T("settings.appearance"), selection: $appearance) {
-                    Text(T("settings.appearance.system")).tag(0)
-                    Text(T("settings.appearance.light")).tag(1)
-                    Text(T("settings.appearance.dark")).tag(2)
-                }
-                .labelsHidden()
+            IchAuswahl(T("settings.appearance"), wahl: $appearance, werte: [0, 1, 2]) {
+                T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
             }
         }
     }
 
-    private func deleteAll() {
-        try? context.delete(model: Flight.self)
+    /// Alle Flüge einzeln löschen, dazu die Einstellungen.
+    static func erase(_ context: ModelContext, defaults: UserDefaults = .standard) {
+        for f in (try? context.fetch(FetchDescriptor<Flight>())) ?? [] { context.delete(f) }
         try? context.save()
+        Prefs.reset(defaults)
+        FlightLive.sync([])
+    }
+
+    private func deleteAll() {
+        Self.erase(context)
         Task { await ReminderPlanner.refresh(flights: [], hasAccess: false) }
     }
 }

@@ -27,8 +27,12 @@ struct LogbookView: View {
                             Button(T("log.all")) { allYears = true }
                             ForEach(years, id: \.self) { y in Button(String(y)) { allYears = false; year = y } }
                         } label: {
-                            Label(T("log.change"), systemImage: "chevron.down")
-                                .labelStyle(.titleAndIcon)
+                            HStack(spacing: 4) {
+                                Text(T("log.change"))
+                                Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
+                            }
+                                .frame(minHeight: 44)
+                                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                                 .font(Typo.text(14, .semibold))
                                 .foregroundStyle(Palette.accent)
                         }
@@ -46,15 +50,15 @@ struct LogbookView: View {
                     ForEach(Array(flown.prefix(30).enumerated()), id: \.element.uuid) { i, f in
                         TableRow(strong: i == 0) {
                             Text(f.scheduledDeparture.day(.dateTime.day(.twoDigits).month(.twoDigits), in: f.originAirport?.timeZone))
-                                .font(Typo.mono(13)).foregroundStyle(Palette.muted).frame(width: 52, alignment: .leading)
+                                .font(Typo.mono(13)).foregroundStyle(Palette.muted).frame(minWidth: 52, alignment: .leading)
                             Text("\(f.origin)–\(f.destination)").font(Typo.mono(15)).foregroundStyle(Palette.ink)
-                            Text(f.displayNumber).font(Typo.text(12)).foregroundStyle(Palette.muted)
-                            Spacer()
+                            Text(f.displayNumber).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                            FlexGap()
                             if f.rights.amount > 0, f.claimedAt == nil {
                                 Button(T("flights.check", f.rights.amount)) { nav.rightsFlight = f.uuid; nav.tab = .rights }
-                                    .font(Typo.text(13, .semibold)).foregroundStyle(Palette.accent)
+                                    .font(Typo.text(13, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 28)
                             }
-                            Text(f.distanceKm.map(\.whole) ?? "–").font(Typo.mono(14)).foregroundStyle(Palette.ink)
+                            Text(f.distanceKm.map(\.whole) ?? "–").font(Typo.mono(15)).foregroundStyle(Palette.ink)
                         }
                         .accessibilityElement(children: .contain)
                     }
@@ -85,9 +89,9 @@ struct LogbookView: View {
                 .font(Typo.text(15)).foregroundStyle(Palette.muted).padding(.top, 2)
 
             let share = min(1, stats.km / LogbookStats.earthCircumferenceKm)
-            HStack {
+            FlexRow {
                 FieldLabel(text: T("log.earth"))
-                Spacer()
+                FlexGap()
                 FieldLabel(text: stats.km >= LogbookStats.earthCircumferenceKm
                            ? T("log.earthDone", (stats.km - LogbookStats.earthCircumferenceKm).whole)
                            : T("log.earthLeft", (LogbookStats.earthCircumferenceKm - stats.km).whole))
@@ -102,7 +106,7 @@ struct LogbookView: View {
     private func fact(_ label: String, _ n: Int, strong: Bool = false) -> some View {
         TableRow(strong: strong) {
             Text(label).font(Typo.text(15)).foregroundStyle(Palette.ink)
-            Spacer()
+            FlexGap()
             Text("\(n)").font(Typo.mono(15)).foregroundStyle(Palette.ink)
         }
         .accessibilityElement(children: .combine)

@@ -28,7 +28,8 @@ struct StartbahnApp: App {
                 core.paywall = AppRecipe.paywall
             }
         }
-        .modelContainer(for: [Flight.self])
+        // Bildschirmfotos (`-shotStage`) beginnen jedes Mal leer und im Speicher; sonst liegt alles auf dem iPhone.
+        .modelContainer(for: [Flight.self], inMemory: UserDefaults.standard.object(forKey: "shotStage") != nil)
     }
 }
 
@@ -36,6 +37,11 @@ struct StartbahnApp: App {
 enum Prefs {
     static let remindersKey = "flug.reminders"
     static let appearanceKey = "flug.appearance"
+
+    /// „Alle Daten löschen“: Sprache, Aussehen und Erinnerungs-Schalter wieder wie am ersten Tag.
+    static func reset(_ defaults: UserDefaults = .standard) {
+        for key in [AppLang.key, remindersKey, appearanceKey] { defaults.removeObject(forKey: key) }
+    }
 }
 
 /// Navigation zwischen den Reitern.

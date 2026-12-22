@@ -47,9 +47,9 @@ struct SectionRow: View {
     var trailing: String = ""
 
     var body: some View {
-        HStack {
+        HStack(alignment: .firstTextBaseline) {
             FieldLabel(text: title)
-            Spacer()
+            Spacer(minLength: 8)
             if !trailing.isEmpty { FieldLabel(text: trailing) }
         }
         .padding(.top, 20).padding(.bottom, 8)
@@ -217,11 +217,15 @@ struct FlightPass: View {
                     Spacer(minLength: 4)
                     Text(to).font(Typo.light(36)).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1)
                 }
-                HStack {
+                HStack(alignment: .firstTextBaseline) {
                     // Die Abflugzeit steht schon groß darüber (Design-Abnahme D1), hier nur Dauer und Ankunft.
                     Text(Int(arr.timeIntervalSince(dep) / 60).hoursMinutes).font(Typo.text(12)).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.5)
                     Spacer()
-                    Text(arr.clock(in: Airports.find(to)?.timeZone)).font(Typo.text(15).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(arr.clock(in: Airports.find(to)?.timeZone)).font(Typo.text(15).monospacedDigit())
+                        Text(T("detail.arrival")).font(Typo.label).foregroundStyle(Palette.muted)
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
                 }
             }
             .foregroundStyle(Palette.ink)
@@ -305,8 +309,24 @@ struct ConnectionStrip: View {
 struct RunwayLine: View {
     /// 0 = Bahnanfang, 1 = Schwelle.
     let progress: Double
+    var height: CGFloat = 28
+    var plane: CGFloat = 24
+    /// 0 = am Boden, 1 = über die Schwelle abgehoben.
+    var lift: CGFloat = 0
 
     static let strokes = 12
+
+    /// Ab drei Stunden vorher zeigt die Bahn nur noch die letzten vier: So haben „Los“, „Boarding“ und „Start“ Platz.
+    static let closeUpHours = 4.0
+
+    static func closeUp(_ moment: Date, departure: Date) -> Double {
+        min(1, max(0, 1 - departure.timeIntervalSince(moment) / (closeUpHours * 3600)))
+    }
+
+    static func showsCloseUp(_ departure: Date, now: Date) -> Bool {
+        let rest = departure.timeIntervalSince(now)
+        return rest > 0 && rest <= 3 * 3600
+    }
 
     /// Fortschritt bis zum Abflug: Das Flugzeug rollt in den letzten 24 Stunden los.
     static func untilDeparture(_ departure: Date, now: Date) -> Double {
@@ -325,7 +345,7 @@ struct RunwayLine: View {
 
     var body: some View {
         GeometryReader { geo in
-            let plane: CGFloat = 24, schwelle: CGFloat = 16
+            let schwelle: CGFloat = 16
             let bahn = max(1, geo.size.width - schwelle)
             let p = CGFloat(min(1, max(0, progress)))
             let x = p * max(0, bahn - plane)
@@ -340,18 +360,128 @@ struct RunwayLine: View {
                                  with: .color(left < x ? Palette.runwayPast : Palette.runwayAhead))
                     }
                     for i in 0..<2 {
-                        ctx.fill(Path(roundedRect: CGRect(x: size.width - 9 + CGFloat(i) * 6, y: 4, width: 3, height: size.height - 8), cornerRadius: 1.5),
+                        ctx.fill(Path(roundedRect: CGRect(x: size.width - 9 + CGFloat(i) * 6, y: (size.height - 20) / 2, width: 3, height: 20), cornerRadius: 1.5),
                                  with: .color(Palette.accent))
                     }
                 }
                 Image(systemName: "airplane").resizable().scaledToFit()
                     .foregroundStyle(Palette.ink)
                     .frame(width: plane, height: plane)
-                    .offset(x: x)
+                    .rotationEffect(.degrees(-12 * Double(lift)))
+                    .offset(x: x + lift * (geo.size.width - x), y: -lift * height * 0.8)
+                    .opacity(1 - Double(max(0, lift - 0.7) / 0.3))
             }
         }
-        .frame(height: 28)
+        .frame(height: height)
         .accessibilityHidden(true)
+    }
+}
+
+/// Die Startbahn auf dem Start: 40 pt hoch, am Reisetag mit beschrifteten Marken. Beim Abflug hebt das Flugzeug einmal ab,
+/// danach wird die Bahn zur Strecke von Kürzel zu Kürzel.
+struct DepartureRunway: View {
+    struct Mark: Equatable, Identifiable {
+        let label: String
+        let clock: String
+        /// Stelle auf der Bahn, 0…1.
+        let at: Double
+        var id: String { label }
+    }
+
+    let flight: Flight
+    let now: Date
+    @State private var lift: CGFloat = 0
+    /// Schon in der Luft: Strecke statt Bahn.
+    @State private var route: Bool?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var flying: Bool { flight.departure <= now }
+
+    /// Nur eingetragene Zeiten, dazu immer der Start. Marken außerhalb der letzten vier Stunden bleiben weg.
+    static func marks(_ f: Flight) -> [Mark] {
+        let tz = f.originAirport?.timeZone
+        let own = [("runway.leave", f.leaveAt), ("runway.boarding", f.boardingAt)].compactMap { key, date -> Mark? in
+            guard let date, date < f.departure, f.departure.timeIntervalSince(date) < RunwayLine.closeUpHours * 3600 else { return nil }
+            return Mark(label: T(key), clock: date.clock(in: tz), at: RunwayLine.closeUp(date, departure: f.departure))
+        }
+        return own + [Mark(label: T("runway.start"), clock: f.departure.clock(in: tz), at: 1)]
+    }
+
+    /// Mitte jeder Beschriftung: nie über den Rand und nie über die nächste.
+    static func centers(_ marks: [Mark], width: CGFloat, label: CGFloat) -> [CGFloat] {
+        var out: [CGFloat] = [], limit = width - label / 2
+        for m in marks.reversed() {
+            let x = min(limit, max(label / 2, CGFloat(m.at) * (width - 16)))
+            out.append(x)
+            limit = x - label - 4
+        }
+        return out.reversed()
+    }
+
+    var body: some View {
+        let inAir = route ?? flying
+        let closeUp = !inAir && RunwayLine.showsCloseUp(flight.departure, now: now)
+        VStack(spacing: 2) {
+            RunwayLine(progress: inAir ? RunwayLine.enRoute(departure: flight.departure, arrival: flight.arrival, now: now)
+                                       : closeUp || flying ? RunwayLine.closeUp(now, departure: flight.departure)
+                                                           : RunwayLine.untilDeparture(flight.departure, now: now),
+                       height: 40, plane: 28, lift: inAir ? 0 : lift)
+                .overlay { if closeUp { ticks } }
+            if inAir {
+                HStack { Text(flight.origin); Spacer(); Text(flight.destination) }
+                    .font(Typo.text(13, .semibold, .caption)).foregroundStyle(Palette.muted)
+            } else if closeUp, !typeSize.isAccessibilitySize {
+                labels
+            } else if closeUp {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(Self.marks(flight).dropLast()) { Text($0.label + " " + $0.clock) }
+                }
+                .font(Typo.text(15).monospacedDigit()).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .animation(.easeInOut(duration: 0.4), value: inAir)
+        .onChange(of: flying) { _, up in if up { takeOff() } else { route = nil; lift = 0 } }
+    }
+
+    private var ticks: some View {
+        GeometryReader { geo in
+            ForEach(Self.marks(flight).dropLast()) { m in
+                RoundedRectangle(cornerRadius: 1).fill(Palette.accent).frame(width: 2, height: 12)
+                    .position(x: CGFloat(m.at) * (geo.size.width - 16), y: geo.size.height - 4)
+            }
+        }
+    }
+
+    private var labels: some View {
+        let marks = Self.marks(flight)
+        return GeometryReader { geo in
+            let x = Self.centers(marks, width: geo.size.width, label: 62)
+            ForEach(Array(marks.enumerated()), id: \.element.id) { i, m in
+                VStack(spacing: 0) {
+                    Text(m.label).foregroundStyle(Palette.muted)
+                    Text(m.clock).foregroundStyle(Palette.ink).monospacedDigit()
+                }
+                .font(Typo.label).lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: 62, alignment: .center)
+                .position(x: x[i], y: 17)
+            }
+        }
+        .frame(height: 34)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// 0,8 s über die Schwelle, danach die Strecke. „Bewegung reduzieren“: nur überblenden.
+    private func takeOff() {
+        guard !reduceMotion else { route = true; return }
+        route = false
+        withAnimation(.easeIn(duration: 0.8)) { lift = 1 }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(850))
+            route = true
+            lift = 0
+        }
     }
 }
 
@@ -372,6 +502,7 @@ struct EmptyPass: View {
             Image(systemName: "barcode.viewfinder").font(.system(size: 34, weight: .light)).frame(width: 92)
         }
         .foregroundStyle(Palette.muted)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(height: 150)
         .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
             .stroke(Palette.runwayAhead, style: StrokeStyle(lineWidth: 1.5, dash: [7, 6])))
@@ -392,7 +523,7 @@ struct EmptyPass: View {
 struct SampleTag: View {
     var body: some View {
         Text(T("sample.tag"))
-            .font(Typo.text(11, .regular, .caption2))
+            .font(Typo.label)
             .foregroundStyle(Palette.muted)
             .accessibilityLabel(T("sample.a11y"))
     }
@@ -420,7 +551,7 @@ struct OutlineTag: View {
     var body: some View {
         HStack(spacing: 5) {
             Circle().fill(color).frame(width: 6, height: 6)
-            Text(text).font(Typo.text(12, .semibold, .caption2)).foregroundStyle(color).lineLimit(1)
+            Text(text).font(Typo.text(13, .semibold, .caption)).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -443,8 +574,11 @@ struct Stamp: View {
 struct TableRow<Content: View>: View {
     var strong = false
     @ViewBuilder var content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(spacing: 10) { content }
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 10))
+        layout { content }
             .padding(.vertical, 11)
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .top) {
@@ -461,6 +595,7 @@ struct PageTitle: View {
         Text(text).font(Typo.head(size * 0.94)).tracking(-0.4).foregroundStyle(Palette.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.top, 6).padding(.bottom, 10)
             .accessibilityAddTraits(.isHeader)
     }
@@ -482,10 +617,104 @@ private struct BlockButton: View {
         configuration.label
             // Blindprüfung 3: schlanker Hauptknopf; Zweitaktionen als Textverweis ohne Rahmen.
             .font(Typo.text(16, outlined ? .regular : .semibold, .headline))
+            .multilineTextAlignment(.center).padding(.horizontal, outlined ? 0 : 16).padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: outlined ? 44 : 56)
             .foregroundStyle(outlined ? Palette.accent : isEnabled ? Palette.onAccent : Palette.disabledInk)
             // Gesperrt bleibt lesbar: eigene Farben statt Durchsichtigkeit.
             .background(outlined ? Color.clear : isEnabled ? Palette.accent : Palette.disabled, in: Capsule())
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
+}
+
+/// Zeile, deren Teile bei sehr großer Schrift untereinander stehen statt sich zu quetschen.
+struct FlexRow<Content: View>: View {
+    var alignment: VerticalAlignment = .center
+    var spacing: CGFloat = 12
+    @ViewBuilder let content: () -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                  : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        layout(content).frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Dehnt sich nur nebeneinander aus, untereinander verschwindet es.
+struct FlexGap: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+    }
+}
+
+/// Bordkarte im Detail: dieselbe Karte mit Abriss wie auf dem Start, 180 pt hoch. Links Abflug, rechts Ankunft, dazwischen die Bahn.
+struct DetailPass: View {
+    let flight: Flight
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        BoardingPassCard {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 14) { seite(true); seite(false) }
+            } else {
+                VStack(spacing: 10) {
+                    HStack(alignment: .top, spacing: 8) { seite(true); Spacer(minLength: 0); seite(false) }
+                    Spacer(minLength: 0)
+                    RunwayLine(progress: RunwayLine.enRoute(departure: flight.departure, arrival: flight.arrival, now: .now))
+                }
+                .frame(minHeight: 156)
+            }
+        } stub: {
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .center, spacing: 8) {
+                feld(T("detail.gate"), flight.gate)
+                feld(T("detail.seat"), flight.seat)
+                feld(T("detail.terminal"), flight.terminal)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Kürzel und Zeit; bei Verspätung darunter, was geplant war.
+    private func seite(_ abflug: Bool) -> some View {
+        let links = abflug || typeSize.isAccessibilitySize
+        let tz = (abflug ? flight.originAirport : flight.destinationAirport)?.timeZone
+        let late = abflug ? flight.departureDelayMinutes : flight.arrivalDelayMinutes
+        return VStack(alignment: links ? .leading : .trailing, spacing: 0) {
+            Text(abflug ? flight.origin : flight.destination).font(Typo.text(17)).foregroundStyle(Palette.muted)
+            Text((abflug ? flight.departure : flight.arrival).clock(in: tz)).font(Typo.light(34)).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            FieldLabel(text: T(abflug ? "detail.departure" : "detail.arrival"))
+            if late >= 15 {
+                Text(T("detail.planned", (abflug ? flight.scheduledDeparture : flight.scheduledArrival).clock(in: tz)))
+                    .font(Typo.text(13, .semibold, .caption)).foregroundStyle(Palette.signal)
+                Text("+" + late.hoursMinutes).font(Typo.text(13, .semibold, .caption)).foregroundStyle(Palette.signal)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func feld(_ label: String, _ value: String) -> some View {
+        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .center, spacing: 1) {
+            FieldLabel(text: label)
+            Text(value.isEmpty ? "–" : value).font(Typo.mono(17)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Eingabefeld mit gut lesbarem Platzhalter (der von iOS ist zu blass).
+struct ClearField: View {
+    let title: String
+    @Binding var text: String
+    let axis: Axis
+
+    init(_ title: String, text: Binding<String>, axis: Axis = .horizontal) {
+        self.title = title
+        _text = text
+        self.axis = axis
+    }
+
+    var body: some View { TextField(title, text: $text, prompt: Text(title).foregroundStyle(Palette.muted), axis: axis) }
 }

@@ -16,6 +16,8 @@
 9-rechte-groesste-schrift -shotStage 2 -seedDemo YES -startTab rights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-leer-groesste-schrift -shotStage 2 -startTab flights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-detail-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -openNext YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-logbuch-groesste-schrift -shotStage 2 -seedDemo YES -startTab logbook -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 10-fluege-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotRest 20
 light

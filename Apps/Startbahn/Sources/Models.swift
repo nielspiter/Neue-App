@@ -60,6 +60,11 @@ final class Flight {
     var cancellationNoticeDays: Int?
     /// Um wie viele Minuten der Ersatzflug früher abflog (nur bei Annullierung, vom Nutzer).
     var rerouteEarlierMinutes: Int?
+    /// Gab es bei einer Annullierung einen Ersatzflug? `nil` = noch nicht beantwortet.
+    var rerouted: Bool?
+    // Reisetag, beides freiwillig vom Nutzer: Marken auf der Startbahn.
+    var leaveAt: Date?
+    var boardingAt: Date?
     /// Sitz der Airline in der EU laut Nutzer (nur nötig, wenn die App das Kürzel nicht kennt).
     var airlineInEU: Bool?
     /// Tatsächliche Ankunft am Endziel (bei Annullierung: mit der Ersatzbeförderung).
@@ -121,7 +126,7 @@ final class Flight {
         let late: Int? = (d == .delay || actualArrival != nil) ? arrivalDelayMinutes : nil
         return Eu261.Input(from: origin, to: destination, airlineCode: airlineCode, disruption: d,
                            arrivalDelayMinutes: late, cancellationNoticeDays: cancellationNoticeDays,
-                           rerouteEarlierMinutes: rerouteEarlierMinutes, cause: cause, flightDate: scheduledDeparture, airlineInEU: airlineInEU)
+                           rerouteEarlierMinutes: rerouteEarlierMinutes, rerouted: rerouted, cause: cause, flightDate: scheduledDeparture, airlineInEU: airlineInEU)
     }
 
     var rights: Eu261.Result { Eu261.evaluate(rightsInput) }

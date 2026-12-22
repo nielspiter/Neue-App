@@ -48,6 +48,40 @@ struct CityNames: Sendable {
     }()
 }
 
+/// Suchwörter, die kein Stadtname sind: Inseln, Regionen, zweite Schreibweisen. Nur für die Suche, nie zum Anzeigen.
+enum SearchWords {
+    /// Ein Ziel mit seinen Namen in den Sprachen der App und den Flughäfen dafür, der wichtigste zuerst.
+    private static let places: [(names: String, codes: String)] = [
+        ("Mallorca|Majorca|Majorque|Maiorca|Majorka|Palma de Mallorca", "PMI"), ("Menorca|Minorca|Minorque|Minorka", "MAH"),
+        ("Ibiza|Eivissa", "IBZ"), ("Balearen|Baleares|Balearic Islands", "PMI IBZ MAH"),
+        ("Teneriffa|Tenerife|Teneryfa", "TFS TFN"), ("Lanzarote", "ACE"), ("Fuerteventura", "FUE"), ("La Palma", "SPC"),
+        ("Kanaren|Kanarische Inseln|Canary Islands|Canarias|Canaries|Canarie|Canárias|Canarische Eilanden|Wyspy Kanaryjskie", "LPA TFS ACE FUE"),
+        ("Kreta|Crete|Crète|Creta", "HER CHQ JSH"), ("Rhodos|Rhodes|Rodas|Rodi|Rodes|Rodos", "RHO"), ("Korfu|Corfu|Corfou|Corfú|Corfù", "CFU"),
+        ("Kos", "KGS"), ("Zakynthos|Zante", "ZTH"), ("Santorin|Santorini|Santoryn", "JTR"), ("Mykonos|Mikonos", "JMK"),
+        ("Kefalonia|Cefalonia|Kefallonia", "EFL"), ("Zypern|Cyprus|Chypre|Chipre|Cipro|Cypr", "LCA PFO"), ("Paphos|Pafos", "PFO"),
+        ("Malta|Malte|Valletta", "MLA"), ("Sizilien|Sicily|Sicile|Sicilia|Sicilië|Sycylia", "CTA PMO TPS"),
+        ("Sardinien|Sardinia|Sardaigne|Cerdeña|Sardegna|Sardenha|Sardinië|Sardynia", "OLB CAG AHO"),
+        ("Korsika|Corsica|Corse|Córcega|Córsega|Korsyka", "AJA BIA FSC CLY"), ("Madeira|Madère|Madera", "FNC"),
+        ("Azoren|Azores|Açores|Azzorre|Azory", "PDL TER"), ("Algarve", "FAO"), ("Costa del Sol|Andalusien|Andalucía|Andalusia", "AGP"),
+        ("Costa Blanca", "ALC"), ("Costa Brava|Gerona", "GRO"), ("Türkische Riviera|Side|Alanya", "AYT"), ("Marmaris", "DLM"),
+        ("Izmir|Smyrna", "ADB"), ("Scharm El-Scheich|Sharm el Sheikh", "SSH"), ("Djerba|Jerba|Dżerba", "DJE"),
+        ("Kiew|Kiev|Kyiv|Kijów", "KBP IEV"), ("Cracow|Krakow|Cracovie|Cracovia", "KRK"), ("Bali", "DPS"), ("Phuket", "HKT"),
+        ("Koh Samui", "USM"), ("Malediven|Maldives|Maldivas|Maldive|Malediwy", "MLE"), ("Mauritius|Maurice|Mauricio|Maurícia", "MRU"),
+        ("Seychellen|Seychelles|Seszele", "SEZ"), ("Dominikanische Republik|Dominican Republic", "PUJ"), ("Hawaii|Hawai", "HNL"),
+        ("Sri Lanka", "CMB"), ("Sansibar|Zanzibar", "ZNZ"), ("Island|Iceland|Islande|Islandia|Islanda|IJsland", "KEF"),
+        ("Mulhouse|Mülhausen|Freiburg", "BSL"), ("Allgäu", "FMM"), ("Montenegro", "TIV TGD"), ("Istrien|Istria|Istra", "PUY")
+    ]
+
+    static let byCode: [String: [String]] = {
+        var table: [String: [String]] = [:]
+        for place in places {
+            let names = place.names.split(separator: "|").map(String.init)
+            for code in place.codes.split(separator: " ") { table[String(code), default: []] += names }
+        }
+        return table
+    }()
+}
+
 enum Airports {
     /// EU-Staaten + EWR + Schweiz (Geltungsbereich der Verordnung 261/2004), dazu die Gebiete in äußerster Randlage Frankreichs
     /// und Åland mit eigenem Länderkürzel.
@@ -145,9 +179,11 @@ enum Airports {
     }
 
     private static let index: [Entry] = all.map { a in
-        let names = CityNames.byCode[a.iata]
-        let cities = ([a.baseCity] + (names.map { n in n.names + n.names.map { $0 + " " + n.suffix } } ?? [])).map(fold)
-        return Entry(airport: a, known: names != nil, cities: Array(Set(cities)), name: fold(a.name))
+        let names = CityNames.byCode[a.iata], words = SearchWords.byCode[a.iata]
+        let spoken = [a.baseCity] + (names.map { n in n.names + n.names.map { $0 + " " + n.suffix } } ?? []) + (words ?? [])
+        // „München“ auch als „Muenchen“, für Tastaturen ohne Umlaute.
+        let cities = spoken.flatMap { [fold($0), fold(spelledOut($0))] }
+        return Entry(airport: a, known: names != nil || words != nil, cities: Array(Set(cities)), name: fold(a.name))
     }
 
     /// Treffer zu Kürzel, Stadt (in jeder Sprache der App) oder Name; genaues Kürzel zuerst, dann die großen Städte.
@@ -170,6 +206,11 @@ enum Airports {
     private static func fold(_ s: String) -> String { s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
         // Diese Buchstaben haben keinen Grundbuchstaben für `folding`.
         .replacingOccurrences(of: "ł", with: "l").replacingOccurrences(of: "ß", with: "ss").replacingOccurrences(of: "ı", with: "i") }
+
+    /// ä → ae, ö → oe, ü → ue.
+    private static func spelledOut(_ s: String) -> String {
+        [("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("Ä", "Ae"), ("Ö", "Oe"), ("Ü", "Ue")].reduce(s) { $0.replacingOccurrences(of: $1.0, with: $1.1) }
+    }
 
     static func find(_ iata: String) -> Airport? { byCode[iata.uppercased()] }
 

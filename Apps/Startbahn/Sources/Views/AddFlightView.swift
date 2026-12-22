@@ -40,7 +40,7 @@ struct AddFlightView: View {
                     PageTitle(text: T("add.title"))
                     scanCard
                     Text(T("add.number")).font(Typo.text(14)).foregroundStyle(Palette.muted).padding(.top, 24)
-                    TextField(T("add.number.hint"), text: $number)
+                    TextField(T("add.number"), text: $number, prompt: Text(T("add.number.hint")).foregroundStyle(Palette.muted))
                         .font(Typo.light(40, .largeTitle))
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
@@ -53,6 +53,8 @@ struct AddFlightView: View {
 
                     Text(T("add.day")).font(Typo.text(14)).foregroundStyle(Palette.muted).padding(.top, 20)
                     dayRow
+                    Text(T("add.handNote")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
                     if showDatePicker {
                         DatePicker(T("add.day"), selection: $day, displayedComponents: .date)
                             .datePickerStyle(.graphical)
@@ -65,16 +67,14 @@ struct AddFlightView: View {
             .scrollDismissesKeyboard(.interactively)
             .background(Palette.paper)
             .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 8) {
+                // Erst mit einer Flugnummer erscheint der Knopf, dann direkt über der Tastatur.
+                if ready {
                     Button(T("add.next"), action: enter)
                         .buttonStyle(BlockButtonStyle())
-                        .disabled(!ready)
                         .accessibilityIdentifier("addNext")
-                    Text(T("add.handNote")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 18).padding(.vertical, 10)
+                        .background(Palette.paper)
                 }
-                .padding(.horizontal, 18).padding(.vertical, 10)
-                .background(Palette.paper)
             }
             .toolbar(.hidden, for: .navigationBar)
             .onAppear {
@@ -100,7 +100,7 @@ struct AddFlightView: View {
         }
     }
 
-    /// Karte mit Bordkarten-Umriss, 120 pt hoch: der schnellste Weg steht oben.
+    /// Karte mit Bordkarten-Umriss, 160 pt hoch: der schnellste Weg steht oben.
     private var scanCard: some View {
         Button { showScanner = true } label: {
             BoardingPassCard {
@@ -108,9 +108,9 @@ struct AddFlightView: View {
                     Text(T("scan.button")).font(Typo.text(18, .semibold, .headline)).foregroundStyle(Palette.ink)
                     Text(T("scan.what")).font(Typo.text(14)).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
                 }
-                .frame(minHeight: 96)
+                .frame(minHeight: 136)
             } stub: {
-                Image(systemName: "barcode.viewfinder").font(.system(size: 34, weight: .light)).foregroundStyle(Palette.accent)
+                Image(systemName: "barcode.viewfinder").font(.system(size: 44, weight: .light)).foregroundStyle(Palette.accent)
                     .frame(maxHeight: .infinity)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -133,6 +133,9 @@ struct AddFlightView: View {
                 }
                 .padding(.vertical, 6)
             }
+            // Vier Karten füllen genau die Breite zwischen den Rändern; beim Schieben laufen sie bis an die Kante.
+            .contentMargins(.horizontal, 18, for: .scrollContent)
+            .padding(.horizontal, -18)
             .onAppear {
                 if let today = days.first(where: { Calendar.current.isDateInToday($0) }) { proxy.scrollTo(today, anchor: .leading) }
             }
@@ -168,8 +171,8 @@ struct AddFlightView: View {
                         .foregroundStyle(on ? Palette.accent : Palette.ink)
                 }
             }
-            .padding(.horizontal, 12)
-            .frame(minWidth: 64, minHeight: 68)
+            .padding(.horizontal, 8)
+            .frame(minWidth: max(64, (UIScreen.main.bounds.width - 60) / 4), minHeight: 68)
             // Leicht: gewählt = getönte Fläche + feine Akzentlinie, sonst nur Haarlinie (Blindprüfung 15.12.).
             .background(on ? Palette.tint : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Palette.accent : Color.clear, lineWidth: 1.5))
@@ -235,7 +238,7 @@ struct ManualFlightView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(T("add.number.hint"), text: $draft.number).textInputAutocapitalization(.characters).autocorrectionDisabled()
+                    ClearField(T("add.number.hint"), text: $draft.number).textInputAutocapitalization(.characters).autocorrectionDisabled()
                     airportRow(T("manual.from"), code: $draft.from)
                     airportRow(T("manual.to"), code: $draft.to)
                     DatePicker(T("add.day"), selection: $draft.day, displayedComponents: .date)
@@ -254,8 +257,8 @@ struct ManualFlightView: View {
                     Text(T("manual.footer"))
                 }
                 Section {
-                    TextField(T("detail.seat"), text: $draft.seat).textInputAutocapitalization(.characters)
-                    TextField(T("detail.booking"), text: $draft.bookingCode).textInputAutocapitalization(.characters)
+                    ClearField(T("detail.seat"), text: $draft.seat).textInputAutocapitalization(.characters)
+                    ClearField(T("detail.booking"), text: $draft.bookingCode).textInputAutocapitalization(.characters)
                 }
             }
             .navigationTitle(T("add.manual"))
@@ -278,11 +281,11 @@ struct ManualFlightView: View {
         NavigationLink {
             AirportPicker(title: label, code: code)
         } label: {
-            HStack {
+            FlexRow {
                 Text(label)
-                Spacer()
+                FlexGap()
                 if let a = Airports.find(code.wrappedValue) {
-                    Text("\(a.city) · \(a.iata)").foregroundStyle(.secondary)
+                    Text("\(a.city) · \(a.iata)").foregroundStyle(Palette.muted)
                 } else {
                     // Kürzel von der Bordkarte, das die Tabelle nicht kennt: sagen statt still leeren.
                     Text(code.wrappedValue.isEmpty ? T("manual.choose") : T("manual.unknownAirport", code.wrappedValue)).foregroundStyle(Palette.muted)
@@ -295,14 +298,14 @@ struct ManualFlightView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
-                if let a = Airports.find(place) { Text(T("manual.localTime", a.city)).font(.footnote).foregroundStyle(.secondary) }
+                if let a = Airports.find(place) { Text(T("manual.localTime", a.city)).font(.footnote).foregroundStyle(Palette.muted) }
             }
-            Spacer()
-            TextField("00:00", text: text)
+            Spacer(minLength: 8)
+            TextField("00:00", text: text, prompt: Text(verbatim: "00:00").foregroundStyle(Palette.muted))
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .font(Typo.light(26, .title2))
-                .frame(maxWidth: 110)
+                .frame(maxWidth: 130)
                 .onChange(of: text.wrappedValue) { _, new in
                     let pretty = ClockTime.pretty(new)
                     if pretty != new { text.wrappedValue = pretty }
@@ -329,7 +332,7 @@ struct AirportPicker: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(a.city).foregroundStyle(Palette.ink)
-                        if !a.name.isEmpty { Text(a.name).font(.footnote).foregroundStyle(.secondary) }
+                        if !a.name.isEmpty { Text(a.name).font(.footnote).foregroundStyle(Palette.muted) }
                     }
                     Spacer()
                     Text(a.iata).font(Typo.mono(15)).foregroundStyle(a.iata == code ? Palette.accent : Palette.muted)

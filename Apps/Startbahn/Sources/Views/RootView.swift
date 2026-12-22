@@ -8,6 +8,7 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Query private var flights: [Flight]
+    @Environment(\.scenePhase) private var phase
     @State private var nav = AppNav()
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
 
@@ -35,6 +36,7 @@ struct RootView: View {
         // Was in den Mitteilungen steht, entscheidet: Auch ein neues Gate, eine andere Nummer oder Strecke plant neu.
         .onChange(of: ReminderPlanner.plans(flights: flights)) { _, _ in replan() }
         .onChange(of: core.purchases.hasAccess) { _, _ in replan() }
+        .onChange(of: phase) { _, now in if now == .active { FlightLive.sync(flights) } }
     }
 
     private var bar: some View {
@@ -85,6 +87,7 @@ struct RootView: View {
 
     private func replan() {
         let f = flights, access = core.purchases.hasAccess
+        FlightLive.sync(f)
         Task { nav.remindersDenied = await ReminderPlanner.refresh(flights: f, hasAccess: access) == .denied }
     }
 }
@@ -126,12 +129,13 @@ enum DemoData {
             return SampleFlights.flight(r, day: day, source: source, calendar: calendar)
         }
         let a = make(SampleFlights.connectionOut, 1); a.seat = "14A"
+        a.leaveAt = a.scheduledDeparture.addingTimeInterval(-150 * 60); a.boardingAt = a.scheduledDeparture.addingTimeInterval(-40 * 60)
         let b = make(SampleFlights.longOut, 1); b.seat = "32K"; b.arrivalTerminal = "1"
         let c = make(SampleFlights.longBack, 6)
         let p1 = make(SampleFlights.palma, -42); p1.actualArrival = p1.scheduledArrival.addingTimeInterval(221 * 60)
         p1.bookingCode = "K7Q2MX"
         let p2 = make(SampleFlights.lisbon, -185); p2.actualArrival = p2.scheduledArrival.addingTimeInterval(12 * 60)
-        let p3 = make(SampleFlights.zurich, -120); p3.status = .cancelled; p3.cancellationNoticeDays = 2; p3.cause = .airline
+        let p3 = make(SampleFlights.zurich, -120); p3.status = .cancelled; p3.cancellationNoticeDays = 2; p3.cause = .airline; p3.rerouted = false
         return [a, b, c, p1, p2, p3]
     }
 }

@@ -24,8 +24,10 @@ targets:
     sources:
       - Sources
       - Resources
+      - Shared
     dependencies:
       - package: PhotoCore
+      - target: AvinotaWidget
     info:
       path: Generated/Info.plist
       properties:
@@ -39,6 +41,8 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Avinota liest mit der Kamera den Strichcode Ihrer Bordkarte. Das Bild wird nicht gespeichert und nicht übertragen."
         ITSAppUsesNonExemptEncryption: false
+        # Startbahn auf Sperrbildschirm und Dynamic Island in den letzten vier Stunden (kein Push, kein Netz).
+        NSSupportsLiveActivities: true
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
     settings:
@@ -49,6 +53,32 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # Live-Aktivität „Die Startbahn“. Liest nichts und lädt nichts; die App übergibt fertige Texte.
+  AvinotaWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: Generated/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: Avinota
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.avinota.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
   StartbahnTests:
     type: bundle.unit-test
     platform: iOS

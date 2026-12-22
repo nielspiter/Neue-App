@@ -94,10 +94,21 @@ extension Int {
 }
 
 extension Date {
-    /// Restzeit bis zum Abflug: unter 24 Stunden „noch 21 h 09 min“, sonst „morgen“ oder „in 3 Tagen“.
+    /// „Morgen ab Wien“, „Mi. 23. Dez. ab Wien“: der Tag gilt am Abflugort.
+    func departureTitle(from now: Date, city: String, in tz: TimeZone?) -> String {
+        switch daysAhead(of: now, in: tz) {
+        case ...0: return T("hero.today", city)
+        case 1: return T("hero.tomorrow", city)
+        default: return T("hero.day", shortDay(in: tz), city)
+        }
+    }
+
+    /// Restzeit bis zum Abflug: unter 12 Stunden „noch 3 h 09 min“, unter 24 „noch 21 h“, sonst „morgen“ oder „in 3 Tagen“.
     func countdown(from now: Date, in tz: TimeZone?) -> String {
         let minutes = Int((timeIntervalSince(now) / 60).rounded(.up))
-        if minutes <= 24 * 60 { return T("time.left", max(0, minutes).hoursMinutes) }
+        // Mehr als zwölf Stunden vorher sind Minuten nur Ballast.
+        if minutes > 12 * 60, minutes <= 24 * 60 { return T("time.hours", Int((Double(minutes) / 60).rounded())) }
+        if minutes <= 12 * 60 { return T("time.left", max(0, minutes).hoursMinutes) }
         let days = daysAhead(of: now, in: tz)
         return days <= 1 ? T("day.tomorrow.low") : T("time.inDays", days)
     }

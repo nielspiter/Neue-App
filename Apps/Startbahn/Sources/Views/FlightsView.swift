@@ -101,9 +101,9 @@ struct FlightsView: View {
 
     /// Solange Beispiele gezeigt werden: klar sagen und mit einem Tipp entfernen.
     private var sampleNote: some View {
-        HStack(spacing: 10) {
+        FlexRow(spacing: 10) {
             Text(T("sample.note")).font(Typo.text(14)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 4)
+            FlexGap()
             Button(T("sample.remove")) { DemoData.removeSamples(from: context) }
                 .font(Typo.text(14, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
                 .accessibilityIdentifier("removeSample")
@@ -114,9 +114,9 @@ struct FlightsView: View {
     }
 
     private var reminderNote: some View {
-        HStack(spacing: 10) {
+        FlexRow(spacing: 10) {
             Text(T("remind.denied")).font(Typo.text(14)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 4)
+            FlexGap()
             Button(T("remind.settings")) {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
             }
@@ -130,13 +130,16 @@ struct FlightsView: View {
     @ViewBuilder
     private func hero(_ f: Flight) -> some View {
         let tz = f.originAirport?.timeZone
-        PageTitle(text: T("flights.next"))
         // Jede Minute neu, damit Restzeit und Flugzeug stimmen.
         TimelineView(.everyMinute) { tick in
             let now = ShotTime.now(tick.date, before: f.departure)
             VStack(alignment: .leading, spacing: 8) {
+                PageTitle(text: f.departure > now
+                          ? f.departure.departureTitle(from: now, city: f.originAirport?.city ?? f.origin, in: tz)
+                          : T("detail.route", f.originAirport?.city ?? f.origin, f.destinationAirport?.city ?? f.destination), size: 30)
+                    .padding(.bottom, -8)
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    HStack(alignment: .lastTextBaseline, spacing: 12) {
                         bigTime(f, tz)
                         Spacer(minLength: 8)
                         gate(f, .trailing)
@@ -146,16 +149,9 @@ struct FlightsView: View {
                         gate(f, .leading)
                     }
                 }
-                RunwayLine(progress: progress(f, now: now))
-                    .padding(.top, 6)
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        rest(f, now: now, tz: tz).lineLimit(1)
-                        Spacer(minLength: 8)
-                        ort(f).lineLimit(1)
-                    }
-                    VStack(alignment: .leading, spacing: 2) { rest(f, now: now, tz: tz); ort(f) }
-                }
+                DepartureRunway(flight: f, now: now)
+                // Über einen Tag vorher sagt schon der Titel, wann es losgeht.
+                if f.departure.timeIntervalSince(now) <= 86_400 { rest(f, now: now, tz: tz) }
             }
         }
         NavigationLink(value: f.uuid) {
@@ -179,10 +175,6 @@ struct FlightsView: View {
             .font(Typo.text(22, .semibold, .title2).monospacedDigit()).foregroundStyle(Palette.ink)
     }
 
-    private func ort(_ f: Flight) -> some View {
-        Text(f.originAirport?.city ?? f.origin).font(Typo.text(15)).foregroundStyle(Palette.muted)
-    }
-
     private func bigTime(_ f: Flight, _ tz: TimeZone?) -> some View {
         FlapText(text: f.departure.clock(in: tz), size: 45, warn: f.departureDelayMinutes >= 15)
     }
@@ -198,14 +190,9 @@ struct FlightsView: View {
         }
     }
 
-    private func progress(_ f: Flight, now: Date) -> Double {
-        if f.departure > now { return RunwayLine.untilDeparture(f.departure, now: now) }
-        return RunwayLine.enRoute(departure: f.departure, arrival: f.arrival, now: now)
-    }
-
     private func boardRow(_ f: Flight, strong: Bool) -> some View {
         TableRow(strong: strong) {
-            Text(f.departure.clock(in: f.originAirport?.timeZone)).font(Typo.mono(15)).frame(width: 52, alignment: .leading)
+            Text(f.departure.clock(in: f.originAirport?.timeZone)).font(Typo.mono(15)).frame(minWidth: 52, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(f.destinationAirport?.city ?? f.destination).font(Typo.text(16, .bold, .headline))
                 Text(f.displayNumber + " · " + f.departure.shortDay(in: f.originAirport?.timeZone)).font(Typo.mono(13, .caption)).foregroundStyle(Palette.muted)

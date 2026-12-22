@@ -11,49 +11,28 @@ struct FlightDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
     @State private var confirmDelete = false
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let depTZ = flight.originAirport?.timeZone
-        let arrTZ = flight.destinationAirport?.timeZone
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack {
+                FlexRow {
                     FieldLabel(text: flight.displayNumber + " · " + flight.scheduledDeparture.day(
-                        .dateTime.weekday(.wide).day().month(.twoDigits), in: depTZ))
-                    Spacer()
-                    SourceTag(source: flight.source)
+                        .dateTime.weekday(.wide).day().month(.wide), in: flight.originAirport?.timeZone))
+                    FlexGap()
+                    if flight.isSample { SampleTag() }
                 }
                 .padding(.top, 4)
-                PageTitle(text: T("detail.route", flight.origin, flight.destination), size: 30)
+                PageTitle(text: T("detail.route", flight.originAirport?.city ?? flight.origin, flight.destinationAirport?.city ?? flight.destination), size: 30)
 
-                // Verbesserung Astra Runde 2: je eine große Zeit (geplant nur, wenn abweichend), darunter eine ruhige Infozeile statt schmalem Abriss.
-                VStack(alignment: .leading, spacing: 14) {
-                    timeBlock(T("detail.departure"), planned: flight.scheduledDeparture, actual: flight.departure,
-                              late: flight.departureDelayMinutes, tz: depTZ)
-                    timeBlock(T("detail.arrival"), planned: flight.scheduledArrival, actual: flight.arrival,
-                              late: flight.arrivalDelayMinutes, tz: arrTZ)
-                    if flight.status == .cancelled {
-                        Text(T("status.cancelled")).font(Typo.text(14, .semibold)).foregroundStyle(Palette.signal)
-                    }
-                    Rectangle().fill(Palette.hair).frame(height: 1)
-                    let zellen = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-                                                              : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
-                    zellen {
-                        infoCell(T("detail.terminal"), flight.terminal)
-                        infoCell(T("detail.gate"), flight.gate)
-                        infoCell(T("detail.seat"), flight.seat)
-                        if !flight.baggageBelt.isEmpty { infoCell(T("detail.belt"), flight.baggageBelt) }
-                    }
+                DetailPass(flight: flight)
+                if flight.status == .cancelled {
+                    Text(T("status.cancelled")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.signal).padding(.top, 10)
                 }
-                .padding(16)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: Palette.rule))
-                .shadow(color: Palette.shadow, radius: 10, y: 4)
 
                 SectionRow(title: T("detail.facts"))
                 fact(T("detail.distance"), flight.distanceKm.map { $0.whole + " km" } ?? "–", strong: true)
                 fact(T("detail.duration"), flight.durationMinutes.hoursMinutes)
+                if !flight.baggageBelt.isEmpty { fact(T("detail.belt"), flight.baggageBelt) }
                 if !flight.arrivalTerminal.isEmpty { fact(T("detail.arrTerminal"), flight.arrivalTerminal) }
                 if !flight.aircraft.isEmpty { fact(T("detail.aircraft"), flight.aircraft) }
                 if !flight.bookingCode.isEmpty { fact(T("detail.booking"), flight.bookingCode) }
@@ -64,9 +43,10 @@ struct FlightDetailView: View {
                         nav.rightsFlight = flight.uuid
                         nav.tab = .rights
                     } label: {
-                        HStack {
+                        FlexRow {
                             Text(T("detail.rights", flight.rights.amount)).font(Typo.text(15, .bold, .headline))
-                            Spacer()
+                                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                            FlexGap()
                             Stamp(text: "EU 261")
                         }
                         .foregroundStyle(Palette.ink)
@@ -74,21 +54,26 @@ struct FlightDetailView: View {
                     .buttonStyle(.plain)
                 }
 
-                SectionRow(title: T("detail.source"))
-                Text(sourceText).font(Typo.text(12.5, .regular, .footnote)).foregroundStyle(Palette.muted)
+                Text(sourceText).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
 
-                HStack(spacing: 8) {
-                    ShareLink(item: shareText) { Text(T("detail.share")) }.buttonStyle(BlockButtonStyle(outlined: true))
-                    Button(T("detail.edit")) { editing = true }.buttonStyle(BlockButtonStyle())
+                Button(role: .destructive) { confirmDelete = true } label: {
+                    Text(T("action.delete")).font(Typo.text(16)).foregroundStyle(Palette.danger)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
                 }
-                .padding(.top, 16)
-                Button(T("action.delete"), role: .destructive) { confirmDelete = true }
-                    .font(Typo.text(14, .semibold)).foregroundStyle(Palette.signal).padding(.top, 14)
+                .buttonStyle(.plain)
+                .padding(.top, 24)
             }
             .padding(.horizontal, 18).padding(.bottom, 24)
         }
         .background(Palette.paper)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                ShareLink(item: shareText) { Image(systemName: "square.and.arrow.up") }.accessibilityLabel(T("detail.share"))
+                Button(T("detail.edit")) { editing = true }.accessibilityIdentifier("editFlight")
+            }
+        }
         .sheet(isPresented: $editing) { FlightEditView(flight: flight) }
         .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("action.delete"), role: .destructive) {
@@ -99,35 +84,10 @@ struct FlightDetailView: View {
         }
     }
 
-    private func timeBlock(_ label: String, planned: Date, actual: Date, late: Int, tz: TimeZone?) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            FieldLabel(text: label)
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                FlapText(text: actual.clock(in: tz), size: 22, warn: late >= 15)
-                if late >= 15 {
-                    Text(T("detail.planned", planned.clock(in: tz)) + " · +" + late.hoursMinutes)
-                        .font(Typo.text(13)).foregroundStyle(Palette.signal)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func infoCell(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            FieldLabel(text: label)
-            Text(value.isEmpty ? "–" : value.replacingOccurrences(of: " ", with: "\u{00A0}"))
-                .font(Typo.text(17, .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
     private func fact(_ label: String, _ value: String, strong: Bool = false) -> some View {
         TableRow(strong: strong) {
-            FieldLabel(text: label)
-            Spacer()
+            Text(label).font(Typo.text(15)).foregroundStyle(Palette.muted)
+            FlexGap()
             Text(value).font(Typo.mono(15)).foregroundStyle(Palette.ink).multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .combine)
@@ -162,11 +122,19 @@ struct FlightEditView: View {
                 Section(T("edit.mine")) {
                     Button(T("edit.route")) { draft = FlightDraft(flight: flight) }
                         .accessibilityIdentifier("editRoute")
-                    TextField(T("detail.seat"), text: $flight.seat).textInputAutocapitalization(.characters)
-                    TextField(T("detail.booking"), text: $flight.bookingCode).textInputAutocapitalization(.characters)
-                    TextField(T("detail.terminal"), text: $flight.terminal).textInputAutocapitalization(.characters)
-                    TextField(T("detail.gate"), text: $flight.gate).textInputAutocapitalization(.characters)
-                    TextField(T("edit.notes"), text: $flight.notes, axis: .vertical)
+                    ClearField(T("detail.seat"), text: $flight.seat).textInputAutocapitalization(.characters)
+                    ClearField(T("detail.booking"), text: $flight.bookingCode).textInputAutocapitalization(.characters)
+                    ClearField(T("detail.terminal"), text: $flight.terminal).textInputAutocapitalization(.characters)
+                    ClearField(T("detail.gate"), text: $flight.gate).textInputAutocapitalization(.characters)
+                    ClearField(T("edit.notes"), text: $flight.notes, axis: .vertical)
+                }
+                Section {
+                    OptionalTimeRow(label: T("edit.leave"), date: $flight.leaveAt, fallback: flight.departure.addingTimeInterval(-150 * 60), zone: flight.originAirport?.timeZone)
+                    OptionalTimeRow(label: T("edit.boarding"), date: $flight.boardingAt, fallback: flight.departure.addingTimeInterval(-40 * 60), zone: flight.originAirport?.timeZone)
+                } header: {
+                    Text(T("edit.day"))
+                } footer: {
+                    Text(T("edit.dayFooter"))
                 }
                 Section {
                     Picker(T("edit.what"), selection: $flight.disruptionRaw) {
@@ -178,6 +146,11 @@ struct FlightEditView: View {
                             .environment(\.timeZone, flight.destinationAirport?.timeZone ?? .current)
                     }
                     if flight.disruption == .cancellation {
+                        Picker(T("rights.reroutedQuestion"), selection: $flight.rerouted) {
+                            Text(T("answer.open")).tag(Bool?.none)
+                            Text(T("answer.no")).tag(Bool?.some(false))
+                            Text(T("answer.yes")).tag(Bool?.some(true))
+                        }
                         Stepper(T("edit.notice", flight.cancellationNoticeDays ?? 0),
                                 value: Binding(get: { flight.cancellationNoticeDays ?? 0 }, set: { flight.cancellationNoticeDays = $0 }),
                                 in: 0...60)
@@ -200,6 +173,8 @@ struct FlightEditView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("action.done")) {
                         flight.actualArrival = knowsArrival ? arrived : nil
+                        // Eine Ankunft bei einem annullierten Flug kann nur die mit dem Ersatzflug sein.
+                        if knowsArrival, flight.disruption == .cancellation, flight.rerouted == nil { flight.rerouted = true }
                         if knowsArrival, flight.disruption == .none, flight.arrivalDelayMinutes >= 15 { flight.disruption = .delay }
                         dismiss()
                     }
@@ -209,6 +184,22 @@ struct FlightEditView: View {
                 knowsArrival = flight.actualArrival != nil
                 arrived = flight.actualArrival ?? flight.arrival
             }
+        }
+    }
+}
+
+/// Uhrzeit, die auch fehlen darf: Schalter an, dann die Zeit am Flughafen.
+struct OptionalTimeRow: View {
+    let label: String
+    @Binding var date: Date?
+    let fallback: Date
+    let zone: TimeZone?
+
+    var body: some View {
+        Toggle(label, isOn: Binding(get: { date != nil }, set: { date = $0 ? fallback : nil }))
+        if date != nil {
+            DatePicker(label, selection: Binding(get: { date ?? fallback }, set: { date = $0 }))
+                .environment(\.timeZone, zone ?? .current)
         }
     }
 }

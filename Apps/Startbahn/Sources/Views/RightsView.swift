@@ -9,6 +9,7 @@ struct RightsView: View {
     @Environment(AppNav.self) private var nav
     @Query(sort: \Flight.scheduledDeparture, order: .reverse) private var flights: [Flight]
     @State private var path: [UUID] = []
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Vergangene oder gestörte eigene Flüge, die geprüft werden können. Beispiele bleiben draußen: Hier geht es um echtes Geld.
     private var candidates: [Flight] {
@@ -21,30 +22,31 @@ struct RightsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(text: T("rights.title"))
+                    // Erst das Geld, dann der Knopf, dann die Flüge; der Rechtstext steht ganz unten.
                     let total = open.reduce(0) { $0 + $1.rights.amount }
-                    let amount = Text(Double(total).money()).font(Typo.light(48)).foregroundStyle(total > 0 ? Palette.signal : Palette.ink)
-                    let from = Text(T("rights.fromFlights", open.count)).font(Typo.text(14)).foregroundStyle(Palette.muted)
-                    // Bei sehr großer Schrift Betrag und Zusatz untereinander, damit der Betrag nie abgeschnitten wird (Bildschirmfoto 18.12.).
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) { amount.lineLimit(1); from.lineLimit(1) }
-                        VStack(alignment: .leading, spacing: 2) { amount.lineLimit(1).minimumScaleFactor(0.5); from }
-                    }
-                    Text(T("rights.intro")).font(Typo.text(14)).foregroundStyle(Palette.ink).padding(.top, 6)
+                    Text(Double(total).money()).font(Typo.light(48)).foregroundStyle(Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    Text(open.isEmpty ? T("rights.nothingOpen") : open.count == 1 ? T("rights.fromFlight") : T("rights.fromFlights", open.count))
+                        .font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
                     if let first = open.first {
-                        // Handlungsfähig: direkt zum Fall mit Schreiben (Blindprüfung 2, 15.12.).
-                        Button(T("rights.claimNow")) { path = [first.uuid] }
+                        // Der Knopf nennt Betrag und Flug; er öffnet den Fall mit dem Schreiben.
+                        Button(T("rights.claimFor", Double(first.rights.amount).money(), first.displayNumber)) { path = [first.uuid] }
                             .buttonStyle(BlockButtonStyle()).padding(.top, 14)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                             .accessibilityIdentifier("claimNow")
                     }
 
-                    SectionRow(title: T("rights.flight"), trailing: T("rights.state"))
+                    SectionRow(title: T("rights.flight"))
                     if candidates.isEmpty {
                         Text(T("rights.empty")).font(Typo.text(15)).foregroundStyle(Palette.ink).padding(.vertical, 8)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     ForEach(Array(candidates.enumerated()), id: \.element.uuid) { i, f in
                         NavigationLink(value: f.uuid) { row(f, strong: i == 0) }.buttonStyle(.plain)
                     }
-                    Text(T("rights.disclaimer")).font(Typo.text(11.5, .regular, .caption)).foregroundStyle(Palette.muted).padding(.top, 14)
+                    Text(T("rights.intro") + " " + T("rights.disclaimer")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 20)
                 }
                 .padding(.horizontal, 18).padding(.bottom, 24)
             }
@@ -69,15 +71,17 @@ struct RightsView: View {
         return TableRow(strong: strong) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(f.displayNumber) \(f.originAirport?.city ?? f.origin) → \(f.destinationAirport?.city ?? f.destination)")
-                    .font(Typo.text(15, .bold, .headline)).lineLimit(2)
-                Text(f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone) + " · " + summary(f) + (r.amount > 0 ? " · " + Double(r.amount).money() : ""))
-                    .font(Typo.mono(12, .caption)).foregroundStyle(Palette.muted)
+                    .font(Typo.text(15, .bold, .headline)).fixedSize(horizontal: false, vertical: true)
+                Text(f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone) + " · " + summary(f))
+                    .font(Typo.text(13).monospacedDigit()).foregroundStyle(Palette.muted)
             }
-            Spacer(minLength: 0)
-            if let claimed = f.claimedAt {
-                OutlineTag(text: T("rights.claimed", claimed.formatted(.dateTime.day().month(.twoDigits).locale(AppLang.locale))))
-            } else if r.amount > 0 {
-                OutlineTag(text: T("rights.notClaimed"), color: Palette.signal)
+            FlexGap()
+            if r.amount > 0 {
+                VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+                    Text(Double(r.amount).money()).font(Typo.mono(17))
+                    Text(f.claimedAt.map { T("rights.claimed", $0.formatted(.dateTime.day().month(.twoDigits).locale(AppLang.locale))) } ?? T("rights.notClaimed"))
+                        .font(Typo.text(13)).foregroundStyle(Palette.muted)
+                }
             } else if r.verdict == .needsAirline {
                 OutlineTag(text: T("rights.airlineAsk"), color: Palette.signal)
             } else if r.verdict == .needsReroute {
@@ -85,7 +89,7 @@ struct RightsView: View {
             } else if r.verdict == .ukRules {
                 OutlineTag(text: T("rights.ukTag"))
             } else {
-                Text(T("rights.noClaim")).font(Typo.mono(11, .caption)).foregroundStyle(Palette.muted)
+                Text(T("rights.noClaim")).font(Typo.text(13)).foregroundStyle(Palette.muted)
             }
         }
         .foregroundStyle(Palette.ink)
@@ -112,9 +116,9 @@ struct RightsDetailView: View {
         let r = flight.rights
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack {
+                FlexRow {
                     FieldLabel(text: "\(flight.displayNumber) · \(flight.origin) → \(flight.destination) · \(flight.scheduledDeparture.shortDay(in: flight.originAirport?.timeZone))")
-                    Spacer()
+                    FlexGap()
                     if flight.isSample { SampleTag() }
                 }
                 .padding(.top, 4)
@@ -143,6 +147,30 @@ struct RightsDetailView: View {
                         .accessibilityIdentifier("airlineSeat")
                     }
                     .padding(12)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.top, 10)
+                }
+                // Annullierung ohne Angabe zum Ersatzflug: erst fragen, dann ein Betrag.
+                if Eu261.asksIfRerouted(flight.rightsInput) || (flight.rightsInput.disruption == .cancellation && flight.rerouted != nil) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("rights.reroutedQuestion")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
+                        Picker(T("rights.reroutedQuestion"), selection: $flight.rerouted) {
+                            Text(T("answer.open")).tag(Bool?.none)
+                            Text(T("answer.no")).tag(Bool?.some(false))
+                            Text(T("answer.yes")).tag(Bool?.some(true))
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("reroutedAnswer")
+                        if flight.rerouted == true, flight.actualArrival == nil {
+                            Button(T("rights.enterArrival")) { editing = true }
+                                .font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
+                        } else if flight.rerouted == nil {
+                            Text(T("rights.reroutedText")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .padding(.top, 10)
                 }
@@ -184,9 +212,9 @@ struct RightsDetailView: View {
                 SectionRow(title: T("rights.why"))
                 ForEach(Array(r.checks.enumerated()), id: \.offset) { i, c in
                     TableRow(strong: i == 0) {
-                        Text(checkText(c)).font(Typo.text(15)).foregroundStyle(Palette.ink)
-                        Spacer()
-                        if ["rights.check.cause", "rights.check.rerouteDeparture"].contains(c.key), c.passed == nil {
+                        Text(checkText(c)).font(Typo.text(15)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                        FlexGap()
+                        if ["rights.check.cause", "rights.check.rerouteDeparture", "rights.check.rerouted"].contains(c.key), c.passed == nil {
                             OutlineTag(text: T("rights.ask"), color: Palette.signal)
                         } else {
                             Text(checkValue(c)).font(Typo.mono(14))
@@ -196,7 +224,7 @@ struct RightsDetailView: View {
                 }
 
                 SectionRow(title: T("rights.deadline"), trailing: r.deadline.formatted(.dateTime.day().month(.twoDigits).year().locale(AppLang.locale)))
-                Text(T("rights.deadlineNote")).font(Typo.text(12)).foregroundStyle(Palette.muted)
+                Text(T("rights.deadlineNote")).font(Typo.text(13)).foregroundStyle(Palette.muted)
 
                 if r.amount > 0 {
                     Button {
@@ -211,8 +239,8 @@ struct RightsDetailView: View {
                     .buttonStyle(BlockButtonStyle(outlined: true)).padding(.top, 8)
                 }
                 Button(T("rights.correct")) { editing = true }
-                    .font(Typo.text(14, .semibold)).foregroundStyle(Palette.ink).padding(.top, 14)
-                Text(T("rights.disclaimer")).font(Typo.text(11.5, .regular, .caption)).foregroundStyle(Palette.muted).padding(.top, 10)
+                    .font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink).frame(minHeight: 44).padding(.top, 8)
+                Text(T("rights.disclaimer")).font(Typo.text(13)).foregroundStyle(Palette.muted).padding(.top, 10)
             }
             .padding(.horizontal, 18).padding(.bottom, 24)
         }

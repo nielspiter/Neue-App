@@ -12,6 +12,7 @@ import Foundation
 /// - Art. 5(1)(c): keine Entschädigung bei Annullierung, die ≥ 14 Tage vorher mitgeteilt wurde.
 /// - Art. 5(1)(c)(ii)/(iii): auch keine bei 7 bis 13 Tagen Vorlauf, wenn der Ersatzflug höchstens 2 h früher abfliegt und weniger
 ///   als 4 h später ankommt; unter 7 Tagen bei höchstens 1 h früher und weniger als 2 h später.
+/// - Ohne Angabe, ob es einen Ersatzflug gab, nennt die App bei Annullierung keinen festen Betrag, sondern fragt.
 /// - Großbritannien hat seit dem Austritt eine eigene, fast gleiche Regelung (UK 261): dafür nur ein Hinweis, kein Betrag.
 /// - Art. 5(3): keine Entschädigung bei außergewöhnlichen Umständen (Unwetter, Fluglotsenstreik, Sicherheitsrisiko).
 /// - Frist (Deutschland): 3 Jahre ab Ende des Jahres des Flugs (§§ 195, 199 BGB).
@@ -42,6 +43,8 @@ enum Eu261 {
         var cancellationNoticeDays: Int?
         /// Wie viele Minuten der Ersatzflug früher abflog als geplant (0 = gleich oder später); `nil` = nicht bekannt.
         var rerouteEarlierMinutes: Int?
+        /// Gab es bei einer Annullierung einen Ersatzflug? `nil` = nicht angegeben.
+        var rerouted: Bool?
         var cause: Cause = .unknown
         var flightDate: Date
         /// Sitz der Airline in der EU/EWR/Schweiz, wie ihn der Nutzer angegeben hat; `nil` = nicht angegeben.
@@ -133,9 +136,15 @@ enum Eu261 {
 
     /// Muss nach dem Abflug des Ersatzflugs gefragt werden? Nur wenn er früh genug ankam, dass die Antwort entscheidet.
     static func asksForReroute(_ input: Input) -> Bool {
-        guard input.disruption == .cancellation, let late = input.arrivalDelayMinutes else { return false }
+        guard input.disruption == .cancellation, input.rerouted != false, let late = input.arrivalDelayMinutes else { return false }
         let notice = input.cancellationNoticeDays ?? 0
         return notice < 14 && late < rerouteLimits(noticeDays: notice).late
+    }
+
+    /// Annullierung unter 14 Tagen vorher, und niemand hat gesagt, ob es einen Ersatzflug gab und wann er ankam: erst fragen.
+    static func asksIfRerouted(_ input: Input) -> Bool {
+        input.disruption == .cancellation && (input.cancellationNoticeDays ?? 0) < 14
+            && input.rerouted != false && input.arrivalDelayMinutes == nil
     }
 
     /// Frist zum Einfordern (Deutschland): 31.12. des dritten Jahres nach dem Flugjahr.
@@ -198,6 +207,11 @@ enum Eu261 {
             let ok = notice < 14
             checks.append(Check(key: "rights.check.notice", value: "\(notice)", passed: ok))
             guard ok else { return done(.none) }
+            // Bei außergewöhnlichen Umständen gibt es so oder so nichts, dann muss auch niemand antworten.
+            if asksIfRerouted(input), input.cause != .extraordinary {
+                checks.append(Check(key: "rights.check.rerouted", value: "?", passed: nil))
+                return done(.needsReroute)
+            }
             if asksForReroute(input) {
                 let grenze = rerouteLimits(noticeDays: notice).earlier
                 guard let frueher = input.rerouteEarlierMinutes else {
@@ -207,7 +221,8 @@ enum Eu261 {
                 checks.append(Check(key: "rights.check.rerouteDeparture", value: Self.hm(frueher), passed: frueher > grenze))
                 if frueher <= grenze { return done(.none) }
             }
-            if let late = input.arrivalDelayMinutes, late <= reductionLimitMinutes(distanceKm: d, intraEU: intraEU) {
+            // „Kein Ersatzflug“ gilt auch dann, wenn noch eine alte Ankunftszeit dasteht.
+            if input.rerouted != false, let late = input.arrivalDelayMinutes, late <= reductionLimitMinutes(distanceKm: d, intraEU: intraEU) {
                 reduced = true
                 checks.append(Check(key: "rights.check.reroute", value: Self.hm(late), passed: nil))
             }
