@@ -34,7 +34,7 @@ Freigaberegel der Messlatte und mit dem Ja von Niels.
 | Gespielter Absatz hervorgehoben, Tipp spielt ab Stelle, Tempo, 15 s | `TranscriptView.swift` Z. 189 ff. (`isCurrent`), `transcript.playFrom`, `player.rate`, `player.back/forward` |
 | Sprecher von Hand, auch für alle Absätze | `SpeakerPicker`, `speaker.everywhere`; keine automatische Stimmen-Erkennung behauptet |
 | Text korrigieren, Ordner | `transcript.edit`, `FoldersView` |
-| Volltextsuche mit Satz und Zeit, Sprung an die Stelle | `SearchView.swift`, `search.tapHint`, `search.play` |
+| Volltextsuche mit Satz und Zeit, Sprung an die Stelle | `SearchView.swift`, `search.play` |
 | Teilen: Text, PDF, SRT, M4A, Sprecher/Zeitmarken ein/aus | `Export.swift` (`pdf, txt, srt, audio`), `me.export.speakers/timestamps` |
 | Zusammenfassung nur iOS 26 + Apple Intelligence, auf dem Gerät | `Summary.swift` (`FoundationModels`, `SystemLanguageModel.default.availability`), `summary.unavailable.body` |
 | 8 App-Sprachen, in der App umschaltbar | `L10n.swift` `codes`, `ProfileView` „Sprache der App“ |

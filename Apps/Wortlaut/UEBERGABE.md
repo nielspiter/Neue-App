@@ -1,6 +1,11 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~18:05 Wien
 
 ---
+## Stand 22.12.2026 (Zugang 2, Umsetzung der Prüfung) – ZUERST LESEN
+- Aufgaben: `koordination/pruefung-apps/Wortlaut.md` und `design/Wortlaut.md` auf `cznay1`. P1–P8 und D1–D6 sind gebaut,
+  Tests in `Tests/AssemblerTests.swift` und `Tests/RecorderTests.swift` (Mikrofon und Erkennung nachgebaut).
+- Offen: Gerätetest (Anruf, 60 Min., Kopfhörer), Live-Aktivität/Widget/Kurzbefehl, App-Eintrag bei Apple.
+
 ## Konto 1 = Besitzer (16.12. ~12:50 Wien, Auftrag 11:00) – ZUERST LESEN
 - Aufnahme v4, Abschrift v2, Ordner v4 nach Hellzeile v10 gebaut (Commit 01eeefa5); Prüflauf grün: https://github.com/nielspiter/Neue-App/actions/runs/49786094338. Damit alle 7 Bildschirme auf Platz 1.
 - Abweichungen: Aufnahme ohne Sprecherspur (Recorder trennt keine Stimmen) → Pegel + „n Stellen markiert“; „…“-Menü für Verwerfen; Ordner umbenennen neu.
