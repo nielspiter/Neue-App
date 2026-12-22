@@ -18,10 +18,10 @@ enum AppRecipe {
             cornerRadius: Lupe.radius,
             scanSymbol: "camera",
             surface: .filled,
-            buttonShape: .rounded,
+            buttonShape: .capsule,
             buttonFill: .solid,
             backdrop: .grouped,
-            headingWeight: .heavy,
+            headingWeight: .semibold,
             layout: LayoutVariants(
                 shell: .classic,
                 onboardingProgress: .segments,
@@ -39,9 +39,10 @@ enum AppRecipe {
         return theme
     }()
 
-    static let config = AppConfig(
+    /// Neu gelesen bei jedem Sprachwechsel (`texts`).
+    static var config: AppConfig { AppConfig(
         id: appID,
-        displayName: "Autolupe",
+        displayName: "Rondaro",
         theme: theme,
         // Gratis ist genau eine vollständige Besichtigung; das regelt die App selbst (`GarageStore.isFree`).
         freeScans: 0,
@@ -56,8 +57,23 @@ enum AppRecipe {
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/autolupe/privacy.html")!,
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/autolupe/support.html")
-        )
-    )
+        ),
+        texts: coreTexts
+    ) }
+
+    /// Wortlaute für Texte des Kerns: zuerst die des Kerns in der gewählten Sprache (der Kern selbst kennt nur die des
+    /// iPhones), darüber die eigenen dieser App (`core.<Schlüssel>`).
+    static var coreTexts: [String: String] {
+        var texts = CoreStrings.table(language: LupeLanguage.current)
+        for key in ownCoreKeys { texts[key] = T("core." + key) }
+        return texts
+    }
+
+    /// Kern-Texte, die hier etwas anderes sagen müssen: Die erste Besichtigung ist gratis, „Alles löschen“ nennt genau, was weg ist.
+    static let ownCoreKeys = [
+        "onboarding.price.nofree", "onboarding.price.nofree.trial", "onboarding.price.nofree.unknown", "settings.noFree",
+        "settings.getPremium", "settings.delete.message", "settings.language", "paywall.restore", "paywall.terms",
+    ]
 
     static var paywall: PaywallContent {
         PaywallContent(

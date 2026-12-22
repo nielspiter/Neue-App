@@ -100,15 +100,20 @@ struct VIN: Equatable, Sendable {
 
     /// Modelljahr aus Stelle 10. Zwei mögliche Jahre (z. B. G = 1986 oder 2016): In Nordamerika entscheidet
     /// Stelle 7 (Ziffer = bis 2009, Buchstabe = ab 2010); sonst gilt das jüngste Jahr, das nicht in der Zukunft liegt.
-    /// Europäische Hersteller müssen das Zeichen nicht setzen; das Ergebnis ist dann nur ein Hinweis.
-    func modelYear(referenceYear: Int) -> Int? {
+    /// Außerhalb Nordamerikas nur bei Marken, die das Zeichen durchgehend setzen (`Manufacturer.usesYearCode`); bei anderen
+    /// bedeutet Stelle 10 etwas anderes, dann gibt es keine Aussage statt eines falschen Jahres.
+    /// Mit Erstzulassung gilt von beiden Jahren das nähere (T = 1996 oder 2026).
+    func modelYear(referenceYear: Int, registrationYear: Int? = nil) -> Int? {
         guard isWellFormed, let code = char(10), let index = VIN.yearCodes.firstIndex(of: code) else { return nil }
         let older = 1980 + index
         let newer = older + 30
         if isNorthAmerican, let seventh = char(7) {
             return seventh.isNumber ? older : newer
         }
-        return newer <= referenceYear + 1 ? newer : older
+        guard manufacturer?.usesYearCode == true else { return nil }
+        guard newer <= referenceYear + 1 else { return older }
+        if let registrationYear, abs(registrationYear - older) < abs(registrationYear - newer) { return older }
+        return newer
     }
 
     // MARK: Hersteller, Modell, Werk
@@ -161,6 +166,11 @@ struct Manufacturer: Equatable, Sendable {
     /// Zusatz („Pkw“, „Nutzfahrzeuge“, „USA“ …), leer wenn keiner.
     let detail: String
     let group: Group
+    /// Setzt diese Marke das Modelljahr-Zeichen (Stelle 10) auch in Europa durchgehend? Nur sichere Fälle; Mercedes-Benz,
+    /// BMW, Ford, Renault, Peugeot, Citroën, Fiat, Toyota und andere nutzen die Stelle in Europa anders oder uneinheitlich.
+    var usesYearCode: Bool {
+        group == .vwGroup || ["Porsche", "Opel", "Volvo", "Saab", "Jaguar", "Land Rover", "Hyundai", "Kia", "Tesla"].contains(brand)
+    }
     /// Marke für die Werk-Tabelle.
     var wmiBrand: String { brand }
 
@@ -226,10 +236,11 @@ enum ListingMatch: Equatable, Sendable {
         return normalize(decoded).contains(l) ? .match : .mismatch
     }
 
-    /// Modelljahr gegen Erstzulassung: passt bei höchstens einem Jahr Abstand (Modelljahr beginnt oft im Vorjahr).
+    /// Modelljahr gegen Erstzulassung: Das Modelljahr beginnt oft im Vorjahr, und Lagerwagen werden bis zu zwei Jahre später
+    /// zugelassen. Beides ist normal und gilt als passend.
     static func year(_ modelYear: Int?, registrationYear: Int?) -> ListingMatch {
         guard let modelYear, let registrationYear else { return .unknown }
-        return abs(modelYear - registrationYear) <= 1 ? .match : .mismatch
+        return (-1...2).contains(registrationYear - modelYear) ? .match : .mismatch
     }
 
     private static func normalize(_ text: String) -> String {

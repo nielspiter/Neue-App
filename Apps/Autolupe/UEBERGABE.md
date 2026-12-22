@@ -5,13 +5,23 @@ Autolupe; nach jedem Fix `git checkout claude/fahrzeugcheck-lauf && git merge --
 `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/fahrzeugcheck-lauf`; höchstens 3 echte Bau-Läufe am Tag).
 Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, Listen vollständig überschreiben). Entscheidungen/Annahmen: `koordination/entscheidungen/fahrzeugcheck.md`.
 
+## Stand 22.12.2026 (Funktions- und Designprüfung umgesetzt)
+- Karte: `Views/TopViewMap.swift` (Zeichnung `CarDrawing` im Raster 100 × 220, `CarMap`), Bausteine: `Views/Bausteine.swift` (Urteil, Betrag, Kapsel-Schalter,
+  Befund-Zeile, Foto mit Ring, Fortschrittslinie). Farben nur in `Style/Pruefbericht.swift` (Stil `frischluft`; neu `btn`, `pin`, `dot`, `ring`, `thumb`).
+- Fundstelle je Befund: Proxy-Rezept Fassung 2 (`photo`, `spot_x`, `spot_y`); ältere App-Fassungen lesen die Felder nicht. Der Proxy muss dafür
+  neu veröffentlicht werden (`proxy.yml`); ohne neue Fassung zeigt die App keinen Ring, alles andere geht.
+- Urteil: `Rules.verdict` braucht 9 Stationen samt Motorraum, Innenraum, Reifen; Warnleuchte, Tacho-Abweichung oder unsicherer ernster Verdacht = „Erst klären“.
+- Beispiel: nur Station „Kotflügel vorn rechts“ (`StationAnalysis.sample`), Bild `Resources/DemoPhotos/demo-scan.jpg` (selbst gerechnet,
+  `qa/beispielfotos/Autolupe/`). Beim Austausch `SampleSpot` anpassen.
+- Texte direkt in `Resources/<sprache>.lproj` pflegen (das alte `werkzeuge/texte.py` ist entfernt). Kern-Texte der App: Schlüssel `core.*`, `AppRecipe.ownCoreKeys`.
+
 ## Stand 18.12.2026 17:00 Wien (Konto 1, besitzer, ohne Wecker)
 Erledigt: Übersetzungen gegengelesen (UEBERSETZUNG_GEPRUEFT.md), STORE.md (8 Sprachen, `python3 store/pruefen.py`), BEGRUENDUNG.md, VORSTELLUNG.md,
 APP.md Standardabfrage, ZAHLEN.md (WMI/Werke geprüft), 14 Bildschirmfotos (`docs/screenshots/Autolupe-*`, Schalter `-shotOpen report|vin`, `-al.stil`),
 „1 Befund“ (Schlüssel `*.one`), Beispiel-Bestand frisch je Foto. Prüflauf 50313920732 grün. App-ID bei Apple angelegt (Lauf 50254042633).
 **Einziger Rest vor TestFlight:** App-Eintrag in App Store Connect (nur Niels, koordination/FUER_NIELS_AM_ENDE.md). Danach:
 `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/fahrzeugcheck-lauf -f inputs[app]=Autolupe`
-(vorher prüfen mit Lauf „Apple einrichten“ auf claude/fahrzeugcheck-leitbild: Zeile „✓ Autolupe“). `werkzeuge/texte.py` ist veraltet (gesperrt).
+(vorher prüfen mit Lauf „Apple einrichten“ auf claude/fahrzeugcheck-leitbild: Zeile „✓ Autolupe“).
 
 ## Erledigt
 - APP.md, VERLAUF.md, LEITBILD.md (carVertical DE 4,7★; US CARFAX 4,9★), SOLL.md (Nische Foto-Rundgang + VIN offline, ohne Datenkauf; Variante classic|segments|tiles|mittig|

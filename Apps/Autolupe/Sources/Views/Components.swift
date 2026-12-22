@@ -9,6 +9,7 @@ struct FinStrip: View {
     let vin: VIN
     var large = false
     var referenceYear: Int = Calendar(identifier: .gregorian).component(.year, from: Date())
+    var registrationYear: Int?
 
     private var chars: [Character] { Array(vin.text.prefix(17)) }
 
@@ -16,7 +17,7 @@ struct FinStrip: View {
         guard vin.isWellFormed else { return false }
         switch position {
         case 7, 8: return vin.modelName != nil
-        case 10: return vin.modelYear(referenceYear: referenceYear) != nil
+        case 10: return vin.modelYear(referenceYear: referenceYear, registrationYear: registrationYear) != nil
         case 11: return vin.plantName != nil
         default: return false
         }
@@ -81,6 +82,7 @@ struct FinStrip: View {
 struct FinLegend: View {
     let vin: VIN
     var referenceYear: Int = Calendar(identifier: .gregorian).component(.year, from: Date())
+    var registrationYear: Int?
 
     var body: some View {
         FlowLayout(spacing: 10) {
@@ -95,7 +97,7 @@ struct FinLegend: View {
             if let ninth = vin.char(9), vin.isWellFormed {
                 entry(String(ninth), T("vin.check.short"), accent: false)
             }
-            if let year = vin.modelYear(referenceYear: referenceYear), let code = vin.char(10) {
+            if let year = vin.modelYear(referenceYear: referenceYear, registrationYear: registrationYear), let code = vin.char(10) {
                 entry(String(code), T("vin.year.value", String(year)), accent: true)
             }
             if let code = vin.plantCode {
@@ -116,35 +118,6 @@ struct FinLegend: View {
     }
 }
 
-// MARK: - Stationsstreifen
-
-/// 12 Felder: fertig = Schwarz, aktuell = Zinnober, offen = Grau, übersprungen = Rahmen.
-struct StationStrip: View {
-    let inspection: Inspection
-    let current: StationID?
-
-    var body: some View {
-        HStack(spacing: Lupe.light ? 4 : 3) {
-            ForEach(StationID.allCases) { station in
-                let record = inspection.record(station)
-                if Lupe.light {
-                    // v2.2: feine 3-pt-Linien statt Blöcke.
-                    Capsule()
-                        .fill(station == current ? Lupe.ac : (record.done ? Lupe.fg.opacity(0.55) : Lupe.line))
-                        .frame(height: 3)
-                } else {
-                    Rectangle()
-                        .fill(station == current ? Lupe.ac : (record.done ? Lupe.fg : Lupe.soft))
-                        .overlay(Rectangle().strokeBorder(record.skipped && !record.done ? Lupe.fg : Color.clear, lineWidth: 1))
-                        .frame(height: 8)
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("walk.progress", inspection.doneCount))
-    }
-}
-
 // MARK: - Zeitleiste der Besichtigung
 
 struct InspectionTimeline: View {
@@ -156,7 +129,7 @@ struct InspectionTimeline: View {
             ForEach(Milestone.allCases, id: \.self) { milestone in
                 let done = store.isDone(milestone, car: car)
                 VStack(alignment: .leading, spacing: 4) {
-                    Capsule().fill(done ? (Lupe.light ? Lupe.ac : Lupe.fg) : (Lupe.light ? Lupe.line : Lupe.soft)).frame(height: Lupe.light ? 2 : 6)
+                    Capsule().fill(done ? Lupe.btn : Lupe.line).frame(height: 4)
                     Text(T(milestone.titleKey))
                         .lupe(.note)
                         .foregroundStyle(done ? Lupe.fg : Lupe.mute)
@@ -172,36 +145,6 @@ struct InspectionTimeline: View {
 }
 
 // MARK: - Spanne, Reifen, Kilometer
-
-/// Balken 0 … Höchstwert mit der Spanne als Zinnober-Feld.
-struct RangeBar: View {
-    let low: Double
-    let high: Double
-    let maximum: Double
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            GeometryReader { proxy in
-                let w = proxy.size.width
-                let m = max(maximum, high, 1)
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Lupe.light ? Lupe.line : Lupe.soft)
-                    Capsule().fill(Lupe.ac)
-                        .frame(width: max(4, w * CGFloat((high - low) / m)))
-                        .offset(x: w * CGFloat(low / m))
-                }
-            }
-            .frame(height: Lupe.light ? 4 : 18)
-            HStack {
-                Text(Fmt.euro(0)).lupe(.monoSmall)
-                Spacer()
-                Text(Fmt.euro(max(maximum, high))).lupe(.monoSmall)
-            }
-            .foregroundStyle(Lupe.mute)
-        }
-        .accessibilityHidden(true)
-    }
-}
 
 /// Reifenprofil 0–8 mm: unter 1,6 mm verboten (schraffiert), Markierung vorn (und hinten, falls bekannt).
 struct TreadScale: View {
@@ -247,12 +190,14 @@ struct TreadScale: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(T("report.tread.legal")).lupe(.note).foregroundStyle(Lupe.mute)
                 Spacer(minLength: 8)
-                Text(treadText).lupe(.noteStrong).foregroundStyle(Lupe.fg)
+                Text(treadText).lupe(.noteStrong).foregroundStyle(isIllegal ? Lupe.warn : Lupe.fg)
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("report.tread") + ": " + treadText)
     }
+
+    private var isIllegal: Bool { [front, rear].compactMap { $0 }.contains { $0 < Rules.legalTreadMm } }
 
     private var treadText: String {
         var parts: [String] = []
@@ -303,46 +248,10 @@ struct MileageStrip: View {
                 }
             }
             .frame(height: 26)
-            Text(T("report.km.usual", Fmt.int((usual.lowerBound / 1000).rounded()), Fmt.int((usual.upperBound / 1000).rounded())))
+            Text(T("report.km.usual", Fmt.distance(km: (usual.lowerBound / 1000).rounded() * 1000), Fmt.distance(km: (usual.upperBound / 1000).rounded() * 1000)))
                 .lupe(.monoSmall).foregroundStyle(Lupe.mute)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Zeile im Bericht: Kante links (Zinnober = auffällig, Grau = sonst), Titel, Euro, Sicherheit, Station, Begründung.
-struct FindingRow: View {
-    let finding: Finding
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            if Lupe.light {
-                // v2.2: kleiner Punkt statt dickem Streifen; Warnfarbe nur bei echten Mängeln.
-                Circle().fill(finding.isFlag ? Lupe.warn : Lupe.line).frame(width: 8, height: 8).padding(.top, 7)
-            } else {
-                Rectangle().fill(finding.isFlag ? Lupe.ac : Lupe.soft).frame(width: 5)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(finding.title).lupe(.rowTitle).foregroundStyle(Lupe.fg)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 6)
-                    if finding.discountHigh > 0 {
-                        Text(Fmt.euroRange(finding.discountLow, finding.discountHigh)).lupe(.mono).foregroundStyle(Lupe.fg)
-                    }
-                }
-                HStack(spacing: 8) {
-                    ConfidenceBadge(finding.confidence, style: .dots)
-                    Text(T("report.station", finding.station.number)).lupe(.note).foregroundStyle(Lupe.mute)
-                    Text(T(finding.severity.titleKey)).lupe(.note).foregroundStyle(Lupe.mute)
-                }
-                if !finding.reason.isEmpty {
-                    Text(finding.reason).lupe(.note).foregroundStyle(Lupe.fg)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
 }

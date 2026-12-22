@@ -104,13 +104,19 @@ final class GarageStore {
 
     func inspection(_ id: UUID) -> Inspection? { data.inspections.first { $0.id == id } }
 
-    /// Neueste Besichtigung eines Autos.
+    /// Neueste Besichtigung eines Autos mit Inhalt; ein gerade erst angelegter, leerer Rundgang verdeckt keinen Bericht.
     func latestInspection(for carID: UUID) -> Inspection? {
-        data.inspections.filter { $0.carID == carID }.max { $0.started < $1.started }
+        let own = data.inspections.filter { $0.carID == carID }
+        return own.filter { $0.doneCount > 0 }.max { $0.started < $1.started } ?? own.max { $0.started < $1.started }
     }
 
-    /// Alle Berichte, neueste zuerst.
+    /// Verworfene Autos: bleiben über die Autowahl erreichbar.
+    var discardedCars: [Car] { cars.filter(\.discarded) }
+
+    /// Alle Rundgänge, neueste zuerst.
     var inspections: [Inspection] { data.inspections.sorted { $0.started > $1.started } }
+    /// Berichte: Rundgänge mit mindestens einer ausgewerteten Station.
+    var reports: [Inspection] { inspections.filter { $0.doneCount > 0 } }
 
     /// Angefangener Rundgang (noch nicht alle Stationen fertig oder übersprungen, nicht abgeschlossen).
     var runningInspection: Inspection? {
@@ -119,8 +125,9 @@ final class GarageStore {
 
     /// Autos im Vergleich (höchstens drei, mit Bericht).
     var compared: [(car: Car, inspection: Inspection)] {
-        activeCars.filter(\.compare).compactMap { car in
-            latestInspection(for: car.id).map { (car, $0) }
+        activeCars.filter(\.compare).compactMap { car -> (car: Car, inspection: Inspection)? in
+            guard let latest = latestInspection(for: car.id), latest.doneCount > 0 else { return nil }
+            return (car: car, inspection: latest)
         }.prefix(3).map { $0 }
     }
 
@@ -184,15 +191,27 @@ final class GarageStore {
         persist()
     }
 
-    /// Neue Besichtigung für ein Auto (oder die angefangene weiterführen).
+    /// Rundgang eines Autos weiterführen, auch wenn der Bericht schon angesehen wurde oder Stationen übersprungen sind.
+    /// Erst wenn alle zwölf Stationen ausgewertet sind (oder es noch keinen gibt), entsteht ein neuer.
     func startInspection(for carID: UUID, now: Date = .now) -> Inspection {
-        if let open = data.inspections.first(where: { $0.carID == carID && $0.finished == nil && $0.nextOpen(after: nil) != nil }) {
-            return open
+        guard let latest = latestInspection(for: carID), !latest.isComplete else { return newInspection(for: carID, now: now) }
+        if latest.finished != nil { change(latest.id) { $0.finished = nil } }
+        return inspection(latest.id) ?? latest
+    }
+
+    /// Ausdrücklich ein neuer Rundgang; der alte Bericht bleibt. Ein noch leerer Rundgang wird wiederverwendet.
+    func newInspection(for carID: UUID, now: Date = .now) -> Inspection {
+        if let empty = data.inspections.first(where: { $0.carID == carID && $0.doneCount == 0 }) {
+            change(empty.id) {
+                $0.started = now
+                $0.finished = nil
+            }
+            return self.inspection(empty.id) ?? empty
         }
-        let inspection = Inspection(carID: carID, started: now)
-        data.inspections.append(inspection)
+        let fresh = Inspection(carID: carID, started: now)
+        data.inspections.append(fresh)
         persist()
-        return inspection
+        return fresh
     }
 
     func skip(_ station: StationID, in inspectionID: UUID) {
@@ -205,23 +224,28 @@ final class GarageStore {
 
     /// Ergebnis einer Station übernehmen. Ersetzt frühere Befunde dieser Station (neues Foto, neu ausgewertet).
     /// `countsAnalysis`: zählt als Auswertung (Gratis-Grenze, faire Grenze) – bei Neu-Auswertungen derselben Fotos nicht.
+    /// Ein Beispiel-Ergebnis zählt nie und verbraucht die Gratis-Besichtigung nicht.
     func apply(_ analysis: StationAnalysis, station: StationID, images: [UIImage], to inspectionID: UUID,
                isDemo: Bool, countsAnalysis: Bool, now: Date = .now) {
         let files = storePhotos(images, inspectionID: inspectionID, station: station)
-        if countsAnalysis {
+        let counts = countsAnalysis && !isDemo
+        let unclear = analysis.isInconclusive
+        if counts {
             if data.freeInspectionID == nil { data.freeInspectionID = inspectionID }
             data.dailyAnalyses[Self.dayKey(now), default: 0] += 1
         }
         let old = inspection(inspectionID)?.record(station).photos ?? []
         change(inspectionID) { inspection in
             inspection.findings.removeAll { $0.station == station }
-            inspection.findings.append(contentsOf: analysis.findings(for: station))
+            let photos = files.isEmpty ? old : files
+            inspection.findings.append(contentsOf: analysis.findings(for: station, photoCount: photos.count))
             inspection.update(station) { record in
-                record.done = true
+                record.done = !unclear
                 record.skipped = false
-                record.photos = files.isEmpty ? old : files
+                record.photos = photos
+                record.retakeTip = unclear ? analysis.retakeTip : nil
                 record.summary = analysis.summary
-                if countsAnalysis { record.analyses += 1 }
+                if counts { record.analyses += 1 }
                 record.treadFrontMm = analysis.treadFront
                 record.treadRearMm = analysis.treadRear
                 record.odometerKm = analysis.odometer
@@ -252,12 +276,27 @@ final class GarageStore {
         persist()
     }
 
-    /// Alles löschen (Profil): Autos, Berichte, Fotos, Häkchen. Die Gratis-Besichtigung bleibt verbraucht.
+    /// Ein Auto mit allen Rundgängen, Fotos und Häkchen löschen.
+    func deleteCar(_ id: UUID) {
+        for inspection in data.inspections where inspection.carID == id {
+            try? FileManager.default.removeItem(at: photoRoot.appendingPathComponent(inspection.id.uuidString, isDirectory: true))
+        }
+        data.inspections.removeAll { $0.carID == id }
+        data.checked = data.checked.filter { !$0.hasPrefix(id.uuidString + "|") }
+        data.cars.removeAll { $0.id == id }
+        if data.currentCarID == id { data.currentCarID = activeCars.first?.id }
+        persist()
+    }
+
+    /// Alles löschen (Profil): Autos, Berichte, Fotos, Häkchen, angefangene Eingaben, geteilte PDF-Dateien und beiseitegelegte
+    /// Sicherungen. Es bleibt nur, dass die Gratis-Besichtigung verbraucht ist.
     func deleteAll() {
         let free = data.freeInspectionID
         data = GarageData()
         data.freeInspectionID = free
-        try? FileManager.default.removeItem(at: photoRoot)
+        try? FileManager.default.removeItem(at: directory)
+        CarDraft.clear()
+        ReportExport.cleanUp()
         persist()
     }
 
@@ -277,6 +316,16 @@ final class GarageStore {
         data.cars = cars
         data.inspections = inspections
         data.currentCarID = cars.first?.id
+        // Beispielfoto beim ersten Befund mit Fundstelle, damit der Bericht zeigt, wie er mit Fotos aussieht.
+        if let sample = SamplePhoto.image {
+            for inspection in inspections {
+                for finding in inspection.findings where finding.spot != nil {
+                    let files = storePhotos([sample], inspectionID: inspection.id, station: finding.station)
+                    change(inspection.id) { $0.update(finding.station) { $0.photos = files } }
+                    break
+                }
+            }
+        }
         persist()
     }
 

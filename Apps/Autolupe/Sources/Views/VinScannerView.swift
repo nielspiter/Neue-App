@@ -1,5 +1,7 @@
 import SwiftUI
 import VisionKit
+import AVFoundation
+import UIKit
 import PhotoCore
 
 /// Fahrgestellnummer mit der Kamera lesen: Strichcode (Tür, B-Säule), Schild an der Frontscheibe oder Fahrzeugschein.
@@ -8,28 +10,54 @@ struct VinScannerView: View {
     @Environment(\.dismiss) private var dismiss
     let onFound: (VIN) -> Void
 
-    /// Nur auf Geräten mit Texterkennung (ab iPhone XS) und erlaubter Kamera.
-    @MainActor static var isAvailable: Bool {
-        DataScannerViewController.isSupported && DataScannerViewController.isAvailable
+    @Environment(\.openURL) private var openURL
+    @State private var access = CameraAccess.from(AVCaptureDevice.authorizationStatus(for: .video))
+
+    /// Geräte mit Texterkennung (ab iPhone XS). Die Kamera-Erlaubnis zählt hier nicht: Sie wird erst nach dem Tippen gefragt.
+    @MainActor static var isSupported: Bool { DataScannerViewController.isSupported }
+
+    /// Darf die Kamera laufen? Reine Zuordnung (getestet).
+    enum CameraAccess: Equatable {
+        case ask, allowed, denied
+
+        static func from(_ status: AVAuthorizationStatus) -> CameraAccess {
+            switch status {
+            case .authorized: return .allowed
+            case .notDetermined: return .ask
+            default: return .denied
+            }
+        }
     }
 
     var body: some View {
         NavigationStack {
             ZStack(alignment: .bottom) {
-                VinScannerRepresentable { vin in
-                    Haptics.success()
-                    onFound(vin)
-                    dismiss()
+                if access == .allowed {
+                    VinScannerRepresentable { vin in
+                        Haptics.success()
+                        onFound(vin)
+                        dismiss()
+                    }
+                    .ignoresSafeArea()
+                } else {
+                    Lupe.bg.ignoresSafeArea()
                 }
-                .ignoresSafeArea()
-                Text(T("vin.scan.hint"))
-                    .lupe(.body)
-                    .foregroundStyle(Lupe.fg)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .lupeBox()
-                    .padding(Lupe.margin)
+                if access == .denied {
+                    denied
+                } else {
+                    Text(T("vin.scan.hint"))
+                        .lupe(.body)
+                        .foregroundStyle(Lupe.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Lupe.bg, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .padding(Lupe.margin)
+                }
+            }
+            .task {
+                guard access == .ask else { return }
+                access = await AVCaptureDevice.requestAccess(for: .video) ? .allowed : .denied
             }
             .navigationTitle(T("vin.scan.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -39,6 +67,25 @@ struct VinScannerView: View {
                 }
             }
         }
+    }
+}
+
+extension VinScannerView {
+    /// Ohne Kamera: sagen, woran es liegt, und direkt zur Einstellung führen. Eintippen geht weiter.
+    private var denied: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("vin.scan.denied.title")).lupe(.title).foregroundStyle(Lupe.fg)
+            Text(T("vin.scan.denied.text")).font(.body).foregroundStyle(Lupe.mute)
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            } label: { Text(T("vin.scan.denied.settings")) }
+                .buttonStyle(LupeButtonStyle(kind: .accent))
+                .padding(.top, 8)
+            Button { dismiss() } label: { Text(T("vin.scan.denied.type")) }.buttonStyle(QuietButtonStyle())
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(Lupe.margin)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 

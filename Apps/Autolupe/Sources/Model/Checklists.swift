@@ -54,7 +54,7 @@ extension GarageStore {
     func isDone(_ milestone: Milestone, car: Car) -> Bool {
         switch milestone {
         case .vin: return VIN(car.vin).isWellFormed
-        case .walk: return (latestInspection(for: car.id)?.doneCount ?? 0) >= 9
+        case .walk: return latestInspection(for: car.id)?.isConclusive ?? false
         case .drive: return checkedCount(.drive, car: car.id) == Checklist.drive.itemKeys.count
         case .papers: return checkedCount(.papers, car: car.id) == Checklist.papers.itemKeys.count
         case .negotiate: return checkedCount(.contract, car: car.id) == Checklist.contract.itemKeys.count

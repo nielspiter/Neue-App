@@ -182,6 +182,16 @@ struct LupeStyle: Sendable {
     var onInkHex: LupeHex?
     /// Warnfarbe für echte Mängel (v2.2: getrennt vom Marken-Akzent); `nil` = Akzent.
     var warnHex: LupeHex?
+    /// Grün der Knöpfe und erledigten Kreise (etwas heller als das Textgrün `ac`); `nil` = Akzent.
+    var btnHex: LupeHex?
+    /// Gefüllter Befund-Punkt auf dem Auto und Ring auf dem Foto; `nil` = Warnfarbe.
+    var pinHex: LupeHex?
+    /// Unauffällige Station auf dem Auto.
+    var dotHex: LupeHex?
+    /// Rand offener Kreise in den Checklisten.
+    var ringHex: LupeHex?
+    /// Auswahl im Kapsel-Schalter.
+    var thumbHex: LupeHex?
     /// Zarte Fläche zur Warnfarbe (Spannen, Zonen); `nil` = `soft`.
     var warnSoftHex: LupeHex?
     /// Tabellenlinien.
@@ -206,6 +216,13 @@ struct LupeStyle: Sendable {
     var onInk: Color { (onInkHex ?? bgHex).color }
     var warn: Color { (warnHex ?? acHex).color }
     var warnSoft: Color { (warnSoftHex ?? softHex).color }
+    var btn: Color { (btnHex ?? acHex).color }
+    var pin: Color { (pinHex ?? warnHex ?? acHex).color }
+    var dot: Color { (dotHex ?? lineHex).color }
+    var ring: Color { (ringHex ?? muteHex).color }
+    var thumb: Color { (thumbHex ?? cardHex).color }
+    /// Fester Abstand zwischen zwei Gruppen auf einem Bildschirm.
+    let groupGap: CGFloat = 28
 
     /// Gewählter Grundstil (einmal beim Start gelesen).
     static let current = LupeStyle.make(LupeStil.current)
@@ -288,14 +305,16 @@ struct LupeStyle: Sendable {
         case .frischluft:
             return LupeStyle(
                 stil: stil,
-                bgHex: LupeHex(0xFFFFFF, 0x0C1414), fgHex: LupeHex(0x0F1A1A, 0xEEF4F3), muteHex: LupeHex(0x5A6666, 0xA3B1AF),
-                acHex: LupeHex(0x00A88E, 0x2FD1B5), onAcHex: LupeHex(0xFFFFFF, 0x0C1414), cardHex: LupeHex(0xF6F9F9, 0x152020),
-                lineHex: LupeHex(0xE4E9E8, 0x283535), softHex: LupeHex(0xEEF3F3, 0x1F2B2B), camHex: LupeHex(0x0E1116, 0x000000),
+                bgHex: LupeHex(0xFFFFFF, 0x0C1214), fgHex: LupeHex(0x101820, 0xEEF3F5), muteHex: LupeHex(0x55636B, 0xA3B0B7),
+                // Textgrün #007A64 (5,3:1 auf Weiß), Knopfgrün #008F75 (Designprüfung 22.12.2026, Autolupe-D5).
+                acHex: LupeHex(0x007A64, 0x2FD1B5), onAcHex: LupeHex(0xFFFFFF, 0x0C1214), cardHex: LupeHex(0xF5F8F9, 0x161E21),
+                lineHex: LupeHex(0xE1E7EA, 0x2A363B), softHex: LupeHex(0xEEF3F5, 0x1E282C), camHex: LupeHex(0x0E1116, 0x000000),
                 onCamHex: LupeHex(0xFFFFFF),
                 bodyFont: nil, headFont: nil, monoFont: nil, caps: false, labelTrackingEm: 0.01, radius: 16, border: 1,
-                light: true, drawHex: LupeHex(0x9DB3AF, 0x55706B), inkHex: LupeHex(0xE3F6F2, 0x123A33), onInkHex: LupeHex(0x006B5A, 0x9FE8DA),
-                // Korall #FF5A4E (bewertung-v2.md Nr. 4), für Text auf Weiß auf ≥ 4,5:1 abgedunkelt.
-                warnHex: LupeHex(0xD9392D, 0xFF6F63), warnSoftHex: LupeHex(0xFFE9E7, 0x3A1C1A)
+                light: true, drawHex: LupeHex(0x20303A, 0xB4C4CB), inkHex: LupeHex(0xE3F6F2, 0x123A33), onInkHex: LupeHex(0x006B5A, 0x9FE8DA),
+                warnHex: LupeHex(0xD92D20, 0xFF7468), btnHex: LupeHex(0x008F75, 0x2FD1B5), pinHex: LupeHex(0xD92D20, 0xDB3B2F),
+                dotHex: LupeHex(0xC5D0D6, 0x5B6C74), ringHex: LupeHex(0x8A9AA3, 0x7C8C95), thumbHex: LupeHex(0xFFFFFF, 0x3A484E),
+                warnSoftHex: LupeHex(0xFFE9E7, 0x3A1C1A)
             )
         case .pruefbericht:
             return LupeStyle(
@@ -424,13 +443,13 @@ struct LupeButtonStyle: ButtonStyle {
         let text: Color
         switch kind {
         case .accent:
-            fill = Lupe.ac
+            fill = Lupe.btn
             text = Lupe.onAc
         case .block:
             fill = Lupe.ink
             text = Lupe.onInk
         case .frame:
-            fill = Lupe.card
+            fill = Lupe.soft
             text = Lupe.fg
         }
         return configuration.label
@@ -441,7 +460,6 @@ struct LupeButtonStyle: ButtonStyle {
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: compact ? 44 : 52)
             .background(fill, in: shape)
-            .overlay { shape.strokeBorder(kind == .frame ? Lupe.line : fill, lineWidth: Lupe.border) }
             .opacity(configuration.isPressed ? 0.75 : 1)
             .contentShape(shape)
     }

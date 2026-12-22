@@ -1,17 +1,22 @@
 import SwiftUI
 import PhotoCore
 
-/// Checklisten zum Abhaken: Probefahrt, Unterlagen, Kaufvertrag, Fragen an den Verkäufer. Häkchen je Auto der Garage.
+/// Checklisten zum Abhaken vor Ort: kurze Zeile, großer Kreis. Tipp auf den Kreis hakt ab, Tipp auf den Text zeigt,
+/// worauf genau zu achten ist. Häkchen je Auto der Garage.
 struct ChecklistsView: View {
     @Environment(GarageStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var openKey: String?
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    LupeHeader(label: T("lists.label", store.currentCar?.displayName ?? T("lists.general")), title: T("tab.lists"))
-                    Text(T("lists.hint")).lupe(.body).foregroundStyle(Lupe.mute)
-                        .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: Lupe.groupGap) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(store.currentCar?.displayName ?? T("lists.general")).lupe(.body).foregroundStyle(Lupe.mute)
+                        Text(T("tab.lists")).lupeSize(32, .semibold).foregroundStyle(Lupe.fg)
+                            .accessibilityAddTraits(.isHeader)
+                    }
                     ForEach(Checklist.allCases) { list in
                         section(list)
                     }
@@ -19,10 +24,14 @@ struct ChecklistsView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, Lupe.margin)
-                .padding(.vertical, 12)
+                .padding(.top, 12)
+                .padding(.bottom, Lupe.groupGap)
             }
             .lupeScreen()
             .toolbar(.hidden, for: .navigationBar)
+        }
+        .onAppear {
+            if UserDefaults.standard.bool(forKey: "shotOpenFinding") { openKey = Checklist.drive.itemKeys.first }
         }
     }
 
@@ -34,37 +43,68 @@ struct ChecklistsView: View {
                 Text(T(list.titleKey)).lupe(.head).foregroundStyle(Lupe.fg)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text(T("lists.count", done, list.itemKeys.count)).lupe(.monoSmall)
-                    .foregroundStyle(done == list.itemKeys.count ? Lupe.fg : Lupe.mute)
+                Text(T("lists.count", done, list.itemKeys.count)).lupe(.mono)
+                    .foregroundStyle(done == list.itemKeys.count ? Lupe.ac : Lupe.mute)
             }
-            .padding(.bottom, 6)
-            LupeRule(thick: true)
+            ProgressLine(done: done, total: list.itemKeys.count)
+                .padding(.top, 8)
+                .padding(.bottom, 6)
             ForEach(list.itemKeys, id: \.self) { key in
-                let on = store.isChecked(key, car: carID)
-                Button {
-                    store.toggle(key, car: carID)
-                    Haptics.tick()
-                } label: {
-                    HStack(alignment: .top, spacing: 10) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: Lupe.light ? 7 : 0, style: .continuous).fill(on ? (Lupe.light ? Lupe.ink : Lupe.fg) : Lupe.card)
-                            RoundedRectangle(cornerRadius: Lupe.light ? 7 : 0, style: .continuous).strokeBorder(Lupe.line, lineWidth: Lupe.border)
-                            if on { Glyph(kind: .check, size: 16).foregroundStyle(Lupe.light ? Lupe.onInk : Lupe.bg) }
-                        }
-                        .frame(width: 24, height: 24)
-                        Text(T(key)).lupe(.body).foregroundStyle(on ? Lupe.mute : Lupe.fg)
-                            .strikethrough(on && !Lupe.light, color: Lupe.mute) // v2.3: im leichten Stil nur grau
+                item(key, car: carID)
+            }
+        }
+    }
+
+    private func item(_ key: String, car: UUID?) -> some View {
+        let on = store.isChecked(key, car: car)
+        let isOpen = openKey == key
+        return HStack(alignment: .top, spacing: 4) {
+            Button {
+                store.toggle(key, car: car)
+                Haptics.tick()
+            } label: {
+                ZStack {
+                    if on {
+                        Circle().fill(Lupe.btn)
+                        Glyph(kind: .check, size: 14, lineWidth: 2).foregroundStyle(Lupe.onAc)
+                    } else {
+                        Circle().strokeBorder(Lupe.ring, lineWidth: 2)
+                    }
+                }
+                .frame(width: 26, height: 26)
+                .frame(width: 40, height: 48, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T(key))
+            .accessibilityValue(T(on ? "state.done" : "state.open"))
+            Button {
+                Haptics.tick()
+                withAnimation(.easeOut(duration: 0.2)) { openKey = isOpen ? nil : key }
+            } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Text(T(key)).font(.body).foregroundStyle(on ? Lupe.mute : Lupe.fg)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                            .minimumScaleFactor(0.85)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                        Glyph(kind: .chevron, size: 10)
+                            .foregroundStyle(Lupe.dot)
+                            .rotationEffect(.degrees(isOpen ? -90 : 90))
+                    }
+                    .frame(minHeight: 48)
+                    if isOpen {
+                        Text(T(key + ".d")).lupe(.body).foregroundStyle(Lupe.mute)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
+                            .padding(.bottom, 12)
                     }
-                    .padding(.vertical, 10)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
-                LupeRule()
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityHint(T(isOpen ? "a11y.collapse" : "a11y.expand"))
         }
     }
 }

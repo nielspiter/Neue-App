@@ -3,14 +3,19 @@ import PhotoCore
 
 @main
 struct AutolupeApp: App {
-    @State private var core = CoreServices(
-        config: AppRecipe.config,
-        paywall: AppRecipe.paywall,
-        demoResult: StationAnalysis.demoJSON
-    )
+    @State private var core = AutolupeApp.services()
     @State private var store = GarageStore()
     @AppStorage(LupeLanguage.key) private var language = ""
     @AppStorage(Units.key) private var units = Units.km.rawValue
+
+    init() {
+        // Geteilte PDF-Dateien vom letzten Mal wegräumen.
+        ReportExport.cleanUp()
+    }
+
+    @MainActor private static func services() -> CoreServices {
+        CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: StationAnalysis.demoJSON)
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -28,9 +33,10 @@ struct AutolupeApp: App {
             .environment(store)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, LupeLanguage.locale)
-            // Sprache und Einheit sofort wirksam: Ansichten neu aufbauen.
-            .id(language + units)
-            .onChange(of: language) { _, _ in core.paywall = AppRecipe.paywall }
+            // Einheit und Sprache sofort wirksam: Ansichten neu aufbauen. Bei der Sprache entstehen die Dienste neu, weil die
+            // Texte des Kerns (Bezahlseite, Zustimmung, Einstellungen) beim Anlegen gesetzt werden.
+            .id("\(ObjectIdentifier(core).hashValue)|\(units)")
+            .onChange(of: language) { _, _ in core = Self.services() }
         }
     }
 }
