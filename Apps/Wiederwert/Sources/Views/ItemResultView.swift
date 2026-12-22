@@ -881,6 +881,22 @@ struct ItemResultView: View {
         let labels = ResultForm.photoLabels(count: shots.count)
         let shape = RoundedRectangle(cornerRadius: style.thumbnailRadius, style: .continuous)
         return VStack(alignment: .leading, spacing: style.spacing.s) {
+            // Die Ware groß (Bilder 22.12.): Ein einzelnes Foto füllt die Breite, statt klein neben leerer Fläche zu stehen.
+            if shots.count == 1, let shot = shots.first {
+                Button {
+                    Haptics.tick()
+                    enlargedPhoto = 0
+                } label: {
+                    Color.clear
+                        .frame(maxWidth: .infinity).frame(height: 280)
+                        .overlay { Image(uiImage: shot).resizable().scaledToFill() }
+                        .clipShape(shape)
+                        .contentShape(shape)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("form.photos.title"))
+                .accessibilityHint(T("form.photo.enlarge"))
+            } else {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: style.spacing.s) {
                     ForEach(Array(shots.enumerated()), id: \.offset) { index, shot in
@@ -911,6 +927,7 @@ struct ItemResultView: View {
                 .padding(.vertical, style.spacing.xs)
             }
             .modifier(PhotoCrate(on: style.ownFonts, count: shots.count, limit: ItemPhotos.maxPhotos))
+            }
             LargeTypeRow(spacing: style.spacing.s) {  // WW-0154: bei größter Schrift untereinander, nichts läuft hinaus
                 Button {
                     showStudio = true

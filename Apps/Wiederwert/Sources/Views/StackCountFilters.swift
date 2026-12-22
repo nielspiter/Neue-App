@@ -33,9 +33,10 @@ struct StackCountFilters: View {
             .fixedSize(horizontal: false, vertical: true)
             .clipShape(shape)
             .overlay(shape.strokeBorder(style.lineColor.color, lineWidth: style.lineWidth))
-            Text(T("stack.flow.caption")).textRole(.note).foregroundStyle(Color.quietText)
+            // Mit „Inserate ansehen“ darunter erklärt sich das Band selbst (Bilder 22.12.: zu viele kleine Sätze über den Teilen).
+            if !merged { Text(T("stack.flow.caption")).textRole(.note).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
+                .accessibilityHidden(true) }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(T("stack.filter.title"))

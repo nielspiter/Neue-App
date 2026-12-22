@@ -365,7 +365,7 @@ struct SellPlanView: View {
         return VStack(alignment: .leading, spacing: 12) {
             PlanCard(padding: 16) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label(T("plan.waiting.days", days), systemImage: "clock")
+                    Label(days <= 0 ? T("plan.waiting.today") : (days == 1 ? T("plan.waiting.day") : T("plan.waiting.days", days)), systemImage: "clock")
                         .font(theme.font(.body, weight: .semibold))
                     if days > expected, showPrice, let lower {
                         Text(T("plan.waiting.slow", Money.format(lower, currency: estimate.currency)))

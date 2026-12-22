@@ -183,7 +183,7 @@
 "plan.copy.a11y" = "Copiar %@";
 "plan.copied" = "%@ copiado";
 "plan.open" = "Abrir %@";
-"plan.waiting.days" = "Anunciado há %d dia(s)";
+"plan.waiting.days" = "Anunciado há %d dias";
 "plan.waiting.normal" = "A análise estima cerca de %d dias para vender artigos como este. Mantém o teu preço.";
 "plan.waiting.slow" = "Está a demorar mais do que o estimado. Baixa o preço para cerca de %@ ou renova o anúncio com melhores fotos.";
 "plan.waiting.floor" = "Para regatear: ideia aproximada %@. Até onde vais é contigo.";
@@ -596,7 +596,7 @@
 "common.done" = "Concluir";
 "tab.bargain" = "Verificar";
 /* WW-0096: eine große Zahl */
-"stack.ready.money" = "soma dos teus preços (ainda não vendidos, não é saldo)";
+"stack.ready.money" = "Os teus preços, ainda não vendidos";
 /* WW-0091: Preise für mehrere Teile */
 "bulkPrice.title" = "Ajustar preços";
 /* WW-0113 */
@@ -1513,7 +1513,7 @@
 "ww277.offer.online" = "Está online em %@";
 "ww277.offer.publish" = "Publicar (%d)";
 "ww277.offer.publish.note" = "O Etikami prepara, tu envias lá. O Etikami nunca inicia sessão com a tua palavra-passe.";
-"ww277.offer.open" = "Verificar e publicar anúncios";
+"ww277.offer.open" = "Ver anúncios";
 "ww277.offer.state.prepared" = "pronto a publicar";
 "ww277.offer.state.handedOver" = "entregue, envia-o no marketplace";
 "ww277.offer.state.listed" = "online";
@@ -1578,3 +1578,6 @@
 "ww.window.sent.back" = "Voltar ao formulário";
 "ww277.publish.fields" = "Todos os dados";
 "ww277.publish.handOver.note.text" = "O Etikami põe as fotos em Fotos, copia a descrição e abre %1$@. O título é sugerido pelo %1$@. Lá, escolhe as fotos, cola o texto e envia.";
+"ww277.market.prefs.short" = "Código postal, envio, negociável";
+"plan.waiting.today" = "Anunciado hoje";
+"plan.waiting.day" = "Anunciado ontem";

@@ -596,7 +596,7 @@
 "common.done" = "Gotowe";
 "tab.bargain" = "Sprawdź";
 /* WW-0096: eine große Zahl */
-"stack.ready.money" = "suma twoich cen (jeszcze niesprzedane, to nie saldo)";
+"stack.ready.money" = "Twoje ceny, jeszcze niesprzedane";
 /* WW-0091: Preise für mehrere Teile */
 "bulkPrice.title" = "Dostosuj ceny";
 /* WW-0113 */
@@ -1513,7 +1513,7 @@
 "ww277.offer.online" = "Jest w sieci na %@";
 "ww277.offer.publish" = "Opublikuj (%d)";
 "ww277.offer.publish.note" = "Etikami przygotowuje, ty wysyłasz tam. Etikami nigdy nie loguje się twoim hasłem.";
-"ww277.offer.open" = "Sprawdź i opublikuj ogłoszenia";
+"ww277.offer.open" = "Zobacz ogłoszenia";
 "ww277.offer.state.prepared" = "gotowe do publikacji";
 "ww277.offer.state.handedOver" = "przekazane, wyślij na platformie";
 "ww277.offer.state.listed" = "w sieci";
@@ -1578,3 +1578,6 @@
 "ww.window.sent.back" = "Wróć do formularza";
 "ww277.publish.fields" = "Wszystkie dane";
 "ww277.publish.handOver.note.text" = "Etikami zapisuje zdjęcia w Zdjęciach, kopiuje opis i otwiera %1$@. Tytuł proponuje samo %1$@. Tam wybierz zdjęcia, wklej tekst i wyślij.";
+"ww277.market.prefs.short" = "Kod pocztowy, wysyłka, do negocjacji";
+"plan.waiting.today" = "Wystawione dzisiaj";
+"plan.waiting.day" = "Wystawione wczoraj";

@@ -2,8 +2,8 @@ import XCTest
 @testable import Wiederwert
 
 /// WW-0075: Häkchen „eingestellt“ aus dem Einstell-Assistenten (WW-0071) füllt beim Verkauf die Liste
-/// „noch online bei …“ (DA-Z2-0014) vor. Nie die Plattform, auf der verkauft wird; Börsen ohne eigene
-/// Verkaufs-Plattform (willhaben, ricardo, tutti) fallen weg. Reine Rechnung ohne Uhr: kein `Date()` beteiligt.
+/// „noch online bei …“ (DA-Z2-0014) vor. Nie die Plattform, auf der verkauft wird; Seit der Nachprüfung
+/// vom 22.12.2026 (N6) auch willhaben, ricardo und tutti: Sonst bliebe dort ein verkauftes Teil online. Reine Rechnung ohne Uhr: kein `Date()` beteiligt.
 final class WW0075ListedPrefillTests: XCTestCase {
     private func item() throws -> ClosetItem {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
@@ -26,11 +26,11 @@ final class WW0075ListedPrefillTests: XCTestCase {
         XCTAssertEqual(SoldElsewhere.prefill(of: listed, soldOn: .ebay), [.vinted, .kleinanzeigen])
     }
 
-    func testBoersenOhneVerkaufsPlattformFallenWeg() throws {
+    func testAuchWillhabenRicardoTuttiWerdenErinnert() throws {
         let listed = try item()
         listed.listedBoersen = [.willhaben, .ricardo, .tutti, .kleinanzeigen]
-        XCTAssertEqual(SoldElsewhere.listedPlatforms(of: listed), [.kleinanzeigen])
-        XCTAssertEqual(SoldElsewhere.prefill(of: listed, soldOn: .vinted), [.kleinanzeigen])
+        XCTAssertEqual(SoldElsewhere.listedPlatforms(of: listed), [.kleinanzeigen, .willhaben, .ricardo, .tutti])
+        XCTAssertEqual(SoldElsewhere.prefill(of: listed, soldOn: .vinted), [.kleinanzeigen, .willhaben, .ricardo, .tutti])
     }
 
     func testKeineDoppeltenAusGespeichertUndHaekchen() throws {

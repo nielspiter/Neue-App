@@ -655,12 +655,14 @@ struct MarketWindowView: View {
                 Haptics.tick()
                 Task { await holder.fillAgain() }
             } label: {
-                Text(T("ww.window.fill")).frame(minHeight: 44)
+                Text(T("ww.window.fill")).multilineTextAlignment(.leading).frame(minHeight: 44)
             }
             .padding(.horizontal, 16)
             .accessibilityIdentifier("marketWindowFill")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // Das Formular der Börse braucht den Platz: Die Leiste wächst mit, aber nicht über das halbe Fenster.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .background(.bar)
     }
 

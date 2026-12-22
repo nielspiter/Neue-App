@@ -183,7 +183,7 @@
 "plan.copy.a11y" = "%@ kopiëren";
 "plan.copied" = "%@ gekopieerd";
 "plan.open" = "%@ openen";
-"plan.waiting.days" = "%d dag(en) geplaatst";
+"plan.waiting.days" = "%d dagen geleden geplaatst";
 "plan.waiting.normal" = "Volgens de analyse duurt het verkopen van items als dit ongeveer %d dagen. Houd vast aan je prijs.";
 "plan.waiting.slow" = "Dit duurt langer dan geschat. Verlaag de prijs naar ongeveer %@ of vernieuw de advertentie met betere foto’s.";
 "plan.waiting.floor" = "Voor onderhandelen: globale indicatie %@. Hoever je gaat, bepaal je zelf.";
@@ -596,7 +596,7 @@
 "common.done" = "Klaar";
 "tab.bargain" = "Checken";
 /* WW-0096: eine große Zahl */
-"stack.ready.money" = "som van je prijzen (nog niet verkocht, geen tegoed)";
+"stack.ready.money" = "Jouw prijzen, nog niet verkocht";
 /* WW-0091: Preise für mehrere Teile */
 "bulkPrice.title" = "Prijzen aanpassen";
 /* WW-0113 */
@@ -1513,7 +1513,7 @@
 "ww277.offer.online" = "Staat online bij %@";
 "ww277.offer.publish" = "Publiceren (%d)";
 "ww277.offer.publish.note" = "Etikami bereidt voor, jij verstuurt daar. Etikami logt nooit in met je wachtwoord.";
-"ww277.offer.open" = "Advertenties controleren en publiceren";
+"ww277.offer.open" = "Advertenties bekijken";
 "ww277.offer.state.prepared" = "klaar om te publiceren";
 "ww277.offer.state.handedOver" = "overgedragen, verstuur hem op het platform";
 "ww277.offer.state.listed" = "online";
@@ -1578,3 +1578,6 @@
 "ww.window.sent.back" = "Terug naar het formulier";
 "ww277.publish.fields" = "Alle gegevens";
 "ww277.publish.handOver.note.text" = "Etikami zet de foto's in Foto's, kopieert de beschrijving en opent %1$@. De titel stelt %1$@ zelf voor. Kies daar de foto's, plak de tekst en verstuur.";
+"ww277.market.prefs.short" = "Postcode, verzending, bieden";
+"plan.waiting.today" = "Vandaag geplaatst";
+"plan.waiting.day" = "Gisteren geplaatst";

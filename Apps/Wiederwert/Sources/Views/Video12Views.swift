@@ -38,7 +38,9 @@ struct MarketStateSection: View {
                     NavigationLink {
                         BoersePrefsView(boerse: row.boerse)
                     } label: {
-                        Text(T("ww277.market.prefs", row.name)).fixedSize(horizontal: false, vertical: true)
+                        // Der Name steht schon in der Zeile darüber; nur VoiceOver hört ihn noch einmal.
+                        Text(T("ww277.market.prefs.short")).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityLabel(T("ww277.market.prefs", row.name))
                     }
                     .profileRow()
                 }

@@ -183,7 +183,7 @@
 "plan.copy.a11y" = "%@ kopieren";
 "plan.copied" = "%@ kopiert";
 "plan.open" = "%@ öffnen";
-"plan.waiting.days" = "Im Verkauf seit %d Tag(en)";
+"plan.waiting.days" = "Seit %d Tagen im Verkauf";
 "plan.waiting.normal" = "Die Auswertung schätzt bei solchen Teilen etwa %d Tage bis zum Verkauf. Bleib bei deinem Preis.";
 "plan.waiting.slow" = "Das dauert länger als geschätzt. Senke den Preis auf etwa %@ oder erneuere das Inserat mit besseren Fotos.";
 "plan.waiting.floor" = "Zum Handeln: grobe Orientierung %@. Wie weit du nachgibst, entscheidest du.";
@@ -596,7 +596,7 @@
 "common.done" = "Fertig";
 "tab.bargain" = "Prüfen";
 /* WW-0096: eine große Zahl */
-"stack.ready.money" = "Summe deiner Preise (noch nicht verkauft, kein Guthaben)";
+"stack.ready.money" = "Deine Preise, noch nicht verkauft";
 /* WW-0091: Preise für mehrere Teile */
 "bulkPrice.title" = "Preise anpassen";
 /* WW-0113 */
@@ -1513,7 +1513,7 @@
 "ww277.offer.online" = "Ist bei %@ online";
 "ww277.offer.publish" = "Veröffentlichen (%d)";
 "ww277.offer.publish.note" = "Etikami bereitet vor, abschicken tust du es dort. Etikami meldet sich nie mit deinem Passwort an.";
-"ww277.offer.open" = "Inserate prüfen und veröffentlichen";
+"ww277.offer.open" = "Inserate ansehen";
 "ww277.offer.state.prepared" = "bereit zum Veröffentlichen";
 "ww277.offer.state.handedOver" = "übergeben, bei der Börse abschicken";
 "ww277.offer.state.listed" = "online";
@@ -1578,3 +1578,6 @@
 "ww.window.sent.back" = "Zurück zum Formular";
 "ww277.publish.fields" = "Alle Angaben";
 "ww277.publish.handOver.note.text" = "Etikami legt die Fotos in deine Fotos, kopiert die Beschreibung und öffnet %1$@. Den Titel schlägt %1$@ selbst vor. Dort Fotos wählen, Text einfügen und abschicken.";
+"ww277.market.prefs.short" = "Postleitzahl, Versand, VB";
+"plan.waiting.today" = "Seit heute im Verkauf";
+"plan.waiting.day" = "Seit gestern im Verkauf";

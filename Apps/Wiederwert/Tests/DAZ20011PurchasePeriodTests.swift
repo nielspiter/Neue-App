@@ -135,8 +135,11 @@ final class DAZ20011PurchasePeriodTests: XCTestCase {
         let item = try item()
         XCTAssertTrue(StackItemEdit.applyPurchase("12,50", to: item))
         XCTAssertEqual(item.purchasePrice, 12.5, accuracy: 0.0001)
-        XCTAssertTrue(StackItemEdit.applyPurchase("7.999 €", to: item))
-        XCTAssertEqual(item.purchasePrice, 8.0, accuracy: 0.0001)
+        XCTAssertTrue(StackItemEdit.applyPurchase("7.99 €", to: item))
+        XCTAssertEqual(item.purchasePrice, 7.99, accuracy: 0.0001)
+        // Nachprüfung N6: „7.999“ sind 7999 oder ein Tippfehler, aber nie 8,00. Lieber ablehnen oder als Tausender lesen als raten.
+        _ = StackItemEdit.applyPurchase("7.999 €", to: item)
+        XCTAssertNotEqual(item.purchasePrice, 8.0, accuracy: 0.0001)
     }
 
     func testApplyPurchaseEmptyRemovesAndInvalidKeepsOldValue() throws {

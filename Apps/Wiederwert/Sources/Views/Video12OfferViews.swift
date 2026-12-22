@@ -105,6 +105,7 @@ struct OfferListSection: View {
     @Environment(\.modelContext) private var context
     let items: [ClosetItem]
     @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Abgewählte Inserate (ab Werk ist jedes offene angehakt).
     @State private var deselected: Set<BoardCell> = []
     @State private var publishing: [BoardCell]?
@@ -208,8 +209,19 @@ struct OfferListSection: View {
                     Haptics.tick()
                     if deselected.contains(cell) { deselected.remove(cell) } else { deselected.insert(cell) }
                 } label: {
-                    HStack(alignment: .center, spacing: 12) {
-                        ItemThumb(data: item.photo, size: 56)
+                    // Größte Schrift: Foto und Häkchen oben, der Text darunter über die ganze Breite.
+                    let large = typeSize.isAccessibilitySize
+                    let mark = Image(systemName: open ? (on ? "checkmark.circle.fill" : "circle") : "checkmark")
+                        .font(.title3)
+                        .foregroundStyle(on ? theme.accent : Color.quietText)
+                        .accessibilityHidden(true)
+                    let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                                       : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+                    layout {
+                        HStack {
+                            ItemThumb(data: item.photo, size: large ? 96 : 56)
+                            if large { Spacer(); mark }
+                        }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: boerse.name)
                                 .font(theme.font(.body, weight: .semibold))
@@ -226,11 +238,10 @@ struct OfferListSection: View {
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        Spacer(minLength: 0)
-                        Image(systemName: open ? (on ? "checkmark.circle.fill" : "circle") : "checkmark")
-                            .font(.title3)
-                            .foregroundStyle(on ? theme.accent : Color.quietText)
-                            .accessibilityHidden(true)
+                        if !large {
+                            Spacer(minLength: 0)
+                            mark
+                        }
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
