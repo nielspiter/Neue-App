@@ -3,7 +3,29 @@
 Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/speicher-leitbild` (von hebc7k) · Koordination auf `cznay1`
 (koordination/projektseite/projekte/speicher.json, entscheidungen/speicher.md, HUERDEN.md).
 
-## Stand 22.12.2026 (Zugang 2, Umsetzung der Prüfung) – ZUERST LESEN
+## Stand 22.12.2026 abends (Zugang 2, zweiter Durchgang nach der Nachprüfung) – ZUERST LESEN
+- Grundlage: `koordination/pruefung-apps/nachpruefung/Lichtung.md` (cznay1), Fehler 1–17, Gestaltung 1–6. Läufe: siehe unten „Läufe“.
+- **Grundregel:** im Zweifel nicht vorschlagen und nie vorwählen.
+- **Zwei Fassungen des Berichts:** `LibraryStore.base` = Ergebnis der Durchsicht, `report`/`shown` = `base.applying(choices)`. Entfernen und ergänzen nur
+  in `base`, entscheiden nur über `keep`, `mark`, `choose`, `keepSeries`, `restore` (→ `Choices`, gemerkt unter `lichtung.choices`). So gilt jede
+  Entscheidung in allen Bereichen. Ansichten merken sich keine eigene Wahl mehr.
+- **Eine letzte Prüfung** vor jedem Löschen: `DeletionGuard.check` mit `motifs` (Serie + Kopien verbunden, bleibt auch nach dem Löschen stehen).
+  Aus Vorschlägen nie das letzte Bild eines Motivs, nie Favorit oder Behaltenes. Durchgang: bliebe nichts übrig, fragt die App (`WipeWarning`).
+  Zufallstest: `ReihenfolgenTests.testNoOrderOfStepsRemovesTheLastPhoto`. Neue Lösch-Wege dort als weiteren Schritt eintragen.
+- **Größen:** nur öffentliche Schnittstellen, ohne Netz (`PhotoSource.swift`). Alles startet geschätzt; gemessen werden Videos und Vorschläge
+  (je 90 s, `dateien-v1.plist` merkt Gemessenes). `ByteSum.isEstimate` → `Fmt.size` schreibt „ca.“. Nie `Fmt.bytes` für Größen aus der Mediathek.
+- **Kopien:** Vorauswahl über Vorschaubild, Entscheidung nur über SHA-256 des ganzen Inhalts. **Serien:** jedes Bild muss allen anderen ähneln.
+- **Ablauf:** `ExpiryParser` nennt nur „sicher“, wenn jede datumsähnliche Angabe verstanden ist (`Reading.doubt`). Neue Gegenbeispiele in
+  `ExpirySafetyTests.stillValid`. Nach Änderungen `ReadingCache.version` erhöhen.
+- **Rechenregel:** `LibraryReport.sum(_:)`/`proposed`: ohne große Videos, ohne ungelesene Screenshots, jedes Bild einmal. Start, Balken, Zeilen und Bilanz.
+- **Letzte Durchsicht** ist beim Start sofort da (`ReportArchive`), erneuert wird im Hintergrund. Bei Änderungen am Aufbau `version` erhöhen.
+- **Sprache:** Kern-Texte der App-Sprache kommen über `CoreStrings` in `texts:`; beim Wechsel entsteht `CoreServices` neu. Im Kern fehlt: Datum/Zahlen in der
+  App-Sprache (APP.md, Wunsch 4a). Bis dahin steht bei gemischter Sprache kein Abbuchungsdatum, sondern „erst danach“.
+- Am Gerät ungeprüft: Dauer bei großer Mediathek (Vorschaubilder aller Fotos, Prüfsummen), nur in iCloud liegende Bilder, echte Tickets, Preise von Apple,
+  Mitteilung antippen → Durchgang.
+- Braucht Inhaber: Name, Anschrift, Support-E-Mail auf Datenschutz- und Hilfeseite.
+
+## Stand 22.12.2026 (Zugang 2, Umsetzung der Prüfung)
 - Umgesetzt: P1–P8 und D1–D6 aus `koordination/pruefung-apps/Lichtung.md` und `design/Lichtung.md` (cznay1). CI grün: Lauf 50960147661 (65 Logik-Tests, 2 UI-Tests), Bilder: Lauf 50960683259.
 - **Löschen** geht nur über `LibraryStore.delete`: Gratis-Grenze → `DeletionGuard.check` (bleibendes Bild noch da? kein neuer Favorit?) →
   iOS-Rückfrage → `PhotoLibraryServing.delete` gibt zurück, was wirklich weg ist. Bilanz und Zähler nur daraus. Nie an dieser Stelle vorbei löschen.

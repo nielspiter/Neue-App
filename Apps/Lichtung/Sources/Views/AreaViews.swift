@@ -32,7 +32,7 @@ struct VideosView: View {
                         Text(T("videos.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 20)
                     }
                     ForEach(videos) { video in row(video) }
-                    Text(T("videos.icloud")).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, 6)
+                    if videos.contains(where: \.isEstimate) { Text(T("videos.icloud")).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, 6) }
                 }
                 .padding(.horizontal, LStyle.gutter)
                 .padding(.top, 12)
