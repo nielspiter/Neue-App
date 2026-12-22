@@ -35,7 +35,15 @@ final class DocStore {
     var people: [Person] { index.people }
 
     var indexURL: URL { root.appendingPathComponent("index.json") }
-    var backupURL: URL { root.appendingPathComponent("index.bak") }
+
+    /// Kopien unlesbarer Verzeichnisse, älteste zuerst: `index.bak`, `index.2.bak`, … Keine wird je überschrieben.
+    var backupURLs: [URL] {
+        var out: [URL] = []
+        while FileManager.default.fileExists(atPath: backupURL(out.count + 1).path) { out.append(backupURL(out.count + 1)) }
+        return out
+    }
+
+    private func backupURL(_ n: Int) -> URL { root.appendingPathComponent(n == 1 ? "index.bak" : "index.\(n).bak") }
 
     func pdfURL(for doc: Doc) -> URL { root.appendingPathComponent(doc.fileName) }
 
@@ -181,11 +189,18 @@ final class DocStore {
         }
     }
 
-    /// Alles löschen (Ich › Alle Daten löschen).
-    func wipe() {
+    /// Alles löschen (Ich › Alle Daten löschen). `false` = es liegt noch etwas auf dem iPhone; dann zeigt die Akte den
+    /// Rest, statt so zu tun, als wäre sie leer.
+    @discardableResult
+    func wipe() -> Bool {
         try? FileManager.default.removeItem(at: root)
+        guard !FileManager.default.fileExists(atPath: root.path) else {
+            load()
+            return false
+        }
         index = ArchiveIndex()
         isUnreadable = false
+        return true
     }
 
     private func nextSerial(in folder: Folder) -> Int {
@@ -209,7 +224,7 @@ final class DocStore {
 
     // MARK: Datei
 
-    /// Liest das Verzeichnis. Lässt es sich nicht lesen, bleibt die Datei unberührt (Kopie `index.bak`) und es wird
+    /// Liest das Verzeichnis. Lässt es sich nicht lesen, bleibt die Datei unberührt (Kopie, siehe `backupURLs`) und es wird
     /// nichts mehr geschrieben, bis das Lesen klappt oder der Nutzer neu aufbauen lässt.
     func load() {
         guard FileManager.default.fileExists(atPath: indexURL.path) else {
@@ -222,10 +237,15 @@ final class DocStore {
             isUnreadable = false
         } catch {
             isUnreadable = true
-            if !FileManager.default.fileExists(atPath: backupURL.path) {
-                try? FileManager.default.copyItem(at: indexURL, to: backupURL)
-            }
+            try? backUpIndex()
         }
+    }
+
+    /// Kopiert das unlesbare Verzeichnis. Jede Fassung bekommt eine eigene Kopie; dieselbe wird nicht doppelt gesichert.
+    private func backUpIndex() throws {
+        let existing = backupURLs
+        if let broken = try? Data(contentsOf: indexURL), existing.contains(where: { (try? Data(contentsOf: $0)) == broken }) { return }
+        try FileManager.default.copyItem(at: indexURL, to: backupURL(existing.count + 1))
     }
 
     /// Alle PDF-Dateien der Ablage (Name = Kennung des Papiers).
@@ -235,9 +255,11 @@ final class DocStore {
     }
 
     /// Verzeichnis aus den vorhandenen PDFs neu anlegen (nur auf Wunsch, wenn es unlesbar bleibt). Text, Art, Mappe
-    /// und Frist liest danach `recognizePending()` neu. Das alte Verzeichnis bleibt als `index.bak` liegen.
+    /// und Frist liest danach `recognizePending()` neu. Das alte Verzeichnis bleibt als Kopie liegen; lässt es sich nicht
+    /// sichern, wird auch nichts überschrieben.
     func rebuild() throws {
         guard isUnreadable else { return }
+        if FileManager.default.fileExists(atPath: indexURL.path) { try backUpIndex() }
         var next = ArchiveIndex()
         for id in storedPDFs {
             let url = root.appendingPathComponent(id.uuidString + ".pdf")

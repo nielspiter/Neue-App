@@ -2,8 +2,10 @@ import Foundation
 
 /// Fristen-Erkennung auf dem Gerät (SOLL.md P6, Freigabetest „Fristen nie geraten“): Eine Frist entsteht nur, wenn ein
 /// Schlüsselwort („gültig bis“, „Kündigungsfrist“ …, 8 Sprachen) und ein Datum zusammengehören. Zeitspannen (Tage,
-/// Wochen, Monate, Jahre) werden nur gerechnet, wenn der Bezug klar ist („6 Wochen zum …“, „2 Jahre ab …“). Vergangenes
-/// und Unklares ergibt keine Frist („bitte eintragen“). Jede Frist trägt die Zeile als Textstelle.
+/// Wochen, Monate, Jahre) werden nur gerechnet, wenn der Bezug klar ist („6 Wochen zum …“, „2 Jahre ab …“) und das Datum
+/// direkt folgt: „4 Wochen zum Monatsende. Nächste Rechnung: 01.04.2027“ nennt kein Datum für die Frist. Zwischen
+/// Schlüsselwort und Datum dürfen nur bekannte Bezugs- und Füllwörter stehen (`link`); alles andere, Vergangenes und
+/// Unklares ergibt keine Frist („bitte eintragen“). Jede Frist trägt die Zeile als Textstelle.
 enum DeadlineFinder {
     struct Hit: Equatable {
         var kind: Deadline.Kind
@@ -50,8 +52,13 @@ enum DeadlineFinder {
     private static let noticeWords: Set<String> = ["kundigungsfrist", "notice period", "preavis", "plazo de preaviso",
                                                    "preaviso", "preavviso", "aviso previo", "opzegtermijn",
                                                    "okres wypowiedzenia"]
-    /// Wörter, die auch den Beginn meinen können („Vertrag läuft ab 01.01.“) oder die Prüfung selbst.
+    /// Können auch den Beginn meinen: „Vertrag läuft ab 01.01.2027“ ist keine Frist, „läuft ab am …“ schon.
     private static let weakWords: Set<String> = ["lauft ab"]
+    /// Auf Rechnungen heißt so auch der Zahltag: nie „sicher“, und mit Zahlungswörtern in der Zeile gar keine Frist.
+    private static let dueWords: Set<String> = ["scadenza", "echeance", "vencimiento"]
+    private static let paymentWords = words([
+        "rechnung", "zahlung", "zahlbar", "fattura", "pagamento", "pagare", "facture", "paiement", "payer", "factura", "pago", "pagar",
+        "invoice", "payment", "fatura"])
 
     private static let kindPatterns: [(Deadline.Kind, NSRegularExpression)] = keywords.compactMap { entry in
         let alternation = entry.1.sorted { $0.count > $1.count }.map { NSRegularExpression.escapedPattern(for: $0) }
@@ -123,7 +130,7 @@ enum DeadlineFinder {
         "vanaf", "sinds", "aanvang", "ingangsdatum", "begindatum", "aankoop", "aankoopdatum", "afgegeven", "afgifte", "geboorte",
         "od", "poczatek", "zakup", "zakupu", "wydano", "wydania", "urodzenia"]
     private static let untilWords = [
-        "bis", "spatestens", "until", "by", "no later than", "latest", "jusqu", "au plus tard", "hasta", "entro", "fino", "ate",
+        "bis", "spatestens", "endet", "until", "ends", "by", "no later than", "latest", "jusqu", "au plus tard", "hasta", "entro", "fino", "ate",
         "uiterlijk", "tot", "najpozniej"]
     private static let endWords = [
         "vor", "zum", "ablauf", "ende", "vertragsende", "laufzeitende", "before", "prior", "end", "expiry", "avant", "echeance", "fin",
@@ -140,11 +147,11 @@ enum DeadlineFinder {
         (.start, words(startWords)), (.until, words(untilWords)), (.end, words(endWords)),
         (.until, try? NSRegularExpression(pattern: "(?<![\\p{L}\\p{N}])(?:" + directUntil.joined(separator: "|") + ")[\\s(:]*$"))
     ]
-    private static let prevContinues = try? NSRegularExpression(
-        pattern: "^[\\s,]*(?:vor|zum|before|prior|avant|antes|prima|voor|przed)(?![\\p{L}])")
 
     /// Das letzte Bezugswort im Text (es steht dem Datum am nächsten).
-    static func lastCue(in text: String) -> Cue? {
+    static func lastCue(in text: String) -> Cue? { lastCueMatch(in: text)?.cue }
+
+    private static func lastCueMatch(in text: String) -> (cue: Cue, end: Int)? {
         let range = NSRange(location: 0, length: (text as NSString).length)
         var best: (cue: Cue, end: Int)?
         for (cue, regex) in cuePatterns {
@@ -152,10 +159,106 @@ enum DeadlineFinder {
             let end = m.range.location + m.range.length
             if end > (best?.end ?? -1) { best = (cue, end) }
         }
-        return best?.cue
+        return best
     }
 
-    private static func hasLetters(_ s: String) -> Bool { s.rangeOfCharacter(from: .letters) != nil }
+    // MARK: Bezug zwischen Schlüsselwort, Zeitspanne und Datum
+
+    /// Was zwischen zwei Stellen steht.
+    enum Link: Equatable {
+        /// Nichts (nur Leerzeichen, Doppelpunkt, Klammer).
+        case none
+        /// Ein Bezugswort, das direkt vor dem Datum steht.
+        case cue(Cue)
+        /// Nur Füllwörter („ist fällig im“).
+        case filler
+        /// Satzende oder ein fremdes Wort („Monatsende“, „Rechnung“): Das Datum gehört nicht sicher dazu.
+        case foreign
+    }
+
+    private static let fillers: Set<String> = [
+        "der", "die", "das", "dem", "den", "des", "am", "im", "in", "auf", "zur", "ist", "wird", "werden", "kann", "muss", "gilt", "fallig",
+        "monat", "jahr", "einschliesslich", "einschl", "inkl", "incl", "langstens", "voraussichtlich", "verlangert", "verlangerung",
+        "vertrag", "vertrags", "vertrages", "laufzeit", "vertragslaufzeit", "mindestlaufzeit", "vertragsablauf", "schriftlich", "ordentlich",
+        "the", "of", "on", "is", "are", "due", "at", "no", "later", "than", "inclusive", "month", "year", "be", "must", "contract", "term",
+        "agreement", "extended",
+        "le", "la", "les", "l", "d", "du", "de", "au", "plus", "tard", "est", "mois", "annee", "inclus", "contrat", "prolonge",
+        "el", "los", "del", "en", "es", "mas", "tardar", "mes", "ano", "contrato",
+        "il", "lo", "della", "dell", "di", "e", "mese", "anno", "compreso", "contratto",
+        "o", "a", "os", "do", "da", "em",
+        "het", "van", "op", "maand", "jaar",
+        "dnia", "dniem", "w", "r", "miesiac", "rok", "umowy", "wlacznie", "to", "al"]
+    /// Nur bei Garantien: Wörter, die ein Kaufdatum ankündigen.
+    private static let purchaseWords: Set<String> = [
+        "rechnung", "beleg", "kaufbeleg", "kassenbon", "bon", "lieferung", "lieferdatum", "ubergabe", "datum", "date", "invoice", "receipt",
+        "delivery", "facture", "ticket", "livraison", "factura", "recibo", "entrega", "fecha", "fattura", "scontrino", "consegna", "data",
+        "fatura", "talao", "factuur", "levering", "paragon", "faktura", "dostawy"]
+    private static let cueTokens: Set<String> = Set((startWords + untilWords + endWords + directUntil)
+        .flatMap { $0.split(separator: " ").map(String.init) })
+    private static let abbreviations = try? NSRegularExpression(pattern: "(?<![\\p{L}])(einschl|inkl|incl|ca|voraussichtl)\\.")
+    /// „bis zum“ heißt „bis“.
+    private static let untilTo = try? NSRegularExpression(pattern: "(?<![\\p{L}])bis\\s+(?:spatestens\\s+)?zum(?![\\p{L}])")
+    private static let sentenceBreak = try? NSRegularExpression(pattern: "[.;!?•|](?=[\\s)]|$)")
+
+    private static func matches(_ regex: NSRegularExpression?, _ s: String) -> Bool {
+        regex?.firstMatch(in: s, range: NSRange(location: 0, length: (s as NSString).length)) != nil
+    }
+
+    /// Endet zwischen den beiden Stellen ein Satz?
+    static func hasBreak(_ s: String) -> Bool { matches(sentenceBreak, s) }
+
+    private static func tokens(_ s: String) -> [String] {
+        s.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+    }
+
+    /// Nur Füllwörter (und, bei Garantien, Kaufwörter)?
+    private static func onlyFillers(_ s: String, purchase: Bool = false) -> Bool {
+        tokens(s).allSatisfy { fillers.contains($0) || purchase && purchaseWords.contains($0) }
+    }
+
+    /// Bezug zwischen Schlüsselwort und Datum. `strict`: jedes Wort dazwischen muss bekannt sein. Sonst (Text vor dem
+    /// Datum, Schlüsselwort dahinter) zählt nur, was nach dem letzten Satzende und ab dem letzten Bezugswort steht.
+    static func link(_ text: String, strict: Bool = true, purchase: Bool = false) -> Link {
+        let ns = NSMutableString(string: text)
+        abbreviations?.replaceMatches(in: ns, range: NSRange(location: 0, length: ns.length), withTemplate: "$1")
+        untilTo?.replaceMatches(in: ns, range: NSRange(location: 0, length: ns.length), withTemplate: "bis")
+        var gap = ns as String
+        if tokens(gap).isEmpty { return .none }
+        if hasBreak(gap) {
+            guard !strict, let last = sentenceBreak?.matches(in: gap, range: NSRange(location: 0, length: ns.length)).last else { return .foreign }
+            gap = (gap as NSString).substring(from: last.range.location + last.range.length)
+            if tokens(gap).isEmpty { return .none }
+        }
+        guard let cue = lastCueMatch(in: gap) else {
+            return onlyFillers(gap, purchase: purchase) && !gap.contains(",") ? .filler : .foreign
+        }
+        // Nach dem Bezugswort darf nichts Fremdes mehr kommen: „zum Monatsende, Rechnung 01.04.“ zählt nicht.
+        let tail = (gap as NSString).substring(from: cue.end)
+        guard onlyFillers(tail, purchase: purchase), !tail.contains(",") else { return .foreign }
+        if strict {
+            let known = tokens(gap).allSatisfy { t in
+                fillers.contains(t) || cueTokens.contains(t) || t.hasSuffix("beginn") || purchase && purchaseWords.contains(t)
+            }
+            guard known else { return .foreign }
+        }
+        return .cue(cue.cue)
+    }
+
+    /// „3 Monate zum 31.12.2027“, „vor Ablauf (31.12.)“, „zum Ende der Laufzeit am …“: Nach dem Bezugswort dürfen nur
+    /// Artikel und das Vertragsende stehen. Monats-, Quartals- oder Jahresende sind Ziele ohne eigenes Datum.
+    private static let boundNotice = "(?:(?:(?:de|di|d'|of|im|mit)\\s*)?(?:frist|kundigungsfrist|notice|preavis|preaviso|preavviso|antelacion|anticipo|antecedencia|voraus|wypowiedzenia)\\s+)?"
+    private static let boundConnector = "(?:vor|zum|before|prior\\s+to|avant|antes|prima|voor|tegen|przed)(?![\\p{L}\\p{N}])"
+    private static let boundArticle = "dem|den|der|des|the|of|on|am|le|la|du|de|del|della|do|da|het|van|op|il|el|o|dniem"
+    private static let boundTarget = "ablauf|ende|vertragsende|vertragsablauf|laufzeitende|laufzeit|vertragslaufzeit|mindestlaufzeit|vertrags|vertrages|end|expiry|expiration|contract|term|agreement|echeance|terme|fin|contrat|vencimiento|contrato|fine|termine|scadenza|contratto|fim|termo|einde|looptijd|koncem|uplywem|umowy"
+    private static let boundSameLine = try? NSRegularExpression(pattern: [
+        "^\\s*", boundNotice, boundConnector, "(?:\\s+(?:l'|dell')?(?:", boundArticle, "|", boundTarget, ")(?![\\p{L}\\p{N}]))*[\\s(:]*$"
+    ].joined())
+    /// Datum erst in der nächsten Zeile: Dann nur „zum ⏎ 31.12.2027“, kein Ziel davor.
+    private static let boundNextLine = try? NSRegularExpression(pattern: [
+        "^\\s*", boundNotice, boundConnector, "(?:\\s+(?:", boundArticle, ")(?![\\p{L}\\p{N}]))*\\s*$"
+    ].joined())
+
+    static func isBound(_ between: String, sameLine: Bool) -> Bool { matches(sameLine ? boundSameLine : boundNextLine, between) }
 
     // MARK: Zeitspannen
 
@@ -252,13 +355,29 @@ enum DeadlineFinder {
             from < to ? full.substring(with: NSRange(location: from, length: to - from)) : ""
         }
 
-        /// Ein Datum, das zum Schlüsselwort gehören könnte, mit dem Text davor.
+        /// Text zwischen zwei Stellen ohne die Daten und Zeitspannen darin.
+        private func words(_ from: Int, _ to: Int, without found: [DateScan.Found]) -> String {
+            guard from < to else { return "" }
+            let out = NSMutableString(string: text(from, to))
+            func blank(_ start: Int, _ end: Int) {
+                guard start >= from, end <= to, start < end else { return }
+                let r = NSRange(location: start - from, length: end - start)
+                out.replaceCharacters(in: r, with: String(repeating: " ", count: r.length))
+            }
+            found.forEach { blank($0.location, $0.end) }
+            DeadlineFinder.spans(in: full as String).forEach { blank($0.location, $0.end) }
+            return out as String
+        }
+
+        /// Ein Datum, das zum Schlüsselwort gehören könnte.
         private struct Candidate {
             var found: DateScan.Found
-            var gapStart: Int
             var keyBefore: Bool
             /// Nächstgelegenes Schlüsselwort derselben Art.
             var key: String
+            var keyRange: NSRange
+            /// Text zwischen Schlüsselwort und Datum (Schlüsselwort dahinter: Text vor dem Datum), ohne Daten und Spannen.
+            var gap: String
         }
 
         func evaluate(_ kind: Deadline.Kind, _ regex: NSRegularExpression) -> Result? {
@@ -282,47 +401,70 @@ enum DeadlineFinder {
                 }
             }
             let inLine = scan(line, offset: lineRange.location, sameLine: true)
-            // Die nächste Zeile zählt nur, wenn sie nicht selbst eine Frist beschreibt.
-            let below = DeadlineFinder.hasKeyword(next) ? [] : scan(next, offset: lineEnd + 1, sameLine: false)
 
-            func make(_ list: [DateScan.Found], from start: Int, keyBefore: Bool) -> [Candidate] {
+            func isDash(_ s: String) -> Bool {
+                let t = s.trimmingCharacters(in: .whitespaces)
+                return !t.isEmpty && t.allSatisfy { "-–—".contains($0) }
+            }
+            func make(_ list: [DateScan.Found], keyBefore: Bool) -> [Candidate] {
                 var out: [Candidate] = []
                 for (i, f) in list.enumerated() {
                     // Zeitraum „01.01.2027 – 01.01.2030“: Es zählt das Ende.
                     if i + 1 < list.count {
                         let between = text(f.end, list[i + 1].location)
-                        if between.trimmingCharacters(in: .whitespaces).allSatisfy({ "-–—".contains($0) })
-                            || DeadlineFinder.lastCue(in: between) == .until { continue }
+                        if isDash(between) || DeadlineFinder.link(between) == .cue(.until) { continue }
                     }
                     let nearest = keys.last { $0.location + $0.length <= f.location } ?? firstKey
-                    var gap = start
-                    if keyBefore { gap = nearest.location + nearest.length }
-                    if i > 0 { gap = max(gap, list[i - 1].end) }
-                    out.append(Candidate(found: f, gapStart: gap, keyBefore: keyBefore, key: full.substring(with: nearest)))
+                    var from = nearest.location + nearest.length
+                    if keyBefore {
+                        // Ein zweites Datum hinter demselben Schlüsselwort braucht einen eigenen Bezug („… bis 31.12.2028“).
+                        if i > 0, list[i - 1].location >= from {
+                            let between = text(list[i - 1].end, f.location)
+                            guard isDash(between) || DeadlineFinder.link(between) == .cue(.until) else { continue }
+                        }
+                    } else {
+                        from = i > 0 ? list[i - 1].end : lineRange.location
+                    }
+                    out.append(Candidate(found: f, keyBefore: keyBefore, key: full.substring(with: nearest), keyRange: nearest,
+                                         gap: words(from, f.location, without: list)))
                 }
                 return out
             }
             let after = inLine.filter { $0.location >= firstKey.location + firstKey.length }
             let before = inLine.filter { $0.location < firstKey.location }
-            return make(after, from: firstKey.location, keyBefore: true)
-                + make(below, from: firstKey.location, keyBefore: true)
-                + Array(make(before, from: lineRange.location, keyBefore: false).reversed())
+            // Die nächste Zeile zählt nur, wenn hinter dem Schlüsselwort kein Datum steht und sie nicht selbst eine Frist beschreibt.
+            // Hinter dem Datum darf dort nichts Fremdes folgen („01.07.2027 Beitragsanpassung“).
+            let below = !after.isEmpty || DeadlineFinder.hasKeyword(next) ? [] : scan(next, offset: lineEnd + 1, sameLine: false)
+                .filter { DeadlineFinder.onlyFillers(text($0.end, full.length)) }
+            return make(after, keyBefore: true) + make(below, keyBefore: true) + Array(make(before, keyBefore: false).reversed())
         }
 
         private func accept(_ kind: Deadline.Kind, _ c: Candidate) -> Result? {
-            let gap = text(c.gapStart, c.found.location)
-            let cue = DeadlineFinder.lastCue(in: gap)
-            let letters = DeadlineFinder.hasLetters(gap)
+            var link = DeadlineFinder.link(c.gap, strict: c.keyBefore, purchase: kind == .warrantyEnd)
+            if !c.keyBefore {
+                // Datum steht vor dem Schlüsselwort: Dazwischen darf nichts Fremdes stehen.
+                let between = words(c.found.end, c.keyRange.location, without: [])
+                let ok = !DeadlineFinder.hasBreak(between) && (kind != .cancelBy || !between.contains(","))
+                    && DeadlineFinder.onlyFillers(between)
+                if !ok { link = .foreign }
+            }
             let clean = c.keyBefore && c.found.sameLine && c.found.hasYear && !c.found.isAmbiguous
             var result: Result?
             switch kind {
-            case .cancelBy: result = cancel(c, cue: cue, letters: letters, clean: clean)
-            case .warrantyEnd: result = warranty(c, cue: cue, letters: letters, clean: clean)
+            case .cancelBy: result = cancel(c, link: link, clean: clean)
+            case .warrantyEnd: result = warranty(c, link: link, clean: clean)
             default:
-                if cue == .start { return nil }
-                if !c.found.sameLine && letters && cue == nil { return nil }
+                if link == .foreign || link == .cue(.start) { return nil }
+                if !c.found.sameLine {
+                    // „6 Wochen vor Vertragsende ⏎ 01.07.2027“: Das Datum der nächsten Zeile gehört nicht sicher dazu.
+                    let inLine = DeadlineFinder.spans(in: full as String).contains { $0.location >= lineRange.location && $0.location < lineEnd }
+                    if link == .filler || inLine { return nil }
+                }
+                if link == .none && DeadlineFinder.weakWords.contains(c.key) { return nil }
                 if kind == .inspection && c.found.date <= today { return nil }
-                result = Result(date: c.found.date, sure: clean && (!letters || cue != nil) && !DeadlineFinder.weakWords.contains(c.key))
+                let due = DeadlineFinder.dueWords.contains(c.key)
+                if due && DeadlineFinder.matches(DeadlineFinder.paymentWords, line) { return nil }
+                result = Result(date: c.found.date, sure: clean && link != .filler && !due && !DeadlineFinder.weakWords.contains(c.key))
             }
             // Vergangenes ist keine Frist mehr, an die man erinnern könnte.
             guard var r = result, r.date >= today else { return nil }
@@ -331,16 +473,15 @@ enum DeadlineFinder {
         }
 
         /// Kündigung: nur mit klarem Bezug („3 Monate vor Ablauf …“, „6 Wochen zum …“, „kündbar bis …“).
-        private func cancel(_ c: Candidate, cue: Cue?, letters: Bool, clean: Bool) -> Result? {
+        private func cancel(_ c: Candidate, link: Link, clean: Bool) -> Result? {
             let spans = DeadlineFinder.spans(in: full as String).filter { !$0.isRenewal }
             let bound = spans.last { span in
-                guard span.end <= c.found.location else { return false }
-                let between = text(span.end, c.found.location)
-                guard DeadlineFinder.lastCue(in: between) == .end else { return false }
-                if span.location >= lineRange.location { return true }
-                // Spanne in der Zeile darüber: nur, wenn der Satz direkt weitergeht („drei Monate ⏎ vor Ablauf …“).
-                let range = NSRange(location: 0, length: (between as NSString).length)
-                return DeadlineFinder.prevContinues?.firstMatch(in: between, range: range) != nil
+                guard span.end <= c.found.location,
+                      DeadlineFinder.isBound(text(span.end, c.found.location), sameLine: c.found.sameLine) else { return false }
+                // Kündigungswort und Zeitspanne stehen im selben Satz.
+                let keyEnd = c.keyRange.location + c.keyRange.length
+                let between = c.keyBefore ? text(keyEnd, span.location) : text(c.found.end, c.keyRange.location)
+                return !DeadlineFinder.hasBreak(between) && !between.contains(",")
             }
             if let bound {
                 guard var date = bound.apply(to: c.found.date, sign: -1, calendar) else { return nil }
@@ -354,29 +495,33 @@ enum DeadlineFinder {
             // Eine Spanne ohne klaren Bezug zum Datum: nicht raten.
             if spans.contains(where: { $0.location >= lineRange.location && $0.location < lineEnd }) { return nil }
             if DeadlineFinder.noticeWords.contains(c.key) {
-                guard c.keyBefore, cue == .until || !letters else { return nil }
+                guard c.keyBefore, link == .cue(.until) || link == .none else { return nil }
                 return Result(date: c.found.date, sure: clean)
             }
-            let keyCue = DeadlineFinder.lastCue(in: c.key)
-            if cue == .until { return Result(date: c.found.date, sure: clean) }
-            if c.keyBefore, !letters, keyCue == .until { return Result(date: c.found.date, sure: clean) }
-            if c.keyBefore, !letters, keyCue == .end { return Result(date: c.found.date, sure: false) }
-            return nil
+            if link == .cue(.until) { return Result(date: c.found.date, sure: clean) }
+            let isDirect = link == .none || (link == .cue(.end) && DeadlineFinder.tokens(c.gap) == ["zum"])
+            guard c.keyBefore, isDirect else { return nil }
+            switch DeadlineFinder.lastCue(in: c.key) {
+            case .until: return Result(date: c.found.date, sure: clean)
+            case .end: return Result(date: c.found.date, sure: false)
+            default: return nil
+            }
         }
 
         /// Garantie: „2 Jahre ab …“ wird gerechnet, „bis …“ gilt direkt, ein reines Kaufdatum ergibt keine Frist.
-        private func warranty(_ c: Candidate, cue: Cue?, letters: Bool, clean: Bool) -> Result? {
-            let inLine = DeadlineFinder.spans(in: full as String)
-                .filter { $0.location >= lineRange.location && $0.location < lineEnd }
-            let keyCue = DeadlineFinder.lastCue(in: c.key)
-            let ends = cue == .until || (cue == nil && (keyCue == .until || ["garantie endet", "warranty expires", "gwarancja do"].contains(c.key)))
-            if let span = inLine.first {
+        private func warranty(_ c: Candidate, link: Link, clean: Bool) -> Result? {
+            guard link != .foreign else { return nil }
+            let span = DeadlineFinder.spans(in: full as String)
+                .first { $0.location >= lineRange.location && $0.location < lineEnd }
+            let keyEnds = DeadlineFinder.lastCue(in: c.key) == .until || ["garantie endet", "warranty expires", "gwarancja do"].contains(c.key)
+            let ends = link == .cue(.until) || (link == .none && keyEnds)
+            if let span {
                 if ends { return Result(date: c.found.date, sure: clean) }
-                guard cue == .start || c.found.date <= today,
+                guard link == .cue(.start) || (link == .none || link == .filler) && c.found.date <= today,
                       let date = span.apply(to: c.found.date, sign: 1, calendar) else { return nil }
-                return Result(date: date, sure: clean && cue == .start)
+                return Result(date: date, sure: clean && link == .cue(.start))
             }
-            if cue == .start || (!c.found.sameLine && letters && cue == nil) { return nil }
+            if link == .cue(.start) || (!c.found.sameLine && link == .filler) { return nil }
             return Result(date: c.found.date, sure: clean && ends)
         }
     }

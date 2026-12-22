@@ -24,6 +24,34 @@ struct SystemReminderCenter: ReminderCenter {
     }
 }
 
+/// Ob Erinnerungen gerade wirklich kommen. Nur bei `on` dürfen Anzeigen ein Erinnerungsdatum nennen.
+enum ReminderStatus {
+    case on
+    /// Schalter unter „Ich“ ist aus.
+    case off
+    /// Mitteilungen wurden noch nicht erlaubt.
+    case notAsked
+    /// Mitteilungen sind in den iPhone-Einstellungen aus.
+    case denied
+
+    static func current(defaults: UserDefaults = .standard) async -> ReminderStatus {
+        #if DEBUG
+        // Nur für Bildschirmfotos der CI (der Simulator kann Mitteilungen nicht ohne Tippen erlauben).
+        if defaults.bool(forKey: "shotReminders") { return .on }
+        #endif
+        return resolve(isWanted: ReminderPlanner.isWanted(defaults), promise: await Reminders.promise())
+    }
+
+    static func resolve(isWanted: Bool, promise: Reminders.Promise) -> ReminderStatus {
+        guard isWanted else { return .off }
+        switch promise {
+        case .sure: return .on
+        case .ifAllowed: return .notAsked
+        case .none: return .denied
+        }
+    }
+}
+
 /// Lokale Erinnerungen an Fristen (SOLL.md P6). Alles bleibt auf dem iPhone, kein Server.
 enum ReminderPlanner {
     static let prefix = "akte."
@@ -38,6 +66,16 @@ enum ReminderPlanner {
         let date: Date
         let title: String
         let body: String
+    }
+
+    /// Schalter „Erinnerungen an Fristen“ unter „Ich“ (Standard: an).
+    static func isWanted(_ defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: Prefs.remindersKey) as? Bool ?? true
+    }
+
+    /// So viele Erinnerungen kommen wirklich (0, solange sie aus oder nicht erlaubt sind).
+    static func activeCount(docs: [Doc], status: ReminderStatus, now: Date = .now, ledger: [String: Date] = [:]) -> Int {
+        status == .on ? plans(docs: docs, now: now, ledger: ledger).count : 0
     }
 
     static func key(_ docID: UUID, _ d: Deadline) -> String {
@@ -80,28 +118,36 @@ enum ReminderPlanner {
     /// Läufe nacheinander, damit ein älterer Stand nie nach einem neueren plant.
     @MainActor private static var last: Task<Void, Never>?
 
-    /// Alle Erinnerungen neu planen (nach jeder Änderung und bei der Rückkehr in die App). Ohne Erlaubnis passiert nichts.
+    /// Alle Erinnerungen der Akte neu planen (nach jeder Änderung und bei der Rückkehr in die App). Ohne Erlaubnis passiert
+    /// nichts. Ist das Verzeichnis gerade unlesbar, bleibt Geplantes stehen: Die leere Liste heißt nicht „keine Fristen“.
     @MainActor
-    static func refresh(docs: [Doc], center: ReminderCenter = SystemReminderCenter(), defaults: UserDefaults = .standard) async {
+    static func refresh(store: DocStore, center: ReminderCenter = SystemReminderCenter(), defaults: UserDefaults = .standard) async {
+        guard !store.isUnreadable || !isWanted(defaults) else { return }
+        await refresh(docs: store.docs, center: center, defaults: defaults, keepLedger: store.isUnreadable)
+    }
+
+    @MainActor
+    private static func refresh(docs: [Doc], center: ReminderCenter = SystemReminderCenter(), defaults: UserDefaults = .standard,
+                                keepLedger: Bool = false) async {
         let before = last
         let task = Task { @MainActor in
             await before?.value
-            await run(docs: docs, center: center, defaults: defaults)
+            await run(docs: docs, center: center, defaults: defaults, keepLedger: keepLedger)
         }
         last = task
         await task.value
     }
 
     @MainActor
-    private static func run(docs: [Doc], center: ReminderCenter, defaults: UserDefaults) async {
+    private static func run(docs: [Doc], center: ReminderCenter, defaults: UserDefaults, keepLedger: Bool) async {
         center.remove(await center.pendingIDs().filter { $0.hasPrefix(prefix) })
+        guard !keepLedger else { return }
         let now = Date.now
         // Schon Erinnertes merken, noch Geplantes neu eintragen, Gelöschtes vergessen.
         let live = Set(docs.compactMap { doc in doc.deadline.map { key(doc.id, $0) } })
         let known = ledger(defaults).filter { live.contains($0.key) }
         var next = known.filter { $0.value <= now }
-        let wanted = defaults.object(forKey: Prefs.remindersKey) as? Bool ?? true
-        if wanted, await center.isAuthorized() {
+        if isWanted(defaults), await center.isAuthorized() {
             for plan in plans(docs: docs, now: now, ledger: known) {
                 await center.schedule(id: plan.id, at: plan.date, title: plan.title, body: plan.body)
                 next[plan.key] = plan.date
@@ -114,14 +160,16 @@ enum ReminderPlanner {
     @MainActor
     static func askAndPlan(store: DocStore, center: ReminderCenter = SystemReminderCenter(),
                            defaults: UserDefaults = .standard) async {
-        _ = await center.requestPermission()
-        await refresh(docs: store.docs, center: center, defaults: defaults)
+        // Wer Erinnerungen unter „Ich“ ausgeschaltet hat, wird nicht gefragt.
+        if isWanted(defaults) { _ = await center.requestPermission() }
+        await refresh(store: store, center: center, defaults: defaults)
     }
 }
 
 /// Zeile zur Erinnerung einer Frist: das Datum, an dem wirklich erinnert wird, sonst ehrlich „keine“ oder „zu spät“.
-func reminderText(_ d: Deadline, docID: UUID, _ key: String) -> String {
-    guard d.remind else { return T("remind.off") }
+/// Ohne Erlaubnis oder bei ausgeschaltetem Schalter nennt sie nie ein Datum.
+func reminderText(_ d: Deadline, docID: UUID, status: ReminderStatus, _ key: String) -> String {
+    guard status == .on, d.remind else { return T("remind.off") }
     let ledger = ReminderPlanner.ledger()
     if let at = ReminderPlanner.date(for: d, docID: docID, ledger: ledger) { return T(key, at.numeric) }
     if let sent = ledger[ReminderPlanner.key(docID, d)] { return T(key, sent.numeric) }

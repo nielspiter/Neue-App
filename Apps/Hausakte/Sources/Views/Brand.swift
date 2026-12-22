@@ -40,6 +40,11 @@ enum Typo {
         .system(size: scaled(size, style), weight: .medium, design: .rounded)
     }
 
+    /// Für feste Leisten: wächst nur bis `limit` mit, damit nichts aus der Leiste ragt.
+    static func capped(_ size: CGFloat, limit: CGFloat, _ weight: Font.Weight, _ style: Font.TextStyle) -> Font {
+        .system(size: min(scaled(size, style), limit), weight: weight)
+    }
+
     /// Kleine Überschrift über einem Abschnitt.
     static let label = text(13, .semibold, .footnote)
 
@@ -183,15 +188,25 @@ struct ScreenHeader<Trailing: View>: View {
     let meta: String
     let title: String
     @ViewBuilder var trailing: () -> Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var titleText: some View {
+        Text(title).font(Typo.title).foregroundStyle(Palette.ink)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .accessibilityAddTraits(.isHeader)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .center) {
-                Text(title).font(Typo.title).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
+            if typeSize.isAccessibilitySize {
+                titleText
                 trailing()
+            } else {
+                HStack(alignment: .center) {
+                    titleText
+                    Spacer(minLength: 8)
+                    trailing()
+                }
             }
             if !meta.isEmpty {
                 Text(meta).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
@@ -223,14 +238,18 @@ struct BrandMark: View {
 struct SectionLabel: View {
     let title: String
     var detail: String? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        layout {
             Text(title).font(Typo.section).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
-            Spacer()
+            if !typeSize.isAccessibilitySize { Spacer() }
             if let detail { Text(detail).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)
     }
 }
@@ -387,8 +406,10 @@ final class HeadShot: @unchecked Sendable {
 enum PageThumbs {
     private static let cache = NSCache<NSURL, HeadShot>()
     /// So viel der Seitenhöhe zeigt die Vorschau.
-    static let headPart: CGFloat = 0.35
+    static let headPart: CGFloat = 0.42
     static let aspect: CGFloat = 64.0 / 80.0
+
+    static func clear() { cache.removeAllObjects() }
 
     static func head(for url: URL) async -> HeadShot? {
         if let hit = cache.object(forKey: url as NSURL) { return hit }
@@ -595,6 +616,14 @@ struct FlowRow: Layout {
 }
 
 extension View {
+    /// Fester Knopf unten: Haarlinie darüber, damit Text, der darunter hindurchscrollt, nicht abgeschnitten wirkt.
+    func footerBar() -> some View {
+        padding(.horizontal, 20).padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+            .background(Palette.paper)
+            .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
+    }
+
     /// Offener, gestrichelter Rahmen in der angegebenen Farbe (z. B. Rot für „Bitte eintragen“).
     func dashedBox(_ color: Color) -> some View {
         background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -608,10 +637,6 @@ extension View {
             .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
     }
 
-    /// Haarlinie unter einer Zeile.
-    func hairline() -> some View {
-        overlay(alignment: .bottom) { Rectangle().fill(Palette.hair).frame(height: 1) }
-    }
 }
 
 /// Text des Ortes einer Textstelle, z. B. „Seite 2, Zeile 14 · sicher erkannt“.

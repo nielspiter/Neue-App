@@ -86,3 +86,29 @@ enum ArchiveExport {
     /// Nach dem Teilen aufräumen: Die Papiere liegen dann nicht doppelt auf dem iPhone.
     static func clear() { try? FileManager.default.removeItem(at: workDirectory) }
 }
+
+/// Alles, was Folenda neben der Akte auf dem iPhone anlegt: Dateien zum Teilen, eingelesene Seiten, Vorschaubilder.
+@MainActor
+enum Cleanup {
+    /// Kopien zum Teilen (Export, Notfallmappe) aus dem Zwischenspeicher entfernen, auch solche aus älteren Fassungen.
+    static func sharedCopies(in directory: URL = FileManager.default.temporaryDirectory) {
+        ArchiveExport.clear()
+        EmergencyBinder.clear()
+        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        for file in files where ["pdf", "zip"].contains(file.pathExtension.lowercased()) { try? FileManager.default.removeItem(at: file) }
+    }
+
+    /// „Alle Daten löschen“: Papiere, Verzeichnis samt Kopien, Zwischenspeicher, Erinnerungen und Einstellungen.
+    /// `false`, wenn sich nicht alles löschen ließ.
+    static func eraseEverything(store: DocStore, defaults: UserDefaults = .standard, inbox: URL = ScanInbox.directory,
+                                center: ReminderCenter = SystemReminderCenter()) async -> Bool {
+        let gone = store.wipe()
+        sharedCopies()
+        ScanInbox.clear(in: inbox)
+        PageThumbs.clear()
+        QuoteLocator.clear()
+        await ReminderPlanner.refresh(store: store, center: center, defaults: defaults)
+        if gone { Prefs.reset(defaults) }
+        return gone
+    }
+}

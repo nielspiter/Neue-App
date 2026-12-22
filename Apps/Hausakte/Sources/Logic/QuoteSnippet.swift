@@ -13,6 +13,8 @@ enum QuoteLocator {
 
     private static let cache = NSCache<NSString, Snippet>()
 
+    static func clear() { cache.removeAllObjects() }
+
     static func snippet(url: URL, quote: String, page: Int, size: CGSize) async -> Snippet? {
         let key = "\(url.lastPathComponent)|\(page)|\(quote)|\(Int(size.width))" as NSString
         if let hit = cache.object(forKey: key) { return hit }

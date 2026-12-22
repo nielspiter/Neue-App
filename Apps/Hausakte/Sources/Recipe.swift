@@ -9,8 +9,8 @@ enum AppBrand {
 }
 
 /// Rezept der App: Aussehen, Abo, Bezahlseite, Fragebogen.
-/// Aufbau-Variante (APP.md): classic · counter · rows · links · straightToScan · calm · calm · portrait · stepper ·
-/// filled · block/solid · grouped · serif/semibold.
+/// Begrüßung, Bezahlseite und „Ich“ sind eigene Ansichten (`WelcomeView`, `FullAccessView`, `MeView`): Der Kern zeigt seine
+/// Texte dort in der iPhone-Sprache und beschreibt Foto-Auswertungen durch einen KI-Dienst, die es in Folenda nicht gibt.
 enum AppRecipe {
     /// Kennung für den Kern (Speicher-Schlüssel, Bezahlseite). Kein KI-Dienst: Alles läuft auf dem iPhone.
     static let appID = "hausakte"
@@ -59,43 +59,11 @@ enum AppRecipe {
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/hausakte/privacy.html")!,
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/hausakte/support.html")
-        ),
-        // Es gibt keine Gratis-Tage; der Standardsatz des Kerns verspräche welche.
-        texts: ["paywall.calm.cancel": T("paywall.cancel")]
+        )
     )
 
-    static var paywall: PaywallContent { PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "doc.on.doc", text: T("paywall.b.unlimited"),
-                           freeValue: "\(DocStore.freeDocuments)", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "calendar", text: T("paywall.b.deadlines")),
-            PaywallBenefit(systemImage: "lock", text: T("paywall.b.local")),
-            PaywallBenefit(systemImage: "nosign", text: T("paywall.b.nowatermark"))
-        ],
-        symbol: "archivebox",
-        freeNote: T("paywall.free", DocStore.freeDocuments)
-    ) }
-
-    /// Kurz: Begrüßung und eine Frage, dann öffnet sich gleich die Kamera (Einstieg `straightToScan`).
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title", AppBrand.displayName), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "archivebox", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "first", title: T("q.first.title"),
-                kind: .choice([
-                    OnboardingOption("ids", title: T("q.first.ids"), systemImage: "person.text.rectangle"),
-                    OnboardingOption("insurance", title: T("q.first.insurance"), systemImage: "doc.text"),
-                    OnboardingOption("home", title: T("q.first.home"), systemImage: "house"),
-                    OnboardingOption("receipt", title: T("q.first.receipt"), systemImage: "cart")
-                ])
-            )
-        ]
-    }
+    /// Der Kern verlangt einen Inhalt für seine Bezahlseite; gezeigt wird die eigene (`FullAccessView`).
+    static var paywall: PaywallContent { PaywallContent(headline: T("paywall.headline"), benefits: []) }
 }
 
 /// Grundstil „Klammer“ (überarbeitet 22.12.2026, design/Hausakte.md D3): kühler heller Grund, weiße Karten mit feinem

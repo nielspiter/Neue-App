@@ -62,26 +62,6 @@
 			<string>minął %d dni temu</string>
 		</dict>
 	</dict>
-	<key>doc.inDays</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>few</key>
-			<string>za %d dni</string>
-			<key>many</key>
-			<string>za %d dni</string>
-			<key>one</key>
-			<string>za %d dzień</string>
-			<key>other</key>
-			<string>za %d dni</string>
-		</dict>
-	</dict>
 	<key>doc.pages</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

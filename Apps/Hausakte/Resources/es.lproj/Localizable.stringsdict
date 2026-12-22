@@ -50,22 +50,6 @@
 			<string>vencido hace %d días</string>
 		</dict>
 	</dict>
-	<key>doc.inDays</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>dentro de %d día</string>
-			<key>other</key>
-			<string>dentro de %d días</string>
-		</dict>
-	</dict>
 	<key>doc.pages</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

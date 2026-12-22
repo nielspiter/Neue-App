@@ -7,7 +7,7 @@ struct SharedFile: Identifiable {
     let url: URL
 }
 
-/// „Notfallmappe“: oben das Titelblatt der Mappe, wie es im PDF aussieht, darunter in einer Zeile, was darin liegt.
+/// „Notfallmappe“: oben das Titelblatt der Mappe, wie es im PDF aussieht, daneben Seitenzahl, Inhalt und Kontaktblatt.
 /// „Für die Familie“ ist vorgewählt (design/Hausakte.md D5); geteilt wird trotzdem erst, wenn der Nutzer das PDF
 /// erstellt und selbst wählt, wohin. Gratis: die Mappe „Für die Familie“; weitere mit „Voll“ (kleines Schloss).
 struct EmergencyView: View {
@@ -23,6 +23,7 @@ struct EmergencyView: View {
     @State private var shared: SharedFile?
     @State private var editContacts = false
     @State private var failed = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var folders: [Folder] {
         switch choice {
@@ -43,16 +44,7 @@ struct EmergencyView: View {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenHeader(meta: T("emergency.meta"), title: T("tab.emergency"))
 
-                VStack(spacing: 12) {
-                    titlePage(plan)
-                    Text(summary(plan))
-                        .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 20).padding(.top, 18)
-                .accessibilityElement(children: .combine)
+                overview(plan).padding(.horizontal, 20).padding(.top, 18)
 
                 SectionLabel(title: T("emergency.forWhom")).padding(.top, 22)
                 VStack(spacing: 0) {
@@ -76,17 +68,9 @@ struct EmergencyView: View {
                     customPicker.padding(.horizontal, 20).padding(.top, 10)
                 }
 
-                Button { editContacts = true } label: {
-                    Text(store.index.contacts.isEmpty ? T("emergency.addContacts") : T("emergency.editContacts", store.index.contacts.count))
-                        .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 20).padding(.top, 8)
-
                 Text(T("emergency.note")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 20).padding(.top, 4)
+                    .padding(.horizontal, 20).padding(.top, 12)
             }
             .padding(.bottom, 20)
         }
@@ -97,28 +81,54 @@ struct EmergencyView: View {
             .buttonStyle(.slab)
             .disabled(sections.isEmpty && !isLocked)
             .accessibilityIdentifier("shareEmergency")
-            .padding(.horizontal, 20).padding(.vertical, 10)
-            .background(Palette.paper)
+            .footerBar()
         }
         .background(Palette.paper.ignoresSafeArea())
-        .sheet(item: $shared) { file in ActivitySheet(items: [file.url]).ignoresSafeArea() }
+        .sheet(item: $shared, onDismiss: EmergencyBinder.clear) { file in ActivitySheet(items: [file.url]).ignoresSafeArea() }
         .sheet(isPresented: $editContacts) { ContactsEditor() }
-        .alert(T("filing.saveFailed"), isPresented: $failed) { Button(T("common.close"), role: .cancel) {} }
+        .alert(T("emergency.failed"), isPresented: $failed) { Button(T("common.close"), role: .cancel) {} }
     }
 
-    /// „6 Seiten: Ausweise, Gesundheit, Versicherung“ – nur Mappen, in denen etwas liegt.
-    private func summary(_ plan: EmergencyBinder.Plan) -> String {
-        guard !sections.isEmpty else { return T("emergency.nothing") }
-        return T("emergency.pages", plan.totalPages) + ": " + sections.map(\.folder.title).joined(separator: ", ")
+    /// Links das Titelblatt, rechts Seitenzahl, Mappen mit Inhalt und das Kontaktblatt.
+    private func overview(_ plan: EmergencyBinder.Plan) -> some View {
+        HStack(alignment: .top, spacing: 20) {
+            if !typeSize.isAccessibilitySize { titlePage(plan) }
+            VStack(alignment: .leading, spacing: 4) {
+                if sections.isEmpty {
+                    Text(T("emergency.nothing")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
+                } else {
+                    Text(T("emergency.pages", plan.totalPages)).font(Typo.hero(38)).foregroundStyle(Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                    Text(sections.map(\.folder.title).joined(separator: ", "))
+                        .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
+                }
+                Spacer(minLength: 4)
+                Button { editContacts = true } label: {
+                    HStack(spacing: 6) {
+                        Text(store.index.contacts.isEmpty ? T("emergency.addContacts") : T("emergency.editContacts", store.index.contacts.count))
+                            .multilineTextAlignment(.leading)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                    }
+                    .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .fixedSize(horizontal: false, vertical: typeSize.isAccessibilitySize)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(minHeight: typeSize.isAccessibilitySize ? nil : 156)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Titelblatt der Mappe, 180 pt hoch: Name, Stand und Inhalt mit den echten Seitenzahlen.
+    /// Titelblatt der Mappe, 156 pt hoch: Name, Stand und Inhalt mit den echten Seitenzahlen.
     private func titlePage(_ plan: EmergencyBinder.Plan) -> some View {
-        let entries = Array(plan.entries.filter(\.isSection).prefix(8))
+        let entries = Array(plan.entries.filter(\.isSection).prefix(5))
         return VStack(alignment: .leading, spacing: 4) {
-            Text(binderTitle).font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.black).lineLimit(2)
+            Text(binderTitle).font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.black).lineLimit(2)
             Text(T("emergency.pdf.asof", Date.now.numeric)).font(.system(size: 8)).foregroundStyle(Color(white: 0.4))
-            Rectangle().fill(Color.black).frame(height: 1).padding(.vertical, 5)
+            Rectangle().fill(Color.black).frame(height: 1).padding(.vertical, 3)
             ForEach(Array(entries.enumerated()), id: \.offset) { _, e in
                 HStack(spacing: 4) {
                     Text(e.title).lineLimit(1).minimumScaleFactor(0.7)
@@ -130,8 +140,9 @@ struct EmergencyView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(12)
-        .frame(width: 127, height: 180, alignment: .topLeading)
+        .padding(11)
+        .frame(width: 114, height: 156, alignment: .topLeading)
+        .clipped()
         .background(Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Palette.hair, lineWidth: 1))
         .shadow(color: Color.black.opacity(0.08), radius: 10, x: 0, y: 5)
@@ -219,13 +230,10 @@ struct EmergencyView: View {
             core.isPaywallPresented = true
             return
         }
-        let data = EmergencyBinder.build(title: binderTitle, date: .now, sections: sections,
-                                         contacts: store.index.contacts) { store.pdfURL(for: $0) }
-        let name = binderTitle.replacingOccurrences(of: "/", with: "-") + ".pdf"
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         do {
-            try data.write(to: url, options: [.atomic, .completeFileProtection])
-            shared = SharedFile(url: url)
+            shared = SharedFile(url: try EmergencyBinder.write(title: binderTitle, sections: sections, contacts: store.index.contacts) {
+                store.pdfURL(for: $0)
+            })
             core.notePositiveMoment()
         } catch {
             failed = true

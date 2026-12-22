@@ -5,7 +5,7 @@ Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › S
 ## Stand 22.12.2026 (Prüfaufgaben P1–P8, D1–D5) – ZUERST LESEN
 - Umgesetzt laut koordination/pruefung-apps/Hausakte.md und design/Hausakte.md (cznay1): Fristen-Rechnung, Erinnerung sofort und nachgeholt, Sperre als eigenes Fenster, Schutz vor Datenverlust mit Neuaufbau, Erkennung nachholen, Einlesen aus Fotos/Dateien, ZIP-Export, Ausschnitt mit Klammer.
 - Offen: Unterschrift (braucht den Inhaber); mehrere Fristen je Papier, Seiten nachträglich ändern und Schwärzen haben keine Aufgabe und fehlen weiter.
-- Prüfläufe weiter über `claude/scanner-lauf`: diesen Zweig dorthin mergen.
+- Prüfläufe weiter über `claude/scanner-lauf`: diesen Zweig dorthin mergen. Grün: CI 50950355855 (39 Tests); Fotos 50939004747 (alle), 50954122475 (nach Feinschliff).
 
 ## Erledigt
 - Leitbild CamScanner (Aufgaben 1, 2 über Store-Auszüge, 3 teilweise, 4, 7, 8) – `LEITBILD.md`.

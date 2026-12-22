@@ -15,6 +15,8 @@ struct DocumentView: View {
     @State private var renaming = false
     @State private var newTitle = ""
     @State private var reading = false
+    @State private var status: ReminderStatus = .off
+    @Environment(\.scenePhase) private var scenePhase
 
     private var doc: Doc? { store.docs.first { $0.id == docID } }
 
@@ -33,6 +35,7 @@ struct DocumentView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .task(id: scenePhase) { status = await ReminderStatus.current() }
     }
 
     private func subtitle(_ doc: Doc) -> String {
@@ -105,7 +108,7 @@ struct DocumentView: View {
                 var d = doc
                 d.deadline = new
                 store.update(d)
-                if new?.remind == true { Task { await ReminderPlanner.askAndPlan(store: store) } }
+                if new?.remind == true { Task { await ReminderPlanner.askAndPlan(store: store); status = await ReminderStatus.current() } }
             }
         }
         .confirmationDialog(T("doc.deleteConfirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -190,7 +193,7 @@ struct DocumentView: View {
                 Button { editDeadline = true } label: {
                     HStack(alignment: .center, spacing: 14) {
                         Text(d.date.dayMonth)
-                            .font(Typo.hero(52))
+                            .font(Typo.hero(46))
                             .foregroundStyle(urgent ? Palette.warn : Palette.ink)
                             .lineLimit(1).minimumScaleFactor(0.5)
                         VStack(alignment: .leading, spacing: 2) {
@@ -199,7 +202,7 @@ struct DocumentView: View {
                             Text(d.date.yearString + " · " + daysLeftText(days))
                                 .font(Typo.text(14, .regular, .subheadline))
                                 .foregroundStyle(urgent ? Palette.warn : Palette.sub)
-                            Text(reminderText(d, docID: doc.id, "doc.remindOn"))
+                            Text(reminderText(d, docID: doc.id, status: status, "deadlines.reminds").capitalizedFirst)
                                 .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                         }
                         Spacer(minLength: 4)

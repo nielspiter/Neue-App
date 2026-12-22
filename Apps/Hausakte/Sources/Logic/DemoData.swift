@@ -30,8 +30,8 @@ enum DemoData {
         typealias Sample = (style: DemoPaper.Style, title: String, person: UUID?, lines: [String])
         let samples: [Sample] = [
             (.idCard, "", jana, ["BUNDESREPUBLIK DEUTSCHLAND", "PERSONALAUSWEIS", "Berger, Jana", "Gültig bis " + d(date(months: 27))]),
-            (.passport, "", tobias, ["REISEPASS / PASSPORT", "Berger, Tobias", "Date of expiry " + d(date(months: 11, day: 3))]),
-            (.registration, "TÜV VW Golf", nil, ["Zulassungsbescheinigung Teil I (Fahrzeugschein)", "VW Golf · M-TB 2048",
+            (.passport, "", tobias, ["REISEPASS", "Berger, Tobias", "Date of expiry " + d(date(months: 11, day: 3))]),
+            (.registration, "TÜV VW Golf", nil, ["Zulassungsbescheinigung Teil I", "VW Golf · M-TB 2048",
                                                  "Nächste HU " + my(date(months: 2))]),
             (.insurance, "", nil, ["Nordstern Versicherung AG", "Hausratversicherung · Versicherungsschein Nr. HR-4471-208",
                                    "Versicherungsnehmer Tobias und Jana Berger, Lindenstraße 12",
@@ -40,7 +40,7 @@ enum DemoData {
             (.receipt, "Garantie Waschmaschine", nil, ["Elektro Lindner GmbH", "Kaufbeleg Waschmaschine Kalmo W7",
                                                        "Garantie 24 Monate ab " + d(date(months: -21, day: 4))]),
             (.lease, "", nil, ["Wohnraummietvertrag", "Vermieter: Hausverwaltung Sommer", "Mieter: Jana und Tobias Berger"]),
-            (.handover, "", nil, ["Übergabeprotokoll", "Lindenstraße 12, 3. Stock links"]),
+            (.handover, "", nil, ["Übergabeprotokoll", "Lindenstraße 12 · Mieter Jana und Tobias Berger"]),
             (.will, "", jana, ["Patientenverfügung", "Jana Berger, geboren 1986"]),
             (.payslip, "", tobias, ["Gehaltsabrechnung November", "Muster Logistik GmbH", "Tobias Berger"])
         ]
