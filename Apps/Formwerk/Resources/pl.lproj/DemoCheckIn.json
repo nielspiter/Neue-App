@@ -1,0 +1,80 @@
+{
+ "usable": true,
+ "issue": "none",
+ "body_fat": {
+  "low": 16,
+  "high": 20
+ },
+ "confidence": "medium",
+ "summary": "Przykład: dobra baza, mocne nogi. Teraz warto popracować nad barkami i brzuchem.",
+ "regions": [
+  {
+   "region": "shoulders",
+   "score": 6,
+   "comment": "Mocne z przodu, z boku jest zapas."
+  },
+  {
+   "region": "chest",
+   "score": 6.5,
+   "comment": "Rozwinięta równomiernie."
+  },
+  {
+   "region": "back",
+   "score": 0,
+   "comment": ""
+  },
+  {
+   "region": "arms",
+   "score": 6,
+   "comment": "Przód i tył są w równowadze."
+  },
+  {
+   "region": "core",
+   "score": 5,
+   "comment": "Stabilny, nieco słabiej po bokach."
+  },
+  {
+   "region": "legs",
+   "score": 7.5,
+   "comment": "Uda wyraźnie rozwinięte."
+  },
+  {
+   "region": "glutes",
+   "score": 0,
+   "comment": ""
+  }
+ ],
+ "strengths": [
+  "Mocne nogi"
+ ],
+ "focus": [
+  {
+   "region": "shoulders",
+   "why": "Boczna część barku ma największy potencjał.",
+   "exercises": [
+    "Wyciskanie nad głowę",
+    "Unoszenie bokiem"
+   ]
+  },
+  {
+   "region": "core",
+   "why": "Mocny brzuch pomaga w przysiadzie i martwym ciągu.",
+   "exercises": [
+    "Deska",
+    "Unoszenie nóg w zwisie"
+   ]
+  },
+  {
+   "region": "back",
+   "why": "Niewidoczne bez zdjęcia z tyłu. Wiosłowanie i tak się opłaca.",
+   "exercises": [
+    "Wiosłowanie na wyciągu",
+    "Podciąganie z gumą"
+   ]
+  }
+ ],
+ "posture": "Stoisz prosto, obie strony wyglądają tak samo.",
+ "change_vs_previous": "",
+ "wellbeing_flag": false,
+ "note": ""
+}

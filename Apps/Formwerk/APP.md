@@ -1,66 +1,67 @@
 # Formwerk (Arbeitsname)
 
-**Zweck:** Körper-Check-in per Foto: Körperfett als geschätzte Spanne, Entwicklung der Muskelgruppen,
-Vorher-Nachher-Vergleich über einen 12-Wochen-Plan und konkrete Trainings-Schwerpunkte.
+**Zweck:** Körper-Verlauf mit Fotos: alle paar Wochen ein Foto in gleicher Haltung, die eigene Körperlinie aller Check-ins
+übereinander, auf Wunsch eine KI-Schätzung (Körperfett als Spanne, Muskelgruppen in Worten, Trainings-Schwerpunkte).
 
-**Zielgruppe:** Erwachsene (18+) in Deutschland und Österreich, die Krafttraining machen und sehen wollen, ob es wirkt.
+**Zielgruppe:** Erwachsene, die Krafttraining machen und sehen wollen, ob es wirkt. Sprachen: de, en, fr, es, it, pt, nl, pl.
 
 | Was | Wert |
 |---|---|
 | Bundle-ID | `com.nielspiter.formwerk` |
 | Proxy-ID | `physique` (`proxy/src/recipes/physique.ts`) |
 | Abos | `formwerk.premium.yearly` (Vorschlag 39,99 €, 7 Tage gratis), `formwerk.premium.monthly` (9,99 €), kein Wochenabo |
-| Gratis | 2 Check-ins |
-| Aufbau | Zeile „Physique“ aus `docs/VARIANTEN.md`: schwebende Menüleiste, Balken, Kacheln, mittig, Plan dann Bezahlseite, Bezahlseite „Spotlight“, Analyse mit Ringen, Hochformat-Rahmen, Fahrplan als Zeitleiste, gefüllte Karten, abgerundete Verlaufs-Knöpfe, schlichter Hintergrund, Schrift normal/extra fett |
-| Farben | Petrol `#0FA3A3`, Indigo `#4F5BD5` |
+| Gratis | 2 KI-Auswertungen; ohne Grenze: Fotos ohne KI speichern, ältere Fotos einlesen, Vergleich, Körperlinie, Export |
+| Aufbau | eigene flache Menüleiste mit 4 Plätzen, Knopf für die Kamera im Inhalt, „Plan, dann App“ |
+| Farben | Grund `#F5F7FA`, Schrift `#0E1116`, eine Aktionsfarbe `#3D3DF5` (dunkel aufgehellt), keine Verläufe |
+| Symbol | `icon_motif.py` zeichnet App-Symbol und Willkommensbild aus derselben Linie wie `ExampleBody.swift` |
 
 ## Eigener Nutzen
-- Check-in mit bis zu drei Fotos (vorne, Seite, Rücken).
-- Körperfett nur als Spanne (z. B. 16–20 %) auf neutraler Skala, ohne „Ideal“-Zonen; auf Wunsch ganz ausgeblendet
-  („Form-Index“ statt Zahl).
-- Sieben Muskelgruppen von 1 bis 10, bezogen auf den eigenen Körperbau, mit Veränderung zum letzten Mal.
-- Zwei bis drei Trainings-Schwerpunkte mit Übungen; Start-Seite zeigt sie als Wochenfokus, Einheiten abhaken.
-- Vorher-Nachher mit Schieberegler oder nebeneinander, frei wählbare Termine, Teilen nur auf Wunsch.
-- 12-Wochen-Fahrplan mit Check-in-Terminen (Rhythmus 1, 2 oder 4 Wochen), Countdown bis zum nächsten Check-in.
+- **Körperlinie:** Außenlinie des Körpers, auf dem iPhone mit Apples Personen-Erkennung (Vision) berechnet (`Outline.swift`,
+  `OutlineVision.swift`). Alle Check-ins liegen gleich groß übereinander.
+- **Maße nur bei gleicher Aufnahme:** Schultern und Taille in Prozent zur Körperhöhe. Weichen Haltung, Neigung, Abstand
+  oder Armhaltung ab, nennt die App den Grund und zeigt keine Zahl. Unter 2 % gilt als gleich.
+- **Eigene Kamera:** letztes Foto durchscheinend, Selbstauslöser 3 oder 10 Sekunden mit Lampen-Blinken.
+- **Ältere Fotos einlesen** mit dem Aufnahmedatum aus dem Bild, ohne KI und gratis.
+- Vergleich als Linie, mit Schieber oder zwei Fotos; Fotos werden automatisch auf gleiche Größe gebracht.
+- Gewicht und Taille (Maßband) von Hand, Training abhaken und zurücknehmen, 12-Wochen-Termine.
 
-## Schutz (wichtig bei diesem Thema)
-- Ab 18 über das Geburtsjahr; die KI wertet keine Fotos aus, auf denen jemand minderjährig wirken könnte.
-- Hinweis „keine medizinische Beratung“, Hilfe-Adressen bei Essstörungen (BIÖG, ANAD, TelefonSeelsorge).
-- Frage zum Körperbild im Fragebogen: bei „belastet mich sehr“ keine Körperfett-Zahlen, behutsamer Ton, Hilfe-Karte.
-- Kein Abnehm-Rat bei niedrigem BMI (< 18,5) oder sehr niedriger Schätzung (Männer < 10 %, Frauen < 18 %);
-  die KI setzt in diesen Fällen ein Warnzeichen, die App zeigt dann Hilfe statt Definitions-Tipps.
-- Keine Bewertung von Attraktivität, keine Vergleiche mit anderen, keine Diäten, Präparate oder Mittel.
-- Check-in nach weniger als 3 Tagen: freundliche Rückfrage (verhindert tägliches Kontrollieren).
-- Fotos werden nur auf dem iPhone gespeichert; zur Auswertung gehen sie über den Vermittler an die KI und werden dort nicht gespeichert.
+## Schutz
+- Fotos liegen als Dateien im App-Ordner `CheckInFotos` (Dateischutz „vollständig“: gesperrt, solange das iPhone gesperrt
+  ist), nicht in der Mediathek und nicht in der iPhone-Sicherung (Schalter im Profil). Datenbank im gesperrten Ordner `Verlauf`.
+- App-Umschalter zeigt nie ein Foto; freiwillige Sperre mit Face ID oder Code.
+- Löschen entfernt Eintrag, Fotodateien, Zwischenspeicher der KI-Antworten und Zwischendateien.
+- Alterstor: Der Kern fragt nur das Jahr. Die App verlangt 19 Kalenderjahre, damit niemand noch 17 ist. Die KI lehnt Fotos
+  ab, auf denen jemand minderjährig wirken könnte.
+- Körperfett nur als Spanne (mindestens 4 Punkte breit), ganz ausblendbar. Keine Note für den Körper, kein Vergleich mit
+  anderen, keine Diäten, keine Gesundheitsversprechen.
+- Kein Abnehm-Rat bei niedrigem BMI (< 18,5) oder sehr niedriger Schätzung; Hilfe-Karte statt Definitions-Tipps.
+- Check-in nach weniger als 3 Tagen: freundliche Rückfrage.
 
-## Offene Punkte
-- Name „Formwerk“ ist ein Arbeitsname (Markenrecherche vor dem Start).
-- App-Store-Einstufung 18+ (Fragebogen „Medizinische Informationen“ und Altersfreigabe in App Store Connect).
-- Datenschutzseite: Name und Anschrift eintragen (`docs/formwerk/privacy.html`). Körperfotos sind Gesundheitsdaten
-  im Sinne der DSGVO (Art. 9): Einwilligungstext vor dem ersten Foto sollte vor dem Start rechtlich geprüft werden.
-- OpenAI kann Fotos mit sehr wenig Kleidung ablehnen; die Tipps bitten deshalb um Sportkleidung.
+## Braucht Inhaber
+- **Foto mit Rechten:** Beispiele sind gezeichnete, neutrale Flächen (`ExampleBody.swift`), kein echter Mensch. Für den
+  App Store wäre ein echtes Foto mit schriftlicher Freigabe besser.
+- Name und Anschrift in `docs/formwerk/privacy.html`.
+- Altersfreigabe 18+ in App Store Connect; Datenschutz-Angaben: Fotos und Gesundheit (Größe, Gewicht), nicht mit der Person verknüpft.
+- Rechtliche Prüfung der Einwilligung (Körperfotos, DSGVO Art. 9) und Markenrecherche zum Namen.
 
-## Wünsche an den Kern
-- `HelpResourcesView` mit eigenem Schließen-Knopf, wenn sie als Blatt geöffnet wird (Formwerk ergänzt ihn selbst).
-- Optional: Einwilligungs-Seite vor dem ersten Foto als Fragebogen-Art (z. B. `.consent`), für Apps mit Gesundheitsdaten.
+## Datenblatt: was das iPhone verlässt
 
-## Datenblatt (Messlatte 3.0): was das iPhone verlässt
-
-Stand 2026-11-28.
+Stand 2026-12-22. Nur nach der Zustimmungs-Seite und nur, wenn der Nutzer „Auswerten“ wählt.
 
 | Feld | Warum | Wann | An wen |
 | --- | --- | --- | --- |
-| Foto (1 bis 3) | als JPEG neu gerechnet, höchstens 1280 Pixel, ohne Ort und Kameradaten (`ImagePrep.swift` im Kern) | bei jeder Auswertung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) |
-| App-Kennung, Sprache, Region (z. B. „de“, „DE“) | für Sprache und Währung der Antwort | bei jeder Auswertung | wie oben |
-| Geräte-Kennung (X-Device-Id) | zufällige Kennung aus dem Schlüsselbund ohne Personenbezug, nur für die Begrenzung auf 30 Anfragen pro Minute; der Vermittler speichert und protokolliert sie nicht, Cloudflare hält nur etwa eine Minute einen Zähler | bei jeder Auswertung | nur Vermittler |
-| Geschlecht, Alter, Größe, Gewicht (selbst angegeben) | für die Körperfett-Spanne | bei jeder Auswertung | wie oben |
-| Ziel und Trainingserfahrung | für die Schwerpunkte und Übungen | bei jeder Auswertung | wie oben |
-| „Körperfett ausblenden“ ja/nein | damit Texte ohne Körperfett-Bezug kommen | wenn eingestellt | wie oben |
-| Ergänzung des Nutzers (Freitext) | damit die KI korrigiert | nur wenn der Nutzer etwas einträgt | wie oben |
+| Foto (1 bis 3) | neu gerechnet, höchstens 1280 Pixel, ohne Ort und Kameradaten (`ImagePrep.swift` im Kern) | bei jeder Auswertung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) |
+| App-Kennung, Sprache, Region | Sprache der Antwort | bei jeder Auswertung | wie oben |
+| Geräte-Kennung (X-Device-Id) | zufällig, ohne Personenbezug, nur für die Begrenzung der Anfragen | bei jeder Auswertung | nur Vermittler |
+| Geschlecht, Alter, Größe, Gewicht | Körperfett-Spanne | bei jeder Auswertung | wie oben |
+| Ziel und Trainingserfahrung | Schwerpunkte und Übungen | bei jeder Auswertung | wie oben |
+| „Zahlen ausblenden“ | Texte ohne Körperfett-Bezug | wenn eingestellt | wie oben |
+| Ergänzung des Nutzers (Freitext) | neue Einschätzung | nur wenn eingetragen | wie oben |
 
-Nicht gesendet (seit Messlatte 3.0): der letzte Check-in mit Körperfett und Schwerpunkten, weil er die neue Schätzung färbt und einen Trend vortäuschen kann. Verglichen wird nur auf dem iPhone. Kein Name, keine Gesichtserkennung.
+Nie gesendet: Körperlinie und ihre Maße, Taille, Verlauf, frühere Ergebnisse, eingelesene und ohne KI gespeicherte Fotos,
+Antwort zum Körperbild, Name.
 
-Wann: nur nach der Zustimmungs-Seite (Kern-Runde 1) und nur beim Tippen auf Auslösen oder „neu auswerten“. Kein Aufruf
-nach Ablehnung, kein Konto, keine Werbe- oder Analyse-Dienste. Alles andere (Verlauf, Fragebogen-Antworten außer den
-genannten, Export) bleibt auf dem iPhone. Prüfung am gebauten Stand (Netzwerk mitschneiden) steht aus, bis dahin gilt
-A17 höchstens als „teilweise“.
+## Was auf dem iPhone liegt
+Fotos, Körperlinien, KI-Ergebnisse, Gewicht, Taille, Training, Plan mit Fragebogen-Antworten, Abzeichen, Einstellungen.
+KI-Antworten zusätzlich im Zwischenspeicher des Kerns (nur Text); nach 14 Tagen beim nächsten Start gelöscht.
+Prüfung am gebauten Stand (Netzwerk mitschneiden, Dateischutz am echten iPhone) steht aus.

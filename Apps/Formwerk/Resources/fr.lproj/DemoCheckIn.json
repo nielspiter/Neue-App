@@ -1,0 +1,80 @@
+{
+ "usable": true,
+ "issue": "none",
+ "body_fat": {
+  "low": 16,
+  "high": 20
+ },
+ "confidence": "medium",
+ "summary": "Exemple : bonne base, jambes solides. Prochaine étape : épaules et tronc.",
+ "regions": [
+  {
+   "region": "shoulders",
+   "score": 6,
+   "comment": "Solides devant, plus de marge sur le côté."
+  },
+  {
+   "region": "chest",
+   "score": 6.5,
+   "comment": "Développement régulier."
+  },
+  {
+   "region": "back",
+   "score": 0,
+   "comment": ""
+  },
+  {
+   "region": "arms",
+   "score": 6,
+   "comment": "Avant et arrière bien équilibrés."
+  },
+  {
+   "region": "core",
+   "score": 5,
+   "comment": "Stable, un peu moins sur les côtés."
+  },
+  {
+   "region": "legs",
+   "score": 7.5,
+   "comment": "Cuisses bien développées."
+  },
+  {
+   "region": "glutes",
+   "score": 0,
+   "comment": ""
+  }
+ ],
+ "strengths": [
+  "Jambes solides"
+ ],
+ "focus": [
+  {
+   "region": "shoulders",
+   "why": "Le côté de l'épaule a la plus grande marge.",
+   "exercises": [
+    "Développé militaire",
+    "Élévations latérales"
+   ]
+  },
+  {
+   "region": "core",
+   "why": "Un tronc solide aide au squat et au soulevé de terre.",
+   "exercises": [
+    "Planche",
+    "Relevé de jambes suspendu"
+   ]
+  },
+  {
+   "region": "back",
+   "why": "Invisible sans photo de dos. Le rowing reste utile.",
+   "exercises": [
+    "Rowing à la poulie",
+    "Tractions avec élastique"
+   ]
+  }
+ ],
+ "posture": "Posture droite, les deux côtés semblent égaux.",
+ "change_vs_previous": "",
+ "wellbeing_flag": false,
+ "note": ""
+}

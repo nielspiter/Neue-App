@@ -1,0 +1,80 @@
+{
+ "usable": true,
+ "issue": "none",
+ "body_fat": {
+  "low": 16,
+  "high": 20
+ },
+ "confidence": "medium",
+ "summary": "Voorbeeld: goede basis, sterke benen. Nu lonen schouders en romp.",
+ "regions": [
+  {
+   "region": "shoulders",
+   "score": 6,
+   "comment": "Voor sterk, aan de zijkant meer ruimte."
+  },
+  {
+   "region": "chest",
+   "score": 6.5,
+   "comment": "Gelijkmatig ontwikkeld."
+  },
+  {
+   "region": "back",
+   "score": 0,
+   "comment": ""
+  },
+  {
+   "region": "arms",
+   "score": 6,
+   "comment": "Voor- en achterkant in balans."
+  },
+  {
+   "region": "core",
+   "score": 5,
+   "comment": "Stabiel, opzij iets minder."
+  },
+  {
+   "region": "legs",
+   "score": 7.5,
+   "comment": "Dijen duidelijk ontwikkeld."
+  },
+  {
+   "region": "glutes",
+   "score": 0,
+   "comment": ""
+  }
+ ],
+ "strengths": [
+  "Sterke benen"
+ ],
+ "focus": [
+  {
+   "region": "shoulders",
+   "why": "De zijkant van de schouder heeft de meeste ruimte.",
+   "exercises": [
+    "Schouderdrukken",
+    "Zijwaarts heffen"
+   ]
+  },
+  {
+   "region": "core",
+   "why": "Een sterke romp helpt bij squats en deadlifts.",
+   "exercises": [
+    "Plank",
+    "Hangend beenheffen"
+   ]
+  },
+  {
+   "region": "back",
+   "why": "Niet te zien zonder rugfoto. Roeien loont toch.",
+   "exercises": [
+    "Kabelroeien",
+    "Optrekken met band"
+   ]
+  }
+ ],
+ "posture": "Je staat recht en beide kanten lijken gelijk.",
+ "change_vs_previous": "",
+ "wellbeing_flag": false,
+ "note": ""
+}

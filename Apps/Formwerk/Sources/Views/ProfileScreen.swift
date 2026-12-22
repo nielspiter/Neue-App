@@ -2,32 +2,61 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Plan, Anzeige der Zahlen, Erinnerungen und die gemeinsamen Einstellungen.
+/// Profil: Plan, Schutz der Fotos, Erinnerungen, Sprache und die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Environment(AppLock.self) private var lock
     @Query(sort: \CheckIn.date, order: .reverse) private var checkIns: [CheckIn]
+    @Query(sort: \BodyMeasure.date) private var measures: [BodyMeasure]
     @AppStorage(CheckInReminder.storageKey) private var checkInReminder = false
-    @AppStorage("formwerk.reminders.training") private var trainingReminder = false
+    @AppStorage(TrainingReminder.storageKey) private var trainingReminder = false
+    @AppStorage(PhotoVault.backupKey) private var inBackup = false
+
+    /// Was iOS wirklich geplant hat; `nil` = nichts.
+    @State private var plannedDate: Date?
+    @State private var notAllowed = false
+    @State private var lockFailed = false
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
+            CoreSettingsView(
+                layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .health, .help, .legal]),
+                onDeleteAllData: deleteAll
+            ) {
                 planSection
+                protectionSection
                 remindersSection
                 Section {
-                    ShareLink(item: CheckInExport.make(checkIns: checkIns), preview: SharePreview("Formwerk.csv")) {
-                        Label(T("export.button"), systemImage: "square.and.arrow.up")
+                    LanguagePicker()
+                    ShareLink(item: CheckInExport.make(checkIns: checkIns, measures: measures, hidesBodyFat: planStore.plan?.hideBodyFat ?? false),
+                              preview: SharePreview("Formwerk.csv")) {
+                        Text(T("export.button"))
                     }
-                    .disabled(checkIns.isEmpty)
+                    .disabled(checkIns.isEmpty && measures.isEmpty)
                 } footer: {
                     Text(T("export.footer"))
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Ink.ground.ignoresSafeArea())
             .navigationTitle(T("tab.profile"))
         }
+        .alert(T("lock.failed"), isPresented: $lockFailed) { Button(T("common.ok")) {} }
+        .task { await refresh() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await refresh() } }
+        }
+        .onChange(of: checkInReminder) { _, on in
+            Task { await updateCheckInReminder(on) }
+        }
+        .onChange(of: trainingReminder) { _, on in
+            Task { await updateTrainingReminder(on) }
+        }
+        .onChange(of: inBackup) { _, _ in PhotoVault.applyBackupChoice() }
     }
 
     @ViewBuilder
@@ -39,11 +68,14 @@ struct ProfileScreen: View {
                     get: { plan.trainingDays },
                     set: { planStore.plan?.trainingDays = $0 }
                 ), in: 1...7) {
-                    LabeledContent(T("profile.training"), value: T("profile.training.value", plan.trainingDays))
+                    LabeledContent(T("profile.training"), value: "\(plan.trainingDays)×")
                 }
                 Picker(T("profile.rhythm"), selection: Binding(
                     get: { plan.rhythmWeeks },
-                    set: { planStore.plan?.rhythmWeeks = $0 }
+                    set: { weeks in
+                        planStore.plan?.rhythmWeeks = weeks
+                        Task { await refresh() }
+                    }
                 )) {
                     Text(T("q.rhythm.1")).tag(1)
                     Text(T("q.rhythm.2")).tag(2)
@@ -53,9 +85,7 @@ struct ProfileScreen: View {
                     get: { plan.hideBodyFat },
                     set: { planStore.plan?.hideBodyFat = $0 }
                 ))
-                Button(T("profile.redo")) {
-                    OnboardingStore.reset()
-                }
+                Button(T("profile.redo")) { OnboardingStore.reset() }
             } header: {
                 Text(T("profile.plan"))
             } footer: {
@@ -64,47 +94,76 @@ struct ProfileScreen: View {
         }
     }
 
+    private var protectionSection: some View {
+        Section {
+            Toggle(T("profile.lock"), isOn: Binding(get: { lock.isOn }, set: { on in
+                Task { if !(await lock.set(on)) { lockFailed = true } }
+            }))
+            Toggle(T("profile.backup"), isOn: $inBackup)
+        } header: {
+            Text(T("profile.protection"))
+        } footer: {
+            Text(inBackup ? T("profile.backup.on") : T("profile.backup.off"))
+        }
+    }
+
     private var remindersSection: some View {
         Section {
             Toggle(T("profile.rem.checkin"), isOn: $checkInReminder)
-                .onChange(of: checkInReminder) { _, on in
-                    Task { await updateCheckInReminder(on) }
-                }
             Toggle(T("profile.rem.training"), isOn: $trainingReminder)
-                .onChange(of: trainingReminder) { _, on in
-                    Task { await updateTrainingReminder(on) }
-                }
         } header: {
             Text(T("profile.reminders"))
         } footer: {
-            Text(T("profile.reminders.footer"))
+            Text(reminderText)
         }
+    }
+
+    /// Nur versprechen, was iOS wirklich geplant hat.
+    private var reminderText: String {
+        if notAllowed { return T("profile.rem.denied") }
+        if checkInReminder, let plannedDate { return T("profile.rem.planned", plannedDate.weekdayDay) }
+        return T("profile.rem.footer")
+    }
+
+    /// Erinnerungen nach dem heutigen Stand neu setzen und ablesen, was geplant ist.
+    private func refresh() async {
+        let allowed = await CheckInReminder.reschedule(plan: planStore.plan, last: checkIns.first?.date, asks: false)
+        let trainingAllowed = await TrainingReminder.reschedule(asks: false)
+        // Mitteilungen in iOS abgeschaltet: Der Schalter zeigt dann nicht weiter „an“.
+        if !allowed { checkInReminder = false }
+        if !trainingAllowed { trainingReminder = false }
+        if !allowed || !trainingAllowed { notAllowed = true }
+        plannedDate = await CheckInReminder.scheduledDate()
     }
 
     private func updateCheckInReminder(_ on: Bool) async {
-        // Am Tag des nächsten Termins im eigenen Rhythmus, nicht pauschal jeden Sonntag.
-        let ok = await CheckInReminder.reschedule(plan: planStore.plan, last: checkIns.first?.date)
-        if !ok { checkInReminder = false }
+        if await CheckInReminder.reschedule(plan: planStore.plan, last: checkIns.first?.date) {
+            if on { notAllowed = false }
+        } else {
+            checkInReminder = false
+            notAllowed = true
+        }
+        plannedDate = await CheckInReminder.scheduledDate()
     }
 
     private func updateTrainingReminder(_ on: Bool) async {
-        Reminders.cancel(["formwerk.training"])
-        guard on else { return }
-        guard await Reminders.requestPermission() else {
+        if await TrainingReminder.reschedule() {
+            if on { notAllowed = false }
+        } else {
             trainingReminder = false
-            return
+            notAllowed = true
         }
-        await Reminders.scheduleDaily(id: "formwerk.training", hour: 18, minute: 0, title: "Formwerk", body: T("rem.training"))
     }
 
     private func deleteAll() {
-        try? context.delete(model: CheckIn.self)
-        try? context.delete(model: Workout.self)
-        try? context.save()
-        planStore.plan = nil
+        CheckInStore.deleteEverything(in: context)
         badges.reset()
         checkInReminder = false
         trainingReminder = false
-        Reminders.cancel(["formwerk.checkin", "formwerk.training"])
+        inBackup = false
+        lock.reset()
+        Reminders.cancel([CheckInReminder.id, TrainingReminder.id])
+        for key in [SelfTimer.key, "formwerk.ghost"] { UserDefaults.standard.removeObject(forKey: key) }
+        planStore.reset()
     }
 }

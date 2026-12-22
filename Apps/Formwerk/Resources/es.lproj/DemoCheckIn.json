@@ -1,0 +1,80 @@
+{
+ "usable": true,
+ "issue": "none",
+ "body_fat": {
+  "low": 16,
+  "high": 20
+ },
+ "confidence": "medium",
+ "summary": "Ejemplo: buena base y piernas fuertes. Ahora conviene trabajar hombros y abdomen.",
+ "regions": [
+  {
+   "region": "shoulders",
+   "score": 6,
+   "comment": "Fuertes por delante, con margen a los lados."
+  },
+  {
+   "region": "chest",
+   "score": 6.5,
+   "comment": "Desarrollo parejo."
+  },
+  {
+   "region": "back",
+   "score": 0,
+   "comment": ""
+  },
+  {
+   "region": "arms",
+   "score": 6,
+   "comment": "Parte delantera y trasera equilibradas."
+  },
+  {
+   "region": "core",
+   "score": 5,
+   "comment": "Estable, algo menos a los lados."
+  },
+  {
+   "region": "legs",
+   "score": 7.5,
+   "comment": "Muslos bien desarrollados."
+  },
+  {
+   "region": "glutes",
+   "score": 0,
+   "comment": ""
+  }
+ ],
+ "strengths": [
+  "Piernas fuertes"
+ ],
+ "focus": [
+  {
+   "region": "shoulders",
+   "why": "El lateral del hombro tiene más margen.",
+   "exercises": [
+    "Press militar",
+    "Elevaciones laterales"
+   ]
+  },
+  {
+   "region": "core",
+   "why": "Un abdomen fuerte ayuda en sentadilla y peso muerto.",
+   "exercises": [
+    "Plancha",
+    "Elevación de piernas colgado"
+   ]
+  },
+  {
+   "region": "back",
+   "why": "No se ve sin foto de espalda. El remo compensa igualmente.",
+   "exercises": [
+    "Remo en polea",
+    "Dominadas con banda"
+   ]
+  }
+ ],
+ "posture": "Postura recta, ambos lados se ven iguales.",
+ "change_vs_previous": "",
+ "wellbeing_flag": false,
+ "note": ""
+}

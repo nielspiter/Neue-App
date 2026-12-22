@@ -11,27 +11,21 @@ struct BodyFatScale: View {
     var body: some View {
         VStack(spacing: 6) {
             GeometryReader { geo in
-                let width = geo.size.width
-                let start = position(range.low) * width
-                let end = position(range.high) * width
+                let start = position(range.shown.low) * geo.size.width
+                let end = position(range.shown.high) * geo.size.width
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.secondary.opacity(0.15))
-                    Capsule()
-                        .fill(theme.gradient)
-                        .frame(width: max(end - start, 14))
-                        .offset(x: start)
+                    Capsule().fill(Ink.hair)
+                    Capsule().fill(theme.accent).frame(width: max(end - start, 10)).offset(x: start)
                 }
             }
-            .frame(height: 14)
+            .frame(height: 8)
             HStack {
-                Text("\(Int(minValue)) %")
+                Text(verbatim: "5 %")
                 Spacer()
-                Text(T("bf.scale.caption"))
-                Spacer()
-                Text("\(Int(maxValue)) %")
+                Text(verbatim: "40 %")
             }
-            .font(.caption2)
-            .foregroundStyle(.secondary)
+            .font(.caption)
+            .foregroundStyle(Ink.sub)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("bf.a11y", range.text))
@@ -42,9 +36,8 @@ struct BodyFatScale: View {
     }
 }
 
-/// Muskelgruppe in drei Stufen (Nachholbedarf, ausgeglichen, stark entwickelt), gemessen am eigenen Körperbau,
-/// optional mit Pfeil für die Veränderung seit dem letzten Check-in. Keine Note, keine Kommastelle.
-struct RegionBar: View {
+/// Muskelgruppe als Zeile: Name, Stufe in Worten, drei kurze Striche, darunter Satz und Veränderung. Keine Note.
+struct RegionLine: View {
     @Environment(\.theme) private var theme
     let region: String
     let score: Double
@@ -52,132 +45,139 @@ struct RegionBar: View {
     var comment: String?
 
     private var level: RegionLevel { RegionLevel(score: score) }
-    private var trend: Trend? { previous.map { Trend(before: $0, after: score) } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 10) {
-                Image(systemName: BodyRegion.symbol(for: region))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.accent)
-                    .frame(width: 26)
-                Text(BodyRegion.title(for: region)).font(theme.font(.subheadline, weight: .semibold))
-                Spacer(minLength: 8)
-                Text(level.title)
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(level == .ahead ? theme.accent : .primary)
-                    .multilineTextAlignment(.trailing)
-            }
-            HStack(spacing: 4) {
-                ForEach(1...3, id: \.self) { step in
-                    Capsule()
-                        .fill(step <= level.rawValue ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.16)))
-                        .frame(height: 8)
+        VStack(alignment: .leading, spacing: 4) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    name.lineLimit(1)
+                    Spacer(minLength: 8)
+                    word.lineLimit(1)
+                    marks
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    name
+                    HStack(spacing: 10) {
+                        word
+                        marks
+                    }
                 }
             }
-            .padding(.leading, 36)
-            if let trend {
-                Label(trend.title, systemImage: trend.symbol)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(trend == .up ? theme.accent : .secondary)
-                    .padding(.leading, 36)
-            }
-            if let comment, !comment.isEmpty {
-                Text(comment).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, 36)
-            }
+            if let comment, !comment.isEmpty { note(comment) }
+            if let previous { note(Trend(before: previous, after: score).title) }
         }
+        .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
     }
-}
 
-/// Trainings-Schwerpunkt mit Übungen.
-struct FocusCard: View {
-    @Environment(\.theme) private var theme
-    let focus: FocusArea
-    var index: Int
-
-    var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 12) {
-                    Text("\(index)")
-                        .font(theme.heading(.headline))
-                        .foregroundStyle(theme.onAccent)
-                        .frame(width: 34, height: 34)
-                        .background(theme.gradient, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(BodyRegion.title(for: focus.region)).font(theme.heading(.headline))
-                        if !focus.why.isEmpty {
-                            Text(focus.why).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                if !focus.exercises.isEmpty {
-                    FlowLayout(spacing: 8) {
-                        ForEach(focus.exercises, id: \.self) { exercise in
-                            Chip(exercise, systemImage: "figure.strengthtraining.functional")
-                        }
-                    }
-                }
-            }
-        }
+    private var name: some View {
+        Text(BodyRegion.title(for: region)).font(.body.weight(.medium)).foregroundStyle(Ink.text)
     }
-}
 
-/// Behutsamer Hinweis: kein weiteres Definieren, ärztliche Begleitung und Hilfe-Adressen.
-struct CareCard: View {
-    @Environment(\.theme) private var theme
-    let text: String
-    @State private var showHelp = false
-
-    var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(T("care.title"), systemImage: "heart.fill")
-                    .font(theme.heading(.headline))
-                    .foregroundStyle(theme.accent)
-                Text(text).font(theme.font(.subheadline))
-                Button(T("care.help")) { showHelp = true }
-                    .buttonStyle(.secondary)
-            }
-        }
-        .sheet(isPresented: $showHelp) {
-            NavigationStack {
-                HelpResourcesView()
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button(T("common.done")) { showHelp = false }
-                        }
-                    }
-            }
-        }
+    private var word: some View {
+        Text(level.title).font(.subheadline).foregroundStyle(Ink.sub)
     }
-}
 
-/// Foto eines Check-ins im Hochformat.
-struct CheckInPhoto: View {
-    @Environment(\.theme) private var theme
-    let data: Data?
-    var cornerRadius: CGFloat = 16
+    private func note(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+    }
 
-    var body: some View {
-        Group {
-            if let data, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                ZStack {
-                    theme.accent.opacity(0.12)
-                    Image(systemName: "figure.stand").font(.title).foregroundStyle(theme.accent)
-                }
+    private var marks: some View {
+        HStack(spacing: 3) {
+            ForEach(1...3, id: \.self) { step in
+                RoundedRectangle(cornerRadius: 1.5)
+                    .fill(step <= level.rawValue ? theme.accent : Ink.hair)
+                    .frame(width: 14, height: 4)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .accessibilityHidden(true)
     }
 }
 
-extension Date {
-    var shortDay: String { formatted(.dateTime.day().month(.abbreviated)) }
+/// Trainings-Schwerpunkt als Text: Bereich, Grund, Übungen.
+struct FocusLine: View {
+    let focus: FocusArea
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(BodyRegion.title(for: focus.region)).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
+            if !focus.why.isEmpty {
+                Text(focus.why).font(.subheadline).foregroundStyle(Ink.sub)
+            }
+            if !focus.exercises.isEmpty {
+                Text(focus.exercises.joined(separator: " · ")).font(.subheadline).foregroundStyle(Ink.text)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct Hairline: View {
+    var body: some View { Rectangle().fill(Ink.hair).frame(height: 1).accessibilityHidden(true) }
+}
+
+/// Behutsamer Hinweis mit Hilfe-Adressen.
+struct CareNote: View {
+    let text: String
+    @State private var showHelp = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("care.title")).font(.headline).foregroundStyle(Ink.text)
+            Text(text).font(.subheadline).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+            Button(T("care.help")) { showHelp = true }.buttonStyle(.formText)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .sheet(isPresented: $showHelp) {
+            NavigationStack { HelpResourcesView(onClose: { showHelp = false }) }
+        }
+    }
+}
+
+/// Zeitstrahl des 12-Wochen-Blocks: ein Punkt je Termin, erledigte gefüllt, darunter Start, nächster Termin und Ende.
+struct PlanTimeline: View {
+    @Environment(\.theme) private var theme
+    let dates: [Date]
+    let done: [Bool]
+
+    private var next: Int? { done.firstIndex(of: false) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 0) {
+                ForEach(dates.indices, id: \.self) { index in
+                    if index > 0 {
+                        Rectangle()
+                            .fill(isDone(index) && isDone(index - 1) ? theme.accent : Ink.lineOld)
+                            .frame(height: 1.5)
+                    }
+                    dot(index)
+                }
+            }
+            HStack(alignment: .firstTextBaseline) {
+                Text(dates.first?.shortDay ?? "")
+                Spacer()
+                Text(dates.last?.shortDay ?? "")
+            }
+            .font(.footnote)
+            .foregroundStyle(Ink.sub)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("plan.timeline.a11y", dates.count, done.filter { $0 }.count))
+    }
+
+    private func isDone(_ index: Int) -> Bool { done.indices.contains(index) && done[index] }
+
+    @ViewBuilder
+    private func dot(_ index: Int) -> some View {
+        if isDone(index) {
+            Circle().fill(theme.accent).frame(width: 12, height: 12)
+        } else if index == next {
+            Circle().strokeBorder(theme.accent, lineWidth: 2.5).frame(width: 18, height: 18)
+        } else {
+            Circle().strokeBorder(Ink.lineOld, lineWidth: 1.5).frame(width: 12, height: 12)
+        }
+    }
 }

@@ -19,7 +19,8 @@ enum Achievements {
             let weeks = Calendar.current.dateComponents([.weekOfYear], from: plan.startDate, to: .now).weekOfYear ?? 0
             badges.evaluate("block_done", when: weeks >= BodyPlan.blockWeeks && checkIns.count >= 4)
         }
-        if let first = checkIns.first?.analysis, checkIns.count >= 2, let last = checkIns.last?.analysis {
+        let assessed = checkIns.compactMap(\.analysis)
+        if assessed.count >= 2, let first = assessed.first, let last = assessed.last {
             let improved = CheckInMath.regionDeltas(from: first, to: last).contains { $0.after - $0.before >= 1 }
             badges.evaluate("focus_up", when: improved)
         }

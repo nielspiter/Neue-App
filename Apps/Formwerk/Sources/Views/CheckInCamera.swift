@@ -1,0 +1,356 @@
+import PhotosUI
+import SwiftUI
+import PhotoCore
+
+/// Aufnahme eines Check-ins: letztes Foto durchscheinend, Selbstauslöser, vorn, Seite, Rücken.
+/// Danach entscheidet der Nutzer: auswerten lassen oder ohne KI speichern.
+struct CheckInCamera: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.openURL) private var openURL
+    @Environment(CoreServices.self) private var core
+
+    @Binding var images: [UIImage]
+    /// Fotos des letzten Check-ins (vorn, Seite, Rücken).
+    let references: [UIImage]
+    let isSaving: Bool
+    let onAnalyze: () -> Void
+    let onSaveOnly: () -> Void
+    let onClose: () -> Void
+
+    @StateObject private var camera = CameraController()
+    @AppStorage(SelfTimer.key) private var timerSeconds = SelfTimer.long.rawValue
+    @AppStorage("formwerk.ghost") private var showsGhost = true
+    @State private var isShooting = false
+    @State private var countdown: Int?
+    @State private var countdownTask: Task<Void, Never>?
+    @State private var picked: PhotosPickerItem?
+    @State private var loadFailed = false
+
+    private var timer: SelfTimer { SelfTimer(rawValue: timerSeconds) ?? .long }
+    /// Nach dem ersten Foto steht die Übersicht; „Seite“ und „Rücken“ öffnen die Kamera noch einmal.
+    private var showsReview: Bool { !images.isEmpty && !isShooting }
+    private var ghost: UIImage? { references.indices.contains(images.count) ? references[images.count] : nil }
+    private var isLive: Bool { camera.status == .ready || ScreenshotSupport.showsCamera }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            topBar
+            if showsReview {
+                review
+            } else {
+                capture
+            }
+        }
+        .background(Ink.ground.ignoresSafeArea())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
+            if images.isEmpty { startCamera() }
+        }
+        .onDisappear {
+            countdownTask?.cancel()
+            camera.stop()
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+        .onChange(of: picked) { _, item in
+            guard let item else { return }
+            picked = nil
+            Task { await load(item) }
+        }
+        .alert(T("import.failed"), isPresented: $loadFailed) { Button(T("common.ok")) {} }
+    }
+
+    private func startCamera() {
+        guard !ScreenshotSupport.showsCamera else { return }
+        camera.start()
+    }
+
+    private var topBar: some View {
+        ZStack {
+            Text(showsReview ? T("camera.review") : title(images.count))
+                .font(.wide(.headline))
+                .foregroundStyle(Ink.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 56)
+            HStack {
+                Button(action: close) {
+                    Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Ink.text).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(T("common.close"))
+                Spacer()
+            }
+        }
+        .padding(.horizontal, 8)
+        .frame(minHeight: 48)
+    }
+
+    private func close() {
+        if isShooting, !images.isEmpty {
+            countdownTask?.cancel()
+            countdown = nil
+            isShooting = false
+        } else {
+            onClose()
+        }
+    }
+
+    private func title(_ index: Int) -> String {
+        switch index {
+        case 0: return T("photo.front")
+        case 1: return T("photo.side")
+        default: return T("photo.back")
+        }
+    }
+
+    private func hint(_ index: Int) -> String {
+        switch index {
+        case 0: return T("camera.hint.front")
+        case 1: return T("camera.hint.side")
+        default: return T("camera.hint.back")
+        }
+    }
+
+    // MARK: Aufnahme
+
+    private var capture: some View {
+        VStack(spacing: 12) {
+            finder
+            Text(hint(images.count))
+                .font(.subheadline)
+                .foregroundStyle(Ink.sub)
+                .multilineTextAlignment(.center)
+                .lineLimit(3)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 24)
+            Picker(T("camera.timer"), selection: $timerSeconds) {
+                ForEach(SelfTimer.allCases) { Text($0.title).tag($0.rawValue) }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, 24)
+            .disabled(countdown != nil)
+            controls
+            Text(T("camera.private"))
+                .font(.caption)
+                .foregroundStyle(Ink.sub)
+                .multilineTextAlignment(.center)
+                .lineLimit(3)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 24)
+        }
+        .padding(.bottom, 8)
+    }
+
+    /// Bildausschnitt genau im Format des Fotos (3:4), damit das letzte Foto passend darüber liegt.
+    private var finder: some View {
+        Color.black
+            .aspectRatio(3 / 4, contentMode: .fit)
+            .overlay { live }
+            .overlay {
+                if showsGhost, let ghost, isLive {
+                    Image(uiImage: ghost).resizable().scaledToFill()
+                        .scaleEffect(x: camera.isFront ? -1 : 1)
+                        .opacity(0.35)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+            .overlay {
+                if let countdown {
+                    Text("\(countdown)")
+                        .font(.system(size: 150, weight: .medium).width(.expanded))
+                        .monospacedDigit()
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.5), radius: 12)
+                        .contentTransition(.numericText())
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if ghost != nil, isLive {
+                    Button(showsGhost ? T("camera.ghost.hide") : T("camera.ghost.show")) { showsGhost.toggle() }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 44)
+                        .background(.black.opacity(0.55), in: Capsule())
+                        .padding(12)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .padding(.horizontal, 16)
+    }
+
+    @ViewBuilder
+    private var live: some View {
+        if ScreenshotSupport.showsCamera {
+            Image(uiImage: ScreenshotSupport.livePicture).resizable().scaledToFill()
+        } else {
+            switch camera.status {
+            case .ready:
+                LivePreview(session: camera.session)
+            case .starting:
+                ProgressView().tint(.white)
+            case .denied:
+                notice(T("camera.denied"), action: T("camera.settings")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            case .unavailable:
+                notice(T("camera.unavailable"), action: nil) {}
+            }
+        }
+    }
+
+    private func notice(_ text: String, action: String?, perform: @escaping () -> Void) -> some View {
+        VStack(spacing: 16) {
+            Text(text).font(.body).foregroundStyle(.white).multilineTextAlignment(.center)
+            if let action {
+                Button(action, action: perform).font(.body.weight(.semibold)).foregroundStyle(.white).underline().frame(minHeight: 44)
+            }
+        }
+        .padding(24)
+    }
+
+    private var controls: some View {
+        HStack {
+            PhotosPicker(selection: $picked, matching: .images) {
+                Image(systemName: "photo").font(.title3).foregroundStyle(Ink.text).frame(width: 56, height: 56)
+            }
+            .accessibilityLabel(T("camera.library"))
+            Spacer()
+            shutter
+            Spacer()
+            Button { camera.switchCamera() } label: {
+                Image(systemName: "arrow.triangle.2.circlepath").font(.title3).foregroundStyle(Ink.text).frame(width: 56, height: 56)
+            }
+            .disabled(!isLive || countdown != nil)
+            .accessibilityLabel(T("camera.switch"))
+        }
+        .padding(.horizontal, 28)
+    }
+
+    private var shutter: some View {
+        Button(action: pressShutter) {
+            ZStack {
+                Circle().strokeBorder(theme.accent, lineWidth: 4)
+                if countdown == nil {
+                    Circle().fill(theme.accent).padding(8)
+                } else {
+                    RoundedRectangle(cornerRadius: 6).fill(theme.accent).frame(width: 28, height: 28)
+                }
+            }
+            .frame(width: 76, height: 76)
+        }
+        .disabled(!isLive)
+        .opacity(isLive ? 1 : 0.35)
+        .accessibilityLabel(countdown == nil ? T("camera.shutter") : T("common.cancel"))
+    }
+
+    private func pressShutter() {
+        if countdown != nil {
+            countdownTask?.cancel()
+            countdown = nil
+            return
+        }
+        countdownTask = Task { @MainActor in
+            for tick in timer.ticks {
+                withAnimation(.snappy) { countdown = tick }
+                Haptics.tick()
+                if SelfTimer.blinks(at: tick) { camera.blink() }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if Task.isCancelled { return }
+            }
+            countdown = nil
+            camera.capture { image in
+                guard let image else {
+                    loadFailed = true
+                    return
+                }
+                add(image)
+            }
+        }
+    }
+
+    private func add(_ image: UIImage) {
+        images.append(image)
+        isShooting = false
+        camera.stop()
+        Haptics.success()
+    }
+
+    private func load(_ item: PhotosPickerItem) async {
+        guard let data = try? await item.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data) else {
+            loadFailed = true
+            return
+        }
+        add(image)
+    }
+
+    // MARK: Übersicht
+
+    private var review: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(images.indices, id: \.self) { index in
+                        shot(index)
+                    }
+                    if images.count < 3 { addShot }
+                }
+                Button(T("camera.analyze"), action: onAnalyze)
+                    .buttonStyle(.formMain)
+                    .disabled(isSaving)
+                if !core.purchases.hasAccess {
+                    Text(core.gate.canScan ? T("camera.free", core.gate.freeScansLeft) : T("camera.free.none"))
+                        .font(.footnote).foregroundStyle(Ink.sub)
+                }
+                Hairline()
+                VStack(alignment: .leading, spacing: 4) {
+                    Button(T("camera.saveOnly"), action: onSaveOnly)
+                        .buttonStyle(.formText)
+                        .disabled(isSaving)
+                    Text(T("camera.saveOnly.d"))
+                        .font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                }
+                Button(T("camera.again")) {
+                    images = []
+                    startCamera()
+                }
+                .buttonStyle(.formQuiet)
+            }
+            .padding(20)
+        }
+    }
+
+    private func shot(_ index: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Color.clear
+                .aspectRatio(3 / 4, contentMode: .fit)
+                .overlay { Image(uiImage: images[index]).resizable().scaledToFill() }
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityHidden(true)
+            Text(title(index)).font(.footnote).foregroundStyle(Ink.sub).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: 150)
+    }
+
+    /// Nächste Ansicht dazunehmen: ein leerer Rahmen neben den Fotos.
+    private var addShot: some View {
+        Button {
+            isShooting = true
+            startCamera()
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Ink.lineOld, style: StrokeStyle(lineWidth: 1.5, dash: [5, 5]))
+                    .aspectRatio(3 / 4, contentMode: .fit)
+                    .overlay { Image(systemName: "plus").font(.title2).foregroundStyle(theme.accent) }
+                Text(title(images.count)).font(.footnote).foregroundStyle(theme.accent).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: 150)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("camera.add", title(images.count)))
+    }
+}

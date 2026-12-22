@@ -7,12 +7,22 @@ struct FormwerkApp: App {
     @State private var core: CoreServices
     @State private var planStore: PlanStore
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @State private var lock = AppLock()
+    @AppStorage(FormLanguage.key) private var language = ""
+    private let container: ModelContainer
+    private let isPersistent: Bool
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoCheckIn", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         let store = PlanStore()
+        let opened = FormStore.open()
+        container = opened.container
+        isPersistent = opened.isPersistent
+        // Reste vom letzten Teilen (Tabelle, Bilder) liegen nie länger als bis zum nächsten Start.
+        PhotoVault.clearTemporaryFiles()
+        PhotoVault.tidyAnswerCache()
         _planStore = State(initialValue: store)
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall(plan: store.plan), demoResult: demo))
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall(plan: store.plan),
+                                                 demoResult: AppRecipe.demoResult))
     }
 
     var body: some Scene {
@@ -29,14 +39,20 @@ struct FormwerkApp: App {
                     PlanRevealView(onContinue: next)
                 },
                 main: {
-                    RootView()
+                    RootView(isPersistent: isPersistent)
                 }
             )
+            // Nach „Alle Daten löschen“ beginnt auch der Fragebogen wieder leer.
+            .id(planStore.resets)
             .environment(core)
             .environment(planStore)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.locale, FormLanguage.locale)
+            .privacyShield()
+            .environment(lock)
+            .tint(AppRecipe.theme.accent)
         }
-        .modelContainer(for: [CheckIn.self, Workout.self])
+        .modelContainer(container)
     }
 }

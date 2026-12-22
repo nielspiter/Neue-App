@@ -2,6 +2,10 @@
 
 Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.2 · Punktzahl: **85 von 100** nach Code (vorher 61,5); Sperrpunkte A3, A4, A12, A19 noch nicht voll belegt; Rechtsprüfung für Körperfotos steht aus, nichts einreichen
 
+> **Stand 2026-12-22:** Umgebaut (Körperlinie, eigene Kamera, Fotos ohne KI, Import, Fotoschutz, 8 Sprachen, neues Aussehen).
+> Der aktuelle Umfang steht in `APP.md`. Die Bewertungen und Dateiverweise unten beschreiben den Stand davor und sind nicht
+> neu vergeben. Weiter offen aus dem Soll: Körperfigur mit eingefärbten Muskelgruppen.
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`

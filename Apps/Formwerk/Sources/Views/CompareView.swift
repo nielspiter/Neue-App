@@ -2,21 +2,34 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Vorher und Nachher: zwei Check-ins wählen, mit Schieberegler übereinander oder nebeneinander vergleichen.
+/// Vorher und Nachher: zwei Check-ins als Körperlinien, unter dem Schieber oder nebeneinander.
 struct CompareView: View {
+    enum Mode: String, CaseIterable, Identifiable {
+        case line, slider, pair
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .line: return T("compare.mode.line")
+            case .slider: return T("compare.mode.slider")
+            case .pair: return T("compare.mode.pair")
+            }
+        }
+    }
+
     @Environment(\.theme) private var theme
-    @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \CheckIn.date) private var checkIns: [CheckIn]
+    @Query(sort: \BodyMeasure.date) private var measures: [BodyMeasure]
 
     let onCheckIn: () -> Void
 
+    @State private var mode = ScreenshotSupport.compareMode ?? Mode.line
     @State private var beforeID: UUID?
     @State private var afterID: UUID?
     @State private var split: CGFloat = 0.5
-    @State private var sideBySide = false
     @State private var shareImage: Image?
-    @State private var pendingDelete: CheckIn?
+    @State private var showImport = false
 
     private var before: CheckIn? { checkIns.first { $0.id == beforeID } ?? checkIns.first }
     private var after: CheckIn? { checkIns.first { $0.id == afterID } ?? checkIns.last }
@@ -24,322 +37,459 @@ struct CompareView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if checkIns.count < 2 {
-                        Card {
-                            EmptyStateView(
-                                systemImage: "rectangle.split.2x1",
-                                title: T("compare.empty.title"),
-                                message: checkIns.isEmpty ? T("compare.empty.none") : T("compare.empty.one"),
-                                actionTitle: checkIns.isEmpty ? T("home.first.cta") : nil,
-                                action: checkIns.isEmpty ? onCheckIn : nil
-                            )
-                        }
-                    } else if let before, let after {
-                        pickers
-                        viewer(before: before, after: after)
-                        deltas(before: before, after: after)
-                    }
-                    if !checkIns.isEmpty {
-                        SectionHeader(T("compare.all"), trailing: "\(checkIns.count)")
-                        ForEach(Array(checkIns.reversed())) { checkIn in
-                            NavigationLink {
-                                CheckInDetailView(checkIn: checkIn)
-                            } label: {
-                                CheckInRow(checkIn: checkIn, hideNumbers: hideNumbers)
-                            }
-                            .buttonStyle(.plain)
-                            .contextMenu {
-                                Button(role: .destructive) { pendingDelete = checkIn } label: {
-                                    Label(T("common.delete"), systemImage: "trash")
-                                }
-                            }
-                        }
-                    }
-                    Text(T("compare.private")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            FormPage(title: T("tab.compare")) {
+                if checkIns.count >= 2, let before, let after {
+                    comparison(before, after)
+                } else {
+                    empty
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 100)
+                if !checkIns.isEmpty { list }
             }
-            .screenBackground()
-            .navigationTitle(T("tab.compare"))
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    if checkIns.count >= 2, let shareImage {
-                        ShareLink(item: shareImage, preview: SharePreview(T("compare.share"), image: shareImage)) {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                        .accessibilityLabel(T("compare.share"))
-                    }
-                }
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: UUID.self) { id in
+                if let checkIn = checkIns.first(where: { $0.id == id }) { CheckInDetailView(checkIn: checkIn) }
             }
-            .task(id: "\(before?.id.uuidString ?? "")\(after?.id.uuidString ?? "")") { renderShare() }
-            .confirmationDialog(T("compare.delete.title"), isPresented: Binding(
-                get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }
-            ), titleVisibility: .visible) {
-                Button(T("common.delete"), role: .destructive) {
-                    if let pendingDelete { context.delete(pendingDelete) }
-                    try? context.save()
-                    pendingDelete = nil
-                }
+            .sheet(isPresented: $showImport) { ImportPhotosView() }
+        }
+    }
+
+    // MARK: Leer
+
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ContourStack(outlines: checkIns.compactMap(\.outline)).frame(height: 240).frame(maxWidth: .infinity)
+            Text(T("compare.empty.title")).font(.wide(.title2)).foregroundStyle(Ink.text)
+            Text(checkIns.isEmpty ? T("compare.empty.none") : T("compare.empty.one")).font(.body).foregroundStyle(Ink.sub)
+            Button(T("import.open")) { showImport = true }.buttonStyle(.formMain)
+            Text(T("import.open.d")).font(.footnote).foregroundStyle(Ink.sub)
+            if checkIns.isEmpty { Button(T("home.first.cta"), action: onCheckIn).buttonStyle(.formText) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Vergleich
+
+    @ViewBuilder
+    private func comparison(_ before: CheckIn, _ after: CheckIn) -> some View {
+        let measured = OutlineComparison(before: before.outline, after: after.outline)
+        Picker(T("compare.mode"), selection: $mode) {
+            ForEach(Mode.allCases) { Text($0.title).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        FormSurface {
+            VStack(alignment: .leading, spacing: 14) {
+                pickers(before, after)
+                viewer(before, after, measured).frame(height: 400)
+                if mode == .line { legend(before, after, measured) }
+            }
+        }
+        changes(before, after)
+            .task(id: "\(before.id)\(after.id)\(mode.rawValue)") { renderShare(before, after) }
+        if let shareImage {
+            ShareLink(item: shareImage, preview: SharePreview(T("compare.share"), image: shareImage)) {
+                Text(T("compare.share")).font(.body.weight(.semibold)).foregroundStyle(theme.accent).frame(minHeight: 44)
             }
         }
     }
 
-    private var pickers: some View {
-        HStack(spacing: 10) {
+    private func pickers(_ before: CheckIn, _ after: CheckIn) -> some View {
+        HStack(alignment: .top) {
             picker(title: T("compare.before"), selection: $beforeID, current: before)
-            Image(systemName: "arrow.right").foregroundStyle(.secondary)
+            Spacer(minLength: 12)
             picker(title: T("compare.after"), selection: $afterID, current: after)
-            Spacer()
-            Button {
-                withAnimation(.snappy) { sideBySide.toggle() }
-            } label: {
-                Image(systemName: sideBySide ? "square.split.diagonal" : "rectangle.split.2x1")
-                    .font(.body.weight(.semibold))
-                    .frame(width: 40, height: 40)
-                    .background(theme.accent.opacity(0.12), in: Circle())
-            }
-            .accessibilityLabel(sideBySide ? T("compare.mode.slider") : T("compare.mode.side"))
         }
     }
 
-    private func picker(title: String, selection: Binding<UUID?>, current: CheckIn?) -> some View {
+    private func picker(title: String, selection: Binding<UUID?>, current: CheckIn) -> some View {
         Menu {
             ForEach(checkIns) { checkIn in
-                Button(checkIn.date.formatted(date: .abbreviated, time: .omitted)) { selection.wrappedValue = checkIn.id }
+                Button(checkIn.date.fullDay) { selection.wrappedValue = checkIn.id }
             }
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                Text(current?.date.shortDay ?? "–").font(theme.font(.subheadline, weight: .bold))
+                Text(title).font(.footnote).foregroundStyle(Ink.sub)
+                HStack(spacing: 4) {
+                    Text(current.date.shortDay).font(.wide(.subheadline))
+                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+                }
+                .foregroundStyle(Ink.text)
             }
-            .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(minHeight: 44)
         }
-        .accessibilityLabel("\(title): \(current?.date.formatted(date: .long, time: .omitted) ?? "")")
+        .accessibilityLabel("\(title): \(current.date.fullDay)")
     }
 
     @ViewBuilder
-    private func viewer(before: CheckIn, after: CheckIn) -> some View {
-        if sideBySide {
+    private func viewer(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> some View {
+        switch mode {
+        case .line:
+            ZStack {
+                ContourStack(outlines: lines(before, after))
+                if measured.isComparable, !hideNumbers, let outline = after.outline {
+                    ContourMeasures(outline: outline, comparison: measured)
+                }
+            }
+        case .slider:
+            slider(before, after)
+        case .pair:
             HStack(spacing: 8) {
-                labeled(before, label: T("compare.before"))
-                labeled(after, label: T("compare.after"))
+                AlignedPhoto(image: PhotoCache.shared.image(for: before), outline: before.outline)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                AlignedPhoto(image: PhotoCache.shared.image(for: after), outline: after.outline)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
-            .frame(height: 320)
-        } else {
-            GeometryReader { geo in
-                let width = geo.size.width
-                ZStack(alignment: .leading) {
-                    CheckInPhoto(data: after.photo, cornerRadius: 0)
-                        .frame(width: width, height: geo.size.height)
-                    CheckInPhoto(data: before.photo, cornerRadius: 0)
-                        .frame(width: width, height: geo.size.height)
-                        .mask(alignment: .leading) {
-                            Rectangle().frame(width: width * split)
-                        }
-                    Rectangle().fill(.white).frame(width: 3).offset(x: width * split - 1.5)
-                        .shadow(radius: 3)
-                    Image(systemName: "arrow.left.and.right")
-                        .font(.footnote.weight(.bold))
-                        .foregroundStyle(theme.accent)
-                        .frame(width: 38, height: 38)
-                        .background(.white, in: Circle())
-                        .shadow(radius: 4)
-                        .offset(x: width * split - 19)
-                }
-                .overlay(alignment: .topLeading) { tag(T("compare.before")).padding(10) }
-                .overlay(alignment: .topTrailing) { tag(T("compare.after")).padding(10) }
-                .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-                .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 0).onChanged { value in
-                    split = min(max(value.location.x / max(width, 1), 0.02), 0.98)
-                })
-                .accessibilityElement()
-                .accessibilityLabel(T("compare.slider"))
-                .accessibilityValue("\(Int(split * 100)) %")
-                .accessibilityAdjustableAction { direction in
-                    switch direction {
-                    case .increment: split = min(split + 0.1, 0.98)
-                    case .decrement: split = max(split - 0.1, 0.02)
-                    @unknown default: break
-                    }
-                }
-            }
-            .frame(height: 420)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(before.date.fullDay), \(after.date.fullDay)")
         }
     }
 
-    private func labeled(_ checkIn: CheckIn, label: String) -> some View {
-        CheckInPhoto(data: checkIn.photo, cornerRadius: theme.cornerRadius)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(alignment: .topLeading) { tag("\(label) · \(checkIn.date.shortDay)").padding(8) }
+    /// Vorher, alles dazwischen und Nachher, älteste zuerst. Angeschnittene Körper liegen nicht sauber übereinander.
+    private func lines(_ before: CheckIn, _ after: CheckIn) -> [BodyOutline] {
+        let from = min(before.date, after.date), to = max(before.date, after.date)
+        let all = checkIns.filter { $0.date >= from && $0.date <= to }.compactMap(\.outline).filter { !$0.isCutOff }
+        return after.date >= before.date ? all : all.reversed()
     }
 
-    private func tag(_ text: String) -> some View {
-        Text(text)
-            .font(.caption2.weight(.bold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 8).padding(.vertical, 4)
-            .background(.black.opacity(0.45), in: Capsule())
+    private func slider(_ before: CheckIn, _ after: CheckIn) -> some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            ZStack(alignment: .leading) {
+                AlignedPhoto(image: PhotoCache.shared.image(for: after), outline: after.outline)
+                AlignedPhoto(image: PhotoCache.shared.image(for: before), outline: before.outline)
+                    .mask(alignment: .leading) { Rectangle().frame(width: width * split) }
+                Rectangle().fill(.white).frame(width: 2).offset(x: width * split - 1)
+                Circle().fill(.white).frame(width: 32, height: 32)
+                    .overlay {
+                        Image(systemName: "arrow.left.and.right").font(.caption.weight(.bold)).foregroundStyle(theme.accent)
+                    }
+                    .environment(\.colorScheme, .light)
+                    .offset(x: width * split - 16)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+            // Waagerecht ziehen verschiebt, senkrecht scrollt die Seite weiter.
+            .gesture(DragGesture(minimumDistance: 8).onChanged { value in
+                split = min(max(value.location.x / max(width, 1), 0.02), 0.98)
+            })
+        }
+        .accessibilityElement()
+        .accessibilityLabel(T("compare.slider"))
+        .accessibilityValue("\(Int(split * 100)) %")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: split = min(split + 0.1, 0.98)
+            case .decrement: split = max(split - 0.1, 0.02)
+            @unknown default: break
+            }
+        }
     }
 
-    private func deltas(before: CheckIn, after: CheckIn) -> some View {
-        let days = Calendar.current.dateComponents([.day], from: before.date, to: after.date).day ?? 0
-        let regionDeltas: [RegionDelta] = {
+    private func legend(_ before: CheckIn, _ after: CheckIn, _ measured: OutlineComparison) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 20) { legendItems(before, after) }
+                VStack(alignment: .leading, spacing: 4) { legendItems(before, after) }
+            }
+            if measured.isComparable {
+                if !hideNumbers {
+                    Text(T("measure.note")).font(.footnote).foregroundStyle(Ink.sub)
+                }
+            } else {
+                Text(T("align.title")).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
+                ForEach(measured.issues, id: \.self) { issue in
+                    Text(issue.hint).font(.footnote).foregroundStyle(Ink.sub)
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private func legendItems(_ before: CheckIn, _ after: CheckIn) -> some View {
+        legendItem(before.date.shortDay, color: Ink.lineOld, width: 1.5)
+        legendItem(after.date.shortDay, color: theme.accent, width: 3)
+    }
+
+    private func legendItem(_ text: String, color: Color, width: CGFloat) -> some View {
+        HStack(spacing: 8) {
+            Rectangle().fill(color).frame(width: 22, height: width)
+            Text(text).font(.footnote).foregroundStyle(Ink.sub)
+        }
+    }
+
+    // MARK: Was sich verändert hat
+
+    private func changes(_ before: CheckIn, _ after: CheckIn) -> some View {
+        let deltas: [RegionDelta] = {
             guard let a = before.analysis, let b = after.analysis else { return [] }
             return CheckInMath.regionDeltas(from: a, to: b)
         }()
-        let improved = regionDeltas.filter { Trend(before: $0.before, after: $0.after) == .up }.count
-        return Card {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(T("compare.between", abs(days))).font(theme.heading(.headline))
-                HStack(spacing: 10) {
-                    if !regionDeltas.isEmpty {
-                        StatTile(value: "\(improved)/\(regionDeltas.count)", label: T("compare.improved"), systemImage: "arrow.up.right")
-                    }
-                    if !hideNumbers, before.bfHigh > 0, after.bfHigh > 0 {
-                        StatTile(value: BodyFatChange.short(before: before.bodyFat, after: after.bodyFat), label: T("compare.bf"), systemImage: "percent")
-                            .accessibilityLabel(T("compare.bf") + ": " + BodyFatChange.text(before: before.bodyFat, after: after.bodyFat))
-                    }
-                    if before.weightKg > 0, after.weightKg > 0 {
-                        StatTile(value: signed(after.weightKg - before.weightKg) + " kg", label: T("compare.weight"), systemImage: "scalemass.fill")
-                    }
-                }
-                ForEach(regionDeltas) { item in
-                    RegionBar(region: item.region, score: item.after, previous: item.before)
-                }
-                Text(T("compare.hint")).font(.caption).foregroundStyle(.secondary)
+        return VStack(alignment: .leading, spacing: 10) {
+            FormHeading(T("compare.changed"))
+            if let summary = CheckInMath.summary(of: deltas) {
+                Text(summary).font(.body).foregroundStyle(Ink.text)
+            } else {
+                Text(T("compare.noAnalysis")).font(.body).foregroundStyle(Ink.sub)
             }
+            ForEach(facts(before, after), id: \.title) { fact in
+                Hairline()
+                ViewThatFits(in: .horizontal) {
+                    HStack {
+                        Text(fact.title).lineLimit(1)
+                        Spacer(minLength: 12)
+                        Text(fact.value).fontWeight(.semibold).lineLimit(1)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(fact.title)
+                        Text(fact.value).fontWeight(.semibold)
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(Ink.text)
+            }
+            Text(T("compare.hint")).font(.footnote).foregroundStyle(Ink.sub)
         }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private struct Fact {
+        let title: String
+        let value: String
+    }
+
+    private func facts(_ before: CheckIn, _ after: CheckIn) -> [Fact] {
+        var result: [Fact] = []
+        if !hideNumbers, before.bfHigh > 0, after.bfHigh > 0 {
+            result.append(Fact(title: T("result.bodyFat"), value: BodyFatChange.text(before: before.bodyFat, after: after.bodyFat)))
+        }
+        if before.weightKg > 0, after.weightKg > 0 {
+            result.append(Fact(title: T("measure.weight"), value: signed(after.weightKg - before.weightKg) + " kg"))
+        }
+        let waists = measures.filter { $0.waistCm > 0 }
+        if let old = nearest(waists, to: before.date), let new = nearest(waists, to: after.date), old.date != new.date {
+            result.append(Fact(title: T("measure.waist.tape"), value: signed(new.waistCm - old.waistCm) + " cm"))
+        }
+        return result
+    }
+
+    /// Maßband-Eintrag höchstens eine Woche vom Check-in entfernt.
+    private func nearest(_ list: [BodyMeasure], to date: Date) -> BodyMeasure? {
+        let best = list.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
+        guard let best, abs(best.date.timeIntervalSince(date)) <= 7 * 86_400 else { return nil }
+        return best
     }
 
     private func signed(_ value: Double) -> String {
-        (value > 0 ? "+" : "") + value.formatted(.number.precision(.fractionLength(1)))
+        let rounded = (value * 10).rounded() / 10
+        if rounded == 0 { return "±0" }
+        return (rounded > 0 ? "+" : "−") + abs(rounded).oneDecimal
     }
 
-    private func renderShare() {
-        guard let before, let after, before.id != after.id else { shareImage = nil; return }
-        let card = CompareShareCard(before: before.photo, after: after.photo,
-                                    beforeDate: before.date.shortDay, afterDate: after.date.shortDay, theme: theme)
-        if let image = ShareImage.render(card) { shareImage = Image(uiImage: image) }
+    // MARK: Liste
+
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FormHeading(T("compare.all"), trailing: "\(checkIns.count)").padding(.bottom, 8)
+            ForEach(checkIns.reversed()) { checkIn in
+                Hairline()
+                NavigationLink(value: checkIn.id) { CheckInRow(checkIn: checkIn, hideNumbers: hideNumbers) }
+                    .buttonStyle(.plain)
+            }
+            Hairline()
+            if checkIns.count >= 2 {
+                Button(T("import.open")) { showImport = true }.buttonStyle(.formText).padding(.top, 8)
+                Text(T("import.open.d")).font(.footnote).foregroundStyle(Ink.sub)
+            }
+            Text(T("compare.private")).font(.footnote).foregroundStyle(Ink.sub).padding(.top, 12)
+        }
+    }
+
+    private func renderShare(_ before: CheckIn, _ after: CheckIn) {
+        guard before.id != after.id else {
+            shareImage = nil
+            return
+        }
+        let card = CompareShareCard(
+            before: PhotoCache.shared.image(for: before), after: PhotoCache.shared.image(for: after),
+            beforeOutline: before.outline, afterOutline: after.outline,
+            beforeDate: before.date.shortDay, afterDate: after.date.shortDay,
+            showsLines: mode == .line, accent: theme.accent
+        )
+        shareImage = ShareImage.render(card).map { Image(uiImage: $0) }
     }
 }
 
 /// Zeile eines Check-ins in der Liste.
 struct CheckInRow: View {
-    @Environment(\.theme) private var theme
     let checkIn: CheckIn
     let hideNumbers: Bool
 
     var body: some View {
-        Card(padding: 12) {
-            HStack(spacing: 14) {
-                CheckInPhoto(data: checkIn.photo, cornerRadius: 12).frame(width: 48, height: 64)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(checkIn.date.formatted(date: .long, time: .omitted)).font(theme.font(.headline, weight: .semibold))
-                    Text(checkIn.analysis?.summary ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                }
-                Spacer()
-                if !hideNumbers, checkIn.bfHigh > 0 {
-                    Text(checkIn.bodyFat.text)
-                        .font(theme.font(.subheadline, weight: .bold))
-                        .monospacedDigit()
-                }
+        HStack(spacing: 14) {
+            CheckInPhoto(checkIn: checkIn, cornerRadius: 8).frame(width: 45, height: 60)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(checkIn.date.fullDay).font(.body.weight(.medium)).foregroundStyle(Ink.text)
+                Text(detail).font(.subheadline).foregroundStyle(Ink.sub)
             }
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Ink.sub).accessibilityHidden(true)
         }
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var detail: String {
+        guard checkIn.analysisData != nil else { return T("compare.withoutAI") }
+        if !hideNumbers, checkIn.bfHigh > 0 { return T("compare.row.bf", checkIn.bodyFat.text) }
+        return T("compare.row.done")
     }
 }
 
-/// Gespeicherten Check-in noch einmal ansehen.
+/// Gespeicherten Check-in noch einmal ansehen oder löschen.
 struct CheckInDetailView: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @Environment(PlanStore.self) private var planStore
+    @Query(sort: \CheckIn.date, order: .reverse) private var all: [CheckIn]
     let checkIn: CheckIn
+
+    @State private var confirmDelete = false
+    @State private var extras: [UIImage] = []
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        CheckInPhoto(data: checkIn.photo).frame(width: 180, height: 240)
-                        ForEach(Array(checkIn.otherPhotos.enumerated()), id: \.offset) { _, data in
-                            CheckInPhoto(data: data).frame(width: 135, height: 180)
-                        }
-                    }
+            VStack(alignment: .leading, spacing: 20) {
+                photos
+                if let analysis = checkIn.analysis { details(analysis) } else {
+                    Text(T("compare.withoutAI.d")).font(.body).foregroundStyle(Ink.sub)
                 }
-                if let analysis = checkIn.analysis {
-                    Card {
-                        VStack(alignment: .leading, spacing: 10) {
-                            if planStore.plan?.hideBodyFat != true {
-                                KeyValueRow(T("result.bodyFat"), value: checkIn.bodyFat.text, systemImage: "percent")
-                                BodyFatScale(range: checkIn.bodyFat)
-                            }
-                            if checkIn.weightKg > 0 {
-                                KeyValueRow(T("compare.weight"), value: checkIn.weightKg.oneDecimal + " kg", systemImage: "scalemass.fill")
-                            }
-                            if !analysis.summary.isEmpty { Text(analysis.summary).font(theme.font(.subheadline)) }
-                        }
-                    }
-                    Card {
-                        VStack(alignment: .leading, spacing: 14) {
-                            ForEach(analysis.visibleRegions) { rating in
-                                RegionBar(region: rating.region, score: rating.score, comment: rating.comment)
-                            }
-                        }
-                    }
-                    ForEach(Array(analysis.focus.enumerated()), id: \.offset) { index, focus in
-                        FocusCard(focus: focus, index: index + 1)
-                    }
+                if checkIn.weightKg > 0 {
+                    Text(T("detail.weight", checkIn.weightKg.oneDecimal)).font(.body).foregroundStyle(Ink.text)
                 }
-                MedicalDisclaimer()
+                Hairline()
+                Button(T("detail.delete"), role: .destructive) { confirmDelete = true }
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.red)
+                    .frame(minHeight: 44)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(20)
         }
-        .screenBackground()
-        .navigationTitle(checkIn.date.formatted(date: .abbreviated, time: .omitted))
+        .background(Ink.ground.ignoresSafeArea())
+        .navigationTitle(checkIn.date.fullDay)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .task { extras = checkIn.extraPhotoData.compactMap { UIImage(data: $0) } }
+        .confirmationDialog(T("detail.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("detail.delete"), role: .destructive, action: delete)
+        } message: {
+            Text(T("detail.delete.d"))
+        }
+    }
+
+    private var photos: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .bottom, spacing: 10) {
+                if let image = PhotoCache.shared.image(for: checkIn) {
+                    PhotoWithContour(image: image, outline: checkIn.outline).frame(width: 210, height: 280)
+                }
+                ForEach(extras.indices, id: \.self) { index in
+                    Image(uiImage: extras[index]).resizable().scaledToFill()
+                        .frame(width: 150, height: 200)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func details(_ analysis: PhysiqueAnalysis) -> some View {
+        if planStore.plan?.hideBodyFat != true {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("result.bodyFat")).font(.subheadline).foregroundStyle(Ink.sub)
+                BigFigure(checkIn.bodyFat.text, size: 40)
+                BodyFatScale(range: checkIn.bodyFat)
+            }
+        }
+        if !analysis.summary.isEmpty { Text(analysis.summary).font(.body).foregroundStyle(Ink.text) }
+        FormSurface {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("result.regions")).font(.wide(.title3)).foregroundStyle(Ink.text).padding(.bottom, 6)
+                ForEach(analysis.visibleRegions) { rating in
+                    Hairline()
+                    RegionLine(region: rating.region, score: rating.score, comment: rating.comment)
+                }
+            }
+        }
+        if !analysis.focus.isEmpty {
+            FormHeading(T("result.focus"))
+            ForEach(analysis.focus.prefix(3)) { FocusLine(focus: $0) }
+        }
+    }
+
+    private func delete() {
+        let remaining = all.first { $0.id != checkIn.id }?.date
+        let plan = planStore.plan
+        dismiss()
+        Task { @MainActor in
+            // Erst löschen, wenn die Seite weg ist: Sie zeigt diesen Eintrag noch, solange sie hinausgleitet.
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            CheckInStore.delete(checkIn, in: context)
+            await CheckInReminder.reschedule(plan: plan, last: remaining, asks: false)
+        }
     }
 }
 
-/// Teilen-Bild Vorher/Nachher im Hochformat. Nur auf ausdrücklichen Wunsch des Nutzers.
+/// Teilen-Bild im Hochformat: zwei Linien oder zwei Fotos. Entsteht nur zum Teilen auf ausdrücklichen Wunsch.
 struct CompareShareCard: View {
-    let before: Data?
-    let after: Data?
+    let before: UIImage?
+    let after: UIImage?
+    let beforeOutline: BodyOutline?
+    let afterOutline: BodyOutline?
     let beforeDate: String
     let afterDate: String
-    let theme: Theme
+    let showsLines: Bool
+    let accent: Color
 
     var body: some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 8) {
-                photo(before, date: beforeDate)
-                photo(after, date: afterDate)
+        VStack(spacing: 16) {
+            if showsLines {
+                ZStack {
+                    if let beforeOutline { ContourShape(outline: beforeOutline).stroke(Color(hex: 0x8B94A6), lineWidth: 1.5) }
+                    if let afterOutline { ContourShape(outline: afterOutline).stroke(accent, lineWidth: 3) }
+                }
+                .frame(width: 320, height: 440)
+                HStack {
+                    Text(beforeDate).foregroundStyle(Color(hex: 0x4B5262))
+                    Spacer()
+                    Text(afterDate).foregroundStyle(accent)
+                }
+            } else {
+                HStack(spacing: 8) {
+                    photo(before, beforeOutline)
+                    photo(after, afterOutline)
+                }
+                .frame(height: 440)
+                HStack {
+                    Text(beforeDate).frame(maxWidth: .infinity)
+                    Text(afterDate).frame(maxWidth: .infinity)
+                }
             }
-            Text("Formwerk").font(.system(.headline, design: theme.fontDesign, weight: .heavy)).opacity(0.9)
+            Text(verbatim: "Formwerk").font(.system(size: 13, weight: .semibold).width(.expanded)).foregroundStyle(Color(hex: 0x4B5262))
         }
-        .foregroundStyle(.white)
+        .font(.system(size: 15, weight: .semibold))
+        .foregroundStyle(Color(hex: 0x0E1116))
         .padding(20)
         .frame(width: 360, height: 560)
-        .background(theme.gradient)
+        .background(Color(hex: 0xF5F7FA))
         .environment(\.colorScheme, .light)
     }
 
-    private func photo(_ data: Data?, date: String) -> some View {
-        VStack(spacing: 6) {
-            Group {
-                if let data, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
-                    Color.white.opacity(0.2)
-                }
-            }
-            .frame(width: 156, height: 430)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            Text(date).font(.caption.weight(.bold))
-        }
+    private func photo(_ image: UIImage?, _ outline: BodyOutline?) -> some View {
+        AlignedPhoto(image: image, outline: outline).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

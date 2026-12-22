@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UserNotifications
 import PhotoCore
 
 /// Persönlicher 12-Wochen-Plan aus dem Fragebogen. Wird nur auf dem iPhone gespeichert.
@@ -8,6 +9,9 @@ struct BodyPlan: Codable, Equatable {
     enum Sex: String, Codable { case male, female, other }
 
     static let blockWeeks = 12
+    /// Der Kern rechnet nur mit dem Jahr. Erst im Jahr nach dem 18. Geburtstag ist sicher, dass niemand noch 17 ist
+    /// (Körperfotos: im Zweifel strenger).
+    static let minimumYears = 19
 
     var goal: Goal
     var sex: Sex
@@ -54,6 +58,22 @@ struct BodyPlan: Codable, Equatable {
         return stride(from: 0, through: Self.blockWeeks, by: step).compactMap {
             Calendar.current.date(byAdding: .weekOfYear, value: $0, to: startDate)
         }
+    }
+
+    /// Welche Termine schon einen Check-in haben (höchstens 3 Tage davor, sonst bis zum nächsten Termin).
+    func doneDates(checkIns: [Date], calendar: Calendar = .current) -> [Bool] {
+        let dates = checkInDates
+        return dates.indices.map { index in
+            let from = calendar.date(byAdding: .day, value: -3, to: dates[index]) ?? dates[index]
+            let until = index + 1 < dates.count ? (calendar.date(byAdding: .day, value: -3, to: dates[index + 1]) ?? dates[index]) : Date.distantFuture
+            return checkIns.contains { $0 >= from && $0 < until }
+        }
+    }
+
+    /// Laufende Woche des Blocks, ab 1.
+    func week(now: Date = .now, calendar: Calendar = .current) -> Int {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: startDate), to: calendar.startOfDay(for: now)).day ?? 0
+        return max(days, 0) / 7 + 1
     }
 
     /// Nächster Check-in: Rhythmus ab dem letzten Check-in, sonst sofort.
@@ -118,6 +138,8 @@ extension BodyPlan.Goal {
 @Observable
 final class PlanStore {
     private static let key = "formwerk.plan"
+    /// Steigt nach „Alle Daten löschen“: Der Fragebogen beginnt dann wirklich leer.
+    private(set) var resets = 0
     var plan: BodyPlan? {
         didSet { save() }
     }
@@ -126,6 +148,11 @@ final class PlanStore {
         if let data = UserDefaults.standard.data(forKey: Self.key) {
             plan = try? JSONDecoder().decode(BodyPlan.self, from: data)
         }
+    }
+
+    func reset() {
+        plan = nil
+        resets += 1
     }
 
     private func save() {
@@ -155,12 +182,38 @@ enum CheckInReminder {
     }
 
     /// Setzt die Mitteilung neu, wenn Erinnerungen an sind. Gibt `false` zurück, wenn der Nutzer Mitteilungen verbietet.
+    /// - Parameter asks: `false` = nicht nach der Erlaubnis fragen (z. B. beim Start der App).
     @MainActor @discardableResult
-    static func reschedule(plan: BodyPlan?, last: Date?) async -> Bool {
+    static func reschedule(plan: BodyPlan?, last: Date?, asks: Bool = true) async -> Bool {
         Reminders.cancel([id])
         guard isOn, let plan else { return true }
-        guard await Reminders.requestPermission() else { return false }
+        let allowed = asks ? await Reminders.requestPermission() : await Reminders.isAuthorized()
+        guard allowed else { return false }
         await Reminders.scheduleOnce(id: id, at: date(plan: plan, last: last), title: "Formwerk", body: T("rem.checkin"))
+        return true
+    }
+
+    /// Wann iOS die Mitteilung wirklich zeigt. `nil` = es ist keine geplant.
+    static func scheduledDate() async -> Date? {
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        let trigger = pending.first { $0.identifier == id }?.trigger as? UNCalendarNotificationTrigger
+        return trigger?.nextTriggerDate()
+    }
+}
+
+/// Tägliche Erinnerung ans Training um 18 Uhr.
+enum TrainingReminder {
+    static let id = "formwerk.training"
+    static let storageKey = "formwerk.reminders.training"
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: storageKey) }
+
+    @MainActor @discardableResult
+    static func reschedule(asks: Bool = true) async -> Bool {
+        Reminders.cancel([id])
+        guard isOn else { return true }
+        let allowed = asks ? await Reminders.requestPermission() : await Reminders.isAuthorized()
+        guard allowed else { return false }
+        await Reminders.scheduleDaily(id: id, hour: 18, minute: 0, title: "Formwerk", body: T("rem.training"))
         return true
     }
 }
@@ -184,6 +237,29 @@ enum CheckInMath {
     static func isTooSoon(last: Date?, now: Date = .now) -> Bool {
         guard let last else { return false }
         return now.timeIntervalSince(last) < 3 * 24 * 3600
+    }
+}
+
+extension CheckInMath {
+    /// Ein Satz, was sich verändert hat. Nennt nur Stufen, keine Noten.
+    static func summary(of deltas: [RegionDelta]) -> String? {
+        guard !deltas.isEmpty else { return nil }
+        func names(_ trend: Trend) -> String {
+            deltas.filter { Trend(before: $0.before, after: $0.after) == trend }.map { BodyRegion.title(for: $0.region) }.joined(separator: ", ")
+        }
+        let up = names(.up), down = names(.down)
+        if up.isEmpty, down.isEmpty { return T("compare.sum.same") }
+        var parts: [String] = []
+        if !up.isEmpty { parts.append(T("compare.sum.up", up)) }
+        if !down.isEmpty { parts.append(T("compare.sum.down", down)) }
+        return parts.joined(separator: " ")
+    }
+
+    /// Gewicht aus Check-ins und Einträgen von Hand, nach Datum.
+    static func weights(checkIns: [CheckIn], measures: [BodyMeasure]) -> [(date: Date, kg: Double)] {
+        let fromCheckIns = checkIns.filter { $0.weightKg > 0 }.map { (date: $0.date, kg: $0.weightKg) }
+        let fromHand = measures.filter { $0.weightKg > 0 }.map { (date: $0.date, kg: $0.weightKg) }
+        return (fromCheckIns + fromHand).sorted { $0.date < $1.date }
     }
 }
 

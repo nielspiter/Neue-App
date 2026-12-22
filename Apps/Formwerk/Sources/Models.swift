@@ -1,5 +1,7 @@
 import Foundation
 import SwiftData
+import UIKit
+import PhotoCore
 
 /// Muskelgruppen, die die KI bewertet.
 enum BodyRegion: String, CaseIterable, Codable {
@@ -20,24 +22,8 @@ enum BodyRegion: String, CaseIterable, Codable {
         }
     }
 
-    var symbol: String {
-        switch self {
-        case .shoulders: return "figure.arms.open"
-        case .chest: return "figure.strengthtraining.traditional"
-        case .back: return "figure.rower"
-        case .arms: return "dumbbell.fill"
-        case .core: return "figure.core.training"
-        case .legs: return "figure.step.training"
-        case .glutes: return "figure.cross.training"
-        }
-    }
-
     static func title(for raw: String) -> String {
         BodyRegion(rawValue: raw)?.title ?? raw.capitalized
-    }
-
-    static func symbol(for raw: String) -> String {
-        BodyRegion(rawValue: raw)?.symbol ?? "figure.stand"
     }
 }
 
@@ -139,17 +125,6 @@ enum BodyFatChange {
         }
     }
 
-    /// Kurzform für kleine Kacheln (passt ohne Abschneiden), z. B. „etwas ↓“.
-    static func short(before: BodyFatRange, after: BodyFatRange) -> String {
-        switch step(before: before, after: after) {
-        case -2: return T("bfshort.muchLower")
-        case -1: return T("bfshort.lower")
-        case 0: return T("bfshort.same")
-        case 1: return T("bfshort.higher")
-        default: return T("bfshort.muchHigher")
-        }
-    }
-
     /// -2 deutlich niedriger … 2 deutlich höher.
     static func step(before: BodyFatRange, after: BodyFatRange) -> Int {
         let delta = after.mid - before.mid
@@ -167,8 +142,21 @@ struct BodyFatRange: Codable, Equatable {
     var low: Double
     var high: Double
 
+    /// Schmaler zeigt die App nie: Genauer gibt ein Foto es nicht her.
+    static let minimumWidth = 4.0
+
     var mid: Double { (low + high) / 2 }
-    var text: String { "\(Int(low.rounded()))–\(Int(high.rounded())) %" }
+
+    /// Spanne, wie sie gezeigt wird: ganze Zahlen, mindestens vier Punkte breit, zwischen 3 und 60.
+    var shown: BodyFatRange {
+        let ordered = low <= high ? self : BodyFatRange(low: high, high: low)
+        let missing = max(0, Self.minimumWidth - (ordered.high - ordered.low))
+        let bottom = max(3, (ordered.low - missing / 2).rounded(.down))
+        let top = min(60, max(bottom + Self.minimumWidth, (ordered.high + missing / 2).rounded()))
+        return BodyFatRange(low: bottom, high: top)
+    }
+
+    var text: String { "\(Int(shown.low))–\(Int(shown.high)) %" }
 }
 
 struct RegionRating: Codable, Equatable, Identifiable {
@@ -185,29 +173,42 @@ struct FocusArea: Codable, Equatable, Identifiable {
     var exercises: [String]
 }
 
-/// Ein gespeicherter Check-in. Fotos und Werte liegen nur auf dem iPhone.
+/// Ein gespeicherter Check-in. Fotos, Körperlinie und Werte liegen nur auf dem iPhone.
 @Model
 final class CheckIn {
     var id: UUID = UUID()
     var date: Date = Date()
+    /// Nur noch für Check-ins aus früheren Fassungen (Foto in der Datenbank). Neu: `photoFile` im geschützten Ordner.
     @Attribute(.externalStorage) var photo: Data?
     @Attribute(.externalStorage) var extraPhotos: Data?
+    var photoFile: String = ""
+    /// Seite und Rücken, durch Komma getrennt.
+    var extraFiles: String = ""
+    /// Körperlinie des Fotos von vorn (`BodyOutline`), auf dem iPhone berechnet.
+    var outlineData: Data?
+    /// Die Linie wurde schon gesucht (auch wenn keine gefunden wurde).
+    var outlineChecked: Bool = false
     var bfLow: Double = 0
     var bfHigh: Double = 0
     var formIndex: Double = 0
     /// 0 = nicht eingetragen.
     var weightKg: Double = 0
+    /// `nil` = ohne KI gespeichert oder altes Foto eingelesen.
     var analysisData: Data?
 
-    init(date: Date = .now, photo: Data?, extraPhotos: [Data] = [], analysis: PhysiqueAnalysis, weightKg: Double = 0) {
+    init(date: Date = .now, photo: Data? = nil, photoFile: String = "", extraFiles: [String] = [], outline: BodyOutline? = nil,
+         analysis: PhysiqueAnalysis?, weightKg: Double = 0) {
         self.date = date
         self.photo = photo
-        self.extraPhotos = extraPhotos.isEmpty ? nil : try? JSONEncoder().encode(extraPhotos)
-        self.bfLow = analysis.bodyFat.low
-        self.bfHigh = analysis.bodyFat.high
-        self.formIndex = analysis.formIndex
+        self.photoFile = photoFile
+        self.extraFiles = extraFiles.joined(separator: ",")
+        self.outlineData = outline.flatMap { try? JSONEncoder().encode($0) }
+        self.outlineChecked = outline != nil
+        self.bfLow = analysis?.bodyFat.low ?? 0
+        self.bfHigh = analysis?.bodyFat.high ?? 0
+        self.formIndex = analysis?.formIndex ?? 0
         self.weightKg = weightKg
-        self.analysisData = try? JSONEncoder().encode(analysis)
+        self.analysisData = analysis.flatMap { try? JSONEncoder().encode($0) }
     }
 
     var analysis: PhysiqueAnalysis? {
@@ -215,15 +216,130 @@ final class CheckIn {
         return try? JSONDecoder().decode(PhysiqueAnalysis.self, from: analysisData)
     }
 
-    var otherPhotos: [Data] {
+    var outline: BodyOutline? {
+        guard let outlineData else { return nil }
+        return try? JSONDecoder().decode(BodyOutline.self, from: outlineData)
+    }
+
+    var photoData: Data? { PhotoVault.load(photoFile) ?? photo }
+
+    var extraPhotoData: [Data] {
+        let files = extraFileNames.compactMap { PhotoVault.load($0) }
+        if !files.isEmpty { return files }
         guard let extraPhotos else { return [] }
         return (try? JSONDecoder().decode([Data].self, from: extraPhotos)) ?? []
     }
+
+    var extraFileNames: [String] { extraFiles.split(separator: ",").map(String.init) }
+    var allFileNames: [String] { ([photoFile] + extraFileNames).filter { !$0.isEmpty } }
 
     var bodyFat: BodyFatRange { BodyFatRange(low: bfLow, high: bfHigh) }
 
     func score(for region: String) -> Double? {
         analysis?.regions.first { $0.region == region && $0.score >= 1 }?.score
+    }
+}
+
+/// Speichern und Löschen von Check-ins samt Fotos, Zwischenspeicher und Linie.
+@MainActor
+enum CheckInStore {
+    /// Fotos in den geschützten Ordner schreiben und den Check-in anlegen. Scheitert etwas, bleibt nichts Halbes liegen.
+    static func add(images: [UIImage], date: Date = .now, outline: BodyOutline?, analysis: PhysiqueAnalysis?, weightKg: Double = 0,
+                    in context: ModelContext) throws {
+        var names: [String] = []
+        do {
+            for (index, image) in images.prefix(3).enumerated() {
+                let side: CGFloat = index == 0 ? 1280 : 900
+                guard let data = ImagePrep.resized(image, maxSide: side).jpegData(compressionQuality: 0.78) else { throw CocoaError(.fileWriteUnknown) }
+                names.append(try PhotoVault.save(data))
+            }
+            let checkIn = CheckIn(date: date, photoFile: names.first ?? "", extraFiles: Array(names.dropFirst()), outline: outline,
+                                  analysis: analysis, weightKg: weightKg)
+            context.insert(checkIn)
+            do {
+                try context.save()
+            } catch {
+                context.delete(checkIn)
+                throw error
+            }
+        } catch {
+            PhotoVault.remove(names)
+            throw error
+        }
+    }
+
+    /// Löscht Eintrag, Fotodateien und die zwischengespeicherten KI-Antworten.
+    static func delete(_ checkIn: CheckIn, in context: ModelContext) {
+        let names = checkIn.allFileNames
+        context.delete(checkIn)
+        try? context.save()
+        PhotoVault.remove(names)
+        PhotoVault.clearCaches()
+        PhotoCache.shared.clear()
+    }
+
+    static func deleteEverything(in context: ModelContext) {
+        // Einzeln löschen: So verschwinden auch ausgelagerte Fotos aus früheren Fassungen sicher.
+        for checkIn in (try? context.fetch(FetchDescriptor<CheckIn>())) ?? [] { context.delete(checkIn) }
+        for workout in (try? context.fetch(FetchDescriptor<Workout>())) ?? [] { context.delete(workout) }
+        for measure in (try? context.fetch(FetchDescriptor<BodyMeasure>())) ?? [] { context.delete(measure) }
+        try? context.save()
+        PhotoVault.removeAll()
+        PhotoVault.clearCaches()
+        PhotoCache.shared.clear()
+    }
+
+    /// Fotos aus früheren Fassungen in den geschützten Ordner umziehen und fehlende Körperlinien nachziehen.
+    static func bringUpToDate(in context: ModelContext) async {
+        let all = (try? context.fetch(FetchDescriptor<CheckIn>())) ?? []
+        for checkIn in all where checkIn.photoFile.isEmpty {
+            guard let old = checkIn.photo, let name = try? PhotoVault.save(old) else { continue }
+            let extras = checkIn.extraPhotoData.compactMap { try? PhotoVault.save($0) }
+            checkIn.photoFile = name
+            checkIn.extraFiles = extras.joined(separator: ",")
+            checkIn.photo = nil
+            checkIn.extraPhotos = nil
+            try? context.save()
+        }
+        for checkIn in all where !checkIn.outlineChecked {
+            guard let image = checkIn.photoData.flatMap({ UIImage(data: $0) }) else { continue }
+            let outline = await OutlineVision.outline(from: image)
+            guard !checkIn.isDeleted, checkIn.modelContext != nil else { continue }
+            checkIn.outlineData = outline.flatMap { try? JSONEncoder().encode($0) }
+            checkIn.outlineChecked = true
+            try? context.save()
+        }
+    }
+}
+
+/// Hält geladene Fotos kurz im Arbeitsspeicher, damit Listen flüssig bleiben. Schreibt nichts auf die Platte.
+final class PhotoCache: @unchecked Sendable {
+    static let shared = PhotoCache()
+    private let images = NSCache<NSString, UIImage>()
+
+    func image(for checkIn: CheckIn) -> UIImage? {
+        let key = checkIn.id.uuidString as NSString
+        if let known = images.object(forKey: key) { return known }
+        guard let image = checkIn.photoData.flatMap({ UIImage(data: $0) }) else { return nil }
+        images.setObject(image, forKey: key)
+        return image
+    }
+
+    func clear() { images.removeAllObjects() }
+}
+
+/// Von Hand eingetragenes Gewicht oder Taillenmaß (Maßband), ohne Foto.
+@Model
+final class BodyMeasure {
+    var date: Date = Date()
+    /// 0 = nicht eingetragen.
+    var weightKg: Double = 0
+    var waistCm: Double = 0
+
+    init(date: Date = .now, weightKg: Double = 0, waistCm: Double = 0) {
+        self.date = date
+        self.weightKg = weightKg
+        self.waistCm = waistCm
     }
 }
 

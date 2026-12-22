@@ -1,0 +1,80 @@
+{
+ "usable": true,
+ "issue": "none",
+ "body_fat": {
+  "low": 16,
+  "high": 20
+ },
+ "confidence": "medium",
+ "summary": "Esempio: buona base e gambe forti. Ora conviene lavorare su spalle e addome.",
+ "regions": [
+  {
+   "region": "shoulders",
+   "score": 6,
+   "comment": "Forti davanti, più margine di lato."
+  },
+  {
+   "region": "chest",
+   "score": 6.5,
+   "comment": "Sviluppo uniforme."
+  },
+  {
+   "region": "back",
+   "score": 0,
+   "comment": ""
+  },
+  {
+   "region": "arms",
+   "score": 6,
+   "comment": "Davanti e dietro in equilibrio."
+  },
+  {
+   "region": "core",
+   "score": 5,
+   "comment": "Stabile, un po' meno ai lati."
+  },
+  {
+   "region": "legs",
+   "score": 7.5,
+   "comment": "Cosce ben sviluppate."
+  },
+  {
+   "region": "glutes",
+   "score": 0,
+   "comment": ""
+  }
+ ],
+ "strengths": [
+  "Gambe forti"
+ ],
+ "focus": [
+  {
+   "region": "shoulders",
+   "why": "La parte laterale della spalla ha più margine.",
+   "exercises": [
+    "Lento avanti",
+    "Alzate laterali"
+   ]
+  },
+  {
+   "region": "core",
+   "why": "Un addome forte aiuta in squat e stacco.",
+   "exercises": [
+    "Plank",
+    "Sollevamento gambe alla sbarra"
+   ]
+  },
+  {
+   "region": "back",
+   "why": "Non visibile senza foto di schiena. Il rematore conviene comunque.",
+   "exercises": [
+    "Rematore ai cavi",
+    "Trazioni con elastico"
+   ]
+  }
+ ],
+ "posture": "Postura dritta, i due lati sembrano uguali.",
+ "change_vs_previous": "",
+ "wellbeing_flag": false,
+ "note": ""
+}

@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Formwerk";
+"NSCameraUsageDescription" = "Formwerk usa la cámara para tus fotos de control. Se guardan en la app y solo se envían si pides un análisis.";
+"NSFaceIDUsageDescription" = "Face ID bloquea tus fotos corporales si lo activas en el perfil.";

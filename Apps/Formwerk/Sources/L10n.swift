@@ -1,22 +1,109 @@
 import Foundation
+import SwiftUI
 
-/// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings).
+/// Sprachwahl in der App: „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, nur auf dem iPhone gespeichert.
+enum FormLanguage {
+    static let key = "formwerk.language"
+    static let options: [(id: String, name: String)] = [
+        ("de", "Deutsch"), ("en", "English"), ("fr", "Français"), ("es", "Español"),
+        ("it", "Italiano"), ("pt", "Português"), ("nl", "Nederlands"), ("pl", "Polski")
+    ]
+
+    /// Gewählte Sprache ("" = wie das iPhone).
+    static var selected: String { UserDefaults.standard.string(forKey: key) ?? "" }
+
+    /// Sprache, die tatsächlich gezeigt wird.
+    static var effective: String {
+        let chosen = selected
+        if options.contains(where: { $0.id == chosen }) { return chosen }
+        let available = Set(options.map(\.id))
+        for preferred in Locale.preferredLanguages {
+            let code = String(preferred.prefix(2))
+            if available.contains(code) { return code }
+        }
+        return "en"
+    }
+
+    static var locale: Locale { Locale(identifier: effective) }
+
+    /// Setzt zusätzlich die bevorzugte Sprache der App: Dann sprechen auch die Seiten des Kerns und die Antworten der KI
+    /// diese Sprache, spätestens ab dem nächsten Start.
+    static func choose(_ code: String) {
+        if code.isEmpty {
+            UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+        } else {
+            UserDefaults.standard.set([code], forKey: "AppleLanguages")
+        }
+    }
+
+    static var bundle: Bundle { LanguageBundles.shared.bundle(for: effective) }
+}
+
+/// Merkt sich die geladenen Sprach-Bundles (T() wird sehr oft aufgerufen).
+final class LanguageBundles: @unchecked Sendable {
+    static let shared = LanguageBundles()
+    private let lock = NSLock()
+    private var bundles: [String: Bundle] = [:]
+
+    func bundle(for code: String) -> Bundle {
+        lock.lock()
+        defer { lock.unlock() }
+        if let found = bundles[code] { return found }
+        let found = Bundle.main.path(forResource: code, ofType: "lproj").flatMap { Bundle(path: $0) } ?? Bundle.main
+        bundles[code] = found
+        return found
+    }
+}
+
+/// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
 func T(_ key: String) -> String {
-    NSLocalizedString(key, comment: "")
+    FormLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: NSLocalizedString(key, comment: ""), locale: Locale.current, arguments: args)
+    String(format: T(key), locale: FormLanguage.locale, arguments: args)
 }
 
 extension Double {
-    /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0))) }
+    /// Ganze Zahl in der gewählten Sprache.
+    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(FormLanguage.locale)) }
     /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1))) }
+    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(FormLanguage.locale)) }
+    /// Eine Nachkommastelle mit Punkt, unabhängig von der Sprache (für die KI und die Tabelle).
+    var oneDecimalPlain: String { String(format: "%.1f", self) }
 }
 
-extension Double {
-    /// Eine Nachkommastelle mit Punkt, unabhängig von der Sprache (für die KI).
-    var oneDecimalPlain: String { String(format: "%.1f", self) }
+extension Date {
+    /// „8. Jan.“ in der gewählten Sprache.
+    var shortDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).day().month(.abbreviated)) }
+    /// „8. Januar“
+    var longDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).day().month(.wide)) }
+    /// „Freitag, 8. Januar“
+    var weekdayDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).weekday(.wide).day().month(.wide)) }
+    /// „8. Januar 2027“
+    var fullDay: String { formatted(Date.FormatStyle(locale: FormLanguage.locale).day().month(.wide).year()) }
+}
+
+/// Zeile „Sprache“ im Profil.
+struct LanguagePicker: View {
+    @AppStorage(FormLanguage.key) private var language = ""
+    /// Sprache beim Start: Die allgemeinen Seiten (Bezahlseite, Zustimmung) wechseln erst nach einem Neustart.
+    private static let atLaunch = FormLanguage.selected
+
+    var body: some View {
+        Picker(T("profile.language"), selection: Binding(get: { language }, set: { code in
+            FormLanguage.choose(code)
+            language = code
+        })) {
+            Text(T("profile.language.system")).tag("")
+            ForEach(FormLanguage.options, id: \.id) { option in
+                Text(option.name).tag(option.id)
+            }
+        }
+        if language != Self.atLaunch {
+            Text(T("profile.language.restart"))
+                .font(.footnote)
+                .foregroundStyle(Ink.sub)
+        }
+    }
 }

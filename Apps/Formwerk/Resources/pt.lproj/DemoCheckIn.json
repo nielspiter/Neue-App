@@ -1,0 +1,80 @@
+{
+ "usable": true,
+ "issue": "none",
+ "body_fat": {
+  "low": 16,
+  "high": 20
+ },
+ "confidence": "medium",
+ "summary": "Exemplo: boa base e pernas fortes. A seguir vale a pena trabalhar ombros e tronco.",
+ "regions": [
+  {
+   "region": "shoulders",
+   "score": 6,
+   "comment": "Fortes à frente, com mais margem de lado."
+  },
+  {
+   "region": "chest",
+   "score": 6.5,
+   "comment": "Desenvolvimento uniforme."
+  },
+  {
+   "region": "back",
+   "score": 0,
+   "comment": ""
+  },
+  {
+   "region": "arms",
+   "score": 6,
+   "comment": "Frente e trás equilibradas."
+  },
+  {
+   "region": "core",
+   "score": 5,
+   "comment": "Estável, um pouco menos dos lados."
+  },
+  {
+   "region": "legs",
+   "score": 7.5,
+   "comment": "Coxas bem desenvolvidas."
+  },
+  {
+   "region": "glutes",
+   "score": 0,
+   "comment": ""
+  }
+ ],
+ "strengths": [
+  "Pernas fortes"
+ ],
+ "focus": [
+  {
+   "region": "shoulders",
+   "why": "A parte lateral do ombro tem mais margem.",
+   "exercises": [
+    "Press militar",
+    "Elevações laterais"
+   ]
+  },
+  {
+   "region": "core",
+   "why": "Um tronco forte ajuda no agachamento e no peso morto.",
+   "exercises": [
+    "Prancha",
+    "Elevação de pernas suspenso"
+   ]
+  },
+  {
+   "region": "back",
+   "why": "Não se vê sem foto de costas. A remada compensa na mesma.",
+   "exercises": [
+    "Remada na polia",
+    "Elevações com elástico"
+   ]
+  }
+ ],
+ "posture": "Postura direita, os dois lados parecem iguais.",
+ "change_vs_previous": "",
+ "wellbeing_flag": false,
+ "note": ""
+}

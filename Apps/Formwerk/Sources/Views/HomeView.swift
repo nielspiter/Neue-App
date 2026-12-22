@@ -2,10 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: nächster Check-in, Trainings-Fokus der Woche, Trainingseinheiten abhaken.
+/// Start: Tage bis zum nächsten Check-in neben den eigenen Körperlinien, Trainingswoche, Schwerpunkte.
 struct HomeView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -15,192 +16,146 @@ struct HomeView: View {
     let onCheckIn: () -> Void
     let onCompare: () -> Void
 
-    @State private var justLogged = false
-
     private var plan: BodyPlan? { planStore.plan }
     private var latest: CheckIn? { checkIns.first }
-    private var weekCount: Int { workouts.inWeek(of: .now).count }
+    private var assessed: CheckIn? { checkIns.first { $0.analysisData != nil } }
+    private var week: [Workout] { workouts.inWeek(of: .now) }
     private var weekGoal: Int { plan?.trainingDays ?? 3 }
+    private var next: Date { plan?.nextCheckIn(after: latest?.date) ?? .now }
+    private var days: Int { CheckInMath.daysUntil(next) }
+    private var isDue: Bool { latest == nil || days <= 0 }
 
     /// Fokus aus dem letzten Check-in, sonst die Wünsche aus dem Fragebogen.
     private var focus: [FocusArea] {
-        if let areas = latest?.analysis?.focus, !areas.isEmpty { return Array(areas.prefix(3)) }
-        return (plan?.focusWish ?? []).prefix(3).map { FocusArea(region: $0, why: "", exercises: []) }
+        if let areas = assessed?.analysis?.focus, !areas.isEmpty { return Array(areas.prefix(2)) }
+        return (plan?.focusWish ?? []).prefix(2).map { FocusArea(region: $0, why: "", exercises: []) }
+    }
+
+    private var outlines: [BodyOutline] {
+        Array(checkIns.compactMap(\.outline).filter { !$0.isCutOff }.prefix(5).reversed())
+    }
+
+    private var careText: String? {
+        guard let plan else { return nil }
+        if let assessed, plan.needsCare(bodyFat: assessed.bodyFat) || (assessed.analysis?.wellbeingFlag ?? false) { return T("care.home") }
+        if plan.wellbeingCaution, checkIns.isEmpty { return T("care.onboarding") }
+        return nil
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    header
-                    checkInCard
-                    if let plan, let latest, plan.needsCare(bodyFat: latest.bodyFat) || (latest.analysis?.wellbeingFlag ?? false) {
-                        CareCard(text: T("care.home"))
-                    } else if let plan, plan.wellbeingCaution, checkIns.isEmpty {
-                        CareCard(text: T("care.onboarding"))
-                    }
-                    trainingCard
-                    if !focus.isEmpty {
-                        SectionHeader(T("home.focus"), trailing: latest == nil ? T("home.focus.wish") : latest?.date.shortDay)
-                        ForEach(Array(focus.enumerated()), id: \.offset) { index, area in
-                            FocusCard(focus: area, index: index + 1)
-                        }
-                    }
-                    if checkIns.count >= 2 {
-                        compareTeaser
-                    }
-                    MedicalDisclaimer().padding(.top, 4)
+        FormPage(title: T("tab.home")) {
+            top
+            if isDue {
+                Button(latest == nil ? T("home.first.cta") : T("home.due.cta"), action: onCheckIn).buttonStyle(.formMain)
+            }
+            if let careText { CareNote(text: careText) }
+            training
+            if !focus.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    FormHeading(T("home.focus"))
+                    ForEach(focus) { FocusLine(focus: $0) }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 100)
             }
-            .screenBackground()
-            .navigationTitle(T("tab.home"))
+            Text(T("home.disclaimer")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var header: some View {
-        HStack {
-            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .font(theme.font(.subheadline, weight: .medium))
-                .foregroundStyle(.secondary)
-            Spacer()
-            if !core.purchases.hasAccess {
-                InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "figure.stand", tint: .secondary)
-            }
-        }
-    }
+    // MARK: Countdown und Körperlinie
 
-    /// Großer Countdown bis zum nächsten Check-in.
-    private var checkInCard: some View {
-        let next = plan?.nextCheckIn(after: latest?.date) ?? .now
-        let days = CheckInMath.daysUntil(next)
-        let rhythmDays = Double((plan?.rhythmWeeks ?? 2) * 7)
-        let progress = latest == nil ? 1 : min(max(1 - Double(days) / rhythmDays, 0.03), 1)
-        let due = latest == nil || days <= 0
-
-        return Card(padding: 20) {
+    @ViewBuilder
+    private var top: some View {
+        if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 20) {
-                    ZStack {
-                        ProgressRing(progress: progress, lineWidth: 12)
-                        if due {
-                            Image(systemName: "camera.fill").font(.title.weight(.bold)).foregroundStyle(theme.gradient)
-                        } else {
-                            VStack(spacing: 0) {
-                                Text("\(days)").font(.system(size: 38, weight: .heavy, design: theme.fontDesign)).monospacedDigit()
-                                Text(days == 1 ? T("home.day") : T("home.days")).font(.caption2).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .frame(width: 112, height: 112)
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(T("home.next.label")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                        Text(latest == nil ? T("home.first.title") : due ? T("home.due.title") : T("home.wait.title"))
-                            .font(theme.heading(.title3))
-                        Text(latest == nil ? T("home.first.d") : due ? T("home.due.d") : T("home.wait.d", next.formatted(.dateTime.weekday(.wide).day().month(.wide))))
-                            .font(theme.font(.subheadline))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                if due {
-                    Button(action: onCheckIn) {
-                        Label(latest == nil ? T("home.first.cta") : T("home.due.cta"), systemImage: "figure.stand")
-                    }
-                    .buttonStyle(.primary)
-                }
-                if let latest {
-                    Divider()
-                    HStack(spacing: 10) {
-                        CheckInPhoto(data: latest.photo, cornerRadius: 10)
-                            .frame(width: 44, height: 58)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("home.last", latest.date.shortDay)).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                            Text(plan?.hideBodyFat == true
-                                 ? T("home.last.focus", latest.analysis?.focus.first.map { BodyRegion.title(for: $0.region) } ?? "–")
-                                 : T("home.last.bf", latest.bodyFat.text))
-                                .font(theme.font(.subheadline, weight: .bold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                        }
-                        Spacer()
-                        if !due {
-                            Button(T("home.early"), action: onCheckIn)
-                                .font(theme.font(.subheadline, weight: .semibold))
-                        }
-                    }
-                }
+                countdown
+                contour
+            }
+        } else {
+            HStack(alignment: .top, spacing: 12) {
+                countdown.frame(maxWidth: .infinity, alignment: .leading)
+                contour.frame(width: 140)
             }
         }
     }
 
-    /// Trainingseinheiten dieser Woche abhaken.
-    private var trainingCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("home.week")).font(theme.heading(.headline))
-                        Text(T("home.week.count", weekCount, weekGoal)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    if weekCount >= weekGoal {
-                        Image(systemName: "checkmark.seal.fill").font(.title2).foregroundStyle(theme.gradient)
-                    }
+    private var countdown: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if latest == nil {
+                Text(T("home.first.title")).font(.wide(.title2)).foregroundStyle(Ink.text)
+                Text(T("home.first.d")).font(.body).foregroundStyle(Ink.sub).padding(.top, 4)
+            } else if isDue {
+                Text(T("home.due.title")).font(.wide(.title2)).foregroundStyle(Ink.text)
+                Text(T("home.due.d")).font(.body).foregroundStyle(Ink.sub).padding(.top, 4)
+            } else {
+                Text(T("home.wait.before")).font(.wide(.title3)).foregroundStyle(Ink.text)
+                BigFigure("\(days)")
+                Text(days == 1 ? T("home.day") : T("home.days")).font(.wide(.title3)).foregroundStyle(Ink.text)
+                Text(T("home.wait.d", next.weekdayDay)).font(.subheadline).foregroundStyle(Ink.sub).padding(.top, 8)
+                Button(T("home.early"), action: onCheckIn).buttonStyle(.formText)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var contour: some View {
+        VStack(spacing: 6) {
+            ContourStack(outlines: outlines).frame(height: 260)
+            if outlines.isEmpty {
+                Text(T("contour.empty")).font(.caption).foregroundStyle(Ink.sub).multilineTextAlignment(.center)
+            } else if checkIns.count >= 2 {
+                Button(T("home.compare"), action: onCompare)
+                    .buttonStyle(.formText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: Training
+
+    private var training: some View {
+        FormSurface {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("home.week")).font(.wide(.title3)).foregroundStyle(Ink.text)
+                    Text(T("home.week.count", week.count, weekGoal)).font(.subheadline).foregroundStyle(Ink.sub)
                 }
-                HStack(spacing: 8) {
-                    ForEach(0..<max(weekGoal, weekCount), id: \.self) { index in
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(index < weekCount ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.15)))
-                            .frame(height: 12)
+                HStack(spacing: 6) {
+                    ForEach(0..<max(weekGoal, week.count), id: \.self) { index in
+                        Capsule().fill(index < week.count ? theme.accent : Ink.hair).frame(height: 6)
                     }
                 }
                 .accessibilityHidden(true)
-                Button {
-                    logWorkout()
-                } label: {
-                    Label(justLogged ? T("home.logged") : T("home.log"), systemImage: justLogged ? "checkmark" : "plus")
+                if isDue {
+                    // Ein Hauptknopf je Bildschirm: Solange ein Check-in ansteht, ist das der Check-in.
+                    Button(T("home.log"), action: logWorkout).buttonStyle(.formText)
+                } else {
+                    Button(T("home.log"), action: logWorkout).buttonStyle(.formMain)
                 }
-                .buttonStyle(.secondary)
-                .disabled(justLogged)
-            }
-        }
-    }
-
-    private var compareTeaser: some View {
-        Button(action: onCompare) {
-            Card(padding: 14) {
-                HStack(spacing: 12) {
-                    if let first = checkIns.last, let last = checkIns.first {
-                        HStack(spacing: 4) {
-                            CheckInPhoto(data: first.photo, cornerRadius: 10).frame(width: 40, height: 54)
-                            CheckInPhoto(data: last.photo, cornerRadius: 10).frame(width: 40, height: 54)
-                        }
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("home.compare")).font(theme.heading(.subheadline))
-                        Text(T("home.compare.d", checkIns.count)).font(.caption).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
+                if let last = week.first, Calendar.current.isDateInToday(last.date) {
+                    Button(T("home.undo")) { undo(last) }.buttonStyle(.formQuiet)
                 }
             }
         }
-        .buttonStyle(.plain)
     }
 
     private func logWorkout() {
-        context.insert(Workout(focus: focus.map(\.region)))
-        try? context.save()
-        Haptics.success()
-        let reachedNow = weekCount + 1 == weekGoal
-        withAnimation(.spring) { justLogged = true }
-        if reachedNow { core.notePositiveMoment() }
-        Achievements.evaluate(context: context, badges: badges, plan: plan)
-        Task {
-            try? await Task.sleep(nanoseconds: 2_500_000_000)
-            withAnimation { justLogged = false }
+        let reachesGoal = week.count + 1 == weekGoal
+        withAnimation {
+            context.insert(Workout(focus: focus.map(\.region)))
+            try? context.save()
         }
+        Haptics.success()
+        if reachesGoal { core.notePositiveMoment() }
+        Achievements.evaluate(context: context, badges: badges, plan: plan)
+    }
+
+    private func undo(_ workout: Workout) {
+        withAnimation {
+            context.delete(workout)
+            try? context.save()
+        }
+        Haptics.tick()
     }
 }

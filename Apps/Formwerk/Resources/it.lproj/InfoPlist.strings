@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "Formwerk";
+"NSCameraUsageDescription" = "Formwerk usa la fotocamera per le foto dei check-in. Vengono salvate nell'app e inviate solo se chiedi l'analisi.";
+"NSFaceIDUsageDescription" = "Face ID blocca le foto del tuo corpo se lo attivi nel profilo.";

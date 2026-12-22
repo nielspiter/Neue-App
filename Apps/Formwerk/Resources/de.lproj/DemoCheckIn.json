@@ -1,0 +1,80 @@
+{
+ "usable": true,
+ "issue": "none",
+ "body_fat": {
+  "low": 16,
+  "high": 20
+ },
+ "confidence": "medium",
+ "summary": "Beispiel: gute Grundlage, kräftige Beine. Als Nächstes lohnen sich Schultern und Rumpf.",
+ "regions": [
+  {
+   "region": "shoulders",
+   "score": 6,
+   "comment": "Vorn kräftig, seitlich noch Luft nach oben."
+  },
+  {
+   "region": "chest",
+   "score": 6.5,
+   "comment": "Gleichmäßig entwickelt."
+  },
+  {
+   "region": "back",
+   "score": 0,
+   "comment": ""
+  },
+  {
+   "region": "arms",
+   "score": 6,
+   "comment": "Vorder- und Rückseite passen zueinander."
+  },
+  {
+   "region": "core",
+   "score": 5,
+   "comment": "Stabil, seitlich noch wenig Zug."
+  },
+  {
+   "region": "legs",
+   "score": 7.5,
+   "comment": "Oberschenkel deutlich ausgeprägt."
+  },
+  {
+   "region": "glutes",
+   "score": 0,
+   "comment": ""
+  }
+ ],
+ "strengths": [
+  "Kräftige Beine"
+ ],
+ "focus": [
+  {
+   "region": "shoulders",
+   "why": "Die seitliche Schulter hat noch am meisten Potenzial.",
+   "exercises": [
+    "Schulterdrücken",
+    "Seitheben"
+   ]
+  },
+  {
+   "region": "core",
+   "why": "Ein kräftiger Rumpf hilft dir bei Kniebeuge und Kreuzheben.",
+   "exercises": [
+    "Unterarmstütz",
+    "Hängendes Beinheben"
+   ]
+  },
+  {
+   "region": "back",
+   "why": "Ohne Rückenfoto nicht zu sehen. Rudern lohnt sich trotzdem.",
+   "exercises": [
+    "Rudern am Kabel",
+    "Klimmzüge mit Band"
+   ]
+  }
+ ],
+ "posture": "Du stehst gerade, beide Seiten wirken gleich.",
+ "change_vs_previous": "",
+ "wellbeing_flag": false,
+ "note": ""
+}

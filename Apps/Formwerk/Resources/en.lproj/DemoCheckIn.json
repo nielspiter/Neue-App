@@ -1,0 +1,80 @@
+{
+ "usable": true,
+ "issue": "none",
+ "body_fat": {
+  "low": 16,
+  "high": 20
+ },
+ "confidence": "medium",
+ "summary": "Example: a good base with strong legs. Shoulders and core are worth working on next.",
+ "regions": [
+  {
+   "region": "shoulders",
+   "score": 6,
+   "comment": "Strong at the front, more room at the side."
+  },
+  {
+   "region": "chest",
+   "score": 6.5,
+   "comment": "Evenly developed."
+  },
+  {
+   "region": "back",
+   "score": 0,
+   "comment": ""
+  },
+  {
+   "region": "arms",
+   "score": 6,
+   "comment": "Front and back match well."
+  },
+  {
+   "region": "core",
+   "score": 5,
+   "comment": "Stable, a little less at the sides."
+  },
+  {
+   "region": "legs",
+   "score": 7.5,
+   "comment": "Thighs clearly developed."
+  },
+  {
+   "region": "glutes",
+   "score": 0,
+   "comment": ""
+  }
+ ],
+ "strengths": [
+  "Strong legs"
+ ],
+ "focus": [
+  {
+   "region": "shoulders",
+   "why": "The side of the shoulder has the most room to grow.",
+   "exercises": [
+    "Overhead press",
+    "Lateral raise"
+   ]
+  },
+  {
+   "region": "core",
+   "why": "A strong core helps with squats and deadlifts.",
+   "exercises": [
+    "Plank",
+    "Hanging leg raise"
+   ]
+  },
+  {
+   "region": "back",
+   "why": "Not visible without a back photo. Rowing is still worthwhile.",
+   "exercises": [
+    "Cable row",
+    "Band-assisted pull-up"
+   ]
+  }
+ ],
+ "posture": "You are standing straight and both sides look even.",
+ "change_vs_previous": "",
+ "wellbeing_flag": false,
+ "note": ""
+}

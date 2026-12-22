@@ -3,200 +3,263 @@ import SwiftData
 import Charts
 import PhotoCore
 
-/// Fortschritt: Verlauf (Körperfett-Spanne, Stufen je Muskelgruppe, Gewicht), 12-Wochen-Fahrplan, Kennzahlen, Abzeichen.
+/// Fortschritt: ein Verlauf (Körperfett-Spanne, Muskelgruppe in Stufen, Gewicht, Taille), 12-Wochen-Plan, Abzeichen.
 struct ProgressScreen: View {
+    enum Metric: String, CaseIterable, Identifiable {
+        case bodyFat, level, weight, waist
+        var id: String { rawValue }
+    }
+
+    /// Ein Punkt im Verlauf; `low`/`high` nur bei Spannen.
+    struct Point: Identifiable {
+        let id = UUID()
+        let date: Date
+        let value: Double
+        var low: Double?
+        var high: Double?
+    }
+
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CheckIn.date) private var checkIns: [CheckIn]
     @Query(sort: \Workout.date) private var workouts: [Workout]
+    @Query(sort: \BodyMeasure.date) private var measures: [BodyMeasure]
 
     let onCheckIn: () -> Void
 
-    enum Metric: String, CaseIterable, Identifiable {
-        case bodyFat, form, weight
-        var id: String { rawValue }
-    }
-
-    @State private var metric: Metric = .form
+    @State private var metric: Metric?
+    @State private var region = BodyRegion.shoulders
+    @State private var showMeasure = false
 
     private var plan: BodyPlan? { planStore.plan }
-    private var metrics: [Metric] {
-        Metric.allCases.filter { $0 != .bodyFat || plan?.hideBodyFat != true }
+    private var hidesBodyFat: Bool { plan?.hideBodyFat ?? false }
+    private var metrics: [Metric] { Metric.allCases.filter { $0 != .bodyFat || !hidesBodyFat } }
+    private var current: Metric {
+        if let metric, metrics.contains(metric) { return metric }
+        return hidesBodyFat ? .level : .bodyFat
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    chartCard
-                    stats
-                    if plan != nil {
-                        SectionHeader(T("progress.roadmap"), trailing: T("progress.roadmap.weeks", BodyPlan.blockWeeks))
-                        RoadmapView(steps: roadmapSteps)
-                    }
-                    SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
-                    Card { BadgeGrid(store: badges) }
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 100)
-            }
-            .screenBackground()
-            .navigationTitle(T("tab.progress"))
-            .onAppear {
-                if plan?.hideBodyFat != true, checkIns.contains(where: { $0.bfHigh > 0 }) { metric = .bodyFat }
-            }
+        FormPage(title: T("tab.progress")) {
+            Text(T("progress.sentence", checkIns.count, workouts.count, plan?.week() ?? 1))
+                .font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            chartSurface
+            Button(T("measure.open")) { showMeasure = true }.buttonStyle(.formText)
+            if let plan { planBlock(plan) }
+            badgeBlock
         }
+        .sheet(isPresented: $showMeasure) { MeasureSheet() }
     }
+
+    // MARK: Verlauf
 
     private func title(_ metric: Metric) -> String {
         switch metric {
         case .bodyFat: return T("progress.metric.bf")
-        case .form: return T("progress.metric.form")
-        case .weight: return T("progress.metric.weight")
+        case .level: return T("progress.metric.level")
+        case .weight: return T("measure.weight")
+        case .waist: return T("measure.waist.tape")
         }
     }
 
-    private var chartCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Picker(T("progress.metric"), selection: $metric) {
-                    ForEach(metrics) { Text(title($0)).tag($0) }
-                }
-                .pickerStyle(.segmented)
-
-                if checkIns.isEmpty {
-                    EmptyStateView(systemImage: "chart.xyaxis.line", title: T("progress.empty.title"),
-                                   message: T("progress.empty.body"), actionTitle: T("home.first.cta"), action: onCheckIn)
-                } else {
-                    chart.frame(height: 200)
-                    Text(caption).font(.caption).foregroundStyle(.secondary)
-                }
-            }
+    private var unit: String {
+        switch current {
+        case .bodyFat: return T("progress.unit.bf")
+        case .level: return region.title
+        case .weight: return "kg"
+        case .waist: return "cm"
         }
     }
 
-    @ViewBuilder
-    private var chart: some View {
-        switch metric {
+    private var points: [Point] {
+        switch current {
         case .bodyFat:
-            Chart {
-                ForEach(checkIns.filter { $0.bfHigh > 0 }) { checkIn in
-                    AreaMark(x: .value("Datum", checkIn.date), yStart: .value("von", checkIn.bfLow), yEnd: .value("bis", checkIn.bfHigh))
-                        .foregroundStyle(theme.accent.opacity(0.18))
-                        .interpolationMethod(.catmullRom)
-                    LineMark(x: .value("Datum", checkIn.date), y: .value("%", checkIn.bodyFat.mid))
-                        .foregroundStyle(theme.accent)
-                        .interpolationMethod(.catmullRom)
-                    PointMark(x: .value("Datum", checkIn.date), y: .value("%", checkIn.bodyFat.mid))
-                        .foregroundStyle(theme.accent)
-                }
+            return checkIns.filter { $0.bfHigh > 0 }.map { checkIn in
+                let shown = checkIn.bodyFat.shown
+                return Point(date: checkIn.date, value: shown.mid, low: shown.low, high: shown.high)
             }
-            .chartYScale(domain: .automatic(includesZero: false))
-        case .form:
-            // Stufen je Muskelgruppe über die Zeit, in Worten statt als Note.
-            Chart {
-                ForEach(levelPoints, id: \.id) { point in
-                    LineMark(x: .value("Datum", point.date), y: .value("Stufe", point.level))
-                        .foregroundStyle(by: .value("Bereich", point.region))
-                        .interpolationMethod(.stepCenter)
-                    PointMark(x: .value("Datum", point.date), y: .value("Stufe", point.level))
-                        .foregroundStyle(by: .value("Bereich", point.region))
-                }
-            }
-            .chartYScale(domain: 0.6...3.4)
-            .chartYAxis {
-                AxisMarks(values: [1, 2, 3]) { value in
-                    AxisGridLine()
-                    AxisValueLabel {
-                        Text(RegionLevel(rawValue: value.as(Int.self) ?? 1)?.title ?? "").font(.caption2)
-                    }
-                }
+        case .level:
+            return checkIns.compactMap { checkIn in
+                checkIn.score(for: region.rawValue).map { Point(date: checkIn.date, value: Double(RegionLevel(score: $0).rawValue)) }
             }
         case .weight:
-            Chart {
-                ForEach(checkIns.filter { $0.weightKg > 0 }) { checkIn in
-                    LineMark(x: .value("Datum", checkIn.date), y: .value("kg", checkIn.weightKg))
-                        .foregroundStyle(theme.accentSecondary)
-                        .interpolationMethod(.catmullRom)
-                    PointMark(x: .value("Datum", checkIn.date), y: .value("kg", checkIn.weightKg))
-                        .foregroundStyle(theme.accentSecondary)
-                }
-            }
-            .chartYScale(domain: .automatic(includesZero: false))
+            return CheckInMath.weights(checkIns: checkIns, measures: measures).map { Point(date: $0.date, value: $0.kg) }
+        case .waist:
+            return measures.filter { $0.waistCm > 0 }.map { Point(date: $0.date, value: $0.waistCm) }
         }
     }
 
-    private struct LevelPoint {
-        let id: String
-        let date: Date
-        let region: String
-        let level: Int
+    private var chartSurface: some View {
+        FormSurface {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    menu
+                    Spacer(minLength: 8)
+                    if current == .level { regionMenu }
+                }
+                if points.isEmpty {
+                    Text(emptyText).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                    if checkIns.isEmpty, current == .bodyFat || current == .level {
+                        Button(T("home.first.cta"), action: onCheckIn).buttonStyle(.formMain)
+                    }
+                } else {
+                    Text(unit).font(.footnote).foregroundStyle(Ink.sub)
+                    chart.frame(height: 220)
+                    Text(caption).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 
-    private var levelPoints: [LevelPoint] {
-        checkIns.flatMap { checkIn -> [LevelPoint] in
-            (checkIn.analysis?.visibleRegions ?? []).map { rating in
-                LevelPoint(id: "\(checkIn.id)-\(rating.region)", date: checkIn.date,
-                           region: BodyRegion.title(for: rating.region), level: RegionLevel(score: rating.score).rawValue)
+    private var menu: some View {
+        Menu {
+            Picker(T("progress.metric"), selection: Binding(get: { current }, set: { metric = $0 })) {
+                ForEach(metrics) { Text(title($0)).tag($0) }
             }
+        } label: {
+            menuLabel(title(current), font: .wide(.title3))
+        }
+        .accessibilityLabel(T("progress.metric") + ": " + title(current))
+    }
+
+    private var regionMenu: some View {
+        Menu {
+            Picker(T("progress.region"), selection: $region) {
+                ForEach(BodyRegion.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+        } label: {
+            menuLabel(region.title, font: .subheadline.weight(.semibold))
+        }
+        .accessibilityLabel(T("progress.region") + ": " + region.title)
+    }
+
+    private func menuLabel(_ text: String, font: Font) -> some View {
+        HStack(spacing: 6) {
+            Text(text).font(font).lineLimit(1).minimumScaleFactor(0.6)
+            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold))
+        }
+        .foregroundStyle(Ink.text)
+        .frame(minHeight: 44)
+    }
+
+    private var emptyText: String {
+        switch current {
+        case .bodyFat, .level: return checkIns.isEmpty ? T("progress.empty") : T("progress.empty.ai")
+        case .weight, .waist: return T("progress.empty.measure")
         }
     }
 
     private var caption: String {
-        switch metric {
+        switch current {
         case .bodyFat: return T("progress.caption.bf")
-        case .form: return T("progress.caption.form")
-        case .weight: return checkIns.contains { $0.weightKg > 0 } ? T("progress.caption.weight") : T("progress.caption.noWeight")
+        case .level: return T("progress.caption.level")
+        case .weight, .waist: return T("progress.caption.measure")
         }
     }
 
-    private var stats: some View {
-        let weeks = plan.map { max((Calendar.current.dateComponents([.weekOfYear], from: $0.startDate, to: .now).weekOfYear ?? 0) + 1, 1) } ?? 0
-        return HStack(spacing: 10) {
-            StatTile(value: "\(checkIns.count)", label: T("progress.checkins"), systemImage: "figure.stand")
-            StatTile(value: "\(workouts.count)", label: T("progress.workouts"), systemImage: "dumbbell.fill")
-            StatTile(value: "\(min(weeks, 99))", label: T("progress.week"), systemImage: "calendar")
+    /// Genau drei Daten auf der Achse: Anfang, Mitte, letzter Eintrag.
+    private var axisDates: [Date] {
+        guard let first = points.first?.date, let last = points.last?.date else { return [] }
+        guard last.timeIntervalSince(first) > 6 * 86_400 else { return [last] }
+        return [first, first.addingTimeInterval(last.timeIntervalSince(first) / 2), last]
+    }
+
+    private var chart: some View {
+        let newest = points.last?.id
+        return Chart(points) { point in
+            if let low = point.low, let high = point.high {
+                AreaMark(x: .value("x", point.date), yStart: .value("low", low), yEnd: .value("high", high))
+                    .foregroundStyle(theme.accent.opacity(0.14))
+            }
+            LineMark(x: .value("x", point.date), y: .value("y", point.value))
+                .foregroundStyle(theme.accent)
+                .lineStyle(StrokeStyle(lineWidth: 2))
+            PointMark(x: .value("x", point.date), y: .value("y", point.value))
+                .foregroundStyle(theme.accent)
+                .symbolSize(point.id == newest ? 90 : 30)
+        }
+        .chartYScale(domain: yDomain)
+        .chartXAxis {
+            AxisMarks(values: axisDates) { value in
+                AxisValueLabel(anchor: anchor(value.index, of: value.count), collisionResolution: .disabled) {
+                    Text(value.as(Date.self)?.shortDay ?? "").font(.caption).foregroundStyle(Ink.sub)
+                }
+            }
+        }
+        .chartYAxis {
+            if current == .level {
+                AxisMarks(position: .leading, values: [1.0, 2.0, 3.0]) { value in
+                    AxisGridLine().foregroundStyle(Ink.hair)
+                    AxisValueLabel {
+                        Text(RegionLevel(rawValue: Int(value.as(Double.self) ?? 1))?.title ?? "").font(.caption).foregroundStyle(Ink.sub)
+                    }
+                }
+            } else {
+                AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
+                    AxisGridLine().foregroundStyle(Ink.hair)
+                    AxisValueLabel {
+                        Text(value.as(Double.self)?.whole ?? "").font(.caption).foregroundStyle(Ink.sub)
+                    }
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    private func anchor(_ index: Int, of count: Int) -> UnitPoint {
+        if count == 1 || index == count - 1 { return .topTrailing }
+        return index == 0 ? .topLeading : .top
+    }
+
+    private var yDomain: ClosedRange<Double> {
+        if current == .level { return 0.7...3.3 }
+        let lows = points.map { $0.low ?? $0.value }, highs = points.map { $0.high ?? $0.value }
+        let low = lows.min() ?? 0, high = highs.max() ?? 1
+        return (low - 2).rounded(.down)...(high + 2).rounded(.up)
+    }
+
+    // MARK: Plan
+
+    private func planBlock(_ plan: BodyPlan) -> some View {
+        let done = plan.doneDates(checkIns: checkIns.map(\.date))
+        let open = zip(plan.checkInDates, done).first { !$0.1 }?.0
+        return VStack(alignment: .leading, spacing: 14) {
+            FormHeading(T("progress.plan"))
+            PlanTimeline(dates: plan.checkInDates, done: done)
+            Text(open.map { $0 <= .now ? T("progress.plan.due") : T("progress.plan.next", $0.weekdayDay) } ?? T("progress.plan.done"))
+                .font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    /// Check-in-Termine des 12-Wochen-Blocks wie eine Sendungsverfolgung.
-    private var roadmapSteps: [RoadmapStep] {
-        guard let plan else { return [] }
-        let dates = plan.checkInDates
-        var currentAssigned = false
-        return dates.enumerated().map { index, date in
-            // Ein Termin gilt als erledigt, wenn ein Check-in höchstens 3 Tage vorher oder danach (bis zum nächsten Termin) stattfand.
-            let windowStart = Calendar.current.date(byAdding: .day, value: -3, to: date) ?? date
-            let windowEnd = index + 1 < dates.count ? (Calendar.current.date(byAdding: .day, value: -3, to: dates[index + 1]) ?? date) : .distantFuture
-            let done = checkIns.contains { $0.date >= windowStart && $0.date < windowEnd }
-            let state: RoadmapStep.Status
-            if done {
-                state = .done
-            } else if !currentAssigned {
-                state = .current
-                currentAssigned = true
-            } else {
-                state = .upcoming
+    // MARK: Abzeichen
+
+    private var badgeBlock: some View {
+        let all = AppRecipe.badges
+        return VStack(alignment: .leading, spacing: 0) {
+            FormHeading(T("progress.badges"), trailing: T("progress.badges.count", badges.unlocked.count, all.count)).padding(.bottom, 8)
+            ForEach(all) { badge in
+                Hairline()
+                badgeRow(badge)
             }
-            let isLast = index == dates.count - 1
-            let title: String
-            if index == 0 {
-                title = T("road.start")
-            } else if isLast {
-                title = T("road.final")
-            } else {
-                title = T("road.week", index * plan.rhythmWeeks)
-            }
-            let detail: String
-            switch state {
-            case .done: detail = T("road.done")
-            case .current: detail = date <= .now ? T("road.due") : T("road.on", date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-            case .upcoming: detail = T("road.on", date.formatted(.dateTime.day().month(.wide)))
-            }
-            let canAct = state == .current && date <= Calendar.current.date(byAdding: .day, value: 2, to: .now) ?? .now
-            return RoadmapStep(id: "c\(index)", title: title, detail: detail, state: state,
-                               actionTitle: canAct ? T("home.due.cta") : nil, action: canAct ? onCheckIn : nil)
         }
+    }
+
+    private func badgeRow(_ badge: Badge) -> some View {
+        let date = badges.unlocked[badge.id]
+        return HStack(alignment: .firstTextBaseline, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(badge.title).font(.body.weight(.medium)).foregroundStyle(date == nil ? Ink.sub : Ink.text)
+                Text(badge.detail).font(.footnote).foregroundStyle(Ink.sub)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if let date {
+                Text(date.shortDay).font(.subheadline.weight(.semibold)).foregroundStyle(theme.accent)
+            }
+        }
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(date == nil ? T("badge.open") : "")
     }
 }
