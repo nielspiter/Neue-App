@@ -55,6 +55,11 @@ enum Herb {
     /// Warnfläche für Gift (sachlich: Ampel), sehr hell.
     static let warnTint = dynamic(0xFFF1EC, 0x3A1F18)
     static let warn = dynamic(0xD9480F, 0xFF8A5C)
+    /// Gift-Kopf im Ergebnis als EINE Fläche (Blattkunde-D11): Grund und Trennlinie.
+    static let warnSoft = dynamic(0xFFF6F4, 0x2E1A15)
+    static let warnLine = dynamic(0xF3D9D3, 0x4A2A22)
+    /// Papierstreifen über den Fotoecken des Herbarblatts (Blattkunde-D1/D10).
+    static let tape = dynamic(0xE4ECE7, 0x34403A)
     static var radius: CGFloat { style == .kuehlbogen ? 24 : 20 }
 }
 
@@ -161,11 +166,27 @@ struct ConfidenceBars: View {
     }
 }
 
-/// Aus Fassung 1 (Klebestreifen); im neuen Standard ohne Darstellung.
+/// Schmaler Papierstreifen 28×6 pt (Blattkunde-D1/D10), hält das Foto auf dem Herbarblatt.
 struct Tape: View {
-    var width: CGFloat = 44
-    var angle: Double = -14
-    var body: some View { EmptyView() }
+    var width: CGFloat = 28
+    var angle: Double = -8
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 1, style: .continuous)
+            .fill(Herb.tape.opacity(0.94))
+            .frame(width: width, height: 6)
+            .shadow(color: .black.opacity(0.06), radius: 1, y: 0.5)
+            .rotationEffect(.degrees(angle))
+            .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// Zwei Papierstreifen schräg (±8°) über den oberen Fotoecken.
+    func tapedCorners(width: CGFloat = 28) -> some View {
+        overlay(alignment: .topLeading) { Tape(width: width, angle: -8).offset(x: -8, y: -1) }
+            .overlay(alignment: .topTrailing) { Tape(width: width, angle: 8).offset(x: 8, y: -1) }
+    }
 }
 
 /// Kleine Pille mit getönter Fläche („offen“, „geplant“).
@@ -267,25 +288,34 @@ struct ToxicBand: View {
 
     @ViewBuilder private var content: some View {
         if let title = Household.warningTitle(toxicity) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(Herb.warn)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Herb.ink)
-                    if let line = Household.householdLine(toxicity) {
-                        Text(line).font(.system(size: 14, weight: .medium)).foregroundStyle(Herb.warn)
+            // Eine Fläche (Blattkunde-D11): Warnung oben, darunter nach einer feinen Linie die drei Werte als Zeile.
+            // Das Raster bleibt immer sichtbar: „unbekannt“ und der eigene Haushalt dürfen nie verschwinden (Blattkunde-P1).
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Herb.warn)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Herb.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let line = Household.householdLine(toxicity) {
+                            Text(line).font(.system(size: 14, weight: .medium)).foregroundStyle(Herb.warn)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Text(detail).font(.system(size: 14)).foregroundStyle(Herb.mute)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(detail).font(.system(size: 14)).foregroundStyle(Herb.mute)
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                .padding(.bottom, 12)
+                .accessibilityElement(children: .combine)
+                Rectangle().fill(Herb.warnLine).frame(height: 1).accessibilityHidden(true)
+                ToxicRow(toxicity: toxicity)
+                    .padding(.top, 10)
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Herb.warnTint))
-            .accessibilityElement(children: .combine)
-            // Raster bleibt immer sichtbar: „unbekannt“ und der eigene Haushalt dürfen nie verschwinden (Blattkunde-P1).
-            ToxicGrid(toxicity: toxicity)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Herb.warnSoft))
         } else {
             if let line = Household.householdLine(toxicity) {
                 Label(line, systemImage: "questionmark.circle")
@@ -303,6 +333,45 @@ struct ToxicBand: View {
         let note = toxicity.note.trimmingCharacters(in: .whitespaces)
         let endsSentence = note.last.map { ".!?".contains($0) } ?? false
         return endsSentence ? note + " " + help.prefix(1).uppercased() + help.dropFirst() : note + " · " + help
+    }
+}
+
+/// Kinder · Katze · Hund als eine Zeile in der Warnfläche (Blattkunde-D11), Werte 15 pt; Haushalt mit Häuschen markiert.
+struct ToxicRow: View {
+    let toxicity: Toxicity
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            cell(T("tox.kids"), toxicity.humans, highlighted: Household.hasKids)
+            divider
+            cell(T("tox.cat.short"), toxicity.cats, highlighted: Household.hasCat)
+            divider
+            cell(T("tox.dog.short"), toxicity.dogs, highlighted: Household.hasDog)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var divider: some View {
+        Rectangle().fill(Herb.warnLine).frame(width: 1).padding(.horizontal, 10).accessibilityHidden(true)
+    }
+
+    private func cell(_ who: String, _ level: ToxicLevel, highlighted: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Text(who).font(.system(size: 13, weight: highlighted ? .semibold : .medium)).foregroundStyle(highlighted ? Herb.ink : Herb.mute)
+                if highlighted {
+                    Image(systemName: "house.fill").font(.system(size: 10)).foregroundStyle(Herb.violet)
+                        .accessibilityLabel(T("tox.household.mark"))
+                }
+            }
+            Text(level.label)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(level.isHarmful || (highlighted && level == .unknown) ? Herb.warn : Herb.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -412,6 +481,7 @@ struct SpecimenSheet: View {
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
+                .tapedCorners()
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(analysis?.commonName ?? specimen.displayName)

@@ -24,10 +24,11 @@ struct PlantResultView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                // Kopf in einer Fläche, Name höher (Blattkunde-D11): Gift, Foto 16:10 mit „Beispiel“-Marke, Name, dann Merkmale.
                 ToxicBand(toxicity: analysis.toxicity)
-                if isDemo { DemoMark() }
-                photoWithFeatures
+                photo
                 nameBlock
+                features
                 if analysis.asksForMorePhotos { morePhotoCard }
                 if !analysis.lookalikes.isEmpty { lookalikes }
                 careRow
@@ -51,44 +52,52 @@ struct PlantResultView: View {
 
     // MARK: Foto mit Merkmalen
 
-    private var photoWithFeatures: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(maxWidth: .infinity)
-                .frame(height: 210)
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(alignment: .bottomLeading) {
-                    Text(T("result.yourphoto"))
-                        .font(HerbFont.mono(10))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(Capsule().fill(.black.opacity(0.45)))
-                        .padding(10)
-                }
-                .accessibilityLabel(T("result.photo.a11y"))
-            if !analysis.features.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(Array(analysis.features.enumerated()), id: \.offset) { index, feature in
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text("\(index + 1)")
-                                .font(HerbFont.mono(11, bold: true))
-                                .foregroundStyle(.white)
-                                .frame(width: 22, height: 22)
-                                .background(Circle().fill(Herb.violet))
-                            Text(feature)
-                                .font(HerbFont.text(15))
-                                .foregroundStyle(Herb.ink)
-                        }
+    private var photo: some View {
+        Color.clear
+            .aspectRatio(16.0 / 10.0, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(alignment: .topLeading) {
+                if isDemo { DemoMark(onPhoto: true).padding(10) }
+            }
+            .overlay(alignment: .bottomLeading) {
+                Text(T("result.yourphoto"))
+                    .font(HerbFont.mono(10))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Capsule().fill(.black.opacity(0.45)))
+                    .padding(10)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(isDemo ? T("demo.pill") + ", " + T("result.photo.a11y") : T("result.photo.a11y"))
+    }
+
+    @ViewBuilder private var features: some View {
+        if !analysis.features.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                FieldLabel(T("result.features"), color: Herb.ink)
+                ForEach(Array(analysis.features.enumerated()), id: \.offset) { index, feature in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("\(index + 1)")
+                            .font(HerbFont.mono(11, bold: true))
+                            .foregroundStyle(.white)
+                            .frame(width: 22, height: 22)
+                            .background(Circle().fill(Herb.violet))
+                        Text(feature)
+                            .font(HerbFont.text(15))
+                            .foregroundStyle(Herb.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Herb.card)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(T("result.features.a11y", analysis.features.joined(separator: ", ")))
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(T("result.features.a11y", analysis.features.joined(separator: ", ")))
         }
     }
 
@@ -219,7 +228,7 @@ struct PlantResultView: View {
         .padding(.horizontal, 20)
         .padding(.top, 10)
         .padding(.bottom, 6)
-        .background(Herb.sheet)
+        .bottomBarBackground()
     }
 
     private func save(inGarden: Bool) {
@@ -247,10 +256,38 @@ struct PlantResultView: View {
     }
 }
 
-/// Kleines Etikett „Beispiel“ im Demo-Modus.
+/// Kleines Etikett „Beispiel“ im Demo-Modus; auf dem Foto als weiße Marke (Blattkunde-D11).
 struct DemoMark: View {
+    var onPhoto = false
+
     var body: some View {
-        Stamp(text: T("demo.pill"), color: Herb.violet)
+        if onPhoto {
+            Text(T("demo.pill"))
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Herb.violet)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(Color.white.opacity(0.92)))
+        } else {
+            Stamp(text: T("demo.pill"), color: Herb.violet)
+        }
+    }
+}
+
+extension View {
+    /// Ruhige Fläche unter festen Knöpfen mit kurzem weichem Übergang nach oben (Blattkunde-D8):
+    /// Inhalt läuft weich aus, statt als halbe Zeile am Knopfblock abzubrechen.
+    func bottomBarBackground() -> some View {
+        background {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [Herb.sheet.opacity(0), Herb.sheet], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 28)
+                Herb.sheet
+            }
+            .padding(.top, -28)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+        }
     }
 }
 

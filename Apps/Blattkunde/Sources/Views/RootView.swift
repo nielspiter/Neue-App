@@ -134,12 +134,24 @@ enum DemoGarden {
                 // Fensterblatt (0): giftig für Hund und Katze, leicht für Kinder; Farn (3): Gift unbekannt (zeigt „unbekannt“).
                 toxicity: Toxicity(humans: index == 0 ? .mild : (index == 3 ? .unknown : .safe), dogs: index == 0 ? .toxic : (index == 3 ? .unknown : .safe),
                                    cats: index == 0 ? .toxic : (index == 3 ? .unknown : .safe), note: "", source: "ASPCA"),
+                // Farn (3) braucht keinen Dünger: zeigt „kein Dünger nötig“ statt „fällig“ (Blattkunde-P7).
                 care: Care(waterEveryDays: every, water: "", light: "", soil: "", temperature: "", fertilize: "",
-                           fertilizeEveryDays: 14, lightLevel: index == 1 ? 4 : 2),
+                           fertilizeEveryDays: index == 3 ? 0 : 14, lightLevel: index == 1 ? 4 : 2),
                 kind: "houseplant"
             )
             let specimen = Specimen(number: number, analysis: analysis, photo: photo("garden-\(index)"), inGarden: true, createdAt: day(-30 + index))
-            specimen.lastWatered = day(-((index * 2) % max(every, 1)))
+            // Verschiedene Stände: Zitronenbaum (2) ist heute fällig (Start zeigt „Heute gießen“, Blattkunde-P3),
+            // die anderen in den nächsten Tagen. Frühere Gießtage stehen im Verlauf (Punkte im Wochenstreifen, D7).
+            let lastOffsets = [-2, -1, -4, -1]
+            let last = day(index < lastOffsets.count ? lastOffsets[index] : 0)
+            specimen.careLog = []
+            for back in stride(from: 2, through: 0, by: -1) {
+                if let date = calendar.date(byAdding: .day, value: -back * max(every, 1), to: last), date >= specimen.createdAt {
+                    Watering.markWatered(specimen, at: date)
+                }
+            }
+            specimen.lastWatered = last
+            if index != 3 { Watering.markFertilized(specimen, at: day(-(10 + index * 3))) }
             context.insert(specimen)
         }
         // Zwei reine Herbar-Belege vom Spaziergang.

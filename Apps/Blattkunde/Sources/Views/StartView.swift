@@ -22,11 +22,7 @@ struct StartView: View {
     }
 
     /// Gartenpflanzen, die heute (oder überfällig) gegossen werden wollen.
-    private var dueToday: [Specimen] {
-        specimens.filter(\.inGarden).filter {
-            (Watering.daysUntilDue(lastWatered: $0.lastWatered, everyDays: $0.waterEveryDays) ?? 999) <= 0
-        }
-    }
+    private var dueToday: [Specimen] { Watering.dueToday(specimens) }
 
     var body: some View {
         ScrollView {

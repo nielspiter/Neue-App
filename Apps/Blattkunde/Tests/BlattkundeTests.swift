@@ -1,4 +1,6 @@
 import XCTest
+import SwiftData
+import PhotoCore
 @testable import Blattkunde
 
 final class BlattkundeTests: XCTestCase {
@@ -201,5 +203,83 @@ final class BlattkundeTests: XCTestCase {
     func testDemoQuickFixIsShort() throws {
         let diagnosis = try JSONDecoder().decode(Diagnosis.self, from: demoData())
         XCTAssertLessThanOrEqual(diagnosis.quickFix.split(separator: " ").count, 6)
+    }
+
+    // MARK: Lauf 2 (koordination/pruefung-apps/nachpruefung/Blattkunde.md)
+
+    /// D7/P7: Streifen trennt „gegossen“ (vergangen), „fällig“ (ab heute) und „düngen“; Pflanze ohne Düngebedarf hat kein Blatt.
+    func testWeekMarksSeparateWateredDueAndFertilize() {
+        let calendar = vienna
+        // Mittwoch, 16.12.2026; Woche Mo 14. bis So 20.
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 10))!
+        func day(_ d: Int) -> Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: d, hour: 9))! }
+        let marks = Watering.weekMarks(lastWatered: day(14), everyDays: 3, wateredDates: [day(14)],
+                                       fertilizeAnchor: day(5), fertilizeEveryDays: 14, now: now, calendar: calendar)
+        XCTAssertEqual(marks.count, 7)
+        XCTAssertEqual(marks.map(\.watered), [true, false, false, false, false, false, false])
+        XCTAssertEqual(marks.map(\.waterDue), [false, false, false, true, false, false, true], "Do 17. und So 20. fällig, Mo nur gegossen")
+        XCTAssertEqual(marks.map(\.fertilizeDue), [false, false, false, false, false, true, false], "Düngen Sa 19.")
+
+        // Überfällig: fällig heute (Mi), dann Sa; vergangene Tage ohne Tropfen.
+        let overdue = Watering.weekMarks(lastWatered: day(10), everyDays: 3, fertilizeAnchor: nil, fertilizeEveryDays: 0, now: now, calendar: calendar)
+        XCTAssertEqual(overdue.map(\.waterDue), [false, false, true, false, false, true, false])
+        XCTAssertFalse(overdue.contains { $0.fertilizeDue })
+
+        // Heute gegossen, nächster Termin nächste Woche (Abnahme „Fensterblatt 29. Dez.“): Punkt heute, kein Tropfen.
+        let fresh = Watering.weekMarks(lastWatered: day(16), everyDays: 7, fertilizeAnchor: day(16), fertilizeEveryDays: 0, now: now, calendar: calendar)
+        XCTAssertEqual(fresh.map(\.watered), [false, false, true, false, false, false, false])
+        XCTAssertFalse(fresh.contains { $0.waterDue })
+    }
+
+    /// P7: Ohne Düngebedarf nie „seit … fällig“, sondern „kein Dünger nötig“.
+    func testFertilizeLabelWithoutNeed() {
+        let created = Calendar.current.date(byAdding: .day, value: -30, to: .now)!
+        XCTAssertEqual(Watering.fertilizeLabel(lastFertilized: nil, createdAt: created, everyDays: 0), T("fertilize.none"))
+        XCTAssertEqual(Watering.fertilizeLabel(lastFertilized: nil, createdAt: created, everyDays: 14), T("water.overdue", 16))
+        XCTAssertNotEqual(T("fertilize.none"), "fertilize.none", "Text vorhanden")
+    }
+
+    /// P4: Erstes Garten-Speichern fragt; in iOS verboten → Hinweis mit Weg in die Einstellungen; eigene Wahl „aus“ bleibt.
+    func testReminderPermissionStepsAndSettingsHint() {
+        XCTAssertTrue(Watering.gardenSaveStep(choice: nil, promise: .ifAllowed).ask)
+        XCTAssertTrue(Watering.gardenSaveStep(choice: nil, promise: .none).ask)
+        let blocked = Watering.gardenSaveStep(choice: true, promise: .none)
+        XCTAssertFalse(blocked.ask)
+        XCTAssertTrue(blocked.showsHint)
+        let own = Watering.gardenSaveStep(choice: false, promise: .none)
+        XCTAssertFalse(own.ask)
+        XCTAssertFalse(own.showsHint)
+        XCTAssertFalse(Watering.gardenSaveStep(choice: true, promise: .sure).showsHint)
+        // Profil: Einschalten fragt erneut; abgelehnt → Schalter aus, Hinweis an.
+        let denied = ReminderAccess.afterToggle(granted: false)
+        XCTAssertFalse(denied.remindersOn)
+        XCTAssertTrue(denied.showsHint)
+        XCTAssertTrue(ReminderAccess.afterToggle(granted: true).remindersOn)
+        XCTAssertTrue(ReminderAccess.showsHint(promise: .none))
+        XCTAssertFalse(ReminderAccess.showsHint(promise: .ifAllowed))
+    }
+
+    /// P3: Beispielgarten hat eine heute fällige Pflanze (Bild 3-start); „Gegossen“ nimmt sie aus „Heute“.
+    @MainActor
+    func testDemoGardenDueTodayAndWateredRemovesIt() throws {
+        let container = try ModelContainer(for: Specimen.self, DoctorCase.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        DemoGarden.seed(context: context)
+        let plants = try context.fetch(FetchDescriptor<Specimen>())
+        let due = Watering.dueToday(plants)
+        XCTAssertEqual(due.count, 1)
+        let plant = try XCTUnwrap(due.first)
+        Watering.markWatered(plant)
+        XCTAssertTrue(Watering.dueToday(plants).isEmpty)
+        XCTAssertEqual(Watering.daysUntilDue(lastWatered: plant.lastWatered, everyDays: plant.waterEveryDays), plant.waterEveryDays)
+        // Farn ohne Düngebedarf (P7).
+        XCTAssertTrue(plants.contains { $0.inGarden && $0.fertilizeEveryDays == 0 })
+    }
+
+    /// Beispiel-Diagnose nennt die Fingerprobe nur einmal.
+    func testDemoStepsMentionFingerTestOnce() throws {
+        let diagnosis = try JSONDecoder().decode(Diagnosis.self, from: demoData())
+        XCTAssertEqual(diagnosis.steps.filter { $0.contains("Fingerprobe") }.count, 1)
     }
 }

@@ -224,6 +224,11 @@ struct DiagnosisResultView: View {
             VStack(alignment: .leading, spacing: 16) {
                 if isDemo { DemoMark() }
                 CaseSheet(diagnosis: diagnosis, number: nextNumber, date: .now, photo: image, doneSteps: $doneSteps)
+                // Hinweis über der Nachkontrolle (Blattkunde-D8), ganz lesbar statt halb unter dem Knopfblock.
+                Text(T("doc.disclaimer"))
+                    .font(HerbFont.text(12, relativeTo: .caption))
+                    .foregroundStyle(Herb.mute)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .firstTextBaseline) {
                     Text(T("doc.recheck", recheckDate.formatted(.dateTime.day().month(.twoDigits).locale(PlantLanguage.locale))))
                         .font(HerbFont.text(15, weight: .semibold))
@@ -236,9 +241,6 @@ struct DiagnosisResultView: View {
                     }
                 }
                 .task { promise = await Reminders.promise() }
-                Text(T("doc.disclaimer"))
-                    .font(HerbFont.text(12, relativeTo: .caption))
-                    .foregroundStyle(Herb.mute)
                 Button(action: onRetake) {
                     Label(T("doc.retake"), systemImage: "camera")
                 }
@@ -263,7 +265,7 @@ struct DiagnosisResultView: View {
             .padding(.horizontal, 20)
             .padding(.top, 10)
             .padding(.bottom, 6)
-            .background(Herb.sheet)
+            .bottomBarBackground()
         }
         .herbSheet()
     }

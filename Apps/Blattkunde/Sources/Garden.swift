@@ -28,6 +28,55 @@ enum Watering {
         }
     }
 
+    /// Ein Tag im Wochenstreifen (Blattkunde-D7): gegossen (vergangen, Punkt), Gießen fällig (Tropfen), Düngen fällig (Blatt).
+    struct DayMark: Equatable {
+        var watered = false
+        var waterDue = false
+        var fertilizeDue = false
+    }
+
+    /// Fällige Tage ab heute: der nächste Termin (überfällig = heute), dann alle `everyDays` Tage. Ohne Abstand: keine.
+    static func dueDays(anchor: Date?, everyDays: Int, in days: [Date], now: Date, calendar: Calendar) -> Set<Date> {
+        guard everyDays > 0, let next = nextDue(lastWatered: anchor, everyDays: everyDays, calendar: calendar) else { return [] }
+        let today = calendar.startOfDay(for: now)
+        let first = max(calendar.startOfDay(for: next), today)
+        var result = Set<Date>()
+        for day in days where day >= first {
+            guard let offset = calendar.dateComponents([.day], from: first, to: day).day else { continue }
+            if offset % everyDays == 0 { result.insert(day) }
+        }
+        return result
+    }
+
+    /// Wochenstreifen mit drei Zuständen (Blattkunde-D7, P7): „gegossen“ nur an echten Gießtagen bis heute (Verlauf),
+    /// „fällig“ nur ab heute, Düngetag nur bei Pflanzen mit Düngebedarf.
+    static func weekMarks(lastWatered: Date?, everyDays: Int, wateredDates: [Date] = [],
+                          fertilizeAnchor: Date?, fertilizeEveryDays: Int,
+                          now: Date = .now, calendar: Calendar = .current) -> [DayMark] {
+        let days = weekDays(now: now, calendar: calendar)
+        let today = calendar.startOfDay(for: now)
+        let watered = Set((wateredDates + [lastWatered].compactMap { $0 }).map { calendar.startOfDay(for: $0) })
+        let waterDue = dueDays(anchor: lastWatered, everyDays: everyDays, in: days, now: now, calendar: calendar)
+        let fertDue = dueDays(anchor: fertilizeAnchor, everyDays: fertilizeEveryDays, in: days, now: now, calendar: calendar)
+        return days.map { day in
+            DayMark(watered: day <= today && watered.contains(day), waterDue: waterDue.contains(day), fertilizeDue: fertDue.contains(day))
+        }
+    }
+
+    /// Wochenstreifen einer Pflanze aus ihren gespeicherten Daten.
+    static func weekMarks(for specimen: Specimen, now: Date = .now) -> [DayMark] {
+        weekMarks(lastWatered: specimen.lastWatered, everyDays: specimen.waterEveryDays,
+                  wateredDates: specimen.careLog.filter { $0.kind == .water }.map(\.date),
+                  fertilizeAnchor: specimen.lastFertilized ?? specimen.createdAt, fertilizeEveryDays: specimen.fertilizeEveryDays,
+                  now: now)
+    }
+
+    /// Nächstes Düngen (Blattkunde-P7): Pflanzen ohne Düngebedarf sind nie „fällig“.
+    static func fertilizeLabel(lastFertilized: Date?, createdAt: Date, everyDays: Int, now: Date = .now) -> String {
+        guard everyDays > 0 else { return T("fertilize.none") }
+        return dueLabel(lastWatered: lastFertilized ?? createdAt, everyDays: everyDays, now: now)
+    }
+
     /// Montag bis Sonntag der laufenden Woche (Tagesbeginn).
     static func weekDays(now: Date = .now, calendar: Calendar = .current) -> [Date] {
         var cal = calendar
@@ -68,6 +117,11 @@ enum Watering {
         ["pflanzen.water.\(number)"] + (1...2).map { "pflanzen.water.\(number).\($0)" } + ["pflanzen.fert.\(number)"]
     }
 
+    /// Gartenpflanzen, die heute (oder überfällig) gegossen werden wollen (Start „Heute“, Blattkunde-P3).
+    static func dueToday(_ plants: [Specimen], now: Date = .now) -> [Specimen] {
+        plants.filter { $0.inGarden && (daysUntilDue(lastWatered: $0.lastWatered, everyDays: $0.waterEveryDays, now: now) ?? 999) <= 0 }
+    }
+
     /// Gegossen: Datum setzen und im Pflegeverlauf vermerken.
     @MainActor
     static func markWatered(_ specimen: Specimen, at date: Date = .now) {
@@ -100,13 +154,31 @@ enum Watering {
         }
     }
 
-    /// Beim ersten Garten-Speichern: Mitteilungen erfragen und die Erinnerungen einschalten (vorher waren sie ab Werk aus).
+    /// Was beim Speichern in den Garten mit den Mitteilungen passiert (Blattkunde-P4):
+    /// noch nie gefragt → fragen; eingeschaltet, aber in iOS verboten → Hinweis mit Weg in die Einstellungen;
+    /// selbst ausgeschaltet → nichts (die Wahl gilt).
+    static func gardenSaveStep(choice: Bool?, promise: Reminders.Promise) -> (ask: Bool, showsHint: Bool) {
+        switch choice {
+        case nil: return (true, false)
+        case true?: return promise == .none ? (false, true) : (promise == .ifAllowed, false)
+        case false?: return (false, false)
+        }
+    }
+
+    /// Beim Garten-Speichern: Mitteilungen erfragen und die Erinnerungen einschalten (vorher waren sie ab Werk aus).
+    /// Abgelehnt oder in iOS verboten → Hinweis mit Knopf „Einstellungen öffnen“ (Garten und Profil).
     @MainActor
     static func offerRemindersIfNeeded() async {
         let defaults = UserDefaults.standard
-        guard defaults.object(forKey: Household.remindersKey) == nil else { return }
-        let granted = await Reminders.requestPermission()
-        defaults.set(granted, forKey: Household.remindersKey)
+        let choice = defaults.object(forKey: Household.remindersKey) as? Bool
+        let step = gardenSaveStep(choice: choice, promise: await Reminders.promise())
+        if step.ask {
+            let granted = await Reminders.requestPermission()
+            defaults.set(granted, forKey: Household.remindersKey)
+            defaults.set(!granted, forKey: Household.blockedKey)
+        } else if step.showsHint {
+            defaults.set(true, forKey: Household.blockedKey)
+        }
     }
 }
 
@@ -114,6 +186,8 @@ enum Watering {
 enum Household {
     static let remindersKey = "pflanzen.reminders"
     static let reminderHourKey = "pflanzen.reminderHour"
+    /// Mitteilungen in iOS verboten: Garten zeigt einen Hinweis mit Weg in die Einstellungen, bis er geschlossen wird.
+    static let blockedKey = "pflanzen.reminders.blocked"
 
     static var members: [String] { OnboardingStore.load().list("household") }
 

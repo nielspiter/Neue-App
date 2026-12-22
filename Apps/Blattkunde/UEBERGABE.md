@@ -10,6 +10,7 @@
 - Beispielfotos: Resources/DemoPhotos (gemeinfrei, QUELLEN.md); Weihnachtsstern aus dem Beispielgarten entfernt (kein freies Foto).
 - Lauf 1 Nachprüfung (cznay1 koordination/pruefung-apps/nachpruefung/Blattkunde.md): CI 50934408059 grün (18 Tests), Fotos f083b166; bestanden P1 P5 P8 D2 D4 D5 D6,
   teilweise P2 P3 P4 P6 P7 D1 D3; Noten 8/7/7,5/7,5/6,5 → Lauf 2 mit D7–D12 + Rest P3/P4/P6/P7/D1 (Builder-Unteragent, Arbeitsbaum /tmp/claude-0/s/820204480767/scratchpad/wt-blatt).
+- Lauf 2 (Builder): P7 „kein Dünger nötig“ statt „fällig“, Düngetag im Wochenstreifen; P4 Hinweis „Mitteilungen ausgeschaltet“ mit Knopf „Einstellungen öffnen“ (Garten nach dem Speichern, Profil am Schalter), Einschalten fragt neu; P3/P6/P8 Bilder (3-start mit fälliger Pflanze, 7-bezahlseite-polnisch, 5-detail-eigener-name) + Einheitstests; D1/D10 Papierstreifen, Begrüßung mit Beispielfoto, Abzeichen als Mini-Blätter; D7 Punkt/Tropfen/Blatt + Heute-Spalte; D8 Profil-Abstand unten, weicher Übergang am Knopfblock, Zustimmung kürzer und in „Sie“; D9 Profil #F5F9F8 (Kern-Seiten: Kern-Wunsch); D11 Gift-Kopf als eine Fläche, Foto 16:10 mit „Beispiel“-Marke, Name höher; D12 Bezahlseite ohne Untertitel; Fingerprobe nur einmal. Läufe: siehe unten.
 - (alt) Weiter: CI 50934408059 + Fotos abwarten, Fotos ansehen, Nachprüfer (frischer Unter-Agent, _AUFTRAG_FUNKTION + design/_AUFTRAG.md), Ergebnis nach koordination/pruefung-apps/nachpruefung/Blattkunde.md.
 
 ## Stand 19.12.2026 (Zugang 2 = Konto 2, besitzer seit 9:00 Wien) – neueste oben

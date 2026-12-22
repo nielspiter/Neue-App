@@ -68,15 +68,26 @@ enum AppRecipe {
             "consent.control.title": T("core.consent.control.title"),
             "consent.control.detail": T("core.consent.control.detail"),
             "consent.agree": T("core.consent.agree"),
+            // Zustimmungs-Seite des Kerns in „Sie“ und kürzer, damit nichts halb unter dem Knopfblock liegt (Blattkunde-D8/D9).
+            "consent.what.title": T("core.consent.what.title"),
+            "consent.what.lead": T("core.consent.what.lead"),
+            "consent.who.title": T("core.consent.who.title"),
+            "consent.who.lead": T("core.consent.who.lead"),
+            "consent.stays.title": T("core.consent.stays.title"),
+            "consent.stays.lead": T("core.consent.stays.lead"),
+            "consent.details.text": T("core.consent.details.text"),
+            "consent.fine": T("core.consent.fine"),
             "capture.private": T("core.capture.private")
         ]
     )
 
     /// Ehrlich (Soll V3): begrenzt ist nur die Zahl der KI-Auswertungen. Gift-Zeile, Grundpflege, Garten, Erinnerungen und Herbar
     /// bleiben gratis (gegen die häufigste Klage über den Marktführer: Grundinfos hinter der Bezahlschranke).
+    /// Ohne Untertitel stehen die Pläne mit Preis direkt unter der Überschrift, auch bei größter Schrift (Blattkunde-D12);
+    /// was gratis bleibt, steht als Satz unter den Plänen (`freeNote`).
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
+        subheadline: nil,
         benefits: [
             PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
             PaywallBenefit(systemImage: "stethoscope", text: T("paywall.b.doctor"), freeValue: T("paywall.free.shared"), premiumValue: "∞"),
@@ -84,7 +95,8 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "drop", text: T("paywall.b.garden"), freeValue: "✓"),
             PaywallBenefit(systemImage: "books.vertical", text: T("paywall.b.herbar"), freeValue: "✓")
         ],
-        symbol: "leaf"
+        symbol: "leaf",
+        freeNote: T("paywall.sub")
     )
 
     /// Bestimmen: bis zu 4 Fotos (Blatt, Blüte, ganze Pflanze, Rinde/Frucht), ein Foto reicht zum Start.
@@ -141,8 +153,14 @@ enum AppRecipe {
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
+                // Echtes Beispiel statt Verlaufs-Blatt und Häkchen-Kreisen (Blattkunde-D10): das Beispielfoto der App
+                // (Fensterblatt, wie im Demo-Ergebnis) mit drei Zeilen dazu.
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "leaf", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .showcase(imageName: "demo-scan", lines: [
+                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.d"), systemImage: "leaf"),
+                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "exclamationmark.triangle"),
+                    ShowcaseLine(T("q.welcome.l3"), detail: nil, systemImage: "camera")
+                ], footnote: T("q.welcome.foot"))
             ),
             OnboardingQuestion(
                 id: "household", title: T("q.household.title"), subtitle: T("q.household.sub"),
