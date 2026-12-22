@@ -17,3 +17,10 @@ Zuerst lesen (auf origin/claude/project-thread-cznay1, mit `git show`): koordina
 **Warten auf Läufe:** im Vordergrund mit einer Schleife (höchstens 9 Minuten je Aufruf, dann erneut). Nicht beenden, solange der eigene Lauf offen ist.
 
 **Abgabe** (Schlussbericht, höchstens 40 Zeilen): letzter Commit, grüne CI-Lauf-Nummer, Foto-Lauf-Nummer, Tabelle ID | umgesetzt/offen | Beleg | am Gerät ungeprüft?. TestFlight lädt erst der Hauptchat nach dem Nachprüfer hoch.
+
+**Funde der Nachprüfer, in jeder App vor der Abgabe selbst prüfen:**
+- „Ich“ ganz unten ansehen und fotografieren: Der Kern zeigt dort „Ein Foto wird … an den KI-Dienst OpenAI übertragen“, auch in Apps ohne KI (falsche Aussage).
+- Rückfrage bei „Alle Daten löschen“ nennt, was wirklich gelöscht wird; auch der Zwischenspeicher wird geleert.
+- Schalter und Erlaubnis für Erinnerungen: Anzeige darf nie „aktiv“ sagen, wenn nichts geplant ist.
+- App-Sprache anders als iPhone-Sprache: Bezahlseite und Kern-Texte prüfen.
+- Bezahlseite, Begrüßung und Seiten mit festem Knopf: nichts verdeckt oder angeschnitten, Verweise in einer Zeile, kein Verlaufssymbol.
