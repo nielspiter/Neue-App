@@ -22,7 +22,8 @@ enum AppRecipe {
                 discovery: .beam,
                 captureFrame: .none,
                 roadmap: .timeline,
-                privacyLine: .belowShutter
+                privacyLine: .belowShutter,
+                profile: .card
             )
         )
         theme.accentSecondary = Ink.text

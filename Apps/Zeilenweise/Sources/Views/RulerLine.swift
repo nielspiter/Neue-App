@@ -76,6 +76,8 @@ struct RulerLayout {
                 // Zwischen zwei Handschrift-Wörtern bleibt die Lücke höchstens so eng, wie sie geschrieben ist.
                 let written = slot > slots.lowerBound ? (ink.words[slot].start - ink.words[slot - 1].end) * scale : space
                 x = max(natural, last.end + (last.isPrint || isPrint ? space : min(space, max(1, written))))
+                // Gedruckte Wörter stehen nicht weiter auseinander als im Satz üblich.
+                if last.isPrint && isPrint { x = min(x, last.end + 1.5 * space) }
             }
             out.append(Place(slot: slot, x: x, width: isPrint ? widths[slot] : (ink.words[slot].end - ink.words[slot].start) * scale, isPrint: isPrint))
         }
@@ -196,7 +198,6 @@ struct RulerLineCanvas: View, Animatable {
         let left = ink.words[row.slots.lowerBound].start
         let passed = layout.passed(row: index, progress: progress)
         let places = layout.places(row: index, passed: passed)
-        let top = (size.height - ink.height * row.scale) / 2
         let lean = ink.slant * size.height / 2
         func natural(_ value: CGFloat) -> CGFloat { (value - left) * row.scale }
 
@@ -220,6 +221,8 @@ struct RulerLineCanvas: View, Animatable {
             shape.addLine(to: CGPoint(x: to - lean, y: size.height))
             shape.addLine(to: CGPoint(x: from - lean, y: size.height))
             shape.closeSubpath()
+            // Die Schrift auf dem Foto steigt oft leicht an: jedes Wort auf die Mitte der Zeile setzen, wie die Druckschrift.
+            let top = size.height / 2 + 1.5 - ink.middle(at: ink.words[slot].center) * row.scale
             var writing = context
             writing.clip(to: shape)
             writing.draw(image, in: CGRect(x: shift - left * row.scale, y: top, width: ink.width * row.scale, height: ink.height * row.scale))

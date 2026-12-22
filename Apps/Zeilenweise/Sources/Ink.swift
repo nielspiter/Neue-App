@@ -14,6 +14,11 @@ struct InkLine {
     let words: [InkWord]
     /// Neigung der Schrift: so weit rückt ein Strich je Bildpunkt Höhe nach rechts.
     let slant: CGFloat
+    /// Mittellinie der Schrift in Bildpunkten von oben: Höhe am linken Rand und Anstieg je Bildpunkt nach rechts.
+    var base: CGFloat
+    var rise: CGFloat
+
+    func middle(at x: CGFloat) -> CGFloat { base + rise * x }
 
     var left: CGFloat { words.first?.start ?? 0 }
     var right: CGFloat { words.last?.end ?? width }
@@ -40,7 +45,50 @@ enum InkMask {
         guard var gray = grayscale(cg, width: w, height: h), let mask = alpha(&gray, width: w, height: h),
               let image = template(mask, width: w, height: h) else { return nil }
         let layout = WordLayout.find(in: mask, width: w, height: h, words: Words.tokens(text))
-        return InkLine(image: image, width: CGFloat(w), height: CGFloat(h), words: layout.words, slant: layout.slant)
+        var found = layout.words
+        // Unlesbares am Zeilenende („[...]“) ist oft nur ein blasser Rest: bis zur letzten Spur von Tinte mitnehmen.
+        if let end = Words.tokens(text).last, end.contains("["), !found.isEmpty {
+            found[found.count - 1].end = max(found[found.count - 1].end, lastTrace(in: mask, width: w, height: h))
+        }
+        let line = middleLine(of: mask, width: w, height: h, words: found)
+        return InkLine(image: image, width: CGFloat(w), height: CGFloat(h), words: found, slant: layout.slant, base: line.base, rise: line.rise)
+    }
+
+    /// Letzte Spalte mit einer zusammenhängenden Spur von Tinte (einzelne Sprenkel zählen nicht).
+    private static func lastTrace(in mask: [UInt8], width: Int, height: Int) -> CGFloat {
+        let reach = max(4, height / 12)
+        var sums = [Int](repeating: 0, count: width)
+        for y in height / 5..<height * 4 / 5 { for x in 0..<width { sums[x] += Int(mask[y * width + x]) } }
+        var x = width - 1
+        while x > reach {
+            if sums[(x - reach)...x].reduce(0, +) > 255 * reach { return CGFloat(x) }
+            x -= 1
+        }
+        return 0
+    }
+
+    /// Ausgleichsgerade durch die Mitte der Tinte jedes Worts, nach Wortbreite gewichtet. Oberlängen und Unterlängen gleichen
+    /// sich über die Zeile aus; bei einem einzelnen Wort gilt kein Anstieg.
+    static func middleLine(of mask: [UInt8], width: Int, height: Int, words: [InkWord]) -> (base: CGFloat, rise: CGFloat) {
+        var points: [(x: Double, y: Double, weight: Double)] = []
+        for word in words {
+            let from = max(0, Int(word.start)), to = min(width, Int(word.end))
+            guard to - from >= 4 else { continue }
+            var rows = [Int](repeating: 0, count: height)
+            for y in 0..<height { for x in from..<to { rows[y] += Int(mask[y * width + x]) } }
+            let total = rows.reduce(0, +)
+            guard total > 0 else { continue }
+            var sum = 0
+            let y = rows.firstIndex { sum += $0; return 2 * sum >= total } ?? height / 2
+            points.append((x: Double(word.center), y: Double(y), weight: Double(to - from)))
+        }
+        let weight = points.reduce(0) { $0 + $1.weight }
+        guard weight > 0 else { return (CGFloat(height) / 2, 0) }
+        let mx = points.reduce(0) { $0 + $1.x * $1.weight } / weight, my = points.reduce(0) { $0 + $1.y * $1.weight } / weight
+        let spread = points.reduce(0) { $0 + ($1.x - mx) * ($1.x - mx) * $1.weight }
+        let slope = points.count < 3 || spread <= 0 ? 0 : points.reduce(0) { $0 + ($1.x - mx) * ($1.y - my) * $1.weight } / spread
+        let rise = min(0.05, max(-0.05, slope))
+        return (CGFloat(my - rise * mx), CGFloat(rise))
     }
 
     private static func grayscale(_ image: CGImage, width: Int, height: Int) -> [UInt8]? {

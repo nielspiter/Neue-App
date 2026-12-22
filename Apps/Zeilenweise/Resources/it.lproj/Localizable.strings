@@ -19,12 +19,15 @@
 "common.close" = "Chiudi";
 "common.save" = "Salva";
 "consent.note" = "Se in seguito traduce di nuovo, allo stesso servizio va solo il testo già letto, nessuna foto.";
+"core.capture.freeLeft" = "Ancora %d pagine gratis";
 "core.paywall.calm.free" = "Senza abbonamento: %d pagine gratuite in totale.";
 "core.paywall.restore" = "Ripristina";
 "core.paywall.terms" = "Condizioni";
 "core.plan.pack" = "%d pagine";
 "core.settings.delete.message" = "Verranno eliminate tutte le pagine della cartella con foto, letture e modifiche, i risultati temporanei, i distintivi, le Sue risposte e il consenso alla lettura. Abbonamento, pagine acquistate e conteggio delle pagine lette restano.";
 "core.settings.freeLeft" = "Pagine gratuite rimaste";
+"core.settings.freeLeft.card" = "di %d pagine gratuite rimaste";
+"core.settings.getPremium.card" = "Leggi altre pagine";
 "demo.baptism.role" = "Figlio di Peter Hansen, Hufner, e di Anna Maria Petersen";
 "demo.baptism.term" = "Contadino che teneva e lavorava un podere con un manso intero di terra; estensione e condizione giuridica variavano da regione a regione.";
 "demo.baptism.title" = "Atto di battesimo 1843";
@@ -149,7 +152,7 @@
 "result.none.title" = "Nessuna scrittura a mano riconosciuta";
 "ruler.a11y" = "Leggibilità: righe sicure: %1$d, incerte: %2$d, illeggibili: %3$d";
 "ruler.hideAll" = "Solo manoscritto";
-"ruler.hint" = "Scorra un dito lungo una riga: dietro appare lo stampatello. Tenga premuto per modificarla.";
+"ruler.hint" = "Tocchi una riga o vi scorra il dito: stampatello. Tenga premuto: modificare.";
 "ruler.illegible" = "illeggibili: %d";
 "ruler.revealAll" = "Scopri tutto";
 "ruler.sure" = "sicure: %d";

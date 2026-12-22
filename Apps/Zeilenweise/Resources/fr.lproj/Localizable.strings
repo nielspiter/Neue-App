@@ -19,12 +19,15 @@
 "common.close" = "Fermer";
 "common.save" = "Enregistrer";
 "consent.note" = "Si vous retraduisez plus tard, seul le texte déjà lu est envoyé au même service, sans photo.";
+"core.capture.freeLeft" = "Encore %d pages gratuites";
 "core.paywall.calm.free" = "Sans abonnement : %d pages gratuites au total.";
 "core.paywall.restore" = "Restaurer";
 "core.paywall.terms" = "Conditions";
 "core.plan.pack" = "%d pages";
 "core.settings.delete.message" = "Seront supprimés : toutes les pages du dossier avec photos, lectures et modifications, les résultats en mémoire, les badges, vos réponses et votre accord pour la lecture. L'abonnement, les pages achetées et le compteur de pages lues restent.";
 "core.settings.freeLeft" = "Pages gratuites restantes";
+"core.settings.freeLeft.card" = "pages gratuites sur %d restantes";
+"core.settings.getPremium.card" = "Lire plus de pages";
 "demo.baptism.role" = "Fils du Hufner Peter Hansen et d'Anna Maria Petersen";
 "demo.baptism.term" = "Paysan qui tenait et exploitait une ferme avec un manse entier de terre ; taille et statut juridique variaient selon les régions.";
 "demo.baptism.title" = "Acte de baptême 1843";
@@ -149,7 +152,7 @@
 "result.none.title" = "Aucune écriture manuscrite détectée";
 "ruler.a11y" = "Lisibilité : lignes sûres : %1$d, incertaines : %2$d, illisibles : %3$d";
 "ruler.hideAll" = "Manuscrit seul";
-"ruler.hint" = "Faites glisser un doigt le long d'une ligne : le texte imprimé apparaît derrière. Appui long pour modifier la ligne.";
+"ruler.hint" = "Touchez une ligne ou glissez le doigt dessus : texte imprimé. Appui long : modifier.";
 "ruler.illegible" = "illisibles : %d";
 "ruler.revealAll" = "Tout révéler";
 "ruler.sure" = "sûres : %d";

@@ -289,8 +289,12 @@ struct ReadingView: View {
                 .accessibilityAddTraits(.isHeader)
             Text(meta).font(Typo.small).foregroundStyle(Ink.muted).padding(.top, 4)
             LegibilityRuler(lines: reading.lines).padding(.top, 16)
-            RulerLegend(lines: reading.lines).padding(.top, 8)
-            layers.padding(.top, 18)
+            // Legende und „Alles aufdecken“ in einer Zeile; passt das nicht (lange Wörter, große Schrift), untereinander.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { RulerLegend(lines: reading.lines).fixedSize(); Spacer(minLength: 8); revealAllButton.fixedSize() }
+                VStack(alignment: .leading, spacing: 0) { RulerLegend(lines: reading.lines).padding(.top, 8); revealAllButton }
+            }
+            layers.padding(.top, 6)
             translationStatus
             if !knowsRuler {
                 Text(T("ruler.hint")).font(Typo.small).foregroundStyle(Ink.muted)
@@ -310,9 +314,10 @@ struct ReadingView: View {
             pill(T(isLatin ? "layer.resolved" : "layer.modern"), selected: !showsOriginal) { showsOriginal = false }
             pill(T("layer.original"), selected: showsOriginal) { showsOriginal = true }
             translationMenu
-            RevealAllButton(rulers: reading.lines.map { desk.ruler($0.id) }, action: revealAll)
         }
     }
+
+    private var revealAllButton: some View { RevealAllButton(rulers: reading.lines.map { desk.ruler($0.id) }, action: revealAll) }
 
     private func pill(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) { PillLabel(title: title, selected: selected) }
@@ -351,7 +356,7 @@ struct ReadingView: View {
                     Text(problem ?? T("translation.outdated", open)).font(Typo.small).foregroundStyle(Ink.unsureText)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("translation.renew")) { Task { await translate(language) } }
-                        .font(Typo.bold(15, .subheadline)).foregroundStyle(Ink.accent).frame(minHeight: 44)
+                        .font(Typo.bold(15, .subheadline)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
                 }
                 .padding(.top, 10)
             }
@@ -578,9 +583,9 @@ struct RevealAllButton: View {
         let all = rulers.allSatisfy { $0.progress >= 1 }
         Button(all ? T("ruler.hideAll") : T("ruler.revealAll")) { action(!all) }
             .font(Typo.medium(15, .subheadline))
-            .foregroundStyle(Ink.accent)
+            .foregroundStyle(Ink.accentText)
             .frame(minHeight: 44)
-            .padding(.horizontal, 6)
+            .contentShape(Rectangle())
     }
 }
 
@@ -595,7 +600,7 @@ struct PillLabel: View {
             Text(title).font(Typo.medium(15, .subheadline)).lineLimit(1)
             if opens { Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)) }
         }
-        .foregroundStyle(selected ? Ink.accent : Ink.text)
+        .foregroundStyle(selected ? Ink.accentText : Ink.text)
         .padding(.horizontal, 14)
         .frame(minHeight: 44)
         .background(selected ? Ink.tint : Ink.hair, in: Capsule())

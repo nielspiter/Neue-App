@@ -19,12 +19,15 @@
 "common.close" = "Schließen";
 "common.save" = "Sichern";
 "consent.note" = "Übersetzen Sie später neu, geht nur der schon gelesene Text an denselben Dienst, kein Foto.";
+"core.capture.freeLeft" = "Noch %d Seiten gratis";
 "core.paywall.calm.free" = "Ohne Abo: insgesamt %d Seiten gratis.";
 "core.paywall.restore" = "Wiederherstellen";
 "core.paywall.terms" = "Bedingungen";
 "core.plan.pack" = "%d Seiten";
 "core.settings.delete.message" = "Gelöscht werden alle Seiten der Mappe mit Fotos, Lesungen und Änderungen, zwischengespeicherte Ergebnisse, Abzeichen, Ihre Angaben und die Zustimmung zum Lesen. Abo, gekaufte Seiten und der Zähler gelesener Seiten bleiben.";
 "core.settings.freeLeft" = "Gratis-Seiten übrig";
+"core.settings.freeLeft.card" = "von %d Gratis-Seiten frei";
+"core.settings.getPremium.card" = "Mehr Seiten lesen";
 "demo.baptism.role" = "Sohn des Hufners Peter Hansen und der Anna Maria Petersen";
 "demo.baptism.term" = "Bauer, der einen Hof mit einer vollen Hufe Land bewirtschaftete; Größe und Rechtsstellung waren je nach Gegend verschieden.";
 "demo.baptism.title" = "Taufeintrag 1843";
@@ -149,7 +152,7 @@
 "result.none.title" = "Keine Handschrift erkannt";
 "ruler.a11y" = "Lesbarkeit: sichere Zeilen: %1$d, unsicher: %2$d, unlesbar: %3$d";
 "ruler.hideAll" = "Nur Handschrift";
-"ruler.hint" = "Mit dem Finger waagerecht über eine Zeile streichen: Dahinter erscheint Druckschrift. Lange drücken, um sie zu ändern.";
+"ruler.hint" = "Zeile antippen oder mit dem Finger darüberstreichen: Druckschrift. Lange drücken: ändern.";
 "ruler.illegible" = "%d unlesbar";
 "ruler.revealAll" = "Alles aufdecken";
 "ruler.sure" = "%d sicher";

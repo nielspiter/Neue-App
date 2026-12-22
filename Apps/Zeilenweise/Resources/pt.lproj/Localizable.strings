@@ -19,12 +19,15 @@
 "common.close" = "Fechar";
 "common.save" = "Guardar";
 "consent.note" = "Se traduzir de novo mais tarde, só o texto já lido vai para o mesmo serviço, sem foto.";
+"core.capture.freeLeft" = "Ainda %d páginas grátis";
 "core.paywall.calm.free" = "Sem assinatura: %d páginas gratuitas no total.";
 "core.paywall.restore" = "Restaurar";
 "core.paywall.terms" = "Condições";
 "core.plan.pack" = "%d páginas";
 "core.settings.delete.message" = "São apagadas todas as páginas da pasta com fotos, leituras e alterações, os resultados temporários, os emblemas, as suas respostas e o consentimento para a leitura. A assinatura, as páginas compradas e o contador de páginas lidas mantêm-se.";
 "core.settings.freeLeft" = "Páginas gratuitas restantes";
+"core.settings.freeLeft.card" = "de %d páginas gratuitas por usar";
+"core.settings.getPremium.card" = "Ler mais páginas";
 "demo.baptism.role" = "Filho do lavrador Peter Hansen e de Anna Maria Petersen";
 "demo.baptism.term" = "Camponês que detinha e cultivava uma quinta com um manso inteiro de terra; a extensão e o estatuto jurídico variavam conforme a região.";
 "demo.baptism.title" = "Registo de batismo 1843";
@@ -149,7 +152,7 @@
 "result.none.title" = "Nenhuma caligrafia encontrada";
 "ruler.a11y" = "Legibilidade: linhas seguras: %1$d, incertas: %2$d, ilegíveis: %3$d";
 "ruler.hideAll" = "Só manuscrito";
-"ruler.hint" = "Deslize um dedo ao longo de uma linha: atrás surge a letra de imprensa. Prima longamente para a alterar.";
+"ruler.hint" = "Toque numa linha ou deslize o dedo sobre ela: letra de imprensa. Prima longamente: alterar.";
 "ruler.illegible" = "ilegíveis: %d";
 "ruler.revealAll" = "Revelar tudo";
 "ruler.sure" = "seguras: %d";

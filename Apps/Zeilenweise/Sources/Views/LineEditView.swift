@@ -38,7 +38,7 @@ struct LineEditView: View {
                     }
                     if canReset {
                         Button(T("line.reset")) { reset() }
-                            .font(Typo.medium(17)).foregroundStyle(Ink.accent).frame(minHeight: 44)
+                            .font(Typo.medium(17)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
                     }
                 }
                 .padding(.horizontal, StyleMetrics.margin)

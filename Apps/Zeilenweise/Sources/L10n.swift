@@ -89,7 +89,8 @@ enum CoreWording {
         // Spricht die App eine andere Sprache als das iPhone, kommen alle Kern-Texte aus deren Übersetzung.
         var out = AppLang.chosen == AppLang.system ? [:] : bundled(language)
         if language == "de" { out.merge(formal) { _, own in own } }
-        for key in ["settings.delete.message", "settings.freeLeft", "plan.pack", "paywall.restore", "paywall.terms", "paywall.calm.free"] {
+        for key in ["settings.delete.message", "settings.freeLeft", "settings.freeLeft.card", "settings.getPremium.card",
+                    "capture.freeLeft", "plan.pack", "paywall.restore", "paywall.terms", "paywall.calm.free"] {
             out[key] = T("core.\(key)")
         }
         return out

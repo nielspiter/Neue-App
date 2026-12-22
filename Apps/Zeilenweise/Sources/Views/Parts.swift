@@ -84,12 +84,13 @@ struct LegibilityRuler: View {
 
 /// Legende unter dem Band, eine Zeile in der Zweitschrift.
 struct RulerLegend: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let lines: [ReadLine]
     var body: some View {
         Text(LegibilityRuler.legend(lines))
             .font(Typo.small)
             .foregroundStyle(Ink.muted)
-            .lineLimit(1)
+            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
             .minimumScaleFactor(0.7)
             .accessibilityHidden(true)
     }
@@ -180,7 +181,7 @@ struct IndexTabs: View {
     @Binding var selection: String
 
     var body: some View {
-        FlowTabs(spacing: 4) {
+        FlowTabs(spacing: 8) {
             ForEach(titles, id: \.self) { title in
                 let selected = title == selection
                 Button {
@@ -189,11 +190,10 @@ struct IndexTabs: View {
                     Text(title)
                         .font(Typo.bold(16))
                         .lineLimit(1)
-                        .foregroundStyle(selected ? Ink.text : Ink.muted)
+                        .foregroundStyle(selected ? Ink.accentText : Ink.text)
                         .padding(.horizontal, 12)
                         .frame(minHeight: 44)
                         .background(selected ? Ink.tint : Ink.hair, in: Capsule())
-                        .overlay(Capsule().stroke(selected ? Ink.accent : Color.clear, lineWidth: 1.5))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])

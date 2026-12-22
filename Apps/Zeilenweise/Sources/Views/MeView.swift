@@ -65,7 +65,9 @@ struct MeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsMore) {
                 CoreSettingsView(onDeleteAllData: deleteAll) { EmptyView() }
-                    .defaultScrollAnchor(ScreenshotSupport.opensSettings ? .bottom : .top)
+                    // Die Menüleiste liegt über geöffneten Unterseiten: Platz lassen, damit auch die letzte Zeile erreichbar ist.
+                    .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 60).allowsHitTesting(false) }
+                    .task { if ScreenshotSupport.opensSettings { await ScreenshotSupport.scrollDown() } }
             }
         }
     }
@@ -91,8 +93,8 @@ struct MeView: View {
         Menu(content: options) {
             row { Text(label).font(Typo.body).foregroundStyle(Ink.text) } trailing: {
                 HStack(spacing: 6) {
-                    Text(value).font(Typo.body).foregroundStyle(Ink.accent)
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Ink.accent)
+                    Text(value).font(Typo.body).foregroundStyle(Ink.accentText)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Ink.accentText)
                 }
             }
         }
@@ -160,7 +162,7 @@ struct MeView: View {
             Text(T("me.data.text")).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
             if core.hasAIConsent {
                 Button(T("me.data.withdraw")) { core.withdrawAIConsent() }
-                    .font(Typo.medium(17)).foregroundStyle(Ink.accent).frame(minHeight: 44)
+                    .font(Typo.medium(17)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
             } else {
                 note(T("me.data.noConsent")).padding(.top, 6)
             }

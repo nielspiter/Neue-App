@@ -7,14 +7,15 @@ import PhotoCore
 struct HomeView: View {
     @Query(sort: \SavedDocument.lastOpened, order: .reverse) private var documents: [SavedDocument]
     let onScan: () -> Void
-    @State private var path = NavigationPath()
+    @State private var opened: SavedDocument?
+    @State private var showsDemo = false
     @State private var strips: (key: String, cache: PageStrips)?
 
     var body: some View {
-        NavigationStack(path: $path) {
+        Group {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("ManuLinea").font(Typo.bold(17, .headline)).foregroundStyle(Ink.accent).padding(.bottom, 14)
+                    Text("ManuLinea").font(Typo.bold(17, .headline)).foregroundStyle(Ink.accentText).padding(.bottom, 14)
                         .accessibilityAddTraits(.isHeader)
                     if let last = documents.first, let page = last.page {
                         lastRead(last, page)
@@ -28,12 +29,11 @@ struct HomeView: View {
                 .padding(.bottom, StyleMetrics.endPadding)
             }
             .deskBackground()
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: SavedDocument.self) { DocumentScreen(document: $0) }
-            .navigationDestination(for: String.self) { _ in DemoReadingScreen() }
+            .fullScreenCover(item: $opened) { DocumentScreen(document: $0) }
+            .fullScreenCover(isPresented: $showsDemo) { DemoReadingScreen() }
             .task(id: documents.count) {
-                guard ScreenshotSupport.opensPage, path.isEmpty, let last = documents.first else { return }
-                path.append(last)
+                guard ScreenshotSupport.opensPage, opened == nil, let last = documents.first else { return }
+                opened = last
             }
         }
     }
@@ -50,7 +50,7 @@ struct HomeView: View {
             if let line {
                 LargeLine(strips: strips?.key == key(document, line) ? strips?.cache : nil, line: line).padding(.top, 20)
                 MarkedLineText(text: page.modern(line), line: line, words: page.openWords(line), font: Typo.reading).padding(.top, 10)
-                NavigationLink(value: document) {
+                Button { opened = document } label: {
                     Text(Self.continueTitle(line, pages: page.reading.pageCount)).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(BlockButtonStyle(filled: true))
@@ -85,7 +85,7 @@ struct HomeView: View {
             SampleLine().padding(.top, 28)
             Button(action: onScan) { Text(T("home.empty.scan")).frame(maxWidth: .infinity) }
                 .buttonStyle(BlockButtonStyle(filled: true)).padding(.top, 28)
-            NavigationLink(value: "demo") { Text(T("home.empty.demo")).frame(maxWidth: .infinity) }
+            Button { showsDemo = true } label: { Text(T("home.empty.demo")).frame(maxWidth: .infinity) }
                 .buttonStyle(BlockButtonStyle()).padding(.top, 12)
         }
     }
@@ -97,7 +97,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 RuleLabel(text: T("home.recent")).padding(.bottom, 2)
                 ForEach(others) { document in
-                    NavigationLink(value: document) { DocumentRow(document: document) }.buttonStyle(.plain)
+                    Button { opened = document } label: { DocumentRow(document: document) }.buttonStyle(.plain)
                 }
             }
             .padding(.top, 28)
@@ -235,6 +235,10 @@ struct DocumentScreen: View {
     @State private var confirmDelete = false
 
     var body: some View {
+        NavigationStack { content }
+    }
+
+    private var content: some View {
         Group {
             if let reading = document.reading {
                 ReadingView(reading: reading, images: document.images, isDemo: false, document: document, target: document.targetLanguage)
@@ -243,6 +247,7 @@ struct DocumentScreen: View {
             }
         }
         .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button(T("doc.person"), systemImage: "person.crop.rectangle") { newPerson = document.person; renaming = true }
@@ -261,9 +266,14 @@ struct DocumentScreen: View {
         }
         .confirmationDialog(T("doc.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("doc.delete"), role: .destructive) {
-                context.delete(document)
-                try? context.save()
+                let page = document, store = context
                 dismiss()
+                // Erst löschen, wenn die Ansicht zu ist: Sie liest bis dahin noch aus der Seite.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(700))
+                    store.delete(page)
+                    try? store.save()
+                }
             }
         }
     }
@@ -271,9 +281,16 @@ struct DocumentScreen: View {
 
 /// Das Beispiel „Feldpost an die Mutter“ zum Ansehen ohne Foto.
 struct DemoReadingScreen: View {
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
-        if let reading = ScreenshotSupport.demoReading() {
-            ReadingView(reading: reading, images: [], isDemo: true, target: ScreenshotSupport.demoLanguage)
+        NavigationStack {
+            Group {
+                if let reading = ScreenshotSupport.demoReading() {
+                    ReadingView(reading: reading, images: [], isDemo: true, target: ScreenshotSupport.demoLanguage)
+                }
+            }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
         }
     }
 }

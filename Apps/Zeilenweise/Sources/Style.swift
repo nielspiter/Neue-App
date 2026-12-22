@@ -24,6 +24,8 @@ enum Ink {
     static let hair = dynamic(0xF1F4F7, 0x23262D)
     /// UV-Orchidee: Handlung, Auswahl, Markierung (Weiß darauf 6,4:1; dunkel #B444AF: Weiß darauf 4,8:1, auf Grund 4,0:1).
     static let accent = dynamic(0xA0219B, 0xB444AF)
+    /// Akzentfarbe als Schrift (im Dunkeln heller, damit kleiner Text gut lesbar bleibt: 7,9:1).
+    static let accentText = dynamic(0xA0219B, 0xE08BDC)
     /// Helle Tönung der Akzentfarbe (Flächen hinter Auswahl und zweiten Knöpfen).
     static let tint = dynamic(0xFBEFFA, 0x2A1A2A)
     /// Unsicher gelesen (Bernstein nur als Status-Akzent; immer zusammen mit Punktmuster oder „?“, nie nur Farbe).

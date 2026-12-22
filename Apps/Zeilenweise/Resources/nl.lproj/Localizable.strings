@@ -19,12 +19,15 @@
 "common.close" = "Sluiten";
 "common.save" = "Bewaren";
 "consent.note" = "Vertaalt u later opnieuw, dan gaat alleen de al gelezen tekst naar dezelfde dienst, geen foto.";
+"core.capture.freeLeft" = "Nog %d gratis pagina's";
 "core.paywall.calm.free" = "Zonder abonnement: in totaal %d gratis pagina's.";
 "core.paywall.restore" = "Herstellen";
 "core.paywall.terms" = "Voorwaarden";
 "core.plan.pack" = "%d pagina's";
 "core.settings.delete.message" = "Verwijderd worden alle pagina's in de map met foto's, lezingen en wijzigingen, tijdelijk bewaarde resultaten, badges, uw antwoorden en uw toestemming voor het lezen. Abonnement, gekochte pagina's en de teller van gelezen pagina's blijven.";
 "core.settings.freeLeft" = "Gratis pagina's over";
+"core.settings.freeLeft.card" = "van %d gratis pagina's over";
+"core.settings.getPremium.card" = "Meer pagina's lezen";
 "demo.baptism.role" = "Zoon van de boer Peter Hansen en Anna Maria Petersen";
 "demo.baptism.term" = "Boer die een hoeve met een volle Hufe land bewerkte; omvang en rechtspositie verschilden per streek.";
 "demo.baptism.title" = "Doopinschrijving 1843";
@@ -149,7 +152,7 @@
 "result.none.title" = "Geen handschrift gevonden";
 "ruler.a11y" = "Leesbaarheid: zekere regels: %1$d, onzeker: %2$d, onleesbaar: %3$d";
 "ruler.hideAll" = "Alleen handschrift";
-"ruler.hint" = "Veeg met een vinger langs een regel: erachter verschijnen drukletters. Houd ingedrukt om te wijzigen.";
+"ruler.hint" = "Tik op een regel of veeg erlangs: drukletters. Ingedrukt houden: wijzigen.";
 "ruler.illegible" = "%d onleesbaar";
 "ruler.revealAll" = "Alles tonen";
 "ruler.sure" = "%d zeker";

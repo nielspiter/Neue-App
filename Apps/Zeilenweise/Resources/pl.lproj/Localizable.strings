@@ -19,12 +19,15 @@
 "common.close" = "Zamknij";
 "common.save" = "Zapisz";
 "consent.note" = "Przy ponownym tłumaczeniu do tej samej usługi trafia tylko odczytany już tekst, bez zdjęcia.";
+"core.capture.freeLeft" = "Bezpłatne strony: %d";
 "core.paywall.calm.free" = "Bez subskrypcji: bezpłatne strony łącznie: %d.";
 "core.paywall.restore" = "Przywróć";
 "core.paywall.terms" = "Warunki";
 "core.plan.pack" = "Liczba stron: %d";
 "core.settings.delete.message" = "Usunięte zostaną wszystkie strony teczki ze zdjęciami, odczytami i zmianami, wyniki tymczasowe, odznaki, odpowiedzi oraz zgoda na odczyt. Subskrypcja, kupione strony i licznik odczytanych stron pozostaną.";
 "core.settings.freeLeft" = "Pozostałe bezpłatne strony";
+"core.settings.freeLeft.card" = "z %d bezpłatnych stron pozostało";
+"core.settings.getPremium.card" = "Czytaj więcej stron";
 "demo.baptism.role" = "Syn gospodarza Petera Hansena i Anny Marii Petersen";
 "demo.baptism.term" = "Chłop gospodarujący na pełnym łanie ziemi; wielkość gospodarstwa i status prawny różniły się w zależności od regionu.";
 "demo.baptism.title" = "Akt chrztu 1843";
@@ -149,7 +152,7 @@
 "result.none.title" = "Nie rozpoznano pisma ręcznego";
 "ruler.a11y" = "Czytelność: pewne wiersze %1$d, niepewne %2$d, nieczytelne %3$d";
 "ruler.hideAll" = "Tylko pismo";
-"ruler.hint" = "Przesuń palcem wzdłuż wiersza: za nim pojawi się druk. Przytrzymaj, aby zmienić wiersz.";
+"ruler.hint" = "Stuknij wiersz lub przesuń po nim palcem: druk. Przytrzymaj: zmień.";
 "ruler.illegible" = "nieczytelne: %d";
 "ruler.revealAll" = "Odkryj wszystko";
 "ruler.sure" = "pewne: %d";

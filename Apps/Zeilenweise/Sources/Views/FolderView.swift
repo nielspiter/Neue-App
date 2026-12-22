@@ -7,6 +7,7 @@ struct FolderView: View {
     @Query(sort: \SavedDocument.createdAt, order: .reverse) private var documents: [SavedDocument]
     let onScan: () -> Void
     @State private var person = ""
+    @State private var opened: SavedDocument?
     @State private var copied = false
 
     var body: some View {
@@ -19,7 +20,7 @@ struct FolderView: View {
                         empty
                     } else {
                         let selected = people.contains(person) ? person : people[0]
-                        VStack(alignment: .leading, spacing: 0) {
+                        VStack(alignment: .leading, spacing: 14) {
                             IndexTabs(titles: people, selection: Binding(get: { selected }, set: { person = $0 }))
                             card(selected)
                         }
@@ -32,7 +33,7 @@ struct FolderView: View {
             }
             .deskBackground()
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: SavedDocument.self) { DocumentScreen(document: $0) }
+            .fullScreenCover(item: $opened) { DocumentScreen(document: $0) }
         }
     }
 
@@ -65,7 +66,7 @@ struct FolderView: View {
                         copied = true
                     } label: {
                         Label(copied ? T("action.copied") : T("folder.copyList"), systemImage: "doc.on.doc")
-                            .font(Typo.bold(16)).foregroundStyle(Ink.accent).frame(minHeight: 44)
+                            .font(Typo.bold(16)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
                     }
                     .buttonStyle(.plain)
                 }
@@ -90,7 +91,7 @@ struct FolderView: View {
         return VStack(alignment: .leading, spacing: 0) {
             RuleLabel(text: T("folder.pages", own.count)).padding(.bottom, 4)
             ForEach(own) { document in
-                NavigationLink(value: document) { DocumentRow(document: document) }.buttonStyle(.plain)
+                Button { opened = document } label: { DocumentRow(document: document) }.buttonStyle(.plain)
             }
         }
         .padding(.top, 6)
@@ -171,7 +172,7 @@ struct DictionaryView: View {
             FlowTabs(spacing: 8) {
                 ForEach(found.keys.sorted(), id: \.self) { term in
                     Button { query = term } label: {
-                        Text(term).font(Typo.medium(16)).foregroundStyle(Ink.accent)
+                        Text(term).font(Typo.medium(16)).foregroundStyle(Ink.accentText)
                             .padding(.horizontal, 14).frame(minHeight: 44)
                             .background(Ink.tint, in: Capsule())
                     }
@@ -213,7 +214,7 @@ struct DictionaryView: View {
             }
             if !pages.isEmpty {
                 Label(T("dict.foundIn", pages.joined(separator: " · ")), systemImage: "doc.text")
-                    .font(Typo.small).foregroundStyle(Ink.accent)
+                    .font(Typo.small).foregroundStyle(Ink.accentText)
             }
         }
         .padding(.vertical, 12)

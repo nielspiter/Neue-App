@@ -19,12 +19,15 @@
 "common.close" = "Close";
 "common.save" = "Save";
 "consent.note" = "If you translate again later, only the text already read goes to the same service, no photo.";
+"core.capture.freeLeft" = "%d free pages left";
 "core.paywall.calm.free" = "Without a subscription: %d pages free in total.";
 "core.paywall.restore" = "Restore";
 "core.paywall.terms" = "Terms";
 "core.plan.pack" = "%d pages";
 "core.settings.delete.message" = "This deletes all pages in the folder with their photos, readings and changes, cached results, badges, your answers and your consent to reading. Your subscription, purchased pages and the count of pages read remain.";
 "core.settings.freeLeft" = "Free pages left";
+"core.settings.freeLeft.card" = "of %d free pages left";
+"core.settings.getPremium.card" = "Read more pages";
 "demo.baptism.role" = "Son of the farmer Peter Hansen and Anna Maria Petersen";
 "demo.baptism.term" = "Farmer who held and worked a farm with a full hide (Hufe) of land; size and legal status varied by region.";
 "demo.baptism.title" = "Baptism entry 1843";
@@ -149,7 +152,7 @@
 "result.none.title" = "No handwriting found";
 "ruler.a11y" = "Legibility: lines read with confidence: %1$d, uncertain: %2$d, illegible: %3$d";
 "ruler.hideAll" = "Handwriting only";
-"ruler.hint" = "Slide a finger along a line: print appears behind it. Press and hold to edit the line.";
+"ruler.hint" = "Tap a line or slide a finger along it to see print. Press and hold to edit.";
 "ruler.illegible" = "%d illegible";
 "ruler.revealAll" = "Reveal all";
 "ruler.sure" = "%d sure";

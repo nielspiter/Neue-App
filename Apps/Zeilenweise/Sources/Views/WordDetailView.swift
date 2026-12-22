@@ -83,7 +83,7 @@ struct WordDetailView: View {
                             .font(Typo.small).foregroundStyle(Ink.muted).lineLimit(1).minimumScaleFactor(0.75)
                     }
                     Spacer(minLength: 8)
-                    Image(systemName: "checkmark").font(.system(size: 20, weight: .semibold)).foregroundStyle(Ink.accent)
+                    Image(systemName: "checkmark").font(.system(size: 20, weight: .semibold)).foregroundStyle(Ink.accentText)
                         .opacity(selected ? 1 : 0)
                 }
                 .frame(minHeight: 72)
@@ -106,7 +106,7 @@ struct WordDetailView: View {
                 .submitLabel(.done)
                 .onSubmit(takeOwn)
             if !ownReading.trimmingCharacters(in: .whitespaces).isEmpty {
-                Button(T("word.take"), action: takeOwn).font(Typo.bold(17)).foregroundStyle(Ink.accent).frame(minHeight: 44)
+                Button(T("word.take"), action: takeOwn).font(Typo.bold(17)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
             }
         }
         .padding(.horizontal, 16)

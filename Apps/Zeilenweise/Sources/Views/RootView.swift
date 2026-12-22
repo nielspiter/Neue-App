@@ -155,6 +155,22 @@ enum ScreenshotSupport {
     static var scrollsToEnd: Bool { UserDefaults.standard.bool(forKey: "shotEnd") }
     /// `-shotSettings YES`: „Abo, Rechtliches, Daten löschen“ öffnen, ganz unten.
     static var opensSettings: Bool { UserDefaults.standard.bool(forKey: "shotSettings") }
+    /// Die größte sichtbare Liste ganz nach unten rollen.
+    static func scrollDown() async {
+        try? await Task.sleep(for: .milliseconds(1200))
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        func lists(_ view: UIView) -> [UIScrollView] {
+            view.subviews.flatMap { lists($0) } + [view as? UIScrollView].compactMap { $0 }
+        }
+        guard let list = windows.flatMap({ lists($0) }).filter({ $0 is UICollectionView && $0.window != nil && !$0.isHidden })
+            .max(by: { $0.contentSize.height < $1.contentSize.height }) else { return }
+        // Zweimal: Beim ersten Mal kennt die Liste die Höhe der unteren Zeilen noch nicht.
+        for _ in 0..<2 {
+            list.setContentOffset(CGPoint(x: 0, y: max(0, list.contentSize.height - list.bounds.height + list.adjustedContentInset.bottom)), animated: false)
+            try? await Task.sleep(for: .milliseconds(300))
+        }
+    }
+
     /// Beim Fotografieren keine Bewegung abwarten.
     static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
 
