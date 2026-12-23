@@ -1,10 +1,16 @@
-import Foundation
+import UIKit
 
 /// Beispielinhalt für den leeren Zustand und für Bildschirmfotos:
 /// Muzio Clementi, Sonatine op. 36 Nr. 1, 1. Satz (C-Dur, 4/4, Allegro ♩ = 120, 38 Takte, gemeinfrei).
 /// Abschnitte und Hinweise sind von Hand geschrieben (keine KI-Auswertung) und als „Beispiel“ gekennzeichnet.
 enum DemoContent {
     static let insertedKey = "demo.exampleInserted"
+
+    /// Notenblatt zum Beispiel (selbst gesetzt, siehe Resources/DemoPhotos/LIZENZEN.md).
+    static var photo: UIImage? { Bundle.main.url(forResource: "demo-scan", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) } }
+
+    /// Wo die ersten beiden Abschnitte auf dem Beispielblatt stehen.
+    private static let areas = [PhotoArea(pageIndex: 0, top: 0.13, bottom: 0.52), PhotoArea(pageIndex: 0, top: 0.575, bottom: 0.965)]
 
     private struct Part {
         let from: Int, to: Int, label: String, difficulty: Int, start: Int, tip: String
@@ -28,9 +34,9 @@ enum DemoContent {
                 SectionState(currentBpm: 68)
             ]
             : parts.map { SectionState(currentBpm: $0.start) }
-        let sections = zip(parts, states).map { part, state in
-            PieceSection(fromBar: part.from, toBar: part.to, label: part.label, difficulty: part.difficulty,
-                         startBpm: part.start, tip: part.tip, state: state)
+        let sections = zip(parts, states).enumerated().map { index, pair in
+            PieceSection(fromBar: pair.0.from, toBar: pair.0.to, label: pair.0.label, difficulty: pair.0.difficulty,
+                         startBpm: pair.0.start, tip: pair.0.tip, state: pair.1, area: areas.indices.contains(index) ? areas[index] : nil)
         }
         return Piece(
             title: T("demo.title"), composer: "Muzio Clementi", instrument: T("demo.instrument"), key: T("demo.key"),
@@ -47,6 +53,27 @@ enum DemoContent {
             createdAt: day(practiced ? -9 : 0, now, calendar),
             isExample: true
         )
+    }
+
+    /// Nur für Bildschirmfotos: ein zweites Stück ohne Foto, damit die Liste zeigt, wie sie im Alltag aussieht.
+    static func second(now: Date) -> Piece {
+        var piece = Piece.manual(title: T("demo.title2"), composer: "Johann Sebastian Bach", bars: 32, timeSignature: "3/4", target: 112, now: now)
+        piece.sections[0].state = SectionState(status: .clean, currentBpm: 112, cleanPasses: 9)
+        piece.sections[1].state = SectionState(status: .shaky, currentBpm: 92, cleanPasses: 4)
+        return piece
+    }
+
+    /// Nur für Bildschirmfotos: zwei erzeugte Aufnahmen, damit der Vergleich etwas zu zeigen hat.
+    static func takes(for piece: Piece, in folder: URL, now: Date, calendar: Calendar = .current) -> [Take] {
+        guard piece.sections.count > 1 else { return [] }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let plan: [(day: Int, bpm: Int, seconds: Double)] = [(-1, 76, 14), (-4, 68, 16)]
+        return plan.compactMap { entry in
+            let name = "demo\(entry.bpm).wav"
+            guard (try? DemoSound.wav(seconds: entry.seconds, bpm: entry.bpm).write(to: folder.appendingPathComponent(name))) != nil else { return nil }
+            return Take(date: moment(entry.day, hour: 18, now, calendar), pieceID: piece.id, sectionID: piece.sections[1].id, bpm: entry.bpm,
+                        fileName: name, seconds: entry.seconds)
+        }
     }
 
     /// Eine Woche Tagebuch zum Beispielstück, dazu eine Notiz vom Lehrer.
@@ -78,5 +105,41 @@ enum DemoContent {
 
     private static func moment(_ offset: Int, hour: Int, _ now: Date, _ calendar: Calendar) -> Date {
         calendar.date(byAdding: .hour, value: hour, to: day(offset, now, calendar)) ?? now
+    }
+}
+
+/// Kurzer Klang als WAV-Datei (8 kHz, 16 Bit, ein Kanal), Ton für Ton im Takt.
+enum DemoSound {
+    static func wav(seconds: Double, bpm: Int, rate: Int = 8000) -> Data {
+        let frames = Int(seconds * Double(rate))
+        let beat = 60.0 / Double(max(bpm, 1))
+        let scale = [261.6, 293.7, 329.6, 349.2, 392.0, 440.0, 493.9, 523.3]
+        var pcm = Data(capacity: frames * 2)
+        for frame in 0..<frames {
+            let time = Double(frame) / Double(rate)
+            let step = Int(time / beat)
+            let within = time - Double(step) * beat
+            let loud = 0.35 + 0.5 * Double((step * 5) % 7) / 7
+            let value = sin(2 * Double.pi * scale[step % scale.count] * time) * exp(-within * 3) * loud
+            append(Int16(value * 30_000), to: &pcm)
+        }
+        var out = Data("RIFF".utf8)
+        append(UInt32(36 + pcm.count), to: &out)
+        out.append(Data("WAVEfmt ".utf8))
+        append(UInt32(16), to: &out)
+        append(UInt16(1), to: &out)
+        append(UInt16(1), to: &out)
+        append(UInt32(rate), to: &out)
+        append(UInt32(rate * 2), to: &out)
+        append(UInt16(2), to: &out)
+        append(UInt16(16), to: &out)
+        out.append(Data("data".utf8))
+        append(UInt32(pcm.count), to: &out)
+        out.append(pcm)
+        return out
+    }
+
+    private static func append<Number: FixedWidthInteger>(_ value: Number, to data: inout Data) {
+        withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) }
     }
 }

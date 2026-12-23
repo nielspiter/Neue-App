@@ -1,352 +1,210 @@
 import SwiftUI
 import PhotoCore
 
-/// Ergebnis der Foto-Auswertung: erkannte Angaben und vorgeschlagene Abschnitte, dann „Übeplan übernehmen“.
+/// Ergebnis der Foto-Auswertung: das eigene Blatt mit Klammern je Abschnitt, eine Zeile Angaben, der Vorschlag für die
+/// Einteilung. „Ändern“ öffnet den Editor auf dem iPhone, ohne zweite Auswertung.
 struct SheetResultView: View {
     @Environment(PieceStore.self) private var store
     @Environment(CoreServices.self) private var core
     let scan: ScanResult<SheetMusicAnalysis>
-    let onAdopted: (Piece) -> Void
+    let onAdopted: () -> Void
 
-    @State private var showCorrection = false
+    @State private var piece: Piece
+    @State private var editing = false
     @State private var showPaywall = false
     @State private var confirmReplace = false
 
+    init(scan: ScanResult<SheetMusicAnalysis>, onAdopted: @escaping () -> Void) {
+        self.scan = scan
+        self.onAdopted = onAdopted
+        _piece = State(initialValue: Piece.from(scan.output, now: CoreClock.now))
+    }
+
     private var analysis: SheetMusicAnalysis { scan.output }
-    private var preview: Piece { Piece.from(analysis, now: CoreClock.now) }
-    /// Ohne Abo ist ein eigenes Stück frei; ein weiteres ersetzt es oder braucht Plus.
-    private var limitReached: Bool { !core.purchases.hasAccess && store.ownPieces.count >= AppRecipe.freePieces }
+    private var limitReached: Bool { PieceLimit.isReached(own: store.ownPieces.count, plus: core.purchases.hasAccess) }
 
     var body: some View {
-        let piece = preview
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetHead(action: T("result.edit"), onClose: { scan.close() }) { editing = true }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    sheet(piece)
-                    HStack(alignment: .firstTextBaseline) {
-                        PultLabel(T("result.label"))
-                        if scan.isDemo { DemoPill() }
-                    }
-                    .padding(.top, 16)
-                    PultTitle(piece.displayTitle)
-                        .padding(.top, 4)
-                    if !analysis.composer.isEmpty {
-                        Text(analysis.composer)
-                            .font(Stil.text(.body))
-                            .foregroundStyle(Stil.muted)
-                    }
-
-                    FactChips(values: chipValues)
-                        .padding(.top, 12)
-
-                    proposal(piece)
-                        .padding(.top, 12)
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        ConfidenceBadge(Confidence(analysis.confidence), reason: analysis.note.isEmpty ? nil : analysis.note, style: .dots)
-                        if !analysis.missingPhoto.isEmpty {
-                            Text(analysis.missingPhoto)
-                                .font(Stil.text(.subheadline))
-                                .foregroundStyle(Stil.accent)
-                        }
-                        SourceNote(.estimated)
-                    }
-                    .padding(.top, 14)
-
-                    if let answer = scan.question.flatMap({ _ in analysis.answer.isEmpty ? nil : analysis.answer }) {
-                        Text(answer)
-                            .font(Stil.text(.body))
-                            .foregroundStyle(Stil.ink)
-                            .padding(.top, 14)
-                    }
-
-                    actions(piece)
-                        .padding(.top, Stil.gap)
-
-                    DeskEdge().padding(.top, Stil.gap)
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        PultLabel(T("result.sections"))
-                        StaffStrip(sections: piece.sections, height: 40)
-                        ForEach(piece.sections) { section in
-                            sectionRow(section, ladder: piece.ladder(for: section))
-                        }
-                    }
-                    .padding(.top, 16)
-
-                    if !piece.hardSpots.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            PultLabel(T("result.spots"))
-                            ForEach(piece.hardSpots) { spot in HardSpotRow(spot: spot) }
-                        }
-                        .padding(.top, Stil.gap)
-                    }
-
-                    if !analysis.firstStep.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            PultLabel(T("result.first"))
-                            Text(analysis.firstStep)
-                                .font(Stil.title(.title3))
-                                .foregroundStyle(Stil.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(.top, Stil.gap)
-                    }
-
-                    facts
-                        .padding(.top, Stil.gap)
-                    links
-                        .padding(.top, 16)
+                    SheetWindow(images: scan.images, sections: piece.sections)
+                    summary.padding(.top, 20).pultMargins()
+                    sections.padding(.top, 24).pultMargins()
+                    details.padding(.top, 6).pultMargins()
                 }
-                .pultMargins()
-                .padding(.vertical, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 28)
             }
-            .pultBackground()
-            .navigationTitle(T("result.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { scan.close() }
-                }
-            }
+            actions
         }
-        .sheet(isPresented: $showCorrection) {
-            CorrectionSheet(fields: [
-                CorrectionField(label: T("result.title.field"), value: analysis.title),
-                CorrectionField(label: T("result.composer"), value: analysis.composer),
-                CorrectionField(label: T("result.bars"), value: analysis.totalBars > 0 ? "\(analysis.totalBars)" : ""),
-                CorrectionField(label: T("result.tempo"), value: analysis.tempoBpm > 0 ? "\(analysis.tempoBpm)" : "")
-            ]) { changes in
-                scan.reanalyze(changes)
-            }
+        .pultBackground()
+        .fullScreenCover(isPresented: $editing) {
+            PieceEditor(piece: piece, isNew: false) { piece = $0 }
         }
-        .fullScreenCover(isPresented: $showPaywall) {
-            PaywallView(content: core.paywall) { showPaywall = false }
-        }
+        .fullScreenCover(isPresented: $showPaywall) { Bezahlseite { showPaywall = false } }
         .confirmationDialog(T("result.replace.title"), isPresented: $confirmReplace, titleVisibility: .visible) {
-            Button(T("result.replace.confirm"), role: .destructive) {
-                if let old = store.ownPieces.first {
-                    var adopted = piece
-                    store.attachPhotos(scan.images, to: &adopted)
-                    store.replace(old.id, with: adopted)
-                    onAdopted(adopted)
-                }
-            }
+            Button(T("result.replace.confirm"), role: .destructive) { adopt(replacing: store.ownPieces.first) }
         } message: {
             Text(T("result.replace.message", store.ownPieces.first?.displayTitle ?? ""))
         }
     }
 
-    /// Oben das eigene Notenfoto mit den Abschnitten als Rahmen (Platz 1); ohne Lage nur die kleinen Fotos.
-    @ViewBuilder
-    private func sheet(_ piece: Piece) -> some View {
-        if SheetMarks.canMark(piece.sections), !scan.images.isEmpty {
-            if scan.images.count == 1 {
-                SheetMarks(image: scan.images[0], pageIndex: 0, sections: piece.sections)
-            } else {
-                TabView {
-                    ForEach(Array(scan.images.enumerated()), id: \.offset) { index, image in
-                        SheetMarks(image: image, pageIndex: index, sections: piece.sections)
-                            .padding(.bottom, 28)
-                    }
-                }
-                .tabViewStyle(.page(indexDisplayMode: .always))
-                .indexViewStyle(.page(backgroundDisplayMode: .always))
-                .frame(height: 460)
-            }
-        } else {
-            photoStrip
-        }
-    }
+    // MARK: Kopf
 
-    private var photoStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(Array(scan.images.enumerated()), id: \.offset) { _, image in
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 84, height: 112)
-                        .clipped()
-                        .overlay(Rectangle().stroke(Stil.hairline, lineWidth: 1))
-                        .accessibilityLabel(T("a11y.photo"))
-                }
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            PultTitle(piece.displayTitle)
+            if !piece.composer.isEmpty { Text(piece.composer).font(Stil.text(.body)).foregroundStyle(Stil.muted) }
+            Text(facts).font(Stil.text(.subheadline)).foregroundStyle(Stil.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+                .accessibilityIdentifier("facts")
+            if scan.isDemo { hint(T("result.demo")) }
+            if Confidence(analysis.confidence) != .high { hint(analysis.note.isEmpty ? T("result.unsure") : analysis.note) }
+            if !analysis.missingPhoto.isEmpty { hint(analysis.missingPhoto) }
+            if !analysis.answer.isEmpty {
+                Text(analysis.answer).font(Stil.text(.body)).foregroundStyle(Stil.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
             }
         }
     }
 
-    /// Kästchen unter dem Titel: Tonart, Takt, Tempo, Taktzahl.
-    private var chipValues: [String] {
-        var values: [String] = []
-        if !analysis.key.isEmpty { values.append(analysis.key) }
-        if !analysis.timeSignature.isEmpty { values.append(analysis.timeSignature) }
-        if analysis.tempoBpm > 0 || !analysis.tempoMarking.isEmpty { values.append(tempoText) }
-        if analysis.totalBars > 0 { values.append(T("result.chip.bars", analysis.totalBars)) }
-        return values
+    /// „C-Dur · 4/4 · Allegro 120 · 38 Takte“.
+    private var facts: String {
+        var parts = [piece.key, piece.timeSignature].filter { !$0.isEmpty }
+        let marking = piece.tempoMarking.trimmingCharacters(in: .whitespacesAndNewlines)
+        let number = piece.printedBpm > 0 && !marking.contains("\(piece.printedBpm)") ? "\(piece.printedBpm)" : ""
+        let tempo = [marking, number].filter { !$0.isEmpty }.joined(separator: " ")
+        if !tempo.isEmpty { parts.append(tempo) }
+        if piece.totalBars > 0 { parts.append(T("piece.bars", piece.totalBars)) }
+        return parts.joined(separator: " · ")
     }
 
-    /// „Wir schlagen 5 Abschnitte vor. Gestrichelt: schwere Stelle, dort startest du langsamer, bei 56.“
-    private func proposal(_ piece: Piece) -> some View {
-        let hard = piece.sections.filter { $0.difficulty >= SheetMarks.hardLevel }
-        var text = Text(T("result.proposal.lead")) + Text(T("result.proposal.count", piece.sections.count)).foregroundColor(Stil.accent)
-            + Text(T("result.proposal.tail"))
-        if let slowest = hard.map(\.startBpm).min() {
-            text = text + Text(" ") + Text(SheetMarks.canMark(piece.sections) ? T("result.proposal.hard", slowest) : T("result.proposal.hard.list", slowest))
-        }
-        return text
-            .font(Stil.text(.body))
-            .foregroundStyle(Stil.muted)
+    private func hint(_ text: String) -> some View {
+        Text(text).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var facts: some View {
-        VStack(spacing: 0) {
-            if !analysis.instrument.isEmpty { FactLine(label: T("result.instrument"), value: analysis.instrument) }
-            if !analysis.key.isEmpty { FactLine(label: T("result.key"), value: analysis.key) }
-            if !analysis.timeSignature.isEmpty { FactLine(label: T("result.time"), value: analysis.timeSignature) }
-            FactLine(label: T("result.tempo"), value: tempoText)
-            if analysis.totalBars > 0 { FactLine(label: T("result.bars"), value: "\(analysis.totalBars)") }
-            FactLine(label: T("result.level"), value: Level.title(analysis.level))
-        }
-    }
+    // MARK: Abschnitte
 
-    private var tempoText: String {
-        let marking = analysis.tempoMarking.trimmingCharacters(in: .whitespacesAndNewlines)
-        if analysis.tempoBpm > 0 && !marking.contains("\(analysis.tempoBpm)") {
-            return marking.isEmpty ? "♩ = \(analysis.tempoBpm)" : "\(marking) · ♩ = \(analysis.tempoBpm)"
-        }
-        return marking.isEmpty ? T("result.tempo.none") : marking
-    }
-
-    private func sectionRow(_ section: PieceSection, ladder: TempoLadder) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(section.title)
-                    .font(Stil.text(.body, weight: .semibold))
-                    .foregroundStyle(Stil.ink)
-                Spacer()
-                DifficultyMarks(value: section.difficulty)
+    private var sections: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PultTitle(T("result.sections", piece.sections.count), style: .title2)
+            Text(T("result.sections.hint")).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+                .padding(.bottom, 8)
+            ForEach(piece.sections) { section in
+                PultRow(minHeight: 52) {
+                    Text(section.title).font(Stil.text(.body)).foregroundStyle(section.difficulty >= SheetMarks.hardLevel ? Stil.accent : Stil.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                } value: {
+                    Text(verbatim: "\(section.startBpm)").font(Stil.figure(.title3, weight: .regular)).foregroundStyle(Stil.ink)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(section.title + ", " + T("a11y.bpm", section.startBpm))
+                Hairline()
             }
-            Text(T("result.section.tempo", ladder.startBpm, ladder.targetBpm, ladder.steps.count))
-                .font(Stil.text(.footnote))
-                .monospacedDigit()
-                .foregroundStyle(Stil.muted)
-            if !section.tip.isEmpty {
-                Text(section.tip)
-                    .font(Stil.text(.subheadline))
-                    .foregroundStyle(Stil.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Hairline().padding(.top, 6)
         }
     }
 
     @ViewBuilder
-    private func actions(_ piece: Piece) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if limitReached {
-                Text(T("result.limit", AppRecipe.freePieces))
-                    .font(Stil.text(.subheadline))
-                    .foregroundStyle(Stil.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(T("result.unlock")) { showPaywall = true }
-                    .buttonStyle(.pult)
-                Button(T("result.replace")) { confirmReplace = true }
-                    .buttonStyle(.pultSecondary)
-            } else {
-                Button {
-                    var adopted = piece
-                    store.attachPhotos(scan.images, to: &adopted)
-                    store.add(adopted)
-                    onAdopted(adopted)
-                } label: {
-                    Label(T("result.adopt"), systemImage: "arrow.right")
-                        .labelStyle(TrailingIconLabel())
+    private var details: some View {
+        if !piece.hardSpots.isEmpty || !piece.firstStep.isEmpty {
+            Expandable(title: T("result.spots"), count: piece.hardSpots.count) {
+                VStack(alignment: .leading, spacing: 14) {
+                    if !piece.firstStep.isEmpty {
+                        Text(piece.firstStep).font(Stil.text(.body)).foregroundStyle(Stil.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    ForEach(piece.hardSpots) { HardSpotRow(spot: $0) }
                 }
-                .buttonStyle(.pult)
+            }
+            Hairline()
+        }
+        Button(T("result.retake")) { scan.retake() }.buttonStyle(PultLinkStyle(color: Stil.muted)).padding(.top, 8)
+    }
+
+    // MARK: Übernehmen
+
+    private var actions: some View {
+        VStack(spacing: 8) {
+            if limitReached {
+                Text(T("result.limit", AppRecipe.freePieces)).font(Stil.text(.footnote)).foregroundStyle(Stil.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                Button(T("result.unlock")) { showPaywall = true }.buttonStyle(.pult)
+                Button(T("result.replace")) { confirmReplace = true }.buttonStyle(.pultSecondary)
+            } else {
+                Button(T("result.adopt")) { adopt(replacing: nil) }
+                    .buttonStyle(.pult)
+                    .accessibilityIdentifier("adopt")
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .pultMargins()
+        .padding(.vertical, 10)
+        .background(Stil.paper.ignoresSafeArea(edges: .bottom))
     }
 
-    private var links: some View {
-        HStack(spacing: 16) {
-            if scan.canReanalyze {
-                Button(T("result.correct")) { showCorrection = true }
-                    .buttonStyle(.pultLink)
-            }
-            Button(T("result.retake")) { scan.retake() }
-                .buttonStyle(.pultLink)
-        }
-    }
-}
-
-/// Niveau aus der Auswertung.
-enum Level {
-    static func title(_ raw: String) -> String {
-        switch raw {
-        case "beginner": return T("q.level.beginner")
-        case "elementary": return T("q.level.elementary")
-        case "intermediate": return T("q.level.intermediate")
-        case "advanced": return T("q.level.advanced")
-        default: return T("level.unknown")
-        }
+    private func adopt(replacing old: Piece?) {
+        var adopted = piece
+        store.attachPhotos(scan.images, to: &adopted)
+        if let old { store.replace(old.id, with: adopted) } else { store.add(adopted) }
+        Haptics.success()
+        onAdopted()
     }
 }
 
-/// Text vor dem Symbol (Pfeil am Ende des Knopfs).
-struct TrailingIconLabel: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 8) {
-            configuration.title
-            configuration.icon
-        }
-    }
-}
+/// Notenfoto über die volle Breite, zuerst nur die ersten Zeilen; Antippen zeigt das ganze Blatt. Mehrere Seiten zum Wischen.
+private struct SheetWindow: View {
+    let images: [UIImage]
+    let sections: [PieceSection]
+    @State private var isOpen = false
+    @State private var width: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-/// Eckige Kästchen mit Haarlinie, umbrechend (Tonart, Takt, Tempo, Takte).
-struct FactChips: View {
-    let values: [String]
+    private static let closed: CGFloat = 220
 
     var body: some View {
-        ChipFlow(spacing: 8) {
-            ForEach(values, id: \.self) { value in
-                Text(value)
-                    .font(Stil.text(.subheadline, weight: .medium))
-                    .foregroundStyle(Stil.ink)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .overlay(Rectangle().stroke(Stil.ink, lineWidth: Stil.staffLineWidth))
+        let height = isOpen ? max(Self.closed, images.map(tall).max() ?? 0) : Self.closed
+        Group {
+            if images.count > 1 {
+                TabView {
+                    ForEach(Array(images.enumerated()), id: \.offset) { index, image in page(image, index) }
+                }
+                .tabViewStyle(.page(indexDisplayMode: .always))
+            } else if let image = images.first {
+                page(image, 0)
             }
         }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Einfache umbrechende Zeile.
-struct ChipFlow: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? .infinity
-        var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, widest: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x > 0 && x + size.width > width { y += row + spacing; x = 0; row = 0 }
-            x += size.width + spacing
-            row = max(row, size.height)
-            widest = max(widest, x - spacing)
+        .frame(height: images.isEmpty ? 0 : height, alignment: .top)
+        .frame(maxWidth: .infinity)
+        .clipped()
+        .background(GeometryReader { geo in
+            Color.clear.onAppear { width = geo.size.width }.onChange(of: geo.size.width) { _, new in width = new }
+        })
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if reduceMotion { isOpen.toggle() } else { withAnimation(.easeInOut(duration: 0.25)) { isOpen.toggle() } }
         }
-        return CGSize(width: min(widest, width), height: y + row)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("a11y.photo"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityValue(T(isOpen ? "a11y.open" : "a11y.closed"))
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX, y = bounds.minY, row: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x > bounds.minX && x + size.width > bounds.maxX { y += row + spacing; x = bounds.minX; row = 0 }
-            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            row = max(row, size.height)
-        }
+    private func tall(_ image: UIImage) -> CGFloat { width * image.size.height / max(image.size.width, 1) }
+
+    private func page(_ image: UIImage, _ index: Int) -> some View {
+        let first = sections.compactMap { $0.area }.first { $0.pageIndex == index }?.top ?? 0
+        let hidden = max(0, min(CGFloat(first - 0.03) * tall(image), tall(image) - Self.closed))
+        return SheetPhoto(image: image, pageIndex: index, sections: sections)
+            .frame(width: max(width, 1))
+            .fixedSize(horizontal: false, vertical: true)
+            .offset(y: isOpen ? 0 : -hidden)
+            .frame(maxHeight: .infinity, alignment: .top)
     }
 }

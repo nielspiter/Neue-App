@@ -233,15 +233,3 @@ enum WeekPlan {
         return result
     }
 }
-
-extension PlanWeek {
-    /// Ziele als kurzer Text: erster Abschnitt mit „Takte“, die weiteren nur „16–23“ (wie Entwurf 6-3).
-    func goalsText(_ piece: Piece) -> String {
-        goals.enumerated().compactMap { index, goal -> String? in
-            guard let section = piece.section(goal.sectionID) else { return nil }
-            let label = index == 0 || section.fromBar == section.toBar ? section.barsText : "\(section.fromBar)–\(section.toBar)"
-            return T("plan.goal", label, goal.bpm)
-        }.joined(separator: " · ")
-    }
-}
-

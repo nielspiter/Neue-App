@@ -292,6 +292,84 @@ struct Piece: Codable, Identifiable, Equatable {
         )
     }
 
+    /// Tempo eines Abschnitts von Hand: Liegt es unter dem Start, beginnt die Leiter dort.
+    mutating func setCurrent(_ bpm: Int, sectionID: UUID) {
+        guard let index = sections.firstIndex(where: { $0.id == sectionID }) else { return }
+        let value = min(TempoLadder.clamp(bpm), targetBpm)
+        sections[index].startBpm = min(sections[index].startBpm, value)
+        sections[index].state.currentBpm = value
+        if sections[index].state.status == .clean, value < targetBpm { sections[index].state.status = .shaky }
+    }
+
+    // MARK: Abschnitte von Hand
+
+    /// Neues Stück ohne Foto: Abschnitte zu acht Takten, Start bei 60 % des Zieltempos.
+    static func manual(title: String, composer: String = "", bars: Int, timeSignature: String, target: Int, instrument: String = "",
+                       now: Date = Date()) -> Piece {
+        let target = TempoLadder.clamp(target)
+        let start = TempoLadder.clamp(Int((Double(target) * 0.6).rounded()))
+        let bars = min(max(bars, 1), 2000)
+        let sections = Meter.autoSections(totalBars: bars).map {
+            PieceSection(fromBar: $0.fromBar, toBar: $0.toBar, label: "", difficulty: 0, startBpm: start, tip: "", state: SectionState(currentBpm: start))
+        }
+        return Piece(title: title, composer: composer, instrument: instrument, key: "", timeSignature: timeSignature, tempoMarking: "", printedBpm: 0,
+                     totalBars: bars, level: "unknown", sections: sections, hardSpots: [], targetBpm: target, performanceDate: nil, firstStep: "",
+                     createdAt: now)
+    }
+
+    /// Teilt einen Abschnitt nach dem Takt `bar`. Beide Hälften behalten den Übe-Stand.
+    mutating func split(_ id: UUID, after bar: Int) {
+        guard let index = sections.firstIndex(where: { $0.id == id }), bar >= sections[index].fromBar, bar < sections[index].toBar else { return }
+        var second = sections[index]
+        second.id = UUID()
+        second.fromBar = bar + 1
+        second.label = ""
+        second.area = nil
+        sections[index].toBar = bar
+        sections.insert(second, at: index + 1)
+    }
+
+    /// Verbindet einen Abschnitt mit dem nächsten. Es gilt der schwächere Stand: Neues ist erst sauber, wenn alles sauber ist.
+    mutating func mergeWithNext(_ id: UUID) {
+        guard let index = sections.firstIndex(where: { $0.id == id }), index + 1 < sections.count else { return }
+        let next = sections[index + 1]
+        var merged = sections[index]
+        merged.toBar = next.toBar
+        merged.difficulty = max(merged.difficulty, next.difficulty)
+        merged.startBpm = min(merged.startBpm, next.startBpm)
+        merged.tip = [merged.tip, next.tip].filter { !$0.isEmpty }.joined(separator: " ")
+        merged.state.currentBpm = min(merged.state.currentBpm, next.state.currentBpm)
+        merged.state.status = merged.state.status == next.state.status ? merged.state.status : .shaky
+        merged.state.cleanPasses = min(merged.state.cleanPasses, next.state.cleanPasses)
+        if let a = merged.area, let b = next.area, a.pageIndex == b.pageIndex {
+            merged.area = PhotoArea(pageIndex: a.pageIndex, top: min(a.top, b.top), bottom: max(a.bottom, b.bottom))
+        }
+        sections[index] = merged
+        sections.remove(at: index + 1)
+    }
+
+    /// Letzter Takt eines Abschnitts; der folgende beginnt danach. Kein Abschnitt verliert seinen letzten Takt.
+    mutating func setEnd(_ id: UUID, bar: Int) {
+        guard let index = sections.firstIndex(where: { $0.id == id }) else { return }
+        if index + 1 < sections.count {
+            let value = min(max(bar, sections[index].fromBar), sections[index + 1].toBar - 1)
+            sections[index].toBar = value
+            sections[index + 1].fromBar = value + 1
+        } else {
+            sections[index].toBar = max(bar, sections[index].fromBar)
+            totalBars = max(sections[index].toBar, 1)
+        }
+    }
+
+    /// Neue Taktzahl für ein vorhandenes Stück: Der letzte Abschnitt wächst oder endet früher; ganz überzählige fallen weg.
+    mutating func setTotalBars(_ count: Int) {
+        let count = min(max(count, 1), 2000)
+        sections.removeAll { $0.fromBar > count }
+        if let last = sections.indices.last { sections[last].toBar = count }
+        hardSpots.removeAll { $0.bar > count }
+        totalBars = count
+    }
+
     /// Zieltempo ändern: Startwerte und aktuelles Tempo der Abschnitte bleiben innerhalb der neuen Leiter.
     mutating func setTarget(_ bpm: Int) {
         targetBpm = TempoLadder.clamp(bpm)

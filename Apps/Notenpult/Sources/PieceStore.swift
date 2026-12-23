@@ -21,11 +21,35 @@ final class PieceStore {
     /// Vom Nutzer gewähltes heutiges Stück.
     private(set) var selectedPieceID: UUID?
 
+    enum Loaded {
+        case fresh, ok
+        /// Datei da, aber noch verschlossen: nichts überschreiben, später neu lesen.
+        case locked
+        /// Datei nicht lesbar: liegt daneben als `….defekt`, die App beginnt leer und sagt es.
+        case damaged
+    }
+
+    private(set) var loaded: Loaded = .fresh
+    /// Zählt hoch, wenn ein neuer Tag beginnt oder Uhr und Zeitzone wechseln; alle Seiten lesen `today` und zeichnen neu.
+    private(set) var dayMark = 0
+    @ObservationIgnored var now: () -> Date = { CoreClock.now }
     let folder: URL
 
     init(folder: URL? = nil) {
         self.folder = folder ?? Self.defaultFolder
         load()
+    }
+
+    /// Das „Heute“, mit dem alle Seiten rechnen.
+    var today: Date {
+        _ = dayMark
+        return now()
+    }
+
+    /// Beim Zurückkommen, um Mitternacht, bei neuer Uhrzeit oder Zeitzone.
+    func refreshDay() {
+        if loaded == .locked { load() }
+        dayMark += 1
     }
 
     static var defaultFolder: URL {
@@ -39,10 +63,25 @@ final class PieceStore {
     // MARK: Laden und Speichern
 
     func load() {
-        guard let data = try? Data(contentsOf: fileURL) else { return }
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            loaded = .fresh
+            return
+        }
+        guard let data = try? Data(contentsOf: fileURL) else {
+            loaded = .locked
+            return
+        }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        guard let snapshot = try? decoder.decode(Snapshot.self, from: data) else { return }
+        guard let snapshot = try? decoder.decode(Snapshot.self, from: data) else {
+            // Nie überschreiben, was vielleicht noch zu retten ist.
+            let copy = fileURL.appendingPathExtension("defekt")
+            try? FileManager.default.removeItem(at: copy)
+            try? FileManager.default.moveItem(at: fileURL, to: copy)
+            loaded = .damaged
+            return
+        }
+        loaded = .ok
         pieces = snapshot.pieces
         sessions = snapshot.sessions
         takes = snapshot.takes
@@ -50,6 +89,7 @@ final class PieceStore {
     }
 
     func save() {
+        guard loaded != .locked else { return }
         let snapshot = Snapshot(pieces: pieces, sessions: sessions, takes: takes, selectedPieceID: selectedPieceID)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
@@ -68,7 +108,7 @@ final class PieceStore {
     var ownPieces: [Piece] { pieces.filter { !$0.isExample } }
 
     var todayPiece: Piece? {
-        PracticePlan.todayPiece(pieces, selected: selectedPieceID, sessions: sessions, now: CoreClock.now)
+        PracticePlan.todayPiece(pieces, selected: selectedPieceID, sessions: sessions, now: today)
     }
 
     func piece(_ id: UUID?) -> Piece? {
@@ -117,7 +157,20 @@ final class PieceStore {
 
     func setPerformance(_ date: Date?, for pieceID: UUID) {
         guard var piece = self.piece(pieceID) else { return }
-        piece.performanceDate = date
+        // Mittags: So bleibt der Tag auch in einer anderen Zeitzone derselbe.
+        piece.performanceDate = date.flatMap { Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: $0) }
+        update(piece)
+    }
+
+    func setCurrent(_ bpm: Int, pieceID: UUID, sectionID: UUID) {
+        guard var piece = self.piece(pieceID) else { return }
+        piece.setCurrent(bpm, sectionID: sectionID)
+        update(piece)
+    }
+
+    func setArea(_ area: PhotoArea?, pieceID: UUID, sectionID: UUID) {
+        guard var piece = self.piece(pieceID), let index = piece.sections.firstIndex(where: { $0.id == sectionID }) else { return }
+        piece.sections[index].area = area
         update(piece)
     }
 
@@ -140,6 +193,13 @@ final class PieceStore {
         save()
     }
 
+    func updateSession(_ session: PracticeSession) {
+        guard let index = sessions.firstIndex(where: { $0.id == session.id }) else { return }
+        sessions[index] = session
+        sessions.sort { $0.date > $1.date }
+        save()
+    }
+
     func deleteSession(_ id: UUID) {
         sessions.removeAll { $0.id == id }
         save()
@@ -150,6 +210,16 @@ final class PieceStore {
     func addTake(_ take: Take) {
         takes.insert(take, at: 0)
         save()
+    }
+
+    /// Dateien ohne Eintrag entfernen (App während einer Aufnahme beendet).
+    func removeOrphanTakes() {
+        // Nach einer beschädigten Datei nichts anfassen: Vielleicht lassen sich die Daten noch retten.
+        guard loaded == .ok, !FileManager.default.fileExists(atPath: fileURL.appendingPathExtension("defekt").path) else { return }
+        let known = Set(takes.map(\.fileName))
+        for file in (try? FileManager.default.contentsOfDirectory(atPath: takesFolder.path)) ?? [] where !known.contains(file) {
+            try? FileManager.default.removeItem(at: takesFolder.appendingPathComponent(file))
+        }
     }
 
     func takeList(pieceID: UUID, sectionID: UUID?) -> [Take] {
@@ -177,6 +247,7 @@ final class PieceStore {
         takes = []
         selectedPieceID = nil
         try? FileManager.default.removeItem(at: folder)
+        loaded = .fresh
         UserDefaults.standard.removeObject(forKey: DemoContent.insertedKey)
     }
 
@@ -184,18 +255,24 @@ final class PieceStore {
 
     /// Beim ersten Start das Beispielstück auf das Pult legen, damit nichts leer ist.
     func insertExampleIfNeeded(defaults: UserDefaults = .standard) {
-        guard pieces.isEmpty, !defaults.bool(forKey: DemoContent.insertedKey) else { return }
+        guard loaded == .fresh, pieces.isEmpty, !defaults.bool(forKey: DemoContent.insertedKey) else { return }
         defaults.set(true, forKey: DemoContent.insertedKey)
-        pieces = [DemoContent.clementi(now: CoreClock.now, practiced: false)]
+        var piece = DemoContent.clementi(now: now(), practiced: false)
+        DemoContent.photo.map { attachPhotos([$0], to: &piece) }
+        pieces = [piece]
+        loaded = .ok
         save()
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo YES`): Beispielstück mit Übe-Stand, Auftritt und einer Woche Tagebuch.
-    func seedDemo(now: Date = CoreClock.now) {
-        guard ownPieces.isEmpty, sessions.isEmpty else { return }
-        let piece = DemoContent.clementi(now: now, practiced: true)
-        pieces = [piece]
+    func seedDemo(second: Bool = false, now: Date = CoreClock.now) {
+        guard (ownPieces.isEmpty && sessions.isEmpty) || UserDefaults.standard.object(forKey: "shotStage") != nil else { return }
+        var piece = DemoContent.clementi(now: now, practiced: true)
+        DemoContent.photo.map { attachPhotos([$0], to: &piece) }
+        pieces = second ? [piece, DemoContent.second(now: now)] : [piece]
         selectedPieceID = piece.id
+        takes = DemoContent.takes(for: piece, in: takesFolder, now: now)
+        loaded = .ok
         sessions = DemoContent.sessions(for: piece, now: now)
         save()
     }

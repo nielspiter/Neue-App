@@ -1,24 +1,59 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf das kleine iPhone).
 1-begruessung -shotStage 0
-1-fragebogen-instrument -shotStage 0 -shotQuestion 1
-2-plan -shotStage 1
+1b-einrichten -shotStage 0 -shotPage 1 -profile.instrument piano -profile.level elementary
 3-pult -shotStage 2 -seedDemo YES
+3b-pult-leer -shotStage 2 -demo leer
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 5-ueben -shotStage 2 -seedDemo YES -shotOpen practice
-6-metronom -shotStage 2 -seedDemo YES -shotOpen metronome
-6b-stimmgeraet -shotStage 2 -seedDemo YES -shotOpen tuner
+5b-aufnahmen -shotStage 2 -seedDemo YES -shotOpen takes -core.devUnlock YES
+5c-notenblatt -shotStage 2 -seedDemo YES -shotOpen sheet
+5d-markieren -shotStage 2 -seedDemo YES -shotOpen sheet -shotPlace YES
+6-metronom -shotStage 2 -seedDemo YES -startTab tools
+6b-stimmgeraet -shotStage 2 -seedDemo YES -startTab tools -shotOpen tuner
 7-stuecke -shotStage 2 -seedDemo YES -startTab pieces
+7b-stueck -shotStage 2 -seedDemo YES -shotOpen piece
+7c-stueck-fahrplan -shotStage 2 -seedDemo YES -shotOpen piece -shotScroll YES -core.devUnlock YES
+7d-aendern -shotStage 2 -seedDemo YES -shotOpen editor
+7e-neu -shotStage 2 -seedDemo YES -shotOpen new
+7f-neu-wahl -shotStage 2 -seedDemo YES -shotOpen add
 8-tagebuch -shotStage 2 -seedDemo YES -startTab diary
-8b-fortschritt -shotStage 2 -seedDemo YES -startTab diary -shotDiary progress -core.devUnlock YES
-9-profil -shotStage 2 -seedDemo YES -startTab profile
-9b-sprache -shotStage 2 -seedDemo YES -startTab profile -shotOpen language
+8b-eintrag -shotStage 2 -seedDemo YES -startTab diary -shotOpen entry
+9-profil -shotStage 2 -seedDemo YES -shotOpen profile
+9b-profil-unten -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES
 10-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-11-pult-franzoesisch -shotStage 2 -seedDemo YES -app.language fr
-11b-pult-polnisch -shotStage 2 -seedDemo YES -app.language pl
-12-pult-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-14-alt-volta-pult -shotStage 2 -seedDemo YES -stil volta
-14b-alt-volta-fortschritt -shotStage 2 -seedDemo YES -startTab diary -shotDiary progress -core.devUnlock YES -stil volta
-15-alt-fahrplan-tage -shotStage 2 -seedDemo YES -startTab diary -shotDiary progress -core.devUnlock YES -plan days
+# Andere Sprachen
+20-pult-pl -shotStage 2 -seedDemo YES -app.language pl
+20-ueben-fr -shotStage 2 -seedDemo YES -shotOpen practice -app.language fr
+20-tagebuch-pt -shotStage 2 -seedDemo YES -startTab diary -app.language pt
+20-bezahlseite-nl -shotStage 2 -seedDemo YES -showPaywall YES -app.language nl
+# Größte Schrift
+30-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-einrichten -shotStage 0 -shotPage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-pult -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-ueben -shotStage 2 -seedDemo YES -shotOpen practice -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-metronom -shotStage 2 -seedDemo YES -startTab tools -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-stuecke -shotStage 2 -seedDemo YES -startTab pieces -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-stueck -shotStage 2 -seedDemo YES -shotOpen piece -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-aendern -shotStage 2 -seedDemo YES -shotOpen editor -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-tagebuch -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-eintrag -shotStage 2 -seedDemo YES -startTab diary -shotOpen entry -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-profil -shotStage 2 -seedDemo YES -shotOpen profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-13-pult-dunkel -shotStage 2 -seedDemo YES
+40-dunkel-pult -shotStage 2 -seedDemo YES
+40-dunkel-ueben -shotStage 2 -seedDemo YES -shotOpen practice
+40-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+40-dunkel-stuecke -shotStage 2 -seedDemo YES -startTab pieces
+40-dunkel-metronom -shotStage 2 -seedDemo YES -startTab tools
+40-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+light
+klein
+50-klein-begruessung -shotStage 0
+50-klein-einrichten -shotStage 0 -shotPage 1
+50-klein-pult -shotStage 2 -seedDemo YES
+50-klein-ueben -shotStage 2 -seedDemo YES -shotOpen practice
+50-klein-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+50-klein-metronom -shotStage 2 -seedDemo YES -startTab tools
+50-klein-stueck -shotStage 2 -seedDemo YES -shotOpen piece
+50-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

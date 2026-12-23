@@ -1,6 +1,54 @@
 import AVFoundation
 import Foundation
 import Observation
+import PhotoCore
+
+/// Wozu eine Aufnahme gehört: festgehalten beim Start, damit ein Wechsel des Abschnitts sie nicht falsch einordnet.
+struct TakeContext: Equatable {
+    let pieceID: UUID
+    let sectionID: UUID?
+    let bpm: Int
+}
+
+/// Das Mikrofon hinter einer kleinen Schnittstelle, damit Tests ohne Aufnahmegerät laufen.
+@MainActor
+protocol TakeCapture: AnyObject {
+    var permission: AVAudioApplication.recordPermission { get }
+    var seconds: Double { get }
+    func askPermission() async -> Bool
+    func start(_ url: URL) throws
+    func stop()
+}
+
+@MainActor
+final class MicrophoneCapture: TakeCapture {
+    private var recorder: AVAudioRecorder?
+
+    private enum Failure: Error { case notStarted }
+
+    var permission: AVAudioApplication.recordPermission { AVAudioApplication.shared.recordPermission }
+    var seconds: Double { recorder?.currentTime ?? 0 }
+
+    func askPermission() async -> Bool { await AVAudioApplication.requestRecordPermission() }
+
+    func start(_ url: URL) throws {
+        AudioSessionHelper.activate(recording: true)
+        let settings: [String: Any] = [
+            AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
+            AVSampleRateKey: 44_100,
+            AVNumberOfChannelsKey: 1,
+            AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
+        ]
+        let recorder = try AVAudioRecorder(url: url, settings: settings)
+        guard recorder.record() else { throw Failure.notStarted }
+        self.recorder = recorder
+    }
+
+    func stop() {
+        recorder?.stop()
+        recorder = nil
+    }
+}
 
 /// Aufnahme eines Durchgangs und Wiedergabe zum Vergleich. Dateien liegen im App-Ordner und verlassen das iPhone nie.
 @MainActor
@@ -13,94 +61,116 @@ final class TakeRecorder {
     private(set) var playingID: UUID?
     private(set) var recordingStarted: Date?
 
-    @ObservationIgnored private var recorder: AVAudioRecorder?
+    /// Bekommt jede fertige Aufnahme, egal wodurch sie endet: Knopf, „Fertig“, Schließen oder ein Anruf.
+    @ObservationIgnored var onTake: ((Take) -> Void)?
+    @ObservationIgnored private let capture: TakeCapture
     @ObservationIgnored private var player: AVAudioPlayer?
-    @ObservationIgnored private var pendingURL: URL?
+    @ObservationIgnored private var pending: (url: URL, context: TakeContext)?
+    @ObservationIgnored private var queue: [Take] = []
+    @ObservationIgnored private var folder: URL?
+    @ObservationIgnored private var interruption: NSObjectProtocol?
     private let finish = PlaybackFinish()
 
+    init(capture: TakeCapture? = nil) {
+        self.capture = capture ?? MicrophoneCapture()
+        interruption = AudioInterruption.observe { [weak self] began in
+            guard began else { return }
+            self?.stopRecording()
+            self?.stopPlayback()
+        }
+    }
+
     /// Startet die Aufnahme (fragt beim ersten Mal nach dem Mikrofon).
-    func startRecording(in folder: URL) {
+    func startRecording(in folder: URL, for context: TakeContext) async {
         guard status != .recording else { return }
         stopPlayback()
-        switch AVAudioApplication.shared.recordPermission {
-        case .granted:
-            begin(in: folder)
-        case .denied:
-            status = .denied
+        switch capture.permission {
+        case .granted: begin(in: folder, context)
+        case .denied: status = .denied
         default:
-            AVAudioApplication.requestRecordPermission { granted in
-                Task { @MainActor in
-                    if granted { self.begin(in: folder) } else { self.status = .denied }
-                }
-            }
+            if await capture.askPermission() { begin(in: folder, context) } else { status = .denied }
         }
     }
 
-    /// Beendet die Aufnahme und gibt Dateiname und Länge zurück (`nil`, wenn nichts aufgenommen wurde).
-    func stopRecording() -> (fileName: String, seconds: Double)? {
-        guard status == .recording, let recorder, let url = pendingURL else { return nil }
-        let seconds = recorder.currentTime
-        recorder.stop()
-        self.recorder = nil
-        pendingURL = nil
+    /// Beendet die Aufnahme und übergibt sie an `onTake`. Unter einer Sekunde war es ein Versehen: nichts behalten.
+    @discardableResult
+    func stopRecording() -> Take? {
+        guard status == .recording, let pending else { return nil }
+        let seconds = capture.seconds
+        capture.stop()
+        self.pending = nil
         status = .idle
         recordingStarted = nil
+        KeepAwake.set(.recording, false)
         guard seconds >= 1 else {
-            try? FileManager.default.removeItem(at: url)
+            try? FileManager.default.removeItem(at: pending.url)
             return nil
         }
-        return (url.lastPathComponent, seconds)
+        let take = Take(date: CoreClock.now, pieceID: pending.context.pieceID, sectionID: pending.context.sectionID, bpm: pending.context.bpm,
+                        fileName: pending.url.lastPathComponent, seconds: seconds)
+        onTake?(take)
+        return take
     }
 
+    /// Eine Aufnahme abspielen oder anhalten.
     func play(_ take: Take, in folder: URL) {
         if playingID == take.id {
             stopPlayback()
+        } else {
+            play([take], in: folder)
+        }
+    }
+
+    /// Mehrere Aufnahmen direkt nacheinander, zum Vergleichen.
+    func play(_ takes: [Take], in folder: URL) {
+        stopPlayback()
+        guard status != .recording else { return }
+        self.folder = folder
+        queue = takes
+        playNext()
+    }
+
+    func stopPlayback() {
+        finish.onFinish = nil
+        player?.stop()
+        player = nil
+        playingID = nil
+        queue = []
+    }
+
+    /// Alles beenden. Eine laufende Aufnahme wird gesichert, nicht verworfen.
+    func stopAll() {
+        stopRecording()
+        stopPlayback()
+    }
+
+    private func playNext() {
+        guard let folder, !queue.isEmpty else {
+            stopPlayback()
             return
         }
-        stopPlayback()
+        let take = queue.removeFirst()
         AudioSessionHelper.activate(recording: false)
-        let url = folder.appendingPathComponent(take.fileName)
-        guard let player = try? AVAudioPlayer(contentsOf: url) else { return }
-        finish.onFinish = {
-            Task { @MainActor in self.stopPlayback() }
+        guard let player = try? AVAudioPlayer(contentsOf: folder.appendingPathComponent(take.fileName)) else {
+            playNext()
+            return
         }
+        finish.onFinish = { [weak self] in Task { @MainActor in self?.playNext() } }
         player.delegate = finish
         player.play()
         self.player = player
         playingID = take.id
     }
 
-    func stopPlayback() {
-        player?.stop()
-        player = nil
-        playingID = nil
-    }
-
-    func stopAll() {
-        _ = stopRecording()
-        stopPlayback()
-    }
-
-    private func begin(in folder: URL) {
-        AudioSessionHelper.activate(recording: true)
+    private func begin(in folder: URL, _ context: TakeContext) {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent("\(UUID().uuidString).m4a")
-        let settings: [String: Any] = [
-            AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
-            AVSampleRateKey: 44_100,
-            AVNumberOfChannelsKey: 1,
-            AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
-        ]
         do {
-            let recorder = try AVAudioRecorder(url: url, settings: settings)
-            guard recorder.record() else {
-                status = .failed
-                return
-            }
-            self.recorder = recorder
-            pendingURL = url
+            try capture.start(url)
+            pending = (url, context)
             recordingStarted = Date()
             status = .recording
+            KeepAwake.set(.recording, true)
         } catch {
             status = .failed
         }
@@ -113,5 +183,34 @@ final class PlaybackFinish: NSObject, AVAudioPlayerDelegate {
 
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         onFinish?()
+    }
+}
+
+/// Lautstärke-Verlauf einer Aufnahme als wenige Balken (0 bis 1): zeigt, wo es gleichmäßig war und wo es stockte.
+enum TakeWave {
+    static func bars(_ url: URL, count: Int = 48) -> [Float] {
+        guard let file = try? AVAudioFile(forReading: url), file.length > 0, count > 0 else { return [] }
+        let total = AVAudioFrameCount(file.length)
+        let part = max(1, total / AVAudioFrameCount(count))
+        guard let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: part) else { return [] }
+        var levels: [Float] = []
+        while levels.count < count, file.framePosition < file.length {
+            buffer.frameLength = 0
+            guard (try? file.read(into: buffer, frameCount: part)) != nil, buffer.frameLength > 0, let data = buffer.floatChannelData?[0] else { break }
+            levels.append(level(UnsafeBufferPointer(start: data, count: Int(buffer.frameLength))))
+        }
+        return normalized(levels)
+    }
+
+    static func level(_ samples: UnsafeBufferPointer<Float>) -> Float {
+        guard !samples.isEmpty else { return 0 }
+        var sum: Float = 0
+        for value in samples { sum += value * value }
+        return (sum / Float(samples.count)).squareRoot()
+    }
+
+    static func normalized(_ levels: [Float]) -> [Float] {
+        guard let peak = levels.max(), peak > 0 else { return levels.map { _ in 0 } }
+        return levels.map { $0 / peak }
     }
 }

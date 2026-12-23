@@ -1,199 +1,180 @@
 import SwiftUI
 import UIKit
+import PhotoCore
 
-/// Blatt mit einem Werkzeug (vom Pult aus, ein Tipp).
-struct ToolSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let tool: PultTool
+/// Werkzeuge: Metronom und Stimmgerät, jederzeit gratis und ohne Stück.
+struct ToolsView: View {
+    enum Tool: String, Hashable { case metronome, tuner }
+
+    @State private var tool: Tool = UserDefaults.standard.string(forKey: "shotOpen") == "tuner" ? .tuner : .metronome
 
     var body: some View {
-        NavigationStack {
+        GeometryReader { geo in
             ScrollView {
-                Group {
+                VStack(alignment: .leading, spacing: 0) {
+                    WordChoice(options: [(value: Tool.metronome, title: T("tool.metronome")), (value: Tool.tuner, title: T("tool.tuner"))], selection: $tool)
+                        .padding(.top, 16)
                     switch tool {
-                    case .metronome: MetronomePanel(showsBeatsPicker: true)
-                    case .tuner: TunerPanel()
+                    case .metronome: MetronomePanel(height: geo.size.height)
+                    case .tuner: TunerPanel(height: geo.size.height)
                     }
                 }
                 .pultMargins()
-                .padding(.top, 8)
                 .padding(.bottom, 24)
-            }
-            .pultBackground()
-            .navigationTitle(tool == .metronome ? T("tool.metronome") : T("tool.tuner"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.done")) { dismiss() }
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .pultBackground()
     }
 }
 
 // MARK: - Metronom
 
-/// Metronom: große Zahl, −/+, Regler 30–240, Start/Stopp, Tap-Tempo, Schlag-Anzeige mit Betonung auf 1.
+/// Große Zahl, darunter die Schläge, Regler 30–240, Start, Tempo tippen.
 struct MetronomePanel: View {
     @Environment(Metronome.self) private var metronome
-    var showsBeatsPicker = false
-    var compact = false
+    let height: CGFloat
 
     var body: some View {
-        VStack(alignment: .leading, spacing: compact ? 10 : 16) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(metronome.bpm)")
-                    .font(Stil.figure(compact ? .title : .largeTitle))
+        VStack(spacing: 0) {
+            VStack(spacing: 6) {
+                Text(verbatim: "\(metronome.bpm)")
+                    .font(Stil.figure(size: 128))
                     .foregroundStyle(Stil.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .contentTransition(.numericText())
-                Text(T("metronome.unit"))
-                    .font(Stil.text(.subheadline))
-                    .foregroundStyle(Stil.muted)
-                Spacer()
-                BeatDots(count: metronome.beatsPerBar, current: metronome.isRunning ? metronome.beat : nil)
+                Text(T("metronome.unit")).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
+                BeatDots(count: metronome.beatsPerBar, current: metronome.isRunning ? metronome.beat : nil, size: 12)
+                    .padding(.top, 14)
             }
-            .accessibilityElement(children: .combine)
+            .frame(maxWidth: .infinity)
+            .padding(.top, max(12, height * 0.05))
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("a11y.bpm", metronome.bpm))
 
-            HStack(spacing: 8) {
-                stepButton("minus", delta: -1, label: T("a11y.slower"))
-                Slider(value: Binding(get: { Double(metronome.bpm) }, set: { metronome.setBpm(Int($0.rounded())) }),
-                       in: 30...240, step: 1)
-                    .tint(Stil.accent)
+            HStack(spacing: 14) {
+                RoundButton(symbol: "minus", label: T("a11y.slower"), size: 48) { metronome.setBpm(metronome.bpm - 1) }
+                Slider(value: Binding(get: { Double(metronome.bpm) }, set: { metronome.setBpm(Int($0.rounded())) }), in: 30...240, step: 1)
+                    .tint(Stil.accentFill)
                     .accessibilityLabel(T("metronome.unit"))
-                stepButton("plus", delta: 1, label: T("a11y.faster"))
+                RoundButton(symbol: "plus", label: T("a11y.faster"), size: 48) { metronome.setBpm(metronome.bpm + 1) }
+            }
+            .padding(.top, 34)
+
+            if metronome.hasFailed {
+                Text(T("metronome.failed")).font(Stil.text(.subheadline)).foregroundStyle(Stil.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
             }
 
-            HStack(spacing: 8) {
-                Button { metronome.toggle() } label: {
-                    Label(metronome.isRunning ? T("metronome.stop") : T("metronome.start"),
-                          systemImage: metronome.isRunning ? "stop.fill" : "play.fill")
-                }
-                .buttonStyle(.pult)
+            HStack(spacing: 12) {
                 Button {
                     metronome.tap()
-                    UISelectionFeedbackGenerator().selectionChanged()
-                } label: {
-                    Text(T("metronome.tap"))
+                    Haptics.tick()
+                } label: { Text(T("metronome.tap")) }
+                    .buttonStyle(.pultSecondary)
+                    .accessibilityHint(T("a11y.tap"))
+                Button { metronome.toggle() } label: {
+                    Label(T(metronome.isRunning ? "metronome.stop" : "metronome.start"), systemImage: metronome.isRunning ? "stop.fill" : "play.fill")
                 }
-                .buttonStyle(.pultSecondary)
-                .accessibilityHint(T("a11y.tap"))
+                .buttonStyle(.pult)
+                .accessibilityIdentifier("metronome")
             }
+            .padding(.top, 26)
 
-            if showsBeatsPicker {
-                Stepper(value: Binding(get: { metronome.beatsPerBar }, set: { metronome.setBeats($0) }), in: 1...12) {
-                    Text(T("metronome.beats", metronome.beatsPerBar))
-                        .font(Stil.text(.body))
-                        .foregroundStyle(Stil.ink)
-                }
-            }
+            StepRow(title: T("metronome.beats"), value: "\(metronome.beatsPerBar)") { metronome.setBeats(metronome.beatsPerBar + $0) }
+                .padding(.top, 22)
         }
-    }
-
-    private func stepButton(_ symbol: String, delta: Int, label: String) -> some View {
-        Button { metronome.setBpm(metronome.bpm + delta) } label: {
-            Image(systemName: symbol)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Stil.ink)
-                .frame(width: 44, height: 44)
-                .background(Stil.filledFrames ? Stil.paperShade : Color.clear, in: Circle())
-                .overlay(Circle().stroke(Stil.filledFrames ? Color.clear : Stil.ink, lineWidth: Stil.staffLineWidth))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .onDisappear { metronome.stop() }
     }
 }
 
-/// Schläge eines Takts als kleine Quadrate; Schlag 1 etwas größer.
+/// Schläge eines Takts als Punkte; Schlag 1 etwas größer.
 struct BeatDots: View {
     let count: Int
     let current: Int?
+    var size: CGFloat = 9
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: size * 0.7) {
             ForEach(0..<max(count, 1), id: \.self) { index in
-                let size: CGFloat = index == 0 ? 12 : 8
-                Rectangle()
-                    .fill(index == current ? Stil.accent : Color.clear)
-                    .overlay(Rectangle().stroke(index == current ? Stil.accent : Stil.ink, lineWidth: 1))
-                    .frame(width: size, height: size)
+                let side = index == 0 ? size * 1.35 : size
+                Circle().fill(index == current ? Stil.accent : Stil.staff).frame(width: side, height: side)
             }
         }
+        .frame(height: size * 1.4)
         .accessibilityHidden(true)
     }
 }
 
 // MARK: - Stimmgerät
 
-/// Stimmgerät: Notenname mit Oktave, Cent-Skala, Frequenz, Kammerton einstellbar.
+/// Stimmgerät: Notenname groß, Skala mit Notenkopf, Kammerton einstellbar.
 struct TunerPanel: View {
     @Environment(TunerEngine.self) private var tuner
     @Environment(Metronome.self) private var metronome
     @Environment(\.openURL) private var openURL
+    let height: CGFloat
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 0) {
             switch tuner.status {
             case .denied:
-                notice(T("tuner.denied"))
+                notice(T("tuner.denied")).padding(.top, 40)
                 Button(T("common.settings")) {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
                 .buttonStyle(.pultSecondary)
+                .padding(.top, 18)
             case .unavailable:
-                notice(T("tuner.unavailable"))
+                notice(T("tuner.unavailable")).padding(.top, 40)
             default:
-                display
+                display.padding(.top, max(12, height * 0.05))
             }
-
-            VStack(alignment: .leading, spacing: 6) {
-                PultLabel(T("tuner.a4"))
-                Stepper(value: Binding(get: { tuner.a4 }, set: { tuner.setA4($0) }), in: NoteMath.a4Range, step: 1) {
-                    Text(T("tuner.a4.value", Int(tuner.a4.rounded())))
-                        .font(Stil.text(.body))
-                        .monospacedDigit()
-                        .foregroundStyle(Stil.ink)
-                }
-            }
-            Text(T("tuner.private"))
-                .font(Stil.text(.footnote))
-                .foregroundStyle(Stil.muted)
+            StepRow(title: T("tuner.a4"), value: "\(Int(tuner.a4.rounded()))") { tuner.setA4(tuner.a4 + Double($0)) }
+                .padding(.top, 34)
+            Hairline()
+            Text(T("tuner.private")).font(Stil.text(.footnote)).foregroundStyle(Stil.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
         }
         .onAppear {
             metronome.stop()
             tuner.start()
         }
         .onDisappear { tuner.stop() }
+        // Mikrofon in den Einstellungen erlaubt: beim Zurückkommen gleich zuhören.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in tuner.start() }
     }
 
     private var display: some View {
         let reading = tuner.reading
         let system = NoteMath.system(for: AppSprache.code)
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+        return VStack(spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(reading.map { NoteMath.name(midi: $0.midi, system: system) } ?? "–")
-                    .font(Stil.title(.largeTitle))
-                    .foregroundStyle(Stil.ink)
+                    .font(Stil.figure(size: 128))
+                    .foregroundStyle(reading == nil ? Stil.staff : Stil.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                 if let reading {
-                    Text("\(NoteMath.octave(midi: reading.midi))")
-                        .font(Stil.title(.title3))
-                        .foregroundStyle(Stil.muted)
-                }
-                Spacer()
-                if let reading {
-                    Text(T("tuner.hz", String(format: "%.1f", reading.frequency)))
-                        .font(Stil.text(.subheadline))
-                        .monospacedDigit()
-                        .foregroundStyle(Stil.muted)
+                    Text(verbatim: "\(NoteMath.octave(midi: reading.midi))").font(Stil.figure(.title)).foregroundStyle(Stil.muted)
                 }
             }
-            CentScale(cents: reading?.cents)
-            Text(hint(reading))
-                .font(Stil.text(.body, weight: .medium))
-                .foregroundStyle((reading.map { abs($0.cents) <= 5 } ?? false) ? Stil.ink : Stil.muted)
+            Text(hint(reading)).font(Stil.text(.body)).foregroundStyle(isRight(reading) ? Stil.accent : Stil.muted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            CentScale(cents: reading?.cents).padding(.top, 26)
+            Text(reading.map { T("tuner.hz", $0.frequency.formatted(.number.precision(.fractionLength(1)).locale(AppSprache.locale))) } ?? " ")
+                .font(Stil.text(.footnote)).monospacedDigit().foregroundStyle(Stil.muted)
+                .padding(.top, 6)
         }
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
+
+    private func isRight(_ reading: NoteReading?) -> Bool { reading.map { abs($0.cents) <= 5 } ?? false }
 
     private func hint(_ reading: NoteReading?) -> String {
         guard let reading else { return T("tuner.listen") }
@@ -203,36 +184,33 @@ struct TunerPanel: View {
     }
 
     private func notice(_ text: String) -> some View {
-        Text(text)
-            .font(Stil.text(.body))
-            .foregroundStyle(Stil.ink)
-            .fixedSize(horizontal: false, vertical: true)
+        Text(text).font(Stil.text(.body)).foregroundStyle(Stil.ink).fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// Waagerechte Skala −50 … +50 Cent mit Nadel (Strich), Mitte betont.
+/// Skala −50 bis +50 Cent. Die Mitte ist hervorgehoben, ein Punkt zeigt die Abweichung.
 struct CentScale: View {
     let cents: Double?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Canvas { context, size in
-            let mid = size.width / 2
-            for step in stride(from: -50, through: 50, by: 10) {
-                let x = mid + CGFloat(step) / 50 * (mid - 2)
-                let tall: CGFloat = step == 0 ? size.height : (step % 50 == 0 ? size.height * 0.6 : size.height * 0.35)
-                var tick = Path()
-                tick.move(to: CGPoint(x: x, y: size.height))
-                tick.addLine(to: CGPoint(x: x, y: size.height - tall))
-                context.stroke(tick, with: .color(step == 0 ? Stil.ink : Stil.hairline), lineWidth: step == 0 ? 1.5 : 1)
-            }
-            if let cents {
-                let clamped = min(max(cents, -50), 50)
-                let x = mid + CGFloat(clamped) / 50 * (mid - 2)
-                let needle = CGRect(x: x - 1.5, y: 0, width: 3, height: size.height)
-                context.fill(Path(needle), with: .color(abs(cents) <= 5 ? Stil.ink : Stil.accent))
+        GeometryReader { geo in
+            let mid = geo.size.width / 2
+            ZStack(alignment: .topLeading) {
+                ForEach(-5...5, id: \.self) { step in
+                    Capsule().fill(step == 0 ? Stil.accent : Stil.staff)
+                        .frame(width: 3, height: step == 0 ? 44 : 22)
+                        .position(x: mid + CGFloat(step) / 5 * (mid - 10), y: 24)
+                }
+                if let cents {
+                    let clamped = min(max(cents, -50), 50)
+                    Circle().fill(abs(cents) <= 5 ? Stil.accent : Stil.ink).frame(width: 20, height: 20)
+                        .position(x: mid + CGFloat(clamped) / 50 * (mid - 10), y: 24)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: clamped)
+                }
             }
         }
-        .frame(height: 44)
+        .frame(height: 48)
         .accessibilityHidden(true)
     }
 }

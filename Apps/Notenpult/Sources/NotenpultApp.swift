@@ -10,6 +10,7 @@ struct NotenpultApp: App {
     @State private var recorder = TakeRecorder()
     /// Gewählte Sprache (Profil → Sprache); ein Wechsel zeichnet alles neu.
     @AppStorage(AppSprache.key) private var language = ""
+    @AppStorage(Aussehen.key) private var appearance = 0
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoSheetMusic", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -18,23 +19,43 @@ struct NotenpultApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { AppRecipe.apply($0) },
-                plan: { answers, next in
-                    PlanView(answers: answers, onContinue: next)
-                },
-                main: { RootView() }
-            )
-            .environment(core)
-            .environment(store)
-            .environment(metronome)
-            .environment(tuner)
-            .environment(recorder)
-            .environment(\.theme, AppRecipe.theme)
-            .environment(\.locale, AppSprache.locale)
-            .id(language)
+            AppWurzel()
+                .environment(core)
+                .environment(store)
+                .environment(metronome)
+                .environment(tuner)
+                .environment(recorder)
+                .environment(\.theme, AppRecipe.theme)
+                .environment(\.locale, AppSprache.locale)
+                .tint(Stil.accent)
+                .preferredColorScheme(Aussehen.scheme(appearance))
+                .id(language)
+                .onChange(of: language) { _, _ in
+                    core.paywall = AppRecipe.paywall
+                    Task { await PracticeReminder.refresh() }
+                }
+        }
+    }
+}
+
+/// Eigener Einstieg, dann der Hauptbereich. Ersetzt `CoreRoot` des Kerns, weil Fragen und Bezahlseite hier eigene sind;
+/// der Stand liegt im selben Schlüssel, damit niemand die Einrichtung ein zweites Mal sieht.
+struct AppWurzel: View {
+    @Environment(CoreServices.self) private var core
+    /// 0 und 1 = Einrichtung noch offen, 2 = fertig.
+    @AppStorage("core.stage") private var stage = 0
+
+    var body: some View {
+        @Bindable var core = core
+        Group {
+            if stage < 2 {
+                Einstieg { withAnimation(.easeInOut(duration: 0.25)) { stage = 2 } }
+            } else {
+                RootView()
+            }
+        }
+        .fullScreenCover(isPresented: $core.isPaywallPresented) {
+            Bezahlseite { core.isPaywallPresented = false }
         }
     }
 }

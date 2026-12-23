@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import Observation
+import UIKit
 
 /// Klick des Metronoms, selbst erzeugt (keine Audiodatei): kurzer Sinus mit schnell abfallender Hüllkurve.
 /// Schlag 1 jedes Takts ist höher und lauter.
@@ -32,36 +33,122 @@ enum ClickSound {
     }
 }
 
-/// Metronom über AVAudioEngine: ein Takt wird als Puffer erzeugt und in Schleife gespielt (genaues Timing
-/// ohne Zeitgeber). Die Schlag-Anzeige in der Ansicht folgt einem Zeitgeber und ist nur Anzeige.
+/// Hält den Bildschirm an, solange geübt wird, das Metronom läuft oder eine Aufnahme entsteht: Mit dem Instrument in der
+/// Hand kann niemand das Display antippen.
+@MainActor
+enum KeepAwake {
+    enum Reason: Hashable { case practice, metronome, recording, tuner }
+
+    private static var reasons: Set<Reason> = []
+    static var isOn: Bool { !reasons.isEmpty }
+
+    static func set(_ reason: Reason, _ on: Bool) {
+        if on { reasons.insert(reason) } else { reasons.remove(reason) }
+        UIApplication.shared.isIdleTimerDisabled = isOn
+    }
+}
+
+/// Wohin der Takt geht: im Betrieb die Tonausgabe, in Tests ein Zähler.
+@MainActor
+protocol ClickOutput: AnyObject {
+    /// Ausgabe hat sich geändert (Kopfhörer, Aufnahme): neu starten.
+    var onReset: (() -> Void)? { get set }
+    /// Spielt den Takt in Schleife, ab sofort.
+    func play(_ bar: [Float]) throws
+    func stop()
+}
+
+/// Ein Takt als Puffer in Schleife über AVAudioEngine: genaues Timing ohne Zeitgeber.
+@MainActor
+final class EngineClickOutput: ClickOutput {
+    var onReset: (() -> Void)?
+    private var engine: AVAudioEngine?
+    private var player: AVAudioPlayerNode?
+    private var observer: NSObjectProtocol?
+
+    private enum Failure: Error { case format }
+
+    func play(_ bar: [Float]) throws {
+        guard let format = AVAudioFormat(standardFormatWithSampleRate: ClickSound.sampleRate, channels: 1),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(bar.count)),
+              let channel = buffer.floatChannelData?[0] else { throw Failure.format }
+        buffer.frameLength = AVAudioFrameCount(bar.count)
+        bar.withUnsafeBufferPointer { source in
+            if let base = source.baseAddress { channel.update(from: base, count: bar.count) }
+        }
+        if engine == nil { try open(format) }
+        guard let engine, let player else { throw Failure.format }
+        if !engine.isRunning { try engine.start() }
+        player.stop()
+        player.scheduleBuffer(buffer, at: nil, options: .loops, completionHandler: nil)
+        player.play()
+    }
+
+    func stop() {
+        player?.stop()
+        engine?.stop()
+        if let observer { NotificationCenter.default.removeObserver(observer) }
+        observer = nil
+        player = nil
+        engine = nil
+    }
+
+    private func open(_ format: AVAudioFormat) throws {
+        AudioSessionHelper.activate(recording: false)
+        let engine = AVAudioEngine()
+        let player = AVAudioPlayerNode()
+        engine.attach(player)
+        engine.connect(player, to: engine.mainMixerNode, format: format)
+        try engine.start()
+        self.engine = engine
+        self.player = player
+        observer = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.onReset?() }
+        }
+    }
+}
+
+/// Metronom. Der Klang läuft als Schleife; die Schlag-Anzeige in der Ansicht folgt einem Zeitgeber und ist nur Anzeige.
 @MainActor
 @Observable
 final class Metronome {
     private(set) var bpm = 80
     private(set) var beatsPerBar = 4
     private(set) var isRunning = false
+    /// Der Ton ließ sich nicht starten: ehrlich zeigen statt stumm „läuft“.
+    private(set) var hasFailed = false
     /// Aktueller Schlag (0 = Schlag 1) für die Anzeige.
     private(set) var beat = 0
+    /// Zählt jeden Schlag, damit der Notenkopf auch bei einem Schlag pro Takt hüpft.
+    private(set) var pulse = 0
 
-    @ObservationIgnored private var engine: AVAudioEngine?
-    @ObservationIgnored private var player: AVAudioPlayerNode?
+    @ObservationIgnored private let output: ClickOutput
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var startedAt = Date()
     @ObservationIgnored private var tapTempo = TapTempo()
-    @ObservationIgnored private var configObserver: NSObjectProtocol?
+    @ObservationIgnored private var interruption: NSObjectProtocol?
+
+    init(output: ClickOutput? = nil) {
+        self.output = output ?? EngineClickOutput()
+        self.output.onReset = { [weak self] in self?.recover() }
+        interruption = AudioInterruption.observe { [weak self] began in
+            // Anruf oder Wecker: Der Knopf zeigt danach „Start“, weil wirklich nichts mehr klickt.
+            if began { self?.stop() }
+        }
+    }
 
     func setBpm(_ value: Int) {
         let next = TempoLadder.clamp(value)
         guard next != bpm else { return }
         bpm = next
-        if isRunning { restart() }
+        if isRunning { begin() }
     }
 
     func setBeats(_ value: Int) {
         let next = min(max(value, 1), 16)
         guard next != beatsPerBar else { return }
         beatsPerBar = next
-        if isRunning { restart() }
+        if isRunning { begin() }
     }
 
     func toggle() { isRunning ? stop() : start() }
@@ -73,73 +160,42 @@ final class Metronome {
 
     func start() {
         guard !isRunning else { return }
-        AudioSessionHelper.activate(recording: false)
-        let engine = AVAudioEngine()
-        let player = AVAudioPlayerNode()
-        guard let format = AVAudioFormat(standardFormatWithSampleRate: ClickSound.sampleRate, channels: 1) else { return }
-        engine.attach(player)
-        engine.connect(player, to: engine.mainMixerNode, format: format)
-        do {
-            try engine.start()
-        } catch {
-            return
-        }
-        self.engine = engine
-        self.player = player
-        configObserver = NotificationCenter.default.addObserver(
-            forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
-        ) { _ in
-            // z. B. Kopfhörer eingesteckt oder Aufnahme gestartet: Klang neu aufsetzen.
-            Task { @MainActor in self.recover() }
-        }
-        isRunning = true
-        schedule()
+        begin()
     }
 
     func stop() {
         timer?.invalidate()
         timer = nil
-        player?.stop()
-        engine?.stop()
-        if let configObserver { NotificationCenter.default.removeObserver(configObserver) }
-        configObserver = nil
-        player = nil
-        engine = nil
+        if isRunning { output.stop() }
         isRunning = false
         beat = 0
-    }
-
-    private func restart() {
-        guard isRunning, let player else { return }
-        player.stop()
-        schedule()
+        KeepAwake.set(.metronome, false)
     }
 
     private func recover() {
         guard isRunning else { return }
-        stop()
-        start()
+        output.stop()
+        begin()
     }
 
-    private func schedule() {
-        guard let engine, let player,
-              let format = AVAudioFormat(standardFormatWithSampleRate: ClickSound.sampleRate, channels: 1) else { return }
-        let samples = ClickSound.bar(bpm: bpm, beats: beatsPerBar)
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count)),
-              let channel = buffer.floatChannelData?[0] else { return }
-        buffer.frameLength = AVAudioFrameCount(samples.count)
-        samples.withUnsafeBufferPointer { source in
-            if let base = source.baseAddress { channel.update(from: base, count: samples.count) }
+    private func begin() {
+        do {
+            try output.play(ClickSound.bar(bpm: bpm, beats: beatsPerBar))
+        } catch {
+            output.stop()
+            stop()
+            hasFailed = true
+            return
         }
-        if !engine.isRunning { try? engine.start() }
-        player.scheduleBuffer(buffer, at: nil, options: .loops, completionHandler: nil)
-        player.play()
+        hasFailed = false
+        isRunning = true
+        KeepAwake.set(.metronome, true)
         startedAt = Date()
         beat = 0
+        pulse += 1
         timer?.invalidate()
-        let interval = 60.0 / Double(bpm)
-        let timer = Timer(timeInterval: interval, repeats: true) { _ in
-            Task { @MainActor in self.advance() }
+        let timer = Timer(timeInterval: 60.0 / Double(bpm), repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.advance() }
         }
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
@@ -150,5 +206,19 @@ final class Metronome {
         let elapsed = Date().timeIntervalSince(startedAt)
         let beats = Int((elapsed * Double(bpm) / 60).rounded())
         beat = beats % max(beatsPerBar, 1)
+        pulse += 1
+    }
+}
+
+/// Unterbrechung des Tons durch Anruf, Wecker oder eine andere App.
+enum AudioInterruption {
+    /// Ruft mit `true` beim Beginn und mit `false` am Ende auf, auf dem Hauptfaden.
+    @MainActor
+    static func observe(_ report: @escaping @MainActor (Bool) -> Void) -> NSObjectProtocol {
+        NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { note in
+            guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  let kind = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+            MainActor.assumeIsolated { report(kind == .began) }
+        }
     }
 }

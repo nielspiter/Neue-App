@@ -9,6 +9,9 @@ enum DiaryMath {
         var labels: [String]
         var minutes: Int { perDay.reduce(0, +) }
         var days: Int { perDay.filter { $0 > 0 }.count }
+
+        /// Tage, an denen das eigene Minutenziel erreicht war.
+        func reached(_ goal: Int) -> Int { perDay.filter { $0 > 0 && $0 >= goal }.count }
     }
 
     static func week(_ sessions: [PracticeSession], now: Date, calendar: Calendar = .current) -> Week {
@@ -17,138 +20,138 @@ enum DiaryMath {
         var labels: [String] = []
         for offset in stride(from: -6, through: 0, by: 1) {
             let day = calendar.date(byAdding: .day, value: offset, to: today) ?? today
-            let minutes = sessions.filter { !$0.isTeacherNote && calendar.isDate($0.date, inSameDayAs: day) }
-                .reduce(0) { $0 + $1.minutes }
-            perDay.append(minutes)
+            perDay.append(minutes(sessions, on: day, calendar: calendar))
             labels.append(day.local(.dateTime.weekday(.narrow)))
         }
         return Week(perDay: perDay, labels: labels)
+    }
+
+    static func minutes(_ sessions: [PracticeSession], on day: Date, calendar: Calendar = .current) -> Int {
+        sessions.filter { !$0.isTeacherNote && calendar.isDate($0.date, inSameDayAs: day) }.reduce(0) { $0 + $1.minutes }
     }
 
     /// Übetage in Folge (Kern `Streaks`).
     static func streak(_ sessions: [PracticeSession], now: Date) -> Int {
         Streaks.compute(dates: sessions.filter { !$0.isTeacherNote && $0.minutes > 0 }.map(\.date), now: now).current
     }
-}
 
-/// Minuten der Woche als dünne senkrechte Striche (keine Balken-Kacheln).
-struct WeekBars: View {
-    let minutes: [Int]
-    let labels: [String]
-
-    var body: some View {
-        let peak = max(minutes.max() ?? 0, 1)
-        HStack(alignment: .bottom, spacing: 0) {
-            ForEach(Array(minutes.enumerated()), id: \.offset) { index, value in
-                VStack(spacing: 4) {
-                    Text(value > 0 ? "\(value)" : "")
-                        .font(Stil.text(.caption2))
-                        .monospacedDigit()
-                        .foregroundStyle(Stil.muted)
-                    Rectangle()
-                        .fill(index == minutes.count - 1 ? Stil.accent : Stil.ink)
-                        .frame(width: 3, height: max(value > 0 ? 4 : 1, 48 * CGFloat(value) / CGFloat(peak)))
-                        .opacity(value > 0 ? 1 : 0.3)
-                    Text(index < labels.count ? labels[index] : "")
-                        .font(Stil.text(.caption2))
-                        .foregroundStyle(Stil.muted)
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-        .frame(height: 84, alignment: .bottom)
-        .accessibilityElement()
-        .accessibilityLabel(T("a11y.week", minutes.reduce(0, +)))
-    }
-}
-
-/// Tagebuch: Einheiten (mit Lehrer-Notizen) und Fortschritt.
-struct DiaryView: View {
-    @Environment(PieceStore.self) private var store
-    @State private var page = "entries"
-    @State private var showEntry = false
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    PultTitle(T("diary.title"))
-                    Picker(T("diary.title"), selection: $page) {
-                        Text(T("diary.entries")).tag("entries")
-                        Text(T("diary.progress")).tag("progress")
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.top, 12)
-                    DeskEdge().padding(.top, 12)
-                    if page == "entries" {
-                        entries
-                    } else {
-                        ProgressScreen()
-                    }
-                }
-                .pultMargins()
-                .padding(.vertical, 12)
-            }
-            .pultBackground()
-            .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showEntry) { EntrySheet() }
-            .onAppear {
-                if UserDefaults.standard.string(forKey: "shotDiary") == "progress" { page = "progress" }
-            }
-        }
-    }
-
-    private struct DayGroup: Identifiable {
+    struct Day: Identifiable, Equatable {
         let day: Date
         let items: [PracticeSession]
         var id: Date { day }
     }
 
-    private var groups: [DayGroup] {
-        let calendar = Calendar.current
-        let grouped = Dictionary(grouping: store.sessions) { calendar.startOfDay(for: $0.date) }
-        return grouped.keys.sorted(by: >).map { day in
-            DayGroup(day: day, items: (grouped[day] ?? []).sorted { $0.date > $1.date })
+    /// Einträge nach Tagen, der neueste zuerst.
+    static func days(_ sessions: [PracticeSession], calendar: Calendar = .current) -> [Day] {
+        let grouped = Dictionary(grouping: sessions) { calendar.startOfDay(for: $0.date) }
+        return grouped.keys.sorted(by: >).map { day in Day(day: day, items: (grouped[day] ?? []).sorted { $0.date > $1.date }) }
+    }
+}
+
+/// Minuten der letzten sieben Tage; heute blau.
+struct WeekBars: View {
+    let week: DiaryMath.Week
+
+    var body: some View {
+        let peak = max(week.perDay.max() ?? 0, 1)
+        HStack(alignment: .bottom, spacing: 0) {
+            ForEach(Array(week.perDay.enumerated()), id: \.offset) { index, value in
+                let today = index == week.perDay.count - 1
+                VStack(spacing: 8) {
+                    Capsule().fill(value == 0 ? Stil.staff : today ? Stil.accent : Stil.ink)
+                        .frame(width: 12, height: value == 0 ? 12 : 12 + 68 * CGFloat(value) / CGFloat(peak))
+                    Text(index < week.labels.count ? week.labels[index] : "").font(Stil.text(.caption)).foregroundStyle(today ? Stil.accent : Stil.muted)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(minHeight: 108, alignment: .bottom)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("a11y.week", week.minutes))
+    }
+}
+
+/// Tagebuch: die Woche als große Zahl, darunter jeder Tag mit seinen Einträgen. Antippen ändert einen Eintrag.
+struct DiaryView: View {
+    @Environment(PieceStore.self) private var store
+    @AppStorage(AppRecipe.minutesKey) private var goal = 20
+    @State private var sheet: Entry?
+
+    private enum Entry: Identifiable {
+        case new
+        case edit(PracticeSession)
+        var id: String {
+            switch self {
+            case .new: return "new"
+            case .edit(let session): return session.id.uuidString
+            }
         }
     }
 
-    private var entries: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                showEntry = true
-            } label: {
-                Label(T("diary.add"), systemImage: "plus")
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    PultTitle(T("diary.title"))
+                    Spacer(minLength: 8)
+                    RoundButton(symbol: "plus", label: T("diary.add")) { sheet = .new }.accessibilityIdentifier("addEntry")
+                }
+                week.padding(.top, 14)
+                entries.padding(.top, 20)
             }
-            .buttonStyle(.pultSecondary)
+            .pultMargins()
             .padding(.top, 16)
-
-            if store.sessions.isEmpty {
-                Text(T("diary.empty"))
-                    .font(Stil.text(.body))
-                    .foregroundStyle(Stil.muted)
-                    .padding(.top, 20)
+            .padding(.bottom, 28)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .pultBackground()
+        .sheet(item: $sheet) { entry in
+            switch entry {
+            case .new: EntrySheet(session: nil)
+            case .edit(let session): EntrySheet(session: session)
             }
-            ForEach(groups) { group in
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack {
-                        PultLabel(group.day.local(.dateTime.weekday(.wide).day().month(.wide)))
-                        let minutes = group.items.filter { !$0.isTeacherNote }.reduce(0) { $0 + $1.minutes }
-                        if minutes > 0 {
-                            Text(T("diary.minutes", minutes))
-                                .font(Stil.label)
-                                .foregroundStyle(Stil.muted)
-                                .fixedSize()
-                        }
-                    }
-                    .padding(.top, 22)
-                    .padding(.bottom, 4)
-                    ForEach(group.items) { session in
-                        SessionRow(session: session)
-                            .contextMenu {
-                                Button(T("diary.delete"), role: .destructive) { store.deleteSession(session.id) }
-                            }
-                        Hairline()
-                    }
+        }
+        .onAppear { if UserDefaults.standard.string(forKey: "shotOpen") == "entry" { sheet = .new } }
+    }
+
+    private var week: some View {
+        let week = DiaryMath.week(store.sessions, now: store.today)
+        let streak = DiaryMath.streak(store.sessions, now: store.today)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: "\(week.minutes)").font(Stil.figure(size: 72)).foregroundStyle(Stil.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.vertical, -6)
+            Text(T("diary.week")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            WeekBars(week: week).padding(.top, 22)
+            if week.minutes > 0 {
+                Text([T("diary.goal", week.reached(goal), goal), streak > 1 ? T("progress.streak", streak) : ""].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var entries: some View {
+        if store.sessions.isEmpty {
+            Text(T("diary.empty")).font(Stil.text(.body)).foregroundStyle(Stil.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+        }
+        LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(DiaryMath.days(store.sessions)) { group in
+                PultLabel(group.day.local(.dateTime.weekday(.wide).day().month(.wide)))
+                    .padding(.top, 20)
+                    .padding(.bottom, 2)
+                ForEach(group.items) { session in
+                    Button { sheet = .edit(session) } label: { SessionRow(session: session) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("entry")
+                    Hairline()
                 }
             }
         }
@@ -160,160 +163,127 @@ private struct SessionRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if session.isTeacherNote {
-                Text(T("diary.teacher"))
-                    .font(Stil.label)
-                    .textCase(.uppercase)
-                    .foregroundStyle(Stil.accent)
-            } else {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(T("diary.row.minutes", session.minutes))
-                        .font(Stil.figure(.body))
-                        .foregroundStyle(Stil.ink)
-                    if session.bpm > 0 {
-                        Text("♩ \(session.bpm)")
-                            .font(Stil.figure(.body))
-                            .foregroundStyle(Stil.muted)
-                    }
-                    Spacer()
-                    Text(session.date.local(date: .omitted, time: .shortened))
-                        .font(Stil.text(.footnote))
-                        .foregroundStyle(Stil.muted)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(title).font(Stil.text(.body)).foregroundStyle(session.isTeacherNote ? Stil.accent : Stil.ink)
+                Spacer(minLength: 8)
+                if !session.isTeacherNote {
+                    Text(T("diary.minutes", session.minutes)).font(Stil.text(.body)).monospacedDigit().foregroundStyle(Stil.ink).fixedSize()
                 }
             }
-            Text(session.sectionLabel.isEmpty ? session.pieceTitle : "\(session.pieceTitle) – \(session.sectionLabel)")
-                .font(Stil.text(.subheadline))
-                .foregroundStyle(Stil.muted)
-            if !session.note.isEmpty {
-                Text(session.note)
-                    .font(session.isTeacherNote ? Stil.title(.body) : Stil.text(.body))
-                    .italic(session.isTeacherNote)
-                    .foregroundStyle(Stil.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if !detail.isEmpty { Text(detail).font(Stil.text(.footnote)).foregroundStyle(Stil.muted) }
+            if !session.note.isEmpty { Text(session.note).font(Stil.text(.subheadline)).foregroundStyle(Stil.ink).padding(.top, 2) }
         }
-        .padding(.vertical, 12)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var title: String {
+        if session.isTeacherNote { return T("diary.teacher") }
+        return session.pieceTitle.isEmpty ? T("entry.practice") : session.pieceTitle
+    }
+
+    private var detail: String {
+        var parts = [session.sectionLabel]
+        if session.isTeacherNote { parts.insert(session.pieceTitle, at: 0) }
+        if session.bpm > 0 { parts.append(T("diary.bpm", session.bpm)) }
+        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
-/// Eintrag von Hand: Übe-Einheit (Minuten, Tempo) oder Notiz vom Lehrer.
+/// Eintrag anlegen, ändern oder löschen: Übe-Einheit oder Notiz aus dem Unterricht.
 struct EntrySheet: View {
     @Environment(PieceStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @State private var isTeacher = true
+    let session: PracticeSession?
+    @State private var isTeacher: Bool
     @State private var pieceID: UUID?
-    @State private var minutes = 20
-    @State private var bpm = 0
-    @State private var note = ""
-    @State private var date = CoreClock.now
+    @State private var minutes: Int
+    @State private var bpm: Int
+    @State private var note: String
+    @State private var date: Date
+    @State private var loaded = false
+
+    init(session: PracticeSession?) {
+        self.session = session
+        _isTeacher = State(initialValue: session?.isTeacherNote ?? false)
+        _pieceID = State(initialValue: session?.pieceID)
+        _minutes = State(initialValue: max(session?.minutes ?? 20, 1))
+        _bpm = State(initialValue: session?.bpm ?? 0)
+        _note = State(initialValue: session?.note ?? "")
+        _date = State(initialValue: session?.date ?? CoreClock.now)
+    }
+
+    private var canSave: Bool { !isTeacher || !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Picker(T("entry.kind"), selection: $isTeacher) {
-                    Text(T("entry.teacher")).tag(true)
-                    Text(T("entry.practice")).tag(false)
-                }
-                .pickerStyle(.segmented)
-                .listRowBackground(Stil.paper)
-
-                Picker(T("entry.piece"), selection: $pieceID) {
-                    Text(T("entry.piece.none")).tag(UUID?.none)
-                    ForEach(store.pieces) { piece in
-                        Text(piece.displayTitle).tag(UUID?.some(piece.id))
+        VStack(spacing: 0) {
+            SheetHead(action: T("common.save"), enabled: canSave, onClose: { dismiss() }, onAction: save)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    PultTitle(T(session == nil ? "entry.title" : "entry.edit"), style: .title2).padding(.bottom, 16)
+                    WordChoice(options: [(value: false, title: T("entry.practice")), (value: true, title: T("entry.teacher"))], selection: $isTeacher)
+                        .padding(.bottom, 10)
+                    Menu {
+                        Button(T("entry.piece.none")) { pieceID = nil }
+                        ForEach(store.pieces) { piece in Button(piece.displayTitle) { pieceID = piece.id } }
+                    } label: { ChoiceRow(title: T("entry.piece"), value: store.piece(pieceID)?.displayTitle ?? oldTitle ?? T("entry.piece.none")) }
+                    Hairline()
+                    DatePicker(selection: $date, in: ...max(CoreClock.now, date)) { Text(T("entry.date")).font(Stil.text(.body)).foregroundStyle(Stil.ink) }
+                        .tint(Stil.accentFill)
+                        .frame(minHeight: 58)
+                    if !isTeacher {
+                        Hairline()
+                        StepRow(title: T("progress.minutes"), value: "\(minutes)") { minutes = min(max((minutes / 5 + $0) * 5, 5), 600) }
+                        Hairline()
+                        StepRow(title: T("result.tempo"), value: bpm == 0 ? "–" : "\(bpm)") { step in
+                            bpm = bpm == 0 ? (step > 0 ? 60 : 0) : (bpm + step * 2 < 30 ? 0 : min(bpm + step * 2, 240))
+                        }
+                    }
+                    PultField(title: T(isTeacher ? "entry.note.teacher" : "entry.note"), text: $note, lines: 3...8).padding(.top, 16)
+                    if let session {
+                        Button(T("diary.delete")) {
+                            store.deleteSession(session.id)
+                            dismiss()
+                        }
+                        .buttonStyle(PultLinkStyle(color: Stil.muted))
+                        .padding(.top, 18)
+                        .accessibilityIdentifier("deleteEntry")
                     }
                 }
-                DatePicker(T("entry.date"), selection: $date, in: ...CoreClock.now)
-                if !isTeacher {
-                    Stepper(T("entry.minutes", minutes), value: $minutes, in: 1...240, step: 5)
-                    Stepper(bpm == 0 ? T("entry.bpm.none") : T("entry.bpm", bpm), value: $bpm, in: 0...240, step: 2)
-                }
-                Section {
-                    TextField(isTeacher ? T("entry.note.teacher") : T("entry.note"), text: $note, axis: .vertical)
-                        .lineLimit(3...8)
-                }
+                .pultMargins()
+                .padding(.top, 6)
+                .padding(.bottom, 28)
             }
-            .scrollContentBackground(.hidden)
-            .background(Stil.paper)
-            .navigationTitle(T("entry.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) { save() }
-                        .disabled(isTeacher && note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }
-            }
-            .onAppear { pieceID = pieceID ?? store.todayPiece?.id }
+            .scrollDismissesKeyboard(.interactively)
         }
+        .pultBackground()
+        .onAppear {
+            guard !loaded else { return }
+            loaded = true
+            if session == nil { pieceID = store.todayPiece?.id }
+        }
+    }
+
+    /// Titel eines inzwischen gelöschten Stücks: bleibt im Eintrag stehen, solange kein anderes gewählt wird.
+    private var oldTitle: String? {
+        guard let session, session.pieceID != nil, session.pieceID == pieceID, !session.pieceTitle.isEmpty else { return nil }
+        return session.pieceTitle
     }
 
     private func save() {
         let piece = store.piece(pieceID)
-        store.addSession(PracticeSession(
-            date: date, minutes: isTeacher ? 0 : minutes, pieceID: piece?.id, pieceTitle: piece?.displayTitle ?? "",
-            sectionID: nil, sectionLabel: "", bpm: isTeacher ? 0 : bpm,
+        let samePiece = session?.pieceID == pieceID
+        let result = PracticeSession(
+            id: session?.id ?? UUID(), date: date, minutes: isTeacher ? 0 : minutes, pieceID: pieceID,
+            pieceTitle: piece?.displayTitle ?? oldTitle ?? "", sectionID: samePiece ? session?.sectionID : nil,
+            sectionLabel: samePiece ? session?.sectionLabel ?? "" : "", bpm: isTeacher ? 0 : bpm,
             note: note.trimmingCharacters(in: .whitespacesAndNewlines), isTeacherNote: isTeacher
-        ))
+        )
+        if session == nil { store.addSession(result) } else { store.updateSession(result) }
         dismiss()
-    }
-}
-
-/// Fortschritt: Woche, Serie, je Stück der Stand, Fahrplan bis zum Auftritt.
-struct ProgressScreen: View {
-    @Environment(PieceStore.self) private var store
-
-    var body: some View {
-        let week = DiaryMath.week(store.sessions, now: CoreClock.now)
-        let streak = DiaryMath.streak(store.sessions, now: CoreClock.now)
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 8) {
-                PultLabel(T("progress.week"))
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("\(week.minutes)")
-                        .font(Stil.figure(.largeTitle))
-                        .foregroundStyle(Stil.ink)
-                    Text(T("progress.minutes"))
-                        .font(Stil.text(.subheadline))
-                        .foregroundStyle(Stil.muted)
-                    Spacer()
-                    if streak > 1 {
-                        Text(T("progress.streak", streak))
-                            .font(Stil.text(.subheadline, weight: .semibold))
-                            .foregroundStyle(Stil.accent)
-                    }
-                }
-                WeekBars(minutes: week.perDay, labels: week.labels)
-            }
-            .padding(.top, 20)
-
-            ForEach(store.pieces) { piece in
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(piece.displayTitle)
-                            .font(Stil.title(.title3))
-                            .foregroundStyle(Stil.ink)
-                        Spacer()
-                        Text("\(Int((piece.progress * 100).rounded())) %")
-                            .font(Stil.figure(.title3))
-                            .foregroundStyle(Stil.ink)
-                    }
-                    ThinBar(value: piece.progress)
-                    StaffStrip(sections: piece.sections, selected: nil, height: 30, showsBarNumbers: false)
-                    Text(SectionCounts.text(piece))
-                        .font(Stil.text(.footnote))
-                        .foregroundStyle(Stil.muted)
-                    if piece.performanceDate != nil {
-                        PlanBlock(piece: piece)
-                            .padding(.top, 8)
-                    }
-                    Hairline().padding(.top, 8)
-                }
-                .padding(.top, Stil.gap)
-            }
-        }
     }
 }

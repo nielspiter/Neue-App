@@ -149,6 +149,22 @@ final class TunerEngine {
 
     @ObservationIgnored private var engine: AVAudioEngine?
     @ObservationIgnored private var lastHeard = Date.distantPast
+    @ObservationIgnored private var interruption: NSObjectProtocol?
+    /// Durch einen Anruf angehalten: danach von selbst weiterhören.
+    @ObservationIgnored private var wasInterrupted = false
+
+    init() {
+        interruption = AudioInterruption.observe { [weak self] began in
+            guard let self else { return }
+            if began {
+                self.wasInterrupted = self.status == .listening
+                self.stop()
+            } else if self.wasInterrupted {
+                self.wasInterrupted = false
+                self.start()
+            }
+        }
+    }
 
     func setA4(_ value: Double) {
         a4 = min(max(value, NoteMath.a4Range.lowerBound), NoteMath.a4Range.upperBound)
@@ -161,6 +177,7 @@ final class TunerEngine {
         // Systemabfrage nicht über den folgenden Fotos stehen bleibt. Im normalen Betrieb fragt erst das Öffnen des Stimmgeräts.
         if UserDefaults.standard.string(forKey: "shotOpen") == "tuner" {
             status = .listening
+            KeepAwake.set(.tuner, true)
             reading = NoteMath.reading(frequency: a4 * pow(2, 4.0 / 1200), a4: a4)
             return
         }
@@ -185,9 +202,12 @@ final class TunerEngine {
         engine = nil
         if status == .listening { status = .idle }
         reading = nil
+        KeepAwake.set(.tuner, false)
     }
 
     private func begin() {
+        // Die Frage nach dem Mikrofon kann zweimal beantwortet ankommen: nur einmal zuhören.
+        guard status != .listening else { return }
         AudioSessionHelper.activate(recording: true)
         let engine = AVAudioEngine()
         let input = engine.inputNode
@@ -203,6 +223,7 @@ final class TunerEngine {
             try engine.start()
             self.engine = engine
             status = .listening
+            KeepAwake.set(.tuner, true)
         } catch {
             input.removeTap(onBus: 0)
             status = .unavailable

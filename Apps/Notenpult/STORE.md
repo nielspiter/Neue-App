@@ -3,7 +3,7 @@
 Stand 18.12.2026. Nichts davon ist eingereicht – eingereicht wird nur mit dem Ja des Inhabers (Messlatte, Freigaberegel).
 Längen automatisch geprüft (Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100, Beschreibung ≤ 4000 Zeichen). Keine fremden App- oder Markennamen (Apple 2.3.7).
 Preise stehen absichtlich nicht im Text (werden in App Store Connect je Land angezeigt). Datenschutz wie im Datenblatt (`Sources/Recipe.swift`), nie pauschal „alles bleibt auf dem iPhone“.
-Prüfhinweis für Apple: `APPREVIEW.md`. Bildschirmfotos: `docs/screenshots/Notenpult-*.jpg` (Deutsch), weitere Sprachen über `screenshots.txt` mit `-app.language`.
+Prüfhinweis für Apple: `APPREVIEW.md`. Bildschirmfotos: Liste in `screenshots.txt`, weitere Sprachen mit `-app.language`. Seit 23.12.2026 geht ein Stück auch ohne Foto; die Beschreibungen können das beim nächsten Durchgang nennen.
 
 ## Deutsch (de)
 
@@ -26,7 +26,7 @@ DIE TEMPO-TREPPE
 Jeder Abschnitt beginnt langsam. Sauber gespielt: 4 Schläge schneller. Zweimal daneben: eine Stufe zurück. Erst im Zieltempo gilt ein Abschnitt als sauber.
 
 ÜBEN MIT DEN EIGENEN NOTEN
-Der Ausschnitt deines Notenfotos, darüber das Tempo, Metronom eingebaut. Nach jedem Durchgang sagst du ehrlich „sauber“ oder „nochmal“.
+Der Ausschnitt deines Notenfotos, darüber das Tempo, Metronom eingebaut. Das ganze Blatt liegt einen Tipp entfernt. Nach jedem Durchgang sagst du ehrlich „sauber“ oder „nochmal“. Du entscheidest das selbst, die App hört nicht mit.
 
 FAHRPLAN BIS ZUM VORSPIEL (Plus)
 Datum eintragen – NotaVolta plant Woche für Woche das Ziel-Tempo jedes Abschnitts und lässt eine Woche Puffer zum Durchspielen.
@@ -63,7 +63,7 @@ THE TEMPO LADDER
 Every section starts slowly. Played clean: 4 bpm faster. Missed twice: one step back. A section only counts as clean at goal tempo.
 
 PRACTISE FROM YOUR OWN PAGE
-The crop of your photo, the tempo above it, metronome built in. After each run you say honestly "clean" or "again".
+The crop of your photo, the tempo above it, metronome built in. After each run you say honestly "clean" or "again". You decide; the app does not listen.
 
 PLAN TO THE PERFORMANCE (Plus)
 Enter a date – NotaVolta sets a goal tempo for each section week by week and keeps a buffer week for full run-throughs.
@@ -100,7 +100,7 @@ L’ESCALIER DU TEMPO
 Chaque section commence lentement. Propre : 4 battements plus vite. Deux fois raté : un palier en arrière. Une section n’est « propre » qu’au tempo visé.
 
 TRAVAILLER SUR VOTRE PAGE
-L’extrait de votre photo, le tempo au-dessus, métronome intégré. Après chaque passage, vous dites honnêtement « propre » ou « encore ».
+L’extrait de votre photo, le tempo au-dessus, métronome intégré. Après chaque passage, vous dites honnêtement « propre » ou « encore ». C’est vous qui décidez, l’app n’écoute pas.
 
 PLANNING JUSQU’AU CONCERT (Plus)
 Saisissez une date – NotaVolta fixe semaine après semaine un tempo cible par section et garde une semaine de marge pour tout jouer.
@@ -137,7 +137,7 @@ LA ESCALERA DE TEMPO
 Cada sección empieza despacio. Limpia: 4 pulsos más rápido. Dos fallos seguidos: un escalón atrás. Solo cuenta como limpia al tempo objetivo.
 
 PRACTICA CON TU PROPIA PÁGINA
-El recorte de tu foto, el tempo encima, metrónomo incluido. Tras cada pasada dices con honestidad «limpio» u «otra vez».
+El recorte de tu foto, el tempo encima, metrónomo incluido. Tras cada pasada dices con honestidad «limpio» u «otra vez». Tú decides; la app no escucha.
 
 PLAN HASTA LA ACTUACIÓN (Plus)
 Indica una fecha: NotaVolta fija semana a semana un tempo objetivo por sección y deja una semana de margen para tocar todo seguido.
@@ -174,7 +174,7 @@ LA SCALA DEL TEMPO
 Ogni sezione parte lenta. Pulita: 4 battiti più veloce. Due errori di fila: un gradino indietro. Una sezione è pulita solo al tempo obiettivo.
 
 STUDIA SULLA TUA PAGINA
-Il ritaglio della tua foto, il tempo sopra, metronomo incluso. Dopo ogni esecuzione dici onestamente «pulito» o «ancora».
+Il ritaglio della tua foto, il tempo sopra, metronomo incluso. Dopo ogni esecuzione dici onestamente «pulito» o «ancora». Decidi tu, l’app non ascolta.
 
 PIANO FINO ALL’ESIBIZIONE (Plus)
 Inserisci una data: NotaVolta fissa settimana per settimana un tempo obiettivo per sezione e lascia una settimana di margine per suonare tutto.
@@ -211,7 +211,7 @@ A ESCADA DE ANDAMENTO
 Cada secção começa devagar. Limpo: 4 batidas mais rápido. Dois erros seguidos: um degrau atrás. Só conta como limpo no andamento-alvo.
 
 ESTUDE NA SUA PRÓPRIA PÁGINA
-O recorte da sua fotografia, o andamento em cima, metrónomo incluído. Depois de cada passagem, diz com honestidade «limpo» ou «outra vez».
+O recorte da sua fotografia, o andamento em cima, metrónomo incluído. Depois de cada passagem, diz com honestidade «limpo» ou «outra vez». A decisão é sua, a app não ouve.
 
 PLANO ATÉ À ATUAÇÃO (Plus)
 Indique uma data: o NotaVolta define semana a semana um andamento-alvo por secção e deixa uma semana de folga para tocar tudo seguido.
@@ -248,7 +248,7 @@ DE TEMPOTRAP
 Elk deel begint langzaam. Zuiver gespeeld: 4 tellen sneller. Twee keer mis: één trede terug. Pas op doeltempo telt een deel als zuiver.
 
 OEFENEN OP JE EIGEN BLAD
-De uitsnede van je foto, het tempo erboven, metronoom ingebouwd. Na elke keer zeg je eerlijk „zuiver” of „nog eens”.
+De uitsnede van je foto, het tempo erboven, metronoom ingebouwd. Na elke keer zeg je eerlijk „zuiver” of „nog eens”. Jij beslist, de app luistert niet mee.
 
 PLAN TOT HET VOORSPELEN (Plus)
 Vul een datum in – NotaVolta legt per week een doeltempo per deel vast en houdt een bufferweek om alles door te spelen.
@@ -285,7 +285,7 @@ SCHODY TEMPA
 Każdy fragment zaczyna się powoli. Czysto: o 4 uderzenia szybciej. Dwa razy źle: stopień w dół. Fragment jest czysty dopiero w tempie docelowym.
 
 ĆWICZ ZE SWOJEJ STRONY
-Wycinek twojego zdjęcia, nad nim tempo, wbudowany metronom. Po każdym przejściu uczciwie mówisz „czysto” albo „jeszcze raz”.
+Wycinek twojego zdjęcia, nad nim tempo, wbudowany metronom. Po każdym przejściu uczciwie mówisz „czysto” albo „jeszcze raz”. Decydujesz Ty, aplikacja nie słucha.
 
 PLAN DO WYSTĘPU (Plus)
 Wpisz datę – NotaVolta wyznacza tydzień po tygodniu tempo docelowe dla każdego fragmentu i zostawia tydzień zapasu na granie całości.

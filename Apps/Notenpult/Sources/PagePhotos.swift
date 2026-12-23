@@ -24,6 +24,14 @@ extension PieceStore {
         piece.photoFiles = names.isEmpty ? nil : names
     }
 
+    /// Eigene Notenfotos zu einem Stück ohne Auswertung hinzufügen: nur zum Ansehen beim Üben, nichts wird gesendet.
+    func addPages(_ images: [UIImage], to pieceID: UUID) {
+        guard var piece = self.piece(pieceID) else { return }
+        let old = (0..<(piece.photoFiles?.count ?? 0)).compactMap { photo(of: piece, page: $0) }
+        attachPhotos(old + images, to: &piece)
+        update(piece)
+    }
+
     /// Foto einer Seite (Index ab 0), nil wenn keins gespeichert ist.
     func photo(of piece: Piece, page: Int) -> UIImage? {
         guard let files = piece.photoFiles, files.indices.contains(page) else { return nil }

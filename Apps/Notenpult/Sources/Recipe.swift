@@ -11,9 +11,8 @@ enum AppRecipe {
     /// Ohne Abo: ein eigenes Stück (das Beispielstück zählt nicht).
     static let freePieces = 1
 
-    /// Aufbau-Vorschlag (VARIANTEN.md trägt die Zeile ein): Menü quiet · Fortschritt counter · Antworten rows · Titel links ·
-    /// Fragen → Plan → App · Bezahlseite calm · Analyse checklist · Rahmen portrait · Fahrplan timeline · Karten outlined ·
-    /// Knöpfe block, solid · Hintergrund plain · Schrift serif, heavy. Farben und Ecken kommen aus `NotenpultStyle`.
+    /// Aussehen der Kern-Bausteine, die NotaVolta noch benutzt (Kamera, Zustimmung, Auswertung). Einstieg, Menüleiste, Profil und
+    /// Bezahlseite sind eigene Seiten. Farben und Ecken kommen aus `NotenpultStyle`.
     static let theme: Theme = {
         var theme = Theme(
             accent: Stil.accentFill,
@@ -22,8 +21,8 @@ enum AppRecipe {
             fontDesign: Stil.titleDesign,
             cornerRadius: Stil.corner,
             scanSymbol: "music.note",
-            surface: Stil.filledFrames ? .filled : .outlined,
-            buttonShape: Stil.pillButtons ? .capsule : .block,
+            surface: .outlined,
+            buttonShape: .capsule,
             buttonFill: .solid,
             backdrop: .plain,
             headingWeight: Stil.titleWeight,
@@ -71,20 +70,20 @@ enum AppRecipe {
         showsMedicalDisclaimer: false
     )
 
-    static let paywall = PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "music.note.list", text: T("paywall.b.pieces"), freeValue: "1", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "metronome", text: T("paywall.b.metronome"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "tuningfork", text: T("paywall.b.tuner"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "book.closed", text: T("paywall.b.diary"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "calendar", text: T("paywall.b.plan")),
-            PaywallBenefit(systemImage: "waveform", text: T("paywall.b.compare"))
-        ],
-        symbol: "music.note",
-        freeNote: T("paywall.free")
-    )
+    /// Ehrliche Bezahlseite: nur, was Plus wirklich dazu gibt; alles andere steht im Satz darunter als gratis.
+    static var paywall: PaywallContent {
+        PaywallContent(
+            headline: T("paywall.headline"),
+            subheadline: nil,
+            benefits: [
+                PaywallBenefit(systemImage: "music.note.list", text: T("paywall.b.pieces"), freeValue: "\(freePieces)", premiumValue: "∞"),
+                PaywallBenefit(systemImage: "calendar", text: T("paywall.b.plan")),
+                PaywallBenefit(systemImage: "waveform", text: T("paywall.b.compare"))
+            ],
+            symbol: "music.note",
+            freeNote: T("paywall.free")
+        )
+    }
 
     static func scanConfig() -> ScanFlowConfig {
         ScanFlowConfig(
@@ -104,7 +103,7 @@ enum AppRecipe {
         )
     }
 
-    /// Was die KI zusätzlich erfährt: nur Instrument und Niveau aus dem Fragebogen bzw. Profil.
+    /// Was die KI zusätzlich erfährt: nur Instrument und Niveau aus Einstieg und Profil.
     static func context(defaults: UserDefaults = .standard) -> [String: String] {
         var values: [String: String] = [:]
         if let instrument = Instrument(rawValue: defaults.string(forKey: Instrument.key) ?? "") {
@@ -118,53 +117,6 @@ enum AppRecipe {
 
     static let levelKey = "profile.level"
     static let minutesKey = "profile.minutes"
-
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "music.note", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "instrument", title: T("q.instrument.title"), subtitle: T("q.instrument.sub"),
-                kind: .choice(Instrument.allCases.map { OnboardingOption($0.rawValue, title: $0.title) })
-            ),
-            OnboardingQuestion(
-                id: "level", title: T("q.level.title"),
-                kind: .choice([
-                    OnboardingOption("beginner", title: T("q.level.beginner"), subtitle: T("q.level.beginner.sub")),
-                    OnboardingOption("elementary", title: T("q.level.elementary"), subtitle: T("q.level.elementary.sub")),
-                    OnboardingOption("intermediate", title: T("q.level.intermediate"), subtitle: T("q.level.intermediate.sub")),
-                    OnboardingOption("advanced", title: T("q.level.advanced"), subtitle: T("q.level.advanced.sub"))
-                ])
-            ),
-            OnboardingQuestion(
-                id: "context", title: T("q.context.title"),
-                kind: .choice([
-                    OnboardingOption("teacher", title: T("q.context.teacher")),
-                    OnboardingOption("ensemble", title: T("q.context.ensemble")),
-                    OnboardingOption("return", title: T("q.context.return")),
-                    OnboardingOption("self", title: T("q.context.self"))
-                ])
-            ),
-            OnboardingQuestion(
-                id: "minutes", title: T("q.minutes.title"), subtitle: T("q.minutes.sub"),
-                kind: .choice([
-                    OnboardingOption("10", title: T("q.minutes.value", 10)),
-                    OnboardingOption("20", title: T("q.minutes.value", 20)),
-                    OnboardingOption("30", title: T("q.minutes.value", 30)),
-                    OnboardingOption("45", title: T("q.minutes.value", 45))
-                ])
-            )
-        ]
-    }
-
-    /// Antworten des Fragebogens als Einstellungen übernehmen (Profil kann sie ändern).
-    static func apply(_ answers: OnboardingAnswers, defaults: UserDefaults = .standard) {
-        if let instrument = answers["instrument"] { defaults.set(instrument, forKey: Instrument.key) }
-        if let level = answers["level"] { defaults.set(level, forKey: levelKey) }
-        defaults.set(answers.int("minutes") ?? 20, forKey: minutesKey)
-    }
 }
 
 /// Instrument des Nutzers (für die Auswertung und die Texte). Jedes Instrument ist willkommen.
