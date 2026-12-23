@@ -1,5 +1,5 @@
 # Schaltpult (Zapuno) – Ergebnis Lauf 2
-Zweig `claude/fernbedienung-leitbild`, Commit 2ff73e9d13b29730544175ed8d655d50a311ece9 · Bau und Tests: Lauf 51041286585 (grün) · Bilder: Lauf 51041543380 (alle Bilder) auf `claude/pruef-schaltpult` (Vorrunde 50995238246) · Kern unverändert
+Zweig `claude/fernbedienung-leitbild`, Commit 2ff73e9d13b29730544175ed8d655d50a311ece9 · Bau und Tests: Lauf 51041286585 **grün** (49 Tests) · Bilder: Lauf 51041543380 (alle Bilder) auf `claude/pruef-schaltpult` (Vorrunde 50995238246) · Kern unverändert
 
 | ID | Stand | Beleg | Rest |
 |---|---|---|---|

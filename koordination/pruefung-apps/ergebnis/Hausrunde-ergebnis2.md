@@ -1,5 +1,5 @@
 # Hausrunde (Lapio) – Ergebnis Lauf 2
-Zweig `claude/laufen-leitbild`, Commit @HEAD@ · Bau und Tests: Lauf @CI@ (Vorrunde 50995127622 grün) · Bilder: Lauf @FOTO@ auf `claude/pruef-hausrunde` (Vorrunde 50992677710) · Kern unverändert
+Zweig `claude/laufen-leitbild`, Commit 6ab9af6b7ea0ed12e2cb6a1480be6a9cb2055c6b · Bau und Tests: Lauf 51085226205 **grün** (45 Tests) (Vorrunde 50995127622 grün) · Bilder: Lauf 51085416997 (alle Bilder) auf `claude/pruef-hausrunde` (Vorrunde 50992677710) · Kern unverändert
 
 | ID | Stand | Beleg | Rest |
 |---|---|---|---|

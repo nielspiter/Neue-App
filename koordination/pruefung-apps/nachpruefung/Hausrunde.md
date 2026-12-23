@@ -1,67 +1,65 @@
 # Hausrunde (Lapio) – Nachprüfung
-Lauf 1, 22.12.
+Lauf 2, 23.12.
 
-**Stand:** `claude/laufen-leitbild` 30ac13626. Mac-Lauf 50939148732 grün (35 Tests, 0 Fehler), Prüf-Commit c9e7b478f; Quelltext danach **nicht** geändert. Letzter TestFlight-Bau dieses Zweigs: 328 vom 20.12., also **vor** dem Umbau.
-Pfade ab `Apps/Hausrunde/`. Rechenlogik in Python nachgebaut (`nachpruefung/hr.py`).
+**Stand:** `claude/laufen-leitbild` 6ab9af6b7. Mac-Lauf 51085226205 grün (45 Tests, 0 Fehler), Prüf-Commit b1e620ece; App-Quelltext gleich dem Zweig. Pfade ab `Apps/Hausrunde/`. Aufzeichnung in Python nachgebaut (`nachpruefung2/hr2.py`).
 
 | ID | Ergebnis | Beleg |
 |---|---|---|
-| P1 Auto-Pause | bestanden | Sources/Track/Recorder.swift:74, :250-264, :329-357; eigene Rechnung: 60 s Lauf + 60 s Ampel + 60 s Lauf = 120 s; Test Tests/RecorderTests.swift:38 prüft dasselbe. Lücke: N3 |
-| P2 Apple Health in TestFlight | offen (Inhaber) | Schritt in .github/workflows/testflight.yml und Config/archiv_berechtigungen.txt vorhanden, Fehlertext da (MeView.swift:127-130). Seit der Änderung kein TestFlight-Lauf, Protokoll und Gerät stehen aus |
-| P3 Schutz vor Datenverlust | **durchgefallen** | Sichern und Anbieten geht (Recorder.swift:213-221, RootView.swift:113-116, Test :76). „Fortsetzen“ verfälscht aber die Einheit: N1 |
-| P4 ohne Standort-Freigabe | bestanden | Recorder.swift:82-90, :119, :130; RootView.swift:86-88; Test :98. Entzug während des Laufs: N2 |
-| P5 Zeitzone | bestanden | Track/RouteMath.swift `isoCalendar` = `.current`; Test :135 (New York, 20 Uhr); kein „Berlin“ mehr im Quelltext |
-| P6 Datenschutzsatz | bestanden | `me.privacy.body` in 8 Sprachen ohne Kartenbilder |
-| P7 späte Uhr-Läufe | bestanden | HealthLink.swift:125, :155-161; Test :129 prüft nur die Startzeit, die Doppelten-Sperre nur gelesen |
-| P8 Feldtest | offen (Inhaber) | – |
+| P3 / N1 Fortsetzen und Pause | bestanden | Recorder `startsNewPiece`, `GeoPoint.gap`; eigene Rechnung: 400 s + 1200 m Versatz + 300 s = 2234 m (Soll 2240). Länge, Abschnitte, Bestleistung, Anstieg, GPX rechnen nicht über die Lücke; Test würde ohne Kennzeichen rot |
+| N2 Freigabe entzogen | bestanden (Gerät offen) | `accessChanged` pausiert und sichert, eigener Satz `loc.lost` in 8 Sprachen; Test |
+| N3 Auto-Pause ohne Tempo | bestanden | eigene Rechnung: 117 s statt 120 s, mit 1 m GPS-Rauschen 118 s, mit 2 m 118 s |
+| N4 kürzere Runde als Bestzeit | bestanden | `Library.best` überall benutzt, Test mit den zwei Läufen aus Lauf 1. Reste: M1, M2 |
+| P2 Apple Health, P8 Feldtest | offen (Inhaber) | – |
 
-**Zählung:** bestanden 5 · durchgefallen 1 · offen 2
+**Zählung:** durchgefallene ID P3 jetzt bestanden · N1–N4: 4 bestanden · durchgefallen 0 · offen 2
 
 ## Neue Aufgaben
-**Hausrunde-N1 Erfundene Kilometer nach „Fortsetzen“ und nach Pause (schwerster Befund)** · Problem: Nach Fortsetzen (Recorder.swift:140-157) oder Pause → Weiter wird der nächste Punkt mit dem letzten vor der Unterbrechung verbunden. Die Sprung-Sperre (:319) verwirft Punkte nur, bis Abstand ÷ Zeit unter 60 m/s fällt, dann zählt der ganze Sprung. Gerechnet: App-Abbruch, 1200 m weiter, Fortsetzen → 21 Punkte weg, danach +1266 m in 22 s; statt 2097 m stehen 3297 m da. Das ergibt eine falsche Bestleistung über 1 km und eine falsche Runde. · Änderung: nach `resume` und `resume(from:)` einen neuen Abschnitt beginnen: erster Punkt ohne Strecke anhängen; Länge, Abschnitte und `bestEffort` nicht über die Lücke rechnen (Kennzeichen am Punkt). · Abnahme: Test: 400 s Lauf, 1200 m Versatz, fortsetzen, 300 s Lauf → Strecke = beide Laufteile ± 10 m, `bestEffort(1000)` nicht schneller als gelaufen; dasselbe mit Pause/Weiter.
+**Hausrunde-M1 Auswertung feiert die Abkürzung weiter grün** · `SummaryView.header` (und das Teilen-Bild, und „zuletzt“ in „Runden“) rechnet heutige Zeit minus Bestzeit ohne Blick auf die Länge. 4,5 km in 23:15 gegen 5,0 km in 25:00 → groß grün „−1:45“, obwohl es keine Bestzeit ist. · Änderung: bei mehr als 2 % kürzer auf die Rundenlänge umrechnen oder „kürzere Runde“ statt Abstand zeigen. · Abnahme: Test mit diesen zwei Läufen → kein negativer Abstand.
 
-**Hausrunde-N2 Freigabe unterwegs entzogen: Uhr läuft weiter** · Problem: `locationManagerDidChangeAuthorization` (:268-285) behandelt nur das Erlauben. Bei „Nie“ oder ungenau während des Laufs erscheint der Hinweis „deshalb startet die Uhr nicht“, die Uhr läuft aber. · Änderung: bei `isActive && isBlocked` pausieren und sichern, eigener Satz. · Abnahme: Test: laufende Einheit, Zugriff auf `.denied` → Phase `.paused`, Zeit steht.
+**Hausrunde-M2 Echte Bestzeiten können dauerhaft nicht zählen (neu durch N4)** · Maß ist die Länge der Einheit, aus der die Runde entstand (`HomeRoute.length`). War sie durch GPS 3 % zu lang (5150 m), gelten alle späteren 5000-m-Läufe als Abkürzung (97,1 %), und die erste Zeit bleibt für immer Bestzeit. Bei 1 bis 1,5 % GPS-Streuung trifft das etwa 8 bis 17 % der späteren Läufe (eigene Schätzung). · Änderung: gegen die mittlere Länge aller Einheiten der Runde messen. · Abnahme: Test: 5150 m in 1560 s, danach dreimal 5000 m, schnellste 1480 s → 1480 ist Bestzeit; die 4500-m-Runde weiter nicht.
 
-**Hausrunde-N3 Auto-Pause greift nicht, wenn iOS kein Tempo liefert** · Problem: `guard speed >= 0` (:330). Meldet iOS −1 (kein gültiges Tempo), zählen 60 s Stillstand voll mit (gerechnet: 120 statt 60 s). · Änderung: bei −1 Tempo aus Weg und Zeit der letzten 6 s bilden. · Abnahme: Test: Lauf, dann 60 s gleiche Stelle mit Tempo −1 → Bewegungszeit ohne diese 60 s (± 6).
-
-**Hausrunde-N4 Kürzere Runde wird „Bestzeit“** · Problem: Eine Runde passt bei ±10 % Länge (`lengthTolerance`), Bestzeit ist die kleinste Zeit (Library.swift `best`). 5,0 km in 5:00/km = 1500 s verliert gegen 4,5 km in 5:10/km = 1395 s. · Änderung: Zeiten auf die Rundenlänge umrechnen oder für die Bestzeit höchstens 2 % kürzer zulassen. · Abnahme: Test mit diesen zwei Läufen → der 5:00er bleibt Bestzeit.
+**Urteil:** Funktion **bestanden**; M1 und M2 vor dem Einreichen nachziehen.
 
 
 ---
-# Design neu benotet (blind), Lauf 1
+# Design neu benotet (blind), Lauf 2
 
-# Hausrunde – Design-Blindprüfung
-Nicht vorhanden: Begrüßung/Fragen (Nummern 1–3), Standort-Freigabe, erster Tag ohne Runde, größte Schrift. Diese Zustände sind nicht bewertet.
-
-| Punkt | Note | Bilddetail |
+# Hausrunde (Lapio) – Design-Blindprüfung
+| Kriterium | Note | Beleg im Bild |
 |---|---|---|
-| Leicht/modern | 8 | 4-heute: eine Strecke, ein schwarzer Knopf, dünne Ziffern. 7-runden stapelt dagegen drei volle Karten |
-| Menschlich statt KI | 9 | 5-aufzeichnen: Lupe über „Du“ und „Bestzeit-Ich“ ist eine echte Idee, keine Vorlage |
-| Eigenständig | 9 | Rundenform mit limettenfarbenem Punkt zieht sich durch Heute, Lauf, Auswertung und Runden; im Haus einmalig |
-| Klarheit | 8 | „Lauf starten“ in unter 2 Sekunden klar. In 7-runden bleiben die kleinen Säulen ohne Erklärung |
-| Handwerk | 7 | 8-verlauf und 9-ich: schwebender Startknopf auf grauem Streifen verdeckt Zeilen; „1 Einheiten“; Bezahlseite in anderer Schrift |
+| leicht/modern | 9 | 4-heute: weißer Grund, eine Karte mit Rundenlinie, ein schwarzer Knopf „Lauf starten“ |
+| menschlich statt KI | 9 | 5-aufzeichnen: Lupe auf der Strecke mit „Du“ und „Bestzeit“ – eine echte Idee, kein Baukasten |
+| eigenständig | 9 | Rundenform zieht sich durch Start, Liste, Auswertung, Bezahlseite; keine andere App des Hauses hat das |
+| Klarheit | 8 | 6-auswertung: Grün, Rot und Schwarz auf der Runde werden nirgends erklärt; „km 6“ steht ohne Bezug da |
+| Handwerk | 8 | 18-runden-groesste-schrift: „Arbeitsweg“ beginnt etwa 20 pt weiter links als „Seerunde“ |
+
+Dunkel, Englisch und Polnisch: sauber, nichts abgeschnitten.
 
 ## Aufgaben nach Wirkung
-**Hausrunde-D1 · 8-verlauf, 9-ich**
-Stört: „Aufzeichnung starten“ liegt auf einem grauen Balken und schneidet „Kirchberg-Schleife“ und „Apple Health“ an; im Profil hat der Knopf nichts zu suchen. Lösung: Knopf auf beiden Bildschirmen streichen, grauen Balken ebenso; Start bleibt auf Heute und je Runde. Unterer Innenabstand der Liste 24 pt über der Menüleiste.
-Abnahme: kein schwebender Knopf, keine halb verdeckte Zeile durch ein Fremdelement.
+**Hausrunde-D1 (Markenzeichen) – 6-auswertung, 21-en, 24-dunkel.** Die Lupe aus der Aufzeichnung fehlt genau dort, wo der Lauf erklärt wird.
+Lösung: dieselbe Lupe (116 pt, Linie 1,5 pt #111318) am schlechtesten Abschnitt andocken, innen „km 6“ 13 pt und „+24 s“ 20 pt #D6453D. Tippen oder Ziehen auf der Runde führt sie zum nächsten Kilometer. Die Zeile „km 6 6:13 +24 s“ darunter entfällt.
+Abnahme: Lupe sitzt mit Strich an Abschnitt 6; darunter folgt direkt „Alle Kilometer“.
 
-**Hausrunde-D2 · Markenzeichen „Die Runde ist die Auswertung“ (6-auswertung)**
-Stört: Strecke oben ist einfarbig und stumm; darunter acht fast gleich lange rote Striche, die nichts zeigen. Lösung: Runde auf volle Breite × 280 pt, ohne Karte. Linie je Abschnitt nach Abstand zur Bestzeit: schneller #B4E600 in 10 pt, gleich #101418 in 4 pt, langsamer #D9453D in 7 pt; Kilometerpunkte 1–7 daneben in 13 pt. Finger auf der Linie zeigt „km 6 · 5:55 · +6 s“ in 28 pt. Tabelle eingeklappt hinter „Alle Kilometer“. Danach als Standbild teilbar.
-Abnahme: ohne Text erkennbar, wo Zeit verloren ging; Tabelle nicht im ersten Bild.
+**Hausrunde-D2 – 6-auswertung.** Farben ohne Erklärung; Schwarz lässt sich nur raten.
+Lösung: unter der Runde eine Zeile 13 pt #6B7280: grüner Strich „schneller“, roter Strich „langsamer“, schwarzer Strich „gleich“; Abstand 16 pt. Rot und Grün gleich dick (6 pt), heute ist Grün deutlich dicker.
+Abnahme: drei Strichmuster mit Wort in einer Zeile, beide Farben gleich stark.
 
-**Hausrunde-D3 · 10-bezahlseite**
-Stört: Systemschrift statt der eigenen runden Schrift, Läufer im schwarzen Kästchen, „Mal“ allein in Zeile zwei; das Beste der App fehlt. Lösung: Symbol durch die Lupe mit zwei Punkten aus 5-aufzeichnen ersetzen (volle Breite × 180 pt). Titel in der App-Schrift 30 pt, „Schneller als / dein letztes Mal“ fest umbrochen. „Günstiger pro Monat“ als einfacher 13-pt-Text „2,08 € im Monat“. Fußlinks in eine Zeile 13 pt.
-Abnahme: Lupe sichtbar, eine Schrift, kein Einzelwort in einer Zeile, unten kein 45-pt-Abstand zwischen Links.
+**Hausrunde-D3 – 18-runden-groesste-schrift.** Zeilen fluchten nicht; die Rundenform schwebt klein und mittig neben vier Textzeilen.
+Lösung: ab der größten Schriftstufe Form 64 pt breit oben links, darunter Name, Zeit, Zusatz, alle bündig bei 16 pt.
+Abnahme: „Seerunde“ und „Arbeitsweg“ beginnen auf derselben Senkrechten.
 
-**Hausrunde-D4 · 7-runden**
-Stört: je Karte Name, Form, zwei Zeiten, Abweichung, Säulen, zwei Links; nur zwei Runden passen ins Bild. Lösung: Zeile statt Karte, 104 pt: links Form 72 × 72 pt, Mitte Name 20 pt und „7,4 km · 6×“ 13 pt, rechts Bestzeit 32 pt dünn und „zuletzt +44 s“ 13 pt. Säulen, „Verlauf“ und der Starttext entfallen, Antippen öffnet die Runde; Trennlinie #E3E8ED.
-Abnahme: mindestens vier Runden sichtbar, Form ist das größte Element links.
+**Hausrunde-D4 – 2-fragebogen-ziel.** Titel und Antworten in Systemschrift, weiße Schattenkästen auf Weiß; wirkt wie eine andere App.
+Lösung: Hausschrift der App; Antworten als große Zahlen (10/20/30/50, 34 pt leicht) mit „km“ 15 pt in vier Zeilen mit Haarlinie #E5E7EB, Schatten weg.
+Abnahme: gleiche Schrift wie auf „Heute“, keine Schatten.
 
-**Hausrunde-D5 · 5-aufzeichnen, 12-aufzeichnen-dunkel**
-Stört: „hinter deiner Bestzeit“ und „10 s“ gut, aber Legende 11 pt und „Nächster Abschnitt …“ 13 pt sind im Laufen unlesbar; oben steht die Strecke doppelt (4,52). Lösung: Legende weg, „Du“/„Bestzeit“ 13 pt halbfett direkt in die Lupe; Balken „Seerunde erkannt“ nach 5 s ausblenden; „10 s“ auf 112 pt; Abschnittszeile streichen oder 17 pt.
-Abnahme: 4,52 steht nur einmal, während des Laufs kein Text unter 13 pt.
+**Hausrunde-D5 – 14-erster-tag.** Unter dem Hinweistext bleibt etwa ein Viertel der Seite leer; das Markenzeichen fehlt am wichtigsten Tag.
+Lösung: in der Startkarte über „Lauf“ eine offene, gestrichelte Runde (120 pt hoch, 3 pt, #C9CED6) mit grünem Startpunkt #B8E600; Text „Lauf sie zweimal, dann wird sie deine Hausrunde“. Hinweiskasten unten entfällt.
+Abnahme: gestrichelte Runde sichtbar, kein zweiter Kasten.
 
-**Hausrunde-D6 · 4-heute, 8-verlauf**
-Stört: Wochenbild mit einem einzigen Balken auf leerer Fläche; 8-verlauf hat keine Wochentage über den Säulen; „1 Einheiten“. Lösung: in Heute Balken durch eine Linie 8 pt ersetzen (5 von 30 km, #B4E600 auf #E8ECF0), Tage weglassen; so rückt die erste Hausrunde ganz ins Bild. In 8-verlauf M D M D F S S 11 pt über die Spalten; „1 Einheit“.
-Abnahme: erste Runde in 4-heute nicht angeschnitten, Wochentage lesbar, Einzahl richtig.
+**Hausrunde-D6 – 16-aufzeichnen-groesste-schrift.** „Zeit“, „Tempo“, „2 s halten“ bleiben bei etwa 15 pt, obwohl die größte Schrift gewählt ist.
+Lösung: Tempo-Feld weglassen, Zeit und Strecke zweispaltig mit 34-pt-Zahlen und 20-pt-Wörtern; Rundenbild auf 170 pt Höhe.
+Abnahme: kleinster Text auf der Seite mindestens 20 pt.
+
+
+---
+

@@ -1,7 +1,7 @@
 # Wiederwert (Etikami) – Ergebnis Lauf 2
-Zweig `claude/project-thread-e4wcma`, Commit @HEAD@ · Bau und Tests: Lauf @CI@ · Bilder: Lauf @FOTO@ auf `claude/pruef-wiederwert-b` (Vorrunde 51014047350), neue Oberfläche nur verschlüsselt (qa/privat), entpackt in scratchpad/design4/Wiederwert · Kern unverändert
+Zweig `claude/project-thread-e4wcma`, Commit e70264d1a6eb2c23be1daf6836e62612e73492f0 (Quelltext wie 82e0c32a5, danach nur die Fotoliste) · Bau und Tests: Lauf 51183773375 **grün** (1128 Tests, 1 übersprungen, 0 Fehler) · Bilder: voller Satz 51084585065; danach geänderte Ansichten 51183798301 und dunkle Bilder 51218478743, alle auf `claude/pruef-wiederwert-b` (Vorrunde 51014047350), neue Oberfläche nur verschlüsselt (qa/privat), entpackt in scratchpad/design4/Wiederwert · Kern unverändert
 
-**Kernwunsch:** Im Fenster der Börse stehen Titel, Beschreibung, Preis und Fotos ohne Abtippen im Formular (Bild w72a, Beispiel-Formular). Kategorie und Ähnliches wählt der Nutzer, abschicken und anmelden auch. **An den echten Seiten der Börsen ist das noch nicht geprüft** (Anmeldung nötig); das Fenster gibt es weiter nur in Testfassungen.
+**Kernwunsch:** Im Fenster der Börse stehen Titel, Beschreibung, Preis und Fotos ohne Abtippen im Formular (Bild w72a, Beispiel-Formular). Kategorie und Ähnliches wählt der Nutzer, abschicken und anmelden auch. Alle vier Bilder des Fensters (w72a–d: Deutsch, größte Schrift, Englisch, Polnisch) zeigen das ausgefüllte Formular. **An den echten Seiten der Börsen ist das noch nicht geprüft** (Anmeldung nötig); das Fenster gibt es weiter nur in Testfassungen.
 
 | ID | Stand | Beleg | Rest |
 |---|---|---|---|
@@ -13,5 +13,6 @@ Zweig `claude/project-thread-e4wcma`, Commit @HEAD@ · Bau und Tests: Lauf @CI@ 
 | N6 Verkauf und Betrag | umgesetzt | Amount.swift als einziger Betrags-Leser, SoldElsewhere.swift für alle Börsen; AmountAndSaleTests | Zwei alte Tests hielten das alte Verhalten fest (7.999 = 8,00; willhaben fällt weg) und wurden angepasst |
 
 Design der neuen Oberfläche (eigene Prüfung der verschlüsselten Bilder): Veröffentlichen mit großem Foto und einem Hauptknopf (w71); Entwurf zeigt das einzelne Foto über die ganze Breite statt klein (w01); Stapel ohne Erklärzeile, kürzere Sätze und Knöpfe (w06); Börsen-Zeilen im Profil kurz (w17a); Liste und Fenster-Leiste bei größter Schrift lesbar (w70b, w72b); „0 Tag(en)“ → „Seit heute im Verkauf“ (w16c).
-Rest Design: Der Kopf im Stapel ist weiter hoch, das erste Teil beginnt knapp über der Leiste; „Angebot prüfen und einstellen“ ist Wortlaut des Inhabers und blieb. Häkchen im Fahrplan sind ab großer Schrift angeschnitten: steckt im Kern (Roadmap.swift:71), nicht geändert.
+Bilder richtiggestellt: Im vollen Satz waren w72a/b vor dem Ausfüllen ausgelöst (leeres Formular); die Belegbilder öffnen das Fenster jetzt schneller, der neue Lauf zeigt alle vier gefüllt. Die Bilder „dunkel“ der neuen Oberfläche waren bisher in Wahrheit hell (das Startargument wirkt auf dem iPhone nicht); jetzt echt dunkel und angesehen (w51a–f, w71c).
+Rest Design: Auf „Veröffentlichen“ ist das große Foto mittig beschnitten, beim Pullover fehlt der Kragen (im Entwurf ist er drauf). Der Kopf im Stapel ist weiter hoch, das erste Teil beginnt knapp über der Leiste; „Angebot prüfen und einstellen“ ist Wortlaut des Inhabers und blieb. Häkchen im Fahrplan sind ab großer Schrift angeschnitten: steckt im Kern (Roadmap.swift:71), nicht geändert.
 Offen beim Inhaber: K8 echte Seiten mit eigenem Konto in TestFlight ausprobieren, eBay direkt, Fenster im App Store.

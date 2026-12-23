@@ -1,5 +1,5 @@
 # Heimtunnel (Homevia) – Ergebnis Lauf 2
-Zweig `claude/vpn-leitbild`, Commit @HEAD@ · Bau und Tests: Lauf @CI@ (Vorrunde 50993270614 grün) · Bilder: Lauf @FOTO@ auf `claude/pruef-heimtunnel` (Vorrunde 50993424933) · Kern unverändert
+Zweig `claude/vpn-leitbild`, Commit cc4de90fa578bc5c4a3506b8716f8bd28fb0b910 · Bau und Tests: Lauf 51191783500 **grün** (82 Tests) · Bilder: voller Satz 51086966141, danach die geänderte Bezahlseite 51191796383, beide auf `claude/pruef-heimtunnel` (Vorrunde 50993424933) · Kern unverändert
 
 | ID | Stand | Beleg | Rest |
 |---|---|---|---|
@@ -16,4 +16,5 @@ Zweig `claude/vpn-leitbild`, Commit @HEAD@ · Bau und Tests: Lauf @CI@ (Vorrunde
 | D6 Tagebuch, Aufklärung | umgesetzt | Bilder 5, 4 | – |
 
 Zusätzlich: Schrift wuchs bisher gar nicht mit, jetzt überall; Menüleiste, Kopf und Tagebuch bei größter Schrift ohne Abschneiden; polnischer Titel der Bezahlseite sagte „es passiert dasselbe“, jetzt richtig.
+Beim Ansehen gefunden und behoben: Die Bezahlseite blieb bei der größten Schrift leer (App lief, Bildschirm weiß, Bild 10c im vollen Satz). Vermutliche Ursache: schrumpfender Preis in `ViewThatFits`, das ist entfernt. Danach steht die Seite (neues Bild 10c), dazu `GroessteSchriftTests`. In einer früheren Runde war dasselbe Bild da, der Fehler trat also nicht jedes Mal auf; einmal am Gerät mit größter Schrift öffnen.
 Offen beim Inhaber: P1 echter Router, P6 nach anderer VPN-App.
