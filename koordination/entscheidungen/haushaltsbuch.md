@@ -1,5 +1,7 @@
 # Entscheidungen Haushaltsbuch
 
+- 2026-12-23 15:45 Wien · Niels (Antworten 20.12., weitergegeben vom Leitstand): haushaltsbuch-entwuerfe-v3 „Empfehlung bauen“ – Tagspur, Monat 1-a, Tippen 2-a, Bon 3-a, Buchungen 4-a, Töpfe Claude V3, Fix 6-b, Profil 7-a. Abgleich: alles bereits so gebaut (TestFlight Build 259), kein Umbau nötig. haushaltsbuch-appstore-eintrag „Später“: Eintrag existiert inzwischen (18.12.), Frage ist geschlossen und wird nicht erneut gestellt.
+
 - 2026-12-18 14:45 Wien · TestFlight ungefragt hochgeladen (ENTSCHEIDUNGSWEG Nr. 4): Lauf 50296263418, Build 259, VALID. Vorstellung Apps/Monatsrest/VORSTELLUNG.md, Begründung Apps/Monatsrest/BEGRUENDUNG.md (Zweig claude/haushaltsbuch-leitbild).
 
 - 2026-12-18 09:40 Wien · Frage: Fehlende Funktionen laut Video-Auswertung (23 Videos, docs/leitbild/videos/Monatsrest/ZUSAMMENFASSUNG.md)? · Alternativen: A App-Sperre + „Beträge verbergen“ (Leitbild B3, Empfehlung 7), B zusätzlich CSV-Import von Kontoauszügen (Empfehlung 1), C nichts · gewählt A: beide Funktionen klein, lokal, ohne Datenweg; B widerspricht dem Kernversprechen „ohne Bank“ nicht, ist aber groß und fehleranfällig (Bankformate) → später als Alternative · Annahme ja · umgesetzt in claude/haushaltsbuch-leitbild (Sources/Views/PrivacyLock.swift)
