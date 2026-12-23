@@ -48,6 +48,41 @@ enum MarketWindow {
         var check = false
         /// `true`: In diesem Fenster stand schon ein Feld mit unserem Wert (Schritt 2 hat oft nur noch den Preis).
         var started = false
+        /// `true`: Es gibt keinen Preis, und das ist keine Absicht („Ohne Preis“, „Zu verschenken“). Das Fenster nennt ihn dann
+        /// als offen, bis der Nutzer im Formular selbst einen einträgt.
+        var priceOpen = false
+        /// So viele Fotos hat das Teil; `photos` ist auf `maxPhotos` begrenzt.
+        var photoTotal = 0
+    }
+
+    /// So lange (Sekunden) wartet das Fenster auf eine Antwort der Seite; danach gilt der Versuch als gescheitert.
+    static let patience: Double = 12
+    /// Das Ausfüllen wird nach dem Laden, nach einem Seitenwechsel und nach einem Fehler in diesen Abständen (Sekunden) wiederholt,
+    /// bis etwas eingetragen ist. Danach meldet sich nur noch der Beobachter.
+    static let tries: [Double] = [0.4, 1, 2, 4, 8]
+    /// So oft lädt das Fenster eine abgestürzte Seite von selbst neu, bevor es das sagt.
+    static let maxCrashReloads = 2
+
+    /// Warum im Fenster gerade nichts zu sehen ist.
+    enum Problem: Equatable {
+        case offline
+        case failed
+
+        var titleKey: String { self == .offline ? "ww.window.offline.title" : "ww.window.failed.title" }
+        var bodyKey: String { self == .offline ? "ww.window.offline.body" : "ww.window.failed.body" }
+
+        /// `nil` = kein Ladefehler (abgebrochen, weil schon die nächste Seite lädt, oder Download statt Seite).
+        static func of(_ error: Error) -> Problem? {
+            let error = error as NSError
+            if error.domain == "WebKitErrorDomain", error.code == 102 || error.code == 204 { return nil }
+            guard error.domain == NSURLErrorDomain else { return .failed }
+            switch error.code {
+            case NSURLErrorCancelled: return nil
+            case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost, NSURLErrorDataNotAllowed,
+                 NSURLErrorInternationalRoamingOff: return .offline
+            default: return .failed
+            }
+        }
     }
 
     /// Feste Feld-Kennungen je Börse. Kleinanzeigen: aus dem offenen Projekt „kleinanzeigen-bot“
@@ -71,7 +106,8 @@ enum MarketWindow {
         return Payload(title: own.isEmpty ? title : own, description: value(.description), price: priceDigits(value(.price)),
                        photos: photos.prefix(maxPhotos).map { $0.base64EncodedString() },
                        ids: boerse.map(fieldIDs) ?? [:],
-                       condition: value(.condition), priceKind: value(.priceKind), location: value(.location))
+                       condition: value(.condition), priceKind: value(.priceKind), location: value(.location),
+                       photoTotal: photos.count)
     }
 
     /// "28 €" → "28", "12,50 €" → "12,50", "1.299 €" → "1299"; ohne eindeutigen Betrag leer (dann trägt ihn der Nutzer ein).
@@ -191,7 +227,9 @@ enum MarketWindow {
       function mine(e){ return !p.again && (!!e.getAttribute('data-ww-nutzer') || count(e, 'data-ww') > REFILLS); }
       function put(name, e, v){
         used.push(e);
-        var now = plain(get(e)), blank = empty(name, now), ours = !blank && fits(name, now, v), lost = ours && missed(e);
+        /* Was der Nutzer selbst angefasst hat, bleibt, auch wenn das Programm der Seite später startet. */
+        var now = plain(get(e)), blank = empty(name, now), ours = !blank && fits(name, now, v);
+        var lost = ours && missed(e) && !e.getAttribute('data-ww-nutzer');
         if (blank && !e.getAttribute('data-ww-nutzer')) {
           if (e.getAttribute('data-ww')) wiped = true;
           else if ((name === 'title' || name === 'description') && (html.getAttribute('data-ww-felder') || '').split(' ').indexOf(name) >= 0) fresh = true;
@@ -234,7 +272,8 @@ enum MarketWindow {
         });
       }
       function fill(name, words, not, v, accept){
-        if (!v) return;
+        /* Ohne eigenen Preis nur nachsehen, ob der Nutzer selbst einen eingetragen hat. */
+        if (!v && !(name === 'price' && p.check && p.priceOpen)) return;
         var fixed = p.ids && p.ids[name] ? all('[id="' + p.ids[name] + '"]')[0] : null;
         if (fixed && fixed.tagName !== 'SELECT' && shown(fixed) && !fixed.disabled) { put(name, fixed, v); return; }
         /* Erst die eigene Beschriftung des Feldes, dann (nur ohne eigene) der Text direkt davor. */
@@ -269,6 +308,8 @@ enum MarketWindow {
         var o = Array.prototype.find.call(e.options, function(o){ return !o.disabled && plain(o.textContent).toLowerCase() === plain(v).toLowerCase(); });
         if (!o) return;
         if (p.check) { done.push((e.value !== o.value ? '?' : (missed(e) ? '!' : '')) + name); return; }
+        /* Eine Wahl des Nutzers bleibt, auch beim Tipp auf den Knopf. */
+        if (e.getAttribute('data-ww-nutzer') && e.value) return;
         if ((e.value !== o.value || missed(e)) && !mine(e)) { e.setAttribute('data-ww', p.again ? 1 : count(e, 'data-ww') + 1); set(e, o.value); mark(e); }
         if (e.value === o.value) done.push(name);
       }
@@ -286,7 +327,7 @@ enum MarketWindow {
         var seen = given > 0 && pictures > count(html, 'data-ww-bilder');
         var held = !!old && old.files.length > 0 && !missed(old) && !wiped && !fresh;
         var gone = given > 0 && !seen && (fresh || wiped || (!!old && missed(old)));
-        if (given && (seen || held)) done.push('photos');
+        if (given && (seen || held)) { done.push('photos'); if (p.check) done.push('#' + count(html, 'data-ww-fotozahl')); }
         else if (p.check) { if (given || picks.length) done.push('!photos'); }
         else if (picks.length && (!given || p.again || (gone && given <= REFILLS))) try {
           var file = picks[0], dt = new DataTransfer();
@@ -299,6 +340,7 @@ enum MarketWindow {
           if (file.files.length) {
             html.setAttribute('data-ww-bilder', pictures);
             html.setAttribute('data-ww-fotos', p.again ? 1 : given + 1);
+            html.setAttribute('data-ww-fotozahl', file.files.length);
             file.setAttribute('data-ww-foto', '1');
             ['input', 'change'].forEach(function(t){ fire(file, t); });
             mark(file);
@@ -391,10 +433,15 @@ enum MarketWindow {
 
     /// Antwort des Skripts → Text für den Nutzer: was steht, und was von Titel, Beschreibung, Preis, Fotos noch fehlt.
     /// `lost`: Felder, die da sind, aber leer blieben; `own`: Felder mit eigenem Text des Nutzers (weder eingetragen noch offen).
-    static func resultText(_ raw: String, boerse: Boerse, payload: Payload? = nil, lost: Set<String> = [], own: Set<String> = []) -> String {
+    /// `photos`: so viele Fotos stehen wirklich im Formular; sind es weniger, als das Teil hat, steht das dabei.
+    static func resultText(_ raw: String, boerse: Boerse, payload: Payload? = nil, lost: Set<String> = [], own: Set<String> = [],
+                           photos: Int = 0) -> String {
         if raw == "login" { return T("ww.window.login", boerse.name) }
         let done = Set(raw.split(separator: ",").map(String.init))
-        let filled = reported.filter { done.contains($0.id) }.map { T($0.name) }
+        let filled = reported.filter { done.contains($0.id) }.map { field -> String in
+            guard field.id == "photos", let total = payload?.photoTotal, photos > 0, photos < total else { return T(field.name) }
+            return T("ww.window.photosPart", photos, total)
+        }
         let missing = wanted(payload).subtracting(done).subtracting(own)
         let open = reported.filter { missing.contains($0.id) }.map { T($0.name) }
         let openText = open.isEmpty ? nil : T("ww.window.missing", open.joined(separator: ", "))
@@ -410,10 +457,13 @@ enum MarketWindow {
         var kept: Set<String> = []
         var lost: Set<String> = []
         var own: Set<String> = []
+        /// Fotos, die im Formular stehen (0 = unbekannt).
+        var photos = 0
 
         init(_ raw: String) {
             for part in raw.split(separator: ",").map(String.init) where part != "login" {
                 switch part.first {
+                case "#": photos = max(photos, Int(part.dropFirst()) ?? 0)
                 case "!": lost.insert(String(part.dropFirst()))
                 case "?": own.insert(String(part.dropFirst()))
                 default: kept.insert(part)
@@ -437,7 +487,7 @@ enum MarketWindow {
         // Der Titel gehört immer dazu: Fehlte er schon in unseren Daten, soll das auffallen.
         out.insert("title")
         if !payload.description.isEmpty { out.insert("description") }
-        if !payload.price.isEmpty { out.insert("price") }
+        if !payload.price.isEmpty || payload.priceOpen { out.insert("price") }
         if !payload.photos.isEmpty { out.insert("photos") }
         return out
     }
@@ -497,11 +547,38 @@ final class MarketWebHolder: NSObject, ObservableObject {
     /// Zeigt eine Rückfrage der Seite; in Tests ersetzt.
     lazy var showQuestion: (MarketQuestion) -> Void = { [weak self] in self?.present($0) }
 
+    /// Die Seite ist nicht da (kein Netz, Ladefehler, abgestürzt): statt eines weißen Fensters eine Meldung mit „Nochmal laden“.
+    @Published private(set) var problem: MarketWindow.Problem?
+    /// Das Ausfüllen kam mehrmals nicht durch; die Meldung und der Knopf sagen es.
+    @Published private(set) var fillFailed = false
+    /// Die erste Seite lädt noch.
+    @Published private(set) var loading = false
+
+    /// Was zuletzt geöffnet wurde (für „Nochmal laden“ und nach einem Absturz der Seite).
+    private enum Source {
+        case address(URL)
+        /// Nachgebautes Formular (Belegbild, Tests).
+        case html(String, URL)
+    }
+
+    private var source: Source?
     private var frames: [WKFrameInfo] = []
     private var working = false
     private var waiting: [WKFrameInfo?] = []
     private var own: Set<String> = []
     private var looking: Task<Void, Never>?
+    private var looksLeft: [Double] = []
+    private var seeking: Task<Void, Never>?
+    /// Zählt jedes Neuladen; Antworten der vorigen Seite gelten nicht mehr.
+    private var round = 0
+    private var crashes = 0
+    /// Eine Seite ist zu sehen (auch wenn die nächste gerade nicht lädt).
+    private var showsPage = false
+    private var addressWatch: NSKeyValueObservation?
+    /// Nur für Tests: So viele Antworten der Seite gehen verloren.
+    var lostAnswers = 0
+    /// Verlauf in Stichworten, nur im Arbeitsspeicher: ohne Inhalte und Adressen, für die Fehlersuche in Tests.
+    private(set) var log: [String] = []
 
     init(boerse: Boerse, payload: MarketWindow.Payload) {
         self.boerse = boerse
@@ -509,6 +586,11 @@ final class MarketWebHolder: NSObject, ObservableObject {
     }
 
     var filledAll: Bool { MarketWindow.wanted(payload).isSubset(of: done) }
+
+    private func note(_ event: String) {
+        log.append(event)
+        if log.count > 60 { log.removeFirst() }
+    }
 
     func makeWebView() -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -523,28 +605,87 @@ final class MarketWebHolder: NSObject, ObservableObject {
         view.navigationDelegate = self
         view.uiDelegate = self
         webView = view
+        // Viele Seiten wechseln den Schritt, ohne neu zu laden; dann ändert sich nur die Adresse.
+        addressWatch = view.observe(\.url) { [weak self] _, _ in
+            Task { @MainActor in self?.addressChanged() }
+        }
         return view
     }
 
     func open(_ url: URL) {
-        // Nur für das Belegbild (`-shotOffers window`): nachgebautes Formular statt der echten Seite.
-        if TaskShots.offers == "window" {
-            webView?.loadHTMLString(TaskShots.sampleForm, baseURL: url)
-            return
+        // Nur für die Belegbilder (`-shotOffers window | offline`): nachgebautes Formular statt der echten Seite, oder keine Seite.
+        switch TaskShots.offers {
+        case "window": open(html: TaskShots.sampleForm, base: url)
+        case "offline": problem = .offline
+        default:
+            source = .address(url)
+            load()
         }
-        webView?.load(URLRequest(url: url))
+    }
+
+    /// Nachgebautes Formular unter der Adresse einer Börse (Belegbild, Tests).
+    func open(html: String, base: URL) {
+        source = .html(html, base)
+        load()
+    }
+
+    private func load() {
+        guard let source else { return }
+        note("laden")
+        problem = nil
+        loading = true
+        showsPage = false
+        switch source {
+        case .address(let url): webView?.load(URLRequest(url: url))
+        case .html(let html, let base): webView?.loadHTMLString(html, baseURL: base)
+        }
+    }
+
+    /// Alles vergessen, was zur bisherigen Seite gehört. Läuft noch ein Versuch, zählt seine Antwort nicht mehr.
+    private func forgetPage() {
+        round += 1
+        looking?.cancel()
+        looking = nil
+        looksLeft = []
+        seeking?.cancel()
+        seeking = nil
+        working = false
+        waiting = []
+        frames = []
+        done = []
+        own = []
+        status = nil
+        fillFailed = false
+        googleSignIn = false
     }
 
     /// „Seite neu laden“: von vorn, auch die gemerkten Schritte.
     func restart() {
-        looking?.cancel()
-        done = []
-        own = []
+        forgetPage()
         worthAsking = false
-        frames = []
-        status = nil
-        googleSignIn = false
+        crashes = 0
         if let url = MarketWindow.startURL(boerse.id) { open(url) }
+    }
+
+    /// „Nochmal laden“ nach einem Fehler: dieselbe Seite. Ob beim Schließen gefragt wird, bleibt.
+    func loadAgain() {
+        forgetPage()
+        crashes = 0
+        if source == nil { restart() } else { load() }
+    }
+
+    /// Ladefehler der Hauptseite (nicht der Anmelde-Fenster).
+    private func loadFailed(_ error: Error) {
+        guard let problem = MarketWindow.Problem.of(error) else { return }
+        note("Ladefehler \((error as NSError).code)")
+        // „Nochmal laden“ holt die Seite, an der es hing, nicht wieder die erste.
+        if case .address? = source, let failed = (error as NSError).userInfo[NSURLErrorFailingURLErrorKey] as? URL { source = .address(failed) }
+        loading = false
+        // Der nächste Schritt lädt nicht, das Formular davor steht noch da: nicht verdecken, nur sagen.
+        if showsPage, worthAsking { return say(T(problem.bodyKey, boerse.name)) }
+        seeking?.cancel()
+        self.problem = problem
+        Announce.say(T(problem.titleKey))
     }
 
     /// Der Beobachter meldet: Der Nutzer hat selbst etwas in ein Formular eingetragen (nicht was; nicht bei Anmeldung und Suche).
@@ -556,55 +697,147 @@ final class MarketWebHolder: NSObject, ObservableObject {
     /// Der Beobachter meldet Felder in diesem Rahmen.
     fileprivate func fieldsAppeared(in frame: WKFrameInfo) {
         guard MarketWindow.allowsFilling(host: frame.securityOrigin.host, boerse: boerse.id) else { return }
-        if frame.isMainFrame {
-            Task { await fill(nil) }
-        } else {
-            frames.append(frame)
-            Task { await fill(frame) }
+        note("Felder")
+        let target: WKFrameInfo? = frame.isMainFrame ? nil : frame
+        if let target { frames = Array((frames + [target]).suffix(12)) }
+        Task {
+            // Kam die Antwort nicht durch, nicht auf die nächste Änderung der Seite warten: selbst noch einmal versuchen.
+            let answer = await fill(target)
+            if answer == .failed { seek() }
         }
     }
 
-    /// Tipp auf den Knopf: alle Rahmen noch einmal, auch Felder, die der Nutzer geleert hat.
+    /// Seitenwechsel innerhalb der Seite.
+    private func addressChanged() {
+        guard let webView, webView.url != nil else { return }
+        googleSignIn = MarketWindow.isGoogleSignIn(host: webView.url?.host ?? "")
+        seek()
+    }
+
+    private var mayFill: Bool { problem == nil && MarketWindow.allowsFilling(host: webView?.url?.host ?? "", boerse: boerse.id) }
+
+    /// Ausfüllen anstoßen, auch ohne Meldung des Beobachters, und wiederholen, bis etwas eingetragen ist (`MarketWindow.tries`).
+    /// Ausgelöst nach dem Laden, nach einem Seitenwechsel und nach einem gescheiterten Versuch; ein neuer Anlass beginnt von vorn.
+    private func seek() {
+        seeking?.cancel()
+        seeking = Task { [weak self] in
+            var failures = 0
+            for pause in MarketWindow.tries {
+                try? await Task.sleep(for: .seconds(pause))
+                guard !Task.isCancelled, let self, self.mayFill else { return }
+                let answer = await self.fillEverywhere()
+                guard !Task.isCancelled else { return }
+                switch answer {
+                case .filled:
+                    self.fillFailed = false
+                    return
+                case .failed: failures += 1
+                case .nothing: failures = 0
+                }
+            }
+            guard let self, failures >= 2 else { return }
+            self.fillFailed = true
+            self.say(T("ww.window.trouble"))
+        }
+    }
+
+    /// Tipp auf den Knopf: alle Rahmen noch einmal, auch Felder, die der Nutzer geleert hat (nie, was er eingetragen hat).
     func fillAgain() async {
         guard MarketWindow.allowsFilling(host: webView?.url?.host ?? "", boerse: boerse.id) else {
             say(MarketWindow.resultText("", boerse: boerse))
             return
         }
-        var found = await run(nil, .again)
-        for frame in frames { found += "," + (await run(frame, .again)) }
-        guard found.replacingOccurrences(of: ",", with: "").isEmpty else { return }
-        // Nichts eingetragen: Entweder ist hier kein Formular, oder der Nutzer hat alles selbst ausgefüllt.
-        if !(await look()) {
+        fillFailed = false
+        let started = round
+        var answers = [await run(nil, .again)]
+        for frame in frames { answers.append(await run(frame, .again)) }
+        guard started == round else { return }
+        if answers.contains(where: { $0.map { !$0.isEmpty } ?? false }) { return }
+        // Nichts eingetragen: Entweder ist hier kein Formular, der Nutzer hat alles selbst ausgefüllt, oder die Seite antwortet nicht.
+        if await look() { return }
+        guard started == round else { return }
+        if answers[0] == nil {
+            fillFailed = true
+            say(T("ww.window.trouble"))
+        } else {
             say(MarketWindow.resultText("", boerse: boerse))
         }
     }
 
-    private func fill(_ frame: WKFrameInfo?) async {
-        // Nacheinander: Zwei Läufe zugleich könnten dasselbe Feld doppelt füllen.
+    private enum Answer: Equatable { case filled, nothing, failed }
+
+    private func fillEverywhere() async -> Answer {
+        var result = await fill(nil)
+        for frame in frames {
+            let inside = await fill(frame)
+            if inside == .filled { result = .filled }
+        }
+        return result
+    }
+
+    /// Nacheinander: Zwei Läufe zugleich könnten dasselbe Feld doppelt füllen.
+    @discardableResult
+    private func fill(_ frame: WKFrameInfo?) async -> Answer {
         guard !working else {
             waiting.append(frame)
-            return
+            return .nothing
         }
+        let started = round
         working = true
-        _ = await run(frame, .fill)
+        let raw = await run(frame, .fill)
+        guard started == round else { return .nothing }
         working = false
-        if !waiting.isEmpty { await fill(waiting.removeFirst()) }
+        await fillWaiting()
+        guard let raw else { return .failed }
+        return raw.isEmpty || raw == "login" ? .nothing : .filled
+    }
+
+    private func fillWaiting() async {
+        guard !working, !waiting.isEmpty else { return }
+        // Mehrere Meldungen derselben Hauptseite brauchen nur einen Lauf.
+        let next = waiting.removeFirst()
+        if next == nil { waiting.removeAll { $0 == nil } }
+        let answer = await fill(next)
+        if answer == .failed, next == nil { seek() }
     }
 
     private enum Mode { case fill, again, refill, check }
 
+    /// Führt das Skript aus. `nil`: Die Seite hat nicht geantwortet (Fehler oder keine Antwort in `MarketWindow.patience`).
+    private func answer(_ script: String, in frame: WKFrameInfo?) async -> String? {
+        guard let webView else { return nil }
+        guard lostAnswers == 0 else {
+            lostAnswers -= 1
+            return nil
+        }
+        return await withCheckedContinuation { continuation in
+            let once = MarketAnswer(continuation)
+            webView.evaluateJavaScript(script, in: frame, in: .page) { result in
+                once.give((try? result.get()) as? String)
+            }
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(MarketWindow.patience))
+                once.give(nil)
+            }
+        }
+    }
+
     /// Füllt aus (oder sieht nur nach). Gemeldet wird hier nur die Anmeldung; „Eingetragen“ sagt erst `look`.
-    private func run(_ frame: WKFrameInfo?, _ mode: Mode) async -> String {
-        guard let webView else { return "" }
+    private func run(_ frame: WKFrameInfo?, _ mode: Mode) async -> String? {
         var payload = self.payload
         payload.again = mode == .again
         payload.check = mode == .check
         payload.started = !done.isEmpty
-        let raw: String = await withCheckedContinuation { continuation in
-            webView.evaluateJavaScript(MarketWindow.script(payload), in: frame, in: .page) { result in
-                continuation.resume(returning: (try? result.get()) as? String ?? "")
-            }
+        // Beim Nachsehen zählt nur, dass es Fotos gibt; sie selbst gehen nicht jedes Mal mit.
+        if mode == .check { payload.photos = payload.photos.map { _ in "" } }
+        let started = round
+        let raw = await answer(MarketWindow.script(payload), in: frame)
+        guard started == round else { return "" }
+        guard let raw else {
+            note("keine Antwort")
+            return nil
         }
+        note("\(mode): \(raw)")
         if raw == "login" {
             if frame == nil { say(MarketWindow.resultText(raw, boerse: boerse)) }
             return raw
@@ -618,27 +851,36 @@ final class MarketWebHolder: NSObject, ObservableObject {
     }
 
     /// Manche Seiten leeren die Felder wieder, sobald ihr eigenes Programm läuft: mehrmals nachsehen, bei Bedarf nachfüllen.
+    /// Ändert sich die Seite inzwischen, beginnt die Reihe von vorn, ohne den laufenden Blick abzubrechen: Auf einer Seite, die
+    /// sich ständig ändert, käme sonst nie einer zustande.
     private func keepLooking() {
-        looking?.cancel()
+        looksLeft = MarketWindow.looks
+        guard looking == nil else { return }
         looking = Task { [weak self] in
-            for pause in MarketWindow.looks {
+            while !Task.isCancelled, let pause = self?.nextLook() {
                 try? await Task.sleep(for: .seconds(pause))
                 guard !Task.isCancelled, let self else { return }
                 _ = await self.look()
             }
+            if !Task.isCancelled { self?.looking = nil }
         }
     }
 
+    private func nextLook() -> Double? { looksLeft.isEmpty ? nil : looksLeft.removeFirst() }
+
     /// Setzt `done` und die Meldung nach dem jetzigen Stand der Seite; `false`, wenn hier keines unserer Felder ist.
     private func look() async -> Bool {
-        var raw = await run(nil, .check)
-        for frame in frames { raw += "," + (await run(frame, .check)) }
-        guard !Task.isCancelled else { return true }
+        let started = round
+        var raw = await run(nil, .check) ?? ""
+        for frame in frames { raw += "," + (await run(frame, .check) ?? "") }
+        guard !Task.isCancelled, started == round else { return true }
         let stand = MarketWindow.Stand(raw)
         guard !stand.isEmpty else { return false }
         done = done.subtracting(stand.lost).subtracting(stand.own).union(stand.kept)
         own = own.subtracting(stand.kept).subtracting(stand.lost).union(stand.own)
-        say(MarketWindow.resultText(done.joined(separator: ","), boerse: boerse, payload: payload, lost: stand.lost, own: own))
+        fillFailed = false
+        say(MarketWindow.resultText(done.joined(separator: ","), boerse: boerse, payload: payload, lost: stand.lost, own: own,
+                                    photos: stand.photos))
         // Das Skript füllt höchstens dreimal nach und nie, was der Nutzer selbst geleert hat.
         if !stand.lost.isEmpty { await refill() }
         return true
@@ -647,11 +889,13 @@ final class MarketWebHolder: NSObject, ObservableObject {
     /// Ohne neuen Zeitplan (sonst sähe das Fenster ewig nach); der nächste Blick prüft das Ergebnis.
     private func refill() async {
         guard !working else { return }
+        let started = round
         working = true
         _ = await run(nil, .refill)
         for frame in frames { _ = await run(frame, .refill) }
+        guard started == round else { return }
         working = false
-        if !waiting.isEmpty { await fill(waiting.removeFirst()) }
+        await fillWaiting()
     }
 
     private func say(_ text: String) {
@@ -684,8 +928,49 @@ final class MarketWebHolder: NSObject, ObservableObject {
 
 extension MarketWebHolder: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-        if webView === self.webView { frames = [] }
         googleSignIn = MarketWindow.isGoogleSignIn(host: webView.url?.host ?? "")
+        guard webView === self.webView else { return }
+        frames = []
+        loading = false
+        showsPage = true
+        problem = nil
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard webView === self.webView else { return }
+        note("geladen")
+        seek()
+    }
+
+    /// Schon der Anfang der Seite kam nicht (kein Netz, Adresse nicht erreichbar).
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if webView === self.webView { loadFailed(error) }
+    }
+
+    /// Mitten im Laden abgebrochen. Steht schon etwas im Formular, bleibt die Seite sichtbar.
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        guard webView === self.webView, !worthAsking else { return }
+        loadFailed(error)
+    }
+
+    /// iOS hat das Programm der Seite beendet (zu wenig Speicher, Absturz): Das Fenster wäre weiß und nichts ginge mehr.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        guard webView === self.webView else {
+            popup = nil
+            return
+        }
+        note("Seite abgestürzt")
+        crashes += 1
+        forgetPage()
+        if crashes <= MarketWindow.maxCrashReloads {
+            // Bei einer echten Seite dort weiter, wo der Nutzer war.
+            if case .address? = source, let url = webView.url { source = .address(url) }
+            load()
+        } else {
+            loading = false
+            problem = .failed
+            Announce.say(T(MarketWindow.Problem.failed.titleKey))
+        }
     }
 }
 
@@ -724,6 +1009,27 @@ extension MarketWebHolder: WKUIDelegate {
     }
 }
 
+/// Antwort der Seite, genau einmal: das Ergebnis des Skripts oder, wenn keines kommt, `nil` nach Ablauf der Wartezeit.
+private final class MarketAnswer {
+    private var continuation: CheckedContinuation<String?, Never>?
+
+    init(_ continuation: CheckedContinuation<String?, Never>) { self.continuation = continuation }
+
+    func give(_ text: String?) {
+        let waiting = continuation
+        continuation = nil
+        waiting?.resume(returning: text)
+    }
+}
+
+/// Webdaten des Fensters (Anmeldungen, Cookies, Zwischenspeicher der Börsen). „Alle Daten löschen“ entfernt sie mit.
+enum MarketWebData {
+    @MainActor
+    static func clear(_ store: WKWebsiteDataStore = .default(), then: @escaping () -> Void = {}) {
+        store.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast, completionHandler: then)
+    }
+}
+
 /// Meldeweg des Beobachters (hält das Fenster nicht fest). Nur die Art der Meldung zählt.
 @MainActor
 private final class MarketMessages: NSObject, WKScriptMessageHandler {
@@ -747,7 +1053,8 @@ struct MarketWebView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let view = holder.makeWebView()
-        holder.open(url)
+        // Nach diesem Aufbau: Hier dürfte sich der angezeigte Zustand noch nicht ändern.
+        Task { @MainActor in holder.open(url) }
         return view
     }
 
@@ -781,8 +1088,9 @@ struct MarketWindowView: View {
             VStack(spacing: 0) {
                 if let url = MarketWindow.startURL(boerse.id) {
                     MarketWebView(url: url, holder: holder)
+                        .overlay { cover }
                 }
-                bar
+                if holder.problem == nil { bar }
             }
             .navigationTitle(boerse.name)
             .navigationBarTitleDisplayMode(.inline)
@@ -829,10 +1137,21 @@ struct MarketWindowView: View {
         }
     }
 
+    /// Statt eines weißen Fensters: Laden sichtbar, bei einem Fehler eine Meldung mit „Nochmal laden“.
+    @ViewBuilder
+    private var cover: some View {
+        if let problem = holder.problem {
+            MarketProblemView(problem: problem, boerse: boerse.name) { holder.loadAgain() }
+        } else if holder.loading {
+            ProgressView().controlSize(.large).accessibilityLabel(T("ww.window.loading", boerse.name))
+        }
+    }
+
     /// Unten nur der Stand; der Knopf ist zweitrangig, denn ausgefüllt wird von selbst.
     private var bar: some View {
         VStack(alignment: .leading, spacing: 12) {
             note(holder.googleSignIn ? T("ww.window.google", boerse.name) : holder.status ?? T("ww.window.hint", boerse.name))
+                .accessibilityIdentifier("marketWindowStatus")
             Button {
                 Haptics.tick()
                 Task { await holder.fillAgain() }
@@ -868,5 +1187,38 @@ struct MarketWindowView: View {
     private func finish(sent: Bool) {
         onFinish(sent)
         dismiss()
+    }
+}
+
+/// Die Seite der Börse ist nicht da: was los ist und ein Knopf.
+struct MarketProblemView: View {
+    let problem: MarketWindow.Problem
+    let boerse: String
+    let onRetry: () -> Void
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Image(systemName: problem == .offline ? "wifi.slash" : "exclamationmark.arrow.circlepath")
+                    .font(.largeTitle.weight(.light)).foregroundStyle(style.secondaryText.color)
+                    .accessibilityHidden(true)
+                Text(T(problem.titleKey)).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T(problem.bodyKey, boerse)).font(.body).foregroundStyle(style.secondaryText.color)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(24)
+            .padding(.top, 56)
+        }
+        .background(style.background.color)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomArea {
+                Button(action: onRetry) { Text(T("ww.window.loadAgain")) }
+                    .buttonStyle(SurfacePrimaryButtonStyle())
+                    .accessibilityIdentifier("marketWindowReload")
+            }
+        }
     }
 }

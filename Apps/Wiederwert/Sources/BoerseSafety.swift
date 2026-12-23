@@ -94,9 +94,11 @@ enum BoerseSafety {
     // MARK: Weitergaben zählen (Tagesgrenze, keine Doppelten)
 
     /// Nach einer Weitergabe merken: Zeitpunkt (für die Tagesgrenze) und Teil (gegen doppelte Anzeigen).
-    static func record(_ id: Boerse.ID, itemID: UUID, now: Date, calendar: Calendar = .current, defaults: UserDefaults = .standard) {
+    /// `counts: false`: Fenster geschlossen, ohne abzuschicken; es gibt also keine neue Anzeige.
+    static func record(_ id: Boerse.ID, itemID: UUID, now: Date, counts: Bool = true, calendar: Calendar = .current,
+                       defaults: UserDefaults = .standard) {
         // Nur Zeitpunkte von heute behalten: Die Liste bleibt klein.
-        let today = log(id, defaults: defaults).filter { calendar.isDate($0, inSameDayAs: now) } + [now]
+        let today = log(id, defaults: defaults).filter { calendar.isDate($0, inSameDayAs: now) } + (counts ? [now] : [])
         defaults.set(today.map(\.timeIntervalSince1970), forKey: logKey(id))
         var items = handedOverItems(id, defaults: defaults)
         items.insert(itemID)

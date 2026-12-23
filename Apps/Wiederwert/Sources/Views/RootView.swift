@@ -55,6 +55,11 @@ struct RootView: View {
     @State private var photoStackSaved: [String] = []
     /// WW-0192: erhöht nach „Sicherung einlesen“; Stapel und Einnahmen stellen damit nur ihre Abfrage neu (kein Neuaufbau).
     @State private var stackGeneration = 0
+    /// „Selbst ausfüllen“: Fotos der gescheiterten Auswertung und das eben angelegte Teil, das die Startseite öffnet.
+    @State private var failedPhotos: [UIImage] = []
+    @State private var openRequest: UUID?
+    /// Auf der Fehlerseite „Selbst ausfüllen“ getippt: Das Blatt kommt, sobald die Kamera zu ist.
+    @State private var pendingManual = false
 
     /// WW-0245: Vorschau-Schalter wirken sofort.
     private let previewWatch = PreviewWatch()
@@ -72,7 +77,7 @@ struct RootView: View {
                     StackView(onScan: { openScan() }, failureNotice: failureNotice, onFailureNotice: { action in
                         failureNotice = nil
                         if action == .scan { openScan() }
-                    }, onPhotoStack: NewSurface.isOn ? { showPhotoStack = true } : nil, reloadToken: stackGeneration,
+                    }, onManual: { openManual() }, openRequest: $openRequest, onPhotoStack: NewSurface.isOn ? { showPhotoStack = true } : nil, reloadToken: stackGeneration,
                               pendingPhotos: photoStack.count,
                               // WW-0263 (N2, nur Vorschau „Einnahmen neu“): Kachel „Verkauft“ öffnet die Einnahmen.
                               // WW-0277: nur, solange es den Reiter gibt (Archiv `earningsTab`).
@@ -105,6 +110,11 @@ struct RootView: View {
             // Bildfolgen echter Aufgaben (`-taskShot`): Der Bestand ist beim Start geleert und eben neu angelegt; jetzt die Szene.
             TaskShots.apply(context: context)
             if FairCap.shotReached { capReached = .dayCapReached }
+            // Nur für Belegbilder (`-shotManual empty | filled`).
+            if TaskShots.manual != nil {
+                if TaskShots.manual == "filled" { failedPhotos = TaskShots.manualPhotos() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { rootSheet = .manual }
+            }
         }
         // Testwoche oder Abo: für die faire Obergrenze (`FairCap`), nur aus StoreKit auf diesem iPhone.
         .task(id: core.purchases.hasAccess) { await WiederwertTrial.refresh() }
@@ -196,10 +206,16 @@ struct RootView: View {
                 activePhotoEntry = nil
                 // WW-0254: Auch bei leerer Liste öffnen, wenn die Folge mit einem Satz endete (sonst sah man „Fertig“ nicht).
                 if pendingCap == nil, !photoStack.isEmpty || endedNow {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showPhotoStack = true }
+                    // „Selbst ausfüllen“ geht vor; die Fotoliste bleibt und kommt beim nächsten Mal.
+                    if !pendingManual { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showPhotoStack = true } }
                 }
             }
             if !open { showPendingCap() }
+            if !open, pendingManual {
+                pendingManual = false
+                // Das Blatt braucht die geschlossene Kamera (wie `showPendingCap`).
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { rootSheet = .manual }
+            }
             if !open, pendingLibrary {
                 pendingLibrary = false
                 // Das Blatt braucht die geschlossene Kamera (wie `showPendingCap`).
@@ -232,6 +248,14 @@ struct RootView: View {
                                 if photoStack.isEmpty { showPhotoStack = false }  // WW-0254: leere Liste mit „Fertig“ schließen
                             },
                             onAnalyze: { entry in startEntry(entry) })
+            case .manual:
+                ManualItemView(photos: failedPhotos) { item in
+                    failureNotice = nil
+                    failedPhotos = []
+                    tab = "home"
+                    // Erst wenn das Blatt zu ist, sonst geht der Wechsel zum Teil verloren.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { openRequest = item.id }
+                }
             }
         }
         // WW-0117: Warteschlange bleibt nach Beenden der App erhalten (nur auf diesem iPhone).
@@ -302,6 +326,7 @@ struct RootView: View {
         return { info in
             if case .analysis(let error) = info.reason {
                 failureNotice = QuietNotice.failure(error)
+                failedPhotos = info.images
             }
             // WW-0166/0170/0174 (A19): Die Fehlerseite des Kerns sagt nichts an; die App sagt sie einmal an, wie sichtbar.
             // Die Ablehnungsseite sagt sich seit Kern-PR 532 selbst an (`FailureAnnounce` liefert dort nichts).
@@ -346,13 +371,21 @@ struct RootView: View {
         startEntry(first)
     }
 
-    /// WW-0019: Ausweg auf der Fehlerseite des Kerns, zurück zum Stapel.
+    /// WW-0019: Ausweg auf der Fehlerseite des Kerns: mit denselben Fotos von Hand weiter. Zurück zum Start führt „Schließen“.
     private var stackFallback: ScanFallback? {
         guard NewSurface.isOn else { return nil }
-        return ScanFallback(title: T("cap.toStack")) { _ in
+        return ScanFallback(title: T("manual.title")) { info in
+            failedPhotos = info.images
+            pendingManual = true
             showScan = false
             tab = "home"
         }
+    }
+
+    /// „Selbst ausfüllen“ vom Start aus; nach einer gescheiterten Auswertung mit deren Fotos.
+    private func openManual() {
+        if failureNotice == nil { failedPhotos = [] }
+        rootSheet = .manual
     }
 
     /// Jeder Weg zur Kamera: zuerst die faire Obergrenze (`FairCap`), danach der Ablauf des Kerns wie bisher
@@ -572,11 +605,14 @@ enum ScreenshotSupport {
 enum RootSheet: Identifiable {
     case cap(AnalysisStart)
     case photoStack
+    /// „Selbst ausfüllen“ (F3).
+    case manual
 
     var id: String {
         switch self {
         case .cap: return "cap"
         case .photoStack: return "photoStack"
+        case .manual: return "manual"
         }
     }
 }

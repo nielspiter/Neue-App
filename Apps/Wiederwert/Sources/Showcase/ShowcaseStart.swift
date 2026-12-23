@@ -10,6 +10,8 @@ enum StartLayout {
     static let rowsFrom = 12
     static let tileHeight: CGFloat = 180
     static let heroHeight: CGFloat = 290
+    /// Sehr große Schrift: etwas niedriger, damit auch der Preis unter dem Foto ohne Scrollen zu sehen ist.
+    static func photoHeight(large: Bool) -> CGFloat { large ? 200 : heroHeight }
 
     /// Zwei Spalten bis 11 Teile, ab 12 Zeilen; bei der Suche immer Zeilen, bei „Verkauft“ immer zwei Spalten.
     static func style(count: Int, searching: Bool, sold: Bool) -> Style {
@@ -59,7 +61,8 @@ struct WareLine: Equatable {
 }
 
 /// Die vier Zahlen als Textzeile: kurze Wörter, seitlich schiebbar, Tippfläche 44 pt. Der volle Wortlaut des Inhabers steht als
-/// Überschrift der gewählten Gruppe und in der Bedienungshilfe; sehr große Schrift zeigt ihn gleich, untereinander.
+/// Überschrift der gewählten Gruppe und in der Bedienungshilfe. Sehr große Schrift: eine einzige Menüzeile („Alle 5“), damit die
+/// Teile ohne Scrollen zu sehen sind; das Menü zeigt den vollen Wortlaut.
 struct StatusFilterRow: View {
     let counts: [StackFilter: Int]
     let selection: StackFilter
@@ -71,13 +74,12 @@ struct StatusFilterRow: View {
     }
 
     var body: some View {
-        let large = typeSize.isAccessibilitySize
         Group {
-            if large {
-                VStack(alignment: .leading, spacing: 0) { buttons(large: true) }.padding(.horizontal, 20)
+            if typeSize.isAccessibilitySize {
+                menuRow.padding(.horizontal, 20)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 20) { buttons(large: false) }.padding(.horizontal, 20)
+                    HStack(spacing: 20) { buttons }.padding(.horizontal, 20)
                 }
             }
         }
@@ -85,7 +87,36 @@ struct StatusFilterRow: View {
         .accessibilityLabel(T("stack.filter.title"))
     }
 
-    private func buttons(large: Bool) -> some View {
+    /// Sehr große Schrift: alle Stände in einem Menü, die Zeile nennt den gewählten.
+    private var menuRow: some View {
+        let style = SurfaceStyle.current
+        let count = counts[selection] ?? 0
+        return Menu {
+            Picker(T("stack.filter.title"), selection: Binding(get: { selection }, set: { new in WWMotion.change { onSelect(new) } })) {
+                ForEach([StackFilter.all] + StackFilter.heroFilters) { filter in
+                    Text(filter.tileLabel(merged: true) + " \(counts[filter] ?? 0)").tag(filter)
+                }
+            }
+        } label: {
+            HStack(spacing: 10) {
+                (Text(Self.short(selection)) + Text(verbatim: " \(count)").fontWeight(.semibold))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(style.secondaryText.color)
+                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(selection.accessibilityLabel(count: count, merged: true))
+        .accessibilityHint(T("stack.filter.title"))
+        .accessibilityIdentifier("filterMenu")
+    }
+
+    private var buttons: some View {
         ForEach(StackFilter.heroFilters) { filter in
             let on = filter == selection
             let count = counts[filter] ?? 0
@@ -94,11 +125,11 @@ struct StatusFilterRow: View {
                 Haptics.tick()
                 WWMotion.change { onSelect(filter.tapped(current: selection)) }
             } label: {
-                (Text(large ? filter.tileLabel(merged: true) : Self.short(filter)) + Text(verbatim: " \(count)").fontWeight(.semibold))
+                (Text(Self.short(filter)) + Text(verbatim: " \(count)").fontWeight(.semibold))
                     .font(.subheadline.weight(on ? .semibold : .regular))
                     .foregroundStyle(on ? style.primaryText.color : style.secondaryText.color)
                     .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: !large, vertical: true)
+                    .fixedSize(horizontal: true, vertical: true)
                     .padding(.vertical, 4)
                     .overlay(alignment: .bottom) {
                         if on { Rectangle().fill(style.accent.color).frame(height: 2) }
@@ -122,6 +153,7 @@ struct WareTile: View {
     let content: StackRowContent
     var hero = false
     @State private var weakness: PhotoWeakness?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Schwaches Foto schon auf der Startseite nennen; der Tipp führt zum Teil, dort lässt es sich neu aufnehmen.
     private var weakLine: String? {
@@ -133,7 +165,7 @@ struct WareTile: View {
         let price = content.priceOpen ? nil : content.price
         VStack(alignment: .leading, spacing: 6) {
             PhotoCorner(data: hero ? (item.showcasePhoto ?? content.photo) : content.photo, label: price, kind: hero ? .hero : .tile,
-                        height: hero ? StartLayout.heroHeight : StartLayout.tileHeight, shape: ItemShape.of(item.analysis),
+                        height: hero ? StartLayout.photoHeight(large: typeSize.isAccessibilitySize) : StartLayout.tileHeight, shape: ItemShape.of(item.analysis),
                         onWeakness: { weakness = $0 })
             WareCaption(title: content.title, line: line, weakLine: weakLine)
                 .padding(.horizontal, 10)
@@ -342,6 +374,7 @@ struct StartBar: View {
 struct SoldHeader: View {
     let items: [ClosetItem]
     @Binding var period: EarningsPeriod
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     static func caption(_ period: EarningsPeriod, now: Date = .now) -> String {
         switch period {
@@ -364,10 +397,7 @@ struct SoldHeader: View {
             } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     BigNumber(text: Money.format(result.revenue, currency: currency.code), size: 56)
-                    (Text(Self.caption(period)) + Text(verbatim: " ") + Text(Image(systemName: "chevron.down")).font(.footnote.weight(.semibold)))
-                        .font(.subheadline).foregroundStyle(style.secondaryText.color)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if !typeSize.isAccessibilitySize { SoldCaption(period: period) }
                 }
                 .contentShape(Rectangle())
             }
@@ -383,5 +413,44 @@ struct SoldHeader: View {
                     .font(.footnote).foregroundStyle(style.secondaryText.color).fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+}
+
+/// „im Dezember verkauft ⌄“. Bei sehr großer Schrift steht die Zeile unter Betrag und runden Knöpfen über die volle Breite.
+struct SoldCaption: View {
+    let period: EarningsPeriod
+
+    var body: some View {
+        HeaderCaption(text: SoldHeader.caption(period), symbol: "chevron.down")
+    }
+}
+
+/// Zeile unter der großen Zahl. Sehr große Schrift: Wort für Wort umbrochen, nie mit Trennstrich mitten im Wort.
+struct HeaderCaption: View {
+    let text: String
+    var symbol: String? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        Group {
+            if typeSize.isAccessibilitySize {
+                FlowLayout(spacing: 8) {
+                    ForEach(Array(LargeType.words(text).enumerated()), id: \.offset) { _, word in
+                        Text(verbatim: word).lineLimit(1).minimumScaleFactor(0.5)
+                    }
+                    if let symbol { Image(systemName: symbol).font(.footnote.weight(.semibold)) }
+                }
+            } else if let symbol {
+                (Text(text) + Text(verbatim: " ") + Text(Image(systemName: symbol)).font(.footnote.weight(.semibold)))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(text).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .font(.subheadline).foregroundStyle(style.secondaryText.color)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 }

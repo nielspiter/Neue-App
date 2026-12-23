@@ -40,7 +40,7 @@ struct ShippingSection: View {
                     .font(theme.font(.footnote))
                     .tapTarget(alignment: .trailing)
                 }
-                .tint(theme.accent)
+                .tint(theme.link)
                 .accessibilityLabel(T("parcel.title"))
                 .accessibilityValue(selection.size.title)
             }
@@ -64,7 +64,7 @@ struct ShippingSection: View {
             if platform.sellerMayIncludeShipping, plan.postage != nil {
                 Toggle(T("parcel.included"), isOn: $selection.included)
                     .font(theme.font(.footnote))
-                    .tint(theme.accent)
+                    .tint(NewSurface.isOn ? SurfaceStyle.current.toggleOn.color : theme.accent)
             }
             if showsNotes { ShippingNotes(selection: selection, platform: platform) }
         }

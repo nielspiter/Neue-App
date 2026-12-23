@@ -65,15 +65,17 @@ struct FactPickRows: View {
         confirmed = FactPick.applying(option, field: field, to: confirmed)
     }
 
+    /// Höchstens eine Zeile Grund unter dem Namen: Mängel gehen vor, sonst die Fundstelle.
+    private func reason(_ row: FactPick.Row) -> String? {
+        if row.field == .condition, !flaws.isEmpty { return flaws }
+        return FactPick.because(row.field, analysis: analysis, value: row.value)
+    }
+
     private func rowView(_ row: FactPick.Row, style: SurfaceStyle) -> some View {
         Button {
             picking = row.field
         } label: {
             HStack(alignment: .center, spacing: style.spacing.s) {
-                Image(systemName: row.isConfirmed ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(row.isConfirmed ? Color.doneMark : Color.secondary)
-                    .accessibilityHidden(true)
                 // WW-0023: Bei sehr großer Schrift steht der Wert unter dem Namen statt daneben (sonst zu schmale Spalten).
                 let large = dynamicTypeSize.isAccessibilitySize
                 let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: style.spacing.xs))
@@ -81,14 +83,9 @@ struct FactPickRows: View {
                 layout {
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
                     Text(row.label).font(theme.font(.body)).foregroundStyle(Color.primary)
-                    if row.field == .condition, !flaws.isEmpty {
-                        Text(flaws).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                     // WW-0146 (A8): „weil …“ je Angabe.
-                    if let because = FactPick.because(row.field, analysis: analysis, value: row.value) {
-                        Text(because).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    if let reason = reason(row) {
+                        Text(reason).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -101,13 +98,17 @@ struct FactPickRows: View {
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 if large { Spacer(minLength: 0) }
+                // Haken nur bei Bestätigtem; ein leerer Kreis neben „bitte wählen“ sagte dasselbe zweimal.
+                if row.isConfirmed {
+                    Image(systemName: "checkmark").font(.body.weight(.bold)).foregroundStyle(Color.doneMark).accessibilityHidden(true)
+                }
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.secondary)
                     .accessibilityHidden(true)
             }
             .padding(.vertical, style.spacing.s)
-            .frame(minHeight: PremiumMetrics.tapTarget)
+            .frame(minHeight: 56)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

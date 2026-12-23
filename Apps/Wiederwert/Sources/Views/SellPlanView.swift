@@ -64,7 +64,10 @@ struct SellPlanView: View {
             // Kein Konfetti (Leitfaden Abschnitt 7): Der Verkauf wird mit Haptik und dem neuen Stand bestätigt.
             // „Schaufenster“: Die Ware gleitet einmal kurz hinaus, der Erlös bleibt einen Augenblick stehen.
             if let soldMoment {
-                SoldMoment(photo: item.showcasePhoto, price: soldMoment, shape: ItemShape.of(item.analysis)) { self.soldMoment = nil }
+                SoldMoment(photo: item.showcasePhoto, title: Selling.safeTitle(of: item),
+                           market: Boerse.ID(rawValue: item.soldPlatformRaw).map { Boerse.find($0).name } ?? "",
+                           asked: Selling.stackPrice(of: item)?.price, sold: soldMoment,
+                           currency: item.analysis?.price.normalized.currency ?? "EUR", shape: ItemShape.of(item.analysis)) { self.soldMoment = nil }
             }
         }
         .pageGround()
@@ -77,7 +80,7 @@ struct SellPlanView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showSoldSheet = true }
             }
             // Nur für Belegbilder (`-shotSoldMoment YES`): der Augenblick nach dem Eintragen bleibt stehen.
-            if UserDefaults.standard.bool(forKey: "shotSoldMoment") { soldMoment = Money.format(TaskScene.soldPrice) }
+            if UserDefaults.standard.bool(forKey: "shotSoldMoment") { soldMoment = TaskScene.soldPrice }
             // Gleiches Blatt wie der Knopf im Schritt „Warten“, mit demselben vorbelegten Preis.
             if asksSold, !askedSold, item.stage == .listed, !showSoldSheet {
                 askedSold = true
@@ -90,6 +93,8 @@ struct SellPlanView: View {
         // Unter der Zurück-Taste darf kein Inhalt durchschimmern (Bild 10g, 3.12.).
         .toolbarBackground(.visible, for: .navigationBar)
         .solidTopEdge()
+        // Der Augenblick des Verkaufs gehört dem Foto: solange keine Leiste mit Titel.
+        .toolbar(soldMoment == nil ? .visible : .hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Group {
@@ -166,7 +171,7 @@ struct SellPlanView: View {
     // MARK: Kopf
 
     /// Erlös, der nach dem Eintragen kurz groß steht.
-    @State private var soldMoment: String?
+    @State private var soldMoment: Double?
 
     /// „Schaufenster“: großes Foto mit Preis bzw. Erlös in der Ecke, darunter Name und Stand.
     private func showcaseHeader(_ analysis: ResaleAnalysis) -> some View {
@@ -359,6 +364,8 @@ struct SellPlanView: View {
         let listing = estimate.listingPrice(for: item.strategy)
         func about(_ value: Double) -> String { T("result.orientation.range", Money.format(value, currency: estimate.currency)) }
         return VStack(alignment: .leading, spacing: 12) {
+            // Selbst ausgefüllt: keine Schätzung, also auch kein Preis je Marktplatz.
+            if !analysis.isOwnEntry {
             SectionHeader(T("plan.where"))
             // Untereinander statt nebeneinander: Name und „etwa …“ bleiben auch bei großer Schrift ganz lesbar (W-A17).
             VStack(spacing: 8) {
@@ -427,6 +434,7 @@ struct SellPlanView: View {
                     }
                 }
             }
+            }
             // Ein Stammplatz: Der Preis wird am Teil im Stapel festgelegt (Karte „Preis“), nicht hier ein zweites Mal.
             referenceCard(T("plan.ref.price"), action: T("plan.ref.price.go"))
         }
@@ -493,7 +501,12 @@ struct SellPlanView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(days <= 0 ? T("plan.waiting.today") : (days == 1 ? T("plan.waiting.day") : T("plan.waiting.days", days)), systemImage: "clock")
                         .font(theme.font(.body, weight: .semibold))
-                    if days > expected, showPrice, let lower {
+                    if analysis.isOwnEntry {
+                        // Ohne Auswertung gibt es keine geschätzte Dauer.
+                        Text(T("show.waiting.own"))
+                            .font(theme.font(.body)).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if days > expected, showPrice, let lower {
                         Text(T("plan.waiting.slow", Money.format(lower, currency: estimate.currency)))
                             .font(theme.font(.body)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
@@ -508,7 +521,11 @@ struct SellPlanView: View {
                     }
                     // W-A2: Einstellpreis und Spielraum zum Handeln nur aus dem eigenen Preis. Ohne eigenen Preis steht
                     // nur die grobe Spanne mit „etwa“ und Herkunft da, keine feste Untergrenze (Nr. 38).
-                    if showPrice, let haggle = Selling.haggleText(ownPrice: Selling.stackPrice(of: item)?.price, currency: estimate.currency) {
+                    if showPrice, NewSurface.isOn, let own = Selling.stackPrice(of: item)?.price, let floor = Selling.haggleFloor(ownPrice: own) {
+                        Text(T("show.haggle", Money.format(floor, currency: estimate.currency)))
+                            .font(theme.font(.body)).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if showPrice, let haggle = Selling.haggleText(ownPrice: Selling.stackPrice(of: item)?.price, currency: estimate.currency) {
                         Divider()
                         Label(haggle, systemImage: "info.circle")
                             .font(theme.font(.body))
@@ -560,7 +577,7 @@ struct SellPlanView: View {
                                 .font(theme.font(.footnote))
                                 .tapTarget()
                         }
-                        .tint(theme.accent)
+                        .tint(theme.link)
                         .accessibilityLabel(T("plan.copy.a11y", label))
                     }
                 }
@@ -711,7 +728,7 @@ struct SellPlanView: View {
                         ))
                         .toggleStyle(.button)
                         .controlSize(.large)  // WW-0155: Tippfläche
-                        .tint(theme.accent)
+                        .tint(theme.link)
                         .accessibilityLabel(T("sold.stillOnline.a11y", platform.name))
                     }
                 }
@@ -815,7 +832,7 @@ struct SellPlanView: View {
                                 Label(PreviewFlag.after.isOn ? T("sold.remove.openPage", platform.name) : T("sold.remove.open"),
                                       systemImage: "arrow.up.forward.app").tapTarget()
                             }
-                            .tint(theme.accent)
+                            .tint(theme.link)
                             .accessibilityLabel(T("sold.remove.open.a11y", platform.name))
                             .accessibilityHint(T("sold.remove.open.hint"))
                             Toggle(T("sold.remove.done"), isOn: Binding(
@@ -827,7 +844,7 @@ struct SellPlanView: View {
                             ))
                             .toggleStyle(.button)
                             .controlSize(.large)  // WW-0155: Tippfläche
-                            .tint(theme.accent)
+                            .tint(theme.link)
                             .accessibilityLabel(T("sold.remove.done.a11y", platform.name))
                         }
                     }
@@ -882,7 +899,7 @@ struct SellPlanView: View {
         core.notePositiveMoment()
         save()
         if NewSurface.isOn, price > 0 {
-            soldMoment = Money.format(price, currency: item.analysis?.price.normalized.currency ?? "EUR", cents: price != price.rounded())
+            soldMoment = price
         }
         if SaleHonest.isGiveaway(soldPrice: price, on: PreviewFlag.after.isOn) {
             Announce.sayAfterTransition(T("a11y.given"))  // WW-0258 (N-2, nur Vorschau): 0 € heißt „verschenkt“
@@ -936,7 +953,7 @@ struct SellPlanView: View {
                     .font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
                 let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
-                if item.soldPrice >= estimate.typical {
+                if estimate.typical > 0, item.soldPrice >= estimate.typical {
                     InfoPill(T("done.aboveEstimate"), systemImage: "arrow.up.right", tint: .goodText)
                 }
             }

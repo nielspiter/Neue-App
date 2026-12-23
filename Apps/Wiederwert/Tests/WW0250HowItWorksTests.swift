@@ -25,8 +25,12 @@ final class WW0250HowItWorksTests: XCTestCase {
         else { throw XCTSkip("Quelltext nicht lesbar") }
         XCTAssertTrue(start.contains("Text(StartNumbers.explanation(step))"), "Erklärsatz beim Schritt, der dran ist")
         XCTAssertTrue(profile.contains("NavigationLink { HowItWorksView() } label: { Text(T(\"howto.title\")) }"), "nur Titel")
-        XCTAssertTrue(profile.contains("if !NewFlow.isOn {\n                            NavigationLink {\n                                BoerseSetupView()"),
-                      "im neuen Ablauf kein zweiter Eintrag „Börsen und Angaben“")
+        // Runde 4, D6: Der Weg steht in keinem Ablauf mehr ein zweites Mal im Profil, sondern nur in „Deine Börsen“.
+        XCTAssertFalse(profile.contains("BoerseSetupView("), "kein zweiter Eintrag „Börsen und Angaben“")
+        XCTAssertTrue(profile.contains("if NewFlow.isOn { BoersenProfileSection() } else if NewSurface.isOn { MarketStateSection() }"))
+        let markets = try String(contentsOf: app.appendingPathComponent("Sources/Views/Video12Views.swift"), encoding: .utf8)
+        XCTAssertEqual(markets.components(separatedBy: "BoerseSetupView(asksZip: true)").count - 1, 1, "eine gemeinsame Zeile")
+        XCTAssertEqual(boersen.components(separatedBy: "BoerseSetupView()").count - 1, 1, "im neuen Ablauf ebenso eine")
         XCTAssertTrue(boersen.contains("Text(T(\"profile.boersen.choose\"))"), "Börsen wählen in „Deine Börsen“")
     }
 }

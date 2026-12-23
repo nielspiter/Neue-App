@@ -110,7 +110,7 @@ final class WW0084BoerseSafetyTests: XCTestCase {
             let path = try XCTUnwrap(Bundle.main.path(forResource: lang, ofType: "lproj"), lang)
             let bundle = try XCTUnwrap(Bundle(path: path), lang)
             for key in ["safety.consent.title", "safety.consent.risk", "safety.consent.agree", "safety.point.login",
-                        "safety.point.password", "safety.point.publish", "safety.point.limit", "safety.point.off",
+                        "safety.point.password", "safety.point.publish", "safety.point.limit", "safety.point.off", "safety.point.data",
                         "safety.block.allOff", "safety.block.off", "safety.block.consent", "safety.block.limit",
                         "safety.block.duplicate", "safety.title", "safety.allOff", "safety.privacy"] {
                 XCTAssertNotEqual(bundle.localizedString(forKey: key, value: "__fehlt__", table: nil), "__fehlt__", "\(key) \(lang)")
@@ -119,7 +119,8 @@ final class WW0084BoerseSafetyTests: XCTestCase {
         // Der Hinweis nennt das Risiko (Kontosperre) und dass nur der Nutzer veröffentlicht.
         XCTAssertTrue(T("safety.consent.risk", "Kleinanzeigen").contains("sperren") || T("safety.consent.risk", "Kleinanzeigen").contains("block"))
         let points = BoerseSafetyText.points(for: Boerse.kleinanzeigen)
-        XCTAssertEqual(points.count, 5)
+        XCTAssertEqual(points.count, 6)
+        XCTAssertTrue(points.contains(T("safety.point.data")), "sagt, wo die Anmeldung liegt und wie sie verschwindet")
         XCTAssertTrue(points.contains { $0.contains("Kleinanzeigen") })
         XCTAssertEqual(BoerseSafety.Decision.allowed.message, nil)
         XCTAssertNotNil(BoerseSafety.Decision.dailyLimitReached(limit: 10).message)

@@ -35,7 +35,7 @@ private struct ProfileRowModifier: ViewModifier {
             let style = SurfaceStyle.current
             content
                 .font(ProfileSurface.titleFont(on: true))
-                .tint(style.accent.color)
+                .tint(style.toggleOn.color)
                 .listRowInsets(EdgeInsets(
                     top: style.spacing.cozy, leading: style.spacing.m,
                     bottom: style.spacing.cozy, trailing: style.spacing.m))

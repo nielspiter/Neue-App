@@ -11,6 +11,16 @@ struct BargainView: View {
 
     var body: some View {
         NavigationStack {
+            Group {
+                if NewSurface.isOn { ShowcaseBargains(history: history, onCheck: onCheck) } else { oldPage }
+            }
+            .navigationTitle(T("tab.bargain"))
+            .backHome()
+            .onAppear { history = Selling.loadBargains() }
+        }
+    }
+
+    private var oldPage: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: look.spacing) {
                     BargainBox(padding: 16) {
@@ -89,10 +99,6 @@ struct BargainView: View {
                 .padding(.bottom, 24)
             }
             .bargainScreen()
-            .navigationTitle(T("tab.bargain"))
-            .backHome()
-            .onAppear { history = Selling.loadBargains() }
-        }
     }
 }
 
@@ -210,7 +216,7 @@ struct BargainResultView: View {
                                         .font(theme.font(.body, weight: .semibold))
                                         .tapTarget(alignment: .leading)
                                 }
-                                .tint(theme.accent)
+                                .tint(theme.link)
                             }
                             if comparison == nil {
                                 Text(T("bargain.compare.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
@@ -320,7 +326,7 @@ struct BargainResultView: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 TextField(text: text, prompt: Text(verbatim: "0")) { Text(label) }
                     .keyboardType(.decimalPad)
-                    .font(.system(.largeTitle, design: .rounded, weight: .medium).monospacedDigit())
+                    .font(NewSurface.isOn ? .largeTitle.weight(.light) : .system(.largeTitle, design: .rounded, weight: .medium).monospacedDigit())
                     .minimumScaleFactor(0.5)
                     .focused($focused)
                     .accessibilityHint(hint)
@@ -403,7 +409,7 @@ struct BargainCard: View {
     static func tint(_ verdict: BargainVerdict, accent: Color) -> Color {
         switch verdict {
         case .great: return .goodText
-        case .fair: return accent
+        case .fair: return NewSurface.isOn ? SurfaceStyle.current.primaryText.color : accent
         case .pricey: return .cautionText
         case .tooHigh: return .badText
         }
@@ -450,7 +456,7 @@ struct BargainCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
                     }
-                    .tint(theme.accent)
+                    .tint(theme.link)
                 }
             }
         }
@@ -498,7 +504,11 @@ private struct BargainBox<Content: View>: View {
 
     var body: some View {
         if NewSurface.isOn {
-            content().frame(maxWidth: .infinity, alignment: .leading).surfaceCard()
+            // „Schaufenster“: kein grauer Kasten, eine feine Linie trennt die Abschnitte.
+            VStack(alignment: .leading, spacing: 16) {
+                content().frame(maxWidth: .infinity, alignment: .leading)
+                RowLine()
+            }
         } else {
             Card(padding: padding, content: content)
         }
@@ -518,7 +528,7 @@ private extension View {
     /// Wichtige Zahl: alt Fließtext fett, neu große Zahlenschrift.
     @ViewBuilder func bargainFigure(_ theme: Theme) -> some View {
         if NewSurface.isOn {
-            textRole(.figure)
+            font(.title2).monospacedDigit()
         } else {
             font(theme.font(.body, weight: .semibold)).monospacedDigit()
         }

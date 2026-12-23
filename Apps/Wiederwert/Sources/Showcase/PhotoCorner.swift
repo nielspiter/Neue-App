@@ -162,6 +162,12 @@ struct PhotoCornerShape: Shape {
     var outer: CGFloat
     var inner: CGFloat
 
+    /// Die Ecke wächst und schrumpft weich (Augenblick des Verkaufs).
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(cut.width, cut.height) }
+        set { cut = CGSize(width: newValue.first, height: newValue.second) }
+    }
+
     func path(in rect: CGRect) -> Path {
         guard cut.width > 4, cut.height > 4 else {
             return Path(roundedRect: rect, cornerRadius: outer, style: .continuous)
@@ -269,13 +275,15 @@ struct PhotoCorner: View {
 
     private func text(_ label: String, size: CGFloat) -> some View {
         // Bei Bedienungshilfen-Schrift wächst die Angabe mit; dann steht sie immer unter dem Foto.
-        let font: Font = typeSize.isAccessibilitySize ? .largeTitle.weight(Font.Weight(kind.weight)) : .system(size: size, weight: Font.Weight(kind.weight))
+        let large = typeSize.isAccessibilitySize
+        let font: Font = large ? .largeTitle.weight(Font.Weight(kind.weight)) : .system(size: size, weight: Font.Weight(kind.weight))
+        // Betrag und Börsenname sind je ein Wort: lieber etwas kleiner als mitten im Wort getrennt.
         return Text(verbatim: label)
             .font(font)
-            .tracking(typeSize.isAccessibilitySize ? 0 : -0.035 * size)
+            .tracking(large ? 0 : -0.035 * size)
             .foregroundStyle(SurfaceStyle.current.primaryText.color)
-            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-            .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.6)
+            .lineLimit(1)
+            .minimumScaleFactor(large ? 0.5 : 0.6)
     }
 
     @ViewBuilder

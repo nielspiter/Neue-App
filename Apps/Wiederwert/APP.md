@@ -166,10 +166,16 @@ Wortlaut in App, Store-Text und Datenschutzseite (B-3): „Dein Bestand wird nur
 | Kennung für den Zwischenspeicher des KI-Dienstes (`prompt_cache_key`, z. B. „resale-de“: nur App-Kennung und Sprache, keine Nutzerdaten) | mit jeder Auswertung; setzt der Vermittler, nicht die App | Vermittler → KI-Dienst | Der KI-Dienst rechnet die immer gleiche feste Anweisung günstiger ab |
 | Anfrage-Art Strom (`stream`, Wert true) | mit jeder Auswertung eines eigenen Teils in der neuen Oberfläche (Inserat baut sich beim Warten auf); nicht bei „Angebot prüfen“ | Vermittler | Nur die Übertragungsart (Teil-Ergebnisse während des Wartens); kein Inhalt, keine Nutzerdaten (WW-0165 nachgetragen) |
 
-Fenster der Börse (WW-0083, nur Test-Fassungen): Auf „Im App-Fenster bei … einstellen“ öffnet sich die Seite „Anzeige aufgeben“
-von willhaben bzw. Kleinanzeigen in der App. Anmeldung macht der Nutzer selbst auf der Seite der Börse (Wiederwert liest und speichert
-kein Passwort; die Anmeldung bleibt wie im Browser auf diesem iPhone). Nur auf Tipp „Formular ausfüllen“ kommen Titel, Beschreibung,
-Preis und bis zu 6 Fotos dieses Teils in das Formular dieser Seite, also an die Börse; abgeschickt wird nur vom Nutzer. Nichts geht an uns.
+Fenster der Börse (WW-0083, nur Test-Fassungen, Stand 23.12.2026): „Bei … einstellen“ öffnet die Seite „Anzeige aufgeben“ der Börse in
+der App; sie lädt direkt von dort. Die Anmeldung macht der Nutzer selbst auf dieser Seite (Etikami liest und speichert kein Passwort).
+Ist ein Formular da, kommen Titel, Beschreibung, Preis, Preisart, Zustand, Postleitzahl (falls eingetragen) und bis zu 6 Fotos dieses
+Teils von selbst hinein, nur auf Adressen dieser Börse (`MarketWindow.hosts`); abgeschickt wird nur vom Nutzer. Diese Angaben gehen also
+an die Börse, nichts an uns. Eigene Eingaben werden nie überschrieben. Anmeldung, Cookies und Zwischenspeicher der Börse bleiben in der
+App auf diesem iPhone; „Alle Daten löschen“ entfernt sie (`MarketWebData.clear`) und sagt das vorher. Belegt in
+`Tests/MarketWindowRealDataTests.swift` und `Tests/WWRound4Tests.swift` an nachgebauten Formularen, nicht an den echten Seiten.
+
+„Selbst ausfüllen“ (`ManualItem`, neue Oberfläche): Foto, Titel, Text, Zustand und Preis trägt der Nutzer ein. Nichts wird dafür gesendet
+oder geschätzt, und es zählt nicht als Auswertung.
 
 Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufspreise, Kaufpreise, Standort.
 

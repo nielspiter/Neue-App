@@ -233,80 +233,182 @@ struct MarketTiles: View {
     }
 }
 
-/// Inserate eines Teils je Börse: Häkchen, Stand oder was fehlt, Stift zum Korrigieren, „Ist online“ nach der Übergabe.
+/// Zeichen links an einem Inserat. Ein Haken heißt fertig: nichts fehlt, oder es ist schon online.
+enum OfferMark: Equatable {
+    case ready, incomplete, off, handedOver
+
+    static func of(_ status: BoerseListing.Status?, selected: Bool, missing: Int) -> OfferMark {
+        if Video12Offer.isOpen(status) { return selected ? (missing == 0 ? .ready : .incomplete) : .off }
+        return status == .handedOver ? .handedOver : .ready
+    }
+
+    var symbol: String {
+        switch self {
+        case .ready: return "checkmark.circle.fill"
+        case .incomplete: return "circle.fill"
+        case .off, .handedOver: return "circle"
+        }
+    }
+}
+
+/// Inserate eines Teils je Börse: links die Auswahl, daneben Name und was fehlt; die ganze Zeile öffnet die Angaben. Nach der
+/// Übergabe führt sie zurück ins Fenster der Börse, rechts steht „Ja, ist online“.
 struct OfferRows: View {
     let item: ClosetItem
     let showPrice: Bool
     @Binding var deselected: Set<BoardCell>
     let onOnline: (Boerse.ID) -> Void
+    /// Übergeben, aber noch nicht online: dort weitermachen.
+    let onResume: (BoardCell) -> Void
+    /// Der Preis fehlt: zur Preisseite des Teils (`nil` = dort eintragen, wo die übrigen Angaben stehen).
+    var onPrice: (() -> Void)? = nil
 
     /// Angehakte, noch offene Inserate dieses Teils.
     static func chosen(_ item: ClosetItem, deselected: Set<BoardCell>) -> [BoardCell] {
         Video12Offer.cells(items: [item]).filter { !deselected.contains($0) && Video12Offer.isOpen(item.listing(on: $0.boerse)?.status) }
     }
 
+    /// „Kategorie, Versand, Postleitzahl fehlen“.
+    static func missingText(_ fields: [BoerseField]) -> String {
+        T(fields.count == 1 ? "show.offer.missing.one" : "show.offer.missing.many",
+          fields.map { BoerseAssistant.fieldName($0) }.joined(separator: ", "))
+    }
+
     var body: some View {
+        let cells = Video12Offer.cells(items: [item])
         VStack(spacing: 0) {
-            ForEach(Video12Offer.cells(items: [item]), id: \.self) { cell in row(cell) }
+            ForEach(cells, id: \.self) { cell in
+                row(cell)
+                if cell != cells.last { RowLine() }
+            }
         }
     }
 
+    private func missing(_ cell: BoardCell) -> [BoerseField] {
+        BoerseDrafts.missing(Video12Offer.steps(for: item, boerse: cell.boerse, showPrice: showPrice), boerse: Boerse.find(cell.boerse))
+    }
+
     private func row(_ cell: BoardCell) -> some View {
-        let style = SurfaceStyle.current
-        let boerse = Boerse.find(cell.boerse)
         let state = item.listing(on: cell.boerse)?.status
-        let open = Video12Offer.isOpen(state)
-        let on = open && !deselected.contains(cell)
-        let missing = BoerseDrafts.missing(Video12Offer.steps(for: item, boerse: cell.boerse, showPrice: showPrice), boerse: boerse)
-        return HStack(alignment: .center, spacing: 8) {
-            Button {
-                Haptics.tick()
-                if deselected.contains(cell) { deselected.remove(cell) } else { deselected.insert(cell) }
-            } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Image(systemName: open && !on ? "circle" : "checkmark")
-                        .font(.body.weight(.bold))
-                        .foregroundStyle(open && !on ? style.secondaryText.color : style.accentText.color)
-                        .frame(width: 24)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(verbatim: boerse.name).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                        Text(open && !missing.isEmpty
-                             ? T("ww277.offer.missing", missing.map { BoerseAssistant.fieldName($0) }.joined(separator: ", "))
-                             : T(Video12Offer.stateKey(state)))
-                            .font(.subheadline)
-                            .foregroundStyle(open && !missing.isEmpty ? style.accentText.color : style.secondaryText.color)
+        let fields = missing(cell)
+        let mark = OfferMark.of(state, selected: !deselected.contains(cell), missing: fields.count)
+        return HStack(spacing: 4) {
+            select(cell, mark: mark, open: Video12Offer.isOpen(state))
+            if Video12Offer.isOpen(state) {
+                if fields.contains(.price), let onPrice {
+                    Button(action: onPrice) { label(cell, state: state, missing: fields, arrow: true) }
+                        .accessibilityIdentifier("offerDetails." + cell.boerse.rawValue)
+                } else {
+                    NavigationLink { AdReviewView(item: item, start: cell.boerse, only: true) } label: {
+                        label(cell, state: state, missing: fields, arrow: true)
                     }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
+                    .accessibilityIdentifier("offerDetails." + cell.boerse.rawValue)
                 }
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(!open)
-            .accessibilityValue(on ? T("ww277.offer.on") : T("ww277.offer.off"))
-            .accessibilityIdentifier("offerRow." + cell.boerse.rawValue)
-            if open {
-                NavigationLink { AdReviewView(item: item, start: cell.boerse, only: true) } label: {
-                    Image(systemName: "pencil").font(.body).foregroundStyle(style.primaryText.color).frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("ww277.offer.correct") + " " + boerse.name)
             } else if state == .handedOver {
-                // „Online“ setzt nur dieser Tipp des Nutzers, nie die App von selbst.
-                Button { onOnline(cell.boerse) } label: {
-                    Text(T("online.yes")).font(.subheadline.weight(.semibold)).foregroundStyle(style.accentText.color)
-                        .frame(minHeight: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("ww277.offer.online", boerse.name))
-                .accessibilityIdentifier("isOnline." + cell.boerse.rawValue)
+                Button { onResume(cell) } label: { label(cell, state: state, missing: [], arrow: false) }
+                    .accessibilityHint(T("show.publish.continue", Boerse.find(cell.boerse).name))
+                    .accessibilityIdentifier("offerResume." + cell.boerse.rawValue)
+                online(cell.boerse)
+            } else {
+                label(cell, state: state, missing: [], arrow: false)
             }
         }
+        .buttonStyle(.plain)
+    }
+
+    /// Auswahl als Kreis, Tippfläche 44 pt.
+    private func select(_ cell: BoardCell, mark: OfferMark, open: Bool) -> some View {
+        let style = SurfaceStyle.current
+        return Button {
+            Haptics.tick()
+            if deselected.contains(cell) { deselected.remove(cell) } else { deselected.insert(cell) }
+        } label: {
+            Image(systemName: mark.symbol)
+                .font(.title3)
+                .foregroundStyle(mark == .ready || mark == .incomplete ? style.accentText.color : style.secondaryText.color)
+                .frame(minWidth: 40, minHeight: 64, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .disabled(!open)
+        .accessibilityLabel(Boerse.find(cell.boerse).name)
+        .accessibilityValue(mark == .off ? T("ww277.offer.off") : T("ww277.offer.on"))
+        .accessibilityHidden(!open)
+        .accessibilityIdentifier("offerRow." + cell.boerse.rawValue)
+    }
+
+    private func label(_ cell: BoardCell, state: BoerseListing.Status?, missing: [BoerseField], arrow: Bool) -> some View {
+        let style = SurfaceStyle.current
+        let text: String
+        if !missing.isEmpty { text = Self.missingText(missing) } else if state == .handedOver { text = T("show.offer.unsent") } else {
+            text = T(Video12Offer.stateKey(state))
+        }
+        return HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: Boerse.find(cell.boerse).name).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                Text(text).font(.subheadline)
+                    .foregroundStyle(missing.isEmpty && state != .handedOver ? style.secondaryText.color : style.accentText.color)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            if arrow {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(style.secondaryText.color)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    /// „Online“ setzt nur dieser Tipp des Nutzers, nie die App von selbst.
+    private func online(_ id: Boerse.ID) -> some View {
+        Button { onOnline(id) } label: {
+            Text(T("online.yes")).font(.subheadline.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
+                .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("ww277.offer.online", Boerse.find(id).name))
+        .accessibilityIdentifier("isOnline." + id.rawValue)
+    }
+}
+
+/// „Bei Vinted weitermachen“: zurück zum Veröffentlichen der übergebenen, noch nicht abgeschickten Inserate.
+struct ResumeButton: View {
+    let cells: [BoardCell]
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(cells.count == 1 ? T("show.publish.continue", Boerse.find(cells[0].boerse).name) : T("show.publish.continue.many", cells.count))
+        }
+        .buttonStyle(SurfacePrimaryButtonStyle())
+        .accessibilityIdentifier("resumeOffers")
+    }
+}
+
+/// Vor „Angebot erstellen“: was mit dem Preis ist. Ein Tipp führt zur Preisseite.
+struct PriceBeforeOffer: View {
+    /// Betrag, den der Knopf darunter übernimmt; `nil` = es gibt noch keinen.
+    let suggested: String?
+    let onChange: () -> Void
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        Button(action: onChange) {
+            Text(suggested == nil ? T("show.offer.missing.one", BoerseAssistant.fieldName(.price)) + " · " + T("price.step.title")
+                 : T("show.offer.suggested"))
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(suggested == nil ? style.accentText.color : style.secondaryText.color)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(suggested.map { T("boerse.field.price") + " " + $0 + ", " + T("show.offer.suggested") }
+                            ?? T("show.offer.missing.one", BoerseAssistant.fieldName(.price)) + ", " + T("price.step.title"))
+        .accessibilityIdentifier("priceBeforeOffer")
     }
 }
 
@@ -326,10 +428,11 @@ struct DraftSubpage<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16, content: content)
-                .padding(.horizontal, 16)
+            VStack(alignment: .leading, spacing: 20, content: content)
+                .padding(.horizontal, 20)
                 .padding(.vertical, 12)
         }
+        .environment(\.plainCards, true)
         .scrollDismissesKeyboard(.interactively)
         .pageGround()
         .navigationTitle(title)
@@ -367,22 +470,22 @@ enum DraftText {
     }
 }
 
-/// Maße eines Möbelstücks: drei Felder, nur was der Verkäufer einträgt.
+/// Maße eines Möbelstücks: drei Felder in einer Reihe, nur was der Verkäufer einträgt.
 struct DimensionsCard: View {
     @Bindable var item: ClosetItem
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var length = ""
     @State private var width = ""
     @State private var height = ""
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("show.dims.title")).font(.body.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                field("stackitem.dims.length", $length)
-                field("stackitem.dims.width", $width)
-                field("stackitem.dims.height", $height)
-                Text(T("stackitem.dims.hint")).font(.footnote).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+        VStack(alignment: .leading, spacing: 10) {
+            layout {
+                field("show.dims.length", $length)
+                field("show.dims.width", $width)
+                field("show.dims.height", $height)
             }
         }
         .onAppear {
@@ -393,15 +496,23 @@ struct DimensionsCard: View {
     }
 
     private func field(_ key: String, _ text: Binding<String>) -> some View {
-        TextField(T(key), text: text)
-            .font(.body).keyboardType(.decimalPad)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 48)
-            .background(SurfaceStyle.current.segment.color, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .accessibilityLabel(T(key))
-            .onChange(of: text.wrappedValue) { _, _ in
-                ItemDimensions.apply(length: length, width: width, height: height, to: item)
-                try? context.save()
+        let style = SurfaceStyle.current
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(T(key)).font(.subheadline).foregroundStyle(style.secondaryText.color).accessibilityHidden(true)
+            HStack(spacing: 4) {
+                TextField("", text: text)
+                    .font(.body).keyboardType(.decimalPad)
+                    .foregroundStyle(style.primaryText.color)
+                    .accessibilityLabel(T(key) + ", cm")
+                Text(verbatim: "cm").font(.body).foregroundStyle(style.secondaryTextOnTint.color).accessibilityHidden(true)
             }
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(style.secondaryButtonFill.color, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .onChange(of: text.wrappedValue) { _, _ in
+            ItemDimensions.apply(length: length, width: width, height: height, to: item)
+            try? context.save()
+        }
     }
 }

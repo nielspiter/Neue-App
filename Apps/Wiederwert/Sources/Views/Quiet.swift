@@ -42,7 +42,7 @@ struct TextButton: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .font(strong ? theme.font(.body, weight: .semibold) : theme.font(.footnote))
-            .foregroundStyle(theme.accent)
+            .foregroundStyle(theme.link)
             .opacity(isEnabled ? 1 : 0.4)
             .tapTarget(alignment: .leading)
         }
@@ -72,7 +72,7 @@ struct QuietRowLabel: View {
                 .foregroundStyle(Color.quietText)
                 .accessibilityHidden(true)
         }
-        .foregroundStyle(theme.accent)
+        .foregroundStyle(theme.link)
         .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget, alignment: .leading)
         .contentShape(Rectangle())
     }
@@ -130,7 +130,7 @@ struct QuietNoticeCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             if !notice.actionTitle.isEmpty {
                 Button { onAction(notice.action) } label: {
-                    Text(notice.actionTitle).font(theme.font(.body, weight: .semibold)).foregroundStyle(style.accentText.color)
+                    Text(notice.actionTitle).font(theme.font(.body, weight: .semibold)).foregroundStyle(style.primaryText.color)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         .tapTarget(alignment: .leading)
                 }

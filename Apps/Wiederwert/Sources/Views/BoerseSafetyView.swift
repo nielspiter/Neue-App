@@ -102,6 +102,6 @@ struct BoerseConsentSheet: View {
 enum BoerseSafetyText {
     static func points(for boerse: Boerse) -> [String] {
         [T("safety.point.login", boerse.name), T("safety.point.password"), T("safety.point.publish", boerse.name),
-         T("safety.point.limit", BoerseSafety.dailyLimit), T("safety.point.off")]
+         T("safety.point.data"), T("safety.point.limit", BoerseSafety.dailyLimit), T("safety.point.off")]
     }
 }

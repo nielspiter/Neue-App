@@ -286,32 +286,88 @@ struct OfferListSection: View {
     }
 }
 
-/// Alle Inserate je Börse über alle Teile (aus der Übersicht).
+/// Alle Inserate je Börse über alle Teile (aus der Übersicht): je Teil einmal Foto, Name und Preis, darunter eine Zeile je Börse
+/// (`OfferRows`), ein Knopf fest unten.
 struct OfferListSheet: View {
     let items: [ClosetItem]
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @State private var deselected: Set<BoardCell> = []
+    @State private var publishing: [BoardCell]?
+
+    private var shown: [ClosetItem] { items.filter { !Video12Offer.cells(items: [$0]).isEmpty } }
 
     var body: some View {
+        let chosen = shown.flatMap { OfferRows.chosen($0, deselected: deselected) }
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if Video12Offer.cells(items: items).isEmpty {
-                        Text(T("ww277.offer.empty"))
-                            .font(theme.font(.body)).foregroundStyle(Color.quietText)
+                VStack(alignment: .leading, spacing: 28) {
+                    if shown.isEmpty {
+                        Text(T("ww277.offer.empty")).font(.body).foregroundStyle(SurfaceStyle.current.secondaryText.color)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    OfferListSection(items: items)
+                    ForEach(shown) { item in
+                        VStack(alignment: .leading, spacing: 8) {
+                            OfferItemHeader(item: item, showPrice: showPrice)
+                            OfferRows(item: item, showPrice: showPrice, deselected: $deselected,
+                                      onOnline: { markListed(item, on: $0, context: context) },
+                                      onResume: { publishing = [$0] })
+                        }
+                    }
                 }
-                .padding(16)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
             }
             .pageGround()
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !shown.isEmpty {
+                    BottomArea {
+                        Button { publishing = Video12Offer.publishOrder(chosen) } label: { Text(T("ww277.offer.publish", chosen.count)) }
+                            .buttonStyle(SurfacePrimaryButtonStyle())
+                            .disabled(chosen.isEmpty)
+                            .accessibilityIdentifier("publishOffers")
+                    }
+                }
+            }
             .navigationTitle(T("ww277.offer.list.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }
             }
+            .sheet(isPresented: Binding(get: { publishing != nil }, set: { if !$0 { publishing = nil } })) {
+                OfferPublishSheet(queue: publishing ?? [], items: items)
+            }
+            .task {
+                guard let shot = TaskShots.offers, shot != "list", publishing == nil else { return }
+                try? await Task.sleep(for: .milliseconds(300))
+                publishing = Video12Offer.publishOrder(chosen.isEmpty ? shown.flatMap { Video12Offer.resumable($0) } : chosen)
+            }
         }
+    }
+}
+
+/// Ein Teil über seinen Inseraten: Foto 72 × 72, Name, Preis.
+private struct OfferItemHeader: View {
+    let item: ClosetItem
+    let showPrice: Bool
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        let content = StackRowContent(item: item, showPrice: showPrice)
+        HStack(spacing: 14) {
+            WareThumb(data: item.photo, side: 72, shape: ItemShape.of(item.analysis))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(content.title).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                if let price = content.price {
+                    Text(price).font(.title3).foregroundStyle(content.priceOpen ? style.accentText.color : style.primaryText.color)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -389,9 +445,12 @@ struct OfferPublishSheet: View {
                         .frame(height: 4)
                 }
             }
-            names(of: stage.boersen, item: item, current: current, count: stage.cells.count > 1 ? " \(part)/\(stage.cells.count)" : "")
-            .font(.subheadline)
-            .fixedSize(horizontal: false, vertical: true)
+            // Sehr große Schrift: Der Name steht schon unter dem Foto; hier bleibt nur der Balken.
+            if !typeSize.isAccessibilitySize {
+                names(of: stage.boersen, item: item, current: current, count: stage.cells.count > 1 ? " \(part)/\(stage.cells.count)" : "")
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.horizontal, 24)
         .padding(.top, 20)
@@ -404,10 +463,10 @@ struct OfferPublishSheet: View {
     /// „Kleinanzeigen ✓ · Vinted · eBay“; bei mehreren Teilen je Börse dazu „1/3“.
     private func names(of boersen: [Boerse.ID], item: ClosetItem, current: Boerse.ID, count: String) -> Text {
         let style = SurfaceStyle.current
-        let index = boersen.firstIndex(of: current) ?? 0
         var line = Text(verbatim: "")
         for (offset, id) in boersen.enumerated() {
-            let done = offset < index || !Video12Offer.isOpen(item.listing(on: id)?.status)
+            // Haken nur, wo die Anzeige wirklich online ist; übersprungen oder nur übergeben ist nicht fertig.
+            let done = item.listing(on: id)?.status == .listed
             let word = Boerse.find(id).name + (id == current ? count : "") + (done ? " ✓" : "")
             if offset > 0 { line = line + Text(verbatim: " · ").foregroundColor(style.secondaryText.color) }
             line = line + Text(verbatim: word).fontWeight(id == current ? .semibold : .regular)
@@ -423,16 +482,20 @@ struct OfferPublishSheet: View {
         let ebay = EbayConnect.state(config: EbayConnect.Config.fromBundle(), token: EbayTokenStore().load(),
                                      exchangeAvailable: EbayProxyExchange().isAvailable, now: .now)
         let route = Video12Offer.route(boerse.id, ebay: ebay)
+        let next = Video12Offer.publishSteps(status: status, window: MarketWindow.available && MarketWindow.supports(boerse.id),
+                                             direct: route == .ebayDirect, viaApp: opened != nil && opened != .failed)
         return GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     PhotoCorner(data: item.showcasePhoto, label: boerse.name, kind: .market,
-                                height: min(510, max(220, proxy.size.height - (typeSize.isAccessibilitySize ? 300 : 120))),
+                                height: typeSize.isAccessibilitySize ? min(260, max(150, proxy.size.height * 0.36))
+                                    : min(510, max(200, proxy.size.height - 120)),
                                 shape: ItemShape.of(item.analysis))
                         .accessibilityHidden(true)
                         .padding(.horizontal, 12)
                     VStack(alignment: .leading, spacing: 8) {
                         titleRow(item: item, steps: steps)
+                        missingPrice(item: item, steps: steps, done: status == .listed)
                         note(boerse: boerse, steps: steps, status: status, route: route)
                         if route == .ebayDirect {
                             Text(T("ww277.publish.ebay")).fixedSize(horizontal: false, vertical: true)
@@ -445,18 +508,18 @@ struct OfferPublishSheet: View {
                     .padding(.horizontal, 22)
                     // Sehr große Schrift: Fest unten bleibt nur der Hauptknopf, sonst wäre kaum Platz für den Inhalt.
                     if typeSize.isAccessibilitySize {
-                        VStack(spacing: 4) { otherActions(item: item, boerse: boerse, steps: steps, status: status, route: route) }
+                        VStack(spacing: 4) { otherActions(next, item: item, boerse: boerse, steps: steps) }
                             .padding(.horizontal, 20)
                     }
                 }
                 .padding(.bottom, 12)
             }
-            .overlay(alignment: .top) { floating(done: !Video12Offer.isOpen(status)) }
+            .overlay(alignment: .top) { floating(done: status == .listed) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomArea {
-                mainAction(item: item, boerse: boerse, steps: steps, status: status, route: route)
-                if !typeSize.isAccessibilitySize { otherActions(item: item, boerse: boerse, steps: steps, status: status, route: route) }
+                if let first = next.first { action(first, main: true, item: item, boerse: boerse, steps: steps) }
+                if !typeSize.isAccessibilitySize { otherActions(next, item: item, boerse: boerse, steps: steps) }
             }
         }
         .navigationDestination(isPresented: $reviews) { AdReviewView(item: item, start: cell.boerse, only: true) }
@@ -465,7 +528,8 @@ struct OfferPublishSheet: View {
                         lines: steps.map { BoerseAssistant.fieldName($0.field) + ": " + $0.value }).solidSheet()
         }
         .task {
-            guard TaskShots.offers == "window", window == nil else { return }
+            if TaskShots.offers == "fields" { reviews = true }
+            guard TaskShots.offers == "window" || TaskShots.offers == "offline", window == nil else { return }
             BoerseSafety.reset()
             BoerseSafety.giveConsent(boerse.id, now: .now)
             // Kurz: Der Auslöser wartet höchstens 8 s; am 22.12. kam das Foto vor dem Ausfüllen (w72a, w72b).
@@ -528,10 +592,30 @@ struct OfferPublishSheet: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Fehlt der Preis ohne Absicht, steht das vor dem Öffnen da, mit dem Weg zum Eintragen.
+    @ViewBuilder
+    private func missingPrice(item: ClosetItem, steps: [BoerseStep], done: Bool) -> some View {
+        if !done, !steps.contains(where: { $0.field == .price }), !Video12Offer.leavesPriceOut(item) {
+            Button { reviews = true } label: {
+                Text(T("show.offer.missing.one", BoerseAssistant.fieldName(.price)) + " · " + T("price.step.title"))
+                    .font(.subheadline.weight(.medium)).foregroundStyle(SurfaceStyle.current.accentText.color)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("publishPriceMissing")
+        }
+    }
+
     /// Ein Satz zum jetzigen Stand.
     private func note(boerse: Boerse, steps: [BoerseStep], status: BoerseListing.Status?, route: Video12Offer.Route) -> some View {
         let text: String
-        if let opened { text = openedText(opened, boerse: boerse) } else if !Video12Offer.isOpen(status) {
+        if let opened { text = openedText(opened, boerse: boerse) } else if status == .handedOver, MarketWindow.available,
+                                                                             MarketWindow.supports(boerse.id) {
+            text = T("show.publish.unsent", boerse.name)
+        } else if !Video12Offer.isOpen(status) {
             text = T(Video12Offer.stateKey(status))
         } else if MarketWindow.available, MarketWindow.supports(boerse.id) {
             text = T("show.publish.note")
@@ -543,38 +627,40 @@ struct OfferPublishSheet: View {
             .accessibilityIdentifier("publishState")
     }
 
-    /// Je Stand ein Hauptknopf und höchstens ein ruhiger zweiter: im Fenster einstellen (wo es das gibt) oder an die App
-    /// übergeben, danach „ist online“, danach das nächste Inserat.
-    @ViewBuilder
-    private func mainAction(item: ClosetItem, boerse: Boerse, steps: [BoerseStep], status: BoerseListing.Status?,
-                            route: Video12Offer.Route) -> some View {
-        if route == .ebayDirect || status == .listed {
-            nextButton(main: true)
-        } else if status == .handedOver {
-            Button { opened = nil; markListed(item, on: boerse.id, context: context) } label: { Text(T("ww277.offer.online", boerse.name)) }
-                .buttonStyle(PublishButtonStyle(main: true))
-                .accessibilityIdentifier("publishOnline." + boerse.id.rawValue)
-        } else if MarketWindow.available, MarketWindow.supports(boerse.id) {
-            Button { openWindow(item, boerse: boerse, steps: steps) } label: { Text(T("show.publish.open", boerse.name)) }
-                .buttonStyle(PublishButtonStyle(main: true))
-                .disabled(steps.isEmpty)
-                .accessibilityIdentifier("marketWindow." + boerse.id.rawValue)
-        } else {
-            handOverButton(item: item, boerse: boerse, steps: steps, main: true)
-        }
+    /// Weitere Wege unter dem Hauptknopf (Reihenfolge aus `Video12Offer.publishSteps`).
+    private func otherActions(_ steps: [Video12Offer.Step], item: ClosetItem, boerse: Boerse, steps fields: [BoerseStep]) -> some View {
+        ForEach(steps.dropFirst(), id: \.self) { action($0, main: false, item: item, boerse: boerse, steps: fields) }
     }
 
-    /// Weitere Wege unter dem Hauptknopf.
     @ViewBuilder
-    private func otherActions(item: ClosetItem, boerse: Boerse, steps: [BoerseStep], status: BoerseListing.Status?,
-                              route: Video12Offer.Route) -> some View {
-        if route != .ebayDirect, status != .listed {
-            if status == .handedOver {
-                handOverButton(item: item, boerse: boerse, steps: steps, main: false)
-                nextButton(main: false)
-            } else if MarketWindow.available, MarketWindow.supports(boerse.id) {
-                handOverButton(item: item, boerse: boerse, steps: steps, main: false)
+    private func action(_ step: Video12Offer.Step, main: Bool, item: ClosetItem, boerse: Boerse, steps: [BoerseStep]) -> some View {
+        switch step {
+        case .window:
+            // Sehr große Schrift: Der Name der Börse steht schon unter dem Foto.
+            Button { openWindow(item, boerse: boerse, steps: steps) } label: {
+                Text(typeSize.isAccessibilitySize ? T("show.publish.open.short") : T("show.publish.open", boerse.name))
             }
+            .buttonStyle(MainOrQuietButtonStyle(main: main))
+            .disabled(steps.isEmpty)
+            .accessibilityLabel(T("show.publish.open", boerse.name))
+            .accessibilityIdentifier("marketWindow." + boerse.id.rawValue)
+        case .continueWindow:
+            // Der Nutzer war schon einmal drin; die Warnung vor einer doppelten Anzeige gilt hier nicht.
+            Button { openWindow(item, boerse: boerse, steps: steps, again: true) } label: {
+                Text(typeSize.isAccessibilitySize ? T("show.publish.continue.short") : T("show.publish.continue", boerse.name))
+            }
+            .buttonStyle(MainOrQuietButtonStyle(main: main))
+            .disabled(steps.isEmpty)
+            .accessibilityLabel(T("show.publish.continue", boerse.name))
+            .accessibilityIdentifier("marketWindowAgain." + boerse.id.rawValue)
+        case .online:
+            Button { opened = nil; markListed(item, on: boerse.id, context: context) } label: { Text(T("ww277.offer.online", boerse.name)) }
+                .buttonStyle(MainOrQuietButtonStyle(main: main))
+                .accessibilityIdentifier("publishOnline." + boerse.id.rawValue)
+        case .handOver:
+            handOverButton(item: item, boerse: boerse, steps: steps, main: main)
+        case .next:
+            nextButton(main: main)
         }
     }
 
@@ -584,7 +670,7 @@ struct OfferPublishSheet: View {
         } label: {
             Text(T("ww277.publish.handOver", boerse.name)).frame(maxWidth: .infinity)
         }
-        .buttonStyle(PublishButtonStyle(main: main))
+        .buttonStyle(MainOrQuietButtonStyle(main: main))
         .disabled(working || steps.isEmpty)
         .accessibilityIdentifier("handOver." + boerse.id.rawValue)
     }
@@ -593,7 +679,7 @@ struct OfferPublishSheet: View {
         Button { advance() } label: {
             Text(position + 1 < queue.count ? T("ww277.publish.next") : T("ww277.publish.finish")).frame(maxWidth: .infinity)
         }
-        .buttonStyle(PublishButtonStyle(main: main))
+        .buttonStyle(MainOrQuietButtonStyle(main: main))
         .accessibilityIdentifier("publishNext")
     }
 
@@ -679,7 +765,7 @@ struct MarketWindowRequest: Identifiable {
 }
 
 /// Hauptknopf oder ruhiger zweiter Knopf (je Seite ist immer genau einer der Hauptknopf).
-private struct PublishButtonStyle: ButtonStyle {
+struct MainOrQuietButtonStyle: ButtonStyle {
     let main: Bool
 
     @ViewBuilder

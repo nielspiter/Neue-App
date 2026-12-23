@@ -24,6 +24,7 @@ enum PlanSurface {
 
 /// Karte: bisher `Card`, in der nahen Fassung die Karte der nahen Fassung (`surfaceCard`).
 struct PlanCard<Content: View>: View {
+    @Environment(\.plainCards) private var plain
     let padding: CGFloat
     @ViewBuilder let content: () -> Content
 
@@ -33,7 +34,9 @@ struct PlanCard<Content: View>: View {
     }
 
     var body: some View {
-        if NewSurface.isOn {
+        if NewSurface.isOn, plain {
+            content().frame(maxWidth: .infinity, alignment: .leading)
+        } else if NewSurface.isOn {
             content()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .surfaceCard()

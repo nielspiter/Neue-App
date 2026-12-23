@@ -80,6 +80,13 @@ enum AppRecipe {
             "capture.freeLeft": T("core.capture.freeLeft"),
             "paywall.calm.charge": T("core.paywall.calm.charge"),
             "paywall.calm.free": T("core.paywall.calm.free"),
+            // F6 (23.12.2026): Erinnerung zwei Tage vor dem Ende, Bezahlseite und Mitteilung nennen denselben Weg zum Kündigen.
+            "paywall.calm.cancel": T("core.paywall.calm.cancel"),
+            "paywall.trialNote": T("core.paywall.trialNote"),
+            "paywall.trialNote.ask": T("core.paywall.trialNote.ask"),
+            "trial.notification": T("core.trial.notification"),
+            // F8: vor dem Löschen sagen, dass auch die Anmeldungen bei den Börsen verschwinden.
+            "settings.delete.message": MarketWindow.available ? T("core.settings.delete.message.window") : T("core.settings.delete.message"),
             "onboarding.price": T("core.onboarding.price"),
             "onboarding.price.trial": T("core.onboarding.price.trial"),
             "onboarding.price.free": T("core.onboarding.price.free"),
@@ -95,7 +102,8 @@ enum AppRecipe {
             "consent.details.text": T("core.consent.details.text"),
             "consent.fine": T("core.consent.fine"),
             "settings.privacy.title": (NewSurface.isOn ? T("core.settings.privacy.title.new") : T("core.settings.privacy.title")),
-            "settings.privacy.body": (NewSurface.isOn ? T("core.settings.privacy.body.new") : T("core.settings.privacy.body")),
+            "settings.privacy.body": (NewSurface.isOn ? T("core.settings.privacy.body.new")
+                + (MarketWindow.available ? " " + T("core.settings.privacy.window") : "") : T("core.settings.privacy.body")),
             // W-14: Scheitert die Auswertung, sagt die Fehlerseite in den Worten der App, dass nichts zählt und nichts abgelegt ist.
             "failure.notCounted": T("core.failure.notCounted"),
             "common.retry": T("core.common.retry")

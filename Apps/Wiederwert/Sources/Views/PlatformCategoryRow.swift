@@ -20,22 +20,14 @@ struct PlatformCategoryRow: View {
             picking = true
         } label: {
             HStack(alignment: .center, spacing: style.spacing.s) {
-                Image(systemName: row.isChosen ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(row.isChosen ? Color.doneMark : Color.secondary)
-                    .accessibilityHidden(true)
                 // WW-0023: Bei sehr großer Schrift steht der Wert unter dem Namen statt daneben (sonst zu schmale Spalten).
                 let large = dynamicTypeSize.isAccessibilitySize
                 let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: style.spacing.xs))
                                    : AnyLayout(HStackLayout(alignment: .center, spacing: style.spacing.s))
                 layout {
-                VStack(alignment: .leading, spacing: style.spacing.xs) {
-                    Text(row.label).font(theme.font(.body)).foregroundStyle(Color.primary)
-                    // Ehrlich: ein Vorschlag, den der Verkäufer ändern kann; die Plattform kann ihn anders nennen.
-                    Text(T("pcat.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                // Dass es ein Vorschlag ist, sagt der Auswahl-Dialog (und VoiceOver über den Hinweis).
+                Text(row.label).font(theme.font(.body)).foregroundStyle(Color.primary)
+                    .fixedSize(horizontal: false, vertical: true)
                 if !large { Spacer(minLength: style.spacing.s) }
                 Text(row.shownValue)
                     .font(theme.font(.body, weight: row.value == nil ? .regular : .semibold))
@@ -44,13 +36,16 @@ struct PlatformCategoryRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 if large { Spacer(minLength: 0) }
+                if row.isChosen {
+                    Image(systemName: "checkmark").font(.body.weight(.bold)).foregroundStyle(Color.doneMark).accessibilityHidden(true)
+                }
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.secondary)
                     .accessibilityHidden(true)
             }
             .padding(.vertical, style.spacing.s)
-            .frame(minHeight: PremiumMetrics.tapTarget)
+            .frame(minHeight: 56)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -66,6 +61,8 @@ struct PlatformCategoryRow: View {
                 }
             }
             Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("pcat.hint"))
         }
     }
 }

@@ -74,6 +74,22 @@ struct EarningsView: View {
         let _ = previewWatch.signature
         let _ = NewSurface.isOn ? digestCache.refresh(items) : nil
         NavigationStack {
+            if usesShowcase {
+                ShowcaseEarnings(items: items, months: digestCache.current.months, accuracy: digestCache.current.accuracy,
+                                 curve: digestCache.current.curve, goal: goal, onScan: onScan)
+                    .backHome()
+                    .toolbarBackground(.visible, for: .navigationBar)
+                    .solidTopEdge()
+            } else {
+                fullPage
+            }
+        }
+    }
+
+    /// „Schaufenster“ ab Werk; die Vorschau „Einnahmen neu“ und ihre Wahl zum Ring zeigen weiter die ausführliche Seite.
+    private var usesShowcase: Bool { NewSurface.isOn && !PreviewFlag.earnings.isOn && ringChoice == nil }
+
+    private var fullPage: some View {
             ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: PlanSurface.sectionSpacing(on: NewSurface.isOn)) {
@@ -340,7 +356,6 @@ struct EarningsView: View {
                 }
             }
             }
-        }
     }
 }
 
@@ -351,13 +366,13 @@ struct ProfileScreen: View {
     @AppStorage(Achievements.goalKey) private var goalStored: Double = 0
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @AppStorage(Selling.shippingKey) private var shippingRaw = ""
-    /// WW-0070: gewählte Börsen und ob die Einrichtung abgeschlossen ist (nur zum Anzeigen und Auffrischen der Zeile).
-    @AppStorage(BoerseSetup.chosenKey) private var boersenRaw = ""
-    @AppStorage(BoerseSetup.doneKey) private var boersenDone = false
     /// Erinnerung an Ladenhüter: nur auf Wunsch, Standard aus.
     @AppStorage(Selling.staleReminderKey) private var staleReminder = false
     /// Sprachauswahl in der App (SOLL.md 14.12.2026 04:40); leer = wie das iPhone.
     @AppStorage(AppLanguage.key) private var languageRaw = ""
+
+    /// Feste Angaben einer Börse (Tipp auf ihren Namen).
+    @State private var prefsFor: Boerse.ID?
 
     /// WW-0245: Vorschau-Schalter wirken sofort.
     private let previewWatch = PreviewWatch()
@@ -413,16 +428,8 @@ struct ProfileScreen: View {
                     .profileRow()
                     }
                     if NewSurface.isOn {
-                        // WW-0070: Börsen, PLZ, Versand und VB aus der einmaligen Einrichtung ändern.
-                        // WW-0251: Im neuen Ablauf steht dieser Weg in „Deine Börsen“ (ein Eintrag statt zwei).
-                        if !NewFlow.isOn {
-                            NavigationLink {
-                                BoerseSetupView()
-                            } label: {
-                                ProfileToggleLabel(title: T("profile.boersen"), note: boersenNote)
-                            }
-                            .profileRow()
-                        }
+                        // WW-0251, D6 (23.12.2026): Börsen, Postleitzahl und Versand stehen in „Deine Börsen“ (ein Eintrag statt zwei),
+                        // im neuen Ablauf in `BoersenProfileSection`, sonst in `MarketStateSection`.
                         // WW-0084: Sicherheitsrahmen für das Verbinden (Notschalter, Ausschalter, Zustimmung, Tagesgrenze).
                         // WW-0249 (A1): nur, wenn es ein Verbinden gibt; sonst versprächen die Texte ein Fenster, das fehlt.
                         if BoerseSafety.windowAvailable {
@@ -473,19 +480,11 @@ struct ProfileScreen: View {
                 }
             }
             .navigationTitle(T("tab.profile"))
+            .navigationDestination(item: $prefsFor) { BoersePrefsView(boerse: $0) }
+            .environment(\.openMarket) { prefsFor = $0 }
             .modifier(ProfileGround())
             .backHome()
         }
-    }
-
-    /// WW-0070: gewählte Börsen als Zeile, oder dass die Einrichtung beim dritten Weitergeben kommt (WW-0163).
-    private var boersenNote: String {
-        guard boersenDone else { return T("profile.boersen.none") }
-        let names = BoerseSetup.ordered(boersenRaw.split(separator: ",").compactMap { Boerse.ID(rawValue: String($0)) })
-            .map { Boerse.find($0).name }
-        // WW-0249: Zustand kurz an der Zeile (eine Zeile), die Erklärung steht oben auf der Seite der Einrichtung.
-        if names.isEmpty { return T("profile.boersen.none") }
-        return names.count == 1 ? names[0] : T("profile.boersen.count", names.count)
     }
 
     private func deleteAll() {
@@ -501,6 +500,8 @@ struct ProfileScreen: View {
         BoerseProgress.reset()
         // WW-0084: Zustimmungen, Schalter und Zähler fürs Verbinden.
         BoerseSafety.reset()
+        // F8: Anmeldungen und Webdaten der Börsen aus dem Fenster in der App (vorher in der Rückfrage angekündigt).
+        MarketWebData.clear()
         // WW-0094: fester Satz gehört zu den eigenen Daten.
         ListingSignature.reset()
         // WW-0081: eBay-Zeichen aus dem Schlüsselbund entfernen.

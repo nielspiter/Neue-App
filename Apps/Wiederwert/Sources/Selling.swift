@@ -300,6 +300,8 @@ extension Selling {
         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
         let condition = ([analysis.condition.title] + flaws).joined(separator: ", ")
         facts.append(CheckedFact(id: "condition", label: T("check.condition"), value: condition))
+        // Selbst ausgefüllt: Es gab kein Foto zu lesen, also auch keinen Hinweis „nicht lesbar“.
+        if analysis.isOwnEntry { facts.removeAll(where: \.isInfo) }
         return facts
     }
 
@@ -1391,6 +1393,11 @@ extension Selling {
     /// Titel eines ausgewerteten Teils nach der Belegregel. `title`: ein anderer Ausgangstext (Inserat-Titel, Suchbegriff);
     /// ohne Angabe der Name des Teils. `confirmed`: vom Verkäufer bestätigte Angaben ("material", "brand", "size").
     static func safeTitle(_ analysis: ResaleAnalysis, title: String? = nil, confirmed: Set<String> = []) -> String {
+        // Selbst ausgefüllt: Der Wortlaut ist die Angabe des Verkäufers, nichts davon ist eine unbelegte Vermutung.
+        if analysis.isOwnEntry {
+            let own = clean(title ?? analysis.item.title)
+            return own.isEmpty ? T("title.fallback") : own
+        }
         let backing = Selling.backing(analysis, confirmed: confirmed)
         return safeTitle(title ?? analysis.item.title, brand: analysis.item.brand, size: analysis.item.size, backing: backing,
                          protected: protectedWords(analysis, backing: backing, confirmed: confirmed),
@@ -1429,6 +1436,7 @@ extension Selling {
     /// Beschreibung für das Inserat nach derselben Regel: Sätze mit unbelegter Marke oder unbelegtem Material entfallen,
     /// Zusammensetzungen werden gekürzt („Lederschuhe“ → „Schuhe“). Mängel stehen ohnehin in eigener Zeile darunter.
     static func safeDescription(_ analysis: ResaleAnalysis, confirmed: Set<String> = []) -> String {
+        if analysis.isOwnEntry { return clean(analysis.listing.description) }
         let backing = Selling.backing(analysis, confirmed: confirmed)
         let protected = protectedWords(analysis, backing: backing, confirmed: confirmed)
         let brand = clean(analysis.item.brand)

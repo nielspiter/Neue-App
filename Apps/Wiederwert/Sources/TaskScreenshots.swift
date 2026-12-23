@@ -169,11 +169,24 @@ enum TaskShots {
         try? context.save()
     }
 
-    /// `-shotOffers list | publish | window` (mit `-seedDemo YES`, neue Oberfläche): Inserate je Börse für zwei Teile, das
+    /// `-shotOffers list | publish | fields | window | offline` (mit `-seedDemo YES`, neue Oberfläche): Inserate je Börse für zwei Teile, das
     /// Blatt „Veröffentlichen“ oder das Fenster der Börse mit einem nachgebauten Formular.
     nonisolated static var offers: String? {
         let defaults = UserDefaults.standard
         return defaults.bool(forKey: "seedDemo") ? defaults.string(forKey: "shotOffers") : nil
+    }
+
+    /// `-shotManual empty | filled`: Seite „Selbst ausfüllen“, leer oder mit Beispiel-Angaben.
+    nonisolated static var manual: String? {
+        let defaults = UserDefaults.standard
+        return defaults.bool(forKey: "seedDemo") ? defaults.string(forKey: "shotManual") : nil
+    }
+
+    static func manualPhotos() -> [UIImage] { ["show-stuhl", "sample-2"].compactMap { samplePhoto($0).flatMap(UIImage.init(data:)) } }
+
+    static func sampleManual(photos: [UIImage]) -> ManualItem {
+        ManualItem(photos: photos, title: "Küchenstuhl aus Holz", text: "Stabil, mit leichten Kratzern an der Lehne. Nur Abholung.",
+                   grade: "good", price: "25")
     }
 
     private static func createOffersIfRequested(context: ModelContext) {
@@ -185,6 +198,13 @@ enum TaskShots {
                 PriceStep.apply(PriceDecision(askingPrice: TaskScene.ownPrice, origin: .own), to: item)
             }
             Video12Offer.create(on: item, boersen: stock == nil ? [.kleinanzeigen, .vinted] : [.kleinanzeigen, .vinted, .ebay], now: .now)
+            // Zweites Inserat der Reihe: Das erste ist schon online (Haken nur bei wirklich Eingestelltem).
+            if UserDefaults.standard.integer(forKey: "shotPosition") > 0 { item.recordListed(.kleinanzeigen, listed: true, now: .now) }
+            // `-shotHanded YES`: Fenster von Vinted mit „Noch nicht“ geschlossen.
+            if UserDefaults.standard.bool(forKey: "shotHanded") {
+                for id in [Boerse.ID.kleinanzeigen, .vinted, .ebay] { item.recordHandedOver(id, now: .now, values: [:]) }
+                item.listingReadyAt = .now
+            }
         }
         try? context.save()
     }
@@ -229,7 +249,11 @@ enum TaskShots {
         let pullover = all[0], shoes = all[1], sneaker = all[2], boots = all[3], jacket = all[4]
         pullover.stage = .priced
         pullover.listedAt = nil
+        // Noch nichts übergeben, also auch keine Frage „ist es online?“.
+        pullover.listingReadyAt = nil
         price(pullover, 30)
+        // `-shotSuggested YES`: Der Preis ist nur vorgeschlagen („Angebot für 30 € erstellen“).
+        if UserDefaults.standard.bool(forKey: "shotSuggested") { pullover.priceOrigin = PriceOrigin.orientation.rawValue }
         price(jacket, 40)
         sized(jacket, "52")
         jacket.confirmedFacts = ["size", "condition"]

@@ -49,6 +49,15 @@ struct SellableListView: View {
 
     var body: some View {
         let sellable = EarningsOne.sellable(items)
+        Group {
+            if NewSurface.isOn { ShowcaseSellables(items: sellable) } else { list(sellable) }
+        }
+        .navigationTitle(T("earn3.sell"))
+        .navigationBarTitleDisplayMode(NewSurface.isOn ? .inline : .automatic)
+        .toolbar(.visible, for: .navigationBar)
+    }
+
+    private func list(_ sellable: [ClosetItem]) -> some View {
         List {
             Section {
                 Text(T("earn3.sell.lead")).fixedSize(horizontal: false, vertical: true)
@@ -67,6 +76,5 @@ struct SellableListView: View {
                 }
             }
         }
-        .navigationTitle(T("earn3.sell"))
     }
 }

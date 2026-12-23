@@ -48,7 +48,21 @@ auf Tipp; Gerätekennung; Käufe über Apple; keine Werbung und kein Tracking; R
 
 ## E. Nicht sichtbar, nicht aufnehmen
 
-Kleinanzeigen-Fenster in der App (WW-0083, Zugang 2) ist nicht gebaut; Flinkanzeigen nur als Börse im Assistenten (Kopieren
-wie oben, ohne Verbindung). Erst aufnehmen, wenn ein Weg in der App sichtbar ist.
+Flinkanzeigen nur als Börse im Assistenten (Kopieren wie oben, ohne Verbindung). Erst aufnehmen, wenn ein Weg in der App sichtbar ist.
+
+## F. Fenster der Börse in der App (gebaut, nur in Test-Fassungen sichtbar; vor der Freigabe in die Datenschutzerklärung aufnehmen)
+
+Fakt (Stand 23.12.2026, `Sources/MarketWindow.swift`): Die Seite der Börse lädt in einem Fenster der App direkt von der Börse. Der Nutzer
+meldet sich dort selbst an. Titel, Beschreibung, Preis, Preisart, Zustand, Postleitzahl (falls eingetragen) und bis zu 6 Fotos des Teils
+trägt die App in das Formular ein; damit gehen sie an die Börse. Abgeschickt wird nur vom Nutzer. Anmeldung, Cookies und Zwischenspeicher
+der Börse bleiben in der App, bis „Alle Daten löschen“ sie entfernt (`MarketWebData.clear`). Nichts davon geht an uns.
+
+DE: „Öffnest du eine Börse in der App, lädt ihre Webseite direkt von dort; dafür gilt die Datenschutzerklärung der Börse. Was du eingibst
+und was die App dort einträgt (Titel, Beschreibung, Preis, Preisart, Zustand, Postleitzahl, Fotos), geht an diese Börse. Abgeschickt wird
+nur, wenn du es dort selbst tust. Anmeldung und Cookies der Börse bleiben in der App gespeichert, bis du „Alle Daten löschen“ wählst.“
+
+EN: „When you open a marketplace in the app, its website loads directly from there and its privacy policy applies. What you type and what
+the app fills in (title, description, price, price type, condition, postcode, photos) goes to that marketplace. It is only submitted when
+you do so there yourself. The marketplace’s sign-in and cookies stay stored in the app until you choose “Delete all data”.“
 
 Platzhalter „Verantwortlich“ ist weiter leer (Sache des Inhabers).

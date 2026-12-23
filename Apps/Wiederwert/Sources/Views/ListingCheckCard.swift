@@ -279,8 +279,11 @@ struct FactsCheckSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(T("check.title.short"), systemImage: "checklist")
-                .font(theme.font(.body, weight: .semibold))
+            // „Schaufenster“: Die Seite heißt schon „Angaben“; keine zweite Überschrift.
+            if !NewSurface.isOn {
+                Label(T("check.title.short"), systemImage: "checklist")
+                    .font(theme.font(.body, weight: .semibold))
+            }
             if let pickCondition {
                 FactPickRows(analysis: analysis, canCorrect: canCorrect, confirmed: $confirmed, onChange: onChange, onGrade: pickCondition)
                 if let platform, PlatformCategory.supports(platform) {
@@ -316,7 +319,7 @@ struct FactsCheckSection: View {
                     // WW-0159: Stand der Belege, nicht „Antippen“ (der Tipp klappt nur auf).
                     .accessibilityValue(proofs.allSatisfy { confirmed.contains($0.id) } ? T("check.proofs.done") : T("check.proofs.open"))
                 }
-                .tint(theme.accent)
+                .tint(theme.link)
             }
             if !infos.isEmpty {
                 // Fehlendes (z. B. Material) als kurze Nebenzeile: nichts zu bestätigen, kommt nicht ins Inserat.
@@ -351,10 +354,13 @@ struct FactsCheckSection: View {
                         .font(theme.font(.body, weight: .semibold))
                         .tapTarget(alignment: .leading)
                 }
-                .tint(theme.accent)
+                .tint(theme.link)
             }
-            Text(T("check.body.short")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                .fixedSize(horizontal: false, vertical: true)
+            // Den Knopf, von dem der Satz spricht, gibt es nur in der bisherigen Oberfläche.
+            if !NewSurface.isOn {
+                Text(T("check.body.short")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

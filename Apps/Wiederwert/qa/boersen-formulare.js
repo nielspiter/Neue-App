@@ -13,6 +13,8 @@ const F={
  'Anmeldeseite':['<input name=email aria-label="E-Mail oder Titel"><input type=password>',P,'login'],
  'Nur Suchfeld':[kopf+'<input type=search name=title>',P,''],
  'Schon vom Nutzer ausgefüllt':['<input name=title value="Mein eigener Titel"><textarea name=description></textarea><input name=price>',P,'description,price'],
+ 'Ohne Preis: Preisfeld bleibt leer (Runde 4)':['<input name=title><textarea name=description></textarea><input id=v name=price>',{...P,price:'',priceOpen:true},'title,description'],
+ 'Eigene Wahl in Listen bleibt (Runde 4)':['<input name=title><textarea name=description></textarea><label>Zustand<select id=w data-ww-nutzer=1><option>Bitte wählen<option selected>Gut<option>Sehr gut</select></label>',P,'title,description'],
  'Titel mit Längengrenze':['<input name=title maxlength=15><textarea name=description></textarea>',P,'title,description'],
 };
 (async()=>{const b=await chromium.launch();let bad=0;
@@ -20,6 +22,6 @@ const F={
   // Baukasten-Seiten merken sich den Wert über einen eigenen Setter und hören auf „input“
   await g.evaluate(()=>{window.gehoert=0;document.addEventListener('input',()=>window.gehoert++)});
   const js='('+fn+')('+JSON.stringify(p)+')';const r1=await g.evaluate(js),r2=await g.evaluate(js);
-  const st=await g.evaluate(()=>({s:document.querySelector('header input')?.value||'',x:!!window.X,u:document.getElementById('u')?.value||'',v:document.getElementById('v')?.value||'',fotos:document.querySelector('input[type=file]')?.files.length,g:window.gehoert,t:document.querySelector('[name=title]')?.value}));
-  const srt=x=>x.split(',').sort().join();const ok=srt(r1)===srt(want)&&srt(r2)===srt(want)&&!st.s&&!st.x&&!st.u&&!st.v&&(n[0]!=='S'||st.t==='Mein eigener Titel');if(!ok)bad++;console.log(ok?'OK    ':'FEHLER',n,'→',r1||'(nichts)',ok?'':JSON.stringify({r2,st,want}));await g.close();}
+  const st=await g.evaluate(()=>({s:document.querySelector('header input')?.value||'',x:!!window.X,u:document.getElementById('u')?.value||'',v:document.getElementById('v')?.value||'',fotos:document.querySelector('input[type=file]')?.files.length,g:window.gehoert,t:document.querySelector('[name=title]')?.value,w:document.getElementById('w')?.value}));
+  const srt=x=>x.split(',').sort().join();const ok=srt(r1)===srt(want)&&srt(r2)===srt(want)&&!st.s&&!st.x&&!st.u&&!st.v&&(!st.w||st.w==='Gut')&&(n[0]!=='S'||st.t==='Mein eigener Titel');if(!ok)bad++;console.log(ok?'OK    ':'FEHLER',n,'→',r1||'(nichts)',ok?'':JSON.stringify({r2,st,want}));await g.close();}
  await b.close();process.exit(bad?1:0)})();

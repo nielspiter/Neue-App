@@ -165,6 +165,15 @@ struct AdReviewView: View {
         let shown = BoerseDrafts.applying(base, draft: draft, boerse: Boerse.find(id))
         let checked = BoerseDrafts.isChecked(shown, draft: draft)
         let missing = BoerseDrafts.missing(shown, boerse: Boerse.find(id))
+        Group {
+        if NewSurface.isOn, only, onConfirmed == nil {
+            AdFieldList(boerse: Boerse.find(id), shown: shown, missing: missing) { field, value in
+                editText = value
+                editAll = false
+                rememberAsDefault = true
+                editing = field
+            }
+        } else {
         List {
             Section {
                 Picker(T("ads.boerse"), selection: Binding(get: { id }, set: { selected = $0 })) {
@@ -250,7 +259,11 @@ struct AdReviewView: View {
                 Text(T("ads.confirm.note")).foregroundStyle(Color.quietText)
             }
         }
-        .navigationTitle(Selling.safeTitle(of: item))
+        }
+        }
+        .toolbar(.visible, for: .navigationBar)
+        .navigationTitle(NewSurface.isOn && only ? Boerse.find(id).name : Selling.safeTitle(of: item))
+        .navigationBarTitleDisplayMode(NewSurface.isOn && only ? .inline : .automatic)
         .sheet(item: $editing) { field in
             NavigationStack {
                 Form {
@@ -304,6 +317,64 @@ struct AdReviewView: View {
                 }
             }
         }
+    }
+}
+
+/// Angaben eines Inserats in der Sprache der Startseite: erst was fehlt, dann was dasteht; ein Tipp ändert die Zeile.
+struct AdFieldList: View {
+    let boerse: Boerse
+    let shown: [BoerseStep]
+    let missing: [BoerseField]
+    let onEdit: (BoerseField, String) -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(missing) { field in
+                    row(BoerseAssistant.fieldName(field), value: T("show.field.missing"), open: true) { onEdit(field, "") }
+                        .accessibilityIdentifier("adField." + field.rawValue)
+                    RowLine()
+                }
+                ForEach(shown) { step in
+                    row(BoerseAssistant.fieldName(step.field), value: step.value, open: false) { onEdit(step.field, step.value) }
+                        .accessibilityIdentifier("adField." + step.field.rawValue)
+                    if step.id != shown.last?.id { RowLine() }
+                }
+                Text(T("show.fields.note", boerse.name)).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 20)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+        }
+        .pageGround()
+    }
+
+    /// Kurze Werte rechts, lange (Beschreibung) unter dem Namen, höchstens vier Zeilen.
+    @ViewBuilder
+    private func row(_ title: String, value: String, open: Bool, action: @escaping () -> Void) -> some View {
+        let style = SurfaceStyle.current
+        Button(action: action) {
+            if value.count > 40 {
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(title).font(.body).foregroundStyle(style.primaryText.color)
+                        Text(value).font(.subheadline).foregroundStyle(style.secondaryText.color).lineLimit(4)
+                    }
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(style.secondaryText.color)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
+            } else {
+                ShowcaseRow(title: title, value: value, open: open)
+            }
+        }
+        .buttonStyle(.plain)
     }
 }
 

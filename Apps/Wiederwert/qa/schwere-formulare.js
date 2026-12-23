@@ -54,15 +54,37 @@ const T={
  const spaet=F+`<script>window.kennt={};window.fotos=0;setTimeout(()=>{document.querySelectorAll('input,textarea').forEach((e,i)=>{e['__reactProps$x']={};
   e.addEventListener(e.type==='file'?'change':'input',()=>{if(e.type==='file')window.fotos+=e.files.length;else window.kennt[i]=e.value});if(e.type!=='file')e.value=''})},2500)</script>`;
  g=await seite(spaet);await g.waitForTimeout(6000);
- pruef(gleich(await g.evaluate(()=>Object.values(window.kennt)),soll)&&await g.evaluate(()=>window.fotos)===2&&await schau(g)==='title,description,price,photos','Seite leert alles beim Start: Texte und Fotos wieder da',await schau(g));await g.close();
+ pruef(gleich(await g.evaluate(()=>Object.values(window.kennt)),soll)&&await g.evaluate(()=>window.fotos)===2&&await schau(g)==='title,description,price,photos,#2','Seite leert alles beim Start: Texte und Fotos wieder da',await schau(g));await g.close();
  g=await seite(F+`<script>setInterval(()=>document.querySelectorAll('input:not([type=file]),textarea').forEach(e=>{e.value=''}),100)</script>`);await g.waitForTimeout(5000);
  pruef((await schau(g)).split(',').every(x=>x[0]==='!')&&await g.evaluate(()=>+document.querySelector('#a').getAttribute('data-ww'))<=4,'Seite leert immer wieder: nicht als eingetragen gemeldet, höchstens 3-mal nachgefüllt',await schau(g));await g.close();
  g=await seite(`<div id=r>${F}</div>`);await g.waitForTimeout(1500);await g.evaluate(f=>{document.getElementById('r').innerHTML=f},F);const leer=await schau(g);await g.waitForTimeout(3000);
  pruef(leer==='!title,!description,!price,!photos'&&gleich(await werte(g),soll)&&await fotos(g)===2,'Neues leeres Formular auf derselben Seite: Texte und Fotos',leer);await g.close();
  g=await seite(F);await g.waitForTimeout(1200);await g.click('#a');await g.keyboard.type(' eigen');pruef((await schau(g)).startsWith('?title,description'),'Eigener Text des Nutzers zählt weder als eingetragen noch als offen',await schau(g));await g.close();
  g=await seite(`<div id=f><input type=file multiple></div><label>Titel<input></label><script>f.addEventListener('change',e=>{f.innerHTML='<input type=file multiple><img width=20 height=20 src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">'})</script>`);await g.waitForTimeout(3000);
- pruef((await schau(g))==='title,photos','Foto-Feld ersetzt, Seite zeigt Bilder: Fotos gelten als da',await schau(g));await g.evaluate('('+fn+')('+JSON.stringify({...P,again:true})+')');
+ pruef((await schau(g))==='title,photos,#2','Foto-Feld ersetzt, Seite zeigt Bilder: Fotos gelten als da',await schau(g));await g.evaluate('('+fn+')('+JSON.stringify({...P,again:true})+')');
  pruef(await g.evaluate(()=>document.querySelector('input[type=file]').files.length)===0,'… und der Knopf schickt sie nicht doppelt');await g.close();
+ // Runde 4 (23.12.2026), F4. Das Wiederholen nach einer verlorenen Antwort steht in Swift (`tries`) und wird dort geprüft.
+ // Wechsel innerhalb der Seite (Adresse ändert sich, nichts lädt neu): erst Kategorie, dann das Formular.
+ g=await seite(`<div id=r><button id=k>Kategorie wählen</button></div><script>k.onclick=()=>{location.hash='formular';r.innerHTML=\`${F}\`}</script>`);
+ await g.waitForTimeout(1500);await g.click('#k');await g.waitForTimeout(2500);
+ pruef(gleich(await werte(g),soll)&&await fotos(g)===2,'Kategorie zuerst, Formular danach ohne Neuladen',JSON.stringify(await werte(g)));await g.close();
+ // Foto-Feld erst nach einem Tipp.
+ g=await seite(`<label>Titel<input></label><div id=f><button id=k>Fotos</button></div><script>k.onclick=()=>{f.innerHTML='<input type=file multiple>'}</script>`);
+ await g.waitForTimeout(1500);await g.click('#k');await g.waitForTimeout(3000);pruef(await fotos(g)===2,'Foto-Feld erst nach einem Tipp','Fotos: '+await fotos(g));await g.close();
+ // Nur ein Foto erlaubt: Die Antwort nennt, wie viele wirklich drin sind.
+ g=await b.newPage();await g.setContent('<body><label>Titel<input></label><input type=file>');await g.evaluate(js);
+ pruef((await schau(g))==='title,photos,#1','Einzelnes Foto-Feld: „1 von 2“ statt „Fotos“',await schau(g));await g.close();
+ // F4: Eine Wahl des Nutzers in einer Liste bleibt, auch beim Tipp auf den Knopf; ebenso ein gekürzter Titel nach spätem Start.
+ g=await seite(`<label>Titel<input id=a></label><label>Zustand<select id=z><option value="">Bitte wählen<option value=1>Neu<option value=2>Sehr gut</select></label>`);await g.waitForTimeout(1500);
+ const vor=await g.evaluate(()=>document.getElementById('z').value);await g.focus('#z');await g.keyboard.type('Neu');await g.waitForTimeout(300);
+ await g.evaluate(()=>document.getElementById('z').setAttribute('data-ww-nutzer','1'));await g.evaluate(()=>{document.getElementById('z').value='1'});
+ await g.evaluate('('+fn+')('+JSON.stringify({...P,again:true})+')');pruef(vor==='2'&&await g.evaluate(()=>document.getElementById('z').value)==='1','Knopf ändert die Wahl des Nutzers nicht');
+ await g.click('#a');await g.keyboard.press('End');for(let i=0;i<4;i++)await g.keyboard.press('Backspace');const kurz=(await werte(g))[0];
+ await g.evaluate(()=>{const e=document.getElementById('a');e['__reactProps$x']={};e.setAttribute('data-ww-frei','1')});await g.evaluate(js);pruef((await werte(g))[0]===kurz,'Gekürzter Titel des Nutzers bleibt',kurz);await g.close();
+ // F2: Kein Preis im Teil: Das Fenster nennt ihn als offen, bis der Nutzer selbst einen einträgt; eingetragen wird nichts.
+ const sieh=g=>g.evaluate('('+fn+')('+JSON.stringify({...P,price:'',priceOpen:true,check:true})+')');
+ g=await seite(F,{...P,price:'',priceOpen:true});await g.waitForTimeout(1500);const offen=await sieh(g),leerPreis=(await werte(g))[2];await g.click('#c');await g.keyboard.type('19');
+ pruef(leerPreis===''&&offen.split(',').includes('!price')&&(await sieh(g)).split(',').includes('?price'),'Preis fehlt: erst offen, nach eigener Eingabe nicht mehr',offen+' / '+await sieh(g));await g.close();
  // M2: Felder, die nicht zum Inserat gehören.
  const nur={...P,price:'1299',location:'1010'};
  for(const[n,h,soll2]of[

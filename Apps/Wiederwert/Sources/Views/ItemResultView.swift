@@ -777,7 +777,9 @@ struct ItemResultView: View {
                 checkedRaw = Video12Offer.raw(Video12Offer.toggled(checkedMarkets, id))
             }
             if let savedItem {
-                OfferRows(item: savedItem, showPrice: showPrice, deselected: $deselected) { markListed(savedItem, on: $0, context: context) }
+                OfferRows(item: savedItem, showPrice: showPrice, deselected: $deselected,
+                          onOnline: { markListed(savedItem, on: $0, context: context) }, onResume: { publishing = [$0] },
+                          onPrice: { route = .price })
             }
             if showFillList { fillListCard }
             if isDemo { DemoPill() }
@@ -796,18 +798,32 @@ struct ItemResultView: View {
             if !create.isEmpty {
                 Button { createOffers(create) } label: { Text(T("ww277.offer.create")) }.buttonStyle(QuietTextButtonStyle())
             }
-        } else if create.isEmpty, savedItem != nil {
-            Button { (onPutAway ?? onRetake)() } label: { Text(T("result.next.only")) }.buttonStyle(SurfacePrimaryButtonStyle())
+        } else if create.isEmpty, let savedItem {
+            let waiting = Video12Offer.resumable(savedItem)
+            if !waiting.isEmpty { ResumeButton(cells: waiting) { publishing = waiting } }
+            Button { (onPutAway ?? onRetake)() } label: { Text(T("result.next.only")) }
+                .buttonStyle(MainOrQuietButtonStyle(main: waiting.isEmpty))
         } else {
-            Button { createOffers(create) } label: { Text(T(onPutAway == nil ? "ww277.offer.create" : "ww277.offer.createNext")) }
+            if priceBeforeOffer { PriceBeforeOffer(suggested: suggestedAmount) { route = .price } }
+            Button { createOffers(create) } label: { Text(Video12Offer.createTitle(price: suggestedAmount, next: onPutAway != nil)) }
                 .buttonStyle(SurfacePrimaryButtonStyle())
                 .disabled(create.isEmpty)
                 .accessibilityIdentifier("createOffers")
         }
     }
 
+    /// Nur vorgeschlagener Preis: „Angebot für 30 € erstellen“ nennt ihn, der Tipp übernimmt ihn.
+    private var suggestedAmount: String? {
+        guard pricePreselected, let price = listingPrice else { return nil }
+        return Money.format(price, currency: current.price.normalized.currency, cents: price != price.rounded())
+    }
+    /// Über dem Knopf: Vorschlag oder fehlender Preis; still nur bei eigener Wahl (auch „Ohne Preis“).
+    private var priceBeforeOffer: Bool { showPrice && (pricePreselected || decision == nil) }
+
     private func createOffers(_ boersen: [Boerse.ID]) {
         guard !boersen.isEmpty else { return }
+        // Der Knopf hat den Betrag genannt: Damit ist der Vorschlag der eigene Preis und kommt ins Inserat.
+        if suggestedAmount != nil, let decision { setDecision(decision) }
         saveOnly()
         guard let savedItem else { return }
         let count = Video12Offer.create(on: savedItem, boersen: boersen, now: .now).count
@@ -842,6 +858,7 @@ struct ItemResultView: View {
         case .facts:
             DraftSubpage(title: T("show.row.facts")) {
                 if ItemShape.of(current) == .furniture {
+                    Text(T("show.dims.title")).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
                     if let savedItem {
                         DimensionsCard(item: savedItem)
                     } else {
@@ -849,10 +866,8 @@ struct ItemResultView: View {
                         Button { saveOnly() } label: { Text(T("show.dims.add")) }.buttonStyle(SurfaceSecondaryButtonStyle())
                     }
                 }
-                Card {
-                    FactsCheckSection(analysis: current, canCorrect: canReanalyze, confirmed: $confirmed, onChange: { showCorrection = true },
-                                      missingTitle: missingTitle, pickCondition: { grade in pickGrade(grade) }, platform: platform)
-                }
+                FactsCheckSection(analysis: current, canCorrect: canReanalyze, confirmed: $confirmed, onChange: { showCorrection = true },
+                                  missingTitle: missingTitle, pickCondition: { grade in pickGrade(grade) }, platform: platform)
             }
         case .shipping:
             DraftSubpage(title: T("boerse.field.shipping")) {
@@ -969,7 +984,7 @@ struct ItemResultView: View {
                     .frame(maxWidth: .infinity, minHeight: 32)
             }
             .buttonStyle(.bordered)
-            .tint(theme.accent)
+            .tint(theme.link)
         }
     }
 
@@ -1642,7 +1657,7 @@ struct ItemResultView: View {
                         .frame(minHeight: 32)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(theme.link)
                 .accessibilityLabel(T("result.studio.a11y"))
                 if studioImage != nil {
                     // Wählbar: Original oder freigestelltes Bild für die Übergabe.
@@ -1652,7 +1667,7 @@ struct ItemResultView: View {
                     }
                     .pickerStyle(.menu)
                     .font(theme.font(.footnote))
-                    .tint(theme.accent)
+                    .tint(theme.link)
                     .onChange(of: useStudio) { _, _ in applyStudio() }
                 }
             }
@@ -1725,7 +1740,7 @@ struct ItemResultView: View {
                         Text(T("size.question.add")).frame(minHeight: fieldButtonHeight)
                     }
                         .buttonStyle(.bordered)
-                        .tint(theme.accent)
+                        .tint(theme.link)
                         .disabled(sizeText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
                 TextButton(T("size.question.skip")) {
@@ -1780,7 +1795,7 @@ struct ItemResultView: View {
                 choiceLabel(T("price.step.useMid", Money.format(choice.askingPrice, currency: currency)))
             }
             .buttonStyle(.bordered)
-            .tint(theme.accent)
+            .tint(theme.link)
         }
         fieldRowLayout {
             TextField(T("result.ownPrice.placeholder"), text: $ownPriceText)
@@ -1795,7 +1810,7 @@ struct ItemResultView: View {
                 Text(T("result.ownPrice.take")).frame(minHeight: fieldButtonHeight)
             }
             .buttonStyle(.bordered)
-            .tint(theme.accent)
+            .tint(theme.link)
             .disabled(PriceStep.ownPrice(ownPriceText) == nil)
         }
         if newSurface {
@@ -1815,7 +1830,7 @@ struct ItemResultView: View {
                 choiceLabel(T("result.ownPrice.useLastSale", Money.format(last, currency: currency)))
             }
             .buttonStyle(.bordered)
-            .tint(theme.accent)
+            .tint(theme.link)
         }
         if let url = Marketplaces.ebay.searchURL(for: Selling.soldSearchQuery(current, confirmed: confirmed)) {
             Button {
@@ -1944,7 +1959,7 @@ struct ItemResultView: View {
                 Text(T("result.calc.more")).font(theme.font(.footnote)).frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
                     .multilineTextAlignment(.leading)
             }
-            .tint(theme.accent)
+            .tint(theme.link)
         }
     }
 
@@ -2123,7 +2138,7 @@ struct FakeChecklist: View {
             } label: {
                 Text(T("fakes.check.title")).font(theme.font(.footnote)).frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
             }
-            .tint(theme.accent)
+            .tint(theme.link)
         }
         .padding(12)
         .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))

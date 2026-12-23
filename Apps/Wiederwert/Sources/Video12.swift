@@ -290,8 +290,55 @@ enum Video12Offer {
 
     /// Alles, was das Fenster der Börse in das Formular einträgt.
     static func windowPayload(for item: ClosetItem, boerse id: Boerse.ID, showPrice: Bool, photos: [Data]) -> MarketWindow.Payload {
-        MarketWindow.payload(steps: steps(for: item, boerse: id, showPrice: showPrice), photos: photos, boerse: id,
-                             title: windowTitle(for: item, boerse: id, showPrice: showPrice))
+        var payload = MarketWindow.payload(steps: steps(for: item, boerse: id, showPrice: showPrice), photos: photos, boerse: id,
+                                           title: windowTitle(for: item, boerse: id, showPrice: showPrice))
+        payload.priceOpen = payload.price.isEmpty && !leavesPriceOut(item)
+        return payload
+    }
+
+    // MARK: Preis im Inserat (F2, 23.12.2026)
+
+    /// Der Verkäufer will bewusst keinen Betrag („Ohne Preis“ oder „Zu verschenken“). Nur dann fehlt er ohne Hinweis.
+    static func leavesPriceOut(_ item: ClosetItem) -> Bool { item.origin == PriceOrigin.none || item.priceKind == .giveaway }
+
+    /// Vorgeschlagener, noch nicht übernommener Preis eines Teils: der vorgewählte (Herkunft „Orientierung“), sonst die Mitte der
+    /// Schätzung. `nil` = schon entschieden, Preisanzeige aus oder kein Vorschlag möglich.
+    static func suggestedPrice(of item: ClosetItem, showPrice: Bool) -> Double? {
+        guard showPrice, item.stage < .listed, !leavesPriceOut(item), Selling.stackPrice(of: item) == nil else { return nil }
+        if Selling.priceUnconfirmed(item) { return item.askingPrice }
+        return item.analysis.flatMap { Selling.orientationPrice($0) }
+    }
+
+    /// „Angebot für 30 € erstellen“: Der Tipp auf den Knopf, der den Betrag nennt, übernimmt ihn als eigenen Preis.
+    static func takeSuggestedPrice(_ item: ClosetItem, showPrice: Bool) {
+        guard let price = suggestedPrice(of: item, showPrice: showPrice) else { return }
+        PriceStep.apply(PriceDecision(askingPrice: price, origin: .chosen, kind: item.priceKind), to: item)
+    }
+
+    /// Aufschrift des Knopfs: nennt den Betrag, den der Tipp übernimmt.
+    static func createTitle(price: String?, next: Bool) -> String {
+        guard let price else { return T(next ? "ww277.offer.createNext" : "ww277.offer.create") }
+        return T(next ? "show.offer.createForNext" : "show.offer.createFor", price)
+    }
+
+    // MARK: Nächste Schritte beim Veröffentlichen (F1, 23.12.2026)
+
+    enum Step: Hashable { case window, continueWindow, online, handOver, next }
+
+    /// Knöpfe je Stand, der erste ist der Hauptknopf. Wer das Fenster mit „Noch nicht“ schließt, kommt immer wieder hinein.
+    /// `viaApp`: eben an die App der Börse übergeben; dann ist „Ist online“ der nächste Schritt.
+    static func publishSteps(status: BoerseListing.Status?, window: Bool, direct: Bool, viaApp: Bool) -> [Step] {
+        if direct || status == .listed || status == .sold || status == .removed { return [.next] }
+        if status == .handedOver {
+            guard window else { return [.online, .handOver, .next] }
+            return viaApp ? [.online, .continueWindow, .handOver, .next] : [.continueWindow, .online, .handOver, .next]
+        }
+        return window ? [.window, .handOver] : [.handOver]
+    }
+
+    /// Übergebene, noch nicht als online bestätigte Inserate eines Teils: Dort geht es weiter.
+    static func resumable(_ item: ClosetItem) -> [BoardCell] {
+        cells(items: [item]).filter { item.listing(on: $0.boerse)?.status == .handedOver }
     }
 
     /// N2: nach dem Fenster festhalten, was der Nutzer sagt: abgeschickt = „online“, noch nicht = „übergeben“ (mit den
@@ -306,7 +353,8 @@ enum Video12Offer {
             item.listedBoersenRaw = BoerseListed.setting(item.listedBoersenRaw, id, listed: true)
             item.recordListed(id, listed: true, now: now)
         }
-        BoerseSafety.record(id, itemID: item.id, now: now, defaults: defaults)
+        // Nur eine abgeschickte Anzeige zählt für die Tagesgrenze; „Noch nicht“ merkt sich nur das Teil.
+        BoerseSafety.record(id, itemID: item.id, now: now, counts: sent, defaults: defaults)
     }
 
     /// Hinweis vor der Übergabe an die App: Wo die Börse den Titel selbst setzt, ist nur die Beschreibung kopiert.

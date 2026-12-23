@@ -7,6 +7,7 @@ import PhotoCore
 /// Karte: in der neuen Oberfläche ruhige Fläche ohne Rand und Schatten, sonst unverändert die Karte des Kerns.
 /// Gleicher Name wie im Kern, damit jede vorhandene Stelle den neuen Look bekommt.
 struct Card<Content: View>: View {
+    @Environment(\.plainCards) private var plain
     private let padding: CGFloat?
     private let content: Content
 
@@ -17,11 +18,40 @@ struct Card<Content: View>: View {
 
     var body: some View {
         if NewSurface.isOn {
-            content.frame(maxWidth: .infinity, alignment: .leading).surfaceCard()
+            if plain {
+                content.frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                content.frame(maxWidth: .infinity, alignment: .leading).surfaceCard()
+            }
         } else {
             PhotoCore.Card(padding: padding) { content }
         }
     }
+}
+
+private struct PlainCardsKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Seiten in der Sprache der Startseite: Karten ohne graue Fläche, Inhalt direkt auf dem Grund.
+    var plainCards: Bool {
+        get { self[PlainCardsKey.self] }
+        set { self[PlainCardsKey.self] = newValue }
+    }
+}
+
+/// Feine Linie zwischen zwei Zeilen.
+struct RowLine: View {
+    var body: some View {
+        Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1).accessibilityHidden(true)
+    }
+}
+
+extension Theme {
+    /// Textlinks, Auswahl und Schalter: neue Oberfläche in Schriftfarbe, sonst wie bisher im Akzent. Orchidee bleibt der Kamera,
+    /// offenen Aufgaben, Häkchen, Fortschritt und der Preisspanne vorbehalten.
+    var link: Color { NewSurface.isOn ? SurfaceStyle.current.primaryText.color : accent }
 }
 
 private struct GroundModifier: ViewModifier {
@@ -169,7 +199,7 @@ struct SegmentSwitch<Value: Hashable>: View {
     }
 }
 
-/// Knopf für eine Auswahl (Größe, Zustand): 44 pt hoch, feiner Rand, gewählt mit Haken-Farbe.
+/// Knopf für eine Auswahl (Größe, Zustand): 44 pt hoch, feiner Rand, gewählt mit kräftigem Rand in Schriftfarbe.
 struct ChoiceChip: View {
     let label: String
     var on = false
@@ -180,11 +210,11 @@ struct ChoiceChip: View {
         Button(action: { Haptics.tick(); action() }) {
             Text(label)
                 .font(.subheadline.weight(on ? .semibold : .medium))
-                .foregroundStyle(on ? style.accentTextOnTint.color : style.primaryText.color)
+                .foregroundStyle(style.primaryText.color)
                 .padding(.horizontal, 14)
                 .frame(minWidth: 46, minHeight: 44)
-                .background(on ? style.accentTint.color : Color.clear, in: Capsule())
-                .overlay(Capsule().strokeBorder(on ? Color.clear : style.cardBorder.color, lineWidth: 1))
+                .background(on ? style.secondaryButtonFill.color : Color.clear, in: Capsule())
+                .overlay(Capsule().strokeBorder(on ? style.primaryText.color : style.cardBorder.color, lineWidth: on ? 2 : 1))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

@@ -125,6 +125,8 @@ struct SurfaceStyle: Equatable {
     var onAccent = SurfaceColor(light: 0xFFFFFF, dark: 0xFFFFFF)
     var floating = SurfaceColor(light: 0xFFFFFF, dark: 0x24262D)
     var segment = SurfaceColor(light: 0xFFFFFF, dark: 0x3E424C)
+    /// Eingeschalteter Schalter: Tiefschwarz; dunkel ein mittleres Grau, damit der weiße Knopf darin sichtbar bleibt.
+    var toggleOn = SurfaceColor(light: 0x111216, dark: 0x858B99)
     /// Grund von Listen mit weißen Gruppen (Profil) und deren Zeilen.
     var groupedGround = SurfaceColor(light: 0xF3F4F6, dark: 0x0E0F13)
     var groupedRow = SurfaceColor(light: 0xFFFFFF, dark: 0x1C1C1E)

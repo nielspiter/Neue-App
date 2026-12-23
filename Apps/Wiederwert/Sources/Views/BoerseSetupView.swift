@@ -9,6 +9,8 @@ import PhotoCore
 struct BoerseSetupView: View {
     @Environment(\.dismiss) private var dismiss
     private let country: BoerseCountry
+    /// Aus dem Profil („Postleitzahl und Versand“): die gemeinsame Postleitzahl gleich mit abfragen.
+    private let asksZip: Bool
     @State private var setup: BoerseSetup
     @FocusState private var zipFocused: Bool
     /// WW-0097: Preis-Vorliebe (gespeichert sofort, nur lokal).
@@ -20,8 +22,10 @@ struct BoerseSetupView: View {
     /// WW-0277 (Video 10.12., E18): Versandart als Unterpunkt von „Versand“ (nur bei „Mit Versand“); gespeichert mit „Fertig“.
     @State private var shipMode: ShippingChoice
 
-    init(country: BoerseCountry = .current, onFinish: (() -> Void)? = nil, onCancel: (() -> Void)? = nil) {
+    init(country: BoerseCountry = .current, onFinish: (() -> Void)? = nil, onCancel: (() -> Void)? = nil,
+         asksZip: Bool = false) {
         self.country = country
+        self.asksZip = asksZip
         self.onFinish = onFinish
         self.onCancel = onCancel
         _setup = State(initialValue: BoerseSetup.load(country: country))
@@ -32,7 +36,7 @@ struct BoerseSetupView: View {
     /// WW-0277: Unterpunkt „Versandart“ in der neuen Oberfläche (die eigene Zeile im Profil liegt dann im Archiv).
     private var showsShipMode: Bool { Video12Archive.hides(.profileShipping) }
     /// WW-0277 (Video 10.12., E19): „Einmal fragen statt jedes Mal“ mit Postleitzahl im Archiv (PLZ je Börse bleibt).
-    private var showsOnceBlock: Bool { !Video12Archive.hides(.setupOnce) }
+    private var showsOnceBlock: Bool { asksZip || !Video12Archive.hides(.setupOnce) }
 
     var body: some View {
         let style = SurfaceStyle.current
@@ -50,23 +54,24 @@ struct BoerseSetupView: View {
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(T("boerse.setup.lead", country.name))
+                // Mit dem Fenster der Börse (Test-Fassungen) meldet man sich auch in der App an; der bisherige Satz wäre falsch.
+                Text(T(MarketWindow.available ? "boerse.setup.lead.window" : "boerse.setup.lead", country.name))
                     .textRole(.note)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 0) {
                     ForEach(Boerse.offered(for: country)) { boerse in
                         boerseRow(boerse, style: style)
+                        RowLine()
                     }
                 }
-                .surfaceCard()
                 if !setup.canFinish {
                     Text(T("boerse.setup.none"))
                         .textRole(.note)
                         .foregroundColor(style.secondaryText.color)
                 }
                 VStack(alignment: .leading, spacing: style.spacing.cozy) {
-                    if showsOnceBlock {
+                    if showsOnceBlock, !asksZip {
                         Text(T("boerse.setup.once"))
                             .textRole(.bodyStrong)
                             .foregroundColor(style.primaryText.color)
@@ -83,8 +88,8 @@ struct BoerseSetupView: View {
                             .focused($zipFocused)
                             .textRole(.body)
                             .padding(style.spacing.s)
-                            .overlay(RoundedRectangle(cornerRadius: style.thumbnailRadius, style: .continuous)
-                                .stroke(style.cardBorder.color, lineWidth: 1))
+                            .frame(minHeight: 52)
+                            .background(style.secondaryButtonFill.color, in: RoundedRectangle(cornerRadius: style.thumbnailRadius, style: .continuous))
                             .accessibilityLabel(T("boerse.setup.zip"))
                         Text(T("boerse.setup.zip.why", zipBoersen.map(\.name).joined(separator: ", ")))
                             .textRole(.note)
@@ -129,7 +134,7 @@ struct BoerseSetupView: View {
                     .barInk()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .surfaceCard()
+                .padding(.top, style.spacing.s)
                 Text(T("boerse.setup.privacy"))
                     .textRole(.note)
                     .foregroundColor(style.secondaryText.color)
@@ -178,7 +183,7 @@ struct BoerseSetupView: View {
                     .foregroundColor(style.secondaryText.color)
                     .accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

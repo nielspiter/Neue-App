@@ -47,8 +47,9 @@ struct ResaleAnalysis: Codable, Equatable {
     /// Echtheit prüfen lassen, bevor verkauft wird.
     var needsAuthenticityCheck: Bool { luxurySuspected == true }
 
-    /// Brauchbar heißt: Kleidungsstück erkannt und ein Preis größer null.
-    var isUsable: Bool { isFashionItem && !price.isZero }
+    /// Brauchbar heißt: Kleidungsstück erkannt und ein Preis größer null. Selbst ausgefüllte Teile haben keine Schätzung und sind
+    /// trotzdem vollständig (`ManualItem`).
+    var isUsable: Bool { isFashionItem && (!price.isZero || isOwnEntry) }
 }
 
 /// Woran die KI jede Angabe erkannt hat (leer = nicht erkennbar).

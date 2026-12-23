@@ -18,6 +18,9 @@ struct StackView: View {
     /// WW-0019 (nahe Fassung): ruhiger Hinweis nach einer fehlgeschlagenen Auswertung, mit nächstem Schritt.
     var failureNotice: QuietNotice? = nil
     var onFailureNotice: (QuietNotice.Action) -> Void = { _ in }
+    /// „Selbst ausfüllen“ (F3): ein Teil ohne Foto-Erkennung anlegen; danach öffnet `openRequest` es.
+    var onManual: () -> Void = {}
+    @Binding var openRequest: UUID?
     /// WW-0111: Fotostapel aus der Galerie sortieren (nur neue Oberfläche; `nil` = Eintrag fehlt).
     var onPhotoStack: (() -> Void)? = nil
     /// WW-0210: gewählte, noch nicht ausgewertete Fotos aus „Fotos sortieren“ (für die Schrittliste der Startseite).
@@ -46,13 +49,16 @@ struct StackView: View {
     }
 
     init(onScan: @escaping () -> Void, failureNotice: QuietNotice? = nil,
-         onFailureNotice: @escaping (QuietNotice.Action) -> Void = { _ in }, onPhotoStack: (() -> Void)? = nil,
+         onFailureNotice: @escaping (QuietNotice.Action) -> Void = { _ in }, onManual: @escaping () -> Void = {},
+         openRequest: Binding<UUID?> = .constant(nil), onPhotoStack: (() -> Void)? = nil,
          reloadToken: Int = 0, pendingPhotos: Int = 0, onEarnings: (() -> Void)? = nil) {
         self.pendingPhotos = pendingPhotos
         self.onEarnings = onEarnings
         self.onScan = onScan
         self.failureNotice = failureNotice
         self.onFailureNotice = onFailureNotice
+        self.onManual = onManual
+        _openRequest = openRequest
         self.onPhotoStack = onPhotoStack
         _items = Query(StackReload.descriptor(token: reloadToken, newestFirst: true))
     }
@@ -292,6 +298,12 @@ struct StackView: View {
             }
             }
             .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
+            // Eben selbst ausgefüllt: gleich öffnen, dort geht es mit „Angebot erstellen“ weiter.
+            .onChange(of: openRequest) { _, wanted in
+                guard let wanted else { return }
+                opened = items.first { $0.id == wanted }
+                openRequest = nil
+            }
             // WW-0082: Häkchen-Tafel.
             .sheet(isPresented: $showBoard) {
                 BoerseBoardSheet(items: items)
@@ -448,8 +460,13 @@ struct StackView: View {
                         .padding(.bottom, 6)
                 }
                 if let failureNotice {
-                    QuietNoticeCard(notice: failureNotice, surfaced: true, announces: false, onAction: onFailureNotice)
-                        .padding(.horizontal, 16).padding(.bottom, 16)
+                    VStack(alignment: .leading, spacing: 0) {
+                        QuietNoticeCard(notice: failureNotice, surfaced: true, announces: false, onAction: onFailureNotice)
+                        // Ohne Foto-Erkennung geht es trotzdem weiter.
+                        TextButton(T("manual.title"), action: onManual).padding(.horizontal, 16)
+                            .accessibilityIdentifier("manualFromNotice")
+                    }
+                    .padding(.horizontal, 16).padding(.bottom, 16)
                 }
                 if items.isEmpty {
                     EmptyShowcase(onScan: onScan).padding(.top, 8)
@@ -459,8 +476,8 @@ struct StackView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(20)
                 }
-                if stageFilter != .all, !searching, !shown.isEmpty {
-                    // Voller Wortlaut des Inhabers als Überschrift der gewählten Gruppe.
+                if stageFilter != .all, !searching, !shown.isEmpty, !stackTypeSize.isAccessibilitySize {
+                    // Sehr große Schrift: Die gewählte Gruppe steht schon in der Menüzeile. Voller Wortlaut des Inhabers als Überschrift der gewählten Gruppe.
                     Text(stageFilter.tileLabel(merged: mergesSections))
                         .font(.title2.weight(.semibold)).foregroundStyle(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
@@ -509,7 +526,11 @@ struct StackView: View {
     /// Oben: Summe groß auf eigener Zeile, rechts „…“ und das Profil.
     private var startHeader: some View {
         let style = SurfaceStyle.current
-        return HStack(alignment: .top, spacing: 8) {
+        let large = stackTypeSize.isAccessibilitySize
+        let total = showPrice ? confirmedTotal : nil
+        let wide = large && !items.isEmpty
+        return VStack(alignment: .leading, spacing: 0) {
+        HStack(alignment: .top, spacing: 8) {
             Group {
                 if stageFilter == .sold, !searching {
                     SoldHeader(items: items, period: $soldPeriod)
@@ -518,12 +539,9 @@ struct StackView: View {
                         .accessibilityAddTraits(.isHeader)
                 } else {
                     let open = cache.current.rows.filter { !$0.item.stage.isSold }.count
-                    let total = showPrice ? confirmedTotal : nil
                     VStack(alignment: .leading, spacing: 0) {
                         BigNumber(text: total ?? String(open), size: 56)
-                        Text(T(total == nil ? "show.total.items" : "show.total.money"))
-                            .font(.subheadline).foregroundStyle(style.secondaryText.color)
-                            .fixedSize(horizontal: false, vertical: true)
+                        if !large { HeaderCaption(text: T(total == nil ? "show.total.items" : "show.total.money")) }
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
@@ -533,6 +551,8 @@ struct StackView: View {
             HStack(spacing: 8) {
                 if !items.isEmpty || onPhotoStack != nil {
                     Menu {
+                        Button(action: onManual) { Label(T("manual.title"), systemImage: "square.and.pencil") }
+                            .accessibilityIdentifier("manualFromMenu")
                         if Video12Offer.isOn, !items.isEmpty {
                             Button { showOffers = true } label: { Label(T("ww277.offer.open"), systemImage: "paperplane") }
                                 .accessibilityIdentifier("openOffers")
@@ -558,6 +578,13 @@ struct StackView: View {
             }
             .buttonStyle(.plain)
             .padding(.top, 6)
+        }
+        // Sehr große Schrift: über die volle Breite unter den runden Knöpfen.
+        if wide {
+            if stageFilter == .sold, !searching { SoldCaption(period: soldPeriod) } else {
+                HeaderCaption(text: T(total == nil ? "show.total.items" : "show.total.money"))
+            }
+        }
         }
     }
 
@@ -1256,18 +1283,20 @@ struct StackItemView: View {
         let currency = analysis.price.normalized.currency
         let own = Selling.stackPrice(of: item)
         let sold = item.stage.isSold && item.soldPrice > 0 ? item.soldPrice : nil
-        let amount = (sold ?? own?.price).map { Money.format($0, currency: currency) }
-        let cells = Video12Offer.cells(items: [item])
-        let priceText = own == nil ? (item.priceOrigin == PriceOrigin.none.rawValue ? T("stack.row.noPrice") : T("stack.row.priceOpen")) : (amount ?? "")
+        let suggested = suggestedAmount
+        let amount = (sold ?? own?.price).map { Money.format($0, currency: currency, cents: $0 != $0.rounded()) } ?? suggested
+        let priceText = suggested != nil ? T("result.tag.suggested") : own == nil
+            ? (item.priceOrigin == PriceOrigin.none.rawValue ? T("stack.row.noPrice") : T("stack.row.priceOpen")) : (amount ?? "")
         var rows: [(route: DraftRoute, title: String, value: String, open: Bool)] = []
-        if item.stage < .listed, showPrice { rows.append((.price, T("boerse.field.price"), priceText, Selling.priceUnconfirmed(item))) }
+        if item.stage < .listed, showPrice { rows.append((.price, T("boerse.field.price"), priceText, suggested != nil || Selling.priceUnconfirmed(item))) }
         rows.append((.facts, T("show.row.facts"), item.confirmedFacts.isEmpty ? T("check.proofs.open") : analysis.condition.title, item.confirmedFacts.isEmpty && item.stage < .listed))
         if item.stage < .sold { rows.append((.shipping, T("boerse.field.shipping"), item.shippingSelection.size == .unset ? "" : item.shippingSelection.size.title, false)) }
         rows.append((.photos, T("boerse.field.photos"), String(max(item.scanPhotos.count, item.photo == nil ? 0 : 1)), false))
         return DraftPage(
             photo: item.showcasePhoto, photos: item.scanPhotos.isEmpty ? [item.photo].compactMap { $0 } : item.scanPhotos,
             title: Selling.safeTitle(of: item), subtitle: DraftText.subtitle(analysis), price: amount,
-            spokenPrice: amount.map { T("boerse.field.price") + " " + $0 }, priceOpen: showPrice && item.stage < .listed,
+            spokenPrice: amount.map { T("boerse.field.price") + " " + $0 + (suggested == nil ? "" : ", " + T("result.tag.suggested")) },
+            priceOpen: showPrice && item.stage < .listed,
             shape: ItemShape.of(analysis),
             missing: item.stage < .listed ? MissingField.of(analysis, facts: item.confirmedFacts, dimensions: ItemDimensions.line(of: item)) : nil,
             rows: rows, closes: false, onClose: { dismiss() },
@@ -1287,11 +1316,12 @@ struct StackItemView: View {
                         MarketTiles(markets: newMarkets, checked: newMarkets.filter { checkedMarkets.contains($0) }) { id in
                             checkedRaw = Video12Offer.raw(Video12Offer.toggled(checkedMarkets, id))
                         }
-                        OfferRows(item: item, showPrice: showPrice, deselected: $deselected) { markListed(item, on: $0, context: context) }
+                        OfferRows(item: item, showPrice: showPrice, deselected: $deselected,
+                                  onOnline: { markListed(item, on: $0, context: context) }, onResume: { publishing = [$0] },
+                                  onPrice: { route = .price })
                     } else {
                         Text(WareLine.soldText(item)).font(.subheadline).foregroundStyle(Color.quietText)
                     }
-                    if cells.isEmpty, item.stage < .listed, item.listingReadyAt != nil { onlineCard }
                 }
             },
             destination: { showcaseSubpage($0, analysis: analysis) },
@@ -1335,12 +1365,19 @@ struct StackItemView: View {
     private var showcaseButton: some View {
         let create = newMarkets.filter { checkedMarkets.contains($0) }
         let open = OfferRows.chosen(item, deselected: deselected)
+        let waiting = Video12Offer.resumable(item)
         if item.stage == .sold {
             Button { toPlan = .plan } label: { Text(T("stack.task.ship")) }.buttonStyle(SurfacePrimaryButtonStyle())
         } else if item.stage == .done {
             Button { core.wantsImmediateScan = true } label: { Text(T("stack.keepScanning")) }.buttonStyle(SurfaceSecondaryButtonStyle())
         } else if !open.isEmpty {
-            Button { publishing = Video12Offer.publishOrder(open) } label: { Text(T("ww277.offer.publish", open.count)) }
+            // Alte Inserate ohne übernommenen Preis: erst zeigen, dann übernimmt derselbe Tipp den genannten Betrag.
+            if priceBeforeOffer { PriceBeforeOffer(suggested: suggestedAmount) { route = .price } }
+            Button {
+                Video12Offer.takeSuggestedPrice(item, showPrice: showPrice)
+                try? context.save()
+                publishing = Video12Offer.publishOrder(open)
+            } label: { Text(suggestedAmount.map { T("show.offer.publishFor", $0) } ?? T("ww277.offer.publish", open.count)) }
                 .buttonStyle(SurfacePrimaryButtonStyle())
                 .accessibilityIdentifier("publishOffers")
             if !create.isEmpty {
@@ -1348,19 +1385,34 @@ struct StackItemView: View {
             }
         } else if item.stage == .listed {
             Button { toPlan = .sell } label: { Text(T("plan.s3.action")) }.buttonStyle(SurfacePrimaryButtonStyle())
+        } else if create.isEmpty, !waiting.isEmpty {
+            // Übergeben, aber nicht abgeschickt: Der Weg zurück ist der nächste Schritt.
+            ResumeButton(cells: waiting) { publishing = waiting }
+            Button { markOnline(item, context: context) } label: { Text(T("online.yes")) }.buttonStyle(QuietTextButtonStyle())
         } else if create.isEmpty, item.listingReadyAt != nil {
             Button { markOnline(item, context: context) } label: { Text(T("online.yes")) }.buttonStyle(SurfacePrimaryButtonStyle())
         } else {
-            Button { createOffers(create) } label: { Text(T("ww277.offer.create")) }
+            if priceBeforeOffer { PriceBeforeOffer(suggested: suggestedAmount) { route = .price } }
+            Button { createOffers(create) } label: { Text(Video12Offer.createTitle(price: suggestedAmount, next: false)) }
                 .buttonStyle(SurfacePrimaryButtonStyle())
                 .disabled(create.isEmpty)
                 .accessibilityIdentifier("createOffers")
         }
     }
 
+    /// Vorschlag, den „Angebot für … erstellen“ übernimmt; steht bis dahin mit dem Wort „Vorschlag“ da.
+    private var suggestedAmount: String? {
+        Video12Offer.suggestedPrice(of: item, showPrice: showPrice)
+            .map { Money.format($0, currency: item.analysis?.price.normalized.currency ?? "EUR", cents: $0 != $0.rounded()) }
+    }
+    private var priceBeforeOffer: Bool {
+        showPrice && item.stage < .listed && Selling.stackPrice(of: item) == nil && !Video12Offer.leavesPriceOut(item)
+    }
+
     private func createOffers(_ boersen: [Boerse.ID]) {
         guard !boersen.isEmpty else { return }
         Haptics.tick()
+        Video12Offer.takeSuggestedPrice(item, showPrice: showPrice)
         let count = Video12Offer.create(on: item, boersen: boersen, now: .now).count
         try? context.save()
         Announce.say(T("ww277.offer.created", count))
@@ -1376,6 +1428,11 @@ struct StackItemView: View {
         } label: { Label(T("repeat.button"), systemImage: "plus.square.on.square") }
         Button { core.wantsImmediateScan = true } label: { Label(T("stack.keepScanning"), systemImage: "camera") }
             .accessibilityIdentifier("keepScanning")
+        // Selten: außerhalb von Etikami eingestellt.
+        if item.stage < .listed {
+            Button { markOnline(item, context: context) } label: { Label(T("show.menu.online"), systemImage: "megaphone") }
+                .accessibilityIdentifier("alreadyOnline")
+        }
         Button(role: .destructive) { confirmDelete = true } label: { Label(T("plan.delete"), systemImage: "trash") }
     }
 
@@ -1396,14 +1453,17 @@ struct StackItemView: View {
             if item.stage < .listed { showcasePrice(analysis) } else { SellPlanView(item: item) }
         case .facts:
             DraftSubpage(title: T("show.row.facts")) {
-                if ItemShape.of(analysis) == .furniture { DimensionsCard(item: item) }
-                Card {
-                    FactsCheckSection(analysis: analysis, canCorrect: false, confirmed: $confirmed, onChange: {},
-                                      pickCondition: { grade in
-                                          item.analysisData = try? JSONEncoder().encode(FactPick.withCondition(analysis, grade: grade))
-                                          try? context.save()
-                                      })
+                if ItemShape.of(analysis) == .furniture {
+                    Text(T("show.dims.title")).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                    DimensionsCard(item: item)
+                    RowLine()
                 }
+                FactsCheckSection(analysis: analysis, canCorrect: false, confirmed: $confirmed, onChange: {},
+                                  pickCondition: { grade in
+                                      item.analysisData = try? JSONEncoder().encode(FactPick.withCondition(analysis, grade: grade))
+                                      try? context.save()
+                                  })
+                RowLine()
                 StackItemEditCard(item: item, analysis: analysis, platform: platform, confirmed: $confirmed, showPrice: showPrice)
             }
         case .shipping:
@@ -1425,7 +1485,7 @@ struct StackItemView: View {
             input: PricePageInput(photo: item.showcasePhoto, shape: ItemShape.of(analysis), currency: range.currency, low: range.low, high: range.high,
                                   value: own ?? suggestion ?? 0, kind: item.priceKind, suggestion: suggestion, lastSale: nil,
                                   soldSearch: Selling.soldSearchQuery(analysis, confirmed: item.confirmedFacts),
-                                  details: DraftText.priceDetails(analysis, date: item.createdAt, ownSales: 0),
+                                  details: analysis.isOwnEntry ? [] : DraftText.priceDetails(analysis, date: item.createdAt, ownSales: 0),
                                   keep: { DraftText.keep($0, platform: platform, selection: item.shippingSelection, currency: range.currency) }),
             onTake: { value, origin, kind in
                 setPrice(value, origin: origin)
@@ -1480,7 +1540,7 @@ struct StackItemView: View {
                                 .frame(maxWidth: .infinity, minHeight: 32)
                         }
                         .buttonStyle(.bordered)
-                        .tint(theme.accent)
+                        .tint(theme.link)
                     }
                     LargeTypeRow {  // WW-0154
                         // WW-0159: Währung bleibt bei größter Schrift am Feld.

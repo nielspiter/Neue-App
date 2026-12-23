@@ -9,6 +9,7 @@ struct MarketStateSection: View {
     /// Nach jedem Umschalten neu zeichnen (gespeicherte Wahl der Einrichtung).
     @AppStorage(BoerseSetup.chosenKey) private var chosenRaw = ""
     @AppStorage(BoerseSetup.doneKey) private var setupDone = false
+    @Environment(\.openMarket) private var openMarket
 
     var body: some View {
         let _ = chosenRaw
@@ -19,38 +20,77 @@ struct MarketStateSection: View {
         let chosenCount = rows.filter(\.chosen).count
         Section {
             ForEach(rows) { row in
-                Toggle(isOn: Binding(get: { row.chosen }, set: { on in
-                    MarketStates.setChosen(row.boerse, on)
-                    // Gespeicherte Werte neu lesen (die Ansicht hängt an `chosenKey`).
-                    chosenRaw = UserDefaults.standard.string(forKey: BoerseSetup.chosenKey) ?? ""
-                })) {
-                    ProfileToggleLabel(title: row.name, note: row.stateText, stamp: row.stamp)
-                }
-                // Die letzte gewählte Börse bleibt (mindestens eine, wie in der Einrichtung).
-                .disabled(row.chosen && chosenCount == 1)
-                .accessibilityHint(T("ww277.market.hint"))
-                .profileRow()
+                marketRow(row, last: row.chosen && chosenCount == 1)
+                    .profileRow()
                 if row.boerse == .ebay, row.chosen {
                     EbayConnectCard()
                 }
-                // Feste Angaben je Börse (Postleitzahl, Versand, VB), wie unter „Deine Börsen“ im neuen Ablauf.
-                if row.chosen {
-                    NavigationLink {
-                        BoersePrefsView(boerse: row.boerse)
-                    } label: {
-                        // Der Name steht schon in der Zeile darüber; nur VoiceOver hört ihn noch einmal.
-                        Text(T("ww277.market.prefs.short")).fixedSize(horizontal: false, vertical: true)
-                            .accessibilityLabel(T("ww277.market.prefs", row.name))
-                    }
-                    .profileRow()
-                }
             }
+            // D6 (23.12.2026): eine gemeinsame Zeile statt „Postleitzahl, Versand, VB“ unter jeder Börse.
+            NavigationLink {
+                BoerseSetupView(asksZip: true)
+            } label: {
+                Text(T("profile.market.shared")).fixedSize(horizontal: false, vertical: true)
+            }
+            .profileRow()
         } header: {
             Text(T("profile.boersen.section")).foregroundStyle(Color.quietText)
         } footer: {
             Text(T("ww277.market.note")).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Eine Zeile je Börse: Tipp auf den Namen öffnet ihre Angaben, rechts der Schalter „Hier verkaufe ich“. Der Zustand steht nur
+    /// dabei, wenn er etwas Besonderes sagt (Verbindung mit eBay); „Übergabe an die App“ erklärt die Fußzeile für alle.
+    private func marketRow(_ row: MarketStateRow, last: Bool) -> some View {
+        let special = row.state == .connected || row.state == .connectable
+        return HStack(spacing: 12) {
+            Button { if row.chosen { openMarket(row.boerse) } } label: {
+                HStack(spacing: 8) {
+                    if special {
+                        ProfileToggleLabel(title: row.name, note: row.stateText, stamp: row.stamp)
+                    } else {
+                        Text(row.name).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if row.chosen {
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                            .foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                            .accessibilityHidden(true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .foregroundStyle(SurfaceStyle.current.primaryText.color)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            // Eigener Stil: In einer Liste löst sonst ein Tipp irgendwo in der Zeile beide Bedienelemente aus.
+            .buttonStyle(.borderless)
+            .disabled(!row.chosen)
+            .accessibilityLabel(row.chosen ? T("ww277.market.prefs", row.name) : row.name)
+            .accessibilityHidden(!row.chosen)
+            Toggle(row.name, isOn: Binding(get: { row.chosen }, set: { on in
+                MarketStates.setChosen(row.boerse, on)
+                // Gespeicherte Werte neu lesen (die Ansicht hängt an `chosenKey`).
+                chosenRaw = UserDefaults.standard.string(forKey: BoerseSetup.chosenKey) ?? ""
+            }))
+            .labelsHidden()
+            // Die letzte gewählte Börse bleibt (mindestens eine, wie in der Einrichtung).
+            .disabled(last)
+            .accessibilityHint(T("ww277.market.hint"))
+        }
+    }
+}
+
+private struct OpenMarketKey: EnvironmentKey {
+    static let defaultValue: (Boerse.ID) -> Void = { _ in }
+}
+
+extension EnvironmentValues {
+    /// Öffnet im Profil die festen Angaben einer Börse.
+    var openMarket: (Boerse.ID) -> Void {
+        get { self[OpenMarketKey.self] }
+        set { self[OpenMarketKey.self] = newValue }
     }
 }
 

@@ -39,7 +39,8 @@ final class MarketWindowRealDataTests: XCTestCase {
         window.isHidden = false
         windows.append(window)
         let address = try XCTUnwrap(base.flatMap(URL.init(string:)) ?? MarketWindow.startURL(id))
-        view.loadHTMLString("<meta name=viewport content='width=device-width'><body>" + html, baseURL: address)
+        // Derselbe Ladeweg wie im Fenster, damit auch „Nochmal laden“ und ein Absturz der Seite geprüft sind.
+        holder.open(html: "<meta name=viewport content='width=device-width'><body>" + html, base: address)
         return holder
     }
 
@@ -194,7 +195,141 @@ final class MarketWindowRealDataTests: XCTestCase {
         <script>h.attachShadow({mode:'open'}).innerHTML = '<label>Titel<input></label><label>Preis<input></label>'</script>
         """, item: item)
         let filled = try await wait(20) { holder.done == ["title", "description", "price"] }
-        XCTAssertTrue(filled, "\(holder.done)")
+        XCTAssertTrue(filled, "\(holder.done) \(holder.status ?? "-") \(holder.log)")
+    }
+
+    // MARK: F4, F5 (Runde 4): wiederholt anstoßen, Fehler zeigen, nochmal laden
+
+    private let form = """
+    <label>Titel<input id=t></label><label>Beschreibung<textarea id=b></textarea></label><label>Preis<input id=p></label>
+    """
+    private let formFields: Set<String> = ["title", "description", "price"]
+
+    func testLostAnswersAreTriedAgain() async throws {
+        let holder = try holder(.tutti, html: form, item: item())
+        holder.lostAnswers = 2
+        let filled = try await wait(20) { holder.done == self.formFields }
+        XCTAssertTrue(filled, "\(holder.done) \(holder.log)")
+        XCTAssertFalse(holder.fillFailed)
+    }
+
+    func testFillingThatNeverWorksIsSaidAndTheButtonHelps() async throws {
+        let holder = try holder(.tutti, html: form, item: item())
+        holder.lostAnswers = 1000
+        let said = try await wait(40) { holder.fillFailed }
+        XCTAssertTrue(said, "\(holder.log)")
+        XCTAssertEqual(holder.status, T("ww.window.trouble"))
+        holder.lostAnswers = 0
+        await holder.fillAgain()
+        let filled = try await wait(15) { holder.done == self.formFields }
+        XCTAssertTrue(filled, "\(holder.done) \(holder.log)")
+        XCTAssertFalse(holder.fillFailed)
+    }
+
+    /// Beendet iOS das Programm der Seite, wäre das Fenster weiß: zweimal von selbst neu, danach eine Meldung.
+    func testCrashedPageIsLoadedAndFilledAgain() async throws {
+        let holder = try holder(.tutti, html: form, item: item())
+        let view = try XCTUnwrap(holder.webView)
+        let first = try await wait(20) { holder.done == self.formFields }
+        XCTAssertTrue(first, "\(holder.log)")
+        holder.webViewWebContentProcessDidTerminate(view)
+        XCTAssertTrue(holder.done.isEmpty, "die Seite ist weg, also auch die Meldung")
+        XCTAssertNil(holder.problem)
+        let again = try await wait(20) { holder.done == self.formFields }
+        XCTAssertTrue(again, "\(holder.done) \(holder.log)")
+        for _ in 0..<MarketWindow.maxCrashReloads { holder.webViewWebContentProcessDidTerminate(view) }
+        XCTAssertEqual(holder.problem, .failed)
+        holder.loadAgain()
+        XCTAssertNil(holder.problem)
+        let third = try await wait(20) { holder.done == self.formFields }
+        XCTAssertTrue(third, "\(holder.done) \(holder.log)")
+    }
+
+    func testPageThatNeverRestsIsStillFilled() async throws {
+        let holder = try holder(.tutti, html: form + """
+        <div id=x></div><script>var n = 0; setInterval(function(){ x.innerHTML = '<input name=n' + (n++) + '>' }, 300)</script>
+        """, item: item())
+        let filled = try await wait(20) { holder.done == self.formFields }
+        XCTAssertTrue(filled, "\(holder.done) \(holder.log)")
+    }
+
+    func testStepInsideThePageIsFilled() async throws {
+        let holder = try holder(.tutti, html: """
+        <p id=k>Kategorie</p><script>setTimeout(function(){ location.hash = 'formular';
+        document.body.innerHTML = '<label>Titel<input id=t></label>' }, 3000)</script>
+        """, item: item())
+        let filled = try await wait(20) { holder.done == ["title"] }
+        XCTAssertTrue(filled, "\(holder.done) \(holder.log)")
+    }
+
+    func testOwnTextIsNeverOverwritten() async throws {
+        let holder = try holder(.tutti, html: "<label>Titel<input id=t value='Mein Titel'></label><label>Preis<input id=p></label>", item: item())
+        let filled = try await wait(20) { holder.done == ["price"] }
+        XCTAssertTrue(filled, "\(holder.done) \(holder.log)")
+        await holder.fillAgain()
+        let title = try await value("document.getElementById('t').value", holder)
+        XCTAssertEqual(title, "Mein Titel")
+    }
+
+    func testOfflineShowsAMessageAndLoadsAgain() async throws {
+        let holder = try holder(.tutti, html: "<p id=x>x</p>", item: item())
+        let view = try XCTUnwrap(holder.webView)
+        let there = "document.getElementById('x') !== null"
+        let loaded = try await wait(10) { try await self.value(there, holder) == "true" }
+        XCTAssertTrue(loaded)
+        holder.webView(view, didFailProvisionalNavigation: nil, withError: URLError(.cancelled))
+        XCTAssertNil(holder.problem, "abgebrochen ist kein Fehler")
+        holder.webView(view, didFailProvisionalNavigation: nil, withError: URLError(.notConnectedToInternet))
+        XCTAssertEqual(holder.problem, .offline)
+        XCTAssertFalse(holder.loading)
+        holder.loadAgain()
+        XCTAssertNil(holder.problem)
+        let back = try await wait(10) { !holder.loading }
+        XCTAssertTrue(back, "\(holder.log)")
+    }
+
+    /// Steht das Formular schon da, verdeckt ein Ladefehler es nicht.
+    func testLoadErrorKeepsAFilledForm() async throws {
+        let holder = try holder(.tutti, html: form, item: item())
+        let view = try XCTUnwrap(holder.webView)
+        let filled = try await wait(20) { holder.done == self.formFields }
+        XCTAssertTrue(filled, "\(holder.log)")
+        holder.webView(view, didFailProvisionalNavigation: nil, withError: URLError(.notConnectedToInternet))
+        XCTAssertNil(holder.problem)
+        XCTAssertEqual(holder.status, T("ww.window.offline.body", Boerse.find(.tutti).name))
+    }
+
+    func testProblemKinds() {
+        typealias Problem = MarketWindow.Problem
+        XCTAssertEqual(Problem.of(URLError(.notConnectedToInternet)), .offline)
+        XCTAssertEqual(Problem.of(URLError(.networkConnectionLost)), .offline)
+        XCTAssertEqual(Problem.of(URLError(.timedOut)), .failed)
+        XCTAssertEqual(Problem.of(URLError(.cannotFindHost)), .failed)
+        XCTAssertNil(Problem.of(URLError(.cancelled)))
+        XCTAssertNil(Problem.of(NSError(domain: "WebKitErrorDomain", code: 102)))
+    }
+
+    func testFewerPhotosThanTheItemHasAreCounted() {
+        let payload = MarketWindow.payload(steps: [], photos: Array(repeating: photo, count: 9), title: "Pullover")
+        XCTAssertEqual(payload.photos.count, MarketWindow.maxPhotos)
+        let text = MarketWindow.resultText("photos", boerse: Boerse.find(.vinted), payload: payload, photos: MarketWindow.Stand("photos,#6").photos)
+        XCTAssertTrue(text.contains(T("ww.window.photosPart", 6, 9)), text)
+        XCTAssertFalse(MarketWindow.resultText("photos", boerse: Boerse.find(.vinted), payload: payload, photos: 9).contains("("))
+    }
+
+    // MARK: F8: Webdaten
+
+    func testDeletingRemovesTheSignIn() async throws {
+        let store = WKWebsiteDataStore.nonPersistent()
+        let cookie = try XCTUnwrap(HTTPCookie(properties: [.domain: "www.vinted.de", .path: "/", .name: "sitzung", .value: "1"]))
+        await store.httpCookieStore.setCookie(cookie)
+        let before = await store.httpCookieStore.allCookies()
+        XCTAssertEqual(before.count, 1)
+        let gone = expectation(description: "gelöscht")
+        MarketWebData.clear(store) { gone.fulfill() }
+        await fulfillment(of: [gone], timeout: 10)
+        let after = await store.httpCookieStore.allCookies()
+        XCTAssertTrue(after.isEmpty)
     }
 
     func testForeignPageGetsNothing() async throws {
