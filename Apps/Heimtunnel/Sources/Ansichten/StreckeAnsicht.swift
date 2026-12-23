@@ -3,7 +3,7 @@ import SwiftUI
 /// Markenzeichen „Der Tunnel“: eine große Röhre von Rand zu Rand, in der linken Öffnung das iPhone, in der rechten das Haus.
 /// Offen: gestrichelt, oben am WLAN gerissen, Punkte entweichen. Im Aufbau: Die Wand wächst in Grafit, der Riss bleibt. Verbunden: grün
 /// und geschlossen. Gescheitert: abgebrochene Röhre, rotes Kreuz, gestricheltes Haus. Jeder Zustand ist auch ohne Farbe und Bewegung erkennbar.
-/// Regel: Grün gibt es nur, wenn der Tunnel wirklich steht (`TunnelArt.von`), auch nicht während des Aufbaus.
+/// Regel: Grün gibt es nur, wenn der Tunnel wirklich steht (`RoehrenArt.von`), auch nicht während des Aufbaus.
 struct StreckeAnsicht: View {
     let zustand: TunnelZustand
     let befund: WLANBefund?
@@ -16,14 +16,14 @@ struct StreckeAnsicht: View {
     @Environment(\.accessibilityReduceMotion) private var wenigBewegung
     @Environment(\.dynamicTypeSize) private var schriftGroesse
 
-    private var art: TunnelArt { TunnelArt.von(zustand, fehler: fehler) }
+    private var art: RoehrenArt { RoehrenArt.von(zustand, fehler: fehler) }
 
     private var wlanOffen: Bool {
         guard let b = befund else { return false }
         return b.sicherheit == .offen || b.sicherheit == .wep
     }
 
-    /// Wie weit die Röhre gebaut ist (0 = gar nicht, 1 = bis nach Hause). Sagt nichts über Schutz: Der hängt nur an `TunnelArt.steht`.
+    /// Wie weit die Röhre gebaut ist (0 = gar nicht, 1 = bis nach Hause). Sagt nichts über Schutz: Der hängt nur an `RoehrenArt.steht`.
     static func fuellung(_ z: TunnelZustand) -> CGFloat {
         switch z {
         case .verbunden: return 1
@@ -76,11 +76,11 @@ struct StreckeAnsicht: View {
 }
 
 /// Was die Röhre zeigt.
-enum TunnelArt: Equatable, CaseIterable {
+enum RoehrenArt: Equatable, CaseIterable {
     case offen, baut, steht, fehler
 
     /// Geschlossen und grün nur bei `.verbunden`: weder im Aufbau noch beim Trennen oder nach einem Fehler.
-    static func von(_ z: TunnelZustand, fehler: Bool) -> TunnelArt {
+    static func von(_ z: TunnelZustand, fehler: Bool) -> RoehrenArt {
         switch z {
         case .verbunden: return .steht
         case .verbindet: return .baut
@@ -94,7 +94,7 @@ enum TunnelArt: Equatable, CaseIterable {
 
 /// Zeichnung der Röhre. `zu` läuft beim Verbinden von 0 nach 1: Das Grün wächst vom iPhone zum Haus, zuletzt klappt der Riss zu.
 private struct TunnelBild: View, Animatable {
-    let art: TunnelArt
+    let art: RoehrenArt
     var zu: CGFloat
     /// 0…1, läuft im Kreis: Weg der Punkte und Wachsen der Wand im Aufbau.
     let phase: Double

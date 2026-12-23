@@ -318,10 +318,10 @@ final class Lauf3Tests: XCTestCase {
         XCTAssertEqual(StartAnsicht.pruefText(befund(.offen), verbunden: false, nurHeimnetz: false), T("start.check.problem.one"))
         for z in [TunnelZustand.nichtEingerichtet, .aus, .verbindet, .verbunden, .trennt] {
             for fehler in [false, true] {
-                XCTAssertEqual(TunnelArt.von(z, fehler: fehler).istGruen, z == .verbunden, "\(z) \(fehler)")
+                XCTAssertEqual(RoehrenArt.von(z, fehler: fehler).istGruen, z == .verbunden, "\(z) \(fehler)")
             }
         }
-        XCTAssertEqual(TunnelArt.allCases.filter(\.istGruen), [.steht])
+        XCTAssertEqual(RoehrenArt.allCases.filter(\.istGruen), [.steht])
     }
 
     /// D2: Nach einem Fehlversuch sind Bild, Titel und Satz andere als beim Start; läuft ein neuer Versuch, ist der alte Fehler weg.
@@ -331,8 +331,8 @@ final class Lauf3Tests: XCTestCase {
         for z in [TunnelZustand.verbindet, .verbunden, .trennt] {
             XCTAssertFalse(StartAnsicht.istGescheitert(z, fehlerKey: "error.auth", hatZuhause: true))
         }
-        XCTAssertEqual(TunnelArt.von(.aus, fehler: true), .fehler)
-        XCTAssertNotEqual(TunnelArt.von(.aus, fehler: true), TunnelArt.von(.aus, fehler: false))
+        XCTAssertEqual(RoehrenArt.von(.aus, fehler: true), .fehler)
+        XCTAssertNotEqual(RoehrenArt.von(.aus, fehler: true), RoehrenArt.von(.aus, fehler: false))
         for key in ["error.server.noanswer", "error.auth", "error.net.none"] {
             let texte = StartAnsicht.fehlerTexte(key)
             XCTAssertNotEqual(T(texte.titel), T("start.title.open"))
