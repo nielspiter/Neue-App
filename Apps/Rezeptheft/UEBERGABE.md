@@ -63,6 +63,12 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 - Prüflauf 49387592778 (Stand 5419cd05) läuft – bei Rot Logs lesen, beheben.
 - Bekannte Kleinigkeit: „Rezept einlesen“ im Plus-Blatt liest die Zwischenablage direkt → iOS fragt „Einfügen erlauben?“ (bewusst; PasteButton nur auf „Anderen Link eintippen“).
 
+## Stand 23.12. (Konto 1, Besitzer)
+- Antworten des Inhabers vom 20.12. übernommen: App-Eintrag „Später“ → TestFlight ruht, **nicht erneut fragen**; Astra-Guthaben „aufgeladen“.
+- Astra-Aufträge `frage-design-rezepte-5` und `frage-logo-rezepte-1` stehen offen in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1)
+  und laufen im nächsten Gegenlese-Lauf mit. Ergebnis gegen die eingebaute Wahl (Safranfaden, „C mit Reiter“) halten; nur bei
+  klarem Befund nachbessern. Meldet OpenAI wieder `insufficient_quota`: abbrechen, nicht erneut anstoßen.
+
 ## Stand 17.12. (Konto 1, Besitzer)
 - Design v3 „Safranfaden“ endgültig (Inhaber 17.12.: Astra-Ausfall ignorieren); Entwurfs-Ansicht `fragen/rezepte-entwuerfe-v2.json`.
 - App-Symbol gewählt: „C mit Reiter“ (Blindprüfung Claude, `marke/symbol-wahl.md`), eingebaut.
