@@ -1,12 +1,6 @@
 #!/bin/bash
-# Gibt die Kennung eines verfügbaren iPhone-Simulators aus.
-xcrun simctl list devices available -j | python3 -c '
-import json, sys
-devices = json.load(sys.stdin)["devices"]
-runtimes = sorted((k for k in devices if "iOS" in k), reverse=True)
-for runtime in runtimes:
-    for d in devices[runtime]:
-        if d["name"].startswith("iPhone"):
-            print(d["udid"]); sys.exit(0)
-sys.exit("Kein iPhone-Simulator gefunden")
-'
+# Nur im Prüfzweig: kleinstes unterstütztes iPhone.
+RT=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; print([r["identifier"] for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and "iOS" in r["identifier"]][-1])')
+ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next((d["udid"] for v in json.load(sys.stdin)["devices"].values() for d in v if d["name"]=="Klein"),""))')
+[ -n "$ID" ] || ID=$(xcrun simctl create Klein com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation "$RT")
+echo "$ID"
