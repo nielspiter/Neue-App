@@ -155,12 +155,14 @@ privat-store-4-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shot
 privat-store-5-erfolgsmoment-uebergabe -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotOwnPrice 30 -taskShot a-shared
 privat-store-6-stapel-arbeitsliste -shotStage 2 -seedDemo YES -newSurface YES -startTab home
 # WW-0051: Dunkelmodus der neuen Oberfläche (privat, wie w01 bis w17): Ergebnis, Stapel, Vorschau, Einnahmen, Profil.
-privat-w51a-dunkel-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -AppleInterfaceStyle Dark
-privat-w51b-dunkel-ergebnis-preis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price -shotOwnPrice 30 -AppleInterfaceStyle Dark
-privat-w51c-dunkel-stapel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -AppleInterfaceStyle Dark
-privat-w51d-dunkel-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -wiederwert.boerse.done YES -AppleInterfaceStyle Dark
-privat-w51e-dunkel-einnahmen -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings -AppleInterfaceStyle Dark
-privat-w51f-dunkel-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -AppleInterfaceStyle Dark
+dark
+privat-w51a-dunkel-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
+privat-w51b-dunkel-ergebnis-preis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price -shotOwnPrice 30
+privat-w51c-dunkel-stapel -shotStage 2 -seedDemo YES -newSurface YES -startTab home
+privat-w51d-dunkel-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -wiederwert.boerse.done YES
+privat-w51e-dunkel-einnahmen -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings
+privat-w51f-dunkel-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
+light
 # WW-0063: Verkauf eintragen mit „Verkauft auf / Noch online auf“ (privat, wie w01 bis w17): normale Schrift und AX3. Die Karte „Noch online? Dort löschen“ braucht einen Bestand mit weiteren Plattformen; dafür gibt es keinen Schalter, nichts gebaut.
 privat-w63a-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet
 privat-w63b-ax3-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
@@ -174,14 +176,18 @@ privat-beleg-3b-ergebnis-ende -shotStage 2 -seedDemo YES -newSurface YES -shotSc
 privat-beleg-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotCorrect YES
 privat-beleg-5-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -shotScrollTo subscription
 privat-beleg-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -showPaywall YES
-privat-beleg-7-dunkel-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -AppleInterfaceStyle Dark
+dark
+privat-beleg-7-dunkel-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
+light
 privat-beleg-8-groesste-schrift-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Nachprüfung 22.12.2026: Inserate je Börse, „Veröffentlichen“ und das Fenster der Börse (nachgebautes Formular).
 privat-w70a-inserate -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers list
 privat-w70b-inserate-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers list -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-w71a-veroeffentlichen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish
 privat-w71b-veroeffentlichen-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-privat-w71c-veroeffentlichen-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish -AppleInterfaceStyle Dark
+dark
+privat-w71c-veroeffentlichen-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish
+light
 privat-w72a-fenster -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers window
 privat-w72b-fenster-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers window -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-w71d-veroeffentlichen-englisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish -AppleLanguages (en) -AppleLocale en_US
