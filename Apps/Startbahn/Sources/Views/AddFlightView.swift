@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Flug eintragen (Design-Abnahme D3): Bordkarte scannen als Karte, sonst Nummer und Tag; „Weiter“ fest am unteren Rand.
+/// Flug eintragen: eine Bordkarte mit Abriss. Oben scannen, unten Nummer und Tag. Je Zustand genau ein voller Knopf:
+/// zuerst „Bordkarte scannen“, mit einer gültigen Nummer „Weiter“.
 /// Die App hat keine Flugdaten-Quelle. Strecke und Zeiten trägt der Nutzer selbst ein, nichts wird erfunden.
 struct AddFlightView: View {
     @Environment(CoreServices.self) private var core
@@ -24,46 +25,46 @@ struct AddFlightView: View {
     @State private var waiting: FlightDraft?
     @FocusState private var focused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.jetzt) private var clock
 
-    private var days: [Date] {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: .now)
-        // Gestern (gelandeter Flug fürs Logbuch/Rechte) bis 6 Tage voraus (Astra-Runde 2, Punkt 7: größere Datumswahl).
-        return (-1..<7).compactMap { cal.date(byAdding: .day, value: $0, to: today) }
+    /// Die nächsten vier Tage stehen da, alles andere (auch gestern) über „Datum“.
+    static func days(from now: Date, calendar: Calendar = .current) -> [Date] {
+        let today = calendar.startOfDay(for: now)
+        return (0..<4).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
     }
 
+    private var days: [Date] { Self.days(from: clock) }
     private var ready: Bool { !FlightNumber.normalize(number).isEmpty }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    PageTitle(text: T("add.title"))
-                    AddPass { scanPart } bottom: { handPart }
-                    if showDatePicker {
-                        DatePicker(T("add.day"), selection: $day, displayedComponents: .date)
-                            .datePickerStyle(.graphical)
-                            .tint(Palette.accent)
-                            .onChange(of: day) { _, _ in showDatePicker = false }
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        PageTitle(text: T("add.title"))
+                        AddPass { scanPart } bottom: { handPart }.padding(.top, 10)
+                        if showDatePicker {
+                            DatePicker(T("add.day"), selection: $day, displayedComponents: .date)
+                                .datePickerStyle(.graphical)
+                                .tint(Palette.accent)
+                                .onChange(of: day) { _, _ in showDatePicker = false }
+                        }
                     }
+                    .padding(.horizontal, 18).padding(.bottom, 24)
                 }
-                .padding(.horizontal, 18).padding(.bottom, 24)
+                .scrollDismissesKeyboard(.interactively)
+                // Bei offener Tastatur rückt die Karte hoch, bis „Weiter“ ganz über ihr steht.
+                .onChange(of: focused && ready) { _, both in if both { reveal(scroll) } }
             }
-            .scrollDismissesKeyboard(.interactively)
             .background(Palette.paper)
-            .safeAreaInset(edge: .bottom) {
-                // Erst mit einer Flugnummer erscheint der Knopf, dann direkt über der Tastatur.
-                if ready {
-                    Button(T("add.next"), action: enter)
-                        .buttonStyle(BlockButtonStyle())
-                        .accessibilityIdentifier("addNext")
-                        .padding(.horizontal, 18).padding(.vertical, 10)
-                        .background(Palette.paper)
-                }
-            }
             .toolbar(.hidden, for: .navigationBar)
             .onAppear {
                 if nav.scan { nav.scan = false; showScanner = true }
+                shotStart()
+            }
+            // Nach Mitternacht heißt „Heute“ ein anderer Tag: Wer nichts anderes gewählt hat, bleibt bei heute.
+            .onChange(of: Calendar.current.startOfDay(for: clock)) { old, new in
+                if Calendar.current.isDate(day, inSameDayAs: old) { day = new }
             }
             .sheet(item: $current, onDismiss: next) { draft in
                 ManualFlightView(draft: draft, step: total > 1 ? (total - queue.count, total) : nil, onSave: save)
@@ -85,106 +86,148 @@ struct AddFlightView: View {
         }
     }
 
-    /// Oberer Teil der Bordkarte: der schnellste Weg. Eigener Strichcode statt Symbol.
+    private func reveal(_ scroll: ScrollViewProxy) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            withAnimation(.easeOut(duration: 0.25)) { scroll.scrollTo("weiter", anchor: .bottom) }
+        }
+    }
+
+    /// Nur für Bildschirmfotos: Nummer eingetippt und morgen gewählt, oder gleich das Blatt „Strecke und Zeiten“.
+    private func shotStart() {
+        let defaults = UserDefaults.standard
+        guard ShotTime.isShot, days.count > 1 else { return }
+        if let shot = defaults.string(forKey: "shotNumber") { number = FlightNumber.display(FlightNumber.normalize(shot)); day = days[1] }
+        if defaults.bool(forKey: "shotManual"), current == nil {
+            var draft = FlightDraft(number: "OS 111", day: days[1])
+            draft.from = "VIE"; draft.to = "FRA"; draft.depText = "06:50"; draft.arrText = "08:15"
+            draft.leaveText = "04:20"; draft.boardingText = "06:10"; draft.seat = "14A"; draft.gate = "F 27"
+            current = draft
+        }
+    }
+
+    /// Oberer Teil der Bordkarte: der schnellste Weg. Die Zeichnung ist kein Code und nicht antippbar.
     private var scanPart: some View {
         VStack(spacing: 0) {
-            BarcodeArt().frame(height: typeSize.isAccessibilitySize ? 64 : 108).padding(.horizontal, 10)
-            Button(T("scan.button")) { showScanner = true }
-                .buttonStyle(BlockButtonStyle())
+            if !typeSize.isAccessibilitySize { CodeArt() }
+            Button(T("scan.button")) { focused = false; showScanner = true }
+                .buttonStyle(BlockButtonStyle(outlined: ready))
                 .accessibilityIdentifier("scanPass")
-                .padding(.top, 20)
-            Text(T("scan.what")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                .padding(.top, typeSize.isAccessibilitySize ? 0 : ready ? 12 : 20)
+            if !ready {
+                Text(T("scan.what")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            }
         }
-        .padding(.horizontal, 18).padding(.top, 24).padding(.bottom, 22)
+        .padding(.horizontal, 16).padding(.top, 24).padding(.bottom, ready ? 12 : 24)
     }
 
     /// Unter der Lochlinie: Nummer und Tag von Hand.
     private var handPart: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("add.orNumber")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                TextField(T("add.number"), text: $number, prompt: Text(T("add.number.hint")).foregroundStyle(Palette.muted))
-                    .font(Typo.light(40, .largeTitle))
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
-                    .focused($focused)
-                    .submitLabel(.continue)
-                    .onSubmit(enter)
-                    .padding(.vertical, 6)
-                    .overlay(alignment: .bottom) { Rectangle().fill(focused ? Palette.accent : Palette.hair).frame(height: focused ? 1.5 : 1) }
-                    .accessibilityIdentifier("flightNumber")
+            Text(T(ready ? "add.number" : "add.orNumber")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+            TextField(T("add.number"), text: $number, prompt: Text(T("add.number.hint")).foregroundStyle(Palette.ghost))
+                .font(Typo.light(40, .largeTitle)).foregroundStyle(Palette.ink)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled()
+                .focused($focused)
+                .submitLabel(.continue)
+                .onSubmit(enter)
+                .frame(minHeight: 48)
+                .padding(.bottom, 6)
+                .overlay(alignment: .bottom) { Rectangle().fill(focused || ready ? Palette.accent : Palette.hair).frame(height: focused || ready ? 1.5 : 1) }
+                .accessibilityIdentifier("flightNumber")
+            Text(Self.months(days)).font(Typo.label).foregroundStyle(Palette.muted).padding(.top, 16)
+            dayRow.padding(.top, 4)
+            if ready {
+                Button(T("add.next"), action: enter)
+                    .buttonStyle(BlockButtonStyle())
+                    .accessibilityIdentifier("addNext")
+                    .padding(.top, 20).padding(.bottom, 12)
+                    .id("weiter")
+            } else {
+                Text(T("add.handNote")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
             }
-            .padding(.horizontal, 18)
-            dayRow.padding(.top, 8)
-            Text(T("add.handNote")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true).padding(.top, 8).padding(.horizontal, 18)
         }
-        .padding(.top, 18).padding(.bottom, 18)
+        .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, ready ? 8 : 20)
     }
 
-    private var dayRow: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 4) {
-                    ForEach(days, id: \.self) { d in
-                        dayCard(top: label(d), date: d.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)),
-                                on: Calendar.current.isDate(d, inSameDayAs: day)) { day = d; showDatePicker = false }
-                            .id(d)
-                    }
-                    dayCard(top: T("add.otherDay"), date: isOtherDay ? day.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)) : nil,
-                            on: isOtherDay) { withAnimation(.snappy) { showDatePicker.toggle() } }
-                }
-                .padding(.vertical, 6)
-            }
-            // Vier Tage füllen genau die Breite der Bordkarte.
-            .contentMargins(.horizontal, 10, for: .scrollContent)
-            .onAppear {
-                if let today = days.first(where: { Calendar.current.isDateInToday($0) }) { proxy.scrollTo(today, anchor: .leading) }
+    /// „Dezember 2026“, bei Monatswechsel „Dezember / Januar“.
+    static func months(_ days: [Date]) -> String {
+        guard let first = days.first, let last = days.last else { return "" }
+        if Calendar.current.isDate(first, equalTo: last, toGranularity: .month) {
+            return first.formatted(.dateTime.month(.wide).year().locale(AppLang.locale))
+        }
+        let style = Date.FormatStyle.dateTime.month(.wide).locale(AppLang.locale)
+        return first.formatted(style) + " / " + last.formatted(style)
+    }
+
+    /// Vier Tage und „Datum“, ohne Abstand; das erste Feld beginnt an der Textkante.
+    @ViewBuilder private var dayRow: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) { dayCards(width: nil) }
+        } else {
+            HStack(spacing: 0) { dayCards(width: min(64, (UIScreen.main.bounds.width - 36 - 32) / 5)) }
+        }
+    }
+
+    @ViewBuilder private func dayCards(width: CGFloat?) -> some View {
+        ForEach(days, id: \.self) { d in
+            dayCard(top: label(d), date: Self.dayNumber(d), on: Calendar.current.isDate(d, inSameDayAs: day), width: width) {
+                day = d
+                showDatePicker = false
             }
         }
+        dayCard(top: T("add.date"), date: isOtherDay ? day.formatted(.dateTime.day().month(.defaultDigits).locale(AppLang.locale)) : nil,
+                on: isOtherDay, width: width) { withAnimation(.snappy) { showDatePicker.toggle() } }
     }
 
     private var isOtherDay: Bool { !days.contains { Calendar.current.isDate($0, inSameDayAs: day) } }
 
+    static func dayNumber(_ d: Date) -> String { d.formatted(.dateTime.day().locale(AppLang.locale)) }
+
     private func label(_ d: Date) -> String {
-        let cal = Calendar.current
-        if cal.isDateInToday(d) { return T("day.today") }
-        if cal.isDateInTomorrow(d) { return T("day.tomorrow") }
-        if cal.isDateInYesterday(d) { return T("day.yesterday") }
-        return d.formatted(.dateTime.weekday(.abbreviated).locale(AppLang.locale))
+        switch days.firstIndex(of: d) {
+        case 0: return T("day.today.short")
+        case 1: return T("day.tomorrow")
+        default: return d.formatted(.dateTime.weekday(.abbreviated).locale(AppLang.locale))
+        }
     }
 
-    /// Tageskarte: oben „Heute“/„Morgen“/Wochentag, darunter groß das Datum; Daumen-gerechte 64 × 68 pt.
-    private func dayCard(top: String, date: String?, on: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 4) {
-                Text(top)
-                    .font(Typo.text(13, .regular, .caption))
-                    .foregroundStyle(on ? Palette.accent : Palette.muted)
-                    .lineLimit(1)
-                if let date {
-                    Text(date)
-                        .font(Typo.text(16, .semibold, .headline))
-                        .foregroundStyle(on ? Palette.accent : Palette.ink)
-                        .lineLimit(1)
+    /// Ein Tag: Wort 13, darunter die Zahl. 64 × 60, innen je 8.
+    private func dayCard(top: String, date: String?, on: Bool, width: CGFloat?, action: @escaping () -> Void) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return Button(action: action) {
+            Group {
+                if width == nil {
+                    HStack(spacing: 12) { dayWord(top, on); dayValue(date, on) }.padding(.horizontal, 12).frame(minHeight: 52, alignment: .leading)
                 } else {
-                    Image(systemName: "calendar")
-                        .font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(on ? Palette.accent : Palette.ink)
+                    VStack(spacing: 1) { dayWord(top, on); dayValue(date, on) }.padding(.horizontal, 8).frame(width: width, height: 60)
                 }
             }
-            .padding(.horizontal, 6)
-            .frame(minWidth: max(64, (UIScreen.main.bounds.width - 36 - 20 - 12) / 4), minHeight: 68)
-            // Leicht: gewählt = getönte Fläche + feine Akzentlinie, sonst nur Haarlinie (Blindprüfung 15.12.).
-            .background(on ? Palette.tint : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Palette.accent : Color.clear, lineWidth: 1.5))
+            .background(on ? Palette.tint : Color.clear, in: shape)
+            .overlay(shape.strokeBorder(on ? Palette.accent : Color.clear, lineWidth: 1.5))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func dayWord(_ text: String, _ on: Bool) -> some View {
+        Text(text).font(Typo.text(13, .regular, .caption)).foregroundStyle(on ? Palette.accent : Palette.muted)
+            .lineLimit(1).minimumScaleFactor(0.75)
+    }
+
+    @ViewBuilder private func dayValue(_ date: String?, _ on: Bool) -> some View {
+        if let date {
+            Text(date).font(Typo.text(17, .semibold, .headline)).foregroundStyle(on ? Palette.accent : Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.75)
+        } else {
+            Image(systemName: "calendar").font(.system(size: 18)).foregroundStyle(Palette.ink).frame(height: 22)
+        }
     }
 
     private func enter() {
@@ -230,86 +273,151 @@ struct AddFlightView: View {
     }
 }
 
-/// Strecke und Zeiten von Hand eintragen oder ändern. Uhrzeiten wie auf der Buchung, also jeweils in Ortszeit.
+/// Strecke und Zeiten von Hand eintragen oder ändern, dazu freiwillig der Reisetag. Uhrzeiten wie auf der Buchung, also in Ortszeit.
 struct ManualFlightView: View {
     @State var draft: FlightDraft
     /// (Nummer, Gesamtzahl) bei mehreren Strecken.
     let step: (Int, Int)?
+    /// Bestehender Flug oder Bordkarte: Nummer und Tag lassen sich hier noch ändern.
+    var showsNumber = false
     let onSave: (FlightDraft) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var title: String {
+        let number = FlightNumber.normalize(draft.number)
+        return number.isEmpty ? T("add.manual") : FlightNumber.display(number)
+    }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    ClearField(T("add.number.hint"), text: $draft.number).textInputAutocapitalization(.characters).autocorrectionDisabled()
-                    airportRow(T("manual.from"), code: $draft.from)
-                    airportRow(T("manual.to"), code: $draft.to)
-                    DatePicker(T("add.day"), selection: $draft.day, displayedComponents: .date)
-                } header: {
-                    if let step { Text(T("manual.step", step.0, step.1)) }
-                } footer: {
-                    if draft.fromPass { Text(T("manual.fromPass")) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let step { Text(T("manual.step", step.0, step.1)).font(Typo.label).foregroundStyle(Palette.muted) }
+                    PageTitle(text: title, tight: true)
+                    Text(draft.day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)))
+                        .font(Typo.text(15)).foregroundStyle(Palette.muted)
+                    if draft.fromPass { note(T("manual.fromPass")) }
+                    route.padding(.top, 20)
+                    travelDay.padding(.top, 28)
                 }
-                Section {
-                    timeRow(T("detail.departure"), text: $draft.depText, place: draft.from, id: "depTime")
-                    timeRow(T("detail.arrival"), text: $draft.arrText, place: draft.to, id: "arrTime")
-                    if let t = draft.times() {
-                        LabeledContent(T("detail.duration"), value: Int(t.arrival.timeIntervalSince(t.departure) / 60).hoursMinutes)
-                    }
-                } footer: {
-                    Text(T("manual.footer"))
-                }
-                Section {
-                    ClearField(T("detail.seat"), text: $draft.seat).textInputAutocapitalization(.characters)
-                    ClearField(T("detail.booking"), text: $draft.bookingCode).textInputAutocapitalization(.characters)
-                }
+                .padding(.horizontal, 18).padding(.bottom, 24)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
-            .navigationTitle(T("add.manual"))
+            .scrollDismissesKeyboard(.interactively)
+            .background(Palette.paper)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Button(T("action.save")) {
+                    onSave(draft)
+                    dismiss()
+                }
+                .buttonStyle(BlockButtonStyle())
+                .disabled(!draft.isValid)
+                .accessibilityIdentifier("saveFlight")
+                .padding(.horizontal, 18).padding(.vertical, 12)
+                .background(Palette.paper.ignoresSafeArea(edges: .bottom))
+                .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
+            }
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("action.save")) {
-                        onSave(draft)
-                        dismiss()
-                    }
-                    .disabled(!draft.isValid)
-                    .accessibilityIdentifier("saveFlight")
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } } }
+        }
+        .tint(Palette.accent)
+    }
+
+    private var route: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if showsNumber || draft.fromPass {
+                row(T("add.number")) { textField(T("add.number"), text: $draft.number, hint: T("add.number.hint"), id: "manualNumber") }
+                row(T("add.day")) { DatePicker(T("add.day"), selection: $draft.day, displayedComponents: .date).labelsHidden() }
+            }
+            airportRow(T("manual.from"), code: $draft.from)
+            timeRow(local(T("detail.departure"), draft.from), text: $draft.depText, id: "depTime")
+            airportRow(T("manual.to"), code: $draft.to)
+            timeRow(local(T("detail.arrival"), draft.to), text: $draft.arrText, id: "arrTime")
+            if let t = draft.times() {
+                row(T("detail.duration")) {
+                    Text(Int(t.arrival.timeIntervalSince(t.departure) / 60).hoursMinutes).font(Typo.text(17).monospacedDigit()).foregroundStyle(Palette.muted)
                 }
             }
+            line
+            note(T("manual.footer"))
         }
+    }
+
+    private var travelDay: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("edit.day")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink).padding(.bottom, 8).accessibilityAddTraits(.isHeader)
+            timeRow(T("edit.leave"), text: $draft.leaveText, id: "leaveTime")
+            timeRow(T("edit.boarding"), text: $draft.boardingText, id: "boardingTime")
+            row(T("detail.seat")) { textField(T("detail.seat"), text: $draft.seat, id: "seat") }
+            row(T("detail.gate")) { textField(T("detail.gate"), text: $draft.gate, id: "gate") }
+            row(T("detail.terminal")) { textField(T("detail.terminal"), text: $draft.terminal, id: "terminal") }
+            row(T("detail.booking")) { textField(T("detail.booking"), text: $draft.bookingCode, id: "booking") }
+            line
+            note(T("edit.dayFooter"))
+        }
+    }
+
+    private var line: some View { Rectangle().fill(Palette.hair).frame(height: 1).accessibilityHidden(true) }
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+    }
+
+    private func row<Value: View>(_ label: String, @ViewBuilder value: () -> Value) -> some View {
+        let shown = value()
+        return VStack(alignment: .leading, spacing: 0) {
+            line
+            FlexRow(spacing: 12) {
+                Text(label).font(Typo.text(17)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                FlexGap()
+                shown
+            }
+            .padding(.vertical, 4).frame(minHeight: 51)
+        }
+    }
+
+    private func local(_ label: String, _ code: String) -> String {
+        Airports.find(code).map { label + ", " + T("manual.localTime", $0.city) } ?? label
+    }
+
+    private func textField(_ label: String, text: Binding<String>, hint: String = "–", id: String) -> some View {
+        TextField(label, text: text, prompt: Text(hint).foregroundStyle(Palette.ghost))
+            .textInputAutocapitalization(.characters).autocorrectionDisabled()
+            .font(Typo.text(17)).foregroundStyle(Palette.ink)
+            .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+            .frame(minWidth: 90, minHeight: 44)
+            .accessibilityIdentifier(id)
     }
 
     private func airportRow(_ label: String, code: Binding<String>) -> some View {
         NavigationLink {
             AirportPicker(title: label, code: code)
         } label: {
-            FlexRow {
-                Text(label)
-                FlexGap()
-                if let a = Airports.find(code.wrappedValue) {
-                    Text("\(a.city) · \(a.iata)").foregroundStyle(Palette.muted)
-                } else {
-                    // Kürzel von der Bordkarte, das die Tabelle nicht kennt: sagen statt still leeren.
-                    Text(code.wrappedValue.isEmpty ? T("manual.choose") : T("manual.unknownAirport", code.wrappedValue)).foregroundStyle(Palette.muted)
+            row(label) {
+                Group {
+                    if let a = Airports.find(code.wrappedValue) {
+                        Text("\(a.city) (\(a.iata))").foregroundStyle(Palette.ink)
+                    } else {
+                        // Kürzel von der Bordkarte, das die Tabelle nicht kennt: sagen statt still leeren.
+                        Text(code.wrappedValue.isEmpty ? T("manual.choose") : T("manual.unknownAirport", code.wrappedValue)).foregroundStyle(Palette.accent)
+                    }
                 }
+                .font(Typo.text(17)).multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
             }
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
 
-    private func timeRow(_ label: String, text: Binding<String>, place: String, id: String) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label)
-                if let a = Airports.find(place) { Text(T("manual.localTime", a.city)).font(.footnote).foregroundStyle(Palette.muted) }
-            }
-            Spacer(minLength: 8)
-            TextField("00:00", text: text, prompt: Text(verbatim: "00:00").foregroundStyle(Palette.muted))
+    private func timeRow(_ label: String, text: Binding<String>, id: String) -> some View {
+        row(label) {
+            TextField("00:00", text: text, prompt: Text(verbatim: "00:00").foregroundStyle(Palette.ghost))
                 .keyboardType(.numberPad)
-                .multilineTextAlignment(.trailing)
-                .font(Typo.light(26, .title2))
-                .frame(maxWidth: 130)
+                .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                .font(Typo.text(17).monospacedDigit()).foregroundStyle(Palette.ink)
+                .frame(minHeight: 44)
+                .frame(maxWidth: 110)
                 .onChange(of: text.wrappedValue) { _, new in
                     let pretty = ClockTime.pretty(new)
                     if pretty != new { text.wrappedValue = pretty }

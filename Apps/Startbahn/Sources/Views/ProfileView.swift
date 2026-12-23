@@ -9,6 +9,7 @@ struct ProfileView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
     @Environment(\.openURL) private var openURL
+    @Environment(\.jetzt) private var now
     @Query private var flights: [Flight]
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.remindersKey) private var reminders = true
@@ -17,26 +18,28 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 32) {
-                    PageTitle(text: T("tab.me"))
-                    IchTeil {
-                        IchZeile(T("me.flights")) { Text("\(own.count)").foregroundStyle(Palette.muted) }
-                        IchZeile(T("me.upcoming")) { Text("\(own.filter { $0.isUpcoming() }.count)").foregroundStyle(Palette.muted) }
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        PageTitle(text: T("tab.me"), tight: true)
+                        Text(T("me.summary", own.count, own.filter { $0.isUpcoming(now: now) }.count))
+                            .font(Typo.text(15)).foregroundStyle(Palette.muted)
                     }
+                    IchAbo()
                     einstellungen
-                    IchTeil(fuss: T("me.datasheet.footer")) {
+                    IchAllgemein(titel: T("me.help"), fuss: T("me.datasheet.footer"), onAllesLoeschen: deleteAll) {
                         NavigationLink { DataSheetView() } label: { IchPfeilZeile(titel: T("me.datasheet")) }.buttonStyle(.plain)
                         if flights.contains(where: \.isSample) {
                             IchKnopf(T("sample.remove")) { DemoData.removeSamples(from: context) }
-                        } else {
+                        } else if own.isEmpty {
+                            // Wer eigene Flüge hat, braucht kein Beispiel mehr.
                             IchKnopf(T("sample.show")) {
                                 DemoData.seed(into: context)
                                 nav.tab = .flights
                             }
                         }
                     }
-                    IchAllgemein(datenschutz: T("sheet.out.1") + " " + T("me.datasheet.footer"), onAllesLoeschen: deleteAll)
                 }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.horizontal, 18).padding(.bottom, 24)
             }
             .background(Palette.paper)
@@ -48,24 +51,33 @@ struct ProfileView: View {
 
     private var einstellungen: some View {
         IchTeil(T("me.settings")) {
-            IchAuswahl(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
-                $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
-            }
-            .accessibilityIdentifier("languagePicker")
-            IchZeile(T("settings.reminders")) {
-                Toggle(T("settings.reminders"), isOn: $reminders).labelsHidden()
-            }
-            .onChange(of: reminders) { _, on in
-                Task {
-                    if on { _ = await Reminders.requestPermission() }
-                    nav.remindersDenied = await ReminderPlanner.refresh(flights: flights, hasAccess: core.purchases.hasAccess) == .denied
+            if core.purchases.hasAccess {
+                IchZeile(T("settings.reminders")) {
+                    Toggle(T("settings.reminders"), isOn: $reminders).labelsHidden()
                 }
+                .onChange(of: reminders) { _, on in
+                    Task {
+                        if on { _ = await Reminders.requestPermission() }
+                        nav.remindersDenied = await ReminderPlanner.refresh(flights: flights, hasAccess: core.purchases.hasAccess) == .denied
+                    }
+                }
+            } else {
+                // Ohne Plus bewirkt ein Schalter nichts: sagen, was es braucht.
+                Button { Kasse.shared.offen = true } label: {
+                    IchZeile(T("settings.reminders")) { Text(verbatim: "Plus").foregroundStyle(Palette.accent) }
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("remindersNeedPlus")
             }
             if nav.remindersDenied {
                 IchKnopf(T("remind.denied") + " " + T("remind.settings")) {
                     if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
                 }
             }
+            IchAuswahl(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
+                $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
+            }
+            .accessibilityIdentifier("languagePicker")
             IchAuswahl(T("settings.appearance"), wahl: $appearance, werte: [0, 1, 2]) {
                 T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
             }

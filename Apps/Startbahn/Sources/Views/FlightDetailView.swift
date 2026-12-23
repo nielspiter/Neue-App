@@ -2,8 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Flug im Detail (Entwurf A „Bordkarte mit Klappziffern“, SOLL.md P3): geplant und erwartet nebeneinander als Klappziffern,
-/// Verspätung rot; Gate, Sitz, Terminal, Band, Flugzeug; Herkunft der Angaben.
+/// Ein Flug: Titel, Datum, Bordkarte, derselbe Satz und dieselbe Bahn wie auf dem Start, danach die Rechte.
 struct FlightDetailView: View {
     @Bindable var flight: Flight
     @Environment(AppNav.self) private var nav
@@ -12,63 +11,57 @@ struct FlightDetailView: View {
     @State private var editing = false
     /// Im Bearbeiten-Blatt gelöscht: erst das Blatt schließen, dann den Flug entfernen.
     @State private var gone = false
+    @State private var explains = false
+    @Environment(\.jetzt) private var clock
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var now: Date { ShotTime.now(clock, before: flight.departure) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                PageTitle(text: T("detail.route", flight.originAirport?.city ?? flight.origin, flight.destinationAirport?.city ?? flight.destination),
+                          size: 32, tight: true)
                 FlexRow {
-                    FieldLabel(text: flight.displayNumber + " · " + flight.scheduledDeparture.day(
-                        .dateTime.weekday(.wide).day().month(.wide), in: flight.originAirport?.timeZone))
+                    Text(flight.scheduledDeparture.day(.dateTime.weekday(.wide).day().month(.wide), in: flight.originAirport?.timeZone))
+                        .font(Typo.text(15)).foregroundStyle(Palette.muted)
                     FlexGap()
                     if flight.isSample { SampleTag() }
                 }
-                .padding(.top, 4)
-                PageTitle(text: T("detail.route", flight.originAirport?.city ?? flight.origin, flight.destinationAirport?.city ?? flight.destination), size: 30)
-
-                WidePass(flight: flight)
+                WidePass(flight: flight).padding(.top, 16)
                 if flight.isCancelled {
-                    Text(T("status.cancelled")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.signal).padding(.top, 10)
+                    Text(T("status.cancelled")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.signal).padding(.top, 16)
+                } else {
+                    way.padding(.top, 28)
                 }
-
-                SectionRow(title: T("detail.facts"))
-                fact(T("detail.distance"), flight.distanceKm.map { $0.whole + " km" } ?? "–", strong: true)
-                if !flight.baggageBelt.isEmpty { fact(T("detail.belt"), flight.baggageBelt) }
-                if !flight.arrivalTerminal.isEmpty { fact(T("detail.arrTerminal"), flight.arrivalTerminal) }
-                if !flight.bookingCode.isEmpty { fact(T("detail.booking"), flight.bookingCode) }
-
-                // Auch wenn noch eine Frage offen ist (Ersatzflug, Sitz der Airline), führt ein Weg zu den Rechten.
-                if flight.rights.amount > 0 || flight.rights.verdict.isOpenQuestion {
-                    SectionRow(title: T("tab.rights"))
-                    Button {
-                        nav.rightsFlight = flight.uuid
-                        nav.tab = .rights
-                    } label: {
-                        FlexRow {
-                            Text(flight.rights.amount > 0 ? T("detail.rights", flight.rights.amount) : T("flights.claim")).font(Typo.text(15, .bold, .headline))
-                                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                            FlexGap()
-                            Stamp(text: "EU 261")
-                        }
-                        .foregroundStyle(Palette.ink)
-                    }
-                    .buttonStyle(.plain)
+                if !facts.isEmpty {
+                    VStack(spacing: 0) { ForEach(facts, id: \.0) { fact($0.0, $0.1) } }.padding(.top, 20)
                 }
-
+                rightsRow.padding(.top, facts.isEmpty ? 28 : 0)
                 Text(sourceText).font(Typo.text(13)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
-
-                ShareLink(item: shareText) {
-                    Text(T("detail.share")).font(Typo.text(16, .semibold)).foregroundStyle(Palette.accent)
-                        .frame(minHeight: 44).contentShape(Rectangle())
+                // Bei sehr großer Schrift hat das Zeichen oben zu wenig Platz: Teilen als Textknopf am Ende.
+                if typeSize.isAccessibilitySize {
+                    ShareLink(item: shareText) {
+                        Text(T("detail.share")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.accent)
+                            .frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 8)
                 }
-                .buttonStyle(.plain)
-                .padding(.top, 8)
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, 18).padding(.bottom, 24)
         }
         .background(Palette.paper)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if !typeSize.isAccessibilitySize {
+                ToolbarItem(placement: .topBarTrailing) {
+                    ShareLink(item: shareText) { Image(systemName: "square.and.arrow.up") }
+                        .accessibilityLabel(T("detail.share")).accessibilityIdentifier("shareFlight")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(T("detail.edit")) { editing = true }.accessibilityIdentifier("editFlight")
             }
@@ -79,14 +72,69 @@ struct FlightDetailView: View {
             try? context.save()
             dismiss()
         }) { FlightEditView(flight: flight) { gone = true } }
+        .sheet(isPresented: $explains) { RightsInfo() }
     }
 
-    private func fact(_ label: String, _ value: String, strong: Bool = false) -> some View {
-        TableRow(strong: strong) {
-            Text(label).font(Typo.text(15)).foregroundStyle(Palette.muted)
-            FlexGap()
-            Text(value).font(Typo.mono(15)).foregroundStyle(Palette.ink).multilineTextAlignment(.trailing)
+    /// Kommend: der Satz vom Start und die Bahn. In der Luft und danach die Strecke, nach der Landung ohne Restzeit.
+    @ViewBuilder private var way: some View {
+        let day = TravelDay(flight)
+        let landed = flight.arrival <= now
+        VStack(alignment: .leading, spacing: 8) {
+            if !landed {
+                let next = day.next(now)
+                Text(next.title(from: now, in: next.kind == .arrival ? flight.destinationAirport?.timeZone : flight.originAirport?.timeZone))
+                    .font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+            }
+            DepartureRunway(day: day, now: now, zone: flight.originAirport?.timeZone, codes: (flight.origin, flight.destination))
         }
+    }
+
+    /// Nur was eingetragen ist.
+    private var facts: [(String, String)] {
+        [(T("detail.belt"), flight.baggageBelt), (T("detail.arrTerminal"), flight.arrivalTerminal), (T("detail.booking"), flight.bookingCode)]
+            .filter { !$0.1.isEmpty }
+    }
+
+    /// Kommend: ab wann es Geld gäbe. Gestört: der Betrag und der Weg zum Fall. Sonst nichts.
+    @ViewBuilder private var rightsRow: some View {
+        let r = flight.rights
+        if r.amount > 0 || r.verdict.isOpenQuestion {
+            rightsLink(r.amount > 0 ? T("detail.rights", r.amount) : T("flights.claim")) {
+                nav.rightsFlight = flight.uuid
+                nav.tab = .rights
+            }
+        } else if flight.isUpcoming(now: now), let promise = Eu261.promise(flight) {
+            rightsLink(T("rights.promise", promise.hours, Double(promise.amount).money())) { explains = true }
+        }
+    }
+
+    private func rightsLink(_ text: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("rights.yours")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                    Text(text).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.muted)
+            }
+            .padding(.vertical, 8).frame(minHeight: 64).contentShape(Rectangle())
+            .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.hair).frame(height: 1) }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("flightRights")
+    }
+
+    private func fact(_ label: String, _ value: String) -> some View {
+        TableRow {
+            Text(label).font(Typo.text(17)).foregroundStyle(Palette.muted)
+            FlexGap()
+            Text(value).font(Typo.text(17).monospacedDigit()).foregroundStyle(Palette.ink).multilineTextAlignment(.trailing)
+        }
+        .frame(minHeight: 52)
         .accessibilityElement(children: .combine)
     }
 
@@ -176,7 +224,7 @@ struct FlightEditView: View {
             }
             .navigationTitle(flight.displayNumber)
             .sheet(item: $draft) { d in
-                ManualFlightView(draft: d, step: nil) { $0.apply(to: flight) }
+                ManualFlightView(draft: d, step: nil, showsNumber: true) { $0.apply(to: flight) }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -94,24 +94,36 @@ extension Int {
 }
 
 extension Date {
-    /// „Morgen ab Wien“, „Mi. 23. Dez. ab Wien“: der Tag gilt am Abflugort.
+    /// „Morgen ab Wien“, sonst „Ab New York“: der Tag gilt am Abflugort.
     func departureTitle(from now: Date, city: String, in tz: TimeZone?) -> String {
         switch daysAhead(of: now, in: tz) {
         case ...0: return T("hero.today", city)
         case 1: return T("hero.tomorrow", city)
-        default: return T("hero.day", shortDay(in: tz), city)
+        default: return T("hero.from", city)
         }
     }
 
-    /// Restzeit bis zum Abflug: unter 12 Stunden „noch 3 h 09 min“, unter 24 „noch 21 h“, sonst „morgen“ oder „in 3 Tagen“.
-    func countdown(from now: Date, in tz: TimeZone?) -> String {
-        let minutes = Int((timeIntervalSince(now) / 60).rounded(.up))
-        // Mehr als zwölf Stunden vorher sind Minuten nur Ballast.
-        if minutes > 12 * 60, minutes <= 24 * 60 { return T("time.hours", Int((Double(minutes) / 60).rounded())) }
-        // Volle Stunden ohne „00 min“.
-        if minutes <= 12 * 60, minutes >= 60, minutes % 60 == 0 { return T("time.hours", minutes / 60) }
-        if minutes <= 12 * 60 { return T("time.left", max(0, minutes).hoursMinutes) }
+    /// Dieselbe Zeile, immer mit Datum: „Morgen ab Wien · Do. 24. Dez.“.
+    func departureLine(from now: Date, city: String, in tz: TimeZone?) -> String {
+        departureTitle(from: now, city: city, in: tz) + " · " + shortDay(in: tz)
+    }
+
+    /// Zeit bis zu diesem Moment: unter 12 Stunden „3 h 09 min“, darüber nur Stunden, ab zwei Kalendertagen „4 Tagen“.
+    func span(from now: Date, in tz: TimeZone?) -> String {
+        let minutes = max(0, Int((timeIntervalSince(now) / 60 - 1e-6).rounded(.up)))
         let days = daysAhead(of: now, in: tz)
-        return days <= 1 ? T("day.tomorrow.low") : T("time.inDays", days)
+        if minutes > 24 * 60, days >= 2 { return T("time.days", days) }
+        // Mehr als zwölf Stunden vorher sind Minuten nur Ballast; volle Stunden ohne „00 min“.
+        if minutes > 12 * 60 { return "\(Int((Double(minutes) / 60).rounded())) h" }
+        if minutes >= 60, minutes % 60 == 0 { return "\(minutes / 60) h" }
+        return minutes.hoursMinutes
+    }
+}
+
+extension TravelDay.Next {
+    /// Der Satz zur größten Zahl: „Los in 30 min“, „Boarding jetzt“, „Abflug in 4 Tagen“. Auf dem Start und im Flug derselbe.
+    func title(from now: Date, in tz: TimeZone?) -> String {
+        let key = (isNow ? "next.now." : "next.in.") + kind.rawValue
+        return isNow ? T(key) : T(key, at.span(from: now, in: tz))
     }
 }

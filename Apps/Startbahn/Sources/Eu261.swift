@@ -125,6 +125,20 @@ enum Eu261 {
         return Airlines.find(airlineCode)?.euCarrier ?? airlineInEU
     }
 
+    /// Was bei einem kommenden Flug voraussichtlich zusteht und ab welcher Verspätung in vollen Stunden. `nil`, wenn die Verordnung nicht
+    /// gilt oder das am unbekannten Sitz der Airline hängt. Über 3.500 km gibt es den vollen Betrag erst ab vier Stunden.
+    static func promise(_ f: Flight) -> (hours: Int, amount: Int)? {
+        for hours in [3, 4] {
+            var input = f.rightsInput
+            input.disruption = .delay
+            input.cause = .airline
+            input.arrivalDelayMinutes = hours * 60
+            let r = evaluate(input)
+            if r.amount > 0, !r.reduced { return (hours, r.amount) }
+        }
+        return nil
+    }
+
     /// Britische Airlines für die Frage, ob UK 261 gelten kann.
     static let ukCarriers: Set<String> = ["BA", "VS", "LS", "BY", "W9", "RK", "LM"]
 

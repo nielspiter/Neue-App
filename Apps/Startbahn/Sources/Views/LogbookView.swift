@@ -10,10 +10,12 @@ struct LogbookView: View {
     @Query(sort: \Flight.scheduledDeparture, order: .reverse) private var flights: [Flight]
     @State private var year = Calendar.current.component(.year, from: .now)
     @State private var allYears = false
+    @Environment(\.jetzt) private var now
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var stats: LogbookStats { LogbookStats.make(flights, year: allYears ? nil : year) }
+    private var stats: LogbookStats { LogbookStats.make(flights, year: allYears ? nil : year, now: now) }
     private var flown: [Flight] {
-        flights.filter { !$0.isSample && $0.isFlown() }
+        flights.filter { !$0.isSample && $0.isFlown(now: now) }
             .filter { allYears || Calendar.current.component(.year, from: $0.scheduledDeparture) == year }
     }
 
@@ -49,6 +51,7 @@ struct LogbookView: View {
                     exportButton.padding(.top, 16)
                 }
                 .padding(.horizontal, 18).padding(.bottom, 24)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
@@ -68,7 +71,7 @@ struct LogbookView: View {
     private var counters: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(stats.km.whole).font(Typo.light(64)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.5)
+                BigAmount(stats.km.whole)
                 Text("km").font(Typo.light(22)).foregroundStyle(Palette.muted)
             }
             .padding(.top, 6)
@@ -76,7 +79,7 @@ struct LogbookView: View {
                 .font(Typo.text(15)).foregroundStyle(Palette.muted).padding(.top, 2)
 
             let share = min(1, stats.km / LogbookStats.earthCircumferenceKm)
-            RouteTrace(share: share, ahead: true).padding(.top, 20)
+            RouteTrace(share: share, ahead: true, plane: 26).padding(.top, 20)
             FlexRow {
                 FieldLabel(text: T("log.earth"))
                 FlexGap()
@@ -122,7 +125,7 @@ struct LogbookView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     FlexRow(alignment: .firstTextBaseline, spacing: 8) {
                         Text("\(f.originAirport?.city ?? f.origin) → \(f.destinationAirport?.city ?? f.destination)")
-                            .font(Typo.text(18, .semibold, .headline)).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                            .font(Typo.text(17, .semibold, .headline)).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         FlexGap()
                         Text(f.distanceKm.map { $0.whole + " km" } ?? "–").font(Typo.mono(15))
                     }
@@ -138,8 +141,16 @@ struct LogbookView: View {
                     .font(Typo.text(13).monospacedDigit()).foregroundStyle(Palette.muted)
                 FlexGap()
                 if f.rights.amount > 0, f.claimedAt == nil {
-                    Button(T("flights.check", f.rights.amount)) { nav.rightsFlight = f.uuid; nav.tab = .rights }
-                        .font(Typo.text(14, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
+                    // Dieselbe Handlung und dasselbe Wort wie unter „Rechte“.
+                    Button { nav.rightsFlight = f.uuid; nav.tab = .rights } label: {
+                        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
+                            Text(T("rights.demand", Double(f.rights.amount).money())).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent)
+                            Text(T("rights.likely")).font(Typo.label).foregroundStyle(Palette.muted)
+                        }
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
                 }
             }
             .frame(minHeight: 32)

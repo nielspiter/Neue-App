@@ -33,6 +33,11 @@ struct FlightDraft: Identifiable {
     var arrText = ""
     var seat = ""
     var bookingCode = ""
+    /// Reisetag, alles freiwillig: Uhrzeiten am Abflugort.
+    var leaveText = ""
+    var boardingText = ""
+    var gate = ""
+    var terminal = ""
     /// Aus der Bordkarte gelesen (dann stehen Nummer, Strecke, Tag und Sitz schon fest).
     var fromPass = false
 
@@ -65,6 +70,10 @@ struct FlightDraft: Identifiable {
         day = calendar.date(from: DateComponents(year: c.year, month: c.month, day: c.day, hour: 12)) ?? flight.scheduledDeparture
         seat = flight.seat
         bookingCode = flight.bookingCode
+        leaveText = flight.leaveAt?.clock(in: tz) ?? ""
+        boardingText = flight.boardingAt?.clock(in: tz) ?? ""
+        gate = flight.gate
+        terminal = flight.terminal
     }
 
     /// Alle Teilstrecken einer Bordkarte, in Reihenfolge.
@@ -86,6 +95,15 @@ struct FlightDraft: Identifiable {
         return (departure, arrival)
     }
 
+    /// Losfahren und Boarding: das letzte Mal vor dem Abflug, an dem die Uhr am Abflugort so steht (Losfahren auch am Vorabend).
+    func moment(_ text: String, before departure: Date) -> Date? {
+        guard let time = ClockTime(text), let a = Airports.find(from) else { return nil }
+        var local = Calendar(identifier: .gregorian)
+        local.timeZone = a.timeZone
+        return local.nextDate(after: departure, matching: DateComponents(hour: time.hour, minute: time.minute, second: 0),
+                              matchingPolicy: .nextTime, direction: .backward)
+    }
+
     var isValid: Bool { !FlightNumber.normalize(number).isEmpty && from != to && times() != nil }
 
     /// Fertiger Flug, als „von Hand“ gekennzeichnet.
@@ -94,6 +112,10 @@ struct FlightDraft: Identifiable {
         let f = Flight(number: number, origin: from, destination: to, scheduledDeparture: t.departure, scheduledArrival: t.arrival, source: .user)
         f.seat = seat.uppercased()
         f.bookingCode = bookingCode.uppercased()
+        f.leaveAt = moment(leaveText, before: t.departure)
+        f.boardingAt = moment(boardingText, before: t.departure)
+        f.gate = gate.uppercased()
+        f.terminal = terminal.uppercased()
         return f
     }
 
@@ -109,6 +131,10 @@ struct FlightDraft: Identifiable {
         flight.scheduledArrival = new.scheduledArrival
         flight.seat = new.seat
         flight.bookingCode = new.bookingCode
+        flight.leaveAt = new.leaveAt
+        flight.boardingAt = new.boardingAt
+        flight.gate = new.gate
+        flight.terminal = new.terminal
         flight.updatedAt = .now
     }
 }

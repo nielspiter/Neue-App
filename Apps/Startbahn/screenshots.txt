@@ -1,24 +1,42 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Detail: -openNext YES. -shotRest: Stunden bis zum Abflug.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf 375 pt Breite).
+# -shotRest: Stunden bis zum Abflug, -shotAir: Stunden danach, -shotClock: Uhr der Statusleiste passend dazu.
 1-begruessung -shotStage 0
 2c-leer -shotStage 2 -startTab flights
-2-fluege -shotStage 2 -seedDemo YES -startTab flights -shotRest 20
-2-fluege-3-stunden -shotStage 2 -seedDemo YES -startTab flights -shotRest 3
-2-fluege-letzte-stunde -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.75
-2b-detail -shotStage 2 -seedDemo YES -startTab flights -openNext YES
+2-fluege -shotStage 2 -seedDemo YES -startTab flights -shotRest 20 -shotClock 10:50
+2-fluege-22-stunden -shotStage 2 -seedDemo YES -startTab flights -shotRest 22 -shotClock 8:50
+2-fluege-3-stunden -shotStage 2 -seedDemo YES -startTab flights -shotRest 3 -shotClock 3:50
+2-fluege-45-minuten -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.75 -shotClock 6:05
+2-fluege-30-minuten -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.5 -shotClock 6:20
+2-in-der-luft -shotStage 2 -seedDemo YES -startTab flights -shotAir 0.7 -shotClock 7:32
+2-nur-ein-flug -shotStage 2 -seedDemo YES -startTab flights -shotOnly OS88
+2b-detail -shotStage 2 -seedDemo YES -startTab flights -openNext YES -shotRest 20 -shotClock 10:50
 3-neu -shotStage 2 -seedDemo YES -startTab add
+3b-neu-nummer -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
+3c-strecke -shotStage 2 -seedDemo YES -startTab add -shotManual YES
 4-rechte -shotStage 2 -seedDemo YES -startTab rights
+4b-fall -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581
+4c-kein-anspruch -shotStage 2 -seedDemo YES -startTab rights -shotCase TP1271
 5-logbuch -shotStage 2 -seedDemo YES -startTab logbook
 6-ich -shotStage 2 -seedDemo YES -startTab me
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-11-en-fluege -shotStage 2 -seedDemo YES -startTab flights -shotRest 20 -app.language en
-11-pl-fluege -shotStage 2 -seedDemo YES -startTab flights -shotRest 20 -app.language pl
+11-en-fluege -shotStage 2 -seedDemo YES -startTab flights -shotRest 20 -shotClock 10:50 -app.language en
+11-pl-fluege -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.75 -shotClock 6:05 -app.language pl
+11-fr-fluege -shotStage 2 -seedDemo YES -startTab flights -shotRest 20 -shotClock 10:50 -app.language fr
 11-pl-begruessung -shotStage 0 -app.language pl
-8-fluege-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotRest 20 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+8-fluege-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotRest 3 -shotClock 3:50 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-rechte-groesste-schrift -shotStage 2 -seedDemo YES -startTab rights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-leer-groesste-schrift -shotStage 2 -startTab flights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-detail-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -openNext YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-detail-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -openNext YES -shotRest 20 -shotClock 10:50 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-logbuch-groesste-schrift -shotStage 2 -seedDemo YES -startTab logbook -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-begruessung-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-10-fluege-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotRest 20
+10-fluege-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.75 -shotClock 6:05
+10-rechte-dunkel -shotStage 2 -seedDemo YES -startTab rights
+10-neu-nummer-dunkel -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
 light
+# Kleines iPhone (375 breit)
+klein
+12-fluege-klein -shotStage 2 -seedDemo YES -startTab flights -shotRest 3 -shotClock 3:50
+12-begruessung-klein -shotStage 0

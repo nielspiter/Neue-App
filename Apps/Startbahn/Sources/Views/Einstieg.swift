@@ -23,27 +23,24 @@ struct Einstieg: View {
 
     private var begruessung: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(T("q.welcome.title"))
                     .font(s.titelGross)
                     .foregroundStyle(s.tinte)
                     .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.bottom, 12)
-                WillkommensBild()
-                Text(T("q.welcome.line"))
-                    .font(s.text)
-                    .foregroundStyle(s.leise)
-                    .fixedSize(horizontal: false, vertical: true)
+                WillkommensBild().padding(.top, Screen.isSmall ? 16 : 32)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
-            .padding(.top, 48)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.horizontal, 18)
+            .padding(.top, Screen.isSmall ? 28 : 46)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 10) {
+            VStack(spacing: 12) {
                 Text(preisHinweis)
                     .font(s.klein)
                     .foregroundStyle(s.leise)
@@ -60,7 +57,7 @@ struct Einstieg: View {
                 .accessibilityIdentifier("einstiegWeiter")
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .background(s.grund.ignoresSafeArea(edges: .bottom))
         }
@@ -170,5 +167,6 @@ struct AppWurzel<Danach: View>: View {
             Bezahlseite { kasse.offen = false }
                 .environment(core)
         }
+        .mitUhr()
     }
 }

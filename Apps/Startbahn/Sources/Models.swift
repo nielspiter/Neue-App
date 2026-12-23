@@ -105,6 +105,9 @@ final class Flight {
     var originAirport: Airport? { Airports.find(origin) }
     var destinationAirport: Airport? { Airports.find(destination) }
 
+    /// „Wien → Frankfurt“.
+    var route: String { (originAirport?.city ?? origin) + " → " + (destinationAirport?.city ?? destination) }
+
     var departure: Date { estimatedDeparture ?? scheduledDeparture }
     var arrival: Date { actualArrival ?? estimatedArrival ?? scheduledArrival }
 

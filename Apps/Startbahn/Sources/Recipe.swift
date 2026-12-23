@@ -69,13 +69,11 @@ enum AppRecipe {
         subheadline: T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "airplane", text: T("paywall.b.unlimited"),
-                           freeValue: "\(Plan.freeUpcoming)", premiumValue: "∞"),
+                           freeValue: "\(Plan.freeUpcoming)", premiumValue: T("paywall.nolimit")),
             PaywallBenefit(systemImage: "bell", text: T("paywall.b.reminders")),
-            PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export")),
-            PaywallBenefit(systemImage: "scalemass", text: T("paywall.b.rights"), freeValue: "✓", premiumValue: "✓")
+            PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export"))
         ],
-        symbol: "airplane",
-        freeNote: T("paywall.free", Plan.freeUpcoming)
+        symbol: "airplane"
     ) }
 
     /// Keine Fragen: Was jemand selten oder oft fliegt, ändert in der App nichts.

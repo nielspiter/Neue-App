@@ -3,18 +3,20 @@ import UIKit
 import SwiftData
 import PhotoCore
 
-/// Fluggastrechte (SOLL.md V1, eigener Nutzen gegen Apple 4.3). Oben die offenen Ansprüche, darunter je Flug
-/// Betrag + Kennzeichen + „Warum“ (Entwurf A, Runde 2). Der Prüfer bleibt immer gratis.
+/// Fluggastrechte (SOLL.md V1, eigener Nutzen gegen Apple 4.3). Oben die Summe, darunter der jüngste offene Fall mit seiner Bahn und
+/// dem einen Knopf, dann die übrigen Flüge. Der Prüfer bleibt immer gratis.
 struct RightsView: View {
     @Environment(AppNav.self) private var nav
     @Query(sort: \Flight.scheduledDeparture, order: .reverse) private var flights: [Flight]
     @State private var path: [UUID] = []
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.jetzt) private var now
     @State private var more = false
 
+    private var big: Bool { typeSize.isAccessibilitySize }
     /// Vergangene oder gestörte eigene Flüge, die geprüft werden können. Beispiele bleiben draußen: Hier geht es um echtes Geld.
     private var candidates: [Flight] {
-        flights.filter { $0.isRightsCase() }
+        flights.filter { $0.isRightsCase(now: now) }
     }
     private var open: [Flight] { candidates.filter { $0.rights.amount > 0 && $0.claimedAt == nil } }
 
@@ -22,33 +24,14 @@ struct RightsView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PageTitle(text: T("rights.title"))
-                    // Erst das Geld, dann der Knopf, dann die Flüge; der Rechtstext steht ganz unten.
-                    let total = open.reduce(0) { $0 + $1.rights.amount }
-                    Text(Double(total).money()).font(Typo.light(48)).foregroundStyle(Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.5)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                    Text(open.isEmpty ? T("rights.nothingOpen") : open.count == 1 ? T("rights.fromFlight") : T("rights.fromFlights", open.count))
-                        .font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-                    if let first = open.first {
-                        // Der Knopf nennt Betrag und Flug; er öffnet den Fall mit dem Schreiben.
-                        Button(T("rights.claimFor", Double(first.rights.amount).money(), first.displayNumber.replacingOccurrences(of: " ", with: "\u{00A0}"))) { path = [first.uuid] }
-                            .buttonStyle(BlockButtonStyle()).padding(.top, 14)
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                            .accessibilityIdentifier("claimNow")
-                    }
-
-                    Spacer(minLength: 0).frame(height: 24)
-                    if candidates.isEmpty {
-                        Text(T("rights.empty")).font(Typo.text(15)).foregroundStyle(Palette.ink).padding(.vertical, 8)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    ForEach(Array(candidates.enumerated()), id: \.element.uuid) { i, f in
-                        NavigationLink(value: f.uuid) { row(f, strong: i == 0) }.buttonStyle(.plain)
-                    }
+                    PageTitle(text: T("rights.title"), tight: true)
+                    total.padding(.top, big ? 8 : 20)
+                    if let first = open.first { firstCase(first).padding(.top, big ? 20 : 32) }
+                    others
                     legal
                 }
                 .padding(.horizontal, 18).padding(.bottom, 24)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
@@ -57,6 +40,52 @@ struct RightsView: View {
             }
             .onAppear(perform: openRequested)
             .onChange(of: nav.rightsFlight) { _, _ in openRequested() }
+            .task { await openShot() }
+        }
+    }
+
+    private var total: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            BigAmount(Double(open.reduce(0) { $0 + $1.rights.amount }).money())
+            Text(open.isEmpty ? T("rights.nothingOpen") : open.count == 1 ? T("rights.fromFlight") : T("rights.fromFlights", open.count))
+                .font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Der jüngste offene Fall: Name, Tag, Bahn, der eine Knopf.
+    private func firstCase(_ f: Flight) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(f.displayNumber.replacingOccurrences(of: " ", with: "\u{00A0}") + " " + f.route).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(big ? Self.summary(f) : f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone) + (Self.isDelay(f) ? "" : " · " + Self.summary(f)))
+                .font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            if Self.isDelay(f) { DelayLine(minutes: f.arrivalDelayMinutes).padding(.top, 12) }
+            // Er öffnet den Fall mit dem Schreiben.
+            Button(T("rights.demand", Double(f.rights.amount).money())) { path = [f.uuid] }
+                .buttonStyle(BlockButtonStyle()).padding(.top, 16)
+                .accessibilityIdentifier("claimNow")
+            Text(T("rights.likelyPerPerson")).font(Typo.label).foregroundStyle(Palette.muted)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity).padding(.top, 8)
+        }
+    }
+
+    @ViewBuilder private var others: some View {
+        let first = open.first?.uuid
+        let rest = candidates.filter { $0.uuid != first }
+        if candidates.isEmpty {
+            Text(T("rights.empty")).font(Typo.text(17)).foregroundStyle(Palette.ink).padding(.vertical, 24)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if !rest.isEmpty {
+            if first != nil {
+                Text(T("rights.others")).font(Typo.label).foregroundStyle(Palette.muted).padding(.top, 24).padding(.bottom, 8).accessibilityAddTraits(.isHeader)
+            } else {
+                Spacer(minLength: 0).frame(height: 24)
+            }
+            ForEach(rest, id: \.uuid) { f in NavigationLink(value: f.uuid) { row(f) }.buttonStyle(.plain) }
+        } else {
+            Spacer(minLength: 0).frame(height: 24)
         }
     }
 
@@ -68,15 +97,11 @@ struct RightsView: View {
                 FlexGap()
                 Button(T(more ? "action.less" : "action.more")) { more.toggle() }
                     .font(Typo.text(13, .semibold)).foregroundStyle(Palette.accent)
-                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                    .frame(minWidth: 44, minHeight: 44, alignment: big ? .leading : .trailing)
                     .accessibilityIdentifier("rightsMore")
             }
-            if more {
-                Text(T("rights.intro") + " " + T("rights.disclaimer")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if more { RightsExplained() }
         }
-        .padding(.top, 8)
         .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
 
@@ -86,54 +111,103 @@ struct RightsView: View {
         path = [id]
     }
 
-    private func row(_ f: Flight, strong: Bool) -> some View {
-        let r = f.rights
-        return TableRow(strong: strong) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("\(f.displayNumber) \(f.originAirport?.city ?? f.origin) → \(f.destinationAirport?.city ?? f.destination)")
-                    .font(Typo.text(15, .bold, .headline)).fixedSize(horizontal: false, vertical: true)
-                Text(f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone) + " · " + summary(f))
-                    .font(Typo.text(13).monospacedDigit()).foregroundStyle(Palette.muted)
-                // Die Startbahn als Maß: Erst hinter der Schwelle bei drei Stunden gibt es Geld.
-                if f.rightsInput.disruption == .delay { DelayLine(minutes: f.arrivalDelayMinutes) }
+    /// Nur für Bildschirmfotos (`-shotCase EW9581`): diesen Fall öffnen, sobald die Beispiele da sind.
+    private func openShot() async {
+        guard ShotTime.isShot, let number = UserDefaults.standard.string(forKey: "shotCase") else { return }
+        for _ in 0..<20 where path.isEmpty {
+            try? await Task.sleep(for: .milliseconds(300))
+            if let f = flights.first(where: { $0.number == number }) { path = [f.uuid] }
+        }
+    }
+
+    private func row(_ f: Flight) -> some View {
+        FlexRow(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(f.displayNumber + " " + f.route).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                Text([f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone), Self.summary(f)].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(Typo.label.monospacedDigit()).foregroundStyle(Palette.muted)
             }
+            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             FlexGap()
-            if r.amount > 0 {
-                VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                    Text(Double(r.amount).money()).font(Typo.mono(17))
-                    if let at = f.claimedAt {
-                        Text(T("rights.claimed", at.formatted(.dateTime.day().month(.twoDigits).locale(AppLang.locale))))
-                            .font(Typo.text(13)).foregroundStyle(Palette.muted)
-                    } else {
-                        // Nur wo die Rechnung einen Betrag ergibt. Die ganze Zeile öffnet den Fall mit dem Schreiben.
-                        Text(T("rights.claim")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 32)
-                    }
-                }
-            } else if r.verdict == .needsAirline {
-                OutlineTag(text: T("rights.airlineAsk"), color: Palette.signal)
-            } else if r.verdict == .needsReroute {
-                OutlineTag(text: T("rights.rerouteAsk"), color: Palette.signal)
-            } else if r.verdict == .ukRules {
-                OutlineTag(text: T("rights.ukTag"))
-            } else {
-                Text(T("rights.noClaim")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+            HStack(spacing: 8) {
+                value(f)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.muted).accessibilityHidden(true)
             }
         }
-        .foregroundStyle(Palette.ink)
+        .padding(.vertical, 8).frame(minHeight: 64)
         .contentShape(Rectangle())
+        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
         .accessibilityElement(children: .combine)
     }
 
-    private func summary(_ f: Flight) -> String {
+    /// Betrag mit „voraussichtlich“, was schon gefordert ist, kein Anspruch oder die offene Frage.
+    private func value(_ f: Flight) -> some View {
+        let r = f.rights
+        return VStack(alignment: big ? .leading : .trailing, spacing: 2) {
+            if r.amount > 0 {
+                Text(Double(r.amount).money()).font(Typo.text(17, .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
+                Text(f.claimedAt.map { T("rights.claimed", $0.formatted(.dateTime.day().month(.twoDigits).locale(AppLang.locale))) } ?? T("rights.likely"))
+                    .font(Typo.label).foregroundStyle(Palette.muted)
+            } else if r.verdict == .needsAirline {
+                Text(T("rights.airlineAsk")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent)
+            } else if r.verdict == .needsReroute {
+                Text(T("rights.rerouteAsk")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent)
+            } else {
+                Text(T(r.verdict == .ukRules ? "rights.ukTag" : "rights.noClaim")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+            }
+        }
+        .multilineTextAlignment(big ? .leading : .trailing)
+    }
+
+    /// Gibt es eine gemessene Ankunft, zeigt die Bahn sie. Ohne Angabe behauptet die App keine Pünktlichkeit.
+    static func isDelay(_ f: Flight) -> Bool {
+        f.rightsInput.disruption == .delay || (f.rightsInput.disruption == .none && f.actualArrival != nil)
+    }
+
+    static func summary(_ f: Flight) -> String {
         switch f.rightsInput.disruption {
         case .cancellation: return T("disruption.cancellation")
         case .deniedBoarding: return T("disruption.deniedBoarding")
-        default: return "+" + max(0, f.arrivalDelayMinutes).hoursMinutes
+        default:
+            if f.arrivalDelayMinutes > 0 { return T("rights.later", f.arrivalDelayMinutes.hoursMinutes) }
+            return f.actualArrival == nil ? "" : T("rights.onTime")
         }
     }
 }
 
-/// Ein Flug im Rechte-Prüfer: Betrag mit Stempel, Gründe als Tabelle, Frist, Schreiben zum Kopieren.
+/// Der volle Hinweis hinter „Mehr“.
+struct RightsExplained: View {
+    var body: some View {
+        Text(T("rights.intro") + " " + T("rights.disclaimer")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Dieselbe Erklärung als Blatt, vom Flug aus.
+struct RightsInfo: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    PageTitle(text: T("rights.yours"))
+                    Text(T("rights.intro")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    Text(T("rights.disclaimer")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.horizontal, 18).padding(.bottom, 24)
+            }
+            .background(Palette.paper)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("action.done")) { dismiss() } } }
+        }
+        .tint(Palette.accent)
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// Ein Flug im Rechte-Prüfer: Strecke, Betrag, Bahn, Gründe, Frist, Schreiben zum Kopieren.
 struct RightsDetailView: View {
     @Bindable var flight: Flight
     @Environment(\.modelContext) private var context
@@ -146,133 +220,41 @@ struct RightsDetailView: View {
         let r = flight.rights
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                PageTitle(text: T("detail.route", flight.originAirport?.city ?? flight.origin, flight.destinationAirport?.city ?? flight.destination),
+                          size: 30, tight: true)
                 FlexRow {
-                    FieldLabel(text: "\(flight.displayNumber) · \(flight.origin) → \(flight.destination) · \(flight.scheduledDeparture.shortDay(in: flight.originAirport?.timeZone))")
+                    Text(headLine).font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
                     FlexGap()
                     if flight.isSample { SampleTag() }
                 }
-                .padding(.top, 4)
-                PageTitle(text: T(headlineKey(r.verdict)), size: 28)
-                HStack(alignment: .bottom, spacing: 12) {
-                    if r.verdict.showsAmount {
-                        Text(Double(r.amount).money()).font(Typo.light(64)).foregroundStyle(r.amount > 0 ? Palette.signal : Palette.ink)
-                            .lineLimit(1).minimumScaleFactor(0.5)
-                    }
-                    if r.verdict != .ukRules { Stamp(text: "EU 261").padding(.bottom, 10) }
-                }
-                if r.amount > 0 {
-                    Text(T("rights.perPerson") + (r.reduced ? " · " + T("rights.reduced", Double(r.tier).money()) : ""))
-                        .font(Typo.text(13)).foregroundStyle(Palette.muted)
-                }
-                // Kennt die App das Kürzel nicht, entscheidet der Sitz der Airline: fragen statt „kein Anspruch“.
-                if flight.airline == nil, r.verdict == .needsAirline || flight.airlineInEU != nil {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(T("rights.airlineQuestion", flight.airlineCode)).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
-                        Picker(T("rights.airlineQuestion", flight.airlineCode), selection: $flight.airlineInEU) {
-                            Text(T("answer.open")).tag(Bool?.none)
-                            Text(T("answer.yes")).tag(Bool?.some(true))
-                            Text(T("answer.no")).tag(Bool?.some(false))
-                        }
-                        .pickerStyle(.segmented)
-                        .accessibilityIdentifier("airlineSeat")
-                    }
-                    .padding(12)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .padding(.top, 10)
-                }
-                // Annullierung ohne Angabe zum Ersatzflug: erst fragen, dann ein Betrag.
-                if Eu261.asksIfRerouted(flight.rightsInput) || (flight.rightsInput.disruption == .cancellation && flight.rerouted != nil) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(T("rights.reroutedQuestion")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
-                        Picker(T("rights.reroutedQuestion"), selection: $flight.rerouted) {
-                            Text(T("answer.open")).tag(Bool?.none)
-                            Text(T("answer.no")).tag(Bool?.some(false))
-                            Text(T("answer.yes")).tag(Bool?.some(true))
-                        }
-                        .pickerStyle(.segmented)
-                        .accessibilityIdentifier("reroutedAnswer")
-                        if flight.rerouted == true, flight.actualArrival == nil {
-                            Button(T("rights.enterArrival")) { editing = true }
-                                .font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
-                        } else if flight.rerouted == nil {
-                            Text(T("rights.reroutedText")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                        }
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .padding(.top, 10)
-                }
-                // Der Ersatzflug kam bald an: Ob es Geld gibt, hängt daran, wie viel früher er abflog (Art. 5 Abs. 1 c).
-                if Eu261.asksForReroute(flight.rightsInput) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(T("rights.rerouteQuestion")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
-                        Picker(T("rights.rerouteQuestion"), selection: $flight.rerouteEarlierMinutes) {
-                            Text(T("answer.open")).tag(Int?.none)
-                            Text(T("reroute.same")).tag(Int?.some(0))
-                            Text(T("reroute.hour1")).tag(Int?.some(60))
-                            Text(T("reroute.hour2")).tag(Int?.some(120))
-                            Text(T("reroute.more")).tag(Int?.some(180))
-                        }
-                        .pickerStyle(.menu)
-                        .accessibilityIdentifier("rerouteDeparture")
-                    }
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .padding(.top, 10)
+                verdict(r).padding(.top, 16)
+                questions
+                if RightsView.isDelay(flight), r.verdict != .ukRules {
+                    DelayLine(minutes: flight.arrivalDelayMinutes).padding(.top, 12)
                 }
                 if r.verdict == .ukRules {
                     Text(T("rights.ukText")).font(Typo.text(15)).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                // Verbesserung Astra Runde 2: offene Ursache direkt unter dem Betrag, nicht erst in der Liste.
-                if case .depends = r.verdict {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("rights.causeOpen")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
-                        Text(T("rights.causeOpenText")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                VStack(spacing: 0) {
+                    ForEach(Array(r.checks.enumerated()), id: \.offset) { _, c in reason(checkText(c)) { checkMark(c) } }
+                    reason(T("rights.deadline")) {
+                        Text(r.deadline.formatted(.dateTime.day().month(.twoDigits).year().locale(AppLang.locale))).monospacedDigit()
                     }
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .padding(.top, 10)
+                    Rectangle().fill(Palette.hair).frame(height: 1)
                 }
-
-                SectionRow(title: T("rights.why"))
-                ForEach(Array(r.checks.enumerated()), id: \.offset) { i, c in
-                    TableRow(strong: i == 0) {
-                        Text(checkText(c)).font(Typo.text(15)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                        FlexGap()
-                        if ["rights.check.cause", "rights.check.rerouteDeparture", "rights.check.rerouted"].contains(c.key), c.passed == nil {
-                            OutlineTag(text: T("rights.ask"), color: Palette.signal)
-                        } else {
-                            Text(checkValue(c)).font(Typo.mono(14))
-                                .foregroundStyle(c.passed == true ? Palette.good : c.passed == false ? Palette.signal : Palette.ink)
-                        }
-                    }
+                .padding(.top, 12)
+                actions(r)
+                Group {
+                    // Offene Ursache: erklären, warum „je nach Grund“ dabeisteht.
+                    if case .depends = r.verdict { Text(T("rights.causeOpenText")).padding(.bottom, 8) }
+                    Text(T("rights.deadlineNote")).padding(.bottom, 8)
+                    Text(T("rights.disclaimer"))
                 }
-
-                SectionRow(title: T("rights.deadline"), trailing: r.deadline.formatted(.dateTime.day().month(.twoDigits).year().locale(AppLang.locale)))
-                Text(T("rights.deadlineNote")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-
-                if r.amount > 0 {
-                    Button {
-                        UIPasteboard.general.string = letter(r)
-                        Haptics.success()
-                        copied = true
-                    } label: { Text(T(copied ? "rights.copied" : "rights.copy")) }
-                        .buttonStyle(BlockButtonStyle()).padding(.top, 18)
-                    Button(flight.claimedAt == nil ? T("rights.markClaimed") : T("rights.unmarkClaimed")) {
-                        flight.claimedAt = flight.claimedAt == nil ? .now : nil
-                    }
-                    .buttonStyle(BlockButtonStyle(outlined: true)).padding(.top, 8)
-                }
-                Button(T("rights.correct")) { editing = true }
-                    .font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink).frame(minHeight: 44).padding(.top, 8)
-                Text(T("rights.disclaimer")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                .font(Typo.text(13)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, 18).padding(.bottom, 24)
         }
         .background(Palette.paper)
@@ -285,15 +267,149 @@ struct RightsDetailView: View {
         }) { FlightEditView(flight: flight) { gone = true } }
     }
 
+    /// „EW 9581 · Mi. 11. Nov.“, ohne Bahn dazu das Wort „Annulliert“.
+    private var headLine: String {
+        let base = flight.displayNumber + " · " + flight.scheduledDeparture.shortDay(in: flight.originAirport?.timeZone)
+        let what = RightsView.summary(flight)
+        return RightsView.isDelay(flight) || what.isEmpty ? base : base + " · " + what
+    }
+
+    /// Betrag mit „voraussichtlich“ direkt darunter, oder ein Satz, wenn es keinen gibt.
+    @ViewBuilder private func verdict(_ r: Eu261.Result) -> some View {
+        if r.amount > 0 {
+            VStack(alignment: .leading, spacing: 4) {
+                BigAmount(Double(r.amount).money())
+                Text(perPerson(r)).font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T(headlineKey(r.verdict))).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                if r.verdict == .none, [.delay, .none].contains(flight.rightsInput.disruption), flight.arrivalDelayMinutes < 180 {
+                    Text(T("rights.fromThree")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func perPerson(_ r: Eu261.Result) -> String {
+        var text = T("rights.perPerson")
+        if case .depends = r.verdict { text = T("rights.perPersonDepends") }
+        return text + (r.reduced ? " · " + T("rights.reduced", Double(r.tier).money()) : "")
+    }
+
+    /// Offene Fragen stehen zwischen Betrag und Gründen.
+    @ViewBuilder private var questions: some View {
+        // Kennt die App das Kürzel nicht, entscheidet der Sitz der Airline: fragen statt „kein Anspruch“.
+        if flight.airline == nil, flight.rights.verdict == .needsAirline || flight.airlineInEU != nil {
+            question(T("rights.airlineQuestion", flight.airlineCode)) {
+                Picker(T("rights.airlineQuestion", flight.airlineCode), selection: $flight.airlineInEU) {
+                    Text(T("answer.open")).tag(Bool?.none)
+                    Text(T("answer.yes")).tag(Bool?.some(true))
+                    Text(T("answer.no")).tag(Bool?.some(false))
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("airlineSeat")
+            }
+        }
+        // Annullierung ohne Angabe zum Ersatzflug: erst fragen, dann ein Betrag.
+        if Eu261.asksIfRerouted(flight.rightsInput) || (flight.rightsInput.disruption == .cancellation && flight.rerouted != nil) {
+            question(T("rights.reroutedQuestion")) {
+                Picker(T("rights.reroutedQuestion"), selection: $flight.rerouted) {
+                    Text(T("answer.open")).tag(Bool?.none)
+                    Text(T("answer.no")).tag(Bool?.some(false))
+                    Text(T("answer.yes")).tag(Bool?.some(true))
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("reroutedAnswer")
+                if flight.rerouted == true, flight.actualArrival == nil {
+                    Button(T("rights.enterArrival")) { editing = true }
+                        .font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
+                } else if flight.rerouted == nil {
+                    Text(T("rights.reroutedText")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                }
+            }
+        }
+        // Der Ersatzflug kam bald an: Ob es Geld gibt, hängt daran, wie viel früher er abflog (Art. 5 Abs. 1 c).
+        if Eu261.asksForReroute(flight.rightsInput) {
+            question(T("rights.rerouteQuestion")) {
+                Picker(T("rights.rerouteQuestion"), selection: $flight.rerouteEarlierMinutes) {
+                    Text(T("answer.open")).tag(Int?.none)
+                    Text(T("reroute.same")).tag(Int?.some(0))
+                    Text(T("reroute.hour1")).tag(Int?.some(60))
+                    Text(T("reroute.hour2")).tag(Int?.some(120))
+                    Text(T("reroute.more")).tag(Int?.some(180))
+                }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("rerouteDeparture")
+            }
+        }
+    }
+
+    private func question<Answer: View>(_ text: String, @ViewBuilder answer: () -> Answer) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(text).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+            answer()
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 20)
+    }
+
+    private func reason<Value: View>(_ text: String, @ViewBuilder value: () -> Value) -> some View {
+        TableRow {
+            Text(text).font(Typo.text(17)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+            FlexGap()
+            value().font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
+        }
+        .frame(minHeight: 52)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func checkMark(_ c: Eu261.Check) -> some View {
+        if ["rights.check.cause", "rights.check.rerouteDeparture", "rights.check.rerouted"].contains(c.key), c.passed == nil {
+            Text(T("rights.ask")).foregroundStyle(Palette.accent)
+        } else if let passed = c.passed {
+            Image(systemName: passed ? "checkmark" : "xmark").foregroundStyle(passed ? Palette.good : Palette.ink)
+                .accessibilityLabel(T(passed ? "answer.yes" : "answer.no"))
+        } else {
+            Text(checkValue(c)).monospacedDigit()
+        }
+    }
+
+    /// Mit Betrag: das Schreiben als voller Knopf. Ohne: nur „Angaben korrigieren“.
+    @ViewBuilder private func actions(_ r: Eu261.Result) -> some View {
+        VStack(spacing: 4) {
+            if r.amount > 0 {
+                Button {
+                    UIPasteboard.general.string = letter(r)
+                    Haptics.success()
+                    copied = true
+                } label: { Text(T(copied ? "rights.copied" : "rights.copy")) }
+                    .buttonStyle(BlockButtonStyle())
+                    .accessibilityIdentifier("copyLetter")
+                Button(flight.claimedAt == nil ? T("rights.markClaimed") : T("rights.unmarkClaimed")) {
+                    flight.claimedAt = flight.claimedAt == nil ? .now : nil
+                }
+                .buttonStyle(BlockButtonStyle(outlined: true)).padding(.top, 4)
+                .accessibilityIdentifier("markClaimed")
+            }
+            Button(T("rights.correct")) { editing = true }
+                .buttonStyle(BlockButtonStyle(outlined: true))
+                .accessibilityIdentifier("correctFlight")
+        }
+        .padding(.top, 20)
+    }
+
     private func headlineKey(_ v: Eu261.Verdict) -> String {
         switch v {
-        case .likely: return "rights.head.likely"
-        case .depends: return "rights.head.depends"
+        case .likely, .depends, .unknown: return "rights.head.unknown"
         case .none: return "rights.head.none"
         case .needsAirline: return "rights.head.airline"
         case .needsReroute: return "rights.head.reroute"
         case .ukRules: return "rights.head.uk"
-        case .unknown: return "rights.head.unknown"
         }
     }
 
@@ -310,7 +426,6 @@ struct RightsDetailView: View {
         if c.key == "rights.check.distance", let d = Double(c.value) {
             return d <= 1500 ? "≤ 1.500 km" : d <= 3500 ? "≤ 3.500 km" : "> 3.500 km"
         }
-        if let p = c.passed { return p ? "✓" : "✗" }
         return c.value
     }
 
