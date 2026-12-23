@@ -186,3 +186,89 @@ Leicht/modern 9 · Menschlich statt KI 9 · Eigenständig 9 · Klarheit 8 · Han
 - Lösung: Zeilen „Alle Erinnerungen“ und „Werbefrei, ohne Konto“ streichen. Ein Satz 15 pt im vorhandenen Textgrau ersetzt sie und „Ohne Plus bleiben …“: „Erinnerungen, werbefrei und ohne Konto: immer gratis.“ Pakete 16 pt tiefer. Preise, Tag-6-Hinweis und Abbuchungsdatum bleiben unverändert. Der Satz „Beispielpreise, nur für Bildschirmfotos“ darf nie in die Kundenfassung.
 - Abnahme: Tabelle mit zwei Zeilen, darunter ein Satz, sichtbare Luft bis zum Knopf.
 Kein Handlungsbedarf: Kamera, Archiv, Ich, Datenseite, Retouren, Sendung, Übersetzungen (10-*), dunkle Bilder.
+
+
+---
+# Runde 6 (23.12.)
+
+# Paketlotse (Pakuno): Funktionsprüfung Runde 6
+23.12. · `claude/paket-leitbild` @ ad16980ed gegen 6dace0c7f · Pfade ab `Apps/Paketlotse/`, V = `Sources/Views/`. Nur Quelltext, Tests, Protokolle und Fotos gelesen, nichts bedient.
+
+**Urteil: BESTANDEN.** Kein schwerer und kein mittlerer Fehler. Q1 bis Q3 und Q5 bis Q11 sind im Quelltext behoben, vier kleine Punkte sind neu oder übrig (R1 bis R4).
+
+## Alte Punkte
+| ID | Stand | Beleg |
+|---|---|---|
+| Q1 | behoben | `AppNav.heute` (`Sources/PaketlotseApp.swift:76-82`) wird beim Zurückkommen, bei der iOS-Meldung zum Tageswechsel und bei neuer Zeitzone gesetzt (V`RootView.swift:96-110`). Start, Abholen, Retouren, Sendung und Archivtitel lesen es; keine Seite rechnet Fristen noch mit eigener Uhrzeit. Zeitumstellung: von Mittag zu Mittag gezählt (`Sources/Models.swift:277`), auch Chile stimmt. Neuseeland: siehe R2 |
+| Q2 | behoben | Satz und Mitteilung nehmen denselben Wert (V`Bezahlseite.swift:88-92,131-133,376`): Tag 5 von 7, also 48 Stunden vor dem Ende, 24 Stunden bleiben zum Kündigen. Weg „Ich“, „Abo verwalten oder kündigen“ gibt es wirklich, auch ohne Plus (V`ProfileView.swift:111`). Schreibfehler im Text: R1 |
+| Q3 | behoben | Jeder neue Stand, Wiederherstellen und Löschen laufen über `AppNav` (`PaketlotseApp.swift:112-127`); kein anderer Weg schreibt am „Rückgängig“ vorbei. Das einer anderen Sendung bleibt |
+| Q4 | vereinbart so | unverändert |
+| Q5 | behoben | V`PickupView.swift` und V`ShipmentDetailView.swift`: `interactiveDismissDisabled`, nur wenn etwas geändert ist. Das X verwirft weiter ohne Frage, das ist üblich |
+| Q6 | behoben | `sheet.local.1` in 8 Sprachen, `docs/paketlotse/privacy.html` deutsch und englisch |
+| Q7 | behoben | `Models.swift:271-273`. Früher gespeicherte Geldtage bleiben auf Mitternacht: nur Testfassung, nur auf Reisen nach Westen, bedeutungslos |
+| Q8 | behoben | Rückfrage bei langem Drücken und VoiceOver (V`ShipmentsView.swift`, `SendungsMenue`; V`ReturnsView.swift:35-38`), „Löschen“ in der Retoure mit Rückfrage (V`ReturnsView.swift:167-198`) |
+| Q9 | behoben | `PaketlotseApp.swift:85-88`, V`Bausteine.swift` (`Leiste`); auch an einem neuen Tag |
+| Q10 | behoben | Code Ziffer für Ziffer, „ausgeklappt/eingeklappt“, kein Bandeinzug bei „Bewegung reduzieren“ (V`ShipmentsView.swift`, `KopfBild`) |
+| Q11 | behoben | Hilfe, Datenschutz und `STORE.md:325` angeglichen; Rest in R4 |
+
+## Offene Punkte
+| ID | Schwere | Befund und Beleg | Lösung |
+|---|---|---|---|
+| R1 | klein | **Doppelter Punkt in der Test-Mitteilung.** `shortDay` endet deutsch und französisch in den meisten Monaten auf einen Punkt, danach folgt der Satzpunkt: „endet am Mi. 30. Dez.. Wenn du …“ (V`Bezahlseite.swift:96`, `Sources/L10n.swift:59`, `pay.notification`). Der Test sucht nur, ob das Datum vorkommt | In Zeile 96 `tag(…, .long)` wie auf der Bezahlseite nehmen („30. Dezember 2026“); im Test auf „..“ prüfen |
+| R2 | klein | **Berlin eingetragen, in Neuseeland geöffnet:** Von Ende Oktober bis Anfang April ist Berliner Mittag dort 0 Uhr am Folgetag. Frist, Band und Erinnerung liegen dann einen Tag zu spät, also in der ungünstigen Richtung. Betroffen sind nur Uhren mit 13 oder 14 Stunden Vorsprung (Neuseeland, Samoa, Tonga). Gespeichert bleibt der Tag richtig, zu Hause stimmt alles wieder. Wer dort ist, holt in Berlin nichts ab: keine Sperre. Der Kommentar „in jeder Zeitzone derselbe Tag“ (`Models.swift:281`) stimmt nicht, der Test lässt den Fall aus | So lassen, Kommentar berichtigen. Ganz sauber nur mit gespeichertem Kalendertag statt Uhrzeit |
+| R3 | klein | **Band ragt kurz über den Rand.** Bleiben am neuen Tag noch 7 bis 13 Tage, rückt das volle Band für den Abriss um ein Feld nach rechts und steht rund 0,75 s bis in den Bildschirmrand (V`Paket.swift`, `BandStueck.path` und `BandTrennung.path`, `versatz: 1` bei `felder == voll`). Danach stimmt es. Auf keinem Foto | In `BandStueck` `x0` und `x1` auf höchstens `r.maxX` begrenzen, Trennstriche jenseits davon weglassen |
+| R4 | klein | Ladentext sagt weiter „offene Rücksendungen“ (`STORE.md:56`), App und Hilfe „Retouren“ | Angleichen, vor dem Einreichen |
+
+## Unterschied durchgesehen, in Ordnung
+- **„Code eintragen“:** „Abgeholt“ bleibt ohne Code erreichbar, auf Abholen direkt darunter (Bilder 3c, 11-abholen-ohne-code), auf der Sendungsseite ebenso, dazu über langes Drücken. Ort, Adresse und Frist erreicht man weiter: Der Knopf öffnet dasselbe Blatt. Nachbar: „Abgeholt“ bleibt Hauptknopf.
+- **Bandlänge:** 1 Tag ein Feld, 3 drei, 7 volle Zeile, 8 bis 14 geteilte Zeile, mehr als 14 oder abgelaufen kein Band. Bilder 3d, 3i, 3j und Quelltext stimmen überein. 7 Tage haben je Tag rund 50 statt 52, sonst passten sie nicht.
+- **Silbentrennung:** alle 8 Sprachen; ohne Silbenverzeichnis oder bei Kunstwörtern wird die Schrift kleiner wie früher. Gespeicherter Name und VoiceOver bleiben ohne Trennzeichen. Langer Name bleibt durch Antippen änderbar.
+- **Dienstwahl:** Kreis wählen, dann „Speichern“; „Anderer Dienst“ geht weiter. **Alte Daten:** gespeicherte Felder unverändert; neu ist nur ein Merker, wann das Band zu sehen war, „Alles löschen“ entfernt ihn.
+- **Kern:** genau der Erinnerungs-Fix samt Text in 8 Sprachen, gleich wie `e5e4f9f78`. Testdauer 3 → Tag 1, 7 → Tag 5, 14 → Tag 12, immer 48 Stunden vorher; Bezahlseite, Zeitleiste und Mitteilung nehmen denselben Wert. Nur bei 2 Tagen Test wären es 24 Stunden.
+
+## Tests
+- 56 alte Namen alle noch da, 13 neue, zusammen 69. Verschwunden: keiner. Inhaltlich ersetzt: `testFreeFeaturesAreMarkedFree`, berechtigt (Zeilen gestrichen) und nicht schwächer. `testDeleteAllResetsSettings` erweitert.
+- Die neuen prüfen echte Regeln. Schwach: `testLongWordsAreHyphenated` lässt eine Sprache ohne Trennung still durch. Kein Test löst die iOS-Meldung um Mitternacht aus oder drückt Tasten.
+- **Lauf 51316722409:** Prüfstand `0ff059a14` unterscheidet sich von ad16980ed nur in `scripts/aktive_apps.txt` (selbst verglichen). Grün laut Aufzeichnung des Erbauers; das Protokoll liegt nicht vor, „69 Tests, 0 Fehler“ und die Zuordnung zum Prüfstand habe ich also nicht selbst gesehen. Belegt ist `0ff059a14` für den Foto-Lauf. Der neue Kern-Test lief laut Erbauer nie: einmal laufen lassen, bevor der Fix in andere Apps geht.
+
+## Nur am iPhone prüfbar
+Mitternacht bei offener App, echte Mitteilungen, Kauf, Bandabriss (R3), Zeiger im Codefeld, Wegwischen gesperrt, VoiceOver, „Bewegung reduzieren“, Kamera, Einfügen, Release-Bau. „Abholen“ blieb beim Foto-Lauf laut Erbauer einmal über 20 Sekunden leer: beim ersten Öffnen darauf achten.
+## Braucht den Inhaber
+Ja zum App-Symbol; Name, Anschrift, E-Mail auf den Webseiten (noch Platzhalter); P3 echte Etiketten; P5 automatische Abfrage.
+
+
+# Paketlotse (Pakuno) – Design-Blindprüfung
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+**Gesamt:** Sehr ruhig, weiß, ohne Karten, mit einem Hauptknopf je Bild. Gezeichnete Pakete und Klebeband gibt es in keiner anderen App des Hauses. Zur 9 im Handwerk fehlen nur die Punkte unten.
+
+**Muss bleiben:** Riesiger Abholcode (3-abholen). Klebeband als Frist, das kürzer wird (3-abholen, 3i, 3d). Paketformen mit und ohne Klebeband, offener Karton für Retouren, gestrichelter Karton im Leerzustand (2-start, 5-retouren, 2h-leer). Liste ohne Kästen, Rot nur bei Problemen (2d, 2f). Reine Text-Menüleiste mit rundem Plus. Dunkle Fassung (12-*). Große Schrift ohne Zierrat (11-abholen).
+
+## Aufgaben nach Wirkung
+**Paketlotse-D1 – Markenzeichen: Der Kopf zeigt die echte Zahl** · 2e-start-drei, 2g-start-heute-offen
+- Stört: Über „Heute: 3 Pakete“ steht genau ein Paket, dasselbe wie bei „Heute: Laufschuhe“ (2-start). Das stärkste Bild der App sagt hier das Falsche.
+- Lösung: So viele Pakete nebeneinander, wie heute kommen, jedes in der Form seiner Sendung. Linksbündig ab 25 pt, gemeinsame Grundlinie, Abstand 12 pt. 1 Paket wie bisher (Breite 136 pt), 2 Pakete je höchstens 110 pt, 3 Pakete je höchstens 86 pt breit (Reihe wie in 7-bezahlseite). Ab 4: drei Pakete, dahinter „+2“ in 22 pt halbfett, #10151F. Wird eines als angekommen gemeldet, verschwindet es aus der Reihe. Höhe des Kopfes bleibt 97 pt, nichts darunter verschiebt sich.
+- Abnahme: 2e und 2g zeigen drei verschiedene Pakete, 2-start eines, ein neues Bild mit fünf zeigt drei und „+2“.
+**Paketlotse-D2 – Klebeband nur für Fristen** · 9-ich, 12-ich-dunkel, 13-klein-ich
+- Stört: Dasselbe Band heißt bei Abholungen „so viele Tage bleiben“ (voll = gut), hier „alle Plätze belegt“ (voll = Grenze). Das schwächt das Markenzeichen und macht die Einstellungen zum lautesten Bild.
+- Lösung: Band entfernen. Zeile „Aktive Sendungen“ links, „5 von 5“ rechts, 17 pt, gleicher Aufbau und gleiche Zeilenhöhe (54 pt) wie „Offene Retouren“, dort „2 von 2“. Darunter ein Satz in 15 pt, #5B6272: „Ein Platz wird frei, sobald eine Sendung zugestellt ist.“ Der Zusatz zu Plus entfällt, „Plus ansehen“ steht direkt darunter.
+- Abnahme: Kein Orange auf 9-ich; beide Grenzen stehen als gleich gebaute Zeilen untereinander.
+**Paketlotse-D3 – Größte Schrift auf Willkommen und Bezahlseite** · 11-willkommen-groesste-schrift, 11-bezahlseite-groesste-schrift
+- Stört: Willkommen endet mitten im Satz („Sendungen gratis,“) direkt über dem Knopf, ohne Hinweis auf mehr Text. Auf der Bezahlseite bleibt der Knopf bei etwa 17 pt, während der Text daneben mehr als doppelt so groß ist.
+- Lösung: Bei Bedienungshilfen-Größen auf Willkommen nur „Alle Pakete und Retouren in einer Liste.“ zeigen; der Preishinweis unter dem Knopf wandert ans Ende des rollbaren Textes. Fußbereich mit derselben Trennlinie wie auf der Bezahlseite. Knopftext der Bezahlseite wächst wie bei „Abgeholt“ (11-abholen) mit, höchstens zweizeilig, Zeile darunter mindestens 22 pt.
+- Abnahme: Kein Satz endet am Knopf; beide Knöpfe sind so groß beschriftet wie in 11-abholen.
+**Paketlotse-D4 – Bezahlseite: jede Angabe einmal** · 7-bezahlseite, 13-klein-bezahlseite
+- Stört: Gratiswoche dreimal vor dem Knopf und nochmals darin, Jahrespreis dreimal, Abbuchungstag zweimal. Drei graue Absätze machen die sonst luftige App hier zur Textseite; der letzte stößt an den Fuß.
+- Lösung: Abbuchungstag und Preis nur unter dem Knopf (13 pt). Kleingedrucktes kürzen auf „Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf.“ Erinnerungssatz direkt darüber, 13 pt. „Erinnerungen, werbefrei und ohne Konto: immer gratis.“ bleibt unter der Tabelle.
+- Abnahme: Datum steht einmal; auf 7-bezahlseite endet der Text mindestens 24 pt über der Trennlinie. Preis und Bedingungen bleiben vollständig lesbar.
+**Paketlotse-D5 – Nummer einfügen mit einem Tipp** · 6-kamera, 6d-kamera-verweigert
+- Stört: Der Leerzustand verspricht „füge die Nummer aus der Versandmail ein“ (2h-leer), hier steht nur ein blasses Feld „Sendungsnummer“; die untere Bildhälfte ist leer.
+- Lösung: Rechts in der Feldzeile die Apple-Einfügetaste „Einfügen“, 44 pt hoch, Text #10151F auf #EEF1F6, Eckenradius 22 pt. Feldzeile 56 pt hoch. Verschwindet, sobald eine Nummer im Feld steht. Sonst nichts ergänzen.
+- Abnahme: „Einfügen“ ist auf 6-kamera und 6d ohne Tippen ins Feld sichtbar und stößt nicht an den Platzhalter.
+**Paketlotse-D6 – „Nichts abzuholen“ ohne Sackgasse** · 3e-abholen-leer
+- Stört: Der Text verlangt, den „Stand“ zu setzen, sagt aber nicht wo. Einziger Leerzustand der drei Bereiche ohne Knopf (2h und 5c haben einen).
+- Lösung: Text „Liegt ein Paket bereit? Wähle es aus und trage den Code ein.“ Darunter im Abstand von 28 pt Hauptknopf „Paket auswählen“ (57 pt, #10151F), öffnet die offenen Sendungen und danach „Angaben ändern“. Ohne offene Sendung heißt er „Sendung hinzufügen“.
+- Abnahme: 3e zeigt Titel, höchstens zwei Zeilen Text und einen Knopf an derselben Stelle wie 5c.
