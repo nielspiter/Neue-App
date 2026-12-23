@@ -17,6 +17,8 @@ protocol TVClient: AnyObject {
     func launch(_ id: String) async throws
     /// Aktuelle Lautstärke; nil, wenn die Marke sie nicht verrät.
     func volume() async throws -> TVVolume?
+    /// Ist er an? nil, wenn die Marke es nicht verrät oder keine brauchbare Antwort kommt.
+    func isOn() async throws -> Bool?
     func disconnect()
 }
 
@@ -26,6 +28,7 @@ extension TVClient {
     func apps() async throws -> [TVApp] { throw TVError.unsupportedKey }
     func launch(_ id: String) async throws { throw TVError.unsupportedKey }
     func volume() async throws -> TVVolume? { nil }
+    func isOn() async throws -> Bool? { nil }
 }
 
 /// Eine App auf dem Fernseher.
@@ -132,7 +135,9 @@ final class RokuClient: TVClient {
 
     func connect(anew: Bool) async throws {
         guard let u = url("query/device-info") else { throw TVError.notReachable }
-        do { _ = try await LocalTrust.session.data(from: u) } catch { throw TVError.notReachable }
+        let (_, status) = try await LocalHTTP.data(for: URLRequest(url: u))
+        if status == 401 || status == 403 { throw TVError.denied }
+        if status >= 400 { throw TVError.protocolError("\(status)") }
     }
 
     func send(_ key: TVKey) async throws {
@@ -151,7 +156,7 @@ final class RokuClient: TVClient {
     func apps() async throws -> [TVApp] {
         guard let u = url("query/apps") else { return [] }
         let (data, status) = try await LocalHTTP.data(for: URLRequest(url: u))
-        if status == 403 { throw TVError.denied }
+        if status == 401 || status == 403 { throw TVError.denied }
         return RokuApps.parse(data).map { TVApp(id: $0.id, name: $0.name) }
     }
 
@@ -163,7 +168,7 @@ final class RokuClient: TVClient {
         r.httpMethod = "POST"
         try KeyAge.check()
         let (_, status) = try await LocalHTTP.data(for: r)
-        if status == 403 { throw TVError.denied }
+        if status == 401 || status == 403 { throw TVError.denied }
         if status == 404 { throw TVError.unsupportedKey }
         if status >= 400 { throw TVError.protocolError("\(status)") }
     }
@@ -348,7 +353,7 @@ final class LGClient: TVClient {
 
     static func registerMessage(clientKey: String?) -> String {
         var payload: [String: Any] = ["forcePairing": false, "pairingType": "PROMPT",
-                                      "manifest": ["manifestVersion": 1, "appVersion": "1.0", "permissions": permissions,
+                                      "manifest": ["manifestVersion": 1, "appVersion": "1.0", "permissions": permissions + ["READ_POWER_STATE"],
                                                    "signed": ["appId": "com.nielspiter.schaltpult", "vendorId": "com.nielspiter",
                                                               "created": "20261214", "localizedAppNames": ["": "Zapuno"],
                                                               "localizedVendorNames": ["": "Zapuno"], "permissions": permissions,
@@ -456,6 +461,24 @@ final class LGClient: TVClient {
                         muted: v["muteStatus"] as? Bool ?? p["muted"] as? Bool ?? false)
     }
 
+    /// Mit „Quick Start+“ bleibt er ausgeschaltet im WLAN: Der offene Anschluss allein sagt nichts.
+    func isOn() async throws -> Bool? {
+        do { return Self.isOn(try await request("ssap://com.webos.service.tvpower/power/getPowerState", seconds: 1.5).payload) } catch {
+            // Er antwortet, kennt die Frage aber nicht: nicht zu wissen ist kein Fehler.
+            if let e = error as? TVError, e == .notReachable || e == .needsPairing { throw e }
+            return nil
+        }
+    }
+
+    /// „Active Standby“, „Suspend“ und „Power Off“ heißen aus, ebenso der Weg dorthin („Prepare Active Standby“).
+    static func isOn(_ p: [String: Any]) -> Bool? {
+        guard let state = p["state"] as? String, !state.isEmpty else { return nil }
+        let off = ["power off", "active standby", "suspend"]
+        if off.contains(state.lowercased()) { return false }
+        let doing = (p["processing"] as? String ?? "").lowercased()
+        return !off.contains { doing.contains($0) }
+    }
+
     private func ready() async throws -> TVSocket {
         if let s = socket, await s.alive() { return s }
         try await connect()
@@ -464,19 +487,19 @@ final class LGClient: TVClient {
     }
 
     /// Befehl senden und die Antwort mit derselben Kennung abwarten. Bei getrennter Leitung einmal neu verbinden.
-    private func request(_ uri: String, payload: String = "{}") async throws -> TVMessage {
+    private func request(_ uri: String, payload: String = "{}", seconds: Double = 4) async throws -> TVMessage {
         if let ws = socket, await ws.alive() {
-            do { return try await ask(uri, payload, on: ws) } catch TVError.notReachable { disconnect() }
+            do { return try await ask(uri, payload, on: ws, seconds) } catch TVError.notReachable { disconnect() }
         }
-        return try await ask(uri, payload, on: ready())
+        return try await ask(uri, payload, on: ready(), seconds)
     }
 
-    private func ask(_ uri: String, _ payload: String, on ws: TVSocket) async throws -> TVMessage {
+    private func ask(_ uri: String, _ payload: String, on ws: TVSocket, _ seconds: Double) async throws -> TVMessage {
         try KeyAge.check()
         counter += 1
         let id = "c\(counter)"
         try await ws.send(#"{"type":"request","id":"\#(id)","uri":"\#(uri)","payload":\#(payload)}"#)
-        let m = try await ws.wait(seconds: 4) { $0.object["id"] as? String == id }
+        let m = try await ws.wait(seconds: seconds) { $0.object["id"] as? String == id }
         if let e = Self.failure(in: m) { throw e }
         return m
     }
@@ -648,6 +671,17 @@ final class PhilipsClient: TVClient {
         return TVVolume(level: level, max: o["max"] as? Int ?? 60, muted: o["muted"] as? Bool ?? false)
     }
 
+    /// Nicht jedes Gerät verrät es; dann nil.
+    func isOn() async throws -> Bool? {
+        if version == nil { try await connect() }
+        guard let v = version, let u = URL(string: "\(base)/\(v)/powerstate") else { return nil }
+        try KeyAge.check()
+        let (data, status) = try await LocalHTTP.data(for: URLRequest(url: u))
+        guard status == 200, let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let state = (o["powerstate"] as? String)?.lowercased(), !state.isEmpty else { return nil }
+        return state.hasPrefix("standby") ? false : (state == "on" ? true : nil)
+    }
+
     func disconnect() {}
 }
 
@@ -659,10 +693,12 @@ final class DemoClient: TVClient {
     private(set) var typed = ""
     private var level = 18
     private var muted: Bool
+    private var on = true
     init(device: TVDevice, muted: Bool = false) { self.device = device; self.muted = muted }
     func connect(anew: Bool) async throws {}
     func send(_ key: TVKey) async throws {
         log.append(key)
+        if key == .power { on.toggle() }
         if key == .mute { muted.toggle() }
         if key == .volumeUp { level = min(100, level + 1) }
         if key == .volumeDown { level = max(0, level - 1) }
@@ -671,6 +707,7 @@ final class DemoClient: TVClient {
     func apps() async throws -> [TVApp] { ATVMessage.commonApps.map { TVApp(id: $0.link, name: $0.name) } }
     func launch(_ id: String) async throws {}
     func volume() async throws -> TVVolume? { TVVolume(level: level, max: 100, muted: muted) }
+    func isOn() async throws -> Bool? { on }
     func disconnect() {}
 
     static let device = TVDevice(name: "Demo", brand: .demo, host: "127.0.0.1", model: "Beispiel-Fernseher", year: 2026)

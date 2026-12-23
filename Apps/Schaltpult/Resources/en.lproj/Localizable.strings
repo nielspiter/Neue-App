@@ -41,7 +41,7 @@
 "ds.never" = "Never";
 "ds.never.1" = "Button presses, channels and typed text only go to your TV on your own Wi-Fi.";
 "ds.sent" = "Is sent";
-"ds.sent.1" = "Only when you photograph a label: that one photo for reading. We do not store it; the AI service may keep it briefly.";
+"ds.sent.1" = "Only when you photograph a label: that one photo for reading, plus language, region and a random ID to prevent abuse. We do not store it; the AI service may keep it briefly.";
 "err.denied" = "The TV declined.";
 "err.key" = "Button not known.";
 "err.pair" = "Zapuno is no longer paired with this TV.";
@@ -51,12 +51,12 @@
 "guide.philips.1" = "Switch the TV on and join the same Wi-Fi as the iPhone.";
 "guide.philips.2" = "Connect Philips sets with Google TV or Android TV as “Google TV”. Other Philips TVs from about 2016 require a pairing Zapuno does not support yet.";
 "guide.roku.1" = "Switch the Roku on and join the same Wi-Fi as the iPhone.";
-"guide.roku.2" = "Settings › System › Advanced › Control by mobile apps: set “Network access” to Default.";
+"guide.roku.2" = "Settings › System › Advanced system settings › Control by mobile apps: set it to “Enabled”. Some devices call it “Default”.";
 "guide.samsung.1" = "Switch the TV on and join the same Wi-Fi as the iPhone.";
-"guide.samsung.2" = "Settings › General › External Device Manager › Device Connection Manager: turn on “Access notification”.";
+"guide.samsung.2" = "If the TV doesn’t ask when connecting: open the “Device Connection Manager” in its settings (usually General › External Device Manager, varies by year). Turn on access notification there and allow Zapuno in the device list.";
 "guide.samsung.3" = "When connecting for the first time, choose “Allow” on the TV.";
 "guide.sony.1" = "Switch the TV on and join the same Wi-Fi as the iPhone.";
-"guide.sony.2" = "Settings › Network › Home network › IP control: set “Authentication” to “Normal and Pre-Shared Key”.";
+"guide.sony.2" = "Open “IP control” in the settings (usually Network › Home network, on Google TV under BRAVIA Settings, varies by year): for “Authentication”, choose an option with “Pre-Shared Key”.";
 "guide.sony.3" = "Set a pre-shared key there, e.g. 0000.";
 "guide.sony.4" = "Enter the same key in Zapuno when connecting.";
 "kb.pad" = "Touchpad";
@@ -155,7 +155,7 @@
 "devices.ask.yes" = "Yes, update it";
 "devices.ask.no" = "No, a different TV";
 "devices.psk.title" = "Pre-shared key";
-"devices.psk.body" = "Set it on the Sony under Settings › Network › Home network › IP control, then enter it here.";
+"devices.psk.body" = "Set it on the Sony under IP control, then enter it here. You usually find it in Settings › Network › Home network or in BRAVIA Settings.";
 "devices.shot.name" = "Living room";
 "plus.b1" = "As many TVs as you own";
 "plus.b2" = "Check labels as often as you like (free: 3)";
@@ -207,7 +207,7 @@
 "pult.digits" = "Numbers";
 "pult.arrows" = "Arrows";
 "pult.pair" = "Pair";
-"key.unmute" = "Unmute";
+"key.unmute" = "Turn sound on";
 "key.pause" = "Pause";
 "kb.play" = "Play";
 "kb.swipe" = "Swipe";
@@ -277,3 +277,8 @@
 "a11y.pending" = "Not checked yet";
 "key.powerOn" = "On";
 "tafel.title" = "Big buttons";
+"key.power.short" = "On / Off";
+"check.try" = "Test “Home”";
+"check.allow.try" = "Not checked yet. Test “Home”: the TV then opens its home screen.";
+"devices.manual.comma" = "A comma becomes a dot.";
+"devices.manual.example" = "e.g. %@";

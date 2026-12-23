@@ -22,19 +22,24 @@ struct AppsView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 20)
-            ScrollView {
-                VStack(spacing: 16) {
-                    message
-                    grid
-                    if apps.count > 2 { TextButton(title: T("apps.order")) { ordering = true } }
-                    if store.current?.brand == .androidTV {
-                        Text(T("apps.android.note")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
-                            .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 8)
+            GeometryReader { geo in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        message
+                        if store.current?.brand == .androidTV {
+                            Text(T("apps.android.note")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
+                                .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 8).padding(.bottom, 16)
+                        }
+                        // Wenige Apps liegen unten beim Daumen; ab neun rollt die Liste von oben.
+                        if apps.count < 9 { Spacer(minLength: 0) }
+                        grid
+                        if apps.count > 2 { TextButton(title: T("apps.order")) { ordering = true }.padding(.top, 24) }
                     }
+                    .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 24)
+                    .frame(minHeight: geo.size.height, alignment: .top)
                 }
-                .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 24)
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .scrollBounceBehavior(.basedOnSize)
         }
         .pageBackground()
         .task(id: store.currentID) { await load() }
@@ -90,13 +95,13 @@ private struct AppPill: View {
     var body: some View {
         Button { action(app) } label: {
             VStack(spacing: 1) {
-                Text(app.name).font(StyleFont.text(18, .semibold)).foregroundStyle(store.isLit ? Palette.ink : Palette.sub)
+                Text(app.name).font(StyleFont.text(20, .semibold)).foregroundStyle(store.isLit ? Palette.ink : Palette.sub)
                     .lineLimit(isLast ? 1 : 2).minimumScaleFactor(0.8)
                 if isLast { Text(T("apps.last")).font(StyleFont.text(13)).foregroundStyle(Palette.sub).lineLimit(1).minimumScaleFactor(0.8) }
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, 14).padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: 64)
+            .frame(maxWidth: .infinity, minHeight: 80)
             .background { if isLast { shape.fill(store.isLit ? Palette.steer : Palette.idle) } else { shape.strokeBorder(Palette.pill, lineWidth: 1) } }
             .contentShape(Rectangle())
         }
@@ -105,7 +110,7 @@ private struct AppPill: View {
         .accessibilityValue(isLast ? T("apps.last") : "")
     }
 
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 32, style: .circular) }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 40, style: .circular) }
 }
 
 extension TVApp {

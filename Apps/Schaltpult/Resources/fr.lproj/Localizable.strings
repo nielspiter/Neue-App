@@ -41,7 +41,7 @@
 "ds.never" = "Jamais";
 "ds.never.1" = "Les touches, les chaînes et le texte saisi ne vont qu'à votre téléviseur, sur votre propre Wi-Fi.";
 "ds.sent" = "Est envoyé";
-"ds.sent.1" = "Uniquement si vous photographiez une étiquette : cette seule photo pour la lecture. Nous ne la conservons pas ; le service d’IA peut la garder brièvement.";
+"ds.sent.1" = "Uniquement si vous photographiez une étiquette : cette seule photo pour la lecture, avec la langue, la région et un identifiant aléatoire contre les abus. Nous ne la conservons pas ; le service d’IA peut la garder brièvement.";
 "err.denied" = "Le téléviseur a refusé.";
 "err.key" = "Touche inconnue.";
 "err.pair" = "Zapuno n’est plus associé à ce téléviseur.";
@@ -51,12 +51,12 @@
 "guide.philips.1" = "Allumez le téléviseur et connectez-le au même Wi-Fi que l'iPhone.";
 "guide.philips.2" = "Les Philips avec Google TV ou Android TV se connectent comme « Google TV ». Les autres Philips depuis 2016 environ exigent un appairage que Zapuno ne prend pas encore en charge.";
 "guide.roku.1" = "Allumez le Roku et connectez-le au même Wi-Fi que l'iPhone.";
-"guide.roku.2" = "Paramètres › Système › Paramètres système avancés › Contrôle par des applications mobiles : réglez « Accès réseau » sur Par défaut.";
+"guide.roku.2" = "Paramètres › Système › Paramètres système avancés › Contrôle par des applications mobiles : choisissez « Activé ». Sur certains appareils : « Par défaut ».";
 "guide.samsung.1" = "Allumez le téléviseur et connectez-le au même Wi-Fi que l'iPhone.";
-"guide.samsung.2" = "Paramètres › Général › Gestionnaire de périphériques externes › Gestionnaire de connexion des périphériques : activez « Notification d'accès ».";
+"guide.samsung.2" = "Si le téléviseur ne demande rien à la connexion : ouvrez dans ses paramètres le « Gestionnaire de connexion des périphériques » (en général Général › Gestionnaire de périphériques externes, selon l’année). Activez-y la notification d’accès et autorisez Zapuno dans la liste des appareils.";
 "guide.samsung.3" = "Lors de la première connexion, choisissez « Autoriser » sur le téléviseur.";
 "guide.sony.1" = "Allumez le téléviseur et connectez-le au même Wi-Fi que l'iPhone.";
-"guide.sony.2" = "Paramètres › Réseau › Réseau domestique › Contrôle IP : réglez « Authentification » sur « Normal et clé pré-partagée ».";
+"guide.sony.2" = "Ouvrez « Contrôle IP » dans les paramètres (en général Réseau › Réseau domestique, sur Google TV sous Paramètres BRAVIA, selon l’année) : pour « Authentification », choisissez une option avec « Pre-Shared Key » (clé pré-partagée).";
 "guide.sony.3" = "Définissez-y une clé pré-partagée, p. ex. 0000.";
 "guide.sony.4" = "Saisissez la même clé dans Zapuno lors de la connexion.";
 "kb.pad" = "Pavé tactile";
@@ -155,7 +155,7 @@
 "devices.ask.yes" = "Oui, mettre à jour";
 "devices.ask.no" = "Non, un autre téléviseur";
 "devices.psk.title" = "Clé pré-partagée";
-"devices.psk.body" = "À définir sur le Sony sous Réglages › Réseau › Réseau domestique › Contrôle IP, puis à saisir ici.";
+"devices.psk.body" = "À définir sur le Sony dans « Contrôle IP », puis à saisir ici. Il se trouve en général sous Paramètres › Réseau › Réseau domestique ou sous Paramètres BRAVIA.";
 "devices.shot.name" = "Salon";
 "plus.b1" = "Autant de téléviseurs que vous en avez";
 "plus.b2" = "Vérifier des étiquettes à volonté (gratuit : 3)";
@@ -207,7 +207,7 @@
 "pult.digits" = "Chiffres";
 "pult.arrows" = "Flèches";
 "pult.pair" = "Associer";
-"key.unmute" = "Activer";
+"key.unmute" = "Remettre le son";
 "key.pause" = "Pause";
 "kb.play" = "Lecture";
 "kb.swipe" = "Glisser";
@@ -277,3 +277,8 @@
 "a11y.pending" = "Pas encore vérifié";
 "key.powerOn" = "Marche";
 "tafel.title" = "Grandes touches";
+"key.power.short" = "On / Off";
+"check.try" = "Tester « Accueil »";
+"check.allow.try" = "Pas encore vérifié. Testez « Accueil » : le téléviseur ouvre alors son écran d’accueil.";
+"devices.manual.comma" = "La virgule devient un point.";
+"devices.manual.example" = "p. ex. %@";

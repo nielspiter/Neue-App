@@ -13,14 +13,13 @@ struct ChannelPillar: View {
     var body: some View {
         ZStack {
             Pillar(side: .left).fill(ready ? Palette.channel : Palette.idle)
-            GlowEdge(shape: Pillar(side: .left), color: Palette.onChannel, on: ready)
             if outlined { Pillar(side: .left).stroke(Palette.rim, lineWidth: 1.5) }
             VStack(spacing: 0) {
                 half("chevron.up", -1) { store.press(.channelUp, again: $0) }
                 half("chevron.down", 1) { store.press(.channelDown, again: $0) }
             }
             Text(T("pult.channel"))
-                .font(.system(size: Fit.size([T("pult.channel")], in: size.width - 10, large ? 26 : 17, least: 0.5), weight: .semibold))
+                .font(.system(size: Fit.size([T("pult.channel")], in: size.width - PillarMetrics.air, large ? 26 : 17, least: 0.5), weight: .semibold))
                 .lineLimit(1).allowsHitTesting(false)
         }
         .foregroundStyle(color)
@@ -51,12 +50,12 @@ struct VolumePillar: View {
     @Environment(\.scenePhase) private var phase
 
     private var ready: Bool { store.isLit }
-    private var level: Int? { ready ? store.volume.flatMap { $0.muted ? nil : $0.level } : nil }
+    /// Stumm: Die letzte Zahl bleibt durchgestrichen stehen.
+    private var level: Int? { ready ? store.volume?.level : nil }
 
     var body: some View {
         ZStack {
             Pillar(side: .right).fill(ready ? Palette.tone : Palette.idle)
-            GlowEdge(shape: Pillar(side: .right), color: Palette.onTone, on: ready)
             if outlined { Pillar(side: .right).stroke(Palette.rim, lineWidth: 1.5) }
             NudgeSymbol(name: "plus", size: PillarMetrics.symbol(large), pressed: slide?.start == 1, dy: -1)
                 .offset(y: -size.height / 4 - PillarMetrics.shift(size.height))
@@ -79,10 +78,11 @@ struct VolumePillar: View {
 
     private var middle: some View {
         let word = T("pult.volume.short")
-        let font = Fit.size([word], in: size.width - 10, large ? 26 : 17, least: 0.5)
+        let font = Fit.size([word], in: size.width - PillarMetrics.air, large ? 26 : 17, least: 0.5)
         return VStack(spacing: 0) {
             // Sehr niedrig (Tastatur offen): nur eins von beiden.
-            if let level { Text("\(level)").font(.system(size: large && size.height >= 250 ? 40 : 34, weight: .semibold)).monospacedDigit() }
+            if let level { Text("\(level)").font(.system(size: large && size.height >= 250 ? 40 : 34, weight: .semibold)).monospacedDigit()
+                .strikethrough(store.isMuted).foregroundStyle(store.isMuted ? Palette.sub : Palette.onTone) }
             if level == nil || PillarMetrics.holdsNumberAndWord(size.height) {
                 Text(word).font(.system(size: font, weight: level == nil || large ? .semibold : .medium)).lineLimit(1)
             }
@@ -148,6 +148,8 @@ struct SlideSteps: Equatable {
 }
 
 enum PillarMetrics {
+    /// Links und rechts bleiben neben einem Wort je 10 pt frei.
+    static let air: CGFloat = 20
     /// Zahl und Wort passen zwischen Plus und Minus; nur bei offener iPhone-Tastatur ist die Säule niedriger.
     static func holdsNumberAndWord(_ height: CGFloat) -> Bool { height >= 185 }
     static func symbol(_ large: Bool) -> CGFloat { large ? 32 : 28 }

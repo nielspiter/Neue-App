@@ -14,14 +14,14 @@ enum Palette {
     static let pill = dyn(0xC9CEE0, 0x3A4060)
     /// Gewähltes (Geräte, Preis, zuletzt geöffnete App).
     static let steer = dyn(0xE3EAFF, 0x1D2850)
-    /// Steuern: Kreis, Ziffern, Wischfläche. Dunkel sind alle Tastenflächen gleich ruhig, die Farbe trägt nur Kontur und Zeichen.
-    static let pad = dyn(0xE3EAFF, 0x181B28)
-    static let onPad = dyn(0x151A33, 0x7F9BFF)
+    /// Steuern: Kreis, Ziffern, Wischfläche. Dunkel sind alle Tastenflächen matt und ohne Rand.
+    static let pad = dyn(0xE3EAFF, 0x1E2850)
+    static let onPad = dyn(0x151A33, 0x8FA8FF)
     static let blue = dyn(0x2F55F0, 0x7E9BFF)
     static let onBlue = dyn(0xFFFFFF, 0x0A0C16)
-    static let tone = dyn(0xFFEFB0, 0x181B28)
+    static let tone = dyn(0xFFEFB0, 0x383119)
     static let onTone = dyn(0x151A33, 0xFFD43B)
-    static let channel = dyn(0xFFE0DA, 0x181B28)
+    static let channel = dyn(0xFFE0DA, 0x3A2529)
     static let onChannel = dyn(0x151A33, 0xFFA08C)
     /// Flächen ohne Verbindung.
     static let idle = dyn(0xEEF0F6, 0x1A1D2E)
@@ -30,13 +30,19 @@ enum Palette {
     static let bad = dyn(0xC5301F, 0xFF8F80)
     /// Vorgabetext in leeren Feldern.
     static let hint = dyn(0x686E88, 0xA3A9C8)
-    /// Der Fernseher antwortet in der Farbe der Taste, hell und dunkel gleich; `echoRest` ist der leere Teil über dem Pegel.
-    static let echoChannel = dyn(0xFFB3A6, 0xFFB3A6)
-    static let echoTone = dyn(0xFFD95A, 0xFFD95A)
-    static let echoRest = dyn(0xFFFFFF, 0xFFF3C4)
-    static let echoSteer = dyn(0x2B55EE, 0x2B55EE)
-    static let onEcho = dyn(0x0F1430, 0x0F1430)
-    static let onEchoSteer = dyn(0xFFFFFF, 0xFFFFFF)
+    /// Der Fernseher antwortet in der Farbe der Taste, im Dunkeln matt wie die Tasten; `echoRest` ist der leere Teil über dem Pegel.
+    static let echoChannel = dyn(0xFFB3A6, 0x3A2529)
+    static let onEchoChannel = dyn(0x0F1430, 0xFFB3A7)
+    static let echoTone = dyn(0xFFD95A, 0x383119)
+    static let echoRest = dyn(0xFFFFFF, 0x0A0C16)
+    static let onEchoTone = dyn(0x0F1430, 0xFFD43B)
+    static let echoSteer = dyn(0x2B55EE, 0x1E2850)
+    static let onEchoSteer = dyn(0xFFFFFF, 0xA9BBFF)
+    /// Stumm: bleibt im Fernseher stehen, solange er es meldet.
+    static let mute = dyn(0xFFDB5E, 0x383119)
+    static let onMute = dyn(0x12152E, 0xFFD43B)
+    /// Rahmen des gezeichneten Fernsehers, der antwortet.
+    static let tvEdge = dyn(0x151A33, 0xFFFFFF)
     /// Marke im gezeichneten Fernseher (die Scheibe ist `blue`).
     static let markChannel = dyn(0xFFB3A6, 0xFF9C8C)
     static let markTone = dyn(0xFFDB66, 0xFFD23F)
@@ -106,18 +112,6 @@ enum Screen {
 extension View {
     /// Grund über die ganze Fläche.
     func pageBackground() -> some View { background(Palette.bg.ignoresSafeArea()) }
-}
-
-/// Dunkel leuchten nur die Konturen: 2 pt innen am Rand, wie eine nachleuchtende Taste. Hell und ohne Verbindung nichts.
-struct GlowEdge<S: Shape>: View {
-    @Environment(\.colorScheme) private var scheme
-    let shape: S
-    let color: Color
-    let on: Bool
-
-    var body: some View {
-        if on && scheme == .dark { shape.stroke(color, lineWidth: 4).clipShape(shape).allowsHitTesting(false) }
-    }
 }
 
 /// Bildschirmfotos kleiner iPhones (`-shotSmall YES`, `-shotFrame 320x568`): die App als Ausschnitt auf dem großen Bildschirm.

@@ -41,7 +41,7 @@
 "ds.never" = "Nunca";
 "ds.never.1" = "Os botões premidos, os canais e o texto escrito só vão para o seu televisor, na sua própria Wi-Fi.";
 "ds.sent" = "É enviado";
-"ds.sent.1" = "Só quando fotografa uma etiqueta: essa única foto para leitura. Não a guardamos; o serviço de IA pode conservá-la por pouco tempo.";
+"ds.sent.1" = "Só quando fotografa uma etiqueta: essa única foto para leitura, com o idioma, a região e um identificador aleatório contra abusos. Não a guardamos; o serviço de IA pode conservá-la por pouco tempo.";
 "err.denied" = "O televisor recusou.";
 "err.key" = "Botão desconhecido.";
 "err.pair" = "O Zapuno já não está emparelhado com este televisor.";
@@ -51,12 +51,12 @@
 "guide.philips.1" = "Ligue o televisor e associe-o à mesma Wi-Fi que o iPhone.";
 "guide.philips.2" = "Os Philips com Google TV ou Android TV ligam-se como «Google TV». Outros Philips a partir de cerca de 2016 exigem um emparelhamento que o Zapuno ainda não suporta.";
 "guide.roku.1" = "Ligue a Roku e associe-a à mesma Wi-Fi que o iPhone.";
-"guide.roku.2" = "Definições › Sistema › Definições avançadas do sistema › Controlo por aplicações móveis: defina «Acesso à rede» como Predefinido.";
+"guide.roku.2" = "Definições › Sistema › Definições avançadas do sistema › Controlo por aplicações móveis: escolha «Ativado». Em alguns aparelhos chama-se «Predefinido».";
 "guide.samsung.1" = "Ligue o televisor e associe-o à mesma Wi-Fi que o iPhone.";
-"guide.samsung.2" = "Definições › Geral › Gestor de dispositivos externos › Gestor de ligação de dispositivos: ative «Notificação de acesso».";
+"guide.samsung.2" = "Se o televisor não perguntar ao ligar: abra nas definições o «Gestor de ligação de dispositivos» (normalmente Geral › Gestor de dispositivos externos, varia com o ano). Ative aí a notificação de acesso e permita o Zapuno na lista de dispositivos.";
 "guide.samsung.3" = "Na primeira ligação, escolha «Permitir» no televisor.";
 "guide.sony.1" = "Ligue o televisor e associe-o à mesma Wi-Fi que o iPhone.";
-"guide.sony.2" = "Definições › Rede › Rede doméstica › Controlo IP: defina «Autenticação» como «Normal e chave pré-partilhada».";
+"guide.sony.2" = "Abra «Controlo IP» nas definições (normalmente Rede › Rede doméstica; no Google TV, em Definições BRAVIA, varia com o ano): em «Autenticação», escolha uma opção com «Pre-Shared Key» (chave pré-partilhada).";
 "guide.sony.3" = "Defina aí uma chave pré-partilhada, p. ex., 0000.";
 "guide.sony.4" = "Introduza a mesma chave no Zapuno ao conectar.";
 "kb.pad" = "Touchpad";
@@ -155,7 +155,7 @@
 "devices.ask.yes" = "Sim, atualizar";
 "devices.ask.no" = "Não, outro televisor";
 "devices.psk.title" = "Chave pré-partilhada";
-"devices.psk.body" = "Defina-a no Sony em Definições › Rede › Rede doméstica › Controlo de IP e introduza-a aqui.";
+"devices.psk.body" = "Defina-a no Sony em «Controlo IP» e introduza-a aqui. Costuma estar em Definições › Rede › Rede doméstica ou em Definições BRAVIA.";
 "devices.shot.name" = "Sala";
 "plus.b1" = "Todos os televisores que tiver";
 "plus.b2" = "Verificar etiquetas sem limite (grátis: 3)";
@@ -207,7 +207,7 @@
 "pult.digits" = "Números";
 "pult.arrows" = "Setas";
 "pult.pair" = "Emparelhar";
-"key.unmute" = "Som";
+"key.unmute" = "Ligar o som";
 "key.pause" = "Pausa";
 "kb.play" = "Reproduzir";
 "kb.swipe" = "Deslizar";
@@ -277,3 +277,8 @@
 "a11y.pending" = "Ainda não verificado";
 "key.powerOn" = "Ligar";
 "tafel.title" = "Teclas grandes";
+"key.power.short" = "On / Off";
+"check.try" = "Testar «Início»";
+"check.allow.try" = "Ainda não verificado. Teste «Início»: o televisor abre então o ecrã inicial.";
+"devices.manual.comma" = "A vírgula passa a ponto.";
+"devices.manual.example" = "p. ex., %@";

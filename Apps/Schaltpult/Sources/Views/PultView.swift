@@ -44,6 +44,8 @@ private struct PultCanvas: View {
             PultRow(layout: layout, digits: showsDigits) { digits = false }
         }
         .animation(.easeInOut(duration: still ? 0.15 : 0.3), value: showsDigits)
+        // Ausgeschaltet verlieren die Tasten ihre Farbe weich; tippen lassen sie sich dabei sofort weiter.
+        .animation(.easeInOut(duration: still ? 0.2 : 0.3), value: store.isLit)
         .accessibilityElement(children: .contain)
     }
 }
@@ -56,7 +58,7 @@ private struct PultHead: View {
 
     /// 320 pt: Name und Taste rücken an den Rand der Säulen.
     private var edge: CGFloat { layout.width < 360 ? 16 : 24 }
-    private var key: PowerKey { PowerKey(large: layout.large, narrow: layout.width < 360) }
+    private var key: PowerKey { PowerKey(large: layout.large) }
     private var powerWidth: CGFloat { key.width(full: store.powerTitle, short: store.powerWord) }
     private var nameWidth: CGFloat { layout.width - 2 * edge - powerWidth - 8 }
     private var nameSize: CGFloat {
@@ -99,14 +101,13 @@ private struct PultHead: View {
 struct PowerKey: View {
     @Environment(TVStore.self) private var store
     let large: Bool
-    let narrow: Bool
 
     private var weight: UIFont.Weight { large ? .semibold : .medium }
     private var size: CGFloat { large ? 19 : 17 }
 
-    /// „Ein / Aus“, wo es kurz genug ist; „Encender / Apagar“ nicht: dort ein Wort, und VoiceOver sagt beide.
+    /// „Ein / Aus“, wo es kurz genug ist; für „Encender / Apagar“ steht „On / Off“, und VoiceOver sagt es ganz.
     func word(full: String, short: String) -> String {
-        !narrow && Fit.width(full, size, weight) <= 88 ? full : short
+        Fit.width(full, size, weight) <= 88 ? full : short
     }
 
     func width(full: String, short: String) -> CGFloat {
@@ -162,25 +163,21 @@ private struct PultMiddle: View {
     }
 }
 
-/// Stumm. „Ton an“ steht dort nur, wenn der Fernseher selbst „stumm“ gemeldet hat.
+/// Stumm. „Ton einschalten“ steht dort nur, wenn der Fernseher selbst „stumm“ gemeldet hat.
 struct MuteKey: View {
     @Environment(TVStore.self) private var store
     let size: CGSize
     let large: Bool
 
     var body: some View {
-        let muted = store.isLit && store.volume?.muted == true
+        let muted = store.isMuted
         let word = T(muted ? "key.unmute" : "key.mute"), symbol = muted ? "speaker.wave.2" : "speaker.slash"
-        let layout = large ? AnyLayout(VStackLayout(spacing: 1)) : AnyLayout(HStackLayout(spacing: 6))
         Button { store.press(.mute) } label: {
-            layout {
-                Image(systemName: symbol).font(.system(size: large ? 20 : 18, weight: .medium))
-                Text(word).font(.system(size: Fit.size([word], in: size.width - (large ? 16 : 46), large ? 19 : 16, least: 0.7), weight: .semibold)).lineLimit(1)
-            }
-            .foregroundStyle(muted ? Palette.onTone : (store.isLit ? Palette.ink : Palette.sub))
-            .frame(width: size.width, height: size.height)
-            .background { if muted { Capsule().fill(Palette.tone); GlowEdge(shape: Capsule(), color: Palette.onTone, on: true) } else { Capsule().strokeBorder(Palette.rim, lineWidth: 1) } }
-            .contentShape(Capsule())
+            Group { if muted { unmute(word) } else { mute(word) } }
+                .foregroundStyle(muted ? Palette.onTone : (store.isLit ? Palette.ink : Palette.sub))
+                .frame(width: size.width, height: size.height)
+                .background { if muted { Capsule().fill(Palette.tone) } else { Capsule().strokeBorder(Palette.rim, lineWidth: 1) } }
+                .contentShape(Capsule())
         }
         .buttonStyle(PressShrink())
         .accessibilityLabel(T("key.mute"))
@@ -188,6 +185,25 @@ struct MuteKey: View {
         .accessibilityAddTraits(.isToggle)
         .accessibilityShowsLargeContentViewer { Label(word, systemImage: symbol) }
     }
+
+    private func mute(_ word: String) -> some View {
+        let layout = large ? AnyLayout(VStackLayout(spacing: 1)) : AnyLayout(HStackLayout(spacing: 6))
+        return layout {
+            Image(systemName: "speaker.slash").font(.system(size: large ? 20 : 18, weight: .medium))
+            Text(word).font(.system(size: Fit.size([word], in: size.width - (large ? 16 : 46), large ? 19 : 16, least: 0.7), weight: .semibold)).lineLimit(1)
+        }
+    }
+
+    /// Zwei Zeilen ohne Zeichen: Das Wort sagt, was der Druck tut, nicht, wie es gerade ist.
+    private func unmute(_ word: String) -> some View {
+        let lines = EchoText(word, size: 15).lines
+        return Text(lines.joined(separator: "\n"))
+            .font(.system(size: Fit.size(lines, in: size.width - Self.air, large ? 19 : 15, least: 0.6), weight: .semibold))
+            .multilineTextAlignment(.center).lineLimit(lines.count)
+    }
+
+    /// Links und rechts 10 pt frei.
+    static let air: CGFloat = 20
 }
 
 /// Steuern: Ring mit OK in der Mitte, vier Tasten frei in den Ecken.
@@ -232,7 +248,6 @@ private struct SteerRing: View {
     var body: some View {
         ZStack {
             Circle().fill(ready ? Palette.pad : Palette.idle)
-            GlowEdge(shape: Circle(), color: Palette.onPad, on: ready)
             if outlined { Circle().stroke(Palette.rim, lineWidth: 1.5) }
             arrow(.up, "chevron.up", 270, 0, -1, 12)
             arrow(.down, "chevron.down", 90, 0, 1, 11)
@@ -315,7 +330,6 @@ private struct DigitPad: View {
             grid
                 .frame(width: layout.digits.width, height: layout.digits.height)
                 .clipShape(RoundedRectangle(cornerRadius: 40, style: .circular))
-                .overlay { GlowEdge(shape: RoundedRectangle(cornerRadius: 40, style: .circular), color: Palette.onPad, on: ready) }
                 .position(x: layout.digits.midX, y: layout.digits.midY)
             if store.current?.brand.hasColors != false {
                 ColorKeys(width: layout.digits.width, large: layout.large)
@@ -371,18 +385,23 @@ private struct DigitPad: View {
 }
 
 /// Farbtasten für Videotext und Mediatheken: neutral, mit Punkt und Wort, damit niemand Gelb mit der Ton-Säule verwechselt.
-private struct ColorKeys: View {
+struct ColorKeys: View {
+    static let gap: CGFloat = 4
+    static func one(_ width: CGFloat) -> CGFloat { (width - 3 * gap) / 4 }
+    /// Platz für das Wort: 10 pt Luft je Seite, auf 320 pt breiten iPhones 6.
+    static func room(_ width: CGFloat) -> CGFloat { one(width) - (width < 320 ? 12 : 20) }
+
     @Environment(TVStore.self) private var store
     let width: CGFloat
     let large: Bool
 
     var body: some View {
-        let one = (width - 3 * 5.7) / 4, words = TVKey.colors.map(\.word)
+        let one = Self.one(width), room = Self.room(width), words = TVKey.colors.map(\.word)
         // Passt Punkt und Wort nicht nebeneinander, steht der Punkt darüber.
         let base: CGFloat = large ? 19 : 15
         let beside = Fit.size(words, in: one - 32, base, least: 0.1) >= base * 0.8
-        let font = Fit.size(words, in: beside ? one - 32 : one - 10, base, least: 0.55)
-        HStack(spacing: 5.7) {
+        let font = Fit.size(words, in: beside ? one - 32 : room, base, least: 0.55)
+        HStack(spacing: Self.gap) {
             ForEach(TVKey.colors) { key in
                 Button { store.press(key) } label: {
                     let layout = beside ? AnyLayout(HStackLayout(spacing: 6)) : AnyLayout(VStackLayout(spacing: 2))

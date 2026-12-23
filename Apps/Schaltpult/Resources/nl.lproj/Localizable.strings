@@ -41,7 +41,7 @@
 "ds.never" = "Nooit";
 "ds.never.1" = "Toetsaanslagen, zenders en getypte tekst gaan alleen naar uw tv, via uw eigen wifi.";
 "ds.sent" = "Wordt verstuurd";
-"ds.sent.1" = "Alleen als u een sticker fotografeert: die ene foto om te lezen. Wij bewaren hem niet; de AI-dienst kan hem kort bewaren.";
+"ds.sent.1" = "Alleen als u een sticker fotografeert: die ene foto om te lezen, plus taal, regio en een willekeurige code tegen misbruik. Wij bewaren hem niet; de AI-dienst kan hem kort bewaren.";
 "err.denied" = "De tv heeft geweigerd.";
 "err.key" = "Onbekende toets.";
 "err.pair" = "Zapuno is niet meer met deze tv gekoppeld.";
@@ -51,12 +51,12 @@
 "guide.philips.1" = "Zet de tv aan en verbind hem met hetzelfde wifinetwerk als de iPhone.";
 "guide.philips.2" = "Philips-tv’s met Google TV of Android TV verbind je als ‘Google TV’. Andere Philips-tv’s vanaf ongeveer 2016 vereisen een koppeling die Zapuno nog niet ondersteunt.";
 "guide.roku.1" = "Zet de Roku aan en verbind hem met hetzelfde wifinetwerk als de iPhone.";
-"guide.roku.2" = "Instellingen › Systeem › Geavanceerde systeeminstellingen › Bediening via mobiele apps: zet ‘Netwerktoegang’ op Standaard.";
+"guide.roku.2" = "Instellingen › Systeem › Geavanceerde systeeminstellingen › Bediening via mobiele apps: kies ‘Ingeschakeld’. Op sommige apparaten heet het ‘Standaard’.";
 "guide.samsung.1" = "Zet de tv aan en verbind hem met hetzelfde wifinetwerk als de iPhone.";
-"guide.samsung.2" = "Instellingen › Algemeen › Beheer externe apparaten › Beheer apparaatverbinding: zet ‘Toegangsmelding’ aan.";
+"guide.samsung.2" = "Vraagt de tv niets bij het verbinden: open in de instellingen ‘Beheer apparaatverbinding’ (meestal Algemeen › Beheer externe apparaten, verschilt per bouwjaar). Zet daar de toegangsmelding aan en sta Zapuno toe in de apparatenlijst.";
 "guide.samsung.3" = "Kies bij de eerste verbinding ‘Toestaan’ op de tv.";
 "guide.sony.1" = "Zet de tv aan en verbind hem met hetzelfde wifinetwerk als de iPhone.";
-"guide.sony.2" = "Instellingen › Netwerk › Thuisnetwerk › IP-besturing: zet ‘Verificatie’ op ‘Normaal en vooraf gedeelde sleutel’.";
+"guide.sony.2" = "Open ‘IP-besturing’ in de instellingen (meestal Netwerk › Thuisnetwerk, bij Google TV onder BRAVIA-instellingen, verschilt per bouwjaar): kies bij ‘Verificatie’ een optie met ‘Pre-Shared Key’ (vooraf gedeelde sleutel).";
 "guide.sony.3" = "Stel daar een vooraf gedeelde sleutel in, bijv. 0000.";
 "guide.sony.4" = "Voer dezelfde sleutel in Zapuno in bij het verbinden.";
 "kb.pad" = "Touchpad";
@@ -155,7 +155,7 @@
 "devices.ask.yes" = "Ja, bijwerken";
 "devices.ask.no" = "Nee, een andere tv";
 "devices.psk.title" = "Vooraf gedeelde sleutel";
-"devices.psk.body" = "Stel hem op de Sony in via Instellingen › Netwerk › Thuisnetwerk › IP-besturing en voer hem hier in.";
+"devices.psk.body" = "Stel hem op de Sony in bij ‘IP-besturing’ en voer hem hier in. Meestal staat dat onder Instellingen › Netwerk › Thuisnetwerk of onder BRAVIA-instellingen.";
 "devices.shot.name" = "Woonkamer";
 "plus.b1" = "Zoveel tv’s als u heeft";
 "plus.b2" = "Zo vaak stickers controleren als u wilt (gratis: 3)";
@@ -207,7 +207,7 @@
 "pult.digits" = "Cijfers";
 "pult.arrows" = "Pijlen";
 "pult.pair" = "Koppelen";
-"key.unmute" = "Geluid";
+"key.unmute" = "Geluid aanzetten";
 "key.pause" = "Pauze";
 "kb.play" = "Afspelen";
 "kb.swipe" = "Vegen";
@@ -277,3 +277,8 @@
 "a11y.pending" = "Nog niet gecontroleerd";
 "key.powerOn" = "Aan";
 "tafel.title" = "Grote toetsen";
+"key.power.short" = "Aan / Uit";
+"check.try" = "‘Start’ testen";
+"check.allow.try" = "Nog niet gecontroleerd. Test ‘Start’: de tv opent dan het startscherm.";
+"devices.manual.comma" = "Een komma wordt een punt.";
+"devices.manual.example" = "bijv. %@";

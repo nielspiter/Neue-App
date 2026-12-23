@@ -12,6 +12,9 @@ struct CheckView: View {
     /// Der Fernseher kennt Zapuno nicht: Nochmal prüfen hülfe nicht. Marken ohne Kopplung koppeln nie.
     private var needsPairing: Bool { result?.needsPairing == true && store.current?.brand.pairing != TVBrand.Pairing.none }
 
+    /// Ohne Kopplung (Roku, Philips) zeigt nur eine Taste, ob er sich steuern lässt.
+    private var needsKey: Bool { result?.needsKey == true || (result?.needsPairing == true && !needsPairing) }
+
     /// Was am Fernseher einzustellen ist, wenn es am Zugriff hängt.
     private var steps: [String] {
         guard result?.lines.contains(where: { $0.key == "check.allow" && $0.status == .fail }) == true else { return [] }
@@ -68,6 +71,8 @@ struct CheckView: View {
         } else if needsPairing {
             MainButton(title: T("devices.repair")) { nav.close(.check); connector.repair(store.current) }
             TextButton(title: T("check.again")) { Task { await run() } }
+        } else if needsKey {
+            MainButton(title: T("check.try")) { Task { result = nil; await store.tryKey(); await run() } }
         } else {
             MainButton(title: T("check.again")) { Task { await run() } }.disabled(result == nil)
         }

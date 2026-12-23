@@ -40,6 +40,9 @@ final class AppNav {
         if let i = path.firstIndex(of: page) { path = Array(path[..<i]) }
     }
 
+    /// Nimmt nur diese Seite heraus; was darüber liegt (das Foto vom Typenschild), bleibt offen.
+    func drop(_ page: Page) { path.removeAll { $0 == page } }
+
     func home() { path = [] }
 
     /// Marke aus Begrüßung oder Typenschild-Foto: Die Suche prüft sie zuerst.

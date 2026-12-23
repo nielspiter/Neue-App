@@ -41,7 +41,7 @@
 "ds.never" = "Nigdy";
 "ds.never.1" = "Naciśnięcia przycisków, kanały i wpisany tekst trafiają tylko do telewizora, przez własną sieć Wi-Fi.";
 "ds.sent" = "Jest wysyłane";
-"ds.sent.1" = "Tylko przy fotografowaniu naklejki: to jedno zdjęcie do odczytu. My go nie zapisujemy; usługa AI może je krótko przechować.";
+"ds.sent.1" = "Tylko przy fotografowaniu naklejki: to jedno zdjęcie do odczytu, a także język, region i losowy identyfikator przeciw nadużyciom. My go nie zapisujemy; usługa AI może je krótko przechować.";
 "err.denied" = "Telewizor odmówił.";
 "err.key" = "Nieznany przycisk.";
 "err.pair" = "Zapuno nie jest już sparowane z tym telewizorem.";
@@ -51,12 +51,12 @@
 "guide.philips.1" = "Proszę włączyć telewizor i połączyć go z tą samą siecią Wi-Fi co iPhone.";
 "guide.philips.2" = "Telewizory Philips z Google TV lub Android TV połącz jako „Google TV”. Inne modele Philips od około 2016 r. wymagają parowania, którego Zapuno jeszcze nie obsługuje.";
 "guide.roku.1" = "Proszę włączyć Roku i połączyć je z tą samą siecią Wi-Fi co iPhone.";
-"guide.roku.2" = "Ustawienia › System › Zaawansowane ustawienia systemu › Sterowanie przez aplikacje mobilne: ustaw „Dostęp do sieci” na Domyślny.";
+"guide.roku.2" = "Ustawienia › System › Zaawansowane ustawienia systemu › Sterowanie przez aplikacje mobilne: wybierz „Włączone”. Na niektórych urządzeniach nazywa się to „Domyślne”.";
 "guide.samsung.1" = "Proszę włączyć telewizor i połączyć go z tą samą siecią Wi-Fi co iPhone.";
-"guide.samsung.2" = "Ustawienia › Ogólne › Menedżer urządzeń zewnętrznych › Menedżer połączeń urządzeń: włącz „Powiadomienie o dostępie”.";
+"guide.samsung.2" = "Jeśli telewizor nie pyta przy łączeniu: proszę otworzyć w ustawieniach „Menedżer połączeń urządzeń” (zwykle Ogólne › Menedżer urządzeń zewnętrznych, zależnie od rocznika). Tam włączyć powiadomienie o dostępie i zezwolić Zapuno na liście urządzeń.";
 "guide.samsung.3" = "Przy pierwszym połączeniu proszę wybrać „Zezwól” na telewizorze.";
 "guide.sony.1" = "Proszę włączyć telewizor i połączyć go z tą samą siecią Wi-Fi co iPhone.";
-"guide.sony.2" = "Ustawienia › Sieć › Sieć domowa › Sterowanie IP: ustaw „Uwierzytelnianie” na „Normalne i klucz wstępny”.";
+"guide.sony.2" = "Proszę otworzyć w ustawieniach „Sterowanie IP” (zwykle Sieć › Sieć domowa, w Google TV w Ustawieniach BRAVIA, zależnie od rocznika): w „Uwierzytelnianie” wybrać opcję z „Pre-Shared Key” (klucz wstępny).";
 "guide.sony.3" = "Tam ustaw klucz wstępny, np. 0000.";
 "guide.sony.4" = "Przy łączeniu wpisz ten sam klucz w Zapuno.";
 "kb.pad" = "Gładzik";
@@ -155,7 +155,7 @@
 "devices.ask.yes" = "Tak, zaktualizuj";
 "devices.ask.no" = "Nie, inny telewizor";
 "devices.psk.title" = "Klucz wstępny";
-"devices.psk.body" = "Proszę ustawić go w telewizorze Sony: Ustawienia › Sieć › Sieć domowa › Sterowanie IP, i wpisać tutaj.";
+"devices.psk.body" = "Proszę ustawić go w telewizorze Sony w „Sterowanie IP” i wpisać tutaj. Zwykle jest w Ustawienia › Sieć › Sieć domowa lub w Ustawieniach BRAVIA.";
 "devices.shot.name" = "Salon";
 "plus.b1" = "Tyle telewizorów, ile Państwo mają";
 "plus.b2" = "Sprawdzanie naklejek bez ograniczeń (bezpłatnie: 3)";
@@ -207,7 +207,7 @@
 "pult.digits" = "Cyfry";
 "pult.arrows" = "Strzałki";
 "pult.pair" = "Sparuj";
-"key.unmute" = "Dźwięk";
+"key.unmute" = "Włącz dźwięk";
 "key.pause" = "Pauza";
 "kb.play" = "Odtwórz";
 "kb.swipe" = "Przesuń";
@@ -277,3 +277,8 @@
 "a11y.pending" = "Jeszcze niesprawdzone";
 "key.powerOn" = "Wł.";
 "tafel.title" = "Duże klawisze";
+"key.power.short" = "Wł. / Wył.";
+"check.try" = "Przetestuj „Start”";
+"check.allow.try" = "Jeszcze nie sprawdzono. Proszę przetestować „Start”: telewizor otworzy ekran główny.";
+"devices.manual.comma" = "Przecinek zmienia się w kropkę.";
+"devices.manual.example" = "np. %@";

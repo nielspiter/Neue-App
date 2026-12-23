@@ -16,13 +16,22 @@
 14-ich -shotStage 2 -seedDemo YES -startPage devices,me
 20-pult-ruhe -shotStage 2 -seedDemo YES
 21-pult-stumm -shotStage 2 -seedDemo YES -shotState muted
+21a-tafel-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted
 22-blatt-einschalten -shotStage 2 -seedDemo YES -shotState sheet
+22a-pult-ausgehen-linie -shotStage 2 -seedDemo YES -shotState line
+22b-pult-ausgehen-punkt -shotStage 2 -seedDemo YES -shotState dot
+22c-pult-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark
+22d-tafel-ausgehen-linie -shotStage 2 -seedDemo YES -startPage tafel -shotState line
+22e-tafel-ausgehen-punkt -shotStage 2 -seedDemo YES -startPage tafel -shotState dot
+22f-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState dark
 23-pult-koppeln -shotStage 2 -seedDemo YES -shotState pair
 24-tafel-aus -shotStage 2 -seedDemo YES -startPage tafel -shotState off
 25-suche-gefunden -shotStage 2 -shotState found
 26-suche-nichts -shotStage 2 -shotState none
 27-geraete-gefunden -shotStage 2 -seedDemo YES -startPage devices -shotState foundlist
+27a-geraete-sucht-weiter -shotStage 2 -seedDemo YES -startPage devices -shotState foundlist,more
 28-adresse -shotStage 2 -seedDemo YES -shotState address
+28a-adresse-getippt -shotStage 2 -seedDemo YES -shotState address,typed
 29-marke -shotStage 0 -shotQuestion 1
 30-zustimmung -shotStage 2 -seedDemo YES -startPage label -shotConsent YES
 31-typenschild-ergebnis-offen -shotStage 2 -seedDemo YES -startPage label -shotScan YES -shotState open
@@ -40,6 +49,7 @@
 42-bezahlseite-ohne-preise -shotStage 2 -seedDemo YES -startPage full -shotState noprice
 43-tastatur-roku -shotStage 2 -seedDemo YES -startPage keyboard -shotState roku
 44-pruefung-zugriff -shotStage 2 -seedDemo YES -startPage check -shotState roku,noallow,open
+44a-pruefung-ohne-taste -shotStage 2 -seedDemo YES -startPage check -shotState roku,nokey
 45-pruefung-ohne-fernseher -shotStage 2 -startPage check -shotState notv
 46-pult-roku -shotStage 2 -seedDemo YES -shotState roku
 47-tafel-roku -shotStage 2 -seedDemo YES -startPage tafel -shotState roku
@@ -97,7 +107,12 @@ dark
 90-dunkel-pult -shotStage 2 -seedDemo YES -shotState ard
 91-dunkel-ziffern -shotStage 2 -seedDemo YES -shotState digits
 92-dunkel-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard
+90a-dunkel-stumm -shotStage 2 -seedDemo YES -shotState muted
+90b-dunkel-lauter -shotStage 2 -seedDemo YES -shotState louder
+90c-dunkel-pfeil -shotStage 2 -seedDemo YES -shotState arrow
 93-dunkel-aus -shotStage 2 -seedDemo YES -shotState off
+93a-dunkel-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark
+93b-dunkel-tastatur -shotStage 2 -seedDemo YES -startPage keyboard
 94-dunkel-suche -shotStage 2
 95-dunkel-apps -shotStage 2 -seedDemo YES -startPage apps
 96-dunkel-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two

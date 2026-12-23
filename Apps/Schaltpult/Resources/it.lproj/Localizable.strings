@@ -41,7 +41,7 @@
 "ds.never" = "Mai";
 "ds.never.1" = "Tasti premuti, canali e testo digitato vanno solo al Suo televisore, nel Suo Wi-Fi.";
 "ds.sent" = "Viene inviato";
-"ds.sent.1" = "Solo se fotografa un'etichetta: quella sola foto per la lettura. Noi non la salviamo; il servizio di IA può conservarla brevemente.";
+"ds.sent.1" = "Solo se fotografa un'etichetta: quella sola foto per la lettura, con lingua, regione e un codice casuale contro gli abusi. Noi non la salviamo; il servizio di IA può conservarla brevemente.";
 "err.denied" = "Il televisore ha rifiutato.";
 "err.key" = "Tasto sconosciuto.";
 "err.pair" = "Zapuno non è più associato a questo televisore.";
@@ -51,12 +51,12 @@
 "guide.philips.1" = "Accenda il televisore e lo colleghi allo stesso Wi-Fi dell'iPhone.";
 "guide.philips.2" = "I Philips con Google TV o Android TV si collegano come «Google TV». Gli altri Philips dal 2016 circa richiedono un abbinamento che Zapuno non supporta ancora.";
 "guide.roku.1" = "Accenda il Roku e lo colleghi allo stesso Wi-Fi dell'iPhone.";
-"guide.roku.2" = "Impostazioni › Sistema › Impostazioni di sistema avanzate › Controllo tramite app mobili: imposti «Accesso alla rete» su Predefinito.";
+"guide.roku.2" = "Impostazioni › Sistema › Impostazioni di sistema avanzate › Controllo tramite app mobili: scelga «Attivato». Su alcuni dispositivi si chiama «Predefinito».";
 "guide.samsung.1" = "Accenda il televisore e lo colleghi allo stesso Wi-Fi dell'iPhone.";
-"guide.samsung.2" = "Impostazioni › Generale › Gestione dispositivi esterni › Gestione connessione dispositivi: attivi «Notifica di accesso».";
+"guide.samsung.2" = "Se il televisore non chiede nulla alla connessione: apra nelle impostazioni «Gestione connessione dispositivi» (di solito Generale › Gestione dispositivi esterni, varia con l’anno). Attivi lì la notifica di accesso e consenta Zapuno nell’elenco dei dispositivi.";
 "guide.samsung.3" = "Alla prima connessione, scelga «Consenti» sul televisore.";
 "guide.sony.1" = "Accenda il televisore e lo colleghi allo stesso Wi-Fi dell'iPhone.";
-"guide.sony.2" = "Impostazioni › Rete › Rete domestica › Controllo IP: imposti «Autenticazione» su «Normale e chiave precondivisa».";
+"guide.sony.2" = "Apra «Controllo IP» nelle impostazioni (di solito Rete › Rete domestica, su Google TV in Impostazioni BRAVIA, varia con l’anno): in «Autenticazione» scelga un’opzione con «Pre-Shared Key» (chiave precondivisa).";
 "guide.sony.3" = "Imposti lì una chiave precondivisa, ad es. 0000.";
 "guide.sony.4" = "Inserisca la stessa chiave in Zapuno durante la connessione.";
 "kb.pad" = "Touchpad";
@@ -155,7 +155,7 @@
 "devices.ask.yes" = "Sì, aggiorna";
 "devices.ask.no" = "No, un altro televisore";
 "devices.psk.title" = "Chiave precondivisa";
-"devices.psk.body" = "La imposti sul Sony in Impostazioni › Rete › Rete domestica › Controllo IP e la inserisca qui.";
+"devices.psk.body" = "La imposti sul Sony in «Controllo IP» e la inserisca qui. Di solito si trova in Impostazioni › Rete › Rete domestica o in Impostazioni BRAVIA.";
 "devices.shot.name" = "Soggiorno";
 "plus.b1" = "Tutti i televisori che ha";
 "plus.b2" = "Verificare etichette senza limiti (gratis: 3)";
@@ -207,7 +207,7 @@
 "pult.digits" = "Numeri";
 "pult.arrows" = "Frecce";
 "pult.pair" = "Associa";
-"key.unmute" = "Audio";
+"key.unmute" = "Riattiva l’audio";
 "key.pause" = "Pausa";
 "kb.play" = "Play";
 "kb.swipe" = "Scorri";
@@ -277,3 +277,8 @@
 "a11y.pending" = "Non ancora verificato";
 "key.powerOn" = "Accendi";
 "tafel.title" = "Tasti grandi";
+"key.power.short" = "On / Off";
+"check.try" = "Prova «Home»";
+"check.allow.try" = "Non ancora verificato. Provi «Home»: il televisore apre la sua schermata iniziale.";
+"devices.manual.comma" = "La virgola diventa un punto.";
+"devices.manual.example" = "ad es. %@";

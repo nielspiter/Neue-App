@@ -105,7 +105,6 @@ private struct SwipePad: View {
         let ready = store.isLit, shape = Pillar(side: .left, outer: 54, inner: 22), room = max(40, size.width - 108)
         ZStack {
             shape.fill(ready ? Palette.pad : Palette.idle)
-            GlowEdge(shape: shape, color: Palette.onPad, on: ready)
             VStack(spacing: 4) {
                 Text(T("kb.swipe")).font(.system(size: Fit.size([T("kb.swipe")], in: room, large ? 26 : 20, least: 0.5), weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                 Text(T("kb.tapOK")).font(.system(size: Fit.size(T("kb.tapOK").split(separator: " ").map(String.init), in: room, large ? 20 : 15, least: 0.7, weight: .medium))).foregroundStyle(Palette.sub)

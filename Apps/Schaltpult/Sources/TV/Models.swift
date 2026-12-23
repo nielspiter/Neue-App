@@ -55,7 +55,7 @@ enum TVBrand: String, Codable, CaseIterable, Identifiable {
     /// Nimmt die Marke Text vom iPhone an?
     var canType: Bool { self != .sony && self != .philips }
     /// Kann ein Fernseher im Bereitschafts-WLAN wieder eingeschaltet werden? Bei LG und Philips nur ausschalten.
-    var canPowerOn: Bool { self != .lg && self != .philips }
+    var canPowerOn: Bool { powerKind != .offOnly }
 
     /// Schaltet EIN Befehl zwischen Abspielen und Anhalten um? Samsung, LG und Sony kennen dafür zwei getrennte Befehle;
     /// Zapuno weiß nie, was gerade läuft, und zeigt dort darum zwei Tasten.

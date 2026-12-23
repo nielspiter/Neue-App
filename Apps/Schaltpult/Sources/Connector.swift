@@ -19,6 +19,8 @@ final class Connector {
     var found: [FoundTV] = []
     /// Es wird noch gesucht, auch wenn schon ein Treffer dasteht.
     private(set) var isSearching = false
+    /// Ein Treffer steht da, und es können noch weitere kommen: Das steht dann dabei.
+    var keepsLooking: Bool { phase == .found && (isSearching || ShotArgs.has("more")) }
     /// Name eines bekannten Fernsehers, der unter neuer Adresse wiedergefunden wurde.
     private(set) var refound: String?
     var step: Step?

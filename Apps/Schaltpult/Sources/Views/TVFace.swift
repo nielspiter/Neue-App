@@ -14,19 +14,26 @@ struct TVFace: View {
     /// Kurze Fehler stehen hier, wenn daneben kein Platz ist (kleines iPhone).
     var showsNote = false
 
-    /// Weg des Pfeils bzw. des zusammenfallenden Bildes: 0 = Anfang, 1 = Ende.
+    @Environment(\.colorScheme) private var scheme
+
+    /// Weg des Pfeils: 0 = Anfang, 1 = Ende.
     @State private var way = 1.0
+    /// Das Bild geht aus wie bei der Röhre: Bild, Linie, Punkt, Wort. Beim Einschalten rückwärts.
+    enum Tube { case picture, line, dot, word }
+    @State private var tube = ShotArgs.tube
+    @State private var fall: Task<Void, Never>?
 
     private var isWaiting: Bool { busy || store.isWaiting }
     private var link: TVStore.Link { isWaiting ? .ready : store.link }
 
     var body: some View {
-        TVDrawing(size: size, color: link == .ready && !isDark ? Palette.ink : Palette.sub) {
+        TVDrawing(size: size, line: scheme == .dark ? 2 : 2.5, color: link == .ready && !isDark ? Palette.tvEdge : Palette.sub) {
             content.padding(.horizontal, 5)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background { screen.clipShape(RoundedRectangle(cornerRadius: size.height * 0.19, style: .continuous)) }
         }
             .onChange(of: store.echoes) { _, _ in react() }
+            .onDisappear { fall?.cancel(); tube = ShotArgs.tube }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(words)
     }
@@ -41,14 +48,18 @@ struct TVFace: View {
     private var ink: Color {
         switch tint {
         case .steer: Palette.onEchoSteer
-        case .channel, .tone: Palette.onEcho
+        case .channel: Palette.onEchoChannel
+        case .tone: Palette.onEchoTone
         case nil: isDark ? Palette.sub : Palette.ink
         }
     }
 
+    /// Der Fernseher hat „stumm“ gemeldet: Das Zeichen bleibt stehen, andere Antworten überdecken es nur kurz.
+    private var restsMuted: Bool { !isWaiting && link == .ready && store.isMuted && store.echo == nil && !(showsNote && store.note != nil) }
+
     /// Der Bildschirm füllt sich in der Farbe der Taste, beim Ton von unten bis zur gemeldeten Lautstärke.
     @ViewBuilder private var screen: some View {
-        if let tint {
+        if restsMuted { Palette.mute } else if let tint {
             ZStack(alignment: .bottom) {
                 switch tint {
                 case .channel: Palette.echoChannel
@@ -76,7 +87,7 @@ struct TVFace: View {
         case .silent: return T("tv.silent") + ". " + T("tv.silent.sub")
         case .unpaired: return T("tv.repair") + ". " + T("tv.repair.sub")
         case .ready where isDark: return T("key.power")
-        case .ready: return store.shown ?? store.note.map { T($0.messageKey) } ?? T("a11y.tv.ready")
+        case .ready: return store.shown ?? store.note.map { T($0.messageKey) } ?? T(store.isMuted ? "key.mute" : "a11y.tv.ready")
         }
     }
 
@@ -93,10 +104,12 @@ struct TVFace: View {
     @ViewBuilder private var answer: some View {
         if isDark && store.echo == nil { word(T("key.power")) } else if let e = store.echo {
             view(for: e).id(store.echoes)
-                .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.15)), removal: .identity))
+                .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: still ? 0.2 : 0.15)), removal: .identity))
         } else if showsNote, let n = store.note {
             Text(T(n.messageKey)).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7)
+        } else if restsMuted {
+            Image(systemName: "speaker.slash").font(.system(size: echo, weight: .semibold)).foregroundStyle(Palette.onMute)
         } else {
             RestMark(height: mark).transition(.opacity.animation(.easeIn(duration: 0.3)))
         }
@@ -110,14 +123,8 @@ struct TVFace: View {
             } else { word("\(v.level)") }
         case .text(let s): word(s)
         case .arrow(let key): arrow(key)
-        case .off:
-            // Das Bild fällt zu einer Linie zusammen, dann steht dort „Aus“.
-            ZStack {
-                Capsule().fill(Palette.ink)
-                    .frame(width: size.width * (0.8 - 0.5 * way), height: 2.5 + (size.height * 0.6) * (1 - way))
-                    .opacity(way < 1 && !still ? 1 : 0)
-                word(T("key.power")).opacity(way < 1 && !still ? 0 : 1)
-            }
+        case .off: tubeView(T("key.power"))
+        case .on: tubeView(T("key.powerOn"))
         }
     }
 
@@ -149,9 +156,42 @@ struct TVFace: View {
     }
 
     private func react() {
+        fall?.cancel()
+        tube = .word
         guard !still else { return }
-        way = 0
-        withAnimation(.easeOut(duration: store.echo == .off ? 0.3 : 0.35)) { way = 1 }
+        switch store.echo {
+        case .off: play([(.picture, 0, 0.02), (.line, 0.18, 0.18), (.dot, 0.14, 0.54), (.word, 0.15, 0)])
+        case .on: play([(.dot, 0, 0.1), (.line, 0.14, 0.14), (.picture, 0.18, 0.18), (.word, 0.15, 0)])
+        default:
+            way = 0
+            withAnimation(.easeOut(duration: 0.35)) { way = 1 }
+        }
+    }
+
+    /// Reines Bild: Tasten warten nie darauf, und die nächste Antwort bricht es ab. Je Schritt: Form, Dauer, Zeit bis zum nächsten.
+    private func play(_ steps: [(shape: Tube, seconds: Double, rest: Double)]) {
+        tube = steps[0].shape
+        fall = Task { @MainActor in
+            for (i, step) in steps.enumerated() {
+                if i > 0 { withAnimation(.easeInOut(duration: step.seconds)) { tube = step.shape } }
+                try? await Task.sleep(for: .seconds(step.rest))
+                if Task.isCancelled { return }
+            }
+        }
+    }
+
+    private func tubeView(_ text: String) -> some View {
+        let shape: CGSize = switch tube {
+        case .picture: CGSize(width: size.width * 0.8, height: size.height * 0.66)
+        case .line: CGSize(width: size.width * 0.8, height: 3)
+        case .dot, .word: CGSize(width: 8, height: 8)
+        }
+        return ZStack {
+            RoundedRectangle(cornerRadius: tube == .picture ? size.height * 0.1 : 4, style: .continuous).fill(Palette.blue)
+                .frame(width: shape.width, height: shape.height)
+                .opacity(tube == .word ? 0 : 1)
+            word(text).opacity(tube == .word ? 1 : 0)
+        }
     }
 }
 

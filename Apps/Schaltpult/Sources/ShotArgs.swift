@@ -4,7 +4,7 @@ import Foundation
 /// Nur für automatische Bildschirmfotos in der CI (Apps/Schaltpult/screenshots.txt):
 /// `-seedDemo YES` legt Beispiel-Fernseher an, `-startPage devices,me` öffnet Seiten der Reihe nach,
 /// `-shotState digits|off|pair|muted|sheet|two|long|ard|arrow|unlocked|empty|found|none|foundlist|roku|noprice|allow|code|fail|psk|address|ask|bad|open`
-/// zeigt Zustände, die sonst einen echten Fernseher brauchen (auch `louder`, `noallow`, `notv`). Mehrere mit Komma.
+/// zeigt Zustände, die sonst einen echten Fernseher brauchen (auch `louder`, `noallow`, `nokey`, `notv`, `typed`, `more`; ausgeschaltet: `line`, `dot`, `dark`). Mehrere mit Komma.
 /// `-shotSmall YES` zeigt die Maße des kleinen iPhones, `-shotFrame 320x568` jede andere Größe. Es wird nie etwas gesucht oder gesendet.
 enum ShotArgs {
     #if DEBUG
@@ -27,6 +27,9 @@ enum ShotArgs {
 
     static func has(_ state: String) -> Bool { states.contains(state) }
 
+    /// Standbild beim Ausschalten: Linie, Punkt oder das Wort „Aus“.
+    static var tube: TVFace.Tube { has("line") ? .line : (has("dot") ? .dot : .word) }
+
     static let found = FoundTV(host: "192.168.178.49", brand: .lg, name: "LG webOS", model: "")
 
     static func client(for d: TVDevice) -> TVClient { isActive ? DemoClient(device: d, muted: has("muted")) : TVClients.make(for: d) }
@@ -41,7 +44,7 @@ enum ShotArgs {
     static var check: ConnectionCheck? {
         guard isActive else { return nil }
         if has("notv") { return .withoutTV(onWifi: true) }
-        return .evaluate(onWifi: true, sameSubnet: true, reachable: !has("bad"), access: has("noallow") ? .unclear : .ok, ms: 12)
+        return .evaluate(onWifi: true, sameSubnet: true, reachable: !has("bad"), access: has("noallow") ? .denied : (has("nokey") ? .untested : .ok), ms: 12)
     }
 
     @MainActor
@@ -66,6 +69,7 @@ enum ShotArgs {
         if has("arrow") { store.show(.arrow(.left), .steer) }
         if has("louder") { store.show(.volume(TVVolume(level: 18, max: 100)), .tone) }
         if has("sheet") { store.show(.off); store.sheet = .powerOn }
+        if has("line") || has("dot") || has("dark") { store.shotOff(); store.show(.off) }
         nav.path = (d.string(forKey: "startPage") ?? "").split(separator: ",").compactMap { AppNav.Page(rawValue: String($0)) }
         let google = FoundTV(host: "192.168.178.52", brand: .androidTV, name: "Google TV", model: "")
         if has("allow") { connector.step = .waiting(FoundTV(host: "192.0.2.1", brand: .lg, name: T("devices.shot.name"), model: "")) }

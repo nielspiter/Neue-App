@@ -8,6 +8,7 @@ struct SearchView: View {
     @Environment(AppNav.self) private var nav
     @Environment(Connector.self) private var connector
     let isAdding: Bool
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         VStack(spacing: 0) {
@@ -26,7 +27,10 @@ struct SearchView: View {
             if connector.phase == .searching || connector.phase == .idle {
                 MainButton(title: T("devices.on.now")) { connector.search() }
                     .frame(maxWidth: 480)
-                    .padding(.horizontal, 24).padding(.vertical, 8).padding(.bottom, 20)
+                    .padding(.horizontal, 24).padding(.top, textSize.isAccessibilitySize ? 12 : 8).padding(.bottom, 28)
+                    .frame(maxWidth: .infinity)
+                    // Große Schrift: Der Inhalt rollt sichtbar unter einer Linie durch, statt mitten im Wort zu enden.
+                    .overlay(alignment: .top) { if textSize.isAccessibilitySize { Rectangle().fill(Palette.line).frame(height: 1) } }
             }
         }
         .pageBackground()
@@ -35,7 +39,7 @@ struct SearchView: View {
         .onChange(of: connector.phase) { _, now in
             announce(now)
             // Treffer beim Hinzufügen stehen in „Geräte“ unter „Gefunden“.
-            if isAdding && now == .found { nav.close(.search) }
+            if isAdding && now == .found { nav.drop(.search) }
         }
     }
 
@@ -61,17 +65,18 @@ struct SearchView: View {
     }
 
     @ViewBuilder private func content(low: Bool) -> some View {
-        let tv = low ? CGSize(width: 162, height: 99) : CGSize(width: 216, height: 132)
+        let large = textSize.isAccessibilitySize
+        let tv = large ? CGSize(width: 130, height: 80) : (low ? CGSize(width: 162, height: 99) : CGSize(width: 216, height: 132))
         switch connector.phase {
         case .idle, .searching:
-            SearchingTV(size: tv).padding(.top, 20).padding(.bottom, low ? 28 : 44)
+            SearchingTV(size: tv).padding(.top, large ? 4 : 20).padding(.bottom, large ? 20 : (low ? 28 : 44))
             headline(T("devices.on.title"),
                      nav.expectedBrand.map { T("devices.on.brand", $0.name) } ?? T("devices.on.sub"), Palette.sub)
             // Niemand muss die Suche abwarten: ruhige Zeilen, der blaue Knopf bleibt der eine.
-            VStack(spacing: 0) { OtherWays(symbols: true) }.padding(.top, low ? 24 : 36)
+            VStack(spacing: 0) { OtherWays(symbols: true) }.padding(.top, large ? 12 : (low ? 24 : 36))
         case .found:
             picture(tv, still: false, low: low)
-            headline(T("devices.found"), connector.isSearching ? T("devices.on.sub") : nil, Palette.sub)
+            headline(T("devices.found"), connector.keepsLooking ? T("devices.on.sub") : nil, Palette.sub)
             VStack(spacing: 0) {
                 FoundList()
                 RowButton(symbol: "arrow.clockwise", title: T("devices.search.again")) { connector.search() }

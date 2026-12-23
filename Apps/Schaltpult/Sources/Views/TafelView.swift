@@ -5,6 +5,7 @@ import SwiftUI
 struct TafelView: View {
     @Environment(TVStore.self) private var store
     @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.accessibilityReduceMotion) private var still
     @AppStorage(Prefs.favouritesKey) private var favouritesRaw = ""
     @State private var unlocked = ShotArgs.has("unlocked")
     /// Gesperrt angetippt oder gerade festgehalten: 2 s lang steht da, wie es geht.
@@ -54,6 +55,7 @@ struct TafelView: View {
             }
             TafelBack(large: layout.large, height: layout.backHeight).position(x: layout.width / 2, y: layout.backY)
         }
+        .animation(.easeInOut(duration: still ? 0.2 : 0.3), value: store.isLit)
         .accessibilityElement(children: .contain)
     }
 
@@ -231,7 +233,6 @@ private struct Rocker: View {
         .frame(width: size.width, height: size.height)
         .background(Palette.bg)
         .clipShape(shape)
-        .overlay { GlowEdge(shape: shape, color: color, on: store.isLit) }
         .overlay { if outlined { shape.stroke(Palette.rim, lineWidth: 1.5) } }
     }
 
@@ -286,7 +287,6 @@ private struct FavouriteKey: View {
             Circle().strokeBorder(Palette.rim, style: StrokeStyle(lineWidth: 1.5, dash: [5, 5]))
         } else {
             Circle().fill(store.isLit ? Palette.channel : Palette.idle)
-            GlowEdge(shape: Circle(), color: Palette.onChannel, on: store.isLit)
             if unlocked { Circle().strokeBorder(Palette.blue, lineWidth: 2) }
         }
     }

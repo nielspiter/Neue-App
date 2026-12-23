@@ -105,6 +105,13 @@ struct DevicesView: View {
                 .accessibilityAddTraits(.isHeader).padding(.top, 20)
             FoundList()
         }
+        if connector.keepsLooking {
+            HStack(spacing: 12) {
+                ProgressView().accessibilityHidden(true)
+                Text(T("devices.on.sub")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, 14)
+        }
         RowButton(title: T("devices.search.again")) { nav.open(.search); connector.search() }
         OtherWays()
     }

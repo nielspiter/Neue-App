@@ -90,8 +90,11 @@ private struct EntryPage: View {
     @Environment(Connector.self) private var connector
     @Environment(\.dynamicTypeSize) private var size
     let kind: Kind
-    @State private var text = ""
+    @State private var text = ShotArgs.has("typed") ? LocalNet.typed("192,168,178,40") : ""
     @FocusState private var focused: Bool
+
+    /// Zahlentastaturen mit Komma statt Punkt (Deutsch, Französisch …).
+    private var hasComma: Bool { Locale.current.decimalSeparator == "," }
 
     private var isReady: Bool {
         switch kind {
@@ -110,7 +113,10 @@ private struct EntryPage: View {
                     .padding(.top, kind == .code ? 12 : 28)
                 if kind != .address { note(17).padding(.top, 8) }
                 if kind == .code { CodeField(text: $text, focused: $focused).padding(.top, 24) } else { field.padding(.top, 20) }
-                if kind == .address { note(15).padding(.top, 14) }
+                if kind == .address {
+                    if hasComma { Text(T("devices.manual.comma")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).padding(.top, 14) }
+                    note(15).padding(.top, hasComma ? 6 : 14)
+                }
                 MainButton(title: T(kind == .address ? "devices.manual.check" : "devices.connect"), action: go)
                     .disabled(!isReady || connector.isChecking)
                     .padding(.top, 24)
@@ -156,7 +162,7 @@ private struct EntryPage: View {
     }
 
     private var field: some View {
-        TextField(T(title), text: $text, prompt: Text(verbatim: kind == .address ? "192.168.178.40" : "0000").foregroundColor(Palette.hint))
+        TextField(T(title), text: $text, prompt: Text(verbatim: kind == .address ? T("devices.manual.example", "192.168.178.40") : "0000").foregroundColor(Palette.hint))
             .keyboardType(kind == .address ? .decimalPad : .asciiCapable)
             .textInputAutocapitalization(.never).autocorrectionDisabled()
             .focused($focused)

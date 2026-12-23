@@ -53,8 +53,8 @@ struct PultLayout: Equatable {
             x = large ? 44 : 40
             ys = [300 + more, 469 + more]
             rowY = (large ? 535 : 537) + more
-            digits = CGRect(x: 16, y: 268 + more, width: width - 32, height: 178)
-            colorsY = (large ? 452 : 456) + more
+            digits = CGRect(x: 16, y: 268 + more, width: width - 32, height: 182)
+            colorsY = (large ? 456 : 460) + more
         } else {
             // Alles hängt am unteren Rand: Auf höheren Geräten wächst nur der Platz unter der Kopfzeile.
             let drop = size.height - (small ? 667 : 852)

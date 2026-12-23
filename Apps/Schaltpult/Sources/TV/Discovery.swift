@@ -223,6 +223,8 @@ struct ConnectionCheck: Equatable {
     /// Was der Fernseher zum Zugriff sagt. `unclear`: keine brauchbare Antwort, er wacht vielleicht gerade auf.
     enum Access: Equatable {
         case ok, denied, unpaired, unsupported, unclear
+        /// Er antwortet, hat aber noch keine Taste angenommen: nichts behaupten.
+        case untested
 
         init(after e: TVError) {
             self = switch e {
@@ -241,6 +243,7 @@ struct ConnectionCheck: Equatable {
             case .unpaired: "check.allow.pending"
             case .unsupported: "err.model"
             case .unclear: "err.timeout"
+            case .untested: "check.allow.try"
             }
         }
     }
@@ -248,6 +251,8 @@ struct ConnectionCheck: Equatable {
     var lines: [Line]
     /// Hilft nur neu koppeln? Bei einer unklaren Antwort nie.
     var needsPairing = false
+    /// Fehlt nur noch eine angenommene Taste?
+    var needsKey = false
 
     /// 1 gleiches WLAN · 2 Fernseher erreichbar · 3 Zugriff erlaubt · 4 Antwortzeit. Der erste Fehler bestimmt den nächsten Schritt.
     static func evaluate(onWifi: Bool, sameSubnet: Bool, reachable: Bool, access: Access, ms: Int?) -> ConnectionCheck {
@@ -257,6 +262,9 @@ struct ConnectionCheck: Equatable {
         guard onWifi && sameSubnet else { return ConnectionCheck(lines: l + pending(from: 2)) }
         l.append(Line(key: "check.reach", status: reachable ? .ok : .fail, detailKey: reachable ? nil : "check.reach.fail"))
         guard reachable else { return ConnectionCheck(lines: l + pending(from: 3)) }
+        if access == .untested {
+            return ConnectionCheck(lines: l + [Line(key: "check.allow", status: .pending, detailKey: access.detailKey)] + pending(from: 4), needsKey: true)
+        }
         guard access == .ok else {
             return ConnectionCheck(lines: l + [Line(key: "check.allow", status: .fail, detailKey: access.detailKey)] + pending(from: 4),
                                    needsPairing: access == .denied || access == .unpaired)
@@ -278,6 +286,6 @@ struct ConnectionCheck: Equatable {
     }
 
     /// Der nächste Schritt für den Nutzer: Detail-Text der ersten nicht-grünen Zeile.
-    var nextStepKey: String? { lines.first { $0.status == .fail || $0.status == .warn }?.detailKey }
+    var nextStepKey: String? { lines.first { $0.status != .ok && $0.detailKey != nil }?.detailKey }
     var allGood: Bool { lines.allSatisfy { $0.status == .ok } }
 }

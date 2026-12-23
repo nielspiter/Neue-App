@@ -41,7 +41,7 @@
 "ds.never" = "Nie";
 "ds.never.1" = "Tastendrücke, Sendernamen und Getipptes gehen nur an Ihren Fernseher im eigenen WLAN.";
 "ds.sent" = "Wird übertragen";
-"ds.sent.1" = "Nur wenn Sie ein Typenschild fotografieren: dieses eine Foto zur Auswertung. Wir speichern es nicht; der KI-Dienst kann es kurz vorhalten.";
+"ds.sent.1" = "Nur wenn Sie ein Typenschild fotografieren: dieses eine Foto zur Auswertung, dazu Sprache, Region und eine zufällige Kennung gegen Missbrauch. Wir speichern es nicht; der KI-Dienst kann es kurz vorhalten.";
 "err.denied" = "Der Fernseher hat abgelehnt.";
 "err.key" = "Kennt diese Taste nicht.";
 "err.pair" = "Zapuno ist mit diesem Fernseher nicht mehr gekoppelt.";
@@ -51,12 +51,12 @@
 "guide.philips.1" = "Fernseher einschalten und ins selbe WLAN wie das iPhone.";
 "guide.philips.2" = "Philips mit Google TV oder Android TV verbinden Sie als „Google TV“. Andere Philips ab etwa 2016 verlangen eine Kopplung, die Zapuno noch nicht kann.";
 "guide.roku.1" = "Roku einschalten und ins selbe WLAN wie das iPhone.";
-"guide.roku.2" = "Einstellungen › System › Erweitert › Steuerung durch mobile Apps: „Netzwerkzugriff“ auf Standard.";
+"guide.roku.2" = "Einstellungen › System › Erweiterte Systemeinstellungen › Steuerung durch mobile Apps: auf „Aktiviert“ stellen. Auf manchen Geräten heißt es „Standard“.";
 "guide.samsung.1" = "Fernseher einschalten und ins selbe WLAN wie das iPhone.";
-"guide.samsung.2" = "Einstellungen › Allgemein › Externe Geräteverwaltung › Geräteverbindungsmanager: „Zugriffsbenachrichtigung“ an.";
+"guide.samsung.2" = "Fragt der Fernseher beim Verbinden nicht: in den Einstellungen den „Geräteverbindungsmanager“ öffnen (meist Allgemein › Externe Geräteverwaltung, je nach Baujahr anders). Dort die Zugriffsbenachrichtigung einschalten und Zapuno in der Geräteliste zulassen.";
 "guide.samsung.3" = "Beim ersten Verbinden am Fernseher „Zulassen“ wählen.";
 "guide.sony.1" = "Fernseher einschalten und ins selbe WLAN wie das iPhone.";
-"guide.sony.2" = "Einstellungen › Netzwerk › Heimnetzwerk › IP-Steuerung: „Authentifizierung“ auf „Normal und Pre-Shared Key“.";
+"guide.sony.2" = "In den Einstellungen „IP-Steuerung“ öffnen (meist Netzwerk › Heimnetzwerk, bei Google TV unter BRAVIA-Einstellungen, je nach Baujahr anders): Bei „Authentifizierung“ eine Einstellung mit „Pre-Shared Key“ wählen.";
 "guide.sony.3" = "Dort einen Vorab-Schlüssel festlegen, z. B. 0000.";
 "guide.sony.4" = "Beim Verbinden in Zapuno denselben Schlüssel eingeben.";
 "kb.pad" = "Wischfläche";
@@ -155,7 +155,7 @@
 "devices.ask.yes" = "Ja, übernehmen";
 "devices.ask.no" = "Nein, anderer Fernseher";
 "devices.psk.title" = "Vorab-Schlüssel";
-"devices.psk.body" = "Am Sony unter Einstellungen › Netzwerk › Heimnetzwerk › IP-Steuerung festlegen und hier eingeben.";
+"devices.psk.body" = "Am Sony bei der IP-Steuerung festlegen und hier eingeben. Sie steht meist unter Einstellungen › Netzwerk › Heimnetzwerk oder unter BRAVIA-Einstellungen.";
 "devices.shot.name" = "Wohnzimmer";
 "plus.b1" = "So viele Fernseher, wie Sie haben";
 "plus.b2" = "Typenschilder prüfen, so oft Sie wollen (gratis: 3)";
@@ -207,7 +207,7 @@
 "pult.digits" = "Ziffern";
 "pult.arrows" = "Pfeile";
 "pult.pair" = "Koppeln";
-"key.unmute" = "Ton an";
+"key.unmute" = "Ton einschalten";
 "key.pause" = "Pause";
 "kb.play" = "Abspielen";
 "kb.swipe" = "Wischen";
@@ -277,3 +277,8 @@
 "a11y.pending" = "Noch nicht geprüft";
 "key.powerOn" = "Ein";
 "tafel.title" = "Große Tasten";
+"key.power.short" = "Ein / Aus";
+"check.try" = "„Start“ testen";
+"check.allow.try" = "Noch nicht geprüft. „Start“ testen: Dann öffnet der Fernseher seine Startseite.";
+"devices.manual.comma" = "Komma wird zum Punkt.";
+"devices.manual.example" = "z. B. %@";

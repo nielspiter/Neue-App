@@ -40,7 +40,7 @@ VORHER WISSEN, OB ES GEHT
 Fotografieren Sie das Typenschild hinten am Fernseher. Zapuno erkennt Marke, Modell und Jahr und sagt klar: geht, wahrscheinlich, noch nicht oder geht nicht – und welche Einstellung am Fernseher eingeschaltet sein muss. Das Foto wird nur dafür übertragen. Wir speichern es nicht; der KI-Dienst kann es kurz vorhalten. Die ersten 3 Prüfungen sind gratis.
 
 DAS PULT
-Rundes Steuerkreuz mit großer OK-Taste, hohes Lautstärke-Rad für den Daumen, Sender, Zahlen, Farbtasten für Videotext und Mediatheken, Wiedergabe. Festhalten wiederholt die Taste.
+Rundes Steuerkreuz mit großer OK-Taste, hohe Ton-Säule für den Daumen, Sender, Zahlen, Farbtasten für Videotext und Mediatheken, Wiedergabe. Festhalten wiederholt die Taste.
 
 DIE GROSSE TAFEL
 Wenige, große Tasten mit Haltesperre gegen versehentliches Umschalten – für Eltern, Großeltern und Kinder. Drei Lieblingssender auf einen Tipp.
@@ -93,7 +93,7 @@ KNOW BEFORE YOU START
 Take a photo of the label on the back of your TV. Zapuno reads brand, model and year and tells you clearly: works, likely, not yet or doesn't work – and which setting must be switched on at the TV. The photo is sent only for this. We do not store it; the AI service may keep it briefly. Your first 3 checks are free.
 
 THE REMOTE
-Round d-pad with a big OK button, tall volume wheel for your thumb, channels, numbers, colour keys for teletext and streaming apps, playback. Hold a key to repeat it.
+Round d-pad with a big OK button, tall volume column for your thumb, channels, numbers, colour keys for teletext and streaming apps, playback. Hold a key to repeat it.
 
 THE BIG BOARD
 A few large keys with a hold lock against accidental switching – for parents, grandparents and kids. Three favourite channels one tap away.
@@ -120,7 +120,7 @@ SAVOIR AVANT DE COMMENCER
 Photographiez l'étiquette au dos du téléviseur. Zapuno lit la marque, le modèle et l'année et vous dit clairement : compatible, probable, pas encore ou incompatible – et quel réglage activer sur le téléviseur. La photo est envoyée uniquement à cette fin. Nous ne la conservons pas ; le service d’IA peut la garder brièvement. Les 3 premières vérifications sont gratuites.
 
 LA TÉLÉCOMMANDE
-Pavé directionnel rond avec grand bouton OK, haute molette de volume pour le pouce, chaînes, chiffres, touches de couleur pour le télétexte et les services de replay, lecture. Maintenir une touche la répète.
+Pavé directionnel rond avec grand bouton OK, haute colonne de volume pour le pouce, chaînes, chiffres, touches de couleur pour le télétexte et les services de replay, lecture. Maintenir une touche la répète.
 
 LE GRAND TABLEAU
 Quelques grandes touches avec verrou de maintien contre les changements involontaires – pour les parents, les grands-parents et les enfants. Trois chaînes favorites en un geste.
@@ -147,7 +147,7 @@ SABERLO ANTES DE EMPEZAR
 Fotografíe la etiqueta de la parte trasera del televisor. Zapuno lee la marca, el modelo y el año y le dice claramente: funciona, probablemente, todavía no o no funciona, y qué ajuste debe activar en el televisor. La foto solo se envía para esto. No la guardamos; el servicio de IA puede conservarla brevemente. Las 3 primeras comprobaciones son gratis.
 
 EL MANDO
-Cruceta redonda con un gran botón OK, rueda de volumen alta para el pulgar, canales, números, teclas de color para teletexto y plataformas, reproducción. Mantener pulsada una tecla la repite.
+Cruceta redonda con un gran botón OK, columna de volumen alta para el pulgar, canales, números, teclas de color para teletexto y plataformas, reproducción. Mantener pulsada una tecla la repite.
 
 EL PANEL GRANDE
 Pocas teclas grandes con bloqueo de pulsación contra cambios accidentales: para padres, abuelos y niños. Tres canales favoritos a un toque.
@@ -174,7 +174,7 @@ SAPERLO PRIMA DI INIZIARE
 Fotografa l'etichetta sul retro del televisore. Zapuno legge marca, modello e anno e ti dice chiaramente: funziona, probabile, non ancora o non funziona, e quale impostazione attivare sul televisore. La foto viene inviata solo a questo scopo. Noi non la salviamo; il servizio di IA può conservarla brevemente. Le prime 3 verifiche sono gratuite.
 
 IL TELECOMANDO
-Croce direzionale rotonda con grande tasto OK, alta rotella del volume per il pollice, canali, numeri, tasti colorati per televideo e app di streaming, riproduzione. Tenendo premuto un tasto, si ripete.
+Croce direzionale rotonda con grande tasto OK, alta colonna del volume per il pollice, canali, numeri, tasti colorati per televideo e app di streaming, riproduzione. Tenendo premuto un tasto, si ripete.
 
 LA TAVOLA GRANDE
 Pochi tasti grandi con blocco a pressione prolungata contro i cambi involontari: per genitori, nonni e bambini. Tre canali preferiti a portata di tocco.
@@ -201,7 +201,7 @@ SABER ANTES DE COMEÇAR
 Fotografe a etiqueta na parte de trás do televisor. O Zapuno lê a marca, o modelo e o ano e diz-lhe claramente: funciona, provavelmente, ainda não ou não funciona – e que definição tem de ativar no televisor. A foto é enviada apenas para isso. Não a guardamos; o serviço de IA pode conservá-la por pouco tempo. As 3 primeiras verificações são gratuitas.
 
 O COMANDO
-Cruz direcional redonda com um grande botão OK, roda de volume alta para o polegar, canais, números, teclas de cor para teletexto e serviços de streaming, reprodução. Manter uma tecla premida repete-a.
+Cruz direcional redonda com um grande botão OK, coluna de volume alta para o polegar, canais, números, teclas de cor para teletexto e serviços de streaming, reprodução. Manter uma tecla premida repete-a.
 
 O PAINEL GRANDE
 Poucas teclas grandes com bloqueio de pressão contra mudanças acidentais – para pais, avós e crianças. Três canais favoritos à distância de um toque.
@@ -228,7 +228,7 @@ WETEN VOORDAT JE BEGINT
 Fotografeer het typeplaatje achter op je tv. Zapuno leest merk, model en jaar en zegt duidelijk: werkt, waarschijnlijk, nog niet of werkt niet – en welke instelling op de tv aan moet staan. De foto wordt alleen hiervoor verstuurd. Wij bewaren hem niet; de AI-dienst kan hem kort bewaren. De eerste 3 controles zijn gratis.
 
 DE AFSTANDSBEDIENING
-Rond pijltjeskruis met grote OK-knop, hoog volumewiel voor je duim, zenders, cijfers, kleurtoetsen voor teletekst en streamingapps, afspelen. Een toets ingedrukt houden herhaalt hem.
+Rond pijltjeskruis met grote OK-knop, hoge volumekolom voor je duim, zenders, cijfers, kleurtoetsen voor teletekst en streamingapps, afspelen. Een toets ingedrukt houden herhaalt hem.
 
 HET GROTE BORD
 Een paar grote toetsen met vasthoudslot tegen per ongeluk omschakelen – voor ouders, grootouders en kinderen. Drie favoriete zenders met één tik.
@@ -255,7 +255,7 @@ WIEDZ, ZANIM ZACZNIESZ
 Zrób zdjęcie tabliczki znamionowej z tyłu telewizora. Zapuno odczyta markę, model i rok i powie jasno: działa, prawdopodobnie, jeszcze nie albo nie działa – oraz które ustawienie trzeba włączyć w telewizorze. Zdjęcie jest wysyłane tylko w tym celu. My go nie zapisujemy; usługa AI może je krótko przechować. Pierwsze 3 sprawdzenia są bezpłatne.
 
 PILOT
-Okrągły krzyżyk kierunkowy z dużym przyciskiem OK, wysokie pokrętło głośności pod kciuk, kanały, cyfry, kolorowe przyciski do telegazety i serwisów streamingowych, odtwarzanie. Przytrzymanie przycisku powtarza go.
+Okrągły krzyżyk kierunkowy z dużym przyciskiem OK, wysoka kolumna głośności pod kciuk, kanały, cyfry, kolorowe przyciski do telegazety i serwisów streamingowych, odtwarzanie. Przytrzymanie przycisku powtarza go.
 
 DUŻA TABLICA
 Kilka dużych przycisków z blokadą przytrzymania przeciw przypadkowemu przełączaniu – dla rodziców, dziadków i dzieci. Trzy ulubione kanały na jedno dotknięcie.
@@ -276,7 +276,7 @@ PRYWATNOŚĆ
 Polecenia trafiają bezpośrednio do telewizora w Twojej sieci Wi-Fi, nigdy przez internet. Lista urządzeń i klucze parowania zostają na iPhonie. Do analizy wysyłane jest tylko zdjęcie tabliczki i tylko wtedy, gdy tego chcesz.
 
 ## Bildschirmfotos (Reihenfolge)
-1. Pult mit Steuerkreuz und Lautstärke-Rad – „Ihr Fernseher. Ihr Daumen. Kein Wochenabo.“
+1. Pult mit Steuerkreuz und Ton-Säule – „Ihr Fernseher. Ihr Daumen. Kein Wochenabo.“
 2. Typenschild-Ergebnis mit Foto und grünem Haken „Geht“ – „Vorher wissen, ob es geht.“
 3. Große Tafel – „Große Tasten für die ganze Familie.“
 4. Verbindungs-Prüfung – „Fehler in Klartext, mit dem nächsten Schritt.“
