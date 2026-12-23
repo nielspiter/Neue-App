@@ -10,6 +10,9 @@
  ],
  "empfehlung": 0,
  "prio": 3,
- "status": "offen",
- "erstellt": "2026-12-15T03:05:00Z"
+ "status": "erledigt",
+ "erstellt": "2026-12-15T03:05:00Z",
+ "antwort": "„du“ (wie bisher)",
+ "erledigt": "2026-12-23T14:45:00Z",
+ "umgesetzt": "Keine Änderung nötig: die App spricht schon mit „du“."
 }

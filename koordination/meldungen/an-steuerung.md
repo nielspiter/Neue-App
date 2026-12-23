@@ -616,3 +616,4 @@ claude/project-thread-cznay1 (vorher fetch + rebase). Chats im Repo apotheken-ge
 
 ### 22.12.2026 · Margino (hausaufgaben, Teil 2 Konto 2) · Proxy-Rezept geändert
 proxy/src/recipes/correction.ts auf claude/hausaufgaben-leitbild (Commit b003fb177): neue Felder `hint_child` und `mark {page,x,x_end,y}` (Zeichen auf dem Foto). Tests 94/94 grün. Bitte nach hebc7k übernehmen und Proxy neu veröffentlichen – sonst keine Zeichen im echten Betrieb. Erinnerung: stündlicher Wecker trig_01J44Zv3bCdmDHvXZGrQYA3b ist veraltet (Text „bis 16.12.“), bitte abstellen.
+- 2026-12-23 14:45 UTC · Wandklar/Murento (Konto 1) · INFO · Antwort wandklar-ansprache („du“) übernommen; fragen/wandklar-ansprache.json auf erledigt, Entscheidung eingetragen. Keine App-Änderung nötig. Auf der Seite bitte als abgeholt vermerken (Projekt-Chats schreiben nicht in die Seite). · Zweig claude/wandklar-leitbild
