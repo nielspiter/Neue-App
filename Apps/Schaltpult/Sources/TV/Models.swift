@@ -57,8 +57,17 @@ enum TVBrand: String, Codable, CaseIterable, Identifiable {
     /// Kann ein Fernseher im Bereitschafts-WLAN wieder eingeschaltet werden? Bei LG und Philips nur ausschalten.
     var canPowerOn: Bool { self != .lg && self != .philips }
 
-    /// Bestätigt die Marke Befehle? Nur dann zeigt das Pult, was der Fernseher gemeldet hat.
-    var answers: Bool { self != .samsung && self != .androidTV }
+    /// Schaltet EIN Befehl zwischen Abspielen und Anhalten um? Samsung, LG und Sony kennen dafür zwei getrennte Befehle;
+    /// Zapuno weiß nie, was gerade läuft, und zeigt dort darum zwei Tasten.
+    var playToggles: Bool { [.roku, .philips, .androidTV, .demo].contains(self) }
+    /// Farbtasten gibt es überall außer bei Roku.
+    var hasColors: Bool { self != .roku }
+
+    /// Hilft nach dieser Antwort nur ein neues Koppeln? Samsung und Sony lehnen damit immer die ganze Verbindung ab,
+    /// LG nur den einen Befehl.
+    func asksPairing(after e: TVError) -> Bool {
+        e == .needsPairing || (e == .denied && (self == .samsung || self == .sony))
+    }
 
     /// Steuerbar (Google/Android TV seit Teil 3 über Protokoll v2).
     var supported: Bool { true }
@@ -103,11 +112,11 @@ struct TVDevice: Codable, Identifiable, Hashable {
 
 /// Fehler beim Steuern, immer mit Klartext-Schritt (SOLL V2).
 enum TVError: Error, Equatable {
+    case noTV                  // noch kein Fernseher gespeichert
     case notReachable          // Fernseher antwortet nicht (aus, Tiefschlaf, anderes WLAN)
     case denied                // am Fernseher abgelehnt
     case needsPairing          // noch nicht gekoppelt / Schlüssel abgelaufen
     case unsupportedKey        // Marke kennt die Taste nicht
-    case unsupportedBrand
     case unsupportedModel      // Marke ja, aber dieses Gerät verlangt eine Kopplung, die Zapuno nicht kann
     case noField               // Google TV: am Fernseher ist kein Eingabefeld offen
     case powerOff              // ausgeschaltet und nicht erreichbar: Einschalten geht nicht

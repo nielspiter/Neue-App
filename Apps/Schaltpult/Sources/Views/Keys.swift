@@ -1,0 +1,250 @@
+import SwiftUI
+
+/// Tippfläche, die sofort beim Berühren sendet und beim Festhalten alle 0,18 s wiederholt.
+struct RepeatArea<Label: View>: View {
+    var shape = AnyShape(Rectangle())
+    /// `true` = Wiederholung.
+    let action: (Bool) -> Void
+    @ViewBuilder let label: (Bool) -> Label
+    @State private var timer: Timer?
+    @State private var pressed = false
+
+    var body: some View {
+        label(pressed)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(shape)
+            .onLongPressGesture(minimumDuration: 60, maximumDistance: 40, pressing: { down in
+                pressed = down
+                stop()
+                if down {
+                    action(false)
+                    timer = Timer.scheduledTimer(withTimeInterval: 0.18, repeats: true) { _ in Task { @MainActor in action(true) } }
+                }
+            }, perform: {})
+            .onDisappear(perform: stop)
+    }
+
+    private func stop() { timer?.invalidate(); timer = nil }
+}
+
+/// Zeichen, das sich beim Drücken 3 pt in seine Richtung bewegt.
+struct NudgeSymbol: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    let name: String
+    let size: CGFloat
+    var weight: Font.Weight = .semibold
+    let pressed: Bool
+    var dx: CGFloat = 0
+    var dy: CGFloat = 0
+
+    var body: some View {
+        Image(systemName: name)
+            .font(.system(size: size, weight: weight))
+            .offset(x: pressed && !still ? dx * 3 : 0, y: pressed && !still ? dy * 3 : 0)
+            .opacity(pressed && still ? 0.5 : 1)
+            .animation(pressed ? .easeOut(duration: 0.1) : .snappy(duration: 0.2), value: pressed)
+    }
+}
+
+/// Gedrückt: die ganze Form auf 97 %; bei „Bewegung reduzieren“ nur blasser.
+struct PressShrink: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { Face(configuration: configuration) }
+
+    private struct Face: View {
+        @Environment(\.accessibilityReduceMotion) private var still
+        let configuration: Configuration
+
+        var body: some View {
+            let on = configuration.isPressed
+            configuration.label
+                .scaleEffect(on && !still ? 0.97 : 1)
+                .opacity(on && still ? 0.6 : 1)
+                .animation(on ? .easeOut(duration: 0.1) : .snappy(duration: 0.2), value: on)
+        }
+    }
+}
+
+/// Freie Taste: gedrückt erscheint ein blasser Kreis dahinter.
+struct PressHalo: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background {
+                Circle().fill(Palette.steer).frame(width: 64, height: 64).opacity(configuration.isPressed ? 1 : 0)
+                    .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            }
+    }
+}
+
+/// Zeichen über Wort (Ecktasten, untere Reihe, Tasten der Tastatur). Langes Drücken zeigt das Wort groß.
+struct SymbolKey: View {
+    /// SF-Zeichen; „123“ steht als Text.
+    let symbol: String
+    let word: String
+    var wordSize: CGFloat = 15
+    var symbolSize: CGFloat = 23
+    var bold = false
+    var color: Color = Palette.ink
+    var lines = 1
+    let size: CGSize
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Group {
+                    if symbol == "123" { Text(verbatim: "123").font(.system(size: symbolSize - 2, weight: .semibold)) } else {
+                        Image(systemName: symbol).font(.system(size: symbolSize, weight: .medium))
+                    }
+                }
+                .frame(height: 26)
+                Text(word).font(.system(size: wordSize, weight: bold ? .semibold : .medium))
+                    .multilineTextAlignment(.center).lineLimit(lines).minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(color)
+            .frame(width: size.width, height: size.height)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressHalo())
+        .accessibilityLabel(word)
+        .accessibilityShowsLargeContentViewer {
+            if symbol == "123" { Text(word) } else { Label(word, systemImage: symbol) }
+        }
+    }
+}
+
+/// Hauptknopf: blaue Pille, höchstens einer je Zustand. Gesperrt: neutral.
+struct MainButton: View {
+    @Environment(\.isEnabled) private var on
+    @Environment(\.dynamicTypeSize) private var size
+    let title: String
+    var height: CGFloat = 60
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(StyleFont.text(17, .semibold))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 20).padding(.vertical, size.isAccessibilitySize ? 14 : 8)
+                .frame(maxWidth: .infinity, minHeight: height)
+                .foregroundStyle(on ? Palette.onBlue : Palette.sub)
+                .background(on ? Palette.blue : Palette.neutral, in: RoundedRectangle(cornerRadius: 30, style: .circular))
+                .contentShape(RoundedRectangle(cornerRadius: 30, style: .circular))
+        }
+        .buttonStyle(PressShrink())
+    }
+}
+
+/// Zweiter Weg: nur blauer Text.
+struct TextButton: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(StyleFont.text(17, .semibold)).foregroundStyle(Palette.blue)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressShrink())
+    }
+}
+
+/// Zeile einer Liste: Zeichen (freiwillig), Wort, Wert, Pfeil, Linie darunter.
+struct RowButton: View {
+    var symbol: String?
+    let title: String
+    var value: String?
+    var weight: Font.Weight = .medium
+    var color: Color = Palette.ink
+    var height: CGFloat = 56
+    var arrow = true
+    var line = true
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { RowFace(symbol: symbol, title: title, value: value, weight: weight, color: color, height: height, arrow: arrow, line: line) }
+            .buttonStyle(PressShrink())
+    }
+}
+
+struct RowFace: View {
+    @Environment(\.dynamicTypeSize) private var size
+    var symbol: String?
+    let title: String
+    var value: String?
+    var weight: Font.Weight = .medium
+    var color: Color = Palette.ink
+    var height: CGFloat = 56
+    var arrow = true
+    var line = true
+
+    var body: some View {
+        // Große Schrift: Der Wert steht unter dem Wort, sonst bliebe für beide zu wenig Platz.
+        let stack = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
+        HStack(spacing: 14) {
+            if let symbol { Image(systemName: symbol).font(.system(size: 20)).frame(width: 26).accessibilityHidden(true) }
+            stack {
+                Text(title).font(StyleFont.text(17, weight)).foregroundStyle(color)
+                if !size.isAccessibilitySize { Spacer(minLength: 0) }
+                if let value { Text(value).font(StyleFont.text(17)).foregroundStyle(Palette.sub) }
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            if arrow { Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.sub).accessibilityHidden(true) }
+        }
+        .foregroundStyle(color)
+        .padding(.vertical, 8)
+        .frame(minHeight: height)
+        .overlay(alignment: .bottom) { if line { Rectangle().fill(Palette.line).frame(height: 1) } }
+        .contentShape(Rectangle())
+    }
+}
+
+/// Kreuz zum Schließen bzw. Pfeil zurück, 44 pt.
+struct CloseButton: View {
+    var symbol = "xmark"
+    var label = "plus.close"
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 20, weight: .medium)).foregroundStyle(Palette.ink)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(PressHalo())
+        .accessibilityLabel(T(label))
+    }
+}
+
+/// Seitentitel links, Schließen rechts.
+struct PageHead: View {
+    let title: String
+    let onClose: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Text(title).font(StyleFont.title()).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            CloseButton(action: onClose).padding(.trailing, -10)
+        }
+        .padding(.leading, 24).padding(.trailing, 24)
+        .padding(.top, 4)
+    }
+}
+
+/// Fehler: Kreuz und Satz.
+struct FaultLine: View {
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: "xmark").font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.bad).accessibilityHidden(true)
+            Text(text).font(StyleFont.text(17)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

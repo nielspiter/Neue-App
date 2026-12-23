@@ -1,0 +1,186 @@
+import SwiftUI
+import PhotoCore
+
+/// Einstieg: Begrüßung und eine Frage, dann sucht Zapuno schon den Fernseher. Der Preis steht vor dem ersten Schritt da.
+struct IntroView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(AppNav.self) private var nav
+    @Environment(\.accessibilityReduceMotion) private var still
+    @AppStorage(Prefs.stageKey) private var stage = 0
+    @State private var step = UserDefaults.standard.integer(forKey: "shotQuestion")
+
+    var body: some View {
+        ZStack {
+            if step == 0 { WelcomePage { go(1) }.transition(.opacity) } else {
+                BrandPage(onBack: { go(0) }, onChoice: finish).transition(.opacity)
+            }
+        }
+        .pageBackground()
+        .task { await core.purchases.loadProducts() }
+    }
+
+    private func go(_ to: Int) { withAnimation(.easeInOut(duration: still ? 0.15 : 0.25)) { step = to } }
+
+    /// Marke bekannt: diese zuerst suchen. „Weiß ich nicht“: gleich das Typenschild fotografieren.
+    private func finish(_ brand: TVBrand?) {
+        let answer = brand?.rawValue ?? "unknown"
+        var answers = OnboardingStore.load()
+        answers["brand"] = answer
+        OnboardingStore.save(answers)
+        UserDefaults.standard.set(answer, forKey: Prefs.brandKey)
+        nav.expectedBrand = brand
+        nav.path = brand == nil ? [.label] : []
+        stage = Prefs.stageDone
+    }
+}
+
+private struct Counter: View {
+    let step: Int
+    var body: some View { Text(T("q.counter", step, 2)).font(StyleFont.text(13)).monospacedDigit().foregroundStyle(Palette.sub) }
+}
+
+private struct WelcomePage: View {
+    @Environment(\.dynamicTypeSize) private var size
+    let onNext: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Counter(step: 1).frame(height: 44)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    // Das Pult in den Farben, die gleich gelten: Sender, Ton, Steuern.
+                    if !size.isAccessibilitySize {
+                        MiniPult(scale: Screen.isLow ? 0.42 : 0.62)
+                            .frame(maxWidth: .infinity).padding(.top, 14).padding(.bottom, 32).accessibilityHidden(true)
+                    }
+                    Text(T("q.welcome.title")).font(StyleFont.title()).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                    Text(T("q.welcome.sub")).font(StyleFont.text(17)).foregroundStyle(Palette.sub).padding(.top, 8)
+                    Text(T("welcome.brands")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).padding(.top, 16)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 480)
+                .padding(.horizontal, 24).padding(.bottom, 12)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            MainButton(title: T("common.next"), action: onNext).frame(maxWidth: 480).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
+        }
+    }
+}
+
+/// Das Pult verkleinert, als Bild. Der Fernseher sagt „Hallo“.
+private struct MiniPult: View {
+    let scale: CGFloat
+
+    var body: some View {
+        VStack(spacing: 25 * scale / 0.62) {
+            HStack(alignment: .top, spacing: 0) {
+                column(.left, Palette.channel, Palette.onChannel, "chevron.up", "chevron.down")
+                Spacer(minLength: 0)
+                TVDrawing(size: CGSize(width: 174 * scale, height: 122 * scale)) {
+                    Text(T("welcome.hello")).font(.system(size: 39 * scale, weight: .semibold)).foregroundStyle(Palette.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 6)
+                }
+                .padding(.top, 26 * scale)
+                Spacer(minLength: 0)
+                column(.right, Palette.tone, Palette.onTone, "plus", "minus")
+            }
+            .frame(width: 434 * scale)
+            ZStack {
+                Circle().fill(Palette.steer)
+                Circle().fill(Palette.blue).frame(width: 108 * scale, height: 108 * scale)
+                Text(T("key.ok")).font(.system(size: 26 * scale, weight: .semibold)).foregroundStyle(Palette.onBlue)
+                symbol("chevron.up").offset(y: -96 * scale)
+                symbol("chevron.down").offset(y: 96 * scale)
+                symbol("chevron.left").offset(x: -96 * scale)
+                symbol("chevron.right").offset(x: 96 * scale)
+            }
+            .foregroundStyle(Palette.ink)
+            .frame(width: 272 * scale, height: 272 * scale)
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func symbol(_ name: String) -> some View { Image(systemName: name).font(.system(size: 29 * scale, weight: .semibold)) }
+
+    private func column(_ side: Pillar.Side, _ fill: Color, _ color: Color, _ top: String, _ bottom: String) -> some View {
+        VStack {
+            symbol(top).frame(height: 30 * scale)
+            Spacer(minLength: 0)
+            symbol(bottom).frame(height: 30 * scale)
+        }
+        .foregroundStyle(color)
+        .padding(.vertical, 38 * scale)
+        .frame(width: 108 * scale, height: 300 * scale)
+        .background(Pillar(side: side).fill(fill))
+    }
+}
+
+private struct BrandPage: View {
+    @Environment(CoreServices.self) private var core
+    let onBack: () -> Void
+    let onChoice: (TVBrand?) -> Void
+
+    private let brands: [TVBrand] = [.samsung, .lg, .roku, .sony, .philips]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Counter(step: 2).frame(maxWidth: .infinity, minHeight: 44)
+                .overlay(alignment: .leading) { CloseButton(symbol: "chevron.left", label: "common.back", action: onBack).padding(.leading, 14) }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("q.brand.title")).font(StyleFont.title()).foregroundStyle(Palette.ink)
+                        .accessibilityAddTraits(.isHeader).padding(.top, 14).padding(.bottom, 16)
+                    ForEach(brands) { b in line(b.name) { onChoice(b) } }
+                    unknown
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 480)
+                .padding(.horizontal, 24).padding(.bottom, 16)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            Text(price).font(StyleFont.text(13)).foregroundStyle(Palette.sub)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
+        }
+    }
+
+    private var price: String {
+        let offers = Offers(core.purchases)
+        guard let once = offers.lifetime?.price, let year = offers.year?.price else { return T("q.price.open") }
+        return T("q.price", once, year)
+    }
+
+    private func line(_ name: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(name).font(StyleFont.text(22, .semibold))
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.sub).accessibilityHidden(true)
+            }
+            .foregroundStyle(Palette.ink)
+            .frame(minHeight: 64)
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressShrink())
+    }
+
+    private var unknown: some View {
+        Button { onChoice(nil) } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("q.brand.unknown")).font(StyleFont.text(22, .semibold)).foregroundStyle(Palette.ink)
+                    Text(T("devices.label")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "camera").font(.system(size: 22, weight: .medium)).foregroundStyle(Palette.blue).accessibilityHidden(true)
+            }
+            .frame(minHeight: 76)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressShrink())
+    }
+}

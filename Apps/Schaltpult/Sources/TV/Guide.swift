@@ -43,16 +43,15 @@ enum Guide {
 
     enum Verdict: String { case yes, unsure, notYet, no }
 
-    /// Schritt-Schlüssel je System. Zahl der Schritte bewusst klein (≤ 4).
+    /// Schritt-Schlüssel je Marke, bei der am Fernseher erst etwas eingestellt werden muss (≤ 4).
     static func steps(for brand: TVBrand) -> [String] {
         switch brand {
         case .samsung: (1...3).map { "guide.samsung.\($0)" }
-        case .lg: (1...2).map { "guide.lg.\($0)" }
         case .roku: (1...2).map { "guide.roku.\($0)" }
         case .sony: (1...4).map { "guide.sony.\($0)" }
         case .philips: (1...2).map { "guide.philips.\($0)" }
-        case .androidTV: ["guide.android.1"]
-        case .demo: ["guide.demo.1"]
+        // LG und Google TV brauchen keine Einstellung: Was zu tun ist, steht beim Verbinden auf der Seite.
+        case .lg, .androidTV, .demo: []
         }
     }
 

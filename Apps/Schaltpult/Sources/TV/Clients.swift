@@ -5,7 +5,8 @@ import Security
 protocol TVClient: AnyObject {
     var device: TVDevice { get }
     /// Verbinden bzw. koppeln. Bei Samsung/LG erscheint dabei „Zulassen?“ am Fernseher.
-    func connect() async throws
+    /// `anew`: neu koppeln, den gespeicherten Schlüssel übergehen. Er bleibt liegen, bis ein neuer da ist.
+    func connect(anew: Bool) async throws
     func send(_ key: TVKey) async throws
     /// Text an den Fernseher (Suche in Apps). Nicht jede App nimmt Text an (Hinweis in der Oberfläche).
     func type(_ text: String) async throws
@@ -20,6 +21,7 @@ protocol TVClient: AnyObject {
 }
 
 extension TVClient {
+    func connect() async throws { try await connect(anew: false) }
     func verify() async throws { try await connect() }
     func apps() async throws -> [TVApp] { throw TVError.unsupportedKey }
     func launch(_ id: String) async throws { throw TVError.unsupportedKey }
@@ -122,7 +124,7 @@ final class RokuClient: TVClient {
 
     static func url(host: String, path: String) -> URL? { URL(string: "http://\(host):8060/\(path)") }
 
-    func connect() async throws {
+    func connect(anew: Bool) async throws {
         guard let u = Self.url(host: device.host, path: "query/device-info") else { throw TVError.notReachable }
         do { _ = try await LocalTrust.session.data(from: u) } catch { throw TVError.notReachable }
     }
@@ -187,11 +189,15 @@ enum RokuApps {
 final class SamsungClient: TVClient {
     let device: TVDevice
     private let base: String
+    private let secret: (TVDevice) -> String?
     private var socket: TVSocket?
+    /// Wie oft er hintereinander trotz stehender Leitung geschwiegen hat.
+    private var silences = 0
 
-    /// `base` nur für Tests (nachgebauter Fernseher).
-    init(device: TVDevice, base: String? = nil) {
+    /// `base` und `secret` nur für Tests (nachgebauter Fernseher, Schlüssel ohne Schlüsselbund).
+    init(device: TVDevice, base: String? = nil, secret: @escaping (TVDevice) -> String? = { PairingStore.secret(for: $0) }) {
         self.device = device
+        self.secret = secret
         self.base = base ?? "wss://\(device.host):8002"
     }
 
@@ -228,9 +234,9 @@ final class SamsungClient: TVClient {
         return data["token"] as? String
     }
 
-    func connect() async throws {
+    func connect(anew: Bool) async throws {
         disconnect()
-        let known = PairingStore.secret(for: device)
+        let known = anew ? nil : secret(device)
         guard let u = Self.url(base: base, token: known) else { throw TVError.notReachable }
         let ws = TVSocket(url: u)
         try await ws.start()
@@ -243,9 +249,12 @@ final class SamsungClient: TVClient {
                     return ["ms.channel.connect", "ms.channel.unauthorized", "ms.channel.timeOut"].contains(e)
                 }
             } catch TVError.timeout where known != nil {
-                // Leitung steht, aber er meldet sich nicht: Er kennt den alten Schlüssel nicht mehr und fragt „Zulassen?“.
-                throw TVError.needsPairing
+                // Leitung steht, aber er meldet sich nicht: Einmal kann er gerade aufwachen. Schweigt er wieder,
+                // kennt er den Schlüssel nicht mehr und fragt „Zulassen?“.
+                silences += 1
+                throw silences > 1 ? TVError.needsPairing : TVError.timeout
             }
+            silences = 0
             switch msg.object["event"] as? String {
             case "ms.channel.unauthorized": throw TVError.denied
             case "ms.channel.timeOut": throw TVError.timeout
@@ -306,13 +315,15 @@ final class SamsungClient: TVClient {
 final class LGClient: TVClient {
     let device: TVDevice
     private let base: String
+    private let secret: (TVDevice) -> String?
     private var socket: TVSocket?
     private var pointer: TVSocket?
     private var counter = 0
 
-    /// `base` nur für Tests (nachgebauter Fernseher).
-    init(device: TVDevice, base: String? = nil) {
+    /// `base` und `secret` nur für Tests (nachgebauter Fernseher, Schlüssel ohne Schlüsselbund).
+    init(device: TVDevice, base: String? = nil, secret: @escaping (TVDevice) -> String? = { PairingStore.secret(for: $0) }) {
         self.device = device
+        self.secret = secret
         self.base = base ?? "wss://\(device.host):3001"
     }
 
@@ -365,13 +376,13 @@ final class LGClient: TVClient {
     /// „Diese App zulassen?“ steht am Fernseher.
     static func asks(_ m: TVMessage) -> Bool { m.object["type"] as? String == "response" && m.payload["pairingType"] as? String == "PROMPT" }
 
-    func connect() async throws {
+    func connect(anew: Bool) async throws {
         disconnect()
         guard let u = URL(string: base) else { throw TVError.notReachable }
         let ws = TVSocket(url: u)
         try await ws.start()
         do {
-            let known = PairingStore.secret(for: device)
+            let known = anew ? nil : secret(device)
             try await ws.send(Self.registerMessage(clientKey: known))
             // Erst „PROMPT“ (Zulassen am Fernseher), dann „registered“ mit client-key oder eine Ablehnung.
             // Fragt er trotz Schlüssel, hat er die Kopplung vergessen: neu koppeln, statt eine Taste 45 s warten zu lassen.
@@ -505,7 +516,7 @@ final class SonyClient: TVClient {
     }
 
     /// Prüft den Vorab-Schlüssel mit einer geschützten Abfrage; gemerkt wird er erst, wenn er stimmt.
-    func connect() async throws {
+    func connect(anew: Bool) async throws {
         if psk.isEmpty { throw TVError.needsPairing }
         _ = try await Self.call(base: base, service: "system", method: "getSystemInformation", psk: psk)
         PairingStore.save(psk, for: device)
@@ -585,7 +596,7 @@ final class PhilipsClient: TVClient {
         return f?["pairing_type"] as? String == "digest_auth_pairing"
     }
 
-    func connect() async throws {
+    func connect(anew: Bool) async throws {
         let s = try await Self.system(base: base)
         if Self.isSecured(s.info) { throw TVError.unsupportedModel }
         version = s.version
@@ -626,9 +637,9 @@ final class DemoClient: TVClient {
     private(set) var log: [TVKey] = []
     private(set) var typed = ""
     private var level = 18
-    private var muted = false
-    init(device: TVDevice) { self.device = device }
-    func connect() async throws {}
+    private var muted: Bool
+    init(device: TVDevice, muted: Bool = false) { self.device = device; self.muted = muted }
+    func connect(anew: Bool) async throws {}
     func send(_ key: TVKey) async throws {
         log.append(key)
         if key == .mute { muted.toggle() }

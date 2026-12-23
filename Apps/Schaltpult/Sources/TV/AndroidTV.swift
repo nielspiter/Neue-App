@@ -518,6 +518,9 @@ final class AndroidTVPairing {
 
     func cancel() { link?.close(); link = nil }
 
+    /// Zeigt der Fernseher den Code noch? Nach einem Tippfehler lässt er sich dann einfach noch einmal eingeben.
+    var isOpen: Bool { link != nil }
+
     private func exchange(_ msg: Data, expect kind: Int) async throws {
         guard let l = link else { throw TVError.needsPairing }
         try await l.send(msg)
@@ -548,7 +551,7 @@ final class AndroidTVClient: TVClient {
         }
     }
 
-    func connect() async throws {
+    func connect(anew: Bool) async throws {
         disconnect()
         let l = try await dial(device)
         let state = ATVState()

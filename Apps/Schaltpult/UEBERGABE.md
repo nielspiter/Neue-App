@@ -3,6 +3,15 @@
 Stand 14.12.2026 ca. 17:45 Wien (Teil 2 arbeitet; davor Teil 1) · Konto 2 · Chat „1 App-Programmierung › TV-Fernbedienung“ · Zweig `claude/fernbedienung-leitbild`
 Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; keinen eigenen anlegen.
 
+
+## Neue Oberfläche „Form und Farbe“ (23.12.2026) – gilt vor allem Älteren in dieser Datei
+- Sender = Säule links (koralle), Ton = Säule rechts (gelb), Steuern = Kreis unten (blau), dazwischen der gezeichnete Fernseher als einzige Stimme
+  (`TVFace`): Er zeigt nur, was gesendet oder gemeldet wurde, in Ruhe die drei Formen. Keine Menüleiste: Pult unten, alles andere als Seite darüber (`AppNav.path`).
+- Maße rechnen `PultLayout` und `TafelLayout` (Tests prüfen alle Geräte und Schriftstufen). Farben und Schriften: `Views/Style.swift`.
+- Suchen und Koppeln von überall über `Connector`. Einstieg, „Ich“ und Bezahlseite sind eigene Ansichten; der Kern liefert Kamera, Kauf und Zustimmung.
+- Seite Apps: feste Reihenfolge, die zuletzt geöffnete ist an ihrem Platz markiert.
+- Bildschirmfoto-Argumente: `Sources/ShotArgs.swift`. Das frühere App-Symbol liegt in `store/altes-symbol/`.
+
 ## Erledigt
 - Leitbild Smart Fernbedienung Universal (Rangliste US-Führer, DE 5.600 Bewertungen Ø 4,05), Abgleich TV Remote - Universal Control – `LEITBILD.md`
   (Aufgaben 1, 3, 4, 7, 8; 2 nur über Suchauszüge, App Store aus der Umgebung gesperrt).

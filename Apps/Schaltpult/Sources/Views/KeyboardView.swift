@@ -1,102 +1,167 @@
 import SwiftUI
+import Accessibility
 
-/// „Schreiben & Wischen auf einem Blatt“ (Platz 1): Schreibzeile oben, Rasterfläche darunter.
-/// Wischen = Pfeil, Tippen = OK. Lautstärke bleibt am Rand.
+/// Tastatur: Schreibzeile oben, darunter die Wischfläche in Steuern-Blau und die Ton-Säule an ihrem gewohnten Rand.
 struct KeyboardView: View {
     @Environment(TVStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var size
     @State private var text = ""
     @State private var sent = false
     @State private var sending = false
+    /// Warum der Text nicht ankam.
+    @State private var failed: TVError?
     @FocusState private var focused: Bool
 
+    private var canType: Bool { store.current?.brand.canType != false }
+
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 12) {
-                FieldTitle(text: T("kb.write"))
-                if store.current?.brand.canType == false {
-                    Text(T("kb.notSupported")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                HStack(spacing: 8) {
-                    TextField(T("kb.placeholder"), text: $text)
-                        .focused($focused)
-                        .submitLabel(.send)
-                        .onSubmit(send)
-                        .font(StyleFont.text(18))
-                        .foregroundStyle(Palette.ink)
-                        .padding(.horizontal, 14).frame(minHeight: 52)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-                    PultKey(T("kb.send"), lit: !text.isEmpty) { send() }.frame(width: 96).disabled(sending)
-                }
-                }
-                if store.current?.brand == .androidTV {
-                    Text(T("kb.atvHint")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                if sent { Text(T("kb.sent")).font(StyleFont.text(15)).foregroundStyle(Palette.ok).frame(maxWidth: .infinity, alignment: .leading) }
-                if let e = store.lastError { Text(T(e.messageKey)).font(StyleFont.text(15)).foregroundStyle(Palette.warn) }
-                FieldTitle(text: T("kb.pad"))
-                HStack(alignment: .top, spacing: 12) {
-                    pad
-                    VStack(spacing: 8) {
-                        PultKey("", symbol: "plus", height: 80, repeats: true) { store.press(.volumeUp) }.accessibilityLabel(T("key.volUp"))
-                        PultKey("", symbol: "speaker.slash", height: 60) { store.press(.mute) }.accessibilityLabel(T("key.mute"))
-                        PultKey("", symbol: "minus", height: 80, repeats: true) { store.press(.volumeDown) }.accessibilityLabel(T("key.volDown"))
-                    }
-                    .frame(width: 64)
-                }
-                HStack(spacing: 8) {
-                    PultKey(T("key.back"), symbol: "arrow.uturn.backward") { store.press(.back) }
-                    PultKey(T("key.home"), symbol: "house") { store.press(.home) }
-                    PultKey("", symbol: "playpause") { store.press(.play) }.accessibilityLabel(T("key.play"))
-                }
+        VStack(spacing: 0) {
+            PageHead(title: T("key.keyboard")) { nav.close(.keyboard) }
+            VStack(alignment: .leading, spacing: 10) {
+                if canType { line } else { Text(T("kb.notSupported")).foregroundStyle(Palette.ink) }
+                message
             }
-            .padding(16)
-            .stellwerkBackground()
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(T("common.done")) { dismiss() }.foregroundStyle(Palette.accent) } }
+            .font(StyleFont.text(15))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 14)
+            GeometryReader { geo in surfaces(geo.size) }
+                .frame(minHeight: 160, maxHeight: 452)
+                .layoutPriority(1)
+                .padding(.horizontal, 16)
+            // Beim Tippen braucht die iPhone-Tastatur den Platz.
+            if !focused { KeyboardKeys().padding(.top, 14).padding(.bottom, 10) }
+            Spacer(minLength: 10)
         }
-        .presentationDetents([.large])
+        .pageBackground()
     }
 
-    /// Rasterfläche: Wischen in eine Richtung = ein Pfeil, Tippen = OK.
-    private var pad: some View {
-        Canvas { ctx, size in
-            let step: CGFloat = 24
-            var x: CGFloat = 0
-            while x <= size.width { ctx.fill(Path(CGRect(x: x, y: 0, width: 1, height: size.height)), with: .color(Palette.hair)); x += step }
-            var y: CGFloat = 0
-            while y <= size.height { ctx.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(Palette.hair)); y += step }
+    private var line: some View {
+        HStack(spacing: 12) {
+            TextField(T("kb.placeholder"), text: $text)
+                .focused($focused)
+                .submitLabel(.send)
+                .onSubmit(send)
+                .onChange(of: text) { _, new in if !new.isEmpty { sent = false } }
+                .font(StyleFont.text(20, .medium)).foregroundStyle(Palette.ink)
+                .padding(.horizontal, 24).frame(minHeight: 60)
+                .overlay(RoundedRectangle(cornerRadius: 30, style: .circular).strokeBorder(focused ? Palette.blue : Palette.rim, lineWidth: 1.5))
+            Button(action: send) {
+                Image(systemName: "arrow.up").font(.system(size: 24, weight: .semibold))
+                    .foregroundStyle(text.isEmpty ? Palette.sub : Palette.onBlue)
+                    .frame(width: 60, height: 60)
+                    .background(text.isEmpty ? Palette.neutral : Palette.blue, in: Circle())
+                    .contentShape(Circle())
+            }
+            .buttonStyle(PressShrink())
+            .disabled(sending || text.isEmpty)
+            .accessibilityLabel(T("kb.send"))
         }
-        .frame(maxWidth: .infinity, minHeight: 240)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-        .overlay(Text(T("kb.padHint")).font(StyleFont.label(13)).foregroundStyle(Palette.sub))
-        .contentShape(Rectangle())
-        .gesture(DragGesture(minimumDistance: 18).onEnded { v in
-            let dx = v.translation.width, dy = v.translation.height
-            if abs(dx) > abs(dy) { store.press(dx > 0 ? .right : .left) } else { store.press(dy > 0 ? .down : .up) }
-        })
-        .onTapGesture { store.press(.ok) }
-        .accessibilityElement()
-        .accessibilityLabel(T("kb.pad"))
-        .accessibilityAction(named: T("key.up")) { store.press(.up) }
-        .accessibilityAction(named: T("key.down")) { store.press(.down) }
-        .accessibilityAction(named: T("key.left")) { store.press(.left) }
-        .accessibilityAction(named: T("key.right")) { store.press(.right) }
-        .accessibilityAction { store.press(.ok) }
+    }
+
+    @ViewBuilder private var message: some View {
+        if let e = failed ?? store.note { FaultLine(text: T(e.messageKey)) }
+        else if sent { Text(T("kb.sent")).foregroundStyle(Palette.sub) }
+        else if store.link != .ready { FaultLine(text: T(store.link == .silent ? "err.reach" : "err.pair")) }
+        else if store.current?.brand == .androidTV { Text(T("kb.atvHint")).foregroundStyle(Palette.sub) }
+    }
+
+    private func surfaces(_ area: CGSize) -> some View {
+        HStack(spacing: 12) {
+            SwipePad(size: CGSize(width: max(100, area.width - 120), height: area.height))
+            VolumePillar(size: CGSize(width: 108, height: area.height), large: size.isAccessibilitySize)
+        }
     }
 
     private func send() {
         guard !text.isEmpty, !sending else { return }
-        sending = true
-        sent = false
+        sending = true; sent = false; failed = nil
         Task {
             // „Gesendet“ erst, wenn der Fernseher den Text angenommen hat; sonst bleibt er stehen.
             sent = await store.type(text)
-            if sent { text = "" }
+            if sent {
+                text = ""
+                if UIAccessibility.isVoiceOverRunning { AccessibilityNotification.Announcement(T("kb.sent")).post() }
+            } else { failed = store.lastError }
             sending = false
+        }
+    }
+}
+
+/// Wischen in eine Richtung ist ein Pfeil, Tippen ist OK; die Pfeile am Rand lassen sich auch antippen.
+private struct SwipePad: View {
+    @Environment(TVStore.self) private var store
+    let size: CGSize
+
+    var body: some View {
+        let ready = store.link == .ready
+        ZStack {
+            Pillar(side: .left, outer: 54, inner: 22).fill(ready ? Palette.steer : Palette.idle)
+            VStack(spacing: 4) {
+                Text(T("kb.swipe")).font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
+                Text(T("kb.tapOK")).font(.system(size: 15)).foregroundStyle(Palette.sub)
+            }
+            .multilineTextAlignment(.center).minimumScaleFactor(0.7).frame(width: size.width - 124)
+            arrow(.up, "chevron.up", 0, -1)
+            arrow(.down, "chevron.down", 0, 1)
+            arrow(.left, "chevron.left", -1, 0)
+            arrow(.right, "chevron.right", 1, 0)
+        }
+        .frame(width: size.width, height: size.height)
+        .contentShape(Pillar(side: .left, outer: 54, inner: 22))
+        .onTapGesture { store.press(.ok) }
+        .highPriorityGesture(DragGesture(minimumDistance: 18).onEnded { v in
+            let dx = v.translation.width, dy = v.translation.height
+            if abs(dx) > abs(dy) { store.press(dx > 0 ? .right : .left) } else { store.press(dy > 0 ? .down : .up) }
+        })
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("kb.pad"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { store.press(.ok) }
+        .accessibilityAction(named: T("key.up")) { store.press(.up) }
+        .accessibilityAction(named: T("key.down")) { store.press(.down) }
+        .accessibilityAction(named: T("key.left")) { store.press(.left) }
+        .accessibilityAction(named: T("key.right")) { store.press(.right) }
+    }
+
+    private func arrow(_ key: TVKey, _ symbol: String, _ dx: CGFloat, _ dy: CGFloat) -> some View {
+        let edge: CGFloat = size.height < 220 ? 30 : 44
+        return Button { store.press(key) } label: {
+            Image(systemName: symbol).font(.system(size: 25, weight: .semibold))
+                .foregroundStyle(store.link == .ready ? Palette.blue : Palette.sub)
+                .frame(width: 56, height: 56).contentShape(Rectangle())
+        }
+        .buttonStyle(PressShrink())
+        .offset(x: dx * (size.width / 2 - 38), y: dy * (size.height / 2 - edge))
+    }
+}
+
+/// Zurück, Start, Stumm und Abspielen. Wo die Marke zwei getrennte Befehle hat, stehen Abspielen und Pause als zwei Tasten da:
+/// Zapuno weiß nicht, was gerade läuft, und behauptet es auch nicht.
+private struct KeyboardKeys: View {
+    @Environment(TVStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var size
+
+    private var keys: [(TVKey, String)] {
+        let toggles = store.current?.brand.playToggles != false
+        let play: [(TVKey, String)] = toggles ? [(.play, "playpause")] : [(.play, "play"), (.pause, "pause")]
+        return [(.back, "arrow.uturn.backward"), (.home, "house"), (.mute, "speaker.slash")] + play
+    }
+
+    var body: some View {
+        let list = keys, large = size.isAccessibilitySize
+        let words = list.map { store.current?.brand.word($0.0) ?? "" }
+        let one = (min(Screen.size.width, 440) - 16) / CGFloat(list.count)
+        // Mehrere Wörter („Abspielen / Pause“) dürfen umbrechen, einzelne nicht.
+        let parts = words.flatMap { $0.split(separator: " ").map(String.init) }
+        let font = Fit.size(parts, in: one - 6, large ? 19 : 15, least: 0.75, weight: large ? .semibold : .medium)
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(list.indices, id: \.self) { i in
+                SymbolKey(symbol: list[i].1, word: words[i], wordSize: font, bold: large, lines: 2, size: CGSize(width: one, height: 74)) {
+                    store.press(list[i].0)
+                }
+            }
         }
     }
 }

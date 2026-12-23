@@ -48,27 +48,8 @@ func T(_ key: String, _ args: CVarArg...) -> String {
 }
 
 extension Double {
-    /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLang.locale)) }
-    /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLang.locale)) }
-}
-
-extension Double {
     /// Betrag in Euro (oder der Währung des Falls), z. B. „84,90 €“.
     func money(_ currency: String = "EUR") -> String {
         formatted(.currency(code: currency).locale(AppLang.locale))
     }
 }
-
-extension Date {
-    /// Kurzes Datum in der gewählten Sprache, z. B. „Mo., 14. Dez.“.
-    var shortDay: String {
-        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale))
-    }
-
-    var dayAndTime: String {
-        formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(AppLang.locale))
-    }
-}
-

@@ -1,39 +1,86 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# App-eigene Argumente: -seedDemo YES (Beispiel-Fernseher), -startTab pult|tafel|apps|devices|me, -shotSheet keyboard|check|label.
-1-begruessung -shotStage 0
-2-frage -shotStage 0 -shotQuestion 1
-3-geraete-leer -shotStage 2 -startTab devices
-4-pult -shotStage 2 -seedDemo YES -startTab pult -shotState volume
-5-tafel -shotStage 2 -seedDemo YES -startTab tafel
-6-apps -shotStage 2 -seedDemo YES -startTab apps
-7-geraete -shotStage 2 -seedDemo YES -startTab devices
-8-pruefung -shotStage 2 -seedDemo YES -shotSheet check
-9-tastatur -shotStage 2 -seedDemo YES -shotSheet keyboard
-10-typenschild -shotStage 2 -seedDemo YES -shotSheet label
-11-typenschild-ergebnis -shotStage 2 -seedDemo YES -shotSheet label -shotScan YES
-12-profil -shotStage 2 -seedDemo YES -startTab me
-13-bezahlseite -shotStage 2 -seedDemo YES -shotSheet full
-17-pult-ziffern -shotStage 2 -seedDemo YES -startTab pult -shotState digits
-18-pult-aus -shotStage 2 -seedDemo YES -startTab pult -shotState off
-19-suche-fund -shotStage 2 -seedDemo YES -startTab devices -shotState found
-20-zulassen -shotStage 2 -seedDemo YES -startTab devices -shotState allow
-21-code -shotStage 2 -seedDemo YES -startTab devices -shotState code
-22-neue-adresse -shotStage 2 -seedDemo YES -startTab devices -shotState ask
-23-bezahlseite-kern -shotStage 2 -seedDemo YES -showPaywall YES
-25-pult-groesste-schrift -shotStage 2 -seedDemo YES -startTab pult -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-26-tafel-groesste-schrift -shotStage 2 -seedDemo YES -startTab tafel -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-27-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotSheet full -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-28-geraete-leer-groesste-schrift -shotStage 2 -startTab devices -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-29-pult-en -shotStage 2 -seedDemo YES -startTab pult -AppleLanguages (en) -AppleLocale en_US
-30-pult-pl -shotStage 2 -seedDemo YES -startTab pult -AppleLanguages (pl) -AppleLocale pl_PL
-31-tafel-pl -shotStage 2 -seedDemo YES -startTab tafel -AppleLanguages (pl) -AppleLocale pl_PL
-32-bezahlseite-pl -shotStage 2 -seedDemo YES -shotSheet full -AppleLanguages (pl) -AppleLocale pl_PL
-34-tafel-ard -shotStage 2 -seedDemo YES -startTab tafel -shotState ard
-35-pult-neu-koppeln -shotStage 2 -seedDemo YES -startTab pult -shotState pair
-36-apps-groesste-schrift -shotStage 2 -seedDemo YES -startTab apps -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-33-typenschild-en -shotStage 2 -seedDemo YES -shotSheet label -AppleLanguages (en) -AppleLocale en_US
+# App-eigene Argumente (Sources/ShotArgs.swift): -seedDemo YES (Fernseher „Wohnzimmer“), -startPage devices,me (Seiten der Reihe nach), -shotState <Zustände>.
+01-pult-ard -shotStage 2 -seedDemo YES -shotState ard
+02-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard
+03-apps -shotStage 2 -seedDemo YES -startPage apps
+04-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two
+05-suche -shotStage 2
+06-pult-aus -shotStage 2 -seedDemo YES -shotState off
+07-bezahlseite -shotStage 2 -seedDemo YES -startPage full
+08-begruessung -shotStage 0
+09-zulassen -shotStage 2 -seedDemo YES -shotState allow
+10-code -shotStage 2 -seedDemo YES -shotState code
+11-typenschild-ergebnis -shotStage 2 -seedDemo YES -startPage label -shotScan YES
+12-pruefung-fehler -shotStage 2 -seedDemo YES -startPage check -shotState bad
+13-tastatur -shotStage 2 -seedDemo YES -startPage keyboard
+14-ich -shotStage 2 -seedDemo YES -startPage devices,me
+20-pult-ruhe -shotStage 2 -seedDemo YES
+21-pult-stumm -shotStage 2 -seedDemo YES -shotState muted
+22-blatt-einschalten -shotStage 2 -seedDemo YES -shotState sheet
+23-pult-koppeln -shotStage 2 -seedDemo YES -shotState pair
+24-tafel-aus -shotStage 2 -seedDemo YES -startPage tafel -shotState off
+25-suche-gefunden -shotStage 2 -shotState found
+26-suche-nichts -shotStage 2 -shotState none
+27-geraete-gefunden -shotStage 2 -seedDemo YES -startPage devices -shotState foundlist
+28-adresse -shotStage 2 -seedDemo YES -shotState address
+29-marke -shotStage 0 -shotQuestion 1
+30-zustimmung -shotStage 2 -seedDemo YES -startPage label -shotConsent YES
+31-typenschild-ergebnis-offen -shotStage 2 -seedDemo YES -startPage label -shotScan YES -shotState open
+32-pruefung-gut -shotStage 2 -seedDemo YES -startPage check
+33-pult-ziffern -shotStage 2 -seedDemo YES -shotState digits
+34-pult-zweizeilig -shotStage 2 -seedDemo YES -shotState long
+35-pult-pfeil -shotStage 2 -seedDemo YES -shotState arrow
+36-tafel-leer -shotStage 2 -seedDemo YES -startPage tafel -shotState empty
+37-tafel-offen -shotStage 2 -seedDemo YES -startPage tafel -shotState empty,unlocked
+38-neue-adresse -shotStage 2 -seedDemo YES -shotState ask
+39-koppeln-gescheitert -shotStage 2 -seedDemo YES -shotState fail
+40-schluessel-sony -shotStage 2 -seedDemo YES -shotState psk
+41-speichert -shotStage 2 -seedDemo YES -startPage me,data
+42-bezahlseite-ohne-preise -shotStage 2 -seedDemo YES -startPage full -shotState noprice
+43-tastatur-roku -shotStage 2 -seedDemo YES -startPage keyboard -shotState roku
+# Größte Schrift
+50-gross-pult -shotStage 2 -seedDemo YES -shotState ard -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+51-gross-ziffern -shotStage 2 -seedDemo YES -shotState digits -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+52-gross-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+53-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+54-gross-apps -shotStage 2 -seedDemo YES -startPage apps -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+55-gross-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+56-gross-suche -shotStage 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+57-gross-tastatur -shotStage 2 -seedDemo YES -startPage keyboard -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+58-gross-ich -shotStage 2 -seedDemo YES -startPage me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+59-gross-pruefung -shotStage 2 -seedDemo YES -startPage check -shotState bad -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+60-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+61-gross-pult-pl -shotStage 2 -seedDemo YES -shotState digits -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -AppleLanguages (pl) -AppleLocale pl_PL
+62-gross-pult-fr -shotStage 2 -seedDemo YES -shotState roku -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -AppleLanguages (fr) -AppleLocale fr_FR
+# Kleines iPhone (375 × 667, als Ausschnitt auf dem großen Bildschirm)
+63-klein-pult -shotStage 2 -seedDemo YES -shotState ard -shotSmall YES
+64-klein-ziffern -shotStage 2 -seedDemo YES -shotState digits -shotSmall YES
+65-klein-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotSmall YES
+66-klein-tafel-aus -shotStage 2 -seedDemo YES -startPage tafel -shotState off -shotSmall YES
+67-klein-suche-nichts -shotStage 2 -shotState none -shotSmall YES
+68-klein-tastatur -shotStage 2 -seedDemo YES -startPage keyboard -shotSmall YES
+69-klein-bezahlseite -shotStage 2 -seedDemo YES -startPage full -shotSmall YES
+69a-klein-gross-pult -shotStage 2 -seedDemo YES -shotState ard -shotSmall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+69b-klein-gross-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotSmall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Sprachen mit langen Wörtern
+70-pult-pl -shotStage 2 -seedDemo YES -AppleLanguages (pl) -AppleLocale pl_PL
+71-ziffern-pl -shotStage 2 -seedDemo YES -shotState digits -AppleLanguages (pl) -AppleLocale pl_PL
+72-tafel-pl -shotStage 2 -seedDemo YES -startPage tafel -AppleLanguages (pl) -AppleLocale pl_PL
+73-bezahlseite-pl -shotStage 2 -seedDemo YES -startPage full -AppleLanguages (pl) -AppleLocale pl_PL
+74-pult-fr -shotStage 2 -seedDemo YES -shotState muted -AppleLanguages (fr) -AppleLocale fr_FR
+75-tafel-fr -shotStage 2 -seedDemo YES -startPage tafel -AppleLanguages (fr) -AppleLocale fr_FR
+76-tastatur-fr -shotStage 2 -seedDemo YES -startPage keyboard -AppleLanguages (fr) -AppleLocale fr_FR
+77-bezahlseite-fr -shotStage 2 -seedDemo YES -startPage full -AppleLanguages (fr) -AppleLocale fr_FR
+78-pult-nl -shotStage 2 -seedDemo YES -AppleLanguages (nl) -AppleLocale nl_NL
+79-pult-en -shotStage 2 -seedDemo YES -AppleLanguages (en) -AppleLocale en_US
+80-pult-es -shotStage 2 -seedDemo YES -shotState roku -AppleLanguages (es) -AppleLocale es_ES
 dark
-14-pult-dunkel -shotStage 2 -seedDemo YES -startTab pult
-15-geraete-dunkel -shotStage 2 -seedDemo YES -startTab devices
-16-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotSheet full
-24-tafel-dunkel -shotStage 2 -seedDemo YES -startTab tafel
+90-dunkel-pult -shotStage 2 -seedDemo YES -shotState ard
+91-dunkel-ziffern -shotStage 2 -seedDemo YES -shotState digits
+92-dunkel-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard
+93-dunkel-aus -shotStage 2 -seedDemo YES -shotState off
+94-dunkel-suche -shotStage 2
+95-dunkel-apps -shotStage 2 -seedDemo YES -startPage apps
+96-dunkel-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two
+97-dunkel-bezahlseite -shotStage 2 -seedDemo YES -startPage full
+98-dunkel-pruefung -shotStage 2 -seedDemo YES -startPage check -shotState bad

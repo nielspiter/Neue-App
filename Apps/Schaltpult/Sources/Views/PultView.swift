@@ -1,318 +1,434 @@
 import SwiftUI
 
-/// Start „Fernbedienung mit Daumen-Schiene“: Kopfzeile, darunter der Fernseher als Umriss mit dem, was er zuletzt gemeldet hat,
-/// großes Steuerkreuz im Daumenbereich, Lautstärke-Schiene über die volle Höhe am rechten Rand. Hell und dunkel gleich angeordnet.
+/// Das Pult ist die App: Sender links, Ton rechts, Steuern unten, dazwischen der gezeichnete Fernseher.
+/// Alles steht fest an seinem Platz (`PultLayout`); in keinem Zustand verschiebt sich etwas.
 struct PultView: View {
+    @Environment(\.dynamicTypeSize) private var size
+    @State private var digits = ShotArgs.state == "digits"
+
+    var body: some View {
+        GeometryReader { geo in
+            let inset = geo.safeAreaInsets
+            let screen = CGSize(width: geo.size.width, height: geo.size.height + inset.top + inset.bottom)
+            let layout = PultLayout(size: screen, safeTop: inset.top, large: size.isAccessibilitySize)
+            PultCanvas(layout: layout, digits: $digits)
+                .frame(width: layout.width, height: layout.height)
+                .frame(width: geo.size.width)
+                .offset(y: -inset.top)
+        }
+        .pageBackground()
+    }
+}
+
+private struct PultCanvas: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    let layout: PultLayout
+    @Binding var digits: Bool
+
+    var body: some View {
+        ZStack {
+            PultHead(layout: layout)
+            PultMiddle(layout: layout)
+            ChannelPillar(size: layout.pillarSize, large: layout.large)
+                .position(x: layout.channel.midX, y: layout.channel.midY).accessibilitySortPriority(17)
+            VolumePillar(size: layout.pillarSize, large: layout.large)
+                .position(x: layout.volume.midX, y: layout.volume.midY).accessibilitySortPriority(16)
+            Group {
+                if digits { DigitPad(layout: layout) } else { SteerPad(layout: layout, digits: $digits) }
+            }
+            .transition(.opacity)
+            PultRow(layout: layout, digits: $digits)
+        }
+        .animation(.easeInOut(duration: still ? 0.15 : 0.3), value: digits)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// Kopf: links der Fernseher (öffnet Geräte), rechts Ein/Aus.
+private struct PultHead: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
-    @State private var showDigits = ShotArgs.showsDigits
-    @Environment(\.dynamicTypeSize) private var size
-    @State private var spark = Spark()
-    @State private var screen = CGPoint.zero
-    @State private var okCenter = CGPoint.zero
-    private let rail: CGFloat = 72
-    private var isSilent: Bool { store.reachable == false }
+    let layout: PultLayout
+
+    private var weight: UIFont.Weight { layout.large ? .semibold : .medium }
+    /// Große Schrift: Ein langes „Encender / Apagar“ steht in zwei Zeilen, statt klein zu werden.
+    private var twoLines: Bool { layout.large && Fit.needsTwoLines([store.powerTitle], size: 19, width: 100) }
+    private var parts: [String] { twoLines ? store.powerTitle.split(separator: " ").map(String.init) : [store.powerTitle] }
+    private var wordSize: CGFloat { Fit.size(parts, in: twoLines ? 92 : 124, layout.large ? (twoLines ? 17 : 19) : 17, weight: weight) }
+    private var wordWidth: CGFloat { twoLines ? 100 : min(126, Fit.width(store.powerTitle, wordSize, weight) + 2) }
+    private var powerWidth: CGFloat { max(80, wordWidth + 8 + 28) }
+    private var nameWidth: CGFloat { layout.width - 48 - powerWidth - 8 }
+    private var nameSize: CGFloat {
+        let base: CGFloat = layout.large ? (layout.small ? 24 : 28) : 20
+        return Fit.size([store.current?.name ?? ""], in: nameWidth - 24, base, least: 20 / base)
+    }
+
+    /// „Verbunden“ nur, wenn der Fernseher wirklich geantwortet hat.
+    private var spoken: String {
+        let state: String? = switch store.link {
+        case .silent: T("tv.silent")
+        case .unpaired: T("tv.repair")
+        case .ready: store.reachable == true ? T("a11y.connected") : nil
+        }
+        return [store.current?.name, state].compactMap { $0 }.joined(separator: ", ")
+    }
 
     var body: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(spacing: 16) {
-                    if let d = store.current {
-                        header
-                        TVFrame(device: d) { nav.showCheck = true }
-                            .center($screen)
-                        PageError()
-                    } else {
-                        SignalButton(title: T("pult.addFirst"), symbol: "plus") { nav.tab = .devices }
-                    }
-                    // Die Schiene ist immer genau so hoch wie die Tasten daneben.
-                    keys
-                        .padding(.trailing, rail + 14)
-                        .overlay(alignment: .trailing) { VolumeRail().frame(width: rail) }
-                        // Bleibt bedienbar (jede Taste versucht es neu), sieht aber nicht mehr danach aus, als käme sie an.
-                        .opacity(isSilent ? 0.35 : 1)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, 16)
-                .frame(minHeight: geo.size.height)
-                .overlay { SparkDot(spark: spark, target: screen) }
-                .coordinateSpace(name: Spark.space)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-        }
-        .environment(spark)
-    }
-
-    private var keys: some View {
-        VStack(spacing: 10) {
-            Spacer(minLength: 0)
-            if showDigits { digits } else { dpad.padding(.vertical, 8) }
-            Spacer(minLength: 0)
+        Button { nav.open(.devices) } label: {
             HStack(spacing: 8) {
-                if size.isAccessibilitySize {
-                    // Symbol und Wort passten nur kleiner als alle anderen Tasten hinein: dann das Symbol, dafür groß.
-                    symbolKey("arrow.uturn.backward", T("key.back")) { store.press(.back) }
-                    symbolKey("house", T("key.home")) { store.press(.home) }
-                } else {
-                    PultKey(T("key.back"), symbol: "arrow.uturn.backward", size: 14) { store.press(.back) }
-                    PultKey(T("key.home"), symbol: "house", size: 14) { store.press(.home) }
-                }
-                PultKey(height: 52, action: { store.press(.mute) }) {
-                    Image(systemName: "speaker.slash.fill").font(.system(size: size.isAccessibilitySize ? 28 : 22, weight: .semibold))
-                }
-                .accessibilityLabel(T("key.mute"))
+                Text(store.current?.name ?? "").font(.system(size: nameSize, weight: .semibold)).lineLimit(1)
+                Image(systemName: "chevron.down").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.sub)
             }
-            HStack(spacing: 8) {
-                PultKey(T("key.chDown"), symbol: "chevron.down", repeats: true) { store.press(.channelDown) }
-                PultKey(T("key.chUp"), symbol: "chevron.up", repeats: true) { store.press(.channelUp) }
-            }
-            // Selten gebraucht, aber immer am selben Ort.
-            HStack(spacing: 8) {
-                PultKey(T("key.source")) { store.press(.source) }
-                PultKey("123", selected: showDigits) { showDigits.toggle() }
-                PultKey(height: 52, action: { nav.showKeyboard = true }) {
-                    Image(systemName: "keyboard").font(.system(size: 20, weight: .medium))
-                }
-                .accessibilityLabel(T("key.keyboard"))
-            }
-        }
-    }
-
-    private func symbolKey(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
-        PultKey(height: 52, action: action) { Image(systemName: symbol).font(.system(size: 28, weight: .semibold)) }
-            .accessibilityLabel(label)
-    }
-
-    /// Eine Zeile: Lampe und Name (öffnet die Geräte-Auswahl), rechts Ein/Aus.
-    private var header: some View {
-        HStack(spacing: 12) {
-            Menu {
-                ForEach(store.devices) { d in
-                    Button { store.select(d.id) } label: {
-                        if d.id == store.current?.id { Label(d.name, systemImage: "checkmark") } else { Text(d.name) }
-                    }
-                }
-                Divider()
-                Button(T("check.title"), systemImage: "checklist") { nav.showCheck = true }
-                Button(T("devices.add"), systemImage: "plus") { nav.addDevice = true; nav.tab = .devices }
-            } label: {
-                HStack(spacing: 10) {
-                    Lamp(state: store.reachable == nil ? .off : (store.reachable == true ? .ok : .fail))
-                    Text(store.current?.name ?? "").font(StyleFont.label(22)).lineLimit(1)
-                    Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.sub)
-                }
-                .foregroundStyle(Palette.ink)
-                .frame(minHeight: 48)
-                .contentShape(Rectangle())
-            }
-            .accessibilityHint(T("pult.switch"))
-            Spacer(minLength: 8)
-            Button { store.press(.power) } label: {
-                Image(systemName: "power")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(Palette.power)
-                    .frame(width: 48, height: 48)
-                    .background(Palette.card, in: Circle())
-                    .overlay(Circle().stroke(Palette.hair, lineWidth: 1))
-                    .contentShape(Circle())
-            }
-            .buttonStyle(PressDim())
-            .accessibilityLabel(store.powerTitle)
-        }
-    }
-
-    /// Steuerkreuz als EIN runder Körper wie im App-Symbol (Blindtest a): Ring 240 pt, grüner OK-Kern 92 pt, Pfeile ≥ 20 pt.
-    private var dpad: some View {
-        let ring: CGFloat = 240, core: CGFloat = 92, reach: CGFloat = 84
-        return ZStack {
-            Circle().fill(Palette.card)
-                .overlay(Circle().stroke(Palette.hair, lineWidth: 1))
-            Circle().stroke(Palette.hair, lineWidth: 1).frame(width: core + 22, height: core + 22)
-            DpadArrow(symbol: "chevron.up", label: T("key.up")) { store.press(.up) }.offset(y: -reach)
-            DpadArrow(symbol: "chevron.down", label: T("key.down")) { store.press(.down) }.offset(y: reach)
-            DpadArrow(symbol: "chevron.left", label: T("key.left")) { store.press(.left) }.offset(x: -reach)
-            DpadArrow(symbol: "chevron.right", label: T("key.right")) { store.press(.right) }.offset(x: reach)
-            // Runde grüne Lampe wie im App-Symbol: die eine Hauptaktion.
-            Button { spark.fly(from: okCenter); store.press(.ok) } label: {
-                Text("OK")
-                    .font(StyleFont.key(19))
-                    .foregroundStyle(isSilent ? Palette.ink : Palette.onAccent)
-                    .frame(width: core, height: core)
-                    .background(Circle().fill(isSilent ? Palette.idle : Palette.accent))
-                    .contentShape(Circle())
-            }
-            .buttonStyle(PressDim())
-            .center($okCenter)
-            .accessibilityLabel(T("key.ok"))
-        }
-        .frame(width: ring, height: ring)
-        .frame(maxWidth: .infinity)
-    }
-
-    private var digits: some View {
-        VStack(spacing: 6) {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
-                ForEach([1, 2, 3, 4, 5, 6, 7, 8, 9], id: \.self) { n in
-                    PultKey("\(n)", height: 52) { store.press(.digit(n)) }
-                }
-                PultKey("", symbol: "info.circle", height: 52) { store.press(.info) }.accessibilityLabel(T("key.info"))
-                PultKey("0", height: 52) { store.press(.digit(0)) }
-                PultKey("", symbol: "line.3.horizontal", height: 52) { store.press(.menu) }.accessibilityLabel(T("key.menu"))
-            }
-            if store.current?.brand != .roku { colorKeys }
-        }
-    }
-
-    private struct ColorKey: Identifiable {
-        let key: TVKey
-        let color: Color
-        let label: String
-        var id: String { key.rawValue }
-    }
-
-    /// Farbtasten für Videotext und Mediatheken: schmale Farbpillen, Reihenfolge wie auf jeder Fernbedienung.
-    private var colorKeys: some View {
-        let keys = [ColorKey(key: .red, color: Color(red: 0.85, green: 0.20, blue: 0.18), label: "key.red"),
-                    ColorKey(key: .green, color: Color(red: 0.20, green: 0.62, blue: 0.30), label: "key.green"),
-                    ColorKey(key: .yellow, color: Color(red: 0.96, green: 0.76, blue: 0.10), label: "key.yellow"),
-                    ColorKey(key: .blue, color: Color(red: 0.20, green: 0.42, blue: 0.80), label: "key.blue")]
-        return HStack(spacing: 6) {
-            ForEach(keys) { c in
-                PultKey(height: 34, action: { store.press(c.key) }) {
-                    Capsule().fill(c.color).frame(height: 8).padding(.horizontal, 14)
-                }
-                .accessibilityLabel(T(c.label))
-            }
-        }
-    }
-}
-
-/// Pfeil im runden Steuerkreuz: große Trefferfläche, Festhalten wiederholt alle 0,18 s.
-struct DpadArrow: View {
-    let symbol: String
-    let label: String
-    let action: () -> Void
-    @State private var timer: Timer?
-    @State private var pressed = false
-    @State private var center = CGPoint.zero
-    @Environment(Spark.self) private var spark: Spark?
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 22, weight: .semibold))
-            .foregroundStyle(pressed ? Palette.accent : Palette.ink)
-            .frame(width: 64, height: 64)
+            .foregroundStyle(Palette.ink)
+            .frame(width: nameWidth, height: 44, alignment: .leading)
             .contentShape(Rectangle())
-            .onLongPressGesture(minimumDuration: 60, maximumDistance: 40, pressing: { down in
-                pressed = down
-                timer?.invalidate(); timer = nil
-                if down {
-                    spark?.fly(from: center)
-                    action()
-                    timer = Timer.scheduledTimer(withTimeInterval: 0.18, repeats: true) { _ in Task { @MainActor in action() } }
-                }
-            }, perform: {})
-            .onDisappear { timer?.invalidate(); timer = nil }
-            .center($center)
-            .accessibilityElement()
-            .accessibilityLabel(label)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { action() }
+        }
+        .buttonStyle(PressShrink())
+        .accessibilityLabel(spoken)
+        .accessibilityHint(T("pult.switch"))
+        .accessibilitySortPriority(20)
+        .position(x: 24 + nameWidth / 2, y: layout.headY)
+
+        Button { store.press(.power) } label: {
+            HStack(spacing: 8) {
+                Text(store.powerTitle).font(.system(size: wordSize, weight: layout.large ? .semibold : .medium))
+                    .multilineTextAlignment(.trailing).lineLimit(twoLines ? 2 : 1).frame(width: wordWidth, alignment: .trailing)
+                Image(systemName: "power").font(.system(size: 22, weight: .medium)).frame(width: 28)
+            }
+            .foregroundStyle(Palette.ink)
+            .frame(width: powerWidth, height: 44, alignment: .trailing)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressShrink())
+        .accessibilityLabel(store.powerTitle)
+        .accessibilityShowsLargeContentViewer { Label(store.powerTitle, systemImage: "power") }
+        .accessibilitySortPriority(19)
+        .position(x: layout.width - 24 - powerWidth / 2, y: layout.headY)
     }
 }
 
-/// Lautstärke-Schiene über die volle Pulthöhe: mit dem Daumen schieben oder an den Enden tippen.
-/// Verrät der Fernseher seine Lautstärke, zeigen Füllung und Griff den echten Wert; sonst trägt der Griff nur Pfeile (kein Schein-Wert).
-struct VolumeRail: View {
+/// Zwischen den Säulen: Fernseher, höchstens ein Satz, Stumm.
+private struct PultMiddle: View {
     @Environment(TVStore.self) private var store
-    @Environment(Spark.self) private var spark: Spark?
-    @State private var center = CGPoint.zero
-    @State private var lastStep: CGFloat = 0
-    /// Verschiebung des Griffs ohne Rückmeldung; federt nach dem Loslassen zurück.
-    @State private var pull: CGFloat = 0
-    private let step: CGFloat = 16
-    private let handle: CGFloat = 48
-    private let end: CGFloat = 52
+    let layout: PultLayout
+
+    private var line: String? {
+        if store.isWaiting { return nil }
+        switch store.link {
+        case .silent: return T("tv.silent.sub")
+        case .unpaired: return T("tv.repair.sub")
+        case .ready: return store.note.map { T($0.messageKey) }
+        }
+    }
 
     var body: some View {
-        GeometryReader { geo in
-            let room = max(1, geo.size.height - 2 * end - handle)
-            let share = CGFloat(store.volume?.share ?? 0.5)
-            let limit = room / 2
-            // Abstand des Griffs vom unteren Rand.
-            let rest = end + room * share + (store.volume == nil ? min(limit, max(-limit, pull)) : 0)
-            ZStack(alignment: .bottom) {
-                Palette.rail
-                if store.volume != nil {
-                    Palette.accent.frame(height: rest + handle / 2)
-                }
-                VStack {
-                    endButton("plus", T("key.volUp"), onFill: false) { change(+1) }
-                    Spacer(minLength: 0)
-                    endButton("minus", T("key.volDown"), onFill: store.volume != nil) { change(-1) }
-                }
-                grip.offset(y: -rest)
-            }
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 4).onChanged { v in
-                pull = -v.translation.height
-                let steps = (-v.translation.height / step).rounded(.towardZero)
-                if steps != lastStep { change(steps > lastStep ? 1 : -1); lastStep += steps > lastStep ? 1 : -1 }
-            }.onEnded { _ in
-                lastStep = 0
-                withAnimation(.snappy) { pull = 0 }
-            })
+        TVFace(size: layout.tv.size, echo: layout.small ? 32 : 40, mark: layout.small ? 28 : 34, showsNote: layout.small)
+            .position(x: layout.tv.midX, y: layout.tv.midY)
+            .accessibilitySortPriority(18)
+        if let line, !layout.small {
+            // Zwischen Beinen und Stumm-Pille ist Platz für zwei Zeilen.
+            Text(line).font(.system(size: 15, weight: .medium)).foregroundStyle(store.link == .ready ? Palette.ink : Palette.sub)
+                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                .frame(width: layout.gap - 6, height: 40)
+                .position(x: layout.width / 2, y: (layout.tv.maxY + 9 + layout.mute.minY) / 2)
+                .accessibilityHidden(true)
         }
-        .frame(minHeight: 300)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .center($center)
-        .animation(.snappy, value: store.volume)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("pult.volume"))
-        .accessibilityValue(store.volume.map { "\($0.level)" } ?? "")
-        .accessibilityAdjustableAction { dir in
-            switch dir {
-            case .increment: change(+1)
-            case .decrement: change(-1)
-            @unknown default: break
+        MuteKey(size: layout.mute.size, large: layout.large)
+            .position(x: layout.mute.midX, y: layout.mute.midY)
+            .accessibilitySortPriority(15)
+    }
+}
+
+/// Stumm. „Ton an“ steht dort nur, wenn der Fernseher selbst „stumm“ gemeldet hat.
+struct MuteKey: View {
+    @Environment(TVStore.self) private var store
+    let size: CGSize
+    let large: Bool
+
+    var body: some View {
+        let muted = store.link == .ready && store.volume?.muted == true
+        let word = T(muted ? "key.unmute" : "key.mute"), symbol = muted ? "speaker.wave.2" : "speaker.slash"
+        let layout = large ? AnyLayout(VStackLayout(spacing: 1)) : AnyLayout(HStackLayout(spacing: 6))
+        Button { store.press(.mute) } label: {
+            layout {
+                Image(systemName: symbol).font(.system(size: large ? 20 : 18, weight: .medium))
+                Text(word).font(.system(size: Fit.size([word], in: size.width - (large ? 16 : 46), large ? 19 : 16, least: 0.7), weight: .semibold)).lineLimit(1)
             }
+            .foregroundStyle(muted ? Palette.onTone : (store.link == .ready ? Palette.ink : Palette.sub))
+            .frame(width: size.width, height: size.height)
+            .background { if muted { Capsule().fill(Palette.tone) } else { Capsule().strokeBorder(Palette.rim, lineWidth: 1) } }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressShrink())
+        .accessibilityLabel(T("key.mute"))
+        .accessibilityValue(store.volume.map { T($0.muted ? "a11y.on" : "a11y.off") } ?? "")
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityShowsLargeContentViewer { Label(word, systemImage: symbol) }
+    }
+}
+
+/// Steuern: Ring mit OK in der Mitte, vier Tasten frei in den Ecken.
+private struct SteerPad: View {
+    @Environment(TVStore.self) private var store
+    let layout: PultLayout
+    @Binding var digits: Bool
+
+    var body: some View {
+        ZStack {
+            SteerRing(layout: layout).position(layout.ringMid)
+            corner(0, "arrow.right.square", store.current?.brand.word(.source) ?? "", 14) { store.press(.source) }
+            corner(1, "123", T("pult.digits"), 13) { digits = true }
+            corner(2, "arrow.uturn.backward", T("key.back"), 6) { store.press(.back) }
+            corner(3, "house", T("key.home"), 5) { store.press(.home) }
         }
     }
 
-    private var grip: some View {
-        Group {
-            if let v = store.volume {
-                Text("\(v.level)").font(StyleFont.keyNumber(28)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
-            } else {
-                VStack(spacing: 5) {
-                    Image(systemName: "chevron.up")
-                    Image(systemName: "chevron.down")
-                }
-                .font(.system(size: 14, weight: .bold))
-            }
+    private func corner(_ i: Int, _ symbol: String, _ word: String, _ order: Double, action: @escaping () -> Void) -> some View {
+        let words = [store.current?.brand.word(.source) ?? "", T("pult.digits"), T("key.back"), T("key.home")]
+        let font = Fit.size(words, in: 2 * layout.corners[0].x - 8, layout.large ? 19 : 15, weight: layout.large ? .semibold : .medium)
+        return SymbolKey(symbol: symbol, word: word, wordSize: font, bold: layout.large, color: store.link == .ready ? Palette.ink : Palette.sub,
+                         size: layout.cornerSize, action: action)
+            .position(layout.corners[i])
+            .accessibilitySortPriority(order)
+    }
+}
+
+/// Der Ring: Jeder Pfeil hat ein ganzes Viertel als Tippfläche.
+private struct SteerRing: View {
+    @Environment(TVStore.self) private var store
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var outlined
+    let layout: PultLayout
+
+    private var ready: Bool { store.link == .ready }
+
+    var body: some View {
+        ZStack {
+            Circle().fill(ready ? Palette.steer : Palette.idle)
+            if outlined { Circle().stroke(Palette.rim, lineWidth: 1.5) }
+            arrow(.up, "chevron.up", 270, 0, -1, 12)
+            arrow(.down, "chevron.down", 90, 0, 1, 11)
+            arrow(.left, "chevron.left", 180, -1, 0, 10)
+            arrow(.right, "chevron.right", 0, 1, 0, 9)
+            CoreKey(size: 2 * layout.ok, large: layout.large).accessibilitySortPriority(8)
         }
-        .foregroundStyle(Palette.ink)
-        .frame(width: 64, height: handle)
-        .background(Palette.bg, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Palette.sub.opacity(0.35), lineWidth: 1))
-        .allowsHitTesting(false)
+        .frame(width: 2 * layout.ring, height: 2 * layout.ring)
     }
 
-    private func endButton(_ symbol: String, _ label: String, onFill: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(onFill ? Palette.onAccent : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: end)
+    private func arrow(_ key: TVKey, _ symbol: String, _ angle: Double, _ dx: CGFloat, _ dy: CGFloat, _ order: Double) -> some View {
+        ZStack {
+            RepeatArea(shape: AnyShape(RingQuarter(direction: .degrees(angle), hole: layout.ok))) { store.press(key, again: $0) } label: { pressed in
+                NudgeSymbol(name: symbol, size: 29, pressed: pressed, dx: dx, dy: dy)
+                    .foregroundStyle(ready ? Palette.ink : Palette.sub)
+                    .offset(x: dx * layout.reach, y: dy * layout.reach)
+            }
+            .accessibilityHidden(true)
+            // VoiceOver bekommt den Pfeil selbst, nicht das Viertel: Sonst lägen vier gleich große Felder übereinander.
+            Color.clear.frame(width: 56, height: 56)
+                .allowsHitTesting(false)
+                .accessibilityElement()
+                .accessibilityLabel(key.word)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { store.press(key) }
+                .offset(x: dx * layout.reach, y: dy * layout.reach)
+                .accessibilitySortPriority(order)
+        }
+    }
+}
+
+/// Die Mitte: OK, ohne Verbindung „Prüfen“, ohne Kopplung „Koppeln“ – immer der nächste richtige Schritt.
+private struct CoreKey: View {
+    @Environment(TVStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    @Environment(Connector.self) private var connector
+    let size: CGFloat
+    let large: Bool
+
+    private var word: String {
+        switch store.link {
+        case .ready: T("key.ok")
+        case .silent: T("check.open")
+        case .unpaired: T("pult.pair")
+        }
+    }
+
+    var body: some View {
+        let base: CGFloat = store.link == .ready ? (large ? 34 : 24) : (large ? 24 : 17)
+        Button(action: act) {
+            Text(word).font(.system(size: Fit.size([word], in: size - 14, base, least: 0.6), weight: .semibold)).lineLimit(1)
+                .foregroundStyle(Palette.onBlue)
+                .frame(width: size, height: size)
+                .background(Palette.blue, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(PressShrink())
+    }
+
+    private func act() {
+        switch store.link {
+        case .ready: store.press(.ok)
+        case .silent: nav.open(.check)
+        case .unpaired: connector.repair(store.current)
+        }
+    }
+}
+
+/// Ziffern an der Stelle des Rings, darunter die Farbtasten.
+private struct DigitPad: View {
+    @Environment(TVStore.self) private var store
+    let layout: PultLayout
+
+    private let keys: [TVKey] = [.digit1, .digit2, .digit3, .digit4, .digit5, .digit6, .digit7, .digit8, .digit9, .info, .digit0, .menu]
+    private var ready: Bool { store.link == .ready }
+
+    var body: some View {
+        ZStack {
+            grid
+                .frame(width: layout.digits.width, height: layout.digits.height)
+                .clipShape(RoundedRectangle(cornerRadius: 40, style: .circular))
+                .position(x: layout.digits.midX, y: layout.digits.midY)
+            if store.current?.brand.hasColors != false {
+                ColorKeys(width: layout.digits.width, large: layout.large)
+                    .position(x: layout.width / 2, y: layout.colorsY + PultLayout.colorHeight / 2)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilitySortPriority(12)
+    }
+
+    private var grid: some View {
+        Grid(horizontalSpacing: 2, verticalSpacing: 2) {
+            ForEach(0..<4, id: \.self) { row in
+                GridRow { ForEach(0..<3, id: \.self) { cell(keys[row * 3 + $0]) } }
+            }
+        }
+        .background(Palette.bg)
+    }
+
+    private func cell(_ key: TVKey) -> some View {
+        Button { store.press(key) } label: {
+            face(key)
+                .foregroundStyle(ready ? Palette.ink : Palette.sub)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(PressDim())
-        .accessibilityLabel(label)
+        .buttonStyle(CellPress(fill: ready ? Palette.steer : Palette.idle))
+        .accessibilityLabel(key.word)
+        .accessibilityShowsLargeContentViewer { Text(key.word) }
     }
 
-    private func change(_ d: Int) {
-        spark?.fly(from: center)
-        store.press(d > 0 ? .volumeUp : .volumeDown)
+    @ViewBuilder private func face(_ key: TVKey) -> some View {
+        if key == .info || key == .menu {
+            if layout.large {
+                Text(key.word).font(.system(size: Fit.size([key.word], in: layout.digits.width / 3 - 12, 19), weight: .semibold)).lineLimit(1)
+            } else {
+                Image(systemName: key == .info ? "info.circle" : "line.3.horizontal").font(.system(size: 24, weight: .medium))
+            }
+        } else {
+            Text(key.word).font(.system(size: layout.large ? 34 : 28, weight: .semibold))
+        }
+    }
+
+    private struct CellPress: ButtonStyle {
+        let fill: Color
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+                .background(fill)
+                .overlay(Palette.blue.opacity(configuration.isPressed ? 0.18 : 0).allowsHitTesting(false))
+                .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+        }
+    }
+}
+
+/// Farbtasten für Videotext und Mediatheken: neutral, mit Punkt und Wort, damit niemand Gelb mit der Ton-Säule verwechselt.
+private struct ColorKeys: View {
+    @Environment(TVStore.self) private var store
+    let width: CGFloat
+    let large: Bool
+
+    var body: some View {
+        let one = (width - 3 * 5.7) / 4, words = TVKey.colors.map(\.word)
+        // Passt Punkt und Wort nicht nebeneinander, steht der Punkt darüber.
+        let base: CGFloat = large ? 19 : 15
+        let beside = Fit.size(words, in: one - 32, base, least: 0.1) >= base * 0.8
+        let font = Fit.size(words, in: beside ? one - 32 : one - 10, base, least: 0.7)
+        HStack(spacing: 5.7) {
+            ForEach(TVKey.colors) { key in
+                Button { store.press(key) } label: {
+                    let layout = beside ? AnyLayout(HStackLayout(spacing: 6)) : AnyLayout(VStackLayout(spacing: 2))
+                    layout {
+                        Circle().fill(color(key)).frame(width: beside ? 12 : 9, height: beside ? 12 : 9)
+                        Text(key.word).font(.system(size: font, weight: large ? .semibold : .medium)).foregroundStyle(Palette.ink).lineLimit(1)
+                    }
+                    .frame(width: one, height: PultLayout.colorHeight)
+                    .background(Palette.neutral, in: Capsule())
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressShrink())
+                .accessibilityLabel(key.word)
+                .accessibilityShowsLargeContentViewer { Text(key.word) }
+            }
+        }
+        .frame(width: width)
+    }
+
+    private func color(_ key: TVKey) -> Color {
+        switch key {
+        case .red: Palette.red
+        case .green: Palette.green
+        case .yellow: Palette.yellow
+        default: Palette.deepBlue
+        }
+    }
+}
+
+/// Untere Reihe: Apps, Tafel, Tastatur; bei offenen Ziffern Zurück, Pfeile, Start.
+private struct PultRow: View {
+    @Environment(TVStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    let layout: PultLayout
+    @Binding var digits: Bool
+
+    private struct Item: Identifiable {
+        let id: String
+        let symbol: String
+        let word: String
+        var blue = false
+        let action: () -> Void
+    }
+
+    private var items: [Item] {
+        if digits {
+            return [Item(id: "back", symbol: "arrow.uturn.backward", word: T("key.back")) { store.press(.back) },
+                    Item(id: "arrows", symbol: "dpad", word: T("pult.arrows"), blue: true) { digits = false },
+                    Item(id: "home", symbol: "house", word: T("key.home")) { store.press(.home) }]
+        }
+        return AppNav.shortcuts(for: store.current?.brand).map { page in Item(id: page.rawValue, symbol: page.symbol, word: T(page.titleKey)) { nav.open(page) } }
+    }
+
+    var body: some View {
+        let list = items, one = (layout.width - 32) / CGFloat(max(1, list.count))
+        let words = list.map(\.word), beside = one - 40
+        // Passt ein Wort nicht neben sein Zeichen („Toetsenbord“), stehen alle Zeichen über den Wörtern.
+        let stacked = layout.large || words.contains { Fit.width($0, 15, .medium) > beside }
+        let font = Fit.size(words, in: stacked ? one - 8 : beside, layout.large ? 19 : (stacked ? 15 : 17), weight: layout.large ? .semibold : .medium)
+        HStack(spacing: 0) {
+            ForEach(list) { item in
+                Button(action: item.action) { face(item, font, stacked).frame(width: one, height: layout.rowHeight).contentShape(Rectangle()) }
+                    .buttonStyle(PressShrink())
+                    .accessibilityLabel(item.word)
+                    .accessibilityShowsLargeContentViewer { Label(item.word, systemImage: item.symbol) }
+            }
+        }
+        .position(x: layout.width / 2, y: layout.rowY)
+        .accessibilitySortPriority(1)
+    }
+
+    private func face(_ item: Item, _ font: CGFloat, _ stacked: Bool) -> some View {
+        let stack = stacked ? AnyLayout(VStackLayout(spacing: layout.large ? 4 : 2)) : AnyLayout(HStackLayout(spacing: 7))
+        return stack {
+            Image(systemName: item.symbol).font(.system(size: layout.large ? 23 : 19, weight: .medium)).frame(height: 26)
+            Text(item.word).font(.system(size: font, weight: layout.large || item.blue ? .semibold : .medium)).lineLimit(1)
+        }
+        .foregroundStyle(item.blue ? Palette.blue : Palette.ink)
     }
 }

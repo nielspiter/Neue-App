@@ -147,7 +147,8 @@ enum Keymap {
         case .channelUp: "ChannelStepUp"
         case .channelDown: "ChannelStepDown"
         case .source: "Source"
-        case .play: "Play"
+        // JointSpace kennt „PlayPause“ (schaltet um), „Play“ allein nicht überall.
+        case .play: "PlayPause"
         case .pause: "Pause"
         case .rewind: "Rewind"
         case .forward: "FastForward"
@@ -178,7 +179,8 @@ enum Keymap {
         case .channelDown: 167
         case .source: 178
         case .info: 165
-        case .play: 126
+        // KEYCODE_MEDIA_PLAY_PAUSE: schaltet um. 126 (nur Abspielen) könnte nie anhalten.
+        case .play: 85
         case .pause: 127
         case .rewind: 89
         case .forward: 90

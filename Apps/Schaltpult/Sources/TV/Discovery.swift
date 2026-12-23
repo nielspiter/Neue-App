@@ -33,6 +33,11 @@ enum LocalNet {
         return p[0] == 10 || (p[0] == 172 && (16...31).contains(p[1])) || (p[0] == 192 && p[1] == 168)
     }
 
+    /// Eingabe von Hand: Die deutsche Zahlentastatur hat ein Komma statt des Punkts. Alles andere fällt weg.
+    static func typed(_ s: String) -> String {
+        String(s.replacingOccurrences(of: ",", with: ".").filter { $0 == "." || ("0"..."9").contains($0) }.prefix(15))
+    }
+
     static func isValidIPv4(_ s: String) -> Bool {
         let p = s.split(separator: ".", omittingEmptySubsequences: false)
         return p.count == 4 && p.allSatisfy { Int($0).map { (0...255).contains($0) } ?? false }
@@ -116,16 +121,17 @@ enum TVFinder {
 
     /// Ganzes /24-Netz, in Paketen zu 32 Adressen gleichzeitig.
     /// `only`: nur nach dieser Marke sehen (schnell, für die Suche nach einem umgezogenen Fernseher).
-    static func scan(prefer: TVBrand? = nil, only: TVBrand? = nil, progress: @escaping @Sendable (Double) -> Void = { _ in }) async -> [FoundTV] {
+    static func scan(prefer: TVBrand? = nil, only: TVBrand? = nil) async -> [FoundTV] {
         guard let own = LocalNet.wifiAddress() else { return [] }
         let hosts = LocalNet.neighbours(of: own)
         var found: [FoundTV] = []
-        for (i, chunk) in stride(from: 0, to: hosts.count, by: 32).map({ Array(hosts[$0..<min($0 + 32, hosts.count)]) }).enumerated() {
+        for chunk in stride(from: 0, to: hosts.count, by: 32).map({ Array(hosts[$0..<min($0 + 32, hosts.count)]) }) {
+            // Neu gestartet oder verlassen: nicht weiter das WLAN abfragen.
+            if Task.isCancelled { break }
             await withTaskGroup(of: FoundTV?.self) { g in
                 for h in chunk { g.addTask { await identify(host: h, prefer: prefer, only: only) } }
                 for await r in g { if let r { found.append(r) } }
             }
-            progress(Double(i + 1) * 32 / Double(hosts.count))
         }
         return sortFound(found, prefer: prefer)
     }
@@ -203,7 +209,8 @@ final class Once: @unchecked Sendable {
 /// Verbindungs-Prüfung in 4 Klartext-Zeilen (SOLL V2). Reine Auswertung ist testbar (`evaluate`).
 struct ConnectionCheck: Equatable {
     enum Status: Equatable { case ok, warn, fail, pending }
-    struct Line: Equatable { let key: String; let status: Status; let detailKey: String; var ms: Int? = nil }
+    /// `detailKey` nur, wo etwas zu tun ist.
+    struct Line: Equatable { let key: String; let status: Status; var detailKey: String? = nil; var ms: Int? = nil }
 
     var lines: [Line]
 
@@ -211,22 +218,22 @@ struct ConnectionCheck: Equatable {
     static func evaluate(onWifi: Bool, sameSubnet: Bool, reachable: Bool, allowed: Bool?, ms: Int?) -> ConnectionCheck {
         var l: [Line] = []
         l.append(Line(key: "check.wifi", status: onWifi && sameSubnet ? .ok : .fail,
-                      detailKey: !onWifi ? "check.wifi.off" : (sameSubnet ? "check.wifi.ok" : "check.wifi.other")))
+                      detailKey: !onWifi ? "check.wifi.off" : (sameSubnet ? nil : "check.wifi.other")))
         guard onWifi && sameSubnet else { return ConnectionCheck(lines: l + pending(from: 2)) }
-        l.append(Line(key: "check.reach", status: reachable ? .ok : .fail, detailKey: reachable ? "check.reach.ok" : "check.reach.fail"))
+        l.append(Line(key: "check.reach", status: reachable ? .ok : .fail, detailKey: reachable ? nil : "check.reach.fail"))
         guard reachable else { return ConnectionCheck(lines: l + pending(from: 3)) }
         switch allowed {
-        case .some(true): l.append(Line(key: "check.allow", status: .ok, detailKey: "check.allow.ok"))
+        case .some(true): l.append(Line(key: "check.allow", status: .ok))
         case .some(false): return ConnectionCheck(lines: l + [Line(key: "check.allow", status: .fail, detailKey: "check.allow.fail")] + pending(from: 4))
-        case .none: l.append(Line(key: "check.allow", status: .warn, detailKey: "check.allow.pending"))
+        case .none: return ConnectionCheck(lines: l + [Line(key: "check.allow", status: .fail, detailKey: "check.allow.pending")] + pending(from: 4))
         }
-        let speed: Status = (ms ?? 9999) < 250 ? .ok : ((ms ?? 9999) < 800 ? .warn : .fail)
-        l.append(Line(key: "check.speed", status: speed, detailKey: speed == .ok ? "check.speed.ok" : "check.speed.slow", ms: ms))
+        let fast = (ms ?? 9999) < 250
+        l.append(Line(key: "check.speed", status: fast ? .ok : .warn, detailKey: fast ? nil : "check.speed.slow", ms: ms))
         return ConnectionCheck(lines: l)
     }
 
     private static func pending(from n: Int) -> [Line] {
-        ["check.wifi", "check.reach", "check.allow", "check.speed"].dropFirst(n - 1).map { Line(key: $0, status: .pending, detailKey: "check.skipped") }
+        ["check.wifi", "check.reach", "check.allow", "check.speed"].dropFirst(n - 1).map { Line(key: $0, status: .pending) }
     }
 
     /// Der nächste Schritt für den Nutzer: Detail-Text der ersten nicht-grünen Zeile.

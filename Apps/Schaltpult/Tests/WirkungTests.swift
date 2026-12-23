@@ -218,9 +218,10 @@ final class AblaufTests: XCTestCase {
     }
 
     func testAppsNurWoEsAppsGibt() {
-        XCTAssertFalse(AppNav.tabs(for: .sony).contains(.apps))
-        XCTAssertFalse(AppNav.tabs(for: nil).contains(.apps))
-        XCTAssertTrue(AppNav.tabs(for: .lg).contains(.apps))
+        XCTAssertFalse(AppNav.shortcuts(for: .sony).contains(.apps))
+        XCTAssertFalse(AppNav.shortcuts(for: .philips).contains(.apps))
+        XCTAssertFalse(AppNav.shortcuts(for: nil).contains(.apps))
+        XCTAssertEqual(AppNav.shortcuts(for: .lg), [.apps, .tafel, .keyboard])
     }
 
     func testLieblingssenderAltUndNeu() {
@@ -545,15 +546,24 @@ final class UmrissTests: XCTestCase {
     }
 
     func testPfeileStehenGleichHoch() {
-        XCTAssertTrue(TafelView.needsTwoLines(["Poprzedni kanał", "Następny kanał"], size: 22, width: 145))
-        XCTAssertFalse(TafelView.needsTwoLines(["Leiser", "Lauter"], size: 22, width: 145))
+        XCTAssertTrue(Fit.needsTwoLines(["Poprzedni kanał", "Następny kanał"], size: 22, width: 145))
+        XCTAssertFalse(Fit.needsTwoLines(["Leiser", "Lauter"], size: 22, width: 145))
     }
 
-    func testZuletztGeoeffneteZuerst() {
-        let a = TVApp(id: "a", name: "A"), b = TVApp(id: "b", name: "B"), c = TVApp(id: "c", name: "C")
-        XCTAssertEqual(TVApp.lastFirst([a, b, c], last: "c"), [c, a, b])
-        XCTAssertEqual(TVApp.lastFirst([a, b, c], last: nil), [a, b, c])
-        XCTAssertEqual(TVApp.lastFirst([a, b, c], last: "weg"), [a, b, c])
+    /// Der Daumen findet jede App blind: Öffnen ändert nur die Markierung, nie die Reihenfolge.
+    func testGeoeffneteAppBleibtAnIhremPlatz() async throws {
+        let s = TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!)
+        let d = TVDevice(name: "Beispiel", brand: .demo, host: "demo")
+        s.add(d)
+        let before = try await s.apps().get()
+        s.setAppOrder(before.reversed().map(\.id), for: d)
+        let own = try await s.apps().get()
+        XCTAssertEqual(own, before.reversed())
+        await s.launch(own[3])
+        let after = try await s.apps().get()
+        XCTAssertEqual(after, own)
+        XCTAssertEqual(Set(after.map(\.id)).count, after.count, "keine App steht doppelt")
+        XCTAssertEqual(s.lastApp(for: d), own[3].id)
     }
 }
 
@@ -573,8 +583,6 @@ final class AnzeigeTests: XCTestCase {
         XCTAssertEqual(s.current.flatMap { s.lastApp(for: $0) }, "x")
         s.press(.mute)
         try await warte { await s.shown == T("key.mute") }
-        XCTAssertFalse(TVBrand.samsung.answers)
-        XCTAssertFalse(TVBrand.androidTV.answers)
     }
 
     func testAppReihenfolge() {

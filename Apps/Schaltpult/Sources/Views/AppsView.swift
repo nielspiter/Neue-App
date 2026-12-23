@@ -1,51 +1,42 @@
 import SwiftUI
 
-/// Apps auf dem Fernseher starten: gleich große Kacheln, die zuletzt geöffnete zuerst.
+/// Apps auf dem Fernseher starten. Jede App hat ihren festen Platz, damit der Daumen sie blind findet;
+/// die zuletzt geöffnete ist dort nur ruhig markiert.
 /// Roku, LG und Samsung liefern ihre Liste selbst; Google TV: feste Liste bekannter Apps per Start-Link.
-/// Bei Marken ohne App-Start gibt es diesen Bereich nicht (`TVBrand.hasApps`).
 struct AppsView: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var size
     @State private var apps: [TVApp] = []
     @State private var lastID: String?
-    @State private var loading = false
+    @State private var loading = true
     @State private var failed: TVError?
     @State private var ordering = false
 
-    @Environment(\.dynamicTypeSize) private var size
-
-    private var tiles: [TVApp] { TVApp.lastFirst(apps, last: lastID) }
-
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                PageTitle(text: T("tab.apps")).frame(minHeight: 48)
-                if let d = store.current { TVFrame(device: d) { nav.showCheck = true } }
-                PageError(also: failed)
-                if loading { ProgressView().tint(Palette.accent).frame(maxWidth: .infinity).padding() }
-                if !loading && failed == nil && apps.isEmpty {
-                    Text(T("apps.empty")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
-                }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: size.isAccessibilitySize ? 1 : 2), spacing: 12) {
-                    ForEach(tiles) { tile($0) }
-                }
-                .opacity(store.reachable == false ? 0.35 : 1)
-                if apps.count > 2 {
-                    Button { ordering = true } label: {
-                        Text(T("apps.order")).font(StyleFont.label(16)).foregroundStyle(Palette.accent)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-                if store.current?.brand == .androidTV {
-                    Text(T("apps.android.note")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
-                }
+        VStack(spacing: 0) {
+            PageHead(title: T("tab.apps")) { nav.close(.apps) }
+            HStack(spacing: 20) {
+                TVFace(size: CGSize(width: 112, height: 72), echo: 30, mark: 28, busy: loading)
+                StageSide().frame(width: min(Screen.size.width, 500) - 48 - 132, height: 72, alignment: .leading)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 20)
+            ScrollView {
+                VStack(spacing: 16) {
+                    message
+                    grid
+                    if apps.count > 2 { TextButton(title: T("apps.order")) { ordering = true } }
+                    if store.current?.brand == .androidTV {
+                        Text(T("apps.android.note")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
+                            .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 8)
+                    }
+                }
+                .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 24)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
+        .pageBackground()
         .task(id: store.currentID) { await load() }
         .sheet(isPresented: $ordering) {
             AppOrderView(apps: apps) { list in
@@ -55,17 +46,20 @@ struct AppsView: View {
         }
     }
 
-    private func tile(_ app: TVApp) -> some View {
-        Button { open(app) } label: {
-            Text(app.name).font(StyleFont.label(20)).foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.leading).lineLimit(2).minimumScaleFactor(0.7)
-                .padding(.horizontal, 16).padding(.vertical, 10)
-                .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-                .contentShape(Rectangle())
+    /// Leer oder gescheitert: ein Satz. Keine Verbindung und fehlende Kopplung sagt schon der Fernseher.
+    @ViewBuilder private var message: some View {
+        if let failed, store.link == .ready {
+            FaultLine(text: T(failed.messageKey)).padding(.horizontal, 8)
+        } else if !loading && failed == nil && apps.isEmpty {
+            Text(T("apps.empty")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 8)
         }
-        .buttonStyle(PressDim())
+    }
+
+    private var grid: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: size.isAccessibilitySize ? 1 : 2), spacing: 12) {
+            ForEach(apps) { AppPill(app: $0, isLast: $0.id == lastID, action: open) }
+        }
     }
 
     private func open(_ app: TVApp) {
@@ -76,25 +70,48 @@ struct AppsView: View {
     }
 
     private func load() async {
-        apps = []; failed = nil
-        guard let d = store.current else { return }
-        lastID = store.lastApp(for: d)
-        loading = true
-        defer { loading = false }
-        do { apps = TVApp.sorted(try await store.client(for: d).apps(), by: store.appOrder(for: d)) }
-        catch let e as TVError { failed = e } catch { failed = .notReachable }
+        apps = []; failed = nil; loading = true
+        lastID = store.current.flatMap { store.lastApp(for: $0) }
+        switch await store.apps() {
+        case .success(let list): apps = list
+        case .failure(let e): failed = e
+        }
+        loading = false
     }
+}
+
+/// Eine App: Umriss-Pille. Zuletzt geöffnet: blaue Fläche und die Worte darunter, am selben Platz.
+private struct AppPill: View {
+    @Environment(TVStore.self) private var store
+    let app: TVApp
+    let isLast: Bool
+    let action: (TVApp) -> Void
+
+    var body: some View {
+        Button { action(app) } label: {
+            VStack(spacing: 1) {
+                Text(app.name).font(StyleFont.text(18, .semibold)).foregroundStyle(store.link == .ready ? Palette.ink : Palette.sub)
+                    .lineLimit(isLast ? 1 : 2).minimumScaleFactor(0.8)
+                if isLast { Text(T("apps.last")).font(StyleFont.text(13)).foregroundStyle(Palette.sub).lineLimit(1).minimumScaleFactor(0.8) }
+            }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 14).padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background { if isLast { shape.fill(store.link == .ready ? Palette.steer : Palette.idle) } else { shape.strokeBorder(Palette.pill, lineWidth: 1) } }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressShrink())
+        .accessibilityLabel(app.name)
+        .accessibilityValue(isLast ? T("apps.last") : "")
+    }
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 32, style: .circular) }
 }
 
 extension TVApp {
     /// Eigene Reihenfolge zuerst; neue Apps hinten in der Reihenfolge des Fernsehers.
     static func sorted(_ apps: [TVApp], by order: [String]) -> [TVApp] {
         order.compactMap { id in apps.first { $0.id == id } } + apps.filter { !order.contains($0.id) }
-    }
-
-    /// Die zuletzt geöffnete App ist meistens die, die man wieder will; der Rest bleibt in seiner Reihenfolge.
-    static func lastFirst(_ apps: [TVApp], last: String?) -> [TVApp] {
-        apps.filter { $0.id == last } + apps.filter { $0.id != last }
     }
 }
 
@@ -112,8 +129,8 @@ private struct AppOrderView: View {
             .environment(\.editMode, .constant(.active))
             .navigationTitle(T("apps.order"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(T("common.done")) { dismiss() }.foregroundStyle(Palette.accent) } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(T("common.done")) { dismiss() } } }
         }
-        .tint(Palette.accent)
+        .tint(Palette.blue)
     }
 }

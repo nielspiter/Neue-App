@@ -1,78 +1,98 @@
 import SwiftUI
+import Accessibility
 
-/// „Prüfstrecke in 4 Zeilen“ (Platz 1): vier Prüfpunkte als Strecke mit Lampe und Klartext-Antwort,
-/// darunter genau ein nächster Schritt.
+/// Verbindung prüfen: vier Punkte. Nur der gescheiterte trägt einen Satz, und der Knopf ist der nächste richtige Schritt.
 struct CheckView: View {
     @Environment(TVStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
+    @Environment(AppNav.self) private var nav
+    @Environment(Connector.self) private var connector
     @State private var result: ConnectionCheck?
 
+    /// Der Fernseher kennt Zapuno nicht: Nochmal prüfen hülfe nicht.
+    private var needsPairing: Bool {
+        result?.lines.contains { $0.key == "check.allow" && $0.status == .fail } == true && store.current?.brand.pairing != TVBrand.Pairing.none
+    }
+
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            PageHead(title: T("check.title")) { nav.close(.check) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PageTitle(text: T("check.title"))
-                    Text(store.current?.subtitle ?? T("pult.status.none"))
-                        .font(StyleFont.text(15)).foregroundStyle(Palette.sub).padding(.bottom, 16)
-                    if let result {
-                        ForEach(Array(result.lines.enumerated()), id: \.offset) { i, line in
-                            row(i + 1, line, last: i == result.lines.count - 1)
-                        }
-                        Panel {
-                            FieldTitle(text: T("check.next"))
-                            Text(T(result.nextStepKey ?? "check.allGood"))
-                                .font(StyleFont.text(17, bold: true)).foregroundStyle(Palette.ink)
-                            if let d = store.current, !result.allGood {
-                                ForEach(Guide.steps(for: d.brand), id: \.self) { key in
-                                    Text("· " + T(key)).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
-                                }
-                            }
-                        }
-                        .padding(.top, 16)
-                    } else {
-                        ProgressView().tint(Palette.accent).frame(maxWidth: .infinity).padding(40)
+                    picture
+                    ForEach(result?.lines ?? Self.open, id: \.key) { CheckRow(line: $0) }
+                    if result?.allGood == true {
+                        Text(T("check.allGood")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
                     }
-                    SignalButton(title: T("check.again"), symbol: "arrow.clockwise", filled: false) { Task { await run() } }
-                        .padding(.top, 16)
                 }
-                .padding(16)
+                .padding(.horizontal, 24).padding(.bottom, 20)
             }
-            .stellwerkBackground()
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(T("common.done")) { dismiss() }.foregroundStyle(Palette.accent) } }
+            .scrollBounceBehavior(.basedOnSize)
+            buttons.padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
         }
+        .pageBackground()
         .task { await run() }
     }
 
-    private func row(_ n: Int, _ line: ConnectionCheck.Line, last: Bool) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            VStack(spacing: 0) {
-                Lamp(state: lamp(line.status), size: 18)
-                if !last { Rectangle().fill(Palette.hair).frame(width: Palette.rule).frame(maxHeight: .infinity) }
-            }
-            .frame(width: 18)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("\(n) · " + T(line.key)).font(StyleFont.label(16)).foregroundStyle(Palette.ink)
-                Text(line.ms.map { T(line.detailKey) + " · \($0) ms" } ?? T(line.detailKey))
-                    .font(StyleFont.text(15)).foregroundStyle(Palette.sub)
-            }
-            .padding(.bottom, 18)
-            Spacer()
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
+    /// Solange geprüft wird, sind alle vier Kreise leer.
+    private static let open = ["check.wifi", "check.reach", "check.allow", "check.speed"].map { ConnectionCheck.Line(key: $0, status: .pending) }
+
+    private var picture: some View {
+        let low = Screen.isLow, bad = result?.lines.contains { $0.status == .fail } == true
+        let size = low ? CGSize(width: 162, height: 99) : CGSize(width: 216, height: 132)
+        return TVDrawing(size: size, line: 3, color: bad ? Palette.sub : Palette.ink) { RestMark(height: size.height * 0.455, still: bad) }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 24).padding(.bottom, low ? 28 : 44)
+            .accessibilityHidden(true)
     }
 
-    private func lamp(_ s: ConnectionCheck.Status) -> Lamp.Status {
-        switch s {
-        case .ok: .ok
-        case .warn: .warn
-        case .fail: .fail
-        case .pending: .off
+    @ViewBuilder private var buttons: some View {
+        if result?.allGood == true {
+            MainButton(title: T("check.done")) { nav.home() }
+        } else if needsPairing {
+            MainButton(title: T("devices.repair")) { nav.close(.check); connector.repair(store.current) }
+            TextButton(title: T("check.again")) { Task { await run() } }
+        } else {
+            MainButton(title: T("check.again")) { Task { await run() } }.disabled(result == nil)
         }
     }
 
     private func run() async {
         result = nil
-        result = await store.check()
+        let new = await store.check()
+        result = new
+        if UIAccessibility.isVoiceOverRunning {
+            AccessibilityNotification.Announcement(T(new.nextStepKey ?? "check.allGood")).post()
+        }
+    }
+}
+
+private struct CheckRow: View {
+    let line: ConnectionCheck.Line
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Image(systemName: look.symbol).font(.system(size: 20, weight: line.status == .pending ? .regular : .bold))
+                .foregroundStyle(look.color).frame(width: 28)
+                .accessibilityLabel(T(look.word))
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T(line.key)).font(StyleFont.text(20, .semibold)).foregroundStyle(line.status == .pending ? Palette.sub : Palette.ink)
+                if let key = line.detailKey { Text(T(key)).font(StyleFont.text(17)).foregroundStyle(Palette.ink) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let ms = line.ms { Text(verbatim: "\(ms) ms").font(StyleFont.text(17, .medium)).monospacedDigit().foregroundStyle(Palette.sub).fixedSize() }
+        }
+        .padding(.vertical, 14)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var look: (symbol: String, color: Color, word: String) {
+        switch line.status {
+        case .ok: ("checkmark", Palette.blue, "a11y.ok")
+        case .warn: ("exclamationmark", Palette.bad, "a11y.warn")
+        case .fail: ("xmark", Palette.bad, "a11y.fail")
+        case .pending: ("circle", Palette.rim, "a11y.pending")
+        }
     }
 }

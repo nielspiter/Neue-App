@@ -1,0 +1,205 @@
+import SwiftUI
+
+/// Suchen und Koppeln, von jeder Seite aus gleich: Suchseite, Geräte und die Mitte des Pults („Koppeln“).
+@MainActor
+@Observable
+final class Connector {
+    enum Phase: Equatable { case idle, searching, found, nothing }
+    /// Seite, die über allem liegt, solange eine Eingabe oder das „Zulassen“ am Fernseher aussteht.
+    enum Step: Equatable {
+        case address
+        case waiting(FoundTV)
+        case code(FoundTV)
+        case failed(FoundTV, TVError)
+    }
+    /// Gleiche Marke, alter Fernseher antwortet nicht: Ist er es, nur mit neuer Adresse vom Router?
+    struct Move { let old: TVDevice; let tv: FoundTV }
+
+    var phase: Phase = .idle
+    var found: [FoundTV] = []
+    /// Name eines bekannten Fernsehers, der unter neuer Adresse wiedergefunden wurde.
+    private(set) var refound: String?
+    var step: Step?
+    var move: Move?
+    /// Satz unter dem Feld (Code, Schlüssel oder Adresse falsch).
+    private(set) var fault: String?
+    private(set) var isChecking = false
+
+    private let store: TVStore
+    private let nav: AppNav
+    private let hasAccess: () -> Bool
+    @ObservationIgnored private var searching: Task<Void, Never>?
+    /// Laufendes Koppeln, damit „Abbrechen“ es wirklich beendet.
+    @ObservationIgnored private var work: Task<Void, Never>?
+    /// Suche im WLAN und Mindestdauer der Suchseite; nur Tests setzen andere ein.
+    @ObservationIgnored var scan: (TVBrand?) async -> [FoundTV] = { await TVFinder.scan(prefer: $0) }
+    @ObservationIgnored var patience: Double = 8
+
+    init(store: TVStore, nav: AppNav, hasAccess: @escaping () -> Bool) {
+        self.store = store
+        self.nav = nav
+        self.hasAccess = hasAccess
+    }
+
+    // MARK: Suchen
+
+    /// Startet die Suche sofort neu, auch wenn gerade eine läuft („Jetzt ist er an“).
+    func search() {
+        searching?.cancel()
+        phase = .searching; found = []; refound = nil
+        if ShotArgs.isActive { (phase, found) = ShotArgs.search; return }
+        searching = Task {
+            let start = Date()
+            let list = await scan(nav.expectedBrand)
+            // Ein Treffer erscheint sofort. „Nichts gefunden“ erst nach einer Weile: So lange braucht ein Fernseher zum Einschalten.
+            let rest = patience - Date().timeIntervalSince(start)
+            if list.isEmpty && rest > 0 { try? await Task.sleep(for: .seconds(rest)) }
+            guard !Task.isCancelled else { return }
+            await take(list)
+        }
+    }
+
+    func stopSearch() {
+        searching?.cancel()
+        phase = .idle; found = []; refound = nil
+    }
+
+    private func take(_ list: [FoundTV]) async {
+        // Bekannte Fernseher, die ihre Adresse gewechselt haben, ohne Rückfrage übernehmen, wenn es sicher derselbe ist.
+        var silent: Set<UUID> = []
+        for b in Set(list.map(\.brand)) { silent.formUnion(await store.silent(b)) }
+        guard !Task.isCancelled else { return }
+        found = list.filter { tv in
+            guard case .same(let d) = tv.match(store.devices, silent: silent) else { return true }
+            if d.host != tv.host { store.move(d, to: tv); refound = d.name }
+            return false
+        }
+        phase = found.isEmpty && refound == nil ? .nothing : .found
+    }
+
+    // MARK: Verbinden
+
+    /// „Verbinden“: Ein bekannter Fernseher mit neuer Adresse kostet nichts; ein wirklich zweiter führt zur Bezahlseite.
+    func add(_ tv: FoundTV) {
+        Task {
+            let silent = await store.silent(tv.brand)
+            switch store.step(for: tv, silent: silent, hasAccess: hasAccess()) {
+            case .adopt(let d): adopt(d, tv)
+            case .ask(let d): step = nil; move = Move(old: d, tv: tv)
+            case .paywall: step = nil; nav.open(.full)
+            case .connect: start(tv)
+            }
+        }
+    }
+
+    func addDemo() { add(FoundTV(host: "demo", brand: .demo, name: T("devices.demo.name"), model: "")) }
+
+    /// „Nein, anderer Fernseher“: wie jeder neue.
+    func addNew(_ tv: FoundTV) {
+        if store.needsPurchase(for: tv.brand, hasAccess: hasAccess()) { nav.open(.full) } else { start(tv) }
+    }
+
+    /// Derselbe Fernseher, nur unter neuer Adresse: Name und Kopplung bleiben.
+    func adopt(_ d: TVDevice, _ tv: FoundTV) {
+        store.move(d, to: tv)
+        store.select(d.id)
+        // Noch nie gekoppelt (oder der Schlüssel fehlt): jetzt nachholen, mit demselben Eintrag.
+        if d.brand.pairing != .none && PairingStore.secret(for: d) == nil { start(tv) } else { finish() }
+    }
+
+    /// „Neu koppeln“: derselbe Eintrag, derselbe Name; nur gefragt wird am Fernseher neu.
+    func repair(_ d: TVDevice?) {
+        guard let d else { return }
+        store.select(d.id)
+        start(FoundTV(host: d.host, brand: d.brand, name: d.name, model: d.model, serial: d.serial))
+    }
+
+    func start(_ tv: FoundTV) {
+        fault = nil
+        switch tv.brand {
+        case .sony: step = .code(tv)
+        case .androidTV: run { await self.askCode(tv) }
+        default: run { await self.connect(tv, pin: nil) }
+        }
+        if tv.brand != .sony && tv.brand != .demo { step = .waiting(tv) }
+    }
+
+    /// Google TV: Erst verbinden, dann zeigt der Fernseher den Code; danach fragen wir ihn ab.
+    private func askCode(_ tv: FoundTV) async {
+        let e = await store.startPairing(host: tv.host)
+        guard !Task.isCancelled else { return }
+        if let e { step = .failed(tv, e) } else { step = .code(tv) }
+    }
+
+    /// Eingegebener Code (Google TV) oder Vorab-Schlüssel (Sony).
+    func enter(_ pin: String) {
+        guard case .code(let tv) = step, !isChecking else { return }
+        fault = nil
+        isChecking = true
+        run {
+            defer { self.isChecking = false }
+            await self.connect(tv, pin: pin)
+        }
+    }
+
+    private func connect(_ tv: FoundTV, pin: String?) async {
+        let device = store.devices.first { $0.host == tv.host && $0.brand == tv.brand }
+            ?? TVDevice(name: tv.name.isEmpty ? tv.brand.name : tv.name, brand: tv.brand, host: tv.host, model: tv.model,
+                        lastSeen: Date(), serial: tv.serial, ownName: tv.name)
+        // Immer wirklich verbinden, auch ohne Kopplung: Sonst stünde ein Gerät in der Liste, das keine Taste annimmt.
+        if tv.brand != .demo, let e = await store.pair(device, pin: pin) {
+            guard !Task.isCancelled else { return }
+            await failed(tv, e, typed: pin != nil)
+            return
+        }
+        guard !Task.isCancelled else { return }
+        store.add(device)
+        finish()
+    }
+
+    private func failed(_ tv: FoundTV, _ e: TVError, typed: Bool) async {
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
+        guard typed, e == .denied || e == .needsPairing else { step = .failed(tv, e); return }
+        fault = T(tv.brand == .sony ? "devices.psk.wrong" : "devices.pin.wrong")
+        // Google TV hat die Kopplung beendet: neu beginnen, dann zeigt er einen neuen Code.
+        if tv.brand == .androidTV, !store.showsCode(host: tv.host) { await askCode(tv) }
+    }
+
+    private func finish() {
+        step = nil; fault = nil
+        stopSearch()
+        nav.home()
+    }
+
+    func cancel() {
+        work?.cancel()
+        isChecking = false
+        step = nil; fault = nil
+    }
+
+    /// Koppeln als eine Aufgabe, die sich abbrechen lässt. Eine abgebrochene schließt erst ihre Leitung.
+    private func run(_ action: @escaping @MainActor () async -> Void) {
+        let before = work
+        before?.cancel()
+        work = Task {
+            await before?.value
+            if !Task.isCancelled { await action() }
+        }
+    }
+
+    // MARK: Adresse von Hand
+
+    func openAddress() { fault = nil; step = .address }
+
+    func check(address: String) {
+        guard LocalNet.isValidIPv4(address), !isChecking else { return }
+        fault = nil
+        isChecking = true
+        run {
+            let tv = await TVFinder.identify(host: address)
+            self.isChecking = false
+            guard !Task.isCancelled else { return }
+            if let tv { self.add(tv) } else { self.fault = T("devices.manual.fail") }
+        }
+    }
+}

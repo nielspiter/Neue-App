@@ -1,121 +1,119 @@
 import SwiftUI
 import PhotoCore
 
-/// Fünf Bereiche mit eigener Leiste unten (Symbol + Wort, aktiver Bereich grün und fett, kein Kamera-Mittelknopf).
+/// Pult (oder Suche, solange kein Fernseher da ist), darüber die offenen Seiten, zuoberst das Koppeln.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
+    @Environment(Connector.self) private var connector
     @Environment(\.scenePhase) private var phase
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        @Bindable var nav = nav
-        VStack(spacing: 0) {
-            Group {
-                switch nav.tab {
-                case .pult: PultView()
-                case .tafel: TafelView()
-                case .apps: AppsView()
-                case .devices: DevicesView()
-                case .me: ProfileView()
-                }
+        ZStack {
+            base.accessibilityHidden(!nav.path.isEmpty || connector.step != nil)
+            ForEach(Array(nav.path.enumerated()), id: \.element) { i, page in
+                view(for: page)
+                    .accessibilityHidden(i < nav.path.count - 1 || connector.step != nil)
+                    .accessibilityAction(.escape) { nav.close(page) }
+                    .transition(enter)
+                    .zIndex(Double(i + 1))
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            bar
+            if connector.step != nil { PairingView().transition(enter).zIndex(100) }
         }
-        .stellwerkBackground()
-        .sheet(isPresented: $nav.showKeyboard) { KeyboardView() }
-        .sheet(isPresented: $nav.showCheck) { CheckView() }
-        .fullScreenCover(isPresented: $nav.showLabelScan) { LabelScanView() }
-        .fullScreenCover(isPresented: $nav.showFull) { FullView() }
-        .onAppear {
-            ShotArgs.apply(store: store, nav: nav)
-            if store.devices.isEmpty && nav.tab != .me { nav.tab = .devices }
-        }
+        .animation(.snappy(duration: still ? 0.15 : 0.3), value: nav.path)
+        .animation(.snappy(duration: still ? 0.15 : 0.3), value: connector.step == nil)
+        .pageBackground()
+        .modifier(Dialogs())
+        .task(id: store.current?.id) { await store.probe() }
         // Während die App offen im Hintergrund lag, kann der Router dem Fernseher eine neue Adresse gegeben haben.
         .onChange(of: phase) { _, now in if now == .active { Task { await store.probe() } } }
-        .onChange(of: store.current?.brand) { _, brand in
-            if !AppNav.tabs(for: brand).contains(nav.tab) { nav.tab = .pult }
+        // Jeder Weg zum Kauf führt zu derselben Seite, auch der aus dem Kern.
+        .onChange(of: core.isPaywallPresented, initial: true) { _, on in
+            if on { core.isPaywallPresented = false; nav.open(.full) }
         }
     }
 
-    private var bar: some View {
-        HStack(spacing: 0) {
-            ForEach(AppNav.tabs(for: store.current?.brand)) { tab in
-                let on = nav.tab == tab
-                Button {
-                    nav.tab = tab
-                } label: {
-                    // Symbol + Wort; aktiver Reiter in Signalgrün und fett (Blindtest d).
-                    VStack(spacing: 4) {
-                        Image(systemName: tab.symbol)
-                            .font(.system(size: 20, weight: on ? .semibold : .regular))
-                            .frame(height: 24)
-                        Text(T(tab.titleKey))
-                            .font(StyleFont.tab(on))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                    .foregroundStyle(on ? Palette.accent : Palette.sub)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .padding(.top, 6)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
-            }
+    private var enter: AnyTransition { still ? .opacity : .move(edge: .bottom) }
+
+    @ViewBuilder private var base: some View {
+        if store.devices.isEmpty { SearchView(isAdding: false) } else { PultView() }
+    }
+
+    @ViewBuilder private func view(for page: AppNav.Page) -> some View {
+        switch page {
+        case .tafel: TafelView()
+        case .apps: AppsView()
+        case .keyboard: KeyboardView()
+        case .devices: DevicesView()
+        case .search: SearchView(isAdding: true)
+        case .check: CheckView()
+        case .label: LabelScanView()
+        case .full: FullView()
+        case .me: MeView()
+        case .data: DataSheetView()
         }
-        .padding(.bottom, 4)
-        .background(Palette.bg.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
 }
 
-/// Nur für automatische Bildschirmfotos in der CI (Apps/Schaltpult/screenshots.txt):
-/// `-seedDemo YES` legt den Beispiel-Fernseher an, `-startTab pult|tafel|apps|devices|me` wählt den Bereich,
-/// `-shotSheet keyboard|check|label|full` öffnet Tastatur, Verbindungs-Prüfung, Typenschild-Foto oder Bezahlseite,
-/// `-shotState digits|off|allow|code|ask|found|pair|volume|ard|app` zeigt Zustände, die sonst einen echten Fernseher brauchen.
-enum ShotArgs {
-    #if DEBUG
-    static var isActive: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
-    static var state: String? { isActive ? UserDefaults.standard.string(forKey: "shotState") : nil }
-    #else
-    static let isActive = false
-    static let state: String? = nil
-    #endif
-    static var showsDigits: Bool { state == "digits" }
-    /// Fund für die Bilder der Suche.
-    static let found = FoundTV(host: "192.168.178.49", brand: .lg, name: "LG webOS", model: "")
+/// Blätter und Rückfragen, die von überall kommen können.
+private struct Dialogs: ViewModifier {
+    @Environment(TVStore.self) private var store
+    @Environment(Connector.self) private var connector
 
-    @MainActor
-    static func apply(store: TVStore, nav: AppNav) {
-        let d = UserDefaults.standard
-        guard d.object(forKey: "shotStage") != nil else { return }
-        // Jedes Bild beginnt gleich, egal, was das vorige hinterlassen hat.
-        for old in store.devices { store.remove(old.id) }
-        if d.bool(forKey: "seedDemo") {
-            store.add(TVDevice(name: T("devices.demo.name"), brand: .demo, host: "demo", model: "OLED55", year: 2023))
-            d.set("1|ARD,2|ZDF,", forKey: Prefs.favouritesKey)
+    func body(content: Content) -> some View {
+        @Bindable var store = store
+        @Bindable var connector = connector
+        content
+            .sheet(item: $store.sheet) { SentenceSheet(sheet: $0) }
+            .alert(T("devices.ask.title", connector.move?.old.name ?? ""),
+                   isPresented: Binding(get: { connector.move != nil }, set: { if !$0 { connector.move = nil } }),
+                   presenting: connector.move) { m in
+                Button(T("devices.ask.yes")) { connector.adopt(m.old, m.tv) }
+                Button(T("devices.ask.no")) { connector.addNew(m.tv) }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: { _ in Text(T("devices.ask.body")) }
+    }
+}
+
+/// Blatt für Sätze, die beim Fernseher keinen Platz haben.
+private struct SentenceSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var size
+    let sheet: TVStore.Sheet
+
+    private var title: String? {
+        switch sheet {
+        case .powerOn, .error(.powerOff): T("power.on.title")
+        case .error: nil
         }
-        if ["off", "ask", "pair"].contains(state) {
-            // Ein echter Fernseher, der ausgeschaltet ist (Adresse antwortet nie).
-            for old in store.devices { store.remove(old.id) }
-            store.add(TVDevice(name: T("devices.shot.name"), brand: .lg, host: "192.0.2.1", model: "OLED65C36LC", year: 2023))
+    }
+    private var text: String {
+        switch sheet {
+        case .powerOn: T("power.on.body")
+        case .error(let e): T(e.messageKey)
         }
-        switch state {
-        case "volume": store.show(.volume(TVVolume(level: 18, max: 100)))
-        case "ard": store.show(.text("ARD"))
-        case "app": store.show(.text("Netflix"))
-        case "pair": store.lastError = .needsPairing
-        default: break
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                if let title { Text(title).font(StyleFont.title(26)).accessibilityAddTraits(.isHeader) }
+                Text(text).font(StyleFont.text(17)).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(Palette.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 24).padding(.top, 34).padding(.bottom, 12)
         }
-        if let raw = d.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
-        switch d.string(forKey: "shotSheet") {
-        case "keyboard": nav.showKeyboard = true
-        case "check": nav.showCheck = true
-        case "label": nav.showLabelScan = true
-        case "full": nav.showFull = true
-        default: break
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            MainButton(title: T("common.gotIt"), height: 56) { dismiss() }
+                .padding(.horizontal, 24).padding(.vertical, 8).background(Palette.bg)
         }
+        .pageBackground()
+        .presentationDetents(size.isAccessibilitySize ? [.large] : [.height(sheet == .powerOn ? 260 : 320)])
+        .presentationCornerRadius(38)
+        .presentationDragIndicator(.visible)
     }
 }

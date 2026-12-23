@@ -2,175 +2,120 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite „Zapuno Voll“: was wirklich dazukommt, zwei Preise, ein Knopf. Kauf und Zugang laufen über den Kern (`Purchases`).
+/// Bezahlseite „Zapuno Voll“: was wirklich dazukommt, zwei Preise mit ihrem Zeitraum, ein Knopf.
+/// Kauf und Zugang laufen über den Kern (`Purchases`).
 struct FullView: View {
     @Environment(CoreServices.self) private var core
-    @Environment(\.dismiss) private var dismiss
+    @Environment(AppNav.self) private var nav
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var size
     @State private var once = true
     @State private var isBusy = false
     @State private var note: String?
+    /// Eigener Weg hinaus (Typenschild-Foto); sonst schließt die Seite sich selbst.
+    var onClose: (() -> Void)?
 
     private var purchases: Purchases { core.purchases }
-
-    /// Ein Angebot mit dem Preis, den Apple abbucht; `product` fehlt nur bei den Beispielpreisen der Bildschirmfotos.
-    private struct Offer {
-        let product: Product?
-        let price: String
-    }
-
-    private var lifetime: Offer? { offer(purchases.lifetime, sample: 19.99) }
-    private var year: Offer? { offer(purchases.yearly, sample: 4.99) }
-
-    private func offer(_ product: Product?, sample: Double) -> Offer? {
-        if let product { return Offer(product: product, price: product.displayPrice) }
-        #if DEBUG
-        if ShotArgs.isActive { return Offer(product: nil, price: sample.money()) }
-        #endif
-        return nil
-    }
-
-    private var isOnce: Bool { lifetime != nil && (once || year == nil) }
-    private var selected: Offer? { isOnce ? lifetime : year }
+    private var offers: Offers { Offers(purchases) }
+    private var isOnce: Bool { offers.lifetime != nil && (once || offers.year == nil) }
+    private var selected: Offers.Offer? { isOnce ? offers.lifetime : offers.year }
+    private var large: Bool { size.isAccessibilitySize }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: size.isAccessibilitySize ? 14 : 24) {
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.ink)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    CloseButton(action: close).padding(.leading, -10)
+                    Text(T("paywall.headline")).font(StyleFont.title()).foregroundStyle(Palette.ink)
+                        .accessibilityAddTraits(.isHeader).padding(.top, large ? 0 : 20)
+                    // Bei sehr großer Schrift zählt zuerst der Preis; was dazukommt, steht dann darunter.
+                    if large { prices.padding(.top, 12) }
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(T("plus.b1"))
+                        Text(T("plus.b2"))
+                    }
+                    .font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, large ? 24 : 16)
+                    if !large { prices.padding(.top, 32) }
+                    Text(T("plus.free")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).padding(.top, 24)
+                    if large { small.padding(.top, 24) }
                 }
-                .accessibilityLabel(T("plus.close"))
-                Text(T("paywall.headline")).font(StyleFont.label(size.isAccessibilitySize ? 26 : 32)).foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                // Bei sehr großer Schrift zählt zuerst der Preis; was dazukommt, steht dann darunter.
-                if size.isAccessibilitySize {
-                    offers
-                    gains
-                } else {
-                    sets
-                    gains
-                    offers
-                }
-                Text(T("plus.free")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).fixedSize(horizontal: false, vertical: true)
-                if size.isAccessibilitySize { small }
-            }
-            .padding(.horizontal, 16).padding(.bottom, 16)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 8) {
-                buyButton
-                if !size.isAccessibilitySize { small }
-            }
-            .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 4)
-            .background(Palette.bg)
-        }
-        .stellwerkBackground()
-        .task { await purchases.loadProducts() }
-        .onChange(of: purchases.hasAccess) { _, on in if on { dismiss() } }
-    }
-
-    /// Worum es geht, ohne Worte: mehrere Fernseher statt einem.
-    private var sets: some View {
-        HStack(alignment: .top, spacing: 20) {
-            ForEach(["devices.shot.name", "plus.tv.kitchen", "plus.tv.grandma"], id: \.self) { key in
-                VStack(spacing: 8) {
-                    TVOutline(corner: 8, foot: 6).stroke(Palette.ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-                        .aspectRatio(1.5, contentMode: .fit)
-                    Text(T(key)).font(StyleFont.text(15)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
-                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 480)
+                .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, 16)
                 .frame(maxWidth: .infinity)
             }
+            .scrollBounceBehavior(.basedOnSize)
+            footer
         }
-        .accessibilityHidden(true)
+        .pageBackground()
+        .task { await purchases.loadProducts() }
+        .onChange(of: purchases.hasAccess) { _, on in if on && onClose == nil { close() } }
     }
 
-    private var gains: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            gain(T("plus.b1"))
-            gain(T("plus.b2"))
-        }
-    }
+    private func close() { if let onClose { onClose() } else { nav.close(.full) } }
 
-    private func gain(_ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: "plus").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.accent).accessibilityHidden(true)
-            Text(text).font(StyleFont.text(17)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-        }
-    }
+    // MARK: Preise
 
-    @ViewBuilder private var offers: some View {
-        if lifetime == nil, year == nil {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T(purchases.isLoading ? "plus.loading" : "plus.unavailable")).font(StyleFont.text(16)).foregroundStyle(Palette.ink)
-                if !purchases.isLoading {
-                    SignalButton(title: T("plus.retry"), filled: false) { Task { await purchases.reloadProducts() } }
-                    if purchases.canUseDeveloperUnlock {
-                        Button(T("plus.test")) { purchases.setDeveloperUnlock(true) }.font(StyleFont.text(15)).foregroundStyle(Palette.accent)
-                    }
-                }
+    @ViewBuilder private var prices: some View {
+        if let lifetime = offers.lifetime {
+            PricePill(price: lifetime.price, period: T("plus.per.once"), side: T("plus.once.note"), on: isOnce) { once = true }
+                .padding(.horizontal, -8)
+        }
+        if let year = offers.year {
+            PricePill(price: year.price, period: T("plus.per.year"), side: T("plus.year.note"), on: !isOnce) { once = false }
+                .padding(.horizontal, -8).padding(.top, 12)
+        }
+        if offers.lifetime == nil && offers.year == nil {
+            Text(T(purchases.isLoading ? "plus.loading" : "plus.unavailable")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
+            if !purchases.isLoading && purchases.canUseDeveloperUnlock {
+                TextButton(title: T("plus.test")) { purchases.setDeveloperUnlock(true) }
             }
-        } else {
-            VStack(spacing: 0) {
-                if let lifetime { row(T("plus.once"), T("plus.once.note"), lifetime.price, on: isOnce) { once = true } }
-                if lifetime != nil, year != nil { Rectangle().fill(Palette.hair).frame(height: 1).padding(.leading, 52) }
-                if let year { row(T("plus.year"), T("plus.year.note"), year.price, on: !isOnce) { once = false } }
-            }
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
         }
     }
 
-    private func row(_ title: String, _ sub: String, _ price: String, on: Bool, action: @escaping () -> Void) -> some View {
-        let names = VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(StyleFont.button(17)).foregroundStyle(Palette.ink)
-            if !size.isAccessibilitySize { Text(sub).font(StyleFont.text(13)).foregroundStyle(Palette.sub) }
-        }
-        let amount = Text(price).font(StyleFont.number(24)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
-        return Button(action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 22))
-                    .foregroundStyle(on ? Palette.accent : Palette.sub.opacity(0.5))
-                if size.isAccessibilitySize {
-                    // Größte Schrift: Preis unter den Namen, nie abgeschnitten.
-                    VStack(alignment: .leading, spacing: 6) { names; amount }
-                    Spacer(minLength: 0)
-                } else {
-                    names
-                    Spacer(minLength: 8)
-                    amount
-                }
+    // MARK: Fuß
+
+    private var footer: some View {
+        VStack(spacing: 8) {
+            if large, let selected {
+                // Der Preis mit seinem Zeitraum bleibt immer neben dem Kaufknopf stehen.
+                let line = selected.price + " " + T(isOnce ? "plus.per.once" : "plus.per.year")
+                Text(line).font(.system(size: Fit.size([line], in: Screen.size.width - 48, 34, least: 0.6), weight: .semibold))
+                    .foregroundStyle(Palette.ink).lineLimit(1)
             }
-            .multilineTextAlignment(.leading)
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .frame(minHeight: 68)
-            .contentShape(Rectangle())
+            if selected == nil && !purchases.isLoading {
+                MainButton(title: T("plus.retry")) { Task { await purchases.reloadProducts() } }
+            } else {
+                MainButton(title: buyTitle) { Task { await buy() } }.disabled(isBusy || selected == nil)
+            }
+            if !large { small }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .frame(maxWidth: 480)
+        .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 4)
+        .frame(maxWidth: .infinity)
+        .background(Palette.bg)
+        .overlay(alignment: .top) { if large { Rectangle().fill(Palette.line).frame(height: 1) } }
     }
 
-    private var buyButton: some View {
-        SignalButton(title: isBusy ? T("plus.loading.buy") : T(isOnce ? "plus.buy.once" : "plus.buy.year")) { Task { await buy() } }
-            .disabled(isBusy || selected == nil)
-            .opacity(selected == nil ? 0.4 : 1)
+    private var buyTitle: String {
+        if isBusy { return T("plus.loading.buy") }
+        return T(large ? "plus.buy.short" : (isOnce ? "plus.buy.once" : "plus.buy.year"))
     }
 
     private var small: some View {
-        VStack(spacing: 2) {
-            if let note { Text(note).font(StyleFont.text(15, bold: true)).foregroundStyle(Palette.ink) }
+        VStack(spacing: 4) {
+            if let note { Text(note).font(StyleFont.text(15, .semibold)).foregroundStyle(Palette.ink) }
             if let selected {
                 Text(T(isOnce ? "plus.fine.once" : "plus.fine.year", selected.price)).font(StyleFont.text(13)).foregroundStyle(Palette.sub)
             }
             // In einer Zeile; passt es nicht (große Schrift, lange Sprache), untereinander.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 20) { links }
+                HStack(spacing: 24) { links }
                 VStack(spacing: 0) { links }
             }
         }
         .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
     }
 
@@ -193,12 +138,52 @@ struct FullView: View {
         defer { isBusy = false }
         do {
             switch try await purchases.purchase(product) {
-            case .active: dismiss()
+            case .active: if onClose == nil { close() }
             case .pending: note = T("plus.pending")
             case .cancelled: break
             }
         } catch {
             note = error.localizedDescription
         }
+    }
+}
+
+/// Ein Preis als Pille: Betrag, direkt darunter sein Zeitraum. Gewählt = Fläche, Rand und Haken.
+private struct PricePill: View {
+    @Environment(\.dynamicTypeSize) private var size
+    let price: String
+    let period: String
+    let side: String
+    let on: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let large = size.isAccessibilitySize, shape = RoundedRectangle(cornerRadius: large ? 60 : 52, style: .circular)
+        Button(action: action) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(price).font(.system(size: large ? 48 : 32, weight: .semibold)).monospacedDigit()
+                    Text(period).font(.system(size: large ? 38 : 20, weight: .medium))
+                }
+                .foregroundStyle(Palette.ink)
+                .fixedSize()
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 8) {
+                    Image(systemName: on ? "checkmark" : "circle").font(.system(size: large ? 32 : 21, weight: on ? .bold : .regular))
+                        .foregroundStyle(on ? Palette.blue : Palette.rim)
+                    if !large { Text(side).font(StyleFont.text(15)).foregroundStyle(Palette.sub).multilineTextAlignment(.trailing).lineLimit(2) }
+                }
+            }
+            .padding(.horizontal, large ? 32 : 34)
+            .frame(maxWidth: .infinity, minHeight: large ? 154 : 104)
+            .background(on ? Palette.steer : Palette.bg, in: shape)
+            .overlay(shape.strokeBorder(on ? Palette.blue : Palette.rim, lineWidth: on ? 2.5 : 1.5))
+            .contentShape(shape)
+        }
+        .buttonStyle(PressShrink())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(price + " " + period + ", " + side)
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { action() }
     }
 }
