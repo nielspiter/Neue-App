@@ -2,10 +2,8 @@
 "action.delete" = "Eliminar";
 "action.save" = "Guardar";
 "add.camera" = "Cámara";
-"add.demo" = "Vista previa: se muestra un resultado de ejemplo.";
 "add.failed" = "No ha funcionado. Inténtalo de nuevo.";
 "add.fetch" = "Obtener precio de la página";
-"add.library" = "Fotos";
 "add.link.hint" = "Pega el enlace de una página de producto. LimitBell lee el precio si la tienda lo ofrece de forma legible. Algunas tiendas no lo permiten: entonces introdúcelo a mano.";
 "add.linkNoPrice" = "Esta página no tiene un precio legible. Introdúcelo a mano: el enlace queda guardado.";
 "add.linkOptional" = "Enlace a la página del producto (opcional)";
@@ -48,7 +46,6 @@
 "me.saved" = "Ahorrado";
 "me.settings" = "Ajustes";
 "paywall.b.after" = "Vigilancia tras la compra hasta el fin del plazo";
-"paywall.b.background" = "Comprobación en segundo plano (iOS decide cuándo)";
 "paywall.b.noads" = "Sin anuncios, sin avalancha de ofertas";
 "paywall.b.unlimited" = "Precios vigilados a la vez";
 "paywall.free" = "Gratis: %1$d precios, %2$d fotos leídas, se comprueban al abrir la app.";
@@ -116,7 +113,6 @@
 "detail.marks.count" = "Historial de precios · %d mediciones";
 "add.camera.again" = "Nueva foto";
 "add.fromPrice" = "La página solo da un precio «desde» para varias versiones. Introduce el de la tuya.";
-"add.photo.short" = "Etiqueta de precio o captura de una oferta";
 "bought.add" = "Añadir una compra";
 "me.saved.none" = "Tu primer ahorro aparecerá aquí cuando compres más barato.";
 "paywall.b.photos" = "Lectura de fotos";
@@ -131,7 +127,6 @@
 "variant.title" = "¿Qué versión?";
 "day.today" = "Hoy";
 "target.none" = "Aún sin precio deseado";
-"target.left" = "faltan %@ para tu precio";
 "price.withShipping" = "con %@ de envío";
 "stats.lowest" = "Precio más bajo hasta ahora: %@";
 "status.error.from" = "La página solo da un precio «desde». Introduce el tuyo.";
@@ -148,7 +143,6 @@
 "pay.year" = "Anual";
 "pay.month" = "Mensual";
 "pay.per" = "por %@";
-"pay.cheaper" = "Más barato al mes";
 "pay.trial.note" = "Prueba gratuita de %d días";
 "pay.period.year" = "año";
 "pay.period.month" = "mes";
@@ -195,7 +189,6 @@
 "ich.delete.message" = "Se borrarán de este iPhone todos los datos y ajustes de esta app. Una suscripción seguirá activa.";
 "status.left" = "faltan %@";
 "status.currency" = "Tienda en %@";
-"hit.title" = "%@ alcanzado";
 "hit.shop" = "Ir a la tienda";
 "empty.title" = "¿Qué debe bajar de precio?";
 "empty.photo" = "Fotografiar una etiqueta";
@@ -214,3 +207,12 @@
 "bought.nowShort" = "%@ hoy";
 "bought.on" = "Comprado %@";
 "bought.until" = "hasta %@";
+"hit.title" = "Tu precio ya está aquí.";
+"empty.yours" = "Tu precio";
+"list.inclShipping" = "%@ con envío";
+"add.photo.short" = "Etiqueta de precio o captura";
+"add.library" = "Desde Fotos";
+"add.demo" = "Esto es un ejemplo. Tu foto no se ha leído.";
+"paywall.b.background" = "Comprobación en segundo plano";
+"paywall.b.background.sub" = "Aunque la app esté cerrada. iOS decide cuándo.";
+"pay.perMonthValue" = "equivale a %@ al mes";

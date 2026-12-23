@@ -99,16 +99,15 @@ struct GoldLine: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if big { gapLine }
+            if big { GapLine(current: current, target: target, currency: currency) }
             HStack(alignment: .top, spacing: 8) {
                 if !big, !compact { axis.frame(width: 64, height: height + extra, alignment: .topLeading) }
                 GeometryReader { geo in plot(CGSize(width: max(1, geo.size.width - grip.width - 6), height: height), full: geo.size.width) }
                     .frame(height: height + extra)
             }
-            if !compact { dates }
             if compact {
                 Text(T("target.howto")).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-            } else if !big { gapLine }
+            } else { dates }
         }
         .task { await wobbleOnce() }
     }
@@ -126,12 +125,6 @@ struct GoldLine: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    private var gapLine: some View {
-        Text(gapText).font(Typo.text(17, .medium).monospacedDigit()).foregroundStyle(reached ? Palette.down : Palette.ink)
-            .contentTransition(.numericText())
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
     /// Einmal 8 pt auf und ab.
     private func wobbleOnce() async {
         guard showsHint, !hintSeen, !reduceMotion, !ShotDemo.isOn else { return }
@@ -145,21 +138,14 @@ struct GoldLine: View {
     }
 
     private var current: Double? { steps.last?.price }
-    private var reached: Bool { PriceRules.gap(current: current, target: target) == 0 }
-    private var gapText: String {
-        guard let gap = PriceRules.gap(current: current, target: target) else { return T("target.none") }
-        return gap == 0 ? T("status.reached") : T(big ? "status.left" : "target.left", gap.money(currency))
-    }
-
     private func geometry(_ size: CGSize) -> StairGeometry { frozen ?? StairGeometry(steps: steps, target: target ?? current, size: size) }
 
-    /// Nur zwei Preise an der Achse: der höchste und der jetzige.
+    /// Nur der höchste Preis an der Achse; der heutige steht schon groß darüber.
     private var axis: some View {
         let g = geometry(CGSize(width: 1, height: height))
-        let top = steps.map(\.price).max() ?? 0, now = current ?? 0
+        let top = steps.map(\.price).max() ?? 0
         return ZStack(alignment: .topLeading) {
-            label(top).offset(y: g.y(top) - 9)
-            if abs(g.y(top) - g.y(now)) > 20 { label(now).offset(y: g.y(now) - 9) }
+            if top > (current ?? top) + 0.004 { label(top).offset(y: g.y(top) - 9) }
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityHidden(true)
@@ -263,6 +249,22 @@ struct GoldLine: View {
     }
 }
 
+/// Was bis zum Wunschpreis noch fehlt, als ein Satz.
+struct GapLine: View {
+    let current: Double?
+    let target: Double?
+    let currency: String
+
+    private var gap: Double? { PriceRules.gap(current: current, target: target) }
+
+    var body: some View {
+        Text(gap.map { $0 == 0 ? T("status.reached") : T("status.left", $0.money(currency)) } ?? T("target.none"))
+            .font(Typo.text(20, .semibold).monospacedDigit()).foregroundStyle(gap == 0 ? Palette.down : Palette.ink)
+            .contentTransition(.numericText())
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// Nach dem Kauf: Die Treppe beginnt am Kauftag und läuft auf derselben Achse wie die Frist. Links der bezahlte Preis,
 /// am heutigen Punkt die Klammer mit dem Gewinn, darunter gelb die Tage, die noch bleiben.
 struct BoughtStairs: View {
@@ -273,6 +275,24 @@ struct BoughtStairs: View {
     static func share(_ date: Date, from: Date, to: Date) -> CGFloat {
         guard to > from else { return 1 }
         return CGFloat(min(1, max(0, date.timeIntervalSince(from) / to.timeIntervalSince(from))))
+    }
+
+    /// Wo der Betrag steht, den man zurückholen kann. Er liegt immer ganz im Bild: am liebsten mit Klammer rechts von heute,
+    /// sonst rechts neben der letzten Stufe, und nur wenn auch dort kein Platz ist, links davon.
+    struct AmountPlace: Equatable {
+        let left: CGFloat
+        let width: CGFloat
+        let bracket: Bool
+        let trailing: Bool
+        var right: CGFloat { left + width }
+    }
+
+    static func amountPlace(width: CGFloat, today: CGFloat, lastStep: CGFloat) -> AmountPlace {
+        if width - today > 118 { return AmountPlace(left: today + 30, width: min(90, width - today - 30), bracket: true, trailing: false) }
+        let rest = width - lastStep - 10
+        if rest >= 100 { return AmountPlace(left: lastStep + 10, width: min(110, rest), bracket: false, trailing: false) }
+        let room = min(110, max(0, lastStep - 10))
+        return AmountPlace(left: lastStep - 10 - room, width: room, bracket: false, trailing: true)
     }
 
     /// Preise ab dem Kauf: zuerst der bezahlte, danach jeder spätere Messpunkt.
@@ -320,7 +340,7 @@ struct BoughtStairs: View {
         let today = CGPoint(x: x(now), y: corners[corners.count - 1].y)
         corners.append(today)
         let lastStep = corners.count > 2 ? corners[corners.count - 2].x : today.x
-        let paidY = y(paid), room = size.width - today.x > 118
+        let paidY = y(paid), place = Self.amountPlace(width: size.width, today: today.x, lastStep: lastStep)
         return ZStack(alignment: .topLeading) {
             // Frist auf derselben Zeitachse.
             bar(from: x(start), to: x(end), y: axis, color: Palette.line)
@@ -355,7 +375,7 @@ struct BoughtStairs: View {
                 .position(x: size.width / 2, y: high > paid + 0.005 ? paidY + 20 : paidY - 20)
 
             if let saving {
-                if room {
+                if place.bracket {
                     Path { p in
                         p.move(to: CGPoint(x: lastStep, y: paidY))
                         p.addLine(to: CGPoint(x: today.x + 10, y: paidY))
@@ -368,10 +388,9 @@ struct BoughtStairs: View {
                         p.addLine(to: CGPoint(x: today.x + 12, y: today.y - 1))
                     }
                     .stroke(Palette.mark, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
-                    amount(saving).frame(width: 90, alignment: .leading).position(x: today.x + 30 + 45, y: (paidY + today.y) / 2)
-                } else {
-                    amount(saving).frame(width: 110, alignment: .trailing).position(x: lastStep - 10 - 55, y: (paidY + today.y) / 2)
                 }
+                amount(saving).frame(width: place.width, alignment: place.trailing ? .trailing : .leading)
+                    .position(x: place.left + place.width / 2, y: (paidY + today.y) / 2)
             }
             if abs(current - paid) > 0.004 {
                 let label = text(T("bought.nowShort", short(current)), Palette.ink, 15, .medium)

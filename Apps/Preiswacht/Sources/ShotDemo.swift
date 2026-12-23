@@ -17,6 +17,9 @@ enum ShotDemo {
     /// `-shotHit YES`: Die Stehleuchte hat ihren Wunschpreis erreicht.
     static var hit: Bool { UserDefaults.standard.bool(forKey: "shotHit") }
 
+    /// `-shotLate YES`: Preis schon am Tag nach dem Kauf gefallen, Frist fast um.
+    static var late: Bool { UserDefaults.standard.bool(forKey: "shotLate") }
+
     /// Legt die Beispiele einmal an (nur wenn noch keine Wache existiert).
     static func seedIfNeeded(_ context: ModelContext) {
         guard isOn else { return }
@@ -49,10 +52,11 @@ enum ShotDemo {
         lamp.lastCheck = now
 
         let vacuum = Watch(title: T("demo.w5"), shop: "shop-a.example", price: 399, source: .manual, now: day(20))
-        vacuum.purchasedAt = day(6)
+        let boughtDay = late ? 10 : 6
+        vacuum.purchasedAt = day(boughtDay)
         vacuum.purchasePrice = 399
-        vacuum.deadline = Calendar.current.date(byAdding: .day, value: PriceRules.defaultDeadlineDays, to: day(6))
-        vacuum.add(price: 369, source: .web, at: day(1))
+        vacuum.deadline = Calendar.current.date(byAdding: .day, value: PriceRules.defaultDeadlineDays, to: day(boughtDay))
+        vacuum.add(price: 369, source: .web, at: day(late ? 9 : 1))
 
         for w in [headphones, coffee, shoes, lamp, vacuum] { context.insert(w) }
         try? context.save()

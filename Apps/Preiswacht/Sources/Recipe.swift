@@ -62,10 +62,10 @@ enum AppRecipe {
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
+            PaywallBenefit(systemImage: "clock.arrow.circlepath", text: T("paywall.b.background") + "\n" + T("paywall.b.background.sub")),
             PaywallBenefit(systemImage: "tag", text: T("paywall.b.unlimited"),
                            freeValue: "\(PriceRules.freeWatches)", premiumValue: "∞"),
             PaywallBenefit(systemImage: "camera", text: T("paywall.b.photos"), freeValue: "\(freePhotos)", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "clock.arrow.circlepath", text: T("paywall.b.background")),
             PaywallBenefit(systemImage: "arrow.uturn.backward", text: T("paywall.b.after"), freeValue: "✓"),
             PaywallBenefit(systemImage: "hand.raised", text: T("paywall.b.noads"), freeValue: "✓")
         ],

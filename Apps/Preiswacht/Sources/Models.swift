@@ -121,6 +121,14 @@ final class Watch {
         return PriceRules.total(price: link.price, shipping: own ? shipping : link.shipping)
     }
 
+    /// Vorschlag für den bezahlten Preis, wenn in diesem Shop gekauft wurde: dessen gelesener Preis, sonst der letzte bekannte.
+    /// Rechnet der Shop in einer anderen Währung, passt der bekannte Preis nicht: leer.
+    func paidSuggestion(in link: ShopLink?) -> String {
+        if let price = link?.price { return price.editable }
+        guard link.map(sameCurrency) ?? true else { return "" }
+        return current?.editable ?? ""
+    }
+
     /// Die Währung ist wählbar, solange kein Shop-Preis mit eigener Währung in der Treppe steht.
     var canChangeCurrency: Bool {
         !marks.contains { $0.source == .web } || links.allSatisfy { $0.currency == nil } || shopsLeftCurrency

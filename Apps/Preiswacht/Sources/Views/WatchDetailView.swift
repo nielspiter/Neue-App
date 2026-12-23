@@ -72,7 +72,7 @@ struct WatchDetailView: View {
         }
     }
 
-    /// Treppe mit Goldlinie (nach dem Kauf nur die Treppe), darunter die Zeitraum-Knöpfe.
+    /// Treppe mit Goldlinie (nach dem Kauf nur die Treppe), darunter die Zeitraum-Knöpfe und was noch fehlt.
     private var stairsBlock: some View {
         VStack(alignment: .leading, spacing: 6) {
             if watch.isPurchased {
@@ -87,15 +87,16 @@ struct WatchDetailView: View {
                 }
             }
             if watch.marks.count >= 3, !watch.isPurchased {
-                HStack(spacing: 0) {
+                HStack(spacing: 8) {
                     ForEach(ChartRange.allCases, id: \.self) { r in
                         Button { range = r } label: {
-                            VStack(spacing: 6) {
-                                Text(r.label).font(Typo.label)
-                                Rectangle().fill(range == r ? Palette.accent : Palette.hair).frame(height: range == r ? 2 : 1)
+                            VStack(spacing: 5) {
+                                Text(r.label).font(Typo.text(14, range == r ? .semibold : .regular))
+                                Capsule().fill(range == r ? Palette.accent : Color.clear).frame(width: 18, height: 3)
                             }
                             .foregroundStyle(range == r ? Palette.ink : Palette.muted)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .bottom)
+                            .padding(.horizontal, 12)
+                            .frame(minWidth: 56, minHeight: 44)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -103,6 +104,12 @@ struct WatchDetailView: View {
                     }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                // Am Diagramm, zu dem sie gehört: Beginn unter dem Beginn der Treppe.
+                .padding(.leading, typeSize.isAccessibilitySize ? -12 : 60)
+            }
+            // Bei sehr großer Schrift steht der Satz schon über dem Bild.
+            if !watch.isPurchased, !typeSize.isAccessibilitySize {
+                GapLine(current: watch.currentTotal, target: shotTarget ?? watch.targetPrice, currency: watch.currency)
             }
         }
     }
@@ -115,7 +122,12 @@ struct WatchDetailView: View {
     /// Alle Shops zu diesem Produkt, günstigster lieferbarer oben; dazu Versand und „weiterer Shop“.
     private var shopsBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("shops.title")).font(Typo.label).foregroundStyle(Palette.muted).padding(.bottom, 6)
+            FlexRow(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("shops.title")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                FlexGap()
+                if let same = Self.sharedCheck(watch) { Text(same).font(Typo.label).foregroundStyle(Palette.muted) }
+            }
+            .padding(.top, 10).padding(.bottom, 8)
             GaugeRule()
             if let code = watch.suggestedCurrency { currencyQuestion(code) }
             ForEach(watch.rankedLinks) { link in
@@ -162,11 +174,24 @@ struct WatchDetailView: View {
         }
     }
 
+    /// Dass ein Shop einfach nur geprüft ist, ohne Fehler oder Hinweis.
+    private static func isPlain(_ link: ShopLink, in watch: Watch) -> Bool {
+        link.error.isEmpty && link.inStock != false && watch.sameCurrency(link) && link.checkedAt != nil
+    }
+
+    /// Wurden alle Shops zur selben Zeit geprüft, steht das einmal oben statt unter jedem Shop.
+    static func sharedCheck(_ watch: Watch, now: Date = Date()) -> String? {
+        let texts = Set(watch.links.filter { isPlain($0, in: watch) }.compactMap { $0.checkedAt?.checkedText(now) })
+        return texts.count == 1 ? texts.first : nil
+    }
+
     private func shopRow(_ link: ShopLink) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+        // Der günstigste steht oben und ist kräftiger gesetzt.
+        let first = watch.links.count > 1 && watch.rankedLinks.first?.id == link.id
+        return HStack(alignment: .firstTextBaseline, spacing: 4) {
             FlexRow(alignment: .firstTextBaseline, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(link.displayShop).font(Typo.text(15, .medium)).foregroundStyle(Palette.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                    Text(link.displayShop).font(Typo.text(16, first ? .semibold : .regular)).foregroundStyle(Palette.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                     if link.error == "variants" {
                         Button(T("variant.choose")) { Task { await askVariant(link) } }
                             .font(Typo.text(14, .medium)).foregroundStyle(Palette.accent).frame(minHeight: 44)
@@ -180,12 +205,12 @@ struct WatchDetailView: View {
                         Text(PriceRules.errorText(link.error)).font(Typo.text(13)).foregroundStyle(Palette.up)
                     } else if link.inStock == false {
                         Text(T("status.soldOut")).font(Typo.text(13)).foregroundStyle(Palette.up)
-                    } else if let at = link.checkedAt {
+                    } else if let at = link.checkedAt, Self.sharedCheck(watch) == nil {
                         Text(at.checkedText()).font(Typo.text(13)).foregroundStyle(Palette.muted)
                     }
                 }
                 FlexGap()
-                Text(link.error == "from" ? "–" : watch.linkTotal(link).map { $0.money(link.currency ?? watch.currency) } ?? "–").font(Typo.price(15, .semibold)).foregroundStyle(Palette.ink)
+                Text(link.error == "from" ? "–" : watch.linkTotal(link).map { $0.money(link.currency ?? watch.currency) } ?? "–").font(Typo.text(16, first ? .semibold : .regular).monospacedDigit()).foregroundStyle(Palette.ink)
             }
             Menu {
                 if let url = link.url { Button { openURL(url) } label: { Label(T("detail.open"), systemImage: "safari") } }
@@ -441,11 +466,22 @@ struct BoughtSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(AppNav.self) private var nav
     let watch: Watch
-    @State private var price = ""
+    @State private var price: String
+    /// Zuletzt vorgeschlagener Preis: Steht etwas anderes im Feld, hat der Nutzer getippt, und das bleibt.
+    @State private var suggested: String
     @State private var date = Date()
     @State private var days = PriceRules.defaultDeadlineDays
     /// In welchem Shop gekauft: Nur dessen Preis zählt danach für die Erstattung.
     @State private var link: UUID?
+
+    init(watch: Watch) {
+        self.watch = watch
+        let start = watch.current.map(\.editable) ?? ""
+        _price = State(initialValue: start)
+        _suggested = State(initialValue: start)
+        _link = State(initialValue: watch.currentLink?.id)
+    }
+
     private var chosen: ShopLink? { watch.links.first { $0.id == link } }
 
     var body: some View {
@@ -468,13 +504,11 @@ struct BoughtSheet: View {
                 }
             }
             .navigationTitle(T("detail.bought"))
-            .onAppear {
-                price = watch.current.map(\.editable) ?? ""
-                link = watch.currentLink?.id
-            }
             .onChange(of: link) { _, _ in
-                // Anderer Shop, anderer Preis, vielleicht andere Währung.
-                if let p = chosen?.price { price = p.editable }
+                // Anderer Shop, anderer Preis, vielleicht andere Währung. Kommt nur vor, wenn der Nutzer wechselt.
+                guard price == suggested else { return }
+                suggested = watch.paidSuggestion(in: chosen)
+                price = suggested
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }
@@ -491,6 +525,7 @@ struct BoughtSheet: View {
                         dismiss()
                         nav.tab = .bought
                     }
+                    .disabled(PriceParser.number(price) == nil)
                 }
             }
         }

@@ -2,10 +2,8 @@
 "action.delete" = "Delete";
 "action.save" = "Save";
 "add.camera" = "Camera";
-"add.demo" = "Preview: a sample result is shown.";
 "add.failed" = "That didn't work. Please try again.";
 "add.fetch" = "Get price from page";
-"add.library" = "Photos";
 "add.link.hint" = "Paste the link of a product page. LimitBell reads the price where the shop provides it in readable form. Some shops don't allow this – then enter it by hand.";
 "add.linkNoPrice" = "This page has no readable price. Enter it by hand – the link stays saved.";
 "add.linkOptional" = "Product page link (optional)";
@@ -48,7 +46,6 @@
 "me.saved" = "Saved";
 "me.settings" = "Settings";
 "paywall.b.after" = "After-purchase watch until the deadline";
-"paywall.b.background" = "Background checks (iOS decides when)";
 "paywall.b.noads" = "No ads, no deal flood";
 "paywall.b.unlimited" = "Watches at once";
 "paywall.free" = "Free: %1$d watches, %2$d photos read, checked when you open the app.";
@@ -116,7 +113,6 @@
 "detail.marks.count" = "Price history · %d checks";
 "add.camera.again" = "New photo";
 "add.fromPrice" = "The page only gives a “from” price for several versions. Please enter the price of yours.";
-"add.photo.short" = "Price tag or a screenshot of an offer";
 "bought.add" = "Add a purchase";
 "me.saved.none" = "Your first saving appears here once you have bought for less.";
 "paywall.b.photos" = "Photos read for you";
@@ -131,7 +127,6 @@
 "variant.title" = "Which version?";
 "day.today" = "Today";
 "target.none" = "No target price yet";
-"target.left" = "%@ to go to your price";
 "price.withShipping" = "incl. %@ shipping";
 "stats.lowest" = "Lowest price so far %@";
 "status.error.from" = "The page only gives a “from” price. Please enter yours.";
@@ -148,7 +143,6 @@
 "pay.year" = "Yearly";
 "pay.month" = "Monthly";
 "pay.per" = "per %@";
-"pay.cheaper" = "Cheaper per month";
 "pay.trial.note" = "%d-day free trial";
 "pay.period.year" = "year";
 "pay.period.month" = "month";
@@ -195,7 +189,6 @@
 "ich.delete.message" = "All data and settings of this app will be deleted from this iPhone. A subscription stays active.";
 "status.left" = "%@ to go";
 "status.currency" = "Shop uses %@";
-"hit.title" = "%@ reached";
 "hit.shop" = "Go to shop";
 "empty.title" = "What should get cheaper?";
 "empty.photo" = "Photograph a price tag";
@@ -214,3 +207,12 @@
 "bought.nowShort" = "%@ today";
 "bought.on" = "Bought %@";
 "bought.until" = "until %@";
+"hit.title" = "Your price is here.";
+"empty.yours" = "Your price";
+"list.inclShipping" = "%@ incl. shipping";
+"add.photo.short" = "Price tag or screenshot";
+"add.library" = "From Photos";
+"add.demo" = "This is an example. Your photo was not read.";
+"paywall.b.background" = "Background checks";
+"paywall.b.background.sub" = "Even when the app is closed. iOS decides when.";
+"pay.perMonthValue" = "equals %@ a month";

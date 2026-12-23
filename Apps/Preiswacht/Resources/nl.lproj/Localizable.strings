@@ -2,10 +2,8 @@
 "action.delete" = "Verwijderen";
 "action.save" = "Bewaren";
 "add.camera" = "Camera";
-"add.demo" = "Voorbeeld: er wordt een voorbeeldresultaat getoond.";
 "add.failed" = "Dat lukte niet. Probeer het opnieuw.";
 "add.fetch" = "Prijs van de pagina halen";
-"add.library" = "Foto's";
 "add.link.hint" = "Plak de link van een productpagina. LimitBell leest de prijs als de winkel die leesbaar meelevert. Sommige winkels staan dat niet toe – vul hem dan zelf in.";
 "add.linkNoPrice" = "Deze pagina heeft geen leesbare prijs. Vul hem handmatig in – de link blijft bewaard.";
 "add.linkOptional" = "Link naar productpagina (optioneel)";
@@ -48,7 +46,6 @@
 "me.saved" = "Bespaard";
 "me.settings" = "Instellingen";
 "paywall.b.after" = "Bewaking na aankoop tot het einde van de termijn";
-"paywall.b.background" = "Controle op de achtergrond (iOS bepaalt wanneer)";
 "paywall.b.noads" = "Geen reclame, geen stortvloed aan deals";
 "paywall.b.unlimited" = "Bewaakte prijzen tegelijk";
 "paywall.free" = "Gratis: %1$d prijzen, %2$d uitgelezen foto's, controle bij openen.";
@@ -116,7 +113,6 @@
 "detail.marks.count" = "Prijsverloop · %d metingen";
 "add.camera.again" = "Nieuwe foto";
 "add.fromPrice" = "De pagina toont alleen een vanaf-prijs voor meerdere uitvoeringen. Vul de prijs van uw uitvoering in.";
-"add.photo.short" = "Prijskaartje of schermafbeelding van een aanbieding";
 "bought.add" = "Aankoop toevoegen";
 "me.saved.none" = "Uw eerste besparing verschijnt hier zodra u goedkoper hebt gekocht.";
 "paywall.b.photos" = "Foto's uitlezen";
@@ -131,7 +127,6 @@
 "variant.title" = "Welke uitvoering?";
 "day.today" = "Vandaag";
 "target.none" = "Nog geen gewenste prijs";
-"target.left" = "nog %@ tot uw prijs";
 "price.withShipping" = "incl. %@ verzending";
 "stats.lowest" = "Laagste prijs tot nu toe %@";
 "status.error.from" = "De pagina toont alleen een vanaf-prijs. Vul uw prijs in.";
@@ -148,7 +143,6 @@
 "pay.year" = "Jaarlijks";
 "pay.month" = "Maandelijks";
 "pay.per" = "per %@";
-"pay.cheaper" = "Goedkoper per maand";
 "pay.trial.note" = "%d dagen gratis proberen";
 "pay.period.year" = "jaar";
 "pay.period.month" = "maand";
@@ -195,7 +189,6 @@
 "ich.delete.message" = "Alle gegevens en instellingen van deze app worden van deze iPhone verwijderd. Een abonnement blijft lopen.";
 "status.left" = "nog %@";
 "status.currency" = "Winkel rekent in %@";
-"hit.title" = "%@ bereikt";
 "hit.shop" = "Naar de winkel";
 "empty.title" = "Wat moet goedkoper worden?";
 "empty.photo" = "Prijskaartje fotograferen";
@@ -214,3 +207,12 @@
 "bought.nowShort" = "%@ vandaag";
 "bought.on" = "Gekocht %@";
 "bought.until" = "tot %@";
+"hit.title" = "Uw prijs is er.";
+"empty.yours" = "Uw prijs";
+"list.inclShipping" = "%@ incl. verzending";
+"add.photo.short" = "Prijskaartje of schermafbeelding";
+"add.library" = "Uit Foto’s";
+"add.demo" = "Dit is een voorbeeld. Uw foto is niet uitgelezen.";
+"paywall.b.background" = "Controle op de achtergrond";
+"paywall.b.background.sub" = "Ook als de app dicht is. iOS bepaalt wanneer.";
+"pay.perMonthValue" = "komt neer op %@ per maand";

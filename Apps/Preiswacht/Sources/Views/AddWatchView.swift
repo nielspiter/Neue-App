@@ -180,7 +180,7 @@ struct AddWatchView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    /// Reiter Foto: nur die Kamerafläche und der Knopf (Design-Abnahme D5).
+    /// Reiter Foto: ein gezeichnetes Preisschild, ein Satz, ein Knopf.
     @ViewBuilder private var photoPart: some View {
         if working {
             HStack(spacing: 10) {
@@ -191,25 +191,15 @@ struct AddWatchView: View {
         } else if hasDraft {
             BlockButton(title: T("add.camera.again"), symbol: "camera", filled: false) { ask { showCamera = true } }
         } else {
-            VStack(alignment: .leading, spacing: 12) {
-                Button { ask { showCamera = true } } label: {
-                    VStack(spacing: 14) {
-                        Image(systemName: "viewfinder").font(.system(size: 54, weight: .light)).foregroundStyle(Palette.accent)
-                        Text(T("add.photo.short")).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
-                            .multilineTextAlignment(.center).padding(.horizontal, 24)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 300)
-                    .background(Palette.wash, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("cameraArea")
+            VStack(spacing: 12) {
+                PriceTag(text: 84.9.money(Currencies.device)).padding(.top, 52).padding(.bottom, 32)
+                Text(T("add.photo.short")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.bottom, 20)
                 BlockButton(title: T("add.camera"), symbol: "camera") { ask { showCamera = true } }
+                    .accessibilityIdentifier("cameraArea")
                 Button(T("add.library")) { ask { showLibrary = true } }
-                    .font(Typo.text(15, .medium)).foregroundStyle(Palette.accent)
+                    .font(Typo.text(16, .medium)).foregroundStyle(Palette.accent)
                     .frame(maxWidth: .infinity, minHeight: 44)
-                if core.analysis.isDemo {
-                    Text(T("add.demo")).font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
-                }
             }
         }
     }
@@ -269,7 +259,6 @@ struct AddWatchView: View {
                 TextField(T("add.price"), text: $price, prompt: Text(verbatim: 0.0.editable).foregroundStyle(Palette.muted))
                     .keyboardType(.decimalPad)
                     .font(Typo.price(56, .bold, .largeTitle)).foregroundStyle(Palette.ink)
-                    .minimumScaleFactor(0.5)
                     .fixedSize(horizontal: price.count < 8 && !typeSize.isAccessibilitySize, vertical: false)
                     .onChange(of: price) { _, _ in suggestTarget() }
                     .accessibilityIdentifier("priceField")
@@ -350,6 +339,8 @@ struct AddWatchView: View {
             price = r.price.editable
             if let code = Currencies.code(r.currency) { currency = code }
             if !r.url.isEmpty, link.isEmpty { link = r.url }
+            // Ohne eingerichtete Auswertung steht hier ein Beispiel, nicht das eigene Foto: am Ergebnis sagen, wo es zählt.
+            if core.analysis.isDemo { message = T("add.demo") }
             Haptics.success()
         } catch {
             message = (error as? LocalizedError)?.errorDescription ?? T("add.failed")

@@ -54,7 +54,7 @@ struct WatchListView: View {
                 }
                 if let top = watches.first, PriceRules.status(top) == .reached, let url = top.url {
                     BlockButton(title: T("hit.shop")) { openURL(url) }
-                        .padding(.top, 14)
+                        .padding(.top, 8)
                         .accessibilityIdentifier("hitShop")
                 }
                 if watches.count == 1 {
@@ -120,7 +120,7 @@ struct WatchListView: View {
     private var emptyStart: some View {
         VStack(alignment: .leading, spacing: 20) {
             header.padding(.horizontal, 20)
-            EmptyStairs().frame(maxWidth: .infinity, minHeight: 100, maxHeight: .infinity)
+            EmptyStairs().frame(maxWidth: .infinity, minHeight: 100, maxHeight: 320)
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("empty.title")).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -134,6 +134,7 @@ struct WatchListView: View {
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .padding(.horizontal, 20).padding(.bottom, 12)
+            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -150,29 +151,25 @@ struct WatchListView: View {
     }
 }
 
+/// Eine Wache: links Name und Treppe, rechts zuerst der Abstand zum Ziel, darunter klein der Preis. Den Shop nennt die Wache selbst.
 struct WatchRow: View {
     let watch: Watch
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var big: Bool { typeSize.isAccessibilitySize }
 
+    /// Der Preis, der mit dem Wunschpreis verglichen wird; steckt Versand darin, steht das dabei.
+    static func priceText(_ watch: Watch) -> String {
+        guard let total = watch.currentTotal else { return "–" }
+        let text = total.money(watch.currency)
+        return (watch.shipping ?? 0) > 0 ? T("list.inclShipping", text) : text
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            FlexRow {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(watch.displayShop).font(Typo.label).foregroundStyle(Palette.muted).lineLimit(big ? nil : 1)
-                    Text(watch.title.isEmpty ? watch.displayShop : watch.title)
-                        .font(Typo.text(16, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(big ? nil : 2)
-                }
-                FlexGap()
-                VStack(alignment: big ? .leading : .trailing, spacing: 2) {
-                    // Immer der Preis, der mit dem Wunschpreis verglichen wird, also samt Versand.
-                    Text(watch.currentTotal.map { $0.money(watch.currency) } ?? "–")
-                        .font(Typo.price(20)).foregroundStyle(Palette.ink)
-                    ShippingNote(watch: watch)
-                }
-            }
-            FlexRow {
+        FlexRow(spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(watch.title.isEmpty ? watch.displayShop : watch.title)
+                    .font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(big ? nil : 2)
                 if watch.current != nil {
                     if let target = watch.targetPrice, target > 0 {
                         ScaleStairs(prices: watch.sortedMarks.suffix(10).map { $0.price + max(0, watch.shipping ?? 0) }, target: target)
@@ -180,11 +177,17 @@ struct WatchRow: View {
                         StairLine(watch: watch).frame(width: 120, height: ScaleStairs.height)
                     }
                 }
-                FlexGap()
-                StatusText(watch: watch, size: 15).multilineTextAlignment(big ? .leading : .trailing)
             }
+            FlexGap()
+            VStack(alignment: big ? .leading : .trailing, spacing: 4) {
+                StatusText(watch: watch, size: 17, weight: .semibold)
+                Text(Self.priceText(watch)).font(Typo.text(14).monospacedDigit()).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .multilineTextAlignment(big ? .leading : .trailing)
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, 11)
+        .frame(minHeight: 84)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -194,10 +197,11 @@ struct WatchRow: View {
 struct StatusText: View {
     let watch: Watch
     let size: CGFloat
+    var weight: Font.Weight = .medium
 
     var body: some View {
         if let (text, color) = content {
-            Text(text).font(Typo.text(size, .medium).monospacedDigit()).foregroundStyle(color)
+            Text(text).font(Typo.text(size, weight).monospacedDigit()).foregroundStyle(color)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -241,7 +245,7 @@ struct ScreenTitle: View {
 
 /// Entwurf „Nächster Treffer“: die Wache, die dem Wunschpreis am nächsten ist, riesig mit ihrer Treppe über die volle Breite;
 /// alle übrigen als schmale Zeilen darunter – bewusste Ungleichheit statt gleich großer Karten.
-/// Ist der Wunschpreis erreicht, wird daraus der Treffer: ein Satz und die angeschlagene Goldlinie.
+/// Ist der Wunschpreis erreicht, wird daraus der Treffer: Preis, ein Satz und die angeschlagene Goldlinie.
 struct NextHitHero: View {
     let watch: Watch
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -303,17 +307,18 @@ struct NextHitHero: View {
     }
 
     @ViewBuilder private var hitPart: some View {
-        Text(T("hit.title", price)).font(Typo.price(34, .bold, .largeTitle)).foregroundStyle(Palette.ink)
+        bigPrice
+        Text(T("hit.title")).font(Typo.text(22, .semibold, .title2)).foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
-            .numberEdge(price, size: 34)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         if let target = watch.targetPrice, let total = watch.currentTotal {
             if target - total > 0.004 {
                 Text(T("list.next.below", (target - total).money(watch.currency))).font(Typo.text(15, .medium)).foregroundStyle(Palette.down)
             }
             ShippingNote(watch: watch)
             HitStairs(id: watch.uuid, prices: watch.sortedMarks.suffix(10).map { $0.price + max(0, watch.shipping ?? 0) }, target: target)
-                .frame(maxWidth: .infinity).frame(height: 140).padding(.top, 10)
+                .frame(maxWidth: .infinity).frame(height: typeSize.isAccessibilitySize ? 120 : 170).padding(.top, 10)
+                // Die Linie läuft von Bildkante zu Bildkante.
+                .padding(.horizontal, -20)
         }
     }
 }

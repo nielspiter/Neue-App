@@ -188,7 +188,8 @@ enum WatchService {
     /// Aus der Wache wird ein Kauf. Nur der Shop des Kaufs zählt danach; rechnet er in einer anderen Währung, gilt ab jetzt diese.
     static func buy(_ watch: Watch, paid: Double?, date: Date, days: Int, link id: UUID?, now: Date = Date()) {
         let chosen = watch.links.first { $0.id == id }
-        let price = paid ?? chosen?.price ?? watch.current
+        // Der letzte bekannte Preis gilt nur, wenn der Shop in derselben Währung rechnet.
+        let price = paid ?? chosen?.price ?? (chosen.map(watch.sameCurrency) ?? true ? watch.current : nil)
         if let code = chosen?.currency, code != watch.currency { watch.restart(in: code) }
         watch.purchasedAt = date
         watch.purchasePrice = price

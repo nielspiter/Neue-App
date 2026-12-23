@@ -8,6 +8,7 @@
 4-detail -shotStage 2 -seedDemo YES -shotTab watch -shotDetail YES
 4b-ziehen -shotStage 2 -seedDemo YES -shotTab watch -shotDetail YES -shotDrag YES
 5-gekauft -shotStage 2 -seedDemo YES -shotTab bought
+5b-gekauft-spaet -shotStage 2 -seedDemo YES -shotTab bought -shotLate YES
 6-ich -shotStage 2 -seedDemo YES -shotTab me
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 9-wache-en -shotStage 2 -seedDemo YES -shotTab watch -app.language en
@@ -21,5 +22,6 @@
 9-leer-pl -shotStage 2 -shotTab watch -app.language pl
 dark
 8-wache-dunkel -shotStage 2 -seedDemo YES -shotTab watch
+8-treffer-dunkel -shotStage 2 -seedDemo YES -shotTab watch -shotHit YES
 8-detail-dunkel -shotStage 2 -seedDemo YES -shotTab watch -shotDetail YES
 light

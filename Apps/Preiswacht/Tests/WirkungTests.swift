@@ -630,7 +630,97 @@ final class WirkungTests: XCTestCase {
         let rows = AppRecipe.paywall.benefits
         XCTAssertEqual(rows.first { $0.text == T("paywall.b.unlimited") }?.freeValue, "3")
         XCTAssertEqual(rows.first { $0.text == T("paywall.b.photos") }?.freeValue, "\(AppRecipe.config.freeScans)")
-        XCTAssertNil(rows.first { $0.text == T("paywall.b.background") }?.freeValue)
+        // Die stärkste Leistung zuerst, und ehrlich: Wann geprüft wird, bestimmt iOS.
+        XCTAssertEqual(rows.first?.text, T("paywall.b.background") + "\n" + T("paywall.b.background.sub"))
+        XCTAssertNil(rows.first?.freeValue)
         XCTAssertEqual(rows.first { $0.text == T("paywall.b.after") }?.freeValue, "✓")
+    }
+
+    // O3: Der Betrag, den man zurückholen kann, liegt an jedem Tag ganz im Bild.
+    func testClaimAmountStaysInThePicture() {
+        for width in [280.0, 335, 353, 390] as [CGFloat] {
+            let edge: CGFloat = 7, plot = width - 2 * edge
+            for today in 0...14 {
+                for drop in 0...today {
+                    let x = edge + CGFloat(today) / 14 * plot, step = edge + CGFloat(drop) / 14 * plot
+                    let p = BoughtStairs.amountPlace(width: width, today: x, lastStep: step)
+                    XCTAssertGreaterThanOrEqual(p.left, 0, "Breite \(width), heute \(today), gefallen \(drop)")
+                    XCTAssertLessThanOrEqual(p.right, width, "Breite \(width), heute \(today), gefallen \(drop)")
+                    XCTAssertGreaterThanOrEqual(p.width, 80, "Breite \(width), heute \(today), gefallen \(drop)")
+                    // Nie über der Stufe selbst.
+                    XCTAssertTrue(p.left >= step || p.right <= step)
+                }
+            }
+        }
+        // Der gemeldete Fall: 353 pt, heute Tag 10, Preis an Tag 1 gefallen.
+        let p = BoughtStairs.amountPlace(width: 353, today: 7 + 10.0 / 14 * 339, lastStep: 7 + 1.0 / 14 * 339)
+        XCTAssertFalse(p.bracket)
+        XCTAssertFalse(p.trailing)
+    }
+
+    // O4: Der vorgeschlagene Kaufpreis folgt dem Shop, aber nie in falscher Währung.
+    func testPaidSuggestionFollowsTheShop() throws {
+        let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
+        w.addLink("https://b.example/p")
+        w.addLink("https://c.example/p")
+        w.links[0].price = 110
+        w.links[1].currency = "CHF"
+        w.links[1].checkedAt = Date()
+        w.add(price: 99, source: .manual)
+        // Beim Öffnen gilt der zuletzt bekannte Preis; erst ein Wechsel nimmt den Shop-Preis.
+        XCTAssertEqual(w.current, 99)
+        XCTAssertEqual(w.paidSuggestion(in: w.links[0]), 110.0.editable)
+        XCTAssertEqual(w.paidSuggestion(in: w.links[1]), "", "99 € sind keine 99 Franken")
+        XCTAssertEqual(w.paidSuggestion(in: w.links[2]), 99.0.editable)
+        XCTAssertEqual(w.paidSuggestion(in: nil), 99.0.editable)
+        // Auch ohne Eingabe wird aus Euro nie Franken.
+        WatchService.buy(w, paid: nil, date: Date(), days: 14, link: w.links[1].id)
+        XCTAssertEqual(w.currency, "CHF")
+        XCTAssertNil(w.purchasePrice)
+    }
+
+    // Markenzeichen: Die Linie gibt beim Treffer nach, der Punkt liegt in der Mulde, alles bleibt im Bild.
+    func testGoldStringKeepsItsDent() {
+        XCTAssertEqual(StringGeometry.sag(0), 0, accuracy: 0.001)
+        XCTAssertEqual(StringGeometry.sag(1), 14, accuracy: 0.001)
+        let g = StringGeometry(prices: [93.9, 89.9, 86.9, 81.9, 75], target: 75, size: CGSize(width: 393, height: 170))
+        for i in 0...20 { XCTAssertLessThan(g.line + StringGeometry.sag(CGFloat(i) / 20), 170) }
+        XCTAssertEqual(g.stairs.count, 8)
+        XCTAssertEqual(g.stairs.last?.x ?? 0, g.hitX, accuracy: 0.01)
+        XCTAssertTrue(g.stairs.allSatisfy { $0.y >= 0 && $0.y < g.line })
+        XCTAssertEqual(g.dotY(fall: 1, ring: 1) - g.dotY(fall: 1, ring: 0), 14, accuracy: 0.001)
+        // Schon beim ersten Preis erreicht: keine erfundene Treppe.
+        XCTAssertTrue(StringGeometry(prices: [70], target: 75, size: CGSize(width: 393, height: 170)).stairs.isEmpty)
+    }
+
+    // Die Liste nennt den Vergleichspreis und sagt, wenn Versand darin steckt.
+    func testRowPriceSaysWhenShippingIsIncluded() {
+        let w = Watch(title: "Ware", shop: "x", price: 72, source: .manual, targetPrice: 60, shipping: 4.9)
+        XCTAssertEqual(WatchRow.priceText(w), T("list.inclShipping", 76.9.money("EUR")))
+        w.shipping = 0
+        XCTAssertEqual(WatchRow.priceText(w), 72.0.money("EUR"))
+    }
+
+    // „Gerade geprüft“ steht einmal, solange es für alle Shops gilt.
+    func testCheckedTimeIsSharedOnlyWhenEqual() {
+        let now = Date()
+        let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", price: 120, source: .manual)
+        w.addLink("https://b.example/p")
+        w.links[0].checkedAt = now
+        w.links[1].checkedAt = now
+        XCTAssertEqual(WatchDetailView.sharedCheck(w, now: now), T("status.checkedNow"))
+        w.links[1].checkedAt = now.addingTimeInterval(-7200)
+        XCTAssertNil(WatchDetailView.sharedCheck(w, now: now))
+        // Ein Shop mit Fehler sagt seinen Fehler selbst und zählt hier nicht.
+        w.links[1].error = "network"
+        XCTAssertEqual(WatchDetailView.sharedCheck(w, now: now), T("status.checkedNow"))
+    }
+
+    // Bezahlseite: Der Monatsbetrag kommt aus dem Jahrespreis.
+    func testMonthlyAmountIsCalculated() {
+        let config = AppRecipe.config.subscriptions
+        let jahr = Tarif.muster(config).first
+        XCTAssertEqual(jahr?.proMonat, (config.sampleYearlyPrice / 12).formatted(.currency(code: "EUR").locale(KassenStil.locale)))
+        XCTAssertNil(Tarif.muster(config).last?.proMonat)
     }
 }
