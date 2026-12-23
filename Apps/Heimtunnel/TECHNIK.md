@@ -112,3 +112,9 @@ Texte dazu: `texte/texte_f.py`. Tagebuch-Einträge kennen jetzt `zuhauseName` un
   `WireGuardKonfig`, Zusammenfassung Router/Adresse/„geht über Zuhause“) und `WireGuardQRSucher` (DataScannerViewController, nur QR, auf dem Gerät).
   Kamera-Begründung in 8 Sprachen (InfoPlist.strings über texte/gen_strings.py), 21 neue Texte (wg.*). Bis die Erweiterung (Nr. 2) gebaut ist, bleibt der Weg
   ausgeblendet (`WireGuardFreigabe.sichtbar = false`), damit die App nichts verspricht, was sie noch nicht kann. Offen: Nr. 2 Erweiterung + Go-Bau, Schlüssel in den Schlüsselbund.
+
+## WireGuard: wann „Verbunden“ stimmt (23.12.2026)
+WireGuard kennt kein „verbunden“, es schweigt, wenn niemand antwortet. Deshalb entscheidet `Sources/Logik/HandschlagWaechter.swift` (Tests: `Tests/Runde5Tests.swift`):
+- Aufbau: iOS erfährt „verbunden“ erst nach einem belegten Handschlag. Kommt in 15 s keiner, endet der Versuch mit „Zuhause antwortet nicht“. Fehlt in der Konfiguration ein Keepalive, gilt 25 s, damit das Anklopfen ohne Verkehr beginnt.
+- Betrieb: alle 5 s ein Blick. Das Alter des Handschlags allein zählt nie (ruhende Leitung). Abgerissen heißt: über 750 Byte gesendet und 25 s nichts empfangen, oder kein Netz, oder WireGuard neu gestartet und noch ohne Handschlag. Dann `reasserting`: iOS und App zeigen „Unterbrochen“, nicht „Verbunden“.
+- Erkannt wird ein ausgeschalteter Router mit Verkehr nach rund 30 s, bei ruhender Leitung rund 20 s nach dem fälligen Handschlag (gerechnet, nicht am Gerät gemessen).

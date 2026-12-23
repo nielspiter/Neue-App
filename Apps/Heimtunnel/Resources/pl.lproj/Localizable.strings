@@ -394,3 +394,15 @@
 "start.check.problems" = "Problemy w tej sieci Wi-Fi: %d";
 "start.check.safe" = "Masz ochronę";
 "setup.done.count" = "Gotowe: %1$d z %2$d";
+"start.auto.soon" = "Tunel zaraz uruchomi się sam.";
+"start.auto.retry" = "Ochrona automatyczna próbuje dalej.";
+"start.auto.wifi" = "Ochrona automatyczna działa tylko w Wi-Fi.";
+"start.button.now" = "Tunel do domu teraz";
+"start.check.row" = "Sprawdzenie Wi-Fi";
+"start.title.lost" = "Przerwano";
+"start.sentence.lost" = "%@ teraz nie odpowiada. Homevia próbuje dalej.";
+"start.fail.noanswer.wg" = "Czy router jest włączony, a połączenie WireGuard nadal na nim aktywne?";
+"diary.protected.today" = "Dziś chronione";
+"diary.protected.yesterday" = "Wczoraj chronione";
+"diary.protected" = "Ostatnio chronione";
+"unit.hours" = "godz.";

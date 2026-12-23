@@ -394,3 +394,15 @@
 "start.check.problems" = "%d problèmes sur ce Wi-Fi";
 "start.check.safe" = "Tu es protégé";
 "setup.done.count" = "%1$d sur %2$d terminées";
+"start.auto.soon" = "Le tunnel va démarrer tout seul.";
+"start.auto.retry" = "La protection auto réessaie.";
+"start.auto.wifi" = "La protection auto ne vaut qu’en Wi-Fi.";
+"start.button.now" = "Ouvrir le tunnel maintenant";
+"start.check.row" = "Vérification du Wi-Fi";
+"start.title.lost" = "Interrompu";
+"start.sentence.lost" = "%@ ne répond pas pour l’instant. Homevia réessaie.";
+"start.fail.noanswer.wg" = "Ton routeur est-il allumé et la connexion WireGuard y est-elle encore active ?";
+"diary.protected.today" = "Protégé aujourd’hui";
+"diary.protected.yesterday" = "Protégé hier";
+"diary.protected" = "Dernière protection";
+"unit.hours" = "h";

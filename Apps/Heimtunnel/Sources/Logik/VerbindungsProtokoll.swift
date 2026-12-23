@@ -36,29 +36,39 @@ enum VerbindungsProtokoll {
 
     // MARK: Schlüsselbund
 
-    private static var basis: [String: Any] {
+    private static func basis(_ konto: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: "com.nielspiter.heimtunnel",
          kSecAttrAccount as String: konto]
     }
 
-    static func laden() -> [ProtokollEintrag] {
-        var q = basis
+    /// Kleine Ablage, die App und Erweiterung teilen.
+    static func daten(_ konto: String) -> Data? {
+        var q = basis(konto)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var ergebnis: AnyObject?
-        guard SecItemCopyMatching(q as CFDictionary, &ergebnis) == errSecSuccess, let data = ergebnis as? Data else { return [] }
-        return (try? JSONDecoder().decode([ProtokollEintrag].self, from: data)) ?? []
+        guard SecItemCopyMatching(q as CFDictionary, &ergebnis) == errSecSuccess, let data = ergebnis as? Data else { return nil }
+        return data
+    }
+
+    static func ablegen(_ data: Data, konto: String) {
+        let eintrag = basis(konto)
+        let status = SecItemUpdate(eintrag as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        guard status == errSecItemNotFound else { return }
+        var neu = eintrag
+        neu[kSecValueData as String] = data
+        neu[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(neu as CFDictionary, nil)
+    }
+
+    static func laden() -> [ProtokollEintrag] {
+        daten(konto).flatMap { try? JSONDecoder().decode([ProtokollEintrag].self, from: $0) } ?? []
     }
 
     static func sichern(_ liste: [ProtokollEintrag]) {
         guard let data = try? JSONEncoder().encode(liste) else { return }
-        let status = SecItemUpdate(basis as CFDictionary, [kSecValueData as String: data] as CFDictionary)
-        guard status == errSecItemNotFound else { return }
-        var neu = basis
-        neu[kSecValueData as String] = data
-        neu[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        SecItemAdd(neu as CFDictionary, nil)
+        ablegen(data, konto: konto)
     }
 
     /// App: abgeschlossene Verbindungen abholen (und aus dem Protokoll entfernen).

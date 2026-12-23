@@ -78,6 +78,13 @@ extension Date {
 }
 
 extension TimeInterval {
+    /// Große Zahl im Tagebuch: „2:15 Std.“, unter einer Stunde „42 Min.“.
+    var dauerKurz: String {
+        let minuten = Int((self / 60).rounded(.down))
+        guard minuten >= 60 else { return dauerText }
+        return String(format: "%d:%02d", minuten / 60, minuten % 60) + " " + T("unit.hours")
+    }
+
     /// Dauer in Worten-kurz, z. B. "1 Std. 20 Min." in der gewählten Sprache.
     var dauerText: String {
         let f = DateComponentsFormatter()

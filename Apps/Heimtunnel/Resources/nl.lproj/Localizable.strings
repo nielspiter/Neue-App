@@ -394,3 +394,15 @@
 "start.check.problems" = "%d problemen op deze wifi";
 "start.check.safe" = "Je bent beschermd";
 "setup.done.count" = "%1$d van %2$d klaar";
+"start.auto.soon" = "De tunnel start zo vanzelf.";
+"start.auto.retry" = "De automatische beveiliging blijft het proberen.";
+"start.auto.wifi" = "De automatische beveiliging geldt alleen op wifi.";
+"start.button.now" = "Nu naar huis tunnelen";
+"start.check.row" = "Wifi-controle";
+"start.title.lost" = "Onderbroken";
+"start.sentence.lost" = "%@ antwoordt nu niet. Homevia blijft het proberen.";
+"start.fail.noanswer.wg" = "Staat je router aan en is de WireGuard-verbinding daar nog actief?";
+"diary.protected.today" = "Vandaag beschermd";
+"diary.protected.yesterday" = "Gisteren beschermd";
+"diary.protected" = "Laatst beschermd";
+"unit.hours" = "u";

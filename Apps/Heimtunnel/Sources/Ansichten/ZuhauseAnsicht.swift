@@ -111,15 +111,33 @@ struct ZuhauseAnsicht: View {
         let nutzbar = plus.freischaltung.nutzbar(daten.zuhause).contains(home)
         let zustand = zielZustand(home, nutzbar: nutzbar, aktiv: true)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(T("start.target.yours"))
-                .font(HTStyle.Schrift.abschnitt)
-                .foregroundStyle(HTStyle.Farbe.leise)
-            Text(home.name)
-                .font(HTStyle.Schrift.zielGross)
-                .foregroundStyle(nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
-                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+                Text(T("start.target.yours"))
+                    .font(HTStyle.Schrift.abschnitt)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                Spacer(minLength: HTStyle.Mass.eng)
+                Button { bearbeiten(home) } label: {
+                    Text(verbatim: T("homes.edit") + " ›")
+                        .font(HTStyle.Schrift.satz)
+                        .foregroundStyle(HTStyle.Farbe.text)
+                        .lineLimit(1)
+                        .frame(minHeight: HTStyle.Mass.minZiel)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(T("homes.edit.a11y", home.name)))
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                // Dasselbe Haus wie in der Röhre: Licht nur, solange der Tunnel dorthin steht.
+                HausBild(licht: zustand.0 == .gruen)
+                    .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
+                Text(home.name)
+                    .font(HTStyle.Schrift.zielGross)
+                    .foregroundStyle(nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
             Text(verbatim: artText(home) + " · " + home.serverAdresse)
                 .font(HTStyle.Schrift.zeile)
                 .foregroundStyle(HTStyle.Farbe.leise)
@@ -146,12 +164,6 @@ struct ZuhauseAnsicht: View {
             }
             grosserKnopf(home, nutzbar: nutzbar)
                 .padding(.top, 22)
-            Button(T("homes.edit")) { bearbeiten(home) }
-                .font(HTStyle.Schrift.zeileMittel)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
-                .accessibilityLabel(Text(T("homes.edit.a11y", home.name)))
-                .padding(.top, 6)
         }
         .contextMenu {
             Button(T("homes.edit")) { bearbeiten(home) }
@@ -185,10 +197,7 @@ struct ZuhauseAnsicht: View {
         let zustand = zielZustand(home, nutzbar: nutzbar, aktiv: false)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 12) {
-                MenueSymbol(art: .haus)
-                    .stroke(HTStyle.Farbe.text, style: StrokeStyle(lineWidth: HTStyle.Mass.symbolStrich, lineCap: .round, lineJoin: .round))
-                    .frame(width: HTStyle.Mass.symbol, height: HTStyle.Mass.symbol)
-                    .accessibilityHidden(true)
+                HausBild(licht: zustand.0 == .gruen)
                 Button {
                     if nutzbar {
                         Task { await TunnelBedienung.zielWaehlen(home, daten: daten, tunnel: tunnel, plus: plus) }
@@ -247,7 +256,7 @@ struct ZuhauseAnsicht: View {
         if tunnel.eingerichteteID == home.id {
             switch tunnel.zustand {
             case .verbunden: return (.gruen, T("homes.state.connected"))
-            case .verbindet: return (.bernstein, T("start.state.connecting"))
+            case .verbindet: return (.bernstein, T(tunnel.unterbrochen ? "start.title.lost" : "start.state.connecting"))
             default: break
             }
         }

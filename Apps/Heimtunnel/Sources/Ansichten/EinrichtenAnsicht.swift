@@ -511,9 +511,7 @@ struct EinrichtenAnsicht: View {
         defer { speichert = false }
         do {
             guard let home = try aendern() else { return }
-            if tunnel.eingerichteteID == home.id {
-                _ = await tunnel.uebernehmen(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
-            }
+            await TunnelBedienung.aenderungSchreiben(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil, tunnel: tunnel)
             schliessen()
         } catch {
             speicherFehler = T("setup.error.keychain")

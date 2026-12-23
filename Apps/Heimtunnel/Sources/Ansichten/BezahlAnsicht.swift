@@ -29,6 +29,13 @@ struct BezahlAnsicht: View {
                 }
                 .padding(.horizontal, HTStyle.Mass.rand)
                 .padding(.top, 16)
+                // Die Leistungen stehen bei sehr großer Schrift gleich unter dem Preis; die Erklärung folgt.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                if grosseSchrift {
+                    erklaerung
+                        .padding(.horizontal, HTStyle.Mass.rand)
+                        .padding(.top, 24)
+                }
                 if let key = plus.hinweisKey {
                     Text(T(key))
                         .font(HTStyle.Schrift.klein)
@@ -63,7 +70,7 @@ struct BezahlAnsicht: View {
                 .padding(.horizontal, HTStyle.Mass.randFeld)
                 .padding(.top, HTStyle.Mass.eng)
                 .padding(.bottom, HTStyle.Mass.eng)
-                .background(HTStyle.Farbe.grund)
+                .htKnopfBereich()
         }
         .task { if plus.produkt == nil { await plus.laden() } }
     }
@@ -82,11 +89,15 @@ struct BezahlAnsicht: View {
                 .accessibilityAddTraits(.isHeader)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             if grosseSchrift && !plus.hatPlus { preisZeile }
-            Text(T("pay.auto.lead"))
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
+            if !grosseSchrift { erklaerung }
         }
+    }
+
+    private var erklaerung: some View {
+        Text(T("pay.auto.lead"))
+            .font(HTStyle.Schrift.zeile)
+            .foregroundStyle(HTStyle.Farbe.leise)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Beispiel-Strecke
@@ -107,10 +118,13 @@ struct BezahlAnsicht: View {
 
     private func spalte(_ titel: String, _ keys: [String], plus istPlus: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(titel)
-                .font(HTStyle.Schrift.abschnitt)
-                .foregroundStyle(istPlus ? HTStyle.Farbe.akzent : HTStyle.Farbe.leise)
-            Haarlinie()
+            // Bei sehr großer Schrift beginnen die Leistungen ohne Überschrift direkt unter „Einmalkauf · kein Abo“.
+            if !(grosseSchrift && istPlus) {
+                Text(titel)
+                    .font(HTStyle.Schrift.abschnitt)
+                    .foregroundStyle(istPlus ? HTStyle.Farbe.akzent : HTStyle.Farbe.leise)
+                Haarlinie()
+            }
             ForEach(keys, id: \.self) { key in
                 Text(T(key))
                     .font(istPlus ? HTStyle.Schrift.zeileMittel : HTStyle.Schrift.zeile)
@@ -149,6 +163,7 @@ struct BezahlAnsicht: View {
                 preisZahl
                 einmalkaufText
                     .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {

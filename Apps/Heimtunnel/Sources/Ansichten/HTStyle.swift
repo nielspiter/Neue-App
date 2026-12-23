@@ -235,6 +235,12 @@ enum HTStyle {
         static let roehreBau = farbe(HTFarbPaar(0xF1F3F5, 0x1B1C22))
         /// Innenraum der geschlossenen Röhre.
         static let roehreInnen = farbe(HTFarbPaar(0xEEF7E4, 0x1D2A10))
+        /// Licht im Fenster: das Haus ist erreicht. Dieses Gelb kommt sonst nirgends vor.
+        static let licht = farbe(HTFarbPaar(0xFFC93C))
+        /// Noch nicht gebaute Wand.
+        static let offeneWand = farbe(HTFarbPaar(0xAEB7C0, 0x5B616B))
+        /// Haus, das nicht erreicht wurde.
+        static let fern = farbe(HTFarbPaar(0x9AA3AD, 0x737A85))
         /// Weicher Schatten (nur Hauptknopf und die nachgebaute iOS-Abfrage).
         static let schatten = Color.black.opacity(0.08)
 
@@ -272,6 +278,7 @@ enum HTStyle {
         static let frage = kopfSchrift(HTStyle.aktiv.titelFett, 23, .title2, .bold)
         static let zielName = kopfSchrift(HTStyle.aktiv.titelFett, 19, .title3, .bold)
         static let preis = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 52, .largeTitle, HTStyle.aktiv.leicht ? .light : .bold)
+        static let zahlTag = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 52, .largeTitle, .light)
         static let taste = kopfSchrift(HTStyle.aktiv.titelFett, 19, .headline, .bold)
         static let knopf = kopfSchrift(HTStyle.aktiv.titelFett, 15, .subheadline, .bold)
         static let knopfKlein = kopfSchrift(HTStyle.aktiv.titelHalbfett, 13, .footnote, .semibold)
@@ -390,6 +397,38 @@ enum HTStyle {
     }
 }
 
+/// Beschriftung eines großen Knopfs: bei sehr großer Schrift eine Zeile mit höchstens 28 pt in 64 pt Höhe, damit der Knopf den Inhalt
+/// darüber nicht verdrängt; sonst wie bisher.
+struct HTKnopfText<Inhalt: View>: View {
+    var hoehe: CGFloat = HTStyle.Mass.knopfHoehe
+    @ViewBuilder let inhalt: Inhalt
+    @Environment(\.dynamicTypeSize) private var schrift
+
+    var body: some View {
+        let gross = schrift.isAccessibilitySize
+        inhalt
+            .font(HTStyle.Schrift.taste)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .lineLimit(gross ? 1 : 2)
+            .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, HTStyle.Mass.abstand)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: gross ? 64 : hoehe)
+    }
+}
+
+extension View {
+    /// Fester Bereich unten: Der Inhalt darüber läuft auf 24 pt in die Grundfarbe aus, statt mitten im Buchstaben zu enden.
+    func htKnopfBereich() -> some View {
+        background(HTStyle.Farbe.grund)
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [HTStyle.Farbe.grund.opacity(0), HTStyle.Farbe.grund], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 24).offset(y: -24).allowsHitTesting(false).accessibilityHidden(true)
+            }
+    }
+}
+
 /// Hauptknopf. Leicht: Akzentfläche, sanft gerundet, weicher Schatten, kein Rahmen.
 /// Schwer (Fassung 1): Taste mit schwarzer Fläche, 2-pt-Rahmen, dicke Unterkante (gedrückt: dünn).
 struct HTHauptKnopf: ButtonStyle {
@@ -397,14 +436,8 @@ struct HTHauptKnopf: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         if HTStyle.aktiv.leicht {
-            return AnyView(configuration.label
-                .font(HTStyle.Schrift.taste)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .multilineTextAlignment(.center)
+            return AnyView(HTKnopfText { configuration.label }
                 .foregroundStyle(aktiv ? HTStyle.Farbe.aufAkzent : HTStyle.Farbe.leise)
-                .padding(.horizontal, HTStyle.Mass.abstand)
-                .padding(.vertical, 10)
-                .frame(maxWidth: .infinity, minHeight: HTStyle.Mass.knopfHoehe)
                 .background(aktiv ? HTStyle.Farbe.akzent : HTStyle.Farbe.flaeche)
                 .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous))
                 .shadow(color: Color.black.opacity(aktiv ? 0.08 : 0), radius: 12, x: 0, y: 6)

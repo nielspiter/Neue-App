@@ -1,4 +1,26 @@
 import SwiftUI
+import Combine
+import UIKit
+
+/// Meldet einen neuen Tag: um Mitternacht, beim Zurückkommen, bei neuer Uhrzeit oder Zeitzone.
+struct TagWechsel: ViewModifier {
+    let neuerTag: () -> Void
+    @Environment(\.scenePhase) private var phase
+
+    init(_ neuerTag: @escaping () -> Void) { self.neuerTag = neuerTag }
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: phase) { _, neu in if neu == .active { neuerTag() } }
+            .onReceive(meldung(.NSCalendarDayChanged)) { _ in neuerTag() }
+            .onReceive(meldung(UIApplication.significantTimeChangeNotification)) { _ in neuerTag() }
+            .onReceive(meldung(.NSSystemTimeZoneDidChange)) { _ in neuerTag() }
+    }
+
+    private func meldung(_ name: Notification.Name) -> some Publisher<Notification, Never> {
+        NotificationCenter.default.publisher(for: name).receive(on: DispatchQueue.main)
+    }
+}
 
 /// Eigene Menüleiste Unterwegs · Zuhause · Tagebuch · Ich (Linien-Symbole, aktiver Reiter mit kurzem Strich).
 /// Die WLAN-Prüfung öffnet sich innerhalb von „Unterwegs“; Einrichten und Bezahlseite öffnen als Blatt.
@@ -13,6 +35,8 @@ struct RootView: View {
     @State private var zeigeBezahlseite = false
     @State private var bearbeiten: HomeTunnel?
     @StateObject private var netz = NetzWaechter()
+    /// Welcher Tag „Heute“ heißt; wechselt um Mitternacht mit.
+    @State private var heute = Date()
 
     let reiter: [MenueEintrag] = [
         MenueEintrag(id: "start", titelKey: "tab.start", symbol: .weg),
@@ -29,7 +53,7 @@ struct RootView: View {
                     ZuhauseAnsicht(zeigeEinrichten: einrichten, zeigeBezahlseite: { zeigeBezahlseite = true },
                                    bearbeiten: { bearbeiten = $0 })
                 case "diary":
-                    TagebuchAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true })
+                    TagebuchAnsicht(heute: heute, zeigeBezahlseite: { zeigeBezahlseite = true })
                 case "profile":
                     ProfilAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true },
                                   zeigeZuhause: { tab = "homes" })
@@ -107,9 +131,11 @@ struct RootView: View {
             }
         }
         .onChange(of: netz.wechsel) { _, _ in
+            tunnel.netzGewechselt()
             guard phase == .active else { return }
             Task { await neuPruefen() }
         }
+        .modifier(TagWechsel { heute = Date() })
         .onChange(of: daten.autoSchutz) { _, neu in
             Task { await autoSchutzUebernehmen(neu) }
         }

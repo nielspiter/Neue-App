@@ -225,3 +225,12 @@ struct WireGuardKonfig: Equatable {
         return (host.lowercased(), port)
     }
 }
+
+extension WireGuardKonfig {
+    /// Wo kein Keepalive eingetragen ist, alle 25 s eines (so wie es die FRITZ!Box vorgibt). Ein eingetragener Wert bleibt.
+    func mitKeepalive(_ sekunden: Int = 25) -> WireGuardKonfig {
+        var neu = self
+        for i in neu.gegenstellen.indices where neu.gegenstellen[i].keepalive == nil { neu.gegenstellen[i].keepalive = sekunden }
+        return neu
+    }
+}

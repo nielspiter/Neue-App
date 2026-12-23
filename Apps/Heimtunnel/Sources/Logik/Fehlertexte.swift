@@ -19,6 +19,8 @@ enum Fehlertexte {
             default: return "error.unknown"
             }
         }
+        // Die eigene WireGuard-Erweiterung.
+        if domain == TunnelStartFehler.errorDomain, let key = TunnelStartFehler(rawValue: code)?.textKey { return key }
         if domain == verbindungDomain {
             switch code {
             case 2, 3: return "error.net.none"
@@ -35,6 +37,7 @@ enum Fehlertexte {
     static func schluessel(fuer error: Error) -> String {
         if error is WireGuardFehler { return "error.config.invalid" }
         let ns = error as NSError
+        if let innen = ns.userInfo[NSUnderlyingErrorKey] as? NSError, innen.domain == TunnelStartFehler.errorDomain { return schluessel(fuer: innen) }
         return schluessel(domain: ns.domain, code: ns.code, nachricht: ns.localizedDescription)
     }
 }

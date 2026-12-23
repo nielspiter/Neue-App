@@ -25,6 +25,8 @@ enum TunnelZustand: Equatable {
 final class TunnelController: ObservableObject {
     @Published private(set) var zustand: TunnelZustand = .nichtEingerichtet
     @Published private(set) var verbundenSeit: Date?
+    /// Der Tunnel stand schon und antwortet gerade nicht; iOS versucht es weiter (`zustand` ist dann `.verbindet`).
+    @Published private(set) var unterbrochen = false
     /// Letzter Fehler als Text-Schlüssel (siehe `Fehlertexte`).
     @Published var fehlerKey: String?
     /// Name der Konfiguration in den iOS-Einstellungen; enthält die ID des eingerichteten Zuhauses.
@@ -63,6 +65,7 @@ final class TunnelController: ObservableObject {
             verbundenSeit = Date(timeIntervalSinceNow: -42 * 60)
         }
         if demoZustand == "verbindet" { zustand = .verbindet }
+        if demoZustand == "unterbrochen" { zustand = .verbindet; unterbrochen = true }
         if demoZustand == "fehler" { fehlerKey = "error.server.noanswer" }
         if beispiel {
             regelnAktiv = true
@@ -317,11 +320,18 @@ final class TunnelController: ObservableObject {
 
     private func statusUebernehmen() {
         guard !demoVerbunden, !beispiel else { return }
+        unterbrochen = manager.connection.status == .reasserting
+        zustandSetzen(TunnelZustand(manager.connection.status), seit: manager.connection.connectedDate)
+    }
+
+    /// Neuer Zustand von iOS (Tests rufen dies direkt).
+    func zustandSetzen(_ neu: TunnelZustand, seit iosSeit: Date? = nil) {
         let vorher = zustand
-        let neu = TunnelZustand(manager.connection.status)
         zustand = neu
         if neu == .verbunden {
-            let seit = manager.connection.connectedDate ?? verbundenSeit ?? Date()
+            // Der Tunnel steht: Was vorher nicht ging, gilt nicht mehr.
+            fehlerKey = nil
+            let seit = iosSeit ?? verbundenSeit ?? Date()
             verbundenSeit = seit
             let meldung = uhr.verbunden(seit: seit, zuhauseID: eingerichteteID)
             uhr.sichern()
@@ -356,11 +366,25 @@ final class TunnelController: ObservableObject {
 
     /// Warum die Verbindung zuletzt endete (iOS 16+), als einfacher Satz.
     private func letztenFehlerHolen() {
+        let eigene = manager is NETunnelProviderManager
         manager.connection.fetchLastDisconnectError { [weak self] error in
             guard let error else { return }
-            let key = Fehlertexte.schluessel(fuer: error)
-            Task { @MainActor in self?.fehlerKey = key }
+            let key: String?
+            if eigene, let gemerkt = TunnelStartFehler.gemerkt() { key = gemerkt.textKey } else { key = Fehlertexte.schluessel(fuer: error) }
+            Task { @MainActor in self?.fehlerMelden(key) }
         }
+    }
+
+    /// Die Antwort von iOS kommt später: Läuft oder steht inzwischen ein neuer Versuch, gehört der Fehler zum alten.
+    func fehlerMelden(_ key: String?) {
+        guard let key, zustand == .aus || zustand == .nichtEingerichtet else { return }
+        fehlerKey = key
+    }
+
+    /// Anderes Netz: Der Fehler gehörte zum vorigen. Läuft gerade ein Versuch, sagt der selbst, wie er ausgeht.
+    func netzGewechselt() {
+        guard zustand == .aus || zustand == .nichtEingerichtet else { return }
+        fehlerKey = nil
     }
 
 }

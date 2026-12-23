@@ -8,6 +8,8 @@ import SwiftUI
 struct TagebuchAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var plus: PlusStore
+    /// Welcher Tag „Heute“ heißt (wechselt um Mitternacht mit, siehe `TagWechsel`).
+    let heute: Date
     let zeigeBezahlseite: () -> Void
     @Environment(\.dynamicTypeSize) private var schrift
     @State private var leerenFragen = false
@@ -68,7 +70,7 @@ struct TagebuchAnsicht: View {
             let sichtbar: [TagesGruppe] = alleTage ? gruppen : Array(gruppen.prefix(ersteTage))
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(sichtbar.enumerated()), id: \.offset) { nr, gruppe in
-                    tagesGruppe(gruppe, gross: nr == 0)
+                    tagesGruppe(gruppe, gross: nr == 0, mitZiel: Self.zeigtZiel(gruppe, neuester: gruppen[0]))
                         .padding(.top, nr == 0 ? 22 : 26)
                 }
             }
@@ -92,12 +94,36 @@ struct TagebuchAnsicht: View {
 
     // MARK: Tagesgruppe
 
-    private func tagTitel(_ tag: Date) -> String {
-        let kalender = Calendar.current
+    enum Naehe: Equatable { case heute, gestern, frueher }
+
+    static func naehe(_ tag: Date, heute: Date, kalender: Calendar = .current) -> Naehe {
+        if kalender.isDate(tag, inSameDayAs: heute) { return .heute }
+        if let gestern = kalender.date(byAdding: .day, value: -1, to: heute), kalender.isDate(tag, inSameDayAs: gestern) { return .gestern }
+        return .frueher
+    }
+
+    static func tagTitel(_ tag: Date, heute: Date) -> String {
         let datum = tag.formatted(.dateTime.day().month(.wide).locale(AppLanguageChoice.locale))
-        if kalender.isDateInToday(tag) { return T("diary.today") + " · " + datum }
-        if kalender.isDateInYesterday(tag) { return T("diary.yesterday") + " · " + datum }
-        return tag.formatted(.dateTime.weekday(.wide).locale(AppLanguageChoice.locale)) + " · " + datum
+        switch naehe(tag, heute: heute) {
+        case .heute: return T("diary.today") + " · " + datum
+        case .gestern: return T("diary.yesterday") + " · " + datum
+        case .frueher: return tag.formatted(.dateTime.weekday(.wide).locale(AppLanguageChoice.locale)) + " · " + datum
+        }
+    }
+
+    /// Was die große Zahl misst: „Heute geschützt“. Lief nur das Heimnetz durch den Tunnel, war das kein Schutz fürs Internet.
+    static func dauerTitel(_ g: TagesGruppe, heute: Date) -> String {
+        guard g.eintraege.contains(where: { $0.geschuetzt && $0.nurHeimnetz != true }) else { return T("diary.day.connected") }
+        switch naehe(g.tag, heute: heute) {
+        case .heute: return T("diary.protected.today")
+        case .gestern: return T("diary.protected.yesterday")
+        case .frueher: return T("diary.protected")
+        }
+    }
+
+    /// Den Namen des Ziels nennt ein Eintrag nur, wenn er etwas unterscheidet: mehrere Ziele an diesem Tag oder ein anderes als zuletzt.
+    static func zeigtZiel(_ g: TagesGruppe, neuester: TagesGruppe) -> Bool {
+        g.zuhauseNamen.count > 1 || (g.zuhauseNamen.first != nil && g.zuhauseNamen.first != neuester.zuhauseNamen.first)
     }
 
     /// Satz unter der großen Dauer: „Mit Wien verbunden“ (ein Zuhause), sonst „Verbunden“; ohne Tunnel „Heute ohne Tunnel“.
@@ -107,19 +133,28 @@ struct TagebuchAnsicht: View {
         return T("diary.day.connected")
     }
 
-    private func tagesGruppe(_ g: TagesGruppe, gross: Bool) -> some View {
+    private func tagesGruppe(_ g: TagesGruppe, gross: Bool, mitZiel: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Beim neuesten Tag zuerst die Dauer, direkt unter „Tagebuch“.
+            // Beim neuesten Tag zuerst, was gemessen ist, dann die Zahl.
             if gross, g.geschuetzteDauer > 0 {
-                Text(g.geschuetzteDauer.dauerText)
-                    .font(HTStyle.Schrift.zaehlwerk)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .padding(.bottom, 4)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(Self.dauerTitel(g, heute: heute))
+                        .font(HTStyle.Schrift.satz)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(g.geschuetzteDauer.dauerKurz)
+                        .font(HTStyle.Schrift.zahlTag)
+                        .monospacedDigit()
+                        .foregroundStyle(HTStyle.Farbe.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .accessibilityLabel(g.geschuetzteDauer.dauerText)
+                }
+                .accessibilityElement(children: .combine)
+                .padding(.bottom, 14)
             }
             HTZeileOderStapel {
-                Text(tagTitel(g.tag))
+                Text(Self.tagTitel(g.tag, heute: heute))
                     .font(HTStyle.Schrift.zeilenTitel)
                     .foregroundStyle(HTStyle.Farbe.text)
                     .accessibilityAddTraits(.isHeader)
@@ -151,13 +186,13 @@ struct TagebuchAnsicht: View {
                         .padding(.top, 6)
                 }
             }
-            Tagesstrahl(teile: daten.tagebuch.abschnitte(am: g.tag, mindestens: 60))
-                .padding(.top, gross ? 18 : 10)
+            Tagesstrahl(teile: daten.tagebuch.abschnitte(am: g.tag, mindestens: 60), mitUhrzeiten: gross)
+                .padding(.top, gross ? 14 : 10)
                 .padding(.bottom, 10)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(g.eintraege) { e in
                     Haarlinie()
-                    eintragZeile(e)
+                    eintragZeile(e, mitZiel: mitZiel)
                 }
             }
         }
@@ -175,11 +210,11 @@ struct TagebuchAnsicht: View {
         return uhrzeit(e.beginn) + " – " + uhrzeit(e.beginn.addingTimeInterval(e.dauer))
     }
 
-    /// „Wien · Von Hand“: Zuhause und Startart, soweit bekannt; ohne Tunnel „ohne Tunnel“.
-    private func unterzeile(_ e: TagebuchEintrag) -> String {
+    /// „Automatisch“ oder „Von Hand“, bei mehreren Zielen mit Namen davor; ohne Tunnel „ohne Tunnel“.
+    private func unterzeile(_ e: TagebuchEintrag, mitZiel: Bool) -> String {
         guard e.geschuetzt else { return T("diary.unprotected") }
         var teile: [String] = []
-        if let name = e.zuhauseName { teile.append(name) }
+        if mitZiel, let name = e.zuhauseName { teile.append(name) }
         if let auto = e.automatisch { teile.append(auto ? T("diary.mode.auto") : T("diary.mode.manual")) }
         if e.nurHeimnetz == true { teile.append(T("diary.homeonly")) }
         if teile.isEmpty { return T("diary.legend.on") }
@@ -187,7 +222,7 @@ struct TagebuchAnsicht: View {
         return teile.joined(separator: schrift.isAccessibilitySize ? "\n" : " · ")
     }
 
-    private func eintragZeile(_ e: TagebuchEintrag) -> some View {
+    private func eintragZeile(_ e: TagebuchEintrag, mitZiel: Bool) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HTZeileOderStapel {
                 Text(verbatim: zeitspanne(e))
@@ -207,7 +242,7 @@ struct TagebuchAnsicht: View {
                 .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(unterzeile(e))
+                Text(unterzeile(e, mitZiel: mitZiel))
                     .font(HTStyle.Schrift.klein)
                     .foregroundStyle(HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
@@ -265,6 +300,8 @@ struct TagebuchAnsicht: View {
 /// Der Balken ist eine kleine Röhre: mit Tunnel grün und voll, ohne Tunnel rot und gestrichelt (die Einträge darunter nennen beides in Worten).
 struct Tagesstrahl: View {
     let teile: [TagesAbschnitt]
+    /// „0:00 … 24:00“ steht einmal, beim obersten Tag; die Leisten darunter haben denselben Maßstab.
+    var mitUhrzeiten = true
     @ScaledMetric(relativeTo: .footnote) private var zeilenhoehe: CGFloat = 18
 
     /// Lage und Länge in pt; ganz kurze Verbindungen bleiben als Punkt sichtbar und rutschen nicht über Mitternacht hinaus.
@@ -292,17 +329,19 @@ struct Tagesstrahl: View {
                 }
             }
             .frame(height: 12)
-            // Jede Uhrzeit steht genau unter ihrer Stelle im Balken.
-            Canvas { ctx, groesse in
-                for stunde in [0, 6, 12, 18, 24] {
-                    let wort = Text(verbatim: "\(stunde):00").font(HTStyle.Schrift.mini).foregroundStyle(HTStyle.Farbe.leise)
-                    let anker: UnitPoint = stunde == 0 ? .topLeading : (stunde == 24 ? .topTrailing : .top)
-                    ctx.draw(wort, at: CGPoint(x: groesse.width * CGFloat(stunde) / 24, y: 0), anchor: anker)
+            if mitUhrzeiten {
+                // Jede Uhrzeit steht genau unter ihrer Stelle im Balken.
+                Canvas { ctx, groesse in
+                    for stunde in [0, 6, 12, 18, 24] {
+                        let wort = Text(verbatim: "\(stunde):00").font(HTStyle.Schrift.mini).foregroundStyle(HTStyle.Farbe.leise)
+                        let anker: UnitPoint = stunde == 0 ? .topLeading : (stunde == 24 ? .topTrailing : .top)
+                        ctx.draw(wort, at: CGPoint(x: groesse.width * CGFloat(stunde) / 24, y: 0), anchor: anker)
+                    }
                 }
+                .frame(height: min(zeilenhoehe, 24))
+                // Fünf Uhrzeiten nebeneinander; die Zeiten stehen in jedem Eintrag noch einmal in voller Größe.
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
-            .frame(height: min(zeilenhoehe, 24))
-            // Fünf Uhrzeiten nebeneinander; die Zeiten stehen in jedem Eintrag noch einmal in voller Größe.
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
         .accessibilityHidden(true)
     }

@@ -51,10 +51,9 @@ struct StartAnsicht: View {
             titelBlock
                 .padding(.horizontal, HTStyle.Mass.rand)
                 .padding(.top, HTStyle.Mass.abstand)
-                // Feste Höhe über der Röhre: Sie steht dadurch in jedem Zustand an derselben Stelle (Mitte bei rund 400 pt).
-                .frame(minHeight: gross ? nil : 186, alignment: .topLeading)
+            // 48 pt bis zum Bild; seine obersten 24 pt sind schon Luft für die entweichenden Punkte.
             strecke
-                .padding(.top, gross ? HTStyle.Mass.abstand : 0)
+                .padding(.top, gross ? HTStyle.Mass.abstand : 24)
             if gross {
                 saetze
                     .padding(.horizontal, HTStyle.Mass.rand)
@@ -71,7 +70,7 @@ struct StartAnsicht: View {
         // Verbunden steht das Ziel im Satz und in der Röhre.
         if tunnel.zustand != .verbunden { zielZeile }
         pruefZeile
-        if let key = tunnel.fehlerKey, !gescheitert {
+        if let key = Self.roteZeile(tunnel.zustand, fehlerKey: tunnel.fehlerKey, hatZuhause: daten.aktivesZuhause != nil) {
             Text(T(key))
                 .font(HTStyle.Schrift.klein)
                 .foregroundStyle(HTStyle.Farbe.schlecht)
@@ -112,8 +111,8 @@ struct StartAnsicht: View {
                     zeigeBezahlseite()
                 }
             } label: {
-                Text(verbatim: T(autoStand.key) + " ›")
-                    .font(HTStyle.Schrift.klein)
+                Text(verbatim: T(autoStand.kopfKey) + " ›")
+                    .font(HTStyle.Schrift.zeile)
                     .foregroundStyle(autoStand.brauchtTipp ? HTStyle.Farbe.schlecht : HTStyle.Farbe.leise)
                     .lineLimit(2)
                     .multilineTextAlignment(.trailing)
@@ -189,16 +188,23 @@ struct StartAnsicht: View {
         Self.istGescheitert(tunnel.zustand, fehlerKey: tunnel.fehlerKey, hatZuhause: daten.aktivesZuhause != nil)
     }
 
+    /// Kleine rote Zeile für einen Fehler, den Titel und Satz nicht schon nennen. Nie, während ein Tunnel steht oder gebaut wird.
+    static func roteZeile(_ z: TunnelZustand, fehlerKey: String?, hatZuhause: Bool) -> String? {
+        guard z == .aus || z == .nichtEingerichtet, !istGescheitert(z, fehlerKey: fehlerKey, hatZuhause: hatZuhause) else { return nil }
+        return fehlerKey
+    }
+
     /// Titel und Satz nach einem Fehlversuch: erst was los ist, dann was zu tun ist, nichts doppelt.
-    static func fehlerTexte(_ key: String) -> (titel: String, satz: String) {
-        key == "error.server.noanswer" ? ("start.fail.noanswer", "start.fail.noanswer.why") : ("start.fail.title", key)
+    static func fehlerTexte(_ key: String, wireGuard: Bool = false) -> (titel: String, satz: String) {
+        guard key == "error.server.noanswer" else { return ("start.fail.title", key) }
+        return ("start.fail.noanswer", wireGuard ? "start.fail.noanswer.wg" : "start.fail.noanswer.why")
     }
 
     private var titelText: String {
         if gescheitert, let key = tunnel.fehlerKey { return T(Self.fehlerTexte(key).titel) }
         switch tunnel.zustand {
         case .verbunden: return T("start.title.on")
-        case .verbindet: return T("start.state.connecting")
+        case .verbindet: return T(tunnel.unterbrochen ? "start.title.lost" : "start.state.connecting")
         case .trennt: return T("start.state.disconnecting")
         case .aus, .nichtEingerichtet: return T(Self.lageKey(daten.letzterBefund))
         }
@@ -207,20 +213,27 @@ struct StartAnsicht: View {
     /// Satz nur, wo er etwas Neues sagt: Der getrennte Zustand steht schon in Titel und Röhre.
     private var titelSatz: String? {
         guard daten.aktivesZuhause != nil else { return T("start.title.sub.nohome") }
-        if gescheitert, let key = tunnel.fehlerKey { return T(Self.fehlerTexte(key).satz) }
+        if gescheitert, let key = tunnel.fehlerKey { return T(Self.fehlerTexte(key, wireGuard: ziel?.art == .wireGuard).satz) }
         switch tunnel.zustand {
         case .verbunden: return T(nurHeimnetz ? "start.sentence.homeonly" : "start.sentence.on", zielName)
-        case .verbindet: return T("start.title.sub.connecting", zielName)
+        case .verbindet: return T(tunnel.unterbrochen ? "start.sentence.lost" : "start.title.sub.connecting", zielName)
         case .trennt: return nil
         case .aus, .nichtEingerichtet: return Self.grundKey(daten.letzterBefund, nurHeimnetz: nurHeimnetz).map { T($0) }
         }
     }
 
+    /// „Café Hawelka · kein Kennwort. Der Tunnel startet gleich von selbst.“: Lage und was jetzt passiert, in einem Zug.
+    static func lageZeile(ort: String?, autoKey: String?) -> String? {
+        guard let auto = autoKey.map({ T($0) }) else { return ort }
+        return ort.map { $0 + ". " + auto } ?? auto
+    }
+
     /// Ort nur, solange kein Tunnel steht (danach steht er unter der Röhre).
     private var ort: String? {
+        let auto = daten.aktivesZuhause == nil ? nil : autoStand.grundKey
         if gescheitert { return nil }
         switch tunnel.zustand {
-        case .aus, .nichtEingerichtet: return Self.ortZeile(daten.letzterBefund)
+        case .aus, .nichtEingerichtet: return Self.lageZeile(ort: Self.ortZeile(daten.letzterBefund), autoKey: auto)
         case .verbunden, .verbindet, .trennt: return nil
         }
     }
@@ -369,13 +382,15 @@ struct StartAnsicht: View {
             }
             .frame(minHeight: 56)
         } else if let befund = daten.letzterBefund {
-            let stand = Self.pruefStand(befund, verbunden: tunnel.zustand == .verbunden, nurHeimnetz: nurHeimnetz)
+            let verbunden = tunnel.zustand == .verbunden
+            let stand = Self.pruefStand(befund, verbunden: verbunden, nurHeimnetz: nurHeimnetz)
             Button {
                 zeigePruefung = true
             } label: {
                 HStack(spacing: 10) {
-                    Leuchte(farbe: stand.farbe)
-                    Text(Self.pruefText(befund, verbunden: tunnel.zustand == .verbunden, nurHeimnetz: nurHeimnetz, kurz: gross))
+                    // Ohne Tunnel steht die Lage schon im Titel: Hier geht es nur noch zur Prüfung.
+                    if verbunden { Leuchte(farbe: stand.farbe) }
+                    Text(verbunden ? Self.pruefText(befund, verbunden: true, nurHeimnetz: nurHeimnetz, kurz: gross) : T("start.check.row"))
                         .font(HTStyle.Schrift.zeilenTitel)
                         .foregroundStyle(HTStyle.Farbe.text)
                         .multilineTextAlignment(.leading)
@@ -388,7 +403,8 @@ struct StartAnsicht: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
-            .accessibilityValue(Text(Self.pruefVorlesen(befund, verbunden: tunnel.zustand == .verbunden, nurHeimnetz: nurHeimnetz)))
+            .accessibilityValue(Text(verbunden ? Self.pruefVorlesen(befund, verbunden: true, nurHeimnetz: nurHeimnetz)
+                                               : Self.pruefText(befund, verbunden: false, nurHeimnetz: nurHeimnetz)))
             .accessibilityHint(Text(T("start.check.view")))
         } else {
             Button(T("check.start")) { Task { await pruefen() } }
@@ -407,6 +423,7 @@ struct StartAnsicht: View {
            let altes = daten.zuhause.first(where: { $0.id == tunnel.eingerichteteID }) {
             hinweis(T("start.auto.other", altes.name))
         }
+        if gescheitert, let key = autoStand.grundKey { hinweis(T(key)) }
         if plus.hatPlus && daten.autoSchutz.notbremse && !nurHeimnetz && tunnel.zustand == .verbindet {
             hinweis(T("start.killswitch.note"))
         }
@@ -445,7 +462,7 @@ struct StartAnsicht: View {
 
     private var unten: some View {
         VStack(spacing: 0) {
-            TunnelWippe(zeigeEinrichten: zeigeEinrichten)
+            TunnelWippe(zeigeEinrichten: zeigeEinrichten, kommtVonSelbst: autoStand == .startetGleich)
             if gescheitert, let home = daten.aktivesZuhause {
                 Button(T("start.fail.access")) { zeigeZugang(home) }
                     .font(HTStyle.Schrift.zeileMittel)
@@ -457,7 +474,7 @@ struct StartAnsicht: View {
             .padding(.horizontal, HTStyle.Mass.randFeld)
             .padding(.top, 6)
             .padding(.bottom, 12)
-            .background(HTStyle.Farbe.grund)
+            .htKnopfBereich()
     }
 
     private func pruefen() async {

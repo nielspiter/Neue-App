@@ -53,6 +53,13 @@ enum TunnelBedienung {
         await tunnel.uebernehmen(home, autoSchutz: e, pausiert: tunnel.autoPausiert && e?.aktiv == true)
     }
 
+    /// Geändertes Zuhause (Name, Zugang) an iOS geben, wenn iOS es kennt. Eine laufende Pause bleibt eine Pause: Wer nur den Namen
+    /// ändert, schaltet den Auto-Schutz nicht wieder ein.
+    static func aenderungSchreiben(_ home: HomeTunnel, autoSchutz e: AutoSchutzEinstellungen?, tunnel: any RegelSchreiber) async {
+        guard tunnel.eingerichteteID == home.id else { return }
+        await tunnel.uebernehmen(home, autoSchutz: e, pausiert: tunnel.autoPausiert && e?.aktiv == true)
+    }
+
     /// Zu welchem Zuhause der Tunnel gerade wirklich führt: solange er steht, das eingerichtete, nicht das neu gewählte (N1).
     static func laufendesZiel(_ zuhause: [HomeTunnel], gewaehlt: HomeTunnel?, eingerichtet: UUID?, zustand: TunnelZustand) -> HomeTunnel? {
         switch zustand {
@@ -77,6 +84,24 @@ enum TunnelBedienung {
             case .vertraut: return "route.phone.autotrusted"
             case .nurWLAN: return "route.phone.autowifi"
             case .bereit: return "route.phone.autoready"
+            }
+        }
+
+        /// Wort oben rechts: an, aus oder pausiert. Warum gerade kein Tunnel da ist, steht im Satz unter dem Titel (`grundKey`).
+        var kopfKey: String {
+            switch self {
+            case .aus, .nochAn, .pausiert, .nichtEingerichtet: return key
+            case .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .bereit: return "route.phone.autoon"
+            }
+        }
+
+        /// Satz unter dem Titel, solange kein Tunnel steht. Ein vertrautes WLAN erklärt schon `StartAnsicht.grundKey`.
+        var grundKey: String? {
+            switch self {
+            case .startetGleich: return "start.auto.soon"
+            case .versucht: return "start.auto.retry"
+            case .nurWLAN: return "start.auto.wifi"
+            case .aus, .nochAn, .pausiert, .nichtEingerichtet, .an, .vertraut, .bereit: return nil
             }
         }
 
@@ -128,6 +153,13 @@ struct TunnelWippe: View {
     @EnvironmentObject private var tunnel: TunnelController
     @EnvironmentObject private var plus: PlusStore
     let zeigeEinrichten: () -> Void
+    /// Der Tunnel käme gleich von selbst: Der Knopf ist die Abkürzung, kein Muss.
+    var kommtVonSelbst = false
+
+    /// Wort auf dem Hauptknopf ohne Tunnel.
+    static func startKey(fehler: Bool, kommtVonSelbst: Bool) -> String {
+        fehler ? "start.button.retry" : (kommtVonSelbst ? "start.button.now" : "start.button.on")
+    }
 
     var body: some View {
         if let home = daten.aktivesZuhause {
@@ -143,7 +175,7 @@ struct TunnelWippe: View {
                     .buttonStyle(HTTrennKnopf())
                     .disabled(true)
             case .aus, .nichtEingerichtet:
-                Button(T(tunnel.fehlerKey == nil ? "start.button.on" : "start.button.retry")) {
+                Button(T(Self.startKey(fehler: tunnel.fehlerKey != nil, kommtVonSelbst: kommtVonSelbst))) {
                     Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
                 }
                 .buttonStyle(HTHauptKnopf())
@@ -173,14 +205,8 @@ struct HTZeileOderStapel<Inhalt: View>: View {
 /// „Trennen“: weiße Fläche mit kräftigem Rand, damit er klar ein Knopf ist und keine Statuszeile.
 struct HTTrennKnopf: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(HTStyle.Schrift.taste)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        HTKnopfText(hoehe: 56) { configuration.label }
             .foregroundStyle(HTStyle.Farbe.text)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, HTStyle.Mass.abstand)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 56)
             .background(configuration.isPressed ? HTStyle.Farbe.flaeche : HTStyle.Farbe.grund)
             .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous).stroke(HTStyle.Farbe.text, lineWidth: 1.5))
             .contentShape(Rectangle())

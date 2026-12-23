@@ -28,9 +28,12 @@ struct WLANAnsicht: View {
                     .padding(.horizontal, HTStyle.Mass.rand)
                     .padding(.top, HTStyle.Mass.abstand)
                 } else if let befund = daten.letzterBefund {
-                    urteil(befund)
-                        .padding(.horizontal, HTStyle.Mass.rand)
-                        .padding(.top, 14)
+                    // Sehr große Schrift: Die Ergebnisse stehen direkt unter dem Titel, Ort und nächster Schritt danach.
+                    if !gross {
+                        urteil(befund)
+                            .padding(.horizontal, HTStyle.Mass.rand)
+                            .padding(.top, 14)
+                    }
                     if befund.anmeldeseite == .vermutet {
                         anmeldeSchritte
                             .padding(.horizontal, HTStyle.Mass.rand)
@@ -38,10 +41,20 @@ struct WLANAnsicht: View {
                     }
                     protokoll(befund)
                         .padding(.horizontal, HTStyle.Mass.rand)
-                        .padding(.top, 20)
-                    vertrauenZeile(befund)
+                        .padding(.top, gross ? 10 : 20)
+                    if gross {
+                        VStack(alignment: .leading, spacing: 14) {
+                            urteil(befund)
+                            ort
+                        }
                         .padding(.horizontal, HTStyle.Mass.rand)
-                        .padding(.top, HTStyle.Mass.eng)
+                        .padding(.top, 20)
+                    }
+                    if !vertrauenImDetail(befund) {
+                        vertrauenZeile(befund)
+                            .padding(.horizontal, HTStyle.Mass.rand)
+                            .padding(.top, HTStyle.Mass.eng)
+                    }
                 } else {
                     Text(T("check.intro"))
                         .font(HTStyle.Schrift.satz)
@@ -51,9 +64,13 @@ struct WLANAnsicht: View {
                         .padding(.top, HTStyle.Mass.abstand)
                 }
 
-                pruefKnopf
-                    .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, HTStyle.Mass.eng)
+                if daten.letzterBefund == nil {
+                    Button(T("check.start"), action: neuPruefen)
+                        .buttonStyle(HTNebenKnopf())
+                        .disabled(daten.pruefungLaeuft)
+                        .padding(.horizontal, HTStyle.Mass.rand)
+                        .padding(.top, HTStyle.Mass.abstand)
+                }
 
                 DisclosureGroup(isExpanded: $wieOffen) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -61,6 +78,9 @@ struct WLANAnsicht: View {
                         erklaerung("check.how.portal")
                         erklaerung("check.how.home")
                         erklaerung("check.how.name")
+                        if let befund = daten.letzterBefund, vertrauenImDetail(befund) {
+                            vertrauenZeile(befund).padding(.top, HTStyle.Mass.eng)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } label: {
@@ -80,11 +100,26 @@ struct WLANAnsicht: View {
                 .padding(.horizontal, HTStyle.Mass.randFeld)
                 .padding(.top, 6)
                 .padding(.bottom, 12)
-                .background(HTStyle.Farbe.grund)
+                .htKnopfBereich()
         }
         .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(HTStyle.Farbe.grund, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if daten.letzterBefund != nil {
+                    Button(action: neuPruefen) {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 22, weight: .regular))
+                            .foregroundStyle(HTStyle.Farbe.text)
+                            .frame(width: HTStyle.Mass.minZiel, height: HTStyle.Mass.minZiel)
+                            .contentShape(Rectangle())
+                    }
+                    .disabled(daten.pruefungLaeuft)
+                    .accessibilityLabel(Text(T("check.again")))
+                }
+            }
+        }
     }
 
     // MARK: Unten: Hauptknopf oder „Zuerst anmelden“ (Astra 2-a)
@@ -130,6 +165,11 @@ struct WLANAnsicht: View {
     // MARK: Kopf
 
     @Environment(\.dynamicTypeSize) private var schrift
+    private var gross: Bool { schrift.isAccessibilitySize }
+
+    private func neuPruefen() {
+        Task { await TunnelBedienung.pruefen(daten: daten, tunnel: tunnel, plus: plus) }
+    }
 
     /// „Café Hawelka · geprüft um 9:41“; bei sehr großer Schrift untereinander.
     private var ortZeile: String {
@@ -144,13 +184,18 @@ struct WLANAnsicht: View {
             Text(daten.pruefungLaeuft ? T("check.title") : daten.letzterBefund.map { T(WLANBewertung.zeugnis($0).ampel.textKey) } ?? T("check.title"))
                 .font(HTStyle.Schrift.ortGross)
                 .foregroundStyle(HTStyle.Farbe.text)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(ortZeile)
-                .font(HTStyle.Schrift.zeilenTitel)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
+            if !gross || daten.letzterBefund == nil || daten.pruefungLaeuft { ort }
         }
+    }
+
+    private var ort: some View {
+        Text(ortZeile)
+            .font(HTStyle.Schrift.zeilenTitel)
+            .foregroundStyle(HTStyle.Farbe.leise)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Urteil
@@ -252,6 +297,7 @@ struct WLANAnsicht: View {
                     .foregroundStyle(HTStyle.Farbe.leise)
                     .accessibilityHidden(true)
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .padding(.vertical, 8)
             .frame(minHeight: 52)
             .contentShape(Rectangle())
@@ -261,19 +307,12 @@ struct WLANAnsicht: View {
         .accessibilityLabel(Text(verbatim: titel + ": " + kurz + (auf ? ". " + text : "")))
     }
 
-    // MARK: Erneut prüfen
-
-    private var pruefKnopf: some View {
-        Button(daten.letzterBefund == nil ? T("check.start") : T("check.again")) {
-            Task { await TunnelBedienung.pruefen(daten: daten, tunnel: tunnel, plus: plus) }
-        }
-        .font(HTStyle.Schrift.zeileMittel)
-        .foregroundStyle(HTStyle.Farbe.akzent)
-        .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
-        .disabled(daten.pruefungLaeuft)
-    }
-
     // MARK: Vertrautes WLAN
+
+    /// Ein offenes WLAN merkt sich kaum jemand als vertraut: Der Knopf steht dann erst unter „So prüft Homevia“.
+    private func vertrauenImDetail(_ befund: WLANBefund) -> Bool {
+        !befund.vertraut && (befund.sicherheit == .offen || befund.sicherheit == .wep)
+    }
 
     @ViewBuilder
     private func vertrauenZeile(_ befund: WLANBefund) -> some View {
@@ -285,20 +324,25 @@ struct WLANAnsicht: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else if plus.freischaltung.erlaubt(.autoSchutz) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Button(T("check.trusted.add", name)) {
+                    Button {
                         daten.vertrautHinzufuegen(name)
                         daten.letzterBefund?.vertraut = true
+                    } label: {
+                        Label(T("check.trusted.add", name), systemImage: "plus")
+                            .font(HTStyle.Schrift.kleinStark)
+                            .foregroundStyle(HTStyle.Farbe.text)
+                            .multilineTextAlignment(.leading)
+                            .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
-                    .font(HTStyle.Schrift.kleinStark)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
+                    .buttonStyle(.plain)
                     Text(T("check.trusted.own"))
                         .font(HTStyle.Schrift.mini)
                         .foregroundStyle(HTStyle.Farbe.leise)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                Button(T("check.trusted.plus"), action: zeigeBezahlseite)
+                Button(T("check.trusted.plus") + " ›", action: zeigeBezahlseite)
                     .font(HTStyle.Schrift.klein)
                     .foregroundStyle(HTStyle.Farbe.text)
                     .multilineTextAlignment(.leading)
