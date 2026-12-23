@@ -77,7 +77,7 @@
 "trial.reminder.detail" = "Wir erinnern dich per Mitteilung, dass der Test bald endet.";
 "trial.start.title" = "Tag %d";
 "trial.start.detail" = "Das Abo startet. Vorher kündigen kostet nichts.";
-"trial.notification" = "Dein Gratis-Test endet morgen. Wenn du weitermachen willst, musst du nichts tun.";
+"trial.notification" = "Dein Gratis-Test endet bald. Wenn du nicht weitermachen willst, kündige spätestens 24 Stunden vor dem Ende: iPhone-Einstellungen, dein Name, Abonnements.";
 
 /* Fahrplan */
 "roadmap.progress" = "%d %% geschafft";
