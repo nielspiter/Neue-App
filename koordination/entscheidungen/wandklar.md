@@ -13,4 +13,4 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 
 
 - 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).
-- 2026-12-23 15:45 Wien · Inhaber: Ansprache „du“ (wie bisher) – Frage wandklar-ansprache, weitergegeben aus dem Projekt „Leitstand“ · App bleibt unverändert bei „du“
+- 2026-12-23 15:45 Wien · Inhaber: Ansprache „du“ (wie bisher) – Frage wandklar-ansprache, weitergegeben aus dem Projekt „Leitstand“ · Berichtigung: die App war am 22.12. auf „Sie“ umgestellt worden; deutsche Texte am 23.12. wieder auf „du“ (Brief an den Vermieter bleibt höflich)
