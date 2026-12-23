@@ -1792,7 +1792,7 @@ struct HandoverSteps: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: isDone ? "checkmark.circle.fill" : systemImage)
-                    .foregroundStyle(isDone ? Color.goodText : theme.accent)
+                    .foregroundStyle(isDone ? Color.doneMark : theme.accent)
                     .frame(width: 26)
                     .accessibilityHidden(true)
                 Text(label).font(theme.font(.body)).multilineTextAlignment(.leading)

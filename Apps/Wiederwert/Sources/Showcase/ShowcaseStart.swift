@@ -121,19 +121,26 @@ struct WareTile: View {
     let item: ClosetItem
     let content: StackRowContent
     var hero = false
+    @State private var weakness: PhotoWeakness?
+
+    /// Schwaches Foto schon auf der Startseite nennen; der Tipp führt zum Teil, dort lässt es sich neu aufnehmen.
+    private var weakLine: String? {
+        item.stage.isSold ? nil : weakness.map { $0.text + " · " + T("show.photo.retake") }
+    }
 
     var body: some View {
         let line = WareLine.make(content, item: item)
         let price = content.priceOpen ? nil : content.price
         VStack(alignment: .leading, spacing: 6) {
             PhotoCorner(data: hero ? (item.showcasePhoto ?? content.photo) : content.photo, label: price, kind: hero ? .hero : .tile,
-                        height: hero ? StartLayout.heroHeight : StartLayout.tileHeight, shape: ItemShape.of(item.analysis))
-            WareCaption(title: content.title, line: line)
+                        height: hero ? StartLayout.heroHeight : StartLayout.tileHeight, shape: ItemShape.of(item.analysis),
+                        onWeakness: { weakness = $0 })
+            WareCaption(title: content.title, line: line, weakLine: weakLine)
                 .padding(.horizontal, 10)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([content.title, price, line.text].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([content.title, price, line.text, weakLine].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityHint(T("stack.row.menuHint"))
     }
 }
@@ -141,6 +148,7 @@ struct WareTile: View {
 struct WareCaption: View {
     let title: String
     let line: WareLine
+    var weakLine: String? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -152,6 +160,9 @@ struct WareCaption: View {
                 Text(line.text).font(.subheadline.weight(line.open ? .medium : .regular))
                     .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+            }
+            if let weakLine {
+                Text(weakLine).font(.subheadline.weight(.medium)).foregroundStyle(style.accentText.color)
             }
         }
         .multilineTextAlignment(.leading)
