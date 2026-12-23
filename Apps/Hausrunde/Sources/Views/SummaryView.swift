@@ -242,11 +242,8 @@ struct SummaryView: View {
     }
 
     private func title(_ name: String) -> some View {
-        FlowLayout(spacing: 0) {
-            Text(name)
-            Text(verbatim: (typeSize.isAccessibilitySize ? "" : " · ")
-                 + start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale)))
-        }
+        let day = start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale))
+        return Text(verbatim: name + " · " + day).fixedSize(horizontal: false, vertical: true)
         .font(typeSize.isAccessibilitySize ? S.fixed(28, medium: true) : S.text(15, weight: .semibold)).foregroundStyle(S.sub)
     }
 
