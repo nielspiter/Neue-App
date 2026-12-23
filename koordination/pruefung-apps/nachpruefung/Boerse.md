@@ -1,3 +1,21 @@
+# Boerse (Belego): Nachprüfung
+**Lauf 3, 23.12.** · Zweig `claude/boerse-leitbild` @ cd5eecc5c · Pfade ab `Apps/Boerse/`. Nur Quelltext, Läufe und Fotos gelesen und nachgerechnet, nichts auf einem iPhone gesehen.
+
+Mac-Lauf 51156252312: grün, 61 Tests, 0 Fehler, Commit c4406106a (Prüf-Zweig). Unterschied zum Endstand nur `scripts/aktive_apps.txt`. Fotos vom Endstand gibt es inzwischen (Lauf 51218851385); der Bauer-Bericht ist hier veraltet.
+
+Ergebnis: 1 bestanden, 0 durchgefallen, 1 offen (Inhaber). **Funktion: BESTANDEN**, soweit ohne echte Belege prüfbar.
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| P1 echte Belege | offen (Inhaber) | weiter nur erfundene Muster |
+| M1 Verkauf und Rückkauf am selben Tag | bestanden | `Sources/Rechner.swift` `zeitlich` je Wertpapier, von `verkaeufe` und `position` gleich benutzt. Nachgerechnet: Verkauf zuerst 100 € Gewinn, Einstand 1.200 €; Kauf zuerst 0 €, Einstand 1.100 €; Teilverkauf 4 von 10 → 80 € gegen 35 €. Ohne Uhrzeiten fragt das Depot, die Antwort (`Verbuchung.ordne`) ändert Ergebnis und Bestand und ist über die Uhrzeit der Buchung korrigierbar. Die Tests enthalten die fremde Ausschüttung und beide Reihenfolgen, wären beim alten Stand rot |
+
+## Neue Aufgaben
+Keine. Im Umbau (Depotzeilen, Belegblatt, Löschen, Steuererklärung im Blatt) kein Fehler gefunden, den ein Nutzer bemerkt oder der Geld betrifft.
+
+
+---
+
 # Design neu benotet (blind), Lauf 3
 
 # Börse (Belego): Design-Blindprüfung

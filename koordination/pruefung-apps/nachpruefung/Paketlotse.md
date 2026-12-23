@@ -1,4 +1,26 @@
 # Paketlotse (Pakuno): Nachprüfung
+**Lauf 3, 23.12.** · Zweig `claude/paket-leitbild` @ 0e7c1ffd0 · Pfade ab `Apps/Paketlotse/`. Nur Quelltext, Läufe und Fotos gelesen und nachgerechnet, nichts auf einem iPhone gesehen.
+
+Mac-Lauf 51154192547: grün im dritten Anlauf, 29 Tests, 0 Fehler, Commit 439ef09f6 (Prüf-Zweig). Unterschied zum Endstand nur `scripts/aktive_apps.txt`. Der Satz „nie übersetzt, nie getestet“ im Bauer-Bericht gilt nicht mehr. Fotos vom Endstand: Lauf 51220736091, 27 Bilder.
+
+Ergebnis: 4 bestanden, 0 durchgefallen, 2 offen (Gerät); P3 und P5 offen (Inhaber). **Funktion: BESTANDEN**, außer den am iPhone zu öffnenden Webadressen.
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| P3, P5 | offen (Inhaber) | unverändert |
+| P4, N4 Webadressen | offen (Gerät) | 12 Adressen weiter ungeprüft |
+| N1 / M1 Erkennung | bestanden | `Sources/Carriers.swift` in Python nachgebaut: 20.000 erzeugte Adress- und Etikettenzeilen (DE, AT, CH, NL, PL; auch groß geschrieben, mit Stiege, Telefon, Kundennummer) → 0 von selbst übernommen. 30 Nummernarten zu je 400: alle außer InPost werden einzeln und in einem Satz richtig herausgelesen, zusammengeschriebene Kürzel auch in Vierergruppen. InPost (24 Ziffern) wird nicht erkannt, der Dienst steht auch nicht in der Auswahl; Poczta Polska mit 20 Ziffern und Österreich mit 16 Ziffern werden erkannt, aber dem falschen Dienst vorgeschlagen. Das war schon vorher so und wird nie still übernommen |
+| M2 Neuer Termin | bestanden | `Sources/Models.swift` `Ledger.group`; Test mit heute, morgen, gestern, wäre beim alten Stand rot. Verwandter neuer Fehler siehe O1 |
+| M3 Weiße Seiten | bestanden | Fotos 2, 5b, 5d und 6b vom Endstand angesehen: alle mit Inhalt, keins der 27 Bilder ist leer |
+| M4 Einstellungen löschen | bestanden | `ProfileView.deleteAll` → `Ledger.resetSettings`; Test prüft alle Schlüssel |
+
+## Neue Aufgaben
+- **Paketlotse-O1** (mittel, neu durch den Umbau) „In Zustellung“ lässt sich am nächsten Tag nicht erneut eintragen. Kam das Paket gestern nicht und ist heute wieder im Wagen, tippt der Nutzer denselben Stand an und es passiert nichts: `Views/ShipmentDetailView.swift` `statusChoice` bricht bei gleichem Stand ab. Das Paket bleibt unter „Überfällig“. Vorher schrieb die Knopfreihe jeden Tipp neu mit heutigem Datum. Ausweg nur über „Erwarteten Tag eintragen“. Änderung: bei „In Zustellung“ von einem früheren Tag eine sichtbare Taste „Heute wieder in Zustellung“ (die Auswahlliste meldet einen gleichen Wert nicht). Abnahme: Test: Eintrag gestern, Taste heute → Gruppe „heute“ und zweiter Eintrag im Verlauf.
+
+
+---
+
+# Paketlotse (Pakuno): Nachprüfung
 **Lauf 2, 22.12.** · Zweig `claude/paket-leitbild` @ 05d5e719f · Pfade ab `Apps/Paketlotse/`. Nur Quelltext gelesen und nachgerechnet, nichts auf einem iPhone gesehen.
 
 Mac-Lauf 51035366135: grün, 25 Tests, 0 Fehler, Commit 4145ed140 (Prüf-Zweig). Unterschied zum Endstand nur `scripts/aktive_apps.txt`. Fotolauf 51035517995 vom Endstand wartet noch; die weißen Seiten aus dem Fotolauf davor sind damit **nicht** als behoben belegt.

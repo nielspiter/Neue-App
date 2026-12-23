@@ -1,4 +1,29 @@
 # Startbahn (Avinota): Nachprüfung
+**Lauf 3, 23.12.** · Zweig `claude/flugtracker-leitbild` @ 713d02e8f · Pfade ab `Apps/Startbahn/`. Nur Quelltext, Läufe und Fotos gelesen und nachgerechnet, nichts auf einem iPhone gesehen.
+
+Mac-Lauf 51155334531: grün im fünften Anlauf, 44 Tests, 0 Fehler, Commit cfb37fe28 (Prüf-Zweig), samt Baustein für den Sperrbildschirm. Unterschied zum Endstand nur `scripts/aktive_apps.txt`. Der Satz „nie übersetzt, nie getestet“ im Bauer-Bericht gilt nicht mehr. Fotos vom Endstand: Lauf 51225092934 wartet noch, **Aussehen ungeprüft**.
+
+Ergebnis: 3 bestanden, 0 durchgefallen; P3, P7 und N6 offen (Inhaber). Trotzdem **Funktion: NICHT BESTANDEN**: Die neue Sperrbildschirm-Anzeige kann ein altes Gate, eine alte Abflugzeit oder einen annullierten Flug zeigen (O1, O2).
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| P3, P7 | offen (Inhaber) | unverändert |
+| N6 Großbritannien | offen (Inhaber) | Rechtstext nicht freigegeben |
+| M1 Ferienziele | bestanden | `Sources/Airports.swift` `SearchWords`, `spelledOut`; Test mit 15 Wörtern unter den ersten 3, im Mac-Lauf grün |
+| M2 Ersatzflug | bestanden | `Sources/Eu261.swift` gegen Art. 5 Abs. 1 c und Art. 7 Abs. 2 nachgerechnet: 7.680 Fälle mit und ohne Ersatzflug, 0 Abweichungen. Ohne Angabe kein Betrag, „kein Ersatzflug“ → 250 €. Frage im Rechte-Reiter und im Bearbeiten-Blatt. Vor dem Abflug fehlt der Weg dorthin, siehe O2 |
+| M3 Einstellungen löschen | bestanden | `ProfileView.erase` → `Prefs.reset`, beendet auch die Anzeige; Test echt |
+
+Sperrbildschirm-Anzeige gelesen: Ohne Erlaubnis startet sie nicht und nichts bricht (`areActivitiesEnabled`, `try?`); keine doppelte Anzeige; kein Netz. Der einzige Test prüft nur die Auswahl des Flugs, nicht Start, Änderung oder Ende.
+
+## Neue Aufgaben
+- **Startbahn-O1** (schwer, neu) Der Sperrbildschirm zeigt in den letzten 3 Stunden alte Angaben. Abgeglichen wird nur, wenn sich die geplanten Erinnerungen ändern (`Views/RootView.swift:37`) oder die App wieder nach vorn kommt. Ab 3 Stunden vor Abflug gibt es für den Flug keine Erinnerung mehr (`ReminderPlanner.plans`), also löst dort nichts aus: Wer dann Gate oder Abflugzeit ändert und das iPhone sperrt, sieht das alte Gate und die alte Zeit; ein gelöschter Flug zählt weiter herunter; ein neu eingetragener erscheint nicht. Ebenso bleibt die Anzeige stehen, wenn man die Erinnerungen ausschaltet (`ProfileView` ruft nur den Planer auf). Änderung: auf den Inhalt der Anzeige selbst reagieren (Flug, Zeit, Gate, Strecke, Nummer, Stand) und auf den Schalter. Abnahme: Test: Flug in 2 h, Gate F27 → B12 löst einen Abgleich mit B12 aus; Löschen und Schalter aus → keine Anzeige.
+- **Startbahn-O2** (schwer) Eine vom Nutzer eingetragene Annullierung wirkt vor dem Abflug nicht. „Was ist passiert? Annulliert“ setzt nur `disruptionRaw`; Anzeige, Erinnerungen, Detailseite und Rechte-Liste fragen aber `status == .cancelled`, und den setzt die App nirgends außer beim Beispiel. Folge: Der annullierte Flug zählt auf dem Sperrbildschirm herunter, die Erinnerung „Abflug in 3 Stunden“ kommt, und in „Rechte“ fehlt er bis nach der geplanten Ankunft. Bei den Erinnerungen war das schon so; neu ist die Anzeige und dass die Zeile zu den Rechten auf der Detailseite verschwindet, solange die Ersatzflug-Frage offen ist (`FlightDetailView.swift`, nur bei Betrag > 0). Der Test ist grün, weil er `status` direkt setzt. Änderung: eine gemeinsame Regel „annulliert“ aus Stand oder Nutzerangabe überall verwenden; Zeile zu den Rechten auch bei offener Frage. Abnahme: Test: `disruption = .cancellation`, Abflug in 2 h → keine Anzeige, keine Erinnerung, Flug in der Rechte-Liste.
+- **Startbahn-O3** (mittel, neu) Nach dem Abflug bleibt die Anzeige mit 0:00 und voller Bahn stehen, bis die App wieder geöffnet wird oder iOS sie nach Stunden entfernt. Nichts beendet sie zum Abflug, das Verfallsdatum (`staleDate`) wertet `Widget/FlightLiveWidget.swift` nicht aus. Änderung: bei verfallener Anzeige statt 0:00 „Planmäßig abgeflogen“ zeigen und das Ende zum Abflug vorsehen, soweit iOS es ohne Server zulässt. Abnahme: am iPhone, App nach dem Start der Anzeige nicht mehr öffnen: nach dem Abflug kein 0:00.
+
+
+---
+
+# Startbahn (Avinota): Nachprüfung
 **Lauf 2, 22.12.** · Zweig `claude/flugtracker-leitbild` @ 929b94401 · Pfade ab `Apps/Startbahn/`. Nur Quelltext gelesen und nachgerechnet, nichts auf einem iPhone gesehen.
 
 Mac-Lauf 50988052679: grün, 39 Tests, 0 Fehler, Commit 94300b9d7 (Prüf-Zweig). Unterschied zum Endstand nur `scripts/aktive_apps.txt`.
