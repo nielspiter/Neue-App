@@ -75,3 +75,11 @@ Meldung an Zugang 1 zum Eintragen.
   für Menschen ab 50.
 - Prüfung: blinde Frage „KI-Standard oder Agentur?“ an einen Claude-Unter-Agenten ohne Vorwissen und an Astra; nur „Agentur“ besteht.
 - Funktionen und Abläufe bleiben; nur Aussehen und Aufbau der Bildschirme werden umgestaltet.
+
+## Marke und Gestaltung (23.12.2026, Abstimmung Claude + Astra, SOLL 19:40/19:50)
+- Name: **TensiNote** (gemeinsame Summe 39: Astra 20 + Claude blind 19), Ersatz **Pulsario** (36), falls die Markenprüfung scheitert.
+  Belege: `docs/qualitaet/gegenlesen/frage-name-pulsbuch-1.md`, `-2.md` (cznay1), `marke/blind-claude-1.md`.
+- Markenidee: ruhig festhalten statt messen – „Tensi“ (Blutdruck in FR/ES/PT/IT) + „Note“ (Notiz).
+- Symbol: zwei Messpunkte auf einer Zeitlinie (morgens gefüllt, abends offen), Dunkelgrau auf kühlem Hellgrau (`icon_motif.py`).
+- Vor Veröffentlichung Pflicht: Markenprüfung (EUIPO/TMview/DPMA, Klasse 9 und 10; Nähe zu „Tensoval“) und App-Store-Namensprüfung (Hürde).
+- Technischer Name bleibt `Pulsbuch` (Ordner, Bundle-ID `com.nielspiter.pulsbuch`, Abo-IDs) – für Nutzer unsichtbar.

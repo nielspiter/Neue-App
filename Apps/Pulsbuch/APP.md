@@ -7,7 +7,7 @@ Bericht (PDF/CSV) mitgeben. Nur Tagebuch: misst nicht, deutet nicht, ersetzt kei
 
 | Was | Wert |
 |---|---|
-| Ordner / Anzeigename | `Apps/Pulsbuch` / „Pulsbuch“ (Arbeitsname, Marke prüfen) |
+| Ordner / Anzeigename | `Apps/Pulsbuch` / „TensiNote“ (seit 23.12., Markenprüfung vor Veröffentlichung) |
 | Bundle-ID | `com.nielspiter.pulsbuch` |
 | Proxy-ID | keine (keine KI-Auswertung) |
 | Abos | `pulsbuch.premium.yearly` 39,99 € (7 Tage gratis), `pulsbuch.premium.monthly` 6,99 €; **kein Wochenabo** |

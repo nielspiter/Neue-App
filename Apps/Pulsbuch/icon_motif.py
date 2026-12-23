@@ -1,17 +1,14 @@
-"""App-Symbol-Motiv für Pulsbuch: aufgeschlagenes Heft mit Pulslinie."""
+"""App-Symbol-Motiv für TensiNote: zwei Messpunkte (morgens gefüllt, abends offen) auf einer feinen Linie.
+Name und Symbol: Abstimmung Claude + Astra, 23.12.2026 (docs/qualitaet/gegenlesen/frage-name-pulsbuch-2.md)."""
 
 
 def draw(d, S, W):
-    plum = (91, 42, 110, 255)
-    apricot = (242, 169, 59, 255)
-    # Heft
-    d.rounded_rectangle((200, 230, 824, 800), radius=60, fill=W)
-    d.rectangle((505, 250, 519, 780), fill=(91, 42, 110, 60))
-    # Zeilen
-    for y in (380, 470, 560, 650):
-        d.rounded_rectangle((270, y, 460, y + 14), radius=7, fill=(91, 42, 110, 70))
-    # Pulslinie über die rechte Seite
-    pts = [(560, 520), (610, 520), (640, 420), (680, 640), (715, 470), (740, 520), (770, 520)]
-    d.line(pts, fill=apricot, width=30, joint="curve")
-    d.ellipse((540, 505, 572, 537), fill=apricot)
-    d.ellipse((758, 505, 790, 537), fill=apricot)
+    ink = (31, 41, 55, 255)          # Dunkelgrau #1F2937
+    bg = (238, 240, 243, 255)
+    # feine Zeitlinie durch die Mitte
+    d.rounded_rectangle((200, 500, 824, 524), radius=12, fill=ink)
+    # morgens: gefüllter Punkt auf der Linie
+    d.ellipse((290, 422, 470, 602), fill=ink)
+    # abends: offener Ring auf der Linie (Inneres freigestellt, damit die Linie dort unterbrochen ist)
+    d.ellipse((554, 422, 734, 602), fill=ink)
+    d.ellipse((592, 460, 696, 564), fill=bg)

@@ -49,7 +49,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Pulsbuch",
+        displayName: "TensiNote",
         theme: theme,
         // Keine Foto-Auswertungen: kein Zähler, eintragen ist immer gratis.
         freeScans: 0,

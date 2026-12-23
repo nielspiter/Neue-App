@@ -1,4 +1,4 @@
-/* Pulsbuch */
+/* TensiNote */
 "badge.first" = "First reading";
 "badge.first.d" = "Your log has started.";
 "badge.report" = "Report shared";
@@ -11,8 +11,8 @@
 "daypart.evening" = "Evening";
 "daypart.morning" = "Morning";
 "daypart.night" = "Night";
-"disclaimer.long" = "Pulsbuch is a log. It does not measure, diagnose or recommend treatment. Discuss your readings with your doctor.";
-"disclaimer.short" = "Pulsbuch does not measure and does not replace a doctor.";
+"disclaimer.long" = "TensiNote is a log. It does not measure, diagnose or recommend treatment. Discuss your readings with your doctor.";
+"disclaimer.short" = "TensiNote does not measure and does not replace a doctor.";
 "entry.add" = "Add reading";
 "entry.autoadvance" = "Moves on by itself after each number.";
 "entry.check" = "Please check: the upper value must be above the lower one, numbers within a possible range.";
@@ -86,25 +86,25 @@
 "plan.title" = "How your log works";
 "q.finish" = "Continue";
 "q.target.home" = "Often given for home readings";
-"q.target.sub" = "Only if your doctor gave you a value. Pulsbuch only compares against it and interprets nothing.";
+"q.target.sub" = "Only if your doctor gave you a value. TensiNote only compares against it and interprets nothing.";
 "q.target.title" = "Did your doctor give you a target range?";
 "q.target.unknown" = "I don’t know / later";
-"q.target.unknown.sub" = "Then Pulsbuch shows only your readings, without comparison.";
+"q.target.unknown.sub" = "Then TensiNote shows only your readings, without comparison.";
 "q.times.both" = "Morning and evening";
 "q.times.evening" = "Evening only";
 "q.times.morning" = "Morning only";
 "q.times.none" = "No reminder";
-"q.times.sub" = "Pulsbuch reminds you at the chosen time. You can change it at any time.";
+"q.times.sub" = "TensiNote reminds you at the chosen time. You can change it at any time.";
 "q.times.title" = "When do you measure?";
 "q.welcome.b1" = "Log readings in seconds: upper, lower, pulse";
 "q.welcome.b2" = "History and morning and evening averages";
 "q.welcome.b3" = "Report for your doctor as PDF, free";
 "q.welcome.b4" = "No account, no ads. Your readings stay on your iPhone.";
-"q.welcome.sub" = "Pulsbuch does not measure and does not replace a doctor. It keeps your readings in order.";
+"q.welcome.sub" = "TensiNote does not measure and does not replace a doctor. It keeps your readings in order.";
 "q.welcome.title" = "Your blood pressure log";
 "reminder.evening" = "Time for your evening reading.";
 "reminder.morning" = "Time for your morning reading.";
-"reminder.title" = "Pulsbuch";
+"reminder.title" = "TensiNote";
 "report.avg.all" = "Average";
 "report.chart.title" = "Upper and lower value · mmHg";
 "report.col.bp" = "Blood pressure";
@@ -113,11 +113,11 @@
 "report.col.pulse" = "Pulse";
 "report.col.time" = "Time";
 "report.csv" = "Share table (CSV)";
-"report.disclaimer" = "Self-measured, self-entered readings. Not a diagnosis. Created with Pulsbuch.";
+"report.disclaimer" = "Self-measured, self-entered readings. Not a diagnosis. Created with TensiNote.";
 "report.empty" = "no readings in this period";
-"report.file.csv" = "Pulsbuch-readings.csv";
-"report.file.pdf" = "Pulsbuch-report.pdf";
-"report.footer" = "Pulsbuch · blood pressure log";
+"report.file.csv" = "TensiNote-readings.csv";
+"report.file.pdf" = "TensiNote-report.pdf";
+"report.footer" = "TensiNote · blood pressure log";
 "report.inTarget" = "Within own target range";
 "report.legend.target" = "Your target range";
 "report.list" = "All readings";
@@ -149,7 +149,7 @@
 "target.above" = "above target";
 "target.below" = "below %@";
 "target.dia" = "Lower value below %d";
-"target.footer" = "Enter only what your doctor told you. Pulsbuch only compares against this value and interprets nothing.";
+"target.footer" = "Enter only what your doctor told you. TensiNote only compares against this value and interprets nothing.";
 "target.in" = "within target";
 "target.sys" = "Upper value below %d";
 "target.use" = "Use target range";

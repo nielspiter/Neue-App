@@ -1,4 +1,4 @@
-/* Pulsbuch */
+/* TensiNote */
 "badge.first" = "Primer valor";
 "badge.first.d" = "Su diario ha empezado.";
 "badge.report" = "Informe compartido";
@@ -11,8 +11,8 @@
 "daypart.evening" = "Por la noche";
 "daypart.morning" = "Por la mañana";
 "daypart.night" = "De madrugada";
-"disclaimer.long" = "Pulsbuch es un diario. No mide, no diagnostica y no recomienda ningún tratamiento. Comente sus valores con su médico.";
-"disclaimer.short" = "Pulsbuch no mide y no sustituye al médico.";
+"disclaimer.long" = "TensiNote es un diario. No mide, no diagnostica y no recomienda ningún tratamiento. Comente sus valores con su médico.";
+"disclaimer.short" = "TensiNote no mide y no sustituye al médico.";
 "entry.add" = "Anotar valor";
 "entry.autoadvance" = "Pasa solo al siguiente campo después de cada número.";
 "entry.check" = "Compruebe: el valor superior debe estar por encima del inferior y los números, dentro de un rango posible.";
@@ -86,25 +86,25 @@
 "plan.title" = "Así funciona su diario";
 "q.finish" = "Continuar";
 "q.target.home" = "Valor habitual para mediciones en casa";
-"q.target.sub" = "Solo si su médico le ha indicado un valor. Pulsbuch solo compara con él y no interpreta nada.";
+"q.target.sub" = "Solo si su médico le ha indicado un valor. TensiNote solo compara con él y no interpreta nada.";
 "q.target.title" = "¿Le ha indicado su médico un rango objetivo?";
 "q.target.unknown" = "No lo sé / más tarde";
-"q.target.unknown.sub" = "En ese caso, Pulsbuch muestra solo sus valores, sin comparación.";
+"q.target.unknown.sub" = "En ese caso, TensiNote muestra solo sus valores, sin comparación.";
 "q.times.both" = "Mañana y noche";
 "q.times.evening" = "Solo por la noche";
 "q.times.morning" = "Solo por la mañana";
 "q.times.none" = "Sin recordatorio";
-"q.times.sub" = "Pulsbuch se lo recuerda a la hora elegida. Puede cambiarla en cualquier momento.";
+"q.times.sub" = "TensiNote se lo recuerda a la hora elegida. Puede cambiarla en cualquier momento.";
 "q.times.title" = "¿Cuándo se mide?";
 "q.welcome.b1" = "Anote valores en segundos: superior, inferior, pulso";
 "q.welcome.b2" = "Historial y medias de la mañana y de la noche";
 "q.welcome.b3" = "Informe para el médico en PDF, gratis";
 "q.welcome.b4" = "Sin cuenta, sin publicidad. Sus mediciones se quedan en su iPhone.";
-"q.welcome.sub" = "Pulsbuch no mide y no sustituye al médico. Mantiene sus valores bien ordenados.";
+"q.welcome.sub" = "TensiNote no mide y no sustituye al médico. Mantiene sus valores bien ordenados.";
 "q.welcome.title" = "Su diario de tensión arterial";
 "reminder.evening" = "Es hora de la medición de la noche.";
 "reminder.morning" = "Es hora de la medición de la mañana.";
-"reminder.title" = "Pulsbuch";
+"reminder.title" = "TensiNote";
 "report.avg.all" = "Media";
 "report.chart.title" = "Valor superior e inferior · mmHg";
 "report.col.bp" = "Tensión arterial";
@@ -113,11 +113,11 @@
 "report.col.pulse" = "Pulso";
 "report.col.time" = "Hora";
 "report.csv" = "Compartir tabla (CSV)";
-"report.disclaimer" = "Valores medidos y anotados por el propio usuario. No es un diagnóstico. Creado con Pulsbuch.";
+"report.disclaimer" = "Valores medidos y anotados por el propio usuario. No es un diagnóstico. Creado con TensiNote.";
 "report.empty" = "no hay mediciones en este periodo";
-"report.file.csv" = "Pulsbuch-valores.csv";
-"report.file.pdf" = "Pulsbuch-informe.pdf";
-"report.footer" = "Pulsbuch · diario de tensión arterial";
+"report.file.csv" = "TensiNote-valores.csv";
+"report.file.pdf" = "TensiNote-informe.pdf";
+"report.footer" = "TensiNote · diario de tensión arterial";
 "report.inTarget" = "Dentro del propio rango objetivo";
 "report.legend.target" = "Su rango objetivo";
 "report.list" = "Todas las mediciones";
@@ -149,7 +149,7 @@
 "target.above" = "por encima del objetivo";
 "target.below" = "por debajo de %@";
 "target.dia" = "Valor inferior por debajo de %d";
-"target.footer" = "Anote aquí solo lo que le haya indicado su médico. Pulsbuch solo compara con este valor y no interpreta nada.";
+"target.footer" = "Anote aquí solo lo que le haya indicado su médico. TensiNote solo compara con este valor y no interpreta nada.";
 "target.in" = "dentro del objetivo";
 "target.sys" = "Valor superior por debajo de %d";
 "target.use" = "Usar rango objetivo";

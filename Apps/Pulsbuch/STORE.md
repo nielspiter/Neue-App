@@ -1,4 +1,4 @@
-# Pulsbuch: Store-Paket (Entwurf, Stand 14.12.2026)
+# TensiNote: Store-Paket (Entwurf, Stand 14.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
 Längen: Name und Untertitel höchstens 30, Werbetext höchstens 170, Stichwörter höchstens 100 Zeichen (nachgezählt mit
@@ -13,7 +13,7 @@ Regeln für alle Sprachen:
 
 ## Deutsch
 
-**Name (28):** Pulsbuch: Blutdruck-Tagebuch
+**Name (29):** TensiNote: Blutdruck-Tagebuch
 
 **Untertitel (30):** Werte notieren, Bericht teilen
 
@@ -22,7 +22,7 @@ Regeln für alle Sprachen:
 **Stichwörter (100):** blutdruck,puls,tagebuch,messwerte,hypertonie,arzt,bericht,pdf,gewicht,erinnerung,morgens,abends,mmhg
 
 **Beschreibung:**
-Pulsbuch ist Ihr Blutdruck-Tagebuch: schnell eingetragen, übersichtlich, und Ihre Werte bleiben auf Ihrem iPhone.
+TensiNote ist Ihr Blutdruck-Tagebuch: schnell eingetragen, übersichtlich, und Ihre Werte bleiben auf Ihrem iPhone.
 
 EINTRAGEN IN SEKUNDEN
 Oberer Wert, unterer Wert, Puls – das Feld springt nach jeder Zahl selbst weiter. Auf Wunsch Gewicht, Notiz und Stichworte wie „sitzend“, „linker Arm“ oder „Medikament genommen“.
@@ -34,7 +34,7 @@ BERICHT FÜR DEN ARZT – GRATIS
 Diagramm über 7 oder 30 Tage und ein PDF mit Zusammenfassung und allen Messungen für Ihren nächsten Termin. Dazu eine Tabelle (CSV).
 
 IHR ZIELBEREICH
-Hat Ihr Arzt Ihnen einen Zielbereich genannt, tragen Sie ihn ein. Pulsbuch vergleicht nur damit und deutet nichts.
+Hat Ihr Arzt Ihnen einen Zielbereich genannt, tragen Sie ihn ein. TensiNote vergleicht nur damit und deutet nichts.
 
 ERINNERUNGEN
 Morgens und abends zur gewählten Uhrzeit.
@@ -47,11 +47,11 @@ Diagramm über 90 Tage und den ganzen Zeitraum. Eintragen, Verlauf, Diagramm üb
 
 8 Sprachen, in der App umschaltbar: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Wichtig: Pulsbuch misst keinen Blutdruck, stellt keine Diagnose und empfiehlt keine Behandlung. Besprechen Sie Ihre Werte mit Ihrem Arzt. Bei akuten Beschwerden rufen Sie 112 an.
+Wichtig: TensiNote misst keinen Blutdruck, stellt keine Diagnose und empfiehlt keine Behandlung. Besprechen Sie Ihre Werte mit Ihrem Arzt. Bei akuten Beschwerden rufen Sie 112 an.
 
 ## English (GB/IE)
 
-**Name (28):** Pulsbuch: Blood Pressure Log
+**Name (29):** TensiNote: Blood Pressure Log
 
 **Subtitle (28):** Log readings, share a report
 
@@ -60,7 +60,7 @@ Wichtig: Pulsbuch misst keinen Blutdruck, stellt keine Diagnose und empfiehlt ke
 **Keywords (93):** blood pressure,bp,pulse,diary,log,tracker,hypertension,doctor,report,pdf,weight,reminder,mmhg
 
 **Description:**
-Pulsbuch is your blood pressure diary: quick to fill in, easy to read, and your readings stay on your iPhone.
+TensiNote is your blood pressure diary: quick to fill in, easy to read, and your readings stay on your iPhone.
 
 LOG IN SECONDS
 Upper value, lower value, pulse – the field moves on by itself after each number. Add weight, a note and tags such as “sitting”, “left arm” or “took medication” if you like.
@@ -72,7 +72,7 @@ REPORT FOR YOUR DOCTOR – FREE
 A chart over 7 or 30 days and a PDF with a summary and every reading for your next appointment, plus a spreadsheet (CSV).
 
 YOUR TARGET RANGE
-If your doctor has given you a target range, enter it. Pulsbuch only compares against it and interprets nothing.
+If your doctor has given you a target range, enter it. TensiNote only compares against it and interprets nothing.
 
 REMINDERS
 Morning and evening at the time you choose.
@@ -85,11 +85,11 @@ Charts over 90 days and your whole history. Logging, history, the 30-day chart a
 
 8 languages, switchable in the app.
 
-Important: Pulsbuch does not measure blood pressure, does not diagnose and does not recommend treatment. Discuss your readings with your doctor. For acute symptoms, call 112 or 999.
+Important: TensiNote does not measure blood pressure, does not diagnose and does not recommend treatment. Discuss your readings with your doctor. For acute symptoms, call 112 or 999.
 
 ## Français
 
-**Nom (28):** Pulsbuch : carnet de tension
+**Nom (29):** TensiNote : carnet de tension
 
 **Sous-titre (29):** Tension, pouls et rapport PDF
 
@@ -98,7 +98,7 @@ Important: Pulsbuch does not measure blood pressure, does not diagnose and does 
 **Mots-clés (96):** tension,artérielle,pouls,carnet,journal,suivi,hypertension,médecin,rapport,pdf,poids,rappel,mmhg
 
 **Description :**
-Pulsbuch est votre carnet de tension artérielle : rapide à remplir, facile à lire, et vos valeurs restent sur votre iPhone.
+TensiNote est votre carnet de tension artérielle : rapide à remplir, facile à lire, et vos valeurs restent sur votre iPhone.
 
 SAISIE EN QUELQUES SECONDES
 Valeur haute, valeur basse, pouls : le champ passe tout seul au suivant après chaque nombre. Si vous le souhaitez, ajoutez votre poids, une note et des mots-clés comme « Assis », « Bras gauche » ou « Médicament pris ».
@@ -110,7 +110,7 @@ RAPPORT POUR LE MÉDECIN – GRATUIT
 Un graphique sur 7 ou 30 jours et un PDF avec un résumé et toutes vos mesures pour votre prochain rendez-vous, ainsi qu’un tableau (CSV).
 
 VOTRE PLAGE CIBLE
-Si votre médecin vous a indiqué une plage cible, saisissez-la. Pulsbuch se contente de comparer et n’interprète rien.
+Si votre médecin vous a indiqué une plage cible, saisissez-la. TensiNote se contente de comparer et n’interprète rien.
 
 RAPPELS
 Le matin et le soir, à l’heure de votre choix.
@@ -123,11 +123,11 @@ Graphique sur 90 jours et sur toute la période. La saisie, l’historique, le g
 
 8 langues au choix dans l’app : Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Important : Pulsbuch ne mesure pas la tension, ne pose aucun diagnostic et ne recommande aucun traitement. Parlez de vos valeurs avec votre médecin. En cas de symptômes aigus, appelez le 112.
+Important : TensiNote ne mesure pas la tension, ne pose aucun diagnostic et ne recommande aucun traitement. Parlez de vos valeurs avec votre médecin. En cas de symptômes aigus, appelez le 112.
 
 ## Español
 
-**Nombre (27):** Pulsbuch: diario de tensión
+**Nombre (28):** TensiNote: diario de tensión
 
 **Subtítulo (28):** Tensión, pulso e informe PDF
 
@@ -136,7 +136,7 @@ Important : Pulsbuch ne mesure pas la tension, ne pose aucun diagnostic et ne re
 **Palabras clave (95):** tensión,presión,arterial,diario,registro,hipertensión,médico,informe,pdf,peso,recordatorio,mmhg
 
 **Descripción:**
-Pulsbuch es su diario de tensión arterial: rápido de rellenar, fácil de leer, y sus valores se quedan en su iPhone.
+TensiNote es su diario de tensión arterial: rápido de rellenar, fácil de leer, y sus valores se quedan en su iPhone.
 
 ANOTE EN SEGUNDOS
 Valor superior, valor inferior, pulso: el campo pasa solo al siguiente después de cada número. Si lo desea, añada su peso, una nota y etiquetas como «Sentado», «Brazo izquierdo» o «Medicación tomada».
@@ -148,7 +148,7 @@ INFORME PARA EL MÉDICO – GRATIS
 Un gráfico de 7 o 30 días y un PDF con un resumen y todas sus mediciones para su próxima consulta, además de una tabla (CSV).
 
 SU RANGO OBJETIVO
-Si su médico le ha indicado un rango objetivo, introdúzcalo. Pulsbuch solo compara con él y no interpreta nada.
+Si su médico le ha indicado un rango objetivo, introdúzcalo. TensiNote solo compara con él y no interpreta nada.
 
 RECORDATORIOS
 Por la mañana y por la noche, a la hora que usted elija.
@@ -161,11 +161,11 @@ Gráfico de 90 días y de todo el periodo. Anotar, el historial, el gráfico de 
 
 8 idiomas a elegir en la app: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Importante: Pulsbuch no mide la tensión, no diagnostica y no recomienda ningún tratamiento. Comente sus valores con su médico. Si tiene síntomas agudos, llame al 112.
+Importante: TensiNote no mide la tensión, no diagnostica y no recomienda ningún tratamiento. Comente sus valores con su médico. Si tiene síntomas agudos, llame al 112.
 
 ## Italiano
 
-**Nome (26):** Pulsbuch: diario pressione
+**Nome (27):** TensiNote: diario pressione
 
 **Sottotitolo (30):** Pressione, battiti e resoconto
 
@@ -174,7 +174,7 @@ Importante: Pulsbuch no mide la tensión, no diagnostica y no recomienda ningún
 **Parole chiave (97):** pressione,arteriosa,frequenza,cardiaca,diario,ipertensione,medico,misure,pdf,peso,promemoria,mmhg
 
 **Descrizione:**
-Pulsbuch è il Suo diario della pressione: si compila in un attimo, si legge facilmente e i Suoi valori restano sul Suo iPhone.
+TensiNote è il Suo diario della pressione: si compila in un attimo, si legge facilmente e i Suoi valori restano sul Suo iPhone.
 
 INSERIMENTO IN POCHI SECONDI
 Massima, minima, battiti: dopo ogni numero il campo passa da solo al successivo. Se vuole, aggiunga peso, una nota ed etichette come «Seduto», «Braccio sinistro» o «Farmaco preso».
@@ -186,7 +186,7 @@ RESOCONTO PER IL MEDICO – GRATIS
 Un grafico di 7 o 30 giorni e un PDF con riepilogo e tutte le misurazioni per la Sua prossima visita, più una tabella (CSV).
 
 IL SUO INTERVALLO OBIETTIVO
-Se il Suo medico Le ha indicato un intervallo obiettivo, lo inserisca. Pulsbuch si limita a confrontare e non interpreta nulla.
+Se il Suo medico Le ha indicato un intervallo obiettivo, lo inserisca. TensiNote si limita a confrontare e non interpreta nulla.
 
 PROMEMORIA
 Al mattino e alla sera, all’ora che preferisce.
@@ -199,11 +199,11 @@ Grafico di 90 giorni e dell’intero periodo. Inserimento, cronologia, grafico d
 
 8 lingue, selezionabili nell’app: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Importante: Pulsbuch non misura la pressione, non fa diagnosi e non consiglia terapie. Parli dei Suoi valori con il Suo medico. In caso di sintomi acuti, chiami il 112.
+Importante: TensiNote non misura la pressione, non fa diagnosi e non consiglia terapie. Parli dei Suoi valori con il Suo medico. In caso di sintomi acuti, chiami il 112.
 
 ## Português (Portugal)
 
-**Nome (26):** Pulsbuch: diário da tensão
+**Nome (27):** TensiNote: diário da tensão
 
 **Subtítulo (29):** Tensão, pulso e relatório PDF
 
@@ -212,7 +212,7 @@ Importante: Pulsbuch non misura la pressione, non fa diagnosi e non consiglia te
 **Palavras-chave (96):** tensão,arterial,pressão,pulso,diário,registo,hipertensão,médico,relatório,pdf,peso,lembrete,mmhg
 
 **Descrição:**
-O Pulsbuch é o seu diário da tensão arterial: rápido de preencher, fácil de ler, e os seus valores ficam no seu iPhone.
+O TensiNote é o seu diário da tensão arterial: rápido de preencher, fácil de ler, e os seus valores ficam no seu iPhone.
 
 REGISTO EM SEGUNDOS
 Valor superior, valor inferior, pulso: o campo avança sozinho depois de cada número. Se quiser, acrescente o peso, uma nota e etiquetas como «Posição sentada», «Braço esquerdo» ou «Medicação tomada».
@@ -224,7 +224,7 @@ RELATÓRIO PARA O MÉDICO – GRÁTIS
 Um gráfico de 7 ou 30 dias e um PDF com um resumo e todas as medições para a sua próxima consulta, além de uma tabela (CSV).
 
 O SEU INTERVALO-ALVO
-Se o seu médico lhe indicou um intervalo-alvo, introduza-o. O Pulsbuch apenas compara com ele e não interpreta nada.
+Se o seu médico lhe indicou um intervalo-alvo, introduza-o. O TensiNote apenas compara com ele e não interpreta nada.
 
 LEMBRETES
 De manhã e à noite, à hora que escolher.
@@ -237,11 +237,11 @@ Gráfico de 90 dias e de todo o período. O registo, o histórico, o gráfico de
 
 8 idiomas à escolha na app: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Importante: o Pulsbuch não mede a tensão, não faz diagnósticos e não recomenda tratamentos. Fale sobre os seus valores com o seu médico. Em caso de sintomas agudos, ligue para o 112.
+Importante: o TensiNote não mede a tensão, não faz diagnósticos e não recomenda tratamentos. Fale sobre os seus valores com o seu médico. Em caso de sintomas agudos, ligue para o 112.
 
 ## Nederlands
 
-**Naam (26):** Pulsbuch: bloeddrukdagboek
+**Naam (27):** TensiNote: bloeddrukdagboek
 
 **Ondertitel (30):** Bloeddruk, pols en PDF-rapport
 
@@ -250,7 +250,7 @@ Importante: o Pulsbuch não mede a tensão, não faz diagnósticos e não recome
 **Trefwoorden (94):** bloeddruk,pols,dagboek,logboek,hartslag,hypertensie,arts,huisarts,pdf,gewicht,herinnering,mmhg
 
 **Beschrijving:**
-Pulsbuch is uw bloeddrukdagboek: snel ingevuld, overzichtelijk, en uw waarden blijven op uw iPhone.
+TensiNote is uw bloeddrukdagboek: snel ingevuld, overzichtelijk, en uw waarden blijven op uw iPhone.
 
 INVOEREN IN SECONDEN
 Bovenwaarde, onderwaarde, pols: na elk getal springt het veld vanzelf door. Voeg desgewenst uw gewicht, een notitie en kenmerken toe, zoals ‘Zittend’, ‘Linkerarm’ of ‘Medicijn ingenomen’.
@@ -262,7 +262,7 @@ RAPPORT VOOR DE ARTS – GRATIS
 Een grafiek over 7 of 30 dagen en een PDF met een samenvatting en al uw metingen voor uw volgende afspraak, plus een tabel (CSV).
 
 UW STREEFBEREIK
-Heeft uw arts u een streefbereik gegeven, vul het dan in. Pulsbuch vergelijkt alleen daarmee en interpreteert niets.
+Heeft uw arts u een streefbereik gegeven, vul het dan in. TensiNote vergelijkt alleen daarmee en interpreteert niets.
 
 HERINNERINGEN
 ’s Ochtends en ’s avonds op het tijdstip dat u kiest.
@@ -275,11 +275,11 @@ Grafiek over 90 dagen en over de hele periode. Invoeren, verloop, de grafiek ove
 
 8 talen, in de app te kiezen: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Belangrijk: Pulsbuch meet geen bloeddruk, stelt geen diagnose en raadt geen behandeling aan. Bespreek uw waarden met uw arts. Bel bij acute klachten 112.
+Belangrijk: TensiNote meet geen bloeddruk, stelt geen diagnose en raadt geen behandeling aan. Bespreek uw waarden met uw arts. Bel bij acute klachten 112.
 
 ## Polski
 
-**Nazwa (28):** Pulsbuch: dziennik ciśnienia
+**Nazwa (29):** TensiNote: dziennik ciśnienia
 
 **Podtytuł (28):** Ciśnienie, tętno, raport PDF
 
@@ -288,7 +288,7 @@ Belangrijk: Pulsbuch meet geen bloeddruk, stelt geen diagnose en raadt geen beha
 **Słowa kluczowe (97):** ciśnienie,krwi,tętno,puls,dziennik,pomiary,nadciśnienie,lekarz,raport,pdf,waga,przypomnienie,mmhg
 
 **Opis:**
-Pulsbuch to dziennik ciśnienia krwi: szybkie wpisywanie, przejrzysty widok, a wyniki zostają na iPhonie.
+TensiNote to dziennik ciśnienia krwi: szybkie wpisywanie, przejrzysty widok, a wyniki zostają na iPhonie.
 
 WPISYWANIE W KILKA SEKUND
 Wartość górna, wartość dolna, tętno – po każdej liczbie pole samo przechodzi dalej. W razie potrzeby można dodać wagę, notatkę i znaczniki, np. „Na siedząco”, „Lewe ramię” lub „Lek przyjęty”.
@@ -300,7 +300,7 @@ RAPORT DLA LEKARZA – BEZPŁATNIE
 Wykres z 7 lub 30 dni oraz PDF z podsumowaniem i wszystkimi pomiarami na najbliższą wizytę, a do tego tabela (CSV).
 
 ZAKRES DOCELOWY
-Jeśli lekarz podał zakres docelowy, można go wpisać. Pulsbuch jedynie porównuje z nim wyniki i niczego nie interpretuje.
+Jeśli lekarz podał zakres docelowy, można go wpisać. TensiNote jedynie porównuje z nim wyniki i niczego nie interpretuje.
 
 PRZYPOMNIENIA
 Rano i wieczorem o wybranej godzinie.
@@ -313,4 +313,4 @@ Wykres z 90 dni i z całego okresu. Wpisywanie, historia, wykres z 30 dni i rapo
 
 8 języków do wyboru w aplikacji: Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski.
 
-Ważne: Pulsbuch nie mierzy ciśnienia, nie stawia diagnozy i nie zaleca leczenia. Wyniki należy omówić z lekarzem. W razie nagłych dolegliwości należy zadzwonić pod numer 112.
+Ważne: TensiNote nie mierzy ciśnienia, nie stawia diagnozy i nie zaleca leczenia. Wyniki należy omówić z lekarzem. W razie nagłych dolegliwości należy zadzwonić pod numer 112.

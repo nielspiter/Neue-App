@@ -1,4 +1,4 @@
-/* Pulsbuch */
+/* TensiNote */
 "badge.first" = "Erster Wert";
 "badge.first.d" = "Ihr Tagebuch hat begonnen.";
 "badge.report" = "Bericht geteilt";
@@ -11,8 +11,8 @@
 "daypart.evening" = "Abends";
 "daypart.morning" = "Morgens";
 "daypart.night" = "Nachts";
-"disclaimer.long" = "Pulsbuch ist ein Tagebuch. Es misst nicht, stellt keine Diagnose und empfiehlt keine Behandlung. Besprechen Sie Ihre Werte mit Ihrem Arzt.";
-"disclaimer.short" = "Pulsbuch misst nicht und ersetzt keinen Arzt.";
+"disclaimer.long" = "TensiNote ist ein Tagebuch. Es misst nicht, stellt keine Diagnose und empfiehlt keine Behandlung. Besprechen Sie Ihre Werte mit Ihrem Arzt.";
+"disclaimer.short" = "TensiNote misst nicht und ersetzt keinen Arzt.";
 "entry.add" = "Wert eintragen";
 "entry.autoadvance" = "Springt nach jeder Zahl selbst weiter.";
 "entry.check" = "Bitte prüfen: Der obere Wert muss über dem unteren liegen, Zahlen im möglichen Bereich.";
@@ -86,25 +86,25 @@
 "plan.title" = "So führen Sie Ihr Tagebuch";
 "q.finish" = "Weiter";
 "q.target.home" = "Häufig genannter Wert für Messungen zu Hause";
-"q.target.sub" = "Nur wenn Ihr Arzt einen Wert genannt hat. Pulsbuch vergleicht nur damit und deutet nichts.";
+"q.target.sub" = "Nur wenn Ihr Arzt einen Wert genannt hat. TensiNote vergleicht nur damit und deutet nichts.";
 "q.target.title" = "Hat Ihr Arzt einen Zielbereich genannt?";
 "q.target.unknown" = "Weiß ich nicht / später";
-"q.target.unknown.sub" = "Dann zeigt Pulsbuch nur Ihre Werte, ohne Einordnung.";
+"q.target.unknown.sub" = "Dann zeigt TensiNote nur Ihre Werte, ohne Einordnung.";
 "q.times.both" = "Morgens und abends";
 "q.times.evening" = "Nur abends";
 "q.times.morning" = "Nur morgens";
 "q.times.none" = "Keine Erinnerung";
-"q.times.sub" = "Pulsbuch erinnert Sie zur gewählten Zeit. Ändern können Sie das jederzeit.";
+"q.times.sub" = "TensiNote erinnert Sie zur gewählten Zeit. Ändern können Sie das jederzeit.";
 "q.times.title" = "Wann messen Sie?";
 "q.welcome.b1" = "Werte in Sekunden eintragen: oben, unten, Puls";
 "q.welcome.b2" = "Verlauf und Mittelwerte morgens und abends";
 "q.welcome.b3" = "Bericht für den Arzt als PDF, gratis";
 "q.welcome.b4" = "Kein Konto, keine Werbung. Ihre Messungen bleiben auf Ihrem iPhone.";
-"q.welcome.sub" = "Pulsbuch misst nicht und ersetzt keinen Arzt. Es hält Ihre Werte ordentlich fest.";
+"q.welcome.sub" = "TensiNote misst nicht und ersetzt keinen Arzt. Es hält Ihre Werte ordentlich fest.";
 "q.welcome.title" = "Ihr Tagebuch für den Blutdruck";
 "reminder.evening" = "Zeit für die Abendmessung.";
 "reminder.morning" = "Zeit für die Morgenmessung.";
-"reminder.title" = "Pulsbuch";
+"reminder.title" = "TensiNote";
 "report.avg.all" = "Mittel";
 "report.chart.title" = "Oberer und unterer Wert · mmHg";
 "report.col.bp" = "Blutdruck";
@@ -113,11 +113,11 @@
 "report.col.pulse" = "Puls";
 "report.col.time" = "Uhrzeit";
 "report.csv" = "Tabelle (CSV) teilen";
-"report.disclaimer" = "Selbst gemessene und selbst eingetragene Werte. Keine Diagnose. Erstellt mit Pulsbuch.";
+"report.disclaimer" = "Selbst gemessene und selbst eingetragene Werte. Keine Diagnose. Erstellt mit TensiNote.";
 "report.empty" = "keine Messungen im Zeitraum";
-"report.file.csv" = "Pulsbuch-Werte.csv";
-"report.file.pdf" = "Pulsbuch-Bericht.pdf";
-"report.footer" = "Pulsbuch · Blutdruck-Tagebuch";
+"report.file.csv" = "TensiNote-Werte.csv";
+"report.file.pdf" = "TensiNote-Bericht.pdf";
+"report.footer" = "TensiNote · Blutdruck-Tagebuch";
 "report.inTarget" = "Im eigenen Zielbereich";
 "report.legend.target" = "Ihr Zielbereich";
 "report.list" = "Alle Messungen";
@@ -149,7 +149,7 @@
 "target.above" = "über Ziel";
 "target.below" = "unter %@";
 "target.dia" = "Unterer Wert unter %d";
-"target.footer" = "Tragen Sie hier nur ein, was Ihr Arzt Ihnen genannt hat. Pulsbuch vergleicht nur mit diesem Wert und deutet nichts.";
+"target.footer" = "Tragen Sie hier nur ein, was Ihr Arzt Ihnen genannt hat. TensiNote vergleicht nur mit diesem Wert und deutet nichts.";
 "target.in" = "im Zielbereich";
 "target.sys" = "Oberer Wert unter %d";
 "target.use" = "Zielbereich verwenden";

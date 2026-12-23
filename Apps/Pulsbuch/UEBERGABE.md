@@ -116,15 +116,17 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 
 - 16.12. ~14:15 Wien (Konto 1): Bildschirmfotos aus der App in `docs/screenshots/Pulsbuch-*.jpg` (Lauf 49784194206). Daraus behoben:
   Ziellinien-Beschriftung lag über den Balken → jetzt unter dem Diagramm; Begrüßungstitel DE/NL ohne Silbentrennung. CI 49788247939 **grün**.
+- 23.12. (Konto 1): Antworten des Inhabers vom 20.12. (über Chat „Leitstand“) eingetragen: Platz 1 überall, Preis ok, kein Foto-Ablesen,
+  eigener Zielbereich ab Werk, Astra-Guthaben aufgeladen, App-Eintrag „Später“ (nicht erneut fragen). Astra läuft wieder.
+  **Name + Symbol abgestimmt:** TensiNote (Summe 39) vor Pulsario (36); Anzeigename, Texte in 8 Sprachen, STORE.md und Symbol
+  umgestellt (zwei Messpunkte auf Zeitlinie, Dunkelgrau). Interne Namen bleiben Pulsbuch. Markenprüfung = Hürde vor Veröffentlichung.
 
-## Nächster Schritt (Stand 16.12. 14:15 Wien)
+## Nächster Schritt (Stand 23.12.)
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, Antworten in `koordination/projektseite/antworten/`
    abholen, dann UEBERGABE.md, VERLAUF.md und `koordination/projektseite/projekte/blutdruck.json` (cznay1) nachziehen und pushen.
-1. **TestFlight**, sobald der App-Eintrag in App Store Connect besteht (Frage `blutdruck-appstore-eintrag`; prüfen mit Lauf
+1. **TestFlight** (Inhaber: „Später“, nicht erneut fragen), sobald der App-Eintrag in App Store Connect besteht (Frage `blutdruck-appstore-eintrag`; prüfen mit Lauf
    „Apple einrichten“ auf diesem Zweig, Zeile „fehlt Pulsbuch“ muss verschwinden). Dann `testflight.yml` mit `app=Pulsbuch`.
-2. **Name + Symbol** (SOLL 19:40/19:50), sobald Astra wieder Guthaben hat: `frage-name-pulsbuch-1` steht in `anfrage.txt`.
-   Danach Claude-Blindbewertung (`marke/blind-claude-1.md`, Platz 1 Pulsario) und Astra zusammenführen, Name in
-   `CFBundleDisplayName`, Texten (8 Sprachen), STORE.md und Symbol (`icon_motif.py`/AppIcon, noch Pflaume) umstellen.
+2. Name + Symbol: erledigt (TensiNote). Offen: Markenprüfung (Hürde) und neue Bildschirmfotos mit neuem Namen.
 3. Store-Bildschirmfotos je Sprache (screenshots.yml kann nur die Gerätesprache; prüfen, ob `-AppleLanguages` in `screenshots.txt`
    reicht), Datenschutzangaben in App Store Connect (Datenblatt: nichts wird erhoben).
 4. Runde 2 der Funktionen: Apple Health (HealthKit an der App-ID), mehrere Personen (Abo), Zeitraum-Vergleich.

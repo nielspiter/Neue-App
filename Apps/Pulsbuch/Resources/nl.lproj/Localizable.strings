@@ -1,4 +1,4 @@
-/* Pulsbuch */
+/* TensiNote */
 "badge.first" = "Eerste waarde";
 "badge.first.d" = "Uw dagboek is begonnen.";
 "badge.report" = "Rapport gedeeld";
@@ -11,8 +11,8 @@
 "daypart.evening" = "'s Avonds";
 "daypart.morning" = "'s Ochtends";
 "daypart.night" = "'s Nachts";
-"disclaimer.long" = "Pulsbuch is een dagboek. Het meet niet, stelt geen diagnose en raadt geen behandeling aan. Bespreek uw waarden met uw arts.";
-"disclaimer.short" = "Pulsbuch meet niet en vervangt geen arts.";
+"disclaimer.long" = "TensiNote is een dagboek. Het meet niet, stelt geen diagnose en raadt geen behandeling aan. Bespreek uw waarden met uw arts.";
+"disclaimer.short" = "TensiNote meet niet en vervangt geen arts.";
 "entry.add" = "Waarde invoeren";
 "entry.autoadvance" = "Gaat na elk getal vanzelf verder.";
 "entry.check" = "Controleer: de bovenwaarde moet hoger zijn dan de onderwaarde en de getallen moeten binnen het mogelijke bereik liggen.";
@@ -86,25 +86,25 @@
 "plan.title" = "Zo houdt u uw dagboek bij";
 "q.finish" = "Verder";
 "q.target.home" = "Vaak genoemde waarde voor metingen thuis";
-"q.target.sub" = "Alleen als uw arts een waarde heeft genoemd. Pulsbuch vergelijkt alleen daarmee en interpreteert niets.";
+"q.target.sub" = "Alleen als uw arts een waarde heeft genoemd. TensiNote vergelijkt alleen daarmee en interpreteert niets.";
 "q.target.title" = "Heeft uw arts een streefbereik genoemd?";
 "q.target.unknown" = "Weet ik niet / later";
-"q.target.unknown.sub" = "Dan toont Pulsbuch alleen uw waarden, zonder beoordeling.";
+"q.target.unknown.sub" = "Dan toont TensiNote alleen uw waarden, zonder beoordeling.";
 "q.times.both" = "'s Ochtends en 's avonds";
 "q.times.evening" = "Alleen 's avonds";
 "q.times.morning" = "Alleen 's ochtends";
 "q.times.none" = "Geen herinnering";
-"q.times.sub" = "Pulsbuch herinnert u op het gekozen tijdstip. U kunt dit altijd wijzigen.";
+"q.times.sub" = "TensiNote herinnert u op het gekozen tijdstip. U kunt dit altijd wijzigen.";
 "q.times.title" = "Wanneer meet u?";
 "q.welcome.b1" = "Waarden in seconden invoeren: boven, onder, pols";
 "q.welcome.b2" = "Verloop en gemiddelden 's ochtends en 's avonds";
 "q.welcome.b3" = "Rapport voor de arts als PDF, gratis";
 "q.welcome.b4" = "Geen account, geen reclame. Uw metingen blijven op uw iPhone.";
-"q.welcome.sub" = "Pulsbuch meet niet en vervangt geen arts. Het legt uw waarden overzichtelijk vast.";
+"q.welcome.sub" = "TensiNote meet niet en vervangt geen arts. Het legt uw waarden overzichtelijk vast.";
 "q.welcome.title" = "Uw dagboek voor de bloeddruk";
 "reminder.evening" = "Tijd voor de avondmeting.";
 "reminder.morning" = "Tijd voor de ochtendmeting.";
-"reminder.title" = "Pulsbuch";
+"reminder.title" = "TensiNote";
 "report.avg.all" = "Gemiddelde";
 "report.chart.title" = "Boven- en onderwaarde · mmHg";
 "report.col.bp" = "Bloeddruk";
@@ -113,11 +113,11 @@
 "report.col.pulse" = "Pols";
 "report.col.time" = "Tijd";
 "report.csv" = "Tabel (CSV) delen";
-"report.disclaimer" = "Zelf gemeten en zelf ingevoerde waarden. Geen diagnose. Gemaakt met Pulsbuch.";
+"report.disclaimer" = "Zelf gemeten en zelf ingevoerde waarden. Geen diagnose. Gemaakt met TensiNote.";
 "report.empty" = "geen metingen in deze periode";
-"report.file.csv" = "Pulsbuch-waarden.csv";
-"report.file.pdf" = "Pulsbuch-rapport.pdf";
-"report.footer" = "Pulsbuch · Bloeddrukdagboek";
+"report.file.csv" = "TensiNote-waarden.csv";
+"report.file.pdf" = "TensiNote-rapport.pdf";
+"report.footer" = "TensiNote · Bloeddrukdagboek";
 "report.inTarget" = "Binnen eigen streefbereik";
 "report.legend.target" = "Uw streefbereik";
 "report.list" = "Alle metingen";
@@ -149,7 +149,7 @@
 "target.above" = "boven streefwaarde";
 "target.below" = "onder %@";
 "target.dia" = "Onderwaarde onder %d";
-"target.footer" = "Vul hier alleen in wat uw arts u heeft genoemd. Pulsbuch vergelijkt alleen met deze waarde en interpreteert niets.";
+"target.footer" = "Vul hier alleen in wat uw arts u heeft genoemd. TensiNote vergelijkt alleen met deze waarde en interpreteert niets.";
 "target.in" = "binnen streefbereik";
 "target.sys" = "Bovenwaarde onder %d";
 "target.use" = "Streefbereik gebruiken";

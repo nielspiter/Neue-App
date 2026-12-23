@@ -1,4 +1,4 @@
-/* Pulsbuch */
+/* TensiNote */
 "badge.first" = "Pierwszy wynik";
 "badge.first.d" = "Dziennik został rozpoczęty.";
 "badge.report" = "Raport udostępniony";
@@ -11,8 +11,8 @@
 "daypart.evening" = "Wieczorem";
 "daypart.morning" = "Rano";
 "daypart.night" = "W nocy";
-"disclaimer.long" = "Pulsbuch to dziennik. Nie wykonuje pomiarów, nie stawia diagnozy i nie zaleca leczenia. Wyniki należy omówić z lekarzem.";
-"disclaimer.short" = "Pulsbuch nie mierzy ciśnienia i nie zastępuje lekarza.";
+"disclaimer.long" = "TensiNote to dziennik. Nie wykonuje pomiarów, nie stawia diagnozy i nie zaleca leczenia. Wyniki należy omówić z lekarzem.";
+"disclaimer.short" = "TensiNote nie mierzy ciśnienia i nie zastępuje lekarza.";
 "entry.add" = "Dodaj wynik";
 "entry.autoadvance" = "Po każdej liczbie samo przechodzi dalej.";
 "entry.check" = "Proszę sprawdzić: wartość górna musi być wyższa od dolnej, a liczby muszą mieścić się w możliwym zakresie.";
@@ -86,25 +86,25 @@
 "plan.title" = "Jak prowadzić dziennik";
 "q.finish" = "Dalej";
 "q.target.home" = "Często podawana wartość dla pomiarów w domu";
-"q.target.sub" = "Tylko jeśli lekarz podał wartość. Pulsbuch jedynie porównuje z nią i niczego nie interpretuje.";
+"q.target.sub" = "Tylko jeśli lekarz podał wartość. TensiNote jedynie porównuje z nią i niczego nie interpretuje.";
 "q.target.title" = "Czy lekarz podał zakres docelowy?";
 "q.target.unknown" = "Nie wiem / później";
-"q.target.unknown.sub" = "Wtedy Pulsbuch pokazuje tylko wyniki, bez oceny.";
+"q.target.unknown.sub" = "Wtedy TensiNote pokazuje tylko wyniki, bez oceny.";
 "q.times.both" = "Rano i wieczorem";
 "q.times.evening" = "Tylko wieczorem";
 "q.times.morning" = "Tylko rano";
 "q.times.none" = "Bez przypomnienia";
-"q.times.sub" = "Pulsbuch przypomni o wybranej porze. Można to zmienić w każdej chwili.";
+"q.times.sub" = "TensiNote przypomni o wybranej porze. Można to zmienić w każdej chwili.";
 "q.times.title" = "O jakiej porze mierzyć ciśnienie?";
 "q.welcome.b1" = "Wpisywanie wyników w kilka sekund: górne, dolne, tętno";
 "q.welcome.b2" = "Historia i średnie rano i wieczorem";
 "q.welcome.b3" = "Raport dla lekarza w PDF, bezpłatnie";
 "q.welcome.b4" = "Bez konta, bez reklam. Pomiary pozostają na iPhonie.";
-"q.welcome.sub" = "Pulsbuch nie mierzy ciśnienia i nie zastępuje lekarza. Porządnie zapisuje wyniki.";
+"q.welcome.sub" = "TensiNote nie mierzy ciśnienia i nie zastępuje lekarza. Porządnie zapisuje wyniki.";
 "q.welcome.title" = "Dziennik ciśnienia krwi";
 "reminder.evening" = "Czas na pomiar wieczorny.";
 "reminder.morning" = "Czas na pomiar poranny.";
-"reminder.title" = "Pulsbuch";
+"reminder.title" = "TensiNote";
 "report.avg.all" = "Średnia";
 "report.chart.title" = "Wartość górna i dolna · mmHg";
 "report.col.bp" = "Ciśnienie krwi";
@@ -113,11 +113,11 @@
 "report.col.pulse" = "Tętno";
 "report.col.time" = "Godzina";
 "report.csv" = "Udostępnij tabelę (CSV)";
-"report.disclaimer" = "Wartości zmierzone i wpisane samodzielnie. To nie jest diagnoza. Utworzono w Pulsbuch.";
+"report.disclaimer" = "Wartości zmierzone i wpisane samodzielnie. To nie jest diagnoza. Utworzono w TensiNote.";
 "report.empty" = "brak pomiarów w tym okresie";
-"report.file.csv" = "Pulsbuch-pomiary.csv";
-"report.file.pdf" = "Pulsbuch-raport.pdf";
-"report.footer" = "Pulsbuch · Dziennik ciśnienia krwi";
+"report.file.csv" = "TensiNote-pomiary.csv";
+"report.file.pdf" = "TensiNote-raport.pdf";
+"report.footer" = "TensiNote · Dziennik ciśnienia krwi";
 "report.inTarget" = "W zakresie docelowym";
 "report.legend.target" = "Zakres docelowy";
 "report.list" = "Wszystkie pomiary";
@@ -149,7 +149,7 @@
 "target.above" = "powyżej celu";
 "target.below" = "poniżej %@";
 "target.dia" = "Wartość dolna poniżej %d";
-"target.footer" = "Proszę wpisać tu tylko to, co podał lekarz. Pulsbuch porównuje wyłącznie z tą wartością i niczego nie interpretuje.";
+"target.footer" = "Proszę wpisać tu tylko to, co podał lekarz. TensiNote porównuje wyłącznie z tą wartością i niczego nie interpretuje.";
 "target.in" = "w zakresie docelowym";
 "target.sys" = "Wartość górna poniżej %d";
 "target.use" = "Użyj zakresu docelowego";

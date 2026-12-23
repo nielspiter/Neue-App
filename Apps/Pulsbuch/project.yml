@@ -29,7 +29,7 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Pulsbuch
+        CFBundleDisplayName: TensiNote
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
@@ -37,7 +37,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: "Pulsbuch nutzt die Kamera nicht. Alle Werte tragen Sie selbst ein."
+        NSCameraUsageDescription: "TensiNote nutzt die Kamera nicht. Alle Werte tragen Sie selbst ein."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.pulsbuch
