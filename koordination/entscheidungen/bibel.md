@@ -17,3 +17,4 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
 - 2026-12-14 · Preise Plus 24,99 €/Jahr, 3,99 €/Monat, 7 Tage Test; gratis: Bibel, Suche, Tagesvers, Markieren, Lesezeichen, 1 Plan, 5 Notizen, 1 Gebet · Apps/BibelGlaube/APP.md (Konto 2)
 
 - 14.12.2026 17:00 Inhaber: Entwürfe – überall Platz 1 (Empfehlung) und empfohlenen Grundstil fertig bauen; Änderungen später (SOLL.md Nachtrag 17:00).
+- 2026-12-23 · Niels (Antworten 20.12., weitergegeben vom Leitstand): Preis „Ja, passt“ (24,99 €/Jahr, 3,99 €/Monat, 7 Tage Test, Bibeltext immer gratis) · Entwürfe „Platz 1 überall ist gut“ (entspricht dem Eingebauten) · App-Eintrag bei Apple „Später“ – nicht erneut fragen; TestFlight bleibt bis dahin offen, kein Einreichen

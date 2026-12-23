@@ -21,7 +21,7 @@
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
  "naechstes": "TestFlight hochladen, sobald der App-Eintrag steht; neue Bildschirmfotos.",
- "niels_muss": "App-Eintrag bei Apple anlegen (3 Min., Anleitung in „Für Niels am Ende“) – dann geht die Testversion sofort hoch.",
+ "niels_muss": "Nichts sofort. App-Eintrag bei Apple später (steht in „Für Niels am Ende“).",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -762,6 +762,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-23",
+   "text": "Antworten vom 20.12. eingetragen: Preis bestätigt, überall Platz 1 bestätigt, App-Eintrag bei Apple „Später“."
+  },
+  {
    "datum": "2026-12-17",
    "text": "TestFlight-Bau fertig; Hochladen braucht den App-Eintrag bei Apple. Begründung und Vorstellung geschrieben."
   },
@@ -852,7 +856,7 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-17 20:00",
+ "aktualisiert": "2026-12-23T14:50:00Z",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)",
  "besitzer": "Konto 1"
 }
