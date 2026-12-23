@@ -272,3 +272,77 @@ Ja zum App-Symbol; Name, Anschrift, E-Mail auf den Webseiten (noch Platzhalter);
 - Stört: Der Text verlangt, den „Stand“ zu setzen, sagt aber nicht wo. Einziger Leerzustand der drei Bereiche ohne Knopf (2h und 5c haben einen).
 - Lösung: Text „Liegt ein Paket bereit? Wähle es aus und trage den Code ein.“ Darunter im Abstand von 28 pt Hauptknopf „Paket auswählen“ (57 pt, #10151F), öffnet die offenen Sendungen und danach „Angaben ändern“. Ohne offene Sendung heißt er „Sendung hinzufügen“.
 - Abnahme: 3e zeigt Titel, höchstens zwei Zeilen Text und einen Knopf an derselben Stelle wie 5c.
+
+
+# Paketlotse (Pakuno): Funktionsprüfung Runde 7
+23.12. · `243612e04` gegen `ad16980ed` · Pfade ab `Apps/Paketlotse/`, V = `Sources/Views/`. Nur Quelltext, Tests, Protokoll und Fotos gelesen, nichts bedient.
+
+**Urteil: BESTANDEN.** Nichts Schweres, nichts Mittleres offen. R1 bis R4 behoben, fünf kleine Punkte (S1 bis S5).
+
+## Alte Punkte
+| ID | Stand | Beleg |
+|---|---|---|
+| R1 | behoben | `ganzesDatum` (`Sources/L10n.swift:72`) in V`Bezahlseite.swift:105`; Rücksendefrist mit `fullDay` (`Sources/PaketlotseApp.swift:298`). In den deutschen Texten folgt nur in diesen zwei Mitteilungen ein Satzpunkt auf ein Datum; bei der Abholfrist steht es in Klammern |
+| R2 | behoben wie empfohlen | Kommentar `Sources/Models.swift:296-297` stimmt jetzt. Verhalten unverändert (Neuseeland, Samoa, Tonga im Winter ein Tag zu spät), bewusst so |
+| R3 | behoben | `min(r.maxX, …)` in `BandStueck`, Striche jenseits des Rands entfallen (V`Paket.swift`); Test mit Zwischenschritten. Bewegung selbst nicht gesehen |
+| R4 | behoben | `STORE.md:56,329` „Retouren“ |
+
+## Offene Punkte
+| ID | Schwere | Befund und Beleg | Lösung |
+|---|---|---|---|
+| S1 | klein | **Falsches Paket gewählt lässt sich nicht über den Stand zurücknehmen.** Mit Code gilt eine Sendung immer als Abholung (`Sources/Models.swift:131`: Stand oder Code). Wer danach den Stand auf „Unterwegs“ setzt, sieht sie weiter unter „Abholen“, bis er auch den Code löscht. Alte Regel, durch „Paket auswählen“ leichter zu erreichen; ein „Rückgängig“ gibt es dort nicht | In `setze` (V`ShipmentDetailView.swift`): Wechsel von „Liegt zur Abholung“ auf „Unterwegs“ oder „In Zustellung“ leert Code und Frist. Test dazu. Nicht in `eintragen`, sonst verlöre auch das Wiederherstellen den Code |
+| S2 | klein | **„Ich“ nach Ablauf von Plus:** „7 von 5“, darunter „Ein Platz wird frei, sobald eine Sendung zugestellt ist“ (V`ProfileView.swift:58-71`). Dann müssen es drei sein. Der Satz steht außerdem direkt unter den Retouren, für die er nicht gilt. Die Grenze selbst ist richtig: alles bleibt nutzbar, nur Neues ist gesperrt | Satz nur bei höchstens 5 zeigen, sonst „Neue Sendungen gehen wieder, sobald weniger als 5 aktiv sind.“ Den Satz direkt unter die Sendungszeile setzen |
+| S3 | klein | **Ladentext und Hilfe versprechen den Test für beide Abos:** „Jahr oder Monat, 7 Tage gratis testen“ (`STORE.md:56,92,126,162,198,234,270,306`, `docs/paketlotse/support.html:12`). Vorgesehen ist er nur fürs Jahr (`APP.md:12`). Die Bezahlseite selbst ist richtig, sie liest das Angebot von Apple | „Jahr (7 Tage gratis testen) oder Monat“ in 8 Sprachen und in der Hilfe, vor dem Einreichen |
+| S4 | klein | **Leere Abholseite ohne offene Sendung:** „Wähle es aus …“, der Knopf heißt aber „Sendung hinzufügen“, es gibt nichts zu wählen (V`PickupView.swift:73-74`, Bild 3k) | Eigener Satz: „Liegt ein Paket bereit? Füge es hinzu und trage den Code ein.“ |
+| S5 | klein | **Einfügen ohne Nummer:** Steht im kopierten Text keine, landet der ganze Text im Feld, mit Erfolgsgefühl; nach Dienstwahl ließe er sich speichern (`Sources/Carriers.swift:188`, V`AddShipmentView.swift:247-261`). War schon vorher so, das X löscht ihn | Ohne Treffer und länger als 35 Zeichen: Feld leer lassen und sagen „Keine Sendungsnummer gefunden“ |
+
+## Unterschied durchgesehen, in Ordnung
+- **Einfügen:** Ohne Antippen fragt die App nur `hasStrings`, liest nie. Neu geprüft beim Zurückkehren und bei Änderung der Zwischenablage (V`AddShipmentView.swift:22,78,79`). Knopf 44 hoch, bei größter Schrift unter dem Feld.
+- **Paket wählen:** nur offene, noch nicht abholbereite Sendungen, nichts doppelt, kein Archiviertes. Bis „Speichern“ ändert sich nichts, das X bricht ab. Nachbar braucht keinen Code. Nach Abbruch beim Anlegen bleibt kein Merker hängen.
+- **Bilderreihe:** 0 bis 3 gezeichnet, danach „+n“, passt ab 320 Breite. Zahl folgt „angekommen“ und „Rückgängig“. Auf dem SE und bei sehr großer Schrift ohne Bilder, die Zahl steht im Titel.
+- **Bezahlseite:** Abbuchungsbetrag ist der größte Preis; Testdauer, erste Abbuchung, Preis, Zeitraum, Verlängerung und Kündigung am Knopf, auch beim Monatsabo; ohne Test „Jetzt starten“ und kein Abbuchungstag. Wiederherstellen, Bedingungen, Datenschutz da. Kein Verstoß gegen Apples Abo-Regeln gefunden.
+- **„Nur das Foto“:** Steht nirgends. Pakuno schickt kein Foto: Aus `Apps/Paketlotse/Sources` wird weder `AnalysisClient` noch `ScanFlowView` benutzt, also gehen auch Sprache, Land und Kennung nicht hinaus. „Weder gespeichert noch übertragen“ (`sheet.local.2`, Kamera-Text, `privacy.html:9`) stimmt; auf Antippen geht nur die Nummer an den Dienst.
+- **Bedienhilfen und Sprachen:** Kopf als ein Satz vorgelesen, „+2“ verborgen; „Bewegung reduzieren“ in Bilderreihe und Band beachtet; Tippflächen mindestens 44. 240 Texte in allen 8 Sprachen, Platzhalter gleich.
+
+## Tests und Lauf
+- 69 alte Namen alle noch da, 11 neue, zusammen 80; keiner verschwunden. `testTrialReminderMatchesTheSentence` erwartet nun das ausgeschriebene Datum: berechtigt, nicht schwächer. Die neuen prüfen echte Regeln, auch Abbruch, Speichern ohne Code und 8 Sprachen. Kein Test tippt durch die Blätter, prüft den Nachbarn im neuen Weg oder „7 von 5“.
+- **Lauf 51381189771 selbst gelesen:** grün, Prüfstand `f602c5636`, 80 Tests, 0 Fehler. App-Ordner und `Packages` sind mit `243612e04` identisch (gleiche Git-Kennung `95168f285` und `c7631cc2e`). 37 Testnamen fehlen im gekürzten Protokoll, die Summe 80 passt.
+- **`testTrialReminderLeavesTimeToCancel` lief wirklich** und bestand (17:38:46), Kern 106 Tests, 0 Fehler. Der Schritt darf dort rot sein, ohne den Lauf rot zu machen: Beleg ist das Protokoll, nicht das Grün.
+
+## Nur am iPhone prüfbar
+Keine iOS-Rückfrage beim Öffnen und Einfügen; Zeiger im Codefeld, auch wenn bei der allerersten Sendung zugleich die Mitteilungs-Frage erscheint; Kauf, Test und Ablauf; Mitteilungen; Bandabriss; VoiceOver; „Número de seguimiento“ neben dem Einfüge-Knopf auf schmalen iPhones mit großer Schrift (könnte abgeschnitten sein, kein Foto).
+## Braucht den Inhaber
+In App Store Connect 7 Tage Test nur beim Jahresabo (die allgemeine `docs/EINRICHTUNG.md:68` nennt 3 Tage). Wie zuvor: Ja zum App-Symbol, Name und Anschrift auf den Webseiten, P3 echte Etiketten, P5 automatische Abfrage.
+
+## Design Runde 7
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+**Begründung:** Weißer Grund, keine Karten, ein schwarzer Hauptknopf, gezeichnete Pakete mit Klebeband: sofort erkennbar, kein KI-Standard, keiner anderen App des Hauses ähnlich. Klarheit 8 wegen der Einzelansicht (4b, 4c). Handwerk 8 wegen der Bezahlseite in größter Schrift (11) und der doppelten Pakete (2g).
+
+**Muss bleiben:** Abholcode als größtes Element (3, 2b, 13-klein-abholen) · Klebeband als Fristleiste mit Abrisskante, ein Stück je Tag (3, 3d, 3i, 3j) · Pakete in verschiedenen Formen, offener Karton für Retouren, gestrichelter Umriss für leer (5b, 2h) · Koralle nur am Klebeband und bei knapper Frist, Rot nur bei Problemen (2d) · Menüleiste nur aus Wörtern plus rundem Knopf · Linien statt Karten · ehrliche Bezahlseite (7) · dunkle Fassung (12-start-fuenf, 12-abholen).
+
+## Aufgaben nach Wirkung (Maße in pt)
+
+**Paketlotse-D1 (Markenzeichen): Klebeband ist überall die Abholfrist** (2b-start-abholung, 13-klein-start-abholung, 4b-sendung-abholbereit)
+- Stört: Das stärkste eigene Zeichen fehlt genau dort, wo dasselbe Paket mit derselben Frist groß gezeigt wird. In 2b und 4b steht die Frist nur grau in 15 pt.
+- Lösung: Dasselbe Bauteil wie in 3-abholen übernehmen (Höhe 20, #FF6B4A, Abrisskante links, volle Breite, Tage darunter). In 2b 16 unter dem Code, danach 32 bis zur Liste; in 4b zwischen Code und „Abgeholt“. Graue Zeile dort auf „Packstation 127“ kürzen, „Abholen bis Dienstag, 29. Dez.“ in 17 halbfett über das Band. Nur beim groß gezeigten Paket, nie in Listenzeilen. In größter Schrift weiterhin nur Text.
+- Abnahme: 2b, 4b und 3 zeigen für die Winterjacke dasselbe Band mit 23 bis 29; je Bildschirm höchstens ein Band; auf 13-klein-start-abholung bleiben mindestens zwei Listenzeilen ganz sichtbar.
+
+**Paketlotse-D2: Einzelansicht, ein Schritt statt vier Zeilen** (4b-sendung-abholbereit, 4c-sendung-nochmal)
+- Stört: Unter dem Knopf stapeln sich mittig „Bei DHL ansehen“, „An DHL geht nur die Nummer.“ und „Angaben ändern“ bzw. „Ist angekommen“, in wechselndem Grau und Schwarz. In 4c steht „In Zustellung“ direkt über dem Knopf „Heute wieder in Zustellung“: Das liest sich wie doppelt. Der Code in 4b ist mit rund 28 nur halb so groß wie in 3.
+- Lösung: Unter dem Hauptknopf höchstens eine zweite Aktion (17, #10151F): 4b keine, 4c „Ist angekommen“. „Bei DHL ansehen“ wird eine Zeile der Liste direkt unter „Nummer“, Pfeil rechts, darunter 13 grau „An DHL geht nur die Nummer.“. „Angaben ändern“ in 4b ins Menü „…“. In 4c Stand-Zeile „In Zustellung seit gestern“. Code in 4b so groß wie in 3. 4-sendung bleibt, wie es ist.
+- Abnahme: Zwischen Hauptknopf und nächster Linie steht in 4b nichts, in 4c genau eine Zeile; Code in 4b und 3 gleich breit; 4c nennt „seit gestern“.
+
+**Paketlotse-D3: Bezahlseite in größter Schrift** (11-bezahlseite-groesste-schrift)
+- Stört: Der feste Fuß nimmt rund ein Drittel der Höhe ein und schneidet „pro Monat“ beim Monatspreis ab. Die Auswahlkreise schweben neben der dritten bzw. zwischen zwei Zeilen statt neben dem Namen.
+- Lösung: Ab den Bedienungshilfen-Größen nur den Knopf fest unten lassen, der Abbuchungstext rückt in den Lauftext direkt unter die beiden Preise. Kreis 24, an der ersten Zeile („Jährlich“, „Monatlich“) ausgerichtet. Preis und Zeitraum in eine Zeile: „9,99 € pro Jahr“, „1,99 € pro Monat“.
+- Abnahme: Beide Preise samt Zeitraum ohne Scrollen ganz lesbar, Kreis auf Höhe des Namens, Abbuchungstext vollständig direkt unter den Preisen.
+
+**Paketlotse-D4: Aufgeklappte Pakete nicht doppelt zeichnen** (2g-start-heute-offen)
+- Stört: Dieselben drei Pakete stehen groß oben und gleich darunter noch einmal klein; Abholcode und Probleme rutschen nach unten.
+- Lösung: Beim Aufklappen gleiten die großen Pakete in ihre Listenzeilen, die große Reihe fällt weg. Titel „Heute: 3 Pakete“ rückt 16 unter das Datum (wie 2c), Pfeil nach oben rechts neben dem Titel (17, #5B6270) zum Zuklappen.
+- Abnahme: Jedes Paket ist genau einmal zu sehen, „Bücher für Lena“ steht ganz über der Menüleiste.
+
+**Kleine Beobachtungen ohne Aufgabe:** 5-retouren beginnt mit rund 60 pt Leerraum über dem Betrag, stört aber nicht beim Lesen. 13-klein-start ist blasser als 13-klein-start-fuenf, offenbar mitten in der Einblendung aufgenommen: nur neu fotografieren. Die graue Fläche in 6-kamera ist vermutlich das fehlende Kamerabild des Testgeräts und nicht gewertet.
