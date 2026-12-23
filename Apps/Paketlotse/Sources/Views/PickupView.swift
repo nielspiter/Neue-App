@@ -45,7 +45,12 @@ struct PickupView: View {
         .sheet(item: $bearbeiten) { PickupEditor(shipment: $0) }
         // Nur für Bildschirmfotos: `-shotEdit YES` öffnet „Angaben ändern“.
         .onChange(of: alle.count, initial: true) { _, _ in
-            if UserDefaults.standard.bool(forKey: "shotEdit") { bearbeiten = oben }
+            guard UserDefaults.standard.bool(forKey: "shotEdit") else { return }
+            Task {
+                // Ein Blatt, das schon beim ersten Zeichnen aufgehen soll, verschluckt iOS manchmal.
+                try? await Task.sleep(for: .milliseconds(600))
+                bearbeiten = oben
+            }
         }
     }
 
@@ -75,7 +80,7 @@ struct PickupView: View {
     private func name(_ s: Shipment) -> some View {
         Button { nav.pickupPath = [.sendung(s.uuid)] } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(s.displayTitle).schrift(.titel).foregroundStyle(Palette.text)
+                Text(s.displayTitle).schrift(.titel).langeWoerter(s.displayTitle).foregroundStyle(Palette.text)
                 if !gross { Text(s.placeText).schrift(.unterzeile).foregroundStyle(Palette.neben) }
             }
             .multilineTextAlignment(.leading)
@@ -171,7 +176,8 @@ struct GrosserCode: View {
     let code: String
 
     var body: some View {
-        Text(code).schrift(.codeGross).foregroundStyle(Palette.text)
+        // Etwas breitere Lücke: Aus einem Meter sollen zwei Gruppen zu sehen sein.
+        Text(code.replacingOccurrences(of: " ", with: "\u{2004}")).schrift(.codeGross).foregroundStyle(Palette.text)
             .lineLimit(1).minimumScaleFactor(0.5)
             .padding(.leading, -4)
             .frame(height: 88)
@@ -206,9 +212,10 @@ struct PickupEditor: View {
                         .padding(.top, 8).padding(.bottom, 24)
                     Zeile {
                         Text(T("pickup.code")).accessibilityHidden(true)
-                        ClearField(T("pickup.code"), text: $code)
+                        ClearField(T("ticket.noCode"), text: $code)
                             .textInputAutocapitalization(.characters).autocorrectionDisabled()
                             .modifier(RechtsImFeld())
+                            .accessibilityLabel(T("pickup.code"))
                             .accessibilityIdentifier("pickupCode")
                     }
                     AuswahlZeile(T("pickup.place"), wahl: $ort, werte: PickupPlace.allCases) { T($0.titleKey) }

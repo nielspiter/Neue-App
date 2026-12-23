@@ -212,7 +212,7 @@
 "day.tomorrow" = "jutro";
 "date.take" = "Wybierz: %@";
 "start.today.one" = "Dziś: %@";
-"start.today.many" = "Dziś, liczba paczek: %d";
+"start.today.many" = "Dziś przesyłki: %d";
 "start.pickup" = "Do odbioru: %@";
 "start.pickup.more" = "Do odbioru jeszcze: %d";
 "start.pickup.more.one" = "Do odbioru jeszcze: 1";

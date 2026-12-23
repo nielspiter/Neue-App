@@ -212,7 +212,7 @@ struct KopfTitel<Darunter: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             KopfBild(sendung: bild)
-            Text(titel).schrift(.titel).foregroundStyle(Palette.text)
+            Text(titel).schrift(.titel).langeWoerter(titel).foregroundStyle(Palette.text)
             darunter()
         }
         .multilineTextAlignment(.leading)
@@ -331,7 +331,7 @@ struct ArchiveView: View {
         let unter: [String] = [s.hasName ? s.carrier.displayName : "", s.zugestelltAm?.shortDay ?? ""].filter { !$0.isEmpty }
         return Button { nav.path.append(.sendung(s.uuid)) } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(s.displayTitle).schrift(.text).foregroundStyle(Palette.text)
+                Text(s.displayTitle).schrift(.text).langeWoerter(s.displayTitle).foregroundStyle(Palette.text)
                 if !unter.isEmpty { Text(unter.joined(separator: " · ")).schrift(.neben).foregroundStyle(Palette.neben) }
             }
             .multilineTextAlignment(.leading)

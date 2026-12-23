@@ -133,7 +133,7 @@ struct AddShipmentView: View {
             }
             ueberschrift(carrierID == nil ? T("add.detected", c.displayName) : c.displayName).accessibilityIdentifier("carrierTitle")
             Menu { carrierMenu } label: {
-                Text(T("add.carrier.change")).schrift(.unterzeile).foregroundStyle(Palette.neben)
+                Text(T("add.carrier.change")).schrift(.unterzeile).foregroundStyle(Palette.neben).multilineTextAlignment(.leading)
                     .frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
             }
             .padding(.vertical, -4)
@@ -170,13 +170,17 @@ struct AddShipmentView: View {
 
     private var numberField: some View {
         HStack(spacing: 8) {
-            ClearField(T("add.number"), text: $number)
-                .schrift(.text)
+            // Bei sehr großer Schrift in mehreren Zeilen, sonst wäre die Nummer abgeschnitten.
+            ClearField(T("add.number"), text: $number, axis: stufe.isAccessibilitySize ? .vertical : .horizontal)
+                .schrift(.zeile)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
                 .submitLabel(.done)
                 .focused($feld, equals: .nummer)
-                .onChange(of: number) { _, _ in carrierID = nil }
+                .onChange(of: number) { _, neu in
+                    carrierID = nil
+                    if neu.contains("\n") { number = neu.replacingOccurrences(of: "\n", with: "") }
+                }
                 .accessibilityIdentifier("numberField")
             if !number.isEmpty {
                 Button { number = "" } label: {
@@ -193,7 +197,7 @@ struct AddShipmentView: View {
     @ViewBuilder
     private var nameUndSichern: some View {
         ClearField(T("add.name"), text: $title)
-            .schrift(.text)
+            .schrift(.zeile)
             .submitLabel(.done)
             .focused($feld, equals: .name)
             .accessibilityIdentifier("nameField")

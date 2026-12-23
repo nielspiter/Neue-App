@@ -66,7 +66,7 @@ struct ReturnsView: View {
         VStack(alignment: .leading, spacing: 0) {
             Button { withAnimation(.easeInOut(duration: 0.2)) { erledigteOffen.toggle() } } label: {
                 HStack(spacing: 12) {
-                    Text(T("returns.done", liste.count)).schrift(.text).foregroundStyle(Palette.text)
+                    Text(T("returns.done", liste.count)).schrift(.zeile).foregroundStyle(Palette.text)
                     Spacer(minLength: 0)
                     Pfeil(name: erledigteOffen ? "chevron.up" : "chevron.down")
                 }
@@ -97,16 +97,16 @@ struct ReturnRow: View {
             if !gross, !fertig { PaketBild(item).frame(width: 72, alignment: .leading) }
             VStack(alignment: .leading, spacing: 0) {
                 FlexRow(alignment: .firstTextBaseline) {
-                    Text(item.title).schrift(.text).foregroundStyle(Palette.text)
+                    Text(item.title).schrift(.text).langeWoerter(item.title).foregroundStyle(Palette.text)
                     FlexGap()
                     // Halbfett ist genau, was oben in der Summe steht.
                     if !item.amountText.isEmpty {
-                        Text(item.amountText).schrift(item.phase == .waitingRefund ? .stark : .text)
+                        Text(item.amountText).schrift(item.phase == .waitingRefund ? .stark : .zeile)
                             .foregroundStyle(item.phase == .waitingRefund ? Palette.text : Palette.neben)
                     }
                 }
                 if !item.shop.isEmpty { Text(item.shop).schrift(.neben).foregroundStyle(Palette.neben) }
-                Text(schritt.text).schrift(schritt.stark ? .stark : fertig ? .neben : .text)
+                Text(schritt.text).schrift(schritt.stark ? .stark : fertig ? .neben : .zeile)
                     .foregroundStyle(schritt.knapp ? Palette.knapp : fertig ? Palette.neben : Palette.text)
             }
             .multilineTextAlignment(.leading)
