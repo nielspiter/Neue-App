@@ -233,7 +233,7 @@
 "label.setup" = "Am Fernseher einstellen";
 "check.done" = "Zum Pult";
 "welcome.hello" = "Hallo";
-"welcome.brands" = "Für Samsung, LG, Roku, Sony, Philips und Google TV";
+"welcome.brands" = "Für Samsung, LG, Roku, Sony, Philips und Google TV";
 "q.counter" = "%1$d von %2$d";
 "q.price" = "Zapuno Voll: %1$@ einmalig oder %2$@ pro Jahr. Vorher wird nichts abgebucht.";
 "q.price.open" = "Den Preis für Zapuno Voll sehen Sie, bevor irgendetwas abgebucht wird.";

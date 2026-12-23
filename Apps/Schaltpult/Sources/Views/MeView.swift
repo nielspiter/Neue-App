@@ -32,8 +32,9 @@ struct MeView: View {
                     help
                     legal
                 }
-                .padding(.horizontal, 24).padding(.top, 14).padding(.bottom, 24)
+                .padding(.horizontal, 24).padding(.top, 14).padding(.bottom, SoftBottom.height)
             }
+            .softBottom()
         }
         .pageBackground()
         .manageSubscriptionsSheet(isPresented: $showsPlan)
@@ -217,8 +218,9 @@ struct DataSheetView: View {
                     block("ds.sent", ["ds.sent.1"])
                     block("ds.never", ["ds.never.1"])
                 }
-                .padding(.horizontal, 24).padding(.bottom, 24)
+                .padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
             }
+            .softBottom()
         }
         .pageBackground()
     }

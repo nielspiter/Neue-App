@@ -233,7 +233,7 @@
 "label.setup" = "Ustaw na telewizorze";
 "check.done" = "Do pilota";
 "welcome.hello" = "Cześć";
-"welcome.brands" = "Dla Samsung, LG, Roku, Sony, Philips i Google TV";
+"welcome.brands" = "Dla Samsung, LG, Roku, Sony, Philips i Google TV";
 "q.counter" = "%1$d z %2$d";
 "q.price" = "Zapuno Pełny: %1$@ jednorazowo lub %2$@ rocznie. Wcześniej nic nie pobieramy.";
 "q.price.open" = "Cenę Zapuno Pełny zobaczą Państwo, zanim cokolwiek zostanie pobrane.";

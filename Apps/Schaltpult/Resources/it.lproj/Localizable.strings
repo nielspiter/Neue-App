@@ -233,7 +233,7 @@
 "label.setup" = "Da impostare sul televisore";
 "check.done" = "Al telecomando";
 "welcome.hello" = "Ciao";
-"welcome.brands" = "Per Samsung, LG, Roku, Sony, Philips e Google TV";
+"welcome.brands" = "Per Samsung, LG, Roku, Sony, Philips e Google TV";
 "q.counter" = "%1$d di %2$d";
 "q.price" = "Zapuno Completo: %1$@ una sola volta o %2$@ all’anno. Prima non viene addebitato nulla.";
 "q.price.open" = "Vedrà il prezzo di Zapuno Completo prima di qualsiasi addebito.";

@@ -261,6 +261,7 @@ final class WortTests: XCTestCase {
     func testNamenUndPunkte() throws {
         for code in AppLang.codes {
             let b = try texte(code)
+            XCTAssertTrue(b.localizedString(forKey: "welcome.brands", value: "", table: nil).contains("Google\u{A0}TV"), code)
             for k in ["paywall.headline", "me.see", "plus.buy.once"] {
                 XCTAssertTrue(b.localizedString(forKey: k, value: "", table: nil).contains("Zapuno\u{A0}"), "\(code) \(k)")
             }

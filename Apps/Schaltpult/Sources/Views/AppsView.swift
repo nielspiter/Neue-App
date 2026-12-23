@@ -156,6 +156,8 @@ private struct AppStage: View {
     var body: some View {
         GeometryReader { geo in
             let h = Self.height(in: geo.size, grows: grows)
+            // Der Name füllt nur die halbe Zeile unter dem Fernseher: etwas tiefer, dann ist oben und unten gleich viel Luft.
+            let down = min(10, max(0, (geo.size.height - 56 - 1.1 * h) / 2 - 6))
             VStack(spacing: 0) {
                 TVFace(size: CGSize(width: h * Self.ratio, height: h), echo: Self.echo(h), mark: h * 0.455, busy: busy, incoming: incoming)
                     .anchorPreference(key: AppSpots.self, value: .bounds) { [AppSpots.tv: $0] }
@@ -164,6 +166,7 @@ private struct AppStage: View {
                     .padding(.top, h * 0.1 + 12)
             }
             .frame(width: geo.size.width, height: geo.size.height)
+            .offset(y: down)
         }
     }
 }

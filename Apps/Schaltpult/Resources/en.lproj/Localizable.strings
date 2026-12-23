@@ -233,7 +233,7 @@
 "label.setup" = "Set up on the TV";
 "check.done" = "To the remote";
 "welcome.hello" = "Hello";
-"welcome.brands" = "For Samsung, LG, Roku, Sony, Philips and Google TV";
+"welcome.brands" = "For Samsung, LG, Roku, Sony, Philips and Google TV";
 "q.counter" = "%1$d of %2$d";
 "q.price" = "Zapuno Full: %1$@ once or %2$@ per year. Nothing is charged before that.";
 "q.price.open" = "You will see the Zapuno Full price before anything is charged.";
