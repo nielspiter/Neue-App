@@ -143,7 +143,7 @@ struct EntryPadView: View {
                 Button(T("pad.pick")) { pickingDate = true }
             } label: {
                 HStack(spacing: 4) {
-                    Text(dateLabel).mr(.body).lineLimit(1)
+                    Text(dateLabel).mr(.body).multilineTextAlignment(.trailing)
                     MRIcon(glyph: .chevronDown, size: 12)
                 }
                 .foregroundStyle(MR.ac)

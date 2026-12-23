@@ -75,6 +75,7 @@ struct StatementReviewView: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     Text(T("statement.title")).mr(.title).foregroundStyle(MR.ink)
                         .fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                         .accessibilityAddTraits(.isHeader)
                     Text(T("statement.found", draft.fresh.count, draft.known.count)).mr(.bodyLarge).foregroundStyle(MR.sub)
                         .fixedSize(horizontal: false, vertical: true)
