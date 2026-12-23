@@ -114,3 +114,75 @@ Abnahme: Knopfrand deutlich erkennbar; kein „Speed up your typing“.
 Stört: Quadrate, Kreise und Punkte meinen je einen Verlauf; die fünf Quadrate und drei Kreise haben keine Beschriftung.
 Lösung: Überall Linie 3 pt, Punkt 10 pt; letzter Punkt 14 pt. 2c: nur aktuelle Stufe und „Zugestellt“ 13 pt beschriften. 4: „abgeschickt“ und „Geld da“ unter Mitte und Ende, 13 pt. Quadrate entfallen.
 Abnahme: gleiche Form auf beiden Bildern, jeder Weg hat ein benanntes Ziel.
+
+# Lauf 5 (neue Oberfläche), nachgeprüft 23.12.2026: Funktion knapp nicht bestanden, Noten 9/9/9/8/8
+
+# Paketlotse (Pakuno): Funktionsprüfung der neuen Oberfläche
+23.12. · `claude/paket-leitbild` @ 6dace0c7f gegen 0e262e026 · Pfade ab `Apps/Paketlotse/`, V = `Sources/Views/`. Nur Quelltext, Tests, Protokoll und Fotos gelesen, nichts bedient.
+
+**Urteil: NICHT BESTANDEN, knapp.** Keine Funktion tot oder verloren, kein schwerer Fehler. Zwei mittlere Punkte (Q1, Q2) sind vor der Freigabe zu beheben.
+Lauf 51302295487 im Protokoll nachgesehen: 56 Tests, 0 Fehler; Unterschied zum Endstand in App, Kern, Skripten und Proxy nur `scripts/aktive_apps.txt`.
+
+## Funktionen alt → neu (selbst nachverfolgt, Taste bis Speichern)
+- **Da:** Begrüßung, Anlegen (Scan, Einfügen, Tippen, Dienstwahl, Name), Liste, Archiv, alle acht Stände, Herkunft, „Heute wieder in Zustellung“, Ansehen, Nummer kopieren, erwarteter Tag, Verlauf, Dienst, Notiz, Löschen, Wiederherstellen, Abholen samt Angaben und Helligkeit, Retouren mit allen Feldern, Erledigte, Ich, Sprache, Aussehen, fünf Erinnerungsschalter, Abo, Datenblatt, Alles löschen, Bezahlseite.
+- **Halb:** Abholen und Retouren nach Mitternacht (Q1). **Tot / ungewollt weg:** nichts gefunden.
+- **Gestrichen:** Wochenstreifen und Stationen-Strich ohne Verlust (Tag oder Stand steht als Wort da). Auswahlblatt: kein Weg verloren, von jedem Reiter aus geht beides, für die jeweils andere Art mit einem Reiterwechsel. Summe „noch zurückzuschicken“: Gesamtzahl weg, Beträge je Zeile da. Zahl am Reiter: Auf „Retouren“ sieht man nicht mehr, dass etwas abzuholen ist; der Start zeigt es.
+
+## Offene Punkte
+| ID | Schwere | Befund und Beleg | Lösung |
+|---|---|---|---|
+| Q1 | mittel | **Fristen bleiben nach Mitternacht stehen.** Nur der Start zeichnet beim Zurückkommen neu (V`ShipmentsView.swift:11,27`). `PickupView`, `ReturnsView` und `ShipmentDetailView` hängen nicht daran. Lag die App über Nacht offen auf „Abholen“, fehlt „Heute letzter Tag“, das Band hat einen Tag zu viel, VoiceOver nennt falsche Resttage; bei Retouren fehlt „Frist verpasst“. Das genannte Datum selbst stimmt. War schon vorher so. | In `AppNav` einen Wert `heute` führen, in `RootView` bei `scenePhase == .active` und `UIApplication.significantTimeChangeNotification` neu setzen, in allen vier Seiten lesen und als `now` weitergeben |
+| Q2 | mittel | **Test-Erinnerung kommt zu spät.** Die Bezahlseite sagt „kündbar, spätestens 24 Stunden vor Ablauf“ (`pay.fine.trial`). Die Mitteilung kommt aber genau 6 Tage nach dem Kauf, also höchstens 24 Stunden vorher (V`Bezahlseite.swift:344-346`), und nennt keinen Weg zum Kündigen. Der Kern rechnet genauso (`Reminders.swift:94`). | Zwei Tage vorher erinnern: `testTage - 2` in Zeile 118-120 und 344-346, Text „endet in zwei Tagen. Kündigen: Ich, Abo verwalten“ in 8 Sprachen. An den Kern melden, betrifft weitere Apps |
+| Q3 | klein | **Rückgängig kann Neueres löschen.** Nach „Ist angekommen“ in derselben Frist (5 s, mit VoiceOver 20 s) einen anderen Stand wählen oder wiederherstellen: Die Zeile bleibt stehen, ein Tipp überschreibt den neuen Eintrag (`Sources/PaketlotseApp.swift:81-91`, V`ShipmentDetailView.swift:136-141`, V`ShipmentsView.swift:352`). | In `setze` (sonst-Zweig), `nochmal` und bei jedem `reopen` vorher `nav.vergessen()` rufen; Test dazu |
+| Q4 | klein | **Einmaliges Entfernen der Fristen trifft nicht genau.** (a) Ja, eine echte Frist kann verloren gehen: Wer die vorgeschlagenen 7 Tage geprüft und stehen gelassen hat, verliert Frist und Erinnerung ohne Hinweis (`Sources/Models.swift:196-209`). (b) Im TestFlight-Bau 256 wurde die Frist erst gesetzt, wenn die Zeile sichtbar wurde; mehr als 10 s nach dem Stand bleibt die geratene Frist stehen. | Im Bestand nicht unterscheidbar, kein weiterer Umbau. Im Store war die App nie: Wer den Testbau nutzt, prüft seine Abholfristen einmal von Hand |
+| Q5 | klein | „Angaben ändern“ und „Notiz“: Herunterwischen verwirft Getipptes ohne Rückfrage (V`PickupView.swift:45`, V`ShipmentDetailView.swift:41-42`). Früher galt jede Eingabe sofort. | `.interactiveDismissDisabled(geaendert)` in beiden Blättern |
+| Q6 | klein | Datenblatt unvollständig: Gespeichert werden auch Abholort und Adresse, Laden und Termine; genannt sind nur Nummern, Namen, Codes, Beträge, Notizen (`sheet.local.1`, ebenso `docs/paketlotse/privacy.html`). | „Abholorte, Läden, Termine“ ergänzen, 8 Sprachen und Webseite |
+| Q7 | klein | „Geld erwartet bis“ wird als Mitternacht gespeichert (`Sources/Models.swift:271-273`), alle anderen Tage mittags. Auf Reisen nach Westen rückt der Tag um eins vor, „überfällig“ kommt zu früh. | Ergebnis durch `noon(...)` schicken; Test mit zweiter Zeitzone |
+| Q8 | klein | Löschen über langes Drücken und VoiceOver-Aktion ohne Rückfrage und ohne Rückgängig (V`ShipmentsView.swift:284`, V`ReturnsView.swift:60`), war schon so. Es nimmt auch das Rückgängig einer anderen Sendung weg. Retouren lassen sich nur so löschen, im Bearbeiten fehlt der Weg. | Rückfrage wie im Detail; „Löschen“ in `ReturnEditor` |
+| Q9 | klein | Nach oben getauschte Abholung bleibt bis zum Beenden der App oben, auch wenn eine andere heute abläuft (V`PickupView.swift:23`). | Beim Tippen auf den Reiter `pickupID = nil` |
+| Q10 | klein | VoiceOver: Code im Startkopf und Detail als Zahl statt Ziffer für Ziffer (`CodeText`, V`Bausteine.swift:683`); „Heute: 3 Pakete“ und „Erledigt“ sagen nicht, ob auf oder zu. Bewegung reduzieren: Beim Stand „Unterwegs“ zieht das Band weiter ein, nur schneller (V`ShipmentDetailView.swift:132`). | `accessibilityLabel(T("pickup.code.spoken", …))`, `accessibilityValue` auf/zu, bei `ruhig` ohne Bandbewegung |
+| Q11 | klein | Alte Worte: Hilfeseite nennt „Rücksendungen“ statt „Retouren“, beide Webseiten „Paketlotse“ statt Pakuno, `STORE.md:325` „Nummer liegt in der Zwischenablage“ (stimmt nicht mehr). | Texte angleichen |
+
+## In Ordnung
+- **Regeln:** Blickfang, Reihenfolge, Jahreswechsel im Archiv, Gratisgrenzen 5 und 2. Rückgängig gilt nach Reiterwechsel weiter. Bei zwei schnellen Abholungen gilt es nur für die letzte, nach Neustart gar nicht; dann hilft das Archiv. Achtung dort: Wiederherstellen setzt „Unterwegs“, ohne Code verschwindet die Sendung aus „Abholen“ (wie vorher).
+- **Erinnerungen** planen nach Abholen, Rückgängig, Löschen und Fristwegfall neu (V`RootView.swift:36,46-49`). **Alte Daten:** gespeicherte Felder unverändert.
+- **O2 behoben:** Ansehen lässt die Zwischenablage in Ruhe, kopiert wird nur auf Tippen (V`ShipmentDetailView.swift:164-177,204`). Eigener Netzaufruf: keiner.
+- **Bezahlseite:** Preis, Zeitraum, Test, erste Abbuchung, Wiederherstellen, Links und Schließen da; Beispielpreise nur im Testbau. Kündigen über „Ich“.
+- **Sprachen:** 8 vollständig (`check_strings.py` ohne Fehler). **Tippflächen** 44 und mehr, Ausnahme „Code fehlt“ mit rund 40. **Kleine iPhones:** Bild entfällt unter 700 Höhe, auf keinem Foto belegt.
+- **Tests:** prüfen echte Regeln. Entfernt oder ersetzt wurden nur Tests zu Gestrichenem (Kopfsätze, Löcher, Stationsname, zwei Summen): berechtigt, nichts abgeschwächt. Es fehlen Mitternacht, Zeitzone, Q3, Erinnerungen nach Rückgängig; Tasten drückt kein Test.
+
+## Nur am iPhone prüfbar
+12 Webadressen der Dienste, Kamera, Einfügen-Knopf, Bandabriss, Zurückwischen, VoiceOver, Helligkeit, echte Mitteilungen, Kauf, iPhone SE, Release-Bau.
+## Braucht den Inhaber
+Ja zum neuen App-Symbol; Name, Anschrift und E-Mail auf Datenschutz- und Hilfeseite (dort noch Platzhalter); P3 echte Etiketten; P5 automatische Abfrage (Vertrag, Kosten).
+
+# Paketlotse (Pakuno): Design-Blindprüfung, 51 Bilder
+Leicht/modern 9 · Menschlich statt KI 9 · Eigenständig 9 · Klarheit 8 · Handwerk 8
+**Urteil:** Sehr ruhig, sofort verständlich, klar eigene Welt (blaues Paket, rotes Klebeband, riesiger Code). Zur 9 bei Klarheit und Handwerk fehlen Sonderfälle: falscher oder unsichtbarer Hauptschritt, gekippte Rangfolge bei größter Schrift, ein Klebeband, das am letzten Tag voll aussieht.
+**Muss bleiben:** weißer Grund ohne Karten; gezeichnete Pakete in verschiedenen Formen; Code in voller Größe (3-abholen); offener Karton für Retouren (5b); gestricheltes Paket im Leerzustand (2h); reine Wort-Menüleiste mit Plus; ein schwarzer Knopf; Rot nur für Klebeband und Warnungen; dunkle Fassung (12-*).
+## Aufgaben nach Wirkung
+**Paketlotse-D1 · Markenzeichen: Klebeband wird wirklich kürzer** (3d-abholen-letzter-tag, 3-abholen, 3b, 12-abholen-dunkel)
+- Stört: Am letzten Tag ist das Band genauso breit und voll wie bei 7 Tagen (3d gegen 3). Der dringendste Zustand sieht am entspanntesten aus; die abgerissene Kante hat keine Bedeutung.
+- Lösung: Ein Tag ist immer gleich breit: 52 pt (bei mehr als 7 Tagen Breite geteilt durch Tage). Band linksbündig, Höhe 20 pt, #FF6B4A wie heute, Risskante links, Rest der Zeile bleibt weiß, keine graue Spur. Tagesnamen bleiben unter ihrem Abschnitt. Beim ersten Öffnen am neuen Tag reißt links ein Abschnitt ab (0,35 s; bei „Bewegung reduzieren“ sofort kurz).
+- Abnahme: 3d zeigt nur ein 52 pt kurzes Stück mit „Mi 23“; bei 3 Tagen 156 pt; 3-abholen unverändert.
+**Paketlotse-D2 · Fehlender Code: richtiger Hauptknopf** (3c-abholen-ohne-angaben)
+- Stört: „Code fehlt“, aber der schwarze Knopf sagt „Abgeholt“. „Frist eintragen“ sieht wie normaler Text aus, der Weg zum Code steckt in „Angaben ändern“.
+- Lösung: Hauptknopf „Code eintragen“ (öffnet 3f mit Cursor im Feld Abholcode), darunter „Abgeholt“ als Textknopf 17 pt #10141F. „Angaben ändern“ entfällt hier. „Frist eintragen“ als Zeile mit Pfeil rechts, 44 pt hoch. Fehlt nur die Frist, bleibt „Abgeholt“ Hauptknopf.
+- Abnahme: Auf 3c ist „Code eintragen“ der einzige schwarze Knopf, „Frist eintragen“ hat einen Pfeil.
+**Paketlotse-D3 · Größte Schrift: Titel wieder am größten** (11-start-lange-namen-groesste-schrift, 11-bezahlseite-groesste-schrift)
+- Stört: „Weihnachtsgeschenk für Tante Ingeborg“ schrumpft auf etwa 28 pt, die Zeile „Kinderbett“ darunter hat etwa 50 pt. „Pakuno Plus“ ist kleiner als sein Untertitel. Die Rangfolge steht kopf.
+- Lösung: Titel nicht verkleinern, sondern mit Silbentrennung umbrechen (bis 4 Zeilen), mindestens so groß wie die Listenzeilen. „Pakuno Plus“ 44 pt. Auf 11-erkannt-groesste-schrift zusätzlich 16 pt Abstand zwischen „Anderen Dienst wählen“ und der Nummer (jetzt fast 0).
+- Abnahme: Auf allen 11-Bildern ist der Titel der größte Text neben dem Code; nichts klebt aneinander.
+**Paketlotse-D4 · Start mit Abholung: Code groß zeigen** (2b-start-abholung)
+- Stört: Die App verspricht den Code „groß genug zum Vorzeigen“ (1-willkommen). Ist die Abholung das Hauptthema des Starts, steht er nur mit etwa 28 pt da, so klein wie in einer Listenzeile (2-start).
+- Lösung: Code in derselben Schrift und Größe wie auf 3-abholen (etwa 72 pt, #10141F), 16 pt unter der Ortszeile, 32 pt bis zur Liste. Tippen öffnet Abholen. Kein Band und kein Knopf dazu; das bleibt auf Abholen.
+- Abnahme: Code auf 2b so breit wie auf 3-abholen (etwa zwei Drittel der Breite), alle vier Zeilen und „Zugestellt“ bleiben sichtbar.
+**Paketlotse-D5 · Hinzufügen: Auswahl und Knopf erkennbar** (6c-mehrdeutig, 6d-kamera-verweigert)
+- Stört: 6c: DPD und Hermes haben Pfeile wie zum Weiterblättern, „Anderer Dienst“ keinen, darunter ein grauer Speichern-Knopf; unklar, ob man wählt oder weitergeht. 6d: „Einstellungen öffnen“ ist der wichtigste Schritt, sieht aber wie Fließtext aus.
+- Lösung: 6c: Auswahlkreise links (22 pt, wie auf 7-bezahlseite) bei DPD und Hermes, Pfeile dort weg; „Anderer Dienst“ mit Pfeil rechts. Nach der Wahl wird Speichern schwarz. 6d: „Einstellungen öffnen“ als schwarzer Hauptknopf (volle Breite, Höhe wie überall), 32 pt darunter das Nummernfeld.
+- Abnahme: 6c zeigt zwei leere Kreise und genau einen Pfeil; 6d hat genau einen schwarzen Knopf.
+**Paketlotse-D6 · Bezahlseite entschlacken** (7-bezahlseite)
+- Stört: Der vollste Bildschirm der App: vier Zeilen Tabelle, zwei davon „ja / ja“ ohne Unterschied, dazu drei graue Kleintexte; die Pakete kleben am X.
+- Lösung: Zeilen „Alle Erinnerungen“ und „Werbefrei, ohne Konto“ streichen. Ein Satz 15 pt im vorhandenen Textgrau ersetzt sie und „Ohne Plus bleiben …“: „Erinnerungen, werbefrei und ohne Konto: immer gratis.“ Pakete 16 pt tiefer. Preise, Tag-6-Hinweis und Abbuchungsdatum bleiben unverändert. Der Satz „Beispielpreise, nur für Bildschirmfotos“ darf nie in die Kundenfassung.
+- Abnahme: Tabelle mit zwei Zeilen, darunter ein Satz, sichtbare Luft bis zum Knopf.
+Kein Handlungsbedarf: Kamera, Archiv, Ich, Datenseite, Retouren, Sendung, Übersetzungen (10-*), dunkle Bilder.
