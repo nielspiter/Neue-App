@@ -1,5 +1,6 @@
 # Entscheidungen Handy-Speicher aufräumen
 
+- 2026-12-23 15:45 Wien · Niels (Projektseite, Antwort 20.12., weitergegeben vom Leitstand): Wahl je Bildschirm Abgelaufen/Bilanz/Durchgang/Ich/Videos = Claude C1, Serie und Start = Claude C2 · Abgleich: entspricht genau dem eingebauten Platz 1 (entwuerfe/abstimmung.md, BEGRUENDUNG.md) · kein Umbau nötig · Grundstil nicht angegeben → „Saldo Karten“/Azur bleibt.
 - 2026-12-18 19:15 Wien · Design-Blindprüfung der echten Fotos (DESIGN_STANDARD Nr. 4) · Runde 1: 6/10 (Löschknopf hinter Menüleiste, Umbrüche, Symbole, schwarze Balken) → behoben; Runde 2: 7/10, „leicht/hochwertig: ja“ · nicht übernommen: grüner Akzent (Standard/Stilregister), Mittelknopf entfernen (Kern) · Alternativen: Kobalt/Petrol als Akzent, eigene Symbole (Apps/Lichtung/BEGRUENDUNG.md) · Annahme ja · umgesetzt bis claude/speicher-leitbild (CI 50350338063 grün, 35 Tests).
 - 2026-12-18 19:15 Wien · Fußleisten hinter der Kern-Leiste · A) Kern ändern (verboten für neue Apps) B) App ergänzt den Abstand selbst, ohne doppelt zu zählen · gewählt B (Sources/Views/DockInset.swift), Befund an Steuerung gemeldet · Annahme ja.
 - 2026-12-18 19:15 Wien · Beispielbilder für Fotos/Store · graue Keile → weiche Farbverläufe je Motiv (wie Entwürfe) · Annahme ja.
