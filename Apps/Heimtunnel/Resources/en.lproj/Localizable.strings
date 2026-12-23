@@ -168,7 +168,7 @@
 "pay.col.free" = "Stays free";
 "pay.col.plus" = "With Plus";
 "pay.error" = "The purchase didn’t work. Please try again later.";
-"pay.example.from" = "Example: café Wi-Fi";
+"pay.example.from" = "Example: café";
 "pay.free.stay" = "Stay free";
 "pay.list.free.1" = "1 home";
 "pay.list.free.2" = "Connect manually";

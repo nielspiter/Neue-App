@@ -132,7 +132,7 @@ struct EinrichtenAnsicht: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, HTStyle.Mass.eng)
             Haarlinie()
-                .padding(.top, 14)
+                .padding(.top, 10)
             if istFritz {
                 NummerSchritt(nummer: 1, titel: T("setup.s1.title"), text: T("setup.s1.text")) { EmptyView() }
                 Haarlinie()
@@ -151,14 +151,12 @@ struct EinrichtenAnsicht: View {
             }
             Haarlinie()
             if WireGuardFreigabe.sichtbar {
-                Text(T("setup.wg.hint"))
-                    .font(HTStyle.Schrift.klein)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, HTStyle.Mass.abstand)
+                // Eine Zeile, damit sie beim Öffnen ganz über dem Knopf steht; für wen sie gedacht ist, steht im Blatt dahinter.
                 Button(T("setup.wg.open")) { zeigeWireGuard = true }
-                    .buttonStyle(HTNebenKnopf())
-                    .padding(.top, HTStyle.Mass.eng)
+                    .font(HTStyle.Schrift.zeileMittel)
+                    .foregroundStyle(HTStyle.Farbe.text)
+                    .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
+                    .accessibilityHint(Text(T("setup.wg.hint")))
             }
         }
     }
@@ -589,6 +587,6 @@ private struct NummerSchritt<Zusatz: View>: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 9)
     }
 }

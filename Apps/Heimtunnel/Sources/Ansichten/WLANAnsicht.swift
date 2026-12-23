@@ -38,7 +38,7 @@ struct WLANAnsicht: View {
                     }
                     protokoll(befund)
                         .padding(.horizontal, HTStyle.Mass.rand)
-                        .padding(.top, 26)
+                        .padding(.top, 20)
                     vertrauenZeile(befund)
                         .padding(.horizontal, HTStyle.Mass.rand)
                         .padding(.top, HTStyle.Mass.eng)
@@ -252,8 +252,8 @@ struct WLANAnsicht: View {
                     .foregroundStyle(HTStyle.Farbe.leise)
                     .accessibilityHidden(true)
             }
-            .padding(.vertical, 10)
-            .frame(minHeight: 60)
+            .padding(.vertical, 8)
+            .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
