@@ -2,6 +2,7 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-23 16:40 Wien · Astra Design Runde 5 (frage-design-rezepte-5): §4 JA/MENSCHLICH/NEIN, 0 hohe Einwände → Einigung; Platz 1 gewinnt 7/8. Annahme: Grundrichtung freigegeben, Feinpunkte (Einkaufszeilen, Ersatzbild, Texte) in der nächsten Runde. · Apps/Rezeptheft/entwuerfe/abstimmung.md
 - 2026-12-23 16:20 Wien · Annahme (Konto 1): Astra-Symbolurteil (frage-logo-rezepte-1) wählt ebenfalls „C mit Reiter“, aber auf Safranfläche; Blindvergleich 32–120 px: Astras Form liest sich klein als „b/tc“ → eingebautes Symbol bleibt, Safranfläche als Gegenkandidat für späteren Store-Test. · Apps/Rezeptheft/marke/symbol-wahl.md
 - 2026-12-23 16:10 Wien · Inhaber (Projektseite 20.12., Frage rezepte-appstore-eintrag): „Später“ → Testversion ruht, keine erneute Frage; Projekt-Seite ohne Aufgabe für den Inhaber. · antworten/rezepte-appstore-eintrag
 - 2026-12-23 16:10 Wien · Inhaber (Projektseite 20.12., Frage astra-guthaben-1512): „Erledigt, aufgeladen“ → wartende Astra-Prüfungen frage-design-rezepte-5 und frage-logo-rezepte-1 werden nachgeholt (bei erneutem insufficient_quota Abbruch). · antworten/astra-guthaben-1512

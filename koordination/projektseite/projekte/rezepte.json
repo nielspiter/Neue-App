@@ -19,7 +19,7 @@
  "stand": "CookTab fertig gebaut und geprüft (Prüflauf grün 17.12.): helles Design, App-Symbol gewählt, 8 Sprachen. Testversion ruht, bis Sie den App-Eintrag bei Apple anlegen möchten (Ihre Antwort 20.12.: „Später“).",
  "stand_datum": "2026-12-23",
  "soll_ist": "Soll steht (SOLL.md), noch nichts gebaut.",
- "naechstes": "Astra-Prüfungen (Design, Symbol) nachholen; Testversion, sobald Sie den App-Eintrag anlegen – ich frage nicht erneut.",
+ "naechstes": "Feinrunde nach Astras Hinweisen (Einkaufsliste kompakter, Ersatzbild für Rezepte ohne Bild); Testversion, sobald Sie den App-Eintrag anlegen – ich frage nicht erneut.",
  "niels_muss": "",
  "meilensteine": [
   {
@@ -574,6 +574,10 @@
  "verlauf": [
   {
    "datum": "2026-12-23",
+   "text": "Astra-Prüfungen nachgeholt: Design bestanden und einig (keine schweren Einwände), App-Symbol bleibt."
+  },
+  {
+   "datum": "2026-12-23",
    "text": "Ihre Antworten vom 20.12. übernommen: App-Eintrag „Später“ (keine erneute Frage), Astra-Guthaben aufgeladen → Astra-Prüfungen werden nachgeholt."
   },
   {
@@ -616,7 +620,7 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-23T15:10:00Z",
+ "aktualisiert": "2026-12-23T15:40:00Z",
  "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 1)",
  "besitzer": "Konto 1"
 }
