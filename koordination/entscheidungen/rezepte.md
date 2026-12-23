@@ -2,6 +2,9 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-23 16:10 Wien · Inhaber (Projektseite 20.12., Frage rezepte-appstore-eintrag): „Später“ → Testversion ruht, keine erneute Frage; Projekt-Seite ohne Aufgabe für den Inhaber. · antworten/rezepte-appstore-eintrag
+- 2026-12-23 16:10 Wien · Inhaber (Projektseite 20.12., Frage astra-guthaben-1512): „Erledigt, aufgeladen“ → wartende Astra-Prüfungen frage-design-rezepte-5 und frage-logo-rezepte-1 werden nachgeholt (bei erneutem insufficient_quota Abbruch). · antworten/astra-guthaben-1512
+
 - 2026-12-15 03:30 Wien · Name (Claude + Astra, Runde 3 einig, SOLL.md 19:40/19:50, ohne Rückfrage übernommen): **CookTab** (Claude-Prüfer 23/30, Astra 24/30). Ordnername Apps/Rezeptheft bleibt bis zur Umbenennung vor Veröffentlichung. Markenprüfung als Hürde. · Apps/Rezeptheft/marke/, docs/qualitaet/gegenlesen/frage-name-rezepte-3.md
 - 2026-12-15 03:30 Wien · Design nach DESIGN_STANDARD: Grundstil „Safranfaden“ (Akzent Safran) eingebaut; Astra-Blindtest (b) „KI“ → Runde 2 mit eigener kulinarischer Bildwelt läuft. · Apps/Rezeptheft/entwuerfe/v3/
 - 2026-12-14 17:05 Wien · Annahme (Konto 2, SOLL.md 16:30–18:15): Bisheriger Platz 1 „Heft“ verworfen (Einheitslook). Neuer Grundstil „Bonschiene“ mit Platz 1 je Bildschirm (Variante B) gebaut, bis die Astra-Abstimmung (18:35) endet; deren Ergebnis gilt als vorab freigegeben. · Apps/Rezeptheft/entwuerfe/v2/bewertung.md

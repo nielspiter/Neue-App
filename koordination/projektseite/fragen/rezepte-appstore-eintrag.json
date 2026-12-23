@@ -19,7 +19,9 @@
   "Bundle-ID: „com.nielspiter.rezeptheft“ aus der Liste wählen. SKU: cooktab. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
  ],
  "prio": 1,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "docs/EINRICHTUNG.md Abschnitt 1d",
- "erstellt": "2026-12-14T13:50:00Z"
+ "erstellt": "2026-12-14T13:50:00Z",
+ "antwort": "Später",
+ "erledigt": "2026-12-23T15:10:00Z"
 }

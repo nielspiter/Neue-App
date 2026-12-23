@@ -16,11 +16,11 @@
  "zustaendig": "Konto 1",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "CookTab fertig gebaut und geprüft (Prüflauf grün 17.12.): helles Design, App-Symbol gewählt, 8 Sprachen. Testversion wartet nur auf den App-Eintrag bei Apple.",
- "stand_datum": "2026-12-17",
+ "stand": "CookTab fertig gebaut und geprüft (Prüflauf grün 17.12.): helles Design, App-Symbol gewählt, 8 Sprachen. Testversion ruht, bis Sie den App-Eintrag bei Apple anlegen möchten (Ihre Antwort 20.12.: „Später“).",
+ "stand_datum": "2026-12-23",
  "soll_ist": "Soll steht (SOLL.md), noch nichts gebaut.",
- "naechstes": "Testversion auf TestFlight hochladen, sobald der App-Eintrag bei Apple besteht.",
- "niels_muss": "App-Eintrag für CookTab bei Apple anlegen (ca. 5 Min., Anleitung unter Fragen).",
+ "naechstes": "Astra-Prüfungen (Design, Symbol) nachholen; Testversion, sobald Sie den App-Eintrag anlegen – ich frage nicht erneut.",
+ "niels_muss": "",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -43,20 +43,20 @@
   {
    "titel": "Erste Fassung gebaut (ohne Mac geprüft)",
    "soll": "Start, Speichern, Rezept, Plan, Einkauf, Profil, 8 Sprachen",
-   "ist": "geschrieben, Mac-Prüfung steht aus",
-   "status": "laeuft",
-   "datum": "2026-12-18",
-   "schaetzung": true,
+   "ist": "fertig, Prüflauf auf dem Mac grün (17.12.)",
+   "status": "erledigt",
+   "datum": "2026-12-17",
+   "schaetzung": false,
    "niels": ""
   },
   {
    "titel": "Erste Testversion auf TestFlight",
    "soll": "ein Prüflauf, Testversion",
-   "ist": "",
+   "ist": "ruht: App-Eintrag bei Apple („Später“, 20.12.)",
    "status": "offen",
-   "datum": "2026-12-22",
+   "datum": "2027-01-08",
    "schaetzung": true,
-   "niels": "auf dem iPhone ausprobieren"
+   "niels": "App-Eintrag anlegen, wenn es passt"
   },
   {
    "titel": "Rückmeldung eingearbeitet",
@@ -573,6 +573,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-23",
+   "text": "Ihre Antworten vom 20.12. übernommen: App-Eintrag „Später“ (keine erneute Frage), Astra-Guthaben aufgeladen → Astra-Prüfungen werden nachgeholt."
+  },
+  {
    "datum": "2026-12-17",
    "text": "App-Symbol „C mit Reiter“ per Blindprüfung gewählt und eingebaut; Mehrzahl der Einheiten; Prüflauf grün (Lauf 50080951639)."
   },
@@ -612,7 +616,7 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-17T15:05:00Z",
+ "aktualisiert": "2026-12-23T15:10:00Z",
  "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 1)",
  "besitzer": "Konto 1"
 }

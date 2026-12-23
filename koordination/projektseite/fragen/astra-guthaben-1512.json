@@ -10,6 +10,8 @@
  ],
  "empfehlung": 0,
  "prio": 1,
- "status": "offen",
- "erstellt": "2026-12-15T03:20:00Z"
+ "status": "erledigt",
+ "erstellt": "2026-12-15T03:20:00Z",
+ "antwort": "Erledigt, aufgeladen",
+ "erledigt": "2026-12-23T15:10:00Z"
 }
