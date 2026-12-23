@@ -11,7 +11,8 @@
  ],
  "empfehlung": 0,
  "prio": 3,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "koordination/entscheidungen/kartenwert.md",
- "erstellt": "2026-12-14T13:00:00Z"
+ "erstellt": "2026-12-14T13:00:00Z",
+ "antwort": "Nein, so lassen (20.12.)"
 }
