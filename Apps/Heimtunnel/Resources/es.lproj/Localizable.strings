@@ -294,6 +294,7 @@
 "setup.lead.fritz" = "Lo más fácil es con una segunda pantalla en tu red de casa. Unos 3 minutos, sin cuenta con nosotros.";
 "setup.lead.ikev2" = "Para tu propio servidor o router con IKEv2 y usuario/contraseña.";
 "setup.name.field" = "Nombre";
+"setup.name.ios" = "Tras «Listo: añadir VPN», iOS pregunta si Homevia puede añadir una VPN. Sigue las instrucciones de iOS.";
 "setup.name.title" = "¿Cómo se llamará esta casa?";
 "setup.path.1" = "Sistema";
 "setup.path.2" = "Usuarios de FRITZ!Box";
