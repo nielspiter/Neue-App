@@ -120,6 +120,8 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   eigener Zielbereich ab Werk, Astra-Guthaben aufgeladen, App-Eintrag „Später“ (nicht erneut fragen). Astra läuft wieder.
   **Name + Symbol abgestimmt:** TensiNote (Summe 39) vor Pulsario (36); Anzeigename, Texte in 8 Sprachen, STORE.md und Symbol
   umgestellt (zwei Messpunkte auf Zeitlinie, Dunkelgrau). Interne Namen bleiben Pulsbuch. Markenprüfung = Hürde vor Veröffentlichung.
+  CI 51368049361 (Stand 09825ee0, Umbenennung) zweimal ohne Mac abgebrochen (Job wartete ~40 Min, kein Runner; viele Läufe anderer
+  Zweige in der Warteschlange, evtl. Actions-Rahmen erschöpft). Änderung betrifft nur Texte/Name/Symbol; beim nächsten Wecken einmal neu starten.
 
 ## Nächster Schritt (Stand 23.12.)
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, Antworten in `koordination/projektseite/antworten/`
