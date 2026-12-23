@@ -111,6 +111,9 @@ final class WortTests: XCTestCase {
             passt(["pult.volume.short"], 98, 17, .semibold); passt(["pult.volume.short"], 98, 26, .semibold)
             passt(["key.mute"], 62, 16, .semibold, 0.7); passt(["key.unmute"], 62, 16, .semibold, 0.7)
             passt(["pult.pair"], 82, 17, .semibold, 0.6); passt(["check.open"], 82, 17, .semibold, 0.6)
+            for k in ["key.power", "tafel.power"] where Fit.width(t(k), 19) > 100 {
+                for w in t(k).split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(w, Fit.size([w], in: 92, 17)), 92.5, "\(code) „\(w)“") }
+            }
             passt(["tab.tafel"], 111, 28, .semibold, 0.5)
         }
     }

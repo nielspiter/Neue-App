@@ -51,11 +51,12 @@ private struct PultHead: View {
     let layout: PultLayout
 
     private var weight: UIFont.Weight { layout.large ? .semibold : .medium }
-    /// Große Schrift: Ein langes „Encender / Apagar“ steht in zwei Zeilen, statt klein zu werden.
-    private var twoLines: Bool { layout.large && Fit.needsTwoLines([store.powerTitle], size: 19, width: 100) }
+    private var base: CGFloat { layout.large ? 19 : 17 }
+    /// Ein langes „Encender / Apagar“ steht in zwei Zeilen, statt klein oder abgeschnitten zu werden.
+    private var twoLines: Bool { Fit.needsTwoLines([store.powerTitle], size: base, width: 100) }
     private var parts: [String] { twoLines ? store.powerTitle.split(separator: " ").map(String.init) : [store.powerTitle] }
-    private var wordSize: CGFloat { Fit.size(parts, in: twoLines ? 92 : 124, layout.large ? (twoLines ? 17 : 19) : 17, weight: weight) }
-    private var wordWidth: CGFloat { twoLines ? 100 : min(126, Fit.width(store.powerTitle, wordSize, weight) + 2) }
+    private var wordSize: CGFloat { twoLines ? Fit.size(parts, in: 92, base - 2, weight: weight) : base }
+    private var wordWidth: CGFloat { twoLines ? 100 : Fit.width(store.powerTitle, wordSize, weight) + 2 }
     private var powerWidth: CGFloat { max(80, wordWidth + 8 + 28) }
     private var nameWidth: CGFloat { layout.width - 48 - powerWidth - 8 }
     private var nameSize: CGFloat {

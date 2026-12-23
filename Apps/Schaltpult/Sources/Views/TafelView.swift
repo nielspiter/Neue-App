@@ -103,7 +103,7 @@ private struct TafelHead: View {
     @ViewBuilder private var smallSide: some View {
         if store.link != .ready {
             StageSide().frame(width: layout.width - 32, height: 44)
-                .position(x: layout.width / 2, y: layout.volume.minY - 26)
+                .position(x: layout.width / 2, y: layout.volume.minY - 24)
         } else if isEmpty && !unlocked {
             Text(T("tafel.firstHint")).font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.sub)
                 .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.8)

@@ -116,7 +116,7 @@ struct TafelLayout: Equatable {
         if small {
             let drop = size.height - 667 + max(0, safeTop - 20)
             headY = safeTop + 23
-            tv = CGRect(x: width / 2 - 44, y: safeTop + 8, width: 84, height: 54)
+            tv = CGRect(x: width / 2 - 44, y: safeTop + 2, width: 84, height: 54)
             volume = CGRect(x: 16, y: 132 + drop, width: w, height: 100)
             channel = CGRect(x: 16, y: 240 + drop, width: w, height: 100)
             circles = Self.circles(96, y: 350 + drop, width: width)

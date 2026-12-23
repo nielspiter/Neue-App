@@ -70,9 +70,10 @@ enum Fit {
 
     /// Größte Schrift bis `size`, in der alle Wörter in `width` passen; nie kleiner als `least` mal `size`.
     static func size(_ words: [String], in width: CGFloat, _ size: CGFloat, least: CGFloat = 0.8, weight: UIFont.Weight = .semibold) -> CGFloat {
-        let widest = words.map { self.width($0, size, weight) }.max() ?? 0
-        guard widest > width else { return size }
-        return max(size * least, (size * width / widest * 10).rounded(.down) / 10)
+        // Buchstaben rücken je Größe verschieden eng zusammen: messen, bis es passt, nicht aus einer Größe hochrechnen.
+        var now = size
+        while now > size * least, words.contains(where: { self.width($0, now, weight) > width }) { now -= 0.25 }
+        return max(size * least, now)
     }
 
     /// Bricht eines der Wörter um?
