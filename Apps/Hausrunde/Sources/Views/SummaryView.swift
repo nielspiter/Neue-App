@@ -252,7 +252,7 @@ struct SummaryView: View {
             VStack(alignment: .leading, spacing: 18) {
                 if let target, compares { splitTable(target) } else { plainSplits }
                 elevation
-                if shareURL != nil { Text(T("share.zone")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true) }
+                if shareURL != nil { Text(verbatim: T("share.image") + ": " + T("share.zone")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true) }
             }
             .padding(.top, 10)
         } label: {

@@ -143,6 +143,7 @@ struct MeView: View {
             // Apples Auswahl schneidet lange Wörter in den größten Stufen ab.
             control().dynamicTypeSize(...DynamicTypeSize.accessibility2).fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14).padding(.vertical, large ? 10 : 0).frame(minHeight: 52)
     }
 
