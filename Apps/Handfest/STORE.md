@@ -7,7 +7,7 @@ Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja de
 Grundlage: `APP.md`, `SOLL.md`, `LEITBILD.md`, `Sources/Recipe.swift`, `Sources/Billing/*`, Testversion 1.0.0 (3).
 
 Regeln für diesen Text:
-- **Keine steuerlichen oder rechtlichen Zusagen** (Frage an den Inhaber offen): nie „GoBD-konform“, „erfüllt die E-Rechnungspflicht“,
+- **Keine steuerlichen oder rechtlichen Zusagen** (Inhaber bestätigt am 23.12.2026): nie „GoBD-konform“, „erfüllt die E-Rechnungspflicht“,
   „rechtssicher“ oder „finanzamtsicher“. Gesagt wird nur, was die App erzeugt: PDF und E-Rechnung im Format XRechnung 3.0
   (CII, EN 16931), dazu eine Prüfliste, die beim Ausfüllen hilft; steuerliche Fragen klärt der Steuerberater.
 - KI nur als **Vorschlag**: „Positionen aus Foto vorschlagen“ – jede Zeile ist ein Vorschlag und zählt erst, wenn der Nutzer sie
