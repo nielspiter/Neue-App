@@ -24,8 +24,6 @@
 "today.title" = "Dziś";
 "today.start.a11y" = "Start: %@";
 "today.week" = "Tydzień";
-"today.table.cols" = "Rekord · ostatni";
-"today.row.a11y" = "%1$@: rekord %2$@, ostatni %3$@";
 "week.a11y" = "W tym tygodniu %1$@ %2$@ z %3$@";
 "routes.title" = "Domowe pętle";
 "routes.summary" = "%1$d wykryte · %2$d razy";
@@ -63,7 +61,6 @@
 "sum.noSplits" = "Brak pełnego odcinka.";
 "sum.plusTeaser" = "Znasz tę pętlę. Z Plus zobaczysz na każdym odcinku, gdzie zyskujesz lub tracisz czas względem rekordu.";
 "sum.elevation" = "Profil wysokości";
-"sum.counts" = "Liczy się do: %@.";
 "sum.save" = "Zapisz";
 "sum.gpx" = "Udostępnij jako GPX";
 "sum.delete" = "Usuń trening";
@@ -81,7 +78,6 @@
 "history.units" = "%d treningów";
 "history.free" = "Wolna trasa";
 "history.periodLine" = "%1$d treningów · czas %2$@ · %3$d na pętlach";
-"me.private" = "Bez konta i serwera: treningi są zapisane tylko na tym iPhonie.";
 "me.goal" = "Cel tygodniowy";
 "me.goal.less" = "Zmniejsz cel";
 "me.goal.more" = "Zwiększ cel";
@@ -95,7 +91,6 @@
 "me.export.detail" = "Wszystkie treningi jako CSV; każdy jako GPX";
 "me.health" = "Apple Zdrowie";
 "me.plus.active" = "Plus aktywny";
-"me.plus.body" = "Różnica na żywo na każdej pętli · porównanie odcinków · podsumowania miesiąca i roku";
 "me.plus.year" = "/ rok";
 "me.plus.month" = "/ miesiąc";
 "me.plus.try" = "7 dni za darmo";
@@ -106,7 +101,7 @@
 "me.restore.none" = "Nie znaleziono zakupu.";
 "me.delete" = "Usuń wszystkie treningi";
 "me.delete.confirm" = "Usunąć wszystkie treningi i pętle z tego iPhone’a? Tego nie można cofnąć.";
-"me.privacy.body" = "Lokalizacja jest używana tylko podczas zapisu. Aplikacja nie ma konta ani serwera.";
+"me.privacy.body" = "Wszystko zostaje na tym iPhonie, bez konta i bez serwera. Lapio używa lokalizacji tylko podczas zapisu.";
 "me.privacy.link" = "Prywatność";
 "me.terms" = "Warunki";
 "me.support" = "Pomoc";
@@ -251,6 +246,7 @@
 "sum.slower" = "wolniej";
 "sum.same" = "tak samo";
 "routes.last.short" = "ostatnio krócej";
-"today.short" = "krótsza";
 "today.first.run" = "Przebiegnij trasę dwa razy, a stanie się Twoją pętlą.";
 "today.first.ride" = "Przejedź trasę dwa razy, a stanie się Twoją pętlą.";
+"today.times" = "już %d razy";
+"today.times.one" = "już raz";

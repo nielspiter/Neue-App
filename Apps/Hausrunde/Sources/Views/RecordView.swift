@@ -13,6 +13,8 @@ struct RecordView: View {
     /// Schriftgröße des iPhones, vor der Begrenzung unten: Bei den größten Stufen bleibt weniger stehen, das aber in mindestens 20 pt.
     @Environment(\.dynamicTypeSize) private var typeSize
     private var big: Bool { typeSize.isAccessibilitySize }
+    /// Werte in Zeilen statt in drei Spalten, damit keine Zahl schrumpft oder abgeschnitten wird.
+    private var stacked: Bool { typeSize >= .xLarge }
     private func small(_ size: CGFloat, medium: Bool = false) -> Font {
         big ? S.fixed(20, medium: medium) : S.text(size, weight: medium ? .medium : .regular)
     }
@@ -125,39 +127,53 @@ struct RecordView: View {
 
     private var metrics: some View {
         let showsTime = rec.target != nil && (core.purchases.hasAccess || DemoData.requested)
-        return HStack(spacing: 0) {
+        let goal = rec.target.map { "/ \(Units.distance($0.length)) \(Units.distanceUnit)" } ?? Units.distanceUnit
+        // Ab großer Schrift untereinander: Drei Spalten wären zu klein zum Lesen.
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        return layout {
             if showsTime {
                 metric(T("rec.time"), RouteMath.durationText(rec.moving), "")
                 divider
             }
-            // Bei den größten Schriften nur Zeit und Strecke: Drei Spalten wären zu klein zum Lesen.
-            if big {
-                EmptyView()
-            } else if rec.sport.showsSpeed {
+            if rec.sport.showsSpeed {
                 metric(T("rec.speed"), Units.speed(seconds: rec.moving, meters: rec.distance), Units.speedUnit)
             } else {
                 metric(T("rec.pace"), Units.pace(seconds: rec.moving, meters: rec.distance), Units.paceUnit)
             }
-            if !big { divider }
-            metric(T("rec.distance"), Units.distanceLive(rec.distance),
-                   rec.target.map { "/ \(Units.distance($0.length)) \(Units.distanceUnit)" } ?? Units.distanceUnit)
+            divider
+            metric(T("rec.distance"), Units.distanceLive(rec.distance), goal)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, stacked ? 4 : 10)
         .background(S.card)
         .hrCardEdge()
     }
 
-    private var divider: some View { Rectangle().fill(S.hair).frame(width: 1.5, height: 44) }
+    @ViewBuilder private var divider: some View {
+        if stacked { Rectangle().fill(S.hair).frame(height: 1).padding(.horizontal, 16) } else { Rectangle().fill(S.hair).frame(width: 1.5, height: 44) }
+    }
 
-    private func metric(_ title: String, _ value: String, _ unit: String) -> some View {
-        VStack(spacing: 2) {
-            Text(title).font(small(14)).foregroundStyle(S.sub).lineLimit(1)
-            Text(value).font(S.num(30)).foregroundStyle(S.ink).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            // Einheit unter der Zahl: Daneben passt sie beim Laufen nicht lesbar hin.
-            Text(unit.isEmpty ? " " : unit).font(small(14)).foregroundStyle(S.sub).lineLimit(1).minimumScaleFactor(big ? 1 : 0.7)
+    @ViewBuilder private func metric(_ title: String, _ value: String, _ unit: String) -> some View {
+        let number = Text(value).font(S.num(30)).foregroundStyle(S.ink).monospacedDigit()
+        if stacked {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(title).font(small(14)).foregroundStyle(S.sub)
+                Spacer(minLength: 8)
+                number
+                if !unit.isEmpty { Text(unit).font(small(14)).foregroundStyle(S.sub) }
+            }
+            .lineLimit(1)
+            .padding(.horizontal, 16)
+            .accessibilityElement(children: .combine)
+        } else {
+            VStack(spacing: 2) {
+                Text(title).font(small(14)).foregroundStyle(S.sub).lineLimit(1)
+                number.lineLimit(1)
+                // Einheit unter der Zahl: Daneben passt sie beim Laufen nicht lesbar hin.
+                Text(unit.isEmpty ? " " : unit).font(small(14)).foregroundStyle(S.sub).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
         }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
     }
 
     private var controls: some View {
@@ -173,8 +189,7 @@ struct RecordView: View {
 
             VStack(spacing: 3) {
                 Text(T("rec.end")).font(S.text(17, weight: .medium)).foregroundStyle(S.warn)
-                Text(T("rec.hold")).font(small(13)).foregroundStyle(S.sub)
-                    .lineLimit(1).minimumScaleFactor(big ? 1 : 0.7)
+                Text(T("rec.hold")).font(small(13)).foregroundStyle(S.sub).lineLimit(1)
             }
             .frame(maxWidth: .infinity, minHeight: 64)
             .background(alignment: .leading) {

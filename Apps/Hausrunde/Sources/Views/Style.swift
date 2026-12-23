@@ -35,6 +35,12 @@ enum S {
     static let track = dyn(0xD9DFE4, 0x3A3E47)
     /// Gestrichelte Runde, die es noch nicht gibt.
     static let dash = dyn(0xC9CED6, 0x4A4F5A)
+    /// Feiner Ring je Lauf um die Runde (`GrowthRings`).
+    static let ring = dyn(0xC5CBD3, 0x4A515C)
+    /// Kontur um Reflexgelb, damit „schneller“ auf Weiß nicht verschwindet (dunkel unnötig).
+    static let flagEdge = dyn(0x5E7300, 0xC8F031)
+    /// Kilometerzahlen an der Runde.
+    static let number = dyn(0x4B5260, 0xA3AAB6)
     /// Sehr helle Akzent-Tönung für Flächen.
     static let tint = dyn(0xE9EBEF, 0x25272E)
 
@@ -160,22 +166,49 @@ struct OutlineButtonStyle: ButtonStyle {
     }
 }
 
-/// Segment-Wahl als helle Kapsel mit weißem Schieber.
+/// Segment-Wahl als helle Kapsel mit weißem Schieber. Bei sehr großer Schrift eine Zeile je Wahl mit Haken, damit kein Wort bricht.
 struct SegmentRow: View {
     let items: [(id: String, title: String)]
     @Binding var selection: String
+    /// Kurze Wörter („km“, „mi“) bleiben auch bei großer Schrift nebeneinander.
+    var stacks = true
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
+        if stacks, size.isAccessibilitySize { rows } else { capsule }
+    }
+
+    private func choose(_ id: String) {
+        selection = id
+        Haptics.tick()
+    }
+
+    private var rows: some View {
+        VStack(spacing: 0) {
+            ForEach(items, id: \.id) { item in
+                Button { choose(item.id) } label: {
+                    HStack {
+                        Text(item.title).font(S.text(14, weight: .medium)).foregroundStyle(selection == item.id ? S.ink : S.sub)
+                        Spacer(minLength: 8)
+                        if selection == item.id { Image(systemName: "checkmark").font(.system(size: 24, weight: .semibold)).foregroundStyle(S.ink) }
+                    }
+                    .frame(minHeight: 56)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selection == item.id ? .isSelected : [])
+                Rectangle().fill(S.hair).frame(height: 1)
+            }
+        }
+    }
+
+    private var capsule: some View {
         HStack(spacing: 2) {
             ForEach(items, id: \.id) { item in
-                Button {
-                    selection = item.id
-                    Haptics.tick()
-                } label: {
+                Button { choose(item.id) } label: {
                     Text(item.title)
                         .font(S.text(14, weight: .medium))
-                        // Drei Wörter nebeneinander: lieber etwas kleiner als mitten im Wort umgebrochen.
-                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .lineLimit(1)
                         .padding(.horizontal, 6)
                         .foregroundStyle(selection == item.id ? S.ink : S.sub)
                         .frame(maxWidth: .infinity, minHeight: 34)

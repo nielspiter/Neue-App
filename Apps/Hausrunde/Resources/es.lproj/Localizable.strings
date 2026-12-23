@@ -24,8 +24,6 @@
 "today.title" = "Hoy";
 "today.start.a11y" = "Empezar: %@";
 "today.week" = "Semana";
-"today.table.cols" = "Mejor · última";
-"today.row.a11y" = "%1$@: mejor %2$@, última %3$@";
 "week.a11y" = "Esta semana %1$@ %2$@ de %3$@";
 "routes.title" = "Rutas de casa";
 "routes.summary" = "%1$d detectadas · %2$d salidas";
@@ -63,7 +61,6 @@
 "sum.noSplits" = "Aún no hay un parcial completo.";
 "sum.plusTeaser" = "Ya conoces esta ruta. Con Plus ves en cada tramo dónde ganaste o perdiste tiempo frente a tu mejor marca.";
 "sum.elevation" = "Perfil";
-"sum.counts" = "Cuenta para %@.";
 "sum.save" = "Guardar";
 "sum.gpx" = "Compartir como GPX";
 "sum.delete" = "Eliminar salida";
@@ -81,7 +78,6 @@
 "history.units" = "%d salidas";
 "history.free" = "Recorrido libre";
 "history.periodLine" = "%1$d salidas · tiempo %2$@ · %3$d en rutas de casa";
-"me.private" = "Sin cuenta ni servidor: tus salidas se guardan solo en este iPhone.";
 "me.goal" = "Objetivo semanal";
 "me.goal.less" = "Bajar objetivo";
 "me.goal.more" = "Subir objetivo";
@@ -95,7 +91,6 @@
 "me.export.detail" = "Todas las salidas en CSV; cada una en GPX";
 "me.health" = "Apple Salud";
 "me.plus.active" = "Plus activo";
-"me.plus.body" = "Diferencia en directo en cada ruta · comparación por tramos · resúmenes mensuales y anuales";
 "me.plus.year" = "/ año";
 "me.plus.month" = "/ mes";
 "me.plus.try" = "Prueba 7 días gratis";
@@ -106,7 +101,7 @@
 "me.restore.none" = "No se encontró ninguna compra.";
 "me.delete" = "Eliminar todas las salidas";
 "me.delete.confirm" = "¿Eliminar todas las salidas y rutas de este iPhone? No se puede deshacer.";
-"me.privacy.body" = "La ubicación solo se usa al grabar. Esta app no tiene cuenta ni servidor.";
+"me.privacy.body" = "Todo se queda en este iPhone, sin cuenta ni servidor. Lapio solo usa la ubicación al grabar.";
 "me.privacy.link" = "Privacidad";
 "me.terms" = "Condiciones";
 "me.support" = "Ayuda";
@@ -251,6 +246,7 @@
 "sum.slower" = "más lento";
 "sum.same" = "igual";
 "routes.last.short" = "última más corta";
-"today.short" = "corta";
 "today.first.run" = "Corre un recorrido dos veces y será tu ruta de casa.";
 "today.first.ride" = "Haz un recorrido en bici dos veces y será tu ruta de casa.";
+"today.times" = "ya %d veces";
+"today.times.one" = "ya una vez";

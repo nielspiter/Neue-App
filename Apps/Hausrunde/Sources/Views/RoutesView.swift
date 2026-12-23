@@ -66,7 +66,7 @@ struct RoutesView: View {
                 .font(S.light(32)).foregroundStyle(S.ink).monospacedDigit()
                 .lineLimit(1).fixedSize()
             if let last, let best {
-                Text(lastLine(last, best: best, length: length)).font(S.text(13)).foregroundStyle(S.sub).monospacedDigit()
+                Text(Library.lastText(last, best: best, length: length)).font(S.text(13)).foregroundStyle(S.sub).monospacedDigit()
             }
         }
         return NavigationLink(value: route.id) {
@@ -93,15 +93,7 @@ struct RoutesView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T("today.row.a11y", route.name, best.map { RouteMath.durationText($0.moving) } ?? "–",
-                              last.map { RouteMath.durationText($0.moving) } ?? "–"))
-    }
-
-    /// „zuletzt +35 s“; wer abgekürzt hat, bekommt keinen Abstand zur ganzen Runde.
-    private func lastLine(_ last: Activity, best: Activity, length: Double) -> String {
-        if last.id == best.id { return T("routes.last.best") }
-        guard Library.isWhole(last.distance, of: length) else { return T("routes.last.short") }
-        return T("routes.last", Units.gap(last.moving - best.moving))
+        .accessibilityLabel(Library.spoken(route, in: activities))
     }
 }
 
@@ -121,7 +113,7 @@ struct RouteDetailView: View {
         List {
             Section {
                 VStack(spacing: 18) {
-                    RouteGlyph(points: route.shape, lineWidth: 4).frame(maxWidth: .infinity).frame(height: 180)
+                    GrowingRoute(route: route, activities: activities).frame(maxWidth: .infinity).frame(height: 200)
                     Button { onStart(route.sport, route) } label: { Text(T("today.start.\(route.sport.rawValue)")) }
                         .buttonStyle(StartButtonStyle(height: 56))
                 }
@@ -141,7 +133,7 @@ struct RouteDetailView: View {
                                 .font(S.text(15)).foregroundStyle(S.ink)
                             Spacer()
                             if a.id == best?.id {
-                                Text(T("routes.best")).font(S.text(11, weight: .semibold)).foregroundStyle(S.ink)
+                                Text(T("routes.best")).font(S.text(13, weight: .semibold)).foregroundStyle(S.ink)
                                     .padding(.horizontal, 8).padding(.vertical, 2).background(Capsule().fill(S.flag))
                             }
                             Text(RouteMath.durationText(a.moving)).font(S.num(18)).foregroundStyle(S.ink).monospacedDigit()

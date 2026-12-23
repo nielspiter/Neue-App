@@ -24,8 +24,6 @@
 "today.title" = "Aujourd’hui";
 "today.start.a11y" = "Démarrer : %@";
 "today.week" = "Semaine";
-"today.table.cols" = "Record · dernier";
-"today.row.a11y" = "%1$@ : record %2$@, dernier %3$@";
 "week.a11y" = "Cette semaine %1$@ %2$@ sur %3$@";
 "routes.title" = "Boucles maison";
 "routes.summary" = "%1$d trouvées · %2$d sorties";
@@ -63,7 +61,6 @@
 "sum.noSplits" = "Pas encore de tronçon complet.";
 "sum.plusTeaser" = "Vous connaissez cette boucle. Avec Plus, vous voyez par tronçon où vous gagnez ou perdez du temps face à votre record.";
 "sum.elevation" = "Profil";
-"sum.counts" = "Compte pour %@.";
 "sum.save" = "Enregistrer";
 "sum.gpx" = "Partager en GPX";
 "sum.delete" = "Supprimer la sortie";
@@ -81,7 +78,6 @@
 "history.units" = "%d sorties";
 "history.free" = "Parcours libre";
 "history.periodLine" = "%1$d sorties · temps %2$@ · %3$d sur boucles";
-"me.private" = "Ni compte ni serveur : vos sorties sont enregistrées uniquement sur cet iPhone.";
 "me.goal" = "Objectif hebdo";
 "me.goal.less" = "Baisser l’objectif";
 "me.goal.more" = "Augmenter l’objectif";
@@ -95,7 +91,6 @@
 "me.export.detail" = "Toutes les sorties en CSV ; chacune en GPX";
 "me.health" = "Apple Santé";
 "me.plus.active" = "Plus actif";
-"me.plus.body" = "Écart en direct sur chaque boucle · comparaison par tronçon · bilans mensuels et annuels";
 "me.plus.year" = "/ an";
 "me.plus.month" = "/ mois";
 "me.plus.try" = "Essai gratuit de 7 jours";
@@ -106,7 +101,7 @@
 "me.restore.none" = "Aucun achat trouvé.";
 "me.delete" = "Supprimer toutes les sorties";
 "me.delete.confirm" = "Supprimer toutes les sorties et boucles de cet iPhone ? Action irréversible.";
-"me.privacy.body" = "La position n’est utilisée que pendant l’enregistrement. Cette app n’a ni compte ni serveur.";
+"me.privacy.body" = "Tout reste sur cet iPhone, sans compte ni serveur. Lapio n’utilise la position que pendant l’enregistrement.";
 "me.privacy.link" = "Confidentialité";
 "me.terms" = "Conditions";
 "me.support" = "Aide";
@@ -251,6 +246,7 @@
 "sum.slower" = "plus lent";
 "sum.same" = "pareil";
 "routes.last.short" = "dernière plus courte";
-"today.short" = "court";
 "today.first.run" = "Courez un parcours deux fois : il devient votre boucle.";
 "today.first.ride" = "Roulez deux fois sur un parcours : il devient votre boucle.";
+"today.times" = "déjà %d fois";
+"today.times.one" = "déjà une fois";

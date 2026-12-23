@@ -85,6 +85,41 @@ enum RouteMath {
         return result
     }
 
+    /// Übliche Länge einer Runde aus allen Längen darauf (älteste zuerst). `measured` ist die Länge, mit der sie entstand.
+    /// Regeln: Es zählt die Gruppe von Einheiten, die höchstens 3,5 % auseinander liegen, zuerst die um `measured`. Ihre ersten drei
+    /// legen die Länge fest (mittlerer Wert, damit eine ungenaue Messung nichts verschiebt). Einzelne Umwege und Abkürzungen ändern
+    /// nichts. Erst wenn fünf Einheiten in Folge eine andere, gleiche Länge haben, ist die Strecke dauerhaft geändert; steht die
+    /// alte Länge nur auf einer einzigen Einheit, reichen drei.
+    static func usualLength(measured: Double, runs: [Double]) -> Double {
+        let runs = runs.filter { $0 > 0 }
+        func near(_ a: Double, _ b: Double) -> Bool { abs(a - b) <= b * 0.035 }
+        guard let first = runs.first else { return measured }
+        var length = runs.contains { near($0, measured) } ? measured : first
+        var usual: [Double] = [], other: [Double] = []
+        for run in runs {
+            if near(run, length) {
+                usual.append(run)
+                if usual.count <= 3 { length = median(usual) }
+                if usual.count > 1 { other = [] }
+            } else {
+                other = other.filter { near($0, run) } + [run]
+                guard other.count >= (usual.count > 1 ? 5 : 3) else { continue }
+                usual = other
+                other = []
+                length = median(Array(usual.prefix(3)))
+            }
+        }
+        return length
+    }
+
+    private static func median(_ values: [Double]) -> Double {
+        let sorted = values.sorted(), half = sorted.count / 2
+        return sorted.count % 2 == 1 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2
+    }
+
+    /// Abstand zweier Zeiten aus den angezeigten Sekunden: 40:19 gegen 39:43 sind +36 s, nie +35 s.
+    static func shownGap(_ time: TimeInterval, _ best: TimeInterval) -> TimeInterval { time.rounded() - best.rounded() }
+
     /// Tempo als „m:ss“ je Kilometer (Lauf) – nil, wenn keine Strecke.
     static func paceText(seconds: TimeInterval, meters: Double, per unit: Double = 1000) -> String? {
         guard meters > 0, seconds > 0 else { return nil }

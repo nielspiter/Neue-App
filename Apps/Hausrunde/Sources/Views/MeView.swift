@@ -20,6 +20,7 @@ struct MeView: View {
     @State private var showsPlus = false
     @State private var confirmDelete = false
     @State private var restoreNote: String?
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         NavigationStack {
@@ -27,14 +28,6 @@ struct MeView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(T("tab.me")).font(S.head(30)).foregroundStyle(S.ink)
                         .accessibilityAddTraits(.isHeader)
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: "lock.fill").font(S.text(13, weight: .bold))
-                        Text(T("me.private")).font(S.text(14, weight: .medium))
-                    }
-                    .foregroundStyle(S.ink)
-                    .padding(.horizontal, 12).padding(.vertical, 8)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(S.tint))
-
                     goalBib
                     settings
                     plusBib
@@ -83,12 +76,9 @@ struct MeView: View {
     private var settings: some View {
         VStack(spacing: 0) {
             row(T("me.units")) {
-                Picker(T("me.units"), selection: $miles) {
-                    Text(T("unit.km")).tag(false)
-                    Text(T("unit.mi")).tag(true)
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 120)
+                SegmentRow(items: [("km", T("unit.km")), ("mi", T("unit.mi"))],
+                           selection: Binding(get: { miles ? "mi" : "km" }, set: { miles = $0 == "mi" }), stacks: false)
+                    .frame(width: size.isAccessibilitySize ? nil : 130)
             }
             line
             row(T("me.language")) { LanguagePicker().tint(S.ink) }
@@ -144,12 +134,15 @@ struct MeView: View {
     private var line: some View { Rectangle().fill(S.hair).frame(height: 1) }
 
     private func row<C: View>(_ title: String, @ViewBuilder control: () -> C) -> some View {
-        HStack {
+        // Bei sehr großer Schrift steht die Auswahl unter dem Namen.
+        let large = size.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
             Text(title).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
-            Spacer()
+            if !large { Spacer() }
             control()
         }
-        .padding(.horizontal, 14).frame(minHeight: 52)
+        .padding(.horizontal, 14).padding(.vertical, large ? 10 : 0).frame(minHeight: 52)
     }
 
     private func rowContent(_ title: String, detail: String, chevron: Bool = true) -> some View {
@@ -174,12 +167,16 @@ struct MeView: View {
     private var plusBib: some View {
         Bib(header: core.purchases.hasAccess ? T("me.plus.active") : T("plus.title"), headerColor: S.ac) {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("me.plus.body")).font(S.text(15)).foregroundStyle(S.ink)
+                PlusLines()
                 if !core.purchases.hasAccess {
                     FlowLayout(spacing: 18) {
-                        // Echte Preise aus dem App Store; bis sie geladen sind, die Beispielpreise des Rezepts.
-                        price(core.purchases.yearly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleYearlyPrice), T("me.plus.year"))
-                        price(core.purchases.monthly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleMonthlyPrice), T("me.plus.month"))
+                        // Nur echte Preise aus dem App Store; solange sie fehlen, steht hier keiner.
+                        if let year = core.purchases.yearly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleYearlyPrice) {
+                            price(year, T("me.plus.year"))
+                        }
+                        if let month = core.purchases.monthly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleMonthlyPrice) {
+                            price(month, T("me.plus.month"))
+                        }
                     }
                     Button { showsPlus = true } label: { Text(trialDays > 0 ? T("plus.try", trialDays) : T("plus.buy")) }
                         .buttonStyle(StartButtonStyle())
@@ -194,8 +191,13 @@ struct MeView: View {
         core.purchases.yearly.map { core.purchases.trialDays(for: $0) } ?? core.config.subscriptions.trialDays
     }
 
-    private func samplePrice(_ value: Double) -> String {
-        value.formatted(.currency(code: "EUR").locale(LanguageChoice.locale))
+    /// Beispielpreis nur für Bildschirmfotos, nie in der App aus dem App Store.
+    private func samplePrice(_ value: Double) -> String? {
+        #if DEBUG
+        return DemoData.requested ? value.formatted(.currency(code: "EUR").locale(LanguageChoice.locale)) : nil
+        #else
+        return nil
+        #endif
     }
 
     private func price(_ value: String, _ per: String) -> some View {
@@ -228,7 +230,7 @@ struct MeView: View {
             }
             .font(S.text(13, weight: .medium))
             .tint(S.ink)
-            Text(T("me.notMedical")).font(S.text(12)).foregroundStyle(S.sub)
+            Text(T("me.notMedical")).font(S.text(13)).foregroundStyle(S.sub)
         }
         .padding(.top, 6)
     }

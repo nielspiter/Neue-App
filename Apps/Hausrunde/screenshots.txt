@@ -5,6 +5,8 @@
 4-heute -shotStage 2 -seedDemo YES
 5-aufzeichnen -shotStage 2 -seedDemo YES -shotOpen record
 6-auswertung -shotStage 2 -seedDemo YES -shotOpen summary
+6b-alle-kilometer -shotStage 2 -seedDemo YES -shotOpen summary -shotSplits YES
+6c-gespeichert -shotStage 2 -seedDemo YES -startTab history -shotOpen saved
 7-runden -shotStage 2 -seedDemo YES -startTab routes
 8-verlauf -shotStage 2 -seedDemo YES -startTab history
 9-ich -shotStage 2 -seedDemo YES -startTab me

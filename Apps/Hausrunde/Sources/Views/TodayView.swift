@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Heute: eine große Karte für die wahrscheinlichste Runde, die anderen Sportarten als Kapseln, darunter Woche und Hausrunden.
+/// Heute: die wahrscheinlichste Runde groß mit ihren Ringen, die anderen Sportarten als Kapseln, darunter Woche und zwei weitere Runden.
 struct TodayView: View {
     let onStart: (Sport, HomeRoute?) -> Void
     @Environment(Recorder.self) private var recorder
@@ -11,13 +11,12 @@ struct TodayView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 18) {
                 Text(T("today.title")).font(S.head(30)).foregroundStyle(S.ink)
                     .accessibilityAddTraits(.isHeader)
                 mainCard
                 week
-                // Am ersten Tag gibt es noch keine Runde: Wie eine entsteht, zeigt schon die Karte oben.
-                if !routes.isEmpty { table }
+                others
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -30,44 +29,47 @@ struct TodayView: View {
     /// Die häufigste Runde (zuerst in der bevorzugten Sportart), sonst ein freier Start.
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private var mainRoute: (sport: Sport, route: HomeRoute?) {
+        for sport in [AppRecipe.mainSport] + Sport.allCases {
+            if let route = likelyRoute(sport) { return (sport, route) }
+        }
+        return (AppRecipe.mainSport, nil)
+    }
+
     private var mainCard: some View {
-        let sport = ([AppRecipe.mainSport] + Sport.allCases).first { likelyRoute($0) != nil } ?? AppRecipe.mainSport
-        let route = likelyRoute(sport)
+        let (sport, route) = mainRoute
         let best = route.flatMap { Library.best(of: $0, in: activities) }
-        return VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 12) {
-                if let route {
-                    RouteGlyph(points: route.shape, lineWidth: 4).frame(maxWidth: .infinity).frame(height: 130)
-                } else {
-                    OpenLoop().frame(maxWidth: .infinity).frame(height: typeSize.isAccessibilitySize ? 120 : 200)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(route?.name ?? sport.title).font(S.head(28)).foregroundStyle(S.ink).lineLimit(2)
-                    if let route {
-                        let length = "\(Units.distance(Library.length(of: route, in: activities))) \(Units.distanceUnit)"
-                        let time = best.map { T("today.best", RouteMath.durationText($0.moving)) }
-                        Group {
-                            if typeSize.isAccessibilitySize {
-                                if let time { Text(time) }
-                                Text(length)
-                            } else {
-                                Text([time, length].compactMap { $0 }.joined(separator: " · "))
-                            }
-                        }
-                        .font(S.text(16)).foregroundStyle(S.sub)
-                    } else {
-                        Text(T(sport == .ride ? "today.first.ride" : "today.first.run")).font(S.text(16)).foregroundStyle(S.sub)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                Button { onStart(sport, route) } label: {
-                    Text(recorder.isActive ? T("today.running") : T("today.start.\(sport.rawValue)"))
-                }
-                .buttonStyle(StartButtonStyle(height: 56))
+        return VStack(alignment: .leading, spacing: 12) {
+            if let route {
+                GrowingRoute(route: route, activities: activities).id(route.id)
+                    .frame(maxWidth: .infinity).frame(height: typeSize.isAccessibilitySize ? 180 : 206)
+            } else {
+                OpenLoop().frame(maxWidth: .infinity).frame(height: typeSize.isAccessibilitySize ? 120 : 200)
             }
-            .padding(18)
-            .background(S.card)
-            .hrCardEdge()
+            VStack(alignment: .leading, spacing: 2) {
+                Text(route?.name ?? sport.title).font(S.head(28)).foregroundStyle(S.ink).lineLimit(2)
+                if let route {
+                    let count = Library.runs(of: route, in: activities).count
+                    let times = count == 1 ? T("today.times.one") : T("today.times", count)
+                    let time = best.map { T("today.best", RouteMath.durationText($0.moving)) }
+                    Group {
+                        if typeSize.isAccessibilitySize {
+                            if let time { Text(time) }
+                            Text(times)
+                        } else {
+                            Text([time, times].compactMap { $0 }.joined(separator: " · "))
+                        }
+                    }
+                    .font(S.text(16)).foregroundStyle(S.sub)
+                } else {
+                    Text(T(sport == .ride ? "today.first.ride" : "today.first.run")).font(S.text(16)).foregroundStyle(S.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Button { onStart(sport, route) } label: {
+                Text(recorder.isActive ? T("today.running") : T("today.start.\(sport.rawValue)"))
+            }
+            .buttonStyle(StartButtonStyle(height: 56))
             if !recorder.isActive {
                 let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
                 row {
@@ -127,64 +129,46 @@ struct TodayView: View {
         }
     }
 
-    // MARK: Hausrunden-Tafel
+    // MARK: Weitere Runden
 
-    private var table: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionLabel(text: T("routes.title"), trailing: typeSize.isAccessibilitySize ? nil : T("today.table.cols"))
-            VStack(spacing: 0) {
-                ForEach(Array(routes.enumerated()), id: \.element.id) { idx, route in
-                    if idx > 0 { Rectangle().fill(S.hair).frame(height: 1) }
-                    tableRow(route)
-                }
+    /// Höchstens zwei andere Runden, die häufigsten zuerst. Die Runde von oben steht nicht noch einmal da; alle stehen unter „Runden“.
+    @ViewBuilder private var others: some View {
+        let main = mainRoute.route?.id
+        let shown = routes.filter { $0.id != main }
+            .map { (route: $0, count: Library.runs(of: $0, in: activities).count) }
+            .sorted { $0.count > $1.count }.prefix(2).map(\.route)
+        VStack(spacing: 0) {
+            ForEach(shown) { route in
+                Rectangle().fill(S.hair).frame(height: 1)
+                otherRow(route)
             }
-            .background(S.card)
-            .hrCardEdge()
         }
     }
 
-    private func tableRow(_ route: HomeRoute) -> some View {
-        let runs = Library.runs(of: route, in: activities)
+    private func otherRow(_ route: HomeRoute) -> some View {
+        let last = Library.runs(of: route, in: activities).first
         let best = Library.best(of: route, in: activities)
-        let length = Library.length(of: route, in: activities)
-        // Abgekürzt: keine Zeit neben der Bestzeit, sonst sähe die kürzere Runde schneller aus.
-        let last = runs.first.map { Library.isWhole($0.distance, of: length) ? RouteMath.durationText($0.moving) : T("today.short") } ?? "–"
-        let time = Text(best.map { RouteMath.durationText($0.moving) } ?? "–").font(S.num(19)).foregroundStyle(S.ink)
-        let name = VStack(alignment: .leading, spacing: 1) {
-            Text(route.name).font(S.text(15, weight: .semibold)).foregroundStyle(S.ink)
-                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).multilineTextAlignment(.leading)
-            Text("\(Units.distance(length)) \(Units.distanceUnit) · \(route.sport.title)")
-                .font(S.text(12)).foregroundStyle(S.sub)
-        }
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
         return Button { onStart(route.sport, route) } label: {
-            Group {
-                if typeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 4) {
-                        name
-                        time
-                        Text(T("routes.last", last)).font(S.text(15)).foregroundStyle(S.sub)
-                    }
-                } else {
-                    HStack(spacing: 10) {
-                        RouteGlyph(points: route.shape, lineWidth: 2, showsStart: false)
-                            .frame(width: 30, height: 26)
-                        name
-                        Spacer()
-                        time
-                        Text(last).font(S.num(19, bold: false)).foregroundStyle(S.sub)
-                            .lineLimit(1).fixedSize()
-                            .frame(minWidth: 52, alignment: .trailing)
+            layout {
+                Text(route.name).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
+                    .lineLimit(large ? 2 : 1).multilineTextAlignment(.leading)
+                if !large { Spacer(minLength: 0) }
+                VStack(alignment: large ? .leading : .trailing, spacing: 0) {
+                    Text(best.map { RouteMath.durationText($0.moving) } ?? "–").font(S.num(20)).foregroundStyle(S.ink)
+                    if let last, let best {
+                        Text(Library.lastText(last, best: best, length: Library.length(of: route, in: activities)))
+                            .font(S.text(13)).foregroundStyle(S.sub)
                     }
                 }
+                .lineLimit(1).fixedSize()
             }
             .monospacedDigit()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 12).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T("today.row.a11y", route.name,
-                              best.map { RouteMath.durationText($0.moving) } ?? "–",
-                              runs.first.map { RouteMath.durationText($0.moving) } ?? "–"))
+        .accessibilityLabel(Library.spoken(route, in: activities))
     }
 }

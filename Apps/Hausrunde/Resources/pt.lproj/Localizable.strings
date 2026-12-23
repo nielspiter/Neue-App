@@ -24,8 +24,6 @@
 "today.title" = "Hoje";
 "today.start.a11y" = "Iniciar: %@";
 "today.week" = "Semana";
-"today.table.cols" = "Melhor · última";
-"today.row.a11y" = "%1$@: melhor %2$@, última %3$@";
 "week.a11y" = "Esta semana %1$@ %2$@ de %3$@";
 "routes.title" = "Voltas de casa";
 "routes.summary" = "%1$d reconhecidas · %2$d saídas";
@@ -63,7 +61,6 @@
 "sum.noSplits" = "Ainda sem parcial completo.";
 "sum.plusTeaser" = "Você já conhece esta volta. Com o Plus vê, trecho a trecho, onde ganhou ou perdeu tempo em relação ao melhor.";
 "sum.elevation" = "Altimetria";
-"sum.counts" = "Conta para %@.";
 "sum.save" = "Salvar";
 "sum.gpx" = "Compartilhar como GPX";
 "sum.delete" = "Excluir treino";
@@ -81,7 +78,6 @@
 "history.units" = "%d treinos";
 "history.free" = "Percurso livre";
 "history.periodLine" = "%1$d treinos · tempo %2$@ · %3$d em voltas";
-"me.private" = "Sem conta e sem servidor: seus treinos ficam guardados apenas neste iPhone.";
 "me.goal" = "Meta semanal";
 "me.goal.less" = "Diminuir meta";
 "me.goal.more" = "Aumentar meta";
@@ -95,7 +91,6 @@
 "me.export.detail" = "Todos os treinos em CSV; cada um em GPX";
 "me.health" = "Apple Saúde";
 "me.plus.active" = "Plus ativo";
-"me.plus.body" = "Diferença ao vivo em cada volta · comparação por trecho · resumos mensais e anuais";
 "me.plus.year" = "/ ano";
 "me.plus.month" = "/ mês";
 "me.plus.try" = "Teste 7 dias grátis";
@@ -106,7 +101,7 @@
 "me.restore.none" = "Nenhuma compra encontrada.";
 "me.delete" = "Excluir todos os treinos";
 "me.delete.confirm" = "Excluir todos os treinos e voltas deste iPhone? Não dá para desfazer.";
-"me.privacy.body" = "A localização só é usada durante a gravação. Este app não tem conta nem servidor.";
+"me.privacy.body" = "Tudo fica neste iPhone, sem conta e sem servidor. O Lapio só usa a localização durante a gravação.";
 "me.privacy.link" = "Privacidade";
 "me.terms" = "Termos";
 "me.support" = "Suporte";
@@ -251,6 +246,7 @@
 "sum.slower" = "mais lento";
 "sum.same" = "igual";
 "routes.last.short" = "última mais curta";
-"today.short" = "curta";
 "today.first.run" = "Corra um percurso duas vezes e ele vira sua volta de casa.";
 "today.first.ride" = "Pedale um percurso duas vezes e ele vira sua volta de casa.";
+"today.times" = "já %d vezes";
+"today.times.one" = "já uma vez";

@@ -81,7 +81,7 @@ final class HomeRoute {
     @Attribute(.unique) var id: UUID
     var name: String
     var sportRaw: String
-    /// Länge in Metern (aus der ersten Einheit).
+    /// Länge in Metern bei der Einheit, mit der die Runde entstand (Anhaltspunkt für `RouteMath.usualLength`).
     var length: Double
     var created: Date
     /// Bezugsspur (alle 25 m ein Punkt) für die Erkennung.

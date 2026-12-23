@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Auswertung „Die Runde ist die Auswertung“: Gesamtzeit groß, Abstand zur Bestzeit, die Runde je Kilometer gefärbt,
-/// Zahlen je Kilometer eingeklappt, Höhenprofil, Speichern-Block. Auch für gespeicherte Einheiten (ohne Speichern-Knopf).
+/// Zahlen je Kilometer und Höhenprofil eingeklappt, „Speichern“ fest unten. Auch für gespeicherte Einheiten (ohne Speichern-Knopf).
 struct SummaryView: View {
     enum Mode {
         case new(Recording)
@@ -17,11 +17,12 @@ struct SummaryView: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
-    @State private var savedNote: String?
     @State private var confirmDelete = false
     @State private var shareURL: URL?
+    @State private var gpxURL: URL?
     @State private var selected: Int?
-    @State private var showsAll = false
+    /// `-shotSplits` nur für Bildschirmfotos.
+    @State private var showsAll = UserDefaults.standard.bool(forKey: "shotSplits")
     @State private var showsPlus = false
     /// Breite der Zeitspalten, wächst mit der Schrift (höchstens so weit wie die Tafel).
     @ScaledMetric(relativeTo: .title2) private var scaledColumn: CGFloat = 56
@@ -58,55 +59,54 @@ struct SummaryView: View {
         }
     }
 
-    /// Bestzeit zum Vergleich: vorgewählte/erkannte Runde, bei gespeicherten Einheiten die schnellste andere Einheit der Runde.
-    private var target: RouteTarget? {
+    /// Runde dieser Einheit: vorgewählt, gespeichert oder an der Spur erkannt.
+    private var route: HomeRoute? {
         switch mode {
         case .new(let r):
-            if let t = r.target { return t }
-            // Ohne Ziel: passt die Spur zu einer Runde?
-            for route in routes where route.sport == r.sport && RouteMatcher.isSameRoute(r.points, route.shape) {
-                return Library.target(for: route, activities: activities)
-            }
-            return nil
+            if let id = r.target?.id { return routes.first { $0.id == id } }
+            return routes.first { $0.sport == r.sport && RouteMatcher.isSameRoute(r.points, $0.shape) }
         case .saved(let a):
-            guard let rid = a.routeID, let route = routes.first(where: { $0.id == rid }) else { return nil }
-            return Library.target(for: route, activities: activities, without: a.id)
+            return routes.first { $0.id == a.routeID }
+        }
+    }
+
+    /// Bestzeit zum Vergleich: bei gespeicherten Einheiten die schnellste andere ganze Runde. nil: Es gibt (noch) keine andere.
+    private func target(_ route: HomeRoute?) -> RouteTarget? {
+        switch mode {
+        case .new(let r): return r.target ?? route.flatMap { Library.target(for: $0, activities: activities) }
+        case .saved(let a): return route.flatMap { Library.target(for: $0, activities: activities, without: a.id) }
         }
     }
 
     var body: some View {
-        let target = self.target
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    header(target)
-                    result(target)
-                    if target != nil, !compares { plusTeaser }
-                    allSplits(target)
-                    elevation
-                    if case .new = mode { saveBlock } else { savedActions }
-                }
-                .padding(16)
+        let route = self.route, target = self.target(route)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                header(target, name: target?.name ?? route?.name ?? sport.title)
+                result(target)
+                if target != nil, !compares { plusTeaser }
+                allSplits(target)
             }
-            .hrScreen()
-            .task { makeShareImage() }
-            .fullScreenCover(isPresented: $showsPlus) { PlusView() }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    if case .saved = mode { Button(T("common.done")) { onDone() } }
-                }
-            }
+            .padding(16)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if case .new(let r) = mode { saveButton(r) }
+        }
+        .hrScreen()
+        .task { makeFiles(target, name: target?.name ?? route?.name ?? sport.title) }
+        .fullScreenCover(isPresented: $showsPlus) { PlusView() }
+        .confirmationDialog(T("sum.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) { deleteButton }
     }
 
-    private func header(_ target: RouteTarget?) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            FlowLayout(spacing: 0) {
-                Text(target?.name ?? sport.title)
-                Text(verbatim: (typeSize.isAccessibilitySize ? "" : " · ")
-                     + start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale)))
+    private func header(_ target: RouteTarget?, name: String) -> some View {
+        // Bei sehr großer Schrift stehen die Symbole in einer eigenen Zeile über dem Namen.
+        let top = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+        return VStack(alignment: .leading, spacing: 4) {
+            top {
+                if typeSize.isAccessibilitySize { icons }
+                title(name).frame(maxWidth: .infinity, alignment: .leading)
+                if !typeSize.isAccessibilitySize { icons }
             }
-            .font(S.text(15, weight: .semibold)).foregroundStyle(S.sub)
             // Zeit und Abstand gehören in eine Zeile; bei sehr großer Schrift steht der Abstand darunter, nie halb umgebrochen.
             let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
                                                     : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
@@ -135,6 +135,50 @@ struct SummaryView: View {
         }
     }
 
+    private func title(_ name: String) -> some View {
+        FlowLayout(spacing: 0) {
+            Text(name)
+            Text(verbatim: (typeSize.isAccessibilitySize ? "" : " · ")
+                 + start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale)))
+        }
+        .font(S.text(15, weight: .semibold)).foregroundStyle(S.sub)
+    }
+
+    /// Teilen, Löschen und bei gespeicherten Einheiten Schließen: kleine Symbole, damit unten nur ein Knopf steht.
+    private var icons: some View {
+        HStack(spacing: 0) {
+            if let shareURL, let gpxURL {
+                Menu {
+                    ShareLink(item: shareURL) { Label(T("share.image"), systemImage: "photo") }
+                    ShareLink(item: gpxURL) { Label(T("sum.gpx"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
+                } label: { icon("square.and.arrow.up") }
+                .accessibilityLabel(T("share.image"))
+                .accessibilityHint(T("share.zone"))
+            } else if let shareURL {
+                ShareLink(item: shareURL) { icon("square.and.arrow.up") }
+                    .accessibilityLabel(T("share.image"))
+                    .accessibilityHint(T("share.zone"))
+            }
+            Button { confirmDelete = true } label: { icon("trash") }
+                .accessibilityLabel(T(isNew ? "rec.discard" : "sum.delete"))
+            if !isNew {
+                Button { onDone() } label: { icon("xmark") }.accessibilityLabel(T("common.done"))
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, -12)
+    }
+
+    private func icon(_ name: String) -> some View {
+        Image(systemName: name).font(.system(size: 18, weight: .medium)).foregroundStyle(S.ink)
+            .frame(width: 44, height: 44).contentShape(Rectangle())
+    }
+
+    private var isNew: Bool {
+        if case .new = mode { return true }
+        return false
+    }
+
     /// Vergleich mit der Bestzeit ist frei (Plus oder Beispieldaten).
     private var compares: Bool { core.purchases.hasAccess || DemoData.requested }
 
@@ -144,7 +188,7 @@ struct SummaryView: View {
             let pts = points
             let index = RouteBook.splitIndex(pts, every: Units.unitMeters)
             let rows = RouteBook.compareSplits(today: pts, best: compares ? target?.best ?? [] : [], every: Units.unitMeters)
-            let gaps = rows.map { row in row.best.map { row.today - $0 } }
+            let gaps = rows.map { row in row.best.map { RouteMath.shownGap(row.today, $0) } }
             let shown = selected ?? RouteResult.weakest(gaps)
             VStack(alignment: .leading, spacing: 8) {
                 GeometryReader { geo in
@@ -157,7 +201,7 @@ struct SummaryView: View {
                             select(RouteResult.hit(drag.location, points: pts, index: index, size: geo.size), of: rows.count)
                         })
                 }
-                .frame(height: typeSize.isAccessibilitySize ? 340 : 280)
+                .frame(height: 340)
                 if gaps.contains(where: { $0 != nil }) { RouteLegend() }
             }
             .accessibilityElement(children: .ignore)
@@ -176,22 +220,38 @@ struct SummaryView: View {
         Haptics.tick()
     }
 
+    /// Name eines Abschnitts wie in der Tafel: „km 6“, der angefangene letzte „0,4 km“.
+    static func splitName(_ i: Int, points: [GeoPoint]) -> String {
+        let whole = RouteMath.splits(points, every: Units.unitMeters).count
+        guard i >= whole else { return "\(Units.distanceUnit) \(i + 1)" }
+        return "\(restLabel(points)) \(Units.distanceUnit)"
+    }
+
+    private static func restLabel(_ points: [GeoPoint]) -> String {
+        // Wenige Meter mit zwei Stellen, sonst stünde dort „0,0“.
+        let rest = RouteBook.restMeters(points, every: Units.unitMeters)
+        return rest < 100 ? Units.distanceLive(rest) : Units.distance(rest)
+    }
+
     private func splitText(_ i: Int, row: (today: TimeInterval, best: TimeInterval?)) -> String {
-        "\(Units.distanceUnit) \(i + 1) · \(RouteMath.durationText(row.today))" + (row.best.map { " · " + Units.gap(row.today - $0) } ?? "")
+        "\(Self.splitName(i, points: points)) · \(RouteMath.durationText(row.today))"
+            + (row.best.map { " · " + Units.gap(RouteMath.shownGap(row.today, $0)) } ?? "")
     }
 
     private func lens(_ i: Int, rows: [(today: TimeInterval, best: TimeInterval?)]) -> RouteLens? {
         guard rows.indices.contains(i) else { return nil }
-        let gap = rows[i].best.map { rows[i].today - $0 }
-        return RouteLens(split: i, title: "\(Units.distanceUnit) \(i + 1)", value: gap.map { Units.gap($0) } ?? RouteMath.durationText(rows[i].today),
+        let gap = rows[i].best.map { RouteMath.shownGap(rows[i].today, $0) }
+        return RouteLens(split: i, title: Self.splitName(i, points: points), value: gap.map { Units.gap($0) } ?? RouteMath.durationText(rows[i].today),
                          verdict: RouteVerdict.of(gap))
     }
 
     /// Die Zahlen zu jedem Kilometer, erst auf Wunsch.
     @ViewBuilder private func allSplits(_ target: RouteTarget?) -> some View {
         DisclosureGroup(isExpanded: $showsAll) {
-            Group {
+            VStack(alignment: .leading, spacing: 18) {
                 if let target, compares { splitTable(target) } else { plainSplits }
+                elevation
+                if shareURL != nil { Text(T("share.zone")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true) }
             }
             .padding(.top, 10)
         } label: {
@@ -204,7 +264,7 @@ struct SummaryView: View {
     /// Tafel: Abschnitt · heute · Abstand · Bestzeit.
     private func splitTable(_ target: RouteTarget) -> some View {
         let rows = RouteBook.compareSplits(today: points, best: target.best, every: Units.unitMeters)
-        let rest = RouteBook.restMeters(points, every: Units.unitMeters)
+        let whole = RouteMath.splits(points, every: Units.unitMeters).count
         return VStack(spacing: 0) {
             HStack {
                 Text(Units.distanceUnit).frame(width: column * 0.65, alignment: .leading)
@@ -212,17 +272,15 @@ struct SummaryView: View {
                 Text(T("sum.gap")).frame(maxWidth: .infinity)
                 Text(T("sum.best")).frame(width: column, alignment: .trailing)
             }
-            .font(S.text(12, weight: .semibold)).foregroundStyle(S.sub)
+            .font(S.text(13, weight: .semibold)).foregroundStyle(S.sub)
             .padding(.horizontal, 12).padding(.vertical, 8)
             ForEach(0..<rows.count, id: \.self) { i in
                 Rectangle().fill(S.hair).frame(height: 1)
                 HStack {
-                    Text(i == rows.count - 1 && rest > 20 && rows.count > Int(distance / Units.unitMeters)
-                         ? (rest / Units.unitMeters).formatted(.number.precision(.fractionLength(1)).locale(LanguageChoice.locale))
-                         : "\(i + 1)")
+                    Text(i < whole ? "\(i + 1)" : Self.restLabel(points))
                         .font(S.num(17, bold: false)).frame(width: column * 0.65, alignment: .leading)
                     Text(RouteMath.durationText(rows[i].today)).font(S.num(17)).frame(width: column, alignment: .trailing)
-                    Text(rows[i].best.map { Units.gap(rows[i].today - $0) } ?? "–").font(S.num(17)).frame(maxWidth: .infinity)
+                    Text(rows[i].best.map { Units.gap(RouteMath.shownGap(rows[i].today, $0)) } ?? "–").font(S.num(17)).frame(maxWidth: .infinity)
                     Text(rows[i].best.map { RouteMath.durationText($0) } ?? "–").font(S.num(17, bold: false))
                         .foregroundStyle(S.sub).frame(width: column, alignment: .trailing)
                 }
@@ -259,26 +317,16 @@ struct SummaryView: View {
         .buttonStyle(.plain)
     }
 
-    @MainActor private func makeShareImage() {
+    @MainActor private func makeFiles(_ target: RouteTarget?, name: String) {
+        if case .saved(let a) = mode { gpxURL = Export.gpx(a) }
         guard shareURL == nil, points.count > 2 else { return }
-        let t = target
         let pts = points
-        let rows = RouteBook.compareSplits(today: pts, best: compares ? t?.best ?? [] : [], every: Units.unitMeters)
-        let card = ShareCard(title: t?.name ?? sport.title, date: start, points: pts, moving: moving, distance: distance,
-                             sport: sport, gap: compares ? t.flatMap { Library.gap(moving: moving, distance: distance, to: $0) } : nil,
+        let rows = RouteBook.compareSplits(today: pts, best: compares ? target?.best ?? [] : [], every: Units.unitMeters)
+        let card = ShareCard(title: name, date: start, points: pts, moving: moving, distance: distance,
+                             sport: sport, gap: compares ? target.flatMap { Library.gap(moving: moving, distance: distance, to: $0) } : nil,
                              index: RouteBook.splitIndex(pts, every: Units.unitMeters),
-                             gaps: rows.map { row in row.best.map { row.today - $0 } })
+                             gaps: rows.map { row in row.best.map { RouteMath.shownGap(row.today, $0) } })
         shareURL = card.fileURL()
-    }
-
-    @ViewBuilder private var shareImageButton: some View {
-        if let shareURL {
-            VStack(alignment: .leading, spacing: 4) {
-                ShareLink(item: shareURL) { Label(T("share.image"), systemImage: "photo") }
-                    .buttonStyle(OutlineButtonStyle())
-                Text(T("share.zone")).font(S.text(13)).foregroundStyle(S.sub)
-            }
-        }
     }
 
     private var elevation: some View {
@@ -293,48 +341,29 @@ struct SummaryView: View {
         }
     }
 
-    private var saveBlock: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let target {
-                Text(T("sum.counts", target.name)).font(S.text(14)).foregroundStyle(S.sub)
+    private func saveButton(_ recording: Recording) -> some View {
+        Button {
+            let saved = Library.save(recording, context: context)
+            Task {
+                if await HealthLink.write(saved) != nil { try? context.save() }
             }
-            Button {
-                if case .new(let r) = mode {
-                    let saved = Library.save(r, context: context)
-                    Task {
-                        if await HealthLink.write(saved) != nil { try? context.save() }
-                    }
-                    Haptics.success()
-                    core.notePositiveMoment()
-                }
-                onDone()
-            } label: { Text(T("sum.save")) }
-            .buttonStyle(StartButtonStyle())
-            shareImageButton
-            Button(role: .destructive) { onDone() } label: { Text(T("rec.discard")) }
-                .buttonStyle(OutlineButtonStyle())
-        }
+            Haptics.success()
+            core.notePositiveMoment()
+            onDone()
+        } label: { Text(T("sum.save")) }
+        .buttonStyle(StartButtonStyle(height: 56))
+        .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
+        .background(S.bg)
     }
 
-    @ViewBuilder private var savedActions: some View {
-        if case .saved(let a) = mode {
-            VStack(spacing: 10) {
-                shareImageButton
-                if let url = Export.gpx(a) {
-                    ShareLink(item: url) { Label(T("sum.gpx"), systemImage: "square.and.arrow.up") }
-                        .buttonStyle(OutlineButtonStyle())
-                }
-                Button(role: .destructive) { confirmDelete = true } label: { Label(T("sum.delete"), systemImage: "trash") }
-                    .buttonStyle(OutlineButtonStyle())
+    private var deleteButton: some View {
+        Button(T(isNew ? "rec.discard" : "sum.delete"), role: .destructive) {
+            if case .saved(let a) = mode {
+                HealthLink.ignore([a.healthID].compactMap { $0 })
+                context.delete(a)
+                try? context.save()
             }
-            .confirmationDialog(T("sum.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button(T("sum.delete"), role: .destructive) {
-                    HealthLink.ignore([a.healthID].compactMap { $0 })
-                    context.delete(a)
-                    try? context.save()
-                    onDone()
-                }
-            }
+            onDone()
         }
     }
 }

@@ -51,6 +51,13 @@ struct HistoryView: View {
         }
         .hrScreen()
         .fullScreenCover(isPresented: $showsPlus) { PlusView() }
+        #if DEBUG
+        .task {
+            // Belegbild einer gespeicherten Einheit (kurz warten, bis die Beispiele da sind).
+            try? await Task.sleep(for: .seconds(1))
+            if UserDefaults.standard.string(forKey: "shotOpen") == "saved" { open = activities.first { $0.routeID == DemoData.lakeID } }
+        }
+        #endif
         .sheet(item: $open) { a in SummaryView(mode: .saved(a)) { open = nil } }
     }
 
@@ -64,13 +71,16 @@ struct HistoryView: View {
     private var weeks: some View {
         let strongest = weekStarts.prefix(6).flatMap { Library.weekBand(activities, weekOf: $0).kmPerDay }.max()
         return VStack(alignment: .leading, spacing: 18) {
+            if typeSize.isAccessibilitySize {
+                weekList
+            } else {
             // Gestapelte Bänder der letzten Wochen, die Wochentage stehen einmal darüber.
             VStack(spacing: 6) {
                 HStack(spacing: 8) {
-                    Color.clear.frame(width: 44, height: 1)
+                    Color.clear.frame(width: 52, height: 1)
                     HStack(spacing: 0) {
                         ForEach(Array(WeekBandView.dayLetters.enumerated()), id: \.offset) { _, letter in
-                            Text(letter).font(S.text(11)).foregroundStyle(S.sub).frame(maxWidth: .infinity)
+                            Text(letter).font(S.text(13)).foregroundStyle(S.sub).frame(maxWidth: .infinity)
                         }
                     }
                     Color.clear.frame(width: 40, height: 1)
@@ -79,7 +89,7 @@ struct HistoryView: View {
                 ForEach(weekStarts.prefix(6), id: \.self) { start in
                     HStack(spacing: 8) {
                         Text(T("history.kw", cal.component(.weekOfYear, from: start)))
-                            .font(S.text(11, weight: .semibold)).foregroundStyle(S.sub).frame(width: 44, alignment: .leading)
+                            .font(S.text(13, weight: .medium)).foregroundStyle(S.sub).lineLimit(1).fixedSize().frame(width: 52, alignment: .leading)
                         WeekBandView(band: Library.weekBand(activities, weekOf: start), height: 26, showsDays: false, maxKm: strongest)
                         Text(Units.distance(Library.weekBand(activities, weekOf: start).total * Units.unitMeters))
                             .font(S.num(15, bold: false)).foregroundStyle(S.ink).monospacedDigit()
@@ -88,10 +98,11 @@ struct HistoryView: View {
                 }
             }
             .padding(12)
-            // Säulenbild mit festen Spalten; die Zahlen stehen darunter in jeder Größe noch einmal.
+            // Säulenbild mit festen Spalten; bei sehr großer Schrift steht stattdessen `weekList`.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .background(S.card)
             .hrCardEdge()
+            }
 
             ForEach(weekStarts, id: \.self) { start in
                 let items = activities.filter { cal.isDate($0.start, equalTo: start, toGranularity: .weekOfYear) }
@@ -103,6 +114,25 @@ struct HistoryView: View {
                         Rectangle().fill(S.hair).frame(height: 1)
                     }
                 }
+            }
+        }
+    }
+
+    /// Sehr große Schrift: je Woche eine Zeile und ein Balken statt des Säulenbilds.
+    private var weekList: some View {
+        let weeks = weekStarts.prefix(6).map { (start: $0, km: Library.weekBand(activities, weekOf: $0).total) }
+        let most = max(weeks.map(\.km).max() ?? 1, 0.1)
+        return VStack(alignment: .leading, spacing: 14) {
+            ForEach(weeks, id: \.start) { week in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(T("history.kw", cal.component(.weekOfYear, from: week.start))) · \(Units.distance(week.km * Units.unitMeters)) \(Units.distanceUnit)")
+                        .font(S.text(14, weight: .medium)).foregroundStyle(S.ink).monospacedDigit()
+                    GeometryReader { geo in
+                        Capsule().fill(S.ac).frame(width: max(10, geo.size.width * week.km / most))
+                    }
+                    .frame(height: 10)
+                }
+                .accessibilityElement(children: .combine)
             }
         }
     }
@@ -121,7 +151,7 @@ struct HistoryView: View {
             line {
                 VStack(alignment: large ? .leading : .center, spacing: 0) {
                     Text(a.start.formatted(.dateTime.weekday(.abbreviated).locale(LanguageChoice.locale)))
-                        .font(S.text(12)).foregroundStyle(S.sub)
+                        .font(S.text(13)).foregroundStyle(S.sub)
                     Text(a.start.formatted(.dateTime.day().locale(LanguageChoice.locale)))
                         .font(S.num(22)).foregroundStyle(S.ink)
                 }
@@ -129,12 +159,12 @@ struct HistoryView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(routes.first { $0.id == a.routeID }?.name ?? T("history.free"))
                         .font(S.text(16, weight: .semibold)).foregroundStyle(S.ink).lineLimit(large ? 2 : 1)
-                    Text("\(a.sport.title) · \(a.source.title)").font(S.text(12)).foregroundStyle(S.sub)
+                    Text("\(a.sport.title) · \(a.source.title)").font(S.text(13)).foregroundStyle(S.sub)
                 }
                 if !large { Spacer() }
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text(Units.distance(a.distance)).font(S.num(20)).foregroundStyle(S.ink)
-                    Text(Units.distanceUnit).font(S.text(11)).foregroundStyle(S.sub)
+                    Text(Units.distanceUnit).font(S.text(13)).foregroundStyle(S.sub)
                 }
                 Text(RouteMath.durationText(a.moving)).font(S.num(17, bold: false)).foregroundStyle(S.sub)
                     .frame(minWidth: 52, alignment: .trailing)
@@ -171,7 +201,7 @@ struct HistoryView: View {
                     .frame(height: 8)
                     Text(T(items.count == 1 ? "history.periodLine.one" : "history.periodLine", items.count, RouteMath.durationText(items.reduce(0) { $0 + $1.moving }),
                            items.filter { $0.routeID != nil }.count))
-                        .font(S.text(12)).foregroundStyle(S.sub)
+                        .font(S.text(13)).foregroundStyle(S.sub)
                 }
                 .padding(12)
                 Rectangle().fill(S.hair).frame(height: 1)

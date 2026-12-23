@@ -54,25 +54,28 @@ struct PlusView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(S.ink)
-                        .frame(width: 44, height: 44, alignment: .leading)
-                }
-                .accessibilityLabel(T("plus.close"))
-                // Größte Schrift: gleich zum Preis, das Bild entfällt.
-                if !size.isAccessibilitySize {
-                    RouteRace(shape: RouteGlyph.sample, mine: 4520, best: 4550, names: (T("rec.legend.you"), T("routes.best")))
-                        .frame(maxWidth: .infinity).frame(height: 180)
+                ZStack(alignment: .topLeading) {
+                    // Größte Schrift: gleich zum Preis, das Bild entfällt.
+                    if !size.isAccessibilitySize {
+                        RouteRace(shape: RouteGlyph.sample, mine: 4520, best: 4550, names: (T("rec.legend.you"), T("routes.best")), avoidsLine: true)
+                            .frame(maxWidth: .infinity).frame(height: 204)
+                    }
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(S.ink)
+                            .frame(width: 44, height: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(T("plus.close"))
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("paywall.headline")).font(S.head(30)).foregroundStyle(S.ink)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .accessibilityAddTraits(.isHeader)
-                    if !size.isAccessibilitySize { Text(T("me.plus.body")).font(S.text(16)).foregroundStyle(S.sub) }
+                    if !size.isAccessibilitySize { PlusLines() }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 offers
-                if size.isAccessibilitySize { Text(T("me.plus.body")).font(S.text(16)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true) }
+                if size.isAccessibilitySize { PlusLines() }
                 Text(T("paywall.free")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
                 // Bei sehr großer Schrift scrollt das Kleingedruckte mit, sonst verdeckte es die Tarife.
                 if size.isAccessibilitySize { small }
@@ -206,5 +209,16 @@ struct PlusView: View {
         } catch {
             note = error.localizedDescription
         }
+    }
+}
+
+/// Was Plus kann, in drei Zeilen (Bezahlseite und „Ich“).
+struct PlusLines: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(["live", "splits", "year"], id: \.self) { Text(T("paywall.b.\($0)")) }
+        }
+        .font(S.text(16)).foregroundStyle(S.ink)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

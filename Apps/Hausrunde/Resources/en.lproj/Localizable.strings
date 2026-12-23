@@ -24,8 +24,6 @@
 "today.title" = "Today";
 "today.start.a11y" = "Start %@";
 "today.week" = "Week";
-"today.table.cols" = "Best · last";
-"today.row.a11y" = "%1$@: best %2$@, last %3$@";
 "week.a11y" = "This week %1$@ %2$@ of %3$@";
 "routes.title" = "Home loops";
 "routes.summary" = "%1$d found · done %2$d times";
@@ -63,7 +61,6 @@
 "sum.noSplits" = "No full split yet.";
 "sum.plusTeaser" = "You know this loop. With Plus you see, split by split, where you gained or lost time against your best.";
 "sum.elevation" = "Elevation";
-"sum.counts" = "Counts for %@.";
 "sum.save" = "Save";
 "sum.gpx" = "Share as GPX";
 "sum.delete" = "Delete workout";
@@ -81,7 +78,6 @@
 "history.units" = "%d workouts";
 "history.free" = "Free route";
 "history.periodLine" = "%1$d workouts · time %2$@ · %3$d on home loops";
-"me.private" = "No account, no server: your workouts are stored only on this iPhone.";
 "me.goal" = "Weekly goal";
 "me.goal.less" = "Lower weekly goal";
 "me.goal.more" = "Raise weekly goal";
@@ -95,7 +91,6 @@
 "me.export.detail" = "All workouts as CSV; each one as GPX";
 "me.health" = "Apple Health";
 "me.plus.active" = "Plus active";
-"me.plus.body" = "Live gap to your best on every home loop · split-by-split comparison · monthly and yearly totals";
 "me.plus.year" = "/ year";
 "me.plus.month" = "/ month";
 "me.plus.try" = "Try 7 days free";
@@ -106,7 +101,7 @@
 "me.restore.none" = "No purchase found.";
 "me.delete" = "Delete all workouts";
 "me.delete.confirm" = "Delete all workouts and loops from this iPhone? This cannot be undone.";
-"me.privacy.body" = "Location is used only while recording. This app has no account and no server.";
+"me.privacy.body" = "Everything stays on this iPhone, with no account and no server. Lapio uses your location only while recording.";
 "me.privacy.link" = "Privacy";
 "me.terms" = "Terms";
 "me.support" = "Support";
@@ -251,6 +246,7 @@
 "sum.slower" = "slower";
 "sum.same" = "same";
 "routes.last.short" = "last was shorter";
-"today.short" = "shorter";
 "today.first.run" = "Run a route twice and it becomes your home loop.";
 "today.first.ride" = "Ride a route twice and it becomes your home loop.";
+"today.times" = "%d times so far";
+"today.times.one" = "once so far";

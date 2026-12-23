@@ -31,7 +31,8 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(RouteVerdict.of(1.4), .even)
         XCTAssertEqual(RouteVerdict.of(6), .slower)
         XCTAssertEqual(RouteVerdict.of(nil), .even)
-        XCTAssertEqual(RouteVerdict.faster.width, RouteVerdict.slower.width, "beide Farben gleich stark")
+        XCTAssertGreaterThanOrEqual(RouteVerdict.faster.width, RouteVerdict.slower.width + 2, "auch ohne Farbe zu unterscheiden")
+        XCTAssertGreaterThanOrEqual(RouteVerdict.slower.width, RouteVerdict.even.width + 2)
         XCTAssertEqual(RouteResult.weakest([3, -9, 4, nil]), 2, "der langsamste, nicht der auffälligste")
         XCTAssertEqual(RouteResult.weakest([1, -9, -3]), 1, "keiner langsamer: der schnellste")
         XCTAssertNil(RouteResult.weakest([nil, nil]))
@@ -48,8 +49,7 @@ final class LibraryTests: XCTestCase {
         let after = try XCTUnwrap(Library.target(for: route, activities: [full, short], without: short.id))
         XCTAssertNil(Library.gap(moving: short.moving, distance: short.distance, to: after))
         // Die ganze Runde gegen eine abgekürzte wäre genauso falsch.
-        let turned = try XCTUnwrap(Library.target(for: route, activities: [full, short], without: full.id))
-        XCTAssertNil(Library.gap(moving: full.moving, distance: full.distance, to: turned))
+        XCTAssertNil(Library.target(for: route, activities: [full, short], without: full.id), "eine Abkürzung ist nie Bestzeit einer anderen Einheit")
         // Gegenbeispiele: ganze Runde, auch 1 % kürzer gemessen, behält ihren Abstand.
         XCTAssertEqual(Library.gap(moving: 1512, distance: 4950, to: before), 12)
         XCTAssertEqual(Library.gap(moving: 1490, distance: 5080, to: before), -10)
@@ -66,6 +66,84 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(Library.best(of: route, in: all + [run(4500, 1395)])?.moving, 1480, "die Abkürzung zählt weiter nicht")
         XCTAssertEqual(Library.best(of: route, in: [run(5000, 1500), run(4500, 1395), run(4500, 1390)])?.moving, 1500)
         XCTAssertEqual(Library.length(of: route, in: []), 5150)
+    }
+
+    /// H1: Umwege und Abkürzungen verschieben weder Rundenlänge noch Bestzeit; eine dauerhaft geänderte Strecke zählt.
+    func testUmwegeUndAbkuerzungenVerfaelschenNichts() {
+        func best(_ measured: Double, _ runs: [(Double, Double)]) -> (length: Double, time: Double?) {
+            let route = HomeRoute(name: "Ost", sport: .run, length: measured, shape: [])
+            let all = runs.enumerated().map { i, run in
+                Activity(start: Date(timeIntervalSince1970: Double(i) * 86_400), sport: .run, distance: run.0, moving: run.1, routeID: route.id)
+            }
+            // Die Reihenfolge in der Liste darf nichts ändern, nur das Datum zählt.
+            XCTAssertEqual(Library.best(of: route, in: all.reversed())?.moving, Library.best(of: route, in: all)?.moving)
+            return (Library.length(of: route, in: all), Library.best(of: route, in: all)?.moving)
+        }
+        let full = [(5000.0, 1500.0), (5000.0, 1480.0)]
+        func cut(_ n: Int) -> [(Double, Double)] { Array(repeating: (4800, 1440), count: n) }
+        // Die beiden Reihen aus der Prüfung.
+        XCTAssertEqual(best(5000, full + [(5400, 1620)]).time, 1480)
+        XCTAssertEqual(best(5000, full + cut(3)).time, 1480)
+        // Verschiedene Umwege, dazwischen immer wieder die ganze Runde.
+        XCTAssertEqual(best(5000, full + [(5400, 1620), (5250, 1590), (5000, 1510), (4700, 1400), (5480, 1650)]).time, 1480)
+        XCTAssertEqual(best(5000, full + cut(4) + [(5000, 1490)] + cut(4)).time, 1480)
+        // Fünfmal in Folge gleich anders: Die Strecke ist geändert. Eine einzelne alte Runde ändert sie nicht zurück, fünf schon.
+        XCTAssertEqual(best(5000, full + cut(5)).length, 4800)
+        XCTAssertEqual(best(5000, full + cut(5) + [(5000, 1490)]).length, 4800)
+        XCTAssertEqual(best(5000, full + cut(5) + Array(repeating: (5000, 1470), count: 5)).time, 1470)
+        XCTAssertEqual(best(5000, full + Array(repeating: (5300, 1600), count: 5)).time, 1600, "länger geworden: die kurze alte Zeit zählt nicht mehr")
+        // Der Umweg stand am Anfang: Er bestimmt die Länge nicht auf Dauer.
+        XCTAssertEqual(best(5400, [(5000, 1500), (5400, 1620), (5000, 1480), (5000, 1490)]).time, 1480)
+        XCTAssertEqual(best(5000, [(5400, 1620), (5000, 1500)]).time, 1500)
+        // Sehr wenige Einheiten.
+        XCTAssertEqual(best(5000, []).length, 5000)
+        XCTAssertNil(best(5000, []).time)
+        XCTAssertEqual(best(5000, [(4950, 1490)]).time, 1490)
+        // GPS schwankt um 1 %: jede ganze Runde zählt, die Abkürzung um 8 % nie.
+        let shaky = [5040.0, 4960, 5010, 4975, 5050, 4955, 5000, 5030].enumerated().map { ($0.element, 1500 - Double($0.offset)) }
+        XCTAssertEqual(best(4960, shaky).time, 1493)
+        XCTAssertEqual(best(4960, shaky + [(4600, 1380), (4600, 1375)]).time, 1493)
+    }
+
+    /// Der Abstand passt immer zu den beiden Zeiten, die danebenstehen.
+    func testAbstandAusDenAngezeigtenSekunden() throws {
+        XCTAssertEqual(RouteMath.durationText(2418.6), "40:19")
+        XCTAssertEqual(RouteMath.durationText(2383.4), "39:43")
+        XCTAssertEqual(Units.gap(RouteMath.shownGap(2418.6, 2383.4)), "+36 s")
+        let route = HomeRoute(name: "See", sport: .run, length: 7400, shape: [])
+        let best = Activity(start: .distantPast, sport: .run, distance: 7400, moving: 2383.4, routeID: route.id)
+        let last = Activity(start: .now, sport: .run, distance: 7400, moving: 2418.6, routeID: route.id)
+        let target = try XCTUnwrap(Library.target(for: route, activities: [best, last], without: last.id))
+        XCTAssertEqual(Library.gap(moving: last.moving, distance: last.distance, to: target), 36)
+        XCTAssertTrue(Library.lastText(last, best: best, length: 7400).contains("+36 s"))
+    }
+
+    /// H3: VoiceOver sagt bei einer Abkürzung dasselbe wie die Zeile, keine Zeit, die schneller klingt als die Bestzeit.
+    func testVorlesenNenntDieAbkuerzung() {
+        let route = HomeRoute(name: "Ost", sport: .run, length: 5000, shape: [])
+        let full = Activity(start: .distantPast, sport: .run, distance: 5000, moving: 1500, routeID: route.id)
+        let short = Activity(start: .now, sport: .run, distance: 4500, moving: 1395, routeID: route.id)
+        let text = Library.spoken(route, in: [full, short])
+        XCTAssertTrue(text.contains("25:00") && text.contains(T("routes.last.short")), text)
+        XCTAssertFalse(text.contains("23:15"), text)
+    }
+
+    /// H4: Der angefangene letzte Kilometer heißt überall nach seiner Länge.
+    func testLetzterAbschnittHeisstNachSeinerLaenge() {
+        let pts = track(4500, secPerKm: 310)
+        XCTAssertEqual(SummaryView.splitName(3, points: pts), "\(Units.distanceUnit) 4")
+        XCTAssertEqual(SummaryView.splitName(4, points: pts), "\(Units.distance(500)) \(Units.distanceUnit)")
+        XCTAssertEqual(SummaryView.splitName(4, points: track(5000, secPerKm: 310)), "\(Units.distanceUnit) 5")
+    }
+
+    /// Ringe: einer je Lauf, höchstens sechs, und genau einer für die Bestzeit, auch wenn sie lange her ist.
+    func testRingeJeLauf() {
+        let runs = (0..<9).map { _ in UUID() }
+        XCTAssertEqual(GrowthRings.rings(runs: Array(runs.prefix(2)), best: runs[0]), [true, false])
+        XCTAssertEqual(GrowthRings.rings(runs: runs, best: runs[8]), [false, false, false, false, false, true])
+        XCTAssertEqual(GrowthRings.rings(runs: runs, best: runs[1]), [true, false, false, false, false, false])
+        XCTAssertEqual(GrowthRings.rings(runs: [], best: nil), [])
+        XCTAssertEqual(GrowthRings.rings(runs: runs, best: nil).count, 6)
     }
 
     /// Der letzte Teilkilometer wird mit derselben Strecke verglichen, nicht mit einem ganzen Kilometer.
