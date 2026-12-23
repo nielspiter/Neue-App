@@ -114,7 +114,7 @@ struct Bezahlseite: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf
-                    tarifListe(tarife, wahl: wahl).padding(.top, 20)
+                    tarifListe(tarife, wahl: wahl).dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 20)
                     if let wahl, wahl.testTage > 1, zusage != .none {
                         // Zugesagt wird die Erinnerung nur, wenn sie auch kommen kann.
                         klein(T(zusage == .sure ? "pay.reminder" : "pay.reminder.ask", wahl.testTage - 1)).padding(.top, 12)
@@ -157,7 +157,7 @@ struct Bezahlseite: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         // Damit der Jahrespreis auch bei größter Schrift ohne Rollen zu sehen ist.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     // MARK: Tarife
@@ -199,7 +199,7 @@ struct Bezahlseite: View {
             Circle().strokeBorder(an ? Palette.text : Palette.neben, lineWidth: an ? 7 : 1.5).frame(width: 22, height: 22).accessibilityHidden(true)
             FlexRow {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(tarif.titel).schrift(an ? .stark : .text).foregroundStyle(Palette.text)
+                    Text(tarif.titel).schrift(an ? .stark : .zeile).foregroundStyle(Palette.text)
                     if tarif.testTage > 0 { Text(T("pay.trial.note", tarif.testTage)).schrift(.neben).foregroundStyle(Palette.neben) }
                     if tarif.guenstiger, let monat = tarif.proMonat {
                         Text(T("pay.perMonthValue", monat)).schrift(.neben).foregroundStyle(Palette.neben)
@@ -207,7 +207,7 @@ struct Bezahlseite: View {
                 }
                 FlexGap()
                 VStack(alignment: gross ? .leading : .trailing, spacing: 0) {
-                    Text(tarif.preis).schrift(an ? .stark : .text).foregroundStyle(Palette.text)
+                    Text(tarif.preis).schrift(an ? .stark : .zeile).foregroundStyle(Palette.text)
                     Text(T("pay.per", tarif.zeitraum)).schrift(.neben).foregroundStyle(Palette.neben)
                 }
             }
@@ -242,7 +242,7 @@ struct Bezahlseite: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if gross {
                         // Große Schrift: volle Breite für den Text, sonst brechen lange Wörter mitten durch.
-                        Text(b.text).schrift(.text).foregroundStyle(Palette.text)
+                        Text(b.text).schrift(.zeile).foregroundStyle(Palette.text)
                         Text(gratis).schrift(.neben).foregroundStyle(Palette.neben)
                         Text(mitPlus).schrift(.neben).foregroundStyle(Palette.text)
                     } else {
@@ -252,7 +252,7 @@ struct Bezahlseite: View {
                             Text(frei).foregroundStyle(Palette.neben).frame(width: 56)
                             Text(plus).frame(width: 96, alignment: .trailing)
                         }
-                        .schrift(.text)
+                        .schrift(.zeile)
                         .foregroundStyle(Palette.text)
                     }
                 }

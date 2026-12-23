@@ -47,6 +47,7 @@ struct ShipmentDetailView: View {
     private var name: some View {
         TextField(T("add.name"), text: $shipment.title, prompt: Text(shipment.displayTitle).foregroundStyle(Palette.text), axis: .vertical)
             .schrift(.titel)
+            .langeWoerter(shipment.displayTitle)
             .foregroundStyle(Palette.text)
             .submitLabel(.done)
             .onChange(of: shipment.title) { _, neu in
@@ -171,7 +172,7 @@ struct ShipmentDetailView: View {
                 }
                 // Die Nummer steht in der Adresse der Seite. Die Zwischenablage bleibt unberührt, kopiert wird nur auf Tippen (Nummer-Zeile).
                 Text(T("detail.open.footer", shipment.carrier.displayName)).schrift(.klein).foregroundStyle(Palette.neben)
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(gross ? .leading : .center).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: gross ? .leading : .center)
                     .padding(.top, 8)
             }
@@ -244,7 +245,7 @@ struct ShipmentDetailView: View {
     private var notizZeile: some View {
         Button { notiz = true } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("detail.note")).schrift(.text).foregroundStyle(Palette.text)
+                Text(T("detail.note")).schrift(.zeile).foregroundStyle(Palette.text)
                 Text(shipment.note).schrift(.neben).foregroundStyle(Palette.neben).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -264,7 +265,7 @@ private struct VerlaufZeile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             FlexRow(alignment: .firstTextBaseline) {
-                Text(T(eintrag.status.titleKey)).schrift(.text).foregroundStyle(Palette.text)
+                Text(T(eintrag.status.titleKey)).schrift(.zeile).foregroundStyle(Palette.text)
                 FlexGap()
                 Text(eintrag.date.dayAndTime()).schrift(.unterzeile).foregroundStyle(Palette.neben)
             }
@@ -298,7 +299,7 @@ private struct NotizBlatt: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     Text(T("detail.note")).schrift(.titel).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
-                    ClearField(T("detail.note"), text: $text, axis: .vertical).schrift(.text).focused($schreibt)
+                    ClearField(T("detail.note"), text: $text, axis: .vertical).schrift(.zeile).focused($schreibt)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 8)

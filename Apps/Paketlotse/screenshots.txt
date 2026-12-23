@@ -23,7 +23,7 @@
 5b-neue-retoure -shotStage 2 -startTab returns -shotReturn YES
 5c-retouren-leer -shotStage 2 -startTab returns
 6-kamera -shotStage 2 -shotAdd YES -shotScan YES
-6b-erkannt -shotStage 2 -shotAdd YES -shotNumber 1Z999AA10123456784
+6b-erkannt -shotStage 2 -shotAdd YES -shotScan YES -shotNumber 1Z999AA10123456784
 6c-mehrdeutig -shotStage 2 -shotAdd YES -shotNumber 01234567890123
 6d-kamera-verweigert -shotStage 2 -shotAdd YES -shotCamera denied
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
@@ -38,6 +38,7 @@
 10-retouren-es -shotStage 2 -seedDemo YES -startTab returns -app.language es
 # Größte Schrift
 11-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-start-lange-namen-groesste-schrift -shotStage 2 -seedDemo YES -demo problem -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-abholen-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-sendung-groesste-schrift -shotStage 2 -seedDemo YES -shotDetail today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-retouren-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

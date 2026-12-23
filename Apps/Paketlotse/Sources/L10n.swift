@@ -58,6 +58,8 @@ extension Date {
     /// Kurzes Datum in der gewählten Sprache, z. B. „Mo. 14. Dez.“ (ohne das Komma, das iOS im Deutschen setzt).
     var shortDay: String {
         formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale)).replacingOccurrences(of: ".,", with: ".")
+            // Ein Datum bricht nie mitten durch („29. / Dez.“).
+            .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
     /// Mit ganzem Wochentag, z. B. „Dienstag, 29. Dez.“.

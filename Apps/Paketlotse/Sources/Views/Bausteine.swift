@@ -6,7 +6,8 @@ import PhotoCore
 /// Schriftrollen der App. Bis zur größten normalen Stufe Apples Textstile; ab Bedienungshilfen-Größe 1 wachsen Titel und Namen
 /// bis zur höchsten Stufe, Nebentext und Knöpfe nur bis Stufe 3, damit Code und Name zuerst zu lesen sind.
 enum Stil {
-    case titel, text, stark, unterzeile, neben, klein, codeGross, code, knopf, leiste
+    /// `text` = Namen, `zeile` = Beschriftungen und Felder in Zeilen.
+    case titel, text, zeile, stark, unterzeile, neben, klein, codeGross, code, knopf
 }
 
 private struct Schrift: ViewModifier {
@@ -22,14 +23,13 @@ private struct Schrift: ViewModifier {
     private var schrift: Font {
         switch stil {
         case .titel: return .system(gross ? .body : .largeTitle, weight: .semibold)
-        case .text: return .system(.body)
+        case .text, .zeile: return .system(.body)
         case .stark, .knopf: return .system(.body, weight: .semibold)
         case .unterzeile: return .system(gross ? .callout : .body)
         case .neben: return .system(gross ? .callout : .subheadline)
         case .klein: return .system(.footnote)
         case .codeGross: return .system(size: 88, weight: .medium)
         case .code: return .system(.title, weight: .semibold)
-        case .leiste: return .system(size: 16)
         }
     }
 
@@ -37,7 +37,7 @@ private struct Schrift: ViewModifier {
         switch stil {
         case .titel: return gross ? -1.5 : -0.9
         case .codeGross: return -3.5
-        case .code: return -0.5
+        case .code: return 0
         default: return 0
         }
     }
@@ -52,6 +52,14 @@ private struct Schrift: ViewModifier {
 
 extension View {
     func schrift(_ stil: Stil) -> some View { modifier(Schrift(stil: stil)) }
+
+    /// Für Namen, die der Nutzer schreibt: Ein sehr langes Wort passt bei größter Schrift in keine Zeile und würde abgeschnitten.
+    /// Dann wächst der Name nur so weit, wie sein längstes Wort es zulässt.
+    func langeWoerter(_ text: String) -> some View {
+        let laengstes = text.split(whereSeparator: { $0 == " " || $0 == "-" }).map(\.count).max() ?? 0
+        let grenze: DynamicTypeSize = laengstes > 16 ? .accessibility1 : laengstes > 12 ? .accessibility2 : laengstes > 10 ? .accessibility3 : .accessibility5
+        return dynamicTypeSize(...grenze)
+    }
 }
 
 /// Maße, die auf mehreren Bildschirmen gleich sind.
@@ -151,7 +159,7 @@ struct Zeile<Content: View>: View {
 
     var body: some View {
         FlexRow(content: content)
-            .schrift(.text)
+            .schrift(.zeile)
             .foregroundStyle(Palette.text)
             .padding(.vertical, 4)
             .frame(minHeight: 52)
@@ -173,7 +181,7 @@ struct PfeilZeile: View {
     var body: some View {
         Button(action: aktion) {
             HStack(spacing: 12) {
-                Text(titel).schrift(.text).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
+                Text(titel).schrift(.zeile).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Pfeil()
@@ -228,7 +236,7 @@ struct AuswahlZeile<Wert: Hashable>: View {
 
 struct WahlWert: View {
     let text: String
-    var stil = Stil.text
+    var stil = Stil.zeile
     let farbe: Color
 
     var body: some View {
@@ -253,7 +261,7 @@ struct SchalterZeile: View {
 
     var body: some View {
         Toggle(isOn: $an) {
-            Text(titel).schrift(.text).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+            Text(titel).schrift(.zeile).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
         }
         .tint(Palette.schalter)
         .padding(.vertical, 4)
@@ -611,7 +619,7 @@ struct SendungsZeile: View {
                     .frame(width: Mass.listentext, alignment: .leading)
             }
             VStack(alignment: .leading, spacing: 0) {
-                Text(name).schrift(.text).foregroundStyle(Palette.text).lineLimit(gross ? nil : 2)
+                Text(name).schrift(.text).langeWoerter(name).foregroundStyle(Palette.text).lineLimit(gross ? nil : 2)
                 if art == .start { unterwegs } else { AbholAngaben(sendung: sendung) }
             }
             .multilineTextAlignment(.leading)
