@@ -42,7 +42,7 @@ struct ComparisonView: View {
     private func rows(_ c: MonthComparison, month: BudgetMonth, before: BudgetMonth) -> some View {
         let top = c.rows.flatMap { [$0.now.double, $0.before.double] }.max() ?? 1
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 18) {
+            FlowLayout(spacing: 18) {
                 legend(MR.ac, name(month).capitalizedFirst)
                 if c.hasBefore { legend(MR.bar, name(before).capitalizedFirst) }
             }
@@ -59,7 +59,7 @@ struct ComparisonView: View {
     private func legend(_ color: Color, _ text: String) -> some View {
         HStack(spacing: 7) {
             Circle().fill(color).frame(width: 9, height: 9)
-            Text(text).mr(.note).foregroundStyle(MR.sub).lineLimit(1)
+            Text(text).mr(.note).foregroundStyle(MR.sub).fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
     }
@@ -71,6 +71,7 @@ struct ComparisonRow: View {
     let top: Double
     let currency: String
     let hasBefore: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var difference: String {
         if row.difference == 0 { return "±0" }
@@ -82,7 +83,10 @@ struct ComparisonRow: View {
             MRRow(minHeight: 34) {
                 Text(row.category.title).mr(.bodyLarge).foregroundStyle(MR.ink).multilineTextAlignment(.leading)
             } value: {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                // Sehr große Schrift: Unterschied und Betrag untereinander, sonst ragt die Zeile über den Rand.
+                let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+                pair {
                     if hasBefore { Text(difference).mr(.moneySmall).foregroundStyle(MR.sub) }
                     Text(row.now.shown(currency)).mr(.value).foregroundStyle(MR.ink)
                 }

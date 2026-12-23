@@ -219,7 +219,8 @@ struct MonthStepper: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("book.prev"))
                 .padding(.leading, -12)
-            Text(title).mr(.bodyLarge).foregroundStyle(MR.ink).lineLimit(1)
+            Text(title).mr(.bodyLarge).foregroundStyle(MR.ink).lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
             Button { offset = min(0, offset + 1) } label: { arrow(.chevronRight, offset < 0 ? MR.ink : MR.bar) }
                 .buttonStyle(.plain)
                 .disabled(offset >= 0)

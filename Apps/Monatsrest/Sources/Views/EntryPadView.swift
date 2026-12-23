@@ -25,21 +25,30 @@ struct EntryPadView: View {
     private var separator: String { MRLanguage.locale.decimalSeparator ?? "," }
     private var amount: Decimal? { Decimal.parse(text) }
 
+    /// Kleines iPhone: enger, damit die Kategorien über der Tastatur zu sehen sind; erst ein Tipp darauf bucht.
+    @State private var isSmall = false
+
     var body: some View {
+        GeometryReader { geo in
+            page.onAppear { isSmall = geo.size.height < 700 }
+        }
+    }
+
+    private var page: some View {
         VStack(alignment: .leading, spacing: 0) {
             topBar
                 .padding(.horizontal, 24)
-                .padding(.top, 8)
+                .padding(.top, isSmall ? 2 : 8)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     amountLine
-                        .padding(.top, 18)
+                        .padding(.top, isSmall ? 4 : 18)
                     noteLine
-                        .padding(.top, 18)
+                        .padding(.top, isSmall ? 0 : 18)
                     dateLine
-                    afterLine
+                    if !isSmall || amount != nil { afterLine }
                     potList
-                        .padding(.top, 22)
+                        .padding(.top, isSmall ? 6 : 22)
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 16)
@@ -257,7 +266,7 @@ struct EntryPadView: View {
                 }
             }
             .foregroundStyle(MR.ink)
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .frame(maxWidth: .infinity, minHeight: isSmall ? 44 : 54)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

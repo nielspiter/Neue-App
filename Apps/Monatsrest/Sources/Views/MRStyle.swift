@@ -768,6 +768,8 @@ struct MRForm<Content: View>: View {
                     Text(title).mr(.title).foregroundStyle(MR.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
+                        // Lange Wörter wie „Handyvertrag“ sollen auch bei größter Schrift nicht mitten im Wort brechen.
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                         .padding(.top, 14)
                         .padding(.bottom, 18)
                     content
