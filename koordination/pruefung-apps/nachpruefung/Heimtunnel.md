@@ -62,3 +62,71 @@ Abnahme: gleiche Dauer = gleiche Länge über alle Tage.
 
 ---
 
+# Lauf 3, nachgeprüft 23.12.2026: Funktion BESTANDEN (am iPhone offen), Noten 8/8/8/8/6, noch nicht fertig
+
+## Funktion
+# Heimtunnel (Homevia) – Funktionsprüfung Runde 3, 23.12.
+**Urteil: bestanden** (Quelltext, Tests, Fotos). Der schwere Fehler M1 ist im Quelltext behoben; der Beweis am iPhone steht aus. Vor dem Hochladen einmal bauen.
+
+**Stand:** 0c4f4fe79. Mac-Lauf 51236233119 selbst nachgesehen: grün, 88 Tests, 0 Fehler, App-Quelltext wie f40c784c0. Die zwei Commits danach sind nicht gebaut. Pfade ab `Apps/Heimtunnel/Sources/`. Kein Router, kein Gerät.
+
+| Punkt aus Runde 2 | Ergebnis | Beleg |
+|---|---|---|
+| M1 Auto-Schutz lässt sich nicht ausschalten | behoben (Gerät offen) | Unten |
+| P1 echter Router, P6 andere VPN-App | offen | Inhaber |
+
+**M1, versucht zu widerlegen**
+- Eingerichtet A, gewählt B, Schalter aus: `RootView.swift:131-135` ruft `regelnSchreiben` (`Bedienung.swift:51`), das nimmt immer das eingerichtete A und schreibt leere Regeln. Gilt genauso für vertraute WLANs, Mobilfunk und Notbremse.
+- „Aus“ erscheint nur, wenn iOS keine aktiven Regeln mehr hat (`Bedienung.swift:91`), sonst „in iOS noch an – tippen“. Der Tipp löscht noch einmal; auch ohne Plus.
+- Pause: Eine Änderung schaltet den Auto-Schutz nicht mehr ein (`TunnelController.swift`, `uebernehmen(… pausiert:)`, auch bei WireGuard).
+- Plus ist beim Start gemerkt (`PlusStore`), zahlende Nutzer sehen also keinen falschen Alarm.
+
+## Geänderter Test `testAutoSchutzSagtNurAnWennIOSIhnHat`
+**Berechtigt.** Der alte Test verlangte „aus“, obwohl iOS die Regeln noch hatte (`regelnAktiv: true`): genau die falsche Aussage aus M1. Jetzt: „aus“ nur bei `regelnAktiv: false`, für den alten Fall wird „noch an“ geprüft. Nichts wurde abgeschwächt. Kleine Lücke: der Fall ohne Plus mit noch aktiven Regeln fehlt.
+
+## Offene Punkte
+**T1 Niedrig: Mitteilung trotz ausgeschaltetem Auto-Schutz (nicht neu)** · „Trennen“, „1 Std.“ wählen, dann Auto-Schutz ausschalten und die App verlassen: Nach einer Stunde kommt „Tippe hier, damit der Auto-Schutz … wieder greift“. `uebernehmen` beendet die Pause, löscht Ende und Mitteilung aber nicht. · Lösung: nach dem Setzen von `autoPausiert` in `uebernehmen`: `if !autoPausiert { pauseSetzen(nil) }` (wie in `laden`). · Abnahme: Ausschalten in der Pause → keine geplante Mitteilung.
+
+**T2 Niedrig: VoiceOver widerspricht dem grünen Punkt** · `StartAnsicht.swift`, `pruefZeile`: Verbunden in einem WLAN mit Kennwort ist der Punkt immer grün, vorgelesen wird aber die Ampel des WLANs selbst, etwa gelb. · Lösung: Vorlesewert aus `stand.farbe` ableiten.
+
+**T3 Niedrig: Test zu M1 prüft nur Teile** · `testAusschaltenTrifftDasEingerichteteZuhause` prüft die Zielwahl und die leeren Regeln, nicht das Schreiben selbst. · Lösung: Schreibstelle austauschbar machen und prüfen, dass A mit 0 Regeln geschrieben wird. Bis dahin zählt der Gerätetest.
+
+## Tests
+Die übrigen neuen Tests rufen echte App-Regeln auf (Auto-Stand, Ortszeile, Prüfzeile, Tagesstrahl, Gruppenname), keine Nachbauten.
+
+## Nie übersetzte Commits 5416bf102 und 0c4f4fe79 (5 Dateien und Texte)
+Kein Fehler gefunden: Zeichnung der Uhrzeiten (`Text`, `UnitPoint`, `anchor`), `AnyLayout`, `lineLimit(gross ? nil : 2)` und der Beispielzustand in `init` passen in Typ und Klammern. `setup.name.ios` wird vom WireGuard-Import gebraucht (`WireGuardImport.swift:42`) und ist wieder in allen 8 Sprachen da. Neue Lage der Uhrzeiten und Zielzeile bei größter Schrift sind nicht fotografiert; Foto 10 zeigt noch „FRITZ! Box…“.
+
+**Texte:** 395 Schlüssel, in 8 Sprachen gleich vollständig, Platzhalter gleich, keiner fehlt.
+**Nur am Gerät:** iOS-Schalter „Bei Bedarf verbinden“ geht bei M1 aus und bleibt aus; Pause bleibt nach Regeländerung; ob eine Änderung einen stehenden Tunnel kurz unterbricht; Bewegung der Röhre.
+**Inhaber:** P1 echter Router (FRITZ!Box), P6 andere VPN-App, M1 am iPhone; Ja zum Einreichen.
+
+## Design (blind)
+# Heimtunnel (Homevia): Design-Blindprüfung
+Maße in pt bei 402 pt Bildschirmbreite, aus den Bildern abgelesen; Farben „ist“ sind geschätzt.
+
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 8 | 8 | 8 | 8 | 6 |
+
+**Eindruck:** Der löchrige und der geschlossene Tunnel erklären ein schwieriges Thema ohne Worte. Aber das Bild ist zu klein, wandert von Zustand zu Zustand, und der Fehlerfall sieht aus wie der Start.
+**Muss bleiben:** rot gestrichelter Tunnel mit Loch und entweichendem Punkt, grün geschlossen (1, 1b, 1c) · ein einziger Knopf mit klarem Wort · dünne Überschrift und große Zeit „42 Min.“ (1b) · Linien statt Karten · ehrliche Zeile „Ob jemand mitliest: nicht prüfbar“ (2) · nachgebauter FRITZ!Box-Menüpfad (4b) · Tagesleiste im Tagebuch (5) · Einmalkauf mit „Bleibt gratis“ (7).
+## Aufgaben nach Wirkung
+**Heimtunnel-D1: Markenzeichen „Der Tunnel schließt sich“** (Heimtunnel-1, 1b, 1c, 1e, 8, 8b) Stört: Die Röhre ist nur rund 75 pt hoch und steht je Zustand woanders (Mitte etwa bei 330, 435, 350, 375 pt). Darunter liegen rund 170 pt leere Fläche. Handy (grau gefüllt) und Haus (schwarz) stammen aus zwei Zeichenstilen.
+- Lösung: Tunnel fest mit Mitte bei 400 pt in allen Zuständen, 150 pt hoch, von Rand zu Rand (0 bis 402 pt). Handy steht links in der Öffnung, Haus rechts, beide 44 pt, gleiche 2-pt-Linie #14171A, ohne Füllung. Loch 48 pt breit. Beim Tippen wächst das Grün #57A215 (Füllung #EEF6E4) vom Handy zum Haus, zuletzt klappen die zwei Lochkanten zu, mit kurzem Vibrieren. Bei „Bewegung reduzieren“ nur Farbwechsel. Text darüber höchstens drei Zeilen, bei 1b: „Verbunden“, „42 Min.“, eine Zeile.
+- Abnahme: 1, 1b, 1c übereinandergelegt: Röhre deckungsgleich; Leere unter der letzten Zeile höchstens 80 pt.
+**Heimtunnel-D2: Fehlerfall ist kein Start** (Heimtunnel-1d-gescheitert) Stört: Überschrift, Tunnel und Knopf sind gleich wie auf 1. Die einzige Nachricht steht rot in etwa 12 pt ganz unten.
+- Lösung: Überschrift „Zuhause antwortet nicht“, darunter 16 pt #14171A: „Ist dein Router an und VPN für deinen Benutzer erlaubt?“ Tunnel grün bis kurz vor dem Haus, dort Lücke, Haus gestrichelt. Knopf „Nochmal versuchen“, darunter Textknopf „Zugang prüfen“. Rote Fußzeile entfällt.
+- Abnahme: 1 und 1d sind in Daumennagelgröße unterscheidbar; Ursache steht im oberen Drittel.
+**Heimtunnel-D3: Größte Schrift** (Heimtunnel-10, 10e, 10c, 10b) Stört: Ziel endet als „FRITZ! Box…“, der Pfeil bricht allein in die nächste Zeile (10); „geschützt“ ist hinter dem Knopf angeschnitten (10e); Preisbereich und Gratisumfang fehlen im ersten Blick (10c).
+- Lösung: Ab Bedienungshilfe-Größe „Dein Ziel“, voller Name und „Ändern“ untereinander, ohne Pfeilzeichen. Inhalt bekommt unten Abstand = Knopfhöhe + 24 pt. Zeile 10e kürzen: „Du bist geschützt“. 10c: „9,99 € einmalig, kein Abo“ direkt unter die Überschrift, Erklärtext danach.
+- Abnahme: Keine drei Punkte, kein einzelnes „›“, keine halbe Zeile am Knopf nach dem Rollen.
+**Heimtunnel-D4: Angeschnittenes in Einrichten und Kauf** (Heimtunnel-4b, 9b, 4e, 11c) Stört: „3 Daten bereitlegen“ halb durchgeschnitten (4b, 9b); nachgebauter iOS-Dialog läuft in den Knopf (4e); vierte Plus-Zeile halb verdeckt (11c).
+- Lösung: 4b: Fußtext „Danach fragt iOS …“ entfällt (steht auf 4e), Schritte enger, Menükasten 8 pt Innenabstand, damit drei Schritte ganz passen. 4e: erledigte Schritte zu einer Zeile „3 von 4 erledigt“, Dialog auf 85 % und vollständig. 11c und 7: Beispielzeile und ein Kleintext entfallen, Vergleich vollständig über dem Preis.
+- Abnahme: Auf 4b, 4e, 9b, 11c ist beim Öffnen jede Zeile vollständig.
+**Heimtunnel-D5: Farbe sagt immer dasselbe** (Heimtunnel-1, 1d, 1e, 2) Stört: Über „Unterwegs“ leuchtet ein grüner Punkt, während der Bildschirm „Ungeschützt“ meldet. „Prüfung ansehen“ hat nur einen roten Punkt ohne Aussage.
+- Lösung: Menüpunkt-Marke wird 16 × 2 pt Strich #14171A; Grün nur für „geschützt“. Zeile heißt „1 Problem in diesem WLAN“. Auf 2 rückt „Nur mit Tunnel“ als Überschrift (30 pt) über den WLAN-Namen (16 pt).
+- Abnahme: Auf 1, 1d, 1e und 2 ist Grün nur an echten Haken zu sehen.
+**Heimtunnel-D6: Zuhause und Tagebuch angleichen** (Heimtunnel-3, 5, 8c) Stört: 3 hat statt Titel ein graues „Meine Zuhause · 2“ und zweimal Verbinden; Uhrzeiten in Schreibmaschinenschrift mit Lücken (5) wirken fremd; Kleintext um 11–13 pt.
+- Lösung: 3: Titel „Zuhause“ 34 pt wie Tagebuch, Plus-Symbol 44 pt rechts; Zeilen mit Haus-Symbol, Knopf nur beim gewählten Ziel. 5: normale Schrift mit gleich breiten Ziffern, 15 pt; Tagesleiste 6 auf 12 pt als kleine Röhre mit runden Enden. Kleintext mindestens 13 pt.
+- Abnahme: Titel auf 3, 5 und 6 gleich groß an gleicher Stelle; keine Schreibmaschinenschrift.

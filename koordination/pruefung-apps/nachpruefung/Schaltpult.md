@@ -64,3 +64,71 @@ Abnahme: alle Apps gleich groß; auf 20 ist zu sehen, wie es am Fernseher aussie
 
 ---
 
+# Lauf 3, nachgeprüft 23.12.2026: Funktion BESTANDEN (echte Fernseher offen), Noten 7/7/7/8/6, noch nicht fertig
+
+## Funktion
+# Schaltpult (Zapuno) – Funktionsprüfung Runde 3, 23.12.
+**Urteil: bestanden** (Quelltext, Tests mit nachgebautem Fernseher, Fotos). „Neu koppeln“ geht wieder. Echte Fernseher stehen aus; vor dem Hochladen einmal bauen.
+
+**Stand:** e8a805760. Mac-Lauf 51237342667 selbst nachgesehen: grün, 60 Tests, 0 Fehler, App-Quelltext wie a3c168004. Der letzte Commit ist nicht gebaut. Pfade ab `Apps/Schaltpult/Sources/`.
+
+| Punkt aus Runde 2 | Ergebnis | Beleg |
+|---|---|---|
+| M1 Neu koppeln | behoben (Gerät offen) | Unten |
+| M2 Neue Adresse bei offener App | behoben (Gerät offen) | `RootView.swift:36` (Rückkehr), `Store.swift` `press` → `lookAgain`, höchstens einmal je Minute; Tests zählen die Suchen |
+| M3 „Gesendet“ nach geschlossenem Feld | behoben (Gerät offen) | `AndroidTV.swift:376-382`; `testGeschlossenesFeldNimmtKeinenTextMehr` |
+| P8 echte Geräte | offen | Inhaber |
+
+**M1, versucht zu widerlegen**
+- Drei Wege: Menü am Gerät, Fehlerzeile auf Pult/Tafel/Apps, Fehlerzeile in „Geräte“. Bei Samsung und LG entfernt `pair` den alten Schlüssel zuerst, wartet 45 s und stellt ihn bei Misserfolg wieder her.
+- LG fragt trotz Schlüssel, Samsung schweigt 6 s, Google TV lehnt das Zertifikat ab: jedes Mal „nicht mehr gekoppelt“ mit „Neu koppeln“.
+- Name, Platz und Eintrag bleiben (`Store.add`, `DevicesView.connect`).
+- „Abbrechen“ beendet das Warten wirklich; bis die Leitung zu ist, bleibt die Seite höchstens etwa 5 s gesperrt.
+- Eine Bezahlseite: Auch die Wege aus dem Kern öffnen `FullView`; Fragebogen und Zurücksetzen gehen weiter über den Kern.
+
+## Offene Punkte
+**S1 Niedrig: falscher Satz ohne Fernseher (neu)** · Ohne gespeicherten Fernseher eine Taste auf der Tafel tippen: „Zapuno ist mit diesem Fernseher nicht mehr gekoppelt.“ Es gibt keinen. Früher stand dort richtig „Bitte den Fernseher zuerst verbinden“. `Store.swift:174`, `TafelView` (`PageError()` auch ohne Gerät), Text `err.pair`. · Lösung: ohne Gerät eigener Fehler mit dem alten Satz in 8 Sprachen und Knopf zu „Geräte“. · Abnahme: Test `press` ohne Gerät → nicht `.needsPairing`.
+
+**S2 Niedrig, am Gerät klären: langsamer Samsung gilt als „nicht mehr gekoppelt“** · `Clients.swift:240-248`: Jedes Schweigen von 6 s wird so gedeutet, auch wenn das Gerät nur aufwacht. Der Schlüssel bleibt erhalten, der Nutzer koppelt aber vielleicht unnötig neu. · Lösung, falls es am Gerät vorkommt: beim ersten Mal „Keine Antwort in der Zeit“ zeigen, erst beim zweiten Schweigen „Neu koppeln“.
+
+**S3 Niedrig: Abbruch der App während der 45 s** · `Store.swift`, `pair`: Der alte Schlüssel ist in dieser Zeit gelöscht. Beendet iOS die App, muss neu gekoppelt werden, auch wenn der alte noch gegolten hätte. · Lösung: Schlüssel liegen lassen und dem Verbinden sagen, dass es ihn übergehen soll; erst bei Erfolg ersetzen.
+
+## Tests
+Kopplung, Ablehnung, Abbrechen und neue Adresse laufen durch die echten Klassen `TVStore` und `SamsungClient` gegen einen nachgebauten Fernseher mit echter Leitung; die Zusage kommt wirklich erst nach 10 s. Lücken: LG nur an der Erkennung der Frage, Google TV nur am Zustand geprüft; der Weg Fehlerzeile → „Geräte“ → Koppeln hat keinen Test.
+
+## Nie übersetzter Commit e8a805760 (2 Zeilen)
+Kein Fehler gefunden: `.center` passt zu `HStackLayout`, `size` ist in `PultView` vorhanden. Foto 35 zeigt noch die alte, nach unten versetzte Fehlerzeile, Foto 25 das kleinere Stumm-Symbol.
+
+**Texte:** 245 Schlüssel, in 8 Sprachen gleich vollständig, Platzhalter gleich, keiner fehlt.
+**Nur am Gerät:** Wortlaut „Zulassen/Akzeptieren“, Kopplung vergessen an Samsung, LG, Sony und Google TV, neue Adresse, Suchfeld am Google TV, VoiceOver am Schloss, Bewegung im Umriss.
+**Inhaber:** P8, je Marke ein echter Fernseher; Ja zum Einreichen.
+
+## Design (blind)
+# Schaltpult (Zapuno): Design-Blindprüfung
+Maße in pt bei 402 pt Bildschirmbreite, aus den Bildern abgelesen; Farben „ist“ sind geschätzt.
+
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 7 | 7 | 7 | 8 | 6 |
+
+**Eindruck:** Sofort als Fernbedienung verständlich, große Tasten, gute Sprache. Der gezeichnete Fernseher ist die beste Idee, bleibt aber meist ein leerer Kasten mit doppeltem Namen. Drumherum viele gleiche graue Kacheln.
+**Muss bleiben:** gezeichneter Fernseher mit Beinen, besonders mit Lautstärke (4) und „Akzeptieren“ (20) · großer Lautstärke-Schieber am Daumen (4) · klares Steuerkreuz mit grünem OK · Tafel mit Sperre für Ältere (5) · markierte Modellnummer im Foto und das Wort „Geht“ (11) · nummerierte Prüfung (8) · Farbtasten (17) · abgeblendetes Pult ohne Verbindung (18).
+## Aufgaben nach Wirkung
+**Schaltpult-D1: Markenzeichen „Der kleine Fernseher antwortet“** (Schaltpult-4, 5, 6, 17, 29, 34) Stört: 17 und 29 zeigen „Beispiel“ doppelt direkt übereinander; auf 5 und 6 ist der Fernseher tote Fläche. Nur 4 (Lautstärke) und 34 („ARD“) zeigen, was er kann.
+- Lösung: Fernseher überall gleich, 200 × 112 pt, mittig, 2 pt #14171A, Beine 10 pt. Er zeigt 1,5 s lang jede Eingabe: Pfeil 40 pt in Drückrichtung, „OK“, Ziffer 56 pt, „Netflix“, Ton-aus-Zeichen, Lautstärkebalken. Danach zuletzt gesendeter Sender oder App in #5B636E, sonst leer mit kleinem grünem Betriebslicht unten rechts. Nur „gesendet“, nie „läuft gerade“ behaupten. Ausschalten: Bild zieht sich in 0,3 s zu einer Linie zusammen; bei „Bewegung reduzieren“ einfacher Wechsel. Gerätename steht nur oben links.
+- Abnahme: Neue Bilder mit Pfeil, Ziffer und „Netflix“ im Fernseher; der Gerätename kommt je Bildschirm nur einmal vor.
+**Schaltpult-D2: Preis ehrlich in jeder Größe** (Schaltpult-27, bezahlseite-groesste-schrift, 13, 2) Stört: Bei größter Schrift fehlen „Kein Abo“ und „Jederzeit kündbar“; „4,99 €“ steht ohne „pro Jahr“. 2 nennt nur 4,99 € im Jahr, 13 wählt aber 19,99 € vor. Die drei Fernseher auf 13 sind leer.
+- Lösung: Preiszeilen immer „19,99 € einmalig“ und „4,99 € pro Jahr“, Zusatz bleibt auch groß sichtbar (mindestens 20 pt). Text auf 2: „Zapuno Voll: 19,99 € einmalig oder 4,99 € pro Jahr.“ In den Fernsehern stehen die Raumnamen, die Zeile darunter entfällt.
+- Abnahme: Auf 13, 27 und 32 steht der Zeitraum neben jedem Preis; 2 und 13 nennen dieselben Preise.
+**Schaltpult-D3: Pult entlasten** (Schaltpult-4, 14, 17, 25, 30) Stört: 8 graue Kacheln mit Rahmen plus Kreuz plus Block; der Schieber (rund 72 × 510 pt, unten satt grün) ist die schwerste Fläche und zieht vom OK weg. „Prog“ ist ein Kürzel.
+- Lösung: Schieber 56 pt breit, Spur #EEF1F4, Füllung hell #CFE8DC, Griff weiß mit Zahl 22 pt und 2-pt-Rand #0E8052. Kacheln ohne Rahmen, Fläche #F3F5F8. Erste Reihe Zurück, Start, Stumm; darunter „Sender“ als eine Wippe mit ⌄ und ⌃; Quelle, 123 und Tastatur als reine Symbole 44 pt mit Text 12 pt, ohne Fläche. Dunkel: Füllung #1E4D3A.
+- Abnahme: Einzige sattgrüne Fläche im Inhalt ist OK; höchstens 5 Kacheln sichtbar; „Prog“ kommt nicht mehr vor.
+**Schaltpult-D4: Fehler eindeutig zeigen** (Schaltpult-35, 18) Stört: 35 meldet „nicht mehr gekoppelt“, zeigt aber grünen Punkt und volle Tasten; der Kasten schiebt Quelle, 123 und Tastatur unter die Menüleiste.
+- Lösung: Meldung in den Fernseher wie bei 18: „Bitte neu koppeln“ (20 pt) und Knopf 44 pt; Punkt orange #D97706, Tasten abgeblendet, roter Kasten entfällt.
+- Abnahme: Auf 35 stehen alle Tasten an derselben Stelle wie auf 4, nichts ist angeschnitten.
+**Schaltpult-D5: Erster Kontakt** (Schaltpult-3, 28, 1) Stört: „Fernseher einschalten“ liest sich wie ein Knopf, ist aber eine Bitte; kein Hauptknopf, drei gleich starke Wege. 1 ist Baukasten: Symbol, drei Haken, blasser Untertext. Auf 28 stößt der Knopftext an die Kante, der letzte Verweis ist angeschnitten.
+- Lösung: 3: Titel „Ist Ihr Fernseher an?“, darunter „Wir suchen ihn gerade im WLAN …“; „Typenschild fotografieren“ als einziger grüner Knopf #0E8052, 56 pt, unten; Adresse und Ausprobieren in einer Zeile „Andere Wege“. 1: Symbol und Haken weg, dafür Fernseher aus D1 mit 260 pt Breite, der auf ein Steuerkreuz darunter reagiert, plus ein Satz 17 pt #4B5260. Knopfhöhe wächst mit, 14 pt Innenabstand.
+- Abnahme: Genau ein grüner Knopf auf 3; kein Haken-Trio auf 1; 28 ohne gequetschten Text.
+**Schaltpult-D6: Tafel wirklich für Oma** (Schaltpult-5, 24, 26, 31, 6) Stört: „Sender wählen“ (rund 15 pt) ist eine Einrichtungsaufgabe mitten zwischen Alltagstasten, auch bei „Gesperrt“; bei größter Schrift verdrängt sie Sender vor/zurück aus dem Bild (26). „Ein/Aus“ ist die größte Taste, obwohl Lautstärke und Sender häufiger sind.
+- Lösung: Im gesperrten Zustand „Sender wählen“ ausblenden, ARD und ZDF je halbe Breite, 28 pt. Reihenfolge: Lautstärke, Sender vor/zurück, ARD/ZDF, zuletzt Ein/Aus. Tasten 104 pt hoch bis zur Menüleiste, Text 24 pt. Bei größter Schrift Fernseher auf 72 pt Höhe. Apps (6) als Zeilen 64 pt mit Trennlinie statt sechs weiterer Kacheln.
+- Abnahme: 26 zeigt Lautstärke und Sender vor/zurück ohne Rollen; auf 5 steht kein Text unter 20 pt in den Tasten.
