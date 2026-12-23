@@ -68,10 +68,14 @@ enum Prefs {
     static let waitingLinksKey = "preis.waitingLinks"
     /// Die Goldlinie hat einmal gezeigt, dass sie sich ziehen lässt.
     static let goldHintKey = "preis.goldHint"
+    /// Der Wunschpreis wurde schon einmal gezogen: „Wunschpreis ziehen“ steht danach nie wieder.
+    static let goldDraggedKey = "preis.goldDragged"
+    /// Treffer, deren Bewegung schon zu sehen war.
+    static let playedHitsKey = "preis.playedHits"
 
     /// „Alle Daten löschen“: Sprache, Aussehen, Mitteilungen und wartende Links wieder wie am ersten Tag.
     static func reset(_ defaults: UserDefaults = .standard) {
-        for key in [AppLang.key, alarmsKey, appearanceKey, waitingLinksKey, goldHintKey] { defaults.removeObject(forKey: key) }
+        for key in [AppLang.key, alarmsKey, appearanceKey, waitingLinksKey, goldHintKey, goldDraggedKey, playedHitsKey] { defaults.removeObject(forKey: key) }
     }
 }
 

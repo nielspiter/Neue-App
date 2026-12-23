@@ -64,13 +64,11 @@ enum AppRecipe {
         benefits: [
             PaywallBenefit(systemImage: "clock.arrow.circlepath", text: T("paywall.b.background") + "\n" + T("paywall.b.background.sub")),
             PaywallBenefit(systemImage: "tag", text: T("paywall.b.unlimited"),
-                           freeValue: "\(PriceRules.freeWatches)", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "camera", text: T("paywall.b.photos"), freeValue: "\(freePhotos)", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "arrow.uturn.backward", text: T("paywall.b.after"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "hand.raised", text: T("paywall.b.noads"), freeValue: "✓")
+                           freeValue: "\(PriceRules.freeWatches)", premiumValue: T("paywall.nolimit")),
+            PaywallBenefit(systemImage: "camera", text: T("paywall.b.photos"), freeValue: "\(freePhotos)", premiumValue: T("paywall.nolimit"))
         ],
         symbol: "tag",
-        freeNote: T("paywall.free", PriceRules.freeWatches, freePhotos)
+        freeNote: T("paywall.always")
     ) }
 
     /// Keine Fragen: Worauf jemand wartet, ändert in der App nichts.

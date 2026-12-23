@@ -29,18 +29,9 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 32) {
-                    savedHeader.padding(.top, 16)
-                    IchTeil {
-                        VStack(alignment: .leading, spacing: 8) {
-                            sheetLine(T("sheet.local.title"), T("me.sheet.local"))
-                            sheetLine(T("sheet.out.title"), T("me.sheet.out"))
-                            sheetLine(T("sheet.never.title"), T("me.sheet.never"))
-                        }
-                        .padding(.bottom, 8)
-                        .accessibilityElement(children: .combine)
-                        NavigationLink { DataSheetView() } label: { IchPfeilZeile(titel: T("me.datasheet")) }.buttonStyle(.plain)
-                    }
+                VStack(alignment: .leading, spacing: 28) {
+                    savedHeader
+                    IchAbo()
                     IchTeil(T("me.settings")) {
                         IchAuswahl(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
                             $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
@@ -56,9 +47,21 @@ struct ProfileView: View {
                             T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
                         }
                     }
-                    IchAllgemein(datenschutz: T("sheet.out.1") + " " + T("sheet.out.2"), mitFotoDienst: true, onAllesLoeschen: deleteAll)
+                    IchTeil(T("me.data"), obenLinie: false) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            sheetLine(T("sheet.local.title"), T("me.sheet.local"))
+                            sheetLine(T("sheet.out.title"), T("me.sheet.out"))
+                            sheetLine(T("sheet.never.title"), T("me.sheet.never"))
+                        }
+                        .padding(.bottom, 12)
+                        .accessibilityElement(children: .combine)
+                        GaugeRule()
+                        NavigationLink { DataSheetView() } label: { IchPfeilZeile(titel: T("me.datasheet")) }.buttonStyle(.plain)
+                    }
+                    IchAllgemein(fuss: T("detail.disclaimer"), mitFotoDienst: true, onAllesLoeschen: deleteAll)
                 }
-                .padding(.horizontal, 20).padding(.bottom, 24)
+                .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 24)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
             .tint(Palette.accent)
             .background(Palette.paper)
@@ -66,11 +69,10 @@ struct ProfileView: View {
         }
     }
 
-    /// Kopf: „Gespart“ groß, sobald es etwas zu zeigen gibt; sonst, wie viele Preise bewacht werden.
+    /// Kopf: „Gespart“ groß, sobald es etwas zu zeigen gibt; sonst nur der Titel.
     /// Gespart = erster gemessener Preis minus Kaufpreis, nur bei gekauften Wachen, die billiger als am Anfang gekauft wurden.
     private var savedHeader: some View {
         let saved = Self.saved(watches)
-        let active = watches.filter { !$0.isPurchased && !$0.archived }.count
         return VStack(alignment: .leading, spacing: 6) {
             ScreenTitle(T("tab.me"))
             if !saved.isEmpty {
@@ -84,20 +86,13 @@ struct ProfileView: View {
                 }
                 Text(T("me.saved.hint")).font(Typo.text(13, .medium)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text(active > 0 ? T("me.count", active) : T("me.saved.none"))
-                    .font(Typo.head(active > 0 ? 28 : 20, .title)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
             }
         }
-        .padding(.bottom, 10)
         .accessibilityElement(children: .combine)
     }
 
     private func sheetLine(_ title: String, _ text: String) -> some View {
-        (Text(title + ": ").font(Typo.text(15, .bold)) + Text(text).font(Typo.text(15)))
-            .foregroundStyle(Palette.ink)
+        (Text(title + ": ").font(Typo.text(15, .medium)).foregroundStyle(Palette.ink) + Text(text).font(Typo.text(15)).foregroundStyle(Palette.muted))
             .fixedSize(horizontal: false, vertical: true)
     }
 

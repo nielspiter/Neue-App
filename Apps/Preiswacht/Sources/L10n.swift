@@ -59,6 +59,11 @@ extension Double {
     func money(_ currency: String = "EUR") -> String {
         formatted(.currency(code: currency).locale(AppLang.locale))
     }
+
+    /// Glatte Beträge ohne Nachkommastellen, z. B. „279 €“, sonst wie `money`.
+    func shortMoney(_ currency: String) -> String {
+        abs(self - rounded()) < 0.005 ? formatted(.currency(code: currency).precision(.fractionLength(0)).locale(AppLang.locale)) : money(currency)
+    }
 }
 
 extension Double {
@@ -72,9 +77,16 @@ extension Date {
         formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale))
     }
 
-    var dayAndTime: String {
-        formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(AppLang.locale))
+    /// Zeitpunkt einer Messung, z. B. „21.12., 08:10“. Ältere als elf Monate mit Jahr.
+    func markTime(_ now: Date) -> String {
+        let style = Date.FormatStyle.dateTime.day(.twoDigits).month(.twoDigits).hour(.twoDigits(amPM: .abbreviated)).minute().locale(AppLang.locale)
+        return formatted(now.timeIntervalSince(self) > 330 * 86_400 ? style.year(.twoDigits) : style)
     }
+
+    /// Dasselbe zum Vorlesen, z. B. „21. Dezember, 8:10“.
+    var spokenTime: String { formatted(.dateTime.day().month(.wide).hour().minute().locale(AppLang.locale)) }
+    /// „Donnerstag, 31. Dezember“.
+    var spokenDay: String { formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)) }
 }
 
 

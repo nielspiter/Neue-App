@@ -25,6 +25,9 @@ private actor FakeCenter: AlertCenter {
     func removePending(prefix: String) async { planned = planned.filter { !$0.key.hasPrefix(prefix) } }
 }
 
+/// Merkt sich, dass eine Seite neu zeichnen würde.
+private final class Merker: @unchecked Sendable { var an = false }
+
 /// Zählt gleichzeitige Abrufe und merkt sich die Reihenfolge.
 private actor Traffic {
     private(set) var order: [String] = []
@@ -46,6 +49,19 @@ final class WirkungTests: XCTestCase {
             guard let html = pages[url.absoluteString] else { throw URLError(.notConnectedToInternet) }
             return (Data(html.utf8), HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
         }
+    }
+
+    /// Preise als Stufen, je einen Tag auseinander; der letzte ist einen Tag alt.
+    private func stufen(_ prices: [Double], now: Date) -> [StairGeometry.Step] {
+        prices.enumerated().map { StairGeometry.Step(date: now.addingTimeInterval(TimeInterval($0.offset - prices.count) * 86_400), price: $0.element) }
+    }
+
+    /// Die Stehleuchte aus den Beispielen, Tage genau.
+    private func leuchte(_ now: Date, heute: Double? = nil) -> [StairGeometry.Step] {
+        let tage: [(Double, Double)] = [(36, 93.9), (28, 89.9), (17, 86.9), (9, 81.9), (2, 76.9)]
+        var out = tage.map { StairGeometry.Step(date: now.addingTimeInterval(-$0.0 * 86_400), price: $0.1) }
+        if let heute { out.append(StairGeometry.Step(date: now, price: heute)) }
+        return out
     }
 
     private func container() throws -> ModelContainer {
@@ -268,10 +284,12 @@ final class WirkungTests: XCTestCase {
 
     // D1/D2: Treppe ohne Lücke, Wunschpreis-Stufen.
     func testStairLineHasNoGaps() {
-        let p = StairLine.corners([349, 329, 319, 299, 284], target: 279, in: CGSize(width: 100, height: 32))
+        let now = Date(), steps = stufen([349, 329, 319, 299, 284], now: now)
+        let p = StairLine.corners(steps, target: 279, in: CGSize(width: 100, height: 32), now: now)
+        XCTAssertEqual(p.count, 10)
         for (a, b) in zip(p, p.dropFirst()) { XCTAssertTrue(a.x == b.x || a.y == b.y, "schräges Stück") }
         XCTAssertTrue(zip(p, p.dropFirst()).allSatisfy { $0.0.x <= $0.1.x })
-        let y = StairLine.targetY([349, 284], target: 279, in: CGSize(width: 100, height: 32)) ?? 0
+        let y = StairLine.targetY(stufen([349, 284], now: now), target: 279, in: CGSize(width: 100, height: 32)) ?? 0
         XCTAssertGreaterThan(y, p.last?.y ?? 99)
     }
 
@@ -510,13 +528,16 @@ final class WirkungTests: XCTestCase {
 
     // D3: Solange etwas fehlt, liegt der Punkt sichtbar über der Linie; am Ziel liegt er darauf.
     func testDotTouchesTheLineOnlyWhenReached() {
-        let size = CGSize(width: 100, height: 32)
+        let size = CGSize(width: 100, height: 32), now = Date()
+        XCTAssertGreaterThanOrEqual(StairLine.clearance, 11)
         for last in [279.01, 284, 340] {
-            let end = StairLine.corners([349, last], target: 279, in: size).last?.y ?? 0
-            XCTAssertGreaterThanOrEqual((StairLine.targetY([349, last], target: 279, in: size) ?? 0) - end, StairLine.clearance - 0.001)
+            let steps = stufen([349, last], now: now)
+            let end = StairLine.corners(steps, target: 279, in: size, now: now).last?.y ?? 0
+            XCTAssertGreaterThanOrEqual((StairLine.targetY(steps, target: 279, in: size) ?? 0) - end, StairLine.clearance - 0.001)
         }
-        XCTAssertEqual(StairLine.corners([349, 279], target: 279, in: size).last?.y ?? 0,
-                       StairLine.targetY([349, 279], target: 279, in: size) ?? 1, accuracy: 0.001)
+        let da = stufen([349, 279], now: now)
+        XCTAssertEqual(StairLine.corners(da, target: 279, in: size, now: now).last?.y ?? 0,
+                       StairLine.targetY(da, target: 279, in: size) ?? 1, accuracy: 0.001)
     }
 
     // O1: Euro-Shop raus, Schweizer Shop bleibt: fragen, neu beginnen, danach wieder melden.
@@ -633,29 +654,39 @@ final class WirkungTests: XCTestCase {
         // Die stärkste Leistung zuerst, und ehrlich: Wann geprüft wird, bestimmt iOS.
         XCTAssertEqual(rows.first?.text, T("paywall.b.background") + "\n" + T("paywall.b.background.sub"))
         XCTAssertNil(rows.first?.freeValue)
-        XCTAssertEqual(rows.first { $0.text == T("paywall.b.after") }?.freeValue, "✓")
+        // Was immer gratis ist, steht als Satz unter der Tabelle; die Tabelle nennt nur, was Plus ändert.
+        XCTAssertEqual(rows.count, 3)
+        XCTAssertEqual(AppRecipe.paywall.freeNote, T("paywall.always"))
+        XCTAssertEqual(rows.filter { $0.premiumValue == T("paywall.nolimit") }.count, 2)
     }
 
     // O3: Der Betrag, den man zurückholen kann, liegt an jedem Tag ganz im Bild.
     func testClaimAmountStaysInThePicture() {
         for width in [280.0, 335, 353, 390] as [CGFloat] {
-            let edge: CGFloat = 7, plot = width - 2 * edge
+            let plot = width - 2 * BoughtLayout.edge
             for today in 0...14 {
-                for drop in 0...today {
-                    let x = edge + CGFloat(today) / 14 * plot, step = edge + CGFloat(drop) / 14 * plot
-                    let p = BoughtStairs.amountPlace(width: width, today: x, lastStep: step)
-                    XCTAssertGreaterThanOrEqual(p.left, 0, "Breite \(width), heute \(today), gefallen \(drop)")
-                    XCTAssertLessThanOrEqual(p.right, width, "Breite \(width), heute \(today), gefallen \(drop)")
-                    XCTAssertGreaterThanOrEqual(p.width, 80, "Breite \(width), heute \(today), gefallen \(drop)")
-                    // Nie über der Stufe selbst.
-                    XCTAssertTrue(p.left >= step || p.right <= step)
+                let m = BoughtLayout(width: width, height: 330, share: CGFloat(today) / 14)
+                let where_ = "Breite \(width), heute \(today)"
+                // Die Klammer liegt immer ganz im Bild und berührt den Punkt nicht.
+                XCTAssertLessThanOrEqual(m.bracketRight + 1.5, width, where_)
+                XCTAssertGreaterThanOrEqual(m.bracket - 1.5 - (m.today + 4.5), 10, where_)
+                XCTAssertEqual(m.today, m.x(CGFloat(today) / 14), accuracy: 0.001, where_)
+                XCTAssertLessThanOrEqual(m.today, m.axisEnd + 0.001, where_)
+                // Der Betrag steht daneben, wenn er ganz hinpasst, sonst über dem Bild.
+                if let left = m.amountLeft {
+                    XCTAssertGreaterThan(left, m.bracketRight, where_)
+                    XCTAssertGreaterThanOrEqual(width - left, 125, where_)
+                } else {
+                    XCTAssertLessThan(width - m.bracketRight - 15, 125, where_)
                 }
+                if plot > 0, today == 0 { XCTAssertNotNil(m.amountLeft, where_) }
             }
         }
-        // Der gemeldete Fall: 353 pt, heute Tag 10, Preis an Tag 1 gefallen.
-        let p = BoughtStairs.amountPlace(width: 353, today: 7 + 10.0 / 14 * 339, lastStep: 7 + 1.0 / 14 * 339)
-        XCTAssertFalse(p.bracket)
-        XCTAssertFalse(p.trailing)
+        // Der gemeldete Fall: 353 pt, heute Tag 10: über dem Bild; Tag 6: daneben.
+        XCTAssertNil(BoughtLayout(width: 353, height: 330, share: 10.0 / 14).amountLeft)
+        XCTAssertNotNil(BoughtLayout(width: 353, height: 330, share: 6.0 / 14).amountLeft)
+        // Am letzten Tag endet die Achse 30 früher.
+        XCTAssertEqual(BoughtLayout(width: 353, height: 330, share: 1).axisEnd, 353 - 7 - 30)
     }
 
     // O4: Der vorgeschlagene Kaufpreis folgt dem Shop, aber nie in falscher Währung.
@@ -682,15 +713,21 @@ final class WirkungTests: XCTestCase {
     // Markenzeichen: Die Linie gibt beim Treffer nach, der Punkt liegt in der Mulde, alles bleibt im Bild.
     func testGoldStringKeepsItsDent() {
         XCTAssertEqual(StringGeometry.sag(0), 0, accuracy: 0.001)
-        XCTAssertEqual(StringGeometry.sag(1), 14, accuracy: 0.001)
-        let g = StringGeometry(prices: [93.9, 89.9, 86.9, 81.9, 75], target: 75, size: CGSize(width: 393, height: 170))
-        for i in 0...20 { XCTAssertLessThan(g.line + StringGeometry.sag(CGFloat(i) / 20), 170) }
-        XCTAssertEqual(g.stairs.count, 8)
+        XCTAssertEqual(StringGeometry.sag(1), 28, accuracy: 0.001)
+        let now = Date()
+        let g = StringGeometry(steps: leuchte(now, heute: 75), target: 75, size: CGSize(width: 393, height: 172))
+        // Auch wenn die Feder kurz ein Zehntel überschwingt.
+        for i in 0...22 { XCTAssertLessThan(g.line + StringGeometry.sag(CGFloat(i) / 20) + StringGeometry.thick / 2, 172) }
+        // Sechs Preise, fünf Stufen: Auch die letzte Messung vor dem Treffer wird gezeichnet.
+        XCTAssertEqual(g.stairs.count, 10)
+        XCTAssertEqual(Set(g.stairs.map { ($0.y * 10).rounded() }).count, 5)
+        XCTAssertEqual(g.hitX, 20 + 353 * 0.74, accuracy: 0.01)
         XCTAssertEqual(g.stairs.last?.x ?? 0, g.hitX, accuracy: 0.01)
         XCTAssertTrue(g.stairs.allSatisfy { $0.y >= 0 && $0.y < g.line })
-        XCTAssertEqual(g.dotY(fall: 1, ring: 1) - g.dotY(fall: 1, ring: 0), 14, accuracy: 0.001)
+        XCTAssertEqual(g.dotY(fall: 1, ring: 1) - g.dotY(fall: 1, ring: 0), 28, accuracy: 0.001)
+        XCTAssertEqual(g.dotY(fall: 1, ring: 1) - g.line, 19, accuracy: 0.001)
         // Schon beim ersten Preis erreicht: keine erfundene Treppe.
-        XCTAssertTrue(StringGeometry(prices: [70], target: 75, size: CGSize(width: 393, height: 170)).stairs.isEmpty)
+        XCTAssertTrue(StringGeometry(steps: stufen([70], now: now), target: 75, size: CGSize(width: 393, height: 170)).stairs.isEmpty)
     }
 
     // Die Liste nennt den Vergleichspreis und sagt, wenn Versand darin steckt.
@@ -722,5 +759,177 @@ final class WirkungTests: XCTestCase {
         let jahr = Tarif.muster(config).first
         XCTAssertEqual(jahr?.proMonat, (config.sampleYearlyPrice / 12).formatted(.currency(code: "EUR").locale(KassenStil.locale)))
         XCTAssertNil(Tarif.muster(config).last?.proMonat)
+    }
+
+    // MARK: Runde 6
+
+    /// Eine Zeichenregel für alle Treppen: dieselben Stufen an derselben Stelle der Breite.
+    func testAllStairsShareTheTimeAxis() {
+        let now = Date(), steps = leuchte(now)
+        func falls(_ p: [CGPoint]) -> [CGFloat] { zip(p, p.dropFirst()).filter { $0.0.x == $0.1.x && $0.0.y != $0.1.y }.map(\.0.x) }
+        let start = falls(StairLine.corners(steps, target: 75, in: CGSize(width: 347, height: 128), now: now))
+        for (a, b) in zip(start, [77.1, 183.1, 260.3, 327.7]) { XCTAssertEqual(a, b, accuracy: 0.1) }
+        XCTAssertEqual(start.count, 4)
+        let detail = falls(StairGeometry(steps: steps, target: 75, size: CGSize(width: 220, height: 141), now: now).corners)
+        let row = falls(ScaleStairs.corners(steps, target: 75, now: now, end: 116, hit: false))
+        let hit = StringGeometry(steps: leuchte(now, heute: 75), target: 75, size: CGSize(width: 393, height: 172))
+        let hitFalls = stride(from: 2, to: hit.stairs.count, by: 2).map { (hit.stairs[$0].x - 20) / (hit.hitX - 20) }
+        for i in 0..<4 {
+            XCTAssertEqual(detail[i] / 220, start[i] / 347, accuracy: 0.003)
+            XCTAssertEqual(row[i] / 116, start[i] / 347, accuracy: 0.003)
+            XCTAssertEqual(hitFalls[i], start[i] / 347, accuracy: 0.003)
+        }
+    }
+
+    /// Im Detail: höchster Preis bei 26, Wunschpreis bei 136; sechs Euro tiefer sind 34,9 pt.
+    func testDetailScaleIsTrue() {
+        let now = Date()
+        let g = StairGeometry(steps: leuchte(now), target: 75, size: CGSize(width: 220, height: 141), now: now)
+        XCTAssertEqual(g.y(93.9), 26, accuracy: 0.001)
+        XCTAssertEqual(g.y(75), 136, accuracy: 0.001)
+        XCTAssertEqual(g.y(69) - g.y(75), 34.9, accuracy: 0.1)
+        XCTAssertEqual(g.price(atY: g.y(75) + 34.9), 69, accuracy: 0.001)
+        XCTAssertGreaterThanOrEqual(g.y(75) - (g.corners.last?.y ?? 999), 11 - 0.001)
+        // Fast am Ziel lässt sich die Linie trotzdem noch deutlich bewegen.
+        let eng = StairGeometry(steps: stufen([500], now: now), target: 499, size: CGSize(width: 220, height: 141), now: now)
+        XCTAssertLessThan(eng.price(atY: 10_000), 490)
+    }
+
+    func testGapSentenceNamesBothAmounts() {
+        let satz = GapLine.sentence(gap: 1.9, target: 75, currency: "EUR")
+        XCTAssertTrue(satz.contains(1.9.money("EUR")), satz)
+        XCTAssertTrue(satz.contains(75.0.money("EUR")), satz)
+        XCTAssertTrue(GapLine.sentence(gap: 5, target: 279, currency: "EUR", short: true).contains(279.0.shortMoney("EUR")))
+        XCTAssertEqual(99.95.shortMoney("EUR"), 99.95.money("EUR"), "krumme Beträge behalten ihre Cent")
+        // Der Griff ist immer breiter als seine Zahl.
+        XCTAssertGreaterThan(GoldLine.gripWidth("1.255,00 €"), GoldLine.gripWidth("75,00 €"))
+    }
+
+    /// Löschen, Rückgängig, und die letzte Messung bleibt.
+    func testDeletedMarkComesBackToItsPlace() {
+        let now = Date()
+        let w = Watch(title: "Leuchte", shop: "", price: 89, source: .manual, now: now.addingTimeInterval(-36 * 86_400))
+        for (d, p) in [(28.0, 85.0), (17.0, 82.0), (9.0, 77.0)] { w.add(price: p, source: .web, at: now.addingTimeInterval(-d * 86_400)) }
+        let vorher = w.sortedMarks
+        let weg = w.removeMark(vorher[2].id)
+        XCTAssertEqual(weg, vorher[2])
+        XCTAssertEqual(w.sortedMarks.map(\.price), [89, 85, 77])
+        if let weg {
+            w.restoreMark(weg)
+            w.restoreMark(weg)
+        }
+        XCTAssertEqual(w.sortedMarks, vorher)
+        for m in vorher { _ = w.removeMark(m.id) }
+        XCTAssertEqual(w.marks.count, 1)
+        XCTAssertNil(w.removeMark(w.marks[0].id))
+    }
+
+    /// „Zum Shop“ öffnet den günstigsten lieferbaren Shop.
+    func testShopButtonSkipsSoldOutAndForeignShops() {
+        let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", price: 120, source: .manual)
+        w.addLink("https://b.example/p")
+        w.addLink("https://c.example/p")
+        XCTAssertEqual(w.shopURL?.host(), "a.example", "noch nichts gelesen: der eingetragene Link")
+        w.links[0].price = 90
+        w.links[0].inStock = false
+        w.links[1].price = 95
+        w.links[1].currency = "CHF"
+        w.links[2].price = 99
+        XCTAssertEqual(w.shopURL?.host(), "c.example")
+        XCTAssertNil(Watch(title: "Ware", shop: "Laden", price: 5, source: .manual).shopURL)
+    }
+
+    /// Tag auf der Bezahlseite und Tag der geplanten Mitteilung sind derselbe: zwei Tage vor dem Ende.
+    func testTrialReminderDayMatchesTheNotification() throws {
+        let jahr = try XCTUnwrap(Tarif.muster(AppRecipe.config.subscriptions).first)
+        XCTAssertEqual(jahr.erinnerungsTag, 5)
+        let kauf = Date()
+        let mitteilung = try XCTUnwrap(jahr.erinnerung(ab: kauf))
+        XCTAssertEqual(Calendar.current.dateComponents([.day], from: kauf, to: mitteilung).day, 5)
+        XCTAssertGreaterThan(jahr.ersteAbbuchung(ab: kauf).timeIntervalSince(mitteilung), 86_400, "vor der Kündigungsgrenze von 24 Stunden")
+        XCTAssertNil(Tarif.muster(AppRecipe.config.subscriptions).last?.erinnerungsTag)
+        // Der Text nennt den Weg zum Kündigen.
+        XCTAssertTrue(T("pay.notification").contains(T("tab.me")))
+        XCTAssertTrue(T("pay.notification").contains(T("ich.manage")))
+    }
+
+    /// Nach Mitternacht, beim Zurückkommen und in einer anderen Zeitzone stellt sich die Uhr, und die Seiten zeichnen neu.
+    func testClockRedrawsAfterMidnightAndTimeZoneChange() async throws {
+        let zentrale = NotificationCenter()
+        let cal = Calendar.current
+        let abends = try XCTUnwrap(cal.date(bySettingHour: 23, minute: 50, second: 0, of: Date()))
+        var stand = abends
+        let uhr = Tagesuhr(zentrale: zentrale) { stand }
+        let w = Watch.purchase(title: "Sauger", shop: "", link: "", paid: 399, currency: "EUR", date: abends.addingTimeInterval(-13 * 86_400), days: 14)
+        let frist = try XCTUnwrap(w.deadline)
+        let vorher = Claim.daysText(frist, now: uhr.jetzt)
+        XCTAssertEqual(vorher, T("bought.left.one"))
+        for name in Tagesuhr.anlaesse {
+            stand = abends
+            uhr.stelle()
+            let gezeichnet = Merker()
+            withObservationTracking { _ = uhr.jetzt } onChange: { gezeichnet.an = true }
+            stand = abends.addingTimeInterval(20 * 60)
+            zentrale.post(name: name, object: nil)
+            for _ in 0..<50 where uhr.jetzt != stand { try await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertTrue(gezeichnet.an, name.rawValue)
+            XCTAssertEqual(uhr.jetzt, stand, name.rawValue)
+            XCTAssertEqual(Claim.daysText(frist, now: uhr.jetzt), T("bought.lastDay"), name.rawValue)
+        }
+        XCTAssertTrue(Claim.urgent(w, now: uhr.jetzt))
+        XCTAssertTrue(Claim.expired(w, now: uhr.jetzt.addingTimeInterval(86_400)))
+    }
+
+    /// Die Frist liegt mittags: Von Berlin nach New York oder Tokio bleibt es derselbe Tag.
+    func testDeadlineKeepsItsDayWhenTravelling() throws {
+        var berlin = Calendar(identifier: .gregorian)
+        berlin.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        for hour in [0, 9, 23] {
+            let kauf = try XCTUnwrap(berlin.date(from: DateComponents(year: 2026, month: 12, day: 17, hour: hour, minute: 30)))
+            let frist = try XCTUnwrap(Watch.deadline(from: kauf, days: 14, calendar: berlin))
+            for zone in ["Europe/Berlin", "America/New_York", "Asia/Tokyo", "America/Los_Angeles"] {
+                var dort = Calendar(identifier: .gregorian)
+                dort.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+                XCTAssertEqual(dort.component(.day, from: frist), 31, "\(zone), gekauft \(hour) Uhr")
+            }
+        }
+    }
+
+    /// Jeder Treffer bewegt sich nur einmal; ein neuer, tieferer Preis ist ein neuer Treffer.
+    func testHitPlaysOncePerHit() throws {
+        let suite = "test.hits.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let id = UUID()
+        XCTAssertTrue(PlayedHits.first(PlayedHits.key(id, price: 75), defaults: store))
+        XCTAssertFalse(PlayedHits.first(PlayedHits.key(id, price: 75), defaults: store))
+        XCTAssertTrue(PlayedHits.first(PlayedHits.key(id, price: 70), defaults: store))
+    }
+
+    /// Vier Resttage und weniger stehen groß, fünf nicht; vorgelesen wird alles in einem Satz.
+    func testPurchaseIsUrgentInTheLastFourDays() throws {
+        let now = Date()
+        let w = Watch.purchase(title: "Sauger", shop: "", link: "", paid: 399, currency: "EUR", date: now, days: 14)
+        w.add(price: 369, source: .web, at: now.addingTimeInterval(3600))
+        for (tag, dringend) in [(0, false), (9, false), (10, true), (14, true), (15, false)] {
+            let dann = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: tag, to: now))
+            XCTAssertEqual(Claim.urgent(w, now: dann), dringend, "Tag \(tag)")
+        }
+        let satz = Claim.spoken(w, now: now)
+        for teil in ["Sauger", 399.0.shortMoney("EUR"), 369.0.shortMoney("EUR"), T("bought.claimable", 30.0.shortMoney("EUR")), T("bought.left", 14)] {
+            XCTAssertTrue(satz.contains(teil), satz)
+        }
+    }
+
+    /// Beispiele: Die Leuchte behält beim Treffer alle Messungen, heute kommt eine dazu.
+    func testDemoHitKeepsEveryMeasurement() throws {
+        for key in ["seedDemo", "shotHit"] { UserDefaults.standard.set(true, forKey: key) }
+        defer { for key in ["seedDemo", "shotHit"] { UserDefaults.standard.removeObject(forKey: key) } }
+        let c = try container()
+        ShotDemo.seedIfNeeded(c.mainContext)
+        let lamp = try XCTUnwrap(try c.mainContext.fetch(FetchDescriptor<Watch>()).filter { !$0.isPurchased }.sorted(by: PriceRules.closestFirst).first)
+        for (a, b) in zip(lamp.steps.map(\.price), [93.9, 89.9, 86.9, 81.9, 76.9, 75]) { XCTAssertEqual(a, b, accuracy: 0.001) }
+        XCTAssertEqual(lamp.steps.count, 6)
+        XCTAssertEqual(PriceRules.status(lamp), .reached)
     }
 }

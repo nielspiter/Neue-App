@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import UIKit
 
 /// Eine Wache (Design-Abnahme D2): Preis, Treppe mit Goldlinie zum Ziehen, tiefster Preis; danach Shops, Aktionen, Messpunkte.
 struct WatchDetailView: View {
@@ -15,31 +16,42 @@ struct WatchDetailView: View {
     @State private var editing: Edit?
     @State private var range: ChartRange = .all
     @State private var variantChoice: VariantChoice?
+    @State private var allShops = false
+    /// Gerade gelöschte Messung, solange der Streifen „Rückgängig“ steht.
+    @State private var deleted: PriceMark?
+    @AccessibilityFocusState private var undoFocus: Bool
+    @Environment(\.jetzt) private var clock
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+
+    /// Nie früher als die letzte Prüfung, sonst läge sie in der Zukunft.
+    private var now: Date { max(clock, watch.links.compactMap(\.checkedAt).max() ?? clock) }
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     /// Welcher Betrag gerade im Eingabefenster steht.
     private enum Edit { case target, shipping, shop }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(watch.displayShop).font(Typo.label).foregroundStyle(Palette.muted)
-                    Text(watch.title.isEmpty ? watch.displayShop : watch.title).font(Typo.head(24, .title)).foregroundStyle(Palette.ink)
-                    priceBlock
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    head
+                    if big { mainAction.padding(.top, 16) }
+                    if !watch.marks.isEmpty { stairsBlock.padding(.top, watch.isPurchased ? 0 : 12) }
+                    shopsBlock
+                    if !big { mainAction.padding(.top, 8) }
+                    secondAction
+                    marksList.id("verlauf").padding(.top, 16)
+                    details.padding(.top, 28)
+                    Text(T("detail.disclaimer")).font(Typo.label).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
                 }
-                if !watch.marks.isEmpty { stairsBlock }
-                // Gleicht der tiefste Preis dem heutigen, sagt die Zeile nichts Neues.
-                if let stats = watch.stats, stats.count >= 2, let current = watch.current, stats.lowest < current - 0.004 {
-                    Text(T("stats.lowest", (stats.lowest + max(0, watch.shipping ?? 0)).money(watch.currency)))
-                        .font(Typo.text(15)).foregroundStyle(Palette.muted)
-                }
-                shopsBlock
-                actions
-                marksList
-                Text(T("detail.disclaimer")).font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
+                .padding(.horizontal, 20).padding(.bottom, 20)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
-            .padding(.horizontal, 20).padding(.bottom, 20)
+            .task { await shotScroll(scroll) }
         }
+        .overlay(alignment: .bottom) { undoStrip }
+        .task(id: deleted?.id) { await closeUndo() }
         .background(Palette.paper)
         .navigationBarTitleDisplayMode(.inline)
         .alert(editTitle, isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } }), presenting: editing) { what in
@@ -54,62 +66,66 @@ struct WatchDetailView: View {
         }
     }
 
-    private var priceBlock: some View {
-        let price = watch.currentTotal.map { $0.money(watch.currency) } ?? "–"
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(price)
-                .font(Typo.price(48, .bold, .largeTitle)).foregroundStyle(Palette.ink)
-                .minimumScaleFactor(0.6).lineLimit(1)
-                .numberEdge(price, size: 48)
-            if watch.isSoldOut {
-                Text(T("status.soldOut")).font(Typo.text(14, .medium)).foregroundStyle(Palette.up)
-            } else if watch.shipping == 0 {
-                Text(T("detail.freeShipping")).font(Typo.label).foregroundStyle(Palette.muted)
-            } else if !typeSize.isAccessibilitySize {
-                // Bei sehr großer Schrift zählt der Abstand zum Ziel mehr; der Versand steht unten in seiner Zeile.
-                ShippingNote(watch: watch)
+    /// Name, Preis und was noch fehlt, wie auf dem Start.
+    private var head: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(watch.title.isEmpty ? watch.displayShop : watch.title).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if !watch.isPurchased {
+                BigPrice(watch.currentTotal.map { $0.money(watch.currency) } ?? "–")
+                if watch.current != nil {
+                    GapLine(current: watch.currentTotal, target: shotTarget ?? watch.targetPrice, currency: watch.currency)
+                }
+                shippingLine.padding(.top, 4)
             }
         }
     }
 
-    /// Treppe mit Goldlinie (nach dem Kauf nur die Treppe), darunter die Zeitraum-Knöpfe und was noch fehlt.
-    private var stairsBlock: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if watch.isPurchased {
-                BoughtStairs(watch: watch).frame(height: 240)
-            } else {
-                GoldLine(steps: PriceRules.marks(watch.sortedMarks, since: range.start()).map {
+    @ViewBuilder private var shippingLine: some View {
+        if watch.isSoldOut {
+            Text(T("status.soldOut")).font(Typo.text(15, .medium)).foregroundStyle(Palette.up)
+        } else if watch.shipping == 0 {
+            Text(T("detail.freeShipping")).font(Typo.label).foregroundStyle(Palette.muted)
+        } else {
+            ShippingNote(watch: watch)
+        }
+    }
+
+    /// Treppe mit Goldlinie (nach dem Kauf Treppe und Frist wie unter „Gekauft“), darunter die Zeiträume allein in ihrer Zeile.
+    @ViewBuilder private var stairsBlock: some View {
+        if watch.isPurchased {
+            ReceiptCard.Picture(watch: watch, now: now)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                GoldLine(steps: PriceRules.marks(watch.sortedMarks, since: range.start(now: now)).map {
                     StairGeometry.Step(date: $0.date, price: $0.price + max(0, watch.shipping ?? 0))
-                }, target: Binding(get: { shotTarget ?? watch.targetPrice }, set: { setTarget($0) }), currency: watch.currency,
-                         before: ShotDemo.dragged ? watch.targetPrice : nil, showsHint: true) {
+                }, target: Binding(get: { shotTarget ?? watch.targetPrice }, set: { setTarget($0) }), currency: watch.currency, now: now,
+                         lineAt: Screen.isSmall ? 78 : 136, before: ShotDemo.dragged ? watch.targetPrice : nil, showsHint: true) {
                     input = watch.targetPrice.map(\.editable) ?? ""
                     editing = .target
                 }
+                if watch.marks.count >= 3 { ranges.padding(.top, 12).padding(.leading, -12) }
             }
-            if watch.marks.count >= 3, !watch.isPurchased {
-                HStack(spacing: 8) {
-                    ForEach(ChartRange.allCases, id: \.self) { r in
-                        Button { range = r } label: {
-                            VStack(spacing: 5) {
-                                Text(r.label).font(Typo.text(14, range == r ? .semibold : .regular))
-                                Capsule().fill(range == r ? Palette.accent : Color.clear).frame(width: 18, height: 3)
-                            }
-                            .foregroundStyle(range == r ? Palette.ink : Palette.muted)
-                            .padding(.horizontal, 12)
-                            .frame(minWidth: 56, minHeight: 44)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(range == r ? .isSelected : [])
+        }
+    }
+
+    private var ranges: some View {
+        HStack(spacing: 0) {
+            ForEach(ChartRange.allCases, id: \.self) { r in
+                Button { range = r } label: {
+                    VStack(spacing: 4) {
+                        Text(r.label).font(Typo.text(15, range == r ? .semibold : .regular))
+                        Capsule().fill(range == r ? Palette.accent : Color.clear).frame(height: 3)
                     }
+                    .fixedSize()
+                    .foregroundStyle(range == r ? Palette.ink : Palette.muted)
+                    .padding(.horizontal, 12).padding(.top, 8)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
                 }
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                // Am Diagramm, zu dem sie gehört: Beginn unter dem Beginn der Treppe.
-                .padding(.leading, typeSize.isAccessibilitySize ? -12 : 60)
-            }
-            // Bei sehr großer Schrift steht der Satz schon über dem Bild.
-            if !watch.isPurchased, !typeSize.isAccessibilitySize {
-                GapLine(current: watch.currentTotal, target: shotTarget ?? watch.targetPrice, currency: watch.currency)
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(range == r ? .isSelected : [])
             }
         }
     }
@@ -119,57 +135,98 @@ struct WatchDetailView: View {
         ShotDemo.dragged ? watch.targetPrice.map { $0 - StairGeometry.step($0) * 6 } : nil
     }
 
-    /// Alle Shops zu diesem Produkt, günstigster lieferbarer oben; dazu Versand und „weiterer Shop“.
-    private var shopsBlock: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            FlexRow(alignment: .firstTextBaseline, spacing: 8) {
-                Text(T("shops.title")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                FlexGap()
-                if let same = Self.sharedCheck(watch) { Text(same).font(Typo.label).foregroundStyle(Palette.muted) }
-            }
-            .padding(.top, 10).padding(.bottom, 8)
-            GaugeRule()
-            if let code = watch.suggestedCurrency { currencyQuestion(code) }
-            ForEach(watch.rankedLinks) { link in
-                shopRow(link)
+    /// Alle Shops zu diesem Produkt, günstigster lieferbarer oben. Mehr als drei klappen auf.
+    @ViewBuilder private var shopsBlock: some View {
+        let links = watch.rankedLinks
+        if !links.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                FlexRow(spacing: 8) {
+                    Text(T("shops.title")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+                    FlexGap()
+                    checkButton
+                }
                 GaugeRule()
+                if let code = watch.suggestedCurrency { currencyQuestion(code) }
+                ForEach(allShops ? links : Array(links.prefix(3))) { link in
+                    if link.id != links.first?.id { GaugeRule() }
+                    shopRow(link)
+                }
+                if links.count > 3, !allShops {
+                    GaugeRule()
+                    Button { withAnimation { allShops = true } } label: {
+                        row(T("shops.all", links.count)) { Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)) }
+                            .foregroundStyle(Palette.accent)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
+        } else if let code = watch.suggestedCurrency { currencyQuestion(code) }
+    }
+
+    /// „Gerade geprüft“ mit Kreispfeil: Antippen prüft jetzt.
+    private var checkButton: some View {
+        Button { Task { await checkNow() } } label: {
+            HStack(spacing: 6) {
+                Text(checking ? T("detail.checking") : Self.sharedCheck(watch, now: now) ?? T("detail.check"))
+                Image(systemName: "arrow.clockwise").font(.system(size: 13, weight: .semibold))
+            }
+            .font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.accent)
+            .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(checking)
+        .accessibilityLabel(checking ? T("detail.checking") : T("detail.check"))
+        .accessibilityValue(checking ? "" : Self.sharedCheck(watch, now: now) ?? "")
+        .accessibilityIdentifier("checkNow")
+    }
+
+    /// Schlichte Zeile, 52 hoch: links die Bezeichnung, rechts Wert oder Zeichen.
+    private func row<Value: View>(_ title: String, @ViewBuilder value: () -> Value) -> some View {
+        FlexRow {
+            Text(title).font(Typo.text(17)).fixedSize(horizontal: false, vertical: true)
+            FlexGap()
+            value()
+        }
+        .padding(.vertical, 4).frame(minHeight: 52).contentShape(Rectangle())
+    }
+
+    /// Versand, Währung, weiterer Shop.
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            GaugeRule()
             Button {
                 input = watch.shipping.map(\.editable) ?? ""
                 editing = .shipping
             } label: {
-                FlexRow {
-                    Text(T("add.shipping")).font(Typo.text(15)).foregroundStyle(Palette.ink)
-                    FlexGap()
+                row(T("add.shipping")) {
                     Text(watch.shipping.map { $0.money(watch.currency) } ?? T("shops.shipping.unknown"))
-                        .font(Typo.price(15, .regular)).foregroundStyle(Palette.muted)
+                        .font(Typo.text(17).monospacedDigit()).foregroundStyle(Palette.muted)
                 }
-                .padding(.vertical, 6).frame(minHeight: 48).contentShape(Rectangle())
+                .foregroundStyle(Palette.ink)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("shippingField")
             GaugeRule()
-            FlexRow {
-                Text(T("currency.title")).font(Typo.text(15)).foregroundStyle(Palette.ink)
-                FlexGap()
+            row(T("currency.title")) {
                 if watch.canChangeCurrency {
                     CurrencyMenu(code: Binding(get: { watch.currency }, set: { change(currency: $0) }))
                 } else {
-                    Text(watch.currency).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                    Text(watch.currency).font(Typo.text(17)).foregroundStyle(Palette.muted)
                 }
             }
-            .padding(.vertical, 2).frame(minHeight: 48)
+            .foregroundStyle(Palette.ink)
             GaugeRule()
             if !watch.isPurchased {
                 Button {
                     input = ""
                     editing = .shop
                 } label: {
-                    Label(T("shops.add"), systemImage: "plus").font(Typo.text(15, .medium)).foregroundStyle(Palette.accent)
-                        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading).contentShape(Rectangle())
+                    row(T("shops.add")) { Image(systemName: "plus").font(.system(size: 17, weight: .medium)) }
+                        .foregroundStyle(Palette.accent)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("addShop")
+                GaugeRule()
             }
         }
     }
@@ -181,7 +238,7 @@ struct WatchDetailView: View {
 
     /// Wurden alle Shops zur selben Zeit geprüft, steht das einmal oben statt unter jedem Shop.
     static func sharedCheck(_ watch: Watch, now: Date = Date()) -> String? {
-        let texts = Set(watch.links.filter { isPlain($0, in: watch) }.compactMap { $0.checkedAt?.checkedText(now) })
+        let texts: Set<String> = Set(watch.links.filter { isPlain($0, in: watch) }.compactMap { $0.checkedAt?.checkedText(now) })
         return texts.count == 1 ? texts.first : nil
     }
 
@@ -191,7 +248,7 @@ struct WatchDetailView: View {
         return HStack(alignment: .firstTextBaseline, spacing: 4) {
             FlexRow(alignment: .firstTextBaseline, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(link.displayShop).font(Typo.text(16, first ? .semibold : .regular)).foregroundStyle(Palette.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                    Text(link.displayShop).font(Typo.text(17, first ? .semibold : .regular)).foregroundStyle(Palette.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                     if link.error == "variants" {
                         Button(T("variant.choose")) { Task { await askVariant(link) } }
                             .font(Typo.text(14, .medium)).foregroundStyle(Palette.accent).frame(minHeight: 44)
@@ -205,12 +262,12 @@ struct WatchDetailView: View {
                         Text(PriceRules.errorText(link.error)).font(Typo.text(13)).foregroundStyle(Palette.up)
                     } else if link.inStock == false {
                         Text(T("status.soldOut")).font(Typo.text(13)).foregroundStyle(Palette.up)
-                    } else if let at = link.checkedAt, Self.sharedCheck(watch) == nil {
-                        Text(at.checkedText()).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                    } else if let at = link.checkedAt, Self.sharedCheck(watch, now: now) == nil {
+                        Text(at.checkedText(now)).font(Typo.text(13)).foregroundStyle(Palette.muted)
                     }
                 }
                 FlexGap()
-                Text(link.error == "from" ? "–" : watch.linkTotal(link).map { $0.money(link.currency ?? watch.currency) } ?? "–").font(Typo.text(16, first ? .semibold : .regular).monospacedDigit()).foregroundStyle(Palette.ink)
+                Text(link.error == "from" ? "–" : watch.linkTotal(link).map { $0.money(link.currency ?? watch.currency) } ?? "–").font(Typo.text(17, first ? .semibold : .regular).monospacedDigit()).foregroundStyle(Palette.ink)
             }
             Menu {
                 if let url = link.url { Button { openURL(url) } label: { Label(T("detail.open"), systemImage: "safari") } }
@@ -225,52 +282,110 @@ struct WatchDetailView: View {
             }
             .accessibilityLabel(link.displayShop)
         }
-        .padding(.vertical, 4)
+        .frame(minHeight: 52)
     }
 
-    private var actions: some View {
-        VStack(spacing: 10) {
-            if watch.url != nil {
-                BlockButton(title: checking ? T("detail.checking") : T("detail.check"), symbol: "arrow.clockwise") { Task { await checkNow() } }
-                    .disabled(checking)
-                if let url = watch.url {
-                    BlockButton(title: T("detail.open"), symbol: "safari", filled: false) { openURL(url) }
-                }
+    /// Der eine volle Knopf: zum günstigsten lieferbaren Shop, ohne Link „Gekauft“.
+    @ViewBuilder private var mainAction: some View {
+        if let url = watch.shopURL {
+            BlockButton(title: T("hit.shop")) { openURL(url) }.accessibilityIdentifier("openShop")
+        } else if !watch.isPurchased {
+            BlockButton(title: T("detail.bought")) { showBought = true }.accessibilityIdentifier("markBought")
+        }
+    }
+
+    @ViewBuilder private var secondAction: some View {
+        if watch.shopURL != nil, !watch.isPurchased {
+            Button { showBought = true } label: {
+                Text(T("detail.bought")).font(Typo.text(17, .medium)).foregroundStyle(Palette.accent)
+                    .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
             }
-            FlexRow(spacing: 10) {
-                BlockButton(title: T("detail.manual"), symbol: "pencil", filled: false) { showManual = true }
-                if !watch.isPurchased {
-                    BlockButton(title: T("detail.bought"), symbol: "bag", filled: false) { showBought = true }
-                }
-            }
+            .buttonStyle(.plain)
+            .padding(.top, 4)
+            .accessibilityIdentifier("markBought")
         }
     }
 
     private var marksList: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("detail.marks.count", watch.marks.count).upper).font(Typo.label).foregroundStyle(Palette.muted).padding(.bottom, 6)
-            GaugeRule()
-            ForEach(Array(watch.sortedMarks.reversed())) { m in
-                HStack(spacing: 4) {
-                    FlexRow(spacing: 8) {
-                        Text(m.date.dayAndTime).font(Typo.text(14).monospacedDigit()).foregroundStyle(Palette.ink)
-                        Text(m.source.label).font(Typo.text(12, .medium, .caption)).foregroundStyle(Palette.muted)
-                        FlexGap()
-                        Text((m.price + max(0, watch.shipping ?? 0)).money(watch.currency)).font(Typo.price(15, .semibold)).foregroundStyle(Palette.ink)
-                    }
-                    Button {
-                        watch.marks.removeAll { $0.id == m.id }
-                        try? context.save()
-                    } label: { 
-                        Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.muted)
-                            .frame(width: 44, height: 44, alignment: .trailing).contentShape(Rectangle())
-                    }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("detail.removeMark"))
+            HStack(spacing: 8) {
+                Text(T("detail.history")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                Button { showManual = true } label: {
+                    Image(systemName: "plus").font(.system(size: 20, weight: .medium)).foregroundStyle(Palette.accent)
+                        .frame(width: 44, height: 44, alignment: .trailing).contentShape(Rectangle())
                 }
-                GaugeRule()
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("detail.manual"))
+                .accessibilityIdentifier("addPrice")
+            }
+            // Gleicht der tiefste Preis dem heutigen, sagt die Zeile nichts Neues.
+            if let stats = watch.stats, stats.count >= 2, let current = watch.current, stats.lowest < current - 0.004 {
+                Text(T("stats.lowest", (stats.lowest + max(0, watch.shipping ?? 0)).money(watch.currency)))
+                    .font(Typo.text(15)).foregroundStyle(Palette.muted).padding(.bottom, 8)
+            }
+            GaugeRule()
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(watch.sortedMarks.reversed())) { m in
+                    MarkRow(mark: m, total: m.price + max(0, watch.shipping ?? 0), currency: watch.currency, now: now,
+                            canDelete: watch.marks.count > 1) { delete(m) }
+                    GaugeRule()
+                }
             }
         }
+    }
+
+    private func delete(_ mark: PriceMark) {
+        guard let gone = watch.removeMark(mark.id) else { return }
+        try? context.save()
+        Haptics.tick()
+        withAnimation { deleted = gone }
+        UIAccessibility.post(notification: .announcement, argument: T("detail.markDeleted"))
+        undoFocus = true
+    }
+
+    /// Fünf Sekunden Zeit, mit VoiceOver zwanzig.
+    private func closeUndo() async {
+        guard deleted != nil, !ShotDemo.undo else { return }
+        try? await Task.sleep(for: .seconds(voiceOver ? 20 : 5))
+        guard !Task.isCancelled else { return }
+        withAnimation { deleted = nil }
+    }
+
+    @ViewBuilder private var undoStrip: some View {
+        if let mark = deleted {
+            HStack(spacing: 12) {
+                Text(T("detail.markDeleted")).foregroundStyle(Palette.paper)
+                Spacer(minLength: 8)
+                Button {
+                    watch.restoreMark(mark)
+                    try? context.save()
+                    withAnimation { deleted = nil }
+                } label: {
+                    Text(T("action.undo")).font(Typo.text(17, .medium)).foregroundStyle(Palette.accentOnInk)
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityFocused($undoFocus)
+                .accessibilityIdentifier("undoDelete")
+            }
+            .font(Typo.text(17))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, 16).padding(.vertical, 4)
+            .frame(minHeight: 52)
+            .background(Palette.ink, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+            .padding(.horizontal, 20).padding(.bottom, 12)
+            .transition(.opacity)
+        }
+    }
+
+    /// Nur für Bildschirmfotos: zum Preisverlauf rollen, eine Messung löschen.
+    private func shotScroll(_ scroll: ScrollViewProxy) async {
+        guard ShotDemo.scrollToHistory else { return }
+        try? await Task.sleep(for: .milliseconds(900))
+        scroll.scrollTo("verlauf", anchor: .top)
+        if ShotDemo.undo, watch.marks.count > 3, deleted == nil { delete(watch.sortedMarks[2]) }
     }
 
     private var editTitle: String {
@@ -350,6 +465,73 @@ struct WatchDetailView: View {
         watch.links[i].variantKey = variant.key
         try? context.save()
         Task { await checkNow() }
+    }
+}
+
+/// Eine Messung: Zeitpunkt, Herkunft nur bei eigenen Angaben, Preis. Nach links wischen oder lange drücken löscht.
+struct MarkRow: View {
+    let mark: PriceMark
+    let total: Double
+    let currency: String
+    let now: Date
+    let canDelete: Bool
+    let onDelete: () -> Void
+    @State private var offset: CGFloat = 0
+    @State private var base: CGFloat = 0
+    /// Breite der Fläche „Löschen“ hinter der Zeile.
+    private static let reveal: CGFloat = 104
+
+    var body: some View {
+        FlexRow(spacing: 8) {
+            Text(mark.date.markTime(now)).font(Typo.text(15).monospacedDigit()).foregroundStyle(Palette.ink)
+            if mark.source != .web { Text(mark.source.label).font(Typo.label).foregroundStyle(Palette.muted) }
+            FlexGap()
+            Text(total.money(currency)).font(Typo.text(15, .medium).monospacedDigit()).foregroundStyle(Palette.ink)
+        }
+        .frame(minHeight: 48)
+        .background(Palette.paper)
+        .contentShape(Rectangle())
+        .offset(x: offset)
+        .background(alignment: .trailing) { if offset < 0 { deleteArea } }
+        .clipped()
+        .simultaneousGesture(swipe, including: canDelete ? .all : .subviews)
+        .contextMenu {
+            if canDelete { Button(role: .destructive, action: onDelete) { Label(T("action.delete"), systemImage: "trash") } }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([mark.date.spokenTime, mark.source == .web ? nil : mark.source.label, total.money(currency)].compactMap { $0 }.joined(separator: ", "))
+        .modifier(DeleteAction(active: canDelete, action: onDelete))
+    }
+
+    private var deleteArea: some View {
+        Button(action: onDelete) {
+            Text(T("action.delete")).font(Typo.text(15, .medium)).foregroundStyle(Palette.paper).lineLimit(1).minimumScaleFactor(0.6)
+                .padding(.horizontal, 8)
+                .frame(width: Self.reveal).frame(maxHeight: .infinity)
+                .background(Palette.up)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Nur waagerechtes Wischen zählt, senkrecht rollt die Seite weiter.
+    private var swipe: some Gesture {
+        DragGesture(minimumDistance: 20)
+            .onChanged { move in
+                guard abs(move.translation.width) > abs(move.translation.height) else { return }
+                offset = min(0, max(-Self.reveal, base + move.translation.width))
+            }
+            .onEnded { _ in
+                base = offset < -Self.reveal / 2 ? -Self.reveal : 0
+                withAnimation(.snappy) { offset = base }
+            }
+    }
+
+    private struct DeleteAction: ViewModifier {
+        let active: Bool
+        let action: () -> Void
+        func body(content: Content) -> some View {
+            if active { content.accessibilityAction(named: Text(T("action.delete")), action) } else { content }
+        }
     }
 }
 

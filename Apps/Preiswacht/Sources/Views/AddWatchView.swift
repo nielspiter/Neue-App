@@ -56,44 +56,21 @@ struct AddWatchView: View {
     @State private var typing = false
     @State private var clipHasURL = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.jetzt) private var now
+
+    /// Reiter Foto, bevor etwas gelesen ist: Preisschild in der Mitte, Kamera unten am Daumen.
+    private var photoStart: Bool { way == .photo && !working && !hasDraft }
+    private var hasForm: Bool { way == .hand || hasDraft }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(T("add.title")).font(Typo.head(34)).foregroundStyle(Palette.ink)
-                    picker
-                    if clipHasURL, way == .link { clipBox }
-                    switch way {
-                    case .photo: photoPart
-                    case .link: linkPart
-                    case .hand: EmptyView()
-                    }
-                    if !message.isEmpty {
-                        Text(message).font(Typo.text(14, .medium)).foregroundStyle(Palette.up)
-                    }
-                    if way == .hand || hasDraft {
-                        form
-                    }
-                }
-                .padding(20)
-            }
-            .scrollDismissesKeyboard(.interactively)
+            GeometryReader { geo in content(geo.size.height) }
             .background(Palette.paper)
-            // Der Knopf steht immer ganz da, das Formular rollt darunter.
-            .safeAreaInset(edge: .bottom) {
-                if way == .hand || hasDraft {
-                    BlockButton(title: T("add.save"), action: save)
-                        .disabled(!canSave)
-                        .accessibilityIdentifier("saveWatch")
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                        .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 12)
-                        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-                        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
-                }
-            }
+            // Die Knöpfe stehen immer ganz da, auch über der Tastatur; das Formular rollt darunter.
+            .safeAreaInset(edge: .bottom, spacing: 0) { foot }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } } }
             .onAppear {
+                if ShotDemo.addLink { way = .link }
                 if ShotDemo.fillHand {
                     way = .hand
                     title = T("demo.w1")
@@ -132,6 +109,70 @@ struct AddWatchView: View {
         }
     }
 
+    private func content(_ height: CGFloat) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("add.title")).font(Typo.head(34)).foregroundStyle(Palette.ink)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                picker.padding(.top, 16)
+                switch way {
+                case .photo: photoPart
+                case .link: linkPart.padding(.top, 28)
+                case .hand: EmptyView()
+                }
+                if !message.isEmpty {
+                    Text(message).font(Typo.text(15, .medium)).foregroundStyle(Palette.up)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+                }
+                if hasForm { form.padding(.top, 20) }
+            }
+            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 20)
+            .frame(minHeight: height, alignment: .top)
+        }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    /// Fester Fuß: je Reiter genau ein voller Knopf.
+    @ViewBuilder private var foot: some View {
+        if hasForm {
+            bar {
+                BlockButton(title: T("add.save"), action: save)
+                    .disabled(!canSave)
+                    .accessibilityIdentifier("saveWatch")
+            }
+        } else if way == .link {
+            bar {
+                BlockButton(title: working ? T("detail.checking") : T("add.fetch")) { Task { await fetchLink() } }
+                    .disabled(working || PriceRules.normalizedURL(link) == nil)
+                    .accessibilityIdentifier("fetchLink")
+            }
+        } else if photoStart {
+            VStack(spacing: 8) {
+                Text(T("add.photo.short")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.bottom, 12)
+                BlockButton(title: T("add.camera"), symbol: "camera") { ask { showCamera = true } }
+                    .accessibilityIdentifier("cameraArea")
+                Button { ask { showLibrary = true } } label: {
+                    Text(T("add.library")).font(Typo.text(17, .medium)).foregroundStyle(Palette.accent)
+                        .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.horizontal, 20).padding(.bottom, 8)
+            .background(Palette.paper.ignoresSafeArea(edges: .bottom))
+        }
+    }
+
+    private func bar<Knopf: View>(@ViewBuilder _ button: () -> Knopf) -> some View {
+        button()
+            .padding(.horizontal, 20).padding(.vertical, 12)
+            .background(Palette.paper.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { GaugeRule() }
+    }
+
     /// „Link erkannt“-Kasten (aus Entwurf V4 übernommen): ein kopierter Link wird mit einem Tipp bewacht.
     private var clipBox: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -151,9 +192,7 @@ struct AddWatchView: View {
             .labelStyle(.titleAndIcon)
             .accessibilityIdentifier("pasteLink")
         }
-        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
     }
 
     /// Drei Wege als eckige Schalter mit Unterstrich (keine Standard-Segmente).
@@ -164,8 +203,8 @@ struct AddWatchView: View {
                     way = w
                     message = ""
                 } label: {
-                    VStack(spacing: 6) {
-                        Text(w.label.upper).font(Typo.label)
+                    VStack(spacing: way == w ? 9 : 10) {
+                        Text(w.label).font(Typo.text(15, way == w ? .medium : .regular))
                         Rectangle().fill(way == w ? Palette.accent : Palette.hair).frame(height: way == w ? 2 : 1)
                     }
                     .foregroundStyle(way == w ? Palette.ink : Palette.muted)
@@ -189,18 +228,15 @@ struct AddWatchView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 120)
         } else if hasDraft {
-            BlockButton(title: T("add.camera.again"), symbol: "camera", filled: false) { ask { showCamera = true } }
+            BlockButton(title: T("add.camera.again"), symbol: "camera", filled: false) { ask { showCamera = true } }.padding(.top, 20)
         } else {
             VStack(spacing: 12) {
-                PriceTag(text: 84.9.money(Currencies.device)).padding(.top, 52).padding(.bottom, 32)
-                Text(T("add.photo.short")).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.bottom, 20)
-                BlockButton(title: T("add.camera"), symbol: "camera") { ask { showCamera = true } }
-                    .accessibilityIdentifier("cameraArea")
-                Button(T("add.library")) { ask { showLibrary = true } }
-                    .font(Typo.text(16, .medium)).foregroundStyle(Palette.accent)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                Spacer(minLength: 0)
+                PriceTag(text: 84.9.money(Currencies.device))
+                Text(T("add.example")).font(Typo.label).foregroundStyle(Palette.muted)
+                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity)
         }
     }
 
@@ -234,21 +270,38 @@ struct AddWatchView: View {
     }
 
     private var linkPart: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(T("add.link.hint")).font(Typo.text(14)).foregroundStyle(Palette.muted)
-            FlexRow(spacing: 10) {
-                TextField("https://", text: $link, prompt: Text(verbatim: "https://").foregroundStyle(Palette.muted))
-                    .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .font(Typo.text(15)).padding(12)
-                    .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-                Button(T("add.paste")) { if let s = UIPasteboard.general.string { link = s } }
-                    .font(Typo.text(15, .medium)).foregroundStyle(Palette.accent).frame(minHeight: 44)
+        VStack(alignment: .leading, spacing: 16) {
+            // Kopierter Link erkannt: der Einfügen-Kasten steht statt des Felds.
+            if clipHasURL, !hasDraft { clipBox } else { linkField }
+            if hasDraft {
+                Button { Task { await fetchLink() } } label: {
+                    Text(working ? T("detail.checking") : T("add.fetch")).font(Typo.text(17, .medium)).foregroundStyle(Palette.accent)
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(working || PriceRules.normalizedURL(link) == nil)
+            } else {
+                Text(T("add.link.hint")).font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
             }
-            BlockButton(title: working ? T("detail.checking") : T("add.fetch"), symbol: "arrow.down.doc", filled: false) {
-                Task { await fetchLink() }
-            }
-            .disabled(working || PriceRules.normalizedURL(link) == nil)
         }
+    }
+
+    private var linkField: some View {
+        HStack(spacing: 12) {
+            TextField("https://", text: $link, prompt: Text(verbatim: "https://").foregroundStyle(Palette.placeholder))
+                .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                .submitLabel(.go).onSubmit { Task { await fetchLink() } }
+                .font(Typo.text(17)).foregroundStyle(Palette.ink)
+            Button { if let s = UIPasteboard.general.string { link = s } } label: {
+                Text(T("add.paste")).font(Typo.text(17, .medium)).foregroundStyle(Palette.accent)
+                    .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, 16)
+        .frame(minHeight: 56)
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
     }
 
     /// Erst der Preis groß mit der Goldlinie darunter, dann die Angaben als schmale Zeilen.
@@ -256,9 +309,9 @@ struct AddWatchView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("add.price")).font(Typo.label).foregroundStyle(Palette.muted)
             HStack(alignment: .center, spacing: 12) {
-                TextField(T("add.price"), text: $price, prompt: Text(verbatim: 0.0.editable).foregroundStyle(Palette.muted))
+                TextField(T("add.price"), text: $price, prompt: Text(verbatim: 0.0.editable).foregroundStyle(Palette.placeholder))
                     .keyboardType(.decimalPad)
-                    .font(Typo.price(56, .bold, .largeTitle)).foregroundStyle(Palette.ink)
+                    .font(Typo.price(64, .bold, .largeTitle)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: price.count < 8 && !typeSize.isAccessibilitySize, vertical: false)
                     .onChange(of: price) { _, _ in suggestTarget() }
                     .accessibilityIdentifier("priceField")
@@ -268,11 +321,12 @@ struct AddWatchView: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             // Preis bekannt: den Wunschpreis gleich an der Goldlinie ziehen. Sonst ein einfaches Feld.
             if let base = totalToday {
-                GoldLine(steps: [.init(date: Calendar.current.startOfDay(for: .now), price: base)],
+                GapLine(current: base, target: PriceParser.number(target) ?? PriceRules.suggestedTarget(base), currency: currency)
+                GoldLine(steps: [.init(date: now, price: base)],
                          target: Binding(get: { PriceParser.number(target) ?? PriceRules.suggestedTarget(base) },
                                          set: { new in target = new.map(\.editable) ?? ""; targetEdited = true }),
-                         currency: currency, height: 112, compact: true) { typing = true }
-                    .padding(.top, 2)
+                         currency: currency, now: now, lineAt: 92, compact: true) { typing = true }
+                    .padding(.top, 12)
                     .alert(T("detail.target"), isPresented: $typing) {
                         TextField(T("detail.target"), text: $target).keyboardType(.decimalPad)
                         Button(T("action.save")) { targetEdited = true }
@@ -290,8 +344,9 @@ struct AddWatchView: View {
                 if way != .link { field(T("add.linkShort"), text: $link, url: true, placeholder: "https://…") }
                 GaugeRule()
             }
-            .padding(.top, 20)
+            .padding(.top, 12)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     /// Preis heute plus Versand (Grundlage für Vorschlag und Schnellknöpfe).
@@ -309,8 +364,8 @@ struct AddWatchView: View {
     private func field(_ label: String, text: Binding<String>, decimal: Bool = false, url: Bool = false,
                        placeholder: String = "") -> some View {
         FlexRow(spacing: 16) {
-            Text(label).font(Typo.text(15)).foregroundStyle(Palette.muted).layoutPriority(1)
-            TextField(label, text: text, prompt: Text(placeholder).foregroundStyle(Palette.muted))
+            Text(label).font(Typo.text(17)).foregroundStyle(Palette.muted).layoutPriority(1)
+            TextField(label, text: text, prompt: Text(placeholder).foregroundStyle(Palette.placeholder))
                 .keyboardType(decimal ? .decimalPad : url ? .URL : .default)
                 .textInputAutocapitalization(url ? .never : .sentences)
                 .autocorrectionDisabled(url)

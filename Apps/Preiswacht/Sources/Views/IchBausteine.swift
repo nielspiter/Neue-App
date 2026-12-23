@@ -6,23 +6,26 @@ import PhotoCore
 struct IchTeil<Inhalt: View>: View {
     var titel: String?
     var fuss: String?
+    var obenLinie = true
     let inhalt: Inhalt
     private let s = KassenStil.app
 
-    init(_ titel: String? = nil, fuss: String? = nil, @ViewBuilder inhalt: () -> Inhalt) {
+    init(_ titel: String? = nil, fuss: String? = nil, obenLinie: Bool = true, @ViewBuilder inhalt: () -> Inhalt) {
         self.titel = titel
         self.fuss = fuss
+        self.obenLinie = obenLinie
         self.inhalt = inhalt()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let titel {
-                Text(titel).font(s.textStark).foregroundStyle(s.tinte).padding(.bottom, 4).accessibilityAddTraits(.isHeader)
+                Text(titel).font(Typo.text(17, .semibold)).foregroundStyle(s.tinte).padding(.bottom, 8).accessibilityAddTraits(.isHeader)
             }
+            if obenLinie { GaugeRule() }
             inhalt
             if let fuss {
-                Text(fuss).font(s.klein).foregroundStyle(s.leise).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                Text(fuss).font(s.klein).foregroundStyle(s.leise).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -136,36 +139,50 @@ struct IchAuswahl<Wert: Hashable>: View {
     }
 }
 
-/// Abo, Datenschutz, Hilfe und Rechtliches: dieselben Wege wie im Kern, aber nur mit dem, was für diese App stimmt.
+/// Das Abo steht zuerst: ansehen oder „aktiv“, verwalten, wiederherstellen.
+struct IchAbo: View {
+    @Environment(CoreServices.self) private var core
+    @State private var verwalten = false
+    @State private var meldung: String?
+
+    var body: some View {
+        IchTeil {
+            if core.purchases.hasAccess {
+                IchZeile(T("ich.plusActive")) {
+                    Image(systemName: "checkmark").font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.accent).accessibilityHidden(true)
+                }
+            } else {
+                IchKnopf(T("ich.plus")) { Kasse.shared.offen = true }
+            }
+            IchKnopf(T("ich.manage")) { verwalten = true }
+            IchKnopf(T("ich.restore")) {
+                Task { meldung = await core.purchases.restore() ? T("ich.plusActive") : T("pay.restore.none.title") }
+            }
+        }
+        .manageSubscriptionsSheet(isPresented: $verwalten)
+        .alert(meldung ?? "", isPresented: Binding(get: { meldung != nil }, set: { if !$0 { meldung = nil } })) {
+            Button { meldung = nil } label: { Text(verbatim: "OK") }
+        }
+    }
+}
+
+/// Datenschutz, Hilfe und Rechtliches: dieselben Wege wie im Kern, aber nur mit dem, was für diese App stimmt.
 struct IchAllgemein: View {
-    /// Datenschutz-Satz der App.
-    let datenschutz: String
+    /// Kleiner Hinweis unter den Zeilen.
+    let fuss: String
     /// Die App schickt Fotos an einen KI-Dienst: Zustimmung zeigen und zurücknehmen lassen.
     var mitFotoDienst = false
     let onAllesLoeschen: () -> Void
 
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
-    @State private var verwalten = false
     @State private var loeschen = false
-    @State private var meldung: String?
     @State private var versionTipps = 0
     private let s = KassenStil.app
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 32) {
-            IchTeil(T("ich.sub")) {
-                if core.purchases.hasAccess {
-                    IchZeile(T("ich.plusActive")) { Image(systemName: "checkmark").foregroundStyle(s.akzent) }
-                } else {
-                    IchKnopf(T("ich.plus")) { Kasse.shared.offen = true }
-                }
-                IchKnopf(T("ich.manage")) { verwalten = true }
-                IchKnopf(T("ich.restore")) {
-                    Task { meldung = await core.purchases.restore() ? T("ich.plusActive") : T("pay.restore.none.title") }
-                }
-            }
-            IchTeil(T("ich.privacy"), fuss: datenschutz) {
+        VStack(alignment: .leading, spacing: 16) {
+            IchTeil(T("ich.help"), fuss: fuss) {
                 if mitFotoDienst {
                     if core.hasAIConsent {
                         IchKnopf(T("ich.consent.withdraw", core.config.aiService.name)) { core.withdrawAIConsent() }
@@ -190,7 +207,6 @@ struct IchAllgemein: View {
                     core.purchases.setDeveloperUnlock(!core.purchases.developerUnlock)
                 }
         }
-        .manageSubscriptionsSheet(isPresented: $verwalten)
         .confirmationDialog(T("ich.delete.title"), isPresented: $loeschen, titleVisibility: .visible) {
             Button(T("ich.delete.confirm"), role: .destructive) {
                 onAllesLoeschen()
@@ -198,9 +214,6 @@ struct IchAllgemein: View {
             }
         } message: {
             Text(T("ich.delete.message"))
-        }
-        .alert(meldung ?? "", isPresented: Binding(get: { meldung != nil }, set: { if !$0 { meldung = nil } })) {
-            Button { meldung = nil } label: { Text(verbatim: "OK") }
         }
     }
 }

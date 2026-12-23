@@ -177,7 +177,7 @@ final class Watch {
                       urlString: url?.absoluteString ?? "", currency: currency, price: paid, source: .manual, now: date)
         w.purchasedAt = date
         w.purchasePrice = paid
-        w.deadline = Calendar.current.date(byAdding: .day, value: days, to: date)
+        w.deadline = deadline(from: date, days: days)
         return w
     }
 
@@ -208,6 +208,28 @@ final class Watch {
     }
 
     var displayShop: String { shop.isEmpty ? (url?.host().map(PriceRules.shortHost) ?? "") : shop }
+
+    /// Wohin „Zum Shop“ führt: der günstigste lieferbare Shop in der Währung der Wache, sonst der bisherige.
+    var shopURL: URL? {
+        rankedLinks.first { $0.price != nil && $0.inStock != false && $0.error != "variants" && $0.error != "from" && sameCurrency($0) }?.url ?? url
+    }
+
+    /// Messung löschen. Die letzte verbliebene bleibt; zurück kommt die gelöschte, damit sie sich wiederherstellen lässt.
+    func removeMark(_ id: UUID) -> PriceMark? {
+        guard marks.count > 1, let i = marks.firstIndex(where: { $0.id == id }) else { return nil }
+        return marks.remove(at: i)
+    }
+
+    /// Gelöschte Messung wieder einsetzen: Die Zeit bestimmt ihre Stelle.
+    func restoreMark(_ mark: PriceMark) {
+        guard !marks.contains(where: { $0.id == mark.id }) else { return }
+        marks.append(mark)
+    }
+
+    /// Mittags am letzten Tag der Frist: So bleibt es in jeder Zeitzone in der Nähe derselbe Tag.
+    static func deadline(from date: Date, days: Int, calendar: Calendar = .current) -> Date? {
+        calendar.date(byAdding: .day, value: days, to: date).flatMap { calendar.date(bySettingHour: 12, minute: 0, second: 0, of: $0) }
+    }
 
     /// Vorletzter zu letzter Preis: fällt, steigt oder gleich.
     var trend: PriceRules.Trend {

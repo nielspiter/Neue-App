@@ -10,6 +10,13 @@ enum ShotDemo {
     static var isOn: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
     static var tab: AppNav.Tab? { UserDefaults.standard.string(forKey: "shotTab").flatMap(AppNav.Tab.init(rawValue:)) }
     static var openAdd: Bool { UserDefaults.standard.bool(forKey: "shotAdd") }
+    /// Irgendein automatisches Foto, auch ohne Beispiele: Bewegungen zeigen sofort ihr Ende.
+    static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
+    /// `-shotScroll verlauf`: Wache beim Preisverlauf. `-shotUndo YES`: dort eine Messung gelöscht, der Streifen bleibt stehen.
+    static var scrollToHistory: Bool { UserDefaults.standard.string(forKey: "shotScroll") == "verlauf" }
+    static var undo: Bool { UserDefaults.standard.bool(forKey: "shotUndo") }
+    /// `-shotLink YES`: „Preis bewachen“ mit dem Reiter Link.
+    static var addLink: Bool { UserDefaults.standard.bool(forKey: "shotLink") }
     static var openDetail: Bool { UserDefaults.standard.bool(forKey: "shotDetail") }
     /// `-shotDrag YES`: Goldlinie wie mitten im Ziehen. `-shotHand YES`: ausgefülltes Formular „Von Hand“.
     static var dragged: Bool { UserDefaults.standard.bool(forKey: "shotDrag") }
@@ -27,6 +34,10 @@ enum ShotDemo {
         guard existing == 0 else { return }
         let now = Date()
         func day(_ d: Int) -> Date { now.addingTimeInterval(TimeInterval(-d) * 86_400) }
+        /// Zu einer festen Uhrzeit, damit im Preisverlauf immer dieselben Zeiten stehen.
+        func day(_ d: Int, _ hour: Int, _ minute: Int) -> Date {
+            Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: day(d)) ?? day(d)
+        }
 
         let headphones = Watch(title: T("demo.w1"), shop: "shop-a.example", price: 349, source: .manual, targetPrice: 279, now: day(40))
         for (d, p) in [(32, 329.0), (21, 319.0), (12, 299.0), (3, 284.0)] { headphones.add(price: p, source: .web, at: day(d)) }
@@ -44,8 +55,12 @@ enum ShotDemo {
         shoes.add(price: 119.95, source: .photo, at: day(2))
 
         let lampPrice = hit ? 70.1 : 72.0
-        let lamp = Watch(title: T("demo.w4"), shop: "shop-c.example", price: 89, source: .manual, targetPrice: 75, shipping: 4.9, now: day(36))
-        for (d, p) in [(28, 85.0), (17, 82.0), (9, 77.0), (2, lampPrice)] { lamp.add(price: p, source: .web, at: day(d)) }
+        let lamp = Watch(title: T("demo.w4"), shop: "shop-c.example", price: 89, source: .manual, targetPrice: 75, shipping: 4.9, now: day(36, 19, 32))
+        for (d, h, m, p) in [(28, 8, 20, 85.0), (17, 8, 2, 82.0), (9, 7, 55, 77.0), (2, 8, 10, 72.0)] {
+            lamp.add(price: p, source: .web, at: day(d, h, m))
+        }
+        // Der Treffer kommt heute dazu, die Messung davor bleibt stehen.
+        if hit { lamp.add(price: lampPrice, source: .web, at: now) }
         lamp.links = [ShopLink(urlString: "https://shop-c.example/p/4", shop: "shop-c.example", price: lampPrice, shipping: 4.9, inStock: true, readAt: now, checkedAt: now),
                       ShopLink(urlString: "https://shop-b.example/p/9", shop: "shop-b.example", price: 79, shipping: 4.9, inStock: true, readAt: now, checkedAt: now)]
         lamp.urlString = "https://shop-c.example/p/4"

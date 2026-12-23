@@ -193,7 +193,7 @@ enum WatchService {
         if let code = chosen?.currency, code != watch.currency { watch.restart(in: code) }
         watch.purchasedAt = date
         watch.purchasePrice = price
-        watch.deadline = Calendar.current.date(byAdding: .day, value: days, to: date)
+        watch.deadline = Watch.deadline(from: date, days: days)
         watch.notifiedPrice = nil
         if let chosen {
             watch.links = [chosen]

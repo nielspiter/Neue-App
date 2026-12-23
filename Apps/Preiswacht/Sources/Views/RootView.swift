@@ -80,14 +80,13 @@ struct RootView: View {
         } label: {
             VStack(spacing: 3) {
                 TabGlyph(tab: t)
-                    .stroke(style: StrokeStyle(lineWidth: on ? 2.4 : 1.6, lineCap: .square, lineJoin: .miter))
-                    .frame(width: 22, height: 22)
-                    .frame(height: 24)
+                    .stroke(style: StrokeStyle(lineWidth: on ? 2.2 : 1.75, lineCap: .round, lineJoin: .round))
+                    .frame(width: 24, height: 24)
                     .overlay(alignment: .topTrailing) {
                         if badge > 0 {
                             // Feste Größe: Wächst der Zähler mit, verdeckt er Symbol und Wort.
                             Text(badge > 9 ? "9+" : "\(badge)").font(.custom("Onest-SemiBold", fixedSize: 11)).foregroundStyle(Palette.onAccent)
-                                .padding(.horizontal, badge > 9 ? 4 : 0).frame(minWidth: 16).frame(height: 16)
+                                .padding(.horizontal, badge > 9 ? 4 : 0).frame(minWidth: 18).frame(height: 18)
                                 .background(Palette.accent, in: Capsule()).offset(x: 9, y: -7)
                         }
                     }
@@ -141,34 +140,32 @@ struct RootView: View {
     }
 }
 
-/// Eigene Symbole der Menüleiste (Entwurfsbewertung Runde 1: keine Standard-Symbole):
-/// Wache = Pegellatte mit Marke, Gekauft = Kassenbon mit Abrisskante, Ich = Datenblatt mit Kopfzeile.
+/// Eigene Symbole der Menüleiste im Feld 24: Wache = zwei Stufen über einer Linie, Gekauft = Kassenbon, Ich = Kopf und Schultern.
 struct TabGlyph: Shape {
     let tab: AppNav.Tab
 
     func path(in r: CGRect) -> Path {
+        let s = r.width / 24
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + x * s, y: r.minY + y * s) }
         var p = Path()
-        let w = r.width, h = r.height
         switch tab {
         case .watch:
-            p.addRect(CGRect(x: w * 0.30, y: 0, width: w * 0.28, height: h))
-            for i in 1..<4 { let y = h * CGFloat(i) / 4; p.move(to: CGPoint(x: w * 0.30, y: y)); p.addLine(to: CGPoint(x: w * 0.58, y: y)) }
-            p.move(to: CGPoint(x: w * 0.10, y: h * 0.30)); p.addLine(to: CGPoint(x: w * 0.90, y: h * 0.30))
+            p.addLines([pt(3, 4.5), pt(9.5, 4.5), pt(9.5, 10), pt(16, 10), pt(16, 15.5), pt(20, 15.5)])
+            p.move(to: pt(3, 20))
+            p.addLine(to: pt(21, 20))
         case .bought:
-            p.move(to: CGPoint(x: w * 0.18, y: 0)); p.addLine(to: CGPoint(x: w * 0.82, y: 0)); p.addLine(to: CGPoint(x: w * 0.82, y: h * 0.86))
-            let n = 4
-            for i in 0..<n {
-                let x0 = w * 0.82 - CGFloat(i) * w * 0.64 / CGFloat(n)
-                p.addLine(to: CGPoint(x: x0 - w * 0.08, y: h)); p.addLine(to: CGPoint(x: x0 - w * 0.16, y: h * 0.86))
-            }
+            p.addLines([pt(5.5, 3), pt(18.5, 3), pt(18.5, 20.5), pt(16.33, 18.5), pt(14.16, 20.5), pt(12, 18.5),
+                        pt(9.84, 20.5), pt(7.67, 18.5), pt(5.5, 20.5)])
             p.closeSubpath()
-            p.move(to: CGPoint(x: w * 0.32, y: h * 0.30)); p.addLine(to: CGPoint(x: w * 0.68, y: h * 0.30))
-            p.move(to: CGPoint(x: w * 0.32, y: h * 0.52)); p.addLine(to: CGPoint(x: w * 0.68, y: h * 0.52))
+            p.move(to: pt(9, 8))
+            p.addLine(to: pt(15, 8))
+            p.move(to: pt(9, 12))
+            p.addLine(to: pt(15, 12))
         case .me:
-            p.addRect(CGRect(x: w * 0.14, y: h * 0.04, width: w * 0.72, height: h * 0.92))
-            p.addRect(CGRect(x: w * 0.30, y: h * 0.18, width: w * 0.40, height: h * 0.26))
-            p.move(to: CGPoint(x: w * 0.30, y: h * 0.60)); p.addLine(to: CGPoint(x: w * 0.70, y: h * 0.60))
-            p.move(to: CGPoint(x: w * 0.30, y: h * 0.76)); p.addLine(to: CGPoint(x: w * 0.58, y: h * 0.76))
+            p.addEllipse(in: CGRect(x: pt(8.2, 0).x, y: pt(0, 4.5).y, width: 7.6 * s, height: 7.6 * s))
+            // Bogen durch (4,8;20), (12;14,4) und (19,2;20).
+            p.move(to: pt(4.8, 20))
+            p.addArc(center: pt(12, 21.83), radius: 7.43 * s, startAngle: .degrees(194.3), endAngle: .degrees(345.7), clockwise: false)
         }
         return p
     }
