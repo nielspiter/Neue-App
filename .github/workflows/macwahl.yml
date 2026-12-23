@@ -1,0 +1,13 @@
+name: Mac-Wahl
+on: { push: { branches: [claude/pruef-macwahl] } }
+permissions: {}
+jobs:
+  probe:
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-latest, macos-26-intel, macos-15-intel] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - run: |
+          sw_vers; uname -m; sysctl -n hw.ncpu; xcodebuild -version
+          ls -d /Applications/Xcode*.app
+          xcrun simctl list runtimes | grep iOS
