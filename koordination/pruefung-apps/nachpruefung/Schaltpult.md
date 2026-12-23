@@ -279,3 +279,77 @@ Lösung: 56: Fernseher bei großer Schrift auf 130 × 80 pt, Knopfbereich weiß 
 **Schaltpult-D6 – Apps in Daumennähe** (03-apps)
 Stört: Sechs Tasten kleben oben unter dem Fernseher, die untere Bildhälfte ist leer; einhändig ist das der weiteste Weg.
 Lösung: Titel und Fernseher bleiben oben; Raster nach unten setzen, letzte Reihe 24 pt über „Reihenfolge ändern“, dieses 24 pt über dem unteren sicheren Rand. Tasten 80 statt 66 pt hoch, Namen 20 pt, Abstand 12 pt; ab neun Apps normal rollen. **Abnahme:** Alle sechs Tasten liegen in der unteren Bildhälfte (y über 450 von 900), der Freiraum zwischen Fernseher und Raster.
+
+
+# Schaltpult (Zapuno) – Funktionsprüfung Runde 6, 23.12.
+**Urteil: nicht bestanden, wegen eines einzigen mittleren Punkts: ein Satz in der Zustimmung stimmt nicht (Q1, reine Textänderung).** P1–P9 sind behoben. An der Steuerung selbst ist nichts Mittleres oder Schweres offen.
+
+**Stand:** a564af131; danach nur Fotos (App, Kern und Proxy ohne Unterschied). Lauf 51346359229 selbst nachgesehen: grün, 123 Tests, 0 Fehler. Prüfstand c1c8d1891 unterscheidet sich nur in `scripts/aktive_apps.txt`. Geprüft an Quelltext, Tests, Protokoll und einer Auswahl der Fotos. Pfade ab `Apps/Schaltpult/Sources/`.
+
+## Mittel
+- **Q1 Die Zustimmung vor dem Foto sagt „Gesendet wird nur das Foto … ohne Standort“ (`ai.1`, Foto 30), die Kamera „Nur dieses Foto wird übertragen“ (`label.privacy`).** Mitgeschickt werden auch Sprache, Land (Region) und eine dauerhafte zufällige Kennung (`Packages/PhotoCore/…/AI/AnalysisClient.swift:136-141`). „Was Zapuno speichert“ und die Datenschutzseite sagen es richtig, die App widerspricht sich also. Der Fehler ist älter als diese Runde; der Erbauer nannte nur den Kamera-Satz. Mittel, weil jeder, der ein Typenschild fotografiert, auf dieser Grundlage zustimmt. Technisch entsteht kein Schaden. · Lösung, 8 Sprachen: `ai.1` = „Gesendet werden das Foto vom Schild, dazu Sprache, Land und eine zufällige Kennung gegen Missbrauch. Verschlüsselt und ohne genauen Standort.“ `label.privacy` = „Übertragen wird das Foto, dazu Sprache, Land und eine zufällige Kennung. Wir speichern es nicht; …“ (Satzende unverändert, daran hängt der Test). `STORE.md:114` und die übrigen Sprachen ebenso. Test: keiner der beiden Sätze enthält „nur“ bzw. „only“.
+
+## Niedrig
+- **Q2 VoiceOver sagt „Ein / Aus gesendet“, obwohl nichts gesendet wurde.** Beim gesperrten Druck in den 3 s nach dem Umschalten ist `saying` leer (`TV/Store.swift:299`), dann gilt der Satz „… gesendet“ (`:241`). Sehende sehen dasselbe Bild wie nach dem Senden. · Lösung: in beiden Fällen einen eigenen Satz übergeben, z. B. „Einen Moment“.
+- **Q3 Roku, Sony: Bricht die Leitung ab, nachdem „Ein / Aus“ hinausging, gilt es als „nicht gesendet“** (`Store.swift:328`, `Clients.swift:118`); die 3-Sekunden-Sperre entfällt. Vorher kommt der Satz „antwortet nicht“, ein weiterer Druck ist also bewusst. · Lösung: bei Umschaltern `.notReachable` nach dem Senden als `.unclear` werten.
+- **Q4 Tabelle ungenau:** „Mit der Original-Fernbedienung eingeschaltet: alle 10 s die Frage“ gilt nur, solange der Fernseher im WLAN bleibt. Ist er ganz weg, endet die Abfrage nach der ersten vergeblichen (`:207`, `:532-535`). Das Pult zeigt „Keine Verbindung“, bis man drückt oder zurückkehrt. Keine tote Taste. · Lösung: Tabelle berichtigen oder bei „Keine Verbindung“ nach „Aus“ im selben Takt weiterfragen.
+- **Q5 Philips lehnt die Testtaste ab (401/403):** Der Satz dazu erscheint, danach steht wieder „Noch nicht geprüft“, weil nur `.denied` gemerkt wird (`:330`, `Clients.swift:658`). · Lösung: `.unsupportedModel` merken und in der Prüfung als „nicht unterstützt“ zeigen.
+- **Q6 „Was Zapuno speichert“ und Datenschutzseite sind unvollständig.** Es fehlen: gelesene Typenschild-Ergebnisse (`ResultCache.swift`, 14 Tage gültig), Zähler der Gratis-Prüfungen, in der App auch Baujahr, Gerätekennung und die zufällige Kennung. „Alle Daten löschen“ lässt Sprache, zufällige Kennung und den Google-TV-Ausweis im Schlüsselbund stehen (`MeView.swift:175-183`); die Kennung bleibt auch nach Löschen der App (`Keychain.swift:4`). · Lösung: beides nennen, Sprache und Ausweis mitlöschen.
+- **Q7 Fotos 44 und 85:** Text direkt über dem Knopf angeschnitten (vom Erbauer genannt). Er rollt. · Lösung: Linie wie auf Foto 56, in `CheckView.swift:47` und `SearchView.swift:33` (dort heute nur bei großer Schrift).
+
+## Punkte aus Runde 5
+- **P1 behoben** (`Store.swift:323`, `Clients.swift:465-480,675-683`): fragt vor jedem „Aus“; meldet er „aus“, geht nichts hinaus. Ohne Auskunft sendet Zapuno wie bisher, das Restrisiko bleibt dort.
+- **P2 behoben** (`PowerSwitch.swift:62-89`; Test mit 4 s Bremse). **P5, P6 behoben** (`Store.swift:315-318`, `PowerSwitch.swift:64-65`).
+- **P3 behoben** (`AppNav.swift:44`, `SearchView.swift:42`). Der Test prüft nur den Seitenstapel; die Kamera behält am Quelltext ihren Platz.
+- **P4 behoben** (`Clients.swift:139,171`, `Store.swift:657-660`, `CheckView.swift:16,75`; Fotos 44, 44a). **P7 behoben** (`PultLayout.swift:56`, Feld 44 pt, Foto 82a).
+- **P8 behoben** (`DevicesView.swift:108`). **P9 behoben** in `STORE.md`; das „Rad“ steht nur noch in internen Papieren.
+
+## Ein/Aus: selbst durchgespielt, sonst ohne Befund
+- **Fernseher gewechselt mitten im Senden:** Der Zustand hängt am jeweiligen Gerät. Das „Aus“ geht an den alten, seine Abfrage endet; bei der Rückkehr wird neu gefragt. Zwei Fernseher beeinflussen sich nicht, nur die Warteschlange ist gemeinsam.
+- **Späte Antwort:** Eine Auskunft von vor dem letzten Wechsel zählt nicht (`PowerSwitch.swift:94`). **Keine Antwort:** nach 1,5 s weiter, die Taste bleibt nutzbar.
+- **Abfrage neben anderen Tasten:** läuft in derselben Reihe, eine Taste wartet höchstens kurz. **Hintergrund:** Die Abfrage endet und beginnt nach der Rückkehr neu. Akku unkritisch: nur bei LG und Philips, nur solange „Aus“ gilt und die App vorn ist.
+
+## Neu durchgesehen, ohne Befund
+- **LG-Recht `READ_POWER_STATE`:** Neu koppeln ist nicht erzwungen, der alte Schlüssel wird weiter benutzt. Lehnt er die Frage ab, sendet Zapuno wie bisher; fragt er neu, erscheint „Koppeln“ (`Clients.swift:411,466-470`). Ablehnung mit 401 ist nicht getestet, nur 404.
+- Stumm-Zustand, Ausschalt-Bild (nächste Taste bricht es ab), Komma-Satz, „Bewegung reduzieren“, alte Daten (Speicherformat unverändert), Gratisgrenze, Kauf, 320 pt. Sprachen: Prüfskript ohne Fehler. `support.html` passt zum Code.
+
+## Tests
+102 → 123: 21 neue, kein Name verschwunden. Geändert: „Sender“/„Ton“ dürfen bei größter Schrift stärker schrumpfen (0,8 → 0,5), dafür doppelt so viel Rand; „Ton einschalten“ zweizeilig statt einzeilig; Kapsel „On / Off“ statt „Apagar“; Ziffernfeld strenger. Alles berechtigt. Die Regeln sind echt, auch gegen nachgebaute Fernseher. Es fehlen: Gerätewechsel beim Senden, Q2, LG mit 401.
+
+**Nur am Gerät:** LG nach „Aus“ (Auskunft, alte Kopplung, hält die 10-s-Abfrage ihn wach?), Philips-Antwortformat, Roku 403, Menünamen, VoiceOver, Tastgefühl, Bewegung, echter Kauf.
+**Inhaber:** je ein echter LG, Samsung, Roku, Google TV. Name, Anschrift und E-Mail für beide Netzseiten; sie sind noch nicht veröffentlicht, die App verlinkt sie aber. In der Datenschutzerklärung fehlen Rechtsgrundlage, Speicherdauer und Übermittlung in die USA: rechtlich prüfen lassen. Danach sein Ja zum Einreichen.
+
+## Design Runde 6
+Noten: leicht/modern **9** · menschlich statt KI **9** · eigenständig **9** · Klarheit **8** · Handwerk **8**
+
+Gesamteindruck: Das Pult (01, 20, 90) ist in 2 Sekunden verstanden und sieht keiner anderen App des Hauses ähnlich. Klarheit verliert im ausgeschalteten Zustand und bei der Markenwahl, Handwerk bei harten Schnittkanten über dem Hauptknopf und leeren Flächen auf Nebenseiten.
+
+**Muss bleiben:** kleiner Fernseher als Anzeige (ARD 01, stumm 21, Füllstand 35a, Pfeil 35, Linie/Punkt 22a/22b) · feste Farbrollen Rosa = Sender, Gelb = Ton, Blau = Steuern · einseitig gerundete Wippen · OK wird zu „Prüfen“ (06) · dunkle Fassung mit farbiger Schrift auf dunklen Tasten (90–92) · Große Tasten mit Sperre (02) · Ziffernfeld (33) · Pult auf 320 pt (81, 82a, 89) · ehrliche Preiskarten (07).
+
+**D1 – Ausgeschaltet: der einzig sinnvolle Knopf sieht gesperrt aus (22c, 22f, 93a, 22)**
+Stört: „Ein“ ist genauso grau wie alle toten Tasten; auf 22 folgt danach nur „Das geht nur am Fernseher selbst“. Der Knopf verspricht etwas, das er nicht hält.
+Lösung: a) Fernseher lässt sich wecken: Mittelkreis (111 pt) wie auf 06 gefüllt #2F55F0, dunkel #7C9BFF, Text „Ein“ statt OK, Knopf oben rechts entfällt solange; auf 22f die große Taste unten ebenso blau gefüllt, Schrift weiß (dunkel #0A0C16). b) Nicht weckbar: kein „Ein“, Kreis und Taste unten entfallen als Knopf (Fläche bleibt grau und leer); unter dem kleinen Fernseher, in der Großansicht rechts neben ihm, 16 pt: „Am Fernseher einschalten“. Blatt 22 entfällt.
+Abnahme: 22c/22f/93a zeigen entweder genau eine blaue Taste „Ein“ oder gar keine; Bild 22 gibt es nicht mehr.
+
+**D2 – Markenzeichen: Der kleine Fernseher wird auf „Apps“ zur Bühne (03, 95)**
+Stört: rund 290 pt leer zwischen Kopf und Tasten, der Fernseher klebt links klein daneben. Ausgerechnet hier, wo man etwas auf den Fernseher schickt, tut das Markenzeichen nichts.
+Lösung: Fernseher mittig in die freie Fläche, 224 × 138 pt plus Füße (Größe wie 05), Linie 3 pt; „Wohnzimmer“ 17 pt mittig 12 pt darunter. Beim Antippen gleitet der App-Name in 0,35 s aus der Taste in den Bildschirm; dieser füllt sich #2F55F0, Schrift weiß 28 pt fett (wie 34). In Ruhe steht das Zeichen aus Rosa/Blau/Gelb darin. „Bewegung reduzieren“: nur Überblenden. Tasten bleiben unten beim Daumen. Bei großer Schrift (54) kleine Fassung behalten.
+Abnahme: 03/95 ohne Leerfläche über 80 pt; neues Bild „Netflix angetippt“ zeigt blauen Bildschirm mit „Netflix“.
+
+**D3 – Inhalt wird hart am Hauptknopf abgeschnitten (85, 44, 56, 85a)**
+Stört: Auf 85 ragt nur die Oberkante von „Ohne Fernseher…“ über den Knopf, auf 44 ist die Anleitung mitten in der Zeile gekappt. Wirkt kaputt; Ältere ahnen nicht, dass man schieben kann.
+Lösung: Such-Seite unter 700 pt Höhe: Fernseher 112 × 70 pt statt 170 × 104, Titel 26 pt, Zeilen 48 pt, damit alle drei passen. Auf 44 bei offener Anleitung Fernseher ausblenden (gewinnt rund 170 pt). Überall, wo trotzdem geschoben wird: 32 pt weiche Ausblendung in Grundfarbe über dem Knopf (kein harter Schnitt, keine Linie) und die nächste Zeile mindestens halb sichtbar.
+Abnahme: 85 zeigt alle drei Zeilen ganz; auf 44, 56, 85a keine hart durchgeschnittenen Buchstaben.
+
+**D4 – Tastatur-Seite endet zu früh (13, 93b, 57)**
+Stört: 150 pt leer unter der Tastenreihe, genau in der Daumenzone; die Reihe schwebt mitten im Bild.
+Lösung: Tastenreihe auf die Höhe der unteren Leiste des Pults (Mitte bei rund 843 pt wie auf 01), Wischfläche und Ton-Wippe entsprechend rund 120 pt länger; Zeichen 26 pt, Beschriftung 16 pt. Bei offener Tastatur bisherige Kürzung behalten.
+Abnahme: Reihe auf 13 liegt auf derselben Höhe wie „Apps/Groß/Tastatur“ auf 01.
+
+**D5 – Markenwahl lässt Google TV weg (29)**
+Stört: Seite 1 (08) verspricht „Google TV“, die Liste auf Seite 2 kennt es nicht; wer z. B. TCL hat, landet bei „Weiß ich nicht“.
+Lösung: sechste Zeile „Google TV“, darunter 15 pt #5C6080 „z. B. TCL, Hisense, Xiaomi“ (nur wirklich unterstützte Marken); Zeilen 60 pt statt 66 pt. Abnahme: 29 zeigt alle sechs Namen aus 08, Preiszeile bleibt ohne Schieben sichtbar.
+
+**D6 – Umbrüche bei großer Schrift (55, 58)**
+Stört: „LG ·“ und „· 2023“ mit Trennpunkt am Zeilenrand; „Zapuno / Voll ansehen“ reißt den Namen auseinander.
+Lösung: ab der ersten Bedienungshilfe-Größe Marke, Modell und Jahr je eigene Zeile ohne Punkt; „Zapuno Voll“ mit festem Leerzeichen. Abnahme: 55 ohne Punkt am Zeilenrand; 58 bricht nach „Voll“.
