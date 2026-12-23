@@ -43,6 +43,11 @@ enum MarketWindow {
         var location = ""
         /// `true`: Tipp auf den Knopf; füllt auch Felder wieder, die der Nutzer geleert hat.
         var again = false
+        /// `true`: nur nachsehen, nichts eintragen. Antwort je Feld: „title“ (unser Wert steht da), „!title“ (Feld da, aber leer
+        /// oder von der Seite nicht übernommen), „?title“ (der Nutzer hat etwas Eigenes eingetragen).
+        var check = false
+        /// `true`: In diesem Fenster stand schon ein Feld mit unserem Wert (Schritt 2 hat oft nur noch den Preis).
+        var started = false
     }
 
     /// Feste Feld-Kennungen je Börse. Kleinanzeigen: aus dem offenen Projekt „kleinanzeigen-bot“
@@ -77,7 +82,8 @@ enum MarketWindow {
 
     /// Ausfüll-Skript für die Seite. Füllt nur sichtbare, leere Felder des Einstell-Formulars; Suchfelder, Kopf- und
     /// Fußbereich und jede Seite mit Passwort-Feld bleiben unberührt. Nichts wird angetippt oder abgeschickt.
-    /// Antwort: „login“ (erst anmelden) oder die Felder, die danach wirklich mit unserem Wert dastehen, mit Komma getrennt.
+    /// Antwort: „login“ (erst anmelden) oder die Felder, die danach mit unserem Wert dastehen, mit Komma getrennt. Ob sie auch
+    /// stehen bleiben, sagt erst der zweite Blick (`check`): Manche Seiten leeren alles, sobald ihr eigenes Programm startet.
     /// Geprüft gegen nachgebaute Formulare: `Apps/Wiederwert/qa/boersen-formulare.js` und `schwere-formulare.js` (Browser), nicht gegen die echten Seiten.
     static func script(_ payload: Payload) -> String {
         let data = (try? JSONEncoder().encode(payload)) ?? Data("{}".utf8)
@@ -141,7 +147,19 @@ enum MarketWindow {
       var fields = all(EDIT).filter(function(e){
         return !e.disabled && !e.readOnly && shown(e) && !outside(e) && !(e.isContentEditable && e.parentElement && e.parentElement.isContentEditable);
       });
-      var used = [], done = [];
+      var used = [], done = [], html = document.documentElement;
+      /* Die Seite hat Felder geleert / zeigt ein neues, leeres Formular: Dann sind auch die Fotos weg. */
+      var wiped = false, fresh = false;
+      var REFILLS = 3;
+      function count(e, name){ return parseInt(e.getAttribute(name), 10) || 0; }
+      /* Programm der Seite, das dieses Feld führt (React, Vue, Angular, Svelte). */
+      function led(e){
+        return Object.getOwnPropertyNames(e).concat(Object.getOwnPropertySymbols(e).map(String))
+          .some(function(k){ return /^(Symbol\()?(__react|_valueTracker|__vue|__vnode|_vei|_assign|__ngContext|__zone_symbol|__svelte)/.test(k); });
+      }
+      /* Von uns gefüllt, bevor das Programm der Seite da war: Es kennt unseren Wert nicht, obwohl er sichtbar ist. */
+      function missed(e){ return !!e.getAttribute('data-ww-frei') && led(e); }
+      function mark(e){ if (led(e)) e.removeAttribute('data-ww-frei'); else e.setAttribute('data-ww-frei', '1'); }
       function get(e){ return e.isContentEditable ? (e.innerText || '') : e.value; }
       function fire(e, t){ e.dispatchEvent(new Event(t, {bubbles: true, composed: true})); }
       function set(e, v){
@@ -169,21 +187,51 @@ enum MarketWindow {
         if (name === 'price') return number(now) === number(want);
         return now === want || (now.length >= 10 && want.indexOf(now) === 0);
       }
-      /* Von uns gefüllt und danach vom Nutzer geleert, oder vom Nutzer selbst getippt: nicht noch einmal von selbst. */
-      function mine(e){ return !p.again && (e.getAttribute('data-ww') || e.getAttribute('data-ww-nutzer')); }
+      /* Vom Nutzer getippt oder geleert: nicht noch einmal von selbst. Von der Seite geleert: höchstens dreimal nachfüllen. */
+      function mine(e){ return !p.again && (!!e.getAttribute('data-ww-nutzer') || count(e, 'data-ww') > REFILLS); }
       function put(name, e, v){
         used.push(e);
-        var now = plain(get(e));
-        if (!empty(name, now) && !fits(name, now, v)) return;
-        if (empty(name, now)) {
-          if (mine(e)) return;
+        var now = plain(get(e)), blank = empty(name, now), ours = !blank && fits(name, now, v), lost = ours && missed(e);
+        if (blank && !e.getAttribute('data-ww-nutzer')) {
+          if (e.getAttribute('data-ww')) wiped = true;
+          else if ((name === 'title' || name === 'description') && (html.getAttribute('data-ww-felder') || '').split(' ').indexOf(name) >= 0) fresh = true;
+        }
+        if (p.check) { done.push((ours && !lost ? '' : (blank || ours ? '!' : '?')) + name); return; }
+        if (!blank && !ours) return;
+        if ((blank || lost) && !mine(e)) {
           var limit = e.maxLength > 0 ? e.maxLength : 0;
           var out = limit && v.length > limit ? v.slice(0, limit) : v;
           if (name === 'price' && e.type === 'number') out = v.replace(',', '.');
-          e.setAttribute('data-ww', '1');
+          e.setAttribute('data-ww', p.again ? 1 : count(e, 'data-ww') + 1);
+          /* Erst leeren, sonst merkt das Programm der Seite keine Änderung. */
+          if (lost) set(e, '');
           set(e, out);
+          mark(e);
         }
-        if (fits(name, get(e), v)) done.push(name);
+        if (fits(name, get(e), v)) {
+          done.push(name);
+          var names = (html.getAttribute('data-ww-felder') || '').split(' ').filter(Boolean);
+          if (names.indexOf(name) < 0) html.setAttribute('data-ww-felder', names.concat(name).join(' '));
+        }
+      }
+      /* Überschrift der Gruppe, in der ein Feld steht („Versand“ über „Preis“). */
+      function group(e){
+        var g = e.closest('fieldset, [role=group], section'); if (!g) return '';
+        var h = Array.prototype.find.call(g.children, function(c){ return /^(LEGEND|H[1-6])$/.test(c.tagName); });
+        return ((g.getAttribute('aria-label') || '') + ' ' + (h ? h.textContent : '')).trim().toLowerCase();
+      }
+      var SHIPPING = /versand|liefer|shipping|delivery|livraison|expédition|envío|envio|spedizione|verzend|wysyłk|dostaw|portes/;
+      var PRICE = /(^|[^a-zäöü])(preis|price|prix|precio|prezzo|preço|prijs|cena)/;
+      /* Teil einer Spanne (Preisfilter „von/bis“), nie der Preis eines Inserats. */
+      function range(e){
+        var word = '(von|bis|min|max|minimum|maximum|minimal|maximal|from|to|until|desde|hasta|od|do|van|tot|até)';
+        var id = ((e.getAttribute('name') || '') + ' ' + e.id).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+        if (new RegExp('(^|[^a-zäöü])' + word + '($|[^a-zäöü])').test(id)) return true;
+        return [e.getAttribute('placeholder'), label(e) || before(e)].some(function(t){
+          t = (t || '').toLowerCase().trim();
+          return new RegExp('^(' + word + '|de|à|a|da)[.:]?( ?(€|eur|chf|zł))?$').test(t) || new RegExp('^' + word + '[^a-zäöü]').test(t)
+            || new RegExp('[^a-zäöü]' + word + '[.:]?( ?[(]?(€|eur|chf|zł)[)]?)?$').test(t);
+        });
       }
       function fill(name, words, not, v, accept){
         if (!v) return;
@@ -201,9 +249,18 @@ enum MarketWindow {
       var line = function(e){ return e.tagName === 'INPUT' && e.type !== 'number'; };
       var long = function(e){ return e.tagName === 'TEXTAREA' || e.isContentEditable; };
       fill('title', [/titel|title|titre|título|titolo|tytuł/, /überschrift|heading|headline|was (verkaufst|möchtest)/, /(item|product|listing) name|(artikel|produkt)(name|bezeichnung)|name (of|des) /], /untertitel|subtitle|anrede|jobtitel/, p.title, line);
-      fill('description', [/beschreib|descri|opis|omschrijving/, /details|anzeigentext|body/, /tell (buyers|people|us)|erzähl/], /titel|title/, p.description, long);
-      fill('price', [/preis|price|prix|precio|prezzo|preço|prijs|cena/], /versand|shipping|mindest|minimum|sofort-kaufen-rabatt|original|neupreis/, p.price, function(e){ return e.tagName === 'INPUT'; });
-      fill('location', [/postleitzahl|plz|zip|postal/], /straße|street/, /^\d{4,5}$/.test(p.location || '') ? p.location : '', function(e){ return e.tagName === 'INPUT'; });
+      fill('description', [/beschreib|descri|opis|omschrijving/, /details|anzeigentext|body/, /tell (buyers|people|us)|erzähl/], /titel|title|nachricht|message|kommentar|comment|bewertung|review/, p.description, long);
+      /* Foto-Feld des Inserats; nicht die Bildsuche, das Profilbild oder ein Anhang im Chat. */
+      var picks = all('input[type=file]').filter(function(f){
+        var t = text(f);
+        return !outside(f) && !/avatar|profil|such|search|nachricht|message|chat|anhang|attach/i.test(t)
+          && !f.disabled && (/image/.test(f.accept) || !/pdf|video/i.test(f.accept + ' ' + t));
+      });
+      /* Nur in einem Einstell-Formular: Ohne Titel-, Beschreibungs- oder Foto-Feld ist „Preis“ meist ein Filter oder ein Gebot. */
+      var here = used.length > 0 || picks.length > 0 || !!html.getAttribute('data-ww-felder');
+      if (here || p.started) fill('price', [/preis|price|prix|precio|prezzo|preço|prijs|cena/], /versand|shipping|mindest|minimum|sofort-kaufen-rabatt|original|neupreis|vorschlag|gebot|(your|make an?) offer/, p.price,
+        function(e){ return e.tagName === 'INPUT' && !range(e) && !(SHIPPING.test(group(e)) && !PRICE.test(group(e))); });
+      if (here) fill('location', [/postleitzahl|plz|zip|postal/], /straße|street/, /^\d{4,5}$/.test(p.location || '') ? p.location : '', function(e){ return e.tagName === 'INPUT'; });
       function choose(name, words, v){
         if (!v) return;
         var e = all('select').filter(function(s){ return !s.disabled && shown(s) && !outside(s); })
@@ -211,44 +268,57 @@ enum MarketWindow {
         if (!e) return;
         var o = Array.prototype.find.call(e.options, function(o){ return !o.disabled && plain(o.textContent).toLowerCase() === plain(v).toLowerCase(); });
         if (!o) return;
-        if (e.value !== o.value && !mine(e)) { e.setAttribute('data-ww', '1'); set(e, o.value); }
+        if (p.check) { done.push((e.value !== o.value ? '?' : (missed(e) ? '!' : '')) + name); return; }
+        if ((e.value !== o.value || missed(e)) && !mine(e)) { e.setAttribute('data-ww', p.again ? 1 : count(e, 'data-ww') + 1); set(e, o.value); mark(e); }
         if (e.value === o.value) done.push(name);
       }
-      choose('condition', /zustand|condition|état|estado|condizione|staat|stan/, p.condition);
-      choose('priceKind', /preisart|preistyp|price.?type/, p.priceKind);
-      /* Fotos je Seite nur einmal: Viele Seiten tauschen das Foto-Feld nach dem Hochladen aus, sonst kämen sie doppelt. */
+      if (here || p.started) choose('condition', /zustand|condition|état|estado|condizione|staat|stan/, p.condition);
+      if (here || p.started) choose('priceKind', /preisart|preistyp|price.?type/, p.priceKind);
+      /* Fotos je Formular nur einmal: Viele Seiten tauschen das Foto-Feld nach dem Hochladen aus, sonst kämen sie doppelt.
+         Als eingetragen gelten sie nur, wenn sie im Feld stehen oder die Seite seitdem mehr Bilder zeigt. */
       if (p.photos && p.photos.length) {
-        if ([document].concat(frames).some(function(d){ return d.documentElement.getAttribute('data-ww-fotos'); })) { done.push('photos'); }
-        else {
-          var file = all('input[type=file]').find(function(f){ return !f.disabled && !/pdf|video|avatar|profil/i.test(f.accept + ' ' + text(f)) || (/image/.test(f.accept) && !/avatar|profil/i.test(text(f))); });
-          if (file) try {
-            var dt = new DataTransfer();
-            (file.multiple ? p.photos : p.photos.slice(0, 1)).forEach(function(b, i){
-              var bin = atob(b), arr = new Uint8Array(bin.length);
-              for (var j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
-              dt.items.add(new File([arr], 'foto-' + (i + 1) + '.jpg', {type: 'image/jpeg'}));
-            });
-            file.files = dt.files;
-            if (file.files.length) {
-              file.ownerDocument.documentElement.setAttribute('data-ww-fotos', '1');
-              ['input', 'change'].forEach(function(t){ fire(file, t); });
-              done.push('photos');
-            }
-          } catch (e) {}
-        }
+        var places = picks.map(function(f){ var n = f; for (var i = 0; i < 4 && n.parentElement && n.parentElement.tagName !== 'BODY'; i++) n = n.parentElement; return n; });
+        var pictures = all('img, canvas, [style*="background-image"]').filter(function(e){
+          var src = (e.getAttribute('src') || '') + (e.getAttribute('style') || '');
+          return shown(e) && (/blob:|data:image/.test(src) || !!e.closest('form') || places.some(function(n){ return n.contains(e); }));
+        }).length;
+        var given = count(html, 'data-ww-fotos'), old = all('input[type=file][data-ww-foto]')[0];
+        var seen = given > 0 && pictures > count(html, 'data-ww-bilder');
+        var held = !!old && old.files.length > 0 && !missed(old) && !wiped && !fresh;
+        var gone = given > 0 && !seen && (fresh || wiped || (!!old && missed(old)));
+        if (given && (seen || held)) done.push('photos');
+        else if (p.check) { if (given || picks.length) done.push('!photos'); }
+        else if (picks.length && (!given || p.again || (gone && given <= REFILLS))) try {
+          var file = picks[0], dt = new DataTransfer();
+          (file.multiple ? p.photos : p.photos.slice(0, 1)).forEach(function(b, i){
+            var bin = atob(b), arr = new Uint8Array(bin.length);
+            for (var j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
+            dt.items.add(new File([arr], 'foto-' + (i + 1) + '.jpg', {type: 'image/jpeg'}));
+          });
+          file.files = dt.files;
+          if (file.files.length) {
+            html.setAttribute('data-ww-bilder', pictures);
+            html.setAttribute('data-ww-fotos', p.again ? 1 : given + 1);
+            file.setAttribute('data-ww-foto', '1');
+            ['input', 'change'].forEach(function(t){ fire(file, t); });
+            mark(file);
+            done.push('photos');
+          }
+        } catch (e) {}
       }
       return done.join(',');
     }
     """#
 
-    /// Beobachter in jedem Rahmen der Seite: meldet nur „hier sind (neue) Felder“, nie Inhalte. So füllt das Fenster auch
+    /// Beobachter in jedem Rahmen der Seite: meldet nur „hier sind (neue) Felder“ (`felder`) und „der Nutzer hat selbst etwas
+    /// eingetragen“ (`eingabe`, nicht bei Anmeldung und Suche), nie Inhalte. So füllt das Fenster auch
     /// Formulare, die erst nach der Anmeldung, spät oder im nächsten Schritt erscheinen. Höchstens alle 500 ms.
     static let watchFunction = #"""
     (function(){
       if (window.wwWatch) return; window.wwWatch = true;
       var EDIT = 'input:not([type=hidden]), textarea, select, [contenteditable]:not([contenteditable=false])';
       var seen = [], last = '', wait = null;
-      var watch = {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'disabled', 'aria-hidden']};
+      var watch = {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'disabled', 'aria-hidden', 'data-ww']};
       var observer = new MutationObserver(later);
       function scan(root, out){
         if (seen.indexOf(root) < 0) { seen.push(root); observer.observe(root, watch); }
@@ -267,10 +337,21 @@ enum MarketWindow {
         if (state) window.webkit.messageHandlers.wwFormular.postMessage('felder');
       }
       function later(){ if (!wait) wait = setTimeout(check, 500); }
-      ['keydown', 'paste', 'change'].forEach(function(t){
+      var told = false;
+      function tell(f){
+        if (told || !f.matches('input, textarea, select, [contenteditable]')) return;
+        if (/^(password|email|search|checkbox|radio|button|submit)$/.test(f.type || '') || /username|email/.test(f.autocomplete || '')) return;
+        if (f.closest('[role=search], header, footer, nav') || /such|search|email|user|login/i.test((f.name || '') + ' ' + f.id)) return;
+        if (document.querySelector('input[type=password]')) return;
+        told = true;
+        window.webkit.messageHandlers.wwFormular.postMessage('eingabe');
+      }
+      ['keydown', 'paste', 'cut', 'change'].forEach(function(t){
         document.addEventListener(t, function(e){
           var f = e.isTrusted && e.composedPath()[0];
-          if (f && f.setAttribute) f.setAttribute('data-ww-nutzer', '1');
+          if (!f || !f.setAttribute || (t === 'keydown' && /^(Tab|Shift|Control|Alt|Meta|Arrow.*|Escape)$/.test(e.key))) return;
+          f.setAttribute('data-ww-nutzer', '1');
+          tell(f);
         }, true);
       });
       setInterval(later, 2000);
@@ -309,17 +390,45 @@ enum MarketWindow {
     ]
 
     /// Antwort des Skripts → Text für den Nutzer: was steht, und was von Titel, Beschreibung, Preis, Fotos noch fehlt.
-    static func resultText(_ raw: String, boerse: Boerse, payload: Payload? = nil) -> String {
+    /// `lost`: Felder, die da sind, aber leer blieben; `own`: Felder mit eigenem Text des Nutzers (weder eingetragen noch offen).
+    static func resultText(_ raw: String, boerse: Boerse, payload: Payload? = nil, lost: Set<String> = [], own: Set<String> = []) -> String {
         if raw == "login" { return T("ww.window.login", boerse.name) }
         let done = Set(raw.split(separator: ",").map(String.init))
         let filled = reported.filter { done.contains($0.id) }.map { T($0.name) }
-        guard !filled.isEmpty else { return T("ww.window.none", boerse.name) }
-        var text = T("ww.window.filled", filled.joined(separator: ", "))
-        let missing = wanted(payload).subtracting(done)
+        let missing = wanted(payload).subtracting(done).subtracting(own)
         let open = reported.filter { missing.contains($0.id) }.map { T($0.name) }
-        if !open.isEmpty { text += " " + T("ww.window.missing", open.joined(separator: ", ")) }
-        return text
+        let openText = open.isEmpty ? nil : T("ww.window.missing", open.joined(separator: ", "))
+        guard !filled.isEmpty else {
+            if !lost.isEmpty, let openText { return openText }
+            return T("ww.window.none", boerse.name)
+        }
+        return [T("ww.window.filled", filled.joined(separator: ", ")), openText].compactMap { $0 }.joined(separator: " ")
     }
+
+    /// Antwort des zweiten Blicks (`check`), zerlegt: unser Wert steht da, Feld leer, eigener Text des Nutzers.
+    struct Stand: Equatable {
+        var kept: Set<String> = []
+        var lost: Set<String> = []
+        var own: Set<String> = []
+
+        init(_ raw: String) {
+            for part in raw.split(separator: ",").map(String.init) where part != "login" {
+                switch part.first {
+                case "!": lost.insert(String(part.dropFirst()))
+                case "?": own.insert(String(part.dropFirst()))
+                default: kept.insert(part)
+                }
+            }
+            // Mehrere Rahmen: Es zählt der, in dem unser Wert steht.
+            lost.subtract(kept)
+            own.subtract(kept.union(lost))
+        }
+
+        var isEmpty: Bool { kept.isEmpty && lost.isEmpty && own.isEmpty }
+    }
+
+    /// Nach so vielen Sekunden (jeweils nach dem vorigen Blick) wird nachgesehen, ob die Werte noch dastehen.
+    static let looks: [Double] = [1.5, 2.5, 4]
 
     /// Was wir mitgeben und deshalb im Formular stehen soll (nur die vier Hauptfelder).
     static func wanted(_ payload: Payload?) -> Set<String> {
@@ -377,8 +486,11 @@ final class MarketWebHolder: NSObject, ObservableObject {
     private(set) var webView: WKWebView?
 
     @Published private(set) var status: String?
-    /// Felder, die seit dem Öffnen (oder „Seite neu laden“) mit unserem Wert dastanden, über alle Schritte des Formulars.
+    /// Felder, die beim letzten Blick (frühestens 1,5 s nach dem Ausfüllen) noch mit unserem Wert dastanden; Felder früherer
+    /// Schritte des Formulars bleiben dabei. Leert die Seite ein Feld, fällt es hier wieder heraus.
     @Published private(set) var done: Set<String> = []
+    /// Etwas wurde ausgefüllt oder der Nutzer hat auf einer Seite der Börse selbst etwas eingetragen: beim Schließen fragen.
+    @Published private(set) var worthAsking = false
     @Published var popup: MarketPopup?
     @Published private(set) var googleSignIn = false
 
@@ -388,6 +500,8 @@ final class MarketWebHolder: NSObject, ObservableObject {
     private var frames: [WKFrameInfo] = []
     private var working = false
     private var waiting: [WKFrameInfo?] = []
+    private var own: Set<String> = []
+    private var looking: Task<Void, Never>?
 
     init(boerse: Boerse, payload: MarketWindow.Payload) {
         self.boerse = boerse
@@ -423,11 +537,20 @@ final class MarketWebHolder: NSObject, ObservableObject {
 
     /// „Seite neu laden“: von vorn, auch die gemerkten Schritte.
     func restart() {
+        looking?.cancel()
         done = []
+        own = []
+        worthAsking = false
         frames = []
         status = nil
         googleSignIn = false
         if let url = MarketWindow.startURL(boerse.id) { open(url) }
+    }
+
+    /// Der Beobachter meldet: Der Nutzer hat selbst etwas in ein Formular eingetragen (nicht was; nicht bei Anmeldung und Suche).
+    fileprivate func userTyped(in frame: WKFrameInfo) {
+        guard MarketWindow.allowsFilling(host: frame.securityOrigin.host, boerse: boerse.id) else { return }
+        worthAsking = true
     }
 
     /// Der Beobachter meldet Felder in diesem Rahmen.
@@ -447,9 +570,11 @@ final class MarketWebHolder: NSObject, ObservableObject {
             say(MarketWindow.resultText("", boerse: boerse))
             return
         }
-        var found = await run(nil, again: true)
-        for frame in frames { found += "," + (await run(frame, again: true)) }
-        if found.replacingOccurrences(of: ",", with: "").isEmpty {
+        var found = await run(nil, .again)
+        for frame in frames { found += "," + (await run(frame, .again)) }
+        guard found.replacingOccurrences(of: ",", with: "").isEmpty else { return }
+        // Nichts eingetragen: Entweder ist hier kein Formular, oder der Nutzer hat alles selbst ausgefüllt.
+        if !(await look()) {
             say(MarketWindow.resultText("", boerse: boerse))
         }
     }
@@ -461,15 +586,20 @@ final class MarketWebHolder: NSObject, ObservableObject {
             return
         }
         working = true
-        _ = await run(frame, again: false)
+        _ = await run(frame, .fill)
         working = false
         if !waiting.isEmpty { await fill(waiting.removeFirst()) }
     }
 
-    private func run(_ frame: WKFrameInfo?, again: Bool) async -> String {
+    private enum Mode { case fill, again, refill, check }
+
+    /// Füllt aus (oder sieht nur nach). Gemeldet wird hier nur die Anmeldung; „Eingetragen“ sagt erst `look`.
+    private func run(_ frame: WKFrameInfo?, _ mode: Mode) async -> String {
         guard let webView else { return "" }
         var payload = self.payload
-        payload.again = again
+        payload.again = mode == .again
+        payload.check = mode == .check
+        payload.started = !done.isEmpty
         let raw: String = await withCheckedContinuation { continuation in
             webView.evaluateJavaScript(MarketWindow.script(payload), in: frame, in: .page) { result in
                 continuation.resume(returning: (try? result.get()) as? String ?? "")
@@ -479,10 +609,49 @@ final class MarketWebHolder: NSObject, ObservableObject {
             if frame == nil { say(MarketWindow.resultText(raw, boerse: boerse)) }
             return raw
         }
-        guard !raw.isEmpty else { return "" }
-        done.formUnion(raw.split(separator: ",").map(String.init))
-        say(MarketWindow.resultText(done.joined(separator: ","), boerse: boerse, payload: payload))
+        if mode == .fill || mode == .again {
+            if !raw.isEmpty { worthAsking = true }
+            // Auch ohne Treffer, wenn vorher etwas dastand: Die Meldung soll zum jetzigen Stand passen.
+            if !raw.isEmpty || !done.isEmpty { keepLooking() }
+        }
         return raw
+    }
+
+    /// Manche Seiten leeren die Felder wieder, sobald ihr eigenes Programm läuft: mehrmals nachsehen, bei Bedarf nachfüllen.
+    private func keepLooking() {
+        looking?.cancel()
+        looking = Task { [weak self] in
+            for pause in MarketWindow.looks {
+                try? await Task.sleep(for: .seconds(pause))
+                guard !Task.isCancelled, let self else { return }
+                _ = await self.look()
+            }
+        }
+    }
+
+    /// Setzt `done` und die Meldung nach dem jetzigen Stand der Seite; `false`, wenn hier keines unserer Felder ist.
+    private func look() async -> Bool {
+        var raw = await run(nil, .check)
+        for frame in frames { raw += "," + (await run(frame, .check)) }
+        guard !Task.isCancelled else { return true }
+        let stand = MarketWindow.Stand(raw)
+        guard !stand.isEmpty else { return false }
+        done = done.subtracting(stand.lost).subtracting(stand.own).union(stand.kept)
+        own = own.subtracting(stand.kept).subtracting(stand.lost).union(stand.own)
+        say(MarketWindow.resultText(done.joined(separator: ","), boerse: boerse, payload: payload, lost: stand.lost, own: own))
+        // Das Skript füllt höchstens dreimal nach und nie, was der Nutzer selbst geleert hat.
+        if !stand.lost.isEmpty { await refill() }
+        return true
+    }
+
+    /// Ohne neuen Zeitplan (sonst sähe das Fenster ewig nach); der nächste Blick prüft das Ergebnis.
+    private func refill() async {
+        guard !working else { return }
+        working = true
+        _ = await run(nil, .refill)
+        for frame in frames { _ = await run(frame, .refill) }
+        working = false
+        if !waiting.isEmpty { await fill(waiting.removeFirst()) }
     }
 
     private func say(_ text: String) {
@@ -555,7 +724,7 @@ extension MarketWebHolder: WKUIDelegate {
     }
 }
 
-/// Meldeweg des Beobachters (hält das Fenster nicht fest). Der Inhalt der Meldung wird nicht benutzt.
+/// Meldeweg des Beobachters (hält das Fenster nicht fest). Nur die Art der Meldung zählt.
 @MainActor
 private final class MarketMessages: NSObject, WKScriptMessageHandler {
     weak var holder: MarketWebHolder?
@@ -564,7 +733,11 @@ private final class MarketMessages: NSObject, WKScriptMessageHandler {
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let holder, let view = message.webView, view === holder.webView else { return }
-        holder.fieldsAppeared(in: message.frameInfo)
+        if message.body as? String == "eingabe" {
+            holder.userTyped(in: message.frameInfo)
+        } else {
+            holder.fieldsAppeared(in: message.frameInfo)
+        }
     }
 }
 
@@ -591,7 +764,7 @@ private struct MarketPopupView: UIViewRepresentable {
 
 struct MarketWindowView: View {
     let boerse: Boerse
-    /// Beim Schließen, nur wenn etwas ausgefüllt wurde: `true` = abgeschickt, `false` = noch nicht.
+    /// Beim Schließen, nur wenn etwas ausgefüllt oder selbst eingetragen wurde: `true` = abgeschickt, `false` = noch nicht.
     let onFinish: (Bool) -> Void
     @Environment(\.dismiss) private var dismiss
     @StateObject private var holder: MarketWebHolder
@@ -676,7 +849,7 @@ struct MarketWindowView: View {
     }
 
     private func close() {
-        if holder.done.isEmpty { dismiss() } else { asksSent = true }
+        if holder.worthAsking { asksSent = true } else { dismiss() }
     }
 
     private func finish(sent: Bool) {

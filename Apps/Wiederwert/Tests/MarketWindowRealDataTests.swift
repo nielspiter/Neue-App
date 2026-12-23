@@ -121,6 +121,68 @@ final class MarketWindowRealDataTests: XCTestCase {
         XCTAssertEqual(price, "1299", "vorbelegte 0,00 ersetzt")
     }
 
+    // MARK: M1, M3 (Nachprüfung 23.12.2026): nur melden, was stehen bleibt; auch nach eigener Eingabe fragen
+
+    func testFieldsEmptiedByThePageAreFilledAgain() async throws {
+        let item = try item()
+        let holder = try holder(.vinted, html: """
+        <label>Titel<input id=t></label><label>Beschreibung<textarea id=b></textarea></label><label>Preis<input id=p></label>
+        <input id=f type=file multiple><script>window.fotos = 0; setTimeout(function(){
+        [t, b, p, f].forEach(function(e){ e['__reactProps$x'] = {}; if (e !== f) e.value = ''; });
+        f.addEventListener('change', function(){ window.fotos += f.files.length }); }, 3000)</script>
+        """, item: item)
+        let filled = try await wait(25) { try await self.value("t.value !== '' && window.fotos === 2", holder) == "true" && holder.filledAll }
+        XCTAssertTrue(filled, "\(holder.done) \(holder.status ?? "")")
+        let price = try await value("p.value", holder)
+        XCTAssertEqual(price, "1299")
+    }
+
+    func testFieldsThatDoNotStayAreNotReported() async throws {
+        let item = try item()
+        let holder = try holder(.vinted, html: """
+        <label>Titel<input id=t></label><label>Beschreibung<textarea id=b></textarea></label>
+        <script>setInterval(function(){ t.value = '' }, 100)</script>
+        """, item: item)
+        let told = try await wait(20) { holder.done == ["description"] }
+        XCTAssertTrue(told, "\(holder.done)")
+        try await Task.sleep(for: .seconds(9))
+        XCTAssertEqual(holder.done, ["description"])
+        let open = [T("ww.window.field.title"), T("ww.window.field.price"), T("ww.window.field.photos")].joined(separator: ", ")
+        XCTAssertTrue(holder.status?.contains(T("ww.window.missing", open)) == true, holder.status ?? "")
+    }
+
+    func testStandSplitsTheSecondLook() {
+        let stand = MarketWindow.Stand("title,!price,?description,login,!title")
+        XCTAssertEqual(stand.kept, ["title"])
+        XCTAssertEqual(stand.lost, ["price"])
+        XCTAssertEqual(stand.own, ["description"])
+        XCTAssertTrue(MarketWindow.Stand("").isEmpty)
+    }
+
+    func testOwnEntryWithoutAKnownFieldAsksWhenClosing() async throws {
+        let item = try item()
+        let holder = try holder(.ricardo, html: "<input id=x aria-label=Bezeichnung>", item: item)
+        let loaded = try await wait(10) { try await self.value("document.getElementById('x') !== null", holder) == "true" }
+        XCTAssertTrue(loaded)
+        XCTAssertFalse(holder.worthAsking)
+        // Echte Tasten gibt es im Test nicht; dass der Beobachter bei ihnen so meldet, prüft qa/schwere-formulare.js.
+        let view = try XCTUnwrap(holder.webView)
+        view.evaluateJavaScript("window.webkit.messageHandlers.wwFormular.postMessage('eingabe'); 1", in: nil, in: .defaultClient) { _ in }
+        let asks = try await wait(10) { holder.worthAsking }
+        XCTAssertTrue(asks)
+        XCTAssertTrue(holder.done.isEmpty)
+    }
+
+    func testPriceFilterStaysEmpty() async throws {
+        let item = try item()
+        let holder = try holder(.tutti, html: "<input id=v name=priceFrom placeholder='Preis von'><input id=z name=zip placeholder=PLZ>", item: item)
+        try await Task.sleep(for: .seconds(4))
+        await holder.fillAgain()
+        let values = try await value("v.value + z.value", holder)
+        XCTAssertEqual(values, "")
+        XCTAssertFalse(holder.worthAsking)
+    }
+
     // MARK: N4: schwierige Felder, Unterrahmen, fremde Adressen
 
     func testShadowDOMAndRichTextInWebKit() async throws {

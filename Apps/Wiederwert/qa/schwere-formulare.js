@@ -48,6 +48,33 @@ const T={
  g=await seite(F);await g.waitForTimeout(1500);await g.fill('#a','');await g.click('#c');await g.keyboard.press('Control+a');await g.keyboard.type('19');await g.waitForTimeout(4500);
  pruef(gleich(await werte(g),['',P.description,'19']),'Geleertes und selbst getipptes Feld bleibt',JSON.stringify(await werte(g)));
  await g.evaluate('('+fn+')('+JSON.stringify({...P,again:true})+')');pruef((await werte(g))[0]===P.title,'Knopf füllt das geleerte Feld wieder');await g.close();
+ // Nachprüfung 23.12.2026, M1: Das Programm der Seite startet spät und leert alles (wie React mit fertiger Server-Seite; mit
+ // echtem React 18 geprüft außerhalb des Repos). Danach stehen alle Texte da, und die Seite hat die Fotos genau einmal gehört.
+ const schau=g=>g.evaluate('('+fn+')('+JSON.stringify({...P,check:true})+')');
+ const spaet=F+`<script>window.kennt={};window.fotos=0;setTimeout(()=>{document.querySelectorAll('input,textarea').forEach((e,i)=>{e['__reactProps$x']={};
+  e.addEventListener(e.type==='file'?'change':'input',()=>{if(e.type==='file')window.fotos+=e.files.length;else window.kennt[i]=e.value});if(e.type!=='file')e.value=''})},2500)</script>`;
+ g=await seite(spaet);await g.waitForTimeout(6000);
+ pruef(gleich(await g.evaluate(()=>Object.values(window.kennt)),soll)&&await g.evaluate(()=>window.fotos)===2&&await schau(g)==='title,description,price,photos','Seite leert alles beim Start: Texte und Fotos wieder da',await schau(g));await g.close();
+ g=await seite(F+`<script>setInterval(()=>document.querySelectorAll('input:not([type=file]),textarea').forEach(e=>{e.value=''}),100)</script>`);await g.waitForTimeout(5000);
+ pruef((await schau(g)).split(',').every(x=>x[0]==='!')&&await g.evaluate(()=>+document.querySelector('#a').getAttribute('data-ww'))<=4,'Seite leert immer wieder: nicht als eingetragen gemeldet, höchstens 3-mal nachgefüllt',await schau(g));await g.close();
+ g=await seite(`<div id=r>${F}</div>`);await g.waitForTimeout(1500);await g.evaluate(f=>{document.getElementById('r').innerHTML=f},F);const leer=await schau(g);await g.waitForTimeout(3000);
+ pruef(leer==='!title,!description,!price,!photos'&&gleich(await werte(g),soll)&&await fotos(g)===2,'Neues leeres Formular auf derselben Seite: Texte und Fotos',leer);await g.close();
+ g=await seite(F);await g.waitForTimeout(1200);await g.click('#a');await g.keyboard.type(' eigen');pruef((await schau(g)).startsWith('?title,description'),'Eigener Text des Nutzers zählt weder als eingetragen noch als offen',await schau(g));await g.close();
+ g=await seite(`<div id=f><input type=file multiple></div><label>Titel<input></label><script>f.addEventListener('change',e=>{f.innerHTML='<input type=file multiple><img width=20 height=20 src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">'})</script>`);await g.waitForTimeout(3000);
+ pruef((await schau(g))==='title,photos','Foto-Feld ersetzt, Seite zeigt Bilder: Fotos gelten als da',await schau(g));await g.evaluate('('+fn+')('+JSON.stringify({...P,again:true})+')');
+ pruef(await g.evaluate(()=>document.querySelector('input[type=file]').files.length)===0,'… und der Knopf schickt sie nicht doppelt');await g.close();
+ // M2: Felder, die nicht zum Inserat gehören.
+ const nur={...P,price:'1299',location:'1010'};
+ for(const[n,h,soll2]of[
+  ['Preisfilter und PLZ auf der Suchseite','<aside><h3>Preis</h3><input name=priceFrom placeholder=von><input name=priceTo placeholder=bis><h3>PLZ</h3><input name=zip placeholder=PLZ></aside>',['','','']],
+  ['Preisfilter neben Titelfeld','<label>Titel<input></label><label>Preis von<input></label><label>Preis (€) bis<input></label><label>Preis<input></label>',[P.title,'','','1299']],
+  ['Versandpreis in eigener Gruppe','<label>Titel<input></label><fieldset><legend>Versand</legend><label>Preis<input></label></fieldset><fieldset><legend>Preis und Versand</legend><label>Preis<input></label></fieldset>',[P.title,'','1299']],
+  ['Nachricht mit Preisvorschlag und Anhang','<label>Nachricht<textarea name=body></textarea></label><label>Dein Preisvorschlag<input></label><input type=file aria-label=Anhang>',['','']]]){
+  g=await b.newPage();await g.setContent('<body>'+h);await g.evaluate('('+fn+')('+JSON.stringify(nur)+')');pruef(gleich(await werte(g),soll2)&&(await fotos(g))===0,n,JSON.stringify(await werte(g)));await g.close();}
+ // M3: Der Beobachter meldet eigene Eingaben im Formular, nicht die bei Anmeldung oder Suche.
+ for(const[n,h,ja]of[['eigene Eingabe ohne erkanntes Feld','<input id=x aria-label=Bezeichnung>',true],['Suchfeld','<header><input id=x></header>',false],['Anmeldung','<input id=x type=email>',false],['Anmeldung mit Passwort','<input id=x><input type=password>',false]]){
+  g=await b.newPage();await g.setContent('<body>'+h);await g.evaluate(()=>{window.m=[];window.webkit={messageHandlers:{wwFormular:{postMessage:x=>window.m.push(x)}}}});await g.evaluate(watch);
+  await g.click('#x');await g.keyboard.type('abc');pruef((await g.evaluate(()=>window.m.filter(x=>x==='eingabe').length))===(ja?1:0),'Meldung „eingabe“: '+n);await g.close();}
  // Kleinanzeigen: feste Kennungen, Titel aus der App (bis 22.12.2026 blieb er leer).
  g=await b.newPage();await g.setContent('<body><input id=ad-title><textarea id=ad-description></textarea><input id=ad-price-amount><input type=file>');
  const K={...P,ids:{title:'ad-title',description:'ad-description',price:'ad-price-amount'}};const rk=await g.evaluate('('+fn+')('+JSON.stringify(K)+')');
