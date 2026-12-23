@@ -34,11 +34,20 @@ final class ShowcaseTests: XCTestCase {
     }
 
     /// Kurze Wörter in der Zeile; der volle Wortlaut des Inhabers bleibt Überschrift der Gruppe und Ansage.
-    func testOwnerWordingStaysReachable() {
-        XCTAssertEqual(StackFilter.heroFilters.map(StatusFilterRow.short), ["Prüfen", "Übergeben", "Online", "Verkauft"])
-        XCTAssertEqual(StackFilter.heroFilters.map { $0.tileLabel(merged: true) },
-                       ["Angebot prüfen und einstellen", "Übergeben", "Online", "Verkauft"])
-        XCTAssertEqual(StackFilter.toCheck.accessibilityLabel(count: 2, merged: true), "Angebot prüfen und einstellen, 2 Teile")
+    func testOwnerWordingStaysReachable() throws {
+        // Wortlaut im Deutschen, unabhängig von der Sprache des Test-iPhones.
+        let german = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj"))))
+        func de(_ key: String) -> String { german.localizedString(forKey: key, value: "__fehlt__", table: nil) }
+        let rest = ["stack.filter.ready", "stack.filter.online", "stack.filter.sold"]
+        let short = ["show.filter.check"] + rest
+        let full = [Video12Overview.prepareKey] + rest
+        XCTAssertEqual(short.map(de), ["Prüfen", "Übergeben", "Online", "Verkauft"])
+        XCTAssertEqual(full.map(de), ["Angebot prüfen und einstellen", "Übergeben", "Online", "Verkauft"])
+        // Genau diese Texte zeigt die App.
+        XCTAssertEqual(StackFilter.heroFilters.map(StatusFilterRow.short), short.map { T($0) })
+        XCTAssertEqual(StackFilter.heroFilters.map { $0.tileLabel(merged: true) }, full.map { T($0) })
+        XCTAssertEqual(StackFilter.toCheck.accessibilityLabel(count: 2, merged: true),
+                       T("stack.filter.a11y.many", T(Video12Overview.prepareKey), 2))
     }
 
     func testLineUnderAnItem() throws {

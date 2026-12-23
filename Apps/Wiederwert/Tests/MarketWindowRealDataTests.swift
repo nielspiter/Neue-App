@@ -131,7 +131,9 @@ final class MarketWindowRealDataTests: XCTestCase {
         [t, b, p, f].forEach(function(e){ e['__reactProps$x'] = {}; if (e !== f) e.value = ''; });
         f.addEventListener('change', function(){ window.fotos += f.files.length }); }, 3000)</script>
         """, item: item)
-        let filled = try await wait(25) { try await self.value("t.value !== '' && window.fotos === 2", holder) == "true" && holder.filledAll }
+        // Vor dem Laden der Seite gibt es das Feld noch nicht: dann „noch nicht“ statt eines Fehlers.
+        let kept = "!!document.getElementById('t') && document.getElementById('t').value !== '' && window.fotos === 2"
+        let filled = try await wait(25) { try await self.value(kept, holder) == "true" && holder.filledAll }
         XCTAssertTrue(filled, "\(holder.done) \(holder.status ?? "")")
         let price = try await value("p.value", holder)
         XCTAssertEqual(price, "1299")
