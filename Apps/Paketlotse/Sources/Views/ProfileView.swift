@@ -1,93 +1,173 @@
 import SwiftUI
 import SwiftData
+import StoreKit
 import PhotoCore
 
-/// „Ich“: Zahlen, Einstellungen (Sprache, Erinnerungen, Aussehen), Datenblatt, Abo und Rechtliches (`IchAllgemein`).
+/// „Ich“: belegte Gratis-Plätze oder Plus, Einstellungen, Abo, Datenblatt und Rechtliches, als Zeilen in Gruppen.
 /// Nicht `CoreSettingsView`: Deren Datenschutz-Teil beschreibt eine Foto-Auswertung durch einen KI-Dienst, die es hier nicht gibt.
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var stufe
     @Query private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.remindersKey) private var reminders = true
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @State private var verwalten = false
+    @State private var loeschen = false
+    @State private var meldung: String?
+    @State private var versionTipps = 0
+
+    private var offeneSendungen: Int { shipments.filter(\.isOpen).count }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 32) {
-                    Text(T("tab.me")).font(Typo.head(32)).foregroundStyle(Palette.ink).padding(.top, 22)
-                        .accessibilityAddTraits(.isHeader)
-                    IchTeil {
-                        // Ohne Plus nennt schon der Gratis-Stand die offenen Sendungen.
-                        if core.purchases.hasAccess {
-                            IchZeile(T("me.count.shipments")) { Text(verbatim: "\(shipments.filter(\.isOpen).count)").foregroundStyle(Palette.muted).monospacedDigit() }
-                        } else {
-                            planRow.padding(.bottom, 10)
-                        }
-                        IchZeile(T("me.count.returns")) { Text(verbatim: "\(returns.filter { $0.phase != .done }.count)").foregroundStyle(Palette.muted).monospacedDigit() }
-                    }
-                    IchTeil(T("me.settings")) {
-                        IchAuswahl(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
-                            $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
-                        }
-                        IchAuswahl(T("settings.appearance"), wahl: $appearance, werte: [0, 1, 2]) {
-                            T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
-                        }
-                        IchZeile(T("settings.reminders")) { Toggle(T("settings.reminders"), isOn: $reminders).labelsHidden() }
-                            .onChange(of: reminders) { _, on in
-                                Task {
-                                    if on { _ = await Reminders.requestPermission() }
-                                    await ReminderPlanner.refresh(shipments: shipments, returns: returns)
-                                }
-                            }
-                        if reminders {
-                            ForEach(ReminderPlanner.Kind.allCases) { kind in
-                                ReminderKindToggle(kind: kind) {
-                                    Task { await ReminderPlanner.refresh(shipments: shipments, returns: returns) }
-                                }
-                            }
-                        }
-                    }
-                    IchTeil {
-                        NavigationLink { DataSheetView() } label: { IchPfeilZeile(titel: T("me.datasheet")) }.buttonStyle(.plain)
-                    }
-                    IchAllgemein(datenschutz: T("me.datasheet.footer") + " " + T("sheet.out.1"), onAllesLoeschen: deleteAll)
+        ScrollViewReader { rolle in
+            Unterseite(titel: T("tab.me")) { EmptyView() } inhalt: {
+                VStack(alignment: .leading, spacing: 24) {
+                    gruppePlaetze
+                    gruppeEinstellungen
+                    gruppeAbo
+                    gruppeRechtliches
                 }
-                .padding(.horizontal, 16).padding(.bottom, 24)
+                .padding(.top, 24)
+                fuss
             }
-            .tint(Palette.accent)
-            .background(Palette.paper)
-            .toolbar(.hidden, for: .navigationBar)
+            // Nur für Bildschirmfotos: `-shotScroll YES` zeigt den unteren Teil.
+            .task {
+                guard UserDefaults.standard.bool(forKey: "shotScroll") else { return }
+                try? await Task.sleep(for: .milliseconds(500))
+                rolle.scrollTo("fuss", anchor: .bottom)
+            }
+        }
+        .manageSubscriptionsSheet(isPresented: $verwalten)
+        .confirmationDialog(T("ich.delete.title"), isPresented: $loeschen, titleVisibility: .visible) {
+            Button(T("ich.delete.confirm"), role: .destructive, action: deleteAll)
+        } message: {
+            Text(T("ich.delete.message"))
+        }
+        .alert(meldung ?? "", isPresented: Binding(get: { meldung != nil }, set: { if !$0 { meldung = nil } })) {
+            Button { meldung = nil } label: { Text(verbatim: "OK") }
         }
     }
 
-    /// Gratis-Stand in Klartext (Astra Runde 1, Punkt 6): „4 von 5 aktiven Sendungen“, wann ein Platz frei wird, „Plus ansehen“.
-    private var planRow: some View {
-        let open = shipments.filter(\.isOpen).count
-        return VStack(alignment: .leading, spacing: 8) {
-            Text(T("me.plan.count", min(open, Ledger.freeOpenShipments), Ledger.freeOpenShipments))
-                .font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
-            ProgressView(value: Double(min(open, Ledger.freeOpenShipments)), total: Double(Ledger.freeOpenShipments))
-                .tint(open >= Ledger.freeOpenShipments ? Palette.signal : Palette.accent)
-            Text(T(open >= Ledger.freeOpenShipments ? "me.plan.full" : "me.plan.free"))
-                .font(Typo.text(13, .regular)).foregroundStyle(Palette.muted)
+    // MARK: Gruppen
+
+    private var gruppePlaetze: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if core.purchases.hasAccess {
+                wertZeile(T("ich.plusActive")) { Image(systemName: "checkmark").foregroundStyle(Palette.text) }
+                wertZeile(T("me.count.shipments")) { Text(verbatim: "\(offeneSendungen)").foregroundStyle(Palette.neben) }
+            } else {
+                gratisStand.padding(.bottom, 16)
+            }
+            wertZeile(T("me.count.returns")) { Text(verbatim: "\(returns.filter { $0.phase != .done }.count)").foregroundStyle(Palette.neben) }
+            if !core.purchases.hasAccess { PfeilZeile(T("ich.plus")) { Kasse.shared.offen = true } }
+        }
+    }
+
+    /// Fünf Felder Klebeband, belegte in Farbe, und wann ein Platz frei wird.
+    private var gratisStand: some View {
+        let plaetze = Ledger.freeOpenShipments, belegt = min(offeneSendungen, plaetze)
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(T("me.plan.count", belegt, plaetze)).schrift(.stark).foregroundStyle(Palette.text)
+            if !stufe.isAccessibilitySize { Klebeband(felder: plaetze, belegt: belegt) }
+            Text(T(belegt >= plaetze ? "me.plan.full" : "me.plan.free")).schrift(.neben).foregroundStyle(Palette.neben)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .contain)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var gruppeEinstellungen: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            AuswahlZeile(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
+                $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
+            }
+            AuswahlZeile(T("settings.appearance"), wahl: $appearance, werte: [0, 1, 2]) {
+                T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
+            }
+            SchalterZeile(T("settings.reminders"), an: $reminders)
+                .onChange(of: reminders) { _, on in
+                    Task {
+                        if on { _ = await Reminders.requestPermission() }
+                        await ReminderPlanner.refresh(shipments: shipments, returns: returns)
+                    }
+                }
+            if reminders {
+                ForEach(ReminderPlanner.Kind.allCases) { kind in
+                    ReminderKindToggle(kind: kind) {
+                        Task { await ReminderPlanner.refresh(shipments: shipments, returns: returns) }
+                    }
+                    .padding(.leading, 16)
+                }
+            }
+        }
+    }
+
+    private var gruppeAbo: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PfeilZeile(T("ich.manage")) { verwalten = true }
+            PfeilZeile(T("ich.restore")) {
+                Task { meldung = await core.purchases.restore() ? T("ich.plusActive") : T("pay.restore.none.title") }
+            }
+        }
+    }
+
+    private var gruppeRechtliches: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PfeilZeile(T("me.datasheet")) { nav.path.append(.datenblatt) }.accessibilityIdentifier("datasheet")
+            PfeilZeile(T("ich.policy")) { openURL(core.config.legal.privacy) }
+            PfeilZeile(T("ich.terms")) { openURL(core.config.legal.terms) }
+            if let hilfe = core.config.legal.support { PfeilZeile(T("ich.support")) { openURL(hilfe) } }
+            PfeilZeile(T("ich.delete")) { loeschen = true }.accessibilityIdentifier("deleteAll")
+            Linie()
+        }
+    }
+
+    private var fuss: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(T("me.datasheet.footer") + " " + T("sheet.out.1")).fixedSize(horizontal: false, vertical: true)
+            Text(T("ich.version", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
+                .frame(minHeight: 44, alignment: .topLeading)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    // Testzugang nur in TestFlight und Entwicklung (der Kern sperrt ihn sonst).
+                    versionTipps += 1
+                    guard versionTipps >= 7, core.purchases.canUseDeveloperUnlock else { return }
+                    versionTipps = 0
+                    core.purchases.setDeveloperUnlock(!core.purchases.developerUnlock)
+                }
+        }
+        .schrift(.klein)
+        .foregroundStyle(Palette.neben)
+        .padding(.top, 12)
+        .id("fuss")
+    }
+
+    private func wertZeile<Wert: View>(_ titel: String, @ViewBuilder wert: () -> Wert) -> some View {
+        let rechts = wert()
+        return Zeile {
+            Text(titel).fixedSize(horizontal: false, vertical: true)
+            FlexGap()
+            rechts
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func deleteAll() {
+        nav.vergessen()
+        nav.path = []
         Ledger.deleteAll(in: context)
         Ledger.resetSettings()
         Task { await ReminderPlanner.refresh(shipments: [], returns: []) }
+        core.resetOnboarding()
     }
 }
 
 /// Einzelner Schalter je Erinnerungsart, unter „Erinnerungen“.
-struct ReminderKindToggle: View {
+private struct ReminderKindToggle: View {
     let kind: ReminderPlanner.Kind
     let onChange: () -> Void
     @AppStorage private var on: Bool
@@ -99,33 +179,30 @@ struct ReminderKindToggle: View {
     }
 
     var body: some View {
-        IchZeile(T(kind.titleKey)) { Toggle(T(kind.titleKey), isOn: $on).labelsHidden() }
-            .onChange(of: on) { _, _ in onChange() }
+        SchalterZeile(T(kind.titleKey), an: $on).onChange(of: on) { _, _ in onChange() }
     }
 }
 
-/// Datenblatt der App (SOLL.md 8): was auf dem iPhone gespeichert wird und was wann hinausgeht.
+/// „Was gespeichert wird“: was auf dem iPhone bleibt, was wann hinausgeht und was es nicht gibt.
 struct DataSheetView: View {
+    private let teile = [
+        ("sheet.local.title", ["sheet.local.1", "sheet.local.2", "sheet.local.3"]),
+        ("sheet.out.title", ["sheet.out.1"]),
+        ("sheet.never.title", ["sheet.never.1", "sheet.never.2", "sheet.never.3"])
+    ]
+
     var body: some View {
-        List {
-            Section(T("sheet.local.title")) {
-                row("iphone", T("sheet.local.1"))
-                row("camera", T("sheet.local.2"))
-                row("bell", T("sheet.local.3"))
-            }
-            Section(T("sheet.out.title")) {
-                row("safari", T("sheet.out.1"))
-            }
-            Section(T("sheet.never.title")) {
-                row("person.crop.circle.badge.xmark", T("sheet.never.1"))
-                row("megaphone", T("sheet.never.2"))
-                row("envelope", T("sheet.never.3"))
+        Unterseite(titel: T("me.datasheet")) { EmptyView() } inhalt: {
+            ForEach(teile, id: \.0) { titel, saetze in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T(titel)).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.bottom, 12)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(saetze, id: \.self) { satz in
+                        Zeile { Text(T(satz)).fixedSize(horizontal: false, vertical: true) }
+                    }
+                }
+                .padding(.top, 32)
             }
         }
-        .navigationTitle(T("me.datasheet"))
-    }
-
-    private func row(_ symbol: String, _ text: String) -> some View {
-        Label { Text(text).font(.subheadline) } icon: { Image(systemName: symbol).foregroundStyle(Palette.accent) }
     }
 }

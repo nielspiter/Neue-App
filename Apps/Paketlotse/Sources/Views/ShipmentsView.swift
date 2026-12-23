@@ -2,158 +2,356 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Sendungen“: was heute kommt, was abgeholt werden muss, was unterwegs ist; darunter das Archiv (SOLL.md P5).
+/// Startseite „Sendungen“: ein Blickfang oben, darunter die Liste nach Dringlichkeit, am Ende der Weg zum Archiv.
 struct ShipmentsView: View {
     @Environment(AppNav.self) private var nav
-    @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var stufe
+    /// Beim Zurückkommen neu zeichnen: „heute“ kann inzwischen ein anderer Tag sein.
+    @Environment(\.scenePhase) private var phase
     @Query(sort: \Shipment.createdAt, order: .reverse) private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var showArchive = false
-    @State private var path: [UUID] = []
+    @State private var heuteOffen = false
 
-    private var open: [Shipment] { shipments.filter(\.isOpen) }
-    private var archive: [Shipment] { shipments.filter { !$0.isOpen } }
-
-    private func items(_ g: Ledger.Group) -> [Shipment] {
-        open.filter { Ledger.group(of: $0) == g }
-            .sorted { ($0.expectedDate ?? .distantFuture) < ($1.expectedDate ?? .distantFuture) }
-    }
+    private var gross: Bool { stufe.isAccessibilitySize }
 
     var body: some View {
-        NavigationStack(path: $path) {
-            ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Headline(meta: Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)), title: headline.title)
-                        if let second = headline.second, !(typeSize.isAccessibilitySize && !items(.pickup).isEmpty) {
-                            Text(second).font(Typo.text(17)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-                        }
+        @Bindable var nav = nav
+        NavigationStack(path: $nav.path) {
+            seite.navigationDestination(for: AppNav.Ziel.self) { Zielseite(ziel: $0) }
+        }
+        .onChange(of: shipments.count, initial: true) { _, _ in oeffneFuerFoto() }
+    }
+
+    private var seite: some View {
+        _ = phase
+        let offen = shipments.filter(\.isOpen)
+        let archiv = shipments.count - offen.count
+        let inhalt = StartInhalt.make(open: offen)
+        return TabSeite(mitPlus: !offen.isEmpty) {
+            kopfzeile
+            if inhalt.kopf == .leer {
+                leerseite
+            } else {
+                kopf(inhalt.kopf)
+                liste(inhalt)
+            }
+            if archiv > 0 { archivZeile(archiv).padding(.top, inhalt.kopf == .leer ? 20 : 0) }
+        }
+    }
+
+    private var kopfzeile: some View {
+        HStack(spacing: 12) {
+            // Bei sehr großer Schrift zählt der Satz darunter.
+            if !gross { Text(Date.now.fullDay).schrift(.neben).foregroundStyle(Palette.neben).lineLimit(1) }
+            Spacer(minLength: 0)
+            Button { nav.path.append(.ich) } label: {
+                Image(systemName: "person").font(.system(size: 21, weight: .regular)).foregroundStyle(Palette.text)
+                    .frame(width: 44, height: 44, alignment: .trailing)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("tab.me"))
+            .accessibilityIdentifier("meButton")
+        }
+        .frame(minHeight: 44)
+    }
+
+    // MARK: Blickfang
+
+    @ViewBuilder
+    private func kopf(_ k: StartKopf) -> some View {
+        switch k {
+        case .heute(let liste):
+            if let erste = liste.first { heute(liste, erste) }
+        case .abholen(let s):
+            kopfKnopf(s) {
+                KopfTitel(bild: s, titel: T("start.pickup", s.displayTitle)) {
+                    if gross {
+                        AbholAngaben(sendung: s)
+                    } else {
+                        ZusatzText(vorn: s.placeShort, zusatz: s.fristKurz()).schrift(.unterzeile)
+                        CodeText(sendung: s).padding(.top, 8)
                     }
-                    weekBand { s in withAnimation { proxy.scrollTo(s.uuid, anchor: .center) } }
-                    if shipments.isEmpty {
-                        EmptyHint(text: T("empty.text"), button: T("add.title")) { nav.addReturn = false; nav.showAdd = true }
-                    }
-                    section(.overdue, T("group.overdue"), tint: Palette.signal)
-                    section(.today, T("group.today"), tint: Palette.accent)
-                    pickupTickets
-                    section(.problem, T("group.problem"), tint: Palette.bad)
-                    section(.onTheWay, T("group.onTheWay"))
-                    if !archive.isEmpty { archiveSection }
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 12)
             }
+        case .ausnahme(let s):
+            kopfKnopf(s) {
+                KopfTitel(bild: s, titel: s.displayTitle) {
+                    ZusatzText(vorn: s.hasName ? s.carrier.displayName : "", zusatz: s.zusatz()).schrift(.unterzeile)
+                }
             }
-            .background(Palette.paper)
-            .navigationDestination(for: UUID.self) { id in
-                if let s = shipments.first(where: { $0.uuid == id }) { ShipmentDetailView(shipment: s) }
-            }
-            .toolbar(.hidden, for: .navigationBar)
-            // Nur für Bildschirmfotos: `-shotDetail pickup|today` öffnet eine Beispiel-Sendung.
-            .onChange(of: shipments.count, initial: true) { _, _ in
-                guard path.isEmpty, let want = UserDefaults.standard.string(forKey: "shotDetail") else { return }
-                if let s = open.first(where: { want == "pickup" ? $0.needsPickup : Ledger.group(of: $0) == .today }) { path = [s.uuid] }
-            }
+        case .offen(let n):
+            KopfTitel(titel: n == 1 ? T("start.open.one") : T("start.open.many", n)) { EmptyView() }.accessibilityAddTraits(.isHeader)
+        case .leer:
+            EmptyView()
         }
     }
 
-    /// Wochenstreifen direkt unter dem Titel.
     @ViewBuilder
-    private func weekBand(_ jump: @escaping (Shipment) -> Void) -> some View {
-        let expected = open.filter { !$0.needsPickup && $0.expectedDate != nil && Ledger.group(of: $0) != .overdue }
-        if !expected.isEmpty { ArrivalBand(shipments: expected, onTap: jump).padding(.vertical, 6) }
-    }
-
-    /// Abholscheine direkt auf dem Start (Markenzeichen 2); Tippen öffnet den Bereich „Abholen“.
-    @ViewBuilder
-    private var pickupTickets: some View {
-        let list = items(.pickup)
-        if !list.isEmpty {
-            GroupHeader(title: T("group.pickup"))
-            ForEach(list.prefix(2)) { s in
-                Button { nav.tab = .pickup } label: { PickupTicket(shipment: s) }
-                    .buttonStyle(.plain)
+    private func heute(_ liste: [Shipment], _ erste: Shipment) -> some View {
+        if liste.count == 1 {
+            kopfKnopf(erste) {
+                KopfTitel(bild: erste, titel: T("start.today.one", erste.displayTitle)) {
+                    if erste.hasName { Text(erste.carrier.displayName).schrift(.unterzeile).foregroundStyle(Palette.neben) }
+                }
             }
-        }
-    }
-
-    /// Sätze statt Zähler.
-    private var headline: (title: String, second: String?) { HeadlineText.make(open: open) }
-
-    @ViewBuilder
-    private func section(_ g: Ledger.Group, _ title: String, tint: Color = Palette.muted) -> some View {
-        let list = items(g)
-        if !list.isEmpty {
-            GroupHeader(title: title, tint: tint)
-            ForEach(list) { s in
-                NavigationLink(value: s.uuid) { ShipmentTile(shipment: s) }
-                    .buttonStyle(.plain)
-                    .id(s.uuid)
-                    .contextMenu { menu(s) }
-            }
-        }
-    }
-
-    private var archiveSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button {
-                withAnimation { showArchive.toggle() }
-            } label: {
-                HStack {
-                    GroupHeader(title: T("group.delivered"), count: archive.count)
-                    Image(systemName: showArchive ? "chevron.up" : "chevron.down").foregroundStyle(Palette.muted).padding(.top, 10)
+        } else {
+            Button { withAnimation(.easeInOut(duration: 0.2)) { heuteOffen.toggle() } } label: {
+                KopfTitel(bild: erste, titel: T("start.today.many", liste.count)) {
+                    if !heuteOffen {
+                        Text(liste.map(\.displayTitle).joined(separator: ", ")).schrift(.unterzeile).foregroundStyle(Palette.neben)
+                            .lineLimit(gross ? nil : 2)
+                    }
                 }
             }
             .buttonStyle(.plain)
-            if showArchive {
-                ForEach(archive) { s in
-                    NavigationLink(value: s.uuid) { ShipmentTile(shipment: s).opacity(0.75) }
-                        .buttonStyle(.plain)
-                        .contextMenu { menu(s) }
-                }
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("todayHeader")
+            if heuteOffen {
+                VStack(alignment: .leading, spacing: 0) { ForEach(liste) { zeile($0) } }.padding(.top, 8)
             }
         }
     }
 
-    @ViewBuilder
-    private func menu(_ s: Shipment) -> some View {
-        if s.canRepeatDelivery() {
-            Button { s.record(.outForDelivery); try? context.save() } label: { Label(T("detail.againToday"), systemImage: "box.truck") }
+    private func kopfKnopf<V: View>(_ s: Shipment, @ViewBuilder _ inhalt: () -> V) -> some View {
+        let knopfInhalt = inhalt()
+        return Button { nav.path.append(.sendung(s.uuid)) } label: { knopfInhalt }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .modifier(SendungsMenue(sendung: s))
+    }
+
+    // MARK: Liste
+
+    private func liste(_ i: StartInhalt) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let s = i.abholung { zeile(s, .startAbholung) }
+            if i.weitereAbholungen > 0 { weitere(i.weitereAbholungen) }
+            ForEach(i.ausnahmen) { zeile($0) }
+            ForEach(i.unterwegs) { zeile($0) }
         }
-        if s.isOpen {
-            Button { s.record(.delivered); try? context.save() } label: { Label(T("action.delivered"), systemImage: "checkmark.seal") }
-        } else {
-            Button { s.archived = false; s.record(.inTransit); try? context.save() } label: {
-                Label(T("action.restore"), systemImage: "arrow.uturn.left")
+        .padding(.top, 20)
+    }
+
+    private func zeile(_ s: Shipment, _ art: SendungsZeile.Art = .start) -> some View {
+        Button { nav.path.append(.sendung(s.uuid)) } label: { SendungsZeile(sendung: s, art: art) }
+            .buttonStyle(.plain)
+            .modifier(SendungsMenue(sendung: s))
+    }
+
+    private func weitere(_ n: Int) -> some View {
+        Button {
+            nav.pickupID = nil
+            nav.tab = .pickup
+        } label: {
+            HStack(spacing: 12) {
+                Text(n == 1 ? T("start.pickup.more.one") : T("start.pickup.more", n)).schrift(.unterzeile).foregroundStyle(Palette.neben)
+                Spacer(minLength: 0)
+                Pfeil()
+            }
+            .padding(.leading, gross ? 0 : Mass.listentext)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("morePickups")
+    }
+
+    private func archivZeile(_ n: Int) -> some View {
+        Button { nav.path.append(.archiv) } label: {
+            HStack(spacing: 12) {
+                Text(T("start.archive", n)).schrift(.unterzeile).foregroundStyle(Palette.neben)
+                Spacer(minLength: 0)
+                Pfeil()
+            }
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("archive")
+    }
+
+    private var leerseite: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !gross { PaketBild(form: PaketForm(.breit), art: .leer, breite: 168).padding(.bottom, 24) }
+            Text(T("head.none")).schrift(.titel).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
+            Text(T("empty.text")).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 8)
+            Button(T("add.title")) { nav.anlegen(shipments: shipments, returns: returns, plus: core.purchases.hasAccess) }
+                .buttonStyle(KnopfStil())
+                .accessibilityIdentifier("addFirst")
+                .padding(.top, 28)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 8)
+    }
+
+    /// Nur für Bildschirmfotos: `-shotDetail pickup|today|repeat|problem` öffnet eine Beispiel-Sendung, `-shotToday YES` klappt heute auf.
+    private func oeffneFuerFoto() {
+        let werte = UserDefaults.standard
+        if werte.bool(forKey: "shotToday") { heuteOffen = true }
+        guard nav.path.isEmpty, let wunsch = werte.string(forKey: "shotDetail") else { return }
+        let treffer = shipments.filter(\.isOpen).first {
+            switch wunsch {
+            case "pickup": return $0.needsPickup
+            case "repeat": return $0.canRepeatDelivery()
+            case "problem": return $0.status.isException
+            default: return Ledger.group(of: $0) == .today
             }
         }
-        Button(role: .destructive) { context.delete(s); try? context.save() } label: { Label(T("action.delete"), systemImage: "trash") }
+        if let treffer { nav.path = [.sendung(treffer.uuid)] }
     }
 }
 
-/// Was heute los ist, in höchstens zwei Sätzen. Rein, damit Einzahl und Mehrzahl prüfbar sind.
-enum HeadlineText {
-    static func make(open: [Shipment], now: Date = .now) -> (title: String, second: String?) {
-        let today = open.filter { Ledger.group(of: $0, now: now) == .today }
-        let pick = open.filter { Ledger.group(of: $0, now: now) == .pickup }
-            .sorted { ($0.pickupDeadline ?? .distantFuture) < ($1.pickupDeadline ?? .distantFuture) }
-        if open.isEmpty { return (T("head.none"), nil) }
-        if let first = today.first {
-            return (today.count == 1 ? T("head.today.one", first.displayTitle) : T("head.today.many", today.count), pickup(pick, now))
+/// Titel mit seinem Bild: der eine Blickfang von Start und Sendung.
+struct KopfTitel<Darunter: View>: View {
+    var bild: Shipment? = nil
+    let titel: String
+    @ViewBuilder let darunter: () -> Darunter
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            KopfBild(sendung: bild)
+            Text(titel).schrift(.titel).foregroundStyle(Palette.text)
+            darunter()
         }
-        if !pick.isEmpty { return (T("head.pickup.title"), pickup(pick, now)) }
-        return (T("head.nothingToday"), open.count == 1 ? T("head.way.one") : T("head.way.many", open.count))
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Großes Paket, unten bündig in einem Feld von 150 × 96. Entfällt auf niedrigen Bildschirmen, bei sehr großer Schrift und nach der Ankunft.
+struct KopfBild: View {
+    let sendung: Shipment?
+    @Environment(\.dynamicTypeSize) private var stufe
+
+    var body: some View {
+        if let sendung, sendung.isOpen, !stufe.isAccessibilitySize, !Mass.niedrig {
+            PaketBild(sendung, breite: 150, hoehe: 96)
+                .frame(width: 150, height: 96, alignment: .bottomLeading)
+                .padding(.top, 8).padding(.bottom, 16)
+        } else {
+            Color.clear.frame(height: 8)
+        }
+    }
+}
+
+/// Langes Drücken auf eine Sendung, dieselben Wege als VoiceOver-Aktionen.
+struct SendungsMenue: ViewModifier {
+    let sendung: Shipment
+    @Environment(AppNav.self) private var nav
+    @Environment(\.modelContext) private var context
+
+    func body(content: Content) -> some View {
+        content
+            .contextMenu {
+                if sendung.canRepeatDelivery() {
+                    Button { nochmal() } label: { Label(T("detail.againToday"), systemImage: "box.truck") }
+                }
+                if sendung.isOpen {
+                    Button { angekommen() } label: { Label(ankunft, systemImage: "checkmark") }
+                } else {
+                    Button { sendung.reopen(in: context) } label: { Label(T("action.restore"), systemImage: "arrow.uturn.left") }
+                }
+                Button(role: .destructive) { loeschen() } label: { Label(T("action.delete"), systemImage: "trash") }
+            }
+            .accessibilityActions {
+                if sendung.isOpen {
+                    Button(ankunft) { angekommen() }
+                } else {
+                    Button(T("action.restore")) { sendung.reopen(in: context) }
+                }
+                Button(T("action.delete")) { loeschen() }
+            }
     }
 
-    private static func pickup(_ list: [Shipment], _ now: Date) -> String? {
-        guard let first = list.first else { return nil }
-        if list.count > 1 { return T("head.pickup.many", list.count) }
-        guard let d = first.pickupDeadline else { return T("head.pickup.one", first.displayTitle) }
-        let days = Ledger.daysUntil(d, from: now)
-        if days < 0 { return T("head.pickup.one", first.displayTitle) }
-        return days == 0 ? T("head.pickup.today", first.displayTitle)
-            : days == 1 ? T("head.pickup.day", first.displayTitle) : T("head.pickup.days", first.displayTitle, days)
+    private var ankunft: String { T(sendung.needsPickup ? "pickup.done" : "detail.arrived") }
+
+    private func nochmal() {
+        sendung.record(.outForDelivery)
+        try? context.save()
+    }
+
+    private func angekommen() {
+        Haptics.success()
+        let text = T(sendung.needsPickup ? "pickup.done" : "status.delivered")
+        withAnimation(.easeInOut(duration: 0.2)) { nav.angekommen(sendung, text: text, in: context) }
+    }
+
+    private func loeschen() {
+        nav.vergessen()
+        context.delete(sendung)
+        try? context.save()
+    }
+}
+
+/// Unterseiten beider Reiter mit Sendungen.
+struct Zielseite: View {
+    let ziel: AppNav.Ziel
+    @Query private var shipments: [Shipment]
+
+    var body: some View {
+        switch ziel {
+        case .sendung(let id):
+            if let s = shipments.first(where: { $0.uuid == id }) { ShipmentDetailView(shipment: s) }
+        case .archiv: ArchiveView()
+        case .ich: ProfileView()
+        case .datenblatt: DataSheetView()
+        }
+    }
+}
+
+/// Archiv „Zugestellt“: je Monat Name, Dienst und Tag der Zustellung.
+struct ArchiveView: View {
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dismiss) private var dismiss
+    @Query private var shipments: [Shipment]
+
+    private var archiv: [Shipment] { shipments.filter { !$0.isOpen } }
+
+    var body: some View {
+        Unterseite(titel: T("group.delivered")) { EmptyView() } inhalt: {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(ArchivMonat.make(archiv)) { monat in
+                    Text(monat.titel()).schrift(.unterzeile).foregroundStyle(Palette.neben)
+                        .padding(.top, 32).padding(.bottom, 4)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(monat.sendungen) { zeile($0) }
+                }
+            }
+        }
+        // Das Letzte wiederhergestellt oder gelöscht: zurück zum Start.
+        .onChange(of: archiv.isEmpty) { _, leer in if leer { dismiss() } }
+    }
+
+    private func zeile(_ s: Shipment) -> some View {
+        let unter = [s.hasName ? s.carrier.displayName : "", s.zugestelltAm?.shortDay ?? ""].filter { !$0.isEmpty }
+        return Button { nav.path.append(.sendung(s.uuid)) } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(s.displayTitle).schrift(.text).foregroundStyle(Palette.text)
+                if !unter.isEmpty { Text(unter.joined(separator: " · ")).schrift(.neben).foregroundStyle(Palette.neben) }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(([s.displayTitle] + unter).joined(separator: ", "))
+        }
+        .buttonStyle(.plain)
+        .modifier(SendungsMenue(sendung: s))
+    }
+}
+
+extension Shipment {
+    /// Aus dem Archiv zurück in die Liste, mit Eintrag im Verlauf.
+    func reopen(in context: ModelContext) {
+        archived = false
+        record(.inTransit)
+        try? context.save()
     }
 }

@@ -16,19 +16,6 @@ enum ShipmentStatus: String, Codable, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
     var titleKey: String { "status.\(rawValue)" }
 
-    var symbol: String {
-        switch self {
-        case .added: return "tray.and.arrow.down"
-        case .inTransit: return "shippingbox"
-        case .outForDelivery: return "box.truck"
-        case .pickupReady: return "building.2"
-        case .delivered: return "checkmark.seal"
-        case .problem: return "exclamationmark.triangle"
-        case .attempted: return "door.left.hand.closed"
-        case .delayed: return "clock.badge.exclamationmark"
-        }
-    }
-
     /// Reihenfolge in der Auswahl „Stand eintragen“.
     static let selectable: [ShipmentStatus] = [.inTransit, .outForDelivery, .pickupReady, .delivered, .attempted, .delayed, .problem]
 
@@ -61,15 +48,6 @@ enum PickupPlace: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
     var titleKey: String { "place.\(rawValue)" }
-    var symbol: String {
-        switch self {
-        case .packstation: return "square.grid.3x3.square"
-        case .postOffice: return "building.columns"
-        case .parcelShop: return "storefront"
-        case .neighbour: return "house"
-        case .other: return "mappin.and.ellipse"
-        }
-    }
 }
 
 /// Eine Sendung, die zum Nutzer unterwegs ist (oder abgeholt werden muss).
@@ -134,18 +112,29 @@ final class Shipment {
         return Ledger.daysUntil(last.date, from: now) < 0
     }
 
-    /// Lagerfrist als Löcher: ab dem Tag, an dem die Sendung zur Abholung lag.
-    func pickupHoles(now: Date = .now) -> DayHoles? {
-        DayHoles.make(start: events.last { $0.status == .pickupReady }?.date, deadline: pickupDeadline, now: now)
-    }
-
     var isOpen: Bool { !archived && status != .delivered }
     var needsPickup: Bool { isOpen && (status == .pickupReady || !pickupCode.isEmpty) }
 
+    var hasName: Bool { !title.trimmingCharacters(in: .whitespaces).isEmpty }
+
     /// Anzeigename: eigener Name, sonst Dienst + letzte Ziffern.
     var displayTitle: String {
-        let t = title.trimmingCharacters(in: .whitespaces)
-        return t.isEmpty ? "\(carrier.name) ···\(number.suffix(4))" : t
+        hasName ? title.trimmingCharacters(in: .whitespaces) : "\(carrier.displayName) ···\(number.suffix(4))"
+    }
+
+    /// Alles, was „Zugestellt“ ändert, damit „Rückgängig“ genau den Stand von vorher herstellt.
+    struct Snapshot {
+        let statusRaw: String
+        let archived: Bool
+        let eventsData: Data
+    }
+
+    var snapshot: Snapshot { Snapshot(statusRaw: statusRaw, archived: archived, eventsData: eventsData) }
+
+    func restore(_ s: Snapshot) {
+        statusRaw = s.statusRaw
+        archived = s.archived
+        eventsData = s.eventsData
     }
 }
 
@@ -190,8 +179,6 @@ final class ReturnCase {
         return sentAt == nil ? .toSend : .waitingRefund
     }
 
-    /// Noch offener Betrag (alles, was nicht erstattet ist).
-    var openAmount: Double { phase == .done ? 0 : amount }
 }
 
 extension Ledger {
@@ -201,6 +188,24 @@ extension Ledger {
         for s in (try? context.fetch(FetchDescriptor<Shipment>())) ?? [] { context.delete(s) }
         for r in (try? context.fetch(FetchDescriptor<ReturnCase>())) ?? [] { context.delete(r) }
         try? context.save()
+    }
+
+    /// Frühere Fassungen setzten ungefragt „in sieben Tagen“ als Abholfrist, im selben Augenblick wie „Liegt zur Abholung“.
+    /// Genau diese angenommenen Fristen werden einmal entfernt; von Hand eingetragene Tage bleiben stehen.
+    @MainActor
+    static func dropAssumedDeadlines(in context: ModelContext, defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+        guard !defaults.bool(forKey: Prefs.deadlinesCheckedKey) else { return }
+        for s in (try? context.fetch(FetchDescriptor<Shipment>())) ?? [] where isAssumed(s, calendar: calendar) { s.pickupDeadline = nil }
+        try? context.save()
+        defaults.set(true, forKey: Prefs.deadlinesCheckedKey)
+    }
+
+    static func isAssumed(_ s: Shipment, calendar: Calendar = .current) -> Bool {
+        guard let deadline = s.pickupDeadline else { return false }
+        return s.events.contains { event in
+            guard event.status == .pickupReady, let guess = calendar.date(byAdding: .day, value: 7, to: event.date) else { return false }
+            return abs(guess.timeIntervalSince(deadline)) < 10
+        }
     }
 
     /// Dazu die Einstellungen: Sprache, Aussehen und alle Erinnerungs-Schalter wie am ersten Tag.
@@ -236,35 +241,9 @@ enum MoneyInput {
     }
 }
 
-/// „Die Lochlinie zählt“: ein Loch je Tag einer Frist, gefüllt sind die Tage, die noch bleiben.
-struct DayHoles: Equatable {
-    let total: Int
-    let left: Int
-    /// Mehr Löcher sind nicht mehr zu zählen, dann bleibt die Lochlinie neutral.
-    static let most = 14
-
-    /// `nil`, wenn Anfang oder Ende unbekannt, die Frist vorbei oder zu lang zum Zählen ist. Am letzten Tag bleibt ein Loch.
-    static func make(start: Date?, deadline: Date?, now: Date = .now) -> DayHoles? {
-        guard let start, let deadline else { return nil }
-        let left = Ledger.daysUntil(deadline, from: now)
-        guard left >= 0 else { return nil }
-        let total = max(1, left, Ledger.daysUntil(deadline, from: start))
-        return total <= most ? DayHoles(total: total, left: max(1, left)) : nil
-    }
-}
-
 /// Rechnungen für den Rücksende-Wächter und die Liste, ohne Ansicht (testbar).
 enum Ledger {
-    /// Summe „noch offen“ über alle Rücksendungen.
-    static func openSum(_ cases: [ReturnCase]) -> Double {
-        cases.reduce(0) { $0 + $1.openAmount }
-    }
-
-    /// Noch zurückzuschicken (nicht abgeschickt) und Erstattung ausstehend (abgeschickt, Geld nicht da) – getrennt (Astra Runde 1, Punkt 5).
-    static func toSendSum(_ cases: [ReturnCase]) -> Double {
-        cases.filter { $0.phase == .toSend }.reduce(0) { $0 + $1.amount }
-    }
-
+    /// Geld, das noch kommt: abgeschickt, aber nicht erstattet.
     static func refundPendingSum(_ cases: [ReturnCase]) -> Double {
         cases.filter { $0.phase == .waitingRefund }.reduce(0) { $0 + $1.amount }
     }
@@ -296,6 +275,11 @@ enum Ledger {
     /// Ganze Tage bis zu einem Datum (heute = 0, gestern = -1).
     static func daysUntil(_ date: Date, from now: Date = .now, calendar: Calendar = .current) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
+    }
+
+    /// Ein vom Nutzer gewählter Tag, immer mittags: So bleibt es in jeder Zeitzone derselbe Tag.
+    static func noon(_ date: Date, calendar: Calendar = .current) -> Date {
+        calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
     }
 
     /// Gruppen der Startseite.

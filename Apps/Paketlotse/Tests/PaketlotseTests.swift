@@ -44,25 +44,25 @@ final class CarrierTests: XCTestCase {
 }
 
 final class LedgerTests: XCTestCase {
-    func testOpenSumCountsOnlyUnrefunded() {
+    /// Oben steht nur Geld, das wirklich noch kommt: abgeschickt und nicht erstattet. Es ist die Summe der halbfetten Beträge.
+    func testSumCountsOnlySentAndUnrefunded() {
         let a = ReturnCase(title: "Kleid", amount: 49.95)
         let b = ReturnCase(title: "Stiefel", amount: 34.95)
         b.sentAt = .now
         let c = ReturnCase(title: "Hemd", amount: 19.99)
         c.sentAt = .now
         c.refundedAt = .now
-        XCTAssertEqual(Ledger.openSum([a, b, c]), 84.90, accuracy: 0.001)
+        XCTAssertEqual(Ledger.refundPendingSum([a, b, c]), 34.95, accuracy: 0.001)
         XCTAssertEqual(a.phase, .toSend)
         XCTAssertEqual(b.phase, .waitingRefund)
         XCTAssertEqual(c.phase, .done)
     }
 
-    func testTwoSumsAndNextStep() {
+    func testSumAndNextStep() {
         let a = ReturnCase(title: "Kleid", amount: 49.95, returnBy: Calendar.current.date(byAdding: .day, value: 5, to: .now))
         let b = ReturnCase(title: "Stiefel", amount: 34.95)
         b.sentAt = .now
         b.refundBy = Calendar.current.date(byAdding: .day, value: -1, to: .now)
-        XCTAssertEqual(Ledger.toSendSum([a, b]), 49.95, accuracy: 0.001)
         XCTAssertEqual(Ledger.refundPendingSum([a, b]), 34.95, accuracy: 0.001)
         if case .sendBy(_) = Ledger.nextStep(a) {} else { XCTFail("sendBy erwartet") }
         XCTAssertEqual(Ledger.nextStep(b), .refundLate)
@@ -323,7 +323,7 @@ final class WirkungTests: XCTestCase {
     func testDeleteAllLeavesNothing() throws {
         let container = try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         DemoData.seed(into: container.mainContext)
-        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Shipment>()), 5)
+        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Shipment>()), 11)
         Ledger.deleteAll(in: container.mainContext)
         XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Shipment>()), 0)
         XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<ReturnCase>()), 0)
@@ -339,24 +339,6 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(MoneyInput.value("20"), 20)
         XCTAssertNil(MoneyInput.value(""))
         XCTAssertEqual(MoneyInput.value(MoneyInput.text(49.95)), 49.95)
-    }
-
-    /// D3: Sätze statt Zähler, Einzahl und Mehrzahl.
-    func testHeadlineSentences() {
-        let shoes = Shipment(number: "1Z999AA10123456784", carrierID: "ups", title: "Laufschuhe")
-        shoes.expectedDate = .now
-        let jacket = Shipment(number: "01234567890123", carrierID: "dpd", title: "Jacke")
-        jacket.record(.pickupReady)
-        jacket.pickupCode = "1"
-        jacket.pickupDeadline = day(6)
-        XCTAssertEqual(HeadlineText.make(open: [shoes, jacket]).title, T("head.today.one", "Laufschuhe"))
-        XCTAssertEqual(HeadlineText.make(open: [shoes, jacket]).second, T("head.pickup.days", "Jacke", 6))
-        jacket.pickupDeadline = day(1)
-        XCTAssertEqual(HeadlineText.make(open: [jacket]).second, T("head.pickup.day", "Jacke"))
-        let book = Shipment(number: "1Z999AA10123456785", carrierID: "ups", title: "Buch")
-        book.expectedDate = .now
-        XCTAssertEqual(HeadlineText.make(open: [shoes, book]).title, T("head.today.many", 2))
-        XCTAssertEqual(HeadlineText.make(open: []).title, T("head.none"))
     }
 
     /// O1: Gestern im Wagen, nicht gekommen, heute wieder unterwegs: ein Tipp schreibt einen zweiten Eintrag für heute.
@@ -383,32 +365,12 @@ final class WirkungTests: XCTestCase {
         XCTAssertFalse(s.canRepeatDelivery())
     }
 
-    /// D2: Bei „Noch 6 Tage“ sind genau sechs Löcher gefüllt.
-    func testHolesCountTheDays() {
-        XCTAssertEqual(DayHoles.make(start: day(-1), deadline: day(6)), DayHoles(total: 7, left: 6))
-        XCTAssertEqual(DayHoles.make(start: day(-7), deadline: day(0)), DayHoles(total: 7, left: 1))
-        XCTAssertEqual(DayHoles.make(start: day(0), deadline: day(14)), DayHoles(total: 14, left: 14))
-        XCTAssertNil(DayHoles.make(start: nil, deadline: day(6)))
-        XCTAssertNil(DayHoles.make(start: day(-3), deadline: nil))
-        XCTAssertNil(DayHoles.make(start: day(-8), deadline: day(-1)), "Frist vorbei")
-        XCTAssertNil(DayHoles.make(start: day(0), deadline: day(30)), "zu viele zum Zählen")
-        // Mit den Werten, die die App selbst setzt.
-        let s = Shipment(number: "01234567890123", carrierID: "dpd", createdAt: day(-4))
-        s.record(.pickupReady, at: day(-1))
-        s.pickupDeadline = day(6)
-        XCTAssertEqual(s.pickupHoles(), DayHoles(total: 7, left: 6))
-        XCTAssertTrue(s.deadlineLine().contains(T("slip.days", 6)))
-    }
-
     /// D5: Die Hausnummer steht nie allein in einer Zeile.
     func testHouseNumberStaysWithTheStreet() {
         let s = Shipment(number: "01234567890123", carrierID: "dpd")
         s.pickupAddress = "Packstation 127, Lindenstraße 4"
         XCTAssertEqual(s.placeText, "Packstation\u{00A0}127, Lindenstraße\u{00A0}4")
     }
-
-    /// Ein Stand heißt überall gleich.
-    func testStatusHasOneName() { XCTAssertEqual(T("route.out"), T("status.outForDelivery")) }
 
     /// D3: „Packstation“ steht nur einmal, auch wenn die Adresse schon damit beginnt.
     func testPlaceIsNamedOnce() {
@@ -425,18 +387,366 @@ final class WirkungTests: XCTestCase {
     /// D5: Der nächste Schritt nennt genau ein Datum.
     func testReturnRowNamesOneStep() {
         let by = day(9)
-        XCTAssertEqual(ReturnRow.text(ReturnCase(title: "Kleid", amount: 10, returnBy: by)), T("returns.next.send", by.shortDay))
+        XCTAssertEqual(RetourenSchritt(ReturnCase(title: "Kleid", amount: 10, returnBy: by)).text, T("returns.next.send", by.shortDay))
         let sent = ReturnCase(title: "Stiefel", amount: 10, returnBy: by)
         sent.sentAt = day(-4)
         sent.refundBy = day(10)
-        XCTAssertEqual(ReturnRow.text(sent), T("returns.next.refund", day(10).shortDay))
+        XCTAssertEqual(RetourenSchritt(sent).text, T("returns.next.refund", day(10).shortDay))
     }
 
     /// P6
     func testFreeFeaturesAreMarkedFree() {
         let rows = AppRecipe.paywall.benefits
         for key in ["paywall.b.reminders", "paywall.b.noads"] {
-            XCTAssertEqual(rows.first { $0.text == T(key) }?.freeValue, "✓", key)
+            XCTAssertEqual(rows.first { $0.text == T(key) }?.freeValue, T("pay.yes"), key)
         }
+    }
+}
+
+/// Was auf Start, Abholen, Retouren und im Archiv steht.
+@MainActor
+final class AnzeigeTests: XCTestCase {
+    private func day(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: n, to: .now) ?? .now }
+
+    private func sendung(_ name: String, _ stand: ShipmentStatus = .added, erwartet: Int? = nil, seit: Int = 1) -> Shipment {
+        let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups", title: name, createdAt: day(-seit))
+        if stand != .added { s.record(stand, at: stand == .outForDelivery ? .now : day(-seit)) }
+        s.expectedDate = erwartet.map { day($0) }
+        return s
+    }
+
+    private func abholung(_ name: String, frist: Int?, code: String = "482913") -> Shipment {
+        let s = sendung(name, .pickupReady)
+        s.pickupCode = code
+        s.pickupDeadline = frist.map { day($0) }
+        return s
+    }
+
+    private func start(_ liste: [Shipment]) -> StartInhalt { StartInhalt.make(open: liste) }
+
+    // MARK: Blickfang
+
+    /// Heute geht vor Abholen, Abholen vor Problem, Problem vor der bloßen Zahl.
+    func testHeadFollowsTheRules() {
+        let heute = sendung("Schuhe", .outForDelivery), jacke = abholung("Jacke", frist: 6)
+        let problem = sendung("Bett", .problem), rest = sendung("Kabel")
+        XCTAssertEqual(start([rest, problem, jacke, heute]).kopf, .heute([heute]))
+        XCTAssertEqual(start([rest, problem, jacke]).kopf, .abholen(jacke))
+        XCTAssertEqual(start([rest, problem]).kopf, .ausnahme(problem))
+        XCTAssertEqual(start([rest]).kopf, .offen(1))
+        XCTAssertEqual(start([]).kopf, .leer)
+    }
+
+    func testSeveralParcelsTodayShareOneHead() {
+        let a = sendung("A", .outForDelivery, seit: 3), b = sendung("B", erwartet: 0, seit: 2)
+        let inhalt = start([b, a])
+        XCTAssertEqual(inhalt.kopf, .heute([a, b]))
+        XCTAssertTrue(inhalt.unterwegs.isEmpty)
+    }
+
+    /// Unter mehreren Ausnahmen gehört der Kopf der ältesten, auch wenn sie „nur“ überfällig ist.
+    func testOldestExceptionLeads() {
+        let neu = sendung("Neu", .problem, seit: 1), alt = sendung("Alt", .added, erwartet: -4, seit: 9)
+        XCTAssertEqual(start([neu, alt]).kopf, .ausnahme(alt))
+        XCTAssertEqual(start([neu, alt]).ausnahmen, [neu])
+    }
+
+    /// Was im Kopf steht, steht nicht noch einmal in der Liste; jede offene Sendung ist genau einmal da.
+    func testNothingIsShownTwiceOrLost() {
+        let alle = [sendung("Schuhe", .outForDelivery), abholung("Jacke", frist: 6), abholung("Kaffee", frist: 2), abholung("Tinte", frist: nil),
+                    sendung("Bett", .problem), sendung("Spiel", .delayed), sendung("Buch", erwartet: 1), sendung("Kabel")]
+        for liste in [alle, Array(alle.dropFirst()), Array(alle.dropFirst(4)), Array(alle.suffix(2))] {
+            let i = start(liste)
+            let imKopf: Int
+            switch i.kopf {
+            case .heute(let h): imKopf = h.count
+            case .abholen, .ausnahme: imKopf = 1
+            case .offen, .leer: imKopf = 0
+            }
+            XCTAssertEqual(imKopf + (i.abholung == nil ? 0 : 1) + i.weitereAbholungen + i.ausnahmen.count + i.unterwegs.count, liste.count)
+        }
+    }
+
+    // MARK: Reihenfolge und Fristen
+
+    /// Nur die nächste Abholung zeigt auf dem Start ihren Code, die übrigen sind „weitere“.
+    func testOnlyTheNextPickupIsListed() {
+        let spaet = abholung("Spät", frist: 9), bald = abholung("Bald", frist: 2), ohne = abholung("Ohne", frist: nil)
+        let mitHeute = start([sendung("Schuhe", .outForDelivery), spaet, ohne, bald])
+        XCTAssertEqual(mitHeute.abholung, bald)
+        XCTAssertEqual(mitHeute.weitereAbholungen, 2)
+        let ohneHeute = start([spaet, ohne, bald])
+        XCTAssertEqual(ohneHeute.kopf, .abholen(bald))
+        XCTAssertNil(ohneHeute.abholung)
+        XCTAssertEqual(ohneHeute.weitereAbholungen, 2)
+    }
+
+    func testPickupOrder() {
+        let vorbei = abholung("Vorbei", frist: -1), ohne = abholung("Ohne", frist: nil), spaet = abholung("Spät", frist: 9), heute = abholung("Heute", frist: 0)
+        XCTAssertEqual(Ledger.abholfolge([vorbei, ohne, spaet, heute]).map(\.title), ["Heute", "Spät", "Ohne", "Vorbei"])
+    }
+
+    /// Probleme oben, dann mit Tag aufsteigend, dann ohne Tag, neueste zuerst.
+    func testListOrder() {
+        let i = start([sendung("Schuhe", .outForDelivery), sendung("alt", seit: 8), sendung("neu", seit: 1), sendung("Montag", erwartet: 5),
+                       sendung("morgen", erwartet: 1), sendung("überfällig", erwartet: -2), sendung("Versuch", .attempted), sendung("verzögert", .delayed),
+                       sendung("Problem", .problem)])
+        XCTAssertEqual(i.ausnahmen.map(\.title), ["Problem", "verzögert", "Versuch", "überfällig"])
+        XCTAssertEqual(i.unterwegs.map(\.title), ["morgen", "Montag", "neu", "alt"])
+    }
+
+    func testDeadlineStates() {
+        XCTAssertEqual(Frist(nil), .keine)
+        XCTAssertEqual(Frist(day(6)), .laeuft(6))
+        XCTAssertEqual(Frist(day(0)), .letzterTag)
+        XCTAssertEqual(Frist(day(-1)), .vorbei)
+        XCTAssertFalse(Frist(day(4)).knapp)
+        XCTAssertTrue(Frist(day(3)).knapp)
+        XCTAssertTrue(Frist(day(0)).knapp)
+        XCTAssertFalse(Frist(nil).knapp)
+    }
+
+    /// Ein Feld je Tag von heute bis zur Frist; über sieben nur zwei Beschriftungen, über vierzehn kein Band.
+    func testBandHasOneFieldPerDay() {
+        XCTAssertEqual(FristBand.make(bis: day(6))?.tage.count, 7)
+        XCTAssertEqual(FristBand.make(bis: day(0))?.tage.count, 1)
+        XCTAssertEqual(FristBand.make(bis: day(6))?.jederTagBeschriftet, true)
+        XCTAssertEqual(FristBand.make(bis: day(7))?.jederTagBeschriftet, false)
+        XCTAssertEqual(FristBand.make(bis: day(13))?.tage.count, 14)
+        XCTAssertNil(FristBand.make(bis: day(14)))
+        XCTAssertNil(FristBand.make(bis: day(-1)))
+        let band = FristBand.make(bis: day(6))
+        XCTAssertTrue(band?.tage.last.map { Calendar.current.isDate($0, inSameDayAs: day(6)) } ?? false)
+    }
+
+    // MARK: Fehlende Daten
+
+    /// Ohne eingetragenen Tag gibt es weder Fristsatz noch Band, und nichts davon wird vorgelesen.
+    func testMissingDeadlineIsNeverInvented() {
+        let s = abholung("Jacke", frist: nil, code: "")
+        XCTAssertNil(s.fristSatz())
+        XCTAssertNil(s.fristKurz())
+        XCTAssertNil(FristBand.make(bis: s.pickupDeadline))
+        XCTAssertEqual(s.vorlesenAbholung(), ["Jacke", T("ticket.noCode"), T("place.packstation")].joined(separator: ", "))
+        XCTAssertTrue(ReminderPlanner.plans(shipments: [s], returns: []).isEmpty)
+        XCTAssertNil(s.pickupDeadline)
+    }
+
+    func testRowTextNamesWhatIsKnown() {
+        XCTAssertEqual(sendung("a", .inTransit).zusatz(), Zusatz(wort: T("status.inTransit").kleinAmAnfang))
+        XCTAssertEqual(sendung("a", .inTransit, erwartet: 1).zusatz(), Zusatz(wort: T("day.tomorrow")))
+        XCTAssertEqual(sendung("a", .inTransit, erwartet: 5).zusatz(), Zusatz(wort: day(5).shortDay))
+        XCTAssertEqual(sendung("a", .delayed, erwartet: 5).zusatz(), Zusatz(wort: T("status.delayed"), ton: .warnt))
+        XCTAssertEqual(sendung("a", erwartet: -1).zusatz().ganz, T("start.overdue") + ", " + T("start.overdue.check"))
+        let ohneName = sendung("", .inTransit)
+        XCTAssertEqual(ohneName.displayTitle, "UPS ···6784")
+        XCTAssertEqual(ohneName.vorlesen(), "UPS ···6784, " + T("status.inTransit").kleinAmAnfang)
+        XCTAssertEqual(sendung("Kinderbett", .problem).vorlesen(), "Kinderbett, UPS, " + T("status.problem"))
+    }
+
+    func testPickupIsReadAloudCompletely() {
+        let s = abholung("Jacke", frist: 6)
+        s.pickupAddress = "Packstation 127, Lindenstraße 4"
+        XCTAssertEqual(s.vorlesenAbholung(), ["Jacke", T("pickup.code.spoken", "4 8 2 9 1 3"), "Packstation 127, Lindenstraße 4",
+                                              T("pickup.by", day(6).fullDay), T("slip.days", 6)].joined(separator: ", "))
+        XCTAssertEqual(s.placeShort, "Packstation 127")
+        s.pickupAddress = ""
+        XCTAssertEqual(s.placeShort, T("place.packstation"))
+    }
+
+    func testCodeIsGroupedOnlyForSixDigits() {
+        func code(_ t: String) -> String { abholung("a", frist: 1, code: t).codeText }
+        XCTAssertEqual(code("482913"), "482 913")
+        XCTAssertEqual(code(" 482 913 "), "482 913")
+        XCTAssertEqual(code("7 041 556"), "7 041 556")
+        XCTAssertEqual(code("GX4 92K"), "GX4 92K")
+        XCTAssertEqual(code("  "), "")
+    }
+
+    /// Der aktuelle Stand steht oben, der Verlauf zeigt nur, was davor war.
+    func testHistoryLeavesOutTheCurrentState() {
+        let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups", createdAt: day(-3))
+        XCTAssertTrue(s.frueher.isEmpty)
+        s.record(.inTransit, at: day(-2))
+        s.record(.outForDelivery)
+        XCTAssertEqual(s.frueher.map(\.status), [.inTransit, .added])
+    }
+
+    func testNumberIsGroupedForReadingOnly() {
+        XCTAssertEqual(Carriers.grouped("1Z999AA10123456784"), "1Z99 9AA1 0123 4567 84")
+        XCTAssertEqual(Carriers.normalize(Carriers.grouped("1Z999AA10123456784")), "1Z999AA10123456784")
+        XCTAssertEqual(Shipment(number: Carriers.grouped("1Z999AA10123456784"), carrierID: "ups").number, "1Z999AA10123456784")
+        XCTAssertEqual(Carriers.grouped(""), "")
+    }
+
+    // MARK: Retouren
+
+    func testReturnsHeadShowsOnlyMoneyOnItsWay() {
+        let kleid = ReturnCase(title: "Kleid", amount: 49.95, returnBy: day(5))
+        let stiefel = ReturnCase(title: "Stiefel", amount: 89.95)
+        stiefel.sentAt = day(-1)
+        stiefel.refundBy = day(10)
+        let hemd = ReturnCase(title: "Hemd", amount: 19.99)
+        hemd.sentAt = day(-9)
+        hemd.refundedAt = day(-2)
+        XCTAssertEqual(RetourenKopf.make([kleid, stiefel, hemd]),
+                       RetourenKopf(titel: 89.95.money(), satz: T("returns.sum.pending"), zusatz: T("returns.sum.for.one", "Stiefel")))
+        // Halbfett sind genau die Beträge, die oben summiert sind.
+        let halbfett = [kleid, stiefel, hemd].filter { $0.phase == .waitingRefund }.reduce(0) { $0 + $1.amount }
+        XCTAssertEqual(halbfett, Ledger.refundPendingSum([kleid, stiefel, hemd]), accuracy: 0.001)
+        XCTAssertEqual(RetourenKopf.make([kleid, hemd]), RetourenKopf(titel: T("returns.open.one"), satz: T("returns.open.notSent")))
+        XCTAssertEqual(RetourenKopf.make([hemd]), RetourenKopf(titel: T("returns.empty.title")))
+        XCTAssertEqual(RetourenKopf.make([]).satz, "")
+        // Abgeschickt, aber ohne Betrag: keine Summe von null.
+        stiefel.amount = 0
+        XCTAssertEqual(RetourenKopf.make([stiefel]).titel, T("returns.open.one"))
+        XCTAssertEqual(stiefel.amountText, "")
+    }
+
+    func testReturnOrderAndUrgency() {
+        let spaet = ReturnCase(title: "spät", returnBy: day(9)), bald = ReturnCase(title: "bald", returnBy: day(3)), ohne = ReturnCase(title: "ohne")
+        let weg = ReturnCase(title: "weg", returnBy: day(1))
+        weg.sentAt = .now
+        weg.refundBy = day(-1)
+        XCTAssertEqual(RetourenKopf.reihenfolge([weg, ohne, spaet, bald]).map(\.title), ["bald", "spät", "ohne", "weg"])
+        XCTAssertTrue(RetourenSchritt(bald).knapp)
+        XCTAssertFalse(RetourenSchritt(spaet).knapp)
+        XCTAssertEqual(RetourenSchritt(ohne).text, T("returns.next.setDeadline"))
+        XCTAssertEqual(RetourenSchritt(weg).text, T("returns.next.refundLate"))
+        XCTAssertEqual(RetourenSchritt(ReturnCase(title: "zu spät", returnBy: day(-1))).text, T("returns.next.sendLate"))
+    }
+
+    // MARK: Archiv
+
+    func testArchiveIsGroupedByMonthOfDelivery() {
+        let cal = Calendar.current
+        func am(_ monat: Int, _ tag: Int) -> Shipment {
+            let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups", title: "\(monat).\(tag)")
+            s.record(.delivered, at: cal.date(from: DateComponents(year: 2026, month: monat, day: tag, hour: 12)) ?? .now)
+            return s
+        }
+        let monate = ArchivMonat.make([am(11, 12), am(12, 1), am(12, 22), am(11, 27)])
+        XCTAssertEqual(monate.map { $0.sendungen.map(\.title) }, [["12.22", "12.1"], ["11.27", "11.12"]])
+    }
+
+    // MARK: Rückgängig
+
+    func testUndoRestoresExactlyTheOldState() throws {
+        let container = try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let s = abholung("Jacke", frist: 6)
+        context.insert(s)
+        let vorher = s.events
+        let nav = AppNav()
+        nav.angekommen(s, text: "", in: context)
+        XCTAssertFalse(s.isOpen)
+        XCTAssertNotNil(nav.undo)
+        nav.zuruecknehmen()
+        XCTAssertTrue(s.needsPickup)
+        XCTAssertEqual(s.status, .pickupReady)
+        XCTAssertEqual(s.events, vorher)
+        XCTAssertNotNil(s.pickupDeadline)
+        XCTAssertNil(nav.undo)
+    }
+
+    func testUndoAfterDeletingDoesNothing() throws {
+        let container = try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let s = sendung("Schuhe", .outForDelivery)
+        context.insert(s)
+        try context.save()
+        let nav = AppNav()
+        nav.angekommen(s, text: "", in: context)
+        Ledger.deleteAll(in: context)
+        nav.zuruecknehmen()
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Shipment>()), 0)
+    }
+
+    /// Das Plus legt an, was zum Reiter passt, und öffnet bei vollen Gratis-Plätzen die Bezahlseite.
+    func testPlusFitsTheTabAndRespectsTheLimit() {
+        let nav = AppNav()
+        defer { Kasse.shared.offen = false }
+        nav.anlegen(shipments: [], returns: [], plus: false)
+        XCTAssertEqual(nav.blatt, .sendung)
+        nav.tab = .returns
+        nav.anlegen(shipments: [], returns: [], plus: false)
+        XCTAssertEqual(nav.blatt, .retoure)
+        nav.blatt = nil
+        nav.anlegen(shipments: [], returns: [ReturnCase(title: "a"), ReturnCase(title: "b")], plus: false)
+        XCTAssertNil(nav.blatt)
+        XCTAssertTrue(Kasse.shared.offen)
+        nav.anlegen(shipments: [], returns: [ReturnCase(title: "a"), ReturnCase(title: "b")], plus: true)
+        XCTAssertEqual(nav.blatt, .retoure)
+    }
+
+    // MARK: Alte Daten
+
+    /// Frühere Fassungen setzten beim Öffnen „in sieben Tagen“. Genau das verschwindet einmal; Eingetragenes bleibt.
+    func testAssumedDeadlinesAreDroppedOnce() throws {
+        let container = try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let suite = "test.frist.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let geraten = abholung("geraten", frist: nil), eingetragen = abholung("eingetragen", frist: nil)
+        let bereit = try XCTUnwrap(geraten.events.last?.date)
+        geraten.pickupDeadline = Calendar.current.date(byAdding: .day, value: 7, to: bereit.addingTimeInterval(0.4))
+        eingetragen.pickupDeadline = Calendar.current.date(byAdding: .day, value: 5, to: bereit)
+        context.insert(geraten)
+        context.insert(eingetragen)
+        Ledger.dropAssumedDeadlines(in: context, defaults: store)
+        XCTAssertNil(geraten.pickupDeadline)
+        XCTAssertNotNil(eingetragen.pickupDeadline)
+        // Danach zählt jede Eingabe, auch „in sieben Tagen“.
+        geraten.pickupDeadline = Calendar.current.date(byAdding: .day, value: 7, to: bereit)
+        Ledger.dropAssumedDeadlines(in: context, defaults: store)
+        XCTAssertNotNil(geraten.pickupDeadline)
+    }
+
+    /// So liegen Sendungen früherer Fassungen auf dem iPhone: Verlauf ohne neue Felder, Code mit Leerzeichen, unbekannter Dienst.
+    func testOldRecordsAreStillReadable() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("alt-\(UUID().uuidString).store")
+        defer { for ende in ["", "-shm", "-wal"] { try? FileManager.default.removeItem(at: URL(fileURLWithPath: url.path + ende)) } }
+        let alt = #"[{"id":"6F9619FF-8B86-D011-B42D-00CF4FC964FF","date":788000000,"status":"added","note":"","source":"user"},"#
+            + #"{"id":"7F9619FF-8B86-D011-B42D-00CF4FC964FF","date":788086400,"status":"pickupReady","note":"Zettel","source":"carrier"}]"#
+        do {
+            let container = try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(url: url))
+            let s = Shipment(number: "01234567890123", carrierID: "gibtesnicht", title: "Jacke")
+            s.eventsData = Data(alt.utf8)
+            s.statusRaw = "pickupReady"
+            s.pickupCode = "482 913"
+            s.note = "Hof"
+            container.mainContext.insert(s)
+            container.mainContext.insert(ReturnCase(title: "Kleid", shop: "Modehaus", amount: 49.95, returnBy: day(3)))
+            try container.mainContext.save()
+        }
+        let container = try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(url: url))
+        let s = try XCTUnwrap(container.mainContext.fetch(FetchDescriptor<Shipment>()).first)
+        XCTAssertEqual(s.events.map(\.status), [.added, .pickupReady])
+        XCTAssertEqual(s.events.last?.source, .carrier)
+        XCTAssertTrue(s.needsPickup)
+        XCTAssertEqual(s.codeText, "482 913")
+        XCTAssertEqual(s.note, "Hof")
+        XCTAssertEqual(s.carrier, Carriers.other)
+        XCTAssertEqual(try container.mainContext.fetch(FetchDescriptor<ReturnCase>()).first?.amount, 49.95)
+    }
+
+    // MARK: Paketbild und Preis
+
+    /// Dieselbe Sendung hat immer dieselbe Form; alle sechs kommen vor.
+    func testParcelShapeIsStable() {
+        func id(_ letztes: UInt8) -> UUID { UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, letztes)) }
+        XCTAssertEqual((0..<6).map { PaketForm(id($0)) },
+                       [PaketForm(.breit), PaketForm(.gleich), PaketForm(.hoch),
+                        PaketForm(.breit, gespiegelt: true), PaketForm(.gleich, gespiegelt: true), PaketForm(.hoch, gespiegelt: true)])
+        XCTAssertEqual(PaketForm(id(255)), PaketForm(.breit, gespiegelt: true))
+    }
+
+    /// Der Monatswert kommt aus dem Jahrespreis des Shops, in seiner Währung.
+    func testMonthlyValueIsCalculatedFromTheShopPrice() {
+        let euro = Decimal.FormatStyle.Currency(code: "EUR", locale: Locale(identifier: "de_DE"))
+        let dollar = Decimal.FormatStyle.Currency(code: "USD", locale: Locale(identifier: "en_US"))
+        XCTAssertEqual(Tarif.proMonat(Decimal(string: "9.99") ?? 0, euro).filter { $0.isNumber || $0 == "," }, "0,83")
+        XCTAssertEqual(Tarif.proMonat(12, dollar), "$1.00")
     }
 }

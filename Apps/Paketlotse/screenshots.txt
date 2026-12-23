@@ -1,31 +1,56 @@
-# Pakuno: Name und Startargumente (scripts/screenshots.sh). Sprache über -app.language.
+# Pakuno: Name und Startargumente (scripts/screenshots.sh). Sprache über -app.language, Beispieldaten über -demo (Sources/DemoData.swift).
+# Bildschirme aus dem Entwurf B3
 1-willkommen -shotStage 0
-2-sendungen -shotStage 2 -seedDemo YES -startTab shipments
-2b-leer -shotStage 2 -startTab shipments
-2c-sendung -shotStage 2 -seedDemo YES -startTab shipments -shotDetail today
-2d-abholung-bearbeiten -shotStage 2 -seedDemo YES -startTab shipments -shotDetail pickup
+2-start -shotStage 2 -seedDemo YES -startTab shipments
+2b-start-abholung -shotStage 2 -seedDemo YES -demo abholung
+2c-start-ohne-termine -shotStage 2 -seedDemo YES -demo ohne
+2d-start-probleme -shotStage 2 -seedDemo YES -demo problem
+2e-start-drei -shotStage 2 -seedDemo YES -demo drei
+2f-start-lang -shotStage 2 -seedDemo YES -demo lang
+2g-start-heute-offen -shotStage 2 -seedDemo YES -demo drei -shotToday YES
+2h-leer -shotStage 2
 3-abholen -shotStage 2 -seedDemo YES -startTab pickup
-4-retouren -shotStage 2 -seedDemo YES -startTab returns
-4b-neue-retoure -shotStage 2 -startTab returns -shotReturn YES
-5-hinzufuegen -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES -shotScan YES
-5b-nummer-erkannt -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES -shotNumber 1Z999AA10123456784
-5c-nummer-mehrdeutig -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES -shotNumber 01234567890123
-5d-plus -shotStage 2 -seedDemo YES -startTab shipments -shotPlus YES
-6-ich -shotStage 2 -seedDemo YES -startTab me
-6b-alles-geloescht -shotStage 2 -seedDemo YES -startTab shipments -shotWipe YES
+3b-abholen-drei -shotStage 2 -seedDemo YES -demo drei -startTab pickup
+3c-abholen-ohne-angaben -shotStage 2 -seedDemo YES -demo frist -startTab pickup
+3d-abholen-letzter-tag -shotStage 2 -seedDemo YES -demo letzter -startTab pickup -shotUndo YES
+3e-abholen-leer -shotStage 2 -startTab pickup
+3f-angaben-aendern -shotStage 2 -seedDemo YES -startTab pickup -shotEdit YES
+3g-frist-waehlen -shotStage 2 -seedDemo YES -demo frist -startTab pickup -shotEdit YES -shotDay YES
+4-sendung -shotStage 2 -seedDemo YES -shotDetail today
+4b-sendung-abholbereit -shotStage 2 -seedDemo YES -demo abholung -shotDetail pickup
+4c-sendung-nochmal -shotStage 2 -seedDemo YES -demo problem -shotDetail repeat
+5-retouren -shotStage 2 -seedDemo YES -startTab returns -shotDone YES
+5b-neue-retoure -shotStage 2 -startTab returns -shotReturn YES
+5c-retouren-leer -shotStage 2 -startTab returns
+6-kamera -shotStage 2 -shotAdd YES -shotScan YES
+6b-erkannt -shotStage 2 -shotAdd YES -shotNumber 1Z999AA10123456784
+6c-mehrdeutig -shotStage 2 -shotAdd YES -shotNumber 01234567890123
+6d-kamera-verweigert -shotStage 2 -shotAdd YES -shotCamera denied
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-9-sendungen-en -shotStage 2 -seedDemo YES -startTab shipments -app.language en
-9-retouren-pl -shotStage 2 -seedDemo YES -startTab returns -app.language pl
-9-abholen-pl -shotStage 2 -seedDemo YES -startTab pickup -app.language pl
-10-sendungen-groesste-schrift -shotStage 2 -seedDemo YES -startTab shipments -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-abholen-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-retouren-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-sendung-groesste-schrift -shotStage 2 -seedDemo YES -startTab shipments -shotDetail today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-abholung-groesste-schrift -shotStage 2 -seedDemo YES -startTab shipments -shotDetail pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-neue-retoure-groesste-schrift -shotStage 2 -startTab returns -shotReturn YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-leer-groesste-schrift -shotStage 2 -startTab shipments -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+8-archiv -shotStage 2 -seedDemo YES -startTab archive
+9-ich -shotStage 2 -seedDemo YES -startTab me
+9b-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotScroll YES
+9c-was-gespeichert-wird -shotStage 2 -seedDemo YES -startTab sheet
+9d-alles-geloescht -shotStage 2 -seedDemo YES -shotWipe YES
+# Andere Sprachen
+10-start-pl -shotStage 2 -seedDemo YES -demo drei -app.language pl
+10-abholen-fr -shotStage 2 -seedDemo YES -startTab pickup -app.language fr
+10-retouren-es -shotStage 2 -seedDemo YES -startTab returns -app.language es
+# Größte Schrift
+11-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-abholen-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-sendung-groesste-schrift -shotStage 2 -seedDemo YES -shotDetail today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-retouren-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-erkannt-groesste-schrift -shotStage 2 -shotAdd YES -shotNumber 1Z999AA10123456784 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-neue-retoure-groesste-schrift -shotStage 2 -startTab returns -shotReturn YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-willkommen-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-8-sendungen-dunkel -shotStage 2 -seedDemo YES -startTab shipments
-8-abholen-dunkel -shotStage 2 -seedDemo YES -startTab pickup
+12-start-dunkel -shotStage 2 -seedDemo YES
+12-abholen-dunkel -shotStage 2 -seedDemo YES -startTab pickup
+12-sendung-dunkel -shotStage 2 -seedDemo YES -shotDetail today
+12-retouren-dunkel -shotStage 2 -seedDemo YES -startTab returns
+12-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
+12-leer-dunkel -shotStage 2
 light

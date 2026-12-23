@@ -12,9 +12,9 @@ aussteht. Neue Sendung in höchstens drei Tipps (Etikett scannen oder Nummer ein
 | Abos | `paketlotse.plus.yearly` (9,99 €, 7 Tage gratis), `paketlotse.plus.monthly` (1,99 €); kein Wochenabo |
 | Gratis | bis 5 offene Sendungen und 2 offene Rücksendungen, alle Grundfunktionen |
 | Aufbau (SOLL.md 10) | floating · segments · tiles · links · straightToScan · timeline · calm · none · cards · outlined · block, gradient · grouped · default, heavy |
-| Farben | Design „Leicht“: Weiß/kühles Hellgrau, Akzent Pakuno-Pink `#C41E6E` (dunkel `#FF5FA2`), Systemschrift (`marke/README.md`) |
+| Farben | Oberfläche „Pakete“: Weiß `#FFFFFF`, Schrift und Knöpfe `#10151F`, gezeichnete Pakete in Blau mit Klebeband in Koralle; dunkel eigene Werte. Alle Farben in `Sources/Recipe.swift` (`Palette`) |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl in „Ich → Sprache“ |
-| Symbol | „P-Marke“: weißes P mit Statuspunkt auf Pakuno-Pink (`marke/symbol.svg`) |
+| Symbol | Ecke eines Pakets mit abgerissenem Klebeband, hell, dunkel und einfarbig (`marke/symbol-*.svg`); das frühere Symbol liegt in `store/altes-symbol/` |
 
 ## Eigener Nutzen (Apple 4.3)
 - **Rücksende-Wächter:** Frist, abgeschickt am, Erstattung erwartet bis (sonst 14 Tage nach Absenden), Betrag; Summe „Noch offen“; Erinnerungen.

@@ -11,3 +11,5 @@
   Briefmarke (Zinnober, Young Serif, Zackenrand) ist damit abgelöst, Entwürfe bleiben in `entwuerfe/stil2/`.
 - **App-Symbol (16.12.2026, Konto 1):** Astras Empfehlung A „P-Marke“ übernommen, angepasst an DESIGN_STANDARD.md: ohne Briefmarken-Zähnung, weißes P mit Statuspunkt auf Pakuno-Pink #C41E6E (`symbol.svg`, gerendert nach `Resources/Assets.xcassets/AppIcon.appiconset/icon.png`). Bei 120/60/40 px gut lesbar (Probe-Bild). Eigene Gegenvorschläge nicht nötig: A ist gemeinsamer Platz 1 (Astra) und passt ohne Zähnung zum Standard.
 - Anzeigename der App ist „Pakuno“ (Ordner/Ziel heißen technisch weiter Paketlotse).
+- **Oberfläche „Pakete“ (23.12.2026):** Weiß, Schrift fast schwarz, Pakete als Zeichnung in Blau, Klebeband in Koralle als Markenzeichen (Frist, Gratis-Plätze). Kein Pink mehr.
+  App-Symbol: die Kachel ist die Ecke eines Pakets, das Klebeband läuft über die Kante und ist unten abgerissen (`symbol-hell.svg`, `symbol-dunkel.svg`, `symbol-einfarbig.svg`). Das frühere „P“ liegt in `store/altes-symbol/`.
