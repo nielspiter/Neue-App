@@ -128,8 +128,8 @@ enum StatementReader {
             return nil
         }
         guard titles.count >= 3 else { return nil }
-        let day = find(["buchungstag", "buchungsdatum", "booking date", "completed date", "buchung", "datum", "date", "fecha", "data", "transaction date"])
-        guard let day else { return nil }
+        let dayColumn = find(["buchungstag", "buchungsdatum", "booking date", "completed date", "buchung", "datum", "date", "fecha", "data", "transaction date"])
+        guard let day = dayColumn else { return nil }
         let amount = find(["betrag", "umsatz in", "umsatz", "amount", "montant", "importe", "importo", "valor", "bedrag", "kwota"])
         let debit = find(["soll", "belastung", "debit", "lastschrift"])
         let credit = find(["haben", "gutschrift", "credit"])
@@ -161,15 +161,15 @@ enum StatementReader {
             // Vorgemerktes kommt später noch einmal als gebucht: erst dann übernehmen.
             let status = plain(field(line, c.status))
             if status.contains("vorgemerkt") || status.contains("pending") || status.contains("reverted") { continue }
-            var value: Decimal?
+            var found: Decimal?
             if let i = c.amount {
-                value = signed(field(line, i))
+                found = signed(field(line, i))
             } else if let debit = signed(field(line, c.debit)), debit != 0 {
-                value = -abs(debit)
+                found = -abs(debit)
             } else if let credit = signed(field(line, c.credit)) {
-                value = abs(credit)
+                found = abs(credit)
             }
-            guard let value, value != 0 else { continue }
+            guard let value = found, value != 0 else { continue }
             var name = field(line, c.payee)
             // Getrennte Spalten für beide Seiten: Beim Geldeingang zählt, wer gezahlt hat.
             if value > 0, c.payer != nil {

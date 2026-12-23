@@ -197,11 +197,11 @@ struct FixedBook {
         for item in open {
             guard let from = calendar.date(byAdding: .day, value: -15, to: item.day),
                   let to = calendar.date(byAdding: .day, value: 16, to: item.day) else { continue }
-            let near = item.cost.dues(from: from, to: to, calendar: calendar)
+            let nearest = item.cost.dues(from: from, to: to, calendar: calendar)
                 .map { calendar.startOfDay(for: $0) }
                 .filter { byDue[Key(cost: item.cost.id, day: $0)] == nil }
                 .min { abs($0.timeIntervalSince(item.day)) < abs($1.timeIntervalSince(item.day)) }
-            guard let near else { continue }
+            guard let near = nearest else { continue }
             byDue[Key(cost: item.cost.id, day: near)] = item.entry
             matched.insert(item.entry.id)
         }
