@@ -475,8 +475,8 @@ final class NeuKoppelnTests: XCTestCase {
         let asks = TVMessage(text: #"{"type":"response","id":"register_0","payload":{"pairingType":"PROMPT"}}"#)
         XCTAssertTrue(LGClient.asks(asks))
         XCTAssertFalse(LGClient.asks(TVMessage(text: #"{"type":"registered","id":"register_0","payload":{"client-key":"k"}}"#)))
-        XCTAssertTrue(TVError.needsPairing.asksPairing)
-        XCTAssertFalse(TVError.notReachable.asksPairing)
+        for b in TVBrand.allCases { XCTAssertTrue(b.asksPairing(after: .needsPairing), b.rawValue) }
+        for b in TVBrand.allCases { XCTAssertFalse(b.asksPairing(after: .notReachable), b.rawValue) }
     }
 }
 
