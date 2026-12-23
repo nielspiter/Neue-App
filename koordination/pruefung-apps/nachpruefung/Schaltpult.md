@@ -132,3 +132,76 @@ Maße in pt bei 402 pt Bildschirmbreite, aus den Bildern abgelesen; Farben „is
 **Schaltpult-D6: Tafel wirklich für Oma** (Schaltpult-5, 24, 26, 31, 6) Stört: „Sender wählen“ (rund 15 pt) ist eine Einrichtungsaufgabe mitten zwischen Alltagstasten, auch bei „Gesperrt“; bei größter Schrift verdrängt sie Sender vor/zurück aus dem Bild (26). „Ein/Aus“ ist die größte Taste, obwohl Lautstärke und Sender häufiger sind.
 - Lösung: Im gesperrten Zustand „Sender wählen“ ausblenden, ARD und ZDF je halbe Breite, 28 pt. Reihenfolge: Lautstärke, Sender vor/zurück, ARD/ZDF, zuletzt Ein/Aus. Tasten 104 pt hoch bis zur Menüleiste, Text 24 pt. Bei größter Schrift Fernseher auf 72 pt Höhe. Apps (6) als Zeilen 64 pt mit Trennlinie statt sechs weiterer Kacheln.
 - Abnahme: 26 zeigt Lautstärke und Sender vor/zurück ohne Rollen; auf 5 steht kein Text unter 20 pt in den Tasten.
+
+# Lauf 4 (neue Oberfläche), nachgeprüft 23.12.2026: Funktion nicht bestanden, Noten 9/9/9/8/8
+
+# Schaltpult (Zapuno) – Funktionsprüfung Runde 4, neue Oberfläche, 23.12.
+**Urteil: nicht bestanden.** Fast alles ist da und reicht bis zum gesendeten Befehl. Vier mittlere Punkte (M1–M4) vor dem Einreichen beheben; M1 und M2 sind durch den Neubau entstanden. S1 und S3 behoben, S2 nur auf dem Pult.
+
+**Stand:** 9252449da; Mac-Lauf 51310373989 selbst nachgesehen: grün, App-Ordner gleich wie im Prüfstand e453955ba. Geprüft an Quelltext, Tests und einer Auswahl der Fotos. Pfade ab `Apps/Schaltpult/Sources/`.
+
+## Mittel
+- **M1 „Aus“ bleibt bei LG und Philips gesperrt (neu).** `TV/Store.swift:213-216`: Nach einem „Aus“ sendet die Taste nichts mehr und zeigt nur „Einschalten geht nur am Fernseher“, auch beim 2., 3., 10. Druck. Aufgehoben wird das nur durch eine andere Taste, App-Start, Gerätewechsel oder Koppeln. Alltag: abends aus, morgens mit der Original-Fernbedienung ein, App noch offen: „Aus“ ist tot. Ebenso, wenn LG auf „Aus“ gar nicht antwortete (`Clients.swift:475` wertet das als Erfolg). Alte Fassung sendete immer; steht so in B3 Abschnitt 7. · Lösung: Sperre nur 10 s gelten lassen und beim Zeigen des Blatts sofort aufheben (`sentOff = false`), der nächste Druck sendet; bei Rückkehr in die App (`probe`) ebenfalls aufheben. Test: Aus, Blatt, Aus → zweimal gesendet.
+- **M2 Wege bei der Suche verloren (neu).** Ohne gespeicherten Fernseher fehlen Typenschild, Adresse und Beispiel (a) während der Suche und (b) bei „Gefunden“ (`Views/SearchView.swift:66-77`, Foto 25); vorher standen sie immer da. (b) Wird nur der falsche Fernseher gefunden (Nachbarraum, nicht koppelbar), bleibt allein „Nochmal suchen“. (a) Gerechnet rund 29 s: 8 Pakete × 6 Marken × 0,6 s (`Discovery.swift:90,111,128`), ohne Fortschritt; auch ein Treffer erscheint erst am Ende. „Jetzt ist er an“ beginnt von vorn. · Lösung: `OtherWays()` auch bei `.found` und spätestens nach 8 s während der Suche; die sechs Anschlüsse je Adresse gleichzeitig prüfen; Treffer sofort zeigen.
+- **M3 Pult bei 320 pt Breite.** Betrifft iPhone SE/mini und einige weitere mit „Anzeigezoom: Größerer Text“, also gerade Ältere. `PultLayout.swift:78-87`: Zwischen den Säulen bleiben 72 pt; „Stumm“ (108) liegt je 18 pt unter Sender und Ton, der Fernseher ist 52 pt breit, „Keine Verbindung“ kaum lesbar, Ecktasten liegen auf dem Ring. Vom Erbauer nur als „eng“ gemeldet, `MasseTests` prüft erst ab 375. · Lösung: Säulenbreite = min(108, 0,27 × Breite), Stumm = min(108, Lücke − 8), Ring kleiner; 320×568 und 320×693 in `MasseTests` aufnehmen.
+- **M4 Roku: Ziffern und Lieblingssender wohl ohne Wirkung (alt).** `Keymaps.swift:57` sendet `Lit_1` usw.; das sind Buchstaben für Textfelder, kein belegter Senderwechsel. Zapuno zeigt trotzdem „ARD“ und sagt „gesendet“. · Lösung: Lieblingssender über `launch/tvinput.dtv?ch=<Nummer>` (am Gerät prüfen, Schreibweise je nach Gerät verschieden); bis dahin bei Roku „Ziffern“ und Lieblingssender ausblenden oder als „nur für Texteingabe“ kennzeichnen.
+
+## Niedrig
+- **N1 S2 in „Verbindung prüfen“ offen.** `Store.swift:457-460` + `Discovery.swift:228`: Jede unklare Antwort (Samsung wacht auf, Zeitablauf) heißt „Bitte neu koppeln“ mit Knopf „Neu koppeln“; vorher nur Hinweis. Bei Roku und Philips ist der Satz falsch, die koppeln nicht. · Lösung: nur `needsPairing` oder fehlender Schlüssel → Koppeln; sonst „Keine Antwort in der Zeit“ und „Nochmal prüfen“.
+- **N2 Einstell-Schritte in der Prüfung weg.** Samsung, Roku und Sony lesen sie nur noch nach einem Typenschild-Foto (Zustimmung zum KI-Dienst, 3 gratis); Sony hat wenigstens den Weg beim Schlüssel. „Dort die Steuerung per App erlauben“ sagt nicht, wo. · Lösung: in `CheckView` bei „Zugriff erlaubt“ = Fehler die Zeile „Am Fernseher einstellen“ (`Guide.steps`) aufklappbar.
+- **N3 Google TV verschwindet mitten im Gebrauch.** `AndroidTV.swift:445-447` meldet Zeitablauf statt „nicht erreichbar“: Pult bleibt farbig, Mitte bleibt „OK“, „Prüfen“ fehlt (vorher in der Fehlerzeile). · Lösung: Zeitablauf beim Verbindungsaufbau als `.notReachable` werfen.
+- **N4 Alte Taste nach Rückkehr möglich.** Wartende Tasten (höchstens drei) und die Wiederholung in `write`/`deliver` werden beim Wechsel in den Hintergrund nicht verworfen und könnten beim Zurückkommen noch ankommen; `RepeatArea` (`Keys.swift:12-24`) verlässt sich allein auf das Loslass-Signal von iOS. · Lösung: in `RootView` bei `phase != .active` `round += 1` und Wiederholungen stoppen.
+- **N5 Datenschutz-Sätze widersprechen sich (alt).** „danach nicht gespeichert“ (`ds.sent.1`, `label.privacy`, Kamera-Abfrage) gegen `ai.2` „der Dienst kann es kurz vorhalten“. · Lösung: in allen „Wir speichern es nicht; der KI-Dienst kann es kurz vorhalten“, 8 Sprachen. Dazu `ai.3`: „im Profil“ → „unter Ich“ (de, en).
+- **N6 Schnelles Schieben am Ton verschluckt Schritte.** `Pillars.swift:96` + `Store.swift:211`: Ab drei offenen Befehlen fallen weitere weg, „16 pt = ein Schritt“ gilt dann nicht. · Lösung: beim Schieben fehlende Schritte merken und nachsenden, beim Loslassen verwerfen.
+- **N7 VoiceOver beim Öffnen einer Seite.** Seiten liegen nur übereinander, die Ansage „Bildschirm gewechselt“ fehlt (`RootView.swift:14-24`); der Fokus kann hängen bleiben. Gescheiterter Text wird nicht angesagt (`KeyboardView.swift:86`). · Lösung: `AccessibilityNotification.ScreenChanged().post()` bei Wechsel von `nav.path`/`step`; Fehler ansagen.
+- **N8 Prüfen ohne Fernseher** (Ich → Verbindung prüfen) sagt „ins selbe WLAN wie der Fernseher wechseln“ (`Store.swift:435-437`). · Lösung: Satz `err.none`.
+
+## Funktionen alt → neu
+- **Da, bis zum Befehl verfolgt:** Ein/Aus (Einschränkung M1), Pfeile, OK, Zurück, Start, Quelle, Ton, Stumm, Sender, Ziffern, Info, Menü, Farbtasten, Text, Wischfläche, Abspielen/Pause, Tafel, Lieblingssender, Apps und Reihenfolge, Suche, Adresse, Koppeln, Umbenennen, Entfernen, neue Adresse, Typenschild, Bezahlseite, Ich, Löschen. **Halb:** Prüfen (N1, N2), Suche (M2), Roku-Ziffern (M4). **Weg:** Fortschritt der Suche, Einstell-Schritte in der Prüfung.
+- Leeres Lieblingsfeld nur entsperrt: vertretbar, der Hinweis „2 s halten, dann Sender wählen“ steht da, solange alle leer sind.
+- **Befehle:** Samsung, Sony, Philips, Google TV, Roku-Grundtasten und LG-Zeigertasten passen zu bekannten Listen; Abspielen/Pause jetzt richtig (Umschalten bei Roku, Philips, Google TV; sonst zwei Tasten). „Aus“, „HDMI 1“, „Ton an“ ehrlich beschriftet. LG „Quelle“ (`launchInputPicker`) fand ich öffentlich nicht belegt.
+- **Koppeln:** S1 (`Store.swift:209`) und S3 (`:417-428`) behoben. Abbruch, Zeitablauf (45 s), falscher Code, Abbruch der App, neue Adresse, zwei gleiche Marken: im Quelltext schlüssig.
+- **Festhalten:** Loslassen und Seitenwechsel stoppen; danach kommen höchstens zwei wartende Schritte. Hintergrund siehe N4. Reihenfolge bleibt, Echo 2 s, alte Daten und Kauf-Kennungen bleiben.
+- **Bezahlseite:** vollständig (Betrag, Zeitraum, Verlängerung, Kündigen, Wiederherstellen, Links); keinen Gratis-Test. Kündigen auch neben dem Einmalkauf. 8 Sprachen vollständig (Prüfskript ohne Fehler).
+- **„Bewegung reduzieren“, Unterscheiden ohne Farbe, Tippflächen ab 375 pt:** im Quelltext in Ordnung.
+
+## Tests
+Echte Regeln, auch gegen nachgebauten Fernseher. Umgedreht: „zuletzt geöffnete zuerst“ (neue Vorgabe, berechtigt); entfernt: `answers` (Merkmal gelöscht, berechtigt). `testNachAusWirdNichtNochmalGesendet` schreibt den Fehler M1 fest und muss mit geändert werden. Lücken: 320 pt, Suchzustände der Seite, Hintergrund, Roku-Sender, Zeitablauf Google TV.
+
+**Nur am Gerät:** alle Marken koppeln und steuern, LG „Quelle“, Roku-Sender, Samsung beim Aufwachen, Festhalten beim Wechsel in den Hintergrund, VoiceOver, Tastgefühl, echter Kauf.
+**Inhaber:** je Marke ein echter Fernseher (mindestens Samsung, LG, Google TV; Roku wegen M4); Ja zum Abweichen von B3 bei M1 und M2; Ja zum Einreichen.
+
+# Schaltpult (Zapuno) – Design-Blindprüfung, 80 Bilder
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+**Urteil:** Sehr starke, eigene App: drei Tastenfarben, ein kleiner Fernseher, kein Standard-Baukasten. Zur glatten 9 fehlen der Ausschalter, die Tafel (gerade für Ältere) und die Dunkelansicht.
+
+**Muss bleiben:** Aufteilung Sender links / Ton rechts / Steuerkreuz unten (01) · der Strich-Fernseher als Antwortfeld in allen Zuständen (01, 05, 09, 10, 12) · grau, wenn nichts geht, und genau ein blauer Knopf „Prüfen“/„Koppeln“ im Kreuz (06, 23) · Ziffernblock an derselben Stelle (33) · ruhige, ehrliche Bezahlseite (07) · Beschriftung an fast jeder Taste.
+
+## Aufgaben nach Wirkung
+### Schaltpult-D1 – Tafel auf kleinem iPhone mit großer Schrift (69b)
+- Stört: Sendertasten hart abgeschnitten, „Aus“ gar nicht zu sehen, kein Hinweis auf mehr. Trifft genau die Älteren, für die die Tafel da ist.
+- Lösung: Bei Höhe ≤ 667 pt den Kopf aus 65 auch bei großer Schrift nehmen (Titel, Fernseher 88×56 pt, Schloss in einer Zeile; „Wohnzimmer“ entfällt; passt es nicht, vom Schloss nur das Symbol). Ton- und Senderblock je 118 pt, Kreise 96 pt, „Aus“ 64 pt, „Zum Pult“ 48 pt; Abstände 8–16 pt. Nichts rollt.
+- Abnahme: 69b zeigt drei ganze Kreise, darunter „Aus“ vollständig und „Zum Pult“.
+### Schaltpult-D2 – Ausschalter liest sich wie ein Zustand (01, 06, 22, 23, 24, 62, 80)
+- Stört: „Wohnzimmer … Aus“ ohne Tastenform wirkt wie „Fernseher ist aus“. Auf der Tafel ist dieselbe Taste umrandet mit rotem Zeichen (02). In 22 ist der Fernseher aus, das Pult dahinter aber bunt, mit Ton 18 und „Aus“. In 06, 23 und 24 bleibt „Aus“ kräftig, obwohl nichts erreichbar ist. 62 und 80 brechen klein in zwei Zeilen um.
+- Lösung: Kapsel wie „Stumm“: Höhe 44 pt, Rand 1 pt #8A8FA8, Zeichen 20 pt #C0321F (dunkel #FF8F7A), Text 17 pt. Immer ein kurzes Wort: FR „Arrêt“ (wie 74), ES „Apagar“. Ohne Verbindung Zeichen und Text #5F6580. Nach dem Ausschalten: Tasten grau wie 06, Zahl 18 weg, Fernseher grau umrandet mit „Aus“, Kapsel heißt „Ein“.
+- Abnahme: 01 zeigt oben rechts eine erkennbare Taste mit rotem Zeichen; 22 zeigt hinter dem Blatt ein graues Pult; 62 und 80 einzeilig.
+### Schaltpult-D3 – Dunkelansicht: schlammige Flächen, daraus das Leuchtpult machen (90, 91, 92)
+- Stört: Braunrot #5A251F und Oliv #4B3C05 sind schwere Erdtöne, die Hauptansicht im dunklen Zimmer verliert die Frische von 01.
+- Lösung: Wie nachleuchtende Tasten: Senderflächen, Tonflächen, Kreuz und Ziffernblock alle #181B28; Farbe nur als 2-pt-Kontur und Zeichen: Sender #FFA08C, Ton #FFD43B, Kreuz/Ziffern #7F9BFF. OK bleibt voll #7F9BFF. Kein Schein, kein Verlauf. Ohne Verbindung (93) entfallen die farbigen Konturen.
+- Abnahme: 90–92 ohne Braun oder Oliv; Sender und Ton sind an leuchtender Kontur sofort zu unterscheiden.
+### Schaltpult-D4 – Markenzeichen: Der Fernseher antwortet in der Farbe der Taste (01, 35, 02)
+- Stört: Der Fernseher ist die beste Idee der App, zeigt aber jede Antwort gleich: dunkle Schrift, dünner blauer Rand (01, 35). Aus dem Augenwinkel sieht man nicht, was ankam.
+- Lösung: Nach bestätigtem Druck füllt sich der Bildschirm 1,2 s flächig: Sender #FFB3A6 mit „ARD“, Ton #FFD95A von unten bis zur Lautstärke (18 = 18 %) mit „18“, Kreuz #2B55EE mit weißem Pfeil. Dann 0,3 s zurück zur Ruhe (20). Ohne Antwort keine Farbe. Auf Pult und Tafel gleich; bei „Bewegung reduzieren“ harter Wechsel. Text hell #0F1430, dunkel dieselben Füllungen.
+- Abnahme: 01 mit lachsfarbenem Bildschirm, 35 mit blauem; neues Bild „lauter“ mit gelbem Pegel.
+### Schaltpult-D5 – Tafel: Abstand, Leerstelle, Name (02, 24, 36, 66, 75)
+- Stört: „Aus“ klebt etwa 12 pt unter den Sendern (02), im Dunkeln leicht verdrückt, darunter ist Platz frei. 36 hat ein Loch, und „2 s halten“ sagt nicht, was. In 66 stößt „Prüfen“ fast an die Tasten. „Grand“ (75) ist als Titel unverständlich.
+- Lösung: 28 pt zwischen Kreisen und „Aus“ (kleines iPhone 16). In 36 drei Kreise wie in 37, Rand gestrichelt #8A8FA8, „+“ grau; Hinweis „Schloss oben 2 s halten, dann Sender wählen“. In 66 je 10 pt über und unter „Prüfen“. Titel „Große Tasten“ / „Grandes touches“ / „Duże klawisze“; unten im Pult „Groß“ / „Grand“ / „Duże“.
+- Abnahme: 02 mit deutlicher Lücke über „Aus“, 36 ohne Loch, 75 mit Titel „Grandes touches“.
+### Schaltpult-D6 – Feinschliff Kanten und Lesbarkeit (07, 13, 14, 28, 57, 69, 77)
+- Stört: Flächen und Hauptknopf haben zwei Breiten (07, 14: Rand 16 gegen 24 pt). Vorgabetext nur rund 2:1 Kontrast (13, 28). „Wischen / Tippen ist OK“ bleibt bei großer Schrift klein (57). 69 schneidet den Gratis-Satz ab. 77 hat zwischen den Preisen eine etwa dreimal so große Lücke wie 07.
+- Lösung: Hauptknopf auf 16 pt Rand, wo eine Fläche darüber steht. Vorgabetext #686E88. In 57 „Wischen“ 26 pt, „Tippen = OK“ 20 pt. In 69 den Gratis-Satz ganz über die Preise setzen. Preisabstand überall 14 pt.
+- Abnahme: 07 und 14 mit einer Kante; „Suchwort“ klar lesbar; 69 ohne halben Satz; 77 wie 07.
