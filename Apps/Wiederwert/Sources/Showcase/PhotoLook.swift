@@ -154,9 +154,13 @@ final class PhotoLook: @unchecked Sendable {
             return true
         }
         guard drawn else { return [] }
-        return (0..<side * side).map { index in
-            SIMD3(Double(bytes[index * 4]) / 255, Double(bytes[index * 4 + 1]) / 255, Double(bytes[index * 4 + 2]) / 255)
+        var result: [SIMD3<Double>] = []
+        result.reserveCapacity(side * side)
+        for start in stride(from: 0, to: bytes.count, by: 4) {
+            let red = Double(bytes[start]), green = Double(bytes[start + 1]), blue = Double(bytes[start + 2])
+            result.append(SIMD3<Double>(red, green, blue) / 255.0)
         }
+        return result
     }
 
     private static func brightened(_ image: UIImage, by stops: Double) -> UIImage {
