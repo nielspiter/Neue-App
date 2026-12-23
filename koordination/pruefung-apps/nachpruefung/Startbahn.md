@@ -154,3 +154,39 @@ Abnahme: Begrüßung höchstens zwei Textzeilen zwischen Karte und Preishinweis.
 Stört: „Gate“, „Sitz“, „Ankunft“, „Einmal um die Erde“ um 11 pt. „Günstiger pro Monat“ sagt nichts.
 Lösung: Kleinste Schrift im Inhalt 13 pt, #55617A. Bezahlseite: „1,67 € im Monat“ statt „Günstiger pro Monat“.
 Abnahme: nichts außer Menüleiste unter 13 pt; Zahl steht im Jahresfeld.
+
+# Lauf 5, Design blind benotet 23.12.2026: 9/8/9/8/7, noch nicht fertig (Funktion folgt)
+
+# Startbahn (Avinota) – Design-Blindprüfung
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 8 | 9 | 8 | 7 |
+
+**Muss bleiben:** große dünne Abflugzeit mit grünem Doppelpunkt; Startbahn mit Flugzeug und grüner Schwelle; Bordkarte mit Abriss; Umstiegsbalken „45 min Reserve“ (bestes Element der App); „250 € für EW 9581 fordern“ als konkreter Knopf; kühler Grund #F7FBFE ohne Symbolkästchen; dunkle Fassung (`10-fluege-dunkel`) ist gleichwertig.
+
+## Aufgaben nach Wirkung (Maße in pt)
+**Startbahn-D1 · Markenzeichen: die Bahn muss stimmen** (`2-fluege`, `2-fluege-3-stunden`, `2-fluege-letzte-stunde`, `8-fluege-groesste-schrift`)
+Stört: 20 h = 12 Striche, 3 h = 3, 45 min = 9. Näher am Abflug heißt mal weniger, mal mehr Striche; das Flugzeug steht immer ganz links. Ohne Erklärung bleibt das Schmuck.
+Lösung: immer 12 Striche, 3 pt hoch, volle Breite. Drei feste Maßstäbe: über 3 h = 24 h (Strich 2 h), 1–3 h = 3 h (15 min), letzte Stunde = 60 min (5 min). Vergangene Striche #C9D0DB, kommende #13202F; das Flugzeug (22) sitzt an der Grenze und rollt mit der Zeit zur Schwelle. Über 24 h: ganz links, alles dunkel. Rechts unter der Schwelle „Abflug“ 13 #535C70. „Los“ und „Boarding“ liegen maßstäblich auf derselben Bahn.
+Abnahme: bei 20 h sind 2 Striche grau, bei 45 min 3, bei 3 h keiner; das Flugzeug steht auf dem 20-h- und dem 45-min-Bild sichtbar an anderer Stelle.
+**Startbahn-D2 · Start entlasten** (`2-fluege*`, `11-en-fluege`, `11-pl-fluege`)
+Stört: 08:15 „Ankunft“ steht zweimal im Abstand von rund 150, „10:05“ ebenfalls zweimal; „noch 20 h“ ist kleiner als der Titel, obwohl es die wichtigste Auskunft ist. Mit den Marken rutscht „Wien 18:40“ bis an die Menüleiste (`2-fluege-3-stunden`).
+Lösung: „noch 20 h“ 28 halbfett, 12 unter der Bahn. Bei Umstieg in der Bordkarte 08:15/Ankunft weglassen und Karte von 117 auf 92 kürzen. Unter „Danach“ den Anschlussflug mit 13-Zeile „Anschluss“ statt des Datums zeigen; das Datum des ersten Flugs neben den Titel („Do. 24. Dez.“, 15, #535C70).
+Abnahme: „Ankunft“ kommt einmal vor; die letzte Zeile endet mindestens 16 über der Menüleiste; das Flugdatum ist ohne Antippen lesbar.
+**Startbahn-D3 · Rechte: eine Handlung statt drei** (`4-rechte`, `9-rechte-groesste-schrift`)
+Stört: „fordern“ steht dreimal, der Knopf wiederholt die erste Zeile. Die Bahn erscheint nur in einer von drei Zeilen und ist mit 145 winzig, „3 h“ bleibt auch bei größter Schrift klein. Betrag (48) klebt unter dem Titel, untere 40 % leer.
+Lösung: Betrag 64 wie die Abflugzeit, 24 Abstand zum Titel. Den ersten Fall oben auf voller Breite zeigen: Name, dann Bahn über die ganze Breite mit Schwelle „3 h“ und Flugzeug bei „3 h 41 min“, direkt darunter der Knopf. Darunter „Weitere“ mit LX 1571 (rechts „250 €“ und Pfeil) und TP 1271. Das grüne „Fordern“ in den Zeilen entfällt; „3 h“ wächst mit bis 28.
+Abnahme: genau ein grünes „fordern“; die Bahn ist mindestens 340 breit; EW 9581 steht nur im Hauptfall.
+**Startbahn-D4 · Bezahlseite aufräumen** (`7-bezahlseite`, `bezahlseite-groesste-schrift`)
+Stört: „Beispielpreise, nur für Bildschirmfotos“ ist sichtbar und die nächste Zeile läuft halb durchsichtig in den Knopf. „Gratis: 3 kommende Flüge …“ wiederholt die Tabelle. Das Thema Fliegen fehlt; bei größter Schrift ist „Monatlich“ halb verdeckt.
+Lösung: Beispielhinweis aus Bildern entfernen, den Gratis-Satz streichen, Rechtstext komplett unter die Tabelle mit 24 Abstand zur Knopfleiste (Grund #F7FBFE deckend, Haarlinie #DCE3EC). Auswahl als Bordkarte: Preis rechts hinter dem Abriss. Bei größter Schrift „19,99 € pro Jahr“ in eine Zeile und den Monatspreis auf dieselbe Zeile ziehen.
+Abnahme: keine halbe Textzeile über dem Knopf; beide Preise sind auch bei größter Schrift ohne Schieben sichtbar.
+**Startbahn-D5 · Detail füllt sich nicht** (`2b-detail`, `9-detail-groesste-schrift`)
+Stört: Wiederholt die Bordkarte vom Start; „Angaben“ hat eine einzige Zeile, darunter rund 270 leer. Bei größter Schrift stehen drei graue Zeilen vor dem Titel, der Teilen-Knopf fehlt.
+Lösung: Titel zuerst, Datum darunter. „Angaben“ und Linie weg, „621 km · A320“ in die Karte. Darunter die Bahn aus D1 mit „Los 04:20“ und „Boarding 06:10“, dann „Ihre Rechte: ab 3 h Verspätung 250 €“ (17, Pfeil). Bei größter Schrift Teilen ans Seitenende.
+Abnahme: unter der Karte stehen zwei nützliche Zeilen; Titel steht über dem Datum; Teilen ist überall erreichbar.
+**Startbahn-D6 · Handwerk** (`3-neu`, `2-fluege`, `9-leer-groesste-schrift`, `11-pl-fluege`, `6-ich`)
+Lösung: Feld „Heute“ beginnt bündig bei der Textkante (steht jetzt 9 zu weit links); neben „Sa“ ein „Datum“ für spätere Flüge. „z. B. LH 400“ heller (#8A93A3), wirkt sonst ausgefüllt. Senkrechter Abriss auf Start als dieselbe 1-pt-Strichlinie wie waagerecht, jetzt schraffiert und verschmiert. Leere Ansicht behält bei größter Schrift eine 96 hohe Bordkarte. Polnisch „Jutro: Wiedeń“ lässt Abflug oder Ziel offen: „Jutro z Wiednia“. „Ich“: „Flüge gespeichert“ und „Davon kommend“ in eine Zeile „6 Flüge, 3 kommend“.
+Abnahme: linke Kanten liegen auf einer Linie; jeder Abriss sieht gleich aus.
+**Stand der Bilder:** kein klarer Fremdkörper. Auffällig, aber wohl nachgestellt: die Uhr zeigt überall 9:41, auch bei „noch 3 h“ und „noch 45 min“ vor 06:50.

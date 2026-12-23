@@ -126,3 +126,39 @@ Abnahme: Wert und Stückzahl stehen in der oberen Bildhälfte, mindestens drei K
 Stört: „Freistellungsauftr/ag“ bricht mitten im Wort, der Betrag darunter ist verdeckt; Fußtexte in 7-ich und Stückzeilen sind um 11 pt.
 Lösung: Trennstelle „Freistellungs-/auftrag“ hinterlegen, Betrag in eigene Zeile. Kleinste Inhaltsschrift 13 pt, #4E5B66; Steuerhinweis in 7-ich hinter „So gerechnet“ legen.
 Abnahme: korrekte Trennung mit Bindestrich, kein Fußtext länger als zwei Zeilen.
+
+# Lauf 5, Design blind benotet 23.12.2026: 9/8/7/8/7, noch nicht fertig (Funktion folgt)
+
+# Boerse (Belego) – Design-Blindprüfung
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 8 | 7 | 8 | 7 |
+
+**Muss bleiben:** der hellblaue Textmarker (#CFEAF3) als einziger Akzent; antippbarer Depotwert mit Beleg und Rechenweg (`3c-depotwert`, `3b-belegzeile` mit „5 × 126,10 € = 630,50 €“); „Wofür sind die 1,50 €?“ (`6-wissen`), der stärkste Satz der App; 100 Punkte für 100 € (`3d-auswertung`); dünne große Zahlen auf Weiß; kein Rot/Grün und kein Kursdrama.
+
+## Aufgaben nach Wirkung (Maße in pt)
+**Boerse-D1 · Markenzeichen: der Belegstapel** (`3-depot`, `3-depot-dunkel`, `9-en-depot`)
+Stört: große Zahl, farbig unterlegt, darunter geteilter Balken und Liste: das hat Handfest im selben Haus fast genauso. Dass die Zahl aus Belegen kommt, steht nur als 14er-Link da.
+Lösung: Link ersetzen durch einen Stapel. Vorn der neueste Beleg als Papier, volle Breite, 52 hoch, Ecken 3, Rand #D5DADC, weiß: links „Kauf 18.11.2026“ (15), rechts „632,00 €“ mit Marker. Dahinter je weiterem Beleg eine Papierkante, 3 versetzt, höchstens 8. Darunter „9 Belege“ (13, #46565B), dazu „und eigene Eingaben“. Antippen fächert den Stapel auf, jede Zeile öffnet `3b-belegzeile`. Neuer Beleg gleitet sichtbar obenauf. Der Rechenweg bleibt am Antippen der großen Zahl. Dunkel: Papier #171D21, Rand #3A454B.
+Abnahme: unter der Zahl liegt ein Papierstapel mit sichtbaren Kanten; die Startseite ist ohne Namen nicht mit Handfest verwechselbar.
+**Boerse-D2 · Depot kürzen** (`3-depot`)
+Stört: fünf Positionen, Balken, zwei Überschriften und zwei Steuerzeilen; „Gebühren“ wird von der Menüleiste angeschnitten. Farbstriche links wiederholen den Balken, Töne 4 und 5 (Blau, Graublau) sind als 3-pt-Strich kaum zu trennen.
+Lösung: „Wie sich der Wert verteilt“ streichen; Balken 14 hoch, „Auswertung“ rechts darunter. Statt der Striche liegt je Zeile ein eigener Balken unter dem Namen, 3 hoch, Länge = Anteil an der größten Position, einheitlich #005A6C. Abstand nach der Liste 24 statt rund 45.
+Abnahme: „Gebühren, 12 Monate“ steht vollständig mindestens 12 über der Leiste; die Reihenfolge der Größe ist ohne Lesen erkennbar.
+**Boerse-D3 · Einstieg: Beleg fließt ins Depot** (`1-begruessung`, `2-startplan`, `2c-leer`)
+Stört: dreimal fast derselbe Kasten hintereinander. In `2-startplan` schwebt die Allianz-Zeile frei, die Linie endet im Leeren über der Zahl, darüber 105 und darunter 140 tote Fläche. „Keine Anlage- oder Steuerberatung“ doppelt.
+Lösung: Startplan: Beleg 24 unter den Text, Markerstreifen läuft als durchgehendes Band (12 breit, #CFEAF3) aus „Kurswert“ nach unten und mündet in „2.960,50 €“ der Depotzeile, auf der er weitergeht; Zeile mit Haarlinien oben und unten, darunter „Ihr Depot 2.960,50 €“ in 44. `2c-leer`: leerer Beleg volle Breite statt eingerückt (jetzt 32 schmaler je Seite), Hinweis dort weglassen.
+Abnahme: das Band berührt beide Zahlen; keine leere Fläche über 60 zwischen den Elementen.
+**Boerse-D4 · Erfassen ohne Platzhalter-Optik** (`4-erfassen`, `9-pl-erfassen`)
+Stört: graue Balken in grauem Kasten sehen nach Ladezustand aus; „Abrechnung hierher“ klingt nach Ablegen, doch das Feld tut nichts. Fotografieren wird nicht angeboten, obwohl die App „Foto“ verspricht.
+Lösung: Kasten weg. Echter Beleg (Papier wie in `1-begruessung`, 200 hoch) mit wanderndem Marker, darüber „Abrechnung lesen lassen“ (22). Hauptknopf „Abrechnung fotografieren“, darunter gleichrangige Zeilen: Aus Fotos, PDF oder Bild aus Dateien, Von Hand. „Noch 3 gratis“ unter dem Knopf.
+Abnahme: keine grauen Balken; Kamera ist auf einem echten Gerät die erste Wahl (falls sie nur im Testgerät fehlt, Bild vom Gerät nachreichen).
+**Boerse-D5 · Größte Schrift** (`10-depot-`, `10-position-`, `10-ertraege-`, `10-ich-groesste-schrift`)
+Stört: „· Stand 18.12.2026“ beginnt mit verwaistem Punkt; Farbstrich reicht nur neben die erste Zeile des Namens; Marker stößt an den Rand; Pfeile bleiben winzig; die Zahl ist kaum größer als der Text; Menüleiste ohne Beschriftung. „Ich“: Kopfzeile klein, Rest riesig.
+Lösung: bei Umbruch Trennpunkt weg; Strich über volle Zeilenhöhe; Marker höchstens bis 12 vor den Rand; Pfeile 60 % der Schriftgröße; Nebenangaben auf 28 begrenzen; Kurzname „Vanguard FTSE All-World“, voller Name darunter in 24.
+Abnahme: keine Zeile beginnt mit „·“; auf `10-position` ist „So ist Ihr Bestand entstanden“ vollständig sichtbar.
+**Boerse-D6 · Handwerk** (`3-depot-dunkel`, `3d-auswertung`, `3e-position`, `6-wissen`, `8-bezahlseite`)
+Lösung: dunkle Menüleiste #0D1114 statt #000000 (harte Kante), dunkle Einblendung #171D21 statt fast gleicher Grundfarbe (`3b-belegzeile-dunkel`). „0,14 €“ dünn in 44 wie alle Hauptzahlen, jetzt fett. „+ 1.734,00 €“ in 17 #0F1A1D statt kleiner als die Zeilen daneben. „Ordergebühr“ aus „Weitere Begriffe“ streichen, steht direkt darüber. „Gewicht im Depot“ ohne grauen Kasten. Bezahlseite: Tabellenzeile „Positionen“ nicht halb durchsichtig hinter dem Knopf, 16 Abstand.
+Abnahme: keine Kante zwischen Seite und Leiste im Dunkeln; alle Hauptzahlen gleich dünn; keine halbe Zeile.
+**Bilder, die nicht zum selben Stand zu gehören scheinen:** `3-depot-oesterreich`: Abstand Titel zu „Depotwert“ rund 22 kleiner als bei `3-depot` und `3-depot-dunkel`, alles darunter höher. `9-en-depot`: Datum steht im Link statt in der Zeile „Portfolio value“, also anderer Aufbau. Beide neu aufnehmen oder Abweichung im Bau beheben. Kein Fehler, aber verwirrend: „9 Belege“ (Depot) und „16 Belege“ (`7-ich`).
