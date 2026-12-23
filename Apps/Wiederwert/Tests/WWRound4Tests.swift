@@ -1,5 +1,6 @@
 import XCTest
 import UIKit
+import PhotoCore
 @testable import Wiederwert
 
 /// Runde 4 (Nachprüfung 23.12.2026): zurück ins Fenster (F1), Preis beim Erstellen (F2), „Selbst ausfüllen“ (F3), Löschen (F8),

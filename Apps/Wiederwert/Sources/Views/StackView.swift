@@ -301,8 +301,14 @@ struct StackView: View {
             // Eben selbst ausgefüllt: gleich öffnen, dort geht es mit „Angebot erstellen“ weiter.
             .onChange(of: openRequest) { _, wanted in
                 guard let wanted else { return }
-                opened = items.first { $0.id == wanted }
                 openRequest = nil
+                Task { @MainActor in
+                    // Das neue Teil steht erst nach dem nächsten Lesen in der Liste.
+                    for _ in 0..<10 {
+                        if let item = items.first(where: { $0.id == wanted }) { return opened = item }
+                        try? await Task.sleep(for: .milliseconds(100))
+                    }
+                }
             }
             // WW-0082: Häkchen-Tafel.
             .sheet(isPresented: $showBoard) {
