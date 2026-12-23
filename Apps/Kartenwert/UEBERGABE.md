@@ -10,6 +10,10 @@
   (Commit 914451be: ein Vorbehalt je Bildschirm `KWCaveat`, Urteil nur einmal `VerdictLine`, Preis 44 pt unter dem Namen, runder schwarzer Kamera-Knopf
   56 pt in `KWShell`, Hauptknöpfe #111317, Akzent **#3B4CF5** sparsam, Wertband-Balken weg, Diagramm-Achse ab 0, Gewinne grün #12A150).
   Prüflauf 49793040008 **grün** (nach zwei Abbrüchen mangels Mac-Rechner). TestFlight gestartet.
+- **23.12. Wien:** Antworten des Inhabers (20.12., über Leitstand): Entwürfe v2 „Passt, weiter so“, Kartensprache „Nein, so lassen“, Astra-Guthaben
+  aufgeladen. Astra läuft wieder (Bericht `frage-design-kartenwert-3.md` auf cznay1, Stand 15.12., meist überholt). Neue Zeile `frage-design-kartenwert-4`
+  (echte Bildschirmfotos 16.12.) in `docs/qualitaet/gegenlesen/anfrage.txt` eingereiht, liegt hinter ca. 60 Zeilen anderer Apps. Nächste Runde: Bericht abholen,
+  Abgleich mit Claude-Blindtest 6, Verbesserungen bauen.
 - **16.12. ca. 23:30 Wien:** Store-Bildschirmfotos 1290×2796 in 8 Sprachen (`store/<sprache>/1–4.jpg`, Texte `store/TEXTE.md`) – **Entwurf**:
   aus den verkleinerten Fotos in `docs/screenshots/` hochgerechnet, weil der Download der Original-Artefakte (Host
   `productionresultssa14.blob.core.windows.net`) in dieser Umgebung gesperrt ist. Vor dem Einreichen aus Originalen neu bauen
