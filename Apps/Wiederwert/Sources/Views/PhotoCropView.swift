@@ -53,10 +53,16 @@ struct PhotoCropView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("crop.cancel")) { dismiss() }
+                    Group {
+                        Button(T("crop.cancel")) { dismiss() }
+                    }
+                    .barInk()
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("crop.done")) { finish() }
+                    Group {
+                        Button(T("crop.done")) { finish() }
+                    }
+                    .barInk()
                 }
             }
         }

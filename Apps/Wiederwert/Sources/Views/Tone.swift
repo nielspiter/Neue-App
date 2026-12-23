@@ -4,7 +4,14 @@ import UIKit
 extension Color {
     /// Dunkleres Orange nur für Text „noch offen“ (Design-Prüfung Punkt 7): Das System-Orange ist als kleine Schrift
     /// auf Weiß zu schwach. Hell etwa 5,5:1 auf Weiß, dunkel ein helles Orange auf dunklem Grund. Symbole dürfen hell bleiben.
-    static let openText = Color(uiColor: ToneUI.open)
+    /// Neue Oberfläche: eine offene Aufgabe steht immer in Orchidee (Design „Schaufenster“).
+    static var openText: Color { NewSurface.isOn ? SurfaceStyle.current.accentText.color : cautionText }
+
+    /// „Etwas zu teuer“ beim Prüfen eines Angebots: eine Wertung zwischen Grün und Rot, keine Aufgabe.
+    static let cautionText = Color(uiColor: ToneUI.open)
+
+    /// Häkchen „bestätigt“: neue Oberfläche Orchidee, sonst Grün.
+    static var doneMark: Color { NewSurface.isOn ? SurfaceStyle.current.accentText.color : goodText }
 
     /// Zweittext (Leitfaden Frage 27): Das System-Grau `.secondary` hat hell nur etwa 3,4:1 auf Weiß und 3,3:1 auf dem grauen
     /// Seitengrund. Hell ein dunkleres Grau (mindestens 4,5:1 auf Weiß und auf dem Seitengrund), dunkel das System-Grau,

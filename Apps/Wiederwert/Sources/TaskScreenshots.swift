@@ -204,9 +204,14 @@ enum TaskShots {
         let shaded = UIGraphicsImageRenderer(size: image.size).image { canvas in
             image.draw(at: .zero)
             UIColor.black.withAlphaComponent(0.72).setFill()
-            canvas.fill(CGRect(origin: .zero, size: image.size))
+            canvas.fill(CGRect(origin: .zero, size: image.size), blendMode: .normal)
         }
         return ImagePrep.thumbnailJPEG(shaded)
+    }
+
+    /// Spanne passend zum Beispielpreis.
+    private static func estimate(around value: Double) -> PriceEstimate {
+        PriceEstimate(low: (value * 0.75).rounded(), typical: value, high: (value * 1.3).rounded())
     }
 
     private static func fillStockIfRequested(context: ModelContext) {
@@ -254,6 +259,7 @@ enum TaskShots {
                 let sample = more[index % more.count]
                 analysis.item.title = sample.0
                 analysis.item.category = sample.0
+                analysis.price = estimate(around: sample.2)
                 let item = ClosetItem(analysis: analysis, photo: samplePhoto(sample.1), strategy: .fair)
                 item.createdAt = Calendar.current.date(byAdding: .day, value: -20 - index, to: .now) ?? .now
                 price(item, sample.2)
@@ -274,6 +280,7 @@ enum TaskShots {
                 analysis.item.category = chair ? "Stuhl" : "Uhr"
                 analysis.item.color = chair ? "Schwarz" : "Gold"
                 analysis.condition.flaws = []
+                analysis.price = estimate(around: chair ? 25 : 120)
                 pullover.analysisData = try? JSONEncoder().encode(analysis)
                 pullover.title = analysis.item.title
                 pullover.photo = samplePhoto(chair ? "show-stuhl" : "show-uhr")

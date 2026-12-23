@@ -446,7 +446,10 @@ struct CapReachedSheet: View {
             .scrollsOnSurface()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { dismiss() }
+                    Group {
+                        Button(T("common.close")) { dismiss() }
+                    }
+                    .barInk()
                 }
             }
         }

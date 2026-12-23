@@ -1582,6 +1582,7 @@
 "plan.waiting.today" = "Seit heute im Verkauf";
 "plan.waiting.day" = "Seit gestern im Verkauf";
 "show.back" = "Zurück";
+"show.line.size" = "Größe fehlt noch";
 "show.filter.check" = "Prüfen";
 "show.total.money" = "noch nicht verkauft";
 "show.total.items" = "Teile, noch nicht verkauft";

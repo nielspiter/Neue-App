@@ -266,7 +266,7 @@ struct BargainResultView: View {
                 ToolbarItem(placement: .principal) {
                     Text(T("bargain.result.title")).font(theme.font(.body, weight: .semibold))
                 }
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close"), action: onDone) }
+                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close"), action: onDone) }.barInk() }
                 ToolbarItem(placement: .keyboard) { Button(T("common.done")) { focused = false } }
             }
             .safeAreaInset(edge: .bottom) {
@@ -358,7 +358,7 @@ struct BargainScale: View {
                 ZStack(alignment: .leading) {
                     HStack(spacing: 3) {
                         segment(.goodText)
-                        segment(.openText)
+                        segment(.cautionText)
                         segment(.badText)
                     }
                     .frame(height: 8)
@@ -404,7 +404,7 @@ struct BargainCard: View {
         switch verdict {
         case .great: return .goodText
         case .fair: return accent
-        case .pricey: return .openText
+        case .pricey: return .cautionText
         case .tooHigh: return .badText
         }
     }

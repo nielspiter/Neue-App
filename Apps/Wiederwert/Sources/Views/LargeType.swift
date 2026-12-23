@@ -25,10 +25,11 @@ enum LargeType {
 
 /// Segment-Schalter, der bei größter Schrift (neue Oberfläche) zum Menü wird: Dort schneidet der Schalter sonst ab.
 private struct AdaptiveSegments: ViewModifier {
+    var menuOnSurface = false
     @Environment(\.dynamicTypeSize) private var size
 
     func body(content: Content) -> some View {
-        if LargeType.stacks(size) {
+        if LargeType.stacks(size) || (menuOnSurface && NewSurface.isOn) {
             content.pickerStyle(.menu)
         } else {
             content.pickerStyle(.segmented)
@@ -51,7 +52,7 @@ private struct ScrollsOnSurface: ViewModifier {
 
 extension View {
     /// WW-0103: statt `.pickerStyle(.segmented)`.
-    func adaptiveSegments() -> some View { modifier(AdaptiveSegments()) }
+    func adaptiveSegments(menuOnSurface: Bool = false) -> some View { modifier(AdaptiveSegments(menuOnSurface: menuOnSurface)) }
 
     /// WW-0103: scrollt in der neuen Oberfläche.
     func scrollsOnSurface(_ on: Bool = NewSurface.isOn) -> some View { modifier(ScrollsOnSurface(on: on)) }

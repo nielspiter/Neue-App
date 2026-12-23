@@ -52,16 +52,25 @@ extension View {
     func solidSheet() -> some View { modifier(SolidSheet()) }
 }
 
-/// Runder Knopf über dem Foto oder in der Kopfzeile, 44 pt, deckend.
+extension View {
+    /// Knöpfe in der Titelleiste: Schriftfarbe statt Akzent (Orchidee nur für Kamera, offene Aufgabe, Häkchen, Fortschritt, Spanne).
+    @ViewBuilder
+    func barInk() -> some View {
+        if NewSurface.isOn { tint(SurfaceStyle.current.primaryText.color) } else { self }
+    }
+}
+
+/// Runder Knopf, 44 pt, deckend: über dem Foto weiß, auf dem Seitengrund (`onPage`) grau.
 struct RoundIcon: View {
     let systemImage: String
+    var onPage = false
     var body: some View {
         let style = SurfaceStyle.current
         Image(systemName: systemImage)
             .font(.system(size: 17, weight: .medium))
             .foregroundStyle(style.primaryText.color)
             .frame(width: 44, height: 44)
-            .background(style.floating.color, in: Circle())
+            .background(onPage ? style.secondaryButtonFill.color : style.floating.color, in: Circle())
             .contentShape(Circle())
     }
 }
@@ -193,7 +202,21 @@ struct BottomArea<Content: View>: View {
             .padding(.top, 8)
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
-            .background(SurfaceStyle.current.background.color.ignoresSafeArea(edges: .bottom))
+            .background { BarGround() }
+    }
+}
+
+/// Grund einer festen Leiste unten: deckend, darüber ein kurzer weicher Übergang, damit Zeilen nicht hart abreißen.
+struct BarGround: View {
+    var body: some View {
+        let ground = SurfaceStyle.current.background.color
+        ground.ignoresSafeArea(edges: .bottom)
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 20).offset(y: -20)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -298,7 +321,7 @@ struct OriginalPhotoSheet: View {
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: photos.count > 1 ? .always : .never))
-            Button { dismiss() } label: { RoundIcon(systemImage: "xmark") }
+            Button { dismiss() } label: { RoundIcon(systemImage: "xmark", onPage: true) }
                 .accessibilityLabel(T("common.close"))
                 .padding(16)
         }
@@ -379,9 +402,12 @@ private struct BackHome: ViewModifier {
         if NewSurface.isOn {
             content.toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { go("home") } label: { Image(systemName: "chevron.left") }
-                        .accessibilityLabel(T("show.back"))
-                        .accessibilityIdentifier("backHome")
+                    Group {
+                        Button { go("home") } label: { Image(systemName: "chevron.left") }
+                            .accessibilityLabel(T("show.back"))
+                            .accessibilityIdentifier("backHome")
+                    }
+                    .barInk()
                 }
             }
         } else {

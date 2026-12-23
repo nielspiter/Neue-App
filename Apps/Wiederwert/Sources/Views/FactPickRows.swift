@@ -72,7 +72,7 @@ struct FactPickRows: View {
             HStack(alignment: .center, spacing: style.spacing.s) {
                 Image(systemName: row.isConfirmed ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(row.isConfirmed ? Color.goodText : Color.secondary)
+                    .foregroundStyle(row.isConfirmed ? Color.doneMark : Color.secondary)
                     .accessibilityHidden(true)
                 // WW-0023: Bei sehr großer Schrift steht der Wert unter dem Namen statt daneben (sonst zu schmale Spalten).
                 let large = dynamicTypeSize.isAccessibilitySize

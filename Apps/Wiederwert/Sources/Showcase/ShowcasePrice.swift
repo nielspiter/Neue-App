@@ -27,6 +27,12 @@ struct PriceScale: Equatable {
 
     var ticks: [Double] { Array(stride(from: start, through: end + step / 2, by: step)) }
 
+    /// Striche mit Zahl: jeder fünfte, bei langen Beträgen nur jeder zehnte, nie ganz am Rand.
+    var labels: [Double] {
+        let gap = step * (end >= 1000 ? 10 : 5)
+        return ticks.filter { $0.truncatingRemainder(dividingBy: gap) == 0 && position($0) > 0.03 && position($0) < 0.97 }
+    }
+
     /// Lage eines Betrags, 0 bis 1.
     func position(_ value: Double) -> Double { min(max((value - start) / (end - start), 0), 1) }
 
@@ -42,6 +48,7 @@ struct PriceRuler: View {
     @Binding var value: Double
     let scale: PriceScale
     let currency: String
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let style = SurfaceStyle.current
@@ -72,13 +79,14 @@ struct PriceRuler: View {
                     let new = scale.value(at: Double((drag.location.x - 16) / max(width - 32, 1)))
                     if new != value { Haptics.tick(); value = new }
                 })
+                marks(x: x)
                 // Der Betrag steht auch unter der Marke, im Bild wie am Lineal abzulesen.
                 Text(verbatim: value.formatted(.number.precision(.fractionLength(0...2)).locale(AppLanguage.locale)))
                     .font(.subheadline.weight(.semibold)).foregroundStyle(style.primaryText.color)
                     .fixedSize()
-                    .position(x: min(max(x(value), 20), width - 20), y: 80)
+                    .position(x: min(max(x(value), 20), width - 20), y: typeSize.isAccessibilitySize ? 98 : 80)
             }
-            .frame(height: 92)
+            .frame(height: typeSize.isAccessibilitySize ? 128 : 92)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("result.ownPrice.title"))
@@ -91,6 +99,20 @@ struct PriceRuler: View {
             }
         }
         .accessibilityIdentifier("priceRuler")
+    }
+
+    /// Zahlen an den langen Strichen; die neben der Marke weichen dem gewählten Betrag. Sehr große Schrift: nur der Betrag.
+    @ViewBuilder
+    private func marks(x: @escaping (Double) -> CGFloat) -> some View {
+        if !typeSize.isAccessibilitySize {
+            let near: CGFloat = scale.end >= 1000 ? 52 : 36
+            ForEach(scale.labels.filter { abs(x($0) - x(value)) >= near }, id: \.self) { mark in
+                Text(verbatim: mark.formatted(.number.precision(.fractionLength(0)).locale(AppLanguage.locale)))
+                    .font(.subheadline).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                    .fixedSize()
+                    .position(x: x(mark), y: 80)
+            }
+        }
     }
 }
 
@@ -280,7 +302,7 @@ struct DetailLines: View {
                     Text(title).font(.title2.weight(.semibold)).foregroundStyle(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 12)
-                    Button { dismiss() } label: { RoundIcon(systemImage: "xmark") }.buttonStyle(.plain)
+                    Button { dismiss() } label: { RoundIcon(systemImage: "xmark", onPage: true) }.buttonStyle(.plain)
                         .accessibilityLabel(T("common.close"))
                 }
                 ForEach(lines, id: \.self) { line in

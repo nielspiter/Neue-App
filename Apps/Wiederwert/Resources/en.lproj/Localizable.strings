@@ -1582,6 +1582,7 @@
 "plan.waiting.today" = "Listed today";
 "plan.waiting.day" = "Listed yesterday";
 "show.back" = "Back";
+"show.line.size" = "Size still missing";
 "show.filter.check" = "Check";
 "show.total.money" = "not sold yet";
 "show.total.items" = "items, not sold yet";

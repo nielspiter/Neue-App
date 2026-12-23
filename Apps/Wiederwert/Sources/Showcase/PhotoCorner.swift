@@ -231,7 +231,7 @@ struct PhotoCorner: View {
                     }
                 }
             if let label, place.cut == nil, width > 0 {
-                button(text(label, size: place.fontSize).frame(minHeight: 44, alignment: .leading))
+                button(text(label, size: place.fontSize).frame(minHeight: 44, alignment: .leading)).padding(.leading, 10)
             }
         }
         .task(id: data.map { ThumbCache.key($0, pixels: kind.points) }) {

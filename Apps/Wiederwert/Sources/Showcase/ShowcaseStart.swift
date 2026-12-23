@@ -32,6 +32,10 @@ struct WareLine: Equatable {
 
     static func make(_ content: StackRowContent, item: ClosetItem) -> WareLine {
         if item.stage.isSold { return WareLine(text: soldText(item), open: false) }
+        if content.isOpen, let analysis = item.analysis,
+           case .size? = MissingField.of(analysis, facts: item.confirmedFacts, dimensions: nil) {
+            return WareLine(text: T("show.line.size"), open: true)
+        }
         if content.isOpen { return WareLine(text: content.nextTask ?? content.status, open: true) }
         let markets = Self.markets(of: item)
         let state = T(item.stage >= .listed ? "stack.filter.online" : "stack.filter.ready")
@@ -319,7 +323,7 @@ struct StartBar: View {
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 6)
-        .background(style.background.color.ignoresSafeArea(edges: .bottom))
+        .background { BarGround() }
     }
 }
 
@@ -342,20 +346,22 @@ struct SoldHeader: View {
         let result = Selling.periodEarnings(items, period: period)
         let currency = EarningsOne.currency(of: items)
         VStack(alignment: .leading, spacing: 0) {
-            BigNumber(text: Money.format(result.revenue, currency: currency.code), size: 56)
             Menu {
                 Picker(T("earn.period.title"), selection: $period) {
                     ForEach(EarningsPeriod.allCases, id: \.self) { Text(T("earn.period.\($0)")).tag($0) }
                 }
             } label: {
-                HStack(spacing: 4) {
-                    Text(Self.caption(period)).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
+                    BigNumber(text: Money.format(result.revenue, currency: currency.code), size: 56)
+                    (Text(Self.caption(period)) + Text(verbatim: " ") + Text(Image(systemName: "chevron.down")).font(.footnote.weight(.semibold)))
+                        .font(.subheadline).foregroundStyle(style.secondaryText.color)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .font(.subheadline).foregroundStyle(style.secondaryText.color)
-                .frame(minHeight: 44, alignment: .topLeading)
                 .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Money.format(result.revenue, currency: currency.code) + " " + Self.caption(period))
             .accessibilityHint(T("earn.period.title"))
             if result.profitCount > 0 {
                 Text(T("earn.period.profit") + " " + Money.format(result.profit, currency: currency.code))

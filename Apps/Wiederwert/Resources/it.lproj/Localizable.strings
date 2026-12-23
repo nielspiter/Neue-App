@@ -1582,6 +1582,7 @@
 "plan.waiting.today" = "Pubblicato oggi";
 "plan.waiting.day" = "Pubblicato ieri";
 "show.back" = "Indietro";
+"show.line.size" = "Manca la taglia";
 "show.filter.check" = "Da controllare";
 "show.total.money" = "non ancora venduto";
 "show.total.items" = "articoli, non ancora venduti";

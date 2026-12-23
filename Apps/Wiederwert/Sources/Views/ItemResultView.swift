@@ -172,17 +172,20 @@ struct ItemResultView: View {
             .solidTopEdge()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) {
-                        if ResultClose.shouldAsk(usable: analysis.isUsable, isDemo: isDemo, saved: savedItem != nil,
-                                                 storable: Selling.mayStore(current)) {
-                            confirmClose = true
-                        } else {
-                            onDone(savedItem != nil)
+                    Group {
+                        Button(T("common.close")) {
+                            if ResultClose.shouldAsk(usable: analysis.isUsable, isDemo: isDemo, saved: savedItem != nil,
+                                                     storable: Selling.mayStore(current)) {
+                                confirmClose = true
+                            } else {
+                                onDone(savedItem != nil)
+                            }
                         }
+                        // WW-0184 (Bedienhilfen-Prüfung): Leisten-Knöpfe wachsen nicht mit der Schrift; bei großer Schrift zeigt
+                        // langes Drücken den Text vergrößert (Apples Weg für Leisten).
+                        .accessibilityShowsLargeContentViewer()
                     }
-                    // WW-0184 (Bedienhilfen-Prüfung): Leisten-Knöpfe wachsen nicht mit der Schrift; bei großer Schrift zeigt
-                    // langes Drücken den Text vergrößert (Apples Weg für Leisten).
-                    .accessibilityShowsLargeContentViewer()
+                    .barInk()
                 }
                 ToolbarItem(placement: .keyboard) {
                     Button(T("common.done")) {
@@ -193,35 +196,41 @@ struct ItemResultView: View {
                 if ResultHead.showsTopPutAway(surfaceOn: NewSurface.isOn, usable: analysis.isUsable, handedOver: handedOver) {
                     // WW-0047: „Im Stapel ablegen und nächstes Teil“ auch oben, ohne bis ans Ende zu scrollen.
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            saveOnly()
-                            if NewFlow.isOn { Announce.sayAfterTransition(T("result.putAway.done")) }  // WW-0254
-                            (onPutAway ?? onRetake)()
-                        } label: {
-                            Label(T(ResultHead.putAwayShortKey), systemImage: "tray.and.arrow.down")
-                                .wordedSymbol()
+                        Group {
+                            Button {
+                                saveOnly()
+                                if NewFlow.isOn { Announce.sayAfterTransition(T("result.putAway.done")) }  // WW-0254
+                                (onPutAway ?? onRetake)()
+                            } label: {
+                                Label(T(ResultHead.putAwayShortKey), systemImage: "tray.and.arrow.down")
+                                    .wordedSymbol()
+                            }
+                            .accessibilityLabel(T(ResultHead.putAwayA11yKey))
                         }
-                        .accessibilityLabel(T(ResultHead.putAwayA11yKey))
+                        .barInk()
                     }
                 }
                 if analysis.isUsable {
                     ToolbarItem(placement: .topBarTrailing) {
-                        if ResultHead.sharesCardInMenu(surfaceOn: NewSurface.isOn, usable: analysis.isUsable) {
-                            // WW-0047: „Als Karte teilen“ im Mehr-Menü, damit es nicht wie der Hauptknopf wirkt.
-                            Menu {
+                        Group {
+                            if ResultHead.sharesCardInMenu(surfaceOn: NewSurface.isOn, usable: analysis.isUsable) {
+                                // WW-0047: „Als Karte teilen“ im Mehr-Menü, damit es nicht wie der Hauptknopf wirkt.
+                                Menu {
+                                    Button { shareCard() } label: {
+                                        Label(T("sharecard.button"), systemImage: "rectangle.portrait.on.rectangle.portrait")
+                                    }
+                                } label: {
+                                    Label(T(ResultHead.moreKey), systemImage: "ellipsis.circle")
+                                        .wordedSymbol()
+                                }
+                                .accessibilityLabel(T(ResultHead.moreA11yKey))
+                            } else {
                                 Button { shareCard() } label: {
                                     Label(T("sharecard.button"), systemImage: "rectangle.portrait.on.rectangle.portrait")
                                 }
-                            } label: {
-                                Label(T(ResultHead.moreKey), systemImage: "ellipsis.circle")
-                                    .wordedSymbol()
-                            }
-                            .accessibilityLabel(T(ResultHead.moreA11yKey))
-                        } else {
-                            Button { shareCard() } label: {
-                                Label(T("sharecard.button"), systemImage: "rectangle.portrait.on.rectangle.portrait")
                             }
                         }
+                        .barInk()
                     }
                 }
             }
@@ -764,13 +773,13 @@ struct ItemResultView: View {
                 }
                 .buttonStyle(.plain)
             }
-            if showFillList { fillListCard }
             MarketTiles(markets: newMarkets, checked: newMarkets.filter { checkedMarkets.contains($0) }) { id in
                 checkedRaw = Video12Offer.raw(Video12Offer.toggled(checkedMarkets, id))
             }
             if let savedItem {
                 OfferRows(item: savedItem, showPrice: showPrice, deselected: $deselected) { markListed(savedItem, on: $0, context: context) }
             }
+            if showFillList { fillListCard }
             if isDemo { DemoPill() }
         }
     }
@@ -1217,7 +1226,10 @@ struct ItemResultView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { enlargedPhoto = nil }
+                    Group {
+                        Button(T("common.close")) { enlargedPhoto = nil }
+                    }
+                    .barInk()
                 }
             }
         }

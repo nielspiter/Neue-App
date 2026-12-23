@@ -1582,6 +1582,7 @@
 "plan.waiting.today" = "Vandaag geplaatst";
 "plan.waiting.day" = "Gisteren geplaatst";
 "show.back" = "Terug";
+"show.line.size" = "Maat ontbreekt nog";
 "show.filter.check" = "Controleren";
 "show.total.money" = "nog niet verkocht";
 "show.total.items" = "spullen, nog niet verkocht";

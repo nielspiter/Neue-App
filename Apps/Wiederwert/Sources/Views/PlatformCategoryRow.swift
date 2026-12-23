@@ -22,7 +22,7 @@ struct PlatformCategoryRow: View {
             HStack(alignment: .center, spacing: style.spacing.s) {
                 Image(systemName: row.isChosen ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(row.isChosen ? Color.goodText : Color.secondary)
+                    .foregroundStyle(row.isChosen ? Color.doneMark : Color.secondary)
                     .accessibilityHidden(true)
                 // WW-0023: Bei sehr großer Schrift steht der Wert unter dem Namen statt daneben (sonst zu schmale Spalten).
                 let large = dynamicTypeSize.isAccessibilitySize

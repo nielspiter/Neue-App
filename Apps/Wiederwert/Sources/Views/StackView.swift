@@ -263,23 +263,29 @@ struct StackView: View {
                 // WW-0277 (Video 10.12., A1): Name links (Titel), Platz für das Logo rechts (Platzhalter, nur Bild).
                 if newSurface {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Image(systemName: AppName.logoSymbol)
-                            .foregroundStyle(theme.accent)
-                            .accessibilityHidden(true)
+                        Group {
+                            Image(systemName: AppName.logoSymbol)
+                                .foregroundStyle(theme.accent)
+                                .accessibilityHidden(true)
+                        }
+                        .barInk()
                     }
                 }
                 // Design-Prüfung Punkt 9, Astra 4: kein Symbol ohne Wort. Das Menü heißt sichtbar „Mehr“.
                 if !items.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
-                            moreItems
-                        } label: {
-                            Label(T("stack.more"), systemImage: "ellipsis.circle")
-                                .labelStyle(.titleAndIcon)
+                        Group {
+                            Menu {
+                                moreItems
+                            } label: {
+                                Label(T("stack.more"), systemImage: "ellipsis.circle")
+                                    .labelStyle(.titleAndIcon)
+                            }
+                            .accessibilityLabel(T("stack.more"))
+                            // WW-0104: Der Hinweis nennt, was das Menü inzwischen enthält.
+                            .accessibilityHint(T(newSurface ? "stack.more.hint" : "csv.export"))
                         }
-                        .accessibilityLabel(T("stack.more"))
-                        // WW-0104: Der Hinweis nennt, was das Menü inzwischen enthält.
-                        .accessibilityHint(T(newSurface ? "stack.more.hint" : "csv.export"))
+                        .barInk()
                     }
                 }
             }
@@ -524,7 +530,7 @@ struct StackView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 4) {
+            HStack(spacing: 8) {
                 if !items.isEmpty || onPhotoStack != nil {
                     Menu {
                         if Video12Offer.isOn, !items.isEmpty {
@@ -539,7 +545,7 @@ struct StackView: View {
                         if !Video12Archive.hides(.bargainTab) {
                             Button { go("bargain") } label: { Label(T("tab.bargain"), systemImage: "magnifyingglass") }
                         }
-                    } label: { RoundIcon(systemImage: "ellipsis") }
+                    } label: { RoundIcon(systemImage: "ellipsis", onPage: true) }
                         .accessibilityLabel(T("stack.more"))
                         .accessibilityHint(T("stack.more.hint"))
                 }

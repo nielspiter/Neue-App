@@ -208,7 +208,7 @@ struct MarketTiles: View {
                     Haptics.tick()
                     onToggle(id)
                 } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 6) {
                         Text(verbatim: Boerse.find(id).name).font(.subheadline.weight(.semibold))
                             .foregroundStyle(on ? style.primaryText.color : style.secondaryTextOnTint.color)
                             .fixedSize(horizontal: false, vertical: true)
@@ -217,7 +217,7 @@ struct MarketTiles: View {
                             .foregroundStyle(on ? style.accentText.color : style.secondaryTextOnTint.color)
                             .accessibilityHidden(true)
                     }
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, 12)
                     .frame(minHeight: 52)
                     .background(style.card.color, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .contentShape(Rectangle())
@@ -345,8 +345,10 @@ struct DraftSubpage<Content: View>: View {
 enum DraftText {
     /// „Grün, sehr gut“: nur Belegtes (Farbe, Zustand).
     static func subtitle(_ analysis: ResaleAnalysis) -> String {
-        [analysis.item.color, analysis.condition.title].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }.joined(separator: ", ")
+        let color = analysis.item.color.trimmingCharacters(in: .whitespacesAndNewlines)
+        let state = analysis.condition.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !color.isEmpty, !state.isEmpty else { return color + state }
+        return color + ", " + state.prefix(1).lowercased() + String(state.dropFirst())
     }
 
     /// Woher die Schätzung kommt und wie sicher sie ist (früher unter dem Preis, jetzt im „…“ der Preisseite).

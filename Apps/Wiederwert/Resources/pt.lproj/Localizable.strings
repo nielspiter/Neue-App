@@ -1582,6 +1582,7 @@
 "plan.waiting.today" = "Anunciado hoje";
 "plan.waiting.day" = "Anunciado ontem";
 "show.back" = "Voltar";
+"show.line.size" = "Falta o tamanho";
 "show.filter.check" = "Verificar";
 "show.total.money" = "ainda por vender";
 "show.total.items" = "artigos, ainda por vender";

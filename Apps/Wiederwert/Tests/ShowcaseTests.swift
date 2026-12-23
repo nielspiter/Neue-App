@@ -50,6 +50,26 @@ final class ShowcaseTests: XCTestCase {
                        T("stack.filter.a11y.many", T(Video12Overview.prepareKey), 2))
     }
 
+    /// Zahlen am Lineal wie im Entwurf: 20, 25, 30, 35, 40; bei großen Beträgen weniger, nie am Rand.
+    func testRulerNumbers() throws {
+        let small = try XCTUnwrap(PriceScale(low: 22, high: 40, value: 30))
+        XCTAssertEqual(small.labels.filter { $0 >= 20 && $0 <= 40 }, [20, 25, 30, 35, 40])
+        let large = try XCTUnwrap(PriceScale(low: 900, high: 1600, value: 1200))
+        XCTAssertFalse(large.labels.isEmpty)
+        XCTAssertLessThanOrEqual(large.labels.count, 5)
+    }
+
+    func testMissingSizeIsSaidPlainly() throws {
+        let item = ClosetItem(analysis: try analysis(group: "tops", category: "Pullover"), photo: nil, strategy: .fair)
+        let line = WareLine.make(StackRowContent(item: item, showPrice: true), item: item)
+        if case .size? = MissingField.of(try XCTUnwrap(item.analysis), facts: item.confirmedFacts, dimensions: nil) {
+            XCTAssertEqual(line.text, T("show.line.size"))
+        } else {
+            XCTFail("Beispiel ohne Größe erwartet")
+        }
+        XCTAssertTrue(line.open)
+    }
+
     func testLineUnderAnItem() throws {
         let item = ClosetItem(analysis: try analysis(group: "bag", category: "Tasche"), photo: nil, strategy: .fair)
         PriceStep.apply(PriceDecision(askingPrice: 40, origin: .own), to: item)

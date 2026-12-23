@@ -92,38 +92,41 @@ struct SellPlanView: View {
         .solidTopEdge()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    if item.stage > .valued && item.stage != .done {
-                        // WW-0259 (N-3, nur Vorschau): Bei „verkauft“ heißt der Schritt „Verkauf zurücknehmen“, mit Rückfrage.
-                        // Nach „verschickt“ bleibt es wie bisher (Entscheidung 4 des Inhabers steht aus).
-                        if SaleHonest.asksBeforeUnsell(stage: item.stage, on: PreviewFlag.after.isOn) {
-                            Button {
-                                confirmUnsell = true
-                            } label: {
-                                Label(T("plan.unsell"), systemImage: "arrow.uturn.backward")
-                            }
-                        } else {
-                            Button {
-                                stepBack()
-                            } label: {
-                                Label(T("plan.stepBack"), systemImage: "arrow.uturn.backward")
+                Group {
+                    Menu {
+                        if item.stage > .valued && item.stage != .done {
+                            // WW-0259 (N-3, nur Vorschau): Bei „verkauft“ heißt der Schritt „Verkauf zurücknehmen“, mit Rückfrage.
+                            // Nach „verschickt“ bleibt es wie bisher (Entscheidung 4 des Inhabers steht aus).
+                            if SaleHonest.asksBeforeUnsell(stage: item.stage, on: PreviewFlag.after.isOn) {
+                                Button {
+                                    confirmUnsell = true
+                                } label: {
+                                    Label(T("plan.unsell"), systemImage: "arrow.uturn.backward")
+                                }
+                            } else {
+                                Button {
+                                    stepBack()
+                                } label: {
+                                    Label(T("plan.stepBack"), systemImage: "arrow.uturn.backward")
+                                }
                             }
                         }
-                    }
-                    Button(role: .destructive) {
-                        confirmDelete = true
+                        Button(role: .destructive) {
+                            confirmDelete = true
+                        } label: {
+                            Label(T("plan.delete"), systemImage: "trash")
+                        }
                     } label: {
-                        Label(T("plan.delete"), systemImage: "trash")
+                        // WW-0104: in der neuen Oberfläche mit Wort.
+                        if NewSurface.isOn {
+                            Label(T("plan.more"), systemImage: "ellipsis.circle").wordedSymbol()
+                        } else {
+                            Image(systemName: "ellipsis.circle")
+                        }
                     }
-                } label: {
-                    // WW-0104: in der neuen Oberfläche mit Wort.
-                    if NewSurface.isOn {
-                        Label(T("plan.more"), systemImage: "ellipsis.circle").wordedSymbol()
-                    } else {
-                        Image(systemName: "ellipsis.circle")
-                    }
+                    .accessibilityLabel(T("plan.more"))
                 }
-                .accessibilityLabel(T("plan.more"))
+                .barInk()
             }
         }
         .confirmationDialog(T("plan.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -176,9 +179,10 @@ struct SellPlanView: View {
             Text(Selling.safeTitle(of: item)).font(.title2.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 10)
+                .padding(.top, 10).padding(.horizontal, 6)
             Text(headerDetail(analysis)).font(.subheadline).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 6)
         }
         .padding(.horizontal, 4)
     }
@@ -193,7 +197,7 @@ struct SellPlanView: View {
                     Text(T("sold.question")).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 12)
-                    Button { showSoldSheet = false } label: { RoundIcon(systemImage: "xmark") }.buttonStyle(.plain)
+                    Button { showSoldSheet = false } label: { RoundIcon(systemImage: "xmark", onPage: true) }.buttonStyle(.plain)
                         .accessibilityLabel(T("common.cancel"))
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -662,7 +666,10 @@ struct SellPlanView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { showSoldSheet = false }
+                    Group {
+                        Button(T("common.cancel")) { showSoldSheet = false }
+                    }
+                    .barInk()
                 }
             }
         }

@@ -55,10 +55,13 @@ struct BulkPriceSheet: View {
             }
             .navigationTitle(T("bulkPrice.title"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("bulkPrice.apply")) { confirming = true }
-                        .disabled(selected.isEmpty || (percent == nil && !(useSuggestions && !suggestions.isEmpty)))
+                    Group {
+                        Button(T("bulkPrice.apply")) { confirming = true }
+                            .disabled(selected.isEmpty || (percent == nil && !(useSuggestions && !suggestions.isEmpty)))
+                    }
+                    .barInk()
                 }
             }
             .confirmationDialog(T("bulkPrice.confirm", pendingCount), isPresented: $confirming, titleVisibility: .visible) {

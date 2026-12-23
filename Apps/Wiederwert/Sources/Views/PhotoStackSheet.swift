@@ -136,10 +136,13 @@ struct PhotoStackSheet: View {
             .toolbar {
                 // WW-0226: Schließen beendet eine laufende Folge (sonst liefe sie beim nächsten Öffnen von selbst weiter).
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) {
-                        if sequence != nil { onSequenceStop() }
-                        dismiss()
+                    Group {
+                        Button(T("common.close")) {
+                            if sequence != nil { onSequenceStop() }
+                            dismiss()
+                        }
                     }
+                    .barInk()
                 }
             }
             .interactiveDismissDisabled(sequence != nil)

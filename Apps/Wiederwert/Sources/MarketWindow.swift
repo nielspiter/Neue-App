@@ -791,16 +791,22 @@ struct MarketWindowView: View {
             .tint(SurfaceStyle.current.primaryText.color)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { close() }
-                        .accessibilityIdentifier("marketWindowClose")
+                    Group {
+                        Button(T("common.close")) { close() }
+                            .accessibilityIdentifier("marketWindowClose")
+                    }
+                    .barInk()
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        holder.restart()
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
+                    Group {
+                        Button {
+                            holder.restart()
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                        .accessibilityLabel(T("ww.window.reload"))
                     }
-                    .accessibilityLabel(T("ww.window.reload"))
+                    .barInk()
                 }
             }
             .confirmationDialog(T("ww.window.sent.title", boerse.name), isPresented: $asksSent, titleVisibility: .visible) {
@@ -816,7 +822,7 @@ struct MarketWindowView: View {
                     }
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { holder.popup = nil } }
+                        ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { holder.popup = nil } }.barInk() }
                     }
                 }
             }

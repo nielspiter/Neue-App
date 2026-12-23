@@ -124,7 +124,9 @@ struct BoerseSetupView: View {
                     Picker(T("pricePref.title"), selection: $pricePref) {
                         ForEach(PricePreference.allCases) { Text($0.label).tag($0.rawValue) }
                     }
-                    .adaptiveSegments()
+                    // Als Menü: „Mitte der Orientierung“ passt nicht in ein Drittel der Breite.
+                    .adaptiveSegments(menuOnSurface: true)
+                    .barInk()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .surfaceCard()
@@ -146,7 +148,10 @@ struct BoerseSetupView: View {
         .toolbar {
             if let onCancel {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { onCancel() }
+                    Group {
+                        Button(T("common.cancel")) { onCancel() }
+                    }
+                    .barInk()
                 }
             }
             ToolbarItem(placement: .keyboard) {

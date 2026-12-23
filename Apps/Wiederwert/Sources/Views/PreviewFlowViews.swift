@@ -66,7 +66,7 @@ struct AdReviewListSheet: View {
             }
             .navigationTitle(T("ads.title"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }
             }
         }
     }
@@ -269,34 +269,37 @@ struct AdReviewView: View {
                 }
                 .navigationTitle(BoerseAssistant.fieldName(field))
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { editing = nil } }
+                    ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.cancel")) { editing = nil } }.barInk() }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(T("prefs.save")) {
-                            // WW-0220: dieselbe Änderung in den Anzeigen der anderen Börsen (nur wo das Formular das Feld hat).
-                            // Nur vorhandene Anzeigen (keine neuen anlegen) und kein Titel, wo die Börse ihn selbst setzt.
-                            let others: [Boerse.ID] = editAll ? editTargets.filter { other in
-                                other != id && Boerse.find(other).fields.contains(field)
-                                    && !(field == .title && Boerse.find(other).setsTitleItself)
-                            } : []
-                            for target in [id] + others {
-                                // WW-0231: Postleitzahl als feste Angabe der Börse; der Vorschlag nimmt sie dann selbst auf
-                                // („Aus deinen festen Angaben“), ein eigener Wert in der Anzeige entfällt.
-                                // Leere oder ziffernlose Eingabe löscht nie die feste Postleitzahl der Börse.
-                                if field == .location, rememberAsDefault, !BoerseSetup.cleanZip(editText).isEmpty {
-                                    var prefs = BoersePreferences.load(for: target)
-                                    prefs.zip = editText
-                                    BoersePreferences.save(prefs, for: target)
+                        Group {
+                            Button(T("prefs.save")) {
+                                // WW-0220: dieselbe Änderung in den Anzeigen der anderen Börsen (nur wo das Formular das Feld hat).
+                                // Nur vorhandene Anzeigen (keine neuen anlegen) und kein Titel, wo die Börse ihn selbst setzt.
+                                let others: [Boerse.ID] = editAll ? editTargets.filter { other in
+                                    other != id && Boerse.find(other).fields.contains(field)
+                                        && !(field == .title && Boerse.find(other).setsTitleItself)
+                                } : []
+                                for target in [id] + others {
+                                    // WW-0231: Postleitzahl als feste Angabe der Börse; der Vorschlag nimmt sie dann selbst auf
+                                    // („Aus deinen festen Angaben“), ein eigener Wert in der Anzeige entfällt.
+                                    // Leere oder ziffernlose Eingabe löscht nie die feste Postleitzahl der Börse.
+                                    if field == .location, rememberAsDefault, !BoerseSetup.cleanZip(editText).isEmpty {
+                                        var prefs = BoersePreferences.load(for: target)
+                                        prefs.zip = editText
+                                        BoersePreferences.save(prefs, for: target)
+                                    }
+                                    let value = field == .location && rememberAsDefault && !BoerseSetup.cleanZip(editText).isEmpty
+                                        ? BoerseSetup.cleanZip(editText) : editText
+                                    let changed = BoerseDrafts.overriding(item.draft(on: target), field: field, value: value,
+                                                                          proposal: proposal(target))
+                                    item.setDraft(changed, on: target, now: .now)
                                 }
-                                let value = field == .location && rememberAsDefault && !BoerseSetup.cleanZip(editText).isEmpty
-                                    ? BoerseSetup.cleanZip(editText) : editText
-                                let changed = BoerseDrafts.overriding(item.draft(on: target), field: field, value: value,
-                                                                      proposal: proposal(target))
-                                item.setDraft(changed, on: target, now: .now)
+                                try? context.save()
+                                editing = nil
+                                tick += 1
                             }
-                            try? context.save()
-                            editing = nil
-                            tick += 1
                         }
+                        .barInk()
                     }
                 }
             }
@@ -492,7 +495,7 @@ struct HandOverQueueSheet: View {
             }
             .navigationTitle(T("handover.queue.title"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }
             }
         }
         .onAppear {
@@ -530,7 +533,7 @@ struct WithoutAnalysisSheet: View {
             }
             .navigationTitle(T("withoutAnalysis.title"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }
             }
         }
     }

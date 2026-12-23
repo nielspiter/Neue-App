@@ -53,7 +53,7 @@ struct AllCheckSheet: View {
             }
             .navigationTitle(T("allcheck.title"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }
             }
             .safeAreaInset(edge: .bottom) {
                 if let item = current {

@@ -309,7 +309,7 @@ struct OfferListSheet: View {
             .navigationTitle(T("ww277.offer.list.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }
             }
         }
     }
@@ -443,13 +443,21 @@ struct OfferPublishSheet: View {
                         }
                     }
                     .padding(.horizontal, 22)
+                    // Sehr große Schrift: Fest unten bleibt nur der Hauptknopf, sonst wäre kaum Platz für den Inhalt.
+                    if typeSize.isAccessibilitySize {
+                        VStack(spacing: 4) { otherActions(item: item, boerse: boerse, steps: steps, status: status, route: route) }
+                            .padding(.horizontal, 20)
+                    }
                 }
                 .padding(.bottom, 12)
             }
             .overlay(alignment: .top) { floating(done: !Video12Offer.isOpen(status)) }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomArea { actions(item: item, boerse: boerse, steps: steps, status: status, route: route) }
+            BottomArea {
+                mainAction(item: item, boerse: boerse, steps: steps, status: status, route: route)
+                if !typeSize.isAccessibilitySize { otherActions(item: item, boerse: boerse, steps: steps, status: status, route: route) }
+            }
         }
         .navigationDestination(isPresented: $reviews) { AdReviewView(item: item, start: cell.boerse, only: true) }
         .sheet(isPresented: $showsFields) {
@@ -538,24 +546,35 @@ struct OfferPublishSheet: View {
     /// Je Stand ein Hauptknopf und höchstens ein ruhiger zweiter: im Fenster einstellen (wo es das gibt) oder an die App
     /// übergeben, danach „ist online“, danach das nächste Inserat.
     @ViewBuilder
-    private func actions(item: ClosetItem, boerse: Boerse, steps: [BoerseStep], status: BoerseListing.Status?,
-                         route: Video12Offer.Route) -> some View {
+    private func mainAction(item: ClosetItem, boerse: Boerse, steps: [BoerseStep], status: BoerseListing.Status?,
+                            route: Video12Offer.Route) -> some View {
         if route == .ebayDirect || status == .listed {
             nextButton(main: true)
         } else if status == .handedOver {
             Button { opened = nil; markListed(item, on: boerse.id, context: context) } label: { Text(T("ww277.offer.online", boerse.name)) }
                 .buttonStyle(PublishButtonStyle(main: true))
                 .accessibilityIdentifier("publishOnline." + boerse.id.rawValue)
-            handOverButton(item: item, boerse: boerse, steps: steps, main: false)
-            nextButton(main: false)
         } else if MarketWindow.available, MarketWindow.supports(boerse.id) {
             Button { openWindow(item, boerse: boerse, steps: steps) } label: { Text(T("show.publish.open", boerse.name)) }
                 .buttonStyle(PublishButtonStyle(main: true))
                 .disabled(steps.isEmpty)
                 .accessibilityIdentifier("marketWindow." + boerse.id.rawValue)
-            handOverButton(item: item, boerse: boerse, steps: steps, main: false)
         } else {
             handOverButton(item: item, boerse: boerse, steps: steps, main: true)
+        }
+    }
+
+    /// Weitere Wege unter dem Hauptknopf.
+    @ViewBuilder
+    private func otherActions(item: ClosetItem, boerse: Boerse, steps: [BoerseStep], status: BoerseListing.Status?,
+                              route: Video12Offer.Route) -> some View {
+        if route != .ebayDirect, status != .listed {
+            if status == .handedOver {
+                handOverButton(item: item, boerse: boerse, steps: steps, main: false)
+                nextButton(main: false)
+            } else if MarketWindow.available, MarketWindow.supports(boerse.id) {
+                handOverButton(item: item, boerse: boerse, steps: steps, main: false)
+            }
         }
     }
 
