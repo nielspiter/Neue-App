@@ -485,6 +485,80 @@ struct DepartureRunway: View {
     }
 }
 
+/// Hohe Bordkarte beim Eintragen: Scannen oben, von Hand unter der Lochlinie, mit Kerben links und rechts.
+struct AddPass<Top: View, Bottom: View>: View {
+    @ViewBuilder let top: () -> Top
+    @ViewBuilder let bottom: () -> Bottom
+
+    var body: some View {
+        VStack(spacing: 0) {
+            top()
+            GeometryReader { geo in
+                Path { p in
+                    p.move(to: CGPoint(x: 12, y: 0))
+                    p.addLine(to: CGPoint(x: geo.size.width - 12, y: 0))
+                }
+                .stroke(Palette.runwayAhead, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                notch(right: false).position(x: 0, y: 0)
+                notch(right: true).position(x: geo.size.width, y: 0)
+            }
+            .frame(height: 1)
+            .zIndex(1)
+            bottom()
+        }
+        .frame(maxWidth: .infinity)
+        // Rand im Hintergrund, damit die Kerben ihn überdecken.
+        .background {
+            RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).fill(Palette.card)
+            RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).strokeBorder(Palette.hair, lineWidth: Palette.rule)
+        }
+    }
+
+    /// Halb in die Karte geschnitten: Die Fläche der Seite deckt den Rand, nur die innere Hälfte hat eine Linie.
+    private func notch(right: Bool) -> some View {
+        Circle().fill(Palette.paper).frame(width: 18, height: 18)
+            .overlay(Circle().trim(from: 0, to: 0.5).rotation(.degrees(right ? 90 : -90)).stroke(Palette.hair, lineWidth: Palette.rule))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Zurückgelegte Strecke: Linie im Maßstab, am Ende das Flugzeug.
+struct RouteTrace: View {
+    let share: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            let ende = max(0, geo.size.width - 22) * CGFloat(min(1, max(0, share)))
+            HStack(spacing: 4) {
+                Capsule().fill(Palette.runwayPast).frame(width: ende, height: 4)
+                Image(systemName: "airplane").resizable().scaledToFit().frame(width: 18, height: 18).foregroundStyle(Palette.ink)
+            }
+            .frame(height: geo.size.height)
+        }
+        .frame(height: 20)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Strichcode einer Bordkarte mit grüner Leselinie, gezeichnet statt Symbol.
+struct BarcodeArt: View {
+    private static let widths: [CGFloat] = [1.5, 2.5, 1.5, 4, 1.5, 1.5, 2.5, 4, 2.5, 1.5]
+
+    var body: some View {
+        Canvas { ctx, size in
+            var x: CGFloat = 8, i = 0
+            while x < size.width - 10 {
+                let w = Self.widths[(i * 7 + i / 5) % Self.widths.count]
+                ctx.fill(Path(CGRect(x: x, y: 0, width: w, height: size.height)), with: .color(Palette.ink))
+                x += 7
+                i += 1
+            }
+            ctx.fill(Path(roundedRect: CGRect(x: 0, y: size.height / 2 - 1, width: size.width, height: 2), cornerRadius: 1), with: .color(Palette.accent))
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// Leere Bordkarte: gestrichelter Rand, Striche statt Kürzel.
 struct EmptyPass: View {
     var body: some View {

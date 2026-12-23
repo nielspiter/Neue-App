@@ -89,7 +89,7 @@ struct LogbookStats: Equatable {
 
     static func make(_ flights: [Flight], year: Int? = nil, now: Date = .now, calendar: Calendar = .current) -> LogbookStats {
         var s = LogbookStats()
-        for f in flights where !f.isSample && f.arrival <= now && f.status != .cancelled {
+        for f in flights where !f.isSample && f.isFlown(now: now) {
             if let year, calendar.component(.year, from: f.scheduledDeparture) != year { continue }
             s.flights += 1
             s.km += f.distanceKm ?? 0
@@ -118,7 +118,7 @@ struct LogbookStats: Equatable {
         for f in flights.filter({ !$0.isSample }).sorted(by: { $0.scheduledDeparture < $1.scheduledDeparture }) {
             lines.append([localDay(f), f.number, f.origin, f.destination, iso.string(from: f.departure), iso.string(from: f.arrival),
                           f.distanceKm.map { String(Int($0.rounded())) } ?? "", String(f.durationMinutes), q(f.aircraft),
-                          q(f.seat), f.statusRaw].joined(separator: ","))
+                          q(f.seat), f.isCancelled ? FlightStatus.cancelled.rawValue : f.statusRaw].joined(separator: ","))
         }
         return lines.joined(separator: "\n") + "\n"
     }

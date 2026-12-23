@@ -333,15 +333,68 @@ final class WirkungTests: XCTestCase {
         XCTAssertFalse(RunwayLine.showsCloseUp(f.departure, now: f.departure))
     }
 
-    // D3: Auf den Sperrbildschirm kommt nur der nächste eigene Flug der letzten vier Stunden.
-    func testLiveActivityPicksTheRightFlight() {
-        let f = own(0), sample = DemoData.flights()[0]
-        XCTAssertNil(FlightLive.current([f], now: f.departure.addingTimeInterval(-5 * 3600)))
-        XCTAssertEqual(FlightLive.current([f], now: f.departure.addingTimeInterval(-3 * 3600))?.uuid, f.uuid)
-        XCTAssertNil(FlightLive.current([f], now: f.departure))
-        XCTAssertNil(FlightLive.current([sample], now: sample.departure.addingTimeInterval(-3600)))
-        f.status = .cancelled
-        XCTAssertNil(FlightLive.current([f], now: f.departure.addingTimeInterval(-3 * 3600)))
+    /// Flug in `hours` Stunden, wie ihn das Formular anlegt.
+    private func soon(_ hours: Double) -> Flight {
+        let dep = Date().addingTimeInterval(hours * 3600)
+        return Flight(number: "OS 111", origin: "VIE", destination: "FRA", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(5100))
+    }
+
+    // O1, O3: Kein Baustein für den Sperrbildschirm mehr, also kann dort nie ein altes Gate oder 0:00 stehen.
+    func testNoLockScreenActivityIsShipped() {
+        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "NSSupportsLiveActivities"))
+        let plugins = Bundle.main.builtInPlugInsURL.flatMap { try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: nil) } ?? []
+        XCTAssertFalse(plugins.contains { $0.pathExtension == "appex" })
+    }
+
+    // O2: „Annulliert“ so, wie es das Bearbeiten-Blatt speichert (nur `disruptionRaw`), wirkt schon vor dem Abflug überall.
+    func testUserCancellationCountsBeforeDeparture() {
+        let f = soon(5)
+        XCTAssertTrue(f.isUpcoming())
+        XCTAssertFalse(f.isRightsCase())
+        XCTAssertEqual(ReminderPlanner.plans(flights: [f]).count, 1)
+        f.disruptionRaw = Eu261.Disruption.cancellation.rawValue
+        XCTAssertEqual(f.status, .scheduled, "die App selbst setzt den Stand nie")
+        XCTAssertFalse(f.isUpcoming())
+        XCTAssertTrue(f.isRightsCase())
+        XCTAssertTrue(ReminderPlanner.plans(flights: [f]).isEmpty)
+        XCTAssertEqual(Plan.used([f]), 0)
+        // Solange die Ersatzflug-Frage offen ist, bleibt der Weg zu den Rechten auf der Detailseite.
+        XCTAssertEqual(f.rights.amount, 0)
+        XCTAssertTrue(f.rights.verdict.isOpenQuestion)
+        // Zurück auf „Nichts“: wieder ein kommender Flug mit Erinnerung.
+        f.disruptionRaw = Eu261.Disruption.none.rawValue
+        XCTAssertTrue(f.isUpcoming())
+        XCTAssertEqual(ReminderPlanner.plans(flights: [f]).count, 1)
+    }
+
+    func testDeniedBoardingIsARightsCaseAtOnce() {
+        let f = soon(-0.5)
+        XCTAssertFalse(f.isRightsCase())
+        f.disruptionRaw = Eu261.Disruption.deniedBoarding.rawValue
+        XCTAssertTrue(f.isRightsCase())
+        let sample = DemoData.flights()[5]
+        XCTAssertFalse(sample.isRightsCase())
+    }
+
+    // Logbuch: Ein annullierter Flug wurde nicht geflogen, außer es gab einen Ersatzflug.
+    func testCancelledFlightCountsOnlyWithReplacement() {
+        let f = soon(-30)
+        XCTAssertEqual(LogbookStats.make([f]).flights, 1)
+        f.disruptionRaw = Eu261.Disruption.cancellation.rawValue
+        XCTAssertEqual(LogbookStats.make([f]).flights, 0)
+        XCTAssertTrue(LogbookStats.csv([f]).contains(",cancelled"))
+        f.rerouted = true
+        XCTAssertEqual(LogbookStats.make([f]).flights, 1)
+    }
+
+    // Bahn als Maß: 3 Stunden Verspätung liegen genau an der Schwelle, der weiteste Flug füllt die Zeile.
+    func testRunwayScales() {
+        XCTAssertEqual(RightsView.delayShare(0), 0)
+        XCTAssertEqual(RightsView.delayShare(90), 0.5)
+        XCTAssertEqual(RightsView.delayShare(221), 1)
+        XCTAssertEqual(LogbookView.share(2305, longest: 2305), 1)
+        XCTAssertEqual(LogbookView.share(1152.5, longest: 2305), 0.5)
+        XCTAssertEqual(LogbookView.share(nil, longest: 0), 0.12)
     }
 
     func testSubscriptionIsAlwaysCalledPlus() {

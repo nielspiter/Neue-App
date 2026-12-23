@@ -133,11 +133,9 @@
 "log.earth" = "Once around the Earth";
 "log.earthLeft" = "%@ km to go";
 "log.earthDone" = "done +%@ km";
-"log.places" = "Places";
 "log.airports" = "Airports";
 "log.countries" = "Countries";
 "log.airlines" = "Airlines";
-"log.recent" = "Recent flights";
 "log.empty" = "Flights you have flown appear here.";
 "log.export" = "Share as table (CSV)";
 "me.flights" = "Flights saved";
@@ -283,7 +281,6 @@
 "edit.leave" = "Leave home";
 "edit.boarding" = "Boarding";
 "edit.dayFooter" = "These times appear on the runway in the last 3 hours.";
-"live.gate" = "Gate %@";
 "rights.fromFlight" = "open from 1 flight";
 "rights.nothingOpen" = "nothing open right now";
 "rights.claimFor" = "Claim %1$@ for %2$@";
@@ -291,3 +288,6 @@
 "rights.reroutedText" = "If the replacement arrived soon after, you get less or nothing. The amount is only fixed once you answer.";
 "rights.enterArrival" = "Enter arrival with the replacement";
 "rights.check.rerouted" = "Replacement flight";
+"flights.cancelled" = "%@ cancelled";
+"flights.claim" = "Check your rights";
+"add.orNumber" = "or flight number";

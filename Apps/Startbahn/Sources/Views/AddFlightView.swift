@@ -23,6 +23,7 @@ struct AddFlightView: View {
     /// Fertiger Flug, der auf Plus wartet: Nach dem Kauf wird er ohne neue Eingabe gespeichert.
     @State private var waiting: FlightDraft?
     @FocusState private var focused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var days: [Date] {
         let cal = Calendar.current
@@ -38,23 +39,7 @@ struct AddFlightView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(text: T("add.title"))
-                    scanCard
-                    Text(T("add.number")).font(Typo.text(14)).foregroundStyle(Palette.muted).padding(.top, 24)
-                    TextField(T("add.number"), text: $number, prompt: Text(T("add.number.hint")).foregroundStyle(Palette.muted))
-                        .font(Typo.light(40, .largeTitle))
-                        .textInputAutocapitalization(.characters)
-                        .autocorrectionDisabled()
-                        .focused($focused)
-                        .submitLabel(.continue)
-                        .onSubmit(enter)
-                        .padding(.vertical, 8)
-                        .overlay(alignment: .bottom) { Rectangle().fill(focused ? Palette.accent : Palette.hair).frame(height: focused ? 1.5 : 1) }
-                        .accessibilityIdentifier("flightNumber")
-
-                    Text(T("add.day")).font(Typo.text(14)).foregroundStyle(Palette.muted).padding(.top, 20)
-                    dayRow
-                    Text(T("add.handNote")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
+                    AddPass { scanPart } bottom: { handPart }
                     if showDatePicker {
                         DatePicker(T("add.day"), selection: $day, displayedComponents: .date)
                             .datePickerStyle(.graphical)
@@ -100,29 +85,49 @@ struct AddFlightView: View {
         }
     }
 
-    /// Karte mit Bordkarten-Umriss, 160 pt hoch: der schnellste Weg steht oben.
-    private var scanCard: some View {
-        Button { showScanner = true } label: {
-            BoardingPassCard {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("scan.button")).font(Typo.text(18, .semibold, .headline)).foregroundStyle(Palette.ink)
-                    Text(T("scan.what")).font(Typo.text(14)).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
-                }
-                .frame(minHeight: 136)
-            } stub: {
-                Image(systemName: "barcode.viewfinder").font(.system(size: 44, weight: .light)).foregroundStyle(Palette.accent)
-                    .frame(maxHeight: .infinity)
-            }
-            .fixedSize(horizontal: false, vertical: true)
+    /// Oberer Teil der Bordkarte: der schnellste Weg. Eigener Strichcode statt Symbol.
+    private var scanPart: some View {
+        VStack(spacing: 0) {
+            BarcodeArt().frame(height: typeSize.isAccessibilitySize ? 64 : 108).padding(.horizontal, 10)
+            Button(T("scan.button")) { showScanner = true }
+                .buttonStyle(BlockButtonStyle())
+                .accessibilityIdentifier("scanPass")
+                .padding(.top, 20)
+            Text(T("scan.what")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("scanPass")
+        .padding(.horizontal, 18).padding(.top, 24).padding(.bottom, 22)
+    }
+
+    /// Unter der Lochlinie: Nummer und Tag von Hand.
+    private var handPart: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("add.orNumber")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                TextField(T("add.number"), text: $number, prompt: Text(T("add.number.hint")).foregroundStyle(Palette.muted))
+                    .font(Typo.light(40, .largeTitle))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .focused($focused)
+                    .submitLabel(.continue)
+                    .onSubmit(enter)
+                    .padding(.vertical, 6)
+                    .overlay(alignment: .bottom) { Rectangle().fill(focused ? Palette.accent : Palette.hair).frame(height: focused ? 1.5 : 1) }
+                    .accessibilityIdentifier("flightNumber")
+            }
+            .padding(.horizontal, 18)
+            dayRow.padding(.top, 8)
+            Text(T("add.handNote")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 8).padding(.horizontal, 18)
+        }
+        .padding(.top, 18).padding(.bottom, 18)
     }
 
     private var dayRow: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: 4) {
                     ForEach(days, id: \.self) { d in
                         dayCard(top: label(d), date: d.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)),
                                 on: Calendar.current.isDate(d, inSameDayAs: day)) { day = d; showDatePicker = false }
@@ -133,9 +138,8 @@ struct AddFlightView: View {
                 }
                 .padding(.vertical, 6)
             }
-            // Vier Karten füllen genau die Breite zwischen den Rändern; beim Schieben laufen sie bis an die Kante.
-            .contentMargins(.horizontal, 18, for: .scrollContent)
-            .padding(.horizontal, -18)
+            // Vier Tage füllen genau die Breite der Bordkarte.
+            .contentMargins(.horizontal, 10, for: .scrollContent)
             .onAppear {
                 if let today = days.first(where: { Calendar.current.isDateInToday($0) }) { proxy.scrollTo(today, anchor: .leading) }
             }
@@ -162,7 +166,7 @@ struct AddFlightView: View {
                     .lineLimit(1)
                 if let date {
                     Text(date)
-                        .font(Typo.text(17, .semibold, .headline))
+                        .font(Typo.text(16, .semibold, .headline))
                         .foregroundStyle(on ? Palette.accent : Palette.ink)
                         .lineLimit(1)
                 } else {
@@ -171,8 +175,8 @@ struct AddFlightView: View {
                         .foregroundStyle(on ? Palette.accent : Palette.ink)
                 }
             }
-            .padding(.horizontal, 8)
-            .frame(minWidth: max(64, (UIScreen.main.bounds.width - 60) / 4), minHeight: 68)
+            .padding(.horizontal, 6)
+            .frame(minWidth: max(64, (UIScreen.main.bounds.width - 36 - 20 - 12) / 4), minHeight: 68)
             // Leicht: gewählt = getönte Fläche + feine Akzentlinie, sonst nur Haarlinie (Blindprüfung 15.12.).
             .background(on ? Palette.tint : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Palette.accent : Color.clear, lineWidth: 1.5))

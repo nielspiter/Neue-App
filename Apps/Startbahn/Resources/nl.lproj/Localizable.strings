@@ -133,11 +133,9 @@
 "log.earth" = "Eén keer rond de aarde";
 "log.earthLeft" = "nog %@ km";
 "log.earthDone" = "gehaald +%@ km";
-"log.places" = "Plaatsen";
 "log.airports" = "Luchthavens";
 "log.countries" = "Landen";
 "log.airlines" = "Airlines";
-"log.recent" = "Laatste vluchten";
 "log.empty" = "Gevlogen vluchten verschijnen hier.";
 "log.export" = "Delen als tabel (CSV)";
 "me.flights" = "Vluchten bewaard";
@@ -283,7 +281,6 @@
 "edit.leave" = "Vertrekken";
 "edit.boarding" = "Boarding";
 "edit.dayFooter" = "Deze tijden staan de laatste 3 uur op de startbaan.";
-"live.gate" = "Gate %@";
 "rights.fromFlight" = "open van 1 vlucht";
 "rights.nothingOpen" = "niets open";
 "rights.claimFor" = "%1$@ claimen voor %2$@";
@@ -291,3 +288,6 @@
 "rights.reroutedText" = "Kwam de vervangende vlucht snel aan, dan krijgt u minder of niets. Het bedrag hangt af van uw antwoord.";
 "rights.enterArrival" = "Aankomst met die vlucht invullen";
 "rights.check.rerouted" = "Vervangende vlucht";
+"flights.cancelled" = "%@ geannuleerd";
+"flights.claim" = "Rechten bekijken";
+"add.orNumber" = "of vluchtnummer";

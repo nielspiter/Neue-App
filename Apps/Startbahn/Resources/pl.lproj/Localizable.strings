@@ -133,11 +133,9 @@
 "log.earth" = "Raz dookoła Ziemi";
 "log.earthLeft" = "jeszcze %@ km";
 "log.earthDone" = "zrobione +%@ km";
-"log.places" = "Miejsca";
 "log.airports" = "Lotniska";
 "log.countries" = "Kraje";
 "log.airlines" = "Linie lotnicze";
-"log.recent" = "Ostatnie loty";
 "log.empty" = "Tu pojawią się odbyte loty.";
 "log.export" = "Udostępnij jako tabelę (CSV)";
 "me.flights" = "Zapisane loty";
@@ -283,7 +281,6 @@
 "edit.leave" = "Wyjście z domu";
 "edit.boarding" = "Boarding";
 "edit.dayFooter" = "Te godziny pojawiają się na pasie w ostatnich 3 godzinach.";
-"live.gate" = "Bramka %@";
 "rights.fromFlight" = "do odzyskania z 1 lotu";
 "rights.nothingOpen" = "nic do odzyskania";
 "rights.claimFor" = "Żądaj %1$@ za %2$@";
@@ -291,3 +288,6 @@
 "rights.reroutedText" = "Jeśli lot zastępczy przyleciał niedługo potem, należy się mniej albo nic. Kwota zależy od Twojej odpowiedzi.";
 "rights.enterArrival" = "Podaj przylot lotem zastępczym";
 "rights.check.rerouted" = "Lot zastępczy";
+"flights.cancelled" = "%@ odwołany";
+"flights.claim" = "Sprawdź prawa";
+"add.orNumber" = "lub numer lotu";

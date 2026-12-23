@@ -133,11 +133,9 @@
 "log.earth" = "Einmal um die Erde";
 "log.earthLeft" = "noch %@ km";
 "log.earthDone" = "geschafft +%@ km";
-"log.places" = "Orte";
 "log.airports" = "Flughäfen";
 "log.countries" = "Länder";
 "log.airlines" = "Airlines";
-"log.recent" = "Letzte Flüge";
 "log.empty" = "Geflogene Flüge erscheinen hier.";
 "log.export" = "Als Tabelle teilen (CSV)";
 "me.flights" = "Flüge gespeichert";
@@ -283,7 +281,6 @@
 "edit.leave" = "Losfahren";
 "edit.boarding" = "Boarding";
 "edit.dayFooter" = "Diese Uhrzeiten stehen in den letzten 3 Stunden auf der Startbahn.";
-"live.gate" = "Gate %@";
 "rights.fromFlight" = "offen aus 1 Flug";
 "rights.nothingOpen" = "gerade nichts offen";
 "rights.claimFor" = "%1$@ für %2$@ fordern";
@@ -291,3 +288,6 @@
 "rights.reroutedText" = "Kam der Ersatzflug bald an, gibt es weniger oder nichts. Erst mit Ihrer Antwort steht der Betrag fest.";
 "rights.enterArrival" = "Ankunft mit dem Ersatzflug eintragen";
 "rights.check.rerouted" = "Ersatzflug";
+"flights.cancelled" = "%@ annulliert";
+"flights.claim" = "Rechte prüfen";
+"add.orNumber" = "oder Flugnummer";

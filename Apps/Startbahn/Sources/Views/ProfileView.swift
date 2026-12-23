@@ -77,7 +77,6 @@ struct ProfileView: View {
         for f in (try? context.fetch(FetchDescriptor<Flight>())) ?? [] { context.delete(f) }
         try? context.save()
         Prefs.reset(defaults)
-        FlightLive.sync([])
     }
 
     private func deleteAll() {

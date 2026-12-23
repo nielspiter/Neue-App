@@ -133,11 +133,9 @@
 "log.earth" = "Un tour de la Terre";
 "log.earthLeft" = "encore %@ km";
 "log.earthDone" = "réussi +%@ km";
-"log.places" = "Lieux";
 "log.airports" = "Aéroports";
 "log.countries" = "Pays";
 "log.airlines" = "Compagnies";
-"log.recent" = "Derniers vols";
 "log.empty" = "Les vols effectués apparaissent ici.";
 "log.export" = "Partager en tableau (CSV)";
 "me.flights" = "Vols enregistrés";
@@ -283,7 +281,6 @@
 "edit.leave" = "Partir de chez vous";
 "edit.boarding" = "Embarquement";
 "edit.dayFooter" = "Ces heures apparaissent sur la piste pendant les 3 dernières heures.";
-"live.gate" = "Porte %@";
 "rights.fromFlight" = "à réclamer pour 1 vol";
 "rights.nothingOpen" = "rien à réclamer";
 "rights.claimFor" = "Réclamer %1$@ pour %2$@";
@@ -291,3 +288,6 @@
 "rights.reroutedText" = "Si le vol de remplacement est arrivé peu après, l’indemnité est réduite ou nulle. Le montant dépend de votre réponse.";
 "rights.enterArrival" = "Saisir l’arrivée avec ce vol";
 "rights.check.rerouted" = "Vol de remplacement";
+"flights.cancelled" = "%@ annulé";
+"flights.claim" = "Vérifier vos droits";
+"add.orNumber" = "ou numéro de vol";

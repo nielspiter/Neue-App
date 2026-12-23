@@ -74,6 +74,9 @@ enum Eu261 {
             case .needsAirline, .needsReroute, .ukRules, .unknown: return false
             }
         }
+
+        /// Wartet auf eine Antwort des Nutzers.
+        var isOpenQuestion: Bool { self == .needsAirline || self == .needsReroute }
     }
 
     /// Ein Prüfpunkt mit Text-Schlüssel und Ergebnis (für „Warum“).

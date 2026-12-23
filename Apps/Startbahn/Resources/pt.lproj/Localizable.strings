@@ -133,11 +133,9 @@
 "log.earth" = "Uma volta à Terra";
 "log.earthLeft" = "faltam %@ km";
 "log.earthDone" = "conseguido +%@ km";
-"log.places" = "Lugares";
 "log.airports" = "Aeroportos";
 "log.countries" = "Países";
 "log.airlines" = "Companhias";
-"log.recent" = "Últimos voos";
 "log.empty" = "Os voos realizados aparecem aqui.";
 "log.export" = "Partilhar como tabela (CSV)";
 "me.flights" = "Voos guardados";
@@ -283,7 +281,6 @@
 "edit.leave" = "Sair de casa";
 "edit.boarding" = "Embarque";
 "edit.dayFooter" = "Estas horas aparecem na pista nas últimas 3 horas.";
-"live.gate" = "Porta %@";
 "rights.fromFlight" = "por reclamar de 1 voo";
 "rights.nothingOpen" = "nada por reclamar";
 "rights.claimFor" = "Reclamar %1$@ do %2$@";
@@ -291,3 +288,6 @@
 "rights.reroutedText" = "Se o voo alternativo chegou pouco depois, recebe menos ou nada. O valor depende da sua resposta.";
 "rights.enterArrival" = "Indicar a chegada com esse voo";
 "rights.check.rerouted" = "Voo alternativo";
+"flights.cancelled" = "%@ cancelado";
+"flights.claim" = "Verificar direitos";
+"add.orNumber" = "ou número do voo";

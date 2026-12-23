@@ -23,6 +23,8 @@ struct FlightsView: View {
     @State private var path: [UUID] = []
 
     private var upcoming: [Flight] { flights.filter { $0.isUpcoming() } }
+    /// Annulliert, aber der geplante Tag ist noch nicht vorbei: Der Weg zum Geld steht dann oben.
+    private var cancelled: [Flight] { flights.filter { !$0.isSample && $0.isCancelled && $0.scheduledArrival > .now } }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -32,6 +34,7 @@ struct FlightsView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if flights.contains(where: \.isSample) { sampleNote }
                     if nav.remindersDenied { reminderNote }
+                    cancelledNotes
                     if let next = upcoming.first {
                         if StartVariant.boardFirst {
                             // Alternative B (BEGRUENDUNG.md, Start): Abflugtafel zuerst, ohne große Zeit und Bordkarte.
@@ -72,6 +75,7 @@ struct FlightsView: View {
     private var leer: some View {
         VStack(alignment: .leading, spacing: 0) {
             PageTitle(text: T("flights.empty.title"))
+            cancelledNotes
             ViewThatFits(in: .vertical) {
                 VStack(alignment: .leading, spacing: 18) {
                     Spacer(minLength: 0)
@@ -91,6 +95,28 @@ struct FlightsView: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .padding(.horizontal, 18).padding(.bottom, 14)
+    }
+
+    private var cancelledNotes: some View {
+        ForEach(cancelled, id: \.uuid) { f in
+            Button {
+                nav.rightsFlight = f.uuid
+                nav.tab = .rights
+            } label: {
+                FlexRow(spacing: 10) {
+                    Text(T("flights.cancelled", f.displayNumber)).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
+                    FlexGap()
+                    Text(T("flights.claim")).font(Typo.text(14, .semibold)).foregroundStyle(Palette.accent)
+                }
+                .multilineTextAlignment(.leading)
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .frame(minHeight: 48)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 8)
+        }
     }
 
     private var leerSatz: some View {

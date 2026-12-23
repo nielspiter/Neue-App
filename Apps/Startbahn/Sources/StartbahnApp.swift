@@ -111,7 +111,7 @@ enum ReminderPlanner {
     /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar). Nur eigene, kommende, nicht annullierte Flüge; nichts in der Vergangenheit.
     static func plans(flights: [Flight], now: Date = .now) -> [Item] {
         var out: [Item] = []
-        for f in flights where !f.isSample && f.status != .cancelled && f.departure > now {
+        for f in flights where !f.isSample && !f.isCancelled && f.departure > now {
             let key = f.uuid.uuidString
             let tz = f.originAirport?.timeZone
             let title = "\(f.displayNumber) · \(f.origin) → \(f.destination)"

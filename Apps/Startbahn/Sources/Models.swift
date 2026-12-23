@@ -115,7 +115,18 @@ final class Flight {
     var durationMinutes: Int { max(0, Int(scheduledArrival.timeIntervalSince(scheduledDeparture) / 60)) }
     var distanceKm: Double? { Airports.distanceKm(origin, destination) }
 
-    func isUpcoming(now: Date = .now) -> Bool { arrival > now && status != .cancelled }
+    /// Annulliert laut Nutzer („Was ist passiert?“) oder laut Stand. Überall diese eine Regel: Start, Erinnerungen, Rechte, Logbuch.
+    var isCancelled: Bool { disruption == .cancellation || (disruption == .none && status == .cancelled) }
+
+    func isUpcoming(now: Date = .now) -> Bool { arrival > now && !isCancelled }
+
+    /// Zählt im Logbuch: gelandet, und bei einer Annullierung nur mit Ersatzflug.
+    func isFlown(now: Date = .now) -> Bool { arrival <= now && (!isCancelled || rerouted == true) }
+
+    /// Gehört in die Rechte-Liste: vorbei, annulliert, nicht mitgenommen oder verspätet. Nie Beispiele.
+    func isRightsCase(now: Date = .now) -> Bool {
+        !isSample && (!isUpcoming(now: now) || disruption != .none || arrivalDelayMinutes >= 15)
+    }
 
     /// Eingabe für den Rechte-Prüfer; die Störung wird aus Stand und Zeiten abgeleitet, wenn der Nutzer nichts gewählt hat.
     var rightsInput: Eu261.Input {

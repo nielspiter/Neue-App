@@ -13,7 +13,7 @@ struct LogbookView: View {
 
     private var stats: LogbookStats { LogbookStats.make(flights, year: allYears ? nil : year) }
     private var flown: [Flight] {
-        flights.filter { !$0.isSample && $0.arrival <= .now && $0.status != .cancelled }
+        flights.filter { !$0.isSample && $0.isFlown() }
             .filter { allYears || Calendar.current.component(.year, from: $0.scheduledDeparture) == year }
     }
 
@@ -38,36 +38,23 @@ struct LogbookView: View {
                         }
                     }
                     counters
-                    SectionRow(title: T("log.places"))
-                    fact(T("log.airports"), stats.airports.count, strong: true)
-                    fact(T("log.countries"), stats.countries.count)
-                    fact(T("log.airlines"), stats.airlines.count)
-
-                    SectionRow(title: T("log.recent"), trailing: "km")
+                    places
                     if flown.isEmpty {
-                        Text(T("log.empty")).font(Typo.text(15)).foregroundStyle(Palette.ink).padding(.vertical, 8)
+                        Text(T("log.empty")).font(Typo.text(15)).foregroundStyle(Palette.ink).padding(.vertical, 16)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    ForEach(Array(flown.prefix(30).enumerated()), id: \.element.uuid) { i, f in
-                        TableRow(strong: i == 0) {
-                            Text(f.scheduledDeparture.day(.dateTime.day(.twoDigits).month(.twoDigits), in: f.originAirport?.timeZone))
-                                .font(Typo.mono(13)).foregroundStyle(Palette.muted).frame(minWidth: 52, alignment: .leading)
-                            Text("\(f.origin)–\(f.destination)").font(Typo.mono(15)).foregroundStyle(Palette.ink)
-                            Text(f.displayNumber).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                            FlexGap()
-                            if f.rights.amount > 0, f.claimedAt == nil {
-                                Button(T("flights.check", f.rights.amount)) { nav.rightsFlight = f.uuid; nav.tab = .rights }
-                                    .font(Typo.text(13, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 28)
-                            }
-                            Text(f.distanceKm.map(\.whole) ?? "–").font(Typo.mono(15)).foregroundStyle(Palette.ink)
-                        }
-                        .accessibilityElement(children: .contain)
-                    }
+                    let shown = Array(flown.prefix(30))
+                    let longest = shown.compactMap(\.distanceKm).max() ?? 0
+                    ForEach(shown, id: \.uuid) { strecke($0, longest: longest) }
                     exportButton.padding(.top, 16)
                 }
                 .padding(.horizontal, 18).padding(.bottom, 24)
             }
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: UUID.self) { id in
+                if let f = flights.first(where: { $0.uuid == id }) { FlightDetailView(flight: f) }
+            }
         }
     }
 
@@ -81,7 +68,7 @@ struct LogbookView: View {
     private var counters: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(stats.km.whole).font(Typo.light(56)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.5)
+                Text(stats.km.whole).font(Typo.light(64)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.5)
                 Text("km").font(Typo.light(22)).foregroundStyle(Palette.muted)
             }
             .padding(.top, 6)
@@ -89,6 +76,7 @@ struct LogbookView: View {
                 .font(Typo.text(15)).foregroundStyle(Palette.muted).padding(.top, 2)
 
             let share = min(1, stats.km / LogbookStats.earthCircumferenceKm)
+            RunwayLine(progress: share).padding(.top, 20)
             FlexRow {
                 FieldLabel(text: T("log.earth"))
                 FlexGap()
@@ -96,20 +84,68 @@ struct LogbookView: View {
                            ? T("log.earthDone", (stats.km - LogbookStats.earthCircumferenceKm).whole)
                            : T("log.earthLeft", (LogbookStats.earthCircumferenceKm - stats.km).whole))
             }
-            .padding(.top, 22)
-            RunwayLine(progress: share).padding(.top, 6)
+            .padding(.top, 2)
         }
         .padding(.bottom, 6)
         .accessibilityElement(children: .combine)
     }
 
-    private func fact(_ label: String, _ n: Int, strong: Bool = false) -> some View {
-        TableRow(strong: strong) {
-            Text(label).font(Typo.text(15)).foregroundStyle(Palette.ink)
-            FlexGap()
-            Text("\(n)").font(Typo.mono(15)).foregroundStyle(Palette.ink)
+    /// Drei Zahlen nebeneinander statt drei Zeilen.
+    private var places: some View {
+        FlexRow(alignment: .top, spacing: 8) {
+            place(stats.airports.count, T("log.airports"))
+            place(stats.countries.count, T("log.countries"))
+            place(stats.airlines.count, T("log.airlines"))
         }
+        .padding(.top, 24).padding(.bottom, 18)
+    }
+
+    private func place(_ n: Int, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("\(n)").font(Typo.light(28, .title)).foregroundStyle(Palette.ink)
+            Text(label).font(Typo.text(13)).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Länge der Linie im Verhältnis zum weitesten Flug; ein Rest bleibt immer sichtbar.
+    static func share(_ km: Double?, longest: Double) -> Double {
+        guard let km, longest > 0 else { return 0.12 }
+        return min(1, max(0.12, km / longest))
+    }
+
+    /// Ein Flug: Strecke, darunter die Linie so lang wie der Flug weit war, mit Flugzeug am Ende.
+    private func strecke(_ f: Flight, longest: Double) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            NavigationLink(value: f.uuid) {
+                VStack(alignment: .leading, spacing: 6) {
+                    FlexRow(alignment: .firstTextBaseline, spacing: 8) {
+                        Text("\(f.originAirport?.city ?? f.origin) → \(f.destinationAirport?.city ?? f.destination)")
+                            .font(Typo.text(18, .semibold, .headline)).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        FlexGap()
+                        Text(f.distanceKm.map { $0.whole + " km" } ?? "–").font(Typo.mono(15))
+                    }
+                    RouteTrace(share: Self.share(f.distanceKm, longest: longest))
+                }
+                .foregroundStyle(Palette.ink)
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            FlexRow(spacing: 8) {
+                Text(f.scheduledDeparture.day(.dateTime.day().month(.abbreviated), in: f.originAirport?.timeZone) + " · " + f.displayNumber)
+                    .font(Typo.text(13).monospacedDigit()).foregroundStyle(Palette.muted)
+                FlexGap()
+                if f.rights.amount > 0, f.claimedAt == nil {
+                    Button(T("flights.check", f.rights.amount)) { nav.rightsFlight = f.uuid; nav.tab = .rights }
+                        .font(Typo.text(14, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
+                }
+            }
+            .frame(minHeight: 32)
+        }
+        .padding(.top, 16).padding(.bottom, 8)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
 
     @ViewBuilder

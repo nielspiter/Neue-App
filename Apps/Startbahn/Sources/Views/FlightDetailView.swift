@@ -25,7 +25,7 @@ struct FlightDetailView: View {
                 PageTitle(text: T("detail.route", flight.originAirport?.city ?? flight.origin, flight.destinationAirport?.city ?? flight.destination), size: 30)
 
                 DetailPass(flight: flight)
-                if flight.status == .cancelled {
+                if flight.isCancelled {
                     Text(T("status.cancelled")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.signal).padding(.top, 10)
                 }
 
@@ -37,14 +37,15 @@ struct FlightDetailView: View {
                 if !flight.aircraft.isEmpty { fact(T("detail.aircraft"), flight.aircraft) }
                 if !flight.bookingCode.isEmpty { fact(T("detail.booking"), flight.bookingCode) }
 
-                if flight.rights.amount > 0 {
+                // Auch wenn noch eine Frage offen ist (Ersatzflug, Sitz der Airline), führt ein Weg zu den Rechten.
+                if flight.rights.amount > 0 || flight.rights.verdict.isOpenQuestion {
                     SectionRow(title: T("tab.rights"))
                     Button {
                         nav.rightsFlight = flight.uuid
                         nav.tab = .rights
                     } label: {
                         FlexRow {
-                            Text(T("detail.rights", flight.rights.amount)).font(Typo.text(15, .bold, .headline))
+                            Text(flight.rights.amount > 0 ? T("detail.rights", flight.rights.amount) : T("flights.claim")).font(Typo.text(15, .bold, .headline))
                                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                             FlexGap()
                             Stamp(text: "EU 261")
