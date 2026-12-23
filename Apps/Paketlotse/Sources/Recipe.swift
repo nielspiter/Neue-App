@@ -75,6 +75,8 @@ enum Palette {
     static let linie = dynamic(0xE8ECF2, 0x232B38)
     /// Schalter an: dunkel nicht fast weiß, sonst verschwände der weiße Knopf des Schalters.
     static let schalter = dynamic(0x10151F, 0x6F8FC9)
+    /// Fläche von „Einfügen“.
+    static let einfuegen = dynamic(0xEEF1F6, 0x232B38)
     /// Problem, Verzögert, Zustellversuch, Überfällig.
     static let problem = dynamic(0xB3261E, 0xFF8A7A)
     /// Frist mit null bis drei Tagen.

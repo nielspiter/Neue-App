@@ -54,7 +54,7 @@
 "pickup.deadline" = "Pick up by";
 "pickup.footer" = "The app reminds you before the deadline ends. Lockers that only accept the DHL app do not open with this code.";
 "pickup.empty.title" = "Nothing to pick up";
-"pickup.empty.text" = "If a parcel is waiting at a Packstation or post office, set the status to “Ready for pickup” and enter the code.";
+"pickup.empty.text" = "Is a parcel ready? Select it and enter the code.";
 "pickup.edit" = "Edit details";
 "pickup.overdue" = "Deadline passed (%@)";
 "pickup.done" = "Picked up";
@@ -130,9 +130,7 @@
 "returns.next.setDeadline" = "Add return deadline";
 "status.attempted" = "Delivery attempted";
 "status.delayed" = "Delayed";
-"me.plan.count" = "%d of %d active shipments (free)";
-"me.plan.free" = "A slot frees up as soon as a shipment is delivered or deleted.";
-"me.plan.full" = "All slots used. One frees up when a shipment is delivered – or go unlimited with Plus.";
+"me.plan.free" = "A slot frees up as soon as a shipment is delivered.";
 "settings.remind.expected" = "Delivery day";
 "settings.remind.pickup" = "Pickup deadline (day before)";
 "settings.remind.returnBy" = "Return deadline (2 days before)";
@@ -147,11 +145,8 @@
 "pay.year" = "Yearly";
 "pay.month" = "Monthly";
 "pay.per" = "per %@";
-"pay.trial.note" = "%d-day free trial";
 "pay.period.year" = "year";
 "pay.period.month" = "month";
-"pay.fine.trial" = "%1$d days free. First charge on %2$@: %3$@ per %4$@. Renews automatically. Cancel anytime, at least 24 hours before it ends.";
-"pay.fine.plain" = "%1$@ per %2$@. Renews automatically, cancel anytime in Settings.";
 "pay.reminder" = "We will remind you on day %d with a notification before the free trial ends.";
 "pay.reminder.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
 "pay.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
@@ -170,8 +165,8 @@
 "pay.restore" = "Restore";
 "pay.terms" = "Terms";
 "pay.privacy" = "Privacy";
-"pay.line.trial" = "First charge %1$@: %2$@ per %3$@";
-"pay.line" = "%1$@ per %2$@, cancel anytime";
+"pay.line.trial" = "First charge %1$@: %2$@ per %3$@.";
+"pay.line" = "%1$@ per %2$@.";
 "onb.price.trial" = "Free to use. Plus is optional: %1$d days free, then %2$@ per %3$@.";
 "onb.price" = "Free to use. Plus is optional: %1$@ per %2$@.";
 "onb.price.none" = "Free to use. Plus is optional.";
@@ -196,7 +191,7 @@
 "returns.next.waiting" = "Waiting for the money";
 "remind.pickup.today" = "Today is the last pickup day (%@).";
 "remind.tooLate" = "It is too late for a reminder before this deadline.";
-"me.count.shipments" = "Open parcels";
+"me.count.shipments" = "Active shipments";
 "me.count.returns" = "Open returns";
 "q.welcome.line" = "Plus all parcels and returns in one list. Up to 5 open parcels free, no account.";
 "detail.againToday" = "Out for delivery again today";
@@ -261,3 +256,7 @@
 "returns.delete.confirm" = "Delete this return?";
 "state.open" = "expanded";
 "state.closed" = "collapsed";
+"me.plan.value" = "%d of %d";
+"pickup.choose" = "Select parcel";
+"q.welcome.short" = "All parcels and returns in one list.";
+"pay.renews" = "Renews automatically. Cancel up to 24 hours before it ends.";

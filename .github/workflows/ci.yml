@@ -116,6 +116,19 @@ jobs:
           xcodebuild test -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
             -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd-${{ matrix.app }}" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/test-${{ matrix.app }}.log" | tail -n 120
+      # Nur auf diesem Wegwerf-Zweig: Kern-Tests auf demselben Mac, weil der eigene Auftrag bei App-Zweigen entfaellt.
+      - name: Kern-Tests mitlaufen lassen
+        if: success() || failure()
+        continue-on-error: true
+        working-directory: Packages/PhotoCore
+        run: |
+          SIM=$(../../scripts/pick_simulator.sh)
+          set -o pipefail
+          SCHEME=PhotoCore
+          if xcodebuild -list 2>/dev/null | grep -q "PhotoCore-Package"; then SCHEME=PhotoCore-Package; fi
+          xcodebuild test -scheme "$SCHEME" -destination "id=$SIM" -skipPackagePluginValidation > "$RUNNER_TEMP/kern.log" 2>&1 && ok=0 || ok=$?
+          grep -E "testTrialReminder|error:|Test Case .* failed|Executed .* tests" "$RUNNER_TEMP/kern.log" | tail -n 60
+          exit $ok
       - name: Rote Tests mit Namen
         if: failure()
         working-directory: Apps/${{ matrix.app }}

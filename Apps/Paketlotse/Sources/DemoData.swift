@@ -4,7 +4,7 @@ import SwiftData
 /// Beispieldaten für Bildschirmfotos in der CI (`-seedDemo YES`, Auswahl mit `-demo`). Gespeichert wird dabei nur im Arbeitsspeicher.
 @MainActor
 enum DemoData {
-    /// Arten: "" = heute kommt etwas · abholung = nichts heute, keine Termine · drei = drei heute, drei Abholungen, zwei Ausnahmen ·
+    /// Arten: "" = heute kommt etwas · abholung = nichts heute, keine Termine · drei = drei heute, drei Abholungen, zwei Ausnahmen · fuenf = fünf heute ·
     /// lang = zwanzig Sendungen · ohne = keine Termine · problem = nur Ausnahmen · frist = Abholung ohne Code und Tag · letzter = letzter Abholtag ·
     /// langername = Abholung mit langem Namen · tage3, tage14 = so viele Tage bleiben mit heute
     static func seed(into context: ModelContext, art: String = "") {
@@ -77,10 +77,15 @@ enum DemoData {
         case "tage14": return [jacke(frist: 13)] + ohneTage()
         case "drei":
             return [schuhe, sendung("demo.paper", Carriers.dhl, form: 1, .outForDelivery, erwartet: 0, seit: 1),
-                    sendung("demo.teapot", Carriers.dhl, form: 4, .outForDelivery, erwartet: 0, seit: 0), jacke(),
+                    sendung("demo.teapot", Carriers.dhl, form: 5, .outForDelivery, erwartet: 0, seit: 0), jacke(),
                     abholung("demo.coffee", Carriers.dpd, form: 2, code: "7 041 556", ort: .parcelShop, adresse: "", frist: 7),
                     abholung("demo.ink", Carriers.gls, form: 0, code: "GX4 92K", ort: .parcelShop, adresse: "", frist: 10)]
                 + ausnahmen() + [buecher, lampe, kabel]
+        case "fuenf":
+            return [schuhe, sendung("demo.paper", Carriers.dhl, form: 1, .outForDelivery, erwartet: 0, seit: 1),
+                    sendung("demo.teapot", Carriers.dhl, form: 5, .outForDelivery, erwartet: 0, seit: 0),
+                    sendung("demo.coffee", Carriers.dpd, form: 2, .outForDelivery, erwartet: 0, seit: 0),
+                    sendung("demo.ink", Carriers.gls, form: 0, .outForDelivery, erwartet: 0, seit: 0), jacke(), buecher, lampe, kabel]
         case "problem":
             let alt = sendung("demo.gift", Carriers.dhl, form: 4, seit: 4)
             alt.record(.outForDelivery, at: tag(-1))

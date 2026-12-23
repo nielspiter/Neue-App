@@ -54,7 +54,7 @@
 "pickup.deadline" = "Ophalen tot";
 "pickup.footer" = "De app herinnert je voordat de termijn afloopt. Kluizen die alleen de DHL-app accepteren, gaan niet open met deze code.";
 "pickup.empty.title" = "Niets op te halen";
-"pickup.empty.text" = "Ligt er een pakket in een Packstation of op het postkantoor, zet de status dan op “Klaar om op te halen” en vul de code in.";
+"pickup.empty.text" = "Ligt er een pakket klaar? Kies het en vul de code in.";
 "pickup.edit" = "Gegevens wijzigen";
 "pickup.overdue" = "Uiterste datum verstreken (%@)";
 "pickup.done" = "Opgehaald";
@@ -130,9 +130,7 @@
 "returns.next.setDeadline" = "Retourtermijn invullen";
 "status.attempted" = "Bezorgpoging";
 "status.delayed" = "Vertraagd";
-"me.plan.count" = "%d van %d actieve zendingen (gratis)";
-"me.plan.free" = "Er komt een plek vrij zodra een zending is bezorgd of verwijderd.";
-"me.plan.full" = "Alle plekken bezet. Er komt er een vrij als een zending is bezorgd – of onbeperkt met Plus.";
+"me.plan.free" = "Er komt een plek vrij zodra een zending is bezorgd.";
 "settings.remind.expected" = "Bezorgdag";
 "settings.remind.pickup" = "Ophaaltermijn (dag ervoor)";
 "settings.remind.returnBy" = "Retourtermijn (2 dagen ervoor)";
@@ -147,11 +145,8 @@
 "pay.year" = "Jaarlijks";
 "pay.month" = "Maandelijks";
 "pay.per" = "per %@";
-"pay.trial.note" = "%d dagen gratis proberen";
 "pay.period.year" = "jaar";
 "pay.period.month" = "maand";
-"pay.fine.trial" = "%1$d dagen gratis. Eerste afschrijving op %2$@: %3$@ per %4$@. Wordt automatisch verlengd. Op elk moment opzegbaar, uiterlijk 24 uur voor het einde.";
-"pay.fine.plain" = "%1$@ per %2$@. Wordt automatisch verlengd en kan op elk moment in Instellingen worden opgezegd.";
 "pay.reminder" = "We herinneren je op dag %d met een melding voordat de gratis proefperiode afloopt.";
 "pay.reminder.ask" = "Als je meldingen toestaat, herinneren we je op dag %d voordat de gratis proefperiode afloopt.";
 "pay.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
@@ -170,8 +165,8 @@
 "pay.restore" = "Herstellen";
 "pay.terms" = "Voorwaarden";
 "pay.privacy" = "Privacy";
-"pay.line.trial" = "Eerste afschrijving %1$@: %2$@ per %3$@";
-"pay.line" = "%1$@ per %2$@, op elk moment opzegbaar";
+"pay.line.trial" = "Eerste afschrijving %1$@: %2$@ per %3$@.";
+"pay.line" = "%1$@ per %2$@.";
 "onb.price.trial" = "Gratis te gebruiken. Plus is optioneel: %1$d dagen gratis, daarna %2$@ per %3$@.";
 "onb.price" = "Gratis te gebruiken. Plus is optioneel: %1$@ per %2$@.";
 "onb.price.none" = "Gratis te gebruiken. Plus is optioneel.";
@@ -196,7 +191,7 @@
 "returns.next.waiting" = "Wacht op het geld";
 "remind.pickup.today" = "Vandaag is de laatste ophaaldag (%@).";
 "remind.tooLate" = "Het is te laat voor een herinnering vóór deze termijn.";
-"me.count.shipments" = "Open pakketten";
+"me.count.shipments" = "Actieve zendingen";
 "me.count.returns" = "Open retouren";
 "q.welcome.line" = "En al je pakketten en retouren in één lijst. Tot 5 open pakketten gratis, zonder account.";
 "detail.againToday" = "Vandaag opnieuw in bezorging";
@@ -261,3 +256,7 @@
 "returns.delete.confirm" = "Deze retour verwijderen?";
 "state.open" = "uitgeklapt";
 "state.closed" = "ingeklapt";
+"me.plan.value" = "%d van %d";
+"pickup.choose" = "Pakket kiezen";
+"q.welcome.short" = "Al je pakketten en retouren in één lijst.";
+"pay.renews" = "Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";

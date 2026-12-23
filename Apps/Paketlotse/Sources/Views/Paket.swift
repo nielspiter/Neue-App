@@ -261,14 +261,52 @@ extension PaketBild {
     }
 }
 
+/// So viele Pakete stehen im Kopf nebeneinander, wie heute kommen: bis drei gezeichnet, jedes weitere zählt die Zahl dahinter.
+struct PaketReihe: Equatable {
+    static let meiste = 3
+    static let abstand: CGFloat = 12
+    static let schrift: CGFloat = 22
+
+    let gezeichnet: Int
+    /// „+2“: So viele stehen nicht im Bild.
+    let mehr: Int
+    /// Höchstmaße für jedes Paket der Reihe.
+    let breite: CGFloat
+    let hoehe: CGFloat
+
+    /// `zeile`: Platz zwischen den Rändern. Wird er knapp, werden die Pakete schmaler, die Reihe ragt nie hinaus.
+    init(anzahl: Int, zeile: CGFloat) {
+        let bilder = min(max(0, anzahl), Self.meiste)
+        let rest = max(0, anzahl - Self.meiste)
+        let zahl: CGFloat = rest > 0 ? Self.abstand + Self.zahlBreite(rest) : 0
+        let platz = (zeile - Self.abstand * CGFloat(max(0, bilder - 1)) - zahl) / CGFloat(max(1, bilder))
+        gezeichnet = bilder
+        mehr = rest
+        switch bilder {
+        case 0, 1:
+            breite = min(150, platz)
+            hoehe = 96
+        case 2:
+            breite = min(110, platz)
+            hoehe = 79
+        default:
+            breite = min(86, platz)
+            hoehe = 62
+        }
+    }
+
+    /// Reichlich gerechnet: Kein Zeichen von „+12“ ist in dieser Größe breiter.
+    static func zahlBreite(_ rest: Int) -> CGFloat { CGFloat("+\(rest)".count) * 15 }
+}
+
 /// Stück eines Klebebands: Felder `von` bis `bis`. Links auf Wunsch gezackt abgerissen, rechts am Ende kaum gerundet.
-private struct BandStueck: Shape {
+struct BandStueck: Shape {
     let felder: Int
     let von: Int
     let bis: Int
     var gezackt = false
     var ende = false
-    /// Um so viele Felder nach rechts gerückt.
+    /// Um so viele Felder nach rechts gerückt. Was dabei über die Zeile hinausginge, fällt weg.
     var versatz: CGFloat = 0
 
     var animatableData: CGFloat {
@@ -278,9 +316,11 @@ private struct BandStueck: Shape {
 
     func path(in r: CGRect) -> Path {
         let feld = r.width / CGFloat(max(1, felder))
-        let x0 = r.minX + feld * (CGFloat(von) + versatz), x1 = r.minX + feld * (CGFloat(bis) + versatz)
-        let ecke: CGFloat = ende ? 2 : 0
+        let x0 = min(r.maxX, r.minX + feld * (CGFloat(von) + versatz)), x1 = min(r.maxX, r.minX + feld * (CGFloat(bis) + versatz))
         var p = Path()
+        // Schmaler als die Zacken tief sind: noch nichts zu sehen.
+        guard x1 - x0 > 5 else { return p }
+        let ecke: CGFloat = ende ? 2 : 0
         p.move(to: CGPoint(x: x0, y: r.minY))
         p.addLine(to: CGPoint(x: x1 - ecke, y: r.minY))
         p.addQuadCurve(to: CGPoint(x: x1, y: r.minY + ecke), control: CGPoint(x: x1, y: r.minY))
@@ -297,7 +337,7 @@ private struct BandStueck: Shape {
     }
 }
 
-private struct BandTrennung: Shape {
+struct BandTrennung: Shape {
     let felder: Int
     let bis: Int
     var versatz: CGFloat = 0
@@ -311,39 +351,36 @@ private struct BandTrennung: Shape {
         var p = Path()
         let feld = r.width / CGFloat(max(1, felder))
         for i in 1..<max(2, bis) where i < bis {
-            p.addRect(CGRect(x: r.minX + feld * (CGFloat(i) + versatz) - 0.5, y: r.minY, width: 1, height: r.height))
+            let x = r.minX + feld * (CGFloat(i) + versatz)
+            if x < r.maxX - 0.5 { p.addRect(CGRect(x: x - 0.5, y: r.minY, width: 1, height: r.height)) }
         }
         return p
     }
 }
 
-/// Klebeband aus gleich breiten Feldern: Tage einer Frist oder belegte Gratis-Plätze. VoiceOver übergeht es.
+/// Klebeband aus gleich breiten Feldern. Es heißt überall dasselbe: So viele Tage bleiben. VoiceOver übergeht es.
 struct Klebeband: View {
     let felder: Int
-    /// Belegte Felder von links; der Rest hat die Farbe der Linien.
-    var belegt: Int? = nil
-    /// Aus: Nach dem letzten belegten Feld ist das Band zu Ende, der Rest der Zeile bleibt leer.
-    var mitRest = true
+    /// Belegte Felder von links. Danach ist das Band zu Ende, der Rest der Zeile bleibt leer.
+    let belegt: Int
     /// Reißt am ersten Strich ab: Der Rest kippt, fällt und verschwindet.
     var gerissen = false
     /// Feld von gestern: `true` = hängt noch links am Band, `false` = reißt ab, das Band rückt nach. `nil` = keins.
     var gestern: Bool? = nil
 
     var body: some View {
-        let voll = min(felder, belegt ?? felder)
+        let voll = min(felder, belegt)
         let versatz: CGFloat = gestern == true ? 1 : 0
-        let zuEnde = voll == felder || !mitRest
         ZStack {
-            if mitRest, voll < felder { BandStueck(felder: felder, von: voll, bis: felder, ende: true).fill(Palette.linie) }
             if voll > 0 {
-                BandStueck(felder: felder, von: 0, bis: 1, gezackt: true, ende: voll == 1 && zuEnde, versatz: versatz).fill(Palette.band)
+                BandStueck(felder: felder, von: 0, bis: 1, gezackt: true, ende: voll == 1, versatz: versatz).fill(Palette.band)
                     .modifier(Abriss(ab: gerissen && voll == 1))
             }
             if voll > 1 {
-                BandStueck(felder: felder, von: 1, bis: voll, ende: zuEnde, versatz: versatz).fill(Palette.band)
+                BandStueck(felder: felder, von: 1, bis: voll, ende: true, versatz: versatz).fill(Palette.band)
                     .modifier(Abriss(ab: gerissen))
             }
-            BandTrennung(felder: felder, bis: mitRest ? felder : voll, versatz: versatz).fill(Palette.grund)
+            BandTrennung(felder: felder, bis: voll, versatz: versatz).fill(Palette.grund)
             if let gestern {
                 BandStueck(felder: felder, von: 0, bis: 1, gezackt: true).fill(Palette.band)
                     .modifier(Abriss(ab: !gestern))
@@ -377,7 +414,7 @@ struct FristBandAnsicht: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Klebeband(felder: band.plaetze, belegt: band.tage.count, mitRest: false, gerissen: gerissen, gestern: gestern)
+            Klebeband(felder: band.plaetze, belegt: band.tage.count, gerissen: gerissen, gestern: gestern)
             HStack(spacing: 0) {
                 if band.jederTagBeschriftet {
                     ForEach(Array(band.tage.enumerated()), id: \.offset) { i, tag in

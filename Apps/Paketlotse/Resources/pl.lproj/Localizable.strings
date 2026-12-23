@@ -54,7 +54,7 @@
 "pickup.deadline" = "Odbierz do";
 "pickup.footer" = "Aplikacja przypomni ci przed końcem terminu. Automaty obsługiwane wyłącznie przez aplikację DHL nie otworzą się tym kodem.";
 "pickup.empty.title" = "Nic do odbioru";
-"pickup.empty.text" = "Jeśli paczka czeka w Packstation (paczkomacie) lub w urzędzie pocztowym, ustaw status „Czeka na odbiór” i wpisz kod.";
+"pickup.empty.text" = "Paczka czeka na odbiór? Wybierz ją i wpisz kod.";
 "pickup.edit" = "Zmień dane";
 "pickup.overdue" = "Termin minął (%@)";
 "pickup.done" = "Odebrana";
@@ -130,9 +130,7 @@
 "returns.next.setDeadline" = "Dodaj termin zwrotu";
 "status.attempted" = "Próba doręczenia";
 "status.delayed" = "Opóźniona";
-"me.plan.count" = "Aktywne przesyłki: %d z %d (za darmo)";
-"me.plan.free" = "Miejsce zwolni się, gdy przesyłka zostanie doręczona lub usunięta.";
-"me.plan.full" = "Wszystkie miejsca zajęte. Jedno zwolni się po doręczeniu przesyłki – albo bez limitu z Plus.";
+"me.plan.free" = "Miejsce zwolni się, gdy przesyłka zostanie doręczona.";
 "settings.remind.expected" = "Dzień doręczenia";
 "settings.remind.pickup" = "Termin odbioru (dzień wcześniej)";
 "settings.remind.returnBy" = "Termin zwrotu (2 dni wcześniej)";
@@ -147,11 +145,8 @@
 "pay.year" = "Rocznie";
 "pay.month" = "Miesięcznie";
 "pay.per" = "za %@";
-"pay.trial.note" = "Bezpłatny okres próbny: %d dni";
 "pay.period.year" = "rok";
 "pay.period.month" = "miesiąc";
-"pay.fine.trial" = "Za darmo: %1$d dni. Pierwsza opłata %2$@: %3$@ za %4$@. Odnawia się automatycznie. Możesz zrezygnować w każdej chwili, najpóźniej 24 godziny przed końcem.";
-"pay.fine.plain" = "%1$@ za %2$@. Odnawia się automatycznie, w każdej chwili możesz zrezygnować w Ustawieniach.";
 "pay.reminder" = "W dniu %d wyślemy Ci powiadomienie, zanim skończy się bezpłatny okres próbny.";
 "pay.reminder.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci w dniu %d, zanim skończy się bezpłatny okres próbny.";
 "pay.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
@@ -170,8 +165,8 @@
 "pay.restore" = "Przywróć";
 "pay.terms" = "Warunki";
 "pay.privacy" = "Prywatność";
-"pay.line.trial" = "Pierwsza opłata %1$@: %2$@ za %3$@";
-"pay.line" = "%1$@ za %2$@, rezygnacja w każdej chwili";
+"pay.line.trial" = "Pierwsza opłata %1$@: %2$@ za %3$@.";
+"pay.line" = "%1$@ za %2$@.";
 "onb.price.trial" = "Podstawowa wersja jest bezpłatna. Plus jest opcjonalny: %1$d dni za darmo, potem %2$@ za %3$@.";
 "onb.price" = "Podstawowa wersja jest bezpłatna. Plus jest opcjonalny: %1$@ za %2$@.";
 "onb.price.none" = "Podstawowa wersja jest bezpłatna. Plus jest opcjonalny.";
@@ -196,7 +191,7 @@
 "returns.next.waiting" = "Czeka na pieniądze";
 "remind.pickup.today" = "Dziś jest ostatni dzień odbioru (%@).";
 "remind.tooLate" = "Jest już za późno na przypomnienie przed tym terminem.";
-"me.count.shipments" = "Otwarte przesyłki";
+"me.count.shipments" = "Aktywne przesyłki";
 "me.count.returns" = "Otwarte zwroty";
 "q.welcome.line" = "A do tego wszystkie paczki i zwroty na jednej liście. Do 5 otwartych przesyłek za darmo, bez konta.";
 "detail.againToday" = "Dziś ponownie w doręczeniu";
@@ -261,3 +256,7 @@
 "returns.delete.confirm" = "Usunąć ten zwrot?";
 "state.open" = "rozwinięte";
 "state.closed" = "zwinięte";
+"me.plan.value" = "%d z %d";
+"pickup.choose" = "Wybierz paczkę";
+"q.welcome.short" = "Wszystkie paczki i zwroty na jednej liście.";
+"pay.renews" = "Odnawia się automatycznie. Możesz zrezygnować do 24 godzin przed końcem.";

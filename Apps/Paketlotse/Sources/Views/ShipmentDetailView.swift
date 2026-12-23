@@ -26,7 +26,7 @@ struct ShipmentDetailView: View {
         Unterseite {
             menue
         } inhalt: {
-            KopfBild(sendung: shipment)
+            KopfBild(sendungen: [shipment])
             name
             if shipment.hasName { Text(shipment.carrier.displayName).schrift(.unterzeile).foregroundStyle(Palette.neben) }
             if shipment.needsPickup { liegtBereit } else { standZeile.padding(.top, 16) }

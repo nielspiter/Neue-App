@@ -3,14 +3,13 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“: belegte Gratis-Plätze oder Plus, Einstellungen, Abo, Datenblatt und Rechtliches, als Zeilen in Gruppen.
+/// „Ich“: Gratis-Grenzen oder Plus, Einstellungen, Abo, Datenblatt und Rechtliches, als Zeilen in Gruppen.
 /// Nicht `CoreSettingsView`: Deren Datenschutz-Teil beschreibt eine Foto-Auswertung durch einen KI-Dienst, die es hier nicht gibt.
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
-    @Environment(\.dynamicTypeSize) private var stufe
     @Query private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
     @AppStorage(AppLang.key) private var language = ""
@@ -55,29 +54,26 @@ struct ProfileView: View {
 
     // MARK: Gruppen
 
+    /// Beide Gratis-Grenzen als gleich gebaute Zeilen, darunter, wann ein Platz frei wird. Mit Plus nur die Zahlen.
     private var gruppePlaetze: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if core.purchases.hasAccess {
-                wertZeile(T("ich.plusActive")) { Image(systemName: "checkmark").foregroundStyle(Palette.text) }
-                wertZeile(T("me.count.shipments")) { Text(verbatim: "\(offeneSendungen)").foregroundStyle(Palette.neben) }
-            } else {
-                gratisStand.padding(.bottom, 16)
+        let plus = core.purchases.hasAccess
+        return VStack(alignment: .leading, spacing: 0) {
+            if plus { wertZeile(T("ich.plusActive")) { Image(systemName: "checkmark").foregroundStyle(Palette.text) } }
+            anzahl("me.count.shipments", offeneSendungen, von: plus ? nil : Ledger.freeOpenShipments)
+            anzahl("me.count.returns", returns.filter { $0.phase != .done }.count, von: plus ? nil : Ledger.freeOpenReturns)
+            if !plus {
+                Text(T("me.plan.free")).schrift(.neben).foregroundStyle(Palette.neben)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4).padding(.bottom, 16)
+                PfeilZeile(T("ich.plus")) { Kasse.shared.offen = true }
             }
-            wertZeile(T("me.count.returns")) { Text(verbatim: "\(returns.filter { $0.phase != .done }.count)").foregroundStyle(Palette.neben) }
-            if !core.purchases.hasAccess { PfeilZeile(T("ich.plus")) { Kasse.shared.offen = true } }
         }
     }
 
-    /// Fünf Felder Klebeband, belegte in Farbe, und wann ein Platz frei wird.
-    private var gratisStand: some View {
-        let plaetze = Ledger.freeOpenShipments, belegt = min(offeneSendungen, plaetze)
-        return VStack(alignment: .leading, spacing: 12) {
-            Text(T("me.plan.count", belegt, plaetze)).schrift(.stark).foregroundStyle(Palette.text)
-            if !stufe.isAccessibilitySize { Klebeband(felder: plaetze, belegt: belegt) }
-            Text(T(belegt >= plaetze ? "me.plan.full" : "me.plan.free")).schrift(.neben).foregroundStyle(Palette.neben)
+    private func anzahl(_ titel: String, _ zahl: Int, von grenze: Int?) -> some View {
+        wertZeile(T(titel)) {
+            Text(grenze.map { T("me.plan.value", zahl, $0) } ?? "\(zahl)").foregroundStyle(Palette.neben)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
     }
 
     private var gruppeEinstellungen: some View {

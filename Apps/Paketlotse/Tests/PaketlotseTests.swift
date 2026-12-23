@@ -960,7 +960,7 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertGreaterThan(jahr.ersteAbbuchung(ab: kauf).timeIntervalSince(wann), 24 * 3600)
         XCTAssertTrue(T("pay.reminder", tag).contains("5"))
         let text = jahr.mitteilung(ab: kauf)
-        for teil in [jahr.ersteAbbuchung(ab: kauf).shortDay, T("tab.me"), T("ich.manage")] { XCTAssertTrue(text.contains(teil), text) }
+        for teil in [jahr.ersteAbbuchung(ab: kauf).ganzesDatum, T("tab.me"), T("ich.manage")] { XCTAssertTrue(text.contains(teil), text) }
         XCTAssertNil(Tarif.muster(AppRecipe.config.subscriptions).last?.erinnerungsTag, "ohne Test keine Erinnerung")
     }
 
@@ -1013,5 +1013,242 @@ final class NachpruefungTests: XCTestCase {
             let teile = wort.components(separatedBy: Silben.weich)
             for (i, teil) in teile.enumerated() { XCTAssertLessThanOrEqual(breite(i < teile.count - 1 ? teil + "-" : teil), 327, teil) }
         }
+    }
+}
+
+/// Runde 7: Pakete im Kopf, Bezahlseite, Einfügen, der Weg von „Nichts abzuholen“ zum Code.
+@MainActor
+final class RundeSiebenTests: XCTestCase {
+    private var sprache: String?
+
+    override func setUp() async throws { sprache = UserDefaults.standard.string(forKey: AppLang.key) }
+
+    override func tearDown() async throws { UserDefaults.standard.set(sprache, forKey: AppLang.key) }
+
+    private func inAllenSprachen(_ pruefe: (String) throws -> Void) rethrows {
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            try pruefe(code)
+        }
+    }
+
+    private func sendung(_ name: String, _ stand: ShipmentStatus = .added) -> Shipment {
+        let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups", title: name)
+        if stand != .added { s.record(stand) }
+        return s
+    }
+
+    private func speicher() throws -> ModelContainer {
+        try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    private func imKopf(_ context: ModelContext) throws -> [String] {
+        let offen = try context.fetch(FetchDescriptor<Shipment>()).filter(\.isOpen)
+        guard case .heute(let liste) = StartInhalt.make(open: offen).kopf else { return [] }
+        return liste.map(\.title)
+    }
+
+    // MARK: D1
+
+    /// So viele Pakete, wie heute kommen: bis drei gezeichnet, dahinter die übrigen als Zahl.
+    func testHeadDrawsAsManyParcelsAsComeToday() {
+        for (anzahl, bilder, mehr) in [(0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 0), (4, 3, 1), (5, 3, 2), (15, 3, 12)] {
+            let reihe = PaketReihe(anzahl: anzahl, zeile: 345)
+            XCTAssertEqual(reihe.gezeichnet, bilder, "\(anzahl)")
+            XCTAssertEqual(reihe.mehr, mehr, "\(anzahl)")
+            XCTAssertEqual(reihe.gezeichnet + reihe.mehr, anzahl)
+        }
+        XCTAssertEqual(PaketReihe(anzahl: 1, zeile: 345).breite, 150)
+        XCTAssertEqual(PaketReihe(anzahl: 2, zeile: 345).breite, 110)
+        XCTAssertEqual(PaketReihe(anzahl: 3, zeile: 345).breite, 86)
+    }
+
+    /// Auch auf dem schmalsten iPhone ragt die Reihe nicht über den Rand, gemessen mit der breitesten Paketform und der echten Schrift.
+    func testParcelRowFitsEveryPhone() {
+        let schrift = UIFont.systemFont(ofSize: PaketReihe.schrift, weight: .semibold)
+        for zeile: CGFloat in [272, 327, 345, 392, 512] {
+            for anzahl in 1...25 {
+                let r = PaketReihe(anzahl: anzahl, zeile: zeile)
+                var breite = CGFloat(r.gezeichnet) * r.breite + CGFloat(r.gezeichnet - 1) * PaketReihe.abstand
+                if r.mehr > 0 { breite += PaketReihe.abstand + ("+\(r.mehr)" as NSString).size(withAttributes: [.font: schrift]).width }
+                XCTAssertLessThanOrEqual(breite, zeile, "\(anzahl) auf \(zeile)")
+                XCTAssertLessThanOrEqual(r.hoehe, 96)
+                XCTAssertGreaterThan(r.breite, 60)
+            }
+        }
+    }
+
+    /// Von fünf bis null: Nach jeder Ankunft stimmt die Zahl, nach „Rückgängig“ steht das Paket wieder da.
+    func testParcelsInTheHeadFollowArrivalAndUndo() throws {
+        let container = try speicher()
+        let context = container.mainContext
+        for name in ["A", "B", "C", "D", "E"] { context.insert(sendung(name, .outForDelivery)) }
+        context.insert(sendung("unterwegs", .inTransit))
+        try context.save()
+        let nav = AppNav()
+        for rest in (0..<5).reversed() {
+            let vorher = try imKopf(context)
+            XCTAssertEqual(vorher.count, rest + 1)
+            let alle = try context.fetch(FetchDescriptor<Shipment>())
+            let naechste = try XCTUnwrap(alle.first { $0.title == vorher[0] })
+            nav.angekommen(naechste, text: "", in: context)
+            XCTAssertEqual(try imKopf(context), Array(vorher.dropFirst()))
+            nav.zuruecknehmen()
+            XCTAssertEqual(try imKopf(context), vorher, "Rückgängig")
+            nav.angekommen(naechste, text: "", in: context)
+            XCTAssertEqual(try imKopf(context).count, rest)
+        }
+    }
+
+    /// VoiceOver liest den Kopf als einen Satz mit der ganzen Zahl und allen Namen.
+    func testHeadIsReadAsOneSentence() {
+        let liste = ["A", "B", "C", "D", "E"].map { sendung($0, .outForDelivery) }
+        XCTAssertEqual(StartKopf.vorlesenHeute(liste), T("start.today.many", 5) + ", A, B, C, D, E")
+    }
+
+    // MARK: D4, R1
+
+    /// Direkt am Knopf stehen in jeder Sprache Testdauer, erste Abbuchung, Preis, Zeitraum und Verlängerung, beim Monatsabo ohne Testsätze.
+    func testTermsStandAtTheBuyButton() throws {
+        let kauf = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12)))
+        try inAllenSprachen { code in
+            let tarife = Tarif.muster(AppRecipe.config.subscriptions)
+            let jahr = try XCTUnwrap(tarife.first), monat = try XCTUnwrap(tarife.last)
+            XCTAssertTrue(jahr.knopf.contains("7"), code)
+            let amJahr = jahr.bedingungen(ab: kauf)
+            for teil in ["30", "2026", jahr.preis, jahr.zeitraum, T("pay.renews")] { XCTAssertTrue(amJahr.contains(teil), "\(code): \(amJahr)") }
+            XCTAssertTrue(T("pay.renews").contains("24"), code)
+            let amMonat = monat.bedingungen(ab: kauf)
+            for teil in [monat.preis, monat.zeitraum, T("pay.renews")] { XCTAssertTrue(amMonat.contains(teil), "\(code): \(amMonat)") }
+            XCTAssertFalse(amMonat.contains("2026"), code)
+            XCTAssertEqual(monat.knopf, T("pay.cta.start"))
+        }
+    }
+
+    /// R1: In keiner Sprache und keinem Monat endet eine Mitteilung auf zwei Punkte.
+    func testNotificationsHaveNoDoubleDots() throws {
+        try inAllenSprachen { code in
+            let jahr = try XCTUnwrap(Tarif.muster(AppRecipe.config.subscriptions).first)
+            for monat in 1...12 {
+                let tag = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2027, month: monat, day: 12, hour: 12)))
+                let frueher = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -10, to: tag))
+                let s = sendung("Jacke", .pickupReady)
+                s.pickupDeadline = tag
+                let plaene = ReminderPlanner.plans(shipments: [s], returns: [ReturnCase(title: "Kleid", amount: 10, returnBy: tag)], now: frueher)
+                XCTAssertEqual(plaene.count, 2)
+                for text in plaene.map(\.body) + [jahr.mitteilung(ab: tag)] { XCTAssertFalse(text.contains(".."), "\(code): \(text)") }
+            }
+        }
+    }
+
+    // MARK: D5
+
+    /// „Einfügen“ nimmt Text an, sonst nichts, und reicht ihn ungekürzt weiter; daraus wird die Nummer.
+    func testPasteButtonDeliversTheNumber() throws {
+        let host = PasteBar.Host()
+        XCTAssertFalse(host.canPaste([NSItemProvider(object: UIImage())]))
+        let mail = NSItemProvider(object: "Dein Paket 1Z 999 AA1 01 2345 6784 ist unterwegs" as NSString)
+        XCTAssertTrue(host.canPaste([mail]))
+        let da = expectation(description: "Text kommt an")
+        var text = ""
+        host.onText = {
+            text = $0
+            da.fulfill()
+        }
+        host.paste(itemProviders: [mail])
+        wait(for: [da], timeout: 5)
+        XCTAssertEqual(Carriers.fieldText(from: text), "1Z999AA10123456784")
+    }
+
+    // MARK: D6
+
+    /// Paket auswählen, Code eintragen, speichern: Danach steht genau diese Abholung mit ihrem Code oben. Vorher ändert sich nichts.
+    func testChoosingAParcelLeadsToTheSavedCode() throws {
+        let container = try speicher()
+        let context = container.mainContext
+        let buch = sendung("Buch", .inTransit), bett = sendung("Bett", .attempted), weg = sendung("Weg", .delivered)
+        for s in [buch, bett, weg] { context.insert(s) }
+        XCTAssertEqual(Set(Ledger.zurAuswahl([buch, bett, weg]).map(\.title)), ["Buch", "Bett"], "nur Offenes, nichts doppelt")
+        XCTAssertEqual(Ledger.zurAuswahl([buch, bett, weg]).count, 2)
+
+        for (s, name) in [(buch, "Buch"), (bett, "Bett")] {
+            let nav = AppNav()
+            var angaben = Abholangaben(s)
+            angaben.code = " 482913 "
+            XCTAssertFalse(s.needsPickup, name)
+            nav.sichere(angaben, fuer: s, bereit: true, in: context)
+            let neu = try XCTUnwrap(context.fetch(FetchDescriptor<Shipment>()).first { $0.title == name })
+            XCTAssertEqual(neu.codeText, "482 913")
+            XCTAssertEqual(neu.status, .pickupReady)
+            XCTAssertEqual(neu.events.last?.status, .pickupReady, "steht im Verlauf")
+            XCTAssertEqual(Ledger.group(of: neu), .pickup)
+            XCTAssertEqual(nav.pickupID, neu.uuid)
+        }
+        XCTAssertTrue(Ledger.zurAuswahl([buch, bett, weg]).isEmpty)
+    }
+
+    /// Ohne Code gespeichert ist es trotzdem eine Abholung: „Code eintragen“ bleibt der nächste Schritt, beim Nachbarn „Abgeholt“.
+    func testSavingWithoutCodeStillMakesAPickup() throws {
+        let container = try speicher()
+        let s = sendung("Buch", .inTransit)
+        container.mainContext.insert(s)
+        let nav = AppNav()
+        nav.sichere(Abholangaben(s), fuer: s, bereit: true, in: container.mainContext)
+        XCTAssertTrue(s.needsPickup)
+        XCTAssertTrue(s.codeNoetig)
+        let eintraege = s.events.count
+        // „Angaben ändern“ schreibt danach keinen zweiten Eintrag in den Verlauf.
+        nav.sichere(Abholangaben(s), fuer: s, bereit: true, in: container.mainContext)
+        XCTAssertEqual(s.events.count, eintraege)
+        // Und das gewöhnliche „Angaben ändern“ macht aus einer Sendung unterwegs keine Abholung.
+        let andere = sendung("Kabel", .inTransit)
+        container.mainContext.insert(andere)
+        nav.sichere(Abholangaben(andere), fuer: andere, bereit: false, in: container.mainContext)
+        XCTAssertEqual(andere.status, .inTransit)
+    }
+
+    /// Nichts unterwegs: „Sendung hinzufügen“ führt nach dem Speichern zurück zu „Abholen“ und dort zum Codefeld. Das Plus nicht.
+    func testAddingFromTheEmptyPickupPageAsksForTheCode() {
+        let nav = AppNav(), s = sendung("Buch")
+        nav.waehle(.pickup)
+        nav.anlegenZumAbholen(shipments: [], plus: false)
+        XCTAssertEqual(nav.blatt, .sendung)
+        nav.angelegt(s)
+        XCTAssertNil(nav.codeFuer, "erst wenn das erste Blatt zu ist")
+        nav.blatt = nil
+        nav.blattGeschlossen()
+        XCTAssertEqual(nav.tab, .pickup)
+        XCTAssertEqual(nav.codeFuer, s.uuid)
+
+        nav.codeFuer = nil
+        nav.anlegenZumAbholen(shipments: [], plus: false)
+        nav.blatt = nil
+        nav.blattGeschlossen()
+        XCTAssertNil(nav.codeFuer, "abgebrochen")
+
+        nav.anlegen(shipments: [], returns: [], plus: false)
+        nav.angelegt(s)
+        nav.blattGeschlossen()
+        XCTAssertNil(nav.codeFuer)
+        XCTAssertEqual(nav.tab, .shipments)
+    }
+
+    // MARK: R3
+
+    /// Während das Feld von gestern abreißt, bleibt das volle Band in der Zeile.
+    func testTapeNeverLeavesTheRow() {
+        let zeile = CGRect(x: 0, y: 0, width: 327, height: 20)
+        for tage in 7...13 {
+            for versatz: CGFloat in [0, 0.01, 0.3, 0.7, 1] {
+                for (von, bis) in [(0, 1), (1, tage)] {
+                    let stueck = BandStueck(felder: tage, von: von, bis: bis, gezackt: von == 0, ende: true, versatz: versatz).path(in: zeile)
+                    if !stueck.isEmpty { XCTAssertLessThanOrEqual(stueck.boundingRect.maxX, 327.01, "\(tage) \(versatz)") }
+                }
+                let striche = BandTrennung(felder: tage, bis: tage, versatz: versatz).path(in: zeile)
+                XCTAssertLessThanOrEqual(striche.boundingRect.maxX, 327.01)
+            }
+        }
+        // In Ruhe endet es genau am Rand.
+        XCTAssertEqual(BandStueck(felder: 7, von: 1, bis: 7, ende: true).path(in: zeile).boundingRect.maxX, 327, accuracy: 0.01)
     }
 }

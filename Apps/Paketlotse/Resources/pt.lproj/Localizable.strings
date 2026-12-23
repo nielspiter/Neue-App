@@ -54,7 +54,7 @@
 "pickup.deadline" = "Levantar até";
 "pickup.footer" = "A app avisa-te antes de o prazo acabar. Os cacifos que só aceitam a app da DHL não abrem com este código.";
 "pickup.empty.title" = "Nada para levantar";
-"pickup.empty.text" = "Se uma encomenda estiver num cacifo Packstation ou numa agência dos correios, mude o estado para “Pronta para levantar” e insira o código.";
+"pickup.empty.text" = "Há uma encomenda pronta? Escolha-a e insira o código.";
 "pickup.edit" = "Alterar dados";
 "pickup.overdue" = "Prazo expirado (%@)";
 "pickup.done" = "Levantada";
@@ -130,9 +130,7 @@
 "returns.next.setDeadline" = "Adicionar prazo de devolução";
 "status.attempted" = "Tentativa de entrega";
 "status.delayed" = "Atrasado";
-"me.plan.count" = "%d de %d envios ativos (grátis)";
-"me.plan.free" = "Liberta-se um lugar assim que um envio é entregue ou apagado.";
-"me.plan.full" = "Todos os lugares ocupados. Um liberta-se quando um envio é entregue – ou ilimitado com Plus.";
+"me.plan.free" = "Liberta-se um lugar assim que um envio é entregue.";
 "settings.remind.expected" = "Dia de entrega";
 "settings.remind.pickup" = "Prazo de levantamento (véspera)";
 "settings.remind.returnBy" = "Prazo de devolução (2 dias antes)";
@@ -147,11 +145,8 @@
 "pay.year" = "Anual";
 "pay.month" = "Mensal";
 "pay.per" = "por %@";
-"pay.trial.note" = "%d dias de teste grátis";
 "pay.period.year" = "ano";
 "pay.period.month" = "mês";
-"pay.fine.trial" = "%1$d dias grátis. Primeira cobrança em %2$@: %3$@ por %4$@. Renova automaticamente. Pode cancelar a qualquer momento, o mais tardar 24 horas antes do fim.";
-"pay.fine.plain" = "%1$@ por %2$@. Renova automaticamente e pode ser cancelada a qualquer momento nas Definições.";
 "pay.reminder" = "Enviamos-lhe uma notificação no dia %d, antes de o teste grátis terminar.";
 "pay.reminder.ask" = "Se permitir notificações, lembramos no dia %d, antes de o teste grátis terminar.";
 "pay.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifique a ligação à internet.";
@@ -170,8 +165,8 @@
 "pay.restore" = "Restaurar";
 "pay.terms" = "Termos";
 "pay.privacy" = "Privacidade";
-"pay.line.trial" = "Primeira cobrança %1$@: %2$@ por %3$@";
-"pay.line" = "%1$@ por %2$@, cancelável a qualquer momento";
+"pay.line.trial" = "Primeira cobrança %1$@: %2$@ por %3$@.";
+"pay.line" = "%1$@ por %2$@.";
 "onb.price.trial" = "Utilização gratuita. O Plus é opcional: %1$d dias grátis, depois %2$@ por %3$@.";
 "onb.price" = "Utilização gratuita. O Plus é opcional: %1$@ por %2$@.";
 "onb.price.none" = "Utilização gratuita. O Plus é opcional.";
@@ -196,7 +191,7 @@
 "returns.next.waiting" = "À espera do dinheiro";
 "remind.pickup.today" = "Hoje é o último dia para levantar (%@).";
 "remind.tooLate" = "Já é tarde para um lembrete antes deste prazo.";
-"me.count.shipments" = "Encomendas em aberto";
+"me.count.shipments" = "Envios ativos";
 "me.count.returns" = "Devoluções em aberto";
 "q.welcome.line" = "E todas as encomendas e devoluções numa lista. Até 5 encomendas em aberto grátis, sem conta.";
 "detail.againToday" = "Hoje novamente em distribuição";
@@ -261,3 +256,7 @@
 "returns.delete.confirm" = "Eliminar esta devolução?";
 "state.open" = "expandido";
 "state.closed" = "recolhido";
+"me.plan.value" = "%d de %d";
+"pickup.choose" = "Escolher encomenda";
+"q.welcome.short" = "Todas as encomendas e devoluções numa lista.";
+"pay.renews" = "Renova automaticamente. Pode cancelar até 24 horas antes do fim.";
