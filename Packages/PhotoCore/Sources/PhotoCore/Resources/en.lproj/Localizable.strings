@@ -77,7 +77,7 @@
 "trial.reminder.detail" = "We'll send you a notification that your trial ends soon.";
 "trial.start.title" = "Day %d";
 "trial.start.detail" = "Your subscription starts. Cancelling before then costs nothing.";
-"trial.notification" = "Your free trial ends tomorrow. If you'd like to continue, you don't need to do anything.";
+"trial.notification" = "Your free trial ends soon. If you do not want to continue, cancel at least 24 hours before it ends: iPhone Settings, your name, Subscriptions.";
 
 /* Roadmap */
 "roadmap.progress" = "%d %% done";
