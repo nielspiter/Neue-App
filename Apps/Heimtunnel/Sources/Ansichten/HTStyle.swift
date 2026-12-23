@@ -231,6 +231,8 @@ enum HTStyle {
         static let streckeAus = farbe(HTStyle.aktiv.haar)
         /// Leere Röhre (Markenzeichen, D1).
         static let roehre = farbe(HTFarbPaar(0xE6EAEE, 0x26282E))
+        /// Innenraum der geschlossenen Röhre.
+        static let roehreInnen = farbe(HTFarbPaar(0xEEF7E4, 0x1D2A10))
         /// Weicher Schatten (nur Hauptknopf und die nachgebaute iOS-Abfrage).
         static let schatten = Color.black.opacity(0.08)
 

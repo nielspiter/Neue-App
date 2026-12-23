@@ -128,9 +128,9 @@ struct RootView: View {
         }
     }
 
-    /// Neue Auto-Schutz-Regeln sofort ins iOS-VPN schreiben (nur wenn das gewählte Zuhause schon eingerichtet ist).
+    /// Neue Auto-Schutz-Regeln sofort ins iOS-VPN schreiben.
     private func autoSchutzUebernehmen(_ e: AutoSchutzEinstellungen) async {
-        guard plus.hatPlus, let home = daten.aktivesZuhause, tunnel.eingerichteteID == home.id else { return }
-        await tunnel.uebernehmen(home, autoSchutz: e)
+        guard plus.hatPlus else { return }
+        await TunnelBedienung.regelnSchreiben(e, daten: daten, tunnel: tunnel)
     }
 }

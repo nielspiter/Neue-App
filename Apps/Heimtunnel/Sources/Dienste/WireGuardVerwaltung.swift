@@ -30,7 +30,7 @@ final class WireGuardVerwaltung {
 
     /// Speichert Konfiguration + Regeln. Beim ersten Mal fragt iOS „VPN-Konfiguration hinzufügen?“.
     /// Der wg-quick-Text liegt schon im Schlüsselbund (`home.passwortRef`, angelegt von `AppDaten.anlegenWireGuard`).
-    func einrichten(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?) async throws -> NETunnelProviderManager {
+    func einrichten(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool = false) async throws -> NETunnelProviderManager {
         let ref = home.passwortRef ?? KeychainRef(account: Self.konto(fuer: home.id))
         guard let persistent = keychain.persistentRef(ref) else { throw WireGuardFehler.konfigFehlt }
         let m = try await manager(fuer: home.id) ?? NETunnelProviderManager()
@@ -46,7 +46,7 @@ final class WireGuardVerwaltung {
         m.isEnabled = true
         let regeln = autoSchutz.map(AutoSchutzRegeln.regeln) ?? []
         m.onDemandRules = regeln
-        m.isOnDemandEnabled = !regeln.isEmpty
+        m.isOnDemandEnabled = !regeln.isEmpty && !pausiert
         try await m.saveToPreferences()
         // Apple empfiehlt, nach dem Speichern neu zu laden, bevor verbunden wird.
         try await m.loadFromPreferences()

@@ -124,7 +124,9 @@ struct SchrittHalt<Inhalt: View>: View {
         ZStack {
             Circle().fill(fuellung)
             Circle().stroke(randFarbe, lineWidth: stand == .jetzt && nummer == nil ? 2 : HTStyle.Mass.linie)
-            if let nummer {
+            if nummer != nil, stand == .erledigt {
+                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(HTStyle.Farbe.grund)
+            } else if let nummer {
                 Text(verbatim: "\(nummer)")
                     .font(HTStyle.Schrift.miniStark)
                     .foregroundStyle(stand == .offen ? HTStyle.Farbe.leise : HTStyle.Farbe.aufAkzent)

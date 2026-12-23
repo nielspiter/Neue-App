@@ -24,8 +24,8 @@ struct EinrichtenAnsicht: View {
         }
     }
 
-    /// Die Eingabe-Schritte nach der Anleitung (an der feinen Linie, nummeriert 1–3).
-    private let datenSchritte: [Schritt] = [.adresse, .zugang, .name]
+    /// Eine Zählung für alles: Vorbereiten, Adresse, Zugang, Name. Beim Ändern gibt es nichts vorzubereiten.
+    private var datenSchritte: [Schritt] { bearbeiten == nil ? Schritt.allCases : [.adresse, .zugang, .name] }
 
     @State private var schritt: Schritt = .anleitung
     @State private var eingabe = EinrichtungsEingabe()
@@ -34,6 +34,8 @@ struct EinrichtenAnsicht: View {
     @State private var speicherFehler: String?
     @State private var zeigeWireGuard = false
     @State private var loeschenFragen = false
+    /// Angaben, die fast immer leer bleiben dürfen (Gruppenname, Remote-ID), erst auf Wunsch.
+    @State private var mehrAngaben = false
     /// Gesetzt = vorhandenes Zuhause ändern statt neu anlegen.
     var bearbeiten: HomeTunnel?
     /// Aufklärung (VPNDatenHinweisSeite) einmal vor der ersten Einrichtung.
@@ -97,13 +99,6 @@ struct EinrichtenAnsicht: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.cancel")) { schliessen() }
                         .foregroundStyle(HTStyle.Farbe.text)
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    if bearbeiten == nil {
-                        Text(T("setup.step", String(schritt.rawValue + 1), String(Schritt.allCases.count)))
-                            .font(HTStyle.Schrift.abschnitt)
-                            .foregroundStyle(HTStyle.Farbe.leise)
-                    }
                 }
             }
             .overlay {
@@ -299,21 +294,38 @@ struct EinrichtenAnsicht: View {
             geheimFeld(T("setup.access.password"), text: $eingabe.kennwort)
             fehlerText(fuer: [.kennwortFehlt])
             if eingabe.art == .fritzIPSec {
-                feld(T("setup.access.group"), text: $eingabe.gruppe, beispiel: eingabe.konto.isEmpty ? "anna" : eingabe.konto)
-                Text(T("setup.access.group.help"))
-                    .font(HTStyle.Schrift.klein).foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
                 geheimFeld(T("setup.access.secret"), text: $eingabe.geheimnis)
                 fehlerText(fuer: [.geheimnisFehlt])
-            } else {
-                feld(T("setup.access.remoteid"), text: $eingabe.gruppe, beispiel: T("setup.access.remoteid.example"))
             }
             Text(T("setup.access.privacy"))
                 .font(HTStyle.Schrift.klein)
                 .foregroundStyle(HTStyle.Farbe.leise)
                 .fixedSize(horizontal: false, vertical: true)
+            DisclosureGroup(isExpanded: $mehrAngaben) {
+                VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
+                    if eingabe.art == .fritzIPSec {
+                        feld(T("setup.access.group"), text: $eingabe.gruppe, beispiel: eingabe.konto.isEmpty ? "anna" : eingabe.konto)
+                        Text(T("setup.access.group.help"))
+                            .font(HTStyle.Schrift.klein).foregroundStyle(HTStyle.Farbe.leise)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        feld(T("setup.access.remoteid"), text: $eingabe.gruppe, beispiel: T("setup.access.remoteid.example"))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, HTStyle.Mass.eng)
+            } label: {
+                Text(T("setup.more"))
+                    .font(HTStyle.Schrift.zeileMittel)
+                    .foregroundStyle(HTStyle.Farbe.text)
+                    .frame(minHeight: HTStyle.Mass.minZiel)
+            }
+            .tint(HTStyle.Farbe.leise)
         }
     }
+
+    /// Weicht der Gruppenname vom Benutzernamen ab, steht er beim Ändern gleich offen da: Sonst bliebe ein falscher Wert unsichtbar.
+    static func zeigtMehr(_ e: EinrichtungsEingabe) -> Bool { !e.gruppe.isEmpty && e.gruppe != e.konto }
 
     // MARK: Daten 3: Name
 
@@ -490,6 +502,7 @@ struct EinrichtenAnsicht: View {
         }
         guard let home = bearbeiten, home.art != .wireGuard, schritt == .anleitung else { return }
         eingabe = daten.eingabe(fuer: home)
+        mehrAngaben = Self.zeigtMehr(eingabe)
         schritt = .adresse
     }
 

@@ -11,10 +11,12 @@ struct StartAnsicht: View {
     let zeigeBezahlseite: () -> Void
     let zeigeZuhause: () -> Void
     let zeigeEinstellungen: () -> Void
+    @Environment(\.dynamicTypeSize) private var schrift
+    /// Sehr große Schrift: Bild vor Text, damit die Röhre auf der ersten Seite bleibt.
+    private var gross: Bool { schrift.isAccessibilitySize }
 
     var body: some View {
         NavigationStack {
-            GeometryReader { platz in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     kopfLeiste
@@ -23,13 +25,16 @@ struct StartAnsicht: View {
                     titelBlock
                         .padding(.horizontal, HTStyle.Mass.rand)
                         .padding(.top, 22)
-                    Spacer(minLength: HTStyle.Mass.eng)
-                    StreckeAnsicht(zustand: tunnel.zustand,
-                                   befund: daten.letzterBefund,
-                                   zuhauseName: ziel?.name,
-                                   nurHeimnetz: nurHeimnetz)
-                        .padding(.horizontal, HTStyle.Mass.rand)
-                    Spacer(minLength: HTStyle.Mass.eng)
+                    if gross {
+                        strecke.padding(.top, HTStyle.Mass.abstand)
+                        saetze
+                            .padding(.horizontal, HTStyle.Mass.rand)
+                            .padding(.vertical, HTStyle.Mass.abstand)
+                    } else {
+                        strecke
+                            .padding(.top, 48)
+                            .padding(.bottom, 40)
+                    }
                     // Verbunden steht das Ziel im Satz und in der Röhre.
                     if tunnel.zustand != .verbunden {
                         zielZeile
@@ -50,9 +55,6 @@ struct StartAnsicht: View {
                         .padding(.top, HTStyle.Mass.eng)
                 }
                 .padding(.bottom, HTStyle.Mass.abstand)
-                // Füllt den Bildschirm: Die Röhre steht in der freien Mitte statt über einer leeren Fläche.
-                .frame(minHeight: platz.size.height, alignment: .top)
-            }
             }
             .background(HTStyle.Farbe.grund)
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -69,6 +71,11 @@ struct StartAnsicht: View {
         .tint(HTStyle.Farbe.text)
     }
 
+    private var strecke: some View {
+        StreckeAnsicht(zustand: tunnel.zustand, befund: daten.letzterBefund, zuhauseName: ziel?.name, nurHeimnetz: nurHeimnetz)
+            .padding(.horizontal, HTStyle.Mass.rand)
+    }
+
     // MARK: Kopfleiste
 
     /// „Homevia“ links, rechts der Auto-Schutz-Stand als Link (Plus: zu den Einstellungen, Gratis: zur Bezahlseite).
@@ -81,7 +88,10 @@ struct StartAnsicht: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: HTStyle.Mass.eng)
             Button {
-                if autoStand == .nichtEingerichtet, let home = daten.aktivesZuhause {
+                if autoStand == .nochAn {
+                    // Ausgeschaltet, aber iOS hat die Regeln noch: noch einmal löschen.
+                    Task { await TunnelBedienung.regelnSchreiben(plus.hatPlus ? daten.autoSchutz : nil, daten: daten, tunnel: tunnel) }
+                } else if autoStand == .nichtEingerichtet, let home = daten.aktivesZuhause {
                     // Einmal bei iOS einrichten (fragt „VPN hinzufügen“), danach stimmt „an“.
                     Task { await tunnel.uebernehmen(home, autoSchutz: daten.autoSchutz) }
                 } else if plus.hatPlus {
@@ -92,7 +102,7 @@ struct StartAnsicht: View {
             } label: {
                 Text(verbatim: T(autoStand.key) + " ›")
                     .font(HTStyle.Schrift.klein)
-                    .foregroundStyle(autoStand == .nichtEingerichtet ? HTStyle.Farbe.schlecht : HTStyle.Farbe.leise)
+                    .foregroundStyle(autoStand.brauchtTipp ? HTStyle.Farbe.schlecht : HTStyle.Farbe.leise)
                     .lineLimit(2)
                     .multilineTextAlignment(.trailing)
                     .minimumScaleFactor(0.8)
@@ -108,7 +118,9 @@ struct StartAnsicht: View {
     private var autoStand: TunnelBedienung.AutoStand {
         TunnelBedienung.autoStand(plus: plus.hatPlus, schalter: daten.autoSchutz.aktiv,
                                   eingerichtet: tunnel.eingerichteteID ?? (UserDefaults.standard.bool(forKey: "seedDemo") ? daten.aktivesZuhause?.id : nil),
-                                  regelnAktiv: tunnel.regelnAktiv, pausiert: tunnel.autoPausiert)
+                                  regelnAktiv: tunnel.regelnAktiv, pausiert: tunnel.autoPausiert,
+                                  zustand: tunnel.zustand, befund: daten.letzterBefund,
+                                  mobilfunk: daten.autoSchutz.mobilfunkSchuetzen, fehler: tunnel.fehlerKey != nil)
     }
 
     // MARK: Titel und Satz
@@ -138,26 +150,21 @@ struct StartAnsicht: View {
         }
     }
 
-    /// „Café Hawelka ist offen“: Ort und Lage in einem Satz, soweit iOS den Namen nennt.
-    static func lageText(_ b: WLANBefund?) -> String {
-        guard let b, let name = b.name else { return T(lageKey(b)) }
-        switch b.sicherheit {
-        case .offen: return T("start.title.open.name", name)
-        case .wep: return T("start.title.weak.name", name)
-        case .wpaPersonal, .wpaEnterprise: return T("start.title.locked.name", name)
-        case .keinWLAN, .unbekannt: return T(lageKey(b))
-        }
+    /// Zeile unter dem Titel: „Café Hawelka · kein Kennwort“. Ohne Namen (iOS nennt ihn nicht) nur, was sicher ist.
+    static func ortZeile(_ b: WLANBefund?) -> String? {
+        guard let b, b.sicherheit != .keinWLAN, b.sicherheit != .unbekannt else { return nil }
+        guard b.sicherheit == .offen else { return b.name }
+        return (b.name ?? T("route.network")) + " · " + T("start.nopassword")
     }
 
-    /// Warum ein Tunnel hier hilft. Führt er nur ins Heimnetz, verspricht der Satz auch nicht mehr.
+    /// Was der Tunnel hier ändert, soweit es nicht schon in Titel und Ort steht. Führt er nur ins Heimnetz, verspricht der Satz auch nicht mehr.
     static func grundKey(_ b: WLANBefund?, nurHeimnetz: Bool) -> String? {
         guard let b else { return nil }
         if nurHeimnetz { return "start.why.homeonly" }
         switch b.sicherheit {
-        case .offen: return "start.why.open"
         case .wep: return "start.why.weak"
         case .wpaPersonal, .wpaEnterprise: return b.vertraut ? "start.sentence.trusted" : "start.sentence.encrypted"
-        case .keinWLAN, .unbekannt: return nil
+        case .offen, .keinWLAN, .unbekannt: return nil
         }
     }
 
@@ -166,7 +173,7 @@ struct StartAnsicht: View {
         case .verbunden: return T("start.title.on")
         case .verbindet: return T("start.state.connecting")
         case .trennt: return T("start.state.disconnecting")
-        case .aus, .nichtEingerichtet: return Self.lageText(daten.letzterBefund)
+        case .aus, .nichtEingerichtet: return T(Self.lageKey(daten.letzterBefund))
         }
     }
 
@@ -181,15 +188,38 @@ struct StartAnsicht: View {
         }
     }
 
+    /// Ort nur, solange kein Tunnel steht (danach steht er unter der Röhre).
+    private var ort: String? {
+        switch tunnel.zustand {
+        case .aus, .nichtEingerichtet: return Self.ortZeile(daten.letzterBefund)
+        case .verbunden, .verbindet, .trennt: return nil
+        }
+    }
+
     private var titelBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(titelText)
                 .font(HTStyle.Schrift.ortGross)
                 .foregroundStyle(HTStyle.Farbe.text)
+                // Lange Wörter („Ungeschütztes“, „Niezabezpieczone“) brächen darüber mitten im Wort.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if tunnel.zustand == .verbunden, let seit = tunnel.verbundenSeit {
                 dauerZeile(seit)
+            }
+            if !gross { saetze }
+        }
+    }
+
+    /// Ort, Grund und Pause; bei sehr großer Schrift unter dem Bild und etwas begrenzt, damit beides auf die Seite passt.
+    @ViewBuilder private var saetze: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let ort {
+                Text(ort)
+                    .font(HTStyle.Schrift.satz)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let titelSatz {
                 Text(titelSatz)
@@ -201,6 +231,8 @@ struct StartAnsicht: View {
                 pauseZeile(bis)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Verbunden: die Dauer groß, einmal (läuft jede Minute weiter).
@@ -265,6 +297,16 @@ struct StartAnsicht: View {
 
     // MARK: Prüfung in einer Zeile
 
+    /// Punkt und Wort der Prüfzeile: Mit Tunnel ist das WLAN selbst nicht besser, du aber geschützt. Rot nur ohne Tunnel.
+    static func pruefStand(_ b: WLANBefund, verbunden: Bool, nurHeimnetz: Bool) -> (farbe: LeuchtenFarbe, key: String) {
+        let zeilen = WLANBewertung.zeugnis(b).zeilen
+        let rot = zeilen.contains { $0.ampel == .rot }, gelb = zeilen.contains { $0.ampel == .gelb }
+        guard verbunden else { return (rot ? .rot : (gelb ? .bernstein : .gruen), "start.check.view") }
+        // Nur das Heimnetz läuft durch den Tunnel: Das Internet ist hier nicht geschützt.
+        if nurHeimnetz { return (rot || gelb ? .bernstein : .gruen, "start.check.view") }
+        return (.gruen, b.sicherheit == .offen ? "start.check.safe.open" : (b.sicherheit == .wep ? "start.check.safe.weak" : "start.check.view"))
+    }
+
     /// „Prüfung ansehen ›“ – die Einzelheiten stehen in der WLAN-Prüfung.
     @ViewBuilder
     private var pruefZeile: some View {
@@ -276,13 +318,13 @@ struct StartAnsicht: View {
             }
             .frame(minHeight: 56)
         } else if let befund = daten.letzterBefund {
-            let zeilen = WLANBewertung.zeugnis(befund).zeilen
+            let stand = Self.pruefStand(befund, verbunden: tunnel.zustand == .verbunden, nurHeimnetz: nurHeimnetz)
             Button {
                 zeigePruefung = true
             } label: {
                 HStack(spacing: 10) {
-                    Leuchte(farbe: zeilen.contains { $0.ampel == .rot } ? .rot : (zeilen.contains { $0.ampel == .gelb } ? .bernstein : .gruen))
-                    Text(T("start.check.view"))
+                    Leuchte(farbe: stand.farbe)
+                    Text(T(stand.key))
                         .font(HTStyle.Schrift.zeilenTitel)
                         .foregroundStyle(HTStyle.Farbe.text)
                         .multilineTextAlignment(.leading)
@@ -295,7 +337,8 @@ struct StartAnsicht: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
-            .accessibilityValue(Text(T(WLANBewertung.zeugnis(befund).ampel.textKey)))
+            .accessibilityValue(Text(stand.key == "start.check.view" ? T(WLANBewertung.zeugnis(befund).ampel.textKey) : ""))
+            .accessibilityHint(Text(T("start.check.view")))
         } else {
             Button(T("check.start")) { Task { await pruefen() } }
                 .buttonStyle(HTNebenKnopf())

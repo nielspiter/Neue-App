@@ -287,7 +287,7 @@
 "setup.kind.wireguard" = "Jeszcze niedostępne. WireGuard to nasz następny krok. Do tego czasu IPsec działa z każdym aktualnym FRITZ!Boxem.";
 "setup.lamp.access" = "Dostęp";
 "setup.lamp.address" = "Adres";
-"setup.lamp.guide" = "Przygotuj router";
+"setup.lamp.guide" = "Przygotowanie";
 "setup.lamp.kind" = "Router";
 "setup.lamp.name" = "Nazwa";
 "setup.lead" = "Około 3 minut. Bez konta i bez rejestracji u nas.";
@@ -306,7 +306,6 @@
 "setup.s2.title" = "Utwórz dostęp VPN";
 "setup.s3.text" = "Znajdziesz tam konto, nazwę grupy i wspólny klucz. Adres MyFRITZ! (kończy się na .myfritz.net) jest w Internet › Konto MyFRITZ!.";
 "setup.s3.title" = "Przygotuj dane";
-"setup.step" = "Krok %1$@ z %2$@";
 "setup.switch.fritz" = "Jednak FRITZ!Box (IPsec)";
 "setup.switch.ikev2" = "Nie masz FRITZ!Box? Własny serwer z IKEv2";
 "setup.title" = "Skonfiguruj dom";
@@ -333,7 +332,7 @@
 "start.title.locked" = "Sieć Wi-Fi z hasłem";
 "start.title.off" = "Brak połączenia";
 "start.title.on" = "Połączono";
-"start.title.open" = "Otwarta sieć Wi-Fi";
+"start.title.open" = "Niezabezpieczone Wi-Fi";
 "start.title.sub.connecting" = "Tunel do %@ jest zestawiany.";
 "start.title.sub.nohome" = "Najpierw skonfiguruj swój dom – potem wystarczy jedno stuknięcie.";
 "start.title.weak" = "Słabo chroniona sieć Wi-Fi";
@@ -376,10 +375,6 @@
 "wg.name.default" = "Dom";
 "route.phone.automissing" = "Autoochrona nieskonfigurowana – dotknij";
 "start.button.end" = "Rozłącz";
-"start.title.open.name" = "%@ jest otwarta";
-"start.title.weak.name" = "%@ jest słabo chroniona";
-"start.title.locked.name" = "%@ ma hasło";
-"start.why.open" = "Brak hasła Wi-Fi. Tunel chroni drogę do domu.";
 "start.why.weak" = "To szyfrowanie łatwo złamać. Tunel chroni drogę.";
 "start.why.homeonly" = "Tunel sięga tylko sieci domowej. Internet działa bezpośrednio.";
 "start.check.view" = "Zobacz sprawdzenie";
@@ -389,3 +384,13 @@
 "vpninfo.short.2.why" = "Hasła i klucze są w pęku kluczy tego iPhone’a.";
 "vpninfo.short.3.why" = "Czasy i nazwy Wi-Fi zapisuje tylko ta aplikacja. Możesz usunąć wszystko.";
 "profile.killswitch.homeonly" = "Wyłączone dla tego domu: tunel przyjmuje tylko sieć domową. Z wyłącznikiem nie byłoby internetu.";
+"start.nopassword" = "bez hasła";
+"start.check.safe.open" = "Otwarte Wi-Fi, masz ochronę";
+"start.check.safe.weak" = "Słabe Wi-Fi, masz ochronę";
+"route.phone.autostill" = "Autoochrona wciąż włączona w iOS – dotknij";
+"route.phone.autosoon" = "Autoochrona zaraz ruszy";
+"route.phone.autoretry" = "Autoochrona próbuje dalej";
+"route.phone.autotrusted" = "Autoochrona: zaufane Wi-Fi";
+"route.phone.autowifi" = "Autoochrona tylko w Wi-Fi";
+"route.phone.autoready" = "Autoochrona gotowa";
+"setup.more" = "Więcej";

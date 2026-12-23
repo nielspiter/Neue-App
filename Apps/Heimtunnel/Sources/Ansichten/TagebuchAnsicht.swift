@@ -9,6 +9,7 @@ struct TagebuchAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var plus: PlusStore
     let zeigeBezahlseite: () -> Void
+    @Environment(\.dynamicTypeSize) private var schrift
     @State private var leerenFragen = false
     @State private var alleTage = false
 
@@ -115,6 +116,7 @@ struct TagebuchAnsicht: View {
                     .foregroundStyle(HTStyle.Farbe.text)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
+                    .padding(.bottom, 4)
             }
             HTZeileOderStapel {
                 Text(tagTitel(g.tag))
@@ -149,13 +151,15 @@ struct TagebuchAnsicht: View {
                         .padding(.top, 6)
                 }
             }
+            Tagesstrahl(teile: daten.tagebuch.abschnitte(am: g.tag, mindestens: 60))
+                .padding(.top, gross ? 18 : 10)
+                .padding(.bottom, 10)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(g.eintraege) { e in
                     Haarlinie()
-                    eintragZeile(e, laengste: g.eintraege.map(\.dauer).max() ?? 0)
+                    eintragZeile(e)
                 }
             }
-            .padding(.top, gross ? 18 : 8)
         }
     }
 
@@ -179,19 +183,12 @@ struct TagebuchAnsicht: View {
         if let auto = e.automatisch { teile.append(auto ? T("diary.mode.auto") : T("diary.mode.manual")) }
         if e.nurHeimnetz == true { teile.append(T("diary.homeonly")) }
         if teile.isEmpty { return T("diary.legend.on") }
-        return teile.joined(separator: " · ")
+        // Bei sehr großer Schrift untereinander, sonst endet eine Zeile mit einem losen Punkt.
+        return teile.joined(separator: schrift.isAccessibilitySize ? "\n" : " · ")
     }
 
-    /// Länge der kleinen Röhre: Anteil an der längsten Verbindung des Tages. Ohne Tunnel oder ohne bekannte Dauer ein kurzes Stück.
-    static func anteil(_ e: TagebuchEintrag, laengste: TimeInterval) -> Double {
-        guard e.geschuetzt, e.dauerUnbekannt != true, laengste > 0 else { return 0.15 }
-        return max(0.05, min(1, e.dauer / laengste))
-    }
-
-    private func eintragZeile(_ e: TagebuchEintrag, laengste: TimeInterval) -> some View {
+    private func eintragZeile(_ e: TagebuchEintrag) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            KleineRoehre(anteil: Self.anteil(e, laengste: laengste), geschuetzt: e.geschuetzt)
-                .padding(.bottom, 5)
             HTZeileOderStapel {
                 Text(verbatim: zeitspanne(e))
                     .font(HTStyle.Schrift.uhrzeit)
@@ -264,21 +261,48 @@ struct TagebuchAnsicht: View {
     }
 }
 
-/// Die Röhre vom Start in klein: grün geschlossen mit Tunnel, rot gestrichelt ohne.
-struct KleineRoehre: View {
-    let anteil: Double
-    let geschuetzt: Bool
+/// Ein Tag von 0 bis 24 Uhr: Jede Verbindung liegt an ihrer echten Uhrzeit, gleiche Dauer ist an jedem Tag gleich lang.
+/// Mit Tunnel grün und voll, ohne Tunnel rot und gestrichelt (die Einträge darunter nennen beides in Worten).
+struct Tagesstrahl: View {
+    let teile: [TagesAbschnitt]
+
+    /// Lage und Länge in pt; ganz kurze Verbindungen bleiben als Punkt sichtbar und rutschen nicht über Mitternacht hinaus.
+    static func lage(_ t: TagesAbschnitt, breite: CGFloat) -> (x: CGFloat, laenge: CGFloat) {
+        let laenge = max(CGFloat(t.bis - t.von) * breite, t.geschuetzt ? 6 : 14)
+        return (min(CGFloat(t.von) * breite, breite - laenge), laenge)
+    }
 
     var body: some View {
-        GeometryReader { geo in
-            let breite = max(12, geo.size.width * anteil)
-            if geschuetzt {
-                Capsule().fill(HTStyle.Farbe.gut).frame(width: breite)
-            } else {
-                Capsule().strokeBorder(HTStyle.Farbe.schlecht, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])).frame(width: breite)
+        VStack(spacing: 4) {
+            Canvas { ctx, groesse in
+                ctx.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: groesse.width, height: 6), cornerRadius: 3), with: .color(HTStyle.Farbe.roehre))
+                // Zuerst ohne Tunnel, dann mit: Wo sich beide berühren, zählt der Schutz.
+                for t in teile.sorted(by: { !$0.geschuetzt && $1.geschuetzt }) {
+                    let (x, laenge) = Self.lage(t, breite: groesse.width)
+                    if t.geschuetzt {
+                        ctx.fill(Path(roundedRect: CGRect(x: x, y: 0, width: laenge, height: 6), cornerRadius: 3), with: .color(HTStyle.Farbe.gut))
+                    } else {
+                        ctx.fill(Path(CGRect(x: x, y: 0, width: laenge, height: 6)), with: .color(HTStyle.Farbe.grund))
+                        var strich = Path()
+                        strich.move(to: CGPoint(x: x, y: 3))
+                        strich.addLine(to: CGPoint(x: x + laenge, y: 3))
+                        ctx.stroke(strich, with: .color(HTStyle.Farbe.schlecht), style: StrokeStyle(lineWidth: 6, dash: [4, 3]))
+                    }
+                }
             }
+            .frame(height: 6)
+            HStack(spacing: 0) {
+                ForEach([0, 6, 12, 18, 24], id: \.self) { stunde in
+                    Text(verbatim: "\(stunde):00")
+                    if stunde < 24 { Spacer(minLength: 0) }
+                }
+            }
+            .font(HTStyle.Schrift.mini)
+            .monospacedDigit()
+            .foregroundStyle(HTStyle.Farbe.leise)
+            // Fünf Uhrzeiten nebeneinander; die Zeiten stehen in jedem Eintrag noch einmal in voller Größe.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
-        .frame(height: 6)
         .accessibilityHidden(true)
     }
 }

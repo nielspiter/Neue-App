@@ -287,7 +287,7 @@
 "setup.kind.wireguard" = "Not available yet. WireGuard is our next step. Until then, IPsec works with every current FRITZ!Box.";
 "setup.lamp.access" = "Access";
 "setup.lamp.address" = "Address";
-"setup.lamp.guide" = "Prepare router";
+"setup.lamp.guide" = "Prepare";
 "setup.lamp.kind" = "Router";
 "setup.lamp.name" = "Name";
 "setup.lead" = "About 3 minutes. No account, no sign-up with us.";
@@ -306,7 +306,6 @@
 "setup.s2.title" = "Create VPN access";
 "setup.s3.text" = "There you’ll find account, group name and shared secret. The MyFRITZ! address (ends in .myfritz.net) is under Internet › MyFRITZ! Account.";
 "setup.s3.title" = "Have the details ready";
-"setup.step" = "Step %1$@ of %2$@";
 "setup.switch.fritz" = "A FRITZ!Box after all (IPsec)";
 "setup.switch.ikev2" = "No FRITZ!Box? Your own server with IKEv2";
 "setup.title" = "Set up home";
@@ -333,7 +332,7 @@
 "start.title.locked" = "Wi-Fi with password";
 "start.title.off" = "Not connected";
 "start.title.on" = "Connected";
-"start.title.open" = "Open Wi-Fi";
+"start.title.open" = "Unprotected Wi-Fi";
 "start.title.sub.connecting" = "The tunnel to %@ is being set up.";
 "start.title.sub.nohome" = "Set up your home first – after that, one tap is enough.";
 "start.title.weak" = "Weakly protected Wi-Fi";
@@ -376,10 +375,6 @@
 "wg.name.default" = "Home";
 "route.phone.automissing" = "Auto-protect not set up – tap";
 "start.button.end" = "Disconnect";
-"start.title.open.name" = "%@ is open";
-"start.title.weak.name" = "%@ is weakly protected";
-"start.title.locked.name" = "%@ has a password";
-"start.why.open" = "No Wi-Fi password. Tunnelling home protects the way to your home.";
 "start.why.weak" = "This encryption is easy to break. Tunnelling home protects the way.";
 "start.why.homeonly" = "Your tunnel only reaches your home network. The internet stays direct.";
 "start.check.view" = "See the check";
@@ -389,3 +384,13 @@
 "vpninfo.short.2.why" = "Passwords and keys are kept in this iPhone’s keychain.";
 "vpninfo.short.3.why" = "Times and Wi-Fi names are stored only by this app. You can delete everything.";
 "profile.killswitch.homeonly" = "Off for this home: the tunnel only accepts your home network. With the kill switch you’d have no internet.";
+"start.nopassword" = "no password";
+"start.check.safe.open" = "Open Wi-Fi, you are protected";
+"start.check.safe.weak" = "Weak Wi-Fi, you are protected";
+"route.phone.autostill" = "Auto-protect still on in iOS – tap";
+"route.phone.autosoon" = "Auto-protect starts shortly";
+"route.phone.autoretry" = "Auto-protect keeps trying";
+"route.phone.autotrusted" = "Auto-protect: trusted Wi-Fi";
+"route.phone.autowifi" = "Auto-protect only on Wi-Fi";
+"route.phone.autoready" = "Auto-protect ready";
+"setup.more" = "More";

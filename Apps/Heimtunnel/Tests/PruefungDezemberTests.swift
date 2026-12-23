@@ -154,8 +154,11 @@ final class NachpruefungTests: XCTestCase {
         XCTAssertEqual(TunnelBedienung.autoStand(plus: true, schalter: true, eingerichtet: nil, regelnAktiv: true, pausiert: false), .nichtEingerichtet)
         XCTAssertEqual(TunnelBedienung.autoStand(plus: true, schalter: true, eingerichtet: id, regelnAktiv: false, pausiert: false), .nichtEingerichtet)
         XCTAssertEqual(TunnelBedienung.autoStand(plus: true, schalter: true, eingerichtet: id, regelnAktiv: false, pausiert: true), .pausiert)
-        XCTAssertEqual(TunnelBedienung.autoStand(plus: true, schalter: false, eingerichtet: id, regelnAktiv: true, pausiert: false), .aus)
-        XCTAssertEqual(TunnelBedienung.autoStand(plus: false, schalter: true, eingerichtet: id, regelnAktiv: true, pausiert: false), .aus)
+        XCTAssertEqual(TunnelBedienung.autoStand(plus: true, schalter: false, eingerichtet: id, regelnAktiv: false, pausiert: false), .aus)
+        XCTAssertEqual(TunnelBedienung.autoStand(plus: false, schalter: true, eingerichtet: id, regelnAktiv: false, pausiert: false), .aus)
+        XCTAssertEqual(TunnelBedienung.autoStand(plus: false, schalter: true, eingerichtet: nil, regelnAktiv: false, pausiert: false), .aus)
+        // M1: Ausgeschaltet, aber iOS hat die Regeln noch: nicht „aus“ sagen.
+        XCTAssertEqual(TunnelBedienung.autoStand(plus: true, schalter: false, eingerichtet: id, regelnAktiv: true, pausiert: false), .nochAn)
         XCTAssertNotEqual(T(TunnelBedienung.AutoStand.nichtEingerichtet.key), T(TunnelBedienung.AutoStand.an.key))
     }
 
@@ -208,8 +211,8 @@ final class NachpruefungTests: XCTestCase {
     /// Titel und Grund versprechen nicht mehr, als der Tunnel tut.
     func testGrundPasstZumTunnel() {
         let offen = WLANBefund(name: "Café", sicherheit: .offen, anmeldeseite: .keine, zuhause: .adresseGefunden, vertraut: false)
-        XCTAssertTrue(StartAnsicht.lageText(offen).contains("Café"))
-        XCTAssertEqual(StartAnsicht.grundKey(offen, nurHeimnetz: false), "start.why.open")
+        XCTAssertEqual(StartAnsicht.ortZeile(offen), "Café · " + T("start.nopassword"))
+        XCTAssertNil(StartAnsicht.grundKey(offen, nurHeimnetz: false), "steht schon in Titel und Ort")
         XCTAssertEqual(StartAnsicht.grundKey(offen, nurHeimnetz: true), "start.why.homeonly")
         XCTAssertNil(StartAnsicht.grundKey(nil, nurHeimnetz: false))
     }
@@ -248,5 +251,89 @@ final class GroessteSchriftTests: XCTestCase {
             fenster.isHidden = true
         }
         XCTAssertLessThan(Date().timeIntervalSince(start), 15)
+    }
+}
+
+/// Lauf 3, 23.12.2026: Auto-Schutz ausschalten, Röhre, Tagesstrahl.
+@MainActor
+final class Lauf3Tests: XCTestCase {
+    private func befund(_ s: WLANSicherheit, name: String? = "Café", vertraut: Bool = false) -> WLANBefund {
+        WLANBefund(name: name, sicherheit: s, anmeldeseite: .keine, zuhause: .adresseGefunden, vertraut: vertraut)
+    }
+
+    /// M1: Eingerichtet ist A, gewählt B. Ausschalten schreibt A ohne Regeln, nicht nichts und nicht B.
+    func testAusschaltenTrifftDasEingerichteteZuhause() {
+        let a = HomeTunnel(name: "A", art: .fritzIPSec, serverAdresse: "a.myfritz.net", konto: "x", gruppe: "x")
+        let b = HomeTunnel(name: "B", art: .ikev2, serverAdresse: "b.dyndns.org", konto: "x", gruppe: "")
+        XCTAssertEqual(TunnelBedienung.regelZiel([a, b], eingerichtet: a.id)?.id, a.id)
+        XCTAssertNil(TunnelBedienung.regelZiel([a, b], eingerichtet: nil))
+        XCTAssertNil(TunnelBedienung.regelZiel([b], eingerichtet: a.id), "gelöschtes Zuhause")
+        var e = AutoSchutzEinstellungen(aktiv: true, vertrauteWLANs: [], mobilfunkSchuetzen: false)
+        XCTAssertFalse(AutoSchutzRegeln.regeln(e).isEmpty)
+        e.aktiv = false
+        XCTAssertTrue(AutoSchutzRegeln.regeln(e).isEmpty)
+    }
+
+    /// D1: Ohne Tunnel steht oben nie „an“, sondern der Grund.
+    func testOhneTunnelNieAn() {
+        let id = UUID()
+        func stand(_ z: TunnelZustand, _ b: WLANBefund?, mobilfunk: Bool = false, fehler: Bool = false) -> TunnelBedienung.AutoStand {
+            TunnelBedienung.autoStand(plus: true, schalter: true, eingerichtet: id, regelnAktiv: true, pausiert: false,
+                                      zustand: z, befund: b, mobilfunk: mobilfunk, fehler: fehler)
+        }
+        XCTAssertEqual(stand(.verbunden, befund(.offen)), .an)
+        XCTAssertEqual(stand(.aus, befund(.offen)), .startetGleich)
+        XCTAssertEqual(stand(.aus, befund(.offen), fehler: true), .versucht)
+        XCTAssertEqual(stand(.aus, befund(.wpaPersonal, vertraut: true)), .vertraut)
+        XCTAssertEqual(stand(.aus, befund(.keinWLAN, name: nil)), .nurWLAN)
+        XCTAssertEqual(stand(.aus, befund(.keinWLAN, name: nil), mobilfunk: true), .startetGleich)
+        XCTAssertEqual(stand(.aus, nil), .bereit)
+        XCTAssertEqual(stand(.verbindet, befund(.offen)), .bereit)
+        let alle: [TunnelBedienung.AutoStand] = [.aus, .nochAn, .pausiert, .nichtEingerichtet, .an, .startetGleich, .versucht, .vertraut, .nurWLAN, .bereit]
+        XCTAssertEqual(Set(alle.map { T($0.key) }).count, alle.count, "jeder Stand hat ein eigenes Wort")
+    }
+
+    func testOrtZeile() {
+        XCTAssertEqual(StartAnsicht.ortZeile(befund(.offen, name: nil)), T("route.network") + " · " + T("start.nopassword"))
+        XCTAssertEqual(StartAnsicht.ortZeile(befund(.wpaPersonal)), "Café")
+        XCTAssertNil(StartAnsicht.ortZeile(befund(.keinWLAN, name: nil)))
+        XCTAssertNil(StartAnsicht.ortZeile(nil))
+    }
+
+    /// D4: Verbunden ist nichts rot; ohne Tunnel und bei „nur Heimnetz“ steht kein „geschützt“.
+    func testPruefzeile() {
+        let offen = befund(.offen)
+        XCTAssertEqual(StartAnsicht.pruefStand(offen, verbunden: true, nurHeimnetz: false).farbe, .gruen)
+        XCTAssertEqual(StartAnsicht.pruefStand(offen, verbunden: true, nurHeimnetz: false).key, "start.check.safe.open")
+        XCTAssertEqual(StartAnsicht.pruefStand(offen, verbunden: false, nurHeimnetz: false).farbe, .rot)
+        XCTAssertEqual(StartAnsicht.pruefStand(offen, verbunden: true, nurHeimnetz: true).key, "start.check.view")
+        XCTAssertNotEqual(StartAnsicht.pruefStand(offen, verbunden: true, nurHeimnetz: true).farbe, .gruen)
+    }
+
+    /// D6: Gleiche Dauer ist gleich lang, an der echten Uhrzeit; kurze Verbindungen bleiben im Bild.
+    func testTagesstrahl() {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        let tag = utc.date(from: DateComponents(year: 2026, month: 12, day: 22))!
+        func strahl(_ stunde: Double, _ dauer: Double, geschuetzt: Bool = true) -> (x: CGFloat, laenge: CGFloat) {
+            let tb = Tagebuch(eintraege: [TagebuchEintrag(beginn: tag.addingTimeInterval(stunde * 3_600), wlanName: "X", dauer: dauer * 3_600, geschuetzt: geschuetzt)])
+            return Tagesstrahl.lage(tb.abschnitte(am: tag, kalender: utc, mindestens: 60)[0], breite: 240)
+        }
+        XCTAssertEqual(strahl(6, 1.5).laenge, 15, accuracy: 0.01)
+        XCTAssertEqual(strahl(6, 2.5).laenge, 25, accuracy: 0.01)
+        XCTAssertEqual(strahl(18, 1.5).x, 180, accuracy: 0.01)
+        XCTAssertEqual(strahl(18, 1.5).laenge, strahl(6, 1.5).laenge, accuracy: 0.01)
+        let spaet = strahl(23.9, 0, geschuetzt: false)
+        XCTAssertLessThanOrEqual(spaet.x + spaet.laenge, 240)
+    }
+
+    /// D5: Ein abweichender Gruppenname versteckt sich beim Ändern nicht.
+    func testGruppennameNurVerstecktWennErPasst() {
+        var e = EinrichtungsEingabe(name: "", art: .fritzIPSec, serverAdresse: "a", konto: "anna", kennwort: "", gruppe: "anna", geheimnis: "")
+        XCTAssertFalse(EinrichtenAnsicht.zeigtMehr(e))
+        e.gruppe = ""
+        XCTAssertFalse(EinrichtenAnsicht.zeigtMehr(e))
+        e.gruppe = "vpn"
+        XCTAssertTrue(EinrichtenAnsicht.zeigtMehr(e))
     }
 }

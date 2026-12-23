@@ -41,6 +41,18 @@ enum TunnelBedienung {
         await tunnel.uebernehmen(home, autoSchutz: daten.autoSchutz)
     }
 
+    /// Wo die Regeln des Auto-Schutzes liegen: immer beim Zuhause, das bei iOS eingerichtet ist, auch wenn schon ein anderes gewählt
+    /// ist. Sonst bliebe „aus“ ohne Wirkung und iOS verbände weiter von selbst.
+    static func regelZiel(_ zuhause: [HomeTunnel], eingerichtet: UUID?) -> HomeTunnel? {
+        zuhause.first { $0.id == eingerichtet }
+    }
+
+    /// Schreibt neue Auto-Schutz-Regeln sofort ins iOS-VPN (`nil` = keine). Eine laufende Pause bleibt eine Pause.
+    static func regelnSchreiben(_ e: AutoSchutzEinstellungen?, daten: AppDaten, tunnel: TunnelController) async {
+        guard let home = regelZiel(daten.zuhause, eingerichtet: tunnel.eingerichteteID) else { return }
+        await tunnel.uebernehmen(home, autoSchutz: e, pausiert: tunnel.autoPausiert && e?.aktiv == true)
+    }
+
     /// Zu welchem Zuhause der Tunnel gerade wirklich führt: solange er steht, das eingerichtete, nicht das neu gewählte (N1).
     static func laufendesZiel(_ zuhause: [HomeTunnel], gewaehlt: HomeTunnel?, eingerichtet: UUID?, zustand: TunnelZustand) -> HomeTunnel? {
         switch zustand {
@@ -49,25 +61,42 @@ enum TunnelBedienung {
         }
     }
 
-    /// Was über den Auto-Schutz gesagt werden darf (N2).
+    /// Was über den Auto-Schutz gesagt werden darf (N2). Solange kein Tunnel steht, nennt das Wort den Grund und nie „an“.
     enum AutoStand: Equatable {
-        case aus, pausiert, nichtEingerichtet, an
+        case aus, nochAn, pausiert, nichtEingerichtet, an, startetGleich, versucht, vertraut, nurWLAN, bereit
 
         var key: String {
             switch self {
             case .aus: return "route.phone.autooff"
+            case .nochAn: return "route.phone.autostill"
             case .pausiert: return "route.phone.autopaused"
             case .nichtEingerichtet: return "route.phone.automissing"
             case .an: return "route.phone.autoon"
+            case .startetGleich: return "route.phone.autosoon"
+            case .versucht: return "route.phone.autoretry"
+            case .vertraut: return "route.phone.autotrusted"
+            case .nurWLAN: return "route.phone.autowifi"
+            case .bereit: return "route.phone.autoready"
             }
         }
+
+        /// Hier hilft ein Tipp sofort (sonst führt er zu den Einstellungen).
+        var brauchtTipp: Bool { self == .nichtEingerichtet || self == .nochAn }
     }
 
-    /// „an“ nur, wenn iOS die Regeln eines eingerichteten Zuhauses wirklich eingeschaltet hat.
-    static func autoStand(plus: Bool, schalter: Bool, eingerichtet: UUID?, regelnAktiv: Bool, pausiert: Bool) -> AutoStand {
-        guard plus, schalter else { return .aus }
+    /// „an“ nur, wenn der Tunnel steht und iOS die Regeln eines eingerichteten Zuhauses wirklich eingeschaltet hat; „aus“ nur, wenn iOS keine mehr hat.
+    static func autoStand(plus: Bool, schalter: Bool, eingerichtet: UUID?, regelnAktiv: Bool, pausiert: Bool,
+                          zustand: TunnelZustand = .verbunden, befund: WLANBefund? = nil, mobilfunk: Bool = false, fehler: Bool = false) -> AutoStand {
+        let beiIOS = regelnAktiv && eingerichtet != nil
+        guard plus, schalter else { return beiIOS ? .nochAn : .aus }
         if pausiert { return .pausiert }
-        return regelnAktiv && eingerichtet != nil ? .an : .nichtEingerichtet
+        guard beiIOS else { return .nichtEingerichtet }
+        if zustand == .verbunden { return .an }
+        if befund?.vertraut == true { return .vertraut }
+        if befund?.sicherheit == .keinWLAN, !mobilfunk { return .nurWLAN }
+        if fehler { return .versucht }
+        guard zustand == .aus, let befund, befund.sicherheit != .unbekannt else { return .bereit }
+        return .startetGleich
     }
 
     /// iOS verbindet von selbst noch zu einem anderen Zuhause als dem gewählten.

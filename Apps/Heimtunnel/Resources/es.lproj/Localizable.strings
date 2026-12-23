@@ -287,7 +287,7 @@
 "setup.kind.wireguard" = "Aún no está disponible. WireGuard es nuestro siguiente paso. Mientras tanto, IPsec funciona con cualquier FRITZ!Box actual.";
 "setup.lamp.access" = "Acceso";
 "setup.lamp.address" = "Dirección";
-"setup.lamp.guide" = "Preparar router";
+"setup.lamp.guide" = "Preparar";
 "setup.lamp.kind" = "Router";
 "setup.lamp.name" = "Nombre";
 "setup.lead" = "Unos 3 minutos. Sin cuenta ni registro con nosotros.";
@@ -306,7 +306,6 @@
 "setup.s2.title" = "Crear el acceso VPN";
 "setup.s3.text" = "Allí están la cuenta, el nombre de grupo y el secreto compartido. La dirección MyFRITZ! (termina en .myfritz.net) está en Internet › Cuenta MyFRITZ!.";
 "setup.s3.title" = "Ten los datos a mano";
-"setup.step" = "Paso %1$@ de %2$@";
 "setup.switch.fritz" = "Mejor una FRITZ!Box (IPsec)";
 "setup.switch.ikev2" = "¿Sin FRITZ!Box? Tu propio servidor con IKEv2";
 "setup.title" = "Configurar casa";
@@ -333,7 +332,7 @@
 "start.title.locked" = "Wifi con contraseña";
 "start.title.off" = "No conectado";
 "start.title.on" = "Conectado";
-"start.title.open" = "Wifi abierto";
+"start.title.open" = "Wifi sin protección";
 "start.title.sub.connecting" = "Se está abriendo el túnel a %@.";
 "start.title.sub.nohome" = "Configura primero tu casa; después basta con un toque.";
 "start.title.weak" = "Wifi poco protegido";
@@ -376,10 +375,6 @@
 "wg.name.default" = "Casa";
 "route.phone.automissing" = "Protección automática sin configurar: toca";
 "start.button.end" = "Desconectar";
-"start.title.open.name" = "%@ está abierta";
-"start.title.weak.name" = "%@ está mal protegida";
-"start.title.locked.name" = "%@ tiene contraseña";
-"start.why.open" = "Sin contraseña de wifi. El túnel protege el trayecto hasta tu casa.";
 "start.why.weak" = "Este cifrado se rompe fácilmente. El túnel protege el trayecto.";
 "start.why.homeonly" = "Tu túnel solo llega a tu red doméstica. Internet sigue directo.";
 "start.check.view" = "Ver la comprobación";
@@ -389,3 +384,13 @@
 "vpninfo.short.2.why" = "Contraseñas y claves están en el llavero de este iPhone.";
 "vpninfo.short.3.why" = "Horas y nombres de wifi solo los guarda esta app. Puedes borrar todo.";
 "profile.killswitch.homeonly" = "Desactivado para esta casa: el túnel solo acepta tu red doméstica. Con el corte te quedarías sin internet.";
+"start.nopassword" = "sin contraseña";
+"start.check.safe.open" = "Wifi abierto, tienes protección";
+"start.check.safe.weak" = "Wifi débil, tienes protección";
+"route.phone.autostill" = "Protección aún activa en iOS: toca";
+"route.phone.autosoon" = "Protección: empieza enseguida";
+"route.phone.autoretry" = "Protección: sigue intentándolo";
+"route.phone.autotrusted" = "Protección: wifi de confianza";
+"route.phone.autowifi" = "Protección solo en wifi";
+"route.phone.autoready" = "Protección lista";
+"setup.more" = "Más";

@@ -20,6 +20,7 @@
 10b-pruefung-groesste-schrift -seedDemo YES -plus YES -startTab check -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10c-bezahlseite-groesste-schrift -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10d-tagebuch-groesste-schrift -seedDemo YES -plus YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10e-verbunden-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-pl-start -seedDemo YES -plus YES -appLanguage pl
 11b-pl-pruefung -seedDemo YES -plus YES -startTab check -appLanguage pl
 11c-pl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage pl
@@ -29,3 +30,4 @@
 dark
 8-start-dunkel -seedDemo YES -plus YES
 8b-verbunden-dunkel -seedDemo YES -plus YES -demoVerbunden YES
+8c-tagebuch-dunkel -seedDemo YES -plus YES -startTab diary

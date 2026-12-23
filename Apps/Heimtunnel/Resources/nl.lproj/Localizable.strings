@@ -287,7 +287,7 @@
 "setup.kind.wireguard" = "Nog niet beschikbaar. WireGuard is onze volgende stap. Tot die tijd werkt IPsec met elke actuele FRITZ!Box.";
 "setup.lamp.access" = "Toegang";
 "setup.lamp.address" = "Adres";
-"setup.lamp.guide" = "Box voorbereiden";
+"setup.lamp.guide" = "Voorbereiden";
 "setup.lamp.kind" = "Router";
 "setup.lamp.name" = "Naam";
 "setup.lead" = "Ongeveer 3 minuten. Geen account, geen aanmelding bij ons.";
@@ -306,7 +306,6 @@
 "setup.s2.title" = "VPN-toegang aanmaken";
 "setup.s3.text" = "Daar staan account, groepsnaam en shared secret. Het MyFRITZ!-adres (eindigt op .myfritz.net) vind je onder Internet › MyFRITZ!-account.";
 "setup.s3.title" = "Gegevens klaarleggen";
-"setup.step" = "Stap %1$@ van %2$@";
 "setup.switch.fritz" = "Toch een FRITZ!Box (IPsec)";
 "setup.switch.ikev2" = "Geen FRITZ!Box? Eigen server met IKEv2";
 "setup.title" = "Thuisnetwerk instellen";
@@ -333,7 +332,7 @@
 "start.title.locked" = "Wifi met wachtwoord";
 "start.title.off" = "Niet verbonden";
 "start.title.on" = "Verbonden";
-"start.title.open" = "Open wifi";
+"start.title.open" = "Onbeveiligde wifi";
 "start.title.sub.connecting" = "De tunnel naar %@ wordt opgebouwd.";
 "start.title.sub.nohome" = "Stel eerst je thuisnetwerk in – daarna is één tik genoeg.";
 "start.title.weak" = "Zwak beveiligde wifi";
@@ -376,10 +375,6 @@
 "wg.name.default" = "Thuis";
 "route.phone.automissing" = "Autobescherming niet ingesteld – tik";
 "start.button.end" = "Verbreken";
-"start.title.open.name" = "%@ is open";
-"start.title.weak.name" = "%@ is zwak beveiligd";
-"start.title.locked.name" = "%@ heeft een wachtwoord";
-"start.why.open" = "Geen wifi-wachtwoord. De tunnel beschermt de weg naar huis.";
 "start.why.weak" = "Deze versleuteling is makkelijk te kraken. De tunnel beschermt de weg.";
 "start.why.homeonly" = "Je tunnel bereikt alleen je thuisnetwerk. Internet blijft direct.";
 "start.check.view" = "Controle bekijken";
@@ -389,3 +384,13 @@
 "vpninfo.short.2.why" = "Wachtwoorden en sleutels staan in de sleutelhanger van deze iPhone.";
 "vpninfo.short.3.why" = "Tijden en wifi-namen bewaart alleen deze app. Je kunt alles wissen.";
 "profile.killswitch.homeonly" = "Uit voor dit huis: de tunnel accepteert alleen je thuisnetwerk. Met noodstop had je geen internet.";
+"start.nopassword" = "geen wachtwoord";
+"start.check.safe.open" = "Open wifi, je bent beschermd";
+"start.check.safe.weak" = "Zwakke wifi, je bent beschermd";
+"route.phone.autostill" = "Autobescherming staat nog aan in iOS – tik";
+"route.phone.autosoon" = "Autobescherming start zo";
+"route.phone.autoretry" = "Autobescherming blijft proberen";
+"route.phone.autotrusted" = "Autobescherming: vertrouwde wifi";
+"route.phone.autowifi" = "Autobescherming alleen op wifi";
+"route.phone.autoready" = "Autobescherming klaar";
+"setup.more" = "Meer";

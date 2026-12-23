@@ -6,6 +6,7 @@ import SwiftUI
 struct ProfilAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var plus: PlusStore
+    @EnvironmentObject private var tunnel: TunnelController
     @AppStorage(AppLanguageChoice.storageKey) private var sprache = AppLanguageChoice.system.rawValue
     let zeigeBezahlseite: () -> Void
     let zeigeZuhause: () -> Void
@@ -57,6 +58,15 @@ struct ProfilAnsicht: View {
                         .foregroundStyle(HTStyle.Farbe.text)
                 }
                 .toggleStyle(HTSchiebeschalter())
+                // Nur wenn iOS das Ausschalten nicht angenommen hat: nicht „aus“ zeigen, was noch an ist.
+                if !daten.autoSchutz.aktiv, tunnel.regelnAktiv, tunnel.eingerichteteID != nil, tunnel.fehlerKey != nil {
+                    Button(T("route.phone.autostill")) {
+                        Task { await TunnelBedienung.regelnSchreiben(daten.autoSchutz, daten: daten, tunnel: tunnel) }
+                    }
+                    .font(HTStyle.Schrift.zeileMittel)
+                    .foregroundStyle(HTStyle.Farbe.schlecht)
+                    .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
+                }
                 Text(T("profile.auto.when"))
                     .font(HTStyle.Schrift.zeile)
                     .foregroundStyle(HTStyle.Farbe.leise)

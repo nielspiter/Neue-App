@@ -117,12 +117,13 @@ final class TunnelController: ObservableObject {
 
     /// Schreibt das Zuhause als iOS-VPN. Beim ersten Mal fragt iOS „VPN-Konfiguration hinzufügen?“ (Code/Face ID).
     @discardableResult
-    func uebernehmen(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?) async -> Bool {
+    /// `pausiert`: Die Regeln werden geschrieben, bleiben aber aus, bis die Pause endet.
+    func uebernehmen(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool = false) async -> Bool {
         fehlerKey = nil
         do {
             if home.art == .wireGuard {
                 // Eigene Erweiterung: Konfiguration liegt schon im Schlüsselbund (AppDaten.anlegenWireGuard).
-                manager = try await wireGuard.einrichten(home, autoSchutz: autoSchutz)
+                manager = try await wireGuard.einrichten(home, autoSchutz: autoSchutz, pausiert: pausiert)
             } else {
                 manager = NEVPNManager.shared()
                 try await ladenRoh()
@@ -133,14 +134,14 @@ final class TunnelController: ObservableObject {
                 manager.isEnabled = true
                 let regeln = autoSchutz.map(AutoSchutzRegeln.regeln) ?? []
                 manager.onDemandRules = regeln
-                manager.isOnDemandEnabled = !regeln.isEmpty
+                manager.isOnDemandEnabled = !regeln.isEmpty && !pausiert
                 try await speichernRoh()
                 // Apple empfiehlt, nach dem Speichern neu zu laden, bevor verbunden wird.
                 try await ladenRoh()
             }
             geladen = true
             eingerichteteID = home.id
-            autoPausiert = false
+            autoPausiert = AutoPause.istPausiert(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: manager.isOnDemandEnabled)
             regelnLesen()
             statusUebernehmen()
             return true

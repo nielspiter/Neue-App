@@ -287,7 +287,7 @@
 "setup.kind.wireguard" = "Noch nicht verfügbar. Wir bauen WireGuard als nächsten Schritt ein. Bis dahin funktioniert IPsec mit jeder aktuellen FRITZ!Box.";
 "setup.lamp.access" = "Zugang";
 "setup.lamp.address" = "Adresse";
-"setup.lamp.guide" = "Box vorbereiten";
+"setup.lamp.guide" = "Vorbereiten";
 "setup.lamp.kind" = "Router";
 "setup.lamp.name" = "Name";
 "setup.lead" = "Etwa 3 Minuten. Kein Konto, keine Anmeldung bei uns.";
@@ -306,7 +306,6 @@
 "setup.s2.title" = "VPN-Zugang anlegen";
 "setup.s3.text" = "Dort stehen Konto, Gruppenname und Shared Secret. Die MyFRITZ!-Adresse (endet auf .myfritz.net) findest du unter Internet › MyFRITZ!-Konto.";
 "setup.s3.title" = "Daten bereitlegen";
-"setup.step" = "Schritt %1$@ von %2$@";
 "setup.switch.fritz" = "Doch eine FRITZ!Box (IPsec)";
 "setup.switch.ikev2" = "Keine FRITZ!Box? Eigener Server mit IKEv2";
 "setup.title" = "Zuhause einrichten";
@@ -333,7 +332,7 @@
 "start.title.locked" = "WLAN mit Kennwort";
 "start.title.off" = "Nicht verbunden";
 "start.title.on" = "Verbunden";
-"start.title.open" = "Offenes WLAN";
+"start.title.open" = "Ungeschütztes WLAN";
 "start.title.sub.connecting" = "Der Tunnel nach %@ wird aufgebaut.";
 "start.title.sub.nohome" = "Richte zuerst dein Zuhause ein – danach reicht ein Tipp.";
 "start.title.weak" = "Schwach geschütztes WLAN";
@@ -376,10 +375,6 @@
 "wg.name.default" = "Zuhause";
 "route.phone.automissing" = "Auto-Schutz nicht eingerichtet – tippen";
 "start.button.end" = "Trennen";
-"start.title.open.name" = "%@ ist offen";
-"start.title.weak.name" = "%@ ist schwach geschützt";
-"start.title.locked.name" = "%@ hat ein Kennwort";
-"start.why.open" = "Kein WLAN-Kennwort. Nach Hause tunneln schützt die Strecke bis zu dir nach Hause.";
 "start.why.weak" = "Diese Verschlüsselung ist leicht zu knacken. Nach Hause tunneln schützt die Strecke.";
 "start.why.homeonly" = "Dein Tunnel erreicht nur dein Heimnetz. Das Internet läuft weiter direkt.";
 "start.check.view" = "Prüfung ansehen";
@@ -389,3 +384,13 @@
 "vpninfo.short.2.why" = "Kennwörter und Schlüssel liegen im Schlüsselbund dieses iPhones.";
 "vpninfo.short.3.why" = "Zeiten und WLAN-Namen speichert nur diese App. Du kannst alles löschen.";
 "profile.killswitch.homeonly" = "Für dieses Zuhause aus: Der Tunnel nimmt nur dein Heimnetz an. Mit Notbremse hättest du kein Internet.";
+"start.nopassword" = "kein Kennwort";
+"start.check.safe.open" = "WLAN offen, du bist geschützt";
+"start.check.safe.weak" = "WLAN schwach, du bist geschützt";
+"route.phone.autostill" = "Auto-Schutz in iOS noch an – tippen";
+"route.phone.autosoon" = "Auto-Schutz startet gleich";
+"route.phone.autoretry" = "Auto-Schutz versucht es weiter";
+"route.phone.autotrusted" = "Auto-Schutz: WLAN vertraut";
+"route.phone.autowifi" = "Auto-Schutz nur im WLAN";
+"route.phone.autoready" = "Auto-Schutz bereit";
+"setup.more" = "Mehr";

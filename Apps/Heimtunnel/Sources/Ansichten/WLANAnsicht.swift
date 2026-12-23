@@ -129,9 +129,11 @@ struct WLANAnsicht: View {
 
     // MARK: Kopf
 
+    @Environment(\.dynamicTypeSize) private var schrift
+
     private var kopfzeile: String {
         guard let zeit = daten.letztePruefung else { return T("check.title") }
-        return T("check.title") + " · " + T("check.time", zeit.formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale)))
+        return T("check.title") + (schrift.isAccessibilitySize ? "\n" : " · ") + T("check.time", zeit.formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale)))
     }
 
     private var kopf: some View {

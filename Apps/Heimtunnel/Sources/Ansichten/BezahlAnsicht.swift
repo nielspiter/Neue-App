@@ -100,7 +100,7 @@ struct BezahlAnsicht: View {
             StreckeAnsicht(zustand: beispielAn ? .verbunden : .aus,
                            befund: WLANBefund(name: T("pay.example.from"), sicherheit: .offen, anmeldeseite: .keine,
                                               zuhause: .nichtGeprueft, vertraut: false),
-                           zuhauseName: T("route.home"), hoehe: grosseSchrift ? 160 : 130)
+                           zuhauseName: T("route.home"))
                 .onAppear { beispielAn = true }
             Text(T("pay.example.caption"))
                 .font(HTStyle.Schrift.klein)
