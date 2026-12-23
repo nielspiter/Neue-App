@@ -10,7 +10,8 @@ struct FlightDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var editing = false
-    @State private var confirmDelete = false
+    /// Im Bearbeiten-Blatt gelöscht: erst das Blatt schließen, dann den Flug entfernen.
+    @State private var gone = false
 
     var body: some View {
         ScrollView {
@@ -24,17 +25,15 @@ struct FlightDetailView: View {
                 .padding(.top, 4)
                 PageTitle(text: T("detail.route", flight.originAirport?.city ?? flight.origin, flight.destinationAirport?.city ?? flight.destination), size: 30)
 
-                DetailPass(flight: flight)
+                WidePass(flight: flight)
                 if flight.isCancelled {
                     Text(T("status.cancelled")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.signal).padding(.top, 10)
                 }
 
                 SectionRow(title: T("detail.facts"))
                 fact(T("detail.distance"), flight.distanceKm.map { $0.whole + " km" } ?? "–", strong: true)
-                fact(T("detail.duration"), flight.durationMinutes.hoursMinutes)
                 if !flight.baggageBelt.isEmpty { fact(T("detail.belt"), flight.baggageBelt) }
                 if !flight.arrivalTerminal.isEmpty { fact(T("detail.arrTerminal"), flight.arrivalTerminal) }
-                if !flight.aircraft.isEmpty { fact(T("detail.aircraft"), flight.aircraft) }
                 if !flight.bookingCode.isEmpty { fact(T("detail.booking"), flight.bookingCode) }
 
                 // Auch wenn noch eine Frage offen ist (Ersatzflug, Sitz der Airline), führt ein Weg zu den Rechten.
@@ -57,32 +56,27 @@ struct FlightDetailView: View {
 
                 Text(sourceText).font(Typo.text(13)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
-
-                Button(role: .destructive) { confirmDelete = true } label: {
-                    Text(T("action.delete")).font(Typo.text(16)).foregroundStyle(Palette.danger)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 24)
             }
             .padding(.horizontal, 18).padding(.bottom, 24)
         }
         .background(Palette.paper)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                ShareLink(item: shareText) { Image(systemName: "square.and.arrow.up") }.accessibilityLabel(T("detail.share"))
-                Button(T("detail.edit")) { editing = true }.accessibilityIdentifier("editFlight")
+            // Ein gemeinsames Feld, sonst reißt iOS eine Lücke zwischen Zeichen und Wort.
+            ToolbarItem(placement: .topBarTrailing) {
+                HStack(spacing: 12) {
+                    ShareLink(item: shareText) { Image(systemName: "square.and.arrow.up").frame(minHeight: 44) }.accessibilityLabel(T("detail.share"))
+                    Button(T("detail.edit")) { editing = true }.accessibilityIdentifier("editFlight")
+                }
+                .padding(.horizontal, 4)
             }
         }
-        .sheet(isPresented: $editing) { FlightEditView(flight: flight) }
-        .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("action.delete"), role: .destructive) {
-                context.delete(flight)
-                try? context.save()
-                dismiss()
-            }
-        }
+        .sheet(isPresented: $editing, onDismiss: {
+            guard gone else { return }
+            context.delete(flight)
+            try? context.save()
+            dismiss()
+        }) { FlightEditView(flight: flight) { gone = true } }
     }
 
     private func fact(_ label: String, _ value: String, strong: Bool = false) -> some View {
@@ -112,6 +106,9 @@ struct FlightDetailView: View {
 /// Eigene Angaben ändern: Sitz, Buchungscode, Notizen und was für den Rechte-Prüfer zählt.
 struct FlightEditView: View {
     @Bindable var flight: Flight
+    /// Gelöscht wird erst, wenn das Blatt zu ist.
+    let onDelete: () -> Void
+    @State private var confirmDelete = false
     @Environment(\.dismiss) private var dismiss
     @State private var arrived = Date()
     @State private var knowsArrival = false
@@ -163,6 +160,16 @@ struct FlightEditView: View {
                     Text(T("tab.rights"))
                 } footer: {
                     Text(T("edit.rightsFooter"))
+                }
+                Section {
+                    Button(T("action.delete"), role: .destructive) { confirmDelete = true }
+                        .accessibilityIdentifier("deleteFlight")
+                        .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                            Button(T("action.delete"), role: .destructive) {
+                                onDelete()
+                                dismiss()
+                            }
+                        }
                 }
             }
             .navigationTitle(flight.displayNumber)

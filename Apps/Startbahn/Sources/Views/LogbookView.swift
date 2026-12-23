@@ -64,7 +64,7 @@ struct LogbookView: View {
     }
 
     /// Große leichte Kilometerzahl frei auf dem Grund, darunter Flüge und Stunden als Satz, dann „Einmal um die Erde“
-    /// als Startbahn mit Flugzeug (Design-Abnahme D2).
+    /// als durchgehende Linie mit Flugzeug.
     private var counters: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -76,7 +76,7 @@ struct LogbookView: View {
                 .font(Typo.text(15)).foregroundStyle(Palette.muted).padding(.top, 2)
 
             let share = min(1, stats.km / LogbookStats.earthCircumferenceKm)
-            RunwayLine(progress: share).padding(.top, 20)
+            RouteTrace(share: share, ahead: true).padding(.top, 20)
             FlexRow {
                 FieldLabel(text: T("log.earth"))
                 FlexGap()

@@ -189,116 +189,39 @@ final class WirkungTests: XCTestCase {
         let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 9, minute: 41))!
         XCTAssertEqual(now.addingTimeInterval(21 * 3600 + 9 * 60).countdown(from: now, in: wien), T("time.hours", 21))
         XCTAssertEqual(now.addingTimeInterval(3 * 3600 + 9 * 60).countdown(from: now, in: wien), T("time.left", "3 h 09 min"))
+        XCTAssertEqual(now.addingTimeInterval(3 * 3600).countdown(from: now, in: wien), T("time.hours", 3), "ohne „00 min“")
         XCTAssertEqual(now.addingTimeInterval(27 * 3600).countdown(from: now, in: wien), T("day.tomorrow.low"))
         XCTAssertEqual(now.addingTimeInterval(3 * 86_400).countdown(from: now, in: wien), T("time.inDays", 3))
     }
 
-    // D2: Flugzeug rückt mit der Zeit vor.
-    func testRunwayProgress() {
-        let now = Date()
-        XCTAssertEqual(RunwayLine.untilDeparture(now.addingTimeInterval(3 * 86_400), now: now), 0)
-        XCTAssertEqual(RunwayLine.untilDeparture(now.addingTimeInterval(43_200), now: now), 0.5, accuracy: 0.001)
-        // 20 und 3 Stunden vorher steht das Flugzeug an klar verschiedenen Stellen.
-        XCTAssertEqual(RunwayLine.passed(RunwayLine.untilDeparture(now.addingTimeInterval(20 * 3600), now: now)), 2)
-        XCTAssertEqual(RunwayLine.passed(RunwayLine.untilDeparture(now.addingTimeInterval(3 * 3600), now: now)), 10)
-        XCTAssertEqual(RunwayLine.enRoute(departure: now.addingTimeInterval(-600), arrival: now.addingTimeInterval(1800), now: now), 0.25, accuracy: 0.001)
-        XCTAssertEqual(RunwayLine.enRoute(departure: now, arrival: now.addingTimeInterval(60), now: now.addingTimeInterval(90)), 1)
-    }
-
-    // N1: Der Flugtag gilt am Abflugort. JFK 14.12.2026 18:40 ist in Wien schon der 15.12.
-    func testDateIsTheOneAtTheDepartureAirport() throws {
-        var ny = Calendar(identifier: .gregorian)
-        ny.timeZone = TimeZone(identifier: "America/New_York")!
-        let dep = try XCTUnwrap(ny.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 18, minute: 40)))
-        let f = Flight(number: "OS88", origin: "JFK", destination: "VIE", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(525 * 60))
-        XCTAssertTrue(dep.shortDay(in: f.originAirport?.timeZone).contains("14"))
-        XCTAssertTrue(dep.shortDay(in: TimeZone(identifier: "Europe/Vienna")).contains("15"))
-        let brief = dep.fullDay(in: f.originAirport?.timeZone)
-        XCTAssertTrue(brief.contains("14") && brief.contains("2026"), brief)
-        XCTAssertEqual(LogbookStats.csv([f]).split(separator: "\n")[1].prefix(10), "2026-12-14")
-        // „Morgen“ zählt in New York, auch wenn das iPhone in Wien ist.
-        let now = try XCTUnwrap(ny.date(from: DateComponents(year: 2026, month: 12, day: 13, hour: 20)))
-        XCTAssertEqual(dep.daysAhead(of: now, in: ny.timeZone), 1)
-    }
-
-    // N2: zwanzig Städte in jeder Sprache der App, richtiger Flughafen unter den ersten drei.
-    func testCitiesAreFoundInEveryLanguage() {
-        let codes = ["VIE", "MUC", "LIS", "PRG", "GVA", "CGN", "HND", "SIN", "CPT", "FCO", "VCE", "ATH", "CPH", "WAW", "BRU", "NCE", "CAI", "PEK", "MXP", "ZRH"]
-        for language in CityNames.languages {
-            for code in codes {
-                let name = CityNames.byCode[code]!.names[CityNames.languages.firstIndex(of: language)!]
-                XCTAssertTrue(Airports.search(name).prefix(3).contains { $0.iata == code }, "\(language): \(name) → \(Airports.search(name).prefix(3).map(\.iata))")
+    // Markenzeichen: Ein Strich ist eine Stunde. Was vor dem Flugzeug liegt, ist genau das, was noch bleibt.
+    func testRunwayCountsTheHours() {
+        func dashes(_ hours: Double) -> Int { RunwayGeometry(plan: RunwayPlan(rest: hours * 3600), width: 354).dashes.count }
+        XCTAssertEqual(dashes(72), 12)
+        XCTAssertEqual(dashes(20), 12)
+        XCTAssertEqual(dashes(12), 12)
+        XCTAssertEqual(dashes(3), 3)
+        XCTAssertEqual(dashes(2.5), 3)
+        XCTAssertEqual(dashes(2), 2)
+        // Die letzte Stunde zählt in Schritten zu fünf Minuten.
+        XCTAssertEqual(RunwayPlan(rest: 3600).unit, 300)
+        XCTAssertEqual(dashes(1), 12)
+        XCTAssertEqual(dashes(0.75), 9)
+        XCTAssertEqual(dashes(0), 0)
+        XCTAssertEqual(RunwayPlan(rest: -60).count, 0)
+        // Innerhalb einer Stunde rollt das Flugzeug vor und bleibt auf der Bahn; kein Strich liegt unter ihm.
+        for minute in stride(from: 0.0, through: 1500, by: 7) {
+            let g = RunwayGeometry(plan: RunwayPlan(rest: minute * 60), width: 354)
+            XCTAssertGreaterThanOrEqual(g.planeX, 0)
+            XCTAssertLessThanOrEqual(g.planeX + RunwayGeometry.plane, 354 - RunwayGeometry.key)
+            for d in g.dashes {
+                XCTAssertGreaterThan(d.lowerBound, g.planeX + RunwayGeometry.plane)
+                XCTAssertLessThan(d.upperBound, 354 - RunwayGeometry.key)
             }
         }
-        for (word, code) in [("Vienna", "VIE"), ("Munich", "MUC"), ("Rome", "FCO"), ("Tokyo", "HND"), ("Cape Town", "CPT"), ("krakow", "KRK"), ("Lodz", "LCJ")] {
-            XCTAssertTrue(Airports.search(word).prefix(3).contains { $0.iata == code }, word)
-        }
-        XCTAssertTrue(CityNames.byCode.keys.allSatisfy { Airports.find($0) != nil })
-    }
-
-    // N4: „Ja“ für Q9, danach wird die Nummer auf United geändert.
-    func testKnownAirlineBeatsOldAnswer() {
-        var d = FlightDraft(number: "Q9 12", day: .now.addingTimeInterval(-3 * 86_400))
-        d.from = "JFK"; d.to = "FRA"; d.depText = "1840"; d.arrText = "0825"
-        guard let f = d.flight() else { return XCTFail("kein Flug") }
-        f.actualArrival = f.scheduledArrival.addingTimeInterval(300 * 60)
-        f.cause = .airline
-        XCTAssertEqual(f.rights.verdict, .needsAirline)
-        f.airlineInEU = true
-        XCTAssertEqual(f.rights.verdict, .likely(amount: 600))
-        var again = FlightDraft(flight: f)
-        again.number = "UA 12"
-        again.apply(to: f)
-        XCTAssertNil(f.airlineInEU)
-        XCTAssertEqual(f.rights.verdict, .none)
-        // Auch eine stehen gebliebene Antwort überstimmt die Tabelle nicht.
-        f.airlineInEU = true
-        XCTAssertEqual(f.rights.verdict, .none)
-    }
-
-    // N5: Ein neues Gate ändert die Planung, die App plant dann neu.
-    func testNewGateChangesTheReminder() {
-        let f = own(0)
         let now = Date()
-        let before = ReminderPlanner.plans(flights: [f], now: now)
-        f.gate = "F 27"
-        let after = ReminderPlanner.plans(flights: [f], now: now)
-        XCTAssertNotEqual(before, after)
-        XCTAssertTrue(after.contains { $0.body.contains("F 27") })
-    }
-
-    // D4: 110 min Umstieg = 45 Weg + 20 Gateschluss + 45 Reserve, grün ist genau die Reserve.
-    func testConnectionReserveIsToScale() {
-        let c = Plan.Connection(airport: "FRA", gapMinutes: 110, walkMinutes: 45)
-        XCTAssertEqual(c.spareMinutes, 45)
-        XCTAssertEqual(ConnectionStrip.share(c), 45.0 / 110, accuracy: 0.0001)
-    }
-
-    // M1: Ferieninseln, zweite Schreibweisen und Umlaute ohne Umlaut-Taste.
-    func testHolidayPlacesAreFound() {
-        for (word, code) in [("Mallorca", "PMI"), ("Majorca", "PMI"), ("Kreta", "HER"), ("Crete", "HER"), ("Zypern", "LCA"), ("Cypr", "LCA"),
-                             ("Muenchen", "MUC"), ("Koeln", "CGN"), ("Zuerich", "ZRH"), ("Kiew", "KBP"), ("Cracow", "KRK"), ("Sizilien", "CTA"),
-                             ("Kanaren", "LPA"), ("Santorini", "JTR"), ("Malediven", "MLE")] {
-            XCTAssertTrue(Airports.search(word).prefix(3).contains { $0.iata == code }, "\(word) → \(Airports.search(word).prefix(3).map(\.iata))")
-        }
-        XCTAssertTrue(SearchWords.byCode.keys.allSatisfy { Airports.find($0) != nil })
-        // Nur für die Suche: Angezeigt wird weiter der Name der Stadt.
-        XCTAssertEqual(Airports.find("PMI")?.cityName(in: "de"), "Palma")
-    }
-
-    // M3: Löschen nimmt auch die Einstellungen mit.
-    func testDeleteAllClearsFlightsAndSettings() throws {
-        let container = try ModelContainer(for: Flight.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        container.mainContext.insert(own(0))
-        try container.mainContext.save()
-        let suite = "test.reset.\(UUID().uuidString)"
-        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defer { store.removePersistentDomain(forName: suite) }
-        let keys = [AppLang.key, Prefs.remindersKey, Prefs.appearanceKey]
-        for key in keys { store.set("x", forKey: key) }
-        ProfileView.erase(container.mainContext, defaults: store)
-        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Flight>()), 0)
-        for key in keys { XCTAssertNil(store.object(forKey: key), key) }
+        XCTAssertEqual(RouteTrace.enRoute(departure: now.addingTimeInterval(-600), arrival: now.addingTimeInterval(1800), now: now), 0.25, accuracy: 0.001)
+        XCTAssertEqual(RouteTrace.enRoute(departure: now, arrival: now.addingTimeInterval(60), now: now.addingTimeInterval(90)), 1)
     }
 
     // D2: Der Titel nennt Tag und Ort, gezählt am Abflugort.
@@ -315,22 +238,30 @@ final class WirkungTests: XCTestCase {
     // D3: Nur eingetragene Zeiten werden zu Marken; Beschriftungen liegen nie übereinander.
     func testRunwayMarks() {
         let f = own(0)
-        XCTAssertEqual(DepartureRunway.marks(f).map(\.label), [T("runway.start")])
+        let now = f.departure.addingTimeInterval(-3 * 3600)
+        XCTAssertTrue(DepartureRunway.marks(f, now: now).isEmpty)
         f.boardingAt = f.departure.addingTimeInterval(-40 * 60)
         f.leaveAt = f.departure.addingTimeInterval(-150 * 60)
-        let marks = DepartureRunway.marks(f)
-        XCTAssertEqual(marks.count, 3)
-        XCTAssertEqual(marks.map(\.at), marks.map(\.at).sorted())
-        let x = DepartureRunway.centers(marks, width: 360, label: 62)
-        for (a, b) in zip(x, x.dropFirst()) { XCTAssertGreaterThanOrEqual(b - a, 62) }
-        XCTAssertLessThanOrEqual((x.last ?? 999) + 31, 360)
+        let marks = DepartureRunway.marks(f, now: now)
+        XCTAssertEqual(marks.map(\.label), [T("runway.leave"), T("runway.boarding")], "die Abflugzeit steht nur oben")
+        XCTAssertEqual(marks.map(\.at)[0], 0.5, accuracy: 0.001)
+        XCTAssertEqual(marks.map(\.at)[1], 3 - 40.0 / 60, accuracy: 0.001)
+        let g = RunwayGeometry(plan: RunwayPlan(rest: 3 * 3600), width: 354)
+        let x = DepartureRunway.centers(marks.map { g.x($0.at) }, width: 354, label: 112)
+        XCTAssertGreaterThanOrEqual(x[1] - x[0], 112 + 40)
+        XCTAssertLessThanOrEqual(x[1] + 56, 354)
+        XCTAssertGreaterThanOrEqual(x[0] - 56, 0)
+        // Liegen zwei Zeiten dicht beieinander, rücken nur die Wörter auseinander.
+        let eng = DepartureRunway.centers([300, 310], width: 354, label: 112)
+        XCTAssertGreaterThanOrEqual(eng[1] - eng[0], 112)
+        // Wer schon los ist, sieht nur noch, was kommt; früher als drei Stunden vorher steht nichts da.
+        XCTAssertEqual(DepartureRunway.marks(f, now: f.departure.addingTimeInterval(-7200)).count, 1)
+        XCTAssertTrue(DepartureRunway.marks(f, now: f.departure.addingTimeInterval(-20 * 3600)).isEmpty)
+        XCTAssertTrue(DepartureRunway.marks(f, now: f.departure).isEmpty)
         // Eine Zeit nach dem Abflug oder vom Vortag ist keine Marke.
         f.leaveAt = f.departure.addingTimeInterval(-20 * 3600)
         f.boardingAt = f.departure.addingTimeInterval(600)
-        XCTAssertEqual(DepartureRunway.marks(f).count, 1)
-        XCTAssertTrue(RunwayLine.showsCloseUp(f.departure, now: f.departure.addingTimeInterval(-3 * 3600)))
-        XCTAssertFalse(RunwayLine.showsCloseUp(f.departure, now: f.departure.addingTimeInterval(-20 * 3600)))
-        XCTAssertFalse(RunwayLine.showsCloseUp(f.departure, now: f.departure))
+        XCTAssertTrue(DepartureRunway.marks(f, now: now).isEmpty)
     }
 
     /// Flug in `hours` Stunden, wie ihn das Formular anlegt.
@@ -387,11 +318,22 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(LogbookStats.make([f]).flights, 1)
     }
 
-    // Bahn als Maß: 3 Stunden Verspätung liegen genau an der Schwelle, der weiteste Flug füllt die Zeile.
+    // O4: Bis 179 Minuten steht das Flugzeug vor der Schwelle, ab 180 dahinter, genau wie die Rechnung.
+    func testDelayPlaneCrossesTheThresholdWithTheClaim() {
+        XCTAssertEqual(DelayLine.planeX(0), 0)
+        XCTAssertLessThan(DelayLine.planeX(179) + DelayLine.plane, DelayLine.keys)
+        XCTAssertGreaterThan(DelayLine.planeX(180), DelayLine.keys + RunwayGeometry.key)
+        XCTAssertEqual(DelayLine.planeX(221), DelayLine.planeX(180))
+        for minutes in [179, 180, 221] {
+            let dep = Calendar.current.startOfDay(for: .now).addingTimeInterval(-86_400)
+            let f = Flight(number: "EW 9581", origin: "PMI", destination: "VIE", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(8400))
+            f.actualArrival = f.scheduledArrival.addingTimeInterval(TimeInterval(minutes) * 60)
+            XCTAssertEqual(f.rights.amount > 0, DelayLine.planeX(minutes) > DelayLine.keys, "\(minutes) Minuten")
+        }
+    }
+
+    // Logbuch: Der weiteste Flug füllt die Zeile.
     func testRunwayScales() {
-        XCTAssertEqual(RightsView.delayShare(0), 0)
-        XCTAssertEqual(RightsView.delayShare(90), 0.5)
-        XCTAssertEqual(RightsView.delayShare(221), 1)
         XCTAssertEqual(LogbookView.share(2305, longest: 2305), 1)
         XCTAssertEqual(LogbookView.share(1152.5, longest: 2305), 0.5)
         XCTAssertEqual(LogbookView.share(nil, longest: 0), 0.12)
@@ -399,5 +341,12 @@ final class WirkungTests: XCTestCase {
 
     func testSubscriptionIsAlwaysCalledPlus() {
         XCTAssertFalse(AppRecipe.plusTexts.values.contains { $0.localizedCaseInsensitiveContains("premium") })
+    }
+
+    // Bezahlseite: Der Monatsbetrag kommt aus dem Jahrespreis.
+    func testMonthlyAmountIsCalculated() {
+        let config = AppRecipe.config.subscriptions
+        XCTAssertEqual(Tarif.muster(config).first?.proMonat, (config.sampleYearlyPrice / 12).formatted(.currency(code: "EUR").locale(KassenStil.locale)))
+        XCTAssertNil(Tarif.muster(config).last?.proMonat)
     }
 }

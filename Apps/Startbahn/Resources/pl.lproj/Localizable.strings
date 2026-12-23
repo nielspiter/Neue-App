@@ -34,7 +34,6 @@
 "flights.board" = "Odloty · nadchodzące";
 "flights.check" = "Sprawdź %d €";
 "flights.empty.title" = "Brak lotów";
-"flights.empty.text" = "Wystarczy zeskanować kartę pokładową, reszta się uzupełni. Trzeba dodać tylko godziny.";
 "conn.title" = "Przesiadka %@";
 "conn.missed" = "Przesiadka zagrożona";
 "conn.arrive" = "Przylot";
@@ -59,9 +58,7 @@
 "detail.seat" = "Miejsce";
 "detail.terminal" = "Terminal";
 "detail.belt" = "Taśma bagażowa";
-"detail.aircraft" = "Samolot";
 "detail.distance" = "Odległość";
-"detail.duration" = "Czas lotu";
 "detail.booking" = "Kod rezerwacji";
 "detail.facts" = "Szczegóły";
 "detail.rights" = "Prawdopodobne odszkodowanie: %d €";
@@ -90,11 +87,9 @@
 "rights.title" = "Twoje prawa pasażera";
 "rights.fromFlights" = "do odzyskania z %d lotów";
 "rights.intro" = "Wg rozporządzenia UE 261: do 600 € na osobę za przylot 3 godziny później, odwołanie lub odmowę przyjęcia na pokład. Sprawdzanie jest zawsze bezpłatne.";
-"rights.flight" = "Lot";
 "rights.state" = "Stan";
 "rights.empty" = "Gdy lot się zakończy lub będą problemy, pojawi się tutaj.";
 "rights.claimed" = "zgłoszono %@";
-"rights.notClaimed" = "otwarte";
 "rights.noClaim" = "brak prawa";
 "rights.head.likely" = "Prawdopodobnie przysługuje Ci:";
 "rights.head.depends" = "Prawdopodobnie, zależnie od powodu:";
@@ -170,9 +165,6 @@
 "paywall.b.rights" = "Sprawdzanie praw";
 "paywall.free" = "Bezpłatnie: %d nadchodzące loty, sprawdzanie praw i dziennik.";
 "q.welcome.title" = "Twoje loty w jednym miejscu";
-"q.welcome.b1" = "Skan karty pokładowej, a potem lot i przesiadka na oku.";
-"q.welcome.b2" = "Przy opóźnieniu sprawdzenie odszkodowania według prawa UE.";
-"q.welcome.b3" = "Dziennik z kilometrami i krajami.";
 "q.finish" = "Zaczynamy";
 "add.next" = "Dalej";
 "add.handNote" = "Trasę i godziny wpisujesz potem samodzielnie.";
@@ -215,7 +207,6 @@
 "rights.head.uk" = "Nie według prawa UE";
 "rights.ukTag" = "przepisy brytyjskie";
 "rights.ukText" = "Do tego lotu mogą mieć zastosowanie przepisy brytyjskie (UK 261). Avinota ich nie wylicza; proszę sprawdzić u linii lotniczej lub w brytyjskim urzędzie lotnictwa (CAA).";
-"q.welcome.line" = "Bez konta, na iPhonie. Godziny wpisuje się samodzielnie.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "Wypróbuj za darmo: %d dni";
@@ -223,7 +214,6 @@
 "pay.year" = "Rocznie";
 "pay.month" = "Miesięcznie";
 "pay.per" = "za %@";
-"pay.cheaper" = "Taniej w przeliczeniu na miesiąc";
 "pay.trial.note" = "Bezpłatny okres próbny: %d dni";
 "pay.period.year" = "rok";
 "pay.period.month" = "miesiąc";
@@ -276,7 +266,6 @@
 "time.hours" = "zostało %d h";
 "runway.leave" = "Wyjście";
 "runway.boarding" = "Boarding";
-"runway.start" = "Start";
 "edit.day" = "Dzień podróży (opcjonalnie)";
 "edit.leave" = "Wyjście z domu";
 "edit.boarding" = "Boarding";
@@ -291,3 +280,12 @@
 "flights.cancelled" = "%@ odwołany";
 "flights.claim" = "Sprawdź prawa";
 "add.orNumber" = "lub numer lotu";
+"flights.empty.text" = "Zeskanuj kartę pokładową, dopisz godziny. Gotowe.";
+"q.welcome.line" = "Bez konta. Godziny wpisujesz samodzielnie.";
+"rights.claim" = "Zażądaj";
+"rights.short" = "Szacunek według UE 261, to nie porada prawna.";
+"action.more" = "Więcej";
+"action.less" = "Mniej";
+"pay.perMonthValue" = "czyli %@ miesięcznie";
+"detail.duration" = "Czas lotu";
+"q.welcome.b1" = "Zeskanuj kartę, sprawdź przesiadkę i odszkodowanie.";

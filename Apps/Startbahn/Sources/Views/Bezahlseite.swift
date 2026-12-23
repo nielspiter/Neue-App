@@ -29,6 +29,8 @@ struct Tarif: Identifiable {
     let testTage: Int
     /// Nur gesetzt, wenn nachgerechnet: Jahrespreis durch zwölf liegt unter dem Monatspreis.
     let guenstiger: Bool
+    /// Jahrespreis durch zwölf, in Währung und Schreibweise des Shops.
+    var proMonat: String? = nil
     let product: Product?
 
     /// Jahresabo zuerst (vorausgewählt), dann Monatsabo. Leer, solange Apple keine Preise geliefert hat.
@@ -39,7 +41,7 @@ struct Tarif: Identifiable {
         var liste: [Tarif] = []
         if let p = kauf.yearly {
             liste.append(Tarif(id: p.id, titel: T("pay.year"), preis: p.displayPrice, zeitraum: T("pay.period.year"),
-                               testTage: kauf.trialDays(for: p), guenstiger: guenstiger, product: p))
+                               testTage: kauf.trialDays(for: p), guenstiger: guenstiger, proMonat: (p.price / 12).formatted(p.priceFormatStyle), product: p))
         }
         if let p = kauf.monthly {
             liste.append(Tarif(id: p.id, titel: T("pay.month"), preis: p.displayPrice, zeitraum: T("pay.period.month"),
@@ -52,7 +54,8 @@ struct Tarif: Identifiable {
         func geld(_ wert: Double) -> String { wert.formatted(.currency(code: "EUR").locale(KassenStil.locale)) }
         return [
             Tarif(id: config.yearlyID, titel: T("pay.year"), preis: geld(config.sampleYearlyPrice), zeitraum: T("pay.period.year"),
-                  testTage: config.trialDays, guenstiger: config.sampleYearlyPrice / 12 < config.sampleMonthlyPrice, product: nil),
+                  testTage: config.trialDays, guenstiger: config.sampleYearlyPrice / 12 < config.sampleMonthlyPrice,
+                  proMonat: geld(config.sampleYearlyPrice / 12), product: nil),
             Tarif(id: config.monthlyID ?? "monat", titel: T("pay.month"), preis: geld(config.sampleMonthlyPrice),
                   zeitraum: T("pay.period.month"), testTage: 0, guenstiger: false, product: nil)
         ]
@@ -141,7 +144,6 @@ struct Bezahlseite: View {
 
     private var kopf: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if !schriftgroesse.isAccessibilitySize { KassenBild().accessibilityHidden(true) }
             Text(core.paywall.headline)
                 .font(s.titel)
                 .foregroundStyle(s.tinte)
@@ -195,8 +197,8 @@ struct Bezahlseite: View {
                     Text(T("pay.trial.note", tarif.testTage)).font(s.klein).foregroundStyle(s.akzent)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if tarif.guenstiger {
-                    Text(T("pay.cheaper")).font(s.klein).foregroundStyle(s.leise)
+                if tarif.guenstiger, let monat = tarif.proMonat {
+                    Text(T("pay.perMonthValue", monat)).font(s.klein).foregroundStyle(s.leise)
                 }
             }
             if !schriftgroesse.isAccessibilitySize { Spacer(minLength: 8) }
@@ -215,13 +217,12 @@ struct Bezahlseite: View {
 
     // MARK: Was gilt
 
-    /// Erinnerung nur, wenn sie auch kommen kann; darunter, was ohne Abo frei bleibt.
+    /// Erinnerung nur, wenn sie auch kommen kann. Was ohne Abo frei bleibt, sagt die Tabelle und der Satz darunter.
     private func hinweise(_ tarif: Tarif) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if tarif.testTage > 1, zusage != .none {
                 Text(T(zusage == .sure ? "pay.reminder" : "pay.reminder.ask", tarif.testTage - 1))
             }
-            if let frei = core.paywall.freeNote { Text(frei) }
         }
         .font(s.klein)
         .foregroundStyle(s.leise)
@@ -249,7 +250,7 @@ struct Bezahlseite: View {
                 if gross {
                     // Große Schrift: volle Breite für den Text, sonst brechen lange Wörter mitten durch.
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(b.text).font(s.text).foregroundStyle(s.tinte).fixedSize(horizontal: false, vertical: true)
+                        nutzen(b.text)
                         Text(T("pay.col.free") + " " + (b.freeValue ?? "–")).foregroundStyle(s.leise)
                         Text(verbatim: "Plus " + (b.premiumValue ?? "✓")).foregroundStyle(s.akzent)
                     }
@@ -258,7 +259,7 @@ struct Bezahlseite: View {
                     .accessibilityElement(children: .combine)
                 } else {
                     HStack(spacing: 12) {
-                        Text(b.text).font(s.text).foregroundStyle(s.tinte).fixedSize(horizontal: false, vertical: true)
+                        nutzen(b.text)
                         Spacer(minLength: 0)
                         Text(b.freeValue ?? "–").foregroundStyle(s.leise).frame(width: 56)
                         Text(b.premiumValue ?? "✓").foregroundStyle(s.akzent).frame(width: 56)
@@ -271,8 +272,21 @@ struct Bezahlseite: View {
         }
     }
 
+    /// Eine Zeile der Tabelle; nach einem Umbruch folgt klein, was dazu gehört.
+    private func nutzen(_ text: String) -> some View {
+        let teile = text.split(separator: "\n", maxSplits: 1).map(String.init)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(teile.first ?? text).font(s.text).foregroundStyle(s.tinte)
+            if teile.count > 1 { Text(teile[1]).font(s.klein).foregroundStyle(s.leise) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     private func kleingedrucktes(_ tarif: Tarif?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
+            if let frei = core.paywall.freeNote {
+                Text(frei).font(s.klein).foregroundStyle(s.leise).fixedSize(horizontal: false, vertical: true)
+            }
             if let tarif {
                 Text((Tarif.zeigtMuster(core.purchases) ? T("pay.sample") + " " : "") + kleinText(tarif))
                     .font(s.klein)
@@ -350,7 +364,11 @@ struct Bezahlseite: View {
         .frame(maxWidth: 640)
         .frame(maxWidth: .infinity)
         .background(s.grund.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(s.linie).frame(height: 1) }
+        // Zeilen laufen weich unter den Knopf, statt mitten in der Schrift abzureißen.
+        .overlay(alignment: .top) {
+            LinearGradient(colors: [s.grund.opacity(0), s.grund], startPoint: .top, endPoint: .bottom)
+                .frame(height: 24).offset(y: -24).allowsHitTesting(false).accessibilityHidden(true)
+        }
     }
 
     // MARK: Kauf

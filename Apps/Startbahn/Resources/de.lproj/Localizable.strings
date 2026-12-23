@@ -34,7 +34,6 @@
 "flights.board" = "Abflugtafel · kommend";
 "flights.check" = "%d € prüfen";
 "flights.empty.title" = "Noch kein Flug";
-"flights.empty.text" = "Bordkarte scannen, der Rest füllt sich. Nur die Uhrzeiten ergänzen Sie.";
 "conn.title" = "Umstieg %@";
 "conn.missed" = "Umstieg kaum zu schaffen";
 "conn.arrive" = "Ankunft";
@@ -59,9 +58,7 @@
 "detail.seat" = "Sitz";
 "detail.terminal" = "Terminal";
 "detail.belt" = "Gepäckband";
-"detail.aircraft" = "Flugzeug";
 "detail.distance" = "Strecke";
-"detail.duration" = "Flugzeit";
 "detail.booking" = "Buchungscode";
 "detail.facts" = "Angaben";
 "detail.rights" = "Voraussichtlich %d € Entschädigung";
@@ -90,11 +87,9 @@
 "rights.title" = "Ihre Fluggastrechte";
 "rights.fromFlights" = "offen aus %d Flügen";
 "rights.intro" = "Nach EU-Verordnung 261: bis 600 € pro Person bei Ankunft 3 Stunden später, Annullierung oder Nichtbeförderung. Der Prüfer ist immer gratis.";
-"rights.flight" = "Flug";
 "rights.state" = "Stand";
 "rights.empty" = "Sobald ein Flug vorbei oder gestört ist, erscheint er hier.";
 "rights.claimed" = "gefordert %@";
-"rights.notClaimed" = "offen";
 "rights.noClaim" = "kein Anspruch";
 "rights.head.likely" = "Ihnen stehen voraussichtlich zu:";
 "rights.head.depends" = "Voraussichtlich, je nach Grund:";
@@ -170,9 +165,6 @@
 "paywall.b.rights" = "Rechte-Prüfer";
 "paywall.free" = "Gratis: %d kommende Flüge, Rechte-Prüfer und Logbuch.";
 "q.welcome.title" = "Ihre Flüge an einem Ort";
-"q.welcome.b1" = "Bordkarte scannen, Flug und Umstieg im Blick.";
-"q.welcome.b2" = "Bei Verspätung die Entschädigung nach EU-Recht prüfen.";
-"q.welcome.b3" = "Logbuch mit Kilometern und Ländern.";
 "q.finish" = "Los geht's";
 "add.next" = "Weiter";
 "add.handNote" = "Strecke und Zeiten tragen Sie danach selbst ein.";
@@ -215,7 +207,6 @@
 "rights.head.uk" = "Nicht nach EU-Recht";
 "rights.ukTag" = "britische Regelung";
 "rights.ukText" = "Für diesen Flug kann die britische Regelung (UK 261) gelten. Avinota rechnet sie nicht aus; bitte bei der Airline oder der britischen Luftfahrtbehörde CAA prüfen.";
-"q.welcome.line" = "Ohne Konto, auf Ihrem iPhone. Zeiten tragen Sie selbst ein.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "%d Tage kostenlos testen";
@@ -223,7 +214,6 @@
 "pay.year" = "Jährlich";
 "pay.month" = "Monatlich";
 "pay.per" = "pro %@";
-"pay.cheaper" = "Günstiger pro Monat";
 "pay.trial.note" = "%d Tage gratis testen";
 "pay.period.year" = "Jahr";
 "pay.period.month" = "Monat";
@@ -276,7 +266,6 @@
 "time.hours" = "noch %d h";
 "runway.leave" = "Los";
 "runway.boarding" = "Boarding";
-"runway.start" = "Start";
 "edit.day" = "Reisetag (freiwillig)";
 "edit.leave" = "Losfahren";
 "edit.boarding" = "Boarding";
@@ -291,3 +280,12 @@
 "flights.cancelled" = "%@ annulliert";
 "flights.claim" = "Rechte prüfen";
 "add.orNumber" = "oder Flugnummer";
+"flights.empty.text" = "Bordkarte scannen, Uhrzeiten ergänzen. Fertig.";
+"q.welcome.line" = "Ohne Konto. Uhrzeiten tragen Sie selbst ein.";
+"rights.claim" = "Fordern";
+"rights.short" = "Schätzung nach EU 261, keine Rechtsberatung.";
+"action.more" = "Mehr";
+"action.less" = "Weniger";
+"pay.perMonthValue" = "entspricht %@ im Monat";
+"detail.duration" = "Flugzeit";
+"q.welcome.b1" = "Bordkarte scannen, Umstieg sehen, Entschädigung prüfen.";

@@ -108,6 +108,8 @@ extension Date {
         let minutes = Int((timeIntervalSince(now) / 60).rounded(.up))
         // Mehr als zwölf Stunden vorher sind Minuten nur Ballast.
         if minutes > 12 * 60, minutes <= 24 * 60 { return T("time.hours", Int((Double(minutes) / 60).rounded())) }
+        // Volle Stunden ohne „00 min“.
+        if minutes <= 12 * 60, minutes >= 60, minutes % 60 == 0 { return T("time.hours", minutes / 60) }
         if minutes <= 12 * 60 { return T("time.left", max(0, minutes).hoursMinutes) }
         let days = daysAhead(of: now, in: tz)
         return days <= 1 ? T("day.tomorrow.low") : T("time.inDays", days)

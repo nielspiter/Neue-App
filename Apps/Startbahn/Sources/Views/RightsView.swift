@@ -10,6 +10,7 @@ struct RightsView: View {
     @Query(sort: \Flight.scheduledDeparture, order: .reverse) private var flights: [Flight]
     @State private var path: [UUID] = []
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var more = false
 
     /// Vergangene oder gestörte eigene Flüge, die geprüft werden können. Beispiele bleiben draußen: Hier geht es um echtes Geld.
     private var candidates: [Flight] {
@@ -31,13 +32,13 @@ struct RightsView: View {
                         .font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
                     if let first = open.first {
                         // Der Knopf nennt Betrag und Flug; er öffnet den Fall mit dem Schreiben.
-                        Button(T("rights.claimFor", Double(first.rights.amount).money(), first.displayNumber)) { path = [first.uuid] }
+                        Button(T("rights.claimFor", Double(first.rights.amount).money(), first.displayNumber.replacingOccurrences(of: " ", with: "\u{00A0}"))) { path = [first.uuid] }
                             .buttonStyle(BlockButtonStyle()).padding(.top, 14)
                             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                             .accessibilityIdentifier("claimNow")
                     }
 
-                    SectionRow(title: T("rights.flight"))
+                    Spacer(minLength: 0).frame(height: 24)
                     if candidates.isEmpty {
                         Text(T("rights.empty")).font(Typo.text(15)).foregroundStyle(Palette.ink).padding(.vertical, 8)
                             .fixedSize(horizontal: false, vertical: true)
@@ -45,8 +46,7 @@ struct RightsView: View {
                     ForEach(Array(candidates.enumerated()), id: \.element.uuid) { i, f in
                         NavigationLink(value: f.uuid) { row(f, strong: i == 0) }.buttonStyle(.plain)
                     }
-                    Text(T("rights.intro") + " " + T("rights.disclaimer")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 20)
+                    legal
                 }
                 .padding(.horizontal, 18).padding(.bottom, 24)
             }
@@ -58,6 +58,26 @@ struct RightsView: View {
             .onAppear(perform: openRequested)
             .onChange(of: nav.rightsFlight) { _, _ in openRequested() }
         }
+    }
+
+    /// Eine Zeile, der Rest mit einem Tipp.
+    private var legal: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            FlexRow(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("rights.short")).font(Typo.text(13)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                FlexGap()
+                Button(T(more ? "action.less" : "action.more")) { more.toggle() }
+                    .font(Typo.text(13, .semibold)).foregroundStyle(Palette.accent)
+                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                    .accessibilityIdentifier("rightsMore")
+            }
+            if more {
+                Text(T("rights.intro") + " " + T("rights.disclaimer")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.top, 8)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
 
     private func openRequested() {
@@ -74,23 +94,20 @@ struct RightsView: View {
                     .font(Typo.text(15, .bold, .headline)).fixedSize(horizontal: false, vertical: true)
                 Text(f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone) + " · " + summary(f))
                     .font(Typo.text(13).monospacedDigit()).foregroundStyle(Palette.muted)
-                // Die Startbahn als Maß: Die grüne Schwelle liegt bei drei Stunden, erst dahinter gibt es Geld.
-                if f.rightsInput.disruption == .delay {
-                    HStack(spacing: 8) {
-                        RunwayLine(progress: Self.delayShare(f.arrivalDelayMinutes), height: 20, plane: 16)
-                        Text(verbatim: "3 h").font(Typo.text(13)).foregroundStyle(Palette.muted)
-                    }
-                    .frame(maxWidth: 210)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .accessibilityHidden(true)
-                }
+                // Die Startbahn als Maß: Erst hinter der Schwelle bei drei Stunden gibt es Geld.
+                if f.rightsInput.disruption == .delay { DelayLine(minutes: f.arrivalDelayMinutes) }
             }
             FlexGap()
             if r.amount > 0 {
                 VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
                     Text(Double(r.amount).money()).font(Typo.mono(17))
-                    Text(f.claimedAt.map { T("rights.claimed", $0.formatted(.dateTime.day().month(.twoDigits).locale(AppLang.locale))) } ?? T("rights.notClaimed"))
-                        .font(Typo.text(13)).foregroundStyle(Palette.muted)
+                    if let at = f.claimedAt {
+                        Text(T("rights.claimed", at.formatted(.dateTime.day().month(.twoDigits).locale(AppLang.locale))))
+                            .font(Typo.text(13)).foregroundStyle(Palette.muted)
+                    } else {
+                        // Nur wo die Rechnung einen Betrag ergibt. Die ganze Zeile öffnet den Fall mit dem Schreiben.
+                        Text(T("rights.claim")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 32)
+                    }
                 }
             } else if r.verdict == .needsAirline {
                 OutlineTag(text: T("rights.airlineAsk"), color: Palette.signal)
@@ -107,9 +124,6 @@ struct RightsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// 0 = pünktlich, 1 = drei Stunden später oder mehr.
-    static func delayShare(_ minutes: Int) -> Double { min(1, max(0, Double(minutes) / 180)) }
-
     private func summary(_ f: Flight) -> String {
         switch f.rightsInput.disruption {
         case .cancellation: return T("disruption.cancellation")
@@ -124,7 +138,7 @@ struct RightsDetailView: View {
     @Bindable var flight: Flight
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var confirmDelete = false
+    @State private var gone = false
     @State private var editing = false
     @State private var copied = false
 
@@ -256,12 +270,6 @@ struct RightsDetailView: View {
                 }
                 Button(T("rights.correct")) { editing = true }
                     .font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink).frame(minHeight: 44).padding(.top, 8)
-                // Ein annullierter Flug steht nur noch hier, also muss er auch hier zu löschen sein.
-                Button(role: .destructive) { confirmDelete = true } label: {
-                    Text(T("action.delete")).font(Typo.text(16)).foregroundStyle(Palette.danger)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
                 Text(T("rights.disclaimer")).font(Typo.text(13)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
             }
@@ -269,14 +277,12 @@ struct RightsDetailView: View {
         }
         .background(Palette.paper)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $editing) { FlightEditView(flight: flight) }
-        .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("action.delete"), role: .destructive) {
-                context.delete(flight)
-                try? context.save()
-                dismiss()
-            }
-        }
+        .sheet(isPresented: $editing, onDismiss: {
+            guard gone else { return }
+            context.delete(flight)
+            try? context.save()
+            dismiss()
+        }) { FlightEditView(flight: flight) { gone = true } }
     }
 
     private func headlineKey(_ v: Eu261.Verdict) -> String {

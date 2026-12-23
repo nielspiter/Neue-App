@@ -16,34 +16,21 @@ struct KassenStil {
     )
 }
 
-/// Erste Seite: eine Bordkarte als Beispiel, die Startbahn darunter, dann in drei Zeilen, was die App tut.
+/// Erste Seite: eine große Bordkarte als Beispiel und ein Satz, was die App tut.
 struct WillkommensBild: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 10) {
             Text(T("sample.tag")).font(KassenStil.app.klein).foregroundStyle(Palette.muted)
-            FlightPass(number: "OS111", from: "VIE", to: "FRA", dep: Self.abflug, arr: Self.abflug.addingTimeInterval(85 * 60),
-                       stubTop: (T("detail.seat"), "14A"), stubBottom: (T("detail.terminal"), "3"))
-            RunwayLine(progress: 0.72)
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("q.welcome.b1"))
-                Text(T("q.welcome.b2"))
-                Text(T("q.welcome.b3"))
-            }
-            .font(KassenStil.app.text)
-            .foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 10)
+            WidePass(from: .init(code: "VIE", clock: "06:50", label: T("detail.departure")),
+                     to: .init(code: "FRA", clock: "08:15", label: T("detail.arrival")),
+                     note: "OS 111 · " + 85.hoursMinutes,
+                     fields: [.init(label: T("detail.gate"), value: "F 27"), .init(label: T("detail.seat"), value: "14A"),
+                              .init(label: T("detail.terminal"), value: "3")])
+            Text(T("q.welcome.b1"))
+                .font(KassenStil.app.text)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 18)
         }
     }
-
-    private static let abflug: Date = {
-        var c = Calendar(identifier: .gregorian)
-        c.timeZone = TimeZone(identifier: "Europe/Vienna") ?? .current
-        return c.date(bySettingHour: 6, minute: 50, second: 0, of: .now) ?? .now
-    }()
-}
-
-/// Bezahlseite: die Startbahn, sonst nichts.
-struct KassenBild: View {
-    var body: some View { RunwayLine(progress: 0.72).padding(.bottom, 4) }
 }

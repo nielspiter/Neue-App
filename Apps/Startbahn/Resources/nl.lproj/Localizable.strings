@@ -34,7 +34,6 @@
 "flights.board" = "Vertrekken · gepland";
 "flights.check" = "€ %d nakijken";
 "flights.empty.title" = "Nog geen vlucht";
-"flights.empty.text" = "Scan uw instapkaart, de rest wordt ingevuld. U voegt alleen de tijden toe.";
 "conn.title" = "Overstap %@";
 "conn.missed" = "Overstap in gevaar";
 "conn.arrive" = "Aankomst";
@@ -59,9 +58,7 @@
 "detail.seat" = "Stoel";
 "detail.terminal" = "Terminal";
 "detail.belt" = "Bagageband";
-"detail.aircraft" = "Toestel";
 "detail.distance" = "Afstand";
-"detail.duration" = "Vliegtijd";
 "detail.booking" = "Boekingscode";
 "detail.facts" = "Gegevens";
 "detail.rights" = "Waarschijnlijk € %d compensatie";
@@ -90,11 +87,9 @@
 "rights.title" = "Uw passagiersrechten";
 "rights.fromFlights" = "open van %d vluchten";
 "rights.intro" = "Volgens EU-verordening 261: tot € 600 per persoon bij 3 uur te late aankomst, annulering of geweigerd instappen. De check is altijd gratis.";
-"rights.flight" = "Vlucht";
 "rights.state" = "Stand";
 "rights.empty" = "Zodra een vlucht voorbij of verstoord is, verschijnt hij hier.";
 "rights.claimed" = "geclaimd %@";
-"rights.notClaimed" = "open";
 "rights.noClaim" = "geen recht";
 "rights.head.likely" = "U hebt waarschijnlijk recht op:";
 "rights.head.depends" = "Waarschijnlijk, afhankelijk van de reden:";
@@ -170,9 +165,6 @@
 "paywall.b.rights" = "Rechtencheck";
 "paywall.free" = "Gratis: %d geplande vluchten, rechtencheck en logboek.";
 "q.welcome.title" = "Uw vluchten op één plek";
-"q.welcome.b1" = "Scan uw instapkaart en zie vlucht en overstap.";
-"q.welcome.b2" = "Bij vertraging de EU-vergoeding controleren.";
-"q.welcome.b3" = "Logboek met kilometers en landen.";
 "q.finish" = "Aan de slag";
 "add.next" = "Verder";
 "add.handNote" = "Route en tijden vult u daarna zelf in.";
@@ -215,7 +207,6 @@
 "rights.head.uk" = "Niet volgens EU-recht";
 "rights.ukTag" = "Britse regels";
 "rights.ukText" = "Voor deze vlucht kunnen de Britse regels (UK 261) gelden. Avinota berekent die niet; vraag het na bij de airline of de Britse luchtvaartautoriteit (CAA).";
-"q.welcome.line" = "Zonder account, op uw iPhone. De tijden vult u zelf in.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "%d dagen gratis proberen";
@@ -223,7 +214,6 @@
 "pay.year" = "Jaarlijks";
 "pay.month" = "Maandelijks";
 "pay.per" = "per %@";
-"pay.cheaper" = "Goedkoper per maand";
 "pay.trial.note" = "%d dagen gratis proberen";
 "pay.period.year" = "jaar";
 "pay.period.month" = "maand";
@@ -276,7 +266,6 @@
 "time.hours" = "nog %d h";
 "runway.leave" = "Weg";
 "runway.boarding" = "Boarding";
-"runway.start" = "Start";
 "edit.day" = "Reisdag (optioneel)";
 "edit.leave" = "Vertrekken";
 "edit.boarding" = "Boarding";
@@ -291,3 +280,12 @@
 "flights.cancelled" = "%@ geannuleerd";
 "flights.claim" = "Rechten bekijken";
 "add.orNumber" = "of vluchtnummer";
+"flights.empty.text" = "Scan de instapkaart, vul de tijden aan. Klaar.";
+"q.welcome.line" = "Zonder account. De tijden vult u zelf in.";
+"rights.claim" = "Claimen";
+"rights.short" = "Schatting volgens EU 261, geen juridisch advies.";
+"action.more" = "Meer";
+"action.less" = "Minder";
+"pay.perMonthValue" = "komt neer op %@ per maand";
+"detail.duration" = "Vliegtijd";
+"q.welcome.b1" = "Scan de instapkaart, zie uw overstap, controleer de vergoeding.";

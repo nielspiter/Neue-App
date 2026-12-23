@@ -59,7 +59,7 @@ struct BoardingPassScanView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(BlockButtonStyle(outlined: true))
-                    Text(T("scan.privacy")).font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
+                    Text(T("scan.privacy")).font(Typo.text(13, .regular, .caption)).foregroundStyle(Palette.muted)
                 }
                 .padding(18)
                 .background(Palette.paper)

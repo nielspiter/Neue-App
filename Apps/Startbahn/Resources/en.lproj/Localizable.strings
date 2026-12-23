@@ -34,7 +34,6 @@
 "flights.board" = "Departures · upcoming";
 "flights.check" = "Check €%d";
 "flights.empty.title" = "No flight yet";
-"flights.empty.text" = "Scan your boarding pass and the rest fills in. You only add the times.";
 "conn.title" = "Connection %@";
 "conn.missed" = "Connection at risk";
 "conn.arrive" = "Arrival";
@@ -59,9 +58,7 @@
 "detail.seat" = "Seat";
 "detail.terminal" = "Terminal";
 "detail.belt" = "Baggage belt";
-"detail.aircraft" = "Aircraft";
 "detail.distance" = "Distance";
-"detail.duration" = "Flight time";
 "detail.booking" = "Booking code";
 "detail.facts" = "Details";
 "detail.rights" = "Likely €%d compensation";
@@ -90,11 +87,9 @@
 "rights.title" = "Your passenger rights";
 "rights.fromFlights" = "open from %d flights";
 "rights.intro" = "Under EU Regulation 261: up to €600 per person for arriving 3 hours late, cancellation or denied boarding. The checker is always free.";
-"rights.flight" = "Flight";
 "rights.state" = "Status";
 "rights.empty" = "Once a flight is over or disrupted, it appears here.";
 "rights.claimed" = "claimed %@";
-"rights.notClaimed" = "open";
 "rights.noClaim" = "no claim";
 "rights.head.likely" = "You are likely entitled to:";
 "rights.head.depends" = "Likely, depending on the reason:";
@@ -170,9 +165,6 @@
 "paywall.b.rights" = "Rights checker";
 "paywall.free" = "Free: %d upcoming flights, rights checker and logbook.";
 "q.welcome.title" = "Your flights in one place";
-"q.welcome.b1" = "Scan your boarding pass, see flight and connection.";
-"q.welcome.b2" = "Check EU compensation when a flight is late.";
-"q.welcome.b3" = "Logbook with kilometres and countries.";
 "q.finish" = "Let's go";
 "add.next" = "Continue";
 "add.handNote" = "You then enter the route and times yourself.";
@@ -215,7 +207,6 @@
 "rights.head.uk" = "Not under EU law";
 "rights.ukTag" = "UK rules";
 "rights.ukText" = "UK rules (UK 261) may apply to this flight. Avinota does not calculate them; please check with the airline or the UK Civil Aviation Authority (CAA).";
-"q.welcome.line" = "No account, on your iPhone. You enter the times yourself.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "Try free for %d days";
@@ -223,7 +214,6 @@
 "pay.year" = "Yearly";
 "pay.month" = "Monthly";
 "pay.per" = "per %@";
-"pay.cheaper" = "Cheaper per month";
 "pay.trial.note" = "%d-day free trial";
 "pay.period.year" = "year";
 "pay.period.month" = "month";
@@ -276,7 +266,6 @@
 "time.hours" = "%d h left";
 "runway.leave" = "Leave";
 "runway.boarding" = "Boarding";
-"runway.start" = "Takeoff";
 "edit.day" = "Travel day (optional)";
 "edit.leave" = "Leave home";
 "edit.boarding" = "Boarding";
@@ -291,3 +280,12 @@
 "flights.cancelled" = "%@ cancelled";
 "flights.claim" = "Check your rights";
 "add.orNumber" = "or flight number";
+"flights.empty.text" = "Scan your boarding pass, add the times. Done.";
+"q.welcome.line" = "No account. You enter the times yourself.";
+"rights.claim" = "Claim";
+"rights.short" = "Estimate under EU 261, not legal advice.";
+"action.more" = "More";
+"action.less" = "Less";
+"pay.perMonthValue" = "equals %@ a month";
+"detail.duration" = "Flight time";
+"q.welcome.b1" = "Scan your boarding pass, see your connection, check compensation.";

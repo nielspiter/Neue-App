@@ -34,7 +34,6 @@
 "flights.board" = "Partenze · in arrivo";
 "flights.check" = "Verifica %d €";
 "flights.empty.title" = "Ancora nessun volo";
-"flights.empty.text" = "Scansioni la carta d’imbarco e il resto si compila. Mancano solo gli orari.";
 "conn.title" = "Coincidenza %@";
 "conn.missed" = "Coincidenza a rischio";
 "conn.arrive" = "Arrivo";
@@ -59,9 +58,7 @@
 "detail.seat" = "Posto";
 "detail.terminal" = "Terminal";
 "detail.belt" = "Nastro bagagli";
-"detail.aircraft" = "Aereo";
 "detail.distance" = "Distanza";
-"detail.duration" = "Durata del volo";
 "detail.booking" = "Codice prenotazione";
 "detail.facts" = "Dettagli";
 "detail.rights" = "Risarcimento probabile: %d €";
@@ -90,11 +87,9 @@
 "rights.title" = "I suoi diritti di passeggero";
 "rights.fromFlights" = "da richiedere per %d voli";
 "rights.intro" = "Secondo il regolamento UE 261: fino a 600 € a persona per arrivo con 3 ore di ritardo, cancellazione o imbarco negato. Il verificatore è sempre gratis.";
-"rights.flight" = "Volo";
 "rights.state" = "Stato";
 "rights.empty" = "Quando un volo è concluso o ha problemi, compare qui.";
 "rights.claimed" = "richiesto %@";
-"rights.notClaimed" = "aperto";
 "rights.noClaim" = "nessun diritto";
 "rights.head.likely" = "Probabilmente le spettano:";
 "rights.head.depends" = "Probabile, secondo il motivo:";
@@ -170,9 +165,6 @@
 "paywall.b.rights" = "Verificatore diritti";
 "paywall.free" = "Gratis: %d voli in arrivo, verificatore e diario.";
 "q.welcome.title" = "I suoi voli in un unico posto";
-"q.welcome.b1" = "Scansioni la carta d’imbarco: volo e coincidenza a colpo d’occhio.";
-"q.welcome.b2" = "In caso di ritardo, verifichi il risarcimento secondo le norme UE.";
-"q.welcome.b3" = "Diario con chilometri e Paesi.";
 "q.finish" = "Iniziamo";
 "add.next" = "Continua";
 "add.handNote" = "Poi inserisce lei la tratta e gli orari.";
@@ -215,7 +207,6 @@
 "rights.head.uk" = "Non secondo il diritto UE";
 "rights.ukTag" = "norme britanniche";
 "rights.ukText" = "A questo volo possono applicarsi le norme britanniche (UK 261). Avinota non le calcola; verifichi con la compagnia o con l’autorità britannica (CAA).";
-"q.welcome.line" = "Senza account, sul suo iPhone. Gli orari li inserisce lei.";
 
 /* Eigene Bezahlseite und Einstieg */
 "pay.cta.trial" = "Prova gratis per %d giorni";
@@ -223,7 +214,6 @@
 "pay.year" = "Annuale";
 "pay.month" = "Mensile";
 "pay.per" = "al %@";
-"pay.cheaper" = "Più conveniente al mese";
 "pay.trial.note" = "Prova gratuita di %d giorni";
 "pay.period.year" = "anno";
 "pay.period.month" = "mese";
@@ -276,7 +266,6 @@
 "time.hours" = "mancano %d h";
 "runway.leave" = "Via";
 "runway.boarding" = "Imbarco";
-"runway.start" = "Decollo";
 "edit.day" = "Giorno del viaggio (facoltativo)";
 "edit.leave" = "Partenza da casa";
 "edit.boarding" = "Imbarco";
@@ -291,3 +280,12 @@
 "flights.cancelled" = "%@ cancellato";
 "flights.claim" = "Verifica i diritti";
 "add.orNumber" = "o numero del volo";
+"flights.empty.text" = "Scansiona la carta d’imbarco, aggiungi gli orari. Fatto.";
+"q.welcome.line" = "Senza account. Gli orari li inserisci tu.";
+"rights.claim" = "Richiedi";
+"rights.short" = "Stima secondo UE 261, non è consulenza legale.";
+"action.more" = "Altro";
+"action.less" = "Meno";
+"pay.perMonthValue" = "equivale a %@ al mese";
+"detail.duration" = "Durata del volo";
+"q.welcome.b1" = "Scansiona la carta, vedi la coincidenza, verifica l’indennizzo.";

@@ -21,6 +21,7 @@ struct FlightsView: View {
     @Environment(\.openURL) private var openURL
     @Query(sort: \Flight.scheduledDeparture) private var flights: [Flight]
     @State private var path: [UUID] = []
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var upcoming: [Flight] { flights.filter { $0.isUpcoming() } }
     /// Annulliert, aber der geplante Tag ist noch nicht vorbei: Der Weg zum Geld steht dann oben.
@@ -71,30 +72,30 @@ struct FlightsView: View {
         }
     }
 
-    /// Noch kein Flug: eine leere Bordkarte in der Mitte, die zwei Wege in Daumennähe.
+    /// Noch kein Flug: eine leere Bordkarte, ein Satz, zwei Wege.
     private var leer: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            PageTitle(text: T("flights.empty.title"))
-            cancelledNotes
-            ViewThatFits(in: .vertical) {
-                VStack(alignment: .leading, spacing: 18) {
-                    Spacer(minLength: 0)
-                    EmptyPass()
-                    leerSatz
-                    Spacer(minLength: 0)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(text: T("flights.empty.title"))
+                cancelledNotes
+                if !typeSize.isAccessibilitySize { EmptyPass().padding(.top, 14) }
+                Text(T("flights.empty.text")).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 20)
+                VStack(spacing: 4) {
+                    Button(T("scan.button")) { nav.scan = true; nav.tab = .add }
+                        .buttonStyle(BlockButtonStyle())
+                        .accessibilityIdentifier("emptyScan")
+                    Button(T("add.manual")) { nav.tab = .add }
+                        .buttonStyle(BlockButtonStyle(outlined: true))
                 }
-                ScrollView { leerSatz }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.top, 28)
             }
-            VStack(spacing: 4) {
-                Button(T("scan.button")) { nav.scan = true; nav.tab = .add }
-                    .buttonStyle(BlockButtonStyle())
-                    .accessibilityIdentifier("emptyScan")
-                Button(T("add.manual")) { nav.tab = .add }
-                    .buttonStyle(BlockButtonStyle(outlined: true))
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.horizontal, 18).padding(.bottom, 24)
         }
-        .padding(.horizontal, 18).padding(.bottom, 14)
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     private var cancelledNotes: some View {
@@ -117,12 +118,6 @@ struct FlightsView: View {
             .buttonStyle(.plain)
             .padding(.top, 8)
         }
-    }
-
-    private var leerSatz: some View {
-        Text(T("flights.empty.text")).font(Typo.text(17)).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Solange Beispiele gezeigt werden: klar sagen und mit einem Tipp entfernen.
@@ -177,12 +172,11 @@ struct FlightsView: View {
                 }
                 DepartureRunway(flight: f, now: now)
                 // Über einen Tag vorher sagt schon der Titel, wann es losgeht.
-                if f.departure.timeIntervalSince(now) <= 86_400 { rest(f, now: now, tz: tz) }
+                if f.departure.timeIntervalSince(now) <= 86_400 { rest(f, now: now, tz: tz).padding(.top, 8) }
             }
         }
         NavigationLink(value: f.uuid) {
             FlightPass(number: f.number, from: f.origin, to: f.destination, dep: f.departure, arr: f.arrival,
-                       aircraft: f.aircraft,
                        stubTop: (T("detail.seat"), f.seat.isEmpty ? "–" : f.seat),
                        stubBottom: f.terminal.isEmpty ? nil : (T("detail.terminal"), f.terminal))
         }

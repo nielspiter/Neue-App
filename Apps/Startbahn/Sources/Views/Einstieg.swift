@@ -23,12 +23,13 @@ struct Einstieg: View {
 
     private var begruessung: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 12) {
                 Text(T("q.welcome.title"))
                     .font(s.titelGross)
                     .foregroundStyle(s.tinte)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, 12)
                 WillkommensBild()
                 Text(T("q.welcome.line"))
                     .font(s.text)

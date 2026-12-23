@@ -95,7 +95,7 @@ enum Palette {
     // Blindprüfung 3: nur noch EIN Akzent – Verspätung und Geld neutral in Tinte, die Bedeutung trägt das Wort.
     static let signal = dynamic(0x142338, 0xEEF2F8)
     static let good = dynamic(0x2A7D11, 0x8EDB6B)
-    static let muted = dynamic(0x58687D, 0x9AA8BB)
+    static let muted = dynamic(0x55617A, 0x9AA8BB)
     static let danger = dynamic(0xB3261E, 0xFF8A80)
     static let hair = dynamic(0xDCE3EC, 0x253041)
     static let tint = dynamic(0xEEF6E9, 0x1B2A14)
@@ -105,6 +105,8 @@ enum Palette {
     /// Startbahn: hinter und vor dem Flugzeug.
     static let runwayPast = dynamic(0x142033, 0xF2F5FA)
     static let runwayAhead = dynamic(0xC3CBD8, 0x465267)
+    /// Noch leere Kürzel, nur Zier.
+    static let ghost = dynamic(0xA9B4C6, 0x5B6980)
     /// Gesperrter Knopf (4,7:1).
     static let disabled = dynamic(0xE1E4ED, 0x222B38)
     static let disabledInk = dynamic(0x56637A, 0xA9B5C6)
