@@ -182,10 +182,11 @@ struct WatchDetailView: View {
 
     /// Schlichte Zeile, 52 hoch: links die Bezeichnung, rechts Wert oder Zeichen.
     private func row<Value: View>(_ title: String, @ViewBuilder value: () -> Value) -> some View {
-        FlexRow {
+        let shown = value()
+        return FlexRow {
             Text(title).font(Typo.text(17)).fixedSize(horizontal: false, vertical: true)
             FlexGap()
-            value()
+            shown
         }
         .padding(.vertical, 4).frame(minHeight: 52).contentShape(Rectangle())
     }
