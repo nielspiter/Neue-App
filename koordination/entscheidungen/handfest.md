@@ -3,6 +3,8 @@
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
 
+- 2026-12-23 15:45 Wien · Niels (Projektseite, weitergegeben vom Leitstand): handfest-preis „Ja, so“ – 12,99 €/Monat, 134,99 €/Jahr, 7 Tage gratis, 3 Dokumente gratis; handfest-erechnung-werbung/handfest-erechnung: nur „erstellt E-Rechnungen im Format XRechnung (EN 16931)“, keine Zusage „rechtssicher“, Hinweis auf Steuerberater · bestätigt die bisherigen Annahmen vom 14.12.; App und STORE.md entsprechen dem bereits, keine Code-Änderung · umgesetzt in claude/handfest-erechnung (STORE.md)
+
 - 2026-12-18 12:15 Wien · Frage: Alternativen nur im alten Entwurfsstil? · Alternativen: A alte Bilder lassen, B die zwei nächstbesten je Hauptbildschirm im heutigen Metriva-Stil neu zeichnen · gewählt B (Apps/Handfest/entwuerfe/alternativen/v2-*.png, Quelle metriva-alternativen.html), damit ein Wechsel ohne Stilbruch beurteilt werden kann; Zugang 2 hat für handfest noch keine Beiträge/Prüfung (pruefung-z2) · Annahme: ja · umgesetzt in claude/handfest-erechnung c159e3bc
 
 - 2026-12-18 01:30 Wien · Frage: Wie wird die bevorzugte Fassung belegt (ENTSCHEIDUNGSWEG 9–11)? · Alternativen je Bildschirm als Bilder (Apps/Handfest/entwuerfe/alternativen/<bildschirm>-B…E.png, 28 Bilder; Untervarianten entwuerfe/v2/runde1–3) · gewählt: bisherige Platz-1-Fassung bleibt (Punkte in entwuerfe/bewertung.md, Blindprüfung in abstimmung.md); Begründung und Alternativen je Bildschirm in Apps/Handfest/BEGRUENDUNG.md, Vorstellung in VORSTELLUNG.md · Annahme: ja · umgesetzt in claude/handfest-erechnung d03ecf85
