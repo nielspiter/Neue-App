@@ -37,3 +37,10 @@ Runde 2 (X = verbesserte Fassung, Y = Original Symbol 3):
 
 Restrisiko: Das Zeichen sagt „CookTab“, nicht „Kochen“; die Bedeutung kommt über Name, Untertitel und Screenshots.
 Nutzerprobe („Wofür ist diese App?“) mit 5–10 Personen bleibt offen, ebenso eine getönte iOS-18-Fassung.
+
+## Nachtrag 23.12.: Astra-Urteil (`docs/qualitaet/gegenlesen/frage-logo-rezepte-1.md`, cznay1, ca. 0,30 $)
+- Astra kommt unabhängig auf dieselbe Idee: **schwarzes C mit Reiter** (Entwurf „Register-C“, eigene Wahl), aber auf vollflächigem Safran.
+- Blindvergleich in 120/60/32 px auf hellem und dunklem Grund (`astra-vergleich.png`, links Astra, rechts eingebaut):
+  Astras C liest sich klein als „b“/„tc“ (Reiter verschmilzt mit dem Bogen); das eingebaute C bleibt klar ein C mit Reiter.
+- **Entscheidung (Konto 1, Annahme „Alles auf Auto“): eingebautes Symbol bleibt.** Astras Punkt „Safran als Fläche ist stärker
+  wiedererkennbar als hellgrau“ wird als Gegenkandidat für einen späteren Store-Test (Produktseiten-Test) notiert, keine Änderung jetzt.
