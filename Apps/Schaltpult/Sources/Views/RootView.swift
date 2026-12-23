@@ -6,6 +6,7 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         @Bindable var nav = nav
@@ -31,6 +32,8 @@ struct RootView: View {
             ShotArgs.apply(store: store, nav: nav)
             if store.devices.isEmpty && nav.tab != .me { nav.tab = .devices }
         }
+        // Während die App offen im Hintergrund lag, kann der Router dem Fernseher eine neue Adresse gegeben haben.
+        .onChange(of: phase) { _, now in if now == .active { Task { await store.probe() } } }
         .onChange(of: store.current?.brand) { _, brand in
             if !AppNav.tabs(for: brand).contains(nav.tab) { nav.tab = .pult }
         }
@@ -63,7 +66,7 @@ struct RootView: View {
             }
         }
         .padding(.bottom, 4)
-        .background(Palette.card.ignoresSafeArea(edges: .bottom))
+        .background(Palette.bg.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
 }
@@ -71,7 +74,7 @@ struct RootView: View {
 /// Nur für automatische Bildschirmfotos in der CI (Apps/Schaltpult/screenshots.txt):
 /// `-seedDemo YES` legt den Beispiel-Fernseher an, `-startTab pult|tafel|apps|devices|me` wählt den Bereich,
 /// `-shotSheet keyboard|check|label|full` öffnet Tastatur, Verbindungs-Prüfung, Typenschild-Foto oder Bezahlseite,
-/// `-shotState digits|off|allow|code|ask|found|error` zeigt Zustände, die sonst einen echten Fernseher brauchen.
+/// `-shotState digits|off|allow|code|ask|found|pair|volume|ard|app` zeigt Zustände, die sonst einen echten Fernseher brauchen.
 enum ShotArgs {
     #if DEBUG
     static var isActive: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
@@ -94,10 +97,17 @@ enum ShotArgs {
             store.add(TVDevice(name: T("devices.demo.name"), brand: .demo, host: "demo", model: "OLED55", year: 2023))
             d.set("1|ARD,2|ZDF,", forKey: Prefs.favouritesKey)
         }
-        if ["off", "ask"].contains(state) {
+        if ["off", "ask", "pair"].contains(state) {
             // Ein echter Fernseher, der ausgeschaltet ist (Adresse antwortet nie).
             for old in store.devices { store.remove(old.id) }
             store.add(TVDevice(name: T("devices.shot.name"), brand: .lg, host: "192.0.2.1", model: "OLED65C36LC", year: 2023))
+        }
+        switch state {
+        case "volume": store.show(.volume(TVVolume(level: 18, max: 100)))
+        case "ard": store.show(.text("ARD"))
+        case "app": store.show(.text("Netflix"))
+        case "pair": store.lastError = .needsPairing
+        default: break
         }
         if let raw = d.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
         switch d.string(forKey: "shotSheet") {

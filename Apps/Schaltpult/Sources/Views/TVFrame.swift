@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Der Fernseher als feiner Umriss: groß auf dem Pult (mit dem, was er zuletzt selbst gemeldet hat), größer bei der Suche, klein in der Geräteliste.
+/// Der Fernseher als feiner Umriss: auf Pult, Tafel und Apps (spiegelt jede Taste), größer bei der Suche, klein in der Geräteliste.
 struct TVOutline: Shape {
     var corner: CGFloat = 10
     var foot: CGFloat = 8
@@ -16,22 +16,36 @@ struct TVOutline: Shape {
     }
 }
 
-/// Umriss auf dem Pult. Leuchtet kurz grün, wenn der Fernseher eine Taste bestätigt.
+/// Der Umriss auf Pult, Tafel und Apps, immer an derselben Stelle: spiegelt jede Taste und zeigt sonst, welches Gerät es ist.
+/// Leuchtet kurz grün, wenn der Fernseher eine Taste selbst bestätigt.
 struct TVFrame: View {
     @Environment(TVStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var still
     let device: TVDevice
-    let isSilent: Bool
     let onCheck: () -> Void
     @State private var glow = false
+    /// Weg des Pfeils bzw. des zusammenfallenden Bildes: 0 = Anfang, 1 = Ende.
+    @State private var way = 1.0
+
+    private var isSilent: Bool { store.reachable == false && !store.isWaiting }
 
     var body: some View {
         Group {
-            if isSilent && !store.isWaiting {
-                Button(action: onCheck) { screen }.buttonStyle(PressDim())
-            } else {
-                screen.accessibilityElement(children: .combine)
+            if isSilent { silent } else {
+                screen
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(store.isWaiting ? T("tv.waiting") : (store.shown ?? device.name))
+                    .accessibilityAddTraits(.updatesFrequently)
             }
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: 88)
+        .padding(.bottom, 8)
+        .background(TVOutline().stroke(glow ? Palette.accent : (isSilent ? Palette.sub.opacity(0.5) : Palette.ink),
+                                       style: StrokeStyle(lineWidth: glow ? 2.5 : 1.5, lineCap: .round)))
+        .animation(.easeOut(duration: 0.2), value: glow)
+        .task(id: device.id) { await store.probe() }
         .onChange(of: store.answers) { _, _ in
             glow = true
             Task {
@@ -39,36 +53,75 @@ struct TVFrame: View {
                 glow = false
             }
         }
+        .onChange(of: store.echoes) { _, _ in
+            guard !still else { return }
+            way = 0
+            withAnimation(.easeOut(duration: 0.35)) { way = 1 }
+        }
     }
 
-    private var screen: some View {
-        Text(line)
-            .font(isSilent ? StyleFont.text(15) : StyleFont.label(20))
-            .foregroundStyle(isSilent || !confirmed ? Palette.sub : Palette.ink)
-            .multilineTextAlignment(.center)
-            .lineLimit(2)
-            .minimumScaleFactor(0.6)
-            .contentTransition(.opacity)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 64)
-            .padding(.bottom, 8)
-            .background(TVOutline().stroke(glow ? Palette.accent : (isSilent ? Palette.sub.opacity(0.5) : Palette.ink),
-                                           style: StrokeStyle(lineWidth: glow ? 2.5 : 1.5, lineCap: .round)))
-            .contentShape(Rectangle())
-            .animation(.easeOut(duration: 0.2), value: glow)
-            .animation(.easeOut(duration: 0.2), value: line)
+    /// Antwortet nicht: ein Satz, ein Knopf. Alles andere auf der Seite tritt zurück.
+    private var silent: some View {
+        VStack(spacing: 4) {
+            Text(T("tv.silent")).font(StyleFont.label(20)).foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.6)
+            Button(action: onCheck) {
+                Text(T("check.open")).font(StyleFont.key(17)).foregroundStyle(Palette.onAccent)
+                    .padding(.horizontal, 28).frame(minHeight: 44)
+                    .background(Palette.accent, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(PressDim())
+        }
     }
 
-    private var confirmed: Bool { store.shown != nil || store.volume != nil }
+    @ViewBuilder private var screen: some View {
+        if store.isWaiting { word(T("tv.waiting"), size: 20, color: Palette.sub) } else {
+            switch store.echo {
+            case .volume(let v): volume(v)
+            case .text(let s): word(s, size: 28, color: Palette.ink)
+            case .arrow(let key): arrow(key)
+            case .off:
+                // Das Bild fällt zu einem Strich zusammen.
+                Capsule().fill(Palette.ink).frame(width: 40 + 200 * (1 - way), height: 2 + 40 * (1 - way))
+            case nil: word(device.name, size: 20, color: Palette.ink)
+            }
+        }
+    }
 
-    /// Nur Bestätigtes; sonst schlicht, welches Gerät es ist.
-    private var line: String {
-        if store.isWaiting { return T("tv.waiting") }
-        if isSilent { return T("pult.status.off", device.name) }
-        if let s = store.shown { return s }
-        if let v = store.volume { return v.muted ? T("key.mute") : T("tv.volume", v.level) }
-        return device.model.isEmpty ? device.brand.name : device.model
+    private func word(_ text: String, size: CGFloat, color: Color) -> some View {
+        Text(text).font(StyleFont.label(size)).foregroundStyle(color)
+            .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.5)
+    }
+
+    /// Lautstärke als Balken mit Zahl, wie sie der Fernseher meldet.
+    private func volume(_ v: TVVolume) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: v.muted ? "speaker.slash.fill" : "speaker.wave.2.fill").font(.system(size: 20, weight: .semibold))
+            if v.muted {
+                Text(T("key.mute")).font(StyleFont.key(24))
+            } else {
+                GeometryReader { geo in
+                    Capsule().fill(Palette.rail)
+                        .overlay(alignment: .leading) { Capsule().fill(Palette.accent).frame(width: max(8, geo.size.width * v.share)) }
+                }
+                .frame(height: 8)
+                Text("\(v.level)").font(StyleFont.keyNumber(28)).monospacedDigit()
+            }
+        }
+        .foregroundStyle(Palette.ink)
+        .animation(.snappy, value: v)
+    }
+
+    private func arrow(_ key: TVKey) -> some View {
+        let look: (name: String, x: Double, y: Double) = switch key {
+        case .up: ("chevron.up", 0, -1)
+        case .down: ("chevron.down", 0, 1)
+        case .left: ("chevron.left", -1, 0)
+        default: ("chevron.right", 1, 0)
+        }
+        return Image(systemName: look.name).font(.system(size: 28, weight: .semibold)).foregroundStyle(Palette.ink)
+            .offset(x: look.x * (way * 2 - 1) * 60, y: look.y * (way * 2 - 1) * 16)
     }
 }
 

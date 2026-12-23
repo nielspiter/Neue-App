@@ -32,6 +32,8 @@ struct ProfileView: View {
                     Text(T("me.datasheet.footer"))
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.bg)
             .toolbar(.hidden, for: .navigationBar)
         }
     }

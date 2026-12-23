@@ -50,6 +50,7 @@ struct FullView: View {
                     offers
                     gains
                 } else {
+                    sets
                     gains
                     offers
                 }
@@ -69,6 +70,21 @@ struct FullView: View {
         .stellwerkBackground()
         .task { await purchases.loadProducts() }
         .onChange(of: purchases.hasAccess) { _, on in if on { dismiss() } }
+    }
+
+    /// Worum es geht, ohne Worte: mehrere Fernseher statt einem.
+    private var sets: some View {
+        HStack(alignment: .top, spacing: 20) {
+            ForEach(["devices.shot.name", "plus.tv.kitchen", "plus.tv.grandma"], id: \.self) { key in
+                VStack(spacing: 8) {
+                    TVOutline(corner: 8, foot: 6).stroke(Palette.ink, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                        .aspectRatio(1.5, contentMode: .fit)
+                    Text(T(key)).font(StyleFont.text(15)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     private var gains: some View {
@@ -103,6 +119,7 @@ struct FullView: View {
                 if let year { row(T("plus.year"), T("plus.year.note"), year.price, on: !isOnce) { once = false } }
             }
             .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
         }
     }
 

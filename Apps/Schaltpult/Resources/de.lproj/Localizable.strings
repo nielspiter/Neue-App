@@ -24,7 +24,7 @@
 "conf.high" = "Sicher";
 "conf.low" = "Unsicher";
 "conf.mid" = "Wahrscheinlich";
-"devices.allowOnTV" = "Bitte am Fernseher „Zulassen“ wählen.";
+"devices.allowOnTV" = "Bitte am Fernseher „%@“ wählen.";
 "devices.connect" = "Verbinden";
 "devices.demo" = "Ohne Fernseher ausprobieren";
 "devices.demo.name" = "Beispiel";
@@ -51,7 +51,7 @@
 "err.brand" = "Diese Marke wird noch nicht unterstützt.";
 "err.denied" = "Der Fernseher hat abgelehnt.";
 "err.key" = "Diese Taste kennt Ihr Fernseher nicht.";
-"err.pair" = "Bitte den Fernseher zuerst verbinden.";
+"err.pair" = "Zapuno ist mit diesem Fernseher nicht mehr gekoppelt.";
 "err.protocol" = "Der Fernseher hat unerwartet geantwortet.";
 "err.reach" = "Der Fernseher antwortet nicht.";
 "err.timeout" = "Keine Antwort in der Zeit.";
@@ -125,7 +125,6 @@
 "paywall.free" = "Kein Wochenabo. Einmal kaufen genügt.";
 "paywall.headline" = "Zapuno Voll";
 "pult.addFirst" = "Ersten Fernseher hinzufügen";
-"pult.status.off" = "%@ antwortet nicht – tippen für die Prüfung";
 "pult.switch" = "Gerät wechseln";
 "pult.volume" = "Lautstärke";
 "q.brand.title" = "Welche Marke hat Ihr Fernseher?";
@@ -143,12 +142,7 @@
 "tab.me" = "Ich";
 "tab.pult" = "Pult";
 "tab.tafel" = "Tafel";
-"tafel.editHint" = "Tippen Sie das Sperrband an, um wieder zu sperren.";
 "tafel.editTitle" = "Lieblingssender";
-"tafel.favourites" = "Lieblingssender";
-"tafel.hint" = "Ein Tipp auf einen Sender schaltet direkt um.";
-"tafel.holding" = "Weiter halten …";
-"tafel.locked" = "Gesperrt – 2 Sekunden halten zum Ändern";
 "tafel.louder" = "Lauter";
 "tafel.next" = "Sender vor";
 "tafel.power" = "Ein / Aus";
@@ -178,7 +172,6 @@
 "tv.waiting" = "Verbinden …";
 "err.field" = "Am Fernseher ist kein Textfeld offen. Öffnen Sie dort zuerst das Suchfeld und senden Sie dann noch einmal.";
 "apps.order" = "Reihenfolge ändern";
-"apps.last" = "Zuletzt geöffnet";
 "devices.on.title" = "Fernseher einschalten";
 "devices.on.sub" = "Wir suchen im WLAN";
 "devices.on.brand" = "Wir suchen im WLAN, zuerst nach %@";
@@ -241,3 +234,12 @@
 "core.onboarding.price" = "Gratis-Auswertungen zum Start: %1$d. Zapuno Voll danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "core.onboarding.price.free" = "Gratis-Auswertungen zum Start: %d. Den Preis für Zapuno Voll sehen Sie, bevor irgendetwas abgebucht wird.";
 "core.paywall.calm.cancel" = "Das Jahresabo kündigen Sie jederzeit direkt bei Apple.";
+"tv.silent" = "Keine Verbindung";
+"tv.allow" = "Zulassen";
+"tv.accept" = "Akzeptieren";
+"devices.repair" = "Neu koppeln";
+"tafel.lock.closed" = "Gesperrt";
+"tafel.lock.open" = "Offen";
+"tafel.lock.how" = "2 s halten";
+"plus.tv.kitchen" = "Küche";
+"plus.tv.grandma" = "Oma";

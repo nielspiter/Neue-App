@@ -24,7 +24,7 @@
 "conf.high" = "Certain";
 "conf.low" = "Uncertain";
 "conf.mid" = "Likely";
-"devices.allowOnTV" = "Please choose “Allow” on the TV.";
+"devices.allowOnTV" = "Please choose “%@” on the TV.";
 "devices.connect" = "Connect";
 "devices.demo" = "Try without a TV";
 "devices.demo.name" = "Sample";
@@ -51,7 +51,7 @@
 "err.brand" = "This brand is not supported yet.";
 "err.denied" = "The TV declined.";
 "err.key" = "Your TV does not know this button.";
-"err.pair" = "Please connect the TV first.";
+"err.pair" = "Zapuno is no longer paired with this TV.";
 "err.protocol" = "The TV answered unexpectedly.";
 "err.reach" = "The TV is not answering.";
 "err.timeout" = "No answer in time.";
@@ -125,7 +125,6 @@
 "paywall.free" = "No weekly subscription. Buy once and keep it.";
 "paywall.headline" = "Zapuno Full";
 "pult.addFirst" = "Add your first TV";
-"pult.status.off" = "%@ is not answering – tap to check";
 "pult.switch" = "Switch TV";
 "pult.volume" = "Volume";
 "q.brand.title" = "Which brand is your TV?";
@@ -143,12 +142,7 @@
 "tab.me" = "Me";
 "tab.pult" = "Remote";
 "tab.tafel" = "Big";
-"tafel.editHint" = "Tap the lock band to lock again.";
 "tafel.editTitle" = "Favourite channel";
-"tafel.favourites" = "Favourite channels";
-"tafel.hint" = "One tap on a channel switches straight to it.";
-"tafel.holding" = "Keep holding …";
-"tafel.locked" = "Locked – hold 2 seconds to edit";
 "tafel.louder" = "Louder";
 "tafel.next" = "Channel up";
 "tafel.power" = "On / Off";
@@ -178,7 +172,6 @@
 "tv.waiting" = "Connecting …";
 "err.field" = "No text field is open on the TV. Open the search field there first, then send again.";
 "apps.order" = "Change order";
-"apps.last" = "Last opened";
 "devices.on.title" = "Turn on your TV";
 "devices.on.sub" = "Searching your Wi-Fi";
 "devices.on.brand" = "Searching your Wi-Fi, %@ first";
@@ -241,3 +234,12 @@
 "core.onboarding.price" = "Free analyses to start: %1$d. Zapuno Full afterwards %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "core.onboarding.price.free" = "Free analyses to start: %d. You will see the Zapuno Full price before anything is charged.";
 "core.paywall.calm.cancel" = "You can cancel the yearly plan directly with Apple at any time.";
+"tv.silent" = "No connection";
+"tv.allow" = "Allow";
+"tv.accept" = "Accept";
+"devices.repair" = "Pair again";
+"tafel.lock.closed" = "Locked";
+"tafel.lock.open" = "Unlocked";
+"tafel.lock.how" = "Hold 2 s";
+"plus.tv.kitchen" = "Kitchen";
+"plus.tv.grandma" = "Grandma";

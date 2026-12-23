@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Taste im leichten Stil (Projektstandard Design): weiße, weich gerundete Fläche, feine Linie, Systemschrift. Festhalten wiederholt (Lautstärke, Pfeile).
+/// Taste im leichten Stil (Projektstandard Design): hellgraue, weich gerundete Fläche, feine Linie, Systemschrift. Festhalten wiederholt (Lautstärke, Pfeile).
 struct PultKey<Label: View>: View {
     var lit = false
     /// Zustand „an“ (z. B. Zahlenblock offen): nur farbiger Rahmen. Volle Akzentfarbe bleibt der einen Hauptaktion vorbehalten.
@@ -56,7 +56,6 @@ struct PultKey<Label: View>: View {
             .background(lit ? Palette.accent : (down ? Palette.tint : Palette.card), in: RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous).stroke(selected ? Palette.accent : Palette.hair,
                                 lineWidth: selected ? 2 : 1))
-            .shadow(color: Palette.shadow, radius: 8, y: 4)
             .contentShape(RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous))
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -153,7 +152,7 @@ struct SignalButton: View {
     }
 }
 
-/// Weiße Karte mit sehr leichtem Schatten.
+/// Hellgraue Karte mit Haarlinie.
 struct Panel<Content: View>: View {
     @ViewBuilder let content: () -> Content
     var body: some View {
@@ -161,25 +160,68 @@ struct Panel<Content: View>: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-            .shadow(color: Palette.shadow, radius: 8, y: 4)
+            .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
     }
 }
 
-/// Fehlerzeile mit Klartext und Weg zur Prüfung (kein stilles Versagen).
+/// Fehlerzeile mit Klartext und genau einem Weg weiter: neu koppeln, wenn der Fernseher Zapuno nicht mehr kennt, sonst die Prüfung.
 struct ErrorBar: View {
     let error: TVError
-    let onCheck: () -> Void
+    var onCheck: (() -> Void)?
+    /// Nur bei Marken mit Kopplung.
+    var onPair: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var size
+
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Lamp(state: .fail).padding(.top, 4)
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                                              : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+        layout {
             Text(T(error.messageKey)).font(StyleFont.text(15)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 4)
-            Button(T("check.open"), action: onCheck).font(StyleFont.label(15)).foregroundStyle(Palette.accent)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if error.asksPairing, let onPair {
+                button("devices.repair", onPair)
+            } else if let onCheck {
+                button("check.open", onCheck)
+            }
         }
         .padding(12)
-        .background(Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.warn.opacity(0.4), lineWidth: 1))
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.warn.opacity(0.5), lineWidth: 1))
+    }
+
+    private func button(_ key: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(T(key)).font(StyleFont.label(15)).foregroundStyle(Palette.accent).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Fehlerzeile der Seiten mit Umriss. Antwortet er gar nicht, sagt das schon der Umriss; dann hier nur, was darüber hinausgeht.
+struct PageError: View {
+    @Environment(TVStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    var also: TVError?
+
+    /// nil, wenn der Umriss schon alles sagt.
+    private var error: TVError? {
+        guard let e = also ?? store.lastError else { return nil }
+        return store.reachable == false && (e == .notReachable || e == .timeout) ? nil : e
+    }
+
+    private var pair: (() -> Void)? {
+        guard let d = store.current, d.brand.pairing != .none else { return nil }
+        return { nav.pairAgain(d) }
+    }
+
+    /// Ist er aus, steht „Prüfen“ schon im Umriss.
+    private var check: (() -> Void)? {
+        store.reachable == false ? nil : { nav.showCheck = true }
+    }
+
+    var body: some View {
+        if let error { ErrorBar(error: error, onCheck: check, onPair: pair) }
     }
 }
 

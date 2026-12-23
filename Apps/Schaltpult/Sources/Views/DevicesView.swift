@@ -23,6 +23,11 @@ struct DevicesView: View {
     @State private var silent: Set<UUID> = []
     @State private var refound: String?
     @State private var moving: Move?
+    /// Mit wem es zuletzt nicht geklappt hat.
+    @State private var failed: FoundTV?
+    /// Laufendes Koppeln, damit „Abbrechen“ es wirklich beendet.
+    @State private var work: Task<Void, Never>?
+    @State private var cancelled = false
 
     private struct Move { let old: TVDevice; let tv: FoundTV }
 
@@ -32,7 +37,7 @@ struct DevicesView: View {
                 PageTitle(text: T("tab.devices"))
                 if !store.devices.isEmpty { list }
                 if let refound { Text(T("devices.refound", refound)).font(StyleFont.text(15)).foregroundStyle(Palette.accent) }
-                if let pairError { ErrorBar(error: pairError) { nav.showCheck = true } }
+                if let pairError { ErrorBar(error: pairError, onCheck: { nav.showCheck = true }, onPair: pairOnceMore) }
                 if store.devices.isEmpty || nav.addDevice {
                     if found.isEmpty { searching } else { results }
                     otherWays
@@ -53,15 +58,19 @@ struct DevicesView: View {
             .padding(16)
         }
         .disabled(store.busy)
-        .overlay { if store.busy || ShotArgs.state == "allow" { pairingOverlay } }
+        .overlay { if (store.busy && !cancelled) || ShotArgs.state == "allow" { pairingOverlay } }
         .task(id: autoSearch) { if autoSearch != nil && !scanning && ShotArgs.state != "found" { await scan() } }
-        .onAppear(perform: showShotState)
+        .onAppear {
+            showShotState()
+            takeRepair()
+        }
+        .onChange(of: nav.repair) { _, _ in takeRepair() }
         .alert(T(pairing?.brand == .sony ? "devices.psk.title" : "devices.pin.title"),
                isPresented: Binding(get: { pairing?.brand.pairing == .pin }, set: { if !$0 { pairing = nil } })) {
             TextField(pairing?.brand == .androidTV ? "A1B2C3" : "0000", text: $pin)
                 .keyboardType(pairing?.brand == .androidTV ? .asciiCapable : .numberPad)
                 .textInputAutocapitalization(.characters).autocorrectionDisabled()
-            Button(T("devices.connect")) { if let p = pairing { pairing = nil; Task { await connect(p, pin: pin) } } }
+            Button(T("devices.connect")) { if let p = pairing { pairing = nil; run { await connect(p, pin: pin) } } }
             Button(T("common.cancel"), role: .cancel) { pairing = nil }
         } message: { Text(T(pairing?.brand == .sony ? "devices.psk.body" : "devices.pin.body")) }
         .alert(T("devices.rename"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
@@ -106,6 +115,9 @@ struct DevicesView: View {
                     .accessibilityAddTraits(on ? .isSelected : [])
                     Menu {
                         Button(T("devices.rename"), systemImage: "pencil") { newName = d.name; renaming = d }
+                        if d.brand.pairing != .none {
+                            Button(T("devices.repair"), systemImage: "arrow.triangle.2.circlepath") { repair(d) }
+                        }
                         Button(T("devices.remove"), systemImage: "trash", role: .destructive) { store.remove(d.id) }
                     } label: {
                         Image(systemName: "ellipsis")
@@ -217,18 +229,65 @@ struct DevicesView: View {
         }
     }
 
+    /// Was jetzt am Fernseher zu sehen ist und zu tun bleibt; daneben zählt nichts.
     private var pairingOverlay: some View {
-        VStack(spacing: 12) {
-            ProgressView().tint(Palette.accent)
-            Text(T(connecting?.pairing == .allowOnTV ? "devices.allowOnTV" : "devices.connecting")).font(StyleFont.text(16, bold: true)).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
+        let asks = connecting?.pairing == .allowOnTV
+        // LG schreibt „Akzeptieren“ auf den Knopf, Samsung „Zulassen“.
+        let word = T(connecting == .lg ? "tv.accept" : "tv.allow")
+        return VStack(spacing: 20) {
+            TVOutline(corner: 14, foot: 12).stroke(Palette.ink, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .frame(width: 200, height: 128)
+                .overlay {
+                    if asks {
+                        VStack(spacing: 8) {
+                            Text(verbatim: "Zapuno").font(.system(size: 15)).foregroundStyle(Palette.sub)
+                            Text(word).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.ink)
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                                .padding(.horizontal, 16).frame(height: 36)
+                                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Palette.accent, lineWidth: 2.5))
+                        }
+                        .padding(.horizontal, 12).padding(.bottom, 12)
+                    } else {
+                        ProgressView().tint(Palette.accent).padding(.bottom, 12)
+                    }
+                }
+                .accessibilityHidden(true)
+            Text(asks ? T("devices.allowOnTV", word) : T("devices.connecting")).font(StyleFont.label(22)).foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            SignalButton(title: T("common.cancel"), filled: false) {
+                cancelled = true
+                work?.cancel()
+            }
+            .frame(maxWidth: 260)
         }
-        .padding(24)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .shadow(color: Palette.shadow, radius: 8, y: 4)
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // Alles andere tritt zurück: Jetzt zählt nur der Blick zum Fernseher.
-        .background(Palette.bg.opacity(0.92).ignoresSafeArea())
+        .background(Palette.bg.ignoresSafeArea())
+    }
+
+    /// Koppeln als eine Aufgabe, die sich abbrechen lässt.
+    private func run(_ action: @escaping () async -> Void) {
+        cancelled = false
+        work = Task { await action() }
+    }
+
+    private var pairOnceMore: (() -> Void)? {
+        guard let failed, failed.brand.pairing != .none else { return nil }
+        return { start(failed) }
+    }
+
+    /// „Neu koppeln“: derselbe Eintrag, derselbe Name; nur gefragt wird am Fernseher neu.
+    private func repair(_ d: TVDevice?) {
+        guard let d else { return }
+        store.select(d.id)
+        start(FoundTV(host: d.host, brand: d.brand, name: d.ownName ?? d.name, model: d.model, serial: d.serial))
+    }
+
+    /// Vom Pult mit „Neu koppeln“ hierher.
+    private func takeRepair() {
+        guard let id = nav.repair else { return }
+        nav.repair = nil
+        repair(store.devices.first { $0.id == id })
     }
 
     private func scan() async {
@@ -295,13 +354,15 @@ struct DevicesView: View {
         connecting = tv.brand
         if tv.brand == .androidTV {
             // Erst verbinden, dann zeigt der Fernseher den Code; danach fragen wir ihn ab.
-            Task {
-                if let e = await store.startPairing(host: tv.host) { pairError = e } else { pin = ""; pairing = tv }
+            run {
+                let e = await store.startPairing(host: tv.host)
+                guard !Task.isCancelled else { return }
+                if let e { pairError = e; failed = tv } else { pin = ""; pairing = tv }
             }
             return
         }
         if tv.brand.pairing == .pin { pin = ""; pairing = tv; return }
-        Task { await connect(tv, pin: nil) }
+        run { await connect(tv, pin: nil) }
     }
 
     private func connect(_ tv: FoundTV, pin: String?) async {
@@ -312,7 +373,7 @@ struct DevicesView: View {
         connecting = tv.brand
         // Immer wirklich verbinden, auch ohne Kopplung: Sonst stünde ein Gerät in der Liste, das keine Taste annimmt.
         if tv.brand != .demo, let e = await store.pair(device, pin: pin) {
-            pairError = e
+            if !Task.isCancelled { pairError = e; failed = tv }
             return
         }
         store.add(device)

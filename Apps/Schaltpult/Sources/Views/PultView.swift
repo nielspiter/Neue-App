@@ -6,11 +6,12 @@ struct PultView: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
     @State private var showDigits = ShotArgs.showsDigits
-    @State private var reachable: Bool?
+    @Environment(\.dynamicTypeSize) private var size
     @State private var spark = Spark()
     @State private var screen = CGPoint.zero
     @State private var okCenter = CGPoint.zero
     private let rail: CGFloat = 72
+    private var isSilent: Bool { store.reachable == false }
 
     var body: some View {
         GeometryReader { geo in
@@ -18,9 +19,9 @@ struct PultView: View {
                 VStack(spacing: 16) {
                     if let d = store.current {
                         header
-                        TVFrame(device: d, isSilent: reachable == false) { nav.showCheck = true }
+                        TVFrame(device: d) { nav.showCheck = true }
                             .center($screen)
-                        if let e = store.lastError { ErrorBar(error: e) { nav.showCheck = true } }
+                        PageError()
                     } else {
                         SignalButton(title: T("pult.addFirst"), symbol: "plus") { nav.tab = .devices }
                     }
@@ -28,6 +29,8 @@ struct PultView: View {
                     keys
                         .padding(.trailing, rail + 14)
                         .overlay(alignment: .trailing) { VolumeRail().frame(width: rail) }
+                        // Bleibt bedienbar (jede Taste versucht es neu), sieht aber nicht mehr danach aus, als käme sie an.
+                        .opacity(isSilent ? 0.35 : 1)
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
@@ -39,9 +42,6 @@ struct PultView: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .environment(spark)
-        .task(id: store.currentID) { await probe() }
-        .onChange(of: store.answers) { _, _ in reachable = true }
-        .onChange(of: store.lastError) { _, e in if e == .notReachable || e == .powerOff { reachable = false } }
     }
 
     private var keys: some View {
@@ -50,8 +50,14 @@ struct PultView: View {
             if showDigits { digits } else { dpad.padding(.vertical, 8) }
             Spacer(minLength: 0)
             HStack(spacing: 8) {
-                PultKey(T("key.back"), symbol: "arrow.uturn.backward", size: 14) { store.press(.back) }
-                PultKey(T("key.home"), symbol: "house", size: 14) { store.press(.home) }
+                if size.isAccessibilitySize {
+                    // Symbol und Wort passten nur kleiner als alle anderen Tasten hinein: dann das Symbol, dafür groß.
+                    symbolKey("arrow.uturn.backward", T("key.back")) { store.press(.back) }
+                    symbolKey("house", T("key.home")) { store.press(.home) }
+                } else {
+                    PultKey(T("key.back"), symbol: "arrow.uturn.backward", size: 14) { store.press(.back) }
+                    PultKey(T("key.home"), symbol: "house", size: 14) { store.press(.home) }
+                }
                 PultKey(height: 52, action: { store.press(.mute) }) {
                     Image(systemName: "speaker.slash.fill").font(.system(size: 22, weight: .semibold))
                 }
@@ -73,6 +79,11 @@ struct PultView: View {
         }
     }
 
+    private func symbolKey(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+        PultKey(height: 52, action: action) { Image(systemName: symbol).font(.system(size: 28, weight: .semibold)) }
+            .accessibilityLabel(label)
+    }
+
     /// Eine Zeile: Lampe und Name (öffnet die Geräte-Auswahl), rechts Ein/Aus.
     private var header: some View {
         HStack(spacing: 12) {
@@ -87,7 +98,7 @@ struct PultView: View {
                 Button(T("devices.add"), systemImage: "plus") { nav.addDevice = true; nav.tab = .devices }
             } label: {
                 HStack(spacing: 10) {
-                    Lamp(state: reachable == nil ? .off : (reachable! ? .ok : .fail))
+                    Lamp(state: store.reachable == nil ? .off : (store.reachable == true ? .ok : .fail))
                     Text(store.current?.name ?? "").font(StyleFont.label(22)).lineLimit(1)
                     Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.sub)
                 }
@@ -103,7 +114,7 @@ struct PultView: View {
                     .foregroundStyle(Palette.power)
                     .frame(width: 48, height: 48)
                     .background(Palette.card, in: Circle())
-                    .shadow(color: Palette.shadow, radius: 8, y: 4)
+                    .overlay(Circle().stroke(Palette.hair, lineWidth: 1))
                     .contentShape(Circle())
             }
             .buttonStyle(PressDim())
@@ -117,7 +128,6 @@ struct PultView: View {
         return ZStack {
             Circle().fill(Palette.card)
                 .overlay(Circle().stroke(Palette.hair, lineWidth: 1))
-                .shadow(color: Palette.shadow, radius: 10, y: 4)
             Circle().stroke(Palette.hair, lineWidth: 1).frame(width: core + 22, height: core + 22)
             DpadArrow(symbol: "chevron.up", label: T("key.up")) { store.press(.up) }.offset(y: -reach)
             DpadArrow(symbol: "chevron.down", label: T("key.down")) { store.press(.down) }.offset(y: reach)
@@ -127,9 +137,9 @@ struct PultView: View {
             Button { spark.fly(from: okCenter); store.press(.ok) } label: {
                 Text("OK")
                     .font(StyleFont.key(19))
-                    .foregroundStyle(Palette.onAccent)
+                    .foregroundStyle(isSilent ? Palette.ink : Palette.onAccent)
                     .frame(width: core, height: core)
-                    .background(Circle().fill(Palette.accent))
+                    .background(Circle().fill(isSilent ? Palette.idle : Palette.accent))
                     .contentShape(Circle())
             }
             .buttonStyle(PressDim())
@@ -175,20 +185,6 @@ struct PultView: View {
                 .accessibilityLabel(T(c.label))
             }
         }
-    }
-
-    private func probe() async {
-        reachable = nil
-        guard let d = store.current else { return }
-        if d.brand == .demo { reachable = true } else {
-            reachable = await TVFinder.isOpen(host: d.host, port: d.brand.probePort, timeout: 1.5)
-            // Hat der Router ihm eine neue Adresse gegeben, findet Zapuno ihn von selbst wieder.
-            if reachable == false, d.id == store.current?.id, await store.findAgain(d) { reachable = true }
-        }
-        guard let now = store.current else { return }
-        // Erst nach der Kopplung fragen, sonst erschiene am Fernseher ungefragt „Zulassen?“.
-        let paired = now.brand.pairing == .none || PairingStore.secret(for: now) != nil
-        if reachable == true && paired { await store.refreshVolume() }
     }
 }
 
@@ -298,8 +294,8 @@ struct VolumeRail: View {
         }
         .foregroundStyle(Palette.ink)
         .frame(width: 64, height: handle)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .shadow(color: .black.opacity(0.14), radius: 5, y: 2)
+        .background(Palette.bg, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Palette.sub.opacity(0.35), lineWidth: 1))
         .allowsHitTesting(false)
     }
 

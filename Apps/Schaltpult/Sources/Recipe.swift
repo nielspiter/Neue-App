@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Kauf, Bezahlseite, Fragebogen, Typenschild-Foto.
 /// Aufbau-Variante (Vorschlag, Zeile bei der Steuerung erbeten): quiet · counter · rows · links · planThenMain · calm (eigene Seite: FullView) ·
-/// checklist · corners · stepper · filled · capsule, solid · tinted · default, semibold. Die Menüleiste ist eigen (Leiste mit Punkt).
+/// checklist · corners · stepper · outlined · capsule, solid · plain · default, semibold. Die Menüleiste ist eigen (Leiste mit Punkt).
 enum AppRecipe {
     /// Kennung = Proxy-Rezept `proxy/src/recipes/schaltpult.ts` (Typenschild lesen).
     static let appID = "schaltpult"
@@ -16,10 +16,10 @@ enum AppRecipe {
         fontDesign: .default,
         cornerRadius: Palette.radius,
         scanSymbol: "camera.viewfinder",
-        surface: .filled,
+        surface: .outlined,
         buttonShape: .capsule,
         buttonFill: .solid,
-        backdrop: .grouped,
+        backdrop: .plain,
         headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .quiet,
@@ -111,17 +111,19 @@ enum AppRecipe {
 }
 
 /// Grundstil „Bereitschaftslicht“ nach dem Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026):
-/// weißer bzw. kühl-heller Grund, weiße Karten mit sehr leichtem Schatten, Systemschrift, grüner Pillenknopf,
+/// weißer Grund, hellgraue Tasten mit Haarlinie, keine Schatten, Systemschrift, grüner Pillenknopf,
 /// EIN Akzent Signalgrün (Bereitschafts-LED, nur Lampe/OK/verbunden). Hell und dunkel. Alle Farben und Schriften nur hier.
 enum Palette {
-    /// Derselbe Grund wie Begrüßung, Fragebogen und Profil aus dem Kern: überall ein Ton.
-    static let bg = dyn(0xF2F2F7, 0x000000)
-    static let card = dyn(0xFFFFFF, 0x1C1C1E)
-    static let tint = dyn(0xEEF0F3, 0x26262A)
+    /// Derselbe Grund wie Begrüßung, Fragebogen und Menüleiste: überall ein Ton.
+    static let bg = dyn(0xFFFFFF, 0x000000)
+    /// Tasten und Karten.
+    static let card = dyn(0xF3F5F6, 0x1C1C1E)
+    /// Gedrückte Taste.
+    static let tint = dyn(0xE4E8EB, 0x2E2E33)
     static let ink = dyn(0x0B0B0F, 0xF5F5F7)
     /// Nebentexte (Blindtest e): neutrales Grau, nie kleiner als 13 pt.
-    static let sub = dyn(0x6B6B70, 0x9CA3AF)
-    static let hair = dyn(0xECEDF0, 0x2C2C2E)
+    static let sub = dyn(0x62656B, 0x9CA3AF)
+    static let hair = dyn(0xE3E7E9, 0x2C2C2E)
     /// Trennlinie direkt auf dem Grund (ohne Karte).
     static let line = dyn(0xDCDFE4, 0x2C2C2E)
     /// Grund der Lautstärke-Schiene.
@@ -135,7 +137,8 @@ enum Palette {
     static let warn = dyn(0xD92D20, 0xF97066)
     static let caution = dyn(0xD97706, 0xFBBF24)
     static let ok = accent
-    static let shadow = Color.black.opacity(0.05)
+    /// OK-Taste, solange der Fernseher nicht antwortet.
+    static let idle = dyn(0xC9CED1, 0x4A4D52)
     static let radius: CGFloat = 20
     static let keyRadius: CGFloat = 16
     static let rule: CGFloat = 2

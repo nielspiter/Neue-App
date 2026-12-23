@@ -377,8 +377,8 @@ final class ATVState: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         if i >= 0 { ime = i }
         field = f
-        // -1 kommt auch bei jedem App-Wechsel; erst mit einem Feldzähler ist wirklich ein Feld offen.
-        if i >= 0 || f > 0 { seen = true }
+        // -1 kommt auch bei jedem App-Wechsel: Mit einem Feldzähler ist wirklich ein Feld offen, ohne ist es wieder zu.
+        seen = i >= 0 || f > 0
     }
 
     func hear() { lock.lock(); heard = Date(); lock.unlock() }
@@ -386,7 +386,7 @@ final class ATVState: @unchecked Sendable {
     /// Der Fernseher klopft alle paar Sekunden an. Bleibt das aus, ist die Leitung tot, auch wenn sie noch „offen“ heißt.
     var quietFor: TimeInterval { lock.lock(); defer { lock.unlock() }; return Date().timeIntervalSince(heard) }
 
-    /// Zähler des offenen Eingabefelds; nil, solange der Fernseher nie eines gemeldet hat.
+    /// Zähler des offenen Eingabefelds; nil, solange der Fernseher keines meldet oder es geschlossen hat.
     var openField: (ime: Int, field: Int)? { lock.lock(); defer { lock.unlock() }; return seen ? (ime, field) : nil }
 }
 

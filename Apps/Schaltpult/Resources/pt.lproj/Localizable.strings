@@ -24,7 +24,7 @@
 "conf.high" = "Certo";
 "conf.low" = "Incerto";
 "conf.mid" = "Provável";
-"devices.allowOnTV" = "Escolha «Permitir» no televisor, por favor.";
+"devices.allowOnTV" = "Escolha «%@» no televisor, por favor.";
 "devices.connect" = "Conectar";
 "devices.demo" = "Experimentar sem televisor";
 "devices.demo.name" = "Exemplo";
@@ -51,7 +51,7 @@
 "err.brand" = "Esta marca ainda não é suportada.";
 "err.denied" = "O televisor recusou.";
 "err.key" = "O seu televisor não conhece este botão.";
-"err.pair" = "Conecte primeiro o televisor, por favor.";
+"err.pair" = "O Zapuno já não está emparelhado com este televisor.";
 "err.protocol" = "O televisor respondeu de forma inesperada.";
 "err.reach" = "O televisor não responde.";
 "err.timeout" = "Sem resposta a tempo.";
@@ -125,7 +125,6 @@
 "paywall.free" = "Sem subscrição semanal. Compre uma vez e fica seu.";
 "paywall.headline" = "Zapuno Completo";
 "pult.addFirst" = "Adicionar o primeiro televisor";
-"pult.status.off" = "%@ não responde – toque para verificar";
 "pult.switch" = "Mudar de televisor";
 "pult.volume" = "Volume";
 "q.brand.title" = "De que marca é o seu televisor?";
@@ -143,12 +142,7 @@
 "tab.me" = "Perfil";
 "tab.pult" = "Comando";
 "tab.tafel" = "Grande";
-"tafel.editHint" = "Toque na faixa de bloqueio para voltar a bloquear.";
 "tafel.editTitle" = "Canal favorito";
-"tafel.favourites" = "Canais favoritos";
-"tafel.hint" = "Um toque num canal muda diretamente para ele.";
-"tafel.holding" = "Continue a manter premido …";
-"tafel.locked" = "Bloqueado – mantenha premido 2 segundos para editar";
 "tafel.louder" = "Mais alto";
 "tafel.next" = "Canal seguinte";
 "tafel.power" = "Ligar / Desligar";
@@ -178,7 +172,6 @@
 "tv.waiting" = "A ligar …";
 "err.field" = "Não há nenhum campo de texto aberto no televisor. Abra primeiro a pesquisa e volte a enviar.";
 "apps.order" = "Alterar a ordem";
-"apps.last" = "Última aberta";
 "devices.on.title" = "Ligue o televisor";
 "devices.on.sub" = "A procurar na Wi-Fi";
 "devices.on.brand" = "A procurar na Wi-Fi, primeiro %@";
@@ -241,3 +234,12 @@
 "core.onboarding.price" = "Análises grátis para começar: %1$d. Depois, Zapuno Completo por %2$@ por %3$@, cancelável a qualquer momento. Até lá, nada é cobrado.";
 "core.onboarding.price.free" = "Análises grátis para começar: %d. O preço do Zapuno Completo é-lhe mostrado antes de qualquer cobrança.";
 "core.paywall.calm.cancel" = "A subscrição anual pode ser cancelada a qualquer momento diretamente na Apple.";
+"tv.silent" = "Sem ligação";
+"tv.allow" = "Permitir";
+"tv.accept" = "Aceitar";
+"devices.repair" = "Emparelhar de novo";
+"tafel.lock.closed" = "Bloqueado";
+"tafel.lock.open" = "Aberto";
+"tafel.lock.how" = "Manter 2 s";
+"plus.tv.kitchen" = "Cozinha";
+"plus.tv.grandma" = "Avó";

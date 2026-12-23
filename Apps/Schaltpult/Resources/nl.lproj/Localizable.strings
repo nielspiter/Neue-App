@@ -24,7 +24,7 @@
 "conf.high" = "Zeker";
 "conf.low" = "Onzeker";
 "conf.mid" = "Waarschijnlijk";
-"devices.allowOnTV" = "Kies ‘Toestaan’ op de tv.";
+"devices.allowOnTV" = "Kies ‘%@’ op de tv.";
 "devices.connect" = "Verbinden";
 "devices.demo" = "Proberen zonder tv";
 "devices.demo.name" = "Voorbeeld";
@@ -51,7 +51,7 @@
 "err.brand" = "Dit merk wordt nog niet ondersteund.";
 "err.denied" = "De tv heeft geweigerd.";
 "err.key" = "Uw tv kent deze toets niet.";
-"err.pair" = "Verbind eerst de tv.";
+"err.pair" = "Zapuno is niet meer met deze tv gekoppeld.";
 "err.protocol" = "De tv gaf een onverwacht antwoord.";
 "err.reach" = "De tv reageert niet.";
 "err.timeout" = "Geen antwoord op tijd.";
@@ -125,7 +125,6 @@
 "paywall.free" = "Geen weekabonnement. Eén keer kopen en voor altijd houden.";
 "paywall.headline" = "Zapuno Volledig";
 "pult.addFirst" = "Voeg uw eerste tv toe";
-"pult.status.off" = "%@ reageert niet – tik om te controleren";
 "pult.switch" = "Van tv wisselen";
 "pult.volume" = "Volume";
 "q.brand.title" = "Welk merk is uw tv?";
@@ -143,12 +142,7 @@
 "tab.me" = "Profiel";
 "tab.pult" = "Bediening";
 "tab.tafel" = "Groot";
-"tafel.editHint" = "Tik op de vergrendelbalk om weer te vergrendelen.";
 "tafel.editTitle" = "Favoriete zender";
-"tafel.favourites" = "Favoriete zenders";
-"tafel.hint" = "Eén tik op een zender schakelt er direct naartoe.";
-"tafel.holding" = "Blijf vasthouden …";
-"tafel.locked" = "Vergrendeld – houd 2 seconden vast om te bewerken";
 "tafel.louder" = "Harder";
 "tafel.next" = "Volgende zender";
 "tafel.power" = "Aan / Uit";
@@ -178,7 +172,6 @@
 "tv.waiting" = "Verbinden …";
 "err.field" = "Er is geen tekstveld open op de tv. Open daar eerst het zoekveld en verstuur dan opnieuw.";
 "apps.order" = "Volgorde wijzigen";
-"apps.last" = "Laatst geopend";
 "devices.on.title" = "Zet de tv aan";
 "devices.on.sub" = "We zoeken op uw wifi";
 "devices.on.brand" = "We zoeken op uw wifi, eerst naar %@";
@@ -241,3 +234,12 @@
 "core.onboarding.price" = "Gratis analyses om mee te beginnen: %1$d. Daarna Zapuno Volledig voor %2$@ per %3$@, op elk moment opzegbaar. Eerder wordt er niets afgeschreven.";
 "core.onboarding.price.free" = "Gratis analyses om mee te beginnen: %d. De prijs van Zapuno Volledig zie je voordat er iets wordt afgeschreven.";
 "core.paywall.calm.cancel" = "Het jaarabonnement zegt u op elk moment rechtstreeks bij Apple op.";
+"tv.silent" = "Geen verbinding";
+"tv.allow" = "Toestaan";
+"tv.accept" = "Accepteren";
+"devices.repair" = "Opnieuw koppelen";
+"tafel.lock.closed" = "Op slot";
+"tafel.lock.open" = "Open";
+"tafel.lock.how" = "2 s vasthouden";
+"plus.tv.kitchen" = "Keuken";
+"plus.tv.grandma" = "Oma";

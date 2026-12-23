@@ -236,9 +236,15 @@ final class SamsungClient: TVClient {
         try await ws.start()
         do {
             // Beim ersten Mal bis zu 45 s warten, solange am Fernseher „Zulassen“ steht. Danach antwortet er sofort.
-            let msg = try await ws.wait(seconds: known == nil ? 45 : 6) { m in
-                let e = m.object["event"] as? String ?? ""
-                return ["ms.channel.connect", "ms.channel.unauthorized", "ms.channel.timeOut"].contains(e)
+            let msg: TVMessage
+            do {
+                msg = try await ws.wait(seconds: known == nil ? 45 : 6) { m in
+                    let e = m.object["event"] as? String ?? ""
+                    return ["ms.channel.connect", "ms.channel.unauthorized", "ms.channel.timeOut"].contains(e)
+                }
+            } catch TVError.timeout where known != nil {
+                // Leitung steht, aber er meldet sich nicht: Er kennt den alten Schlüssel nicht mehr und fragt „Zulassen?“.
+                throw TVError.needsPairing
             }
             switch msg.object["event"] as? String {
             case "ms.channel.unauthorized": throw TVError.denied
@@ -356,6 +362,9 @@ final class LGClient: TVClient {
         return nil
     }
 
+    /// „Diese App zulassen?“ steht am Fernseher.
+    static func asks(_ m: TVMessage) -> Bool { m.object["type"] as? String == "response" && m.payload["pairingType"] as? String == "PROMPT" }
+
     func connect() async throws {
         disconnect()
         guard let u = URL(string: base) else { throw TVError.notReachable }
@@ -365,7 +374,11 @@ final class LGClient: TVClient {
             let known = PairingStore.secret(for: device)
             try await ws.send(Self.registerMessage(clientKey: known))
             // Erst „PROMPT“ (Zulassen am Fernseher), dann „registered“ mit client-key oder eine Ablehnung.
-            let m = try await ws.wait(seconds: known == nil ? 45 : 6) { ["registered", "error"].contains($0.object["type"] as? String ?? "") }
+            // Fragt er trotz Schlüssel, hat er die Kopplung vergessen: neu koppeln, statt eine Taste 45 s warten zu lassen.
+            let m = try await ws.wait(seconds: known == nil ? 45 : 6) {
+                ["registered", "error"].contains($0.object["type"] as? String ?? "") || (known != nil && Self.asks($0))
+            }
+            if m.object["type"] as? String == "response" { throw TVError.needsPairing }
             if m.object["type"] as? String == "error" { throw TVError.denied }
             if let key = m.payload["client-key"] as? String { PairingStore.save(key, for: device) }
         } catch {

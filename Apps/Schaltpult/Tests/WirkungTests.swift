@@ -388,7 +388,176 @@ final class GoogleTVTextTests: XCTestCase {
         XCTAssertTrue(ok)
         XCTAssertTrue(wire.sent.contains(ATVMessage.imeText("Tatort", ime: 3, field: 5)))
     }
+
+    /// M3: Das Suchfeld ist wieder zu. Der Text darf nicht mehr als gesendet gelten.
+    func testGeschlossenesFeldNimmtKeinenTextMehr() {
+        let state = ATVState()
+        XCTAssertNil(state.openField)
+        state.update(ime: 3, field: 5)
+        XCTAssertEqual(state.openField?.field, 5)
+        state.update(ime: -1, field: 0)
+        XCTAssertNil(state.openField)
+        // Wieder offen, auch wenn nur der Feldzähler kommt; der Eingabe-Zähler gilt weiter.
+        state.update(ime: -1, field: 6)
+        XCTAssertEqual(state.openField?.ime, 3)
+        XCTAssertEqual(state.openField?.field, 6)
+    }
 }
+
+/// M1: Der Fernseher hat die Kopplung vergessen.
+@MainActor
+final class NeuKoppelnTests: XCTestCase {
+    private func store(_ make: @escaping (TVDevice) -> TVClient) -> TVStore {
+        TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!, make: make)
+    }
+
+    func testNachZehnSekundenZugelassen() async throws {
+        let tv = try FakeTV(.socket { $0.isEmpty ? [#"{"event":"ms.channel.connect","data":{"token":"neu"}}"#] : [] })
+        tv.greetingDelay = 10
+        let port = try await tv.start()
+        defer { tv.stop() }
+        let s = store { SamsungClient(device: $0, base: "ws://localhost:\(port)") }
+        let d = TVDevice(name: "Oma", brand: .samsung, host: "localhost")
+        s.add(TVDevice(name: "Küche", brand: .demo, host: "demo"))
+        s.add(d)
+        s.add(TVDevice(name: "Bad", brand: .roku, host: "192.168.1.9"))
+        PairingStore.save("alt", for: d)
+        defer { PairingStore.remove(for: d) }
+        let hasKeychain = PairingStore.secret(for: d) == "alt"
+
+        let e = await s.pair(d)
+        XCTAssertNil(e)
+        s.add(d)
+        XCTAssertEqual(s.devices.map(\.name), ["Küche", "Oma", "Bad"], "ein Eintrag, gleicher Name, gleicher Platz")
+        XCTAssertEqual(s.current?.id, d.id)
+        if hasKeychain { XCTAssertEqual(PairingStore.secret(for: d), "neu") }
+        s.press(.mute)
+        try await warte { tv.received.contains { $0.contains("KEY_MUTE") } }
+    }
+
+    /// Klappt es nicht, bleibt alles wie vorher: ein Eintrag, der alte Schlüssel.
+    func testAbgelehntVerliertNichts() async throws {
+        let tv = try FakeTV(.socket { $0.isEmpty ? [#"{"event":"ms.channel.unauthorized"}"#] : [] })
+        let port = try await tv.start()
+        defer { tv.stop() }
+        let s = store { SamsungClient(device: $0, base: "ws://localhost:\(port)") }
+        let d = TVDevice(name: "Oma", brand: .samsung, host: "localhost")
+        s.add(d)
+        PairingStore.save("alt", for: d)
+        defer { PairingStore.remove(for: d) }
+        let before = PairingStore.secret(for: d)
+        let e = await s.pair(d)
+        XCTAssertEqual(e, .denied)
+        XCTAssertEqual(PairingStore.secret(for: d), before)
+        XCTAssertEqual(s.devices.count, 1)
+    }
+
+    func testAbbrechenBeendetDasWarten() async throws {
+        let tv = try FakeTV(.socket { _ in [] })
+        let port = try await tv.start()
+        defer { tv.stop() }
+        let s = store { SamsungClient(device: $0, base: "ws://localhost:\(port)") }
+        let d = TVDevice(name: "Oma", brand: .samsung, host: "localhost")
+        s.add(d)
+        let start = Date()
+        let work = Task { await s.pair(d) }
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        XCTAssertTrue(s.busy)
+        work.cancel()
+        let e = await work.value
+        XCTAssertNotNil(e)
+        XCTAssertFalse(s.busy)
+        XCTAssertLessThan(Date().timeIntervalSince(start), 8)
+    }
+
+    func testFrageAmFernseherWirdErkannt() {
+        let asks = TVMessage(text: #"{"type":"response","id":"register_0","payload":{"pairingType":"PROMPT"}}"#)
+        XCTAssertTrue(LGClient.asks(asks))
+        XCTAssertFalse(LGClient.asks(TVMessage(text: #"{"type":"registered","id":"register_0","payload":{"client-key":"k"}}"#)))
+        XCTAssertTrue(TVError.needsPairing.asksPairing)
+        XCTAssertFalse(TVError.notReachable.asksPairing)
+    }
+}
+
+/// M2: Neue Adresse, während die App offen war.
+@MainActor
+final class WiederfindenTests: XCTestCase {
+    func testTasteScheitertDannNeueAdresse() async throws {
+        let tv = try FakeTV(.socket { $0.isEmpty ? [#"{"event":"ms.channel.connect","data":{}}"#] : [] })
+        let port = try await tv.start()
+        defer { tv.stop() }
+        let s = TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!, make: { d in
+            SamsungClient(device: d, base: d.host == "neu" ? "ws://localhost:\(port)" : "ws://localhost:1")
+        })
+        let counter = Zaehler()
+        s.search = { brand in
+            counter.n += 1
+            return [FoundTV(host: "neu", brand: brand, name: "[TV]", model: "UE50", serial: "S1")]
+        }
+        s.add(TVDevice(name: "Wohnzimmer", brand: .samsung, host: "alt", model: "UE50", serial: "S1"))
+        s.press(.mute)
+        try await warte { await s.current?.host == "neu" }
+        XCTAssertEqual(counter.n, 1)
+        XCTAssertEqual(s.reachable, true)
+        XCTAssertNil(s.lastError)
+        XCTAssertEqual(s.devices.map(\.name), ["Wohnzimmer"])
+        s.press(.home)
+        try await warte { tv.received.contains { $0.contains("KEY_HOME") } }
+    }
+
+    /// Die Suche fragt das ganze WLAN ab: höchstens einmal je Minute.
+    func testHoechstensEinmalJeMinute() async {
+        let s = TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!)
+        let counter = Zaehler()
+        s.search = { _ in counter.n += 1; return [] }
+        let d = TVDevice(name: "LG", brand: .lg, host: "192.168.1.5")
+        s.add(d)
+        let t = Date()
+        await s.lookAgain(d, now: t)
+        await s.lookAgain(d, now: t.addingTimeInterval(30))
+        XCTAssertEqual(counter.n, 1)
+        await s.lookAgain(d, now: t.addingTimeInterval(61))
+        XCTAssertEqual(counter.n, 2)
+    }
+}
+
+/// D1, D2, D6: Umriss, Schilder, Kacheln.
+@MainActor
+final class UmrissTests: XCTestCase {
+    func testJedeTasteWirdGespiegelt() {
+        XCTAssertEqual(TVStore.mirror(of: .left, brand: .lg, now: nil), .arrow(.left))
+        XCTAssertEqual(TVStore.mirror(of: .power, brand: .lg, now: nil), .off)
+        XCTAssertEqual(TVStore.mirror(of: .power, brand: .samsung, now: nil), .text(T("tafel.power")), "Samsung kann damit auch angehen")
+        XCTAssertEqual(TVStore.mirror(of: .digit1, brand: .lg, now: nil), .text("1"))
+        XCTAssertEqual(TVStore.mirror(of: .digit2, brand: .lg, now: .text("1")), .text("12"))
+        XCTAssertEqual(TVStore.mirror(of: .digit2, brand: .lg, now: .text("Netflix")), .text("2"))
+        XCTAssertEqual(TVStore.mirror(of: .digit5, brand: .lg, now: .text("1234")), .text("5"))
+        for key in TVKey.allCases { XCTAssertFalse(key.word.isEmpty || key.word.hasPrefix("key."), key.rawValue) }
+    }
+
+    func testSenderNameStehtDarinUndGehtWieder() async throws {
+        let s = TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!)
+        s.add(TVDevice(name: "Beispiel", brand: .demo, host: "demo"))
+        s.press(.digit1, saying: "ARD")
+        s.press(.ok, saying: "ARD")
+        try await warte { await s.shown == "ARD" }
+        try await warte { await s.shown == nil }
+    }
+
+    func testPfeileStehenGleichHoch() {
+        XCTAssertTrue(TafelView.needsTwoLines(["Poprzedni kanał", "Następny kanał"], size: 22, width: 145))
+        XCTAssertFalse(TafelView.needsTwoLines(["Leiser", "Lauter"], size: 22, width: 145))
+    }
+
+    func testZuletztGeoeffneteZuerst() {
+        let a = TVApp(id: "a", name: "A"), b = TVApp(id: "b", name: "B"), c = TVApp(id: "c", name: "C")
+        XCTAssertEqual(TVApp.lastFirst([a, b, c], last: "c"), [c, a, b])
+        XCTAssertEqual(TVApp.lastFirst([a, b, c], last: nil), [a, b, c])
+        XCTAssertEqual(TVApp.lastFirst([a, b, c], last: "weg"), [a, b, c])
+    }
+}
+
+private final class Zaehler: @unchecked Sendable { var n = 0 }
 
 /// Was das Pult zeigt, hat der Fernseher wirklich gemeldet.
 @MainActor

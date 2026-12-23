@@ -24,7 +24,7 @@
 "conf.high" = "Sicuro";
 "conf.low" = "Incerto";
 "conf.mid" = "Probabile";
-"devices.allowOnTV" = "Scelga «Consenti» sul televisore, per favore.";
+"devices.allowOnTV" = "Scelga «%@» sul televisore, per favore.";
 "devices.connect" = "Collega";
 "devices.demo" = "Prova senza televisore";
 "devices.demo.name" = "Esempio";
@@ -51,7 +51,7 @@
 "err.brand" = "Questa marca non è ancora supportata.";
 "err.denied" = "Il televisore ha rifiutato.";
 "err.key" = "Il Suo televisore non conosce questo tasto.";
-"err.pair" = "Colleghi prima il televisore, per favore.";
+"err.pair" = "Zapuno non è più associato a questo televisore.";
 "err.protocol" = "Il televisore ha risposto in modo inatteso.";
 "err.reach" = "Il televisore non risponde.";
 "err.timeout" = "Nessuna risposta in tempo.";
@@ -125,7 +125,6 @@
 "paywall.free" = "Nessun abbonamento settimanale. Acquisti una volta e resta Suo.";
 "paywall.headline" = "Zapuno Completo";
 "pult.addFirst" = "Aggiunga il primo televisore";
-"pult.status.off" = "%@ non risponde – tocchi per verificare";
 "pult.switch" = "Cambia televisore";
 "pult.volume" = "Volume";
 "q.brand.title" = "Di che marca è il Suo televisore?";
@@ -143,12 +142,7 @@
 "tab.me" = "Profilo";
 "tab.pult" = "Comandi";
 "tab.tafel" = "Grande";
-"tafel.editHint" = "Tocchi la fascia del blocco per bloccare di nuovo.";
 "tafel.editTitle" = "Canale preferito";
-"tafel.favourites" = "Canali preferiti";
-"tafel.hint" = "Un tocco su un canale ci passa subito.";
-"tafel.holding" = "Continui a tenere premuto …";
-"tafel.locked" = "Bloccato – tenga premuto 2 secondi per modificare";
 "tafel.louder" = "Più forte";
 "tafel.next" = "Canale successivo";
 "tafel.power" = "Accendi / Spegni";
@@ -178,7 +172,6 @@
 "tv.waiting" = "Connessione …";
 "err.field" = "Sul televisore non è aperto alcun campo di testo. Apra prima la ricerca, poi invii di nuovo.";
 "apps.order" = "Cambia ordine";
-"apps.last" = "Ultima aperta";
 "devices.on.title" = "Accenda il televisore";
 "devices.on.sub" = "Ricerca nel Wi-Fi";
 "devices.on.brand" = "Ricerca nel Wi-Fi, prima %@";
@@ -241,3 +234,12 @@
 "core.onboarding.price" = "Analisi gratuite all'inizio: %1$d. Poi Zapuno Completo a %2$@ al %3$@, annullabile in qualsiasi momento. Prima non viene addebitato nulla.";
 "core.onboarding.price.free" = "Analisi gratuite all'inizio: %d. Vedrai il prezzo di Zapuno Completo prima che venga addebitato qualcosa.";
 "core.paywall.calm.cancel" = "L’abbonamento annuale si disdice in qualsiasi momento direttamente da Apple.";
+"tv.silent" = "Nessuna connessione";
+"tv.allow" = "Consenti";
+"tv.accept" = "Accetta";
+"devices.repair" = "Associa di nuovo";
+"tafel.lock.closed" = "Bloccato";
+"tafel.lock.open" = "Sbloccato";
+"tafel.lock.how" = "Tenere 2 s";
+"plus.tv.kitchen" = "Cucina";
+"plus.tv.grandma" = "Nonna";

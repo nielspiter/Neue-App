@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Apps auf dem Fernseher starten: oben groß die zuletzt geöffnete, darunter alle als ruhige Zeilen.
+/// Apps auf dem Fernseher starten: gleich große Kacheln, die zuletzt geöffnete zuerst.
 /// Roku, LG und Samsung liefern ihre Liste selbst; Google TV: feste Liste bekannter Apps per Start-Link.
 /// Bei Marken ohne App-Start gibt es diesen Bereich nicht (`TVBrand.hasApps`).
 struct AppsView: View {
@@ -12,33 +12,39 @@ struct AppsView: View {
     @State private var failed: TVError?
     @State private var ordering = false
 
-    private var last: TVApp? { apps.first { $0.id == lastID } ?? apps.first }
-    private var rest: [TVApp] { apps.filter { $0.id != last?.id } }
+    @Environment(\.dynamicTypeSize) private var size
+
+    private var tiles: [TVApp] { TVApp.lastFirst(apps, last: lastID) }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                PageTitle(text: T("tab.apps")).padding(.bottom, 16)
+            VStack(alignment: .leading, spacing: 16) {
+                PageTitle(text: T("tab.apps")).frame(minHeight: 48)
+                if let d = store.current { TVFrame(device: d) { nav.showCheck = true } }
+                PageError(also: failed)
                 if loading { ProgressView().tint(Palette.accent).frame(maxWidth: .infinity).padding() }
-                if let e = failed ?? store.lastError { ErrorBar(error: e) { nav.showCheck = true }.padding(.bottom, 16) }
                 if !loading && failed == nil && apps.isEmpty {
                     Text(T("apps.empty")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                 }
-                if let last { hero(last) }
-                ForEach(rest) { row($0) }
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: size.isAccessibilitySize ? 1 : 2), spacing: 12) {
+                    ForEach(tiles) { tile($0) }
+                }
+                .opacity(store.reachable == false ? 0.35 : 1)
                 if apps.count > 2 {
                     Button { ordering = true } label: {
                         Text(T("apps.order")).font(StyleFont.label(16)).foregroundStyle(Palette.accent)
-                            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
                 if store.current?.brand == .androidTV {
-                    Text(T("apps.android.note")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).padding(.top, 8)
+                    Text(T("apps.android.note")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                 }
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 16)
         }
         .task(id: store.currentID) { await load() }
         .sheet(isPresented: $ordering) {
@@ -49,30 +55,14 @@ struct AppsView: View {
         }
     }
 
-    /// Die zuletzt geöffnete App ist meistens die, die man wieder will.
-    private func hero(_ app: TVApp) -> some View {
-        Button { open(app) } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                if app.id == lastID { Text(T("apps.last")).font(StyleFont.text(13)).foregroundStyle(Palette.sub) }
-                Text(app.name).font(StyleFont.label(28)).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.6)
-            }
-            .multilineTextAlignment(.leading)
-            .padding(20)
-            .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
-            .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-            .shadow(color: Palette.shadow, radius: 8, y: 4)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PressDim())
-        .padding(.bottom, 8)
-    }
-
-    private func row(_ app: TVApp) -> some View {
+    private func tile(_ app: TVApp) -> some View {
         Button { open(app) } label: {
             Text(app.name).font(StyleFont.label(20)).foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
-                .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+                .multilineTextAlignment(.leading).lineLimit(2).minimumScaleFactor(0.7)
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
+                .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressDim())
@@ -100,6 +90,11 @@ extension TVApp {
     /// Eigene Reihenfolge zuerst; neue Apps hinten in der Reihenfolge des Fernsehers.
     static func sorted(_ apps: [TVApp], by order: [String]) -> [TVApp] {
         order.compactMap { id in apps.first { $0.id == id } } + apps.filter { !order.contains($0.id) }
+    }
+
+    /// Die zuletzt geöffnete App ist meistens die, die man wieder will; der Rest bleibt in seiner Reihenfolge.
+    static func lastFirst(_ apps: [TVApp], last: String?) -> [TVApp] {
+        apps.filter { $0.id == last } + apps.filter { $0.id != last }
     }
 }
 

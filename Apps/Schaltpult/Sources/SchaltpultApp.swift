@@ -8,6 +8,8 @@ struct SchaltpultApp: App {
     @State private var nav = AppNav()
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
+    /// Stand des Einstiegs im Kern (2 = fertig). Danach zeigt Zapuno sich selbst: Jeder Weg zum Kauf führt zu derselben Seite (`FullView`).
+    @AppStorage("core.stage") private var stage = 0
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -16,18 +18,9 @@ struct SchaltpultApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    if let brand = answers["brand"] { UserDefaults.standard.set(brand, forKey: Prefs.brandKey) }
-                    // Marke bekannt: diese zuerst suchen. „Weiß ich nicht“: gleich das Typenschild fotografieren.
-                    if answers["brand"] == "unknown" { nav.showLabelScan = true }
-                    else if let b = answers["brand"].flatMap(TVBrand.init(rawValue:)) { nav.expectedBrand = b }
-                },
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView() }
-            )
+            Group {
+                if stage == 2 { MainRoot() } else { intro }
+            }
             .environment(core)
             .environment(store)
             .environment(nav)
@@ -39,6 +32,31 @@ struct SchaltpultApp: App {
                 core.paywall = AppRecipe.paywall
             }
         }
+    }
+
+    private var intro: some View {
+        CoreRoot(
+            questions: AppRecipe.questions,
+            finishTitle: T("q.finish"),
+            onAnswers: { answers in
+                if let brand = answers["brand"] { UserDefaults.standard.set(brand, forKey: Prefs.brandKey) }
+                // Marke bekannt: diese zuerst suchen. „Weiß ich nicht“: gleich das Typenschild fotografieren.
+                if answers["brand"] == "unknown" { nav.showLabelScan = true }
+                else if let b = answers["brand"].flatMap(TVBrand.init(rawValue:)) { nav.expectedBrand = b }
+            },
+            plan: { _, next in Color.clear.onAppear(perform: next) },
+            main: { Color.clear }
+        )
+    }
+}
+
+/// Hauptbereich mit der einen Bezahlseite, auch für die Knöpfe des Kerns (Profil, verbrauchte Prüfungen).
+private struct MainRoot: View {
+    @Environment(CoreServices.self) private var core
+
+    var body: some View {
+        @Bindable var core = core
+        RootView().fullScreenCover(isPresented: $core.isPaywallPresented) { FullView() }
     }
 }
 
@@ -77,6 +95,13 @@ final class AppNav {
     var showKeyboard = false
     var showCheck = false
     var showLabelScan = false
+    /// Dieser Fernseher soll neu gekoppelt werden (Bereich Geräte übernimmt).
+    var repair: UUID?
+    func pairAgain(_ d: TVDevice?) {
+        guard let d else { return }
+        repair = d.id
+        tab = .devices
+    }
     /// Bezahlseite „Zapuno Voll“.
     var showFull = false
     /// Marke aus dem Typenschild-Foto: Suche startet sofort und prüft diese Marke zuerst.
