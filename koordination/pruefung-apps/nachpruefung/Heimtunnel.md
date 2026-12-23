@@ -130,3 +130,87 @@ Maße in pt bei 402 pt Bildschirmbreite, aus den Bildern abgelesen; Farben „is
 **Heimtunnel-D6: Zuhause und Tagebuch angleichen** (Heimtunnel-3, 5, 8c) Stört: 3 hat statt Titel ein graues „Meine Zuhause · 2“ und zweimal Verbinden; Uhrzeiten in Schreibmaschinenschrift mit Lücken (5) wirken fremd; Kleintext um 11–13 pt.
 - Lösung: 3: Titel „Zuhause“ 34 pt wie Tagebuch, Plus-Symbol 44 pt rechts; Zeilen mit Haus-Symbol, Knopf nur beim gewählten Ziel. 5: normale Schrift mit gleich breiten Ziffern, 15 pt; Tagesleiste 6 auf 12 pt als kleine Röhre mit runden Enden. Kleintext mindestens 13 pt.
 - Abnahme: Titel auf 3, 5 und 6 gleich groß an gleicher Stelle; keine Schreibmaschinenschrift.
+
+
+---
+# Runde 4 (23.12.)
+
+# Heimtunnel (Homevia) – Funktionsprüfung Runde 4, 23.12.
+**Urteil: nicht bestanden.** T1 bis T3 sind behoben. Aber bei WireGuard zeigt die App „Verbunden“ und Grün, auch wenn das Zuhause gar nicht antwortet (P1), und ein alter Fehler bleibt neben „geschützt“ stehen (P2). Beides ist älter als diese Runde und wurde bisher übersehen.
+
+**Stand:** fa0214784, verglichen mit 0c4f4fe79. Lauf 51300324200 (93 Tests, 0 Fehler) steht so nur in den Angaben der Erbauer; ich habe ihn **nicht selbst nachgesehen**, weder das Ergebnis noch den Stand. Geprüft an Quelltext, Tests und einer Auswahl der Fotos. Pfade ab `Apps/Heimtunnel/`.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| T1 Mitteilung trotz Ausschalten | behoben | `Sources/Dienste/TunnelController.swift:297-310`; gilt beim Laden, Schreiben und Entfernen |
+| T2 VoiceOver gegen Punkt | behoben | `Sources/Ansichten/StartAnsicht.swift:355-359,391` |
+| T3 Test zu M1 | behoben | `testAusschaltenSchreibtNullRegeln`: schreibt Zuhause A mit 0 Regeln, obwohl B gewählt ist |
+
+## Mittel
+**P1 WireGuard: „Verbunden“ und „Du bist geschützt“ ohne Antwort von zu Hause** · `Tunnel/PacketTunnelProvider.swift:38-48`, `Vendor/WireGuardKit/…/WireGuardAdapter.swift:177-202`.
+- Die Erweiterung meldet Erfolg, sobald WireGuard auf dem iPhone gestartet ist. Ob der Router geantwortet hat, prüft niemand. iOS meldet dann „verbunden“, die App zeigt grüne Röhre, laufende Dauer und „du bist geschützt“.
+- Bei ausgeschaltetem Router oder falschem Schlüssel steht das genauso da, während nichts mehr lädt. Der neue Fehlerfall („Zuhause antwortet nicht“) kann bei WireGuard so nie erscheinen.
+- Der Weg ist für Nutzer offen (`WireGuardFreigabe.sichtbar = true`). FRITZ!Box-IPSec und IKEv2 baut iOS selbst auf; dort habe ich nichts Vergleichbares gefunden.
+- Lösung: Vor `completionHandler(nil)` mit `adapter.getRuntimeConfiguration` bis zu 15 s auf `last_handshake_time_sec` größer 0 warten. Damit der Handschlag ohne Datenverkehr beginnt, `PersistentKeepalive` auf 25 setzen, wenn er fehlt. Kommt keiner: Adapter stoppen und neuen Fehler `keineAntwort` melden, den `Fehlertexte` auf `error.server.noanswer` abbildet (Fehler der Erweiterung heißen dort bisher alle „Etwas ist schiefgegangen“). Im Betrieb `reasserting = true`, wenn der letzte Handschlag älter als 180 s ist.
+- Abnahme: Regel „Handschlag da / fehlt / veraltet“ als Test; am iPhone mit ausgeschaltetem Router.
+
+**P2 Alter Fehler bleibt stehen, auch wenn der Tunnel steht** · `TunnelController.swift:318-343`, `StartAnsicht.swift:74-80,184-190`. `fehlerKey` wird nur bei einem Tipp oder beim Schreiben der Einstellungen gelöscht, nie bei „verbunden“ oder beim Netzwechsel.
+- Der Auto-Schutz scheitert einmal, iOS versucht es selbst noch einmal und verbindet: Oben „Verbunden“, darunter grün „du bist geschützt“ und rot „Dein Router antwortet nicht“.
+- Endet dieser Tunnel später von selbst, etwa im vertrauten WLAN, steht groß „Zuhause antwortet nicht“, obwohl nichts gescheitert ist. Seit dieser Runde verdrängt das auch den Namen des WLANs.
+- `testFehlerfallIstKeinStart` prüft nur Titel und Bild, nicht die rote Zeile.
+- Lösung: in `statusUebernehmen` bei `.verbunden` `fehlerKey = nil`; in `letztenFehlerHolen` nur setzen, wenn der Zustand noch `.aus` ist; bei Netzwechsel (`RootView.swift:109`) löschen, wenn kein Versuch läuft; rote Zeile nie bei `.verbunden`. · Test: Fehler, dann verbunden → kein Fehlertext; danach aus → normaler Titel.
+
+## Niedrig
+- **P3 Bearbeiten beendet die Pause (nicht neu):** Wer in der Pause das eingerichtete Zuhause ändert (auch nur den Namen), schaltet den Auto-Schutz ungefragt wieder ein (`EinrichtenAnsicht.swift:514-516`, `pausiert` fehlt). · Lösung: `pausiert: tunnel.autoPausiert` mitgeben.
+- **P4 Mitternacht (nicht neu):** Bleibt das Tagebuch über Mitternacht offen, heißt der alte Tag weiter „Heute“ (`TagebuchAnsicht.swift:98`), bis sich etwas ändert. · Lösung: auf `NSCalendarDayChanged` neu zeichnen.
+
+## Zustände durchgesehen
+- **Grün:** nur bei `.verbunden` (`StreckeAnsicht.swift:83-92`, `StartAnsicht.swift:333-343`, `ZuhauseAnsicht.swift:245-261`). Aufbau, Trennen und Fehler sind ohne Grün; mit „Nur Heimnetz“ bleibt die Prüfzeile ohne Grün. Die Röhre der Bezahlseite ist grün, heißt aber „Beispiel: Café“.
+- **Netzwechsel:** Baut iOS neu auf, zeigt die App sofort „Verbindet …“, das Grün ist weg. WLAN wird neu geprüft. Rest: P2.
+- **Pause, Ausschalten, Auto-Schutz:** Regeln gehen an das eingerichtete Zuhause; „aus“ steht nur da, wenn iOS keine Regeln mehr hat; „an“ nur bei stehendem Tunnel. Rest: P3.
+- **Schlüssel:** nur im Schlüsselbund, nur dieses Gerät (`KeychainStore.swift:13-25`); die Datei der App enthält Verweise (`HomeTunnel.swift:25-43`), das VPN-Profil ebenso.
+- **Verlorene Funktionen:** „Verbinden“ neben weiteren Zuhause fehlt absichtlich: Tippen wählt das Ziel, der große Knopf verbindet. „Zugang prüfen“ öffnet die Zugangsdaten. Alte Daten: kein Feld geändert.
+- **Gratis-Test:** gibt es nicht, Einmalkauf; keine Erinnerung nötig.
+- **Texte:** 395 Schlüssel in jeder der 8 Sprachen, kein entfernter wird noch benutzt; neue Texte mit gleichen Platzhaltern. Größte Schrift auf 10e und 10f lesbar.
+
+## Tests
+88 → 93, keiner verschwunden, keiner abgeschwächt, 5 neu. Sie prüfen echte Regeln; T1 prüft das gelöschte Ende, nicht die iOS-Mitteilung selbst. Lücke: P1 und P2.
+
+**Nur am Gerät:** P1 mit ausgeschaltetem Router, Auto-Schutz ausschalten und danach in den iOS-Einstellungen nachsehen, Mitteilung nach Ausschalten in der Pause, Wechsel WLAN zu Mobilfunk, VoiceOver.
+**Inhaber:** echte FRITZ!Box (IPSec und WireGuard), zweite VPN-App daneben, Ja zum Einreichen.
+
+
+# Heimtunnel (Homevia) – Design-Blindprüfung
+Noten: leicht/modern 8 · menschlich 8 · eigenständig 9 · Klarheit 8 · Handwerk 7
+**Muss bleiben:** der gezeichnete Tunnel vom iPhone zum Haus mit seinen vier Zuständen (offen, im Bau, heil, abgerissen: 1, 1c, 1b, 1d); ein Hauptknopf je Bildschirm; die ehrliche Zeile „Ob jemand mitliest: nicht prüfbar“ (2); Einmalkauf mit „Bleibt gratis“ daneben (7); die Vorschau der iOS-Abfrage (4e); Bildschirme ohne Kästen.
+**9 erreichbar?** Ja, mit gezielten Verbesserungen; die Grundidee Tunnel ist stark und sofort verständlich, nur Zeichnung und Text drumherum sind nicht fertig.
+## Aufgaben nach Wirkung
+**Heimtunnel-D1 – Tunnel sauber zeichnen** (1-start, 1b-verbunden, 1d-gescheitert, 7-bezahlseite, 8-start-dunkel)
+Stört: Das Haus ragt über die Tunnelöffnung (1, 1b; in 7 berührt es sie), rote und grüne Punkte liegen auf dem Rand der Öffnung (1, 7), der Tunnel steht nur etwa 8 pt vom Bildschirmrand, aller Text 20 pt; das gestrichelte Haus in 1d zerfällt in Krümel.
+Lösung: Tunnel von 20 pt bis 20 pt Rand; Öffnung 60 × 150 pt; Telefon 22 × 40 pt, Haus höchstens 34 pt breit, beide mittig, ringsum mindestens 10 pt Luft; Punkte (10 pt) starten 12 pt hinter der linken Öffnung und verschwinden 12 pt vor der rechten. Kleine Ausführung (7): Öffnung 36 × 84, Zeichen 18 pt. Haus in 1d durchgezogen in #9AA3AD statt gestrichelt.
+Abnahme: Kein Zeichen und kein Punkt berührt eine Linie; Tunnel bündig mit der Überschrift.
+
+**Heimtunnel-D2 – Markenzeichen: Zuhause geht das Licht an** (1b-verbunden, 1c, 1d, 3-zuhause, 5-tagebuch)
+Stört: Der wichtigste Moment, das Ankommen zu Hause, ist nur ein Farbwechsel auf Grün wie bei jeder VPN-App.
+Lösung: Das Haus bekommt ein Fenster. Verbunden: Fenster warmgelb #FFC93C gefüllt, geht in 0,4 s an, sobald der Tunnel das Haus erreicht. Sonst leer. Dasselbe Haus (28 pt) in 3-zuhause vor dem Ziel: Licht nur bei bestehender Verbindung. Gelb kommt sonst nirgends vor; das Wort „Verbunden“ bleibt.
+Abnahme: 1b zeigt ein leuchtendes Fenster, 1, 1c und 1d ein dunkles; 3-zuhause zeigt dasselbe Haus.
+
+**Heimtunnel-D3 – Start: einmal sagen, dann handeln** (1-start, 1c, 8, 9, 11)
+Stört: „Ungeschütztes WLAN“, „kein Kennwort“ und „1 Problem in diesem WLAN“ melden dasselbe; oben rechts steht klein „Auto-Schutz startet gleich“, unten der Knopf: Muss ich tippen oder nicht? Zwischen Text und Tunnel etwa 110 pt tote Fläche. In 1c bleibt der kaputte rote Tunnel, obwohl schon gebaut wird.
+Lösung: Unterzeile (17 pt, #5B646E): „Café Hawelka · kein Kennwort. Der Tunnel startet gleich von selbst.“; Knopf dann „Jetzt nach Hause tunneln“. Ohne Auto-Schutz endet die Unterzeile nach „kein Kennwort“. Oben rechts nur „Auto-Schutz an/aus ›“ (15 pt). Zeile „1 Problem …“ heißt „WLAN-Prüfung ›“ ohne Punkt. Tunnel 48 pt unter dem Text. In 1c der noch offene Teil gestrichelt #AEB7C0 ohne Bruchstelle.
+Abnahme: Das Problem steht genau einmal, Lücke höchstens 56 pt, in 1c kein Rot am Tunnel.
+
+**Heimtunnel-D4 – Größte Schrift: Knopf frisst den Inhalt** (10-start, 10b-pruefung, 10c-bezahlseite)
+Stört: Text wird vom schwebenden Knopf mitten durch die Buchstaben geschnitten („FRITZ!Box Wien“, „von selbst auf“); in 10b ist kein einziges Prüfergebnis sichtbar; in 10c fehlen Tunnel und Leistungen.
+Lösung: Knopftext einzeilig, höchstens 28 pt, Knopfhöhe 64 pt; darüber 24-pt-Ausblendung in der Grundfarbe. 10b: Absatz „Nächster Schritt …“ ans Ende, die vier Ergebnisse direkt unter den Titel. 10c: grauer Erklärtext ans Ende, „+ Auto-Schutz …“ direkt unter „Einmalkauf · kein Abo“.
+Abnahme: Keine halbierten Buchstaben; 10b zeigt mindestens zwei Ergebnisse, 10c mindestens zwei Leistungen.
+
+**Heimtunnel-D5 – Prüfung: Knöpfe als Knöpfe** (2-wlan-pruefung, 3-zuhause)
+Stört: „„Café Hawelka“ als vertraut merken“, „Erneut prüfen“ (2) und „Bearbeiten“ (3) sind schwarzer Text wie jede Überschrift; dass man tippen kann, sieht man nicht. „Als vertraut merken“ für ein offenes Café ist zudem der falsche Rat an prominenter Stelle.
+Lösung: 2: „Erneut prüfen“ als Zeichen ↻ (22 pt, Tippfläche 44 pt) oben rechts; „Als vertraut merken“ samt Hinweis in „So prüft Homevia“ verschieben, wenn das WLAN offen ist. 3: „Bearbeiten“ nach oben rechts neben den Zielnamen, 17 pt mit ›.
+Abnahme: Unter den vier Ergebnissen steht nur noch „So prüft Homevia ›“; kein loser Text ohne Zeichen ist tippbar.
+
+**Heimtunnel-D6 – Tagebuch: erst wovon, dann wie viel** (5-tagebuch, 8c-tagebuch-dunkel)
+Stört: „2 Std., 15 Min.“ steht ohne Bezug und reicht bis zum Textrand; die Stundenleiste wiederholt je Tag fünf Uhrzeiten; WLAN-Zeilen nennen jedes Mal „FRITZ!Box Wien“.
+Lösung: „Heute geschützt“ (17 pt, #5B646E) über die Zahl, Zahl „2:15 Std.“ 52 pt leicht; Uhrzeiten nur beim obersten Tag; zweite Zeile je Eintrag nur „Automatisch“ oder „Von Hand“, Zielname nur, wenn mehrere Ziele am Tag vorkommen.
+Abnahme: Über der Zahl steht, was sie misst; „0:00 … 24:00“ kommt einmal vor.

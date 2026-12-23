@@ -134,3 +134,82 @@ Maße in pt bei 402 pt Bildschirmbreite, aus den Bildern abgelesen; Farben „is
 **Hausrunde-D6: Kleintext und Bezahlseite** (Hausrunde-8, 9, 10) Stört: Etiketten um 10–11 pt (8); auf 10 schwebt der Nutzen als graue Punktkette, die Lupe verdeckt die Strecke; auf 9 ist der Hinweis ein grauer Block vor dem Ziel.
 - Lösung: Nichts unter 12 pt. Auf 10 drei schwarze Zeilen 16 pt: „Live-Abstand zur Bestzeit“, „Vergleich je Kilometer“, „Monats- und Jahresbilanz“; Umriss 240 pt breit, damit die Lupe innen Platz hat. Auf 9 Hinweis ohne Fläche ans Seitenende.
 - Abnahme: Lupe berührt auf 10 nur mit ihrem Zeiger die Linie; 9 beginnt mit dem Wochenziel.
+
+
+---
+# Runde 4 (23.12.)
+
+# Hausrunde (Lapio) – Funktionsprüfung Runde 4, 23.12.
+**Urteil: nicht bestanden.** H3 und H4 sind behoben, H1 und H2 nur teilweise. Eine Abkürzung kann weiter zur Bestzeit werden; der häufigste Fall (P1) ist gegenüber Runde 3 sogar neu.
+
+**Stand:** d9039f8e2, verglichen mit 05dbbe990. Lauf 51305969059 (55 Tests, 0 Fehler) steht so nur in den Angaben der Erbauer; ich habe ihn **nicht selbst nachgesehen**, weder das Ergebnis noch den Stand. Der Kern ist in dieser Runde unverändert. Geprüft an Quelltext, Tests und einer Auswahl der Fotos, Reihen von Hand gerechnet. Pfade ab `Apps/Hausrunde/Sources/`.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| H1 Umwege, Abkürzungen | teilweise | Die zwei Reihen aus Runde 3 ergeben jetzt 24:40 (`Track/RouteMath.swift:93-113`). Rest: P1, P2 |
+| H2 „Bestzeit“ aus Abkürzung | teilweise | Richtig, wenn die Länge stimmt (`Library.swift:17-22`). In der echten Reihenfolge weiter falsch: P1 |
+| H3 VoiceOver „kürzer“ | behoben | `Library.swift:39-43`, benutzt in `TodayView.swift:172`, `RoutesView.swift:96` |
+| H4 Lupe „km 5“ | behoben | `SummaryView.swift:225-240` |
+
+## Mittel
+**P1 Abkürzung beim zweiten Lauf wird Bestzeit (neu)** · `Library.swift:90-91`, `RouteMath.swift:97`. Eine Hausrunde entsteht erst beim zweiten Lauf und merkt sich **dessen** Länge als Anhaltspunkt. War dieser abgekürzt, gilt die Abkürzung als ganze Runde.
+- 5,0 km in 25:00, dann 4,5 km in 23:15: Länge 4500 m, „Bestzeit 23:15“. Das ist genau der Fall H2. Runde 3 rechnete 4750 m und zeigte richtig 25:00.
+- 5,0 / 4,8 / 5,0 km (25:00, 24:00, 24:40): Länge bleibt 4800 m, Bestzeit **24:00** statt 24:40. Runde 3 war richtig.
+- Kommt noch eine zweite Abkürzung dazu, bevor drei ganze Runden da sind, braucht es danach fünf ganze in Folge. Wer abwechselt, behält die falsche Bestzeit dauerhaft. Dasselbe passiert, wenn beim zweiten Lauf in einer Pause ein Stück Weg fehlt.
+- Die Tests übersehen es: Sie setzen als Anhaltspunkt 5000 m, obwohl der zweite Lauf die Abkürzung ist. So legt die App keine Runde an.
+
+**P2 Fünfmal gleich abgekürzt: Abkürzung wird Bestzeit** · `RouteMath.swift:106-109`. 5,0 km in 25:00 und 24:40, dann fünfmal 4,8 km in 24:00: Länge 4800 m, Bestzeit 24:00. Die Erbauer nennen das als Grenze; verlangt ist „nie“. Fünf gleiche Umwege (5,3 km) löschen umgekehrt die echte Bestzeit. Der Test prüft bei den Abkürzungen nur die Länge und zeigt die falsche Bestzeit deshalb nicht.
+
+**Lösung für P1 und P2** (von Hand an den Testreihen geprüft): 1. Anfangslänge ist die **längere** der ersten beiden Einheiten, nicht `measured`. 2. Eine andere Länge übernimmt nur, solange die bisherige auf einer einzigen Einheit steht (drei gleiche andere); ab zwei passenden nie mehr. Wer die Strecke wirklich ändert, nutzt „Hausrunde auflösen“.
+- Ergibt 25:00, 24:40, 24:40; die Reihen aus Runde 3 und M2 bleiben richtig.
+- Tests: die drei Reihen oben über den echten Weg `Library.assign` anlegen. `testUmwegeUndAbkuerzungen…` Zeilen 91–94 auf „bleibt bei 5000 m“ umstellen, Zeile 97 auf 1620.
+- Grenze: Bei nur zwei verschiedenen Läufen ist nicht zu erkennen, welcher der Umweg war; die längere Strecke gibt nie eine zu schnelle Bestzeit. Eine ganze Runde und danach drei Abkürzungen bleiben ununterscheidbar.
+
+**P3 Gratis-Test ohne jede Erinnerung** · Kern-Commit e5e4f9f78 fehlt. Er allein hilft nicht: Lapios eigene Bezahlseite plant nach dem Kauf keine Mitteilung (`PlusView.swift:197-212`), und die Kern-Funktion ist von der App aus nicht erreichbar (`Reminders.scheduleTrialReminder` ist nicht `public`). Der eigene Text `core.trial.notification` sagt in allen 8 Sprachen noch „endet morgen“. Versprochen wird auf der Bezahlseite keine Erinnerung. · Lösung: Commit übernehmen, Funktion im Kern öffentlich machen, nach `.active` mit Gratis-Tagen aufrufen, Text in 8 Sprachen wie im Kern (bald, spätestens 24 Stunden vorher kündigen, wo).
+
+## Niedrig
+- **P4 Gegenrichtung (nicht neu):** Eine Runde andersherum gilt als dieselbe (`RouteMath.swift:147-157` prüft keine Richtung). Länge und Gesamtzeit stimmen, aber die Abstände je Kilometer vergleichen verschiedene Wegstücke. · Lösung: Lage bei einem Viertel der Strecke vergleichen; bei Gegenrichtung nur den Gesamtabstand zeigen.
+- **P5 Mitternacht (nicht neu):** Bleibt „Heute“ von Sonntag auf Montag offen, steht dort weiter die alte Woche, bis man die App neu öffnet (`TodayView.swift:103-106`). · Lösung: auf `NSCalendarDayChanged` neu zeichnen.
+
+## Nachgerechnet, ohne Befund
+Halbe Runde: über 10 % kürzer, wird nicht zugeordnet. Pause: Zeit und Weg zählen nicht; fehlt mehr als 2 % Weg, heißt der Lauf „kürzer“. GPS-Streuung 1 % und 1,5 %: überschlägig 5 % und 13 % ganze Runden als „kürzer“, das passt zu den Angaben (4 %, 12 %). Rangfolge zählt Läufe, nicht Längen. Alte Daten laden: kein Feld geändert. Verwerfen fragt nach, Teilen und GPX sind erhalten, „Bewegung reduzieren“ beachtet. Texte: 243 Schlüssel in jeder der 8 Sprachen, kein entfernter wird noch benutzt.
+
+## Tests
+50 → 55, keiner verschwunden, 5 neu, echte Regeln. Zwei geändert: `testAbkuerzungHatKeinenAbstand` (wie verlangt, aber mit unechtem Anhaltspunkt, siehe P1), `testAbschnitteFuerDieFarben` (neue Strichstärken, berechtigt).
+
+**Nur am Gerät:** echte GPS-Streuung, VoiceOver, neuer Ring nach dem Speichern, Standort entzogen.
+**Inhaber:** Apple Health in TestFlight, Feldtest, Ja zum Einreichen.
+
+
+# Hausrunde (Lapio) – Design-Blindprüfung
+Noten: leicht/modern 9 · menschlich 9 · eigenständig 9 · Klarheit 8 · Handwerk 8
+
+**Muss bleiben:** die eigene Runde als Zeichnung statt Landkarte (4-heute, 6-auswertung); die Lupe „Du / Bestzeit“ mit der riesigen Sekundenzahl (5-aufzeichnen); Limettengrün #B8E600 nur für Bestzeit/schneller; die geometrische Schrift mit dünnen Zahlen; die Bezahlseite, die das Produkt selbst zeigt (10); die gestrichelte offene Runde am ersten Tag (14).
+
+**9 erreichbar?** Ja, mit gezielten Verbesserungen; die Grundidee (Runde als Zeichen, Abstand zu sich selbst) trägt und braucht keinen Ersatz.
+
+## Aufgaben nach Wirkung
+**Hausrunde-D1 – Markenzeichen: Ringe lesbar machen** (4-heute, 11-heute-dunkel, 20-heute-en)
+Stört: Um die Seerunde liegen feine Ringe und einer in Grün, nirgends steht, was sie bedeuten. Das schönste Element wirkt dadurch wie Schmuck.
+Lösung: Genau ein Ring je Lauf (höchstens 12, danach die letzten 12), ältester innen; Abstand der Ringe 4 pt, Linie 1 pt #C3CBD3, Bestzeit-Ring 2,5 pt #B8E600. Am grünen Ring außen rechts oben kurzer Strich 12 pt und „39:43“ in 15 pt halbfett #101318. Zeile unter dem Namen neu: „6 Läufe, 6 Ringe. Grün ist deine Bestzeit.“ (15 pt, #5F6873); „Bestzeit 39:43 · schon 6-mal“ entfällt. Nach „Speichern“ wächst der neue Ring in 0,8 s einmal um die Runde.
+Abnahme: Bei 6 Läufen sind 6 Ringe zählbar, der grüne trägt seine Zeit, der Satz erklärt beides.
+
+**Hausrunde-D2 – Farben der Auswertung ehrlich abstufen** (6-auswertung, 6b-alle-kilometer, 21, 24)
+Stört: Kilometer 3 (−2 s) und 4 (+2 s) sind so kräftig grün/rot wie Kilometer 6 (+24 s), +1 s dagegen ist „gleich“. Die Runde schreit rot, das Problem liegt aber nur bei Kilometer 5 und 6.
+Lösung: Bis ±3 s „gleich“ (#101318, 3 pt). Darüber Strichstärke nach Abstand: 4–9 s 4 pt, ab 10 s 7 pt. Rot #C9342B, Grün #B8E600 mit dunkler Kante wie bisher. In der Tabelle 6b dieselbe Farbe nur für Abstände ab 4 s (Rot als Schrift; Grün als 8-pt-Punkt vor der Zahl, weil grüne Schrift auf Hell nicht lesbar ist).
+Abnahme: Auf 6-auswertung sind Kilometer 5 und 6 auf den ersten Blick die dicksten roten Stücke, 3 und 4 sind schwarz.
+
+**Hausrunde-D3 – Auswertung: Satz statt Leerraum** (6-auswertung, 6c-gespeichert)
+Stört: Die Lupe wählt Kilometer 6, sagt aber nicht warum; unter „Alle Kilometer“ bleiben etwa 80 pt leer.
+Lösung: Direkt unter der Zahlenzeile ein Satz, 17 pt mittel, #101318: „Zwei Drittel davon verlierst du auf Kilometer 6.“ (nur aus Messwerten gerechnet; bei neuer Bestzeit „Am meisten gewonnen: Kilometer 2.“). Runde 8 % größer.
+Abnahme: Satz steht über der Runde und nennt denselben Kilometer wie die Lupe; Lücke über „Speichern“ höchstens 48 pt.
+
+**Hausrunde-D4 – Größte Schrift: das Zeichen nicht verlieren** (17-auswertung, 18-runden, 19-bezahlseite)
+Stört: In 17 fehlt im ersten Blick die Runde, und nichts zeigt, dass es weitergeht; in 18 brauchen Untertitel und Filter die halbe Höhe, die Zeit der ersten Runde ist angeschnitten; in 19 stößt „Vergleich“ fast an den Knopf.
+Lösung: 17: „Seerunde · Mo. 21. Dez.“ auf höchstens 28 pt begrenzen, „+36 s“ auf 40 pt, Runde (Höhe 180 pt) direkt nach „+36 s“, Rest darunter. 18: Untertitel entfällt ab dieser Größe, Filter als eine Zeile „Alle ⌄“ mit Menü. 19: unter dem rollenden Teil 24 pt Abstand und weiße 16-pt-Ausblendung vor dem Knopf.
+Abnahme: 17 zeigt die Runde ganz ohne Rollen; 18 zeigt „39:43“ ganz; 19 ohne Text näher als 16 pt am Knopf.
+
+**Hausrunde-D5 – Verlauf: Wochenbild ruhiger, Zahl mit Einheit** (8-verlauf)
+Stört: Schwarze Klötzchen sind das schwerste Element der App, rechts stehen nackte Zahlen ohne „km“.
+Lösung: Kasten (Fläche, Rand, Schatten) entfällt, Raster direkt auf Weiß; Balken 10 pt breit, alte Wochen #AEB7C0, laufende Woche #101318; „km“ als Spaltenkopf rechts (13 pt, #5F6873) auf Höhe der Wochentage.
+Abnahme: Nur KW 52 ist schwarz, über „12,4“ steht „km“, kein Kasten um das Raster.
