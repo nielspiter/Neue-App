@@ -56,19 +56,21 @@ struct FlightDetailView: View {
 
                 Text(sourceText).font(Typo.text(13)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+
+                ShareLink(item: shareText) {
+                    Text(T("detail.share")).font(Typo.text(16, .semibold)).foregroundStyle(Palette.accent)
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 8)
             }
             .padding(.horizontal, 18).padding(.bottom, 24)
         }
         .background(Palette.paper)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            // Ein gemeinsames Feld, sonst reißt iOS eine Lücke zwischen Zeichen und Wort.
             ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 12) {
-                    ShareLink(item: shareText) { Image(systemName: "square.and.arrow.up").frame(minHeight: 44) }.accessibilityLabel(T("detail.share"))
-                    Button(T("detail.edit")) { editing = true }.accessibilityIdentifier("editFlight")
-                }
-                .padding(.horizontal, 4)
+                Button(T("detail.edit")) { editing = true }.accessibilityIdentifier("editFlight")
             }
         }
         .sheet(isPresented: $editing, onDismiss: {
