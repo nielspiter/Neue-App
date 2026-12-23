@@ -88,3 +88,12 @@ danach Blindtest nach DESIGN_STANDARD §4 (Claude-Prüfer + Astra), bis 3 Runden
   Astra Prüfen und Einkauf → Übernahmen: Verzweigung der Herkunft im Einkauf, Rückfrage-Knöpfe, „Bildschirm bleibt an“.
 - Astra Runde 2 (`frage-design-rezepte-5`) und Symbol (`frage-logo-rezepte-1`): **nachholen** – OpenAI-Guthaben leer (insufficient_quota, 15.12. ca. 02:50 UTC), gemeldet.
   Bis dahin gilt Runde 2 + Übernahmen als **vorläufiger** Platz 1 (SOLL.md 23:40 Nr. 4) und wird eingebaut.
+
+## Astra Runde 5 (Blindtest §4 Runde 2, 23.12., `docs/qualitaet/gegenlesen/frage-design-rezepte-5.md` auf cznay1, ca. 0,43 $)
+- §4: **JA / MENSCHLICH / NEIN → bestanden.** Hohe Einwände: 0 → **Einigung**. Keine dritte Stilrunde.
+- Blindwahl: eingebaute Platz-1-Tafel gewinnt 7 von 8 Bildschirmen (Ø 89,8/100, Runde 1: 80,6). Abweichung nur Einkauf: kompakteres Zeilenmuster
+  der Gegenvariante (Menge+Artikel als Einheit, Herkunft „3 Zitronen: 2 Pasta, 1 Ofenfeta“ nur bei Bedarf aufklappen), Mengenlogik bleibt.
+- Mittlere Punkte für die nächste Feinrunde (kein Hindernis): Risotto-Zeichnung genauer (M1), neutrales Ersatzbild für importierte Rezepte ohne Motiv (M2),
+  Einkaufszeilen ruhiger + Beispieldaten vollständig (M3/M4), „Unbekannt – 1 Dose beibehalten“ als eigene Zeile (M5), Kontrast/Trefferflächen (M6),
+  Akzent gegen Stilregister prüfen (M7). Kleinere Texte: „Rezept speichern“ einheitlich, „3 neue Zutaten prüfen“ statt „Ansehen“, Bildstapel Backen/Weihnachtsbäckerei unterscheiden.
+- Annahme (Konto 1): Grundrichtung freigegeben; die Punkte oben werden in der Feinrunde nach der ersten Testversion umgesetzt (Prüfung nur auf dem Mac in der CI).

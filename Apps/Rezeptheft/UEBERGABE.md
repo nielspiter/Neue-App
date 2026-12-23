@@ -68,6 +68,9 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 - Astra-Aufträge `frage-design-rezepte-5` und `frage-logo-rezepte-1` stehen offen in `docs/qualitaet/gegenlesen/anfrage.txt` (cznay1)
   und laufen im nächsten Gegenlese-Lauf mit. Ergebnis gegen die eingebaute Wahl (Safranfaden, „C mit Reiter“) halten; nur bei
   klarem Befund nachbessern. Meldet OpenAI wieder `insufficient_quota`: abbrechen, nicht erneut anstoßen.
+- Erledigt 23.12.: Astra-Symbol (eigene Wahl ebenfalls „C mit Reiter“, auf Safran; eingebautes bleibt, `marke/symbol-wahl.md`) und
+  Astra-Design Runde 5 (**Einigung**, 0 hohe Einwände, 7/8 Platz 1; `entwuerfe/abstimmung.md`). Nächste Feinrunde: Einkaufszeilen kompakter
+  (Herkunft aufklappbar), neutrales Ersatzbild für Rezepte ohne Motiv, „Unbekannt“-Zeile beim Prüfen, Texte (siehe abstimmung.md).
 
 ## Stand 17.12. (Konto 1, Besitzer)
 - Design v3 „Safranfaden“ endgültig (Inhaber 17.12.: Astra-Ausfall ignorieren); Entwurfs-Ansicht `fragen/rezepte-entwuerfe-v2.json`.

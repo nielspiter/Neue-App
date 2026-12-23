@@ -3,6 +3,7 @@
 Regel (Steuerung, SOLL.md Nachtrag 14.12. 02:20/02:40 Wien): neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. Die jüngste Anweisung zum Projekt gilt.
 
+- 23.12. 16:40 Wien · Konto 1 · Astra-Prüfungen nachgeholt (Guthaben wieder da, ca. 0,73 $ für CookTab): Symbol – eingebautes bleibt; Design Runde 5 – Einigung, keine hohen Einwände, Feinpunkte für die nächste Runde notiert.
 - 23.12. 16:10 Wien · Konto 1 · Antworten des Inhabers vom 20.12. (Projektseite, weitergereicht vom Leitstand) · App-Eintrag „Später“ (Frage geschlossen, keine erneute Frage); Astra-Guthaben aufgeladen → Astra-Prüfungen Design 5 und Symbol 1 laufen im nächsten Gegenlese-Lauf mit.
 - 15.12. ca. 07:40 Wien · Konto 2 · Wecker · Prüflauf Runde 2 grün; Wochenplan nach Entwurf, lange Titel, feste Zeichnung beim Prüfen (47713d3a), Prüflauf 49478907275; Astra weiter ohne Guthaben.
 - 15.12. ca. 05:00 Wien · Konto 2 · Wecker · Name CookTab entschieden; Design v3 Runde 2 eingebaut (c3da0382), Prüflauf 49455828748; Astra-Guthaben leer → gemeldet, Astra-Schritte nachholen.
