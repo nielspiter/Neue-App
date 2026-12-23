@@ -1,5 +1,5 @@
 {
- "name": "Blutdruck-Tagebuch (Pulsbuch)",
+ "name": "Blutdruck-Tagebuch (TensiNote)",
  "kurz": "Blutdruck, Puls und Gewicht in Sekunden eintragen, Verlauf und Mittel morgens/abends, Bericht für den Arzt als PDF gratis. Misst nicht, keine Diagnose; alles bleibt auf dem iPhone.",
  "zustaendig": "Konto 1 + Konto 2",
  "leitbild": "SmartBP (DE-Abgleich „Blutdruck App“ von Folkerts)",
@@ -16,11 +16,11 @@
  },
  "ampel": "gruen",
  "fortschritt": 76,
- "stand": "Design nach neuem Standard gebaut (Himbeere), Prüfläufe grün, Bildschirmfotos aus der echten App liegen vor. Name und Symbol warten auf Astra (Guthaben leer); TestFlight wartet auf den App-Eintrag in App Store Connect.",
- "stand_datum": "2026-12-16",
+ "stand": "Name TensiNote und neues Symbol abgestimmt (Claude + Astra) und eingebaut; Design (Himbeere) gebaut, Bildschirmfotos aus der App liegen vor. TestFlight wartet auf den App-Eintrag (Inhaber: später).",
+ "stand_datum": "2026-12-23",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
- "naechstes": "Kleine Korrekturen aus den Bildschirmfotos, dann TestFlight sobald der App-Eintrag besteht; Name/Symbol mit Astra, sobald wieder Guthaben da ist.",
- "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, Anleitung im Fragendurchgang).",
+ "naechstes": "Prüflauf mit neuem Namen, neue Bildschirmfotos; Markenprüfung TensiNote vor Veröffentlichung.",
+ "niels_muss": "Nichts. App-Eintrag in App Store Connect, wenn es Ihnen passt (Sie hatten „Später“ gewählt).",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
