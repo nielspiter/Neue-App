@@ -2,6 +2,7 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-20 (Niels, Projektseite; weitergegeben vom Leitstand 23.12.) · Frage einrichten-bildki: „Ja, mit Bild ab der zweiten Fassung (höchstens 3 Gratis-Bilder, danach nur mit Abo)“. Erste Testversion bleibt ohne Bild (so gebaut). Umsetzung der zweiten Fassung durch den heutigen Besitzer (Zugang 2, Auftrag 20.12.) · alte Annahme „Fassung 1 ohne Bild“ bleibt gültig für Fassung 1
 - 2026-12-18 11:10 Wien · Frage „App-Eintrag bei Apple“ nicht mehr an Niels (Regel 17), sondern Zeile in FUER_NIELS_AM_ENDE.md; Abos als Annahme 29,99 €/Jahr, 5,99 €/Monat · Annahme ja · cznay1
 - 2026-12-18 09:15 Wien · Blindtest 5: Farbcodes aus der Farbkarte (nur noch beim Teilen), Gratis-Kästchen gefüllt = übrig, Abhaken als Zeile statt Knopf, „Werkzeuge“ statt „Verzeichnis“ · Alternativen: bisherige Fassung (Bilder docs/screenshots vom 17.12.) · Annahme ja · claude/einrichten-leitbild de17b845a
 - 2026-12-14 15:30 Wien · Leitbild ist Home AI (HUBX, US 4,5 bei ca. 160.550 Bewertungen) statt AI Decor (junge App, Bewertungszahl unbelegt); Abgleich AI Decor, DecAI. Eigene Entscheidung des Chats nach Leitbild-Verfahren Schritt 1 (meiste Bewertungen) · Apps/Wohnidee/LEITBILD.md
