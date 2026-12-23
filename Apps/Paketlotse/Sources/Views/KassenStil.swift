@@ -22,27 +22,39 @@ struct KassenStil {
 struct WillkommensBild: View {
     var body: some View {
         PickupSlip(place: "Packstation 127", code: "482 913", title: T("demo.jacket"),
-                   stub: T("slip.days", 6), codeSize: 64, height: UIScreen.main.bounds.height * 0.46)
+                   stub: T("slip.days", 6), codeSize: 64, height: UIScreen.main.bounds.height * 0.46, holes: DayHoles(total: 7, left: 6))
             .accessibilityHidden(true)
     }
 }
 
-/// Bezahlseite: der Abholschein klein und quer.
+/// Bezahlseite: der Abholschein klein und quer, Kerben oben und unten, ein Loch je Tag.
 struct KassenBild: View {
+    private static let stub: CGFloat = 140
+
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 0) {
             Text(verbatim: "482 913").font(.system(size: 28, weight: .bold, design: .rounded)).monospacedDigit()
                 .foregroundStyle(Palette.ink).frame(maxWidth: .infinity)
-            Path { p in
-                p.move(to: CGPoint(x: 0, y: 4))
-                p.addLine(to: CGPoint(x: 0, y: 72))
-            }
-            .stroke(Palette.slipEdge, style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [0.01, 8]))
-            .frame(width: 1, height: 72)
             Text(T("slip.days", 6)).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.accent)
-                .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center).frame(width: 110)
+                .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                .padding(.horizontal, 16).frame(width: Self.stub)
         }
-        .frame(height: 72)
+        .frame(height: 84)
         .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.slipEdge, lineWidth: 1))
+        .overlay {
+            GeometryReader { geo in
+                let x = geo.size.width - Self.stub
+                ForEach(0..<6, id: \.self) { i in
+                    Circle().fill(Palette.accent).frame(width: 5, height: 5).position(x: x, y: 19 + CGFloat(i) * (geo.size.height - 38) / 5)
+                }
+                notch(top: true).position(x: x, y: 0)
+                notch(top: false).position(x: x, y: geo.size.height)
+            }
+        }
+    }
+
+    private func notch(top: Bool) -> some View {
+        Circle().fill(Palette.paper).frame(width: 18, height: 18)
+            .overlay(Circle().trim(from: top ? 0 : 0.5, to: top ? 0.5 : 1).stroke(Palette.slipEdge, lineWidth: 1))
     }
 }

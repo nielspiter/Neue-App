@@ -49,7 +49,7 @@
 "add.name.placeholder" = "z. B. Laufschuhe";
 
 "detail.open" = "Bei %@ ansehen";
-"detail.open.footer" = "Öffnet die Seite des Paketdienstes; dabei geht nur die Sendungsnummer an den Dienst. Sie liegt auch in der Zwischenablage, falls du sie dort einfügen musst.";
+"detail.open.footer" = "Es geht nur die Sendungsnummer an den Dienst.";
 "detail.copied" = "Nummer kopiert";
 "detail.setStatus" = "Stand eintragen";
 "detail.expected" = "Erwartet am";
@@ -144,7 +144,7 @@
 "route.added" = "Eingetragen";
 "route.transit" = "Unterwegs";
 "route.depot" = "Zustellbasis";
-"route.out" = "Im Wagen";
+"route.out" = "In Zustellung";
 "route.done" = "Da";
 "ticket.until" = "bis %@";
 "returns.next.send" = "Bis %@ abschicken";
@@ -160,10 +160,6 @@
 "status.attempted" = "Zustellversuch";
 "status.delayed" = "Verzögert";
 "detail.markReceived" = "Als erhalten markieren";
-"detail.expected.today" = "Heute";
-"detail.expected.unknown" = "Termin unbekannt";
-"detail.source.carrier" = "Laut %@ · abgerufen %@";
-"detail.source.user" = "Von dir eingetragen · %@";
 "me.plan.count" = "%d von %d aktiven Sendungen (gratis)";
 "me.plan.free" = "Ein Platz wird frei, sobald eine Sendung zugestellt oder gelöscht ist.";
 "me.plan.full" = "Alle Plätze belegt. Ein Platz wird frei, sobald eine Sendung zugestellt ist – oder mit Plus unbegrenzt.";
@@ -182,7 +178,6 @@
 "pay.year" = "Jährlich";
 "pay.month" = "Monatlich";
 "pay.per" = "pro %@";
-"pay.cheaper" = "Günstiger pro Monat";
 "pay.trial.note" = "%d Tage gratis testen";
 "pay.period.year" = "Jahr";
 "pay.period.month" = "Monat";
@@ -242,7 +237,7 @@
 "pickup.count.one" = "1 Sendung wartet auf dich";
 "slip.days" = "Noch %d Tage";
 "slip.day" = "Noch 1 Tag";
-"slip.today" = "Nur noch heute";
+"slip.today" = "Heute letzter Tag";
 "slip.noDeadline" = "Keine Frist eingetragen";
 "returns.sum.pending" = "%@ kommen noch";
 "returns.sum.send" = "%@ noch zurückschicken";
@@ -253,4 +248,7 @@
 "me.count.shipments" = "Offene Sendungen";
 "me.count.returns" = "Offene Rücksendungen";
 "q.welcome.line" = "Dazu alle Pakete und Retouren in einer Liste. Bis zu 5 offene Sendungen gratis, ohne Konto.";
-"detail.number.short" = "Nummer";
+"detail.againToday" = "Heute wieder in Zustellung";
+"returns.new" = "Neue Retoure";
+"add.scanShort" = "Scannen";
+"pay.perMonthValue" = "entspricht %@ im Monat";

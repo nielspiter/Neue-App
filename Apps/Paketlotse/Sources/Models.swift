@@ -128,6 +128,17 @@ final class Shipment {
         if status == .delivered { archived = true }
     }
 
+    /// Gestern (oder früher) im Wagen gewesen und nicht angekommen: Der Stand lässt sich für heute erneut eintragen.
+    func canRepeatDelivery(now: Date = .now) -> Bool {
+        guard isOpen, status == .outForDelivery, let last = events.last(where: { $0.status == .outForDelivery }) else { return false }
+        return Ledger.daysUntil(last.date, from: now) < 0
+    }
+
+    /// Lagerfrist als Löcher: ab dem Tag, an dem die Sendung zur Abholung lag.
+    func pickupHoles(now: Date = .now) -> DayHoles? {
+        DayHoles.make(start: events.last { $0.status == .pickupReady }?.date, deadline: pickupDeadline, now: now)
+    }
+
     var isOpen: Bool { !archived && status != .delivered }
     var needsPickup: Bool { isOpen && (status == .pickupReady || !pickupCode.isEmpty) }
 
@@ -216,9 +227,29 @@ enum MoneyInput {
         return v
     }
 
+    /// Platzhalter „0,00“ in der Schreibweise der Sprache.
+    static var zero: String { 0.0.formatted(.number.precision(.fractionLength(2)).locale(AppLang.locale)) }
+
     /// Betrag zum Bearbeiten, leer bei null.
     static func text(_ value: Double) -> String {
         value > 0 ? value.formatted(.number.precision(.fractionLength(2)).grouping(.never).locale(AppLang.locale)) : ""
+    }
+}
+
+/// „Die Lochlinie zählt“: ein Loch je Tag einer Frist, gefüllt sind die Tage, die noch bleiben.
+struct DayHoles: Equatable {
+    let total: Int
+    let left: Int
+    /// Mehr Löcher sind nicht mehr zu zählen, dann bleibt die Lochlinie neutral.
+    static let most = 14
+
+    /// `nil`, wenn Anfang oder Ende unbekannt, die Frist vorbei oder zu lang zum Zählen ist. Am letzten Tag bleibt ein Loch.
+    static func make(start: Date?, deadline: Date?, now: Date = .now) -> DayHoles? {
+        guard let start, let deadline else { return nil }
+        let left = Ledger.daysUntil(deadline, from: now)
+        guard left >= 0 else { return nil }
+        let total = max(1, left, Ledger.daysUntil(deadline, from: start))
+        return total <= most ? DayHoles(total: total, left: max(1, left)) : nil
     }
 }
 

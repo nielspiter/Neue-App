@@ -17,6 +17,11 @@ struct AddShipmentView: View {
     @State private var camera = CameraAccess.unknown
     @Environment(\.openURL) private var openURL
     @FocusState private var numberFocused: Bool
+    @Environment(\.scenePhase) private var phase
+    /// Liegt Text in der Zwischenablage? Nur nachsehen, nicht lesen (keine Rückfrage von iOS).
+    @State private var canPaste = UIPasteboard.general.hasStrings
+    /// Nur für Bildschirmfotos (`-shotScan YES`): Der Simulator hat keine Kamera.
+    private var showsScanForShot: Bool { !scanning && UserDefaults.standard.bool(forKey: "shotScan") }
 
     private var scannerAvailable: Bool {
         camera == .allowed && DataScannerViewController.isSupported && DataScannerViewController.isAvailable
@@ -47,12 +52,12 @@ struct AddShipmentView: View {
                     numberField
                     if Carriers.normalize(number).isEmpty {
                         // Genau ein farbiger Knopf: erst Einfügen, mit einer Nummer im Feld dann Speichern.
-                        PasteBar(onText: take).frame(height: 56).accessibilityIdentifier("pasteButton")
-                        if scannerAvailable, !scanning {
-                            Button(T("add.scan")) { scanning = true }
-                                .font(Typo.text(17, .semibold)).foregroundStyle(Palette.accent)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                        } else if camera == .denied && DataScannerViewController.isSupported {
+                        // Ist nichts kopiert, gäbe es nichts einzusetzen: Dann ist Scannen der eine farbige Knopf.
+                        FlexRow(spacing: 10) {
+                            if canPaste { PasteBar(onText: take).frame(height: 56).accessibilityIdentifier("pasteButton") }
+                            if (scannerAvailable && !scanning) || showsScanForShot { scanButton }
+                        }
+                        if camera == .denied && DataScannerViewController.isSupported {
                             // Kamera vorhanden, aber nicht erlaubt. Ohne Kamera steht hier nichts.
                             Text(T("add.scan.denied")).font(Typo.text(15)).foregroundStyle(Palette.muted)
                             Button(T("add.scan.settings")) {
@@ -86,10 +91,30 @@ struct AddShipmentView: View {
                 // Ohne Scanner gleich tippen lassen, sonst bliebe die halbe Seite leer.
                 if !scannerAvailable, number.isEmpty { numberFocused = true }
             }
+            .onChange(of: phase) { _, now in if now == .active { canPaste = UIPasteboard.general.hasStrings } }
+            .onReceive(NotificationCenter.default.publisher(for: UIPasteboard.changedNotification)) { _ in canPaste = UIPasteboard.general.hasStrings }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }
             }
         }
+    }
+
+    @ViewBuilder private var scanButton: some View {
+        Group {
+            if canPaste {
+                Button { scanning = scannerAvailable } label: {
+                    Text(T("add.scanShort")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .overlay(Capsule().strokeBorder(Palette.hole, lineWidth: 1))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            } else {
+                Button(T("add.scanShort")) { scanning = scannerAvailable }.buttonStyle(PinkButtonStyle())
+            }
+        }
+        .accessibilityLabel(T("add.scan"))
+        .accessibilityIdentifier("scanButton")
     }
 
     private var numberField: some View {

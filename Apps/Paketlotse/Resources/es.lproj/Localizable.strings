@@ -49,7 +49,7 @@
 "add.name.placeholder" = "p. ej. zapatillas de running";
 
 "detail.open" = "Ver en %@";
-"detail.open.footer" = "Abre la página de la empresa; solo se le envía el número de seguimiento. También queda copiado por si tienes que pegarlo allí.";
+"detail.open.footer" = "Solo se envía el número de seguimiento al transportista.";
 "detail.copied" = "Número copiado";
 "detail.setStatus" = "Indicar estado";
 "detail.expected" = "Previsto el";
@@ -160,10 +160,6 @@
 "status.attempted" = "Intento de entrega";
 "status.delayed" = "Retrasado";
 "detail.markReceived" = "Marcar como recibido";
-"detail.expected.today" = "Hoy";
-"detail.expected.unknown" = "Fecha desconocida";
-"detail.source.carrier" = "Según %@ · consultado %@";
-"detail.source.user" = "Introducido por ti · %@";
 "me.plan.count" = "%d de %d envíos activos (gratis)";
 "me.plan.free" = "Se libera un hueco en cuanto un envío se entrega o se borra.";
 "me.plan.full" = "Todos los huecos ocupados. Uno se libera al entregarse un envío, o ilimitado con Plus.";
@@ -182,7 +178,6 @@
 "pay.year" = "Anual";
 "pay.month" = "Mensual";
 "pay.per" = "por %@";
-"pay.cheaper" = "Más barato al mes";
 "pay.trial.note" = "Prueba gratuita de %d días";
 "pay.period.year" = "año";
 "pay.period.month" = "mes";
@@ -242,7 +237,7 @@
 "pickup.count.one" = "1 paquete te espera";
 "slip.days" = "Quedan %d días";
 "slip.day" = "Queda 1 día";
-"slip.today" = "Último día";
+"slip.today" = "Hoy es el último día";
 "slip.noDeadline" = "Sin plazo indicado";
 "returns.sum.pending" = "%@ por recibir";
 "returns.sum.send" = "%@ por devolver";
@@ -253,4 +248,7 @@
 "me.count.shipments" = "Paquetes pendientes";
 "me.count.returns" = "Devoluciones pendientes";
 "q.welcome.line" = "Y todos tus paquetes y devoluciones en una lista. Hasta 5 paquetes pendientes gratis, sin cuenta.";
-"detail.number.short" = "Número";
+"detail.againToday" = "Hoy de nuevo en reparto";
+"returns.new" = "Nueva devolución";
+"add.scanShort" = "Escanear";
+"pay.perMonthValue" = "equivale a %@ al mes";

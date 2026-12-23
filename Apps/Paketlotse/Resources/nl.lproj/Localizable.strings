@@ -49,7 +49,7 @@
 "add.name.placeholder" = "bijv. hardloopschoenen";
 
 "detail.open" = "Bekijk bij %@";
-"detail.open.footer" = "Opent de pagina van de vervoerder; alleen het trackingnummer gaat daarheen. Het is ook gekopieerd, mocht je het moeten plakken.";
+"detail.open.footer" = "Alleen het zendingsnummer gaat naar de bezorger.";
 "detail.copied" = "Nummer gekopieerd";
 "detail.setStatus" = "Status invullen";
 "detail.expected" = "Verwacht op";
@@ -144,7 +144,7 @@
 "route.added" = "Toegevoegd";
 "route.transit" = "Onderweg";
 "route.depot" = "Depot";
-"route.out" = "In de bus";
+"route.out" = "In bezorging";
 "route.done" = "Binnen";
 "ticket.until" = "tot %@";
 "returns.next.send" = "Terugsturen vóór %@";
@@ -160,10 +160,6 @@
 "status.attempted" = "Bezorgpoging";
 "status.delayed" = "Vertraagd";
 "detail.markReceived" = "Markeren als ontvangen";
-"detail.expected.today" = "Vandaag";
-"detail.expected.unknown" = "Datum onbekend";
-"detail.source.carrier" = "Volgens %@ · opgevraagd %@";
-"detail.source.user" = "Door jou ingevoerd · %@";
 "me.plan.count" = "%d van %d actieve zendingen (gratis)";
 "me.plan.free" = "Er komt een plek vrij zodra een zending is bezorgd of verwijderd.";
 "me.plan.full" = "Alle plekken bezet. Er komt er een vrij als een zending is bezorgd – of onbeperkt met Plus.";
@@ -182,7 +178,6 @@
 "pay.year" = "Jaarlijks";
 "pay.month" = "Maandelijks";
 "pay.per" = "per %@";
-"pay.cheaper" = "Goedkoper per maand";
 "pay.trial.note" = "%d dagen gratis proberen";
 "pay.period.year" = "jaar";
 "pay.period.month" = "maand";
@@ -242,7 +237,7 @@
 "pickup.count.one" = "1 pakket wacht op je";
 "slip.days" = "Nog %d dagen";
 "slip.day" = "Nog 1 dag";
-"slip.today" = "Alleen vandaag nog";
+"slip.today" = "Vandaag laatste dag";
 "slip.noDeadline" = "Geen termijn ingevuld";
 "returns.sum.pending" = "%@ komt nog";
 "returns.sum.send" = "%@ nog terugsturen";
@@ -253,4 +248,7 @@
 "me.count.shipments" = "Open pakketten";
 "me.count.returns" = "Open retouren";
 "q.welcome.line" = "En al je pakketten en retouren in één lijst. Tot 5 open pakketten gratis, zonder account.";
-"detail.number.short" = "Nummer";
+"detail.againToday" = "Vandaag opnieuw in bezorging";
+"returns.new" = "Nieuwe retour";
+"add.scanShort" = "Scannen";
+"pay.perMonthValue" = "komt neer op %@ per maand";

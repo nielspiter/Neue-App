@@ -161,46 +161,123 @@ struct ReturnEditor: View {
     @State private var number = ""
     @State private var loaded = false
 
+    private var ready: Bool { !title.trimmingCharacters(in: .whitespaces).isEmpty }
+    /// Rücksendefrist als Löcher, solange noch nichts abgeschickt ist.
+    private var holes: DayHoles? {
+        hasReturnBy && !sent ? DayHoles.make(start: existing?.createdAt ?? .now, deadline: returnBy) : nil
+    }
+
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    ClearField(T("returns.field.title"), text: $title)
-                    ClearField(T("returns.field.shop"), text: $shop)
-                    ClearField(T("returns.field.amount"), text: $amount)
-                        .keyboardType(.decimalPad)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T(existing == nil ? "returns.new" : "returns.edit")).font(Typo.head(34)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        .accessibilityAddTraits(.isHeader)
+                    SlipFrame(holes: holes) { goods } stub: { deadline }.padding(.top, 18)
+                    if hasReturnBy, !sent, ReminderPlanner.returnDate(returnBy) == nil { note(T("remind.tooLate")).padding(.top, 10) }
+                    sentPart.padding(.top, 16)
                 }
-                Section {
-                    Toggle(T("returns.field.hasBy"), isOn: $hasReturnBy)
-                    if hasReturnBy { DatePicker(T("returns.step.by"), selection: $returnBy, displayedComponents: .date) }
-                } footer: {
-                    if hasReturnBy, !sent, ReminderPlanner.returnDate(returnBy) == nil { Text(T("remind.tooLate")) }
-                }
-                Section {
-                    Toggle(T("returns.field.sent"), isOn: $sent.animation())
-                    if sent {
-                        DatePicker(T("returns.step.sent"), selection: $sentAt, displayedComponents: .date)
-                            .onChange(of: sentAt) { _, new in refundBy = Ledger.defaultRefundBy(sentAt: new) }
-                        ClearField(T("returns.field.number"), text: $number)
-                            .font(.body.monospaced()).textInputAutocapitalization(.characters)
-                        DatePicker(T("returns.field.refundBy"), selection: $refundBy, displayedComponents: .date)
-                        Toggle(T("returns.field.refunded"), isOn: $refunded)
-                    }
-                } footer: {
-                    Text(T("returns.footer"))
-                }
+                .padding(.horizontal, 20).padding(.bottom, 24)
             }
-            .navigationTitle(existing == nil ? T("returns.add") : T("returns.edit"))
+            .scrollDismissesKeyboard(.interactively)
+            .background(Palette.paper)
+            .tint(Palette.accent)
+            .safeAreaInset(edge: .bottom) {
+                Button(T("action.save"), action: save)
+                    .buttonStyle(PinkButtonStyle())
+                    .disabled(!ready)
+                    .accessibilityIdentifier("saveReturn")
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    .padding(.horizontal, 20).padding(.vertical, 10)
+                    .background(Palette.paper)
+            }
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("action.save"), action: save).bold()
-                        .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } } }
             .onAppear(perform: load)
         }
+    }
+
+    /// Oben auf dem Schein: was, wo und wie viel.
+    private var goods: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ClearField(T("returns.field.title"), text: $title).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                .frame(minHeight: 56).accessibilityIdentifier("returnTitle")
+            Rectangle().fill(Palette.line).frame(height: 1)
+            ClearField(T("returns.field.shop"), text: $shop).font(Typo.text(17)).foregroundStyle(Palette.ink).frame(minHeight: 56)
+            Rectangle().fill(Palette.line).frame(height: 1)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                TextField(T("returns.field.amount"), text: $amount, prompt: Text(MoneyInput.zero).foregroundStyle(Palette.muted))
+                    .keyboardType(.decimalPad)
+                    .accessibilityIdentifier("returnAmount")
+                Text(verbatim: "€").foregroundStyle(Palette.muted).accessibilityHidden(true)
+            }
+            .font(Typo.value(34)).foregroundStyle(Palette.ink)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .frame(minHeight: 76)
+        }
+        .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 8)
+    }
+
+    /// Unter der Lochlinie: bis wann es zurück muss.
+    private var deadline: some View {
+        FlexRow(spacing: 8) {
+            if hasReturnBy {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("returns.step.by")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                    if !sent, let line = Self.daysText(returnBy) { Text(line).font(Typo.text(13)).foregroundStyle(Palette.muted) }
+                }
+                FlexGap()
+                HStack(spacing: 0) {
+                    DatePicker(T("returns.step.by"), selection: $returnBy, displayedComponents: .date).labelsHidden()
+                    Button { hasReturnBy = false } label: {
+                        Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.muted)
+                            .frame(width: 40, height: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain).accessibilityLabel(T("action.remove"))
+                    .padding(.trailing, -12)
+                }
+            } else {
+                Button { hasReturnBy = true } label: {
+                    Text(T("returns.next.setDeadline")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.accent)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 12)
+    }
+
+    static func daysText(_ date: Date, now: Date = .now) -> String? {
+        let days = Ledger.daysUntil(date, from: now)
+        return days < 0 ? nil : days == 0 ? T("slip.today") : days == 1 ? T("slip.day") : T("slip.days", days)
+    }
+
+    @ViewBuilder private var sentPart: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            LineRow { Toggle(T("returns.field.sent"), isOn: $sent.animation()).foregroundStyle(Palette.ink) }
+            if sent {
+                dateRow(T("returns.step.sent"), $sentAt)
+                    .onChange(of: sentAt) { _, new in refundBy = Ledger.defaultRefundBy(sentAt: new) }
+                LineRow { ClearField(T("returns.field.number"), text: $number).textInputAutocapitalization(.characters).foregroundStyle(Palette.ink) }
+                dateRow(T("returns.field.refundBy"), $refundBy)
+                LineRow { Toggle(T("returns.field.refunded"), isOn: $refunded).foregroundStyle(Palette.ink) }
+                note(T("returns.footer")).padding(.top, 8)
+            }
+        }
+    }
+
+    private func dateRow(_ label: String, _ date: Binding<Date>) -> some View {
+        LineRow {
+            Text(label).foregroundStyle(Palette.ink)
+            FlexGap()
+            DatePicker(label, selection: date, displayedComponents: .date).labelsHidden()
+        }
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(Typo.text(13)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
 
     private func load() {

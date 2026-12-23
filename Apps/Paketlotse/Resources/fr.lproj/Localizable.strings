@@ -49,7 +49,7 @@
 "add.name.placeholder" = "p. ex. chaussures de course";
 
 "detail.open" = "Voir chez %@";
-"detail.open.footer" = "Ouvre la page du transporteur ; seul le numéro de suivi lui est transmis. Il est aussi copié, au cas où tu devrais le coller.";
+"detail.open.footer" = "Seul le numéro de suivi est transmis au transporteur.";
 "detail.copied" = "Numéro copié";
 "detail.setStatus" = "Indiquer l’état";
 "detail.expected" = "Attendu le";
@@ -144,7 +144,7 @@
 "route.added" = "Ajouté";
 "route.transit" = "En route";
 "route.depot" = "Dépôt local";
-"route.out" = "En livraison";
+"route.out" = "En cours de livraison";
 "route.done" = "Arrivé";
 "ticket.until" = "jusqu’au %@";
 "returns.next.send" = "À renvoyer avant le %@";
@@ -160,10 +160,6 @@
 "status.attempted" = "Tentative de livraison";
 "status.delayed" = "Retardé";
 "detail.markReceived" = "Marquer comme reçu";
-"detail.expected.today" = "Aujourd’hui";
-"detail.expected.unknown" = "Date inconnue";
-"detail.source.carrier" = "Selon %@ · consulté %@";
-"detail.source.user" = "Saisi par toi · %@";
 "me.plan.count" = "%d envois actifs sur %d (gratuit)";
 "me.plan.free" = "Une place se libère dès qu’un envoi est livré ou supprimé.";
 "me.plan.full" = "Toutes les places sont prises. Une place se libère à la livraison d’un envoi – ou illimité avec Plus.";
@@ -182,7 +178,6 @@
 "pay.year" = "Annuel";
 "pay.month" = "Mensuel";
 "pay.per" = "par %@";
-"pay.cheaper" = "Moins cher par mois";
 "pay.trial.note" = "Essai gratuit de %d jours";
 "pay.period.year" = "an";
 "pay.period.month" = "mois";
@@ -242,7 +237,7 @@
 "pickup.count.one" = "1 colis t’attend";
 "slip.days" = "Encore %d jours";
 "slip.day" = "Encore 1 jour";
-"slip.today" = "Dernier jour";
+"slip.today" = "Dernier jour aujourd’hui";
 "slip.noDeadline" = "Aucun délai indiqué";
 "returns.sum.pending" = "%@ à recevoir";
 "returns.sum.send" = "%@ à renvoyer";
@@ -253,4 +248,7 @@
 "me.count.shipments" = "Colis en cours";
 "me.count.returns" = "Retours en cours";
 "q.welcome.line" = "Et tous tes colis et retours dans une liste. Jusqu’à 5 colis en cours gratuits, sans compte.";
-"detail.number.short" = "Numéro";
+"detail.againToday" = "De nouveau en livraison aujourd’hui";
+"returns.new" = "Nouveau retour";
+"add.scanShort" = "Scanner";
+"pay.perMonthValue" = "soit %@ par mois";

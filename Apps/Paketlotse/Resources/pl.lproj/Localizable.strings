@@ -49,7 +49,7 @@
 "add.name.placeholder" = "np. buty do biegania";
 
 "detail.open" = "Zobacz w %@";
-"detail.open.footer" = "Otwiera stronę przewoźnika; trafia do niego tylko numer przesyłki. Jest też skopiowany, gdyby trzeba było go wkleić.";
+"detail.open.footer" = "Do przewoźnika trafia tylko numer przesyłki.";
 "detail.copied" = "Skopiowano numer";
 "detail.setStatus" = "Ustaw status";
 "detail.expected" = "Oczekiwana dnia";
@@ -160,10 +160,6 @@
 "status.attempted" = "Próba doręczenia";
 "status.delayed" = "Opóźniona";
 "detail.markReceived" = "Oznacz jako odebraną";
-"detail.expected.today" = "Dziś";
-"detail.expected.unknown" = "Termin nieznany";
-"detail.source.carrier" = "Według %@ · sprawdzono %@";
-"detail.source.user" = "Wpisane przez ciebie · %@";
 "me.plan.count" = "Aktywne przesyłki: %d z %d (za darmo)";
 "me.plan.free" = "Miejsce zwolni się, gdy przesyłka zostanie doręczona lub usunięta.";
 "me.plan.full" = "Wszystkie miejsca zajęte. Jedno zwolni się po doręczeniu przesyłki – albo bez limitu z Plus.";
@@ -182,7 +178,6 @@
 "pay.year" = "Rocznie";
 "pay.month" = "Miesięcznie";
 "pay.per" = "za %@";
-"pay.cheaper" = "Taniej w przeliczeniu na miesiąc";
 "pay.trial.note" = "Bezpłatny okres próbny: %d dni";
 "pay.period.year" = "rok";
 "pay.period.month" = "miesiąc";
@@ -242,7 +237,7 @@
 "pickup.count.one" = "1 przesyłka czeka na ciebie";
 "slip.days" = "Pozostałe dni: %d";
 "slip.day" = "Został 1 dzień";
-"slip.today" = "Ostatni dzień";
+"slip.today" = "Dziś ostatni dzień";
 "slip.noDeadline" = "Nie podano terminu";
 "returns.sum.pending" = "%@ do odzyskania";
 "returns.sum.send" = "%@ do odesłania";
@@ -253,4 +248,7 @@
 "me.count.shipments" = "Otwarte przesyłki";
 "me.count.returns" = "Otwarte zwroty";
 "q.welcome.line" = "A do tego wszystkie paczki i zwroty na jednej liście. Do 5 otwartych przesyłek za darmo, bez konta.";
-"detail.number.short" = "Numer";
+"detail.againToday" = "Dziś ponownie w doręczeniu";
+"returns.new" = "Nowy zwrot";
+"add.scanShort" = "Skanuj";
+"pay.perMonthValue" = "czyli %@ miesięcznie";

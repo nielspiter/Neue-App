@@ -359,6 +359,57 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(HeadlineText.make(open: []).title, T("head.none"))
     }
 
+    /// O1: Gestern im Wagen, nicht gekommen, heute wieder unterwegs: ein Tipp schreibt einen zweiten Eintrag für heute.
+    func testOutForDeliveryCanBeRecordedAgainToday() {
+        let s = Shipment(number: "00340434161234567890", carrierID: "dhl", createdAt: day(-3))
+        s.expectedDate = day(-1)
+        s.record(.outForDelivery, at: day(-1))
+        XCTAssertEqual(Ledger.group(of: s), .overdue)
+        XCTAssertTrue(s.canRepeatDelivery())
+        // Genau das tut die Taste „Heute wieder in Zustellung“.
+        s.record(.outForDelivery)
+        XCTAssertEqual(Ledger.group(of: s), .today)
+        XCTAssertEqual(s.events.filter { $0.status == .outForDelivery }.count, 2)
+        XCTAssertFalse(s.canRepeatDelivery(), "heute schon eingetragen")
+        s.record(.delivered)
+        XCTAssertFalse(s.canRepeatDelivery())
+    }
+
+    func testRepeatIsOnlyOfferedForDelivery() {
+        let s = Shipment(number: "00340434161234567890", carrierID: "dhl", createdAt: day(-3))
+        s.record(.inTransit, at: day(-1))
+        XCTAssertFalse(s.canRepeatDelivery())
+        s.record(.pickupReady, at: day(-1))
+        XCTAssertFalse(s.canRepeatDelivery())
+    }
+
+    /// D2: Bei „Noch 6 Tage“ sind genau sechs Löcher gefüllt.
+    func testHolesCountTheDays() {
+        XCTAssertEqual(DayHoles.make(start: day(-1), deadline: day(6)), DayHoles(total: 7, left: 6))
+        XCTAssertEqual(DayHoles.make(start: day(-7), deadline: day(0)), DayHoles(total: 7, left: 1))
+        XCTAssertEqual(DayHoles.make(start: day(0), deadline: day(14)), DayHoles(total: 14, left: 14))
+        XCTAssertNil(DayHoles.make(start: nil, deadline: day(6)))
+        XCTAssertNil(DayHoles.make(start: day(-3), deadline: nil))
+        XCTAssertNil(DayHoles.make(start: day(-8), deadline: day(-1)), "Frist vorbei")
+        XCTAssertNil(DayHoles.make(start: day(0), deadline: day(30)), "zu viele zum Zählen")
+        // Mit den Werten, die die App selbst setzt.
+        let s = Shipment(number: "01234567890123", carrierID: "dpd", createdAt: day(-4))
+        s.record(.pickupReady, at: day(-1))
+        s.pickupDeadline = day(6)
+        XCTAssertEqual(s.pickupHoles(), DayHoles(total: 7, left: 6))
+        XCTAssertTrue(s.deadlineLine().contains(T("slip.days", 6)))
+    }
+
+    /// D5: Die Hausnummer steht nie allein in einer Zeile.
+    func testHouseNumberStaysWithTheStreet() {
+        let s = Shipment(number: "01234567890123", carrierID: "dpd")
+        s.pickupAddress = "Packstation 127, Lindenstraße 4"
+        XCTAssertEqual(s.placeText, "Packstation\u{00A0}127, Lindenstraße\u{00A0}4")
+    }
+
+    /// Ein Stand heißt überall gleich.
+    func testStatusHasOneName() { XCTAssertEqual(T("route.out"), T("status.outForDelivery")) }
+
     /// D3: „Packstation“ steht nur einmal, auch wenn die Adresse schon damit beginnt.
     func testPlaceIsNamedOnce() {
         let s = Shipment(number: "01234567890123", carrierID: "dpd")

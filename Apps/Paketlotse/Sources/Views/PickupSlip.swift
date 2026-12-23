@@ -36,13 +36,37 @@ struct PickupSlip: View {
     let stub: String
     var codeSize: CGFloat = 72
     var height: CGFloat = 400
+    var holes: DayHoles? = nil
     /// Der Abschnitt reißt ab und fällt aus dem Bild.
     var torn = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let stubHeight: CGFloat = 76
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        if typeSize.isAccessibilitySize { big } else { normal }
+    }
+
+    /// Bei sehr großer Schrift zuerst, was am Automaten zählt: Code, dann Frist, dann der Ort.
+    private var big: some View {
+        SlipFrame(holes: holes, torn: torn) {
+            Text(code).font(.system(size: codeSize, weight: .bold, design: .rounded)).monospacedDigit()
+                .foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.35)
+                .padding(.horizontal, 18).padding(.vertical, 22)
+        } stub: {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(stub).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                Text(place).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                Text(title).font(Typo.text(15)).foregroundStyle(Palette.muted)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 18).padding(.top, 20).padding(.bottom, 18)
+        }
+    }
+
+    private var normal: some View {
         VStack(spacing: 0) {
             VStack(spacing: 10) {
                 Text(place).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
@@ -67,24 +91,70 @@ struct PickupSlip: View {
                 .frame(maxWidth: .infinity, minHeight: Self.stubHeight)
                 .background(Palette.paper, in: SlipPart(side: .stub))
                 .overlay(SlipPart(side: .stub, closed: false).stroke(Palette.slipEdge, lineWidth: 1))
-                .overlay(alignment: .top) { perforation }
+                .overlay(alignment: .top) { HoleLine(holes: holes) }
                 .rotationEffect(.degrees(torn && !reduceMotion ? 9 : 0), anchor: .topTrailing)
                 .offset(y: torn && !reduceMotion ? 700 : 0)
                 .opacity(torn ? 0 : 1)
         }
     }
+}
 
-    /// Lochreihe: Punkte 4 pt, alle 8 pt.
-    private var perforation: some View {
-        GeometryReader { geo in
-            Path { p in
-                p.move(to: CGPoint(x: 16, y: 0))
-                p.addLine(to: CGPoint(x: geo.size.width - 14, y: 0))
+/// Abrisskante. Mit bekannter Frist ist jedes Loch ein Tag: gefüllt = bleibt noch, nur Umriss = vorbei. Sonst eine neutrale Lochreihe.
+struct HoleLine: View {
+    var holes: DayHoles? = nil
+
+    var body: some View {
+        Group {
+            if let holes {
+                HStack(spacing: 0) {
+                    ForEach(0..<holes.total, id: \.self) { i in
+                        if i > 0 { Spacer(minLength: 0) }
+                        Circle().fill(i < holes.left ? Palette.accent : Palette.paper)
+                            .overlay(Circle().strokeBorder(i < holes.left ? Palette.accent : Palette.hole, lineWidth: 1))
+                            .frame(width: 8, height: 8)
+                    }
+                }
+                .padding(.horizontal, 24)
+                .frame(maxWidth: .infinity)
+                .offset(y: -4)
+            } else {
+                GeometryReader { geo in
+                    Path { p in
+                        p.move(to: CGPoint(x: 16, y: 0))
+                        p.addLine(to: CGPoint(x: geo.size.width - 14, y: 0))
+                    }
+                    .stroke(Palette.slipEdge, style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [0.01, 8]))
+                }
             }
-            .stroke(Palette.slipEdge, style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [0.01, 8]))
         }
-        .frame(height: 1)
+        .frame(height: 1, alignment: .top)
         .accessibilityHidden(true)
+    }
+}
+
+/// Der Schein als Rahmen für eigenen Inhalt: oben die Angaben, unter der Lochlinie die Frist.
+struct SlipFrame<Top: View, Stub: View>: View {
+    var holes: DayHoles? = nil
+    var torn = false
+    @ViewBuilder let top: () -> Top
+    @ViewBuilder let stub: () -> Stub
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            top()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.paper, in: SlipPart(side: .top, corner: 20, notch: 9))
+                .overlay(SlipPart(side: .top, corner: 20, notch: 9, closed: false).stroke(Palette.slipEdge, lineWidth: 1))
+            stub()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.paper, in: SlipPart(side: .stub, corner: 20, notch: 9))
+                .overlay(SlipPart(side: .stub, corner: 20, notch: 9, closed: false).stroke(Palette.slipEdge, lineWidth: 1))
+                .overlay(alignment: .top) { HoleLine(holes: holes) }
+                .rotationEffect(.degrees(torn && !reduceMotion ? 6 : 0), anchor: .topTrailing)
+                .offset(y: torn && !reduceMotion ? 260 : 0)
+                .opacity(torn ? 0 : 1)
+        }
     }
 }
 

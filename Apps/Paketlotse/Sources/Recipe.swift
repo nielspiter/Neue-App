@@ -89,6 +89,8 @@ enum Palette {
     static let frame = dynamic(0xECEDF0, 0x2A2B33)
     static let tint = dynamic(0xFCE7F1, 0x3A1628)
     /// Rand und Lochreihe des Abholscheins.
+    /// Vergangener Tag auf der Lochlinie (3:1).
+    static let hole = dynamic(0x8A93A0, 0x6B7280)
     static let slipEdge = dynamic(0xD9DEE5, 0x3A3D47)
     /// Pakete an späteren Tagen im Wochenstreifen.
     static let later = dynamic(0xF3A9CB, 0x8A3A60)

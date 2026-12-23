@@ -49,7 +49,7 @@
 "add.name.placeholder" = "e.g. running shoes";
 
 "detail.open" = "View on %@";
-"detail.open.footer" = "Opens the carrier's page; only the tracking number is sent to it. The number is also copied in case you need to paste it there.";
+"detail.open.footer" = "Only the tracking number goes to the carrier.";
 "detail.copied" = "Number copied";
 "detail.setStatus" = "Set status";
 "detail.expected" = "Expected on";
@@ -144,7 +144,7 @@
 "route.added" = "Added";
 "route.transit" = "In transit";
 "route.depot" = "Local depot";
-"route.out" = "On the van";
+"route.out" = "Out for delivery";
 "route.done" = "Here";
 "ticket.until" = "until %@";
 "returns.next.send" = "Send back by %@";
@@ -160,10 +160,6 @@
 "status.attempted" = "Delivery attempted";
 "status.delayed" = "Delayed";
 "detail.markReceived" = "Mark as received";
-"detail.expected.today" = "Today";
-"detail.expected.unknown" = "Date unknown";
-"detail.source.carrier" = "According to %@ · checked %@";
-"detail.source.user" = "Entered by you · %@";
 "me.plan.count" = "%d of %d active shipments (free)";
 "me.plan.free" = "A slot frees up as soon as a shipment is delivered or deleted.";
 "me.plan.full" = "All slots used. One frees up when a shipment is delivered – or go unlimited with Plus.";
@@ -182,7 +178,6 @@
 "pay.year" = "Yearly";
 "pay.month" = "Monthly";
 "pay.per" = "per %@";
-"pay.cheaper" = "Cheaper per month";
 "pay.trial.note" = "%d-day free trial";
 "pay.period.year" = "year";
 "pay.period.month" = "month";
@@ -242,7 +237,7 @@
 "pickup.count.one" = "1 parcel is waiting for you";
 "slip.days" = "%d days left";
 "slip.day" = "1 day left";
-"slip.today" = "Last day";
+"slip.today" = "Last day today";
 "slip.noDeadline" = "No deadline entered";
 "returns.sum.pending" = "%@ still to come";
 "returns.sum.send" = "%@ still to send back";
@@ -253,4 +248,7 @@
 "me.count.shipments" = "Open parcels";
 "me.count.returns" = "Open returns";
 "q.welcome.line" = "Plus all parcels and returns in one list. Up to 5 open parcels free, no account.";
-"detail.number.short" = "Number";
+"detail.againToday" = "Out for delivery again today";
+"returns.new" = "New return";
+"add.scanShort" = "Scan";
+"pay.perMonthValue" = "equals %@ a month";

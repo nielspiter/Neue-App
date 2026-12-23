@@ -8,6 +8,7 @@ struct ShipmentsView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Shipment.createdAt, order: .reverse) private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showArchive = false
     @State private var path: [UUID] = []
 
@@ -26,7 +27,7 @@ struct ShipmentsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     VStack(alignment: .leading, spacing: 6) {
                         Headline(meta: Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)), title: headline.title)
-                        if let second = headline.second {
+                        if let second = headline.second, !(typeSize.isAccessibilitySize && !items(.pickup).isEmpty) {
                             Text(second).font(Typo.text(17)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -118,6 +119,9 @@ struct ShipmentsView: View {
 
     @ViewBuilder
     private func menu(_ s: Shipment) -> some View {
+        if s.canRepeatDelivery() {
+            Button { s.record(.outForDelivery); try? context.save() } label: { Label(T("detail.againToday"), systemImage: "box.truck") }
+        }
         if s.isOpen {
             Button { s.record(.delivered); try? context.save() } label: { Label(T("action.delivered"), systemImage: "checkmark.seal") }
         } else {

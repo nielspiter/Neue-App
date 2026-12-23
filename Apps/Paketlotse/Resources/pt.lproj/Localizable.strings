@@ -49,7 +49,7 @@
 "add.name.placeholder" = "ex.: sapatilhas de corrida";
 
 "detail.open" = "Ver em %@";
-"detail.open.footer" = "Abre a página da transportadora; só o número de seguimento lhe é enviado. Fica também copiado, caso precise de o colar.";
+"detail.open.footer" = "Só o número de envio vai para a transportadora.";
 "detail.copied" = "Número copiado";
 "detail.setStatus" = "Indicar estado";
 "detail.expected" = "Prevista em";
@@ -144,7 +144,7 @@
 "route.added" = "Adicionado";
 "route.transit" = "A caminho";
 "route.depot" = "Centro local";
-"route.out" = "Em entrega";
+"route.out" = "Em distribuição";
 "route.done" = "Chegou";
 "ticket.until" = "até %@";
 "returns.next.send" = "Devolver até %@";
@@ -160,10 +160,6 @@
 "status.attempted" = "Tentativa de entrega";
 "status.delayed" = "Atrasado";
 "detail.markReceived" = "Marcar como recebido";
-"detail.expected.today" = "Hoje";
-"detail.expected.unknown" = "Data desconhecida";
-"detail.source.carrier" = "Segundo %@ · consultado %@";
-"detail.source.user" = "Registado por si · %@";
 "me.plan.count" = "%d de %d envios ativos (grátis)";
 "me.plan.free" = "Liberta-se um lugar assim que um envio é entregue ou apagado.";
 "me.plan.full" = "Todos os lugares ocupados. Um liberta-se quando um envio é entregue – ou ilimitado com Plus.";
@@ -182,7 +178,6 @@
 "pay.year" = "Anual";
 "pay.month" = "Mensal";
 "pay.per" = "por %@";
-"pay.cheaper" = "Mais barato por mês";
 "pay.trial.note" = "%d dias de teste grátis";
 "pay.period.year" = "ano";
 "pay.period.month" = "mês";
@@ -242,7 +237,7 @@
 "pickup.count.one" = "1 encomenda espera por ti";
 "slip.days" = "Faltam %d dias";
 "slip.day" = "Falta 1 dia";
-"slip.today" = "Último dia";
+"slip.today" = "Hoje é o último dia";
 "slip.noDeadline" = "Sem prazo indicado";
 "returns.sum.pending" = "%@ por receber";
 "returns.sum.send" = "%@ por devolver";
@@ -253,4 +248,7 @@
 "me.count.shipments" = "Encomendas em aberto";
 "me.count.returns" = "Devoluções em aberto";
 "q.welcome.line" = "E todas as encomendas e devoluções numa lista. Até 5 encomendas em aberto grátis, sem conta.";
-"detail.number.short" = "Número";
+"detail.againToday" = "Hoje novamente em distribuição";
+"returns.new" = "Nova devolução";
+"add.scanShort" = "Digitalizar";
+"pay.perMonthValue" = "equivale a %@ por mês";

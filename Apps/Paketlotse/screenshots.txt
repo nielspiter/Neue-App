@@ -7,7 +7,7 @@
 3-abholen -shotStage 2 -seedDemo YES -startTab pickup
 4-retouren -shotStage 2 -seedDemo YES -startTab returns
 4b-neue-retoure -shotStage 2 -startTab returns -shotReturn YES
-5-hinzufuegen -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES
+5-hinzufuegen -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES -shotScan YES
 5b-nummer-erkannt -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES -shotNumber 1Z999AA10123456784
 5c-nummer-mehrdeutig -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES -shotNumber 01234567890123
 5d-plus -shotStage 2 -seedDemo YES -startTab shipments -shotPlus YES
@@ -21,6 +21,8 @@
 10-abholen-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-retouren-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-sendung-groesste-schrift -shotStage 2 -seedDemo YES -startTab shipments -shotDetail today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-abholung-groesste-schrift -shotStage 2 -seedDemo YES -startTab shipments -shotDetail pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-neue-retoure-groesste-schrift -shotStage 2 -startTab returns -shotReturn YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-leer-groesste-schrift -shotStage 2 -startTab shipments -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark

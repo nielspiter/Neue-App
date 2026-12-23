@@ -113,45 +113,50 @@ struct ArrivalBand: View {
     }
 }
 
-/// Abholschein (Markenzeichen 2): auf dem Start klein, mit Code, Lochkante und Frist.
+/// Abholschein (Markenzeichen 2): auf dem Start und im Detail, mit Code, Lochlinie und Frist.
 struct PickupTicket: View {
     let shipment: Shipment
+    /// Im Detail: größerer Code, ohne den Namen, der schon als Titel darüber steht.
+    var large = false
+    var torn = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private var big: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(shipment.placeLine).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+        SlipFrame(holes: shipment.pickupHoles(), torn: torn) {
+            VStack(alignment: .leading, spacing: large ? 8 : 4) {
+                if !big { place.foregroundStyle(Palette.muted) }
                 Text(shipment.pickupCode.isEmpty ? T("ticket.noCode") : shipment.pickupCode)
-                    .font(Typo.value(34)).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.5)
-                Text("\(shipment.displayTitle) · \(shipment.carrier.displayName)")
-                    .font(Typo.text(15)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .font(big || large ? Font.system(size: big ? 64 : 44, weight: .bold, design: .rounded).monospacedDigit() : Typo.value(34))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.4)
+                if !big, !large { name }
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.paper, in: SlipPart(side: .top, corner: 20, notch: 8))
-            .overlay(SlipPart(side: .top, corner: 20, notch: 8, closed: false).stroke(Palette.slipEdge, lineWidth: 1))
-            Text(shipment.deadlineLine(stacked: typeSize.isAccessibilitySize)).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 14).padding(.vertical, 11)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Palette.paper, in: SlipPart(side: .stub, corner: 20, notch: 8))
-                .overlay(SlipPart(side: .stub, corner: 20, notch: 8, closed: false).stroke(Palette.slipEdge, lineWidth: 1))
-                .overlay(alignment: .top) {
-                    GeometryReader { geo in
-                        Path { p in
-                            p.move(to: CGPoint(x: 14, y: 0))
-                            p.addLine(to: CGPoint(x: geo.size.width - 12, y: 0))
-                        }
-                        .stroke(Palette.slipEdge, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.01, 7]))
-                    }
-                    .frame(height: 1)
+            .padding(.horizontal, large ? 20 : 16).padding(.top, 16).padding(.bottom, 18)
+        } stub: {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(shipment.deadlineLine(stacked: big)).font(Typo.text(large ? 17 : 15, .semibold)).foregroundStyle(Palette.ink)
+                if big {
+                    place.foregroundStyle(Palette.ink)
+                    if !large { name }
                 }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.horizontal, large ? 20 : 16).padding(.top, 16).padding(.bottom, 14)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var place: some View {
+        Text(shipment.placeText).font(Typo.text(15)).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var name: some View {
+        // In sehr großer Schrift ohne den Dienst, sonst stünde er allein in einer Zeile.
+        Text(big ? shipment.displayTitle : "\(shipment.displayTitle) · \(shipment.carrier.displayName)")
+            .font(Typo.text(15)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -183,6 +188,8 @@ struct StationStrip: View {
 /// Stationen von „Eingetragen“ bis „Da“ als Quadrate auf einer Linie (Sendungs-Bildschirm).
 struct RouteStations: View {
     let status: ShipmentStatus
+    /// Ohne Wort, wenn der Stand schon groß darüber steht.
+    var labelled = true
     private let keys = ["route.added", "route.transit", "route.depot", "route.out", "route.done"]
 
     var body: some View {
@@ -198,8 +205,8 @@ struct RouteStations: View {
                     }
                     .frame(height: 14)
                     // Nur die aktuelle Station beschriftet (Blindtest „Leicht“ Nr. 1: lange Wörter in 8 Sprachen).
-                    Text(i == n - 1 ? (status == .pickupReady ? T(status.titleKey) : T(keys[i])) : " ").font(Typo.text(12, .semibold)).foregroundStyle(Palette.accent)
-                        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+                    if labelled { Text(i == n - 1 ? (status == .pickupReady || status == .outForDelivery ? T(status.titleKey) : T(keys[i])) : " ").font(Typo.text(12, .semibold)).foregroundStyle(Palette.accent)
+                        .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7) }
                 }
                 .frame(maxWidth: .infinity)
             }

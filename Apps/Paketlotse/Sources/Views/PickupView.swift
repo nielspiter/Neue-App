@@ -51,17 +51,18 @@ struct PickupCard: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            PickupSlip(place: shipment.placeLine, code: shipment.pickupCode.isEmpty ? T("ticket.noCode") : shipment.pickupCode,
-                       title: "\(shipment.displayTitle) · \(shipment.carrier.displayName)", stub: shipment.deadlineLine(stacked: typeSize.isAccessibilitySize), torn: torn)
+            PickupSlip(place: shipment.placeText, code: shipment.pickupCode.isEmpty ? T("ticket.noCode") : shipment.pickupCode,
+                       title: typeSize.isAccessibilitySize ? shipment.displayTitle : "\(shipment.displayTitle) · \(shipment.carrier.displayName)",
+                       stub: shipment.deadlineLine(stacked: typeSize.isAccessibilitySize), holes: shipment.pickupHoles(), torn: torn)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(shipment.displayTitle + ", " + shipment.placeLine)
                 .accessibilityValue(T("pickup.code") + " " + shipment.pickupCode.map { String($0) }.joined(separator: " ") + ", " + shipment.deadlineLine())
                 .zIndex(1)
             Button(T("pickup.done")) {
                 Haptics.success()
-                withAnimation(.easeIn(duration: 0.5)) { torn = true }
+                withAnimation(.easeIn(duration: 0.35)) { torn = true }
                 Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 520_000_000)
+                    try? await Task.sleep(nanoseconds: 370_000_000)
                     onPickedUp()
                 }
             }
@@ -86,6 +87,9 @@ extension Shipment {
             || (pickupPlace == .packstation && address.localizedCaseInsensitiveContains("Packstation"))
         return named ? address : place + " · " + address
     }
+
+    /// Zum Anzeigen: Die Hausnummer bleibt bei der Straße („Lindenstraße 4“ bricht nie vor der 4).
+    var placeText: String { placeLine.replacingOccurrences(of: " (?=[0-9])", with: "\u{00A0}", options: .regularExpression) }
 
     /// „Noch 6 Tage · bis Mo., 28. Dez.“, bei sehr großer Schrift in zwei Zeilen ohne den Punkt.
     func deadlineLine(stacked: Bool = false) -> String {

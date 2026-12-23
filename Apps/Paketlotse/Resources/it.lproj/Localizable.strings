@@ -49,7 +49,7 @@
 "add.name.placeholder" = "es. scarpe da corsa";
 
 "detail.open" = "Vedi su %@";
-"detail.open.footer" = "Apre la pagina del corriere; gli viene inviato solo il numero di tracking. È anche copiato, se dovessi incollarlo lì.";
+"detail.open.footer" = "Al corriere va solo il numero di spedizione.";
 "detail.copied" = "Numero copiato";
 "detail.setStatus" = "Indica lo stato";
 "detail.expected" = "Prevista il";
@@ -160,10 +160,6 @@
 "status.attempted" = "Tentativo di consegna";
 "status.delayed" = "In ritardo";
 "detail.markReceived" = "Segna come ricevuto";
-"detail.expected.today" = "Oggi";
-"detail.expected.unknown" = "Data sconosciuta";
-"detail.source.carrier" = "Secondo %@ · controllato %@";
-"detail.source.user" = "Inserito da te · %@";
 "me.plan.count" = "%d di %d spedizioni attive (gratis)";
 "me.plan.free" = "Un posto si libera appena una spedizione viene consegnata o eliminata.";
 "me.plan.full" = "Tutti i posti occupati. Uno si libera alla consegna di una spedizione, oppure illimitati con Plus.";
@@ -182,7 +178,6 @@
 "pay.year" = "Annuale";
 "pay.month" = "Mensile";
 "pay.per" = "al %@";
-"pay.cheaper" = "Più conveniente al mese";
 "pay.trial.note" = "Prova gratuita di %d giorni";
 "pay.period.year" = "anno";
 "pay.period.month" = "mese";
@@ -242,7 +237,7 @@
 "pickup.count.one" = "1 pacco ti aspetta";
 "slip.days" = "Ancora %d giorni";
 "slip.day" = "Ancora 1 giorno";
-"slip.today" = "Ultimo giorno";
+"slip.today" = "Oggi ultimo giorno";
 "slip.noDeadline" = "Nessuna scadenza inserita";
 "returns.sum.pending" = "%@ in arrivo";
 "returns.sum.send" = "%@ da rispedire";
@@ -253,4 +248,7 @@
 "me.count.shipments" = "Pacchi in sospeso";
 "me.count.returns" = "Resi in sospeso";
 "q.welcome.line" = "E tutti i pacchi e i resi in un elenco. Fino a 5 pacchi in sospeso gratis, senza account.";
-"detail.number.short" = "Numero";
+"detail.againToday" = "Oggi di nuovo in consegna";
+"returns.new" = "Nuovo reso";
+"add.scanShort" = "Scansiona";
+"pay.perMonthValue" = "equivale a %@ al mese";
