@@ -9,8 +9,8 @@
 "q.welcome.sub" = "Dla Vinted, Kleinanzeigen i eBay. To ty decydujesz, gdzie wystawiasz.";
 "q.welcome.b1" = "Marka, stan i orientacyjna cena";
 "q.welcome.b2" = "Gotowy tekst do ogłoszenia";
-"q.welcome.b3" = "Bez konta. Zdjęcie jest wysyłane do analizy, nie zapisujemy go i nie służy do trenowania; usługa AI może przez krótki czas przechowywać zapytania. Razem ze zdjęciem wysyłamy tylko język, kraj oraz twoje odpowiedzi o platformach i celu.";
-"q.welcome.b3.new" = "Bez konta. Zdjęcie jest wysyłane do analizy, nie zapisujemy go i nie służy do trenowania; usługa AI może przez krótki czas przechowywać zapytania. Razem ze zdjęciem wysyłamy język, kraj i twoje odpowiedzi o platformach i celu, a także notatkę, jeśli sam ją do zdjęcia wpiszesz.";
+"q.welcome.b3" = "Bez konta. Zdjęcie jest wysyłane do analizy, nie zapisujemy go i nie służy do trenowania; usługa AI może przez krótki czas przechowywać zapytania. Razem ze zdjęciem wysyłamy język, kraj, twoje odpowiedzi o platformach i celu, twoją notatkę i losowy identyfikator.";
+"q.welcome.b3.new" = "Bez konta. Zdjęcie jest wysyłane do analizy, nie zapisujemy go i nie służy do trenowania; usługa AI może przez krótki czas przechowywać zapytania. Razem ze zdjęciem wysyłamy język, kraj i twoje odpowiedzi o platformach i celu, a także notatkę, jeśli sam ją do zdjęcia wpiszesz. Losowy identyfikator chroni przed nadużyciami.";
 "q.markets.title" = "Gdzie już sprzedajesz?";
 "q.markets.sub" = "W naszych rekomendacjach damy pierwszeństwo tym platformom.";
 "q.markets.none" = "Jeszcze nigdzie";
@@ -59,7 +59,7 @@
 "scan.tip.more" = "Chcesz pokazać metkę albo wady? Dotknij „Więcej zdjęć” przed zrobieniem zdjęcia.";
 "scan.describe" = "Opcjonalnie: marka, rozmiar lub wady – wpisz lub podyktuj";
 /* Kern-Belege: Datenschutz-Satz an der Kamera (wie Datenblatt APP.md) */
-"capture.privacy.ww" = "Zdjęcia, język, kraj, twoje odpowiedzi o platformach i celu oraz twój tekst trafiają do analizy za twoją zgodą, przez nasz przekaźnik do %@, bez danych o lokalizacji i aparacie. Nie zapisujemy ich i nie służą do trenowania; usługa AI może przez krótki czas przechowywać zapytania.";
+"capture.privacy.ww" = "Zdjęcia, język, kraj, twoje odpowiedzi o platformach i celu oraz twój tekst trafiają do analizy za twoją zgodą, przez nasz przekaźnik (z losowym identyfikatorem) do %@, bez danych o lokalizacji i aparacie. Nie zapisujemy ich i nie służą do trenowania; usługa AI może przez krótki czas przechowywać zapytania.";
 "scan.extra.label" = "Teraz metka";
 "scan.extra.label.hint" = "Opcjonalnie. Metka pomaga nam odczytać markę, rozmiar i materiał.";
 "scan.extra.flaw" = "Są jakieś wady?";
@@ -956,8 +956,8 @@
 "consent.note.ebay" = "Osobno: jeśli później dotkniesz „Zobacz sprzedane przedmioty”, do eBay trafia tylko wyszukiwane hasło. Bez zdjęcia i tylko po tym dotknięciu.";
 "core.settings.privacy.title" = "Twój zasób jest przechowywany tylko na twoim iPhonie";
 "core.settings.privacy.title.new" = "Twój zasób jest przechowywany w aplikacji na twoim iPhonie";
-"core.settings.privacy.body" = "Bez konta. Do analizy twoje zdjęcia i pewne dane (język, kraj, twoje odpowiedzi o platformach i celu, twoja notatka do zdjęcia) trafiają przez nasz przekaźnik do usługi AI %@. Niczego z tego nie przechowujemy. Zgodnie z warunkami usługa nie używa zapytań do trenowania i może je przez krótki czas przechowywać. Osobno: przy „Zobacz sprzedane przedmioty” do eBay trafia tylko wyszukiwane hasło.";
-"core.settings.privacy.body.new" = "Bez konta. Do analizy twoje zdjęcia i pewne dane (język, kraj, twoje odpowiedzi o platformach i celu, twoja notatka do zdjęcia, poprawka, jeśli ją wpiszesz) trafiają przez nasz przekaźnik do usługi AI %@. Niczego z tego nie przechowujemy. Zgodnie z warunkami usługa nie używa zapytań do trenowania i może je przez krótki czas przechowywać. Przedmioty, ogłoszenia, ceny i sprzedaże są przechowywane w aplikacji na tym iPhonie, bez kopii od nas; kopia zapasowa iPhone’a może je obejmować. To, co udostępnisz lub wyeksportujesz, trafia tam, gdzie to wyślesz. Asystent ogłoszeń zapisuje zdjęcia przedmiotu w twojej galerii, aby aplikacja platformy mogła je znaleźć. Osobno: przy „Zobacz sprzedane przedmioty” do eBay trafia tylko wyszukiwane hasło.";
+"core.settings.privacy.body" = "Bez konta. Do analizy twoje zdjęcia i pewne dane (język, kraj, twoje odpowiedzi o platformach i celu, twoja notatka do zdjęcia) trafiają przez nasz przekaźnik do usługi AI %@. Niczego z tego nie przechowujemy. Zgodnie z warunkami usługa nie używa zapytań do trenowania i może je przez krótki czas przechowywać. Osobno: przy „Zobacz sprzedane przedmioty” do eBay trafia tylko wyszukiwane hasło. Przekaźnik otrzymuje też losowy identyfikator urządzenia, wyłącznie jako ochronę przed nadużyciami.";
+"core.settings.privacy.body.new" = "Bez konta. Do analizy twoje zdjęcia i pewne dane (język, kraj, twoje odpowiedzi o platformach i celu, twoja notatka do zdjęcia, poprawka, jeśli ją wpiszesz) trafiają przez nasz przekaźnik do usługi AI %@. Niczego z tego nie przechowujemy. Zgodnie z warunkami usługa nie używa zapytań do trenowania i może je przez krótki czas przechowywać. Przedmioty, ogłoszenia, ceny i sprzedaże są przechowywane w aplikacji na tym iPhonie, bez kopii od nas; kopia zapasowa iPhone’a może je obejmować. To, co udostępnisz lub wyeksportujesz, trafia tam, gdzie to wyślesz. Asystent ogłoszeń zapisuje zdjęcia przedmiotu w twojej galerii, aby aplikacja platformy mogła je znaleźć. Osobno: przy „Zobacz sprzedane przedmioty” do eBay trafia tylko wyszukiwane hasło. Przekaźnik otrzymuje też losowy identyfikator urządzenia, wyłącznie jako ochronę przed nadużyciami.";
 
 /* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
 "listing.privateSale" = "Sprzedaż prywatna.";

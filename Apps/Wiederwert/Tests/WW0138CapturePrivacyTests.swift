@@ -33,6 +33,20 @@ final class WW0138CapturePrivacyTests: XCTestCase {
         XCTAssertTrue(try text("de").contains(addition), "überall gleich (A17)")
     }
 
+    /// Runde 4: Mit jedem Foto geht auch eine zufällige Kennung mit (`AnalysisClient`, `X-Device-Id`); alle vier Stellen nennen sie.
+    func testZufaelligeKennungWirdGenannt() throws {
+        let words = ["de": "ufallskennung|zufällige", "en": "random", "es": "aleatorio", "fr": "aléatoire", "it": "casuale",
+                     "nl": "willekeurige", "pl": "losowy", "pt": "aleatório"]
+        for (lang, word) in words {
+            let bundle = try XCTUnwrap(Bundle(path: try XCTUnwrap(Bundle.main.path(forResource: lang, ofType: "lproj"))))
+            for key in ["capture.privacy.ww", "q.welcome.b3", "q.welcome.b3.new", "core.settings.privacy.body",
+                        "core.settings.privacy.body.new", "core.consent.details.text"] {
+                let line = bundle.localizedString(forKey: key, value: "", table: nil).lowercased()
+                XCTAssertTrue(word.split(separator: "|").contains { line.contains(String($0)) }, "\(lang) \(key)")
+            }
+        }
+    }
+
     /// WW-0156: mehrere Fotos, jede Eingabe (auch Diktat), kurz genug für den Platz unter dem Auslöser.
     func testKurzUndGenau() throws {
         for lang in ["de", "en"] {

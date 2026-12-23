@@ -9,8 +9,8 @@
 "q.welcome.sub" = "Voor Vinted, Kleinanzeigen en eBay. Jij bepaalt waar je plaatst.";
 "q.welcome.b1" = "Merk, staat en een globale prijsindicatie";
 "q.welcome.b2" = "Kant-en-klare tekst voor je advertentie";
-"q.welcome.b3" = "Geen account. De foto wordt voor de analyse verstuurd, niet door ons opgeslagen en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Alleen taal, land en je antwoorden over platforms en doel gaan met de foto mee.";
-"q.welcome.b3.new" = "Geen account. De foto wordt voor de analyse verstuurd, niet door ons opgeslagen en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Taal, land en je antwoorden over platforms en doel gaan met de foto mee, plus een notitie die je er zelf bij typt.";
+"q.welcome.b3" = "Geen account. De foto wordt voor de analyse verstuurd, niet door ons opgeslagen en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Taal, land, je antwoorden over platforms en doel, je notitie en een willekeurige ID gaan met de foto mee.";
+"q.welcome.b3.new" = "Geen account. De foto wordt voor de analyse verstuurd, niet door ons opgeslagen en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Taal, land en je antwoorden over platforms en doel gaan met de foto mee, plus een notitie die je er zelf bij typt. Een willekeurige ID beschermt tegen misbruik.";
 "q.markets.title" = "Waar verkoop je al?";
 "q.markets.sub" = "Deze platforms krijgen de voorkeur in onze aanbevelingen.";
 "q.markets.none" = "Nog nergens";
@@ -59,7 +59,7 @@
 "scan.tip.more" = "Wil je het label of gebreken laten zien? Tik op “Meer foto’s” voordat je de foto maakt.";
 "scan.describe" = "Optioneel: merk, maat of gebreken – typ of dicteer";
 /* Kern-Belege: Datenschutz-Satz an der Kamera (wie Datenblatt APP.md) */
-"capture.privacy.ww" = "Foto’s, taal, land, je antwoorden over platforms en doel, en je tekst gaan met jouw toestemming voor analyse via ons doorgeefluik naar %@, zonder locatie- of cameragegevens. Niet door ons opgeslagen en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren.";
+"capture.privacy.ww" = "Foto’s, taal, land, je antwoorden over platforms en doel, en je tekst gaan met jouw toestemming voor analyse via ons doorgeefluik (met een willekeurige ID) naar %@, zonder locatie- of cameragegevens. Niet door ons opgeslagen en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren.";
 "scan.extra.label" = "Nu het label";
 "scan.extra.label.hint" = "Optioneel. Het label helpt ons merk, maat en materiaal te lezen.";
 "scan.extra.flaw" = "Gebreken?";
@@ -956,8 +956,8 @@
 "consent.note.ebay" = "Los daarvan: als je later op “Verkochte items bekijken” tikt, gaat er alleen een zoekterm naar eBay. Geen foto, en alleen bij die tik.";
 "core.settings.privacy.title" = "Je voorraad wordt alleen op je iPhone opgeslagen";
 "core.settings.privacy.title.new" = "Je voorraad wordt bewaard in de app op je iPhone";
-"core.settings.privacy.body" = "Geen account. Voor de analyse gaan je foto’s en bepaalde gegevens (taal, land, je antwoorden over platforms en doel, je notitie bij de foto) via ons doorgeefluik naar de AI-dienst %@. Wij slaan niets daarvan op. Volgens de voorwaarden gebruikt de dienst verzoeken niet voor training en kan hij ze kort bewaren. Los daarvan: bij “Verkochte items bekijken” gaat alleen een zoekterm naar eBay.";
-"core.settings.privacy.body.new" = "Geen account. Voor de analyse gaan je foto’s en bepaalde gegevens (taal, land, je antwoorden over platforms en doel, je notitie bij de foto, een correctie als je die typt) via ons doorgeefluik naar de AI-dienst %@. Wij slaan niets daarvan op. Volgens de voorwaarden gebruikt de dienst verzoeken niet voor training en kan hij ze kort bewaren. Items, advertenties, prijzen en verkopen worden bewaard in de app op deze iPhone, zonder kopie van ons; een iPhone-back-up kan ze bevatten. Wat je deelt of exporteert, gaat waar jij het naartoe stuurt. De plaatshulp slaat de foto’s van een item op in je fotobibliotheek, zodat de app van het platform ze kan vinden. Los daarvan: bij “Verkochte items bekijken” gaat alleen een zoekterm naar eBay.";
+"core.settings.privacy.body" = "Geen account. Voor de analyse gaan je foto’s en bepaalde gegevens (taal, land, je antwoorden over platforms en doel, je notitie bij de foto) via ons doorgeefluik naar de AI-dienst %@. Wij slaan niets daarvan op. Volgens de voorwaarden gebruikt de dienst verzoeken niet voor training en kan hij ze kort bewaren. Los daarvan: bij “Verkochte items bekijken” gaat alleen een zoekterm naar eBay. Het doorgeefluik ontvangt ook een willekeurige apparaat-ID, alleen als bescherming tegen misbruik.";
+"core.settings.privacy.body.new" = "Geen account. Voor de analyse gaan je foto’s en bepaalde gegevens (taal, land, je antwoorden over platforms en doel, je notitie bij de foto, een correctie als je die typt) via ons doorgeefluik naar de AI-dienst %@. Wij slaan niets daarvan op. Volgens de voorwaarden gebruikt de dienst verzoeken niet voor training en kan hij ze kort bewaren. Items, advertenties, prijzen en verkopen worden bewaard in de app op deze iPhone, zonder kopie van ons; een iPhone-back-up kan ze bevatten. Wat je deelt of exporteert, gaat waar jij het naartoe stuurt. De plaatshulp slaat de foto’s van een item op in je fotobibliotheek, zodat de app van het platform ze kan vinden. Los daarvan: bij “Verkochte items bekijken” gaat alleen een zoekterm naar eBay. Het doorgeefluik ontvangt ook een willekeurige apparaat-ID, alleen als bescherming tegen misbruik.";
 
 /* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
 "listing.privateSale" = "Particuliere verkoop.";

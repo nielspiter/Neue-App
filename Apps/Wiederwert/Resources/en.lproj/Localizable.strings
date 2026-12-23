@@ -9,8 +9,8 @@
 "q.welcome.sub" = "For Vinted, Kleinanzeigen and eBay. You decide where to list.";
 "q.welcome.b1" = "Brand, condition and a rough price guide";
 "q.welcome.b2" = "Ready-made text for your listing";
-"q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only language, country and your answers on marketplaces and goal go along with the photo.";
-"q.welcome.b3.new" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Language, country and your answers on marketplaces and goal go along with the photo, plus any note you type about it yourself.";
+"q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Language, country, your answers on marketplaces and goal, your note and a random identifier go along with the photo.";
+"q.welcome.b3.new" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Language, country and your answers on marketplaces and goal go along with the photo, plus any note you type about it yourself. A random identifier protects against abuse.";
 "q.markets.title" = "Where do you already sell?";
 "q.markets.sub" = "We will prefer these platforms in our recommendations.";
 "q.markets.none" = "Nowhere yet";
@@ -59,7 +59,7 @@
 "scan.tip.more" = "Want to show the label or flaws? Tap “More photos” before taking the photo.";
 "scan.describe" = "Optional: brand, size or flaws – type or dictate";
 /* Kern-Belege: Datenschutz-Satz an der Kamera (wie Datenblatt APP.md) */
-"capture.privacy.ww" = "Photos, language, country, your answers on marketplaces and goal, and your text go for analysis with your consent, through our relay to %@, without location or camera data. Not stored by us and not used for training; the AI service may keep requests briefly.";
+"capture.privacy.ww" = "Photos, language, country, your answers on marketplaces and goal, and your text go for analysis with your consent, through our relay (with a random ID) to %@, without location or camera data. Not stored by us and not used for training; the AI service may keep requests briefly.";
 "scan.extra.label" = "Now the label";
 "scan.extra.label.hint" = "Optional. The label helps us read brand, size and material.";
 "scan.extra.flaw" = "Any flaws?";
@@ -956,8 +956,8 @@
 "consent.note.ebay" = "Separately: if you later tap “See sold items”, only a search term goes to eBay. No photo, and only on that tap.";
 "core.settings.privacy.title" = "Your inventory is stored only on your iPhone";
 "core.settings.privacy.title.new" = "Your inventory is kept in the app on your iPhone";
-"core.settings.privacy.body" = "No account. For the analysis, your photos and certain details (language, country, your answers on marketplaces and goal, your note on the photo) go through our relay to the AI service %@. We store none of it. Under its terms the service does not use requests for training and may keep them briefly. Separately: with “See sold items”, only a search term goes to eBay.";
-"core.settings.privacy.body.new" = "No account. For the analysis, your photos and certain details (language, country, your answers on marketplaces and goal, your note on the photo, a correction if you type one) go through our relay to the AI service %@. We store none of it. Under its terms the service does not use requests for training and may keep them briefly. Items, listings, prices and sales are kept in the app on this iPhone, with no copy from us; an iPhone backup may include them. What you share or export goes where you send it. The listing helper saves an item’s photos to your photo library so the marketplace app can find them. Separately: with “See sold items”, only a search term goes to eBay.";
+"core.settings.privacy.body" = "No account. For the analysis, your photos and certain details (language, country, your answers on marketplaces and goal, your note on the photo) go through our relay to the AI service %@. We store none of it. Under its terms the service does not use requests for training and may keep them briefly. Separately: with “See sold items”, only a search term goes to eBay. The relay also receives a random device identifier, only as protection against abuse.";
+"core.settings.privacy.body.new" = "No account. For the analysis, your photos and certain details (language, country, your answers on marketplaces and goal, your note on the photo, a correction if you type one) go through our relay to the AI service %@. We store none of it. Under its terms the service does not use requests for training and may keep them briefly. Items, listings, prices and sales are kept in the app on this iPhone, with no copy from us; an iPhone backup may include them. What you share or export goes where you send it. The listing helper saves an item’s photos to your photo library so the marketplace app can find them. Separately: with “See sold items”, only a search term goes to eBay. The relay also receives a random device identifier, only as protection against abuse.";
 
 /* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
 "listing.privateSale" = "Private sale.";

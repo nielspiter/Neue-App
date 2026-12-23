@@ -9,8 +9,8 @@
 "q.welcome.sub" = "Para Vinted, Kleinanzeigen y eBay. Tú decides dónde publicar.";
 "q.welcome.b1" = "Marca, estado y una guía aproximada de precio";
 "q.welcome.b2" = "Texto del anuncio ya preparado";
-"q.welcome.b3" = "Sin cuenta. La foto se envía para el análisis, no la guardamos nosotros y no se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. Con la foto solo van el idioma, el país y tus respuestas sobre marketplaces y objetivo.";
-"q.welcome.b3.new" = "Sin cuenta. La foto se envía para el análisis, no la guardamos nosotros y no se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. Con la foto van el idioma, el país y tus respuestas sobre marketplaces y objetivo, además de la nota que escribas tú mismo sobre ella.";
+"q.welcome.b3" = "Sin cuenta. La foto se envía para el análisis, no la guardamos nosotros y no se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. Con la foto van el idioma, el país, tus respuestas sobre marketplaces y objetivo, tu nota y un identificador aleatorio.";
+"q.welcome.b3.new" = "Sin cuenta. La foto se envía para el análisis, no la guardamos nosotros y no se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. Con la foto van el idioma, el país y tus respuestas sobre marketplaces y objetivo, además de la nota que escribas tú mismo sobre ella. Un identificador aleatorio protege contra abusos.";
 "q.markets.title" = "¿Dónde vendes ya?";
 "q.markets.sub" = "En nuestras recomendaciones daremos preferencia a estas plataformas.";
 "q.markets.none" = "Todavía en ninguna";
@@ -59,7 +59,7 @@
 "scan.tip.more" = "¿Quieres mostrar la etiqueta o los defectos? Toca «Más fotos» antes de hacer la foto.";
 "scan.describe" = "Opcional: marca, talla o defectos – escribe o dicta";
 /* Kern-Belege: Datenschutz-Satz an der Kamera (wie Datenblatt APP.md) */
-"capture.privacy.ww" = "Las fotos, el idioma, el país, tus respuestas sobre marketplaces y objetivo, y tu texto se envían para el análisis con tu consentimiento, a través de nuestro relé, a %@, sin datos de ubicación ni de cámara. No los guardamos nosotros y no se usan para entrenar; el servicio de IA puede conservar las solicitudes brevemente.";
+"capture.privacy.ww" = "Las fotos, el idioma, el país, tus respuestas sobre marketplaces y objetivo, y tu texto se envían para el análisis con tu consentimiento, a través de nuestro relé (con un identificador aleatorio), a %@, sin datos de ubicación ni de cámara. No los guardamos nosotros y no se usan para entrenar; el servicio de IA puede conservar las solicitudes brevemente.";
 "scan.extra.label" = "Ahora la etiqueta";
 "scan.extra.label.hint" = "Opcional. La etiqueta nos ayuda a leer marca, talla y material.";
 "scan.extra.flaw" = "¿Algún defecto?";
@@ -956,8 +956,8 @@
 "consent.note.ebay" = "Aparte: si más tarde tocas «Ver artículos vendidos», a eBay solo llega un término de búsqueda. Ninguna foto, y solo al tocar eso.";
 "core.settings.privacy.title" = "Tu inventario se guarda solo en tu iPhone";
 "core.settings.privacy.title.new" = "Tu inventario se guarda en la app, en tu iPhone";
-"core.settings.privacy.body" = "Sin cuenta. Para el análisis, tus fotos y algunos datos (idioma, país, tus respuestas sobre marketplaces y objetivo, tu nota sobre la foto) van a través de nuestro relé al servicio de IA %@. No guardamos nada de eso. Según sus condiciones, el servicio no usa las solicitudes para entrenar y puede conservarlas brevemente. Aparte: con «Ver artículos vendidos», a eBay solo llega un término de búsqueda.";
-"core.settings.privacy.body.new" = "Sin cuenta. Para el análisis, tus fotos y algunos datos (idioma, país, tus respuestas sobre marketplaces y objetivo, tu nota sobre la foto, una corrección si la escribes) van a través de nuestro relé al servicio de IA %@. No guardamos nada de eso. Según sus condiciones, el servicio no usa las solicitudes para entrenar y puede conservarlas brevemente. Artículos, anuncios, precios y ventas se guardan en la app de este iPhone, sin copia nuestra; una copia de seguridad del iPhone puede incluirlos. Lo que compartas o exportes va adonde lo envíes. El asistente de anuncio guarda las fotos de un artículo en tu fototeca para que la app del marketplace las encuentre. Aparte: con «Ver artículos vendidos», a eBay solo llega un término de búsqueda.";
+"core.settings.privacy.body" = "Sin cuenta. Para el análisis, tus fotos y algunos datos (idioma, país, tus respuestas sobre marketplaces y objetivo, tu nota sobre la foto) van a través de nuestro relé al servicio de IA %@. No guardamos nada de eso. Según sus condiciones, el servicio no usa las solicitudes para entrenar y puede conservarlas brevemente. Aparte: con «Ver artículos vendidos», a eBay solo llega un término de búsqueda. El relé recibe además un identificador aleatorio del dispositivo, solo como protección contra abusos.";
+"core.settings.privacy.body.new" = "Sin cuenta. Para el análisis, tus fotos y algunos datos (idioma, país, tus respuestas sobre marketplaces y objetivo, tu nota sobre la foto, una corrección si la escribes) van a través de nuestro relé al servicio de IA %@. No guardamos nada de eso. Según sus condiciones, el servicio no usa las solicitudes para entrenar y puede conservarlas brevemente. Artículos, anuncios, precios y ventas se guardan en la app de este iPhone, sin copia nuestra; una copia de seguridad del iPhone puede incluirlos. Lo que compartas o exportes va adonde lo envíes. El asistente de anuncio guarda las fotos de un artículo en tu fototeca para que la app del marketplace las encuentre. Aparte: con «Ver artículos vendidos», a eBay solo llega un término de búsqueda. El relé recibe además un identificador aleatorio del dispositivo, solo como protección contra abusos.";
 
 /* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
 "listing.privateSale" = "Venta de particular.";

@@ -9,8 +9,8 @@
 "q.welcome.sub" = "Para Vinted, Kleinanzeigen e eBay. Tu decides onde anunciar.";
 "q.welcome.b1" = "Marca, estado e uma ideia aproximada do preço";
 "q.welcome.b2" = "Texto do anúncio já pronto";
-"q.welcome.b3" = "Sem conta. A foto é enviada para a análise, não é guardada por nós nem usada para treino; o serviço de IA pode guardar os pedidos durante pouco tempo. Seguem com a foto apenas o idioma, o país e as tuas respostas sobre marketplaces e objetivo.";
-"q.welcome.b3.new" = "Sem conta. A foto é enviada para a análise, não é guardada por nós nem usada para treino; o serviço de IA pode guardar os pedidos durante pouco tempo. Seguem com a foto o idioma, o país e as tuas respostas sobre marketplaces e objetivo, além de qualquer nota que escrevas tu mesmo sobre o artigo.";
+"q.welcome.b3" = "Sem conta. A foto é enviada para a análise, não é guardada por nós nem usada para treino; o serviço de IA pode guardar os pedidos durante pouco tempo. Seguem com a foto o idioma, o país, as tuas respostas sobre marketplaces e objetivo, a tua nota e um identificador aleatório.";
+"q.welcome.b3.new" = "Sem conta. A foto é enviada para a análise, não é guardada por nós nem usada para treino; o serviço de IA pode guardar os pedidos durante pouco tempo. Seguem com a foto o idioma, o país e as tuas respostas sobre marketplaces e objetivo, além de qualquer nota que escrevas tu mesmo sobre o artigo. Um identificador aleatório protege contra abusos.";
 "q.markets.title" = "Onde já vendes?";
 "q.markets.sub" = "Vamos dar preferência a estas plataformas nas nossas recomendações.";
 "q.markets.none" = "Ainda em lado nenhum";
@@ -59,7 +59,7 @@
 "scan.tip.more" = "Queres mostrar a etiqueta ou defeitos? Toca em «Mais fotos» antes de tirares a foto.";
 "scan.describe" = "Opcional: marca, tamanho ou defeitos – escreve ou dita";
 /* Kern-Belege: Datenschutz-Satz an der Kamera (wie Datenblatt APP.md) */
-"capture.privacy.ww" = "As fotos, o idioma, o país, as tuas respostas sobre marketplaces e objetivo e o teu texto seguem para análise, com o teu consentimento, através do nosso intermediário para %@, sem dados de localização nem da câmara. Não são guardados por nós nem usados para treino; o serviço de IA pode guardar os pedidos durante pouco tempo.";
+"capture.privacy.ww" = "As fotos, o idioma, o país, as tuas respostas sobre marketplaces e objetivo e o teu texto seguem para análise, com o teu consentimento, através do nosso intermediário (com um identificador aleatório) para %@, sem dados de localização nem da câmara. Não são guardados por nós nem usados para treino; o serviço de IA pode guardar os pedidos durante pouco tempo.";
 "scan.extra.label" = "Agora a etiqueta";
 "scan.extra.label.hint" = "Opcional. A etiqueta ajuda-nos a ler a marca, o tamanho e o material.";
 "scan.extra.flaw" = "Algum defeito?";
@@ -956,8 +956,8 @@
 "consent.note.ebay" = "À parte: se mais tarde tocares em «Ver artigos vendidos», só um termo de pesquisa vai para o eBay. Nenhuma foto, e só nesse toque.";
 "core.settings.privacy.title" = "O teu inventário fica guardado apenas no teu iPhone";
 "core.settings.privacy.title.new" = "O teu inventário fica guardado na app, no teu iPhone";
-"core.settings.privacy.body" = "Sem conta. Para a análise, as tuas fotos e certos dados (idioma, país, as tuas respostas sobre marketplaces e objetivo, a tua nota sobre a foto) seguem através do nosso intermediário para o serviço de IA %@. Nós não guardamos nada disto. Segundo os termos do serviço, os pedidos não são usados para treino e podem ser guardados durante pouco tempo. À parte: com «Ver artigos vendidos», só um termo de pesquisa vai para o eBay.";
-"core.settings.privacy.body.new" = "Sem conta. Para a análise, as tuas fotos e certos dados (idioma, país, as tuas respostas sobre marketplaces e objetivo, a tua nota sobre a foto, uma correção se a escreveres) seguem através do nosso intermediário para o serviço de IA %@. Nós não guardamos nada disto. Segundo os termos do serviço, os pedidos não são usados para treino e podem ser guardados durante pouco tempo. Artigos, anúncios, preços e vendas ficam guardados na app, neste iPhone, sem cópia nossa; uma cópia de segurança do iPhone pode incluí-los. O que partilhas ou exportas vai para onde o enviares. O assistente de anúncios guarda as fotos de um artigo na tua biblioteca de fotos para que a app do marketplace as encontre. À parte: com «Ver artigos vendidos», só um termo de pesquisa vai para o eBay.";
+"core.settings.privacy.body" = "Sem conta. Para a análise, as tuas fotos e certos dados (idioma, país, as tuas respostas sobre marketplaces e objetivo, a tua nota sobre a foto) seguem através do nosso intermediário para o serviço de IA %@. Nós não guardamos nada disto. Segundo os termos do serviço, os pedidos não são usados para treino e podem ser guardados durante pouco tempo. À parte: com «Ver artigos vendidos», só um termo de pesquisa vai para o eBay. O intermediário recebe também um identificador aleatório do dispositivo, apenas como proteção contra abusos.";
+"core.settings.privacy.body.new" = "Sem conta. Para a análise, as tuas fotos e certos dados (idioma, país, as tuas respostas sobre marketplaces e objetivo, a tua nota sobre a foto, uma correção se a escreveres) seguem através do nosso intermediário para o serviço de IA %@. Nós não guardamos nada disto. Segundo os termos do serviço, os pedidos não são usados para treino e podem ser guardados durante pouco tempo. Artigos, anúncios, preços e vendas ficam guardados na app, neste iPhone, sem cópia nossa; uma cópia de segurança do iPhone pode incluí-los. O que partilhas ou exportas vai para onde o enviares. O assistente de anúncios guarda as fotos de um artigo na tua biblioteca de fotos para que a app do marketplace as encontre. À parte: com «Ver artigos vendidos», só um termo de pesquisa vai para o eBay. O intermediário recebe também um identificador aleatório do dispositivo, apenas como proteção contra abusos.";
 
 /* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
 "listing.privateSale" = "Venda particular.";
