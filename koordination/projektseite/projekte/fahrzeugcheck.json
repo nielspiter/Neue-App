@@ -5,14 +5,14 @@
   "zustaendig": "Konto 1",
   "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
   "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
-  "aktualisiert": "2026-12-18 17:00 Wien",
+  "aktualisiert": "2026-12-23 15:00 Wien",
   "von": "1 App-Programmierung › Fahrzeug-Check (Konto 1)",
   "ampel": "gruen",
   "fortschritt": 90,
   "stand": "Fertig bis auf den Apple-Eintrag: App baut und besteht alle Prüfungen, 14 echte Bildschirmfotos, Übersetzungen gegengelesen, Store-Texte in 8 Sprachen, Begründung je Bildschirm mit Alternativen und Vorstellung liegen vor. Für TestFlight fehlt nur Ihr App-Eintrag bei Apple (ca. 3 Minuten).",
   "stand_datum": "2026-12-18",
-  "naechstes": "Sobald der App-Eintrag besteht: Testversion hochladen (ein Knopfdruck für den nächsten Chat). Danach: Test an echten Autos, Store-Bilder mit Texten.",
-  "niels_muss": "App-Eintrag bei Apple anlegen (Frage fahrzeugcheck-appstore-eintrag, ca. 3 Minuten). Später: Preise, Markenprüfung, Einreichen – gesammelt in koordination/FUER_NIELS_AM_ENDE.md.",
+  "naechstes": "Wartet auf den App-Eintrag bei Apple (später). Danach Testversion hochladen. Ihr Design-Ja (20.12.) ist eingearbeitet: gebauter Stand = Ihre Wahl; Grundstil bleibt Mint, Signal-Rot ist auf Wunsch eine Zeile.",
+  "niels_muss": "Nichts sofort. Der App-Eintrag bei Apple ist auf „Später“ gestellt (Ihre Antwort 20.12.) und steht nur noch in der Sammelliste für das Ende.",
   "aufgaben": [
     {
       "nr": 1,
@@ -487,6 +487,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-23",
+      "text": "Antworten vom 20.12. eingearbeitet: Design „Empfehlung bauen“ entspricht dem gebauten Stand; App-Eintrag „Später“ – Frage geschlossen."
+    },
     {
       "datum": "2026-12-18",
       "text": "14 echte Bildschirmfotos; „1 Befund“ korrigiert; Prüflauf grün. TestFlight wartet nur auf den App-Eintrag."

@@ -365,7 +365,9 @@
   "Andere Wahl (bitte im Kommentar)"
  ],
  "empfehlung": "Empfehlung bauen (vorausgewählt)",
- "status": "offen",
+ "status": "erledigt",
  "datum": "2026-12-15",
- "stile_bild": "Apps/Autolupe/entwuerfe/bilder/stile.jpg"
+ "stile_bild": "Apps/Autolupe/entwuerfe/bilder/stile.jpg",
+ "antwort": "erledigt",
+ "antwort_eingearbeitet": "2026-12-23"
 }
