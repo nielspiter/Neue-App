@@ -1,33 +1,32 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-begruessung -shotStage 0
-2-fragebogen-ziel -shotStage 0 -shotQuestion 2
-3-plan -shotStage 1 -seedDemo YES
-4-heute -shotStage 2 -seedDemo YES
-5-aufzeichnen -shotStage 2 -seedDemo YES -shotOpen record
+light
 6-auswertung -shotStage 2 -seedDemo YES -shotOpen summary
-6b-alle-kilometer -shotStage 2 -seedDemo YES -shotOpen summary -shotSplits YES
-6c-gespeichert -shotStage 2 -seedDemo YES -startTab history -shotOpen saved
-7-runden -shotStage 2 -seedDemo YES -startTab routes
-8-verlauf -shotStage 2 -seedDemo YES -startTab history
-9-ich -shotStage 2 -seedDemo YES -startTab me
-10-bezahlseite -shotStage 2 -seedDemo YES -shotOpen plus
-13-standort-aus -shotStage 2 -seedDemo YES -shotOpen locationOff
-29-neue-runde -shotStage 2 -seedDemo YES -shotOffer YES
-14-erster-tag -shotStage 2 -shotEmpty YES
+k4-heute -shotStage 2 -seedDemo YES
 15-heute-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-16-aufzeichnen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k5-aufzeichnen -shotStage 2 -seedDemo YES -shotOpen record
 17-auswertung-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-18-runden-groesste-schrift -shotStage 2 -seedDemo YES -startTab routes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-19-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen plus -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-20-heute-en -shotStage 2 -seedDemo YES -AppleLanguages (en) -AppleLocale en_US
+k6-auswertung -shotStage 2 -seedDemo YES -shotOpen summary
 21-auswertung-en -shotStage 2 -seedDemo YES -shotOpen summary -AppleLanguages (en) -AppleLocale en_US
-22-aufzeichnen-pl -shotStage 2 -seedDemo YES -shotOpen record -AppleLanguages (pl) -AppleLocale pl_PL
-23-bezahlseite-pl -shotStage 2 -seedDemo YES -shotOpen plus -AppleLanguages (pl) -AppleLocale pl_PL
-26-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-27-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-28-fragebogen-pl -shotStage 0 -shotQuestion 2 -AppleLanguages (pl) -AppleLocale pl_PL
+k6b-alle-kilometer -shotStage 2 -seedDemo YES -shotOpen summary -shotSplits YES
+1-begruessung -shotStage 0
+k7-runden -shotStage 2 -seedDemo YES -startTab routes
+1-begruessung -shotStage 0
+k8-verlauf -shotStage 2 -seedDemo YES -startTab history
+1-begruessung -shotStage 0
+k10-bezahlseite -shotStage 2 -seedDemo YES -shotOpen plus
+1-begruessung -shotStage 0
+k29-neue-runde -shotStage 2 -seedDemo YES -shotOffer YES
+1-begruessung -shotStage 0
+k15-heute-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+1-begruessung -shotStage 0
+k16-aufzeichnen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+1-begruessung -shotStage 0
+k17-auswertung-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+1-begruessung -shotStage 0
+k18-runden-groesste-schrift -shotStage 2 -seedDemo YES -startTab routes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+1-begruessung -shotStage 0
+k19-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen plus -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+1-begruessung -shotStage 0
+k23-bezahlseite-pl -shotStage 2 -seedDemo YES -shotOpen plus -AppleLanguages (pl) -AppleLocale pl_PL
 dark
-11-heute-dunkel -shotStage 2 -seedDemo YES
-12-aufzeichnen-dunkel -shotStage 2 -seedDemo YES -shotOpen record
 24-auswertung-dunkel -shotStage 2 -seedDemo YES -shotOpen summary
-25-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotOpen plus
+k11-heute-dunkel -shotStage 2 -seedDemo YES
