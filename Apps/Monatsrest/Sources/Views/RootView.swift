@@ -341,10 +341,14 @@ struct RootView: View {
         ExportFile.clear()
         store.removeOrphanPhotos()
         let values = UserDefaults.standard
+        #if DEBUG
+        // Bildschirmfotos: jedes Bild beginnt mit leeren Daten, sonst zeigt es die Beispiele des vorigen.
+        if values.object(forKey: "shotStage") != nil, !Self.didSeed { store.eraseAll() }
+        #endif
         if values.bool(forKey: "seedDemo"), !Self.didSeed {
-            Self.didSeed = true
             DemoData.seed(into: store, kind: values.string(forKey: "demo") ?? "")
         }
+        Self.didSeed = true
         if store.loaded == .damaged { message = Message(title: T("damaged.title"), text: T("damaged.text")) }
         shotStart(values)
         Task { await NoticeReminders.refresh(store) }
