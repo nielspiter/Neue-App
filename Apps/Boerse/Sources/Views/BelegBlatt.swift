@@ -94,7 +94,8 @@ struct PapierZeile: View {
                 VStack(alignment: .leading, spacing: 2) { beschriftung; betrag.fixedSize(horizontal: false, vertical: true) }
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else if rechts.count <= 18 {
-                HStack(alignment: .firstTextBaseline, spacing: 12) { beschriftung; Spacer(minLength: 0); betrag.lineLimit(1).fixedSize() }
+                // Bricht die Beschriftung der markierten Zeile um, steht der Betrag mit ihrer letzten Zeile auf dem Strich.
+                HStack(alignment: markiert ? .lastTextBaseline : .firstTextBaseline, spacing: 12) { beschriftung; Spacer(minLength: 0); betrag.lineLimit(1).fixedSize() }
             } else {
                 // Lange Angaben vom Beleg (Kennung, ganzer Satz): darunter, wenn sie daneben nicht passen.
                 ViewThatFits(in: .horizontal) {

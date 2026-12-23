@@ -72,10 +72,11 @@ enum Tausender {
     static func trenne(_ text: String, locale: Locale = AppSprache.locale) -> String {
         var zeichen = locale.groupingSeparator ?? ""
         var ergebnis = text
-        // Leerraum als Trenner immer schmal und geschützt.
+        // Leerraum als Trenner immer geschützt. U+00A0, weil Sora und Figtree den schmalen Abstand U+202F nicht kennen:
+        // Die Ersatzschrift macht ihn neben großen Ziffern breiter statt schmaler.
         if zeichen.isEmpty || zeichen.allSatisfy(\.isWhitespace) {
-            zeichen = "\u{202F}"
-            ergebnis = ergebnis.replacingOccurrences(of: "(?<=\\d)[\u{00A0}\u{0020}\u{2009}](?=\\d{3}(?!\\d))", with: zeichen, options: .regularExpression)
+            zeichen = "\u{00A0}"
+            ergebnis = ergebnis.replacingOccurrences(of: "(?<=\\d)[\u{202F}\u{0020}\u{2009}](?=\\d{3}(?!\\d))", with: zeichen, options: .regularExpression)
         }
         return ergebnis.replacingOccurrences(of: "(?<!\\d)(\\d)(\\d{3})(?!\\d)", with: "$1" + NSRegularExpression.escapedTemplate(for: zeichen) + "$2",
                                              options: .regularExpression)

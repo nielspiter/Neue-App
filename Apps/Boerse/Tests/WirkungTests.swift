@@ -650,7 +650,7 @@ final class WirkungTests: XCTestCase {
 
     /// Tausender auch bei vier Stellen, in jeder Sprache, und die Eingabe versteht sie wieder.
     func testThousandsAreAlwaysSeparated() {
-        for (kennung, soll) in [("de", "1.000"), ("en", "1,000"), ("fr", "1\u{202F}000"), ("es", "1.000"), ("it", "1.000"), ("pl", "1\u{202F}000"), ("nl", "1.000")] {
+        for (kennung, soll) in [("de", "1.000"), ("en", "1,000"), ("fr", "1\u{00A0}000"), ("es", "1.000"), ("it", "1.000"), ("pl", "1\u{00A0}000"), ("nl", "1.000")] {
             let ort = Locale(identifier: kennung)
             let text = Tausender.trenne(1000.0.formatted(.number.locale(ort)), locale: ort)
             XCTAssertEqual(text, soll, kennung)
@@ -658,7 +658,7 @@ final class WirkungTests: XCTestCase {
             XCTAssertEqual(Tausender.trenne(27_380.5.formatted(.number.precision(.fractionLength(2)).locale(ort)), locale: ort).filter(\.isNumber), "2738050", kennung)
         }
         let polnisch = Tausender.trenne(1000.0.formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(Locale(identifier: "pl"))), locale: Locale(identifier: "pl"))
-        XCTAssertTrue(polnisch.hasPrefix("1\u{202F}000"), polnisch)
+        XCTAssertTrue(polnisch.hasPrefix("1\u{00A0}000"), polnisch)
         XCTAssertEqual(Tausender.trenne("630,50 €", locale: Locale(identifier: "pl")), "630,50 €")
         XCTAssertEqual(ProfilView.betrag("1000,50", locale: Locale(identifier: "de")), 1000.5)
         XCTAssertEqual(ProfilView.betrag("801.5", locale: Locale(identifier: "en")), 801.5)
