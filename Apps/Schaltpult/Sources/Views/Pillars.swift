@@ -79,7 +79,7 @@ struct VolumePillar: View {
         return VStack(spacing: 0) {
             // Sehr niedrig (Tastatur offen): nur eins von beiden.
             if let level { Text("\(level)").font(.system(size: large && size.height >= 250 ? 40 : 34, weight: .semibold)).monospacedDigit() }
-            if level == nil || size.height >= 200 {
+            if level == nil || PillarMetrics.holdsNumberAndWord(size.height) {
                 Text(word).font(.system(size: font, weight: level == nil || large ? .semibold : .medium)).lineLimit(1)
             }
         }
@@ -143,6 +143,8 @@ struct SlideSteps: Equatable {
 }
 
 enum PillarMetrics {
+    /// Zahl und Wort passen zwischen Plus und Minus; nur bei offener iPhone-Tastatur ist die Säule niedriger.
+    static func holdsNumberAndWord(_ height: CGFloat) -> Bool { height >= 185 }
     static func symbol(_ large: Bool) -> CGFloat { large ? 32 : 28 }
     /// Abstand des Zeichens von der Mitte seiner Hälfte, nach außen: Es sitzt 54 pt vom Rand (niedrige Säule: 42 pt).
     static func shift(_ height: CGFloat) -> CGFloat { height / 4 - (height < 200 ? 34 : (height < 250 ? 42 : 54)) }

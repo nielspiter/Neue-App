@@ -60,6 +60,7 @@ final class MasseTests: XCTestCase {
                 let nah = CGPoint(x: min(max(l.ringMid.x, e.minX), e.maxX), y: min(max(l.ringMid.y, e.minY), e.maxY))
                 XCTAssertGreaterThan(hypot(nah.x - l.ringMid.x, nah.y - l.ringMid.y), l.ring, was)
             }
+            XCTAssertTrue(PillarMetrics.holdsNumberAndWord(l.pillarHeight), "\(was): „Ton“ steht immer unter der Zahl")
             // Ein Pfeil hat zwischen OK und Rand mindestens 44 pt.
             XCTAssertGreaterThanOrEqual(l.ring - l.ok, 44, was)
         } }
