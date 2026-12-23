@@ -41,7 +41,7 @@ struct SearchView: View {
 
     /// Startet von selbst, sobald die Seite wirklich zu sehen ist (nicht hinter dem Foto vom Typenschild).
     private func begin() {
-        guard connector.phase == .idle, isAdding ? nav.path.last == .search : nav.path.isEmpty else { return }
+        guard connector.phase == .idle, isAdding ? nav.path.last == .search : nav.path.isEmpty && store.devices.isEmpty else { return }
         connector.search()
     }
 

@@ -4,7 +4,7 @@ import SwiftUI
 /// Alles steht fest an seinem Platz (`PultLayout`); in keinem Zustand verschiebt sich etwas.
 struct PultView: View {
     @Environment(\.dynamicTypeSize) private var size
-    @State private var digits = ShotArgs.state == "digits"
+    @State private var digits = ShotArgs.has("digits")
 
     var body: some View {
         GeometryReader { geo in
