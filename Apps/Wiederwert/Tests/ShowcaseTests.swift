@@ -60,7 +60,7 @@ final class ShowcaseTests: XCTestCase {
     }
 
     func testMissingSizeIsSaidPlainly() throws {
-        let item = ClosetItem(analysis: try analysis(group: "tops", category: "Pullover"), photo: nil, strategy: .fair)
+        let item = ClosetItem(analysis: try analysis(group: "knitwear", category: "Pullover"), photo: nil, strategy: .fair)
         let line = WareLine.make(StackRowContent(item: item, showPrice: true), item: item)
         if case .size? = MissingField.of(try XCTUnwrap(item.analysis), facts: item.confirmedFacts, dimensions: nil) {
             XCTAssertEqual(line.text, T("show.line.size"))
