@@ -13,6 +13,14 @@ Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für eine
 - Rezept `mold` geändert (Sprachen, Anrede, kein Anfassen/Riechen): wirkt erst nach neuem Veröffentlichen des Vermittlers (`proxy.yml`).
 - Nur am Gerät prüfbar: echte Mitteilungen samt Antippen, Kamera mit Vorlage, Qualität der KI-Antworten, Einkreisen mit dem Finger.
 
+## Stand 23.12.2026 ca. 17:50 Wien (Konto 1, Besitzer)
+
+- Inhaber: Ansprache „du“ (Frage wandklar-ansprache). Die Umstellung auf „Sie“ vom 22.12. (966fe1b0) ist zurückgenommen: deutsche Texte duzen,
+  Brief an den Vermieter bleibt höflich; Test `testGermanIsInformal` (Commit d3fd67e8).
+- Prüflauf 51366359401 zweimal ohne Mac-Rechner abgebrochen („not acquired by Runner“, kein Code-Fehler). Beim nächsten Wecker einmal
+  `rerun-failed-jobs`, danach TestFlight.
+- Astra-Guthaben wieder da; `frage-design-murento-blind-1` wartet in der Warteschlange (Bilder vom 17.12., Gestaltung seit 22.12. neu).
+
 ## Stand 17.12.2026 ca. 09:30 Wien (Konto 1, Besitzer)
 
 - Bildschirmfotos endlich da (6. Versuch, `docs/screenshots/Wandklar-*.jpg`, 17.12. 07:23 UTC).
