@@ -638,8 +638,9 @@ struct ZusatzText: View {
 
     var body: some View {
         if let zusatz {
-            Text(vorn.isEmpty ? "" : vorn + " · ").foregroundStyle(Palette.neben) + wort(zusatz)
-                + Text(zusatz.rest.isEmpty ? "" : ", " + zusatz.rest).foregroundStyle(Palette.neben)
+            let anfang = Text(vorn.isEmpty ? "" : vorn + " · ").foregroundStyle(Palette.neben)
+            let ende = Text(zusatz.rest.isEmpty ? "" : ", " + zusatz.rest).foregroundStyle(Palette.neben)
+            anfang + wort(zusatz) + ende
         } else {
             Text(vorn).foregroundStyle(Palette.neben)
         }

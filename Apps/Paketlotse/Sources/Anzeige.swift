@@ -126,7 +126,8 @@ extension Shipment {
     /// Eine Zeile als ein Satz für VoiceOver: „Kinderbett, Hermes, Problem“.
     func vorlesen(now: Date = .now) -> String {
         if Ledger.group(of: self, now: now) == .pickup { return vorlesenAbholung(now: now) }
-        return ([displayTitle] + (hasName ? [carrier.displayName] : []) + [zusatz(now: now).ganz]).joined(separator: ", ")
+        let teile: [String] = [displayTitle, hasName ? carrier.displayName : "", zusatz(now: now).ganz]
+        return teile.filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     /// „Winterjacke, Code 4 8 2 9 1 3, Packstation 127, Lindenstraße 4, Abholen bis Dienstag, 29. Dezember, Noch 6 Tage“.
