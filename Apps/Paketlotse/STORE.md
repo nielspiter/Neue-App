@@ -53,7 +53,7 @@ Kein Konto, keine Werbung, kein Zugriff auf dein Postfach. Deine Sendungen werde
 
 Funktioniert mit DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichischer Post, Schweizer Post, PostNL und weltweit über 17TRACK. Pakuno ist unabhängig und gehört zu keinem Paketdienst.
 
-Gratis: bis zu 5 offene Sendungen und 2 offene Rücksendungen mit allen Grundfunktionen. Pakuno Plus (Jahr oder Monat, 7 Tage gratis testen) hebt die Grenzen auf. Kein Wochenabo. Kündbar jederzeit in den iPhone-Einstellungen.
+Gratis: bis zu 5 offene Sendungen und 2 offene Retouren mit allen Grundfunktionen. Pakuno Plus (Jahr oder Monat, 7 Tage gratis testen) hebt die Grenzen auf. Kein Wochenabo. Kündbar jederzeit in den iPhone-Einstellungen.
 
 In 8 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch.
 
@@ -326,7 +326,7 @@ W 8 językach: niemiecki, angielski, francuski, hiszpański, włoski, portugalsk
 | Abholcode groß, Ort und Frist | `Views/PickupSlip.swift`, `Views/PickupView.swift` |
 | Erinnerung vor der Abholfrist, Rücksendefrist, Erstattung | `PaketlotseApp.swift` (`ReminderPlanner`) |
 | wie viel Geld noch kommt | `Models.swift` (`Ledger.refundPendingSum`), `Views/ReturnsView.swift` |
-| 5 Sendungen und 2 Rücksendungen gratis | `Models.swift` (`freeOpenShipments`, `freeOpenReturns`) |
+| 5 Sendungen und 2 Retouren gratis | `Models.swift` (`freeOpenShipments`, `freeOpenReturns`) |
 | Kamera liest nur die Nummer, Bild wird nicht gespeichert | `LabelScanner` (nur erkannter Text, kein Foto) |
 | kein Konto, keine Werbung, kein Postfach | kein solcher Baustein im Quelltext |
 

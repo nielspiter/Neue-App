@@ -54,7 +54,7 @@
 "pickup.deadline" = "Abholen bis";
 "pickup.footer" = "Vor Ende der Frist erinnert dich die App. Packstationen, die nur die DHL-App akzeptieren, öffnen sich mit diesem Code nicht.";
 "pickup.empty.title" = "Nichts abzuholen";
-"pickup.empty.text" = "Liegt ein Paket in der Packstation oder Filiale, setze den Stand auf „Liegt zur Abholung“ und trage den Code ein.";
+"pickup.empty.text" = "Liegt ein Paket bereit? Wähle es aus und trage den Code ein.";
 "pickup.edit" = "Angaben ändern";
 "pickup.overdue" = "Frist abgelaufen (%@)";
 "pickup.done" = "Abgeholt";
@@ -130,9 +130,7 @@
 "returns.next.setDeadline" = "Rücksendefrist eintragen";
 "status.attempted" = "Zustellversuch";
 "status.delayed" = "Verzögert";
-"me.plan.count" = "%d von %d aktiven Sendungen (gratis)";
-"me.plan.free" = "Ein Platz wird frei, sobald eine Sendung zugestellt oder gelöscht ist.";
-"me.plan.full" = "Alle Plätze belegt. Ein Platz wird frei, sobald eine Sendung zugestellt ist – oder mit Plus unbegrenzt.";
+"me.plan.free" = "Ein Platz wird frei, sobald eine Sendung zugestellt ist.";
 "settings.remind.expected" = "Liefertag";
 "settings.remind.pickup" = "Abholfrist (Vortag)";
 "settings.remind.returnBy" = "Rücksendefrist (2 Tage vorher)";
@@ -147,11 +145,8 @@
 "pay.year" = "Jährlich";
 "pay.month" = "Monatlich";
 "pay.per" = "pro %@";
-"pay.trial.note" = "%d Tage gratis testen";
 "pay.period.year" = "Jahr";
 "pay.period.month" = "Monat";
-"pay.fine.trial" = "%1$d Tage gratis. Erste Abbuchung am %2$@: %3$@ pro %4$@. Verlängert sich automatisch. Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.";
-"pay.fine.plain" = "%1$@ pro %2$@. Verlängert sich automatisch, jederzeit in den Einstellungen kündbar.";
 "pay.reminder" = "Wir erinnern dich an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
 "pay.reminder.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor der Gratis-Test endet.";
 "pay.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.";
@@ -170,8 +165,8 @@
 "pay.restore" = "Wiederherstellen";
 "pay.terms" = "Bedingungen";
 "pay.privacy" = "Datenschutz";
-"pay.line.trial" = "Erste Abbuchung %1$@: %2$@ pro %3$@";
-"pay.line" = "%1$@ pro %2$@, jederzeit kündbar";
+"pay.line.trial" = "Erste Abbuchung %1$@: %2$@ pro %3$@.";
+"pay.line" = "%1$@ pro %2$@.";
 "onb.price.trial" = "Kostenlos nutzbar. Plus ist freiwillig: %1$d Tage gratis, danach %2$@ pro %3$@.";
 "onb.price" = "Kostenlos nutzbar. Plus ist freiwillig: %1$@ pro %2$@.";
 "onb.price.none" = "Kostenlos nutzbar. Plus ist freiwillig.";
@@ -196,7 +191,7 @@
 "returns.next.waiting" = "Wartet auf das Geld";
 "remind.pickup.today" = "Heute ist der letzte Abholtag (%@).";
 "remind.tooLate" = "Für eine Erinnerung vor dieser Frist ist es zu spät.";
-"me.count.shipments" = "Offene Sendungen";
+"me.count.shipments" = "Aktive Sendungen";
 "me.count.returns" = "Offene Retouren";
 "q.welcome.line" = "Dazu alle Pakete und Retouren in einer Liste. Bis zu 5 offene Sendungen gratis, ohne Konto.";
 "detail.againToday" = "Heute wieder in Zustellung";
@@ -261,3 +256,7 @@
 "returns.delete.confirm" = "Diese Retoure löschen?";
 "state.open" = "ausgeklappt";
 "state.closed" = "eingeklappt";
+"me.plan.value" = "%d von %d";
+"pickup.choose" = "Paket auswählen";
+"q.welcome.short" = "Alle Pakete und Retouren in einer Liste.";
+"pay.renews" = "Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf.";

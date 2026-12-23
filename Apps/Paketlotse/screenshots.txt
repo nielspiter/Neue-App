@@ -6,6 +6,7 @@
 2c-start-ohne-termine -shotStage 2 -seedDemo YES -demo ohne
 2d-start-probleme -shotStage 2 -seedDemo YES -demo problem
 2e-start-drei -shotStage 2 -seedDemo YES -demo drei
+2i-start-fuenf-heute -shotStage 2 -seedDemo YES -demo fuenf
 2f-start-lang -shotStage 2 -seedDemo YES -demo lang
 2g-start-heute-offen -shotStage 2 -seedDemo YES -demo drei -shotToday YES
 2h-leer -shotStage 2
@@ -13,7 +14,9 @@
 3b-abholen-drei -shotStage 2 -seedDemo YES -demo drei -startTab pickup
 3c-abholen-ohne-angaben -shotStage 2 -seedDemo YES -demo frist -startTab pickup
 3d-abholen-letzter-tag -shotStage 2 -seedDemo YES -demo letzter -startTab pickup -shotUndo YES
-3e-abholen-leer -shotStage 2 -startTab pickup
+3e-abholen-leer -shotStage 2 -seedDemo YES -demo ohne -startTab pickup
+3k-abholen-leer-nichts-unterwegs -shotStage 2 -startTab pickup
+3l-paket-auswaehlen -shotStage 2 -seedDemo YES -demo ohne -startTab pickup -shotChoose YES
 3f-angaben-aendern -shotStage 2 -seedDemo YES -startTab pickup -shotEdit YES
 3h-code-eintragen -shotStage 2 -seedDemo YES -demo frist -startTab pickup -shotEdit YES -shotCode YES
 3i-abholen-drei-tage -shotStage 2 -seedDemo YES -demo tage3 -startTab pickup
@@ -25,10 +28,10 @@
 5-retouren -shotStage 2 -seedDemo YES -startTab returns -shotDone YES
 5b-neue-retoure -shotStage 2 -startTab returns -shotReturn YES
 5c-retouren-leer -shotStage 2 -startTab returns
-6-kamera -shotStage 2 -shotAdd YES -shotScan YES
+6-kamera -shotStage 2 -shotAdd YES -shotScan YES -shotPaste 1Z999AA10123456784
 6b-erkannt -shotStage 2 -shotAdd YES -shotScan YES -shotNumber 1Z999AA10123456784
 6c-mehrdeutig -shotStage 2 -shotAdd YES -shotNumber 01234567890123
-6d-kamera-verweigert -shotStage 2 -shotAdd YES -shotCamera denied
+6d-kamera-verweigert -shotStage 2 -shotAdd YES -shotCamera denied -shotPaste 1Z999AA10123456784
 6e-dienst-gewaehlt -shotStage 2 -shotAdd YES -shotNumber 01234567890123 -shotCarrier hermes
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 8-archiv -shotStage 2 -seedDemo YES -startTab archive
@@ -49,6 +52,9 @@
 11-start-lange-namen-groesste-schrift-pl -shotStage 2 -seedDemo YES -demo problem -app.language pl -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-sendung-groesste-schrift -shotStage 2 -seedDemo YES -shotDetail today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-retouren-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-abholen-leer-groesste-schrift -shotStage 2 -seedDemo YES -demo ohne -startTab pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-neue-sendung-groesste-schrift -shotStage 2 -shotAdd YES -shotCamera denied -shotPaste 1Z999AA10123456784 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-start-fuenf-groesste-schrift -shotStage 2 -seedDemo YES -demo fuenf -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-erkannt-groesste-schrift -shotStage 2 -shotAdd YES -shotNumber 1Z999AA10123456784 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-neue-retoure-groesste-schrift -shotStage 2 -startTab returns -shotReturn YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -56,6 +62,9 @@
 11-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 12-start-dunkel -shotStage 2 -seedDemo YES
+12-start-fuenf-dunkel -shotStage 2 -seedDemo YES -demo fuenf
+12-neue-sendung-dunkel -shotStage 2 -shotAdd YES -shotScan YES -shotPaste 1Z999AA10123456784
+12-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 12-abholen-dunkel -shotStage 2 -seedDemo YES -startTab pickup
 12-sendung-dunkel -shotStage 2 -seedDemo YES -shotDetail today
 12-retouren-dunkel -shotStage 2 -seedDemo YES -startTab returns
@@ -66,6 +75,9 @@ light
 klein
 13-klein-willkommen -shotStage 0
 13-klein-start -shotStage 2 -seedDemo YES
+13-klein-start-fuenf -shotStage 2 -seedDemo YES -demo fuenf
+13-klein-neue-sendung -shotStage 2 -shotAdd YES -shotCamera denied -shotPaste 1Z999AA10123456784
+13-klein-abholen-leer -shotStage 2 -seedDemo YES -demo ohne -startTab pickup
 13-klein-start-abholung -shotStage 2 -seedDemo YES -demo abholung
 13-klein-abholen -shotStage 2 -seedDemo YES -startTab pickup
 13-klein-abholen-vierzehn-tage -shotStage 2 -seedDemo YES -demo tage14 -startTab pickup

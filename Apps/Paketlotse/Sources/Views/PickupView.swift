@@ -5,6 +5,7 @@ import PhotoCore
 /// „Abholen“: Name, Ort und der Code, aus einem Meter lesbar; darunter die Frist als Klebeband und „Abgeholt“.
 struct PickupView: View {
     @Environment(AppNav.self) private var nav
+    @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.accessibilityReduceMotion) private var ruhig
@@ -13,6 +14,8 @@ struct PickupView: View {
     @State private var gerissen = false
     @State private var weg = false
     @State private var bearbeiten: Bearbeitung?
+    /// „Paket auswählen“ auf der leeren Seite.
+    @State private var waehlt = false
     @AccessibilityFocusState private var fokus: Bool
 
     private var gross: Bool { stufe.isAccessibilitySize }
@@ -31,18 +34,26 @@ struct PickupView: View {
                         .transition(.opacity)
                     weitere(alle.filter { $0.uuid != s.uuid })
                 } else {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Getrennt(T("pickup.empty.title")).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
-                        Text(T("pickup.empty.text")).schrift(.unterzeile).foregroundStyle(Palette.neben)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 52)
+                    leerseite
                 }
             }
             .navigationDestination(for: AppNav.Ziel.self) { Zielseite(ziel: $0) }
             .modifier(BrightWhileVisible(active: !alle.isEmpty))
         }
-        .sheet(item: $bearbeiten) { PickupEditor(shipment: $0.sendung, mitCode: $0.code) }
+        .sheet(item: $bearbeiten) { PickupEditor(shipment: $0.sendung, mitCode: $0.code, bereit: $0.bereit) }
+        .sheet(isPresented: $waehlt) { PaketWahl() }
+        // Von hier aus neu angelegt: Jetzt fehlt nur noch der Code.
+        .onChange(of: nav.codeFuer, initial: true) { _, id in
+            guard let id else { return }
+            nav.codeFuer = nil
+            if let s = shipments.first(where: { $0.uuid == id }) { bearbeiten = Bearbeitung(sendung: s, code: true, bereit: true) }
+        }
+        // Nur für Bildschirmfotos: `-shotChoose YES` öffnet „Paket auswählen“.
+        .task {
+            guard UserDefaults.standard.bool(forKey: "shotChoose") else { return }
+            try? await Task.sleep(for: .milliseconds(600))
+            waehlt = true
+        }
         // Nur für Bildschirmfotos: `-shotEdit YES` öffnet „Angaben ändern“, mit `-shotCode YES` gleich im Codefeld.
         .onChange(of: alle.count, initial: true) { _, _ in
             guard UserDefaults.standard.bool(forKey: "shotEdit") else { return }
@@ -52,6 +63,23 @@ struct PickupView: View {
                 bearbeiten = oben.map { Bearbeitung(sendung: $0, code: UserDefaults.standard.bool(forKey: "shotCode")) }
             }
         }
+    }
+
+    /// Nichts abzuholen: Der Knopf führt über die Sendung bis zum Codefeld. Ist nichts unterwegs, wird sie zuerst angelegt.
+    private var leerseite: some View {
+        let unterwegs = shipments.contains(where: \.isOpen)
+        return VStack(alignment: .leading, spacing: 0) {
+            Getrennt(T("pickup.empty.title")).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
+            Text(T("pickup.empty.text")).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 8)
+            Button(T(unterwegs ? "pickup.choose" : "add.title")) {
+                if unterwegs { waehlt = true } else { nav.anlegenZumAbholen(shipments: shipments, plus: core.purchases.hasAccess) }
+            }
+            .buttonStyle(KnopfStil())
+            .accessibilityIdentifier("choosePickup")
+            .padding(.top, 28)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, gross ? 16 : 52)
     }
 
     @ViewBuilder
@@ -211,7 +239,50 @@ struct GrosserCode: View {
 struct Bearbeitung: Identifiable {
     let sendung: Shipment
     var code = false
+    /// Speichern heißt auch: Es liegt zur Abholung.
+    var bereit = false
     var id: UUID { sendung.uuid }
+}
+
+/// „Paket auswählen“: die offenen Sendungen, nach dem Antippen im selben Blatt „Angaben ändern“ mit dem Zeiger im Codefeld.
+/// Ein Blatt statt zweier: So kann iOS das zweite nicht verschlucken. Bis „Speichern“ ändert sich an der Sendung nichts.
+struct PaketWahl: View {
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dismiss) private var dismiss
+    @Query private var shipments: [Shipment]
+    @State private var gewaehlt: Shipment?
+
+    var body: some View {
+        if let s = gewaehlt {
+            PickupEditor(shipment: s, mitCode: true, bereit: true)
+        } else {
+            VStack(spacing: 0) {
+                Kopfzeile(links: .schliessen) { dismiss() }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Getrennt(T("pickup.choose")).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                            .padding(.top, 8).padding(.bottom, 12)
+                        ForEach(Ledger.zurAuswahl(shipments, now: nav.heute)) { s in
+                            Button {
+                                Haptics.tick()
+                                gewaehlt = s
+                            } label: {
+                                SendungsZeile(sendung: s)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 24)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+            .padding(.horizontal, Mass.rand)
+            .padding(.top, 8)
+            .background(Palette.grund.ignoresSafeArea())
+        }
+    }
 }
 
 /// „Angaben ändern“: Code, Ort, Adresse und Frist. Gilt erst mit „Speichern“.
@@ -219,21 +290,19 @@ struct PickupEditor: View {
     let shipment: Shipment
     /// Gleich im Feld „Abholcode“ beginnen.
     let mitCode: Bool
+    /// Speichern trägt auch „Liegt zur Abholung“ ein.
+    let bereit: Bool
+    @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var code: String
-    @State private var ort: PickupPlace
-    @State private var adresse: String
-    @State private var frist: Date?
+    @State private var angaben: Abholangaben
     @FocusState private var schreibtCode: Bool
 
-    init(shipment: Shipment, mitCode: Bool = false) {
+    init(shipment: Shipment, mitCode: Bool = false, bereit: Bool = false) {
         self.shipment = shipment
         self.mitCode = mitCode
-        _code = State(initialValue: shipment.pickupCode)
-        _ort = State(initialValue: shipment.pickupPlace)
-        _adresse = State(initialValue: shipment.pickupAddress)
-        _frist = State(initialValue: shipment.pickupDeadline)
+        self.bereit = bereit
+        _angaben = State(initialValue: Abholangaben(shipment))
     }
 
     var body: some View {
@@ -246,16 +315,16 @@ struct PickupEditor: View {
                         .padding(.top, 8).padding(.bottom, 24)
                     Zeile {
                         Text(T("pickup.code")).accessibilityHidden(true)
-                        ClearField(T("ticket.noCode"), text: $code)
+                        ClearField(T("ticket.noCode"), text: $angaben.code)
                             .textInputAutocapitalization(.characters).autocorrectionDisabled()
                             .modifier(RechtsImFeld())
                             .focused($schreibtCode)
                             .accessibilityLabel(T("pickup.code"))
                             .accessibilityIdentifier("pickupCode")
                     }
-                    AuswahlZeile(T("pickup.place"), wahl: $ort, werte: PickupPlace.allCases) { T($0.titleKey) }
-                    Zeile { ClearField(T("pickup.address"), text: $adresse, axis: .vertical) }
-                    DatumZeile(titel: T("pickup.deadline"), leer: T("pickup.setDeadline"), tag: $frist)
+                    AuswahlZeile(T("pickup.place"), wahl: $angaben.ort, werte: PickupPlace.allCases) { T($0.titleKey) }
+                    Zeile { ClearField(T("pickup.address"), text: $angaben.adresse, axis: .vertical) }
+                    DatumZeile(titel: T("pickup.deadline"), leer: T("pickup.setDeadline"), tag: $angaben.frist)
                     Linie()
                     Text(zuSpaet ? T("remind.tooLate") : T("pickup.footer")).schrift(.klein).foregroundStyle(Palette.neben)
                         .fixedSize(horizontal: false, vertical: true)
@@ -281,18 +350,12 @@ struct PickupEditor: View {
         }
     }
 
-    private var geaendert: Bool {
-        code != shipment.pickupCode || ort != shipment.pickupPlace || adresse != shipment.pickupAddress || frist != shipment.pickupDeadline
-    }
+    private var geaendert: Bool { angaben != Abholangaben(shipment) }
 
-    private var zuSpaet: Bool { frist.map { ReminderPlanner.pickupDate($0) == nil } ?? false }
+    private var zuSpaet: Bool { angaben.frist.map { ReminderPlanner.pickupDate($0) == nil } ?? false }
 
     private func sichern() {
-        shipment.pickupCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        shipment.pickupPlace = ort
-        shipment.pickupAddress = adresse.trimmingCharacters(in: .whitespacesAndNewlines)
-        shipment.pickupDeadline = frist
-        try? context.save()
+        nav.sichere(angaben, fuer: shipment, bereit: bereit, in: context)
         Haptics.success()
         dismiss()
     }

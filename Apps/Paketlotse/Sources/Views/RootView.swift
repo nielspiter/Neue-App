@@ -24,7 +24,7 @@ struct RootView: View {
             }
         }
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
-        .fullScreenCover(item: $nav.blatt) { blatt in
+        .fullScreenCover(item: $nav.blatt, onDismiss: { nav.blattGeschlossen() }) { blatt in
             switch blatt {
             case .sendung: AddShipmentView()
             case .retoure: ReturnEditor(existing: nil)
@@ -66,6 +66,8 @@ struct RootView: View {
         case "archive": nav.path = [.archiv]
         default: break
         }
+        // Beispielnummer in der Zwischenablage: So ist „Einfügen“ zu sehen, wie nach dem Kopieren aus der Versandmail.
+        if let nummer = werte.string(forKey: "shotPaste") { UIPasteboard.general.string = nummer }
         if werte.bool(forKey: "shotAdd") { nav.blatt = .sendung }
         if werte.bool(forKey: "shotReturn") { nav.blatt = .retoure }
         if werte.bool(forKey: "shotUndo") {

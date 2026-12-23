@@ -52,7 +52,7 @@ struct AddShipmentView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if clean.isEmpty { aufnahme } else { dienst }
                     numberField
-                    if clean.isEmpty { einfuegen } else { nameUndSichern }
+                    if !clean.isEmpty { nameUndSichern } else if stufe.isAccessibilitySize, canPaste { einfuegen.padding(.top, 20) }
                 }
                 .padding(.horizontal, Mass.rand)
                 .padding(.bottom, 24)
@@ -104,14 +104,10 @@ struct AddShipmentView: View {
         }
     }
 
-    /// Liegt nichts in der Zwischenablage, gäbe es nichts einzufügen: Dann entfällt der Knopf.
-    @ViewBuilder
+    /// Steht rechts im leeren Nummernfeld, bei sehr großer Schrift darunter. Liegt nichts in der Zwischenablage, gäbe es nichts
+    /// einzufügen, und iOS zeigte den Knopf nur blass und gesperrt: Dann entfällt er.
     private var einfuegen: some View {
-        if canPaste {
-            // Ohne Kamera-Erlaubnis ist „Einstellungen öffnen“ der eine dunkle Knopf. Die Farbe steht nur beim Erzeugen fest, daher `id`.
-            PasteBar(leise: camera == .denied, onText: take).id(camera == .denied)
-                .frame(height: 56).padding(.top, 20).accessibilityIdentifier("pasteButton")
-        }
+        PasteBar(onText: take).fixedSize().accessibilityIdentifier("pasteButton")
     }
 
     private func hinweis(_ text: String) -> some View {
@@ -206,7 +202,7 @@ struct AddShipmentView: View {
     }
 
     private var numberField: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 12) {
             // Bei sehr großer Schrift in mehreren Zeilen, sonst wäre die Nummer abgeschnitten.
             ClearField(T("add.number"), text: $number, axis: stufe.isAccessibilitySize ? .vertical : .horizontal)
                 .schrift(.zeile)
@@ -226,9 +222,11 @@ struct AddShipmentView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("action.remove"))
+            } else if canPaste, !stufe.isAccessibilitySize {
+                einfuegen
             }
         }
-        .modifier(FeldLinie(aktiv: feld == .nummer))
+        .modifier(FeldLinie(aktiv: feld == .nummer, hoehe: 56))
     }
 
     @ViewBuilder
@@ -269,18 +267,18 @@ struct AddShipmentView: View {
         try? context.save()
         Haptics.success()
         Task { await ReminderPlanner.askAndRefresh(context) }
-        nav.tab = .shipments
-        nav.path = []
+        nav.angelegt(s)
         dismiss()
     }
 }
 
-/// Eingabefeld 52 hoch mit Linie darunter, beim Tippen in Textfarbe.
+/// Eingabefeld mit Linie darunter, beim Tippen in Textfarbe.
 private struct FeldLinie: ViewModifier {
     let aktiv: Bool
+    var hoehe: CGFloat = 52
 
     func body(content: Content) -> some View {
-        content.frame(minHeight: 52)
+        content.frame(minHeight: hoehe)
             .overlay(alignment: .bottom) { Rectangle().fill(aktiv ? Palette.text : Palette.linie).frame(height: 1).accessibilityHidden(true) }
     }
 }

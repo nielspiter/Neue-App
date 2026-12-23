@@ -759,10 +759,8 @@ struct BrightWhileVisible: ViewModifier {
     }
 }
 
-/// Einfügen-Knopf von Apple in voller Breite: liest die Zwischenablage ohne Rückfrage, weil iOS den Tipp selbst sieht.
+/// Einfügen-Knopf von Apple, so breit wie sein Wort und 44 hoch: liest die Zwischenablage ohne Rückfrage, weil iOS den Tipp selbst sieht.
 struct PasteBar: UIViewRepresentable {
-    /// Heller, wenn auf der Seite schon ein anderer Knopf der wichtigste ist.
-    var leise = false
     let onText: (String) -> Void
 
     func makeUIView(context: Context) -> Host {
@@ -770,11 +768,12 @@ struct PasteBar: UIViewRepresentable {
         host.onText = onText
         host.pasteConfiguration = UIPasteConfiguration(forAccepting: NSString.self)
         let look = UIPasteControl.Configuration()
-        look.baseBackgroundColor = UIColor(leise ? Palette.linie : Palette.text)
-        look.baseForegroundColor = UIColor(leise ? Palette.text : Palette.grund)
+        look.baseBackgroundColor = UIColor(Palette.einfuegen)
+        look.baseForegroundColor = UIColor(Palette.text)
         look.cornerStyle = .capsule
         look.displayMode = .labelOnly
         let control = UIPasteControl(configuration: look)
+        host.knopf = control
         control.target = host
         control.translatesAutoresizingMaskIntoConstraints = false
         host.addSubview(control)
@@ -787,8 +786,14 @@ struct PasteBar: UIViewRepresentable {
 
     func updateUIView(_ host: Host, context: Context) { host.onText = onText }
 
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView host: Host, context: Context) -> CGSize? {
+        let wunsch = host.knopf?.intrinsicContentSize ?? .zero
+        return CGSize(width: min(max(96, wunsch.width), Mass.textBreite), height: max(44, wunsch.height))
+    }
+
     final class Host: UIView {
         var onText: ((String) -> Void)?
+        weak var knopf: UIPasteControl?
 
         override func canPaste(_ itemProviders: [NSItemProvider]) -> Bool { itemProviders.contains { $0.canLoadObject(ofClass: NSString.self) } }
 

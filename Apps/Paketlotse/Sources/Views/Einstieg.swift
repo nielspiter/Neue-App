@@ -15,8 +15,10 @@ struct Einstieg: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 beispiel.accessibilityHidden(true)
-                Text(T("q.welcome.line")).schrift(.unterzeile).foregroundStyle(Palette.neben)
+                Text(T(gross ? "q.welcome.short" : "q.welcome.line")).schrift(.unterzeile).foregroundStyle(Palette.neben)
                     .fixedSize(horizontal: false, vertical: true)
+                // Sehr große Schrift: Der Preis rollt mit, statt unten den halben Bildschirm zu belegen.
+                if gross { preis }
             }
             .padding(.horizontal, Mass.rand)
             .padding(.top, 28)
@@ -27,18 +29,17 @@ struct Einstieg: View {
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 12) {
-                Button(T("q.finish"), action: onFertig).buttonStyle(KnopfStil()).accessibilityIdentifier("einstiegWeiter")
-                Text(preisHinweis).schrift(.klein).foregroundStyle(Palette.neben)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                Button(action: onFertig) { Text(T("q.finish")).lineLimit(2).minimumScaleFactor(0.5) }
+                    .buttonStyle(KnopfStil()).accessibilityIdentifier("einstiegWeiter")
+                if !gross { preis.multilineTextAlignment(.center) }
             }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, Mass.rand)
             .padding(.top, 12)
             .padding(.bottom, 6)
             .frame(maxWidth: Mass.breiteste)
             .frame(maxWidth: .infinity)
             .background(Palette.grund.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { if gross { Linie() } }
         }
         .background(Palette.grund.ignoresSafeArea())
     }
@@ -60,6 +61,14 @@ struct Einstieg: View {
                 FristBandAnsicht(band: band).padding(.top, 16)
             }
         }
+    }
+
+    private var gross: Bool { stufe.isAccessibilitySize }
+
+    private var preis: some View {
+        Text(preisHinweis).schrift(.klein).foregroundStyle(Palette.neben)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     /// Der Preis steht schon hier, nicht erst auf der Bezahlseite.

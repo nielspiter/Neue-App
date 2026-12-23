@@ -63,7 +63,7 @@ struct ShipmentsView: View {
             if let erste = liste.first { heute(liste, erste) }
         case .abholen(let s):
             kopfKnopf(s) {
-                KopfTitel(bild: s, titel: T("start.pickup", s.displayTitle)) {
+                KopfTitel(bilder: [s], titel: T("start.pickup", s.displayTitle)) {
                     if gross {
                         AbholAngaben(sendung: s)
                     } else {
@@ -75,7 +75,7 @@ struct ShipmentsView: View {
             if !gross, !s.codeText.isEmpty { grosserCode(s) }
         case .ausnahme(let s):
             kopfKnopf(s) {
-                KopfTitel(bild: s, titel: s.displayTitle) {
+                KopfTitel(bilder: [s], titel: s.displayTitle) {
                     ZusatzText(vorn: s.hasName ? s.carrier.displayName : "", zusatz: s.zusatz(now: nav.heute)).schrift(.unterzeile)
                 }
             }
@@ -106,13 +106,13 @@ struct ShipmentsView: View {
     private func heute(_ liste: [Shipment], _ erste: Shipment) -> some View {
         if liste.count == 1 {
             kopfKnopf(erste) {
-                KopfTitel(bild: erste, titel: T("start.today.one", erste.displayTitle)) {
+                KopfTitel(bilder: [erste], titel: T("start.today.one", erste.displayTitle)) {
                     if erste.hasName { Text(erste.carrier.displayName).schrift(.unterzeile).foregroundStyle(Palette.neben) }
                 }
             }
         } else {
             Button { withAnimation(.easeInOut(duration: 0.2)) { heuteOffen.toggle() } } label: {
-                KopfTitel(bild: erste, titel: T("start.today.many", liste.count)) {
+                KopfTitel(bilder: liste, titel: T("start.today.many", liste.count)) {
                     if !heuteOffen {
                         Text(liste.map(\.displayTitle).joined(separator: ", ")).schrift(.unterzeile).foregroundStyle(Palette.neben)
                             .lineLimit(gross ? nil : 2)
@@ -120,6 +120,7 @@ struct ShipmentsView: View {
                 }
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(StartKopf.vorlesenHeute(liste))
             .accessibilityAddTraits(.isHeader)
             .accessibilityValue(T(heuteOffen ? "state.open" : "state.closed"))
             .accessibilityIdentifier("todayHeader")
@@ -217,15 +218,15 @@ struct ShipmentsView: View {
     }
 }
 
-/// Titel mit seinem Bild: der eine Blickfang von Start und Sendung.
+/// Titel mit seinem Bild, bei mehreren Paketen heute mit einem Bild je Paket: der eine Blickfang von Start und Sendung.
 struct KopfTitel<Darunter: View>: View {
-    var bild: Shipment? = nil
+    var bilder: [Shipment] = []
     let titel: String
     @ViewBuilder let darunter: () -> Darunter
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            KopfBild(sendung: bild)
+            KopfBild(sendungen: bilder)
             Getrennt(titel).foregroundStyle(Palette.text)
             darunter()
         }
@@ -237,19 +238,34 @@ struct KopfTitel<Darunter: View>: View {
     }
 }
 
-/// Großes Paket, unten bündig in einem Feld von 150 × 96. Entfällt auf niedrigen Bildschirmen, bei sehr großer Schrift und nach der Ankunft.
+/// Ein großes Paket oder bis zu drei nebeneinander, unten bündig in einem Feld von 96 Höhe. Entfällt auf niedrigen Bildschirmen, bei sehr großer Schrift und nach der Ankunft.
 struct KopfBild: View {
-    let sendung: Shipment?
+    let sendungen: [Shipment]
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
     var body: some View {
-        if let sendung, sendung.isOpen, !stufe.isAccessibilitySize, !Mass.niedrig {
-            PaketBild(sendung, breite: 150, hoehe: 96)
-                // „Bewegung reduzieren“: Das Band ist sofort da, statt sich über das Paket zu ziehen.
-                .animation(ruhig ? nil : .easeOut(duration: 0.3), value: sendung.statusRaw)
-                .frame(width: 150, height: 96, alignment: .bottomLeading)
-                .padding(.top, 8).padding(.bottom, 16)
+        let offen = sendungen.filter(\.isOpen)
+        if !offen.isEmpty, !stufe.isAccessibilitySize, !Mass.niedrig {
+            let reihe = PaketReihe(anzahl: offen.count, zeile: Mass.textBreite)
+            HStack(alignment: .bottom, spacing: PaketReihe.abstand) {
+                ForEach(offen.prefix(reihe.gezeichnet), id: \.uuid) { s in
+                    PaketBild(s, breite: reihe.breite, hoehe: reihe.hoehe)
+                        // „Bewegung reduzieren“: Das Band ist sofort da, statt sich über das Paket zu ziehen.
+                        .animation(ruhig ? nil : .easeOut(duration: 0.3), value: s.statusRaw)
+                        .transition(.opacity)
+                }
+                if reihe.mehr > 0 {
+                    // Feste Größe wie die Zeichnung daneben; die ganze Zahl steht im Titel darunter und wird dort vorgelesen.
+                    Text(verbatim: "+\(reihe.mehr)").font(.system(size: PaketReihe.schrift, weight: .semibold)).foregroundStyle(Palette.text)
+                        .fixedSize()
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(height: 96, alignment: .bottomLeading)
+            // Kommt eins an, rücken die übrigen nach; mit „Bewegung reduzieren“ ohne Bewegung.
+            .transaction { if ruhig { $0.animation = nil } }
+            .padding(.top, 8).padding(.bottom, 16)
         } else {
             Color.clear.frame(height: 8)
         }

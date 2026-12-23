@@ -50,6 +50,21 @@ enum PickupPlace: String, Codable, CaseIterable, Identifiable, Sendable {
     var titleKey: String { "place.\(rawValue)" }
 }
 
+/// Was im Blatt „Angaben ändern“ steht.
+struct Abholangaben: Equatable {
+    var code: String
+    var ort: PickupPlace
+    var adresse: String
+    var frist: Date?
+
+    init(_ s: Shipment) {
+        code = s.pickupCode
+        ort = s.pickupPlace
+        adresse = s.pickupAddress
+        frist = s.pickupDeadline
+    }
+}
+
 /// Eine Sendung, die zum Nutzer unterwegs ist (oder abgeholt werden muss).
 @Model
 final class Shipment {
@@ -278,7 +293,8 @@ enum Ledger {
         calendar.dateComponents([.day], from: noon(now, calendar: calendar), to: noon(date, calendar: calendar)).day ?? 0
     }
 
-    /// Ein vom Nutzer gewählter Tag, immer mittags: So bleibt es in jeder Zeitzone derselbe Tag.
+    /// Ein vom Nutzer gewählter Tag, immer mittags: So bleibt es auf Reisen derselbe Tag. Ausnahme: In Mitteleuropa eingetragen, rückt er
+    /// in Neuseeland, Samoa und Tonga (im Winter 12 oder mehr Stunden voraus) auf den Folgetag; zu Hause stimmt er wieder.
     static func noon(_ date: Date, calendar: Calendar = .current) -> Date {
         calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
     }

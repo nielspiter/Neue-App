@@ -96,6 +96,48 @@ final class AppNav {
         if frei { blatt = tab == .returns ? .retoure : .sendung } else { Kasse.shared.offen = true }
     }
 
+    /// „Nichts abzuholen“ und nichts unterwegs: Was jetzt angelegt wird, soll gleich eine Abholung werden.
+    private(set) var fuerAbholung = false
+    private var neueAbholung: UUID?
+    /// Für diese Sendung öffnet „Abholen“ jetzt das Blatt mit dem Codefeld.
+    var codeFuer: UUID?
+
+    func anlegenZumAbholen(shipments: [Shipment], plus: Bool) {
+        tab = .pickup
+        anlegen(shipments: shipments, returns: [], plus: plus)
+        fuerAbholung = blatt == .sendung
+    }
+
+    /// Neue Sendung gespeichert: zur Liste, oder zurück zu „Abholen“, wo gleich nach dem Code gefragt wird.
+    func angelegt(_ s: Shipment) {
+        if fuerAbholung {
+            neueAbholung = s.uuid
+        } else {
+            tab = .shipments
+            path = []
+        }
+    }
+
+    /// Erst wenn das Blatt zum Anlegen ganz zu ist, nimmt iOS das nächste an.
+    func blattGeschlossen() {
+        codeFuer = neueAbholung
+        neueAbholung = nil
+        fuerAbholung = false
+    }
+
+    /// Angaben zur Abholung speichern. `bereit`: Das Paket liegt jetzt zur Abholung, auch wenn der Code noch fehlt.
+    func sichere(_ a: Abholangaben, fuer s: Shipment, bereit: Bool, in context: ModelContext) {
+        s.pickupCode = a.code.trimmingCharacters(in: .whitespacesAndNewlines)
+        s.pickupPlace = a.ort
+        s.pickupAddress = a.adresse.trimmingCharacters(in: .whitespacesAndNewlines)
+        s.pickupDeadline = a.frist
+        if bereit {
+            if s.status != .pickupReady { eintragen(.pickupReady, fuer: s, in: context) }
+            pickupID = s.uuid
+        }
+        try? context.save()
+    }
+
     /// Angekommen oder abgeholt: wandert ins Archiv, fünf Sekunden lang umkehrbar.
     func angekommen(_ s: Shipment, text: String, in context: ModelContext) {
         let vorher = s.snapshot
@@ -253,7 +295,7 @@ enum ReminderPlanner {
             case .toSend:
                 if enabled.contains(.returnBy), let by = r.returnBy, let when = returnDate(by, now: now, calendar: calendar) {
                     out.append(Plan(id: prefix + "ret." + key, date: when, title: r.title,
-                                    body: T("remind.return", by.shortDay)))
+                                    body: T("remind.return", by.fullDay)))
                 }
             case .waitingRefund:
                 if enabled.contains(.refund), let by = r.refundBy {

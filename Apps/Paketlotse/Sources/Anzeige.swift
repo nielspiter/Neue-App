@@ -238,6 +238,22 @@ enum StartKopf: Equatable {
     case ausnahme(Shipment)
     case offen(Int)
     case leer
+
+    /// Mehrere Pakete heute als ein Satz: „Heute: 3 Pakete, Laufschuhe, Druckerpapier, Teekanne“.
+    static func vorlesenHeute(_ liste: [Shipment]) -> String {
+        ([T("start.today.many", liste.count)] + liste.map(\.displayTitle)).joined(separator: ", ")
+    }
+}
+
+extension Ledger {
+    /// „Paket auswählen“ auf der leeren Abholseite: alles, was noch unterwegs ist, in der Reihenfolge des Starts.
+    static func zurAuswahl(_ alle: [Shipment], now: Date = .now) -> [Shipment] {
+        let inhalt = StartInhalt.make(open: alle.filter { $0.isOpen && !$0.needsPickup }, now: now)
+        var heute: [Shipment] = []
+        if case .heute(let liste) = inhalt.kopf { heute = liste }
+        if case .ausnahme(let s) = inhalt.kopf { heute = [s] }
+        return heute + inhalt.ausnahmen + inhalt.unterwegs
+    }
 }
 
 /// Startseite: Kopf und Liste. Was im Kopf steht, steht nicht noch einmal in der Liste.
