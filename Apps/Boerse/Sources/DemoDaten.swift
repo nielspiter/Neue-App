@@ -1,6 +1,38 @@
 import Foundation
 import SwiftData
 
+/// Nur für automatische Bildschirmfotos im Testbau (`-shotStage`): fester Tag, damit alle Bilder dieselben Zahlen und Daten zeigen.
+enum Foto {
+    static var an: Bool {
+        #if DEBUG
+        return UserDefaults.standard.object(forKey: "shotStage") != nil
+        #else
+        return false
+        #endif
+    }
+
+    static var heute: Date? {
+        guard an else { return nil }
+        return Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12))
+    }
+}
+
+/// Der eine Beispielbeleg der App: Begrüßung, „Was passiert“, Erfassen und Bezahlseite zeigen ihn, im Beispieldepot ist er der neueste Kauf.
+enum Beispielbeleg {
+    static let isin = "IE00BK5BQT80"
+    static let name = "Vanguard FTSE All-World UCITS ETF (Dist)"
+    static let stueck = 5.0, kurs = 126.10, kurswert = 630.50, gebuehr = 1.50
+    static var datum: Date { Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 18, hour: 12)) ?? .now }
+    static var tag: String { datum.local(date: .numeric, time: .omitted) }
+
+    static var daten: BuchungsDaten {
+        BuchungsDaten(datum: datum, art: .kauf, isin: isin, stueck: stueck, kurs: kurs, betrag: kurswert, gebuehren: gebuehr)
+    }
+
+    /// Text der Abrechnung, wie ihn die Texterkennung liefert.
+    static var text: String { "Wertpapierabrechnung Kauf\nWertpapier " + name + "\n" + DemoDaten.zeilen(daten) }
+}
+
 /// Beispiel-Depot mit echten Wertpapieren für die leere Ansicht, Vorschauen und Bildschirmfotos (`-seedDemo YES`).
 /// Kurse sind Beispielwerte, Stand ist immer sichtbar.
 enum DemoDaten {
@@ -101,6 +133,13 @@ enum DemoDaten {
         ((try? context.fetch(FetchDescriptor<Position>())) ?? []).filter(\.beispiel).forEach { context.delete($0) }
         ((try? context.fetch(FetchDescriptor<Buchung>())) ?? []).filter(\.beispiel).forEach { context.delete($0) }
         try? context.save()
+    }
+
+    /// Nur für Bildschirmfotos (`-seedOne YES`): der erste eigene Beleg, auf dem Weg des Erfassens gespeichert.
+    @MainActor
+    static func ersterBeleg(in context: ModelContext) {
+        Verbuchung.speichere(Beispielbeleg.daten, name: Beispielbeleg.name, papierArt: .etf, quelle: .dokument,
+                             belegZeilen: zeilen(Beispielbeleg.daten), darfNeuePosition: true, in: context)
     }
 
     /// `alsBeispiel: false` nur für automatische Bildschirmfotos.

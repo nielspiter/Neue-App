@@ -1,33 +1,45 @@
 import SwiftUI
 import PhotoCore
 
-/// Nach dem Fragebogen: Aus einer Zeile des Belegs wird eine Zeile im Depot, sonst nichts. Der Steuerhinweis zum Land steht im Bereich „Ich“.
+/// Nach dem Fragebogen: Der markierte Kurswert läuft vom Beleg ins Depot, sonst nichts. Der Steuerhinweis zum Land steht im Bereich „Ich“.
 struct StartplanView: View {
     let answers: OnboardingAnswers
     let onContinue: () -> Void
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            inhalt(gestreckt: true)
-            ScrollView { inhalt(gestreckt: false) }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 10) {
-                Text(T("disclaimer.line"))
-                    .font(stil.notiz)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("plan.title"))
+                    .font(Stil.schrift(.sora, .semibold, 30, .title))
+                    .foregroundStyle(stil.tinte)
+                    .nebenbei()
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("plan.line"))
+                    .font(stil.reihe)
                     .foregroundStyle(stil.gedaempft)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .textGrenze()
+                    .padding(.top, 8)
+                BelegWirdDepot().padding(.top, 32)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, stil.rand)
+            .padding(.top, Geraet.klein ? 8 : 24).padding(.bottom, 20)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 4) {
                 Button(T("plan.start.first")) {
                     UserDefaults.standard.set(true, forKey: StartplanView.gleichErfassenKey)
                     onContinue()
                 }
                 .buttonStyle(HauptTaste())
                 .accessibilityIdentifier("firstStatement")
-                Button(T("plan.start"), action: onContinue)
-                    .font(stil.textStark)
-                    .foregroundStyle(stil.akzent)
-                    .frame(minHeight: 44)
+                Button(action: onContinue) {
+                    Text(T("plan.start")).font(stil.reiheStark).foregroundStyle(stil.akzent).textGrenze()
+                        .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, stil.rand)
             .padding(.vertical, 10)
@@ -36,94 +48,128 @@ struct StartplanView: View {
         .grundFlaeche()
     }
 
-    private func inhalt(gestreckt: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T("plan.title"))
-                .font(Stil.schrift(.sora, .semibold, 28, .title))
-                .foregroundStyle(stil.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text(T("plan.line"))
-                .font(Stil.schrift(.figtree, .regular, 17, .body))
-                .foregroundStyle(stil.gedaempft)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-            // Auf großen iPhones steht das Bild in der Mitte des freien Platzes.
-            BelegWirdDepot(weg: gestreckt ? 72 : 44).padding(.vertical, 28).frame(maxHeight: gestreckt ? .infinity : nil)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, stil.rand)
-        .padding(.top, 28).padding(.bottom, 20)
-    }
-
     /// Merker: nach dem Start gleich „Erfassen“ öffnen.
     static let gleichErfassenKey = "depot.gleichErfassen"
 }
 
-/// Der markierte Kurswert läuft an einer Linie hinunter und steht dort als Position im Depot.
+/// Das Band von „Kurswert“ um die Blätter herum bis unter die Zahl: eine einzige gefüllte Form ohne Naht und Überdeckung.
+struct Belegband: Shape {
+    static let oben = (64.5, 70.5), senkrecht = (340.0, 350.0), unten = (193.0, 207.0), links = 10.0
+    static let aussen = 16.0, innen = 8.0
+
+    func path(in rect: CGRect) -> Path {
+        let (o1, o2) = Self.oben, (s1, s2) = Self.senkrecht, (u1, u2) = Self.unten
+        let neigung = Double(Markerstrich.neigung)
+        func punkt(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: rect.minX + CGFloat(x), y: rect.minY + CGFloat(y)) }
+        var p = Path()
+        p.move(to: punkt(Self.links + (o2 - o1) * neigung, o1))
+        p.addArc(tangent1End: punkt(s2, o1), tangent2End: punkt(s2, u2), radius: Self.aussen)
+        p.addArc(tangent1End: punkt(s2, u2), tangent2End: punkt(Self.links, u2), radius: Self.aussen)
+        p.addLine(to: punkt(Self.links, u2))
+        p.addLine(to: punkt(Self.links + (u2 - u1) * neigung, u1))
+        p.addArc(tangent1End: punkt(s1, u1), tangent2End: punkt(s1, o2), radius: Self.innen)
+        p.addArc(tangent1End: punkt(s1, o2), tangent2End: punkt(Self.links, o2), radius: Self.innen)
+        p.addLine(to: punkt(Self.links, o2))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Mittellinie des Bands, an der es sich einmal entlangzieht.
+private struct BandWeg: Shape {
+    func path(in rect: CGRect) -> Path {
+        func punkt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x, y: rect.minY + y) }
+        var p = Path()
+        p.addLines([punkt(4, 67.5), punkt(345, 67.5), punkt(345, 200), punkt(4, 200)])
+        return p
+    }
+}
+
+/// Zwei Blätter: oben der Beleg, unten „Ihr Depot“. Reihenfolge: Flächen, Band, Ränder, Text.
 struct BelegWirdDepot: View {
-    /// Länge der Linie vom Beleg zum Depot.
-    var weg: CGFloat = 52
+    @State private var gezogen: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+
+    private static let breite: CGFloat = 335, beleg: CGFloat = 92, depotOben: CGFloat = 128, depot: CGFloat = 100
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(spacing: 0) {
-                PapierZeile(links: T("field.pieces"), rechts: 10.0.eingabe, blass: true)
-                PapierZeile(links: T("field.price"), rechts: 296.05.geldImmer, blass: true)
-                PapierZeile(links: T("field.amount"), rechts: 2960.5.geldImmer, markiert: true)
-            }
-            .padding(.vertical, 6)
-            .papier()
-            Rectangle().fill(stil.akzent).frame(width: 2, height: weg)
-                .frame(maxWidth: .infinity, alignment: .trailing).padding(.trailing, 48)
-            HStack(alignment: .top, spacing: 12) {
-                Capsule().fill(stil.band[0]).frame(width: 3, height: 36)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: "Allianz SE").font(stil.text).foregroundStyle(stil.tinte)
-                    Text(T("position.pieces", 10.0.eingabe)).font(stil.notiz).foregroundStyle(stil.gedaempft)
-                }
-                Spacer(minLength: 8)
-                Text(2960.5.geldImmer).font(stil.textStark).monospacedDigit().foregroundStyle(stil.tinte)
-            }
-            .padding(.horizontal, 16).padding(.top, 8)
+        ZStack(alignment: .topLeading) {
+            flaeche(Self.beleg)
+            flaeche(Self.depot).offset(y: Self.depotOben)
+            Belegband().fill(stil.markeFlaeche)
+                .mask { BandWeg().trim(from: 0, to: gezogen).stroke(style: StrokeStyle(lineWidth: 24, lineJoin: .miter)) }
+            rand(Self.beleg)
+            rand(Self.depot).offset(y: Self.depotOben)
+            zeile(T("booking.buy"), Beispielbeleg.tag, stark: false).offset(y: 17)
+            zeile(T("field.amount"), Beispielbeleg.kurswert.geldImmer, stark: true).offset(y: 55)
+            zeile(T("plan.depot"), "", stark: false).offset(y: 143)
+            Text(Beispielbeleg.kurswert.geldImmer).font(stil.depotwert).monospacedDigit().foregroundStyle(stil.tinte)
+                .lineLimit(1).fixedSize().offset(x: 16, y: 163)
         }
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .frame(width: 353, height: 230, alignment: .topLeading)
+        // Ein Bild mit festen Maßen: Die Schrift darin wächst nicht mit.
+        .dynamicTypeSize(.large)
         .accessibilityHidden(true)
+        .task {
+            guard !ruhig, !Foto.an else {
+                gezogen = 1
+                return
+            }
+            withAnimation(.easeInOut(duration: 0.9).delay(0.2)) { gezogen = 1 }
+        }
+    }
+
+    private func flaeche(_ hoehe: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous).fill(stil.papier).frame(width: Self.breite, height: hoehe)
+    }
+
+    private func rand(_ hoehe: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous).strokeBorder(stil.papierRand, lineWidth: 1)
+            .frame(width: Self.breite, height: hoehe)
+    }
+
+    private func zeile(_ links: String, _ rechts: String, stark: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(links).lineLimit(1)
+            Spacer(minLength: 0)
+            Text(rechts).monospacedDigit().fixedSize()
+        }
+        .font(stark ? stil.zeileStark : stil.zeile)
+        .foregroundStyle(stark ? stil.tinte : stil.gedaempft)
+        .frame(width: Self.breite - 32)
+        .offset(x: 16)
     }
 }
 
-/// Eine Abrechnung mit vier Beispielzeilen: zeigt, welche Zeile Belego sucht.
+/// Der Beispielbeleg mit fünf Zeilen: zeigt, welche Zeile Belego sucht.
 struct MusterBeleg: View {
-    /// Auf großen iPhones mehr Luft zwischen den Zeilen.
-    private var luft: CGFloat { max(4, (UIScreen.main.bounds.height - 667) / 14) }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: luft) {
-            Text(T("booking.buy")).font(stil.marke).foregroundStyle(stil.tinte).padding(.horizontal, 16)
-            PapierZeile(links: T("field.pieces"), rechts: 10.0.eingabe)
-            PapierZeile(links: T("field.price"), rechts: 296.05.geldImmer)
-            PapierZeile(links: T("field.amount"), rechts: 2960.5.geldImmer, markiert: true)
-            PapierZeile(links: T("field.fees"), rechts: 4.9.geldImmer)
+        VStack(spacing: 0) {
+            PapierZeile(links: T("booking.buy"), rechts: Beispielbeleg.tag, blass: true)
+            PapierZeile(links: T("field.pieces"), rechts: Beispielbeleg.stueck.eingabe, blass: true)
+            PapierZeile(links: T("field.price"), rechts: Beispielbeleg.kurs.geldImmer, blass: true)
+            PapierZeile(links: T("field.amount"), rechts: Beispielbeleg.kurswert.geldImmer, markiert: true)
+            PapierZeile(links: T("glossary.orderfee.t"), rechts: Beispielbeleg.gebuehr.geldImmer, blass: true)
         }
-        .padding(.vertical, 18)
+        .padding(.vertical, 14)
         .papier()
-        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityHidden(true)
     }
 }
 
-/// Noch kein Beleg: ein leeres Formular, der Marker liegt schon auf der Zeile, die gebraucht wird.
+/// Noch kein Beleg: ein leeres, gestricheltes Blatt; der Marker liegt schon auf der Zeile, die gebraucht wird.
 struct LeererBeleg: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             ForEach(["field.pieces", "field.price", "field.amount", "field.fees"], id: \.self) { wort in
                 PapierZeile(links: T(wort), rechts: "", markiert: wort == "field.amount", leer: true)
             }
         }
         .padding(.vertical, 14)
-        .papier()
-        .frame(maxWidth: 300)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous)
+            .strokeBorder(stil.leerWort, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityHidden(true)
     }

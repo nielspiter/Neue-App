@@ -2,36 +2,27 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menü: Depot · Erträge · [Erfassen] · Wissen · Ich. „Erfassen“ ist der Mittelknopf der Leiste.
+/// Menü: Depot · Erträge · [Erfassen] · Wissen · Ich. „Erfassen“ ist der Mittelknopf der eigenen Leiste.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
-    @State private var tab = "depot"
+    @State private var tab = Reiter.depot
     @State private var zeigeErfassen = false
     /// PDF oder Bild, das aus einer anderen App (Teilen → Belego) kam.
     @State private var geteilt: GeteilteDatei?
     @MainActor private static var didSeed = false
 
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "depot", title: T("tab.depot"), systemImage: "briefcase") {
-                    DepotView(onErfassen: { zeigeErfassen = true })
-                },
-                ShellTab(id: "ausschuettungen", title: T("tab.payouts.short"), systemImage: "calendar") {
-                    AusschuettungenView()
-                },
-                ShellTab(id: "wissen", title: T("tab.knowledge"), systemImage: "book") {
-                    WissenView()
-                },
-                ShellTab(id: "ich", title: T("tab.me"), systemImage: "person") {
-                    ProfilView()
-                }
-            ],
-            selection: $tab,
-            scanLabel: T("tab.capture"),
-            onScan: { zeigeErfassen = true }
-        )
+        ZStack(alignment: .bottom) {
+            TabView(selection: $tab) {
+                seite(.depot) { DepotView(verdeckt: zeigeErfassen, onErfassen: { zeigeErfassen = true }) }
+                seite(.ertraege) { AusschuettungenView() }
+                seite(.wissen) { WissenView() }
+                seite(.ich) { ProfilView() }
+            }
+            Leiste(wahl: $tab) { zeigeErfassen = true }
+        }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .onOpenURL { url in
             guard url.isFileURL else { return }
             // Sofort in den Speicher holen und die Kopie löschen, auch wenn danach abgebrochen wird oder kein Lesen mehr frei ist.
@@ -63,19 +54,174 @@ struct RootView: View {
         .appSperre()
     }
 
-    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-startTab ausschuettungen`, `-shotOpen erfassen`).
+    /// Platz für die Leiste in jedem Bereich, damit das Ende jeder Liste erreichbar bleibt.
+    private func seite<Inhalt: View>(_ reiter: Reiter, @ViewBuilder _ inhalt: () -> Inhalt) -> some View {
+        inhalt()
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: Leiste.hoehe).allowsHitTesting(false) }
+            .tag(reiter)
+            .toolbar(.hidden, for: .tabBar)
+    }
+
+    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-seedOne YES`, `-startTab ausschuettungen`, `-shotOpen erfassen`).
     private func vorbereiten() {
         let defaults = UserDefaults.standard
-        if let start = defaults.string(forKey: "startTab") { tab = start }
+        if let start = defaults.string(forKey: "startTab").flatMap({ Reiter(rawValue: $0) }) { tab = start }
         if defaults.bool(forKey: "seedDemo"), !Self.didSeed,
            ((try? context.fetchCount(FetchDescriptor<Position>())) ?? 0) == 0 {
             Self.didSeed = true
-            DemoDaten.insert(into: context, alsBeispiel: false)
+            DemoDaten.insert(into: context, heute: Foto.heute ?? .now, alsBeispiel: false)
+        }
+        if Foto.an, defaults.bool(forKey: "seedOne"), !Self.didSeed {
+            Self.didSeed = true
+            DemoDaten.ersterBeleg(in: context)
         }
         if defaults.bool(forKey: StartplanView.gleichErfassenKey) {
             defaults.removeObject(forKey: StartplanView.gleichErfassenKey)
             zeigeErfassen = true
         }
-        if defaults.string(forKey: "shotOpen") == "erfassen" { zeigeErfassen = true }
+        if ["erfassen", "pruefen"].contains(defaults.string(forKey: "shotOpen") ?? "") { zeigeErfassen = true }
+    }
+}
+
+/// Die vier Bereiche. Die Kennungen stehen auch in den Startargumenten der Bildschirmfotos.
+enum Reiter: String, CaseIterable, Identifiable {
+    case depot, ertraege = "ausschuettungen", wissen, ich
+
+    var id: String { rawValue }
+
+    var titel: String {
+        switch self {
+        case .depot: return T("tab.depot")
+        case .ertraege: return T("tab.payouts.short")
+        case .wissen: return T("tab.knowledge")
+        case .ich: return T("tab.me")
+        }
+    }
+}
+
+/// Eigene Leiste: gleiche Fläche wie die Seite, Haarlinie oben, eigene Zeichen, Beschriftung immer 11 pt.
+struct Leiste: View {
+    @Binding var wahl: Reiter
+    let onErfassen: () -> Void
+
+    static let hoehe: CGFloat = 58
+
+    var body: some View {
+        HStack(spacing: 0) {
+            reiter(.depot)
+            reiter(.ertraege)
+            Button(action: onErfassen) {
+                Leistenzeichen.Erfassen()
+                    .stroke(style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(stil.aufTaste)
+                    .frame(width: 25, height: 25)
+                    .frame(width: 54, height: 46)
+                    .background(stil.taste, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("tab.capture"))
+            .accessibilityIdentifier("erfassen")
+            reiter(.wissen)
+            reiter(.ich)
+        }
+        .padding(.horizontal, 6)
+        .frame(height: Self.hoehe)
+        .frame(maxWidth: 640)
+        .frame(maxWidth: .infinity)
+        .background(stil.grund.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Linie() }
+    }
+
+    private func reiter(_ r: Reiter) -> some View {
+        let an = wahl == r
+        return Button { wahl = r } label: {
+            VStack(spacing: 4) {
+                Leistenzeichen(reiter: r)
+                    .stroke(style: StrokeStyle(lineWidth: an ? 2.1 : 1.6, lineCap: .round, lineJoin: .round))
+                    .frame(width: 24, height: 24)
+                // Feste Größe wie in Apples Leisten; langes Drücken zeigt den Reiter groß.
+                Text(r.titel).font(.custom(an ? "Figtree-SemiBold" : "Figtree-Regular", fixedSize: 11)).lineLimit(1).fixedSize()
+            }
+            .foregroundStyle(an ? stil.tinte : stil.gedaempft)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(r.titel)
+        .accessibilityShowsLargeContentViewer { Text(r.titel) }
+        .accessibilityAddTraits(an ? .isSelected : [])
+    }
+}
+
+/// Zeichen der Leiste im Feld 24: Koffer, Kalender, Buch, Person.
+struct Leistenzeichen: Shape {
+    let reiter: Reiter
+
+    func path(in r: CGRect) -> Path {
+        let s = r.width / 24
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + x * s, y: r.minY + y * s) }
+        func feld(_ x: CGFloat, _ y: CGFloat, _ b: CGFloat, _ h: CGFloat) -> CGRect { CGRect(x: r.minX + x * s, y: r.minY + y * s, width: b * s, height: h * s) }
+        var p = Path()
+        switch reiter {
+        case .depot:
+            p.addRoundedRect(in: feld(3, 7.5, 18, 12.5), cornerSize: CGSize(width: 2.5 * s, height: 2.5 * s))
+            p.move(to: pt(8.5, 7.5))
+            p.addLine(to: pt(8.5, 6))
+            p.addQuadCurve(to: pt(10.3, 4.2), control: pt(8.5, 4.2))
+            p.addLine(to: pt(13.7, 4.2))
+            p.addQuadCurve(to: pt(15.5, 6), control: pt(15.5, 4.2))
+            p.addLine(to: pt(15.5, 7.5))
+            p.move(to: pt(3, 13))
+            p.addLine(to: pt(10, 13))
+            p.move(to: pt(14, 13))
+            p.addLine(to: pt(21, 13))
+            p.addRect(feld(10, 11.7, 4, 2.6))
+        case .ertraege:
+            p.addRoundedRect(in: feld(3.5, 5, 17, 15), cornerSize: CGSize(width: 2 * s, height: 2 * s))
+            p.move(to: pt(3.5, 9.5))
+            p.addLine(to: pt(20.5, 9.5))
+            for y in [13.0, 16.5] as [CGFloat] {
+                for x in [8.0, 12.0, 16.0] as [CGFloat] {
+                    p.move(to: pt(x, y))
+                    p.addLine(to: pt(x + 0.01, y))
+                }
+            }
+        case .wissen:
+            p.move(to: pt(12, 6.5))
+            p.addCurve(to: pt(3.5, 5), control1: pt(10, 5), control2: pt(6.5, 4.5))
+            p.addLine(to: pt(3.5, 18.5))
+            p.addCurve(to: pt(12, 20), control1: pt(6.5, 18), control2: pt(10, 18.5))
+            p.addCurve(to: pt(20.5, 18.5), control1: pt(14, 18.5), control2: pt(17.5, 18))
+            p.addLine(to: pt(20.5, 5))
+            p.addCurve(to: pt(12, 6.5), control1: pt(17.5, 4.5), control2: pt(14, 5))
+            p.closeSubpath()
+            p.move(to: pt(12, 6.5))
+            p.addLine(to: pt(12, 20))
+        case .ich:
+            p.addEllipse(in: feld(8.2, 4.5, 7.6, 7.6))
+            p.move(to: pt(4.8, 20))
+            p.addArc(center: pt(12, 21.83), radius: 7.43 * s, startAngle: .degrees(194.3), endAngle: .degrees(345.7), clockwise: false)
+        }
+        return p
+    }
+
+    /// Sucherecken mit einem Blatt darin.
+    struct Erfassen: Shape {
+        func path(in r: CGRect) -> Path {
+            let s = r.width / 24
+            func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + x * s, y: r.minY + y * s) }
+            var p = Path()
+            for (a, ecke, b) in [(pt(4, 8), pt(4, 4), pt(8, 4)), (pt(16, 4), pt(20, 4), pt(20, 8)),
+                                 (pt(20, 16), pt(20, 20), pt(16, 20)), (pt(8, 20), pt(4, 20), pt(4, 16))] {
+                p.move(to: a)
+                p.addArc(tangent1End: ecke, tangent2End: b, radius: 2 * s)
+                p.addLine(to: b)
+            }
+            p.addLines([pt(9, 8), pt(13, 8), pt(15.5, 10.5), pt(15.5, 16), pt(9, 16)])
+            p.closeSubpath()
+            return p
+        }
     }
 }

@@ -441,12 +441,16 @@ final class WirkungTests: XCTestCase {
         }
     }
 
-    func testDepotSourceSaysWhereTheValueComesFrom() {
-        func quelle(_ n: Int, _ eigene: Bool, beispiel: Bool = false) -> String { DepotView.quelle(belege: n, eigene: eigene, beispiel: beispiel) }
+    func testDepotSourceSaysWhereTheValueComesFrom() throws {
+        func quelle(_ n: Int, _ eigene: Bool) -> String { DepotView.quelle(belege: n, eigene: eigene) }
         XCTAssertEqual(quelle(16, false), Anzahl.text(16, "depot.from"))
         XCTAssertEqual(quelle(1, true), Anzahl.text(1, "depot.from.mixed"))
         XCTAssertEqual(quelle(0, true), T("depot.from.hand"))
-        XCTAssertEqual(quelle(16, true, beispiel: true), T("depot.value.demo"))
+        // Das Beispieldepot zählt wie ein echtes: neun Belege, Kurse von Hand.
+        DemoDaten.insert(into: context)
+        let q = DepotView.quellen(positionen: try positionen(), buchungen: try buchungen())
+        XCTAssertEqual(q.belege, 9)
+        XCTAssertTrue(q.eigene)
     }
 
     // Beispieldaten: Jede Ausschüttung passt zur Stückzahl an ihrem Tag, Betrag = Stück × Betrag je Stück, kein Wochenende.
@@ -477,7 +481,7 @@ final class WirkungTests: XCTestCase {
         let b = DepotBand.breiten([40, 40, 20], gesamt: 304)
         XCTAssertEqual(b.reduce(0, +) + 4, 304, accuracy: 0.01)
         XCTAssertEqual(b[0] / b[2], 2, accuracy: 0.001)
-        XCTAssertEqual(JahresSaeulen.hoehe(50, groesster: 100), 48)
+        XCTAssertEqual(JahresSaeulen.hoehe(50, groesster: 100), JahresSaeulen.voll / 2)
         XCTAssertEqual(JahresSaeulen.hoehe(0, groesster: 100), 2)
     }
 
@@ -536,4 +540,236 @@ final class WirkungTests: XCTestCase {
         guard AppSprache.code == "de" else { return }
         XCTAssertEqual(T("profile.exemption").components(separatedBy: "\u{00AD}"), ["Freistellungs", "auftrag"])
     }
+
+    // MARK: Runde 6
+
+    private func beispieldepot() throws -> (positionen: [Position], buchungen: [Buchung]) {
+        DemoDaten.insert(into: context, heute: DokumentLeser.kalender.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12))!, alsBeispiel: false)
+        return (try positionen(), try buchungen())
+    }
+
+    /// Alle Summen der Beispieldaten gehen auf: Positionen = Depotwert, Belege = Kaufpreis, Gutschriften = 479,95 €.
+    func testDemoSumsAddUp() throws {
+        let d = try beispieldepot()
+        XCTAssertEqual(Rechner.depotwert(d.positionen.map(\.daten)), 27_380.50, accuracy: 0.001)
+        let belege = Depotblatt.bewegungen(positionen: d.positionen, buchungen: d.buchungen)
+        XCTAssertEqual(belege.count, 9)
+        XCTAssertEqual(belege.reduce(0) { $0 + Depotblatt.ausmachend($1) }, 22_155.00, accuracy: 0.001)
+        XCTAssertEqual(Depotblatt.unterschiedZumKaufpreis(positionen: d.positionen, buchungen: d.buchungen) ?? 0, 5_225.50, accuracy: 0.001)
+        let gutschriften = d.buchungen.filter { $0.art == .ausschuettung }
+        XCTAssertEqual(gutschriften.count, 7)
+        XCTAssertEqual(gutschriften.reduce(0) { $0 + Rechner.netto($1.daten) }, 479.95, accuracy: 0.001)
+        // Der neueste Kauf ist der Beispielbeleg der ganzen App.
+        XCTAssertEqual(belege.first?.betrag, Beispielbeleg.kurswert)
+        XCTAssertTrue(Calendar.current.isDate(belege[0].datum, inSameDayAs: Beispielbeleg.datum))
+    }
+
+    /// Der Unterschied zum Kaufpreis steht nur da, wenn jede Bedingung erfüllt ist.
+    func testDifferenceNeedsCompleteSlipsAndNewerPrices() {
+        func position(_ isin: String, stueck: Double = 10, einstand: Double = 1000, kurs: Double = 120, stand: Date? = nil) -> Position {
+            Position(isin: isin, name: isin, art: .aktie, stueck: stueck, einstand: einstand, letzterKurs: kurs, kursStand: stand ?? tag(6, 1))
+        }
+        func buchung(_ isin: String, _ art: BuchungsArt, _ datum: Date, _ stueck: Double, _ quelle: Erfassung = .dokument) -> Buchung {
+            Buchung(datum: datum, art: art, isin: isin, name: isin, stueck: stueck, kurs: 100, betrag: stueck * 100, quelle: quelle)
+        }
+        func wert(_ p: [Position], _ b: [Buchung]) -> Double? { Depotblatt.unterschiedZumKaufpreis(positionen: p, buchungen: b) }
+        let a = "DE0008404005", b = "DE0007236101"
+        let kaufA = buchung(a, .kauf, tag(1, 5), 10), kaufB = buchung(b, .kauf, tag(2, 5), 10)
+        XCTAssertEqual(wert([position(a)], [kaufA]) ?? 0, 200, accuracy: 0.001)
+        XCTAssertEqual(wert([position(a, kurs: 80)], [kaufA]) ?? 0, -200, accuracy: 0.001)
+        XCTAssertNil(wert([], []), "leer")
+        XCTAssertNil(wert([position(a)], []), "keine Buchung")
+        XCTAssertNil(wert([position(a)], [buchung(a, .kauf, tag(1, 5), 10, .hand)]), "Kauf von Hand")
+        XCTAssertNil(wert([position(a), position(b)], [kaufA, buchung(b, .kauf, tag(2, 5), 10, .hand)]), "eine von zwei von Hand")
+        XCTAssertNil(wert([position(a, stueck: 12)], [kaufA]), "Belege ergeben nicht die Stückzahl")
+        XCTAssertNil(wert([position(a, einstand: 0)], [kaufA]), "kein Kaufpreis")
+        XCTAssertNil(wert([position(a)], [kaufA, buchung(b, .verkauf, tag(3, 1), 5)]), "fehlender Kauf")
+        // Kauf und Verkauf an einem Tag, Reihenfolge offen.
+        let offen = [buchung(a, .kauf, tag(1, 5), 10), buchung(a, .kauf, tag(3, 5), 5), buchung(a, .verkauf, tag(3, 5), 5)]
+        XCTAssertNil(wert([position(a)], offen), "offene Reihenfolge")
+        // Nach dem ersten Beleg kommt der Kurs aus dem Beleg selbst.
+        XCTAssertNil(wert([position(a, stand: tag(1, 5))], [kaufA]), "Kurs vom Kaufbeleg")
+        // Ein einziger jüngerer Kurs genügt.
+        XCTAssertNotNil(wert([position(a), position(b, stand: tag(2, 5))], [kaufA, kaufB]))
+        XCTAssertNil(wert([position(a, stand: tag(1, 5)), position(b, stand: tag(2, 5))], [kaufA, kaufB]))
+        // Nach einem Verkauf zählt der Kaufpreis nur noch anteilig.
+        XCTAssertEqual(wert([position(a, stueck: 5, einstand: 500)], [kaufA, buchung(a, .verkauf, tag(3, 1), 5)]) ?? 0, 100, accuracy: 0.001)
+    }
+
+    func testFirstSlipShowsNoDifference() throws {
+        DemoDaten.ersterBeleg(in: context)
+        let p = try positionen(), b = try buchungen()
+        XCTAssertEqual(p.count, 1)
+        XCTAssertEqual(Rechner.depotwert(p.map(\.daten)), 630.50, accuracy: 0.001)
+        XCTAssertNil(Depotblatt.unterschiedZumKaufpreis(positionen: p, buchungen: b))
+        XCTAssertEqual(DepotView.quelle(belege: 1, eigene: DepotView.quellen(positionen: p, buchungen: b).eigene), Anzahl.text(1, "depot.from"))
+        XCTAssertEqual(Blattkanten.blaetter(1), 0)
+    }
+
+    /// Den Freistellungsauftrag gibt es nur in Deutschland; Österreich und die Schweiz haben ihre eigene Steuer in der Auswertung.
+    func testTaxLineOnlyForGermany() throws {
+        XCTAssertEqual(Steuerland.allCases.filter { DepotView.zeigtSteuer($0) }, [.de])
+        let d = try beispieldepot()
+        func titel(_ land: Steuerland) -> String {
+            SteuerErklaerung(freibetrag: Rechner.freibetrag(land: land, gemeinsam: false, buchungen: d.buchungen.map(\.daten), jahr: 2026),
+                             jahr: 2026, bis: tag(12, 23), freistellung: land == .de ? 1000 : 0).titel
+        }
+        XCTAssertEqual(titel(.de), T("depot.exemption"))
+        XCTAssertEqual(titel(.at), T("allowance.at.short"))
+        XCTAssertEqual(titel(.ch), T("allowance.ch.short"))
+    }
+
+    func testBalanceBarMatchesTheRows() {
+        let teile = DepotView.teile([10_914, 6_534, 5_527.5, 2_213, 2_192])
+        let breiten = DepotBand.breiten(teile.map(\.wert), gesamt: 319)
+        for (ist, soll) in zip(breiten, [124.1, 74.3, 62.8, 25.2, 24.9]) { XCTAssertEqual(Double(ist), soll, accuracy: 0.5) }
+        // Ab der sechsten Position ein gemeinsamer Abschnitt, nichts geht verloren.
+        let viele = DepotView.teile([8, 7, 6, 5, 4, 3, 2, 1])
+        XCTAssertEqual(viele.count, 6)
+        XCTAssertEqual(viele.last?.wert, 6)
+        XCTAssertEqual(viele.reduce(0) { $0 + $1.wert }, 36)
+    }
+
+    func testStackShowsAtMostThreeSheets() {
+        XCTAssertEqual([0, 1, 2, 3, 4, 9, 40].map { Blattkanten.blaetter($0) }, [0, 0, 1, 2, 3, 3, 3])
+    }
+
+    /// Land und Art zusammen: Keine Gruppe überschneidet sich, zusammen sind es alle Positionen und 100 Punkte.
+    func testCountryGroupsDoNotOverlap() {
+        func p(_ art: PapierArt, _ land: String?, _ wert: Double) -> PositionsDaten {
+            PositionsDaten(isin: UUID().uuidString, name: "x", art: art, stueck: 1, einstand: 1, kurs: wert, kursStand: .now, land: land)
+        }
+        let depot = [p(.etf, LandName.welt, 40), p(.fonds, LandName.welt, 10), p(.etf, "DE", 10), p(.aktie, "DE", 20), p(.anleihe, "DE", 15), p(.etf, nil, 5)]
+        let gruppen = Rechner.landgruppen(depot)
+        XCTAssertEqual(gruppen.reduce(0) { $0 + $1.wert }, 100, accuracy: 0.001)
+        XCTAssertEqual(Set(gruppen.map(\.name)).count, gruppen.count)
+        XCTAssertEqual(gruppen.map(\.name), [T("analysis.group.world"), T("analysis.group.stocks", LandName.titel("DE")),
+                                             T("analysis.group.bonds", LandName.titel("DE")), T("analysis.group.funds", LandName.titel("DE")), ""])
+        XCTAssertEqual(Rechner.jeHundert(gruppen).reduce(0) { $0 + $1.euro }, 100)
+    }
+
+    /// Tausender auch bei vier Stellen, in jeder Sprache, und die Eingabe versteht sie wieder.
+    func testThousandsAreAlwaysSeparated() {
+        for (kennung, soll) in [("de", "1.000"), ("en", "1,000"), ("fr", "1\u{202F}000"), ("es", "1.000"), ("it", "1.000"), ("pl", "1\u{202F}000"), ("nl", "1.000")] {
+            let ort = Locale(identifier: kennung)
+            let text = Tausender.trenne(1000.0.formatted(.number.locale(ort)), locale: ort)
+            XCTAssertEqual(text, soll, kennung)
+            XCTAssertEqual(ProfilView.betrag(text, locale: ort), 1000, kennung)
+            XCTAssertEqual(Tausender.trenne(27_380.5.formatted(.number.precision(.fractionLength(2)).locale(ort)), locale: ort).filter(\.isNumber), "2738050", kennung)
+        }
+        let polnisch = Tausender.trenne(1000.0.formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(Locale(identifier: "pl"))), locale: Locale(identifier: "pl"))
+        XCTAssertTrue(polnisch.hasPrefix("1\u{202F}000"), polnisch)
+        XCTAssertEqual(Tausender.trenne("630,50 €", locale: Locale(identifier: "pl")), "630,50 €")
+        XCTAssertEqual(ProfilView.betrag("1000,50", locale: Locale(identifier: "de")), 1000.5)
+        XCTAssertEqual(ProfilView.betrag("801.5", locale: Locale(identifier: "en")), 801.5)
+    }
+
+    func testMarkerStaysUnderHalfTheDigits() {
+        let r = Markerlage.rahmen(zeile: 44 * 1.26, breite: 200)
+        XCTAssertEqual(r.height, 14, accuracy: 0.6)
+        XCTAssertLessThan(r.height, 44 * 0.73 / 2)
+        XCTAssertEqual(r.maxY, 44 * 0.97 + 1, accuracy: 0.01)
+        XCTAssertEqual(r.width, 210, accuracy: 0.01)
+    }
+
+    /// Das Band ist eine einzige Form: durchgehend von „Kurswert“ um die Blätter bis unter die Zahl.
+    func testBandHasNoGap() {
+        let band = Belegband().path(in: CGRect(x: 0, y: 0, width: 353, height: 230))
+        for x in stride(from: 14.0, through: 338, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: x, y: 67.5)), "oben \(x)") }
+        for y in stride(from: 80.0, through: 188, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: 345, y: y)), "rechts \(y)") }
+        for x in stride(from: 14.0, through: 340, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: x, y: 200)), "unten \(x)") }
+        XCTAssertFalse(band.contains(CGPoint(x: 100, y: 120)))
+        XCTAssertEqual(band.boundingRect.maxX, 350, accuracy: 0.01)
+        XCTAssertEqual(band.boundingRect.maxY, 207, accuracy: 0.01)
+    }
+
+    func testSlipsAreGroupedByYear() throws {
+        let d = try beispieldepot()
+        let jahre = BelegeView.jahre(Depotblatt.bewegungen(positionen: d.positionen, buchungen: d.buchungen))
+        XCTAssertEqual(jahre.map(\.jahr), [2026, 2025])
+        XCTAssertEqual(jahre.map(\.belege.count), [4, 5])
+        XCTAssertEqual(jahre[0].belege[0].betrag, 630.50)
+        XCTAssertNotNil(BelegeView.kurssatz(d.positionen))
+        d.positionen.forEach { $0.kursVonHand = false }
+        XCTAssertNil(BelegeView.kurssatz(d.positionen))
+        // „Ich“ nennt dieselbe Belegzahl wie das Depot.
+        XCTAssertTrue(ProfilView.bestandsSatz(positionen: d.positionen, buchungen: d.buchungen).contains(Anzahl.text(9, "count.slips")))
+    }
+
+    /// Zwei Anteilsklassen desselben Fonds bleiben auf dem Blatt unterscheidbar.
+    func testTwoShareClassesKeepTheirSuffix() {
+        func p(_ isin: String, _ name: String) -> Position {
+            Position(isin: isin, name: name, art: .etf, stueck: 1, einstand: 1, letzterKurs: 1, kursStand: tag(1, 5))
+        }
+        let namen = Depotblatt.namen([p("A", "Vanguard FTSE All-World UCITS ETF (Dist)"), p("B", "Vanguard FTSE All-World UCITS ETF (Acc)"), p("C", "Allianz SE")])
+        XCTAssertEqual(namen["A"], "Vanguard FTSE All-World (Dist)")
+        XCTAssertEqual(namen["B"], "Vanguard FTSE All-World (Acc)")
+        XCTAssertEqual(namen["C"], "Allianz SE")
+        XCTAssertEqual(Kurzname.zusatz("Vanguard FTSE All-World UCITS ETF (Dist)"), "UCITS ETF (Dist)")
+        XCTAssertNil(Kurzname.zusatz("Allianz SE"))
+    }
+
+    func testLongHistoryStartsWithThree() {
+        XCTAssertEqual(PositionView.zuerst([1, 2, 3, 4]).count, 4)
+        XCTAssertEqual(PositionView.zuerst([1, 2, 3, 4, 5]), [1, 2, 3])
+    }
+
+    func testPayoutListAddsUpToTheYear() throws {
+        let d = try beispieldepot()
+        let jahr = Rechner.ausschuettungsJahr(d.buchungen.map(\.daten), jahr: 2026)
+        XCTAssertEqual(jahr.neuesteZuerst.count, 7)
+        XCTAssertEqual(jahr.neuesteZuerst.map(\.datum), jahr.neuesteZuerst.map(\.datum).sorted(by: >))
+        XCTAssertEqual(jahr.neuesteZuerst.reduce(0) { $0 + Rechner.netto($1) }, jahr.netto, accuracy: 0.001)
+    }
+
+    /// Der Beispielbeleg wird von der echten Texterkennung fehlerfrei gelesen.
+    func testSampleSlipIsReadCompletely() {
+        let e = Entwurf(erkannt: DokumentLeser.parse(text: Beispielbeleg.text), quelltext: Beispielbeleg.text)
+        XCTAssertEqual(e.buchung.stueck, 5)
+        XCTAssertEqual(e.buchung.betrag, 630.50, accuracy: 0.001)
+        XCTAssertEqual(e.buchung.gebuehren, 1.50, accuracy: 0.001)
+        XCTAssertTrue(e.offenePruefung.isEmpty)
+    }
+
+    /// Der Tag auf der Bezahlseite und der Tag der Mitteilung sind derselbe, zwei Tage vor dem Ende.
+    func testTrialReminderDayMatchesTheNotification() throws {
+        let jahr = try XCTUnwrap(Tarif.muster(AppRecipe.config.subscriptions).first)
+        XCTAssertEqual(jahr.erinnerungsTag, 5)
+        let kauf = Date()
+        let mitteilung = try XCTUnwrap(jahr.erinnerung(ab: kauf))
+        XCTAssertEqual(Calendar.current.dateComponents([.day], from: kauf, to: mitteilung).day, 5)
+        XCTAssertGreaterThan(jahr.ersteAbbuchung(ab: kauf).timeIntervalSince(mitteilung), 86_400, "vor der Kündigungsgrenze von 24 Stunden")
+        XCTAssertNil(Tarif.muster(AppRecipe.config.subscriptions).last?.erinnerungsTag)
+        // Der Text nennt den Weg zum Kündigen.
+        XCTAssertTrue(T("pay.notification").contains(T("tab.me")))
+        XCTAssertTrue(T("pay.notification").contains(T("profile.sub.manage")))
+    }
+
+    /// Nach Mitternacht, beim Zurückkommen und in einer anderen Zeitzone stellt sich die Uhr, und die Seiten zeichnen neu:
+    /// Aus Silvester wird das neue Steuerjahr.
+    func testClockRedrawsAfterMidnightAndTimeZoneChange() async throws {
+        let zentrale = NotificationCenter()
+        let silvester = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 31, hour: 23, minute: 50)))
+        var stand = silvester
+        let uhr = Tagesuhr(zentrale: zentrale) { stand }
+        let gutschrift = BuchungsDaten(datum: tag(12, 15), art: .ausschuettung, isin: isin, betrag: 100)
+        func verbraucht() -> Double {
+            Rechner.freibetrag(land: .de, gemeinsam: false, buchungen: [gutschrift], jahr: Calendar.current.component(.year, from: uhr.jetzt)).verbraucht
+        }
+        XCTAssertEqual(verbraucht(), 100)
+        for name in Tagesuhr.anlaesse {
+            stand = silvester
+            uhr.stelle()
+            let gezeichnet = Merker()
+            withObservationTracking { _ = uhr.jetzt } onChange: { gezeichnet.an = true }
+            stand = silvester.addingTimeInterval(20 * 60)
+            zentrale.post(name: name, object: nil)
+            for _ in 0..<50 where uhr.jetzt != stand { try await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertTrue(gezeichnet.an, name.rawValue)
+            XCTAssertEqual(uhr.jetzt, stand, name.rawValue)
+            XCTAssertEqual(verbraucht(), 0, name.rawValue)
+        }
+    }
 }
+
+private final class Merker: @unchecked Sendable { var an = false }

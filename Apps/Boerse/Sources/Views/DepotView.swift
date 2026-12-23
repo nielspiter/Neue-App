@@ -2,101 +2,97 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start (Runde 3, astra-y „Bestandsleiter“): Depotwert groß und leicht mit Quelle und Stand, Verteilung je Position
-/// mit feinem Anteilsbalken, leichte Karte mit Freistellungsauftrag und direkt bezahlten Gebühren, dezenter Foto-Zugang.
+/// Start: Das Depot ist das oberste Blatt eines Stapels aus den eigenen Belegen. Auf dem Blatt stehen Stand, Wert, Unterschied zum
+/// Kaufpreis, ein Balken und die Positionen; darunter, aus wie vielen Belegen es entstand.
 struct DepotView: View {
     @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
+    /// „Erfassen“ liegt gerade darüber: Der neue Beleg gleitet erst danach unter das Blatt.
+    var verdeckt = false
     var onErfassen: () -> Void = {}
 
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
+    @Environment(\.jetzt) private var jetzt
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
+    @Environment(\.accessibilityReduceMotion) private var ruhig
     @Query(sort: \Position.name) private var positionen: [Position]
     @Query(sort: \Buchung.datum, order: .reverse) private var buchungen: [Buchung]
     @AppStorage(Steuerland.key) private var landRaw = Steuerland.de.rawValue
     @AppStorage(DepotEinstellung.gemeinsamKey) private var gemeinsam = false
-    @AppStorage(DepotEinstellung.depotgebuehrKey) private var depotgebuehr = 0.0
     @AppStorage(DepotEinstellung.freistellungKey) private var freistellung = 1000.0
 
     @State private var herkunft: Herkunft?
     @Namespace private var raum
-    @State private var shotAuswertung = false
-    @State private var shotPosition = false
-    @Environment(\.dynamicTypeSize) private var schriftgroesse
+    @State private var alleOffen = false
+    @State private var weg: Weg?
+    /// Stand vor dem Erfassen; steht noch auf dem Blatt, bis der neue Beleg angekommen ist.
+    @State private var vorher: Stand?
+    @State private var gleitet = false
+    @State private var angekommen = false
+    @State private var zug: CGFloat = 1
+
+    private struct Stand: Equatable { var wert: Double, belege: Int }
+    enum Weg: Hashable { case auswertung, position, belege }
+
+    static let hoechstens = 5
 
     private var daten: [PositionsDaten] { positionen.map(\.daten) }
     private var buchungsDaten: [BuchungsDaten] { buchungen.map(\.daten) }
     private var land: Steuerland { Steuerland(rawValue: landRaw) ?? .de }
-    private var jahr: Int { Calendar.current.component(.year, from: .now) }
+    private var mitPlus: Bool { Zugang.plus(core, positionen) }
+    private var beispiel: Bool { positionen.contains(where: \.beispiel) }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-            SeitenKopf(T("tab.depot")) { if !positionen.isEmpty { auge } }
-            ScrollViewReader { rolle in
-            ScrollView {
-                VStack(alignment: .leading, spacing: stil.abstandAbschnitt) {
-                    if positionen.contains(where: \.beispiel) { beispielHinweis }
-                    fehlendeKaeufe
-                    offeneReihenfolge
-                    if positionen.isEmpty {
-                        leer
-                    } else {
-                        kopf
-                        verteilung
-                        if Zugang.plus(core) {
-                            SteuerUndGebuehren(freibetrag: Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr),
-                                               jahr: jahr, bis: erfasstBis, freistellung: freistellung,
-                                               gebuehren: Rechner.kostenImJahr(positionen: daten, buchungen: buchungsDaten,
-                                                                               depotgebuehr: depotgebuehr, stichtag: .now).ordergebuehren) { herkunft = $0 }
-                                .id("steuer")
+                SeitenKopf(T("tab.depot")) { if !positionen.isEmpty { auge } }
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        hinweise
+                        if positionen.isEmpty {
+                            leer
+                            verkauft
                         } else {
-                            Button { Kasse.shared.offen = true } label: { DepotZeile(titel: T("depot.locked.title")) }.buttonStyle(.plain)
+                            stapel
+                            zeilen
                         }
                     }
-                    let anzahlVerkauft = Rechner.verkaeufe(buchungsDaten).count
-                    if anzahlVerkauft > 0 {
-                        NavigationLink {
-                            VerkaufteView()
-                        } label: {
-                            DepotZeile(titel: T("sold.open", String(anzahlVerkauft)))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    Text(T("disclaimer.line"))
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.gedaempft)
+                    .textGrenze()
+                    .padding(.horizontal, stil.rand)
+                    .padding(.top, 12)
+                    .padding(.bottom, 24)
                 }
-                .padding(stil.rand)
             }
-            .task {
-                // Nur für Bildschirmfotos: `-shotScroll steuer` rollt zur Steuerkarte.
-                guard UserDefaults.standard.string(forKey: "shotScroll") == "steuer" else { return }
-                try? await Task.sleep(nanoseconds: 600_000_000)
-                rolle.scrollTo("steuer", anchor: .center)
-            }
-            }
-            }
-            .navigationDestination(isPresented: $shotAuswertung) { AuswertungView() }
-            .navigationDestination(isPresented: $shotPosition) {
-                if let p = positionen.max(by: { $0.wert < $1.wert }) { PositionView(position: p) }
-            }
-            .task {
-                // Nur für Bildschirmfotos: `-shotOpen auswertung|position|summe|belegzeile` geht dieselben Wege wie ein Tipp.
-                guard let ziel = UserDefaults.standard.string(forKey: "shotOpen") else { return }
-                try? await Task.sleep(nanoseconds: 600_000_000)
+            .navigationDestination(item: $weg) { ziel in
                 switch ziel {
-                case "auswertung": shotAuswertung = true
-                case "position", "belegzeile": shotPosition = true
-                case "summe": herkunft = .summe(positionen)
-                default: break
+                case .auswertung: AuswertungView()
+                case .belege: BelegeView()
+                case .position: if let p = positionen.max(by: { $0.wert < $1.wert }) { PositionView(position: p) }
                 }
             }
+            .task { await fotoWeg() }
             .sheet(item: $herkunft) { h in
                 if h.markiert != nil { BelegBlatt(herkunft: h).markenZiel("depotwert", in: raum) } else { BelegBlatt(herkunft: h) }
             }
             .grundFlaeche()
             .toolbar(.hidden, for: .navigationBar)
             .tint(stil.tinte)
+        }
+        .onChange(of: verdeckt) { _, zu in
+            if zu { vorher = positionen.isEmpty || beispiel ? nil : jetzigerStand } else { ankommen() }
+        }
+    }
+
+    /// Nur für Bildschirmfotos: `-shotOpen auswertung|position|summe|belegzeile|belege` geht dieselben Wege wie ein Tipp.
+    private func fotoWeg() async {
+        guard let ziel = UserDefaults.standard.string(forKey: "shotOpen") else { return }
+        try? await Task.sleep(nanoseconds: 600_000_000)
+        switch ziel {
+        case "auswertung": weg = .auswertung
+        case "position": weg = .position
+        case "belege", "belegzeile": weg = .belege
+        case "summe": herkunft = .summe(positionen)
+        default: break
         }
     }
 
@@ -105,9 +101,10 @@ struct DepotView: View {
             betraegeAus.toggle()
         } label: {
             Image(systemName: betraegeAus ? "eye.slash" : "eye")
-                .font(.system(size: 18))
+                .font(.system(size: 20))
                 .foregroundStyle(stil.tinte)
-                .frame(width: 44, height: 44)
+                .frame(width: 44, height: 44, alignment: .trailing)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel(T(betraegeAus ? "amounts.show" : "amounts.hide"))
     }
@@ -125,49 +122,228 @@ struct DepotView: View {
                 .frame(minHeight: 44)
                 .accessibilityIdentifier("removeDemo")
         }
-        .depotKarte(innen: 12)
+        .padding(.horizontal, 12).padding(.vertical, 4)
+        .papier()
     }
 
-    /// Datum der letzten erfassten Gutschrift oder des letzten Verkaufs im laufenden Jahr (sonst heute).
-    private var erfasstBis: Date {
-        buchungen.first {
-            ($0.art == .ausschuettung || $0.art == .verkauf) && Calendar.current.component(.year, from: $0.datum) == jahr
-        }?.datum ?? .now
+    @ViewBuilder
+    private var hinweise: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if beispiel { beispielHinweis }
+            fehlendeKaeufe
+            offeneReihenfolge
+        }
+        .padding(.bottom, beispiel || !Rechner.fehlendeKaeufe(buchungsDaten).isEmpty || !offeneTage.isEmpty ? 16 : 0)
     }
 
-    // MARK: Teile
+    private var offeneTage: [Rechner.OffeneReihenfolge] {
+        Rechner.offeneReihenfolgen(buchungen.filter { !$0.beispiel }.map(\.daten))
+    }
 
-    /// Der Betrag groß und leicht auf dem Textmarker, darunter der Weg zu seiner Herleitung. Beides öffnet das Belegblatt.
-    private var kopf: some View {
-        Button { herkunft = .summe(positionen) } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text([T("depot.value.title"), Rechner.stand(daten).map { T("depot.asof", $0.local(date: .numeric, time: .omitted)) }].compactMap { $0 }.joined(separator: " · "))
-                    .font(stil.zeile).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true)
-                Text(Rechner.depotwert(daten).geld)
+    // MARK: Neuer Beleg
+
+    private var jetzigerStand: Stand {
+        Stand(wert: Rechner.depotwert(daten), belege: Self.quellen(positionen: positionen, buchungen: buchungen).belege)
+    }
+
+    /// Ein Blatt gleitet unter das Depotblatt, dann zählen Zahl und Anzahl um, und der Marker zieht sich einmal neu.
+    private func ankommen() {
+        guard let alt = vorher else { return }
+        guard jetzigerStand.belege > alt.belege, !ruhig else {
+            withAnimation(ruhig ? .easeOut(duration: 0.2) : nil) { vorher = nil }
+            return
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            angekommen = false
+            gleitet = true
+            try? await Task.sleep(for: .milliseconds(30))
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { angekommen = true }
+            try? await Task.sleep(for: .milliseconds(400))
+            Haptics.tap()
+            gleitet = false
+            zug = 0
+            withAnimation(.easeOut(duration: 0.35)) { vorher = nil }
+            withAnimation(.easeOut(duration: 0.45)) { zug = 1 }
+        }
+    }
+
+    // MARK: Blatt und Stapel
+
+    private var stapel: some View {
+        let belege = vorher?.belege ?? jetzigerStand.belege
+        return VStack(spacing: 0) {
+            depotblatt.zIndex(1)
+            Blattkanten(belege: belege)
+                .contentShape(Rectangle().inset(by: -4))
+                .onTapGesture { weg = .belege }
+        }
+        .background(alignment: .bottom) {
+            if gleitet {
+                RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous).fill(stil.papier)
+                    .overlay(RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous).strokeBorder(stil.papierRand, lineWidth: 1))
+                    .frame(height: 120)
+                    .offset(y: angekommen ? 0 : 180)
+                    .opacity(angekommen ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private var depotblatt: some View {
+        let sortiert = positionen.sorted { $0.wert == $1.wert ? $0.name < $1.name : $0.wert > $1.wert }
+        let gross = schriftgroesse.isAccessibilitySize
+        return VStack(alignment: .leading, spacing: 0) {
+            wertTaste
+            DepotBand(teile: Self.teile(sortiert.map(\.wert)), hoehe: gross ? 12 : 8)
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
+                .padding(.bottom, 8)
+            positionsListe(sortiert)
+        }
+        .padding(.top, 16)
+        .padding(.bottom, 4)
+        .papier()
+    }
+
+    /// Stand, Zahl und Unterschied sind eine Taste: Sie öffnet den Rechenweg.
+    private var wertTaste: some View {
+        let wert = vorher?.wert ?? Rechner.depotwert(daten)
+        let unterschied = vorher == nil ? Depotblatt.unterschiedZumKaufpreis(positionen: positionen, buchungen: buchungen).map { T("depot.diff", VerkaufteView.mitVorzeichen($0)) } : nil
+        let stand = Rechner.stand(daten)
+        return Button { herkunft = .summe(positionen) } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                if let stand {
+                    Text(T("depot.asof", stand.local(date: .numeric, time: .omitted)))
+                        .font(stil.zeile).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei()
+                        .padding(.bottom, 4)
+                }
+                Text(wert.geld)
                     .font(stil.depotwert)
                     .monospacedDigit()
                     .foregroundStyle(stil.tinte)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .markerStreifen(da: Self.strichGehtMit || herkunft?.markiert == nil, quelle: "depotwert", in: raum)
-                if !daten.isEmpty {
-                    HStack(spacing: 5) {
-                        Text(quellenText)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
-                    }
-                    .font(Stil.schrift(.figtree, .semibold, 14, .footnote))
-                    .foregroundStyle(stil.akzent)
-                    .frame(minHeight: 44)
+                    .minimumScaleFactor(0.4)
+                    .contentTransition(.numericText(value: wert))
+                    .markerStreifen(da: Self.strichGehtMit || herkunft?.markiert == nil, zug: zug, quelle: "depotwert", in: raum)
+                if let unterschied {
+                    Text(unterschied)
+                        .font(stil.zeileStark).monospacedDigit().foregroundStyle(stil.akzent)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .nebenbei()
+                        .padding(.top, 6)
                 }
             }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(T("source.hint"))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.vorgelesen(wert: wert, stand: stand, unterschied: unterschied))
+        .accessibilityHint(T("depot.sum.hint"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { herkunft = .summe(positionen) }
         .accessibilityIdentifier("depotwert")
+    }
+
+    static func vorgelesen(wert: Double, stand: Date?, unterschied: String?) -> String {
+        [T("depot.value.title") + " " + wert.geld, stand.map { T("depot.asof", $0.local(date: .long, time: .omitted)) }, unterschied]
+            .compactMap { $0 }.joined(separator: ", ")
+    }
+
+    private func positionsListe(_ sortiert: [Position]) -> some View {
+        let namen = Depotblatt.namen(positionen)
+        let gesamt = Rechner.depotwert(daten)
+        let rest = max(0, sortiert.count - Self.hoechstens)
+        let sichtbar = alleOffen ? sortiert : Array(sortiert.prefix(Self.hoechstens))
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(sichtbar, id: \.persistentModelID) { position in
+                NavigationLink {
+                    PositionView(position: position)
+                } label: {
+                    PositionsZeile(name: namen[position.isin.uppercased()] ?? position.name, betrag: position.wert.geld,
+                                   prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0)
+                }
+                .buttonStyle(.plain)
+            }
+            if rest > 0, !alleOffen {
+                Button { withAnimation(ruhig ? .easeOut(duration: 0.2) : .snappy) { alleOffen = true } } label: {
+                    HStack(spacing: 8) {
+                        Text(Anzahl.text(rest, "depot.more")).font(stil.textStark).foregroundStyle(stil.akzent)
+                        Spacer(minLength: 0)
+                        Pfeil(nach: "chevron.down", farbe: stil.akzent)
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    /// Abschnitte des Balkens in der Reihenfolge der Zeilen; ab der sechsten Position ein gemeinsamer in Linienfarbe.
+    static func teile(_ werte: [Double]) -> [DepotBand.Teil] {
+        var teile = werte.prefix(hoechstens).enumerated().map { DepotBand.Teil(id: $0.offset, wert: $0.element, farbe: stil.band[$0.offset]) }
+        let rest = werte.dropFirst(hoechstens).reduce(0, +)
+        if rest > 0 { teile.append(DepotBand.Teil(id: hoechstens, wert: rest, farbe: stil.linie)) }
+        return teile
+    }
+
+    // MARK: Zeilen darunter
+
+    private var zeilen: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { weg = .belege } label: {
+                HStack(spacing: 10) {
+                    Text(quellenText).font(stil.reiheStark).foregroundStyle(stil.akzent)
+                        .contentTransition(.numericText())
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Pfeil(farbe: stil.akzent)
+                }
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("slips.hint"))
+            .accessibilityIdentifier("belege")
+            .padding(.top, 4)
+            // Mit einer einzigen Position gibt es nichts zu verteilen; Gebühren und Steuern aus Plus bleiben erreichbar.
+            if positionen.count > 1 || mitPlus {
+                NavigationLink { AuswertungView() } label: { DepotZeile(titel: T("depot.analysis.link")) }.buttonStyle(.plain)
+            }
+            steuerZeile
+            verkauft
+        }
+    }
+
+    /// Nur für Deutschland; Österreich und die Schweiz finden ihre Steuer in der Auswertung.
+    @ViewBuilder
+    private var steuerZeile: some View {
+        if Self.zeigtSteuer(land) {
+            let steuer = SteuerErklaerung(freibetrag: Rechner.freibetrag(land: land, gemeinsam: gemeinsam, buchungen: buchungsDaten, jahr: jahr),
+                                          jahr: jahr, bis: SteuerErklaerung.erfasstBis(buchungen, jahr: jahr, jetzt: jetzt), freistellung: freistellung)
+            Button { if mitPlus { herkunft = steuer.herkunft } else { Kasse.shared.offen = true } } label: {
+                DepotZeile(titel: steuer.titel, wert: mitPlus ? steuer.wert : T("depot.plus"), leise: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("steuer")
+        }
+    }
+
+    static func zeigtSteuer(_ land: Steuerland) -> Bool { land == .de }
+
+    private var jahr: Int { Calendar.current.component(.year, from: jetzt) }
+
+    @ViewBuilder
+    private var verkauft: some View {
+        let anzahl = Rechner.verkaeufe(buchungsDaten).count
+        if anzahl > 0 {
+            NavigationLink { VerkaufteView() } label: { DepotZeile(titel: T("sold.open", String(anzahl))) }.buttonStyle(.plain)
+        }
     }
 
     /// Ab iOS 18 wandert der Strich selbst in den Beleg, davor wird er hier ausgeblendet.
@@ -175,28 +351,26 @@ struct DepotView: View {
 
     private var quellenText: String {
         let q = Self.quellen(positionen: positionen, buchungen: buchungen)
-        return Self.quelle(belege: q.belege, eigene: q.eigene, beispiel: positionen.contains(where: \.beispiel))
+        return Self.quelle(belege: vorher?.belege ?? q.belege, eigene: q.eigene)
     }
 
     /// Was im Depotwert steckt: die Belege, aus denen der heutige Bestand entstand, und ob Eingaben von Hand dabei sind.
     /// Ausschüttungen und ganz verkaufte Papiere zählen nicht mit.
     static func quellen(positionen: [Position], buchungen: [Buchung]) -> (belege: Int, eigene: Bool) {
-        let gehalten = Set(positionen.map { $0.isin.uppercased() })
-        let bewegt = buchungen.filter { $0.art.bewegtStuecke && gehalten.contains($0.isin.uppercased()) }
+        let bewegt = Depotblatt.bewegungen(positionen: positionen, buchungen: buchungen)
         let belege = bewegt.filter { $0.quelle == .dokument }.count
         return (belege, belege < bewegt.count || positionen.contains(where: \.kursVonHand))
     }
 
-    /// „Aus 9 Belegen“, mit „und eigenen Eingaben“, wenn welche dabei sind; ohne Beleg heißt es, wer eingetragen hat.
-    static func quelle(belege: Int, eigene: Bool, beispiel: Bool) -> String {
-        if beispiel { return T("depot.value.demo") }
-        return belege == 0 ? T("depot.from.hand") : Anzahl.text(belege, eigene ? "depot.from.mixed" : "depot.from")
+    /// „9 Belege“, mit „und eigene Eingaben“, wenn welche dabei sind; ohne Beleg heißt es, wer eingetragen hat.
+    static func quelle(belege: Int, eigene: Bool) -> String {
+        belege == 0 ? T("depot.from.hand") : Anzahl.text(belege, eigene ? "depot.from.mixed" : "depot.from")
     }
 
     /// Kauf und Verkauf am selben Tag ohne Uhrzeit: einmal fragen, weil die Reihenfolge das Ergebnis ändert.
     @ViewBuilder
     private var offeneReihenfolge: some View {
-        if let offen = Rechner.offeneReihenfolgen(buchungen.filter { !$0.beispiel }.map(\.daten)).first {
+        if let offen = offeneTage.first {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("order.ask", offen.tag.local(date: .abbreviated, time: .omitted),
                        buchungen.first { $0.isin.uppercased() == offen.isin && !$0.name.isEmpty }?.name ?? offen.isin))
@@ -224,69 +398,29 @@ struct DepotView: View {
         }
     }
 
-    /// „Wie sich der Wert verteilt“: je Position Name, Wert, feiner Anteilsbalken, Stück und Anteil.
-    private var verteilung: some View {
-        let gesamt = Rechner.depotwert(daten)
-        let sortiert = positionen.sorted { $0.wert == $1.wert ? $0.name < $1.name : $0.wert > $1.wert }
-        return VStack(alignment: .leading, spacing: 0) {
-            anordnung {
-                Text(T("depot.spread.title"))
-                    .font(stil.marke)
-                    .foregroundStyle(stil.tinte)
-                    .accessibilityAddTraits(.isHeader)
-                if !schriftgroesse.isAccessibilitySize { Spacer() }
-                NavigationLink {
-                    AuswertungView()
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(T("depot.analysis.link"))
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold))
-                    }
-                    .frame(minHeight: 44)
-                    .font(stil.textStark)
-                    .foregroundStyle(stil.akzent)
-                }
-            }
-            .padding(.bottom, 4)
-            DepotBand(teile: sortiert.enumerated().map { rang, position in
-                DepotBand.Teil(id: position.isin, name: position.name, wert: position.wert, farbe: Self.bandFarbe(rang))
-            })
-            .padding(.vertical, 10)
-            ForEach(Array(sortiert.enumerated()), id: \.element.persistentModelID) { rang, position in
-                NavigationLink {
-                    PositionView(position: position)
-                } label: {
-                    PositionsZeile(position: position, prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0, farbe: Self.bandFarbe(rang))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
     private var anordnung: AnyLayout {
         schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
                                            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
     }
 
-    /// Ab der sechsten Position bleibt es bei der hellsten Stufe.
-    static func bandFarbe(_ rang: Int) -> Color { stil.band[min(rang, stil.band.count - 1)] }
-
     private var leer: some View {
         VStack(alignment: .leading, spacing: 0) {
-            LeererBeleg().padding(.top, 12)
+            LeererBeleg()
             Text(T("depot.empty.line"))
                 .font(Stil.schrift(.sora, .regular, 22, .title2))
                 .foregroundStyle(stil.tinte)
+                .nebenbei()
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 36)
+                .padding(.top, 32)
             Button(T("depot.empty.capture"), action: onErfassen)
                 .buttonStyle(HauptTaste())
-                .padding(.top, 20)
-            Button(T("depot.empty.demo")) { DemoDaten.insert(into: context) }
-                .font(stil.textStark)
-                .foregroundStyle(stil.akzent)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .padding(.top, 8)
+                .padding(.top, 24)
+            Button { DemoDaten.insert(into: context) } label: {
+                Text(T("depot.empty.demo")).font(stil.reiheStark).foregroundStyle(stil.akzent)
+                    .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 8)
         }
     }
 }
@@ -310,71 +444,64 @@ enum Kurzname {
         }
         return worte.isEmpty ? (name, nil) : (worte.joined(separator: " "), klasse)
     }
+
+    /// Was der kurze Name weglässt, z. B. „UCITS ETF (Dist)“; `nil`, wenn nichts fehlt.
+    static func zusatz(_ name: String) -> String? {
+        let kurz = teile(name)
+        let worte = name.split(separator: " ").map(String.init)
+        let ucits = worte.firstIndex { $0.lowercased() == "ucits" }.flatMap { i -> String? in
+            guard i > 0 else { return nil }
+            return worte.indices.contains(i + 1) && worte[i + 1].lowercased() == "etf" ? worte[i] + " " + worte[i + 1] : worte[i]
+        }
+        let zusatz = [ucits, kurz.klasse.map { "(" + $0 + ")" }].compactMap { $0 }.joined(separator: " ")
+        return zusatz.isEmpty ? nil : zusatz
+    }
 }
 
-/// Eine Zeile der Verteilung: Name und Wert, feiner Anteilsbalken, „x Stück · y %“ (ohne „seit Kauf“).
+/// Eine Position auf dem Depotblatt: kurzer Name und Wert, sonst nichts. VoiceOver nennt den Anteil dazu.
 struct PositionsZeile: View {
-    let position: Position
+    let name: String
+    /// Fertig geschrieben, damit „Beträge ausblenden“ sofort wirkt.
+    let betrag: String
     /// Anteil am Depotwert (0–100).
     let prozent: Double
-
-    /// Farbe des Abschnitts im Band, als Strich vor der Zeile.
-    let farbe: Color
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Capsule().fill(farbe).frame(width: 3, height: 32).padding(.top, 3)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(kurz.name)
-                    .font(stil.text)
-                    .foregroundStyle(stil.tinte)
-                    .lineLimit(schriftgroesse.isAccessibilitySize ? nil : 2)
-                    .accessibilityLabel(position.name)
-                Text([kurz.klasse, T("position.pieces", position.stueck.eingabe), prozent.prozent].compactMap { $0 }.joined(separator: " · "))
-                    .font(stil.notiz)
-                    .monospacedDigit()
-                    .foregroundStyle(stil.gedaempft)
-                if schriftgroesse.isAccessibilitySize { wert }
-            }
-            if !schriftgroesse.isAccessibilitySize {
-                Spacer(minLength: 8)
-                wert.fixedSize()
-            }
+        FlexZeile(abstand: 8) {
+            Text(name)
+                .font(stil.text)
+                .foregroundStyle(stil.tinte)
+                .multilineTextAlignment(.leading)
+                .lineLimit(schriftgroesse.isAccessibilitySize ? nil : 2)
+            FlexLuecke()
+            Text(betrag)
+                .font(stil.textStark)
+                .monospacedDigit()
+                .foregroundStyle(stil.tinte)
+                .fixedSize()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, schriftgroesse.isAccessibilitySize ? 8 : 2)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([name, betrag, T("position.share", prozent.prozent)].joined(separator: ", "))
     }
 }
 
-extension PositionsZeile {
-    private var kurz: (name: String, klasse: String?) { Kurzname.teile(position.name) }
-
-    private var wert: some View {
-        Text(position.wert.geld)
-            .font(stil.textStark)
-            .monospacedDigit()
-            .foregroundStyle(stil.tinte)
-    }
-}
-
-/// Das ganze Depot als EIN Band, jeder Abschnitt so breit wie sein wahrer Anteil (Design-Abnahme D1).
-/// Tippen hebt einen Abschnitt an und zeigt Name und Betrag.
+/// Der eine Balken des Depotblatts: je Position ein Abschnitt, so breit wie sein wahrer Anteil. Ein Bild, nicht antippbar, stumm.
 struct DepotBand: View {
     struct Teil: Identifiable {
-        let id: String
-        let name: String
+        let id: Int
         let wert: Double
         let farbe: Color
     }
 
     let teile: [Teil]
-    @State private var gewaehlt: String?
+    var hoehe: CGFloat = 8
 
     private static let fuge: CGFloat = 2
-    private static let dicke: CGFloat = 16
 
     /// Breiten der Abschnitte: Die Fugen gehen anteilig ab, die Verhältnisse bleiben wahr.
     static func breiten(_ werte: [Double], gesamt: CGFloat) -> [CGFloat] {
@@ -385,61 +512,40 @@ struct DepotBand: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            GeometryReader { geo in
-                let breiten = Self.breiten(teile.map(\.wert), gesamt: geo.size.width)
-                HStack(alignment: .bottom, spacing: Self.fuge) {
-                    ForEach(Array(teile.enumerated()), id: \.element.id) { index, teil in
-                        Rectangle().fill(teil.farbe)
-                            .frame(width: breiten[index], height: Self.dicke)
-                            .offset(y: gewaehlt == teil.id ? -6 : 0)
-                            // Schmales Band, aber mit dem Daumen zu treffen.
-                            .contentShape(Rectangle().inset(by: -14))
-                            .onTapGesture { withAnimation(.snappy) { gewaehlt = gewaehlt == teil.id ? nil : teil.id } }
-                            .accessibilityElement()
-                            .accessibilityLabel(teil.name)
-                            .accessibilityValue(teil.wert.geld)
-                            .accessibilityAddTraits(.isButton)
-                    }
+        GeometryReader { geo in
+            let breiten = Self.breiten(teile.map(\.wert), gesamt: geo.size.width)
+            HStack(spacing: Self.fuge) {
+                ForEach(teile) { teil in
+                    Rectangle().fill(teil.farbe).frame(width: teil.id < breiten.count ? breiten[teil.id] : 0)
                 }
-                .frame(height: Self.dicke + 6, alignment: .bottom)
-                // Oben 6 pt Luft für den angehobenen Abschnitt; die Rundung sitzt an den Enden des Bands.
-                .mask(alignment: .bottom) {
-                    RoundedRectangle(cornerRadius: 5, style: .continuous).frame(height: gewaehlt == nil ? Self.dicke : Self.dicke + 6)
-                }
-            }
-            .frame(height: Self.dicke + 6)
-            if let teil = teile.first(where: { $0.id == gewaehlt }) {
-                FlexZeile {
-                    Text(teil.name).font(stil.textStark).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
-                    FlexLuecke()
-                    Text(teil.wert.geld).font(stil.textStark).monospacedDigit().foregroundStyle(stil.tinte)
-                }
-                .accessibilityHidden(true)
             }
         }
+        .frame(height: hoehe)
+        .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
+        .accessibilityHidden(true)
     }
 }
 
-/// Zeile auf dem Depot mit feiner Linie: Beschriftung, Wert und Pfeil. Erklärungen stehen erst im Blatt dahinter.
+/// Zeile mit feiner Linie darüber: Beschriftung, Wert und Pfeil. Erklärungen stehen erst im Blatt dahinter.
 struct DepotZeile: View {
     let titel: String
     var wert: String? = nil
+    var leise = false
 
     var body: some View {
         VStack(spacing: 0) {
+            Linie()
             HStack(spacing: 10) {
-                FlexZeile {
+                FlexZeile(ausrichtung: .center, abstand: 8) {
                     Text(titel).foregroundStyle(stil.tinte).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     FlexLuecke()
-                    if let wert { Text(wert).monospacedDigit().foregroundStyle(stil.tinte) }
+                    if let wert { Text(wert).monospacedDigit().foregroundStyle(leise ? stil.gedaempft : stil.tinte).fixedSize() }
                 }
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(stil.gedaempft)
+                Pfeil()
             }
-            .font(Stil.schrift(.figtree, .regular, 17, .body))
-            .padding(.vertical, 8)
-            .frame(minHeight: 52)
-            Rectangle().fill(stil.linie).frame(height: stil.linieFein)
+            .font(stil.reihe)
+            .padding(.vertical, 6)
+            .frame(minHeight: 51)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -447,45 +553,38 @@ struct DepotZeile: View {
     }
 }
 
-/// Zwei Zeilen: Steuer des Landes (DE: Freistellungsauftrag, AT: KESt, CH: Verrechnungssteuer) und Gebühren der letzten zwölf Monate.
-/// Zeitraum, Rechnung und Hinweise öffnen sich beim Antippen.
-struct SteuerUndGebuehren: View {
+/// Steuer des Landes (DE: Freistellungsauftrag, AT: KESt, CH: Verrechnungssteuer): Beschriftung, Wert und die Erklärung dahinter.
+struct SteuerErklaerung {
     let freibetrag: Rechner.Freibetrag
     let jahr: Int
     /// Letzte erfasste Buchung, die in die Rechnung eingeht.
     let bis: Date
     /// Freistellungsauftrag bei der Bank (nur DE, aus dem Profil).
     var freistellung: Double = 0
-    let gebuehren: Double
-    let zeige: (Herkunft) -> Void
 
-    var body: some View {
-        VStack(spacing: 0) {
-            Button { zeige(steuerErklaerung) } label: { DepotZeile(titel: steuerTitel, wert: steuerWert) }.buttonStyle(.plain)
-            Button { zeige(Herkunft(titel: T("depot.fees.title"), kopf: gebuehren.geld, fuss: T("depot.fees.period"))) } label: {
-                DepotZeile(titel: T("depot.fees.short"), wert: gebuehren.geld)
-            }
-            .buttonStyle(.plain)
-        }
+    /// Datum der letzten erfassten Gutschrift oder des letzten Verkaufs im Jahr (sonst heute). `buchungen`: neueste zuerst.
+    static func erfasstBis(_ buchungen: [Buchung], jahr: Int, jetzt: Date) -> Date {
+        buchungen.first {
+            ($0.art == .ausschuettung || $0.art == .verkauf) && Calendar.current.component(.year, from: $0.datum) == jahr
+        }?.datum ?? jetzt
     }
 
     private var mitAuftrag: Bool { freistellung > 0 }
     private var grenze: Double { mitAuftrag ? freistellung : (freibetrag.grenze ?? 0) }
 
-    private var steuerTitel: String {
+    var titel: String {
         switch freibetrag.land {
-        case .de: return mitAuftrag ? T("profile.exemption") : T("allowance.title", String(jahr))
+        case .de: return mitAuftrag ? T("depot.exemption") : T("allowance.title", String(jahr))
         case .at: return T("allowance.at.short")
         case .ch: return T("allowance.ch.short")
         }
     }
 
-    private var steuerWert: String {
+    var wert: String {
         freibetrag.land == .de ? freibetrag.verbraucht.geldGanz + " / " + grenze.geldGanz : freibetrag.einbehalten.geld
     }
 
-    /// Alles, was früher als Kleintext auf dem Depot stand.
-    private var steuerErklaerung: Herkunft {
+    var herkunft: Herkunft {
         var saetze: [String] = []
         switch freibetrag.land {
         case .de:
@@ -499,25 +598,8 @@ struct SteuerUndGebuehren: View {
         case .ch: saetze.append(T("allowance.ch.text", freibetrag.verbraucht.geld))
         }
         saetze.append(T("allowance.note"))
-        return Herkunft(titel: steuerTitel, kopf: steuerWert + "\n" + T("depot.period", String(jahr), bis.local(date: .abbreviated, time: .omitted)),
+        return Herkunft(titel: titel, kopf: wert + "\n" + T("depot.period", String(jahr), bis.local(date: .abbreviated, time: .omitted)),
                         fuss: saetze.joined(separator: "\n\n"))
-    }
-}
-
-/// Schmale Skala 0 … 1: feine Spur, Füllung im Akzent, runde Enden.
-struct Skala: View {
-    let anteil: Double
-    var hoehe: CGFloat = 4
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(stil.linie)
-                Capsule().fill(stil.akzent).frame(width: geo.size.width * CGFloat(min(1, max(0, anteil))))
-            }
-        }
-        .frame(height: hoehe)
-        .accessibilityHidden(true)
     }
 }
 
@@ -535,9 +617,10 @@ struct PlusHinweis: View {
             Text(text)
                 .font(stil.text)
                 .foregroundStyle(stil.gedaempft)
+                .fixedSize(horizontal: false, vertical: true)
             Button(T("plus.show"), action: aktion)
                 .buttonStyle(NebenTaste())
         }
-        .depotKarte()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

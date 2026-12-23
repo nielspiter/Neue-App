@@ -23,26 +23,28 @@ struct Einstieg: View {
 
     private var begruessung: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(T("q.welcome.title"))
                     .font(s.titelGross)
                     .foregroundStyle(s.tinte)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                WillkommensBild()
+                WillkommensBild().padding(.top, Geraet.klein ? 16 : 28)
                 Text(T("q.welcome.line"))
                     .font(s.text)
-                    .foregroundStyle(s.leise)
+                    .foregroundStyle(s.tinte)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, Geraet.klein ? 16 : 28)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, 20)
-            .padding(.top, 48)
+            .padding(.top, Geraet.klein ? 8 : 32)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 10) {
+            VStack(spacing: 12) {
                 Text(preisHinweis)
                     .font(s.klein)
                     .foregroundStyle(s.leise)
@@ -169,5 +171,6 @@ struct AppWurzel<Danach: View>: View {
             Bezahlseite { kasse.offen = false }
                 .environment(core)
         }
+        .mitUhr()
     }
 }

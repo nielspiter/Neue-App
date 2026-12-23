@@ -18,6 +18,8 @@ struct Herkunft: Identifiable {
     /// Die Zeile, in der genau diese Zahl steht.
     var markiert: Int?
     var fuss = ""
+    /// Vor dieser Zeile steht eine Linie wie unter einer Rechnung.
+    var summenlinie: Int? = nil
     /// Wie sich die markierte Zahl ergibt, z. B. „5 × 126,10 € = 630,50 €“.
     var rechnung: String? = nil
 
@@ -48,11 +50,13 @@ struct Herkunft: Identifiable {
         // Der Stand steht einmal oben; nur wo er abweicht, noch einmal in der Zeile.
         let tage = sortiert.map { $0.kursStand.local(date: .numeric, time: .omitted) }
         let stand = Dictionary(grouping: tage) { $0 }.max { ($0.value.count, $0.key) < ($1.value.count, $1.key) }?.key ?? ""
+        let namen = Depotblatt.namen(sortiert)
         var zeilen = zip(sortiert, tage).map { p, tag in
-            Zeile(links: p.name, rechts: p.wert.geld, klein: p.stueck.eingabe + " × " + p.letzterKurs.geld + (tag == stand ? "" : " · " + tag))
+            Zeile(links: namen[p.isin.uppercased()] ?? p.name, rechts: p.wert.geld, klein: p.stueck.eingabe + " × " + p.letzterKurs.geld + (tag == stand ? "" : " · " + tag))
         }
         zeilen.append(Zeile(links: T("depot.value.title"), rechts: positionen.reduce(0) { $0 + $1.wert }.geld))
-        return Herkunft(zeilen: zeilen, titel: T("depot.value.title"), kopf: stand.isEmpty ? nil : T("source.asof", stand), markiert: zeilen.count - 1)
+        return Herkunft(zeilen: zeilen, titel: T("depot.value.title"), kopf: stand.isEmpty ? nil : T("source.asof", stand), markiert: zeilen.count - 1,
+                        summenlinie: zeilen.count - 1)
     }
 
     /// Zeile, in der die Zahl selbst steht. Umgerechnete Beträge stehen nicht wörtlich da: dann die Betragszeile.
@@ -101,8 +105,12 @@ struct PapierZeile: View {
             }
         }
         .foregroundStyle(leer ? stil.leerWort : blass ? stil.gedaempft : stil.tinte)
-        // Der Strich liegt auf dem Papier, 6 pt länger als der Text, der in seiner Spalte bleibt.
-        .background { if markiert { MarkenZug().padding(.horizontal, -6) } }
+        // Der Strich liegt an der Grundlinie auf dem Papier, je Seite 5 länger als der Text.
+        .background(alignment: Alignment(horizontal: .center, vertical: .lastTextBaseline)) {
+            if markiert {
+                MarkenZug().padding(.horizontal, -Markerlage.ueberstand).alignmentGuide(.lastTextBaseline) { $0[.bottom] - 1 }
+            }
+        }
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
     }
@@ -111,7 +119,7 @@ struct PapierZeile: View {
         VStack(alignment: .leading, spacing: 2) {
             // Lange Fondsnamen brechen um, damit die Anteilsklasse am Ende lesbar bleibt.
             Text(links).fixedSize(horizontal: false, vertical: true)
-            if let klein { Text(klein).font(stil.notiz).monospacedDigit().foregroundStyle(stil.gedaempft) }
+            if let klein { Text(klein).font(stil.notiz).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei() }
         }
         .font(markiert ? stil.zeileStark : stil.zeile)
     }
@@ -119,23 +127,19 @@ struct PapierZeile: View {
     private var betrag: some View { Text(rechts).font(markiert ? stil.zeileStark : stil.zeile).monospacedDigit() }
 }
 
-/// Der Marker wird von links nach rechts über die untere Hälfte der Zeile gezogen. „Bewegung reduzieren“: nur einblenden.
+/// Der Marker einer Zeile wird von links nach rechts gezogen, 6 hoch. „Bewegung reduzieren“: nur einblenden.
 struct MarkenZug: View {
     @State private var da = false
+    @ScaledMetric(relativeTo: .subheadline) private var dicke: CGFloat = 6
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
     var body: some View {
-        GeometryReader { geo in
-            Markerstrich().fill(stil.markeFlaeche)
-                // Kleine Schrift braucht etwas mehr Strich, sonst liest er sich als Unterstreichung.
-                .frame(height: geo.size.height * 0.6 + 4)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .offset(y: 3)
-        }
-        .scaleEffect(x: da || ruhig ? 1 : 0.02, anchor: .leading)
-        .opacity(da ? 1 : 0)
-        .onAppear { withAnimation(.easeOut(duration: 0.45).delay(0.15)) { da = true } }
-        .accessibilityHidden(true)
+        Markerstrich().fill(stil.markeFlaeche)
+            .frame(height: dicke)
+            .scaleEffect(x: da || ruhig ? 1 : 0.02, anchor: .leading)
+            .opacity(da ? 1 : 0)
+            .onAppear { withAnimation(ruhig ? .easeOut(duration: 0.2) : .easeOut(duration: 0.45).delay(0.15)) { da = true } }
+            .accessibilityHidden(true)
     }
 }
 
@@ -156,16 +160,17 @@ struct BelegBlatt: View {
                 if herkunft.titel != nil || herkunft.kopf != nil {
                     VStack(alignment: .leading, spacing: 4) {
                         if let titel = herkunft.titel {
-                            Text(titel).font(Stil.schrift(.sora, .semibold, 22, .title2)).foregroundStyle(stil.tinte)
+                            Text(titel).font(stil.kopf).nebenbei().foregroundStyle(stil.tinte)
                                 .accessibilityAddTraits(.isHeader)
                         }
-                        if let kopf = herkunft.kopf { Text(kopf).font(stil.zeile).foregroundStyle(stil.gedaempft) }
+                        if let kopf = herkunft.kopf { Text(kopf).font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei() }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 if !herkunft.zeilen.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(herkunft.zeilen.enumerated()), id: \.offset) { index, zeile in
+                            if index == herkunft.summenlinie { Linie(farbe: stil.blattRand).padding(.horizontal, 16).padding(.vertical, 4) }
                             PapierZeile(links: zeile.links,
                                         // „Beträge ausblenden“ gilt auch hier.
                                         rechts: BetraegeAusblenden.aktiv && !zeile.rechts.isEmpty ? BetraegeAusblenden.platzhalter : zeile.rechts,
@@ -175,7 +180,7 @@ struct BelegBlatt: View {
                         }
                     }
                     .padding(.vertical, 8)
-                    .papier()
+                    .papier(imBlatt: true)
                 }
                 if let rechnung = herkunft.rechnung, !BetraegeAusblenden.aktiv {
                     Text(rechnung).font(stil.abschnitt).monospacedDigit().foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
@@ -184,6 +189,7 @@ struct BelegBlatt: View {
                     Text(herkunft.fuss).font(stil.text).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .textGrenze()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, stil.rand)
             .padding(.top, 34)
@@ -195,7 +201,7 @@ struct BelegBlatt: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(stil.grund.ignoresSafeArea())
+        .background(stil.blattGrund.ignoresSafeArea())
         .presentationDetents([.height(hoehe), .large])
         .presentationDragIndicator(.visible)
     }
@@ -214,9 +220,9 @@ extension View {
 
 extension View {
     /// Macht einen Betrag antippbar: zeigt, aus welchem Beleg er stammt.
-    func herkunftAntippbar(_ aktion: @escaping () -> Void) -> some View {
+    func herkunftAntippbar(hinweis: String = T("source.hint"), _ aktion: @escaping () -> Void) -> some View {
         Button(action: aktion) { contentShape(Rectangle()) }
             .buttonStyle(.plain)
-            .accessibilityHint(T("source.hint"))
+            .accessibilityHint(hinweis)
     }
 }

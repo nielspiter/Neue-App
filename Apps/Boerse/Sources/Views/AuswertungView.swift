@@ -2,27 +2,35 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Auswertung (zweite Ebene im Depot), Platz 1 „Von je 100 €“ (Claude v4, Astra Platz 1): 100 Punkte zeigen, wie sich je 100 €
-/// auf Länder, Branchen oder Anbieter verteilen; der Anteil ohne Angabe bleibt als „offen“ sichtbar. Darunter die Kosten je 100 €.
+/// Auswertung (zweite Ebene im Depot): 100 Punkte zeigen, wie sich je 100 € verteilen; der Anteil ohne Angabe bleibt als „offen“
+/// sichtbar. Darunter, was 100 € im Jahr kosten, die Ordergebühren und in Österreich und der Schweiz die einbehaltene Steuer.
 struct AuswertungView: View {
     @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
     @Environment(CoreServices.self) private var core
+    @Environment(\.jetzt) private var jetzt
     @Query(sort: \Position.name) private var positionen: [Position]
     @Query(sort: \Buchung.datum, order: .reverse) private var buchungen: [Buchung]
+    @AppStorage(Steuerland.key) private var landRaw = Steuerland.de.rawValue
     @AppStorage(DepotEinstellung.depotgebuehrKey) private var depotgebuehr = 0.0
     @State private var merkmal: Rechner.Merkmal = .land
     @State private var herkunft: Herkunft?
 
     private var daten: [PositionsDaten] { positionen.map(\.daten) }
+    private var land: Steuerland { Steuerland(rawValue: landRaw) ?? .de }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: stil.abstandAbschnitt) {
-                if Zugang.plus(core) {
+            VStack(alignment: .leading, spacing: 0) {
+                if Zugang.plus(core, positionen) {
                     hundert
-                    kosten
-                    klumpen
-                    quelle
+                    kosten.padding(.top, 24)
+                    zeilen.padding(.top, 16)
+                    Text(T("analysis.source", (Rechner.stand(daten) ?? jetzt).local(date: .long, time: .omitted)))
+                        .font(stil.notiz)
+                        .foregroundStyle(stil.gedaempft)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .nebenbei()
+                        .padding(.top, 16)
                 } else {
                     PlusHinweis(titel: T("analysis.locked.title"), text: T("analysis.locked.text")) {
                         Kasse.shared.offen = true
@@ -31,41 +39,48 @@ struct AuswertungView: View {
                 Text(T("disclaimer.line"))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .nebenbei()
+                    .padding(.top, 8)
             }
-            .padding(stil.rand)
+            .textGrenze()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, stil.rand)
+            .padding(.bottom, 24)
         }
         .grundFlaeche()
+        .unterseite()
         .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
-        .navigationTitle(T("analysis.title"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: Von je 100 €
 
+    private var anteile: [Rechner.Anteil] {
+        merkmal == .land ? Rechner.landgruppen(daten) : Rechner.streuung(daten, nach: merkmal)
+    }
+
     private var hundert: some View {
-        let teile = Rechner.jeHundert(Rechner.streuung(daten, nach: merkmal)).filter { $0.euro > 0 }
+        let teile = Rechner.jeHundert(anteile).filter { $0.euro > 0 }
         let bekannt = teile.filter { !$0.name.isEmpty }
         let offen = teile.first { $0.name.isEmpty }?.euro ?? 0
-        return VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: 0) {
             Text(T("analysis.hundred.title", Self.hundertText))
-                .font(stil.titel)
+                .font(stil.kopf)
                 .foregroundStyle(stil.tinte)
                 .fixedSize(horizontal: false, vertical: true)
+                .nebenbei()
                 .accessibilityAddTraits(.isHeader)
-            Picker(T("analysis.spread"), selection: $merkmal) {
-                Text(T("analysis.by.country")).tag(Rechner.Merkmal.land)
-                Text(T("analysis.by.sector")).tag(Rechner.Merkmal.branche)
-                Text(T("analysis.by.provider")).tag(Rechner.Merkmal.anbieter)
-            }
-            .pickerStyle(.segmented)
+            reiter.padding(.top, 16)
             if teile.isEmpty {
                 Text(T("analysis.hundred.empty"))
                     .font(stil.text)
                     .foregroundStyle(stil.gedaempft)
+                    .padding(.top, 20)
             } else {
                 HundertPunkte(gruppen: (bekannt + teile.filter { $0.name.isEmpty }).map { teil in
                     (farbe: farbe(fuer: teil.name, in: bekannt), anzahl: teil.euro)
                 })
+                .padding(.top, 20)
                 VStack(spacing: 0) {
                     ForEach(Array(bekannt.enumerated()), id: \.offset) { eintrag in
                         zeile(farbe: farbe(fuer: eintrag.element.name, in: bekannt),
@@ -75,32 +90,69 @@ struct AuswertungView: View {
                         zeile(farbe: stil.linie, text: T("analysis.hundred.open"), euro: offen)
                     }
                 }
+                .padding(.top, 8)
                 if offen > 0 {
                     Text(T("analysis.hundred.open.note"))
                         .font(stil.notiz)
                         .foregroundStyle(stil.gedaempft)
                         .fixedSize(horizontal: false, vertical: true)
+                        .nebenbei()
+                        .padding(.top, 8)
                 }
+                Text(gewicht)
+                    .font(stil.zeile)
+                    .foregroundStyle(stil.gedaempft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .nebenbei()
+                    .padding(.top, 12)
             }
         }
+    }
+
+    /// Reiter mit Strich darunter statt grauer Kapsel.
+    private var reiter: some View {
+        HStack(alignment: .bottom, spacing: 0) {
+            reiter(.land, T("analysis.by.country"))
+            reiter(.branche, T("analysis.by.sector"))
+            reiter(.anbieter, T("analysis.by.provider"))
+        }
+        .overlay(alignment: .bottom) { Linie() }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private func reiter(_ wahl: Rechner.Merkmal, _ titel: String) -> some View {
+        let an = merkmal == wahl
+        return Button { merkmal = wahl } label: {
+            Text(titel)
+                .font(an ? stil.zeileStark : stil.zeile)
+                .foregroundStyle(an ? stil.tinte : stil.gedaempft)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .overlay(alignment: .bottom) { Rectangle().fill(an ? stil.akzent : Color.clear).frame(height: stil.linieStark) }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(an ? .isSelected : [])
     }
 
     private func zeile(farbe: Color, text: String, euro: Int) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Capsule().fill(farbe).frame(width: 3, height: 24)
+                Circle().fill(farbe).frame(width: 14, height: 14).accessibilityHidden(true)
                 Text(text)
-                    .font(stil.text)
+                    .font(stil.reihe)
                     .foregroundStyle(stil.tinte)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 12)
                 Text(Self.euroText(Double(euro), stellen: 0))
-                    .font(stil.zahl)
+                    .font(stil.reiheStark)
                     .monospacedDigit()
                     .foregroundStyle(stil.tinte)
+                    .fixedSize()
             }
-            .padding(.vertical, 12)
-            Divider().overlay(stil.linie)
+            .padding(.vertical, 6)
+            .frame(minHeight: 51)
+            Linie()
         }
         .accessibilityElement(children: .combine)
     }
@@ -113,7 +165,7 @@ struct AuswertungView: View {
 
     private func satz(_ name: String) -> String {
         switch merkmal {
-        case .land: return LandName.titel(name)
+        case .land: return name
         case .branche: return Branche.titel(name)
         case .anbieter: return name
         }
@@ -121,80 +173,114 @@ struct AuswertungView: View {
 
     // MARK: Kosten je 100 €
 
+    private var jahreskosten: Rechner.Kosten {
+        Rechner.kostenImJahr(positionen: daten, buchungen: buchungen.map(\.daten), depotgebuehr: depotgebuehr, stichtag: jetzt)
+    }
+
+    /// Ohne eine einzige bekannte Angabe gibt es keinen Betrag, auch keine 0,00 €.
+    private var nichtsBekannt: Bool { Rechner.terFehlt(daten).fehlt > 0 && jahreskosten.laufend < 0.005 }
+
     private var kosten: some View {
-        let kosten = Rechner.kostenImJahr(positionen: daten, buchungen: buchungen.map(\.daten), depotgebuehr: depotgebuehr, stichtag: .now)
-        let wert = Rechner.depotwert(daten)
-        let jeHundert = wert > 0 ? kosten.laufend * 100 / wert : 0
-        let ter = Rechner.terFehlt(daten)
-        // Ohne eine einzige bekannte Angabe gibt es keinen Betrag, auch keine 0,00 €.
-        let nichtsBekannt = ter.fehlt > 0 && kosten.laufend < 0.005
-        return VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(T("analysis.costs.hundred", Self.hundertText))
-                .font(stil.titel)
+                .font(stil.kopf)
                 .foregroundStyle(stil.tinte)
                 .fixedSize(horizontal: false, vertical: true)
-            if nichtsBekannt {
-                Text(T("analysis.costs.unknown")).font(stil.abschnitt).foregroundStyle(stil.pruefen)
-            } else {
-                Text(ter.fehlt > 0 ? T("analysis.costs.atleast", Self.euroText(jeHundert, stellen: 2)) : Self.euroText(jeHundert, stellen: 2))
-                    .font(stil.gesamtwertStark)
-                    .foregroundStyle(stil.tinte)
-                Text(T(kosten.depotgebuehr > 0 ? "analysis.costs.line.all" : "analysis.costs.line", kosten.laufend.geld))
+                .nebenbei()
+                .accessibilityAddTraits(.isHeader)
+            kostenTaste.padding(.top, 4)
+            if !nichtsBekannt {
+                Text(T(jahreskosten.depotgebuehr > 0 ? "analysis.costs.line.all" : "analysis.costs.line", jahreskosten.laufend.geld))
                     .font(stil.zeile)
                     .foregroundStyle(stil.gedaempft)
                     .fixedSize(horizontal: false, vertical: true)
+                    .nebenbei()
+                    .padding(.top, 8)
             }
-            if ter.fehlt > 0 {
-                Text(T("analysis.costs.missing", String(ter.fehlt), String(ter.fonds)))
-                    .font(stil.textStark)
-                    .foregroundStyle(stil.pruefen)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let offen = positionen.first(where: { ($0.art == .etf || $0.art == .fonds) && $0.laufendeKostenProzent == nil }) {
-                    NavigationLink { PositionAngabenView(position: offen) } label: {
-                        Text(T("analysis.costs.add", offen.name)).font(stil.textStark).foregroundStyle(stil.akzent)
-                            .multilineTextAlignment(.leading).frame(minHeight: 44)
-                    }
-                }
-            }
-            Button {
-                let saetze: [String?] = [nichtsBekannt ? nil : T("analysis.costs.sum", kosten.laufend.geld, kosten.depotgebuehr.geld, kosten.fondskosten.geld),
-                              T("analysis.costs.once", kosten.ordergebuehren.geld),
-                              ter.fehlt == 0 && kosten.fondskosten > 0 ? T("analysis.xray.funds", kosten.fondskosten.geld) : nil]
-                herkunft = Herkunft(titel: T("analysis.costs.how"), fuss: saetze.compactMap { $0 }.joined(separator: "\n\n"))
-            } label: {
-                HStack(spacing: 5) {
-                    Text(T("analysis.costs.how"))
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
-                }
-                .font(stil.textStark).foregroundStyle(stil.akzent).frame(minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("costsHow")
+            fehlendeTER
         }
         .accessibilityElement(children: .contain)
     }
 
-    // MARK: Klumpen
-
-    private var klumpen: some View {
-        let funde = Rechner.klumpen(daten)
-        return VStack(alignment: .leading, spacing: 10) {
-            Marke(T("analysis.clusters"))
-            if funde.isEmpty {
-                Text(T("analysis.clusters.none"))
-                    .font(stil.text)
-                    .foregroundStyle(stil.tinte)
+    /// Die Zahl selbst ist die Taste zur Rechnung.
+    private var kostenTaste: some View {
+        let wert = Rechner.depotwert(daten)
+        let betrag = Self.euroText(wert > 0 ? jahreskosten.laufend * 100 / wert : 0, stellen: 2)
+        let text = nichtsBekannt ? T("analysis.costs.unknown") : Rechner.terFehlt(daten).fehlt > 0 ? T("analysis.costs.atleast", betrag) : betrag
+        return Button { herkunft = rechnung } label: {
+            Group {
+                if nichtsBekannt {
+                    Text(text).font(stil.abschnitt).foregroundStyle(stil.pruefen).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(text).font(stil.depotwert).monospacedDigit().foregroundStyle(stil.tinte)
+                        .lineLimit(1).minimumScaleFactor(0.4)
+                        .markerStreifen()
+                }
             }
-            ForEach(Array(funde.enumerated()), id: \.offset) { eintrag in
-                Text(satz(eintrag.element))
-                    .font(stil.text)
-                    .foregroundStyle(stil.tinte)
-            }
-            Text(T("analysis.clusters.note"))
-                .font(stil.notiz)
-                .foregroundStyle(stil.gedaempft)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .depotKarte()
+        .buttonStyle(.plain)
+        .accessibilityHint(T("analysis.costs.hint"))
+        .accessibilityIdentifier("costsHow")
+    }
+
+    private var rechnung: Herkunft {
+        let k = jahreskosten
+        let saetze: [String?] = [
+            nichtsBekannt ? nil : T("analysis.costs.sum", k.laufend.geld, k.depotgebuehr.geld, k.fondskosten.geld),
+            T("analysis.costs.once", k.ordergebuehren.geld),
+            Rechner.terFehlt(daten).fehlt == 0 && k.fondskosten > 0 ? T("analysis.xray.funds", k.fondskosten.geld) : nil
+        ]
+        return Herkunft(titel: T("analysis.costs.how"), fuss: saetze.compactMap { $0 }.joined(separator: "\n\n"))
+    }
+
+    @ViewBuilder
+    private var fehlendeTER: some View {
+        let ter = Rechner.terFehlt(daten)
+        if ter.fehlt > 0 {
+            Text(T("analysis.costs.missing", String(ter.fehlt), String(ter.fonds)))
+                .font(stil.textStark)
+                .foregroundStyle(stil.pruefen)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+            if let offen = positionen.first(where: { ($0.art == .etf || $0.art == .fonds) && $0.laufendeKostenProzent == nil }) {
+                NavigationLink { PositionAngabenView(position: offen) } label: {
+                    Text(T("analysis.costs.add", offen.name)).font(stil.textStark).foregroundStyle(stil.akzent)
+                        .multilineTextAlignment(.leading).frame(minHeight: 44)
+                }
+            }
+        }
+    }
+
+    // MARK: Gebühren und Steuer
+
+    private var zeilen: some View {
+        let gebuehren = jahreskosten.ordergebuehren
+        return VStack(spacing: 0) {
+            Button { herkunft = Herkunft(titel: T("depot.fees.title"), kopf: gebuehren.geld, fuss: T("depot.fees.period")) } label: {
+                DepotZeile(titel: T("depot.fees.short"), wert: gebuehren.geld, leise: true)
+            }
+            .buttonStyle(.plain)
+            if land != .de {
+                let jahr = Calendar.current.component(.year, from: jetzt)
+                let steuer = SteuerErklaerung(freibetrag: Rechner.freibetrag(land: land, gemeinsam: false, buchungen: buchungen.map(\.daten), jahr: jahr),
+                                              jahr: jahr, bis: SteuerErklaerung.erfasstBis(buchungen, jahr: jahr, jetzt: jetzt))
+                Button { herkunft = steuer.herkunft } label: { DepotZeile(titel: steuer.titel, wert: steuer.wert, leise: true) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("steuer")
+            }
+            Linie()
+        }
+    }
+
+    // MARK: Gewicht
+
+    /// Feststellung über besonders hohe Anteile, als Satz.
+    private var gewicht: String {
+        let funde = Rechner.klumpen(daten)
+        guard !funde.isEmpty else { return T("analysis.clusters.none") }
+        return (funde.map { satz($0) } + [T("analysis.clusters.note")]).joined(separator: " ")
     }
 
     private func satz(_ klumpen: Rechner.Klumpen) -> String {
@@ -206,20 +292,11 @@ struct AuswertungView: View {
         }
     }
 
-    // MARK: Quelle und Stand
-
-    private var quelle: some View {
-        Text(T("analysis.source", (Rechner.stand(daten) ?? .now).local(date: .long, time: .omitted)))
-            .font(stil.notiz)
-            .foregroundStyle(stil.gedaempft)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
     /// „100 €“ bzw. „100 CHF“ – ein Verhältnis, darum auch bei ausgeblendeten Beträgen sichtbar.
     static var hundertText: String { euroText(100, stellen: 0) }
 
     static func euroText(_ wert: Double, stellen: Int) -> String {
-        wert.formatted(.currency(code: Steuerland.aktuell.waehrung).precision(.fractionLength(stellen)).locale(AppSprache.locale))
+        Tausender.trenne(wert.formatted(.currency(code: Steuerland.aktuell.waehrung).precision(.fractionLength(stellen)).locale(AppSprache.locale)))
     }
 }
 

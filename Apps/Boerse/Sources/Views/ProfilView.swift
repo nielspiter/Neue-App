@@ -3,7 +3,7 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“: Land, Freistellungsauftrag, Depotgebühr, Sprache, Abo, Export, Daten löschen, Hinweise.
+/// „Ich“: Depot und Steuern, App (Sperre, Sprache, Export), Abo, Datenschutz und Hinweise.
 /// Alles auf einer linken Kante, Trennlinien statt Karten, keine Symbole.
 struct ProfilView: View {
     @Environment(CoreServices.self) private var core
@@ -31,17 +31,17 @@ struct ProfilView: View {
             VStack(spacing: 0) {
                 SeitenKopf(T("tab.me"))
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 32) {
+                    VStack(alignment: .leading, spacing: 24) {
                         bestand
                         depotTeil
-                        if AppSperre.verfuegbar { sperrTeil }
-                        spracheTeil
+                        appTeil
                         aboTeil
-                        exportTeil
                         datenschutzTeil
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(stil.rand)
+                    .textGrenze()
+                    .padding(.horizontal, stil.rand)
+                    .padding(.bottom, 24)
                 }
                 .scrollDismissesKeyboard(.interactively)
             }
@@ -66,17 +66,18 @@ struct ProfilView: View {
         .onChange(of: positionen.count) { _, _ in exportErstellen() }
     }
 
-    /// Was die App gespeichert hat: zwei Zahlen, darunter wo.
+    /// Was die App gespeichert hat und wo. Die Belege zählen nach derselben Regel wie auf dem Depot.
     private var bestand: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(Anzahl.text(positionen.count, "count.positions") + ", " + Anzahl.text(buchungen.filter { $0.quelle == .dokument }.count, "count.slips"))
-                .font(Stil.schrift(.sora, .regular, 20, .body)).foregroundStyle(stil.tinte)
-            Text(T("profile.data.where")).font(stil.notiz).foregroundStyle(stil.gedaempft)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        // Höchstens rund 34 pt, damit die erste Einstellung ohne Rollen zu sehen ist.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .accessibilityElement(children: .combine)
+        Text(Self.bestandsSatz(positionen: positionen, buchungen: buchungen))
+            .font(stil.zeile).foregroundStyle(stil.gedaempft)
+            .fixedSize(horizontal: false, vertical: true)
+            .nebenbei()
+    }
+
+    static func bestandsSatz(positionen: [Position], buchungen: [Buchung]) -> String {
+        T("profile.data.line", Anzahl.text(positionen.count, "count.positions"),
+          Anzahl.text(DepotView.quellen(positionen: positionen, buchungen: buchungen).belege, "count.slips"),
+          Anzahl.text(buchungen.filter { $0.art == .ausschuettung }.count, "count.payouts"))
     }
 
     // MARK: Teile
@@ -111,22 +112,29 @@ struct ProfilView: View {
         }
     }
 
-    private var sperrTeil: some View {
-        teil(nil, T("profile.lock.footer")) { schalter(T("profile.lock"), $sperre) }
-    }
-
-    private var spracheTeil: some View {
-        teil(nil, nil) {
+    private var appTeil: some View {
+        teil(T("profile.section.app"), zeigtSperre ? T("profile.lock.footer") : nil) {
+            if zeigtSperre { schalter(T("profile.lock"), $sperre) }
             auswahl(T("profile.section.language"), $language, [""] + AppSprache.supported) {
                 $0.isEmpty ? T("language.system") : AppSprache.nativeName($0)
+            }
+            if !Zugang.plus(core) {
+                knopf(T("profile.export.locked")) { Kasse.shared.offen = true }
+            } else if let exportURL {
+                ShareLink(item: exportURL) { pfeilZeile(T("profile.export")) }.buttonStyle(.plain)
+            } else {
+                Text(T("profile.export.empty")).font(stil.reihe).foregroundStyle(stil.gedaempft).frame(minHeight: 52)
             }
         }
     }
 
+    /// Der Simulator der Bildschirmfotos hat keinen Gerätecode, jedes echte iPhone fast immer.
+    private var zeigtSperre: Bool { AppSperre.verfuegbar || Foto.an }
+
     private var aboTeil: some View {
         teil(T("profile.section.sub"), nil) {
-            if core.purchases.isPremium {
-                zeile(T("profile.sub.active")) { Image(systemName: "checkmark").foregroundStyle(stil.akzent) }
+            if Zugang.plus(core) {
+                zeile(T("profile.sub.active")) { Image(systemName: "checkmark").foregroundStyle(stil.akzent).accessibilityHidden(true) }
             } else {
                 knopf(T("profile.sub.get")) { Kasse.shared.offen = true }
             }
@@ -140,25 +148,13 @@ struct ProfilView: View {
         }
     }
 
-    private var exportTeil: some View {
-        teil(T("profile.section.export"), T("profile.export.footer")) {
-            if !Zugang.plus(core) {
-                knopf(T("profile.export.locked")) { Kasse.shared.offen = true }
-            } else if let exportURL {
-                ShareLink(item: exportURL) { pfeilZeile(T("profile.export")) }.buttonStyle(.plain)
-            } else {
-                Text(T("profile.export.empty")).font(stil.text).foregroundStyle(stil.gedaempft).frame(minHeight: 52)
-            }
-        }
-    }
-
     private var datenschutzTeil: some View {
         teil(T("profile.section.privacy"), T("profile.private") + " " + T("disclaimer.line")) {
             knopf(T("profile.privacy")) { openURL(core.config.legal.privacy) }
             knopf(T("profile.terms")) { openURL(core.config.legal.terms) }
             if let support = core.config.legal.support { knopf(T("profile.help")) { openURL(support) } }
             Button { confirmDelete = true } label: {
-                Text(T("profile.delete")).font(stil.text).foregroundStyle(stil.minus)
+                Text(T("profile.delete")).font(stil.reihe).foregroundStyle(stil.minus)
                     .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             }
             .buttonStyle(.plain)
@@ -169,10 +165,11 @@ struct ProfilView: View {
 
     private func teil<Inhalt: View>(_ titel: String?, _ fuss: String?, @ViewBuilder _ inhalt: () -> Inhalt) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let titel { Marke(titel).padding(.bottom, 4) }
+            if let titel { Marke(titel).padding(.bottom, 8) }
+            Linie()
             inhalt()
             if let fuss {
-                Text(fuss).font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                Text(fuss).font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).nebenbei().padding(.top, 10)
             }
         }
     }
@@ -183,22 +180,18 @@ struct ProfilView: View {
                                                            : AnyLayout(HStackLayout(spacing: 12))
         return VStack(spacing: 0) {
             anordnung {
-                Text(titel).font(stil.text).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
+                Text(titel).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 wert()
             }
             .padding(.vertical, 6)
-            .frame(minHeight: 52)
-            Rectangle().fill(stil.linie).frame(height: stil.linieFein)
+            .frame(minHeight: 51)
+            Linie()
         }
         .contentShape(Rectangle())
     }
 
     private func zeile<Wert: View>(_ titel: String, @ViewBuilder _ wert: () -> Wert) -> some View { zeilenInhalt(titel, wert) }
-
-    private var pfeil: some View {
-        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(stil.gedaempft)
-    }
 
     private func knopf(_ titel: String, aktion: @escaping () -> Void) -> some View {
         Button(action: aktion) { pfeilZeile(titel) }.buttonStyle(.plain)
@@ -208,13 +201,13 @@ struct ProfilView: View {
     private func pfeilZeile(_ titel: String) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Text(titel).font(stil.text).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
+                Text(titel).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-                pfeil
+                Pfeil()
             }
             .padding(.vertical, 6)
-            .frame(minHeight: 52)
-            Rectangle().fill(stil.linie).frame(height: stil.linieFein)
+            .frame(minHeight: 51)
+            Linie()
         }
         .contentShape(Rectangle())
     }
@@ -226,7 +219,7 @@ struct ProfilView: View {
                 Picker(titel, selection: wahl) { ForEach(werte, id: \.self) { Text(name($0)).tag($0) } }
             } label: {
                 HStack(spacing: schriftgroesse.isAccessibilitySize ? 12 : 6) {
-                    Text(name(wahl.wrappedValue)).font(stil.text).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Text(name(wahl.wrappedValue)).font(stil.reihe).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: schriftgroesse.isAccessibilitySize ? 20 : 12, weight: .semibold))
                 }
@@ -254,13 +247,24 @@ struct ProfilView: View {
                     .fixedSize(horizontal: schriftgroesse.isAccessibilitySize, vertical: false)
                     .accessibilityLabel(titel)
                     .onChange(of: text.wrappedValue) { _, neu in
-                        if let wert = DokumentLeser.zahl(neu), wert >= 0 { speichern(wert) }
+                        if let wert = Self.betrag(neu), wert >= 0 { speichern(wert) }
                     }
                 Text(Steuerland.aktuell.waehrung == "CHF" ? "CHF" : "€").foregroundStyle(stil.gedaempft)
             }
-            .font(stil.zahl)
+            .font(stil.reihe)
+            .monospacedDigit()
             .foregroundStyle(stil.tinte)
         }
+    }
+
+    /// Eingabe eines Betrags in der Schreibweise der App: „1,000“ heißt im Englischen tausend, nicht eins.
+    static func betrag(_ text: String, locale: Locale = AppSprache.locale) -> Double? {
+        let trenner = locale.groupingSeparator ?? "."
+        let eng = text.filter { !$0.isWhitespace }
+        let muster = "^\\d{1,3}(?:" + NSRegularExpression.escapedPattern(for: trenner) + "\\d{3})+(?!\\d)"
+        guard eng.range(of: muster, options: .regularExpression) != nil else { return DokumentLeser.zahl(eng) }
+        let ohne = eng.replacingOccurrences(of: trenner, with: "")
+        return DokumentLeser.zahl(ohne)
     }
 
     private func exportErstellen() {

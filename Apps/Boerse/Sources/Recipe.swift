@@ -75,14 +75,10 @@ enum AppRecipe {
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
-            PaywallBenefit(systemImage: "pencil", text: T("paywall.b.manual"), freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "book", text: T("paywall.b.glossary"), freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "list.bullet", text: T("paywall.b.positions"), freeValue: "10", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "doc.viewfinder", text: T("paywall.b.documents"), freeValue: "3", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "eurosign", text: T("paywall.b.costs")),
-            PaywallBenefit(systemImage: "gauge.with.needle", text: T("paywall.b.allowance")),
-            PaywallBenefit(systemImage: "calendar", text: T("paywall.b.calendar")),
-            PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export"))
+            PaywallBenefit(systemImage: "doc.viewfinder", text: T("paywall.b.documents"), freeValue: String(gratisDokumente), premiumValue: T("paywall.unlimited")),
+            PaywallBenefit(systemImage: "list.bullet", text: T("paywall.b.positions"), freeValue: String(gratisPositionen), premiumValue: T("paywall.unlimited")),
+            PaywallBenefit(systemImage: "eurosign", text: T("paywall.b.taxes")),
+            PaywallBenefit(systemImage: "calendar", text: T("paywall.b.extra"))
         ],
         symbol: "doc.text.magnifyingglass",
         freeNote: T("paywall.free")
@@ -114,5 +110,11 @@ enum Zugang {
     @MainActor
     static func plus(_ core: CoreServices) -> Bool {
         core.purchases.hasAccess || UserDefaults.standard.bool(forKey: "seedDemo")
+    }
+
+    /// Das Beispieldepot zeigt, was Plus kann; mit dem ersten eigenen Beleg endet das.
+    @MainActor
+    static func plus(_ core: CoreServices, _ positionen: [Position]) -> Bool {
+        plus(core) || positionen.contains(where: \.beispiel)
     }
 }

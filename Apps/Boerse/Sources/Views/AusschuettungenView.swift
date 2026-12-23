@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ausschüttungen (Runde 3, astra-y „Monatslauf“): Jahr mit Pfeilen, netto erhalten groß und einbehaltene Steuer,
-/// Monat für Monat die erfassten Gutschriften. Kommende Monate gestrichelt nach dem Vorjahr, klar als Annahme.
+/// Erträge: Jahr mit Pfeilen in der Titelzeile, netto erhalten groß, das Jahr als zwölf Säulen, darunter jede Gutschrift, neueste zuerst.
+/// Kommende Monate gestrichelt nach dem Vorjahr, klar als Annahme.
 struct AusschuettungenView: View {
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
@@ -11,7 +11,12 @@ struct AusschuettungenView: View {
     @Query(sort: \Buchung.datum, order: .reverse) private var buchungen: [Buchung]
     @Query private var positionen: [Position]
     @State private var herkunft: Herkunft?
-    @State private var jahr = Calendar.current.component(.year, from: .now)
+    @Environment(\.jetzt) private var jetzt
+    /// `nil` = das laufende Jahr; so wechselt die Seite an Neujahr von selbst.
+    @State private var gewaehlt: Int?
+
+    private var heuer: Int { Calendar.current.component(.year, from: jetzt) }
+    private var jahr: Int { min(gewaehlt ?? heuer, heuer) }
 
     private var auswertung: Rechner.AusschuettungsJahr {
         Rechner.ausschuettungsJahr(buchungen.map(\.daten), jahr: jahr)
@@ -19,65 +24,43 @@ struct AusschuettungenView: View {
 
     /// „Mögliche Zahlungen nach dem Vorjahr“: nur für kommende Monate, als Annahme beschriftet.
     private var moeglich: [Double] {
-        Rechner.erwartetProMonat(buchungen.map(\.daten), jahr: jahr, stichtag: .now)
-    }
-
-    /// Name je ISIN: aus der Position, sonst aus der Buchung.
-    private var namenJeISIN: [String: String] {
-        var ergebnis: [String: String] = [:]
-        for position in positionen where !position.name.isEmpty {
-            ergebnis[position.isin.uppercased()] = position.name
-        }
-        for buchung in buchungen where !buchung.name.isEmpty && ergebnis[buchung.isin.uppercased()] == nil {
-            ergebnis[buchung.isin.uppercased()] = buchung.name
-        }
-        return ergebnis
+        Rechner.erwartetProMonat(buchungen.map(\.daten), jahr: jahr, stichtag: jetzt)
     }
 
     var body: some View {
         let daten = auswertung
-        let namen = namenJeISIN
+        let namen = Depotblatt.namen(positionen, buchungen)
         NavigationStack {
             VStack(spacing: 0) {
-            SeitenKopf(T("tab.payouts"))
+            SeitenKopf(T("tab.payouts")) { jahresWahl }
             ScrollView {
-                VStack(alignment: .leading, spacing: stil.abstandAbschnitt) {
-                    jahresWahl
+                VStack(alignment: .leading, spacing: 0) {
                     kopf(daten)
                     JahresSaeulen(werte: daten.monate.map { $0.reduce(0) { $0 + Rechner.netto($1) } }, moeglich: moeglich,
                                   namen: (0..<12).map { monatsName($0, kurz: true) })
-                    if moeglich.contains(where: { $0 > 0 }) {
-                        // Jede Annahme auch als Zahl, nicht nur als Säule.
-                        Text(moeglich.enumerated().filter { $0.element > 0 }.map { monatsName($0.offset, kurz: false) + " " + $0.element.geld }
-                            .joined(separator: " · "))
-                            .font(stil.text)
-                            .monospacedDigit()
-                            .foregroundStyle(stil.tinte)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(T("payouts.possible.note"))
-                            .font(stil.notiz)
-                            .foregroundStyle(stil.gedaempft)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if Zugang.plus(core) {
-                        monatsListe(daten, namen: namen)
+                        .padding(.top, 16)
+                    annahmen
+                    gutschriften(daten, namen: namen).padding(.top, 16)
+                    if Zugang.plus(core, positionen) {
+                        kennzahlen
                     } else {
                         PlusHinweis(titel: T("payouts.locked.title"), text: T("payouts.locked.text")) {
                             Kasse.shared.offen = true
                         }
-                        VStack(alignment: .leading, spacing: 12) {
-                            ForEach(Array(daten.monate.joined().enumerated()), id: \.offset) { eintrag in
-                                GutschriftZeile(buchung: eintrag.element, name: namen[eintrag.element.isin.uppercased()] ?? eintrag.element.isin)
-                                    .herkunftAntippbar { zeige(eintrag.element) }
-                            }
-                        }
+                        .padding(.top, 24)
                     }
                     Text((daten.letzte.map { T("payouts.asof", $0.local(date: .numeric, time: .omitted)) + ". " } ?? "") + T("payouts.footnote"))
                         .font(stil.notiz)
                         .foregroundStyle(stil.gedaempft)
                         .fixedSize(horizontal: false, vertical: true)
+                        .nebenbei()
+                        .padding(.top, 16)
                 }
-                .padding(stil.rand)
+                .textGrenze()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, stil.rand)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
             }
             }
             .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
@@ -91,25 +74,45 @@ struct AusschuettungenView: View {
         herkunft = .von(buchung, wert: Rechner.netto(daten))
     }
 
+    /// Jede Annahme auch als Zahl, nicht nur als Säule.
+    @ViewBuilder
+    private var annahmen: some View {
+        if moeglich.contains(where: { $0 > 0 }) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(moeglich.enumerated().filter { $0.element > 0 }.map { monatsName($0.offset, kurz: false) + " " + $0.element.geld }
+                    .joined(separator: " · "))
+                    .font(stil.text)
+                    .monospacedDigit()
+                    .foregroundStyle(stil.tinte)
+                Text(T("payouts.possible.note"))
+                    .font(stil.notiz)
+                    .foregroundStyle(stil.gedaempft)
+                    .nebenbei()
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 16)
+        }
+    }
+
     private var jahresWahl: some View {
-        HStack(spacing: 4) {
-            Button { jahr -= 1 } label: { pfeil("chevron.left").padding(.leading, -12) }
+        HStack(spacing: 0) {
+            Button { gewaehlt = jahr - 1 } label: { pfeil("chevron.left") }
                 .accessibilityLabel(T("payouts.year.prev"))
             Text(String(jahr))
-                .font(stil.abschnitt)
+                .font(stil.reiheStark)
                 .monospacedDigit()
-                .foregroundStyle(stil.tinte)
-            Button { jahr += 1 } label: { pfeil("chevron.right") }
+                .fixedSize()
+            Button { gewaehlt = jahr + 1 >= heuer ? nil : jahr + 1 } label: { pfeil("chevron.right").padding(.trailing, -14).opacity(jahr >= heuer ? 0.35 : 1) }
                 .accessibilityLabel(T("payouts.year.next"))
-                .disabled(jahr >= Calendar.current.component(.year, from: .now))
-            Spacer()
+                .disabled(jahr >= heuer)
         }
-        .font(stil.textStark)
+        .buttonStyle(.plain)
         .foregroundStyle(stil.akzent)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func pfeil(_ name: String) -> some View {
-        Image(systemName: name).font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 44).contentShape(Rectangle())
+        Image(systemName: name).font(.system(size: 15, weight: .semibold)).frame(width: 44, height: 44).contentShape(Rectangle())
     }
 
     /// Netto erhalten groß, darunter höchstens eine Zeile (sehr große Schrift: zwei); rechts die Steuer, wenn eine einbehalten wurde.
@@ -120,11 +123,11 @@ struct AusschuettungenView: View {
         let brutto = abs(daten.brutto - daten.netto) > 0.004 ? T("payouts.gross", daten.brutto.geld) : nil
         return VStack(alignment: .leading, spacing: 4) {
             Text(daten.netto.geld)
-                .font(stil.gesamtwert)
+                .font(stil.depotwert)
                 .monospacedDigit()
                 .foregroundStyle(stil.tinte)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.4)
             Group {
                 if daten.anzahl == 0 {
                     Text(T("payouts.none"))
@@ -144,48 +147,43 @@ struct AusschuettungenView: View {
                 }
             }
         }
-        .font(stil.notiz)
+        .font(stil.zeile)
         .monospacedDigit()
         .foregroundStyle(stil.gedaempft)
+        .nebenbei()
         .accessibilityElement(children: .combine)
     }
 
-    /// Nur Monate mit Zahlung, darunter die Kennzahlen der letzten zwölf Monate.
-    private func monatsListe(_ daten: Rechner.AusschuettungsJahr, namen: [String: String]) -> some View {
-        let kennzahlen = Rechner.ausschuettungsKennzahlen(buchungen.map(\.daten), positionen: positionen.map(\.daten), stichtag: .now)
-        // Bei sehr großer Schrift steht der Monat über seinen Zahlungen statt daneben.
-        let reihe = schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        return VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(daten.monate.enumerated()).filter { !$0.element.isEmpty }, id: \.offset) { index, liste in
-                reihe {
-                    Text(monatsName(index, kurz: false))
-                        .font(stil.notiz)
-                        .foregroundStyle(stil.gedaempft)
-                        .lineLimit(1)
-                        .fixedSize()
-                        .frame(minWidth: 44, alignment: .leading)
-                        .padding(.top, 3)
-                    VStack(alignment: .leading, spacing: 12) {
-                        ForEach(Array(liste.enumerated()), id: \.offset) { eintrag in
-                            GutschriftZeile(buchung: eintrag.element,
-                                            name: namen[eintrag.element.isin.uppercased()] ?? eintrag.element.isin)
-                                .herkunftAntippbar { zeige(eintrag.element) }
-                        }
-                    }
-                }
-                .padding(.vertical, 9)
+    /// Alle Gutschriften des Jahres, neueste zuerst; zusammen ergeben sie die große Zahl.
+    private func gutschriften(_ daten: Rechner.AusschuettungsJahr, namen: [String: String]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(daten.neuesteZuerst.enumerated()), id: \.offset) { eintrag in
+                GutschriftZeile(tag: eintrag.element.datum.tagMonat, name: namen[eintrag.element.isin.uppercased()] ?? eintrag.element.isin,
+                                betrag: Rechner.netto(eintrag.element).geld)
+                    .herkunftAntippbar { zeige(eintrag.element) }
             }
-            if kennzahlen.letzte12 > 0 {
-                Marke(T("payouts.figures")).padding(.top, 18).padding(.bottom, 4)
-                kennzahl(T("payouts.last12"), kennzahlen.letzte12.geld)
-                kennzahl(T("payouts.permonth"), kennzahlen.proMonat.geld)
-                if let quote = kennzahlen.aufEinstand { kennzahl(T("payouts.yoc"), quote.prozent) }
+            if daten.anzahl > 0 { Linie() }
+        }
+    }
+
+    /// Kennzahlen der letzten zwölf Monate.
+    @ViewBuilder
+    private var kennzahlen: some View {
+        let k = Rechner.ausschuettungsKennzahlen(buchungen.map(\.daten), positionen: positionen.map(\.daten), stichtag: jetzt)
+        if k.letzte12 > 0 {
+            VStack(alignment: .leading, spacing: 0) {
+                Marke(T("payouts.figures")).padding(.bottom, 4)
+                kennzahl(T("payouts.last12"), k.letzte12.geld)
+                kennzahl(T("payouts.permonth"), k.proMonat.geld)
+                if let quote = k.aufEinstand { kennzahl(T("payouts.yoc"), quote.prozent) }
                 Text(T("payouts.figures.note"))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
                     .fixedSize(horizontal: false, vertical: true)
+                    .nebenbei()
                     .padding(.top, 6)
             }
+            .padding(.top, 24)
         }
     }
 
@@ -208,13 +206,13 @@ struct AusschuettungenView: View {
     }
 }
 
-/// Das Jahr als zwölf Säulen (Design-Abnahme D3): 96 pt hoch, leere Monate als feiner Strich, mögliche Zahlungen gestrichelt.
+/// Das Jahr als zwölf Säulen (Design-Abnahme D3): das Bild 124 hoch, leere Monate als feiner Strich, mögliche Zahlungen gestrichelt.
 struct JahresSaeulen: View {
     let werte: [Double]
     let moeglich: [Double]
     let namen: [String]
 
-    static let voll: CGFloat = 96
+    static let voll: CGFloat = 80
 
     /// Höhe einer Säule; der größte Monat (auch ein möglicher) füllt die ganze Höhe.
     static func hoehe(_ wert: Double, groesster: Double) -> CGFloat {
@@ -245,7 +243,7 @@ struct JahresSaeulen: View {
                     // Der höchste Monat nennt seinen Betrag, daran lassen sich die anderen ablesen.
                     .overlay(alignment: .top) {
                         if index == hoechster {
-                            Text(groesster.geldGanz).font(Stil.schrift(.figtree, .medium, 12, .caption)).monospacedDigit()
+                            Text(groesster.geldGanz).font(Stil.schrift(.figtree, .semibold, 13, .footnote)).monospacedDigit()
                                 .foregroundStyle(stil.tinte).lineLimit(1).fixedSize()
                                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                                 // An den Rändern nach innen, damit nichts aus dem Bild läuft.
@@ -259,47 +257,40 @@ struct JahresSaeulen: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .padding(.top, 22)
+        .padding(.top, 20)
         // Die Liste und die Zeile der Annahmen darunter nennen jeden Monat mit Betrag; hier zählt nur das Bild.
         .accessibilityHidden(true)
     }
 }
 
-/// Eine Gutschrift: feiner Petrol-Strich links, Wertpapier, Datum und Steuer, Nettobetrag rechts.
+extension Rechner.AusschuettungsJahr {
+    var neuesteZuerst: [BuchungsDaten] { monate.joined().sorted { $0.datum > $1.datum } }
+}
+
+/// Eine Gutschrift: Tag, Wertpapier, Nettobetrag. Bei sehr großer Schrift untereinander.
 struct GutschriftZeile: View {
-    let buchung: BuchungsDaten
+    let tag: String
     let name: String
+    let betrag: String
     @Environment(\.dynamicTypeSize) private var schriftgroesse
+    @ScaledMetric(relativeTo: .subheadline) private var tagBreite: CGFloat = 50
 
     var body: some View {
-        let gross = schriftgroesse.isAccessibilitySize
-        let reihe = gross ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-        reihe {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(name)
-                    .font(stil.text)
-                    .foregroundStyle(stil.tinte)
-                    .lineLimit(gross ? nil : 2)
-                let steuer = max(0, buchung.steuern) + max(0, buchung.quellensteuer)
-                let tag = buchung.datum.local(.dateTime.day(.twoDigits).month(.twoDigits))
-                Text(steuer > 0 ? T("payouts.row.tax", tag, steuer.geld) : tag)
-                    .font(stil.notiz)
-                    .monospacedDigit()
-                    .foregroundStyle(stil.gedaempft)
+        VStack(spacing: 0) {
+            Linie()
+            FlexZeile(abstand: 8) {
+                Text(tag).font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei()
+                    .frame(width: schriftgroesse.isAccessibilitySize ? nil : tagBreite, alignment: .leading)
+                Text(name).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                FlexLuecke()
+                Text(betrag).font(stil.reiheStark).foregroundStyle(stil.tinte).fixedSize()
             }
-            if !gross { Spacer(minLength: 8) }
-            Text(Rechner.netto(buchung).geld)
-                .font(stil.textStark)
-                .monospacedDigit()
-                .foregroundStyle(stil.tinte)
+            .monospacedDigit()
+            .padding(.vertical, 5)
+            .frame(minHeight: 47)
         }
-        .padding(.leading, 15)
-        .background(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                .fill(stil.akzent)
-                .frame(width: 3)
-                .accessibilityHidden(true)
-        }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }

@@ -1,32 +1,46 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um, "klein" nimmt das kleine iPhone).
+# Ein Beispielbestand für alle Bilder: neun Belege, sieben Gutschriften, heute = 23.12.2026 (Foto.heute).
 1-begruessung -shotStage 0
 1-fragebogen-land -shotStage 0 -shotQuestion 1
 2-startplan -shotStage 1
 2c-leer -shotStage 2 -startTab depot
+3a-ein-beleg -shotStage 2 -seedOne YES
 3-depot -shotStage 2 -seedDemo YES
+3f-belege -shotStage 2 -seedDemo YES -shotOpen belege
 3b-belegzeile -shotStage 2 -seedDemo YES -shotOpen belegzeile
 3c-depotwert -shotStage 2 -seedDemo YES -shotOpen summe
-4-erfassen -shotStage 2 -seedDemo YES -shotOpen erfassen
+3e-position -shotStage 2 -seedDemo YES -shotOpen position
+3d-auswertung -shotStage 2 -seedDemo YES -shotOpen auswertung
+4-erfassen -shotStage 2 -shotOpen erfassen
+4b-pruefen -shotStage 2 -shotOpen pruefen
 5-ausschuettungen -shotStage 2 -seedDemo YES -startTab ausschuettungen
 6-wissen -shotStage 2 -seedDemo YES -startTab wissen
 7-ich -shotStage 2 -seedDemo YES -startTab ich
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-3d-auswertung -shotStage 2 -seedDemo YES -shotOpen auswertung
-3e-position -shotStage 2 -seedDemo YES -shotOpen position
-3-depot-oesterreich -shotStage 2 -seedDemo YES -depot.land at -shotScroll steuer
-7-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab ich -app.language fr
+3-depot-oesterreich -shotStage 2 -seedDemo YES -depot.land at
+3d-auswertung-oesterreich -shotStage 2 -seedDemo YES -depot.land at -shotOpen auswertung
+3-depot-schweiz -shotStage 2 -seedDemo YES -depot.land ch
 9-en-depot -shotStage 2 -seedDemo YES -app.language en
-9-pl-ich -shotStage 2 -seedDemo YES -startTab ich -app.language pl
+9-fr-depot -shotStage 2 -seedDemo YES -app.language fr
+9-pl-depot -shotStage 2 -seedDemo YES -app.language pl
 9-pl-erfassen -shotStage 2 -seedDemo YES -shotOpen erfassen -app.language pl
+9-pl-ich -shotStage 2 -seedDemo YES -startTab ich -app.language pl
+7-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab ich -app.language fr
 10-depot-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-ertraege-groesste-schrift -shotStage 2 -seedDemo YES -startTab ausschuettungen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10-ich-pl-groesste-schrift -shotStage 2 -seedDemo YES -startTab ich -app.language pl -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-position-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen position -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-ertraege-groesste-schrift -shotStage 2 -seedDemo YES -startTab ausschuettungen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-depotwert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab ich -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-ich-pl-groesste-schrift -shotStage 2 -seedDemo YES -startTab ich -app.language pl -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-3e-position-dunkel -shotStage 2 -seedDemo YES -shotOpen position
-3c-depotwert-dunkel -shotStage 2 -seedDemo YES -shotOpen summe
 3-depot-dunkel -shotStage 2 -seedDemo YES
 3b-belegzeile-dunkel -shotStage 2 -seedDemo YES -shotOpen belegzeile
+3c-depotwert-dunkel -shotStage 2 -seedDemo YES -shotOpen summe
+3e-position-dunkel -shotStage 2 -seedDemo YES -shotOpen position
+2-startplan-dunkel -shotStage 1
 light
+# Kleines iPhone (375 × 667)
+klein
+11-depot -shotStage 2 -seedDemo YES
+11-begruessung -shotStage 0

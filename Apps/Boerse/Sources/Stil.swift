@@ -7,7 +7,7 @@ import CoreText
 ///
 /// Grundstil „Lagune“ (SOLL §12, leicht und modern; blinde Abstimmung entwuerfe/abstimmung.md):
 /// reines Weiß #FFFFFF, Karten zart wassergrün #F1F7F8 ohne Rahmen, Tinte #0C1A1E, ein Akzent Petrol #005C6F
-/// (nicht für Gewinne), Magenta #9C2C63 nur für „bitte prüfen“. Zahlen und Titel in Sora (Strichstärke 300),
+/// (für „gegenüber dem Kaufpreis“ bei Gewinn und Verlust derselbe), Magenta #9C2C63 nur für „bitte prüfen“. Zahlen und Titel in Sora (Strichstärke 300),
 /// Text in Figtree, 26-pt-Rundung. Kein Beige, keine Buch-Serifen, keine Versal-Etiketten.
 /// Jede Farbe hat eine Fassung für den dunklen Modus.
 struct Stil {
@@ -41,29 +41,34 @@ struct Stil {
     /// Farben der Abschnitte im Streuungs-Balken (kühl, gut unterscheidbar, Reihenfolge fest).
     var streuung: [Color] = [
         // Nachbarn wechseln zwischen dunkel und hell, damit jede Grenze auf Armlänge zu sehen ist.
-        Stil.farbe(0x005C6F, 0x5CC3D6),
-        Stil.farbe(0x8FC1CC, 0x2F6B77),
+        Stil.farbe(0x00596B, 0x5CC3D6),
+        Stil.farbe(0x7DB0BC, 0x2F6B77),
         Stil.farbe(0x3F6EA6, 0x8FB4EA),
         Stil.farbe(0xA9B4C6, 0x55627A),
         Stil.farbe(0x2E8A9C, 0x3FA3B5),
         Stil.farbe(0xCDD3DC, 0x454C58)
     ]
 
-    /// Das Depot als ein Band: fünf klar unterscheidbare kühle Töne, größte Position zuerst, keiner heller als #8DBECB.
+    /// Balken auf dem Depotblatt: größte Position zuerst, von dunkel nach hell. Der Rest ab der sechsten steht in Linienfarbe.
     var band: [Color] = [
-        Stil.farbe(0x00596B, 0x5CC3D6),
-        Stil.farbe(0x2E8A9C, 0x3A93A6),
-        Stil.farbe(0x8DBECB, 0xB9D3DC),
-        Stil.farbe(0x3C6E9F, 0x7FA9DE),
-        Stil.farbe(0x7A8FA6, 0x8894A8)
+        Stil.farbe(0x005A69, 0x5CC3D6),
+        Stil.farbe(0x3F8493, 0x46A0B1),
+        Stil.farbe(0x7DB0BC, 0x347C8B),
+        Stil.farbe(0xA9CCD5, 0x285F6B),
+        Stil.farbe(0xCDE1E6, 0x22474F)
     ]
 
     /// Der Textmarker, das Markenzeichen von Belego: ein Strich hinter einer belegten Zahl, nie ein Kasten.
     var markeFlaeche: Color = Stil.farbe(0xCFEAF2, 0x164A57)
     /// Leeres Formular: Wörter ohne Werte, nur Zier.
     var leerWort: Color = Stil.farbe(0x7C8994, 0x7E9096)
-    /// Kante des gezeigten Belegs.
-    var papierRand: Color = Stil.farbe(0xC9D8DB, 0x35484D)
+    /// Papier: Fläche der Blätter und ihr Rand, zugleich die Linie über jedem Beleg einer Liste.
+    var papier: Color = Stil.farbe(0xFFFFFF, 0x171D21)
+    var papierRand: Color = Stil.farbe(0xB5CDD3, 0x45545A)
+    /// Blatt von unten; das Papier darauf ist im Dunkeln heller, damit es sich abhebt.
+    var blattGrund: Color = Stil.farbe(0xFFFFFF, 0x171D21)
+    var blattPapier: Color = Stil.farbe(0xFFFFFF, 0x1F272C)
+    var blattRand: Color = Stil.farbe(0xB5CDD3, 0x4B5B61)
 
     // MARK: Schriften (Sora für Zahlen/Titel, Figtree für Text; Rangordnung: Gesamtwert groß und leicht, Titel, Abschnitt, Text, Notiz)
 
@@ -74,13 +79,18 @@ struct Stil {
     /// Betrag im Kopfsatz (etwas kräftiger als der Satz).
     var gesamtwertStark: Font = Stil.schrift(.sora, .semibold, 32, .largeTitle)
     /// Titel einer Ansicht.
-    var titel: Font = Stil.schrift(.sora, .semibold, 24, .title)
+    var titel: Font = Stil.schrift(.sora, .semibold, 26, .title)
+    /// Überschrift einer Unterseite oder eines Blatts.
+    var kopf: Font = Stil.schrift(.sora, .semibold, 22, .title2)
     /// Überschrift eines Abschnitts.
     var abschnitt: Font = Stil.schrift(.sora, .regular, 19, .headline)
     /// Fließtext.
     var text: Font = Stil.schrift(.figtree, .regular, 16, .body)
     /// Betonter Text in Zeilen.
     var textStark: Font = Stil.schrift(.figtree, .semibold, 16, .body)
+    /// Zeilen in Listen und ihr Betrag.
+    var reihe: Font = Stil.schrift(.figtree, .regular, 17, .body)
+    var reiheStark: Font = Stil.schrift(.figtree, .semibold, 17, .body)
     /// Kleine Zusätze, Stand-Datum, Hinweise.
     var notiz: Font = Stil.schrift(.figtree, .regular, 13, .footnote)
     /// Zahlen in Zeilen (gleich breite Ziffern über .monospacedDigit()).
@@ -98,7 +108,8 @@ struct Stil {
     var radiusKarte: CGFloat = 26
     var radiusKlein: CGFloat = 12
     var radiusZiffer: CGFloat = 8
-    var radiusTaste: CGFloat = 25
+    var radiusTaste: CGFloat = 26
+    var radiusPapier: CGFloat = 2
 
     // MARK: Linienstärken
 
@@ -254,7 +265,7 @@ struct Marke: View {
     }
 }
 
-/// Titel einer Hauptseite, auf allen Reitern gleich hoch: 16 pt unter der Statusleiste (Design-Abnahme D5).
+/// Titel einer Hauptseite, auf allen Reitern gleich hoch direkt unter der Statusleiste.
 struct SeitenKopf<Zusatz: View>: View {
     let titel: String
     let zusatz: Zusatz
@@ -269,13 +280,12 @@ struct SeitenKopf<Zusatz: View>: View {
             Text(titel)
                 .font(stil.titel)
                 .foregroundStyle(stil.tinte)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             zusatz
         }
         .frame(minHeight: 44)
-        .padding(.top, 8)
         .padding(.horizontal, stil.rand)
     }
 }
@@ -301,16 +311,25 @@ struct StandPille: View {
 
 /// Haupttaste im Stil der App (eine je Bildschirm): flache Pille im Akzent.
 struct HauptTaste: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(stil.textStark)
-            .foregroundStyle(stil.aufTaste)
-            .multilineTextAlignment(.center)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .padding(.horizontal, stil.rand)
-            .background(stil.taste, in: RoundedRectangle(cornerRadius: stil.radiusTaste, style: .continuous))
-            .opacity(configuration.isPressed ? 0.8 : 1)
+    func makeBody(configuration: Configuration) -> some View { Flaeche(label: configuration.label, gedrueckt: configuration.isPressed) }
+
+    private struct Flaeche: View {
+        let label: ButtonStyleConfiguration.Label
+        let gedrueckt: Bool
+        @Environment(\.dynamicTypeSize) private var schriftgroesse
+
+        var body: some View {
+            label
+                .font(stil.reiheStark)
+                .foregroundStyle(stil.aufTaste)
+                .multilineTextAlignment(.center)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.vertical, 8)
+                .padding(.horizontal, stil.rand)
+                .frame(maxWidth: .infinity, minHeight: schriftgroesse.isAccessibilitySize ? 84 : 56)
+                .background(stil.taste, in: RoundedRectangle(cornerRadius: stil.radiusTaste, style: .continuous))
+                .opacity(gedrueckt ? 0.8 : 1)
+        }
     }
 }
 
@@ -330,12 +349,12 @@ struct NebenTaste: ButtonStyle {
     }
 }
 
-/// Ein Strich mit dem Textmarker: ohne Rand, linke und rechte Kante leicht schräg.
+/// Ein Strich mit dem Textmarker: ohne Rand, beide Enden 8° schräg.
 struct Markerstrich: Shape {
-    static let schraege: CGFloat = 3
+    static let neigung = CGFloat(tan(8 * Double.pi / 180))
 
     func path(in rect: CGRect) -> Path {
-        let s = min(Self.schraege, rect.width / 2)
+        let s = min(rect.height * Self.neigung, rect.width / 2)
         var p = Path()
         p.addLines([CGPoint(x: rect.minX + s, y: rect.minY), CGPoint(x: rect.maxX, y: rect.minY),
                     CGPoint(x: rect.maxX - s, y: rect.maxY), CGPoint(x: rect.minX, y: rect.maxY)])
@@ -344,33 +363,127 @@ struct Markerstrich: Shape {
     }
 }
 
+/// Lage des Markers hinter einer einzeiligen Zahl in Sora (Zeile 1,26 der Schriftgröße, Ziffern 0,73, unter der Grundlinie 0,29):
+/// 45 % der Ziffern hoch, Unterkante 1 unter der Grundlinie, je Seite 5 länger als der Text.
+enum Markerlage {
+    static let ueberstand: CGFloat = 5
+
+    static func rahmen(zeile hoehe: CGFloat, breite: CGFloat) -> CGRect {
+        let schrift = hoehe / 1.26, dicke = schrift * 0.73 * 0.45, unten = hoehe - schrift * 0.29 + 1
+        return CGRect(x: -ueberstand, y: unten - dicke, width: breite + 2 * ueberstand, height: dicke)
+    }
+}
+
 extension View {
-    /// Der Marker hinter einer großen Zahl: untere 60 % der Zeile, 6 pt über den Text hinaus. Höchstens einer je Bildschirm.
+    /// Der Marker hinter einer großen Zahl. Nur auf Zahlen, die beim Antippen ihre Rechnung zeigen, höchstens einer je Ansicht.
     /// Mit `quelle` wächst der Beleg genau aus diesem Strich (iOS 18) und iOS nimmt ihn hier so lange weg; sonst blendet er aus.
-    func markerStreifen(da: Bool = true, quelle: String? = nil, in raum: Namespace.ID? = nil) -> some View {
+    /// `zug`: wie weit der Strich gezogen ist (0 bis 1).
+    func markerStreifen(da: Bool = true, zug: CGFloat = 1, quelle: String? = nil, in raum: Namespace.ID? = nil) -> some View {
         background {
             GeometryReader { geo in
+                let r = Markerlage.rahmen(zeile: geo.size.height, breite: geo.size.width)
                 Markerstrich().fill(stil.markeFlaeche)
                     .markenQuelle(quelle, in: raum)
-                    .frame(height: geo.size.height * 0.6)
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-                    .offset(y: -geo.size.height * 0.06)
+                    .frame(width: r.width, height: r.height)
+                    .scaleEffect(x: max(0.001, zug), anchor: .leading)
+                    .offset(x: r.minX, y: r.minY)
             }
-            .padding(.horizontal, -6)
             .opacity(da ? 1 : 0)
             .animation(.easeOut(duration: 0.2), value: da)
             .accessibilityHidden(true)
         }
     }
 
-    /// Papier eines Belegs: weiße Fläche mit feiner Kante, fast ohne Rundung.
-    func papier() -> some View {
+    /// Papier: Fläche mit feinem Rand, Ecke 2, kein Schatten.
+    func papier(imBlatt: Bool = false) -> some View {
         frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                RoundedRectangle(cornerRadius: 4, style: .continuous).fill(stil.grund)
-                    .shadow(color: .black.opacity(0.07), radius: 9, x: 0, y: 5)
+            .background(imBlatt ? stil.blattPapier : stil.papier, in: RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: stil.radiusPapier, style: .continuous)
+                .strokeBorder(imBlatt ? stil.blattRand : stil.papierRand, lineWidth: 1))
+    }
+
+    /// Text wächst bis höchstens 36 pt, damit auch bei größter Schrift ganze Zeilen aufs iPhone passen.
+    func textGrenze() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility2) }
+
+    /// Nebenangaben (Stand, Datum, Zusatz) wachsen bis höchstens 28 pt.
+    func nebenbei() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+}
+
+/// Die Blätter unter dem obersten: je Blatt nur der sichtbare Streifen (Seiten und Unterkante), 5 hoch, seitlich versetzt.
+struct Blattkanten: View {
+    /// Belege insgesamt, das oberste Blatt mitgezählt.
+    let belege: Int
+
+    static let streifen: CGFloat = 5
+    static let versatz: [CGFloat] = [0, 2, -2]
+
+    /// 1 Beleg: nichts darunter, 2: ein Blatt, 3: zwei, ab 4: drei.
+    static func blaetter(_ belege: Int) -> Int { min(3, max(0, belege - 1)) }
+
+    var body: some View {
+        let anzahl = Self.blaetter(belege)
+        Canvas { bild, groesse in
+            let breite = groesse.width - 6
+            for i in 0..<anzahl {
+                // Linienmitte auf halben Punkten: Der Strich deckt ganze Bildpunkte.
+                let links = 3 + Self.versatz[i], oben = CGFloat(i) * Self.streifen, unten = oben + Self.streifen - 0.5
+                let rechts = links + breite
+                bild.fill(Path(CGRect(x: links, y: oben, width: breite, height: Self.streifen)), with: .color(stil.papier))
+                var kante = Path()
+                kante.move(to: CGPoint(x: links + 0.5, y: oben))
+                kante.addLine(to: CGPoint(x: links + 0.5, y: unten - 1.5))
+                kante.addQuadCurve(to: CGPoint(x: links + 2, y: unten), control: CGPoint(x: links + 0.5, y: unten))
+                kante.addLine(to: CGPoint(x: rechts - 2, y: unten))
+                kante.addQuadCurve(to: CGPoint(x: rechts - 0.5, y: unten - 1.5), control: CGPoint(x: rechts - 0.5, y: unten))
+                kante.addLine(to: CGPoint(x: rechts - 0.5, y: oben))
+                bild.stroke(kante, with: .color(stil.papierRand), lineWidth: 1)
             }
-            .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(stil.papierRand, lineWidth: 1))
+        }
+        .frame(height: CGFloat(anzahl) * Self.streifen)
+        .padding(.horizontal, -3)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Pfeil am Ende einer Zeile, rund 60 % der Schrift.
+struct Pfeil: View {
+    var nach = "chevron.right"
+    var farbe: Color = stil.gedaempft
+    @ScaledMetric(relativeTo: .body) private var groesse: CGFloat = 12
+
+    var body: some View {
+        Image(systemName: nach).font(.system(size: groesse, weight: .semibold)).foregroundStyle(farbe).accessibilityHidden(true)
+    }
+}
+
+struct Linie: View {
+    var farbe: Color = stil.linie
+    var body: some View { Rectangle().fill(farbe).frame(height: stil.linieFein) }
+}
+
+/// Eine Zeile der Belegliste: genau eine Linie darüber, links Name und Zusatz, rechts der Betrag.
+struct BelegListenZeile: View {
+    let titel: String
+    let zusatz: String
+    let betrag: String?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Linie(farbe: stil.papierRand)
+            FlexZeile(ausrichtung: .center) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(titel).font(stil.reihe).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
+                    Text(zusatz).font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).nebenbei()
+                }
+                FlexLuecke()
+                if let betrag { Text(betrag).font(stil.reiheStark).foregroundStyle(stil.tinte).fixedSize() }
+            }
+            .monospacedDigit()
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, 5)
+            .frame(minHeight: 51)
+        }
+        .contentShape(Rectangle())
     }
 }
 

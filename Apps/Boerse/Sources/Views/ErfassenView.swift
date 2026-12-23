@@ -52,7 +52,7 @@ struct ErfassenView: View {
                 }
             }
             .grundFlaeche()
-            .navigationTitle(T("capture.title"))
+            .navigationTitle(entwurf == nil ? "" : T("capture.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -82,6 +82,10 @@ struct ErfassenView: View {
             })
         }
         .task {
+            // Nur für Bildschirmfotos: `-shotOpen pruefen` zeigt die Prüfmaske mit dem Beispielbeleg.
+            if Foto.an, UserDefaults.standard.string(forKey: "shotOpen") == "pruefen" {
+                entwurf = Entwurf(erkannt: DokumentLeser.parse(text: Beispielbeleg.text), quelltext: Beispielbeleg.text)
+            }
             if let geteilt, pruefeZugang() { lies([{ await geteilt.lies() }]) }
         }
         .alert(T("capture.duplicate.title"), isPresented: Binding(get: { dublette != nil }, set: { if !$0 { dublette = nil } }),
@@ -116,22 +120,35 @@ struct ErfassenView: View {
 
     private var auswahl: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("capture.head")).font(stil.kopf).foregroundStyle(stil.tinte).nebenbei().accessibilityAddTraits(.isHeader)
+                Text(T("capture.line")).font(stil.reihe).foregroundStyle(stil.gedaempft).padding(.top, 4)
                 if let hinweis {
                     Text(hinweis)
                         .font(stil.text)
                         .foregroundStyle(stil.minus)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 12)
                 }
-                // Eine Fläche für den Hauptweg: Papier und Knopf tun dasselbe (Kamera, im Simulator Fotos).
-                hauptweg { ablage }.buttonStyle(.plain)
-                VStack(spacing: 8) {
-                    hauptweg { Text(kamera ? T("capture.camera") : T("capture.photos")) }.buttonStyle(HauptTaste())
-                    if !core.purchases.hasAccess {
-                        Text(T("capture.free.left", String(core.gate.freeScansLeft)))
-                            .font(stil.notiz)
-                            .foregroundStyle(stil.gedaempft)
+                Group {
+                    if liest { leseAnzeige } else { SucherBild() }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 20)
+                hauptweg {
+                    HStack(spacing: 10) {
+                        if kamera { Image(systemName: "camera").font(.system(size: 19, weight: .medium)).accessibilityHidden(true) }
+                        Text(kamera ? T("capture.camera") : T("capture.photos"))
                     }
+                }
+                .buttonStyle(HauptTaste())
+                .padding(.top, 28)
+                if !Zugang.plus(core) {
+                    Text(dokumenteFrei ? T("capture.free.left", String(core.gate.freeScansLeft)) : T("capture.free.none"))
+                        .font(stil.notiz)
+                        .foregroundStyle(stil.gedaempft)
+                        .nebenbei()
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 8)
                 }
                 VStack(spacing: 0) {
                     if kamera { fotoWahl { wegInhalt(T("capture.photos")) }.buttonStyle(.plain) }
@@ -144,44 +161,34 @@ struct ErfassenView: View {
                         gesamt = 1
                         entwurf = Entwurf(quelle: .hand)
                     }
+                    Linie()
                 }
+                .padding(.top, 20)
                 Text(T("capture.tip3"))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .nebenbei()
+                    .padding(.top, 16)
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .textGrenze()
             .disabled(liest)
-            .padding(stil.rand)
+            .padding(.horizontal, stil.rand)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
     }
 
-    private var kamera: Bool { VNDocumentCameraViewController.isSupported }
+    /// Auf dem iPhone die Kamera; im Simulator gibt es keine, nur die Bildschirmfotos zeigen den Weg des echten Geräts.
+    private var kamera: Bool { VNDocumentCameraViewController.isSupported || Foto.an }
 
-    /// Papier, auf das die Abrechnung gehört: die Zeile, die Belego sucht, ist schon markiert.
-    private var ablage: some View {
-        VStack(spacing: 18) {
-            if liest {
-                ProgressView()
-                Text(T("capture.reading")).font(stil.abschnitt).foregroundStyle(stil.tinte)
-            } else {
-                Text(T("capture.drop")).font(Stil.schrift(.sora, .regular, 20, .title3)).foregroundStyle(stil.tinte)
-                VStack(alignment: .leading, spacing: 12) {
-                    Capsule().fill(stil.linie).frame(width: 150, height: 7)
-                    Markerstrich().fill(stil.markeFlaeche).frame(height: 18)
-                    Capsule().fill(stil.linie).frame(width: 190, height: 7)
-                    Capsule().fill(stil.linie).frame(width: 120, height: 7)
-                }
-                .padding(16)
-                .frame(maxWidth: 260)
-                .background(stil.grund, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .accessibilityHidden(true)
-            }
+    private var leseAnzeige: some View {
+        VStack(spacing: 16) {
+            ProgressView()
+            Text(T("capture.reading")).font(stil.abschnitt).foregroundStyle(stil.tinte).multilineTextAlignment(.center)
         }
-        .multilineTextAlignment(.center)
-        .padding(20)
-        .frame(maxWidth: .infinity, minHeight: 240)
-        .background(stil.karte, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .contentShape(Rectangle())
+        .frame(maxWidth: .infinity, minHeight: 200)
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
@@ -209,14 +216,14 @@ struct ErfassenView: View {
 
     private func wegInhalt(_ titel: String) -> some View {
         VStack(spacing: 0) {
+            Linie()
             HStack(spacing: 14) {
-                Text(titel).font(stil.text).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
+                Text(titel).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(stil.gedaempft)
+                Pfeil()
             }
-            .frame(minHeight: 56)
-            Rectangle().fill(stil.linie).frame(height: stil.linieFein)
+            .frame(minHeight: 51)
         }
         .contentShape(Rectangle())
     }
@@ -361,6 +368,43 @@ struct ErfassenView: View {
     private func naechstes() {
         nummer += 1
         entwurf = warteschlange.removeFirst()
+    }
+}
+
+/// Vier Sucherecken, darin ein leicht schräg liegender Beleg. Nur ein Bild: nicht antippbar und stumm.
+struct SucherBild: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            PapierZeile(links: T("field.pieces"), rechts: Beispielbeleg.stueck.eingabe, blass: true)
+            PapierZeile(links: T("field.price"), rechts: Beispielbeleg.kurs.geldImmer, blass: true)
+            PapierZeile(links: T("field.amount"), rechts: Beispielbeleg.kurswert.geldImmer, markiert: true)
+        }
+        .padding(.vertical, 14)
+        .papier()
+        .frame(width: 241)
+        .rotationEffect(.degrees(-3))
+        .frame(width: 305, height: 200)
+        .overlay { Sucherecken().stroke(stil.akzent, style: StrokeStyle(lineWidth: 3, lineCap: .round)).padding(1.5) }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Ecken eines Suchers: Schenkel 24, Ecke 8.
+struct Sucherecken: Shape {
+    func path(in r: CGRect) -> Path {
+        let schenkel: CGFloat = 24, radius: CGFloat = 8
+        var p = Path()
+        let ecken: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [(r.minX, r.minY, 1, 1), (r.maxX, r.minY, -1, 1),
+                                                             (r.maxX, r.maxY, -1, -1), (r.minX, r.maxY, 1, -1)]
+        for (x, y, dx, dy) in ecken {
+            let ecke = CGPoint(x: x, y: y)
+            p.move(to: CGPoint(x: x, y: y + dy * schenkel))
+            p.addArc(tangent1End: ecke, tangent2End: CGPoint(x: x + dx * schenkel, y: y), radius: radius)
+            p.addLine(to: CGPoint(x: x + dx * schenkel, y: y))
+        }
+        return p
     }
 }
 

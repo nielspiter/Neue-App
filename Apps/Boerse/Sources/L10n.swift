@@ -67,14 +67,32 @@ enum Anzahl {
     }
 }
 
+/// Tausender werden in jeder Sprache getrennt, auch bei vier Stellen (Spanisch, Polnisch und Portugiesisch lassen das sonst weg).
+enum Tausender {
+    static func trenne(_ text: String, locale: Locale = AppSprache.locale) -> String {
+        var zeichen = locale.groupingSeparator ?? ""
+        var ergebnis = text
+        // Leerraum als Trenner immer schmal und geschützt.
+        if zeichen.isEmpty || zeichen.allSatisfy(\.isWhitespace) {
+            zeichen = "\u{202F}"
+            ergebnis = ergebnis.replacingOccurrences(of: "(?<=\\d)[\u{00A0}\u{0020}\u{2009}](?=\\d{3}(?!\\d))", with: zeichen, options: .regularExpression)
+        }
+        return ergebnis.replacingOccurrences(of: "(?<!\\d)(\\d)(\\d{3})(?!\\d)", with: "$1" + NSRegularExpression.escapedTemplate(for: zeichen) + "$2",
+                                             options: .regularExpression)
+    }
+}
+
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppSprache.locale)) }
+    var whole: String { Tausender.trenne(formatted(.number.precision(.fractionLength(0)).locale(AppSprache.locale))) }
     /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppSprache.locale)) }
+    var oneDecimal: String { Tausender.trenne(formatted(.number.precision(.fractionLength(1)).locale(AppSprache.locale))) }
 }
 
 extension Date {
+    /// Tag und Monat ohne Jahr, z. B. „18.11.“.
+    var tagMonat: String { local(.dateTime.day().month(.defaultDigits)) }
+
     /// Datum in der gewählten Sprache, z. B. `night.local(.dateTime.weekday(.wide))`.
     func local(_ style: Date.FormatStyle) -> String {
         formatted(style.locale(AppSprache.locale))
@@ -97,16 +115,16 @@ extension Double {
     /// Geldbetrag in der Währung des gewählten Landes, z. B. "2.960,50 €".
     var geld: String {
         if BetraegeAusblenden.aktiv { return BetraegeAusblenden.platzhalter }
-        return formatted(.currency(code: Steuerland.aktuell.waehrung).locale(AppSprache.locale))
+        return geldImmer
     }
 
     /// Wie `geld`, auch bei ausgeblendeten Beträgen (nur für Musterbilder ohne eigene Daten).
-    var geldImmer: String { formatted(.currency(code: Steuerland.aktuell.waehrung).locale(AppSprache.locale)) }
+    var geldImmer: String { Tausender.trenne(formatted(.currency(code: Steuerland.aktuell.waehrung).locale(AppSprache.locale))) }
 
     /// Geldbetrag ohne Nachkommastellen, z. B. "26.275 €".
     var geldGanz: String {
         if BetraegeAusblenden.aktiv { return BetraegeAusblenden.platzhalter }
-        return formatted(.currency(code: Steuerland.aktuell.waehrung).precision(.fractionLength(0)).locale(AppSprache.locale))
+        return Tausender.trenne(formatted(.currency(code: Steuerland.aktuell.waehrung).precision(.fractionLength(0)).locale(AppSprache.locale)))
     }
 
     /// Prozentwert (0–100) mit einer Nachkommastelle, z. B. "20,2 %".
@@ -121,7 +139,7 @@ extension Double {
 
     /// Betrag im Eingabefeld mit Tausenderpunkt, ohne Währung, z. B. „1.000“.
     var betragsEingabe: String {
-        formatted(.number.precision(.fractionLength(0...2)).locale(AppSprache.locale))
+        Tausender.trenne(formatted(.number.precision(.fractionLength(0...2)).locale(AppSprache.locale)))
     }
 
     /// Zahl zum Bearbeiten in einem Eingabefeld (ohne Tausenderpunkt), z. B. "118,42".

@@ -10,35 +10,31 @@ struct KassenStil {
 
     static let app = KassenStil(
         grund: stil.grund, tinte: stil.tinte, leise: stil.gedaempft, linie: stil.linie, akzent: stil.akzent, aufAkzent: stil.aufTaste,
-        auswahl: stil.karte, radius: 20, knopfRadius: stil.radiusTaste,
-        titelGross: Stil.schrift(.sora, .semibold, 32, .largeTitle), titel: stil.titel, text: Stil.schrift(.figtree, .regular, 17, .body),
+        auswahl: stil.grund, radius: 20, knopfRadius: stil.radiusTaste,
+        titelGross: Stil.schrift(.sora, .semibold, 30, .largeTitle), titel: stil.titel, text: Stil.schrift(.figtree, .regular, 17, .body),
         textStark: Stil.schrift(.figtree, .semibold, 17, .body), klein: stil.notiz, preis: Stil.schrift(.sora, .semibold, 17, .body)
     )
 }
 
-/// Erste Seite: eine Abrechnung mit vier echten Beispielzeilen, die gesuchte mit dem Marker. Darunter, wie sie sich rechnet. Das Markenzeichen von Belego.
-struct WillkommensBild: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            MusterBeleg()
-            Text(T("field.amount") + " = " + T("field.pieces") + " × " + T("field.price"))
-                .font(KassenStil.app.textStark).foregroundStyle(stil.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
+enum Geraet {
+    /// iPhone SE und ähnlich niedrige Bildschirme.
+    static var klein: Bool { UIScreen.main.bounds.height < 700 }
 }
 
-/// Bezahlseite: eine kleine Gutschrift, die gesuchte Zeile mit dem Marker.
+/// Erste Seite: der Beispielbeleg mit fünf Zeilen, die gesuchte mit dem Marker.
+struct WillkommensBild: View {
+    var body: some View { MusterBeleg() }
+}
+
+/// Bezahlseite: das oberste Blatt eines Stapels, eine Zeile mit dem Marker.
 struct KassenBild: View {
     var body: some View {
         VStack(spacing: 0) {
-            PapierZeile(links: T("field.gross"), rechts: 64.0.geldImmer, blass: true)
-            PapierZeile(links: T("field.taxes"), rechts: 9.6.geldImmer, blass: true)
-            PapierZeile(links: T("pay.slip.net"), rechts: 54.4.geldImmer, markiert: true)
+            PapierZeile(links: T("field.amount"), rechts: Beispielbeleg.kurswert.geldImmer, markiert: true)
+                .padding(.vertical, 6)
+                .papier()
+            Blattkanten(belege: 4)
         }
-        .padding(.vertical, 6)
-        .papier()
-        .padding(.vertical, 4)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }

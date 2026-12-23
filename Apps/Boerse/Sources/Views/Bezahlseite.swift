@@ -73,6 +73,14 @@ struct Tarif: Identifiable {
         #endif
     }
 
+    /// Tag des Tests, an dem die Erinnerung kommt; `nil`, wenn es nichts zu erinnern gibt. Seite und Mitteilung nehmen denselben.
+    var erinnerungsTag: Int? { testTage > 1 ? Reminders.trialReminderDay(trialDays: testTage) : nil }
+
+    /// Wann die Mitteilung geplant wird, gerechnet ab dem Kauf.
+    func erinnerung(ab kauf: Date) -> Date? {
+        erinnerungsTag.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: kauf) }
+    }
+
     /// Tag der ersten Abbuchung.
     func ersteAbbuchung(ab heute: Date = .now) -> Date {
         Calendar.current.date(byAdding: .day, value: testTage, to: heute) ?? heute
@@ -92,6 +100,7 @@ struct Bezahlseite: View {
     @State private var stelltWiederHer = false
     @State private var meldung: Meldung?
     @State private var zusage: Reminders.Promise = .ifAllowed
+    @Environment(\.jetzt) private var jetzt
 
     struct Meldung: Identifiable {
         let id = UUID()
@@ -104,19 +113,29 @@ struct Bezahlseite: View {
     var body: some View {
         let tarife = Tarif.alle(core.purchases)
         let wahl = tarife.first { $0.id == gewaehlt } ?? tarife.first
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                kopf
-                tarifListe(tarife, wahl: wahl)
-                if let wahl { hinweise(wahl) }
-                vorteile
-                kleingedrucktes(wahl)
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    // Was man zum Entscheiden braucht, füllt die erste Seite; das Kleingedruckte beginnt darunter, nie mit halber Zeile.
+                    VStack(alignment: .leading, spacing: 0) {
+                        kopf
+                        tarifListe(tarife, wahl: wahl).padding(.top, 16)
+                        if let wahl { hinweise(wahl).padding(.top, 12) }
+                        vorteile.padding(.top, 12)
+                        if let frei = core.paywall.freeNote {
+                            Text(frei).font(s.klein).foregroundStyle(s.leise).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                        }
+                    }
+                    .padding(.top, schriftgroesse.isAccessibilitySize ? 60 : 52)
+                    .frame(minHeight: geo.size.height, alignment: .top)
+                    kleingedrucktes(wahl)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 60)
-            .padding(.bottom, 24)
-            .frame(maxWidth: 640)
-            .frame(maxWidth: .infinity)
+            .scrollIndicatorsFlash(onAppear: true)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { fuss(wahl) }
         .overlay(alignment: .topLeading) { schliessen }
@@ -143,14 +162,14 @@ struct Bezahlseite: View {
     }
 
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 0) {
+            if !schriftgroesse.isAccessibilitySize { KassenBild().accessibilityHidden(true).padding(.bottom, 12) }
             Text(core.paywall.headline)
                 .font(s.titel)
                 .foregroundStyle(s.tinte)
                 .accessibilityAddTraits(.isHeader)
-            if !schriftgroesse.isAccessibilitySize { KassenBild().accessibilityHidden(true) }
             if let satz = core.paywall.subheadline {
-                Text(satz).font(s.text).foregroundStyle(s.leise)
+                Text(satz).font(stil.zeile).foregroundStyle(s.leise)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -178,7 +197,7 @@ struct Bezahlseite: View {
             }
             .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
         } else {
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 ForEach(tarife) { tarif in
                     Button { gewaehlt = tarif.id } label: { tarifZeile(tarif, an: tarif.id == wahl?.id) }
                         .buttonStyle(.plain)
@@ -209,8 +228,8 @@ struct Bezahlseite: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16).padding(.vertical, schriftgroesse.isAccessibilitySize ? 16 : 7)
+        .frame(maxWidth: .infinity, minHeight: tarif.testTage > 0 ? 78 : 56, alignment: .leading)
         .background(an ? s.auswahl : s.grund, in: RoundedRectangle(cornerRadius: s.radius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: s.radius, style: .continuous).stroke(an ? s.akzent : s.linie, lineWidth: an ? 2 : 1))
         .contentShape(Rectangle())
@@ -218,11 +237,11 @@ struct Bezahlseite: View {
 
     // MARK: Was gilt
 
-    /// Erinnerung nur, wenn sie auch kommen kann. Was ohne Abo frei bleibt, sagt die Tabelle.
+    /// Erinnerung nur, wenn sie auch kommen kann. Was ohne Abo frei bleibt, sagt die Tabelle und der Satz darunter.
     private func hinweise(_ tarif: Tarif) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if tarif.testTage > 1, zusage != .none {
-                Text(T(zusage == .sure ? "pay.reminder" : "pay.reminder.ask", tarif.testTage - 1))
+        Group {
+            if zusage != .none, let tag = tarif.erinnerungsTag {
+                Text(T(zusage == .sure ? "pay.reminder" : "pay.reminder.ask", tag))
             }
         }
         .font(s.klein)
@@ -238,7 +257,7 @@ struct Bezahlseite: View {
                 HStack(spacing: 12) {
                     Spacer()
                     Text(T("pay.col.free")).frame(width: 56)
-                    Text(verbatim: "Plus").foregroundStyle(s.akzent).frame(width: 56)
+                    Text(verbatim: "Plus").foregroundStyle(s.akzent).frame(width: 84)
                 }
                 .font(s.klein)
                 .foregroundStyle(s.leise)
@@ -251,7 +270,7 @@ struct Bezahlseite: View {
                 if gross {
                     // Große Schrift: volle Breite für den Text, sonst brechen lange Wörter mitten durch.
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(b.text).font(s.text).foregroundStyle(s.tinte).fixedSize(horizontal: false, vertical: true)
+                        nutzen(b.text)
                         Text(T("pay.col.free") + " " + (b.freeValue ?? "–")).foregroundStyle(s.leise)
                         Text(verbatim: "Plus " + (b.premiumValue ?? "✓")).foregroundStyle(s.akzent)
                     }
@@ -260,23 +279,36 @@ struct Bezahlseite: View {
                     .accessibilityElement(children: .combine)
                 } else {
                     HStack(spacing: 12) {
-                        Text(b.text).font(s.text).foregroundStyle(s.tinte).fixedSize(horizontal: false, vertical: true)
+                        nutzen(b.text)
                         Spacer(minLength: 0)
                         Text(b.freeValue ?? "–").foregroundStyle(s.leise).frame(width: 56)
-                        Text(b.premiumValue ?? "✓").foregroundStyle(s.akzent).frame(width: 56)
+                        Text(b.premiumValue ?? "✓").font(Stil.schrift(.figtree, .semibold, 15, .subheadline)).foregroundStyle(s.akzent)
+                            .multilineTextAlignment(.center).frame(width: 84)
                     }
-                    .font(s.textStark.monospacedDigit())
-                    .padding(.vertical, 11)
+                    .font(stil.zeile.monospacedDigit())
+                    .padding(.vertical, 4)
+                    .frame(minHeight: 44)
                     .accessibilityElement(children: .combine)
                 }
             }
+            Rectangle().fill(s.linie).frame(height: 1)
         }
+    }
+
+    /// Eine Zeile der Tabelle; nach einem Umbruch folgt klein, was dazu gehört.
+    private func nutzen(_ text: String) -> some View {
+        let teile = text.split(separator: "\n", maxSplits: 1).map(String.init)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(teile.first ?? text).font(stil.zeile).foregroundStyle(s.tinte)
+            if teile.count > 1 { Text(teile[1]).font(s.klein).foregroundStyle(s.leise) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func kleingedrucktes(_ tarif: Tarif?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if let tarif {
-                Text((Tarif.zeigtMuster(core.purchases) ? T("pay.sample") + " " : "") + kleinText(tarif))
+                Text(kleinText(tarif))
                     .font(s.klein)
                     .foregroundStyle(s.leise)
                     .fixedSize(horizontal: false, vertical: true)
@@ -309,7 +341,7 @@ struct Bezahlseite: View {
 
     private func kleinText(_ tarif: Tarif) -> String {
         guard tarif.testTage > 0 else { return T("pay.fine.plain", tarif.preis, tarif.zeitraum) }
-        return T("pay.fine.trial", tarif.testTage, tag(tarif.ersteAbbuchung(), .long), tarif.preis, tarif.zeitraum)
+        return T("pay.fine.trial", tarif.testTage, tag(tarif.ersteAbbuchung(ab: jetzt), .long), tarif.preis, tarif.zeitraum)
     }
 
     private func tag(_ datum: Date, _ art: Date.FormatStyle.DateStyle) -> String {
@@ -337,7 +369,7 @@ struct Bezahlseite: View {
             .buttonStyle(.plain)
             .disabled(tarif == nil || kauft)
             if let tarif {
-                Text(tarif.testTage > 0 ? T("pay.line.trial", tag(tarif.ersteAbbuchung(), .numeric), tarif.preis, tarif.zeitraum)
+                Text(tarif.testTage > 0 ? T("pay.line.trial", tag(tarif.ersteAbbuchung(ab: jetzt), .numeric), tarif.preis, tarif.zeitraum)
                                         : T("pay.line", tarif.preis, tarif.zeitraum))
                     .font(s.klein)
                     .foregroundStyle(s.leise)
@@ -352,11 +384,7 @@ struct Bezahlseite: View {
         .frame(maxWidth: 640)
         .frame(maxWidth: .infinity)
         .background(s.grund.ignoresSafeArea(edges: .bottom))
-        // Zeilen laufen weich unter den Knopf, statt mitten in der Schrift abzureißen.
-        .overlay(alignment: .top) {
-            LinearGradient(colors: [s.grund.opacity(0), s.grund], startPoint: .top, endPoint: .bottom)
-                .frame(height: 24).offset(y: -24).allowsHitTesting(false).accessibilityHidden(true)
-        }
+        .overlay(alignment: .top) { Rectangle().fill(s.linie).frame(height: 1) }
     }
 
     // MARK: Kauf
@@ -368,8 +396,7 @@ struct Bezahlseite: View {
         do {
             switch try await core.purchases.purchase(product) {
             case .active:
-                if tarif.testTage > 1, await Reminders.requestPermission(),
-                   let wann = Calendar.current.date(byAdding: .day, value: tarif.testTage - 1, to: .now) {
+                if let wann = tarif.erinnerung(ab: .now), await Reminders.requestPermission() {
                     await Reminders.scheduleOnce(id: "core.trial", at: wann, title: core.config.displayName, body: T("pay.notification"))
                 }
                 onClose()
