@@ -205,3 +205,77 @@ Echte Regeln, auch gegen nachgebauten Fernseher. Umgedreht: „zuletzt geöffnet
 - Stört: Flächen und Hauptknopf haben zwei Breiten (07, 14: Rand 16 gegen 24 pt). Vorgabetext nur rund 2:1 Kontrast (13, 28). „Wischen / Tippen ist OK“ bleibt bei großer Schrift klein (57). 69 schneidet den Gratis-Satz ab. 77 hat zwischen den Preisen eine etwa dreimal so große Lücke wie 07.
 - Lösung: Hauptknopf auf 16 pt Rand, wo eine Fläche darüber steht. Vorgabetext #686E88. In 57 „Wischen“ 26 pt, „Tippen = OK“ 20 pt. In 69 den Gratis-Satz ganz über die Preise setzen. Preisabstand überall 14 pt.
 - Abnahme: 07 und 14 mit einer Kante; „Suchwort“ klar lesbar; 69 ohne halben Satz; 77 wie 07.
+
+
+---
+# Runde 5 (23.12.)
+
+# Schaltpult (Zapuno) – Funktionsprüfung Runde 5, 23.12.
+**Urteil: nicht bestanden.** M2, M3, M4 und N1, N3–N8 sind behoben. M1 und N2 nur teilweise. Vier mittlere Punkte (P1–P4) vor dem Einreichen beheben, alle klein.
+
+**Stand:** 7ba0fea4c. Lauf 51324408946 selbst nachgesehen: grün, 102 Tests, 0 Fehler. Prüfstand ea9b77326 unterscheidet sich nur in `scripts/aktive_apps.txt`, der App-Ordner ist gleich. Geprüft an Quelltext, Tests, Protokoll und einer Auswahl der Fotos. Pfade ab `Apps/Schaltpult/Sources/`.
+
+## Mittel
+- **P1 LG: „Aus“ kann den Fernseher wieder einschalten (Rest von M1).** Nach dem Blatt oder nach 10 s sendet „Aus“ wieder `system/turnOff` (`TV/Store.swift:272-273`, `Clients.swift:485`), ohne zu fragen, ob er noch an ist. LG-Geräte mit „Quick Start+“ bleiben im WLAN erreichbar und können davon angehen: Die Home-Assistant-Bibliothek aiowebostv sperrt `power_off` deshalb, solange er aus ist. Das Pult wird nach 10 s außerdem wieder farbig, sobald nur der Anschluss offen ist (`Store.swift:185-189,474`). · Lösung: bei LG vor `turnOff` und in `probe` den Zustand abfragen (`ssap://com.webos.service.tvpower/power/getPowerState`). Bei „Active Standby“, „Suspend“, „Power Off“ nichts senden, Pult grau lassen, Blatt zeigen; ohne Antwort senden wie bisher. Test mit nachgebautem LG: Zustand „Active Standby“ → kein zweites `turnOff`. Philips „Standby“ am Gerät prüfen.
+- **P2 Umschaltende Marken: Die 3 Sekunden zählen ab dem Druck, nicht ab dem Senden (Rest von M1).** `Store.swift:266-269`. Baut Zapuno die Leitung erst neu auf (Samsung bis rund 10 s, `TVSocket.swift:47,81`, `Clients.swift:254`), wird ein zweiter Druck nach 3 s angenommen; beide gehen direkt nacheinander hinaus: aus und wieder an. Der gesperrte Druck bleibt zudem ganz stumm (kein Tastgefühl, kein Wort). · Lösung: solange ein Ein/Aus wartet oder läuft, kein zweites annehmen; `powerAt` erst nach dem Senden setzen; gesperrten Druck mit leichtem Tastgefühl und „Ein / Aus“ im Fernseher beantworten. Test: `bremse` 4 s, Druck bei 0 und 3,5 s → einmal gesendet.
+- **P3 Fernseher hinzufügen: Ein Treffer schließt das Typenschild-Foto (neu).** Beim Hinzufügen liegt das Foto über der Suche. Kommt jetzt ein Treffer, ruft `Views/SearchView.swift:38` `nav.close(.search)`, und das schließt auch alles darüber (`AppNav.swift:39-41`): Die Kamera verschwindet mitten im Foto. Entstanden, weil die Wege nun schon während der Suche dastehen. · Lösung: nur schließen, wenn `nav.path.last == .search`; sonst nur `.search` aus dem Stapel nehmen (`path.removeAll { $0 == .search }`). Test: Weg [Geräte, Suche, Typenschild], Treffer → Typenschild bleibt.
+- **P4 Roku: „Alles in Ordnung“, obwohl er Tasten ablehnt (Rest von N2).** `RokuClient.connect` wertet die Antwort nicht aus (`Clients.swift:133-136`). Die Prüfung meldet „Zugriff erlaubt“, während jede Taste „hat abgelehnt“ (403) bringt; „Am Fernseher einstellen“ erscheint dann nie (`CheckView.swift:16-18`), Foto 44 zeigt einen gestellten Zustand. Laut Roku-Unterlagen (ab OS 14.1) muss „Steuerung durch mobile Apps“ auf „Aktiviert“ stehen, `guide.roku.2` sagt „Standard“. · Lösung: Status prüfen (401/403 → `.denied`); nach einer 403 auf eine Taste das merken und in der Prüfung als „abgelehnt“ zeigen; Satz in 8 Sprachen auf „Aktiviert“ ändern, am Gerät bestätigen.
+
+## Niedrig
+- **P5 LG, Philips: verworfenes „Aus“ (Rest von M1).** Scheitert die Taste davor, wird „Aus“ still verworfen (`Store.swift:285`), `sentOff` bleibt aber stehen und keine andere Taste hebt es auf (`:304` prüft nur `isOff`). Der nächste Druck zeigt nur „Einschalten geht nur am Fernseher“, erst der übernächste sendet. Bei den anderen Marken bleibt `powerAt` ebenso stehen (3 s). · Lösung: beim Verwerfen `if turnsOff { wake() }; if key == .power { powerAt = nil }`.
+- **P6 LG, Philips: Doppeltipp.** Kommt der zweite Druck, bevor das erste „Aus“ bestätigt ist, heißt die Taste nach dem Blatt „Ein“ (`isOff`), sendet aber „Aus“ (`sentOff` ist schon gelöscht). · Lösung: `if turnsOff && (sentOff || isOff)`.
+- **P7 320×568, Ziffern:** Felder rechnerisch 43 statt 44 pt hoch (`PultLayout.swift:56`: 178 pt, vier Reihen, drei Linien); der Test misst nur den Block. · Lösung: Höhe 182, `colorsY` 4 tiefer (normale Schrift: Reihe prüfen), Feldhöhe in `MasseTests`.
+- **P8 Weitersuchen unter „Geräte“ unsichtbar:** Nach dem ersten Treffer läuft die Suche dort ohne Hinweis weiter (`DevicesView.swift:98-110`). · Lösung: `devices.on.sub` zeigen, solange `isSearching`.
+- **P9 `STORE.md:43,96,279` (und Übersetzungen)** werben noch mit dem „Lautstärke-Rad“, das es nicht mehr gibt. · Lösung: „hohe Ton-Säule“.
+
+## Punkte aus Runde 4
+- **M1 teilweise:** Dauer-Sperre weg, Rückkehr in die App und Blatt heben auf (`Store.swift:172-191,365-373`); Rest P1, P2, P5, P6. Nach Abriss beim Senden keine Wiederholung bei Samsung und Google TV (`Clients.swift:311`, `AndroidTV.swift:622`): richtig.
+- **M2 behoben:** Wege von Anfang an und bei „Gefunden“ (`SearchView.swift:66-81`), Treffer sofort, keine doppelten (`Connector.swift:78`), Abbruch sauber (`Discovery.swift:138`). Gerechnet rund 7 s. Neu dabei: P3.
+- **M3 behoben:** Maße für 320×568 und 320×693, Wörter in 8 Sprachen im Test; Fotos 81, 81a, 82a, 83a, 84, 89 ohne Überlappung (Rest P7).
+- **M4 behoben:** keine Ziffern, keine Lieblingssender, dafür „Info“; 404 gilt als Fehler (`Keymaps.swift:57`, `Clients.swift:166`). Alte Lieblingssender bleiben gespeichert und lesbar, bei Roku nur ausgeblendet; nichts Totes auf dem Pult.
+- **N1, N3, N4, N5, N6, N7, N8 behoben** (`Discovery.swift:224-274`, `AndroidTV.swift:447,573`, `Store.swift:359-373`, `Clients.swift:683`, `Store.swift:342-356`, `RootView.swift:33-48`). N7 nur am Quelltext. **N2 teilweise** (P4).
+
+## Neu durchgesehen, ohne Befund
+Reihenfolge und Verfall der Tasten (10 s, auch beim zweiten Versuch), Texteingabe, Echo (Ziffern 2 s, sonst 1,2 s), Gratisgrenze, Kauf und Bezahlseite, „Bewegung reduzieren“, Sprachen (Prüfskript ohne Fehler).
+
+## Tests
+90 → 102: 14 neue, 2 verschwunden. `testNachAusWirdNichtNochmalGesendet` → `testAusWirktImmerWieder` (berechtigt, muss für P1 um den LG-Zustand ergänzt werden). `testWoEinschaltenGehtWirdImmerGesendet` → `testUmschaltendeMarke…` (berechtigt, prüft aber nur schnelle Fernseher, siehe P2). `Lit_3` umgedreht (berechtigt). Leicht gelockert: Kopfrand 24 → 16 pt, Schloss mit 44 statt 110 pt geprüft; unbedenklich. `testTafel` strenger. Die Regeln sind echt, auch gegen nachgebaute Fernseher.
+
+**Nur am Gerät:** LG/Philips nach „Aus“, Roku 403, Suche mit bis zu 144 Verbindungen zugleich, Hintergrund, VoiceOver, Tastgefühl, echter Kauf.
+**Inhaber:** je ein echter LG, Samsung, Roku und Google TV; Datenschutz- und Hilfeseite: Die App verlinkt `…/schaltpult/privacy.html` und `support.html` (`Recipe.swift:49-51`), im Repo fand ich dafür keine Datei, die Adresse war von hier nicht erreichbar. Vor dem Einreichen müssen beide da sein und zu den neuen Sätzen passen. Danach sein Ja zum Einreichen.
+
+
+# Schaltpult – Design-Blindprüfung (nur nach Bildern; Maße in Bildpunkten, Bildbreite 414 ≈ pt)
+
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+**Begründung.** Leicht: weißer Grund, drei Farben mit fester Bedeutung, keine Karten. Menschlich: der gezeichnete Fernseher, der antwortet, ist eine echte Idee. Eigenständig: keine andere App auf start-1/2 sieht so aus. Klarheit: der Stumm-Zustand ist nicht ablesbar (21, 74). Handwerk: Textschnitt (56), Punkt fehlt auf der Tastatur (28), Wörter an der Kante (61).
+
+**Muss bleiben:** Aufbau von 01 (Sender links, Ton rechts, Kreuz in Daumennähe) · Fernseher als Antwortfläche (01, 35, 35a) · Rosa = Sender, Gelb = Ton, Blau = Steuern · getrennter Zustand mit genau einer blauen Taste (06, 24) · beschriftete Tasten · Gesperrt/Offen (36, 37) · ehrliche Bezahlseite (07) · Mitwachsen bei großer Schrift (50, 52, 53, 69a).
+
+## Aufgaben nach Wirkung
+**Schaltpult-D1 – Stumm am Fernseher zeigen** (21-pult-stumm, 74-pult-fr)
+Stört: Bei Stumm zeigt der Fernseher nur das Logo. Einziger Hinweis sind die fehlende 18 und die Taste „Ton an“, die sich auch als „der Ton ist an“ lesen lässt; „Activer“ sagt nicht, was.
+Lösung: Solange stumm ist, steht im Fernseher dauerhaft der durchgestrichene Lautsprecher, 40 pt, #12152E, auf Fläche #FFDB5E (dunkel siehe D2); andere Rückmeldungen überdecken ihn kurz, dann kehrt er zurück. Taste bleibt gelb, Text „Ton einschalten“ / „Remettre le son“, zweizeilig 15 pt ohne Symbol. In der gelben Säule bleibt die letzte Zahl in #5B5F80 durchgestrichen stehen, falls bekannt. **Abnahme:** Auf 21 und 74 erkennt man „stumm“ am Fernseher, ohne die Taste zu lesen.
+
+**Schaltpult-D2 – Dunkel wirklich ruhig** (90-dunkel-pult, 91, 92-dunkel-tafel)
+Stört: 2-pt-Leuchtränder um fast jede Taste wirken wie Neonschild und schwerer als die randlosen hellen Flächen; der volle rosa Fernseher ist im dunklen Zimmer die hellste große Fläche.
+Lösung: Ränder an Säulen, Kreuz, Ziffernblock und Sendertasten weg, dafür matte Flächen: Sender #3A2529, Ton #383119, Steuern #1E2850. Zeichen behalten ihre hellen Farben. Fernseher: Rand weiß 2 pt, Fläche #3A2529, „ARD“ in #FFB3A7; bei Ton #383119 mit Gelb. OK bleibt die einzige kräftige Fläche. **Abnahme:** 90–92 zeigen dieselben randlosen Formen wie 01, 33, 02; hellste große Fläche ist nur OK. Im getrennten Zustand (93) bleiben die Flächen grau.
+
+**Schaltpult-D3 – Markenzeichen: das Bild geht aus wie bei der Röhre** (01, 06, 22-blatt-einschalten)
+Stört: Der Fernseher antwortet auf jede Taste, doch beim stärksten Moment, dem Ausschalten, steht nur „Aus“ im Rahmen.
+Lösung: Nach bestätigtem Aus zieht sich das Bild in 0,18 s zu einer waagerechten Linie (3 pt, #2F55F0) zusammen, in 0,14 s zu einem 8-pt-Punkt; der Punkt bleibt 0,4 s, dann „Aus“. Zugleich verlieren die Tasten in 0,3 s ihre Farbe; ein weicher Tastimpuls. Beim Einschalten rückwärts. Bei „Bewegung reduzieren“ nur 0,2 s Überblenden. Nirgends sonst einsetzen. **Abnahme:** Drei Standbilder (Linie, Punkt, „Aus“) auf Pult und Großen Tasten; bei fehlender Verbindung läuft es nicht.
+
+**Schaltpult-D4 – Punkt für die Adresse** (28-adresse)
+Stört: Die Vorgabe zeigt „192.168.178.40“, die Tastatur bietet nur ein Komma. Ältere kommen hier nicht weiter; ob das Komma umgewandelt wird, ist nicht zu sehen.
+Lösung: Komma beim Tippen sofort als Punkt einsetzen und unter dem Feld ergänzen: „Komma wird zum Punkt.“ (15 pt, #5B5F80). Leeres Feld: Beispiel als „z. B. 192.168.178.40“, damit es nicht wie eine Eingabe wirkt. **Abnahme:** Neues Bild mit getippter Adresse voller Punkte, „Prüfen“ blau.
+
+**Schaltpult-D5 – Große Schrift und lange Wörter sauber** (56-gross-suche, 61-gross-pult-pl)
+Stört: „Adresse eingeben“ wird direkt über dem Knopf mitten durch die Buchstaben geschnitten, ohne Trennung (53 löst das mit Linie). „Głośność“ und „Czerwony“ haben nur rund 5 pt bis zum Tastenrand.
+Lösung: 56: Fernseher bei großer Schrift auf 130 × 80 pt, Knopfbereich weiß mit 1-pt-Linie #E3E5EE und 12 pt Luft darüber wie auf 53. 61: seitlich mindestens 10 pt frei, Schrift nur dort bis 85 % verkleinern. **Abnahme:** 56 zeigt „Adresse eingeben“ vollständig; auf 61 berührt kein Wort optisch den Rand.
+
+**Schaltpult-D6 – Apps in Daumennähe** (03-apps)
+Stört: Sechs Tasten kleben oben unter dem Fernseher, die untere Bildhälfte ist leer; einhändig ist das der weiteste Weg.
+Lösung: Titel und Fernseher bleiben oben; Raster nach unten setzen, letzte Reihe 24 pt über „Reihenfolge ändern“, dieses 24 pt über dem unteren sicheren Rand. Tasten 80 statt 66 pt hoch, Namen 20 pt, Abstand 12 pt; ab neun Apps normal rollen. **Abnahme:** Alle sechs Tasten liegen in der unteren Bildhälfte (y über 450 von 900), der Freiraum zwischen Fernseher und Raster.
