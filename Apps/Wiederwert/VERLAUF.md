@@ -3,6 +3,7 @@
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 Entscheidungen stehen zentral in `koordination/entscheidungen/wiederwert.md` (cznay1).
 
+- 2026-12-23 · Konto 1 · Inhaber wählt Design B „Schaufenster“ · neue Oberfläche umgebaut (`Sources/Showcase`, Baustein `PhotoCorner`), App Store weiter alte Oberfläche (`released = false`).
 - 2026-12-23 · Konto 1 · Nachprüfung Lauf 2, M1–M3 (Fenster der Börse) · „Eingetragen“ erst nach zweitem Blick (1,5 s); von der Seite geleerte Felder bis zu 3-mal nachgefüllt, Fotos erneut bei leerem Foto-Feld; Preisfilter, Versandpreis und Nachrichten bleiben leer; Frage beim Schließen auch nach eigener Eingabe. Nachgebaute Formulare 7 + 32 grün, echtes React 18 grün; Mac-Lauf steht aus.
 - 2026-12-22 · Konto 1 · Design-Blindprüfung (`koordination/pruefung-apps/design/Wiederwert.md`) · Die geprüften Bilder vom 9.12. zeigen die alte Oberfläche in Violett; TestFlight zeigt seit 15.12. „Orchidee“. Überholt und nicht gebaut: D1, D2, D3, D4. Umgesetzt: D5 (zwei Zahlen, Skala, Platzhalter „0“) und D6 („Prüfen“, einzeilig); beide wirken nur, wo der Reiter sichtbar ist (alte Oberfläche oder Archiv).
 - 2026-12-16 15:00 · Konto 1 · (Auftrag 16.12. 11:00: Konto 1 Besitzer) · Testversion 188 auf TestFlight (Prüflauf 49799060783 grün, Upload 49809034669): Kleinanzeigen-Fenster mit festen Feldkennungen (ad-title, ad-description, ad-price-amount; Quelle kleinanzeigen-bot), Kartenlinie #E6E8EC. Astra ohne Guthaben (HUERDEN), Claude-Platz-1 gilt.

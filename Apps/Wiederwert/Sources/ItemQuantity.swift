@@ -90,6 +90,12 @@ enum ItemDimensions {
         return formatter.string(from: NSNumber(value: value)) ?? String(value)
     }
 
+    /// Zeilen fürs Inserat: Maße und, bei Geräten, „Funktion: …“ (beides nur aus der Eingabe des Verkäufers).
+    static func listingLine(of item: ClosetItem, facts: Set<String>) -> String? {
+        let lines = [line(of: item), ItemFunction.line(facts)].compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
     /// Zeile fürs Inserat („Maße: Länge 60 cm, Breite 40 cm“); `nil`, wenn der Verkäufer nichts eingetragen hat.
     static func line(of item: ClosetItem) -> String? {
         var parts: [String] = []

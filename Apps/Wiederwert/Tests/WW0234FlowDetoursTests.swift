@@ -16,7 +16,7 @@ final class WW0234FlowDetoursTests: XCTestCase {
                       "in der Folge „Ablegen“ zur nächsten Sache statt zur Kamera")
         XCTAssertTrue(root.contains("onRetake: { retake(scan.retake, close: scan.close) },"), "neues Foto bleibt die Kamera")
         let result = try read("Sources/Views/ItemResultView.swift")
-        XCTAssertEqual(result.components(separatedBy: "(onPutAway ?? onRetake)()").count - 1, 4, "alle vier Ablegen-Wege")
+        XCTAssertEqual(result.components(separatedBy: "(onPutAway ?? onRetake)()").count - 1, 6, "alle Ablegen-Wege (vier alte, zwei der Seite „Schaufenster“)")
         XCTAssertTrue(root.contains("presetImages: scanPreset"), "weiter über den Ablauf des Kerns")
         let views = try read("Sources/Views/PreviewFlowViews.swift")
         XCTAssertTrue(views.contains("AdReviewView(item: item, start: row.boerse)"), "Anzeige nach dem Übergeben ändern")

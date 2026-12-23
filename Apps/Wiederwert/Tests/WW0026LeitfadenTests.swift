@@ -36,10 +36,13 @@ final class WW0026LeitfadenTests: XCTestCase {
 
     /// Karten (auch die Stapel-Zeilen, eine Liste) tragen keinen Schatten, sondern einen feinen Rand.
     func testCardsWithoutShadow() {
-        for style in [SurfaceStyle.stage1, SurfaceStyle.current] {
+        for style in [SurfaceStyle.stage1, SurfaceStyle.orchid] {
             XCTAssertFalse(style.cardStyle.shadow)
             XCTAssertTrue(style.cardStyle.border)
         }
+        // „Schaufenster“ (23.12.2026): ruhige Fläche, weder Schatten noch Rand.
+        XCTAssertFalse(SurfaceStyle.current.cardStyle.shadow)
+        XCTAssertFalse(SurfaceStyle.current.cardStyle.border)
     }
 
     // MARK: Frage 5: nach dem Ablegen sichtbar, mit „Rückgängig“

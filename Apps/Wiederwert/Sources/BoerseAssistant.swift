@@ -248,7 +248,7 @@ enum BoerseAssistant {
             let draft = Selling.listing(analysis, for: .kleinanzeigen, price: price, shipping: shipping, confirmed: confirmed,
                                         parcelLine: nil, priceKind: nil, categoryLine: nil,
                                         titleOverride: newSurface ? StackItemEdit.customTitle(of: item) : nil,
-                                        dimensionsLine: newSurface ? ItemDimensions.line(of: item) : nil,
+                                        dimensionsLine: newSurface ? ItemDimensions.listingLine(of: item, facts: confirmed) : nil,
                                         signature: signature ?? (newSurface ? ListingSignature.current() : ""),
                                         carrier: newSurface ? carrier : "")
             title = draft.title

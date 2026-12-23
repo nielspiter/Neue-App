@@ -323,8 +323,9 @@ struct EarningsView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, PlanSurface.bottomPadding(on: NewSurface.isOn))
             }
-            .screenBackground()
+            .pageGround()
             .navigationTitle(T("tab.earnings"))
+            .backHome()
             // WW-0263 (N1): „Verkauf eintragen“ führt zu den Sachen, die online sind (nur Vorschau).
             .navigationDestination(isPresented: $showSellable) { SellableListView(items: items) }
             // Beim Scrollen darf unter dem Titel kein Inhalt durchschimmern (Bild 16a, 4.12.).
@@ -472,6 +473,8 @@ struct ProfileScreen: View {
                 }
             }
             .navigationTitle(T("tab.profile"))
+            .modifier(ProfileGround())
+            .backHome()
         }
     }
 
@@ -505,5 +508,19 @@ struct ProfileScreen: View {
         // WW-0117: Warteschlange von „Fotos sortieren“. WW-0150: auch die offene Liste, ältere Schreibaufträge verfallen.
         PhotoStackStore.clearAll()
         HandoverClipboard.clearIfOwn()
+    }
+}
+
+/// „Schaufenster“: Profil auf ruhigem Hellgrau mit weißen Gruppen; dunkel Tiefgrau. Alte Oberfläche unverändert.
+private struct ProfileGround: ViewModifier {
+    func body(content: Content) -> some View {
+        if NewSurface.isOn {
+            let ground = SurfaceStyle.current.groupedGround.color
+            content.scrollContentBackground(.hidden)
+                .background(ground.ignoresSafeArea())
+                .toolbarBackground(ground, for: .navigationBar)
+        } else {
+            content
+        }
     }
 }

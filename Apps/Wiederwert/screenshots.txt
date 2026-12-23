@@ -114,38 +114,79 @@ light
 17d-stapel-bei-plattform-englisch -shotStage 2 -seedDemo YES -startTab home -shotStackAtPlatform YES -AppleLanguages (en) -AppleLocale en_US
 17e-einnahmen-englisch -shotStage 2 -seedDemo YES -startTab earnings -AppleLanguages (en) -AppleLocale en_US
 
-# Paket neue Oberfläche Wiederwert (privat: verschlüsselt, nie nach docs/screenshots; Zeilen mit „privat-“ landen nur im privaten Lauf)
-# Langes Drücken auf eine Stapelzeile (Kontextmenü) und das Diktat-Feld der Kamera (Kern) lassen sich per Schalter nicht zeigen: weggelassen.
-privat-w01-ergebnis-formular -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
-privat-w02-ergebnis-angaben-zeilen -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo facts
-privat-w03-ergebnis-preis-preisart -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price -shotOwnPrice 30
-privat-w04-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -wiederwert.boerse.done YES
-# WW-0070: einmalige Einrichtung der Börsen vor dem ersten Weitergeben (Vorauswahl nach Land des Simulators).
-privat-w04a-einrichtung-boersen -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotBoerseSetup YES
-privat-w05-erfolgsmoment-uebergabe -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotOwnPrice 30 -taskShot a-shared
-privat-w06-stapel-meine-inserate -shotStage 2 -seedDemo YES -newSurface YES -startTab home
-privat-w07-stapel-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-# WW-0034: Angebot prüfen in der neuen Oberfläche (privat, wie w01 bis w07).
-privat-w34a-angebot-start -shotStage 2 -seedDemo YES -newSurface YES -startTab bargain
-privat-w34b-angebot-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotBargain YES -shotAsking 45 -shotCompare 38
-# WW-0023: Schriftgröße AX3 (Apples „Accessibility XL“) in den Hauptbildschirmen der neuen Oberfläche (privat, wie w01 bis w07).
-privat-w08-ax3-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
-privat-w09-ax3-ergebnis-angaben -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo facts -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
-privat-w10-ax3-ergebnis-preis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price -shotOwnPrice 30 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
-privat-w11-ax3-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -wiederwert.boerse.done YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
-privat-w12-ax3-erfolgsmoment-uebergabe -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotOwnPrice 30 -taskShot a-shared -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
-privat-w13-ax3-stapel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
-privat-w14-ax3-teil-im-stapel -shotStage 2 -seedDemo YES -newSurface YES -shotStackItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
-privat-w15-ax3-angebot -shotStage 2 -seedDemo YES -newSurface YES -startTab bargain -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
-privat-w16-ax3-einnahmen -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
-# WW-0035: Einnahmen und Fahrplan in der nahen Fassung (privat, wie w01 bis w17): normale Schrift und AX3.
-privat-w16a-einnahmen -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings
-privat-w16b-einnahmen-monate -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings -shotMonths YES -shotScrollTo months
-privat-w16c-fahrplan-warten -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-plan
-privat-w16d-fahrplan-verkauft -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sold
-privat-w16e-ax3-fahrplan-warten -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
-privat-w17a-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
-privat-w17-ax3-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+# Neue Oberfläche, Design „Schaufenster“ (Inhaber-Wahl B, 23.12.2026). Privat: verschlüsselt, nie nach docs/screenshots; Zeilen mit
+# „privat-“ landen nur im privaten Lauf. Auswahl aller Bilder: „privat-w“. `-shotStock` füllt den Bestand wie im Entwurf
+# (Sources/TaskScreenshots.swift): schaufenster, 1, 12, 30, moebel, geraet, dunkel.
+# Start
+privat-w01-start -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster
+privat-w01a-start-leer -shotStage 2 -shotEmpty YES -newSurface YES -startTab home
+privat-w01b-start-1-teil -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 1
+privat-w01c-start-12-teile -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 12
+privat-w01d-start-30-teile -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 30
+privat-w01e-start-gruppe-pruefen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 30 -shotFilter toCheck
+privat-w01f-start-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel
+privat-w01g-start-dunkles-foto -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock dunkel
+privat-w01h-start-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w01i-start-30-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 30 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w01k-start-englisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -AppleLanguages (en) -AppleLocale en_US
+privat-w01l-start-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -AppleLanguages (pl) -AppleLocale pl_PL
+# Seite eines Teils aus der Startseite
+privat-w02-teil -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES
+privat-w02a-teil-moebel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES
+privat-w02b-teil-geraet -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock geraet -shotStackItem YES
+privat-w02c-teil-dunkles-foto -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock dunkel -shotStackItem YES
+privat-w02d-teil-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w02e-teil-angaben -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock moebel -shotStackItem YES -shotRoute facts
+privat-w02f-teil-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -AppleLanguages (pl) -AppleLocale pl_PL
+# Entwurf nach dem Foto
+privat-w03-entwurf-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
+privat-w03a-entwurf-ergebnis-angaben -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo facts
+privat-w03b-entwurf-ergebnis-hinweise -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo end
+privat-w03c-entwurf-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w03d-entwurf-ergebnis-englisch -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -AppleLanguages (en) -AppleLocale en_US
+# Preis
+privat-w04-preis -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotRoute price
+privat-w04a-preis-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price
+privat-w04b-preis-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotRoute price -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w04c-preis-geraet -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock geraet -shotStackItem YES -shotRoute price
+privat-w04d-preis-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotRoute price -AppleLanguages (pl) -AppleLocale pl_PL
+# Veröffentlichen je Börse, Fenster der Börse (nachgebautes Formular), Übergeben
+privat-w05-inserate -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers list
+privat-w05a-veroeffentlichen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers publish
+privat-w05b-veroeffentlichen-vinted -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers publish -shotPosition 1
+privat-w05c-veroeffentlichen-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers publish -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w05d-veroeffentlichen-englisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers publish -shotPosition 1 -AppleLanguages (en) -AppleLocale en_US
+privat-w05e-veroeffentlichen-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers publish -AppleLanguages (pl) -AppleLocale pl_PL
+privat-w06-fenster -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers window
+privat-w06a-fenster-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers window -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w06b-uebergeben -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 30 -shotFilter ready
+privat-w06c-teil-nach-entwurf -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers create -shotStackItem YES
+# Verkauft und Einnahmen
+privat-w07-verkauft -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotFilter sold
+privat-w07a-verkauft-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotFilter sold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w07b-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet
+privat-w07c-verkauf-blatt-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-w07d-verkauf-moment -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-plan -shotSoldMoment YES
+privat-w07e-fahrplan -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-plan
+privat-w07f-fahrplan-verkauft-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-w07g-einnahmen -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings -wiederwert.archive.earningsTab YES
+# Profil und zurückgeholte Teile aus dem Archiv
+privat-w08-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
+privat-w08a-profil-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w08b-angebot-pruefen -shotStage 2 -seedDemo YES -newSurface YES -startTab bargain -wiederwert.archive.bargainTab YES
+privat-w08c-einrichtung-boersen -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotBoerseSetup YES
+# Dunkel
+dark
+privat-w09-dunkel-start -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster
+privat-w09a-dunkel-start-30 -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock 30
+privat-w09b-dunkel-teil -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES
+privat-w09c-dunkel-preis -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotRoute price
+privat-w09d-dunkel-veroeffentlichen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers publish -shotPosition 1
+privat-w09e-dunkel-verkauft -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotFilter sold
+privat-w09f-dunkel-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet
+privat-w09g-dunkel-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
+privat-w09h-dunkel-entwurf-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
+light
 # WW-0058: Store-Bilder der neuen Oberfläche vorbereiten (privat, nie nach docs/screenshots; Reihenfolge und Überschriften: STORE.md, Abschnitt „Store-Bilder für die neue Oberfläche“, Bild 1 bis 6).
 # Gleiche Schalter wie privat-w01 bis w06 (alle im Code vorhanden). Bild 7 (Einnahmen) ist schon privat-w16a-einnahmen. Eine Ansteuerung für Bild 7 mit Sparziel gibt es nicht, nichts gebaut.
 privat-store-1-ergebnis-formular -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
@@ -154,18 +195,7 @@ privat-store-3-preis-preisart -shotStage 2 -seedDemo YES -newSurface YES -shotSc
 privat-store-4-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -wiederwert.boerse.done YES
 privat-store-5-erfolgsmoment-uebergabe -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotOwnPrice 30 -taskShot a-shared
 privat-store-6-stapel-arbeitsliste -shotStage 2 -seedDemo YES -newSurface YES -startTab home
-# WW-0051: Dunkelmodus der neuen Oberfläche (privat, wie w01 bis w17): Ergebnis, Stapel, Vorschau, Einnahmen, Profil.
-dark
-privat-w51a-dunkel-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
-privat-w51b-dunkel-ergebnis-preis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price -shotOwnPrice 30
-privat-w51c-dunkel-stapel -shotStage 2 -seedDemo YES -newSurface YES -startTab home
-privat-w51d-dunkel-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -wiederwert.boerse.done YES
-privat-w51e-dunkel-einnahmen -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings
-privat-w51f-dunkel-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
 light
-# WW-0063: Verkauf eintragen mit „Verkauft auf / Noch online auf“ (privat, wie w01 bis w17): normale Schrift und AX3. Die Karte „Noch online? Dort löschen“ braucht einen Bestand mit weiteren Plattformen; dafür gibt es keinen Schalter, nichts gebaut.
-privat-w63a-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet
-privat-w63b-ax3-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
 # WW-0137: Belegfotos der Messlatte (Abschnitt „Belegfotos“, Nr. 1–8) in der neuen Oberfläche (privat wie w01–w63).
 # Nr. 2 und Nr. 4 nutzen die Kern-Schalter -shotCameraPreview und -shotCorrect; Nr. 5 springt mit -shotScrollTo subscription zu „Abo kündigen“.
 privat-beleg-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotConsent YES
@@ -180,17 +210,4 @@ dark
 privat-beleg-7-dunkel-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 light
 privat-beleg-8-groesste-schrift-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-# Nachprüfung 22.12.2026: Inserate je Börse, „Veröffentlichen“ und das Fenster der Börse (nachgebautes Formular).
-privat-w70a-inserate -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers list
-privat-w70b-inserate-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers list -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-privat-w71a-veroeffentlichen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish
-privat-w71b-veroeffentlichen-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-dark
-privat-w71c-veroeffentlichen-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish
 light
-privat-w72a-fenster -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers window
-privat-w72b-fenster-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers window -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-privat-w71d-veroeffentlichen-englisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish -AppleLanguages (en) -AppleLocale en_US
-privat-w72c-fenster-englisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers window -AppleLanguages (en) -AppleLocale en_US
-privat-w71e-veroeffentlichen-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers publish -AppleLanguages (pl) -AppleLocale pl_PL
-privat-w72d-fenster-polnisch -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotOffers window -AppleLanguages (pl) -AppleLocale pl_PL

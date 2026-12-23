@@ -12,3 +12,6 @@ Bildschirmfotos. Vor dem Einreichen im App Store die Angaben auf den Quellseiten
 | sample-4.jpg | schwarze Lederstiefel | Ірина Бучнєва | CC0 | https://commons.wikimedia.org/wiki/File:Women%27s_leather_boots.jpg |
 | sample-5.jpg | Sakko, Nahaufnahme Stoff und Knopf | www.Pixel.la Free Stock Photos | CC0 | https://commons.wikimedia.org/wiki/File:Businessman-fashion-suit-jacket_(24300754036).jpg |
 | demo-photo.jpg | Kopie von sample-1.jpg (Demo-Ergebnis bei Bildschirmfotos) | User:Smee | gemeinfrei | wie sample-1.jpg |
+| show-stuhl.jpg | Stuhl vor weißer Wand (Belegbild „Möbelstück“) | Antonio Borrillo | CC0 | https://commons.wikimedia.org/wiki/File:Chair.JPG |
+| show-uhr.jpg | Taschenuhr (Belegbild „Gerät“) | photo-nic.co.uk nic chiro | CC0 | https://commons.wikimedia.org/wiki/File:Antique_pocket_watch_(Unsplash).jpg |
+| show-strick.jpg | cremefarbener Strickpullover (Belegbild mit vielen Teilen) | Victoria Bilsborough vicbils | CC0 | https://commons.wikimedia.org/wiki/File:Sweater_(Unsplash).jpg |

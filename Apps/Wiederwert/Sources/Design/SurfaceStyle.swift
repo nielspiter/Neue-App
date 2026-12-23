@@ -119,6 +119,16 @@ struct SurfaceStyle: Equatable {
     /// Schriftwelt des Stils (`WWFont`): `true` = Titel in Bricolage Grotesque, Zahlen und Preise in DM Mono.
     var ownFonts: Bool = false
 
+    // Design „Schaufenster“ (23.12.2026): Kamera-Knopf (die eine gefüllte Akzent-Fläche), runde Knöpfe über dem Foto,
+    // gewählter Teil eines Umschalters.
+    var accentFill = SurfaceColor(light: 0xB5179F, dark: 0xB5179F)
+    var onAccent = SurfaceColor(light: 0xFFFFFF, dark: 0xFFFFFF)
+    var floating = SurfaceColor(light: 0xFFFFFF, dark: 0x24262D)
+    var segment = SurfaceColor(light: 0xFFFFFF, dark: 0x3E424C)
+    /// Grund von Listen mit weißen Gruppen (Profil) und deren Zeilen.
+    var groupedGround = SurfaceColor(light: 0xF3F4F6, dark: 0x0E0F13)
+    var groupedRow = SurfaceColor(light: 0xFFFFFF, dark: 0x1C1C1E)
+
     /// Rand von Karten, Etiketten und Laufband.
     var lineColor: SurfaceColor { line ?? cardBorder }
 
@@ -214,8 +224,35 @@ struct SurfaceStyle: Equatable {
         spacing: SurfaceSpacing(xs: 4, s: 8, m: 16, l: 24, xl: 32)
     )
 
-    /// Aktive Fassung: „Orchidee“ (Projektstandard Design). Vorher „Preisauszeichner“ (`priceTag`, Testversion 157), davor `stage1`.
-    static var current: SurfaceStyle { orchid }
+    /// Design „Schaufenster“ (Wahl des Inhabers B, 23.12.2026, mit den Änderungen der Gestaltungsleitung): weißer Grund, Karten nur
+    /// als ruhige Fläche ohne Rand, Hauptknopf tiefschwarz. Orchidee nur für Kamera, offene Aufgabe, Häkchen, Fortschritt und
+    /// Preisspanne. Dunkel eigens gewählt: Tiefgrau statt Schwarz, heller Hauptknopf, helle Orchidee für Schrift.
+    static let showcase = SurfaceStyle(
+        background: SurfaceColor(light: 0xFFFFFF, dark: 0x0E0F13),
+        card: SurfaceColor(light: 0xF6F7F9, dark: 0x1C1E24),
+        cardBorder: SurfaceColor(light: 0xE3E5EA, dark: 0x3A3D46),
+        accentTint: SurfaceColor(light: 0xFBE9F7, dark: 0x3A1433),
+        accent: SurfaceColor(light: 0xB5179F, dark: 0xF290E2),
+        accentText: SurfaceColor(light: 0xA3168F, dark: 0xF290E2),
+        accentTextOnTint: SurfaceColor(light: 0x8E1380, dark: 0xFBB8EE),
+        primaryButtonFill: SurfaceColor(light: 0x111216, dark: 0xF4F5F7),
+        primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x111216),
+        secondaryButtonFill: SurfaceColor(light: 0xF3F4F6, dark: 0x24262D),
+        secondaryButtonText: SurfaceColor(light: 0x111216, dark: 0xF4F5F7),
+        primaryText: SurfaceColor(light: 0x111216, dark: 0xF4F5F7),
+        secondaryText: SurfaceColor(light: 0x5F6673, dark: 0xA5A9B3, lightHigh: 0x3F4552, darkHigh: 0xD1D1D6),
+        secondaryTextOnTint: SurfaceColor(light: 0x4B5260, dark: 0xB4B8C2, lightHigh: 0x363B47, darkHigh: 0xD9DAE0),
+        cardRadius: 24,
+        buttonRadius: 28,
+        buttonShape: .capsule,
+        cardStyle: SurfaceCardStyle(shadow: false, border: false),
+        buttonHeight: 56,
+        thumbnailRadius: 18,
+        spacing: SurfaceSpacing(xs: 4, s: 8, m: 16, l: 24, xl: 32)
+    )
+
+    /// Aktive Fassung: „Schaufenster“. Vorher „Orchidee“ (Projektstandard Design), „Preisauszeichner“ (`priceTag`), davor `stage1`.
+    static var current: SurfaceStyle { showcase }
 
     /// Alle Paare (Schrift, Fläche), die mindestens 4,5:1 erreichen müssen (Test `SurfaceContrastTests`).
     var textPairs: [(name: String, text: SurfaceColor, on: SurfaceColor)] {
@@ -233,6 +270,10 @@ struct SurfaceStyle: Equatable {
             ("accentTextOnTint/accentTint", accentTextOnTint, accentTint),
             ("primaryButtonText/primaryButtonFill", primaryButtonText, primaryButtonFill),
             ("secondaryButtonText/secondaryButtonFill", secondaryButtonText, secondaryButtonFill),
+            ("onAccent/accentFill", onAccent, accentFill),
+            ("secondaryTextOnTint/secondaryButtonFill", secondaryTextOnTint, secondaryButtonFill),
+            ("primaryText/segment", primaryText, segment),
+            ("primaryText/floating", primaryText, floating),
         ]
     }
 }
@@ -315,7 +356,8 @@ struct SurfaceSecondaryButtonStyle: ButtonStyle {
             .foregroundColor(style.secondaryButtonText.color)
             .frame(maxWidth: .infinity, minHeight: style.effectiveButtonHeight)
             .background(style.secondaryButtonFill.color, in: style.buttonClipShape)
-            .overlay(style.buttonClipShape.stroke(style.lineColor.color, lineWidth: style.lineWidth))
+            .overlay(style.buttonClipShape.stroke(style.lineColor.color, lineWidth: style.cardStyle.border ? style.lineWidth : 0))
+            .multilineTextAlignment(.center)
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

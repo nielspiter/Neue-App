@@ -326,6 +326,8 @@ final class DataSheetTests: XCTestCase {
         ("ItemResultView.swift", "soldURL = url", "Marketplaces.ebay.searchURL", 1),
         ("ItemResultView.swift", "SafariView(url:", "soldURL", 1),
         ("ItemResultView.swift", "SFSafari", "SafariView", 2),
+        // Dieselbe eBay-Suche auf der Preisseite „Schaufenster“ (23.12.2026).
+        ("ShowcasePrice.swift", "SafariView(url:", "Marketplaces.ebay.searchURL", 1),
         // Verkaufsseite der Plattform öffnen: feste Adresse ohne Daten (`ListingPlatform.sellURL`).
         // WW-0059: Mit neuer Oberfläche laufen alle Öffnen-Wege über `PlatformOpening` (ein Aufruf, dieselbe feste Adresse,
         // erst nur die App, dann die Webseite); in `ItemResultView` bleibt der eine Aufruf der alten Oberfläche.

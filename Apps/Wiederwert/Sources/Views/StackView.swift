@@ -75,6 +75,10 @@ struct StackView: View {
     @State private var showBulkPrice = false
     /// WW-0277 (C13): Blatt „Deine Inserate je Börse“.
     @State private var showOffers = false
+    /// „Schaufenster“: Zeitraum der Einnahmen in der Gruppe „Verkauft“, Liste zum Eintragen eines Verkaufs, Wechsel zum Profil.
+    @State private var soldPeriod: EarningsPeriod = .month
+    @State private var showSellable = false
+    @Environment(\.showcaseGo) private var go
     /// WW-0113: „Nicht jetzt“ beim Sammel-Vorschlag (14 Tage).
     @State private var bulkSuggestDismissed = BulkSuggest.dismissedAt()
     /// WW-0032 (nahe Fassung): Je Teil einmal gerechnet und gemerkt, damit der Stapel mit vielen Teilen flott bleibt.
@@ -160,6 +164,10 @@ struct StackView: View {
         // WW-0032: einmal je Neuzeichnen die gemerkten Werte auffrischen; nur geänderte Teile werden neu gerechnet.
         let _ = newSurface ? cache.refresh(items, showPrice: showPrice) : nil
         NavigationStack {
+            Group {
+            if usesShowcase {
+                showcasePage
+            } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     // WW-0210: neue Startseite (Zahlen und Schrittliste) hinter `NewFlow`; Liste und Filter bleiben darunter.
@@ -245,10 +253,38 @@ struct StackView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 110)
             }
-            .screenBackground()
+            .pageGround()
             // WW-0193 (Inhaber, Video 9.12.): oben steht „Wiederwert“ als Kopfzeile; der Name des Bereichs („Stapel“) ist offen.
             // WW-0277 (Video 10.12., A1): Name aus einer Stelle (`AppName`).
             .navigationTitle(newSurface ? AppName.display : T("stack.title"))
+            // WW-0277 (Video 10.12., B3): „Teil suchen“ in der neuen Oberfläche (gesucht wird weiter auch in der Marke).
+            .searchable(text: $search, prompt: newSurface ? T("ww277.search") : T("stack.search"))
+            .toolbar {
+                // WW-0277 (Video 10.12., A1): Name links (Titel), Platz für das Logo rechts (Platzhalter, nur Bild).
+                if newSurface {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Image(systemName: AppName.logoSymbol)
+                            .foregroundStyle(theme.accent)
+                            .accessibilityHidden(true)
+                    }
+                }
+                // Design-Prüfung Punkt 9, Astra 4: kein Symbol ohne Wort. Das Menü heißt sichtbar „Mehr“.
+                if !items.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            moreItems
+                        } label: {
+                            Label(T("stack.more"), systemImage: "ellipsis.circle")
+                                .labelStyle(.titleAndIcon)
+                        }
+                        .accessibilityLabel(T("stack.more"))
+                        // WW-0104: Der Hinweis nennt, was das Menü inzwischen enthält.
+                        .accessibilityHint(T(newSurface ? "stack.more.hint" : "csv.export"))
+                    }
+                }
+            }
+            }
+            }
             .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
             // WW-0082: Häkchen-Tafel.
             .sheet(isPresented: $showBoard) {
@@ -294,12 +330,16 @@ struct StackView: View {
             .navigationDestination(item: $soldPlan) { SellPlanView(item: $0, asksSold: true) }
             // Bildfolgen echter Aufgaben: Der Bestand wird beim Start neu angelegt; sobald er da ist, das Teil der Szene öffnen.
             .onChange(of: items.map(\.id), initial: true) { _, _ in
+                // Belegbilder „Schaufenster“ (`-shotStock … -shotStackItem YES`): erst öffnen, wenn der Bestand steht.
+                if TaskShots.stock != nil, UserDefaults.standard.bool(forKey: "shotStackItem"), opened == nil {
+                    opened = items.first { $0.stage == .priced && $0.confirmedFactsRaw.isEmpty }
+                }
                 guard opened == nil, openedPlan == nil, let target = TaskShots.target(in: items) else { return }
                 if TaskShots.opensPlan { openedPlan = target } else { opened = target }
             }
             .task {
                 // Nur für Belegbilder (`-shotOffers …`): Inserate je Börse gleich öffnen.
-                if TaskShots.offers != nil {
+                if let shot = TaskShots.offers, shot != "create" {
                     try? await Task.sleep(for: .seconds(1))
                     showOffers = true
                 }
@@ -319,8 +359,6 @@ struct StackView: View {
                         ?? items.first { Selling.awaitsPlatform($0, showPrice: showPrice) }
                 }
             }
-            // WW-0277 (Video 10.12., B3): „Teil suchen“ in der neuen Oberfläche (gesucht wird weiter auch in der Marke).
-            .searchable(text: $search, prompt: newSurface ? T("ww277.search") : T("stack.search"))
             .confirmationDialog(T("plan.delete.confirm"), isPresented: Binding(get: { deleteCandidate != nil }, set: { if !$0 { deleteCandidate = nil } }),
                                 titleVisibility: .visible) {
                 Button(T("plan.delete"), role: .destructive) {
@@ -333,61 +371,226 @@ struct StackView: View {
                     deleteCandidate = nil
                 }
             }
-            .toolbar {
-                // WW-0277 (Video 10.12., A1): Name links (Titel), Platz für das Logo rechts (Platzhalter, nur Bild).
-                if newSurface {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Image(systemName: AppName.logoSymbol)
-                            .foregroundStyle(theme.accent)
-                            .accessibilityHidden(true)
-                    }
-                }
-                // Design-Prüfung Punkt 9, Astra 4: kein Symbol ohne Wort. Das Menü heißt sichtbar „Mehr“.
-                if !items.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
-                            ShareLink(item: newSurface ? cache.csv() : Selling.csv(items), preview: SharePreview(T("csv.share"))) {
-                                Label(T("csv.export"), systemImage: "square.and.arrow.up")
-                            }
-                            // WW-0168: ab 2 Teilen und 2 Börsen (Masterplan), nicht erst nach der Einrichtung.
-                            // WW-0174: tafelfähige Teile aus dem Gemerkten (`cache`, schon einmal gerechnet), nicht nur
-                            // nicht verkaufte; sonst erschien der Punkt mit 0–1 Teilen auf der Tafel.
-                            if BoerseBoard.menuShown(eligibleCount: cache.current.boardEligibleCount,
-                                                     boersenCount: BoerseSetup.load().chosen.count, surfaceOn: newSurface) {
-                                // WW-0082: mehrere Teile bei mehreren Börsen einstellen (Häkchen-Tafel).
-                                Button { showBoard = true } label: {
-                                    Label(T("board.menu"), systemImage: "square.grid.3x3")
-                                }
-                            }
-                            if AllCheck.menuShown(itemCount: items.count, surfaceOn: newSurface) {
-                                // WW-0092: Teile mit offenen Angaben nacheinander prüfen.
-                                Button { allCheckQueue = AllCheck.queue(items) } label: {
-                                    Label(T("allcheck.title"), systemImage: "checklist")
-                                }
-                            }
-                            if newSurface, let onPhotoStack {
-                                // WW-0111: viele Fotos aus der Galerie auf einmal, die App sortiert sie zu Artikeln.
-                                Button(action: onPhotoStack) {
-                                    Label(T("photoStack.menu"), systemImage: "photo.stack")
-                                }
-                            }
-                            if newSurface, !BulkPrice.candidates(items).isEmpty {
-                                // WW-0091: Preise für mehrere Teile anpassen.
-                                Button { showBulkPrice = true } label: {
-                                    Label(T("bulkPrice.title"), systemImage: "tag")
-                                }
-                            }
-                        } label: {
-                            Label(T("stack.more"), systemImage: "ellipsis.circle")
-                                .labelStyle(.titleAndIcon)
-                        }
-                        .accessibilityLabel(T("stack.more"))
-                        // WW-0104: Der Hinweis nennt, was das Menü inzwischen enthält.
-                        .accessibilityHint(T(newSurface ? "stack.more.hint" : "csv.export"))
-                    }
-                }
+        }
+    }
+
+    /// Inhalt des Menüs „Mehr“ (alte Kopfzeile und „…“ der Startseite „Schaufenster“).
+    @ViewBuilder
+    private var moreItems: some View {
+        ShareLink(item: newSurface ? cache.csv() : Selling.csv(items), preview: SharePreview(T("csv.share"))) {
+            Label(T("csv.export"), systemImage: "square.and.arrow.up")
+        }
+        // WW-0168: ab 2 Teilen und 2 Börsen (Masterplan), nicht erst nach der Einrichtung.
+        // WW-0174: tafelfähige Teile aus dem Gemerkten (`cache`, schon einmal gerechnet), nicht nur
+        // nicht verkaufte; sonst erschien der Punkt mit 0–1 Teilen auf der Tafel.
+        if BoerseBoard.menuShown(eligibleCount: cache.current.boardEligibleCount,
+                                 boersenCount: BoerseSetup.load().chosen.count, surfaceOn: newSurface) {
+            // WW-0082: mehrere Teile bei mehreren Börsen einstellen (Häkchen-Tafel).
+            Button { showBoard = true } label: {
+                Label(T("board.menu"), systemImage: "square.grid.3x3")
             }
         }
+        if AllCheck.menuShown(itemCount: items.count, surfaceOn: newSurface) {
+            // WW-0092: Teile mit offenen Angaben nacheinander prüfen.
+            Button { allCheckQueue = AllCheck.queue(items) } label: {
+                Label(T("allcheck.title"), systemImage: "checklist")
+            }
+        }
+        if newSurface, let onPhotoStack {
+            // WW-0111: viele Fotos aus der Galerie auf einmal, die App sortiert sie zu Artikeln.
+            Button(action: onPhotoStack) {
+                Label(T("photoStack.menu"), systemImage: "photo.stack")
+            }
+        }
+        if newSurface, !BulkPrice.candidates(items).isEmpty {
+            // WW-0091: Preise für mehrere Teile anpassen.
+            Button { showBulkPrice = true } label: {
+                Label(T("bulkPrice.title"), systemImage: "tag")
+            }
+        }
+    }
+
+    // MARK: Design „Schaufenster“ (Inhaber-Wahl B, 23.12.2026)
+
+    /// Startseite „Schaufenster“; die Vorschau „Neuer Ablauf“ behält ihre Schrittliste.
+    private var usesShowcase: Bool { newSurface && !NewFlow.isOn }
+    private var searching: Bool { !search.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// Teile der Ansicht: Suche über alles; sonst der gewählte Stand; ohne Wahl alles, was noch nicht verkauft ist.
+    private var shownItems: [ClosetItem] {
+        if searching { return filtered }
+        if stageFilter == .sold {
+            return sections.flatMap(\.items).sorted { ($0.soldAt ?? .distantPast) > ($1.soldAt ?? .distantPast) }
+        }
+        if stageFilter != .all { return sections.flatMap(\.items) }
+        let all = sections
+        let open = all.filter { $0.status != .sold }.flatMap(\.items)
+        return open.isEmpty ? all.flatMap(\.items) : open
+    }
+
+    private var showcasePage: some View {
+        let style = SurfaceStyle.current
+        let shown = shownItems
+        let sold = stageFilter == .sold && !searching
+        let hero = StartLayout.hero(shown, showsAll: stageFilter == .all && !searching) { cache.content(for: $0, showPrice: showPrice).isOpen }
+        let rest = shown.enumerated().filter { $0.offset != hero }.map(\.element)
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                startHeader.padding(.horizontal, 20)
+                if !items.isEmpty, !searching {
+                    StatusFilterRow(counts: StackFilter.counts(in: cache.current, merged: mergesSections), selection: stageFilter) { stageFilter = $0 }
+                        .padding(.bottom, 6)
+                }
+                if let failureNotice {
+                    QuietNoticeCard(notice: failureNotice, surfaced: true, announces: false, onAction: onFailureNotice)
+                        .padding(.horizontal, 16).padding(.bottom, 16)
+                }
+                if items.isEmpty {
+                    EmptyShowcase(onScan: onScan).padding(.top, 8)
+                } else if shown.isEmpty {
+                    Text(T(searching ? "show.search.none" : "stack.filter.empty.again"))
+                        .font(.body).foregroundStyle(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(20)
+                }
+                if stageFilter != .all, !searching, !shown.isEmpty {
+                    // Voller Wortlaut des Inhabers als Überschrift der gewählten Gruppe.
+                    Text(stageFilter.tileLabel(merged: mergesSections))
+                        .font(.title2.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 12)
+                }
+                if let hero {
+                    showcaseLink(shown[hero]) { WareTile(item: shown[hero], content: $0, hero: true) }
+                        .padding(.horizontal, 12).padding(.bottom, 20)
+                }
+                if StartLayout.style(count: shown.count, searching: searching, sold: sold) == .rows {
+                    ForEach(rest) { item in
+                        showcaseLink(item) { WareRow(item: item, content: $0) }
+                            .padding(.horizontal, 20).padding(.vertical, 6)
+                    }
+                } else {
+                    let columns = stackTypeSize.isAccessibilitySize ? [GridItem(.flexible(), alignment: .topLeading)]
+                        : [GridItem(.flexible(), spacing: 9, alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)]
+                    LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
+                        ForEach(rest) { item in
+                            showcaseLink(item) { WareTile(item: item, content: $0) }
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                }
+                if !searching, stageFilter == .all { showcaseNotes.padding(.horizontal, 20).padding(.top, 24) }
+            }
+            .padding(.top, 8)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.immediately)
+        .pageGround()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            StartBar(search: $search, searches: !items.isEmpty,
+                     onSell: sold && !EarningsOne.sellable(items).isEmpty ? { showSellable = true } : nil, onScan: onScan)
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(isPresented: $showSellable) { SellableListView(items: items) }
+        .onAppear {
+            // Nur für Belegbilder (`-shotFilter sold`): Gruppe gleich wählen.
+            if let shot = UserDefaults.standard.string(forKey: "shotFilter"),
+               let filter = StackFilter.heroFilters.first(where: { "\($0)" == shot }) { stageFilter = filter }
+        }
+    }
+
+    /// Oben: Summe groß auf eigener Zeile, rechts „…“ und das Profil.
+    private var startHeader: some View {
+        let style = SurfaceStyle.current
+        return HStack(alignment: .top, spacing: 8) {
+            Group {
+                if stageFilter == .sold, !searching {
+                    SoldHeader(items: items, period: $soldPeriod)
+                } else if items.isEmpty {
+                    Text(AppName.display).font(.largeTitle.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                        .accessibilityAddTraits(.isHeader)
+                } else {
+                    let open = cache.current.rows.filter { !$0.item.stage.isSold }.count
+                    let total = showPrice ? confirmedTotal : nil
+                    VStack(alignment: .leading, spacing: 0) {
+                        BigNumber(text: total ?? String(open), size: 56)
+                        Text(T(total == nil ? "show.total.items" : "show.total.money"))
+                            .font(.subheadline).foregroundStyle(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 4) {
+                if !items.isEmpty || onPhotoStack != nil {
+                    Menu {
+                        if Video12Offer.isOn, !items.isEmpty {
+                            Button { showOffers = true } label: { Label(T("ww277.offer.open"), systemImage: "paperplane") }
+                                .accessibilityIdentifier("openOffers")
+                        }
+                        moreItems
+                        // Aus dem Archiv zurückgeholte Bereiche (früher Reiter).
+                        if !Video12Archive.hides(.earningsTab) {
+                            Button { go("earnings") } label: { Label(T("tab.earnings"), systemImage: "banknote") }
+                        }
+                        if !Video12Archive.hides(.bargainTab) {
+                            Button { go("bargain") } label: { Label(T("tab.bargain"), systemImage: "magnifyingglass") }
+                        }
+                    } label: { RoundIcon(systemImage: "ellipsis") }
+                        .accessibilityLabel(T("stack.more"))
+                        .accessibilityHint(T("stack.more.hint"))
+                }
+                Button { go("profile") } label: {
+                    Image(systemName: "person").font(.system(size: 18, weight: .medium)).foregroundStyle(style.primaryText.color)
+                        .frame(width: 44, height: 44)
+                        .background(style.secondaryButtonFill.color, in: Circle())
+                }
+                .accessibilityLabel(T("tab.profile"))
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 6)
+        }
+    }
+
+    private func showcaseLink<Label: View>(_ item: ClosetItem, @ViewBuilder label: (StackRowContent) -> Label) -> some View {
+        NavigationLink { StackItemView(item: item).id(item.id) } label: { label(cache.content(for: item, showPrice: showPrice)) }
+            .buttonStyle(.plain)
+            .contextMenu { surfaceMenu(item) }
+            .accessibilityActions { surfaceMenu(item) }
+            .accessibilityIdentifier("item")
+    }
+
+    /// Ruhige Hinweise unter den Teilen statt darüber: Saison, Ladenhüter, offene Preise, Gratis-Teile.
+    @ViewBuilder
+    private var showcaseNotes: some View {
+        let style = SurfaceStyle.current
+        VStack(alignment: .leading, spacing: 16) {
+            if signatureAsk, !Video12Archive.hides(.signatureCard),
+               ListingSignature.shouldAsk(handedOver: ListingSignature.handedOverCount(items), surfaceOn: newSurface) {
+                SignatureCard { signatureAsk = false }
+            }
+            if BulkSuggest.shows(staleCount: stale.count, surfaceOn: newSurface, showPrice: showPrice, dismissedAt: bulkSuggestDismissed, now: .now) {
+                BulkSuggestCard(count: stale.count, onOpen: { showBulkPrice = true }, onDismiss: {
+                    BulkSuggest.dismiss(now: .now)
+                    WWMotion.change { bulkSuggestDismissed = BulkSuggest.dismissedAt() }
+                })
+            } else if let item = stale.first,
+                      let notice = QuietNotice.stale(of: item, wanted: staleReminder, showPrice: showPrice, withAction: true) {
+                QuietNoticeCard(notice: notice, surfaced: true, announces: false) { _ in opened = item }
+            }
+            if let hint = seasonHint, hint.season.showsCard(surfaceOn: newSurface) { seasonCard(hint) }
+            VStack(alignment: .leading, spacing: 6) {
+                if showPrice, cache.current.openPriceCount > 0 { Text(T("stack.total.open", cache.current.openPriceCount)) }
+                if !core.purchases.hasAccess { Text(T("stack.free", core.gate.freeScansLeft)) }
+                if let capHint { Text(capHint) }
+            }
+            .font(.footnote).foregroundStyle(style.secondaryText.color)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Die Abschnitte der Liste mit ihren Zeilen.
@@ -659,7 +862,7 @@ struct StackView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.primary)
+                .planPrimaryButton()
                 .accessibilityHint(T("ww277.create.hint"))
                 .accessibilityIdentifier("createListing")
                 // WW-0277 (C13): alle Inserate je Börse über alle Teile prüfen und veröffentlichen.
@@ -669,7 +872,7 @@ struct StackView: View {
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.secondary)
+                    .planSecondaryButton()
                     .accessibilityIdentifier("openOffers")
                 }
             }
@@ -683,7 +886,7 @@ struct StackView: View {
                         // WW-0271: bei größter Schrift Wort für Wort statt „fotografieren“ mitten im Wort zu brechen.
                         WholeWordLabel(title: NewSurface.isOn ? T("stack.scan.first.new") : T("stack.scan.first"), systemImage: "camera")
                     }
-                    .buttonStyle(.secondary)
+                    .planSecondaryButton()
                 }
                 Text(T("stack.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -818,6 +1021,10 @@ struct StackItemView: View {
 
     var body: some View {
         let _ = previewWatch.signature
+        Group {
+        if usesShowcase, let analysis = item.analysis {
+            showcasePage(analysis)
+        } else {
         ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -913,7 +1120,7 @@ struct StackItemView: View {
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.secondary)
+                    .planSecondaryButton()
                     .accessibilityIdentifier("keepScanning")
                 } else {
                 // Leitfaden Frage 14: eine Haupttaste (Teilen) und darunter eine ruhige Gruppe „Als Nächstes“ statt heller Tasten.
@@ -961,10 +1168,12 @@ struct StackItemView: View {
             }
         }
         }
-        .screenBackground()
+        .pageGround()
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.visible, for: .navigationBar)
         .solidTopEdge()
+        }
+        }
         .onAppear {
             resetIfOtherItem()
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: item.marketplace)
@@ -1003,14 +1212,222 @@ struct StackItemView: View {
                 BoerseSetupView(onFinish: { boerseSetupFinished = true; showBoerseSetup = false },
                                 onCancel: { showBoerseSetup = false })
             }
-            .presentationDetents([.large])
+            .presentationDetents([.large]).solidSheet()
         }
         .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
             if let shareItems {
                 ShareSheet(items: shareItems) { completed in shareClosed(completed: completed) }
-                    .presentationDetents([.medium, .large])
+                    .presentationDetents([.medium, .large]).solidSheet()
             }
         }
+    }
+
+    // MARK: Design „Schaufenster“ (Inhaber-Wahl B, 23.12.2026)
+
+    @State private var route: DraftRoute?
+    @State private var deselected: Set<BoardCell> = []
+    @State private var publishing: [BoardCell]?
+    @State private var showsRetake = false
+    @State private var confirmDelete = false
+    @State private var toPlan: PlanTarget?
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(BoerseSetup.chosenKey) private var chosenRaw = ""
+    @AppStorage(Video12Offer.checkedKey) private var checkedRaw = ""
+
+    private enum PlanTarget: String, Identifiable, Hashable {
+        case plan, sell
+        var id: String { rawValue }
+    }
+
+    /// Neue Seite ab Werk. Holt der Inhaber im Archiv (oder in der Vorschau) einen der alten Abschnitte zurück, erscheint die
+    /// Seite, zu der er gehört.
+    private var usesShowcase: Bool {
+        let old: [Video12Archive.Item] = [.singleSteps, .nextUp, .boerseChoiceEnd, .replies]
+        return NewSurface.isOn && !PreviewFlag.after.isOn && old.allSatisfy { Video12Archive.hides($0) }
+    }
+
+    private func showcasePage(_ analysis: ResaleAnalysis) -> some View {
+        let currency = analysis.price.normalized.currency
+        let own = Selling.stackPrice(of: item)
+        let sold = item.stage.isSold && item.soldPrice > 0 ? item.soldPrice : nil
+        let amount = (sold ?? own?.price).map { Money.format($0, currency: currency) }
+        let cells = Video12Offer.cells(items: [item])
+        let priceText = own == nil ? (item.priceOrigin == PriceOrigin.none.rawValue ? T("stack.row.noPrice") : T("stack.row.priceOpen")) : (amount ?? "")
+        var rows: [(route: DraftRoute, title: String, value: String, open: Bool)] = []
+        if item.stage < .listed, showPrice { rows.append((.price, T("boerse.field.price"), priceText, Selling.priceUnconfirmed(item))) }
+        rows.append((.facts, T("show.row.facts"), item.confirmedFacts.isEmpty ? T("check.proofs.open") : analysis.condition.title, item.confirmedFacts.isEmpty && item.stage < .listed))
+        if item.stage < .sold { rows.append((.shipping, T("boerse.field.shipping"), item.shippingSelection.size == .unset ? "" : item.shippingSelection.size.title, false)) }
+        rows.append((.photos, T("boerse.field.photos"), String(max(item.scanPhotos.count, item.photo == nil ? 0 : 1)), false))
+        return DraftPage(
+            photo: item.showcasePhoto, photos: item.scanPhotos.isEmpty ? [item.photo].compactMap { $0 } : item.scanPhotos,
+            title: Selling.safeTitle(of: item), subtitle: DraftText.subtitle(analysis), price: amount,
+            spokenPrice: amount.map { T("boerse.field.price") + " " + $0 }, priceOpen: showPrice && item.stage < .listed,
+            shape: ItemShape.of(analysis),
+            missing: item.stage < .listed ? MissingField.of(analysis, facts: item.confirmedFacts, dimensions: ItemDimensions.line(of: item)) : nil,
+            rows: rows, closes: false, onClose: { dismiss() },
+            onRetake: { if RetakeCamera.isAvailable { showsRetake = true } else { route = .photos } },
+            onSize: { size in
+                if let size { item.analysisData = try? JSONEncoder().encode(PriceStep.withSize(analysis, size: size)) } else { confirmed.insert("size.none") }
+                try? context.save()
+            },
+            onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: $route,
+            menu: { showcaseMenu },
+            notes: {
+                VStack(alignment: .leading, spacing: 16) {
+                    if let notice = QuietNotice.stale(of: item, wanted: staleReminder, showPrice: showPrice, withAction: false) {
+                        QuietNoticeCard(notice: notice, surfaced: true, announces: false, onAction: { _ in })
+                    }
+                    if item.stage < .sold {
+                        MarketTiles(markets: newMarkets, checked: newMarkets.filter { checkedMarkets.contains($0) }) { id in
+                            checkedRaw = Video12Offer.raw(Video12Offer.toggled(checkedMarkets, id))
+                        }
+                        OfferRows(item: item, showPrice: showPrice, deselected: $deselected) { markListed(item, on: $0, context: context) }
+                    } else {
+                        Text(WareLine.soldText(item)).font(.subheadline).foregroundStyle(Color.quietText)
+                    }
+                    if cells.isEmpty, item.stage < .listed, item.listingReadyAt != nil { onlineCard }
+                }
+            },
+            destination: { showcaseSubpage($0, analysis: analysis) },
+            bottom: { showcaseButton })
+        .onAppear {
+            // Nur für Belegbilder (`-shotRoute price`): Unterseite gleich öffnen.
+            if let shot = UserDefaults.standard.string(forKey: "shotRoute").flatMap(DraftRoute.init(rawValue:)), route == nil {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { route = shot }
+            }
+        }
+        .sheet(isPresented: Binding(get: { publishing != nil }, set: { if !$0 { publishing = nil } })) {
+            OfferPublishSheet(queue: publishing ?? [], items: [item])
+        }
+        .fullScreenCover(isPresented: $showsRetake) {
+            RetakeCamera { image in replaceMainPhoto(image) }.ignoresSafeArea()
+        }
+        .navigationDestination(item: $toPlan) { SellPlanView(item: item, asksSold: $0 == .sell) }
+        .confirmationDialog(T("plan.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("plan.delete"), role: .destructive) {
+                ResultDrafts.forget(item: item.id)
+                Selling.cancelStaleReminder(for: item.id)
+                context.delete(item)
+                try? context.save()
+                dismiss()
+            }
+        }
+    }
+
+    private var checkedMarkets: [Boerse.ID] {
+        let _ = chosenRaw
+        return Video12Offer.checked(chosen: BoerseSetup.load().chosen, stored: checkedRaw)
+    }
+    /// Gewählte Börsen, für die es noch kein Inserat gibt.
+    private var newMarkets: [Boerse.ID] {
+        let have = Set(Video12Offer.cells(items: [item]).map(\.boerse))
+        return BoerseSetup.load().chosen.filter { !have.contains($0) }
+    }
+
+    /// Der eine Hauptknopf: erst Angebot erstellen, dann veröffentlichen, dann Verkauf eintragen, dann verschicken.
+    @ViewBuilder
+    private var showcaseButton: some View {
+        let create = newMarkets.filter { checkedMarkets.contains($0) }
+        let open = OfferRows.chosen(item, deselected: deselected)
+        if item.stage == .sold {
+            Button { toPlan = .plan } label: { Text(T("stack.task.ship")) }.buttonStyle(SurfacePrimaryButtonStyle())
+        } else if item.stage == .done {
+            Button { core.wantsImmediateScan = true } label: { Text(T("stack.keepScanning")) }.buttonStyle(SurfaceSecondaryButtonStyle())
+        } else if !open.isEmpty {
+            Button { publishing = Video12Offer.publishOrder(open) } label: { Text(T("ww277.offer.publish", open.count)) }
+                .buttonStyle(SurfacePrimaryButtonStyle())
+                .accessibilityIdentifier("publishOffers")
+            if !create.isEmpty {
+                Button { createOffers(create) } label: { Text(T("ww277.offer.create")) }.buttonStyle(QuietTextButtonStyle())
+            }
+        } else if item.stage == .listed {
+            Button { toPlan = .sell } label: { Text(T("plan.s3.action")) }.buttonStyle(SurfacePrimaryButtonStyle())
+        } else if create.isEmpty, item.listingReadyAt != nil {
+            Button { markOnline(item, context: context) } label: { Text(T("online.yes")) }.buttonStyle(SurfacePrimaryButtonStyle())
+        } else {
+            Button { createOffers(create) } label: { Text(T("ww277.offer.create")) }
+                .buttonStyle(SurfacePrimaryButtonStyle())
+                .disabled(create.isEmpty)
+                .accessibilityIdentifier("createOffers")
+        }
+    }
+
+    private func createOffers(_ boersen: [Boerse.ID]) {
+        guard !boersen.isEmpty else { return }
+        Haptics.tick()
+        let count = Video12Offer.create(on: item, boersen: boersen, now: .now).count
+        try? context.save()
+        Announce.say(T("ww277.offer.created", count))
+    }
+
+    @ViewBuilder
+    private var showcaseMenu: some View {
+        Button { toPlan = .plan } label: { Label(T("stack.plan"), systemImage: "list.bullet.clipboard") }
+        Button {
+            RepeatStore.pending = RepeatTemplate.make(title: Selling.safeTitle(of: item), marketplace: platform.rawValue,
+                                                     shipping: item.shippingSelection, strategy: item.strategy)
+            core.wantsImmediateScan = true
+        } label: { Label(T("repeat.button"), systemImage: "plus.square.on.square") }
+        Button { core.wantsImmediateScan = true } label: { Label(T("stack.keepScanning"), systemImage: "camera") }
+            .accessibilityIdentifier("keepScanning")
+        Button(role: .destructive) { confirmDelete = true } label: { Label(T("plan.delete"), systemImage: "trash") }
+    }
+
+    /// Neues Hauptfoto; die alten Fotos bleiben dahinter, Zuschnitt und freigestelltes Bild gehörten zum alten.
+    private func replaceMainPhoto(_ image: UIImage) {
+        let old = item.scanPhotos.isEmpty ? [item.photo].compactMap { $0 } : item.scanPhotos
+        item.scanPhotos = Array((ItemPhotos.stored(from: [image]) + old).prefix(ItemPhotos.maxPhotos))
+        item.photo = ImagePrep.thumbnailJPEG(image)
+        item.croppedPhoto = nil
+        item.useStudioPhoto = false
+        try? context.save()
+    }
+
+    @ViewBuilder
+    private func showcaseSubpage(_ route: DraftRoute, analysis: ResaleAnalysis) -> some View {
+        switch route {
+        case .price:
+            if item.stage < .listed { showcasePrice(analysis) } else { SellPlanView(item: item) }
+        case .facts:
+            DraftSubpage(title: T("show.row.facts")) {
+                if ItemShape.of(analysis) == .furniture { DimensionsCard(item: item) }
+                Card {
+                    FactsCheckSection(analysis: analysis, canCorrect: false, confirmed: $confirmed, onChange: {},
+                                      pickCondition: { grade in
+                                          item.analysisData = try? JSONEncoder().encode(FactPick.withCondition(analysis, grade: grade))
+                                          try? context.save()
+                                      })
+                }
+                StackItemEditCard(item: item, analysis: analysis, platform: platform, confirmed: $confirmed, showPrice: showPrice)
+            }
+        case .shipping:
+            DraftSubpage(title: T("boerse.field.shipping")) {
+                Card { ShippingSection(selection: $item.shippingSelection, suggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping), platform: platform) }
+            }
+        case .photos:
+            DraftSubpage(title: T("boerse.field.photos")) { ItemPhotosCard(item: item) }
+        case .notes:
+            EmptyView()
+        }
+    }
+
+    private func showcasePrice(_ analysis: ResaleAnalysis) -> some View {
+        let range = analysis.price.normalized
+        let suggestion = Selling.orientationPrice(analysis)
+        let own = Selling.stackPrice(of: item)?.price
+        return PricePage(
+            input: PricePageInput(photo: item.showcasePhoto, shape: ItemShape.of(analysis), currency: range.currency, low: range.low, high: range.high,
+                                  value: own ?? suggestion ?? 0, kind: item.priceKind, suggestion: suggestion, lastSale: nil,
+                                  soldSearch: Selling.soldSearchQuery(analysis, confirmed: item.confirmedFacts),
+                                  details: DraftText.priceDetails(analysis, date: item.createdAt, ownSales: 0),
+                                  keep: { DraftText.keep($0, platform: platform, selection: item.shippingSelection, currency: range.currency) }),
+            onTake: { value, origin, kind in
+                setPrice(value, origin: origin)
+                item.priceKind = kind
+                try? context.save()
+            },
+            onNoPrice: { PriceStep.apply(PriceStep.withoutPrice(), to: item); try? context.save() },
+            onGiveaway: { PriceStep.apply(PriceStep.giveaway(), to: item); try? context.save() })
     }
 
     // MARK: Preis: eine bewusste Wahl (Astra 4, E5)
@@ -1186,7 +1603,7 @@ struct StackItemView: View {
                 Label(handoverLabel(ready: ready, withoutPrice: withoutPrice), systemImage: "square.and.arrow.up")
                     .largeTypeLineLimit(3, minimumScale: 0.8).multilineTextAlignment(.center)  // WW-0154
             }
-            .buttonStyle(.primary)
+            .planPrimaryButton()
             HandoverSteps(platform: platform, title: current?.title ?? "", text: current?.text ?? "",
                           photo: current?.photo.flatMap(UIImage.init(data:)), enabled: ready && current != nil,
                           owner: clipboardOwner, onCopied: markReady)

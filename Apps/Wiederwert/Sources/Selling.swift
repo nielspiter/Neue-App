@@ -1538,7 +1538,7 @@ extension Selling {
                             priceKind: kind,
                             categoryLine: newSurface ? PlatformCategory.listingLine(analysis, confirmed: facts, platform: platform) : nil,
                             titleOverride: newSurface ? StackItemEdit.customTitle(of: item) : nil,
-                            dimensionsLine: newSurface ? ItemDimensions.line(of: item) : nil,
+                            dimensionsLine: newSurface ? ItemDimensions.listingLine(of: item, facts: facts) : nil,
                             signature: signature ?? (newSurface ? ListingSignature.current() : ""),
                             carrier: newSurface ? carrier : "")
         let own = editsOwner == item.id ? edits : [:]

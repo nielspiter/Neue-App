@@ -39,7 +39,7 @@ private struct ProfileRowModifier: ViewModifier {
                 .listRowInsets(EdgeInsets(
                     top: style.spacing.cozy, leading: style.spacing.m,
                     bottom: style.spacing.cozy, trailing: style.spacing.m))
-                .listRowBackground(style.card.color)
+                .listRowBackground(style.groupedRow.color)
                 .listRowSeparatorTint(style.cardBorder.color)
         } else {
             content

@@ -90,6 +90,7 @@ struct BargainView: View {
             }
             .bargainScreen()
             .navigationTitle(T("tab.bargain"))
+            .backHome()
             .onAppear { history = Selling.loadBargains() }
         }
     }
@@ -287,7 +288,7 @@ struct BargainResultView: View {
                         } label: {
                             Label(T("bargain.save"), systemImage: "checkmark").lineLimit(2).minimumScaleFactor(0.8)
                         }
-                        .buttonStyle(.primary)
+                        .planPrimaryButton()
                         .disabled(asking == nil)
                     }
                     TextButton(T("bargain.next")) { save(); onRetake() }

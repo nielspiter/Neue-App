@@ -46,8 +46,13 @@ struct SellPlanView: View {
             if let analysis = item.analysis {
                 ScrollView {
                     VStack(alignment: .leading, spacing: PlanSurface.sectionSpacing(on: NewSurface.isOn)) {
-                        header(analysis)
-                        RoadmapView(steps: steps(analysis))
+                        if NewSurface.isOn {
+                            showcaseHeader(analysis)
+                            PlanSteps(steps: steps(analysis))
+                        } else {
+                            header(analysis)
+                            RoadmapView(steps: steps(analysis))
+                        }
                         stageContent(analysis)
                     }
                     .padding(.horizontal, 16)
@@ -57,8 +62,12 @@ struct SellPlanView: View {
                 EmptyStateView(systemImage: "questionmark.circle", title: T("plan.broken.title"), message: T("plan.broken.body"))
             }
             // Kein Konfetti (Leitfaden Abschnitt 7): Der Verkauf wird mit Haptik und dem neuen Stand bestätigt.
+            // „Schaufenster“: Die Ware gleitet einmal kurz hinaus, der Erlös bleibt einen Augenblick stehen.
+            if let soldMoment {
+                SoldMoment(photo: item.showcasePhoto, price: soldMoment, shape: ItemShape.of(item.analysis)) { self.soldMoment = nil }
+            }
         }
-        .screenBackground()
+        .pageGround()
         // W-12: Liegt noch ein kopierter Text eines anderen Teils in der Zwischenablage, wird sie beim Öffnen geleert.
         .onAppear {
             HandoverClipboard.enter(owner: clipboardOwner)
@@ -67,6 +76,8 @@ struct SellPlanView: View {
                 soldPriceText = TaskShots.soldPriceText
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showSoldSheet = true }
             }
+            // Nur für Belegbilder (`-shotSoldMoment YES`): der Augenblick nach dem Eintragen bleibt stehen.
+            if UserDefaults.standard.bool(forKey: "shotSoldMoment") { soldMoment = Money.format(TaskScene.soldPrice) }
             // Gleiches Blatt wie der Knopf im Schritt „Warten“, mit demselben vorbelegten Preis.
             if asksSold, !askedSold, item.stage == .listed, !showSoldSheet {
                 askedSold = true
@@ -138,7 +149,7 @@ struct SellPlanView: View {
                     .font(theme.font(.body, weight: .semibold))
                     .padding(.horizontal, 16).padding(.vertical, 12)
                     // Ohne Schatten (Leitfaden Frage 17): Eine feine Linie hebt die Meldung vom Inhalt ab.
-                    .background(.regularMaterial, in: Capsule())
+                    .background(SurfaceStyle.current.floating.color, in: Capsule())
                     .overlay { Capsule().strokeBorder(Color.secondary.opacity(0.25), lineWidth: 1) }
                     .padding(.bottom, 16)
                     // „Bewegung reduzieren“ (Leitfaden Frage 24): kein Weg von unten, nur eine kurze Überblendung.
@@ -150,6 +161,117 @@ struct SellPlanView: View {
     }
 
     // MARK: Kopf
+
+    /// Erlös, der nach dem Eintragen kurz groß steht.
+    @State private var soldMoment: String?
+
+    /// „Schaufenster“: großes Foto mit Preis bzw. Erlös in der Ecke, darunter Name und Stand.
+    private func showcaseHeader(_ analysis: ResaleAnalysis) -> some View {
+        let currency = analysis.price.normalized.currency
+        let amount: Double? = item.stage.isSold ? (item.soldPrice > 0 ? item.soldPrice : nil) : Selling.stackPrice(of: item)?.price
+        return VStack(alignment: .leading, spacing: 4) {
+            PhotoCorner(data: item.showcasePhoto, label: amount.map { Money.format($0, currency: currency) }, kind: .hero, height: 260,
+                        shape: ItemShape.of(analysis))
+                .padding(.horizontal, -4)
+            Text(Selling.safeTitle(of: item)).font(.title2.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 10)
+            Text(headerDetail(analysis)).font(.subheadline).foregroundStyle(Color.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 4)
+    }
+
+    /// „Schaufenster“: Verkauf eintragen auf deckendem Blatt in voller Höhe, der Knopf bleibt unten sichtbar.
+    private var showcaseSoldSheet: some View {
+        let style = SurfaceStyle.current
+        let currency = item.analysis?.price.normalized.currency ?? "EUR"
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(alignment: .top) {
+                    Text(T("sold.question")).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 12)
+                    Button { showSoldSheet = false } label: { RoundIcon(systemImage: "xmark") }.buttonStyle(.plain)
+                        .accessibilityLabel(T("common.cancel"))
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        TextField("0", text: $soldPriceText)
+                            .keyboardType(.decimalPad)
+                            .fixedSize()
+                            .accessibilityLabel(T("sold.question"))
+                            .accessibilityIdentifier("soldPrice")
+                        Text(Selling.symbol(for: currency))
+                    }
+                    .font(.system(size: 56, weight: .light))
+                    .foregroundStyle(style.primaryText.color)
+                    Text(T("sold.hint")).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if ItemQuantity.sellsPerPiece(item) {
+                        Text(T("sold.perPiece", ItemQuantity.units(of: item))).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !soldPriceText.isEmpty || PreviewFlag.after.isOn, let problem = SaleHonest.soldPriceProblem(soldPriceText) {
+                        Text(problem.text).font(.subheadline).foregroundStyle(style.accentText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("sold.soldOn")).font(.body.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                    soldStillOnlineLayout {
+                        ForEach(SoldElsewhere.all) { id in
+                            ChoiceChip(label: id.name, on: !soldOnOpen && soldOn == id) {
+                                let old = soldOn
+                                soldOnUnspecified = false
+                                soldOn = id
+                                if old != id { soldOnChanged(from: old, to: id) }
+                            }
+                        }
+                        if PreviewFlag.after.isOn {
+                            ChoiceChip(label: T("sold.soldOn.other"), on: soldOnOpen) { soldOnSelection.wrappedValue = nil }
+                        }
+                    }
+                    if let suggestedSoldOn, soldOn == suggestedSoldOn, !soldOnOpen {
+                        Text(T("sold.soldOn.suggested")).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                if !SaleHonest.hidesStillOnline(perPiece: ItemQuantity.sellsPerPiece(item), on: PreviewFlag.after.isOn) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(T("sold.stillOnline")).font(.body.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                        soldStillOnlineLayout {
+                            let offered: [Boerse.ID] = SoldElsewhere.offered(for: item, chosen: BoerseSetup.load().chosen)
+                            ForEach(offered.filter { soldOnOpen || $0 != soldOn }) { platform in
+                                ChoiceChip(label: platform.name, on: stillOnline.contains(platform)) {
+                                    if stillOnline.contains(platform) { stillOnline.removeAll { $0 == platform } } else { stillOnline.append(platform) }
+                                }
+                                .accessibilityLabel(T("sold.stillOnline.a11y", platform.name))
+                            }
+                        }
+                        Text(T("sold.stillOnline.hint")).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .foregroundStyle(style.primaryText.color)
+            .padding(24)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .pageGround()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomArea {
+                Button { markSold() } label: {
+                    Text(parsedSoldPrice.map { T("show.sold.button", Money.format($0, currency: currency, cents: $0 != $0.rounded())) } ?? T("sold.confirm"))
+                }
+                .buttonStyle(SurfacePrimaryButtonStyle())
+                .disabled(parsedSoldPrice == nil)
+                .accessibilityIdentifier("confirmSale")
+            }
+        }
+    }
 
     private func header(_ analysis: ResaleAnalysis) -> some View {
         HStack(spacing: 12) {
@@ -525,6 +647,10 @@ struct SellPlanView: View {
     }
 
     private var soldSheet: some View {
+        Group {
+        if NewSurface.isOn {
+            showcaseSoldSheet
+        } else {
         NavigationStack {
             Group {
                 // WW-0063 (nur neue Oberfläche): bei größter Schrift scrollt das Blatt, nichts wird abgeschnitten.
@@ -540,7 +666,9 @@ struct SellPlanView: View {
                 }
             }
         }
-        .presentationDetents(NewSurface.isOn ? [.medium, .large] : [.medium])
+        }
+        }
+        .presentationDetents(NewSurface.isOn ? [.large] : [.medium]).solidSheet()
         .environment(\.theme, theme)
         .onAppear {
             guard NewSurface.isOn else { return }
@@ -746,6 +874,9 @@ struct SellPlanView: View {
         }
         core.notePositiveMoment()
         save()
+        if NewSurface.isOn, price > 0 {
+            soldMoment = Money.format(price, currency: item.analysis?.price.normalized.currency ?? "EUR", cents: price != price.rounded())
+        }
         if SaleHonest.isGiveaway(soldPrice: price, on: PreviewFlag.after.isOn) {
             Announce.sayAfterTransition(T("a11y.given"))  // WW-0258 (N-2, nur Vorschau): 0 € heißt „verschenkt“
         } else {

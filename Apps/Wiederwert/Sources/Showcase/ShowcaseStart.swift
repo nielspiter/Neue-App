@@ -1,0 +1,370 @@
+import SwiftUI
+import PhotoCore
+
+// Design „Schaufenster“, Startseite: Summe groß, vier Zahlen als schiebbare Zeile, ein Teil mit offenem Schritt groß, die
+// übrigen halb so breit; ab 12 Teilen Zeilen. Suche und Kamera unten. Die Daten liefert `StackView`.
+
+/// Aufbau der Liste (reine Regel, testbar).
+enum StartLayout {
+    enum Style: Equatable { case tiles, rows }
+    static let rowsFrom = 12
+    static let tileHeight: CGFloat = 180
+    static let heroHeight: CGFloat = 290
+
+    /// Zwei Spalten bis 11 Teile, ab 12 Zeilen; bei der Suche immer Zeilen, bei „Verkauft“ immer zwei Spalten.
+    static func style(count: Int, searching: Bool, sold: Bool) -> Style {
+        if searching { return .rows }
+        return sold || count < rowsFrom ? .tiles : .rows
+    }
+
+    /// Groß erscheint nur ein Teil, das etwas braucht (oder das einzige Teil), und nur in der Gesamtansicht.
+    static func hero<Item>(_ items: [Item], showsAll: Bool, needs: (Item) -> Bool) -> Int? {
+        guard showsAll else { return nil }
+        if let index = items.firstIndex(where: needs) { return index }
+        return items.count == 1 ? 0 : nil
+    }
+}
+
+/// Text unter einem Teil auf der Startseite.
+struct WareLine: Equatable {
+    let text: String
+    let open: Bool
+
+    static func make(_ content: StackRowContent, item: ClosetItem) -> WareLine {
+        if item.stage.isSold { return WareLine(text: soldText(item), open: false) }
+        if content.isOpen { return WareLine(text: content.nextTask ?? content.status, open: true) }
+        let markets = Self.markets(of: item)
+        let state = T(item.stage >= .listed ? "stack.filter.online" : "stack.filter.ready")
+        return WareLine(text: markets.isEmpty ? state : state + ", " + markets.joined(separator: ", "), open: false)
+    }
+
+    /// Börsen, bei denen das Teil übergeben oder online ist.
+    static func markets(of item: ClosetItem) -> [String] {
+        Boerse.ID.allCases.filter { id in
+            guard let status = item.listing(on: id)?.status else { return false }
+            return status == .handedOver || status == .listed
+        }.map { Boerse.find($0).name }
+    }
+
+    /// „Vinted, 12. Dezember“.
+    static func soldText(_ item: ClosetItem) -> String {
+        let place = Boerse.ID(rawValue: item.soldPlatformRaw).map { Boerse.find($0).name }
+        let day = item.soldAt?.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale))
+        return [place, day].compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
+/// Die vier Zahlen als Textzeile: kurze Wörter, seitlich schiebbar, Tippfläche 44 pt. Der volle Wortlaut des Inhabers steht als
+/// Überschrift der gewählten Gruppe und in der Bedienungshilfe; sehr große Schrift zeigt ihn gleich, untereinander.
+struct StatusFilterRow: View {
+    let counts: [StackFilter: Int]
+    let selection: StackFilter
+    let onSelect: (StackFilter) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    static func short(_ filter: StackFilter) -> String {
+        filter == .toCheck ? T("show.filter.check") : filter.label
+    }
+
+    var body: some View {
+        let large = typeSize.isAccessibilitySize
+        Group {
+            if large {
+                VStack(alignment: .leading, spacing: 0) { buttons(large: true) }.padding(.horizontal, 20)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 20) { buttons(large: false) }.padding(.horizontal, 20)
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(T("stack.filter.title"))
+    }
+
+    private func buttons(large: Bool) -> some View {
+        ForEach(StackFilter.heroFilters) { filter in
+            let on = filter == selection
+            let count = counts[filter] ?? 0
+            let style = SurfaceStyle.current
+            Button {
+                Haptics.tick()
+                WWMotion.change { onSelect(filter.tapped(current: selection)) }
+            } label: {
+                (Text(large ? filter.tileLabel(merged: true) : Self.short(filter)) + Text(verbatim: " \(count)").fontWeight(.semibold))
+                    .font(.subheadline.weight(on ? .semibold : .regular))
+                    .foregroundStyle(on ? style.primaryText.color : style.secondaryText.color)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: !large, vertical: true)
+                    .padding(.vertical, 4)
+                    .overlay(alignment: .bottom) {
+                        if on { Rectangle().fill(style.accent.color).frame(height: 2) }
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(filter.accessibilityLabel(count: count, merged: true))
+            .accessibilityHint(T(on ? "stack.filter.hint.again" : "stack.filter.hint"))
+            .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+            .accessibilityIdentifier("filter.\(filter)")
+        }
+    }
+}
+
+/// Ein Teil als Kachel (groß oder halb so breit): Foto mit Preis-Ecke, Name, nächster Schritt.
+struct WareTile: View {
+    let item: ClosetItem
+    let content: StackRowContent
+    var hero = false
+
+    var body: some View {
+        let line = WareLine.make(content, item: item)
+        let price = content.priceOpen ? nil : content.price
+        VStack(alignment: .leading, spacing: 6) {
+            PhotoCorner(data: hero ? (item.showcasePhoto ?? content.photo) : content.photo, label: price, kind: hero ? .hero : .tile,
+                        height: hero ? StartLayout.heroHeight : StartLayout.tileHeight, shape: ItemShape.of(item.analysis))
+            WareCaption(title: content.title, line: line)
+                .padding(.horizontal, 10)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([content.title, price, line.text].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityHint(T("stack.row.menuHint"))
+    }
+}
+
+struct WareCaption: View {
+    let title: String
+    let line: WareLine
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+            if !line.text.isEmpty {
+                Text(line.text).font(.subheadline.weight(line.open ? .medium : .regular))
+                    .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Ein Teil als Zeile (ab 12 Teilen und in der Suche): Foto 72 × 72, Name 17, Preis rechts 20, darunter Stand und Börsen.
+struct WareRow: View {
+    let item: ClosetItem
+    let content: StackRowContent
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        let large = typeSize.isAccessibilitySize
+        let line = WareLine.make(content, item: item)
+        let price = content.priceOpen ? nil : content.price
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
+        layout {
+            WareThumb(data: content.photo, side: large ? 120 : 72, shape: ItemShape.of(item.analysis))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(content.title).font(.body).foregroundStyle(style.primaryText.color)
+                    .lineLimit(large ? nil : 2)
+                Text(line.text).font(.subheadline.weight(line.open ? .medium : .regular))
+                    .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
+                    .lineLimit(large ? nil : 2)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            if !large { Spacer(minLength: 4) }
+            if let price {
+                Text(price).font(.title3).foregroundStyle(style.primaryText.color).lineLimit(1).layoutPriority(1)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([content.title, price, line.text].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityHint(T("stack.row.menuHint"))
+    }
+}
+
+/// Kleines quadratisches Foto; Möbel und Geräte ganz.
+struct WareThumb: View {
+    let data: Data?
+    let side: CGFloat
+    var shape: ItemShape = .wearable
+    @State private var loaded: PhotoLook?
+
+    var body: some View {
+        let look = data.flatMap { PhotoLook.cached(for: $0, points: side) } ?? loaded
+        SurfaceStyle.current.secondaryButtonFill.color
+            .frame(width: side, height: side)
+            .overlay {
+                if let look {
+                    if shape.showsWhole {
+                        Image(uiImage: look.image).resizable().scaledToFit().padding(4)
+                    } else {
+                        Image(uiImage: look.image).resizable().scaledToFill()
+                    }
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .accessibilityHidden(true)
+            .task(id: data.map { ThumbCache.key($0, pixels: side) }) {
+                guard let data else { return }
+                loaded = await PhotoLook.load(for: data, points: side)
+            }
+    }
+}
+
+/// Leerer Start: ein leeres Schaufenster, das zur Kamera führt.
+struct EmptyShowcase: View {
+    let onScan: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        let cut = PhotoCornerRule.cut(Money.format(0), kind: .hero, frame: CGSize(width: 360, height: StartLayout.heroHeight))
+        let large = typeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 16) {
+            Button(action: onScan) {
+                PhotoCornerShape(cut: large ? .zero : cut?.size ?? .zero, outer: 32, inner: 24)
+                    .fill(style.secondaryButtonFill.color)
+                    .frame(height: StartLayout.heroHeight)
+                    .overlay {
+                        Image(systemName: "camera").font(.system(size: 44, weight: .light)).foregroundStyle(style.primaryText.color)
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        if !large, let cut {
+                            Text(Money.format(0)).font(.system(size: cut.font)).tracking(-0.035 * cut.font)
+                                .foregroundStyle(style.secondaryText.color)
+                                .frame(width: cut.size.width, height: cut.size.height)
+                        }
+                    }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("stack.scan.first"))
+            .accessibilityIdentifier("emptyShowcase")
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("show.empty.title")).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("show.empty.body")).font(.body).foregroundStyle(style.secondaryText.color)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 8)
+        }
+        .padding(.horizontal, 12)
+    }
+}
+
+/// Unten: Suche links, Kamera rechts. Bei „Verkauft“ steht statt der offenen Suche der Knopf „Verkauf eintragen“.
+struct StartBar: View {
+    @Binding var search: String
+    var searches: Bool
+    var onSell: (() -> Void)?
+    let onScan: () -> Void
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        HStack(spacing: 12) {
+            if let onSell, search.isEmpty, !focused {
+                Button(action: onSell) { Text(T("earn3.sell")) }
+                    .buttonStyle(SurfacePrimaryButtonStyle())
+                    .accessibilityIdentifier("enterSale")
+            } else if searches {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(style.secondaryTextOnTint.color).accessibilityHidden(true)
+                    TextField(T("ww277.search"), text: $search, prompt: Text(T("ww277.search")).foregroundStyle(style.secondaryTextOnTint.color))
+                        .font(.body)
+                        .foregroundStyle(style.primaryText.color)
+                        .focused($focused)
+                        .submitLabel(.search)
+                        .autocorrectionDisabled()
+                        .accessibilityIdentifier("searchItems")
+                    if !search.isEmpty {
+                        Button { search = ""; focused = false } label: {
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(style.secondaryTextOnTint.color).frame(width: 44, height: 44)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("show.search.clear"))
+                    }
+                }
+                .padding(.leading, 18).padding(.trailing, search.isEmpty ? 18 : 4)
+                .frame(minHeight: 52)
+                .background(style.secondaryButtonFill.color, in: Capsule())
+                .contentShape(Capsule())
+                .onTapGesture { focused = true }
+            } else {
+                Spacer(minLength: 0)
+            }
+            Button {
+                Haptics.tap()
+                onScan()
+            } label: {
+                Image(systemName: "camera")
+                    .font(.system(size: 24, weight: .medium))
+                    .foregroundStyle(style.onAccent.color)
+                    .frame(width: 64, height: 64)
+                    .background(style.accentFill.color, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("scan.title"))
+            .accessibilityHint(T("ww277.create.hint"))
+            .accessibilityIdentifier("createListing")
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
+        .background(style.background.color.ignoresSafeArea(edges: .bottom))
+    }
+}
+
+/// Kopf der Gruppe „Verkauft“: Erlös im gewählten Zeitraum, antippbar.
+struct SoldHeader: View {
+    let items: [ClosetItem]
+    @Binding var period: EarningsPeriod
+
+    static func caption(_ period: EarningsPeriod, now: Date = .now) -> String {
+        switch period {
+        case .week: return T("show.sold.week")
+        case .month: return T("show.sold.month", now.formatted(.dateTime.month(.wide).locale(AppLanguage.locale)))
+        case .year: return T("show.sold.year")
+        case .all: return T("show.sold.all")
+        }
+    }
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        let result = Selling.periodEarnings(items, period: period)
+        let currency = EarningsOne.currency(of: items)
+        VStack(alignment: .leading, spacing: 0) {
+            BigNumber(text: Money.format(result.revenue, currency: currency.code), size: 56)
+            Menu {
+                Picker(T("earn.period.title"), selection: $period) {
+                    ForEach(EarningsPeriod.allCases, id: \.self) { Text(T("earn.period.\($0)")).tag($0) }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(Self.caption(period)).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                }
+                .font(.subheadline).foregroundStyle(style.secondaryText.color)
+                .frame(minHeight: 44, alignment: .topLeading)
+                .contentShape(Rectangle())
+            }
+            .accessibilityHint(T("earn.period.title"))
+            if result.profitCount > 0 {
+                Text(T("earn.period.profit") + " " + Money.format(result.profit, currency: currency.code))
+                    .font(.subheadline).foregroundStyle(style.secondaryText.color)
+            }
+            if currency.isMixed {
+                Text(T("earn3.mixedCurrency", currency.codes.joined(separator: ", ")))
+                    .font(.footnote).foregroundStyle(style.secondaryText.color).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}

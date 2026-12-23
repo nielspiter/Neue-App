@@ -1,0 +1,391 @@
+import SwiftUI
+import UIKit
+import PhotoCore
+
+// Design „Schaufenster“ (Inhaber-Wahl B, 23.12.2026): kleine gemeinsame Bausteine. Farben nur aus `SurfaceStyle.current`.
+
+/// Karte: in der neuen Oberfläche ruhige Fläche ohne Rand und Schatten, sonst unverändert die Karte des Kerns.
+/// Gleicher Name wie im Kern, damit jede vorhandene Stelle den neuen Look bekommt.
+struct Card<Content: View>: View {
+    private let padding: CGFloat?
+    private let content: Content
+
+    init(padding: CGFloat? = nil, @ViewBuilder content: () -> Content) {
+        self.padding = padding
+        self.content = content()
+    }
+
+    var body: some View {
+        if NewSurface.isOn {
+            content.frame(maxWidth: .infinity, alignment: .leading).surfaceCard()
+        } else {
+            PhotoCore.Card(padding: padding) { content }
+        }
+    }
+}
+
+private struct GroundModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        if NewSurface.isOn {
+            content.background(SurfaceStyle.current.background.color.ignoresSafeArea())
+        } else {
+            content.screenBackground()
+        }
+    }
+}
+
+private struct SolidSheet: ViewModifier {
+    func body(content: Content) -> some View {
+        if NewSurface.isOn {
+            content.presentationBackground(SurfaceStyle.current.background.color).presentationCornerRadius(32)
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Seitengrund: neue Oberfläche Weiß bzw. Tiefgrau, sonst wie im Kern.
+    func pageGround() -> some View { modifier(GroundModifier()) }
+
+    /// Blatt mit deckendem Grund (iOS macht halbhohe Blätter sonst durchsichtig).
+    func solidSheet() -> some View { modifier(SolidSheet()) }
+}
+
+/// Runder Knopf über dem Foto oder in der Kopfzeile, 44 pt, deckend.
+struct RoundIcon: View {
+    let systemImage: String
+    var body: some View {
+        let style = SurfaceStyle.current
+        Image(systemName: systemImage)
+            .font(.system(size: 17, weight: .medium))
+            .foregroundStyle(style.primaryText.color)
+            .frame(width: 44, height: 44)
+            .background(style.floating.color, in: Circle())
+            .contentShape(Circle())
+    }
+}
+
+/// Große Zahl in leichter Schrift. Wächst mit der Schriftgröße bis zum 1,3-Fachen und wird eher kleiner als abgeschnitten.
+struct BigNumber: View {
+    let text: String
+    let size: CGFloat
+    @ScaledMetric(relativeTo: .largeTitle) private var unit: CGFloat = 1
+
+    var body: some View {
+        let shown = size * min(max(unit, 1), 1.3)
+        Text(verbatim: text)
+            .font(.system(size: shown, weight: .light))
+            .tracking(-0.035 * shown)
+            .foregroundStyle(SurfaceStyle.current.primaryText.color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+    }
+}
+
+/// Zeile mit Name, Wert und Pfeil (ruhig, ohne Rand).
+struct ShowcaseRow: View {
+    let title: String
+    var value: String = ""
+    var open = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                                                  : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        HStack(spacing: 8) {
+            layout {
+                Text(title).font(.body).foregroundStyle(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                if !value.isEmpty {
+                    Text(value).font(.subheadline)
+                        .foregroundStyle(open ? style.accentText.color : style.secondaryText.color)
+                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(style.secondaryText.color)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Zwei oder drei Möglichkeiten als Umschalter: 48 pt, Fläche F3F4F6, Gewähltes weiß darin. Sehr große Schrift: untereinander
+/// mit Haken.
+struct SegmentSwitch<Value: Hashable>: View {
+    let options: [(value: Value, label: String)]
+    let selection: Value?
+    let onSelect: (Value) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
+        layout {
+            ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+                let on = option.value == selection
+                Button {
+                    Haptics.tick()
+                    WWMotion.change { onSelect(option.value) }
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(option.label)
+                            .font(on ? .body.weight(.semibold) : .body)
+                            .foregroundStyle(on ? style.primaryText.color : style.secondaryTextOnTint.color)
+                            .multilineTextAlignment(large ? .leading : .center)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if large {
+                            Spacer(minLength: 0)
+                            if on { Image(systemName: "checkmark").foregroundStyle(style.accentText.color).accessibilityHidden(true) }
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(on ? style.segment.color : Color.clear, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(2)
+        .background(style.secondaryButtonFill.color, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}
+
+/// Knopf für eine Auswahl (Größe, Zustand): 44 pt hoch, feiner Rand, gewählt mit Haken-Farbe.
+struct ChoiceChip: View {
+    let label: String
+    var on = false
+    let action: () -> Void
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        Button(action: { Haptics.tick(); action() }) {
+            Text(label)
+                .font(.subheadline.weight(on ? .semibold : .medium))
+                .foregroundStyle(on ? style.accentTextOnTint.color : style.primaryText.color)
+                .padding(.horizontal, 14)
+                .frame(minWidth: 46, minHeight: 44)
+                .background(on ? style.accentTint.color : Color.clear, in: Capsule())
+                .overlay(Capsule().strokeBorder(on ? Color.clear : style.cardBorder.color, lineWidth: 1))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Fester unterer Bereich einer Seite: deckender Grund, damit nichts durchscheint.
+struct BottomArea<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(spacing: 4, content: content)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity)
+            .background(SurfaceStyle.current.background.color.ignoresSafeArea(edges: .bottom))
+    }
+}
+
+/// Ruhiger zweiter Knopf unter dem Hauptknopf (nur Text).
+struct QuietTextButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let style = SurfaceStyle.current
+        configuration.label
+            .font(.body.weight(.medium))
+            .foregroundStyle(isEnabled ? style.primaryText.color : style.secondaryText.color)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+/// Zeile unter einem schwachen Foto: „Foto ist unscharf · Neu aufnehmen“.
+struct WeakPhotoLine: View {
+    let weakness: PhotoWeakness
+    let onRetake: () -> Void
+
+    var body: some View {
+        Button(action: onRetake) {
+            Text(weakness.text + " · " + T("show.photo.retake"))
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(SurfaceStyle.current.accentText.color)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("retakeWeakPhoto")
+    }
+}
+
+/// Neues Foto für ein vorhandenes Teil (Systemkamera).
+struct RetakeCamera: UIViewControllerRepresentable {
+    static var isAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
+    let onPhoto: (UIImage) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController()
+        picker.sourceType = Self.isAvailable ? .camera : .photoLibrary
+        picker.delegate = context.coordinator
+        return picker
+    }
+
+    func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        let parent: RetakeCamera
+        init(_ parent: RetakeCamera) { self.parent = parent }
+
+        func imagePickerController(_ picker: UIImagePickerController,
+                                   didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+            if let image = info[.originalImage] as? UIImage { parent.onPhoto(image) }
+            parent.dismiss()
+        }
+
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { parent.dismiss() }
+    }
+}
+
+/// Foto groß im Original (ohne Aufhellen, ohne Ausschnitt), mit Schließen.
+struct OriginalPhotoSheet: View {
+    let photos: [Data]
+    @Environment(\.dismiss) private var dismiss
+    @State private var index = 0
+    @State private var images: [Int: UIImage] = [:]
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        ZStack(alignment: .topLeading) {
+            style.background.color.ignoresSafeArea()
+            TabView(selection: $index) {
+                ForEach(photos.indices, id: \.self) { position in
+                    Group {
+                        if let image = images[position] {
+                            Image(uiImage: image).resizable().scaledToFit()
+                                .accessibilityLabel(T("photos.a11y", position + 1))
+                        } else {
+                            ProgressView()
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .tag(position)
+                    .task {
+                        let data = photos[position]
+                        images[position] = await Task.detached { ImagePrep.downsampled(data: data, maxSide: 2048) }.value
+                    }
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: photos.count > 1 ? .always : .never))
+            Button { dismiss() } label: { RoundIcon(systemImage: "xmark") }
+                .accessibilityLabel(T("common.close"))
+                .padding(16)
+        }
+        .solidSheet()
+    }
+}
+
+/// Zurückwischen bleibt möglich, obwohl die Seite ihre Kopfzeile selbst zeichnet.
+struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Holder { Holder() }
+    func updateUIViewController(_ controller: Holder, context: Context) {}
+
+    final class Holder: UIViewController, UIGestureRecognizerDelegate {
+        private weak var previous: UIGestureRecognizerDelegate?
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let gesture = navigationController?.interactivePopGestureRecognizer, gesture.delegate !== self else { return }
+            previous = gesture.delegate
+            gesture.delegate = self
+        }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            guard let gesture = navigationController?.interactivePopGestureRecognizer, gesture.delegate === self else { return }
+            gesture.delegate = previous
+        }
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            (navigationController?.viewControllers.count ?? 0) > 1
+        }
+    }
+}
+
+// MARK: - Wechsel zwischen Start und den übrigen Bereichen (ohne Menüleiste)
+
+private struct ShowcaseGoKey: EnvironmentKey {
+    static let defaultValue: (String) -> Void = { _ in }
+}
+
+extension EnvironmentValues {
+    /// Bereich wechseln („home“, „profile“, …) in der neuen Oberfläche.
+    var showcaseGo: (String) -> Void {
+        get { self[ShowcaseGoKey.self] }
+        set { self[ShowcaseGoKey.self] = newValue }
+    }
+}
+
+/// Rahmen der App: neue Oberfläche ohne Menüleiste (Start mit Suche und Kamera unten, Profil als Kreis oben rechts), sonst die
+/// Menüleiste des Kerns wie bisher. Gleiche Angaben wie `TabShell`.
+struct AppShell: View {
+    let tabs: [ShellTab]
+    @Binding var selection: String
+    let scanLabel: String
+    let scanTitle: String?
+    let onScan: () -> Void
+
+    var body: some View {
+        if NewSurface.isOn {
+            TabView(selection: $selection) {
+                ForEach(tabs) { tab in
+                    tab.content
+                        .tag(tab.id)
+                        .toolbar(.hidden, for: .tabBar)
+                }
+            }
+            .environment(\.showcaseGo) { id in selection = id }
+        } else {
+            TabShell(tabs: tabs, selection: $selection, scanLabel: scanLabel, scanTitle: scanTitle, onScan: onScan)
+        }
+    }
+}
+
+private struct BackHome: ViewModifier {
+    @Environment(\.showcaseGo) private var go
+
+    func body(content: Content) -> some View {
+        if NewSurface.isOn {
+            content.toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { go("home") } label: { Image(systemName: "chevron.left") }
+                        .accessibilityLabel(T("show.back"))
+                        .accessibilityIdentifier("backHome")
+                }
+            }
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Weg zurück zum Start für Bereiche, die früher Reiter waren.
+    func backHome() -> some View { modifier(BackHome()) }
+}

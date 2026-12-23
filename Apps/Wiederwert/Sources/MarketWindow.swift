@@ -786,6 +786,9 @@ struct MarketWindowView: View {
             }
             .navigationTitle(boerse.name)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(SurfaceStyle.current.background.color, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .tint(SurfaceStyle.current.primaryText.color)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { close() }
@@ -822,30 +825,34 @@ struct MarketWindowView: View {
 
     /// Unten nur der Stand; der Knopf ist zweitrangig, denn ausgefüllt wird von selbst.
     private var bar: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
             note(holder.googleSignIn ? T("ww.window.google", boerse.name) : holder.status ?? T("ww.window.hint", boerse.name))
             Button {
                 Haptics.tick()
                 Task { await holder.fillAgain() }
             } label: {
-                Text(T("ww.window.fill")).multilineTextAlignment(.leading).frame(minHeight: 44)
+                Text(T("ww.window.fill"))
             }
-            .padding(.horizontal, 16)
+            .buttonStyle(SurfaceSecondaryButtonStyle())
+            .padding(.horizontal, 20)
+            .padding(.bottom, 8)
             .accessibilityIdentifier("marketWindowFill")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // Das Formular der Börse braucht den Platz: Die Leiste wächst mit, aber nicht über das halbe Fenster.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .background(.bar)
+        .background(SurfaceStyle.current.background.color.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1) }
     }
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.footnote)
+            .font(.body)
+            .foregroundStyle(SurfaceStyle.current.primaryText.color)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
+            .padding(.horizontal, 20)
+            .padding(.top, 14)
     }
 
     private func close() {

@@ -128,7 +128,7 @@ struct StartOverviewCard: View {
                 Button { onStep(step) } label: {
                     Text(StartNumbers.action(step)).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.primary)
+                .planPrimaryButton()
                 if step == .photos, let onLibrary {
                     TextButton(T("flow.step.photos.library"), systemImage: "photo.on.rectangle") { onLibrary() }
                 }
@@ -213,7 +213,7 @@ struct AssignmentSheet: View {
                         plan = BoerseAssignment.make(items: items, boersen: BoerseSetup.load().chosen)
                     }, onCancel: { showSetup = false })
                 }
-                .presentationDetents([.large])
+                .presentationDetents([.large]).solidSheet()
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
@@ -234,7 +234,7 @@ struct AssignmentSheet: View {
                     } label: {
                         Text(nothingNew ? T("common.done") : T("assign.ok", plan.adCount)).frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.primary)
+                    .planPrimaryButton()
                     .disabled(!nothingNew && !plan.canConfirm)
                 }
                 .padding(16)

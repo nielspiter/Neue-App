@@ -66,7 +66,7 @@ struct RootView: View {
 
     var body: some View {
         let _ = previewWatch.signature
-        TabShell(
+        AppShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.stack"), systemImage: "square.stack.3d.up.fill") {
                     StackView(onScan: { openScan() }, failureNotice: failureNotice, onFailureNotice: { action in
@@ -437,7 +437,7 @@ struct CapReachedSheet: View {
                     Button(action: onStack) {
                         Label(T("cap.toStack"), systemImage: "square.stack.3d.up.fill")
                     }
-                    .buttonStyle(.primary)
+                    .planPrimaryButton()
                 }
                 Spacer(minLength: 0)
             }
@@ -450,7 +450,7 @@ struct CapReachedSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium, .large]).solidSheet()
     }
 }
 

@@ -180,11 +180,109 @@ enum TaskShots {
         guard offers != nil else { return }
         UserDefaults.standard.set(true, forKey: taskShotDirtyKey)
         let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
-        for item in all.filter({ $0.stage < .listed && $0.analysis != nil }).prefix(2) {
+        for item in all.filter({ $0.stage < .listed && $0.analysis != nil }).prefix(stock == nil ? 2 : 1) {
             if item.askingPrice <= 0 || !item.origin.isConfirmed {
                 PriceStep.apply(PriceDecision(askingPrice: TaskScene.ownPrice, origin: .own), to: item)
             }
-            Video12Offer.create(on: item, boersen: [.kleinanzeigen, .vinted], now: .now)
+            Video12Offer.create(on: item, boersen: stock == nil ? [.kleinanzeigen, .vinted] : [.kleinanzeigen, .vinted, .ebay], now: .now)
+        }
+        try? context.save()
+    }
+
+    /// `-shotStock schaufenster | 1 | 12 | 30 | moebel | geraet | dunkel` (mit `-seedDemo YES`, neue Oberfläche): Bestand wie im
+    /// Entwurf „Schaufenster“ (Pullover mit fehlender Größe, Sakko übergeben, Schuhe online, zwei Verkäufe), ein einziges Teil,
+    /// viele Teile, ein Möbelstück, ein Gerät oder ein dunkles Foto.
+    nonisolated static var stock: String? {
+        let defaults = UserDefaults.standard
+        return defaults.bool(forKey: "seedDemo") ? defaults.string(forKey: "shotStock") : nil
+    }
+
+    private static func samplePhoto(_ name: String, dark: Bool = false) -> Data? {
+        guard let image = Bundle.main.url(forResource: name, withExtension: "jpg").flatMap({ try? Data(contentsOf: $0) })
+            .flatMap(UIImage.init(data:)) else { return nil }
+        guard dark else { return ImagePrep.thumbnailJPEG(image) }
+        let shaded = UIGraphicsImageRenderer(size: image.size).image { canvas in
+            image.draw(at: .zero)
+            UIColor.black.withAlphaComponent(0.72).setFill()
+            canvas.fill(CGRect(origin: .zero, size: image.size))
+        }
+        return ImagePrep.thumbnailJPEG(shaded)
+    }
+
+    private static func fillStockIfRequested(context: ModelContext) {
+        guard let stock else { return }
+        UserDefaults.standard.set(true, forKey: taskShotDirtyKey)
+        let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
+        // Reihenfolge des Beispielbestands: Pullover, Schuhe, Sneaker, Stiefel, Sakko.
+        guard all.count == 5 else { return }
+        let names = ["Aran-Pullover", "Schnürschuhe", "Sneaker", "Overknee-Stiefel", "Sakko"]
+        for (item, name) in zip(all, names) { StackItemEdit.applyTitle(name, to: item) }
+        func price(_ item: ClosetItem, _ value: Double) { PriceStep.apply(PriceDecision(askingPrice: value, origin: .own, kind: .negotiable), to: item) }
+        func sized(_ item: ClosetItem, _ size: String) {
+            if let analysis = item.analysis { item.analysisData = try? JSONEncoder().encode(PriceStep.withSize(analysis, size: size)) }
+        }
+        let pullover = all[0], shoes = all[1], sneaker = all[2], boots = all[3], jacket = all[4]
+        pullover.stage = .priced
+        pullover.listedAt = nil
+        price(pullover, 30)
+        price(jacket, 40)
+        sized(jacket, "52")
+        jacket.confirmedFacts = ["size", "condition"]
+        jacket.recordHandedOver(.vinted, now: .now, values: [:])
+        jacket.listingReadyAt = .now
+        price(shoes, 45)
+        sized(shoes, "43")
+        for id in [Boerse.ID.kleinanzeigen, .ebay] {
+            shoes.listedBoersenRaw = BoerseListed.setting(shoes.listedBoersenRaw, id, listed: true)
+            shoes.recordListed(id, listed: true, now: .now)
+        }
+        shoes.stage = .listed
+        shoes.listedAt = .now
+        for (item, amount, place) in [(sneaker, 24.0, Boerse.ID.kleinanzeigen), (boots, 32.0, .vinted)] {
+            item.soldPrice = amount
+            item.soldPlatformRaw = place.rawValue
+        }
+        switch stock {
+        case "1":
+            for item in all.dropFirst() { context.delete(item) }
+        case "12", "30":
+            // Kopien der offenen und übergebenen Teile mit weiteren Beispielfotos.
+            let more = [("Cremefarbener Strickpullover", "show-strick", 28.0), ("Winterjacke", "sample-5", 65), ("Lederschuhe", "sample-2", 38),
+                        ("Küchenstuhl", "show-stuhl", 25), ("Taschenuhr", "show-uhr", 120), ("Stiefel, Größe 39", "sample-4", 35)]
+            for index in 0..<((Int(stock) ?? 12) - 3) {
+                guard var analysis = shoes.analysis else { break }
+                let sample = more[index % more.count]
+                analysis.item.title = sample.0
+                analysis.item.category = sample.0
+                let item = ClosetItem(analysis: analysis, photo: samplePhoto(sample.1), strategy: .fair)
+                item.createdAt = Calendar.current.date(byAdding: .day, value: -20 - index, to: .now) ?? .now
+                price(item, sample.2)
+                item.confirmedFacts = ["size", "condition"]
+                if index % 3 == 0 {
+                    item.recordListed(.ebay, listed: true, now: .now)
+                    item.stage = .listed
+                    item.listedAt = .now
+                }
+                item.listingReadyAt = .now
+                context.insert(item)
+            }
+        case "moebel", "geraet":
+            let chair = stock == "moebel"
+            if var analysis = pullover.analysis {
+                analysis.itemGroup = "other"
+                analysis.item.title = chair ? "Küchenstuhl" : "Taschenuhr"
+                analysis.item.category = chair ? "Stuhl" : "Uhr"
+                analysis.item.color = chair ? "Schwarz" : "Gold"
+                analysis.condition.flaws = []
+                pullover.analysisData = try? JSONEncoder().encode(analysis)
+                pullover.title = analysis.item.title
+                pullover.photo = samplePhoto(chair ? "show-stuhl" : "show-uhr")
+                price(pullover, chair ? 25 : 120)
+                pullover.priceOrigin = PriceOrigin.own.rawValue
+            }
+        case "dunkel":
+            pullover.photo = samplePhoto("sample-1", dark: true)
+        default: break
         }
         try? context.save()
     }
@@ -202,6 +300,7 @@ enum TaskShots {
     static func apply(context: ModelContext) {
         guard !didApply else { return }
         didApply = true
+        fillStockIfRequested(context: context)
         createOffersIfRequested(context: context)
         spreadSalesIfRequested(context: context)
         guard let scene = Self.scene else { return }
