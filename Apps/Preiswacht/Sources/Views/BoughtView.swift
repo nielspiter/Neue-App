@@ -71,6 +71,11 @@ enum Claim {
         return PriceRules.daysLeft(until: d) < 0
     }
 
+    static func daysText(_ deadline: Date, now: Date = Date()) -> String {
+        let left = PriceRules.daysLeft(until: deadline, now: now)
+        return left < 0 ? T("bought.expired") : left == 0 ? T("bought.lastDay") : left == 1 ? T("bought.left.one") : T("bought.left", left)
+    }
+
     /// Fertiger Text für die Nachfrage beim Shop (Kundendienst, Chat oder E-Mail).
     static func message(_ w: Watch) -> String {
         let date = (w.purchasedAt ?? Date()).formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
@@ -121,7 +126,7 @@ struct ReceiptCard: View {
                 claim
                 link { VStack(alignment: .leading, spacing: 8) { details; stairs } }
             } else {
-                link { VStack(alignment: .leading, spacing: 8) { headline; details; stairs; deadline } }
+                link { VStack(alignment: .leading, spacing: 8) { headline; name; stairs.padding(.top, 4) } }
                 claim
             }
         }
@@ -151,6 +156,16 @@ struct ReceiptCard: View {
         }
     }
 
+    /// Preise und Frist stehen im Bild, hier nur noch, worum es geht.
+    @ViewBuilder private var name: some View {
+        if saving != nil {
+            Text(watch.title).font(Typo.text(17)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+        }
+        if let code = watch.suggestedCurrency {
+            Text(T("status.currency", code)).font(Typo.text(15, .medium)).foregroundStyle(Palette.up)
+        }
+    }
+
     @ViewBuilder private var details: some View {
         VStack(alignment: .leading, spacing: 2) {
             if saving != nil { Text(watch.title).foregroundStyle(Palette.ink) }
@@ -164,13 +179,12 @@ struct ReceiptCard: View {
         }
     }
 
-    private var stairs: some View { BoughtStairs(watch: watch).frame(height: alone ? 190 : 140) }
+    private var stairs: some View { BoughtStairs(watch: watch).frame(height: saving == nil ? 170 : alone ? 270 : 220) }
 
     @ViewBuilder private var deadline: some View {
         if let d = watch.deadline {
-            let left = PriceRules.daysLeft(until: d)
-            Text(left < 0 ? T("bought.expired") : left == 0 ? T("bought.lastDay") : left == 1 ? T("bought.left.one") : T("bought.left", left))
-                .font(Typo.text(15, .medium)).foregroundStyle(left < 0 ? Palette.muted : Palette.soon)
+            Text(Claim.daysText(d))
+                .font(Typo.text(15, .medium)).foregroundStyle(Claim.expired(watch) ? Palette.muted : Palette.soon)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

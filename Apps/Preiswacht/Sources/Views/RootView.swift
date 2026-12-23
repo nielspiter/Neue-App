@@ -85,8 +85,10 @@ struct RootView: View {
                     .frame(height: 24)
                     .overlay(alignment: .topTrailing) {
                         if badge > 0 {
-                            Text("\(badge)").font(Typo.price(11, .bold, .caption2)).foregroundStyle(Palette.onAccent)
-                                .padding(.horizontal, 5).background(Palette.accent, in: Capsule()).offset(x: 10, y: -6)
+                            // Feste Größe: Wächst der Zähler mit, verdeckt er Symbol und Wort.
+                            Text(badge > 9 ? "9+" : "\(badge)").font(.custom("Onest-SemiBold", fixedSize: 11)).foregroundStyle(Palette.onAccent)
+                                .padding(.horizontal, badge > 9 ? 4 : 0).frame(minWidth: 16).frame(height: 16)
+                                .background(Palette.accent, in: Capsule()).offset(x: 9, y: -7)
                         }
                     }
                 // Feste Größe wie in Apples Leisten; langes Drücken zeigt den Reiter groß.
@@ -99,6 +101,7 @@ struct RootView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T(key))
+        .accessibilityValue(badge > 0 ? "\(badge)" : "")
         .accessibilityShowsLargeContentViewer { Text(T(key)) }
         .accessibilityAddTraits(on ? .isSelected : [])
     }

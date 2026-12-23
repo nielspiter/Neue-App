@@ -123,13 +123,42 @@ final class Watch {
 
     /// Die Währung ist wählbar, solange kein Shop-Preis mit eigener Währung in der Treppe steht.
     var canChangeCurrency: Bool {
-        !marks.contains { $0.source == .web } || links.allSatisfy { $0.currency == nil }
+        !marks.contains { $0.source == .web } || links.allSatisfy { $0.currency == nil } || shopsLeftCurrency
+    }
+
+    /// In der Treppe stehen Shop-Preise, aber kein verbliebener Shop rechnet noch in dieser Währung (Shopwechsel).
+    /// Dann hilft kein Umdeuten: Mit der neuen Währung beginnt die Treppe neu.
+    var shopsLeftCurrency: Bool {
+        !isPurchased && !links.isEmpty && marks.contains { $0.source == .web } && !links.contains(where: sameCurrency)
+    }
+
+    /// Andere Währung. Eigene Preise behalten ihre Zahl (nur die Auszeichnung war falsch); nach einem Shopwechsel wird neu gemessen.
+    func changeCurrency(to code: String) {
+        guard code != currency else { return }
+        if shopsLeftCurrency { restart(in: code) } else {
+            currency = code
+            notifiedPrice = nil
+        }
+    }
+
+    /// Alles, was in der alten Währung steht, fällt weg.
+    func restart(in code: String) {
+        marks = []
+        targetPrice = nil
+        shipping = nil
+        shippingFromShop = false
+        notifiedPrice = nil
+        lastCheck = nil
+        currency = code
     }
 
     /// Alle gelesenen Shops nennen dieselbe andere Währung als die Wache: Dann ist wohl der eigene Preis falsch ausgezeichnet.
     var suggestedCurrency: String? {
         let read = Set(links.compactMap(\.currency))
-        guard canChangeCurrency, !marks.isEmpty, read.count == 1, let code = read.first, code != currency else { return nil }
+        guard canChangeCurrency, !marks.isEmpty else { return nil }
+        // Kein Shop zählt mehr: auch bei mehreren fremden Währungen fragen, zuerst die des ersten Shops.
+        if shopsLeftCurrency { return links.first?.currency }
+        guard read.count == 1, let code = read.first, code != currency else { return nil }
         return code
     }
 

@@ -173,7 +173,13 @@ struct WatchRow: View {
                 }
             }
             FlexRow {
-                if watch.current != nil { StairLine(watch: watch).frame(width: 100, height: 32) }
+                if watch.current != nil {
+                    if let target = watch.targetPrice, target > 0 {
+                        ScaleStairs(prices: watch.sortedMarks.suffix(10).map { $0.price + max(0, watch.shipping ?? 0) }, target: target)
+                    } else {
+                        StairLine(watch: watch).frame(width: 120, height: ScaleStairs.height)
+                    }
+                }
                 FlexGap()
                 StatusText(watch: watch, size: 15).multilineTextAlignment(big ? .leading : .trailing)
             }
@@ -255,12 +261,17 @@ struct NextHitHero: View {
                 bigPrice
                 StatusText(watch: watch, size: 17)
                 stairs
+                targetLabel(named: true)
                 ShippingNote(watch: watch)
             } else {
                 bigPrice
                 ShippingNote(watch: watch)
                 stairs
-                StatusText(watch: watch, size: 17)
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    StatusText(watch: watch, size: 17)
+                    Spacer(minLength: 0)
+                    targetLabel(named: false)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -273,6 +284,16 @@ struct NextHitHero: View {
         Text(price).font(Typo.price(60, .bold, .largeTitle)).foregroundStyle(Palette.ink)
             .minimumScaleFactor(0.5).lineLimit(1)
             .numberEdge(price, size: 60)
+    }
+
+    /// Der Wunschpreis steht direkt unter seiner gelben Linie.
+    @ViewBuilder private func targetLabel(named: Bool) -> some View {
+        if let target = watch.targetPrice, watch.current != nil {
+            Text((named ? T("detail.target") + " " : "") + target.money(watch.currency))
+                .font(Typo.text(named ? 17 : 15, .semibold).monospacedDigit()).foregroundStyle(Palette.markInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(T("detail.target") + " " + target.money(watch.currency))
+        }
     }
 
     @ViewBuilder private var stairs: some View {

@@ -138,7 +138,6 @@
 "shops.otherCurrency" = "andere Währung, nicht verglichen";
 "bought.claimable" = "%@ zurückholen";
 "bought.prices" = "jetzt %1$@, bezahlt %2$@";
-"bought.point" = "gekauft";
 "bought.lastDay" = "Heute ist der letzte Tag";
 "bought.left.one" = "Noch 1 Tag";
 "q.welcome.line" = "Foto oder Link rein. Findet eine Prüfung Ihren Preis, melden wir uns.";
@@ -206,3 +205,12 @@
 "currency.title" = "Währung";
 "currency.ask" = "Der Shop rechnet in %1$@, Ihr Preis steht in %2$@. So lässt sich nichts vergleichen.";
 "currency.switch" = "Mein Preis ist in %@";
+"status.checkedNow" = "Gerade geprüft";
+"target.howto" = "Wunschpreis: ziehen oder antippen";
+"add.linkShort" = "Link (freiwillig)";
+"currency.ask.fresh" = "Ihre Shops rechnen jetzt in %1$@, bisher wurde in %2$@ gemessen. Die Treppe beginnt dann neu, den Wunschpreis legen Sie neu fest.";
+"currency.restart" = "Mit %@ neu beginnen";
+"bought.paidShort" = "%@ bezahlt";
+"bought.nowShort" = "%@ heute";
+"bought.on" = "Gekauft %@";
+"bought.until" = "bis %@";

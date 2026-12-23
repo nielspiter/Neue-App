@@ -519,6 +519,101 @@ final class WirkungTests: XCTestCase {
                        StairLine.targetY([349, 279], target: 279, in: size) ?? 1, accuracy: 0.001)
     }
 
+    // O1: Euro-Shop raus, Schweizer Shop bleibt: fragen, neu beginnen, danach wieder melden.
+    func testShopSwitchToOtherCurrencyAsksRestartsAndRings() async throws {
+        let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
+        w.addLink("https://b.example/p")
+        func chf(_ p: String) -> String { page(p).replacingOccurrences(of: "EUR", with: "CHF") }
+        let center = FakeCenter()
+        await WatchService.check(w, fetcher: fetcher(["https://a.example/p": page("110.00"), "https://b.example/p": chf("105.00")]), center: center)
+        XCTAssertEqual(w.current, 110)
+        XCTAssertNil(w.suggestedCurrency, "solange der Euro-Shop zählt, gibt es nichts zu fragen")
+        // Wie im Menü der Shop-Zeile.
+        w.removeLink(try XCTUnwrap(w.links.first { $0.displayShop == "a.example" }?.id))
+        WatchService.settle(w)
+        XCTAssertTrue(w.canChangeCurrency)
+        XCTAssertEqual(w.suggestedCurrency, "CHF")
+        XCTAssertEqual(PriceRules.status(w), .currency("CHF"), "die Liste darf nicht weiter „noch 10 €“ zeigen")
+        await WatchService.setCurrency("CHF", for: w, center: center)
+        XCTAssertEqual(w.currency, "CHF")
+        XCTAssertEqual(w.marks.map(\.price), [105], "alte Euro-Punkte werden nicht zu Franken")
+        XCTAssertEqual(w.targetPrice, 94, "neuer Vorschlag aus 105 CHF, nicht die alten 100 EUR")
+        XCTAssertNil(w.suggestedCurrency)
+        var n = await center.delivered.count
+        XCTAssertEqual(n, 0)
+        for price in ["93.00", "93.00"] {
+            await WatchService.check(w, fetcher: fetcher(["https://b.example/p": chf(price)]), center: center)
+        }
+        n = await center.delivered.count
+        XCTAssertEqual(n, 1)
+    }
+
+    func testNoRestartWhileOneShopStillCounts() async {
+        let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
+        w.addLink("https://b.example/p")
+        let chf = page("95.00").replacingOccurrences(of: "EUR", with: "CHF")
+        await WatchService.check(w, fetcher: fetcher(["https://a.example/p": page("110.00"), "https://b.example/p": chf]), center: FakeCenter())
+        await WatchService.setCurrency("CHF", for: w, center: FakeCenter())
+        XCTAssertEqual(w.currency, "EUR")
+        XCTAssertEqual(w.targetPrice, 100)
+        XCTAssertEqual(w.marks.count, 2)
+    }
+
+    /// Im Franken-Shop gekauft, obwohl die Wache in Euro lief: Bezahlter und heutiger Preis stehen in derselben Währung.
+    func testBuyingInAnotherCurrencyKeepsWatching() async throws {
+        let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
+        w.addLink("https://b.example/p")
+        func chf(_ p: String) -> String { page(p).replacingOccurrences(of: "EUR", with: "CHF") }
+        let center = FakeCenter()
+        await WatchService.check(w, fetcher: fetcher(["https://a.example/p": page("110.00"), "https://b.example/p": chf("95.00")]), center: center)
+        WatchService.buy(w, paid: 95, date: Date(), days: 14, link: try XCTUnwrap(w.links.first { $0.currency == "CHF" }?.id))
+        XCTAssertEqual(w.currency, "CHF")
+        XCTAssertEqual(w.current, 95)
+        XCTAssertNil(Claim.saving(w))
+        await WatchService.check(w, fetcher: fetcher(["https://b.example/p": chf("80.00")]), center: center)
+        XCTAssertEqual(Claim.saving(w), 15)
+        let n = await center.delivered.count
+        XCTAssertEqual(n, 1)
+        // Gleiche Währung: Die Treppe bleibt, wie sie war.
+        let gleich = Watch(title: "B", shop: "", urlString: "https://a.example/p", price: 120, source: .manual)
+        WatchService.buy(gleich, paid: 110, date: Date(), days: 14, link: gleich.links.first?.id)
+        XCTAssertEqual(gleich.marks.count, 1)
+        XCTAssertEqual(gleich.purchasePrice, 110)
+    }
+
+    // D1: Die kleinen Treppen haben alle denselben Maßstab.
+    func testListStairsShareOneScale() {
+        XCTAssertEqual(ScaleStairs.rise(279, target: 279), 0)
+        XCTAssertEqual(ScaleStairs.rise(250, target: 279), 0)
+        let kopfhoerer = ScaleStairs.rise(284, target: 279), schuhe = ScaleStairs.rise(119.95, target: 99)
+        XCTAssertGreaterThanOrEqual(kopfhoerer, ScaleStairs.least)
+        XCTAssertGreaterThan(schuhe, kopfhoerer * 3)
+        XCTAssertEqual(ScaleStairs.rise(150, target: 100), 28)
+        XCTAssertEqual(ScaleStairs.rise(1500, target: 1000), 28)
+    }
+
+    // D5: nie Sekunden, nie Zukunft.
+    func testCheckedTextHasNoSeconds() {
+        let now = Date()
+        for s in [-30.0, 0, 1, 59] { XCTAssertEqual(now.addingTimeInterval(-s).checkedText(now), T("status.checkedNow")) }
+        let spaeter = now.addingTimeInterval(-300).checkedText(now)
+        XCTAssertNotEqual(spaeter, T("status.checkedNow"))
+        XCTAssertTrue(spaeter.contains("5"), spaeter)
+    }
+
+    // D6: Treppe und Frist liegen auf derselben Achse.
+    func testBoughtStairsStartAtThePurchase() {
+        let start = Date().addingTimeInterval(-6 * 86_400), end = start.addingTimeInterval(14 * 86_400)
+        XCTAssertEqual(BoughtStairs.share(Date(), from: start, to: end), 6.0 / 14, accuracy: 0.001)
+        XCTAssertEqual(BoughtStairs.share(end.addingTimeInterval(99_999), from: start, to: end), 1)
+        let w = Watch(title: "Sauger", shop: "x", price: 420, source: .manual, now: start.addingTimeInterval(-9 * 86_400))
+        w.purchasedAt = start
+        w.purchasePrice = 399
+        XCTAssertEqual(BoughtStairs.steps(w).map(\.price), [399, 420])
+        w.add(price: 369, source: .web, at: start.addingTimeInterval(5 * 86_400))
+        XCTAssertEqual(BoughtStairs.steps(w).map(\.price), [399, 369])
+    }
+
     func testSavingsAreNeverMixedAcrossCurrencies() {
         func kauf(_ code: String, _ first: Double, _ paid: Double) -> Watch {
             let w = Watch(title: code, shop: "", currency: code, price: first, source: .manual)

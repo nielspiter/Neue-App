@@ -138,7 +138,6 @@
 "shops.otherCurrency" = "other currency, not compared";
 "bought.claimable" = "Claim back %@";
 "bought.prices" = "now %1$@, paid %2$@";
-"bought.point" = "bought";
 "bought.lastDay" = "Today is the last day";
 "bought.left.one" = "1 day left";
 "q.welcome.line" = "Add a photo or link. When a check finds your price, we let you know.";
@@ -206,3 +205,12 @@
 "currency.title" = "Currency";
 "currency.ask" = "The shop uses %1$@, your price is in %2$@. They cannot be compared.";
 "currency.switch" = "My price is in %@";
+"status.checkedNow" = "Checked just now";
+"target.howto" = "Your price: drag or tap";
+"add.linkShort" = "Link (optional)";
+"currency.ask.fresh" = "Your shops now charge in %1$@, prices so far were in %2$@. The price history starts again and you set your price anew.";
+"currency.restart" = "Start again in %@";
+"bought.paidShort" = "%@ paid";
+"bought.nowShort" = "%@ today";
+"bought.on" = "Bought %@";
+"bought.until" = "until %@";

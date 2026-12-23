@@ -70,7 +70,7 @@ struct StairGeometry: Equatable {
 }
 
 /// Markenzeichen „Goldlinie ziehen“: Die Preistreppe und die Linie des Wunschpreises. Am Griff hoch- und runterziehen ändert den
-/// Wunschpreis, die Fläche dazwischen zeigt, was noch fehlt. Tippen auf den Griff öffnet die Zifferneingabe.
+/// Wunschpreis, der gestrichelte Rest dazwischen zeigt, was noch fehlt. Tippen auf den Griff öffnet die Zifferneingabe.
 struct GoldLine: View {
     let steps: [StairGeometry.Step]
     @Binding var target: Double?
@@ -80,6 +80,8 @@ struct GoldLine: View {
     var before: Double? = nil
     /// Beim ersten Öffnen einmal wippen, damit man sieht, dass sich die Linie bewegen lässt.
     var showsHint = false
+    /// Im Formular: ohne Achse und Datum, darunter nur, wie man die Linie bewegt.
+    var compact = false
     let onType: () -> Void
 
     /// Während des Ziehens bleibt der Maßstab stehen, sonst liefe die Linie dem Finger davon.
@@ -99,10 +101,19 @@ struct GoldLine: View {
         VStack(alignment: .leading, spacing: 8) {
             if big { gapLine }
             HStack(alignment: .top, spacing: 8) {
-                if !big { axis.frame(width: 64, height: height + extra, alignment: .topLeading) }
+                if !big, !compact { axis.frame(width: 64, height: height + extra, alignment: .topLeading) }
                 GeometryReader { geo in plot(CGSize(width: max(1, geo.size.width - grip.width - 6), height: height), full: geo.size.width) }
                     .frame(height: height + extra)
             }
+            if !compact { dates }
+            if compact {
+                Text(T("target.howto")).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            } else if !big { gapLine }
+        }
+        .task { await wobbleOnce() }
+    }
+
+    private var dates: some View {
             HStack(spacing: 8) {
                 Text(steps.first?.date.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)) ?? "")
                 Spacer(minLength: 0)
@@ -113,9 +124,6 @@ struct GoldLine: View {
             .padding(.leading, big ? 0 : 72)
             .padding(.trailing, grip.width + 6)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            if !big { gapLine }
-        }
-        .task { await wobbleOnce() }
     }
 
     private var gapLine: some View {
@@ -168,15 +176,6 @@ struct GoldLine: View {
         let lineY = g.y(target ?? current ?? 0)
         let oldY: CGFloat? = frozen == nil ? before.map { g.y($0) } : dragStart
         return ZStack(alignment: .topLeading) {
-            // Fläche zwischen Treppe und Goldlinie.
-            Path { p in
-                guard let first = corners.first, let last = corners.last else { return }
-                p.move(to: CGPoint(x: first.x, y: lineY))
-                for c in corners { p.addLine(to: CGPoint(x: c.x, y: min(c.y, lineY))) }
-                p.addLine(to: CGPoint(x: last.x, y: lineY))
-                p.closeSubpath()
-            }
-            .fill(Palette.gapFill)
             if let oldY, abs(oldY - lineY) > 2 {
                 Path { p in
                     p.move(to: CGPoint(x: 0, y: oldY))
@@ -193,6 +192,7 @@ struct GoldLine: View {
             Path { p in p.addLines(corners) }
                 .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
             if let last = corners.last {
+                rest(from: last, to: lineY)
                 Circle().fill(Palette.accent).frame(width: 9, height: 9).position(last)
             }
             handle(g, lineY: lineY, size: size)
@@ -200,6 +200,25 @@ struct GoldLine: View {
                 .offset(y: wobble)
         }
         .animation(frozen == nil ? .snappy : nil, value: target)
+    }
+
+    /// Nur der offene Rest: gestrichelt vom heutigen Punkt zur Goldlinie, mit dem Betrag daneben, sobald er dazwischen passt.
+    @ViewBuilder private func rest(from last: CGPoint, to lineY: CGFloat) -> some View {
+        if lineY - last.y > 8, let gap = PriceRules.gap(current: current, target: target), gap > 0 {
+            Path { p in
+                p.move(to: CGPoint(x: last.x, y: last.y + 6))
+                p.addLine(to: CGPoint(x: last.x, y: lineY - 2))
+            }
+            .stroke(Palette.mark, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+            if lineY - last.y >= 24 {
+                Text(gap.money(currency)).font(Typo.text(14, .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .lineLimit(1).fixedSize()
+                    .frame(width: 120, alignment: .trailing)
+                    .position(x: last.x - 70, y: (last.y + lineY) / 2)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 
     private func handle(_ g: StairGeometry, lineY: CGFloat, size: CGSize) -> some View {
@@ -244,52 +263,139 @@ struct GoldLine: View {
     }
 }
 
-/// Nach dem Kauf: dieselbe Treppe ohne Goldlinie. Bezahlter und heutiger Preis stehen direkt an ihrem Punkt.
+/// Nach dem Kauf: Die Treppe beginnt am Kauftag und läuft auf derselben Achse wie die Frist. Links der bezahlte Preis,
+/// am heutigen Punkt die Klammer mit dem Gewinn, darunter gelb die Tage, die noch bleiben.
 struct BoughtStairs: View {
     let watch: Watch
+    var now = Date()
 
-    /// Oben Platz für das Wort am Kaufpunkt.
-    private static let head: CGFloat = 26
-
-    var body: some View {
-        GeometryReader { geo in
-            let steps = watch.sortedMarks.map { StairGeometry.Step(date: $0.date, price: $0.price) }
-            let g = StairGeometry(steps: steps, target: nil, size: CGSize(width: geo.size.width - 6, height: geo.size.height - Self.head))
-            let corners = g.corners
-            ZStack(alignment: .topLeading) {
-                Path { p in p.addLines(corners) }
-                    .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                if let day = watch.purchasedAt, let paid = watch.purchasePrice {
-                    let x = min(max(7, g.x(max(day, steps.first?.date ?? day))), g.size.width)
-                    let y = g.y(min(g.high, max(g.low, paid)))
-                    Circle().fill(Palette.mark).frame(width: 13, height: 13).position(x: x, y: y)
-                    label(T("bought.point") + " " + short(paid), at: x, y: y - 18, width: geo.size.width)
-                }
-                if let last = corners.last {
-                    Circle().fill(Palette.accent).frame(width: 9, height: 9).position(last)
-                    if let now = watch.current, watch.marks.count > 1 {
-                        // Links neben der letzten Stufe ist die Fläche frei; bei früher Stufe steht der Preis über der Linie.
-                        let edge = corners.count > 2 ? corners[corners.count - 2].x : last.x
-                        if edge > 90 {
-                            label(short(now), at: edge - 38, y: last.y - 6, width: geo.size.width)
-                        } else {
-                            label(short(now), at: last.x - 30, y: last.y - 16, width: geo.size.width)
-                        }
-                    }
-                }
-            }
-            .offset(y: Self.head)
-        }
-        // Beschriftung im Bild: größer verdeckt sie die Linie.
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .accessibilityHidden(true)
+    /// Stelle eines Tages zwischen Kauf und Fristende, 0…1.
+    static func share(_ date: Date, from: Date, to: Date) -> CGFloat {
+        guard to > from else { return 1 }
+        return CGFloat(min(1, max(0, date.timeIntervalSince(from) / to.timeIntervalSince(from))))
     }
 
-    private func label(_ text: String, at x: CGFloat, y: CGFloat, width: CGFloat) -> some View {
-        Text(text).font(Typo.text(14, .medium, .caption).monospacedDigit()).foregroundStyle(Palette.muted)
-            .lineLimit(1).fixedSize()
-            .frame(width: 130)
-            .position(x: min(max(56, x), width - 56), y: y)
+    /// Preise ab dem Kauf: zuerst der bezahlte, danach jeder spätere Messpunkt.
+    static func steps(_ watch: Watch) -> [StairGeometry.Step] {
+        let start = watch.purchasedAt ?? watch.createdAt
+        let paid = watch.purchasePrice ?? watch.current ?? 0
+        let later = watch.sortedMarks.filter { $0.date > start }.map { StairGeometry.Step(date: $0.date, price: $0.price) }
+        // Seit dem Kauf noch nichts Neues gemessen, aber der Preis davor war ein anderer: Er gilt weiter.
+        if later.isEmpty, let known = watch.current, abs(known - paid) > 0.004 {
+            return [.init(date: start, price: paid), .init(date: start, price: known)]
+        }
+        return [.init(date: start, price: paid)] + later
+    }
+
+    var body: some View {
+        GeometryReader { geo in chart(geo.size) }
+            // Beschriftung im Bild: größer verdeckt sie die Linie.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken)
+    }
+
+    private var paid: Double { watch.purchasePrice ?? watch.current ?? 0 }
+    private var current: Double { Self.steps(watch).last?.price ?? paid }
+    private var saving: Double? { Claim.expired(watch) || current > paid - 0.005 ? nil : paid - current }
+    private var spoken: String {
+        [T("bought.prices", current.money(watch.currency), paid.money(watch.currency)), watch.deadline.map { Claim.daysText($0, now: now) }]
+            .compactMap { $0 }.joined(separator: ", ")
+    }
+
+    private func chart(_ size: CGSize) -> some View {
+        let steps = Self.steps(watch)
+        let start = steps[0].date
+        let end = max(watch.deadline ?? now, start.addingTimeInterval(3600))
+        let edge: CGFloat = 7, width = max(1, size.width - 2 * edge)
+        func x(_ d: Date) -> CGFloat { edge + Self.share(d, from: start, to: end) * width }
+        let top: CGFloat = 34, bottom = max(top + 1, size.height - 92), axis = size.height - 32
+        let high = steps.map(\.price).max() ?? 0, low = steps.map(\.price).min() ?? 0
+        func y(_ p: Double) -> CGFloat { high - low < 0.005 ? bottom : top + CGFloat((high - p) / (high - low)) * (bottom - top) }
+        var corners = [CGPoint(x: x(start), y: y(steps[0].price))]
+        for s in steps.dropFirst() {
+            corners.append(CGPoint(x: x(s.date), y: corners[corners.count - 1].y))
+            corners.append(CGPoint(x: x(s.date), y: y(s.price)))
+        }
+        let today = CGPoint(x: x(now), y: corners[corners.count - 1].y)
+        corners.append(today)
+        let lastStep = corners.count > 2 ? corners[corners.count - 2].x : today.x
+        let paidY = y(paid), room = size.width - today.x > 118
+        return ZStack(alignment: .topLeading) {
+            // Frist auf derselben Zeitachse.
+            bar(from: x(start), to: x(end), y: axis, color: Palette.line)
+            if let deadline = watch.deadline, !Claim.expired(watch) {
+                bar(from: today.x, to: x(end), y: axis, color: Palette.mark)
+                Circle().fill(Palette.paper).overlay(Circle().strokeBorder(Palette.ink, lineWidth: 2)).frame(width: 13, height: 13)
+                    .position(x: today.x, y: axis)
+                Path { p in
+                    p.move(to: CGPoint(x: today.x, y: today.y + 8))
+                    p.addLine(to: CGPoint(x: today.x, y: axis - 9))
+                }
+                .stroke(Palette.dash, style: StrokeStyle(lineWidth: 1, dash: [2, 4]))
+                text(Claim.daysText(deadline, now: now), Palette.soon, 15, .semibold).frame(width: size.width, alignment: .trailing)
+                    .position(x: size.width / 2, y: axis - 20)
+            }
+            HStack {
+                text(T("bought.on", start.shortDay), Palette.muted, 13)
+                Spacer(minLength: 8)
+                if let deadline = watch.deadline {
+                    text(Claim.expired(watch) ? T("bought.expired") : T("bought.until", deadline.shortDay), Palette.muted, 13)
+                }
+            }
+            .frame(width: size.width).position(x: size.width / 2, y: axis + 20)
+
+            Path { p in p.addLines(corners) }
+                .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+            Circle().fill(Palette.mark).frame(width: 13, height: 13).position(corners[0])
+            Circle().fill(Palette.accent).frame(width: 9, height: 9).position(today)
+            // Ist es später teurer geworden, steht der bezahlte Preis unter der Linie statt in der Stufe.
+            text(T("bought.paidShort", short(paid)), Palette.ink, 15, .medium)
+                .frame(width: size.width, alignment: .leading)
+                .position(x: size.width / 2, y: high > paid + 0.005 ? paidY + 20 : paidY - 20)
+
+            if let saving {
+                if room {
+                    Path { p in
+                        p.move(to: CGPoint(x: lastStep, y: paidY))
+                        p.addLine(to: CGPoint(x: today.x + 10, y: paidY))
+                    }
+                    .stroke(Palette.dash, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                    Path { p in
+                        p.move(to: CGPoint(x: today.x + 12, y: paidY + 1))
+                        p.addLine(to: CGPoint(x: today.x + 20, y: paidY + 1))
+                        p.addLine(to: CGPoint(x: today.x + 20, y: today.y - 1))
+                        p.addLine(to: CGPoint(x: today.x + 12, y: today.y - 1))
+                    }
+                    .stroke(Palette.mark, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
+                    amount(saving).frame(width: 90, alignment: .leading).position(x: today.x + 30 + 45, y: (paidY + today.y) / 2)
+                } else {
+                    amount(saving).frame(width: 110, alignment: .trailing).position(x: lastStep - 10 - 55, y: (paidY + today.y) / 2)
+                }
+            }
+            if abs(current - paid) > 0.004 {
+                let label = text(T("bought.nowShort", short(current)), Palette.ink, 15, .medium)
+                if lastStep >= 128, current < paid {
+                    label.frame(width: 118, alignment: .trailing).position(x: lastStep - 10 - 59, y: today.y)
+                } else if current < paid {
+                    label.frame(width: 130, alignment: .leading).position(x: min(size.width - 65, max(65, today.x + 73)), y: today.y + 18)
+                } else {
+                    label.frame(width: 130, alignment: .trailing).position(x: max(65, today.x - 65), y: today.y - 18)
+                }
+            }
+        }
+    }
+
+    private func bar(from: CGFloat, to: CGFloat, y: CGFloat, color: Color) -> some View {
+        Capsule().fill(color).frame(width: max(6, to - from), height: 6).position(x: (from + to) / 2, y: y)
+    }
+
+    private func amount(_ value: Double) -> some View {
+        Text(short(value)).font(Typo.price(28, .bold, .title2)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
+    }
+
+    private func text(_ s: String, _ color: Color, _ size: CGFloat, _ weight: Font.Weight = .regular) -> some View {
+        Text(s).font(Typo.text(size, weight, .caption).monospacedDigit()).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.7)
     }
 
     /// Runde Beträge ohne Nachkommastellen, sonst passt es nicht an den Punkt.

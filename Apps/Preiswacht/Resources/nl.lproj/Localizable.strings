@@ -138,7 +138,6 @@
 "shops.otherCurrency" = "andere valuta, niet vergeleken";
 "bought.claimable" = "%@ terugvragen";
 "bought.prices" = "nu %1$@, betaald %2$@";
-"bought.point" = "gekocht";
 "bought.lastDay" = "Vandaag is de laatste dag";
 "bought.left.one" = "Nog 1 dag";
 "q.welcome.line" = "Een foto of link is genoeg. Vindt een controle uw prijs, dan melden we ons.";
@@ -206,3 +205,12 @@
 "currency.title" = "Valuta";
 "currency.ask" = "De winkel rekent in %1$@, uw prijs staat in %2$@. Zo valt er niets te vergelijken.";
 "currency.switch" = "Mijn prijs is in %@";
+"status.checkedNow" = "Zojuist gecontroleerd";
+"target.howto" = "Uw prijs: slepen of tikken";
+"add.linkShort" = "Link (optioneel)";
+"currency.ask.fresh" = "Uw winkels rekenen nu in %1$@, tot nu toe was het %2$@. Het verloop begint opnieuw en u stelt uw prijs opnieuw in.";
+"currency.restart" = "Opnieuw beginnen in %@";
+"bought.paidShort" = "%@ betaald";
+"bought.nowShort" = "%@ vandaag";
+"bought.on" = "Gekocht %@";
+"bought.until" = "tot %@";

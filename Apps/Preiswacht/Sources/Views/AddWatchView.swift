@@ -55,6 +55,7 @@ struct AddWatchView: View {
     @State private var showLibrary = false
     @State private var typing = false
     @State private var clipHasURL = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         NavigationStack {
@@ -73,15 +74,24 @@ struct AddWatchView: View {
                     }
                     if way == .hand || hasDraft {
                         form
-                        BlockButton(title: T("add.save"), symbol: "binoculars", action: save)
-                            .disabled(!canSave)
-                            .opacity(canSave ? 1 : 0.4)
-                            .accessibilityIdentifier("saveWatch")
                     }
                 }
                 .padding(20)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(Palette.paper)
+            // Der Knopf steht immer ganz da, das Formular rollt darunter.
+            .safeAreaInset(edge: .bottom) {
+                if way == .hand || hasDraft {
+                    BlockButton(title: T("add.save"), action: save)
+                        .disabled(!canSave)
+                        .accessibilityIdentifier("saveWatch")
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                        .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 12)
+                        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
+                        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
+                }
+            }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } } }
             .onAppear {
                 if ShotDemo.fillHand {
@@ -251,37 +261,47 @@ struct AddWatchView: View {
         }
     }
 
+    /// Erst der Preis groß mit der Goldlinie darunter, dann die Angaben als schmale Zeilen.
     private var form: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            field(T("add.product"), text: $title)
-            field(T("add.shop"), text: $shop)
-            FlexRow(alignment: .bottom, spacing: 12) {
-                HStack(alignment: .bottom, spacing: 8) {
-                    field(T("add.price"), text: $price, decimal: true)
-                        .onChange(of: price) { _, _ in suggestTarget() }
-                    CurrencyMenu(code: $currency)
-                }
-                field(T("add.shipping"), text: $shipping, decimal: true, placeholder: T("add.shipping.placeholder"))
-                    .onChange(of: shipping) { _, _ in suggestTarget() }
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("add.price")).font(Typo.label).foregroundStyle(Palette.muted)
+            HStack(alignment: .center, spacing: 12) {
+                TextField(T("add.price"), text: $price, prompt: Text(verbatim: 0.0.editable).foregroundStyle(Palette.muted))
+                    .keyboardType(.decimalPad)
+                    .font(Typo.price(56, .bold, .largeTitle)).foregroundStyle(Palette.ink)
+                    .minimumScaleFactor(0.5)
+                    .fixedSize(horizontal: price.count < 8 && !typeSize.isAccessibilitySize, vertical: false)
+                    .onChange(of: price) { _, _ in suggestTarget() }
+                    .accessibilityIdentifier("priceField")
+                CurrencyMenu(code: $currency)
+                Spacer(minLength: 0)
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             // Preis bekannt: den Wunschpreis gleich an der Goldlinie ziehen. Sonst ein einfaches Feld.
             if let base = totalToday {
                 GoldLine(steps: [.init(date: Calendar.current.startOfDay(for: .now), price: base)],
                          target: Binding(get: { PriceParser.number(target) ?? PriceRules.suggestedTarget(base) },
                                          set: { new in target = new.map(\.editable) ?? ""; targetEdited = true }),
-                         currency: currency, height: 170) { typing = true }
-                    .padding(.top, 6)
+                         currency: currency, height: 112, compact: true) { typing = true }
+                    .padding(.top, 2)
                     .alert(T("detail.target"), isPresented: $typing) {
                         TextField(T("detail.target"), text: $target).keyboardType(.decimalPad)
                         Button(T("action.save")) { targetEdited = true }
                     }
-            } else {
-                field(T("detail.target"), text: $target, decimal: true)
-                    .onChange(of: target) { _, new in if new != autoTarget { targetEdited = true } }
             }
-            if way != .link {
-                field(T("add.linkOptional"), text: $link, url: true)
+            VStack(spacing: 0) {
+                field(T("add.product"), text: $title)
+                field(T("add.shop"), text: $shop)
+                field(T("add.shipping"), text: $shipping, decimal: true, placeholder: T("add.shipping.placeholder"))
+                    .onChange(of: shipping) { _, _ in suggestTarget() }
+                if totalToday == nil {
+                    field(T("detail.target"), text: $target, decimal: true)
+                        .onChange(of: target) { _, new in if new != autoTarget { targetEdited = true } }
+                }
+                if way != .link { field(T("add.linkShort"), text: $link, url: true, placeholder: "https://…") }
+                GaugeRule()
             }
+            .padding(.top, 20)
         }
     }
 
@@ -296,18 +316,20 @@ struct AddWatchView: View {
         target = autoTarget
     }
 
+    /// Zeile mit Bezeichnung links und Eingabe rechts; in sehr großer Schrift untereinander. Tippen in die Zeile trifft das Feld.
     private func field(_ label: String, text: Binding<String>, decimal: Bool = false, url: Bool = false,
                        placeholder: String = "") -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label.upper).font(Typo.label)
-                .foregroundStyle(Palette.muted)
+        FlexRow(spacing: 16) {
+            Text(label).font(Typo.text(15)).foregroundStyle(Palette.muted).layoutPriority(1)
             TextField(label, text: text, prompt: Text(placeholder).foregroundStyle(Palette.muted))
                 .keyboardType(decimal ? .decimalPad : url ? .URL : .default)
                 .textInputAutocapitalization(url ? .never : .sentences)
-                .font(decimal ? Typo.price(20) : Typo.text(17))
-                .frame(minHeight: 44)
-                .overlay(alignment: .bottom) { Rectangle().fill(Palette.hair).frame(height: 1) }
+                .autocorrectionDisabled(url)
+                .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                .font(decimal ? Typo.price(17, .regular, .body) : Typo.text(17)).foregroundStyle(Palette.ink)
+                .frame(minHeight: 52)
         }
+        .overlay(alignment: .top) { GaugeRule() }
     }
 
     private var canSave: Bool { !title.trimmingCharacters(in: .whitespaces).isEmpty && (PriceParser.number(price) != nil || PriceRules.normalizedURL(link) != nil) }

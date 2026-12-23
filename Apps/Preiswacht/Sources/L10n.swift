@@ -80,6 +80,11 @@ extension Date {
 
 extension Date {
     /// Abstand zu jetzt in der gewählten Sprache, z. B. „vor 5 Min.“ / „5 min. ago“.
+    /// „Gerade geprüft“, danach „Geprüft vor 5 Min.“. Nie Sekunden, nie Zukunft.
+    func checkedText(_ now: Date = Date()) -> String {
+        now.timeIntervalSince(self) < 60 ? T("status.checkedNow") : T("status.checked", ago(now))
+    }
+
     func ago(_ now: Date = Date()) -> String {
         let f = RelativeDateTimeFormatter()
         f.locale = AppLang.locale

@@ -9,11 +9,11 @@ enum Palette {
     static let accent = dynamic(0x007B83, 0x3CC8D6)
     static let onAccent = dynamic(0xFFFFFF, 0x04191B)
     static let ink = dynamic(0x14243B, 0xEEF3F6)
+    /// Der Wunschpreis als Zahl neben der gelben Linie (6,3:1).
+    static let markInk = dynamic(0x7A5600, 0xEFBD08)
     /// Wunschpreis-Schwelle (nur dafür).
     static let mark = hex(0xF0BE00)
     static let onMark = hex(0x14243B)
-    /// Was bis zum Wunschpreis noch fehlt.
-    static let gapFill = dynamic(0xFFF6D1, 0x3A3010)
     static let down = dynamic(0x007463, 0x4FD6B5)
     static let up = dynamic(0xAD3B55, 0xFF8AA0)
     static let muted = dynamic(0x52647A, 0x9AA9B6)
@@ -138,6 +138,47 @@ struct StairLine: View {
     }
 }
 
+/// Kleine Treppe in der Liste, in allen Zeilen im selben Maßstab: Wer doppelt so weit vom Wunschpreis weg ist, hängt doppelt so hoch.
+struct ScaleStairs: View {
+    let prices: [Double]
+    let target: Double
+
+    /// Ab 25 % über dem Wunschpreis ist die volle Höhe erreicht.
+    static let full = 0.25
+    static let height: CGFloat = 32
+    /// So viel Weiß bleibt immer zwischen Punkt und Linie, solange noch etwas fehlt.
+    static let least: CGFloat = 5
+
+    /// Höhe über der gelben Linie.
+    static func rise(_ price: Double, target: Double) -> CGFloat {
+        guard target > 0, price > target + 0.004 else { return 0 }
+        return least + CGFloat(min(1, (price - target) / target / full)) * (28 - least)
+    }
+
+    var body: some View {
+        Canvas { ctx, size in
+            let base = size.height - 2, end = size.width - 4
+            var line = Path()
+            line.move(to: CGPoint(x: 0, y: base))
+            line.addLine(to: CGPoint(x: size.width, y: base))
+            ctx.stroke(line, with: .color(Palette.mark), lineWidth: 2)
+            guard let first = prices.first, let last = prices.last else { return }
+            var stairs = Path()
+            stairs.move(to: CGPoint(x: 1, y: base - Self.rise(first, target: target)))
+            for (i, p) in prices.enumerated() {
+                let y = base - Self.rise(p, target: target)
+                if i > 0 { stairs.addLine(to: CGPoint(x: end / CGFloat(prices.count) * CGFloat(i), y: y)) }
+                stairs.addLine(to: CGPoint(x: end / CGFloat(prices.count) * CGFloat(i + 1), y: y))
+            }
+            ctx.stroke(stairs, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            let y = base - Self.rise(last, target: target)
+            ctx.fill(Path(ellipseIn: CGRect(x: end - 3, y: y - 3, width: 6, height: 6)), with: .color(Palette.accent))
+        }
+        .frame(width: 120, height: Self.height)
+        .accessibilityHidden(true)
+    }
+}
+
 extension StairLine {
     /// Die letzten zehn Preise einer Wache, mit Versand wie der Wunschpreis.
     init(watch: Watch) {
@@ -205,6 +246,7 @@ struct BlockLabel: View {
     let title: String
     var symbol: String? = nil
     var filled = true
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         HStack(spacing: 8) {
@@ -214,8 +256,9 @@ struct BlockLabel: View {
         .font(Typo.text(16, .medium, .headline))
         .padding(.horizontal, 10).padding(.vertical, 6)
         .frame(maxWidth: .infinity, minHeight: 56)
-        .foregroundStyle(filled ? Palette.onAccent : Palette.ink)
-        .background(filled ? Palette.accent : Palette.soft, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        // Gesperrt bleibt lesbar: eigene Farben statt Durchsichtigkeit.
+        .foregroundStyle(!isEnabled ? Palette.muted : filled ? Palette.onAccent : Palette.ink)
+        .background(!isEnabled ? Palette.wash : filled ? Palette.accent : Palette.soft, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
         .contentShape(Rectangle())
     }
 }

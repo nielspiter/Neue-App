@@ -28,7 +28,8 @@ struct WatchDetailView: View {
                     priceBlock
                 }
                 if !watch.marks.isEmpty { stairsBlock }
-                if let stats = watch.stats, stats.count >= 2 {
+                // Gleicht der tiefste Preis dem heutigen, sagt die Zeile nichts Neues.
+                if let stats = watch.stats, stats.count >= 2, let current = watch.current, stats.lowest < current - 0.004 {
                     Text(T("stats.lowest", (stats.lowest + max(0, watch.shipping ?? 0)).money(watch.currency)))
                         .font(Typo.text(15)).foregroundStyle(Palette.muted)
                 }
@@ -75,7 +76,7 @@ struct WatchDetailView: View {
     private var stairsBlock: some View {
         VStack(alignment: .leading, spacing: 6) {
             if watch.isPurchased {
-                BoughtStairs(watch: watch).frame(height: 150)
+                BoughtStairs(watch: watch).frame(height: 240)
             } else {
                 GoldLine(steps: PriceRules.marks(watch.sortedMarks, since: range.start()).map {
                     StairGeometry.Step(date: $0.date, price: $0.price + max(0, watch.shipping ?? 0))
@@ -180,7 +181,7 @@ struct WatchDetailView: View {
                     } else if link.inStock == false {
                         Text(T("status.soldOut")).font(Typo.text(13)).foregroundStyle(Palette.up)
                     } else if let at = link.checkedAt {
-                        Text(T("status.checked", at.ago())).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                        Text(at.checkedText()).font(Typo.text(13)).foregroundStyle(Palette.muted)
                     }
                 }
                 FlexGap()
@@ -258,18 +259,24 @@ struct WatchDetailView: View {
     /// Der Shop rechnet anders: fragen statt still nichts zu melden.
     private func currencyQuestion(_ code: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("currency.ask", code, watch.currency)).font(Typo.text(15)).foregroundStyle(Palette.ink)
+            Text(T(watch.shopsLeftCurrency ? "currency.ask.fresh" : "currency.ask", code, watch.currency)).font(Typo.text(15)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            BlockButton(title: T("currency.switch", code), filled: false) { change(currency: code) }
+            BlockButton(title: T(watch.shopsLeftCurrency ? "currency.restart" : "currency.switch", code), filled: false) { change(currency: code) }
                 .accessibilityIdentifier("switchCurrency")
         }
         .padding(.vertical, 12)
     }
 
     private func change(currency code: String) {
+        let fresh = watch.shopsLeftCurrency
         Task {
             await WatchService.setCurrency(code, for: watch)
             try? context.save()
+            // Neue Währung, neuer Wunschpreis: Der Vorschlag steht schon im Feld.
+            if fresh, let target = watch.targetPrice {
+                input = target.editable
+                editing = .target
+            }
         }
     }
 
@@ -410,11 +417,11 @@ struct ManualPriceSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("action.save")) {
                         if let v = PriceParser.number(text) {
-                            if currency != watch.currency {
-                                watch.currency = currency
-                                watch.notifiedPrice = nil
-                            }
+                            watch.changeCurrency(to: currency)
                             watch.add(price: v, source: .manual)
+                            if watch.targetPrice == nil, !watch.isPurchased, watch.marks.count == 1 {
+                                watch.targetPrice = watch.currentTotal.map(PriceRules.suggestedTarget)
+                            }
                             Task { await WatchService.notifyIfNeeded(watch, price: v) }
                             try? context.save()
                         }
@@ -439,6 +446,7 @@ struct BoughtSheet: View {
     @State private var days = PriceRules.defaultDeadlineDays
     /// In welchem Shop gekauft: Nur dessen Preis zählt danach für die Erstattung.
     @State private var link: UUID?
+    private var chosen: ShopLink? { watch.links.first { $0.id == link } }
 
     var body: some View {
         NavigationStack {
@@ -446,7 +454,7 @@ struct BoughtSheet: View {
                 Section {
                     HStack(spacing: 12) {
                         ClearField(T("bought.price"), text: $price).keyboardType(.decimalPad).font(Typo.price(22))
-                        Text(watch.currency).font(Typo.text(16)).foregroundStyle(Palette.muted)
+                        Text(chosen?.currency ?? watch.currency).font(Typo.text(16)).foregroundStyle(Palette.muted)
                     }
                     DatePicker(T("bought.date"), selection: $date, displayedComponents: .date)
                     Stepper(T("bought.days", days), value: $days, in: 1...365)
@@ -464,19 +472,15 @@ struct BoughtSheet: View {
                 price = watch.current.map(\.editable) ?? ""
                 link = watch.currentLink?.id
             }
+            .onChange(of: link) { _, _ in
+                // Anderer Shop, anderer Preis, vielleicht andere Währung.
+                if let p = chosen?.price { price = p.editable }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("action.save")) {
-                        watch.purchasedAt = date
-                        watch.purchasePrice = PriceParser.number(price) ?? watch.current
-                        watch.deadline = Calendar.current.date(byAdding: .day, value: days, to: date)
-                        watch.notifiedPrice = nil
-                        if let chosen = watch.links.first(where: { $0.id == link }) {
-                            watch.links = [chosen]
-                            watch.urlString = chosen.urlString
-                            watch.shop = chosen.displayShop
-                        }
+                        WatchService.buy(watch, paid: PriceParser.number(price), date: date, days: days, link: link)
                         try? context.save()
                         Task {
                             // Ohne Erlaubnis keine Frist-Erinnerung: hier fragen, dann sofort planen.

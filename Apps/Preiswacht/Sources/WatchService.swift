@@ -180,10 +180,28 @@ enum WatchService {
     /// Der Nutzer stellt die Währung um: Schon gelesene Shop-Preise in dieser Währung zählen sofort, auch für den Alarm.
     static func setCurrency(_ code: String, for watch: Watch, center: AlertCenter = SystemAlertCenter(), now: Date = Date()) async {
         guard code != watch.currency, watch.canChangeCurrency else { return }
-        watch.currency = code
-        watch.notifiedPrice = nil
+        watch.changeCurrency(to: code)
         guard let best = settle(watch, now: now), let price = best.price, best.inStock != false else { return }
         await notifyIfNeeded(watch, price: price, center: center)
+    }
+
+    /// Aus der Wache wird ein Kauf. Nur der Shop des Kaufs zählt danach; rechnet er in einer anderen Währung, gilt ab jetzt diese.
+    static func buy(_ watch: Watch, paid: Double?, date: Date, days: Int, link id: UUID?, now: Date = Date()) {
+        let chosen = watch.links.first { $0.id == id }
+        let price = paid ?? chosen?.price ?? watch.current
+        if let code = chosen?.currency, code != watch.currency { watch.restart(in: code) }
+        watch.purchasedAt = date
+        watch.purchasePrice = price
+        watch.deadline = Calendar.current.date(byAdding: .day, value: days, to: date)
+        watch.notifiedPrice = nil
+        if let chosen {
+            watch.links = [chosen]
+            watch.urlString = chosen.urlString
+            watch.shop = chosen.displayShop
+        }
+        guard watch.marks.isEmpty else { return }
+        settle(watch, now: now)
+        if watch.marks.isEmpty, let price { watch.add(price: price, source: .manual, at: date) }
     }
 
     /// Günstigsten Shop nach vorn holen und bei neuem Preis eine Stufe eintragen.
