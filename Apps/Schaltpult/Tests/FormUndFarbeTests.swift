@@ -87,6 +87,7 @@ final class MasseTests: XCTestCase {
 }
 
 /// Passen die Wörter aller acht Sprachen auf ihre Tasten?
+@MainActor
 final class WortTests: XCTestCase {
     private func texte(_ sprache: String) throws -> Bundle {
         try XCTUnwrap(Bundle.main.path(forResource: sprache, ofType: "lproj").flatMap(Bundle.init(path:)), sprache)
@@ -176,6 +177,7 @@ final class EhrlichTests: XCTestCase {
     private func pult(_ brand: TVBrand) -> (TVStore, Mitschrift) {
         let d = TVDevice(name: "Wohnzimmer", brand: brand, host: "192.0.2.1"), c = Mitschrift(d)
         let s = TVStore(defaults: eigene()) { _ in c }
+        s.search = { _ in [] }
         s.add(d)
         return (s, c)
     }
