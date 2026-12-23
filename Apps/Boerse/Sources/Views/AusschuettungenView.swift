@@ -80,7 +80,7 @@ struct AusschuettungenView: View {
         if moeglich.contains(where: { $0 > 0 }) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(moeglich.enumerated().filter { $0.element > 0 }.map { monatsName($0.offset, kurz: false) + " " + $0.element.geld }
-                    .joined(separator: " · "))
+                    .joined(separator: "\u{00A0}· "))
                     .font(stil.text)
                     .monospacedDigit()
                     .foregroundStyle(stil.tinte)
@@ -135,7 +135,7 @@ struct AusschuettungenView: View {
                     Text(T("payouts.net.low"))
                     Text(anzahl)
                 } else {
-                    Text(T("payouts.net.low") + " · " + anzahl)
+                    Text(T("payouts.net.low") + "\u{00A0}· " + anzahl)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)

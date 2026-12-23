@@ -50,7 +50,7 @@ struct VerkaufteView: View {
                         Text(VerkaufteView.mitVorzeichen(verkauf.ergebnis))
                             .font(stil.zahl).monospacedDigit().foregroundStyle(stil.tinte)
                     }
-                    Text(verkauf.datum.local(.dateTime.day().month().year()) + " · " + T("sold.proceeds", verkauf.erloes.geld))
+                    Text(verkauf.datum.local(.dateTime.day().month().year()) + "\u{00A0}· " + T("sold.proceeds", verkauf.erloes.geld))
                         .font(stil.notiz).foregroundStyle(stil.gedaempft)
                 }
                 .accessibilityElement(children: .combine)

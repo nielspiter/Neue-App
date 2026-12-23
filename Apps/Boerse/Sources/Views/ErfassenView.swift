@@ -323,7 +323,7 @@ struct ErfassenView: View {
         }
         core.notePositiveMoment()
         let titel = fertig.name.isEmpty ? fertig.isin : fertig.name
-        bestaetigung = T("capture.saved", fertig.art.titel + " · " + titel)
+        bestaetigung = T("capture.saved", fertig.art.titel + "\u{00A0}· " + titel)
         if neu, fertig.art == .kauf, fertig.papierArt == .etf || fertig.papierArt == .fonds {
             // Laufende Kosten stehen auf keinem Beleg: gleich fragen, sonst bleibt die Kostenrechnung lückenhaft.
             letzterEntwurf = fertig

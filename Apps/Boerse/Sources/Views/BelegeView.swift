@@ -69,7 +69,7 @@ struct BelegeView: View {
     /// „Kauf 18.11. · 5 Stück“; das Jahr steht über der Gruppe, sonst im Datum.
     static func zusatz(_ b: Buchung, mitJahr: Bool) -> String {
         let tag = mitJahr ? b.datum.local(date: .numeric, time: .omitted) : b.datum.tagMonat
-        return b.art.titel + " " + tag + " · " + stueck(b)
+        return b.art.titel + " " + tag + "\u{00A0}· " + stueck(b)
     }
 
     static func vorgelesen(_ b: Buchung, name: String) -> String {

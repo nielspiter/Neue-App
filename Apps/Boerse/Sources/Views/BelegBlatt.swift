@@ -52,7 +52,7 @@ struct Herkunft: Identifiable {
         let stand = Dictionary(grouping: tage) { $0 }.max { ($0.value.count, $0.key) < ($1.value.count, $1.key) }?.key ?? ""
         let namen = Depotblatt.namen(sortiert)
         var zeilen = zip(sortiert, tage).map { p, tag in
-            Zeile(links: namen[p.isin.uppercased()] ?? p.name, rechts: p.wert.geld, klein: p.stueck.eingabe + " × " + p.letzterKurs.geld + (tag == stand ? "" : " · " + tag))
+            Zeile(links: namen[p.isin.uppercased()] ?? p.name, rechts: p.wert.geld, klein: p.stueck.eingabe + " × " + p.letzterKurs.geld + (tag == stand ? "" : "\u{00A0}· " + tag))
         }
         zeilen.append(Zeile(links: T("depot.value.title"), rechts: positionen.reduce(0) { $0 + $1.wert }.geld))
         return Herkunft(zeilen: zeilen, titel: T("depot.value.title"), kopf: stand.isEmpty ? nil : T("source.asof", stand), markiert: zeilen.count - 1,

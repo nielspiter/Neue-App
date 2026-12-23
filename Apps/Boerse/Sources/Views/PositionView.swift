@@ -75,7 +75,7 @@ struct PositionView: View {
                 .accessibilityAddTraits(.isHeader)
             // Bei größter Schrift bleibt oben Platz für den Bestand; die Kennung steht dann unter „Angaben und Buchungen“.
             if !schriftgroesse.isAccessibilitySize {
-                Text((Kurzname.zusatz(position.name) ?? position.art.titel) + " · " + position.isin)
+                Text((Kurzname.zusatz(position.name) ?? position.art.titel) + "\u{00A0}· " + position.isin)
                     .font(stil.zeile)
                     .foregroundStyle(stil.gedaempft)
                     .fixedSize(horizontal: false, vertical: true)
@@ -182,7 +182,7 @@ struct PositionView: View {
         let tag = schritt.datum.local(date: .numeric, time: .omitted)
         let art = Self.art(schritt)
         let betrag = schritt.betrag > 0 ? schritt.betrag.geld : nil
-        return BelegListenZeile(titel: stueck, zusatz: [tag, art].compactMap { $0 }.joined(separator: " · "), betrag: betrag)
+        return BelegListenZeile(titel: stueck, zusatz: [tag, art].compactMap { $0 }.joined(separator: "\u{00A0}· "), betrag: betrag)
             .herkunftAntippbar { zeige(schritt) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([schritt.art.titel, schritt.datum.local(date: .long, time: .omitted), stueck, betrag].compactMap { $0 }.joined(separator: ", "))
@@ -196,7 +196,7 @@ struct PositionView: View {
         switch schritt.art {
         case .kauf: return nil
         case .verkauf: return schritt.art.titel
-        default: return schritt.art.titel + " · " + T("field.pieces.after") + " " + schritt.bestand.eingabe
+        default: return schritt.art.titel + "\u{00A0}· " + T("field.pieces.after") + " " + schritt.bestand.eingabe
         }
     }
 
@@ -450,8 +450,8 @@ struct BuchungsZeile: View {
                     .font(stil.textStark)
                     .foregroundStyle(stil.tinte)
                 Text(buchung.datum.local(date: .abbreviated, time: .omitted)
-                     + (buchung.art == .kapitalmassnahme ? " · " + T("field.pieces.after") + " " + buchung.stueck.eingabe
-                        : buchung.stueck > 0 ? " · " + T("position.pieces", buchung.stueck.eingabe) : ""))
+                     + (buchung.art == .kapitalmassnahme ? "\u{00A0}· " + T("field.pieces.after") + " " + buchung.stueck.eingabe
+                        : buchung.stueck > 0 ? "\u{00A0}· " + T("position.pieces", buchung.stueck.eingabe) : ""))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
             }
