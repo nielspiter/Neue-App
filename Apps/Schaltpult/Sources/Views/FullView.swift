@@ -29,13 +29,13 @@ struct FullView: View {
                     Text(T("paywall.headline")).font(StyleFont.title()).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader).padding(.top, large ? 0 : 20)
                     // Bei sehr großer Schrift zählt zuerst der Preis; was dazukommt, steht dann darunter.
-                    if large { prices.padding(.top, 12) }
+                    if large { VStack(spacing: 0) { prices }.padding(.top, 12) }
                     VStack(alignment: .leading, spacing: 10) {
                         Text(T("plus.b1"))
                         Text(T("plus.b2"))
                     }
                     .font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, large ? 24 : 16)
-                    if !large { prices.padding(.top, 32) }
+                    if !large { VStack(alignment: .leading, spacing: 0) { prices }.padding(.top, 32) }
                     Text(T("plus.free")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).padding(.top, 24)
                     if large { small.padding(.top, 24) }
                 }

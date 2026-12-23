@@ -60,7 +60,7 @@
 "guide.sony.3" = "Tam ustaw klucz wstępny, np. 0000.";
 "guide.sony.4" = "Przy łączeniu wpisz ten sam klucz w Zapuno.";
 "kb.pad" = "Gładzik";
-"kb.placeholder" = "Tekst wyszukiwania dla telewizora";
+"kb.placeholder" = "Szukany tekst";
 "kb.send" = "Wyślij";
 "kb.sent" = "Wysłano.";
 "key.back" = "Wstecz";

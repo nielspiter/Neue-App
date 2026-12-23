@@ -60,10 +60,11 @@ struct DevicesView: View {
                     Image(systemName: "checkmark").font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.blue)
                         .opacity(on ? 1 : 0).frame(width: 24).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(d.name).font(StyleFont.text(26, .semibold)).foregroundStyle(Palette.ink)
+                        Text(d.name).font(StyleFont.name).foregroundStyle(Palette.ink)
                         Text(d.subtitle).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                     }
                     .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
                 .padding(.leading, 22).padding(.vertical, 14)

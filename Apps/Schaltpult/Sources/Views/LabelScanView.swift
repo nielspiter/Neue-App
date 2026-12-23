@@ -163,7 +163,7 @@ struct LabelResultView: View {
                     verdict
                     Text(device).font(StyleFont.text(20, .semibold)).foregroundStyle(Palette.ink).padding(.top, 10)
                     if brand != nil { Text(T("label.ready")).font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, 10) }
-                    folds.padding(.top, 20)
+                    VStack(alignment: .leading, spacing: 0) { folds }.padding(.top, 20)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 16)

@@ -60,7 +60,7 @@
 "guide.sony.3" = "Définissez-y une clé pré-partagée, p. ex. 0000.";
 "guide.sony.4" = "Saisissez la même clé dans Zapuno lors de la connexion.";
 "kb.pad" = "Pavé tactile";
-"kb.placeholder" = "Texte à chercher sur le téléviseur";
+"kb.placeholder" = "Texte à chercher";
 "kb.send" = "Envoyer";
 "kb.sent" = "Envoyé.";
 "key.back" = "Retour";

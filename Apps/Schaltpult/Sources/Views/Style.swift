@@ -50,6 +50,8 @@ enum Palette {
 enum StyleFont {
     /// Titel wachsen bis 44: Sonst passt bei der größten Schrift kein Wort in die Zeile.
     static func title(_ size: CGFloat = 32) -> Font { .system(size: min(scaled(size, .title1), 44), weight: .semibold) }
+    /// Gerätename und Kaufzustand: bis 34, damit „Wohnzimmer“ neben Haken und Menü ganz zu lesen ist.
+    static var name: Font { .system(size: min(scaled(26, .title1), 34), weight: .semibold) }
     /// Fließtext, Zeilen, Namen. Höchstens gut doppelt so groß, damit „Wiederherstellen“ nicht mitten im Wort bricht.
     static func text(_ size: CGFloat = 17, _ weight: Font.Weight = .regular) -> Font {
         .system(size: min(scaled(size, .body), size * 2.2), weight: weight)

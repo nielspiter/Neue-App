@@ -60,7 +60,7 @@
 "guide.sony.3" = "Establezca ahí una clave precompartida, p. ej., 0000.";
 "guide.sony.4" = "Introduzca la misma clave en Zapuno al conectar.";
 "kb.pad" = "Panel táctil";
-"kb.placeholder" = "Texto de búsqueda para el televisor";
+"kb.placeholder" = "Texto de búsqueda";
 "kb.send" = "Enviar";
 "kb.sent" = "Enviado.";
 "key.back" = "Atrás";

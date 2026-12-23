@@ -60,7 +60,7 @@
 "guide.sony.3" = "Set a pre-shared key there, e.g. 0000.";
 "guide.sony.4" = "Enter the same key in Zapuno when connecting.";
 "kb.pad" = "Touchpad";
-"kb.placeholder" = "Search text for the TV";
+"kb.placeholder" = "Search text";
 "kb.send" = "Send";
 "kb.sent" = "Sent.";
 "key.back" = "Back";

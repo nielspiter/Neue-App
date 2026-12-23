@@ -26,7 +26,7 @@ struct MeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     plan
-                    settings.padding(.top, 8)
+                    VStack(alignment: .leading, spacing: 0) { settings }.padding(.top, 8)
                     photos
                     help
                     legal
@@ -71,7 +71,7 @@ struct MeView: View {
                 Image(systemName: "checkmark").font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.blue).frame(width: 24).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(T(status.titleKey)).font(StyleFont.text(26, .semibold)).foregroundStyle(Palette.ink)
+                Text(T(status.titleKey)).font(StyleFont.name).foregroundStyle(Palette.ink)
                 Text(planLine).font(StyleFont.text(15, .medium)).foregroundStyle(Palette.sub)
             }
             .fixedSize(horizontal: false, vertical: true)

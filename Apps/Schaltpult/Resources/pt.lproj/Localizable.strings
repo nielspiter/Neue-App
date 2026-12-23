@@ -60,7 +60,7 @@
 "guide.sony.3" = "Defina aí uma chave pré-partilhada, p. ex., 0000.";
 "guide.sony.4" = "Introduza a mesma chave no Zapuno ao conectar.";
 "kb.pad" = "Touchpad";
-"kb.placeholder" = "Texto de pesquisa para o televisor";
+"kb.placeholder" = "Texto de pesquisa";
 "kb.send" = "Enviar";
 "kb.sent" = "Enviado.";
 "key.back" = "Voltar";

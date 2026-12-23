@@ -101,7 +101,9 @@ struct SymbolKey: View {
                     .multilineTextAlignment(.center).lineLimit(lines).minimumScaleFactor(0.7)
             }
             .foregroundStyle(color)
-            .frame(width: size.width, height: size.height)
+            // Dürfen Wörter umbrechen, stehen alle Zeichen der Reihe trotzdem gleich hoch.
+            .padding(.top, lines > 1 ? 6 : 0)
+            .frame(width: size.width, height: size.height, alignment: lines > 1 ? .top : .center)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressHalo())
