@@ -88,3 +88,5 @@ App-Knöpfe, „+“-Mittelknopf und seine Beschriftung (Kern-Wunsch). Offen in 
 Symbol-Kacheln), Kontrast hellgrauer Texte, Silbentrennung „Außen-wandecke“. Astra-Blindtest steht aus.
 
 Astra-Blindtest 17.12.: eingereiht (`frage-design-murento-blind-1` in anfrage.txt auf cznay1), Lauf 50039268917 ohne Ergebnis – OpenAI-Guthaben leer (bekannte Frage astra-guthaben-1512). Zeile bleibt offen und läuft, sobald wieder Guthaben da ist.
+
+23.12.: Astra-Guthaben wieder da (Antwort des Inhabers zu astra-guthaben-1512, Lauf 51359326811 erfolgreich, aber andere Zeilen zuerst). `frage-design-murento-blind-1` bleibt in der Warteschlange; Ergebnis kommt nach docs/qualitaet/gegenlesen/frage-design-murento-blind-1.md (cznay1). Hinweis: Die Bilder zeigen den Stand vom 17.12.; seit 22.12. gibt es eine neue ruhige Gestaltung (Commit 966fe1b0) – bei Bedarf neue Bildschirmfotos und neue Zeile.
