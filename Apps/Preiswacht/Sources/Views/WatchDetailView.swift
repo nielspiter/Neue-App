@@ -376,7 +376,8 @@ struct WatchDetailView: View {
             .padding(.horizontal, 16).padding(.vertical, 4)
             .frame(minHeight: 52)
             .background(Palette.ink, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-            .padding(.horizontal, 20).padding(.bottom, 12)
+            // Über der Leiste (66), die als Ebene über der Seite liegt.
+            .padding(.horizontal, 20).padding(.bottom, 66 + 12)
             .transition(.opacity)
         }
     }

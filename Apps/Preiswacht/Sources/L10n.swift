@@ -79,12 +79,12 @@ extension Date {
 
     /// Zeitpunkt einer Messung, z. B. „21.12., 08:10“. Ältere als elf Monate mit Jahr.
     func markTime(_ now: Date) -> String {
-        let style = Date.FormatStyle.dateTime.day(.twoDigits).month(.twoDigits).hour(.twoDigits(amPM: .abbreviated)).minute().locale(AppLang.locale)
+        let style = Date.FormatStyle.dateTime.day(.twoDigits).month(.twoDigits).hour(.twoDigits(amPM: .abbreviated)).minute(.twoDigits).locale(AppLang.locale)
         return formatted(now.timeIntervalSince(self) > 330 * 86_400 ? style.year(.twoDigits) : style)
     }
 
     /// Dasselbe zum Vorlesen, z. B. „21. Dezember, 8:10“.
-    var spokenTime: String { formatted(.dateTime.day().month(.wide).hour().minute().locale(AppLang.locale)) }
+    var spokenTime: String { formatted(.dateTime.day().month(.wide).hour().minute(.twoDigits).locale(AppLang.locale)) }
     /// „Donnerstag, 31. Dezember“.
     var spokenDay: String { formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)) }
 }

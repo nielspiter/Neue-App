@@ -932,4 +932,11 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(lamp.steps.count, 6)
         XCTAssertEqual(PriceRules.status(lamp), .reached)
     }
+
+    /// „08:02“, nicht „08:2“.
+    func testMeasurementTimeHasTwoDigitMinutes() throws {
+        let t = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 8, minute: 2)))
+        XCTAssertTrue(t.markTime(t).contains(":02") || t.markTime(t).contains(".02"), t.markTime(t))
+        XCTAssertTrue(t.spokenTime.contains("02"), t.spokenTime)
+    }
 }

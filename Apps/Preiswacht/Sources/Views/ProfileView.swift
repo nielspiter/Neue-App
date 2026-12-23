@@ -33,9 +33,6 @@ struct ProfileView: View {
                     savedHeader
                     IchAbo()
                     IchTeil(T("me.settings")) {
-                        IchAuswahl(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
-                            $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
-                        }
                         IchZeile(T("settings.alarms")) { Toggle(T("settings.alarms"), isOn: $alarms).labelsHidden() }
                             .onChange(of: alarms) { _, on in
                                 Task {
@@ -43,6 +40,9 @@ struct ProfileView: View {
                                     await WatchService.planDeadlines(watches)
                                 }
                             }
+                        IchAuswahl(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
+                            $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
+                        }
                         IchAuswahl(T("settings.appearance"), wahl: $appearance, werte: [0, 1, 2]) {
                             T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
                         }
