@@ -77,7 +77,7 @@ struct ShowcaseEarnings: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomArea {
                 if EarningsOne.sellable(items).isEmpty {
-                    Button(action: onScan) { Text(T("scan.button.new")) }.buttonStyle(SurfaceSecondaryButtonStyle())
+                    Button(action: onScan) { Text(NewSurface.isOn ? T("scan.button.new") : T("scan.button")) }.buttonStyle(SurfaceSecondaryButtonStyle())
                 } else {
                     Button { showSellable = true } label: { Text(T("earn3.sell")) }
                         .buttonStyle(SurfacePrimaryButtonStyle())
