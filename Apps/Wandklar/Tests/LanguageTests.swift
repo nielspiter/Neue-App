@@ -50,10 +50,11 @@ final class LanguageTests: XCTestCase {
         return try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
     }
 
-    /// Deutsch siezt durchgehend, auch in den Texten, die Murento für die gemeinsamen Seiten mitbringt.
-    func testGermanIsFormal() throws {
-        for (key, text) in try texts("de") {
-            XCTAssertNil(text.range(of: "\\b([Dd]u|[Dd]ir|[Dd]ich|[Dd]ein(e|en|em|er|es)?)\\b", options: .regularExpression), "\(key): \(text)")
+    /// Deutsch duzt durchgehend (Inhaber 23.12.2026, Frage wandklar-ansprache: „du“). Ausnahme: der Brief an den Vermieter
+    /// (`letter.*`) bleibt höflich, und „sie“ als „die Stelle“ (`guide.none`) ist keine Anrede.
+    func testGermanIsInformal() throws {
+        for (key, text) in try texts("de") where !key.hasPrefix("letter.") && key != "guide.none" {
+            XCTAssertNil(text.range(of: "\\b(Sie|Ihr|Ihre|Ihren|Ihrem|Ihrer|Ihres|Ihnen)\\b", options: .regularExpression), "\(key): \(text)")
         }
     }
 
