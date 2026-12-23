@@ -51,3 +51,11 @@ for a in apps:
               "minOS", at.get("minOsVersion"), "verschl.", at.get("usesNonExemptEncryption"),
               "| intern", bda.get("internalBuildState"), "extern", bda.get("externalBuildState"), "benachrichtigt", bda.get("didNotify"), bda.get("autoNotifyEnabled"),
               "| Gruppen", [inc.get((g["type"], g["id"]), {}).get("attributes", {}).get("name") for g in b["relationships"].get("betaGroups", {}).get("data", [])])
+print("\nUEBERSICHT Name | neuester Bau | hochgeladen | abgelaufen | intern")
+for a in sorted(apps, key=lambda x: x["attributes"]["name"].lower()):
+    s, d = call("GET", f"/v1/builds?filter[app]={a['id']}&sort=-uploadedDate&limit=1&include=buildBetaDetail")
+    b = (d.get("data") or [None])[0]
+    if not b:
+        print("APP", a["attributes"]["name"], "|", a["attributes"]["bundleId"], "| kein Bau"); continue
+    at = b["attributes"]; st = [i["attributes"].get("internalBuildState") for i in d.get("included", []) if i["type"] == "buildBetaDetails"]
+    print("APP", a["attributes"]["name"], "|", a["attributes"]["bundleId"], "|", at.get("version"), "|", str(at.get("uploadedDate"))[:10], "|", at.get("expired"), "|", st[:1])
