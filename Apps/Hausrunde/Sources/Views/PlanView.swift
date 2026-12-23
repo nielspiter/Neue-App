@@ -22,8 +22,8 @@ struct PlanView: View {
                             }
                             .fixedSize(horizontal: false, vertical: true)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
-                        .padding(.vertical, 6)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 14)
                         .accessibilityElement(children: .combine)
                     }
                 }

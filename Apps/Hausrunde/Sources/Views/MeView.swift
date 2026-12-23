@@ -27,8 +27,8 @@ struct MeView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(T("tab.me")).font(S.head(30)).foregroundStyle(S.ink)
                         .accessibilityAddTraits(.isHeader)
-                    HStack(spacing: 8) {
-                        Image(systemName: "lock.fill").font(.system(size: 13, weight: .bold))
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "lock.fill").font(S.text(13, weight: .bold))
                         Text(T("me.private")).font(S.text(14, weight: .medium))
                     }
                     .foregroundStyle(S.ink)

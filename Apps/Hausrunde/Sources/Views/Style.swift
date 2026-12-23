@@ -87,11 +87,15 @@ extension View {
 struct SectionLabel: View {
     let text: String
     var trailing: String?
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        // Bei sehr großer Schrift untereinander statt in zwei schmalen Spalten.
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                                              : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        layout {
             Text(text).font(S.label).foregroundStyle(S.sub)
-            Spacer()
+            if !size.isAccessibilitySize { Spacer() }
             if let trailing { Text(trailing).font(S.text(13)).foregroundStyle(S.sub) }
         }
         .accessibilityAddTraits(.isHeader)
@@ -170,6 +174,9 @@ struct SegmentRow: View {
                 } label: {
                     Text(item.title)
                         .font(S.text(14, weight: .medium))
+                        // Drei Wörter nebeneinander: lieber etwas kleiner als mitten im Wort umgebrochen.
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .padding(.horizontal, 6)
                         .foregroundStyle(selection == item.id ? S.ink : S.sub)
                         .frame(maxWidth: .infinity, minHeight: 34)
                         .background(
