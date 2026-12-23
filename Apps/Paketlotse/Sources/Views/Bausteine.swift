@@ -220,9 +220,10 @@ struct FristFehlt: View {
 /// Auswahlkreis: gewählt ein dicker Ring.
 struct Wahlkreis: View {
     let an: Bool
+    var groesse: CGFloat = 22
 
     var body: some View {
-        Circle().strokeBorder(an ? Palette.text : Palette.neben, lineWidth: an ? 7 : 1.5).frame(width: 22, height: 22).accessibilityHidden(true)
+        Circle().strokeBorder(an ? Palette.text : Palette.neben, lineWidth: an ? 7 : 1.5).frame(width: groesse, height: groesse).accessibilityHidden(true)
     }
 }
 
@@ -272,7 +273,7 @@ struct WahlWert: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(text).schrift(stil).foregroundStyle(farbe).multilineTextAlignment(.trailing)
+            Text(text).schrift(stil).foregroundStyle(farbe).multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
             Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.neben)
         }
         .frame(minHeight: 44)
@@ -637,6 +638,8 @@ struct SendungsZeile: View {
 
     let sendung: Shipment
     var art = Art.start
+    /// Gesetzt, wenn das Paket aus dem Kopf des Starts in diese Zeile gleitet.
+    var raum: Namespace.ID? = nil
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var stufe
 
@@ -647,7 +650,7 @@ struct SendungsZeile: View {
         HStack(alignment: .center, spacing: 0) {
             if !gross {
                 let mitTag = art != .start || sendung.expectedDate != nil
-                PaketBild(sendung, breite: mitTag ? 44 : 36, hoehe: mitTag ? 42 : 35)
+                GleitBild(bild: PaketBild(sendung, breite: mitTag ? 44 : 36, hoehe: mitTag ? 42 : 35), id: sendung.uuid, raum: raum)
                     .frame(width: Mass.listentext, alignment: .leading)
             }
             VStack(alignment: .leading, spacing: 0) {
@@ -692,6 +695,38 @@ struct ZusatzText: View {
         case .warnt: return Text(z.wort).fontWeight(.semibold).foregroundStyle(Palette.problem)
         case .knapp: return Text(z.wort).foregroundStyle(Palette.knapp)
         }
+    }
+}
+
+/// Frist einer Abholung, überall dort gleich, wo ihr Paket groß steht (Start, Abholen, Einzelansicht): der Satz, darunter das Klebeband.
+/// Kein Band bei mehr als vierzehn Tagen, nach Ablauf und bei sehr großer Schrift; ohne eingetragenen Tag nichts.
+/// VoiceOver übergeht beides, die Ansicht darum herum liest `fristGesprochen` mit.
+struct AbholFrist: View {
+    let sendung: Shipment
+    var gerissen = false
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var stufe
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+    @Query private var shipments: [Shipment]
+
+    var body: some View {
+        let gross = stufe.isAccessibilitySize
+        if let satz = sendung.fristSatz(kurz: gross, now: nav.heute) {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(satz).schrift(.stark).foregroundStyle(Frist(sendung.pickupDeadline, now: nav.heute).knapp ? Palette.knapp : Palette.text)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !gross, let band = FristBand.make(bis: sendung.pickupDeadline, now: nav.heute) { klebeband(band) }
+            }
+            .accessibilityHidden(true)
+        }
+    }
+
+    /// Beim ersten Blick an einem neuen Tag reißt das Feld von gestern ab; mit „Bewegung reduzieren“ ist das Band gleich kurz.
+    private func klebeband(_ band: FristBand) -> some View {
+        FristBandAnsicht(band: band, gerissen: gerissen && !ruhig, neuerTag: !ruhig && BandMerker.istNeuerTag(sendung.uuid, now: nav.heute))
+            .onAppear { BandMerker.merke(sendung.uuid, offen: shipments.filter(\.needsPickup).map(\.uuid), now: nav.heute) }
+            .id(band.tage.first)
     }
 }
 

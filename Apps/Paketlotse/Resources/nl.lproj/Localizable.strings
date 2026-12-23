@@ -95,7 +95,7 @@
 "sheet.local.2" = "De camera leest alleen het nummer. Het beeld wordt niet bewaard en niet verzonden.";
 "sheet.local.3" = "De iPhone plant herinneringen zelf in, zonder server.";
 "sheet.out.title" = "Gaat alleen weg als je tikt";
-"sheet.out.1" = "„Bekijk bij …” opent de pagina van de vervoerder met het trackingnummer.";
+"sheet.out.1" = "„Bekijk bij …” opent de pagina van de vervoerder met het trackingnummer.";
 "sheet.never.title" = "Bestaat niet";
 "sheet.never.1" = "Geen account, geen inlog.";
 "sheet.never.2" = "Geen reclame, geen doorgave aan reclamebedrijven.";
@@ -260,3 +260,7 @@
 "pickup.choose" = "Pakket kiezen";
 "q.welcome.short" = "Al je pakketten en retouren in één lijst.";
 "pay.renews" = "Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";
+"detail.since" = "%1$@ sinds %2$@";
+"me.plan.over" = "Nieuwe zendingen toevoegen kan weer zodra er minder dan %d actief zijn.";
+"pickup.empty.none" = "Ligt er een pakket klaar? Voeg het toe en vul de code in.";
+"add.notFound" = "Geen trackingnummer gevonden.";

@@ -95,7 +95,7 @@
 "sheet.local.2" = "La fotocamera legge solo il numero. L’immagine non viene né salvata né trasmessa.";
 "sheet.local.3" = "I promemoria li pianifica l’iPhone stesso, senza server.";
 "sheet.out.title" = "Esce solo quando tocchi";
-"sheet.out.1" = "“Vedi su …” apre la pagina del corriere con il numero di tracking.";
+"sheet.out.1" = "“Vedi su …” apre la pagina del corriere con il numero di tracking.";
 "sheet.never.title" = "Non esiste";
 "sheet.never.1" = "Nessun account, nessun accesso.";
 "sheet.never.2" = "Nessuna pubblicità, nessuna condivisione con aziende pubblicitarie.";
@@ -260,3 +260,7 @@
 "pickup.choose" = "Scegli pacco";
 "q.welcome.short" = "Tutti i pacchi e i resi in un elenco.";
 "pay.renews" = "Si rinnova automaticamente. Annullabile fino a 24 ore prima della scadenza.";
+"detail.since" = "%1$@ da %2$@";
+"me.plan.over" = "Potrai aggiungere nuove spedizioni quando quelle attive saranno meno di %d.";
+"pickup.empty.none" = "C’è un pacco pronto? Aggiungilo e inserisci il codice.";
+"add.notFound" = "Nessun numero di tracking trovato.";

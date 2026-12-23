@@ -1252,3 +1252,171 @@ final class RundeSiebenTests: XCTestCase {
         XCTAssertEqual(BandStueck(felder: 7, von: 1, bis: 7, ende: true).path(in: zeile).boundingRect.maxX, 327, accuracy: 0.01)
     }
 }
+
+/// Runde 8: Abholung zurücknehmen, Plätze nach dem Ende von Plus, leere Abholseite, Einfügen ohne Nummer, Klebeband überall gleich.
+@MainActor
+final class RundeAchtTests: XCTestCase {
+    private var sprache: String?
+
+    override func setUp() async throws { sprache = UserDefaults.standard.string(forKey: AppLang.key) }
+
+    override func tearDown() async throws { UserDefaults.standard.set(sprache, forKey: AppLang.key) }
+
+    private func inAllenSprachen(_ pruefe: (String) throws -> Void) rethrows {
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            try pruefe(code)
+        }
+    }
+
+    private func day(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: n, to: .now) ?? .now }
+
+    private func speicher() throws -> ModelContainer {
+        try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    private func abholung(frist: Int?, code: String = "482913") -> Shipment {
+        let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups", title: "Jacke", createdAt: day(-3))
+        s.record(.pickupReady, at: day(-1))
+        s.pickupCode = code
+        s.pickupDeadline = frist.map { day($0) }
+        return s
+    }
+
+    // MARK: S1
+
+    /// Falsches Paket gewählt: Zurück auf „Unterwegs“ oder „In Zustellung“ ist es keine Abholung mehr; „Rückgängig“ holt Code und Frist zurück.
+    func testTakingBackAPickupClearsCodeAndDeadline() throws {
+        let container = try speicher()
+        let context = container.mainContext
+        for neu in [ShipmentStatus.inTransit, .outForDelivery] {
+            let s = abholung(frist: 5)
+            context.insert(s)
+            let vorher = s.events, frist = s.pickupDeadline
+            let nav = AppNav()
+            nav.waehleStand(neu, fuer: s, in: context)
+            XCTAssertFalse(s.needsPickup)
+            XCTAssertEqual(s.status, neu)
+            XCTAssertEqual(s.pickupCode, "")
+            XCTAssertNil(s.pickupDeadline)
+            XCTAssertNotEqual(Ledger.group(of: s), .pickup)
+            XCTAssertFalse(ReminderPlanner.plans(shipments: [s], returns: []).contains { $0.id.hasPrefix("paket.pick.") })
+
+            nav.zuruecknehmen()
+            XCTAssertTrue(s.needsPickup)
+            XCTAssertEqual(s.status, .pickupReady)
+            XCTAssertEqual(s.pickupCode, "482913")
+            XCTAssertEqual(s.pickupDeadline, frist)
+            XCTAssertEqual(s.events, vorher)
+        }
+    }
+
+    /// Andere Stände lassen den Code stehen, ebenso das Wiederherstellen aus dem Archiv.
+    func testOtherStatesKeepTheCode() throws {
+        let container = try speicher()
+        let context = container.mainContext
+        let nav = AppNav()
+        for neu in [ShipmentStatus.problem, .delayed, .attempted] {
+            let s = abholung(frist: 5)
+            context.insert(s)
+            nav.waehleStand(neu, fuer: s, in: context)
+            XCTAssertEqual(s.pickupCode, "482913", neu.rawValue)
+            XCTAssertNotNil(s.pickupDeadline, neu.rawValue)
+            XCTAssertNil(nav.undo, "nichts verloren, nichts anzubieten")
+        }
+        let s = abholung(frist: 5)
+        context.insert(s)
+        nav.angekommen(s, text: "", in: context)
+        nav.wiederherstellen(s, in: context)
+        XCTAssertEqual(s.pickupCode, "482913")
+        XCTAssertNotNil(s.pickupDeadline)
+    }
+
+    // MARK: S2
+
+    /// Der Satz stimmt mit der Grenze überein: Eine Ankunft macht genau bis fünf offene Sendungen einen Platz frei.
+    func testSlotSentenceMatchesTheLimit() {
+        inAllenSprachen { code in
+            for offen in 1...12 {
+                let platzNachEinerAnkunft = Ledger.canAdd(openCount: offen - 1, hasAccess: false)
+                XCTAssertEqual(Ledger.platzSatz(offen: offen) == T("me.plan.free"), platzNachEinerAnkunft, "\(code) \(offen)")
+            }
+            XCTAssertTrue(Ledger.platzSatz(offen: 7).contains("5"), code)
+        }
+    }
+
+    // MARK: S4
+
+    /// Nichts unterwegs: Satz und Knopf sprechen beide vom Hinzufügen, sonst beide vom Auswählen.
+    func testEmptyPickupPageSaysWhatTheButtonDoes() {
+        inAllenSprachen { code in
+            let nichts = Ledger.abholLeer(unterwegs: false), etwas = Ledger.abholLeer(unterwegs: true)
+            XCTAssertEqual(nichts.knopf, T("add.title"), code)
+            XCTAssertEqual(etwas.knopf, T("pickup.choose"), code)
+            XCTAssertEqual(etwas.satz, T("pickup.empty.text"), code)
+            XCTAssertNotEqual(nichts.satz, etwas.satz, code)
+            XCTAssertNotEqual(nichts.satz, "pickup.empty.none", code)
+        }
+    }
+
+    // MARK: S5
+
+    /// Langer Text ohne Nummer kommt nicht ins Feld; kurze Eingaben und jede Nummer im langen Text schon.
+    func testLongTextWithoutANumberIsNotTaken() {
+        XCTAssertEqual(Carriers.fieldText(from: "https://www.beispielshop.de/konto/bestellungen/uebersicht"), "")
+        XCTAssertEqual(Carriers.fieldText(from: "Hallo, vielen Dank für deine Bestellung. Wir melden uns bald."), "")
+        let genau = String(repeating: "x", count: Carriers.laengsteNummer)
+        XCTAssertEqual(Carriers.fieldText(from: "  " + genau + "\n"), genau)
+        XCTAssertEqual(Carriers.fieldText(from: genau + "x"), "")
+        XCTAssertEqual(Carriers.fieldText(from: "Bestellung AB-7"), "Bestellung AB-7")
+        XCTAssertEqual(Carriers.fieldText(from: "Hallo! Deine Bestellung ist unterwegs. Sendungsnummer: 0034 0434 1612 3456 7890. Viele Grüße"),
+                       "00340434161234567890")
+    }
+
+    // MARK: D1
+
+    /// Dasselbe Bauteil auf Start, Abholen und Einzelansicht: Band bis vierzehn Tage, danach und nach Ablauf nur der Satz, ohne Tag nichts.
+    func testDeadlineTapeRules() throws {
+        let container = try speicher()
+        func hoehe(_ frist: Int?, _ stufe: DynamicTypeSize = .large) -> CGFloat {
+            let ansicht = AbholFrist(sendung: abholung(frist: frist)).environment(AppNav()).environment(\.dynamicTypeSize, stufe)
+                .modelContainer(container)
+            return UIHostingController(rootView: ansicht).sizeThatFits(in: CGSize(width: 327, height: 2000)).height
+        }
+        let nurSatz = hoehe(14)
+        XCTAssertGreaterThan(nurSatz, 15)
+        XCTAssertEqual(hoehe(30), nurSatz, accuracy: 0.5)
+        XCTAssertEqual(hoehe(-1), nurSatz, accuracy: 0.5, "abgelaufen")
+        let mitBand = hoehe(6)
+        XCTAssertGreaterThan(mitBand, nurSatz + 60)
+        for frist in [0, 1, 13] { XCTAssertEqual(hoehe(frist), mitBand, accuracy: 0.5, "\(frist)") }
+        XCTAssertEqual(hoehe(6, .accessibility5), hoehe(30, .accessibility5), accuracy: 0.5, "sehr große Schrift: nur der Satz")
+        XCTAssertLessThan(hoehe(nil), 1)
+        withExtendedLifetime(container) {}
+    }
+
+    /// Was das Band zeigt, wird mitgelesen: Tag und verbleibende Tage, am Ende die Worte dafür.
+    func testDeadlineIsSpoken() {
+        XCTAssertEqual(abholung(frist: 6).fristGesprochen(), [T("pickup.by", day(6).fullDay), T("slip.days", 6)])
+        XCTAssertEqual(abholung(frist: 0).fristGesprochen(), [T("slip.today")])
+        XCTAssertEqual(abholung(frist: -2).fristGesprochen(), [T("pickup.overdue", day(-2).fullDay)])
+        XCTAssertTrue(abholung(frist: nil).fristGesprochen().isEmpty)
+    }
+
+    // MARK: D2
+
+    /// „In Zustellung seit gestern“ steht nur da, wenn der Eintrag alt ist; heute eingetragen steht der Stand allein.
+    func testOldDeliveryNamesItsDay() {
+        inAllenSprachen { code in
+            let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups", createdAt: day(-5))
+            s.record(.outForDelivery, at: day(-3))
+            XCTAssertEqual(s.standText(), T("detail.since", T("status.outForDelivery"), day(-3).shortDay), code)
+            s.record(.outForDelivery, at: day(-1))
+            XCTAssertEqual(s.standText(), T("detail.since", T("status.outForDelivery"), T("day.yesterday")), code)
+            XCTAssertTrue(s.standText().hasPrefix(T("status.outForDelivery")), code)
+            s.record(.outForDelivery)
+            XCTAssertEqual(s.standText(), T("status.outForDelivery"), code)
+        }
+        XCTAssertEqual(abholung(frist: 5).standText(), T("status.pickupReady"))
+    }
+}

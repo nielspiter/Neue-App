@@ -172,16 +172,25 @@ extension Shipment {
 
     /// „Winterjacke, Code 4 8 2 9 1 3, Packstation 127, Lindenstraße 4, Abholen bis Dienstag, 29. Dezember, Noch 6 Tage“.
     func vorlesenAbholung(now: Date = .now) -> String {
-        var teile = [displayTitle, codeGesprochen, placeLine]
-        if let tag = pickupDeadline {
-            switch Frist(tag, now: now) {
-            case .keine: break
-            case .laeuft(let tage): teile += [T("pickup.by", tag.fullDay), tage == 1 ? T("slip.day") : T("slip.days", tage)]
-            case .letzterTag: teile.append(T("slip.today"))
-            case .vorbei: teile.append(T("pickup.overdue", tag.fullDay))
-            }
+        ([displayTitle, codeGesprochen, placeLine] + fristGesprochen(now: now)).joined(separator: ", ")
+    }
+
+    /// Die Frist ausgeschrieben, dazu die Tage, die das Klebeband zeigt. Leer ohne eingetragenen Tag.
+    func fristGesprochen(now: Date = .now) -> [String] {
+        guard let tag = pickupDeadline else { return [] }
+        switch Frist(tag, now: now) {
+        case .keine: return []
+        case .laeuft(let tage): return [T("pickup.by", tag.fullDay), tage == 1 ? T("slip.day") : T("slip.days", tage)]
+        case .letzterTag: return [T("slip.today")]
+        case .vorbei: return [T("pickup.overdue", tag.fullDay)]
         }
-        return teile.joined(separator: ", ")
+    }
+
+    /// Stand in der Einzelansicht. Lässt er sich für heute erneut eintragen, steht dabei, seit wann er gilt: „In Zustellung seit gestern“.
+    func standText(now: Date = .now) -> String {
+        let name = T(status.titleKey)
+        guard canRepeatDelivery(now: now), let seit = events.last(where: { $0.status == status })?.date else { return name }
+        return T("detail.since", name, Ledger.daysUntil(seit, from: now) == -1 ? T("day.yesterday") : seit.shortDay)
     }
 
     /// Seit wann eine Ausnahme besteht: der letzte Eintrag, bei verstrichenem Termin der Termin.

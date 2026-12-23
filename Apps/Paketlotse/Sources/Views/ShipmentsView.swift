@@ -7,9 +7,13 @@ struct ShipmentsView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var stufe
+    @Environment(\.accessibilityReduceMotion) private var ruhig
     @Query(sort: \Shipment.createdAt, order: .reverse) private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
     @State private var heuteOffen = false
+    @AccessibilityFocusState private var kopfFokus: Bool
+    /// Hier gleiten die Pakete zwischen Kopf und Liste.
+    @Namespace private var raum
 
     private var gross: Bool { stufe.isAccessibilitySize }
 
@@ -27,13 +31,19 @@ struct ShipmentsView: View {
         let inhalt = StartInhalt.make(open: offen, now: nav.heute)
         return TabSeite(mitPlus: !offen.isEmpty) {
             kopfzeile
-            if inhalt.kopf == .leer {
-                leerseite
-            } else {
-                kopf(inhalt.kopf)
-                liste(inhalt)
+            VStack(alignment: .leading, spacing: 0) {
+                if inhalt.kopf == .leer {
+                    leerseite
+                } else {
+                    kopf(inhalt.kopf)
+                    liste(inhalt)
+                }
+                if archiv > 0 { archivZeile(archiv).padding(.top, inhalt.kopf == .leer ? 20 : 0) }
             }
-            if archiv > 0 { archivZeile(archiv).padding(.top, inhalt.kopf == .leer ? 20 : 0) }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // „Bewegung reduzieren“: Beim Aufklappen blendet die ganze Liste über, nichts verschiebt sich.
+            .id(ruhig && heuteOffen)
+            .transition(.opacity)
         }
     }
 
@@ -67,12 +77,12 @@ struct ShipmentsView: View {
                     if gross {
                         AbholAngaben(sendung: s)
                     } else {
-                        ZusatzText(vorn: s.placeShort, zusatz: s.fristKurz(now: nav.heute)).schrift(.unterzeile)
+                        Text(s.placeShort).schrift(.unterzeile).foregroundStyle(Palette.neben)
                         if s.codeText.isEmpty { CodeText(sendung: s).padding(.top, 8) }
                     }
                 }
             }
-            if !gross, !s.codeText.isEmpty { grosserCode(s) }
+            if !gross, !s.codeText.isEmpty || s.pickupDeadline != nil { codeUndFrist(s) }
         case .ausnahme(let s):
             kopfKnopf(s) {
                 KopfTitel(bilder: [s], titel: s.displayTitle) {
@@ -86,17 +96,24 @@ struct ShipmentsView: View {
         }
     }
 
-    /// Ist die Abholung das Thema des Starts, steht ihr Code so groß da wie auf „Abholen“; dorthin führt auch das Tippen.
-    private func grosserCode(_ s: Shipment) -> some View {
-        Button {
+    /// Ist die Abholung das Thema des Starts, stehen Code und Klebeband so groß da wie auf „Abholen“; dorthin führt auch das Tippen.
+    private func codeUndFrist(_ s: Shipment) -> some View {
+        let mitCode = !s.codeText.isEmpty
+        let vorlesen = (mitCode ? [s.codeGesprochen] : []) + s.fristGesprochen(now: nav.heute)
+        return Button {
             Haptics.tick()
             nav.waehle(.pickup)
             nav.pickupID = s.uuid
         } label: {
-            GrosserCode(code: s.codeText).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+            VStack(alignment: .leading, spacing: 12) {
+                if mitCode { GrosserCode(code: s.codeText) }
+                if s.pickupDeadline != nil { AbholFrist(sendung: s) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(s.codeGesprochen)
+        .accessibilityLabel(vorlesen.joined(separator: ", "))
         .accessibilityHint(T("tab.pickup"))
         .accessibilityIdentifier("startCode")
         .padding(.top, 16)
@@ -111,8 +128,9 @@ struct ShipmentsView: View {
                 }
             }
         } else {
-            Button { withAnimation(.easeInOut(duration: 0.2)) { heuteOffen.toggle() } } label: {
-                KopfTitel(bilder: liste, titel: T("start.today.many", liste.count)) {
+            // Aufgeklappt stehen die Pakete in ihren Zeilen, dann entfällt die große Reihe: Jedes ist genau einmal da.
+            Button(action: klappen) {
+                KopfTitel(bilder: heuteOffen ? [] : liste, titel: T("start.today.many", liste.count), raum: ruhig ? nil : raum, pfeil: pfeil) {
                     if !heuteOffen {
                         Text(liste.map(\.displayTitle).joined(separator: ", ")).schrift(.unterzeile).foregroundStyle(Palette.neben)
                             .lineLimit(gross ? nil : 2)
@@ -123,10 +141,30 @@ struct ShipmentsView: View {
             .accessibilityLabel(StartKopf.vorlesenHeute(liste))
             .accessibilityAddTraits(.isHeader)
             .accessibilityValue(T(heuteOffen ? "state.open" : "state.closed"))
+            .accessibilityFocused($kopfFokus)
             .accessibilityIdentifier("todayHeader")
             if heuteOffen {
-                VStack(alignment: .leading, spacing: 0) { ForEach(liste) { zeile($0) } }.padding(.top, 8)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(liste) { zeile($0, raum: ruhig ? nil : raum) }
+                }
+                .padding(.top, 8)
             }
+        }
+    }
+
+    /// Bei sehr großer Schrift nur aufgeklappt: Zu ist die Zeile mit dem Titel schon voll.
+    private var pfeil: String? {
+        if heuteOffen { return "chevron.up" }
+        return gross ? nil : "chevron.down"
+    }
+
+    private func klappen() {
+        withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { heuteOffen.toggle() }
+        guard ruhig else { return }
+        // Beim Überblenden entsteht der Kopf neu; VoiceOver soll auf ihm bleiben.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(250))
+            kopfFokus = true
         }
     }
 
@@ -150,8 +188,8 @@ struct ShipmentsView: View {
         .padding(.top, 20)
     }
 
-    private func zeile(_ s: Shipment, _ art: SendungsZeile.Art = .start) -> some View {
-        Button { nav.path.append(.sendung(s.uuid)) } label: { SendungsZeile(sendung: s, art: art) }
+    private func zeile(_ s: Shipment, _ art: SendungsZeile.Art = .start, raum: Namespace.ID? = nil) -> some View {
+        Button { nav.path.append(.sendung(s.uuid)) } label: { SendungsZeile(sendung: s, art: art, raum: raum) }
             .buttonStyle(.plain)
             .modifier(SendungsMenue(sendung: s))
     }
@@ -201,16 +239,17 @@ struct ShipmentsView: View {
         .padding(.top, 8)
     }
 
-    /// Nur für Bildschirmfotos: `-shotDetail pickup|today|repeat|problem` öffnet eine Beispiel-Sendung, `-shotToday YES` klappt heute auf.
+    /// Nur für Bildschirmfotos: `-shotDetail pickup|today|repeat|problem|delivered` öffnet eine Beispiel-Sendung, `-shotToday YES` klappt heute auf.
     private func oeffneFuerFoto() {
         let werte = UserDefaults.standard
         if werte.bool(forKey: "shotToday") { heuteOffen = true }
         guard nav.path.isEmpty, let wunsch = werte.string(forKey: "shotDetail") else { return }
-        let treffer = shipments.filter(\.isOpen).first {
+        let treffer = shipments.filter { $0.isOpen != (wunsch == "delivered") }.first {
             switch wunsch {
             case "pickup": return $0.needsPickup
             case "repeat": return $0.canRepeatDelivery()
             case "problem": return $0.status.isException
+            case "delivered": return true
             default: return Ledger.group(of: $0) == .today
             }
         }
@@ -222,12 +261,23 @@ struct ShipmentsView: View {
 struct KopfTitel<Darunter: View>: View {
     var bilder: [Shipment] = []
     let titel: String
+    /// Gesetzt, wenn die Pakete von hier in die Liste gleiten.
+    var raum: Namespace.ID? = nil
+    /// Pfeil neben dem Titel, wenn sich darunter etwas auf- und zuklappen lässt.
+    var pfeil: String? = nil
     @ViewBuilder let darunter: () -> Darunter
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            KopfBild(sendungen: bilder)
-            Getrennt(titel).foregroundStyle(Palette.text)
+            KopfBild(sendungen: bilder, raum: raum)
+            if let pfeil {
+                HStack(spacing: 10) {
+                    Getrennt(titel).foregroundStyle(Palette.text)
+                    Image(systemName: pfeil).font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.neben).accessibilityHidden(true)
+                }
+            } else {
+                Getrennt(titel).foregroundStyle(Palette.text)
+            }
             darunter()
         }
         .multilineTextAlignment(.leading)
@@ -241,6 +291,7 @@ struct KopfTitel<Darunter: View>: View {
 /// Ein großes Paket oder bis zu drei nebeneinander, unten bündig in einem Feld von 96 Höhe. Entfällt auf niedrigen Bildschirmen, bei sehr großer Schrift und nach der Ankunft.
 struct KopfBild: View {
     let sendungen: [Shipment]
+    var raum: Namespace.ID? = nil
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
@@ -250,7 +301,7 @@ struct KopfBild: View {
             let reihe = PaketReihe(anzahl: offen.count, zeile: Mass.textBreite)
             HStack(alignment: .bottom, spacing: PaketReihe.abstand) {
                 ForEach(offen.prefix(reihe.gezeichnet), id: \.uuid) { s in
-                    PaketBild(s, breite: reihe.breite, hoehe: reihe.hoehe)
+                    GleitBild(bild: PaketBild(s, breite: reihe.breite, hoehe: reihe.hoehe), id: s.uuid, raum: raum)
                         // „Bewegung reduzieren“: Das Band ist sofort da, statt sich über das Paket zu ziehen.
                         .animation(ruhig ? nil : .easeOut(duration: 0.3), value: s.statusRaw)
                         .transition(.opacity)

@@ -95,7 +95,7 @@
 "sheet.local.2" = "The camera only reads the number. The image is neither saved nor transmitted.";
 "sheet.local.3" = "The iPhone schedules reminders itself, without a server.";
 "sheet.out.title" = "Only sent when you tap";
-"sheet.out.1" = "“View on …” opens the carrier’s page with the tracking number.";
+"sheet.out.1" = "“View on …” opens the carrier’s page with the tracking number.";
 "sheet.never.title" = "Does not exist";
 "sheet.never.1" = "No account, no sign-in.";
 "sheet.never.2" = "No ads, no sharing with advertising companies.";
@@ -260,3 +260,7 @@
 "pickup.choose" = "Select parcel";
 "q.welcome.short" = "All parcels and returns in one list.";
 "pay.renews" = "Renews automatically. Cancel up to 24 hours before it ends.";
+"detail.since" = "%1$@ since %2$@";
+"me.plan.over" = "You can add new shipments again once fewer than %d are active.";
+"pickup.empty.none" = "Is a parcel ready? Add it and enter the code.";
+"add.notFound" = "No tracking number found.";

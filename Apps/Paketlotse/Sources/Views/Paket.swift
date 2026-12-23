@@ -58,6 +58,29 @@ struct PaketBild: View, Animatable {
         .scaleEffect(x: form.gespiegelt ? -1 : 1, y: 1)
         .accessibilityHidden(true)
     }
+
+    var groesse: CGSize { PaketRiss(form: form, offen: art == .offen, breite: breite, hoehe: hoehe).groesse }
+}
+
+/// Paket, das zwischen zwei Stellen gleitet und dabei wächst oder schrumpft: vom Kopf des Starts in seine Listenzeile und zurück.
+struct GleitBild: View {
+    let bild: PaketBild
+    let id: UUID
+    /// `nil`: steht fest an seiner Stelle.
+    let raum: Namespace.ID?
+
+    var body: some View {
+        if let raum {
+            let ruhe = bild.groesse
+            GeometryReader { platz in
+                bild.scaleEffect(x: platz.size.width / ruhe.width, y: platz.size.height / ruhe.height, anchor: .topLeading)
+            }
+            .matchedGeometryEffect(id: id, in: raum)
+            .frame(width: ruhe.width, height: ruhe.height)
+        } else {
+            bild
+        }
+    }
 }
 
 /// Rechnet die Kanten eines Pakets in Bildpunkte um und zeichnet sie.

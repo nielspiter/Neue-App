@@ -27,7 +27,7 @@ struct PickupView: View {
         NavigationStack(path: $nav.pickupPath) {
             TabSeite(oben: oben?.uuid) {
                 if let s = oben {
-                    kopf(s, offen: alle.map(\.uuid))
+                    kopf(s)
                         .offset(x: weg && !ruhig ? -40 : 0)
                         .opacity(weg ? 0 : 1)
                         .id(s.uuid)
@@ -68,10 +68,11 @@ struct PickupView: View {
     /// Nichts abzuholen: Der Knopf führt über die Sendung bis zum Codefeld. Ist nichts unterwegs, wird sie zuerst angelegt.
     private var leerseite: some View {
         let unterwegs = shipments.contains(where: \.isOpen)
+        let leer = Ledger.abholLeer(unterwegs: unterwegs)
         return VStack(alignment: .leading, spacing: 0) {
             Getrennt(T("pickup.empty.title")).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
-            Text(T("pickup.empty.text")).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 8)
-            Button(T(unterwegs ? "pickup.choose" : "add.title")) {
+            Text(leer.satz).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 8)
+            Button(leer.knopf) {
                 if unterwegs { waehlt = true } else { nav.anlegenZumAbholen(shipments: shipments, plus: core.purchases.hasAccess) }
             }
             .buttonStyle(KnopfStil())
@@ -83,7 +84,7 @@ struct PickupView: View {
     }
 
     @ViewBuilder
-    private func kopf(_ s: Shipment, offen: [UUID]) -> some View {
+    private func kopf(_ s: Shipment) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if gross {
                 name(s).padding(.top, 16)
@@ -97,18 +98,10 @@ struct PickupView: View {
                 name(s)
                 code(s).padding(.top, 20)
                 frist(s).padding(.top, 12)
-                if let band = FristBand.make(bis: s.pickupDeadline, now: nav.heute) { klebeband(band, s, offen: offen).padding(.top, 16) }
                 abgeholt(s).padding(.top, 28)
                 if !s.codeNoetig { TextKnopf(T("pickup.edit"), farbe: Palette.neben) { aendern(s) }.padding(.top, 16) }
             }
         }
-    }
-
-    /// Beim ersten Blick an einem neuen Tag reißt das Feld von gestern ab; mit „Bewegung reduzieren“ ist das Band gleich kurz.
-    private func klebeband(_ band: FristBand, _ s: Shipment, offen: [UUID]) -> some View {
-        FristBandAnsicht(band: band, gerissen: gerissen && !ruhig, neuerTag: !ruhig && BandMerker.istNeuerTag(s.uuid, now: nav.heute))
-            .onAppear { BandMerker.merke(s.uuid, offen: offen, now: nav.heute) }
-            .id(band.tage.first)
     }
 
     private func aendern(_ s: Shipment, code: Bool = false) { bearbeiten = Bearbeitung(sendung: s, code: code) }
@@ -149,12 +142,10 @@ struct PickupView: View {
     /// Ohne eingetragenen Tag steht hier die Frage danach, nie ein angenommenes Datum.
     @ViewBuilder
     private func frist(_ s: Shipment) -> some View {
-        if let satz = s.fristSatz(kurz: gross, now: nav.heute) {
-            Text(satz).schrift(.stark).foregroundStyle(Frist(s.pickupDeadline, now: nav.heute).knapp ? Palette.knapp : Palette.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
-        } else {
+        if s.pickupDeadline == nil {
             FristFehlt { aendern(s) }
+        } else {
+            AbholFrist(sendung: s, gerissen: gerissen)
         }
     }
 

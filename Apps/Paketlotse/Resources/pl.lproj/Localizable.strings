@@ -95,7 +95,7 @@
 "sheet.local.2" = "Aparat odczytuje tylko numer. Obraz nie jest ani zapisywany, ani przesyłany.";
 "sheet.local.3" = "Przypomnienia planuje sam iPhone, bez serwera.";
 "sheet.out.title" = "Wysyłane tylko po dotknięciu";
-"sheet.out.1" = "„Zobacz w …” otwiera stronę przewoźnika z numerem przesyłki.";
+"sheet.out.1" = "„Zobacz w …” otwiera stronę przewoźnika z numerem przesyłki.";
 "sheet.never.title" = "Tego nie ma";
 "sheet.never.1" = "Bez konta, bez logowania.";
 "sheet.never.2" = "Bez reklam, bez przekazywania firmom reklamowym.";
@@ -260,3 +260,7 @@
 "pickup.choose" = "Wybierz paczkę";
 "q.welcome.short" = "Wszystkie paczki i zwroty na jednej liście.";
 "pay.renews" = "Odnawia się automatycznie. Możesz zrezygnować do 24 godzin przed końcem.";
+"detail.since" = "%1$@ od %2$@";
+"me.plan.over" = "Nowe przesyłki dodasz, gdy aktywnych będzie mniej niż %d.";
+"pickup.empty.none" = "Paczka czeka na odbiór? Dodaj ją i wpisz kod.";
+"add.notFound" = "Nie znaleziono numeru przesyłki.";

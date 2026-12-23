@@ -95,7 +95,7 @@
 "sheet.local.2" = "La cámara solo lee el número. La imagen ni se guarda ni se envía.";
 "sheet.local.3" = "El iPhone programa los recordatorios por sí mismo, sin servidor.";
 "sheet.out.title" = "Solo se envía cuando tocas";
-"sheet.out.1" = "«Ver en …» abre la página de la empresa de transporte con el número de seguimiento.";
+"sheet.out.1" = "«Ver en …» abre la página de la empresa de transporte con el número de seguimiento.";
 "sheet.never.title" = "No existe";
 "sheet.never.1" = "Sin cuenta, sin inicio de sesión.";
 "sheet.never.2" = "Sin publicidad, sin cesión a empresas de publicidad.";
@@ -260,3 +260,7 @@
 "pickup.choose" = "Elegir paquete";
 "q.welcome.short" = "Todos tus paquetes y devoluciones en una lista.";
 "pay.renews" = "Se renueva automáticamente. Cancela hasta 24 horas antes de que termine.";
+"detail.since" = "%1$@ desde %2$@";
+"me.plan.over" = "Podrás añadir envíos nuevos cuando haya menos de %d activos.";
+"pickup.empty.none" = "¿Hay un paquete listo? Añádelo e introduce el código.";
+"add.notFound" = "No se ha encontrado ningún número de seguimiento.";

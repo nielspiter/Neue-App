@@ -228,6 +228,16 @@ extension Ledger {
         let keys = [AppLang.key, Prefs.appearanceKey, Prefs.remindersKey, Prefs.bandGesehenKey] + ReminderPlanner.Kind.allCases.map(\.key)
         for key in keys { defaults.removeObject(forKey: key) }
     }
+
+    /// Satz unter „Aktive Sendungen“: Nach dem Ende von Plus können mehr offen sein als gratis; eine Ankunft macht dann noch keinen Platz frei.
+    static func platzSatz(offen: Int) -> String {
+        offen > freeOpenShipments ? T("me.plan.over", freeOpenShipments) : T("me.plan.free")
+    }
+
+    /// Leere Abholseite: Ist nichts unterwegs, gibt es nichts auszuwählen, dann führen Satz und Knopf zum Hinzufügen.
+    static func abholLeer(unterwegs: Bool) -> (satz: String, knopf: String) {
+        unterwegs ? (T("pickup.empty.text"), T("pickup.choose")) : (T("pickup.empty.none"), T("add.title"))
+    }
 }
 
 /// Betrag aus einem Textfeld: „49,95“, „1.299,00“, „1299.00“. Gilt sofort beim Tippen, nicht erst beim Verlassen des Felds.

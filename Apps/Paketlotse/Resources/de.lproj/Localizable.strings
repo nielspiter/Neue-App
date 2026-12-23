@@ -95,7 +95,7 @@
 "sheet.local.2" = "Die Kamera liest nur die Nummer. Das Bild wird weder gespeichert noch übertragen.";
 "sheet.local.3" = "Erinnerungen plant das iPhone selbst, ohne Server.";
 "sheet.out.title" = "Geht nur auf dein Tippen hinaus";
-"sheet.out.1" = "„Bei … ansehen“ öffnet die Seite des Paketdienstes mit der Sendungsnummer.";
+"sheet.out.1" = "„Bei … ansehen“ öffnet die Seite des Paketdienstes mit der Sendungsnummer.";
 "sheet.never.title" = "Gibt es nicht";
 "sheet.never.1" = "Kein Konto, keine Anmeldung.";
 "sheet.never.2" = "Keine Werbung, keine Weitergabe an Werbefirmen.";
@@ -260,3 +260,7 @@
 "pickup.choose" = "Paket auswählen";
 "q.welcome.short" = "Alle Pakete und Retouren in einer Liste.";
 "pay.renews" = "Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf.";
+"detail.since" = "%1$@ seit %2$@";
+"me.plan.over" = "Neue Sendungen gehen wieder, sobald weniger als %d aktiv sind.";
+"pickup.empty.none" = "Liegt ein Paket bereit? Füge es hinzu und trage den Code ein.";
+"add.notFound" = "Keine Sendungsnummer gefunden.";

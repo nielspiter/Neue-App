@@ -184,9 +184,15 @@ enum Carriers {
         return stride(from: 0, to: signs.count, by: 4).map { String(signs[$0..<min($0 + 4, signs.count)]) }.joined(separator: " ")
     }
 
+    /// Länger ist keine Sendungsnummer, auch nicht mit Leerzeichen.
+    static let laengsteNummer = 35
+
     /// Was beim Einfügen oder Antippen ins Feld kommt: die erkannte Nummer, sonst der ganze Text statt eines Bruchstücks.
+    /// Leer, wenn keine zu finden ist und der Text länger ist, als eine Nummer sein kann (ganze Mail, Link).
     static func fieldText(from text: String) -> String {
-        extractNumber(from: text) ?? text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let nummer = extractNumber(from: text) { return nummer }
+        let ganz = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return ganz.count > laengsteNummer ? "" : ganz
     }
 
     private static func matches(_ s: String, _ pattern: String) -> Bool {

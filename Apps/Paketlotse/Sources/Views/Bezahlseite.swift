@@ -114,7 +114,8 @@ struct Bezahlseite: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var stufe
-    @State private var gewaehlt: String?
+    /// Nur für Bildschirmfotos: `-shotPlan <Kennung>` wählt ein Abo vor.
+    @State private var gewaehlt: String? = UserDefaults.standard.string(forKey: "shotPlan")
     @State private var kauft = false
     @State private var stelltWiederHer = false
     @State private var meldung: Meldung?
@@ -140,6 +141,8 @@ struct Bezahlseite: View {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf
                     tarifListe(tarife, wahl: wahl).dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, 20)
+                    // Sehr große Schrift: Was beim Kauf gilt, steht direkt unter den Preisen, damit unten nur der Knopf Platz braucht.
+                    if gross, let wahl { klein(wahl.bedingungen()).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 12) }
                     vergleich.padding(.top, 20)
                     // Was ohne Plus geht, in einem Satz statt in Zeilen mit „ja“ auf beiden Seiten.
                     if let frei = core.paywall.freeNote {
@@ -241,7 +244,35 @@ struct Bezahlseite: View {
         }
     }
 
+    @ViewBuilder
     private func tarifZeile(_ tarif: Tarif, an: Bool) -> some View {
+        if gross { tarifZeileGross(tarif, an: an) } else { tarifZeileNormal(tarif, an: an) }
+    }
+
+    /// Sehr große Schrift: Name, darunter Preis und Zeitraum in einer Zeile; der Kreis steht auf Höhe des Namens.
+    private func tarifZeileGross(_ tarif: Tarif, an: Bool) -> some View {
+        let versal = UIFont.preferredFont(forTextStyle: .body, compatibleWith: UITraitCollection(
+            preferredContentSizeCategory: min(stufe, .accessibility2).kategorie)).capHeight
+        return HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Wahlkreis(an: an, groesse: 24)
+                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + versal / 2 }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(tarif.titel).schrift(an ? .stark : .zeile).foregroundStyle(Palette.text)
+                Text(tarif.preis + " " + T("pay.per", tarif.zeitraum)).schrift(an ? .stark : .zeile).foregroundStyle(Palette.text)
+                if tarif.guenstiger, let monat = tarif.proMonat {
+                    Text(T("pay.perMonthValue", monat)).schrift(.neben).foregroundStyle(Palette.neben)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 14)
+        .overlay(alignment: .top) { Linie() }
+        .contentShape(Rectangle())
+    }
+
+    private func tarifZeileNormal(_ tarif: Tarif, an: Bool) -> some View {
         HStack(alignment: .center, spacing: 14) {
             Wahlkreis(an: an)
             FlexRow {
@@ -252,7 +283,7 @@ struct Bezahlseite: View {
                     }
                 }
                 FlexGap()
-                VStack(alignment: gross ? .leading : .trailing, spacing: 0) {
+                VStack(alignment: .trailing, spacing: 0) {
                     Text(tarif.preis).schrift(an ? .stark : .zeile).foregroundStyle(Palette.text)
                     Text(T("pay.per", tarif.zeitraum)).schrift(.neben).foregroundStyle(Palette.neben)
                 }
@@ -341,10 +372,7 @@ struct Bezahlseite: View {
             .buttonStyle(KnopfStil())
             .disabled(tarif == nil || kauft)
             .accessibilityIdentifier("buy")
-            if let tarif {
-                // Bei größter Schrift 23 groß: So passt alles, was gilt, ohne Rollen unter den Knopf.
-                klein(tarif.bedingungen()).multilineTextAlignment(.center).dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            }
+            if !gross, let tarif { klein(tarif.bedingungen()).multilineTextAlignment(.center) }
         }
         .padding(.horizontal, Mass.rand)
         .padding(.top, 12)

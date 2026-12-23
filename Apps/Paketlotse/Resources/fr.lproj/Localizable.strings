@@ -95,7 +95,7 @@
 "sheet.local.2" = "La caméra lit uniquement le numéro. L’image n’est ni enregistrée ni transmise.";
 "sheet.local.3" = "L’iPhone programme lui-même les rappels, sans serveur.";
 "sheet.out.title" = "Envoyé uniquement quand tu touches";
-"sheet.out.1" = "« Voir chez … » ouvre la page du transporteur avec le numéro de suivi.";
+"sheet.out.1" = "« Voir chez … » ouvre la page du transporteur avec le numéro de suivi.";
 "sheet.never.title" = "N’existe pas";
 "sheet.never.1" = "Pas de compte, pas de connexion.";
 "sheet.never.2" = "Pas de pub, pas de transmission à des sociétés publicitaires.";
@@ -260,3 +260,7 @@
 "pickup.choose" = "Choisir un colis";
 "q.welcome.short" = "Tous tes colis et retours dans une liste.";
 "pay.renews" = "Renouvellement automatique. Résiliable jusqu’à 24 heures avant l’échéance.";
+"detail.since" = "%1$@ depuis %2$@";
+"me.plan.over" = "Tu pourras ajouter de nouveaux envois dès que moins de %d seront actifs.";
+"pickup.empty.none" = "Un colis t’attend ? Ajoute-le et saisis le code.";
+"add.notFound" = "Aucun numéro de suivi trouvé.";

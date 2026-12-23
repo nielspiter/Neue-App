@@ -159,6 +159,26 @@ final class AppNav {
         try? context.save()
     }
 
+    /// Stand von Hand gewählt. War das Paket versehentlich als Abholung eingetragen, gehen Code und Frist mit: Mit Code gälte es weiter
+    /// als Abholung. Fünf Sekunden lang umkehrbar, damit ein Vertippen den Code nicht kostet.
+    func waehleStand(_ neu: ShipmentStatus, fuer s: Shipment, in context: ModelContext) {
+        let code = s.pickupCode, frist = s.pickupDeadline, vorher = s.snapshot
+        let keineAbholung = s.needsPickup && (neu == .inTransit || neu == .outForDelivery)
+        if keineAbholung {
+            s.pickupCode = ""
+            s.pickupDeadline = nil
+        }
+        eintragen(neu, fuer: s, in: context)
+        guard keineAbholung, !code.isEmpty || frist != nil else { return }
+        anbieten(T(neu.titleKey), sendung: s.uuid) {
+            guard s.modelContext != nil, !s.isDeleted else { return }
+            s.restore(vorher)
+            s.pickupCode = code
+            s.pickupDeadline = frist
+            try? context.save()
+        }
+    }
+
     /// Aus dem Archiv zurück in die Liste, mit Eintrag im Verlauf.
     func wiederherstellen(_ s: Shipment, in context: ModelContext) { eintragen(.inTransit, fuer: s, in: context) }
 

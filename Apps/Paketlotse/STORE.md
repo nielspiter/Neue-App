@@ -53,7 +53,7 @@ Kein Konto, keine Werbung, kein Zugriff auf dein Postfach. Deine Sendungen werde
 
 Funktioniert mit DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichischer Post, Schweizer Post, PostNL und weltweit über 17TRACK. Pakuno ist unabhängig und gehört zu keinem Paketdienst.
 
-Gratis: bis zu 5 offene Sendungen und 2 offene Retouren mit allen Grundfunktionen. Pakuno Plus (Jahr oder Monat, 7 Tage gratis testen) hebt die Grenzen auf. Kein Wochenabo. Kündbar jederzeit in den iPhone-Einstellungen.
+Gratis: bis zu 5 offene Sendungen und 2 offene Retouren mit allen Grundfunktionen. Pakuno Plus (Jahresabo mit 7 Tagen Gratis-Test oder Monatsabo) hebt die Grenzen auf. Kein Wochenabo. Kündbar jederzeit in den iPhone-Einstellungen.
 
 In 8 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch.
 
@@ -89,7 +89,7 @@ No account, no ads, no access to your mailbox. Your parcels are stored only in t
 
 Works with DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL and worldwide via 17TRACK. Pakuno is independent and does not belong to any carrier.
 
-Free: up to 5 open shipments and 2 open returns with all basic features. Pakuno Plus (yearly or monthly, 7 days free trial) lifts the limits. No weekly subscription. Cancel anytime in the iPhone settings.
+Free: up to 5 open shipments and 2 open returns with all basic features. Pakuno Plus (yearly with a 7-day free trial, or monthly) lifts the limits. No weekly subscription. Cancel anytime in the iPhone settings.
 
 In 8 languages: German, English, French, Spanish, Italian, Portuguese, Dutch, Polish.
 
@@ -123,7 +123,7 @@ Pas de compte, pas de publicité, aucun accès à ta messagerie. Tes colis sont 
 
 Fonctionne avec DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL et dans le monde entier via 17TRACK. Pakuno est indépendant et n’appartient à aucun transporteur.
 
-Gratuit : jusqu’à 5 envois en cours et 2 retours en cours avec toutes les fonctions de base. Pakuno Plus (à l’année ou au mois, 7 jours d’essai gratuit) supprime les limites. Pas d’abonnement hebdomadaire. Résiliable à tout moment dans les réglages de l’iPhone.
+Gratuit : jusqu’à 5 envois en cours et 2 retours en cours avec toutes les fonctions de base. Pakuno Plus (à l’année avec 7 jours d’essai gratuit, ou au mois) supprime les limites. Pas d’abonnement hebdomadaire. Résiliable à tout moment dans les réglages de l’iPhone.
 
 En 8 langues : allemand, anglais, français, espagnol, italien, portugais, néerlandais, polonais.
 
@@ -159,7 +159,7 @@ Sin cuenta, sin publicidad, sin acceso a tu buzón de correo. Tus envíos solo s
 
 Funciona con DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL y en todo el mundo a través de 17TRACK. Pakuno es independiente y no pertenece a ninguna empresa de transporte.
 
-Gratis: hasta 5 envíos abiertos y 2 devoluciones abiertas con todas las funciones básicas. Pakuno Plus (anual o mensual, 7 días de prueba gratis) elimina los límites. Sin suscripción semanal. Cancelable en cualquier momento en los ajustes del iPhone.
+Gratis: hasta 5 envíos abiertos y 2 devoluciones abiertas con todas las funciones básicas. Pakuno Plus (anual con 7 días de prueba gratis, o mensual) elimina los límites. Sin suscripción semanal. Cancelable en cualquier momento en los ajustes del iPhone.
 
 En 8 idiomas: alemán, inglés, francés, español, italiano, portugués, neerlandés, polaco.
 
@@ -195,7 +195,7 @@ Nessun account, nessuna pubblicità, nessun accesso alla tua casella di posta. L
 
 Funziona con DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL e in tutto il mondo tramite 17TRACK. Pakuno è indipendente e non appartiene a nessun corriere.
 
-Gratis: fino a 5 spedizioni aperte e 2 resi aperti con tutte le funzioni di base. Pakuno Plus (annuale o mensile, 7 giorni di prova gratis) elimina i limiti. Nessun abbonamento settimanale. Disdicibile in qualsiasi momento nelle impostazioni dell’iPhone.
+Gratis: fino a 5 spedizioni aperte e 2 resi aperti con tutte le funzioni di base. Pakuno Plus (annuale con 7 giorni di prova gratis, o mensile) elimina i limiti. Nessun abbonamento settimanale. Disdicibile in qualsiasi momento nelle impostazioni dell’iPhone.
 
 In 8 lingue: tedesco, inglese, francese, spagnolo, italiano, portoghese, olandese, polacco.
 
@@ -231,7 +231,7 @@ Sem conta, sem publicidade, sem acesso à sua caixa de correio. As suas encomend
 
 Funciona com DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL e em todo o mundo através do 17TRACK. O Pakuno é independente e não pertence a nenhuma transportadora.
 
-Grátis: até 5 encomendas em aberto e 2 devoluções em aberto com todas as funções básicas. O Pakuno Plus (anual ou mensal, 7 dias de teste grátis) elimina os limites. Sem subscrição semanal. Cancelável a qualquer momento nas definições do iPhone.
+Grátis: até 5 encomendas em aberto e 2 devoluções em aberto com todas as funções básicas. O Pakuno Plus (anual com 7 dias de teste grátis, ou mensal) elimina os limites. Sem subscrição semanal. Cancelável a qualquer momento nas definições do iPhone.
 
 Em 8 idiomas: alemão, inglês, francês, espanhol, italiano, português, neerlandês, polaco.
 
@@ -267,7 +267,7 @@ Geen account, geen reclame, geen toegang tot je mailbox. Je zendingen worden all
 
 Werkt met DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL en wereldwijd via 17TRACK. Pakuno is onafhankelijk en hoort bij geen enkele vervoerder.
 
-Gratis: tot 5 open zendingen en 2 open retouren met alle basisfuncties. Pakuno Plus (per jaar of per maand, 7 dagen gratis proberen) heft de grenzen op. Geen weekabonnement. Altijd opzegbaar in de iPhone-instellingen.
+Gratis: tot 5 open zendingen en 2 open retouren met alle basisfuncties. Pakuno Plus (per jaar met 7 dagen gratis proberen, of per maand) heft de grenzen op. Geen weekabonnement. Altijd opzegbaar in de iPhone-instellingen.
 
 In 8 talen: Duits, Engels, Frans, Spaans, Italiaans, Portugees, Nederlands, Pools.
 
@@ -303,7 +303,7 @@ Bez konta, bez reklam, bez dostępu do twojej skrzynki pocztowej. Twoje przesył
 
 Działa z DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL oraz na całym świecie przez 17TRACK. Pakuno jest niezależny i nie należy do żadnego przewoźnika.
 
-Za darmo: do 5 otwartych przesyłek i 2 otwarte zwroty ze wszystkimi podstawowymi funkcjami. Pakuno Plus (rocznie lub miesięcznie, 7 dni na próbę za darmo) znosi limity. Bez subskrypcji tygodniowej. Można zrezygnować w każdej chwili w ustawieniach iPhone’a.
+Za darmo: do 5 otwartych przesyłek i 2 otwarte zwroty ze wszystkimi podstawowymi funkcjami. Pakuno Plus (rocznie z 7 dniami próby za darmo lub miesięcznie) znosi limity. Bez subskrypcji tygodniowej. Można zrezygnować w każdej chwili w ustawieniach iPhone’a.
 
 W 8 językach: niemiecki, angielski, francuski, hiszpański, włoski, portugalski, holenderski, polski.
 

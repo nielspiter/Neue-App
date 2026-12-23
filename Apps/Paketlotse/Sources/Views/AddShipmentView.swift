@@ -20,6 +20,8 @@ struct AddShipmentView: View {
     @State private var camera = CameraAccess.unknown
     /// Liegt Text in der Zwischenablage? Nur nachsehen, nicht lesen (keine Rückfrage von iOS).
     @State private var canPaste = UIPasteboard.general.hasStrings
+    /// Eingefügt oder angetippt, aber ohne Nummer darin: Das Feld bleibt leer, darunter steht warum.
+    @State private var nichtsGefunden = false
     @FocusState private var feld: Feld?
 
     private enum Feld { case nummer, name }
@@ -52,7 +54,7 @@ struct AddShipmentView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if clean.isEmpty { aufnahme } else { dienst }
                     numberField
-                    if !clean.isEmpty { nameUndSichern } else if stufe.isAccessibilitySize, canPaste { einfuegen.padding(.top, 20) }
+                    if clean.isEmpty { unterLeeremFeld } else { nameUndSichern }
                 }
                 .padding(.horizontal, Mass.rand)
                 .padding(.bottom, 24)
@@ -108,6 +110,16 @@ struct AddShipmentView: View {
     /// einzufügen, und iOS zeigte den Knopf nur blass und gesperrt: Dann entfällt er.
     private var einfuegen: some View {
         PasteBar(onText: take).fixedSize().accessibilityIdentifier("pasteButton")
+    }
+
+    @ViewBuilder
+    private var unterLeeremFeld: some View {
+        if nichtsGefunden {
+            Text(T("add.notFound")).schrift(.neben).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
+                .accessibilityIdentifier("notFound")
+        }
+        if stufe.isAccessibilitySize, canPaste { einfuegen.padding(.top, 20) }
     }
 
     private func hinweis(_ text: String) -> some View {
@@ -212,6 +224,7 @@ struct AddShipmentView: View {
                 .focused($feld, equals: .nummer)
                 .onChange(of: number) { _, neu in
                     carrierID = nil
+                    nichtsGefunden = false
                     if neu.contains("\n") { number = neu.replacingOccurrences(of: "\n", with: "") }
                 }
                 .accessibilityIdentifier("numberField")
@@ -246,7 +259,12 @@ struct AddShipmentView: View {
 
     private func take(_ text: String) {
         let found = Carriers.fieldText(from: text)
-        guard !found.isEmpty else { return }
+        guard !found.isEmpty else {
+            Haptics.warning()
+            nichtsGefunden = true
+            UIAccessibility.post(notification: .announcement, argument: T("add.notFound"))
+            return
+        }
         Haptics.success()
         number = Carriers.extractNumber(from: text) == nil ? found : Carriers.grouped(found)
         carrierID = nil
@@ -355,7 +373,8 @@ struct LabelScanner: UIViewControllerRepresentable {
 
         func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) {
             guard let s = text(of: item) else { return }
-            done = true
+            // Ohne Nummer im Text geht das Lesen von selbst weiter.
+            done = !Carriers.fieldText(from: s).isEmpty
             onText(s)
         }
 

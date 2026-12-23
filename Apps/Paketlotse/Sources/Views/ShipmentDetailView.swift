@@ -28,10 +28,12 @@ struct ShipmentDetailView: View {
         } inhalt: {
             KopfBild(sendungen: [shipment])
             name
-            if shipment.hasName { Text(shipment.carrier.displayName).schrift(.unterzeile).foregroundStyle(Palette.neben) }
+            if !unterzeile.isEmpty {
+                Text(unterzeile).schrift(.unterzeile).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true)
+            }
             if shipment.needsPickup { liegtBereit } else { standZeile.padding(.top, 16) }
-            wege.padding(.top, 24)
-            angaben.padding(.top, 24)
+            if shipment.isOpen { wege.padding(.top, shipment.needsPickup ? 28 : 24) }
+            angaben.padding(.top, shipment.isOpen ? 24 : 16)
         }
         .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("action.delete"), role: .destructive) {
@@ -79,9 +81,19 @@ struct ShipmentDetailView: View {
             .accessibilityIdentifier("shipmentName")
     }
 
+    /// „DHL · Packstation 127“. Bei sehr großer Schrift steht der Ort unter der Frist.
+    private var unterzeile: String {
+        [shipment.hasName ? shipment.carrier.displayName : "", shipment.needsPickup && !gross ? shipment.placeShort : ""]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
     /// Drei Punkte: was man selten braucht.
     private var menue: some View {
         Menu {
+            if shipment.needsPickup {
+                Button { abholung = Bearbeitung(sendung: shipment) } label: { Label(T("pickup.edit"), systemImage: "pencil") }
+                    .accessibilityIdentifier("editPickup")
+            }
             if !shipment.isOpen {
                 Button { nav.wiederherstellen(shipment, in: context) } label: { Label(T("action.restore"), systemImage: "arrow.uturn.left") }
             }
@@ -103,19 +115,29 @@ struct ShipmentDetailView: View {
 
     // MARK: Stand
 
-    /// Liegt zur Abholung: Code und Frist statt des Stands.
+    /// Liegt zur Abholung: Code und Klebeband wie auf „Abholen“ statt des Stands. Antippen öffnet „Angaben ändern“, wie der Eintrag im Menü.
     private var liegtBereit: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CodeText(sendung: shipment).padding(.top, 16)
-            if let frist = shipment.fristKurz(now: nav.heute) {
-                ZusatzText(vorn: gross ? "" : shipment.placeShort, zusatz: frist).schrift(.unterzeile)
-                if gross { Text(shipment.placeShort).schrift(.unterzeile).foregroundStyle(Palette.neben) }
-            } else {
-                Text(shipment.placeShort).schrift(.unterzeile).foregroundStyle(Palette.neben)
-                FristFehlt { abholung = Bearbeitung(sendung: shipment) }.padding(.top, 12)
-            }
+        let ohneCode = shipment.codeText.isEmpty
+        return VStack(alignment: .leading, spacing: 0) {
+            Button { abholung = Bearbeitung(sendung: shipment, code: ohneCode) } label: { codeUndFrist(ohneCode: ohneCode) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(([shipment.codeGesprochen] + shipment.fristGesprochen(now: nav.heute)).joined(separator: ", "))
+                .accessibilityHint(T("pickup.edit"))
+                .accessibilityIdentifier("detailCode")
+            if shipment.pickupDeadline == nil { FristFehlt { abholung = Bearbeitung(sendung: shipment) }.padding(.top, 12) }
+            if gross { Text(shipment.placeShort).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 4) }
         }
         .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, ohneCode || gross ? 16 : 20)
+    }
+
+    private func codeUndFrist(ohneCode: Bool) -> some View {
+        VStack(alignment: .leading, spacing: gross ? 4 : 12) {
+            if ohneCode || gross { CodeText(sendung: shipment) } else { GrosserCode(code: shipment.codeText) }
+            if shipment.pickupDeadline != nil { AbholFrist(sendung: shipment) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 
     private var standZeile: some View {
@@ -129,10 +151,10 @@ struct ShipmentDetailView: View {
                         ForEach(ShipmentStatus.selectable) { Text(T($0.titleKey)).tag($0) }
                     }
                 } label: {
-                    WahlWert(text: T(shipment.status.titleKey), stil: .stark, farbe: shipment.status.isException ? Palette.problem : Palette.text)
+                    WahlWert(text: shipment.standText(now: nav.heute), stil: .stark, farbe: shipment.status.isException ? Palette.problem : Palette.text)
                 }
                 .accessibilityLabel(T("detail.status"))
-                .accessibilityValue(T(shipment.status.titleKey) + ", " + herkunft)
+                .accessibilityValue(shipment.standText(now: nav.heute) + ", " + herkunft)
                 .accessibilityIdentifier("status")
             }
             Text(herkunft).schrift(.neben).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
@@ -157,14 +179,14 @@ struct ShipmentDetailView: View {
                 nav.angekommen(shipment, text: T("status.delivered"), in: context)
             } else {
                 Haptics.tap()
-                nav.eintragen(neu, fuer: shipment, in: context)
+                nav.waehleStand(neu, fuer: shipment, in: context)
             }
         }
     }
 
     // MARK: Knöpfe
 
-    /// Genau ein gefüllter Knopf: Code eintragen, Abgeholt, Heute wieder in Zustellung oder der Weg zum Dienst.
+    /// Genau ein gefüllter Knopf: Code eintragen, Abgeholt, Heute wieder in Zustellung oder der Weg zum Dienst. Darunter höchstens eine zweite Aktion.
     private var wege: some View {
         VStack(spacing: 0) {
             if shipment.needsPickup {
@@ -182,30 +204,45 @@ struct ShipmentDetailView: View {
                 Button(T("detail.againToday")) { setze(.outForDelivery) }
                     .buttonStyle(KnopfStil())
                     .accessibilityIdentifier("againToday")
-            }
-            if let url = shipment.carrier.trackingURL(for: shipment.number) {
-                let titel = T("detail.open", shipment.carrier.displayName)
-                if shipment.needsPickup || shipment.canRepeatDelivery(now: nav.heute) {
-                    TextKnopf(titel) { openURL(url) }.padding(.top, 20)
-                } else if shipment.isOpen {
-                    Button(titel) { openURL(url) }.buttonStyle(KnopfStil())
-                } else {
-                    TextKnopf(titel) { openURL(url) }
+                TextKnopf(T("detail.arrived")) { setze(.delivered) }.padding(.top, 20).accessibilityIdentifier("arrived")
+            } else {
+                if let url = dienstSeite {
+                    Button(dienstTitel) { openURL(url) }.buttonStyle(KnopfStil())
+                    // Die Nummer steht in der Adresse der Seite. Die Zwischenablage bleibt unberührt, kopiert wird nur auf Tippen (Nummer-Zeile).
+                    Text(dienstHinweis).schrift(.klein).foregroundStyle(Palette.neben)
+                        .multilineTextAlignment(gross ? .leading : .center).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: gross ? .leading : .center)
+                        .padding(.top, 8)
                 }
-                // Die Nummer steht in der Adresse der Seite. Die Zwischenablage bleibt unberührt, kopiert wird nur auf Tippen (Nummer-Zeile).
-                Text(T("detail.open.footer", shipment.carrier.displayName)).schrift(.klein).foregroundStyle(Palette.neben)
-                    .multilineTextAlignment(gross ? .leading : .center).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: gross ? .leading : .center)
-                    .padding(.top, 8)
-            }
-            if shipment.needsPickup {
-                if !shipment.codeNoetig {
-                    TextKnopf(T("pickup.edit"), farbe: Palette.neben) { abholung = Bearbeitung(sendung: shipment) }.padding(.top, 16)
-                }
-            } else if shipment.isOpen {
                 TextKnopf(T("detail.arrived")) { setze(.delivered) }.padding(.top, 16).accessibilityIdentifier("arrived")
             }
         }
+    }
+
+    private var dienstSeite: URL? { shipment.carrier.trackingURL(for: shipment.number) }
+    private var dienstTitel: String { T("detail.open", shipment.carrier.displayName) }
+    private var dienstHinweis: String { T("detail.open.footer", shipment.carrier.displayName) }
+    /// Ist der Weg zum Dienst nicht der Hauptknopf, steht er als Zeile unter der Nummer.
+    private var dienstAlsZeile: Bool { !shipment.isOpen || shipment.needsPickup || shipment.canRepeatDelivery(now: nav.heute) }
+
+    private func dienstZeile(_ url: URL) -> some View {
+        Button { openURL(url) } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(dienstTitel).schrift(.zeile).foregroundStyle(Palette.text)
+                    Text(dienstHinweis).schrift(.klein).foregroundStyle(Palette.neben)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Pfeil()
+            }
+            .padding(.vertical, 12)
+            .overlay(alignment: .top) { Linie() }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("openCarrier")
     }
 
     private func abgeholt() {
@@ -221,6 +258,7 @@ struct ShipmentDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             if shipment.needsPickup { standZeile.padding(.bottom, 16) }
             nummer
+            if dienstAlsZeile, let url = dienstSeite { dienstZeile(url) }
             if shipment.isOpen, !shipment.needsPickup {
                 DatumZeile(titel: T("detail.expected"), leer: T("detail.addExpected"), tag: $shipment.expectedDate)
             }

@@ -54,19 +54,19 @@ struct ProfileView: View {
 
     // MARK: Gruppen
 
-    /// Beide Gratis-Grenzen als gleich gebaute Zeilen, darunter, wann ein Platz frei wird. Mit Plus nur die Zahlen.
+    /// Beide Gratis-Grenzen als gleich gebaute Zeilen, unter den Sendungen, wann dort ein Platz frei wird. Mit Plus nur die Zahlen.
     private var gruppePlaetze: some View {
         let plus = core.purchases.hasAccess
         return VStack(alignment: .leading, spacing: 0) {
             if plus { wertZeile(T("ich.plusActive")) { Image(systemName: "checkmark").foregroundStyle(Palette.text) } }
             anzahl("me.count.shipments", offeneSendungen, von: plus ? nil : Ledger.freeOpenShipments)
-            anzahl("me.count.returns", returns.filter { $0.phase != .done }.count, von: plus ? nil : Ledger.freeOpenReturns)
             if !plus {
-                Text(T("me.plan.free")).schrift(.neben).foregroundStyle(Palette.neben)
+                Text(Ledger.platzSatz(offen: offeneSendungen)).schrift(.neben).foregroundStyle(Palette.neben)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4).padding(.bottom, 16)
-                PfeilZeile(T("ich.plus")) { Kasse.shared.offen = true }
+                    .padding(.bottom, 16)
             }
+            anzahl("me.count.returns", returns.filter { $0.phase != .done }.count, von: plus ? nil : Ledger.freeOpenReturns)
+            if !plus { PfeilZeile(T("ich.plus")) { Kasse.shared.offen = true } }
         }
     }
 
@@ -194,7 +194,7 @@ struct DataSheetView: View {
                     Text(T(titel)).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.bottom, 12)
                         .accessibilityAddTraits(.isHeader)
                     ForEach(saetze, id: \.self) { satz in
-                        Zeile { Text(T(satz)).fixedSize(horizontal: false, vertical: true) }
+                        Zeile { Text(T(satz)).fixedSize(horizontal: false, vertical: true).padding(.vertical, 8) }
                     }
                 }
                 .padding(.top, 32)
