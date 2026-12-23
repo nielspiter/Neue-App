@@ -238,7 +238,7 @@ enum TaskShots {
         }
         shoes.stage = .listed
         shoes.listedAt = .now
-        for (item, amount, place) in [(sneaker, 24.0, Boerse.ID.kleinanzeigen), (boots, 32.0, .vinted)] {
+        for (item, amount, place) in [(sneaker, 24.0, Boerse.ID.kleinanzeigen), (boots, 32.0, Boerse.ID.vinted)] {
             item.soldPrice = amount
             item.soldPlatformRaw = place.rawValue
         }
@@ -247,7 +247,7 @@ enum TaskShots {
             for item in all.dropFirst() { context.delete(item) }
         case "12", "30":
             // Kopien der offenen und übergebenen Teile mit weiteren Beispielfotos.
-            let more = [("Cremefarbener Strickpullover", "show-strick", 28.0), ("Winterjacke", "sample-5", 65), ("Lederschuhe", "sample-2", 38),
+            let more: [(String, String, Double)] = [("Cremefarbener Strickpullover", "show-strick", 28.0), ("Winterjacke", "sample-5", 65), ("Lederschuhe", "sample-2", 38),
                         ("Küchenstuhl", "show-stuhl", 25), ("Taschenuhr", "show-uhr", 120), ("Stiefel, Größe 39", "sample-4", 35)]
             for index in 0..<((Int(stock) ?? 12) - 3) {
                 guard var analysis = shoes.analysis else { break }

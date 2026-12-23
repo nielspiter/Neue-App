@@ -199,9 +199,14 @@ struct BottomArea<Content: View>: View {
 
 /// Ruhiger zweiter Knopf unter dem Hauptknopf (nur Text).
 struct QuietTextButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
+    func makeBody(configuration: Configuration) -> some View { QuietTextButtonBody(configuration: configuration) }
+}
 
-    func makeBody(configuration: Configuration) -> some View {
+private struct QuietTextButtonBody: View {
+    @Environment(\.isEnabled) private var isEnabled
+    let configuration: ButtonStyleConfiguration
+
+    var body: some View {
         let style = SurfaceStyle.current
         configuration.label
             .font(.body.weight(.medium))

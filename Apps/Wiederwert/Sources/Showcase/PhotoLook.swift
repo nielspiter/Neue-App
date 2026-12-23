@@ -174,10 +174,10 @@ enum ItemShape: Equatable {
 
     var showsWhole: Bool { self == .furniture || self == .device }
 
-    private static let furniture = ["stuhl", "sessel", "sofa", "couch", "tisch", "regal", "schrank", "kommode", "bett", "hocker", "möbel",
+    private static let furnitureWords = ["stuhl", "sessel", "sofa", "couch", "tisch", "regal", "schrank", "kommode", "bett", "hocker", "möbel",
                                     "vitrine", "sideboard", "chair", "table", "shelf", "wardrobe", "drawer", "furniture", "stool", "cabinet",
                                     "teppich", "spiegel"]
-    private static let device = ["toaster", "ofen", "radio", "kamera", "handy", "telefon", "tablet", "laptop", "notebook", "monitor", "fernseher",
+    private static let deviceWords = ["toaster", "ofen", "radio", "kamera", "handy", "telefon", "tablet", "laptop", "notebook", "monitor", "fernseher",
                                  "drucker", "lautsprecher", "kopfhörer", "konsole", "maschine", "mixer", "gerät", "staubsauger", "lampe",
                                  "camera", "phone", "speaker", "headphone", "console", "machine", "device", "vacuum", "lamp", "wecker", "uhr", "watch", "clock"]
     // Verglichen wird das Wortende: „Handytasche“ ist kein Gerät, „Tischdecke“ kein Möbel.
@@ -186,8 +186,8 @@ enum ItemShape: Equatable {
         if let group, !group.isEmpty, group != "other" { return .wearable }
         let words = (category + " " + title).lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { $0.count > 2 }
         func hit(_ list: [String]) -> Bool { words.contains { word in list.contains { word.hasSuffix($0) || word.hasSuffix($0 + "s") } } }
-        if hit(furniture) { return .furniture }
-        if hit(device) { return .device }
+        if hit(furnitureWords) { return .furniture }
+        if hit(deviceWords) { return .device }
         return group == "other" ? .other : .wearable
     }
 
