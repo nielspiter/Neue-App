@@ -105,7 +105,7 @@
 "paywall.sub" = "Für alle, die viel bestellen und zurückschicken.";
 "paywall.b.unlimited" = "Offene Sendungen";
 "paywall.b.returns" = "Offene Retouren";
-"paywall.free" = "Erinnerungen, werbefrei und ohne Konto: immer gratis.";
+"paywall.free" = "Erinnerungen, werbefrei und ohne Konto: immer gratis.";
 
 "q.welcome.title" = "Der Abholcode, groß genug zum Vorzeigen.";
 "q.finish" = "Erste Sendung hinzufügen";
@@ -130,7 +130,7 @@
 "returns.next.setDeadline" = "Rücksendefrist eintragen";
 "status.attempted" = "Zustellversuch";
 "status.delayed" = "Verzögert";
-"me.plan.free" = "Ein Platz wird frei, sobald eine Sendung zugestellt ist.";
+"me.plan.free" = "Ein Platz wird frei, sobald eine Sendung zugestellt ist.";
 "settings.remind.expected" = "Liefertag";
 "settings.remind.pickup" = "Abholfrist (Vortag)";
 "settings.remind.returnBy" = "Rücksendefrist (2 Tage vorher)";

@@ -348,6 +348,8 @@ struct Bezahlseite: View {
         }
         .padding(.horizontal, Mass.rand)
         .padding(.top, 12)
+        // iPhones mit Home-Taste haben unten keinen eigenen Rand.
+        .padding(.bottom, 8)
         .frame(maxWidth: Mass.breiteste)
         .frame(maxWidth: .infinity)
         .background(Palette.grund.ignoresSafeArea(edges: .bottom))
