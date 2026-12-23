@@ -140,7 +140,8 @@ struct MeView: View {
         return layout {
             Text(title).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
             if !large { Spacer() }
-            control()
+            // Apples Auswahl schneidet lange Wörter in den größten Stufen ab.
+            control().dynamicTypeSize(...DynamicTypeSize.accessibility2).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 14).padding(.vertical, large ? 10 : 0).frame(minHeight: 52)
     }

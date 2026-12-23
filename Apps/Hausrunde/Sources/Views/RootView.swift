@@ -137,8 +137,10 @@ struct RootView: View {
                let lake = routes.first(where: { $0.id == DemoData.lakeID }) {
                 // Wie gerade gelaufen: Vergleich mit der Bestzeit (eine frühere Einheit).
                 let target = Library.target(for: lake, activities: all.filter { $0.id != last.id })
-                finished = Recording(sport: last.sport, start: last.start, points: last.points, moving: last.moving,
-                                     distance: last.distance, target: target)
+                let recording = Recording(sport: last.sport, start: last.start, points: last.points, moving: last.moving,
+                                          distance: last.distance, target: target)
+                // Erst wenn das Fenster steht, sonst verschluckt iOS das Blatt manchmal.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { finished = recording }
             }
         default:
             break

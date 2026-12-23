@@ -426,17 +426,22 @@ struct RouteResult: View {
             guard points.count > 1, index.count == points.count,
                   let place = RouteGlyph.projector(points, in: size, inset: Self.inset) else { return }
             let mapped = points.map(place)
-            // Stück für Stück, damit Farbe und Breite am Abschnitt wechseln.
+            let verdicts = index.map { RouteVerdict.of($0 < gaps.count ? gaps[$0] : nil) }
+            // Stück für Stück, damit Farbe und Breite wechseln. Gleiche Nachbarn werden ein Strich, sonst stünde zwischen zwei schnellen
+            // Kilometern eine Naht; ein gewählter Kilometer bleibt für sich.
+            func joins(_ a: Int, _ b: Int) -> Bool {
+                index[a] == index[b] || (verdicts[a] == verdicts[b] && index[a] != selected && index[b] != selected)
+            }
             var from = 0
             while from < points.count - 1 {
                 var to = from + 1
-                while to < points.count - 1, index[to] == index[from] { to += 1 }
+                while to < points.count - 1, joins(to, from) { to += 1 }
                 var path = Path()
                 path.move(to: mapped[from])
                 for i in (from + 1)...to {
                     if points[i].gap == true { path.move(to: mapped[i]) } else { path.addLine(to: mapped[i]) }
                 }
-                let verdict = RouteVerdict.of(index[from] < gaps.count ? gaps[index[from]] : nil)
+                let verdict = verdicts[from]
                 let quiet = selected != nil && selected != index[from]
                 if verdict == .faster, !quiet, ctx.environment.colorScheme == .light {
                     ctx.stroke(path, with: .color(S.flagEdge), style: StrokeStyle(lineWidth: verdict.width + 2, lineCap: .round, lineJoin: .round))

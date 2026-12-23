@@ -89,6 +89,7 @@ struct SummaryView: View {
             }
             .padding(16)
         }
+        .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotSplits") ? .bottom : .top)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if case .new(let r) = mode { saveButton(r) }
         }
