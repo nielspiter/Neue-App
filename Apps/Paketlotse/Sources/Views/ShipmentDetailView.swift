@@ -14,7 +14,10 @@ struct ShipmentDetailView: View {
     @Environment(\.accessibilityReduceMotion) private var ruhig
     @State private var confirmDelete = false
     @State private var copied = false
-    @State private var abholung = false
+    @State private var abholung: Bearbeitung?
+    /// Ein Name, der getrennt dasteht, wird erst beim Antippen zum Feld: In einem Feld kann iOS nicht nach Silben trennen.
+    @State private var nameOffen = false
+    @FocusState private var schreibtName: Bool
     @State private var notiz = false
 
     private var gross: Bool { stufe.isAccessibilitySize }
@@ -32,24 +35,43 @@ struct ShipmentDetailView: View {
         }
         .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("action.delete"), role: .destructive) {
-                nav.vergessen()
-                context.delete(shipment)
-                try? context.save()
+                nav.loeschen(shipment, in: context)
                 dismiss()
             }
         }
-        .sheet(isPresented: $abholung) { PickupEditor(shipment: shipment) }
+        .sheet(item: $abholung) { PickupEditor(shipment: $0.sendung, mitCode: $0.code) }
         .sheet(isPresented: $notiz) { NotizBlatt(shipment: shipment) }
         .onDisappear { try? context.save() }
     }
 
     /// Der Name steht groß oben und lässt sich dort ändern; ohne Namen steht da, wie die Sendung sonst heißt.
+    @ViewBuilder
     private var name: some View {
+        let messen = Stil.titel.gemessen(stufe), breite = Mass.textBreite
+        let passt = shipment.displayTitle.components(separatedBy: " ").allSatisfy { ($0 as NSString).size(withAttributes: messen).width <= breite }
+        if passt || nameOffen || schreibtName {
+            nameFeld
+        } else {
+            Button { nameOffen = true } label: {
+                Getrennt(shipment.displayTitle).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("shipmentName")
+        }
+    }
+
+    private var nameFeld: some View {
         TextField(T("add.name"), text: $shipment.title, prompt: Text(shipment.displayTitle).foregroundStyle(Palette.text), axis: .vertical)
             .schrift(.titel)
-            .langeWoerter(shipment.displayTitle)
             .foregroundStyle(Palette.text)
             .submitLabel(.done)
+            .focused($schreibtName)
+            .onAppear { if nameOffen { schreibtName = true } }
+            .onChange(of: schreibtName) { _, an in if !an { nameOffen = false } }
             .onChange(of: shipment.title) { _, neu in
                 if neu.contains("\n") { shipment.title = neu.replacingOccurrences(of: "\n", with: "") }
             }
@@ -61,7 +83,7 @@ struct ShipmentDetailView: View {
     private var menue: some View {
         Menu {
             if !shipment.isOpen {
-                Button { shipment.reopen(in: context) } label: { Label(T("action.restore"), systemImage: "arrow.uturn.left") }
+                Button { nav.wiederherstellen(shipment, in: context) } label: { Label(T("action.restore"), systemImage: "arrow.uturn.left") }
             }
             Menu(T("detail.changeCarrier")) {
                 Picker(T("detail.carrier"), selection: $shipment.carrierID) {
@@ -85,12 +107,12 @@ struct ShipmentDetailView: View {
     private var liegtBereit: some View {
         VStack(alignment: .leading, spacing: 0) {
             CodeText(sendung: shipment).padding(.top, 16)
-            if let frist = shipment.fristKurz() {
+            if let frist = shipment.fristKurz(now: nav.heute) {
                 ZusatzText(vorn: gross ? "" : shipment.placeShort, zusatz: frist).schrift(.unterzeile)
                 if gross { Text(shipment.placeShort).schrift(.unterzeile).foregroundStyle(Palette.neben) }
             } else {
                 Text(shipment.placeShort).schrift(.unterzeile).foregroundStyle(Palette.neben)
-                TextKnopf(T("pickup.setDeadline"), mittig: false) { abholung = true }.padding(.top, 12)
+                FristFehlt { abholung = Bearbeitung(sendung: shipment) }.padding(.top, 12)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -124,7 +146,7 @@ struct ShipmentDetailView: View {
             guard neu != shipment.status else { return }
             setze(neu)
             // Zum Abholen fehlen jetzt Code und Frist: danach fragen statt etwas anzunehmen.
-            if neu == .pickupReady, shipment.codeText.isEmpty || shipment.pickupDeadline == nil { abholung = true }
+            if neu == .pickupReady, shipment.codeText.isEmpty || shipment.pickupDeadline == nil { abholung = Bearbeitung(sendung: shipment) }
         })
     }
 
@@ -135,35 +157,35 @@ struct ShipmentDetailView: View {
                 nav.angekommen(shipment, text: T("status.delivered"), in: context)
             } else {
                 Haptics.tap()
-                shipment.archived = false
-                shipment.record(neu)
-                try? context.save()
+                nav.eintragen(neu, fuer: shipment, in: context)
             }
         }
     }
 
     // MARK: Knöpfe
 
-    /// Genau ein gefüllter Knopf: Abgeholt, Heute wieder in Zustellung oder der Weg zum Dienst.
+    /// Genau ein gefüllter Knopf: Code eintragen, Abgeholt, Heute wieder in Zustellung oder der Weg zum Dienst.
     private var wege: some View {
         VStack(spacing: 0) {
             if shipment.needsPickup {
-                Button(T("pickup.done")) {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        Haptics.success()
-                        nav.angekommen(shipment, text: T("pickup.done"), in: context)
-                    }
+                if shipment.codeNoetig {
+                    Button(T("pickup.enterCode")) { abholung = Bearbeitung(sendung: shipment, code: true) }
+                        .buttonStyle(KnopfStil())
+                        .accessibilityIdentifier("detailEnterCode")
+                    TextKnopf(T("pickup.done"), aktion: abgeholt).padding(.top, 20).accessibilityIdentifier("detailPickedUp")
+                } else {
+                    Button(T("pickup.done"), action: abgeholt)
+                        .buttonStyle(KnopfStil())
+                        .accessibilityIdentifier("detailPickedUp")
                 }
-                .buttonStyle(KnopfStil())
-                .accessibilityIdentifier("detailPickedUp")
-            } else if shipment.canRepeatDelivery() {
+            } else if shipment.canRepeatDelivery(now: nav.heute) {
                 Button(T("detail.againToday")) { setze(.outForDelivery) }
                     .buttonStyle(KnopfStil())
                     .accessibilityIdentifier("againToday")
             }
             if let url = shipment.carrier.trackingURL(for: shipment.number) {
                 let titel = T("detail.open", shipment.carrier.displayName)
-                if shipment.needsPickup || shipment.canRepeatDelivery() {
+                if shipment.needsPickup || shipment.canRepeatDelivery(now: nav.heute) {
                     TextKnopf(titel) { openURL(url) }.padding(.top, 20)
                 } else if shipment.isOpen {
                     Button(titel) { openURL(url) }.buttonStyle(KnopfStil())
@@ -177,10 +199,19 @@ struct ShipmentDetailView: View {
                     .padding(.top, 8)
             }
             if shipment.needsPickup {
-                TextKnopf(T("pickup.edit"), farbe: Palette.neben) { abholung = true }.padding(.top, 16)
+                if !shipment.codeNoetig {
+                    TextKnopf(T("pickup.edit"), farbe: Palette.neben) { abholung = Bearbeitung(sendung: shipment) }.padding(.top, 16)
+                }
             } else if shipment.isOpen {
                 TextKnopf(T("detail.arrived")) { setze(.delivered) }.padding(.top, 16).accessibilityIdentifier("arrived")
             }
+        }
+    }
+
+    private func abgeholt() {
+        withAnimation(.easeInOut(duration: 0.2)) {
+            Haptics.success()
+            nav.angekommen(shipment, text: T("pickup.done"), in: context)
         }
     }
 
@@ -261,13 +292,14 @@ struct ShipmentDetailView: View {
 /// Ein früherer Stand mit seiner Zeit. Kommt er vom Dienst, steht es dabei.
 private struct VerlaufZeile: View {
     let eintrag: TrackEvent
+    @Environment(AppNav.self) private var nav
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             FlexRow(alignment: .firstTextBaseline) {
                 Text(T(eintrag.status.titleKey)).schrift(.zeile).foregroundStyle(Palette.text)
                 FlexGap()
-                Text(eintrag.date.dayAndTime()).schrift(.unterzeile).foregroundStyle(Palette.neben)
+                Text(eintrag.date.dayAndTime(now: nav.heute)).schrift(.unterzeile).foregroundStyle(Palette.neben)
             }
             if !zusatz.isEmpty { Text(zusatz).schrift(.klein).foregroundStyle(Palette.neben) }
         }
@@ -298,7 +330,7 @@ private struct NotizBlatt: View {
             Kopfzeile(links: .schliessen) { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    Text(T("detail.note")).schrift(.titel).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
+                    Getrennt(T("detail.note")).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
                     ClearField(T("detail.note"), text: $text, axis: .vertical).schrift(.zeile).focused($schreibt)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -316,6 +348,7 @@ private struct NotizBlatt: View {
         .padding(.horizontal, Mass.rand)
         .padding(.top, 8)
         .background(Palette.grund.ignoresSafeArea())
+        .interactiveDismissDisabled(text != shipment.note)
         .onAppear { schreibt = true }
     }
 }

@@ -1,5 +1,7 @@
 import XCTest
 import SwiftData
+import SwiftUI
+import UIKit
 @testable import Paketlotse
 
 final class CarrierTests: XCTestCase {
@@ -289,7 +291,7 @@ final class WirkungTests: XCTestCase {
         let suite = "test.reset.\(UUID().uuidString)"
         let store = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { store.removePersistentDomain(forName: suite) }
-        let keys = [AppLang.key, Prefs.appearanceKey, Prefs.remindersKey] + ReminderPlanner.Kind.allCases.map(\.key)
+        let keys = [AppLang.key, Prefs.appearanceKey, Prefs.remindersKey, Prefs.bandGesehenKey] + ReminderPlanner.Kind.allCases.map(\.key)
         for key in keys { store.set("x", forKey: key) }
         Ledger.resetSettings(store)
         for key in keys { XCTAssertNil(store.object(forKey: key), key) }
@@ -394,12 +396,12 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(RetourenSchritt(sent).text, T("returns.next.refund", day(10).shortDay))
     }
 
-    /// P6
+    /// P6, D6: Was gratis ist, steht nicht als Vorteil von Plus in der Tabelle, sondern im Satz darunter. Jede Zeile zeigt einen echten Unterschied.
     func testFreeFeaturesAreMarkedFree() {
-        let rows = AppRecipe.paywall.benefits
-        for key in ["paywall.b.reminders", "paywall.b.noads"] {
-            XCTAssertEqual(rows.first { $0.text == T(key) }?.freeValue, T("pay.yes"), key)
-        }
+        let seite = AppRecipe.paywall
+        XCTAssertEqual(seite.benefits.map(\.text), [T("paywall.b.unlimited"), T("paywall.b.returns")])
+        for zeile in seite.benefits { XCTAssertNotEqual(zeile.freeValue, zeile.premiumValue, zeile.text) }
+        XCTAssertEqual(seite.freeNote, T("paywall.free"))
     }
 }
 
@@ -748,5 +750,268 @@ final class AnzeigeTests: XCTestCase {
         let dollar = Decimal.FormatStyle.Currency(code: "USD", locale: Locale(identifier: "en_US"))
         XCTAssertEqual(Tarif.proMonat(Decimal(string: "9.99") ?? 0, euro).filter { $0.isNumber || $0 == "," }, "0,83")
         XCTAssertEqual(Tarif.proMonat(12, dollar), "$1.00")
+    }
+}
+
+/// „Heute“ über Mitternacht, Zeitumstellung und Zeitzonen hinweg.
+@MainActor
+final class TagTests: XCTestCase {
+    private func kalender(_ zone: String) throws -> Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+        return c
+    }
+
+    private func zeit(_ c: Calendar, _ monat: Int, _ tag: Int, _ stunde: Int, _ minute: Int = 0) throws -> Date {
+        try XCTUnwrap(c.date(from: DateComponents(year: 2026, month: monat, day: tag, hour: stunde, minute: minute)))
+    }
+
+    /// Q1: Eine Minute nach Mitternacht gilt der neue Tag, in Satz, Band, Vorlesetext und bei Retouren.
+    func testDeadlineSwitchesAtMidnight() throws {
+        let c = Calendar.current
+        let s = Shipment(number: "01234567890123", carrierID: "dpd", title: "Jacke")
+        s.record(.pickupReady)
+        s.pickupCode = "482913"
+        s.pickupDeadline = try zeit(c, 12, 29, 12)
+        let vorher = try zeit(c, 12, 28, 23, 59), nachher = try zeit(c, 12, 29, 0, 1), danach = try zeit(c, 12, 30, 0, 1)
+        XCTAssertEqual(Frist(s.pickupDeadline, now: vorher), .laeuft(1))
+        XCTAssertEqual(Frist(s.pickupDeadline, now: nachher), .letzterTag)
+        XCTAssertEqual(Frist(s.pickupDeadline, now: danach), .vorbei)
+        XCTAssertEqual(FristBand.make(bis: s.pickupDeadline, now: vorher)?.tage.count, 2)
+        XCTAssertEqual(FristBand.make(bis: s.pickupDeadline, now: nachher)?.tage.count, 1)
+        XCTAssertNil(FristBand.make(bis: s.pickupDeadline, now: danach))
+        XCTAssertNotEqual(s.fristSatz(now: vorher), T("slip.today"))
+        XCTAssertEqual(s.fristSatz(now: nachher), T("slip.today"))
+        XCTAssertTrue(s.vorlesenAbholung(now: vorher).contains(T("slip.day")))
+        XCTAssertTrue(s.vorlesenAbholung(now: nachher).contains(T("slip.today")))
+        let r = ReturnCase(title: "Kleid", amount: 10, returnBy: try zeit(c, 12, 29, 12))
+        XCTAssertEqual(RetourenSchritt(r, now: nachher).text, T("returns.next.send", r.returnBy?.shortDay ?? ""))
+        XCTAssertEqual(RetourenSchritt(r, now: danach).text, T("returns.next.sendLate"))
+    }
+
+    /// Q1, Q9: Alle Seiten lesen `heute`; eine Änderung wird ihnen gemeldet. Am neuen Tag steht wieder die dringendste Abholung oben.
+    func testNewDayReachesThePages() throws {
+        let nav = AppNav(), gewaehlt = UUID()
+        let abend = try zeit(.current, 12, 28, 23, 58)
+        nav.neuerTag(abend)
+        nav.pickupID = gewaehlt
+        nav.neuerTag(abend.addingTimeInterval(60))
+        XCTAssertEqual(nav.pickupID, gewaehlt, "gleicher Tag: Der Tausch bleibt")
+        let gemeldet = expectation(description: "Seiten zeichnen neu")
+        withObservationTracking { _ = nav.heute } onChange: { gemeldet.fulfill() }
+        nav.neuerTag(abend.addingTimeInterval(180))
+        wait(for: [gemeldet], timeout: 1)
+        XCTAssertEqual(nav.heute, abend.addingTimeInterval(180))
+        XCTAssertNil(nav.pickupID)
+        nav.pickupID = gewaehlt
+        nav.waehle(.returns)
+        XCTAssertEqual(nav.pickupID, gewaehlt)
+        nav.waehle(.pickup)
+        XCTAssertNil(nav.pickupID)
+        XCTAssertEqual(nav.tab, .pickup)
+    }
+
+    /// Tage mit 23 und 25 Stunden zählen als ein Tag; in Chile beginnt der Tag der Umstellung erst um 1 Uhr.
+    func testClockChangeCountsWholeDays() throws {
+        for (zone, monat, tag) in [("Europe/Berlin", 3, 29), ("Europe/Berlin", 10, 25), ("America/Santiago", 9, 6), ("America/New_York", 3, 8)] {
+            let c = try kalender(zone)
+            let frist = Ledger.noon(try zeit(c, monat, tag + 2, 9), calendar: c)
+            for (vor, tage) in [(1, 3), (0, 2), (-1, 1), (-2, 0)] {
+                for (stunde, minute) in [(1, 5), (12, 0), (23, 55)] {
+                    let jetzt = try zeit(c, monat, tag - vor, stunde, minute)
+                    XCTAssertEqual(Ledger.daysUntil(frist, from: jetzt, calendar: c), tage, "\(zone) \(jetzt)")
+                    let band = try XCTUnwrap(FristBand.make(bis: frist, now: jetzt, calendar: c))
+                    XCTAssertEqual(band.tage.map { c.component(.day, from: $0) }, Array((tag - vor)...(tag + 2)), "\(zone) \(jetzt)")
+                }
+            }
+        }
+    }
+
+    /// Q1, Q7: In Berlin eingetragen, in New York oder Tokio gelesen: Es bleibt derselbe Kalendertag.
+    func testTimeZoneChangeKeepsTheDay() throws {
+        let berlin = try kalender("Europe/Berlin")
+        let frist = Ledger.noon(try zeit(berlin, 12, 29, 20), calendar: berlin)
+        let geld = Ledger.defaultRefundBy(sentAt: try zeit(berlin, 12, 15, 20), calendar: berlin)
+        for zone in ["Europe/Berlin", "America/New_York", "America/Los_Angeles", "Asia/Tokyo"] {
+            let c = try kalender(zone)
+            for tag in [frist, geld] {
+                XCTAssertEqual(c.component(.day, from: tag), 29, zone)
+                XCTAssertEqual(Frist(tag, now: try zeit(c, 12, 28, 23, 59), calendar: c), .laeuft(1), zone)
+                XCTAssertEqual(Frist(tag, now: try zeit(c, 12, 29, 0, 1), calendar: c), .letzterTag, zone)
+                XCTAssertEqual(Frist(tag, now: try zeit(c, 12, 30, 0, 1), calendar: c), .vorbei, zone)
+            }
+        }
+    }
+
+    // MARK: Klebeband
+
+    /// D1: Ein Tag ist bei jeder Frist bis sieben Tage gleich lang, auf jedem iPhone; das Band wird also jeden Tag kürzer.
+    func testOneDayIsAlwaysTheSameLength() {
+        func band(_ tage: Int) -> FristBand { FristBand(tage: Array(repeating: .now, count: tage)) }
+        for breite: CGFloat in [272, 327, 345, 354, 392] {
+            let felder = (1...7).map { band($0).feldBreite(in: breite) }
+            XCTAssertEqual(Set(felder).count, 1, "\(breite)")
+            XCTAssertLessThanOrEqual(felder[0], 52)
+            // Darüber teilen sich die Tage die ganze Zeile und passen immer hinein.
+            for tage in 8...14 { XCTAssertEqual(band(tage).feldBreite(in: breite) * CGFloat(tage), breite, accuracy: 0.01) }
+        }
+        XCTAssertEqual(band(1).feldBreite(in: 392), 52)
+    }
+
+    /// Wochentag und Zahl passen in allen acht Sprachen unter ihr Feld, auch auf dem schmalsten iPhone, mit Abstand zum Nachbarn.
+    func testDayNamesNeverTouch() throws {
+        let stufe = UITraitCollection(preferredContentSizeCategory: .extraLarge)
+        let name = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: stufe)
+        let zahl = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .body, compatibleWith: stufe).pointSize, weight: .semibold)
+        let montag = try zeit(.current, 12, 21, 12)
+        let tage = (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: montag) }
+        let feld = FristBand(tage: tage).feldBreite(in: 320 - 48)
+        XCTAssertLessThan(("28" as NSString).size(withAttributes: [.font: zahl]).width + 4, feld)
+        for sprache in AppLang.codes {
+            for tag in tage {
+                let wort = FristBand.tagName(tag, locale: Locale(identifier: sprache))
+                XCTAssertFalse(wort.isEmpty)
+                XCTAssertLessThan((wort as NSString).size(withAttributes: [.font: name]).width + 4, feld, "\(sprache) \(wort)")
+            }
+        }
+    }
+
+    /// Das Feld von gestern reißt nur beim ersten Blick an einem neuen Tag ab, und nur bei einer Abholung, deren Band schon zu sehen war.
+    func testYesterdaysFieldTearsOffOnce() throws {
+        let suite = "test.band.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let jacke = UUID(), kaffee = UUID()
+        let abend = try zeit(.current, 12, 28, 23), morgen = try zeit(.current, 12, 29, 7)
+        XCTAssertFalse(BandMerker.istNeuerTag(jacke, now: abend, defaults: store))
+        BandMerker.merke(jacke, offen: [jacke, kaffee], now: abend, defaults: store)
+        XCTAssertFalse(BandMerker.istNeuerTag(jacke, now: abend.addingTimeInterval(60), defaults: store))
+        XCTAssertTrue(BandMerker.istNeuerTag(jacke, now: morgen, defaults: store))
+        XCTAssertFalse(BandMerker.istNeuerTag(kaffee, now: morgen, defaults: store))
+        BandMerker.merke(jacke, offen: [jacke, kaffee], now: morgen, defaults: store)
+        XCTAssertFalse(BandMerker.istNeuerTag(jacke, now: morgen, defaults: store))
+        // Abgeholtes wird vergessen.
+        BandMerker.merke(kaffee, offen: [kaffee], now: morgen, defaults: store)
+        XCTAssertEqual(store.dictionary(forKey: Prefs.bandGesehenKey)?.count, 1)
+    }
+}
+
+/// Nachprüfung 6: Rückgängig, Test-Erinnerung, fehlender Code, lange Namen.
+@MainActor
+final class NachpruefungTests: XCTestCase {
+    private func sendung(_ name: String) -> Shipment { Shipment(number: "1Z999AA10123456784", carrierID: "ups", title: name) }
+
+    /// Q3, Q8: Ein neuerer Eintrag derselben Sendung lässt „Rückgängig“ verfallen, der einer anderen nicht.
+    func testUndoNeverRemovesNewerEntries() throws {
+        let container = try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let a = sendung("A"), b = sendung("B")
+        context.insert(a)
+        context.insert(b)
+        let nav = AppNav()
+
+        nav.angekommen(a, text: "", in: context)
+        nav.eintragen(.problem, fuer: a, in: context)
+        XCTAssertNil(nav.undo)
+        nav.zuruecknehmen()
+        XCTAssertEqual(a.status, .problem)
+        XCTAssertTrue(a.isOpen)
+
+        nav.angekommen(a, text: "", in: context)
+        nav.wiederherstellen(a, in: context)
+        XCTAssertNil(nav.undo)
+        nav.zuruecknehmen()
+        XCTAssertEqual(a.status, .inTransit)
+
+        nav.angekommen(a, text: "", in: context)
+        nav.eintragen(.delayed, fuer: b, in: context)
+        nav.loeschen(b, in: context)
+        XCTAssertNotNil(nav.undo, "B geht das Rückgängig von A nichts an")
+        nav.zuruecknehmen()
+        XCTAssertTrue(a.isOpen)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Shipment>()), 1)
+    }
+
+    /// Nach „Rückgängig“ ist die Erinnerung an die Abholfrist wieder geplant.
+    func testUndoBringsTheReminderBack() throws {
+        let container = try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let s = sendung("Jacke")
+        s.record(.pickupReady)
+        s.pickupCode = "482913"
+        s.pickupDeadline = Calendar.current.date(byAdding: .day, value: 5, to: .now)
+        container.mainContext.insert(s)
+        let vorher = ReminderPlanner.plans(shipments: [s], returns: [])
+        XCTAssertEqual(vorher.count, 1)
+        let nav = AppNav()
+        nav.angekommen(s, text: "", in: container.mainContext)
+        XCTAssertTrue(ReminderPlanner.plans(shipments: [s], returns: []).isEmpty)
+        nav.zuruecknehmen()
+        XCTAssertEqual(ReminderPlanner.plans(shipments: [s], returns: []), vorher)
+    }
+
+    /// Q2: Satz und Mitteilung nennen denselben Tag, und es bleiben mehr als 24 Stunden zum Kündigen.
+    func testTrialReminderMatchesTheSentence() throws {
+        let kauf = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 21, minute: 30)))
+        let jahr = try XCTUnwrap(Tarif.muster(AppRecipe.config.subscriptions).first)
+        XCTAssertEqual(jahr.testTage, 7)
+        let tag = try XCTUnwrap(jahr.erinnerungsTag), wann = try XCTUnwrap(jahr.erinnerung(ab: kauf))
+        XCTAssertEqual(tag, 5)
+        XCTAssertEqual(Calendar.current.dateComponents([.day], from: kauf, to: wann).day, tag)
+        XCTAssertGreaterThan(jahr.ersteAbbuchung(ab: kauf).timeIntervalSince(wann), 24 * 3600)
+        XCTAssertTrue(T("pay.reminder", tag).contains("5"))
+        let text = jahr.mitteilung(ab: kauf)
+        for teil in [jahr.ersteAbbuchung(ab: kauf).shortDay, T("tab.me"), T("ich.manage")] { XCTAssertTrue(text.contains(teil), text) }
+        XCTAssertNil(Tarif.muster(AppRecipe.config.subscriptions).last?.erinnerungsTag, "ohne Test keine Erinnerung")
+    }
+
+    /// D2: Ohne Code ist der Code der nächste Schritt; beim Nachbarn braucht es keinen.
+    func testMissingCodeIsTheNextStep() {
+        let s = sendung("Jacke")
+        s.record(.pickupReady)
+        XCTAssertTrue(s.codeNoetig)
+        s.pickupPlace = .neighbour
+        XCTAssertFalse(s.codeNoetig)
+        s.pickupPlace = .packstation
+        s.pickupCode = "482913"
+        XCTAssertFalse(s.codeNoetig)
+        XCTAssertEqual(s.codeGesprochen, T("pickup.code.spoken", "4 8 2 9 1 3"))
+    }
+
+    // MARK: Silben
+
+    /// D3: Passt ein Wort nicht in die Zeile, wird es an einer echten Silbe nahe der Mitte getrennt; der Text selbst bleibt gleich.
+    func testLongWordsAreHyphenated() throws {
+        let kurz: (String) -> Bool = { $0.count <= 12 }
+        let geschenk = "Weihnachtsgeschenk für Tante Ingeborg"
+        let getrennt = try XCTUnwrap(Silben.getrennt(geschenk, sprache: "de", passt: kurz))
+        print("Getrennt: " + getrennt.replacingOccurrences(of: Silben.weich, with: "|"))
+        XCTAssertTrue(getrennt.contains(Silben.weich))
+        XCTAssertTrue(getrennt.hasSuffix(" für Tante Ingeborg"), "Kurze Wörter bleiben ganz")
+        XCTAssertEqual(getrennt.replacingOccurrences(of: Silben.weich, with: ""), geschenk)
+        XCTAssertEqual(Silben.getrennt("Kinderbett", sprache: "de", passt: kurz), "Kinderbett")
+        XCTAssertEqual(Silben.getrennt("Winterreifen-Taschen", sprache: "de") { $0.count <= 13 }, "Winterreifen-Taschen")
+        XCTAssertNil(Silben.getrennt("123456789012345678901234", sprache: "de", passt: kurz), "nichts zu trennen: Die Schrift gibt nach")
+        for sprache in AppLang.codes {
+            print("Silbenverzeichnis \(sprache): \(Silben.verzeichnis(sprache) != nil)")
+            let wort = "Internationalisation"
+            if let t = Silben.getrennt(wort, sprache: sprache, passt: kurz) {
+                XCTAssertEqual(t.replacingOccurrences(of: Silben.weich, with: ""), wort)
+                XCTAssertTrue(t.components(separatedBy: Silben.weich).allSatisfy { $0.count <= 12 }, t)
+            }
+        }
+    }
+
+    /// D3: Bei größter Schrift passt danach jede Zeile, gemessen mit der Schrift der Titel auf einem 375 breiten iPhone.
+    func testLargestTitleFitsAfterHyphenation() throws {
+        let schrift = Stil.titel.gemessen(.accessibility5)
+        let groesse = try XCTUnwrap(schrift[.font] as? UIFont).pointSize
+        let zeile = try XCTUnwrap(Stil.text.gemessen(.accessibility5)[.font] as? UIFont).pointSize
+        XCTAssertGreaterThanOrEqual(groesse, zeile, "Titel nie kleiner als Listenzeilen")
+        func breite(_ t: String) -> CGFloat { (t as NSString).size(withAttributes: schrift).width }
+        let name = try XCTUnwrap(Silben.getrennt("Weihnachtsgeschenk für Tante Ingeborg", sprache: "de") { breite($0) <= 327 })
+        for wort in name.components(separatedBy: " ") {
+            let teile = wort.components(separatedBy: Silben.weich)
+            for (i, teil) in teile.enumerated() { XCTAssertLessThanOrEqual(breite(i < teile.count - 1 ? teil + "-" : teil), 327, teil) }
+        }
     }
 }

@@ -5,7 +5,8 @@ import SwiftData
 @MainActor
 enum DemoData {
     /// Arten: "" = heute kommt etwas · abholung = nichts heute, keine Termine · drei = drei heute, drei Abholungen, zwei Ausnahmen ·
-    /// lang = zwanzig Sendungen · ohne = keine Termine · problem = nur Ausnahmen · frist = Abholung ohne Code und Tag · letzter = letzter Abholtag
+    /// lang = zwanzig Sendungen · ohne = keine Termine · problem = nur Ausnahmen · frist = Abholung ohne Code und Tag · letzter = letzter Abholtag ·
+    /// langername = Abholung mit langem Namen · tage3, tage14 = so viele Tage bleiben mit heute
     static func seed(into context: ModelContext, art: String = "") {
         guard ((try? context.fetchCount(FetchDescriptor<Shipment>())) ?? 0) == 0 else { return }
         for s in offene(art) + zugestellte() { context.insert(s) }
@@ -68,6 +69,12 @@ enum DemoData {
         case "ohne": return ohneTage() + [sendung("demo.socks", Carriers.post, form: 2, seit: 6)]
         case "frist": return [jacke(frist: nil, code: "")] + ohneTage()
         case "letzter": return [jacke(frist: 0)] + ohneTage()
+        case "langername":
+            let geschenk = jacke()
+            geschenk.title = T("demo.gift")
+            return [geschenk] + ohneTage()
+        case "tage3": return [jacke(frist: 2)] + ohneTage()
+        case "tage14": return [jacke(frist: 13)] + ohneTage()
         case "drei":
             return [schuhe, sendung("demo.paper", Carriers.dhl, form: 1, .outForDelivery, erwartet: 0, seit: 1),
                     sendung("demo.teapot", Carriers.dhl, form: 4, .outForDelivery, erwartet: 0, seit: 0), jacke(),

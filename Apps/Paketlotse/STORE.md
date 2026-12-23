@@ -322,7 +322,7 @@ W 8 językach: niemiecki, angielski, francuski, hiszpański, włoski, portugalsk
 | Paketdienst an der Nummer erkennen, bei mehreren nachfragen | `Carriers.swift` (`detect`, `isCertain`, `fieldText`) |
 | heute, abholen, unterwegs, zugestellt getrennt | `Models.swift` (`Ledger.group`), `Views/ShipmentsView.swift` |
 | Zeitleiste mit Herkunft jedes Eintrags | `Views/ShipmentDetailView.swift` (`TimelineRow`) |
-| ein Tipp öffnet die Seite des Paketdienstes | `Carriers.swift` (`trackingURL`), `ShipmentDetailView` (Nummer liegt zusätzlich in der Zwischenablage) |
+| ein Tipp öffnet die Seite des Paketdienstes | `Carriers.swift` (`trackingURL`), `ShipmentDetailView` (die Zwischenablage bleibt unberührt) |
 | Abholcode groß, Ort und Frist | `Views/PickupSlip.swift`, `Views/PickupView.swift` |
 | Erinnerung vor der Abholfrist, Rücksendefrist, Erstattung | `PaketlotseApp.swift` (`ReminderPlanner`) |
 | wie viel Geld noch kommt | `Models.swift` (`Ledger.refundPendingSum`), `Views/ReturnsView.swift` |

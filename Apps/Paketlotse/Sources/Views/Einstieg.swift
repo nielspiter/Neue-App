@@ -11,7 +11,7 @@ struct Einstieg: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
-                Text(T("q.welcome.title")).schrift(.titel).foregroundStyle(Palette.text)
+                Getrennt(T("q.welcome.title")).foregroundStyle(Palette.text)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 beispiel.accessibilityHidden(true)

@@ -91,7 +91,7 @@
 "settings.appearance.dark" = "Ciemny";
 
 "sheet.local.title" = "Zapisane tylko w aplikacji";
-"sheet.local.1" = "Numery przesyłek, nazwy, kody odbioru, kwoty i notatki.";
+"sheet.local.1" = "Numery przesyłek, nazwy, kody i miejsca odbioru, sklepy, terminy, kwoty i notatki.";
 "sheet.local.2" = "Aparat odczytuje tylko numer. Obraz nie jest ani zapisywany, ani przesyłany.";
 "sheet.local.3" = "Przypomnienia planuje sam iPhone, bez serwera.";
 "sheet.out.title" = "Wysyłane tylko po dotknięciu";
@@ -105,9 +105,7 @@
 "paywall.sub" = "Dla tych, którzy dużo zamawiają i odsyłają.";
 "paywall.b.unlimited" = "Otwarte przesyłki";
 "paywall.b.returns" = "Otwarte zwroty";
-"paywall.b.reminders" = "Wszystkie przypomnienia";
-"paywall.b.noads" = "Bez reklam i konta";
-"paywall.free" = "Bez Plus do %d otwartych przesyłek pozostaje za darmo, ze wszystkimi podstawowymi funkcjami.";
+"paywall.free" = "Przypomnienia, bez reklam i bez konta: zawsze za darmo.";
 
 "q.welcome.title" = "Twój kod odbioru, wystarczająco duży, by go pokazać.";
 "q.finish" = "Dodaj pierwszą przesyłkę";
@@ -165,7 +163,7 @@
 "pay.error.title" = "Zakup nie został sfinalizowany";
 "pay.restore.none.title" = "Nie znaleziono aktywnej subskrypcji";
 "pay.restore.none.message" = "Dla tego Apple ID nie ma teraz aktywnej subskrypcji tej aplikacji.";
-"pay.notification" = "Twój bezpłatny okres próbny kończy się jutro. Jeśli chcesz kontynuować, nie musisz nic robić.";
+"pay.notification" = "Twój bezpłatny okres próbny kończy się %1$@. Jeśli nie chcesz kontynuować, zrezygnuj najpóźniej 24 godziny wcześniej: „%2$@”, „%3$@”.";
 "pay.close" = "Zamknij";
 "pay.back" = "Wstecz";
 "pay.col.free" = "Za darmo";
@@ -238,7 +236,6 @@
 "returns.open.many" = "Otwarte zwroty: %d";
 "returns.open.notSent" = "jeszcze nie odesłano";
 "pay.unlimited" = "bez limitu";
-"pay.yes" = "tak";
 "demo.floorlamp" = "Lampa stojąca";
 "demo.headphones" = "Słuchawki";
 "demo.dogfood" = "Karma dla psa";
@@ -260,3 +257,7 @@
 "demo.shears" = "Sekator";
 "demo.calendar" = "Fotokalendarz";
 "demo.paper" = "Papier do drukarki";
+"pickup.enterCode" = "Wpisz kod";
+"returns.delete.confirm" = "Usunąć ten zwrot?";
+"state.open" = "rozwinięte";
+"state.closed" = "zwinięte";

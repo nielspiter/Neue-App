@@ -91,7 +91,7 @@
 "settings.appearance.dark" = "Oscuro";
 
 "sheet.local.title" = "Guardado solo en la app";
-"sheet.local.1" = "Números de seguimiento, nombres, códigos de recogida, importes y notas.";
+"sheet.local.1" = "Números de seguimiento, nombres, códigos y lugares de recogida, tiendas, fechas, importes y notas.";
 "sheet.local.2" = "La cámara solo lee el número. La imagen ni se guarda ni se envía.";
 "sheet.local.3" = "El iPhone programa los recordatorios por sí mismo, sin servidor.";
 "sheet.out.title" = "Solo se envía cuando tocas";
@@ -105,9 +105,7 @@
 "paywall.sub" = "Para quienes piden y devuelven mucho.";
 "paywall.b.unlimited" = "Envíos abiertos";
 "paywall.b.returns" = "Devoluciones pendientes";
-"paywall.b.reminders" = "Todos los avisos";
-"paywall.b.noads" = "Sin publicidad ni cuenta";
-"paywall.free" = "Sin Plus, hasta %d envíos abiertos siguen siendo gratis, con todas las funciones básicas.";
+"paywall.free" = "Avisos, sin publicidad y sin cuenta: siempre gratis.";
 
 "q.welcome.title" = "Tu código de recogida, grande para mostrarlo.";
 "q.finish" = "Añadir el primer envío";
@@ -165,7 +163,7 @@
 "pay.error.title" = "Compra no completada";
 "pay.restore.none.title" = "No se encontró ninguna suscripción activa";
 "pay.restore.none.message" = "Con este ID de Apple no hay ahora mismo ninguna suscripción activa para esta app.";
-"pay.notification" = "Tu prueba gratuita termina mañana. Si quieres continuar, no tienes que hacer nada.";
+"pay.notification" = "Tu prueba gratuita termina el %1$@. Si no quieres continuar, cancela al menos 24 horas antes: «%2$@», «%3$@».";
 "pay.close" = "Cerrar";
 "pay.back" = "Atrás";
 "pay.col.free" = "Gratis";
@@ -238,7 +236,6 @@
 "returns.open.many" = "%d devoluciones pendientes";
 "returns.open.notSent" = "aún sin devolver";
 "pay.unlimited" = "sin límite";
-"pay.yes" = "sí";
 "demo.floorlamp" = "Lámpara de pie";
 "demo.headphones" = "Auriculares";
 "demo.dogfood" = "Comida para perros";
@@ -260,3 +257,7 @@
 "demo.shears" = "Tijeras de podar";
 "demo.calendar" = "Calendario de fotos";
 "demo.paper" = "Papel de impresora";
+"pickup.enterCode" = "Introducir código";
+"returns.delete.confirm" = "¿Eliminar esta devolución?";
+"state.open" = "desplegado";
+"state.closed" = "contraído";

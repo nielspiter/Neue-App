@@ -91,7 +91,7 @@
 "settings.appearance.dark" = "Sombre";
 
 "sheet.local.title" = "Enregistré uniquement dans l’app";
-"sheet.local.1" = "Numéros de suivi, noms, codes de retrait, montants et notes.";
+"sheet.local.1" = "Numéros de suivi, noms, codes de retrait, lieux de retrait, boutiques, dates, montants et notes.";
 "sheet.local.2" = "La caméra lit uniquement le numéro. L’image n’est ni enregistrée ni transmise.";
 "sheet.local.3" = "L’iPhone programme lui-même les rappels, sans serveur.";
 "sheet.out.title" = "Envoyé uniquement quand tu touches";
@@ -105,9 +105,7 @@
 "paywall.sub" = "Pour tous ceux qui commandent et renvoient beaucoup.";
 "paywall.b.unlimited" = "Colis en cours";
 "paywall.b.returns" = "Retours en cours";
-"paywall.b.reminders" = "Tous les rappels";
-"paywall.b.noads" = "Sans pub ni compte";
-"paywall.free" = "Sans Plus, jusqu’à %d colis en cours restent gratuits, avec toutes les fonctions de base.";
+"paywall.free" = "Rappels, sans pub et sans compte : toujours gratuit.";
 
 "q.welcome.title" = "Ton code de retrait, assez grand pour le montrer.";
 "q.finish" = "Ajouter un premier colis";
@@ -165,7 +163,7 @@
 "pay.error.title" = "Achat non finalisé";
 "pay.restore.none.title" = "Aucun abonnement actif trouvé";
 "pay.restore.none.message" = "Avec cet identifiant Apple, il n'y a actuellement aucun abonnement actif pour cette app.";
-"pay.notification" = "Ton essai gratuit se termine demain. Si tu souhaites continuer, tu n'as rien à faire.";
+"pay.notification" = "Ton essai gratuit se termine le %1$@. Si tu ne souhaites pas continuer, résilie au moins 24 heures avant : « %2$@ », « %3$@ ».";
 "pay.close" = "Fermer";
 "pay.back" = "Retour";
 "pay.col.free" = "Gratuit";
@@ -238,7 +236,6 @@
 "returns.open.many" = "%d retours en cours";
 "returns.open.notSent" = "pas encore renvoyé";
 "pay.unlimited" = "illimité";
-"pay.yes" = "oui";
 "demo.floorlamp" = "Lampadaire";
 "demo.headphones" = "Casque audio";
 "demo.dogfood" = "Croquettes";
@@ -260,3 +257,7 @@
 "demo.shears" = "Sécateur";
 "demo.calendar" = "Calendrier photo";
 "demo.paper" = "Papier d’imprimante";
+"pickup.enterCode" = "Saisir le code";
+"returns.delete.confirm" = "Supprimer ce retour ?";
+"state.open" = "développé";
+"state.closed" = "réduit";

@@ -91,7 +91,7 @@
 "settings.appearance.dark" = "Dark";
 
 "sheet.local.title" = "Stored only in the app";
-"sheet.local.1" = "Tracking numbers, names, pickup codes, amounts and notes.";
+"sheet.local.1" = "Tracking numbers, names, pickup codes, pickup locations, shops, dates, amounts and notes.";
 "sheet.local.2" = "The camera only reads the number. The image is neither saved nor transmitted.";
 "sheet.local.3" = "The iPhone schedules reminders itself, without a server.";
 "sheet.out.title" = "Only sent when you tap";
@@ -105,9 +105,7 @@
 "paywall.sub" = "For everyone who orders and returns a lot.";
 "paywall.b.unlimited" = "Open shipments";
 "paywall.b.returns" = "Open returns";
-"paywall.b.reminders" = "All reminders";
-"paywall.b.noads" = "No ads, no account";
-"paywall.free" = "Without Plus, up to %d open shipments stay free, with all basic features.";
+"paywall.free" = "Reminders, no ads and no account: always free.";
 
 "q.welcome.title" = "Your pickup code, big enough to show.";
 "q.finish" = "Add first shipment";
@@ -165,7 +163,7 @@
 "pay.error.title" = "Purchase not completed";
 "pay.restore.none.title" = "No active subscription found";
 "pay.restore.none.message" = "There is currently no active subscription for this app with this Apple ID.";
-"pay.notification" = "Your free trial ends tomorrow. If you'd like to continue, you don't need to do anything.";
+"pay.notification" = "Your free trial ends on %1$@. If you do not want to continue, cancel at least 24 hours before: “%2$@”, “%3$@”.";
 "pay.close" = "Close";
 "pay.back" = "Back";
 "pay.col.free" = "Free";
@@ -238,7 +236,6 @@
 "returns.open.many" = "%d returns open";
 "returns.open.notSent" = "not sent back yet";
 "pay.unlimited" = "unlimited";
-"pay.yes" = "yes";
 "demo.floorlamp" = "Floor lamp";
 "demo.headphones" = "Headphones";
 "demo.dogfood" = "Dog food";
@@ -260,3 +257,7 @@
 "demo.shears" = "Garden shears";
 "demo.calendar" = "Photo calendar";
 "demo.paper" = "Printer paper";
+"pickup.enterCode" = "Enter code";
+"returns.delete.confirm" = "Delete this return?";
+"state.open" = "expanded";
+"state.closed" = "collapsed";

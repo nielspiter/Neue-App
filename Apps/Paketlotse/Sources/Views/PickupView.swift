@@ -12,19 +12,19 @@ struct PickupView: View {
     /// „Abgeholt“ getippt: erst reißt das Band, dann gleitet der Kopf weg, dann erst gilt es.
     @State private var gerissen = false
     @State private var weg = false
-    @State private var bearbeiten: Shipment?
+    @State private var bearbeiten: Bearbeitung?
     @AccessibilityFocusState private var fokus: Bool
 
     private var gross: Bool { stufe.isAccessibilitySize }
 
     var body: some View {
         @Bindable var nav = nav
-        let alle = Ledger.abholfolge(shipments.filter(\.needsPickup))
+        let alle = Ledger.abholfolge(shipments.filter(\.needsPickup), now: nav.heute)
         let oben = alle.first { $0.uuid == nav.pickupID } ?? alle.first
         NavigationStack(path: $nav.pickupPath) {
             TabSeite(oben: oben?.uuid) {
                 if let s = oben {
-                    kopf(s)
+                    kopf(s, offen: alle.map(\.uuid))
                         .offset(x: weg && !ruhig ? -40 : 0)
                         .opacity(weg ? 0 : 1)
                         .id(s.uuid)
@@ -32,7 +32,7 @@ struct PickupView: View {
                     weitere(alle.filter { $0.uuid != s.uuid })
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(T("pickup.empty.title")).schrift(.titel).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
+                        Getrennt(T("pickup.empty.title")).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
                         Text(T("pickup.empty.text")).schrift(.unterzeile).foregroundStyle(Palette.neben)
                     }
                     .fixedSize(horizontal: false, vertical: true)
@@ -42,20 +42,20 @@ struct PickupView: View {
             .navigationDestination(for: AppNav.Ziel.self) { Zielseite(ziel: $0) }
             .modifier(BrightWhileVisible(active: !alle.isEmpty))
         }
-        .sheet(item: $bearbeiten) { PickupEditor(shipment: $0) }
-        // Nur für Bildschirmfotos: `-shotEdit YES` öffnet „Angaben ändern“.
+        .sheet(item: $bearbeiten) { PickupEditor(shipment: $0.sendung, mitCode: $0.code) }
+        // Nur für Bildschirmfotos: `-shotEdit YES` öffnet „Angaben ändern“, mit `-shotCode YES` gleich im Codefeld.
         .onChange(of: alle.count, initial: true) { _, _ in
             guard UserDefaults.standard.bool(forKey: "shotEdit") else { return }
             Task {
                 // Ein Blatt, das schon beim ersten Zeichnen aufgehen soll, verschluckt iOS manchmal.
                 try? await Task.sleep(for: .milliseconds(600))
-                bearbeiten = oben
+                bearbeiten = oben.map { Bearbeitung(sendung: $0, code: UserDefaults.standard.bool(forKey: "shotCode")) }
             }
         }
     }
 
     @ViewBuilder
-    private func kopf(_ s: Shipment) -> some View {
+    private func kopf(_ s: Shipment, offen: [UUID]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if gross {
                 name(s).padding(.top, 16)
@@ -63,24 +63,33 @@ struct PickupView: View {
                 frist(s).padding(.top, 8)
                 abgeholt(s).padding(.top, 24)
                 Text(s.placeText).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 24).accessibilityHidden(true)
-                TextKnopf(T("pickup.edit")) { bearbeiten = s }.padding(.top, 24)
+                if !s.codeNoetig { TextKnopf(T("pickup.edit")) { aendern(s) }.padding(.top, 24) }
             } else {
                 PaketBild(s, breite: 88, hoehe: 88).frame(height: 88, alignment: .bottomLeading).padding(.top, 12).padding(.bottom, 16)
                 name(s)
                 code(s).padding(.top, 20)
                 frist(s).padding(.top, 12)
-                if let band = FristBand.make(bis: s.pickupDeadline) { FristBandAnsicht(band: band, gerissen: gerissen && !ruhig).padding(.top, 16) }
+                if let band = FristBand.make(bis: s.pickupDeadline, now: nav.heute) { klebeband(band, s, offen: offen).padding(.top, 16) }
                 abgeholt(s).padding(.top, 28)
-                TextKnopf(T("pickup.edit"), farbe: Palette.neben) { bearbeiten = s }.padding(.top, 16)
+                if !s.codeNoetig { TextKnopf(T("pickup.edit"), farbe: Palette.neben) { aendern(s) }.padding(.top, 16) }
             }
         }
     }
+
+    /// Beim ersten Blick an einem neuen Tag reißt das Feld von gestern ab; mit „Bewegung reduzieren“ ist das Band gleich kurz.
+    private func klebeband(_ band: FristBand, _ s: Shipment, offen: [UUID]) -> some View {
+        FristBandAnsicht(band: band, gerissen: gerissen && !ruhig, neuerTag: !ruhig && BandMerker.istNeuerTag(s.uuid, now: nav.heute))
+            .onAppear { BandMerker.merke(s.uuid, offen: offen, now: nav.heute) }
+            .id(band.tage.first)
+    }
+
+    private func aendern(_ s: Shipment, code: Bool = false) { bearbeiten = Bearbeitung(sendung: s, code: code) }
 
     /// Name und Ort. Tippen öffnet alle Angaben zur Sendung; VoiceOver liest hier Code und Frist gleich mit.
     private func name(_ s: Shipment) -> some View {
         Button { nav.pickupPath = [.sendung(s.uuid)] } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(s.displayTitle).schrift(.titel).langeWoerter(s.displayTitle).foregroundStyle(Palette.text)
+                Getrennt(s.displayTitle).foregroundStyle(Palette.text)
                 if !gross { Text(s.placeText).schrift(.unterzeile).foregroundStyle(Palette.neben) }
             }
             .multilineTextAlignment(.leading)
@@ -89,7 +98,7 @@ struct PickupView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(s.vorlesenAbholung())
+        .accessibilityLabel(s.vorlesenAbholung(now: nav.heute))
         .accessibilityAddTraits(.isHeader)
         .accessibilityFocused($fokus)
         .accessibilityIdentifier("pickupName")
@@ -99,8 +108,8 @@ struct PickupView: View {
     @ViewBuilder
     private func code(_ s: Shipment) -> some View {
         if s.codeText.isEmpty {
-            Button { bearbeiten = s } label: {
-                Text(T("ticket.noCode")).schrift(.titel).foregroundStyle(Palette.text).contentShape(Rectangle())
+            Button { aendern(s, code: true) } label: {
+                Getrennt(T("ticket.noCode")).foregroundStyle(Palette.text).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("pickup.edit"))
@@ -112,20 +121,34 @@ struct PickupView: View {
     /// Ohne eingetragenen Tag steht hier die Frage danach, nie ein angenommenes Datum.
     @ViewBuilder
     private func frist(_ s: Shipment) -> some View {
-        if let satz = s.fristSatz(kurz: gross) {
-            Text(satz).schrift(.stark).foregroundStyle(Frist(s.pickupDeadline).knapp ? Palette.knapp : Palette.text)
+        if let satz = s.fristSatz(kurz: gross, now: nav.heute) {
+            Text(satz).schrift(.stark).foregroundStyle(Frist(s.pickupDeadline, now: nav.heute).knapp ? Palette.knapp : Palette.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
         } else {
-            TextKnopf(T("pickup.setDeadline"), mittig: false) { bearbeiten = s }.accessibilityIdentifier("setDeadline")
+            FristFehlt { aendern(s) }
         }
     }
 
+    /// Fehlt der Code, ist er der nächste Schritt; „Abgeholt“ bleibt darunter erreichbar.
+    @ViewBuilder
     private func abgeholt(_ s: Shipment) -> some View {
-        Button(T("pickup.done")) { abholen(s) }
-            .buttonStyle(KnopfStil())
-            .disabled(gerissen || weg)
-            .accessibilityIdentifier("pickedUp")
+        if s.codeNoetig {
+            VStack(spacing: 0) {
+                Button(T("pickup.enterCode")) { aendern(s, code: true) }
+                    .buttonStyle(KnopfStil())
+                    .accessibilityIdentifier("enterCode")
+                TextKnopf(T("pickup.done")) { abholen(s) }
+                    .disabled(gerissen || weg)
+                    .accessibilityIdentifier("pickedUp")
+                    .padding(.top, gross ? 12 : 16)
+            }
+        } else {
+            Button(T("pickup.done")) { abholen(s) }
+                .buttonStyle(KnopfStil())
+                .disabled(gerissen || weg)
+                .accessibilityIdentifier("pickedUp")
+        }
     }
 
     private func abholen(_ s: Shipment) {
@@ -184,18 +207,29 @@ struct GrosserCode: View {
     }
 }
 
+/// Welche Abholung gerade geändert wird und ob es dabei um den Code geht.
+struct Bearbeitung: Identifiable {
+    let sendung: Shipment
+    var code = false
+    var id: UUID { sendung.uuid }
+}
+
 /// „Angaben ändern“: Code, Ort, Adresse und Frist. Gilt erst mit „Speichern“.
 struct PickupEditor: View {
     let shipment: Shipment
+    /// Gleich im Feld „Abholcode“ beginnen.
+    let mitCode: Bool
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var code: String
     @State private var ort: PickupPlace
     @State private var adresse: String
     @State private var frist: Date?
+    @FocusState private var schreibtCode: Bool
 
-    init(shipment: Shipment) {
+    init(shipment: Shipment, mitCode: Bool = false) {
         self.shipment = shipment
+        self.mitCode = mitCode
         _code = State(initialValue: shipment.pickupCode)
         _ort = State(initialValue: shipment.pickupPlace)
         _adresse = State(initialValue: shipment.pickupAddress)
@@ -207,7 +241,7 @@ struct PickupEditor: View {
             Kopfzeile(links: .schliessen) { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("pickup.edit")).schrift(.titel).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+                    Getrennt(T("pickup.edit")).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.top, 8).padding(.bottom, 24)
                     Zeile {
@@ -215,6 +249,7 @@ struct PickupEditor: View {
                         ClearField(T("ticket.noCode"), text: $code)
                             .textInputAutocapitalization(.characters).autocorrectionDisabled()
                             .modifier(RechtsImFeld())
+                            .focused($schreibtCode)
                             .accessibilityLabel(T("pickup.code"))
                             .accessibilityIdentifier("pickupCode")
                     }
@@ -236,6 +271,18 @@ struct PickupEditor: View {
         .padding(.top, 8)
         .background(Palette.grund.ignoresSafeArea())
         .environment(\.locale, AppLang.locale)
+        // Getipptes geht nicht durch ein Wischen verloren; schließen lässt sich das Blatt dann über das X.
+        .interactiveDismissDisabled(geaendert)
+        .task {
+            guard mitCode else { return }
+            // Solange das Blatt noch hochfährt, nimmt iOS den Zeiger nicht an.
+            try? await Task.sleep(for: .milliseconds(450))
+            schreibtCode = true
+        }
+    }
+
+    private var geaendert: Bool {
+        code != shipment.pickupCode || ort != shipment.pickupPlace || adresse != shipment.pickupAddress || frist != shipment.pickupDeadline
     }
 
     private var zuSpaet: Bool { frist.map { ReminderPlanner.pickupDate($0) == nil } ?? false }

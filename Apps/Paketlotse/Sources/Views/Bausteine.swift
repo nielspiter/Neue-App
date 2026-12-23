@@ -52,14 +52,6 @@ private struct Schrift: ViewModifier {
 
 extension View {
     func schrift(_ stil: Stil) -> some View { modifier(Schrift(stil: stil)) }
-
-    /// Für Namen, die der Nutzer schreibt: Ein sehr langes Wort passt bei größter Schrift in keine Zeile und würde abgeschnitten.
-    /// Dann wächst der Name nur so weit, wie sein längstes Wort es zulässt.
-    func langeWoerter(_ text: String) -> some View {
-        let laengstes = text.split(whereSeparator: { $0 == " " || $0 == "-" }).map(\.count).max() ?? 0
-        let grenze: DynamicTypeSize = laengstes > 16 ? .accessibility1 : laengstes > 12 ? .accessibility2 : laengstes > 10 ? .accessibility3 : .accessibility5
-        return dynamicTypeSize(...grenze)
-    }
 }
 
 /// Maße, die auf mehreren Bildschirmen gleich sind.
@@ -69,6 +61,8 @@ enum Mass {
     static let listentext: CGFloat = 64
     /// Auf iPad und quer nicht breiter als gut lesbar.
     static let breiteste: CGFloat = 560
+    /// Breite einer Textzeile zwischen den Rändern.
+    static var textBreite: CGFloat { min(UIScreen.main.bounds.width, breiteste) - 2 * rand }
     /// Niedriger Bildschirm (iPhone SE, iPhone-Ansicht auf dem iPad): Das große Bild im Kopf entfällt.
     static var niedrig: Bool { UIScreen.main.bounds.height < 700 }
 }
@@ -179,19 +173,56 @@ struct PfeilZeile: View {
     }
 
     var body: some View {
+        Button(action: aktion) { PfeilInhalt(titel: titel) }.buttonStyle(.plain)
+    }
+}
+
+/// Aussehen der Pfeil-Zeile, auch für Zeilen, die ein Menü öffnen.
+struct PfeilInhalt: View {
+    let titel: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(titel).schrift(.zeile).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Pfeil()
+        }
+        .padding(.vertical, 4)
+        .frame(minHeight: 52)
+        .overlay(alignment: .top) { Linie() }
+        .contentShape(Rectangle())
+    }
+}
+
+/// Fehlt der letzte Abholtag, steht hier der Weg dorthin, nie ein angenommenes Datum. 44 hoch, Abstände zählen ab dem Text.
+struct FristFehlt: View {
+    let aktion: () -> Void
+    @Environment(\.dynamicTypeSize) private var stufe
+
+    var body: some View {
         Button(action: aktion) {
             HStack(spacing: 12) {
-                Text(titel).schrift(.zeile).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
+                Text(T("pickup.setDeadline")).schrift(.unterzeile).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 Pfeil()
             }
-            .padding(.vertical, 4)
-            .frame(minHeight: 52)
-            .overlay(alignment: .top) { Linie() }
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .padding(.vertical, stufe.isAccessibilitySize ? 0 : -11)
+        .accessibilityIdentifier("setDeadline")
+    }
+}
+
+/// Auswahlkreis: gewählt ein dicker Ring.
+struct Wahlkreis: View {
+    let an: Bool
+
+    var body: some View {
+        Circle().strokeBorder(an ? Palette.text : Palette.neben, lineWidth: an ? 7 : 1.5).frame(width: 22, height: 22).accessibilityHidden(true)
     }
 }
 
@@ -330,7 +361,7 @@ struct TagWaehler: View {
             Kopfzeile(links: .schliessen) { dismiss() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(titel).schrift(.titel).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+                    Getrennt(titel).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     DatePicker(titel, selection: $wahl, displayedComponents: .date)
                         .datePickerStyle(.graphical)
@@ -418,7 +449,7 @@ struct Unterseite<Rechts: View, Inhalt: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 if !titel.isEmpty {
                     let grenze = kopfUnten
-                    Text(titel).schrift(.titel).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+                    Getrennt(titel).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.top, 8)
                         .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY < grenze } action: { titelWeg = $0 }
@@ -556,7 +587,7 @@ struct Leiste: View {
         let an = nav.tab == tab
         return Button {
             if !an { Haptics.tick() }
-            nav.tab = tab
+            nav.waehle(tab)
         } label: {
             Text(T(key)).font(.system(size: 16, weight: an ? .semibold : .regular)).lineLimit(1).fixedSize()
                 .foregroundStyle(an ? Palette.text : Palette.neben)
@@ -606,6 +637,7 @@ struct SendungsZeile: View {
 
     let sendung: Shipment
     var art = Art.start
+    @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var stufe
 
     private var gross: Bool { stufe.isAccessibilitySize }
@@ -619,7 +651,7 @@ struct SendungsZeile: View {
                     .frame(width: Mass.listentext, alignment: .leading)
             }
             VStack(alignment: .leading, spacing: 0) {
-                Text(name).schrift(.text).langeWoerter(name).foregroundStyle(Palette.text).lineLimit(gross ? nil : 2)
+                Getrennt(name, .text).foregroundStyle(Palette.text).lineLimit(gross ? nil : 2)
                 if art == .start { unterwegs } else { AbholAngaben(sendung: sendung) }
             }
             .multilineTextAlignment(.leading)
@@ -630,11 +662,11 @@ struct SendungsZeile: View {
         .padding(.vertical, 12)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(art == .start ? sendung.vorlesen() : sendung.vorlesenAbholung())
+        .accessibilityLabel(art == .start ? sendung.vorlesen(now: nav.heute) : sendung.vorlesenAbholung(now: nav.heute))
     }
 
     private var unterwegs: some View {
-        ZusatzText(vorn: sendung.hasName ? sendung.carrier.displayName : "", zusatz: sendung.zusatz())
+        ZusatzText(vorn: sendung.hasName ? sendung.carrier.displayName : "", zusatz: sendung.zusatz(now: nav.heute))
             .schrift(.neben)
     }
 }
@@ -666,15 +698,16 @@ struct ZusatzText: View {
 /// Code, Ort und Frist einer Abholung; bei sehr großer Schrift erst Code, dann Frist, dann Ort.
 struct AbholAngaben: View {
     let sendung: Shipment
+    @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var stufe
 
     var body: some View {
         CodeText(sendung: sendung)
         if stufe.isAccessibilitySize {
-            if let frist = sendung.fristKurz() { ZusatzText(vorn: "", zusatz: frist).schrift(.neben) }
+            if let frist = sendung.fristKurz(now: nav.heute) { ZusatzText(vorn: "", zusatz: frist).schrift(.neben) }
             Text(sendung.placeShort).schrift(.neben).foregroundStyle(Palette.neben)
         } else {
-            ZusatzText(vorn: sendung.placeShort, zusatz: sendung.fristKurz()).schrift(.neben)
+            ZusatzText(vorn: sendung.placeShort, zusatz: sendung.fristKurz(now: nav.heute)).schrift(.neben)
         }
     }
 }
@@ -686,13 +719,16 @@ struct CodeText: View {
 
     var body: some View {
         let code = sendung.codeText
-        if code.isEmpty {
-            Text(T("ticket.noCode")).schrift(.unterzeile).foregroundStyle(Palette.neben)
-        } else if stufe.isAccessibilitySize {
-            Text(code).font(.system(size: min(80, 560 / CGFloat(code.count)), weight: .semibold)).tracking(-2).foregroundStyle(Palette.text)
-        } else {
-            Text(code).schrift(.code).foregroundStyle(Palette.text)
+        Group {
+            if code.isEmpty {
+                Text(T("ticket.noCode")).schrift(.unterzeile).foregroundStyle(Palette.neben)
+            } else if stufe.isAccessibilitySize {
+                Text(code).font(.system(size: min(80, 560 / CGFloat(code.count)), weight: .semibold)).tracking(-2).foregroundStyle(Palette.text)
+            } else {
+                Text(code).schrift(.code).foregroundStyle(Palette.text)
+            }
         }
+        .accessibilityLabel(sendung.codeGesprochen)
     }
 }
 
@@ -725,6 +761,8 @@ struct BrightWhileVisible: ViewModifier {
 
 /// Einfügen-Knopf von Apple in voller Breite: liest die Zwischenablage ohne Rückfrage, weil iOS den Tipp selbst sieht.
 struct PasteBar: UIViewRepresentable {
+    /// Heller, wenn auf der Seite schon ein anderer Knopf der wichtigste ist.
+    var leise = false
     let onText: (String) -> Void
 
     func makeUIView(context: Context) -> Host {
@@ -732,8 +770,8 @@ struct PasteBar: UIViewRepresentable {
         host.onText = onText
         host.pasteConfiguration = UIPasteConfiguration(forAccepting: NSString.self)
         let look = UIPasteControl.Configuration()
-        look.baseBackgroundColor = UIColor(Palette.text)
-        look.baseForegroundColor = UIColor(Palette.grund)
+        look.baseBackgroundColor = UIColor(leise ? Palette.linie : Palette.text)
+        look.baseForegroundColor = UIColor(leise ? Palette.text : Palette.grund)
         look.cornerStyle = .capsule
         look.displayMode = .labelOnly
         let control = UIPasteControl(configuration: look)

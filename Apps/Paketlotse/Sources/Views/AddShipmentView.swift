@@ -35,6 +35,11 @@ struct AddShipmentView: View {
         return Carriers.isCertain(number) ? candidates.first : nil
     }
     private var genug: Bool { clean.count >= 6 }
+    /// Die Nummer passt zu mehreren Diensten: Man wählt auf dieser Seite, der Knopf darunter speichert.
+    private var zurWahl: Bool {
+        guard !Carriers.isCertain(number), !candidates.isEmpty else { return false }
+        return carrierID == nil || candidates.contains { $0.id == carrierID }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -62,6 +67,11 @@ struct AddShipmentView: View {
             camera = DataScannerViewController.isSupported ? await CameraAccess.request() : .missing
             if Foto.keineErlaubnis { camera = .denied }
             if let n = Foto.nummer { take(n) }
+            if let d = Foto.dienst {
+                // Eine neue Nummer setzt die Wahl zurück, darum erst danach wählen.
+                try? await Task.sleep(for: .milliseconds(500))
+                carrierID = d
+            }
             // Ohne Scanner gleich tippen lassen, sonst bliebe die halbe Seite leer.
             if camera == .missing, clean.isEmpty, !Foto.kamera { feld = .nummer }
         }
@@ -85,17 +95,23 @@ struct AddShipmentView: View {
             hinweis(T("add.scan.footer"))
         } else if camera == .denied {
             hinweis(T("add.scan.denied"))
-            TextKnopf(T("add.scan.settings"), mittig: false) {
+            Button(T("add.scan.settings")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
-            .padding(.bottom, 28)
+            .buttonStyle(KnopfStil())
+            .accessibilityIdentifier("openSettings")
+            .padding(.bottom, 32)
         }
     }
 
     /// Liegt nichts in der Zwischenablage, gäbe es nichts einzufügen: Dann entfällt der Knopf.
     @ViewBuilder
     private var einfuegen: some View {
-        if canPaste { PasteBar(onText: take).frame(height: 56).padding(.top, 20).accessibilityIdentifier("pasteButton") }
+        if canPaste {
+            // Ohne Kamera-Erlaubnis ist „Einstellungen öffnen“ der eine dunkle Knopf. Die Farbe steht nur beim Erzeugen fest, daher `id`.
+            PasteBar(leise: camera == .denied, onText: take).id(camera == .denied)
+                .frame(height: 56).padding(.top, 20).accessibilityIdentifier("pasteButton")
+        }
     }
 
     private func hinweis(_ text: String) -> some View {
@@ -103,7 +119,7 @@ struct AddShipmentView: View {
     }
 
     private func ueberschrift(_ text: String) -> some View {
-        Text(text).schrift(.titel).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+        Getrennt(text).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
             .padding(.top, 8)
     }
@@ -125,7 +141,7 @@ struct AddShipmentView: View {
     /// Eindeutig erkannt: der Dienst als Titel. Sonst wählt der Nutzer (nie still falsch).
     @ViewBuilder
     private var dienst: some View {
-        if let c = chosen {
+        if let c = chosen, !zurWahl {
             if !stufe.isAccessibilitySize, !Mass.niedrig {
                 PaketBild(form: PaketForm(.gleich), breite: 150, hoehe: 96, band: 0)
                     .frame(width: 150, height: 96, alignment: .bottomLeading)
@@ -136,30 +152,51 @@ struct AddShipmentView: View {
                 Text(T("add.carrier.change")).schrift(.unterzeile).foregroundStyle(Palette.neben).multilineTextAlignment(.leading)
                     .frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
             }
-            .padding(.vertical, -4)
+            .padding(.vertical, stufe.isAccessibilitySize ? 0 : -4)
+            .padding(.bottom, stufe.isAccessibilitySize ? 16 : 0)
         } else if genug {
             ueberschrift(T("add.carrier.which"))
             Text(T(candidates.isEmpty ? "add.carrier.unknown" : candidates.count == 1 ? "add.carrier.maybe" : "add.carrier.ambiguous"))
                 .schrift(.neben).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4).padding(.bottom, 16)
-            ForEach(candidates.isEmpty ? Carriers.all : candidates) { c in
-                PfeilZeile(c.displayName) {
-                    Haptics.tick()
-                    carrierID = c.id
-                }
-            }
-            if !candidates.isEmpty {
-                Menu { carrierMenu } label: {
-                    Zeile {
-                        Text(T("add.carrier.other"))
-                        Spacer(minLength: 0)
+            if candidates.isEmpty {
+                ForEach(Carriers.all) { c in
+                    PfeilZeile(c.displayName) {
+                        Haptics.tick()
+                        carrierID = c.id
                     }
                 }
+            } else {
+                ForEach(candidates) { kandidat($0) }
+                Menu { carrierMenu } label: { PfeilInhalt(titel: T("add.carrier.other")) }
             }
             Linie().padding(.bottom, 12)
         } else {
             ueberschrift(T("add.new")).padding(.bottom, 16)
         }
+    }
+
+    /// Dienst zum Ankreuzen; weiter geht es erst mit „Speichern“.
+    private func kandidat(_ c: Carrier) -> some View {
+        let an = carrierID == c.id
+        return Button {
+            Haptics.tick()
+            carrierID = c.id
+        } label: {
+            HStack(spacing: 14) {
+                Wahlkreis(an: an)
+                Text(c.displayName).schrift(an ? .stark : .zeile).foregroundStyle(Palette.text)
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 4)
+            .frame(minHeight: 52)
+            .overlay(alignment: .top) { Linie() }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(an ? .isSelected : [])
+        .accessibilityIdentifier("carrier-" + c.id)
     }
 
     private var carrierMenu: some View {
@@ -253,6 +290,7 @@ private enum Foto {
     static var kamera: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
     static var keineErlaubnis: Bool { UserDefaults.standard.string(forKey: "shotCamera") == "denied" }
     static var nummer: String? { UserDefaults.standard.string(forKey: "shotNumber") }
+    static var dienst: String? { UserDefaults.standard.string(forKey: "shotCarrier") }
 
     struct Kamerabild: View {
         var body: some View {

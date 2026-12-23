@@ -267,11 +267,19 @@ private struct BandStueck: Shape {
     let von: Int
     let bis: Int
     var gezackt = false
+    var ende = false
+    /// Um so viele Felder nach rechts gerückt.
+    var versatz: CGFloat = 0
+
+    var animatableData: CGFloat {
+        get { versatz }
+        set { versatz = newValue }
+    }
 
     func path(in r: CGRect) -> Path {
         let feld = r.width / CGFloat(max(1, felder))
-        let x0 = r.minX + feld * CGFloat(von), x1 = r.minX + feld * CGFloat(bis)
-        let ecke: CGFloat = bis == felder ? 2 : 0
+        let x0 = r.minX + feld * (CGFloat(von) + versatz), x1 = r.minX + feld * (CGFloat(bis) + versatz)
+        let ecke: CGFloat = ende ? 2 : 0
         var p = Path()
         p.move(to: CGPoint(x: x0, y: r.minY))
         p.addLine(to: CGPoint(x: x1 - ecke, y: r.minY))
@@ -291,11 +299,19 @@ private struct BandStueck: Shape {
 
 private struct BandTrennung: Shape {
     let felder: Int
+    let bis: Int
+    var versatz: CGFloat = 0
+
+    var animatableData: CGFloat {
+        get { versatz }
+        set { versatz = newValue }
+    }
 
     func path(in r: CGRect) -> Path {
         var p = Path()
-        for i in 1..<max(2, felder) where i < felder {
-            p.addRect(CGRect(x: r.minX + r.width * CGFloat(i) / CGFloat(felder) - 0.5, y: r.minY, width: 1, height: r.height))
+        let feld = r.width / CGFloat(max(1, felder))
+        for i in 1..<max(2, bis) where i < bis {
+            p.addRect(CGRect(x: r.minX + feld * (CGFloat(i) + versatz) - 0.5, y: r.minY, width: 1, height: r.height))
         }
         return p
     }
@@ -306,22 +322,32 @@ struct Klebeband: View {
     let felder: Int
     /// Belegte Felder von links; der Rest hat die Farbe der Linien.
     var belegt: Int? = nil
+    /// Aus: Nach dem letzten belegten Feld ist das Band zu Ende, der Rest der Zeile bleibt leer.
+    var mitRest = true
     /// Reißt am ersten Strich ab: Der Rest kippt, fällt und verschwindet.
     var gerissen = false
+    /// Feld von gestern: `true` = hängt noch links am Band, `false` = reißt ab, das Band rückt nach. `nil` = keins.
+    var gestern: Bool? = nil
 
     var body: some View {
         let voll = min(felder, belegt ?? felder)
+        let versatz: CGFloat = gestern == true ? 1 : 0
+        let zuEnde = voll == felder || !mitRest
         ZStack {
-            if voll < felder { BandStueck(felder: felder, von: voll, bis: felder).fill(Palette.linie) }
+            if mitRest, voll < felder { BandStueck(felder: felder, von: voll, bis: felder, ende: true).fill(Palette.linie) }
             if voll > 0 {
-                BandStueck(felder: felder, von: 0, bis: 1, gezackt: true).fill(Palette.band)
-                    .modifier(Abriss(ab: gerissen && felder == 1))
+                BandStueck(felder: felder, von: 0, bis: 1, gezackt: true, ende: voll == 1 && zuEnde, versatz: versatz).fill(Palette.band)
+                    .modifier(Abriss(ab: gerissen && voll == 1))
             }
             if voll > 1 {
-                BandStueck(felder: felder, von: 1, bis: voll).fill(Palette.band)
+                BandStueck(felder: felder, von: 1, bis: voll, ende: zuEnde, versatz: versatz).fill(Palette.band)
                     .modifier(Abriss(ab: gerissen))
             }
-            BandTrennung(felder: felder).fill(Palette.grund)
+            BandTrennung(felder: felder, bis: mitRest ? felder : voll, versatz: versatz).fill(Palette.grund)
+            if let gestern {
+                BandStueck(felder: felder, von: 0, bis: 1, gezackt: true).fill(Palette.band)
+                    .modifier(Abriss(ab: !gestern))
+            }
         }
         .frame(height: 20)
         .accessibilityHidden(true)
@@ -336,19 +362,28 @@ struct Klebeband: View {
     }
 }
 
-/// Klebeband der Abholfrist mit Wochentag und Zahl unter den Feldern.
+/// Klebeband der Abholfrist mit Wochentag und Zahl unter den Feldern. Es wird von Tag zu Tag um ein Feld kürzer.
 struct FristBandAnsicht: View {
     let band: FristBand
-    var gerissen = false
+    let gerissen: Bool
+    @State private var gestern: Bool?
+
+    /// `neuerTag`: seit gestern zum ersten Mal zu sehen, das Feld von gestern reißt jetzt ab.
+    init(band: FristBand, gerissen: Bool = false, neuerTag: Bool = false) {
+        self.band = band
+        self.gerissen = gerissen
+        _gestern = State(initialValue: neuerTag ? true : nil)
+    }
 
     var body: some View {
-        VStack(spacing: 8) {
-            Klebeband(felder: band.tage.count, gerissen: gerissen)
+        VStack(alignment: .leading, spacing: 8) {
+            Klebeband(felder: band.plaetze, belegt: band.tage.count, mitRest: false, gerissen: gerissen, gestern: gestern)
             HStack(spacing: 0) {
                 if band.jederTagBeschriftet {
                     ForEach(Array(band.tage.enumerated()), id: \.offset) { i, tag in
                         beschriftung(tag, letzter: i == band.tage.count - 1).frame(maxWidth: .infinity)
                     }
+                    ForEach(band.tage.count..<band.plaetze, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
                 } else if let erster = band.tage.first, let letzter = band.tage.last {
                     beschriftung(erster, letzter: false)
                     Spacer(minLength: 0)
@@ -358,12 +393,17 @@ struct FristBandAnsicht: View {
             // Sieben Spalten: Mehr passt nicht nebeneinander. Bei sehr großer Schrift entfällt das Band ganz.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
+        .frame(maxWidth: band.breiteste)
         .accessibilityHidden(true)
+        .onAppear {
+            guard gestern == true else { return }
+            withAnimation(.easeIn(duration: 0.35).delay(0.4)) { gestern = false }
+        }
     }
 
     private func beschriftung(_ tag: Date, letzter: Bool) -> some View {
         VStack(spacing: 0) {
-            Text(tag.formatted(.dateTime.weekday(.short).locale(AppLang.locale)).replacingOccurrences(of: ".", with: ""))
+            Text(FristBand.tagName(tag, locale: AppLang.locale))
                 .schrift(.klein).foregroundStyle(Palette.neben)
             Text(tag.formatted(.dateTime.day().locale(AppLang.locale)).filter(\.isNumber))
                 .schrift(letzter ? .stark : .text).foregroundStyle(Palette.text)

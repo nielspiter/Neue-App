@@ -40,6 +40,8 @@ enum Prefs {
     static let appearanceKey = "paket.appearance"
     /// Die früher ungefragt gesetzten Abholfristen sind schon entfernt.
     static let deadlinesCheckedKey = "paket.deadlinesChecked"
+    /// Wann das Klebeband einer Abholung zuletzt zu sehen war (`BandMerker`).
+    static let bandGesehenKey = "paket.bandGesehen"
 }
 
 /// Wo der Nutzer gerade ist: Reiter, Unterseiten, Blatt zum Anlegen und das letzte „Rückgängig“.
@@ -57,6 +59,8 @@ final class AppNav {
 
     struct Undo {
         let id = UUID()
+        /// Zu welcher Sendung es gehört: Bekommt sie einen neueren Eintrag, gilt es nicht mehr.
+        var sendung: UUID? = nil
         let text: String
         let zurueck: () -> Void
     }
@@ -68,6 +72,21 @@ final class AppNav {
     var pickupID: UUID?
     var blatt: Blatt?
     private(set) var undo: Undo?
+    /// Der Zeitpunkt, mit dem alle Seiten „heute“ rechnen. Neu gesetzt beim Zurückkommen, um Mitternacht und bei neuer Uhrzeit oder Zeitzone.
+    private(set) var heute = Date.now
+
+    /// Alle Seiten lesen `heute` und zeichnen sich damit neu.
+    func neuerTag(_ jetzt: Date = .now, calendar: Calendar = .current) {
+        // An einem neuen Tag kann eine andere Abholung dringender sein.
+        if !calendar.isDate(jetzt, inSameDayAs: heute) { pickupID = nil }
+        heute = jetzt
+    }
+
+    /// Reiter antippen. „Abholen“ zeigt dann wieder die Abholung mit der nächsten Frist oben.
+    func waehle(_ neu: Tab) {
+        if neu == .pickup { pickupID = nil }
+        tab = neu
+    }
 
     /// Plus: auf „Retouren“ eine Retoure, sonst eine Sendung. Sind die Gratis-Plätze voll, die Bezahlseite.
     func anlegen(shipments: [Shipment], returns: [ReturnCase], plus: Bool) {
@@ -82,7 +101,7 @@ final class AppNav {
         let vorher = s.snapshot
         s.record(.delivered)
         try? context.save()
-        anbieten(text) {
+        anbieten(text, sendung: s.uuid) {
             // Inzwischen gelöscht: nichts mehr zurückzuholen.
             guard s.modelContext != nil, !s.isDeleted else { return }
             s.restore(vorher)
@@ -90,8 +109,25 @@ final class AppNav {
         }
     }
 
-    func anbieten(_ text: String, zurueck: @escaping () -> Void) {
-        let neu = Undo(text: text, zurueck: zurueck)
+    /// Neuer Stand von Hand (nicht „Zugestellt“). Ein altes „Rückgängig“ dieser Sendung würde ihn überschreiben und verfällt.
+    func eintragen(_ neu: ShipmentStatus, fuer s: Shipment, in context: ModelContext) {
+        vergessen(s.uuid)
+        s.archived = false
+        s.record(neu)
+        try? context.save()
+    }
+
+    /// Aus dem Archiv zurück in die Liste, mit Eintrag im Verlauf.
+    func wiederherstellen(_ s: Shipment, in context: ModelContext) { eintragen(.inTransit, fuer: s, in: context) }
+
+    func loeschen(_ s: Shipment, in context: ModelContext) {
+        vergessen(s.uuid)
+        context.delete(s)
+        try? context.save()
+    }
+
+    func anbieten(_ text: String, sendung: UUID? = nil, zurueck: @escaping () -> Void) {
+        let neu = Undo(sendung: sendung, text: text, zurueck: zurueck)
         withAnimation(.easeInOut(duration: 0.2)) { undo = neu }
         UIAccessibility.post(notification: .announcement, argument: text + ", " + T("action.undo"))
         // Mit VoiceOver dauert der Weg zum Knopf länger.
@@ -109,6 +145,9 @@ final class AppNav {
             undo = nil
         }
     }
+
+    /// Nur das „Rückgängig“ dieser Sendung verfällt, das einer anderen bleibt.
+    func vergessen(_ sendung: UUID) { if undo?.sendung == sendung { vergessen() } }
 
     func vergessen() { withAnimation(.easeInOut(duration: 0.2)) { undo = nil } }
 }
