@@ -24,6 +24,7 @@ struct PairingView: View {
 /// „Zulassen“ bei Samsung, „Akzeptieren“ bei LG; sonst nur ein Moment Geduld.
 private struct WaitingPage: View {
     @Environment(Connector.self) private var connector
+    @Environment(\.dynamicTypeSize) private var size
     let tv: FoundTV
 
     var body: some View {
@@ -48,7 +49,7 @@ private struct WaitingPage: View {
             VStack(spacing: 14) {
                 Text(asks ? T("devices.allowOnTV", word) : T("devices.connecting")).font(StyleFont.title(28)).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text((tv.name.isEmpty ? "" : tv.name + " · ") + tv.brand.name).font(StyleFont.text(17)).foregroundStyle(Palette.sub)
+                Text(dotted([tv.name, tv.brand.name], large: size.isAccessibilitySize)).font(StyleFont.text(17)).foregroundStyle(Palette.sub)
             }
             .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             .padding(.top, 56).padding(.horizontal, 24)
@@ -63,6 +64,7 @@ private struct FailedPage: View {
     @Environment(Connector.self) private var connector
     let tv: FoundTV
     let error: TVError
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         VStack(spacing: 0) {
@@ -72,12 +74,13 @@ private struct FailedPage: View {
                         .padding(.top, 72).padding(.bottom, 40).accessibilityHidden(true)
                     Text(T("devices.failed")).font(StyleFont.title(28)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                     Text(T(error.messageKey)).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
-                    Text((tv.name.isEmpty ? "" : tv.name + " · ") + tv.brand.name).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
+                    Text(dotted([tv.name, tv.brand.name], large: size.isAccessibilitySize)).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                 }
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity).padding(.horizontal, 24)
+                .frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .softBottom()
             MainButton(title: T("plus.retry")) { connector.start(tv) }.padding(.horizontal, 24)
             TextButton(title: T("common.cancel")) { connector.cancel() }.padding(.bottom, 24)
         }

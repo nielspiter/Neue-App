@@ -2,7 +2,7 @@ import Foundation
 
 /// Ein/Aus als ein einziger Zustand je Fernseher. Alles hängt daran: ob ein Druck sendet, was auf der Taste steht und ob das
 /// Pult grau ist. Drei Regeln gelten immer:
-/// 1. Steht „Ein“ auf der Taste, sendet sie nie „Aus“. 2. Solange ein Druck unterwegs ist, geht kein zweiter hinaus.
+/// 1. Ist er aus, sendet kein Druck „Aus“; „Ein“ steht nur da, wo Zapuno ihn wirklich einschalten kann. 2. Solange ein Druck unterwegs ist, geht kein zweiter hinaus.
 /// 3. Jeder Zustand endet von selbst: Keine Taste bleibt wirkungslos.
 struct PowerSwitch: Equatable {
     enum Kind {
@@ -27,7 +27,7 @@ struct PowerSwitch: Equatable {
 
     enum Answer: Equatable {
         case send
-        /// Einschalten geht so nicht: ein Satz statt eines Befehls.
+        /// Er ist aus, und Einschalten geht nur am Fernseher: nichts senden.
         case explain
         /// Der vorige Druck ist noch unterwegs bzw. wirkt gerade.
         case busy, settling
@@ -65,9 +65,8 @@ struct PowerSwitch: Equatable {
             return .busy
         case .settling(let since) where (0..<Self.pause).contains(now.timeIntervalSince(since)):
             return .settling
-        case .off(let told) where kind != .both:
-            // Weiß Zapuno es nur vom eigenen Befehl, gilt es nach dem Satz nicht länger: Der nächste Druck sendet wieder.
-            if !told { go(.ready) }
+        case .off where kind != .both:
+            // Zurück führt immer eine Auskunft oder ihr Ausbleiben (`heard`): alle 10 s, bei jeder anderen Taste, bei der Rückkehr.
             return .explain
         case .off:
             go(.sending(on: true))
@@ -101,8 +100,25 @@ struct PowerSwitch: Equatable {
     var isOff: Bool { if case .off = phase { true } else { false } }
     /// Aus oder auf dem Weg dorthin: Was er jetzt noch an Lautstärke meldet, gilt gleich nicht mehr.
     var isLeaving: Bool { kind != .toggles && (isOff || phase == .sending(on: false)) }
-    /// Das nächste Drücken schaltet ein (bzw. sagt, dass es so nicht geht).
-    var offersOn: Bool { isOff || phase == .sending(on: true) }
+    /// Aus, oder das Einschalten ist noch unterwegs: Das Pult ist grau.
+    var looksOff: Bool { isOff || phase == .sending(on: true) }
+
+    /// Was an der Stelle der Ein/Aus-Taste steht.
+    enum Face: Equatable {
+        case off, on
+        /// „Ein / Aus“: Der Befehl schaltet um, der Zustand ist nicht bekannt.
+        case toggle
+        /// Keine Taste, sondern „Am Fernseher einschalten“.
+        case atTV
+    }
+
+    var face: Face {
+        switch kind {
+        case .toggles: .toggle
+        case .both: looksOff ? .on : .off
+        case .offOnly: isOff ? .atTV : .off
+        }
+    }
 }
 
 extension TVBrand {

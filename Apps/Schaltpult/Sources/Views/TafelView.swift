@@ -121,7 +121,7 @@ private struct TafelHead: View {
     }
 
     @ViewBuilder private var under: some View {
-        if store.link != .ready { StageSide() } else if let hint {
+        if store.link != .ready || store.needsTurnOn { StageSide(centered: true) } else if let hint {
             Text(hint).font(.system(size: layout.large ? 17 : 15, weight: .medium)).foregroundStyle(Palette.sub)
                 .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
         }
@@ -189,20 +189,30 @@ private struct TafelKeys: View {
     }
 
     private var power: some View {
-        let base: CGFloat = layout.large ? 34 : 24
+        Group {
+            // Nur er selbst schaltet sich ein: keine Taste, die Fläche bleibt grau und leer.
+            if store.needsTurnOn { Capsule().fill(Palette.idle).accessibilityHidden(true) } else { powerKey }
+        }
+        .frame(width: layout.power.width, height: layout.power.height)
+        .position(x: layout.power.midX, y: layout.power.midY)
+    }
+
+    private var powerKey: some View {
+        let base: CGFloat = layout.large ? 34 : 24, title = store.powerTitle, blue = store.turnsOn
+        let ink = blue ? Palette.onBlue : (store.isLit ? Palette.ink : Palette.sub)
         return Button { store.press(.power) } label: {
             HStack(spacing: 14) {
-                Image(systemName: "power").font(.system(size: layout.large ? 32 : 28, weight: .semibold)).foregroundStyle(store.isLit ? Palette.bad : Palette.sub)
-                Text(store.powerTitle).font(.system(size: Fit.size([store.powerTitle], in: layout.power.width - 110, base, least: 0.6), weight: .semibold))
-                    .lineLimit(1).foregroundStyle(store.isLit ? Palette.ink : Palette.sub)
+                Image(systemName: "power").font(.system(size: layout.large ? 32 : 28, weight: .semibold))
+                    .foregroundStyle(blue ? Palette.onBlue : (store.isLit ? Palette.bad : Palette.sub))
+                Text(title).font(.system(size: Fit.size([title], in: layout.power.width - 110, base, least: 0.6), weight: .semibold))
+                    .lineLimit(1).foregroundStyle(ink)
             }
             .frame(width: layout.power.width, height: layout.power.height)
-            .background(Capsule().strokeBorder(Palette.rim, lineWidth: 1))
+            .background { if blue { Capsule().fill(Palette.blue) } else { Capsule().strokeBorder(Palette.rim, lineWidth: 1) } }
             .contentShape(Capsule())
         }
         .buttonStyle(PressShrink())
-        .accessibilityLabel(store.powerTitle)
-        .position(x: layout.power.midX, y: layout.power.midY)
+        .accessibilityLabel(title)
     }
 }
 

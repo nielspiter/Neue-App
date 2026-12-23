@@ -27,14 +27,24 @@ struct KeyboardView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 14)
             GeometryReader { geo in surfaces(geo.size) }
-                .frame(minHeight: 160, maxHeight: 452)
+                .frame(minHeight: 160, maxHeight: 640)
                 .layoutPriority(1)
                 .padding(.horizontal, 16)
             // Beim Tippen braucht die iPhone-Tastatur den Platz.
-            if !focused { KeyboardKeys().padding(.top, 14).padding(.bottom, 10) }
-            Spacer(minLength: 10)
+            if focused { Spacer(minLength: 10) } else {
+                Spacer(minLength: 8)
+                KeyboardKeys(middle: rowMiddle)
+            }
         }
+        // Die Tasten hängen am Rand des iPhones wie die untere Reihe des Pults; der Tastatur von iOS weicht die Seite weiter aus.
+        .ignoresSafeArea(.container, edges: .bottom)
         .pageBackground()
+    }
+
+    /// So hoch über dem unteren Rand liegt auf dem Pult die Mitte von „Apps, Groß, Tastatur“.
+    private var rowMiddle: CGFloat {
+        let screen = Screen.size
+        return screen.height - PultLayout(size: screen, safeTop: 0, large: size.isAccessibilitySize).rowY
     }
 
     private var line: some View {
@@ -149,6 +159,8 @@ private struct SwipePad: View {
 private struct KeyboardKeys: View {
     @Environment(TVStore.self) private var store
     @Environment(\.dynamicTypeSize) private var size
+    /// Abstand der Mitte vom unteren Rand.
+    let middle: CGFloat
 
     private var keys: [(TVKey, String)] {
         let toggles = store.current?.brand.playToggles != false
@@ -162,13 +174,18 @@ private struct KeyboardKeys: View {
         let one = (min(Screen.size.width, 440) - 16) / CGFloat(list.count)
         // Mehrere Wörter („Abspielen / Pause“) dürfen umbrechen, einzelne nicht.
         let parts = words.flatMap { $0.split(separator: " ").map(String.init) }
-        let font = Fit.size(parts, in: one - 6, large ? 19 : 15, least: 0.75, weight: large ? .semibold : .medium)
+        let weight: UIFont.Weight = large ? .semibold : .medium
+        let font = Fit.size(parts, in: one - 6, large ? 19 : 16, least: 0.75, weight: weight)
+        let two = words.contains { Fit.width($0, font, weight) > one - 2 }
+        // Zeichen und erste Zeile stehen mittig auf der Höhe der unteren Reihe des Pults; eine zweite Zeile braucht Platz darunter.
+        let height: CGFloat = two ? 82 : 60, below = max(two && middle >= 50 ? 14 : 4, middle - (height - 32))
         HStack(alignment: .top, spacing: 0) {
             ForEach(list.indices, id: \.self) { i in
-                SymbolKey(symbol: list[i].1, word: words[i], wordSize: font, bold: large, lines: 2, size: CGSize(width: one, height: 74)) {
+                SymbolKey(symbol: list[i].1, word: words[i], wordSize: font, symbolSize: 26, bold: large, lines: 2, size: CGSize(width: one, height: height)) {
                     store.press(list[i].0)
                 }
             }
         }
+        .padding(.bottom, below)
     }
 }

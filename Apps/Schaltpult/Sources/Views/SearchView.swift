@@ -20,17 +20,16 @@ struct SearchView: View {
             .padding(.horizontal, 24).padding(.top, 4)
             ScrollView {
                 VStack(spacing: 0) { content(low: Screen.isLow) }
-                    .padding(.horizontal, 24).padding(.bottom, 16)
+                    .padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
                     .frame(maxWidth: 480).frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .softBottom()
             if connector.phase == .searching || connector.phase == .idle {
                 MainButton(title: T("devices.on.now")) { connector.search() }
                     .frame(maxWidth: 480)
-                    .padding(.horizontal, 24).padding(.top, textSize.isAccessibilitySize ? 12 : 8).padding(.bottom, 28)
+                    .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 28)
                     .frame(maxWidth: .infinity)
-                    // Große Schrift: Der Inhalt rollt sichtbar unter einer Linie durch, statt mitten im Wort zu enden.
-                    .overlay(alignment: .top) { if textSize.isAccessibilitySize { Rectangle().fill(Palette.line).frame(height: 1) } }
             }
         }
         .pageBackground()
@@ -66,17 +65,20 @@ struct SearchView: View {
 
     @ViewBuilder private func content(low: Bool) -> some View {
         let large = textSize.isAccessibilitySize
-        let tv = large ? CGSize(width: 130, height: 80) : (low ? CGSize(width: 162, height: 99) : CGSize(width: 216, height: 132))
+        // Unter 700 pt Höhe rückt alles zusammen, damit alle drei Wege ohne Schieben zu sehen sind.
+        let tight = Screen.size.height < 700 && !large
+        let tv = large ? CGSize(width: 130, height: 80) : (tight ? CGSize(width: 112, height: 70) : (low ? CGSize(width: 162, height: 99) : CGSize(width: 216, height: 132)))
+        let below: CGFloat = tight ? 22 : (low ? 28 : 44)
         switch connector.phase {
         case .idle, .searching:
-            SearchingTV(size: tv).padding(.top, large ? 4 : 20).padding(.bottom, large ? 20 : (low ? 28 : 44))
+            SearchingTV(size: tv).padding(.top, large ? 4 : (tight ? 8 : 20)).padding(.bottom, large ? 20 : below)
             headline(T("devices.on.title"),
-                     nav.expectedBrand.map { T("devices.on.brand", $0.name) } ?? T("devices.on.sub"), Palette.sub)
+                     nav.expectedBrand.map { T("devices.on.brand", $0.name) } ?? T("devices.on.sub"), Palette.sub, tight)
             // Niemand muss die Suche abwarten: ruhige Zeilen, der blaue Knopf bleibt der eine.
-            VStack(spacing: 0) { OtherWays(symbols: true) }.padding(.top, large ? 12 : (low ? 24 : 36))
+            VStack(spacing: 0) { OtherWays(symbols: true, height: tight ? 48 : 56) }.padding(.top, large || tight ? 12 : (low ? 24 : 36))
         case .found:
-            picture(tv, still: false, low: low)
-            headline(T("devices.found"), connector.keepsLooking ? T("devices.on.sub") : nil, Palette.sub)
+            picture(tv, still: false, below: below)
+            headline(T("devices.found"), connector.keepsLooking ? T("devices.on.sub") : nil, Palette.sub, tight)
             VStack(spacing: 0) {
                 FoundList()
                 RowButton(symbol: "arrow.clockwise", title: T("devices.search.again")) { connector.search() }
@@ -85,22 +87,22 @@ struct SearchView: View {
             }
             .padding(.top, 24)
         case .nothing:
-            picture(tv, still: true, low: low)
-            headline(T("devices.none.title"), T("devices.none"), Palette.ink)
+            picture(tv, still: true, below: below)
+            headline(T("devices.none.title"), T("devices.none"), Palette.ink, tight)
             MainButton(title: T("devices.search.again")) { connector.search() }.padding(.vertical, 24)
             OtherWays(symbols: true)
         }
     }
 
-    private func picture(_ size: CGSize, still: Bool, low: Bool) -> some View {
+    private func picture(_ size: CGSize, still: Bool, below: CGFloat) -> some View {
         TVDrawing(size: size, line: 3, color: still ? Palette.sub : Palette.ink) { RestMark(height: size.height * 0.455, still: still) }
-            .padding(.top, 20).padding(.bottom, low ? 28 : 44)
+            .padding(.top, 20).padding(.bottom, below)
             .accessibilityHidden(true)
     }
 
-    private func headline(_ title: String, _ sub: String?, _ color: Color) -> some View {
+    private func headline(_ title: String, _ sub: String?, _ color: Color, _ tight: Bool) -> some View {
         VStack(spacing: 8) {
-            Text(title).font(StyleFont.title()).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            Text(title).font(StyleFont.title(tight ? 26 : 32)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
             if let sub { Text(sub).font(StyleFont.text(17, .medium)).foregroundStyle(color) }
         }
         .multilineTextAlignment(.center)
@@ -176,12 +178,13 @@ struct OtherWays: View {
     @Environment(AppNav.self) private var nav
     @Environment(Connector.self) private var connector
     var symbols = false
+    var height: CGFloat = 56
 
     var body: some View {
-        RowButton(symbol: symbols ? "camera" : nil, title: T("devices.label")) { nav.open(.label) }
-        RowButton(symbol: symbols ? "keyboard" : nil, title: T("devices.manual")) { connector.openAddress() }
+        RowButton(symbol: symbols ? "camera" : nil, title: T("devices.label"), height: height) { nav.open(.label) }
+        RowButton(symbol: symbols ? "keyboard" : nil, title: T("devices.manual"), height: height) { connector.openAddress() }
         if !store.devices.contains(where: { $0.brand == .demo }) {
-            RowButton(symbol: symbols ? "tv" : nil, title: T("devices.demo"), line: false) { connector.addDemo() }
+            RowButton(symbol: symbols ? "tv" : nil, title: T("devices.demo"), height: height, line: false) { connector.addDemo() }
         }
     }
 }

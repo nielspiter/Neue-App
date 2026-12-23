@@ -7,6 +7,7 @@ struct DevicesView: View {
     @Environment(Connector.self) private var connector
     @State private var renaming: TVDevice?
     @State private var newName = ""
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,11 +33,11 @@ struct DevicesView: View {
                     }
                     .padding(.horizontal, 8).padding(.top, 8)
                 }
-                .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 16)
+                .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, SoftBottom.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .softBottom()
             RowButton(symbol: "person", title: T("tab.me"), line: false) { nav.open(.me) }
-                .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
                 .padding(.horizontal, 24)
         }
         .pageBackground()
@@ -61,7 +62,7 @@ struct DevicesView: View {
                         .opacity(on ? 1 : 0).frame(width: 24).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(d.name).font(StyleFont.name).foregroundStyle(Palette.ink)
-                        Text(d.subtitle).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
+                        Text(dotted(d.details, large: size.isAccessibilitySize)).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)

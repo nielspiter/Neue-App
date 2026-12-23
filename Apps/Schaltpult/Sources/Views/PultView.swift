@@ -50,7 +50,8 @@ private struct PultCanvas: View {
     }
 }
 
-/// Kopf: links der Fernseher (öffnet Geräte), rechts Ein/Aus.
+/// Kopf: links der Fernseher (öffnet Geräte), rechts Ein/Aus. Ist er aus, entfällt die Taste: Dann heißt die Mitte „Ein“,
+/// oder unter dem Fernseher steht, dass nur er selbst sich einschalten lässt.
 private struct PultHead: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -92,8 +93,11 @@ private struct PultHead: View {
         .accessibilitySortPriority(20)
         .position(x: edge + nameWidth / 2, y: layout.headY)
 
-        key.position(x: layout.width - edge - powerWidth / 2, y: layout.headY)
-            .accessibilitySortPriority(19)
+        if !store.turnsOn && !store.needsTurnOn {
+            key.position(x: layout.width - edge - powerWidth / 2, y: layout.headY)
+                .accessibilitySortPriority(19)
+                .transition(.opacity)
+        }
     }
 }
 
@@ -138,6 +142,7 @@ private struct PultMiddle: View {
 
     private var line: String? {
         if store.isWaiting { return nil }
+        if store.needsTurnOn { return T("tv.turnOn") }
         switch store.link {
         case .silent: return T("tv.silent.sub")
         case .unpaired: return T("tv.repair.sub")
@@ -146,14 +151,16 @@ private struct PultMiddle: View {
     }
 
     var body: some View {
-        TVFace(size: layout.tv.size, echo: layout.small ? 32 : 40, mark: layout.small ? 28 : 34, showsNote: layout.small)
+        TVFace(size: layout.tv.size, echo: layout.small ? 32 : 40, mark: layout.small ? 28 : 34, showsNote: layout.small, showsTurnOn: layout.small)
             .position(x: layout.tv.midX, y: layout.tv.midY)
             .accessibilitySortPriority(18)
         if let line, !layout.small {
             // Zwischen Beinen und Stumm-Pille ist Platz für zwei Zeilen.
-            Text(line).font(.system(size: 15, weight: .medium)).foregroundStyle(store.link == .ready ? Palette.ink : Palette.sub)
-                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
-                .frame(width: layout.gap - 6, height: 40)
+            let step = store.needsTurnOn, room = layout.mute.minY - layout.tv.maxY - 13
+            Text(line).font(.system(size: step ? (layout.large ? 19 : 16) : 15, weight: step ? .semibold : .medium))
+                .foregroundStyle(store.link == .ready ? Palette.ink : Palette.sub)
+                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(step ? 0.65 : 0.8)
+                .frame(width: layout.gap - 6, height: step ? min(52, max(40, room)) : 40)
                 .position(x: layout.width / 2, y: (layout.tv.maxY + 9 + layout.mute.minY) / 2)
                 .accessibilityHidden(true)
         }
@@ -279,7 +286,8 @@ private struct SteerRing: View {
     }
 }
 
-/// Die Mitte: OK, ohne Verbindung „Prüfen“, ohne Kopplung „Koppeln“ – immer der nächste richtige Schritt.
+/// Die Mitte: OK, ohne Verbindung „Prüfen“, ohne Kopplung „Koppeln“, ausgeschaltet „Ein“ – immer der nächste richtige Schritt.
+/// Kann nur der Fernseher selbst sich einschalten, ist hier keine Taste: Die Fläche bleibt grau und leer.
 private struct CoreKey: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -289,20 +297,23 @@ private struct CoreKey: View {
 
     private var word: String {
         switch store.link {
-        case .ready: T("key.ok")
+        case .ready: T(store.turnsOn ? "key.powerOn" : "key.ok")
         case .silent: T("check.open")
         case .unpaired: T("pult.pair")
         }
     }
 
     var body: some View {
+        if store.needsTurnOn { Color.clear.frame(width: size, height: size).accessibilityHidden(true) } else { key.transition(.opacity) }
+    }
+
+    private var key: some View {
         let base: CGFloat = store.link == .ready ? (large ? 34 : 24) : (large ? 24 : 17)
-        Button(action: act) {
+        return Button(action: act) {
             Text(word).font(.system(size: Fit.size([word], in: size - 14, base, least: 0.5), weight: .semibold)).lineLimit(1)
-                // Ausgeschaltet: grau wie alles. Blau bleibt nur, was gerade der nächste Schritt ist.
-                .foregroundStyle(store.looksOff ? Palette.sub : Palette.onBlue)
+                .foregroundStyle(Palette.onBlue)
                 .frame(width: size, height: size)
-                .background(store.looksOff ? Palette.bg : Palette.blue, in: Circle())
+                .background(Palette.blue, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(PressShrink())
@@ -310,7 +321,7 @@ private struct CoreKey: View {
 
     private func act() {
         switch store.link {
-        case .ready: store.press(.ok)
+        case .ready: store.press(store.turnsOn ? .power : .ok)
         case .silent: nav.open(.check)
         case .unpaired: connector.repair(store.current)
         }

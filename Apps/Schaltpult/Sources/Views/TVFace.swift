@@ -13,6 +13,10 @@ struct TVFace: View {
     var busy = false
     /// Kurze Fehler stehen hier, wenn daneben kein Platz ist (kleines iPhone).
     var showsNote = false
+    /// Ebenso „Am Fernseher einschalten“: Auf dem kleinen iPhone ist unter dem Fernseher kein Platz dafür.
+    var showsTurnOn = false
+    /// Ein Wort ist noch auf dem Weg hierher (Apps): Die Fläche füllt sich schon, das Wort folgt.
+    var incoming = false
 
     @Environment(\.colorScheme) private var scheme
 
@@ -27,7 +31,7 @@ struct TVFace: View {
     private var link: TVStore.Link { isWaiting ? .ready : store.link }
 
     var body: some View {
-        TVDrawing(size: size, line: scheme == .dark ? 2 : 2.5, color: link == .ready && !isDark ? Palette.tvEdge : Palette.sub) {
+        TVDrawing(size: size, line: isWide ? 3 : (scheme == .dark ? 2 : 2.5), color: link == .ready && !isDark ? Palette.tvEdge : Palette.sub) {
             content.padding(.horizontal, 5)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background { screen.clipShape(RoundedRectangle(cornerRadius: size.height * 0.19, style: .continuous)) }
@@ -37,6 +41,9 @@ struct TVFace: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(words)
     }
+
+    /// Groß als Bühne (Apps): Namen stehen in einer Zeile.
+    private var isWide: Bool { size.width >= 200 }
 
     /// Ausgeschaltet: grau, und das Wort „Aus“ bleibt stehen.
     private var isDark: Bool { link == .ready && !isWaiting && store.looksOff }
@@ -86,7 +93,7 @@ struct TVFace: View {
         switch link {
         case .silent: return T("tv.silent") + ". " + T("tv.silent.sub")
         case .unpaired: return T("tv.repair") + ". " + T("tv.repair.sub")
-        case .ready where isDark: return T("key.power")
+        case .ready where isDark: return store.needsTurnOn ? T("key.power") + ". " + T("tv.turnOn") : T("key.power")
         case .ready: return store.shown ?? store.note.map { T($0.messageKey) } ?? T(store.isMuted ? "key.mute" : "a11y.tv.ready")
         }
     }
@@ -102,7 +109,7 @@ struct TVFace: View {
     }
 
     @ViewBuilder private var answer: some View {
-        if isDark && store.echo == nil { word(T("key.power")) } else if let e = store.echo {
+        if isDark && store.echo == nil { rest } else if let e = store.echo {
             view(for: e).id(store.echoes)
                 .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: still ? 0.2 : 0.15)), removal: .identity))
         } else if showsNote, let n = store.note {
@@ -115,13 +122,21 @@ struct TVFace: View {
         }
     }
 
+    /// Ausgeschaltet, in Ruhe.
+    @ViewBuilder private var rest: some View {
+        if showsTurnOn && store.needsTurnOn {
+            Text(T("tv.turnOn")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.65)
+        } else { word(T("key.power")) }
+    }
+
     @ViewBuilder private func view(for e: TVStore.Echo) -> some View {
         switch e {
         case .volume(let v):
             if v.muted {
                 Image(systemName: "speaker.slash").font(.system(size: echo * 0.85, weight: .semibold)).foregroundStyle(ink)
             } else { word("\(v.level)") }
-        case .text(let s): word(s)
+        case .text(let s): word(s).opacity(incoming ? 0 : 1)
         case .arrow(let key): arrow(key)
         case .off: tubeView(T("key.power"))
         case .on: tubeView(T("key.powerOn"))
@@ -129,7 +144,7 @@ struct TVFace: View {
     }
 
     private func word(_ text: String) -> some View {
-        let e = EchoText(text, size: echo)
+        let e = EchoText.fitting(text, in: size, echo: echo)
         return Text(e.lines.joined(separator: "\n"))
             .font(.system(size: e.size, weight: .semibold)).monospacedDigit()
             .foregroundStyle(ink)
@@ -212,5 +227,19 @@ struct EchoText: Equatable {
         lines = best
         let long = (best.map(\.count).max() ?? 0) > 8
         size = big >= 40 ? (long ? 21 : 24) : 17
+    }
+
+    /// Der große Fernseher auf „Apps“: 28 pt in einer Zeile; nur was dort nicht passt, bricht um.
+    init(_ text: String, width: CGFloat) {
+        let parts = Fit.width(text, Self.stage) <= width ? [text] : EchoText(text, size: 40).lines
+        lines = parts
+        size = Fit.size(parts, in: width, Self.stage, least: 0.6)
+    }
+
+    static let stage: CGFloat = 28
+
+    /// Wie `TVFace` ein Wort in einem Fernseher dieser Größe zeigt.
+    static func fitting(_ text: String, in size: CGSize, echo: CGFloat) -> EchoText {
+        size.width >= 200 ? EchoText(text, width: size.width - 20) : EchoText(text, size: echo)
     }
 }

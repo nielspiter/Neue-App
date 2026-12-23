@@ -115,7 +115,12 @@ enum LocalHTTP {
         do {
             let (d, resp) = try await LocalTrust.session.data(for: r)
             return (d, (resp as? HTTPURLResponse)?.statusCode ?? 0)
-        } catch { throw TVError.notReachable }
+        } catch {
+            // Abgerissen oder ohne Antwort: Die Anfrage kann trotzdem angekommen sein.
+            let lost: Set<URLError.Code> = [.networkConnectionLost, .timedOut, .badServerResponse, .cannotParseResponse]
+            if let e = error as? URLError, lost.contains(e.code) { KeyAge.trace?.maybeSent = true }
+            throw TVError.notReachable
+        }
     }
 }
 
@@ -317,13 +322,17 @@ final class SamsungClient: TVClient {
         if let ws = socket, await ws.alive() {
             try KeyAge.check()
             do { try await ws.send(s); return } catch {
+                KeyAge.trace?.maybeSent = true
                 disconnect()
                 if !repeats { throw error }
             }
         }
         let ws = try await ready()
         try KeyAge.check()
-        try await ws.send(s)
+        do { try await ws.send(s) } catch {
+            KeyAge.trace?.maybeSent = true
+            throw error
+        }
     }
 
     func disconnect() { socket?.close(); socket = nil }
@@ -715,10 +724,22 @@ final class DemoClient: TVClient {
 
 // MARK: Hilfen
 
+/// Ging die Taste hinaus, bevor die Leitung abbrach? Dann kam sie vielleicht an.
+final class KeyTrace: @unchecked Sendable {
+    private let lock = NSLock()
+    private var out = false
+    var maybeSent: Bool {
+        get { lock.lock(); defer { lock.unlock() }; return out }
+        set { lock.lock(); out = newValue; lock.unlock() }
+    }
+}
+
 /// Bis wann eine Taste noch gesendet werden darf. Lag die App dazwischen im Hintergrund, käme sie sonst erst beim
 /// Zurückkommen an, wenn niemand mehr damit rechnet. Geprüft wird unmittelbar vor jedem Senden, auch beim zweiten Versuch.
 enum KeyAge {
     @TaskLocal static var until: ContinuousClock.Instant?
+    /// Was mit der Taste geschah, auch wenn sie am Ende scheitert.
+    @TaskLocal static var trace: KeyTrace?
 
     static func check() throws {
         if Task.isCancelled { throw TVError.timeout }

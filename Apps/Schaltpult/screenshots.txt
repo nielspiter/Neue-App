@@ -3,6 +3,7 @@
 01-pult-ard -shotStage 2 -seedDemo YES -shotState ard
 02-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard
 03-apps -shotStage 2 -seedDemo YES -startPage apps
+03a-apps-geoeffnet -shotStage 2 -seedDemo YES -startPage apps -shotState launched
 04-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two
 05-suche -shotStage 2
 06-pult-aus -shotStage 2 -seedDemo YES -shotState off
@@ -17,13 +18,14 @@
 20-pult-ruhe -shotStage 2 -seedDemo YES
 21-pult-stumm -shotStage 2 -seedDemo YES -shotState muted
 21a-tafel-stumm -shotStage 2 -seedDemo YES -startPage tafel -shotState muted
-22-blatt-einschalten -shotStage 2 -seedDemo YES -shotState sheet
 22a-pult-ausgehen-linie -shotStage 2 -seedDemo YES -shotState line
 22b-pult-ausgehen-punkt -shotStage 2 -seedDemo YES -shotState dot
 22c-pult-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark
 22d-tafel-ausgehen-linie -shotStage 2 -seedDemo YES -startPage tafel -shotState line
 22e-tafel-ausgehen-punkt -shotStage 2 -seedDemo YES -startPage tafel -shotState dot
 22f-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState dark
+22g-beispiel-ausgeschaltet -shotStage 2 -seedDemo YES -shotState demo,dark
+22h-beispiel-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState demo,dark
 23-pult-koppeln -shotStage 2 -seedDemo YES -shotState pair
 24-tafel-aus -shotStage 2 -seedDemo YES -startPage tafel -shotState off
 25-suche-gefunden -shotStage 2 -shotState found
@@ -34,6 +36,7 @@
 28a-adresse-getippt -shotStage 2 -seedDemo YES -shotState address,typed
 29-marke -shotStage 0 -shotQuestion 1
 30-zustimmung -shotStage 2 -seedDemo YES -startPage label -shotConsent YES
+30a-kamera -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES
 31-typenschild-ergebnis-offen -shotStage 2 -seedDemo YES -startPage label -shotScan YES -shotState open
 32-pruefung-gut -shotStage 2 -seedDemo YES -startPage check
 33-pult-ziffern -shotStage 2 -seedDemo YES -shotState digits
@@ -55,6 +58,8 @@
 47-tafel-roku -shotStage 2 -seedDemo YES -startPage tafel -shotState roku
 # Größte Schrift
 50-gross-pult -shotStage 2 -seedDemo YES -shotState ard -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+50a-gross-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+50b-gross-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState dark -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 51-gross-ziffern -shotStage 2 -seedDemo YES -shotState digits -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 52-gross-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 53-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -65,6 +70,7 @@
 58-gross-ich -shotStage 2 -seedDemo YES -startPage me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 59-gross-pruefung -shotStage 2 -seedDemo YES -startPage check -shotState bad -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 60-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+60a-gross-marke -shotStage 0 -shotQuestion 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 61-gross-pult-pl -shotStage 2 -seedDemo YES -shotState digits -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -AppleLanguages (pl) -AppleLocale pl_PL
 62-gross-pult-fr -shotStage 2 -seedDemo YES -shotState roku -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -AppleLanguages (fr) -AppleLocale fr_FR
 # Kleines iPhone (375 × 667, als Ausschnitt auf dem großen Bildschirm)
@@ -74,11 +80,15 @@
 66-klein-tafel-aus -shotStage 2 -seedDemo YES -startPage tafel -shotState off -shotSmall YES
 67-klein-suche-nichts -shotStage 2 -shotState none -shotSmall YES
 68-klein-tastatur -shotStage 2 -seedDemo YES -startPage keyboard -shotSmall YES
+68a-klein-apps -shotStage 2 -seedDemo YES -startPage apps -shotSmall YES
+68b-klein-marke -shotStage 0 -shotQuestion 1 -shotSmall YES
+68c-klein-pruefung-zugriff -shotStage 2 -seedDemo YES -startPage check -shotState roku,noallow,open -shotSmall YES
 69-klein-bezahlseite -shotStage 2 -seedDemo YES -startPage full -shotSmall YES
 69a-klein-gross-pult -shotStage 2 -seedDemo YES -shotState ard -shotSmall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 69b-klein-gross-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotSmall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Sprachen mit langen Wörtern
 70-pult-pl -shotStage 2 -seedDemo YES -AppleLanguages (pl) -AppleLocale pl_PL
+70a-pult-pl-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark -AppleLanguages (pl) -AppleLocale pl_PL
 71-ziffern-pl -shotStage 2 -seedDemo YES -shotState digits -AppleLanguages (pl) -AppleLocale pl_PL
 72-tafel-pl -shotStage 2 -seedDemo YES -startPage tafel -AppleLanguages (pl) -AppleLocale pl_PL
 73-bezahlseite-pl -shotStage 2 -seedDemo YES -startPage full -AppleLanguages (pl) -AppleLocale pl_PL
@@ -94,12 +104,16 @@
 81a-320-pult-gross -shotStage 2 -seedDemo YES -shotState ard -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 82-320-pult-aus -shotStage 2 -seedDemo YES -shotState off -shotFrame 320x568
 82a-320-ziffern-gross -shotStage 2 -seedDemo YES -shotState digits -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+82b-320-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark -shotFrame 320x568
+82c-320-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState dark -shotFrame 320x568
 83-320-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotFrame 320x568
 83a-320-tafel-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 84-320-tafel-aus-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState off -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 85-320-suche -shotStage 2 -shotFrame 320x568
 85a-320-suche-gross -shotStage 2 -shotState found -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 86-320-tastatur -shotStage 2 -seedDemo YES -startPage keyboard -shotFrame 320x568
+86a-320-apps -shotStage 2 -seedDemo YES -startPage apps -shotFrame 320x568
+86b-320-ich-gross -shotStage 2 -seedDemo YES -startPage me -shotFrame 320x568 -AppleLanguages (fr) -AppleLocale fr_FR -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 87-320-bezahlseite-gross -shotStage 2 -seedDemo YES -startPage full -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 88-320-mini-pult-gross -shotStage 2 -seedDemo YES -shotState ard -shotFrame 320x693 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 89-320-mini-pult-pl -shotStage 2 -seedDemo YES -shotFrame 320x693 -AppleLanguages (pl) -AppleLocale pl_PL
@@ -112,9 +126,11 @@ dark
 90c-dunkel-pfeil -shotStage 2 -seedDemo YES -shotState arrow
 93-dunkel-aus -shotStage 2 -seedDemo YES -shotState off
 93a-dunkel-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark
+93c-dunkel-beispiel-ausgeschaltet -shotStage 2 -seedDemo YES -shotState demo,dark
 93b-dunkel-tastatur -shotStage 2 -seedDemo YES -startPage keyboard
 94-dunkel-suche -shotStage 2
 95-dunkel-apps -shotStage 2 -seedDemo YES -startPage apps
+95a-dunkel-apps-geoeffnet -shotStage 2 -seedDemo YES -startPage apps -shotState launched
 96-dunkel-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two
 97-dunkel-bezahlseite -shotStage 2 -seedDemo YES -startPage full
 98-dunkel-pruefung -shotStage 2 -seedDemo YES -startPage check -shotState bad

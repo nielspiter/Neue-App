@@ -10,8 +10,9 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
 - Maße rechnen `PultLayout` und `TafelLayout` (Tests prüfen alle Geräte und Schriftstufen). Farben und Schriften: `Views/Style.swift`.
 - Suchen und Koppeln von überall über `Connector`. Einstieg, „Ich“ und Bezahlseite sind eigene Ansichten; der Kern liefert Kamera, Kauf und Zustimmung.
 - Seite Apps: feste Reihenfolge, die zuletzt geöffnete ist an ihrem Platz markiert.
-- „Aus“ (LG, Philips): höchstens 10 s heißt ein zweiter Druck „Einschalten geht nur am Fernseher“, danach und nach diesem Satz sendet die Taste
-  immer wieder (`TVStore.offHold`). Marken, deren Taste umschaltet: ein zweiter Druck innerhalb von 3 s zählt nicht (`powerPause`).
+- Ein/Aus: `TV/PowerSwitch.swift`, ein Zustand je Fernseher. „Ein“ (blau, Mitte des Pults) gibt es nur, wo Zapuno wirklich einschalten kann
+  (Beispiel-Fernseher). LG und Philips: ausgeschaltet steht dort „Am Fernseher einschalten“, keine Taste; zurück ans volle Pult führen die Frage alle
+  10 s (`TVStore.offHold`, auch wenn er ganz aus dem WLAN war), jede andere Taste und die Rückkehr in die App. Umschalter: 3 s Pause nach dem Senden.
 - Roku nimmt keine Sendernummern an: dort keine Ziffern (statt dessen „Info“) und keine Lieblingssender (`TVBrand.hasDigits`).
 - Hintergrund: `TVStore.pause()/resume()`; vor jedem Senden prüft `KeyAge.check()`, ob die Taste noch gewollt ist.
 - Der Fernseher antwortet in der Farbe der Taste (`TVStore.Tint`); dunkel tragen nur Kontur und Zeichen Farbe (`GlowEdge`).

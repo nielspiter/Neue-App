@@ -100,7 +100,7 @@ final class TVStore {
             defaults.removeObject(forKey: Self.lastAppKey(d))
             defaults.removeObject(forKey: Self.appOrderKey(d))
         }
-        clients[id]?.disconnect(); clients[id] = nil; powers[id] = nil; tookKey[id] = nil
+        clients[id]?.disconnect(); clients[id] = nil; powers[id] = nil; tookKey[id] = nil; wentOff.remove(id)
         devices.removeAll { $0.id == id }
         if currentID == id {
             forget()
@@ -151,8 +151,8 @@ final class TVStore {
 
     /// Was mehr als zwei Zeilen braucht, kommt als Blatt.
     enum Sheet: Identifiable, Equatable {
-        case powerOn, error(TVError)
-        var id: String { if case .error(let e) = self { e.messageKey } else { "powerOn" } }
+        case error(TVError)
+        var id: String { switch self { case .error(let e): e.messageKey } }
     }
     var sheet: Sheet?
 
@@ -166,8 +166,12 @@ final class TVStore {
         var p = power(of: d)
         let r = work(&p)
         if powers[d.id] != p { powers[d.id] = p }
+        if p.isOff { wentOff.insert(d.id) }
         return r
     }
+    /// War zuletzt aus und hat sich seitdem nicht gemeldet. Verschwindet er danach ganz aus dem WLAN, fragt Zapuno trotzdem weiter.
+    @ObservationIgnored private var wentOff: Set<UUID> = []
+    private var awaitsReturn: Bool { link == .silent && current.map { wentOff.contains($0.id) } == true }
 
     /// „Aus“ ist unterwegs oder kam an, bei einer Marke, die danach wirklich aus ist.
     var sentOff: Bool { power.isLeaving }
@@ -176,8 +180,11 @@ final class TVStore {
     /// So oft fragt Zapuno einen ausgeschalteten Fernseher, ob ihn inzwischen jemand eingeschaltet hat.
     @ObservationIgnored var offHold: Double = 10
     @ObservationIgnored private var offWatch: Task<Void, Never>?
-    /// Solange der Satz „Einschalten“ zu sehen ist, bleibt auch das Pult dahinter grau.
-    var looksOff: Bool { power.offersOn || sheet == .powerOn }
+    var looksOff: Bool { power.looksOff }
+    /// Aus, und Zapuno kann ihn einschalten: Die Mitte des Pults heißt „Ein“.
+    var turnsOn: Bool { link == .ready && power.face == .on }
+    /// Aus, und nur er selbst oder seine Fernbedienung schaltet ihn ein: ein Satz statt einer Taste.
+    var needsTurnOn: Bool { link == .ready && power.face == .atTV }
     /// Farbig nur, wenn Tasten gerade etwas bewirken.
     var isLit: Bool { link == .ready && !looksOff }
     /// Stumm, weil der Fernseher es gemeldet hat. Marken ohne Rückmeldung zeigen nur kurz, dass die Taste gesendet wurde.
@@ -194,7 +201,8 @@ final class TVStore {
     private func hear(_ d: TVDevice, isOn: Bool?, version: Int) {
         let cameOn = change(d) { $0.heard(isOn: isOn, version: version) }
         guard d.id == current?.id else { return }
-        if isOff { volume = nil; watchOff() } else if cameOn { show(.on) }
+        if link == .ready && !isOff { wentOff.remove(d.id) }
+        if isOff || awaitsReturn { volume = nil; watchOff() } else if cameOn { show(.on) }
     }
 
     /// Ist er aus, von Zeit zu Zeit nachsehen, statt „aus“ dauerhaft zu behaupten.
@@ -204,7 +212,7 @@ final class TVStore {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(offHold))
                 guard !Task.isCancelled else { return }
-                guard isOff, !isPaused else { break }
+                guard isOff || awaitsReturn, !isPaused else { break }
                 await probe(searching: false)
             }
             if !Task.isCancelled { offWatch = nil }
@@ -248,8 +256,12 @@ final class TVStore {
         }
     }
 
+    /// Zuletzt für VoiceOver gesagt (für Tests).
+    @ObservationIgnored private(set) var said: String?
+
     /// VoiceOver: „ARD gesendet“. Beim Festhalten erst, wenn Ruhe ist.
     private func announce(_ words: String) {
+        said = words
         guard UIAccessibility.isVoiceOverRunning else { return }
         spoken?.cancel()
         spoken = Task {
@@ -286,17 +298,17 @@ final class TVStore {
         // Festhalten bei langsamem Fernseher: nicht aufstauen, sonst läuft die Lautstärke nach dem Loslassen weiter.
         if key.repeats && pending >= Self.crowd { return }
         if key == .power {
-            let answer = change(d) { $0.press(at: now) }
-            switch answer {
+            switch change(d, { $0.press(at: now) }) {
             case .send: break
             case .explain:
-                key.feel(again: false)
-                sheet = .powerOn
+                // Die Taste ist eben erst verschwunden (Doppeltipp): Der Satz steht schon da.
+                key.feel(again: true)
+                announce(T("tv.turnOn"))
                 return
             case .busy, .settling:
-                // Nicht noch einmal senden, aber auch nicht schweigen.
+                // Nicht noch einmal senden, aber auch nicht schweigen – und nichts als gesendet ausgeben.
                 key.feel(again: true)
-                show(.text(powerTitle), saying: answer == .busy ? T("tv.waiting") : nil)
+                show(.text(T("tv.moment")), saying: T("tv.moment"))
                 return
             }
         }
@@ -317,17 +329,22 @@ final class TVStore {
                 return
             }
             var wasOff = false
-            let failure = await KeyAge.$until.withValue(until, operation: {
-                await attempt(on: d) {
-                    // „Aus“ kann ein LG im Bereitschafts-WLAN einschalten: vorher fragen. Ohne Auskunft wird gesendet.
-                    if key == .power, d.brand.powerKind == .offOnly, try await c.isOn() == false { wasOff = true; return }
-                    try await c.send(key)
-                }
+            let trace = KeyTrace()
+            let failure = await KeyAge.$trace.withValue(trace, operation: {
+                await KeyAge.$until.withValue(until, operation: {
+                    await attempt(on: d) {
+                        // „Aus“ kann ein LG im Bereitschafts-WLAN einschalten: vorher fragen. Ohne Auskunft wird gesendet.
+                        if key == .power, d.brand.powerKind == .offOnly, try await c.isOn() == false { wasOff = true; return }
+                        try await c.send(key)
+                    }
+                })
             })
             if key == .power {
-                let how: PowerSwitch.Ending = failure == nil ? (wasOff ? .alreadyOff : .accepted) : (Task.isCancelled ? .unclear : .failed)
+                // Brach die Leitung erst nach dem Senden ab, kam es vielleicht an.
+                let unclear = Task.isCancelled || trace.maybeSent
+                let how: PowerSwitch.Ending = failure == nil ? (wasOff ? .alreadyOff : .accepted) : (unclear ? .unclear : .failed)
                 change(d) { $0.ended(how, at: Date()) }
-            } else if failure == nil { tookKey[d.id] = true } else if failure == .denied { tookKey[d.id] = false }
+            } else { remember(d, took: failure) }
             if let e = failure {
                 owed = 0
                 // Beendet, weil die App im Hintergrund lag: kein Fehler, den jemand sehen müsste.
@@ -346,7 +363,7 @@ final class TVStore {
             guard d.id == current?.id else { return }
             if key == .power {
                 if isOff { volume = nil; watchOff() }
-                if wasOff { sheet = .powerOn; return }
+                if wasOff { announce(T("tv.turnOn")); return }
                 if isOff { UIImpactFeedbackGenerator(style: .soft).impactOccurred() }
                 if power.kind == .both && !isOff { show(.on); await refreshVolume(); return }
             } else if isOff {
@@ -466,18 +483,25 @@ final class TVStore {
         return .success(TVApp.sorted(list, by: appOrder(for: d)))
     }
 
-    /// App auf dem Fernseher starten; Fehler stehen beim Fernseher.
-    func launch(_ app: TVApp) async {
-        guard let d = current else { return }
+    /// App auf dem Fernseher starten; Fehler stehen beim Fernseher. `true`: angenommen, und ihr Name steht im Fernseher.
+    @discardableResult
+    func launch(_ app: TVApp) async -> Bool {
+        guard let d = current else { return false }
         let c = client(for: d)
         if let e = await attempt(on: d, { try await c.launch(app.id) }) {
             if d.id == current?.id { report(e, on: d) }
-            return
+            return false
         }
         defaults.set(app.id, forKey: Self.lastAppKey(d))
-        guard d.id == current?.id else { return }
-        if isOff { await askPower(d) }
+        guard d.id == current?.id else { return false }
+        if isOff {
+            await askPower(d)
+            guard d.id == current?.id else { return false }
+            // Er sagt selbst, dass er aus ist: Dann läuft dort auch keine App.
+            if isOff { announce(T("tv.turnOn")); return false }
+        }
         show(.text(app.name), .steer)
+        return true
     }
 
     /// Zuletzt gestartete App je Fernseher (in „Apps“ an ihrem Platz markiert).
@@ -514,6 +538,8 @@ final class TVStore {
             lastError = e
             guard d.id == current?.id else { return e }
             if e == .notReachable { reachable = false } else if d.brand.asksPairing(after: e) { reachable = true; unpaired = true }
+            // Ohne Verbindung oder Kopplung gilt „aus“ nicht länger: Das Pult zeigt den nächsten Schritt, und „Aus“ kommt zurück.
+            if link != .ready { hear(d, isOn: nil, version: power(of: d).version) }
             return e
         }
     }
@@ -567,9 +593,14 @@ final class TVStore {
     /// Suche im WLAN; nur Tests setzen eine andere ein.
     @ObservationIgnored var search: (TVBrand) async -> [FoundTV] = { await TVFinder.scan(only: $0) }
 
-    /// Beschriftung der Ein/Aus-Taste: immer das, was der nächste Druck tut. „Ein / Aus“, wo der Befehl umschaltet.
+    /// Beschriftung der Ein/Aus-Taste: immer das, was der nächste Druck tut. „Ein / Aus“, wo der Befehl umschaltet;
+    /// „Ein“ nur, wo Zapuno ihn wirklich einschalten kann.
     var powerTitle: String {
-        power.kind == .toggles ? T("tafel.power") : T(looksOff ? "key.powerOn" : "key.power")
+        switch power.face {
+        case .toggle: T("tafel.power")
+        case .on: T("key.powerOn")
+        case .off, .atTV: T("key.power")
+        }
     }
     /// Dasselbe kurz, für den Kopf des Pults. Nie nur „Aus“, wo der Befehl auch einschalten kann.
     var powerWord: String { power.kind == .toggles ? T("key.power.short") : powerTitle }
@@ -643,6 +674,7 @@ final class TVStore {
         if d.id == current?.id {
             reachable = open
             if answer == .ok { unpaired = false } else if answer == .unpaired { unpaired = true }
+            if link != .ready { hear(d, isOn: nil, version: power(of: d).version) }
         }
         return ConnectionCheck.evaluate(onWifi: own != nil, sameSubnet: same, reachable: open, access: answer, ms: open ? ms : nil)
     }
@@ -656,12 +688,23 @@ final class TVStore {
         }
         // Ohne Kopplung verrät erst eine Taste, ob er sich steuern lässt: Auskünfte gibt ein Roku auch, wenn er Tasten ablehnt.
         guard d.brand.pairing == .none else { return .ok }
-        guard let took = tookKey[d.id] else { return .untested }
-        return took ? .ok : .denied
+        return tookKey[d.id] ?? .untested
     }
 
-    /// Hat er die letzte Taste angenommen (`true`) oder abgelehnt? Fehlt: noch keine gesendet. Gilt, solange die App läuft.
-    @ObservationIgnored private var tookKey: [UUID: Bool] = [:]
+    /// Hat er die letzte Taste angenommen, abgelehnt oder nicht unterstützt? Fehlt: noch keine gesendet. Gilt, solange die App läuft.
+    @ObservationIgnored private var tookKey: [UUID: ConnectionCheck.Access] = [:]
+
+    private func remember(_ d: TVDevice, took failure: TVError?) {
+        switch failure {
+        case nil: tookKey[d.id] = .ok
+        case .denied?: tookKey[d.id] = .denied
+        case .unsupportedModel?: tookKey[d.id] = .unsupported
+        default: break
+        }
+    }
+
+    /// Eine Taste kam als „nicht unterstützt“ zurück: Nur eine neue Taste kann das widerlegen, nicht die Prüfung allein.
+    var refusedKey: Bool { current.map { tookKey[$0.id] == .unsupported } ?? false }
 
     /// Eine echte Taste zum Prüfen: „Start“ sieht man am Fernseher und verstellt nichts.
     func tryKey() async {

@@ -68,13 +68,13 @@ enum Palette {
 /// Schriften der Seiten, die mitwachsen und rollen. Pult und Tafel haben feste Maße je Schriftstufe (`PultLayout`, `TafelLayout`).
 enum StyleFont {
     /// Titel wachsen bis 44: Sonst passt bei der größten Schrift kein Wort in die Zeile.
-    static func title(_ size: CGFloat = 32) -> Font { .system(size: min(scaled(size, .title1), 44), weight: .semibold) }
+    static func title(_ size: CGFloat = 32) -> Font { .system(size: titlePoints(size), weight: .semibold) }
+    static func titlePoints(_ size: CGFloat = 32) -> CGFloat { min(scaled(size, .title1), 44) }
     /// Gerätename und Kaufzustand: bis 34, damit „Wohnzimmer“ neben Haken und Menü ganz zu lesen ist.
     static var name: Font { .system(size: min(scaled(26, .title1), Screen.isNarrow ? 26 : 34), weight: .semibold) }
     /// Fließtext, Zeilen, Namen. Höchstens gut doppelt so groß, damit „Wiederherstellen“ nicht mitten im Wort bricht.
-    static func text(_ size: CGFloat = 17, _ weight: Font.Weight = .regular) -> Font {
-        .system(size: min(scaled(size, .body), size * 2.2), weight: weight)
-    }
+    static func text(_ size: CGFloat = 17, _ weight: Font.Weight = .regular) -> Font { .system(size: points(size), weight: weight) }
+    static func points(_ size: CGFloat) -> CGFloat { min(scaled(size, .body), size * 2.2) }
 
     private static func scaled(_ size: CGFloat, _ style: UIFont.TextStyle) -> CGFloat {
         UIFontMetrics(forTextStyle: style).scaledValue(for: size)
@@ -95,6 +95,13 @@ enum Fit {
         return max(size * least, now)
     }
 
+    /// „Zapuno Voll“ ist mit festem Leerzeichen geschrieben und bleibt zusammen. Nur wo der Name allein breiter ist als die Zeile
+    /// (320 pt, größte Schrift), darf er umbrechen: Sonst risse er mitten im Wort.
+    static func name(_ text: String, _ size: CGFloat, in width: CGFloat) -> String {
+        let tooWide = text.split(separator: " ").contains { $0.contains("\u{A0}") && self.width(String($0), size) > width }
+        return tooWide ? text.replacingOccurrences(of: "\u{A0}", with: " ") : text
+    }
+
     /// Bricht eines der Wörter um?
     static func needsTwoLines(_ words: [String], size: CGFloat, width: CGFloat) -> Bool {
         words.contains { self.width($0, size) > width }
@@ -109,7 +116,32 @@ enum Screen {
     static var isNarrow: Bool { size.width < 360 }
 }
 
+/// Angaben in einer Zeile mit Punkt dazwischen; bei großer Schrift jede in ihrer eigenen, damit kein Punkt am Rand hängt.
+func dotted(_ parts: [String], large: Bool) -> String {
+    parts.filter { !$0.isEmpty }.joined(separator: large ? "\n" : " · ")
+}
+
+/// Was unter einen Knopf rollt, blendet auf 32 pt weich aus, statt mitten im Buchstaben zu enden.
+struct SoftBottom: ViewModifier {
+    static let height: CGFloat = 32
+    var on = true
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .bottom) {
+            if on {
+                LinearGradient(colors: [Palette.bg.opacity(0), Palette.bg.opacity(0.85), Palette.bg], startPoint: .top, endPoint: .bottom)
+                    // Ohne Knopf darunter reicht sie bis an den Rand des iPhones.
+                    .ignoresSafeArea(edges: .bottom)
+                    .frame(height: Self.height)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
 extension View {
+    func softBottom(_ on: Bool = true) -> some View { modifier(SoftBottom(on: on)) }
     /// Grund über die ganze Fläche.
     func pageBackground() -> some View { background(Palette.bg.ignoresSafeArea()) }
 }

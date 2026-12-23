@@ -9,7 +9,7 @@ Regeln für diesen Text:
 - Nur versprechen, was gebaut ist: WLAN-Steuerung für Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips, Google TV / Android TV.
   Kein Infrarot, kein Spiegeln/Cast, keine Sprachsuche. Google TV erst nennen, wenn am echten Gerät getestet (Inhaber-Test).
 - Datenschutz wie im Datenblatt (SOLL 10): Tasten gehen nur im eigenen WLAN an den Fernseher. Das Typenschild-Foto wird auf Wunsch
-  zur Auswertung übertragen (Vermittler, speichert nichts). Nie pauschal „alles bleibt auf dem iPhone“.
+  zur Auswertung übertragen, dazu Sprache, Land und eine zufällige Kennung (Vermittler, speichert nichts). Nie pauschal „alles bleibt auf dem iPhone“.
 - Keine festen Euro-Beträge, solange die Produkte nicht in App Store Connect angelegt sind (Kauf-IDs in Recipe.swift).
 - Längen: Name und Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100 (nachgezählt mit Python am 14.12.2026).
 
@@ -37,7 +37,7 @@ Regeln für diesen Text:
 Zapuno ist die Fernbedienung auf dem iPhone, die ehrlich sagt, was geht.
 
 VORHER WISSEN, OB ES GEHT
-Fotografieren Sie das Typenschild hinten am Fernseher. Zapuno erkennt Marke, Modell und Jahr und sagt klar: geht, wahrscheinlich, noch nicht oder geht nicht – und welche Einstellung am Fernseher eingeschaltet sein muss. Das Foto wird nur dafür übertragen. Wir speichern es nicht; der KI-Dienst kann es kurz vorhalten. Die ersten 3 Prüfungen sind gratis.
+Fotografieren Sie das Typenschild hinten am Fernseher. Zapuno erkennt Marke, Modell und Jahr und sagt klar: geht, wahrscheinlich, noch nicht oder geht nicht – und welche Einstellung am Fernseher eingeschaltet sein muss. Das Foto wird nur dafür übertragen, zusammen mit Sprache, Land und einer zufälligen Kennung. Wir speichern es nicht; der KI-Dienst kann es kurz vorhalten. Die ersten 3 Prüfungen sind gratis.
 
 DAS PULT
 Rundes Steuerkreuz mit großer OK-Taste, hohe Ton-Säule für den Daumen, Sender, Zahlen, Farbtasten für Videotext und Mediatheken, Wiedergabe. Festhalten wiederholt die Taste.
@@ -58,7 +58,7 @@ PREIS
 Ein Fernseher mit allen Tasten, großer Ansicht, Tastatur und Apps ist gratis und ohne Werbung. „Zapuno Voll“ (beliebig viele Fernseher, Typenschild-Prüfung unbegrenzt) als Einmalkauf oder Jahresabo. Kein Wochenabo, kein Konto.
 
 DATENSCHUTZ
-Tastenbefehle gehen nur in Ihrem WLAN direkt an den Fernseher, nie ins Internet. Geräteliste und Kopplungs-Schlüssel bleiben auf dem iPhone. Nur das Typenschild-Foto wird auf Wunsch zur Auswertung übertragen.
+Tastenbefehle gehen nur in Ihrem WLAN direkt an den Fernseher, nie ins Internet. Geräteliste und Kopplungs-Schlüssel bleiben auf dem iPhone. Wenn Sie ein Typenschild fotografieren, wird das Foto zur Auswertung übertragen, dazu Sprache, Land und eine zufällige Kennung gegen Missbrauch.
 
 ## Englisch
 
@@ -90,7 +90,7 @@ Keyboard and apps · Which TVs · Price · Privacy), Unabhängigkeits-Satz: „Z
 Zapuno is the TV remote on your iPhone that tells you honestly what works.
 
 KNOW BEFORE YOU START
-Take a photo of the label on the back of your TV. Zapuno reads brand, model and year and tells you clearly: works, likely, not yet or doesn't work – and which setting must be switched on at the TV. The photo is sent only for this. We do not store it; the AI service may keep it briefly. Your first 3 checks are free.
+Take a photo of the label on the back of your TV. Zapuno reads brand, model and year and tells you clearly: works, likely, not yet or doesn't work – and which setting must be switched on at the TV. The photo is sent only for this, together with language, country and a random ID. We do not store it; the AI service may keep it briefly. Your first 3 checks are free.
 
 THE REMOTE
 Round d-pad with a big OK button, tall volume column for your thumb, channels, numbers, colour keys for teletext and streaming apps, playback. Hold a key to repeat it.
@@ -111,13 +111,13 @@ PRICE
 One TV with all buttons, big board, keyboard and apps is free and without ads. “Zapuno Full” (as many TVs as you like, unlimited label checks) as a one-time purchase or yearly subscription. No weekly subscription, no account.
 
 PRIVACY
-Key commands go directly to your TV within your Wi-Fi, never over the internet. Your device list and pairing keys stay on your iPhone. Only the label photo is sent for analysis, and only when you choose to.
+Key commands go directly to your TV within your Wi-Fi, never over the internet. Your device list and pairing keys stay on your iPhone. If you choose to photograph the label, the photo is sent for analysis, plus language, country and a random ID to prevent abuse.
 
 ### FR
 Zapuno est la télécommande TV sur votre iPhone qui vous dit honnêtement ce qui fonctionne.
 
 SAVOIR AVANT DE COMMENCER
-Photographiez l'étiquette au dos du téléviseur. Zapuno lit la marque, le modèle et l'année et vous dit clairement : compatible, probable, pas encore ou incompatible – et quel réglage activer sur le téléviseur. La photo est envoyée uniquement à cette fin. Nous ne la conservons pas ; le service d’IA peut la garder brièvement. Les 3 premières vérifications sont gratuites.
+Photographiez l'étiquette au dos du téléviseur. Zapuno lit la marque, le modèle et l'année et vous dit clairement : compatible, probable, pas encore ou incompatible – et quel réglage activer sur le téléviseur. La photo est envoyée uniquement à cette fin, avec la langue, le pays et un identifiant aléatoire. Nous ne la conservons pas ; le service d’IA peut la garder brièvement. Les 3 premières vérifications sont gratuites.
 
 LA TÉLÉCOMMANDE
 Pavé directionnel rond avec grand bouton OK, haute colonne de volume pour le pouce, chaînes, chiffres, touches de couleur pour le télétexte et les services de replay, lecture. Maintenir une touche la répète.
@@ -138,13 +138,13 @@ PRIX
 Un téléviseur avec toutes les touches, le grand tableau, le clavier et les apps : gratuit et sans publicité. « Zapuno Complet » (autant de téléviseurs que vous voulez, vérifications illimitées) en achat unique ou en abonnement annuel. Pas d'abonnement hebdomadaire, pas de compte.
 
 CONFIDENTIALITÉ
-Les commandes vont directement au téléviseur dans votre Wi-Fi, jamais sur Internet. La liste des appareils et les clés d'appairage restent sur l'iPhone. Seule la photo de l'étiquette est transmise pour analyse, et seulement si vous le souhaitez.
+Les commandes vont directement au téléviseur dans votre Wi-Fi, jamais sur Internet. La liste des appareils et les clés d'appairage restent sur l'iPhone. Si vous photographiez l'étiquette, la photo est transmise pour analyse, avec la langue, le pays et un identifiant aléatoire contre les abus.
 
 ### ES
 Zapuno es el mando de TV en su iPhone que le dice con honestidad qué funciona.
 
 SABERLO ANTES DE EMPEZAR
-Fotografíe la etiqueta de la parte trasera del televisor. Zapuno lee la marca, el modelo y el año y le dice claramente: funciona, probablemente, todavía no o no funciona, y qué ajuste debe activar en el televisor. La foto solo se envía para esto. No la guardamos; el servicio de IA puede conservarla brevemente. Las 3 primeras comprobaciones son gratis.
+Fotografíe la etiqueta de la parte trasera del televisor. Zapuno lee la marca, el modelo y el año y le dice claramente: funciona, probablemente, todavía no o no funciona, y qué ajuste debe activar en el televisor. La foto solo se envía para esto, junto con el idioma, el país y un identificador aleatorio. No la guardamos; el servicio de IA puede conservarla brevemente. Las 3 primeras comprobaciones son gratis.
 
 EL MANDO
 Cruceta redonda con un gran botón OK, columna de volumen alta para el pulgar, canales, números, teclas de color para teletexto y plataformas, reproducción. Mantener pulsada una tecla la repite.
@@ -165,13 +165,13 @@ PRECIO
 Un televisor con todas las teclas, panel grande, teclado y apps, gratis y sin anuncios. «Zapuno Completo» (tantos televisores como quiera, comprobaciones ilimitadas) como compra única o suscripción anual. Sin suscripción semanal, sin cuenta.
 
 PRIVACIDAD
-Las órdenes van directamente al televisor dentro de su wifi, nunca por internet. La lista de dispositivos y las claves de emparejamiento se quedan en el iPhone. Solo la foto de la etiqueta se envía para su análisis, y solo si usted quiere.
+Las órdenes van directamente al televisor dentro de su wifi, nunca por internet. La lista de dispositivos y las claves de emparejamiento se quedan en el iPhone. Si decide fotografiar la etiqueta, la foto se envía para su análisis, junto con el idioma, el país y un identificador aleatorio contra abusos.
 
 ### IT
 Zapuno è il telecomando TV sul tuo iPhone che ti dice onestamente cosa funziona.
 
 SAPERLO PRIMA DI INIZIARE
-Fotografa l'etichetta sul retro del televisore. Zapuno legge marca, modello e anno e ti dice chiaramente: funziona, probabile, non ancora o non funziona, e quale impostazione attivare sul televisore. La foto viene inviata solo a questo scopo. Noi non la salviamo; il servizio di IA può conservarla brevemente. Le prime 3 verifiche sono gratuite.
+Fotografa l'etichetta sul retro del televisore. Zapuno legge marca, modello e anno e ti dice chiaramente: funziona, probabile, non ancora o non funziona, e quale impostazione attivare sul televisore. La foto viene inviata solo a questo scopo, insieme a lingua, Paese e un codice casuale. Noi non la salviamo; il servizio di IA può conservarla brevemente. Le prime 3 verifiche sono gratuite.
 
 IL TELECOMANDO
 Croce direzionale rotonda con grande tasto OK, alta colonna del volume per il pollice, canali, numeri, tasti colorati per televideo e app di streaming, riproduzione. Tenendo premuto un tasto, si ripete.
@@ -192,13 +192,13 @@ PREZZO
 Un televisore con tutti i tasti, tavola grande, tastiera e app è gratis e senza pubblicità. «Zapuno Completo» (tutti i televisori che vuole, verifiche illimitate) come acquisto unico o abbonamento annuale. Nessun abbonamento settimanale, nessun account.
 
 PRIVACY
-I comandi vanno direttamente al televisore nella tua rete Wi-Fi, mai su internet. L'elenco dei dispositivi e le chiavi di abbinamento restano sull'iPhone. Solo la foto dell'etichetta viene inviata per l'analisi, e solo se lo scegli tu.
+I comandi vanno direttamente al televisore nella tua rete Wi-Fi, mai su internet. L'elenco dei dispositivi e le chiavi di abbinamento restano sull'iPhone. Se scegli di fotografare l'etichetta, la foto viene inviata per l'analisi, insieme a lingua, Paese e un codice casuale contro gli abusi.
 
 ### PT
 O Zapuno é o comando de TV no seu iPhone que lhe diz com honestidade o que funciona.
 
 SABER ANTES DE COMEÇAR
-Fotografe a etiqueta na parte de trás do televisor. O Zapuno lê a marca, o modelo e o ano e diz-lhe claramente: funciona, provavelmente, ainda não ou não funciona – e que definição tem de ativar no televisor. A foto é enviada apenas para isso. Não a guardamos; o serviço de IA pode conservá-la por pouco tempo. As 3 primeiras verificações são gratuitas.
+Fotografe a etiqueta na parte de trás do televisor. O Zapuno lê a marca, o modelo e o ano e diz-lhe claramente: funciona, provavelmente, ainda não ou não funciona – e que definição tem de ativar no televisor. A foto é enviada apenas para isso, juntamente com o idioma, o país e um identificador aleatório. Não a guardamos; o serviço de IA pode conservá-la por pouco tempo. As 3 primeiras verificações são gratuitas.
 
 O COMANDO
 Cruz direcional redonda com um grande botão OK, coluna de volume alta para o polegar, canais, números, teclas de cor para teletexto e serviços de streaming, reprodução. Manter uma tecla premida repete-a.
@@ -219,13 +219,13 @@ PREÇO
 Um televisor com todas as teclas, painel grande, teclado e apps, grátis e sem anúncios. «Zapuno Completo» (quantos televisores quiser, verificações ilimitadas) como compra única ou subscrição anual. Sem subscrição semanal, sem conta.
 
 PRIVACIDADE
-Os comandos vão diretamente para o televisor dentro da sua rede Wi-Fi, nunca pela internet. A lista de dispositivos e as chaves de emparelhamento ficam no iPhone. Só a foto da etiqueta é enviada para análise, e apenas se o desejar.
+Os comandos vão diretamente para o televisor dentro da sua rede Wi-Fi, nunca pela internet. A lista de dispositivos e as chaves de emparelhamento ficam no iPhone. Se decidir fotografar a etiqueta, a foto é enviada para análise, com o idioma, o país e um identificador aleatório contra abusos.
 
 ### NL
 Zapuno is de tv-afstandsbediening op je iPhone die eerlijk zegt wat werkt.
 
 WETEN VOORDAT JE BEGINT
-Fotografeer het typeplaatje achter op je tv. Zapuno leest merk, model en jaar en zegt duidelijk: werkt, waarschijnlijk, nog niet of werkt niet – en welke instelling op de tv aan moet staan. De foto wordt alleen hiervoor verstuurd. Wij bewaren hem niet; de AI-dienst kan hem kort bewaren. De eerste 3 controles zijn gratis.
+Fotografeer het typeplaatje achter op je tv. Zapuno leest merk, model en jaar en zegt duidelijk: werkt, waarschijnlijk, nog niet of werkt niet – en welke instelling op de tv aan moet staan. De foto wordt alleen hiervoor verstuurd, samen met taal, land en een willekeurige code. Wij bewaren hem niet; de AI-dienst kan hem kort bewaren. De eerste 3 controles zijn gratis.
 
 DE AFSTANDSBEDIENING
 Rond pijltjeskruis met grote OK-knop, hoge volumekolom voor je duim, zenders, cijfers, kleurtoetsen voor teletekst en streamingapps, afspelen. Een toets ingedrukt houden herhaalt hem.
@@ -246,13 +246,13 @@ PRIJS
 Eén tv met alle toetsen, groot bord, toetsenbord en apps is gratis en zonder reclame. "Zapuno Volledig" (zoveel tv's als je wilt, onbeperkt controleren) als eenmalige aankoop of jaarabonnement. Geen weekabonnement, geen account.
 
 PRIVACY
-Toetsopdrachten gaan binnen je wifi rechtstreeks naar de tv, nooit via internet. De apparatenlijst en koppelsleutels blijven op je iPhone. Alleen de foto van het typeplaatje wordt verzonden voor analyse, en alleen als jij dat wilt.
+Toetsopdrachten gaan binnen je wifi rechtstreeks naar de tv, nooit via internet. De apparatenlijst en koppelsleutels blijven op je iPhone. Kies je ervoor het typeplaatje te fotograferen, dan wordt de foto verzonden voor analyse, plus taal, land en een willekeurige code tegen misbruik.
 
 ### PL
 Zapuno to pilot do telewizora na iPhonie, który uczciwie mówi, co działa.
 
 WIEDZ, ZANIM ZACZNIESZ
-Zrób zdjęcie tabliczki znamionowej z tyłu telewizora. Zapuno odczyta markę, model i rok i powie jasno: działa, prawdopodobnie, jeszcze nie albo nie działa – oraz które ustawienie trzeba włączyć w telewizorze. Zdjęcie jest wysyłane tylko w tym celu. My go nie zapisujemy; usługa AI może je krótko przechować. Pierwsze 3 sprawdzenia są bezpłatne.
+Zrób zdjęcie tabliczki znamionowej z tyłu telewizora. Zapuno odczyta markę, model i rok i powie jasno: działa, prawdopodobnie, jeszcze nie albo nie działa – oraz które ustawienie trzeba włączyć w telewizorze. Zdjęcie jest wysyłane tylko w tym celu, razem z językiem, krajem i losowym identyfikatorem. My go nie zapisujemy; usługa AI może je krótko przechować. Pierwsze 3 sprawdzenia są bezpłatne.
 
 PILOT
 Okrągły krzyżyk kierunkowy z dużym przyciskiem OK, wysoka kolumna głośności pod kciuk, kanały, cyfry, kolorowe przyciski do telegazety i serwisów streamingowych, odtwarzanie. Przytrzymanie przycisku powtarza go.
@@ -273,7 +273,7 @@ CENA
 Jeden telewizor ze wszystkimi przyciskami, dużą tablicą, klawiaturą i aplikacjami za darmo i bez reklam. „Zapuno Pełny” (dowolna liczba telewizorów, bez limitu sprawdzeń) jako jednorazowy zakup lub subskrypcja roczna. Bez subskrypcji tygodniowej, bez konta.
 
 PRYWATNOŚĆ
-Polecenia trafiają bezpośrednio do telewizora w Twojej sieci Wi-Fi, nigdy przez internet. Lista urządzeń i klucze parowania zostają na iPhonie. Do analizy wysyłane jest tylko zdjęcie tabliczki i tylko wtedy, gdy tego chcesz.
+Polecenia trafiają bezpośrednio do telewizora w Twojej sieci Wi-Fi, nigdy przez internet. Lista urządzeń i klucze parowania zostają na iPhonie. Jeśli zrobisz zdjęcie tabliczki, trafia ono do analizy razem z językiem, krajem i losowym identyfikatorem przeciw nadużyciom.
 
 ## Bildschirmfotos (Reihenfolge)
 1. Pult mit Steuerkreuz und Ton-Säule – „Ihr Fernseher. Ihr Daumen. Kein Wochenabo.“

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Kopf von Tafel und Apps: links der Fernseher, rechts daneben wer er ist – oder was jetzt zu tun ist.
+/// Beim Fernseher auf Tafel und Apps: wer er ist – oder was jetzt zu tun ist.
 struct StageSide: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -8,6 +8,8 @@ struct StageSide: View {
     @Environment(\.dynamicTypeSize) private var size
     /// Steht statt des Gerätenamens (Tafel: „2 s halten, dann Sender wählen“).
     var hint: String?
+    /// Unter dem Fernseher statt daneben.
+    var centered = false
 
     var body: some View {
         let large = size.isAccessibilitySize
@@ -15,16 +17,16 @@ struct StageSide: View {
         case .silent: button("check.open", large) { nav.open(.check) }
         case .unpaired: button("pult.pair", large) { connector.repair(store.current) }
         case .ready:
-            if let note = store.note { line(T(note.messageKey), large) } else if let hint { line(hint, large) } else {
-                Text(store.current?.name ?? "").font(.system(size: large ? 26 : 20, weight: .semibold)).foregroundStyle(Palette.ink)
-                    .lineLimit(2).minimumScaleFactor(0.75)
+            if store.needsTurnOn { line(T("tv.turnOn"), large, 16, .semibold) } else if let note = store.note { line(T(note.messageKey), large) } else if let hint { line(hint, large) } else {
+                Text(store.current?.name ?? "").font(.system(size: large ? 26 : (centered ? 17 : 20), weight: .semibold)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(centered ? .center : .leading).lineLimit(2).minimumScaleFactor(0.75)
             }
         }
     }
 
-    private func line(_ text: String, _ large: Bool) -> some View {
-        Text(text).font(.system(size: large ? 20 : 15, weight: .medium)).foregroundStyle(Palette.ink)
-            .lineLimit(large ? 4 : 3).minimumScaleFactor(0.75)
+    private func line(_ text: String, _ large: Bool, _ size: CGFloat = 15, _ weight: Font.Weight = .medium) -> some View {
+        Text(text).font(.system(size: large ? 20 : size, weight: weight)).foregroundStyle(Palette.ink)
+            .multilineTextAlignment(centered ? .center : .leading).lineLimit(large ? 4 : 3).minimumScaleFactor(0.75)
     }
 
     private func button(_ key: String, _ large: Bool, action: @escaping () -> Void) -> some View {

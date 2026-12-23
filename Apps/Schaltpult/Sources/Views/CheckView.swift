@@ -13,11 +13,12 @@ struct CheckView: View {
     private var needsPairing: Bool { result?.needsPairing == true && store.current?.brand.pairing != TVBrand.Pairing.none }
 
     /// Ohne Kopplung (Roku, Philips) zeigt nur eine Taste, ob er sich steuern lässt.
-    private var needsKey: Bool { result?.needsKey == true || (result?.needsPairing == true && !needsPairing) }
+    private var needsKey: Bool { result?.needsKey == true || ((result?.needsPairing == true || (isBlocked && store.refusedKey)) && !needsPairing) }
+    private var isBlocked: Bool { result?.lines.contains { $0.key == "check.allow" && $0.status == .fail } == true }
 
     /// Was am Fernseher einzustellen ist, wenn es am Zugriff hängt.
     private var steps: [String] {
-        guard result?.lines.contains(where: { $0.key == "check.allow" && $0.status == .fail }) == true else { return [] }
+        guard isBlocked else { return [] }
         return store.current.map { Guide.steps(for: $0.brand) } ?? []
     }
 
@@ -26,7 +27,8 @@ struct CheckView: View {
             PageHead(title: T("check.title")) { nav.close(.check) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    picture
+                    // Offene Anleitung: Sie braucht den Platz, der Fernseher weicht.
+                    if steps.isEmpty || !showsSteps { picture } else { Color.clear.frame(height: 12) }
                     ForEach(result?.lines ?? Self.open, id: \.key) { CheckRow(line: $0) }
                     if !steps.isEmpty {
                         FoldRow(title: T("label.setup"), value: nil, isOpen: $showsSteps) {
@@ -41,9 +43,10 @@ struct CheckView: View {
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
                     }
                 }
-                .padding(.horizontal, 24).padding(.bottom, 20)
+                .padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .softBottom()
             buttons.padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
         }
         .pageBackground()

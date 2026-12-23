@@ -300,6 +300,19 @@ enum ATVIdentity {
         return id
     }
 
+    /// „Alle Daten löschen“: Schlüssel und Zertifikat. Beim nächsten Google TV entsteht ein neuer Ausweis.
+    static func remove() {
+        var cert: SecCertificate?
+        if let id = find(), SecIdentityCopyCertificate(id, &cert) == errSecSuccess, let cert {
+            SecItemDelete([kSecValueRef as String: cert] as CFDictionary)
+        }
+        SecItemDelete([kSecClass as String: kSecClassKey, kSecAttrApplicationTag as String: tag] as CFDictionary)
+        SecItemDelete([kSecClass as String: kSecClassCertificate, kSecAttrLabel as String: label] as CFDictionary)
+    }
+
+    /// Gibt es schon einen Ausweis? (Prüft nur, legt keinen an.)
+    static var exists: Bool { find() != nil }
+
     static func publicKey(of identity: SecIdentity) -> RSAPublic? {
         var key: SecKey?
         guard SecIdentityCopyPrivateKey(identity, &key) == errSecSuccess, let priv = key,
@@ -623,6 +636,7 @@ final class AndroidTVClient: TVClient {
         if let l = link, alive {
             try KeyAge.check()
             do { try await l.send(message()); return } catch {
+                KeyAge.trace?.maybeSent = true
                 disconnect()
                 if !repeats { throw TVError.notReachable }
             }
@@ -631,6 +645,7 @@ final class AndroidTVClient: TVClient {
         guard let l = link else { throw TVError.notReachable }
         try KeyAge.check()
         do { try await l.send(message()) } catch {
+            KeyAge.trace?.maybeSent = true
             disconnect()
             throw TVError.notReachable
         }

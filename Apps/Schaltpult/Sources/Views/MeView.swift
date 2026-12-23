@@ -1,6 +1,7 @@
 import SwiftUI
 import StoreKit
 import PhotoCore
+import Security
 
 /// „Ich“: was gekauft ist, dann ruhige Zeilen. Das Wort „Abo“ steht hier nur, wenn wirklich eines läuft.
 struct MeView: View {
@@ -174,12 +175,32 @@ struct MeView: View {
 
     private func deleteAll() {
         for d in store.devices { store.remove(d.id) }
-        UserDefaults.standard.removeObject(forKey: Prefs.favouritesKey)
-        UserDefaults.standard.removeObject(forKey: Prefs.brandKey)
+        language = ""
+        LocalData.erase()
         nav.expectedBrand = nil
         nav.home()
+        // Der Kern löscht Antworten, Zustimmung und die gelesenen Typenschilder.
         core.resetOnboarding()
         stage = 0
+    }
+}
+
+/// „Alle Daten löschen“: was außer den Fernsehern und den Angaben des Kerns auf dem iPhone liegt.
+@MainActor
+enum LocalData {
+    static let keys = [Prefs.favouritesKey, Prefs.brandKey, AppLang.key, TVStore.key, TVStore.currentKey]
+
+    /// Eintrag der zufälligen Kennung im Schlüsselbund. Der Kern (`DeviceID`) legt sie beim nächsten Foto neu an.
+    static var abuseID: [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: Bundle.main.bundleIdentifier ?? "photocore",
+         kSecAttrAccount as String: "device-id"]
+    }
+
+    /// Die Zahl der benutzten Gratis-Prüfungen bleibt; das steht unter „Was Zapuno speichert“ und in der Rückfrage.
+    static func erase(_ defaults: UserDefaults = .standard) {
+        keys.forEach { defaults.removeObject(forKey: $0) }
+        SecItemDelete(abuseID as CFDictionary)
+        ATVIdentity.remove()
     }
 }
 
@@ -192,7 +213,7 @@ struct DataSheetView: View {
             PageHead(title: T("me.stores")) { nav.close(.data) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    block("ds.device", ["ds.device.1", "ds.device.2", "ds.device.3"])
+                    block("ds.device", ["ds.device.1", "ds.device.2", "ds.device.3", "ds.device.4", "ds.device.5"])
                     block("ds.sent", ["ds.sent.1"])
                     block("ds.never", ["ds.never.1"])
                 }

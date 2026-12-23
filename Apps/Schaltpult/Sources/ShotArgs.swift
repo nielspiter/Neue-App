@@ -3,8 +3,8 @@ import Foundation
 
 /// Nur für automatische Bildschirmfotos in der CI (Apps/Schaltpult/screenshots.txt):
 /// `-seedDemo YES` legt Beispiel-Fernseher an, `-startPage devices,me` öffnet Seiten der Reihe nach,
-/// `-shotState digits|off|pair|muted|sheet|two|long|ard|arrow|unlocked|empty|found|none|foundlist|roku|noprice|allow|code|fail|psk|address|ask|bad|open`
-/// zeigt Zustände, die sonst einen echten Fernseher brauchen (auch `louder`, `noallow`, `nokey`, `notv`, `typed`, `more`; ausgeschaltet: `line`, `dot`, `dark`). Mehrere mit Komma.
+/// `-shotState digits|off|pair|muted|two|long|ard|arrow|unlocked|empty|found|none|foundlist|roku|noprice|allow|code|fail|psk|address|ask|bad|open`
+/// zeigt Zustände, die sonst einen echten Fernseher brauchen (auch `louder`, `noallow`, `nokey`, `notv`, `typed`, `more`; ausgeschaltet: `line`, `dot`, `dark`; `demo`: der Beispiel-Fernseher; `launched`: eben eine App geöffnet). Mehrere mit Komma.
 /// `-shotSmall YES` zeigt die Maße des kleinen iPhones, `-shotFrame 320x568` jede andere Größe. Es wird nie etwas gesucht oder gesendet.
 enum ShotArgs {
     #if DEBUG
@@ -55,7 +55,7 @@ enum ShotArgs {
         for old in store.devices { store.remove(old.id) }
         d.removeObject(forKey: Prefs.favouritesKey)
         if d.bool(forKey: "seedDemo") {
-            let tv = TVDevice(name: T("devices.shot.name"), brand: has("roku") ? .roku : .lg, host: "192.0.2.1", model: "OLED65C36LC", year: 2023)
+            let tv = TVDevice(name: T("devices.shot.name"), brand: has("roku") ? .roku : (has("demo") ? .demo : .lg), host: "192.0.2.1", model: "OLED65C36LC", year: 2023)
             store.add(tv)
             if has("two") {
                 store.add(TVDevice(name: T("devices.shot.bedroom"), brand: .samsung, host: "192.0.2.2", model: "GQ43Q60", year: 2022))
@@ -68,8 +68,9 @@ enum ShotArgs {
         if has("long") { store.show(.text("ARD Mediathek"), .steer) }
         if has("arrow") { store.show(.arrow(.left), .steer) }
         if has("louder") { store.show(.volume(TVVolume(level: 18, max: 100)), .tone) }
-        if has("sheet") { store.show(.off); store.sheet = .powerOn }
-        if has("line") || has("dot") || has("dark") { store.shotOff(); store.show(.off) }
+        if has("launched") { store.show(.text("Netflix"), .steer) }
+        if has("line") || has("dot") || has("dark") { store.shotOff() }
+        if has("line") || has("dot") { store.show(.off) }
         nav.path = (d.string(forKey: "startPage") ?? "").split(separator: ",").compactMap { AppNav.Page(rawValue: String($0)) }
         let google = FoundTV(host: "192.168.178.52", brand: .androidTV, name: "Google TV", model: "")
         if has("allow") { connector.step = .waiting(FoundTV(host: "192.0.2.1", brand: .lg, name: T("devices.shot.name"), model: "")) }

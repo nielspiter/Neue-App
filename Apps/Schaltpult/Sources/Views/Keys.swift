@@ -99,7 +99,7 @@ struct SymbolKey: View {
                         Image(systemName: symbol).font(.system(size: symbolSize, weight: .medium))
                     }
                 }
-                .frame(height: 26)
+                .frame(height: max(26, symbolSize + 3))
                 Text(word).font(.system(size: wordSize, weight: bold ? .semibold : .medium))
                     .multilineTextAlignment(.center).lineLimit(lines).minimumScaleFactor(0.7)
             }
@@ -126,8 +126,10 @@ struct MainButton: View {
     let action: () -> Void
 
     var body: some View {
+        // Auf 320 pt breiten iPhones bleiben zwischen Seitenrand und Knopfrand 232 pt.
+        let words = Fit.name(title, StyleFont.points(17), in: min(Screen.size.width, 480) - 88)
         Button(action: action) {
-            Text(title).font(StyleFont.text(17, .semibold))
+            Text(words).font(StyleFont.text(17, .semibold))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 20).padding(.vertical, size.isAccessibilitySize ? 14 : 8)

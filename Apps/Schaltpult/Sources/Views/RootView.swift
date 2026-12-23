@@ -98,13 +98,12 @@ private struct SentenceSheet: View {
 
     private var title: String? {
         switch sheet {
-        case .powerOn, .error(.powerOff): T("power.on.title")
+        case .error(.powerOff): T("power.on.title")
         case .error: nil
         }
     }
     private var text: String {
         switch sheet {
-        case .powerOn: T("power.on.body")
         case .error(let e): T(e.messageKey)
         }
     }
@@ -125,7 +124,7 @@ private struct SentenceSheet: View {
                 .padding(.horizontal, 24).padding(.vertical, 8).background(Palette.bg)
         }
         .pageBackground()
-        .presentationDetents(size.isAccessibilitySize ? [.large] : [.height(sheet == .powerOn ? 260 : 320)])
+        .presentationDetents(size.isAccessibilitySize ? [.large] : [.height(320)])
         .presentationCornerRadius(38)
         .presentationDragIndicator(.visible)
     }

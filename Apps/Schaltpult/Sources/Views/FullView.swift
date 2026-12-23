@@ -28,7 +28,7 @@ struct FullView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     CloseButton(action: close).padding(.leading, -10)
-                    Text(T("paywall.headline")).font(StyleFont.title()).foregroundStyle(Palette.ink)
+                    Text(Fit.name(T("paywall.headline"), StyleFont.titlePoints(), in: Screen.size.width - 48)).font(StyleFont.title()).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader).padding(.top, large || tight ? 0 : 20)
                     // Bei sehr großer Schrift zählt zuerst der Preis; was dazukommt, steht dann darunter.
                     if large { VStack(spacing: 0) { prices }.padding(.top, 12) }
@@ -44,10 +44,11 @@ struct FullView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 480)
-                .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, 16)
+                .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, large ? SoftBottom.height : 16)
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .softBottom(large)
             footer
         }
         .pageBackground()
@@ -100,7 +101,6 @@ struct FullView: View {
         .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 4)
         .frame(maxWidth: .infinity)
         .background(Palette.bg)
-        .overlay(alignment: .top) { if large { Rectangle().fill(Palette.line).frame(height: 1) } }
     }
 
     private var buyTitle: String {

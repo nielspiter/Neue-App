@@ -77,7 +77,7 @@ Blindprüfung durch Unter-Agent und Astra.
 
 ## 10. Datenblatt
 Auf dem Gerät: Geräteliste (Name, IP, Marke, Schlüssel/Token für die Kopplung im Schlüsselbund), Tafel-Einstellungen, Sprache.
-Verlässt das Handy nur: das Typenschild-/Fernbedienungs-Foto zur Auswertung (Proxy, speichert nichts; Zustimmung zur KI-Auswertung des Kerns).
+Verlässt das Handy nur: das Typenschild-/Fernbedienungs-Foto zur Auswertung, dazu Sprache, Land und eine zufällige Kennung (Proxy, speichert nichts; Zustimmung zur KI-Auswertung des Kerns).
 Tastenbefehle gehen nur im eigenen WLAN direkt an den Fernseher, nie ins Internet.
 
 ## 11. Preis (Annahme A3)

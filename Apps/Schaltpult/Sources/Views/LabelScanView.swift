@@ -10,7 +10,7 @@ struct LabelScanView: View {
     @State private var isInside = false
 
     var body: some View {
-        if !core.hasAIConsent && !UserDefaults.standard.bool(forKey: "shotScan") {
+        if !core.hasAIConsent && !["shotScan", "shotCameraPreview"].contains(where: UserDefaults.standard.bool(forKey:)) {
             LabelConsentView(service: core.config.aiService, privacy: core.config.legal.privacy,
                              onAgree: core.giveAIConsent) { nav.close(.label) }
         } else if !isInside && !core.gate.canScan {
@@ -58,9 +58,10 @@ struct LabelConsentView: View {
                     link(T("ai.privacy", "Zapuno")) { openURL(privacy) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, 16)
+                .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, SoftBottom.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .softBottom()
             MainButton(title: T("ai.agree"), action: onAgree).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
         }
         .pageBackground()
@@ -149,6 +150,7 @@ struct LabelResultView: View {
     @Environment(Connector.self) private var connector
     @State private var showsWhy = ShotArgs.has("open")
     @State private var showsSteps = false
+    @Environment(\.dynamicTypeSize) private var size
 
     /// Marke, nach der sich zu suchen lohnt.
     private var brand: TVBrand? { result.verdict == .yes || result.verdict == .unsure ? result.tvBrand : nil }
@@ -166,9 +168,10 @@ struct LabelResultView: View {
                     VStack(alignment: .leading, spacing: 0) { folds }.padding(.top, 20)
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 16)
+                .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, SoftBottom.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .softBottom()
             VStack(spacing: 4) {
                 if let brand {
                     MainButton(title: T("label.find")) { search(brand) }
@@ -187,7 +190,7 @@ struct LabelResultView: View {
     private var device: String {
         let name = result.tvBrand?.name ?? (result.brand == "unknown" ? "" : result.brand.capitalized)
         let full = [name, result.model].filter { !$0.isEmpty }.joined(separator: " ")
-        return [full.isEmpty ? T("label.unknown") : full, result.year > 0 ? String(result.year) : ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        return dotted([full.isEmpty ? T("label.unknown") : full, result.year > 0 ? String(result.year) : ""], large: size.isAccessibilitySize)
     }
 
     /// Das Urteil in einem Wort, immer in Textfarbe; Haken, Kreis oder Kreuz sagt dasselbe.

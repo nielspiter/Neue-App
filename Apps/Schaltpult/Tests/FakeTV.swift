@@ -6,13 +6,15 @@ import Network
 /// (kommt die Taste an?), nicht nur Texte.
 final class FakeTV: @unchecked Sendable {
     enum Mode {
-        /// (Methode + Pfad, Inhalt) → (Status, Antwort)
+        /// (Methode + Pfad, Inhalt) → (Status, Antwort); Status `hangUp`: angenommen, dann Leitung getrennt
         case http(@Sendable (String, String) -> (Int, String))
         /// Nachricht → Antworten. Leerer Text = direkt nach dem Verbinden.
         case socket(@Sendable (String) -> [String])
         /// Nimmt die Verbindung an und sagt nie etwas: ein Fernseher, der gerade einschläft.
         case silent
     }
+
+    static let hangUp = 0
 
     private let listener: NWListener
     private let mode: Mode
@@ -115,6 +117,7 @@ final class FakeTV: @unchecked Sendable {
             let request = line.split(separator: " ").prefix(2).joined(separator: " ")
             self.note(request + " " + body)
             let (status, reply) = answer(request, body)
+            if status == Self.hangUp { c.cancel(); return }
             let out = "HTTP/1.1 \(status) X\r\nContent-Type: application/json\r\nContent-Length: \(reply.utf8.count)\r\nConnection: close\r\n\r\n\(reply)"
             c.send(content: Data(out.utf8), completion: .contentProcessed { _ in c.cancel() })
         }

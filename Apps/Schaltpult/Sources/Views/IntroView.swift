@@ -59,10 +59,11 @@ private struct WelcomePage: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 480)
-                .padding(.horizontal, 24).padding(.bottom, 12)
+                .padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .softBottom()
             MainButton(title: T("common.next"), action: onNext).frame(maxWidth: 480).padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
         }
     }
@@ -132,14 +133,17 @@ private struct BrandPage: View {
                     Text(T("q.brand.title")).font(StyleFont.title()).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader).padding(.top, 14).padding(.bottom, 16)
                     ForEach(brands) { b in line(b.name) { onChoice(b) } }
+                    // Fernseher vieler Marken laufen mit Google TV: Wer keine der fünf hat, findet sich hier.
+                    line("Google TV", T("q.brand.google")) { onChoice(.androidTV) }
                     unknown
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 480)
-                .padding(.horizontal, 24).padding(.bottom, 16)
+                .padding(.horizontal, 24).padding(.bottom, SoftBottom.height)
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .softBottom()
             Text(price).font(StyleFont.text(13)).foregroundStyle(Palette.sub)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
@@ -152,15 +156,20 @@ private struct BrandPage: View {
         return T("q.price", once, year)
     }
 
-    private func line(_ name: String, action: @escaping () -> Void) -> some View {
+    private func line(_ name: String, _ sub: String? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                Text(name).font(StyleFont.text(22, .semibold))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name).font(StyleFont.text(22, .semibold))
+                    if let sub { Text(sub).font(StyleFont.text(15)).foregroundStyle(Palette.sub) }
+                }
+                .multilineTextAlignment(.leading)
+                .padding(.vertical, sub == nil ? 0 : 6)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.sub).accessibilityHidden(true)
             }
             .foregroundStyle(Palette.ink)
-            .frame(minHeight: 64)
+            .frame(minHeight: 60)
             .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
             .contentShape(Rectangle())
         }

@@ -108,9 +108,8 @@ struct TVDevice: Codable, Identifiable, Hashable {
     var serial: String? = nil
     var ownName: String? = nil
 
-    var subtitle: String {
-        [brand.name, model, year.map(String.init) ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
-    }
+    /// Marke, Modell, Baujahr.
+    var details: [String] { [brand.name, model, year.map(String.init) ?? ""].filter { !$0.isEmpty } }
 }
 
 /// Fehler beim Steuern, immer mit Klartext-Schritt (SOLL V2).
