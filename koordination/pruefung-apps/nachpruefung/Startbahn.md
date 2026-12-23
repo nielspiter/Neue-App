@@ -90,3 +90,67 @@ Geprüft: alle 19 Bilder, einschließlich Dunkel (Flüge), Englisch, Polnisch un
 
 ---
 
+# Lauf 4, nachgeprüft 23.12.2026: Funktion bestanden, Noten 9/8/8/8/8, noch nicht fertig
+
+## Funktion
+# Startbahn (Avinota): Nachprüfung
+**Lauf 4, 23.12.** · Zweig `claude/flugtracker-leitbild` @ fd18ea4a6 · Pfade ab `Apps/Startbahn/`. Nur Quelltext, Läufe und Fotos gelesen, nichts auf einem iPhone gesehen.
+
+**Funktion: BESTANDEN.** Mac-Lauf 51236844372 (dritter Anlauf): grün, 48 Tests, 0 Fehler. Unterschied zum Endstand nur `scripts/aktive_apps.txt`.
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| O1 alte Angaben auf dem Sperrbildschirm | behoben durch Entfernen | `FlightLive.swift`, `Shared/`, `Widget/`, Ziel `AvinotaWidget` und `NSSupportsLiveActivities` sind weg |
+| O2 Annullierung vor dem Abflug | behoben | Eine Regel `Sources/Models.swift:119` `isCancelled`; benutzt in Erinnerungen (`StartbahnApp.swift:114`), Start (`Views/FlightsView.swift:37`, `:78`), Rechte (`isRightsCase`, `Models.swift:127`), Logbuch und Tabelle. Zeile zu den Rechten auch bei offener Frage (`Views/FlightDetailView.swift:41`) |
+| O3 0:00 nach dem Abflug | behoben durch Entfernen | siehe O1 |
+| P3, P7, N6 | offen (Inhaber) | unverändert |
+
+**Reste und Werbung:** In App, Texten (8 Sprachen), `STORE.md`, `project.yml` und Arbeitsabläufen steht nichts mehr von der Sperrbildschirm-Anzeige. Die Wörter kommen nur noch in Marktnotizen und alten Entwürfen vor (`LEITBILD.md`, `UEBERGABE.md`: „später“, `entwuerfe/`), das sieht kein Kunde.
+
+**Verloren gegangen ist nichts:** Annullierte Flüge verschwinden vom Start, sind aber unter „Rechte“ zu öffnen, zu ändern und zu löschen. Flüge im Logbuch sind jetzt antippbar. Alle 288 Texte liegen in 8 Sprachen vor, die Platzhalter stimmen.
+
+**Tests:** `testUserCancellationCountsBeforeDeparture` setzt genau das Feld, das das Bearbeiten-Blatt speichert, und wäre beim alten Stand rot. Die Flüge sind im Test gebaut, die Regeln sind die echten der App. Dass der Knopf auf dem Start zum richtigen Fall führt, prüft kein Test (im Quelltext richtig verbunden).
+
+## Neue Aufgaben
+- **Startbahn-O4** (klein) Die Bahn als Maß widerspricht der Rechnung im Bild. `Views/RightsView.swift:111` endet bei drei Stunden; auf Foto 4-rechte steht das Flugzeug bei +3 h 41 min **vor** der grünen Schwelle, obwohl 250 € zustehen. 2 h 59 min und 3 h 41 min sehen gleich aus. Lösung: Ab 180 Minuten das Flugzeug hinter der Schwelle zeichnen. Abnahme: Foto 4-rechte, Flugzeug rechts der grünen Striche; Test mit 179 und 180 Minuten.
+
+## Nur am iPhone prüfbar
+- Flug in wenigen Stunden eintragen, „Annulliert“ wählen: keine Mitteilung kommt, der Hinweis steht oben auf dem Start (auf keinem Foto) und öffnet den richtigen Fall.
+- Bordkarte scannen, Löschen aus „Rechte“, neue Karte „Neu“ mit VoiceOver.
+
+## Design (blind)
+# Startbahn (Avinota) – Design-Blindprüfung
+Noten: leicht/modern 9 · menschlich 8 · eigenständig 8 · Klarheit 8 · Handwerk 8
+
+Stark: dünne Abflugzeit mit grünem Doppelpunkt, Bordkarte mit Riss-Kante, Umstiegsbalken mit „45 min Reserve“ (2-fluege). Das trägt eine Marke.
+Schwach: Die Pistenlinie steht auf fast jedem Bild und bedeutet jedes Mal etwas anderes. Kleine graue Beschriftungen und ein Rechtstext in Grau drücken die Klarheit.
+
+**Startbahn-D1 – Markenzeichen: die Piste zählt wirklich** (2-fluege, 2-fluege-3-stunden, 1-begruessung, 7-bezahlseite)
+Stört: Bei „noch 20 h“ und „noch 3 h“ sieht die Linie fast gleich aus. Strichzahl und zwei grüne Balken erklären sich nicht. Auf Begrüßung und Bezahlseite ist sie Schmuck.
+Lösung: Ein Strich = eine Stunde. Über 12 h nur die 12 letzten Stunden zeigen, Flugzeug parkt links davor. Ab 12 h rollt es Strich für Strich vor, verbrauchte Striche verschwinden. In der letzten Stunde wechselt die Linie auf 12 Striche zu je 5 min. Linie volle Breite, Strich 4 pt hoch, 6 pt Lücke, #14213D, Flugzeug 28 pt. Rechts statt der zwei Balken die Schwelle: 4 kurze Längsstreifen 3×16 pt, #2A7D10. Auf der Bezahlseite entfällt sie.
+Abnahme: Bei 3 h liegen genau 3 Striche vor dem Flugzeug, bei 20 h genau 12; auf 7-bezahlseite keine Linie.
+
+**Startbahn-D2 – Uhrzeiten unter der Piste** (2-fluege-3-stunden)
+Stört: „Boarding 06:10“ und „Start 06:50“ stehen eng, „Start“ sitzt links vom Bahnende, ihm fehlt der grüne Strich. Schrift winzig.
+Lösung: „Start 06:50“ weglassen (steht 90 pt darüber riesig). Nur „Los 04:20“ und „Boarding 06:10“, je 13 pt, Zeit halbfett #14213D, Wort #55617A, mittig unter dem Strich. „noch 3 h“ statt „noch 3 h 00 min“, 16 pt Abstand darüber.
+Abnahme: zwei Marken, mindestens 40 pt Luft dazwischen, 06:50 nur einmal im oberen Drittel.
+
+**Startbahn-D3 – Rechte ohne Textblock** (4-rechte)
+Stört: Sechs Zeilen kleiner grauer Rechtstext, unten tote Fläche. Oben „500 €“, der Knopf fordert aber nur 250 €; der zweite offene Fall hat keinen Weg.
+Lösung: Jede offene Zeile bekommt rechts unter dem Betrag „Fordern“ (15 pt halbfett, #2A7D10, Tippfläche 44 pt) statt „offen“. Hauptknopf bleibt für den ersten Fall. Text auf eine Zeile kürzen: „Schätzung nach EU 261, keine Rechtsberatung“ 13 pt, dahinter „Mehr“ für den Rest. Spaltenwort „Flug“ entfällt.
+Abnahme: höchstens zwei Zeilen Fußtext; zwei „Fordern“ in der Liste.
+
+**Startbahn-D4 – Flugdetail füllen und ordnen** (2b-detail)
+Stört: Gate, Sitz, Terminal gequetscht im schmalen Abriss, links daneben Leerraum mit bedeutungsloser Pistenlinie. In der oberen Kapsel große Lücke zwischen Teilen-Zeichen und „Ändern“. „Löschen“ schwebt frei.
+Lösung: Karte: Zeiten 34 pt, darunter „1 h 25 min · A320“ 13 pt; Pistenlinie raus. Abriss als unterer Streifen über volle Breite mit drei Spalten Gate | Sitz | Terminal, Wert 22 pt, Wort 13 pt. Flugzeit/Flugzeug aus der Liste streichen. Kapsel: 12 pt Abstand. „Löschen“ in „Ändern“ verschieben.
+Abnahme: drei Werte nebeneinander unter der Riss-Kante, kein Rot auf der Seite.
+
+**Startbahn-D5 – Leer- und Startbild als echter Moment** (2c-leer, 1-begruessung)
+Stört: 2c-leer: blasses Gerippe mitten in viel Leere, Text klebt links darunter. 1-begruessung: vier Absätze grau/schwarz statt eines Versprechens, darunter tote Fläche.
+Lösung: Leer: Karte direkt 24 pt unter den Titel, 180 pt hoch, darin „___ → ___“ als Kürzel in 44 pt dünn #A9B4C6; Satz auf „Bordkarte scannen. Fertig.“ kürzen. Begrüßung: Karte auf 200 pt vergrößern, nur ein Satz 17 pt „Scannen, Umstieg sehen, Geld zurückholen.“ und „Ohne Konto.“
+Abnahme: Begrüßung höchstens zwei Textzeilen zwischen Karte und Preishinweis.
+
+**Startbahn-D6 – Kleinteiliges lesbar, Angebot konkret** (2-fluege, 5-logbuch, 7-bezahlseite)
+Stört: „Gate“, „Sitz“, „Ankunft“, „Einmal um die Erde“ um 11 pt. „Günstiger pro Monat“ sagt nichts.
+Lösung: Kleinste Schrift im Inhalt 13 pt, #55617A. Bezahlseite: „1,67 € im Monat“ statt „Günstiger pro Monat“.
+Abnahme: nichts außer Menüleiste unter 13 pt; Zahl steht im Jahresfeld.

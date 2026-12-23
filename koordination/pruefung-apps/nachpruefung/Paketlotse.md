@@ -47,3 +47,70 @@ Ergebnis: 4 bestanden, 1 durchgefallen, 2 offen (Gerät); P3 und P5 bleiben offe
 
 ---
 
+# Lauf 4, nachgeprüft 23.12.2026: Funktion bestanden, Noten 8/7/7/8/7, noch nicht fertig
+
+## Funktion
+# Paketlotse (Pakuno): Nachprüfung
+**Lauf 4, 23.12.** · Zweig `claude/paket-leitbild` @ 0e262e026 · Pfade ab `Apps/Paketlotse/`. Nur Quelltext, Läufe und Fotos gelesen, nichts auf einem iPhone gesehen.
+
+**Funktion: BESTANDEN**, außer den am iPhone zu öffnenden Webadressen. Mac-Lauf 51238187909: grün, 34 Tests, 0 Fehler. Unterschied zum Endstand nur `scripts/aktive_apps.txt`.
+
+| ID | Ergebnis | Beleg |
+|---|---|---|
+| O1 „Heute wieder in Zustellung“ | behoben | `Sources/Models.swift:132` `canRepeatDelivery`; Taste in `Views/ShipmentDetailView.swift:86` und im Menü der Liste (`ShipmentsView.swift`). Schreibt einen zweiten Eintrag, danach Gruppe „heute“; heute schon eingetragen → keine Taste |
+| P4, N4 Webadressen | offen (Gerät) | 12 Adressen weiter ungeprüft |
+| P3, P5 | offen (Inhaber) | unverändert |
+
+**Umbau gelesen:** Detail und Retoure sind neu gebaut. Alle früheren Felder und Knöpfe sind noch da (Code, Ort, Adresse, Frist, Stand, Dienst, Notiz, Löschen; Retoure mit Frist, abgeschickt, Nummer, Erstattung). Die Löcher stimmen mit „Noch 6 Tage“ überein. 234 Texte in 8 Sprachen, Platzhalter stimmen.
+**Tests:** O1 prüft die echte Regel und denselben Eintrag, den die Taste schreibt, mit im Test gebauten Sendungen. Die Taste selbst drückt kein Test, und sie ist auf keinem Foto.
+
+## Neue Aufgaben
+- **Paketlotse-O2** (klein, neu) Beim Öffnen der Dienst-Seite ersetzt die App weiter den Inhalt der Zwischenablage (`Views/ShipmentDetailView.swift:116`), sagt es aber nicht mehr. Der alte Hinweis nannte es; der neue lautet nur „Es geht nur die Sendungsnummer an den Dienst“, und bei Paketen zur Abholung (`:69`) fehlt er ganz. Lösung: Hinweis in allen 8 Sprachen ergänzen, etwa „Die Nummer liegt danach in der Zwischenablage“, und auch unter „Bei DPD ansehen“ zeigen. Abnahme: Fotos 2c und 2d.
+
+## Weißes Foto 2-sendungen: keine Ursache gefunden
+Belegt:
+- Nicht nur die Seite fehlt, sondern **auch die eigene Leiste unten**. Sichtbar ist nur die Statusleiste von iOS. Das Foto ist Byte für Byte gleich mit dem weißen Foto von Boerse.
+- Dieselbe Seite mit denselben Beispieldaten, hell und deutsch, erscheint im selben Lauf hinter dem Plus-Blatt richtig (Foto 5d), ebenso englisch, dunkel und in größter Schrift. Eine Endlosschleife, die allein vom Inhalt abhängt, scheidet damit praktisch aus.
+- Auf dem Start gibt es kein `ViewThatFits`, keinen Rückweg von gemessener Größe zu gespeichertem Wert und in der App selbst keine blockierende Arbeit (nur der Schlüsselbund-Zugriff des Kerns, siehe `Boerse.md`). `minimumScaleFactor` kommt nur im Abholschein vor (`Views/Brand.swift:133`), in einer senkrechten Anordnung, nicht in den bekannten schuldigen Mustern. Die Lochlinie misst nur und zeichnet, sie ändert keine Größe.
+
+Nur Verdacht: ein Aussetzer beim ersten Bild. Es war das zweite Foto des Laufs, das erste brauchte 30 statt rund 10 Sekunden, der Mac war also langsam. Nächster Schritt: siehe `Boerse.md`.
+
+## Nur am iPhone prüfbar
+- 12 Webadressen, Abreißen des Scheins, „Einsetzen“ und „Scannen“ nebeneinander, Start aus dem beendeten Zustand (20-mal, nie weiß).
+
+## Design (blind)
+# Paketlotse (Pakuno) – Design-Blindprüfung
+Noten: leicht/modern 8 · menschlich 7 · eigenständig 7 · Klarheit 8 · Handwerk 7
+
+Stark: 3-abholen zeigt in einer Sekunde, worum es geht: Code groß, Frist, ein Knopf. 4-retouren ist aufgeräumt.
+Schwach: Die Startseite sagt alles doppelt und fast alles fett. Außerhalb des Abholscheins ist es Systemschrift plus Magenta. (Die deutsche helle Startseite fehlt im Bildersatz; beurteilt nach 9-sendungen-en und 8-sendungen-dunkel.)
+
+**Paketlotse-D1 – Startseite: jede Sache einmal** (9-sendungen-en, 8-sendungen-dunkel)
+Stört: „Laufschuhe“ in Titel und Zeile, „heute“ in Titel, Wochenleiste, Überschrift und Tageskürzel; Winterjacke in Untertitel und Karte. Vier gleich fette Überschriften, letzte Zeile abgeschnitten.
+Lösung: Titel „Heute kommt: Laufschuhe“ 30 pt, darunter „DHL · in Zustellung“ 15 pt #55606E, antippbar. Untertitel zur Abholung und Abschnitt „Heute erwartet“ entfallen. Danach Wochenleiste, dann Abholschein ohne Überschrift, dann „Unterwegs“ 15 pt normal #55606E. Status normal statt fett und nicht magenta. Magenta (#C41E6A) nur für heute, Frist und Hauptknopf.
+Abnahme: „Laufschuhe“ und „Winterjacke“ je einmal; zwei Unterwegs-Zeilen vollständig.
+
+**Paketlotse-D2 – Markenzeichen: der Schein wird abgerissen** (3-abholen, 2d-abholung-bearbeiten, 9-sendungen-en)
+Stört: Die Punktreihe ist die beste Idee, aber unlesbar: sechs volle, ein leerer Punkt, keine Tage. Man hält sie für einen Fortschritt.
+Lösung: Perforation = Tage bis zur Rücksendung. Jeder verstrichene Tag ist ein echtes Loch (weiß, Rand 1 pt #D5DAE0), jeder verbleibende ein Punkt 10 pt #C41E6A; unter erstem und letztem Punkt „heute“ und „Di. 29.“ 13 pt. Am letzten Tag nur noch ein Punkt. „Abgeholt“ reißt den unteren Abschnitt entlang der Punkte ab: er kippt 6° und fällt in 0,4 s weg, mit spürbarem Ruck; der Rest gleitet ins Archiv. Kante danach gezackt.
+Abnahme: Tage am Schein ohne Text abzählbar; Bild des abgerissenen Scheins liegt vor.
+
+**Paketlotse-D3 – Abholschein füllen** (3-abholen)
+Stört: Über und unter dem Code je rund 100 pt Leere; „1 Sendung wartet auf dich“, Titel und Menüzahl sagen dasselbe.
+Lösung: Code auf 76 pt, zwei Gruppen, eine Zeile, notfalls kleiner; Adresse links oben 17 pt mit Karten-Pfeil rechts (44 pt, öffnet Karten), Karte 260 pt hoch. Zeile „1 Sendung wartet“ entfällt.
+Abnahme: Code füllt mindestens 85 % der Kartenbreite; „Abgeholt“ rückt in die Bildmitte.
+
+**Paketlotse-D4 – Bearbeiten ohne Dopplung** (2d-abholung-bearbeiten)
+Stört: Code, Adresse und Datum stehen im Schein und gleich darunter nochmals als Zeilen; die Einstellungen beginnen erst unter zwei Knöpfen.
+Lösung: Werte im Schein direkt antippbar (Stift 15 pt rechts oben). Darunter nur „Bei DPD ansehen“ und Sendungsnummer. Der Hinweis zur DHL-App nur bei DHL und in einer Zeile.
+Abnahme: 482 913 und Packstation 127 je einmal; Seite passt ohne Rollen.
+
+**Paketlotse-D5 – Neue Sendung/Retoure: Knopf und Bild** (5-hinzufuegen, 4b-neue-retoure, 5c-nummer-mehrdeutig)
+Stört: Graues „Speichern“ auf fast weiß ist kaum zu sehen. 5-hinzufuegen zeigt den englischen Tastatur-Hinweis von Apple samt grauem Kasten und verdeckt die halbe Seite.
+Lösung: Gesperrter Knopf #E3E7EC mit Text #55606E, 52 pt hoch. „Scannen“ über das Nummernfeld stellen, darunter „oder Nummer einfügen“. Bild erst nach Schließen des Tastatur-Hinweises aufnehmen.
+Abnahme: Knopfrand deutlich erkennbar; kein „Speed up your typing“.
+
+**Paketlotse-D6 – Eine Sprache für Wege** (2c-sendung, 4-retouren)
+Stört: Quadrate, Kreise und Punkte meinen je einen Verlauf; die fünf Quadrate und drei Kreise haben keine Beschriftung.
+Lösung: Überall Linie 3 pt, Punkt 10 pt; letzter Punkt 14 pt. 2c: nur aktuelle Stufe und „Zugestellt“ 13 pt beschriften. 4: „abgeschickt“ und „Geld da“ unter Mitte und Ende, 13 pt. Quadrate entfallen.
+Abnahme: gleiche Form auf beiden Bildern, jeder Weg hat ein benanntes Ziel.
