@@ -7,7 +7,7 @@ enum AppRecipe {
     static let appID = "depot"
 
     /// Strenge Gestaltung (`system = .premium`). Aufbau-Variante (Vorschlag, siehe `APP.md`):
-    /// dock · segments · rows · links · planThenMain · calm · beam · portrait · stepper · filled · capsule/solid · grouped · rounded/semibold.
+    /// quiet · segments · rows · links · planThenMain · calm · beam · portrait · stepper · filled · capsule/solid · grouped · rounded/semibold.
     static let theme: Theme = {
         var theme = baseTheme
         theme.system = .premium
@@ -27,7 +27,8 @@ enum AppRecipe {
         backdrop: .plain,
         headingWeight: .semibold,
         layout: LayoutVariants(
-            shell: .dock,
+            // Leiste ohne Überstand: Der Knopf „Erfassen“ verdeckt keinen Inhalt.
+            shell: .quiet,
             onboardingProgress: .segments,
             onboardingOptions: .rows,
             onboardingCentered: false,

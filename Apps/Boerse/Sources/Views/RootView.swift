@@ -10,8 +10,6 @@ struct RootView: View {
     @State private var zeigeErfassen = false
     /// PDF oder Bild, das aus einer anderen App (Teilen → Belego) kam.
     @State private var geteilt: GeteilteDatei?
-    /// Nur für das Bildschirmfoto der Belegzeile (`-shotOpen belegzeile`).
-    @State private var zeigeBelegzeile = false
     @MainActor private static var didSeed = false
 
     var body: some View {
@@ -32,7 +30,6 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("tab.capture"),
-            scanTitle: T("tab.capture"),
             onScan: { zeigeErfassen = true }
         )
         .onOpenURL { url in
@@ -56,7 +53,6 @@ struct RootView: View {
                 .environment(core)
                 .environment(\.theme, AppRecipe.theme)
         }
-        .sheet(isPresented: $zeigeBelegzeile) { shotBeleg }
         .onAppear(perform: vorbereiten)
         .task {
             Eingang.app.leereExport()
@@ -81,14 +77,5 @@ struct RootView: View {
             zeigeErfassen = true
         }
         if defaults.string(forKey: "shotOpen") == "erfassen" { zeigeErfassen = true }
-        if defaults.string(forKey: "shotOpen") == "belegzeile" || defaults.string(forKey: "shotOpen") == "summe" { zeigeBelegzeile = true }
-    }
-
-    @ViewBuilder
-    private var shotBeleg: some View {
-        let buchungen = (try? context.fetch(FetchDescriptor<Buchung>(sortBy: [SortDescriptor(\.datum, order: .reverse)]))) ?? []
-        if UserDefaults.standard.string(forKey: "shotOpen") == "summe" {
-            BelegBlatt(herkunft: .summe((try? context.fetch(FetchDescriptor<Position>())) ?? []))
-        } else if let kauf = buchungen.first(where: { $0.art == .kauf }) { BelegBlatt(herkunft: .von(kauf, wert: kauf.betrag)) }
     }
 }

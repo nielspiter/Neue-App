@@ -1,8 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Eine Position (Runde 3, astra-y „Stückgeschichte“): Kopf mit Art und ISIN, „Was ist das?“, „Was habe ich?“ mit der
-/// Entstehung des Bestands aus den eigenen Buchungen, „Was habe ich bezahlt?“ ohne Renditeprozente.
+/// Eine Position: zuerst das Eigene (Wert, Stück, Käufe, bezahlt), am Ende kurz, was für ein Wertpapier das ist.
 /// Angaben zum Nachtragen und die Buchungsliste liegen eine Ebene tiefer.
 struct PositionView: View {
     @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
@@ -12,6 +11,7 @@ struct PositionView: View {
     @Query(sort: \Buchung.datum, order: .reverse) private var alleBuchungen: [Buchung]
     @State private var loeschenFragen = false
     @State private var herkunft: Herkunft?
+    @State private var ganzErklaert = false
 
     private var buchungsDaten: [BuchungsDaten] { alleBuchungen.map(\.daten) }
 
@@ -19,9 +19,9 @@ struct PositionView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: stil.abstandAbschnitt) {
                 kopf
-                wasIstDas
-                wasHabeIch
+                entstehung
                 wasHabeIchBezahlt
+                wasIstDas
                 NavigationLink {
                     PositionAngabenView(position: position, onLeer: { dismiss() })
                 } label: {
@@ -38,6 +38,12 @@ struct PositionView: View {
         }
         .grundFlaeche()
         .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
+        .task {
+            // Nur für Bildschirmfotos: `-shotOpen belegzeile` tippt den letzten Kauf an.
+            guard UserDefaults.standard.string(forKey: "shotOpen") == "belegzeile" else { return }
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            if let kauf = alleBuchungen.first(where: { $0.art == .kauf && $0.isin == position.isin }) { herkunft = .von(kauf, wert: kauf.betrag) }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(T("position.delete.confirm"), isPresented: $loeschenFragen, titleVisibility: .visible) {
             Button(T("position.delete"), role: .destructive) {
@@ -54,51 +60,67 @@ struct PositionView: View {
 
     // MARK: Teile
 
+    /// Name, dann das Eigene: Wert auf dem Marker und Stückzahl. Tippen auf den Wert zeigt, woher er kommt.
     private var kopf: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(position.name)
-                .font(stil.titel)
-                .foregroundStyle(stil.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T("position.header", position.art.titel, position.isin))
-                .font(stil.notiz)
-                .foregroundStyle(stil.gedaempft)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var wasIstDas: some View {
-        let ausschuettend = Rechner.ausschuettend(name: position.name, art: position.art, isin: position.isin, buchungen: buchungsDaten)
-        return VStack(alignment: .leading, spacing: 8) {
-            Marke(T("position.what.title"))
-            Text(position.art.erklaerung)
-                .font(stil.text)
-                .foregroundStyle(stil.tinte)
-                .fixedSize(horizontal: false, vertical: true)
-            if ausschuettend {
-                Text(T("position.distributing"))
-                    .font(stil.text)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(position.name)
+                    .font(stil.titel)
                     .foregroundStyle(stil.tinte)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("position.header", position.art.titel, position.isin))
+                    .font(stil.notiz)
+                    .foregroundStyle(stil.gedaempft)
             }
+            .accessibilityElement(children: .combine)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(position.wert.geld)
+                    .font(stil.depotwert)
+                    .monospacedDigit()
+                    .foregroundStyle(stil.tinte)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .markerStreifen(da: herkunft == nil)
+                FlexZeile(abstand: 6) {
+                    Text(T("position.pieces", position.stueck.eingabe))
+                        .font(Stil.schrift(.figtree, .regular, 17, .body)).foregroundStyle(stil.tinte)
+                    Text(verbatim: "· " + T("depot.asof", position.kursStand.local(date: .numeric, time: .omitted)))
+                        .font(stil.notiz).foregroundStyle(stil.gedaempft)
+                }
+                .monospacedDigit()
+            }
+            .accessibilityElement(children: .combine)
+            .herkunftAntippbar { herkunft = kursHerkunft }
+            .padding(.top, 14)
         }
-        // Ohne Kasten: Der Text steht auf derselben Kante wie alles andere.
+    }
+
+    /// Kurz und zuletzt: zwei Zeilen, der Rest mit einem Tipp.
+    private var wasIstDas: some View {
+        let ausschuettend = Rechner.ausschuettend(name: position.name, art: position.art, isin: position.isin, buchungen: buchungsDaten)
+        return VStack(alignment: .leading, spacing: 4) {
+            Marke(T("position.what.title"))
+            Text(position.art.erklaerung + (ausschuettend ? " " + T("position.distributing") : ""))
+                .font(stil.text)
+                .foregroundStyle(stil.tinte)
+                .lineLimit(ganzErklaert ? nil : 2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(position.art.erklaerung + (ausschuettend ? " " + T("position.distributing") : ""))
+            Button(T(ganzErklaert ? "common.less" : "common.more")) { ganzErklaert.toggle() }
+                .font(stil.textStark)
+                .foregroundStyle(stil.akzent)
+                .frame(minHeight: 44)
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// „Was habe ich?“: Stückzahl groß, darunter die Zeitleiste aus Käufen, Verkäufen und Kapitalmaßnahmen.
-    private var wasHabeIch: some View {
+    /// Käufe, Verkäufe und Kapitalmaßnahmen, aus denen der Bestand entstand. Kurs und Gebühr stehen im Beleg dahinter.
+    private var entstehung: some View {
         let verlauf = Rechner.bestandsEntstehung(buchungsDaten, isin: position.isin)
         let abweichung = abs(position.stueck - verlauf.bestand) > 0.000_1
-        return VStack(alignment: .leading, spacing: 6) {
-            Marke(T("position.have.title"))
-            Text(T("position.pieces", position.stueck.eingabe))
-                .font(stil.gesamtwert)
-                .monospacedDigit()
-                .foregroundStyle(stil.tinte)
-            Text(T("position.history.title"))
-                .font(stil.notiz)
-                .foregroundStyle(stil.gedaempft)
+        return VStack(alignment: .leading, spacing: 0) {
+            Marke(T("position.history.title"))
                 .padding(.bottom, 14)
             if let fehlt = Rechner.fehlendeKaeufe(buchungsDaten)[position.isin.uppercased()] {
                 Label(T("holding.missing", position.name, fehlt.eingabe), systemImage: "exclamationmark.circle")
@@ -108,42 +130,20 @@ struct PositionView: View {
                     .padding(.bottom, 10)
             }
             if verlauf.schritte.isEmpty {
-                Text(T("position.history.none"))
+                Text(T("position.history.none")).font(stil.notiz).foregroundStyle(stil.gedaempft)
+            }
+            ForEach(Array(verlauf.schritte.enumerated()), id: \.offset) { eintrag in
+                ZeitleistenPunkt(letzter: eintrag.offset == verlauf.schritte.count - 1) {
+                    BestandsSchrittZeile(schritt: eintrag.element)
+                        .herkunftAntippbar { zeige(eintrag.element) }
+                }
+            }
+            if abweichung, !verlauf.schritte.isEmpty {
+                Text(T("position.history.gap", verlauf.bestand.eingabe))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
-                    .padding(.bottom, 10)
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(verlauf.schritte.enumerated()), id: \.offset) { eintrag in
-                    ZeitleistenPunkt(letzter: false) {
-                        BestandsSchrittZeile(schritt: eintrag.element)
-                            .herkunftAntippbar { zeige(eintrag.element) }
-                    }
-                }
-                ZeitleistenPunkt(letzter: true) {
-                    FlexZeile {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(T("position.history.now"))
-                                .font(stil.text)
-                                .foregroundStyle(stil.tinte)
-                            Text(T("position.history.now.note"))
-                                .font(stil.notiz)
-                                .foregroundStyle(stil.gedaempft)
-                            if abweichung {
-                                Text(T("position.history.gap", verlauf.bestand.eingabe))
-                                    .font(stil.notiz)
-                                    .foregroundStyle(stil.gedaempft)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        FlexLuecke()
-                        Text(T("position.pieces", position.stueck.eingabe))
-                            .font(stil.textStark)
-                            .monospacedDigit()
-                            .foregroundStyle(stil.tinte)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
             }
         }
     }
@@ -159,8 +159,6 @@ struct PositionView: View {
             betragsZeile(T("position.cost"),
                          verlauf.gebuehrenImEinstand > 0 ? T("position.paid.fees", verlauf.gebuehrenImEinstand.geld) : nil,
                          position.einstand.geld)
-            betragsZeile(T("position.value.asof", position.kursStand.local(date: .numeric, time: .omitted)), nil, position.wert.geld)
-                .herkunftAntippbar { herkunft = kursHerkunft }
             betragsZeile(T("position.diff"), T("position.diff.note"),
                          (unterschied >= 0 ? "+ " : "− ") + abs(unterschied).geld, nachrangig: true)
             if erhalten.anzahl > 0, let von = erhalten.von, let bis = erhalten.bis {
@@ -250,57 +248,39 @@ struct ZeitleistenPunkt<Inhalt: View>: View {
     }
 }
 
-/// Ein Schritt der Bestandsentstehung: Datum, „Stück × Kurs“, Stückänderung, Betrag und Gebühr.
+/// Ein Schritt der Bestandsentstehung: Datum und Stückänderung, darunter der Betrag. Was kein Kauf ist, steht mit Namen da.
 struct BestandsSchrittZeile: View {
     let schritt: Rechner.BestandsSchritt
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
-    private var links: String {
-        let handel = schritt.kurs > 0 ? abs(schritt.aenderung).eingabe + " × " + schritt.kurs.geld : ""
+    /// `nil` beim gewöhnlichen Kauf: Das sagt schon das Plus.
+    static func art(_ schritt: Rechner.BestandsSchritt) -> String? {
         switch schritt.art {
-        case .kauf:
-            return handel.isEmpty ? schritt.art.titel : handel
-        case .verkauf:
-            return handel.isEmpty ? schritt.art.titel : schritt.art.titel + " · " + handel
-        default:
-            return schritt.art.titel + " · " + T("field.pieces.after") + " " + schritt.bestand.eingabe
+        case .kauf: return nil
+        case .verkauf: return schritt.art.titel
+        default: return schritt.art.titel + " · " + T("field.pieces.after") + " " + schritt.bestand.eingabe
         }
     }
 
     var body: some View {
         FlexZeile {
             VStack(alignment: .leading, spacing: 3) {
-                Text(schritt.datum.local(date: .numeric, time: .omitted))
-                    .font(stil.text)
-                    .monospacedDigit()
-                    .foregroundStyle(stil.tinte)
-                Text(links)
-                    .font(stil.notiz)
-                    .monospacedDigit()
-                    .foregroundStyle(stil.gedaempft)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(schritt.datum.local(date: .numeric, time: .omitted)).font(stil.text).foregroundStyle(stil.tinte)
+                if let art = Self.art(schritt) {
+                    Text(art).font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true)
+                }
             }
             FlexLuecke()
             VStack(alignment: schriftgroesse.isAccessibilitySize ? .leading : .trailing, spacing: 3) {
                 Text(T("position.pieces", (schritt.aenderung >= 0 ? "+ " : "− ") + abs(schritt.aenderung).eingabe))
                     .font(stil.textStark)
-                    .monospacedDigit()
                     .foregroundStyle(stil.tinte)
                 if schritt.betrag > 0 {
-                    Text(schritt.betrag.geld)
-                        .font(stil.notiz)
-                        .monospacedDigit()
-                        .foregroundStyle(stil.gedaempft)
-                }
-                if schritt.gebuehr > 0 {
-                    Text(schritt.art == .verkauf ? T("position.history.fee.out", schritt.gebuehr.geld)
-                                                 : T("position.history.fee.in", schritt.gebuehr.geld))
-                        .font(stil.notiz)
-                        .monospacedDigit()
-                        .foregroundStyle(stil.gedaempft)
+                    Text(schritt.betrag.geld).font(stil.notiz).foregroundStyle(stil.gedaempft)
                 }
             }
         }
+        .monospacedDigit()
         .accessibilityElement(children: .combine)
     }
 }

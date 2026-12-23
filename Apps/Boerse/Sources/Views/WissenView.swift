@@ -170,6 +170,8 @@ struct WissenView: View {
                 .font(stil.notiz)
                 .foregroundStyle(stil.gedaempft)
             PapierZeile(links: b.wort, rechts: b.wert, markiert: true)
+                // Ohne Papier darunter: Der Text steht auf der Kante der Seite.
+                .padding(.horizontal, -16)
                 .herkunftAntippbar { if let buchung = b.buchung { herkunft = .von(buchung, wert: b.betrag) } }
                 .disabled(b.buchung == nil)
             Text(b.frage)

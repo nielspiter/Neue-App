@@ -436,16 +436,18 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual([1, 2, 4, 5, 12, 14, 22, 25, 112].map { Anzahl.form($0, sprache: "pl") },
                        ["one", "few", "few", "many", "many", "many", "few", "many", "many"])
         XCTAssertEqual(Anzahl.form(3, sprache: "en"), "many")
-        for key in ["depot.from", "count.positions", "count.slips"] {
+        for key in ["depot.from", "depot.from.mixed", "count.positions", "count.slips"] {
             for form in ["one", "few", "many"] { XCTAssertNotEqual(T(key + "." + form, "3"), key + "." + form) }
         }
     }
 
     func testDepotSourceSaysWhereTheValueComesFrom() {
         let stand = tag(12, 18)
-        XCTAssertTrue(DepotView.quelle(belege: 16, beispiel: false, stand: stand).contains("16"))
-        XCTAssertTrue(DepotView.quelle(belege: 0, beispiel: false, stand: stand).hasPrefix(T("depot.from.hand")))
-        XCTAssertEqual(DepotView.quelle(belege: 16, beispiel: true, stand: stand), T("depot.value.demo", stand.local(date: .numeric, time: .omitted)))
+        func quelle(_ n: Int, _ eigene: Bool, beispiel: Bool = false) -> String { DepotView.quelle(belege: n, eigene: eigene, beispiel: beispiel, stand: stand) }
+        XCTAssertTrue(quelle(16, false).hasPrefix(Anzahl.text(16, "depot.from")))
+        XCTAssertTrue(quelle(1, true).hasPrefix(Anzahl.text(1, "depot.from.mixed")))
+        XCTAssertTrue(quelle(0, true).hasPrefix(T("depot.from.hand")))
+        XCTAssertEqual(quelle(16, true, beispiel: true), T("depot.value.demo", stand.local(date: .numeric, time: .omitted)))
     }
 
     // Beispieldaten: Jede Ausschüttung passt zur Stückzahl an ihrem Tag, Betrag = Stück × Betrag je Stück, kein Wochenende.
@@ -478,5 +480,61 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(b[0] / b[2], 2, accuracy: 0.001)
         XCTAssertEqual(JahresSaeulen.hoehe(50, groesster: 100), 48)
         XCTAssertEqual(JahresSaeulen.hoehe(0, groesster: 100), 2)
+    }
+
+    // O1: Gemischtes Depot: Nur Belege zählen, aus denen der heutige Bestand entstand; Eingaben von Hand werden genannt.
+    func testDepotSourceCountsOnlySlipsBehindTheHoldings() {
+        func position(_ isin: String, vonHand: Bool = false) -> Position {
+            let p = Position(isin: isin, name: isin, art: .aktie, stueck: 1, einstand: 100, letzterKurs: 100, kursStand: tag(1, 5))
+            p.kursVonHand = vonHand
+            return p
+        }
+        func buchung(_ isin: String, _ art: BuchungsArt, _ quelle: Erfassung) -> Buchung {
+            Buchung(datum: tag(1, 5), art: art, isin: isin, name: isin, stueck: 1, kurs: 100, betrag: 100, quelle: quelle)
+        }
+        let a = "DE0008404005", b = "DE0007236101", weg = "DE0008430026"
+        // Ein Beleg für A; dazu eine Ausschüttung und ein ganz verkauftes Papier, beides aus Belegen.
+        let belege = [buchung(a, .kauf, .dokument), buchung(a, .ausschuettung, .dokument), buchung(weg, .kauf, .dokument), buchung(weg, .verkauf, .dokument)]
+        var q = DepotView.quellen(positionen: [position(a)], buchungen: belege)
+        XCTAssertEqual(q.belege, 1)
+        XCTAssertFalse(q.eigene)
+        // B kommt von Hand dazu.
+        q = DepotView.quellen(positionen: [position(a), position(b)], buchungen: belege + [buchung(b, .kauf, .hand)])
+        XCTAssertEqual(q.belege, 1)
+        XCTAssertTrue(q.eigene)
+        // Auch ein selbst eingetragener Kurs ist eine eigene Eingabe.
+        XCTAssertTrue(DepotView.quellen(positionen: [position(a, vonHand: true)], buchungen: belege).eigene)
+        // Alles von Hand: kein Beleg.
+        XCTAssertEqual(DepotView.quellen(positionen: [position(b)], buchungen: [buchung(b, .kauf, .hand)]).belege, 0)
+    }
+
+    // Kurze Fondsnamen verlieren keine Unterscheidung.
+    func testShortNamesKeepTheShareClass() {
+        var k = Kurzname.teile("Vanguard FTSE All-World UCITS ETF (Dist)")
+        XCTAssertEqual(k.name, "Vanguard FTSE All-World")
+        XCTAssertEqual(k.klasse, "Dist")
+        k = Kurzname.teile("iShares Core MSCI World UCITS ETF USD Hedged (Acc)")
+        XCTAssertEqual(k.name, "iShares Core MSCI World USD Hedged")
+        XCTAssertEqual(k.klasse, "Acc")
+        k = Kurzname.teile("Alphabet Inc. (Class A)")
+        XCTAssertEqual(k.name, "Alphabet Inc. (Class A)")
+        XCTAssertNil(k.klasse)
+        XCTAssertEqual(Kurzname.teile("Allianz SE").name, "Allianz SE")
+        XCTAssertEqual(Kurzname.teile("").name, "")
+    }
+
+    // Der Marker bleibt ohne Rand im Feld, beide Kanten schräg.
+    func testMarkerIsASlantedStroke() {
+        let feld = CGRect(x: 0, y: 0, width: 120, height: 12), strich = Markerstrich().path(in: feld)
+        XCTAssertEqual(strich.boundingRect, feld)
+        XCTAssertTrue(strich.contains(CGPoint(x: 60, y: 6)))
+        XCTAssertFalse(strich.contains(CGPoint(x: 0.5, y: 0.5)), "links oben schräg")
+        XCTAssertFalse(strich.contains(CGPoint(x: 119.5, y: 11.5)), "rechts unten schräg")
+    }
+
+    // Lange Wörter trennen an der richtigen Stelle, mit Bindestrich.
+    func testExemptionBreaksAtTheSyllable() {
+        guard AppSprache.code == "de" else { return }
+        XCTAssertEqual(T("profile.exemption").components(separatedBy: "\u{00AD}"), ["Freistellungs", "auftrag"])
     }
 }

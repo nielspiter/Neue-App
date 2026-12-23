@@ -352,7 +352,11 @@ struct Bezahlseite: View {
         .frame(maxWidth: 640)
         .frame(maxWidth: .infinity)
         .background(s.grund.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(s.linie).frame(height: 1) }
+        // Zeilen laufen weich unter den Knopf, statt mitten in der Schrift abzureißen.
+        .overlay(alignment: .top) {
+            LinearGradient(colors: [s.grund.opacity(0), s.grund], startPoint: .top, endPoint: .bottom)
+                .frame(height: 24).offset(y: -24).allowsHitTesting(false).accessibilityHidden(true)
+        }
     }
 
     // MARK: Kauf

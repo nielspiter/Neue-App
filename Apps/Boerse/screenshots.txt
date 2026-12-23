@@ -25,6 +25,7 @@
 10-depotwert-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summe -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab ich -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+3e-position-dunkel -shotStage 2 -seedDemo YES -shotOpen position
 3c-depotwert-dunkel -shotStage 2 -seedDemo YES -shotOpen summe
 3-depot-dunkel -shotStage 2 -seedDemo YES
 3b-belegzeile-dunkel -shotStage 2 -seedDemo YES -shotOpen belegzeile

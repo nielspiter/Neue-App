@@ -73,13 +73,15 @@ struct Herkunft: Identifiable {
     }
 }
 
-/// Eine Zeile des Papiers; die gesuchte liegt in der Marke, dem Markenzeichen von Belego. Beträge stehen immer rechts untereinander.
+/// Eine Zeile des Papiers; die gesuchte trägt den Marker, das Markenzeichen von Belego. Beträge stehen immer rechts untereinander.
 struct PapierZeile: View {
     let links: String
     let rechts: String
     var klein: String? = nil
     var markiert = false
     var blass = false
+    /// Formular ohne Werte.
+    var leer = false
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
@@ -98,13 +100,11 @@ struct PapierZeile: View {
                 }
             }
         }
-        .foregroundStyle(blass ? stil.gedaempft : stil.tinte)
-        // Die Marke ragt an beiden Seiten 7 pt über die Kante des Papiers; der Text bleibt in der Spalte.
-        .padding(.horizontal, markiert ? 23 : 16)
-        .padding(.vertical, markiert ? 11 : 8)
-        .background { if markiert { MarkenZug() } }
-        .padding(.horizontal, markiert ? -7 : 0)
-        .padding(.vertical, markiert ? 4 : 0)
+        .foregroundStyle(leer ? stil.leerWort : blass ? stil.gedaempft : stil.tinte)
+        // Der Strich liegt auf dem Papier, 6 pt länger als der Text, der in seiner Spalte bleibt.
+        .background { if markiert { MarkenZug().padding(.horizontal, -6) } }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 9)
     }
 
     private var beschriftung: some View {
@@ -119,18 +119,22 @@ struct PapierZeile: View {
     private var betrag: some View { Text(rechts).font(markiert ? stil.zeileStark : stil.zeile).monospacedDigit() }
 }
 
-/// Die Marke wird wie mit dem Textmarker von links nach rechts gezogen. „Bewegung reduzieren“: nur einblenden.
+/// Der Marker wird von links nach rechts über die untere Hälfte der Zeile gezogen. „Bewegung reduzieren“: nur einblenden.
 struct MarkenZug: View {
     @State private var da = false
     @Environment(\.accessibilityReduceMotion) private var ruhig
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 6, style: .continuous).fill(stil.markeFlaeche)
-            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(stil.markeRand, lineWidth: 1.5))
-            .scaleEffect(x: da || ruhig ? 1 : 0.02, anchor: .leading)
-            .opacity(da ? 1 : 0)
-            .onAppear { withAnimation(.easeOut(duration: 0.35).delay(0.15)) { da = true } }
-            .accessibilityHidden(true)
+        GeometryReader { geo in
+            Markerstrich().fill(stil.markeFlaeche)
+                .frame(height: geo.size.height * 0.6)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .offset(y: 2)
+        }
+        .scaleEffect(x: da || ruhig ? 1 : 0.02, anchor: .leading)
+        .opacity(da ? 1 : 0)
+        .onAppear { withAnimation(.easeOut(duration: 0.45).delay(0.15)) { da = true } }
+        .accessibilityHidden(true)
     }
 }
 
@@ -171,7 +175,6 @@ struct BelegBlatt: View {
                     }
                     .padding(.vertical, 8)
                     .papier()
-                    .padding(.horizontal, 7)
                 }
                 if let rechnung = herkunft.rechnung, !BetraegeAusblenden.aktiv {
                     Text(rechnung).font(stil.abschnitt).monospacedDigit().foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)

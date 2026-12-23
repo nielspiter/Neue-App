@@ -58,9 +58,10 @@ struct Stil {
         Stil.farbe(0x7A8FA6, 0x8894A8)
     ]
 
-    /// Die Marke, das Markenzeichen von Belego: Fläche und Rand um eine belegte Zahl.
-    var markeFlaeche: Color = Stil.farbe(0xDCEEF3, 0x12343C)
-    var markeRand: Color = Stil.farbe(0x02596D, 0x5CC1D3)
+    /// Der Textmarker, das Markenzeichen von Belego: ein Strich hinter einer belegten Zahl, nie ein Kasten.
+    var markeFlaeche: Color = Stil.farbe(0xCFEAF2, 0x164A57)
+    /// Leeres Formular: Wörter ohne Werte, nur Zier.
+    var leerWort: Color = Stil.farbe(0x7C8994, 0x7E9096)
     /// Kante des gezeigten Belegs.
     var papierRand: Color = Stil.farbe(0xC9D8DB, 0x35484D)
 
@@ -329,25 +330,35 @@ struct NebenTaste: ButtonStyle {
     }
 }
 
-extension View {
-    /// Dieselbe Marke überall: Fläche, Ecken 6 pt, Rand 1 pt. Höchstens eine je Bildschirm.
-    func belegMarke() -> some View {
-        background(stil.markeFlaeche, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(stil.markeRand, lineWidth: 1))
+/// Ein Strich mit dem Textmarker: ohne Rand, linke und rechte Kante leicht schräg.
+struct Markerstrich: Shape {
+    static let schraege: CGFloat = 3
+
+    func path(in rect: CGRect) -> Path {
+        let s = min(Self.schraege, rect.width / 2)
+        var p = Path()
+        p.addLines([CGPoint(x: rect.minX + s, y: rect.minY), CGPoint(x: rect.maxX, y: rect.minY),
+                    CGPoint(x: rect.maxX - s, y: rect.maxY), CGPoint(x: rect.minX, y: rect.maxY)])
+        p.closeSubpath()
+        return p
     }
 }
 
 extension View {
-    /// Dieselbe Marke als Textmarker: ein Streifen hinter der unteren Hälfte der Ziffern, ohne Rahmen.
-    func markerStreifen() -> some View {
-        background(alignment: .bottom) {
+    /// Der Marker hinter einer großen Zahl: untere 60 % der Zeile, 6 pt über den Text hinaus. Höchstens einer je Bildschirm:
+    /// Öffnet sich der Beleg, verschwindet er hier und wird dort gezogen.
+    func markerStreifen(da: Bool = true) -> some View {
+        background {
             GeometryReader { geo in
-                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(stil.markeFlaeche)
-                    .frame(height: geo.size.height * 0.4)
+                Markerstrich().fill(stil.markeFlaeche)
+                    .frame(height: geo.size.height * 0.6)
                     .frame(maxHeight: .infinity, alignment: .bottom)
-                    .offset(y: -geo.size.height * 0.1)
+                    .offset(y: -geo.size.height * 0.06)
             }
-            .padding(.horizontal, -4)
+            .padding(.horizontal, -6)
+            .opacity(da ? 1 : 0)
+            .animation(.easeOut(duration: 0.2), value: da)
+            .accessibilityHidden(true)
         }
     }
 

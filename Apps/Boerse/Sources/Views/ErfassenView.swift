@@ -167,7 +167,7 @@ struct ErfassenView: View {
                 Text(T("capture.drop")).font(Stil.schrift(.sora, .regular, 20, .title3)).foregroundStyle(stil.tinte)
                 VStack(alignment: .leading, spacing: 12) {
                     Capsule().fill(stil.linie).frame(width: 150, height: 7)
-                    Color.clear.frame(height: 34).belegMarke()
+                    Markerstrich().fill(stil.markeFlaeche).frame(height: 18)
                     Capsule().fill(stil.linie).frame(width: 190, height: 7)
                     Capsule().fill(stil.linie).frame(width: 120, height: 7)
                 }

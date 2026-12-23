@@ -31,7 +31,7 @@ struct DepotView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-            SeitenKopf(T("tab.depot")) { auge }
+            SeitenKopf(T("tab.depot")) { if !positionen.isEmpty { auge } }
             ScrollViewReader { rolle in
             ScrollView {
                 VStack(alignment: .leading, spacing: stil.abstandAbschnitt) {
@@ -81,11 +81,15 @@ struct DepotView: View {
                 if let p = positionen.max(by: { $0.wert < $1.wert }) { PositionView(position: p) }
             }
             .task {
-                // Nur für Bildschirmfotos: `-shotOpen auswertung|position`.
-                let ziel = UserDefaults.standard.string(forKey: "shotOpen")
-                guard ziel == "auswertung" || ziel == "position" else { return }
+                // Nur für Bildschirmfotos: `-shotOpen auswertung|position|summe|belegzeile` geht dieselben Wege wie ein Tipp.
+                guard let ziel = UserDefaults.standard.string(forKey: "shotOpen") else { return }
                 try? await Task.sleep(nanoseconds: 600_000_000)
-                if ziel == "auswertung" { shotAuswertung = true } else { shotPosition = true }
+                switch ziel {
+                case "auswertung": shotAuswertung = true
+                case "position", "belegzeile": shotPosition = true
+                case "summe": herkunft = .summe(positionen)
+                default: break
+                }
             }
             .sheet(item: $herkunft) { h in
                 if h.markiert != nil { BelegBlatt(herkunft: h).markenZiel("depotwert", in: raum) } else { BelegBlatt(herkunft: h) }
@@ -144,11 +148,11 @@ struct DepotView: View {
                     .foregroundStyle(stil.tinte)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .markerStreifen()
+                    .markerStreifen(da: herkunft?.markiert == nil)
                     .markenQuelle("depotwert", in: raum)
                 if let stand = Rechner.stand(daten) {
                     HStack(spacing: 5) {
-                        Text(Self.quelle(belege: buchungen.filter { $0.quelle == .dokument }.count, beispiel: positionen.contains(where: \.beispiel), stand: stand))
+                        Text(quellenText(stand))
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
@@ -166,11 +170,25 @@ struct DepotView: View {
         .accessibilityIdentifier("depotwert")
     }
 
-    /// „Aus 16 Belegen · Stand 18.12.2026“; ohne Beleg heißt es, wer die Zahlen eingetragen hat.
-    static func quelle(belege: Int, beispiel: Bool, stand: Date) -> String {
+    private func quellenText(_ stand: Date) -> String {
+        let q = Self.quellen(positionen: positionen, buchungen: buchungen)
+        return Self.quelle(belege: q.belege, eigene: q.eigene, beispiel: positionen.contains(where: \.beispiel), stand: stand)
+    }
+
+    /// Was im Depotwert steckt: die Belege, aus denen der heutige Bestand entstand, und ob Eingaben von Hand dabei sind.
+    /// Ausschüttungen und ganz verkaufte Papiere zählen nicht mit.
+    static func quellen(positionen: [Position], buchungen: [Buchung]) -> (belege: Int, eigene: Bool) {
+        let gehalten = Set(positionen.map { $0.isin.uppercased() })
+        let bewegt = buchungen.filter { $0.art.bewegtStuecke && gehalten.contains($0.isin.uppercased()) }
+        let belege = bewegt.filter { $0.quelle == .dokument }.count
+        return (belege, belege < bewegt.count || positionen.contains(where: \.kursVonHand))
+    }
+
+    /// „Aus 9 Belegen · Stand 18.12.2026“, mit „und eigenen Eingaben“, wenn welche dabei sind; ohne Beleg heißt es, wer eingetragen hat.
+    static func quelle(belege: Int, eigene: Bool, beispiel: Bool, stand: Date) -> String {
         let tag = stand.local(date: .numeric, time: .omitted)
         if beispiel { return T("depot.value.demo", tag) }
-        return (belege == 0 ? T("depot.from.hand") : Anzahl.text(belege, "depot.from")) + " · " + T("depot.asof", tag)
+        return (belege == 0 ? T("depot.from.hand") : Anzahl.text(belege, eigene ? "depot.from.mixed" : "depot.from")) + " · " + T("depot.asof", tag)
     }
 
     /// Kauf und Verkauf am selben Tag ohne Uhrzeit: einmal fragen, weil die Reihenfolge das Ergebnis ändert.
@@ -252,19 +270,43 @@ struct DepotView: View {
     static func bandFarbe(_ rang: Int) -> Color { stil.band[min(rang, stil.band.count - 1)] }
 
     private var leer: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            LeeresDepot().padding(.bottom, 12)
+        VStack(alignment: .leading, spacing: 0) {
+            LeererBeleg().padding(.top, 12)
             Text(T("depot.empty.line"))
-                .font(stil.abschnitt)
+                .font(Stil.schrift(.sora, .regular, 22, .title2))
                 .foregroundStyle(stil.tinte)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 36)
             Button(T("depot.empty.capture"), action: onErfassen)
                 .buttonStyle(HauptTaste())
+                .padding(.top, 20)
             Button(T("depot.empty.demo")) { DemoDaten.insert(into: context) }
                 .font(stil.textStark)
                 .foregroundStyle(stil.akzent)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .padding(.top, 8)
         }
+    }
+}
+
+/// Fondsnamen in zwei Teilen: der Name ohne „UCITS ETF“ und die Anteilsklasse („Dist“, „Acc“). Der volle Name steht in der Position.
+enum Kurzname {
+    private static let klassen: Set<String> = ["dist", "acc", "inc", "thes", "aussch"]
+
+    static func teile(_ name: String) -> (name: String, klasse: String?) {
+        var worte = name.split(separator: " ").map(String.init), klasse: String?
+        if let letztes = worte.last, letztes.hasPrefix("("), letztes.hasSuffix(")") {
+            let innen = letztes.dropFirst().dropLast()
+            if klassen.contains(innen.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))) {
+                klasse = String(innen)
+                worte.removeLast()
+            }
+        }
+        let klein = worte.map { $0.lowercased() }
+        if let i = klein.firstIndex(of: "ucits"), i > 0 {
+            worte.removeSubrange(i..<(klein.indices.contains(i + 1) && klein[i + 1] == "etf" ? i + 2 : i + 1))
+        }
+        return worte.isEmpty ? (name, nil) : (worte.joined(separator: " "), klasse)
     }
 }
 
@@ -282,11 +324,12 @@ struct PositionsZeile: View {
         HStack(alignment: .top, spacing: 12) {
             Capsule().fill(farbe).frame(width: 3, height: 32).padding(.top, 3)
             VStack(alignment: .leading, spacing: 3) {
-                Text(position.name)
+                Text(kurz.name)
                     .font(stil.text)
                     .foregroundStyle(stil.tinte)
                     .lineLimit(schriftgroesse.isAccessibilitySize ? nil : 2)
-                Text(T("position.pieces", position.stueck.eingabe) + " · " + prozent.prozent)
+                    .accessibilityLabel(position.name)
+                Text([kurz.klasse, T("position.pieces", position.stueck.eingabe), prozent.prozent].compactMap { $0 }.joined(separator: " · "))
                     .font(stil.notiz)
                     .monospacedDigit()
                     .foregroundStyle(stil.gedaempft)
@@ -305,6 +348,8 @@ struct PositionsZeile: View {
 }
 
 extension PositionsZeile {
+    private var kurz: (name: String, klasse: String?) { Kurzname.teile(position.name) }
+
     private var wert: some View {
         Text(position.wert.geld)
             .font(stil.textStark)

@@ -24,7 +24,7 @@ Nutzer ohnehin bekommt. Kosten-Beleg, Freibetrag-Zählwerk, 12 Monatsstreifen, K
 **Plus:** Dokumente unbegrenzt, Kosten-Beleg und Auswertung, Freibetrag-Zählwerk, Ausschüttungs-Kalender, Export (CSV).
 
 **Aufbau-Variante (Vorschlag, noch nicht in `docs/VARIANTEN.md` eingetragen):**
-dock · segments · rows · links · planThenMain · calm · beam · portrait · stepper · filled · capsule/solid · grouped · rounded/semibold.
+quiet · segments · rows · links · planThenMain · calm · beam · portrait · stepper · filled · capsule/solid · grouped · rounded/semibold.
 Abstand zu jeder vergebenen Zeile (inkl. Nachtbuch): mindestens 8 von 15 Einstellungen. Muss vom führenden Strang eingetragen werden.
 Menü: Depot · Ausschüttungen · [Erfassen, Mittelknopf] · Wissen · Ich.
 

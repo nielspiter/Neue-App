@@ -24,6 +24,7 @@ struct ProfilView: View {
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var restoreMessage: String?
+    @State private var erklaerung: Herkunft?
 
     var body: some View {
         NavigationStack {
@@ -48,6 +49,7 @@ struct ProfilView: View {
             .tint(stil.akzent)
             .toolbar(.hidden, for: .navigationBar)
             .manageSubscriptionsSheet(isPresented: $showManage)
+            .sheet(item: $erklaerung) { BelegBlatt(herkunft: $0) }
             .confirmationDialog(T("profile.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("profile.delete"), role: .destructive, action: allesLoeschen)
             }
@@ -80,7 +82,7 @@ struct ProfilView: View {
     // MARK: Teile
 
     private var depotTeil: some View {
-        teil(T("profile.section.depot"), steuerHinweis + " " + T("profile.depot.footer")) {
+        teil(T("profile.section.depot"), nil) {
             auswahl(T("profile.country"), $landRaw, Steuerland.allCases.map(\.rawValue)) { Steuerland(rawValue: $0)?.titel ?? $0 }
             if landRaw == Steuerland.de.rawValue {
                 schalter(T("profile.joint"), $gemeinsam)
@@ -92,6 +94,11 @@ struct ProfilView: View {
                 betragsZeile(T("profile.exemption"), text: $freistellungText) { freistellung = $0 }
             }
             betragsZeile(T("profile.custodyfee"), text: $depotgebuehrText) { depotgebuehr = $0 }
+            // Der Steuerhinweis steht einen Tipp entfernt statt als Kleingedrucktes darunter.
+            knopf(T("analysis.costs.how")) {
+                erklaerung = Herkunft(titel: T("profile.section.depot"), fuss: steuerHinweis + "\n\n" + T("profile.depot.footer"))
+            }
+            .accessibilityIdentifier("taxNote")
         }
     }
 
@@ -146,7 +153,7 @@ struct ProfilView: View {
     }
 
     private var datenschutzTeil: some View {
-        teil(T("profile.section.privacy"), T("profile.private") + " " + T("disclaimer.first")) {
+        teil(T("profile.section.privacy"), T("profile.private") + " " + T("disclaimer.line")) {
             knopf(T("profile.privacy")) { openURL(core.config.legal.privacy) }
             knopf(T("profile.terms")) { openURL(core.config.legal.terms) }
             if let support = core.config.legal.support { knopf(T("profile.help")) { openURL(support) } }

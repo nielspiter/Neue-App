@@ -16,7 +16,7 @@ struct KassenStil {
     )
 }
 
-/// Erste Seite: eine Abrechnung mit vier echten Beispielzeilen, die gesuchte in der Marke. Darunter, wie sie sich rechnet. Das Markenzeichen von Belego.
+/// Erste Seite: eine Abrechnung mit vier echten Beispielzeilen, die gesuchte mit dem Marker. Darunter, wie sie sich rechnet. Das Markenzeichen von Belego.
 struct WillkommensBild: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -28,7 +28,7 @@ struct WillkommensBild: View {
     }
 }
 
-/// Bezahlseite: eine kleine Gutschrift, die gesuchte Zeile in der Marke.
+/// Bezahlseite: eine kleine Gutschrift, die gesuchte Zeile mit dem Marker.
 struct KassenBild: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -36,9 +36,9 @@ struct KassenBild: View {
             PapierZeile(links: T("field.taxes"), rechts: 9.6.geldImmer, blass: true)
             PapierZeile(links: T("pay.slip.net"), rechts: 54.4.geldImmer, markiert: true)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 6)
         .papier()
-        .padding(.horizontal, 7).padding(.vertical, 4)
+        .padding(.vertical, 4)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
