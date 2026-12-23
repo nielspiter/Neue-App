@@ -328,7 +328,7 @@ struct ArchiveView: View {
     }
 
     private func zeile(_ s: Shipment) -> some View {
-        let unter = [s.hasName ? s.carrier.displayName : "", s.zugestelltAm?.shortDay ?? ""].filter { !$0.isEmpty }
+        let unter: [String] = [s.hasName ? s.carrier.displayName : "", s.zugestelltAm?.shortDay ?? ""].filter { !$0.isEmpty }
         return Button { nav.path.append(.sendung(s.uuid)) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Text(s.displayTitle).schrift(.text).foregroundStyle(Palette.text)

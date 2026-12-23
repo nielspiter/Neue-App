@@ -235,13 +235,16 @@ struct Bezahlseite: View {
                 .accessibilityHidden(true)
             }
             ForEach(core.paywall.benefits) { b in
-                let frei = b.freeValue ?? "–", plus = b.premiumValue ?? "–"
+                let frei: String = b.freeValue ?? "–"
+                let plus: String = b.premiumValue ?? "–"
+                let gratis: String = T("pay.col.free") + ": " + frei
+                let mitPlus: String = "Plus: " + plus
                 VStack(alignment: .leading, spacing: 4) {
                     if gross {
                         // Große Schrift: volle Breite für den Text, sonst brechen lange Wörter mitten durch.
                         Text(b.text).schrift(.text).foregroundStyle(Palette.text)
-                        Text(T("pay.col.free") + ": " + frei).schrift(.neben).foregroundStyle(Palette.neben)
-                        Text(verbatim: "Plus: " + plus).schrift(.neben).foregroundStyle(Palette.text)
+                        Text(gratis).schrift(.neben).foregroundStyle(Palette.neben)
+                        Text(mitPlus).schrift(.neben).foregroundStyle(Palette.text)
                     } else {
                         HStack(spacing: 0) {
                             Text(b.text)
@@ -258,7 +261,7 @@ struct Bezahlseite: View {
                 .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
                 .overlay(alignment: .top) { Linie() }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(b.text + ", " + T("pay.col.free") + ": " + frei + ", Plus: " + plus)
+                .accessibilityLabel([b.text, gratis, mitPlus].joined(separator: ", "))
             }
         }
     }
