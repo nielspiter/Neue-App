@@ -11,9 +11,9 @@ enum Frist: Equatable {
     case letzterTag
     case vorbei
 
-    init(_ tag: Date?, now: Date = .now) {
+    init(_ tag: Date?, now: Date = .now, calendar: Calendar = .current) {
         guard let tag else { self = .keine; return }
-        let tage = Ledger.daysUntil(tag, from: now)
+        let tage = Ledger.daysUntil(tag, from: now, calendar: calendar)
         self = tage < 0 ? .vorbei : tage == 0 ? .letzterTag : .laeuft(tage)
     }
 
@@ -35,12 +35,43 @@ struct FristBand: Equatable {
     /// Bis sieben Tage steht unter jedem Feld sein Tag, darüber nur unter dem ersten und dem letzten.
     var jederTagBeschriftet: Bool { tage.count <= 7 }
 
+    /// Ein Tag ist immer gleich lang: ein Siebtel der Zeile, höchstens 52. Je weniger Tage bleiben, desto kürzer ist das Band.
+    /// Erst mehr als sieben Tage teilen sich die ganze Zeile.
+    static let feldHoechstens: CGFloat = 52
+    var plaetze: Int { max(7, tage.count) }
+    var breiteste: CGFloat { tage.count <= 7 ? 7 * Self.feldHoechstens : .infinity }
+
+    /// So lang ist ein Tag in einer Zeile dieser Breite.
+    func feldBreite(in breite: CGFloat) -> CGFloat { min(breite, breiteste) / CGFloat(plaetze) }
+
+    /// „Mi“, „We“, „mer“: kurz genug für ein Feld auf dem schmalsten iPhone.
+    static func tagName(_ tag: Date, locale: Locale) -> String {
+        tag.formatted(.dateTime.weekday(.short).locale(locale)).replacingOccurrences(of: ".", with: "")
+    }
+
     static func make(bis: Date?, now: Date = .now, calendar: Calendar = .current) -> FristBand? {
         guard let bis else { return nil }
         let rest = Ledger.daysUntil(bis, from: now, calendar: calendar)
         guard rest >= 0, rest < meiste else { return nil }
-        let heute = calendar.startOfDay(for: now)
+        // Mittags gerechnet: So ist es auch an Tagen der Zeitumstellung jeder Tag genau einmal.
+        let heute = Ledger.noon(now, calendar: calendar)
         return FristBand(tage: (0...rest).compactMap { calendar.date(byAdding: .day, value: $0, to: heute) })
+    }
+}
+
+/// Merkt sich je Abholung, wann ihr Klebeband zuletzt zu sehen war: Beim ersten Mal an einem neuen Tag reißt das Feld von gestern ab.
+enum BandMerker {
+    static func istNeuerTag(_ id: UUID, now: Date = .now, defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Bool {
+        guard let zuletzt = defaults.dictionary(forKey: Prefs.bandGesehenKey)?[id.uuidString] as? Double else { return false }
+        return Ledger.daysUntil(Date(timeIntervalSinceReferenceDate: zuletzt), from: now, calendar: calendar) < 0
+    }
+
+    /// Nur für Abholungen, die es noch gibt; alles andere wird dabei vergessen.
+    static func merke(_ id: UUID, offen: [UUID], now: Date = .now, defaults: UserDefaults = .standard) {
+        let gueltig = Set(offen.map(\.uuidString))
+        var alle = (defaults.dictionary(forKey: Prefs.bandGesehenKey) ?? [:]).filter { gueltig.contains($0.key) }
+        alle[id.uuidString] = now.timeIntervalSinceReferenceDate
+        defaults.set(alle, forKey: Prefs.bandGesehenKey)
     }
 }
 
@@ -67,6 +98,15 @@ extension Shipment {
         guard ziffern.count == 6, ziffern.allSatisfy(\.isNumber) else { return code }
         return "\(ziffern.prefix(3)) \(ziffern.suffix(3))"
     }
+
+    /// Code Ziffer für Ziffer zum Vorlesen, ohne Code „Code fehlt“.
+    var codeGesprochen: String {
+        let zeichen = codeText.filter { !$0.isWhitespace }.map { String($0) }.joined(separator: " ")
+        return zeichen.isEmpty ? T("ticket.noCode") : T("pickup.code.spoken", zeichen)
+    }
+
+    /// Ohne Code gibt keine Packstation und keine Filiale das Paket heraus; beim Nachbarn braucht es keinen.
+    var codeNoetig: Bool { codeText.isEmpty && pickupPlace != .neighbour }
 
     /// Ort einmal genannt: „Packstation 127, Lindenstraße 4“ statt „Packstation · Packstation 127 …“.
     var placeLine: String {
@@ -132,8 +172,7 @@ extension Shipment {
 
     /// „Winterjacke, Code 4 8 2 9 1 3, Packstation 127, Lindenstraße 4, Abholen bis Dienstag, 29. Dezember, Noch 6 Tage“.
     func vorlesenAbholung(now: Date = .now) -> String {
-        let zeichen = codeText.filter { !$0.isWhitespace }.map { String($0) }.joined(separator: " ")
-        var teile = [displayTitle, zeichen.isEmpty ? T("ticket.noCode") : T("pickup.code.spoken", zeichen), placeLine]
+        var teile = [displayTitle, codeGesprochen, placeLine]
         if let tag = pickupDeadline {
             switch Frist(tag, now: now) {
             case .keine: break

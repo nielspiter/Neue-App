@@ -91,7 +91,7 @@
 "settings.appearance.dark" = "Donker";
 
 "sheet.local.title" = "Alleen in de app bewaard";
-"sheet.local.1" = "Trackingnummers, namen, afhaalcodes, bedragen en notities.";
+"sheet.local.1" = "Trackingnummers, namen, afhaalcodes, afhaallocaties, winkels, datums, bedragen en notities.";
 "sheet.local.2" = "De camera leest alleen het nummer. Het beeld wordt niet bewaard en niet verzonden.";
 "sheet.local.3" = "De iPhone plant herinneringen zelf in, zonder server.";
 "sheet.out.title" = "Gaat alleen weg als je tikt";
@@ -105,9 +105,7 @@
 "paywall.sub" = "Voor wie veel bestelt en retourneert.";
 "paywall.b.unlimited" = "Open zendingen";
 "paywall.b.returns" = "Open retouren";
-"paywall.b.reminders" = "Alle herinneringen";
-"paywall.b.noads" = "Geen reclame, geen account";
-"paywall.free" = "Zonder Plus blijven tot %d open zendingen gratis, met alle basisfuncties.";
+"paywall.free" = "Herinneringen, geen reclame en geen account: altijd gratis.";
 
 "q.welcome.title" = "Je ophaalcode, groot genoeg om te laten zien.";
 "q.finish" = "Eerste zending toevoegen";
@@ -165,7 +163,7 @@
 "pay.error.title" = "Aankoop niet voltooid";
 "pay.restore.none.title" = "Geen actief abonnement gevonden";
 "pay.restore.none.message" = "Met dit Apple-ID is er op dit moment geen actief abonnement voor deze app.";
-"pay.notification" = "Je gratis proefperiode loopt morgen af. Als je wilt doorgaan, hoef je niets te doen.";
+"pay.notification" = "Je gratis proefperiode eindigt op %1$@. Wil je niet doorgaan, zeg dan uiterlijk 24 uur van tevoren op: ‘%2$@’, ‘%3$@’.";
 "pay.close" = "Sluiten";
 "pay.back" = "Terug";
 "pay.col.free" = "Gratis";
@@ -238,7 +236,6 @@
 "returns.open.many" = "%d retouren open";
 "returns.open.notSent" = "nog niet teruggestuurd";
 "pay.unlimited" = "onbeperkt";
-"pay.yes" = "ja";
 "demo.floorlamp" = "Staande lamp";
 "demo.headphones" = "Koptelefoon";
 "demo.dogfood" = "Hondenvoer";
@@ -260,3 +257,7 @@
 "demo.shears" = "Snoeischaar";
 "demo.calendar" = "Fotokalender";
 "demo.paper" = "Printerpapier";
+"pickup.enterCode" = "Code invoeren";
+"returns.delete.confirm" = "Deze retour verwijderen?";
+"state.open" = "uitgeklapt";
+"state.closed" = "ingeklapt";

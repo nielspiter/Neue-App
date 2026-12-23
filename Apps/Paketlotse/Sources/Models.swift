@@ -210,7 +210,7 @@ extension Ledger {
 
     /// Dazu die Einstellungen: Sprache, Aussehen und alle Erinnerungs-Schalter wie am ersten Tag.
     static func resetSettings(_ defaults: UserDefaults = .standard) {
-        let keys = [AppLang.key, Prefs.appearanceKey, Prefs.remindersKey] + ReminderPlanner.Kind.allCases.map(\.key)
+        let keys = [AppLang.key, Prefs.appearanceKey, Prefs.remindersKey, Prefs.bandGesehenKey] + ReminderPlanner.Kind.allCases.map(\.key)
         for key in keys { defaults.removeObject(forKey: key) }
     }
 }
@@ -269,12 +269,13 @@ enum Ledger {
     /// Spätester Erstattungstag, wenn der Händler nichts angibt: 14 Tage nach Absenden (Widerrufsrecht, § 357 Abs. 1 BGB:
     /// 14 Tage nach Zugang des Widerrufs; das Absenden ist ein vorsichtiger Näherungswert).
     static func defaultRefundBy(sentAt: Date, calendar: Calendar = .current) -> Date {
-        calendar.date(byAdding: .day, value: 14, to: calendar.startOfDay(for: sentAt)) ?? sentAt
+        noon(calendar.date(byAdding: .day, value: 14, to: noon(sentAt, calendar: calendar)) ?? sentAt, calendar: calendar)
     }
 
-    /// Ganze Tage bis zu einem Datum (heute = 0, gestern = -1).
+    /// Ganze Tage bis zu einem Datum (heute = 0, gestern = -1). Gezählt von Mittag zu Mittag: In manchen Ländern beginnt der Tag
+    /// der Zeitumstellung erst um 1 Uhr, von Tagesbeginn zu Tagesbeginn fehlte dort ein Tag.
     static func daysUntil(_ date: Date, from now: Date = .now, calendar: Calendar = .current) -> Int {
-        calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
+        calendar.dateComponents([.day], from: noon(now, calendar: calendar), to: noon(date, calendar: calendar)).day ?? 0
     }
 
     /// Ein vom Nutzer gewählter Tag, immer mittags: So bleibt es in jeder Zeitzone derselbe Tag.

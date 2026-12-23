@@ -91,7 +91,7 @@
 "settings.appearance.dark" = "Scuro";
 
 "sheet.local.title" = "Salvato solo nell’app";
-"sheet.local.1" = "Numeri di tracking, nomi, codici di ritiro, importi e note.";
+"sheet.local.1" = "Numeri di tracking, nomi, codici e luoghi di ritiro, negozi, date, importi e note.";
 "sheet.local.2" = "La fotocamera legge solo il numero. L’immagine non viene né salvata né trasmessa.";
 "sheet.local.3" = "I promemoria li pianifica l’iPhone stesso, senza server.";
 "sheet.out.title" = "Esce solo quando tocchi";
@@ -105,9 +105,7 @@
 "paywall.sub" = "Per chi ordina e restituisce molto.";
 "paywall.b.unlimited" = "Spedizioni aperte";
 "paywall.b.returns" = "Resi aperti";
-"paywall.b.reminders" = "Tutti i promemoria";
-"paywall.b.noads" = "Senza pubblicità né account";
-"paywall.free" = "Senza Plus restano gratis fino a %d spedizioni aperte, con tutte le funzioni di base.";
+"paywall.free" = "Promemoria, senza pubblicità e senza account: sempre gratis.";
 
 "q.welcome.title" = "Il tuo codice di ritiro, grande da mostrare.";
 "q.finish" = "Aggiungi la prima spedizione";
@@ -165,7 +163,7 @@
 "pay.error.title" = "Acquisto non completato";
 "pay.restore.none.title" = "Nessun abbonamento attivo trovato";
 "pay.restore.none.message" = "Con questo ID Apple al momento non c'è nessun abbonamento attivo per questa app.";
-"pay.notification" = "La tua prova gratuita termina domani. Se vuoi continuare, non devi fare nulla.";
+"pay.notification" = "La tua prova gratuita termina il %1$@. Se non vuoi continuare, annulla almeno 24 ore prima: «%2$@», «%3$@».";
 "pay.close" = "Chiudi";
 "pay.back" = "Indietro";
 "pay.col.free" = "Gratis";
@@ -238,7 +236,6 @@
 "returns.open.many" = "%d resi aperti";
 "returns.open.notSent" = "non ancora rispedito";
 "pay.unlimited" = "illimitate";
-"pay.yes" = "sì";
 "demo.floorlamp" = "Lampada da terra";
 "demo.headphones" = "Cuffie";
 "demo.dogfood" = "Cibo per cani";
@@ -260,3 +257,7 @@
 "demo.shears" = "Cesoie";
 "demo.calendar" = "Calendario fotografico";
 "demo.paper" = "Carta per stampante";
+"pickup.enterCode" = "Inserisci codice";
+"returns.delete.confirm" = "Eliminare questo reso?";
+"state.open" = "espanso";
+"state.closed" = "compresso";

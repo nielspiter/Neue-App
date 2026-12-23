@@ -58,12 +58,10 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "shippingbox", text: T("paywall.b.unlimited"),
                            freeValue: "\(Ledger.freeOpenShipments)", premiumValue: T("pay.unlimited")),
             PaywallBenefit(systemImage: "arrow.uturn.backward", text: T("paywall.b.returns"),
-                           freeValue: "\(Ledger.freeOpenReturns)", premiumValue: T("pay.unlimited")),
-            PaywallBenefit(systemImage: "bell", text: T("paywall.b.reminders"), freeValue: T("pay.yes"), premiumValue: T("pay.yes")),
-            PaywallBenefit(systemImage: "hand.raised", text: T("paywall.b.noads"), freeValue: T("pay.yes"), premiumValue: T("pay.yes"))
+                           freeValue: "\(Ledger.freeOpenReturns)", premiumValue: T("pay.unlimited"))
         ],
         symbol: "shippingbox",
-        freeNote: T("paywall.free", Ledger.freeOpenShipments)
+        freeNote: T("paywall.free")
     ) }
 }
 

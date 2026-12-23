@@ -1,5 +1,7 @@
 import SwiftUI
 import SwiftData
+import Combine
+import UIKit
 import PhotoCore
 
 /// Hauptbereich: drei Reiter mit eigener Leiste (`Leiste`), „Ich“ über das Personen-Symbol auf dem Start.
@@ -29,6 +31,7 @@ struct RootView: View {
             }
         }
         .environment(nav)
+        .modifier(TagWechsel(nav: nav))
         .reviewPrompt(core: core, isBusy: nav.blatt != nil)
         .onAppear(perform: start)
         .onChange(of: core.wantsImmediateScan) { _, want in if want { openAdd() } }
@@ -86,5 +89,22 @@ struct RootView: View {
     private func replan() {
         let s = shipments, r = returns
         Task { await ReminderPlanner.refresh(shipments: s, returns: r) }
+    }
+}
+
+/// Hält „heute“ aktuell: beim Zurückkommen, um Mitternacht, bei Zeitumstellung, neuer Uhrzeit oder Zeitzone.
+private struct TagWechsel: ViewModifier {
+    let nav: AppNav
+    @Environment(\.scenePhase) private var phase
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: phase) { _, neu in if neu == .active { nav.neuerTag() } }
+            .onReceive(meldung(UIApplication.significantTimeChangeNotification)) { _ in nav.neuerTag() }
+            .onReceive(meldung(.NSSystemTimeZoneDidChange)) { _ in nav.neuerTag() }
+    }
+
+    private func meldung(_ name: Notification.Name) -> some Publisher<Notification, Never> {
+        NotificationCenter.default.publisher(for: name).receive(on: DispatchQueue.main)
     }
 }

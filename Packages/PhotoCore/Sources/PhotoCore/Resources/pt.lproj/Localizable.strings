@@ -77,7 +77,7 @@
 "trial.reminder.detail" = "Enviamos-lhe uma notificação a avisar que o teste termina em breve.";
 "trial.start.title" = "Dia %d";
 "trial.start.detail" = "A subscrição começa. Cancelar antes disso não custa nada.";
-"trial.notification" = "O seu teste grátis termina amanhã. Se quiser continuar, não precisa de fazer nada.";
+"trial.notification" = "O seu teste grátis termina em breve. Se não quiser continuar, cancele pelo menos 24 horas antes do fim: Definições do iPhone, o seu nome, Assinaturas.";
 
 /* Roteiro */
 "roadmap.progress" = "%d %% concluído";

@@ -7,8 +7,6 @@ struct ShipmentsView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var stufe
-    /// Beim Zurückkommen neu zeichnen: „heute“ kann inzwischen ein anderer Tag sein.
-    @Environment(\.scenePhase) private var phase
     @Query(sort: \Shipment.createdAt, order: .reverse) private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
     @State private var heuteOffen = false
@@ -24,10 +22,9 @@ struct ShipmentsView: View {
     }
 
     private var seite: some View {
-        _ = phase
         let offen = shipments.filter(\.isOpen)
         let archiv = shipments.count - offen.count
-        let inhalt = StartInhalt.make(open: offen)
+        let inhalt = StartInhalt.make(open: offen, now: nav.heute)
         return TabSeite(mitPlus: !offen.isEmpty) {
             kopfzeile
             if inhalt.kopf == .leer {
@@ -43,7 +40,7 @@ struct ShipmentsView: View {
     private var kopfzeile: some View {
         HStack(spacing: 12) {
             // Bei sehr großer Schrift zählt der Satz darunter.
-            if !gross { Text(Date.now.fullDay).schrift(.neben).foregroundStyle(Palette.neben).lineLimit(1) }
+            if !gross { Text(nav.heute.fullDay).schrift(.neben).foregroundStyle(Palette.neben).lineLimit(1) }
             Spacer(minLength: 0)
             Button { nav.path.append(.ich) } label: {
                 Image(systemName: "person").font(.system(size: 21, weight: .regular)).foregroundStyle(Palette.text)
@@ -70,15 +67,16 @@ struct ShipmentsView: View {
                     if gross {
                         AbholAngaben(sendung: s)
                     } else {
-                        ZusatzText(vorn: s.placeShort, zusatz: s.fristKurz()).schrift(.unterzeile)
-                        CodeText(sendung: s).padding(.top, 8)
+                        ZusatzText(vorn: s.placeShort, zusatz: s.fristKurz(now: nav.heute)).schrift(.unterzeile)
+                        if s.codeText.isEmpty { CodeText(sendung: s).padding(.top, 8) }
                     }
                 }
             }
+            if !gross, !s.codeText.isEmpty { grosserCode(s) }
         case .ausnahme(let s):
             kopfKnopf(s) {
                 KopfTitel(bild: s, titel: s.displayTitle) {
-                    ZusatzText(vorn: s.hasName ? s.carrier.displayName : "", zusatz: s.zusatz()).schrift(.unterzeile)
+                    ZusatzText(vorn: s.hasName ? s.carrier.displayName : "", zusatz: s.zusatz(now: nav.heute)).schrift(.unterzeile)
                 }
             }
         case .offen(let n):
@@ -86,6 +84,22 @@ struct ShipmentsView: View {
         case .leer:
             EmptyView()
         }
+    }
+
+    /// Ist die Abholung das Thema des Starts, steht ihr Code so groß da wie auf „Abholen“; dorthin führt auch das Tippen.
+    private func grosserCode(_ s: Shipment) -> some View {
+        Button {
+            Haptics.tick()
+            nav.waehle(.pickup)
+            nav.pickupID = s.uuid
+        } label: {
+            GrosserCode(code: s.codeText).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(s.codeGesprochen)
+        .accessibilityHint(T("tab.pickup"))
+        .accessibilityIdentifier("startCode")
+        .padding(.top, 16)
     }
 
     @ViewBuilder
@@ -107,6 +121,7 @@ struct ShipmentsView: View {
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(.isHeader)
+            .accessibilityValue(T(heuteOffen ? "state.open" : "state.closed"))
             .accessibilityIdentifier("todayHeader")
             if heuteOffen {
                 VStack(alignment: .leading, spacing: 0) { ForEach(liste) { zeile($0) } }.padding(.top, 8)
@@ -142,8 +157,7 @@ struct ShipmentsView: View {
 
     private func weitere(_ n: Int) -> some View {
         Button {
-            nav.pickupID = nil
-            nav.tab = .pickup
+            nav.waehle(.pickup)
         } label: {
             HStack(spacing: 12) {
                 Text(n == 1 ? T("start.pickup.more.one") : T("start.pickup.more", n)).schrift(.unterzeile).foregroundStyle(Palette.neben)
@@ -175,7 +189,7 @@ struct ShipmentsView: View {
     private var leerseite: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !gross { PaketBild(form: PaketForm(.breit), art: .leer, breite: 168).padding(.bottom, 24) }
-            Text(T("head.none")).schrift(.titel).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
+            Getrennt(T("head.none")).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
             Text(T("empty.text")).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 8)
             Button(T("add.title")) { nav.anlegen(shipments: shipments, returns: returns, plus: core.purchases.hasAccess) }
                 .buttonStyle(KnopfStil())
@@ -212,7 +226,7 @@ struct KopfTitel<Darunter: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             KopfBild(sendung: bild)
-            Text(titel).schrift(.titel).langeWoerter(titel).foregroundStyle(Palette.text)
+            Getrennt(titel).foregroundStyle(Palette.text)
             darunter()
         }
         .multilineTextAlignment(.leading)
@@ -227,10 +241,13 @@ struct KopfTitel<Darunter: View>: View {
 struct KopfBild: View {
     let sendung: Shipment?
     @Environment(\.dynamicTypeSize) private var stufe
+    @Environment(\.accessibilityReduceMotion) private var ruhig
 
     var body: some View {
         if let sendung, sendung.isOpen, !stufe.isAccessibilitySize, !Mass.niedrig {
             PaketBild(sendung, breite: 150, hoehe: 96)
+                // „Bewegung reduzieren“: Das Band ist sofort da, statt sich über das Paket zu ziehen.
+                .animation(ruhig ? nil : .easeOut(duration: 0.3), value: sendung.statusRaw)
                 .frame(width: 150, height: 96, alignment: .bottomLeading)
                 .padding(.top, 8).padding(.bottom, 16)
         } else {
@@ -244,47 +261,42 @@ struct SendungsMenue: ViewModifier {
     let sendung: Shipment
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
+    @State private var fragtLoeschen = false
 
     func body(content: Content) -> some View {
         content
             .contextMenu {
-                if sendung.canRepeatDelivery() {
+                if sendung.canRepeatDelivery(now: nav.heute) {
                     Button { nochmal() } label: { Label(T("detail.againToday"), systemImage: "box.truck") }
                 }
                 if sendung.isOpen {
                     Button { angekommen() } label: { Label(ankunft, systemImage: "checkmark") }
                 } else {
-                    Button { sendung.reopen(in: context) } label: { Label(T("action.restore"), systemImage: "arrow.uturn.left") }
+                    Button { nav.wiederherstellen(sendung, in: context) } label: { Label(T("action.restore"), systemImage: "arrow.uturn.left") }
                 }
-                Button(role: .destructive) { loeschen() } label: { Label(T("action.delete"), systemImage: "trash") }
+                Button(role: .destructive) { fragtLoeschen = true } label: { Label(T("action.delete"), systemImage: "trash") }
             }
             .accessibilityActions {
                 if sendung.isOpen {
                     Button(ankunft) { angekommen() }
                 } else {
-                    Button(T("action.restore")) { sendung.reopen(in: context) }
+                    Button(T("action.restore")) { nav.wiederherstellen(sendung, in: context) }
                 }
-                Button(T("action.delete")) { loeschen() }
+                Button(T("action.delete")) { fragtLoeschen = true }
+            }
+            .confirmationDialog(T("delete.confirm"), isPresented: $fragtLoeschen, titleVisibility: .visible) {
+                Button(T("action.delete"), role: .destructive) { nav.loeschen(sendung, in: context) }
             }
     }
 
     private var ankunft: String { T(sendung.needsPickup ? "pickup.done" : "detail.arrived") }
 
-    private func nochmal() {
-        sendung.record(.outForDelivery)
-        try? context.save()
-    }
+    private func nochmal() { nav.eintragen(.outForDelivery, fuer: sendung, in: context) }
 
     private func angekommen() {
         Haptics.success()
         let text = T(sendung.needsPickup ? "pickup.done" : "status.delivered")
         withAnimation(.easeInOut(duration: 0.2)) { nav.angekommen(sendung, text: text, in: context) }
-    }
-
-    private func loeschen() {
-        nav.vergessen()
-        context.delete(sendung)
-        try? context.save()
     }
 }
 
@@ -316,7 +328,7 @@ struct ArchiveView: View {
         Unterseite(titel: T("group.delivered")) { EmptyView() } inhalt: {
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(ArchivMonat.make(archiv)) { monat in
-                    Text(monat.titel()).schrift(.unterzeile).foregroundStyle(Palette.neben)
+                    Text(monat.titel(now: nav.heute)).schrift(.unterzeile).foregroundStyle(Palette.neben)
                         .padding(.top, 32).padding(.bottom, 4)
                         .accessibilityAddTraits(.isHeader)
                     ForEach(monat.sendungen) { zeile($0) }
@@ -331,7 +343,7 @@ struct ArchiveView: View {
         let unter: [String] = [s.hasName ? s.carrier.displayName : "", s.zugestelltAm?.shortDay ?? ""].filter { !$0.isEmpty }
         return Button { nav.path.append(.sendung(s.uuid)) } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(s.displayTitle).schrift(.text).langeWoerter(s.displayTitle).foregroundStyle(Palette.text)
+                Getrennt(s.displayTitle, .text).foregroundStyle(Palette.text)
                 if !unter.isEmpty { Text(unter.joined(separator: " · ")).schrift(.neben).foregroundStyle(Palette.neben) }
             }
             .multilineTextAlignment(.leading)
@@ -344,14 +356,5 @@ struct ArchiveView: View {
         }
         .buttonStyle(.plain)
         .modifier(SendungsMenue(sendung: s))
-    }
-}
-
-extension Shipment {
-    /// Aus dem Archiv zurück in die Liste, mit Eintrag im Verlauf.
-    func reopen(in context: ModelContext) {
-        archived = false
-        record(.inTransit)
-        try? context.save()
     }
 }

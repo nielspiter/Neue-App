@@ -91,7 +91,7 @@
 "settings.appearance.dark" = "Dunkel";
 
 "sheet.local.title" = "Nur in der App gespeichert";
-"sheet.local.1" = "Sendungsnummern, Namen, Abholcodes, Beträge und Notizen.";
+"sheet.local.1" = "Sendungsnummern, Namen, Abholcodes, Abholorte, Läden, Termine, Beträge und Notizen.";
 "sheet.local.2" = "Die Kamera liest nur die Nummer. Das Bild wird weder gespeichert noch übertragen.";
 "sheet.local.3" = "Erinnerungen plant das iPhone selbst, ohne Server.";
 "sheet.out.title" = "Geht nur auf dein Tippen hinaus";
@@ -104,10 +104,8 @@
 "paywall.headline" = "Pakuno Plus";
 "paywall.sub" = "Für alle, die viel bestellen und zurückschicken.";
 "paywall.b.unlimited" = "Offene Sendungen";
-"paywall.b.returns" = "Offene Rücksendungen";
-"paywall.b.reminders" = "Alle Erinnerungen";
-"paywall.b.noads" = "Werbefrei, ohne Konto";
-"paywall.free" = "Ohne Plus bleiben bis zu %d offene Sendungen gratis, mit allen Grundfunktionen.";
+"paywall.b.returns" = "Offene Retouren";
+"paywall.free" = "Erinnerungen, werbefrei und ohne Konto: immer gratis.";
 
 "q.welcome.title" = "Der Abholcode, groß genug zum Vorzeigen.";
 "q.finish" = "Erste Sendung hinzufügen";
@@ -165,7 +163,7 @@
 "pay.error.title" = "Kauf nicht abgeschlossen";
 "pay.restore.none.title" = "Kein aktives Abo gefunden";
 "pay.restore.none.message" = "Mit dieser Apple-ID gibt es gerade kein aktives Abo für diese App.";
-"pay.notification" = "Dein Gratis-Test endet morgen. Wenn du weitermachen willst, musst du nichts tun.";
+"pay.notification" = "Dein Gratis-Test endet am %1$@. Wenn du nicht weitermachen willst, kündige spätestens 24 Stunden vorher: „%2$@“, „%3$@“.";
 "pay.close" = "Schließen";
 "pay.back" = "Zurück";
 "pay.col.free" = "Gratis";
@@ -199,7 +197,7 @@
 "remind.pickup.today" = "Heute ist der letzte Abholtag (%@).";
 "remind.tooLate" = "Für eine Erinnerung vor dieser Frist ist es zu spät.";
 "me.count.shipments" = "Offene Sendungen";
-"me.count.returns" = "Offene Rücksendungen";
+"me.count.returns" = "Offene Retouren";
 "q.welcome.line" = "Dazu alle Pakete und Retouren in einer Liste. Bis zu 5 offene Sendungen gratis, ohne Konto.";
 "detail.againToday" = "Heute wieder in Zustellung";
 "returns.new" = "Neue Retoure";
@@ -238,7 +236,6 @@
 "returns.open.many" = "%d Retouren offen";
 "returns.open.notSent" = "noch nicht zurückgeschickt";
 "pay.unlimited" = "unbegrenzt";
-"pay.yes" = "ja";
 "demo.floorlamp" = "Stehlampe";
 "demo.headphones" = "Kopfhörer";
 "demo.dogfood" = "Hundefutter";
@@ -260,3 +257,7 @@
 "demo.shears" = "Gartenschere";
 "demo.calendar" = "Fotokalender";
 "demo.paper" = "Druckerpapier";
+"pickup.enterCode" = "Code eintragen";
+"returns.delete.confirm" = "Diese Retoure löschen?";
+"state.open" = "ausgeklappt";
+"state.closed" = "eingeklappt";

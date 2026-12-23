@@ -10,6 +10,7 @@ struct ReturnsView: View {
     @Environment(\.dynamicTypeSize) private var stufe
     @Query(sort: \ReturnCase.createdAt, order: .reverse) private var cases: [ReturnCase]
     @State private var editing: ReturnCase?
+    @State private var fragt: ReturnCase?
     @State private var erledigteOffen = UserDefaults.standard.bool(forKey: "shotDone")
 
     var body: some View {
@@ -31,13 +32,17 @@ struct ReturnsView: View {
             if !erledigt.isEmpty { erledigtes(erledigt).padding(.top, offen.isEmpty ? 32 : 14) }
         }
         .fullScreenCover(item: $editing) { ReturnEditor(existing: $0) }
+        .confirmationDialog(T("returns.delete.confirm"), isPresented: Binding(get: { fragt != nil }, set: { if !$0 { fragt = nil } }),
+                            titleVisibility: .visible, presenting: fragt) { r in
+            Button(T("action.delete"), role: .destructive) { loeschen(r) }
+        }
     }
 
     /// Summe nur aus Abgeschicktem. VoiceOver liest alle drei Zeilen als eine.
     private var kopf: some View {
         let k = RetourenKopf.make(cases)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(k.titel).schrift(.titel).foregroundStyle(Palette.text)
+            Getrennt(k.titel).foregroundStyle(Palette.text)
             if !k.satz.isEmpty { Text(k.satz).schrift(.unterzeile).foregroundStyle(Palette.text) }
             if !k.zusatz.isEmpty { Text(k.zusatz).schrift(.neben).foregroundStyle(Palette.neben) }
         }
@@ -52,9 +57,9 @@ struct ReturnsView: View {
         return Button { editing = r } label: { zeile }
             .buttonStyle(.plain)
             .contextMenu {
-                Button(role: .destructive) { loeschen(r) } label: { Label(T("action.delete"), systemImage: "trash") }
+                Button(role: .destructive) { fragt = r } label: { Label(T("action.delete"), systemImage: "trash") }
             }
-            .accessibilityAction(named: T("action.delete")) { loeschen(r) }
+            .accessibilityAction(named: T("action.delete")) { fragt = r }
     }
 
     private func loeschen(_ r: ReturnCase) {
@@ -75,6 +80,7 @@ struct ReturnsView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityValue(T(erledigteOffen ? "state.open" : "state.closed"))
             .accessibilityIdentifier("returnsDone")
             if erledigteOffen {
                 ForEach(liste) { r in knopf(r) { ReturnRow(item: r) } }
@@ -86,18 +92,19 @@ struct ReturnsView: View {
 /// Eine Retoure: Bild, Name und Betrag, Laden, nächster Schritt. Erledigte ohne Bild.
 struct ReturnRow: View {
     let item: ReturnCase
+    @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var stufe
 
     private var gross: Bool { stufe.isAccessibilitySize }
     private var fertig: Bool { item.phase == .done }
 
     var body: some View {
-        let schritt = RetourenSchritt(item)
+        let schritt = RetourenSchritt(item, now: nav.heute)
         HStack(alignment: .center, spacing: 0) {
             if !gross, !fertig { PaketBild(item).frame(width: 72, alignment: .leading) }
             VStack(alignment: .leading, spacing: 0) {
                 FlexRow(alignment: .firstTextBaseline) {
-                    Text(item.title).schrift(.text).langeWoerter(item.title).foregroundStyle(Palette.text)
+                    Getrennt(item.title, .text).foregroundStyle(Palette.text)
                     FlexGap()
                     // Halbfett ist genau, was oben in der Summe steht.
                     if !item.amountText.isEmpty {
@@ -116,7 +123,7 @@ struct ReturnRow: View {
         .padding(.vertical, 14)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(item.vorlesen())
+        .accessibilityLabel(item.vorlesen(now: nav.heute))
     }
 }
 
@@ -137,6 +144,8 @@ struct ReturnEditor: View {
     @State private var refunded = false
     @State private var number = ""
     @State private var loaded = false
+    @State private var form = PaketForm(.breit)
+    @State private var fragtLoeschen = false
 
     private var ready: Bool { !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -146,15 +155,20 @@ struct ReturnEditor: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if !stufe.isAccessibilitySize, !Mass.niedrig {
-                        PaketBild(form: existing.map { PaketForm($0.uuid) } ?? PaketForm(.breit), art: sent ? .zu : .offen, breite: 150, hoehe: 96)
+                        PaketBild(form: form, art: sent ? .zu : .offen, breite: 150, hoehe: 96)
                             .frame(width: 150, height: 96, alignment: .bottomLeading)
                             .padding(.top, 8).padding(.bottom, 8)
                     }
-                    Text(T(existing == nil ? "returns.new" : "returns.edit")).schrift(.titel).foregroundStyle(Palette.text)
+                    Getrennt(T(existing == nil ? "returns.new" : "returns.edit")).foregroundStyle(Palette.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.top, 8).padding(.bottom, 24)
                     felder
+                    if existing != nil {
+                        TextKnopf(T("action.delete"), farbe: Palette.neben) { fragtLoeschen = true }
+                            .accessibilityIdentifier("deleteReturn")
+                            .padding(.top, 24)
+                    }
                 }
                 .padding(.horizontal, Mass.rand)
                 .padding(.bottom, 24)
@@ -171,6 +185,16 @@ struct ReturnEditor: View {
         }
         .background(Palette.grund.ignoresSafeArea())
         .onAppear(perform: load)
+        .confirmationDialog(T("returns.delete.confirm"), isPresented: $fragtLoeschen, titleVisibility: .visible) {
+            Button(T("action.delete"), role: .destructive, action: loeschen)
+        }
+    }
+
+    private func loeschen() {
+        guard let r = existing else { return }
+        dismiss()
+        context.delete(r)
+        try? context.save()
     }
 
     @ViewBuilder
@@ -209,6 +233,7 @@ struct ReturnEditor: View {
         guard !loaded else { return }
         loaded = true
         guard let r = existing else { return }
+        form = PaketForm(r.uuid)
         title = r.title; shop = r.shop; amount = MoneyInput.text(r.amount)
         returnBy = r.returnBy
         sent = r.sentAt != nil

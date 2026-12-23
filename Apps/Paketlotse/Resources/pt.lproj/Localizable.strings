@@ -91,7 +91,7 @@
 "settings.appearance.dark" = "Escuro";
 
 "sheet.local.title" = "Guardado só no app";
-"sheet.local.1" = "Números de seguimento, nomes, códigos de levantamento, valores e notas.";
+"sheet.local.1" = "Números de seguimento, nomes, códigos e locais de levantamento, lojas, datas, valores e notas.";
 "sheet.local.2" = "A câmara só lê o número. A imagem não é guardada nem transmitida.";
 "sheet.local.3" = "Os lembretes são agendados pelo próprio iPhone, sem servidor.";
 "sheet.out.title" = "Só sai quando você toca";
@@ -105,9 +105,7 @@
 "paywall.sub" = "Para quem encomenda e devolve muito.";
 "paywall.b.unlimited" = "Encomendas em aberto";
 "paywall.b.returns" = "Devoluções em aberto";
-"paywall.b.reminders" = "Todos os lembretes";
-"paywall.b.noads" = "Sem publicidade nem conta";
-"paywall.free" = "Sem o Plus, até %d encomendas em aberto continuam grátis, com todas as funções básicas.";
+"paywall.free" = "Lembretes, sem publicidade e sem conta: sempre grátis.";
 
 "q.welcome.title" = "O teu código de levantamento, grande para mostrar.";
 "q.finish" = "Adicionar a primeira encomenda";
@@ -165,7 +163,7 @@
 "pay.error.title" = "Compra não concluída";
 "pay.restore.none.title" = "Nenhuma subscrição ativa encontrada";
 "pay.restore.none.message" = "Com este ID Apple, não existe neste momento nenhuma subscrição ativa para esta app.";
-"pay.notification" = "O seu teste grátis termina amanhã. Se quiser continuar, não precisa de fazer nada.";
+"pay.notification" = "O seu teste grátis termina a %1$@. Se não quiser continuar, cancele pelo menos 24 horas antes: «%2$@», «%3$@».";
 "pay.close" = "Fechar";
 "pay.back" = "Voltar";
 "pay.col.free" = "Grátis";
@@ -238,7 +236,6 @@
 "returns.open.many" = "%d devoluções em aberto";
 "returns.open.notSent" = "ainda não devolvido";
 "pay.unlimited" = "ilimitado";
-"pay.yes" = "sim";
 "demo.floorlamp" = "Candeeiro de pé";
 "demo.headphones" = "Auscultadores";
 "demo.dogfood" = "Ração para cão";
@@ -260,3 +257,7 @@
 "demo.shears" = "Tesoura de poda";
 "demo.calendar" = "Calendário de fotos";
 "demo.paper" = "Papel de impressora";
+"pickup.enterCode" = "Introduzir código";
+"returns.delete.confirm" = "Eliminar esta devolução?";
+"state.open" = "expandido";
+"state.closed" = "recolhido";
