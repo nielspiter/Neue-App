@@ -2,101 +2,253 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Abholen“ (SOLL.md V2): der Abholschein füllt den Schirm, der Code ist aus einem Meter lesbar, darunter nur „Abgeholt“.
+/// „Abholen“: Name, Ort und der Code, aus einem Meter lesbar; darunter die Frist als Klebeband und „Abgeholt“.
 struct PickupView: View {
+    @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
-    @Query(sort: \Shipment.createdAt, order: .reverse) private var shipments: [Shipment]
+    @Environment(\.dynamicTypeSize) private var stufe
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+    @Query private var shipments: [Shipment]
+    /// „Abgeholt“ getippt: erst reißt das Band, dann gleitet der Kopf weg, dann erst gilt es.
+    @State private var gerissen = false
+    @State private var weg = false
+    @State private var bearbeiten: Shipment?
+    @AccessibilityFocusState private var fokus: Bool
 
-    private var items: [Shipment] {
-        shipments.filter(\.needsPickup)
-            .sorted { ($0.pickupDeadline ?? .distantFuture) < ($1.pickupDeadline ?? .distantFuture) }
-    }
+    private var gross: Bool { stufe.isAccessibilitySize }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    if items.isEmpty {
-                        Headline(meta: "", title: T("pickup.empty.title"))
-                        EmptyHint(text: T("pickup.empty.text"))
-                    } else {
-                        Headline(meta: items.count == 1 ? T("pickup.count.one") : T("pickup.count", items.count), title: T("pickup.head"))
+        @Bindable var nav = nav
+        let alle = Ledger.abholfolge(shipments.filter(\.needsPickup))
+        let oben = alle.first { $0.uuid == nav.pickupID } ?? alle.first
+        NavigationStack(path: $nav.pickupPath) {
+            TabSeite(oben: oben?.uuid) {
+                if let s = oben {
+                    kopf(s)
+                        .offset(x: weg && !ruhig ? -40 : 0)
+                        .opacity(weg ? 0 : 1)
+                        .id(s.uuid)
+                        .transition(.opacity)
+                    weitere(alle.filter { $0.uuid != s.uuid })
+                } else {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("pickup.empty.title")).schrift(.titel).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
+                        Text(T("pickup.empty.text")).schrift(.unterzeile).foregroundStyle(Palette.neben)
                     }
-                    ForEach(items) { s in
-                        PickupCard(shipment: s) {
-                            withAnimation { s.record(.delivered) }
-                            try? context.save()
-                        }
-                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 52)
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 12)
             }
-            .background(Palette.paper)
-            .navigationDestination(for: UUID.self) { id in
-                if let s = shipments.first(where: { $0.uuid == id }) { ShipmentDetailView(shipment: s) }
-            }
-            .toolbar(.hidden, for: .navigationBar)
-            .modifier(BrightWhileVisible(active: !items.isEmpty))
+            .navigationDestination(for: AppNav.Ziel.self) { Zielseite(ziel: $0) }
+            .modifier(BrightWhileVisible(active: !alle.isEmpty))
+        }
+        .sheet(item: $bearbeiten) { PickupEditor(shipment: $0) }
+        // Nur für Bildschirmfotos: `-shotEdit YES` öffnet „Angaben ändern“.
+        .onChange(of: alle.count, initial: true) { _, _ in
+            if UserDefaults.standard.bool(forKey: "shotEdit") { bearbeiten = oben }
         }
     }
-}
 
-/// Ein Schein mit seinem Knopf. „Abgeholt“ reißt den Abschnitt ab, erst danach wandert die Sendung ins Archiv.
-struct PickupCard: View {
-    let shipment: Shipment
-    let onPickedUp: () -> Void
-    @State private var torn = false
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        VStack(spacing: 12) {
-            PickupSlip(place: shipment.placeText, code: shipment.pickupCode.isEmpty ? T("ticket.noCode") : shipment.pickupCode,
-                       title: typeSize.isAccessibilitySize ? shipment.displayTitle : "\(shipment.displayTitle) · \(shipment.carrier.displayName)",
-                       stub: shipment.deadlineLine(stacked: typeSize.isAccessibilitySize), holes: shipment.pickupHoles(), torn: torn)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(shipment.displayTitle + ", " + shipment.placeLine)
-                .accessibilityValue(T("pickup.code") + " " + shipment.pickupCode.map { String($0) }.joined(separator: " ") + ", " + shipment.deadlineLine())
-                .zIndex(1)
-            Button(T("pickup.done")) {
-                Haptics.success()
-                withAnimation(.easeIn(duration: 0.35)) { torn = true }
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 370_000_000)
-                    onPickedUp()
-                }
+    @ViewBuilder
+    private func kopf(_ s: Shipment) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if gross {
+                name(s).padding(.top, 16)
+                code(s).padding(.top, 8)
+                frist(s).padding(.top, 8)
+                abgeholt(s).padding(.top, 24)
+                Text(s.placeText).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 24).accessibilityHidden(true)
+                TextKnopf(T("pickup.edit")) { bearbeiten = s }.padding(.top, 24)
+            } else {
+                PaketBild(s, breite: 88, hoehe: 88).frame(height: 88, alignment: .bottomLeading).padding(.top, 12).padding(.bottom, 16)
+                name(s)
+                code(s).padding(.top, 20)
+                frist(s).padding(.top, 12)
+                if let band = FristBand.make(bis: s.pickupDeadline) { FristBandAnsicht(band: band, gerissen: gerissen && !ruhig).padding(.top, 16) }
+                abgeholt(s).padding(.top, 28)
+                TextKnopf(T("pickup.edit"), farbe: Palette.neben) { bearbeiten = s }.padding(.top, 16)
             }
-            .buttonStyle(PinkButtonStyle())
-            .disabled(torn)
+        }
+    }
+
+    /// Name und Ort. Tippen öffnet alle Angaben zur Sendung; VoiceOver liest hier Code und Frist gleich mit.
+    private func name(_ s: Shipment) -> some View {
+        Button { nav.pickupPath = [.sendung(s.uuid)] } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(s.displayTitle).schrift(.titel).foregroundStyle(Palette.text)
+                if !gross { Text(s.placeText).schrift(.unterzeile).foregroundStyle(Palette.neben) }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(s.vorlesenAbholung())
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityFocused($fokus)
+        .accessibilityIdentifier("pickupName")
+        .modifier(SendungsMenue(sendung: s))
+    }
+
+    @ViewBuilder
+    private func code(_ s: Shipment) -> some View {
+        if s.codeText.isEmpty {
+            Button { bearbeiten = s } label: {
+                Text(T("ticket.noCode")).schrift(.titel).foregroundStyle(Palette.text).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("pickup.edit"))
+        } else {
+            GrosserCode(code: s.codeText).accessibilityHidden(true)
+        }
+    }
+
+    /// Ohne eingetragenen Tag steht hier die Frage danach, nie ein angenommenes Datum.
+    @ViewBuilder
+    private func frist(_ s: Shipment) -> some View {
+        if let satz = s.fristSatz(kurz: gross) {
+            Text(satz).schrift(.stark).foregroundStyle(Frist(s.pickupDeadline).knapp ? Palette.knapp : Palette.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
+        } else {
+            TextKnopf(T("pickup.setDeadline"), mittig: false) { bearbeiten = s }.accessibilityIdentifier("setDeadline")
+        }
+    }
+
+    private func abgeholt(_ s: Shipment) -> some View {
+        Button(T("pickup.done")) { abholen(s) }
+            .buttonStyle(KnopfStil())
+            .disabled(gerissen || weg)
             .accessibilityIdentifier("pickedUp")
-            NavigationLink(value: shipment.uuid) {
-                Text(T("pickup.edit")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
+    }
+
+    private func abholen(_ s: Shipment) {
+        Haptics.success()
+        Task { @MainActor in
+            if ruhig {
+                withAnimation(.easeInOut(duration: 0.2)) { weg = true }
+                try? await Task.sleep(for: .milliseconds(200))
+            } else {
+                withAnimation(.easeIn(duration: 0.25)) { gerissen = true }
+                try? await Task.sleep(for: .milliseconds(200))
+                withAnimation(.easeInOut(duration: 0.25)) { weg = true }
+                try? await Task.sleep(for: .milliseconds(250))
             }
+            nav.pickupID = nil
+            withAnimation(ruhig ? .easeInOut(duration: 0.2) : .spring(response: 0.35, dampingFraction: 0.9)) {
+                nav.angekommen(s, text: T("pickup.done"), in: context)
+                gerissen = false
+                weg = false
+            }
+            fokus = true
         }
-        .padding(.bottom, 16)
+    }
+
+    /// Weitere Abholungen; Tippen tauscht sie nach oben.
+    @ViewBuilder
+    private func weitere(_ liste: [Shipment]) -> some View {
+        if !liste.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(liste) { s in
+                    Button {
+                        Haptics.tick()
+                        withAnimation(ruhig ? .easeInOut(duration: 0.2) : .spring(response: 0.35, dampingFraction: 0.9)) { nav.pickupID = s.uuid }
+                    } label: {
+                        SendungsZeile(sendung: s, art: .abholliste)
+                    }
+                    .buttonStyle(.plain)
+                    .modifier(SendungsMenue(sendung: s))
+                }
+            }
+            .padding(.top, 16)
+        }
     }
 }
 
-extension Shipment {
-    /// Ort einmal genannt: „Packstation 127, Lindenstraße 4“ statt „Packstation · Packstation 127 …“.
-    var placeLine: String {
-        let place = T(pickupPlace.titleKey), address = pickupAddress.trimmingCharacters(in: .whitespaces)
-        if address.isEmpty { return place }
-        // „Packstation 127“ nennt den Ort schon, auch wenn die App ihn anders übersetzt („Packstation (paczkomat)“).
-        let named = address.localizedCaseInsensitiveContains(place)
-            || (pickupPlace == .packstation && address.localizedCaseInsensitiveContains("Packstation"))
-        return named ? address : place + " · " + address
+/// Der Code zum Vorzeigen, 88 hoch, immer in einer Zeile.
+struct GrosserCode: View {
+    let code: String
+
+    var body: some View {
+        Text(code).schrift(.codeGross).foregroundStyle(Palette.text)
+            .lineLimit(1).minimumScaleFactor(0.5)
+            .padding(.leading, -4)
+            .frame(height: 88)
+    }
+}
+
+/// „Angaben ändern“: Code, Ort, Adresse und Frist. Gilt erst mit „Speichern“.
+struct PickupEditor: View {
+    let shipment: Shipment
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var code: String
+    @State private var ort: PickupPlace
+    @State private var adresse: String
+    @State private var frist: Date?
+
+    init(shipment: Shipment) {
+        self.shipment = shipment
+        _code = State(initialValue: shipment.pickupCode)
+        _ort = State(initialValue: shipment.pickupPlace)
+        _adresse = State(initialValue: shipment.pickupAddress)
+        _frist = State(initialValue: shipment.pickupDeadline)
     }
 
-    /// Zum Anzeigen: Die Hausnummer bleibt bei der Straße („Lindenstraße 4“ bricht nie vor der 4).
-    var placeText: String { placeLine.replacingOccurrences(of: " (?=[0-9])", with: "\u{00A0}", options: .regularExpression) }
+    var body: some View {
+        VStack(spacing: 0) {
+            Kopfzeile(links: .schliessen) { dismiss() }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("pickup.edit")).schrift(.titel).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.top, 8).padding(.bottom, 24)
+                    Zeile {
+                        Text(T("pickup.code")).accessibilityHidden(true)
+                        ClearField(T("pickup.code"), text: $code)
+                            .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                            .modifier(RechtsImFeld())
+                            .accessibilityIdentifier("pickupCode")
+                    }
+                    AuswahlZeile(T("pickup.place"), wahl: $ort, werte: PickupPlace.allCases) { T($0.titleKey) }
+                    Zeile { ClearField(T("pickup.address"), text: $adresse, axis: .vertical) }
+                    DatumZeile(titel: T("pickup.deadline"), leer: T("pickup.setDeadline"), tag: $frist)
+                    Linie()
+                    Text(zuSpaet ? T("remind.tooLate") : T("pickup.footer")).schrift(.klein).foregroundStyle(Palette.neben)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 12)
+                }
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollBounceBehavior(.basedOnSize)
+            Button(T("action.save"), action: sichern).buttonStyle(KnopfStil()).padding(.vertical, 12)
+                .accessibilityIdentifier("savePickup")
+        }
+        .padding(.horizontal, Mass.rand)
+        .padding(.top, 8)
+        .background(Palette.grund.ignoresSafeArea())
+        .environment(\.locale, AppLang.locale)
+    }
 
-    /// „Noch 6 Tage · bis Mo., 28. Dez.“, bei sehr großer Schrift in zwei Zeilen ohne den Punkt.
-    func deadlineLine(stacked: Bool = false) -> String {
-        guard let d = pickupDeadline else { return T("slip.noDeadline") }
-        let days = Ledger.daysUntil(d)
-        if days < 0 { return T("pickup.overdue", d.shortDay) }
-        let rest = days == 0 ? T("slip.today") : days == 1 ? T("slip.day") : T("slip.days", days)
-        return rest + (stacked ? "\n" : " · ") + T("ticket.until", d.shortDay)
+    private var zuSpaet: Bool { frist.map { ReminderPlanner.pickupDate($0) == nil } ?? false }
+
+    private func sichern() {
+        shipment.pickupCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        shipment.pickupPlace = ort
+        shipment.pickupAddress = adresse.trimmingCharacters(in: .whitespacesAndNewlines)
+        shipment.pickupDeadline = frist
+        try? context.save()
+        Haptics.success()
+        dismiss()
+    }
+}
+
+/// Eingabe rechtsbündig neben ihrer Beschriftung, bei sehr großer Schrift darunter und links.
+struct RechtsImFeld: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var stufe
+
+    func body(content: Content) -> some View {
+        content.multilineTextAlignment(stufe.isAccessibilitySize ? .leading : .trailing)
     }
 }

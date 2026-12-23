@@ -4,11 +4,8 @@
 "tab.returns" = "Returns";
 "tab.me" = "Me";
 
-"action.cancel" = "Cancel";
 "action.save" = "Save";
-"action.change" = "Change";
 "action.delete" = "Delete";
-"action.delivered" = "Mark as delivered";
 "action.restore" = "Restore";
 "action.remove" = "Remove";
 "delete.confirm" = "Delete this shipment?";
@@ -19,8 +16,8 @@
 "status.pickupReady" = "Ready for pickup";
 "status.delivered" = "Delivered";
 "status.problem" = "Problem";
-"source.user" = "entered by you";
-"source.carrier" = "from the carrier";
+"source.user" = "You enter this yourself";
+"source.carrier" = "From the carrier";
 
 "place.packstation" = "Packstation";
 "place.postOffice" = "Post office";
@@ -30,12 +27,8 @@
 
 "carrier.other" = "Worldwide (17TRACK)";
 
-"group.today" = "Expected today";
-"group.pickup" = "Pick up";
-"group.problem" = "Problem";
-"group.onTheWay" = "In transit";
 "group.delivered" = "Delivered";
-"empty.text" = "Scan the label or paste the number from the shipping email. The app recognizes the carrier by itself.";
+"empty.text" = "Scan the label or paste the number from the shipping email. Pakuno recognizes the carrier by itself.";
 
 "add.title" = "Add shipment";
 "add.scan" = "Scan label";
@@ -45,16 +38,13 @@
 "add.carrier.ambiguous" = "This number matches several carriers. Which one is it?";
 "add.carrier.unknown" = "Carrier not recognized. Please choose:";
 "add.carrier.other" = "Other carrier";
-"add.name" = "Name (optional)";
-"add.name.placeholder" = "e.g. running shoes";
+"add.name" = "What’s inside? (optional)";
 
 "detail.open" = "View on %@";
-"detail.open.footer" = "Only the tracking number goes to the carrier.";
+"detail.open.footer" = "Only the number goes to %@.";
 "detail.copied" = "Number copied";
-"detail.setStatus" = "Set status";
 "detail.expected" = "Expected on";
-"detail.addExpected" = "Add expected day";
-"detail.timeline" = "Shipment history";
+"detail.addExpected" = "Add day";
 "detail.carrier" = "Carrier";
 "detail.note" = "Note";
 
@@ -63,16 +53,14 @@
 "pickup.address" = "Address or name of the place";
 "pickup.deadline" = "Pick up by";
 "pickup.footer" = "The app reminds you before the deadline ends. Lockers that only accept the DHL app do not open with this code.";
-"pickup.count" = "%d shipments waiting for you";
 "pickup.empty.title" = "Nothing to pick up";
 "pickup.empty.text" = "If a parcel is waiting at a Packstation or post office, set the status to “Ready for pickup” and enter the code.";
-"pickup.edit" = "Edit pickup";
+"pickup.edit" = "Edit details";
 "pickup.overdue" = "Deadline passed (%@)";
 "pickup.done" = "Picked up";
 
-"returns.open" = "Open";
-"returns.done" = "Refunded";
-"returns.add" = "Add return";
+"returns.done" = "Done (%d)";
+"returns.add" = "Add a return";
 "returns.edit" = "Return";
 "returns.empty.title" = "No open returns";
 "returns.empty.text" = "Add what is going back. The app reminds you of the deadline and of whether the money has arrived.";
@@ -81,7 +69,6 @@
 "returns.field.title" = "What is going back?";
 "returns.field.shop" = "Shop";
 "returns.field.amount" = "Amount in euros";
-"returns.field.hasBy" = "Return deadline";
 "returns.field.sent" = "Already sent";
 "returns.field.number" = "Tracking number (optional)";
 "returns.field.refundBy" = "Refund expected by";
@@ -93,8 +80,7 @@
 "remind.return" = "Return deadline ends on %@.";
 "remind.refund" = "Is %@ back in your account? Check now.";
 
-"me.settings" = "Settings";
-"me.datasheet" = "Privacy";
+"me.datasheet" = "What is stored";
 "me.datasheet.footer" = "No account, no ads. Your shipments are only stored in this app on this iPhone.";
 "settings.language" = "Language";
 "settings.language.system" = "Same as iPhone";
@@ -119,7 +105,7 @@
 "paywall.sub" = "For everyone who orders and returns a lot.";
 "paywall.b.unlimited" = "Open shipments";
 "paywall.b.returns" = "Open returns";
-"paywall.b.reminders" = "Reminders for delivery day, pickup deadline and refund";
+"paywall.b.reminders" = "All reminders";
 "paywall.b.noads" = "No ads, no account";
 "paywall.free" = "Without Plus, up to %d open shipments stay free, with all basic features.";
 
@@ -127,7 +113,7 @@
 "q.finish" = "Add first shipment";
 
 "demo.shoes" = "Running shoes";
-"demo.book" = "Book order";
+"demo.book" = "Books for Lena";
 "demo.cable" = "Charging cable";
 "demo.jacket" = "Winter jacket";
 "demo.lamp" = "Desk lamp";
@@ -135,31 +121,17 @@
 "demo.boots" = "Boots";
 "demo.shirt" = "Shirt";
 
-/* Entwurf Runde 2 (Briefmarke) */
+/* Weitere Texte */
 "ticket.noCode" = "No code";
-"row.pickup" = "Pick";
-"head.none" = "Nothing on the way.";
-"pickup.head" = "Pickup";
-"detail.number" = "Tracking number";
-"route.added" = "Added";
-"route.transit" = "In transit";
-"route.depot" = "Local depot";
-"route.out" = "Out for delivery";
-"route.done" = "Here";
+"head.none" = "Nothing on the way";
 "ticket.until" = "until %@";
 "returns.next.send" = "Send back by %@";
-"returns.next.sendLate" = "Deadline missed (%@) – ask the shop";
-"returns.next.refund" = "Check refund by %@";
-"returns.next.refundLate" = "Refund overdue – ask the shop";
+"returns.next.sendLate" = "Deadline missed, ask the shop";
+"returns.next.refund" = "Money expected by %@";
+"returns.next.refundLate" = "Money overdue, ask the shop";
 "returns.next.setDeadline" = "Add return deadline";
-"plus.title" = "What would you like to add?";
-"plus.shipment" = "Add parcel";
-"plus.shipment.sub" = "Scan the label or paste the number";
-"plus.return" = "Add return";
-"plus.return.sub" = "Keep track of deadline and amount";
 "status.attempted" = "Delivery attempted";
 "status.delayed" = "Delayed";
-"detail.markReceived" = "Mark as received";
 "me.plan.count" = "%d of %d active shipments (free)";
 "me.plan.free" = "A slot frees up as soon as a shipment is delivered or deleted.";
 "me.plan.full" = "All slots used. One frees up when a shipment is delivered – or go unlimited with Plus.";
@@ -167,7 +139,6 @@
 "settings.remind.pickup" = "Pickup deadline (day before)";
 "settings.remind.returnBy" = "Return deadline (2 days before)";
 "settings.remind.refund" = "Check refund";
-"group.overdue" = "Overdue – check status";
 "add.carrier.maybe" = "Could be this carrier. Please confirm:";
 "add.scan.denied" = "Pakuno is not allowed to use the camera. Turn it on in Settings or paste the number.";
 "add.scan.settings" = "Open settings";
@@ -206,11 +177,9 @@
 "onb.price.trial" = "Free to use. Plus is optional: %1$d days free, then %2$@ per %3$@.";
 "onb.price" = "Free to use. Plus is optional: %1$@ per %2$@.";
 "onb.price.none" = "Free to use. Plus is optional.";
-"ich.sub" = "Subscription";
 "ich.plusActive" = "Plus is active";
 "ich.manage" = "Manage or cancel subscription";
 "ich.restore" = "Restore purchases";
-"ich.privacy" = "Privacy";
 "ich.policy" = "Privacy";
 "ich.terms" = "Terms";
 "ich.support" = "Help & contact";
@@ -218,31 +187,15 @@
 "ich.delete.title" = "Really delete everything?";
 "ich.delete.confirm" = "Delete everything";
 "ich.version" = "Version %@";
-"ich.consent.withdraw" = "Withdraw consent to analysis by %@";
-"ich.consent.privacy" = "Privacy at %@";
 "ich.plus" = "See Plus";
 "ich.delete.message" = "All data and settings of this app will be deleted from this iPhone. A subscription stays active.";
 "add.new" = "New parcel";
-"head.today.one" = "Today: %@";
-"head.today.many" = "%d parcels arrive today.";
-"head.nothingToday" = "Nothing arrives today.";
-"head.way.one" = "1 parcel is still open.";
-"head.way.many" = "%d parcels are still open.";
-"head.pickup.title" = "Picking up today?";
-"head.pickup.one" = "To pick up: %@";
-"head.pickup.many" = "%d parcels are waiting for you.";
-"head.pickup.today" = "To pick up: %@, last day today";
-"head.pickup.day" = "To pick up: %@, 1 day left";
-"head.pickup.days" = "To pick up: %1$@, %2$d days left";
-"pickup.count.one" = "1 parcel is waiting for you";
 "slip.days" = "%d days left";
 "slip.day" = "1 day left";
 "slip.today" = "Last day today";
-"slip.noDeadline" = "No deadline entered";
-"returns.sum.pending" = "%@ still to come";
-"returns.sum.send" = "%@ still to send back";
-"returns.done.on" = "Refunded on %@";
-"returns.next.waiting" = "Waiting for the refund";
+"returns.sum.pending" = "still coming back";
+"returns.done.on" = "Money back on %@";
+"returns.next.waiting" = "Waiting for the money";
 "remind.pickup.today" = "Today is the last pickup day (%@).";
 "remind.tooLate" = "It is too late for a reminder before this deadline.";
 "me.count.shipments" = "Open parcels";
@@ -250,5 +203,60 @@
 "q.welcome.line" = "Plus all parcels and returns in one list. Up to 5 open parcels free, no account.";
 "detail.againToday" = "Out for delivery again today";
 "returns.new" = "New return";
-"add.scanShort" = "Scan";
 "pay.perMonthValue" = "equals %@ a month";
+
+/* Oberfläche „Pakete“ */
+"action.undo" = "Undo";
+"day.today" = "today";
+"day.yesterday" = "yesterday";
+"day.tomorrow" = "tomorrow";
+"date.take" = "Use %@";
+"start.today.one" = "Today: %@";
+"start.today.many" = "Today: %d parcels";
+"start.pickup" = "Pick up: %@";
+"start.pickup.more" = "%d more to pick up";
+"start.pickup.more.one" = "1 more to pick up";
+"start.open.one" = "1 parcel open";
+"start.open.many" = "%d parcels open";
+"start.overdue" = "Overdue";
+"start.overdue.check" = "check status";
+"start.archive" = "Delivered (%d)";
+"detail.status" = "Status";
+"detail.arrived" = "It has arrived";
+"detail.numberShort" = "Number";
+"detail.changeCarrier" = "Change carrier";
+"detail.more" = "More";
+"pickup.setDeadline" = "Add deadline";
+"pickup.by" = "Pick up by %@";
+"pickup.code.spoken" = "Code %@";
+"add.rescan" = "Scan again";
+"add.carrier.change" = "Choose another carrier";
+"add.carrier.which" = "Which carrier?";
+"returns.sum.for.one" = "for %@, already sent back";
+"returns.sum.for.many" = "for %d returns, already sent back";
+"returns.open.one" = "1 return open";
+"returns.open.many" = "%d returns open";
+"returns.open.notSent" = "not sent back yet";
+"pay.unlimited" = "unlimited";
+"pay.yes" = "yes";
+"demo.floorlamp" = "Floor lamp";
+"demo.headphones" = "Headphones";
+"demo.dogfood" = "Dog food";
+"demo.advent" = "Advent calendar";
+"demo.raincoat" = "Rain jacket";
+"demo.bakingtin" = "Baking tin";
+"demo.crib" = "Cot";
+"demo.game" = "Board game";
+"demo.gift" = "Christmas present for Aunt Ingeborg";
+"demo.coffee" = "Coffee beans";
+"demo.ink" = "Ink cartridges";
+"demo.sparepart" = "Dishwasher spare part";
+"demo.backpack" = "Hiking backpack";
+"demo.tirebags" = "Winter tyre bags";
+"demo.rod" = "Curtain rod";
+"demo.socks" = "Wool socks";
+"demo.phonecase" = "Phone case";
+"demo.teapot" = "Teapot";
+"demo.shears" = "Garden shears";
+"demo.calendar" = "Photo calendar";
+"demo.paper" = "Printer paper";

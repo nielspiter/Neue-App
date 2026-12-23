@@ -1,25 +1,17 @@
 import Foundation
 
-/// Ein Paketdienst: Name, Symbol und Adresse seiner offiziellen Verfolgungsseite.
+/// Ein Paketdienst: Name und Adresse seiner offiziellen Verfolgungsseite.
 /// Die Seite wird erst auf Tippen geöffnet („Beim Paketdienst ansehen“); vorher verlässt die Nummer das iPhone nicht.
 struct Carrier: Identifiable, Hashable, Sendable {
     let id: String
     let name: String
     /// Adresse mit `{n}` als Platzhalter für die Sendungsnummer.
     let trackingTemplate: String
-    /// Farbe des Kürzels in Listen (nur zur Unterscheidung, keine Marken-Logos).
-    let hue: UInt32
 
     func trackingURL(for number: String) -> URL? {
         let clean = Carriers.normalize(number)
         let encoded = clean.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? clean
         return URL(string: trackingTemplate.replacingOccurrences(of: "{n}", with: encoded))
-    }
-
-    /// Zwei Buchstaben für das runde Kürzel, z. B. „DH“ für DHL.
-    var initials: String {
-        let letters = name.filter { $0.isLetter || $0.isNumber }
-        return String(letters.prefix(2)).uppercased()
     }
 }
 
@@ -27,41 +19,29 @@ struct Carrier: Identifiable, Hashable, Sendable {
 /// Freigabetest (SOLL.md 3): Bei Zweifel liefert `detect` mehrere Kandidaten und die App fragt nach – nie still falsch.
 enum Carriers {
     static let dhl = Carrier(id: "dhl", name: "DHL",
-                             trackingTemplate: "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode={n}",
-                             hue: 0xD9A400)
+                             trackingTemplate: "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode={n}")
     static let post = Carrier(id: "dpag", name: "Deutsche Post",
-                              trackingTemplate: "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode={n}",
-                              hue: 0xC98E00)
+                              trackingTemplate: "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode={n}")
     static let hermes = Carrier(id: "hermes", name: "Hermes",
-                                trackingTemplate: "https://www.myhermes.de/empfangen/sendungsverfolgung/sendungsinformation#{n}",
-                                hue: 0x1A73B8)
+                                trackingTemplate: "https://www.myhermes.de/empfangen/sendungsverfolgung/sendungsinformation#{n}")
     static let dpd = Carrier(id: "dpd", name: "DPD",
-                             trackingTemplate: "https://tracking.dpd.de/status/de_DE/parcel/{n}",
-                             hue: 0xB0102D)
+                             trackingTemplate: "https://tracking.dpd.de/status/de_DE/parcel/{n}")
     static let gls = Carrier(id: "gls", name: "GLS",
-                             trackingTemplate: "https://gls-group.com/DE/de/paketverfolgung?match={n}",
-                             hue: 0x1B3D8F)
+                             trackingTemplate: "https://gls-group.com/DE/de/paketverfolgung?match={n}")
     static let ups = Carrier(id: "ups", name: "UPS",
-                             trackingTemplate: "https://www.ups.com/track?tracknum={n}",
-                             hue: 0x5B3A1E)
+                             trackingTemplate: "https://www.ups.com/track?tracknum={n}")
     static let fedex = Carrier(id: "fedex", name: "FedEx",
-                               trackingTemplate: "https://www.fedex.com/fedextrack/?trknbr={n}",
-                               hue: 0x4D148C)
+                               trackingTemplate: "https://www.fedex.com/fedextrack/?trknbr={n}")
     static let amazon = Carrier(id: "amazon", name: "Amazon",
-                                trackingTemplate: "https://track.amazon.de/tracking/{n}",
-                                hue: 0x232F3E)
+                                trackingTemplate: "https://track.amazon.de/tracking/{n}")
     static let postAT = Carrier(id: "postat", name: "Österreichische Post",
-                                trackingTemplate: "https://www.post.at/s/sendungsdetails?snr={n}",
-                                hue: 0xC9A100)
+                                trackingTemplate: "https://www.post.at/s/sendungsdetails?snr={n}")
     static let postCH = Carrier(id: "postch", name: "Die Post (Schweiz)",
-                                trackingTemplate: "https://service.post.ch/ekp-web/ui/entry/search/{n}",
-                                hue: 0xB8860B)
+                                trackingTemplate: "https://service.post.ch/ekp-web/ui/entry/search/{n}")
     static let postNL = Carrier(id: "postnl", name: "PostNL",
-                                trackingTemplate: "https://jouw.postnl.nl/track-and-trace/{n}",
-                                hue: 0xE36B00)
+                                trackingTemplate: "https://jouw.postnl.nl/track-and-trace/{n}")
     static let other = Carrier(id: "other", name: "Weltweit (17TRACK)",
-                               trackingTemplate: "https://t.17track.net/de#nums={n}",
-                               hue: 0x5E6670)
+                               trackingTemplate: "https://t.17track.net/de#nums={n}")
 
     /// Reihenfolge in der Auswahl „Paketdienst ändern“.
     static let all: [Carrier] = [dhl, post, hermes, dpd, gls, ups, fedex, amazon, postAT, postCH, postNL, other]
@@ -196,6 +176,12 @@ enum Carriers {
             if token.count >= 8, token.contains(where: \.isNumber), !out.contains(token) { out.append(token) }
         }
         return out
+    }
+
+    /// Zum Lesen in Vierergruppen: „1Z99 9AA1 0123 4567 84“. Gespeichert und kopiert wird immer ohne Leerzeichen.
+    static func grouped(_ number: String) -> String {
+        let signs = Array(normalize(number))
+        return stride(from: 0, to: signs.count, by: 4).map { String(signs[$0..<min($0 + 4, signs.count)]) }.joined(separator: " ")
     }
 
     /// Was beim Einfügen oder Antippen ins Feld kommt: die erkannte Nummer, sonst der ganze Text statt eines Bruchstücks.

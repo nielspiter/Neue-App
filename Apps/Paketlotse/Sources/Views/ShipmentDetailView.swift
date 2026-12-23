@@ -1,315 +1,320 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
-/// Detail einer Sendung (SOLL.md P4): Zeitleiste, „Beim Paketdienst ansehen“, Stand per Fingertipp, Abholen, erwarteter Tag.
+/// Eine Sendung: Bild und Name, Stand, der Weg zum Paketdienst, dann Nummer, erwarteter Tag, Verlauf und Notiz.
 struct ShipmentDetailView: View {
     @Bindable var shipment: Shipment
+    @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var stufe
+    @Environment(\.accessibilityReduceMotion) private var ruhig
     @State private var confirmDelete = false
     @State private var copied = false
-    /// „Abgeholt“ getippt: Der Abschnitt reißt ab, erst danach gilt die Sendung als zugestellt.
-    @State private var torn = false
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var abholung = false
+    @State private var notiz = false
+
+    private var gross: Bool { stufe.isAccessibilitySize }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                ClearField(T("add.name.placeholder"), text: $shipment.title, axis: .vertical)
-                    .font(Typo.head(28)).foregroundStyle(Palette.ink)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .onChange(of: shipment.title) { _, new in
-                        if new.contains("\n") { shipment.title = new.replacingOccurrences(of: "\n", with: "") }
-                    }
-                    .padding(.top, 4)
-                if shipment.needsPickup || torn { pickupTop } else { routeTop }
-                rows.padding(.top, 14)
-                timeline
-                moreRows
-            }
-            .padding(.horizontal, 20).padding(.bottom, 28)
+        Unterseite {
+            menue
+        } inhalt: {
+            KopfBild(sendung: shipment)
+            name
+            if shipment.hasName { Text(shipment.carrier.displayName).schrift(.unterzeile).foregroundStyle(Palette.neben) }
+            if shipment.needsPickup { liegtBereit } else { standZeile.padding(.top, 16) }
+            wege.padding(.top, 24)
+            angaben.padding(.top, 24)
         }
-        .scrollDismissesKeyboard(.interactively)
-        .background(Palette.paper)
-        .tint(Palette.accent)
-        // Der Name steht schon groß oben.
-        .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("action.delete"), role: .destructive) {
+                nav.vergessen()
                 context.delete(shipment)
                 try? context.save()
                 dismiss()
             }
         }
-        .onAppear(perform: startDeadline)
-        .onChange(of: shipment.status) { _, _ in startDeadline() }
+        .sheet(isPresented: $abholung) { PickupEditor(shipment: shipment) }
+        .sheet(isPresented: $notiz) { NotizBlatt(shipment: shipment) }
         .onDisappear { try? context.save() }
     }
 
-    /// Liegt zur Abholung: der Schein mit Code und Frist, darunter genau ein farbiger Knopf.
-    private var pickupTop: some View {
-        VStack(spacing: 4) {
-            PickupTicket(shipment: shipment, large: true, torn: torn).zIndex(1).padding(.bottom, 10)
-            Button(T("pickup.done")) {
-                Haptics.success()
-                withAnimation(.easeIn(duration: 0.35)) { torn = true }
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(370))
-                    withAnimation { shipment.record(.delivered); torn = false }
-                    try? context.save()
-                }
+    /// Der Name steht groß oben und lässt sich dort ändern; ohne Namen steht da, wie die Sendung sonst heißt.
+    private var name: some View {
+        TextField(T("add.name"), text: $shipment.title, prompt: Text(shipment.displayTitle).foregroundStyle(Palette.text), axis: .vertical)
+            .schrift(.titel)
+            .foregroundStyle(Palette.text)
+            .submitLabel(.done)
+            .onChange(of: shipment.title) { _, neu in
+                if neu.contains("\n") { shipment.title = neu.replacingOccurrences(of: "\n", with: "") }
             }
-            .buttonStyle(PinkButtonStyle())
-            .disabled(torn)
-            .accessibilityIdentifier("detailPickedUp")
-            if let url = shipment.carrier.trackingURL(for: shipment.number) {
-                textButton(T("detail.open", shipment.carrier.displayName)) { open(url) }
-            }
-        }
-        .padding(.top, 14)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("shipmentName")
     }
 
-    /// Unterwegs: der Stand in Worten, die Stationen, dann die Seite des Dienstes.
-    private var routeTop: some View {
+    /// Drei Punkte: was man selten braucht.
+    private var menue: some View {
+        Menu {
+            if !shipment.isOpen {
+                Button { shipment.reopen(in: context) } label: { Label(T("action.restore"), systemImage: "arrow.uturn.left") }
+            }
+            Menu(T("detail.changeCarrier")) {
+                Picker(T("detail.carrier"), selection: $shipment.carrierID) {
+                    ForEach(Carriers.all) { Text($0.displayName).tag($0.id) }
+                }
+            }
+            Button { notiz = true } label: { Label(T("detail.note"), systemImage: "square.and.pencil") }
+            Button(role: .destructive) { confirmDelete = true } label: { Label(T("action.delete"), systemImage: "trash") }
+        } label: {
+            Image(systemName: "ellipsis").font(.system(size: 20, weight: .medium)).foregroundStyle(Palette.text)
+                .frame(width: 44, height: 44, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("detail.more"))
+        .accessibilityIdentifier("more")
+    }
+
+    // MARK: Stand
+
+    /// Liegt zur Abholung: Code und Frist statt des Stands.
+    private var liegtBereit: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T(shipment.status.titleKey)).font(Typo.head(20))
-                .foregroundStyle(shipment.status.isException ? Palette.bad : Palette.accent)
-                .padding(.top, 14)
-            if shipment.status != .added && !shipment.status.isException {
-                RouteStations(status: shipment.status, labelled: false).padding(.top, 14)
+            CodeText(sendung: shipment).padding(.top, 16)
+            if let frist = shipment.fristKurz() {
+                ZusatzText(vorn: gross ? "" : shipment.placeShort, zusatz: frist).schrift(.unterzeile)
+                if gross { Text(shipment.placeShort).schrift(.unterzeile).foregroundStyle(Palette.neben) }
+            } else {
+                Text(shipment.placeShort).schrift(.unterzeile).foregroundStyle(Palette.neben)
+                TextKnopf(T("pickup.setDeadline"), mittig: false) { abholung = true }.padding(.top, 12)
             }
-            VStack(spacing: 4) {
-                if shipment.canRepeatDelivery() {
-                    Button(T("detail.againToday")) { set(.outForDelivery) }
-                        .buttonStyle(PinkButtonStyle())
-                        .accessibilityIdentifier("againToday")
-                }
-                if let url = shipment.carrier.trackingURL(for: shipment.number) {
-                    if shipment.canRepeatDelivery() || !shipment.isOpen {
-                        textButton(T("detail.open", shipment.carrier.displayName)) { open(url) }
-                    } else {
-                        Button(T("detail.open", shipment.carrier.displayName)) { open(url) }.buttonStyle(PinkButtonStyle())
-                    }
-                    Text(T("detail.open.footer")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
-                }
-                if shipment.isOpen { textButton(T("detail.markReceived")) { set(.delivered, success: true) } }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 24)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func textButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.accent).multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func open(_ url: URL) {
-        // Zeigt der Dienst nur seine Startseite, ist die Nummer schon zum Einfügen bereit.
-        UIPasteboard.general.string = shipment.number
-        openURL(url)
-    }
-
-    private func set(_ status: ShipmentStatus, success: Bool = false) {
-        if success { Haptics.success() } else { Haptics.tap() }
-        withAnimation { shipment.record(status) }
-        try? context.save()
-    }
-
-    /// Ohne Angabe des Dienstes gelten sieben Tage, bis der Nutzer die Frist vom Zettel einträgt.
-    private func startDeadline() {
-        guard shipment.needsPickup, shipment.pickupDeadline == nil else { return }
-        shipment.pickupDeadline = Calendar.current.date(byAdding: .day, value: 7, to: .now)
-    }
-
-    private var rows: some View {
+    private var standZeile: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if shipment.needsPickup {
-                LineRow {
-                    Text(T("pickup.code")).foregroundStyle(Palette.ink)
-                    ClearField(T("ticket.noCode"), text: $shipment.pickupCode)
-                        .font(Typo.value(17)).textInputAutocapitalization(.characters).autocorrectionDisabled()
-                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
-                }
-                LineRow {
-                    Text(T("pickup.place")).foregroundStyle(Palette.ink)
-                    FlexGap()
-                    Picker(T("pickup.place"), selection: Binding(get: { shipment.pickupPlace }, set: { shipment.pickupPlace = $0 })) {
-                        ForEach(PickupPlace.allCases) { Label(T($0.titleKey), systemImage: $0.symbol).tag($0) }
-                    }
-                    .labelsHidden().padding(.horizontal, -12)
-                }
-                LineRow { ClearField(T("pickup.address"), text: $shipment.pickupAddress, axis: .vertical).foregroundStyle(Palette.ink) }
-                LineRow {
-                    Text(T("pickup.deadline")).foregroundStyle(Palette.ink)
-                    FlexGap()
-                    DatePicker(T("pickup.deadline"), selection: Binding(get: { shipment.pickupDeadline ?? .now }, set: { shipment.pickupDeadline = $0 }),
-                               displayedComponents: .date).labelsHidden()
-                }
-                Text(shipment.pickupDeadline.map { ReminderPlanner.pickupDate($0) == nil } ?? false ? T("remind.tooLate") : T("pickup.footer"))
-                    .font(Typo.text(13)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 2).padding(.bottom, 14)
-            }
-            numberRow
-            LineRow {
-                Text(T("detail.setStatus")).foregroundStyle(Palette.ink)
+            Zeile {
+                Text(T("detail.status"))
                 FlexGap()
-                Picker(T("detail.setStatus"), selection: statusChoice) {
-                    if !ShipmentStatus.selectable.contains(shipment.status) { Text(T(shipment.status.titleKey)).tag(shipment.status) }
-                    ForEach(ShipmentStatus.selectable) { Text(T($0.titleKey)).tag($0) }
+                Menu {
+                    Picker(T("detail.status"), selection: stand) {
+                        if !ShipmentStatus.selectable.contains(shipment.status) { Text(T(shipment.status.titleKey)).tag(shipment.status) }
+                        ForEach(ShipmentStatus.selectable) { Text(T($0.titleKey)).tag($0) }
+                    }
+                } label: {
+                    WahlWert(text: T(shipment.status.titleKey), stil: .stark, farbe: shipment.status.isException ? Palette.problem : Palette.text)
                 }
-                .labelsHidden().padding(.horizontal, -12)
+                .accessibilityLabel(T("detail.status"))
+                .accessibilityValue(T(shipment.status.titleKey) + ", " + herkunft)
+                .accessibilityIdentifier("status")
             }
-            if shipment.isOpen, !shipment.needsPickup { expectedRow }
+            Text(herkunft).schrift(.neben).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
         }
     }
 
-    /// Tippen kopiert die Nummer.
-    private var numberRow: some View {
+    private var herkunft: String { T(shipment.events.last?.source == .carrier ? "source.carrier" : "source.user") }
+
+    private var stand: Binding<ShipmentStatus> {
+        Binding(get: { shipment.status }, set: { neu in
+            guard neu != shipment.status else { return }
+            setze(neu)
+            // Zum Abholen fehlen jetzt Code und Frist: danach fragen statt etwas anzunehmen.
+            if neu == .pickupReady, shipment.codeText.isEmpty || shipment.pickupDeadline == nil { abholung = true }
+        })
+    }
+
+    private func setze(_ neu: ShipmentStatus) {
+        withAnimation(ruhig ? .easeInOut(duration: 0.2) : .easeOut(duration: 0.3)) {
+            if neu == .delivered {
+                Haptics.success()
+                nav.angekommen(shipment, text: T("status.delivered"), in: context)
+            } else {
+                Haptics.tap()
+                shipment.archived = false
+                shipment.record(neu)
+                try? context.save()
+            }
+        }
+    }
+
+    // MARK: Knöpfe
+
+    /// Genau ein gefüllter Knopf: Abgeholt, Heute wieder in Zustellung oder der Weg zum Dienst.
+    private var wege: some View {
+        VStack(spacing: 0) {
+            if shipment.needsPickup {
+                Button(T("pickup.done")) {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        Haptics.success()
+                        nav.angekommen(shipment, text: T("pickup.done"), in: context)
+                    }
+                }
+                .buttonStyle(KnopfStil())
+                .accessibilityIdentifier("detailPickedUp")
+            } else if shipment.canRepeatDelivery() {
+                Button(T("detail.againToday")) { setze(.outForDelivery) }
+                    .buttonStyle(KnopfStil())
+                    .accessibilityIdentifier("againToday")
+            }
+            if let url = shipment.carrier.trackingURL(for: shipment.number) {
+                let titel = T("detail.open", shipment.carrier.displayName)
+                if shipment.needsPickup || shipment.canRepeatDelivery() {
+                    TextKnopf(titel) { openURL(url) }.padding(.top, 20)
+                } else if shipment.isOpen {
+                    Button(titel) { openURL(url) }.buttonStyle(KnopfStil())
+                } else {
+                    TextKnopf(titel) { openURL(url) }
+                }
+                // Die Nummer steht in der Adresse der Seite. Die Zwischenablage bleibt unberührt, kopiert wird nur auf Tippen (Nummer-Zeile).
+                Text(T("detail.open.footer", shipment.carrier.displayName)).schrift(.klein).foregroundStyle(Palette.neben)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: gross ? .leading : .center)
+                    .padding(.top, 8)
+            }
+            if shipment.needsPickup {
+                TextKnopf(T("pickup.edit"), farbe: Palette.neben) { abholung = true }.padding(.top, 16)
+            } else if shipment.isOpen {
+                TextKnopf(T("detail.arrived")) { setze(.delivered) }.padding(.top, 16).accessibilityIdentifier("arrived")
+            }
+        }
+    }
+
+    // MARK: Angaben
+
+    private var angaben: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if shipment.needsPickup { standZeile.padding(.bottom, 16) }
+            nummer
+            if shipment.isOpen, !shipment.needsPickup {
+                DatumZeile(titel: T("detail.expected"), leer: T("detail.addExpected"), tag: $shipment.expectedDate)
+            }
+            verlauf
+            if !shipment.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { notizZeile }
+        }
+    }
+
+    /// Tippen kopiert die Nummer, ohne Leerzeichen.
+    private var nummer: some View {
         Button {
             UIPasteboard.general.string = shipment.number
             Haptics.tick()
             copied = true
         } label: {
-            LineRow {
-                Text(shipment.carrier.displayName).foregroundStyle(Palette.ink)
+            Zeile {
+                Text(T("detail.numberShort"))
                 FlexGap()
                 HStack(spacing: 8) {
-                    Text(copied ? T("detail.copied") : shipment.number).font(Typo.value(16)).foregroundStyle(Palette.ink)
-                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7)
-                    Image(systemName: copied ? "checkmark" : "doc.on.doc").font(.system(size: 15)).foregroundStyle(Palette.muted)
+                    Text(copied ? T("detail.copied") : Carriers.grouped(shipment.number))
+                        .multilineTextAlignment(gross ? .leading : .trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: copied ? "checkmark" : "square.on.square").font(.system(size: 15)).foregroundStyle(Palette.neben)
                 }
             }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("detail.numberShort"))
+        .accessibilityValue(copied ? T("detail.copied") : shipment.number.map { String($0) }.joined(separator: " "))
+        .accessibilityIdentifier("number")
+        .task(id: copied) {
+            guard copied else { return }
+            try? await Task.sleep(for: .seconds(2))
+            copied = false
+        }
+    }
+
+    /// Was vor dem aktuellen Stand war, neueste zuerst.
+    @ViewBuilder
+    private var verlauf: some View {
+        let liste = shipment.frueher
+        if !liste.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(liste.enumerated()), id: \.element.id) { i, eintrag in
+                    VerlaufZeile(eintrag: eintrag).frame(minHeight: i == 0 ? 52 : 28)
+                }
+            }
+            .padding(.bottom, 12)
+            .overlay(alignment: .top) { Linie() }
+        }
+    }
+
+    private var notizZeile: some View {
+        Button { notiz = true } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("detail.note")).schrift(.text).foregroundStyle(Palette.text)
+                Text(shipment.note).schrift(.neben).foregroundStyle(Palette.neben).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .top) { Linie() }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T("detail.number") + " " + shipment.number)
     }
+}
 
-    private var timeline: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("detail.timeline")).font(Typo.head(19)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                if !shipment.events.contains(where: { $0.source == .carrier }) {
-                    Text(T("source.user")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                }
-            }
-            .padding(.top, 26).padding(.bottom, 10)
-            ForEach(Array(shipment.events.reversed().enumerated()), id: \.element.id) { idx, ev in
-                TimelineRow(event: ev, isFirst: idx == 0, isLast: idx == shipment.events.count - 1)
-                    .padding(.vertical, 11)
-                    .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
-            }
-        }
-    }
+/// Ein früherer Stand mit seiner Zeit. Kommt er vom Dienst, steht es dabei.
+private struct VerlaufZeile: View {
+    let eintrag: TrackEvent
 
-    private var moreRows: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            LineRow {
-                Text(T("detail.carrier")).foregroundStyle(Palette.ink)
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            FlexRow(alignment: .firstTextBaseline) {
+                Text(T(eintrag.status.titleKey)).schrift(.text).foregroundStyle(Palette.text)
                 FlexGap()
-                Picker(T("detail.carrier"), selection: $shipment.carrierID) {
-                    ForEach(Carriers.all) { Text($0.displayName).tag($0.id) }
-                }
-                .labelsHidden().padding(.horizontal, -12)
+                Text(eintrag.date.dayAndTime()).schrift(.unterzeile).foregroundStyle(Palette.neben)
             }
-            LineRow { ClearField(T("detail.note"), text: $shipment.note, axis: .vertical).foregroundStyle(Palette.ink) }
-            Button(role: .destructive) { confirmDelete = true } label: {
-                LineRow { Text(T("action.delete")).foregroundStyle(Palette.bad) }.contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            if !zusatz.isEmpty { Text(zusatz).schrift(.klein).foregroundStyle(Palette.neben) }
         }
-        .padding(.top, 14)
-    }
-
-    private var statusChoice: Binding<ShipmentStatus> {
-        Binding(get: { shipment.status }, set: { new in
-            guard new != shipment.status else { return }
-            Haptics.tap()
-            withAnimation { shipment.record(new) }
-            try? context.save()
-        })
-    }
-
-    private var expectedRow: some View {
-        let binding = Binding<Date>(
-            get: { shipment.expectedDate ?? Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now },
-            set: { shipment.expectedDate = $0 }
-        )
-        return LineRow {
-            if shipment.expectedDate == nil {
-                Button { shipment.expectedDate = binding.wrappedValue } label: {
-                    Text(T("detail.addExpected")).font(Typo.text(17)).foregroundStyle(Palette.accent)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            } else {
-                Text(T("detail.expected")).foregroundStyle(Palette.ink)
-                FlexGap()
-                HStack(spacing: 4) {
-                    DatePicker(T("detail.expected"), selection: binding, displayedComponents: .date).labelsHidden()
-                    Button { shipment.expectedDate = nil } label: {
-                        Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.muted)
-                            .frame(width: 44, height: 44).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("action.remove"))
-                    .padding(.trailing, -14)
-                }
-            }
-        }
-    }
-}
-
-/// Zeile mit Haarlinie oben, mindestens 52 pt; in sehr großer Schrift stehen die Teile untereinander.
-struct LineRow<Content: View>: View {
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        FlexRow(spacing: 12, content: content)
-            .font(Typo.text(17))
-            .padding(.vertical, 4)
-            .frame(minHeight: 52)
-            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
-    }
-}
-
-/// Dehnt sich nur nebeneinander aus, untereinander verschwindet es.
-struct FlexGap: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-    }
-}
-
-/// Eine Zeile im Sendungsverlauf: Zeit links in fester Spalte, Stand rechts (statt Punkt-Zeitleiste).
-struct TimelineRow: View {
-    let event: TrackEvent
-    let isFirst: Bool
-    let isLast: Bool
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        FlexRow(alignment: .firstTextBaseline) {
-            Text(event.date.dayAndTime).font(Typo.text(13).monospacedDigit())
-                .foregroundStyle(Palette.muted)
-                .frame(minWidth: typeSize.isAccessibilitySize ? 0 : 112, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T(event.status.titleKey)).font(Typo.text(15, isFirst ? .bold : .regular))
-                    .foregroundStyle(isFirst ? Palette.accent : Palette.ink)
-                // „von dir eingetragen“ steht schon oben; hier nur, was vom Dienst kam.
-                if event.source == .carrier { Text(T("source.carrier")).font(Typo.text(13)).foregroundStyle(Palette.muted) }
-                if !event.note.isEmpty { Text(event.note).font(Typo.text(13)) }
-            }
-        }
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+
+    private var zusatz: String {
+        [eintrag.source == .carrier ? T("source.carrier") : "", eintrag.note].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
+/// Notiz schreiben oder ändern. Gilt erst mit „Speichern“.
+private struct NotizBlatt: View {
+    let shipment: Shipment
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var text: String
+    @FocusState private var schreibt: Bool
+
+    init(shipment: Shipment) {
+        self.shipment = shipment
+        _text = State(initialValue: shipment.note)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Kopfzeile(links: .schliessen) { dismiss() }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    Text(T("detail.note")).schrift(.titel).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
+                    ClearField(T("detail.note"), text: $text, axis: .vertical).schrift(.text).focused($schreibt)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 8)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            Button(T("action.save")) {
+                shipment.note = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                try? context.save()
+                dismiss()
+            }
+            .buttonStyle(KnopfStil())
+            .padding(.vertical, 12)
+        }
+        .padding(.horizontal, Mass.rand)
+        .padding(.top, 8)
+        .background(Palette.grund.ignoresSafeArea())
+        .onAppear { schreibt = true }
     }
 }

@@ -48,13 +48,6 @@ func T(_ key: String, _ args: CVarArg...) -> String {
 }
 
 extension Double {
-    /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLang.locale)) }
-    /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLang.locale)) }
-}
-
-extension Double {
     /// Betrag in Euro (oder der Währung des Falls), z. B. „84,90 €“.
     func money(_ currency: String = "EUR") -> String {
         formatted(.currency(code: currency).locale(AppLang.locale))
@@ -62,13 +55,22 @@ extension Double {
 }
 
 extension Date {
-    /// Kurzes Datum in der gewählten Sprache, z. B. „Mo., 14. Dez.“.
+    /// Kurzes Datum in der gewählten Sprache, z. B. „Mo. 14. Dez.“ (ohne das Komma, das iOS im Deutschen setzt).
     var shortDay: String {
-        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale))
+        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale)).replacingOccurrences(of: ".,", with: ".")
     }
 
-    var dayAndTime: String {
-        formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(AppLang.locale))
+    /// Mit ganzem Wochentag, z. B. „Dienstag, 29. Dez.“.
+    var longDay: String { formatted(.dateTime.weekday(.wide).day().month(.abbreviated).locale(AppLang.locale)) }
+
+    /// Alles ausgeschrieben, für VoiceOver und den Kopf der Startseite: „Dienstag, 29. Dezember“.
+    var fullDay: String { formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)) }
+
+    /// Zeitpunkt im Verlauf: „heute, 9:05“, „gestern, 18:40“, sonst „Mo. 21. Dez., 9:05“.
+    func dayAndTime(now: Date = .now) -> String {
+        let days = Ledger.daysUntil(self, from: now)
+        let day = days == 0 ? T("day.today") : days == -1 ? T("day.yesterday") : shortDay
+        return day + ", " + formatted(.dateTime.hour().minute().locale(AppLang.locale))
     }
 }
 

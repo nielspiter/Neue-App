@@ -2,25 +2,23 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
-/// Aufbau-Variante (SOLL.md 10): floating · segments · tiles · links · straightToScan · timeline · calm · none · cards ·
-/// outlined · block, gradient · grouped · rounded, heavy (Schrift „rounded“ aus dem Grunddesign „Kontrast-Violett“).
+/// Rezept der App: Aussehen, Abos, Bezahlseite. Die App zeigt eigene Seiten; `theme` gilt nur, wo der Kern selbst zeichnet.
 enum AppRecipe {
     /// Keine Foto-KI, kein Proxy-Rezept: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "paketlotse"
 
     static let theme: Theme = Theme(
-        accent: Palette.accent,
-        accentSecondary: Palette.accent2,
-        onAccent: Palette.onAccent,
+        accent: Palette.text,
+        accentSecondary: Palette.text,
+        onAccent: Palette.grund,
         fontDesign: .default,
-        cornerRadius: 20,
+        cornerRadius: 28,
         scanSymbol: "plus",
         surface: .outlined,
         buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .plain,
-        headingWeight: .heavy,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .floating,
             onboardingProgress: .segments,
@@ -58,46 +56,44 @@ enum AppRecipe {
         subheadline: T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "shippingbox", text: T("paywall.b.unlimited"),
-                           freeValue: "\(Ledger.freeOpenShipments)", premiumValue: "∞"),
+                           freeValue: "\(Ledger.freeOpenShipments)", premiumValue: T("pay.unlimited")),
             PaywallBenefit(systemImage: "arrow.uturn.backward", text: T("paywall.b.returns"),
-                           freeValue: "\(Ledger.freeOpenReturns)", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "bell", text: T("paywall.b.reminders"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "hand.raised", text: T("paywall.b.noads"), freeValue: "✓")
+                           freeValue: "\(Ledger.freeOpenReturns)", premiumValue: T("pay.unlimited")),
+            PaywallBenefit(systemImage: "bell", text: T("paywall.b.reminders"), freeValue: T("pay.yes"), premiumValue: T("pay.yes")),
+            PaywallBenefit(systemImage: "hand.raised", text: T("paywall.b.noads"), freeValue: T("pay.yes"), premiumValue: T("pay.yes"))
         ],
         symbol: "shippingbox",
         freeNote: T("paywall.free", Ledger.freeOpenShipments)
     ) }
-
-    /// Keine Fragen: Nach der Begrüßung geht es direkt zum Hinzufügen.
-    static let fragen: [OnboardingQuestion] = []
 }
 
-/// Grundstil „Leicht“ nach koordination/DESIGN_STANDARD.md (Inhaber 14.12.2026 23:25): Weiß, feine Flächen und Linien,
-/// Systemschrift, EINE Akzentfarbe „Pakuno-Pink“ (#C41E6E, Stilregister). Alle Farben nur hier.
+/// Farben der Oberfläche „Pakete“ (hell, dunkel). Alle Farben stehen nur hier.
+/// Blau und Koralle gehören der Paketzeichnung; Rot steht nur an Problemwörtern, nie eine Farbe ohne Wort.
 enum Palette {
-    static let accent = dynamic(0xC21F6E, 0xFF5FA2)
-    static let accent2 = dynamic(0x111318, 0xF2F3F5)
-    static let onAccent = dynamic(0xFFFFFF, 0x1A0610)
-    static let ink = dynamic(0x111318, 0xF2F3F5)
-    /// Dringlichkeit ohne zweite Akzentfarbe (Astra Runde 2): dunkle Schrift, Hervorhebung über Gewicht und Text.
-    static let signal = dynamic(0x111318, 0xF2F3F5)
-    static let good = dynamic(0x15803D, 0x4ADE80)
-    static let bad = dynamic(0xB91C1C, 0xF87171)
-    static let muted = dynamic(0x4B5563, 0x9CA3AF)
-    static let line = dynamic(0xECEDF0, 0x26272E)
-    /// Feine Umrandung von Flächen (statt dicker dunkler Rahmen).
-    static let frame = dynamic(0xECEDF0, 0x2A2B33)
-    static let tint = dynamic(0xFCE7F1, 0x3A1628)
-    /// Rand und Lochreihe des Abholscheins.
-    /// Vergangener Tag auf der Lochlinie (3:1).
-    static let hole = dynamic(0x8A93A0, 0x6B7280)
-    static let slipEdge = dynamic(0xD9DEE5, 0x3A3D47)
-    /// Pakete an späteren Tagen im Wochenstreifen.
-    static let later = dynamic(0xF3A9CB, 0x8A3A60)
-    static let paper = dynamic(0xFFFFFF, 0x0B0B0F)
-    static let card = dynamic(0xF6F7F9, 0x16171C)
-    static let radius: CGFloat = 20
-    static let rule: CGFloat = 1
+    static let grund = dynamic(0xFFFFFF, 0x0D1118)
+    /// Text, Knopf, Plus.
+    static let text = dynamic(0x10151F, 0xF3F6FB)
+    static let neben = dynamic(0x586273, 0xA0ACBE)
+    static let linie = dynamic(0xE8ECF2, 0x232B38)
+    /// Schalter an: dunkel nicht fast weiß, sonst verschwände der weiße Knopf des Schalters.
+    static let schalter = dynamic(0x10151F, 0x6F8FC9)
+    /// Problem, Verzögert, Zustellversuch, Überfällig.
+    static let problem = dynamic(0xB3261E, 0xFF8A7A)
+    /// Frist mit null bis drei Tagen.
+    static let knapp = dynamic(0xC93A17, 0xFF8A70)
+
+    // Paketzeichnung
+    static let deckel = dynamic(0xE9F1FC, 0xA9C1EC)
+    static let vorn = dynamic(0xCFDFF5, 0x6F8FC9)
+    static let seite = dynamic(0xB6CCEB, 0x4F6FAB)
+    static let boden = dynamic(0x6F8FBD, 0x22345A)
+    static let wand = dynamic(0x8FAAD0, 0x33497A)
+    static let kante = dynamic(0x34507E, 0xD6E4FF)
+    static let band = dynamic(0xFF6A4D, 0xFF6A4D)
+    static let bandVorn = dynamic(0xF0552F, 0xE8512F)
+    static let etikett = dynamic(0xFFFFFF, 0xFFFFFF)
+    static let etikettStrich = dynamic(0x93A6C3, 0x4F6FAB)
+    static let leer = dynamic(0x6F84A5, 0x7F95B8)
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -105,9 +101,5 @@ enum Palette {
             return UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255,
                            blue: CGFloat(v & 0xFF) / 255, alpha: 1)
         })
-    }
-
-    static func hex(_ v: UInt32) -> Color {
-        Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
     }
 }

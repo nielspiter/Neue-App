@@ -4,11 +4,8 @@
 "tab.returns" = "Devoluções";
 "tab.me" = "Eu";
 
-"action.cancel" = "Cancelar";
 "action.save" = "Guardar";
-"action.change" = "Alterar";
 "action.delete" = "Eliminar";
-"action.delivered" = "Marcar como entregue";
 "action.restore" = "Restaurar";
 "action.remove" = "Remover";
 "delete.confirm" = "Eliminar esta encomenda?";
@@ -19,8 +16,8 @@
 "status.pickupReady" = "Pronta para levantar";
 "status.delivered" = "Entregue";
 "status.problem" = "Problema";
-"source.user" = "inserido por você";
-"source.carrier" = "da transportadora";
+"source.user" = "Você regista isto";
+"source.carrier" = "Da transportadora";
 
 "place.packstation" = "Cacifo Packstation";
 "place.postOffice" = "Agência dos correios";
@@ -30,12 +27,8 @@
 
 "carrier.other" = "Mundial (17TRACK)";
 
-"group.today" = "Esperadas hoje";
-"group.pickup" = "Levantar";
-"group.problem" = "Problema";
-"group.onTheWay" = "A caminho";
 "group.delivered" = "Entregues";
-"empty.text" = "Digitalize a etiqueta ou cole o número do e-mail de envio. O app reconhece a transportadora sozinho.";
+"empty.text" = "Digitalize a etiqueta ou cole o número do e-mail de envio. O Pakuno reconhece a transportadora.";
 
 "add.title" = "Adicionar encomenda";
 "add.scan" = "Digitalizar etiqueta";
@@ -45,16 +38,13 @@
 "add.carrier.ambiguous" = "Este número corresponde a várias transportadoras. Qual é?";
 "add.carrier.unknown" = "Transportadora não reconhecida. Escolha uma:";
 "add.carrier.other" = "Outra transportadora";
-"add.name" = "Nome (opcional)";
-"add.name.placeholder" = "ex.: sapatilhas de corrida";
+"add.name" = "O que há dentro? (opcional)";
 
 "detail.open" = "Ver em %@";
-"detail.open.footer" = "Só o número de envio vai para a transportadora.";
+"detail.open.footer" = "Só o número vai para %@.";
 "detail.copied" = "Número copiado";
-"detail.setStatus" = "Indicar estado";
 "detail.expected" = "Prevista em";
-"detail.addExpected" = "Indicar dia previsto";
-"detail.timeline" = "Histórico do envio";
+"detail.addExpected" = "Adicionar dia";
 "detail.carrier" = "Transportadora";
 "detail.note" = "Nota";
 
@@ -63,15 +53,13 @@
 "pickup.address" = "Morada ou nome do local";
 "pickup.deadline" = "Levantar até";
 "pickup.footer" = "A app avisa-te antes de o prazo acabar. Os cacifos que só aceitam a app da DHL não abrem com este código.";
-"pickup.count" = "%d encomendas esperam por você";
 "pickup.empty.title" = "Nada para levantar";
 "pickup.empty.text" = "Se uma encomenda estiver num cacifo Packstation ou numa agência dos correios, mude o estado para “Pronta para levantar” e insira o código.";
-"pickup.edit" = "Editar levantamento";
+"pickup.edit" = "Alterar dados";
 "pickup.overdue" = "Prazo expirado (%@)";
 "pickup.done" = "Levantada";
 
-"returns.open" = "Em aberto";
-"returns.done" = "Reembolsado";
+"returns.done" = "Concluídas (%d)";
 "returns.add" = "Adicionar devolução";
 "returns.edit" = "Devolução";
 "returns.empty.title" = "Nenhuma devolução em aberto";
@@ -81,7 +69,6 @@
 "returns.field.title" = "O que vai voltar?";
 "returns.field.shop" = "Loja";
 "returns.field.amount" = "Valor em euros";
-"returns.field.hasBy" = "Prazo de devolução";
 "returns.field.sent" = "Já enviado";
 "returns.field.number" = "Número de seguimento (opcional)";
 "returns.field.refundBy" = "Reembolso esperado até";
@@ -93,8 +80,7 @@
 "remind.return" = "O prazo de devolução termina em %@.";
 "remind.refund" = "Os %@ já voltaram para a sua conta? Verifique agora.";
 
-"me.settings" = "Definições";
-"me.datasheet" = "Privacidade";
+"me.datasheet" = "O que é guardado";
 "me.datasheet.footer" = "Sem conta, sem publicidade. As suas encomendas só são guardadas neste app, neste iPhone.";
 "settings.language" = "Idioma";
 "settings.language.system" = "Como o iPhone";
@@ -119,15 +105,15 @@
 "paywall.sub" = "Para quem encomenda e devolve muito.";
 "paywall.b.unlimited" = "Encomendas em aberto";
 "paywall.b.returns" = "Devoluções em aberto";
-"paywall.b.reminders" = "Lembretes do dia de entrega, do prazo de levantamento e do reembolso";
-"paywall.b.noads" = "Sem publicidade, sem conta";
+"paywall.b.reminders" = "Todos os lembretes";
+"paywall.b.noads" = "Sem publicidade nem conta";
 "paywall.free" = "Sem o Plus, até %d encomendas em aberto continuam grátis, com todas as funções básicas.";
 
 "q.welcome.title" = "O teu código de levantamento, grande para mostrar.";
 "q.finish" = "Adicionar a primeira encomenda";
 
 "demo.shoes" = "Sapatilhas de corrida";
-"demo.book" = "Encomenda de livros";
+"demo.book" = "Livros para a Lena";
 "demo.cable" = "Cabo de carregamento";
 "demo.jacket" = "Casaco de inverno";
 "demo.lamp" = "Candeeiro de secretária";
@@ -135,31 +121,17 @@
 "demo.boots" = "Botas";
 "demo.shirt" = "Camisa";
 
-/* Entwurf Runde 2 (Briefmarke) */
+/* Weitere Texte */
 "ticket.noCode" = "Sem código";
-"row.pickup" = "Lev.";
-"head.none" = "Nada a caminho.";
-"pickup.head" = "Levantar";
-"detail.number" = "Número de envio";
-"route.added" = "Adicionado";
-"route.transit" = "A caminho";
-"route.depot" = "Centro local";
-"route.out" = "Em distribuição";
-"route.done" = "Chegou";
+"head.none" = "Nada a caminho";
 "ticket.until" = "até %@";
 "returns.next.send" = "Devolver até %@";
-"returns.next.sendLate" = "Prazo ultrapassado (%@) – contacte a loja";
-"returns.next.refund" = "Verificar reembolso até %@";
-"returns.next.refundLate" = "Reembolso em atraso – contacte a loja";
+"returns.next.sendLate" = "Prazo ultrapassado, contacte a loja";
+"returns.next.refund" = "Dinheiro esperado até %@";
+"returns.next.refundLate" = "Dinheiro em atraso, pergunte";
 "returns.next.setDeadline" = "Adicionar prazo de devolução";
-"plus.title" = "O que quer adicionar?";
-"plus.shipment" = "Adicionar encomenda";
-"plus.shipment.sub" = "Ler a etiqueta ou colar o número";
-"plus.return" = "Adicionar devolução";
-"plus.return.sub" = "Guardar prazo e valor";
 "status.attempted" = "Tentativa de entrega";
 "status.delayed" = "Atrasado";
-"detail.markReceived" = "Marcar como recebido";
 "me.plan.count" = "%d de %d envios ativos (grátis)";
 "me.plan.free" = "Liberta-se um lugar assim que um envio é entregue ou apagado.";
 "me.plan.full" = "Todos os lugares ocupados. Um liberta-se quando um envio é entregue – ou ilimitado com Plus.";
@@ -167,7 +139,6 @@
 "settings.remind.pickup" = "Prazo de levantamento (véspera)";
 "settings.remind.returnBy" = "Prazo de devolução (2 dias antes)";
 "settings.remind.refund" = "Verificar reembolso";
-"group.overdue" = "Atrasado – verifique o estado";
 "add.carrier.maybe" = "Pode ser esta transportadora. Confirme:";
 "add.scan.denied" = "O Pakuno não tem acesso à câmara. Ative-a nas definições ou cole o número.";
 "add.scan.settings" = "Abrir definições";
@@ -206,11 +177,9 @@
 "onb.price.trial" = "Utilização gratuita. O Plus é opcional: %1$d dias grátis, depois %2$@ por %3$@.";
 "onb.price" = "Utilização gratuita. O Plus é opcional: %1$@ por %2$@.";
 "onb.price.none" = "Utilização gratuita. O Plus é opcional.";
-"ich.sub" = "Subscrição";
 "ich.plusActive" = "O Plus está ativo";
 "ich.manage" = "Gerir ou cancelar subscrição";
 "ich.restore" = "Restaurar compras";
-"ich.privacy" = "Privacidade";
 "ich.policy" = "Privacidade";
 "ich.terms" = "Termos de utilização";
 "ich.support" = "Ajuda e contacto";
@@ -218,31 +187,15 @@
 "ich.delete.title" = "Apagar mesmo tudo?";
 "ich.delete.confirm" = "Apagar tudo";
 "ich.version" = "Versão %@";
-"ich.consent.withdraw" = "Retirar consentimento para a análise por %@";
-"ich.consent.privacy" = "Privacidade de %@";
 "ich.plus" = "Ver o Plus";
 "ich.delete.message" = "Todos os dados e definições desta app serão apagados deste iPhone. Uma subscrição mantém-se ativa.";
 "add.new" = "Nova encomenda";
-"head.today.one" = "Hoje chega: %@";
-"head.today.many" = "Hoje chegam %d encomendas.";
-"head.nothingToday" = "Hoje não chega nada.";
-"head.way.one" = "1 encomenda ainda está em aberto.";
-"head.way.many" = "%d encomendas ainda estão em aberto.";
-"head.pickup.title" = "Vais levantar algo hoje?";
-"head.pickup.one" = "Para levantar: %@";
-"head.pickup.many" = "%d encomendas esperam por ti.";
-"head.pickup.today" = "Para levantar: %@, último dia hoje";
-"head.pickup.day" = "Para levantar: %@, falta 1 dia";
-"head.pickup.days" = "Para levantar: %1$@, faltam %2$d dias";
-"pickup.count.one" = "1 encomenda espera por ti";
 "slip.days" = "Faltam %d dias";
 "slip.day" = "Falta 1 dia";
 "slip.today" = "Hoje é o último dia";
-"slip.noDeadline" = "Sem prazo indicado";
-"returns.sum.pending" = "%@ por receber";
-"returns.sum.send" = "%@ por devolver";
-"returns.done.on" = "Reembolsado em %@";
-"returns.next.waiting" = "À espera do reembolso";
+"returns.sum.pending" = "ainda por receber";
+"returns.done.on" = "Dinheiro recebido em %@";
+"returns.next.waiting" = "À espera do dinheiro";
 "remind.pickup.today" = "Hoje é o último dia para levantar (%@).";
 "remind.tooLate" = "Já é tarde para um lembrete antes deste prazo.";
 "me.count.shipments" = "Encomendas em aberto";
@@ -250,5 +203,60 @@
 "q.welcome.line" = "E todas as encomendas e devoluções numa lista. Até 5 encomendas em aberto grátis, sem conta.";
 "detail.againToday" = "Hoje novamente em distribuição";
 "returns.new" = "Nova devolução";
-"add.scanShort" = "Digitalizar";
 "pay.perMonthValue" = "equivale a %@ por mês";
+
+/* Oberfläche „Pakete“ */
+"action.undo" = "Anular";
+"day.today" = "hoje";
+"day.yesterday" = "ontem";
+"day.tomorrow" = "amanhã";
+"date.take" = "Usar %@";
+"start.today.one" = "Hoje: %@";
+"start.today.many" = "Hoje: %d encomendas";
+"start.pickup" = "Levantar: %@";
+"start.pickup.more" = "Mais %d para levantar";
+"start.pickup.more.one" = "Mais 1 para levantar";
+"start.open.one" = "1 encomenda em aberto";
+"start.open.many" = "%d encomendas em aberto";
+"start.overdue" = "Atrasado";
+"start.overdue.check" = "verifique o estado";
+"start.archive" = "Entregues (%d)";
+"detail.status" = "Estado";
+"detail.arrived" = "Já chegou";
+"detail.numberShort" = "Número";
+"detail.changeCarrier" = "Mudar transportadora";
+"detail.more" = "Mais";
+"pickup.setDeadline" = "Adicionar prazo";
+"pickup.by" = "Levantar até %@";
+"pickup.code.spoken" = "Código %@";
+"add.rescan" = "Digitalizar de novo";
+"add.carrier.change" = "Escolher outra transportadora";
+"add.carrier.which" = "Que transportadora?";
+"returns.sum.for.one" = "por %@, já devolvido";
+"returns.sum.for.many" = "por %d devoluções, já enviadas";
+"returns.open.one" = "1 devolução em aberto";
+"returns.open.many" = "%d devoluções em aberto";
+"returns.open.notSent" = "ainda não devolvido";
+"pay.unlimited" = "ilimitado";
+"pay.yes" = "sim";
+"demo.floorlamp" = "Candeeiro de pé";
+"demo.headphones" = "Auscultadores";
+"demo.dogfood" = "Ração para cão";
+"demo.advent" = "Calendário do Advento";
+"demo.raincoat" = "Impermeável";
+"demo.bakingtin" = "Forma de bolo";
+"demo.crib" = "Cama de criança";
+"demo.game" = "Jogo de tabuleiro";
+"demo.gift" = "Prenda de Natal para a tia Ingeborg";
+"demo.coffee" = "Café em grão";
+"demo.ink" = "Tinteiros";
+"demo.sparepart" = "Peça da máquina de lavar loiça";
+"demo.backpack" = "Mochila de caminhada";
+"demo.tirebags" = "Sacos para pneus";
+"demo.rod" = "Varão de cortina";
+"demo.socks" = "Meias de lã";
+"demo.phonecase" = "Capa de telemóvel";
+"demo.teapot" = "Bule de chá";
+"demo.shears" = "Tesoura de poda";
+"demo.calendar" = "Calendário de fotos";
+"demo.paper" = "Papel de impressora";

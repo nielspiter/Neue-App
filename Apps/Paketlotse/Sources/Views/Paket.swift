@@ -1,0 +1,374 @@
+import SwiftUI
+
+/// Bauart eines gezeichneten Pakets: drei Maße, jedes auch gespiegelt. Sagt nichts über Größe oder Inhalt und wird nie vorgelesen.
+struct PaketForm: Equatable {
+    enum Mass: Int { case breit, gleich, hoch }
+    let mass: Mass
+    var gespiegelt = false
+
+    init(_ mass: Mass, gespiegelt: Bool = false) {
+        self.mass = mass
+        self.gespiegelt = gespiegelt
+    }
+
+    /// Dieselbe Sendung hat überall und nach jedem Start dasselbe Bild (`hashValue` wechselt je Start).
+    init(_ id: UUID) {
+        let nummer = withUnsafeBytes(of: id.uuid) { $0.reduce(0) { $0 + Int($1) } } % 6
+        self.init(Mass(rawValue: nummer % 3) ?? .breit, gespiegelt: nummer > 2)
+    }
+
+    /// Breite, Tiefe, Höhe. Fast gleicher Rauminhalt, damit keine Form „klein“ oder „groß“ wirkt.
+    var kanten: (w: CGFloat, d: CGFloat, h: CGFloat) {
+        switch mass {
+        case .breit: return (1.48, 1.00, 0.66)
+        case .gleich: return (1.14, 0.96, 0.86)
+        case .hoch: return (0.96, 0.88, 1.10)
+        }
+    }
+}
+
+/// Paketzeichnung, eine Stelle für die ganze App. Bedeutung überall gleich:
+/// ohne Band = nur eingetragen · Band = unterwegs · Band und Etikett = abholbereit · offen = Retoure noch bei dir · gestrichelt = nichts da.
+struct PaketBild: View, Animatable {
+    enum Art { case zu, offen, leer }
+
+    let form: PaketForm
+    var art = Art.zu
+    var etikett = false
+    let breite: CGFloat
+    var hoehe: CGFloat? = nil
+    /// 0 = kein Klebeband (die Naht ist zu sehen), 1 = zugeklebt. Dazwischen zieht es sich von hinten nach vorn.
+    var band: Double = 1
+
+    var animatableData: Double {
+        get { band }
+        set { band = newValue }
+    }
+
+    var body: some View {
+        let riss = PaketRiss(form: form, offen: art == .offen, breite: breite, hoehe: hoehe)
+        Canvas { ctx, _ in
+            switch art {
+            case .leer: riss.zeichneLeer(ctx)
+            case .offen: riss.zeichneOffen(ctx)
+            case .zu: riss.zeichneZu(ctx, band: CGFloat(band), etikett: etikett)
+            }
+        }
+        .frame(width: riss.groesse.width, height: riss.groesse.height)
+        .scaleEffect(x: form.gespiegelt ? -1 : 1, y: 1)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Rechnet die Kanten eines Pakets in Bildpunkte um und zeichnet sie.
+private struct PaketRiss {
+    typealias Punkt = (x: CGFloat, y: CGFloat, z: CGFloat)
+
+    let w: CGFloat, d: CGFloat, h: CGFloat
+    let linie: CGFloat, ecke: CGFloat, klein: Bool, gross: Bool
+    let groesse: CGSize
+    private let links: CGFloat, oben: CGFloat, mass: CGFloat, rand: CGFloat
+    private let klappen: [[Punkt]]
+
+    /// Breite läuft nach rechts unten, Tiefe nach links unten, Höhe nach oben.
+    private static func projiziere(_ p: Punkt) -> CGPoint {
+        CGPoint(x: 0.93 * p.x - 0.50 * p.y, y: 0.23 * p.x + 0.40 * p.y - 0.92 * p.z)
+    }
+
+    init(form: PaketForm, offen: Bool, breite: CGFloat, hoehe: CGFloat?) {
+        let k = form.kanten
+        self.w = k.w
+        self.d = k.d
+        self.h = k.h
+        let linie: CGFloat = breite <= 60 ? 1.25 : breite < 100 ? 1.5 : 2
+        self.linie = linie
+        ecke = max(1.2, breite * 0.018)
+        klein = breite <= 64
+        gross = breite >= 100
+
+        let (w, d, h) = (k.w, k.d, k.h)
+        // Klappen: a = Länge der vorderen und hinteren, b = der seitlichen, je fünf Prozent eingezogen.
+        let a: CGFloat = 0.46 * d, b: CGFloat = 0.36 * w
+        let x0: CGFloat = 0.05 * w, x1: CGFloat = 0.95 * w, y0: CGFloat = 0.05 * d, y1: CGFloat = 0.95 * d
+        let hintenY: CGFloat = -0.62 * a, hintenZ: CGFloat = h + 0.62 * a
+        let linksX: CGFloat = -0.80 * b, linksZ: CGFloat = h + 0.34 * b
+        let rechtsX: CGFloat = w + 0.72 * b, rechtsZ: CGFloat = h + 0.10 * b
+        let vornY: CGFloat = d + 0.70 * a, vornZ: CGFloat = h - 0.42 * a
+        let hintere: [Punkt] = [(0, 0, h), (w, 0, h), (x1, hintenY, hintenZ), (x0, hintenY, hintenZ)]
+        let linke: [Punkt] = [(0, 0, h), (0, d, h), (linksX, y1, linksZ), (linksX, y0, linksZ)]
+        let rechte: [Punkt] = [(w, 0, h), (w, d, h), (rechtsX, y1, rechtsZ), (rechtsX, y0, rechtsZ)]
+        let vordere: [Punkt] = [(0, d, h), (w, d, h), (x1, vornY, vornZ), (x0, vornY, vornZ)]
+        let klappen: [[Punkt]] = offen ? [hintere, linke, rechte, vordere] : []
+        self.klappen = klappen
+
+        let koerper: [Punkt] = [(0, 0, h), (w, 0, h), (w, 0, 0), (w, d, 0), (0, d, 0), (0, d, h)]
+        let alle: [CGPoint] = (koerper + klappen.flatMap { $0 }).map { Self.projiziere($0) }
+        let xs = alle.map(\.x), ys = alle.map(\.y)
+        let minX = xs.min() ?? 0, maxX = xs.max() ?? 1, minY = ys.min() ?? 0, maxY = ys.max() ?? 1
+        let m = linie / 2 + 0.3
+        var s = (breite - 2 * m) / (maxX - minX)
+        if let hoehe { s = min(s, (hoehe - 2 * m) / (maxY - minY)) }
+        links = minX
+        oben = minY
+        mass = s
+        rand = m
+        groesse = CGSize(width: (maxX - minX) * s + 2 * m, height: (maxY - minY) * s + 2 * m)
+    }
+
+    private func q(_ x: CGFloat, _ y: CGFloat, _ z: CGFloat) -> CGPoint {
+        let p = Self.projiziere((x, y, z))
+        return CGPoint(x: (p.x - links) * mass + rand, y: (p.y - oben) * mass + rand)
+    }
+
+    private func mitte(_ a: CGPoint, _ b: CGPoint, _ t: CGFloat) -> CGPoint {
+        CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+    }
+
+    private func flaeche(_ punkte: [CGPoint]) -> Path {
+        var p = Path()
+        p.addLines(punkte)
+        p.closeSubpath()
+        return p
+    }
+
+    private func strich(_ punkte: [CGPoint]) -> Path {
+        var p = Path()
+        p.addLines(punkte)
+        return p
+    }
+
+    private func gerundet(_ punkte: [CGPoint]) -> Path {
+        var p = Path()
+        let n = punkte.count
+        for i in 0..<n {
+            let a = punkte[(i + n - 1) % n], b = punkte[i], c = punkte[(i + 1) % n]
+            let ein = mitte(b, a, min(0.45, ecke / hypot(a.x - b.x, a.y - b.y)))
+            let aus = mitte(b, c, min(0.45, ecke / hypot(c.x - b.x, c.y - b.y)))
+            if i == 0 { p.move(to: ein) } else { p.addLine(to: ein) }
+            p.addQuadCurve(to: aus, control: b)
+        }
+        p.closeSubpath()
+        return p
+    }
+
+    private var umriss: Path { gerundet([q(0, 0, h), q(w, 0, h), q(w, 0, 0), q(w, d, 0), q(0, d, 0), q(0, d, h)]) }
+    private var deckel: [CGPoint] { [q(0, 0, h), q(w, 0, h), q(w, d, h), q(0, d, h)] }
+    private var kante: StrokeStyle { StrokeStyle(lineWidth: linie, lineCap: .round, lineJoin: .round) }
+
+    private func waende(_ ctx: GraphicsContext) {
+        ctx.fill(flaeche([q(-0.1, d, h), q(w, d, h), q(w, d, -0.2), q(-0.1, d, -0.2)]), with: .color(Palette.vorn))
+        ctx.fill(flaeche([q(w, -0.1, h), q(w, d, h), q(w, d, -0.2), q(w, -0.1, -0.2)]), with: .color(Palette.seite))
+    }
+
+    /// Innenkanten enden kurz vor dem Umriss, wie mit der Feder gezogen.
+    private func innenkanten(_ ctx: GraphicsContext, bis anteile: (CGFloat, CGFloat, CGFloat), farbe: Color, stil: StrokeStyle) {
+        let j = q(w, d, h)
+        for (ende, t) in [(q(0, d, h), anteile.0), (q(w, 0, h), anteile.1), (q(w, d, 0), anteile.2)] {
+            ctx.stroke(strich([j, mitte(j, ende, t)]), with: .color(farbe), style: stil)
+        }
+    }
+
+    func zeichneLeer(_ ctx: GraphicsContext) {
+        let gestrichelt = StrokeStyle(lineWidth: linie, lineCap: .round, dash: [linie * 3, linie * 3.2])
+        ctx.stroke(umriss, with: .color(Palette.leer), style: gestrichelt)
+        innenkanten(ctx, bis: (0.94, 0.94, 0.94), farbe: Palette.leer, stil: gestrichelt)
+    }
+
+    func zeichneZu(_ ctx: GraphicsContext, band: CGFloat, etikett: Bool) {
+        var innen = ctx
+        innen.clip(to: umriss)
+        waende(innen)
+        innen.fill(flaeche(deckel), with: .color(Palette.deckel))
+        if band < 1 {
+            innen.stroke(strich([q(w / 2, d * 0.03, h), q(w / 2, d, h)]), with: .color(Palette.kante),
+                         style: StrokeStyle(lineWidth: linie * 0.8, lineCap: .round))
+        }
+        if band > 0 { klebeband(innen, band) }
+        if etikett { aufkleber(innen) }
+        innenkanten(ctx, bis: (0.95, 0.93, 0.90), farbe: Palette.kante, stil: kante)
+        ctx.stroke(umriss, with: .color(Palette.kante), style: kante)
+    }
+
+    private func klebeband(_ ctx: GraphicsContext, _ anteil: CGFloat) {
+        let halb: CGFloat = (klein ? 0.273 : 0.21) / 2
+        let t0 = w / 2 - halb, t1 = w / 2 + halb
+        // Erst läuft das Band über den Deckel, dann ein Stück vorn herunter.
+        let vorne = d * min(1, anteil / 0.6)
+        ctx.fill(flaeche([q(t0, 0, h), q(t1, 0, h), q(t1, vorne, h), q(t0, vorne, h)]), with: .color(Palette.band))
+        guard anteil > 0.6 else { return }
+        let unten = h - min(0.30, h * 0.46) * (anteil - 0.6) / 0.4
+        let halbeZaehne = (klein ? 2 : 4) * 2
+        var punkte = [q(t0, d, h), q(t1, d, h)]
+        for i in 0...halbeZaehne {
+            let x = t1 + (t0 - t1) * CGFloat(i) / CGFloat(halbeZaehne)
+            punkte.append(q(x, d, min(h, unten + (i.isMultiple(of: 2) ? 0.045 : 0))))
+        }
+        ctx.fill(flaeche(punkte), with: .color(Palette.bandVorn))
+    }
+
+    private func aufkleber(_ ctx: GraphicsContext) {
+        let a0 = w * (klein ? 0.62 : w > 1.4 ? 0.07 : 0.08), a1 = w * (klein ? 0.92 : 0.36)
+        let v0 = h * (klein ? 0.16 : 0.18), v1 = h * (klein ? 0.60 : 0.66)
+        let form = flaeche([q(a0, d, v1), q(a1, d, v1), q(a1, d, v0), q(a0, d, v0)])
+        ctx.fill(form, with: .color(Palette.etikett))
+        if klein {
+            ctx.stroke(form, with: .color(Palette.etikettStrich), lineWidth: 0.9)
+            return
+        }
+        let striche: [(hoehe: CGFloat, laenge: CGFloat)] = [(0.64, 0.60), (0.34, 0.40)]
+        for s in striche {
+            let z = v0 + (v1 - v0) * s.hoehe
+            let anfang = q(a0 + (a1 - a0) * 0.16, d, z), ende = q(a0 + (a1 - a0) * (0.16 + s.laenge), d, z)
+            ctx.stroke(strich([anfang, ende]), with: .color(Palette.etikettStrich), style: StrokeStyle(lineWidth: gross ? 2 : 1.5, lineCap: .round))
+        }
+    }
+
+    func zeichneOffen(_ ctx: GraphicsContext) {
+        guard klappen.count == 4 else { return }
+        func klappe(_ i: Int) {
+            let p = gerundet(klappen[i].map { q($0.x, $0.y, $0.z) })
+            ctx.fill(p, with: .color(Palette.deckel))
+            ctx.stroke(p, with: .color(Palette.kante), style: kante)
+        }
+        klappe(0)
+        klappe(1)
+        var innen = ctx
+        innen.clip(to: umriss)
+        let tiefe = min(h * 0.7, 0.55)
+        innen.fill(flaeche(deckel), with: .color(Palette.boden))
+        innen.fill(flaeche([q(0, 0, h), q(0, d, h), q(0, d, h - tiefe), q(0, 0, h - tiefe)]), with: .color(Palette.wand))
+        innen.stroke(strich([q(0, 0, h), q(0, 0, h - tiefe)]), with: .color(Palette.kante), style: kante)
+        waende(innen)
+        innenkanten(ctx, bis: (1, 1, 1), farbe: Palette.kante, stil: kante)
+        ctx.stroke(strich([q(w, 0, h), q(0, 0, h), q(0, d, h)]), with: .color(Palette.kante), style: kante)
+        ctx.stroke(strich([q(0, d, h), q(0, d, 0), q(w, d, 0), q(w, 0, 0), q(w, 0, h)]), with: .color(Palette.kante), style: kante)
+        klappe(2)
+        klappe(3)
+    }
+}
+
+extension PaketBild {
+    /// Bild einer offenen Sendung: Band, sobald sie unterwegs ist, Etikett, wenn sie abholbereit liegt.
+    init(_ s: Shipment, breite: CGFloat, hoehe: CGFloat) {
+        self.init(form: PaketForm(s.uuid), etikett: s.needsPickup, breite: breite, hoehe: hoehe,
+                  band: s.status == .added && !s.needsPickup ? 0 : 1)
+    }
+
+    /// Bild einer Retoure: offen, solange sie noch bei dir ist, danach zugeklebt.
+    init(_ r: ReturnCase) {
+        let offen = r.phase == .toSend
+        self.init(form: PaketForm(r.uuid), art: offen ? .offen : .zu, breite: offen ? 60 : 52)
+    }
+}
+
+/// Stück eines Klebebands: Felder `von` bis `bis`. Links auf Wunsch gezackt abgerissen, rechts am Ende kaum gerundet.
+private struct BandStueck: Shape {
+    let felder: Int
+    let von: Int
+    let bis: Int
+    var gezackt = false
+
+    func path(in r: CGRect) -> Path {
+        let feld = r.width / CGFloat(max(1, felder))
+        let x0 = r.minX + feld * CGFloat(von), x1 = r.minX + feld * CGFloat(bis)
+        let ecke: CGFloat = bis == felder ? 2 : 0
+        var p = Path()
+        p.move(to: CGPoint(x: x0, y: r.minY))
+        p.addLine(to: CGPoint(x: x1 - ecke, y: r.minY))
+        p.addQuadCurve(to: CGPoint(x: x1, y: r.minY + ecke), control: CGPoint(x: x1, y: r.minY))
+        p.addLine(to: CGPoint(x: x1, y: r.maxY - ecke))
+        p.addQuadCurve(to: CGPoint(x: x1 - ecke, y: r.maxY), control: CGPoint(x: x1, y: r.maxY))
+        p.addLine(to: CGPoint(x: x0, y: r.maxY))
+        if gezackt {
+            for i in 1..<6 {
+                p.addLine(to: CGPoint(x: x0 + (i.isMultiple(of: 2) ? 0 : 5), y: r.maxY - r.height * CGFloat(i) / 6))
+            }
+        }
+        p.closeSubpath()
+        return p
+    }
+}
+
+private struct BandTrennung: Shape {
+    let felder: Int
+
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        for i in 1..<max(2, felder) where i < felder {
+            p.addRect(CGRect(x: r.minX + r.width * CGFloat(i) / CGFloat(felder) - 0.5, y: r.minY, width: 1, height: r.height))
+        }
+        return p
+    }
+}
+
+/// Klebeband aus gleich breiten Feldern: Tage einer Frist oder belegte Gratis-Plätze. VoiceOver übergeht es.
+struct Klebeband: View {
+    let felder: Int
+    /// Belegte Felder von links; der Rest hat die Farbe der Linien.
+    var belegt: Int? = nil
+    /// Reißt am ersten Strich ab: Der Rest kippt, fällt und verschwindet.
+    var gerissen = false
+
+    var body: some View {
+        let voll = min(felder, belegt ?? felder)
+        ZStack {
+            if voll < felder { BandStueck(felder: felder, von: voll, bis: felder).fill(Palette.linie) }
+            if voll > 0 {
+                BandStueck(felder: felder, von: 0, bis: 1, gezackt: true).fill(Palette.band)
+                    .modifier(Abriss(ab: gerissen && felder == 1))
+            }
+            if voll > 1 {
+                BandStueck(felder: felder, von: 1, bis: voll).fill(Palette.band)
+                    .modifier(Abriss(ab: gerissen))
+            }
+            BandTrennung(felder: felder).fill(Palette.grund)
+        }
+        .frame(height: 20)
+        .accessibilityHidden(true)
+    }
+
+    private struct Abriss: ViewModifier {
+        let ab: Bool
+
+        func body(content: Content) -> some View {
+            content.rotationEffect(.degrees(ab ? 6 : 0), anchor: .topLeading).offset(y: ab ? 48 : 0).opacity(ab ? 0 : 1)
+        }
+    }
+}
+
+/// Klebeband der Abholfrist mit Wochentag und Zahl unter den Feldern.
+struct FristBandAnsicht: View {
+    let band: FristBand
+    var gerissen = false
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Klebeband(felder: band.tage.count, gerissen: gerissen)
+            HStack(spacing: 0) {
+                if band.jederTagBeschriftet {
+                    ForEach(Array(band.tage.enumerated()), id: \.offset) { i, tag in
+                        beschriftung(tag, letzter: i == band.tage.count - 1).frame(maxWidth: .infinity)
+                    }
+                } else if let erster = band.tage.first, let letzter = band.tage.last {
+                    beschriftung(erster, letzter: false)
+                    Spacer(minLength: 0)
+                    beschriftung(letzter, letzter: true)
+                }
+            }
+            // Sieben Spalten: Mehr passt nicht nebeneinander. Bei sehr großer Schrift entfällt das Band ganz.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func beschriftung(_ tag: Date, letzter: Bool) -> some View {
+        VStack(spacing: 0) {
+            Text(tag.formatted(.dateTime.weekday(.short).locale(AppLang.locale)).replacingOccurrences(of: ".", with: ""))
+                .schrift(.klein).foregroundStyle(Palette.neben)
+            Text(tag.formatted(.dateTime.day().locale(AppLang.locale)).filter(\.isNumber))
+                .schrift(letzter ? .stark : .text).foregroundStyle(Palette.text)
+        }
+        .lineLimit(1)
+        .fixedSize()
+    }
+}

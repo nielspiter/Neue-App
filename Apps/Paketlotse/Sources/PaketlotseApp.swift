@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import UserNotifications
 import PhotoCore
 
@@ -11,10 +12,10 @@ struct PaketlotseApp: App {
 
     var body: some Scene {
         WindowGroup {
-            AppWurzel(fragen: AppRecipe.fragen, onAntworten: { _ in core.wantsImmediateScan = true }) {
+            AppWurzel {
+                // Keine Fragen: Nach der Begrüßung geht es direkt zum Hinzufügen.
                 CoreRoot(
-                    questions: AppRecipe.fragen,
-                    finishTitle: T("q.finish"),
+                    questions: [],
                     onAnswers: { _ in },
                     plan: { _, next in Color.clear.onAppear(perform: next) },
                     main: { RootView() }
@@ -37,18 +38,79 @@ struct PaketlotseApp: App {
 enum Prefs {
     static let remindersKey = "paket.reminders"
     static let appearanceKey = "paket.appearance"
+    /// Die früher ungefragt gesetzten Abholfristen sind schon entfernt.
+    static let deadlinesCheckedKey = "paket.deadlinesChecked"
 }
 
-/// Navigation zwischen den Reitern.
+/// Wo der Nutzer gerade ist: Reiter, Unterseiten, Blatt zum Anlegen und das letzte „Rückgängig“.
 @MainActor
 @Observable
 final class AppNav {
-    enum Tab: String, CaseIterable { case shipments, pickup, returns, me }
+    enum Tab: String { case shipments, pickup, returns }
+
+    enum Ziel: Hashable { case sendung(UUID), archiv, ich, datenblatt }
+
+    enum Blatt: String, Identifiable {
+        case sendung, retoure
+        var id: String { rawValue }
+    }
+
+    struct Undo {
+        let id = UUID()
+        let text: String
+        let zurueck: () -> Void
+    }
+
     var tab: Tab = .shipments
-    var showAdd = false
-    var addReturn = false
-    /// Helles Aktionsblatt nach ＋ (Astra Runde 2: Plus als Auswahl über dem aktuellen Bildschirm).
-    var showPlus = false
+    var path: [Ziel] = []
+    var pickupPath: [Ziel] = []
+    /// Die Abholung, die der Nutzer nach oben getauscht hat.
+    var pickupID: UUID?
+    var blatt: Blatt?
+    private(set) var undo: Undo?
+
+    /// Plus: auf „Retouren“ eine Retoure, sonst eine Sendung. Sind die Gratis-Plätze voll, die Bezahlseite.
+    func anlegen(shipments: [Shipment], returns: [ReturnCase], plus: Bool) {
+        let frei = tab == .returns
+            ? Ledger.canAddReturn(openCount: returns.filter { $0.phase != .done }.count, hasAccess: plus)
+            : Ledger.canAdd(openCount: shipments.filter(\.isOpen).count, hasAccess: plus)
+        if frei { blatt = tab == .returns ? .retoure : .sendung } else { Kasse.shared.offen = true }
+    }
+
+    /// Angekommen oder abgeholt: wandert ins Archiv, fünf Sekunden lang umkehrbar.
+    func angekommen(_ s: Shipment, text: String, in context: ModelContext) {
+        let vorher = s.snapshot
+        s.record(.delivered)
+        try? context.save()
+        anbieten(text) {
+            // Inzwischen gelöscht: nichts mehr zurückzuholen.
+            guard s.modelContext != nil, !s.isDeleted else { return }
+            s.restore(vorher)
+            try? context.save()
+        }
+    }
+
+    func anbieten(_ text: String, zurueck: @escaping () -> Void) {
+        let neu = Undo(text: text, zurueck: zurueck)
+        withAnimation(.easeInOut(duration: 0.2)) { undo = neu }
+        UIAccessibility.post(notification: .announcement, argument: text + ", " + T("action.undo"))
+        // Mit VoiceOver dauert der Weg zum Knopf länger.
+        let sekunden = UIAccessibility.isVoiceOverRunning ? 20 : 5
+        Task {
+            try? await Task.sleep(for: .seconds(sekunden))
+            if undo?.id == neu.id { vergessen() }
+        }
+    }
+
+    func zuruecknehmen() {
+        guard let u = undo else { return }
+        withAnimation(.easeInOut(duration: 0.2)) {
+            u.zurueck()
+            undo = nil
+        }
+    }
+
+    func vergessen() { withAnimation(.easeInOut(duration: 0.2)) { undo = nil } }
 }
 
 /// Mitteilungen des iPhones hinter einer kleinen Schnittstelle, damit Tests Frage und Planung mitzählen können.
