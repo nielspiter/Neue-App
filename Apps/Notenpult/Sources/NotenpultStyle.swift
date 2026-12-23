@@ -409,18 +409,35 @@ struct PultField: View {
     let title: String
     @Binding var text: String
     var lines: ClosedRange<Int> = 1...1
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // Bei sehr großer Schrift bricht auch ein kurzes Feld um, statt den Text abzuschneiden.
+        let range = typeSize.isAccessibilitySize ? lines.lowerBound...max(lines.upperBound, 3) : lines
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(Stil.text(.footnote)).foregroundStyle(Stil.muted).accessibilityHidden(true)
-            TextField(title, text: $text, prompt: Text(verbatim: ""), axis: lines.upperBound > 1 ? .vertical : .horizontal)
-                .lineLimit(lines)
+            TextField(title, text: $text, prompt: Text(verbatim: ""), axis: range.upperBound > 1 ? .vertical : .horizontal)
+                .lineLimit(range)
                 .font(Stil.text(.body))
                 .foregroundStyle(Stil.ink)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
                 .frame(minHeight: 48)
                 .background(Stil.paperShade, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+    }
+}
+
+/// Datum oder Uhrzeit: Name links, Wähler rechts; bei sehr großer Schrift untereinander.
+struct DateRow<Picker: View>: View {
+    let title: String
+    @ViewBuilder var picker: Picker
+
+    var body: some View {
+        PultRow {
+            Text(title).font(Stil.text(.body)).foregroundStyle(Stil.ink).accessibilityHidden(true)
+        } value: {
+            picker.labelsHidden().tint(Stil.accentFill)
         }
     }
 }

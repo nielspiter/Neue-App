@@ -8,6 +8,7 @@ struct PieceEditor: View {
     @State private var piece: Piece
     @State private var bars: String
     @State private var splitting: PieceSection?
+    @Environment(\.dynamicTypeSize) private var typeSize
     let isNew: Bool
     let onSave: (Piece) -> Void
 
@@ -93,7 +94,7 @@ struct PieceEditor: View {
         } value: {
             TextField("0", text: $bars)
                 .keyboardType(.numberPad)
-                .multilineTextAlignment(.trailing)
+                .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                 .font(Stil.figure(.title3, weight: .regular))
                 .foregroundStyle(Stil.ink)
                 .frame(minWidth: 70, maxWidth: 120)

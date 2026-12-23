@@ -107,7 +107,7 @@ struct Bezahlseite: View {
         VStack(spacing: 0) {
             HStack {
                 SheetHead(action: nil, onClose: onClose)
-                if Tarif.showsSamples(core.purchases) { small(T("pay.sample")).padding(.trailing, Stil.margin) }
+                if Tarif.showsSamples(core.purchases) { small(T("pay.sample")).padding(.trailing, Stil.margin).dynamicTypeSize(...DynamicTypeSize.xxxLarge) }
             }
             ScrollView { content(list, choice).padding(.bottom, 20) }
             footer(choice)

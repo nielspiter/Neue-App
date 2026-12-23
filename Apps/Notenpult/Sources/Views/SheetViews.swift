@@ -43,15 +43,18 @@ struct SheetPhoto: View {
     private func bracket(_ section: PieceSection, _ area: PhotoArea, _ size: CGSize) -> some View {
         let color = selected == nil || selected == section.id ? (section.difficulty >= SheetMarks.hardLevel ? Stil.accent : NoteInk.dark) : NoteInk.soft
         let height = max(14, (area.bottom - area.top) * size.height - 8)
+        let line = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
         return ZStack(alignment: .topLeading) {
-            BracketShape().stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)).frame(width: 9)
+            // Heller Rand, damit die Klammer auch auf dunklem Tisch neben dem Blatt zu sehen ist.
+            BracketShape().stroke(Color.white, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round)).frame(width: 9)
+            BracketShape().stroke(color, style: line).frame(width: 9)
             Text(SheetMarks.tag(section))
                 .font(.custom(NotenpultStyle.face(.medium), fixedSize: 12))
                 .foregroundStyle(Color.white)
                 .padding(.horizontal, 7).padding(.vertical, 3)
                 .background(color, in: Capsule())
                 .fixedSize()
-                .offset(x: 14, y: -2)
+                .offset(x: 0, y: -24)
         }
         .frame(width: 140, height: height, alignment: .topLeading)
         .offset(x: 7, y: area.top * size.height + 4)
@@ -82,13 +85,13 @@ struct BracketShape: Shape {
 struct SectionCrop: View {
     let image: UIImage
     let label: String
+    var height: CGFloat = 124
 
     var body: some View {
-        Image(uiImage: image)
-            .resizable()
-            .scaledToFill()
+        Color.clear
             .frame(maxWidth: .infinity)
-            .frame(height: 124, alignment: .top)
+            .frame(height: height)
+            .overlay(alignment: .top) { Image(uiImage: image).resizable().scaledToFill() }
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Stil.hairline, lineWidth: 1))
             .contentShape(Rectangle())
@@ -223,6 +226,8 @@ struct AreaPicker: View {
     @Binding var area: PhotoArea
     @State private var startTop: Double?
     @State private var startBottom: Double?
+    /// Auf dem hellen Blatt immer das helle Blau, auch im dunklen Modus.
+    private static let tone = Color(red: 0x25 / 255, green: 0x63 / 255, blue: 0xEB / 255)
 
     var body: some View {
         Image(uiImage: image).resizable().scaledToFit()
@@ -251,8 +256,8 @@ struct AreaPicker: View {
     private func handle(_ label: String, y: CGFloat, width: CGFloat, drag: @escaping (CGFloat) -> Void, end: @escaping () -> Void,
                         step: @escaping (Double) -> Void) -> some View {
         ZStack {
-            Rectangle().fill(Color.blue).frame(height: 2.5)
-            Capsule().fill(Color.blue).frame(width: 54, height: 26)
+            Rectangle().fill(Self.tone).frame(height: 2.5)
+            Capsule().fill(Self.tone).frame(width: 54, height: 26)
                 .overlay(Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Color.white))
         }
         .frame(width: width, height: 44)

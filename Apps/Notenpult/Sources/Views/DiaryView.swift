@@ -232,9 +232,7 @@ struct EntrySheet: View {
                         ForEach(store.pieces) { piece in Button(piece.displayTitle) { pieceID = piece.id } }
                     } label: { ChoiceRow(title: T("entry.piece"), value: store.piece(pieceID)?.displayTitle ?? oldTitle ?? T("entry.piece.none")) }
                     Hairline()
-                    DatePicker(selection: $date, in: ...max(CoreClock.now, date)) { Text(T("entry.date")).font(Stil.text(.body)).foregroundStyle(Stil.ink) }
-                        .tint(Stil.accentFill)
-                        .frame(minHeight: 58)
+                    DateRow(title: T("entry.date")) { DatePicker(T("entry.date"), selection: $date, in: ...max(CoreClock.now, date)) }
                     if !isTeacher {
                         Hairline()
                         StepRow(title: T("progress.minutes"), value: "\(minutes)") { minutes = min(max((minutes / 5 + $0) * 5, 5), 600) }

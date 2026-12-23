@@ -200,7 +200,7 @@ private struct SheetWindow: View {
 
     private func page(_ image: UIImage, _ index: Int) -> some View {
         let first = sections.compactMap { $0.area }.first { $0.pageIndex == index }?.top ?? 0
-        let hidden = max(0, min(CGFloat(first - 0.03) * tall(image), tall(image) - Self.closed))
+        let hidden = max(0, min(CGFloat(first) * tall(image) - 34, tall(image) - Self.closed))
         return SheetPhoto(image: image, pageIndex: index, sections: sections)
             .frame(width: max(width, 1))
             .fixedSize(horizontal: false, vertical: true)

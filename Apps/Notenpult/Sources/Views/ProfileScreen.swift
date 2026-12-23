@@ -97,11 +97,7 @@ struct ProfileScreen: View {
                 }
                 .buttonStyle(.pultLink)
             } else if reminder {
-                DatePicker(selection: time, displayedComponents: .hourAndMinute) {
-                    Text(T("profile.reminder.time")).font(Stil.text(.body)).foregroundStyle(Stil.ink)
-                }
-                .tint(Stil.accentFill)
-                .frame(minHeight: 52)
+                DateRow(title: T("profile.reminder.time")) { DatePicker(T("profile.reminder.time"), selection: time, displayedComponents: .hourAndMinute) }
             }
         }
     }

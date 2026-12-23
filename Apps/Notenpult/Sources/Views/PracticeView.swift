@@ -101,13 +101,13 @@ struct PracticeView: View {
                     .padding(.top, 10)
             }
             if let crop {
-                Button { showSheet = true } label: { SectionCrop(image: crop, label: T("sheet.open")) }
+                Button { showSheet = true } label: { SectionCrop(image: crop, label: T("sheet.open"), height: cropHeight(height)) }
                     .buttonStyle(.plain)
                     .padding(.top, 14)
             }
             tempo(piece, section).padding(.top, 8)
             LadderStaff(ladder: piece.ladder(for: section), state: section.state,
-                        height: min(180, max(112, height - (crop == nil ? 360 : 480))), pulse: metronome.pulse)
+                        height: min(180, max(112, height - (crop == nil ? 300 : cropHeight(height) + 314))), pulse: metronome.pulse)
             controls(piece, section).padding(.top, 10)
             Text(line)
                 .font(Stil.text(.subheadline))
@@ -123,6 +123,9 @@ struct PracticeView: View {
         .padding(.top, 4)
         .padding(.bottom, 28)
     }
+
+    /// So viel vom Blatt, dass darunter Tempo, Leiter und Knöpfe ohne Rollen passen.
+    private func cropHeight(_ height: CGFloat) -> CGFloat { min(156, max(100, height - 426)) }
 
     /// Rückmeldung nach einem Durchgang; davor, wer hier entscheidet: Die App hört nicht mit.
     private var line: String {
