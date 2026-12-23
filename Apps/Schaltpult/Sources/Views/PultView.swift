@@ -59,7 +59,7 @@ struct PultView: View {
                     PultKey(T("key.home"), symbol: "house", size: 14) { store.press(.home) }
                 }
                 PultKey(height: 52, action: { store.press(.mute) }) {
-                    Image(systemName: "speaker.slash.fill").font(.system(size: 22, weight: .semibold))
+                    Image(systemName: "speaker.slash.fill").font(.system(size: size.isAccessibilitySize ? 28 : 22, weight: .semibold))
                 }
                 .accessibilityLabel(T("key.mute"))
             }

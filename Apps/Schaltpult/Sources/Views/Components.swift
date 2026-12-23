@@ -174,7 +174,7 @@ struct ErrorBar: View {
 
     var body: some View {
         let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                                              : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+                                              : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
         layout {
             Text(T(error.messageKey)).font(StyleFont.text(15)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
