@@ -82,7 +82,7 @@ struct MeView: View {
         .background(Palette.steer, in: RoundedRectangle(cornerRadius: 40, style: .circular))
         .padding(.horizontal, -8)
         .accessibilityElement(children: .combine)
-        if status == .free { MainButton(title: T("me.see")) { nav.open(.full) }.padding(.top, 16) }
+        if status == .free { MainButton(title: T("me.see")) { nav.open(.full) }.padding(.horizontal, -8).padding(.top, 16) }
         if status == .test { RowButton(title: T("me.test.off"), arrow: false) { purchases.setDeveloperUnlock(false) } }
         if status == .year || hasRunningYear {
             RowButton(title: T("me.manage")) { showsPlan = true }

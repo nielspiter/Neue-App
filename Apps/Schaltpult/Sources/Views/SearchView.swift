@@ -64,15 +64,19 @@ struct SearchView: View {
         let tv = low ? CGSize(width: 162, height: 99) : CGSize(width: 216, height: 132)
         switch connector.phase {
         case .idle, .searching:
-            SearchingTV(size: tv).padding(.top, low ? 24 : 68).padding(.bottom, low ? 40 : 62)
+            SearchingTV(size: tv).padding(.top, 20).padding(.bottom, low ? 28 : 44)
             headline(T("devices.on.title"),
                      nav.expectedBrand.map { T("devices.on.brand", $0.name) } ?? T("devices.on.sub"), Palette.sub)
+            // Niemand muss die Suche abwarten: ruhige Zeilen, der blaue Knopf bleibt der eine.
+            VStack(spacing: 0) { OtherWays(symbols: true) }.padding(.top, low ? 24 : 36)
         case .found:
             picture(tv, still: false, low: low)
-            headline(T("devices.found"), nil, Palette.ink)
+            headline(T("devices.found"), connector.isSearching ? T("devices.on.sub") : nil, Palette.sub)
             VStack(spacing: 0) {
                 FoundList()
-                RowButton(title: T("devices.search.again")) { connector.search() }
+                RowButton(symbol: "arrow.clockwise", title: T("devices.search.again")) { connector.search() }
+                // Vielleicht ist es nur der Fernseher von nebenan.
+                OtherWays(symbols: true)
             }
             .padding(.top, 24)
         case .nothing:

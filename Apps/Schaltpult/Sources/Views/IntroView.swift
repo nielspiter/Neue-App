@@ -87,7 +87,8 @@ private struct MiniPult: View {
             }
             .frame(width: 434 * scale)
             ZStack {
-                Circle().fill(Palette.steer)
+                Circle().fill(Palette.pad)
+                GlowEdge(shape: Circle(), color: Palette.onPad, on: true)
                 Circle().fill(Palette.blue).frame(width: 108 * scale, height: 108 * scale)
                 Text(T("key.ok")).font(.system(size: 26 * scale, weight: .semibold)).foregroundStyle(Palette.onBlue)
                 symbol("chevron.up").offset(y: -96 * scale)
@@ -95,7 +96,7 @@ private struct MiniPult: View {
                 symbol("chevron.left").offset(x: -96 * scale)
                 symbol("chevron.right").offset(x: 96 * scale)
             }
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(Palette.onPad)
             .frame(width: 272 * scale, height: 272 * scale)
         }
         .allowsHitTesting(false)
@@ -112,7 +113,7 @@ private struct MiniPult: View {
         .foregroundStyle(color)
         .padding(.vertical, 38 * scale)
         .frame(width: 108 * scale, height: 300 * scale)
-        .background(Pillar(side: side).fill(fill))
+        .background { Pillar(side: side).fill(fill); GlowEdge(shape: Pillar(side: side), color: color, on: true) }
     }
 }
 

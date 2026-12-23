@@ -54,7 +54,8 @@ enum Keymap {
         case .play, .pause: "Play"
         case .rewind: "Rev"
         case .forward: "Fwd"
-        default: TVKey.digits.firstIndex(of: k).map { "Lit_\($0)" }
+        // Ziffern gibt es nur als Text („Lit_1“), sie wechseln keinen Sender.
+        default: nil
         }
     }
 

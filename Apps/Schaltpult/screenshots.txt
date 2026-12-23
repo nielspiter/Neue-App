@@ -30,6 +30,7 @@
 33-pult-ziffern -shotStage 2 -seedDemo YES -shotState digits
 34-pult-zweizeilig -shotStage 2 -seedDemo YES -shotState long
 35-pult-pfeil -shotStage 2 -seedDemo YES -shotState arrow
+35a-pult-lauter -shotStage 2 -seedDemo YES -shotState louder
 36-tafel-leer -shotStage 2 -seedDemo YES -startPage tafel -shotState empty
 37-tafel-offen -shotStage 2 -seedDemo YES -startPage tafel -shotState empty,unlocked
 38-neue-adresse -shotStage 2 -seedDemo YES -shotState ask
@@ -38,6 +39,10 @@
 41-speichert -shotStage 2 -seedDemo YES -startPage me,data
 42-bezahlseite-ohne-preise -shotStage 2 -seedDemo YES -startPage full -shotState noprice
 43-tastatur-roku -shotStage 2 -seedDemo YES -startPage keyboard -shotState roku
+44-pruefung-zugriff -shotStage 2 -seedDemo YES -startPage check -shotState roku,noallow,open
+45-pruefung-ohne-fernseher -shotStage 2 -startPage check -shotState notv
+46-pult-roku -shotStage 2 -seedDemo YES -shotState roku
+47-tafel-roku -shotStage 2 -seedDemo YES -startPage tafel -shotState roku
 # Größte Schrift
 50-gross-pult -shotStage 2 -seedDemo YES -shotState ard -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 51-gross-ziffern -shotStage 2 -seedDemo YES -shotState digits -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -74,6 +79,20 @@
 78-pult-nl -shotStage 2 -seedDemo YES -AppleLanguages (nl) -AppleLocale nl_NL
 79-pult-en -shotStage 2 -seedDemo YES -AppleLanguages (en) -AppleLocale en_US
 80-pult-es -shotStage 2 -seedDemo YES -shotState roku -AppleLanguages (es) -AppleLocale es_ES
+# Anzeigezoom „Größerer Text“ auf iPhone SE (320 × 568) und mini (320 × 693)
+81-320-pult -shotStage 2 -seedDemo YES -shotState ard -shotFrame 320x568
+81a-320-pult-gross -shotStage 2 -seedDemo YES -shotState ard -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+82-320-pult-aus -shotStage 2 -seedDemo YES -shotState off -shotFrame 320x568
+82a-320-ziffern-gross -shotStage 2 -seedDemo YES -shotState digits -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+83-320-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotFrame 320x568
+83a-320-tafel-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+84-320-tafel-aus-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState off -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+85-320-suche -shotStage 2 -shotFrame 320x568
+85a-320-suche-gross -shotStage 2 -shotState found -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+86-320-tastatur -shotStage 2 -seedDemo YES -startPage keyboard -shotFrame 320x568
+87-320-bezahlseite-gross -shotStage 2 -seedDemo YES -startPage full -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+88-320-mini-pult-gross -shotStage 2 -seedDemo YES -shotState ard -shotFrame 320x693 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+89-320-mini-pult-pl -shotStage 2 -seedDemo YES -shotFrame 320x693 -AppleLanguages (pl) -AppleLocale pl_PL
 dark
 90-dunkel-pult -shotStage 2 -seedDemo YES -shotState ard
 91-dunkel-ziffern -shotStage 2 -seedDemo YES -shotState digits

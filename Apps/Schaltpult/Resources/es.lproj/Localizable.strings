@@ -41,7 +41,7 @@
 "ds.never" = "Nunca";
 "ds.never.1" = "Las pulsaciones, los canales y el texto escrito solo van a su televisor, en su propia wifi.";
 "ds.sent" = "Se envía";
-"ds.sent.1" = "Solo si fotografía una etiqueta: esa única foto para leerla; después no se guarda.";
+"ds.sent.1" = "Solo si fotografía una etiqueta: esa única foto para leerla. No la guardamos; el servicio de IA puede conservarla brevemente.";
 "err.denied" = "El televisor lo ha rechazado.";
 "err.key" = "Botón no admitido.";
 "err.pair" = "Zapuno ya no está vinculado a este televisor.";
@@ -80,7 +80,7 @@
 "key.volUp" = "Subir volumen";
 "label.demo" = "Resultado de ejemplo: la lectura aún no está configurada.";
 "label.find" = "Buscar el televisor en la wifi";
-"label.privacy" = "Solo se envía esta foto para leerla y después no se guarda.";
+"label.privacy" = "Solo se envía esta foto. No la guardamos; el servicio de IA puede conservarla brevemente.";
 "label.retake.closer" = "Más cerca, otra vez";
 "label.retake.less_glare" = "Con menos reflejos, otra vez";
 "label.retake.other" = "Hacer otra foto";
@@ -159,7 +159,7 @@
 "devices.shot.name" = "Salón";
 "plus.b1" = "Tantos televisores como tenga";
 "plus.b2" = "Comprobar etiquetas sin límite (gratis: 3)";
-"plus.free" = "Un televisor con todas las teclas, panel, teclado y apps sigue siendo gratis.";
+"plus.free" = "Un televisor con todas las teclas, la vista grande, teclado y apps sigue siendo gratis.";
 "plus.once.note" = "Sin suscripción";
 "plus.year.note" = "Cancele cuando quiera";
 "plus.buy.once" = "Comprar Zapuno Completo";
@@ -211,7 +211,7 @@
 "key.pause" = "Pausa";
 "kb.play" = "Reproducir";
 "kb.swipe" = "Deslizar";
-"kb.tapOK" = "Tocar es OK";
+"kb.tapOK" = "Tocar = OK";
 "tv.silent.sub" = "No responde.";
 "tv.repair" = "Vuelva a vincular";
 "tv.repair.sub" = "Sin vincular.";
@@ -222,7 +222,7 @@
 "common.back" = "Atrás";
 "tafel.back" = "Volver al mando";
 "tafel.back.short" = "Al mando";
-"tafel.firstHint" = "Mantenga 2 s y elija canales";
+"tafel.firstHint" = "Mantenga el candado de arriba 2 s y elija canales";
 "apps.last" = "última abierta";
 "devices.on.now" = "Ya está encendido";
 "devices.failed" = "No ha funcionado";
@@ -275,3 +275,5 @@
 "a11y.warn" = "Atención";
 "a11y.fail" = "Error";
 "a11y.pending" = "Aún sin comprobar";
+"key.powerOn" = "Encender";
+"tafel.title" = "Teclas grandes";

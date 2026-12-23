@@ -5,12 +5,13 @@ final class TVLogicTests: XCTestCase {
     func testEveryKeyHasSamsungRokuSonyPhilipsCode() {
         for k in TVKey.allCases {
             XCTAssertNotNil(Keymap.samsung(k), "Samsung \(k)")
-            if !TVKey.colors.contains(k) { XCTAssertNotNil(Keymap.roku(k), "Roku \(k)") }
+            if !TVKey.colors.contains(k) && !TVKey.digits.contains(k) { XCTAssertNotNil(Keymap.roku(k), "Roku \(k)") }
             XCTAssertNotNil(Keymap.sony(k), "Sony \(k)")
             XCTAssertNotNil(Keymap.philips(k), "Philips \(k)")
         }
         XCTAssertEqual(Keymap.samsung(.digit7), "KEY_7")
-        XCTAssertEqual(Keymap.roku(.digit3), "Lit_3")
+        // „Lit_3“ ist bei Roku ein Buchstabe fürs Textfeld, kein Senderwechsel.
+        for k in TVKey.digits { XCTAssertNil(Keymap.roku(k)) }
     }
 
     func testLGCoversEveryKeyViaButtonOrSSAP() {
@@ -62,19 +63,36 @@ final class TVLogicTests: XCTestCase {
     }
 
     func testConnectionCheckStopsAtFirstProblem() {
-        let other = ConnectionCheck.evaluate(onWifi: true, sameSubnet: false, reachable: false, allowed: nil, ms: nil)
+        let good0 = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, access: .ok, ms: 1).lines
+        let other = ConnectionCheck.evaluate(onWifi: true, sameSubnet: false, reachable: false, access: .unclear, ms: nil)
         XCTAssertEqual(other.lines.count, 4)
         XCTAssertEqual(other.nextStepKey, "check.wifi.other")
         XCTAssertEqual(other.lines.last?.status, .pending)
 
-        let denied = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, allowed: false, ms: 40)
+        let denied = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, access: .denied, ms: 40)
         XCTAssertEqual(denied.nextStepKey, "check.allow.fail")
+        XCTAssertTrue(denied.needsPairing)
 
-        let good = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, allowed: true, ms: 40)
+        let unpaired = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, access: .unpaired, ms: 40)
+        XCTAssertEqual(unpaired.nextStepKey, "check.allow.pending")
+        XCTAssertTrue(unpaired.needsPairing)
+
+        // Er schweigt nur (wacht auf, WLAN schwach): kein Grund, neu zu koppeln.
+        let unclear = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, access: .unclear, ms: 40)
+        XCTAssertEqual(unclear.nextStepKey, "err.timeout")
+        XCTAssertFalse(unclear.needsPairing)
+        XCTAssertEqual(unclear.lines.last?.status, .pending)
+
+        // Ohne Fernseher: nicht vom WLAN reden, sondern vom fehlenden Fernseher.
+        XCTAssertEqual(ConnectionCheck.withoutTV(onWifi: true).nextStepKey, "err.none")
+        XCTAssertEqual(ConnectionCheck.withoutTV(onWifi: true).lines.map(\.key), good0.map(\.key))
+        XCTAssertEqual(ConnectionCheck.withoutTV(onWifi: false).nextStepKey, "check.wifi.off")
+
+        let good = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, access: .ok, ms: 40)
         XCTAssertTrue(good.allGood)
         XCTAssertNil(good.nextStepKey)
 
-        let slow = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, allowed: true, ms: 500)
+        let slow = ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, access: .ok, ms: 500)
         XCTAssertEqual(slow.nextStepKey, "check.speed.slow")
     }
 

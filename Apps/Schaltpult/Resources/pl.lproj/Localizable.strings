@@ -41,7 +41,7 @@
 "ds.never" = "Nigdy";
 "ds.never.1" = "Naciśnięcia przycisków, kanały i wpisany tekst trafiają tylko do telewizora, przez własną sieć Wi-Fi.";
 "ds.sent" = "Jest wysyłane";
-"ds.sent.1" = "Tylko przy fotografowaniu naklejki: to jedno zdjęcie do odczytu; potem nie jest przechowywane.";
+"ds.sent.1" = "Tylko przy fotografowaniu naklejki: to jedno zdjęcie do odczytu. My go nie zapisujemy; usługa AI może je krótko przechować.";
 "err.denied" = "Telewizor odmówił.";
 "err.key" = "Nieznany przycisk.";
 "err.pair" = "Zapuno nie jest już sparowane z tym telewizorem.";
@@ -80,7 +80,7 @@
 "key.volUp" = "Głośniej";
 "label.demo" = "Przykładowy wynik – odczyt nie jest jeszcze skonfigurowany.";
 "label.find" = "Znajdź telewizor w Wi-Fi";
-"label.privacy" = "Tylko to zdjęcie jest wysyłane do odczytu i potem nie jest przechowywane.";
+"label.privacy" = "Wysyłane jest tylko to zdjęcie. My go nie zapisujemy; usługa AI może je krótko przechować.";
 "label.retake.closer" = "Bliżej, jeszcze raz";
 "label.retake.less_glare" = "Mniej odblasków, jeszcze raz";
 "label.retake.other" = "Zrób inne zdjęcie";
@@ -159,7 +159,7 @@
 "devices.shot.name" = "Salon";
 "plus.b1" = "Tyle telewizorów, ile Państwo mają";
 "plus.b2" = "Sprawdzanie naklejek bez ograniczeń (bezpłatnie: 3)";
-"plus.free" = "Jeden telewizor ze wszystkimi klawiszami, tablicą, klawiaturą i aplikacjami zostaje bezpłatny.";
+"plus.free" = "Jeden telewizor ze wszystkimi klawiszami, dużym widokiem, klawiaturą i aplikacjami zostaje bezpłatny.";
 "plus.once.note" = "Bez subskrypcji";
 "plus.year.note" = "Można zrezygnować w każdej chwili";
 "plus.buy.once" = "Kup Zapuno Pełny";
@@ -222,7 +222,7 @@
 "common.back" = "Wstecz";
 "tafel.back" = "Wróć do pilota";
 "tafel.back.short" = "Do pilota";
-"tafel.firstHint" = "Przytrzymaj 2 s, potem wybierz kanały";
+"tafel.firstHint" = "Przytrzymaj kłódkę u góry 2 s, potem wybierz kanały";
 "apps.last" = "ostatnio otwarta";
 "devices.on.now" = "Już jest włączony";
 "devices.failed" = "Nie udało się";
@@ -275,3 +275,5 @@
 "a11y.warn" = "Uwaga";
 "a11y.fail" = "Błąd";
 "a11y.pending" = "Jeszcze niesprawdzone";
+"key.powerOn" = "Wł.";
+"tafel.title" = "Duże klawisze";

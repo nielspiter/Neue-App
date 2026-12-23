@@ -7,9 +7,15 @@ private final class Mitschrift: TVClient, @unchecked Sendable {
     var fehler: TVError?
     var keys: [TVKey] = []
     var stand: TVVolume? = TVVolume(level: 18, max: 100)
+    /// So lange braucht jede Taste.
+    var bremse: Double = 0
     init(_ device: TVDevice) { self.device = device }
     func connect(anew: Bool) async throws { if let fehler { throw fehler } }
-    func send(_ key: TVKey) async throws { if let fehler { throw fehler }; keys.append(key) }
+    func send(_ key: TVKey) async throws {
+        if bremse > 0 { try await Task.sleep(nanoseconds: UInt64(bremse * 1_000_000_000)) }
+        if let fehler { throw fehler }
+        keys.append(key)
+    }
     func type(_ text: String) async throws {}
     func volume() async throws -> TVVolume? { stand }
     func disconnect() {}
@@ -28,7 +34,8 @@ private func warte(_ s: Double = 8, _ bedingung: @escaping () async -> Bool, fil
 /// Alle Geräte und Schriftstufen: nichts überlappt, alles liegt auf dem Schirm, jede Tippfläche hat mindestens 44 pt.
 final class MasseTests: XCTestCase {
     private let schirme: [(CGFloat, CGFloat, CGFloat)] = [
-        (375, 667, 20), (375, 700, 24), (375, 812, 50), (390, 844, 47), (393, 852, 59), (402, 874, 62), (430, 932, 59), (440, 956, 62), (820, 1180, 24)
+        // 320: iPhone SE und mini mit „Anzeigezoom: Größerer Text“.
+        (320, 568, 20), (320, 693, 44), (320, 693, 24), (375, 667, 20), (375, 700, 24), (375, 812, 50), (390, 844, 47), (393, 852, 59), (402, 874, 62), (430, 932, 59), (440, 956, 62), (820, 1180, 24)
     ]
 
     private func pruefe(_ felder: [(String, CGRect)], breite: CGFloat, hoehe: CGFloat, oben: CGFloat, _ was: String) {
@@ -45,7 +52,7 @@ final class MasseTests: XCTestCase {
         for (w, h, top) in schirme { for large in [false, true] {
             let l = PultLayout(size: CGSize(width: w, height: h), safeTop: top, large: large), was = "\(w)x\(h) \(large ? "groß" : "")"
             let ecke = { (p: CGPoint) in CGRect(x: p.x - l.cornerSize.width / 2, y: p.y - 32, width: l.cornerSize.width, height: 64) }
-            let kopf = CGRect(x: 24, y: l.headY - 22, width: l.width - 48, height: 44)
+            let kopf = CGRect(x: 16, y: l.headY - 22, width: l.width - 32, height: 44)
             let reihe = CGRect(x: 16, y: l.rowY - l.rowHeight / 2, width: l.width - 32, height: l.rowHeight)
             let ring = CGRect(x: l.ringMid.x - l.ring, y: l.ringMid.y - l.ring, width: 2 * l.ring, height: 2 * l.ring)
             let tv = CGRect(x: l.tv.minX, y: l.tv.minY, width: l.tv.width, height: l.tv.height * 1.1)
@@ -66,13 +73,33 @@ final class MasseTests: XCTestCase {
         } }
     }
 
+    /// Nichts rollt: Auf jedem iPhone und in jeder Schrift liegt alles auf dem Schirm, auch „Aus“ und der Weg zurück.
     func testTafel() {
-        for (w, h, top) in schirme { for large in [false, true] where !(large && h < 750) {
-            let l = TafelLayout(size: CGSize(width: w, height: h), safeTop: top, large: large)
-            let zurueck = CGRect(x: l.width / 2 - 110, y: l.backY - 28, width: 220, height: 56)
-            let kopf = CGRect(x: l.width - 24 - 110, y: l.headY - 22, width: 110, height: 44)
-            pruefe([("Schloss", kopf), ("Fernseher", l.tv), ("Ton", l.volume), ("Sender", l.channel), ("Aus", l.power), ("Zurück", zurueck)]
-                   + l.circles.enumerated().map { ("Kreis \($0)", $1) }, breite: l.width, hoehe: h, oben: top, "Tafel \(w)x\(h) \(large)")
+        for (w, h, top) in schirme { for large in [false, true] { for favourites in [true, false] {
+            let l = TafelLayout(size: CGSize(width: w, height: h), safeTop: top, large: large, favourites: favourites)
+            let zurueck = CGRect(x: l.width / 2 - 110, y: l.backY - l.backHeight / 2, width: 220, height: l.backHeight)
+            let schloss = CGRect(x: l.width - 24 - 44, y: l.headY - 22, width: 44, height: 44)
+            let tv = CGRect(x: l.tv.minX, y: l.tv.minY, width: l.tv.width, height: l.tv.height * 1.1)
+            var felder = [("Schloss", schloss), ("Fernseher", tv), ("Ton", l.volume), ("Sender", l.channel), ("Aus", l.power), ("Zurück", zurueck)]
+            if let band = l.band { felder.append(("Prüfen", band)) }
+            XCTAssertEqual(l.circles.count, favourites ? 3 : 0)
+            pruefe(felder + l.circles.enumerated().map { ("Kreis \($0)", $1) }, breite: l.width, hoehe: h, oben: top, "Tafel \(w)x\(h) \(large)")
+            // „Aus“ klebt nicht unter den Sendern.
+            if let kreis = l.circles.first { XCTAssertGreaterThanOrEqual(l.power.minY - kreis.maxY, l.small ? 12 : 28) }
+        } } }
+    }
+
+    /// Kopf des Pults: Neben der Ein/Aus-Kapsel bleibt immer Platz für den Gerätenamen.
+    @MainActor
+    func testKapselUndName() {
+        for (w, _, _) in schirme where w < 500 { for large in [false, true] {
+            let k = PowerKey(large: large, narrow: w < 360)
+            for (voll, kurz) in [("Ein / Aus", "Aus"), ("Encender / Apagar", "Apagar"), ("Ligar / Desligar", "Desligar"), ("Marche / Arrêt", "Arrêt"), ("Encender", "Encender")] {
+                let breite = k.width(full: voll, short: kurz)
+                XCTAssertGreaterThanOrEqual(breite, 80)
+                XCTAssertGreaterThanOrEqual(w - 2 * (w < 360 ? 16 : 24) - breite - 8, 110, "\(w) \(large) \(voll)")
+            }
+            XCTAssertEqual(k.word(full: "Encender / Apagar", short: "Apagar"), "Apagar", "nie zwei Zeilen")
         } }
     }
 
@@ -112,10 +139,19 @@ final class WortTests: XCTestCase {
             passt(["pult.volume.short"], 98, 17, .semibold); passt(["pult.volume.short"], 98, 26, .semibold)
             passt(["key.mute"], 62, 16, .semibold, 0.7); passt(["key.unmute"], 62, 16, .semibold, 0.7)
             passt(["pult.pair"], 82, 17, .semibold, 0.6); passt(["check.open"], 82, 17, .semibold, 0.6)
-            for k in ["key.power", "tafel.power"] where Fit.width(t(k), 19) > 100 {
-                for w in t(k).split(separator: " ").map(String.init) { XCTAssertLessThanOrEqual(Fit.width(w, Fit.size([w], in: 92, 17)), 92.5, "\(code) „\(w)“") }
-            }
-            passt(["tab.tafel"], 111, 28, .semibold, 0.5)
+            for k in ["key.power", "key.powerOn"] { XCTAssertLessThanOrEqual(Fit.width(t(k), 19), 100, "\(code) „\(t(k))“") }
+            // 320 pt breit, normale und größte Schrift.
+            passt(ecken + ["key.info"], 72, 15, .medium); passt(ecken + ["key.info"], 80, 19, .semibold)
+            passt(reihe, 88, 15, .medium, 0.7); passt(reihe, 88, 19, .semibold, 0.7)
+            passt(["pult.channel"], 76, 26, .semibold, 0.5); passt(["pult.volume.short"], 76, 26, .semibold, 0.5)
+            passt(["key.mute"], 61, 16, .semibold, 0.7); passt(["key.unmute"], 61, 16, .semibold, 0.7)
+            for k in ["pult.pair", "check.open"] { passt([k], 74, 17, .semibold, 0.5); passt([k], 74, 24, .semibold, 0.5) }
+            passt(["kb.swipe"], 82, 26, .semibold, 0.5)
+            // Titel der Tafel: auf kleinen iPhones zweizeilig neben dem Fernseher, sonst eine Zeile.
+            let titel = t("tafel.title").split(separator: " ").map(String.init)
+            XCTAssertLessThanOrEqual(titel.count, 2, code)
+            for w in titel { XCTAssertLessThanOrEqual(Fit.width(w, Fit.size(titel, in: 84, 24, least: 0.5)), 84.5, "\(code) „\(w)“") }
+            passt(["tafel.title"], 187, 36, .semibold, 0.5)
         }
     }
 
@@ -140,6 +176,20 @@ final class WortTests: XCTestCase {
             + ["check.wifi.off", "check.wifi.other", "check.reach.fail", "check.allow.fail", "check.allow.pending", "check.speed.slow",
                "a11y.ok", "a11y.warn", "a11y.fail", "a11y.pending", "ds.device.3", "me.free", "conf.high", "conf.mid", "conf.low"]
         for k in keys { XCTAssertNotEqual(T(k), k) }
+    }
+
+    /// Wir speichern das Foto nicht, der KI-Dienst kann es kurz vorhalten: In jeder Sprache sagen alle Stellen beides.
+    func testDatenschutzWidersprichtSichNicht() throws {
+        for code in AppLang.codes {
+            let b = try texte(code)
+            let t = { (k: String) in b.localizedString(forKey: k, value: "FEHLT", table: nil) }
+            // Der Satzteil nach dem letzten Strichpunkt nennt den Dienst, der davor uns.
+            let kern = try XCTUnwrap(t("label.privacy").components(separatedBy: ". ").last, code)
+            XCTAssertTrue(kern.contains(";") || kern.contains(" ;"), code)
+            XCTAssertTrue(t("ds.sent.1").hasSuffix(kern), "\(code) „Was Zapuno speichert“")
+            let kamera = b.localizedString(forKey: "NSCameraUsageDescription", value: "FEHLT", table: "InfoPlist")
+            XCTAssertTrue(kamera.hasSuffix(kern), "\(code) Kamera-Abfrage")
+        }
     }
 
     func testZeilenImFernseher() {
@@ -186,35 +236,84 @@ final class EhrlichTests: XCTestCase {
         return (s, c)
     }
 
-    func testNachAusWirdNichtNochmalGesendet() async throws {
+    private func aus(_ c: Mitschrift) -> Int { c.keys.filter { $0 == .power }.count }
+
+    /// „Aus“ wird nie dauerhaft wirkungslos: Einmal erklärt Zapuno, dass Einschalten so nicht geht, der nächste Druck sendet wieder.
+    func testAusWirktImmerWieder() async throws {
         let (s, c) = pult(.lg)
         s.press(.volumeUp)
         try await warte { await s.volume?.level == 18 }
         s.press(.power)
         try await warte { await s.echo == .off }
         XCTAssertNil(s.volume, "die Zahl ist weg")
-        XCTAssertTrue(s.sentOff)
+        XCTAssertTrue(s.isOff)
+        XCTAssertFalse(s.isLit, "das Pult ist grau")
+        XCTAssertEqual(s.powerTitle, T("key.powerOn"))
         await s.refreshVolume()
         XCTAssertNil(s.volume, "auch eine späte Meldung bringt sie nicht zurück")
         s.press(.power)
         XCTAssertEqual(s.sheet, .powerOn)
+        XCTAssertFalse(s.isLit, "auch hinter dem Blatt")
         try await Task.sleep(nanoseconds: 300_000_000)
-        XCTAssertEqual(c.keys.filter { $0 == .power }.count, 1, "nichts gesendet")
-        // Jede andere Taste hebt das auf.
+        XCTAssertEqual(aus(c), 1, "nur erklärt, nicht gesendet")
         s.sheet = nil
-        s.press(.home)
-        try await warte { c.keys.contains(.home) }
+        XCTAssertEqual(s.powerTitle, T("key.power"))
         s.press(.power)
         try await warte { c.keys.filter { $0 == .power }.count == 2 }
         XCTAssertNil(s.sheet)
     }
 
-    func testWoEinschaltenGehtWirdImmerGesendet() async throws {
-        let (s, c) = pult(.samsung)
-        s.press(.power); s.press(.power)
-        try await warte { c.keys == [.power, .power] }
+    /// Abends aus, später mit der Original-Fernbedienung ein, die App blieb offen.
+    func testAusGiltNurKurz() async throws {
+        let (s, c) = pult(.lg)
+        s.offHold = 0.3
+        s.press(.power)
+        try await warte { await s.isOff }
+        try await warte { await !s.isOff }
+        XCTAssertFalse(s.sentOff)
+        s.press(.power)
+        try await warte { c.keys.filter { $0 == .power }.count == 2 }
         XCTAssertNil(s.sheet)
-        XCTAssertEqual(s.shown, T("tafel.power"), "Zapuno weiß nicht, ob er an- oder ausging")
+    }
+
+    func testAndereTasteUndRueckkehrHebenAusAuf() async throws {
+        let (s, c) = pult(.philips)
+        s.press(.power)
+        try await warte { await s.isOff }
+        s.press(.home)
+        try await warte { await !s.isOff }
+        XCTAssertTrue(s.isLit)
+        s.press(.power)
+        try await warte { await s.isOff }
+        s.pause()
+        await s.resume()
+        XCTAssertFalse(s.isOff)
+        s.press(.power)
+        try await warte { c.keys.filter { $0 == .power }.count == 3 }
+        XCTAssertNil(s.sheet)
+    }
+
+    /// Marken, deren Taste umschaltet: Ein zweiter Druck gleich danach schaltete den Fernseher wieder ein.
+    func testUmschaltendeMarkeGehtNichtVersehentlichWiederAn() async throws {
+        for b in [TVBrand.samsung, .sony, .roku, .androidTV] {
+            let (s, c) = pult(b), t = Date()
+            s.press(.power, now: t)
+            s.press(.power, now: t.addingTimeInterval(1))
+            try await Task.sleep(nanoseconds: 300_000_000)
+            XCTAssertEqual(c.keys, [.power], b.rawValue)
+            s.press(.power, now: t.addingTimeInterval(4))
+            try await warte { c.keys == [.power, .power] }
+            XCTAssertNil(s.sheet)
+            XCTAssertEqual(s.shown, T("tafel.power"), "Zapuno weiß nicht, ob er an- oder ausging")
+            XCTAssertTrue(s.isLit)
+            // Kam sie nicht an, zählt der nächste Druck sofort.
+            c.fehler = .timeout
+            s.press(.power, now: t.addingTimeInterval(8))
+            try await warte { await s.sheet == .error(.powerOff) }
+            c.fehler = nil
+            s.press(.power, now: t.addingTimeInterval(8.5))
+            try await warte { c.keys.count == 3 }
+        }
     }
 
     func testScheitertAusGiltEsNichtAlsAus() async throws {
@@ -290,6 +389,73 @@ final class EhrlichTests: XCTestCase {
         XCTAssertEqual(TVBrand.philips.word(.power), T("key.power"))
         XCTAssertEqual(TVBrand.sony.word(.power), T("tafel.power"))
         XCTAssertFalse(TVBrand.roku.hasColors)
+        // Roku kennt keine Sendernummern: keine Ziffern, keine Lieblingssender.
+        XCTAssertEqual(TVBrand.allCases.filter { !$0.hasDigits }, [.roku])
+    }
+
+    /// Der Name des Senders steht erst da, wenn alle Ziffern und OK angekommen sind.
+    func testLieblingssenderErstWennAllesAnkam() async throws {
+        let (s, c) = pult(.samsung)
+        s.tune("12", name: "ARD")
+        try await warte { c.keys.count == 1 }
+        XCTAssertNil(s.shown)
+        try await warte { await s.shown == "ARD" }
+        XCTAssertEqual(c.keys, [.digit1, .digit2, .ok])
+        XCTAssertEqual(s.tint, .channel)
+        let (r, streikt) = pult(.lg)
+        streikt.fehler = .unsupportedKey
+        r.tune("12", name: "ARD")
+        try await warte { await r.note == .unsupportedKey }
+        streikt.fehler = nil
+        try await Task.sleep(nanoseconds: 800_000_000)
+        XCTAssertEqual(streikt.keys, [], "kein halber Sender")
+        XCTAssertNil(r.shown)
+    }
+
+    /// Im Hintergrund endet alles: Wartendes, Festgehaltenes und Schieben kommen nach der Rückkehr nicht mehr an.
+    func testNachDemHintergrundKommtNichtsNach() async throws {
+        let (s, c) = pult(.roku)
+        c.bremse = 0.4
+        s.press(.ok)
+        s.press(.home)
+        s.slide(6)
+        try await Task.sleep(nanoseconds: 100_000_000)
+        s.pause()
+        s.press(.volumeUp, again: true)
+        XCTAssertEqual(s.owed, 0)
+        await s.resume()
+        try await Task.sleep(nanoseconds: 1_500_000_000)
+        XCTAssertFalse(c.keys.contains(.home))
+        XCTAssertFalse(c.keys.contains(.volumeUp))
+        XCTAssertNil(s.sheet)
+        XCTAssertNil(s.note, "keine Fehlermeldung für etwas, das niemand mehr erwartet")
+        s.press(.back)
+        try await warte { c.keys.contains(.back) }
+    }
+
+    /// 16 pt = ein Schritt, auch wenn der Finger schneller ist als der Fernseher.
+    func testSchnellesSchiebenVerliertKeinenSchritt() async throws {
+        let (s, c) = pult(.lg)
+        c.bremse = 0.03
+        s.slide(10)
+        try await warte { c.keys.count == 10 }
+        XCTAssertEqual(Set(c.keys), [.volumeUp])
+        // Losgelassen: Was noch offen ist, verfällt (höchstens drei sind schon unterwegs).
+        s.slide(-10)
+        s.endSlide()
+        try await Task.sleep(nanoseconds: 500_000_000)
+        XCTAssertLessThanOrEqual(c.keys.filter { $0 == .volumeDown }.count, 3)
+    }
+
+    func testAntwortHatDieFarbeDerTaste() async throws {
+        let (s, _) = pult(.lg)
+        for (key, farbe) in [(TVKey.channelUp, TVStore.Tint.channel), (.volumeUp, .tone), (.left, .steer), (.digit4, .steer)] {
+            s.press(key)
+            try await warte { await s.tint == farbe }
+        }
+        s.press(.power)
+        try await warte { await s.echo == .off }
+        XCTAssertNil(s.tint)
     }
 
     func testTastgefuehl() {
@@ -355,7 +521,7 @@ final class SucheTests: XCTestCase {
     func testNichtsGefundenErstNachEinerWeile() async throws {
         let (_, _, c) = aufbau()
         c.patience = 1
-        c.scan = { _ in [] }
+        c.scan = { _, _ in [] }
         c.search()
         try await Task.sleep(nanoseconds: 400_000_000)
         XCTAssertEqual(c.phase, .searching)
@@ -369,7 +535,7 @@ final class SucheTests: XCTestCase {
     func testTrefferErscheintSofortUndMitDerErwartetenMarke() async throws {
         let (s, n, c) = aufbau()
         n.expectedBrand = .roku
-        c.scan = { [FoundTV(host: "192.0.2.7", brand: $0 ?? .lg, name: "Küche", model: "")] }
+        c.scan = { brand, _ in [FoundTV(host: "192.0.2.7", brand: brand ?? .lg, name: "Küche", model: "")] }
         c.search()
         try await warte(3) { await c.phase == .found }
         XCTAssertEqual(c.found.map(\.brand), [.roku])
@@ -379,6 +545,25 @@ final class SucheTests: XCTestCase {
         try await warte { await c.step == nil }
         XCTAssertEqual(s.current?.name, "Küche")
         XCTAssertEqual(n.path, [], "zurück am Pult")
+    }
+
+    /// Der erste Treffer steht da, während die Suche weiterläuft; spätere kommen darunter.
+    func testErsterTrefferWartetNichtAufDasEnde() async throws {
+        let (_, _, c) = aufbau()
+        let a = FoundTV(host: "192.0.2.9", brand: .roku, name: "A", model: ""), b = FoundTV(host: "192.0.2.3", brand: .philips, name: "B", model: "")
+        c.scan = { _, melde in
+            await melde(a)
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            return [b, a]
+        }
+        c.search()
+        try await warte(2) { await c.phase == .found }
+        XCTAssertEqual(c.found, [a])
+        XCTAssertTrue(c.isSearching)
+        try await warte { await !c.isSearching }
+        XCTAssertEqual(c.found, [a, b], "was dasteht, rückt nicht weg")
+        c.stopSearch()
+        XCTAssertFalse(c.isSearching)
     }
 
     func testBeispielKostetNichtsZweiterFuehrtZurBezahlseite() async throws {

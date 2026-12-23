@@ -108,7 +108,14 @@ enum TVFinder {
     /// Prüft eine Adresse (auch für „IP von Hand“).
     static func identify(host: String, prefer: TVBrand? = nil, only: TVBrand? = nil) async -> FoundTV? {
         let order = only.map { [$0] } ?? prefer.map { p in [p] + probes.filter { $0 != p } } ?? probes
-        for brand in order where await isOpen(host: host, port: brand.probePort) {
+        // Alle Anschlüsse gleichzeitig: Eine leere Adresse kostet so einmal 0,6 s statt sechsmal.
+        let open = await withTaskGroup(of: TVBrand?.self) { g -> Set<TVBrand> in
+            for b in order { g.addTask { await isOpen(host: host, port: b.probePort) ? b : nil } }
+            var out: Set<TVBrand> = []
+            for await b in g { if let b { out.insert(b) } }
+            return out
+        }
+        for brand in order where open.contains(brand) {
             guard let tv = await confirm(host: host, brand: brand) else { continue }
             // Philips mit Google TV: über Google steuern (die eigene Philips-Schnittstelle verlangt dort eine andere Kopplung).
             if tv.brand == .philips, await isOpen(host: host, port: TVBrand.androidTV.probePort) {
@@ -119,18 +126,19 @@ enum TVFinder {
         return nil
     }
 
-    /// Ganzes /24-Netz, in Paketen zu 32 Adressen gleichzeitig.
+    /// Ganzes /24-Netz, in Paketen zu 24 Adressen gleichzeitig (mal sechs Anschlüsse; iOS erlaubt nicht beliebig viele).
     /// `only`: nur nach dieser Marke sehen (schnell, für die Suche nach einem umgezogenen Fernseher).
-    static func scan(prefer: TVBrand? = nil, only: TVBrand? = nil) async -> [FoundTV] {
+    /// `onFound`: jeder Treffer, sobald er da ist.
+    static func scan(prefer: TVBrand? = nil, only: TVBrand? = nil, onFound: (FoundTV) async -> Void = { _ in }) async -> [FoundTV] {
         guard let own = LocalNet.wifiAddress() else { return [] }
         let hosts = LocalNet.neighbours(of: own)
         var found: [FoundTV] = []
-        for chunk in stride(from: 0, to: hosts.count, by: 32).map({ Array(hosts[$0..<min($0 + 32, hosts.count)]) }) {
+        for chunk in stride(from: 0, to: hosts.count, by: 24).map({ Array(hosts[$0..<min($0 + 24, hosts.count)]) }) {
             // Neu gestartet oder verlassen: nicht weiter das WLAN abfragen.
             if Task.isCancelled { break }
             await withTaskGroup(of: FoundTV?.self) { g in
                 for h in chunk { g.addTask { await identify(host: h, prefer: prefer, only: only) } }
-                for await r in g { if let r { found.append(r) } }
+                for await r in g { if let r { found.append(r); await onFound(r) } }
             }
         }
         return sortFound(found, prefer: prefer)
@@ -212,24 +220,57 @@ struct ConnectionCheck: Equatable {
     /// `detailKey` nur, wo etwas zu tun ist.
     struct Line: Equatable { let key: String; let status: Status; var detailKey: String? = nil; var ms: Int? = nil }
 
+    /// Was der Fernseher zum Zugriff sagt. `unclear`: keine brauchbare Antwort, er wacht vielleicht gerade auf.
+    enum Access: Equatable {
+        case ok, denied, unpaired, unsupported, unclear
+
+        init(after e: TVError) {
+            self = switch e {
+            case .denied: .denied
+            case .needsPairing: .unpaired
+            case .unsupportedModel: .unsupported
+            default: .unclear
+            }
+        }
+
+        /// Der Satz dazu (nil: alles gut).
+        var detailKey: String? {
+            switch self {
+            case .ok: nil
+            case .denied: "check.allow.fail"
+            case .unpaired: "check.allow.pending"
+            case .unsupported: "err.model"
+            case .unclear: "err.timeout"
+            }
+        }
+    }
+
     var lines: [Line]
+    /// Hilft nur neu koppeln? Bei einer unklaren Antwort nie.
+    var needsPairing = false
 
     /// 1 gleiches WLAN · 2 Fernseher erreichbar · 3 Zugriff erlaubt · 4 Antwortzeit. Der erste Fehler bestimmt den nächsten Schritt.
-    static func evaluate(onWifi: Bool, sameSubnet: Bool, reachable: Bool, allowed: Bool?, ms: Int?) -> ConnectionCheck {
+    static func evaluate(onWifi: Bool, sameSubnet: Bool, reachable: Bool, access: Access, ms: Int?) -> ConnectionCheck {
         var l: [Line] = []
         l.append(Line(key: "check.wifi", status: onWifi && sameSubnet ? .ok : .fail,
                       detailKey: !onWifi ? "check.wifi.off" : (sameSubnet ? nil : "check.wifi.other")))
         guard onWifi && sameSubnet else { return ConnectionCheck(lines: l + pending(from: 2)) }
         l.append(Line(key: "check.reach", status: reachable ? .ok : .fail, detailKey: reachable ? nil : "check.reach.fail"))
         guard reachable else { return ConnectionCheck(lines: l + pending(from: 3)) }
-        switch allowed {
-        case .some(true): l.append(Line(key: "check.allow", status: .ok))
-        case .some(false): return ConnectionCheck(lines: l + [Line(key: "check.allow", status: .fail, detailKey: "check.allow.fail")] + pending(from: 4))
-        case .none: return ConnectionCheck(lines: l + [Line(key: "check.allow", status: .fail, detailKey: "check.allow.pending")] + pending(from: 4))
+        guard access == .ok else {
+            return ConnectionCheck(lines: l + [Line(key: "check.allow", status: .fail, detailKey: access.detailKey)] + pending(from: 4),
+                                   needsPairing: access == .denied || access == .unpaired)
         }
+        l.append(Line(key: "check.allow", status: .ok))
         let fast = (ms ?? 9999) < 250
         l.append(Line(key: "check.speed", status: fast ? .ok : .warn, detailKey: fast ? nil : "check.speed.slow", ms: ms))
         return ConnectionCheck(lines: l)
+    }
+
+    /// Noch kein Fernseher gespeichert: Es gibt nichts zu prüfen außer dem WLAN.
+    static func withoutTV(onWifi: Bool) -> ConnectionCheck {
+        guard onWifi else { return evaluate(onWifi: false, sameSubnet: false, reachable: false, access: .unclear, ms: nil) }
+        return ConnectionCheck(lines: [Line(key: "check.wifi", status: .pending), Line(key: "check.reach", status: .fail, detailKey: "err.none")] + pending(from: 3))
     }
 
     private static func pending(from n: Int) -> [Line] {

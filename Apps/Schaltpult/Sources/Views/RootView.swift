@@ -28,10 +28,22 @@ struct RootView: View {
         .modifier(Dialogs())
         .task(id: store.current?.id) { await store.probe() }
         // Während die App offen im Hintergrund lag, kann der Router dem Fernseher eine neue Adresse gegeben haben.
-        .onChange(of: phase) { _, now in if now == .active { Task { await store.probe() } } }
+        .onChange(of: phase) { _, now in if now == .active { Task { await store.resume() } } else { store.pause() } }
+        // VoiceOver: Die Seiten liegen nur übereinander, iOS merkt den Wechsel nicht von selbst.
+        .onChange(of: nav.path) { _, _ in tellScreenChanged() }
+        .onChange(of: connector.step) { _, _ in tellScreenChanged() }
         // Jeder Weg zum Kauf führt zu derselben Seite, auch der aus dem Kern.
         .onChange(of: core.isPaywallPresented, initial: true) { _, on in
             if on { core.isPaywallPresented = false; nav.open(.full) }
+        }
+    }
+
+    private func tellScreenChanged() {
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        Task { @MainActor in
+            // Erst wenn die neue Seite steht, sonst bleibt der Fokus auf der alten.
+            try? await Task.sleep(for: .milliseconds(350))
+            UIAccessibility.post(notification: .screenChanged, argument: nil)
         }
     }
 
@@ -66,7 +78,8 @@ private struct Dialogs: ViewModifier {
         @Bindable var store = store
         @Bindable var connector = connector
         content
-            .sheet(item: $store.sheet) { SentenceSheet(sheet: $0) }
+            // Danach nachsehen, ob er wirklich aus ist, statt es zu behaupten.
+            .sheet(item: $store.sheet, onDismiss: { Task { await store.probe(searching: false) } }) { SentenceSheet(sheet: $0) }
             .alert(T("devices.ask.title", connector.move?.old.name ?? ""),
                    isPresented: Binding(get: { connector.move != nil }, set: { if !$0 { connector.move = nil } }),
                    presenting: connector.move) { m in

@@ -41,7 +41,7 @@
 "ds.never" = "Nunca";
 "ds.never.1" = "Os botões premidos, os canais e o texto escrito só vão para o seu televisor, na sua própria Wi-Fi.";
 "ds.sent" = "É enviado";
-"ds.sent.1" = "Só quando fotografa uma etiqueta: essa única foto para leitura; depois não é guardada.";
+"ds.sent.1" = "Só quando fotografa uma etiqueta: essa única foto para leitura. Não a guardamos; o serviço de IA pode conservá-la por pouco tempo.";
 "err.denied" = "O televisor recusou.";
 "err.key" = "Botão desconhecido.";
 "err.pair" = "O Zapuno já não está emparelhado com este televisor.";
@@ -80,7 +80,7 @@
 "key.volUp" = "Subir volume";
 "label.demo" = "Resultado de exemplo – a leitura ainda não está configurada.";
 "label.find" = "Encontrar o televisor na Wi-Fi";
-"label.privacy" = "Só esta foto é enviada para leitura e depois não é guardada.";
+"label.privacy" = "Só esta foto é enviada. Não a guardamos; o serviço de IA pode conservá-la por pouco tempo.";
 "label.retake.closer" = "Mais perto, outra vez";
 "label.retake.less_glare" = "Menos reflexos, outra vez";
 "label.retake.other" = "Tirar outra foto";
@@ -159,7 +159,7 @@
 "devices.shot.name" = "Sala";
 "plus.b1" = "Todos os televisores que tiver";
 "plus.b2" = "Verificar etiquetas sem limite (grátis: 3)";
-"plus.free" = "Um televisor com todas as teclas, painel, teclado e apps continua grátis.";
+"plus.free" = "Um televisor com todas as teclas, a vista grande, teclado e apps continua grátis.";
 "plus.once.note" = "Sem subscrição";
 "plus.year.note" = "Cancele quando quiser";
 "plus.buy.once" = "Comprar o Zapuno Completo";
@@ -211,7 +211,7 @@
 "key.pause" = "Pausa";
 "kb.play" = "Reproduzir";
 "kb.swipe" = "Deslizar";
-"kb.tapOK" = "Tocar é OK";
+"kb.tapOK" = "Tocar = OK";
 "tv.silent.sub" = "Não responde.";
 "tv.repair" = "Volte a emparelhar";
 "tv.repair.sub" = "Sem ligação.";
@@ -222,7 +222,7 @@
 "common.back" = "Voltar";
 "tafel.back" = "Voltar ao comando";
 "tafel.back.short" = "Comando";
-"tafel.firstHint" = "Manter 2 s e escolher canais";
+"tafel.firstHint" = "Mantenha o cadeado em cima 2 s e escolha canais";
 "apps.last" = "última aberta";
 "devices.on.now" = "Já está ligado";
 "devices.failed" = "Não funcionou";
@@ -275,3 +275,5 @@
 "a11y.warn" = "Atenção";
 "a11y.fail" = "Erro";
 "a11y.pending" = "Ainda não verificado";
+"key.powerOn" = "Ligar";
+"tafel.title" = "Teclas grandes";

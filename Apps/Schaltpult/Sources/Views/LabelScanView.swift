@@ -239,7 +239,7 @@ struct LabelResultView: View {
 }
 
 /// Zeile, die sich aufklappen lässt.
-private struct FoldRow<Content: View>: View {
+struct FoldRow<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var still
     let title: String
     let value: String?

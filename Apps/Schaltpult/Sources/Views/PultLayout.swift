@@ -12,6 +12,7 @@ struct PultLayout: Equatable {
 
     /// Mitte der Kopfzeile.
     let headY: CGFloat
+    let pillarWidth: CGFloat
     let pillarTop: CGFloat
     let pillarHeight: CGFloat
     let ringMid: CGPoint
@@ -21,77 +22,95 @@ struct PultLayout: Equatable {
     let reach: CGFloat
     /// Quelle, Ziffern, Zurück, Start.
     let corners: [CGPoint]
+    let cornerSize: CGSize
     let rowY: CGFloat
     let digits: CGRect
     let colorsY: CGFloat
 
-    static let pillarWidth: CGFloat = 108
-
     init(size: CGSize, safeTop: CGFloat, large: Bool) {
         // iPad und sehr breite Fenster: 393 breit, mittig.
-        width = size.width > 500 ? 393 : size.width
+        let width: CGFloat = size.width > 500 ? 393 : size.width
+        let small = size.height < 750
+        // 320 pt: iPhone SE und mini mit größerer Anzeige. Schmalere Säulen, kleinerer Ring, sonst dieselbe Aufteilung.
+        let narrow = width < 360
+        self.width = width
         height = size.height
         self.large = large
-        small = size.height < 750
-
-        // Alles hängt am unteren Rand: Auf höheren Geräten wächst nur der Platz unter der Kopfzeile.
-        let drop = size.height - (small ? 667 : 852)
-        let top = (small ? (large ? 64 : 68) : 112) + drop
-        let full: CGFloat = small ? (large ? 196 : 214) : 300
-        // Zu wenig Höhe: erst die Luft über der unteren Reihe nehmen, dann die Säulen kürzen.
-        let missing = max(0, safeTop + (small ? (large ? 44 : 48) : 53) - top)
-        let lift = min(small ? 6 : 10, missing)
-        let down = drop + lift
+        self.small = small
+        pillarWidth = narrow ? 0.27 * width : 108
+        cornerSize = CGSize(width: large ? (narrow ? 80 : 90) : 64, height: 64)
         headY = safeTop + 22
-        pillarTop = top + missing
-        pillarHeight = full - (missing - lift)
 
-        let mid = width / 2
-        if small {
-            ring = large ? 100 : 118
-            ok = large ? 44 : 48
-            ringMid = CGPoint(x: mid, y: (large ? 440 : 421) + down)
-            let x: CGFloat = large ? 56 : 44
-            let ys: [CGFloat] = large ? [302, 538] : [326, 516]
-            corners = ys.flatMap { [CGPoint(x: x, y: $0 + down), CGPoint(x: size.width > 500 ? 393 - x : size.width - x, y: $0 + down)] }
-            rowY = (large ? 622 : 630) + drop
-            digits = CGRect(x: 16, y: 298 + down, width: width - 32, height: 216)
-            colorsY = 522 + down
+        let x: CGFloat, ys: [CGFloat], middle: CGFloat
+        if small && size.height - safeTop < 600 {
+            // 320 × 568: Alles rückt zusammen, die Säulen nehmen auf, was übrig ist.
+            let more = size.height - 568
+            pillarTop = safeTop + 48
+            pillarHeight = 196 + more
+            ring = large ? 92 : 100
+            ok = 44
+            middle = 384 + more
+            x = large ? 44 : 40
+            ys = [300 + more, 469 + more]
+            rowY = (large ? 535 : 537) + more
+            digits = CGRect(x: 16, y: 268 + more, width: width - 32, height: 178)
+            colorsY = (large ? 452 : 456) + more
         } else {
-            ring = large ? 116 : 136
-            ok = large ? 50 : 54
-            ringMid = CGPoint(x: mid, y: (large ? 582 : 588) + down)
-            let x: CGFloat = large ? 52 : 48
-            let ys: [CGFloat] = large ? [456, 688] : [464, 712]
-            corners = ys.flatMap { [CGPoint(x: x, y: $0 + down), CGPoint(x: size.width > 500 ? 393 - x : size.width - x, y: $0 + down)] }
-            rowY = (large ? 780 : 796) + drop
-            digits = CGRect(x: 16, y: 432 + down, width: width - 32, height: 234)
-            colorsY = 678 + down
+            // Alles hängt am unteren Rand: Auf höheren Geräten wächst nur der Platz unter der Kopfzeile.
+            let drop = size.height - (small ? 667 : 852)
+            let top: CGFloat = (small ? (large ? 64 : 68) : 112) + drop
+            let full: CGFloat = small ? (large ? 196 : 214) : 300
+            // Zu wenig Höhe: erst die Luft über der unteren Reihe nehmen, dann die Säulen kürzen.
+            let missing = max(0, safeTop + (small ? 48 : 53) - top)
+            let lift = min(small ? 6 : 10, missing)
+            let down = drop + lift
+            pillarTop = top + missing
+            pillarHeight = full - (missing - lift)
+            if small {
+                ring = large ? (narrow ? 92 : 100) : (narrow ? 104 : 118)
+                ok = large ? 44 : (narrow ? 46 : 48)
+                middle = (large ? 440 : 421) + down
+                x = large ? (narrow ? 44 : 56) : (narrow ? 40 : 44)
+                ys = large ? [302 + down, 538 + down] : [326 + down, 516 + down]
+                rowY = (large ? 622 : 630) + drop
+                digits = CGRect(x: 16, y: 298 + down, width: width - 32, height: 216)
+                colorsY = 522 + down
+            } else {
+                ring = large ? 116 : 136
+                ok = large ? 50 : 54
+                middle = (large ? 582 : 588) + down
+                x = large ? 52 : 48
+                ys = large ? [456 + down, 688 + down] : [464 + down, 712 + down]
+                rowY = (large ? 780 : 796) + drop
+                digits = CGRect(x: 16, y: 432 + down, width: width - 32, height: 234)
+                colorsY = 678 + down
+            }
         }
+        ringMid = CGPoint(x: width / 2, y: middle)
+        corners = ys.flatMap { [CGPoint(x: x, y: $0), CGPoint(x: width - x, y: $0)] }
         reach = large ? (ring + ok) / 2 : ring * 0.706
     }
 
-    var pillarSize: CGSize { CGSize(width: Self.pillarWidth, height: pillarHeight) }
+    var pillarSize: CGSize { CGSize(width: pillarWidth, height: pillarHeight) }
     var channel: CGRect { CGRect(origin: CGPoint(x: 16, y: pillarTop), size: pillarSize) }
-    var volume: CGRect { CGRect(origin: CGPoint(x: width - 16 - Self.pillarWidth, y: pillarTop), size: pillarSize) }
+    var volume: CGRect { CGRect(origin: CGPoint(x: width - 16 - pillarWidth, y: pillarTop), size: pillarSize) }
     /// Platz zwischen den Säulen.
-    var gap: CGFloat { width - 32 - 2 * Self.pillarWidth }
+    var gap: CGFloat { width - 32 - 2 * pillarWidth }
 
     /// Stumm: Unterkante bündig mit den Säulen.
     var mute: CGRect {
-        let h: CGFloat = small ? 56 : 64
-        return CGRect(x: width / 2 - 54, y: pillarTop + pillarHeight - h, width: 108, height: h)
+        let h: CGFloat = small ? 56 : 64, w = min(108, gap - 8)
+        return CGRect(x: (width - w) / 2, y: pillarTop + pillarHeight - h, width: w, height: h)
     }
     var tv: CGRect {
         let w = min(gap - 20, 150), h = small ? w * 0.71 : w * 0.768
         return CGRect(x: (width - w) / 2, y: pillarTop + (pillarHeight - mute.height - h - 10) / 2, width: w, height: h)
     }
-    var cornerSize: CGSize { CGSize(width: large ? 90 : 64, height: 64) }
     var rowHeight: CGFloat { large ? 64 : 56 }
     static let colorHeight: CGFloat = 44
 }
 
-/// Maße der Tafel, nach denselben Regeln.
+/// Maße der Tafel, nach denselben Regeln. Nichts rollt, auch nicht auf dem kleinsten iPhone mit größter Schrift.
 struct TafelLayout: Equatable {
     let width: CGFloat
     let height: CGFloat
@@ -100,44 +119,57 @@ struct TafelLayout: Equatable {
     let headY: CGFloat
     /// Fernseher oben links (kleines iPhone: zwischen Titel und Schloss).
     let tv: CGRect
+    /// Kleines iPhone: Band unter dem Kopf für „Prüfen“ oder den Hinweis. Sonst steht beides neben dem Fernseher.
+    let band: CGRect?
     let volume: CGRect
     let channel: CGRect
+    /// Lieblingssender; leer, wenn die Marke keine Sendernummern annimmt.
     let circles: [CGRect]
     let power: CGRect
     let backY: CGFloat
+    let backHeight: CGFloat
 
-    init(size: CGSize, safeTop: CGFloat, large: Bool) {
-        width = size.width > 500 ? 393 : size.width
+    init(size: CGSize, safeTop: CGFloat, large: Bool, favourites: Bool = true) {
+        let width: CGFloat = size.width > 500 ? 393 : size.width, w = width - 32
+        self.width = width
         height = size.height
         self.large = large
-        // Mit größter Schrift gelten auch auf dem kleinen iPhone die großen Maße; dort rollt die Seite.
-        small = size.height < 750 && !large
-        let w = width - 32
-        if small {
-            let drop = size.height - 667 + max(0, safeTop - 20)
-            headY = safeTop + 23
-            tv = CGRect(x: width / 2 - 44, y: safeTop + 2, width: 84, height: 54)
-            volume = CGRect(x: 16, y: 132 + drop, width: w, height: 100)
-            channel = CGRect(x: 16, y: 240 + drop, width: w, height: 100)
-            circles = Self.circles(96, y: 350 + drop, width: width)
-            power = CGRect(x: 16, y: 460 + drop, width: w, height: 68)
-            backY = min(632 + drop, size.height - 30)
+        small = size.height < 750
+        // Ein/Aus rückt an die Stelle der Lieblingssender, wenn es keine gibt: kein Loch.
+        let side: CGFloat, rowY: CGFloat, powerGap: CGFloat, powerHeight: CGFloat
+        if size.height < 750 {
+            let tiny = size.height - safeTop < 600
+            let h: CGFloat = tiny ? 98 : (large ? 118 : 100)
+            headY = safeTop + 30
+            tv = CGRect(x: width / 2 - 44, y: safeTop + 2, width: 88, height: 56)
+            band = CGRect(x: 16, y: safeTop + 74, width: w, height: 44)
+            volume = CGRect(x: 16, y: safeTop + 128, width: w, height: h)
+            channel = CGRect(x: 16, y: safeTop + 128 + h + (tiny ? 6 : 8), width: w, height: h)
+            side = tiny ? 88 : min(96, (w - 16) / 3)
+            rowY = channel.maxY + (tiny ? 6 : 10)
+            powerGap = tiny ? 12 : 16
+            powerHeight = tiny ? 52 : (large ? 64 : 68)
+            backHeight = tiny ? 44 : 48
+            backY = size.height - (tiny ? 28 : 35)
         } else {
             let drop = size.height - 852
-            headY = safeTop + 24
-            tv = CGRect(x: 24, y: safeTop + 53, width: 112, height: 72)
-            let first = (large ? 210 : 214) + drop
-            let down = drop + min(max(0, tv.maxY + 18 - first), large ? 26 : 36)
+            let box = CGRect(x: 24, y: safeTop + 53, width: 112, height: 72)
+            let first: CGFloat = (large ? 210 : 214) + drop
+            let down = drop + min(max(0, box.maxY + 18 - first), large ? 26 : 36)
             let h: CGFloat = large ? 148 : 132
+            headY = safeTop + 24
+            tv = box
+            band = nil
             volume = CGRect(x: 16, y: (large ? 210 : 214) + down, width: w, height: h)
             channel = CGRect(x: 16, y: (large ? 366 : 356) + down, width: w, height: h)
-            circles = Self.circles(min(large ? 112 : 115, (w - 16) / 3), y: (large ? 526 : 504) + down, width: width)
-            power = CGRect(x: 16, y: (large ? 650 : 630) + down, width: w, height: large ? 84 : 92)
+            side = min(large ? 112 : 115, (w - 16) / 3)
+            rowY = (large ? 526 : 504) + down
+            powerGap = 28
+            powerHeight = large ? 78 : 92
+            backHeight = 56
             backY = (large ? 798 : 796) + drop
         }
-    }
-
-    private static func circles(_ d: CGFloat, y: CGFloat, width: CGFloat) -> [CGRect] {
-        (0..<3).map { CGRect(x: 16 + (width - 32 - d) / 2 * CGFloat($0), y: y, width: d, height: d) }
+        circles = favourites ? (0..<3).map { CGRect(x: 16 + (w - side) / 2 * CGFloat($0), y: rowY, width: side, height: side) } : []
+        power = CGRect(x: 16, y: (favourites ? rowY + side : channel.maxY) + powerGap, width: w, height: powerHeight)
     }
 }

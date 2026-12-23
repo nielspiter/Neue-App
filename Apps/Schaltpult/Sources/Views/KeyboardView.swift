@@ -39,7 +39,7 @@ struct KeyboardView: View {
 
     private var line: some View {
         HStack(spacing: 12) {
-            TextField(T("kb.placeholder"), text: $text)
+            TextField(T("kb.placeholder"), text: $text, prompt: Text(T("kb.placeholder")).foregroundColor(Palette.hint))
                 .focused($focused)
                 .submitLabel(.send)
                 .onSubmit(send)
@@ -67,10 +67,13 @@ struct KeyboardView: View {
         else if store.current?.brand == .androidTV { Text(T("kb.atvHint")).foregroundStyle(Palette.sub) }
     }
 
+    /// Dieselbe Breite wie auf dem Pult.
+    private var pillar: CGFloat { Screen.isNarrow ? 86 : 108 }
+
     private func surfaces(_ area: CGSize) -> some View {
         HStack(spacing: 12) {
-            SwipePad(size: CGSize(width: max(100, area.width - 120), height: area.height))
-            VolumePillar(size: CGSize(width: 108, height: area.height), large: size.isAccessibilitySize)
+            SwipePad(size: CGSize(width: max(100, area.width - pillar - 12), height: area.height), large: size.isAccessibilitySize)
+            VolumePillar(size: CGSize(width: pillar, height: area.height), large: size.isAccessibilitySize)
         }
     }
 
@@ -83,7 +86,10 @@ struct KeyboardView: View {
             if sent {
                 text = ""
                 if UIAccessibility.isVoiceOverRunning { AccessibilityNotification.Announcement(T("kb.sent")).post() }
-            } else { failed = store.lastError }
+            } else {
+                failed = store.lastError
+                if let failed, UIAccessibility.isVoiceOverRunning { AccessibilityNotification.Announcement(T(failed.messageKey)).post() }
+            }
             sending = false
         }
     }
@@ -93,23 +99,25 @@ struct KeyboardView: View {
 private struct SwipePad: View {
     @Environment(TVStore.self) private var store
     let size: CGSize
+    let large: Bool
 
     var body: some View {
-        let ready = store.link == .ready
+        let ready = store.isLit, shape = Pillar(side: .left, outer: 54, inner: 22), room = max(40, size.width - 108)
         ZStack {
-            Pillar(side: .left, outer: 54, inner: 22).fill(ready ? Palette.steer : Palette.idle)
+            shape.fill(ready ? Palette.pad : Palette.idle)
+            GlowEdge(shape: shape, color: Palette.onPad, on: ready)
             VStack(spacing: 4) {
-                Text(T("kb.swipe")).font(.system(size: 20, weight: .semibold)).foregroundStyle(Palette.ink)
-                Text(T("kb.tapOK")).font(.system(size: 15)).foregroundStyle(Palette.sub)
+                Text(T("kb.swipe")).font(.system(size: Fit.size([T("kb.swipe")], in: room, large ? 26 : 20, least: 0.5), weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(T("kb.tapOK")).font(.system(size: Fit.size(T("kb.tapOK").split(separator: " ").map(String.init), in: room, large ? 20 : 15, least: 0.7, weight: .medium))).foregroundStyle(Palette.sub)
             }
-            .multilineTextAlignment(.center).minimumScaleFactor(0.7).frame(width: size.width - 124)
+            .multilineTextAlignment(.center).frame(width: room)
             arrow(.up, "chevron.up", 0, -1)
             arrow(.down, "chevron.down", 0, 1)
             arrow(.left, "chevron.left", -1, 0)
             arrow(.right, "chevron.right", 1, 0)
         }
         .frame(width: size.width, height: size.height)
-        .contentShape(Pillar(side: .left, outer: 54, inner: 22))
+        .contentShape(shape)
         .onTapGesture { store.press(.ok) }
         .highPriorityGesture(DragGesture(minimumDistance: 18).onEnded { v in
             let dx = v.translation.width, dy = v.translation.height
@@ -129,7 +137,7 @@ private struct SwipePad: View {
         let edge: CGFloat = size.height < 220 ? 30 : 44
         return Button { store.press(key) } label: {
             Image(systemName: symbol).font(.system(size: 25, weight: .semibold))
-                .foregroundStyle(store.link == .ready ? Palette.blue : Palette.sub)
+                .foregroundStyle(store.isLit ? Palette.blue : Palette.sub)
                 .frame(width: 56, height: 56).contentShape(Rectangle())
         }
         .buttonStyle(PressShrink())

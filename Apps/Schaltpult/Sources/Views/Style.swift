@@ -12,18 +12,31 @@ enum Palette {
     static let rim = dyn(0x8A90AC, 0x6E7492)
     /// Umriss der App-Pillen.
     static let pill = dyn(0xC9CEE0, 0x3A4060)
+    /// Gewähltes (Geräte, Preis, zuletzt geöffnete App).
     static let steer = dyn(0xE3EAFF, 0x1D2850)
+    /// Steuern: Kreis, Ziffern, Wischfläche. Dunkel sind alle Tastenflächen gleich ruhig, die Farbe trägt nur Kontur und Zeichen.
+    static let pad = dyn(0xE3EAFF, 0x181B28)
+    static let onPad = dyn(0x151A33, 0x7F9BFF)
     static let blue = dyn(0x2F55F0, 0x7E9BFF)
     static let onBlue = dyn(0xFFFFFF, 0x0A0C16)
-    static let tone = dyn(0xFFEFB0, 0x4A3C04)
-    static let onTone = dyn(0x151A33, 0xFFD23F)
-    static let channel = dyn(0xFFE0DA, 0x57251E)
-    static let onChannel = dyn(0x151A33, 0xFF9B8A)
+    static let tone = dyn(0xFFEFB0, 0x181B28)
+    static let onTone = dyn(0x151A33, 0xFFD43B)
+    static let channel = dyn(0xFFE0DA, 0x181B28)
+    static let onChannel = dyn(0x151A33, 0xFFA08C)
     /// Flächen ohne Verbindung.
     static let idle = dyn(0xEEF0F6, 0x1A1D2E)
     /// Farbtasten, leere Codefelder, gesperrter Knopf.
     static let neutral = dyn(0xF1F3FA, 0x1A1D2E)
     static let bad = dyn(0xC5301F, 0xFF8F80)
+    /// Vorgabetext in leeren Feldern.
+    static let hint = dyn(0x686E88, 0xA3A9C8)
+    /// Der Fernseher antwortet in der Farbe der Taste, hell und dunkel gleich; `echoRest` ist der leere Teil über dem Pegel.
+    static let echoChannel = dyn(0xFFB3A6, 0xFFB3A6)
+    static let echoTone = dyn(0xFFD95A, 0xFFD95A)
+    static let echoRest = dyn(0xFFFFFF, 0xFFF3C4)
+    static let echoSteer = dyn(0x2B55EE, 0x2B55EE)
+    static let onEcho = dyn(0x0F1430, 0x0F1430)
+    static let onEchoSteer = dyn(0xFFFFFF, 0xFFFFFF)
     /// Marke im gezeichneten Fernseher (die Scheibe ist `blue`).
     static let markChannel = dyn(0xFFB3A6, 0xFF9C8C)
     static let markTone = dyn(0xFFDB66, 0xFFD23F)
@@ -51,7 +64,7 @@ enum StyleFont {
     /// Titel wachsen bis 44: Sonst passt bei der größten Schrift kein Wort in die Zeile.
     static func title(_ size: CGFloat = 32) -> Font { .system(size: min(scaled(size, .title1), 44), weight: .semibold) }
     /// Gerätename und Kaufzustand: bis 34, damit „Wohnzimmer“ neben Haken und Menü ganz zu lesen ist.
-    static var name: Font { .system(size: min(scaled(26, .title1), 34), weight: .semibold) }
+    static var name: Font { .system(size: min(scaled(26, .title1), Screen.isNarrow ? 26 : 34), weight: .semibold) }
     /// Fließtext, Zeilen, Namen. Höchstens gut doppelt so groß, damit „Wiederherstellen“ nicht mitten im Wort bricht.
     static func text(_ size: CGFloat = 17, _ weight: Font.Weight = .regular) -> Font {
         .system(size: min(scaled(size, .body), size * 2.2), weight: weight)
@@ -84,8 +97,10 @@ enum Fit {
 
 /// Größe des Bildschirms für Seiten, die auf dem kleinen iPhone (Höhe unter 750) enger werden.
 enum Screen {
-    static var size: CGSize { ShotArgs.isSmall ? CGSize(width: 375, height: 667) : UIScreen.main.bounds.size }
+    static var size: CGSize { ShotArgs.frame ?? UIScreen.main.bounds.size }
     static var isLow: Bool { size.height < 750 }
+    /// 320 pt: iPhone SE und mini mit „Anzeigezoom: Größerer Text“.
+    static var isNarrow: Bool { size.width < 360 }
 }
 
 extension View {
@@ -93,12 +108,24 @@ extension View {
     func pageBackground() -> some View { background(Palette.bg.ignoresSafeArea()) }
 }
 
-/// Bildschirmfotos vom kleinen iPhone (`-shotSmall YES`): die App in 375 × 667 auf dem großen Bildschirm.
+/// Dunkel leuchten nur die Konturen: 2 pt innen am Rand, wie eine nachleuchtende Taste. Hell und ohne Verbindung nichts.
+struct GlowEdge<S: Shape>: View {
+    @Environment(\.colorScheme) private var scheme
+    let shape: S
+    let color: Color
+    let on: Bool
+
+    var body: some View {
+        if on && scheme == .dark { shape.stroke(color, lineWidth: 4).clipShape(shape).allowsHitTesting(false) }
+    }
+}
+
+/// Bildschirmfotos kleiner iPhones (`-shotSmall YES`, `-shotFrame 320x568`): die App als Ausschnitt auf dem großen Bildschirm.
 struct SmallShot: ViewModifier {
     func body(content: Content) -> some View {
-        if ShotArgs.isSmall {
-            content.safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 20) }
-                .frame(width: 375, height: 667).clipped().border(Color.gray)
+        if let frame = ShotArgs.frame {
+            content.safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: frame.height > 680 ? 44 : 20) }
+                .frame(width: frame.width, height: frame.height).clipped().border(Color.gray)
         } else { content }
     }
 }

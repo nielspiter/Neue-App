@@ -120,12 +120,18 @@ enum LocalHTTP {
 
 final class RokuClient: TVClient {
     let device: TVDevice
-    init(device: TVDevice) { self.device = device }
+    private let base: String
 
-    static func url(host: String, path: String) -> URL? { URL(string: "http://\(host):8060/\(path)") }
+    /// `base` nur für Tests (nachgebauter Fernseher).
+    init(device: TVDevice, base: String? = nil) {
+        self.device = device
+        self.base = base ?? "http://\(device.host):8060"
+    }
+
+    private func url(_ path: String) -> URL? { URL(string: "\(base)/\(path)") }
 
     func connect(anew: Bool) async throws {
-        guard let u = Self.url(host: device.host, path: "query/device-info") else { throw TVError.notReachable }
+        guard let u = url("query/device-info") else { throw TVError.notReachable }
         do { _ = try await LocalTrust.session.data(from: u) } catch { throw TVError.notReachable }
     }
 
@@ -143,7 +149,7 @@ final class RokuClient: TVClient {
 
     /// Installierte Kanäle/Apps (für den App-Starter) und Start per Kennung.
     func apps() async throws -> [TVApp] {
-        guard let u = Self.url(host: device.host, path: "query/apps") else { return [] }
+        guard let u = url("query/apps") else { return [] }
         let (data, status) = try await LocalHTTP.data(for: URLRequest(url: u))
         if status == 403 { throw TVError.denied }
         return RokuApps.parse(data).map { TVApp(id: $0.id, name: $0.name) }
@@ -152,13 +158,14 @@ final class RokuClient: TVClient {
     func launch(_ id: String) async throws { try await post("launch/\(id)") }
 
     private func post(_ path: String) async throws {
-        guard let u = Self.url(host: device.host, path: path) else { throw TVError.notReachable }
+        guard let u = url(path) else { throw TVError.notReachable }
         var r = URLRequest(url: u)
         r.httpMethod = "POST"
-        do {
-            let (_, resp) = try await LocalTrust.session.data(for: r)
-            if (resp as? HTTPURLResponse)?.statusCode == 403 { throw TVError.denied }
-        } catch let e as TVError { throw e } catch { throw TVError.notReachable }
+        try KeyAge.check()
+        let (_, status) = try await LocalHTTP.data(for: r)
+        if status == 403 { throw TVError.denied }
+        if status == 404 { throw TVError.unsupportedKey }
+        if status >= 400 { throw TVError.protocolError("\(status)") }
     }
 
     func disconnect() {}
@@ -248,7 +255,7 @@ final class SamsungClient: TVClient {
                     let e = m.object["event"] as? String ?? ""
                     return ["ms.channel.connect", "ms.channel.unauthorized", "ms.channel.timeOut"].contains(e)
                 }
-            } catch TVError.timeout where known != nil {
+            } catch TVError.timeout where known != nil && !Task.isCancelled {
                 // Leitung steht, aber er meldet sich nicht: Einmal kann er gerade aufwachen. Schweigt er wieder,
                 // kennt er den Schlüssel nicht mehr und fragt „Zulassen?“.
                 silences += 1
@@ -273,7 +280,8 @@ final class SamsungClient: TVClient {
 
     func send(_ key: TVKey) async throws {
         guard let code = Keymap.samsung(key) else { throw TVError.unsupportedKey }
-        try await write(Self.keyMessage(code))
+        // Ein/Aus schaltet um: Ob die erste ankam, ist nach einem Abriss unklar, und eine zweite schaltete ihn wieder ein.
+        try await write(Self.keyMessage(code), repeats: key != .power)
     }
 
     func type(_ text: String) async throws { try await write(Self.textMessage(text)) }
@@ -300,11 +308,17 @@ final class SamsungClient: TVClient {
     }
 
     /// Über die bestehende Leitung senden; ist sie inzwischen tot, genau einmal neu verbinden und die Taste wiederholen.
-    private func write(_ s: String) async throws {
+    private func write(_ s: String, repeats: Bool = true) async throws {
         if let ws = socket, await ws.alive() {
-            do { try await ws.send(s); return } catch { disconnect() }
+            try KeyAge.check()
+            do { try await ws.send(s); return } catch {
+                disconnect()
+                if !repeats { throw error }
+            }
         }
-        try await ready().send(s)
+        let ws = try await ready()
+        try KeyAge.check()
+        try await ws.send(s)
     }
 
     func disconnect() { socket?.close(); socket = nil }
@@ -408,11 +422,14 @@ final class LGClient: TVClient {
         let line = "type:button\nname:\(name)\n\n"
         // Der Zeiger-Kanal antwortet nie: Ob der Fernseher noch da ist, zeigt die Hauptleitung.
         if let s = socket, await s.alive(), let p = pointer, await p.isOpen {
+            try KeyAge.check()
             do { try await p.send(line); return } catch {}
         }
         // War geschlossen: genau einmal neu öffnen und die Taste wiederholen.
         pointer?.close(); pointer = nil
-        try await openPointer().send(line)
+        let p = try await openPointer()
+        try KeyAge.check()
+        try await p.send(line)
     }
 
     func type(_ text: String) async throws {
@@ -455,6 +472,7 @@ final class LGClient: TVClient {
     }
 
     private func ask(_ uri: String, _ payload: String, on ws: TVSocket) async throws -> TVMessage {
+        try KeyAge.check()
         counter += 1
         let id = "c\(counter)"
         try await ws.send(#"{"type":"request","id":"\#(id)","uri":"\#(uri)","payload":\#(payload)}"#)
@@ -466,6 +484,7 @@ final class LGClient: TVClient {
     /// Beim Ausschalten trennt der Fernseher oft, bevor er antwortet: Das ist kein Fehler.
     private func powerOff() async throws {
         let ws = try await ready()
+        try KeyAge.check()
         counter += 1
         let id = "c\(counter)"
         try await ws.send(#"{"type":"request","id":"\#(id)","uri":"ssap://system/turnOff","payload":{}}"#)
@@ -531,6 +550,7 @@ final class SonyClient: TVClient {
         r.setValue("\"urn:schemas-sony-com:service:IRCC:1#X_SendIRCC\"", forHTTPHeaderField: "SOAPACTION")
         r.setValue(psk, forHTTPHeaderField: "X-Auth-PSK")
         r.httpBody = Data(Self.soap(code).utf8)
+        try KeyAge.check()
         let (_, status) = try await LocalHTTP.data(for: r)
         if status == 401 || status == 403 { throw TVError.denied }
         if status >= 400 { throw TVError.protocolError("\(status)") }
@@ -610,6 +630,7 @@ final class PhilipsClient: TVClient {
         r.httpMethod = "POST"
         r.setValue("application/json", forHTTPHeaderField: "Content-Type")
         r.httpBody = Data(#"{"key":"\#(name)"}"#.utf8)
+        try KeyAge.check()
         let (_, status) = try await LocalHTTP.data(for: r)
         if status == 401 || status == 403 { throw TVError.unsupportedModel }
         if status == 404 { throw TVError.unsupportedKey }
@@ -656,6 +677,17 @@ final class DemoClient: TVClient {
 }
 
 // MARK: Hilfen
+
+/// Bis wann eine Taste noch gesendet werden darf. Lag die App dazwischen im Hintergrund, käme sie sonst erst beim
+/// Zurückkommen an, wenn niemand mehr damit rechnet. Geprüft wird unmittelbar vor jedem Senden, auch beim zweiten Versuch.
+enum KeyAge {
+    @TaskLocal static var until: ContinuousClock.Instant?
+
+    static func check() throws {
+        if Task.isCancelled { throw TVError.timeout }
+        if let until, ContinuousClock.now > until { throw TVError.timeout }
+    }
+}
 
 /// Wirft `TVError.timeout`, wenn die Arbeit länger dauert.
 func withTimeout<T: Sendable>(seconds: Double, _ work: @escaping @Sendable () async throws -> T) async throws -> T {

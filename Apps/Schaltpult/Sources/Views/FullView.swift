@@ -20,6 +20,8 @@ struct FullView: View {
     private var isOnce: Bool { offers.lifetime != nil && (once || offers.year == nil) }
     private var selected: Offers.Offer? { isOnce ? offers.lifetime : offers.year }
     private var large: Bool { size.isAccessibilitySize }
+    /// Kleines iPhone: Der Gratis-Satz steht über den Preisen, sonst schnitte ihn der Fuß mitten durch.
+    private var tight: Bool { Screen.isLow && !large }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -27,16 +29,17 @@ struct FullView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     CloseButton(action: close).padding(.leading, -10)
                     Text(T("paywall.headline")).font(StyleFont.title()).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader).padding(.top, large ? 0 : 20)
+                        .accessibilityAddTraits(.isHeader).padding(.top, large || tight ? 0 : 20)
                     // Bei sehr großer Schrift zählt zuerst der Preis; was dazukommt, steht dann darunter.
                     if large { VStack(spacing: 0) { prices }.padding(.top, 12) }
                     VStack(alignment: .leading, spacing: 10) {
                         Text(T("plus.b1"))
                         Text(T("plus.b2"))
                     }
-                    .font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, large ? 24 : 16)
-                    if !large { VStack(alignment: .leading, spacing: 0) { prices }.padding(.top, 32) }
-                    Text(T("plus.free")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).padding(.top, 24)
+                    .font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, large ? 24 : (tight ? 8 : 16))
+                    if tight { free.padding(.top, 10) }
+                    if !large { VStack(alignment: .leading, spacing: 0) { prices }.padding(.top, tight ? 14 : 32) }
+                    if !tight { free.padding(.top, 24) }
                     if large { small.padding(.top, 24) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -54,6 +57,8 @@ struct FullView: View {
 
     private func close() { if let onClose { onClose() } else { nav.close(.full) } }
 
+    private var free: some View { Text(T("plus.free")).font(StyleFont.text(15)).foregroundStyle(Palette.sub) }
+
     // MARK: Preise
 
     @ViewBuilder private var prices: some View {
@@ -63,7 +68,7 @@ struct FullView: View {
         }
         if let year = offers.year {
             PricePill(price: year.price, period: T("plus.per.year"), side: T("plus.year.note"), on: !isOnce) { once = false }
-                .padding(.horizontal, -8).padding(.top, 12)
+                .padding(.horizontal, -8).padding(.top, 14)
         }
         if offers.lifetime == nil && offers.year == nil {
             Text(T(purchases.isLoading ? "plus.loading" : "plus.unavailable")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
@@ -80,7 +85,7 @@ struct FullView: View {
             if large, let selected {
                 // Der Preis mit seinem Zeitraum bleibt immer neben dem Kaufknopf stehen.
                 let line = selected.price + " " + T(isOnce ? "plus.per.once" : "plus.per.year")
-                Text(line).font(.system(size: Fit.size([line], in: Screen.size.width - 48, 34, least: 0.6), weight: .semibold))
+                Text(line).font(.system(size: Fit.size([line], in: Screen.size.width - 32, 34, least: 0.6), weight: .semibold))
                     .foregroundStyle(Palette.ink).lineLimit(1)
             }
             if selected == nil && !purchases.isLoading {
@@ -91,7 +96,8 @@ struct FullView: View {
             if !large { small }
         }
         .frame(maxWidth: 480)
-        .padding(.horizontal, 24).padding(.top, 10).padding(.bottom, 4)
+        // Dieselbe Kante wie die Preise darüber.
+        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 4)
         .frame(maxWidth: .infinity)
         .background(Palette.bg)
         .overlay(alignment: .top) { if large { Rectangle().fill(Palette.line).frame(height: 1) } }
@@ -158,12 +164,13 @@ private struct PricePill: View {
     let action: () -> Void
 
     var body: some View {
-        let large = size.isAccessibilitySize, shape = RoundedRectangle(cornerRadius: large ? 60 : 52, style: .circular)
+        // Der Betrag bleibt auf 320 pt Breite einzeilig neben seinem Haken.
+        let large = size.isAccessibilitySize, room = min(Screen.size.width, 480) - 32 - 64 - 46, shape = RoundedRectangle(cornerRadius: large ? 60 : 52, style: .circular)
         Button(action: action) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(price).font(.system(size: large ? 48 : 32, weight: .semibold)).monospacedDigit()
-                    Text(period).font(.system(size: large ? 38 : 20, weight: .medium))
+                    Text(price).font(.system(size: large ? Fit.size([price], in: room, 48, least: 0.5) : 32, weight: .semibold)).monospacedDigit()
+                    Text(period).font(.system(size: large ? Fit.size([period], in: room, 38, least: 0.5) : 20, weight: .medium))
                 }
                 .foregroundStyle(Palette.ink)
                 .fixedSize()

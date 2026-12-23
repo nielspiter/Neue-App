@@ -41,7 +41,7 @@
 "ds.never" = "Nooit";
 "ds.never.1" = "Toetsaanslagen, zenders en getypte tekst gaan alleen naar uw tv, via uw eigen wifi.";
 "ds.sent" = "Wordt verstuurd";
-"ds.sent.1" = "Alleen als u een sticker fotografeert: die ene foto om te lezen; daarna wordt hij niet bewaard.";
+"ds.sent.1" = "Alleen als u een sticker fotografeert: die ene foto om te lezen. Wij bewaren hem niet; de AI-dienst kan hem kort bewaren.";
 "err.denied" = "De tv heeft geweigerd.";
 "err.key" = "Onbekende toets.";
 "err.pair" = "Zapuno is niet meer met deze tv gekoppeld.";
@@ -80,7 +80,7 @@
 "key.volUp" = "Volume hoger";
 "label.demo" = "Voorbeeldresultaat – het lezen is nog niet ingesteld.";
 "label.find" = "Tv zoeken op wifi";
-"label.privacy" = "Alleen deze foto wordt verstuurd om te lezen en wordt daarna niet bewaard.";
+"label.privacy" = "Alleen deze foto wordt verstuurd. Wij bewaren hem niet; de AI-dienst kan hem kort bewaren.";
 "label.retake.closer" = "Dichterbij, nog een keer";
 "label.retake.less_glare" = "Minder schittering, nog een keer";
 "label.retake.other" = "Nieuwe foto maken";
@@ -159,7 +159,7 @@
 "devices.shot.name" = "Woonkamer";
 "plus.b1" = "Zoveel tv’s als u heeft";
 "plus.b2" = "Zo vaak stickers controleren als u wilt (gratis: 3)";
-"plus.free" = "Eén tv met alle toetsen, groot bord, toetsenbord en apps blijft gratis.";
+"plus.free" = "Eén tv met alle toetsen, grote weergave, toetsenbord en apps blijft gratis.";
 "plus.once.note" = "Geen abonnement";
 "plus.year.note" = "Altijd opzegbaar";
 "plus.buy.once" = "Zapuno Volledig kopen";
@@ -211,7 +211,7 @@
 "key.pause" = "Pauze";
 "kb.play" = "Afspelen";
 "kb.swipe" = "Vegen";
-"kb.tapOK" = "Tikken is OK";
+"kb.tapOK" = "Tikken = OK";
 "tv.silent.sub" = "Reageert niet.";
 "tv.repair" = "Koppel opnieuw";
 "tv.repair.sub" = "Niet gekoppeld.";
@@ -222,7 +222,7 @@
 "common.back" = "Terug";
 "tafel.back" = "Terug naar afstandsbediening";
 "tafel.back.short" = "Terug";
-"tafel.firstHint" = "2 s vasthouden, dan zenders kiezen";
+"tafel.firstHint" = "Houd het slot bovenaan 2 s vast en kies dan zenders";
 "apps.last" = "laatst geopend";
 "devices.on.now" = "Hij staat nu aan";
 "devices.failed" = "Dat is niet gelukt";
@@ -275,3 +275,5 @@
 "a11y.warn" = "Let op";
 "a11y.fail" = "Fout";
 "a11y.pending" = "Nog niet gecontroleerd";
+"key.powerOn" = "Aan";
+"tafel.title" = "Grote toetsen";

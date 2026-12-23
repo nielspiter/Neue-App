@@ -156,7 +156,7 @@ private struct EntryPage: View {
     }
 
     private var field: some View {
-        TextField(kind == .address ? "192.168.178.40" : "0000", text: $text)
+        TextField(T(title), text: $text, prompt: Text(verbatim: kind == .address ? "192.168.178.40" : "0000").foregroundColor(Palette.hint))
             .keyboardType(kind == .address ? .decimalPad : .asciiCapable)
             .textInputAutocapitalization(.never).autocorrectionDisabled()
             .focused($focused)

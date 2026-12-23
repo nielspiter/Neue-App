@@ -7,10 +7,15 @@ struct CheckView: View {
     @Environment(AppNav.self) private var nav
     @Environment(Connector.self) private var connector
     @State private var result: ConnectionCheck?
+    @State private var showsSteps = ShotArgs.has("open")
 
-    /// Der Fernseher kennt Zapuno nicht: Nochmal prüfen hülfe nicht.
-    private var needsPairing: Bool {
-        result?.lines.contains { $0.key == "check.allow" && $0.status == .fail } == true && store.current?.brand.pairing != TVBrand.Pairing.none
+    /// Der Fernseher kennt Zapuno nicht: Nochmal prüfen hülfe nicht. Marken ohne Kopplung koppeln nie.
+    private var needsPairing: Bool { result?.needsPairing == true && store.current?.brand.pairing != TVBrand.Pairing.none }
+
+    /// Was am Fernseher einzustellen ist, wenn es am Zugriff hängt.
+    private var steps: [String] {
+        guard result?.lines.contains(where: { $0.key == "check.allow" && $0.status == .fail }) == true else { return [] }
+        return store.current.map { Guide.steps(for: $0.brand) } ?? []
     }
 
     var body: some View {
@@ -20,6 +25,14 @@ struct CheckView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     picture
                     ForEach(result?.lines ?? Self.open, id: \.key) { CheckRow(line: $0) }
+                    if !steps.isEmpty {
+                        FoldRow(title: T("label.setup"), value: nil, isOpen: $showsSteps) {
+                            ForEach(Array(steps.enumerated()), id: \.offset) { i, key in
+                                Text("\(i + 1). " + T(key)).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .padding(.top, 8)
+                    }
                     if result?.allGood == true {
                         Text(T("check.allGood")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
@@ -49,6 +62,9 @@ struct CheckView: View {
     @ViewBuilder private var buttons: some View {
         if result?.allGood == true {
             MainButton(title: T("check.done")) { nav.home() }
+        } else if store.current == nil && result != nil {
+            // Nichts zu prüfen: Der nächste Schritt ist ein Fernseher. Ohne einen ist die Suche die Startseite.
+            MainButton(title: T("devices.add")) { nav.home() }
         } else if needsPairing {
             MainButton(title: T("devices.repair")) { nav.close(.check); connector.repair(store.current) }
             TextButton(title: T("check.again")) { Task { await run() } }

@@ -1,3 +1,3 @@
 "CFBundleDisplayName" = "Zapuno";
-"NSCameraUsageDescription" = "Als u dat wilt, fotografeert Zapuno het typeplaatje van uw tv om merk en model te herkennen. De foto wordt alleen hiervoor verstuurd en niet bewaard.";
+"NSCameraUsageDescription" = "Als u dat wilt, fotografeert Zapuno het typeplaatje van uw tv om merk en model te herkennen. De foto wordt alleen hiervoor verstuurd. Wij bewaren hem niet; de AI-dienst kan hem kort bewaren.";
 "NSLocalNetworkUsageDescription" = "Zapuno zoekt uw tv op uw eigen wifi en stuurt hem de toetsaanslagen. Niets hiervan verlaat uw huis.";

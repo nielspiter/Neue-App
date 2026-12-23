@@ -90,14 +90,14 @@ private struct AppPill: View {
     var body: some View {
         Button { action(app) } label: {
             VStack(spacing: 1) {
-                Text(app.name).font(StyleFont.text(18, .semibold)).foregroundStyle(store.link == .ready ? Palette.ink : Palette.sub)
+                Text(app.name).font(StyleFont.text(18, .semibold)).foregroundStyle(store.isLit ? Palette.ink : Palette.sub)
                     .lineLimit(isLast ? 1 : 2).minimumScaleFactor(0.8)
                 if isLast { Text(T("apps.last")).font(StyleFont.text(13)).foregroundStyle(Palette.sub).lineLimit(1).minimumScaleFactor(0.8) }
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, 14).padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 64)
-            .background { if isLast { shape.fill(store.link == .ready ? Palette.steer : Palette.idle) } else { shape.strokeBorder(Palette.pill, lineWidth: 1) } }
+            .background { if isLast { shape.fill(store.isLit ? Palette.steer : Palette.idle) } else { shape.strokeBorder(Palette.pill, lineWidth: 1) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressShrink())

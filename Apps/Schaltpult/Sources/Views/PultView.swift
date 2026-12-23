@@ -21,9 +21,13 @@ struct PultView: View {
 }
 
 private struct PultCanvas: View {
+    @Environment(TVStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var still
     let layout: PultLayout
     @Binding var digits: Bool
+
+    /// Offen nur, wo Ziffern auch Sender wählen.
+    private var showsDigits: Bool { digits && store.current?.brand.hasDigits != false }
 
     var body: some View {
         ZStack {
@@ -34,12 +38,12 @@ private struct PultCanvas: View {
             VolumePillar(size: layout.pillarSize, large: layout.large)
                 .position(x: layout.volume.midX, y: layout.volume.midY).accessibilitySortPriority(16)
             Group {
-                if digits { DigitPad(layout: layout) } else { SteerPad(layout: layout, digits: $digits) }
+                if showsDigits { DigitPad(layout: layout) } else { SteerPad(layout: layout, digits: $digits) }
             }
             .transition(.opacity)
-            PultRow(layout: layout, digits: $digits)
+            PultRow(layout: layout, digits: showsDigits) { digits = false }
         }
-        .animation(.easeInOut(duration: still ? 0.15 : 0.3), value: digits)
+        .animation(.easeInOut(duration: still ? 0.15 : 0.3), value: showsDigits)
         .accessibilityElement(children: .contain)
     }
 }
@@ -50,18 +54,14 @@ private struct PultHead: View {
     @Environment(AppNav.self) private var nav
     let layout: PultLayout
 
-    private var weight: UIFont.Weight { layout.large ? .semibold : .medium }
-    private var base: CGFloat { layout.large ? 19 : 17 }
-    /// Ein langes „Encender / Apagar“ steht in zwei Zeilen, statt klein oder abgeschnitten zu werden.
-    private var twoLines: Bool { Fit.needsTwoLines([store.powerTitle], size: base, width: 100) }
-    private var parts: [String] { twoLines ? store.powerTitle.split(separator: " ").map(String.init) : [store.powerTitle] }
-    private var wordSize: CGFloat { twoLines ? Fit.size(parts, in: 92, base - 2, weight: weight) : base }
-    private var wordWidth: CGFloat { twoLines ? 100 : Fit.width(store.powerTitle, wordSize, weight) + 2 }
-    private var powerWidth: CGFloat { max(80, wordWidth + 8 + 28) }
-    private var nameWidth: CGFloat { layout.width - 48 - powerWidth - 8 }
+    /// 320 pt: Name und Taste rücken an den Rand der Säulen.
+    private var edge: CGFloat { layout.width < 360 ? 16 : 24 }
+    private var key: PowerKey { PowerKey(large: layout.large, narrow: layout.width < 360) }
+    private var powerWidth: CGFloat { key.width(full: store.powerTitle, short: store.powerWord) }
+    private var nameWidth: CGFloat { layout.width - 2 * edge - powerWidth - 8 }
     private var nameSize: CGFloat {
         let base: CGFloat = layout.large ? (layout.small ? 24 : 28) : 20
-        return Fit.size([store.current?.name ?? ""], in: nameWidth - 24, base, least: 20 / base)
+        return Fit.size([store.current?.name ?? ""], in: nameWidth - 24, base, least: (layout.width < 360 ? 16 : 20) / base)
     }
 
     /// „Verbunden“ nur, wenn der Fernseher wirklich geantwortet hat.
@@ -88,23 +88,45 @@ private struct PultHead: View {
         .accessibilityLabel(spoken)
         .accessibilityHint(T("pult.switch"))
         .accessibilitySortPriority(20)
-        .position(x: 24 + nameWidth / 2, y: layout.headY)
+        .position(x: edge + nameWidth / 2, y: layout.headY)
 
+        key.position(x: layout.width - edge - powerWidth / 2, y: layout.headY)
+            .accessibilitySortPriority(19)
+    }
+}
+
+/// Ein/Aus im Kopf: eine Kapsel wie „Stumm“, damit sie als Taste zu erkennen ist und nicht als Zustand.
+struct PowerKey: View {
+    @Environment(TVStore.self) private var store
+    let large: Bool
+    let narrow: Bool
+
+    private var weight: UIFont.Weight { large ? .semibold : .medium }
+    private var size: CGFloat { large ? 19 : 17 }
+
+    /// „Ein / Aus“, wo es kurz genug ist; „Encender / Apagar“ nicht: dort ein Wort, und VoiceOver sagt beide.
+    func word(full: String, short: String) -> String {
+        !narrow && Fit.width(full, size, weight) <= 88 ? full : short
+    }
+
+    func width(full: String, short: String) -> CGFloat {
+        max(80, ceil(Fit.width(word(full: full, short: short), size, weight)) + 2 + 28 + 6 + 22)
+    }
+
+    var body: some View {
+        let title = store.powerTitle, short = store.powerWord
         Button { store.press(.power) } label: {
-            HStack(spacing: 8) {
-                Text(store.powerTitle).font(.system(size: wordSize, weight: layout.large ? .semibold : .medium))
-                    .multilineTextAlignment(.trailing).lineLimit(twoLines ? 2 : 1).frame(width: wordWidth, alignment: .trailing)
-                Image(systemName: "power").font(.system(size: 22, weight: .medium)).frame(width: 28)
+            HStack(spacing: 6) {
+                Image(systemName: "power").font(.system(size: 18, weight: .semibold)).foregroundStyle(store.isLit ? Palette.bad : Palette.sub).frame(width: 22)
+                Text(word(full: title, short: short)).font(.system(size: size, weight: large ? .semibold : .medium)).foregroundStyle(store.isLit ? Palette.ink : Palette.sub).lineLimit(1).fixedSize()
             }
-            .foregroundStyle(Palette.ink)
-            .frame(width: powerWidth, height: 44, alignment: .trailing)
-            .contentShape(Rectangle())
+            .frame(width: width(full: title, short: short), height: 44)
+            .background(Capsule().strokeBorder(Palette.rim, lineWidth: 1))
+            .contentShape(Capsule())
         }
         .buttonStyle(PressShrink())
-        .accessibilityLabel(store.powerTitle)
-        .accessibilityShowsLargeContentViewer { Label(store.powerTitle, systemImage: "power") }
-        .accessibilitySortPriority(19)
-        .position(x: layout.width - 24 - powerWidth / 2, y: layout.headY)
+        .accessibilityLabel(title)
+        .accessibilityShowsLargeContentViewer { Label(title, systemImage: "power") }
     }
 }
 
@@ -147,7 +169,7 @@ struct MuteKey: View {
     let large: Bool
 
     var body: some View {
-        let muted = store.link == .ready && store.volume?.muted == true
+        let muted = store.isLit && store.volume?.muted == true
         let word = T(muted ? "key.unmute" : "key.mute"), symbol = muted ? "speaker.wave.2" : "speaker.slash"
         let layout = large ? AnyLayout(VStackLayout(spacing: 1)) : AnyLayout(HStackLayout(spacing: 6))
         Button { store.press(.mute) } label: {
@@ -155,9 +177,9 @@ struct MuteKey: View {
                 Image(systemName: symbol).font(.system(size: large ? 20 : 18, weight: .medium))
                 Text(word).font(.system(size: Fit.size([word], in: size.width - (large ? 16 : 46), large ? 19 : 16, least: 0.7), weight: .semibold)).lineLimit(1)
             }
-            .foregroundStyle(muted ? Palette.onTone : (store.link == .ready ? Palette.ink : Palette.sub))
+            .foregroundStyle(muted ? Palette.onTone : (store.isLit ? Palette.ink : Palette.sub))
             .frame(width: size.width, height: size.height)
-            .background { if muted { Capsule().fill(Palette.tone) } else { Capsule().strokeBorder(Palette.rim, lineWidth: 1) } }
+            .background { if muted { Capsule().fill(Palette.tone); GlowEdge(shape: Capsule(), color: Palette.onTone, on: true) } else { Capsule().strokeBorder(Palette.rim, lineWidth: 1) } }
             .contentShape(Capsule())
         }
         .buttonStyle(PressShrink())
@@ -174,20 +196,25 @@ private struct SteerPad: View {
     let layout: PultLayout
     @Binding var digits: Bool
 
+    private var hasDigits: Bool { store.current?.brand.hasDigits != false }
+
     var body: some View {
         ZStack {
             SteerRing(layout: layout).position(layout.ringMid)
             corner(0, "arrow.right.square", store.current?.brand.word(.source) ?? "", 14) { store.press(.source) }
-            corner(1, "123", T("pult.digits"), 13) { digits = true }
+            // Roku: keine Ziffern; dort liegt an derselben Stelle „Info“ (die Taste mit dem Stern).
+            if hasDigits { corner(1, "123", T("pult.digits"), 13) { digits = true } } else {
+                corner(1, "info.circle", T("key.info"), 13) { store.press(.info) }
+            }
             corner(2, "arrow.uturn.backward", T("key.back"), 6) { store.press(.back) }
             corner(3, "house", T("key.home"), 5) { store.press(.home) }
         }
     }
 
     private func corner(_ i: Int, _ symbol: String, _ word: String, _ order: Double, action: @escaping () -> Void) -> some View {
-        let words = [store.current?.brand.word(.source) ?? "", T("pult.digits"), T("key.back"), T("key.home")]
+        let words = [store.current?.brand.word(.source) ?? "", T(hasDigits ? "pult.digits" : "key.info"), T("key.back"), T("key.home")]
         let font = Fit.size(words, in: 2 * layout.corners[0].x - 8, layout.large ? 19 : 15, weight: layout.large ? .semibold : .medium)
-        return SymbolKey(symbol: symbol, word: word, wordSize: font, bold: layout.large, color: store.link == .ready ? Palette.ink : Palette.sub,
+        return SymbolKey(symbol: symbol, word: word, wordSize: font, bold: layout.large, color: store.isLit ? Palette.ink : Palette.sub,
                          size: layout.cornerSize, action: action)
             .position(layout.corners[i])
             .accessibilitySortPriority(order)
@@ -200,11 +227,12 @@ private struct SteerRing: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var outlined
     let layout: PultLayout
 
-    private var ready: Bool { store.link == .ready }
+    private var ready: Bool { store.isLit }
 
     var body: some View {
         ZStack {
-            Circle().fill(ready ? Palette.steer : Palette.idle)
+            Circle().fill(ready ? Palette.pad : Palette.idle)
+            GlowEdge(shape: Circle(), color: Palette.onPad, on: ready)
             if outlined { Circle().stroke(Palette.rim, lineWidth: 1.5) }
             arrow(.up, "chevron.up", 270, 0, -1, 12)
             arrow(.down, "chevron.down", 90, 0, 1, 11)
@@ -219,7 +247,7 @@ private struct SteerRing: View {
         ZStack {
             RepeatArea(shape: AnyShape(RingQuarter(direction: .degrees(angle), hole: layout.ok))) { store.press(key, again: $0) } label: { pressed in
                 NudgeSymbol(name: symbol, size: 29, pressed: pressed, dx: dx, dy: dy)
-                    .foregroundStyle(ready ? Palette.ink : Palette.sub)
+                    .foregroundStyle(ready ? Palette.onPad : Palette.sub)
                     .offset(x: dx * layout.reach, y: dy * layout.reach)
             }
             .accessibilityHidden(true)
@@ -255,10 +283,11 @@ private struct CoreKey: View {
     var body: some View {
         let base: CGFloat = store.link == .ready ? (large ? 34 : 24) : (large ? 24 : 17)
         Button(action: act) {
-            Text(word).font(.system(size: Fit.size([word], in: size - 14, base, least: 0.6), weight: .semibold)).lineLimit(1)
-                .foregroundStyle(Palette.onBlue)
+            Text(word).font(.system(size: Fit.size([word], in: size - 14, base, least: 0.5), weight: .semibold)).lineLimit(1)
+                // Ausgeschaltet: grau wie alles. Blau bleibt nur, was gerade der nächste Schritt ist.
+                .foregroundStyle(store.looksOff ? Palette.sub : Palette.onBlue)
                 .frame(width: size, height: size)
-                .background(Palette.blue, in: Circle())
+                .background(store.looksOff ? Palette.bg : Palette.blue, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(PressShrink())
@@ -279,13 +308,14 @@ private struct DigitPad: View {
     let layout: PultLayout
 
     private let keys: [TVKey] = [.digit1, .digit2, .digit3, .digit4, .digit5, .digit6, .digit7, .digit8, .digit9, .info, .digit0, .menu]
-    private var ready: Bool { store.link == .ready }
+    private var ready: Bool { store.isLit }
 
     var body: some View {
         ZStack {
             grid
                 .frame(width: layout.digits.width, height: layout.digits.height)
                 .clipShape(RoundedRectangle(cornerRadius: 40, style: .circular))
+                .overlay { GlowEdge(shape: RoundedRectangle(cornerRadius: 40, style: .circular), color: Palette.onPad, on: ready) }
                 .position(x: layout.digits.midX, y: layout.digits.midY)
             if store.current?.brand.hasColors != false {
                 ColorKeys(width: layout.digits.width, large: layout.large)
@@ -308,11 +338,11 @@ private struct DigitPad: View {
     private func cell(_ key: TVKey) -> some View {
         Button { store.press(key) } label: {
             face(key)
-                .foregroundStyle(ready ? Palette.ink : Palette.sub)
+                .foregroundStyle(ready ? Palette.onPad : Palette.sub)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(CellPress(fill: ready ? Palette.steer : Palette.idle))
+        .buttonStyle(CellPress(fill: ready ? Palette.pad : Palette.idle))
         .accessibilityLabel(key.word)
         .accessibilityShowsLargeContentViewer { Text(key.word) }
     }
@@ -351,7 +381,7 @@ private struct ColorKeys: View {
         // Passt Punkt und Wort nicht nebeneinander, steht der Punkt darüber.
         let base: CGFloat = large ? 19 : 15
         let beside = Fit.size(words, in: one - 32, base, least: 0.1) >= base * 0.8
-        let font = Fit.size(words, in: beside ? one - 32 : one - 10, base, least: 0.7)
+        let font = Fit.size(words, in: beside ? one - 32 : one - 10, base, least: 0.55)
         HStack(spacing: 5.7) {
             ForEach(TVKey.colors) { key in
                 Button { store.press(key) } label: {
@@ -387,7 +417,8 @@ private struct PultRow: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
     let layout: PultLayout
-    @Binding var digits: Bool
+    let digits: Bool
+    let onArrows: () -> Void
 
     private struct Item: Identifiable {
         let id: String
@@ -400,7 +431,7 @@ private struct PultRow: View {
     private var items: [Item] {
         if digits {
             return [Item(id: "back", symbol: "arrow.uturn.backward", word: T("key.back")) { store.press(.back) },
-                    Item(id: "arrows", symbol: "dpad", word: T("pult.arrows"), blue: true) { digits = false },
+                    Item(id: "arrows", symbol: "dpad", word: T("pult.arrows"), blue: true, action: onArrows),
                     Item(id: "home", symbol: "house", word: T("key.home")) { store.press(.home) }]
         }
         return AppNav.shortcuts(for: store.current?.brand).map { page in Item(id: page.rawValue, symbol: page.symbol, word: T(page.titleKey)) { nav.open(page) } }
@@ -411,7 +442,7 @@ private struct PultRow: View {
         let words = list.map(\.word), beside = one - 40
         // Passt ein Wort nicht neben sein Zeichen („Toetsenbord“), stehen alle Zeichen über den Wörtern.
         let stacked = layout.large || words.contains { Fit.width($0, 15, .medium) > beside }
-        let font = Fit.size(words, in: stacked ? one - 8 : beside, layout.large ? 19 : (stacked ? 15 : 17), weight: layout.large ? .semibold : .medium)
+        let font = Fit.size(words, in: stacked ? one - 8 : beside, layout.large ? 19 : (stacked ? 15 : 17), least: 0.7, weight: layout.large ? .semibold : .medium)
         HStack(spacing: 0) {
             ForEach(list) { item in
                 Button(action: item.action) { face(item, font, stacked).frame(width: one, height: layout.rowHeight).contentShape(Rectangle()) }

@@ -157,6 +157,33 @@ final class HTTPWirkungTests: XCTestCase {
         await erwarte(.unsupportedModel) { try await c.send(.mute) }
     }
 
+    /// Roku: Nur was die Schnittstelle kann, und eine Absage ist kein „gesendet“.
+    func testRokuSendetNurEchteTasten() async throws {
+        let tv = try FakeTV(.http { request, _ in (request.contains("InputHDMI1") ? 404 : 200, "") })
+        let port = try await tv.start()
+        defer { tv.stop() }
+        let c = RokuClient(device: TVDevice(name: "t", brand: .roku, host: "localhost"), base: "http://localhost:\(port)")
+        try await c.send(.home)
+        await erwarte(.unsupportedKey) { try await c.send(.digit1) }
+        await erwarte(.unsupportedKey) { try await c.send(.source) }
+        try await c.type("a1")
+        XCTAssertEqual(tv.received.map { $0.trimmingCharacters(in: .whitespaces) },
+                       ["POST /keypress/Home", "POST /keypress/InputHDMI1", "POST /keypress/Lit_a", "POST /keypress/Lit_1"])
+    }
+
+    /// Eine Taste von vorhin (App lag im Hintergrund) wird auch beim zweiten Versuch nicht mehr gesendet.
+    func testAbgelaufeneTasteWirdNichtGesendet() async throws {
+        let tv = try FakeTV(.http { _, _ in (200, "") })
+        let port = try await tv.start()
+        defer { tv.stop() }
+        let c = RokuClient(device: TVDevice(name: "t", brand: .roku, host: "localhost"), base: "http://localhost:\(port)")
+        let vorbei = ContinuousClock.now - .seconds(1), gleich = ContinuousClock.now + .seconds(5)
+        await KeyAge.$until.withValue(vorbei) { await erwarte(.timeout) { try await c.send(.home) } }
+        XCTAssertEqual(tv.received, [])
+        try await KeyAge.$until.withValue(gleich) { try await c.send(.home) }
+        XCTAssertEqual(tv.received.count, 1)
+    }
+
     func testAlterPhilipsNimmtTasteUeberSeineFassung() async throws {
         let tv = try FakeTV(.http { request, _ in
             if request == "GET /1/system" { return (200, #"{"name":"Wohnzimmer","model":"42PFL"}"#) }
@@ -233,9 +260,10 @@ final class AblaufTests: XCTestCase {
     }
 
     func testPruefungFragtDenFernseher() {
-        XCTAssertEqual(TVStore.allowed(after: .denied), false)
-        XCTAssertEqual(TVStore.allowed(after: .unsupportedModel), false)
-        XCTAssertNil(TVStore.allowed(after: .timeout))
+        XCTAssertEqual(ConnectionCheck.Access(after: .denied), .denied)
+        XCTAssertEqual(ConnectionCheck.Access(after: .unsupportedModel), .unsupported)
+        XCTAssertEqual(ConnectionCheck.Access(after: .needsPairing), .unpaired)
+        for e in [TVError.timeout, .notReachable, .protocolError("x")] { XCTAssertEqual(ConnectionCheck.Access(after: e), .unclear) }
     }
 }
 
@@ -388,6 +416,14 @@ final class GoogleTVTextTests: XCTestCase {
         let ok = await s.type("Tatort")
         XCTAssertTrue(ok)
         XCTAssertTrue(wire.sent.contains(ATVMessage.imeText("Tatort", ime: 3, field: 5)))
+    }
+
+    /// Verschwindet Google TV mitten im Gebrauch, ist das „keine Verbindung“ und nicht nur eine langsame Taste.
+    func testKeinHandschlagHeisstNichtErreichbar() async {
+        let wire = FakeWire([])
+        let c = AndroidTVClient(device: TVDevice(name: "Google TV", brand: .androidTV, host: "192.168.1.8")) { _ in wire }
+        await erwarte(.notReachable) { try await c.send(.ok) }
+        XCTAssertEqual(wire.sent, [])
     }
 
     /// M3: Das Suchfeld ist wieder zu. Der Text darf nicht mehr als gesendet gelten.

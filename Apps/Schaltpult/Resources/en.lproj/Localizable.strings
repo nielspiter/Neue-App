@@ -41,7 +41,7 @@
 "ds.never" = "Never";
 "ds.never.1" = "Button presses, channels and typed text only go to your TV on your own Wi-Fi.";
 "ds.sent" = "Is sent";
-"ds.sent.1" = "Only when you photograph a label: that one photo for reading; it is not stored afterwards.";
+"ds.sent.1" = "Only when you photograph a label: that one photo for reading. We do not store it; the AI service may keep it briefly.";
 "err.denied" = "The TV declined.";
 "err.key" = "Button not known.";
 "err.pair" = "Zapuno is no longer paired with this TV.";
@@ -80,7 +80,7 @@
 "key.volUp" = "Volume up";
 "label.demo" = "Sample result – reading is not set up yet.";
 "label.find" = "Find the TV on Wi-Fi";
-"label.privacy" = "Only this photo is sent for reading and is not stored afterwards.";
+"label.privacy" = "Only this photo is sent. We do not store it; the AI service may keep it briefly.";
 "label.retake.closer" = "Closer, once more";
 "label.retake.less_glare" = "Less glare, once more";
 "label.retake.other" = "Take another photo";
@@ -159,7 +159,7 @@
 "devices.shot.name" = "Living room";
 "plus.b1" = "As many TVs as you own";
 "plus.b2" = "Check labels as often as you like (free: 3)";
-"plus.free" = "One TV with all buttons, big board, keyboard and apps stays free.";
+"plus.free" = "One TV with all buttons, the big-button view, keyboard and apps stays free.";
 "plus.once.note" = "No subscription";
 "plus.year.note" = "Cancel any time";
 "plus.buy.once" = "Buy Zapuno Full";
@@ -181,7 +181,7 @@
 "ai.title" = "Before you take a photo";
 "ai.1" = "Only the photo of the label is sent, encrypted and without location.";
 "ai.2" = "The AI service %@ reads it. We do not store it; the service may keep it briefly to detect abuse.";
-"ai.3" = "The result stays on this iPhone. You can withdraw consent in the profile at any time.";
+"ai.3" = "The result stays on this iPhone. You can withdraw consent under “Me” at any time.";
 "ai.privacy" = "%@ privacy policy";
 "ai.agree" = "Agree and open camera";
 "core.capture.denied" = "The app needs camera access to take photos. You can allow it in Settings or pick a picture from your library.";
@@ -211,7 +211,7 @@
 "key.pause" = "Pause";
 "kb.play" = "Play";
 "kb.swipe" = "Swipe";
-"kb.tapOK" = "Tap for OK";
+"kb.tapOK" = "Tap = OK";
 "tv.silent.sub" = "Not responding.";
 "tv.repair" = "Please pair again";
 "tv.repair.sub" = "Not paired.";
@@ -222,7 +222,7 @@
 "common.back" = "Back";
 "tafel.back" = "Back to remote";
 "tafel.back.short" = "Remote";
-"tafel.firstHint" = "Hold 2 s, then pick channels";
+"tafel.firstHint" = "Hold the lock above for 2 s, then pick channels";
 "apps.last" = "last opened";
 "devices.on.now" = "It’s on now";
 "devices.failed" = "That didn’t work";
@@ -275,3 +275,5 @@
 "a11y.warn" = "Attention";
 "a11y.fail" = "Problem";
 "a11y.pending" = "Not checked yet";
+"key.powerOn" = "On";
+"tafel.title" = "Big buttons";

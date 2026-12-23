@@ -41,7 +41,7 @@
 "ds.never" = "Mai";
 "ds.never.1" = "Tasti premuti, canali e testo digitato vanno solo al Suo televisore, nel Suo Wi-Fi.";
 "ds.sent" = "Viene inviato";
-"ds.sent.1" = "Solo se fotografa un'etichetta: quella sola foto per la lettura; poi non viene conservata.";
+"ds.sent.1" = "Solo se fotografa un'etichetta: quella sola foto per la lettura. Noi non la salviamo; il servizio di IA può conservarla brevemente.";
 "err.denied" = "Il televisore ha rifiutato.";
 "err.key" = "Tasto sconosciuto.";
 "err.pair" = "Zapuno non è più associato a questo televisore.";
@@ -80,7 +80,7 @@
 "key.volUp" = "Volume su";
 "label.demo" = "Risultato di esempio – la lettura non è ancora configurata.";
 "label.find" = "Trova il televisore nel Wi-Fi";
-"label.privacy" = "Solo questa foto viene inviata per la lettura e poi non viene conservata.";
+"label.privacy" = "Viene inviata solo questa foto. Noi non la salviamo; il servizio di IA può conservarla brevemente.";
 "label.retake.closer" = "Più vicino, ancora una volta";
 "label.retake.less_glare" = "Meno riflessi, ancora una volta";
 "label.retake.other" = "Scatta un'altra foto";
@@ -159,7 +159,7 @@
 "devices.shot.name" = "Soggiorno";
 "plus.b1" = "Tutti i televisori che ha";
 "plus.b2" = "Verificare etichette senza limiti (gratis: 3)";
-"plus.free" = "Un televisore con tutti i tasti, pannello, tastiera e app resta gratis.";
+"plus.free" = "Un televisore con tutti i tasti, la vista grande, tastiera e app resta gratis.";
 "plus.once.note" = "Nessun abbonamento";
 "plus.year.note" = "Disdici quando vuole";
 "plus.buy.once" = "Acquista Zapuno Completo";
@@ -222,7 +222,7 @@
 "common.back" = "Indietro";
 "tafel.back" = "Torna al telecomando";
 "tafel.back.short" = "Telecomando";
-"tafel.firstHint" = "Tenere 2 s, poi scegliere i canali";
+"tafel.firstHint" = "Tenga premuto il lucchetto in alto 2 s, poi scelga i canali";
 "apps.last" = "ultima aperta";
 "devices.on.now" = "Ora è acceso";
 "devices.failed" = "Non ha funzionato";
@@ -275,3 +275,5 @@
 "a11y.warn" = "Attenzione";
 "a11y.fail" = "Errore";
 "a11y.pending" = "Non ancora verificato";
+"key.powerOn" = "Accendi";
+"tafel.title" = "Tasti grandi";

@@ -41,7 +41,7 @@
 "ds.never" = "Jamais";
 "ds.never.1" = "Les touches, les chaînes et le texte saisi ne vont qu'à votre téléviseur, sur votre propre Wi-Fi.";
 "ds.sent" = "Est envoyé";
-"ds.sent.1" = "Uniquement si vous photographiez une étiquette : cette seule photo pour la lecture ; elle n'est pas conservée ensuite.";
+"ds.sent.1" = "Uniquement si vous photographiez une étiquette : cette seule photo pour la lecture. Nous ne la conservons pas ; le service d’IA peut la garder brièvement.";
 "err.denied" = "Le téléviseur a refusé.";
 "err.key" = "Touche inconnue.";
 "err.pair" = "Zapuno n’est plus associé à ce téléviseur.";
@@ -80,7 +80,7 @@
 "key.volUp" = "Monter le volume";
 "label.demo" = "Résultat d'exemple – la lecture n'est pas encore configurée.";
 "label.find" = "Trouver le téléviseur sur le Wi-Fi";
-"label.privacy" = "Seule cette photo est envoyée pour la lecture et n'est pas conservée ensuite.";
+"label.privacy" = "Seule cette photo est envoyée. Nous ne la conservons pas ; le service d’IA peut la garder brièvement.";
 "label.retake.closer" = "Plus près, encore une fois";
 "label.retake.less_glare" = "Moins de reflets, encore une fois";
 "label.retake.other" = "Prendre une autre photo";
@@ -159,7 +159,7 @@
 "devices.shot.name" = "Salon";
 "plus.b1" = "Autant de téléviseurs que vous en avez";
 "plus.b2" = "Vérifier des étiquettes à volonté (gratuit : 3)";
-"plus.free" = "Un téléviseur avec toutes les touches, le tableau, le clavier et les apps reste gratuit.";
+"plus.free" = "Un téléviseur avec toutes les touches, la vue en grand, le clavier et les apps reste gratuit.";
 "plus.once.note" = "Sans abonnement";
 "plus.year.note" = "Résiliable à tout moment";
 "plus.buy.once" = "Acheter Zapuno Complet";
@@ -222,7 +222,7 @@
 "common.back" = "Retour";
 "tafel.back" = "Retour à la télécommande";
 "tafel.back.short" = "Télécommande";
-"tafel.firstHint" = "Maintenir 2 s, puis choisir les chaînes";
+"tafel.firstHint" = "Maintenez le cadenas en haut 2 s, puis choisissez les chaînes";
 "apps.last" = "dernière ouverte";
 "devices.on.now" = "Il est allumé";
 "devices.failed" = "Cela n’a pas fonctionné";
@@ -275,3 +275,5 @@
 "a11y.warn" = "Attention";
 "a11y.fail" = "Erreur";
 "a11y.pending" = "Pas encore vérifié";
+"key.powerOn" = "Marche";
+"tafel.title" = "Grandes touches";

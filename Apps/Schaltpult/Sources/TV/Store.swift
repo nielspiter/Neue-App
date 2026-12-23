@@ -117,7 +117,8 @@ final class TVStore {
 
     /// Was nur für den bisher gewählten Fernseher galt.
     private func forget() {
-        volume = nil; lastError = nil; note = nil; echo = nil; reachable = nil; unpaired = false; sentOff = false
+        volume = nil; lastError = nil; note = nil; echo = nil; reachable = nil; unpaired = false; owed = 0; powerAt = nil
+        wake()
     }
 
     private func save() {
@@ -155,28 +156,71 @@ final class TVStore {
     }
     var sheet: Sheet?
 
-    /// Zuletzt wurde „Aus“ an eine Marke geschickt, die sich so nicht wieder einschalten lässt.
+    /// „Aus“ ist unterwegs oder kam eben an, bei einer Marke, die sich so nicht wieder einschalten lässt. Gilt höchstens
+    /// `offHold` Sekunden: Danach kann ihn längst jemand mit der Original-Fernbedienung eingeschaltet haben.
     private(set) var sentOff = false
+    /// „Aus“ ist angekommen: Das Pult ist grau, bis er wieder antwortet.
+    private(set) var isOff = false
+    /// So lange heißt ein zweiter Druck „Einschalten geht nur am Fernseher“ statt noch einmal „Aus“.
+    @ObservationIgnored var offHold: Double = 10
+    @ObservationIgnored private var offEnd: Task<Void, Never>?
+    /// Solange der Satz „Einschalten“ zu sehen ist, bleibt auch das Pult dahinter grau.
+    var looksOff: Bool { isOff || sheet == .powerOn }
+    /// Farbig nur, wenn Tasten gerade etwas bewirken.
+    var isLit: Bool { link == .ready && !looksOff }
 
-    /// Was der gezeichnete Fernseher gerade zurückgibt: jede gesendete Taste, 2 s lang. Danach wieder Ruhe; gemerkt wird nichts.
+    /// „Aus“ gilt nicht mehr: Der nächste Druck sendet wieder.
+    private func wake() {
+        offEnd?.cancel(); offEnd = nil
+        sentOff = false; isOff = false
+    }
+
+    /// Nach einer Weile nachsehen, ob er noch antwortet, statt „aus“ nur zu behaupten.
+    private func restAfterOff() {
+        isOff = true
+        offEnd?.cancel()
+        offEnd = Task {
+            try? await Task.sleep(for: .seconds(offHold))
+            guard !Task.isCancelled else { return }
+            await probe(searching: false)
+            guard !Task.isCancelled else { return }
+            offEnd = nil
+            wake()
+            if link == .ready && reachable == true { await refreshVolume() }
+        }
+    }
+
+    /// Ein/Aus schaltet bei Samsung, Sony, Roku und Google TV um. Ein zweiter Druck gleich danach schaltete ihn wieder ein,
+    /// während er noch dunkel wird: So lange zählt er nicht.
+    static let powerPause: TimeInterval = 3
+    @ObservationIgnored private var powerAt: Date?
+
+    /// Was der gezeichnete Fernseher gerade zurückgibt: jede gesendete Taste, kurz. Danach wieder Ruhe; gemerkt wird nichts.
     enum Echo: Equatable {
         case volume(TVVolume), text(String), arrow(TVKey), off
     }
     private(set) var echo: Echo?
+    /// Er antwortet in der Farbe der Taste: Sender, Ton oder Steuern. nil: ohne Farbe (Ein/Aus).
+    enum Tint { case channel, tone, steer }
+    private(set) var tint: Tint?
     /// Zählt die gezeigten Tasten, damit dieselbe Taste zweimal auch zweimal zu sehen ist.
     private(set) var echoes = 0
     @ObservationIgnored private var fade: Task<Void, Never>?
     @ObservationIgnored private var spoken: Task<Void, Never>?
 
-    func show(_ e: Echo) {
+    func show(_ e: Echo, _ color: Tint? = nil) {
         echo = e
+        tint = color
         echoes += 1
         fade?.cancel()
         // Bildschirmfotos: Die Anzeige bleibt stehen.
         guard !ShotArgs.isActive else { return }
         announce(e)
+        // Ziffern bleiben länger stehen: Die nächste gehört vielleicht noch zur selben Sendernummer.
+        var seconds = 1.2
+        if case .text(let s) = e, s.allSatisfy(\.isNumber) { seconds = 2 }
         fade = Task {
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(seconds))
             if !Task.isCancelled { echo = nil }
         }
     }
@@ -201,52 +245,131 @@ final class TVStore {
     /// Tasten laufen nacheinander: Reihenfolge bleibt erhalten, und nie verbinden zwei Tasten gleichzeitig.
     private var queue: Task<Void, Never>?
     private var pending = 0
+    /// Was noch läuft oder wartet, damit eine Rückkehr in die App es beenden kann.
+    @ObservationIgnored private var running: [Int: Task<Void, Never>] = [:]
+    @ObservationIgnored private var ticket = 0
+    /// Die App ist nicht vorn: Festhalten endet, Wartendes wird nicht nachgeholt.
+    private(set) var isPaused = false
+    /// Nach dieser Zeit wird eine Taste nicht mehr gesendet, auch nicht beim zweiten Versuch.
+    @ObservationIgnored var keyLife: Double = 10
 
     /// Taste senden mit Tastgefühl; Fehler bleiben sichtbar (kein stilles Versagen, SOLL 4).
-    /// `saying`: steht statt der Taste im Fernseher (Lieblingssender: „ARD“ statt der Ziffern).
+    /// `saying`: steht statt der Taste im Fernseher (Lieblingssender: „ARD“ statt der Ziffern; leer = gar nichts).
     /// `again`: Wiederholung beim Festhalten.
-    func press(_ key: TVKey, saying: String? = nil, again: Bool = false) {
+    func press(_ key: TVKey, saying: String? = nil, again: Bool = false, now: Date = Date()) {
         guard let d = current else { lastError = .noTV; return }
+        // Das Loslassen kam nicht an, weil die App in den Hintergrund ging.
+        if again && isPaused { return }
         // Festhalten bei langsamem Fernseher: nicht aufstauen, sonst läuft die Lautstärke nach dem Loslassen weiter.
-        if key.repeats && pending >= 3 { return }
-        key.feel(again: again)
+        if key.repeats && pending >= Self.crowd { return }
         let turnsOff = key == .power && !d.brand.canPowerOn
-        // Gerade ausgeschaltet, und wieder an geht es so nicht: sagen statt senden.
-        if turnsOff && sentOff { sheet = .powerOn; return }
-        sentOff = turnsOff
+        if key == .power && !turnsOff {
+            if let powerAt, now.timeIntervalSince(powerAt) < Self.powerPause { return }
+            powerAt = now
+        }
+        key.feel(again: again)
+        // Eben ausgeschaltet, und wieder an geht es so nicht: einmal sagen statt senden. Der nächste Druck sendet wieder.
+        if turnsOff && sentOff { wake(); sheet = .powerOn; return }
+        if turnsOff { sentOff = true }
         let c = client(for: d)
         let before = queue
         let mine = round
+        let until = ContinuousClock.now + .seconds(keyLife)
         pending += 1
-        queue = Task {
+        ticket += 1
+        let me = ticket
+        let task = Task {
             await before?.value
-            defer { pending -= 1 }
-            guard mine == round else { return }
-            if let e = await attempt(on: d, { try await c.send(key) }) {
+            defer { pending -= 1; running[me] = nil; payOwed() }
+            // Im Hintergrund nur noch, was der Mensch einmal gedrückt hat („Aus“ und gleich das iPhone sperren).
+            guard mine == round, !(isPaused && key.repeats) else { return }
+            if let e = await KeyAge.$until.withValue(until, operation: { await attempt(on: d) { try await c.send(key) } }) {
+                if key == .power { powerAt = nil }
+                if turnsOff { wake() }
+                owed = 0
+                // Beendet, weil die App im Hintergrund lag: kein Fehler, den jemand sehen müsste.
+                guard !Task.isCancelled else { return }
                 let gone = e == .notReachable || e == .timeout
                 // Auch ohne Kopplung sind die wartenden Tasten hinfällig: Jede bekäme dieselbe Antwort.
-                if gone || d.brand.asksPairing(after: e) { round += 1 }
+                // Von einer Sendernummer darf nie nur ein Teil ankommen.
+                if gone || saying != nil || d.brand.asksPairing(after: e) { round += 1 }
                 if key == .power && gone { lastError = .powerOff }
-                if d.id == current?.id {
-                    if turnsOff { sentOff = false }
-                    report(lastError ?? e, on: d)
-                }
+                if d.id == current?.id { report(lastError ?? e, on: d) }
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
                 // Vielleicht hat ihm der Router nur eine neue Adresse gegeben. Läuft daneben, die nächste Taste wartet nicht darauf.
                 if gone { Task { await lookAgain(d) } }
                 return
             }
             guard d.id == current?.id else { return }
-            if turnsOff { volume = nil }
-            if let saying { show(.text(saying)); return }
+            if turnsOff { volume = nil; restAfterOff() } else if isOff { wake() }
+            if let saying {
+                if !saying.isEmpty { show(.text(saying), .channel) }
+                return
+            }
             if [.volumeUp, .volumeDown, .mute].contains(key) {
                 guard pending == 1 else { return }
                 await refreshVolume()
-                if d.id == current?.id { show(volume.map { Echo.volume($0) } ?? Echo.text(d.brand.word(key))) }
+                if d.id == current?.id { show(volume.map { Echo.volume($0) } ?? Echo.text(d.brand.word(key)), .tone) }
             } else {
-                show(Self.mirror(of: key, brand: d.brand, now: echo))
+                show(Self.mirror(of: key, brand: d.brand, now: echo), key.tint)
             }
         }
+        running[me] = task
+        queue = task
+    }
+
+    /// So viele Wiederholungen warten höchstens.
+    private static let crowd = 3
+
+    /// Lieblingssender: Ziffern nacheinander, dann OK. Der Name steht erst da, wenn alles angekommen ist.
+    func tune(_ number: String, name: String) {
+        let mine = round
+        Task {
+            for n in number.compactMap(\.wholeNumberValue) {
+                guard mine == round, !isPaused else { return }
+                press(.digit(n), saying: "")
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+            guard mine == round, !isPaused else { return }
+            press(.ok, saying: name)
+        }
+    }
+
+    /// Schieben auf der Ton-Säule: Schritte, für die gerade kein Platz ist (oben positiv, unten negativ).
+    private(set) var owed = 0
+
+    /// Schnell geschoben: Jeder Schritt zählt. Was nicht gleich gesendet werden kann, folgt, sobald Platz ist.
+    func slide(_ steps: Int) {
+        owed += steps
+        payOwed()
+    }
+
+    /// Losgelassen: Was noch offen ist, verfällt. Sonst liefe die Lautstärke von selbst weiter.
+    func endSlide() { owed = 0 }
+
+    private func payOwed() {
+        while owed != 0 && pending < Self.crowd {
+            let up = owed > 0
+            owed -= up ? 1 : -1
+            press(up ? .volumeUp : .volumeDown, again: true)
+        }
+    }
+
+    /// Die App ist nicht mehr vorn.
+    func pause() {
+        isPaused = true
+        owed = 0
+    }
+
+    /// Wieder vorn: Nichts von vorhin wird nachgeholt, und „Aus“ von vorhin gilt nicht mehr.
+    func resume() async {
+        if isPaused {
+            isPaused = false
+            round += 1
+            running.values.forEach { $0.cancel() }
+            wake()
+        }
+        await probe()
     }
 
     /// Wie eine Taste im Fernseher aussieht. Ziffern sammeln sich zur Sendernummer.
@@ -295,14 +418,14 @@ final class TVStore {
     /// App auf dem Fernseher starten; Fehler stehen beim Fernseher.
     func launch(_ app: TVApp) async {
         guard let d = current else { return }
-        sentOff = false
+        wake()
         let c = client(for: d)
         if let e = await attempt(on: d, { try await c.launch(app.id) }) {
             if d.id == current?.id { report(e, on: d) }
             return
         }
         defaults.set(app.id, forKey: Self.lastAppKey(d))
-        if d.id == current?.id { show(.text(app.name)) }
+        if d.id == current?.id { show(.text(app.name), .steer) }
     }
 
     /// Zuletzt gestartete App je Fernseher (in „Apps“ an ihrem Platz markiert).
@@ -335,6 +458,7 @@ final class TVStore {
             return nil
         } catch {
             let e = error as? TVError ?? .notReachable
+            if Task.isCancelled { return e }
             lastError = e
             guard d.id == current?.id else { return e }
             if e == .notReachable { reachable = false } else if d.brand.asksPairing(after: e) { reachable = true; unpaired = true }
@@ -343,13 +467,14 @@ final class TVStore {
     }
 
     /// Antwortet er? Beim Öffnen der App, beim Wechsel des Fernsehers und bei der Rückkehr.
-    func probe() async {
+    /// `searching`: einen stummen auch unter neuer Adresse suchen (nicht, wenn er gerade ausgeschaltet wurde).
+    func probe(searching: Bool = true) async {
         guard let d = current else { reachable = nil; return }
         if ShotArgs.isActive { (reachable, unpaired) = ShotArgs.link } else if d.brand == .demo { reachable = true } else {
             let open = await TVFinder.isOpen(host: d.host, port: d.brand.probePort, timeout: 1.5)
             guard d.id == current?.id else { return }
             reachable = open
-            if !open { await lookAgain(d) }
+            if !open && searching { await lookAgain(d) }
         }
         guard let now = current, link == .ready else { return }
         // Erst nach der Kopplung fragen, sonst erschiene am Fernseher ungefragt „Zulassen?“.
@@ -372,7 +497,9 @@ final class TVStore {
     @ObservationIgnored var search: (TVBrand) async -> [FoundTV] = { await TVFinder.scan(only: $0) }
 
     /// Beschriftung der Ein/Aus-Taste: „Ein / Aus“ nur, wo Einschalten übers WLAN überhaupt möglich ist.
-    var powerTitle: String { current?.brand.word(.power) ?? T("tafel.power") }
+    var powerTitle: String { looksOff ? T("key.powerOn") : (current?.brand.word(.power) ?? T("tafel.power")) }
+    /// Dasselbe in einem Wort, für den Kopf des Pults.
+    var powerWord: String { T(looksOff ? "key.powerOn" : "key.power") }
 
     /// Zählt gegen den Gratis-Platz? Der Beispiel-Fernseher nicht.
     var realDevices: Int { devices.filter { $0.brand != .demo }.count }
@@ -420,7 +547,7 @@ final class TVStore {
             // nicht oder beendet iOS die App dazwischen, gilt er weiter.
             try await c.connect(anew: d.brand.pairing == .allowOnTV)
             clients[d.id] = c
-            if d.id == current?.id { lastError = nil; note = nil; reachable = true; unpaired = false; sentOff = false }
+            if d.id == current?.id { lastError = nil; note = nil; reachable = true; unpaired = false; wake() }
             return nil
         } catch {
             c.disconnect()
@@ -432,32 +559,29 @@ final class TVStore {
     func check() async -> ConnectionCheck {
         if let shot = ShotArgs.check { return shot }
         let own = LocalNet.wifiAddress()
-        guard let d = current else {
-            return ConnectionCheck.evaluate(onWifi: own != nil, sameSubnet: false, reachable: false, allowed: nil, ms: nil)
-        }
-        if d.brand == .demo { return ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, allowed: true, ms: 12) }
+        guard let d = current else { return .withoutTV(onWifi: own != nil) }
+        if d.brand == .demo { return ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, access: .ok, ms: 12) }
         let same = own.map { $0.split(separator: ".").prefix(3) == d.host.split(separator: ".").prefix(3) } ?? false
         let start = Date()
         let open = await TVFinder.isOpen(host: d.host, port: d.brand.probePort, timeout: 1.5)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
-        var allowed: Bool?
-        if open { allowed = await isAllowed(d) }
+        let answer: ConnectionCheck.Access = open ? await access(to: d) : .unclear
         // Das Pult dahinter soll denselben Stand zeigen.
         if d.id == current?.id {
             reachable = open
-            if allowed == true { unpaired = false }
+            if answer == .ok { unpaired = false } else if answer == .unpaired { unpaired = true }
         }
-        return ConnectionCheck.evaluate(onWifi: own != nil, sameSubnet: same, reachable: open, allowed: allowed, ms: open ? ms : nil)
+        return ConnectionCheck.evaluate(onWifi: own != nil, sameSubnet: same, reachable: open, access: answer, ms: open ? ms : nil)
     }
 
-    /// Fragt den Fernseher wirklich: true = nimmt Befehle an, false = abgelehnt, nil = noch nicht gekoppelt oder unklar.
-    private func isAllowed(_ d: TVDevice) async -> Bool? {
-        if d.brand.pairing != .none && PairingStore.secret(for: d) == nil { return nil }
+    /// Fragt den Fernseher wirklich, ob er Befehle annimmt. Schweigt er nur, ist das kein Grund zum Koppeln.
+    private func access(to d: TVDevice) async -> ConnectionCheck.Access {
+        if d.brand.pairing != .none && PairingStore.secret(for: d) == nil { return .unpaired }
         let c = client(for: d)
-        do { try await withTimeout(seconds: 8) { try await c.verify() }; return true } catch let e as TVError { return Self.allowed(after: e) } catch { return nil }
+        do { try await withTimeout(seconds: 8) { try await c.verify() }; return .ok } catch {
+            return ConnectionCheck.Access(after: error as? TVError ?? .timeout)
+        }
     }
-
-    static func allowed(after e: TVError) -> Bool? { e == .denied || e == .unsupportedModel ? false : nil }
 }
 
 extension TVStore.Echo {
@@ -494,6 +618,16 @@ extension TVKey {
         case .channelUp, .channelDown: .rigid
         case .ok: .medium
         default: .light
+        }
+    }
+
+    /// Farbe, in der der gezeichnete Fernseher antwortet.
+    var tint: TVStore.Tint? {
+        switch self {
+        case .power: nil
+        case .volumeUp, .volumeDown, .mute: .tone
+        case .channelUp, .channelDown: .channel
+        default: .steer
         }
     }
 

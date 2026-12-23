@@ -6,6 +6,7 @@ struct RepeatArea<Label: View>: View {
     /// `true` = Wiederholung.
     let action: (Bool) -> Void
     @ViewBuilder let label: (Bool) -> Label
+    @Environment(\.scenePhase) private var phase
     @State private var timer: Timer?
     @State private var pressed = false
 
@@ -22,6 +23,8 @@ struct RepeatArea<Label: View>: View {
                 }
             }, perform: {})
             .onDisappear(perform: stop)
+            // Im Hintergrund kommt das Loslassen nicht immer an.
+            .onChange(of: phase) { _, now in if now != .active { stop(); pressed = false } }
     }
 
     private func stop() { timer?.invalidate(); timer = nil }

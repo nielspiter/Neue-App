@@ -443,7 +443,8 @@ final class ATVLink: ATVWire, @unchecked Sendable {
             }
             conn.start(queue: .global())
             DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { [conn = self.conn] in
-                if once.fire() { conn.cancel(); cont.resume(throwing: TVError.timeout) }
+                // Er antwortet gar nicht: Das ist „keine Verbindung“, nicht nur eine langsame Taste.
+                if once.fire() { conn.cancel(); cont.resume(throwing: TVError.notReachable) }
             }
         }
     }
@@ -569,6 +570,7 @@ final class AndroidTVClient: TVClient {
             }
         } } catch {
             l.close()
+            if let e = error as? TVError, e == .timeout { throw TVError.notReachable }
             throw error
         }
         state.hear()
@@ -591,7 +593,8 @@ final class AndroidTVClient: TVClient {
 
     func send(_ key: TVKey) async throws {
         guard let code = Keymap.androidTV(key) else { throw TVError.unsupportedKey }
-        try await deliver { ATVMessage.key(code) }
+        // Ein/Aus schaltet um: nach einem Abriss nicht wiederholen, sonst ginge er womöglich wieder an.
+        try await deliver(repeats: key != .power) { ATVMessage.key(code) }
     }
 
     /// Google TV verrät seine App-Liste nicht: feste Liste bekannter Apps, Start per Link.
@@ -616,12 +619,17 @@ final class AndroidTVClient: TVClient {
     private var alive: Bool { link != nil && state.quietFor < 16 }
 
     /// Senden; hat der Fernseher inzwischen getrennt, einmal neu verbinden und wiederholen.
-    private func deliver(_ message: () -> Data) async throws {
+    private func deliver(repeats: Bool = true, _ message: () -> Data) async throws {
         if let l = link, alive {
-            do { try await l.send(message()); return } catch { disconnect() }
+            try KeyAge.check()
+            do { try await l.send(message()); return } catch {
+                disconnect()
+                if !repeats { throw TVError.notReachable }
+            }
         }
         try await connect()
         guard let l = link else { throw TVError.notReachable }
+        try KeyAge.check()
         do { try await l.send(message()) } catch {
             disconnect()
             throw TVError.notReachable

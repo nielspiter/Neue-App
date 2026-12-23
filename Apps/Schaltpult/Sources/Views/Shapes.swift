@@ -40,7 +40,7 @@ struct TVDrawing<Content: View>: View {
     var body: some View {
         content()
             .frame(width: size.width, height: size.height)
-            .background(TVOutline().stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round)))
+            .overlay(TVOutline().stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round)).allowsHitTesting(false))
     }
 }
 

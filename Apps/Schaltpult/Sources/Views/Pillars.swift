@@ -7,19 +7,20 @@ struct ChannelPillar: View {
     let size: CGSize
     let large: Bool
 
-    private var ready: Bool { store.link == .ready }
+    private var ready: Bool { store.isLit }
     private var color: Color { ready ? Palette.onChannel : Palette.sub }
 
     var body: some View {
         ZStack {
             Pillar(side: .left).fill(ready ? Palette.channel : Palette.idle)
+            GlowEdge(shape: Pillar(side: .left), color: Palette.onChannel, on: ready)
             if outlined { Pillar(side: .left).stroke(Palette.rim, lineWidth: 1.5) }
             VStack(spacing: 0) {
                 half("chevron.up", -1) { store.press(.channelUp, again: $0) }
                 half("chevron.down", 1) { store.press(.channelDown, again: $0) }
             }
             Text(T("pult.channel"))
-                .font(.system(size: Fit.size([T("pult.channel")], in: size.width - 10, large ? 26 : 17), weight: .semibold))
+                .font(.system(size: Fit.size([T("pult.channel")], in: size.width - 10, large ? 26 : 17, least: 0.5), weight: .semibold))
                 .lineLimit(1).allowsHitTesting(false)
         }
         .foregroundStyle(color)
@@ -47,13 +48,15 @@ struct VolumePillar: View {
     @State private var slide: SlideSteps?
     @State private var timer: Timer?
     @GestureState private var down = false
+    @Environment(\.scenePhase) private var phase
 
-    private var ready: Bool { store.link == .ready }
+    private var ready: Bool { store.isLit }
     private var level: Int? { ready ? store.volume.flatMap { $0.muted ? nil : $0.level } : nil }
 
     var body: some View {
         ZStack {
             Pillar(side: .right).fill(ready ? Palette.tone : Palette.idle)
+            GlowEdge(shape: Pillar(side: .right), color: Palette.onTone, on: ready)
             if outlined { Pillar(side: .right).stroke(Palette.rim, lineWidth: 1.5) }
             NudgeSymbol(name: "plus", size: PillarMetrics.symbol(large), pressed: slide?.start == 1, dy: -1)
                 .offset(y: -size.height / 4 - PillarMetrics.shift(size.height))
@@ -67,6 +70,7 @@ struct VolumePillar: View {
         .gesture(touch)
         .onChange(of: down) { _, isDown in if !isDown { end() } }
         .onDisappear(perform: end)
+        .onChange(of: phase) { _, now in if now != .active { end() } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("pult.volume"))
         .accessibilityValue(store.volume.map { $0.muted ? T("key.mute") : "\($0.level)" } ?? "")
@@ -75,7 +79,7 @@ struct VolumePillar: View {
 
     private var middle: some View {
         let word = T("pult.volume.short")
-        let font = Fit.size([word], in: size.width - 10, large ? 26 : 17)
+        let font = Fit.size([word], in: size.width - 10, large ? 26 : 17, least: 0.5)
         return VStack(spacing: 0) {
             // Sehr niedrig (Tastatur offen): nur eins von beiden.
             if let level { Text("\(level)").font(.system(size: large && size.height >= 250 ? 40 : 34, weight: .semibold)).monospacedDigit() }
@@ -93,7 +97,7 @@ struct VolumePillar: View {
                 if slide == nil { begin(v.startLocation.y < size.height / 2 ? 1 : -1) }
                 let steps = slide?.move(-v.translation.height) ?? 0
                 if slide?.isSliding == true { timer?.invalidate(); timer = nil }
-                for _ in 0..<abs(steps) { store.press(steps > 0 ? .volumeUp : .volumeDown, again: true) }
+                if steps != 0 { store.slide(steps) }
             }
             .onEnded { _ in end() }
     }
@@ -115,6 +119,7 @@ struct VolumePillar: View {
     private func end() {
         timer?.invalidate(); timer = nil
         slide = nil
+        store.endSlide()
     }
 }
 

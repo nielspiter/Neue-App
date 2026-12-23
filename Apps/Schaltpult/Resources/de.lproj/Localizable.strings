@@ -41,7 +41,7 @@
 "ds.never" = "Nie";
 "ds.never.1" = "Tastendrücke, Sendernamen und Getipptes gehen nur an Ihren Fernseher im eigenen WLAN.";
 "ds.sent" = "Wird übertragen";
-"ds.sent.1" = "Nur wenn Sie ein Typenschild fotografieren: dieses eine Foto zur Auswertung; es wird danach nicht gespeichert.";
+"ds.sent.1" = "Nur wenn Sie ein Typenschild fotografieren: dieses eine Foto zur Auswertung. Wir speichern es nicht; der KI-Dienst kann es kurz vorhalten.";
 "err.denied" = "Der Fernseher hat abgelehnt.";
 "err.key" = "Kennt diese Taste nicht.";
 "err.pair" = "Zapuno ist mit diesem Fernseher nicht mehr gekoppelt.";
@@ -80,7 +80,7 @@
 "key.volUp" = "Lauter";
 "label.demo" = "Beispiel-Ergebnis – die Auswertung ist noch nicht eingerichtet.";
 "label.find" = "Fernseher im WLAN suchen";
-"label.privacy" = "Nur dieses Foto wird zur Auswertung übertragen und danach nicht gespeichert.";
+"label.privacy" = "Nur dieses Foto wird übertragen. Wir speichern es nicht; der KI-Dienst kann es kurz vorhalten.";
 "label.retake.closer" = "Näher heran, nochmal";
 "label.retake.less_glare" = "Ohne Spiegeln, nochmal";
 "label.retake.other" = "Nochmal fotografieren";
@@ -114,7 +114,7 @@
 "tab.apps" = "Apps";
 "tab.devices" = "Geräte";
 "tab.me" = "Ich";
-"tab.tafel" = "Tafel";
+"tab.tafel" = "Groß";
 "tafel.editTitle" = "Lieblingssender";
 "tafel.louder" = "Lauter";
 "tafel.next" = "Sender vor";
@@ -159,7 +159,7 @@
 "devices.shot.name" = "Wohnzimmer";
 "plus.b1" = "So viele Fernseher, wie Sie haben";
 "plus.b2" = "Typenschilder prüfen, so oft Sie wollen (gratis: 3)";
-"plus.free" = "Gratis bleibt ein Fernseher mit allen Tasten, Tafel, Tastatur und Apps.";
+"plus.free" = "Gratis bleibt ein Fernseher mit allen Tasten, großer Ansicht, Tastatur und Apps.";
 "plus.once.note" = "Kein Abo";
 "plus.year.note" = "Jederzeit kündbar";
 "plus.buy.once" = "Zapuno Voll kaufen";
@@ -181,7 +181,7 @@
 "ai.title" = "Bevor Sie fotografieren";
 "ai.1" = "Gesendet wird nur das Foto vom Schild, verschlüsselt und ohne Standort.";
 "ai.2" = "Lesen wird es der KI-Dienst %@. Wir speichern es nicht; der Dienst kann es kurz vorhalten, um Missbrauch zu erkennen.";
-"ai.3" = "Das Ergebnis bleibt auf diesem iPhone. Ihre Zustimmung nehmen Sie jederzeit im Profil zurück.";
+"ai.3" = "Das Ergebnis bleibt auf diesem iPhone. Ihre Zustimmung nehmen Sie jederzeit unter „Ich“ zurück.";
 "ai.privacy" = "Datenschutz von %@";
 "ai.agree" = "Einverstanden, zur Kamera";
 "core.capture.denied" = "Für Fotos braucht Zapuno Zugriff auf die Kamera. Sie können ihn in den Einstellungen erlauben oder ein Bild aus Ihrer Mediathek wählen.";
@@ -211,7 +211,7 @@
 "key.pause" = "Pause";
 "kb.play" = "Abspielen";
 "kb.swipe" = "Wischen";
-"kb.tapOK" = "Tippen ist OK";
+"kb.tapOK" = "Tippen = OK";
 "tv.silent.sub" = "Antwortet nicht.";
 "tv.repair" = "Bitte neu koppeln";
 "tv.repair.sub" = "Kopplung fehlt.";
@@ -222,7 +222,7 @@
 "common.back" = "Zurück";
 "tafel.back" = "Zurück zum Pult";
 "tafel.back.short" = "Zum Pult";
-"tafel.firstHint" = "2 s halten, dann Sender wählen";
+"tafel.firstHint" = "Schloss oben 2 s halten, dann Sender wählen";
 "apps.last" = "zuletzt geöffnet";
 "devices.on.now" = "Jetzt ist er an";
 "devices.failed" = "Das hat nicht geklappt";
@@ -275,3 +275,5 @@
 "a11y.warn" = "Achtung";
 "a11y.fail" = "Fehler";
 "a11y.pending" = "Noch nicht geprüft";
+"key.powerOn" = "Ein";
+"tafel.title" = "Große Tasten";

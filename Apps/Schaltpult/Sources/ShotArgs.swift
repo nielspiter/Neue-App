@@ -1,9 +1,11 @@
+import CoreGraphics
 import Foundation
 
 /// Nur für automatische Bildschirmfotos in der CI (Apps/Schaltpult/screenshots.txt):
 /// `-seedDemo YES` legt Beispiel-Fernseher an, `-startPage devices,me` öffnet Seiten der Reihe nach,
 /// `-shotState digits|off|pair|muted|sheet|two|long|ard|arrow|unlocked|empty|found|none|foundlist|roku|noprice|allow|code|fail|psk|address|ask|bad|open`
-/// zeigt Zustände, die sonst einen echten Fernseher brauchen. Mehrere mit Komma. `-shotSmall YES` zeigt die Maße des kleinen iPhones. Es wird nie etwas gesucht oder gesendet.
+/// zeigt Zustände, die sonst einen echten Fernseher brauchen (auch `louder`, `noallow`, `notv`). Mehrere mit Komma.
+/// `-shotSmall YES` zeigt die Maße des kleinen iPhones, `-shotFrame 320x568` jede andere Größe. Es wird nie etwas gesucht oder gesendet.
 enum ShotArgs {
     #if DEBUG
     static var isActive: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
@@ -15,7 +17,13 @@ enum ShotArgs {
     private static let states: [String] = []
     #endif
 
-    static var isSmall: Bool { isActive && UserDefaults.standard.bool(forKey: "shotSmall") }
+    /// Kleinerer Bildschirm als Ausschnitt; nil: der ganze.
+    static var frame: CGSize? {
+        guard isActive else { return nil }
+        let sides = (UserDefaults.standard.string(forKey: "shotFrame") ?? "").split(separator: "x").compactMap { Double($0) }
+        if sides.count == 2 { return CGSize(width: sides[0], height: sides[1]) }
+        return UserDefaults.standard.bool(forKey: "shotSmall") ? CGSize(width: 375, height: 667) : nil
+    }
 
     static func has(_ state: String) -> Bool { states.contains(state) }
 
@@ -32,7 +40,8 @@ enum ShotArgs {
 
     static var check: ConnectionCheck? {
         guard isActive else { return nil }
-        return .evaluate(onWifi: true, sameSubnet: true, reachable: !has("bad"), allowed: true, ms: 12)
+        if has("notv") { return .withoutTV(onWifi: true) }
+        return .evaluate(onWifi: true, sameSubnet: true, reachable: !has("bad"), access: has("noallow") ? .unclear : .ok, ms: 12)
     }
 
     @MainActor
@@ -52,9 +61,10 @@ enum ShotArgs {
             if !has("empty") { d.set("1|ARD,2|ZDF,3|NDR", forKey: Prefs.favouritesKey) }
             d.set(ATVMessage.commonApps.first { $0.name == "Netflix" }?.link, forKey: TVStore.lastAppKey(tv))
         }
-        if has("ard") { store.show(.text("ARD")) }
-        if has("long") { store.show(.text("ARD Mediathek")) }
-        if has("arrow") { store.show(.arrow(.left)) }
+        if has("ard") { store.show(.text("ARD"), .channel) }
+        if has("long") { store.show(.text("ARD Mediathek"), .steer) }
+        if has("arrow") { store.show(.arrow(.left), .steer) }
+        if has("louder") { store.show(.volume(TVVolume(level: 18, max: 100)), .tone) }
         if has("sheet") { store.show(.off); store.sheet = .powerOn }
         nav.path = (d.string(forKey: "startPage") ?? "").split(separator: ",").compactMap { AppNav.Page(rawValue: String($0)) }
         let google = FoundTV(host: "192.168.178.52", brand: .androidTV, name: "Google TV", model: "")

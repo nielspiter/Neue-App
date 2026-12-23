@@ -62,6 +62,9 @@ enum TVBrand: String, Codable, CaseIterable, Identifiable {
     var playToggles: Bool { [.roku, .philips, .androidTV, .demo].contains(self) }
     /// Farbtasten gibt es überall außer bei Roku.
     var hasColors: Bool { self != .roku }
+    /// Nimmt die Marke Ziffern als Sendernummer an? Roku kennt sie nur als Buchstaben für Textfelder:
+    /// Dort gibt es weder Ziffern noch Lieblingssender.
+    var hasDigits: Bool { self != .roku }
 
     /// Hilft nach dieser Antwort nur ein neues Koppeln? Samsung und Sony lehnen damit immer die ganze Verbindung ab,
     /// LG nur den einen Befehl.

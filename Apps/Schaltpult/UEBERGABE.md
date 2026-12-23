@@ -10,6 +10,12 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
 - Maße rechnen `PultLayout` und `TafelLayout` (Tests prüfen alle Geräte und Schriftstufen). Farben und Schriften: `Views/Style.swift`.
 - Suchen und Koppeln von überall über `Connector`. Einstieg, „Ich“ und Bezahlseite sind eigene Ansichten; der Kern liefert Kamera, Kauf und Zustimmung.
 - Seite Apps: feste Reihenfolge, die zuletzt geöffnete ist an ihrem Platz markiert.
+- „Aus“ (LG, Philips): höchstens 10 s heißt ein zweiter Druck „Einschalten geht nur am Fernseher“, danach und nach diesem Satz sendet die Taste
+  immer wieder (`TVStore.offHold`). Marken, deren Taste umschaltet: ein zweiter Druck innerhalb von 3 s zählt nicht (`powerPause`).
+- Roku nimmt keine Sendernummern an: dort keine Ziffern (statt dessen „Info“) und keine Lieblingssender (`TVBrand.hasDigits`).
+- Hintergrund: `TVStore.pause()/resume()`; vor jedem Senden prüft `KeyAge.check()`, ob die Taste noch gewollt ist.
+- Der Fernseher antwortet in der Farbe der Taste (`TVStore.Tint`); dunkel tragen nur Kontur und Zeichen Farbe (`GlowEdge`).
+- 320 pt breite iPhones (Anzeigezoom) haben eigene Maße in `PultLayout`/`TafelLayout`; Fotos dafür mit `-shotFrame 320x568`.
 - Bildschirmfoto-Argumente: `Sources/ShotArgs.swift`. Das frühere App-Symbol liegt in `store/altes-symbol/`.
 
 ## Erledigt
