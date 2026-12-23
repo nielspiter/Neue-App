@@ -127,9 +127,10 @@ struct MarkenZug: View {
     var body: some View {
         GeometryReader { geo in
             Markerstrich().fill(stil.markeFlaeche)
-                .frame(height: geo.size.height * 0.6)
+                // Kleine Schrift braucht etwas mehr Strich, sonst liest er sich als Unterstreichung.
+                .frame(height: geo.size.height * 0.6 + 4)
                 .frame(maxHeight: .infinity, alignment: .bottom)
-                .offset(y: 2)
+                .offset(y: 3)
         }
         .scaleEffect(x: da || ruhig ? 1 : 0.02, anchor: .leading)
         .opacity(da ? 1 : 0)
@@ -200,10 +201,10 @@ struct BelegBlatt: View {
     }
 }
 
-/// Die Marke wächst aus der Zahl zum Blatt (Übergang von iOS ab 18, davor das gewöhnliche Blatt; „Bewegung reduzieren“ beachtet iOS selbst).
+/// Der Strich wächst zum Blatt (Übergang von iOS ab 18, davor das gewöhnliche Blatt; „Bewegung reduzieren“ beachtet iOS selbst).
 extension View {
-    @ViewBuilder func markenQuelle(_ name: String, in raum: Namespace.ID) -> some View {
-        if #available(iOS 18.0, *) { matchedTransitionSource(id: name, in: raum) } else { self }
+    @ViewBuilder func markenQuelle(_ name: String?, in raum: Namespace.ID?) -> some View {
+        if #available(iOS 18.0, *), let name, let raum { matchedTransitionSource(id: name, in: raum) } else { self }
     }
 
     @ViewBuilder func markenZiel(_ name: String, in raum: Namespace.ID) -> some View {

@@ -285,7 +285,6 @@
 "confirm.pick" = "Não encontrado no documento. Escolha e confirme.";
 "demo.note" = "Carteira de exemplo, não são os seus dados.";
 "demo.remove" = "Remover";
-"depot.value.demo" = "Valores de exemplo · à data de %@";
 "field.withholding" = "Retenção na fonte (estrangeiro)";
 "payouts.possible.note" = "Tracejado: possível pagamento com base no ano anterior. Uma suposição, não uma promessa.";
 "plan.start.first" = "Adicionar a primeira liquidação";
@@ -377,3 +376,4 @@
 "common.more" = "Mais";
 "common.less" = "Menos";
 "profile.private" = "Leitura e armazenamento só neste iPhone.";
+"depot.value.demo" = "Valores de exemplo";

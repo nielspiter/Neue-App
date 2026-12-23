@@ -8,8 +8,8 @@ struct StartplanView: View {
 
     var body: some View {
         ViewThatFits(in: .vertical) {
-            inhalt
-            ScrollView { inhalt }
+            inhalt(gestreckt: true)
+            ScrollView { inhalt(gestreckt: false) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .safeAreaInset(edge: .bottom) {
@@ -36,19 +36,21 @@ struct StartplanView: View {
         .grundFlaeche()
     }
 
-    private var inhalt: some View {
+    private func inhalt(gestreckt: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("plan.title"))
                 .font(Stil.schrift(.sora, .semibold, 28, .title))
                 .foregroundStyle(stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text(T("plan.line"))
                 .font(Stil.schrift(.figtree, .regular, 17, .body))
                 .foregroundStyle(stil.gedaempft)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
-            BelegWirdDepot().padding(.top, 36)
+            // Auf großen iPhones steht das Bild in der Mitte des freien Platzes.
+            BelegWirdDepot(weg: gestreckt ? 72 : 44).padding(.vertical, 28).frame(maxHeight: gestreckt ? .infinity : nil)
         }
-        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, stil.rand)
         .padding(.top, 28).padding(.bottom, 20)
@@ -60,6 +62,9 @@ struct StartplanView: View {
 
 /// Der markierte Kurswert läuft an einer Linie hinunter und steht dort als Position im Depot.
 struct BelegWirdDepot: View {
+    /// Länge der Linie vom Beleg zum Depot.
+    var weg: CGFloat = 52
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(spacing: 0) {
@@ -69,7 +74,7 @@ struct BelegWirdDepot: View {
             }
             .padding(.vertical, 6)
             .papier()
-            Rectangle().fill(stil.akzent).frame(width: 2, height: 52)
+            Rectangle().fill(stil.akzent).frame(width: 2, height: weg)
                 .frame(maxWidth: .infinity, alignment: .trailing).padding(.trailing, 48)
             HStack(alignment: .top, spacing: 12) {
                 Capsule().fill(stil.band[0]).frame(width: 3, height: 36)

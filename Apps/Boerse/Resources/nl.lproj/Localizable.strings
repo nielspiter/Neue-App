@@ -285,7 +285,6 @@
 "confirm.pick" = "Niet gevonden op het document. Kies en bevestig.";
 "demo.note" = "Voorbeeldportefeuille, niet uw eigen gegevens.";
 "demo.remove" = "Verwijderen";
-"depot.value.demo" = "Voorbeeldwaarden · stand %@";
 "field.withholding" = "Bronbelasting (buitenland)";
 "payouts.possible.note" = "Gestreept: mogelijke betaling op basis van vorig jaar. Een aanname, geen toezegging.";
 "plan.start.first" = "Eerste afrekening toevoegen";
@@ -377,3 +376,4 @@
 "common.more" = "Meer";
 "common.less" = "Minder";
 "profile.private" = "Lezen en opslaan gebeurt alleen op deze iPhone.";
+"depot.value.demo" = "Voorbeeldwaarden";

@@ -285,7 +285,6 @@
 "confirm.pick" = "Auf dem Beleg nicht gefunden. Bitte wählen und bestätigen.";
 "demo.note" = "Beispieldepot zum Ansehen, keine eigenen Daten.";
 "demo.remove" = "Entfernen";
-"depot.value.demo" = "Beispielwerte · Stand %@";
 "field.withholding" = "Quellensteuer (Ausland)";
 "payouts.possible.note" = "Gestrichelt: mögliche Zahlung nach dem Vorjahr. Eine Annahme, keine Zusage.";
 "plan.start.first" = "Erste Abrechnung erfassen";
@@ -377,3 +376,4 @@
 "common.more" = "Mehr";
 "common.less" = "Weniger";
 "profile.private" = "Gelesen und gespeichert wird nur auf diesem iPhone.";
+"depot.value.demo" = "Beispielwerte";

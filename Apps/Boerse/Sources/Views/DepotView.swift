@@ -141,18 +141,18 @@ struct DepotView: View {
     private var kopf: some View {
         Button { herkunft = .summe(positionen) } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(T("depot.value.title")).font(stil.text).foregroundStyle(stil.gedaempft)
+                Text([T("depot.value.title"), Rechner.stand(daten).map { T("depot.asof", $0.local(date: .numeric, time: .omitted)) }].compactMap { $0 }.joined(separator: " · "))
+                    .font(stil.zeile).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true)
                 Text(Rechner.depotwert(daten).geld)
                     .font(stil.depotwert)
                     .monospacedDigit()
                     .foregroundStyle(stil.tinte)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .markerStreifen(da: herkunft?.markiert == nil)
-                    .markenQuelle("depotwert", in: raum)
-                if let stand = Rechner.stand(daten) {
+                    .markerStreifen(da: Self.strichGehtMit || herkunft?.markiert == nil, quelle: "depotwert", in: raum)
+                if !daten.isEmpty {
                     HStack(spacing: 5) {
-                        Text(quellenText(stand))
+                        Text(quellenText)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
@@ -170,9 +170,12 @@ struct DepotView: View {
         .accessibilityIdentifier("depotwert")
     }
 
-    private func quellenText(_ stand: Date) -> String {
+    /// Ab iOS 18 wandert der Strich selbst in den Beleg, davor wird er hier ausgeblendet.
+    private static var strichGehtMit: Bool { if #available(iOS 18.0, *) { return true } else { return false } }
+
+    private var quellenText: String {
         let q = Self.quellen(positionen: positionen, buchungen: buchungen)
-        return Self.quelle(belege: q.belege, eigene: q.eigene, beispiel: positionen.contains(where: \.beispiel), stand: stand)
+        return Self.quelle(belege: q.belege, eigene: q.eigene, beispiel: positionen.contains(where: \.beispiel))
     }
 
     /// Was im Depotwert steckt: die Belege, aus denen der heutige Bestand entstand, und ob Eingaben von Hand dabei sind.
@@ -184,11 +187,10 @@ struct DepotView: View {
         return (belege, belege < bewegt.count || positionen.contains(where: \.kursVonHand))
     }
 
-    /// „Aus 9 Belegen · Stand 18.12.2026“, mit „und eigenen Eingaben“, wenn welche dabei sind; ohne Beleg heißt es, wer eingetragen hat.
-    static func quelle(belege: Int, eigene: Bool, beispiel: Bool, stand: Date) -> String {
-        let tag = stand.local(date: .numeric, time: .omitted)
-        if beispiel { return T("depot.value.demo", tag) }
-        return (belege == 0 ? T("depot.from.hand") : Anzahl.text(belege, eigene ? "depot.from.mixed" : "depot.from")) + " · " + T("depot.asof", tag)
+    /// „Aus 9 Belegen“, mit „und eigenen Eingaben“, wenn welche dabei sind; ohne Beleg heißt es, wer eingetragen hat.
+    static func quelle(belege: Int, eigene: Bool, beispiel: Bool) -> String {
+        if beispiel { return T("depot.value.demo") }
+        return belege == 0 ? T("depot.from.hand") : Anzahl.text(belege, eigene ? "depot.from.mixed" : "depot.from")
     }
 
     /// Kauf und Verkauf am selben Tag ohne Uhrzeit: einmal fragen, weil die Reihenfolge das Ergebnis ändert.

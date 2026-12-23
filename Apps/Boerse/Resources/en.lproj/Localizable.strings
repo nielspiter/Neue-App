@@ -285,7 +285,6 @@
 "confirm.pick" = "Not found on the document. Please choose and confirm.";
 "demo.note" = "Sample portfolio to look at, not your own data.";
 "demo.remove" = "Remove";
-"depot.value.demo" = "Sample values · as of %@";
 "field.withholding" = "Withholding tax (foreign)";
 "payouts.possible.note" = "Dashed: possible payment based on last year. An assumption, not a promise.";
 "plan.start.first" = "Add first statement";
@@ -377,3 +376,4 @@
 "common.more" = "More";
 "common.less" = "Less";
 "profile.private" = "Reading and storage happen only on this iPhone.";
+"depot.value.demo" = "Sample values";

@@ -285,7 +285,6 @@
 "confirm.pick" = "Nie znaleziono na dokumencie. Wybierz i potwierdź.";
 "demo.note" = "Przykładowy portfel, to nie Twoje dane.";
 "demo.remove" = "Usuń";
-"depot.value.demo" = "Wartości przykładowe · stan na %@";
 "field.withholding" = "Podatek u źródła (zagranica)";
 "payouts.possible.note" = "Linia przerywana: możliwa wypłata według ubiegłego roku. To założenie, nie obietnica.";
 "plan.start.first" = "Dodaj pierwsze rozliczenie";
@@ -377,3 +376,4 @@
 "common.more" = "Więcej";
 "common.less" = "Mniej";
 "profile.private" = "Odczyt i zapis odbywają się tylko na tym iPhonie.";
+"depot.value.demo" = "Wartości przykładowe";

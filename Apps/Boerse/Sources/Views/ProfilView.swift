@@ -249,7 +249,9 @@ struct ProfilView: View {
                 TextField("0", text: text)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
-                    .frame(width: schriftgroesse.isAccessibilitySize ? 180 : 90)
+                    // Große Schrift: Das Feld ist so breit wie die Zahl, damit das Zeichen direkt dahinter steht.
+                    .frame(width: schriftgroesse.isAccessibilitySize ? nil : 90)
+                    .fixedSize(horizontal: schriftgroesse.isAccessibilitySize, vertical: false)
                     .accessibilityLabel(titel)
                     .onChange(of: text.wrappedValue) { _, neu in
                         if let wert = DokumentLeser.zahl(neu), wert >= 0 { speichern(wert) }

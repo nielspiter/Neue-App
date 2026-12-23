@@ -442,12 +442,11 @@ final class WirkungTests: XCTestCase {
     }
 
     func testDepotSourceSaysWhereTheValueComesFrom() {
-        let stand = tag(12, 18)
-        func quelle(_ n: Int, _ eigene: Bool, beispiel: Bool = false) -> String { DepotView.quelle(belege: n, eigene: eigene, beispiel: beispiel, stand: stand) }
-        XCTAssertTrue(quelle(16, false).hasPrefix(Anzahl.text(16, "depot.from")))
-        XCTAssertTrue(quelle(1, true).hasPrefix(Anzahl.text(1, "depot.from.mixed")))
-        XCTAssertTrue(quelle(0, true).hasPrefix(T("depot.from.hand")))
-        XCTAssertEqual(quelle(16, true, beispiel: true), T("depot.value.demo", stand.local(date: .numeric, time: .omitted)))
+        func quelle(_ n: Int, _ eigene: Bool, beispiel: Bool = false) -> String { DepotView.quelle(belege: n, eigene: eigene, beispiel: beispiel) }
+        XCTAssertEqual(quelle(16, false), Anzahl.text(16, "depot.from"))
+        XCTAssertEqual(quelle(1, true), Anzahl.text(1, "depot.from.mixed"))
+        XCTAssertEqual(quelle(0, true), T("depot.from.hand"))
+        XCTAssertEqual(quelle(16, true, beispiel: true), T("depot.value.demo"))
     }
 
     // Beispieldaten: Jede Ausschüttung passt zur Stückzahl an ihrem Tag, Betrag = Stück × Betrag je Stück, kein Wochenende.

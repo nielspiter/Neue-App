@@ -345,12 +345,13 @@ struct Markerstrich: Shape {
 }
 
 extension View {
-    /// Der Marker hinter einer großen Zahl: untere 60 % der Zeile, 6 pt über den Text hinaus. Höchstens einer je Bildschirm:
-    /// Öffnet sich der Beleg, verschwindet er hier und wird dort gezogen.
-    func markerStreifen(da: Bool = true) -> some View {
+    /// Der Marker hinter einer großen Zahl: untere 60 % der Zeile, 6 pt über den Text hinaus. Höchstens einer je Bildschirm.
+    /// Mit `quelle` wächst der Beleg genau aus diesem Strich (iOS 18) und iOS nimmt ihn hier so lange weg; sonst blendet er aus.
+    func markerStreifen(da: Bool = true, quelle: String? = nil, in raum: Namespace.ID? = nil) -> some View {
         background {
             GeometryReader { geo in
                 Markerstrich().fill(stil.markeFlaeche)
+                    .markenQuelle(quelle, in: raum)
                     .frame(height: geo.size.height * 0.6)
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .offset(y: -geo.size.height * 0.06)
