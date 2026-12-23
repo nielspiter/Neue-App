@@ -269,7 +269,9 @@ struct StartAnsicht: View {
         if let home = daten.aktivesZuhause {
             VStack(alignment: .leading, spacing: 0) {
                 Haarlinie()
-                HStack(alignment: .center, spacing: HTStyle.Mass.eng) {
+                // Bei sehr großer Schrift untereinander, damit der Name ganz dasteht.
+                let anordnung = gross ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .center, spacing: HTStyle.Mass.eng))
+                anordnung {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("start.target.yours"))
                             .font(HTStyle.Schrift.klein)
@@ -277,9 +279,9 @@ struct StartAnsicht: View {
                         Text(home.name)
                             .font(HTStyle.Schrift.zeilenTitel)
                             .foregroundStyle(HTStyle.Farbe.text)
-                            .lineLimit(2)
+                            .lineLimit(gross ? nil : 2)
                     }
-                    Spacer(minLength: HTStyle.Mass.eng)
+                    if !gross { Spacer(minLength: HTStyle.Mass.eng) }
                     Button(action: zeigeZuhause) {
                         Text(verbatim: T("start.target.change.cap") + " ›")
                             .font(HTStyle.Schrift.zeileMittel)
@@ -290,6 +292,7 @@ struct StartAnsicht: View {
                     .buttonStyle(.plain)
                 }
                 .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
             }
         }

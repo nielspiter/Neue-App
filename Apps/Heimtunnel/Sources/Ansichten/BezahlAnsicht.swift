@@ -19,9 +19,9 @@ struct BezahlAnsicht: View {
                 kopf
                     .padding(.horizontal, HTStyle.Mass.rand)
                     .padding(.top, HTStyle.Mass.abstand + 8)
+                // Über der Röhre lässt das Bild schon Platz für die entweichenden Punkte.
                 beispielStrecke
                     .padding(.horizontal, HTStyle.Mass.rand)
-                    .padding(.top, 14)
                 // Bei sehr großer Schrift untereinander statt in zwei schmalen Spalten.
                 let spalten = grosseSchrift ? AnyLayout(VStackLayout(alignment: .leading, spacing: 24)) : AnyLayout(HStackLayout(alignment: .top, spacing: 18))
                 spalten {

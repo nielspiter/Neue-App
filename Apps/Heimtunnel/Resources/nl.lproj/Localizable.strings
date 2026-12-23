@@ -294,7 +294,6 @@
 "setup.lead.fritz" = "Het makkelijkst met een tweede scherm in je thuisnetwerk. Ongeveer 3 minuten, geen account bij ons.";
 "setup.lead.ikev2" = "Voor je eigen server of router met IKEv2 en gebruikersnaam/wachtwoord.";
 "setup.name.field" = "Naam";
-"setup.name.ios" = "Na ‘Klaar – VPN toevoegen’ vraagt iOS of Homevia een VPN mag toevoegen. Volg de instructies van iOS.";
 "setup.name.title" = "Hoe wil je dit thuisnetwerk noemen?";
 "setup.path.1" = "Systeem";
 "setup.path.2" = "FRITZ!Box-gebruikers";

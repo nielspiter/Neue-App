@@ -64,7 +64,10 @@ final class TunnelController: ObservableObject {
         }
         if demoZustand == "verbindet" { zustand = .verbindet }
         if demoZustand == "fehler" { fehlerKey = "error.server.noanswer" }
-        if beispiel { regelnAktiv = true }
+        if beispiel {
+            regelnAktiv = true
+            if zustand == .nichtEingerichtet { zustand = .aus }
+        }
         beobachter = NotificationCenter.default.addObserver(forName: .NEVPNStatusDidChange, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.statusUebernehmen() }
         }

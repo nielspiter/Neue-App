@@ -334,10 +334,6 @@ struct EinrichtenAnsicht: View {
             Text(T("setup.name.title")).font(HTStyle.Schrift.frage).fixedSize(horizontal: false, vertical: true)
             feld(T("setup.name.field"), text: $eingabe.name, beispiel: T("demo.home1"))
             fehlerText(fuer: [.nameFehlt])
-            Text(T("setup.name.ios"))
-                .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
             iosVorschau
                 .padding(.top, HTStyle.Mass.eng)
         }

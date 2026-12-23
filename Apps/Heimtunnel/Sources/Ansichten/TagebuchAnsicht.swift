@@ -265,6 +265,7 @@ struct TagebuchAnsicht: View {
 /// Mit Tunnel grün und voll, ohne Tunnel rot und gestrichelt (die Einträge darunter nennen beides in Worten).
 struct Tagesstrahl: View {
     let teile: [TagesAbschnitt]
+    @ScaledMetric(relativeTo: .footnote) private var zeilenhoehe: CGFloat = 18
 
     /// Lage und Länge in pt; ganz kurze Verbindungen bleiben als Punkt sichtbar und rutschen nicht über Mitternacht hinaus.
     static func lage(_ t: TagesAbschnitt, breite: CGFloat) -> (x: CGFloat, laenge: CGFloat) {
@@ -291,15 +292,15 @@ struct Tagesstrahl: View {
                 }
             }
             .frame(height: 6)
-            HStack(spacing: 0) {
-                ForEach([0, 6, 12, 18, 24], id: \.self) { stunde in
-                    Text(verbatim: "\(stunde):00")
-                    if stunde < 24 { Spacer(minLength: 0) }
+            // Jede Uhrzeit steht genau unter ihrer Stelle im Balken.
+            Canvas { ctx, groesse in
+                for stunde in [0, 6, 12, 18, 24] {
+                    let wort = Text(verbatim: "\(stunde):00").font(HTStyle.Schrift.mini).foregroundStyle(HTStyle.Farbe.leise)
+                    let anker: UnitPoint = stunde == 0 ? .topLeading : (stunde == 24 ? .topTrailing : .top)
+                    ctx.draw(wort, at: CGPoint(x: groesse.width * CGFloat(stunde) / 24, y: 0), anchor: anker)
                 }
             }
-            .font(HTStyle.Schrift.mini)
-            .monospacedDigit()
-            .foregroundStyle(HTStyle.Farbe.leise)
+            .frame(height: min(zeilenhoehe, 24))
             // Fünf Uhrzeiten nebeneinander; die Zeiten stehen in jedem Eintrag noch einmal in voller Größe.
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
