@@ -224,6 +224,102 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(RouteTrace.enRoute(departure: now, arrival: now.addingTimeInterval(60), now: now.addingTimeInterval(90)), 1)
     }
 
+    // N1: Der Flugtag gilt am Abflugort. JFK 14.12.2026 18:40 ist in Wien schon der 15.12.
+    func testDateIsTheOneAtTheDepartureAirport() throws {
+        var ny = Calendar(identifier: .gregorian)
+        ny.timeZone = TimeZone(identifier: "America/New_York")!
+        let dep = try XCTUnwrap(ny.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 18, minute: 40)))
+        let f = Flight(number: "OS88", origin: "JFK", destination: "VIE", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(525 * 60))
+        XCTAssertTrue(dep.shortDay(in: f.originAirport?.timeZone).contains("14"))
+        XCTAssertTrue(dep.shortDay(in: TimeZone(identifier: "Europe/Vienna")).contains("15"))
+        let brief = dep.fullDay(in: f.originAirport?.timeZone)
+        XCTAssertTrue(brief.contains("14") && brief.contains("2026"), brief)
+        XCTAssertEqual(LogbookStats.csv([f]).split(separator: "\n")[1].prefix(10), "2026-12-14")
+        // „Morgen“ zählt in New York, auch wenn das iPhone in Wien ist.
+        let now = try XCTUnwrap(ny.date(from: DateComponents(year: 2026, month: 12, day: 13, hour: 20)))
+        XCTAssertEqual(dep.daysAhead(of: now, in: ny.timeZone), 1)
+    }
+
+    // N2: zwanzig Städte in jeder Sprache der App, richtiger Flughafen unter den ersten drei.
+    func testCitiesAreFoundInEveryLanguage() {
+        let codes = ["VIE", "MUC", "LIS", "PRG", "GVA", "CGN", "HND", "SIN", "CPT", "FCO", "VCE", "ATH", "CPH", "WAW", "BRU", "NCE", "CAI", "PEK", "MXP", "ZRH"]
+        for language in CityNames.languages {
+            for code in codes {
+                let name = CityNames.byCode[code]!.names[CityNames.languages.firstIndex(of: language)!]
+                XCTAssertTrue(Airports.search(name).prefix(3).contains { $0.iata == code }, "\(language): \(name) → \(Airports.search(name).prefix(3).map(\.iata))")
+            }
+        }
+        for (word, code) in [("Vienna", "VIE"), ("Munich", "MUC"), ("Rome", "FCO"), ("Tokyo", "HND"), ("Cape Town", "CPT"), ("krakow", "KRK"), ("Lodz", "LCJ")] {
+            XCTAssertTrue(Airports.search(word).prefix(3).contains { $0.iata == code }, word)
+        }
+        XCTAssertTrue(CityNames.byCode.keys.allSatisfy { Airports.find($0) != nil })
+    }
+
+    // N4: „Ja“ für Q9, danach wird die Nummer auf United geändert.
+    func testKnownAirlineBeatsOldAnswer() {
+        var d = FlightDraft(number: "Q9 12", day: .now.addingTimeInterval(-3 * 86_400))
+        d.from = "JFK"; d.to = "FRA"; d.depText = "1840"; d.arrText = "0825"
+        guard let f = d.flight() else { return XCTFail("kein Flug") }
+        f.actualArrival = f.scheduledArrival.addingTimeInterval(300 * 60)
+        f.cause = .airline
+        XCTAssertEqual(f.rights.verdict, .needsAirline)
+        f.airlineInEU = true
+        XCTAssertEqual(f.rights.verdict, .likely(amount: 600))
+        var again = FlightDraft(flight: f)
+        again.number = "UA 12"
+        again.apply(to: f)
+        XCTAssertNil(f.airlineInEU)
+        XCTAssertEqual(f.rights.verdict, .none)
+        // Auch eine stehen gebliebene Antwort überstimmt die Tabelle nicht.
+        f.airlineInEU = true
+        XCTAssertEqual(f.rights.verdict, .none)
+    }
+
+    // N5: Ein neues Gate ändert die Planung, die App plant dann neu.
+    func testNewGateChangesTheReminder() {
+        let f = own(0)
+        let now = Date()
+        let before = ReminderPlanner.plans(flights: [f], now: now)
+        f.gate = "F 27"
+        let after = ReminderPlanner.plans(flights: [f], now: now)
+        XCTAssertNotEqual(before, after)
+        XCTAssertTrue(after.contains { $0.body.contains("F 27") })
+    }
+
+    // D4: 110 min Umstieg = 45 Weg + 20 Gateschluss + 45 Reserve, grün ist genau die Reserve.
+    func testConnectionReserveIsToScale() {
+        let c = Plan.Connection(airport: "FRA", gapMinutes: 110, walkMinutes: 45)
+        XCTAssertEqual(c.spareMinutes, 45)
+        XCTAssertEqual(ConnectionStrip.share(c), 45.0 / 110, accuracy: 0.0001)
+    }
+
+    // M1: Ferieninseln, zweite Schreibweisen und Umlaute ohne Umlaut-Taste.
+    func testHolidayPlacesAreFound() {
+        for (word, code) in [("Mallorca", "PMI"), ("Majorca", "PMI"), ("Kreta", "HER"), ("Crete", "HER"), ("Zypern", "LCA"), ("Cypr", "LCA"),
+                             ("Muenchen", "MUC"), ("Koeln", "CGN"), ("Zuerich", "ZRH"), ("Kiew", "KBP"), ("Cracow", "KRK"), ("Sizilien", "CTA"),
+                             ("Kanaren", "LPA"), ("Santorini", "JTR"), ("Malediven", "MLE")] {
+            XCTAssertTrue(Airports.search(word).prefix(3).contains { $0.iata == code }, "\(word) → \(Airports.search(word).prefix(3).map(\.iata))")
+        }
+        XCTAssertTrue(SearchWords.byCode.keys.allSatisfy { Airports.find($0) != nil })
+        // Nur für die Suche: Angezeigt wird weiter der Name der Stadt.
+        XCTAssertEqual(Airports.find("PMI")?.cityName(in: "de"), "Palma")
+    }
+
+    // M3: Löschen nimmt auch die Einstellungen mit.
+    func testDeleteAllClearsFlightsAndSettings() throws {
+        let container = try ModelContainer(for: Flight.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        container.mainContext.insert(own(0))
+        try container.mainContext.save()
+        let suite = "test.reset.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let keys = [AppLang.key, Prefs.remindersKey, Prefs.appearanceKey]
+        for key in keys { store.set("x", forKey: key) }
+        ProfileView.erase(container.mainContext, defaults: store)
+        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Flight>()), 0)
+        for key in keys { XCTAssertNil(store.object(forKey: key), key) }
+    }
+
     // D2: Der Titel nennt Tag und Ort, gezählt am Abflugort.
     func testDepartureTitleNamesDayAndCity() throws {
         let wien = try XCTUnwrap(TimeZone(identifier: "Europe/Vienna"))

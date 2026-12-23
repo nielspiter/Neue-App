@@ -67,8 +67,11 @@ struct FlightsView: View {
         .task {
             // Nur für Bildschirmfotos in der CI (`-openNext YES`): nächsten Flug gleich im Detail öffnen.
             guard UserDefaults.standard.bool(forKey: "openNext"), path.isEmpty else { return }
-            try? await Task.sleep(nanoseconds: 300_000_000)
-            if let next = upcoming.first { path = [next.uuid] }
+            // Auf langsamen Rechnern kommen die Beispielflüge später an.
+            for _ in 0..<20 where path.isEmpty {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                if let next = upcoming.first { path = [next.uuid] }
+            }
         }
     }
 
