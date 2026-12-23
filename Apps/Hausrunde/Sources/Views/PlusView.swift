@@ -54,12 +54,12 @@ struct PlusView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 16) {
                 ZStack(alignment: .topLeading) {
                     // Größte Schrift: gleich zum Preis, das Bild entfällt.
                     if !size.isAccessibilitySize {
                         RouteRace(shape: RouteGlyph.sample, mine: 4520, best: 4550, names: (T("rec.legend.you"), T("routes.best")), avoidsLine: true)
-                            .frame(maxWidth: .infinity).frame(height: 204)
+                            .frame(maxWidth: .infinity).frame(height: 176)
                     }
                     Button { dismiss() } label: {
                         Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(S.ink)
