@@ -122,15 +122,41 @@ enum RouteBook {
         }
     }
 
-    /// Abschnitte heute gegen Bestzeit: je Abschnitt (Dauer heute, Dauer Bestzeit). Letzter Teilabschnitt eingeschlossen.
+    /// Abschnitte heute gegen Bestzeit: je Abschnitt (Dauer heute, Dauer Bestzeit). Letzter Teilabschnitt eingeschlossen; er wird
+    /// immer mit der Bestzeit auf derselben Strecke verglichen (400 m gegen 400 m, nicht gegen einen ganzen Kilometer).
     static func compareSplits(today: [GeoPoint], best: [GeoPoint], every meters: Double) -> [(today: TimeInterval, best: TimeInterval?)] {
         let a = splitsWithRest(today, every: meters)
-        let b = splitsWithRest(best, every: meters)
-        var out: [(today: TimeInterval, best: TimeInterval?)] = []
-        for i in 0..<a.count {
-            out.append((today: a[i], best: i < b.count ? b[i] : nil))
+        let whole = RouteMath.splits(today, every: meters).count
+        let rest = RouteMath.length(today) - Double(whole) * meters
+        // Strecke bis zu jedem Punkt der Bestzeit, nur einmal gerechnet (die Auswertung zeichnet beim Ziehen laufend neu).
+        var reached = [0.0]
+        reached.reserveCapacity(best.count)
+        for i in best.indices.dropFirst() { reached.append(reached[i - 1] + best[i - 1].step(to: best[i])) }
+        let total = reached[reached.count - 1]
+        return a.indices.map { i in
+            let from = Double(i) * meters, wanted = i < whole ? meters : rest
+            // Die Bestzeit-Spur kann durch das GPS etwas früher enden: dann auf die volle Teilstrecke gerechnet.
+            let covered = min(wanted, total - from)
+            guard wanted > 1, covered >= wanted * 0.5 else { return (today: a[i], best: nil) }
+            let spent = time(at: from + covered, in: best, reached: reached) - time(at: from, in: best, reached: reached)
+            return (today: a[i], best: spent / covered * wanted)
         }
-        return out
+    }
+
+    /// Zeit (s seit dem Start), zu der eine Spur `meters` Meter zurückgelegt hatte; `reached` = Strecke bis zu jedem Punkt.
+    private static func time(at meters: Double, in pts: [GeoPoint], reached: [Double]) -> TimeInterval {
+        guard let first = pts.first, let last = pts.last else { return 0 }
+        guard meters > 0 else { return first.time }
+        // Erster Punkt, an dem die Strecke erreicht ist (halbierende Suche).
+        var low = 1, high = pts.count
+        while low < high {
+            let mid = (low + high) / 2
+            if reached[mid] < meters { low = mid + 1 } else { high = mid }
+        }
+        guard low < pts.count else { return last.time }
+        let seg = reached[low] - reached[low - 1]
+        guard seg > 0 else { return pts[low].time }
+        return pts[low - 1].time + (pts[low].time - pts[low - 1].time) * (meters - reached[low - 1]) / seg
     }
 
     /// Wie `RouteMath.splits`, plus die Restzeit nach dem letzten vollen Abschnitt.

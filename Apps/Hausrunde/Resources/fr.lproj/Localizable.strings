@@ -22,7 +22,6 @@
 "demo.route.commute" = "Trajet travail";
 "route.default" = "Boucle %1$d · %2$@ %3$@";
 "today.title" = "Aujourd’hui";
-"today.noRoute" = "pas encore de boucle – partez";
 "today.start.a11y" = "Démarrer : %@";
 "today.week" = "Semaine";
 "today.table.cols" = "Record · dernier";
@@ -247,3 +246,11 @@
 "loc.lost" = "L’accès à la position a été retiré. La séance est en pause et enregistrée. Après l’autorisation, touche « Reprendre ».";
 "core.onboarding.price.nofree" = "L’enregistrement est gratuit. Plus coûte %1$@ par %2$@, résiliable à tout moment.";
 "core.onboarding.price.nofree.trial" = "L’enregistrement est gratuit. Plus : %3$d jours d’essai gratuit, puis %1$@ par %2$@, résiliable à tout moment.";
+"sum.short" = "boucle plus courte";
+"sum.faster" = "plus vite";
+"sum.slower" = "plus lent";
+"sum.same" = "pareil";
+"routes.last.short" = "dernière plus courte";
+"today.short" = "court";
+"today.first.run" = "Courez un parcours deux fois : il devient votre boucle.";
+"today.first.ride" = "Roulez deux fois sur un parcours : il devient votre boucle.";

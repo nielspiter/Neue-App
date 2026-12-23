@@ -16,7 +16,8 @@ struct TodayView: View {
                     .accessibilityAddTraits(.isHeader)
                 mainCard
                 week
-                table
+                // Am ersten Tag gibt es noch keine Runde: Wie eine entsteht, zeigt schon die Karte oben.
+                if !routes.isEmpty { table }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -37,14 +38,26 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if let route {
                     RouteGlyph(points: route.shape, lineWidth: 4).frame(maxWidth: .infinity).frame(height: 130)
+                } else {
+                    OpenLoop().frame(maxWidth: .infinity).frame(height: typeSize.isAccessibilitySize ? 120 : 200)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(route?.name ?? sport.title).font(S.head(28)).foregroundStyle(S.ink).lineLimit(2)
                     if let route {
-                        Text("\(best.map { T("today.best", RouteMath.durationText($0.moving)) + " · " } ?? "")\(Units.distance(route.length)) \(Units.distanceUnit)")
-                            .font(S.text(16)).foregroundStyle(S.sub)
+                        let length = "\(Units.distance(Library.length(of: route, in: activities))) \(Units.distanceUnit)"
+                        let time = best.map { T("today.best", RouteMath.durationText($0.moving)) }
+                        Group {
+                            if typeSize.isAccessibilitySize {
+                                if let time { Text(time) }
+                                Text(length)
+                            } else {
+                                Text([time, length].compactMap { $0 }.joined(separator: " · "))
+                            }
+                        }
+                        .font(S.text(16)).foregroundStyle(S.sub)
                     } else {
-                        Text(T("today.noRoute")).font(S.text(16)).foregroundStyle(S.sub)
+                        Text(T(sport == .ride ? "today.first.ride" : "today.first.run")).font(S.text(16)).foregroundStyle(S.sub)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Button { onStart(sport, route) } label: {
@@ -118,43 +131,54 @@ struct TodayView: View {
 
     private var table: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionLabel(text: T("routes.title"), trailing: T("today.table.cols"))
-            if routes.isEmpty {
-                Bib(holes: false) {
-                    Text(T("routes.empty")).font(S.text(15)).foregroundStyle(S.sub)
+            SectionLabel(text: T("routes.title"), trailing: typeSize.isAccessibilitySize ? nil : T("today.table.cols"))
+            VStack(spacing: 0) {
+                ForEach(Array(routes.enumerated()), id: \.element.id) { idx, route in
+                    if idx > 0 { Rectangle().fill(S.hair).frame(height: 1) }
+                    tableRow(route)
                 }
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(routes.enumerated()), id: \.element.id) { idx, route in
-                        if idx > 0 { Rectangle().fill(S.hair).frame(height: 1) }
-                        tableRow(route)
-                    }
-                }
-                .background(S.card)
-                .hrCardEdge()
             }
+            .background(S.card)
+            .hrCardEdge()
         }
     }
 
     private func tableRow(_ route: HomeRoute) -> some View {
         let runs = Library.runs(of: route, in: activities)
         let best = Library.best(of: route, in: activities)
+        let length = Library.length(of: route, in: activities)
+        // Abgekürzt: keine Zeit neben der Bestzeit, sonst sähe die kürzere Runde schneller aus.
+        let last = runs.first.map { Library.isWhole($0.distance, of: length) ? RouteMath.durationText($0.moving) : T("today.short") } ?? "–"
+        let time = Text(best.map { RouteMath.durationText($0.moving) } ?? "–").font(S.num(19)).foregroundStyle(S.ink)
+        let name = VStack(alignment: .leading, spacing: 1) {
+            Text(route.name).font(S.text(15, weight: .semibold)).foregroundStyle(S.ink)
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).multilineTextAlignment(.leading)
+            Text("\(Units.distance(length)) \(Units.distanceUnit) · \(route.sport.title)")
+                .font(S.text(12)).foregroundStyle(S.sub)
+        }
         return Button { onStart(route.sport, route) } label: {
-            HStack(spacing: 10) {
-                RouteGlyph(points: route.shape, lineWidth: 2, showsStart: false)
-                    .frame(width: 30, height: 26)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(route.name).font(S.text(15, weight: .semibold)).foregroundStyle(S.ink).lineLimit(1)
-                    Text("\(Units.distance(route.length)) \(Units.distanceUnit) · \(route.sport.title)")
-                        .font(S.text(12)).foregroundStyle(S.sub)
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) {
+                        name
+                        time
+                        Text(T("routes.last", last)).font(S.text(15)).foregroundStyle(S.sub)
+                    }
+                } else {
+                    HStack(spacing: 10) {
+                        RouteGlyph(points: route.shape, lineWidth: 2, showsStart: false)
+                            .frame(width: 30, height: 26)
+                        name
+                        Spacer()
+                        time
+                        Text(last).font(S.num(19, bold: false)).foregroundStyle(S.sub)
+                            .lineLimit(1).fixedSize()
+                            .frame(minWidth: 52, alignment: .trailing)
+                    }
                 }
-                Spacer()
-                Text(best.map { RouteMath.durationText($0.moving) } ?? "–")
-                    .font(S.num(19)).foregroundStyle(S.ink).monospacedDigit()
-                Text(runs.first.map { RouteMath.durationText($0.moving) } ?? "–")
-                    .font(S.num(19, bold: false)).foregroundStyle(S.sub).monospacedDigit()
-                    .frame(minWidth: 52, alignment: .trailing)
             }
+            .monospacedDigit()
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 12).padding(.vertical, 10)
             .contentShape(Rectangle())
         }

@@ -22,7 +22,6 @@
 "demo.route.commute" = "Droga do pracy";
 "route.default" = "Pętla %1$d · %2$@ %3$@";
 "today.title" = "Dziś";
-"today.noRoute" = "jeszcze bez pętli – po prostu ruszaj";
 "today.start.a11y" = "Start: %@";
 "today.week" = "Tydzień";
 "today.table.cols" = "Rekord · ostatni";
@@ -247,3 +246,11 @@
 "loc.lost" = "Dostęp do lokalizacji został wyłączony. Trening jest wstrzymany i zapisany. Po zezwoleniu dotknij „Wznów”.";
 "core.onboarding.price.nofree" = "Nagrywanie jest bezpłatne. Plus kosztuje %1$@ za %2$@, rezygnacja w każdej chwili.";
 "core.onboarding.price.nofree.trial" = "Nagrywanie jest bezpłatne. Plus: %3$d dni za darmo, potem %1$@ za %2$@, rezygnacja w każdej chwili.";
+"sum.short" = "krótsza pętla";
+"sum.faster" = "szybciej";
+"sum.slower" = "wolniej";
+"sum.same" = "tak samo";
+"routes.last.short" = "ostatnio krócej";
+"today.short" = "krótsza";
+"today.first.run" = "Przebiegnij trasę dwa razy, a stanie się Twoją pętlą.";
+"today.first.ride" = "Przejedź trasę dwa razy, a stanie się Twoją pętlą.";

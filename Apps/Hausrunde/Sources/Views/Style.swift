@@ -18,7 +18,7 @@ enum S {
     static let bg = dyn(0xFFFFFF, 0x0B0B0F)
     static let card = dyn(0xF6F7F9, 0x16171C)
     static let ink = dyn(0x111318, 0xF2F4F7)
-    static let sub = dyn(0x6B7280, 0xA3AAB6)
+    static let sub = dyn(0x656C79, 0xA3AAB6)
     /// Feine Linie um Flächen.
     static let edge = dyn(0xECEDF0, 0x2A2D34)
     static let hair = dyn(0xECEDF0, 0x2A2D34)
@@ -26,13 +26,15 @@ enum S {
     static let onAc = dyn(0xFFFFFF, 0x0B0B0F)
     /// Reflexgelb: nur „Bestzeit-Ich“ (Fläche, nie Schrift).
     static let flag = dyn(0xB9E500, 0xC8F031)
-    static let warn = dyn(0xE5484D, 0xFF6B70)
+    static let warn = dyn(0xC9372F, 0xFF6B70)
     static let ok = dyn(0x0F7F63, 0x3DD9A6)
-    /// Hinter bzw. vor der eigenen Bestzeit.
-    static let behind = dyn(0xD8453E, 0xFF6B70)
+    /// Hinter bzw. vor der eigenen Bestzeit (als Schrift mindestens 4,5:1, auch auf den hellgrauen Flächen).
+    static let behind = dyn(0xC9372F, 0xFF6B70)
     static let ahead = dyn(0x3E7D00, 0xA6E22E)
     /// Noch nicht gelaufener Teil der Runde.
     static let track = dyn(0xD9DFE4, 0x3A3E47)
+    /// Gestrichelte Runde, die es noch nicht gibt.
+    static let dash = dyn(0xC9CED6, 0x4A4F5A)
     /// Sehr helle Akzent-Tönung für Flächen.
     static let tint = dyn(0xE9EBEF, 0x25272E)
 
@@ -59,6 +61,10 @@ enum S {
         }
         return .custom(name, size: size, relativeTo: size >= 17 ? .body : .subheadline)
     }
+    /// Große leichte Zahl in Listen und Antworten.
+    static func light(_ size: CGFloat) -> Font { .custom("Jost-Light", size: size, relativeTo: .title) }
+    /// Feste Größe für den Aufzeichnen-Bildschirm bei sehr großer Schrift (dort bleibt alles auf einem Bildschirm).
+    static func fixed(_ size: CGFloat, medium: Bool = false) -> Font { .custom(medium ? "Jost-Medium" : "Jost-Regular", fixedSize: size) }
     /// Kleine Zeile über Abschnitten.
     static let label = Font.custom("Jost-Medium", size: 13, relativeTo: .caption)
 }

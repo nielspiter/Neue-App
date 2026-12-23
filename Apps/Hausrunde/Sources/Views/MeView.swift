@@ -33,7 +33,7 @@ struct MeView: View {
                     }
                     .foregroundStyle(S.ink)
                     .padding(.horizontal, 12).padding(.vertical, 8)
-                    .background(Capsule().fill(S.tint))
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(S.tint))
 
                     goalBib
                     settings
@@ -96,7 +96,7 @@ struct MeView: View {
             Toggle(isOn: $live) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(T("me.live")).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
-                    Text(T("me.live.detail")).font(S.text(13)).foregroundStyle(S.sub).lineLimit(3)
+                    Text(T("me.live.detail")).font(S.text(13)).foregroundStyle(S.sub)
                 }
             }
             .tint(S.ink)
@@ -117,7 +117,7 @@ struct MeView: View {
                 Toggle(isOn: $health) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(T("me.health")).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
-                        Text(healthNote ?? T("me.health.detail")).font(S.text(13)).foregroundStyle(S.sub).lineLimit(3)
+                        Text(healthNote ?? T("me.health.detail")).font(S.text(13)).foregroundStyle(S.sub)
                     }
                 }
                 .tint(S.ink)
@@ -156,7 +156,7 @@ struct MeView: View {
         HStack {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
-                Text(detail).font(S.text(13)).foregroundStyle(S.sub).lineLimit(2)
+                Text(detail).font(S.text(13)).foregroundStyle(S.sub).multilineTextAlignment(.leading)
             }
             Spacer()
             if chevron { Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(S.sub) }
@@ -176,7 +176,7 @@ struct MeView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("me.plus.body")).font(S.text(15)).foregroundStyle(S.ink)
                 if !core.purchases.hasAccess {
-                    HStack(alignment: .firstTextBaseline, spacing: 18) {
+                    FlowLayout(spacing: 18) {
                         // Echte Preise aus dem App Store; bis sie geladen sind, die Beispielpreise des Rezepts.
                         price(core.purchases.yearly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleYearlyPrice), T("me.plus.year"))
                         price(core.purchases.monthly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleMonthlyPrice), T("me.plus.month"))
@@ -221,7 +221,7 @@ struct MeView: View {
     private var legal: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("me.privacy.body")).font(S.text(13)).foregroundStyle(S.sub)
-            HStack(spacing: 16) {
+            FlowLayout(spacing: 16) {
                 Button(T("me.privacy.link")) { openURL(core.config.legal.privacy) }
                 Button(T("me.terms")) { openURL(core.config.legal.terms) }
                 if let support = core.config.legal.support { Button(T("me.support")) { openURL(support) } }

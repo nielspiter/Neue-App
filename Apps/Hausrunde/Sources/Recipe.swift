@@ -81,34 +81,7 @@ enum AppRecipe {
         )
     }
 
-    /// Kurzer Fragebogen: Begrüßung, Sportarten, Wochenziel.
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "point.topleft.down.to.point.bottomright.curvepath",
-                            bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "sport", title: T("q.sport.title"),
-                kind: .choice([
-                    OnboardingOption("run", title: T("sport.run"), systemImage: "figure.run"),
-                    OnboardingOption("ride", title: T("sport.ride"), systemImage: "bicycle"),
-                    OnboardingOption("both", title: T("q.sport.both"), systemImage: "figure.run.circle")
-                ])
-            ),
-            OnboardingQuestion(
-                id: "goal", title: T("q.goal.title"), subtitle: T("q.goal.sub"),
-                kind: .choice([
-                    OnboardingOption("10", title: T("q.goal.n", 10)),
-                    OnboardingOption("20", title: T("q.goal.n", 20)),
-                    OnboardingOption("30", title: T("q.goal.n", 30)),
-                    OnboardingOption("50", title: T("q.goal.n", 50))
-                ])
-            )
-        ]
-    }
-
+    /// Antworten aus dem Fragebogen (`StartFragen`): Wochenziel und Sportart.
     static func apply(_ answers: OnboardingAnswers) {
         if let g = answers.values["goal"], let v = Double(g) { Prefs.weekGoalKm = v }
         if let s = answers.values["sport"] { UserDefaults.standard.set(s, forKey: Prefs.sportsKey) }

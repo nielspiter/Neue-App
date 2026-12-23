@@ -22,7 +22,6 @@
 "demo.route.commute" = "Woon-werkroute";
 "route.default" = "Ronde %1$d · %2$@ %3$@";
 "today.title" = "Vandaag";
-"today.noRoute" = "nog geen ronde – gewoon gaan";
 "today.start.a11y" = "%@ starten";
 "today.week" = "Week";
 "today.table.cols" = "Beste · laatste";
@@ -247,3 +246,11 @@
 "loc.lost" = "Locatietoegang is uitgezet. Je sessie is gepauzeerd en bewaard. Tik na het toestaan op ‘Verder’.";
 "core.onboarding.price.nofree" = "Opnemen is gratis. Plus kost %1$@ per %2$@, altijd opzegbaar.";
 "core.onboarding.price.nofree.trial" = "Opnemen is gratis. Plus: %3$d dagen gratis proberen, daarna %1$@ per %2$@, altijd opzegbaar.";
+"sum.short" = "kortere ronde";
+"sum.faster" = "sneller";
+"sum.slower" = "langzamer";
+"sum.same" = "gelijk";
+"routes.last.short" = "laatst korter";
+"today.short" = "korter";
+"today.first.run" = "Loop een route twee keer en hij wordt je thuisronde.";
+"today.first.ride" = "Fiets een route twee keer en hij wordt je thuisronde.";

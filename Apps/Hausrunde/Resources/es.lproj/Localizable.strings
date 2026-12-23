@@ -22,7 +22,6 @@
 "demo.route.commute" = "Camino al trabajo";
 "route.default" = "Ruta %1$d · %2$@ %3$@";
 "today.title" = "Hoy";
-"today.noRoute" = "sin ruta aún – sal sin más";
 "today.start.a11y" = "Empezar: %@";
 "today.week" = "Semana";
 "today.table.cols" = "Mejor · última";
@@ -247,3 +246,11 @@
 "loc.lost" = "Se ha retirado el acceso a la ubicación. La sesión está en pausa y guardada. Tras permitirlo, toca «Seguir».";
 "core.onboarding.price.nofree" = "Grabar es gratis. Plus cuesta %1$@ al %2$@, cancelable cuando quieras.";
 "core.onboarding.price.nofree.trial" = "Grabar es gratis. Plus: %3$d días de prueba gratis, después %1$@ al %2$@, cancelable cuando quieras.";
+"sum.short" = "vuelta más corta";
+"sum.faster" = "más rápido";
+"sum.slower" = "más lento";
+"sum.same" = "igual";
+"routes.last.short" = "última más corta";
+"today.short" = "corta";
+"today.first.run" = "Corre un recorrido dos veces y será tu ruta de casa.";
+"today.first.ride" = "Haz un recorrido en bici dos veces y será tu ruta de casa.";

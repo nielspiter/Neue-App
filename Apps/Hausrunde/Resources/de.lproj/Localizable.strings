@@ -22,7 +22,6 @@
 "demo.route.commute" = "Arbeitsweg";
 "route.default" = "Runde %1$d · %2$@ %3$@";
 "today.title" = "Heute";
-"today.noRoute" = "ohne Runde – einfach los";
 "today.start.a11y" = "%@ starten";
 "today.week" = "Woche";
 "today.table.cols" = "Bestzeit · zuletzt";
@@ -247,3 +246,11 @@
 "loc.lost" = "Der Standort ist nicht mehr freigegeben. Die Einheit ist pausiert und gesichert. Nach dem Erlauben auf „Weiter“ tippen.";
 "core.onboarding.price.nofree" = "Aufzeichnen ist gratis. Plus kostet %1$@ pro %2$@, jederzeit kündbar.";
 "core.onboarding.price.nofree.trial" = "Aufzeichnen ist gratis. Plus: %3$d Tage gratis testen, danach %1$@ pro %2$@, jederzeit kündbar.";
+"sum.short" = "kürzere Runde";
+"sum.faster" = "schneller";
+"sum.slower" = "langsamer";
+"sum.same" = "gleich";
+"routes.last.short" = "zuletzt kürzer";
+"today.short" = "kürzer";
+"today.first.run" = "Lauf eine Strecke zweimal, dann wird sie deine Hausrunde.";
+"today.first.ride" = "Fahr eine Strecke zweimal, dann wird sie deine Hausrunde.";

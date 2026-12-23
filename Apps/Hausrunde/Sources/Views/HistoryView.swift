@@ -10,6 +10,7 @@ struct HistoryView: View {
     @State private var scope = "week"
     @State private var open: Activity?
     @State private var showsPlus = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var cal: Calendar {
         var c = Calendar(identifier: .iso8601)
@@ -87,6 +88,8 @@ struct HistoryView: View {
                 }
             }
             .padding(12)
+            // Säulenbild mit festen Spalten; die Zahlen stehen darunter in jeder Größe noch einmal.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .background(S.card)
             .hrCardEdge()
 
@@ -111,21 +114,24 @@ struct HistoryView: View {
     }
 
     private func row(_ a: Activity) -> some View {
-        Button { open = a } label: {
-            HStack(spacing: 12) {
-                VStack(spacing: 0) {
+        let large = typeSize.isAccessibilitySize
+        // Bei sehr großer Schrift untereinander, bündig links.
+        let line = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        return Button { open = a } label: {
+            line {
+                VStack(alignment: large ? .leading : .center, spacing: 0) {
                     Text(a.start.formatted(.dateTime.weekday(.abbreviated).locale(LanguageChoice.locale)))
                         .font(S.text(12)).foregroundStyle(S.sub)
                     Text(a.start.formatted(.dateTime.day().locale(LanguageChoice.locale)))
                         .font(S.num(22)).foregroundStyle(S.ink)
                 }
-                .frame(width: 40)
+                .frame(width: large ? nil : 40)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(routes.first { $0.id == a.routeID }?.name ?? T("history.free"))
-                        .font(S.text(16, weight: .semibold)).foregroundStyle(S.ink).lineLimit(1)
+                        .font(S.text(16, weight: .semibold)).foregroundStyle(S.ink).lineLimit(large ? 2 : 1)
                     Text("\(a.sport.title) · \(a.source.title)").font(S.text(12)).foregroundStyle(S.sub)
                 }
-                Spacer()
+                if !large { Spacer() }
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text(Units.distance(a.distance)).font(S.num(20)).foregroundStyle(S.ink)
                     Text(Units.distanceUnit).font(S.text(11)).foregroundStyle(S.sub)
@@ -134,6 +140,7 @@ struct HistoryView: View {
                     .frame(minWidth: 52, alignment: .trailing)
             }
             .monospacedDigit()
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 9)
             .contentShape(Rectangle())
         }

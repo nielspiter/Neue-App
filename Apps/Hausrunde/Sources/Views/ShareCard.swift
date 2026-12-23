@@ -43,12 +43,13 @@ struct ShareCard: View {
             if let shown = PrivacyZone.range(points), index.count == points.count {
                 RouteResult(points: Array(points[shown]), index: Array(index[shown]), gaps: gaps, showsStart: false)
                     .frame(height: 320)
+                if gaps.contains(where: { $0 != nil }) { RouteLegend() }
             }
             HStack(alignment: .firstTextBaseline, spacing: 14) {
                 Text(RouteMath.durationText(moving)).font(.custom("Jost-Light", size: 76)).monospacedDigit()
                 if let gap {
                     Text(Units.gap(gap)).font(.custom("Jost-Medium", size: 30)).monospacedDigit()
-                        .foregroundStyle(gap > 0 ? Color(red: 0.90, green: 0.28, blue: 0.30) : Color(red: 0.06, green: 0.50, blue: 0.39))
+                        .foregroundStyle(gap > 0 ? S.behind : S.ahead)
                 }
             }
             .foregroundStyle(Color(white: 0.07))

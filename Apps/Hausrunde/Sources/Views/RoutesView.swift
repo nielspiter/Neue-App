@@ -52,37 +52,56 @@ struct RoutesView: View {
         let runs = Library.runs(of: route, in: activities)
         let best = Library.best(of: route, in: activities)
         let last = runs.first
-        // Bei sehr großer Schrift steht die Zeit unter dem Namen statt daneben.
-        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                                              : AnyLayout(HStackLayout(alignment: .center, spacing: 8))
+        let length = Library.length(of: route, in: activities)
+        let large = size.isAccessibilitySize
+        let shape = RouteGlyph(points: route.shape, lineWidth: 3, showsStart: false)
+        let name = VStack(alignment: .leading, spacing: 2) {
+            Text(route.name).font(S.text(20, weight: .semibold)).foregroundStyle(S.ink)
+                .lineLimit(2).multilineTextAlignment(.leading)
+            Text("\(Units.distance(length)) \(Units.distanceUnit) · \(runs.count)×")
+                .font(S.text(13)).foregroundStyle(S.sub)
+        }
+        let time = VStack(alignment: large ? .leading : .trailing, spacing: 0) {
+            Text(best.map { RouteMath.durationText($0.moving) } ?? "–")
+                .font(S.light(32)).foregroundStyle(S.ink).monospacedDigit()
+                .lineLimit(1).fixedSize()
+            if let last, let best {
+                Text(lastLine(last, best: best, length: length)).font(S.text(13)).foregroundStyle(S.sub).monospacedDigit()
+            }
+        }
         return NavigationLink(value: route.id) {
-            HStack(spacing: 16) {
-                RouteGlyph(points: route.shape, lineWidth: 3, showsStart: false).frame(width: 72, height: 72)
-                layout {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(route.name).font(S.text(20, weight: .semibold)).foregroundStyle(S.ink)
-                            .lineLimit(2).multilineTextAlignment(.leading)
-                        Text("\(Units.distance(route.length)) \(Units.distanceUnit) · \(runs.count)×")
-                            .font(S.text(13)).foregroundStyle(S.sub)
+            Group {
+                if large {
+                    // Bei sehr großer Schrift alles untereinander, bündig am linken Rand.
+                    VStack(alignment: .leading, spacing: 6) {
+                        shape.frame(width: 64, height: 64)
+                        name
+                        time
                     }
-                    if !size.isAccessibilitySize { Spacer(minLength: 0) }
-                    VStack(alignment: size.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
-                        Text(best.map { RouteMath.durationText($0.moving) } ?? "–")
-                            .font(.custom("Jost-Light", size: 32, relativeTo: .title)).foregroundStyle(S.ink).monospacedDigit()
-                            .lineLimit(1).fixedSize()
-                        if let last, let best {
-                            Text(last.id == best.id ? T("routes.last.best") : T("routes.last", Units.gap(last.moving - best.moving)))
-                                .font(S.text(13)).foregroundStyle(S.sub).monospacedDigit()
-                        }
+                    .padding(.vertical, 14)
+                } else {
+                    HStack(spacing: 16) {
+                        shape.frame(width: 72, height: 72)
+                        name
+                        Spacer(minLength: 0)
+                        time
                     }
+                    .frame(minHeight: 104)
                 }
             }
-            .frame(minHeight: 104)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("today.row.a11y", route.name, best.map { RouteMath.durationText($0.moving) } ?? "–",
                               last.map { RouteMath.durationText($0.moving) } ?? "–"))
+    }
+
+    /// „zuletzt +35 s“; wer abgekürzt hat, bekommt keinen Abstand zur ganzen Runde.
+    private func lastLine(_ last: Activity, best: Activity, length: Double) -> String {
+        if last.id == best.id { return T("routes.last.best") }
+        guard Library.isWhole(last.distance, of: length) else { return T("routes.last.short") }
+        return T("routes.last", Units.gap(last.moving - best.moving))
     }
 }
 

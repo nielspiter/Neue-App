@@ -20,6 +20,9 @@
 21-auswertung-en -shotStage 2 -seedDemo YES -shotOpen summary -AppleLanguages (en) -AppleLocale en_US
 22-aufzeichnen-pl -shotStage 2 -seedDemo YES -shotOpen record -AppleLanguages (pl) -AppleLocale pl_PL
 23-bezahlseite-pl -shotStage 2 -seedDemo YES -shotOpen plus -AppleLanguages (pl) -AppleLocale pl_PL
+26-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+27-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+28-fragebogen-pl -shotStage 0 -shotQuestion 2 -AppleLanguages (pl) -AppleLocale pl_PL
 dark
 11-heute-dunkel -shotStage 2 -seedDemo YES
 12-aufzeichnen-dunkel -shotStage 2 -seedDemo YES -shotOpen record

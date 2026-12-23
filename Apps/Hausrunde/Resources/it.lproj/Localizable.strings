@@ -22,7 +22,6 @@
 "demo.route.commute" = "Tragitto lavoro";
 "route.default" = "Giro %1$d · %2$@ %3$@";
 "today.title" = "Oggi";
-"today.noRoute" = "nessun giro ancora – parti";
 "today.start.a11y" = "Avvia: %@";
 "today.week" = "Settimana";
 "today.table.cols" = "Record · ultimo";
@@ -247,3 +246,11 @@
 "loc.lost" = "L’accesso alla posizione è stato tolto. La sessione è in pausa e salvata. Dopo averlo consentito, tocca «Riprendi».";
 "core.onboarding.price.nofree" = "Registrare è gratis. Plus costa %1$@ al %2$@, disdici quando vuoi.";
 "core.onboarding.price.nofree.trial" = "Registrare è gratis. Plus: %3$d giorni di prova gratis, poi %1$@ al %2$@, disdici quando vuoi.";
+"sum.short" = "giro più corto";
+"sum.faster" = "più veloce";
+"sum.slower" = "più lento";
+"sum.same" = "uguale";
+"routes.last.short" = "ultima più corta";
+"today.short" = "corto";
+"today.first.run" = "Corri un percorso due volte e diventa il tuo giro di casa.";
+"today.first.ride" = "Fai un percorso in bici due volte e diventa il tuo giro di casa.";

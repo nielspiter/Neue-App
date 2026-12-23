@@ -22,7 +22,6 @@
 "demo.route.commute" = "Commute";
 "route.default" = "Loop %1$d · %2$@ %3$@";
 "today.title" = "Today";
-"today.noRoute" = "no loop yet – just go";
 "today.start.a11y" = "Start %@";
 "today.week" = "Week";
 "today.table.cols" = "Best · last";
@@ -247,3 +246,11 @@
 "loc.lost" = "Location access was turned off. Your session is paused and saved. After allowing it, tap “Resume”.";
 "core.onboarding.price.nofree" = "Recording is free. Plus costs %1$@ per %2$@, cancel anytime.";
 "core.onboarding.price.nofree.trial" = "Recording is free. Plus: %3$d days free, then %1$@ per %2$@, cancel anytime.";
+"sum.short" = "shorter loop";
+"sum.faster" = "faster";
+"sum.slower" = "slower";
+"sum.same" = "same";
+"routes.last.short" = "last was shorter";
+"today.short" = "shorter";
+"today.first.run" = "Run a route twice and it becomes your home loop.";
+"today.first.ride" = "Ride a route twice and it becomes your home loop.";

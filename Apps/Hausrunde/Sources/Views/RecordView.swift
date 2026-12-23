@@ -10,6 +10,12 @@ struct RecordView: View {
     @State private var holding = false
     @State private var confirmDiscard = false
     @State private var showsPlus = false
+    /// Schriftgröße des iPhones, vor der Begrenzung unten: Bei den größten Stufen bleibt weniger stehen, das aber in mindestens 20 pt.
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var big: Bool { typeSize.isAccessibilitySize }
+    private func small(_ size: CGFloat, medium: Bool = false) -> Font {
+        big ? S.fixed(20, medium: medium) : S.text(size, weight: medium ? .medium : .regular)
+    }
     /// „Seerunde erkannt“ steht nur kurz da.
     @State private var showsRecognized = false
 
@@ -65,7 +71,7 @@ struct RecordView: View {
             Text(rec.target?.name ?? rec.sport.title).font(S.text(17, weight: .medium)).foregroundStyle(S.ink).lineLimit(1)
             Spacer()
             HStack(spacing: 3) {
-                Text("GPS").font(S.text(13, weight: .semibold)).foregroundStyle(S.sub)
+                Text("GPS").font(small(13, medium: true)).foregroundStyle(S.sub)
                 ForEach(0..<3, id: \.self) { i in
                     Capsule().fill(i < rec.gpsQuality ? S.ok : S.hair).frame(width: 5, height: 6 + CGFloat(i) * 3)
                 }
@@ -81,8 +87,8 @@ struct RecordView: View {
             let same = Int(gap.rounded()) == 0
             VStack(spacing: 8) {
                 RouteRace(shape: target.shape, mine: rec.distance, best: RouteBook.distance(at: rec.moving, in: target.best),
-                          names: (T("rec.legend.you"), T("routes.best")))
-                    .frame(maxWidth: 340, minHeight: 150, maxHeight: 280)
+                          names: (T("rec.legend.you"), T("routes.best")), big: big)
+                    .frame(maxWidth: 340, minHeight: big ? 170 : 150, maxHeight: 280)
                 VStack(spacing: 8) {
                     Text(Units.gapPlain(gap))
                         .font(S.num(112)).lineLimit(1).minimumScaleFactor(0.5).monospacedDigit()
@@ -101,13 +107,13 @@ struct RecordView: View {
             .frame(maxWidth: .infinity)
         } else {
             VStack(alignment: .leading, spacing: 6) {
-                Text(T("rec.time")).font(S.label).foregroundStyle(S.sub)
+                Text(T("rec.time")).font(big ? S.fixed(20) : S.label).foregroundStyle(S.sub)
                 Text(RouteMath.durationText(rec.moving))
                     .font(S.num(112)).foregroundStyle(S.ink)
                     .minimumScaleFactor(0.5).lineLimit(1).monospacedDigit()
                 if rec.target != nil {
                     Button { showsPlus = true } label: {
-                        Text(T("rec.livePlus")).font(S.text(14, weight: .medium)).underline().foregroundStyle(S.ink)
+                        Text(T("rec.livePlus")).font(small(14, medium: true)).underline().foregroundStyle(S.ink)
                     }
                     .buttonStyle(.plain)
                 } else if rec.phase == .autoPaused {
@@ -124,12 +130,15 @@ struct RecordView: View {
                 metric(T("rec.time"), RouteMath.durationText(rec.moving), "")
                 divider
             }
-            if rec.sport.showsSpeed {
+            // Bei den größten Schriften nur Zeit und Strecke: Drei Spalten wären zu klein zum Lesen.
+            if big {
+                EmptyView()
+            } else if rec.sport.showsSpeed {
                 metric(T("rec.speed"), Units.speed(seconds: rec.moving, meters: rec.distance), Units.speedUnit)
             } else {
                 metric(T("rec.pace"), Units.pace(seconds: rec.moving, meters: rec.distance), Units.paceUnit)
             }
-            divider
+            if !big { divider }
             metric(T("rec.distance"), Units.distanceLive(rec.distance),
                    rec.target.map { "/ \(Units.distance($0.length)) \(Units.distanceUnit)" } ?? Units.distanceUnit)
         }
@@ -142,10 +151,10 @@ struct RecordView: View {
 
     private func metric(_ title: String, _ value: String, _ unit: String) -> some View {
         VStack(spacing: 2) {
-            Text(title).font(S.text(14)).foregroundStyle(S.sub)
+            Text(title).font(small(14)).foregroundStyle(S.sub).lineLimit(1)
             Text(value).font(S.num(30)).foregroundStyle(S.ink).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             // Einheit unter der Zahl: Daneben passt sie beim Laufen nicht lesbar hin.
-            Text(unit.isEmpty ? " " : unit).font(S.text(14)).foregroundStyle(S.sub).lineLimit(1).minimumScaleFactor(0.7)
+            Text(unit.isEmpty ? " " : unit).font(small(14)).foregroundStyle(S.sub).lineLimit(1).minimumScaleFactor(big ? 1 : 0.7)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
@@ -164,7 +173,8 @@ struct RecordView: View {
 
             VStack(spacing: 3) {
                 Text(T("rec.end")).font(S.text(17, weight: .medium)).foregroundStyle(S.warn)
-                Text(T("rec.hold")).font(S.text(13)).foregroundStyle(S.sub)
+                Text(T("rec.hold")).font(small(13)).foregroundStyle(S.sub)
+                    .lineLimit(1).minimumScaleFactor(big ? 1 : 0.7)
             }
             .frame(maxWidth: .infinity, minHeight: 64)
             .background(alignment: .leading) {

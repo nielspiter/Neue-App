@@ -61,7 +61,7 @@ struct PlusView: View {
                 .accessibilityLabel(T("plus.close"))
                 // Größte Schrift: gleich zum Preis, das Bild entfällt.
                 if !size.isAccessibilitySize {
-                    RouteRace(shape: Self.shape, mine: 4520, best: 4550, names: (T("rec.legend.you"), T("routes.best")))
+                    RouteRace(shape: RouteGlyph.sample, mine: 4520, best: 4550, names: (T("rec.legend.you"), T("routes.best")))
                         .frame(maxWidth: .infinity).frame(height: 180)
                 }
                 VStack(alignment: .leading, spacing: 8) {
@@ -207,7 +207,4 @@ struct PlusView: View {
             note = error.localizedDescription
         }
     }
-
-    /// Gezeichnete Runde nur für das Bild oben.
-    private static let shape: [GeoPoint] = DemoData.timed(DemoData.loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 312)
 }

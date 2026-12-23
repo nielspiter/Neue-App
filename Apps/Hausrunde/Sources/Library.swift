@@ -4,23 +4,36 @@ import SwiftData
 /// Speichern und Auswerten auf dem Gerät (SwiftData).
 @MainActor
 enum Library {
-    /// Bestzeit einer Runde: schnellste Einheit über die ganze Runde. Wer abkürzt (mehr als 2 % kürzer), hat keine Bestzeit;
-    /// die 2 % sind die Ungenauigkeit des GPS. Gibt es nur kürzere, zählt die mit der besten Zeit auf die Rundenlänge gerechnet.
+    /// Länge einer Runde: Mittel aller Einheiten darauf. Eine einzelne Messung (die erste) kann durch das GPS einige Prozent daneben liegen.
+    static func length(of route: HomeRoute, in activities: [Activity]) -> Double {
+        let all = activities.filter { $0.routeID == route.id && $0.distance > 0 }.map(\.distance)
+        return all.isEmpty ? route.length : all.reduce(0, +) / Double(all.count)
+    }
+
+    /// Ganze Runde: höchstens 2 % kürzer (Ungenauigkeit des GPS). Wer weiter abkürzt, vergleicht sich nicht mit der Bestzeit.
+    static func isWhole(_ distance: Double, of length: Double) -> Bool { distance > 0 && distance >= length * 0.98 }
+
+    /// Bestzeit einer Runde: schnellste Einheit über die ganze Runde.
     static func best(of route: HomeRoute, in activities: [Activity]) -> Activity? {
-        let mine = activities.filter { $0.routeID == route.id }
-        let full = mine.filter { $0.distance >= route.length * 0.98 }
-        if !full.isEmpty { return full.min { $0.moving < $1.moving } }
-        return mine.filter { $0.distance > 0 }.min { $0.moving / $0.distance < $1.moving / $1.distance }
+        let length = length(of: route, in: activities)
+        return activities.filter { $0.routeID == route.id && isWhole($0.distance, of: length) }.min { $0.moving < $1.moving }
+    }
+
+    /// Abstand zur Bestzeit über die ganze Runde; nil, wenn eine der beiden Einheiten abgekürzt ist (dann wäre die Zahl falsch).
+    static func gap(moving: TimeInterval, distance: Double, to target: RouteTarget) -> TimeInterval? {
+        guard isWhole(distance, of: target.length) else { return nil }
+        if target.best.count > 1, !isWhole(RouteMath.length(target.best), of: target.length) { return nil }
+        return moving - target.bestTime
     }
 
     static func runs(of route: HomeRoute, in activities: [Activity]) -> [Activity] {
         activities.filter { $0.routeID == route.id }.sorted { $0.start > $1.start }
     }
 
-    /// Ziel für die Aufzeichnung (Bestzeit-Ich) aus einer Runde.
-    static func target(for route: HomeRoute, activities: [Activity]) -> RouteTarget? {
-        guard let best = best(of: route, in: activities) else { return nil }
-        return RouteTarget(id: route.id, name: route.name, sport: route.sport, length: route.length,
+    /// Ziel für die Aufzeichnung (Bestzeit-Ich) aus einer Runde. `without`: diese Einheit vergleicht sich nicht mit sich selbst.
+    static func target(for route: HomeRoute, activities: [Activity], without: UUID? = nil) -> RouteTarget? {
+        guard let best = best(of: route, in: activities.filter { $0.id != without }) else { return nil }
+        return RouteTarget(id: route.id, name: route.name, sport: route.sport, length: length(of: route, in: activities),
                            shape: route.shape, best: best.points, bestTime: best.moving)
     }
 
