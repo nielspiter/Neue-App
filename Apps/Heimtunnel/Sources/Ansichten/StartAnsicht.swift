@@ -61,14 +61,15 @@ struct StartAnsicht: View {
             }
             Spacer(minLength: gross ? 0 : HTStyle.Mass.abstand)
             zeilen
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 .padding(.horizontal, HTStyle.Mass.rand)
             Spacer(minLength: gross ? 24 : HTStyle.Mass.abstand)
         }
     }
 
     @ViewBuilder private var zeilen: some View {
-        // Verbunden steht das Ziel im Satz und in der Röhre.
-        if tunnel.zustand != .verbunden { zielZeile }
+        // Verbunden steht das Ziel im Satz und in der Röhre. Nach einem Fehler führt bei sehr großer Schrift „Zugang prüfen“ dorthin.
+        if tunnel.zustand != .verbunden, !(gross && gescheitert) { zielZeile }
         pruefZeile
         if let key = Self.roteZeile(tunnel.zustand, fehlerKey: tunnel.fehlerKey, hatZuhause: daten.aktivesZuhause != nil) {
             Text(T(key))

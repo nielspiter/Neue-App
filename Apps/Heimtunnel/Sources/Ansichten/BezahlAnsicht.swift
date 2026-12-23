@@ -82,6 +82,7 @@ struct BezahlAnsicht: View {
             Text(T("profile.plus"))
                 .font(HTStyle.Schrift.abschnitt)
                 .foregroundStyle(HTStyle.Farbe.leise)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             Text(T("pay.cafe.title"))
                 .font(HTStyle.Schrift.ortGross)
                 .foregroundStyle(HTStyle.Farbe.text)

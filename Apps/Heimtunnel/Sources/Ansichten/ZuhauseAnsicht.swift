@@ -103,6 +103,11 @@ struct ZuhauseAnsicht: View {
 
     // MARK: Standard-Ziel
 
+    /// Welches Zuhause bei iOS eingerichtet ist (in Belegbildern das gewählte).
+    private var eingerichtet: UUID? {
+        tunnel.eingerichteteID ?? (UserDefaults.standard.bool(forKey: "seedDemo") ? daten.aktivesZuhause?.id : nil)
+    }
+
     private func artText(_ home: HomeTunnel) -> String {
         T(home.art.textKey)
     }
@@ -253,7 +258,7 @@ struct ZuhauseAnsicht: View {
     /// Punkt und Wort. Grün nur, wenn der Tunnel dorthin steht; „Adresse gefunden“ ist noch kein Schutz und bleibt ohne Punkt.
     private func zielZustand(_ home: HomeTunnel, nutzbar: Bool, aktiv: Bool) -> (LeuchtenFarbe, String) {
         if !nutzbar { return (.aus, T("homes.locked")) }
-        if tunnel.eingerichteteID == home.id {
+        if eingerichtet == home.id {
             switch tunnel.zustand {
             case .verbunden: return (.gruen, T("homes.state.connected"))
             case .verbindet: return (.bernstein, T(tunnel.unterbrochen ? "start.title.lost" : "start.state.connecting"))
@@ -276,7 +281,7 @@ struct ZuhauseAnsicht: View {
 
     private func aktion(_ home: HomeTunnel, nutzbar: Bool) -> Aktion {
         if !nutzbar { return .plus }
-        if tunnel.eingerichteteID == home.id && (tunnel.zustand == .verbunden || tunnel.zustand == .verbindet) { return .trennen }
+        if eingerichtet == home.id && (tunnel.zustand == .verbunden || tunnel.zustand == .verbindet) { return .trennen }
         if daten.aktivesZuhause?.id == home.id && daten.letzterBefund?.zuhause == .nichtGefunden { return .pruefen }
         return .verbinden
     }
