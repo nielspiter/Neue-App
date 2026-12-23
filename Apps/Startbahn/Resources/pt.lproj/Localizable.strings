@@ -146,7 +146,6 @@
 "paywall.b.unlimited" = "Próximos voos";
 "paywall.b.reminders" = "Lembretes antes da partida";
 "paywall.b.export" = "Diário em tabela";
-"q.finish" = "Vamos";
 "add.next" = "Continuar";
 "add.handNote" = "Depois introduz a rota e os horários.";
 "answer.no" = "Não";
@@ -172,7 +171,6 @@
 "scan.what" = "Lê número, rota, dia e lugar";
 "source.hand" = "à mão";
 "conn.reserve" = "%@ de margem";
-"conn.after" = "após %d min de ligação mínima";
 "rights.check.rerouteDeparture" = "Voo alternativo partiu %@ antes";
 "rights.head.reroute" = "Depende do voo alternativo";
 "rights.rerouteAsk" = "Indicar voo";
@@ -292,3 +290,5 @@
 "edit.dayFooter" = "Estas horas aparecem na pista.";
 "conn.title" = "Ligação %@";
 "pay.notification" = "O seu teste grátis termina em dois dias. Se não quiser continuar, cancele pelo menos 24 horas antes do fim: no Avinota, «Eu», «Gerir ou cancelar subscrição».";
+"conn.after" = "após %d min de ligação mínima";
+"q.finish" = "Vamos";

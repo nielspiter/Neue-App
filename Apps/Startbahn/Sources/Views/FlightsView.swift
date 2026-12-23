@@ -190,7 +190,7 @@ struct FlightsView: View {
         let inAir = next.kind == .arrival
         let zone = inAir ? f.destinationAirport?.timeZone : f.originAirport?.timeZone
         let origin = f.originAirport?.city ?? f.origin, destination = f.destinationAirport?.city ?? f.destination
-        let line = inAir ? T("hero.to", destination) + (big ? "" : " · " + T("flights.underway"))
+        let line = inAir ? T("hero.to", destination) + (big ? "" : "\u{00A0}· " + T("flights.underway"))
             : big ? f.departure.departureTitle(from: now, city: origin, in: zone) : f.departure.departureLine(from: now, city: origin, in: zone)
         let title = next.title(from: now, in: zone), time = next.at.clock(in: zone)
         return VStack(alignment: .leading, spacing: 0) {
@@ -227,7 +227,7 @@ struct FlightsView: View {
         if !f.gate.isEmpty || !f.terminal.isEmpty {
             let gate = !f.gate.isEmpty
             VStack(alignment: .trailing, spacing: 0) {
-                Text(gate ? (f.terminal.isEmpty ? "" : T("detail.terminal") + " " + f.terminal + " · ") + T("detail.gate") : T("detail.terminal"))
+                Text(gate ? (f.terminal.isEmpty ? "" : T("detail.terminal") + " " + f.terminal + "\u{00A0}· ") + T("detail.gate") : T("detail.terminal"))
                     .font(Typo.text(13, .regular, .caption)).foregroundStyle(Palette.muted)
                 Text(gate ? f.gate : f.terminal).font(Typo.light(28, .title)).foregroundStyle(Palette.ink)
             }
@@ -282,7 +282,7 @@ struct FlightsView: View {
             parts.append(sameDay ? T("detail.arrival") + " " + time : T("flights.arrivalOn", time, f.arrival.shortDay(in: b)))
         }
         if f.departureDelayMinutes >= 15 { parts.append("+" + f.departureDelayMinutes.hoursMinutes) }
-        return parts.joined(separator: " · ")
+        return parts.joined(separator: "\u{00A0}· ")
     }
 
     /// Weiterer Flug: Strecke, darunter Tag, Zeit und Nummer.
@@ -293,7 +293,7 @@ struct FlightsView: View {
         return NavigationLink(value: f.uuid) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(f.route).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
-                Text(line.filter { !$0.isEmpty }.joined(separator: " · ")).font(Typo.label.monospacedDigit()).foregroundStyle(Palette.muted)
+                Text(line.filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")).font(Typo.label.monospacedDigit()).foregroundStyle(Palette.muted)
             }
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)

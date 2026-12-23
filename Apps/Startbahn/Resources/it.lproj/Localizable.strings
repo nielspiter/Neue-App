@@ -146,7 +146,6 @@
 "paywall.b.unlimited" = "Voli in arrivo";
 "paywall.b.reminders" = "Promemoria prima della partenza";
 "paywall.b.export" = "Diario come tabella";
-"q.finish" = "Iniziamo";
 "add.next" = "Continua";
 "add.handNote" = "Poi inserisce lei la tratta e gli orari.";
 "answer.no" = "No";
@@ -172,7 +171,6 @@
 "scan.what" = "Legge numero, tratta, giorno e posto";
 "source.hand" = "a mano";
 "conn.reserve" = "%@ di margine";
-"conn.after" = "dopo %d min di coincidenza minima";
 "rights.check.rerouteDeparture" = "Volo alternativo partito %@ prima";
 "rights.head.reroute" = "Dipende dal volo alternativo";
 "rights.rerouteAsk" = "Indicare il volo";
@@ -292,3 +290,5 @@
 "edit.dayFooter" = "Questi orari compaiono sulla pista.";
 "conn.title" = "Coincidenza %@";
 "pay.notification" = "La tua prova gratuita termina tra due giorni. Se non vuoi continuare, annulla almeno 24 ore prima della fine: in Avinota, «Io», «Gestisci o annulla l'abbonamento».";
+"conn.after" = "dopo %d min di coincidenza minima";
+"q.finish" = "Iniziamo";

@@ -121,7 +121,7 @@ enum ReminderPlanner {
                 out.append(Item(id: prefix + "checkin." + key, date: checkin, title: title, body: T("remind.checkin")))
             }
             if soon > now {
-                let gate = f.gate.isEmpty ? "" : " · " + T("detail.gate") + " " + f.gate
+                let gate = f.gate.isEmpty ? "" : "\u{00A0}· " + T("detail.gate") + " " + f.gate
                 out.append(Item(id: prefix + "soon." + key, date: soon, title: title,
                                 body: T("remind.soon", f.departure.clock(in: tz)) + gate))
             }

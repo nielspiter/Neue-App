@@ -58,7 +58,7 @@ struct RightsView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(f.displayNumber.replacingOccurrences(of: " ", with: "\u{00A0}") + " " + f.route).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(big ? Self.summary(f) : f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone) + (Self.isDelay(f) ? "" : " · " + Self.summary(f)))
+            Text(big ? Self.summary(f) : f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone) + (Self.isDelay(f) ? "" : "\u{00A0}· " + Self.summary(f)))
                 .font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
             if Self.isDelay(f) { DelayLine(minutes: f.arrivalDelayMinutes).padding(.top, 12) }
             // Er öffnet den Fall mit dem Schreiben.
@@ -124,7 +124,7 @@ struct RightsView: View {
         FlexRow(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(f.displayNumber + " " + f.route).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
-                Text([f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone), Self.summary(f)].filter { !$0.isEmpty }.joined(separator: " · "))
+                Text([f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone), Self.summary(f)].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "))
                     .font(Typo.label.monospacedDigit()).foregroundStyle(Palette.muted)
             }
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
@@ -238,8 +238,11 @@ struct RightsDetailView: View {
                 }
                 VStack(spacing: 0) {
                     ForEach(Array(r.checks.enumerated()), id: \.offset) { _, c in reason(checkText(c)) { checkMark(c) } }
-                    reason(T("rights.deadline")) {
-                        Text(r.deadline.formatted(.dateTime.day().month(.twoDigits).year().locale(AppLang.locale))).monospacedDigit()
+                    // Ohne Anspruch gibt es nichts, was verjähren könnte.
+                    if r.verdict != .none {
+                        reason(T("rights.deadline")) {
+                            Text(r.deadline.formatted(.dateTime.day().month(.twoDigits).year().locale(AppLang.locale))).monospacedDigit()
+                        }
                     }
                     Rectangle().fill(Palette.hair).frame(height: 1)
                 }
@@ -248,7 +251,7 @@ struct RightsDetailView: View {
                 Group {
                     // Offene Ursache: erklären, warum „je nach Grund“ dabeisteht.
                     if case .depends = r.verdict { Text(T("rights.causeOpenText")).padding(.bottom, 8) }
-                    Text(T("rights.deadlineNote")).padding(.bottom, 8)
+                    if r.verdict != .none { Text(T("rights.deadlineNote")).padding(.bottom, 8) }
                     Text(T("rights.disclaimer"))
                 }
                 .font(Typo.text(13)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
@@ -269,9 +272,9 @@ struct RightsDetailView: View {
 
     /// „EW 9581 · Mi. 11. Nov.“, ohne Bahn dazu das Wort „Annulliert“.
     private var headLine: String {
-        let base = flight.displayNumber + " · " + flight.scheduledDeparture.shortDay(in: flight.originAirport?.timeZone)
+        let base = flight.displayNumber + "\u{00A0}· " + flight.scheduledDeparture.shortDay(in: flight.originAirport?.timeZone)
         let what = RightsView.summary(flight)
-        return RightsView.isDelay(flight) || what.isEmpty ? base : base + " · " + what
+        return RightsView.isDelay(flight) || what.isEmpty ? base : base + "\u{00A0}· " + what
     }
 
     /// Betrag mit „voraussichtlich“ direkt darunter, oder ein Satz, wenn es keinen gibt.
@@ -297,7 +300,7 @@ struct RightsDetailView: View {
     private func perPerson(_ r: Eu261.Result) -> String {
         var text = T("rights.perPerson")
         if case .depends = r.verdict { text = T("rights.perPersonDepends") }
-        return text + (r.reduced ? " · " + T("rights.reduced", Double(r.tier).money()) : "")
+        return text + (r.reduced ? "\u{00A0}· " + T("rights.reduced", Double(r.tier).money()) : "")
     }
 
     /// Offene Fragen stehen zwischen Betrag und Gründen.

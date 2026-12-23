@@ -146,7 +146,6 @@
 "paywall.b.unlimited" = "Nadchodzące loty";
 "paywall.b.reminders" = "Przypomnienia przed odlotem";
 "paywall.b.export" = "Dziennik jako tabela";
-"q.finish" = "Zaczynamy";
 "add.next" = "Dalej";
 "add.handNote" = "Trasę i godziny wpisujesz potem samodzielnie.";
 "answer.no" = "Nie";
@@ -172,7 +171,6 @@
 "scan.what" = "Odczytuje numer, trasę, dzień i miejsce";
 "source.hand" = "ręcznie";
 "conn.reserve" = "%@ zapasu";
-"conn.after" = "po %d min minimalnej przesiadki";
 "rights.check.rerouteDeparture" = "Lot zastępczy wyleciał %@ wcześniej";
 "rights.head.reroute" = "Zależy od lotu zastępczego";
 "rights.rerouteAsk" = "Podaj lot";
@@ -292,3 +290,5 @@
 "edit.dayFooter" = "Te godziny widać na pasie.";
 "conn.title" = "Przesiadka: %@";
 "pay.notification" = "Twój bezpłatny okres próbny kończy się za dwa dni. Jeśli nie chcesz kontynuować, zrezygnuj najpóźniej 24 godziny przed końcem: w Avinota „Ja”, „Zarządzaj subskrypcją lub zrezygnuj”.";
+"conn.after" = "po %d min minimum";
+"q.finish" = "Zaczynamy";

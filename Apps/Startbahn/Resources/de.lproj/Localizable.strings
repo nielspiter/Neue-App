@@ -146,7 +146,6 @@
 "paywall.b.unlimited" = "Kommende Flüge";
 "paywall.b.reminders" = "Erinnerungen vor Abflug";
 "paywall.b.export" = "Logbuch als Tabelle";
-"q.finish" = "Los geht's";
 "add.next" = "Weiter";
 "add.handNote" = "Strecke und Zeiten tragen Sie danach selbst ein.";
 "answer.no" = "Nein";
@@ -172,7 +171,6 @@
 "scan.what" = "Liest Nummer, Strecke, Tag und Sitz";
 "source.hand" = "von Hand";
 "conn.reserve" = "%@ Reserve";
-"conn.after" = "nach %d min Mindestumstieg";
 "rights.check.rerouteDeparture" = "Ersatzflug %@ früher ab";
 "rights.head.reroute" = "Hängt vom Ersatzflug ab";
 "rights.rerouteAsk" = "Ersatzflug angeben";
@@ -292,3 +290,5 @@
 "edit.dayFooter" = "Diese Uhrzeiten stehen auf der Startbahn.";
 "conn.title" = "Umstieg %@";
 "pay.notification" = "Ihr Gratis-Test endet in zwei Tagen. Wenn Sie nicht weitermachen möchten, kündigen Sie spätestens 24 Stunden vor dem Ende: in Avinota unter „Ich“, „Abo verwalten oder kündigen“.";
+"conn.after" = "nach %d min Mindestumstieg";
+"q.finish" = "Los geht’s";

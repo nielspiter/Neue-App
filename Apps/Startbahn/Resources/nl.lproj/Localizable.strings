@@ -146,7 +146,6 @@
 "paywall.b.unlimited" = "Geplande vluchten";
 "paywall.b.reminders" = "Herinneringen voor vertrek";
 "paywall.b.export" = "Logboek als tabel";
-"q.finish" = "Aan de slag";
 "add.next" = "Verder";
 "add.handNote" = "Route en tijden vult u daarna zelf in.";
 "answer.no" = "Nee";
@@ -172,7 +171,6 @@
 "scan.what" = "Leest nummer, route, dag en stoel";
 "source.hand" = "handmatig";
 "conn.reserve" = "%@ reserve";
-"conn.after" = "na %d min minimale overstap";
 "rights.check.rerouteDeparture" = "Vervangende vlucht vertrok %@ eerder";
 "rights.head.reroute" = "Hangt af van de vervangende vlucht";
 "rights.rerouteAsk" = "Vlucht aangeven";
@@ -292,3 +290,5 @@
 "edit.dayFooter" = "Deze tijden staan op de startbaan.";
 "conn.title" = "Overstap %@";
 "pay.notification" = "Uw gratis proefperiode loopt over twee dagen af. Wilt u niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: in Avinota onder ‘Ik’, ‘Abonnement beheren of opzeggen’.";
+"conn.after" = "na %d min minimale overstap";
+"q.finish" = "Aan de slag";

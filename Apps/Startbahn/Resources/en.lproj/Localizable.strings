@@ -146,7 +146,6 @@
 "paywall.b.unlimited" = "Upcoming flights";
 "paywall.b.reminders" = "Reminders before departure";
 "paywall.b.export" = "Logbook as table";
-"q.finish" = "Let's go";
 "add.next" = "Continue";
 "add.handNote" = "You then enter the route and times yourself.";
 "answer.no" = "No";
@@ -172,7 +171,6 @@
 "scan.what" = "Reads number, route, day and seat";
 "source.hand" = "by hand";
 "conn.reserve" = "%@ to spare";
-"conn.after" = "after a %d min minimum connection";
 "rights.check.rerouteDeparture" = "Replacement left %@ earlier";
 "rights.head.reroute" = "Depends on the replacement flight";
 "rights.rerouteAsk" = "Add replacement";
@@ -292,3 +290,5 @@
 "edit.dayFooter" = "These times appear on the runway.";
 "conn.title" = "Connection %@";
 "pay.notification" = "Your free trial ends in two days. If you do not want to continue, cancel at least 24 hours before it ends: in Avinota under “Me”, “Manage or cancel subscription”.";
+"conn.after" = "after a %d min minimum connection";
+"q.finish" = "Let’s go";

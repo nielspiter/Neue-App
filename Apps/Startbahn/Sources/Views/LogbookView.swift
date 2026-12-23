@@ -137,7 +137,7 @@ struct LogbookView: View {
             }
             .buttonStyle(.plain)
             FlexRow(spacing: 8) {
-                Text(f.scheduledDeparture.day(.dateTime.day().month(.abbreviated), in: f.originAirport?.timeZone) + " · " + f.displayNumber)
+                Text(f.scheduledDeparture.day(.dateTime.day().month(.abbreviated), in: f.originAirport?.timeZone) + "\u{00A0}· " + f.displayNumber)
                     .font(Typo.text(13).monospacedDigit()).foregroundStyle(Palette.muted)
                 FlexGap()
                 if f.rights.amount > 0, f.claimedAt == nil {

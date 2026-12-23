@@ -8,6 +8,7 @@ struct Einstieg: View {
     let onFertig: (OnboardingAnswers) -> Void
 
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
     @State private var antworten = OnboardingStore.load()
     /// 0 = Begrüßung, ab 1 die Fragen. `-shotQuestion 1` nur für Bildschirmfotos.
     @State private var seite = UserDefaults.standard.integer(forKey: "shotQuestion")
@@ -50,7 +51,7 @@ struct Einstieg: View {
                     Text(T("q.finish"))
                         .font(s.textStark)
                         .foregroundStyle(s.aufAkzent)
-                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .frame(maxWidth: .infinity, minHeight: schriftgroesse.isAccessibilitySize ? 84 : 56)
                         .background(s.akzent, in: RoundedRectangle(cornerRadius: s.knopfRadius, style: .continuous))
                 }
                 .buttonStyle(.plain)

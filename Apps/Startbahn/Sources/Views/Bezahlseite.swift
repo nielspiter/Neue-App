@@ -130,6 +130,8 @@ struct Bezahlseite: View {
                     .frame(minHeight: geo.size.height, alignment: .top)
                     kleingedrucktes(wahl)
                 }
+                // Text höchstens rund 36 pt, damit ganze Wörter in die Zeile passen.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.horizontal, 18)
                 .padding(.bottom, 24)
                 .frame(maxWidth: 640)
@@ -284,6 +286,7 @@ struct Bezahlseite: View {
         .font(s.klein)
         .foregroundStyle(s.leise)
         .fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// Gratis gegen Plus, ohne Symbole.

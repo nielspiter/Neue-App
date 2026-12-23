@@ -460,7 +460,7 @@ extension WidePass {
                        late: late(f.departureDelayMinutes, f.scheduledDeparture, a)),
             to: Side(code: f.destination, clock: f.arrival.clock(in: b), label: T("detail.arrival"),
                      late: late(f.arrivalDelayMinutes, f.scheduledArrival, b)),
-            note: [f.displayNumber, f.durationMinutes.hoursMinutes, f.distanceKm.map { $0.whole + " km" } ?? "", f.aircraft].filter { !$0.isEmpty }.joined(separator: " · "),
+            note: [f.displayNumber, f.durationMinutes.hoursMinutes, f.distanceKm.map { $0.whole + " km" } ?? "", f.aircraft].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "),
             fields: [Field(label: T("detail.gate"), value: f.gate), Field(label: T("detail.seat"), value: f.seat),
                      Field(label: T("detail.terminal"), value: f.terminal)]
         )

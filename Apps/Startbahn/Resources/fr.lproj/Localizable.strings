@@ -146,7 +146,6 @@
 "paywall.b.unlimited" = "Vols à venir";
 "paywall.b.reminders" = "Rappels avant le départ";
 "paywall.b.export" = "Carnet en tableau";
-"q.finish" = "C'est parti";
 "add.next" = "Continuer";
 "add.handNote" = "Vous saisissez ensuite vous-même le trajet et les horaires.";
 "answer.no" = "Non";
@@ -172,7 +171,6 @@
 "scan.what" = "Lit numéro, trajet, date et siège";
 "source.hand" = "saisi à la main";
 "conn.reserve" = "%@ de marge";
-"conn.after" = "après %d min de correspondance minimale";
 "rights.check.rerouteDeparture" = "Vol de remplacement parti %@ plus tôt";
 "rights.head.reroute" = "Dépend du vol de remplacement";
 "rights.rerouteAsk" = "Vol à préciser";
@@ -292,3 +290,5 @@
 "edit.dayFooter" = "Ces heures apparaissent sur la piste.";
 "conn.title" = "Correspondance %@";
 "pay.notification" = "Votre essai gratuit se termine dans deux jours. Si vous ne souhaitez pas continuer, résiliez au moins 24 heures avant la fin : dans Avinota, « Moi », « Gérer ou résilier l'abonnement ».";
+"conn.after" = "après %d min minimum";
+"q.finish" = "C’est parti";

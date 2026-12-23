@@ -84,7 +84,7 @@ extension Date {
     }
 
     var dayAndTime: String {
-        formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(AppLang.locale))
+        formatted(.dateTime.day().month(.abbreviated).hour().minute(.twoDigits).locale(AppLang.locale))
     }
 }
 
@@ -105,7 +105,7 @@ extension Date {
 
     /// Dieselbe Zeile, immer mit Datum: „Morgen ab Wien · Do. 24. Dez.“.
     func departureLine(from now: Date, city: String, in tz: TimeZone?) -> String {
-        departureTitle(from: now, city: city, in: tz) + " · " + shortDay(in: tz)
+        departureTitle(from: now, city: city, in: tz) + "\u{00A0}· " + shortDay(in: tz)
     }
 
     /// Zeit bis zu diesem Moment: unter 12 Stunden „3 h 09 min“, darüber nur Stunden, ab zwei Kalendertagen „4 Tagen“.
