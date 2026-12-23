@@ -231,6 +231,8 @@ enum HTStyle {
         static let streckeAus = farbe(HTStyle.aktiv.haar)
         /// Leere Röhre (Markenzeichen, D1).
         static let roehre = farbe(HTFarbPaar(0xE6EAEE, 0x26282E))
+        /// Innenraum der Röhre im Aufbau und nach einem Fehler: ohne Farbe, weil noch nichts geschützt ist.
+        static let roehreBau = farbe(HTFarbPaar(0xF1F3F5, 0x1B1C22))
         /// Innenraum der geschlossenen Röhre.
         static let roehreInnen = farbe(HTFarbPaar(0xEEF7E4, 0x1D2A10))
         /// Weicher Schatten (nur Hauptknopf und die nachgebaute iOS-Abfrage).
@@ -293,7 +295,8 @@ enum HTStyle {
 
         // Zahlen und Herkunft (Sometype Mono)
         static let etikett = monoSchrift(HTStyle.aktiv.monoNormal, 13, .caption2, .regular)
-        static let uhrzeit = monoSchrift(HTStyle.aktiv.monoNormal, 13, .footnote, .regular)
+        /// Uhrzeiten im Tagebuch: Textschrift mit gleich breiten Ziffern.
+        static let uhrzeit = textSchrift(HTStyle.aktiv.textNormal, 15, .subheadline, .regular).monospacedDigit()
         static let zahl = monoSchrift(HTStyle.aktiv.monoHalbfett, 20, .title3, .semibold)
         static let zaehlwerk = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 64, .largeTitle, .light) }
             ?? monoSchrift(HTStyle.aktiv.monoHalbfett, 64, .largeTitle, .semibold)
@@ -367,7 +370,6 @@ enum HTStyle {
         static let station: CGFloat = HTStyle.aktiv.leicht ? 12 : 24
         static let stationRahmen: CGFloat = HTStyle.aktiv.leicht ? 1.5 : 3
         static let leuchte: CGFloat = HTStyle.aktiv.leicht ? 8 : 12
-        static let leuchteReiter: CGFloat = HTStyle.aktiv.leicht ? 4 : 8
         /// Halt auf der senkrechten Schritt-Linie (ohne / mit Nummer).
         static let halt: CGFloat = 12
         static let haltNummer: CGFloat = 22

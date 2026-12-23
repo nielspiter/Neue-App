@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// WLAN-Prüfung, Entwurf „Zeugnis mit Herkunft je Aussage“ (Fassung 2): Prüfzeit klein, WLAN-Name groß und leicht,
-/// darunter das Urteil, dann je Prüfpunkt Zeichen und Befund; die Quelle steht erst beim Aufklappen. Unten der Knopf. Bei vermuteter Anmeldeseite (Zweitprüfer: Entwurf 4) drei Schritte
+/// WLAN-Prüfung, Entwurf „Zeugnis mit Herkunft je Aussage“ (Fassung 2): das Urteil groß und leicht,
+/// darunter WLAN-Name und Prüfzeit, dann je Prüfpunkt Zeichen und Befund; die Quelle steht erst beim Aufklappen. Unten der Knopf. Bei vermuteter Anmeldeseite (Zweitprüfer: Entwurf 4) drei Schritte
 /// an einer feinen Linie. Wird von „Unterwegs“ aus geöffnet.
 struct WLANAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
@@ -131,41 +131,37 @@ struct WLANAnsicht: View {
 
     @Environment(\.dynamicTypeSize) private var schrift
 
-    private var kopfzeile: String {
-        guard let zeit = daten.letztePruefung else { return T("check.title") }
-        return T("check.title") + (schrift.isAccessibilitySize ? "\n" : " · ") + T("check.time", zeit.formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale)))
+    /// „Café Hawelka · geprüft um 9:41“; bei sehr großer Schrift untereinander.
+    private var ortZeile: String {
+        let name = daten.letzterBefund?.name ?? T("check.unknownNetwork")
+        guard let zeit = daten.letztePruefung else { return name }
+        return name + (schrift.isAccessibilitySize ? "\n" : " · ") + T("check.time", zeit.formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale)))
     }
 
+    /// Das Urteil ist die Überschrift, darunter klein, für welches WLAN und wann.
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(kopfzeile)
-                .font(HTStyle.Schrift.abschnitt)
-                .foregroundStyle(HTStyle.Farbe.leise)
-            Text(daten.letzterBefund?.name ?? T("check.unknownNetwork"))
+        VStack(alignment: .leading, spacing: 6) {
+            Text(daten.pruefungLaeuft ? T("check.title") : daten.letzterBefund.map { T(WLANBewertung.zeugnis($0).ampel.textKey) } ?? T("check.title"))
                 .font(HTStyle.Schrift.ortGross)
                 .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+            Text(ortZeile)
+                .font(HTStyle.Schrift.zeilenTitel)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     // MARK: Urteil
 
-    /// Urteil direkt unter dem Ortsnamen, darunter der eine nächste Schritt.
+    /// Der eine nächste Schritt.
     private func urteil(_ befund: WLANBefund) -> some View {
-        let z = WLANBewertung.zeugnis(befund)
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(T(z.ampel.textKey))
-                .font(HTStyle.Schrift.urteil)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T(z.empfehlungKey))
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        Text(T(WLANBewertung.zeugnis(befund).empfehlungKey))
+            .font(HTStyle.Schrift.satz)
+            .foregroundStyle(HTStyle.Farbe.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: Anmeldeseite: drei Schritte

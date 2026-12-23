@@ -310,6 +310,99 @@ final class Lauf3Tests: XCTestCase {
         XCTAssertNotEqual(StartAnsicht.pruefStand(offen, verbunden: true, nurHeimnetz: true).farbe, .gruen)
     }
 
+    /// D5: Grün heißt „geschützt“. Ohne Tunnel ist nichts grün, auch nicht in einem unauffälligen WLAN.
+    func testGruenNurMitTunnel() {
+        for s in [WLANSicherheit.offen, .wep, .wpaPersonal, .wpaEnterprise, .keinWLAN, .unbekannt] {
+            XCTAssertNotEqual(StartAnsicht.pruefStand(befund(s), verbunden: false, nurHeimnetz: false).farbe, .gruen, "\(s)")
+        }
+        XCTAssertEqual(StartAnsicht.pruefText(befund(.offen), verbunden: false, nurHeimnetz: false), T("start.check.problem.one"))
+        for z in [TunnelZustand.nichtEingerichtet, .aus, .verbindet, .verbunden, .trennt] {
+            for fehler in [false, true] {
+                XCTAssertEqual(TunnelArt.von(z, fehler: fehler).istGruen, z == .verbunden, "\(z) \(fehler)")
+            }
+        }
+        XCTAssertEqual(TunnelArt.allCases.filter(\.istGruen), [.steht])
+    }
+
+    /// D2: Nach einem Fehlversuch sind Bild, Titel und Satz andere als beim Start; läuft ein neuer Versuch, ist der alte Fehler weg.
+    func testFehlerfallIstKeinStart() {
+        XCTAssertTrue(StartAnsicht.istGescheitert(.aus, fehlerKey: "error.server.noanswer", hatZuhause: true))
+        XCTAssertFalse(StartAnsicht.istGescheitert(.aus, fehlerKey: nil, hatZuhause: true))
+        for z in [TunnelZustand.verbindet, .verbunden, .trennt] {
+            XCTAssertFalse(StartAnsicht.istGescheitert(z, fehlerKey: "error.auth", hatZuhause: true))
+        }
+        XCTAssertEqual(TunnelArt.von(.aus, fehler: true), .fehler)
+        XCTAssertNotEqual(TunnelArt.von(.aus, fehler: true), TunnelArt.von(.aus, fehler: false))
+        for key in ["error.server.noanswer", "error.auth", "error.net.none"] {
+            let texte = StartAnsicht.fehlerTexte(key)
+            XCTAssertNotEqual(T(texte.titel), T("start.title.open"))
+            XCTAssertNotEqual(T(texte.titel), texte.titel, "Text fehlt")
+            XCTAssertNotEqual(T(texte.satz), texte.satz, "Text fehlt")
+        }
+    }
+
+    /// T2: Vorgelesen wird dasselbe wie der Punkt zeigt. Geschützt in einem WLAN mit Kennwort: kein „Mit Vorsicht“.
+    func testVorlesenPasstZumPunkt() {
+        for s in [WLANSicherheit.wpaPersonal, .wpaEnterprise, .keinWLAN, .unbekannt] {
+            XCTAssertEqual(StartAnsicht.pruefStand(befund(s), verbunden: true, nurHeimnetz: false).farbe, .gruen)
+            XCTAssertEqual(StartAnsicht.pruefVorlesen(befund(s), verbunden: true, nurHeimnetz: false), T("start.check.safe"))
+        }
+        XCTAssertEqual(StartAnsicht.pruefVorlesen(befund(.offen), verbunden: true, nurHeimnetz: true), T(WLANBewertung.zeugnis(befund(.offen)).ampel.textKey))
+        XCTAssertEqual(StartAnsicht.pruefVorlesen(befund(.offen), verbunden: false, nurHeimnetz: false), "", "die Zeile sagt es schon")
+    }
+
+    /// Statt iOS: merkt sich, was geschrieben würde.
+    private final class Attrappe: RegelSchreiber {
+        var eingerichteteID: UUID?
+        var autoPausiert = false
+        var geschrieben: [(id: UUID, regeln: Int, pausiert: Bool)] = []
+        func uebernehmen(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool) async -> Bool {
+            geschrieben.append((id: home.id, regeln: autoSchutz.map { AutoSchutzRegeln.regeln($0).count } ?? 0, pausiert: pausiert))
+            return true
+        }
+    }
+
+    /// T3: Ausschalten schreibt wirklich, und zwar das eingerichtete Zuhause A mit 0 Regeln, obwohl B gewählt ist.
+    func testAusschaltenSchreibtNullRegeln() async {
+        let a = HomeTunnel(name: "A", art: .fritzIPSec, serverAdresse: "a.myfritz.net", konto: "x", gruppe: "x")
+        let b = HomeTunnel(name: "B", art: .ikev2, serverAdresse: "b.dyndns.org", konto: "x", gruppe: "")
+        let ios = Attrappe()
+        ios.eingerichteteID = a.id
+        var e = AutoSchutzEinstellungen(aktiv: true, vertrauteWLANs: [], mobilfunkSchuetzen: false)
+        await TunnelBedienung.regelnSchreiben(e, zuhause: [b, a], tunnel: ios)
+        XCTAssertEqual(ios.geschrieben.last?.id, a.id)
+        XCTAssertGreaterThan(ios.geschrieben.last?.regeln ?? 0, 0)
+        // In einer Pause bleibt eine Änderung pausiert, Ausschalten beendet sie.
+        ios.autoPausiert = true
+        await TunnelBedienung.regelnSchreiben(e, zuhause: [b, a], tunnel: ios)
+        XCTAssertEqual(ios.geschrieben.last?.pausiert, true)
+        e.aktiv = false
+        await TunnelBedienung.regelnSchreiben(e, zuhause: [b, a], tunnel: ios)
+        XCTAssertEqual(ios.geschrieben.last?.id, a.id)
+        XCTAssertEqual(ios.geschrieben.last?.regeln, 0)
+        XCTAssertEqual(ios.geschrieben.last?.pausiert, false)
+        // Ohne eingerichtetes Zuhause wird nichts geschrieben; ohne Plus, aber mit Regeln bei iOS, sagt die App nicht „aus“.
+        ios.eingerichteteID = nil
+        await TunnelBedienung.regelnSchreiben(e, zuhause: [b, a], tunnel: ios)
+        XCTAssertEqual(ios.geschrieben.count, 3)
+        XCTAssertEqual(TunnelBedienung.autoStand(plus: false, schalter: true, eingerichtet: a.id, regelnAktiv: true, pausiert: false), .nochAn)
+    }
+
+    /// T1: Auto-Schutz in der Pause ausgeschaltet: Das Ende der Pause ist gelöscht (und mit ihm die geplante Mitteilung).
+    func testAusschaltenInDerPauseLoeschtIhrEnde() {
+        let werte = UserDefaults.standard, vorher = werte.object(forKey: AutoPause.speicherSchluessel)
+        defer { werte.set(vorher, forKey: AutoPause.speicherSchluessel) }
+        werte.set(Date(timeIntervalSinceNow: 3_600), forKey: AutoPause.speicherSchluessel)
+        let tunnel = TunnelController()
+        tunnel.pauseAbgleichen(regelnVorhanden: true, eingeschaltet: false)
+        XCTAssertTrue(tunnel.autoPausiert)
+        XCTAssertNotNil(tunnel.pauseBis, "eine laufende Pause behält ihr Ende")
+        tunnel.pauseAbgleichen(regelnVorhanden: false, eingeschaltet: false)
+        XCTAssertFalse(tunnel.autoPausiert)
+        XCTAssertNil(tunnel.pauseBis)
+        XCTAssertNil(werte.object(forKey: AutoPause.speicherSchluessel))
+    }
+
     /// D6: Gleiche Dauer ist gleich lang, an der echten Uhrzeit; kurze Verbindungen bleiben im Bild.
     func testTagesstrahl() {
         var utc = Calendar(identifier: .gregorian)

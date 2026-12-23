@@ -117,16 +117,12 @@
 "error.server.notfound" = "Nie znaleziono adresu Twojego domu. Czy adres serwera jest poprawny?";
 "error.unknown" = "Coś poszło nie tak. Spróbuj ponownie.";
 "homes.add" = "Dodaj dom";
-"homes.add.plus" = "+ Dodaj dom";
-"homes.button.check" = "Sprawdź";
-"homes.button.connect" = "Połącz";
 "homes.button.disconnect" = "Rozłącz";
 "homes.button.plus" = "Plus";
 "homes.cause.notfound" = "Czy router jest włączony, a adres poprawnie wpisany?";
 "homes.check.connection" = "Sprawdź połączenie";
 "homes.connect.named" = "Połącz z %@";
 "homes.count" = "Cele: %@";
-"homes.default.target" = "Domyślny cel";
 "homes.delete" = "Usuń";
 "homes.delete.a11y" = "Usuń %@";
 "homes.delete.confirm" = "Usuń dom";
@@ -172,8 +168,7 @@
 "pay.col.free" = "Zostaje za darmo";
 "pay.col.plus" = "Z Plus";
 "pay.error" = "Zakup się nie udał. Spróbuj później.";
-"pay.example.caption" = "Przykład: połączono automatycznie";
-"pay.example.from" = "Wi-Fi w kawiarni";
+"pay.example.from" = "Przykład: Wi-Fi w kawiarni";
 "pay.free.stay" = "Zostań przy wersji darmowej";
 "pay.list.free.1" = "1 dom";
 "pay.list.free.2" = "Łączenie ręczne";
@@ -182,7 +177,6 @@
 "pay.list.plus.2" = "+ kilka domów";
 "pay.list.plus.3" = "+ Dziennik";
 "pay.loading" = "Ładowanie ceny …";
-"pay.once" = "Jednorazowy zakup przez Apple. Bez odnowień, nic do anulowania. Dostępne na zgodnych urządzeniach korzystających z tego samego konta Apple.";
 "pay.once.kind" = "Jednorazowy zakup · bez subskrypcji";
 "pay.pending" = "Zakup oczekuje na potwierdzenie. Po potwierdzeniu Plus zostanie odblokowany.";
 "pay.restore" = "Przywróć zakup";
@@ -249,7 +243,6 @@
 "setup.address.help.fritz" = "Adres MyFRITZ!, np. abc123xyz.myfritz.net – lub Twoja własna nazwa DynDNS.";
 "setup.address.help.ikev2" = "Nazwa DynDNS lub stały adres IP Twojego serwera.";
 "setup.address.title" = "Adres routera lub serwera";
-"setup.done" = "gotowe";
 "setup.enter" = "Wpisz dane";
 "setup.error.account" = "Wpisz nazwę użytkownika.";
 "setup.error.address" = "Wpisz adres.";
@@ -258,7 +251,6 @@
 "setup.error.name" = "Nadaj domowi nazwę.";
 "setup.error.password" = "Wpisz hasło.";
 "setup.error.secret" = "Wpisz wspólny klucz z FRITZ!Box.";
-"setup.finder.caption" = "Menu Twojego FRITZ!Box";
 "setup.finder.last" = "U użytkownika: „Pokaż ustawienia VPN”";
 "setup.finish" = "Gotowe – dodaj VPN";
 "setup.guide.fritz.1" = "W domu otwórz fritz.box w przeglądarce i zaloguj się.";
@@ -275,7 +267,6 @@
 "setup.ikev2.s1" = "Adres";
 "setup.ikev2.s2" = "Dostęp";
 "setup.ikev2.s3" = "Identyfikator serwera";
-"setup.ios.after" = "Następnie iOS zapyta, czy Homevia może dodać konfigurację VPN.";
 "setup.ios.allow" = "Pozwól";
 "setup.ios.body" = "Cała aktywność sieciowa tego iPhone’a może być filtrowana lub monitorowana przez VPN.";
 "setup.ios.deny" = "Nie pozwalaj";
@@ -304,7 +295,7 @@
 "setup.s1.title" = "Otwórz FRITZ!Box";
 "setup.s2.text" = "Wybierz użytkownika lub utwórz nowego i zezwól na „VPN”.";
 "setup.s2.title" = "Utwórz dostęp VPN";
-"setup.s3.text" = "Znajdziesz tam konto, nazwę grupy i wspólny klucz. Adres MyFRITZ! (kończy się na .myfritz.net) jest w Internet › Konto MyFRITZ!.";
+"setup.s3.text" = "Są tam konto, nazwa grupy i wspólny klucz, a adres MyFRITZ! w menu Internet › Konto MyFRITZ!.";
 "setup.s3.title" = "Przygotuj dane";
 "setup.switch.fritz" = "Jednak FRITZ!Box (IPsec)";
 "setup.switch.ikev2" = "Nie masz FRITZ!Box? Własny serwer z IKEv2";
@@ -321,7 +312,7 @@
 "start.place.cellular" = "Sieć komórkowa";
 "start.sentence.encrypted" = "Wi-Fi jest szyfrowane. Kto je obsługuje, i tak widzi, dokąd wchodzisz.";
 "start.sentence.homeonly" = "Przez tunel do %@ idzie tylko sieć domowa. Internet działa bezpośrednio.";
-"start.sentence.on" = "Twoje dane są teraz przesyłane tunelem do %@.";
+"start.sentence.on" = "Twój ruch idzie przez %@.";
 "start.sentence.trusted" = "Zaufane Wi-Fi – tu tunel nie jest potrzebny.";
 "start.state.connecting" = "Łączenie …";
 "start.state.disconnecting" = "Rozłączanie …";
@@ -394,3 +385,12 @@
 "route.phone.autowifi" = "Autoochrona tylko w Wi-Fi";
 "route.phone.autoready" = "Autoochrona gotowa";
 "setup.more" = "Więcej";
+"start.fail.noanswer" = "Dom nie odpowiada";
+"start.fail.noanswer.why" = "Czy router jest włączony, a VPN dozwolony dla Twojego konta?";
+"start.fail.title" = "Brak tunelu";
+"start.button.retry" = "Spróbuj ponownie";
+"start.fail.access" = "Sprawdź dane dostępu";
+"start.check.problem.one" = "1 problem w tej sieci Wi-Fi";
+"start.check.problems" = "Problemy w tej sieci Wi-Fi: %d";
+"start.check.safe" = "Masz ochronę";
+"setup.done.count" = "Gotowe: %1$d z %2$d";

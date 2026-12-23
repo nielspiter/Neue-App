@@ -29,7 +29,7 @@ struct TagebuchAnsicht: View {
                             .padding(.top, HTStyle.Mass.abstand)
                     }
                 }
-                .padding(.horizontal, HTStyle.Mass.rand + 4)
+                .padding(.horizontal, HTStyle.Mass.rand)
                 .padding(.bottom, HTStyle.Mass.abstand * 2)
             }
             .background(HTStyle.Farbe.grund)
@@ -193,7 +193,7 @@ struct TagebuchAnsicht: View {
                 Text(verbatim: zeitspanne(e))
                     .font(HTStyle.Schrift.uhrzeit)
                     .foregroundStyle(HTStyle.Farbe.leise)
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .lineLimit(1)
                 Spacer(minLength: 0)
                 if e.geschuetzt {
                     Text(e.dauerUnbekannt == true ? T("diary.duration.unknown") : e.dauer.dauerText)
@@ -262,36 +262,36 @@ struct TagebuchAnsicht: View {
 }
 
 /// Ein Tag von 0 bis 24 Uhr: Jede Verbindung liegt an ihrer echten Uhrzeit, gleiche Dauer ist an jedem Tag gleich lang.
-/// Mit Tunnel grün und voll, ohne Tunnel rot und gestrichelt (die Einträge darunter nennen beides in Worten).
+/// Der Balken ist eine kleine Röhre: mit Tunnel grün und voll, ohne Tunnel rot und gestrichelt (die Einträge darunter nennen beides in Worten).
 struct Tagesstrahl: View {
     let teile: [TagesAbschnitt]
     @ScaledMetric(relativeTo: .footnote) private var zeilenhoehe: CGFloat = 18
 
     /// Lage und Länge in pt; ganz kurze Verbindungen bleiben als Punkt sichtbar und rutschen nicht über Mitternacht hinaus.
     static func lage(_ t: TagesAbschnitt, breite: CGFloat) -> (x: CGFloat, laenge: CGFloat) {
-        let laenge = max(CGFloat(t.bis - t.von) * breite, t.geschuetzt ? 6 : 14)
+        let laenge = max(CGFloat(t.bis - t.von) * breite, t.geschuetzt ? 12 : 14)
         return (min(CGFloat(t.von) * breite, breite - laenge), laenge)
     }
 
     var body: some View {
         VStack(spacing: 4) {
             Canvas { ctx, groesse in
-                ctx.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: groesse.width, height: 6), cornerRadius: 3), with: .color(HTStyle.Farbe.roehre))
+                ctx.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: groesse.width, height: 12), cornerRadius: 6), with: .color(HTStyle.Farbe.roehre))
                 // Zuerst ohne Tunnel, dann mit: Wo sich beide berühren, zählt der Schutz.
                 for t in teile.sorted(by: { !$0.geschuetzt && $1.geschuetzt }) {
                     let (x, laenge) = Self.lage(t, breite: groesse.width)
                     if t.geschuetzt {
-                        ctx.fill(Path(roundedRect: CGRect(x: x, y: 0, width: laenge, height: 6), cornerRadius: 3), with: .color(HTStyle.Farbe.gut))
+                        ctx.fill(Path(roundedRect: CGRect(x: x, y: 0, width: laenge, height: 12), cornerRadius: 6), with: .color(HTStyle.Farbe.gut))
                     } else {
-                        ctx.fill(Path(CGRect(x: x, y: 0, width: laenge, height: 6)), with: .color(HTStyle.Farbe.grund))
+                        ctx.fill(Path(CGRect(x: x, y: 0, width: laenge, height: 12)), with: .color(HTStyle.Farbe.grund))
                         var strich = Path()
-                        strich.move(to: CGPoint(x: x, y: 3))
-                        strich.addLine(to: CGPoint(x: x + laenge, y: 3))
-                        ctx.stroke(strich, with: .color(HTStyle.Farbe.schlecht), style: StrokeStyle(lineWidth: 6, dash: [4, 3]))
+                        strich.move(to: CGPoint(x: x, y: 6))
+                        strich.addLine(to: CGPoint(x: x + laenge, y: 6))
+                        ctx.stroke(strich, with: .color(HTStyle.Farbe.schlecht), style: StrokeStyle(lineWidth: 12, dash: [4, 3]))
                     }
                 }
             }
-            .frame(height: 6)
+            .frame(height: 12)
             // Jede Uhrzeit steht genau unter ihrer Stelle im Balken.
             Canvas { ctx, groesse in
                 for stunde in [0, 6, 12, 18, 24] {

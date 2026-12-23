@@ -61,7 +61,7 @@ struct ProfilAnsicht: View {
                 // Nur wenn iOS das Ausschalten nicht angenommen hat: nicht „aus“ zeigen, was noch an ist.
                 if !daten.autoSchutz.aktiv, tunnel.regelnAktiv, tunnel.eingerichteteID != nil, tunnel.fehlerKey != nil {
                     Button(T("route.phone.autostill")) {
-                        Task { await TunnelBedienung.regelnSchreiben(daten.autoSchutz, daten: daten, tunnel: tunnel) }
+                        Task { await TunnelBedienung.regelnSchreiben(daten.autoSchutz, zuhause: daten.zuhause, tunnel: tunnel) }
                     }
                     .font(HTStyle.Schrift.zeileMittel)
                     .foregroundStyle(HTStyle.Farbe.schlecht)

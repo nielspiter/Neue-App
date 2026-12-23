@@ -117,16 +117,12 @@
 "error.server.notfound" = "Het adres van je thuisnetwerk is niet gevonden. Klopt het serveradres?";
 "error.unknown" = "Er ging iets mis. Probeer het opnieuw.";
 "homes.add" = "Thuisnetwerk toevoegen";
-"homes.add.plus" = "+ Thuisnetwerk toevoegen";
-"homes.button.check" = "Controleren";
-"homes.button.connect" = "Verbinden";
 "homes.button.disconnect" = "Verbreken";
 "homes.button.plus" = "Plus";
 "homes.cause.notfound" = "Staat de router aan en is het adres goed gespeld?";
 "homes.check.connection" = "Verbinding controleren";
 "homes.connect.named" = "Verbinden met %@";
 "homes.count" = "Bestemmingen: %@";
-"homes.default.target" = "Standaardbestemming";
 "homes.delete" = "Verwijderen";
 "homes.delete.a11y" = "%@ verwijderen";
 "homes.delete.confirm" = "Thuisnetwerk verwijderen";
@@ -172,8 +168,7 @@
 "pay.col.free" = "Blijft gratis";
 "pay.col.plus" = "Met Plus";
 "pay.error" = "De aankoop is niet gelukt. Probeer het later opnieuw.";
-"pay.example.caption" = "Voorbeeld: automatisch verbonden";
-"pay.example.from" = "Café-wifi";
+"pay.example.from" = "Voorbeeld: café-wifi";
 "pay.free.stay" = "Gratis blijven";
 "pay.list.free.1" = "1 thuisnetwerk";
 "pay.list.free.2" = "Handmatig verbinden";
@@ -182,7 +177,6 @@
 "pay.list.plus.2" = "+ meerdere thuisnetwerken";
 "pay.list.plus.3" = "+ Logboek";
 "pay.loading" = "Prijs laden …";
-"pay.once" = "Eenmalige aankoop via Apple. Geen verlenging, niets op te zeggen. Beschikbaar op compatibele apparaten met dezelfde Apple Account.";
 "pay.once.kind" = "Eenmalige aankoop · geen abonnement";
 "pay.pending" = "Je aankoop is nog in behandeling. Plus wordt beschikbaar zodra de aankoop is bevestigd.";
 "pay.restore" = "Aankoop herstellen";
@@ -249,7 +243,6 @@
 "setup.address.help.fritz" = "Het MyFRITZ!-adres, bijv. abc123xyz.myfritz.net – of je eigen DynDNS-naam.";
 "setup.address.help.ikev2" = "De DynDNS-naam of het vaste IP-adres van je server.";
 "setup.address.title" = "Adres van je router of server";
-"setup.done" = "klaar";
 "setup.enter" = "Gegevens invoeren";
 "setup.error.account" = "Vul de gebruikersnaam in.";
 "setup.error.address" = "Vul het adres in.";
@@ -258,7 +251,6 @@
 "setup.error.name" = "Geef je thuisnetwerk een naam.";
 "setup.error.password" = "Vul het wachtwoord in.";
 "setup.error.secret" = "Vul het shared secret van de FRITZ!Box in.";
-"setup.finder.caption" = "Menu van je FRITZ!Box";
 "setup.finder.last" = "Bij de gebruiker: „VPN-instellingen weergeven”";
 "setup.finish" = "Klaar – VPN toevoegen";
 "setup.guide.fritz.1" = "Open thuis fritz.box in de browser en log in.";
@@ -275,7 +267,6 @@
 "setup.ikev2.s1" = "Adres";
 "setup.ikev2.s2" = "Toegang";
 "setup.ikev2.s3" = "Serverkenmerk";
-"setup.ios.after" = "Daarna vraagt iOS of Homevia een VPN-configuratie mag toevoegen.";
 "setup.ios.allow" = "Sta toe";
 "setup.ios.body" = "Alle netwerkactiviteit op deze iPhone kan via VPN worden gefilterd of gecontroleerd.";
 "setup.ios.deny" = "Sta niet toe";
@@ -304,7 +295,7 @@
 "setup.s1.title" = "FRITZ!Box openen";
 "setup.s2.text" = "Kies een gebruiker of maak er een aan en sta daar „VPN” toe.";
 "setup.s2.title" = "VPN-toegang aanmaken";
-"setup.s3.text" = "Daar staan account, groepsnaam en shared secret. Het MyFRITZ!-adres (eindigt op .myfritz.net) vind je onder Internet › MyFRITZ!-account.";
+"setup.s3.text" = "Daar staan account, groepsnaam en shared secret, het MyFRITZ!-adres onder Internet › MyFRITZ!-account.";
 "setup.s3.title" = "Gegevens klaarleggen";
 "setup.switch.fritz" = "Toch een FRITZ!Box (IPsec)";
 "setup.switch.ikev2" = "Geen FRITZ!Box? Eigen server met IKEv2";
@@ -321,7 +312,7 @@
 "start.place.cellular" = "Mobiel netwerk";
 "start.sentence.encrypted" = "De wifi is versleuteld. Wie hem beheert, ziet toch waar je naartoe surft.";
 "start.sentence.homeonly" = "Alleen je thuisnetwerk loopt door de tunnel naar %@. Internet loopt rechtstreeks.";
-"start.sentence.on" = "Je verkeer gaat nu door de tunnel naar %@.";
+"start.sentence.on" = "Je verkeer loopt via %@.";
 "start.sentence.trusted" = "Vertrouwde wifi – hier is geen tunnel nodig.";
 "start.state.connecting" = "Verbinden …";
 "start.state.disconnecting" = "Verbreken …";
@@ -394,3 +385,12 @@
 "route.phone.autowifi" = "Autobescherming alleen op wifi";
 "route.phone.autoready" = "Autobescherming klaar";
 "setup.more" = "Meer";
+"start.fail.noanswer" = "Thuis antwoordt niet";
+"start.fail.noanswer.why" = "Staat je router aan en is VPN toegestaan voor je account?";
+"start.fail.title" = "Geen tunnel";
+"start.button.retry" = "Opnieuw proberen";
+"start.fail.access" = "Toegang controleren";
+"start.check.problem.one" = "1 probleem op deze wifi";
+"start.check.problems" = "%d problemen op deze wifi";
+"start.check.safe" = "Je bent beschermd";
+"setup.done.count" = "%1$d van %2$d klaar";

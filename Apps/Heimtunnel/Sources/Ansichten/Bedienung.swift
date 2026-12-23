@@ -48,8 +48,8 @@ enum TunnelBedienung {
     }
 
     /// Schreibt neue Auto-Schutz-Regeln sofort ins iOS-VPN (`nil` = keine). Eine laufende Pause bleibt eine Pause.
-    static func regelnSchreiben(_ e: AutoSchutzEinstellungen?, daten: AppDaten, tunnel: TunnelController) async {
-        guard let home = regelZiel(daten.zuhause, eingerichtet: tunnel.eingerichteteID) else { return }
+    static func regelnSchreiben(_ e: AutoSchutzEinstellungen?, zuhause: [HomeTunnel], tunnel: any RegelSchreiber) async {
+        guard let home = regelZiel(zuhause, eingerichtet: tunnel.eingerichteteID) else { return }
         await tunnel.uebernehmen(home, autoSchutz: e, pausiert: tunnel.autoPausiert && e?.aktiv == true)
     }
 
@@ -110,6 +110,18 @@ enum TunnelBedienung {
     }
 }
 
+/// Was zum Schreiben der Auto-Schutz-Regeln nötig ist. In der App der `TunnelController`; Tests setzen eine Attrappe ein und sehen,
+/// welches Zuhause mit welchen Regeln bei iOS ankäme.
+@MainActor
+protocol RegelSchreiber: AnyObject {
+    var eingerichteteID: UUID? { get }
+    var autoPausiert: Bool { get }
+    @discardableResult
+    func uebernehmen(_ home: HomeTunnel, autoSchutz: AutoSchutzEinstellungen?, pausiert: Bool) async -> Bool
+}
+
+extension TunnelController: RegelSchreiber {}
+
 /// Der Hauptknopf „Nach Hause tunneln“ mit Zustand des Tunnels (Unterwegs und WLAN-Prüfung). Das Ziel steht in der Röhre.
 struct TunnelWippe: View {
     @EnvironmentObject private var daten: AppDaten
@@ -131,7 +143,7 @@ struct TunnelWippe: View {
                     .buttonStyle(HTTrennKnopf())
                     .disabled(true)
             case .aus, .nichtEingerichtet:
-                Button(T("start.button.on")) {
+                Button(T(tunnel.fehlerKey == nil ? "start.button.on" : "start.button.retry")) {
                     Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
                 }
                 .buttonStyle(HTHauptKnopf())
@@ -234,7 +246,7 @@ struct MenueEintrag: Identifiable {
     let symbol: MenueSymbol.Art
 }
 
-/// Menüleiste Unterwegs · Zuhause · Tagebuch · Ich. Aktiver Reiter: fett + grüne Leuchte darüber.
+/// Menüleiste Unterwegs · Zuhause · Tagebuch · Ich. Aktiver Reiter: fett + kurzer Strich darüber.
 struct MenueLeiste: View {
     @Binding var auswahl: String
     let eintraege: [MenueEintrag]
@@ -259,9 +271,10 @@ struct MenueLeiste: View {
             auswahl = e.id
         } label: {
             VStack(spacing: 2) {
-                Circle()
-                    .fill(aktiv ? HTStyle.Farbe.gut : Color.clear)
-                    .frame(width: HTStyle.Mass.leuchteReiter, height: HTStyle.Mass.leuchteReiter)
+                // Kein Grün: Das heißt in dieser App immer „geschützt“.
+                Capsule()
+                    .fill(aktiv ? HTStyle.Farbe.text : Color.clear)
+                    .frame(width: 16, height: 2)
                 MenueSymbol(art: e.symbol)
                     .stroke(style: StrokeStyle(lineWidth: HTStyle.Mass.symbolStrich, lineCap: .round, lineJoin: .round))
                     .frame(width: HTStyle.Mass.symbol, height: HTStyle.Mass.symbol)

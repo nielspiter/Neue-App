@@ -105,9 +105,7 @@ final class TunnelController: ObservableObject {
             geladen = true
             eingerichteteID = KonfigName.id(aus: manager.localizedDescription)
             // Nach einem Neustart der App: Regeln da, aber aus → der Auto-Schutz ist pausiert.
-            autoPausiert = AutoPause.istPausiert(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty,
-                                                 eingeschaltet: manager.isOnDemandEnabled)
-            if !autoPausiert { pauseSetzen(nil) }
+            pauseAbgleichen(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: manager.isOnDemandEnabled)
             regelnLesen()
             statusUebernehmen()
             protokollUebernehmen()
@@ -144,7 +142,7 @@ final class TunnelController: ObservableObject {
             }
             geladen = true
             eingerichteteID = home.id
-            autoPausiert = AutoPause.istPausiert(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: manager.isOnDemandEnabled)
+            pauseAbgleichen(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty, eingeschaltet: manager.isOnDemandEnabled)
             regelnLesen()
             statusUebernehmen()
             return true
@@ -196,7 +194,7 @@ final class TunnelController: ObservableObject {
             }
             eingerichteteID = nil
             regelnAktiv = false
-            autoPausiert = false
+            pauseAbgleichen(regelnVorhanden: false, eingeschaltet: false)
             manager = NEVPNManager.shared()
             statusUebernehmen()
         } catch {
@@ -292,6 +290,13 @@ final class TunnelController: ObservableObject {
         } catch {
             fehlerKey = Fehlertexte.schluessel(fuer: error)
         }
+    }
+
+    /// Pause so, wie iOS sie gerade hat. Gibt es keine mehr (auch weil der Auto-Schutz in der Pause ausgeschaltet wurde), verschwinden
+    /// auch ihr Ende und die geplante Mitteilung: Sonst meldete sich später ein Auto-Schutz, den es nicht mehr gibt.
+    func pauseAbgleichen(regelnVorhanden: Bool, eingeschaltet: Bool) {
+        autoPausiert = AutoPause.istPausiert(regelnVorhanden: regelnVorhanden, eingeschaltet: eingeschaltet)
+        if !autoPausiert { pauseSetzen(nil) }
     }
 
     private func pauseSetzen(_ ende: Date?) {

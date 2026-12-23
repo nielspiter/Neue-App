@@ -19,9 +19,8 @@ struct BezahlAnsicht: View {
                 kopf
                     .padding(.horizontal, HTStyle.Mass.rand)
                     .padding(.top, HTStyle.Mass.abstand + 8)
-                // Über der Röhre lässt das Bild schon Platz für die entweichenden Punkte.
-                beispielStrecke
-                    .padding(.horizontal, HTStyle.Mass.rand)
+                // Sehr große Schrift: Preis und Umfang vor dem Bild, deshalb ohne Röhre.
+                if !grosseSchrift { beispielStrecke }
                 // Bei sehr großer Schrift untereinander statt in zwei schmalen Spalten.
                 let spalten = grosseSchrift ? AnyLayout(VStackLayout(alignment: .leading, spacing: 24)) : AnyLayout(HStackLayout(alignment: .top, spacing: 18))
                 spalten {
@@ -46,11 +45,8 @@ struct BezahlAnsicht: View {
                         .padding(.horizontal, HTStyle.Mass.rand)
                         .padding(.top, HTStyle.Mass.eng)
                 }
-                // Bei sehr großer Schrift scrollen Preis und Kleingedrucktes mit; fest bleibt nur der Knopf mit dem Preis darauf.
+                // Bei sehr großer Schrift steht der Preis oben unter dem Titel; fest bleibt nur der Knopf mit dem Preis darauf.
                 if grosseSchrift {
-                    preisBlock
-                        .padding(.horizontal, HTStyle.Mass.rand)
-                        .padding(.top, 24)
                     nebenKnoepfe
                         .padding(.horizontal, HTStyle.Mass.rand)
                         .padding(.top, HTStyle.Mass.eng)
@@ -61,7 +57,7 @@ struct BezahlAnsicht: View {
         .background(HTStyle.Farbe.grund)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
-                if !grosseSchrift && !plus.hatPlus { preisBlock }
+                if !grosseSchrift && !plus.hatPlus { preisZeile }
                 knoepfe
             }
                 .padding(.horizontal, HTStyle.Mass.randFeld)
@@ -84,6 +80,8 @@ struct BezahlAnsicht: View {
                 .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            if grosseSchrift && !plus.hatPlus { preisZeile }
             Text(T("pay.auto.lead"))
                 .font(HTStyle.Schrift.zeile)
                 .foregroundStyle(HTStyle.Farbe.leise)
@@ -95,19 +93,14 @@ struct BezahlAnsicht: View {
 
     /// Kleine Strecke fremdes WLAN → Zuhause, deutlich als Beispiel gekennzeichnet.
     private var beispielStrecke: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            // Dieselbe Röhre wie auf „Unterwegs“: Beim Öffnen füllt sie sich von selbst.
-            StreckeAnsicht(zustand: beispielAn ? .verbunden : .aus,
-                           befund: WLANBefund(name: T("pay.example.from"), sicherheit: .offen, anmeldeseite: .keine,
-                                              zuhause: .nichtGeprueft, vertraut: false),
-                           zuhauseName: T("route.home"))
-                .onAppear { beispielAn = true }
-            Text(T("pay.example.caption"))
-                .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
+        // Dieselbe Röhre wie auf „Unterwegs“, kleiner. Dass sie ein Beispiel ist, steht an der Röhre selbst („Beispiel: Café-WLAN“).
+        StreckeAnsicht(zustand: beispielAn ? .verbunden : .aus,
+                       befund: WLANBefund(name: T("pay.example.from"), sicherheit: .offen, anmeldeseite: .keine,
+                                          zuhause: .nichtGeprueft, vertraut: false),
+                       zuhauseName: T("route.home"), hoehe: 112)
+            .onAppear { beispielAn = true }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(T("pay.example.from")))
     }
 
     // MARK: Gegenüberstellung (aus 7-a)
@@ -145,17 +138,6 @@ struct BezahlAnsicht: View {
     /// „Zahlung über Apple · Familienfreigabe“ nur, wenn das Produkt in App Store Connect dafür freigegeben ist (StoreKit).
     private var familienfreigabe: Bool {
         plus.produkt?.isFamilyShareable ?? false
-    }
-
-    /// Preis direkt über dem Knopf, darunter vollständig das Kleingedruckte.
-    private var preisBlock: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            preisZeile
-            Text(T("pay.once"))
-                .font(HTStyle.Schrift.mini)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     /// Preis und „Einmalkauf · kein Abo“ nebeneinander; bei großer Schrift steht der Zusatz darunter.
@@ -214,7 +196,7 @@ struct BezahlAnsicht: View {
         VStack(spacing: 10) {
             if plus.hatPlus {
                 HStack(spacing: HTStyle.Mass.eng) {
-                    Leuchte(farbe: .gruen)
+                    Image(systemName: "checkmark").font(HTStyle.Schrift.zeileStark).foregroundStyle(HTStyle.Farbe.text).accessibilityHidden(true)
                     Text(T("profile.plus.active"))
                         .font(HTStyle.Schrift.zeileStark)
                         .foregroundStyle(HTStyle.Farbe.text)

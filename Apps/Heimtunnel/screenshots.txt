@@ -21,6 +21,7 @@
 10c-bezahlseite-groesste-schrift -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10d-tagebuch-groesste-schrift -seedDemo YES -plus YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10e-verbunden-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10f-gescheitert-groesste-schrift -seedDemo YES -plus YES -demoZustand fehler -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-pl-start -seedDemo YES -plus YES -appLanguage pl
 11b-pl-pruefung -seedDemo YES -plus YES -startTab check -appLanguage pl
 11c-pl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage pl
@@ -28,6 +29,7 @@
 9b-en-einrichten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -appLanguage en
 9c-en-bezahlseite -seedDemo YES -showPaywall YES -appLanguage en
 dark
+8d-gescheitert-dunkel -seedDemo YES -plus YES -demoZustand fehler
 8-start-dunkel -seedDemo YES -plus YES
 8b-verbunden-dunkel -seedDemo YES -plus YES -demoVerbunden YES
 8c-tagebuch-dunkel -seedDemo YES -plus YES -startTab diary

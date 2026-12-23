@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Assistent „Zuhause einrichten“ nach Abstimmung Runde 2: Astra 4-a mit dem Menüfinder aus 4-b.
 /// Seite 1: Titel groß und leicht, drei ruhige nummerierte Schritte (1 fritz.box öffnen, 2 Menüfinder als Baum im Feld,
-/// 3 Zugangsdaten notieren), Hinweis auf die iOS-Abfrage, Hauptknopf „Daten eintragen“, darunter der Wechsel zu IKEv2.
+/// 3 Zugangsdaten notieren), Hauptknopf „Daten eintragen“, darunter der Wechsel zu IKEv2.
 /// Danach die Eingaben (Adresse, Zugang, Name) an der feinen Schritt-Linie; der letzte Halt zeigt die iOS-Abfrage vorab.
 /// FRITZ!Box per IPSec, eigener Server per IKEv2, WireGuard per QR-Code/Datei (eigenes Blatt, `WireGuardImportAnsicht`).
 struct EinrichtenAnsicht: View {
@@ -132,7 +132,7 @@ struct EinrichtenAnsicht: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, HTStyle.Mass.eng)
             Haarlinie()
-                .padding(.top, 22)
+                .padding(.top, 14)
             if istFritz {
                 NummerSchritt(nummer: 1, titel: T("setup.s1.title"), text: T("setup.s1.text")) { EmptyView() }
                 Haarlinie()
@@ -150,11 +150,6 @@ struct EinrichtenAnsicht: View {
                 NummerSchritt(nummer: 3, titel: T("setup.ikev2.s3"), text: T("setup.guide.ikev2.3")) { EmptyView() }
             }
             Haarlinie()
-            Text(T("setup.guide.note"))
-                .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
             if WireGuardFreigabe.sichtbar {
                 Text(T("setup.wg.hint"))
                     .font(HTStyle.Schrift.klein)
@@ -170,10 +165,7 @@ struct EinrichtenAnsicht: View {
 
     /// Menü der FRITZ!Box als kleiner Baum im hellen Feld (Astra 4-b): System › FRITZ!Box-Benutzer › VPN.
     private var menueFinder: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("setup.finder.caption"))
-                .font(HTStyle.Schrift.klein)
-                .foregroundStyle(HTStyle.Farbe.leise)
+        VStack(alignment: .leading, spacing: 5) {
             ebene(0, T("setup.path.1"), stark: false)
             ebene(1, T("setup.path.2"), stark: false)
             ebene(2, T("setup.path.3"), stark: true)
@@ -184,7 +176,7 @@ struct EinrichtenAnsicht: View {
                 .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
+        .padding(HTStyle.Mass.eng)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(HTStyle.Farbe.flaeche)
         .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous))
@@ -228,7 +220,17 @@ struct EinrichtenAnsicht: View {
 
     private var datenLinie: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(datenSchritte.enumerated()), id: \.offset) { nr, s in
+            // Erledigtes ist eine Zeile, damit der jetzige Schritt Platz hat.
+            let fertig = datenSchritte.filter { $0.rawValue < schritt.rawValue }.count
+            if fertig > 0 {
+                SchrittHalt(stand: .erledigt, nummer: fertig) {
+                    Text(T("setup.done.count", fertig, datenSchritte.count))
+                        .font(HTStyle.Schrift.zeile)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            ForEach(Array(datenSchritte.enumerated()).dropFirst(fertig), id: \.offset) { nr, s in
                 SchrittHalt(stand: stand(s), nummer: nr + 1, letzter: s == .name) {
                     haltInhalt(s)
                 }
@@ -241,16 +243,11 @@ struct EinrichtenAnsicht: View {
         return s == schritt ? .jetzt : .offen
     }
 
-    /// Aktueller Schritt aufgeklappt, erledigte leise mit „erledigt“, offene nur mit Namen.
+    /// Aktueller Schritt aufgeklappt, offene nur mit Namen (erledigte stehen zusammen darüber).
     @ViewBuilder
     private func haltInhalt(_ s: Schritt) -> some View {
         if s == schritt {
             inhalt
-        } else if s.rawValue < schritt.rawValue {
-            Text(verbatim: T(s.lampenKey) + " · " + T("setup.done"))
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
         } else {
             Text(T(s.lampenKey))
                 .font(HTStyle.Schrift.zeilenTitel)
@@ -357,7 +354,7 @@ struct EinrichtenAnsicht: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, HTStyle.Mass.abstand)
-                .padding(.vertical, 14)
+                .padding(.vertical, 10)
                 Haarlinie()
                 HStack(spacing: 0) {
                     Text(T("setup.ios.deny"))
@@ -438,13 +435,6 @@ struct EinrichtenAnsicht: View {
     private var knoepfe: some View {
         if schritt == .anleitung {
             VStack(spacing: 4) {
-                Text(T("setup.ios.after"))
-                    .font(HTStyle.Schrift.klein)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, HTStyle.Mass.rand - HTStyle.Mass.randFeld)
-                    .padding(.bottom, 6)
                 Button(T("setup.enter")) { weiter() }
                     .buttonStyle(HTHauptKnopf())
                 Button(T(istFritz ? "setup.switch.ikev2" : "setup.switch.fritz")) {
@@ -599,6 +589,6 @@ private struct NummerSchritt<Zusatz: View>: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, 10)
     }
 }

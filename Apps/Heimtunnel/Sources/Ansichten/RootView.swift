@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Eigene Menüleiste Unterwegs · Zuhause · Tagebuch · Ich (Linien-Symbole, aktiver Reiter mit grüner Leuchte).
+/// Eigene Menüleiste Unterwegs · Zuhause · Tagebuch · Ich (Linien-Symbole, aktiver Reiter mit kurzem Strich).
 /// Die WLAN-Prüfung öffnet sich innerhalb von „Unterwegs“; Einrichten und Bezahlseite öffnen als Blatt.
 struct RootView: View {
     @EnvironmentObject private var daten: AppDaten
@@ -38,6 +38,7 @@ struct RootView: View {
                                  zeigeEinrichten: einrichten,
                                  zeigeBezahlseite: { zeigeBezahlseite = true },
                                  zeigeZuhause: { tab = "homes" },
+                                 zeigeZugang: { bearbeiten = $0 },
                                  zeigeEinstellungen: { tab = "profile" })
                 }
             }
@@ -131,6 +132,6 @@ struct RootView: View {
     /// Neue Auto-Schutz-Regeln sofort ins iOS-VPN schreiben.
     private func autoSchutzUebernehmen(_ e: AutoSchutzEinstellungen) async {
         guard plus.hatPlus else { return }
-        await TunnelBedienung.regelnSchreiben(e, daten: daten, tunnel: tunnel)
+        await TunnelBedienung.regelnSchreiben(e, zuhause: daten.zuhause, tunnel: tunnel)
     }
 }

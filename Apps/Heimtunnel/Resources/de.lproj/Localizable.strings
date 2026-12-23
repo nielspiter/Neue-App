@@ -117,16 +117,12 @@
 "error.server.notfound" = "Die Adresse deines Zuhauses wurde nicht gefunden. Stimmt die Serveradresse?";
 "error.unknown" = "Etwas ist schiefgegangen. Bitte noch einmal versuchen.";
 "homes.add" = "Zuhause hinzufügen";
-"homes.add.plus" = "+ Zuhause hinzufügen";
-"homes.button.check" = "Prüfen";
-"homes.button.connect" = "Verbinden";
 "homes.button.disconnect" = "Trennen";
 "homes.button.plus" = "Plus";
 "homes.cause.notfound" = "Ist der Router eingeschaltet und die Adresse richtig geschrieben?";
 "homes.check.connection" = "Verbindung prüfen";
 "homes.connect.named" = "Mit %@ verbinden";
 "homes.count" = "Ziele: %@";
-"homes.default.target" = "Standard-Ziel";
 "homes.delete" = "Löschen";
 "homes.delete.a11y" = "%@ löschen";
 "homes.delete.confirm" = "Zuhause löschen";
@@ -172,8 +168,7 @@
 "pay.col.free" = "Bleibt gratis";
 "pay.col.plus" = "Plus gibt dazu";
 "pay.error" = "Der Kauf hat nicht geklappt. Bitte später noch einmal versuchen.";
-"pay.example.caption" = "Beispiel: automatisch verbunden";
-"pay.example.from" = "Café-WLAN";
+"pay.example.from" = "Beispiel: Café-WLAN";
 "pay.free.stay" = "Gratis bleiben";
 "pay.list.free.1" = "1 Zuhause";
 "pay.list.free.2" = "Verbinden von Hand";
@@ -182,7 +177,6 @@
 "pay.list.plus.2" = "+ mehrere Zuhause";
 "pay.list.plus.3" = "+ Tagebuch";
 "pay.loading" = "Preis wird geladen …";
-"pay.once" = "Einmalkauf über Apple. Keine Verlängerung, nichts zu kündigen. Auf kompatiblen Geräten mit demselben Apple Account nutzbar.";
 "pay.once.kind" = "Einmalkauf · kein Abo";
 "pay.pending" = "Dein Kauf ist noch nicht abgeschlossen. Sobald er bestätigt ist, wird Plus freigeschaltet.";
 "pay.restore" = "Kauf wiederherstellen";
@@ -249,7 +243,6 @@
 "setup.address.help.fritz" = "Die MyFRITZ!-Adresse, z. B. abc123xyz.myfritz.net – oder dein eigener DynDNS-Name.";
 "setup.address.help.ikev2" = "Der DynDNS-Name oder die feste IP-Adresse deines Servers.";
 "setup.address.title" = "Adresse deines Routers oder Servers";
-"setup.done" = "erledigt";
 "setup.enter" = "Daten eintragen";
 "setup.error.account" = "Bitte den Benutzernamen eintragen.";
 "setup.error.address" = "Bitte die Adresse eintragen.";
@@ -258,7 +251,6 @@
 "setup.error.name" = "Bitte gib dem Zuhause einen Namen.";
 "setup.error.password" = "Bitte das Kennwort eintragen.";
 "setup.error.secret" = "Bitte das Shared Secret aus der FRITZ!Box eintragen.";
-"setup.finder.caption" = "Menü deiner FRITZ!Box";
 "setup.finder.last" = "Beim Benutzer: „VPN-Einstellungen anzeigen“";
 "setup.finish" = "Fertig – VPN anlegen";
 "setup.guide.fritz.1" = "Zu Hause im Browser fritz.box öffnen und anmelden.";
@@ -275,7 +267,6 @@
 "setup.ikev2.s1" = "Adresse";
 "setup.ikev2.s2" = "Zugang";
 "setup.ikev2.s3" = "Kennung des Servers";
-"setup.ios.after" = "Danach fragt iOS, ob Homevia eine VPN-Konfiguration hinzufügen darf.";
 "setup.ios.allow" = "Erlauben";
 "setup.ios.body" = "Alle Netzwerkaktivitäten dieses iPhone können über VPN gefiltert oder überwacht werden.";
 "setup.ios.deny" = "Nicht erlauben";
@@ -304,7 +295,7 @@
 "setup.s1.title" = "FRITZ!Box öffnen";
 "setup.s2.text" = "Wähle einen Benutzer oder lege einen an und erlaube dort „VPN“.";
 "setup.s2.title" = "VPN-Zugang anlegen";
-"setup.s3.text" = "Dort stehen Konto, Gruppenname und Shared Secret. Die MyFRITZ!-Adresse (endet auf .myfritz.net) findest du unter Internet › MyFRITZ!-Konto.";
+"setup.s3.text" = "Dort stehen Konto, Gruppenname und Shared Secret, die MyFRITZ!-Adresse unter Internet › MyFRITZ!-Konto.";
 "setup.s3.title" = "Daten bereitlegen";
 "setup.switch.fritz" = "Doch eine FRITZ!Box (IPsec)";
 "setup.switch.ikev2" = "Keine FRITZ!Box? Eigener Server mit IKEv2";
@@ -321,7 +312,7 @@
 "start.place.cellular" = "Mobilfunk";
 "start.sentence.encrypted" = "Das WLAN ist verschlüsselt. Wer es betreibt, sieht trotzdem, wohin du surfst.";
 "start.sentence.homeonly" = "Nur dein Heimnetz läuft durch den Tunnel zu %@. Das Internet läuft direkt.";
-"start.sentence.on" = "Dein Verkehr geht gerade durch den Tunnel zu %@.";
+"start.sentence.on" = "Dein Verkehr läuft über %@.";
 "start.sentence.trusted" = "Vertrautes WLAN – hier ist kein Tunnel nötig.";
 "start.state.connecting" = "Verbindet …";
 "start.state.disconnecting" = "Trennt …";
@@ -394,3 +385,12 @@
 "route.phone.autowifi" = "Auto-Schutz nur im WLAN";
 "route.phone.autoready" = "Auto-Schutz bereit";
 "setup.more" = "Mehr";
+"start.fail.noanswer" = "Zuhause antwortet nicht";
+"start.fail.noanswer.why" = "Ist dein Router an und VPN für deinen Benutzer erlaubt?";
+"start.fail.title" = "Kein Tunnel";
+"start.button.retry" = "Nochmal versuchen";
+"start.fail.access" = "Zugang prüfen";
+"start.check.problem.one" = "1 Problem in diesem WLAN";
+"start.check.problems" = "%d Probleme in diesem WLAN";
+"start.check.safe" = "Du bist geschützt";
+"setup.done.count" = "%1$d von %2$d erledigt";
