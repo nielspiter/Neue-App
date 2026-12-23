@@ -35,16 +35,17 @@ Wie viel darf ich heute noch ausgeben? Quedo beantwortet genau diese Frage – j
 SO FUNKTIONIERT ES
 • Gehalt und Fixkosten einmal eintragen. Dein Monat beginnt, wann du willst – zum Beispiel am Gehaltstag.
 • Ausgaben in Sekunden: Betrag tippen oder den Kassenbon fotografieren. Die KI liest Summe, Geschäft, Datum und Posten, du prüfst und bestätigst.
-• Die große Zahl zeigt deinen Monatsrest, darunter „pro Tag noch“. Die Tageslinie zeigt, wo du im Monat stehst.
+• Die große Zahl zeigt deinen Monatsrest und was pro Tag noch geht. Die Rampe darunter fällt mit jeder Ausgabe; mit dem Finger siehst du jeden vergangenen Tag.
+• Kontoauszug als Datei (CSV oder CAMT.053) einlesen: gelesen wird auf dem iPhone, doppelte Umsätze erkennt Quedo.
 
 TÖPFE UND FIXKOSTEN
-• Töpfe für Lebensmittel, Freizeit oder Tanken: ein feiner Balken zeigt, was im Topf noch übrig ist.
-• Miete, Strom, Handy, Versicherungen: Fixkosten mit Rhythmus (monatlich bis jährlich) und Kündigungsfrist. Bereits gebuchte Fixkosten zählen nie doppelt.
+• Töpfe für Lebensmittel, Freizeit oder Tanken: der Balken wird rot, wenn du schneller ausgibst als der Monat vergeht. Der Vergleich zeigt jede Kategorie gegen den Vormonat.
+• Miete, Strom, Handy, Versicherungen: Fixkosten mit Rhythmus (monatlich bis jährlich) und Kündigungsfrist. Quedo erinnert 14 und 3 Tage vorher und am letzten Tag. Bereits gebuchte Fixkosten zählen nie doppelt.
 
 DEINE DATEN
 • Kein Bankzugang, kein Konto, keine Werbung.
 • Buchungen, Töpfe und Fixkosten bleiben auf deinem iPhone. Nur wenn du „Bon fotografieren“ wählst, geht das Bon-Foto über unseren Vermittler zur KI-Auswertung und wird dort nicht gespeichert.
-• Export als CSV, wann du willst.
+• Export als CSV und eine vollständige Sicherung zum Zurückspielen (ohne Bon-Fotos).
 • App-Sperre mit Face ID und „Beträge verbergen“ für unterwegs.
 
 GRATIS UND PREMIUM

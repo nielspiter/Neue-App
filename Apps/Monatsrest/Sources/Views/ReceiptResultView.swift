@@ -1,8 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Bon prüfen“ – Tagspur 3-a „Prüfzeilen“ (`entwuerfe/astra/bon-a.jpg`).
-/// Schätzung der KI: gebucht wird erst mit „<Betrag> buchen“. Unsichere Felder zeigen neutral „● bitte prüfen“.
+/// „Bon prüfen“: Schätzung der KI: gebucht wird erst mit „<Betrag> buchen“. Unsichere Felder zeigen neutral „● bitte prüfen“.
 struct ReceiptResultView: View {
     @Environment(BudgetStore.self) private var store
     let scan: ScanResult<ReceiptReading>
@@ -19,7 +18,7 @@ struct ReceiptResultView: View {
         self.scan = scan
         self.onConfirm = onConfirm
         self.onShown = onShown
-        _draft = State(initialValue: scan.output.draft())
+        _draft = State(initialValue: scan.output.draft(now: CoreClock.now))
     }
 
     private var reading: ReceiptReading { scan.output }
@@ -42,8 +41,9 @@ struct ReceiptResultView: View {
                         hintLine(hint)
                             .padding(.top, 16)
                     }
-                    afterLine
-                        .padding(.top, 18)
+                    if store.summary().income > 0 {
+                        afterLine.padding(.top, 18)
+                    }
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
@@ -54,10 +54,10 @@ struct ReceiptResultView: View {
         .mrScreen()
         .onAppear(perform: onShown)
         .sheet(isPresented: $editing) {
-            EntryEditView(entry: draft, isNew: true) { edited in
+            EntryEditView(entry: draft, onSave: { edited in
                 draft = edited
                 split = false
-            }
+            })
         }
         .sheet(isPresented: $showPhoto) {
             ReceiptPhotoSheet(images: scan.images)
@@ -151,7 +151,7 @@ struct ReceiptResultView: View {
                 .buttonStyle(.plain)
             }
             checkRow(T("receipt.date"), unsure: dateUnsure) {
-                DatePicker(T("receipt.date"), selection: $draft.date, in: ...Date(), displayedComponents: .date)
+                DatePicker(T("receipt.date"), selection: $draft.date, in: ...store.today, displayedComponents: .date)
                     .labelsHidden()
                     .datePickerStyle(.compact)
                     .tint(MR.ac)
@@ -197,11 +197,12 @@ struct ReceiptResultView: View {
 
     // MARK: Posten
 
-    private var positiveItems: [ReceiptItem] { draft.items.filter { $0.amount > 0 } }
+    /// Auch Rabatte und Pfand mit Minus: Sonst stimmt die Postensumme nicht.
+    private var listedItems: [ReceiptItem] { draft.items.filter { $0.amount != 0 } }
 
     @ViewBuilder
     private var items: some View {
-        let list = positiveItems
+        let list = listedItems
         if !list.isEmpty {
             let shown = allItems ? list : Array(list.prefix(Self.shortList))
             VStack(alignment: .leading, spacing: 0) {
@@ -234,7 +235,7 @@ struct ReceiptResultView: View {
             Text(item.text).mr(.body).foregroundStyle(MR.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Text(item.amount.money(code)).mr(.money).foregroundStyle(MR.ink).lineLimit(1)
+            Text(item.amount.balancePlain(code)).mr(.money).foregroundStyle(MR.ink).lineLimit(1)
         }
         .padding(.vertical, 7)
         .accessibilityElement(children: .combine)
@@ -299,28 +300,7 @@ struct ReceiptResultView: View {
     }
 
     /// Buchungen beim Bestätigen: eine, oder aufgeteilt je Kategorie der Posten.
-    private var entriesToBook: [Entry] {
-        guard split else { return [draft] }
-        var others: [Category: Decimal] = [:]
-        for item in draft.items where item.category != draft.category {
-            others[item.category, default: 0] += item.amount
-        }
-        let othersSum = others.values.reduce(Decimal(0), +)
-        guard othersSum > 0, othersSum < draft.amount else { return [draft] }
-        var main = draft
-        main.amount = (draft.amount - othersSum).cents
-        main.items = draft.items.filter { $0.category == draft.category }
-        var out = [main]
-        for (category, amount) in others.sorted(by: { $0.key.rawValue < $1.key.rawValue }) where amount > 0 {
-            var e = draft
-            e.id = UUID()
-            e.category = category
-            e.amount = amount.cents
-            e.items = draft.items.filter { $0.category == category }
-            out.append(e)
-        }
-        return out
-    }
+    private var entriesToBook: [Entry] { split ? ReceiptSplit.entries(draft) : [draft] }
 
     // MARK: Unten
 
@@ -350,6 +330,30 @@ struct ReceiptResultView: View {
         .padding(.bottom, 8)
         .background(MR.bg)
         .overlay(alignment: .top) { MRRule() }
+    }
+}
+
+/// Teilt einen Bon nach den Kategorien seiner Posten auf. Die Summe bleibt auf den Cent die des Bons.
+enum ReceiptSplit {
+    static func entries(_ draft: Entry) -> [Entry] {
+        var others: [Category: Decimal] = [:]
+        for item in draft.items where item.category != draft.category { others[item.category, default: 0] += item.amount }
+        // Nur was nach Rabatten noch übrig ist, wird eine eigene Buchung; alles andere bleibt in der Hauptbuchung.
+        let parts = others.filter { $0.value > 0 }.sorted { $0.key.rawValue < $1.key.rawValue }
+        let sum = parts.reduce(Decimal(0)) { $0 + $1.value }
+        guard sum > 0, sum < draft.amount else { return [draft] }
+        let moved = Set(parts.map(\.key))
+        var main = draft
+        main.amount = (draft.amount - sum).cents
+        main.items = draft.items.filter { !moved.contains($0.category) }
+        return [main] + parts.map { part -> Entry in
+            var e = draft
+            e.id = UUID()
+            e.category = part.key
+            e.amount = part.value.cents
+            e.items = draft.items.filter { $0.category == part.key }
+            return e
+        }
     }
 }
 

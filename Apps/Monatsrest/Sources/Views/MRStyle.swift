@@ -2,35 +2,29 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Zentrale Stil-Werte von Monatsrest. Alle Bildschirme nehmen Farben, Schriften, Radien und Linien NUR von hier
-// (`MR.ac`, `.mr(.body)` …). Standard ist „Tagspur“ (Ergebnis der Design-Abstimmung, `entwuerfe/abstimmung.md`;
-// Werte aus Astras Entwurf: DM Sans + Manrope, Weiß, Irisviolett, keine schwarzen Knöpfe).
-// Die vier Grundstile der Runde 2 (`entwuerfe/entwuerfe.json → stile[].vars / .dark`) bleiben wählbar.
-// Gewählt wird im Profil (oder zum Ausprobieren `-mr.stil glashaus`).
+// Zentrale Stil-Werte von Quedo („Tagspur“: Weiß, Irisviolett, Manrope für Zahlen und Titel, DM Sans für Text).
+// Alle Bildschirme nehmen Farben, Schriften, Radien und Linien NUR von hier (`MR.ac`, `.mr(.body)` …).
 
-/// Die Grundstile. Standard = Tagspur.
-enum MRStil: String, CaseIterable, Identifiable, Sendable {
-    case tagspur
-    case fruehlicht
-    case glashaus
-    case himbeere
-    case kobaltluft
+/// Aussehen: wie das iPhone, immer hell, immer dunkel.
+enum MRAppearance {
+    static let key = "mr.appearance"
+    static let choices = [0, 1, 2]
 
-    var id: String { rawValue }
-
-    static let key = "mr.stil"
-    static let standard: MRStil = .tagspur
-
-    /// Gewählter Stil; unbekannte (alte) Werte fallen auf den Standard zurück.
-    static var current: MRStil {
-        MRStil(rawValue: UserDefaults.standard.string(forKey: key) ?? "") ?? standard
+    static func title(_ value: Int) -> String {
+        switch value {
+        case 1: return T("look.light")
+        case 2: return T("look.dark")
+        default: return T("lang.system")
+        }
     }
 
-    /// Gespeicherter Wert (Standard = leer).
-    var storedValue: String { self == MRStil.standard ? "" : rawValue }
-
-    /// Schlüssel für den Namen (`T("style.<raw>")`).
-    var titleKey: String { "style.\(rawValue)" }
+    static func scheme(_ value: Int) -> ColorScheme? {
+        switch value {
+        case 1: return .light
+        case 2: return .dark
+        default: return nil
+        }
+    }
 }
 
 /// Farb-Paar hell/dunkel als Hex-Werte.
@@ -116,6 +110,8 @@ enum MRType: Sendable {
     case unitLarge
     /// Seitentitel (28 pt).
     case title
+    /// Satz der Begrüßung (38 pt, leicht).
+    case headline
     /// Kopf in Vollbild-Ansichten („Dezember“, „Bon gelesen“, 17 pt).
     case titleSmall
     /// Tageskopf in Buchungen (15 pt).
@@ -147,6 +143,8 @@ enum MRType: Sendable {
     case moneyStrong
     /// „Danach pro Tag noch“ (22 pt).
     case moneyLarge
+    /// Rest eines Topfs (20 pt).
+    case potAmount
     /// „47,05 € pro Tag noch“ auf „Monat“ (25 pt, halbfett).
     case perDay
     /// Abschnittstitel („Ausgaben im Monat“, „Zahlungstage“, 19 pt, halbfett).
@@ -162,8 +160,8 @@ enum MRType: Sendable {
 
     var family: Family {
         switch self {
-        case .big, .hero, .figure, .sentence, .sentenceStrong, .unit, .unitLarge, .title, .titleSmall, .dayHead, .sectionHead: return .head
-        case .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .digit, .perDay: return .number
+        case .big, .hero, .figure, .sentence, .sentenceStrong, .unit, .unitLarge, .title, .headline, .titleSmall, .dayHead, .sectionHead: return .head
+        case .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .digit, .perDay, .potAmount: return .number
         default: return .text
         }
     }
@@ -176,7 +174,8 @@ enum MRType: Sendable {
         case .sentence, .sentenceStrong: return 27
         case .unit: return 30
         case .unitLarge: return 36
-        case .title: return 28
+        case .title: return 30
+        case .headline: return 38
         case .titleSmall: return 17
         case .dayHead: return 15
         case .section, .field: return 13
@@ -190,19 +189,20 @@ enum MRType: Sendable {
         case .value, .moneyStrong: return 17
         case .moneyLarge: return 22
         case .perDay: return 25
-        case .sectionHead: return 19
+        case .potAmount: return 20
+        case .sectionHead: return 18
         case .digit: return 26
-        case .tab: return 10.5
+        case .tab: return 11
         case .button: return 16
         }
     }
 
     var textStyle: Font.TextStyle {
         switch self {
-        case .big, .hero: return .largeTitle
+        case .big, .hero, .headline: return .largeTitle
         case .figure, .sentence, .sentenceStrong, .unit, .unitLarge, .title: return .title
         case .digit, .moneyLarge, .perDay: return .title2
-        case .sectionHead: return .title3
+        case .sectionHead, .potAmount: return .title3
         case .titleSmall, .button, .value, .moneyStrong, .bodyLarge: return .headline
         case .dayHead, .body, .bodyStrong, .bodyBold, .money, .pill: return .subheadline
         case .section, .field, .note, .noteStrong, .moneySmall: return .footnote
@@ -213,10 +213,10 @@ enum MRType: Sendable {
     /// Schnitt; `light` ist der leichte Schnitt des Stils (Frühlicht 300, Kobaltluft 200).
     func weight(light: MRWeight) -> MRWeight {
         switch self {
-        case .big, .hero, .figure, .sentence, .unit, .unitLarge: return light
-        case .title, .titleSmall, .dayHead, .section, .field, .bodyStrong, .pill, .tab, .button, .moneyStrong, .sentenceStrong: return .medium
-        case .bodyBold, .noteStrong, .captionStrong, .perDay, .sectionHead: return .semibold
-        case .body, .bodyLarge, .note, .caption, .money, .moneySmall, .value, .moneyLarge, .digit: return .regular
+        case .big, .hero, .figure, .sentence, .unit, .unitLarge, .headline: return light
+        case .titleSmall, .dayHead, .section, .sectionHead, .field, .bodyStrong, .pill, .tab, .button, .moneyStrong, .sentenceStrong: return .medium
+        case .bodyBold, .noteStrong, .captionStrong, .perDay: return .semibold
+        case .title, .body, .bodyLarge, .note, .caption, .money, .moneySmall, .value, .moneyLarge, .digit, .potAmount: return .regular
         }
     }
 
@@ -224,8 +224,8 @@ enum MRType: Sendable {
     var trackingEm: CGFloat {
         switch self {
         case .big, .hero, .figure, .unit, .unitLarge: return -0.045
-        case .sentence, .sentenceStrong, .title, .titleSmall, .sectionHead: return -0.02
-        case .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .perDay: return -0.01
+        case .sentence, .sentenceStrong, .title, .headline, .titleSmall, .sectionHead: return -0.02
+        case .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .perDay, .potAmount: return -0.01
         default: return 0
         }
     }
@@ -233,16 +233,14 @@ enum MRType: Sendable {
     /// Gleich breite Ziffern.
     var tabular: Bool {
         switch self {
-        case .big, .hero, .figure, .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .digit, .perDay: return true
+        case .big, .hero, .figure, .money, .moneySmall, .value, .moneyStrong, .moneyLarge, .digit, .perDay, .potAmount: return true
         default: return false
         }
     }
 }
 
-/// Alle Werte eines Grundstils.
+/// Alle Werte des Stils.
 struct MRStyle {
-    let stil: MRStil
-
     // Farben (CSS-Variablen der Entwürfe, hell / dunkel)
     let bgHex: MRHex      // --bg     Bildschirmgrund, Menüleiste
     let surfHex: MRHex    // --surf   wenige Flächen: Pille, Suchfeld, Tasten, Umschalter
@@ -258,9 +256,8 @@ struct MRStyle {
     let onBtnHex: MRHex   // --onbtn
     let barHex: MRHex     // --bar    Säulen im Plan
     let okHex: MRHex      // --ok     nur Erfolgsmeldung
-    /// Sanfte Akzentfläche (`--tint`): ＋ in der Menüleiste, gewählte Kategorie, Hinweisleiste (nur Tagspur;
-    /// die übrigen Stile nehmen hier `acsoft`).
-    var tintHex: MRHex? = nil
+    /// Sanfte Akzentfläche: Rampe, gewählte Kategorie, Hinweisleiste.
+    let tintHex: MRHex
 
     let headFont: MRFontSource
     let textFont: MRFontSource
@@ -292,24 +289,20 @@ struct MRStyle {
     var onBtn: Color { onBtnHex.color }
     var bar: Color { barHex.color }
     var ok: Color { okHex.color }
-    var tint: Color { (tintHex ?? acsoftHex).color }
+    var tint: Color { tintHex.color }
 
-    /// Tagspur: Violett für Handlung und Auswahl, Text-Verweise statt Rund-Knöpfen.
-    var isTagspur: Bool { stil == .tagspur }
-    /// Farbe aktiver Elemente (Menüleiste, gewählter Wert): Tagspur `ac`, sonst `ink`.
-    var active: Color { isTagspur ? ac : ink }
+    /// Farbe aktiver Elemente (Menüleiste, gewählter Wert).
+    var active: Color { ac }
     /// Gewählte Pille: Fläche und Schrift.
-    var selectedFill: Color { isTagspur ? tint : ink }
-    var selectedText: Color { isTagspur ? ac : bg }
-    /// ＋ in der Menüleiste: Tagspur hell-violette Fläche mit violettem Zeichen, sonst Hauptknopf-Farben.
-    var plusFill: Color { isTagspur ? tint : btn }
-    var plusText: Color { isTagspur ? ac : onBtn }
-    /// Hinweisleiste „… gebucht · Rückgängig“: Tagspur hell, sonst dunkel.
-    var toastFill: Color { isTagspur ? tint : ink }
-    var toastText: Color { isTagspur ? ink : bg }
-    var toastAction: Color { isTagspur ? ac : bg }
-    /// Ecken des Hauptknopfs (Tagspur `--radius`, sonst Kapsel).
-    func buttonRadius(height: CGFloat) -> CGFloat { isTagspur ? radius : height / 2 }
+    var selectedFill: Color { tint }
+    var selectedText: Color { ac }
+    /// Hinweisleiste „… gebucht · Rückgängig“.
+    var toastFill: Color { tint }
+    var toastText: Color { ink }
+    var toastAction: Color { ac }
+    /// Spur eines Balkens.
+    var trackHex: MRHex { MRHex(0xEEF0F5, 0x2A2E39) }
+    var track: Color { trackHex.color }
     /// Papier des Bon-Abbilds: hell weiß, dunkel wie `surf`.
     var paper: Color { MRHex(0xFFFFFF, surfHex.dark).color }
 
@@ -381,92 +374,18 @@ struct MRStyle {
         return weights.min { abs($0.rank - wanted.rank) < abs($1.rank - wanted.rank) } ?? wanted
     }
 
-    // MARK: Auswahl
-
-    private static var cache: MRStyle?
-
-    /// Gewählter Grundstil (wird beim Wechsel neu gebaut; die Ansichten bauen sich über `.id` neu auf).
-    static var current: MRStyle {
-        let stil = MRStil.current
-        if let cache, cache.stil == stil { return cache }
-        let made = make(stil)
-        cache = made
-        return made
-    }
-
-    // MARK: Die vier Grundstile
-
-    static func make(_ stil: MRStil) -> MRStyle {
-        switch stil {
-        case .tagspur:
-            // Eingebettet: Manrope (Zahlen, Titel) + DM Sans (Text), Dateien in Resources/Fonts.
-            // Hell = Astras CSS-Variablen; dunkel abgeleitet (kühles Dunkelgrau, Violett heller).
-            let manrope = MRFontSource.custom("Manrope", weights: [.light, .regular, .medium, .semibold])
-            let dmsans = MRFontSource.custom("DMSans", weights: [.regular, .medium, .semibold])
-            var style = MRStyle(
-                stil: stil,
-                bgHex: MRHex(0xFFFFFF, 0x15171E), surfHex: MRHex(0xF6F7FB, 0x1F222B), inkHex: MRHex(0x20232E, 0xECEEF4),
-                subHex: MRHex(0x606678, 0xA4AABA), muteHex: MRHex(0x7B8194, 0x80869A), hairHex: MRHex(0xEDF0F5, 0x252934),
-                lineHex: MRHex(0xDCE0E9, 0x343947), acHex: MRHex(0x6542CE, 0xA690F7), overHex: MRHex(0xAD3956, 0xEC7C96),
-                acsoftHex: MRHex(0xF2EFFF, 0x2B2448), btnHex: MRHex(0x6542CE, 0x7B5CE6), onBtnHex: MRHex(0xFFFFFF, 0xFFFFFF),
-                barHex: MRHex(0xA0AEC7, 0x4D5B78), okHex: MRHex(0x24734E, 0x55C08E),
-                headFont: manrope, textFont: dmsans, numberFont: manrope,
-                lightWeight: .light, radius: 18, radiusSmall: 12, shadow: false
-            )
-            style.tintHex = MRHex(0xF2EFFF, 0x2B2448)
-            return style
-        case .fruehlicht:
-            // Eingebettet: Onest (Zahlen, Titel) + Figtree (Text), Dateien in Resources/Fonts.
-            let onest = MRFontSource.custom("Onest", weights: [.light, .regular, .medium, .semibold])
-            let figtree = MRFontSource.custom("Figtree", weights: [.regular, .medium, .semibold])
-            return MRStyle(
-                stil: stil,
-                bgHex: MRHex(0xFFFFFF, 0x0E0F12), surfHex: MRHex(0xF4F5F7, 0x1A1C21), inkHex: MRHex(0x15171C, 0xF2F3F5),
-                subHex: MRHex(0x5F6470, 0xA3A8B2), muteHex: MRHex(0x9A9FA9, 0x6C717B), hairHex: MRHex(0xE8EAEE, 0x26292F),
-                lineHex: MRHex(0xD5D8DE, 0x343841), acHex: MRHex(0xFF5A3C, 0xFF6E52), overHex: MRHex(0xFF5A3C, 0xFF6E52),
-                acsoftHex: MRHex(0xFFE7E1, 0x3A1E18), btnHex: MRHex(0x15171C, 0xF2F3F5), onBtnHex: MRHex(0xFFFFFF, 0x0E0F12),
-                barHex: MRHex(0xCDD1D8, 0x3A3E47), okHex: MRHex(0x1F8A5B, 0x4CC08A),
-                headFont: onest, textFont: figtree, numberFont: onest,
-                lightWeight: .light, radius: 20, radiusSmall: 12, shadow: true
-            )
-        case .glashaus:
-            // Red Hat Display/Text noch nicht eingebettet: Systemschrift bis zur Entscheidung.
-            return MRStyle(
-                stil: stil,
-                bgHex: MRHex(0xF2F4F6, 0x0F1211), surfHex: MRHex(0xFFFFFF, 0x1A1F1C), inkHex: MRHex(0x121815, 0xEEF2EF),
-                subHex: MRHex(0x5A635E, 0xA0A9A4), muteHex: MRHex(0x97A09B, 0x6B746F), hairHex: MRHex(0xE1E5E8, 0x262C29),
-                lineHex: MRHex(0xCED4D8, 0x333A36), acHex: MRHex(0x1E9E52, 0x3CC273), overHex: MRHex(0xD9472B, 0xFF6E52),
-                acsoftHex: MRHex(0xE2F3E8, 0x173322), btnHex: MRHex(0x1E9E52, 0x3CC273), onBtnHex: MRHex(0xFFFFFF, 0x0F1211),
-                barHex: MRHex(0xC5CCC8, 0x3A423E), okHex: MRHex(0x1E9E52, 0x3CC273),
-                headFont: .system(.default, nil), textFont: .system(.default, nil), numberFont: .system(.default, nil),
-                lightWeight: .light, radius: 18, radiusSmall: 12, shadow: false
-            )
-        case .himbeere:
-            // Bricolage Grotesque/Albert Sans noch nicht eingebettet: Systemschrift bis zur Entscheidung.
-            return MRStyle(
-                stil: stil,
-                bgHex: MRHex(0xFFFFFF, 0x100F13), surfHex: MRHex(0xF5F5F8, 0x1C1B21), inkHex: MRHex(0x17151C, 0xF3F2F6),
-                subHex: MRHex(0x615E69, 0xA9A6B1), muteHex: MRHex(0x9E9BA6, 0x706D78), hairHex: MRHex(0xEAE9EF, 0x28262E),
-                lineHex: MRHex(0xD8D6DE, 0x36343D), acHex: MRHex(0xE2336B, 0xFF5C8F), overHex: MRHex(0xE2336B, 0xFF5C8F),
-                acsoftHex: MRHex(0xFCE6EE, 0x3A1726), btnHex: MRHex(0xE2336B, 0xFF5C8F), onBtnHex: MRHex(0xFFFFFF, 0x100F13),
-                barHex: MRHex(0xD3D1DA, 0x3C3A43), okHex: MRHex(0x2A8C5F, 0x4CC08A),
-                headFont: .system(.default, nil), textFont: .system(.default, nil), numberFont: .system(.default, nil),
-                lightWeight: .light, radius: 22, radiusSmall: 14, shadow: true
-            )
-        case .kobaltluft:
-            // Geist/Instrument Sans noch nicht eingebettet: Systemschrift bis zur Entscheidung.
-            return MRStyle(
-                stil: stil,
-                bgHex: MRHex(0xF7F8FA, 0x0B0E14), surfHex: MRHex(0xFFFFFF, 0x161A22), inkHex: MRHex(0x0E1422, 0xEEF1F6),
-                subHex: MRHex(0x59606E, 0xA1A8B5), muteHex: MRHex(0x979DAA, 0x6A7180), hairHex: MRHex(0xE4E7EC, 0x232835),
-                lineHex: MRHex(0xD0D5DD, 0x313746), acHex: MRHex(0x2F5BEA, 0x6E8DFF), overHex: MRHex(0xD9472B, 0xFF6E52),
-                acsoftHex: MRHex(0xE6ECFD, 0x18234A), btnHex: MRHex(0x2F5BEA, 0x6E8DFF), onBtnHex: MRHex(0xFFFFFF, 0x0B0E14),
-                barHex: MRHex(0xC9CED8, 0x363C4A), okHex: MRHex(0x1F8A5B, 0x4CC08A),
-                headFont: .system(.default, nil), textFont: .system(.default, nil), numberFont: .system(.default, nil),
-                lightWeight: .extralight, radius: 16, radiusSmall: 10, shadow: true
-            )
-        }
-    }
+    /// Eingebettet: Manrope (Zahlen, Titel) und DM Sans (Text), Dateien in Resources/Fonts.
+    static let current = MRStyle(
+        bgHex: MRHex(0xFFFFFF, 0x15171E), surfHex: MRHex(0xF6F7FB, 0x1F222B), inkHex: MRHex(0x20232E, 0xECEEF4),
+        subHex: MRHex(0x606678, 0xA4AABA), muteHex: MRHex(0x6B7184, 0x8E94A7), hairHex: MRHex(0xEDF0F5, 0x252934),
+        lineHex: MRHex(0xDCE0E9, 0x343947), acHex: MRHex(0x6542CE, 0xA690F7), overHex: MRHex(0xC2405A, 0xEC7C96),
+        acsoftHex: MRHex(0xF2EFFF, 0x2B2448), btnHex: MRHex(0x6542CE, 0x7B5CE6), onBtnHex: MRHex(0xFFFFFF, 0xFFFFFF),
+        barHex: MRHex(0xC9CDD6, 0x4D5365), okHex: MRHex(0x24734E, 0x55C08E), tintHex: MRHex(0xF2EFFF, 0x2B2448),
+        headFont: .custom("Manrope", weights: [.light, .regular, .medium, .semibold]),
+        textFont: .custom("DMSans", weights: [.regular, .medium, .semibold]),
+        numberFont: .custom("Manrope", weights: [.light, .regular, .medium, .semibold]),
+        lightWeight: .light, radius: 18, radiusSmall: 12, shadow: false
+    )
 }
 
 /// Kurzname für die Bildschirme: `MR.ac`, `MR.font(.note)` …
@@ -547,16 +466,6 @@ struct MRLineShape: Shape {
     }
 }
 
-/// Senkrechte 1-pt-Linie (Spalten „Fix kommt noch“).
-struct MRVLine: View {
-    var color: Color?
-
-    var body: some View {
-        Rectangle().fill(color ?? MR.hair).frame(width: MR.hairline)
-            .accessibilityHidden(true)
-    }
-}
-
 /// Abschnittsname über einem Wert („Monatsrest“), normal geschrieben.
 struct MRField: View {
     let text: String
@@ -582,13 +491,14 @@ struct MRButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         let style = MR
-        let height: CGFloat = compact ? 44 : 52
+        let height: CGFloat = compact ? 44 : 54
         let primary = kind == .primary
         let round = kind == .round
-        let shape = RoundedRectangle(cornerRadius: style.buttonRadius(height: height), style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: height / 2, style: .continuous)
         return configuration.label
             .mr(.button)
-            .lineLimit(1)
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 6)
             .foregroundStyle(primary ? style.onBtn : style.ink)
             .padding(.horizontal, round ? 0 : 16)
             .frame(minWidth: round ? height : nil, maxWidth: round ? height : CGFloat.infinity, minHeight: height)
@@ -663,7 +573,7 @@ struct MRSegment<Value: Hashable>: View {
                 .lineLimit(1)
                 .foregroundStyle(active ? MR.ink : MR.sub)
                 .padding(.horizontal, 14)
-                .frame(minHeight: 38)
+                .frame(minHeight: 40)
                 .background {
                     if active {
                         Capsule(style: .continuous).fill(MR.bg).mrShadow()
@@ -688,37 +598,6 @@ struct MRRoundIcon: View {
             .overlay(Circle().strokeBorder(MR.line, lineWidth: 1))
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
-    }
-}
-
-/// Bildschirm-Kopf: Titel links, rechts etwas.
-struct MRHeader<Trailing: View>: View {
-    let title: String
-    var subtitle: String?
-    @ViewBuilder var trailing: Trailing
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).mr(.title).foregroundStyle(MR.ink)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .accessibilityAddTraits(.isHeader)
-                if let subtitle {
-                    Text(subtitle).mr(.note).foregroundStyle(MR.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Spacer(minLength: 8)
-            trailing
-        }
-    }
-}
-
-extension MRHeader where Trailing == EmptyView {
-    init(title: String, subtitle: String? = nil) {
-        self.title = title
-        self.subtitle = subtitle
-        self.trailing = EmptyView()
     }
 }
 
@@ -751,16 +630,6 @@ struct MRToggleStyle: ToggleStyle {
     }
 }
 
-/// Farbe eines Topfs im Posten-Streifen (erster Topf `ink`, zweiter `over`, dann `bar`, dann `mute`).
-func mrSeriesColor(_ index: Int) -> Color {
-    switch index {
-    case 0: return MR.ink
-    case 1: return MR.over
-    case 2: return MR.bar
-    default: return MR.mute
-    }
-}
-
 /// Text-Verweis in Akzentfarbe („Profil“, „Alle“, „＋ Neu“) mit 44 pt Tippfläche.
 struct MRLink: View {
     let title: String
@@ -778,7 +647,6 @@ struct MRLink: View {
             .mr(type)
             .foregroundStyle(color ?? MR.ac)
             .lineLimit(1)
-            .minimumScaleFactor(0.8)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
     }
@@ -807,17 +675,123 @@ extension MRSectionHead where Trailing == EmptyView {
     }
 }
 
-/// Die offene Tagesmarke: zwei feine Striche (links gerade, rechts mit Knick), Markenzeichen von Tagspur.
-struct MRDayMark: Shape {
-    func path(in rect: CGRect) -> Path {
-        let sx = rect.width / 17
-        let sy = rect.height / 29
-        var p = Path()
-        p.move(to: CGPoint(x: rect.minX + 2 * sx, y: rect.minY + 3 * sy))
-        p.addLine(to: CGPoint(x: rect.minX + 2 * sx, y: rect.minY + 26 * sy))
-        p.move(to: CGPoint(x: rect.minX + 9 * sx, y: rect.minY + 3 * sy))
-        p.addLine(to: CGPoint(x: rect.minX + 9 * sx, y: rect.minY + 18 * sy))
-        p.addLine(to: CGPoint(x: rect.minX + 15 * sx, y: rect.minY + 24 * sy))
-        return p
+/// Zeile aus Name und Wert: nebeneinander, bei sehr großer Schrift untereinander.
+struct MRRow<Leading: View, Value: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var minHeight: CGFloat = 60
+    @ViewBuilder var leading: Leading
+    @ViewBuilder var value: Value
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    leading
+                    value
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(alignment: .center, spacing: 12) {
+                    leading
+                    Spacer(minLength: 8)
+                    value
+                }
+            }
+        }
+        .padding(.vertical, 10)
+        .frame(minHeight: minHeight)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Betrag zum Tippen: Zifferntastatur, Währung daneben. Bei großer Schrift links, sonst rechtsbündig.
+struct MRAmountField: View {
+    let label: String
+    @Binding var text: String
+    let currency: String
+    var type: MRType = .moneyLarge
+    /// Tastatur gleich öffnen.
+    var opensKeyboard = false
+    @FocusState private var focused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let large = typeSize.isAccessibilitySize
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            TextField("0", text: $text)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(large ? .leading : .trailing)
+                .font(MR.font(type))
+                .foregroundStyle(MR.ink)
+                .focused($focused)
+                .frame(minWidth: 90, maxWidth: large ? CGFloat.infinity : 170)
+                .accessibilityLabel(label)
+            Text(MRCurrency.symbol(currency)).mr(.body).foregroundStyle(MR.sub).accessibilityHidden(true)
+        }
+        .frame(minHeight: 44)
+        .onAppear { if opensKeyboard { focused = true } }
+    }
+}
+
+/// Blatt zum Eingeben: „Abbrechen“ und „Sichern“ oben, großer Titel, Felder als Zeilen auf Weiß.
+struct MRForm<Content: View>: View {
+    let title: String
+    let canSave: Bool
+    let onCancel: () -> Void
+    let onSave: () -> Void
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        // Der Rahmen ist nur für „Fertig“ über der Zifferntastatur da; seine Leiste bleibt unsichtbar.
+        NavigationStack {
+            page.toolbar(.hidden, for: .navigationBar)
+        }
+        .tint(MR.ac)
+    }
+
+    private var page: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Button(action: onCancel) { MRLink(T("common.cancel"), color: MR.sub) }
+                    .buttonStyle(.plain)
+                Spacer(minLength: 8)
+                Button(action: onSave) { MRLink(T("common.save"), type: .bodyStrong, color: canSave ? MR.ac : MR.mute) }
+                    .buttonStyle(.plain)
+                    .disabled(!canSave)
+                    .accessibilityIdentifier("save")
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, 24)
+            .padding(.top, 14)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title).mr(.title).foregroundStyle(MR.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.top, 14)
+                        .padding(.bottom, 18)
+                    content
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 32)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollDismissesKeyboard(.interactively)
+        }
+        .mrScreen()
+        // Die Zifferntastatur hat keine eigene Taste zum Schließen.
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button(T("common.done")) { MRKeyboard.dismiss() }
+            }
+        }
+    }
+}
+
+enum MRKeyboard {
+    @MainActor
+    static func dismiss() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 }

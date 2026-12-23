@@ -3,8 +3,7 @@ import UIKit
 import PhotoCore
 
 /// Rezept der App: Aussehen der Kern-Bausteine, Abos, Bezahlseite, Fragebogen, Kamera.
-/// Aussehen nach Platz 1 der Entwurfsrunde 2 vom 14.12. (Grundstil „Frühlicht“, `entwuerfe/theme-platz1-v2.md`).
-/// Alle Stil-Werte zentral in `Views/MRStyle.swift`. Aufbau-Variante laut `SOLL.md` Abschnitt 6.
+/// Alle Stil-Werte zentral in `Views/MRStyle.swift`.
 enum AppRecipe {
     /// Kennung für Kern (Speicher, Bezahlseite). Die Bon-Auswertung nennt ihr Rezept selbst (`ReceiptReading.recipeID`).
     static let appID = "monatsrest"
@@ -17,9 +16,9 @@ enum AppRecipe {
     static let freePots = 3
 
     static var theme: Theme {
-        let style = MRStyle.make(MRStil.current)
+        let style = MRStyle.current
         var theme = Theme(
-            // Hauptknopf schwarz (`btn`), Signal Mohn-Koralle (`ac`).
+            // Knöpfe und Akzent der Kamera- und Zustimmungsseiten des Kerns.
             accent: style.btn,
             accentSecondary: style.ac,
             onAccent: style.onBtn,
@@ -74,61 +73,19 @@ enum AppRecipe {
         return try? Data(contentsOf: url)
     }
 
-    /// Ehrliche Bezahlseite: was gratis bleibt, was Premium dazu gibt.
+    /// Ehrliche Bezahlseite: nur, was Premium wirklich dazu gibt; alles andere steht im Satz darunter als gratis.
     static var paywall: PaywallContent {
         PaywallContent(
             headline: T("paywall.headline"),
-            subheadline: T("paywall.sub"),
+            subheadline: nil,
             benefits: [
-                PaywallBenefit(systemImage: "camera", text: T("paywall.b.receipts"), freeValue: "\(freeReceiptsPerMonth)", premiumValue: "\(premiumReceiptsPerMonth)"),
                 PaywallBenefit(systemImage: "square.stack", text: T("paywall.b.pots"), freeValue: "\(freePots)", premiumValue: "∞"),
-                PaywallBenefit(systemImage: "keyboard", text: T("paywall.b.hand"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "calendar", text: T("paywall.b.fixed"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "list.bullet.rectangle", text: T("paywall.b.items"), freeValue: "–", premiumValue: "✓")
+                PaywallBenefit(systemImage: "camera", text: T("paywall.b.receipts", premiumReceiptsPerMonth), freeValue: "\(freeReceiptsPerMonth)",
+                               premiumValue: "\(premiumReceiptsPerMonth)")
             ],
             symbol: "doc.text",
             freeNote: T("paywall.free")
         )
-    }
-
-    /// Kurzer Fragebogen: Monatsbeginn, grobes Einkommen, Fixkosten-Vorschläge.
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "doc.text", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "start", title: T("q.start.title"), subtitle: T("q.start.sub"),
-                kind: .choice([
-                    OnboardingOption("1", title: T("q.start.1")),
-                    OnboardingOption("15", title: T("q.start.15")),
-                    OnboardingOption("25", title: T("q.start.25")),
-                    OnboardingOption("27", title: T("q.start.27"))
-                ])
-            ),
-            OnboardingQuestion(
-                id: "income", title: T("q.income.title"), subtitle: T("q.income.sub"),
-                kind: .number(unit: T("q.income.unit"), range: 0...10_000, step: 50, defaultValue: { _ in 2000 }),
-                isSkippable: true
-            ),
-            OnboardingQuestion(
-                id: "fixed", title: T("q.fixed.title"), subtitle: T("q.fixed.sub"),
-                kind: .multiChoice(FixedSuggestion.onboarding.map {
-                    OnboardingOption($0.rawValue, title: $0.title)
-                }),
-                isSkippable: true
-            )
-        ]
-    }
-
-    /// Antworten übernehmen: Monatsbeginn und Einkommen (als feste Einnahme am Monatsbeginn).
-    @MainActor
-    static func apply(_ answers: OnboardingAnswers, to store: BudgetStore) {
-        if let day = answers.int("start") { store.setMonthStartDay(day) }
-        if let income = answers.double("income"), income > 0 {
-            store.setMonthlyIncome(Decimal(income).cents)
-        }
     }
 
     /// Kamera und Auswertung des Kassenbons (ein Foto, Rezept `receipt`).
@@ -158,8 +115,6 @@ enum FixedSuggestion: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     static let onboarding: [FixedSuggestion] = [.rent, .energy, .phone, .streaming, .internet, .ticket]
-    /// Gerahmte Wörter unter „＋ Fixkosten“.
-    static let quick: [FixedSuggestion] = [.insurance, .club, .savings]
 
     var title: String { T("fix.s.\(rawValue)") }
 

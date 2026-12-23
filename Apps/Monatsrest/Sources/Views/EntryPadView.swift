@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Ausgabe tippen“ – Tagspur 2-a „Betrag zuerst“ (`entwuerfe/astra/tippen-a.jpg`): oben der Betrag, darunter Notiz,
+/// „Ausgabe tippen“: oben der Betrag, darunter Notiz,
 /// Datum und die Vorschau „danach … pro Tag“, dann die Kategorien (ein Tipp speichert), unten die Zifferntastatur.
 /// Nach dem Speichern zeigt der Hauptbereich „… gebucht · Rückgängig“.
 struct EntryPadView: View {
@@ -10,8 +10,10 @@ struct EntryPadView: View {
     @State private var income: Bool
     @State private var text = ""
     @State private var note = ""
-    @State private var date = Date()
+    @State private var date = CoreClock.now
     @State private var pickingDate = false
+    /// Kategorie ohne Betrag angetippt: sagen, was fehlt.
+    @State private var missingAmount = false
     @FocusState private var noteFocused: Bool
     let onSaved: (Entry) -> Void
 
@@ -46,16 +48,7 @@ struct EntryPadView: View {
         }
         .mrScreen()
         .sheet(isPresented: $pickingDate) {
-            NavigationStack {
-                DatePicker(T("pad.date"), selection: $date, in: ...Date(), displayedComponents: .date)
-                    .datePickerStyle(.graphical)
-                    .tint(MR.active)
-                    .padding()
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { pickingDate = false } }
-                    }
-            }
-            .presentationDetents([.medium, .large])
+            DayPicker(title: T("pad.date"), date: $date, through: store.today)
         }
     }
 
@@ -65,22 +58,30 @@ struct EntryPadView: View {
     // MARK: Kopf
 
     private var topBar: some View {
-        HStack(spacing: 8) {
-            Button { dismiss() } label: {
-                MRLink(T("common.cancel"), color: MR.sub)
+        let cancel = Button { dismiss() } label: { MRLink(T("common.cancel"), color: MR.sub) }.buttonStyle(.plain)
+        let kinds = MRSegment(options: [(value: false, title: T("pad.expense")), (value: true, title: T("pad.income"))], selection: $income)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                cancel
+                Spacer(minLength: 8)
+                kinds
             }
-            .buttonStyle(.plain)
-            Spacer(minLength: 8)
-            MRSegment(options: [(value: false, title: T("pad.expense")), (value: true, title: T("pad.income"))], selection: $income)
+            VStack(alignment: .leading, spacing: 4) {
+                cancel
+                kinds
+            }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     /// „Heute, 14. Dezember“ / „Gestern, 13. Dezember“ / „10. Dezember“.
     private var dateLabel: String {
         let cal = Calendar.current
         let day = date.formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale))
-        if cal.isDateInToday(date) { return T("pad.todayDate", day) }
-        if cal.isDateInYesterday(date) { return T("pad.yesterdayDate", day) }
+        if cal.isDate(date, inSameDayAs: store.today) { return T("pad.todayDate", day) }
+        if let before = cal.date(byAdding: .day, value: -1, to: store.today), cal.isDate(date, inSameDayAs: before) {
+            return T("pad.yesterdayDate", day)
+        }
         return day
     }
 
@@ -88,13 +89,14 @@ struct EntryPadView: View {
 
     private var amountLine: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(T("edit.amount")).mr(.bodyLarge).foregroundStyle(MR.sub)
+            Text(T(missingAmount ? "pad.missingAmount" : "edit.amount")).mr(.bodyLarge)
+                .foregroundStyle(missingAmount ? MR.over : MR.sub)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(display)
                     .mr(.hero)
                     .foregroundStyle(MR.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(0.4)
                 Rectangle()
                     .fill(MR.ac)
                     .frame(width: 1, height: 60)
@@ -127,12 +129,12 @@ struct EntryPadView: View {
             Text(T("pad.date")).mr(.body).foregroundStyle(MR.sub)
             Spacer(minLength: 8)
             Menu {
-                Button(T("pad.today")) { date = Date() }
-                Button(T("pad.yesterday")) { date = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date() }
+                Button(T("pad.today")) { date = store.today }
+                Button(T("pad.yesterday")) { date = Calendar.current.date(byAdding: .day, value: -1, to: store.today) ?? store.today }
                 Button(T("pad.pick")) { pickingDate = true }
             } label: {
                 HStack(spacing: 4) {
-                    Text(dateLabel).mr(.body).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(dateLabel).mr(.body).lineLimit(1)
                     MRIcon(glyph: .chevronDown, size: 12)
                 }
                 .foregroundStyle(MR.ac)
@@ -145,7 +147,7 @@ struct EntryPadView: View {
     /// Vorschau „danach 46,78 € pro Tag“ (nur bei Ausgaben).
     @ViewBuilder
     private var afterLine: some View {
-        if !income {
+        if !income, store.summary().income > 0 {
             let after = store.perDayAfter(amount ?? 0)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(T("pad.after")).mr(.note).foregroundStyle(MR.sub)
@@ -211,11 +213,13 @@ struct EntryPadView: View {
     private func save(_ category: Category) {
         guard let value = amount, value > 0 else {
             Haptics.warning()
+            missingAmount = true
+            UIAccessibility.post(notification: .announcement, argument: T("pad.missingAmount"))
             return
         }
         // Uhrzeit von jetzt, Tag wie gewählt.
         let cal = Calendar.current
-        let time = cal.dateComponents([.hour, .minute], from: Date())
+        let time = cal.dateComponents([.hour, .minute], from: store.today)
         let when = cal.date(bySettingHour: time.hour ?? 12, minute: time.minute ?? 0, second: 0, of: date) ?? date
         let entry = Entry(amount: value, isIncome: income, category: category, date: when, note: note.trimmed, source: .hand)
         store.add(entry)
@@ -249,7 +253,7 @@ struct EntryPadView: View {
                 if key == "⌫" {
                     MRIcon(glyph: .backspace, size: 26)
                 } else {
-                    Text(key).mr(.digit)
+                    Text(key).mr(.digit).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
             }
             .foregroundStyle(MR.ink)
@@ -261,6 +265,7 @@ struct EntryPadView: View {
     }
 
     private func press(_ key: String) {
+        missingAmount = false
         Haptics.tick()
         if key == "⌫" {
             if !text.isEmpty { text.removeLast() }
@@ -278,5 +283,40 @@ struct EntryPadView: View {
             if text == "0" { text = "" }
         }
         text += key
+    }
+}
+
+/// Tag wählen (Kalenderblatt). Ein Tipp auf „Fertig“ schließt.
+struct DayPicker: View {
+    let title: String
+    @Binding var date: Date
+    /// Spätester Tag; `nil` = auch in der Zukunft.
+    var through: Date?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(title).mr(.sectionHead).foregroundStyle(MR.ink).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                Button { dismiss() } label: { MRLink(T("common.done"), type: .bodyStrong) }.buttonStyle(.plain)
+            }
+            Group {
+                if let through {
+                    DatePicker(title, selection: $date, in: ...through, displayedComponents: .date)
+                } else {
+                    DatePicker(title, selection: $date, displayedComponents: .date)
+                }
+            }
+            .datePickerStyle(.graphical)
+            .labelsHidden()
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 14)
+        .tint(MR.ac)
+        .mrScreen()
+        .presentationDetents([.height(470), .large])
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }

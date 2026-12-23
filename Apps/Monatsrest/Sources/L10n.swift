@@ -85,6 +85,12 @@ extension Decimal {
     var plainShown: String { MRPrivacy.hidden ? MRPrivacy.mask : plain }
     var wholeShown: String { MRPrivacy.hidden ? MRPrivacy.mask : whole }
 
+    /// Stand mit echtem Minus („−12,40 €“), im Sichtschutz verborgen.
+    func balance(_ code: String) -> String { (self < 0 ? "−" : "") + abs(self).shown(code) }
+
+    /// Posten eines Bons, Rabatte mit Minus (immer sichtbar, wie alles beim Bearbeiten).
+    func balancePlain(_ code: String) -> String { (self < 0 ? "−" : "") + abs(self).money(code) }
+
     /// Betrag mit Vorzeichen für Buchungen („−4,60 €“ / „+2.340,00 €“).
     func signedMoney(_ code: String, income: Bool) -> String {
         (income ? "+" : "−") + abs(self).money(code)
@@ -100,6 +106,20 @@ extension Date {
     var dayMonth: String { formatted(.dateTime.day().month(.twoDigits).locale(MRLanguage.locale)) }
     /// Tag, Monat, Jahr („14.12.2026“).
     var dayMonthYear: String { formatted(.dateTime.day().month(.twoDigits).year().locale(MRLanguage.locale)) }
+    /// „12. Dezember“
+    var dayAndMonthName: String { formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale)) }
+
+    /// „Heute“, „Gestern“, „Morgen“, in dieser Woche der Wochentag, sonst „Mo., 28.12.“.
+    func near(_ now: Date, calendar: Calendar = .current) -> String {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: self)).day ?? 99
+        switch days {
+        case 0: return T("day.today")
+        case -1: return T("day.yesterday")
+        case 1: return T("day.tomorrow")
+        case 2...6: return formatted(.dateTime.weekday(.wide).locale(MRLanguage.locale)).capitalizedFirst
+        default: return formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(MRLanguage.locale))
+        }
+    }
     /// Kurzer Wochentag („Mo“).
     var weekdayShort: String { formatted(.dateTime.weekday(.abbreviated).locale(MRLanguage.locale)) }
     /// „Mo., 14.12. · 18:42“
@@ -112,10 +132,21 @@ extension Date {
 }
 
 extension String {
+    /// Nur der erste Buchstabe groß („décembre“ → „Décembre“).
+    var capitalizedFirst: String { self.prefix(1).uppercased() + String(self.dropFirst()) }
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 
 extension Category {
     /// Angezeigter Name („Lebensmittel“).
     var title: String { T("cat.\(rawValue)") }
+}
+
+extension BudgetMonth {
+    /// „25. Nov. – 24. Dez.“
+    var rangeText: String {
+        let last = Calendar.current.date(byAdding: .day, value: -1, to: end) ?? end
+        let style = Date.FormatStyle.dateTime.day().month(.abbreviated).locale(MRLanguage.locale)
+        return start.formatted(style) + " – " + last.formatted(style)
+    }
 }

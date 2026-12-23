@@ -20,7 +20,7 @@ enum Category: String, Codable, CaseIterable, Identifiable, Sendable {
 
 /// Eine Buchung: Ausgabe (negativ wirksam) oder Einnahme.
 struct Entry: Codable, Identifiable, Hashable, Sendable {
-    enum Source: String, Codable, Sendable { case hand, receipt, fixed }
+    enum Source: String, Codable, Sendable { case hand, receipt, fixed, bank }
 
     var id = UUID()
     /// Betrag immer positiv; `isIncome` bestimmt die Richtung.
@@ -35,6 +35,13 @@ struct Entry: Codable, Identifiable, Hashable, Sendable {
     var items: [ReceiptItem] = []
     /// Herkunft aus einer Fixkosten-Zeile (damit sie im Monat nicht doppelt zählt).
     var fixedID: UUID?
+    // Neue Felder sind freiwillig (`nil`), damit ältere Dateien lesbar bleiben.
+    /// Fälligkeit der Fixkosten, zu der diese Buchung gehört; `nil` = am Tag der Buchung.
+    var fixedDue: Date?
+    /// Dateiname des Bon-Fotos (`ReceiptPhotos`), nur auf diesem iPhone.
+    var photo: String?
+    /// Fingerabdruck der Zeile aus dem Kontoauszug, erkennt schon übernommene Umsätze.
+    var bankKey: String?
 
     var signed: Decimal { isIncome ? amount : -amount }
 }
@@ -77,22 +84,58 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
     /// Kündigungsfrist in Monaten (0 = keine Angabe) und Vertragsende (optional).
     var noticeMonths = 0
     var contractEnd: Date?
+    /// Läuft der Vertrag nach dem Ende weiter, wenn niemand kündigt? `nil` (ältere Daten) = ja, wenn es eine Frist gibt.
+    var renews: Bool?
+
+    var renewsItself: Bool { renews ?? (noticeMonths > 0) }
 
     /// Betrag auf einen Monat umgerechnet (Jahresvertrag 120 € → 10 €).
     var monthlyShare: Decimal { amount / Decimal(rhythm.months) }
     var yearly: Decimal { amount * Decimal(12 / rhythm.months) }
 
-    /// Fälligkeiten im Zeitraum [start, end).
+    /// Fälligkeiten im Zeitraum [start, end). Ein Vertrag, der sich nicht verlängert, endet mit `contractEnd`.
     func dues(from start: Date, to end: Date, calendar: Calendar = .current) -> [Date] {
         var result: [Date] = []
-        var step = 0
-        while step < 600 {
+        let lastDay: Date? = renewsItself ? nil : contractEnd.map { calendar.startOfDay(for: $0) }
+        // Alte Fälligkeiten überspringen, statt sie einzeln durchzugehen.
+        let passed = calendar.dateComponents([.month], from: firstDue, to: start).month ?? 0
+        var step = max(0, passed / rhythm.months - 1)
+        while step < 1200 {
             guard let date = calendar.date(byAdding: .month, value: step * rhythm.months, to: firstDue) else { break }
             if date >= end { break }
+            if let lastDay, calendar.startOfDay(for: date) > lastDay { break }
             if date >= start { result.append(date) }
             step += 1
         }
         return result
+    }
+
+    /// Nächste Fälligkeit ab dem Tag `day`; `nil`, wenn der Vertrag vorher endet.
+    func nextDue(from day: Date, calendar: Calendar = .current) -> Date? {
+        let start = calendar.startOfDay(for: day)
+        guard let end = calendar.date(byAdding: .month, value: rhythm.months + 1, to: max(start, firstDue)) else { return nil }
+        return dues(from: start, to: end, calendar: calendar).first
+    }
+
+    /// Fälligkeit Nummer `step` ab der ersten.
+    func due(_ step: Int, calendar: Calendar = .current) -> Date? {
+        calendar.date(byAdding: .month, value: step * rhythm.months, to: firstDue)
+    }
+
+    /// Die wievielte Fälligkeit liegt an diesem Tag?
+    func step(of day: Date, calendar: Calendar = .current) -> Int? {
+        (0..<1200).first { step in
+            guard let date = due(step, calendar: calendar) else { return false }
+            return calendar.isDate(date, inSameDayAs: day)
+        }
+    }
+
+    /// Verschiebt die nächste Fälligkeit von `old` auf `next`; frühere Monate rücken mit, keiner fällt weg.
+    func moved(from old: Date, to next: Date, calendar: Calendar = .current) -> FixedCost {
+        var out = self
+        let steps = step(of: old, calendar: calendar) ?? 0
+        out.firstDue = calendar.date(byAdding: .month, value: -steps * rhythm.months, to: next) ?? next
+        return out
     }
 
     /// Letzter Tag, an dem gekündigt werden kann (Vertragsende minus Frist).
@@ -100,6 +143,75 @@ struct FixedCost: Codable, Identifiable, Hashable, Sendable {
         guard let end = contractEnd, noticeMonths > 0 else { return nil }
         return calendar.date(byAdding: .month, value: -noticeMonths, to: end)
     }
+
+    /// Frist, die noch läuft: der letzte Tag selbst zählt mit. Gekündigte Verträge haben keine mehr.
+    func openNotice(now: Date, calendar: Calendar = .current) -> Date? {
+        guard !isIncome, renewsItself, let day = noticeDeadline(calendar: calendar) else { return nil }
+        return calendar.startOfDay(for: day) >= calendar.startOfDay(for: now) ? day : nil
+    }
+
+    /// Fälligkeit und Vertragsende auf mittags legen: So bleibt der Tag auch in einer anderen Zeitzone derselbe.
+    func atNoon(calendar: Calendar = .current) -> FixedCost {
+        var out = self
+        out.firstDue = firstDue.noon(calendar)
+        out.contractEnd = contractEnd?.noon(calendar)
+        return out
+    }
+}
+
+extension Date {
+    func noon(_ calendar: Calendar = .current) -> Date {
+        calendar.date(bySettingHour: 12, minute: 0, second: 0, of: self) ?? self
+    }
+}
+
+/// Ordnet gebuchte Fixkosten ihren Fälligkeiten zu, damit nichts doppelt und nichts gar nicht zählt.
+/// Buchungen ohne passende Fälligkeit (Fixkosten gelöscht, zweimal gebucht) zählen als normale Ausgabe.
+struct FixedBook {
+    private struct Key: Hashable {
+        let cost: UUID
+        let day: Date
+    }
+
+    private var byDue: [Key: Entry] = [:]
+    private var matched: Set<UUID> = []
+    private let calendar: Calendar
+
+    init(entries: [Entry], fixed: [FixedCost], calendar: Calendar = .current) {
+        self.calendar = calendar
+        let costs = Dictionary(fixed.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var open: [(entry: Entry, cost: FixedCost, day: Date)] = []
+        for entry in entries {
+            guard let id = entry.fixedID, let cost = costs[id] else { continue }
+            let day = calendar.startOfDay(for: entry.fixedDue ?? entry.date)
+            let next = calendar.date(byAdding: .day, value: 1, to: day) ?? day
+            let key = Key(cost: id, day: day)
+            if byDue[key] == nil, !cost.dues(from: day, to: next, calendar: calendar).isEmpty {
+                byDue[key] = entry
+                matched.insert(entry.id)
+            } else {
+                open.append((entry: entry, cost: cost, day: day))
+            }
+        }
+        // Termin später verschoben: die nächste freie Fälligkeit im Umkreis von 15 Tagen.
+        for item in open {
+            guard let from = calendar.date(byAdding: .day, value: -15, to: item.day),
+                  let to = calendar.date(byAdding: .day, value: 16, to: item.day) else { continue }
+            let near = item.cost.dues(from: from, to: to, calendar: calendar)
+                .map { calendar.startOfDay(for: $0) }
+                .filter { byDue[Key(cost: item.cost.id, day: $0)] == nil }
+                .min { abs($0.timeIntervalSince(item.day)) < abs($1.timeIntervalSince(item.day)) }
+            guard let near else { continue }
+            byDue[Key(cost: item.cost.id, day: near)] = item.entry
+            matched.insert(item.entry.id)
+        }
+    }
+
+    func entry(for cost: FixedCost, due: Date) -> Entry? {
+        byDue[Key(cost: cost.id, day: calendar.startOfDay(for: due))]
+    }
+
+    func isFixed(_ entry: Entry) -> Bool { matched.contains(entry.id) }
 }
 
 /// Ein Abrechnungsmonat, der an einem frei wählbaren Tag beginnt (z. B. Gehaltstag 25.).
@@ -124,6 +236,13 @@ struct BudgetMonth: Hashable, Sendable {
     }
 
     func contains(_ date: Date) -> Bool { date >= start && date < end }
+
+    /// Der Kalendertag `day` (1…28) innerhalb dieses Monats, mittags.
+    func date(day: Int, calendar: Calendar = .current) -> Date {
+        let wanted = min(max(day, 1), 28)
+        let hit = days(calendar: calendar).first { calendar.component(.day, from: $0) == wanted } ?? start
+        return hit.noon(calendar)
+    }
 
     func shifted(by months: Int, calendar: Calendar = .current) -> BudgetMonth {
         let s = calendar.date(byAdding: .month, value: months, to: start) ?? start
@@ -168,49 +287,128 @@ struct MonthSummary: Sendable {
     var perDay: Decimal { rest > 0 ? rest / Decimal(daysLeft) : 0 }
 
     static func make(month: BudgetMonth, entries: [Entry], fixed: [FixedCost], now: Date, calendar: Calendar = .current) -> MonthSummary {
-        let inMonth = entries.filter { month.contains($0.date) }
+        let book = FixedBook(entries: entries, fixed: fixed, calendar: calendar)
+        let today = calendar.startOfDay(for: now)
+        var income: Decimal = 0
         var fixedTotal: Decimal = 0
         var fixedOpen: Decimal = 0
-        var plannedIncome: Decimal = 0
         for cost in fixed {
             for due in cost.dues(from: month.start, to: month.end, calendar: calendar) {
-                let booked = inMonth.contains { $0.fixedID == cost.id && calendar.isDate($0.date, inSameDayAs: due) }
+                let booked = book.entry(for: cost, due: due)
+                let amount = booked?.amount ?? cost.amount
                 if cost.isIncome {
-                    if !booked { plannedIncome += cost.amount }
+                    income += amount
                 } else {
-                    fixedTotal += cost.amount
-                    if !booked && due > now { fixedOpen += cost.amount }
+                    fixedTotal += amount
+                    if booked == nil, calendar.startOfDay(for: due) > today { fixedOpen += amount }
                 }
             }
         }
-        let bookedIncome = inMonth.filter(\.isIncome).reduce(Decimal(0)) { $0 + $1.amount }
-        // Gebuchte Fixkosten-Zeilen zählen schon in `fixedTotal`, darum hier nur freie Ausgaben.
-        let spent = inMonth.filter { !$0.isIncome && $0.fixedID == nil }.reduce(Decimal(0)) { $0 + $1.amount }
-        return MonthSummary(
-            income: bookedIncome + plannedIncome,
-            fixed: fixedTotal,
-            fixedOpen: fixedOpen,
-            spent: spent,
-            daysLeft: month.daysLeft(from: now, calendar: calendar)
-        )
-    }
-
-    /// Ausgaben je Tag (für den Tagesstreifen), ohne Fixkosten.
-    static func spendingByDay(month: BudgetMonth, entries: [Entry], calendar: Calendar = .current) -> [Date: Decimal] {
-        var out: [Date: Decimal] = [:]
-        for e in entries where month.contains(e.date) && !e.isIncome && e.fixedID == nil {
-            out[calendar.startOfDay(for: e.date), default: 0] += e.amount
+        var spent: Decimal = 0
+        for entry in entries where month.contains(entry.date) && !book.isFixed(entry) {
+            if entry.isIncome { income += entry.amount } else { spent += entry.amount }
         }
-        return out
+        return MonthSummary(income: income, fixed: fixedTotal, fixedOpen: fixedOpen, spent: spent,
+                            daysLeft: month.daysLeft(from: now, calendar: calendar))
     }
 
-    /// Ausgaben je Kategorie im Monat (inklusive gebuchter Fixkosten).
+    /// Ausgaben je Kategorie im Monat (inklusive gebuchter Fixkosten), für die Töpfe.
     static func spendingByCategory(month: BudgetMonth, entries: [Entry]) -> [Category: Decimal] {
         var out: [Category: Decimal] = [:]
         for e in entries where month.contains(e.date) && !e.isIncome {
             out[e.category, default: 0] += e.amount
         }
         return out
+    }
+}
+
+/// Die Monatsrampe: wie viel an jedem Tag noch vom Monat da war. Beginnt mit allem, was nach den Fixkosten bleibt.
+struct MonthRamp: Equatable, Sendable {
+    let days: [Date]
+    /// Einnahmen minus Fixkosten.
+    let start: Decimal
+    /// Rest am Ende jedes Tages, vom ersten Tag bis heute (bei vergangenen Monaten bis zum letzten).
+    let rest: [Decimal]
+
+    var todayIndex: Int { max(0, rest.count - 1) }
+
+    /// Gleichmäßiger Verbrauch: Rest, der am Ende von Tag `index` noch da wäre.
+    func planned(_ index: Int) -> Double {
+        guard !days.isEmpty else { return 0 }
+        return max(0, start.double) * (1 - Double(index + 1) / Double(days.count))
+    }
+
+    static func make(month: BudgetMonth, entries: [Entry], fixed: [FixedCost], now: Date, calendar: Calendar = .current) -> MonthRamp {
+        let summary = MonthSummary.make(month: month, entries: entries, fixed: fixed, now: now, calendar: calendar)
+        let book = FixedBook(entries: entries, fixed: fixed, calendar: calendar)
+        let days = month.days(calendar: calendar)
+        let today = calendar.startOfDay(for: now)
+        let last = max(0, (days.lastIndex { $0 <= today }) ?? 0)
+        var change = [Decimal](repeating: 0, count: last + 1)
+        var total: Decimal = 0
+        for entry in entries where month.contains(entry.date) && !book.isFixed(entry) {
+            let day = calendar.startOfDay(for: entry.date)
+            // Vorgebuchtes zählt sofort, wie in der großen Zahl.
+            let index = min(last, (days.lastIndex { $0 <= day }) ?? 0)
+            change[index] += entry.signed
+            total += entry.signed
+        }
+        var running = summary.rest - total
+        let start = running
+        let rest = change.map { step -> Decimal in
+            running += step
+            return running
+        }
+        return MonthRamp(days: days, start: start, rest: rest)
+    }
+}
+
+/// Vergleich mit dem Vormonat je Kategorie, ohne Fixkosten. Der laufende Monat wird nur bis zum gleichen Tag verglichen.
+struct MonthComparison: Equatable, Sendable {
+    struct Row: Equatable, Identifiable, Sendable {
+        let category: Category
+        let now: Decimal
+        let before: Decimal
+        var id: Category { category }
+        var difference: Decimal { now - before }
+    }
+
+    let rows: [Row]
+    /// Letzter verglichener Tag; `nil` = ganze Monate.
+    let through: Date?
+    /// Gibt es im Vormonat überhaupt eine Buchung?
+    let hasBefore: Bool
+
+    var now: Decimal { rows.reduce(0) { $0 + $1.now } }
+    var before: Decimal { rows.reduce(0) { $0 + $1.before } }
+
+    static func make(month: BudgetMonth, entries: [Entry], fixed: [FixedCost], now: Date, calendar: Calendar = .current) -> MonthComparison {
+        let book = FixedBook(entries: entries, fixed: fixed, calendar: calendar)
+        let previous = month.shifted(by: -1, calendar: calendar)
+        let running = month.contains(now)
+        var cut = month.end
+        var cutBefore = previous.end
+        if running {
+            let today = calendar.startOfDay(for: now)
+            let passed = (calendar.dateComponents([.day], from: month.start, to: today).day ?? 0) + 1
+            cut = calendar.date(byAdding: .day, value: passed, to: month.start) ?? month.end
+            // Kurzer Vormonat (Februar): höchstens bis zu seinem Ende.
+            cutBefore = min(previous.end, calendar.date(byAdding: .day, value: passed, to: previous.start) ?? previous.end)
+        }
+        func sums(_ from: Date, _ to: Date) -> [Category: Decimal] {
+            var out: [Category: Decimal] = [:]
+            for e in entries where !e.isIncome && e.date >= from && e.date < to && !book.isFixed(e) {
+                out[e.category, default: 0] += e.amount
+            }
+            return out
+        }
+        let current = sums(month.start, cut)
+        let earlier = sums(previous.start, cutBefore)
+        let rows = Category.allCases
+            .filter { current[$0] != nil || earlier[$0] != nil }
+            .map { Row(category: $0, now: current[$0] ?? 0, before: earlier[$0] ?? 0) }
+            .sorted { ($0.now, $0.before) > ($1.now, $1.before) }
+        return MonthComparison(rows: rows, through: running ? now : nil, hasBefore: entries.contains { previous.contains($0.date) })
     }
 }
 

@@ -1,10 +1,61 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-1-fragebogen-start -shotStage 0 -shotQuestion 1
-2-fixkosten -shotStage 1
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf das kleine iPhone).
+# Sprache über -mr.language, Beispieldaten über -demo (Sources/Views/DemoData.swift).
+1-begruessung -shotStage 0
+1b-einkommen -shotStage 0 -shotPage 1
+1c-fixkosten -shotStage 0 -shotPage 2
 3-monat -shotStage 2 -seedDemo YES
-4-buchungen -shotStage 2 -seedDemo YES -startTab bookings
-5-toepfe -shotStage 2 -seedDemo YES -startTab pots
-6-fix -shotStage 2 -seedDemo YES -startTab fixed
-7-bon -shotStage 2 -seedDemo YES -shotScan YES
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+3b-monat-gehaltstag -shotStage 2 -seedDemo YES -demo gehaltstag
+3c-monat-minus -shotStage 2 -seedDemo YES -demo minus
+3d-monat-leer -shotStage 2
+3e-monat-rueckgaengig -shotStage 2 -seedDemo YES -shotOpen undo
+4-plus -shotStage 2 -seedDemo YES -shotOpen plus
+4b-tippen -shotStage 2 -seedDemo YES -shotOpen pad
+5-buchungen -shotStage 2 -seedDemo YES -startTab bookings
+5b-buchung -shotStage 2 -seedDemo YES -shotOpen edit
+6-toepfe -shotStage 2 -seedDemo YES -startTab pots
+6b-vergleich -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES
+6c-toepfe-leer -shotStage 2 -startTab pots
+7-fix -shotStage 2 -seedDemo YES -startTab fixed
+7b-vertrag -shotStage 2 -seedDemo YES -startTab fixed -shotOpen contract
+7c-fix-leer -shotStage 2 -startTab fixed
+8-bon -shotStage 2 -seedDemo YES -shotScan YES
+9-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement
+10-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+11-profil -shotStage 2 -seedDemo YES -shotOpen profile
+11b-profil-unten -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES
+12-gesperrt -shotStage 2 -seedDemo YES -mr.appLock YES
+# Andere Sprachen
+20-monat-pl -shotStage 2 -seedDemo YES -mr.language pl
+20-toepfe-fr -shotStage 2 -seedDemo YES -startTab pots -mr.language fr
+20-fix-pt -shotStage 2 -seedDemo YES -startTab fixed -mr.language pt
+20-bezahlseite-nl -shotStage 2 -seedDemo YES -showPaywall YES -mr.language nl
+# Größte Schrift
+30-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-fixkosten -shotStage 0 -shotPage 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-monat -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-tippen -shotStage 2 -seedDemo YES -shotOpen pad -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-buchungen -shotStage 2 -seedDemo YES -startTab bookings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-toepfe -shotStage 2 -seedDemo YES -startTab pots -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-vergleich -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-fix -shotStage 2 -seedDemo YES -startTab fixed -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-vertrag -shotStage 2 -seedDemo YES -startTab fixed -shotOpen contract -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-profil -shotStage 2 -seedDemo YES -shotOpen profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+40-dunkel-monat -shotStage 2 -seedDemo YES
+40-dunkel-toepfe -shotStage 2 -seedDemo YES -startTab pots
+40-dunkel-fix -shotStage 2 -seedDemo YES -startTab fixed
+40-dunkel-tippen -shotStage 2 -seedDemo YES -shotOpen pad
+40-dunkel-bon -shotStage 2 -seedDemo YES -shotScan YES
+40-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+light
+klein
+50-klein-begruessung -shotStage 0
+50-klein-monat -shotStage 2 -seedDemo YES
+50-klein-tippen -shotStage 2 -seedDemo YES -shotOpen pad
+50-klein-toepfe -shotStage 2 -seedDemo YES -startTab pots
+50-klein-fix -shotStage 2 -seedDemo YES -startTab fixed
+50-klein-bon -shotStage 2 -seedDemo YES -shotScan YES
+50-klein-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement
+50-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

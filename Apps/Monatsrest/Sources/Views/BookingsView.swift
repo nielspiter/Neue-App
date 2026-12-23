@@ -1,61 +1,78 @@
 import SwiftUI
 import PhotoCore
 
-/// „Buchungen“ – Tagspur 4-a „Tagesjournal“ (`entwuerfe/astra/buchungen-a.jpg`): Suche, Monat mit beschrifteter
-/// Monatssumme und Filter, dann Tage mit Tagessumme und vollständigen Buchungszeilen.
+/// Was „Buchungen“ gerade zeigt.
+struct BookingFilter: Equatable {
+    /// Monate zurück (0 = laufender Monat).
+    var offset = 0
+    var category: Category?
+    var source: Source = .all
+
+    enum Source { case all, receipt, hand, bank }
+
+    var isOpen: Bool { category == nil && source == .all }
+
+    func matches(_ entry: Entry) -> Bool {
+        if let category, entry.category != category { return false }
+        switch source {
+        case .all: return true
+        case .receipt: return entry.source == .receipt
+        case .hand: return entry.source == .hand
+        case .bank: return entry.source == .bank || entry.bankKey != nil
+        }
+    }
+}
+
+/// „Buchungen“: Suche, Monat, Filter, dann die Tage mit ihren Buchungen.
 struct BookingsView: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.mrActions) private var actions
-    @State private var offset = 0
+    @Binding var filter: BookingFilter
     @State private var query = ""
-    @State private var filter: Filter = .all
-    @State private var category: Category?
-    @State private var toDelete: Entry?
-
-    enum Filter: String, CaseIterable {
-        case all, receipt, hand
-    }
 
     var body: some View {
-        let month = store.currentMonth.shifted(by: offset)
+        let month = store.currentMonth.shifted(by: filter.offset)
         let list = filtered(store.entries(in: month))
         let days = grouped(list)
-        let plan = store.dailyPlan(month)
-        let spent = store.summary(month).spent
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 Text(T("tab.bookings")).mr(.title).foregroundStyle(MR.ink)
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 search
-                    .padding(.top, 20)
-                monthRow(month)
-                    .padding(.top, 10)
-                Text(T("book.monthSum", month.start.monthName, spent.shown(store.currency)))
-                    .mr(.note).foregroundStyle(MR.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-                if days.isEmpty {
-                    Text(query.isEmpty && filter == .all && category == nil ? T("book.empty") : T("book.noMatch"))
-                        .mr(.body).foregroundStyle(MR.sub)
-                        .padding(.vertical, 24)
-                }
+                    .padding(.top, 18)
+                controls(month)
+                    .padding(.top, 8)
+                if days.isEmpty { empty }
                 ForEach(days, id: \.day) { block in
-                    dayBlock(block.day, block.entries, plan: plan)
+                    dayBlock(block.day, block.entries)
                 }
             }
             .padding(.horizontal, 24)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.top, 10)
+            .padding(.bottom, 36)
         }
         .scrollDismissesKeyboard(.immediately)
         .mrScreen()
-        .confirmationDialog(T("edit.delete.confirm"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
-                            titleVisibility: .visible) {
-            Button(T("edit.delete"), role: .destructive) {
-                if let toDelete { store.delete(toDelete) }
-                toDelete = nil
+    }
+
+    /// Nichts gefunden oder noch nichts gebucht.
+    private var empty: some View {
+        let nothing = query.trimmed.isEmpty && filter.isOpen
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(T(nothing ? "book.empty" : "book.noMatch")).mr(.bodyLarge).foregroundStyle(MR.sub)
+                .fixedSize(horizontal: false, vertical: true)
+            if nothing {
+                Button { actions.importStatement() } label: { MRLink(T("plus.statement")) }.buttonStyle(.plain)
+            } else {
+                Button {
+                    query = ""
+                    filter = BookingFilter(offset: filter.offset)
+                } label: { MRLink(T("book.showAll")) }
+                    .buttonStyle(.plain)
             }
         }
+        .padding(.vertical, 28)
     }
 
     // MARK: Suche, Monat, Filter
@@ -74,58 +91,49 @@ struct BookingsView: View {
         .mrSurface()
     }
 
-    private func monthRow(_ month: BudgetMonth) -> some View {
-        HStack(spacing: 4) {
-            Button { offset -= 1 } label: {
-                MRIcon(glyph: .chevronLeft, size: 14).foregroundStyle(MR.sub)
-                    .frame(minWidth: 28, minHeight: 44)
-                    .contentShape(Rectangle())
+    private func controls(_ month: BudgetMonth) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 4) {
+                MonthStepper(offset: $filter.offset, month: month, startDay: store.monthStartDay)
+                Spacer(minLength: 8)
+                filterMenu
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("book.prev"))
-            Text(month.start.formatted(.dateTime.month(.wide).year().locale(MRLanguage.locale)))
-                .mr(.bodyLarge).foregroundStyle(MR.ink)
-                .lineLimit(1).minimumScaleFactor(0.8)
-            Button { offset = min(0, offset + 1) } label: {
-                MRIcon(glyph: .chevronRight, size: 14).foregroundStyle(offset < 0 ? MR.sub : MR.hair)
-                    .frame(minWidth: 28, minHeight: 44)
-                    .contentShape(Rectangle())
+            VStack(alignment: .leading, spacing: 0) {
+                MonthStepper(offset: $filter.offset, month: month, startDay: store.monthStartDay)
+                filterMenu
             }
-            .buttonStyle(.plain)
-            .disabled(offset >= 0)
-            .accessibilityLabel(T("book.next"))
-            Spacer(minLength: 8)
-            filterMenu
         }
     }
 
     private var filterTitle: String {
-        if let category { return category.title }
-        switch filter {
-        case .all: return T("book.filter")
+        if let category = filter.category { return category.title }
+        switch filter.source {
+        case .all: return T("book.f.all")
         case .receipt: return T("book.f.receipt")
         case .hand: return T("book.f.hand")
+        case .bank: return T("book.f.bank")
         }
     }
 
     private var filterMenu: some View {
         Menu {
-            Button(T("book.f.all")) { filter = .all; category = nil }
-            Button(T("book.f.receipt")) { filter = .receipt }
-            Button(T("book.f.hand")) { filter = .hand }
-            Menu(T("book.f.pot")) {
-                Button(T("book.f.allPots")) { category = nil }
+            Button(T("book.f.all")) { filter = BookingFilter(offset: filter.offset) }
+            Button(T("book.f.receipt")) { filter = BookingFilter(offset: filter.offset, source: .receipt) }
+            Button(T("book.f.hand")) { filter = BookingFilter(offset: filter.offset, source: .hand) }
+            Button(T("book.f.bank")) { filter = BookingFilter(offset: filter.offset, source: .bank) }
+            Menu(T("receipt.category")) {
                 ForEach(Category.allCases) { c in
-                    Button(c.title) { category = c }
+                    Button(c.title) { filter = BookingFilter(offset: filter.offset, category: c) }
                 }
             }
         } label: {
-            HStack(spacing: 4) {
+            HStack(spacing: 5) {
                 Text(filterTitle).mr(.body).lineLimit(1)
-                MRIcon(glyph: .chevronDown, size: 12)
+                MRIcon(glyph: .chevronDown, size: 14)
             }
             .foregroundStyle(MR.ac)
             .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel(T("book.filter") + ": " + filterTitle)
     }
@@ -133,12 +141,7 @@ struct BookingsView: View {
     private func filtered(_ entries: [Entry]) -> [Entry] {
         let q = query.trimmed.lowercased()
         return entries.filter { e in
-            switch filter {
-            case .all: break
-            case .receipt: if e.source != .receipt { return false }
-            case .hand: if e.source != .hand { return false }
-            }
-            if let category, e.category != category { return false }
+            guard filter.matches(e) else { return false }
             guard !q.isEmpty else { return true }
             let hay = [e.merchant, e.note, e.category.title, e.amount.plain].joined(separator: " ").lowercased()
             return hay.contains(q)
@@ -157,30 +160,29 @@ struct BookingsView: View {
     private func dayTitle(_ day: Date) -> String {
         let cal = Calendar.current
         let date = day.formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale))
-        let now = store.now()
+        let now = store.today
         if cal.isDate(day, inSameDayAs: now) { return T("pad.todayDate", date) }
         if let yesterday = cal.date(byAdding: .day, value: -1, to: now), cal.isDate(day, inSameDayAs: yesterday) {
             return T("pad.yesterdayDate", date)
         }
-        return day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(MRLanguage.locale))
+        return day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(MRLanguage.locale)).capitalizedFirst
     }
 
-    private func dayBlock(_ day: Date, _ entries: [Entry], plan: Decimal) -> some View {
-        let spentToday = entries.filter { !$0.isIncome && $0.fixedID == nil }.reduce(Decimal(0)) { $0 + $1.amount }
-        let over = plan > 0 && spentToday > plan
-        return VStack(alignment: .leading, spacing: 0) {
-            MRSectionHead(title: dayTitle(day)) {
-                if spentToday > 0 {
-                    Text("−" + spentToday.shown(store.currency)).mr(.pill).foregroundStyle(over ? MR.over : MR.sub)
-                        .lineLimit(1)
+    private func dayBlock(_ day: Date, _ entries: [Entry]) -> some View {
+        let spent = entries.filter { !$0.isIncome && $0.source != .fixed }.reduce(Decimal(0)) { $0 + $1.amount }
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(dayTitle(day)).mr(.note).foregroundStyle(MR.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                if entries.count > 1, spent > 0 {
+                    Text("−" + spent.shown(store.currency)).mr(.moneySmall).foregroundStyle(MR.sub).lineLimit(1)
                 }
             }
-            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                if index > 0 { MRRule() }
-                row(entry)
-            }
+            ForEach(entries) { entry in row(entry) }
         }
-        .padding(.top, 26)
+        .padding(.top, 24)
     }
 
     private func row(_ entry: Entry) -> some View {
@@ -191,21 +193,52 @@ struct BookingsView: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button(T("book.edit")) { actions.edit(entry) }
-            Button(T("edit.delete"), role: .destructive) { toDelete = entry }
+            Button(T("edit.delete"), role: .destructive) { actions.delete(entry) }
         }
     }
 
     /// „Lebensmittel · Bon vorhanden“, „Wohnen · aus Fixkosten“.
     private func detail(_ entry: Entry) -> String {
         switch entry.source {
-        case .hand: return entry.category.title
-        case .receipt: return entry.category.title + " · " + T("book.hasReceipt")
+        case .hand, .bank: return entry.category.title
+        case .receipt: return entry.category.title + (entry.photo == nil ? "" : " · " + T("book.hasReceipt"))
         case .fixed: return entry.category.title + " · " + T("book.fromFixed")
         }
     }
 }
 
-/// Buchungszeile: Geschäft groß, darunter Kategorie; Betrag rechts (bei großer Schrift darunter).
+/// ‹ Dezember 2026 › – blättert bis zum laufenden Monat.
+struct MonthStepper: View {
+    @Binding var offset: Int
+    let month: BudgetMonth
+    let startDay: Int
+
+    var body: some View {
+        HStack(spacing: 2) {
+            Button { offset -= 1 } label: { arrow(.chevronLeft, MR.ink) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("book.prev"))
+                .padding(.leading, -12)
+            Text(title).mr(.bodyLarge).foregroundStyle(MR.ink).lineLimit(1)
+            Button { offset = min(0, offset + 1) } label: { arrow(.chevronRight, offset < 0 ? MR.ink : MR.bar) }
+                .buttonStyle(.plain)
+                .disabled(offset >= 0)
+                .accessibilityLabel(T("book.next"))
+        }
+    }
+
+    private var title: String {
+        startDay == 1 ? month.start.formatted(.dateTime.month(.wide).year().locale(MRLanguage.locale)).capitalizedFirst : month.rangeText
+    }
+
+    private func arrow(_ glyph: MRGlyph, _ color: Color) -> some View {
+        MRIcon(glyph: glyph, size: 18).foregroundStyle(color)
+            .frame(minWidth: 40, minHeight: 44)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Buchungszeile: Name, darunter Tag oder Kategorie; Betrag rechts (bei großer Schrift darunter).
 struct BookingRow: View {
     let title: String
     let detail: String
@@ -213,29 +246,22 @@ struct BookingRow: View {
     let income: Bool
 
     var body: some View {
-        let amountText = Text(amount).mr(.value).foregroundStyle(income ? MR.ok : MR.ink).lineLimit(1)
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 10) {
-                texts
-                Spacer(minLength: 8)
-                amountText
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                texts
-                amountText
-            }
+        MRRow(minHeight: 58) {
+            texts
+        } value: {
+            Text(amount).mr(.value).foregroundStyle(income ? MR.ok : MR.ink).lineLimit(1).fixedSize()
         }
-        .padding(.vertical, 14)
-        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
     private var texts: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(title).mr(.bodyLarge).foregroundStyle(MR.ink)
                 .lineLimit(2)
+                .multilineTextAlignment(.leading)
             Text(detail).mr(.note).foregroundStyle(MR.sub)
                 .lineLimit(2)
+                .multilineTextAlignment(.leading)
         }
     }
 }

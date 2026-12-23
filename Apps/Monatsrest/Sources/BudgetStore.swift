@@ -1,11 +1,12 @@
 import Foundation
 import Observation
+import PhotoCore
 
 /// Alle Daten der App, nur auf dem Gerät (eine JSON-Datei im App-Ordner, mit Dateischutz).
 @MainActor
 @Observable
 final class BudgetStore {
-    struct Snapshot: Codable {
+    struct Snapshot: Codable, Equatable {
         var entries: [Entry] = []
         var pots: [Pot] = []
         var fixed: [FixedCost] = []
@@ -15,22 +16,81 @@ final class BudgetStore {
         /// Bon-Fotos in diesem Kalendermonat (für die Gratis-Grenze).
         var receiptCount = 0
         var receiptMonth = ""
+
+        init() {}
+
+        /// Fehlende Felder nehmen ihren Startwert: Dateien älterer und neuerer Fassungen bleiben lesbar.
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            entries = try c.decodeIfPresent([Entry].self, forKey: .entries) ?? []
+            pots = try c.decodeIfPresent([Pot].self, forKey: .pots) ?? []
+            fixed = try c.decodeIfPresent([FixedCost].self, forKey: .fixed) ?? []
+            monthStartDay = try c.decodeIfPresent(Int.self, forKey: .monthStartDay) ?? 1
+            currency = try c.decodeIfPresent(String.self, forKey: .currency) ?? "EUR"
+            receiptCount = try c.decodeIfPresent(Int.self, forKey: .receiptCount) ?? 0
+            receiptMonth = try c.decodeIfPresent(String.self, forKey: .receiptMonth) ?? ""
+        }
+    }
+
+    enum Loaded {
+        case fresh, ok
+        /// Datei da, aber noch verschlossen (iPhone gerade erst eingeschaltet): nichts überschreiben, später neu lesen.
+        case locked
+        /// Datei nicht lesbar: liegt daneben als `….defekt`, die App beginnt leer und sagt es.
+        case damaged
     }
 
     private(set) var data = Snapshot()
-    private let url: URL
-    var now: () -> Date = Date.init
+    private(set) var loaded: Loaded = .fresh
+    /// Zählt hoch, wenn ein neuer Tag beginnt oder Uhr und Zeitzone wechseln; alle Seiten lesen `today` und zeichnen neu.
+    private(set) var dayMark = 0
+    let url: URL
+    let photos: ReceiptPhotos
+    @ObservationIgnored var now: () -> Date = { CoreClock.now }
 
     init(fileName: String = "monatsrest.json") {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         url = dir.appendingPathComponent(fileName)
-        if let raw = try? Data(contentsOf: url), let snap = try? JSONDecoder().decode(Snapshot.self, from: raw) {
-            data = snap
+        photos = ReceiptPhotos(folder: dir.appendingPathComponent("bons-" + (fileName as NSString).deletingPathExtension))
+        read()
+    }
+
+    private func read() {
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            loaded = .fresh
+            return
         }
+        guard let raw = try? Data(contentsOf: url) else {
+            loaded = .locked
+            return
+        }
+        guard let snap = try? JSONDecoder().decode(Snapshot.self, from: raw) else {
+            // Nie überschreiben, was vielleicht noch zu retten ist.
+            let copy = url.appendingPathExtension("defekt")
+            try? FileManager.default.removeItem(at: copy)
+            try? FileManager.default.moveItem(at: url, to: copy)
+            loaded = .damaged
+            return
+        }
+        data = snap
+        data.fixed = snap.fixed.map { $0.atNoon() }
+        loaded = .ok
+    }
+
+    /// Beim Zurückkommen, um Mitternacht, bei neuer Uhrzeit oder Zeitzone.
+    func refreshDay() {
+        if loaded == .locked { read() }
+        dayMark += 1
     }
 
     // MARK: Lesen
+
+    /// Das „Jetzt“, mit dem alle Seiten rechnen.
+    var today: Date {
+        _ = dayMark
+        return now()
+    }
 
     var entries: [Entry] { data.entries }
     var pots: [Pot] { data.pots }
@@ -39,10 +99,18 @@ final class BudgetStore {
     var currency: String { data.currency }
     var isEmpty: Bool { data.entries.isEmpty && data.fixed.isEmpty }
 
-    var currentMonth: BudgetMonth { BudgetMonth(containing: now(), startDay: data.monthStartDay) }
+    var currentMonth: BudgetMonth { BudgetMonth(containing: today, startDay: data.monthStartDay) }
 
     func summary(_ month: BudgetMonth? = nil) -> MonthSummary {
-        MonthSummary.make(month: month ?? currentMonth, entries: data.entries, fixed: data.fixed, now: now())
+        MonthSummary.make(month: month ?? currentMonth, entries: data.entries, fixed: data.fixed, now: today)
+    }
+
+    func ramp(_ month: BudgetMonth? = nil) -> MonthRamp {
+        MonthRamp.make(month: month ?? currentMonth, entries: data.entries, fixed: data.fixed, now: today)
+    }
+
+    func comparison(_ month: BudgetMonth) -> MonthComparison {
+        MonthComparison.make(month: month, entries: data.entries, fixed: data.fixed, now: today)
     }
 
     func entries(in month: BudgetMonth) -> [Entry] {
@@ -54,28 +122,21 @@ final class BudgetStore {
         MonthSummary.spendingByCategory(month: month ?? currentMonth, entries: data.entries)[category] ?? 0
     }
 
-    /// Kommende Fixkosten ab heute bis Monatsende, nach Datum.
-    func upcomingFixed(limit: Int = 5) -> [(cost: FixedCost, due: Date)] {
-        let month = currentMonth
-        let today = Calendar.current.startOfDay(for: now())
-        return data.fixed.flatMap { cost in cost.dues(from: today, to: month.end).map { (cost, $0) } }
-            .sorted { $0.1 < $1.1 }
-            .prefix(limit)
-            .map { (cost: $0.0, due: $0.1) }
-    }
-
     /// Zuletzt genutzte Kategorien (für die schnelle Eingabe, häufigste zuerst).
     var recentCategories: [Category] {
         var counts: [Category: Int] = [:]
-        for e in data.entries.suffix(60) where !e.isIncome { counts[e.category, default: 0] += 1 }
-        let top = counts.sorted { $0.value > $1.value }.map(\.key)
+        for e in data.entries.suffix(60) where !e.isIncome && e.fixedID == nil { counts[e.category, default: 0] += 1 }
+        // Bei Gleichstand fest nach Namen, damit die Knöpfe nicht springen.
+        let top = counts.sorted { ($0.value, $1.key.rawValue) > ($1.value, $0.key.rawValue) }.map(\.key)
         return Array((top + [.groceries, .eating_out, .drugstore, .transport, .household, .leisure]).uniqued().prefix(8))
     }
 
     // MARK: Ändern
 
-    func add(_ entry: Entry) {
-        data.entries.append(entry)
+    func add(_ entry: Entry) { add([entry]) }
+
+    func add(_ list: [Entry]) {
+        data.entries.append(contentsOf: list)
         save()
     }
 
@@ -85,24 +146,45 @@ final class BudgetStore {
         save()
     }
 
-    func delete(_ entry: Entry) {
-        data.entries.removeAll { $0.id == entry.id }
+    func delete(_ entry: Entry) { delete([entry]) }
+
+    func delete(_ list: [Entry]) {
+        let ids = Set(list.map(\.id))
+        data.entries.removeAll { ids.contains($0.id) }
         save()
     }
 
     func setPot(_ category: Category, limit: Decimal?) {
-        data.pots.removeAll { $0.category == category }
-        if let limit, limit > 0 { data.pots.append(Pot(category: category, limit: limit)) }
+        if let limit, limit > 0 {
+            if let i = data.pots.firstIndex(where: { $0.category == category }) {
+                data.pots[i].limit = limit
+            } else {
+                data.pots.append(Pot(category: category, limit: limit))
+            }
+        } else {
+            data.pots.removeAll { $0.category == category }
+        }
         save()
     }
 
     func upsertFixed(_ cost: FixedCost) {
+        let cost = cost.atNoon()
         if let i = data.fixed.firstIndex(where: { $0.id == cost.id }) {
+            rebook(from: data.fixed[i], to: cost)
             data.fixed[i] = cost
         } else {
             data.fixed.append(cost)
         }
         save()
+    }
+
+    /// Termin geändert: Schon bezahlte Monate bleiben ihrer Fälligkeit zugeordnet.
+    private func rebook(from old: FixedCost, to new: FixedCost) {
+        guard old.rhythm == new.rhythm, !Calendar.current.isDate(old.firstDue, inSameDayAs: new.firstDue) else { return }
+        for i in data.entries.indices where data.entries[i].fixedID == old.id {
+            let day = data.entries[i].fixedDue ?? data.entries[i].date
+            if let step = old.step(of: day), let due = new.due(step) { data.entries[i].fixedDue = due }
+        }
     }
 
     func deleteFixed(_ cost: FixedCost) {
@@ -131,28 +213,38 @@ final class BudgetStore {
         return data.receiptCount
     }
 
-    var receiptsThisMonth: Int { data.receiptMonth == Self.monthKey(now()) ? data.receiptCount : 0 }
+    var receiptsThisMonth: Int { data.receiptMonth == Self.monthKey(today) ? data.receiptCount : 0 }
 
     func eraseAll() {
         data = Snapshot()
+        photos.removeAll()
+        try? FileManager.default.removeItem(at: url.appendingPathExtension("defekt"))
+        loaded = .ok
         save()
     }
 
-    /// CSV für den Export (Datum;Betrag;Kategorie;Geschäft;Notiz), Semikolon wie in deutschen Tabellen.
-    func csv(month: BudgetMonth? = nil) -> String {
-        let rows = (month.map { entries(in: $0) } ?? data.entries.sorted { $0.date > $1.date })
-        let fmt = ISO8601DateFormatter()
-        fmt.formatOptions = [.withFullDate]
-        var out = "date;amount;currency;category;merchant;note\n"
-        for e in rows {
-            let fields = [fmt.string(from: e.date), "\(e.signed)", data.currency, e.category.rawValue, e.merchant, e.note]
-            out += fields.map { "\"" + $0.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }.joined(separator: ";") + "\n"
+    /// Bon-Fotos ohne Buchung entfernen (beim Start, damit „Rückgängig“ vorher noch alles zurückholt).
+    func removeOrphanPhotos() {
+        guard loaded != .locked else { return }
+        photos.keepOnly(Set(data.entries.compactMap(\.photo)))
+    }
+
+    // MARK: Sicherung
+
+    func replaceAll(with snapshot: Snapshot) {
+        let count = receiptsThisMonth
+        data = snapshot
+        data.fixed = snapshot.fixed.map { $0.atNoon() }
+        // Eine alte Sicherung schenkt keine neuen Gratis-Bons.
+        if receiptsThisMonth < count {
+            data.receiptMonth = Self.monthKey(now())
+            data.receiptCount = count
         }
-        return out
+        save()
     }
 
     private func save() {
-        guard let raw = try? JSONEncoder().encode(data) else { return }
+        guard loaded != .locked, let raw = try? JSONEncoder().encode(data) else { return }
         try? raw.write(to: url, options: [.atomic, .completeFileProtection])
     }
 

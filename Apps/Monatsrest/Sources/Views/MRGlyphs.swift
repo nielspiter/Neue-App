@@ -5,7 +5,7 @@ enum MRGlyph {
     case month, bookings, pots, fixed
     case plus, camera, pencil, person, close
     case chevronRight, chevronLeft, chevronDown
-    case lock, backspace, search, check, share, doc
+    case lock, backspace, search, check, share, doc, eye, eyeOff
 }
 
 struct MRGlyphShape: Shape {
@@ -31,11 +31,10 @@ struct MRGlyphShape: Shape {
         }
         switch glyph {
         case .month:
-            // Säulen eines Tagesstreifens
-            line([(5, 19), (5, 12)])
-            line([(9.5, 19), (9.5, 7)])
-            line([(14, 19), (14, 14)])
-            line([(18.5, 19), (18.5, 9)])
+            // Die Monatsrampe: fallende Linie mit Punkt für heute
+            line([(4, 6), (10, 9.5), (14.5, 14)])
+            circle(16.3, 15.6, 2.2)
+            line([(4, 19.5), (20, 19.5)])
         case .bookings:
             line([(5, 7), (19, 7)])
             line([(5, 12), (19, 12)])
@@ -105,6 +104,12 @@ struct MRGlyphShape: Shape {
         case .doc:
             line([(7, 4), (14, 4), (18, 8), (18, 20), (7, 20)], closed: true)
             line([(14, 4), (14, 8), (18, 8)])
+        case .eye, .eyeOff:
+            p.move(to: pt(3, 12))
+            p.addQuadCurve(to: pt(21, 12), control: pt(12, 1.5))
+            p.addQuadCurve(to: pt(3, 12), control: pt(12, 22.5))
+            circle(12, 12, 2.8)
+            if glyph == .eyeOff { line([(5, 19.5), (19, 4.5)]) }
         }
         return p
     }

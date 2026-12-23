@@ -1,202 +1,132 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fix“ – Tagspur 6-b „Terminspur“ (`entwuerfe/astra/fix-b.jpg`): Summe dieses Monats, nächste Kündigungsfrist,
-/// dann die Zahlungstage als senkrechte Spur. Jede Fälligkeit ist „berücksichtigt“ (kommt noch, schon vom Monatsrest
-/// abgezogen), „fällig“ (Termin erreicht, noch nicht als bezahlt markiert) oder „bezahlt“. Bezahlt markieren bucht eine
-/// Zeile mit `fixedID`; die Rechnung in `Budget.swift` zieht sie nicht doppelt ab.
+/// „Fix“: Summe des Monats, nächste Kündigungsfrist, dann die Zahlungen nach Tagen. Der Kreis rechts markiert eine
+/// Zahlung als bezahlt; sie bucht eine Zeile mit `fixedID`, die `Budget.swift` nicht doppelt abzieht.
 struct FixedView: View {
     @Environment(BudgetStore.self) private var store
     @State private var editing: FixedCost?
-    @State private var asking: FixedDue?
+    @State private var noticeFor: FixedCost?
 
     var body: some View {
         let month = store.currentMonth
         let dues = store.fixedDues(month)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                header
-                totalBlock(month, dues: dues)
-                    .padding(.top, 14)
-                noticeCard
-                MRSectionHead(title: T("fix.days"))
+                Text(T("fix.title")).mr(.title).foregroundStyle(MR.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if dues.isEmpty && later(dues).isEmpty {
+                    Text(T("fix.empty")).mr(.bodyLarge).foregroundStyle(MR.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
+                } else {
+                    total(dues).padding(.top, 14)
+                    noticeCard
+                    payments(dues).padding(.top, 22)
+                    laterBlock(later(dues))
+                }
+                Button { editing = newCost(name: "", category: .other, rhythm: .monthly) } label: { Text(T("fix.add")) }
+                    .buttonStyle(MRButtonStyle(kind: store.fixed.contains { !$0.isIncome } ? .frame : .primary))
                     .padding(.top, 26)
-                track(dues)
-                    .padding(.top, 10)
-                footer(month, dues: dues)
-                    .padding(.top, 8)
-                notThisMonth(dues)
-                    .padding(.top, 18)
-                suggestions
-                    .padding(.top, 18)
+                    .accessibilityIdentifier("addFixed")
+                suggestions.padding(.top, 14)
             }
             .padding(.horizontal, 24)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.top, 10)
+            .padding(.bottom, 36)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .mrScreen()
         .sheet(item: $editing) { cost in
-            FixedEditView(cost: cost, isNew: !store.fixed.contains { $0.id == cost.id })
+            FixedEditView(cost: cost, isNew: !store.fixed.contains { $0.id == cost.id }, today: store.today)
         }
-        .confirmationDialog(asking.map { $0.cost.name } ?? "", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
+        .confirmationDialog(noticeFor?.name ?? "", isPresented: Binding(get: { noticeFor != nil }, set: { if !$0 { noticeFor = nil } }),
                             titleVisibility: .visible) {
-            if let due = asking {
-                if due.booked {
-                    Button(T("fix.unbook")) { store.unbookFixed(due); asking = nil }
-                } else {
-                    Button(T("fix.book", due.cost.amount.shown(store.currency))) {
-                        store.bookFixed(due)
-                        Haptics.success()
-                        asking = nil
-                    }
+            if let cost = noticeFor {
+                Button(T("notice.done")) {
+                    store.markCancelled(cost)
+                    Haptics.success()
                 }
-                Button(T("fix.edit")) {
-                    editing = due.cost
-                    asking = nil
-                }
+                Button(T("fix.edit")) { editing = cost }
             }
+        } message: {
+            Text(T("notice.done.hint"))
+        }
+        .onAppear {
+            // Nur für Bildschirmfotos: Vertrag bearbeiten.
+            if UserDefaults.standard.string(forKey: "shotOpen") == "contract" { editing = store.nextNotice?.cost }
         }
     }
 
-    // MARK: Kopf und Summe
+    // MARK: Summe
 
-    private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Text(T("fix.title")).mr(.title).foregroundStyle(MR.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            Button { editing = newCost(name: "", category: .other, rhythm: .monthly) } label: {
-                MRLink(T("fix.new"))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("fix.add"))
-        }
-    }
-
-    /// „In diesem Monat berücksichtigt“ = alle Fälligkeiten des Monats (genau das, was der Monatsrest abzieht).
-    private func totalBlock(_ month: BudgetMonth, dues: [FixedDue]) -> some View {
-        let costs = store.fixed.filter { !$0.isIncome }
-        let thisMonth = dues.reduce(Decimal(0)) { $0 + $1.cost.amount }
-        let yearly = costs.reduce(Decimal(0)) { $0 + $1.yearly }
-        let average = costs.reduce(Decimal(0)) { $0 + $1.monthlyShare }
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(T("fix.counted", month.start.monthName)).mr(.body).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(thisMonth.shown(store.currency)).mr(.figure).foregroundStyle(MR.ink)
+    private func total(_ dues: [FixedDue]) -> some View {
+        let sum = dues.reduce(Decimal(0)) { $0 + $1.amount }
+        let open = dues.filter { !$0.booked }.reduce(Decimal(0)) { $0 + $1.amount }
+        let yearly = store.fixed.filter { !$0.isIncome }.reduce(Decimal(0)) { $0 + $1.yearly }
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(sum.shown(store.currency)).mr(.figure).foregroundStyle(MR.ink)
                 .lineLimit(1).minimumScaleFactor(0.5)
-            Text(T("fix.countYear", costs.count, yearly.shown(store.currency))).mr(.body).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-            if (average - thisMonth).double.magnitude >= 0.01 {
-                Text(T("fix.average", average.shown(store.currency))).mr(.note).foregroundStyle(MR.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(open > 0 ? T("fix.openOf", open.shown(store.currency)) : T("fix.allPaid")).mr(.bodyLarge).foregroundStyle(MR.ink)
+            Text(T("fix.perYear", yearly.shown(store.currency))).mr(.note).foregroundStyle(MR.sub)
         }
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
     }
 
     // MARK: Nächste Kündigungsfrist
 
-    private var nextNotice: (cost: FixedCost, deadline: Date)? {
-        let now = store.now()
-        var best: (cost: FixedCost, deadline: Date)?
-        for cost in store.fixed where !cost.isIncome {
-            guard let deadline = cost.noticeDeadline(), deadline > now else { continue }
-            if best == nil || deadline < (best?.deadline ?? deadline) {
-                best = (cost: cost, deadline: deadline)
-            }
-        }
-        return best
-    }
-
     @ViewBuilder
     private var noticeCard: some View {
-        if let next = nextNotice {
-            Button { editing = next.cost } label: {
-                NoticeCard(name: next.cost.name,
-                           deadline: next.deadline.formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale)),
-                           detail: noticeDetail(next.cost))
+        if let next = store.nextNotice {
+            Button { noticeFor = next.cost } label: {
+                NoticeCard(name: next.cost.name, deadline: next.deadline.dayAndMonthName, days: days(until: next.deadline))
             }
             .buttonStyle(.plain)
-            .padding(.top, 24)
+            .padding(.top, 22)
         }
     }
 
-    private func noticeDetail(_ cost: FixedCost) -> String {
-        let end = cost.contractEnd?.formatted(.dateTime.day().month(.wide).year().locale(MRLanguage.locale)) ?? ""
-        return T("fix.noticeDetail", end, cost.noticeMonths)
+    private func days(until day: Date) -> Int {
+        let cal = Calendar.current
+        return max(0, cal.dateComponents([.day], from: cal.startOfDay(for: store.today), to: cal.startOfDay(for: day)).day ?? 0)
     }
 
-    // MARK: Terminspur
+    // MARK: Zahlungen
 
-    private func status(_ due: FixedDue) -> FixedStatus {
-        if due.booked { return .paid }
-        let today = Calendar.current.startOfDay(for: store.now())
-        return due.due <= today ? .due : .counted
-    }
-
-    @ViewBuilder
-    private func track(_ dues: [FixedDue]) -> some View {
-        if dues.isEmpty {
-            Text(T("fix.none")).mr(.body).foregroundStyle(MR.sub).padding(.vertical, 8)
-        } else {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(dues.enumerated()), id: \.element.id) { index, due in
-                    Button { asking = due } label: {
-                        FixedTrackRow(date: due.due.dayMonth,
-                                      name: due.cost.name,
-                                      detail: detail(due),
-                                      amount: due.cost.amount.shown(store.currency),
-                                      status: status(due),
-                                      isFirst: index == 0,
-                                      isLast: index == dues.count - 1)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(due.booked ? T("fix.unbook") : T("fix.book.hint"))
+    private func payments(_ dues: [FixedDue]) -> some View {
+        let today = Calendar.current.startOfDay(for: store.today)
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(dues) { due in
+                FixedDueRow(due: due, currency: store.currency, isLate: !due.booked && Calendar.current.startOfDay(for: due.due) < today,
+                            detail: due.due.near(store.today)) {
+                    if due.booked { store.unbookFixed(due) } else { store.bookFixed(due) }
+                    if due.booked { Haptics.tick() } else { Haptics.success() }
+                } onEdit: {
+                    editing = due.cost
                 }
             }
         }
     }
 
-    /// „monatlich · kündigen bis 30.11.2026“ oder „monatlich“.
-    private func detail(_ due: FixedDue) -> String {
-        let rhythm = T("rhythm.\(due.cost.rhythm.rawValue)")
-        if let deadline = due.cost.noticeDeadline(), deadline > store.now() {
-            return rhythm + " · " + T("fix.notice", deadline.dayMonthYear)
-        }
-        return rhythm
+    /// Diesen Monat nicht fällig (z. B. Jahresverträge): mit dem nächsten Termin.
+    private func later(_ dues: [FixedDue]) -> [FixedCost] {
+        let now = Set(dues.map(\.cost.id))
+        return store.fixed.filter { !$0.isIncome && !now.contains($0.id) }
     }
 
-    /// „Im Dezember noch fällig: 175,00 €. Im Monatsrest bereits berücksichtigt.“ und die Erklärung der drei Zustände.
-    private func footer(_ month: BudgetMonth, dues: [FixedDue]) -> some View {
-        let open = dues.filter { !$0.booked }.reduce(Decimal(0)) { $0 + $1.cost.amount }
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(T("fix.stillDue", month.start.monthName, open.shown(store.currency)))
-                .mr(.pill).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T("fix.legend")).mr(.note).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// Fixkosten, die diesen Monat nicht fällig sind (z. B. Jahresverträge).
     @ViewBuilder
-    private func notThisMonth(_ dues: [FixedDue]) -> some View {
-        let dueIDs = Set(dues.map(\.cost.id))
-        let rest = store.fixed.filter { !$0.isIncome && !dueIDs.contains($0.id) }
-        if !rest.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(T("fix.reserved", rest.map { $0.name + " " + $0.monthlyShare.shown(store.currency) }.joined(separator: " · ")))
-                    .mr(.note).foregroundStyle(MR.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-                FlowLayout(spacing: 6) {
-                    ForEach(rest) { cost in
-                        Button { editing = cost } label: {
-                            Text(cost.name).mr(.note).foregroundStyle(MR.ac)
-                                .frame(minHeight: 32)
-                        }
-                        .buttonStyle(.plain)
+    private func laterBlock(_ costs: [FixedCost]) -> some View {
+        if !costs.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                MRSectionHead(title: T("fix.later")).padding(.top, 24)
+                ForEach(costs) { cost in
+                    Button { editing = cost } label: {
+                        BookingRow(title: cost.name, detail: cost.nextDue(from: store.today)?.dayMonthYear ?? T("fix.ended"),
+                                   amount: cost.amount.shown(store.currency), income: false)
                     }
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -204,12 +134,14 @@ struct FixedView: View {
 
     // MARK: Vorschläge
 
+    /// Häufige Fixkosten, die noch fehlen.
     private var suggestions: some View {
-        FlowLayout(spacing: 8) {
-            ForEach(FixedSuggestion.quick) { s in
+        let names = Set(store.fixed.map(\.name))
+        let open = FixedSuggestion.allCases.filter { !names.contains($0.title) }.prefix(5)
+        return FlowLayout(spacing: 8) {
+            ForEach(Array(open)) { s in
                 Button { editing = newCost(name: s.title, category: s.category, rhythm: s.rhythm) } label: {
-                    MRPill(title: s.title, glyph: .plus)
-                        .frame(minHeight: 44)
+                    MRPill(title: s.title, glyph: .plus).frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)
             }
@@ -217,252 +149,243 @@ struct FixedView: View {
     }
 
     private func newCost(name: String, category: Category, rhythm: FixedCost.Rhythm) -> FixedCost {
-        FixedCost(name: name, amount: 0, category: category, rhythm: rhythm, firstDue: Calendar.current.startOfDay(for: store.now()))
+        FixedCost(name: name, amount: 0, category: category, rhythm: rhythm, firstDue: store.today.noon())
     }
 }
 
-/// Stand einer Fälligkeit im Monat.
-enum FixedStatus {
-    /// Kommt noch, schon vom Monatsrest abgezogen.
-    case counted
-    /// Termin erreicht, noch nicht als bezahlt markiert.
-    case due
-    /// Als bezahlt markiert.
-    case paid
-
-    var titleKey: String {
-        switch self {
-        case .counted: return "fix.status.counted"
-        case .due: return "fix.status.due"
-        case .paid: return "fix.status.paid"
-        }
-    }
-}
-
-/// Karte „Nächste Kündigungsfrist“ auf `surf`.
+/// Hinweis „Handyvertrag: kündigen bis 1. Januar“.
 struct NoticeCard: View {
     let name: String
     let deadline: String
-    let detail: String
+    let days: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("fix.nextNotice")).mr(.titleSmall).foregroundStyle(MR.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                MRIcon(glyph: .chevronRight, size: 14).foregroundStyle(MR.ac)
+        MRRow(minHeight: 60) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name).mr(.bodyLarge).foregroundStyle(MR.ink)
+                Text(T("notice.until", deadline)).mr(.body).foregroundStyle(MR.ac)
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(name).mr(.body).foregroundStyle(MR.ink).lineLimit(1)
-                    Spacer(minLength: 8)
-                    Text(deadline).mr(.bodyBold).foregroundStyle(MR.ac).lineLimit(1)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name).mr(.body).foregroundStyle(MR.ink)
-                    Text(deadline).mr(.bodyBold).foregroundStyle(MR.ac)
-                }
-            }
-            Text(detail).mr(.note).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
+        } value: {
+            Text(days == 0 ? T("day.today") : days == 1 ? T("day.tomorrow") : T("notice.days", days)).mr(.bodyStrong).foregroundStyle(MR.ac)
+                .fixedSize()
         }
         .padding(.horizontal, 18)
-        .padding(.vertical, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .mrSurface()
+        .padding(.vertical, 6)
+        .background(MR.tint, in: RoundedRectangle(cornerRadius: MR.radius, style: .continuous))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
-/// Eine Zeile der Terminspur: Datum · Spur mit Punkt · Name und Stand · Betrag.
-/// Punkt: berücksichtigt `ac`, fällig `over`, bezahlt `sub` (Betrag dann gedämpft).
-struct FixedTrackRow: View {
-    let date: String
-    let name: String
+/// Eine Zahlung: antippen öffnet sie, der Kreis markiert sie als bezahlt.
+struct FixedDueRow: View {
+    let due: FixedDue
+    let currency: String
+    /// Termin vorbei, aber noch nicht als bezahlt markiert.
+    let isLate: Bool
     let detail: String
-    let amount: String
-    let status: FixedStatus
-    let isFirst: Bool
-    let isLast: Bool
-
-    private var dotColor: Color {
-        switch status {
-        case .counted: return MR.ac
-        case .due: return MR.over
-        case .paid: return MR.sub
-        }
-    }
+    let onToggle: () -> Void
+    let onEdit: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            Text(date).mr(.value).foregroundStyle(status == .paid ? MR.sub : MR.ink)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minWidth: 58, alignment: .leading)
-                .padding(.top, 14)
-            FixedTrackLine(color: dotColor, isFirst: isFirst, isLast: isLast)
-                .frame(width: 20)
-            VStack(alignment: .leading, spacing: 4) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(name).mr(.bodyLarge).foregroundStyle(MR.ink).lineLimit(1)
-                        Spacer(minLength: 8)
-                        amountText
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(name).mr(.bodyLarge).foregroundStyle(MR.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        amountText
-                    }
-                }
-                statusLine
+        HStack(alignment: .center, spacing: 6) {
+            Button(action: onEdit) {
+                BookingRow(title: due.cost.name, detail: isLate ? T("fix.late", detail) : detail, amount: due.amount.shown(currency), income: false)
+                    .opacity(due.booked ? 0.62 : 1)
             }
-            .padding(.top, 14)
-            .padding(.bottom, 16)
+            .buttonStyle(.plain)
+            Button(action: onToggle) {
+                PaidCircle(isOn: due.booked).frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, -10)
+            .accessibilityLabel(due.cost.name + ", " + T("fix.status.paid"))
+            .accessibilityValue(T(due.booked ? "common.yes" : "common.no"))
+            .accessibilityIdentifier("paid-" + due.cost.name)
         }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    private var amountText: some View {
-        Text(amount).mr(.money).foregroundStyle(status == .paid ? MR.sub : MR.ink).lineLimit(1)
-    }
-
-    private var statusLine: some View {
-        (Text(T(status.titleKey)).font(MR.font(.noteStrong)).foregroundStyle(dotColor)
-            + Text(verbatim: " · " + detail).font(MR.font(.note)).foregroundStyle(MR.sub))
-            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// Senkrechte Spur (1 pt `line`) mit Punkt (r 3) auf Höhe der Zeilenschrift.
-struct FixedTrackLine: View {
-    let color: Color
-    let isFirst: Bool
-    let isLast: Bool
+/// Kreis zum Abhaken, auch in der Prüfliste des Kontoauszugs.
+struct PaidCircle: View {
+    let isOn: Bool
 
     var body: some View {
-        let line = MR.line
-        Canvas { ctx, size in
-            let x: CGFloat = 5
-            let dotY: CGFloat = 24
-            var path = Path()
-            path.move(to: CGPoint(x: x, y: isFirst ? dotY : 0))
-            path.addLine(to: CGPoint(x: x, y: isLast ? dotY : size.height))
-            ctx.stroke(path, with: .color(line), lineWidth: 1)
-            let dot = CGRect(x: x - 3, y: dotY - 3, width: 6, height: 6)
-            ctx.fill(Path(ellipseIn: dot), with: .color(color))
+        ZStack {
+            if isOn {
+                Circle().fill(MR.btn)
+                MRGlyphShape(glyph: .check).stroke(MR.onBtn, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)).padding(4)
+            } else {
+                Circle().strokeBorder(MR.mute, lineWidth: 1.5)
+            }
         }
+        .frame(width: 26, height: 26)
         .accessibilityHidden(true)
     }
 }
 
-/// Fixkosten anlegen oder bearbeiten (Betrag, Rhythmus, Tag, Kündigungsfrist).
+/// Fixkosten anlegen oder bearbeiten: Betrag, Rhythmus, Tag, Vertrag.
 struct FixedEditView: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var cost: FixedCost
     @State private var amountText: String
     @State private var hasEnd: Bool
+    @State private var end: Date
+    @State private var renews: Bool
+    @State private var next: Date
+    @State private var picking: Picking?
     @State private var confirmDelete = false
     let isNew: Bool
+    private let oldNext: Date
 
-    init(cost: FixedCost, isNew: Bool) {
+    private enum Picking: String, Identifiable {
+        case next, end
+        var id: String { rawValue }
+    }
+
+    init(cost: FixedCost, isNew: Bool, today: Date) {
+        let due = cost.nextDue(from: today) ?? cost.firstDue
         _cost = State(initialValue: cost)
         _amountText = State(initialValue: cost.amount > 0 ? cost.amount.plain : "")
         _hasEnd = State(initialValue: cost.contractEnd != nil)
+        _end = State(initialValue: cost.contractEnd ?? Calendar.current.date(byAdding: .year, value: 1, to: today) ?? today)
+        _renews = State(initialValue: cost.contractEnd == nil ? true : cost.renewsItself)
+        _next = State(initialValue: due)
+        oldNext = due
         self.isNew = isNew
     }
 
+    private var amount: Decimal { Decimal.parse(amountText) ?? 0 }
+
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField(T("fix.name"), text: $cost.name)
-                    HStack {
-                        Text(T("edit.amount")).mr(.body)
-                        Spacer()
-                        TextField("0", text: $amountText)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .font(MR.font(.moneyLarge))
-                        Text(MRCurrency.symbol(store.currency)).mr(.money)
-                    }
-                    Picker(T("fix.rhythm"), selection: $cost.rhythm) {
-                        ForEach(FixedCost.Rhythm.allCases, id: \.self) { r in
-                            Text(T("rhythm.\(r.rawValue)")).tag(r)
-                        }
-                    }
-                    DatePicker(T("fix.firstDue"), selection: $cost.firstDue, displayedComponents: .date)
-                    Picker(T("edit.category"), selection: $cost.category) {
-                        ForEach(Category.fixed) { c in Text(c.title).tag(c) }
-                    }
-                }
-                Section {
-                    Stepper(value: $cost.noticeMonths, in: 0...24) {
-                        Text(cost.noticeMonths == 0 ? T("fix.notice.none") : T("fix.notice.months", cost.noticeMonths)).mr(.body)
-                    }
-                    Toggle(T("fix.hasEnd"), isOn: $hasEnd)
-                    if hasEnd {
-                        DatePicker(T("fix.end"), selection: Binding(get: { cost.contractEnd ?? Date() }, set: { cost.contractEnd = $0 }),
-                                   displayedComponents: .date)
-                    }
-                    if let deadline = previewDeadline {
-                        Text(T("fix.notice", deadline.dayMonthYear)).mr(.noteStrong)
-                    }
-                } footer: {
-                    Text(T("fix.yearly", yearly.shown(store.currency))).mr(.note)
-                }
-                if !isNew {
-                    Section {
-                        Button(T("fix.delete"), role: .destructive) { confirmDelete = true }
-                    }
-                }
+        MRForm(title: isNew ? T("fix.add") : cost.name, canSave: amount > 0 && !cost.name.trimmed.isEmpty,
+               onCancel: { dismiss() }, onSave: save) {
+            TextField(T("fix.name"), text: $cost.name)
+                .font(MR.font(.bodyLarge))
+                .foregroundStyle(MR.ink)
+                .frame(minHeight: 60)
+                .submitLabel(.done)
+            MRRule()
+            MRRow { label(T("edit.amount")) } value: {
+                MRAmountField(label: T("edit.amount"), text: $amountText, currency: store.currency)
             }
-            .scrollContentBackground(.hidden)
-            .mrScreen()
-            .tint(MR.active)
-            .navigationTitle(isNew ? T("fix.add") : T("fix.edit"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) { save() }
-                        .disabled((Decimal.parse(amountText) ?? 0) <= 0 || cost.name.trimmed.isEmpty)
-                }
+            MRRule()
+            Menu {
+                ForEach(FixedCost.Rhythm.allCases, id: \.self) { r in Button(T("rhythm.\(r.rawValue)")) { cost.rhythm = r } }
+            } label: { choice(T("fix.rhythm"), T("rhythm.\(cost.rhythm.rawValue)")) }
+            MRRule()
+            Button { picking = .next } label: { choice(T("fix.firstDue"), next.dayMonthYear) }.buttonStyle(.plain)
+            MRRule()
+            Menu {
+                ForEach(Category.fixed) { c in Button(c.title) { cost.category = c } }
+            } label: { choice(T("receipt.category"), cost.category.title) }
+            MRRule()
+            contract
+            if !isNew {
+                Button { confirmDelete = true } label: { MRLink(T("fix.delete"), color: MR.over) }
+                    .buttonStyle(.plain)
+                    .padding(.top, 24)
             }
-            .confirmationDialog(T("fix.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button(T("fix.delete"), role: .destructive) {
-                    store.deleteFixed(cost)
-                    dismiss()
-                }
+        }
+        .sheet(item: $picking) { kind in
+            switch kind {
+            case .next: DayPicker(title: T("fix.firstDue"), date: $next)
+            case .end: DayPicker(title: T("fix.end"), date: $end)
+            }
+        }
+        .confirmationDialog(T("fix.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("fix.delete"), role: .destructive) {
+                store.deleteFixed(cost)
+                dismiss()
             }
         }
     }
 
-    private var yearly: Decimal {
-        var c = cost
-        c.amount = Decimal.parse(amountText) ?? 0
-        return c.yearly
+    // MARK: Vertrag
+
+    @ViewBuilder
+    private var contract: some View {
+        toggle(T("fix.hasEnd"), $hasEnd)
+        if hasEnd {
+            MRRule()
+            Button { picking = .end } label: { choice(T("fix.end"), end.dayMonthYear) }.buttonStyle(.plain)
+            MRRule()
+            toggle(T("fix.renews"), $renews)
+            if renews {
+                MRRule()
+                Menu {
+                    ForEach([0, 1, 2, 3, 6, 12], id: \.self) { months in Button(noticeText(months)) { cost.noticeMonths = months } }
+                } label: { choice(T("fix.noticePeriod"), noticeText(cost.noticeMonths)) }
+            }
+            MRRule()
+            Text(contractHint).mr(.note).foregroundStyle(MR.sub)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
+        }
     }
 
-    private var previewDeadline: Date? {
-        guard hasEnd else { return nil }
-        var c = cost
-        if c.contractEnd == nil { c.contractEnd = Date() }
-        return c.noticeDeadline()
+    private func noticeText(_ months: Int) -> String {
+        months == 0 ? T("fix.notice.none") : months == 1 ? T("fix.notice.one") : T("fix.notice.months", months)
+    }
+
+    /// Sagt vor dem Sichern, was die Angaben bewirken.
+    private var contractHint: String {
+        guard renews else { return T("fix.hint.ends", end.dayMonthYear) }
+        let preview = edited
+        if let deadline = preview.openNotice(now: store.today) { return T("fix.hint.remind", deadline.dayMonthYear) }
+        if cost.noticeMonths > 0 { return T("fix.hint.past") }
+        return T("fix.hint.renews")
+    }
+
+    /// Der Vertrag mit den Angaben dieses Blatts.
+    private var edited: FixedCost {
+        var result = cost
+        result.amount = amount
+        result.name = cost.name.trimmed
+        result.contractEnd = hasEnd ? end : nil
+        result.renews = hasEnd ? renews : nil
+        if !hasEnd { result.noticeMonths = 0 }
+        if isNew {
+            result.firstDue = next
+        } else if !Calendar.current.isDate(next, inSameDayAs: oldNext) {
+            result = result.moved(from: oldNext, to: next)
+        }
+        return result
+    }
+
+    private func label(_ text: String) -> some View {
+        Text(text).mr(.bodyLarge).foregroundStyle(MR.ink).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func choice(_ title: String, _ value: String) -> some View {
+        MRRow { label(title) } value: {
+            HStack(spacing: 6) {
+                Text(value).mr(.bodyLarge).multilineTextAlignment(.leading)
+                MRIcon(glyph: .chevronDown, size: 14)
+            }
+            .foregroundStyle(MR.ac)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func toggle(_ title: String, _ isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) { label(title) }
+            .toggleStyle(MRToggleStyle())
+            .frame(minHeight: 60)
     }
 
     private func save() {
-        guard let value = Decimal.parse(amountText), value > 0 else { return }
-        var result = cost
-        result.amount = value
-        result.name = result.name.trimmed
-        if !hasEnd { result.contractEnd = nil } else if result.contractEnd == nil { result.contractEnd = Date() }
+        let result = edited
+        guard result.amount > 0, !result.name.isEmpty else { return }
         store.upsertFixed(result)
         Haptics.success()
+        // Erst jetzt gibt es eine Frist, an die sich erinnern lässt: der passende Moment für die Frage.
+        if result.openNotice(now: store.today) != nil { Task { await NoticeReminders.askAndRefresh(store) } }
         dismiss()
     }
 }

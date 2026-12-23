@@ -42,7 +42,7 @@ targets:
         NSFaceIDUsageDescription: "Quedo nutzt Face ID nur, um die App-Sperre zu öffnen, wenn du sie eingeschaltet hast."
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
-        # Schriften „Tagspur“ (Manrope, DM Sans) und „Frühlicht“ (Onest, Figtree); OFL, Lizenz: Resources/Fonts/OFL.txt.
+        # Schriften Manrope und DM Sans; OFL, Lizenz: Resources/Fonts/OFL.txt.
         # Namen = PostScript-Namen in Sources/Views/MRStyle.swift.
         UIAppFonts:
           - Manrope-Light.ttf
@@ -52,13 +52,6 @@ targets:
           - DMSans-Regular.ttf
           - DMSans-Medium.ttf
           - DMSans-SemiBold.ttf
-          - Onest-Light.ttf
-          - Onest-Regular.ttf
-          - Onest-Medium.ttf
-          - Onest-SemiBold.ttf
-          - Figtree-Regular.ttf
-          - Figtree-Medium.ttf
-          - Figtree-SemiBold.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.monatsrest
