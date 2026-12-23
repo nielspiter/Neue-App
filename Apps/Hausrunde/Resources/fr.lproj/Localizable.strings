@@ -31,7 +31,6 @@
 "routes.empty" = "Pas encore de boucle. Faites deux fois le même parcours et il apparaît ici avec votre record.";
 "routes.best" = "Record";
 "routes.last" = "dernière %@";
-"routes.footer" = "Un parcours devient une boucle maison dès que vous l’avez fait deux fois. L’écart en direct avec votre record fait partie de Plus.";
 "route.name" = "Nom de la boucle";
 "route.runs" = "%d sorties";
 "route.remove" = "Supprimer la boucle";
@@ -195,7 +194,6 @@
 "core.trial.reminder.detail.ask" = "Si tu autorises les notifications, nous te rappelons que l’essai touche à sa fin.";
 "core.trial.start.title" = "Jour %d";
 "core.trial.start.detail" = "L’abonnement commence. Résilier avant ne coûte rien.";
-"core.trial.notification" = "Ton essai gratuit se termine demain. Pour continuer, tu n’as rien à faire.";
 
 /* Funktionsprüfung 21.12.2026 */
 "rec.behindYou" = "de retard sur votre record";
@@ -229,7 +227,6 @@
 "plus.amount.year" = "%@ par an";
 "plus.amount.month" = "%@ par mois";
 "plus.fine" = "%@. Renouvelé jusqu’à résiliation.";
-"plus.fine.trial" = "Premier débit le %1$@ : %2$@. Résiliable jusqu’à 24 heures avant.";
 "plus.pending" = "L’achat attend une autorisation.";
 "plus.restore" = "Restaurer";
 "plus.terms" = "Conditions";
@@ -248,5 +245,39 @@
 "routes.last.short" = "dernière plus courte";
 "today.first.run" = "Courez un parcours deux fois : il devient votre boucle.";
 "today.first.ride" = "Roulez deux fois sur un parcours : il devient votre boucle.";
-"today.times" = "déjà %d fois";
-"today.times.one" = "déjà une fois";
+"core.trial.notification" = "Votre essai gratuit se termine bientôt. Si vous ne souhaitez pas continuer, annulez au moins 24 heures avant la fin : Réglages de l'iPhone, votre nom, Abonnements.";
+"routes.footer" = "Un parcours devient une boucle maison dès que vous l’avez fait deux fois. L’écart en direct avec votre record fait partie de Plus. Seule la boucle entière compte pour le record, jamais un raccourci.";
+"routes.last.long" = "dernière avec détour";
+"routes.last.other" = "dernière autre parcours";
+"sum.long" = "avec détour";
+"sum.other" = "autre parcours";
+"sum.reversed" = "Fait dans l’autre sens : seul le temps total est comparé.";
+"split.km" = "kilomètre %d";
+"split.mi" = "mile %d";
+"split.rest" = "%1$@ %2$@ à la fin";
+"sum.say.third" = "Un tiers se perd au %@.";
+"sum.say.half" = "La moitié se perd au %@.";
+"sum.say.twothirds" = "Les deux tiers se perdent au %@.";
+"sum.say.threequarters" = "Les trois quarts se perdent au %@.";
+"sum.say.lost" = "Le plus perdu : %@.";
+"sum.say.won" = "Le plus gagné : %@.";
+"count.run" = "%d courses";
+"count.run.one" = "1 course";
+"count.ride" = "%d sorties";
+"count.ride.one" = "1 sortie";
+"count.walk" = "%d marches";
+"count.walk.one" = "1 marche";
+"today.rings" = "%1$@, %2$d anneaux.";
+"today.rings.one" = "%@, 1 anneau.";
+"today.rings.last" = "%1$@, dont %2$d en anneaux.";
+"today.rings.green" = "Le vert est ton record.";
+"offer.title" = "Est-ce ta nouvelle boucle ?";
+"offer.length" = "%1$@ : %2$d fois %3$@ au lieu de %4$@.";
+"offer.other" = "%1$@ : %2$d fois un autre parcours, de même longueur.";
+"offer.keeps" = "En boucle à part, elle aura son propre record. L’ancien record reste.";
+"offer.yes" = "Oui, boucle à part";
+"offer.no" = "Non, exception";
+"plus.fine.trial" = "Premier débit le %1$@ : %2$@. Résiliable jusqu’à 24 heures avant sous « %3$@ », « %4$@ ».";
+"plus.remind" = "Nous te le rappelons par notification le %@.";
+"plus.remind.ask" = "Autorise les notifications et nous te le rappelons le %@.";
+"trial.push" = "Ton essai gratuit se termine le %1$@. Tu ne continues pas ? Résilie au moins 24 heures avant dans Lapio sous « %2$@ », « %3$@ ».";

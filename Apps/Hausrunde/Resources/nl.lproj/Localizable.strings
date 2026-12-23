@@ -31,7 +31,6 @@
 "routes.empty" = "Nog geen thuisronde. Doe dezelfde route twee keer en hij verschijnt hier met je beste tijd.";
 "routes.best" = "Beste tijd";
 "routes.last" = "laatst %@";
-"routes.footer" = "Een route wordt een thuisronde zodra je hem twee keer hebt gedaan. Het live verschil met je beste tijd hoort bij Plus.";
 "route.name" = "Naam van de ronde";
 "route.runs" = "%d keer";
 "route.remove" = "Ronde opheffen";
@@ -195,7 +194,6 @@
 "core.trial.reminder.detail.ask" = "Als je meldingen toestaat, herinneren we je eraan dat de proefperiode bijna afloopt.";
 "core.trial.start.title" = "Dag %d";
 "core.trial.start.detail" = "Het abonnement begint. Daarvoor opzeggen kost niets.";
-"core.trial.notification" = "Je gratis proefperiode eindigt morgen. Wil je doorgaan, dan hoef je niets te doen.";
 
 /* Funktionsprüfung 21.12.2026 */
 "rec.behindYou" = "achter op je beste tijd";
@@ -229,7 +227,6 @@
 "plus.amount.year" = "%@ per jaar";
 "plus.amount.month" = "%@ per maand";
 "plus.fine" = "%@. Wordt verlengd tot je opzegt.";
-"plus.fine.trial" = "Eerste afschrijving op %1$@: %2$@. Opzegbaar tot 24 uur ervoor.";
 "plus.pending" = "De aankoop wacht op goedkeuring.";
 "plus.restore" = "Herstellen";
 "plus.terms" = "Voorwaarden";
@@ -248,5 +245,39 @@
 "routes.last.short" = "laatst korter";
 "today.first.run" = "Loop een route twee keer en hij wordt je thuisronde.";
 "today.first.ride" = "Fiets een route twee keer en hij wordt je thuisronde.";
-"today.times" = "al %d keer";
-"today.times.one" = "al één keer";
+"core.trial.notification" = "Je gratis proefperiode loopt binnenkort af. Wil je niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: iPhone-instellingen, je naam, Abonnementen.";
+"routes.footer" = "Een route wordt een thuisronde zodra je hem twee keer hebt gedaan. Het live verschil met je beste tijd hoort bij Plus. Alleen de hele ronde telt als beste tijd, nooit een kortere weg.";
+"routes.last.long" = "laatst met omweg";
+"routes.last.other" = "laatst andere route";
+"sum.long" = "met omweg";
+"sum.other" = "andere route";
+"sum.reversed" = "Andersom gedaan: alleen de totale tijd wordt vergeleken.";
+"split.km" = "kilometer %d";
+"split.mi" = "mijl %d";
+"split.rest" = "laatste %1$@ %2$@";
+"sum.say.third" = "Een derde daarvan verlies je op %@.";
+"sum.say.half" = "De helft daarvan verlies je op %@.";
+"sum.say.twothirds" = "Twee derde daarvan verlies je op %@.";
+"sum.say.threequarters" = "Drie kwart daarvan verlies je op %@.";
+"sum.say.lost" = "Meeste tijd verloren: %@.";
+"sum.say.won" = "Meeste tijd gewonnen: %@.";
+"count.run" = "%d keer gelopen";
+"count.run.one" = "1 keer gelopen";
+"count.ride" = "%d ritten";
+"count.ride.one" = "1 rit";
+"count.walk" = "%d wandelingen";
+"count.walk.one" = "1 wandeling";
+"today.rings" = "%1$@, %2$d ringen.";
+"today.rings.one" = "%@, 1 ring.";
+"today.rings.last" = "%1$@, %2$d als ringen.";
+"today.rings.green" = "Groen is je beste tijd.";
+"offer.title" = "Is dit je nieuwe ronde?";
+"offer.length" = "%1$@: %2$d keer %3$@ in plaats van %4$@.";
+"offer.other" = "%1$@: %2$d keer een andere route, even lang.";
+"offer.keeps" = "Als eigen ronde krijgt hij een eigen beste tijd. De oude beste tijd blijft.";
+"offer.yes" = "Ja, eigen ronde";
+"offer.no" = "Nee, uitzondering";
+"plus.fine.trial" = "Eerste afschrijving op %1$@: %2$@. Opzeggen tot 24 uur ervoor onder ‘%3$@’, ‘%4$@’.";
+"plus.remind" = "We herinneren je met een melding op %@.";
+"plus.remind.ask" = "Sta je meldingen toe, dan herinneren we je op %@.";
+"trial.push" = "Je gratis proefperiode eindigt op %1$@. Niet doorgaan? Zeg uiterlijk 24 uur ervoor op in Lapio onder ‘%2$@’, ‘%3$@’.";

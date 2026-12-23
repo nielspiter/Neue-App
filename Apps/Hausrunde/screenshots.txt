@@ -12,6 +12,7 @@
 9-ich -shotStage 2 -seedDemo YES -startTab me
 10-bezahlseite -shotStage 2 -seedDemo YES -shotOpen plus
 13-standort-aus -shotStage 2 -seedDemo YES -shotOpen locationOff
+29-neue-runde -shotStage 2 -seedDemo YES -shotOffer YES
 14-erster-tag -shotStage 2 -shotEmpty YES
 15-heute-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 16-aufzeichnen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

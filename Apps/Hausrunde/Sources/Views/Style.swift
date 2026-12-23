@@ -25,7 +25,7 @@ enum S {
     static let ac = dyn(0x111318, 0xF2F4F7)
     static let onAc = dyn(0xFFFFFF, 0x0B0B0F)
     /// Reflexgelb: nur „Bestzeit-Ich“ (Fläche, nie Schrift).
-    static let flag = dyn(0xB9E500, 0xC8F031)
+    static let flag = dyn(0xB8E600, 0xC8F031)
     static let warn = dyn(0xC9372F, 0xFF6B70)
     static let ok = dyn(0x0F7F63, 0x3DD9A6)
     /// Hinter bzw. vor der eigenen Bestzeit (als Schrift mindestens 4,5:1, auch auf den hellgrauen Flächen).
@@ -36,9 +36,11 @@ enum S {
     /// Gestrichelte Runde, die es noch nicht gibt.
     static let dash = dyn(0xC9CED6, 0x4A4F5A)
     /// Feiner Ring je Lauf um die Runde (`GrowthRings`).
-    static let ring = dyn(0xC5CBD3, 0x4A515C)
+    static let ring = dyn(0xC3CBD3, 0x4A515C)
     /// Kontur um Reflexgelb, damit „schneller“ auf Weiß nicht verschwindet (dunkel unnötig).
     static let flagEdge = dyn(0x5E7300, 0xC8F031)
+    /// Vergangene Wochen im Wochenbild.
+    static let past = dyn(0xAEB7C0, 0x5A6270)
     /// Kilometerzahlen an der Runde.
     static let number = dyn(0x4B5260, 0xA3AAB6)
     /// Sehr helle Akzent-Tönung für Flächen.
@@ -79,6 +81,15 @@ extension View {
     /// Hintergrund aller Bildschirme.
     func hrScreen() -> some View {
         background(S.bg.ignoresSafeArea())
+    }
+
+    /// Fester Knopf unten: Der Text darüber läuft weich aus, statt mitten im Buchstaben abgeschnitten zu werden.
+    func hrFadeAbove() -> some View {
+        background(S.bg)
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [S.bg.opacity(0), S.bg], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 16).offset(y: -16).allowsHitTesting(false).accessibilityHidden(true)
+            }
     }
 
     /// Weiche Fläche: gerundet, feine Linie, leichter Schatten.
@@ -172,10 +183,31 @@ struct SegmentRow: View {
     @Binding var selection: String
     /// Kurze Wörter („km“, „mi“) bleiben auch bei großer Schrift nebeneinander.
     var stacks = true
+    /// Bei sehr großer Schrift eine Zeile mit Menü statt einer Zeile je Wahl, damit der Inhalt darunter sichtbar bleibt.
+    var menu = false
     @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        if stacks, size.isAccessibilitySize { rows } else { capsule }
+        if menu, size.isAccessibilitySize { picker } else if stacks, size.isAccessibilitySize { rows } else { capsule }
+    }
+
+    private var picker: some View {
+        Menu {
+            ForEach(items, id: \.id) { item in
+                Button { choose(item.id) } label: {
+                    if selection == item.id { Label(item.title, systemImage: "checkmark") } else { Text(item.title) }
+                }
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Text(items.first { $0.id == selection }?.title ?? "").font(S.text(16, weight: .medium)).lineLimit(1)
+                Image(systemName: "chevron.down").font(.system(size: 22, weight: .semibold))
+            }
+            .foregroundStyle(S.ink)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
     }
 
     private func choose(_ id: String) {

@@ -7,6 +7,8 @@ struct WeekBandView: View {
     var height: CGFloat = 56
     var showsDays = true
     var today: Int? = nil
+    /// Farbe der Säulen; nil: Schwarz, heute in Reflexgelb.
+    var color: Color? = nil
     /// Gemeinsamer Maßstab für mehrere Wochen untereinander (km des stärksten Tages); nil = stärkster Tag dieser Woche.
     var maxKm: Double? = nil
 
@@ -29,8 +31,8 @@ struct WeekBandView: View {
                     ForEach(0..<7, id: \.self) { i in
                         let t = share(i)
                         UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4)
-                            .fill(i == today ? S.flag : S.ac)
-                            .frame(width: 12, height: t > 0 ? max(CGFloat(t) * (geo.size.height - 1), 4) : 0)
+                            .fill(color ?? (i == today ? S.flag : S.ac))
+                            .frame(width: 10, height: t > 0 ? max(CGFloat(t) * (geo.size.height - 1), 4) : 0)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -101,7 +103,7 @@ struct RouteGlyph: View {
     }
 }
 
-/// Markenzeichen „Jahresringe“: Jeder Lauf legt einen feinen Ring um die Runde, der Lauf mit der Bestzeit ist reflexgelb.
+/// Markenzeichen „Jahresringe“: Jeder Lauf legt einen feinen Ring um die Runde, der Lauf mit der Bestzeit ist grün und trägt seine Zeit.
 /// Die Ringe liegen außen, weil sie dort bei jeder Streckenform sauber bleiben (eingeschnürt, Acht, hin und zurück, gerader Weg);
 /// innen liefen sie an engen Stellen zusammen. Gezeichnet als breite Striche, je Ring einer in Ringfarbe und ein etwas schmalerer
 /// in Hintergrundfarbe: So kann keine Linie die Strecke kreuzen.
@@ -117,29 +119,83 @@ struct GrowthRings: View, Animatable {
         set { grow = newValue }
     }
 
-    static let most = 6
-    private static let gap: CGFloat = 4.5
+    static let most = 12
+    private static let gap: CGFloat = 4
+    /// Zeit am grünen Ring („39:43“); nil ohne Bestzeit.
+    var time: String?
+    @ScaledMetric(relativeTo: .subheadline) private var timeSize = 15.0
 
-    /// Die letzten sechs Läufe; liegt die Bestzeit weiter zurück, steht sie innen statt des ältesten davon. `runs`: ältester zuerst.
+    /// Die letzten zwölf Läufe; liegt die Bestzeit weiter zurück, steht sie innen statt des ältesten davon. `runs`: ältester zuerst.
     static func rings(runs: [UUID], best: UUID?) -> [Bool] {
         let shown = runs.suffix(most).map { $0 == best }
         guard let best, runs.contains(best), !shown.contains(true) else { return shown }
         return [true] + shown.dropFirst()
     }
 
+    /// Abstand der Ringmitte `i` von der Linie der Runde.
+    static func radius(_ i: Int) -> CGFloat { CGFloat(i + 1) * gap + 1.5 }
+
+    /// Rand um die Runde, bei dem alle Ringe und die Zeit am grünen Ring ins Bild passen. Erst wenn an keiner Seite Platz für die Zeit
+    /// ist, wird die Runde etwas kleiner.
+    static func layout(_ points: [GeoPoint], rings: [Bool], text: CGSize?, in size: CGSize)
+        -> (inset: CGFloat, tag: (from: CGPoint, to: CGPoint, box: CGRect)?) {
+        // Mindestens sechs Ringe: Die Runde bleibt gleich groß, während sie ihre ersten bekommt.
+        let inset = radius(max(rings.count, 6) - 1) + 3
+        guard let text, rings.contains(true) else { return (inset: inset, tag: nil) }
+        for more in stride(from: CGFloat(0), through: 60, by: 6) where (inset + more) * 2 <= size.height - 20 {
+            guard let place = RouteGlyph.projector(points, in: size, inset: inset + more) else { break }
+            if let tag = Self.tag(line: points.map(place), rings: rings, text: text, in: size) { return (inset: inset + more, tag: tag) }
+        }
+        return (inset: inset, tag: nil)
+    }
+
+    /// Kurzer Strich vom grünen Ring nach außen und die Fläche für die Zeit daran: rechts oben, sonst die nächste Stelle, an der sie ganz
+    /// ins Bild passt und keinen Ring berührt.
+    static func tag(line: [CGPoint], rings: [Bool], text: CGSize, in size: CGSize) -> (from: CGPoint, to: CGPoint, box: CGRect)? {
+        guard let best = rings.firstIndex(of: true), !line.isEmpty else { return nil }
+        let outer = radius(rings.count - 1) + 1
+        var options: [(from: CGPoint, to: CGPoint, box: CGRect)] = []
+        for step in 0..<24 {
+            // −45° ist rechts oben; von dort abwechselnd nach beiden Seiten.
+            let angle = -45 + Double((step + 1) / 2 * 15) * (step % 2 == 0 ? 1 : -1)
+            let d = CGPoint(x: cos(angle * .pi / 180), y: sin(angle * .pi / 180))
+            // Der äußerste Punkt in dieser Richtung: Von dort kreuzt der Strich die Runde nie.
+            guard let p = line.max(by: { $0.x * d.x + $0.y * d.y < $1.x * d.x + $1.y * d.y }) else { continue }
+            let from = CGPoint(x: p.x + d.x * radius(best), y: p.y + d.y * radius(best))
+            let to = CGPoint(x: p.x + d.x * (outer + 12), y: p.y + d.y * (outer + 12))
+            // Die Zeit schließt mit 4 pt Luft an das Ende des Strichs an.
+            let box = CGRect(x: to.x + d.x * 4 - text.width / 2 * (1 - d.x), y: to.y + d.y * 4 - text.height / 2 * (1 - d.y),
+                             width: text.width, height: text.height)
+            options.append((from: from, to: to, box: box))
+        }
+        let frame = CGRect(origin: .zero, size: size)
+        return options.first { option in
+            frame.contains(option.box) && !line.contains { near(option.box, $0) < outer + 2 }
+        }
+    }
+
+    private static func near(_ box: CGRect, _ p: CGPoint) -> CGFloat {
+        hypot(max(box.minX - p.x, 0, p.x - box.maxX), max(box.minY - p.y, 0, p.y - box.maxY))
+    }
+
     var body: some View {
         Canvas { ctx, size in
-            // Rand für alle sechs Ringe: Die Runde bleibt gleich groß, während sie Ringe bekommt.
-            guard points.count > 1, let place = RouteGlyph.projector(points, in: size, inset: CGFloat(Self.most) * Self.gap + 4) else { return }
+            let text = time.map { time in
+                ctx.resolve(Text(verbatim: time).font(.custom("Jost-SemiBold", fixedSize: min(CGFloat(timeSize), 22))).foregroundStyle(S.ink))
+            }
+            let layout = Self.layout(points, rings: rings, text: text?.measure(in: size), in: size)
+            guard points.count > 1, let place = RouteGlyph.projector(points, in: size, inset: layout.inset) else { return }
             let line = RouteGlyph.path(points, place: place)
-            func stroke(_ width: CGFloat, _ color: Color) {
-                ctx.stroke(line, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+            func stroke(_ path: Path, _ width: CGFloat, _ color: Color, cap: CGLineCap = .round) {
+                ctx.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: cap, lineJoin: .round))
             }
             for i in rings.indices.reversed() {
-                let share = i == rings.count - 1 ? grow : 1
-                let out = (CGFloat(i) + CGFloat(share)) * Self.gap + 1.5, width: CGFloat = rings[i] ? 2 : 1
-                stroke(2 * out + width, (rings[i] ? S.flag : S.ring).opacity(share))
-                stroke(2 * out - width, S.bg)
+                let out = Self.radius(i), width: CGFloat = rings[i] ? 2.5 : 1
+                // Der neueste Ring läuft einmal um die Runde.
+                let partly = i == rings.count - 1 && grow < 1
+                let path = partly ? line.trimmedPath(from: 0, to: grow) : line
+                stroke(path, 2 * out + width, rings[i] ? S.flag : S.ring, cap: partly ? .butt : .round)
+                stroke(path, 2 * out - width, S.bg, cap: partly ? .butt : .round)
             }
             // Geschlossene Runde: innen leer, damit der Umriss frei steht.
             if let a = points.first, let b = points.last, a.distance(to: b) <= RouteMatcher.endpointTolerance {
@@ -147,16 +203,25 @@ struct GrowthRings: View, Animatable {
                 inside.addLines(points.map(place))
                 ctx.fill(inside, with: .color(S.bg))
             }
-            stroke(3.5, S.ac)
+            stroke(line, 3.5, S.ac)
             if let s = points.first.map(place) {
-                ctx.fill(Path(ellipseIn: CGRect(x: s.x - 7, y: s.y - 7, width: 14, height: 14)), with: .color(S.flag))
+                // Startpunkt in Schwarz: Grün heißt hier nur „Bestzeit“.
+                ctx.fill(Path(ellipseIn: CGRect(x: s.x - 8.5, y: s.y - 8.5, width: 17, height: 17)), with: .color(S.bg))
+                ctx.fill(Path(ellipseIn: CGRect(x: s.x - 6, y: s.y - 6, width: 12, height: 12)), with: .color(S.ink))
+            }
+            if let text, let tag = layout.tag {
+                var stem = Path()
+                stem.move(to: tag.from)
+                stem.addLine(to: tag.to)
+                stroke(stem, 1.5, S.ink)
+                ctx.draw(text, at: CGPoint(x: tag.box.midX, y: tag.box.midY))
             }
         }
         .accessibilityHidden(true)
     }
 }
 
-/// Die Runde mit ihren Ringen; kommt ein Lauf dazu, wächst sein Ring sichtbar heraus.
+/// Die Runde mit ihren Ringen; kommt ein Lauf dazu, läuft sein Ring in 0,8 s einmal um die Runde.
 struct GrowingRoute: View {
     let route: HomeRoute
     let activities: [Activity]
@@ -165,15 +230,16 @@ struct GrowingRoute: View {
 
     var body: some View {
         let runs = Library.runs(of: route, in: activities)
-        GrowthRings(points: route.shape, rings: GrowthRings.rings(runs: runs.reversed().map(\.id), best: Library.best(of: route, in: activities)?.id),
-                    grow: grow)
+        let best = Library.best(of: route, in: activities)
+        GrowthRings(points: route.shape, rings: GrowthRings.rings(runs: runs.reversed().map(\.id), best: best?.id), grow: grow,
+                    time: best.map { RouteMath.durationText($0.moving) })
             .onChange(of: runs.count) { old, new in
                 guard new > old, !still else { return }
                 grow = 0
                 Task {
                     // Erst wenn die Auswertung nach dem Speichern weg ist.
                     try? await Task.sleep(for: .seconds(0.5))
-                    withAnimation(.easeOut(duration: 0.8)) { grow = 1 }
+                    withAnimation(.easeInOut(duration: 0.8)) { grow = 1 }
                 }
             }
     }
@@ -344,19 +410,24 @@ struct RouteRace: View {
 }
 
 /// Markenzeichen „Die Runde ist die Auswertung“: je Kilometer Farbe und Strichstärke nach dem Abstand zur Bestzeit.
-/// Schneller = breit Reflexgelb mit Kontur, langsamer = mittel rot, gleichauf = dünn schwarz: auch ohne Farbe zu unterscheiden. Was die Farben heißen, steht darunter (`RouteLegend`),
-/// und die Lupe nennt den Abstand als Zahl.
+/// Bis 3 s Abstand gleich (dünn schwarz), darüber wächst die Strichstärke mit dem Abstand; „schneller“ hat zusätzlich eine dunkle Kante
+/// und ist so auch ohne Farbe zu erkennen. Was die Farben heißen, steht darunter (`RouteLegend`), die Lupe nennt den Abstand als Zahl.
 enum RouteVerdict: Equatable {
     case faster, even, slower
 
-    /// Unter 2 s ist es GPS-Ungenauigkeit, kein Unterschied.
+    /// Bis 3 s ist es GPS-Ungenauigkeit, kein Unterschied.
     static func of(_ gap: TimeInterval?) -> RouteVerdict {
-        guard let gap, abs(gap) >= 2 else { return .even }
+        guard let gap, abs(gap.rounded()) > 3 else { return .even }
         return gap < 0 ? .faster : .slower
     }
 
+    /// Ab 10 s so dick, dass die Stelle zuerst ins Auge fällt.
+    static func width(_ gap: TimeInterval?) -> CGFloat {
+        guard let gap, of(gap) != .even else { return 3 }
+        return abs(gap.rounded()) >= 10 ? 7 : 4
+    }
+
     var color: Color { self == .faster ? S.flag : (self == .even ? S.ink : S.behind) }
-    var width: CGFloat { self == .faster ? 7 : (self == .slower ? 5 : 3) }
 }
 
 /// Erklärt die Farben auf der Runde: Strich und Wort.
@@ -374,7 +445,7 @@ struct RouteLegend: View {
         HStack(spacing: 6) {
             Capsule().fill(verdict.color)
                 .overlay { if verdict == .faster { Capsule().strokeBorder(S.flagEdge, lineWidth: 1) } }
-                .frame(width: 22, height: verdict == .faster ? verdict.width + 2 : verdict.width)
+                .frame(width: 22, height: verdict == .even ? 3 : 7)
             Text(word)
         }
     }
@@ -426,11 +497,12 @@ struct RouteResult: View {
             guard points.count > 1, index.count == points.count,
                   let place = RouteGlyph.projector(points, in: size, inset: Self.inset) else { return }
             let mapped = points.map(place)
-            let verdicts = index.map { RouteVerdict.of($0 < gaps.count ? gaps[$0] : nil) }
+            let own = index.map { $0 < gaps.count ? gaps[$0] : nil }
+            let verdicts = own.map { RouteVerdict.of($0) }, widths = own.map { RouteVerdict.width($0) }
             // Stück für Stück, damit Farbe und Breite wechseln. Gleiche Nachbarn werden ein Strich, sonst stünde zwischen zwei schnellen
             // Kilometern eine Naht; ein gewählter Kilometer bleibt für sich.
             func joins(_ a: Int, _ b: Int) -> Bool {
-                index[a] == index[b] || (verdicts[a] == verdicts[b] && index[a] != selected && index[b] != selected)
+                index[a] == index[b] || (verdicts[a] == verdicts[b] && widths[a] == widths[b] && index[a] != selected && index[b] != selected)
             }
             var from = 0
             while from < points.count - 1 {
@@ -444,10 +516,10 @@ struct RouteResult: View {
                 let verdict = verdicts[from]
                 let quiet = selected != nil && selected != index[from]
                 if verdict == .faster, !quiet, ctx.environment.colorScheme == .light {
-                    ctx.stroke(path, with: .color(S.flagEdge), style: StrokeStyle(lineWidth: verdict.width + 2, lineCap: .round, lineJoin: .round))
+                    ctx.stroke(path, with: .color(S.flagEdge), style: StrokeStyle(lineWidth: widths[from] + 2, lineCap: .round, lineJoin: .round))
                 }
                 ctx.stroke(path, with: .color(verdict.color.opacity(quiet ? 0.35 : 1)),
-                           style: StrokeStyle(lineWidth: verdict.width, lineCap: .round, lineJoin: .round))
+                           style: StrokeStyle(lineWidth: widths[from], lineCap: .round, lineJoin: .round))
                 from = to
             }
             if showsNumbers { numbers(ctx, mapped: mapped, size: size) }
@@ -489,6 +561,8 @@ struct RouteResult: View {
         // Lange Einheiten: nur jede zweite, fünfte … Zahl, sonst liegen sie übereinander.
         let every = [1, 2, 5, 10, 20].first { full / $0 <= 12 } ?? 50
         for i in 1..<mapped.count where index[i] != index[i - 1] && index[i] % every == 0 {
+            // Der letzte volle Kilometer liegt bei einer geschlossenen Runde auf dem Start: Dort steht der Punkt.
+            if showsStart, let s = mapped.first, hypot(mapped[i].x - s.x, mapped[i].y - s.y) < 14 { continue }
             let p = mapped[i]
             let dx = p.x - size.width / 2, dy = p.y - size.height / 2
             let len = max(hypot(dx, dy), 1)
@@ -511,6 +585,16 @@ struct RouteResult: View {
     static func weakest(_ gaps: [TimeInterval?]) -> Int? {
         let known = gaps.indices.filter { gaps[$0] != nil }
         guard let slow = known.max(by: { (gaps[$0] ?? 0) < (gaps[$1] ?? 0) }) else { return nil }
-        return RouteVerdict.of(gaps[slow]) == .slower ? slow : known.min { (gaps[$0] ?? 0) < (gaps[$1] ?? 0) }
+        return RouteVerdict.of(gaps[slow]) == .slower ? slow : strongest(gaps)
+    }
+
+    /// Der Abschnitt mit dem größten Gewinn.
+    static func strongest(_ gaps: [TimeInterval?]) -> Int? {
+        gaps.indices.filter { gaps[$0] != nil }.min { (gaps[$0] ?? 0) < (gaps[$1] ?? 0) }
+    }
+
+    /// Wo die Lupe sitzt, bevor jemand die Linie berührt: bei neuer Bestzeit der größte Gewinn, sonst die schwächste Stelle.
+    static func highlight(_ gaps: [TimeInterval?], total: TimeInterval?) -> Int? {
+        (total ?? 0) < 0 ? strongest(gaps) : weakest(gaps)
     }
 }

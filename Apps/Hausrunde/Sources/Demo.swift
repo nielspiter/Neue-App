@@ -20,12 +20,16 @@ enum DemoData {
         let lake = loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1)
         let hill = loop(center: (47.982, 7.878), meters: 5100, wobble: 0.35, seed: 2)
         let commute = line(from: (47.995, 7.842), to: (48.040, 7.930), meters: 11_200)
-        context.insert(HomeRoute(id: lakeID, name: T("demo.route.lake"), sport: .run, length: 7400,
-                                 created: day(-60), shape: RouteBook.shape(of: timed(lake, secPerKm: 310))))
-        context.insert(HomeRoute(id: hillID, name: T("demo.route.hill"), sport: .run, length: 5100,
-                                 created: day(-50), shape: RouteBook.shape(of: timed(hill, secPerKm: 327))))
-        context.insert(HomeRoute(id: commuteID, name: T("demo.route.commute"), sport: .ride, length: 11_200,
-                                 created: day(-45), shape: RouteBook.shape(of: timed(commute, secPerKm: 143))))
+        let first = [HomeRoute(id: lakeID, name: T("demo.route.lake"), sport: .run, length: 7400,
+                                 created: day(-60), shape: RouteBook.shape(of: timed(lake, secPerKm: 310))),
+                     HomeRoute(id: hillID, name: T("demo.route.hill"), sport: .run, length: 5100,
+                                 created: day(-50), shape: RouteBook.shape(of: timed(hill, secPerKm: 327))),
+                     HomeRoute(id: commuteID, name: T("demo.route.commute"), sport: .ride, length: 11_200,
+                                 created: day(-45), shape: RouteBook.shape(of: timed(commute, secPerKm: 143)))]
+        for route in first {
+            route.rule = 1
+            context.insert(route)
+        }
 
         // (Tage zurück, Stunde, Runde, Tempo s/km)
         // Die letzte Seerunde ist je Kilometer verschieden schnell, damit die Auswertung etwas zu zeigen hat.
@@ -46,6 +50,21 @@ enum DemoData {
         add(context, loop(center: (47.993, 7.852), meters: 1800, wobble: 0.4, seed: 9), start: day(-7, 12), sport: .walk, secPerKm: 739, route: nil)
         add(context, loop(center: (47.985, 7.82), meters: 10_400, wobble: 0.3, seed: 11), start: day(-25, 10), sport: .run, secPerKm: 334, route: nil)
         try? context.save()
+    }
+
+    /// Bildschirmfoto der Frage „Ist das deine neue Runde?“: drei kürzere Seerunden, nur für diesen Start (nichts wird gespeichert).
+    static func showOffer(context: ModelContext) {
+        context.autosaveEnabled = false
+        guard let lake = ((try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []).first(where: { $0.id == lakeID }) else { return }
+        let short = loop(center: (47.990, 7.860), meters: 6900, wobble: 0.22, seed: 1)
+        for (d, pace) in [(-1, 316.0), (-3, 319), (-5, 322)] as [(Int, Double)] {
+            let pts = timed(short, secPerKm: pace)
+            let run = Activity(start: day(d, 18), sport: .run, distance: RouteMath.length(pts), moving: pts.last?.time ?? 0,
+                               ascent: RouteBook.ascent(pts), routeID: lake.id, points: pts)
+            run.fitRaw = RouteFit.shorter.rawValue
+            context.insert(run)
+        }
+        lake.offer = 6900
     }
 
     /// Ziel und Zwischenstand für das Bildschirmfoto der Aufzeichnung (+12 s nach 4,62 km).

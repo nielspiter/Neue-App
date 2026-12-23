@@ -13,6 +13,7 @@ struct PlusView: View {
     @State private var yearly = true
     @State private var isBusy = false
     @State private var note: String?
+    @State private var promise: Reminders.Promise = .ifAllowed
 
     private var purchases: Purchases { core.purchases }
 
@@ -80,7 +81,7 @@ struct PlusView: View {
                 // Bei sehr großer Schrift scrollt das Kleingedruckte mit, sonst verdeckte es die Tarife.
                 if size.isAccessibilitySize { small }
             }
-            .padding(.horizontal, 16).padding(.bottom, 16)
+            .padding(.horizontal, 16).padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 10) {
@@ -88,10 +89,11 @@ struct PlusView: View {
                 if !size.isAccessibilitySize { small }
             }
             .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 4)
-            .background(S.bg)
+            .hrFadeAbove()
         }
         .hrScreen()
         .task { await purchases.loadProducts() }
+        .task { promise = await Reminders.promise() }
         .onChange(of: purchases.hasAccess) { _, on in if on { dismiss() } }
     }
 
@@ -161,7 +163,10 @@ struct PlusView: View {
             if let note { Text(note).font(S.text(14, weight: .medium)).foregroundStyle(S.ink) }
             if let selected {
                 Text(Self.terms(price: selected.price, isYear: yearly && year != nil || month == nil, trialDays: selected.trialDays, today: .now))
-                    .font(S.text(13)).foregroundStyle(S.sub)
+                    .font(S.text(13)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+                if let line = TrialReminder.line(trialDays: selected.trialDays, today: .now, promise: promise) {
+                    Text(line).font(S.text(13)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+                }
             }
             // In einer Zeile; passt es nicht (große Schrift, lange Sprache), untereinander.
             ViewThatFits(in: .horizontal) {
@@ -191,17 +196,23 @@ struct PlusView: View {
         let amount = T(isYear ? "plus.amount.year" : "plus.amount.month", price)
         guard trialDays > 0 else { return T("plus.fine", amount) }
         let day = Calendar.current.date(byAdding: .day, value: trialDays, to: today) ?? today
-        return T("plus.fine.trial", day.formatted(.dateTime.day().month(.wide).year().locale(LanguageChoice.locale)), amount)
+        // Betrag, Tag und der Weg zum Kündigen, mit den Namen, die in der App stehen.
+        return T("plus.fine.trial", day.formatted(.dateTime.day().month(.wide).year().locale(LanguageChoice.locale)), amount,
+                 T("tab.me"), T("me.manage"))
     }
 
     private func buy() async {
-        guard let product = selected?.product else { return }
+        guard let selected, let product = selected.product else { return }
         isBusy = true
         defer { isBusy = false }
         do {
             switch try await purchases.purchase(product) {
             case .active:
                 Haptics.success()
+                // Auch nach dem Schließen: iOS fragt nach Mitteilungen erst, wenn jemand den Test wirklich begonnen hat.
+                if let plan = TrialReminder.Plan(trialDays: selected.trialDays, from: .now) {
+                    Task { if await Reminders.requestPermission() { await TrialReminder.schedule(plan) } }
+                }
                 dismiss()
             case .pending: note = T("plus.pending")
             case .cancelled: break

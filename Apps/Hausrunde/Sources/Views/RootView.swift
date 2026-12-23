@@ -11,6 +11,7 @@ struct RootView: View {
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
     @State private var tab = "today"
+    @State private var day = AppDay()
     @State private var showRecord = false
     @State private var finished: Recording?
     @State private var showLocationHint = false
@@ -22,13 +23,13 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "flag.checkered") {
-                    TodayView(onStart: start)
+                    TodayView(onStart: start, today: day.today)
                 },
                 ShellTab(id: "routes", title: T("tab.routes"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
                     RoutesView(onStart: start)
                 },
                 ShellTab(id: "history", title: T("tab.history"), systemImage: "list.bullet.rectangle") {
-                    HistoryView()
+                    HistoryView(today: day.today)
                 },
                 ShellTab(id: "me", title: T("tab.me"), systemImage: "person.crop.square") {
                     MeView()
@@ -77,6 +78,11 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { importFromHealth() }
         }
+        .modifier(DayChange(day: day))
+        // Beim Öffnen und sobald Apple die Abos geliefert hat: Erinnerung vor Testende passt zum Stand des Abos.
+        .task(id: "\(scenePhase == .active)\(core.purchases.products.count)") {
+            if scenePhase == .active { await TrialReminder.sync(core.purchases) }
+        }
         .reviewPrompt(core: core, isBusy: showRecord || finished != nil)
     }
 
@@ -118,6 +124,8 @@ struct RootView: View {
             }
         }
         DemoData.seedIfRequested(context: context)
+        if UserDefaults.standard.bool(forKey: "shotOffer") { DemoData.showOffer(context: context) }
+        if !DemoData.requested { Task { await Library.upgrade(context: context) } }
         if let start = UserDefaults.standard.string(forKey: "startTab") { tab = start }
         switch UserDefaults.standard.string(forKey: "shotOpen") {
         case "record":

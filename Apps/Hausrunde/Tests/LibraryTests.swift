@@ -1,4 +1,5 @@
 import XCTest
+import PhotoCore
 @testable import Hausrunde
 
 /// Bestzeit, Auswertung je Kilometer, Preise und Beispieldaten.
@@ -17,7 +18,7 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(Library.target(for: route, activities: [short, full])?.bestTime, 1500)
         let gps = Activity(start: .now, sport: .run, distance: 4930, moving: 1480, routeID: route.id)
         XCTAssertEqual(Library.best(of: route, in: [full, short, gps])?.id, gps.id, "2 % sind GPS-Ungenauigkeit")
-        XCTAssertEqual(Library.best(of: route, in: [short])?.id, short.id, "nur eine kürzere: besser als keine")
+        XCTAssertNil(Library.best(of: route, in: [short]), "eine Abkürzung ist nie Bestzeit der längeren Runde, auch nicht als einzige")
     }
 
     func testAbschnitteFuerDieFarben() {
@@ -30,12 +31,18 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(RouteVerdict.of(-6), .faster)
         XCTAssertEqual(RouteVerdict.of(1.4), .even)
         XCTAssertEqual(RouteVerdict.of(6), .slower)
+        XCTAssertEqual(RouteVerdict.of(3), .even)
+        XCTAssertEqual(RouteVerdict.of(-3), .even)
+        XCTAssertEqual(RouteVerdict.of(4), .slower)
         XCTAssertEqual(RouteVerdict.of(nil), .even)
-        XCTAssertGreaterThanOrEqual(RouteVerdict.faster.width, RouteVerdict.slower.width + 2, "auch ohne Farbe zu unterscheiden")
-        XCTAssertGreaterThanOrEqual(RouteVerdict.slower.width, RouteVerdict.even.width + 2)
+        // Je größer der Abstand, desto dicker; „schneller“ und „langsamer“ unterscheidet ohne Farbe die dunkle Kante.
+        XCTAssertEqual([0, 3, -3, 4, 9, -9, 10, 24, -12].map { RouteVerdict.width($0) }, [3, 3, 3, 4, 4, 4, 7, 7, 7])
+        XCTAssertEqual(RouteVerdict.width(nil), 3)
         XCTAssertEqual(RouteResult.weakest([3, -9, 4, nil]), 2, "der langsamste, nicht der auffälligste")
         XCTAssertEqual(RouteResult.weakest([1, -9, -3]), 1, "keiner langsamer: der schnellste")
         XCTAssertNil(RouteResult.weakest([nil, nil]))
+        XCTAssertEqual(RouteResult.highlight([5, -9, 2], total: -2), 1, "neue Bestzeit: der größte Gewinn")
+        XCTAssertEqual(RouteResult.highlight([5, -9, 2], total: 4), 0)
     }
 
     /// M1: Wer abkürzt, bekommt keinen Abstand zur Bestzeit, in beide Richtungen.
@@ -65,44 +72,7 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(Library.best(of: route, in: all)?.moving, 1480)
         XCTAssertEqual(Library.best(of: route, in: all + [run(4500, 1395)])?.moving, 1480, "die Abkürzung zählt weiter nicht")
         XCTAssertEqual(Library.best(of: route, in: [run(5000, 1500), run(4500, 1395), run(4500, 1390)])?.moving, 1500)
-        XCTAssertEqual(Library.length(of: route, in: []), 5150)
-    }
-
-    /// H1: Umwege und Abkürzungen verschieben weder Rundenlänge noch Bestzeit; eine dauerhaft geänderte Strecke zählt.
-    func testUmwegeUndAbkuerzungenVerfaelschenNichts() {
-        func best(_ measured: Double, _ runs: [(Double, Double)]) -> (length: Double, time: Double?) {
-            let route = HomeRoute(name: "Ost", sport: .run, length: measured, shape: [])
-            let all = runs.enumerated().map { i, run in
-                Activity(start: Date(timeIntervalSince1970: Double(i) * 86_400), sport: .run, distance: run.0, moving: run.1, routeID: route.id)
-            }
-            // Die Reihenfolge in der Liste darf nichts ändern, nur das Datum zählt.
-            XCTAssertEqual(Library.best(of: route, in: all.reversed())?.moving, Library.best(of: route, in: all)?.moving)
-            return (Library.length(of: route, in: all), Library.best(of: route, in: all)?.moving)
-        }
-        let full = [(5000.0, 1500.0), (5000.0, 1480.0)]
-        func cut(_ n: Int) -> [(Double, Double)] { Array(repeating: (4800, 1440), count: n) }
-        // Die beiden Reihen aus der Prüfung.
-        XCTAssertEqual(best(5000, full + [(5400, 1620)]).time, 1480)
-        XCTAssertEqual(best(5000, full + cut(3)).time, 1480)
-        // Verschiedene Umwege, dazwischen immer wieder die ganze Runde.
-        XCTAssertEqual(best(5000, full + [(5400, 1620), (5250, 1590), (5000, 1510), (4700, 1400), (5480, 1650)]).time, 1480)
-        XCTAssertEqual(best(5000, full + cut(4) + [(5000, 1490)] + cut(4)).time, 1480)
-        // Fünfmal in Folge gleich anders: Die Strecke ist geändert. Eine einzelne alte Runde ändert sie nicht zurück, fünf schon.
-        XCTAssertEqual(best(5000, full + cut(5)).length, 4800)
-        XCTAssertEqual(best(5000, full + cut(5) + [(5000, 1490)]).length, 4800)
-        XCTAssertEqual(best(5000, full + cut(5) + Array(repeating: (5000, 1470), count: 5)).time, 1470)
-        XCTAssertEqual(best(5000, full + Array(repeating: (5300, 1600), count: 5)).time, 1600, "länger geworden: die kurze alte Zeit zählt nicht mehr")
-        // Der Umweg stand am Anfang: Er bestimmt die Länge nicht auf Dauer.
-        XCTAssertEqual(best(5400, [(5000, 1500), (5400, 1620), (5000, 1480), (5000, 1490)]).time, 1480)
-        XCTAssertEqual(best(5000, [(5400, 1620), (5000, 1500)]).time, 1500)
-        // Sehr wenige Einheiten.
-        XCTAssertEqual(best(5000, []).length, 5000)
-        XCTAssertNil(best(5000, []).time)
-        XCTAssertEqual(best(5000, [(4950, 1490)]).time, 1490)
-        // GPS schwankt um 1 %: jede ganze Runde zählt, die Abkürzung um 8 % nie.
-        let shaky = [5040.0, 4960, 5010, 4975, 5050, 4955, 5000, 5030].enumerated().map { ($0.element, 1500 - Double($0.offset)) }
-        XCTAssertEqual(best(4960, shaky).time, 1493)
-        XCTAssertEqual(best(4960, shaky + [(4600, 1380), (4600, 1375)]).time, 1493)
+        XCTAssertEqual(route.length, 5150)
     }
 
     /// Der Abstand passt immer zu den beiden Zeiten, die danebenstehen.
@@ -115,7 +85,7 @@ final class LibraryTests: XCTestCase {
         let last = Activity(start: .now, sport: .run, distance: 7400, moving: 2418.6, routeID: route.id)
         let target = try XCTUnwrap(Library.target(for: route, activities: [best, last], without: last.id))
         XCTAssertEqual(Library.gap(moving: last.moving, distance: last.distance, to: target), 36)
-        XCTAssertTrue(Library.lastText(last, best: best, length: 7400).contains("+36 s"))
+        XCTAssertTrue(Library.lastText(last, best: best, on: route).contains("+36 s"))
     }
 
     /// H3: VoiceOver sagt bei einer Abkürzung dasselbe wie die Zeile, keine Zeit, die schneller klingt als die Bestzeit.
@@ -136,14 +106,64 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(SummaryView.splitName(4, points: track(5000, secPerKm: 310)), "\(Units.distanceUnit) 5")
     }
 
-    /// Ringe: einer je Lauf, höchstens sechs, und genau einer für die Bestzeit, auch wenn sie lange her ist.
+    /// Ringe: einer je Lauf, höchstens zwölf, und genau einer für die Bestzeit, auch wenn sie lange her ist.
     func testRingeJeLauf() {
-        let runs = (0..<9).map { _ in UUID() }
+        let runs = (0..<15).map { _ in UUID() }
         XCTAssertEqual(GrowthRings.rings(runs: Array(runs.prefix(2)), best: runs[0]), [true, false])
-        XCTAssertEqual(GrowthRings.rings(runs: runs, best: runs[8]), [false, false, false, false, false, true])
-        XCTAssertEqual(GrowthRings.rings(runs: runs, best: runs[1]), [true, false, false, false, false, false])
+        XCTAssertEqual(GrowthRings.rings(runs: Array(runs.prefix(6)), best: runs[4]), [false, false, false, false, true, false])
+        XCTAssertEqual(GrowthRings.rings(runs: runs, best: runs[14]), Array(repeating: false, count: 11) + [true])
+        XCTAssertEqual(GrowthRings.rings(runs: runs, best: runs[1]), [true] + Array(repeating: false, count: 11))
         XCTAssertEqual(GrowthRings.rings(runs: [], best: nil), [])
-        XCTAssertEqual(GrowthRings.rings(runs: runs, best: nil).count, 6)
+        XCTAssertEqual(GrowthRings.rings(runs: runs, best: nil).count, 12)
+    }
+
+    /// Die Zeit am grünen Ring passt bei jeder Streckenform ganz ins Bild und berührt keinen Ring.
+    func testZeitAmGruenenRing() throws {
+        let shapes = [DemoData.timed(DemoData.loop(center: (47.99, 7.86), meters: 7400, wobble: 0.22, seed: 1), secPerKm: 312),
+                      DemoData.timed(DemoData.loop(center: (47.982, 7.878), meters: 5100, wobble: 0.35, seed: 2), secPerKm: 327),
+                      DemoData.timed(DemoData.line(from: (47.995, 7.842), to: (48.040, 7.930), meters: 11_200), secPerKm: 143)]
+        for (width, height) in [(361.0, 206.0), (343, 206), (288, 206), (288, 180)] {
+            // 42 × 22 pt in der normalen, 58 × 26 pt in einer großen Schriftstufe.
+            for text in [CGSize(width: 42, height: 22), CGSize(width: 58, height: 26)] {
+                for points in shapes {
+                    for rings in [[true], [false, true, false, false, false, false], Array(repeating: false, count: 11) + [true]] {
+                        let size = CGSize(width: width, height: height), outer = GrowthRings.radius(rings.count - 1) + 1
+                        let layout = GrowthRings.layout(points, rings: rings, text: text, in: size)
+                        let place = try XCTUnwrap(RouteGlyph.projector(points, in: size, inset: layout.inset))
+                        let box = try XCTUnwrap(layout.tag, "\(size) \(text) \(rings.count)").box
+                        XCTAssertTrue(CGRect(origin: .zero, size: size).contains(box))
+                        for p in points.map(place) {
+                            XCTAssertGreaterThan(hypot(max(box.minX - p.x, 0, p.x - box.maxX), max(box.minY - p.y, 0, p.y - box.maxY)), outer)
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertNil(GrowthRings.tag(line: [.zero], rings: [false], text: .zero, in: CGSize(width: 100, height: 100)))
+    }
+
+    func testSatzErklaertDieRinge() {
+        let six = TodayView.ringText(.run, runs: 6, hasBest: true)
+        XCTAssertTrue(six.contains("6") && six.contains(T("today.rings.green")), six)
+        XCTAssertFalse(TodayView.ringText(.run, runs: 1, hasBest: false).contains(T("today.rings.green")))
+        let many = TodayView.ringText(.ride, runs: 20, hasBest: true)
+        XCTAssertTrue(many.contains("20") && many.contains("12"), many)
+    }
+
+    /// Der Satz nennt den Abschnitt der Lupe und einen Bruch nur, wenn er stimmt.
+    func testSatzZurAuswertung() {
+        func say(_ gaps: [TimeInterval?], _ total: TimeInterval?, whole: Int = 9) -> String? {
+            SummaryView.sentence(gaps: gaps, total: total, whole: whole, rest: "0,4")
+        }
+        let km6 = T("split.km", 6)
+        XCTAssertEqual(say([8, -8, -2, 2, 14, 24, -2, 0], 36), T("sum.say.twothirds", km6))
+        XCTAssertEqual(say([0, 0, 0, 0, 0, 18], 36), T("sum.say.half", km6))
+        XCTAssertEqual(say([-20, 0, 0, 0, 0, 30], 10), T("sum.say.lost", km6), "mehr verloren als der Abstand: kein Bruch")
+        XCTAssertEqual(say([5, -12, 0], -7), T("sum.say.won", T("split.km", 2)))
+        XCTAssertEqual(say([5, -12, 0], nil), T("sum.say.lost", T("split.km", 1)))
+        XCTAssertEqual(say([0, 9], 9, whole: 1), T("sum.say.lost", T("split.rest", "0,4", Units.distanceUnit)))
+        XCTAssertNil(say([1, -2, 3], 2))
+        XCTAssertNil(say([nil, nil], nil))
     }
 
     /// Der letzte Teilkilometer wird mit derselben Strecke verglichen, nicht mit einem ganzen Kilometer.
@@ -202,6 +222,55 @@ final class LibraryTests: XCTestCase {
         let shown = try XCTUnwrap(PrivacyZone.range(pts))
         XCTAssertGreaterThanOrEqual(pts[0].distance(to: pts[shown.lowerBound]), 200)
         XCTAssertGreaterThanOrEqual(pts[pts.count - 1].distance(to: pts[shown.upperBound]), 200)
+    }
+
+    /// Der Tag auf der Bezahlseite und der geplante Zeitpunkt sind derselbe, und danach bleibt Zeit zum Kündigen.
+    func testErinnerungKommtAmAngezeigtenTag() async throws {
+        let buy = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 21, minute: 30)))
+        for days in [2, 3, 7, 14] {
+            let plan = try XCTUnwrap(TrialReminder.Plan(trialDays: days, from: buy))
+            var sent: (id: String, date: Date, body: String)?
+            await TrialReminder.schedule(plan) { id, date, _, body in sent = (id: id, date: date, body: body) }
+            let mail = try XCTUnwrap(sent)
+            let line = try XCTUnwrap(TrialReminder.line(trialDays: days, today: buy, promise: .sure))
+            XCTAssertTrue(line.contains(TrialReminder.day(mail.date)), "\(line) gegen \(mail.date)")
+            XCTAssertEqual(Calendar.current.dateComponents([.day], from: buy, to: mail.date).day, Reminders.trialReminderDay(trialDays: days))
+            XCTAssertGreaterThanOrEqual(plan.end.timeIntervalSince(mail.date), 23 * 3600)
+            if days > 2 { XCTAssertGreaterThan(plan.end.timeIntervalSince(mail.date), 46 * 3600) }
+            // Die Mitteilung nennt den Tag der Abbuchung und den Weg zum Kündigen; die Bezahlseite nennt dieselben.
+            let terms = PlusView.terms(price: "24,99 €", isYear: true, trialDays: days, today: buy)
+            for part in [TrialReminder.day(plan.end), T("tab.me"), T("me.manage")] { XCTAssertTrue(mail.body.contains(part), mail.body) }
+            for part in [T("tab.me"), T("me.manage")] { XCTAssertTrue(terms.contains(part), terms) }
+        }
+        XCTAssertNil(TrialReminder.line(trialDays: 7, today: buy, promise: .none), "ohne Mitteilungen wird nichts versprochen")
+        XCTAssertNil(TrialReminder.line(trialDays: 0, today: buy, promise: .sure))
+    }
+
+    func testErinnerungFaelltBeiKuendigungUndWechselWeg() throws {
+        let buy = Date(timeIntervalSince1970: 1_798_000_000)
+        let end = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 7, to: buy))
+        XCTAssertEqual(TrialReminder.wanted(TrialReminder.Status(trialEnd: end, renews: true)), TrialReminder.Plan(trialDays: 7, from: buy), "derselbe Zeitpunkt wie beim Kauf")
+        XCTAssertNil(TrialReminder.wanted(TrialReminder.Status(trialEnd: end, renews: false)), "gekündigt")
+        XCTAssertNil(TrialReminder.wanted(TrialReminder.Status(trialEnd: nil, renews: true)), "schon bezahltes Abo")
+        XCTAssertNil(TrialReminder.wanted(nil), "kein Abo")
+    }
+
+    /// „Heute“ bleibt über Mitternacht von Sonntag auf Montag offen: neue Woche, neues Ziel, neue schwarze Zeile im Verlauf.
+    func testMitternachtBeginntDieNeueWoche() throws {
+        let cal = WeekBand.isoCalendar
+        let sunday = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 20, hour: 23, minute: 50)))
+        var clock = sunday
+        let day = AppDay { clock }
+        let runs = [Activity(start: sunday.addingTimeInterval(-7200), sport: .run, distance: 5000, moving: 1500)]
+        XCTAssertGreaterThan(Library.weekBand(runs, weekOf: day.today).total, 1)
+        let week = try XCTUnwrap(cal.dateInterval(of: .weekOfYear, for: sunday)?.start)
+        XCTAssertTrue(HistoryView.isCurrent(week, today: day.today, calendar: cal))
+        XCTAssertEqual(cal.component(.day, from: TodayView.weekEnd(day.today)), 20)
+        clock = sunday.addingTimeInterval(1200)
+        day.refresh()
+        XCTAssertEqual(Library.weekBand(runs, weekOf: day.today).total, 0)
+        XCTAssertFalse(HistoryView.isCurrent(week, today: day.today, calendar: cal))
+        XCTAssertEqual(cal.component(.day, from: TodayView.weekEnd(day.today)), 27)
     }
 
     func testKleingedrucktesNenntTagUndBetrag() {

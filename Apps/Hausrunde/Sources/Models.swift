@@ -51,6 +51,8 @@ final class Activity {
     var routeID: UUID?
     var note: String?
     @Attribute(.externalStorage) var pointsData: Data?
+    /// Wie die Einheit zur Referenz ihrer Runde passt (`RouteFit`); nil bei Einheiten aus älteren Fassungen, bis `Library.upgrade` lief.
+    var fitRaw: String?
     /// Kennung des Trainings in Apple Health (geschrieben oder übernommen), sonst `nil`.
     var healthID: UUID?
 
@@ -81,11 +83,17 @@ final class HomeRoute {
     @Attribute(.unique) var id: UUID
     var name: String
     var sportRaw: String
-    /// Länge in Metern bei der Einheit, mit der die Runde entstand (Anhaltspunkt für `RouteMath.usualLength`).
+    /// Länge der Referenzstrecke in Metern. Ändert sich nie von selbst (Regel in `RouteFit`).
     var length: Double
     var created: Date
-    /// Bezugsspur (alle 25 m ein Punkt) für die Erkennung.
+    /// Referenzstrecke (alle 25 m ein Punkt) für Erkennung und Vergleich.
     @Attribute(.externalStorage) var shapeData: Data?
+    /// 1 = Referenz nach der Regel in `RouteFit` festgelegt; nil = Runde aus einer älteren Fassung.
+    var rule: Int?
+    /// Länge einer mehrfach gleich anders gelaufenen Strecke, für die gerade die Frage „Ist das deine neue Runde?“ offen ist.
+    var offer: Double?
+    /// Längen, für die schon gefragt wurde („5100,4800“).
+    var askedRaw: String?
 
     init(id: UUID = UUID(), name: String, sport: Sport, length: Double, created: Date = .now, shape: [GeoPoint]) {
         self.id = id
@@ -101,6 +109,14 @@ final class HomeRoute {
         guard let shapeData else { return [] }
         return (try? JSONDecoder().decode([GeoPoint].self, from: shapeData)) ?? []
     }
+
+    /// Legt die Referenz fest.
+    func setReference(length: Double, shape: [GeoPoint]) {
+        self.length = length
+        shapeData = try? JSONEncoder().encode(shape)
+    }
+
+    var asked: [Double] { (askedRaw ?? "").split(separator: ",").compactMap { Double($0) } }
 }
 
 /// Einstellungen (nur lokal).

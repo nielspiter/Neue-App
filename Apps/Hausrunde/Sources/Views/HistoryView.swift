@@ -4,6 +4,8 @@ import PhotoCore
 
 /// Verlauf (Platz 1 „Verlauf-2“): gestapelte Wochenbänder, darunter die Einheiten mit Herkunft. Monat und Jahr gehören zu Plus.
 struct HistoryView: View {
+    /// Der heutige Tag; seine Woche ist im Wochenbild schwarz.
+    let today: Date
     @Environment(CoreServices.self) private var core
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
@@ -83,25 +85,24 @@ struct HistoryView: View {
                             Text(letter).font(S.text(13)).foregroundStyle(S.sub).frame(maxWidth: .infinity)
                         }
                     }
-                    Color.clear.frame(width: 40, height: 1)
+                    Text(Units.distanceUnit).font(S.text(13)).foregroundStyle(S.sub).frame(width: 40, alignment: .trailing)
                 }
                 .accessibilityHidden(true)
                 ForEach(weekStarts.prefix(6), id: \.self) { start in
                     HStack(spacing: 8) {
                         Text(T("history.kw", cal.component(.weekOfYear, from: start)))
                             .font(S.text(13, weight: .medium)).foregroundStyle(S.sub).lineLimit(1).fixedSize().frame(width: 52, alignment: .leading)
-                        WeekBandView(band: Library.weekBand(activities, weekOf: start), height: 26, showsDays: false, maxKm: strongest)
+                        WeekBandView(band: Library.weekBand(activities, weekOf: start), height: 26, showsDays: false,
+                                     color: Self.isCurrent(start, today: today, calendar: cal) ? S.ink : S.past, maxKm: strongest)
                         Text(Units.distance(Library.weekBand(activities, weekOf: start).total * Units.unitMeters))
                             .font(S.num(15, bold: false)).foregroundStyle(S.ink).monospacedDigit()
                             .frame(width: 40, alignment: .trailing)
                     }
                 }
             }
-            .padding(12)
+            .padding(.vertical, 4)
             // Säulenbild mit festen Spalten; bei sehr großer Schrift steht stattdessen `weekList`.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .background(S.card)
-            .hrCardEdge()
             }
 
             ForEach(weekStarts, id: \.self) { start in
@@ -118,6 +119,10 @@ struct HistoryView: View {
         }
     }
 
+    static func isCurrent(_ week: Date, today: Date, calendar: Calendar) -> Bool {
+        calendar.isDate(week, equalTo: today, toGranularity: .weekOfYear)
+    }
+
     /// Sehr große Schrift: je Woche eine Zeile und ein Balken statt des Säulenbilds.
     private var weekList: some View {
         let weeks = weekStarts.prefix(6).map { (start: $0, km: Library.weekBand(activities, weekOf: $0).total) }
@@ -128,7 +133,7 @@ struct HistoryView: View {
                     Text("\(T("history.kw", cal.component(.weekOfYear, from: week.start))) · \(Units.distance(week.km * Units.unitMeters)) \(Units.distanceUnit)")
                         .font(S.text(14, weight: .medium)).foregroundStyle(S.ink).monospacedDigit()
                     GeometryReader { geo in
-                        Capsule().fill(S.ac).frame(width: max(10, geo.size.width * week.km / most))
+                        Capsule().fill(Self.isCurrent(week.start, today: today, calendar: cal) ? S.ink : S.past).frame(width: max(10, geo.size.width * week.km / most))
                     }
                     .frame(height: 10)
                 }

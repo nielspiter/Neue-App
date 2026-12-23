@@ -143,6 +143,15 @@ enum RouteBook {
         }
     }
 
+    /// So viele Abschnitte vom Start an liegen auf demselben Weg wie die Bestzeit. Nach einer Abkürzung oder einem Umweg liegt „Kilometer 5“
+    /// woanders, ein Vergleich wäre dort falsch.
+    static func sharedSplits(today: [GeoPoint], best: [GeoPoint], every meters: Double) -> Int {
+        var shared = 0
+        while let a = RouteMath.point(at: Double(shared + 1) * meters, on: today), let b = RouteMath.point(at: Double(shared + 1) * meters, on: best),
+              a.distance(to: b) <= RouteMatcher.endpointTolerance { shared += 1 }
+        return shared
+    }
+
     /// Zeit (s seit dem Start), zu der eine Spur `meters` Meter zurückgelegt hatte; `reached` = Strecke bis zu jedem Punkt.
     private static func time(at meters: Double, in pts: [GeoPoint], reached: [Double]) -> TimeInterval {
         guard let first = pts.first, let last = pts.last else { return 0 }

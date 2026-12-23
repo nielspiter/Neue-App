@@ -36,6 +36,25 @@ enum RouteMath {
         return sum
     }
 
+    /// Die Orte nach einem und nach drei Vierteln der Strecke.
+    static func quarters(_ pts: [GeoPoint]) -> (GeoPoint, GeoPoint)? {
+        let total = length(pts)
+        guard total > 0, let first = point(at: total / 4, on: pts), let second = point(at: total * 3 / 4, on: pts) else { return nil }
+        return (first, second)
+    }
+
+    /// Ort nach `meters` Metern auf der Spur (der nächste aufgezeichnete Punkt); nil hinter dem Ende.
+    static func point(at meters: Double, on pts: [GeoPoint]) -> GeoPoint? {
+        guard let first = pts.first else { return nil }
+        guard meters > 0 else { return first }
+        var sum = 0.0
+        for i in 1..<pts.count {
+            sum += pts[i - 1].step(to: pts[i])
+            if sum >= meters { return pts[i] }
+        }
+        return nil
+    }
+
     /// Punkte in gleichmäßigen Abständen (Meter) entlang der Spur.
     static func resample(_ pts: [GeoPoint], every step: Double) -> [GeoPoint] {
         guard pts.count > 1, step > 0 else { return pts }
@@ -85,38 +104,6 @@ enum RouteMath {
         return result
     }
 
-    /// Übliche Länge einer Runde aus allen Längen darauf (älteste zuerst). `measured` ist die Länge, mit der sie entstand.
-    /// Regeln: Es zählt die Gruppe von Einheiten, die höchstens 3,5 % auseinander liegen, zuerst die um `measured`. Ihre ersten drei
-    /// legen die Länge fest (mittlerer Wert, damit eine ungenaue Messung nichts verschiebt). Einzelne Umwege und Abkürzungen ändern
-    /// nichts. Erst wenn fünf Einheiten in Folge eine andere, gleiche Länge haben, ist die Strecke dauerhaft geändert; steht die
-    /// alte Länge nur auf einer einzigen Einheit, reichen drei.
-    static func usualLength(measured: Double, runs: [Double]) -> Double {
-        let runs = runs.filter { $0 > 0 }
-        func near(_ a: Double, _ b: Double) -> Bool { abs(a - b) <= b * 0.035 }
-        guard let first = runs.first else { return measured }
-        var length = runs.contains { near($0, measured) } ? measured : first
-        var usual: [Double] = [], other: [Double] = []
-        for run in runs {
-            if near(run, length) {
-                usual.append(run)
-                if usual.count <= 3 { length = median(usual) }
-                if usual.count > 1 { other = [] }
-            } else {
-                other = other.filter { near($0, run) } + [run]
-                guard other.count >= (usual.count > 1 ? 5 : 3) else { continue }
-                usual = other
-                other = []
-                length = median(Array(usual.prefix(3)))
-            }
-        }
-        return length
-    }
-
-    private static func median(_ values: [Double]) -> Double {
-        let sorted = values.sorted(), half = sorted.count / 2
-        return sorted.count % 2 == 1 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2
-    }
-
     /// Abstand zweier Zeiten aus den angezeigten Sekunden: 40:19 gegen 39:43 sind +36 s, nie +35 s.
     static func shownGap(_ time: TimeInterval, _ best: TimeInterval) -> TimeInterval { time.rounded() - best.rounded() }
 
@@ -154,6 +141,12 @@ enum RouteMatcher {
         let ra = RouteMath.resample(a, every: 25)
         let rb = RouteMath.resample(b, every: 25)
         return share(ra, near: rb) >= requiredShare && share(rb, near: ra) >= requiredShare
+    }
+
+    /// Dieselbe Runde andersherum: Bei einem und bei drei Vierteln liegt die Einheit dort, wo die andere beim jeweils anderen Viertel war.
+    static func isReversed(_ run: [GeoPoint], _ other: [GeoPoint]) -> Bool {
+        guard let a = RouteMath.quarters(run), let b = RouteMath.quarters(other) else { return false }
+        return a.0.distance(to: b.1) + a.1.distance(to: b.0) + 2 * corridor < a.0.distance(to: b.0) + a.1.distance(to: b.1)
     }
 
     /// Anteil der Punkte von `a`, die näher als `corridor` an einem Punkt von `b` liegen.

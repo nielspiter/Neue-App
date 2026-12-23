@@ -31,7 +31,6 @@
 "routes.empty" = "Brak pętli. Pokonaj tę samą trasę dwa razy, a pojawi się tu z rekordem.";
 "routes.best" = "Rekord";
 "routes.last" = "ostatnio %@";
-"routes.footer" = "Trasa staje się domową pętlą, gdy pokonasz ją dwa razy. Różnica na żywo do rekordu jest w Plus.";
 "route.name" = "Nazwa pętli";
 "route.runs" = "%d treningów";
 "route.remove" = "Usuń pętlę";
@@ -195,7 +194,6 @@
 "core.trial.reminder.detail.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy ci, że okres próbny się kończy.";
 "core.trial.start.title" = "Dzień %d";
 "core.trial.start.detail" = "Zaczyna się subskrypcja. Anulowanie wcześniej nic nie kosztuje.";
-"core.trial.notification" = "Twój darmowy okres próbny kończy się jutro. Jeśli chcesz kontynuować, nie musisz nic robić.";
 
 /* Funktionsprüfung 21.12.2026 */
 "rec.behindYou" = "za twoim najlepszym czasem";
@@ -229,7 +227,6 @@
 "plus.amount.year" = "%@ rocznie";
 "plus.amount.month" = "%@ miesięcznie";
 "plus.fine" = "%@. Odnawia się, dopóki nie zrezygnujesz.";
-"plus.fine.trial" = "Pierwsza opłata %1$@: %2$@. Rezygnacja do 24 godzin wcześniej.";
 "plus.pending" = "Zakup czeka na zatwierdzenie.";
 "plus.restore" = "Przywróć";
 "plus.terms" = "Warunki";
@@ -248,5 +245,39 @@
 "routes.last.short" = "ostatnio krócej";
 "today.first.run" = "Przebiegnij trasę dwa razy, a stanie się Twoją pętlą.";
 "today.first.ride" = "Przejedź trasę dwa razy, a stanie się Twoją pętlą.";
-"today.times" = "już %d razy";
-"today.times.one" = "już raz";
+"core.trial.notification" = "Twój bezpłatny okres próbny wkrótce się kończy. Jeśli nie chcesz kontynuować, anuluj najpóźniej 24 godziny przed końcem: Ustawienia iPhone’a, Twoje imię i nazwisko, Subskrypcje.";
+"routes.footer" = "Trasa staje się domową pętlą, gdy pokonasz ją dwa razy. Różnica na żywo do rekordu jest w Plus. Do najlepszego czasu liczy się tylko cała pętla, nigdy skrót.";
+"routes.last.long" = "ostatnio z objazdem";
+"routes.last.other" = "ostatnio inna trasa";
+"sum.long" = "z objazdem";
+"sum.other" = "inna trasa";
+"sum.reversed" = "W przeciwnym kierunku: porównujemy tylko łączny czas.";
+"split.km" = "kilometr %d";
+"split.mi" = "mila %d";
+"split.rest" = "ostatnie %1$@ %2$@";
+"sum.say.third" = "Jedna trzecia straty to %@.";
+"sum.say.half" = "Połowa straty to %@.";
+"sum.say.twothirds" = "Dwie trzecie straty to %@.";
+"sum.say.threequarters" = "Trzy czwarte straty to %@.";
+"sum.say.lost" = "Największa strata: %@.";
+"sum.say.won" = "Największy zysk: %@.";
+"count.run" = "Biegi: %d";
+"count.run.one" = "Biegi: 1";
+"count.ride" = "Przejazdy: %d";
+"count.ride.one" = "Przejazdy: 1";
+"count.walk" = "Spacery: %d";
+"count.walk.one" = "Spacery: 1";
+"today.rings" = "%1$@, pierścienie: %2$d.";
+"today.rings.one" = "%@, pierścienie: 1.";
+"today.rings.last" = "%1$@, w tym jako pierścienie: %2$d.";
+"today.rings.green" = "Zielony to Twój najlepszy czas.";
+"offer.title" = "Czy to Twoja nowa pętla?";
+"offer.length" = "%1$@: %2$d × %3$@ zamiast %4$@.";
+"offer.other" = "%1$@: %2$d × inna trasa tej samej długości.";
+"offer.keeps" = "Jako osobna pętla będzie mieć własny najlepszy czas. Dotychczasowy zostaje.";
+"offer.yes" = "Tak, osobna pętla";
+"offer.no" = "Nie, wyjątek";
+"plus.fine.trial" = "Pierwsza opłata %1$@: %2$@. Rezygnacja do 24 godzin wcześniej: „%3$@”, „%4$@”.";
+"plus.remind" = "Przypomnimy Ci powiadomieniem %@.";
+"plus.remind.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci %@.";
+"trial.push" = "Twój bezpłatny okres próbny kończy się %1$@. Nie chcesz kontynuować? Zrezygnuj najpóźniej 24 godziny wcześniej w Lapio: „%2$@”, „%3$@”.";

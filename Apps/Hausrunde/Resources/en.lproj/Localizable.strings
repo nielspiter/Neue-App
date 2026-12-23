@@ -31,7 +31,6 @@
 "routes.empty" = "No home loop yet. Do the same route twice and it shows up here with your best time.";
 "routes.best" = "Best time";
 "routes.last" = "last %@";
-"routes.footer" = "A route becomes a home loop once you have done it twice. The live gap to your best time is part of Plus.";
 "route.name" = "Loop name";
 "route.runs" = "%d workouts";
 "route.remove" = "Remove loop";
@@ -195,7 +194,6 @@
 "core.trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";
 "core.trial.start.title" = "Day %d";
 "core.trial.start.detail" = "Your subscription starts. Cancelling before then costs nothing.";
-"core.trial.notification" = "Your free trial ends tomorrow. If you'd like to continue, you don't need to do anything.";
 
 /* Funktionsprüfung 21.12.2026 */
 "rec.behindYou" = "behind your best time";
@@ -229,7 +227,6 @@
 "plus.amount.year" = "%@ a year";
 "plus.amount.month" = "%@ a month";
 "plus.fine" = "%@. Renews until you cancel.";
-"plus.fine.trial" = "First charge on %1$@: %2$@. Cancel up to 24 hours before.";
 "plus.pending" = "The purchase is waiting for approval.";
 "plus.restore" = "Restore";
 "plus.terms" = "Terms";
@@ -248,5 +245,39 @@
 "routes.last.short" = "last was shorter";
 "today.first.run" = "Run a route twice and it becomes your home loop.";
 "today.first.ride" = "Ride a route twice and it becomes your home loop.";
-"today.times" = "%d times so far";
-"today.times.one" = "once so far";
+"core.trial.notification" = "Your free trial ends soon. If you do not want to continue, cancel at least 24 hours before it ends: iPhone Settings, your name, Subscriptions.";
+"routes.footer" = "A route becomes a home loop once you have done it twice. The live gap to your best time is part of Plus. Only the full loop counts as a best time, never a shortcut.";
+"routes.last.long" = "last with a detour";
+"routes.last.other" = "last on another path";
+"sum.long" = "with a detour";
+"sum.other" = "different path";
+"sum.reversed" = "Done the other way round: only the total time is compared.";
+"split.km" = "kilometer %d";
+"split.mi" = "mile %d";
+"split.rest" = "last %1$@ %2$@";
+"sum.say.third" = "A third of that is lost on %@.";
+"sum.say.half" = "Half of that is lost on %@.";
+"sum.say.twothirds" = "Two thirds of that is lost on %@.";
+"sum.say.threequarters" = "Three quarters of that is lost on %@.";
+"sum.say.lost" = "Most time lost: %@.";
+"sum.say.won" = "Most time gained: %@.";
+"count.run" = "%d runs";
+"count.run.one" = "1 run";
+"count.ride" = "%d rides";
+"count.ride.one" = "1 ride";
+"count.walk" = "%d walks";
+"count.walk.one" = "1 walk";
+"today.rings" = "%1$@, %2$d rings.";
+"today.rings.one" = "%@, 1 ring.";
+"today.rings.last" = "%1$@, %2$d of them as rings.";
+"today.rings.green" = "Green is your best time.";
+"offer.title" = "Is this your new loop?";
+"offer.length" = "%1$@: %2$d times %3$@ instead of %4$@.";
+"offer.other" = "%1$@: %2$d times on a different path of the same length.";
+"offer.keeps" = "As its own loop it gets its own best time. The old best time stays.";
+"offer.yes" = "Yes, its own loop";
+"offer.no" = "No, an exception";
+"plus.fine.trial" = "First charge on %1$@: %2$@. Cancel up to 24 hours before under “%3$@”, “%4$@”.";
+"plus.remind" = "We’ll remind you with a notification on %@.";
+"plus.remind.ask" = "Allow notifications and we’ll remind you on %@.";
+"trial.push" = "Your free trial ends on %1$@. Don’t want to continue? Cancel at least 24 hours before in Lapio under “%2$@”, “%3$@”.";

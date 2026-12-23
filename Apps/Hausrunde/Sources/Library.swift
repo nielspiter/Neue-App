@@ -4,42 +4,41 @@ import SwiftData
 /// Speichern und Auswerten auf dem Gerät (SwiftData).
 @MainActor
 enum Library {
-    /// Übliche Länge einer Runde, ohne Umwege und Abkürzungen (`RouteMath.usualLength`).
-    static func length(of route: HomeRoute, in activities: [Activity]) -> Double {
-        RouteMath.usualLength(measured: route.length,
-                              runs: activities.filter { $0.routeID == route.id }.sorted { $0.start < $1.start }.map(\.distance))
+    /// Wie eine Einheit zur Referenz ihrer Runde passt; ohne gespeicherte Angabe entscheidet die Länge.
+    static func fit(_ activity: Activity, on route: HomeRoute) -> RouteFit {
+        activity.fitRaw.flatMap(RouteFit.init(rawValue:))
+            ?? RouteFit.of(points: [], distance: activity.distance, shape: [], length: route.length)
     }
 
-    /// Ganze Runde: höchstens 2 % kürzer (Ungenauigkeit des GPS). Wer weiter abkürzt, vergleicht sich nicht mit der Bestzeit.
-    static func isWhole(_ distance: Double, of length: Double) -> Bool { distance > 0 && distance >= length * 0.98 }
-
-    /// Bestzeit einer Runde: schnellste Einheit über die ganze Runde.
+    /// Bestzeit einer Runde: schnellste Einheit über die ganze Runde. Gibt es keine ganze, gibt es keine Bestzeit.
     static func best(of route: HomeRoute, in activities: [Activity], without: UUID? = nil) -> Activity? {
-        // Was eine ganze Runde ist, hängt immer an allen Einheiten, auch wenn eine davon nicht mit verglichen wird.
-        let length = length(of: route, in: activities)
-        return activities.filter { $0.id != without && $0.routeID == route.id && isWhole($0.distance, of: length) }
-            .min { $0.moving < $1.moving }
+        activities.filter { $0.id != without && $0.routeID == route.id && fit($0, on: route) == .whole }.min { $0.moving < $1.moving }
     }
 
-    /// Abstand zur Bestzeit über die ganze Runde; nil, wenn eine der beiden Einheiten abgekürzt ist (dann wäre die Zahl falsch).
-    static func gap(moving: TimeInterval, distance: Double, to target: RouteTarget) -> TimeInterval? {
-        guard isWhole(distance, of: target.length) else { return nil }
-        if target.best.count > 1, !isWhole(RouteMath.length(target.best), of: target.length) { return nil }
+    /// Abstand zur Bestzeit über die ganze Runde; nil, wenn die Einheit eine Abkürzung oder einen Umweg hat (dann wäre die Zahl falsch).
+    static func gap(moving: TimeInterval, distance: Double, points: [GeoPoint] = [], to target: RouteTarget) -> TimeInterval? {
+        guard RouteFit.of(points: points, distance: distance, shape: target.shape, length: target.length) == .whole else { return nil }
         return RouteMath.shownGap(moving, target.bestTime)
     }
 
-    /// Letzte Einheit im Vergleich zur Bestzeit („zuletzt +36 s“). Wer abgekürzt hat, bekommt keinen Abstand zur ganzen Runde.
-    static func lastText(_ last: Activity, best: Activity, length: Double) -> String {
-        if last.id == best.id { return T("routes.last.best") }
-        guard isWhole(last.distance, of: length) else { return T("routes.last.short") }
-        return T("routes.last", Units.gap(RouteMath.shownGap(last.moving, best.moving)))
+    /// Letzte Einheit im Vergleich zur Bestzeit („zuletzt +36 s“). War sie nicht die ganze Runde, steht da, warum es keinen Abstand gibt.
+    static func lastText(_ last: Activity, best: Activity?, on route: HomeRoute) -> String {
+        switch fit(last, on: route) {
+        case .shorter: return T("routes.last.short")
+        case .longer: return T("routes.last.long")
+        case .other: return T("routes.last.other")
+        case .whole:
+            guard let best, last.id != best.id else { return T("routes.last.best") }
+            return T("routes.last", Units.gap(RouteMath.shownGap(last.moving, best.moving)))
+        }
     }
 
     /// Eine Runde als Satz für VoiceOver, mit denselben Angaben, die in der Zeile zu sehen sind.
     static func spoken(_ route: HomeRoute, in activities: [Activity]) -> String {
-        guard let best = best(of: route, in: activities), let last = runs(of: route, in: activities).first else { return route.name }
-        return [route.name, T("today.best", RouteMath.durationText(best.moving)),
-                lastText(last, best: best, length: length(of: route, in: activities))].joined(separator: ", ")
+        guard let last = runs(of: route, in: activities).first else { return route.name }
+        let best = best(of: route, in: activities)
+        return [route.name, best.map { T("today.best", RouteMath.durationText($0.moving)) }, lastText(last, best: best, on: route)]
+            .compactMap { $0 }.joined(separator: ", ")
     }
 
     static func runs(of route: HomeRoute, in activities: [Activity]) -> [Activity] {
@@ -49,7 +48,7 @@ enum Library {
     /// Ziel für die Aufzeichnung (Bestzeit-Ich) aus einer Runde. `without`: diese Einheit vergleicht sich nicht mit sich selbst.
     static func target(for route: HomeRoute, activities: [Activity], without: UUID? = nil) -> RouteTarget? {
         guard let best = best(of: route, in: activities, without: without) else { return nil }
-        return RouteTarget(id: route.id, name: route.name, sport: route.sport, length: length(of: route, in: activities),
+        return RouteTarget(id: route.id, name: route.name, sport: route.sport, length: route.length,
                            shape: route.shape, best: best.points, bestTime: best.moving)
     }
 
@@ -68,33 +67,139 @@ enum Library {
         return activity
     }
 
-    /// Hausrunden-Erkennung nach dem Speichern.
+    /// Die Runde, zu der eine Spur gehört: zuerst eine, die ganz gelaufen wurde (die gewählte, sonst die mit der ähnlichsten Länge).
+    static func match(points: [GeoPoint], distance: Double, sport: Sport, preferred: UUID? = nil,
+                      routes: [HomeRoute]) -> (route: HomeRoute, fit: RouteFit)? {
+        var hits: [(route: HomeRoute, fit: RouteFit)] = []
+        for route in routes where route.sport == sport {
+            let shape = route.shape
+            guard RouteMatcher.isSameRoute(points, shape) else { continue }
+            hits.append((route: route, fit: RouteFit.of(points: points, distance: distance, shape: shape, length: route.length)))
+        }
+        func rank(_ hit: (route: HomeRoute, fit: RouteFit)) -> (Int, Int, Double) {
+            (hit.fit == .whole ? 0 : 1, hit.route.id == preferred ? 0 : 1, abs(hit.route.length - distance))
+        }
+        return hits.min { rank($0) < rank($1) }
+    }
+
+    /// Hausrunden-Erkennung nach dem Speichern (Regel in `RouteFit`).
     static func assign(_ activity: Activity, context: ModelContext, preferred: UUID? = nil) {
         let routes = (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []
         let all = (try? context.fetch(FetchDescriptor<Activity>(sortBy: [SortDescriptor(\.start, order: .reverse)]))) ?? []
         let pts = activity.points
-        // Auf einer Runde gestartet: passt die Spur wirklich, zählt sie dort.
-        if let preferred, let r = routes.first(where: { $0.id == preferred }), RouteMatcher.isSameRoute(pts, r.shape) {
-            activity.routeID = r.id
+        if let hit = match(points: pts, distance: activity.distance, sport: activity.sport, preferred: preferred, routes: routes) {
+            activity.routeID = hit.route.id
+            activity.fitRaw = hit.fit.rawValue
+            considerOffer(hit.route, all: all)
             return
         }
         let loose = all.filter { $0.routeID == nil && $0.id != activity.id }.prefix(200)
-        let match = RouteBook.classify(
-            points: pts, sport: activity.sport,
-            routes: routes.map { RouteBook.RouteRef(id: $0.id, sport: $0.sport, shape: $0.shape) },
-            loose: loose.map { RouteBook.TrackRef(id: $0.id, sport: $0.sport, points: $0.points) })
-        switch match {
-        case .route(let id):
-            activity.routeID = id
-        case .newRoute(let partner):
-            let route = HomeRoute(name: defaultName(length: activity.distance, count: routes.count + 1),
-                                  sport: activity.sport, length: activity.distance, shape: RouteBook.shape(of: pts))
-            context.insert(route)
-            activity.routeID = route.id
-            all.first(where: { $0.id == partner })?.routeID = route.id
-        case .none:
-            break
+        let found = RouteBook.classify(points: pts, sport: activity.sport, routes: [],
+                                       loose: loose.map { RouteBook.TrackRef(id: $0.id, sport: $0.sport, points: $0.points) })
+        guard case .newRoute(let id) = found, let partner = all.first(where: { $0.id == id }) else { return }
+        makeRoute(from: [partner, activity], count: routes.count + 1, context: context)
+    }
+
+    /// Neue Runde aus mindestens zwei Einheiten; die längste ist die Referenz, die anderen werden an ihr gemessen.
+    @discardableResult
+    private static func makeRoute(from runs: [Activity], count: Int, context: ModelContext) -> HomeRoute? {
+        guard let first = runs.max(by: { $0.distance < $1.distance }) else { return nil }
+        let route = HomeRoute(name: defaultName(length: first.distance, count: count), sport: first.sport, length: first.distance,
+                              shape: RouteBook.shape(of: first.points))
+        route.rule = 1
+        context.insert(route)
+        for run in runs {
+            run.routeID = route.id
+            measure(run, on: route)
         }
+        return route
+    }
+
+    private static func measure(_ activity: Activity, on route: HomeRoute) {
+        activity.fitRaw = RouteFit.of(points: activity.points, distance: activity.distance, shape: route.shape, length: route.length).rawValue
+    }
+
+    // MARK: Ist das deine neue Runde?
+
+    private static func similar(_ a: Double, _ b: Double) -> Bool { abs(a - b) <= max(a, b) * 0.035 }
+
+    /// Einheiten auf dieser Runde, die nicht die ganze Runde waren und so lang sind wie die, nach der gefragt wird. Neueste zuerst.
+    static func offered(_ route: HomeRoute, in activities: [Activity]) -> [Activity] {
+        guard let length = route.offer else { return [] }
+        return runs(of: route, in: activities).filter { fit($0, on: route) != .whole && similar($0.distance, length) }
+    }
+
+    /// Dreimal auf dieselbe Weise anders: Dann wird gefragt, je Strecke höchstens einmal. Wurde die Runde selbst erst einmal ganz
+    /// gelaufen, genügen zwei, denn dann kann auch ihre Referenz der Ausreißer sein. Die Runde selbst bleibt, wie sie ist.
+    private static func considerOffer(_ route: HomeRoute, all: [Activity]) {
+        guard route.offer == nil else { return }
+        let mine = runs(of: route, in: all), odd = mine.filter { fit($0, on: route) != .whole }
+        let enough = mine.count - odd.count > 1 ? 3 : 2
+        guard odd.count >= enough, let latest = odd.first, !route.asked.contains(where: { similar($0, latest.distance) }) else { return }
+        if alike(latest, among: odd).count >= enough { route.offer = latest.distance }
+    }
+
+    /// `run` und alle Einheiten, die ganz auf demselben Weg waren.
+    private static func alike(_ run: Activity, among runs: [Activity]) -> [Activity] {
+        let shape = RouteBook.shape(of: run.points)
+        return runs.filter {
+            $0.id == run.id || RouteFit.of(points: $0.points, distance: $0.distance, shape: shape, length: run.distance) == .whole
+        }
+    }
+
+    /// Antwort auf die Frage. Ja: Die Einheiten bekommen eine eigene Runde. Nein: Sie bleiben, wo sie sind.
+    static func answerOffer(_ route: HomeRoute, isNewRoute: Bool, context: ModelContext) {
+        guard let length = route.offer else { return }
+        let all = (try? context.fetch(FetchDescriptor<Activity>())) ?? []
+        let odd = offered(route, in: all)
+        route.offer = nil
+        route.askedRaw = (route.asked + [length]).map { String(Int($0.rounded())) }.joined(separator: ",")
+        if isNewRoute, let latest = odd.first {
+            let runs = alike(latest, among: odd)
+            let count = (try? context.fetchCount(FetchDescriptor<HomeRoute>())) ?? 1
+            if runs.count > 1 { makeRoute(from: runs, count: count + 1, context: context) }
+        }
+        try? context.save()
+    }
+
+    // MARK: Ältere Fassungen
+
+    /// Runden aus älteren Fassungen merkten sich die Länge der zweiten Einheit, auch wenn die abgekürzt war. Einmalig wird die längere
+    /// der beiden ersten zur Referenz, und jede Einheit wird an ihr gemessen. Keine Einheit wird gelöscht oder einer anderen Runde zugeteilt.
+    static func upgrade(context: ModelContext) async {
+        let routes = (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []
+        let all = (try? context.fetch(FetchDescriptor<Activity>(sortBy: [SortDescriptor(\.start)]))) ?? []
+        for route in routes where route.rule == nil {
+            let firstTwo = Array(all.lazy.filter { $0.routeID == route.id && $0.points.count > 1 }.prefix(2))
+            if let first = firstTwo.max(by: { $0.distance < $1.distance }) {
+                route.setReference(length: first.distance, shape: RouteBook.shape(of: first.points))
+            }
+            route.rule = 1
+        }
+        var touched: Set<UUID> = []
+        for activity in all {
+            // Zwischendurch kann etwas gelöscht worden sein.
+            guard activity.modelContext != nil, activity.fitRaw == nil else { continue }
+            guard let id = activity.routeID, let route = routes.first(where: { $0.modelContext != nil && $0.id == id }) else { continue }
+            measure(activity, on: route)
+            touched.insert(id)
+            // Bei vielen Einheiten bleibt die App dazwischen bedienbar.
+            await Task.yield()
+        }
+        guard !touched.isEmpty else { return }
+        for route in routes where route.modelContext != nil && touched.contains(route.id) { considerOffer(route, all: all.filter { $0.modelContext != nil }) }
+        try? context.save()
+    }
+
+    /// Runde auflösen: Die Einheiten bleiben im Verlauf.
+    static func remove(_ route: HomeRoute, context: ModelContext) {
+        let id = route.id
+        for run in (try? context.fetch(FetchDescriptor<Activity>())) ?? [] where run.routeID == id {
+            run.routeID = nil
+            run.fitRaw = nil
+        }
+        context.delete(route)
+        try? context.save()
     }
 
     static func defaultName(length: Double, count: Int) -> String {

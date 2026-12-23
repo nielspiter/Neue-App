@@ -31,7 +31,6 @@
 "routes.empty" = "Aún no hay rutas. Haz el mismo recorrido dos veces y aparecerá aquí con tu mejor tiempo.";
 "routes.best" = "Mejor tiempo";
 "routes.last" = "última %@";
-"routes.footer" = "Un recorrido se convierte en ruta de casa cuando lo haces dos veces. La diferencia en directo con tu mejor tiempo es parte de Plus.";
 "route.name" = "Nombre de la ruta";
 "route.runs" = "%d salidas";
 "route.remove" = "Quitar ruta";
@@ -195,7 +194,6 @@
 "core.trial.reminder.detail.ask" = "Si permites las notificaciones, te avisaremos cuando la prueba esté por terminar.";
 "core.trial.start.title" = "Día %d";
 "core.trial.start.detail" = "Empieza la suscripción. Cancelar antes no cuesta nada.";
-"core.trial.notification" = "Tu prueba gratis termina mañana. Si quieres seguir, no tienes que hacer nada.";
 
 /* Funktionsprüfung 21.12.2026 */
 "rec.behindYou" = "por detrás de tu mejor tiempo";
@@ -229,7 +227,6 @@
 "plus.amount.year" = "%@ al año";
 "plus.amount.month" = "%@ al mes";
 "plus.fine" = "%@. Se renueva hasta que canceles.";
-"plus.fine.trial" = "Primer cargo el %1$@: %2$@. Cancelable hasta 24 horas antes.";
 "plus.pending" = "La compra espera aprobación.";
 "plus.restore" = "Restaurar";
 "plus.terms" = "Condiciones";
@@ -248,5 +245,39 @@
 "routes.last.short" = "última más corta";
 "today.first.run" = "Corre un recorrido dos veces y será tu ruta de casa.";
 "today.first.ride" = "Haz un recorrido en bici dos veces y será tu ruta de casa.";
-"today.times" = "ya %d veces";
-"today.times.one" = "ya una vez";
+"core.trial.notification" = "Tu prueba gratuita termina pronto. Si no quieres continuar, cancela al menos 24 horas antes del final: Ajustes del iPhone, tu nombre, Suscripciones.";
+"routes.footer" = "Un recorrido se convierte en ruta de casa cuando lo haces dos veces. La diferencia en directo con tu mejor tiempo es parte de Plus. Para el mejor tiempo solo cuenta la vuelta completa, nunca un atajo.";
+"routes.last.long" = "última con rodeo";
+"routes.last.other" = "última por otro camino";
+"sum.long" = "con rodeo";
+"sum.other" = "otro camino";
+"sum.reversed" = "En sentido contrario: solo se compara el tiempo total.";
+"split.km" = "kilómetro %d";
+"split.mi" = "milla %d";
+"split.rest" = "%1$@ %2$@ al final";
+"sum.say.third" = "Un tercio lo pierdes en el %@.";
+"sum.say.half" = "La mitad la pierdes en el %@.";
+"sum.say.twothirds" = "Dos tercios los pierdes en el %@.";
+"sum.say.threequarters" = "Tres cuartos los pierdes en el %@.";
+"sum.say.lost" = "Donde más pierdes: %@.";
+"sum.say.won" = "Donde más ganas: %@.";
+"count.run" = "%d carreras";
+"count.run.one" = "1 carrera";
+"count.ride" = "%d salidas";
+"count.ride.one" = "1 salida";
+"count.walk" = "%d paseos";
+"count.walk.one" = "1 paseo";
+"today.rings" = "%1$@, %2$d anillos.";
+"today.rings.one" = "%@, 1 anillo.";
+"today.rings.last" = "%1$@, %2$d de ellas como anillos.";
+"today.rings.green" = "El verde es tu mejor tiempo.";
+"offer.title" = "¿Es esta tu nueva ruta?";
+"offer.length" = "%1$@: %2$d veces %3$@ en vez de %4$@.";
+"offer.other" = "%1$@: %2$d veces por otro camino igual de largo.";
+"offer.keeps" = "Como ruta propia tendrá su propio mejor tiempo. El anterior se conserva.";
+"offer.yes" = "Sí, ruta propia";
+"offer.no" = "No, excepción";
+"plus.fine.trial" = "Primer cargo el %1$@: %2$@. Cancela hasta 24 horas antes en «%3$@», «%4$@».";
+"plus.remind" = "Te lo recordamos con un aviso el %@.";
+"plus.remind.ask" = "Si permites avisos, te lo recordamos el %@.";
+"trial.push" = "Tu prueba gratuita termina el %1$@. ¿No quieres seguir? Cancela al menos 24 horas antes en Lapio, en «%2$@», «%3$@».";

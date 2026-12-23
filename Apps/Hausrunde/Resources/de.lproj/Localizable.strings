@@ -31,7 +31,6 @@
 "routes.empty" = "Noch keine Hausrunde. Lauf oder fahr eine Strecke zweimal – dann erscheint sie hier mit Bestzeit.";
 "routes.best" = "Bestzeit";
 "routes.last" = "zuletzt %@";
-"routes.footer" = "Eine Strecke wird zur Hausrunde, sobald du sie zweimal gleich gelaufen oder gefahren bist. Der Live-Abstand zur Bestzeit gehört zu Plus.";
 "route.name" = "Name der Runde";
 "route.runs" = "%d Einheiten";
 "route.remove" = "Runde auflösen";
@@ -195,7 +194,6 @@
 "core.trial.reminder.detail.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich, dass der Test bald endet.";
 "core.trial.start.title" = "Tag %d";
 "core.trial.start.detail" = "Das Abo startet. Vorher kündigen kostet nichts.";
-"core.trial.notification" = "Dein Gratis-Test endet morgen. Wenn du weitermachen willst, musst du nichts tun.";
 
 /* Funktionsprüfung 21.12.2026 */
 "rec.behindYou" = "hinter deiner Bestzeit";
@@ -229,7 +227,6 @@
 "plus.amount.year" = "%@ im Jahr";
 "plus.amount.month" = "%@ im Monat";
 "plus.fine" = "%@. Verlängert sich, bis du kündigst.";
-"plus.fine.trial" = "Erste Abbuchung am %1$@: %2$@. Kündbar bis 24 Stunden vorher.";
 "plus.pending" = "Der Kauf wartet noch auf eine Freigabe.";
 "plus.restore" = "Wiederherstellen";
 "plus.terms" = "Bedingungen";
@@ -248,5 +245,39 @@
 "routes.last.short" = "zuletzt kürzer";
 "today.first.run" = "Lauf eine Strecke zweimal, dann wird sie deine Hausrunde.";
 "today.first.ride" = "Fahr eine Strecke zweimal, dann wird sie deine Hausrunde.";
-"today.times" = "schon %d-mal";
-"today.times.one" = "schon einmal";
+"core.trial.notification" = "Dein Gratis-Test endet bald. Wenn du nicht weitermachen willst, kündige spätestens 24 Stunden vor dem Ende: iPhone-Einstellungen, dein Name, Abonnements.";
+"routes.footer" = "Eine Strecke wird zur Hausrunde, sobald du sie zweimal gleich gelaufen oder gefahren bist. Der Live-Abstand zur Bestzeit gehört zu Plus. Als Bestzeit zählt nur die ganze Runde, keine Abkürzung.";
+"routes.last.long" = "zuletzt mit Umweg";
+"routes.last.other" = "zuletzt andere Strecke";
+"sum.long" = "mit Umweg";
+"sum.other" = "andere Strecke";
+"sum.reversed" = "Andersherum unterwegs: Verglichen wird nur die Gesamtzeit.";
+"split.km" = "Kilometer %d";
+"split.mi" = "Meile %d";
+"split.rest" = "letzte %1$@ %2$@";
+"sum.say.third" = "Ein Drittel davon verlierst du auf %@.";
+"sum.say.half" = "Die Hälfte davon verlierst du auf %@.";
+"sum.say.twothirds" = "Zwei Drittel davon verlierst du auf %@.";
+"sum.say.threequarters" = "Drei Viertel davon verlierst du auf %@.";
+"sum.say.lost" = "Am meisten verloren: %@.";
+"sum.say.won" = "Am meisten gewonnen: %@.";
+"count.run" = "%d Läufe";
+"count.run.one" = "1 Lauf";
+"count.ride" = "%d Fahrten";
+"count.ride.one" = "1 Fahrt";
+"count.walk" = "%d Spaziergänge";
+"count.walk.one" = "1 Spaziergang";
+"today.rings" = "%1$@, %2$d Ringe.";
+"today.rings.one" = "%@, 1 Ring.";
+"today.rings.last" = "%1$@, davon %2$d als Ringe.";
+"today.rings.green" = "Grün ist deine Bestzeit.";
+"offer.title" = "Ist das deine neue Runde?";
+"offer.length" = "%1$@: %2$d-mal %3$@ statt %4$@.";
+"offer.other" = "%1$@: %2$d-mal eine andere Strecke, gleich lang.";
+"offer.keeps" = "Als eigene Runde bekommt sie eine eigene Bestzeit. Die alte Bestzeit bleibt.";
+"offer.yes" = "Ja, eigene Runde";
+"offer.no" = "Nein, Ausnahme";
+"plus.fine.trial" = "Erste Abbuchung am %1$@: %2$@. Kündigen bis 24 Stunden vorher unter „%3$@“, „%4$@“.";
+"plus.remind" = "Wir erinnern dich am %@ per Mitteilung.";
+"plus.remind.ask" = "Erlaubst du Mitteilungen, erinnern wir dich am %@.";
+"trial.push" = "Dein Gratis-Test endet am %1$@. Nicht weitermachen? Kündige spätestens 24 Stunden vorher in Lapio unter „%2$@“, „%3$@“.";

@@ -22,10 +22,12 @@ struct RoutesView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("routes.title")).font(S.head(30)).foregroundStyle(S.ink)
                             .accessibilityAddTraits(.isHeader)
-                        Text(T("routes.summary", routes.count, activities.filter { $0.routeID != nil }.count))
-                            .font(S.text(14)).foregroundStyle(S.sub)
+                        if !size.isAccessibilitySize {
+                            Text(T("routes.summary", routes.count, activities.filter { $0.routeID != nil }.count))
+                                .font(S.text(14)).foregroundStyle(S.sub)
+                        }
                     }
-                    SegmentRow(items: [("all", T("routes.all")), ("run", T("sport.run")), ("ride", T("sport.ride"))], selection: $filter)
+                    SegmentRow(items: [("all", T("routes.all")), ("run", T("sport.run")), ("ride", T("sport.ride"))], selection: $filter, menu: true)
                     if shown.isEmpty {
                         Bib(holes: false) {
                             Text(T("routes.empty")).font(S.text(15)).foregroundStyle(S.sub)
@@ -52,21 +54,20 @@ struct RoutesView: View {
         let runs = Library.runs(of: route, in: activities)
         let best = Library.best(of: route, in: activities)
         let last = runs.first
-        let length = Library.length(of: route, in: activities)
         let large = size.isAccessibilitySize
         let shape = RouteGlyph(points: route.shape, lineWidth: 3, showsStart: false)
         let name = VStack(alignment: .leading, spacing: 2) {
             Text(route.name).font(S.text(20, weight: .semibold)).foregroundStyle(S.ink)
                 .lineLimit(2).multilineTextAlignment(.leading)
-            Text("\(Units.distance(length)) \(Units.distanceUnit) · \(runs.count)×")
+            Text("\(Units.distance(route.length)) \(Units.distanceUnit) · \(runs.count)×")
                 .font(S.text(13)).foregroundStyle(S.sub)
         }
         let time = VStack(alignment: large ? .leading : .trailing, spacing: 0) {
             Text(best.map { RouteMath.durationText($0.moving) } ?? "–")
                 .font(S.light(32)).foregroundStyle(S.ink).monospacedDigit()
                 .lineLimit(1).fixedSize()
-            if let last, let best {
-                Text(Library.lastText(last, best: best, length: length)).font(S.text(13)).foregroundStyle(S.sub).monospacedDigit()
+            if let last {
+                Text(Library.lastText(last, best: best, on: route)).font(S.text(13)).foregroundStyle(S.sub).monospacedDigit()
             }
         }
         return NavigationLink(value: route.id) {
@@ -129,8 +130,12 @@ struct RouteDetailView: View {
                 ForEach(runs) { a in
                     Button { open = a } label: {
                         HStack {
-                            Text(a.start.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageChoice.locale)))
-                                .font(S.text(15)).foregroundStyle(S.ink)
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(a.start.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageChoice.locale)))
+                                    .font(S.text(15)).foregroundStyle(S.ink)
+                                // Warum eine schnelle Zeit nicht die Bestzeit ist, steht dabei.
+                                if let why = Library.fit(a, on: route).word { Text(why).font(S.text(13)).foregroundStyle(S.sub) }
+                            }
                             Spacer()
                             if a.id == best?.id {
                                 Text(T("routes.best")).font(S.text(13, weight: .semibold)).foregroundStyle(S.ink)
@@ -152,9 +157,7 @@ struct RouteDetailView: View {
         .sheet(item: $open) { a in SummaryView(mode: .saved(a)) { open = nil } }
         .confirmationDialog(T("route.remove"), isPresented: $confirmRemove, titleVisibility: .visible) {
             Button(T("route.remove"), role: .destructive) {
-                for a in runs { a.routeID = nil }
-                context.delete(route)
-                try? context.save()
+                Library.remove(route, context: context)
                 dismiss()
             }
         }
