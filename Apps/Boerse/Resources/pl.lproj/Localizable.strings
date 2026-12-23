@@ -249,7 +249,6 @@
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Wartość portfela";
-"depot.value.source" = "Według dokumentów · stan na %@";
 "depot.spread.title" = "Jak rozkłada się wartość";
 "depot.analysis.link" = "Analiza";
 "depot.period" = "%@ · według dokumentów do %@";
@@ -308,7 +307,6 @@
 "pay.year" = "Rocznie";
 "pay.month" = "Miesięcznie";
 "pay.per" = "za %@";
-"pay.cheaper" = "Taniej w przeliczeniu na miesiąc";
 "pay.trial.note" = "Bezpłatny okres próbny: %d dni";
 "pay.period.year" = "rok";
 "pay.period.month" = "miesiąc";
@@ -347,7 +345,6 @@
 "source.hand" = "Wprowadzone ręcznie, operacja z %@";
 "source.price.hand" = "Liczba sztuk × kurs. Kurs %1$@ wprowadzono ręcznie %2$@.";
 "source.old" = "%1$@ z %2$@, odczytane z dokumentu. Wiersze nie były wtedy jeszcze zapisywane.";
-"profile.data.line" = "Zapisane pozycje: %1$@, dokumenty: %2$@. Tylko na tym iPhonie.";
 "disclaimer.line" = "To nie jest porada inwestycyjna ani podatkowa.";
 "depot.empty.line" = "Tutaj powstanie Twój portfel.";
 "plan.a" = "Zrób zdjęcie";
@@ -369,3 +366,20 @@
 "order.ask" = "%1$@ kupiono i sprzedano „%2$@”. Co było pierwsze?";
 "order.buy" = "Najpierw kupno";
 "order.sell" = "Najpierw sprzedaż";
+"depot.from.one" = "Z %@ dokumentu";
+"depot.from.few" = "Z %@ dokumentów";
+"depot.from.many" = "Z %@ dokumentów";
+"depot.from.hand" = "Wpisane ręcznie";
+"depot.asof" = "stan na %@";
+"count.positions.one" = "%@ pozycja";
+"count.positions.few" = "%@ pozycje";
+"count.positions.many" = "%@ pozycji";
+"count.slips.one" = "%@ dokument";
+"count.slips.few" = "%@ dokumenty";
+"count.slips.many" = "%@ dokumentów";
+"profile.data.where" = "Tylko na tym iPhonie";
+"analysis.costs.line" = "%@ kosztów funduszy rocznie, szacunek";
+"analysis.costs.line.all" = "%@ kosztów bieżących rocznie, szacunek";
+"analysis.costs.how" = "Jak to policzono";
+"pay.slip.net" = "Dywidenda netto";
+"pay.perMonthValue" = "czyli %@ miesięcznie";

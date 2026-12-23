@@ -410,6 +410,44 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(Herkunft.von(beleg, wert: 100).markiert, 1)
     }
 
+    // D1: Titel oben, Rechnung nur, wenn sie wirklich aufgeht.
+    func testSheetNamesSlipAndShowsOnlyTrueSums() {
+        let kauf = Buchung(datum: tag(11, 18), art: .kauf, isin: isin, name: "FTSE All-World", stueck: 5, kurs: 126.10, betrag: 630.50, quelle: .dokument)
+        kauf.belegZeilen = "Stück 5\nKurs EUR 126,10\nKurswert EUR 630,50\nAusmachender Betrag EUR 632,00"
+        let h = Herkunft.von(kauf, wert: 630.50)
+        XCTAssertEqual(h.titel, T("source.from", T("booking.buy"), tag(11, 18).local(date: .numeric, time: .omitted)))
+        XCTAssertEqual(h.kopf, "FTSE All-World")
+        XCTAssertTrue(h.fuss.isEmpty, "Datum steht nur im Titel")
+        XCTAssertEqual(h.rechnung, 5.0.eingabe + " × " + 126.10.geld + " = " + 630.50.geld)
+        // Anderer Betrag desselben Belegs, krummer Kurs, gerundeter Betrag: keine Rechnung.
+        XCTAssertNil(Herkunft.von(kauf, wert: 632).rechnung)
+        kauf.kurs = 126.1004
+        XCTAssertNil(Herkunft.von(kauf, wert: 630.50).rechnung)
+        kauf.kurs = 126.10
+        kauf.betrag = 630.51
+        XCTAssertNil(Herkunft.von(kauf, wert: 630.51).rechnung)
+    }
+
+    // D2, D6: Einzahl, Mehrzahl und die polnische Form für 2 bis 4.
+    func testCountsUseTheRightWord() {
+        XCTAssertEqual(Anzahl.form(1, sprache: "de"), "one")
+        XCTAssertEqual(Anzahl.form(0, sprache: "de"), "many")
+        XCTAssertEqual(Anzahl.form(0, sprache: "fr"), "one")
+        XCTAssertEqual([1, 2, 4, 5, 12, 14, 22, 25, 112].map { Anzahl.form($0, sprache: "pl") },
+                       ["one", "few", "few", "many", "many", "many", "few", "many", "many"])
+        XCTAssertEqual(Anzahl.form(3, sprache: "en"), "many")
+        for key in ["depot.from", "count.positions", "count.slips"] {
+            for form in ["one", "few", "many"] { XCTAssertNotEqual(T(key + "." + form, "3"), key + "." + form) }
+        }
+    }
+
+    func testDepotSourceSaysWhereTheValueComesFrom() {
+        let stand = tag(12, 18)
+        XCTAssertTrue(DepotView.quelle(belege: 16, beispiel: false, stand: stand).contains("16"))
+        XCTAssertTrue(DepotView.quelle(belege: 0, beispiel: false, stand: stand).hasPrefix(T("depot.from.hand")))
+        XCTAssertEqual(DepotView.quelle(belege: 16, beispiel: true, stand: stand), T("depot.value.demo", stand.local(date: .numeric, time: .omitted)))
+    }
+
     // Beispieldaten: Jede Ausschüttung passt zur Stückzahl an ihrem Tag, Betrag = Stück × Betrag je Stück, kein Wochenende.
     func testDemoPayoutsMatchHoldings() throws {
         DemoDaten.insert(into: context)

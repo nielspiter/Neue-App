@@ -82,7 +82,8 @@ struct PositionView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .depotKarte()
+        // Ohne Kasten: Der Text steht auf derselben Kante wie alles andere.
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// „Was habe ich?“: Stückzahl groß, darunter die Zeitleiste aus Käufen, Verkäufen und Kapitalmaßnahmen.

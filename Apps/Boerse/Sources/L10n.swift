@@ -54,6 +54,19 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: AppSprache.bundle.localizedString(forKey: key, value: nil, table: nil), locale: AppSprache.locale, arguments: args)
 }
 
+/// Wörter in der richtigen Zahl: „1 Beleg“, „16 Belege“; Polnisch kennt dazwischen eine eigene Form für 2 bis 4.
+enum Anzahl {
+    static func form(_ n: Int, sprache: String) -> String {
+        if n == 1 || (n == 0 && sprache == "fr") { return "one" }
+        if sprache == "pl", (2...4).contains(n % 10), !(12...14).contains(n % 100) { return "few" }
+        return "many"
+    }
+
+    static func text(_ n: Int, _ schluessel: String) -> String {
+        T(schluessel + "." + form(n, sprache: AppSprache.code), String(n))
+    }
+}
+
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppSprache.locale)) }

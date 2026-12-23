@@ -11,6 +11,7 @@ struct AuswertungView: View {
     @Query(sort: \Buchung.datum, order: .reverse) private var buchungen: [Buchung]
     @AppStorage(DepotEinstellung.depotgebuehrKey) private var depotgebuehr = 0.0
     @State private var merkmal: Rechner.Merkmal = .land
+    @State private var herkunft: Herkunft?
 
     private var daten: [PositionsDaten] { positionen.map(\.daten) }
 
@@ -34,6 +35,7 @@ struct AuswertungView: View {
             .padding(stil.rand)
         }
         .grundFlaeche()
+        .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
         .navigationTitle(T("analysis.title"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -137,8 +139,8 @@ struct AuswertungView: View {
                 Text(ter.fehlt > 0 ? T("analysis.costs.atleast", Self.euroText(jeHundert, stellen: 2)) : Self.euroText(jeHundert, stellen: 2))
                     .font(stil.gesamtwertStark)
                     .foregroundStyle(stil.tinte)
-                Text(T("analysis.costs.sum", kosten.laufend.geld, kosten.depotgebuehr.geld, kosten.fondskosten.geld))
-                    .font(stil.text)
+                Text(T(kosten.depotgebuehr > 0 ? "analysis.costs.line.all" : "analysis.costs.line", kosten.laufend.geld))
+                    .font(stil.zeile)
                     .foregroundStyle(stil.gedaempft)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -154,16 +156,20 @@ struct AuswertungView: View {
                     }
                 }
             }
-            Text(T("analysis.costs.once", kosten.ordergebuehren.geld))
-                .font(stil.text)
-                .foregroundStyle(stil.gedaempft)
-                .fixedSize(horizontal: false, vertical: true)
-            if ter.fehlt == 0, kosten.fondskosten > 0 {
-                Text(T("analysis.xray.funds", kosten.fondskosten.geld))
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
-                    .fixedSize(horizontal: false, vertical: true)
+            Button {
+                let saetze: [String?] = [nichtsBekannt ? nil : T("analysis.costs.sum", kosten.laufend.geld, kosten.depotgebuehr.geld, kosten.fondskosten.geld),
+                              T("analysis.costs.once", kosten.ordergebuehren.geld),
+                              ter.fehlt == 0 && kosten.fondskosten > 0 ? T("analysis.xray.funds", kosten.fondskosten.geld) : nil]
+                herkunft = Herkunft(titel: T("analysis.costs.how"), fuss: saetze.compactMap { $0 }.joined(separator: "\n\n"))
+            } label: {
+                HStack(spacing: 5) {
+                    Text(T("analysis.costs.how"))
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
+                }
+                .font(stil.textStark).foregroundStyle(stil.akzent).frame(minHeight: 44).contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("costsHow")
         }
         .accessibilityElement(children: .contain)
     }

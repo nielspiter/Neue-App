@@ -249,7 +249,6 @@
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Waarde van de portefeuille";
-"depot.value.source" = "Volgens uw documenten · stand %@";
 "depot.spread.title" = "Hoe de waarde verdeeld is";
 "depot.analysis.link" = "Analyse";
 "depot.period" = "%@ · volgens uw stukken tot %@";
@@ -308,7 +307,6 @@
 "pay.year" = "Jaarlijks";
 "pay.month" = "Maandelijks";
 "pay.per" = "per %@";
-"pay.cheaper" = "Goedkoper per maand";
 "pay.trial.note" = "%d dagen gratis proberen";
 "pay.period.year" = "jaar";
 "pay.period.month" = "maand";
@@ -347,7 +345,6 @@
 "source.hand" = "Door u ingevoerd, boeking van %@";
 "source.price.hand" = "Stuks × koers. U hebt de koers van %1$@ op %2$@ ingevoerd.";
 "source.old" = "%1$@ van %2$@, uit uw document gelezen. De regels werden toen nog niet bewaard.";
-"profile.data.line" = "Bewaard: posities %1$@, documenten %2$@. Alleen op deze iPhone.";
 "disclaimer.line" = "Geen beleggings- of belastingadvies.";
 "depot.empty.line" = "Hier ontstaat uw portefeuille.";
 "plan.a" = "Fotograferen";
@@ -369,3 +366,20 @@
 "order.ask" = "Op %1$@ hebt u “%2$@” gekocht en verkocht. Wat was eerst?";
 "order.buy" = "Eerst de aankoop";
 "order.sell" = "Eerst de verkoop";
+"depot.from.one" = "Uit %@ afschrift";
+"depot.from.few" = "Uit %@ afschriften";
+"depot.from.many" = "Uit %@ afschriften";
+"depot.from.hand" = "Door u ingevoerd";
+"depot.asof" = "stand %@";
+"count.positions.one" = "%@ positie";
+"count.positions.few" = "%@ posities";
+"count.positions.many" = "%@ posities";
+"count.slips.one" = "%@ afschrift";
+"count.slips.few" = "%@ afschriften";
+"count.slips.many" = "%@ afschriften";
+"profile.data.where" = "Alleen op deze iPhone";
+"analysis.costs.line" = "%@ fondskosten per jaar, geschat";
+"analysis.costs.line.all" = "%@ lopende kosten per jaar, geschat";
+"analysis.costs.how" = "Zo gerekend";
+"pay.slip.net" = "Netto dividend";
+"pay.perMonthValue" = "komt neer op %@ per maand";

@@ -40,11 +40,12 @@ struct Stil {
     var aufTaste: Color = Stil.farbe(0xFFFFFF, 0x0E1014)
     /// Farben der Abschnitte im Streuungs-Balken (kühl, gut unterscheidbar, Reihenfolge fest).
     var streuung: [Color] = [
+        // Nachbarn wechseln zwischen dunkel und hell, damit jede Grenze auf Armlänge zu sehen ist.
         Stil.farbe(0x005C6F, 0x5CC3D6),
+        Stil.farbe(0x8FC1CC, 0x2F6B77),
+        Stil.farbe(0x3F6EA6, 0x8FB4EA),
+        Stil.farbe(0xA9B4C6, 0x55627A),
         Stil.farbe(0x2E8A9C, 0x3FA3B5),
-        Stil.farbe(0x7FB3BC, 0x4E8A94),
-        Stil.farbe(0x3C7DBF, 0x7FB2E6),
-        Stil.farbe(0x9AA6B8, 0x6E7889),
         Stil.farbe(0xCDD3DC, 0x454C58)
     ]
 
@@ -60,11 +61,15 @@ struct Stil {
     /// Die Marke, das Markenzeichen von Belego: Fläche und Rand um eine belegte Zahl.
     var markeFlaeche: Color = Stil.farbe(0xDCEEF3, 0x12343C)
     var markeRand: Color = Stil.farbe(0x02596D, 0x5CC1D3)
+    /// Kante des gezeigten Belegs.
+    var papierRand: Color = Stil.farbe(0xC9D8DB, 0x35484D)
 
     // MARK: Schriften (Sora für Zahlen/Titel, Figtree für Text; Rangordnung: Gesamtwert groß und leicht, Titel, Abschnitt, Text, Notiz)
 
     /// Gesamtwert des Depots (die eine große, leichte Zahl).
     var gesamtwert: Font = Stil.schrift(.sora, .light, 32, .largeTitle)
+    /// Depotwert auf dem Start: die größte Zahl der App.
+    var depotwert: Font = Stil.schrift(.sora, .light, 44, .largeTitle)
     /// Betrag im Kopfsatz (etwas kräftiger als der Satz).
     var gesamtwertStark: Font = Stil.schrift(.sora, .semibold, 32, .largeTitle)
     /// Titel einer Ansicht.
@@ -329,6 +334,31 @@ extension View {
     func belegMarke() -> some View {
         background(stil.markeFlaeche, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(stil.markeRand, lineWidth: 1))
+    }
+}
+
+extension View {
+    /// Dieselbe Marke als Textmarker: ein Streifen hinter der unteren Hälfte der Ziffern, ohne Rahmen.
+    func markerStreifen() -> some View {
+        background(alignment: .bottom) {
+            GeometryReader { geo in
+                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(stil.markeFlaeche)
+                    .frame(height: geo.size.height * 0.4)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .offset(y: -geo.size.height * 0.1)
+            }
+            .padding(.horizontal, -4)
+        }
+    }
+
+    /// Papier eines Belegs: weiße Fläche mit feiner Kante, fast ohne Rundung.
+    func papier() -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: 4, style: .continuous).fill(stil.grund)
+                    .shadow(color: .black.opacity(0.07), radius: 9, x: 0, y: 5)
+            }
+            .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(stil.papierRand, lineWidth: 1))
     }
 }
 

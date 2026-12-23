@@ -28,10 +28,17 @@ struct WillkommensBild: View {
     }
 }
 
-/// Bezahlseite: nur die markierte Zeile.
+/// Bezahlseite: eine kleine Gutschrift, die gesuchte Zeile in der Marke.
 struct KassenBild: View {
     var body: some View {
-        PapierZeile(links: T("field.amount"), rechts: 2960.5.geldImmer, markiert: true)
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        VStack(spacing: 0) {
+            PapierZeile(links: T("field.gross"), rechts: 64.0.geldImmer, blass: true)
+            PapierZeile(links: T("field.taxes"), rechts: 9.6.geldImmer, blass: true)
+            PapierZeile(links: T("pay.slip.net"), rechts: 54.4.geldImmer, markiert: true)
+        }
+        .padding(.vertical, 2)
+        .papier()
+        .padding(.horizontal, 7).padding(.vertical, 4)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }

@@ -133,32 +133,44 @@ struct DepotView: View {
 
     // MARK: Teile
 
-    /// „Depotwert“, der Betrag groß und leicht, darunter Quelle und Stand.
+    /// Der Betrag groß und leicht auf dem Textmarker, darunter der Weg zu seiner Herleitung. Beides öffnet das Belegblatt.
     private var kopf: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("depot.value.title"))
-                .font(stil.marke)
-                .foregroundStyle(stil.tinte)
-            Text(Rechner.depotwert(daten).geld)
-                .font(stil.gesamtwert)
-                .monospacedDigit()
-                .foregroundStyle(stil.tinte)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, 6).padding(.vertical, 4)
-                // Dieselbe Marke wie im Beleg: Diese Zahl ist belegt und lässt sich antippen.
-                .belegMarke()
-                .markenQuelle("depotwert", in: raum)
-                .herkunftAntippbar { herkunft = .summe(positionen) }
-            if let stand = Rechner.stand(daten) {
-                Text(T(positionen.contains(where: \.beispiel) ? "depot.value.demo" : "depot.value.source", stand.local(date: .long, time: .omitted)))
-                    .font(stil.notiz)
-                    .foregroundStyle(stil.gedaempft)
-                    .fixedSize(horizontal: false, vertical: true)
+        Button { herkunft = .summe(positionen) } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("depot.value.title")).font(stil.text).foregroundStyle(stil.gedaempft)
+                Text(Rechner.depotwert(daten).geld)
+                    .font(stil.depotwert)
+                    .monospacedDigit()
+                    .foregroundStyle(stil.tinte)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .markerStreifen()
+                    .markenQuelle("depotwert", in: raum)
+                if let stand = Rechner.stand(daten) {
+                    HStack(spacing: 5) {
+                        Text(Self.quelle(belege: buchungen.filter { $0.quelle == .dokument }.count, beispiel: positionen.contains(where: \.beispiel), stand: stand))
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
+                    }
+                    .font(Stil.schrift(.figtree, .semibold, 14, .footnote))
+                    .foregroundStyle(stil.akzent)
+                    .frame(minHeight: 44)
+                }
             }
+            .contentShape(Rectangle())
         }
-        .padding(.bottom, 16)
-        .accessibilityElement(children: .contain)
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(T("source.hint"))
+        .accessibilityIdentifier("depotwert")
+    }
+
+    /// „Aus 16 Belegen · Stand 18.12.2026“; ohne Beleg heißt es, wer die Zahlen eingetragen hat.
+    static func quelle(belege: Int, beispiel: Bool, stand: Date) -> String {
+        let tag = stand.local(date: .numeric, time: .omitted)
+        if beispiel { return T("depot.value.demo", tag) }
+        return (belege == 0 ? T("depot.from.hand") : Anzahl.text(belege, "depot.from")) + " · " + T("depot.asof", tag)
     }
 
     /// Kauf und Verkauf am selben Tag ohne Uhrzeit: einmal fragen, weil die Reihenfolge das Ergebnis ändert.
@@ -403,7 +415,7 @@ struct SteuerUndGebuehren: View {
     var body: some View {
         VStack(spacing: 0) {
             Button { zeige(steuerErklaerung) } label: { DepotZeile(titel: steuerTitel, wert: steuerWert) }.buttonStyle(.plain)
-            Button { zeige(Herkunft(kopf: T("depot.fees.title") + " · " + gebuehren.geld, fuss: T("depot.fees.period"))) } label: {
+            Button { zeige(Herkunft(titel: T("depot.fees.title"), kopf: gebuehren.geld, fuss: T("depot.fees.period"))) } label: {
                 DepotZeile(titel: T("depot.fees.short"), wert: gebuehren.geld)
             }
             .buttonStyle(.plain)
@@ -440,7 +452,7 @@ struct SteuerUndGebuehren: View {
         case .ch: saetze.append(T("allowance.ch.text", freibetrag.verbraucht.geld))
         }
         saetze.append(T("allowance.note"))
-        return Herkunft(kopf: steuerTitel + " " + steuerWert + "\n" + T("depot.period", String(jahr), bis.local(date: .abbreviated, time: .omitted)),
+        return Herkunft(titel: steuerTitel, kopf: steuerWert + "\n" + T("depot.period", String(jahr), bis.local(date: .abbreviated, time: .omitted)),
                         fuss: saetze.joined(separator: "\n\n"))
     }
 }

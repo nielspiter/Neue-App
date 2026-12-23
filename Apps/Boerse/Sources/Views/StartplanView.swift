@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Nach dem Fragebogen: drei Schritte, sonst nichts. Der Steuerhinweis zum Land steht im Bereich „Ich“.
+/// Nach dem Fragebogen: der Beleg mit der gesuchten Zeile und die drei Schritte, sonst nichts. Der Steuerhinweis zum Land steht im Bereich „Ich“.
 struct StartplanView: View {
     let answers: OnboardingAnswers
     let onContinue: () -> Void
@@ -43,16 +43,21 @@ struct StartplanView: View {
                 .font(stil.titel)
                 .foregroundStyle(stil.tinte)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.bottom, 12)
-            ForEach(["plan.a", "plan.b", "plan.c"], id: \.self) { schritt in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T(schritt)).font(Stil.schrift(.sora, .regular, 20, .title3)).foregroundStyle(stil.tinte)
-                    Text(T(schritt + ".sub")).font(stil.text).foregroundStyle(stil.gedaempft)
+                .padding(.bottom, 20)
+            MusterBeleg(kompakt: true).padding(.bottom, gestreckt ? 14 : 8)
+            ForEach(Array(["plan.a", "plan.b", "plan.c"].enumerated()), id: \.offset) { nummer, schritt in
+                HStack(alignment: .firstTextBaseline, spacing: 14) {
+                    Text(verbatim: "\(nummer + 1)").font(Stil.schrift(.sora, .light, 30, .title)).foregroundStyle(stil.akzent)
+                        .frame(minWidth: 28, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T(schritt)).font(Stil.schrift(.sora, .regular, 19, .title3)).foregroundStyle(stil.tinte)
+                        Text(T(schritt + ".sub")).font(stil.zeile).foregroundStyle(stil.gedaempft)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 20)
-                .frame(maxWidth: .infinity, maxHeight: gestreckt ? 150 : nil, alignment: .leading)
-                .overlay(alignment: .top) { Rectangle().fill(stil.linie).frame(height: stil.linieFein) }
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, minHeight: 64, maxHeight: gestreckt ? 96 : nil, alignment: .leading)
+                .accessibilityElement(children: .combine)
             }
         }
         .padding(stil.rand)
@@ -64,22 +69,23 @@ struct StartplanView: View {
 
 /// Eine Abrechnung mit vier Beispielzeilen: zeigt, welche Zeile Belego sucht.
 struct MusterBeleg: View {
+    /// Startplan: ohne Überschrift und Zwischenraum, damit die Schritte darunter Platz haben.
+    var kompakt = false
     /// Auf großen iPhones mehr Luft zwischen den Zeilen.
-    private var luft: CGFloat { max(4, (UIScreen.main.bounds.height - 667) / 14) }
+    private var luft: CGFloat { kompakt ? 0 : max(4, (UIScreen.main.bounds.height - 667) / 14) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: luft) {
-            Text(T("booking.buy")).font(stil.marke).foregroundStyle(stil.tinte).padding(.horizontal, 6)
-            PapierZeile(links: T("field.pieces"), rechts: 10.0.eingabe)
-            PapierZeile(links: T("field.price"), rechts: 296.05.geldImmer)
+            if !kompakt { Text(T("booking.buy")).font(stil.marke).foregroundStyle(stil.tinte).padding(.horizontal, 16) }
+            PapierZeile(links: T("field.pieces"), rechts: 10.0.eingabe, blass: kompakt)
+            PapierZeile(links: T("field.price"), rechts: 296.05.geldImmer, blass: kompakt)
             PapierZeile(links: T("field.amount"), rechts: 2960.5.geldImmer, markiert: true)
-            PapierZeile(links: T("field.fees"), rechts: 4.9.geldImmer)
+            PapierZeile(links: T("field.fees"), rechts: 4.9.geldImmer, blass: kompakt)
         }
-        .padding(.horizontal, 14).padding(.vertical, 18)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(stil.grund, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(stil.linie, lineWidth: 1))
-        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .padding(.vertical, kompakt ? 8 : 18)
+        .papier()
+        .padding(.horizontal, 7)
+        .dynamicTypeSize(...(kompakt ? DynamicTypeSize.accessibility1 : DynamicTypeSize.accessibility3))
         .accessibilityHidden(true)
     }
 }

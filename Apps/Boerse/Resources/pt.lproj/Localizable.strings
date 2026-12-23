@@ -249,7 +249,6 @@
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Valor da carteira";
-"depot.value.source" = "Segundo os seus documentos · à data de %@";
 "depot.spread.title" = "Como o valor se distribui";
 "depot.analysis.link" = "Análise";
 "depot.period" = "%@ · segundo os seus comprovativos até %@";
@@ -308,7 +307,6 @@
 "pay.year" = "Anual";
 "pay.month" = "Mensal";
 "pay.per" = "por %@";
-"pay.cheaper" = "Mais barato por mês";
 "pay.trial.note" = "%d dias de teste grátis";
 "pay.period.year" = "ano";
 "pay.period.month" = "mês";
@@ -347,7 +345,6 @@
 "source.hand" = "Introduzido por si, operação de %@";
 "source.price.hand" = "Títulos × cotação. Introduziu a cotação de %1$@ em %2$@.";
 "source.old" = "%1$@ de %2$@, lido do seu documento. Na altura as linhas ainda não eram guardadas.";
-"profile.data.line" = "Guardado: posições %1$@, documentos %2$@. Apenas neste iPhone.";
 "disclaimer.line" = "Não é aconselhamento financeiro nem fiscal.";
 "depot.empty.line" = "A sua carteira aparece aqui.";
 "plan.a" = "Fotografar";
@@ -369,3 +366,20 @@
 "order.ask" = "Em %1$@ comprou e vendeu “%2$@”. O que foi primeiro?";
 "order.buy" = "Primeiro a compra";
 "order.sell" = "Primeiro a venda";
+"depot.from.one" = "De %@ documento";
+"depot.from.few" = "De %@ documentos";
+"depot.from.many" = "De %@ documentos";
+"depot.from.hand" = "Introduzido por si";
+"depot.asof" = "em %@";
+"count.positions.one" = "%@ posição";
+"count.positions.few" = "%@ posições";
+"count.positions.many" = "%@ posições";
+"count.slips.one" = "%@ documento";
+"count.slips.few" = "%@ documentos";
+"count.slips.many" = "%@ documentos";
+"profile.data.where" = "Apenas neste iPhone";
+"analysis.costs.line" = "%@ de custos de fundos por ano, estimativa";
+"analysis.costs.line.all" = "%@ de custos correntes por ano, estimativa";
+"analysis.costs.how" = "Como é calculado";
+"pay.slip.net" = "Dividendo líquido";
+"pay.perMonthValue" = "equivale a %@ por mês";

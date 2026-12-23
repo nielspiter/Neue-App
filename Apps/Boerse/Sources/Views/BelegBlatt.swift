@@ -11,20 +11,35 @@ struct Herkunft: Identifiable {
 
     let id = UUID()
     var zeilen: [Zeile] = []
-    /// Steht einmal oben, z. B. der Stand der Kurse.
+    /// Überschrift des Blatts, z. B. „Kauf vom 18.11.2026“.
+    var titel: String? = nil
+    /// Kleine Zeile darunter: Wertpapier oder Stand der Kurse.
     var kopf: String? = nil
     /// Die Zeile, in der genau diese Zahl steht.
     var markiert: Int?
     var fuss = ""
+    /// Wie sich die markierte Zahl ergibt, z. B. „5 × 126,10 € = 630,50 €“.
+    var rechnung: String? = nil
 
     /// Herkunft eines Betrags aus einer Buchung. Handeingaben und alte Belege ohne gespeicherte Zeilen bekommen nie ein nachgemachtes Papier.
     static func von(_ buchung: Buchung, wert: Double) -> Herkunft {
         let tag = buchung.datum.local(date: .numeric, time: .omitted)
-        guard buchung.quelle == .dokument else { return Herkunft(fuss: T("source.hand", tag)) }
+        let name: String? = buchung.name.isEmpty ? nil : buchung.name
+        guard buchung.quelle == .dokument else { return Herkunft(titel: buchung.art.titel, kopf: name, fuss: T("source.hand", tag)) }
         let texte = buchung.belegZeilen.components(separatedBy: "\n").filter { !$0.isEmpty }
-        guard !texte.isEmpty else { return Herkunft(fuss: T("source.old", buchung.art.titel, tag)) }
-        return Herkunft(zeilen: texte.map(teile), markiert: index(von: wert, in: texte),
-                        fuss: T(buchung.beispiel ? "source.demo" : "source.from", buchung.art.titel, tag))
+        guard !texte.isEmpty else { return Herkunft(titel: buchung.art.titel, kopf: name, fuss: T("source.old", buchung.art.titel, tag)) }
+        return Herkunft(zeilen: texte.map(teile), titel: T(buchung.beispiel ? "source.demo" : "source.from", buchung.art.titel, tag), kopf: name,
+                        markiert: index(von: wert, in: texte), rechnung: rechnung(buchung, wert: wert))
+    }
+
+    /// Nur wenn die gezeigte Zahl wirklich Stück × Kurs ist; gerundete oder umgerechnete Beträge bekommen keine Rechnung.
+    static func rechnung(_ buchung: Buchung, wert: Double) -> String? {
+        guard buchung.stueck > 0, buchung.kurs > 0, abs(buchung.betrag - wert) < 0.005,
+              abs(buchung.stueck * buchung.kurs - wert) < 0.005 else { return nil }
+        let kurs = (buchung.kurs * 100).rounded() / 100
+        // Ein Kurs mit mehr als zwei Nachkommastellen sähe als „126,10 €“ falsch aus.
+        guard abs(kurs - buchung.kurs) < 0.000_01 else { return nil }
+        return buchung.stueck.eingabe + " × " + kurs.geld + " = " + wert.geld
     }
 
     /// Der Depotwert steht auf keinem Beleg: gezeigt wird die Rechnung Stück × Kurs je Position.
@@ -37,7 +52,7 @@ struct Herkunft: Identifiable {
             Zeile(links: p.name, rechts: p.wert.geld, klein: p.stueck.eingabe + " × " + p.letzterKurs.geld + (tag == stand ? "" : " · " + tag))
         }
         zeilen.append(Zeile(links: T("depot.value.title"), rechts: positionen.reduce(0) { $0 + $1.wert }.geld))
-        return Herkunft(zeilen: zeilen, kopf: stand.isEmpty ? nil : T("source.asof", stand), markiert: zeilen.count - 1)
+        return Herkunft(zeilen: zeilen, titel: T("depot.value.title"), kopf: stand.isEmpty ? nil : T("source.asof", stand), markiert: zeilen.count - 1)
     }
 
     /// Zeile, in der die Zahl selbst steht. Umgerechnete Beträge stehen nicht wörtlich da: dann die Betragszeile.
@@ -84,25 +99,39 @@ struct PapierZeile: View {
             }
         }
         .foregroundStyle(blass ? stil.gedaempft : stil.tinte)
-        .padding(.horizontal, 6)
-        .padding(.vertical, markiert ? 9 : 6)
-        .background { if markiert { Color.clear.belegMarke() } }
+        // Die Marke ragt an beiden Seiten 7 pt über die Kante des Papiers; der Text bleibt in der Spalte.
+        .padding(.horizontal, markiert ? 23 : 16)
+        .padding(.vertical, markiert ? 11 : 8)
+        .background { if markiert { MarkenZug() } }
+        .padding(.horizontal, markiert ? -7 : 0)
+        .padding(.vertical, markiert ? 4 : 0)
     }
 
     private var beschriftung: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if klein != nil, !schriftgroesse.isAccessibilitySize {
-                // Lange Fondsnamen: einzeilig, in der Mitte gekürzt (vorn der Anbieter, hinten die Anteilsklasse).
-                Text(links).lineLimit(1).truncationMode(.middle)
-            } else {
-                Text(links).fixedSize(horizontal: false, vertical: true)
-            }
+            // Lange Fondsnamen brechen um, damit die Anteilsklasse am Ende lesbar bleibt.
+            Text(links).fixedSize(horizontal: false, vertical: true)
             if let klein { Text(klein).font(stil.notiz).monospacedDigit().foregroundStyle(stil.gedaempft) }
         }
         .font(markiert ? stil.zeileStark : stil.zeile)
     }
 
     private var betrag: some View { Text(rechts).font(markiert ? stil.zeileStark : stil.zeile).monospacedDigit() }
+}
+
+/// Die Marke wird wie mit dem Textmarker von links nach rechts gezogen. „Bewegung reduzieren“: nur einblenden.
+struct MarkenZug: View {
+    @State private var da = false
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 6, style: .continuous).fill(stil.markeFlaeche)
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(stil.markeRand, lineWidth: 1.5))
+            .scaleEffect(x: da || ruhig ? 1 : 0.02, anchor: .leading)
+            .opacity(da ? 1 : 0)
+            .onAppear { withAnimation(.easeOut(duration: 0.35).delay(0.15)) { da = true } }
+            .accessibilityHidden(true)
+    }
 }
 
 /// „Belegzeile“: Tipp auf einen Betrag öffnet von unten den Ausschnitt, aus dem er stammt.
@@ -113,15 +142,21 @@ struct BelegBlatt: View {
 
     init(herkunft: Herkunft) {
         self.herkunft = herkunft
-        _hoehe = State(initialValue: herkunft.zeilen.isEmpty ? 220 : 560)
+        _hoehe = State(initialValue: herkunft.zeilen.isEmpty ? 220 : 200 + CGFloat(herkunft.zeilen.count) * 40)
     }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                if let kopf = herkunft.kopf {
-                    Text(kopf).font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 6)
+            VStack(alignment: .leading, spacing: 18) {
+                if herkunft.titel != nil || herkunft.kopf != nil {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let titel = herkunft.titel {
+                            Text(titel).font(Stil.schrift(.sora, .semibold, 22, .title2)).foregroundStyle(stil.tinte)
+                                .accessibilityAddTraits(.isHeader)
+                        }
+                        if let kopf = herkunft.kopf { Text(kopf).font(stil.zeile).foregroundStyle(stil.gedaempft) }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 if !herkunft.zeilen.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
@@ -132,25 +167,26 @@ struct BelegBlatt: View {
                                         klein: zeile.klein,
                                         markiert: index == herkunft.markiert,
                                         blass: zeile.klein == nil && herkunft.markiert != nil && index != herkunft.markiert)
-                                .padding(.top, zeile.klein == nil && index == herkunft.markiert && index > 0 && herkunft.zeilen[index - 1].klein != nil ? 12 : 0)
                         }
                     }
+                    .padding(.vertical, 8)
+                    .papier()
+                    .padding(.horizontal, 7)
+                }
+                if let rechnung = herkunft.rechnung, !BetraegeAusblenden.aktiv {
+                    Text(rechnung).font(stil.abschnitt).monospacedDigit().foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
                 }
                 if !herkunft.fuss.isEmpty {
-                    Text(herkunft.fuss)
-                        .font(stil.text)
-                        .foregroundStyle(stil.tinte)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 6)
+                    Text(herkunft.fuss).font(stil.text).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, stil.rand - 6)
-            .padding(.top, 28)
-            .padding(.bottom, 24)
+            .padding(.horizontal, stil.rand)
+            .padding(.top, 34)
+            .padding(.bottom, 16)
             .background {
                 GeometryReader { geo in
-                    Color.clear.onChange(of: geo.size.height, initial: true) { _, neu in hoehe = max(herkunft.zeilen.count > 3 ? 560 : 200, neu + 20) }
+                    Color.clear.onChange(of: geo.size.height, initial: true) { _, neu in hoehe = max(180, neu) }
                 }
             }
         }

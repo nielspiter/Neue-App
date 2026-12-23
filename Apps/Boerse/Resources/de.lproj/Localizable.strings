@@ -249,7 +249,6 @@
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Depotwert";
-"depot.value.source" = "Laut Ihren Unterlagen · Stand %@";
 "depot.spread.title" = "Wie sich der Wert verteilt";
 "depot.analysis.link" = "Auswertung";
 "depot.period" = "%@ · laut Ihren Belegen bis %@";
@@ -308,7 +307,6 @@
 "pay.year" = "Jährlich";
 "pay.month" = "Monatlich";
 "pay.per" = "pro %@";
-"pay.cheaper" = "Günstiger pro Monat";
 "pay.trial.note" = "%d Tage gratis testen";
 "pay.period.year" = "Jahr";
 "pay.period.month" = "Monat";
@@ -347,7 +345,6 @@
 "source.hand" = "Von Ihnen eingetragen, Buchung vom %@";
 "source.price.hand" = "Stück × Kurs. Den Kurs %1$@ haben Sie am %2$@ eingetragen.";
 "source.old" = "%1$@ vom %2$@, aus Ihrem Beleg gelesen. Die Zeilen wurden damals noch nicht mitgespeichert.";
-"profile.data.line" = "Gespeichert: Positionen %1$@, Belege %2$@. Nur auf diesem iPhone.";
 "disclaimer.line" = "Keine Anlage- oder Steuerberatung.";
 "depot.empty.line" = "Hier entsteht Ihr Depot.";
 "plan.a" = "Fotografieren";
@@ -369,3 +366,20 @@
 "order.ask" = "Am %1$@ haben Sie „%2$@“ gekauft und verkauft. Was war zuerst?";
 "order.buy" = "Kauf zuerst";
 "order.sell" = "Verkauf zuerst";
+"depot.from.one" = "Aus %@ Beleg";
+"depot.from.few" = "Aus %@ Belegen";
+"depot.from.many" = "Aus %@ Belegen";
+"depot.from.hand" = "Von Ihnen eingetragen";
+"depot.asof" = "Stand %@";
+"count.positions.one" = "%@ Position";
+"count.positions.few" = "%@ Positionen";
+"count.positions.many" = "%@ Positionen";
+"count.slips.one" = "%@ Beleg";
+"count.slips.few" = "%@ Belege";
+"count.slips.many" = "%@ Belege";
+"profile.data.where" = "Nur auf diesem iPhone";
+"analysis.costs.line" = "%@ Fondskosten im Jahr, geschätzt";
+"analysis.costs.line.all" = "%@ laufende Kosten im Jahr, geschätzt";
+"analysis.costs.how" = "So gerechnet";
+"pay.slip.net" = "Dividende netto";
+"pay.perMonthValue" = "entspricht %@ im Monat";

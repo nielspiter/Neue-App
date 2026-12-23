@@ -31,7 +31,7 @@ struct ProfilView: View {
                 SeitenKopf(T("tab.me"))
                 ScrollView {
                     VStack(alignment: .leading, spacing: 32) {
-                        Text(bestand).font(stil.abschnitt).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
+                        bestand
                         depotTeil
                         if AppSperre.verfuegbar { sperrTeil }
                         spracheTeil
@@ -64,9 +64,17 @@ struct ProfilView: View {
         .onChange(of: positionen.count) { _, _ in exportErstellen() }
     }
 
-    /// Was die App gespeichert hat, in einem Satz.
-    private var bestand: String {
-        T("profile.data.line", String(positionen.count), String(buchungen.filter { $0.quelle == .dokument }.count))
+    /// Was die App gespeichert hat: zwei Zahlen, darunter wo.
+    private var bestand: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(Anzahl.text(positionen.count, "count.positions") + ", " + Anzahl.text(buchungen.filter { $0.quelle == .dokument }.count, "count.slips"))
+                .font(Stil.schrift(.sora, .regular, 20, .body)).foregroundStyle(stil.tinte)
+            Text(T("profile.data.where")).font(stil.notiz).foregroundStyle(stil.gedaempft)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        // Höchstens rund 34 pt, damit die erste Einstellung ohne Rollen zu sehen ist.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Teile

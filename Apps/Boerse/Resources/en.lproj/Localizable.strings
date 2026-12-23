@@ -249,7 +249,6 @@
 
 /* Teil 5: Runde 3 */
 "depot.value.title" = "Portfolio value";
-"depot.value.source" = "According to your documents · as of %@";
 "depot.spread.title" = "How the value is spread";
 "depot.analysis.link" = "Analysis";
 "depot.period" = "%@ · according to your records up to %@";
@@ -308,7 +307,6 @@
 "pay.year" = "Yearly";
 "pay.month" = "Monthly";
 "pay.per" = "per %@";
-"pay.cheaper" = "Cheaper per month";
 "pay.trial.note" = "%d-day free trial";
 "pay.period.year" = "year";
 "pay.period.month" = "month";
@@ -347,7 +345,6 @@
 "source.hand" = "Entered by you, booking of %@";
 "source.price.hand" = "Units × price. You entered the price of %1$@ on %2$@.";
 "source.old" = "%1$@ of %2$@, read from your document. Its lines were not saved at the time.";
-"profile.data.line" = "Saved: %1$@ holdings, %2$@ documents. Only on this iPhone.";
 "disclaimer.line" = "Not investment or tax advice.";
 "depot.empty.line" = "Your portfolio will build up here.";
 "plan.a" = "Take a photo";
@@ -369,3 +366,20 @@
 "order.ask" = "On %1$@ you bought and sold “%2$@”. Which came first?";
 "order.buy" = "Purchase first";
 "order.sell" = "Sale first";
+"depot.from.one" = "From %@ slip";
+"depot.from.few" = "From %@ slips";
+"depot.from.many" = "From %@ slips";
+"depot.from.hand" = "Entered by you";
+"depot.asof" = "as of %@";
+"count.positions.one" = "%@ holding";
+"count.positions.few" = "%@ holdings";
+"count.positions.many" = "%@ holdings";
+"count.slips.one" = "%@ slip";
+"count.slips.few" = "%@ slips";
+"count.slips.many" = "%@ slips";
+"profile.data.where" = "Only on this iPhone";
+"analysis.costs.line" = "%@ fund costs a year, estimated";
+"analysis.costs.line.all" = "%@ running costs a year, estimated";
+"analysis.costs.how" = "How this is worked out";
+"pay.slip.net" = "Net dividend";
+"pay.perMonthValue" = "equals %@ a month";
