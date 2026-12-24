@@ -17,7 +17,7 @@ struct FolderView: View {
     let onScan: () -> Void
 
     private var shown: [Correction] {
-        guard let learnerFilter else { return corrections }
+        guard let learnerFilter = Learner.effectiveFilter(learnerFilter, count: learnerCount) else { return corrections }
         return corrections.filter { $0.learner == learnerFilter }
     }
 
@@ -148,10 +148,16 @@ struct CorrectionRow: View {
     }
 
     /// Punkte rechts (die Note steht im Ring), solange offen „offen“.
+    private var trailingLabel: String {
+        if !correction.isSettled { return T("state.open.read") }
+        if !correction.countsForProgress { return T("row.hints") }
+        return T("task.points", correction.pointsAwarded.points, correction.pointsMax.points)
+    }
+
     private var trailingText: some View {
-        Text(correction.isSettled ? T("task.points", correction.pointsAwarded.points, correction.pointsMax.points) : T("state.open.read"))
+        Text(trailingLabel)
             .font(.system(.caption, weight: .semibold)).monospacedDigit()
-            .foregroundStyle(correction.isSettled ? Color.secondary : Color.coralText)
+            .foregroundStyle(correction.isSettled ? Color.subtleText : Color.coralText)
     }
 }
 
@@ -187,15 +193,23 @@ struct ProgressScreen: View {
     let onScan: () -> Void
 
     @State private var subjectFilter: Subject?
+    // Notenschlüssel beobachten: Die gestrichelte Linie folgt einer Änderung im Profil sofort.
+    @AppStorage(GradingScale.storageKey) private var scaleRaw = ""
+    @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
+    @AppStorage(GradingScale.changeKey) private var scaleChange = 0
+
+    /// Arbeiten, die im Verlauf zählen (feste Punkte, kein freier Text).
+    private var counted: [Correction] { shown.filter(\.countsForProgress) }
 
     /// Kind (falls mehrere) und Fach wählbar; der Verlauf mischt Fächer nur bei „Alle“.
     private var forLearner: [Correction] {
-        guard let learnerFilter else { return corrections }
+        guard let learnerFilter = Learner.effectiveFilter(learnerFilter, count: learnerCount) else { return corrections }
         return corrections.filter { $0.learner == learnerFilter }
     }
 
     private var shown: [Correction] {
-        guard let subjectFilter else { return forLearner }
+        // Fach nur, solange es dafür noch Arbeiten gibt (Lernprofil gewechselt, Arbeit gelöscht).
+        guard let subjectFilter, subjectsAvailable.contains(subjectFilter) else { return forLearner }
         return forLearner.filter { $0.subject == subjectFilter }
     }
 
@@ -212,7 +226,7 @@ struct ProgressScreen: View {
                     if subjectsAvailable.count > 1 {
                         SubjectCapsules(subjects: subjectsAvailable, selection: $subjectFilter)
                     }
-                    if shown.count < 2 {
+                    if counted.count < 2 {
                         Card {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text(T("progress.empty.title")).font(theme.heading(.headline))
@@ -274,11 +288,16 @@ struct ProgressScreen: View {
     }
 
     /// Prozent, ab denen die schwächste bestandene Note beginnt.
-    private var passLine: Double { GradingScale.current.passLine(passMark: GradingScale.currentPassMark) }
+    private var passLine: Double {
+        _ = (scaleRaw, passMark, scaleChange)
+        return GradingScale.current.passLine(passMark: GradingScale.currentPassMark)
+    }
+    /// Ohne Notensystem gibt es keine Bestehensgrenze.
+    private var showsPassLine: Bool { GradingScale.current != .percent }
 
     /// Drei Datumsmarken (bei 10 %, Mitte und 90 % des Zeitraums), damit die Beschriftung am Rand nicht abgeschnitten wird.
     private var dateMarks: [Date] {
-        let dates = shown.filter(\.isSettled).map(\.createdAt)
+        let dates = counted.map(\.createdAt)
         guard let first = dates.min(), let last = dates.max() else { return [] }
         let span = last.timeIntervalSince(first)
         guard span > 0 else { return [first] }
@@ -299,11 +318,13 @@ struct ProgressScreen: View {
                 Text(T("progress.chart")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.subtleText)
                 Chart {
                     // Linie aus dem gültigen Schlüssel: mit eigenem Schlüssel der Schule dessen Grenze (Rotstift-P8).
-                    RuleMark(y: .value(T("progress.pass"), passLine))
-                        .foregroundStyle(Color.secondary.opacity(0.4))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    if showsPassLine {
+                        RuleMark(y: .value(T("progress.pass"), passLine))
+                            .foregroundStyle(Color.secondary.opacity(0.4))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    }
                     // Nur Arbeiten mit feststehendem Ergebnis; Messpunkte nicht glatt verbinden.
-                    ForEach(shown.filter(\.isSettled)) { correction in
+                    ForEach(counted) { correction in
                         LineMark(x: .value(T("progress.date"), correction.createdAt),
                                  y: .value(T("progress.percent"), correction.percent))
                             .foregroundStyle(theme.accentSecondary.opacity(0.5))
@@ -332,9 +353,12 @@ struct ProgressScreen: View {
                     }
                 }
                 .frame(height: 180)
-                Text(T("progress.pass.caption", passLine.points))
-                    .font(.system(.caption)).foregroundStyle(Color.subtleText)
-                if shown.contains(where: { $0.isSettled && $0.excludedTasks > 0 }) {
+                if showsPassLine {
+                    Text(T("progress.pass.caption", passLine.points))
+                        .font(.system(.caption)).foregroundStyle(Color.subtleText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if counted.contains(where: { $0.excludedTasks > 0 }) {
                     Text(T("progress.excluded")).font(.system(.caption)).foregroundStyle(Color.subtleText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -416,10 +440,12 @@ struct ProgressScreen: View {
                         let graded = max(Insights.gradedTaskCount(shown), counts.prefix(4).map(\.1).max() ?? 0)
                         ForEach(Array(counts.prefix(4).enumerated()), id: \.offset) { _, entry in
                             VStack(alignment: .leading, spacing: 6) {
-                                HStack(spacing: 10) {
+                                let line = typeSize >= .accessibility1
+                                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 10))
+                                line {
                                     Label(entry.0.title, systemImage: entry.0.symbol)
                                         .font(theme.font(.subheadline))
-                                    Spacer()
+                                        .frame(maxWidth: .infinity, alignment: .leading)
                                     Text(T("progress.errors.of", entry.1, graded))
                                         .font(.system(.caption)).foregroundStyle(Color.subtleText).monospacedDigit()
                                 }
@@ -447,13 +473,11 @@ struct ProfileScreen: View {
     @AppStorage(Learner.countKey) private var learnerCount = 1
     @AppStorage(AppSprache.key) private var language = ""
     // Eigene Schlüssel beobachten, damit Stepper und Hinweis nach dem Ändern im Notenschlüssel sofort stimmen.
-    @AppStorage("rotstift.limits.germany") private var limitsGermany: String?
-    @AppStorage("rotstift.limits.austria") private var limitsAustria: String?
-    @AppStorage("rotstift.limits.points") private var limitsPoints: String?
+    @AppStorage(GradingScale.changeKey) private var scaleChange = 0
 
     /// Ob ein eigener Schlüssel der Schule gilt; dann wirkt die Bestehensgrenze nicht (Rotstift-P8).
     private var usesCustomKey: Bool {
-        _ = (limitsGermany, limitsAustria, limitsPoints)
+        _ = scaleChange
         return GradingScale.customLimits(for: scale.wrappedValue) != nil
     }
 
@@ -488,7 +512,7 @@ struct ProfileScreen: View {
                 } header: {
                     Text(T("profile.grading"))
                 } footer: {
-                    Text(T("profile.grading.footer"))
+                    Text(scale.wrappedValue.hasPassMark && !usesCustomKey ? T("profile.grading.footer") : T("profile.grading.footer.plain"))
                 }
                 Section {
                     Stepper(value: $learnerCount, in: 1...Learner.allCases.count) {
@@ -548,6 +572,9 @@ struct GradingKeyView: View {
 
     var body: some View {
         List {
+            if scale.isLinear {
+                linearSection
+            } else {
             Section {
                 Toggle(T("key.custom"), isOn: Binding(get: { custom }, set: { on in
                     custom = on
@@ -568,12 +595,31 @@ struct GradingKeyView: View {
             } footer: {
                 Text(T("key.footer"))
             }
+            }
         }
         .navigationTitle(scale.title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             custom = GradingScale.customLimits(for: scale) != nil
             limits = scale.thresholds(passMark: passMark)
+        }
+    }
+
+    /// Gleichmäßige Schlüssel haben keine Grenzen zum Einstellen: Erklärung und Beispiele statt einer Liste.
+    private var linearSection: some View {
+        Section {
+            if scale != .percent {
+                ForEach([100.0, 90, 75, 60, 50, 25, 0], id: \.self) { percent in
+                    HStack {
+                        Text(scale.grade(percent: percent).short).font(.system(.body, weight: .semibold)).monospacedDigit()
+                        Spacer()
+                        Text(percent.percentText).foregroundStyle(Color.subtleText).monospacedDigit()
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        } footer: {
+            Text(scale.linearExplanation)
         }
     }
 
@@ -585,7 +631,7 @@ struct GradingKeyView: View {
             Text("\(grade.value)")
                 .font(.system(.body, design: .default).weight(.semibold))
                 .frame(width: 32, alignment: .leading)
-            Text(scale == .points ? T("grade.points", grade.value) : grade.word)
+            Text(grade.word)
             Spacer()
             Text(index < limits.count ? T("key.from", lower.points) : T("key.below", (limits.last ?? 0).points))
                 .foregroundStyle(Color.subtleText).monospacedDigit()

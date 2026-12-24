@@ -12,14 +12,6 @@ struct HomeView: View {
     let onScan: () -> Void
     let onShowAll: () -> Void
 
-    private var averageRecent: Double {
-        let recent = corrections.filter(\.isSettled).prefix(5)
-        guard !recent.isEmpty else { return 0 }
-        return recent.map(\.percent).reduce(0, +) / Double(recent.count)
-    }
-
-    private var openPractice: Int { corrections.reduce(0) { $0 + $1.practiceOpen } }
-
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -139,8 +131,9 @@ struct HomeView: View {
 
     /// Unterschied in Prozentpunkten zur vorigen fest bewerteten Arbeit im selben Fach für dasselbe Kind; ohne vorige nil.
     static func trend(of correction: Correction, in corrections: [Correction]) -> Double? {
+        guard correction.countsForProgress else { return nil }
         let previous = corrections
-            .filter { $0.isSettled && $0.subject == correction.subject && $0.learner == correction.learner
+            .filter { $0.countsForProgress && $0.subject == correction.subject && $0.learner == correction.learner
                 && $0.createdAt < correction.createdAt }
             .max { $0.createdAt < $1.createdAt }
         guard let previous else { return nil }
@@ -149,6 +142,12 @@ struct HomeView: View {
 
     // MARK: Zu tun
 
+    /// „Lesung in Aufgabe 3 prüfen“; ohne lesbare Nummer die Stelle in der Reihenfolge des Blatts.
+    static func openTitle(_ analysis: CorrectionAnalysis, _ index: Int) -> String {
+        let number = analysis.tasks[index].number
+        return T("home.open.task", number.isEmpty ? String(index + 1) : number)
+    }
+
     /// Offene Lesung und Lernziel als Zeilen einer weißen Liste; ohne beides der nächste Schritt der Nachbereitung.
     @ViewBuilder
     private var todo: some View {
@@ -156,20 +155,20 @@ struct HomeView: View {
         let openIndex = open?.analysis?.tasksToCheck.first
         let goal = Insights.goals(corrections).first
         let next = (open == nil && goal == nil) ? FollowUp.nextUp(corrections) : nil
-        if open != nil || goal != nil || next != nil {
+        if openIndex != nil || goal != nil || next != nil {
             VStack(alignment: .leading, spacing: 10) {
                 SectionHeader(T("home.todo"))
                 VStack(spacing: 0) {
                     if let open, let analysis = open.analysis, let openIndex {
                         NavigationLink { CorrectionDetailView(correction: open) } label: {
                             HomeRow(leading: .symbol("questionmark", open: true),
-                                    title: T("home.open.task", analysis.tasks[openIndex].number),
+                                    title: HomeView.openTitle(analysis, openIndex),
                                     subtitle: "\(open.subject.title) · \(open.topic)", warning: false)
                         }
                         .buttonStyle(.plain)
                     }
                     if let goal {
-                        if open != nil { HomeDivider() }
+                        if openIndex != nil { HomeDivider() }
                         NavigationLink {
                             MistakeCollectionView(corrections: corrections.filter { $0.learner == goal.learner },
                                                   initialSubject: goal.subject)
@@ -324,12 +323,17 @@ struct ScoreRing: View {
                 .stroke(AppRecipe.coral, style: StrokeStyle(lineWidth: large ? 2.5 : 2, lineCap: .round, lineJoin: .round))
                 .rotationEffect(.degrees(-6))
                 .padding(large ? 2 : 1)
-            if correction.isSettled {
+            if correction.isSettled && !correction.countsForProgress {
+                // Aufsatz oder freier Text: Hinweise statt Note, also auch kein Prozentwert im Kreis.
+                Image(systemName: "text.quote")
+                    .font(.system(size: large ? 30 : 15, weight: .medium))
+                    .foregroundStyle(Color.primary)
+            } else if correction.isSettled {
                 Text(label)
                     .font(.system(size: large ? 48 : 16, weight: large ? .light : .semibold, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(0.4)
                     .padding(large ? 8 : 6)
             } else {
                 Text(verbatim: "?")
@@ -344,12 +348,13 @@ struct ScoreRing: View {
 
     private var label: String {
         if let grade = correction.grade { return grade.short }
-        return "\(Int(correction.percent.rounded()))"
+        return correction.percent.percentText
     }
 
     private var accessibilityText: String {
         guard correction.isSettled else { return T("state.open") }
-        if let grade = correction.grade { return T("a11y.grade", grade.short, grade.word) }
+        guard correction.countsForProgress else { return T("row.hints") }
+        if let grade = correction.grade { return grade.spoken }
         return correction.percent.percentText
     }
 }
@@ -374,7 +379,7 @@ struct LastWorkCard: View {
                     .font(theme.font(.headline, weight: .semibold))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T("detail.meta", correction.createdAt.shortDay, correction.pointsAwarded.points, correction.pointsMax.points))
+                Text(correction.metaLine)
                     .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
                 if let trend, abs(trend.rounded()) >= 1 {

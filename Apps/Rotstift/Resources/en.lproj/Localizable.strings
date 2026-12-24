@@ -33,13 +33,13 @@
 "q.level.secondary" = "Years 5 to 10";
 "q.level.secondary.sub" = "Lower secondary, all school types";
 "q.level.upper" = "Upper secondary";
-"q.level.upper.sub" = "Years 11 to 13, points 0 to 15";
+"q.level.upper.sub" = "Years 11 to 13";
 "q.finish" = "Photograph first work";
 
 /* Kamera */
 "scan.title" = "Photograph the work";
 "scan.tip.1" = "Whole page straight from above, in good light";
-"scan.tip.2" = "Margino blacks out name and class before sending; you see a preview first";
+"scan.tip.2" = "Margino looks for name and class and blacks them out. Check the preview to make sure everything is covered";
 "scan.tip.3" = "Several pages? Just keep taking photos";
 "scan.describe" = "Optional: a note, e.g. \"only tasks 2 to 5\"";
 "scan.page.2" = "Page 2";
@@ -213,8 +213,8 @@
 "learner.all" = "All";
 
 /* Lernstand */
-"progress.empty.title" = "Progress needs two pieces of work";
-"progress.empty.body" = "From the second correction on you'll see the trend, subjects and typical mistakes here.";
+"progress.empty.title" = "Progress needs two graded works";
+"progress.empty.body" = "Once two works with points are fully checked, you will see the trend here. Essays and free texts are not counted.";
 "progress.chart" = "Results over time";
 "progress.date" = "Date";
 "progress.percent" = "Percent";
@@ -237,7 +237,7 @@
 "profile.grading.footer" = "Margino calculates the grade on the device from the points. The limits shift with the pass mark.";
 "profile.learners.header" = "Learners";
 "profile.learners" = "Number of children or classes";
-"profile.learners.footer" = "Each learner is an animal symbol instead of a name. That way Margino never stores children's names.";
+"profile.learners.footer" = "Each learner is an animal symbol; Margino never asks for a name. Please cover names on photos.";
 "profile.redo" = "Answer the questions again";
 
 /* Bezahlseite */
@@ -293,7 +293,7 @@
 "sheet.answer" = "Answer: %@";
 "sheet.correct" = "Correct: %@";
 "sheet.grade" = "Suggested grade %@ (%@)";
-"sheet.footer" = "Made with Margino. No names, created on the iPhone.";
+"sheet.footer" = "Made with Margino on the iPhone.";
 "key.custom" = "My school's own scale";
 "key.custom.footer" = "Schools, subjects and states often use different limits. Turn this on and enter the percentage limits of your grading scale. Grades are then calculated with your scale.";
 "scan.key" = "Page 4 or answer key";
@@ -386,7 +386,7 @@
 "sheet.title.draft" = "Marking sheet (draft)";
 "sheet.open" = "Reading open – not graded yet";
 "ask.resend" = "For this, the blacked-out photos of this work are sent to the AI service again.";
-"consent.note" = "Purpose: only correcting this work. The blacked-out photo is sent without location data. OpenAI may keep requests for up to 30 days to detect abuse and does not use them for training. With “Ask” the same blacked-out photos are sent again.";
+"consent.note" = "Purpose: only correcting this work. The blacked-out photo is sent without location data. OpenAI may keep requests for up to 30 days to detect abuse and does not use them for training. With “Ask” the same blacked-out photos are sent again. Your role, school level, language, country, your note and a random device ID are sent along. An adult should give consent.";
 
 /* Round 5: return visit */
 "home.scan" = "Photograph new work";
@@ -437,7 +437,7 @@
 "profile.language.footer" = "Applies to all text in the app right away.";
 "result.key.link" = "View grading key";
 "progress.errors.of" = "%d of %d tasks";
-"result.onlyOpen" = "Only open items";
+"result.onlyOpen" = "Only mistakes and open items";
 "home.example.title" = "What a check looks like";
 "home.example.right" = "correct would be %@";
 "home.example.half" = "Calculation right, simplifying missing";
@@ -460,3 +460,24 @@
 "home.todo" = "To do";
 "home.todo.goal" = "Practise: %@";
 "home.last" = "Latest work";
+
+/* Lauf 6: Notensysteme je Land, Hinweise statt Note, Speichern */
+"row.hints" = "Feedback";
+"hold.none.title" = "Nothing graded";
+"hold.none.body" = "All tasks have been left out of the grading. Decide at least one and you will see a result again.";
+"follow.practice.none" = "There are no exercises for this work.";
+"save.failed.title" = "Not saved";
+"save.failed.body" = "The work could not be saved on your iPhone. Check that there is free storage and try again. The result stays open here until then.";
+"scale.swiss" = "Grades 1 to 6 (Switzerland)";
+"scale.twenty" = "0 to 20 (France, Portugal from year 10)";
+"scale.portugal" = "Levels 1 to 5 (Portugal up to year 9)";
+"scale.ten" = "0 to 10 (Spain, primary school in France)";
+"scale.italy" = "0 to 10 (Italy)";
+"scale.dutch" = "1 to 10 (Netherlands)";
+"scale.percent" = "Percent only";
+"scale.source.linear" = "in proportion to the points";
+"grade.outOf" = "out of %@";
+"grade.percent.word" = "correct";
+"key.linear" = "Common suggestion: the grade rises in proportion to the points, from %@ to %@. The pass mark is %@. Your school may calculate differently.";
+"key.percent" = "Margino only shows the share of correct points here, no grade. You can pick a grading system in your profile.";
+"profile.grading.footer.plain" = "Margino calculates the result on the device from the points. It is a suggestion; the teacher decides.";

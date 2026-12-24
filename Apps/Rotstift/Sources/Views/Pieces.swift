@@ -53,7 +53,7 @@ struct GradeStamp: View {
         }
         .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("a11y.grade", grade.short, grade.word))
+        .accessibilityLabel(grade.spoken)
     }
 }
 
@@ -72,7 +72,7 @@ struct GradeBadge: View {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(theme.accent.opacity(0.6), lineWidth: 1.5)
             )
-            .accessibilityLabel(T("a11y.grade", grade.short, grade.word))
+            .accessibilityLabel(grade.spoken)
     }
 }
 
@@ -269,7 +269,7 @@ struct SubjectCapsules: View {
                 .fixedSize()
                 .foregroundStyle(selected ? AppRecipe.onGraphite : AppRecipe.graphite)
                 .padding(.horizontal, 14)
-                .frame(minHeight: 36)
+                .frame(minHeight: 44)
                 .background(Capsule().fill(selected ? AppRecipe.graphite : Color.clear))
                 .overlay(Capsule().strokeBorder(selected ? Color.clear : Color.chipBorder, lineWidth: 1))
                 .contentShape(Capsule())
@@ -303,6 +303,11 @@ struct TaskCard: View {
     var openSignal = 0
     /// Fassung des Handstrichs vorn (wie auf dem Foto: Index der Aufgabe).
     var markVariant = 0
+    /// Aus bei Aufsätzen und freien Texten: dort gibt es Hinweise statt Punkte.
+    var showsPoints = true
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Ab den Bedienungshilfe-Schriftgrößen stehen Punkte unter der Frage und Einzelheiten über die volle Breite.
+    private var large: Bool { typeSize >= .accessibility1 }
     @State private var expanded = false
     /// Kinderansicht: Erklärung nach der Denkfrage aufgedeckt.
     @State private var revealed = UserDefaults.standard.bool(forKey: "shotReveal")
@@ -311,8 +316,9 @@ struct TaskCard: View {
     private var childHint: String { PracticeSheet.safeHint(task.hintChild, answer: task.correctAnswer) }
 
     init(task: Binding<TaskResult>, audience: Audience, editable: Bool = true, maxEditable: Bool = false,
-         showsReadingNote: Bool = true, openSignal: Int = 0, markVariant: Int = 0, onChange: (() -> Void)? = nil) {
+         showsReadingNote: Bool = true, openSignal: Int = 0, markVariant: Int = 0, showsPoints: Bool = true, onChange: (() -> Void)? = nil) {
         _task = task
+        self.showsPoints = showsPoints
         self.markVariant = markVariant
         self.audience = audience
         self.editable = editable
@@ -333,23 +339,21 @@ struct TaskCard: View {
                 HStack(alignment: .center, spacing: 12) {
                     VerdictMark(verdict: task.verdict, isOpen: task.needsCheck, excluded: task.excluded, variant: markVariant)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T("task.number", task.number)).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
+                        Text(task.label).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
                         Text(task.question).font(theme.font(.subheadline, weight: .semibold))
                             .multilineTextAlignment(.leading)
-                            .lineLimit(expanded ? nil : 2)
+                            .lineLimit(expanded || large ? nil : 2)
+                            .fixedSize(horizontal: false, vertical: true)
                         if task.needsCheck {
                             Label(audience == .adult ? (task.unreadable ? T("task.unreadable.badge") : T("task.check.badge")) : T("child.open"),
                                   systemImage: "questionmark.circle.fill")
                                 .font(.system(.caption, weight: .semibold))
                                 .foregroundStyle(Color.coralText)
                         }
+                        if large { pointsText }
                     }
                     Spacer(minLength: 6)
-                    // Offen: keine Punkte zeigen (auch keine 0), erst nach der Entscheidung werten.
-                    Text(task.excluded ? T("excluded.short") : task.needsCheck ? T("state.notGraded.short") : T("task.points", task.pointsAwarded.points, task.pointsMax.points))
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(task.needsCheck ? Color.coralText : .secondary)
+                    if !large { pointsText }
                     Image(systemName: "chevron.down")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.tertiary)
@@ -374,6 +378,20 @@ struct TaskCard: View {
                     .strokeBorder(AppRecipe.coral, lineWidth: 1)
             }
         }
+    }
+
+    private var pointsLabel: String {
+        if task.excluded { return T("excluded.short") }
+        if task.needsCheck { return T("state.notGraded.short") }
+        return showsPoints ? T("task.points", task.pointsAwarded.points, task.pointsMax.points) : ""
+    }
+
+    /// Offen: keine Punkte zeigen (auch keine 0), erst nach der Entscheidung werten.
+    private var pointsText: some View {
+        Text(pointsLabel)
+            .font(theme.font(.subheadline, weight: .semibold))
+            .monospacedDigit()
+            .foregroundStyle(task.needsCheck ? Color.coralText : Color.subtleText)
     }
 
     private var originText: String {
@@ -416,10 +434,12 @@ struct TaskCard: View {
                         .foregroundStyle(theme.accentSecondary)
                 }
                 // Herkunft der Bewertung: woher Punkte und Urteil stammen und wie sicher sie sind.
-                Label(originText, systemImage: task.confirmed ? "person.crop.circle.badge.checkmark" : "sparkles")
-                    .font(.system(.caption)).foregroundStyle(Color.subtleText)
-                    .fixedSize(horizontal: false, vertical: true)
-                if editable { editor }
+                if showsPoints {
+                    Label(originText, systemImage: task.confirmed ? "person.crop.circle.badge.checkmark" : "sparkles")
+                        .font(.system(.caption)).foregroundStyle(Color.subtleText)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if editable { editor }
+                }
                 }
             } else if task.excluded {
                 Text(T("child.excluded.detail")).font(theme.font(.body))
@@ -468,7 +488,7 @@ struct TaskCard: View {
                 }
             }
         }
-        .padding(.leading, 46)
+        .padding(.leading, large ? 0 : 46)
     }
 
     /// Punkte selbst festlegen; bei unsicheren Aufgaben zusätzlich „Stimmt so“.
@@ -502,7 +522,8 @@ struct TaskCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Divider()
             Text(T("task.decide.title")).font(theme.font(.subheadline, weight: .semibold))
-            HStack(spacing: 8) {
+            let choices = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+            choices {
                 Button {
                     Haptics.tick(); task.decide(correct: true); onChange?()
                 } label: { Label(T("task.decide.correct"), systemImage: "checkmark") }
@@ -569,6 +590,7 @@ struct GradeHoldCard: View {
         case .openWork: return "text.quote"
         case .needsCheck: return "questionmark.circle.fill"
         case .estimatedPoints: return "scalemass"
+        case .nothingGraded: return "minus.circle"
         }
     }
 
@@ -577,6 +599,7 @@ struct GradeHoldCard: View {
         case .openWork: return T("hold.open.title")
         case .needsCheck(let n): return n == 1 ? T("hold.check.title.one") : T("hold.check.title", n)
         case .estimatedPoints: return T("hold.points.title")
+        case .nothingGraded: return T("hold.none.title")
         }
     }
 
@@ -585,6 +608,7 @@ struct GradeHoldCard: View {
         case .openWork: return T("hold.open.body")
         case .needsCheck: return T("hold.check.body")
         case .estimatedPoints: return T("hold.points.body")
+        case .nothingGraded: return T("hold.none.body")
         }
     }
 }
@@ -619,7 +643,9 @@ struct PracticeCard: View {
                     } label: {
                         Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                             .font(.title2)
-                            .foregroundStyle(isDone ? Color.verdictRight : Color.secondary.opacity(0.5))
+                            .foregroundStyle(isDone ? Color.verdictRight : Color.subtleText)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(isDone ? T("practice.undo") : T("practice.done"))
@@ -686,16 +712,16 @@ struct StrengthsCard: View {
 extension Double {
     /// Punkte ohne unnötige Nachkommastellen: 2, 1,5.
     var points: String {
-        formatted(.number.precision(.fractionLength(0...1)))
+        formatted(.number.precision(.fractionLength(0...1)).locale(AppSprache.locale))
     }
 
     var percentText: String {
-        (self / 100).formatted(.percent.precision(.fractionLength(0)))
+        (self / 100).formatted(.percent.precision(.fractionLength(0)).locale(AppSprache.locale))
     }
 }
 
 extension Date {
-    var shortDay: String { formatted(.dateTime.day().month(.abbreviated)) }
+    var shortDay: String { local(.dateTime.day().month(.abbreviated)) }
 }
 
 /// Sprach- und Textkorrektur: Fehler im Original markiert, richtige Fassung, bessere Fassung, jede Regel erklärt.

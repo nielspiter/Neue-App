@@ -33,13 +33,13 @@
 "q.level.secondary" = "Klas 5 tot 10";
 "q.level.secondary.sub" = "Middenbouw, alle schooltypes";
 "q.level.upper" = "Bovenbouw";
-"q.level.upper.sub" = "Klas 11 tot 13, punten 0 tot 15";
+"q.level.upper.sub" = "Klas 11 tot 13";
 "q.finish" = "Eerste werk fotograferen";
 
 /* Kamera */
 "scan.title" = "Werk fotograferen";
 "scan.tip.1" = "Hele pagina recht van boven, goed belicht";
-"scan.tip.2" = "Margino maakt naam en klas zwart vóór het versturen, je ziet eerst een voorbeeld";
+"scan.tip.2" = "Margino zoekt naam en klas en maakt ze zwart. Kijk in het voorbeeld of alles bedekt is";
 "scan.tip.3" = "Meerdere pagina's? Daarna gewoon verder fotograferen";
 "scan.describe" = "Optioneel: opmerking, bijv. “alleen opdracht 2 tot 5”";
 "scan.page.2" = "Pagina 2";
@@ -214,7 +214,7 @@
 
 /* Lernstand */
 "progress.empty.title" = "Voortgang heeft twee werken nodig";
-"progress.empty.body" = "Vanaf de tweede nakijkbeurt zie je hier het verloop, vakken en typische fouten.";
+"progress.empty.body" = "Zodra twee werken met punten zijn nagekeken, zie je hier het verloop. Opstellen en vrije teksten tellen niet mee.";
 "progress.chart" = "Resultaten in de tijd";
 "progress.date" = "Datum";
 "progress.percent" = "Procent";
@@ -237,7 +237,7 @@
 "profile.grading.footer" = "Margino berekent het cijfer op het apparaat uit de punten. De grenzen verschuiven met de voldoendegrens.";
 "profile.learners.header" = "Leerprofielen";
 "profile.learners" = "Aantal kinderen of klassen";
-"profile.learners.footer" = "Elk leerprofiel is een dierensymbool in plaats van een naam. Zo bewaart Margino geen namen van kinderen.";
+"profile.learners.footer" = "Elk leerprofiel is een dierensymbool, Margino vraagt nooit om een naam. Dek namen op foto's af.";
 "profile.redo" = "Vragenlijst opnieuw invullen";
 
 /* Bezahlseite */
@@ -293,7 +293,7 @@
 "sheet.answer" = "Antwoord: %@";
 "sheet.correct" = "Goed zou zijn: %@";
 "sheet.grade" = "Cijfervoorstel %@ (%@)";
-"sheet.footer" = "Gemaakt met Margino. Zonder namen, op de iPhone aangemaakt.";
+"sheet.footer" = "Gemaakt met Margino op de iPhone.";
 "key.custom" = "Eigen sleutel van mijn school";
 "key.custom.footer" = "Scholen, vakken en regio's gebruiken vaak andere grenzen. Zet dit aan en vul de procentgrenzen van je cijfersleutel in. Het cijfer rekent dan met jouw sleutel.";
 "scan.key" = "Pagina 4 of antwoordblad";
@@ -386,7 +386,7 @@
 "sheet.title.draft" = "Nakijkblad (concept)";
 "sheet.open" = "Handschrift nog onduidelijk – nog niet beoordeeld";
 "ask.resend" = "Hiervoor worden de zwartgemaakte foto's van dit werk nog een keer naar de AI-dienst gestuurd.";
-"consent.note" = "Doel: alleen het nakijken van dit werk. Verstuurd wordt de zwartgemaakte foto zonder locatiegegevens. OpenAI kan verzoeken tot 30 dagen bewaren om misbruik te herkennen en gebruikt ze niet voor training. Bij “Vraag het” worden dezelfde zwartgemaakte foto's nog een keer verstuurd.";
+"consent.note" = "Doel: alleen het nakijken van dit werk. Verstuurd wordt de zwartgemaakte foto zonder locatiegegevens. OpenAI kan verzoeken tot 30 dagen bewaren om misbruik te herkennen en gebruikt ze niet voor training. Bij “Vraag het” worden dezelfde zwartgemaakte foto's nog een keer verstuurd. Je rol, schoolniveau, taal, land, je opmerking en een willekeurige apparaatcode gaan mee. Een volwassene hoort toestemming te geven.";
 
 /* Runde 5: Wiederkehr */
 "home.scan" = "Nieuw werk fotograferen";
@@ -437,7 +437,7 @@
 "profile.language.footer" = "Geldt meteen voor alle teksten in de app.";
 "result.key.link" = "Cijfersleutel bekijken";
 "progress.errors.of" = "%d van %d opdrachten";
-"result.onlyOpen" = "Alleen open plekken";
+"result.onlyOpen" = "Alleen fouten en open plekken";
 "home.example.title" = "Zo ziet een controle eruit";
 "home.example.right" = "goed zou zijn: %@";
 "home.example.half" = "Berekening klopt, vereenvoudigen ontbreekt";
@@ -460,3 +460,24 @@
 "home.todo" = "Te doen";
 "home.todo.goal" = "Oefenen: %@";
 "home.last" = "Laatste werk";
+
+/* Lauf 6: Notensysteme je Land, Hinweise statt Note, Speichern */
+"row.hints" = "Tips";
+"hold.none.title" = "Niets meegeteld";
+"hold.none.body" = "Alle opdrachten tellen niet mee. Beslis er minstens één, dan zie je weer een resultaat.";
+"follow.practice.none" = "Bij dit werk horen geen oefeningen.";
+"save.failed.title" = "Niet opgeslagen";
+"save.failed.body" = "Het werk kon niet op de iPhone worden opgeslagen. Kijk of er nog ruimte vrij is en probeer het opnieuw. Het resultaat blijft hier open.";
+"scale.swiss" = "Cijfers 1 tot 6 (Zwitserland)";
+"scale.twenty" = "0 tot 20 (Frankrijk, Portugal vanaf klas 10)";
+"scale.portugal" = "Niveaus 1 tot 5 (Portugal tot klas 9)";
+"scale.ten" = "0 tot 10 (Spanje, basisschool Frankrijk)";
+"scale.italy" = "0 tot 10 (Italië)";
+"scale.dutch" = "1 tot 10 (Nederland)";
+"scale.percent" = "Alleen procenten";
+"scale.source.linear" = "gelijkmatig uit de punten";
+"grade.outOf" = "van %@";
+"grade.percent.word" = "goed";
+"key.linear" = "Gangbaar voorstel: het cijfer stijgt gelijkmatig met de punten, van %@ tot %@. Voldoende vanaf %@. Je school kan anders rekenen.";
+"key.percent" = "Margino toont hier alleen het deel goede punten, geen cijfer. Een cijfersysteem kies je in je profiel.";
+"profile.grading.footer.plain" = "Margino berekent het resultaat op het apparaat uit de punten. Het is een voorstel, de leerkracht beslist.";

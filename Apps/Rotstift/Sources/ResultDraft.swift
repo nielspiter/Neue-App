@@ -17,6 +17,8 @@ final class ResultDraft {
     /// Kennung der gespeicherten Arbeit, getrennt gemerkt: Nach dem Löschen in der Mappe darf die Arbeit selbst nicht mehr
     /// gelesen werden (SwiftData stürzt sonst ab); gesucht wird deshalb nur über diese Kennung.
     private(set) var savedID: UUID?
+    /// Gewähltes Lernprofil dieser Aufnahme (bleibt über eine Rückfrage hinweg gewählt).
+    var learner: Learner?
 
     /// Was die Ergebnis-Ansicht zeigen soll. Neue Aufnahme: die Auswertung der KI. Antwort auf eine Rückfrage zur
     /// selben Aufnahme: die bisherige Arbeitskopie mit der neuen Antwort. Ändert nichts (darf beim Zeichnen laufen).
@@ -31,6 +33,7 @@ final class ResultDraft {
             self.captureID = captureID
             saved = nil
             savedID = nil
+            learner = nil
         }
         self.analysis = analysis
     }
@@ -60,23 +63,31 @@ final class ResultDraft {
     /// `isNew` sagt, ob gerade eine Arbeit angelegt wurde (dann Abzeichen und Erinnerung).
     @discardableResult
     func save(_ analysis: CorrectionAnalysis, pages: [Data], thumbnail: Data?, learner: Learner,
-              asksUsed: Int, question: String?, in context: ModelContext) -> (correction: Correction, isNew: Bool) {
+              asksUsed: Int, question: String?, in context: ModelContext) -> (correction: Correction, isNew: Bool, isStored: Bool) {
         self.analysis = analysis
         if let existing = stored(in: context) {
             existing.update(analysis)
             existing.asksUsed = max(existing.asksUsed, asksUsed)
             if let question, !question.isEmpty { existing.lastQuestion = question }
-            try? context.save()
-            return (existing, false)
+            return (existing, false, ResultDraft.persist(context))
         }
         let item = Correction(analysis: analysis, photo: thumbnail, learner: learner, pages: pages)
         item.asksUsed = asksUsed
         if let question { item.lastQuestion = question }
         context.insert(item)
-        try? context.save()
+        guard ResultDraft.persist(context) else {
+            // Nicht halb gespeichert liegen lassen: Der nächste Versuch legt die Arbeit wieder ganz neu an.
+            context.delete(item)
+            return (item, false, false)
+        }
         saved = item
         savedID = item.id
-        return (item, true)
+        return (item, true, true)
+    }
+
+    /// `false`, wenn das iPhone nicht speichern konnte (z. B. Speicher voll).
+    private static func persist(_ context: ModelContext) -> Bool {
+        do { try context.save(); return true } catch { return false }
     }
 
     /// Ablauf geschlossen: nichts mehr merken.
@@ -85,6 +96,7 @@ final class ResultDraft {
         analysis = nil
         saved = nil
         savedID = nil
+        learner = nil
     }
 }
 

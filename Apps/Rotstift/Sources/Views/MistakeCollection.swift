@@ -130,10 +130,7 @@ struct MistakeCollectionView: View {
         .hidesShellScanButton()
         .sheet(isPresented: $showSheet) {
             SheetPreview(title: T("collection.sheet.title"),
-                         page: VStack(spacing: 16) {
-                             PracticeSheetPage(items: chosen, date: .now)
-                             PracticeSolutionsPage(items: chosen)
-                         }) {
+                         page: SheetPages(pages: PracticeSheet.pages(items: chosen, date: .now))) {
                 PracticeSheet.makePDF(items: chosen, date: .now)
             }
         }
@@ -142,7 +139,7 @@ struct MistakeCollectionView: View {
     private func workSection(_ correction: Correction, _ analysis: CorrectionAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             SectionHeader(analysis.topic.isEmpty ? correction.subject.title : analysis.topic,
-                          trailing: correction.createdAt.formatted(date: .abbreviated, time: .omitted))
+                          trailing: correction.createdAt.local(date: .abbreviated, time: .omitted))
             Card {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(Array(analysis.mistakes.enumerated()), id: \.offset) { index, task in
@@ -271,43 +268,36 @@ enum PracticeSheet {
     static func makePDF(items: [Item], date: Date) -> URL? {
         let name = T("collection.filename", date.formatted(.iso8601.year().month().day()))
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).pdf")
-        let pages: [AnyView] = [AnyView(PracticeSheetPage(items: items, date: date)),
-                                AnyView(PracticeSolutionsPage(items: items))]
-        return renderPages(pages, to: url) ? url : nil
+        return SheetPager.render(pages(items: items, date: date), to: url) ? url : nil
     }
 
-    /// Mehrere Seiten in ein PDF, jede Seite so hoch wie ihr Inhalt.
+    /// Aufgaben auf A4-Seiten, die Lösungen beginnen immer auf einer eigenen Seite.
     @MainActor
-    static func renderPages(_ pages: [AnyView], to url: URL) -> Bool {
-        var first = CGRect(x: 0, y: 0, width: CorrectionSheet.pageWidth, height: 842)
-        guard let pdf = CGContext(url as CFURL, mediaBox: &first, nil) else { return false }
-        for page in pages {
-            let renderer = ImageRenderer(content: page.frame(width: CorrectionSheet.pageWidth))
-            renderer.proposedSize = ProposedViewSize(width: CorrectionSheet.pageWidth, height: nil)
-            renderer.render { size, draw in
-                let box = CGRect(origin: .zero, size: CGSize(width: size.width, height: max(size.height, 842)))
-                let data = withUnsafeBytes(of: box) { Data($0) }
-                pdf.beginPDFPage([kCGPDFContextMediaBox as String: data] as CFDictionary)
-                // Inhalt oben auf der Seite beginnen lassen.
-                pdf.translateBy(x: 0, y: box.height - size.height)
-                draw(pdf)
-                pdf.endPDFPage()
-            }
-        }
-        pdf.closePDF()
-        return true
+    static func pages(items: [Item], date: Date) -> [AnyView] {
+        let tasks = SheetPager.pages(PracticeSheetPage(items: items, date: date).blocks, spacing: 16)
+        let solutions = SheetPager.pages(PracticeSolutionsPage(items: items).blocks, spacing: 10)
+        return tasks + solutions
     }
 }
 
-/// Aufgabenseite: Frage, Tipp ohne Lösung, Schreiblinien.
-struct PracticeSheetPage: View {
+/// Aufgaben: Frage, Tipp ohne Lösung, Schreiblinien. In Abschnitten, damit nie eine Aufgabe zerschnitten wird.
+@MainActor
+struct PracticeSheetPage {
     let items: [PracticeSheet.Item]
     let date: Date
 
-    var body: some View {
+    var blocks: [AnyView] {
+        var list: [AnyView] = [AnyView(head)]
+        for index in items.indices { list.append(AnyView(row(index))) }
+        let foot = Text(T("collection.solutions.next")).font(.system(size: 9)).foregroundStyle(Color(white: 0.35))
+        list.append(AnyView(foot))
+        return list
+    }
+
+    private var head: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(T("collection.sheet.heading")).font(.system(size: 22, weight: .bold))
-            // Namensfeld zum Ausfüllen auf Papier; Rotstift selbst druckt keinen Namen.
+            // Namensfeld zum Ausfüllen auf Papier; Margino selbst druckt keinen Namen.
             HStack(alignment: .bottom, spacing: 18) {
                 HStack(alignment: .bottom, spacing: 6) {
                     Text(T("collection.sheet.name")).font(.system(size: 11, weight: .semibold))
@@ -315,52 +305,49 @@ struct PracticeSheetPage: View {
                 }
                 HStack(alignment: .bottom, spacing: 6) {
                     Text(T("collection.sheet.date")).font(.system(size: 11, weight: .semibold))
-                    Text(date.formatted(date: .numeric, time: .omitted)).font(.system(size: 11)).foregroundStyle(Color(white: 0.35))
+                    Text(date.local(date: .numeric, time: .omitted)).font(.system(size: 11)).foregroundStyle(Color(white: 0.35))
                 }
                 .fixedSize()
             }
             Divider()
-            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("\(index + 1). \(item.question)").font(.system(size: 12, weight: .semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !item.hint.isEmpty && index < PracticeSheet.hintedItems {
-                        Text(T("collection.hint", item.hint)).font(.system(size: 10)).foregroundStyle(Color(white: 0.35))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    ForEach(0..<2, id: \.self) { _ in
-                        Rectangle().fill(Color.gray.opacity(0.45)).frame(height: 0.6).padding(.top, 24)
-                    }
-                }
-            }
-            Text(T("collection.solutions.next")).font(.system(size: 9)).foregroundStyle(Color(white: 0.35)).padding(.top, 8)
         }
-        .foregroundStyle(.black)
-        .padding(40)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white)
-        .environment(\.colorScheme, .light)
+    }
+
+    private func row(_ index: Int) -> some View {
+        let item = items[index]
+        return VStack(alignment: .leading, spacing: 5) {
+            Text("\(index + 1). \(item.question)").font(.system(size: 12, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            if !item.hint.isEmpty && index < PracticeSheet.hintedItems {
+                Text(T("collection.hint", item.hint)).font(.system(size: 10)).foregroundStyle(Color(white: 0.35))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(0..<2, id: \.self) { _ in
+                Rectangle().fill(Color.gray.opacity(0.45)).frame(height: 0.6).padding(.top, 24)
+            }
+        }
     }
 }
 
-/// Lösungsseite, getrennt von den Aufgaben (zum Abschneiden oder für Erwachsene).
-struct PracticeSolutionsPage: View {
+/// Lösungen, getrennt von den Aufgaben (zum Weglegen oder für Erwachsene).
+@MainActor
+struct PracticeSolutionsPage {
     let items: [PracticeSheet.Item]
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+    var blocks: [AnyView] {
+        let head = VStack(alignment: .leading, spacing: 10) {
             Text(T("collection.solutions")).font(.system(size: 18, weight: .bold))
             Divider()
-            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                Text("\(index + 1). \(item.answer.isEmpty ? "–" : item.answer)").font(.system(size: 11))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Text(T("sheet.footer")).font(.system(size: 8)).foregroundStyle(Color(white: 0.35)).padding(.top, 8)
         }
-        .foregroundStyle(.black)
-        .padding(40)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white)
-        .environment(\.colorScheme, .light)
+        let foot = Text(T("sheet.footer")).font(.system(size: 9)).foregroundStyle(Color(white: 0.35))
+        var list: [AnyView] = [AnyView(head)]
+        for index in items.indices { list.append(AnyView(row(index))) }
+        list.append(AnyView(foot))
+        return list
+    }
+
+    private func row(_ index: Int) -> some View {
+        Text("\(index + 1). \(items[index].answer.isEmpty ? "–" : items[index].answer)").font(.system(size: 11))
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

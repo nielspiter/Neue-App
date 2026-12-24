@@ -70,6 +70,8 @@ struct CorrectionAnalysis: Codable, Equatable {
     var gradeHold: GradeHold? {
         if isOpenWork { return .openWork }
         if !tasksToCheck.isEmpty { return .needsCheck(tasksToCheck.count) }
+        // Alles aus der Wertung genommen: Eine Note aus null Punkten wäre immer die schlechteste.
+        if pointsMax <= 0 { return .nothingGraded }
         if !pointsPrinted && !pointsConfirmed { return .estimatedPoints }
         return nil
     }
@@ -92,8 +94,9 @@ struct CorrectionAnalysis: Codable, Equatable {
     /// Grundmenge für alle Zählungen „x von y“: alle Aufgaben außer den nicht gewerteten (Messlatte Nr. 37).
     var gradedCount: Int { tasks.count - excludedCount }
 
-    /// Brauchbar heißt: Schularbeit erkannt und mindestens eine Aufgabe mit Punkten.
-    var isUsable: Bool { isSchoolwork && !tasks.isEmpty && pointsMax > 0 }
+    /// Brauchbar heißt: Schularbeit erkannt und mindestens eine Aufgabe mit Punkten. Nicht gewertete Aufgaben zählen hier mit:
+    /// Nimmt ein Erwachsener alles aus der Wertung, bleibt es trotzdem eine erkannte Schularbeit.
+    var isUsable: Bool { isSchoolwork && tasks.contains { $0.pointsMax > 0 } }
 
     var subjectKind: Subject { Subject(rawValue: subject) ?? .other }
 
@@ -141,6 +144,9 @@ struct TaskResult: Codable, Equatable, Identifiable {
     var mark: TaskMark?
 
     var id: String { number + question }
+
+    /// „Aufgabe 3“; ohne lesbare Nummer nur „Aufgabe“.
+    var label: String { T("task.number", number).trimmingCharacters(in: .whitespaces) }
 
     enum CodingKeys: String, CodingKey {
         case number, question, studentAnswer = "student_answer", correctAnswer = "correct_answer", verdictRaw = "verdict"
@@ -280,6 +286,8 @@ enum GradeHold: Equatable {
     case needsCheck(Int)
     /// Höchstpunkte standen nicht auf dem Blatt und sind nur geschätzt.
     case estimatedPoints
+    /// Alle Aufgaben sind aus der Wertung genommen.
+    case nothingGraded
 }
 
 enum Verdict: String {
@@ -340,6 +348,13 @@ enum Learner: String, CaseIterable, Identifiable {
     static var active: [Learner] {
         let count = UserDefaults.standard.integer(forKey: countKey)
         return Array(allCases.prefix(min(max(count, 1), allCases.count)))
+    }
+
+    /// Gewählter Filter, solange es die Auswahl noch gibt: Bei nur einem Lernprofil (oder einem weggefallenen Profil)
+    /// ist das Filter-Menü weg, dann darf auch kein alter Filter mehr Arbeiten verstecken.
+    static func effectiveFilter(_ filter: Learner?, count: Int) -> Learner? {
+        guard let filter, count > 1, allCases.prefix(count).contains(filter) else { return nil }
+        return filter
     }
 }
 
@@ -444,6 +459,21 @@ final class Correction {
 
     /// Ergebnis steht fest (keine offene Aufgabe): nur dann zählt die Arbeit in Lernstand und Durchschnitt.
     var isSettled: Bool { openTasks == 0 }
+
+    /// Zählt in Schnitt, Verlauf und Vergleich: Ergebnis steht fest, es gibt gewertete Punkte und es ist kein Aufsatz oder
+    /// freier Text (dafür gibt Margino Hinweise, keine Note).
+    var countsForProgress: Bool {
+        guard isSettled, pointsMax > 0 else { return false }
+        return !(analysis?.isOpenWork ?? false)
+    }
+
+    /// „12. Dez. · 14 von 20 Punkten“; ohne feste Punkte steht statt der Zahlen, woran es liegt.
+    var metaLine: String {
+        let day = createdAt.shortDay
+        if !isSettled { return day + " · " + T("state.open.read") }
+        if !countsForProgress { return day + " · " + T("row.hints") }
+        return T("detail.meta", day, pointsAwarded.points, pointsMax.points)
+    }
 
     /// Notenvorschlag, wenn einer gezeigt werden darf.
     var grade: Grade? {

@@ -33,13 +33,13 @@
 "q.level.secondary" = "Cursos 5 a 10";
 "q.level.secondary.sub" = "Secundaria, todo tipo de centros";
 "q.level.upper" = "Bachillerato";
-"q.level.upper.sub" = "Cursos 11 a 13, puntos de 0 a 15";
+"q.level.upper.sub" = "Cursos 11 a 13";
 "q.finish" = "Fotografiar el primer trabajo";
 
 /* Kamera */
 "scan.title" = "Fotografiar el trabajo";
 "scan.tip.1" = "Toda la página, recta desde arriba y con buena luz";
-"scan.tip.2" = "Margino tapa el nombre y el curso antes de enviar; antes verás una vista previa";
+"scan.tip.2" = "Margino busca el nombre y el curso y los tapa. Comprueba en la vista previa que todo quede cubierto";
 "scan.tip.3" = "¿Varias páginas? Sigue haciendo fotos";
 "scan.describe" = "Opcional: una nota, p. ej. «solo ejercicios 2 a 5»";
 "scan.page.2" = "Página 2";
@@ -214,7 +214,7 @@
 
 /* Lernstand */
 "progress.empty.title" = "El progreso necesita dos trabajos";
-"progress.empty.body" = "A partir de la segunda corrección verás aquí la evolución, las asignaturas y los errores típicos.";
+"progress.empty.body" = "Cuando haya dos trabajos con puntos revisados, verás aquí la evolución. Las redacciones y los textos libres no cuentan.";
 "progress.chart" = "Resultados a lo largo del tiempo";
 "progress.date" = "Fecha";
 "progress.percent" = "Porcentaje";
@@ -237,7 +237,7 @@
 "profile.grading.footer" = "Margino calcula la nota en el dispositivo a partir de los puntos. Los límites se desplazan con la nota de aprobado.";
 "profile.learners.header" = "Perfiles";
 "profile.learners" = "Número de niños o clases";
-"profile.learners.footer" = "Cada perfil es un símbolo de animal en lugar de un nombre. Así Margino no guarda nombres de niños.";
+"profile.learners.footer" = "Cada perfil es un símbolo de animal; Margino nunca pide un nombre. Tapa los nombres en las fotos.";
 "profile.redo" = "Responder de nuevo al cuestionario";
 
 /* Bezahlseite */
@@ -293,7 +293,7 @@
 "sheet.answer" = "Respuesta: %@";
 "sheet.correct" = "Lo correcto sería: %@";
 "sheet.grade" = "Nota propuesta %@ (%@)";
-"sheet.footer" = "Creado con Margino. Sin nombres, generado en el iPhone.";
+"sheet.footer" = "Creado con Margino en el iPhone.";
 "key.custom" = "Escala propia de mi centro";
 "key.custom.footer" = "Centros, asignaturas y regiones usan a menudo otros límites. Activa esto e introduce los límites en porcentaje de tu escala. La nota se calculará con tu escala.";
 "scan.key" = "Página 4 o solucionario";
@@ -386,7 +386,7 @@
 "sheet.title.draft" = "Hoja de corrección (borrador)";
 "sheet.open" = "Lectura pendiente – aún sin nota";
 "ask.resend" = "Para ello, las fotos tapadas de este trabajo se vuelven a enviar al servicio de IA.";
-"consent.note" = "Finalidad: solo la corrección de este trabajo. Se envía la foto tapada sin datos de ubicación. OpenAI puede conservar las solicitudes hasta 30 días para detectar abusos y no las usa para entrenar. Con «Pregunta» se vuelven a enviar las mismas fotos tapadas.";
+"consent.note" = "Finalidad: solo la corrección de este trabajo. Se envía la foto tapada sin datos de ubicación. OpenAI puede conservar las solicitudes hasta 30 días para detectar abusos y no las usa para entrenar. Con «Pregunta» se vuelven a enviar las mismas fotos tapadas. También se envían tu papel, el nivel escolar, el idioma, el país, tu indicación y un identificador aleatorio del dispositivo. Debe aceptar una persona adulta.";
 
 /* Runde 5: Wiederkehr */
 "home.scan" = "Fotografiar un trabajo nuevo";
@@ -437,7 +437,7 @@
 "profile.language.footer" = "Se aplica al instante a todos los textos de la app.";
 "result.key.link" = "Ver la escala de notas";
 "progress.errors.of" = "%d de %d ejercicios";
-"result.onlyOpen" = "Solo lo pendiente";
+"result.onlyOpen" = "Solo errores y dudas";
 "home.example.title" = "Así se ve una revisión";
 "home.example.right" = "lo correcto sería %@";
 "home.example.half" = "Cálculo bien, falta simplificar";
@@ -460,3 +460,24 @@
 "home.todo" = "Pendiente";
 "home.todo.goal" = "Practicar: %@";
 "home.last" = "Último trabajo";
+
+/* Lauf 6: Notensysteme je Land, Hinweise statt Note, Speichern */
+"row.hints" = "Consejos";
+"hold.none.title" = "Nada puntuado";
+"hold.none.body" = "Todos los ejercicios están fuera de la puntuación. Decide al menos uno y volverás a ver un resultado.";
+"follow.practice.none" = "Este trabajo no tiene ejercicios para practicar.";
+"save.failed.title" = "No se ha guardado";
+"save.failed.body" = "No se ha podido guardar el trabajo en el iPhone. Comprueba que quede espacio libre e inténtalo de nuevo. El resultado sigue abierto aquí.";
+"scale.swiss" = "Notas del 1 al 6 (Suiza)";
+"scale.twenty" = "0 a 20 (Francia, Portugal desde 10.º)";
+"scale.portugal" = "Niveles 1 a 5 (Portugal hasta 9.º)";
+"scale.ten" = "0 a 10 (España, primaria en Francia)";
+"scale.italy" = "0 a 10 (Italia)";
+"scale.dutch" = "1 a 10 (Países Bajos)";
+"scale.percent" = "Solo porcentaje";
+"scale.source.linear" = "en proporción a los puntos";
+"grade.outOf" = "sobre %@";
+"grade.percent.word" = "bien";
+"key.linear" = "Propuesta habitual: la nota sube en proporción a los puntos, de %@ a %@. Se aprueba con %@. Tu centro puede calcular de otra forma.";
+"key.percent" = "Aquí Margino solo muestra la parte de puntos correctos, sin nota. Puedes elegir un sistema de notas en el perfil.";
+"profile.grading.footer.plain" = "Margino calcula el resultado en el dispositivo a partir de los puntos. Es una propuesta; decide el profesor.";

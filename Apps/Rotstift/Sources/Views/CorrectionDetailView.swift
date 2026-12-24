@@ -11,6 +11,9 @@ struct CorrectionDetailView: View {
     @Environment(CoreServices.self) private var core
     @AppStorage(GradingScale.storageKey) private var scaleRaw = ""
     @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
+    @AppStorage(GradingScale.changeKey) private var scaleChange = 0
+    @AppStorage(Learner.countKey) private var learnerCount = 1
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Bindable var correction: Correction
 
     @State private var audience: Audience = OnboardingStore.load()["role"] == "parent" ? .child : .adult
@@ -83,6 +86,13 @@ struct CorrectionDetailView: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    // Falsches Lernprofil beim Speichern? Hier umhängen statt löschen und neu fotografieren.
+                    if learnerCount > 1 {
+                        Picker(T("learner.filter"), selection: learnerBinding) {
+                            ForEach(Learner.active) { Label($0.title, systemImage: $0.symbol).tag($0) }
+                        }
+                        Divider()
+                    }
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Label(T("detail.delete"), systemImage: "trash")
                     }
@@ -101,24 +111,35 @@ struct CorrectionDetailView: View {
     }
 
 
+    /// Lernprofil dieser Arbeit; ein Wechsel wird gleich gespeichert, Lernziele des alten Profils verschwinden mit.
+    private var learnerBinding: Binding<Learner> {
+        Binding(get: { correction.learner }, set: { new in
+            guard new != correction.learner else { return }
+            correction.learnerRaw = new.rawValue
+            try? context.save()
+            FollowUp.pruneGoals(in: context)
+        })
+    }
+
     private func header(_ analysis: CorrectionAnalysis) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 16) {
+            let layout = typeSize >= .accessibility1
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
+            layout {
                 VStack(alignment: .leading, spacing: 6) {
                     SubjectLabel(subject: correction.subject)
                     Text((correction.topic.isEmpty ? correction.subject.title : correction.topic).keepingSlashTogether)
                         .font(theme.heading(.title3))
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(correction.isSettled ? T("detail.meta", correction.createdAt.shortDay, correction.pointsAwarded.points, correction.pointsMax.points)
-                         : correction.createdAt.shortDay + " · " + T("state.open.read"))
+                    Text(correction.metaLine)
                         .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                     if Learner.active.count > 1 {
                         Label(correction.learner.title, systemImage: correction.learner.symbol)
                             .font(.system(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
                     }
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 if let grade = correction.grade {
                     GradeStamp(grade: grade, size: 84)
                 }
@@ -129,7 +150,7 @@ struct CorrectionDetailView: View {
                 Button { showSheet = true } label: {
                     Label(T("source.open"), systemImage: "doc.text.magnifyingglass")
                         .font(.system(.subheadline, weight: .semibold))
-                        .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 }
                 .foregroundStyle(Color.primary)
             }
@@ -157,7 +178,7 @@ struct CorrectionDetailView: View {
     /// Vorschläge wie im Ergebnis.
     private func askSuggestions(_ analysis: CorrectionAnalysis) -> [String] {
         var list: [String] = []
-        if let wrong = analysis.mistakes.first { list.append(T("ask.suggest.why", wrong.number)) }
+        if let wrong = analysis.mistakes.first { list.append(T("ask.suggest.why", wrong.number).replacingOccurrences(of: "  ", with: " ")) }
         if let first = analysis.shownTextReview?.corrections.first { list.append(T("ask.suggest.rule", first.original)) }
         list.append(T("ask.suggest.simpler"))
         list.append(T("ask.suggest.similar"))
@@ -223,14 +244,16 @@ struct CorrectionDetailView: View {
             ),
             RoadmapStep(
                 id: "practice", title: T("follow.practice"),
-                detail: T("follow.practice.d", correction.practiceDone.count, correction.practiceCount),
+                detail: correction.practiceCount == 0 ? T("follow.practice.none")
+                    : T("follow.practice.d", correction.practiceDone.count, correction.practiceCount),
                 state: state(.practice),
                 actionTitle: T("follow.practice.action"),
                 action: { withAnimation { proxy.scrollTo("practice", anchor: .top) } }
             ),
             RoadmapStep(
                 id: "repeat", title: T("follow.repeat"),
-                detail: repeatDue ? T("follow.repeat.d") : T("follow.repeat.later", repeatDate.shortDay),
+                detail: correction.practiceCount == 0 ? T("follow.practice.none")
+                    : repeatDue ? T("follow.repeat.d") : T("follow.repeat.later", repeatDate.shortDay),
                 state: state(.repeatLater),
                 actionTitle: repeatDue ? T("follow.repeat.action") : nil,
                 action: repeatAction
@@ -256,17 +279,17 @@ struct CorrectionDetailView: View {
 
     private func tasks(_ analysis: CorrectionAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("result.tasks"), trailing: T("result.tasks.count", analysis.correctCount, analysis.gradedCount))
+            SectionHeader(T("result.tasks"), trailing: analysis.isOpenWork ? nil : T("result.tasks.count", analysis.correctCount, analysis.gradedCount))
             Picker(T("audience.label"), selection: $audience.animation()) {
                 ForEach(Audience.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
-            if audience == .adult {
+            if audience == .adult && !analysis.isOpenWork {
                 Text(T("result.tasks.edit")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
             }
             ForEach(analysis.tasks.indices, id: \.self) { index in
                 TaskCard(task: taskBinding(analysis, index), audience: audience, maxEditable: !analysis.pointsPrinted,
-                         markVariant: index % 3)
+                         markVariant: index % 3, showsPoints: !analysis.isOpenWork)
             }
         }
     }

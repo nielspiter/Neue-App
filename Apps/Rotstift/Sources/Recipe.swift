@@ -58,7 +58,9 @@ enum AppRecipe {
             yearlyID: "rotstift.premium.yearly",
             monthlyID: "rotstift.premium.monthly",
             // Bewusst kein Wochenabo (Messlatte A4: Wochenabos gelten in der Nische als Abzocke).
-            trialDays: 7
+            trialDays: 7,
+            // Beispielpreise für Vorschau und Bildschirmfotos wie im Preisblatt (APP.md).
+            sampleMonthlyPrice: 5.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/rotstift/privacy.html")!,
@@ -70,7 +72,8 @@ enum AppRecipe {
         showsMedicalDisclaimer: false
     )
 
-    static let paywall = PaywallContent(
+    /// Bei jedem Aufruf neu, damit die Texte der gewählten Sprache folgen.
+    static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
@@ -82,7 +85,19 @@ enum AppRecipe {
         ],
         // Markennäher als ein allgemeiner Haken (Rotstift-D25): Stift mit Handstrich, SF Symbols 5 (ab iOS 17).
         symbol: "pencil.and.scribble"
-    )
+    ) }
+
+    /// Wörter der Kopfzeile, ab denen geschwärzt wird, in allen Sprachen der App. Der Kern vergleicht mit „enthält“; kurze Wörter
+    /// wie „nom“ stehen deshalb nur mit Doppelpunkt da (sonst träfe es auch „Les nombres“). Mit und ohne Akzente,
+    /// weil die Texterkennung sie manchmal weglässt.
+    static let redactionKeywords: [String] = RedactionConfig.nameFields + [
+        "nom :", "nom:", "nom et", "prénom", "prenom", "classe", "élève", "eleve",
+        "nombre:", "nombre :", "nombre y", "apellido", "curso", "fecha", "alumno", "alumna",
+        "nome:", "nome :", "nome e", "cognome", "alunno", "alunna", "data:", "data :",
+        "apelido", "turma", "aluno", "aluna",
+        "naam", "klas:", "klas :", "leerling",
+        "imię", "imie i", "nazwisko", "klasa", "uczeń", "uczen:", "uczennica"
+    ]
 
     static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
         ScanFlowConfig(
@@ -100,7 +115,7 @@ enum AppRecipe {
             // Schärfere Fotos (sendsFineDetail) erst nach der Modellentscheidung des Inhabers (Mehrkosten).
             // Name, Klasse, Datum oben auf dem Blatt vor dem Senden schwärzen; der Nutzer prüft die Vorschau.
             consentNote: T("consent.note"),
-            redaction: RedactionConfig(),
+            redaction: RedactionConfig(keywords: redactionKeywords),
             context: { context(answers: answers) }
         )
     }
@@ -123,7 +138,7 @@ enum AppRecipe {
         return context
     }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "checkmark.seal.fill"),
         Badge(id: "five", title: T("badge.five"), detail: T("badge.five.d"), systemImage: "books.vertical.fill"),
         Badge(id: "discussed", title: T("badge.discussed"), detail: T("badge.discussed.d"), systemImage: "bubble.left.and.bubble.right.fill"),
@@ -132,7 +147,7 @@ enum AppRecipe {
         Badge(id: "followup", title: T("badge.followup"), detail: T("badge.followup.d"), systemImage: "flag.checkered"),
         Badge(id: "improved", title: T("badge.improved"), detail: T("badge.improved.d"), systemImage: "chart.line.uptrend.xyaxis"),
         Badge(id: "perfect", title: T("badge.perfect"), detail: T("badge.perfect.d"), systemImage: "star.fill")
-    ]
+    ] }
 
     /// Kurze Begrüßung: drei Seiten, dann direkt das erste Foto.
     static var questions: [OnboardingQuestion] {
@@ -177,6 +192,6 @@ enum Achievements {
         badges.evaluate("practice_10", when: solved >= 10)
         badges.evaluate("followup", when: corrections.contains { FollowUp.isComplete($0) })
         badges.evaluate("improved", when: Insights.hasImproved(corrections))
-        badges.evaluate("perfect", when: corrections.contains { $0.isSettled && $0.pointsMax > 0 && $0.pointsAwarded >= $0.pointsMax })
+        badges.evaluate("perfect", when: corrections.contains { $0.countsForProgress && $0.pointsAwarded >= $0.pointsMax })
     }
 }

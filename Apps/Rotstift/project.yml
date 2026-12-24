@@ -32,8 +32,9 @@ targets:
         CFBundleDisplayName: Margino
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de, en]
+        # Kann das iPhone keine der acht Sprachen, zeigt iOS die Kamera-Abfrage wie die App auf Englisch.
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Margino fotografiert Hausaufgaben und Klassenarbeiten, um sie zu korrigieren und Fehler zu erklären."

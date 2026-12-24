@@ -1,5 +1,13 @@
 # Übergabe Hausaufgaben-Hilfe (Rotstift) · Projekt-id „hausaufgaben“
 
+
+## Lauf 6 (24.12.2026): Nachprüfung am Code
+- Noten je Land statt überall deutsche Noten; Aufsätze ohne Punkte und Prozent; „alles aus der Wertung genommen“ ergibt keine 6 mehr und keine Meldung „keine Schularbeit“.
+- Wiederholen ab Tagesbeginn des 7. Tags (passt zur Erinnerung um 17 Uhr); ohne Übungen keine Erinnerung. „Geübt“ gilt nur bis zur nächsten Arbeit mit demselben Punkt.
+- Löschen entfernt Zwischenergebnis der Auswertung, PDFs und Lernziel-Erinnerungen. PDFs sind echte A4-Seiten.
+- Sprachwahl wirkt auf alle Texte des Kerns, Zahlen und Datum; Schwärzen sucht Namensfelder in acht Sprachen.
+- Offen beim Inhaber: Kontaktangaben auf der Datenschutzseite, OpenAI-Regel zu Kindern unter 13 (STORE.md), „Frag nach“ aus der Mappe einschalten (`FolderAsk.enabled`).
+
 ## Prüfrunde 22.12. (koordination/pruefung-apps/ABLAUF.md, Nr. 34), Teil 2 (Konto 2)
 - Funktionsbericht + Aufgaben: koordination/pruefung-apps/Rotstift.md (P1–P8), Design: design/Rotstift.md (D1–D6).
 - Umgesetzt (Commit „Prüfung 22.12.“): P1, P2, P4–P8, D2–D5; P3 ohne neues gesendetes Feld; D1 ohne rote Zeichen (keine Positionsdaten); D6 nur `.calm` (heller Warteschirm nur über den Kern).

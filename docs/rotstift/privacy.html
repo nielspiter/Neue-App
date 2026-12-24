@@ -1,24 +1,53 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Margino: Datenschutz</title><style>body{font-family:-apple-system,system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px 16px;line-height:1.55;color:#1c1c1e;background:#fff}h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:1.8em}.todo{background:#fff3cd;padding:2px 6px;border-radius:4px}@media(prefers-color-scheme:dark){body{background:#000;color:#f2f2f7}.todo{background:#5c4a00}}</style></head><body>
 <h1>Datenschutzerklärung für Margino</h1>
-<p>Stand: 18. Dezember 2026</p>
+<p>Stand: 24. Dezember 2026</p>
 <h2>Verantwortlich</h2>
 <p><span class="todo">[Vor- und Nachname, Anschrift, E-Mail-Adresse eintragen]</span></p>
 <h2>Kurz gesagt</h2>
-<p>Margino braucht kein Konto. Alles, was du in der App erfasst (Verlauf, Ziele, Einstellungen), wird nur auf deinem iPhone gespeichert. Wir betreiben keine Datenbank mit Nutzerdaten.</p>
-<h2>Fotos und KI-Auswertung</h2>
-<p>Wenn du ein Foto auswerten lässt, wird das Bild verkleinert, ohne Standort- und Kameradaten über eine verschlüsselte Verbindung an unseren Vermittlungsdienst (Cloudflare Workers, Cloudflare Inc.) und von dort an einen KI-Dienst (derzeit OpenAI, L.L.C.) übertragen. Zusätzlich werden nötige Angaben wie die gewählte Sprache und App-Einstellungen mitgeschickt. Das Ergebnis wird an dein iPhone zurückgegeben. Wir speichern weder das Foto noch das Ergebnis. Beim KI-Dienst ist die Speicherung für Trainingszwecke abgeschaltet; der Anbieter kann Anfragen nach seinen Bedingungen kurzzeitig zur Missbrauchserkennung vorhalten. Eine Übermittlung in die USA findet dabei statt.</p>
+<p>Margino braucht kein Konto. Korrigierte Arbeiten, Lernstand und Einstellungen werden auf deinem iPhone gespeichert. Zum Korrigieren gehen die geschwärzten Fotos an einen KI-Dienst, aber erst, wenn du zugestimmt hast. Wir betreiben keine Datenbank mit Nutzerdaten.</p>
+<h2>Was zur Auswertung gesendet wird</h2>
+<ul>
+<li>bis zu vier Fotos der Arbeit, verkleinert, geschwärzt und ohne Standort- und Kameradaten</li>
+<li>deine Rolle (Eltern, Lehrkraft, Nachhilfe) und die Schulstufe aus dem Fragebogen</li>
+<li>dein Hinweis, falls du beim Fotografieren einen eintippst</li>
+<li>deine Rückfrage, falls du „Frag nach“ nutzt; dabei werden dieselben Fotos noch einmal gesendet</li>
+<li>Sprache und Land, der Name der App und der KI-Dienst, dem du zugestimmt hast</li>
+<li>eine zufällige Gerätekennung (siehe unten)</li>
+</ul>
+<p>Die Übertragung ist verschlüsselt. Sie läuft über unseren Vermittlungsdienst (Cloudflare Workers, Cloudflare Inc.) zum KI-Dienst (derzeit OpenAI). Unser Vermittlungsdienst speichert weder Fotos noch Ergebnisse. OpenAI nutzt Anfragen über diese Schnittstelle nach eigenen Angaben nicht zum Trainieren und kann sie bis zu 30 Tage aufbewahren, um Missbrauch zu erkennen. Die Daten können dabei in den USA verarbeitet werden.</p>
+<p>Rechtsgrundlage ist deine Einwilligung. Du kannst sie jederzeit in der App unter „Profil“ zurücknehmen; danach wird vor dem nächsten Foto wieder gefragt.</p>
 <h2>Schularbeiten von Kindern</h2>
-<p>Margino ist für Erwachsene (Eltern, Lehrkräfte, Nachhilfe) gedacht. Die App fragt nach keinem Namen eines Kindes. Lernprofile sind Tier-Symbole statt Namen. Vor dem Senden überdeckt die App Zeilen mit Name, Klasse oder Datum auf dem iPhone schwarz (Texterkennung auf dem Gerät); weitere Stellen kannst du selbst abdecken, und du siehst vor dem Senden genau das Bild, das hinausgeht. Die Erkennung ist eine Hilfe, keine Garantie. Die KI wird angewiesen, sichtbare Namen nicht zu übernehmen. Korrigierte Arbeiten werden nur auf deinem iPhone gespeichert.</p>
+<p>Margino ist für Erwachsene gedacht: Eltern, Lehrkräfte, Nachhilfe. Kinder können die Ansicht „Fürs Kind“ gemeinsam mit ihnen ansehen. Der Auswertung soll eine erwachsene Person zustimmen, die für das Kind verantwortlich ist oder die Erlaubnis dazu hat. Ein Alter oder Geburtsdatum fragt die App nicht ab.</p>
+<p>Die App fragt nach keinem Namen eines Kindes. Lernprofile sind Tier-Symbole. Vor dem Senden sucht die App auf dem iPhone oben auf dem Blatt nach Feldern wie Name, Klasse und Datum und schwärzt sie. Weitere Stellen kannst du selbst abdecken, und du siehst vorher das Bild, das gesendet wird. Die Erkennung ist eine Hilfe, keine Garantie: Bitte prüfe die Vorschau. Die KI ist angewiesen, sichtbare Namen nicht zu übernehmen.</p>
+<h2>Was auf dem iPhone liegt</h2>
+<p>Geschwärzte Fotos, die Abschrift der Antworten, Punkte, Erklärungen, Übungen, dein Lernstand und Einstellungen. Ergebnisse der Auswertung werden zusätzlich höchstens 14 Tage zwischengespeichert, damit dasselbe Foto nicht zweimal gesendet wird. Erinnerungen plant die App nur auf dem iPhone. Machst du eine Datensicherung über iCloud oder einen Computer, können diese Daten darin enthalten sein; dafür gelten die Regeln von Apple.</p>
 <h2>Gerätekennung</h2>
-<p>Zum Schutz vor Missbrauch schickt die App eine zufällig erzeugte Kennung mit, die keinen Bezug zu deiner Person hat. Sie wird nur für eine Begrenzung der Anfragen pro Minute verwendet und nicht gespeichert.</p>
+<p>Zum Schutz vor Missbrauch schickt die App eine zufällig erzeugte Kennung mit. Sie enthält keine Angaben zu dir und dient nur dazu, die Zahl der Anfragen pro Minute zu begrenzen. Unser Vermittlungsdienst speichert sie nicht dauerhaft.</p>
 <h2>Käufe</h2>
 <p>Abos laufen vollständig über Apple. Wir erhalten keine Zahlungsdaten.</p>
 <h2>Keine Werbung, kein Tracking</h2>
 <p>Margino enthält keine Werbung, keine Analyse-Werkzeuge und kein Tracking.</p>
 <h2>Löschen</h2>
-<p>Unter Profil, „Alle Daten löschen“ entfernst du alle Daten vom Gerät. Das Löschen der App entfernt sie ebenfalls.</p>
+<p>Eine einzelne Arbeit löschst du in der Mappe. Dabei verschwinden auch ihre Erinnerungen und die zwischengespeicherten Ergebnisse. Unter „Profil“, „Alle Daten löschen“ entfernst du alle Arbeiten, Lernstände und Einstellungen. Auch das Löschen der App entfernt sie.</p>
+<p>Zwei kleine Angaben bleiben danach im geschützten Schlüsselbund deines iPhones: die zufällige Gerätekennung und die Zahl der verbrauchten Gratis-Korrekturen. Sie enthalten nichts über dich, dein Kind oder die Arbeiten und verhindern nur, dass die Gratis-Korrekturen nach dem Löschen neu beginnen.</p>
 <h2>Deine Rechte</h2>
-<p>Du hast nach der DSGVO das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</p>
-<hr><h1 lang="en">Privacy policy (English)</h1>
-<p lang="en">Margino needs no account. Everything you log stays on your iPhone. When you analyse a photo, a resized copy without location or camera data (photos of schoolwork) is sent over an encrypted connection via our relay (Cloudflare Workers) to an AI provider (currently OpenAI) and the result is returned to your device. We do not store photos or results. The app never asks for a child&#39;s name; learners are animal symbols. Before sending, the app blacks out lines with name, class or date on your iPhone; you can cover more yourself and see the exact image that is sent. No ads, no analytics, no tracking. Subscriptions are handled entirely by Apple. Delete all data anytime under Profile.</p>
+<p>Du hast nach der DSGVO das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch. Eine Einwilligung kannst du jederzeit widerrufen. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
+<hr><div lang="en"><h1>Privacy policy (English)</h1>
+<p>Last updated: 24 December 2026</p>
+<p>Margino needs no account. Checked work, progress and settings are stored on your iPhone. To check a piece of work, the blacked-out photos go to an AI service, but only after you have agreed. We run no database of user data.</p>
+<h2>What is sent for checking</h2>
+<ul>
+<li>up to four photos of the work, resized, blacked out and without location or camera data</li>
+<li>your role (parent, teacher, tutor) and the school level from the questionnaire</li>
+<li>your note, if you type one when taking the photo</li>
+<li>your question, if you use “Ask a question”; the same photos are then sent again</li>
+<li>language and country, the name of the app and the AI service you agreed to</li>
+<li>a random device ID (see below)</li>
+</ul>
+<p>The connection is encrypted and runs through our relay (Cloudflare Workers) to the AI service (currently OpenAI). Our relay stores neither photos nor results. According to OpenAI, requests through this interface are not used for training and may be kept for up to 30 days to detect abuse. Data may be processed in the USA. The legal basis is your consent, which you can withdraw in the app under “Profile” at any time.</p>
+<h2>Children’s schoolwork</h2>
+<p>Margino is made for adults: parents, teachers and tutors. Children can look at the “For the child” view together with them. Consent should be given by an adult who is responsible for the child or has permission. The app does not ask for an age or date of birth, and never asks for a child’s name; learners are animal symbols. Before sending, the app looks for fields such as name, class and date at the top of the page and blacks them out on your iPhone. You can cover more yourself and you see the image that is sent. Detection is a help, not a guarantee, so please check the preview.</p>
+<h2>On your iPhone, and deleting</h2>
+<p>Your iPhone holds the blacked-out photos, the transcribed answers, points, explanations, exercises, progress and settings. Results are also cached for up to 14 days so the same photo is not sent twice. If you back up your iPhone, this data may be part of the backup. You can delete a single piece of work in the folder; its reminders and the cached results go with it. “Delete all data” under Profile removes all work, progress and settings, and so does deleting the app. Two small items stay in your iPhone’s protected keychain: the random device ID and the number of free checks used. They say nothing about you, your child or the work.</p>
+<p>The random device ID is only used to limit requests per minute and is not stored permanently by our relay. No ads, no analytics, no tracking. Subscriptions are handled entirely by Apple.</p></div>
 </body></html>

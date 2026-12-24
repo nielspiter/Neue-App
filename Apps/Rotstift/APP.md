@@ -21,15 +21,19 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 - Aufgabe für Aufgabe: Randzeichen wie mit dem Rotstift (Haken, halber Haken, Kreuz), Punkte, Antwort und richtige Lösung.
 - Zwei Ansichten: **„Für mich“** (Notenvorschlag mit Notenschlüssel daneben, Punkte, Fehlerart, Rat für Erwachsene) und
   **„Fürs Kind“** (keine Note, „stimmt schon“ mit Haken je richtiger Aufgabe, ermutigende Erklärung je Aufgabe; Astra 2-b, 18.12.).
-- Note wird auf dem Gerät berechnet: Deutschland 1 bis 6 mit Tendenz, Österreich 1 bis 5, Oberstufe 0 bis 15 Punkte.
-  Bestehensgrenze einstellbar (40 bis 60 %), ganzer Schlüssel einsehbar.
+- Note wird auf dem Gerät berechnet, passend zum Land des iPhones: Deutschland 1 bis 6 mit Tendenz und Oberstufe 0 bis 15 Punkte,
+  Österreich 1 bis 5, Schweiz 1 bis 6, Frankreich 0 bis 20 (Grundschule 0 bis 10), Spanien und Italien 0 bis 10, Niederlande 1 bis 10,
+  Portugal 1 bis 5 und ab Klasse 10 0 bis 20. Andere Länder: nur Prozent, keine erfundene Note. Im Profil jederzeit umstellbar.
+  Bestehensgrenze einstellbar (DE, AT: 40 bis 60 %), ganzer Schlüssel einsehbar.
+- Aufsätze und freie Texte: Hinweise statt Note, keine Punkte, kein Prozentwert, zählen nicht im Lernstand.
 - Nachbereitung je Arbeit als Fahrplan: gemeinsam ansehen → Fehler verstehen → drei Übungsaufgaben → nach einer Woche wiederholen.
 - Mappe nach Fächern, Lernstand mit Verlauf, Fächer-Schnitt, typischen Fehlerarten und Abzeichen.
 - Lernprofile für mehrere Kinder oder Klassen als Tier-Symbole, **ohne Namen**.
 
 ## Schutz von Kindern und Daten
-- Die App fragt nie nach Namen. Tipp in der Kamera: Namen vorher abdecken. Die KI ist angewiesen, sichtbare Namen nicht zu übernehmen.
-- Alles bleibt auf dem iPhone (SwiftData). Fotos werden nur zur Auswertung gesendet und nirgends gespeichert.
+- Die App fragt nie nach Namen, sucht Namensfelder in acht Sprachen und schwärzt sie; der Nutzer prüft die Vorschau. Die KI ist angewiesen, sichtbare Namen nicht zu übernehmen.
+- Gespeichert wird auf dem iPhone (SwiftData). Geschwärzte Fotos gehen zur Auswertung an den KI-Dienst; er kann Anfragen bis zu 30 Tage aufbewahren.
+- Löschen einer Arbeit entfernt auch das Zwischenergebnis der Auswertung, erzeugte PDFs und ihre Erinnerungen.
 - Hinweis überall: Vorschlag der KI, es gilt die Bewertung der Lehrkraft.
 - App-Store-Einstufung: 4+; Kategorie Bildung. Nicht für die Kinder-Kategorie gedacht (Nutzer sind Erwachsene).
 
@@ -37,7 +41,7 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 - Name „Margino“ vor dem Start auf Markenrechte und App-Store-Verfügbarkeit prüfen (koordination/FUER_NIELS_AM_ENDE.md).
 - Notenschlüssel unterscheiden sich je Bundesland und Schule; der eingebaute ist ein üblicher Vorschlag.
 - Qualität mit echten Fotos von Handschrift prüfen (besonders Grundschule) und den Prompt danach schärfen.
-- Später möglich: Schweiz (Noten 6 bis 1), Lehrplan-Themen je Klassenstufe, Klassensatz-Modus für Lehrkräfte.
+- Später möglich: Lehrplan-Themen je Klassenstufe, Klassensatz-Modus für Lehrkräfte.
 
 ## Datenblatt (Messlatte 3.0, Regel 4)
 

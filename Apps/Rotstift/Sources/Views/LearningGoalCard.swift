@@ -34,7 +34,7 @@ struct LearningGoalCard<Practice: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
                 practice(practicedAt != nil)
                 if let practicedAt {
-                    Label(T("goal.practiced", practicedAt.formatted(date: .abbreviated, time: .omitted)), systemImage: "checkmark.circle.fill")
+                    Label(T("goal.practiced", practicedAt.local(date: .abbreviated, time: .omitted)), systemImage: "checkmark.circle.fill")
                         .font(.subheadline).foregroundStyle(Color.verdictRight)
                         .fixedSize(horizontal: false, vertical: true)
                     switch reminder {

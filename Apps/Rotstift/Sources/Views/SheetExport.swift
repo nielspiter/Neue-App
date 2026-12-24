@@ -11,21 +11,117 @@ enum CorrectionSheet {
 
     @MainActor
     static func makePDF(analysis: CorrectionAnalysis, date: Date) -> URL? {
-        let renderer = ImageRenderer(content: CorrectionSheetPage(analysis: analysis, date: date).frame(width: pageWidth))
-        renderer.proposedSize = ProposedViewSize(width: pageWidth, height: nil)
         let name = T("sheet.filename", date.formatted(.iso8601.year().month().day()))
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).pdf")
-        var ok = false
-        renderer.render { size, draw in
-            var box = CGRect(origin: .zero, size: size)
-            guard let pdf = CGContext(url as CFURL, mediaBox: &box, nil) else { return }
-            pdf.beginPDFPage(nil)
-            draw(pdf)
-            pdf.endPDFPage()
-            pdf.closePDF()
-            ok = true
+        return SheetPager.render(pages(analysis: analysis, date: date), to: url) ? url : nil
+    }
+
+    /// Der Bogen, auf A4-Seiten verteilt.
+    @MainActor
+    static func pages(analysis: CorrectionAnalysis, date: Date) -> [AnyView] {
+        SheetPager.pages(CorrectionSheetPage(analysis: analysis, date: date).blocks, spacing: 14)
+    }
+}
+
+/// Verteilt ein Blatt auf echte A4-Seiten: Umbruch nur zwischen Abschnitten, nie mitten in einer Aufgabe.
+/// Vorher war das PDF eine einzige, beliebig lange Seite und wurde beim Drucken winzig oder abgeschnitten.
+enum SheetPager {
+    static let margin: CGFloat = 40
+    static var contentWidth: CGFloat { CorrectionSheet.pageWidth - 2 * margin }
+    static var contentHeight: CGFloat { CorrectionSheet.pageHeight - 2 * margin }
+
+    /// Welche Abschnitte auf welche Seite kommen. Ein Abschnitt, der allein höher als eine Seite ist, steht für sich.
+    static func split(heights: [CGFloat], spacing: CGFloat, available: CGFloat) -> [[Int]] {
+        var pages: [[Int]] = []
+        var current: [Int] = []
+        var used: CGFloat = 0
+        for (index, height) in heights.enumerated() {
+            let needed = current.isEmpty ? height : used + spacing + height
+            if !current.isEmpty && needed > available {
+                pages.append(current)
+                current = [index]
+                used = height
+            } else {
+                current.append(index)
+                used = needed
+            }
         }
-        return ok ? url : nil
+        if !current.isEmpty { pages.append(current) }
+        return pages
+    }
+
+    @MainActor
+    static func pages(_ blocks: [AnyView], spacing: CGFloat) -> [AnyView] {
+        let heights = blocks.map { height(of: $0) }
+        return split(heights: heights, spacing: spacing, available: contentHeight).map { indices in
+            AnyView(SheetPaper(blocks: indices.map { blocks[$0] }, spacing: spacing))
+        }
+    }
+
+    /// Höhe eines Abschnitts in Seitenbreite.
+    @MainActor
+    private static func height(of block: AnyView) -> CGFloat {
+        let renderer = ImageRenderer(content: block.frame(width: contentWidth, alignment: .leading))
+        renderer.proposedSize = ProposedViewSize(width: contentWidth, height: nil)
+        var result: CGFloat = 0
+        renderer.render { size, _ in result = size.height }
+        return result
+    }
+
+    /// Alle Seiten in ein PDF.
+    @MainActor
+    static func render(_ pages: [AnyView], to url: URL) -> Bool {
+        var first = CGRect(x: 0, y: 0, width: CorrectionSheet.pageWidth, height: CorrectionSheet.pageHeight)
+        guard !pages.isEmpty, let pdf = CGContext(url as CFURL, mediaBox: &first, nil) else { return false }
+        for page in pages {
+            let renderer = ImageRenderer(content: page)
+            renderer.proposedSize = ProposedViewSize(width: CorrectionSheet.pageWidth, height: nil)
+            renderer.render { size, draw in
+                let box = CGRect(origin: .zero, size: CGSize(width: size.width, height: max(size.height, CorrectionSheet.pageHeight)))
+                let data = withUnsafeBytes(of: box) { Data($0) }
+                pdf.beginPDFPage([kCGPDFContextMediaBox as String: data] as CFDictionary)
+                // Inhalt oben auf der Seite beginnen lassen.
+                pdf.translateBy(x: 0, y: box.height - size.height)
+                draw(pdf)
+                pdf.endPDFPage()
+            }
+        }
+        pdf.closePDF()
+        return true
+    }
+}
+
+/// Eine Papierseite: immer weiß, mindestens A4.
+struct SheetPaper: View {
+    let blocks: [AnyView]
+    let spacing: CGFloat
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            ForEach(blocks.indices, id: \.self) { index in
+                blocks[index].frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(SheetPager.margin)
+        .frame(width: CorrectionSheet.pageWidth, alignment: .topLeading)
+        .frame(minHeight: CorrectionSheet.pageHeight, alignment: .top)
+        .foregroundStyle(.black)
+        .background(Color.white)
+        .environment(\.colorScheme, .light)
+    }
+}
+
+/// Alle Seiten untereinander für die Vorschau, mit einer feinen Linie dazwischen.
+struct SheetPages: View {
+    let pages: [AnyView]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(pages.indices, id: \.self) { index in
+                if index > 0 { Rectangle().fill(Color(white: 0.8)).frame(height: 2) }
+                pages[index]
+            }
+        }
     }
 }
 
@@ -41,15 +137,16 @@ struct SheetShareButton: View {
         }
         .accessibilityLabel(T("sheet.share"))
         .sheet(isPresented: $showPreview) {
-            SheetPreview(title: T("sheet.preview.title"), page: CorrectionSheetPage(analysis: analysis, date: date)) {
+            SheetPreview(title: T("sheet.preview.title"), page: SheetPages(pages: CorrectionSheet.pages(analysis: analysis, date: date))) {
                 CorrectionSheet.makePDF(analysis: analysis, date: date)
             }
         }
     }
 }
 
-/// Inhalt des PDFs, immer hell und schlicht wie ein Blatt Papier.
-struct CorrectionSheetPage: View {
+/// Inhalt des Korrekturbogens in Abschnitten, immer hell und schlicht wie ein Blatt Papier.
+@MainActor
+struct CorrectionSheetPage {
     let analysis: CorrectionAnalysis
     let date: Date
 
@@ -58,97 +155,128 @@ struct CorrectionSheetPage: View {
     /// Graphit für Haken (richtig, teilweise), fest dunkel wie auf Papier – unabhängig vom Dunkelmodus.
     private let graphite = Color(hex: 0x1C1C1E)
 
-    var body: some View {
+    /// Abschnitte von oben nach unten; zwischen ihnen darf eine neue Seite beginnen.
+    var blocks: [AnyView] {
+        var list: [AnyView] = [AnyView(head)]
+        for task in analysis.tasks { list.append(AnyView(row(task))) }
+        if !analysis.strengths.isEmpty { list.append(AnyView(bullets(T("result.strengths"), analysis.strengths))) }
+        if !analysis.practiceFocus.isEmpty { list.append(AnyView(bullets(T("result.focus"), analysis.practiceFocus))) }
+        for index in analysis.practice.indices { list.append(AnyView(practiceRow(index))) }
+        list.append(AnyView(foot))
+        return list
+    }
+
+    private var head: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(analysis.openCount > 0 ? T("sheet.title.draft") : T("sheet.title")).font(.system(size: 22, weight: .semibold, design: .default))
-                    Text("\(analysis.subjectKind.title) · \(analysis.topic)").font(.system(size: 12))
-                    Text(date.formatted(date: .long, time: .omitted)).font(.system(size: 11)).foregroundStyle(Color(white: 0.35))
+                    Text(analysis.openCount > 0 ? T("sheet.title.draft") : T("sheet.title")).font(.system(size: 22, weight: .semibold))
+                    Text(subtitle).font(.system(size: 12))
+                    Text(date.local(date: .long, time: .omitted)).font(.system(size: 11)).foregroundStyle(gray)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text(analysis.openCount > 0
-                         ? T("result.counts", analysis.correctCount, analysis.mistakes.count, analysis.openCount)
-                         : T("task.points", analysis.pointsAwarded.points, analysis.pointsMax.points))
-                        .font(.system(size: 16, weight: .semibold, design: .default))
+                    // Aufsatz oder alles ohne Wertung: keine Punkte, sonst wirkt der Hinweis wie eine Note.
+                    if analysis.gradeHold != .openWork && analysis.gradeHold != .nothingGraded {
+                        Text(headline).font(.system(size: 16, weight: .semibold))
+                    }
                     Text(gradeLine).font(.system(size: 12, weight: .semibold)).foregroundStyle(red)
                         .multilineTextAlignment(.trailing)
                     if let note = analysis.excludedNote {
-                        Text(note).font(.system(size: 11)).foregroundStyle(Color(white: 0.35))
+                        Text(note).font(.system(size: 11)).foregroundStyle(gray)
                     }
                 }
             }
             Rectangle().fill(red).frame(height: 1.5)
-
-            ForEach(analysis.tasks.indices, id: \.self) { index in
-                let task = analysis.tasks[index]
-                HStack(alignment: .top, spacing: 10) {
-                    Text(task.excluded ? "–" : task.needsCheck ? "?" : mark(task.verdict)).font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(markColor(task)).frame(width: 18)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("\(task.number)  \(task.question)").font(.system(size: 12, weight: .semibold))
-                        Text(T("sheet.answer", task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer)).font(.system(size: 11))
-                        if task.excluded {
-                            Text(T("excluded.short")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(white: 0.35))
-                        } else if task.needsCheck {
-                            // Offen: weder Kreuz noch Punkte noch Fehlerursache.
-                            Text(T("sheet.open")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(hex: 0xC8372D))
-                        } else {
-                        if task.verdict != .correct && !task.correctAnswer.isEmpty {
-                            Text(T("sheet.correct", task.correctAnswer)).font(.system(size: 11))
-                        }
-                        if !task.noteAdult.isEmpty {
-                            Text(task.noteAdult).font(.system(size: 11)).foregroundStyle(Color(white: 0.35))
-                        }
-                        if task.errorKind != .none {
-                            Text(task.errorKind.title).font(.system(size: 10, weight: .semibold)).foregroundStyle(red)
-                        }
-                        }
-                    }
-                    Spacer()
-                    Text(task.needsCheck || task.excluded ? "–" : T("task.points", task.pointsAwarded.points, task.pointsMax.points))
-                        .font(.system(size: 11, weight: .semibold)).monospacedDigit()
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            }
-
-            if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
-                Rectangle().fill(Color.gray.opacity(0.4)).frame(height: 0.5)
-                if !analysis.strengths.isEmpty {
-                    Text(T("result.strengths")).font(.system(size: 12, weight: .semibold))
-                    ForEach(analysis.strengths, id: \.self) { Text("• \($0)").font(.system(size: 11)) }
-                }
-                if !analysis.practiceFocus.isEmpty {
-                    Text(T("result.focus")).font(.system(size: 12, weight: .semibold))
-                    ForEach(analysis.practiceFocus, id: \.self) { Text("• \($0)").font(.system(size: 11)) }
-                }
-            }
-            if !analysis.practice.isEmpty {
-                Rectangle().fill(Color.gray.opacity(0.4)).frame(height: 0.5)
-                Text(T("detail.practice")).font(.system(size: 12, weight: .semibold))
-                ForEach(analysis.practice.indices, id: \.self) { index in
-                    Text("\(index + 1). \(PracticeSheet.normalized(analysis.practice[index].question))").font(.system(size: 11))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Text(T("result.disclaimer")).font(.system(size: 9)).foregroundStyle(Color(white: 0.35)).padding(.top, 8)
-            Text(T("sheet.footer")).font(.system(size: 9)).foregroundStyle(Color(white: 0.35))
         }
-        .padding(40)
-        .foregroundStyle(.black)
-        .background(Color.white)
-        .environment(\.colorScheme, .light)
+    }
+
+    private var gray: Color { Color(white: 0.35) }
+
+    private var subtitle: String {
+        analysis.topic.isEmpty ? analysis.subjectKind.title : "\(analysis.subjectKind.title) · \(analysis.topic)"
+    }
+
+    private var headline: String {
+        analysis.openCount > 0
+            ? T("result.counts", analysis.correctCount, analysis.mistakes.count, analysis.openCount)
+            : T("task.points", analysis.pointsAwarded.points, analysis.pointsMax.points)
+    }
+
+    private func row(_ task: TaskResult) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text(task.excluded ? "–" : task.needsCheck ? "?" : mark(task.verdict)).font(.system(size: 14, weight: .bold))
+                .foregroundStyle(markColor(task)).frame(width: 18)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(task.number)  \(task.question)").font(.system(size: 12, weight: .semibold))
+                Text(T("sheet.answer", task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer)).font(.system(size: 11))
+                if task.excluded {
+                    Text(T("excluded.short")).font(.system(size: 11, weight: .semibold)).foregroundStyle(gray)
+                } else if task.needsCheck {
+                    // Offen: weder Kreuz noch Punkte noch Fehlerursache.
+                    Text(T("sheet.open")).font(.system(size: 11, weight: .semibold)).foregroundStyle(red)
+                } else {
+                    if task.verdict != .correct && !task.correctAnswer.isEmpty {
+                        Text(T("sheet.correct", task.correctAnswer)).font(.system(size: 11))
+                    }
+                    if !task.noteAdult.isEmpty {
+                        Text(task.noteAdult).font(.system(size: 11)).foregroundStyle(gray)
+                    }
+                    if task.errorKind != .none {
+                        Text(task.errorKind.title).font(.system(size: 10, weight: .semibold)).foregroundStyle(red)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            Text(pointsText(task)).font(.system(size: 11, weight: .semibold)).monospacedDigit()
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func pointsText(_ task: TaskResult) -> String {
+        if task.needsCheck || task.excluded || analysis.isOpenWork { return "–" }
+        return T("task.points", task.pointsAwarded.points, task.pointsMax.points)
+    }
+
+    private func bullets(_ title: String, _ items: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Rectangle().fill(Color.gray.opacity(0.4)).frame(height: 0.5)
+            Text(title).font(.system(size: 12, weight: .semibold)).padding(.top, 6)
+            ForEach(items.indices, id: \.self) { index in
+                Text("• \(items[index])").font(.system(size: 11)).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func practiceRow(_ index: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if index == 0 {
+                Rectangle().fill(Color.gray.opacity(0.4)).frame(height: 0.5)
+                Text(T("detail.practice")).font(.system(size: 12, weight: .semibold)).padding(.top, 6)
+            }
+            Text("\(index + 1). \(PracticeSheet.normalized(analysis.practice[index].question))").font(.system(size: 11))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var foot: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("result.disclaimer")).font(.system(size: 9)).foregroundStyle(gray)
+            Text(T("sheet.footer")).font(.system(size: 9)).foregroundStyle(gray)
+        }
+        .padding(.top, 8)
     }
 
     private var gradeLine: String {
         switch analysis.gradeHold {
         case nil:
             let grade = GradingScale.current.grade(percent: analysis.percent, passMark: GradingScale.currentPassMark)
+            if grade.scale == .percent { return grade.spoken }
             return T("sheet.grade", grade.short, GradingScale.current.titleWithSource)
         case .openWork: return T("hold.open.title")
         case .needsCheck(let n): return n == 1 ? T("hold.check.title.one") : T("hold.check.title", n)
         case .estimatedPoints: return T("hold.points.title")
+        case .nothingGraded: return T("hold.none.title")
         }
     }
 

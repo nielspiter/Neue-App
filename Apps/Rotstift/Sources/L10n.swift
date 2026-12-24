@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026): „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, lokal gespeichert.
 enum AppSprache {
@@ -29,13 +30,33 @@ enum AppSprache {
 
     /// Tatsächlich angezeigte Sprache.
     static var code: String {
-        if !chosen.isEmpty { return chosen }
-        return Bundle.preferredLocalizations(from: supported, forPreferences: Locale.preferredLanguages).first ?? "en"
+        resolve(chosen: chosen, preferred: Locale.preferredLanguages)
+    }
+
+    /// Gewählte Sprache, sonst die erste Sprache des iPhones, die Margino kann, sonst Englisch.
+    static func resolve(chosen: String, preferred: [String]) -> String {
+        if supported.contains(chosen) { return chosen }
+        for language in preferred {
+            let short = String(language.prefix(2)).lowercased()
+            if supported.contains(short) { return short }
+        }
+        return "en"
+    }
+
+    /// Ob die App einfach der ersten Sprache des iPhones folgt.
+    private static var followsPhone: Bool {
+        chosen.isEmpty && Locale.preferredLanguages.first.map { String($0.prefix(2)).lowercased() } == code
     }
 
     /// Für Datum und Zahlen: bei „Wie das iPhone“ die Einstellungen des iPhones, sonst die gewählte Sprache.
     static var locale: Locale {
-        chosen.isEmpty ? Locale.autoupdatingCurrent : Locale(identifier: chosen)
+        followsPhone ? Locale.autoupdatingCurrent : Locale(identifier: code)
+    }
+
+    /// Texte des Kerns (Bezahlseite, Zustimmung, Kamera, Einstellungen) und die Sprache der KI-Antworten folgen derselben Wahl.
+    /// Vor dem Zeichnen aufrufen.
+    static func syncCore() {
+        CoreText.apply(language: followsPhone ? nil : code)
     }
 
     static var bundle: Bundle {

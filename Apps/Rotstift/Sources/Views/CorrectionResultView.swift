@@ -53,6 +53,9 @@ struct CorrectionResultView: View {
     @State private var audience: Audience = ScreenshotSupport.audience ?? (OnboardingStore.load()["role"] == "parent" ? .child : .adult)
     @State private var learner: Learner = Learner.active.first ?? .hare
     @State private var showFollowUp = false
+    /// Speichern ist fehlgeschlagen (z. B. Speicher voll): sagen statt still weiterzugehen.
+    @State private var saveFailed = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showSource = ScreenshotSupport.open == "source"
     /// Rückfrage beim Schließen einer ungespeicherten Arbeit (Rotstift-P7).
     @State private var confirmClose = false
@@ -109,14 +112,18 @@ struct CorrectionResultView: View {
             // Als Hinweisfenster in der Mitte (Rotstift-D3): keine Blase über „Schließen“, alle drei Knöpfe ganz sichtbar.
             .alert(T("close.title"), isPresented: $confirmClose) {
                 Button(T("close.save")) {
-                    save()
-                    onDone(true)
+                    if save() { onDone(true) }
                 }
                 Button(T("close.discard"), role: .destructive) { onDone(false) }
                 Button(T("close.keep"), role: .cancel) {}
             } message: {
                 // Im Beispiel-Modus wird nichts gezählt (Rotstift-P7b).
                 Text(isDemo ? T("close.body.demo") : T("close.body"))
+            }
+            .alert(T("save.failed.title"), isPresented: $saveFailed) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("save.failed.body"))
             }
             .navigationDestination(isPresented: $showFollowUp) {
                 if let saved {
@@ -139,6 +146,7 @@ struct CorrectionResultView: View {
         .onAppear {
             // Neue Aufnahme: Merker zurücksetzen. Antwort auf eine Rückfrage: die gespeicherte Arbeit bekommt die Antwort.
             draft.begin(captureID: captureID, analysis: analysis)
+            if let known = draft.learner ?? saved?.learner { learner = known }
             syncSaved()
             if ScreenshotSupport.asksOnClose {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { close() }
@@ -176,7 +184,7 @@ struct CorrectionResultView: View {
     private var askSuggestions: [String] {
         var list: [String] = []
         if let wrong = analysis.mistakes.first {
-            list.append(T("ask.suggest.why", wrong.number))
+            list.append(T("ask.suggest.why", wrong.number).replacingOccurrences(of: "  ", with: " "))
         }
         if let first = analysis.shownTextReview?.corrections.first {
             list.append(T("ask.suggest.rule", first.original))
@@ -243,7 +251,7 @@ struct CorrectionResultView: View {
 
                 SectionHeader(T("result.tasks"), trailing: tasksHeaderCount)
                     .id("tasks")
-                if audience == .adult {
+                if audience == .adult && !analysis.isOpenWork {
                     Text(T("result.tasks.edit")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
                 }
                 if analysis.tasks.count > 4 && analysis.tasks.contains(where: { $0.verdict == .correct && !$0.needsCheck }) {
@@ -256,7 +264,8 @@ struct CorrectionResultView: View {
                     // „124 oder 144?“ genau einmal: steht die Stelle schon in der Leseprüfung oben, hier nicht noch einmal.
                     TaskCard(task: $analysis.tasks[index], audience: audience, maxEditable: !analysis.pointsPrinted,
                              showsReadingNote: !(audience == .adult && index == analysis.tasksToCheck.first),
-                             openSignal: openTask == index ? openTick : 0, markVariant: index % 3) {
+                             openSignal: openTask == index ? openTick : 0, markVariant: index % 3,
+                             showsPoints: !analysis.isOpenWork) {
                         syncSaved()
                     }
                     .id("task-\(index)")
@@ -314,7 +323,9 @@ struct CorrectionResultView: View {
     /// Großer Stand „4 von 6 richtig“ unter dem Blatt: fürs Kind immer, für Erwachsene nur, solange etwas offen ist
     /// (oder bei freien Texten). Steht fest, zeigt die Karte darunter Note und Punkte; der Kopf wiederholt sie nicht (Rotstift-D16).
     private var showsHeaderScore: Bool {
-        CorrectionResultView.headerScoreVisible(audience: audience, openCount: analysis.openCount, gradeHold: analysis.gradeHold)
+        // Aufsatz: „0 von 1 richtig“ wäre falsch und entmutigend, dort zählen die Hinweise.
+        !analysis.isOpenWork
+            && CorrectionResultView.headerScoreVisible(audience: audience, openCount: analysis.openCount, gradeHold: analysis.gradeHold)
     }
 
     static func headerScoreVisible(audience: Audience, openCount: Int, gradeHold: GradeHold?) -> Bool {
@@ -371,14 +382,16 @@ struct CorrectionResultView: View {
                         Label(note, systemImage: "minus.circle").font(.system(.caption, weight: .semibold))
                             .foregroundStyle(Color.subtleText)
                     }
-                } else {
-                HStack(alignment: .center, spacing: 20) {
+                } else if analysis.gradeHold != .openWork && analysis.gradeHold != .nothingGraded {
+                let layout = typeSize >= .accessibility1
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(alignment: .center, spacing: 20))
+                layout {
                     if analysis.gradeHold == nil {
                         GradeStamp(grade: grade, size: 112)
                             .transition(.scale.combined(with: .opacity))
                     }
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(analysis.gradeHold == nil ? T("result.grade.caption") : T("result.points.caption")).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
+                        Text(analysis.gradeHold == nil && grade.scale != .percent ? T("result.grade.caption") : T("result.points.caption")).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
                         if let note = analysis.excludedNote {
                             Label(note, systemImage: "minus.circle").font(.system(.caption, weight: .semibold))
                                 .foregroundStyle(Color.subtleText)
@@ -395,7 +408,7 @@ struct CorrectionResultView: View {
                             .font(.system(.caption)).foregroundStyle(Color.subtleText)
                             .fixedSize(horizontal: false, vertical: true)
                         // Notenschlüssel neben dem Vorschlag (Astra Runde 1: Vorschlag nur glaubwürdig, wenn der Schlüssel sichtbar ist).
-                        if analysis.gradeHold == nil {
+                        if analysis.gradeHold == nil && grade.scale != .percent {
                             NavigationLink {
                                 GradingKeyView(scale: GradingScale.current, passMark: GradingScale.currentPassMark)
                             } label: {
@@ -457,12 +470,12 @@ struct CorrectionResultView: View {
                             let task = analysis.tasks[chip.index]
                             HStack(spacing: 6) {
                                 MarkGlyph(kind: chip.kind, variant: chip.index % 3, size: 16)
-                                Text(T("task.number", task.number))
+                                Text(task.label)
                                     .font(.system(.subheadline, weight: .semibold))
                                     .foregroundStyle(Color.primary)
                             }
                             .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(T("task.number", task.number) + ", " + T("verdict.\(task.verdict.rawValue)"))
+                            .accessibilityLabel(task.label + ", " + T("verdict.\(task.verdict.rawValue)"))
                         }
                     }
                 }
@@ -512,7 +525,8 @@ struct CorrectionResultView: View {
         return T("result.summary.excluded", excluded.joined(separator: ", ")) + " " + counts
     }
 
-    private var tasksHeaderCount: String {
+    private var tasksHeaderCount: String? {
+        if analysis.isOpenWork { return analysis.excludedNote }
         let base = analysis.openCount > 0
             ? T("result.counts", analysis.correctCount, analysis.mistakes.count, analysis.openCount)
             : T("result.tasks.count", analysis.correctCount, analysis.gradedCount)
@@ -546,10 +560,16 @@ struct CorrectionResultView: View {
                         Button {
                             Haptics.tick()
                             learner = item
+                            draft.learner = item
+                            // Schon gespeichert: die Arbeit wandert mit.
+                            if let saved, saved.learner != item {
+                                saved.learnerRaw = item.rawValue
+                                try? context.save()
+                            }
                         } label: {
                             Image(systemName: item.symbol)
                                 .font(.body)
-                                .frame(width: 38, height: 38)
+                                .frame(width: 44, height: 44)
                                 .foregroundStyle(learner == item ? theme.onAccent : theme.accentSecondary)
                                 .background(Circle().fill(learner == item ? theme.accentSecondary : theme.accentSecondary.opacity(0.1)))
                         }
@@ -577,20 +597,27 @@ struct CorrectionResultView: View {
     /// Speichert die Arbeit und öffnet die Nachbereitung.
     private func saveAndFollowUp() {
         Haptics.tap()
-        save()
-        showFollowUp = true
+        if save() { showFollowUp = true }
     }
 
     /// Speichern: einmal anlegen (mit allen geschwärzten Seiten, Rotstift-P4), danach nur aktualisieren (Rotstift-P2).
-    private func save() {
+    /// Gibt zurück, ob die Arbeit wirklich auf dem iPhone liegt.
+    @discardableResult
+    private func save() -> Bool {
         // Seiten nur beim ersten Speichern aufbereiten; in derselben Größe, in der sie zur Auswertung gingen.
         let pages = saved == nil ? images.compactMap { ImagePrep.uploadJPEG($0) } : []
         let result = draft.save(analysis, pages: pages, thumbnail: ImagePrep.thumbnailJPEG(image), learner: learner,
                                 asksUsed: asksUsed, question: question, in: context)
-        guard result.isNew else { return }
+        guard result.isStored else {
+            // Erst nach dem Schließen der vorigen Rückfrage zeigen, sonst verschluckt iOS das zweite Hinweisfenster.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { saveFailed = true }
+            return false
+        }
+        guard result.isNew else { return true }
         let all = (try? context.fetch(FetchDescriptor<Correction>())) ?? []
         Achievements.evaluate(corrections: all, badges: badges)
         FollowUp.scheduleRepeatReminder(for: result.correction)
+        return true
     }
 
     /// Geänderte Punkte, Entscheidungen und die Antwort auf eine Rückfrage in die gespeicherte Arbeit übernehmen.

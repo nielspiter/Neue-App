@@ -10,17 +10,67 @@ enum GradingScale: String, CaseIterable, Identifiable {
     case germany
     /// Österreich, Noten 1 bis 5.
     case austria
-    /// Oberstufe, 0 bis 15 Punkte.
+    /// Oberstufe in Deutschland, 0 bis 15 Punkte.
     case points
+    /// Schweiz, 1 bis 6, die 6 ist die beste Note; gleichmäßig aus den Punkten, 4 ist genügend.
+    case swiss
+    /// Frankreich (ab dem Collège) und Portugal (Sekundarstufe), 0 bis 20.
+    case twenty
+    /// Portugal, Klassen 1 bis 9, Stufen 1 bis 5, die 5 ist die beste.
+    case portugal
+    /// Spanien und französische Grundschule, 0 bis 10, ab 5 bestanden.
+    case ten
+    /// Italien, 0 bis 10, ab 6 bestanden.
+    case italy
+    /// Niederlande, 1 bis 10, ab 5,5 bestanden.
+    case dutch
+    /// Länder ohne hinterlegten Schlüssel: nur der Anteil richtiger Punkte.
+    case percent
 
     var id: String { rawValue }
     var title: String { T("scale.\(rawValue)") }
     /// Name mit Herkunft des Schlüssels: eigener Schlüssel der Schule oder üblicher Vorschlag mit Stand.
     var titleWithSource: String {
-        title + " · " + (GradingScale.customLimits(for: self) != nil ? T("scale.source.custom") : T("scale.source.default"))
+        if self == .percent { return title }
+        if isLinear { return title + " · " + T("scale.source.linear") }
+        return title + " · " + (GradingScale.customLimits(for: self) != nil ? T("scale.source.custom") : T("scale.source.default"))
     }
     /// Ob sich die Bestehensgrenze einstellen lässt.
-    var hasPassMark: Bool { self != .points }
+    var hasPassMark: Bool { self == .germany || self == .austria }
+
+    /// Noten, die gleichmäßig mit den Punkten steigen, statt über Prozent-Grenzen.
+    var isLinear: Bool {
+        switch self {
+        case .swiss, .twenty, .ten, .italy, .dutch, .percent: return true
+        case .germany, .austria, .points, .portugal: return false
+        }
+    }
+
+    /// Kleinste und größte Note der gleichmäßigen Schlüssel.
+    private var linearRange: (lowest: Double, highest: Double) {
+        switch self {
+        case .swiss: return (1, 6)
+        case .twenty: return (0, 20)
+        case .ten, .italy: return (0, 10)
+        case .dutch: return (1, 10)
+        default: return (0, 100)
+        }
+    }
+
+    /// Note eines gleichmäßigen Schlüssels: kleinste Note plus Anteil der Punkte, auf eine Nachkommastelle
+    /// (0 bis 20: auf halbe Punkte) gerundet.
+    func linearValue(percent: Double) -> Double {
+        let range = linearRange
+        let raw = range.lowest + min(max(percent, 0), 100) / 100 * (range.highest - range.lowest)
+        return self == .twenty ? (raw * 2).rounded() / 2 : (raw * 10).rounded() / 10
+    }
+
+    /// Erklärung der gleichmäßigen Schlüssel im Profil.
+    var linearExplanation: String {
+        if self == .percent { return T("key.percent") }
+        let range = linearRange
+        return T("key.linear", range.lowest.points, range.highest.points, linearValue(percent: passLine()).points)
+    }
 
     static let storageKey = "rotstift.scale"
     static let passMarkKey = "rotstift.passMark"
@@ -38,8 +88,17 @@ enum GradingScale: String, CaseIterable, Identifiable {
     }
 
     static func suggested(region: String?, level: String?) -> GradingScale {
-        if level == "upper" { return .points }
-        return region == "AT" ? .austria : .germany
+        switch region {
+        case nil, "DE": return level == "upper" ? .points : .germany
+        case "AT": return .austria
+        case "CH", "LI": return .swiss
+        case "FR": return level == "primary" ? .ten : .twenty
+        case "PT": return level == "upper" ? .twenty : .portugal
+        case "ES": return .ten
+        case "IT": return .italy
+        case "NL": return .dutch
+        default: return .percent
+        }
     }
 
     /// Untere Grenzen in Prozent für die Noten 1, 2, 3 ... (die letzte Note hat keine Grenze).
@@ -63,6 +122,10 @@ enum GradingScale: String, CaseIterable, Identifiable {
         switch self {
         case .germany, .austria: index = 3
         case .points: index = 10
+        case .portugal: index = 2
+        // Schweiz: 4 von 1 bis 6; Italien: 6 von 10. Beides liegt bei 60 % der Punkte.
+        case .swiss, .italy: return 60
+        case .twenty, .ten, .dutch, .percent: return 50
         }
         guard !limits.isEmpty else { return passMark }
         return limits[min(index, limits.count - 1)]
@@ -72,6 +135,9 @@ enum GradingScale: String, CaseIterable, Identifiable {
 
     static func customKey(_ scale: GradingScale) -> String { "rotstift.limits.\(scale.rawValue)" }
 
+    /// Zähler, der bei jeder Änderung eines eigenen Schlüssels steigt: Ansichten beobachten nur ihn statt jeden Schlüssel einzeln.
+    static let changeKey = "rotstift.limits.change"
+
     /// Eigene Grenzen (von oben nach unten), wenn eingestellt und gültig.
     static func customLimits(for scale: GradingScale, defaults: UserDefaults = .standard) -> [Double]? {
         guard let raw = defaults.string(forKey: customKey(scale)) else { return nil }
@@ -80,6 +146,7 @@ enum GradingScale: String, CaseIterable, Identifiable {
     }
 
     static func setCustomLimits(_ values: [Double]?, for scale: GradingScale, defaults: UserDefaults = .standard) {
+        defer { defaults.set(defaults.integer(forKey: changeKey) + 1, forKey: changeKey) }
         guard let values, isValid(values, for: scale) else {
             defaults.removeObject(forKey: customKey(scale))
             return
@@ -89,7 +156,7 @@ enum GradingScale: String, CaseIterable, Identifiable {
 
     /// Gleich viele Grenzen wie im üblichen Schlüssel, streng fallend, alle zwischen 0 und 100.
     static func isValid(_ values: [Double], for scale: GradingScale) -> Bool {
-        guard values.count == scale.defaultThresholds().count else { return false }
+        guard !scale.isLinear, values.count == scale.defaultThresholds().count else { return false }
         guard values.allSatisfy({ $0 > 0 && $0 <= 100 }) else { return false }
         return zip(values, values.dropFirst()).allSatisfy { $0 > $1 }
     }
@@ -102,11 +169,21 @@ enum GradingScale: String, CaseIterable, Identifiable {
         case .germany: return [above(92), above(81), above(67), pass, 30 * pass / 50]
         case .austria: return [above(89), above(76), above(63), pass]
         case .points: return [95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 39, 33, 27, 20]
+        case .portugal: return [90, 70, 50, 20]
+        case .swiss, .twenty, .ten, .italy, .dutch, .percent: return []
         }
     }
 
     func grade(percent: Double, passMark: Double = GradingScale.defaultPassMark, defaults: UserDefaults = .standard) -> Grade {
         let p = min(max(percent, 0), 100)
+        if self == .percent {
+            return Grade(scale: self, value: Int(p.rounded()), short: p.percentText, word: T("grade.percent.word"), quality: p / 100)
+        }
+        if isLinear {
+            let value = linearValue(percent: p)
+            return Grade(scale: self, value: Int(value.rounded()), short: value.points,
+                         word: T("grade.outOf", linearRange.highest.points), quality: p / 100, linearPassing: p >= passLine() - 0.0001)
+        }
         let limits = thresholds(passMark: passMark, defaults: defaults)
         let index = limits.firstIndex { p >= $0 - 0.0001 } ?? limits.count
         switch self {
@@ -127,6 +204,12 @@ enum GradingScale: String, CaseIterable, Identifiable {
         case .points:
             let value = 15 - index
             return Grade(scale: self, value: value, short: "\(value)", word: T("grade.points", value), quality: Double(value) / 15)
+        case .portugal:
+            let value = 5 - index
+            return Grade(scale: self, value: value, short: "\(value)", word: T("grade.outOf", 5.0.points), quality: Double(value - 1) / 4)
+        case .swiss, .twenty, .ten, .italy, .dutch, .percent:
+            // Oben schon beantwortet.
+            return Grade(scale: self, value: Int(p.rounded()), short: p.percentText, word: T("grade.percent.word"), quality: p / 100)
         }
     }
 }
@@ -141,12 +224,22 @@ struct Grade: Equatable {
     let word: String
     /// 0 (schwach) bis 1 (sehr gut), für Farben.
     let quality: Double
+    /// Bei gleichmäßigen Schlüsseln: ob die Bestehensgrenze erreicht ist.
+    var linearPassing = false
+
+    /// Für die Bedienungshilfe: „Note 2+, gut“, bei reinen Prozenten „72 %, richtig“.
+    var spoken: String {
+        scale == .percent ? short + ", " + word : T("a11y.grade", short, word)
+    }
 
     var isPassing: Bool {
         switch scale {
         case .germany: return value <= 4
         case .austria: return value <= 4
         case .points: return value >= 5
+        case .portugal: return value >= 3
+        case .swiss, .twenty, .ten, .italy, .dutch: return linearPassing
+        case .percent: return value >= 50
         }
     }
 }
@@ -168,8 +261,11 @@ extension UNUserNotificationCenter: RepeatReminderCenter {
 enum FollowUp {
     static let repeatAfterDays = 7
 
-    static func repeatDate(for correction: Correction) -> Date {
-        Calendar.current.date(byAdding: .day, value: repeatAfterDays, to: correction.createdAt) ?? correction.createdAt
+    /// Anfang des siebten Tags nach der Korrektur: Die Erinnerung kommt an diesem Tag um 17 Uhr, dann muss der Schritt
+    /// schon offen sein (vorher erst zur Uhrzeit der Korrektur, abends also zu spät).
+    static func repeatDate(for correction: Correction, calendar: Calendar = .current) -> Date {
+        let day = calendar.date(byAdding: .day, value: repeatAfterDays, to: correction.createdAt) ?? correction.createdAt
+        return calendar.startOfDay(for: day)
     }
 
     /// Anfang der Kennung jeder Wiederhol-Erinnerung.
@@ -182,6 +278,8 @@ enum FollowUp {
     /// Lokale Erinnerung zum Wiederholen nach einer Woche (nur auf dem iPhone, kein Server).
     @MainActor
     static func scheduleRepeatReminder(for correction: Correction) {
+        // Ohne Übungen gibt es nichts zu wiederholen, also auch keine Erinnerung.
+        guard correction.practiceCount > 0 else { return }
         let id = repeatReminderID(for: correction)
         let topic = correction.topic.isEmpty ? correction.subject.title : correction.topic
         Task {
@@ -211,6 +309,18 @@ enum FollowUp {
         cancel(corrections.map { repeatReminderID(for: $0) })
         corrections.forEach { context.delete($0) }
         try? context.save()
+        // Das Zwischenergebnis der KI enthält die Abschrift der Antworten und muss mit der Arbeit verschwinden.
+        LocalTraces.clearResultCache()
+        LocalTraces.clearSheets()
+        pruneGoals(in: context, cancel: cancel)
+    }
+
+    /// Lernziele, die in keiner übrigen Arbeit mehr vorkommen: aus dem Protokoll nehmen und ihre Erinnerung abbestellen.
+    @MainActor
+    static func pruneGoals(in context: ModelContext, cancel: ([String]) -> Void = { Reminders.cancel($0) }) {
+        let remaining = (try? context.fetch(FetchDescriptor<Correction>())) ?? []
+        let gone = GoalLog.prune(keeping: Insights.goalIDs(remaining))
+        if !gone.isEmpty { cancel(gone) }
     }
 
     /// Kennungen aus `pending`, die Wiederhol-Erinnerungen von Margino sind (auch zu längst gelöschten Arbeiten).
@@ -221,6 +331,8 @@ enum FollowUp {
     /// „Alle Daten löschen“: alle Wiederhol-Erinnerungen und Lernziel-Erinnerungen abbestellen, Lernziel-Protokoll leeren.
     @MainActor
     static func cancelAllReminders(cancel: @escaping ([String]) -> Void = { Reminders.cancel($0) }) {
+        LocalTraces.clearResultCache()
+        LocalTraces.clearSheets()
         cancel(GoalLog.ids)
         GoalLog.clear()
         Task { @MainActor in
@@ -244,7 +356,7 @@ enum FollowUp {
         case .discuss: return c.discussedAt != nil
         case .understand: return c.understoodAt != nil
         case .practice: return c.practiceCount == 0 || c.practiceOpen == 0
-        case .repeatLater: return c.repeatedAt != nil
+        case .repeatLater: return c.repeatedAt != nil || c.practiceCount == 0
         }
     }
 
@@ -279,8 +391,8 @@ enum Insights {
     }
 
     static func subjects(_ corrections: [Correction]) -> [SubjectSummary] {
-        // Arbeiten mit offenen (unsicher gelesenen) Aufgaben zählen erst, wenn sie geklärt sind.
-        Dictionary(grouping: corrections.filter(\.isSettled), by: \.subject).map { subject, items in
+        // Arbeiten mit offenen (unsicher gelesenen) Aufgaben zählen erst, wenn sie geklärt sind; freie Texte zählen nicht.
+        Dictionary(grouping: corrections.filter(\.countsForProgress), by: \.subject).map { subject, items in
             let sorted = items.sorted { $0.createdAt < $1.createdAt }
             let average = sorted.map(\.percent).reduce(0, +) / Double(sorted.count)
             var trend: Double?
@@ -346,7 +458,13 @@ struct LearningGoal: Equatable, Identifiable {
     let text: String
     /// In wie vielen der letzten Arbeiten (Kind + Fach) der Punkt vorkam.
     let works: Int
-    var id: String { "\(learner.rawValue)|\(subject.rawValue)|\(text.lowercased())" }
+    /// Datum der neuesten Arbeit dieser Gruppe: Eine Übung davor gilt nicht mehr als „geübt“.
+    var latest: Date = .distantPast
+    var id: String { LearningGoal.id(learner: learner.rawValue, subject: subject.rawValue, text: text) }
+
+    static func id(learner: String, subject: String, text: String) -> String {
+        "\(learner)|\(subject)|\(text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())"
+    }
 }
 
 extension Insights {
@@ -356,9 +474,23 @@ extension Insights {
         let goals: [(goal: LearningGoal, latest: Date)] = groups.compactMap { _, items in
             let recent = Array(items.sorted { $0.createdAt > $1.createdAt }.prefix(5))
             guard let first = recent.first, let top = recurring(recent, minWorks: 1).first else { return nil }
-            return (LearningGoal(learner: first.learner, subject: first.subject, text: top.text, works: top.works), first.createdAt)
+            return (LearningGoal(learner: first.learner, subject: first.subject, text: top.text, works: top.works,
+                                 latest: first.createdAt), first.createdAt)
         }
         return goals.sorted { $0.goal.works == $1.goal.works ? $0.latest > $1.latest : $0.goal.works > $1.goal.works }.map(\.goal)
+    }
+
+    /// Kennungen aller Lernziele, die aus diesen Arbeiten entstehen können.
+    static func goalIDs(_ corrections: [Correction]) -> Set<String> {
+        var ids = Set<String>()
+        for correction in corrections {
+            guard let analysis = correction.analysis else { continue }
+            let rules = (analysis.shownTextReview?.corrections ?? []).map(\.rule)
+            for text in rules + analysis.practiceFocus {
+                ids.insert(LearningGoal.id(learner: correction.learner.rawValue, subject: correction.subject.rawValue, text: text))
+            }
+        }
+        return ids
     }
 }
 
@@ -366,9 +498,21 @@ extension Insights {
 enum GoalLog {
     private static let key = "rotstift.goals.practiced"
 
+    /// Kam der Punkt nach dem Üben in einer neuen Arbeit wieder vor, ist das Ziel wieder offen.
     static func practicedAt(_ goal: LearningGoal) -> Date? {
         guard let stamp = all()[goal.id] else { return nil }
-        return Date(timeIntervalSince1970: stamp)
+        let date = Date(timeIntervalSince1970: stamp)
+        return date >= goal.latest ? date : nil
+    }
+
+    /// Entfernt Einträge, deren Lernziel es nicht mehr gibt, und gibt ihre Kennungen zurück.
+    static func prune(keeping ids: Set<String>) -> [String] {
+        let log = all()
+        let gone = log.keys.filter { !ids.contains($0) }.sorted()
+        guard !gone.isEmpty else { return [] }
+        let kept = log.filter { ids.contains($0.key) }
+        if let data = try? JSONEncoder().encode(kept) { UserDefaults.standard.set(data, forKey: key) }
+        return gone
     }
 
     static func markPracticed(_ goal: LearningGoal, at date: Date = .now) {
@@ -387,6 +531,28 @@ enum GoalLog {
     private static func all() -> [String: Double] {
         guard let data = UserDefaults.standard.data(forKey: key) else { return [:] }
         return (try? JSONDecoder().decode([String: Double].self, from: data)) ?? [:]
+    }
+}
+
+/// Dateien, die neben den gespeicherten Arbeiten auf dem iPhone entstehen und beim Löschen mit weg müssen.
+enum LocalTraces {
+    /// Zwischenergebnisse der Auswertung (legt der Kern an, höchstens 14 Tage alt): dieselbe Aufnahme kostet so kein zweites Mal.
+    static var resultFolder: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("PhotoCoreResults", isDirectory: true)
+    }
+
+    static func clearResultCache(in folder: URL? = resultFolder) {
+        guard let folder else { return }
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    /// Zum Teilen erzeugte PDFs (Korrekturbogen, Übungsblatt). Beim Start und beim Löschen aufräumen.
+    static func clearSheets(in folder: URL = FileManager.default.temporaryDirectory) {
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.pathExtension.lowercased() == "pdf" {
+            try? FileManager.default.removeItem(at: file)
+        }
     }
 }
 

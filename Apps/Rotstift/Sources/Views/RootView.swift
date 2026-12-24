@@ -6,7 +6,7 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
-    @State private var tab = "home"
+    @Binding var tab: String
     @State private var showScan = false
     /// Arbeitskopie und gespeicherte Arbeit über eine Rückfrage hinweg (Rotstift-P2).
     @State private var draft = ResultDraft()

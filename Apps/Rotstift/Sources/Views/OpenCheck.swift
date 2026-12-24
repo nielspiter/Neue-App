@@ -58,7 +58,7 @@ struct OpenCheckCard: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("source.open"))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(T("task.number", task.number) + " · " + task.question)
+                        Text(task.label + " · " + task.question)
                             .font(.system(.footnote, weight: .semibold)).foregroundStyle(Color.subtleText)
                             .lineLimit(2)
                         Text(readingLine)
@@ -493,7 +493,7 @@ struct DecisionChipStyle: ButtonStyle {
         configuration.label
             .foregroundStyle(Color.primary)
             .padding(.horizontal, 12)
-            .frame(minHeight: 36)
+            .frame(minHeight: 44)
             .background(Capsule().fill(Color.primary.opacity(configuration.isPressed ? 0.1 : 0)))
             .overlay(Capsule().strokeBorder(Color(UIColor { $0.userInterfaceStyle == .dark
                 ? UIColor(white: 1, alpha: 0.22)
@@ -514,6 +514,11 @@ struct SourceCompareSheet: View {
     /// Hinweis oben; ältere Arbeiten ohne gespeicherte Seiten sagen ehrlich, dass nur die Vorschau da ist (Rotstift-P4b).
     var hint: String = T("source.hint")
     @State private var zoom: CGFloat = 1
+    /// Vergrößerung beim Beginn der Geste: Jede neue Geste rechnet von hier weiter statt wieder bei 1.
+    @State private var baseZoom: CGFloat = 1
+
+    /// Neue Vergrößerung, immer zwischen 1 und 4.
+    static func zoom(base: CGFloat, gesture: CGFloat) -> CGFloat { min(max(base * gesture, 1), 4) }
 
     var body: some View {
         NavigationStack {
@@ -532,7 +537,9 @@ struct SourceCompareSheet: View {
                         }
                         .frame(height: 420)
                         .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-                        .gesture(MagnificationGesture().onChanged { zoom = min(max($0, 1), 4) })
+                        .gesture(MagnificationGesture()
+                            .onChanged { zoom = SourceCompareSheet.zoom(base: baseZoom, gesture: $0) }
+                            .onEnded { _ in baseZoom = zoom })
                     }
                     Text(T("source.transcript")).font(.system(.headline))
                     if !text.isEmpty {
@@ -541,7 +548,7 @@ struct SourceCompareSheet: View {
                     }
                     ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(T("task.number", line.0) + " · " + line.1).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
+                            Text(T("task.number", line.0).trimmingCharacters(in: .whitespaces) + " · " + line.1).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
                             Text(line.2.isEmpty ? "–" : line.2).font(.system(.body, design: .monospaced))
                         }
                     }

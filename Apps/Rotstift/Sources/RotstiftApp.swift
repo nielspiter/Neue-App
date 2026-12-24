@@ -8,8 +8,13 @@ struct RotstiftApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
     /// Gewählte Sprache (Profil → Sprache); ein Wechsel zeichnet alles neu.
     @AppStorage(AppSprache.key) private var language = ""
+    /// Offener Reiter: liegt hier oben, damit ein Sprachwechsel im Profil nicht auf „Heute“ zurückwirft.
+    @State private var tab = "home"
 
     init() {
+        AppSprache.syncCore()
+        // PDFs vom letzten Teilen nicht liegen lassen.
+        LocalTraces.clearSheets()
         let demo = ScreenshotSupport.decided(Bundle.main.url(forResource: ScreenshotSupport.demoName, withExtension: "json")
             .flatMap { try? Data(contentsOf: $0) })
         // Nur für das Bildschirmfoto der Schwärz-Vorschau (`-shotRedact YES -qaPhoto qa-schwaerzen.jpg`):
@@ -22,19 +27,27 @@ struct RotstiftApp: App {
 
     var body: some Scene {
         WindowGroup {
+            let _ = AppSprache.syncCore()
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
                 onAnswers: { _ in },
                 // Bei diesem Einstieg gibt es keine Plan-Seite: nach der Begrüßung kommt sofort das erste Foto.
                 plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView() }
+                main: { RootView(tab: $tab) }
             )
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppSprache.locale)
             .id(language)
+            // Schrift wächst bis gut zur doppelten Größe mit; darüber zerfielen auch kurze Wörter in Bruchstücke.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .onChange(of: language) { _, _ in
+                AppSprache.syncCore()
+                core.paywall = AppRecipe.paywall
+                badges = BadgeStore(badges: AppRecipe.badges)
+            }
         }
         .modelContainer(for: Correction.self)
     }
