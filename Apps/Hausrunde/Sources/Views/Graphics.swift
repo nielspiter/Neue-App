@@ -113,7 +113,7 @@ struct LastRing: Equatable {
 
     var isCompared: Bool { !verdicts.isEmpty }
 
-    static func make(route: HomeRoute, last: Activity?, best: Activity?, compares: Bool) -> LastRing {
+    @MainActor static func make(route: HomeRoute, last: Activity?, best: Activity?, compares: Bool) -> LastRing {
         guard let last, let best, last.id != best.id else { return LastRing() }
         var ring = LastRing(note: Library.lastText(last, best: best, on: route))
         let mine = last.points, other = best.points
@@ -341,7 +341,8 @@ struct GrowingRoute: View {
 }
 
 /// Der letzte Ring, einmal gerechnet: „Heute“ zeichnet öfter neu, als ein Lauf dazukommt.
-final class RingMemo {
+@MainActor final class RingMemo {
+    nonisolated init() {}
     private var key = ""
     private var kept = LastRing()
 
