@@ -134,9 +134,10 @@ final class FunktionsTests: XCTestCase {
             XCTAssertEqual(Synastry(me, NatalChart(birth: other)).key, "compare.same", "\(days) Tage")
         }
         var seen = Set<String>()
-        for i in 0..<120 {
+        // Geburtstage aus gut 70 Jahren: „Reibung“ kommt nur in etwa jedem zwölften Vergleich vor (gemessen an 2000 Paaren).
+        for i in -250..<250 {
             var other = BirthData.demo
-            other.instant = other.instant.addingTimeInterval(Double(i) * 41 * 86_400)
+            other.instant = other.instant.addingTimeInterval(Double(i) * 52 * 86_400)
             seen.insert(Synastry(me, NatalChart(birth: other)).key)
         }
         XCTAssertEqual(seen, ["compare.same", "compare.easy", "compare.mixed", "compare.growth"])
