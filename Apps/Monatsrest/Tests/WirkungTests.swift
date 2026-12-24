@@ -317,7 +317,7 @@ final class WirkungTests: XCTestCase {
                 let size = MRTitle.size(text, wanted: 60, width: 327)
                 XCTAssertLessThanOrEqual(size, 38)
                 XCTAssertGreaterThanOrEqual(size, 38 * 0.8, "\(code): \(text)")
-                let font = UIFont(name: MRTitle.fontName, size: size) ?? UIFont.systemFont(ofSize: size)
+                let font = MRFace.regular.ui(size)
                 for word in text.split(separator: " ") {
                     XCTAssertLessThanOrEqual((String(word) as NSString).size(withAttributes: [.font: font]).width, 328, "\(code): \(word)")
                 }
