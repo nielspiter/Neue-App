@@ -301,3 +301,89 @@ Gesamteindruck: Preistreppe und goldene Wunschlinie erklären die App ohne Worte
 - Abnahme: „Plus ist aktiv“ und „Preis-Mitteilungen“ je mit Zeichen rechts in derselben Zeile; keine Zeile endet mit „·“.
 
 Sonst nichts Nötiges: Wache, Treffer, Detail, Gekauft und Bezahlseite so lassen.
+
+
+# Preiswacht (LimitBell): Funktionsprüfung Runde 8
+24.12. · `41c69b411` gegen `e31f8c60b` · Pfade ab `Apps/Preiswacht/`, V = `Sources/Views/`. Nur Quelltext, Tests, Protokolle, Fotos gelesen und Preise nachgerechnet; nichts bedient.
+
+**Urteil: BESTANDEN. Nichts Schweres, nichts Mittleres offen.** O10 bis O15 sind behoben. Neu oder übrig sind sechs kleine Punkte.
+
+## Alte Punkte
+| ID | Stand | Beleg |
+|---|---|---|
+| O10 Satz zum Foto | behoben | In allen 8 Sprachen gelesen: `consent.short.body`, `sheet.out.1`, `STORE.md`, `docs/preiswacht/privacy.html:9,21`; überall „Wir speichern … nicht. Der KI-Dienst … kann es kurz … vorhalten“. Suche nach den alten Sätzen: kein Treffer in App-Texten. Fotos 3f, 10-, 11-zustimmung |
+| O11 PrivacyInfo | behoben für die App | `Resources/PrivacyInfo.xcprivacy:23-34,47-54`; die Teilen-Erweiterung hat keine (O19) |
+| O12 Alles löschen | behoben | `Sources/PreiswachtApp.swift:78`, V`ProfileView.swift:101-120`, Ergebnis-Speicher über Kern `CoreServices.swift:202`. Kennung und Zähler bleiben, Rückfrage und Webseite sagen es. Schlüssel von App und Kern selbst verglichen: keiner fehlt |
+| O13 Zweiter Link | behoben | V`AddWatchView.swift:501,535,575`: Name, Laden, Preis, Versand, Währung, Ausführung und Lieferbarkeit der ersten Seite gehen; ist die zweite unlesbar, bleibt nichts von der ersten. Rest: O18 |
+| O14 Drei Nachkommastellen | behoben | `Sources/PriceFetcher.swift:287-313`, siehe Rechnung |
+| O15 „Öffnen“ | behoben | V`AddWatchView.swift:265,385`: Taste und Knopf rufen dasselbe auf |
+
+**Nachgerechnet** (Region mit Komma / mit Punkt / Shop-Daten): 1.299 → 1299 / 1,299 / 1,299 · 1,299 → 1,299 / 1299 / 1299 · 1 234,50 → immer 1234,50 · 0.587 und 0,587 → immer 0,587 · 12,9 → immer 12,9. Rund 57.000 Beträge mit zwei Stellen, Sprache und Region gemischt: kein Fehler. Die App schreibt Felder immer mit zwei Stellen, darum schadet eine andere App-Sprache nicht. Shop-Angabe „1.299“ bleibt absichtlich 1,30 (Regel für Shop-Daten, unverändert).
+
+## Klein
+| ID | Befund und Beleg | Lösung |
+|---|---|---|
+| O16, alt | **Link ohne „https://“ geht nicht.** „shop.de/p/1“ wird nach meiner Kenntnis von iOS zu `http://…` ergänzt (`Models.swift:463-470`); unverschlüsselte Abrufe sperrt iOS, eine Ausnahme fehlt in `project.yml`. Der Nutzer liest „Keine Verbindung“, auch bei jeder späteren Prüfung. Trifft nur Getipptes oder Links ohne Anfang, aus dem Browser kopierte nicht. Aus Quelltext und iOS-Regel geschlossen, nicht ausgeführt | In `normalizedURL` aus `http` immer `https` machen, dazu Test mit „shop.de/p/1“ |
+| O17, neu | **„Wache anlegen“ reagiert kurz nicht.** Während eine Seite neu geladen wird (bis 8 s), sieht der Knopf aktiv aus und tut nichts (V`AddWatchView.swift:186,572`). Steht ein anderer Link im Feld, holt der erste Tipp nur den Preis, ohne zu sagen, dass noch nicht gesichert ist (`:575`); auch VoiceOver erfährt es nicht | `.disabled(!canSave \|\| working)`; danach Hinweis „Preis der neuen Seite geholt. Bitte prüfen und anlegen.“, auch als Ansage |
+| O18, Rest O13 | **Von Hand Getipptes geht in zwei Fällen verloren:** ein eigener Preis wird durch den der neuen Seite ersetzt (`:561`), ein eigener Name durch den der gewählten Ausführung (`:142-145`). Beides ist sichtbar, bevor gesichert wird | Name nur ersetzen, wenn leer oder gleich `filled.title`. Preis: so lassen und im Hinweis aus O17 nennen |
+| O19, alt | **Teilen-Erweiterung ohne eigene Datenschutz-Datei.** Sie nutzt `UserDefaults` (`Shared/ShareInbox.swift:7`), `project.yml:61-66` nimmt keine mit. Apple kann das beim Hochladen bemängeln | `Share/PrivacyInfo.xcprivacy` mit `UserDefaults`, Grund `1C8F.1`, ohne Datenarten |
+| O20 | **Texte:** Französische Beschreibung hat „abus . Nous“ (`STORE.md:32`, neu). Niederländisch „Retour tot“ lässt offen, ob der letzte Tag zählt (neu). Spanisch und Italienisch mischen Du und Sie, etwa `pay.notification` gegen `add.link.missing` (alt) | Leerzeichen weg; „Retour t/m %@“; eine Anrede je Sprache |
+| O21, alt | **Leere Zwischenseite beim ersten Start:** siehe nächster Abschnitt | In V`Einstieg.swift:165` gleich `stufe = 2` statt 1 |
+
+## Leere Seite beim ersten Start
+- **Im normalen Betrieb:** Nach „Los geht’s“ kommt für einen Augenblick eine leere Fläche, die sich beim Erscheinen selbst weiterschaltet (`PreiswachtApp.swift:29`). Einen Weg, auf dem sie stehen bleibt, finde ich nicht; auch nach Abbruch genau dort schaltet der nächste Start weiter. Der Hauptbereich zeigt immer Leiste und Liste oder „Was soll billiger werden?“, auch ohne Daten.
+- **Foto „2-wache“** startet gleich im Hauptbereich, geht also nicht über diese Fläche. Protokoll (Auftrag 159469538934): kein Absturz, App im Leerlauf, 14:36 leer, nach Neustart gefüllt. Der Mac war sehr langsam, es war das erste Foto. Wahrscheinlich ein Aussetzer des Simulators, zu etwa 90 % sicher; bewiesen ist es nicht.
+- **Vom Erbauer nicht genannt:** Im letzten Fotolauf 51610619053 war auch „3b-von-hand“ zuerst leer (Auftrag 159576150319, 17:08). Dort versteckt die App die Seite absichtlich, bis das Blatt offen ist, nur bei Fotos (V`RootView.swift:33,47`). Der Versuch schließt das Blatt nach 1,2 s wieder, das ist auf langsamen Macs vermutlich zu kurz. Nutzer trifft das nicht. Lösung: 4 s warten.
+
+## Ohne Befund
+- **Unterschied:** Rückgabe-Datum über Mitternacht, Jahreswechsel und Reisen richtig, nach der Frist weg. Rückgängig unverändert. Speicherformat unverändert, alter Speicher öffnet sich. Gratisgrenze unverändert. Umleitung: Es bleibt die eingegebene Adresse; Seite ohne Preis gibt einen Hinweis. Weggefallen ist nur ein Hilfssatz, dafür gibt es „Von Hand eintragen“.
+- **Bezahlseite:** 12,99 € im Jahr, 1,99 € im Monat (Beispielpreise), Test nur beim Jahr, erste Abbuchung, Erinnerung an Tag 5 und Kündigung ehrlich. `STORE.md` verspricht nichts, was fehlt.
+- **Datenschutz:** Der Kern sendet Foto, Sprache, Land, Kennung, App- und Dienstnamen (`AnalysisClient.swift:131-142`), erst nach Zustimmung; die Angaben passen dazu. **Bedienung:** Texte in 8 Sprachen vollständig, neue Tippflächen ab 44 pt, kleines iPhone und größte Schrift auf den Fotos lesbar, „Bewegung reduzieren“ wird beachtet.
+
+## Tests und Lauf
+Lauf 51610414843 selbst gelesen: grün im ersten Anlauf, 89 Tests, 0 Fehler. App-Ordner und `Packages` von `8911839a6` und `41c69b411` haben dieselbe Git-Kennung. Namen verglichen: 82 → 89, sieben neu, keiner weg. Die zwei geänderten Erwartungen `number("1.299", decimal: ",")` sind berechtigt; der Punkt-Fall ist neu mitgeprüft. Echte Regeln, mit Lücken: Beim zweiten Link prüft der Test nur das Leeren, nicht Abruf und Sichern; das Löschen der Cookies prüft er, ohne vorher eines anzulegen; für „Öffnen“ gibt es keinen. Kern-Tests übersprungen, Kern unverändert.
+
+**Nur am iPhone:** erster Start mehrmals; Link-Reiter mit Hinweis und Tastatur bei größter Schrift auf dem kleinen iPhone (kein Foto, könnte eng werden); Einfügen, „Öffnen“, Wischen, VoiceOver, echte Shops, Mitteilungen, Kauf.
+**Braucht den Inhaber:** Name, Anschrift, E-Mail auf den Webseiten; Rechtsprüfung; Abo mit Test nur beim Jahr und „Geräte-ID“ in App Store Connect; Ja zum Einreichen.
+
+## Design Runde 8
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+**Begründung unter 9**
+- Klarheit 8: `5-gekauft`, `5b`, `8-gekauft-spaet-dunkel`, `11-gekauft-klein` sagen „Noch 8 Tage“, ohne zu sagen, wofür (nur in `10-gekauft-groesste-schrift` steht „Rückgabe“). `1-willkommen` zeigt eine Linie ohne Zahl oder Wort. In `4-detail` ist „Gekauft“ zugleich Knopf und Reitername.
+- Handwerk 8: `4c`/`4d`: gescrollte Zeilen stehen lesbar hinter Uhrzeit und Zurück-Knopf. `10-zustimmung`: Hauptknopf vom Bildrand angeschnitten, „Abbrechen“ unsichtbar.
+
+**Muss unbedingt bleiben**
+- Markenzeichen: grüne Preistreppe, gelbe Wunschpreis-Linie, die beim Treffer unter dem Punkt nachgibt (`2d`, `8-treffer-dunkel`), Treppe auch als Reitersymbol.
+- Eine große dünne Zahl je Bildschirm, Listen ohne Karten, reines Weiß, Gelb nur für den Wunschpreis und die Frist.
+- Ziehbarer gelber Preisgriff (`4b`, `3b`), Preisschild mit Faden (`3`, `3c`), Leerzustand mit gepunkteter Treppe (`2c`), klare Bezahlseite (`7`), eigenständiger Dunkelmodus.
+- Umordnung bei größter Schrift: Hauptknopf rückt nach oben (`10-detail`, `10-treffer`, `10-gekauft`).
+
+**Aufgaben nach Wirkung**
+
+**Preiswacht-D1 · Markenzeichen beim ersten Blick erklären** (`1-willkommen`, `10-willkommen`, `11-willkommen`)
+Stört: Treppe und Linie sind schön, aber ohne Beschriftung abstrakt; Neulinge erkennen keinen Preisverlauf.
+Lösung: zwei Beschriftungen direkt an der Zeichnung, keine Kästen. Links über der ersten Stufe „93,90 €“, 15 pt, #5B6B82, x = 20 pt, 8 pt über der Linie. Links auf der gelben Linie „Ihr Preis 75 €“, 15 pt halbfett, #7A5200 (dunkel #F0BE00), x = 20 pt, 8 pt darüber. Bei größter Schrift maximal 22 pt. Einmaliger Ablauf: Treppe läuft in 1,2 s abwärts, die gelbe Linie gibt beim Aufkommen nach; bei „Bewegung reduzieren“ sofort Endbild. Rest unverändert.
+Abnahme: Beide Beträge ohne Berührung mit Linien lesbar, auf kleinem Gerät und bei größter Schrift.
+
+**Preiswacht-D2 · Obere Kante beim Scrollen** (`4c-detail-unten`, `4d-rueckgaengig`)
+Stört: „Shops“, „1 M“ und „Alles“ scheinen hinter 9:41 durch, der Zurück-Knopf verdeckt „shop-c.example“.
+Lösung: Sobald gescrollt wird, deckende Kopfleiste von oben bis 8 pt unter den Zurück-Knopf, #FFFFFF (dunkel wie Seitengrund), darin mittig „Stehleuchte · 76,90 €“, 17 pt halbfett, eine Zeile; unten 0,5-pt-Linie #E3E8EF. In Ruhelage (`4-detail`) keine Leiste.
+Abnahme: Hinter Uhrzeit und Zurück-Knopf ist kein Listentext mehr zu sehen.
+
+**Preiswacht-D3 · Frist benennen** (`5-gekauft`, `5b`, `8-gekauft-spaet-dunkel`, `11-gekauft-klein`, `9-gekauft-fr`, `9-gekauft-pl`)
+Stört: „Noch 8 Tage“ und „bis Fr. 1. Jan.“ nennen die Rückgabe nicht.
+Lösung: Zeile unter dem Produktnamen: „Noch 8 Tage Rückgabe“, gleiche Größe und Farbe, einzeilig. Rechts unter dem Zeitstrahl zweizeilig wie links: „Rückgabe bis“ / „Fr. 1. Jan.“, rechtsbündig. Nichts Neues sonst.
+Abnahme: Das Wort Rückgabe steht in jeder Sprache an Frist und Strahlende, nichts bricht um.
+
+**Preiswacht-D4 · Zustimmung bei größter Schrift** (`10-zustimmung-groesste-schrift`)
+Stört: „Einverstanden“ ist angeschnitten, „Abbrechen“ fehlt im Bild, davor 16 graue Zeilen.
+Lösung: Nur der Text scrollt. Unten fest: „Einverstanden“ (mindestens 56 pt hoch) und „Abbrechen“ (44 pt) über der Sicherheitszone, deckender Grund, 0,5-pt-Linie #E3E8EF darüber. Text in drei Absätze teilen (Was geht raus / Was wird gespeichert / Was bleibt hier), 12 pt Abstand, Wortlaut unverändert; gilt auch für `3f`.
+Abnahme: Beide Knöpfe ganz sichtbar, ohne zu scrollen.
+
+**Preiswacht-D5 · „Gekauft“ als Handlung** (`4-detail`, `4b`, `4c`, `8-detail-dunkel`, `9-detail-pl`)
+Stört: Der Textknopf heißt genau wie der Reiter und liest sich als Zustand.
+Lösung: „Ich habe es gekauft“ (EN „I bought it“, FR „Je l’ai acheté“, PL „Mam to już“), 17 pt, #007C82 wie bisher, gleiche Stelle, Tippfläche 44 pt.
+Abnahme: Knopf und Reiter tragen verschiedene Wörter.
