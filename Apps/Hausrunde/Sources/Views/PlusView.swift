@@ -63,9 +63,10 @@ struct PlusView: View {
             VStack(alignment: .leading, spacing: 16) {
                 ZStack(alignment: .topLeading) {
                     // Größte Schrift: gleich zum Preis, das Bild entfällt.
+                    // Kleines iPhone: Die Lupe bleibt zur Mitte hin; auf der Suche nach freiem Platz läge sie auf dem Kreuz zum Schließen.
                     if !size.isAccessibilitySize {
-                        RouteRace(shape: RouteGlyph.sample, mine: 4520, best: 4550, names: (T("rec.legend.you"), T("routes.best")), avoidsLine: true)
-                            .frame(maxWidth: .infinity).frame(height: short ? 136 : 176)
+                        RouteRace(shape: RouteGlyph.sample, mine: 4520, best: 4550, names: (T("rec.legend.you"), T("routes.best")), avoidsLine: !short)
+                            .frame(maxWidth: .infinity).frame(height: short ? 156 : 176)
                     }
                     Button { dismiss() } label: {
                         Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(S.ink)
