@@ -264,3 +264,10 @@
 "me.plan.over" = "Pode voltar a adicionar envios quando houver menos de %d ativos.";
 "pickup.empty.none" = "Há uma encomenda pronta? Adicione-a e insira o código.";
 "add.notFound" = "Nenhum número de seguimento encontrado.";
+"undo.join" = ": ";
+"start.expand" = "Mostrar todas";
+"start.collapse" = "Recolher";
+"start.openShipment" = "Ver encomenda";
+"returns.amount.invalid" = "O app não consegue ler este valor. Escreva-o assim: %@";
+"sheet.local.4" = "Se fizer uma cópia de segurança do iPhone no iCloud ou num computador, os dados também ficam nessa cópia.";
+"pickup.address.short" = "Morada";

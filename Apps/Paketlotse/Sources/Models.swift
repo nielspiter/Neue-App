@@ -137,6 +137,9 @@ final class Shipment {
         hasName ? title.trimmingCharacters(in: .whitespaces) : "\(carrier.displayName) ···\(number.suffix(4))"
     }
 
+    /// Der letzte Eintrag vor „Zugestellt“. Dorthin führt „Wiederherstellen“. `nil`, wenn es keinen gibt.
+    var letzterVorZustellung: TrackEvent? { events.last { $0.status != .delivered } }
+
     /// Alles, was „Zugestellt“ ändert, damit „Rückgängig“ genau den Stand von vorher herstellt.
     struct Snapshot {
         let statusRaw: String
@@ -225,8 +228,7 @@ extension Ledger {
 
     /// Dazu die Einstellungen: Sprache, Aussehen und alle Erinnerungs-Schalter wie am ersten Tag.
     static func resetSettings(_ defaults: UserDefaults = .standard) {
-        let keys = [AppLang.key, Prefs.appearanceKey, Prefs.remindersKey, Prefs.bandGesehenKey] + ReminderPlanner.Kind.allCases.map(\.key)
-        for key in keys { defaults.removeObject(forKey: key) }
+        for key in Prefs.vomNutzer { defaults.removeObject(forKey: key) }
     }
 
     /// Satz unter „Aktive Sendungen“: Nach dem Ende von Plus können mehr offen sein als gratis; eine Ankunft macht dann noch keinen Platz frei.
@@ -240,29 +242,60 @@ extension Ledger {
     }
 }
 
-/// Betrag aus einem Textfeld: „49,95“, „1.299,00“, „1299.00“. Gilt sofort beim Tippen, nicht erst beim Verlassen des Felds.
+/// Betrag aus einem Textfeld: „49,95“, „1.299,00“, „1299.00“, „1’299.50“. Gilt sofort beim Tippen, nicht erst beim Verlassen des Felds.
 enum MoneyInput {
+    /// Ein leeres Feld ist in Ordnung (kein Betrag). Alles andere muss sich lesen lassen, sonst lässt es sich nicht speichern.
+    static func lesbar(_ text: String) -> Bool {
+        text.allSatisfy(\.isWhitespace) || value(text) != nil
+    }
+
+    /// `nil`, wenn das Feld leer ist oder nicht eindeutig ein Betrag darin steht.
     static func value(_ text: String) -> Double? {
-        var t = text.filter { "0123456789.,".contains($0) }
-        guard !t.isEmpty else { return nil }
-        let dot = t.lastIndex(of: "."), comma = t.lastIndex(of: ",")
-        if let dot, let comma {
-            t = dot > comma ? t.replacingOccurrences(of: ",", with: "") : t.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
-        } else if comma != nil {
-            t = t.replacingOccurrences(of: ",", with: ".")
-        } else if dot != nil, t.split(separator: ".").last?.count == 3 {
-            t = t.replacingOccurrences(of: ".", with: "")
+        let ohneWaehrung = text.replacingOccurrences(of: "EUR", with: "", options: .caseInsensitive).replacingOccurrences(of: "€", with: "")
+        // Schmale und feste Leerzeichen (Frankreich, Polen, Österreich) und Hochkommas (Schweiz) trennen Tausender.
+        let t = String(ohneWaehrung.trimmingCharacters(in: .whitespacesAndNewlines).map { (z: Character) -> Character in
+            z.isWhitespace || z == "'" || z == "’" ? " " : z
+        })
+        guard !t.isEmpty, t.allSatisfy({ "0123456789., ".contains($0) }) else { return nil }
+
+        var ganz = t, bruch = ""
+        if let stelle = dezimalstelle(t) {
+            ganz = String(t[..<stelle])
+            bruch = String(t[t.index(after: stelle)...])
         }
-        guard let v = Double(t), v >= 0, v < 1_000_000 else { return nil }
+        guard bruch.allSatisfy(\.isNumber), let ziffern = ohneTausender(ganz), !(ziffern + bruch).isEmpty else { return nil }
+        guard let v = Double("0" + ziffern + "." + bruch + "0"), v < 1_000_000 else { return nil }
         return v
+    }
+
+    /// Wo die Nachkommastellen beginnen. Kommen Punkt und Komma vor, ist es das letzte Zeichen; steht nur eines da, zählt es bei genau
+    /// drei Ziffern dahinter als Tausender („1.299“, „1,299“), außer nach einer Null („0,125“).
+    private static func dezimalstelle(_ t: String) -> String.Index? {
+        guard let letztes = t.lastIndex(where: { $0 == "." || $0 == "," }) else { return nil }
+        let gleiche = t.filter { $0 == t[letztes] }.count
+        let andere = t.filter { $0 == "." || $0 == "," }.count - gleiche
+        if gleiche > 1 { return nil }
+        if andere > 0 { return letztes }
+        let davor = t[..<letztes], danach = t[t.index(after: letztes)...]
+        let tausender = danach.count == 3 && (1...3).contains(davor.count) && !davor.hasPrefix("0")
+        return tausender ? nil : letztes
+    }
+
+    /// „1.299“ → „1299“. `nil`, wenn die Gruppen nicht stimmen („49,,95“, „1.2.3“).
+    private static func ohneTausender(_ t: String) -> String? {
+        guard let trenner = t.first(where: { !$0.isNumber }) else { return t }
+        let gruppen = t.split(separator: trenner, omittingEmptySubsequences: false)
+        guard gruppen.allSatisfy({ $0.allSatisfy(\.isNumber) }), (1...3).contains(gruppen[0].count),
+              gruppen.dropFirst().allSatisfy({ $0.count == 3 }) else { return nil }
+        return gruppen.joined()
     }
 
     /// Platzhalter „0,00“ in der Schreibweise der Sprache.
     static var zero: String { 0.0.formatted(.number.precision(.fractionLength(2)).locale(AppLang.locale)) }
 
     /// Betrag zum Bearbeiten, leer bei null.
-    static func text(_ value: Double) -> String {
-        value > 0 ? value.formatted(.number.precision(.fractionLength(2)).grouping(.never).locale(AppLang.locale)) : ""
+    static func text(_ value: Double, locale: Locale = AppLang.locale) -> String {
+        value > 0 ? value.formatted(.number.precision(.fractionLength(2)).grouping(.never).locale(locale)) : ""
     }
 }
 

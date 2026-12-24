@@ -124,7 +124,7 @@ struct ProfileView: View {
 
     private var fuss: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(T("me.datasheet.footer") + " " + T("sheet.out.1")).fixedSize(horizontal: false, vertical: true)
+            Text(T("me.datasheet.footer") + " " + T("sheet.local.4")).fixedSize(horizontal: false, vertical: true)
             Text(T("ich.version", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
                 .frame(minHeight: 44, alignment: .topLeading)
                 .contentShape(Rectangle())
@@ -157,7 +157,7 @@ struct ProfileView: View {
         nav.path = []
         Ledger.deleteAll(in: context)
         Ledger.resetSettings()
-        Task { await ReminderPlanner.refresh(shipments: [], returns: []) }
+        Task { await ReminderPlanner.loescheAlles() }
         core.resetOnboarding()
     }
 }
@@ -182,7 +182,7 @@ private struct ReminderKindToggle: View {
 /// „Was gespeichert wird“: was auf dem iPhone bleibt, was wann hinausgeht und was es nicht gibt.
 struct DataSheetView: View {
     private let teile = [
-        ("sheet.local.title", ["sheet.local.1", "sheet.local.2", "sheet.local.3"]),
+        ("sheet.local.title", ["sheet.local.1", "sheet.local.4", "sheet.local.2", "sheet.local.3"]),
         ("sheet.out.title", ["sheet.out.1"]),
         ("sheet.never.title", ["sheet.never.1", "sheet.never.2", "sheet.never.3"])
     ]

@@ -264,3 +264,10 @@
 "me.plan.over" = "You can add new shipments again once fewer than %d are active.";
 "pickup.empty.none" = "Is a parcel ready? Add it and enter the code.";
 "add.notFound" = "No tracking number found.";
+"undo.join" = " ";
+"start.expand" = "Show all";
+"start.collapse" = "Collapse";
+"start.openShipment" = "View shipment";
+"returns.amount.invalid" = "The app can’t read this amount. Write it like this: %@";
+"sheet.local.4" = "If you back up your iPhone with iCloud or a computer, the data is also in that backup.";
+"pickup.address.short" = "Address";

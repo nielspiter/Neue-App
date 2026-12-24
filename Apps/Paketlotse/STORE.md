@@ -49,7 +49,7 @@ RÜCKSENDE-WÄCHTER
 Was geht zurück, bis wann, wann abgeschickt, wann das Geld da sein sollte. Oben steht, wie viel Geld noch kommt. Erinnerungen an Rücksendefrist und Erstattung.
 
 EHRLICH
-Kein Konto, keine Werbung, kein Zugriff auf dein Postfach. Deine Sendungen werden nur in der App auf deinem iPhone gespeichert. Die Kamera liest nur die Nummer, das Bild wird nicht gespeichert. Erst wenn du „Beim Paketdienst ansehen“ tippst, geht die Sendungsnummer an den Dienst.
+Kein Konto, keine Werbung, kein Zugriff auf dein Postfach. Deine Sendungen werden nur in der App auf deinem iPhone gespeichert. Sicherst du dein iPhone mit iCloud oder am Computer, liegen die Daten auch in dieser Sicherung. Die Kamera liest nur die Nummer, das Bild wird nicht gespeichert. Erst wenn du „Beim Paketdienst ansehen“ tippst, geht die Sendungsnummer an den Dienst.
 
 Funktioniert mit DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichischer Post, Schweizer Post, PostNL und weltweit über 17TRACK. Pakuno ist unabhängig und gehört zu keinem Paketdienst.
 
@@ -85,7 +85,7 @@ RETURNS WATCH
 What goes back, by when, when it was sent, when the money should arrive. At the top you see how much money is still to come. Reminders for the return deadline and the refund.
 
 HONEST
-No account, no ads, no access to your mailbox. Your parcels are stored only in the app on your iPhone. The camera reads only the number, the image is not saved. Only when you tap “View at the carrier” is the tracking number sent to the carrier.
+No account, no ads, no access to your mailbox. Your parcels are stored only in the app on your iPhone. If you back up your iPhone with iCloud or a computer, the data is also in that backup. The camera reads only the number, the image is not saved. Only when you tap “View at the carrier” is the tracking number sent to the carrier.
 
 Works with DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL and worldwide via 17TRACK. Pakuno is independent and does not belong to any carrier.
 
@@ -119,7 +119,7 @@ GARDIEN DES RETOURS
 Ce qui repart, jusqu’à quand, quand c’est envoyé, quand l’argent devrait arriver. En haut, l’argent qu’il te reste à recevoir. Rappels pour le délai de retour et le remboursement.
 
 HONNÊTE
-Pas de compte, pas de publicité, aucun accès à ta messagerie. Tes colis sont enregistrés uniquement dans l’app, sur ton iPhone. La caméra lit seulement le numéro, l’image n’est pas enregistrée. Ce n’est que lorsque tu touches « Voir chez le transporteur » que le numéro de suivi est envoyé au transporteur.
+Pas de compte, pas de publicité, aucun accès à ta messagerie. Tes colis sont enregistrés uniquement dans l’app, sur ton iPhone. Si tu sauvegardes ton iPhone avec iCloud ou un ordinateur, les données figurent aussi dans cette sauvegarde. La caméra lit seulement le numéro, l’image n’est pas enregistrée. Ce n’est que lorsque tu touches « Voir chez le transporteur » que le numéro de suivi est envoyé au transporteur.
 
 Fonctionne avec DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL et dans le monde entier via 17TRACK. Pakuno est indépendant et n’appartient à aucun transporteur.
 
@@ -155,7 +155,7 @@ VIGILANTE DE DEVOLUCIONES
 Qué vuelve, hasta cuándo, cuándo se envió y cuándo debería llegar el dinero. Arriba, el dinero que aún falta por recibir. Recordatorios del plazo de devolución y del reembolso.
 
 CON HONESTIDAD
-Sin cuenta, sin publicidad, sin acceso a tu buzón de correo. Tus envíos solo se guardan en la app, en tu iPhone. La cámara solo lee el número; la imagen no se guarda. Solo cuando tocas «Ver en la empresa de transporte» se envía el número de seguimiento a la empresa.
+Sin cuenta, sin publicidad, sin acceso a tu buzón de correo. Tus envíos solo se guardan en la app, en tu iPhone. Si haces una copia de tu iPhone en iCloud o en un ordenador, los datos también están en esa copia. La cámara solo lee el número; la imagen no se guarda. Solo cuando tocas «Ver en la empresa de transporte» se envía el número de seguimiento a la empresa.
 
 Funciona con DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL y en todo el mundo a través de 17TRACK. Pakuno es independiente y no pertenece a ninguna empresa de transporte.
 
@@ -191,7 +191,7 @@ GUARDIANO DEI RESI
 Cosa torna indietro, entro quando, quando è stato spedito, quando dovrebbe arrivare il rimborso. In alto il denaro ancora in arrivo. Promemoria per il termine del reso e per il rimborso.
 
 CON ONESTÀ
-Nessun account, nessuna pubblicità, nessun accesso alla tua casella di posta. Le tue spedizioni vengono salvate solo nell’app, sul tuo iPhone. La fotocamera legge solo il numero, l’immagine non viene salvata. Solo quando tocchi «Vedi sul sito del corriere» il numero di spedizione viene inviato al corriere.
+Nessun account, nessuna pubblicità, nessun accesso alla tua casella di posta. Le tue spedizioni vengono salvate solo nell’app, sul tuo iPhone. Se fai il backup dell’iPhone con iCloud o un computer, i dati si trovano anche in quel backup. La fotocamera legge solo il numero, l’immagine non viene salvata. Solo quando tocchi «Vedi sul sito del corriere» il numero di spedizione viene inviato al corriere.
 
 Funziona con DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL e in tutto il mondo tramite 17TRACK. Pakuno è indipendente e non appartiene a nessun corriere.
 
@@ -227,7 +227,7 @@ GUARDA DAS DEVOLUÇÕES
 O que volta, até quando, quando foi enviado, quando o dinheiro deve chegar. Em cima, o dinheiro que ainda falta receber. Lembretes do prazo de devolução e do reembolso.
 
 COM HONESTIDADE
-Sem conta, sem publicidade, sem acesso à sua caixa de correio. As suas encomendas são guardadas apenas na app, no seu iPhone. A câmara lê só o número, a imagem não é guardada. Só quando toca em «Ver na transportadora» é que o número de seguimento é enviado à transportadora.
+Sem conta, sem publicidade, sem acesso à sua caixa de correio. As suas encomendas são guardadas apenas na app, no seu iPhone. Se fizer uma cópia de segurança do iPhone no iCloud ou num computador, os dados também ficam nessa cópia. A câmara lê só o número, a imagem não é guardada. Só quando toca em «Ver na transportadora» é que o número de seguimento é enviado à transportadora.
 
 Funciona com DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL e em todo o mundo através do 17TRACK. O Pakuno é independente e não pertence a nenhuma transportadora.
 
@@ -263,7 +263,7 @@ RETOURENWACHTER
 Wat teruggaat, tot wanneer, wanneer verstuurd, wanneer het geld er moet zijn. Bovenaan staat hoeveel geld er nog komt. Herinneringen voor de retourtermijn en de terugbetaling.
 
 EERLIJK
-Geen account, geen reclame, geen toegang tot je mailbox. Je zendingen worden alleen in de app op je iPhone bewaard. De camera leest alleen het nummer, het beeld wordt niet bewaard. Pas als je op „Bekijk bij de vervoerder” tikt, gaat het trackingnummer naar de vervoerder.
+Geen account, geen reclame, geen toegang tot je mailbox. Je zendingen worden alleen in de app op je iPhone bewaard. Maak je een reservekopie van je iPhone met iCloud of een computer, dan staan de gegevens ook in die reservekopie. De camera leest alleen het nummer, het beeld wordt niet bewaard. Pas als je op „Bekijk bij de vervoerder” tikt, gaat het trackingnummer naar de vervoerder.
 
 Werkt met DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL en wereldwijd via 17TRACK. Pakuno is onafhankelijk en hoort bij geen enkele vervoerder.
 
@@ -299,7 +299,7 @@ STRÓŻ ZWROTÓW
 Co wraca, do kiedy, kiedy wysłane, kiedy pieniądze powinny być na koncie. U góry widać, ile pieniędzy jeszcze wróci. Przypomnienia o terminie zwrotu i o zwrocie pieniędzy.
 
 UCZCIWIE
-Bez konta, bez reklam, bez dostępu do twojej skrzynki pocztowej. Twoje przesyłki są zapisywane tylko w aplikacji na twoim iPhonie. Aparat odczytuje tylko numer, obraz nie jest zapisywany. Dopiero gdy dotkniesz „Zobacz u przewoźnika”, numer przesyłki trafia do przewoźnika.
+Bez konta, bez reklam, bez dostępu do twojej skrzynki pocztowej. Twoje przesyłki są zapisywane tylko w aplikacji na twoim iPhonie. Jeśli tworzysz kopię zapasową iPhone’a w iCloud lub na komputerze, dane są też w tej kopii. Aparat odczytuje tylko numer, obraz nie jest zapisywany. Dopiero gdy dotkniesz „Zobacz u przewoźnika”, numer przesyłki trafia do przewoźnika.
 
 Działa z DHL, Deutsche Post, Hermes, DPD, GLS, UPS, FedEx, Amazon, Österreichische Post, Swiss Post, PostNL oraz na całym świecie przez 17TRACK. Pakuno jest niezależny i nie należy do żadnego przewoźnika.
 

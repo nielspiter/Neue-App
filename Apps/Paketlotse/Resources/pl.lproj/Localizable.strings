@@ -264,3 +264,10 @@
 "me.plan.over" = "Nowe przesyłki dodasz, gdy aktywnych będzie mniej niż %d.";
 "pickup.empty.none" = "Paczka czeka na odbiór? Dodaj ją i wpisz kod.";
 "add.notFound" = "Nie znaleziono numeru przesyłki.";
+"undo.join" = ": ";
+"start.expand" = "Pokaż wszystkie";
+"start.collapse" = "Zwiń";
+"start.openShipment" = "Zobacz przesyłkę";
+"returns.amount.invalid" = "Aplikacja nie może odczytać tej kwoty. Zapisz ją tak: %@";
+"sheet.local.4" = "Jeśli tworzysz kopię zapasową iPhone’a w iCloud lub na komputerze, dane są też w tej kopii.";
+"pickup.address.short" = "Adres";

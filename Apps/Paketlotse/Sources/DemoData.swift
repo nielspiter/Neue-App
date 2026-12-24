@@ -6,11 +6,12 @@ import SwiftData
 enum DemoData {
     /// Arten: "" = heute kommt etwas · abholung = nichts heute, keine Termine · drei = drei heute, drei Abholungen, zwei Ausnahmen · zwei, fuenf = zwei, fünf heute ·
     /// lang = zwanzig Sendungen · ohne = keine Termine · problem = nur Ausnahmen · frist = Abholung ohne Code und Tag · letzter = letzter Abholtag ·
-    /// langername = Abholung mit langem Namen · tage3, tage14 = so viele Tage bleiben mit heute
+    /// langername = Abholung mit langem Namen · tage3, tage14 = so viele Tage bleiben mit heute ·
+    /// retoure2 = Rücksendefrist in zwei Tagen
     static func seed(into context: ModelContext, art: String = "") {
         guard ((try? context.fetchCount(FetchDescriptor<Shipment>())) ?? 0) == 0 else { return }
         for s in offene(art) + zugestellte() { context.insert(s) }
-        for r in retouren() { context.insert(r) }
+        for r in retouren(kleidFrist: art == "retoure2" ? 2 : 7) { context.insert(r) }
         try? context.save()
     }
 
@@ -115,8 +116,8 @@ enum DemoData {
         }
     }
 
-    private static func retouren() -> [ReturnCase] {
-        let kleid = ReturnCase(title: T("demo.dress"), shop: "Modehaus Lindner", amount: 49.95, returnBy: tag(7), createdAt: tag(-5))
+    private static func retouren(kleidFrist: Int) -> [ReturnCase] {
+        let kleid = ReturnCase(title: T("demo.dress"), shop: "Modehaus Lindner", amount: 49.95, returnBy: tag(kleidFrist), createdAt: tag(-5))
         kleid.uuid = kennung(0)
         let stiefel = ReturnCase(title: T("demo.boots"), shop: "Schuhhaus Bremer", amount: 89.95, returnBy: tag(20), createdAt: tag(-8))
         stiefel.uuid = kennung(1)

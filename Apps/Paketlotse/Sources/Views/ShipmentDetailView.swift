@@ -118,12 +118,16 @@ struct ShipmentDetailView: View {
     /// Liegt zur Abholung: Code und Klebeband wie auf „Abholen“ statt des Stands. Antippen öffnet „Angaben ändern“, wie der Eintrag im Menü.
     private var liegtBereit: some View {
         let ohneCode = shipment.codeText.isEmpty
+        let vorlesen = ([shipment.codeGesprochen] + shipment.fristGesprochen(now: nav.heute)).filter { !$0.isEmpty }
         return VStack(alignment: .leading, spacing: 0) {
-            Button { abholung = Bearbeitung(sendung: shipment, code: ohneCode) } label: { codeUndFrist(ohneCode: ohneCode) }
-                .buttonStyle(.plain)
-                .accessibilityLabel(([shipment.codeGesprochen] + shipment.fristGesprochen(now: nav.heute)).joined(separator: ", "))
-                .accessibilityHint(T("pickup.edit"))
-                .accessibilityIdentifier("detailCode")
+            // Beim Nachbarn ohne Code und Frist gibt es hier nichts zu zeigen.
+            if !vorlesen.isEmpty {
+                Button { abholung = Bearbeitung(sendung: shipment, code: ohneCode) } label: { codeUndFrist(ohneCode: ohneCode) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(vorlesen.joined(separator: ", "))
+                    .accessibilityHint(T("pickup.edit"))
+                    .accessibilityIdentifier("detailCode")
+            }
             if shipment.pickupDeadline == nil { FristFehlt { abholung = Bearbeitung(sendung: shipment) }.padding(.top, 12) }
             if gross { Text(shipment.placeShort).schrift(.unterzeile).foregroundStyle(Palette.neben).padding(.top, 4) }
         }
@@ -194,7 +198,7 @@ struct ShipmentDetailView: View {
                     Button(T("pickup.enterCode")) { abholung = Bearbeitung(sendung: shipment, code: true) }
                         .buttonStyle(KnopfStil())
                         .accessibilityIdentifier("detailEnterCode")
-                    TextKnopf(T("pickup.done"), aktion: abgeholt).padding(.top, 20).accessibilityIdentifier("detailPickedUp")
+                    Button(T("pickup.done"), action: abgeholt).buttonStyle(UmrissStil()).padding(.top, 12).accessibilityIdentifier("detailPickedUp")
                 } else {
                     Button(T("pickup.done"), action: abgeholt)
                         .buttonStyle(KnopfStil())
@@ -204,7 +208,7 @@ struct ShipmentDetailView: View {
                 Button(T("detail.againToday")) { setze(.outForDelivery) }
                     .buttonStyle(KnopfStil())
                     .accessibilityIdentifier("againToday")
-                TextKnopf(T("detail.arrived")) { setze(.delivered) }.padding(.top, 20).accessibilityIdentifier("arrived")
+                angekommen.padding(.top, 12)
             } else {
                 if let url = dienstSeite {
                     Button(dienstTitel) { openURL(url) }.buttonStyle(KnopfStil())
@@ -214,12 +218,16 @@ struct ShipmentDetailView: View {
                         .frame(maxWidth: .infinity, alignment: gross ? .leading : .center)
                         .padding(.top, 8)
                 }
-                TextKnopf(T("detail.arrived")) { setze(.delivered) }.padding(.top, 16).accessibilityIdentifier("arrived")
+                angekommen.padding(.top, 16)
             }
         }
     }
 
-    private var dienstSeite: URL? { shipment.carrier.trackingURL(for: shipment.number) }
+    private var angekommen: some View {
+        Button(T("detail.arrived")) { setze(.delivered) }.buttonStyle(UmrissStil()).accessibilityIdentifier("arrived")
+    }
+
+    private var dienstSeite: URL? { shipment.dienstSeite }
     private var dienstTitel: String { T("detail.open", shipment.carrier.displayName) }
     private var dienstHinweis: String { T("detail.open.footer", shipment.carrier.displayName) }
     /// Ist der Weg zum Dienst nicht der Hauptknopf, steht er als Zeile unter der Nummer.
@@ -283,7 +291,7 @@ struct ShipmentDetailView: View {
                     Text(copied ? T("detail.copied") : Carriers.grouped(shipment.number)).schrift(eng ? .neben : .zeile)
                         .multilineTextAlignment(gross ? .leading : .trailing)
                         .fixedSize(horizontal: false, vertical: true)
-                    Image(systemName: copied ? "checkmark" : "square.on.square").font(.system(size: 15)).foregroundStyle(Palette.neben)
+                    Zeichen(name: copied ? "checkmark" : "square.on.square", groesse: 15).foregroundStyle(Palette.neben)
                 }
             }
         }
@@ -298,19 +306,35 @@ struct ShipmentDetailView: View {
         }
     }
 
-    /// Was vor dem aktuellen Stand war, neueste zuerst.
+    /// Was vor dem aktuellen Stand war, neueste zuerst. Bei Zugestelltem zuerst der Tag der Zustellung, wie im Archiv.
     @ViewBuilder
     private var verlauf: some View {
         let liste = shipment.frueher
-        if !liste.isEmpty {
+        let zugestellt = shipment.isOpen ? nil : shipment.zugestelltAm
+        if !liste.isEmpty || zugestellt != nil {
             VStack(alignment: .leading, spacing: 0) {
+                if let zugestellt { zugestelltZeile(zugestellt) }
                 ForEach(Array(liste.enumerated()), id: \.element.id) { i, eintrag in
-                    VerlaufZeile(eintrag: eintrag).frame(minHeight: i == 0 ? 52 : 28)
+                    VerlaufZeile(eintrag: eintrag).frame(minHeight: i == 0 && zugestellt == nil ? 52 : 28)
                 }
             }
             .padding(.bottom, 12)
             .overlay(alignment: .top) { Linie() }
         }
+    }
+
+    private func zugestelltZeile(_ tag: Date) -> some View {
+        FlexRow(alignment: .firstTextBaseline) {
+            Text(T("status.delivered")).schrift(.zeile)
+            FlexGap()
+            Text(tag.shortDay).schrift(.unterzeile)
+        }
+        .foregroundStyle(Palette.text)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(minHeight: 52)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("status.delivered") + ", " + tag.fullDay)
+        .accessibilityIdentifier("deliveredOn")
     }
 
     private var notizZeile: some View {

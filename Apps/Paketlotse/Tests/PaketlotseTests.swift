@@ -133,11 +133,16 @@ final class ReminderTests: XCTestCase {
 private actor FakeCenter: ReminderCenter {
     private var allowed: Bool
     private(set) var planned: [String] = []
+    /// In der Mitteilungszentrale zu sehen.
+    private(set) var delivered: [String] = []
     init(allowed: Bool) { self.allowed = allowed }
     func isAuthorized() async -> Bool { allowed }
     func ask() async -> Bool { allowed = true; return true }
     func schedule(id: String, at date: Date, title: String, body: String) async { planned.append(id) }
     func removePending(prefix: String) async { planned.removeAll { $0.hasPrefix(prefix) } }
+    func removeDelivered(prefix: String) async { delivered.removeAll { $0.hasPrefix(prefix) } }
+    /// Die Uhrzeit ist da: Alles Geplante ist zugestellt.
+    func zustellen() { delivered += planned; planned = [] }
 }
 
 @MainActor
@@ -921,7 +926,7 @@ final class NachpruefungTests: XCTestCase {
         nav.wiederherstellen(a, in: context)
         XCTAssertNil(nav.undo)
         nav.zuruecknehmen()
-        XCTAssertEqual(a.status, .inTransit)
+        XCTAssertEqual(a.status, .problem, "der letzte Stand vor „Zugestellt“")
 
         nav.angekommen(a, text: "", in: context)
         nav.eintragen(.delayed, fuer: b, in: context)
@@ -1418,5 +1423,339 @@ final class RundeAchtTests: XCTestCase {
             XCTAssertEqual(s.standText(), T("status.outForDelivery"), code)
         }
         XCTAssertEqual(abholung(frist: 5).standText(), T("status.pickupReady"))
+    }
+}
+
+/// Runde 9: Archiv und Code, Beträge, „Alle Daten löschen“, Band bei Retouren, Knopf bei Problemen, Name im „Rückgängig“.
+@MainActor
+final class RundeNeunTests: XCTestCase {
+    private var sprache: String?
+
+    override func setUp() async throws { sprache = UserDefaults.standard.string(forKey: AppLang.key) }
+
+    override func tearDown() async throws { UserDefaults.standard.set(sprache, forKey: AppLang.key) }
+
+    private func inAllenSprachen(_ pruefe: (String) throws -> Void) rethrows {
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            try pruefe(code)
+        }
+    }
+
+    private func day(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: n, to: .now) ?? .now }
+
+    private func speicher() throws -> ModelContainer {
+        try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    private func sendung(_ stand: ShipmentStatus, vor tagen: Int = 1, name: String = "Jacke") -> Shipment {
+        let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups", title: name, createdAt: day(-9))
+        if stand != .added { s.record(stand, at: day(-tagen)) }
+        return s
+    }
+
+    private func abholung(frist: Int?) -> Shipment {
+        let s = sendung(.pickupReady)
+        s.pickupCode = "482913"
+        s.pickupDeadline = frist.map { day($0) }
+        return s
+    }
+
+    // MARK: T1
+
+    /// Der Kern liest Zeitstempel von Dateien; die Angabe dazu liegt der App bei.
+    func testPrivacyManifestNamesTheFileTimestamps() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let inhalt = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        let arten = try XCTUnwrap(inhalt["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        var gruende: [String: [String]] = [:]
+        for art in arten {
+            if let name = art["NSPrivacyAccessedAPIType"] as? String { gruende[name] = art["NSPrivacyAccessedAPITypeReasons"] as? [String] }
+        }
+        XCTAssertEqual(gruende["NSPrivacyAccessedAPICategoryFileTimestamp"], ["C617.1"])
+        XCTAssertEqual(gruende["NSPrivacyAccessedAPICategoryUserDefaults"], ["CA92.1"])
+    }
+
+    // MARK: T2
+
+    /// Zugestellt mit altem Code, dann „Unterwegs“ gewählt: keine Abholung mehr. „Rückgängig“ legt es samt Code zurück ins Archiv.
+    func testDeliveredPickupSetBackIsNoPickup() throws {
+        let container = try speicher()
+        for neu in [ShipmentStatus.inTransit, .outForDelivery] {
+            let s = abholung(frist: 5)
+            container.mainContext.insert(s)
+            let nav = AppNav(), frist = s.pickupDeadline
+            nav.angekommen(s, text: "", in: container.mainContext)
+            let zugestellt = s.events
+            nav.waehleStand(neu, fuer: s, in: container.mainContext)
+            XCTAssertTrue(s.isOpen)
+            XCTAssertFalse(s.needsPickup, neu.rawValue)
+            XCTAssertEqual(s.pickupCode, "")
+            XCTAssertNil(s.pickupDeadline)
+            nav.zuruecknehmen()
+            XCTAssertFalse(s.isOpen)
+            XCTAssertEqual(s.status, .delivered)
+            XCTAssertEqual(s.events, zugestellt)
+            XCTAssertEqual(s.pickupCode, "482913")
+            XCTAssertEqual(s.pickupDeadline, frist)
+        }
+    }
+
+    /// „Wiederherstellen“ führt zum letzten Stand vor „Zugestellt“, mit seinem Tag: Was gestern in Zustellung war, steht nicht unter „Heute“.
+    func testRestoreGoesBackToTheStateBeforeDelivery() throws {
+        let container = try speicher()
+        for stand in ShipmentStatus.allCases where stand != .delivered {
+            let s = sendung(stand)
+            container.mainContext.insert(s)
+            let nav = AppNav(), gruppe = Ledger.group(of: s), tag = s.events.last?.date
+            nav.angekommen(s, text: "", in: container.mainContext)
+            nav.wiederherstellen(s, in: container.mainContext)
+            XCTAssertTrue(s.isOpen, stand.rawValue)
+            XCTAssertEqual(s.status, stand)
+            XCTAssertEqual(s.events.last?.date, tag, stand.rawValue)
+            XCTAssertEqual(Ledger.group(of: s), gruppe, stand.rawValue)
+            XCTAssertTrue(s.events.contains { $0.status == .delivered }, "bleibt im Verlauf")
+            XCTAssertNil(nav.undo)
+        }
+        let jacke = abholung(frist: 5)
+        container.mainContext.insert(jacke)
+        let nav = AppNav()
+        nav.angekommen(jacke, text: "", in: container.mainContext)
+        nav.wiederherstellen(jacke, in: container.mainContext)
+        XCTAssertEqual(jacke.status, .pickupReady)
+        XCTAssertEqual(jacke.codeText, "482 913")
+        // Ganz ohne Verlauf (alte oder beschädigte Daten): unterwegs.
+        jacke.events = []
+        nav.wiederherstellen(jacke, in: container.mainContext)
+        XCTAssertEqual(jacke.status, .inTransit)
+    }
+
+    // MARK: T3
+
+    /// Was sich nicht eindeutig lesen lässt, wird nie zu null: Es ist nicht lesbar und lässt sich nicht speichern.
+    func testUnreadableAmountIsNeverZero() {
+        for text in ["49,95,", "49,,95", "49..95", "1.2.3", "12.34.567", "1,2.3", "1.299.5,0,0", "abc", "12a", "-5", ",", ".", "4 5", "20 5,00", "1.000.000"] {
+            XCTAssertNil(MoneyInput.value(text), text)
+            XCTAssertFalse(MoneyInput.lesbar(text), text)
+        }
+        for text in ["", " ", "\u{00A0}"] {
+            XCTAssertTrue(MoneyInput.lesbar(text), "leer heißt: kein Betrag")
+            XCTAssertNil(MoneyInput.value(text))
+        }
+        let gut: [(String, Double)] = [("1,299", 1299), ("1.299", 1299), ("0,125", 0.125), ("0", 0), ("0,00", 0), ("49,", 49), (",50", 0.5), ("1’299.50", 1299.5),
+                             ("1'299.50", 1299.5), ("1 299,50", 1299.5), ("1\u{202F}299,50\u{00A0}€", 1299.5), ("EUR 20", 20), ("12.345,6", 12345.6),
+                             ("12,345.67", 12345.67), ("999.999,99", 999_999.99)]
+        for (text, wert) in gut {
+            XCTAssertEqual(MoneyInput.value(text) ?? -1, wert, accuracy: 0.0001, text)
+            XCTAssertTrue(MoneyInput.lesbar(text), text)
+        }
+    }
+
+    /// Hin und zurück: So wie die App den Betrag ins Feld schreibt, liest sie ihn wieder, auch mit Tausendertrenner der Sprache.
+    func testAmountSurvivesEveryLanguage() {
+        let werte: [Double] = [0.01, 0.5, 5, 49.95, 100, 1000, 1299, 1299.5, 12345.67, 999_999.99]
+        for kennung in AppLang.codes + ["de_DE", "de_CH", "de_AT", "fr_CH", "pt_PT", "en_GB", "es_ES", "it_CH", "pl_PL", "nl_NL"] {
+            let locale = Locale(identifier: kennung)
+            for wert in werte {
+                let feld = MoneyInput.text(wert, locale: locale)
+                XCTAssertEqual(MoneyInput.value(feld) ?? -1, wert, accuracy: 0.0001, "\(kennung) \(feld)")
+                let getrennt = wert.formatted(.number.precision(.fractionLength(2)).grouping(.automatic).locale(locale))
+                XCTAssertEqual(MoneyInput.value(getrennt) ?? -1, wert, accuracy: 0.0001, "\(kennung) \(getrennt)")
+                let euro = wert.formatted(.currency(code: "EUR").locale(locale))
+                XCTAssertEqual(MoneyInput.value(euro) ?? -1, wert, accuracy: 0.0001, "\(kennung) \(euro)")
+            }
+        }
+        inAllenSprachen { code in
+            XCTAssertEqual(MoneyInput.value(MoneyInput.zero), 0, code)
+            XCTAssertTrue(T("returns.amount.invalid", MoneyInput.text(49.95)).contains(MoneyInput.text(49.95)), code)
+        }
+    }
+
+    // MARK: T4
+
+    /// Alles, was die App in den Einstellungen ablegt, ist nach „Alle Daten löschen“ weg; übrig bleibt nur der innere Merker ohne Nutzerdaten.
+    func testDeleteAllLeavesNoStoredKey() throws {
+        let suite = "test.alles.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let container = try speicher()
+        store.set("fr", forKey: AppLang.key)
+        store.set(2, forKey: Prefs.appearanceKey)
+        store.set(false, forKey: Prefs.remindersKey)
+        for art in ReminderPlanner.Kind.allCases { store.set(false, forKey: art.key) }
+        let id = UUID()
+        BandMerker.merke(id, offen: [id], defaults: store)
+        Ledger.dropAssumedDeadlines(in: container.mainContext, defaults: store)
+        XCTAssertEqual(store.persistentDomain(forName: suite)?.count, Prefs.vomNutzer.count + 1, "jeder Schlüssel der App ist hier gesetzt")
+        Ledger.resetSettings(store)
+        XCTAssertEqual(store.persistentDomain(forName: suite)?.keys.sorted() ?? [], [Prefs.deadlinesCheckedKey])
+        withExtendedLifetime(container) {}
+    }
+
+    /// Alle vier Arten von Mitteilungen verschwinden, geplante und schon zugestellte; die Erinnerung ans Testende bleibt.
+    func testDeleteAllClearsTheNotificationCentre() async throws {
+        let center = FakeCenter(allowed: true)
+        let erwartet = sendung(.inTransit)
+        erwartet.expectedDate = day(3)
+        let zurueck = ReturnCase(title: "Kleid", amount: 50, returnBy: day(10)), geld = ReturnCase(title: "Stiefel", amount: 90)
+        geld.sentAt = .now
+        geld.refundBy = day(14)
+        let alles = [erwartet, abholung(frist: 5)]
+        await ReminderPlanner.refresh(shipments: alles, returns: [zurueck, geld], center: center)
+        await center.schedule(id: "core.trial", at: day(5), title: "", body: "")
+        await center.zustellen()
+        await ReminderPlanner.refresh(shipments: alles, returns: [zurueck, geld], center: center)
+        var geplant = await center.planned, zugestellt = await center.delivered
+        XCTAssertEqual(Set(geplant.map { $0.components(separatedBy: ".")[1] }), ["exp", "pick", "ret", "ref"])
+        XCTAssertEqual(zugestellt.count, 5)
+        await ReminderPlanner.loescheAlles(center: center)
+        geplant = await center.planned
+        zugestellt = await center.delivered
+        XCTAssertTrue(geplant.isEmpty)
+        XCTAssertEqual(zugestellt, ["core.trial"])
+    }
+
+    // MARK: D1
+
+    /// Ein Siebtel je Tag mit heute, ab sieben Tagen voll. Kein Band bei abgeschickt, abgelaufen oder ohne Frist.
+    func testReturnTapeHasItsOwnRule() {
+        func felder(_ frist: Int?) -> Int? { RetourenBand.belegt(ReturnCase(title: "Kleid", returnBy: frist.map { day($0) })) }
+        XCTAssertEqual((0...6).map { felder($0) }, [1, 2, 3, 4, 5, 6, 7])
+        for frist in [7, 13, 14, 60] { XCTAssertEqual(felder(frist), 7, "\(frist)") }
+        XCTAssertNil(felder(-1))
+        XCTAssertNil(felder(nil))
+        let weg = ReturnCase(title: "Stiefel", returnBy: day(3))
+        weg.sentAt = .now
+        XCTAssertNil(RetourenBand.belegt(weg))
+        weg.refundedAt = .now
+        XCTAssertNil(RetourenBand.belegt(weg))
+        // Bei Abholungen bleibt es bei vierzehn Tagen.
+        XCTAssertNil(FristBand.make(bis: day(14)))
+    }
+
+    /// Genau eine trägt das Band: die nächste, die noch rechtzeitig wegkann.
+    func testOnlyTheNextReturnCarriesTheTape() {
+        let spaet = ReturnCase(title: "spät", returnBy: day(9)), bald = ReturnCase(title: "bald", returnBy: day(3)), ohne = ReturnCase(title: "ohne")
+        let vorbei = ReturnCase(title: "vorbei", returnBy: day(-2)), weg = ReturnCase(title: "weg", returnBy: day(1))
+        weg.sentAt = .now
+        XCTAssertEqual(RetourenBand.traeger([spaet, weg, ohne, vorbei, bald]), bald.uuid)
+        XCTAssertNil(RetourenBand.traeger([weg, ohne, vorbei]))
+        XCTAssertNil(RetourenBand.traeger([]))
+        XCTAssertEqual(RetourenBand.gesprochen(bald), T("slip.days", 3))
+        XCTAssertEqual(RetourenBand.gesprochen(ReturnCase(title: "a", returnBy: day(0))), T("slip.today"))
+        XCTAssertTrue(RetourenSchritt(bald).knapp, "ab drei Tagen im selben Rot wie bei Abholungen")
+    }
+
+    /// Dasselbe Bauteil, gemessen: mit Band 20 höher (8 Abstand, 12 Band), bei sehr großer Schrift und ohne Band nur der Satz.
+    func testReturnTapeIsDrawnByTheSharedPart() throws {
+        let container = try speicher()
+        func hoehe(_ r: ReturnCase, _ stufe: DynamicTypeSize = .large) -> CGFloat {
+            let ansicht = AbholFrist(retoure: r).environment(AppNav()).environment(\.dynamicTypeSize, stufe).modelContainer(container)
+            return UIHostingController(rootView: ansicht).sizeThatFits(in: CGSize(width: 400, height: 2000)).height
+        }
+        let weg = ReturnCase(title: "Stiefel", returnBy: day(3))
+        weg.sentAt = .now
+        let nurSatz = hoehe(weg)
+        XCTAssertGreaterThan(nurSatz, 15)
+        for frist in [0, 2, 7, 30] { XCTAssertEqual(hoehe(ReturnCase(title: "Kleid", returnBy: day(frist))), nurSatz + 20, accuracy: 1, "\(frist)") }
+        XCTAssertEqual(hoehe(ReturnCase(title: "Kleid", returnBy: day(-1))), nurSatz, accuracy: 1)
+        // Bei sehr großer Schrift ist die Höhe die des Satzes allein: Ein Tag mehr oder weniger Frist ändert daran nichts, ein Band käme sonst dazu.
+        let zeile = UIFont.preferredFont(forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: .accessibilityExtraLarge)).lineHeight
+        let gross = hoehe(ReturnCase(title: "Kleid", returnBy: day(7)), .accessibility5)
+        XCTAssertLessThan(abs(gross / zeile - (gross / zeile).rounded()), 0.15, "nur ganze Textzeilen")
+        withExtendedLifetime(container) {}
+    }
+
+    // MARK: D2
+
+    /// Ein Knopf nur bei überfällig, „Problem“ und gescheitertem Zustellversuch; er öffnet dieselbe Seite wie die Einzelansicht.
+    func testProblemButtonOnlyWhereItHelps() {
+        let ueberfaellig = sendung(.inTransit)
+        ueberfaellig.expectedDate = day(-1)
+        inAllenSprachen { code in
+            for s in [ueberfaellig, sendung(.outForDelivery), sendung(.problem), sendung(.attempted)] {
+                XCTAssertEqual(s.problemSchritt(), ProblemSchritt(titel: T("detail.open", "UPS"), seite: Carriers.ups.trackingURL(for: s.number)), "\(code) \(s.status)")
+            }
+        }
+        for stand in [ShipmentStatus.added, .inTransit, .delayed, .pickupReady, .delivered] { XCTAssertNil(sendung(stand).problemSchritt(), stand.rawValue) }
+        XCTAssertNil(sendung(.outForDelivery, vor: 0).problemSchritt(), "kommt heute")
+        let kommtNoch = sendung(.inTransit)
+        kommtNoch.expectedDate = day(2)
+        XCTAssertNil(kommtNoch.problemSchritt())
+    }
+
+    /// Ohne Nummer gibt es beim Dienst nichts zu sehen: Der Knopf öffnet die Sendung und sagt das auch.
+    func testProblemButtonWithoutACarrierPageOpensTheShipment() {
+        let s = Shipment(number: "", carrierID: "dhl", title: "Bett")
+        s.record(.problem)
+        inAllenSprachen { code in
+            XCTAssertNil(s.problemSchritt()?.seite, code)
+            XCTAssertEqual(s.problemSchritt()?.titel, T("start.openShipment"), code)
+            XCTAssertNotEqual(T("start.openShipment"), "start.openShipment", code)
+        }
+    }
+
+    // MARK: D3
+
+    /// In jeder Sprache steht der Name des erledigten Pakets da, dahinter was geschehen ist.
+    func testUndoNamesTheParcel() throws {
+        let container = try speicher()
+        inAllenSprachen { code in
+            let s = abholung(frist: 5), nav = AppNav()
+            s.title = "Kaffeebohnen"
+            container.mainContext.insert(s)
+            nav.angekommen(s, text: T("pickup.done"), in: container.mainContext)
+            let satz = nav.undo?.ganz ?? ""
+            XCTAssertTrue(satz.hasPrefix("Kaffeebohnen"), "\(code): \(satz)")
+            XCTAssertTrue(satz.hasSuffix(T("pickup.done").kleinAmAnfang), "\(code): \(satz)")
+            XCTAssertGreaterThan(satz.count, "Kaffeebohnen".count + T("pickup.done").count, "\(code): Zwischenraum")
+        }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        let nav = AppNav()
+        nav.anbieten("Abgeholt", name: "Kaffeebohnen") {}
+        XCTAssertEqual(nav.undo?.ganz, "Kaffeebohnen abgeholt")
+        nav.anbieten("Abgeholt") {}
+        XCTAssertEqual(nav.undo?.ganz, "Abgeholt")
+        // Ohne eigenen Namen: Dienst und letzte Ziffern.
+        let ohne = Shipment(number: "1Z999AA10123456784", carrierID: "ups")
+        container.mainContext.insert(ohne)
+        nav.angekommen(ohne, text: "Zugestellt", in: container.mainContext)
+        XCTAssertEqual(nav.undo?.ganz, "UPS ···6784 zugestellt")
+        withExtendedLifetime(container) {}
+    }
+
+    // MARK: D5
+
+    /// Zeichen wachsen nur bei sehr großer Schrift mit, höchstens auf 28.
+    func testSymbolsGrowWithTheLargestText() {
+        XCTAssertEqual(Zeichen.punkte(15, .large), 15)
+        XCTAssertEqual(Zeichen.punkte(15, .xxxLarge), 15)
+        XCTAssertGreaterThan(Zeichen.punkte(15, .accessibility1), 15)
+        XCTAssertEqual(Zeichen.punkte(15, .accessibility5), 28)
+        XCTAssertLessThanOrEqual(Zeichen.punkte(13, .accessibility5), 28)
+    }
+
+    // MARK: D6
+
+    /// Der Tag der Zustellung ist da, solange das Paket zugestellt ist, und derselbe wie im Archiv.
+    func testDeliveredParcelKnowsItsDay() {
+        let s = sendung(.inTransit, vor: 4)
+        XCTAssertNil(s.zugestelltAm)
+        s.record(.delivered, at: day(-1))
+        XCTAssertEqual(s.zugestelltAm?.shortDay, day(-1).shortDay)
+        XCTAssertEqual(s.frueher.map(\.status), [.inTransit, .added], "steht nicht doppelt im Verlauf")
+    }
+
+    // MARK: Beim Nachbarn
+
+    /// Ein Nachbar verlangt keinen Code: Dann heißt es nirgends „Code fehlt“, auch nicht für VoiceOver.
+    func testNeighbourNeedsNoCode() {
+        let s = sendung(.pickupReady)
+        XCTAssertTrue(s.vorlesenAbholung().contains(T("ticket.noCode")))
+        s.pickupPlace = .neighbour
+        XCTAssertEqual(s.codeGesprochen, "")
+        XCTAssertEqual(s.vorlesenAbholung(), "Jacke, " + T("place.neighbour"))
+        s.pickupCode = "12"
+        XCTAssertEqual(s.codeGesprochen, T("pickup.code.spoken", "1 2"))
     }
 }
