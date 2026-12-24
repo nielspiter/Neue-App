@@ -304,7 +304,7 @@ struct Bezahlseite: View {
                             Group {
                                 if let wert = b.premiumValue {
                                     Text(wert).schrift(.t15b).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                                } else { Icon(.check, size: 20, weight: 2.2).accessibilityHidden(false).accessibilityLabel(T("answer.yes")) }
+                                } else { CheckMark(passed: true) }
                             }
                             .foregroundStyle(Palette.accent).frame(width: Self.plusBreite)
                         }

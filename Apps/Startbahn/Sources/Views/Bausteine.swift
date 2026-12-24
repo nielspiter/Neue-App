@@ -489,7 +489,7 @@ struct CheckMark: View {
     let passed: Bool
     var body: some View {
         Icon(passed ? .check : .close, size: 20, weight: 2.2).foregroundStyle(passed ? Palette.accent : Palette.ink)
-            .accessibilityHidden(false).accessibilityLabel(T(passed ? "answer.yes" : "answer.no"))
+            .accessibilityElement(children: .ignore).accessibilityLabel(T(passed ? "answer.yes" : "answer.no"))
     }
 }
 

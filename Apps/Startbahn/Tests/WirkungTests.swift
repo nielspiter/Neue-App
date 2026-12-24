@@ -1069,7 +1069,7 @@ final class WirkungTests: XCTestCase {
                 XCTAssertEqual(c.gapMinutes, gap)
                 XCTAssertEqual(c.needMinutes, 65)
                 XCTAssertEqual(c.shortMinutes, short)
-                XCTAssertEqual(c.isGone, gone)
+                XCTAssertEqual(c.buffer == .gone, gone)
                 XCTAssertEqual(c.buffer.isAlarm, short > 0)
             }
         }
@@ -1085,7 +1085,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(Plan.connection(from: a, to: b)?.shortMinutes, 15)
         a.setNewDeparture(ab.addingTimeInterval(180 * 60))
         let weg = try XCTUnwrap(Plan.connection(from: a, to: b))
-        XCTAssertTrue(weg.isGone)
+        XCTAssertEqual(weg.buffer, .gone)
         XCTAssertEqual(weg.gapMinutes, -110)
         // Der Tag steht nur dabei, wenn die Ankunft auf einen anderen fällt als der Abflug des Anschlusses.
         let tz = TimeZone(identifier: "Europe/Vienna")
