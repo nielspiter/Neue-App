@@ -418,3 +418,85 @@ Lösung: Bei Bedienungshilfen-Größen den Pfeil durch die Textzeile „Einklapp
 **Paketlotse-D6 – Zugestelltes Paket nennt den Zustelltag nicht** (4d-sendung-zugestellt, 8-archiv)
 Stört: Die Liste zeigt „Mi. 23. Dez.“, die Einzelseite nur „Hinzugefügt So. 20. Dez.“. Gerade das gesuchte Datum fehlt.
 Lösung: Über „Hinzugefügt“ eine Zeile „Zugestellt“ mit Tag rechts, gleiche Schrift wie die Nachbarzeile, Tag in #10141D. **Abnahme:** 4d zeigt „Zugestellt · Mi. 23. Dez.“, gleich wie 8-archiv.
+
+
+# Paketlotse (Pakuno): Funktionsprüfung Runde 10
+24.12. · `bdb56d209` gegen `1323db613` · Pfade ab `Apps/Paketlotse/`, V = `Sources/Views/`. Nur Quelltext, Tests, Protokoll und 13 Fotos gelesen, nichts bedient.
+
+**Urteil: BESTANDEN.** Nichts Schweres, nichts Mittleres offen. T1, T4, T5 behoben, T2 und T3 bis auf Randfälle. Fünf kleine Punkte (U1 bis U5), keiner hält das Hochladen auf.
+
+## Alte Punkte
+| ID | Stand | Beleg |
+|---|---|---|
+| T1 | behoben | `Resources/PrivacyInfo.xcprivacy:13-20`, C617.1, dazu CA92.1. Ein Test liest die Datei aus der gebauten App |
+| T2 | im Kern behoben, Rest U2 | `waehleStand` (`Sources/PaketlotseApp.swift:178-195`), `wiederherstellen` (`:199-205`): letzter Stand mit seinem alten Tag |
+| T3 | im Kern behoben, Rest U1 | `MoneyInput` (`Sources/Models.swift:246-300`), Sperre V`ReturnsView.swift:163`, Hinweis `:226-231`, Bild 5e |
+| T4 | behoben | `loescheAlles` (`Sources/PaketlotseApp.swift:281-284`), aufgerufen in V`ProfileView.swift:160` |
+| T5 | behoben | `sheet.local.4` in 8 Sprachen, V`ProfileView.swift:127,185`, `privacy.html:7,23`, `STORE.md` in allen 8 Beschreibungen, Bild 9c |
+
+**T3 nachgerechnet** (Regel in Python nachgebaut, nicht die App selbst): 385.425 Beträge von 0,01 bis 999.999 in neun Schreibweisen (Punkt, Komma, Hochkomma, feste und schmale Leerzeichen; mit und ohne €): keiner falsch, keiner gesperrt. 1.299 und 1,299 = 1299 · 1.234,50 = 1234,5 · 0,5 = 0,5 · 1 299,50 und 1’299.50 = 1299,5.
+
+## Offene Punkte
+| ID | Schwere | Befund und Beleg | Lösung |
+|---|---|---|---|
+| U1 | klein | **Vier oder mehr Nachkommastellen werden still angenommen:** „1.29900“ (Komma vergessen) wird 1,30 € statt 1.299,00 (`Models.swift:261-268`). War vorher auch so; der falsche Betrag steht sichtbar in der Liste. „49,950“ wird jetzt 49.950 (Folge der gewollten Tausender-Regel). Umgekehrt gesperrt, mit Hinweis: „49,-“, „1´299“, arabische Ziffern; praktisch nur eingefügt oder mit arabischer Tastatur | In `value`: mehr als zwei Nachkommastellen = nicht lesbar (`bruch.count <= 2`), im Test „0,125“ zu den unlesbaren. „´“ wie „’“ behandeln, „,-“ und „,–“ am Ende weglassen |
+| U2 | klein | **Rest von T2:** Zugestelltes mit altem Code auf „Problem“, „Verzögert“ oder „Zustellversuch“ gestellt (abgeholt, aber beschädigt) steht mit altem Code wieder unter „Abholen“; liegt die Frist noch vorn, kommt auch die Erinnerung. `waehleStand` leert nur bei „Unterwegs“ und „In Zustellung“ (`PaketlotseApp.swift:181`), `needsPickup` zählt jeden Code (`Models.swift:131`). Ausweg: Code löschen | War die Sendung nicht mehr offen, Code und Frist bei jedem Stand außer „Liegt zur Abholung“ leeren, umkehrbar wie jetzt. Test dazu |
+| U3 | klein | **Hilfeseite passt nicht mehr:** „Unter Retouren auf Plus tippen“ (`docs/paketlotse/support.html:10`), aber bei leerer Liste gibt es dort kein Plus mehr (V`ReturnsView.swift:23`). Der Knopf „Retoure eintragen“ steht groß da. Nebenbei: `STORE.md:324,326` nennt `TimelineRow` und `PickupSlip.swift`, die es nicht mehr gibt | „Unter Retouren auf „Retoure eintragen“ oder das Plus tippen“. Die zwei Verweise berichtigen |
+| U4 | klein | **Unlesbarer Betrag mit VoiceOver:** Hinweis erscheint, „Speichern“ wird gesperrt, angesagt wird nichts (V`ReturnsView.swift:226`). Beim Nummernfeld gibt es eine Ansage (V`AddShipmentView.swift:269`). Durch Weiterwischen ist der Hinweis zu finden | Beim Wechsel zu „nicht lesbar“ den Satz ansagen, wie dort |
+| U5 | klein | **Portugiesisch gemischt:** neuer Satz „O app não consegue ler…“ (`pt.lproj:271`), sonst teils „A app“, „esta app“, dazu du und Sie nebeneinander (`:55,66,76,93`). Die Mischung ist alt, der Satz neu | Durchgehend „a app“ und eine Anrede; am besten ein Muttersprachler |
+
+## Unterschied durchgesehen, in Ordnung
+- **Retouren-Band:** rechnet Mittag zu Mittag mit demselben „heute“ wie alles andere, neu um Mitternacht, beim Zurückkommen und bei neuer Zeitzone. Heute = 1 Feld, ab sechs Resttagen alle sieben. Überfällige und Abgeschickte tragen keins, die nächste laufende übernimmt es. Bilder 5 und 5d stimmen.
+- **Knopf bei Problemen:** Titel, Seite und Nummer stammen aus derselben Sendung (`Sources/Anzeige.swift:201-208`); alle zwölf Dienste haben eine Adresse. Der Hinweis „nur die Nummer“ wird VoiceOver mitgegeben. Ob jede Seite antwortet, wurde nicht abgerufen.
+- **Wiederherstellen und Rückgängig:** alle sieben offenen Stände, ohne Verlauf „Unterwegs“; „In Zustellung“ von voriger Woche steht unter Überfällig, nicht unter Heute. Neuere Einträge, Löschen und andere Sendungen wie bisher sicher.
+- **Ohne Plus bei leerer Liste:** jeder Leerstand hat seinen Knopf mit derselben Gratisprüfung. Grenzen 5 und 2 unverändert.
+- **Nachbar ohne Code:** kein „Code fehlt“, kein leerer Knopf; „Angaben ändern“ bleibt auf „Abholen“ und im Menü. „Einklappen“ gehört zur Fläche des Kopfs, VoiceOver liest den Zustand.
+- **Verloren gegangen:** nichts Wesentliches. „Code fehlt“ auf „Abholen“ ist nicht mehr antippbar (der Knopf darunter tut es). Mit Kamera ersetzt „Neu scannen“ das Kreuz und leert dabei auch den Namen. Keine toten Knöpfe, Datenfelder unverändert, alte Daten lesbar.
+- **Datenschutz:** kein Netzaufruf in `Sources`. „Alle Daten löschen“ erfasst jeden Schlüssel, den die App selbst mit Nutzerdaten schreibt, und beide Arten Mitteilungen; es bleiben nur innere Merker, die Erinnerung ans Testende und das Abo.
+- **Laden und Bezahlseite:** Test in allen 8 Sprachen nur beim Jahresabo, Dauer im Betrieb aus Apples Angebot je Abo (V`Bezahlseite.swift:42-49`). Kein Wochenabo, stimmt.
+- **Bedienhilfen:** neue Knöpfe 48 hoch, übrige 44 und mehr. 251 Texte je Sprache, keiner fehlt, Platzhalter gleich, keiner ungenutzt. Größte Schrift und iPhone SE: Knöpfe und Namen ganz.
+
+## Tests und Lauf
+- 88 alte Namen alle da, 16 neue, zusammen 104. Sie prüfen echte Regeln. `testUndoNeverRemovesNewerEntries`: eine Zeile geändert, **berechtigt**: Sie prüfte nebenbei das alte Ziel „Unterwegs“; der Kern (kein altes „Rückgängig“ überschreibt Neueres) ist unverändert, die neue Erwartung sogar strenger. Nicht geprüft: U1, U2, Tastendrücke; die Mitteilungszentrale ist nachgebaut.
+- **Lauf 51591898429 selbst gelesen:** grün, 104 Tests, 0 Fehler (Auftrag 159459713796), Prüfstand `58e6b8c28`. App-Ordner `5c76f24af` und `Packages` `c7631cc2e` gleich `bdb56d209`. 56 Testnamen fehlen im gekürzten Protokoll, die Summe passt. Kern-Tests übersprungen (Kern unverändert).
+
+## Nur am iPhone prüfbar
+VoiceOver (auch: wird das Kreuz im Nummernfeld ohne Kamera gefunden, V`AddShipmentView.swift:236`?), „Bewegung reduzieren“, Mitteilungszentrale nach dem Löschen, Einfügen, Kamera, Kauf, Dienst-Seiten im Browser.
+## Braucht den Inhaber
+In App Store Connect 7 Tage Test nur beim Jahresabo (`docs/EINRICHTUNG.md:68` nennt 3). Name, Anschrift und E-Mail auf den Webseiten. Ja zum App-Symbol, P3 echte Etiketten, P5 automatische Abfrage.
+
+## Design Runde 9
+Grundlage: Übersicht aller 108 Bilder, davon 64 einzeln in voller Größe (hell, dunkel, klein, größte Schrift, FR/ES/PL).
+
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+**Begründung:** Weißer Grund, keine Karten, ein Hauptknopf, gezeichnete Pakete und das Klebeband als Tageszähler: im Haus verwechselt das niemand. Start und Abholen sind in 2 Sekunden klar (`2-start`, `3-abholen`). Abzüge: Retouren sagen „Zurückschicken“, zeigen aber keine Handlung; Fehler sehen aus wie normaler Text; Sucher zu klein; bei größter Schrift fehlt das Markenzeichen. Im Übrigen nichts überlappend oder falsch umbrochen, Dunkel sauber.
+**Muss unbedingt bleiben:** Klebeband mit gezackter Abrisskante, ein Stück je Tag (`3-abholen`, `3i`, `3d`) · Paketzeichnungen, gestrichelt wenn leer, offen bei Retouren (`2h-leer`, `5b`) · Code als größtes Element · Korallrot nur für Band und Frist · reine Text-Menüleiste mit schwarzem Plus · Listen ohne Kästen · ehrliche Bezahlseite (`7-bezahlseite`) · Rückgängig-Zeile (`3d`).
+
+## Aufgaben nach Wirkung
+**Paketlotse-D1 (Markenzeichen) – Code so breit wie das Band** · `3-abholen`, `2b-start-abholung`, `4b-sendung-abholbereit`, `1-willkommen`, `12-abholen-dunkel`, `13-klein-abholen`
+- Stört: Die App verspricht „groß genug zum Vorzeigen“, der Code endet aber bei 264 von 364 pt Breite. Das Band darunter läuft voll durch, rechts bleibt ein Loch; Code und Band wirken wie zwei Teile statt wie ein Etikett.
+- Lösung: Schriftgröße so berechnen, dass der Code die volle Inhaltsbreite füllt (sechs Ziffern bei 364 pt: rund 100 pt), Obergrenze 104 pt, Untergrenze 56 pt, einzeilig, gleiche Schrift, Farbe unverändert (#10151E, dunkel #F4F7FD). Linke und rechte Ziffernkante bündig mit dem Band. Abstand Code zu „Abholen bis“ 16 pt. Längere Codes werden kleiner, kürzere enden an der Obergrenze. Codes in Listen bleiben klein.
+- Abnahme: In `3-abholen` enden „3“ und Bandende auf derselben Linie (höchstens 4 pt Abweichung); in `13-klein-abholen` bleibt „Angaben ändern“ ohne Rollen sichtbar.
+**Paketlotse-D2 – Retoure mit sichtbarer Handlung** · `5-retouren`, `5d-retouren-zwei-tage`, `12-retouren-dunkel`, `13-klein-retouren`
+- Stört: „Zurückschicken bis Sa. 26. Dez.“ steht rot da, doch nichts zeigt, wo man „erledigt“ sagt; auch kein Pfeil verrät, dass die Zeile sich öffnet. Darunter 300–400 pt leer. Abholen löst denselben Fall mit einem Knopf.
+- Lösung: Nur bei der Retoure mit der nächsten Frist 14 pt unter dem Band den Knopf „Abgeschickt“, ab Textspalte (x = 99 pt) bis zum rechten Rand, 48 pt hoch, #10151E mit weißer Schrift 17 pt halbfett (dunkel umgekehrt). Weitere Retouren ohne Knopf. Nach dem Tippen dieselbe Rückgängig-Zeile wie in `3d`.
+- Abnahme: Auf `5-retouren` genau ein schwarzer Knopf im Inhalt, direkt unter dem Band des Kleids; „Stiefel“ hat keinen.
+**Paketlotse-D3 – Sucher groß genug zum Zielen** · `6-kamera`, `12-neue-sendung-dunkel`
+- Stört: Der Sucher ist nur 247 pt hoch, unter dem Nummernfeld liegen 330 pt tote Fläche. Die wichtigste Eingabe wirkt wie ein Platzhalter; im Dunkeln ist er ein heller graublauer Block, die lauteste Fläche der App.
+- Lösung: Sucher auf 420 pt Höhe (kleines Gerät 280 pt), Radius 20 pt; Hinweis und Nummernfeld rücken darunter. Fläche, solange kein Kamerabild da ist: hell #E8ECF3 mit Zeichen #10151E, dunkel #1B222D mit Zeichen #F4F7FD.
+- Abnahme: Sucher nimmt fast die halbe Bildhöhe ein, unter dem Nummernfeld höchstens 160 pt leer, im Dunkelbild keine helle Fläche.
+
+**Paketlotse-D4 – Fehler als Fehler erkennbar** · `5e-betrag-unlesbar`, `6f-keine-nummer-gefunden`
+- Stört: Beide Meldungen stehen in normalem Schwarz, 15 pt, wie ein Hinweis; „49,,95“ und die Linie bleiben unverändert, der Knopf ist grau. Man sieht nicht sofort, warum es nicht weitergeht.
+- Lösung: Meldung im vorhandenen Problem-Rot #B3261E (dunkel #FF8A7A, wie in `12-start-probleme-dunkel`), 15 pt halbfett, 8 pt unter dem Feld; Linie unter Feld und Meldung 1,5 pt in derselben Farbe. Kein Kasten, kein Symbol. Text kürzen: „Bitte so schreiben: 49,95“.
+- Abnahme: Je genau eine rote Meldung samt roter Linie am betroffenen Feld, einzeilig.
+
+**Paketlotse-D5 – Band auch bei größter Schrift** · `11-abholen-groesste-schrift`, `11-sendung-abholbereit-groesste-schrift`
+- Stört: Paket und Band fallen beide weg, übrig bleibt reiner Text; dabei sind in `11-abholen` rund 150 pt frei. Gerade wer schlecht sieht, verliert die schnellste Anzeige der Frist.
+- Lösung: Band ohne Tagesbeschriftung wieder einsetzen, 24 pt hoch, volle Breite, 12 pt unter „Abholen bis Mi. 30. Dez.“, 20 pt über dem Knopf. Paket darf wegfallen.
+- Abnahme: Beide Bilder zeigen sieben Bandstücke zwischen Datum und „Abgeholt“; „Angaben ändern“ bleibt in `11-abholen` über der Menüleiste.
+
+Keine sechste Aufgabe: Archiv, Einstellungen, Bezahlseite, Leerzustände und Übersetzungen (`8`, `9`, `7`, `2h`, `10-…`) stören nicht.
