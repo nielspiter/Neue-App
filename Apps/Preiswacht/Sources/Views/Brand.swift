@@ -593,6 +593,8 @@ struct RingingStairs: View {
             ring = 0
             dot = false
         }
+        // Erst muss der Anfang auf dem Schirm sein, sonst hebt SwiftUI beides gegeneinander auf.
+        try? await Task.sleep(for: .milliseconds(40))
         withAnimation(.easeInOut(duration: Self.drawing)) { drawn = 1 }
         try? await Task.sleep(for: .seconds(Self.drawing))
         dot = true
