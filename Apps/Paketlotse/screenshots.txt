@@ -67,6 +67,7 @@
 11-abholen-leer-groesste-schrift -shotStage 2 -seedDemo YES -demo ohne -startTab pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-neue-sendung-groesste-schrift -shotStage 2 -shotAdd YES -shotCamera denied -shotPaste 1Z999AA10123456784 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-abholen-rueckgaengig-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -shotUndo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-angaben-aendern-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -shotEdit YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-start-fuenf-groesste-schrift -shotStage 2 -seedDemo YES -demo fuenf -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-erkannt-groesste-schrift -shotStage 2 -shotAdd YES -shotNumber 1Z999AA10123456784 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-neue-retoure-groesste-schrift -shotStage 2 -startTab returns -shotReturn YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -111,4 +112,5 @@ klein
 13-klein-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 13-klein-start-probleme -shotStage 2 -seedDemo YES -demo problem
 13-klein-retouren-leer -shotStage 2 -startTab returns
+13-klein-angaben-aendern -shotStage 2 -seedDemo YES -startTab pickup -shotEdit YES
 13-klein-ich -shotStage 2 -seedDemo YES -startTab me

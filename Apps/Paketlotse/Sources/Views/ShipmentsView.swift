@@ -175,7 +175,8 @@ struct ShipmentsView: View {
 
     /// Bei sehr großer Schrift ist die Zeile mit dem Titel schon voll, ein Pfeil stünde allein darunter: Dort steht es in Worten.
     private func klappWort(_ key: String) -> some View {
-        Text(T(key)).schrift(.neben).underline().foregroundStyle(Palette.neben).frame(minHeight: 44, alignment: .leading).accessibilityHidden(true)
+        Text(T(key)).schrift(.neben).underline().foregroundStyle(Palette.neben).frame(minHeight: 44, alignment: .leading)
+            .padding(.top, 4).accessibilityHidden(true)
     }
 
     private func klappen() {

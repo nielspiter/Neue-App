@@ -330,7 +330,7 @@ struct PickupEditor: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)
-            Button(T("action.save"), action: sichern).buttonStyle(KnopfStil()).padding(.vertical, 12)
+            Button(T("action.save"), action: sichern).buttonStyle(KnopfStil()).modifier(BlattFuss())
                 .accessibilityIdentifier("savePickup")
         }
         .padding(.horizontal, Mass.rand)

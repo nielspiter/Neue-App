@@ -114,6 +114,15 @@ struct UmrissStil: ButtonStyle {
     }
 }
 
+/// Fuß eines Blatts mit „Speichern“. Bei sehr großer Schrift rollt der Inhalt darunter durch: Dann trennt ihn eine Linie.
+struct BlattFuss: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var stufe
+
+    func body(content: Content) -> some View {
+        content.padding(.vertical, 12).overlay(alignment: .top) { if stufe.isAccessibilitySize { Linie() } }
+    }
+}
+
 /// Textknopf, halbfett wie „Rückgängig“, damit er nicht wie eine Bildunterschrift aussieht. Tippfläche 44 hoch, Abstände zählen trotzdem ab dem Text.
 struct TextKnopf: View {
     let titel: String
@@ -385,7 +394,7 @@ struct DatumZeile: View {
     let leer: String
     @Binding var tag: Date?
     var entfernbar = true
-    @State private var offen = UserDefaults.standard.bool(forKey: "shotDay")
+    @State private var offen = false
 
     var body: some View {
         Button { offen = true } label: {
@@ -399,6 +408,12 @@ struct DatumZeile: View {
         .accessibilityLabel(titel)
         .accessibilityValue(tag?.fullDay ?? leer)
         .sheet(isPresented: $offen) { TagWaehler(titel: titel, tag: $tag, entfernbar: entfernbar) }
+        // Nur für Bildschirmfotos: `-shotDay YES` öffnet den Kalender, sobald das Blatt darunter steht (sonst verschluckt iOS ihn manchmal).
+        .task {
+            guard UserDefaults.standard.bool(forKey: "shotDay") else { return }
+            try? await Task.sleep(for: .milliseconds(700))
+            offen = true
+        }
     }
 }
 
@@ -710,6 +725,7 @@ struct UndoZeile: View {
         }
         .schrift(.text)
         .foregroundStyle(Palette.text)
+        .padding(.vertical, stufe.isAccessibilitySize ? 8 : 0)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(u.ganz)
     }

@@ -134,7 +134,7 @@ struct Bezahlseite: View {
         let wahl = tarife.first { $0.id == gewaehlt } ?? tarife.first
         VStack(spacing: 0) {
             Kopfzeile(links: .schliessen, aktion: onClose) {
-                if Tarif.zeigtMuster(core.purchases) { klein(T("pay.sample")) }
+                if Tarif.zeigtMuster(core.purchases) { klein(T("pay.sample")).dynamicTypeSize(.large) }
             }
             .padding(.horizontal, Mass.rand).frame(maxWidth: Mass.breiteste)
             ScrollView {
@@ -189,7 +189,10 @@ struct Bezahlseite: View {
                 .padding(.bottom, 16)
             }
             headline
-            if let satz = core.paywall.subheadline { Text(satz).schrift(.neben).foregroundStyle(Palette.neben) }
+            if let satz = core.paywall.subheadline {
+                let hoechstens: DynamicTypeSize = Mass.niedrig ? .accessibility1 : .accessibility2
+                Text(satz).schrift(.neben).foregroundStyle(Palette.neben).dynamicTypeSize(...hoechstens)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         // Damit der Jahrespreis auch bei größter Schrift ohne Rollen zu sehen ist.
