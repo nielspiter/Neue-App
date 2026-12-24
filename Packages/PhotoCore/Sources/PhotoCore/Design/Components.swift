@@ -64,11 +64,15 @@ public struct PrimaryButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         if theme.system == .premium {
             // Streng: vollflächig, Radius 12, mindestens 50 hoch; Druck sofort sichtbar, kurzes Ausklingen ohne Federn.
-            configuration.label
-                .font(.system(.body, weight: .semibold))
+            HStack(spacing: 12) {
+                configuration.label
+                    .multilineTextAlignment(theme.buttonArrow ? .leading : .center)
+                    .frame(maxWidth: .infinity, alignment: theme.buttonArrow ? .leading : .center)
+                if theme.buttonArrow { Image(systemName: "arrow.right").fontWeight(.regular).accessibilityHidden(true) }
+            }
+                .font(theme.text(.body, weight: .semibold))
                 .foregroundStyle(theme.onAccent)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: PremiumMetrics.buttonHeight)
+                .frame(minHeight: theme.buttonArrow ? 66 : PremiumMetrics.buttonHeight)
                 .padding(.horizontal, PremiumMetrics.outer)
                 .background(theme.accent.opacity(isEnabled ? 1 : 0.4), in: theme.actionShape)
                 .opacity(configuration.isPressed ? 0.82 : 1)
@@ -100,7 +104,7 @@ public struct SecondaryButtonStyle: ButtonStyle {
         if theme.system == .premium {
             // Streng: neutrale Fläche, dunkle Schrift. Die Akzentfarbe bleibt der einen Haupttaste vorbehalten.
             configuration.label
-                .font(.system(.body, weight: .semibold))
+                .font(theme.text(.body, weight: .semibold))
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: PremiumMetrics.buttonHeight)
