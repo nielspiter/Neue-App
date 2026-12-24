@@ -73,7 +73,12 @@ struct DepotView: View {
                 }
                 .onAppear { FotoZiel.shared.erreicht = true }
             }
-            .task { await fotoWeg() }
+            .onAppear {
+                // Eigene Aufgabe: Die der Seite endet, sobald sich eine Unterseite darüberschiebt.
+                guard Foto.an, !FotoZiel.shared.begonnen else { return }
+                FotoZiel.shared.begonnen = true
+                Task { await fotoWeg() }
+            }
             .sheet(item: $herkunft) { h in
                 if h.markiert != nil { BelegBlatt(herkunft: h).markenZiel("depotwert", in: raum) } else { BelegBlatt(herkunft: h) }
             }
