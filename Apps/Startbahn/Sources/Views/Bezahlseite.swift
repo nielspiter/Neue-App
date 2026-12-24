@@ -8,12 +8,21 @@ import PhotoCore
 final class Kasse {
     static let shared = Kasse()
     var offen = false
+    /// Warum die Seite aufgeht („OS 501 ist Ihr 4. kommender Flug …“); steht statt des Satzes unter dem Titel.
+    private(set) var grund: String?
+
+    func open(reason: String? = nil) {
+        grund = reason
+        offen = true
+    }
 
     /// Dienste erzeugen; das Startargument `-showPaywall YES` (nur Bildschirmfotos) öffnet die eigene Seite statt der des Kerns.
     static func dienste(_ core: CoreServices) -> CoreServices {
         if core.isPaywallPresented {
             core.isPaywallPresented = false
-            shared.offen = true
+            #if DEBUG
+            shared.open(reason: ShotTime.isShot && UserDefaults.standard.bool(forKey: "shotFourth") ? T("paywall.fourth", "OS\u{00A0}501", 4, Plan.freeUpcoming) : nil)
+            #endif
         }
         return core
     }
@@ -51,7 +60,7 @@ struct Tarif: Identifiable {
     }
 
     static func muster(_ config: SubscriptionConfig) -> [Tarif] {
-        func geld(_ wert: Double) -> String { wert.formatted(.currency(code: "EUR").locale(KassenStil.locale)) }
+        func geld(_ wert: Double) -> String { wert.formatted(.currency(code: "EUR").locale(AppLang.locale)) }
         return [
             Tarif(id: config.yearlyID, titel: T("pay.year"), preis: geld(config.sampleYearlyPrice), zeitraum: T("pay.period.year"),
                   testTage: config.trialDays, guenstiger: config.sampleYearlyPrice / 12 < config.sampleMonthlyPrice,
@@ -108,40 +117,32 @@ struct Bezahlseite: View {
         let text: String
     }
 
-    private let s = KassenStil.app
+    private var big: Bool { schriftgroesse.isAccessibilitySize }
 
     var body: some View {
         let tarife = Tarif.alle(core.purchases)
         let wahl = tarife.first { $0.id == gewaehlt } ?? tarife.first
-        GeometryReader { geo in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    // Was man zum Entscheiden braucht, füllt die erste Seite; das Kleingedruckte beginnt darunter, nie mit halber Zeile.
-                    VStack(alignment: .leading, spacing: 0) {
-                        titel
-                        // Bei größter Schrift stehen beide Preise vor allem anderen.
-                        if !schriftgroesse.isAccessibilitySize { untertitel }
-                        tarifListe(tarife, wahl: wahl).padding(.top, 20)
-                        if schriftgroesse.isAccessibilitySize { untertitel.padding(.top, 20) }
-                        if let wahl { hinweise(wahl).padding(.top, 16) }
-                        vorteile.padding(.top, 20)
-                    }
-                    .padding(.top, 58)
-                    .frame(minHeight: geo.size.height, alignment: .top)
-                    kleingedrucktes(wahl)
-                }
-                // Text höchstens rund 36 pt, damit ganze Wörter in die Zeile passen.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .padding(.horizontal, 18)
-                .padding(.bottom, 24)
-                .frame(maxWidth: 640)
-                .frame(maxWidth: .infinity)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                kopf
+                // Bei größter Schrift stehen beide Preise vor allem anderen.
+                if !big { untertitel.padding(.top, 2) }
+                tarifListe(tarife, wahl: wahl).padding(.top, 16)
+                if big { untertitel.padding(.top, 16) }
+                if let wahl { hinweise(wahl) }
+                vorteile.padding(.top, 16)
+                kleingedrucktes(wahl)
             }
-            .scrollIndicatorsFlash(onAppear: true)
+            // Text höchstens rund 36 pt, damit ganze Wörter in die Zeile passen.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .titlePlace().rand().padding(.bottom, 24)
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity)
         }
+        .scrollIndicatorsFlash(onAppear: true)
+        .shotBottom()
         .safeAreaInset(edge: .bottom, spacing: 0) { fuss(wahl) }
-        .overlay(alignment: .topLeading) { schliessen }
-        .background(s.grund.ignoresSafeArea())
+        .background(Palette.paper.ignoresSafeArea())
         .task { await core.purchases.loadProducts() }
         .task { zusage = await Reminders.promise() }
         .onChange(of: core.purchases.hasAccess) { _, frei in if frei { onClose() } }
@@ -150,34 +151,23 @@ struct Bezahlseite: View {
         }
     }
 
-    private var schliessen: some View {
-        Button(action: onClose) {
-            Image(systemName: "xmark")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(s.tinte)
-                .frame(width: 44, height: 44)
-                .background(s.grund, in: Circle())
+    /// Titel links, Schließen rechts in derselben Zeile.
+    private var kopf: some View {
+        HStack(alignment: .top, spacing: 12) {
+            PageTitle(text: core.paywall.headline)
+            Button(action: onClose) {
+                Icon(.close, size: big ? 30 : 24).foregroundStyle(Palette.ink).frame(width: 44, height: 44, alignment: .trailing).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.vertical, -5)
+            .accessibilityLabel(T("pay.close"))
+            .accessibilityIdentifier("closePaywall")
         }
-        .padding(.leading, 10)
-        .padding(.top, 6)
-        .accessibilityLabel(T("pay.close"))
-    }
-
-    private var titel: some View {
-        Text(core.paywall.headline)
-            .font(s.titel)
-            .foregroundStyle(s.tinte)
-            .fixedSize(horizontal: false, vertical: true)
-            // Höchstens 38 pt, damit beide Preise auch bei größter Schrift ohne Rollen zu sehen sind.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder private var untertitel: some View {
-        if let satz = core.paywall.subheadline {
-            Text(satz).font(s.text).foregroundStyle(s.leise)
-                .fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        if let satz = Kasse.shared.grund ?? core.paywall.subheadline {
+            Text(satz).schrift(.t15).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -188,12 +178,10 @@ struct Bezahlseite: View {
         if tarife.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 if core.purchases.loadFailed {
-                    Text(T("pay.unavailable")).font(s.text).foregroundStyle(s.leise)
-                    Button(T("pay.retry")) { Task { await core.purchases.reloadProducts() } }
-                        .font(s.textStark).foregroundStyle(s.akzent).frame(minHeight: 44)
+                    Text(T("pay.unavailable")).schrift(.t17).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                    Button(T("pay.retry")) { Task { await core.purchases.reloadProducts() } }.buttonStyle(LinkStyle())
                     if core.purchases.canUseDeveloperUnlock {
-                        Button(T("pay.dev")) { core.purchases.setDeveloperUnlock(true) }
-                            .font(s.klein).foregroundStyle(s.leise).frame(minHeight: 44)
+                        Button(T("pay.dev")) { core.purchases.setDeveloperUnlock(true) }.buttonStyle(LinkStyle(schrift: .t13, color: Palette.muted))
                     }
                 } else {
                     ProgressView()
@@ -203,73 +191,74 @@ struct Bezahlseite: View {
         } else {
             VStack(spacing: 12) {
                 ForEach(tarife) { tarif in
-                    Button { gewaehlt = tarif.id } label: { tarifZeile(tarif, an: tarif.id == wahl?.id) }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(tarif.id == wahl?.id ? .isSelected : [])
+                    let an = tarif.id == wahl?.id
+                    Button { gewaehlt = tarif.id } label: {
+                        if big { tarifGross(tarif, an: an) } else { tarifKarte(tarif, an: an) }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(an ? .isSelected : [])
                 }
             }
         }
     }
 
-    /// Jeder Tarif ist eine Bordkarte: links Name und Test, hinter dem Abriss der Betrag, den Apple abbucht.
-    @ViewBuilder
-    private func tarifZeile(_ tarif: Tarif, an: Bool) -> some View {
-        if schriftgroesse.isAccessibilitySize { tarifGross(tarif, an: an) } else { tarifKarte(tarif, an: an) }
-    }
+    private static let abriss: CGFloat = 116
 
+    /// Jeder Tarif ist eine Bordkarte: links Name und Test, hinter dem Abriss der Betrag, den Apple abbucht.
     private func tarifKarte(_ tarif: Tarif, an: Bool) -> some View {
-        let form = TicketShape(stub: 128)
+        let form = TicketShape(stub: Self.abriss)
         return HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(tarif.titel).font(s.textStark).foregroundStyle(s.tinte)
-                if tarif.testTage > 0 { Text(T("pay.trial.note", tarif.testTage)).font(s.klein).foregroundStyle(s.akzent) }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(tarif.titel).schrift(.t17b).foregroundStyle(Palette.ink)
+                if tarif.testTage > 0 { Text(T("pay.trial.note", tarif.testTage)).schrift(.t13).foregroundStyle(Palette.accent) }
                 if tarif.guenstiger, let monat = tarif.proMonat {
-                    Text(T("pay.perMonthValue", monat)).font(s.klein).foregroundStyle(s.leise)
+                    Text(T("pay.perMonthValue", monat)).schrift(.t13).foregroundStyle(Palette.muted)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 10)
+            .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(spacing: 0) {
-                Text(tarif.preis).font(Typo.light(26, .title2)).foregroundStyle(s.tinte).lineLimit(1).minimumScaleFactor(0.6)
-                Text(T("pay.per", tarif.zeitraum)).font(s.klein).foregroundStyle(s.leise).lineLimit(1).minimumScaleFactor(0.8)
+                Text(tarif.preis).schrift(.light(26, 32)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
+                Text(T("pay.per", tarif.zeitraum)).schrift(.t13).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
             }
             .padding(.horizontal, 8)
-            .frame(width: 128)
+            .frame(width: Self.abriss)
         }
         .frame(minHeight: tarif.testTage > 0 ? 92 : 68)
         .overlay(alignment: .trailing) {
             // Lochlinie zwischen den Kerben.
             GeometryReader { geo in
                 Path { p in
-                    p.move(to: CGPoint(x: 0, y: 10))
-                    p.addLine(to: CGPoint(x: 0, y: geo.size.height - 10))
+                    p.move(to: CGPoint(x: 0, y: 14))
+                    p.addLine(to: CGPoint(x: 0, y: geo.size.height - 12))
                 }
                 .stroke(Palette.ghost, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
             }
-            .frame(width: 128)
+            .frame(width: Self.abriss)
             .allowsHitTesting(false)
         }
-        .background(form.fill(s.auswahl))
-        .overlay(form.stroke(an ? s.akzent : s.linie, lineWidth: an ? 2 : 1))
+        .background(form.fill(Palette.card))
+        .overlay(form.stroke(an ? Palette.accent : Palette.hair, lineWidth: an ? 2 : 1))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    /// Größte Schrift: „19,99 € pro Jahr“ in einer Zeile, ohne Abschnitt; Test und Monatswert folgen darunter.
+    /// Größte Schrift: „19,99 € pro Jahr“ in einer Zeile, ohne Abschnitt; der Test folgt darunter.
     private func tarifGross(_ tarif: Tarif, an: Bool) -> some View {
-        let form = RoundedRectangle(cornerRadius: s.radius, style: .continuous)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(tarif.preis + " " + T("pay.per", tarif.zeitraum)).font(.custom("Outfit-Light", fixedSize: 28)).foregroundStyle(s.tinte)
+        let form = RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(tarif.preis + " " + T("pay.per", tarif.zeitraum)).font(.custom("Outfit-Light", fixedSize: 30)).foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
             if tarif.testTage > 0 {
-                Text(T("pay.trial.note", tarif.testTage)).font(.custom("Onest-Regular", fixedSize: 20)).foregroundStyle(s.akzent)
+                Text(T("pay.trial.note", tarif.testTage)).font(.custom("Onest-Regular", fixedSize: 22)).foregroundStyle(Palette.accent)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(16)
+        .padding(.horizontal, 16).padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(s.auswahl, in: form)
-        .overlay(form.stroke(an ? s.akzent : s.linie, lineWidth: an ? 2 : 1))
+        .background(Palette.card, in: form)
+        .overlay(form.stroke(an ? Palette.accent : Palette.hair, lineWidth: an ? 2 : 1))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -277,155 +266,107 @@ struct Bezahlseite: View {
     // MARK: Was gilt
 
     /// Erinnerung nur, wenn sie auch kommen kann. Was ohne Abo frei bleibt, sagt die Tabelle und der Satz darunter.
-    private func hinweise(_ tarif: Tarif) -> some View {
-        Group {
-            if zusage != .none, let tag = tarif.erinnerungsTag {
-                Text(T(zusage == .sure ? "pay.reminder" : "pay.reminder.ask", tag))
-            }
-        }
-        .font(s.klein)
-        .foregroundStyle(s.leise)
-        .fixedSize(horizontal: false, vertical: true)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    @ViewBuilder private func hinweise(_ tarif: Tarif) -> some View {
+        if zusage != .none, let tag = tarif.erinnerungsTag { Note(text: T(zusage == .sure ? "pay.reminder" : "pay.reminder.ask", tag)) }
     }
 
-    /// Gratis gegen Plus, ohne Symbole.
+    private static let gratisBreite: CGFloat = 52, plusBreite: CGFloat = 92
+
+    /// Gratis gegen Plus, ohne Symbole. Striche und Haken stehen auf einer Mittellinie, auch neben zwei Zeilen Text.
     private var vorteile: some View {
-        let gross = schriftgroesse.isAccessibilitySize
-        return VStack(alignment: .leading, spacing: 0) {
-            if !gross {
+        VStack(alignment: .leading, spacing: 0) {
+            if !big {
                 HStack(spacing: 12) {
-                    Spacer()
-                    Text(T("pay.col.free")).frame(width: 60)
-                    Text(verbatim: "Plus").font(Typo.text(13, .semibold, .footnote)).foregroundStyle(s.akzent).frame(width: 84)
+                    Spacer(minLength: 0)
+                    Text(T("pay.col.free")).schrift(.t13).foregroundStyle(Palette.muted).lineLimit(1).fixedSize().frame(width: Self.gratisBreite)
+                    Text(verbatim: "Plus").schrift(.t13b).foregroundStyle(Palette.accent).frame(width: Self.plusBreite)
                 }
-                .font(s.klein)
-                .foregroundStyle(s.leise)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
                 .padding(.bottom, 6)
             }
             ForEach(core.paywall.benefits) { b in
-                Rectangle().fill(s.linie).frame(height: 1)
-                if gross {
+                if big {
                     // Große Schrift: volle Breite für den Text, sonst brechen lange Wörter mitten durch.
-                    VStack(alignment: .leading, spacing: 6) {
-                        nutzen(b.text)
-                        Text(T("pay.col.free") + " " + (b.freeValue ?? "–")).foregroundStyle(s.leise)
-                        Text(verbatim: "Plus " + (b.premiumValue ?? "✓")).foregroundStyle(s.akzent)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Line()
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(b.text).schrift(.t17b).foregroundStyle(Palette.ink)
+                            Text(T("pay.col.free") + " " + (b.freeValue ?? "–")).schrift(.t17).foregroundStyle(Palette.muted)
+                            Text(verbatim: "Plus " + (b.premiumValue ?? "✓")).schrift(.t17b).foregroundStyle(Palette.accent)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 14)
                     }
-                    .font(s.textStark)
-                    .padding(.vertical, 14)
                     .accessibilityElement(children: .combine)
                 } else {
-                    HStack(spacing: 12) {
-                        nutzen(b.text)
-                        Spacer(minLength: 0)
-                        Text(b.freeValue ?? "–").foregroundStyle(s.leise).frame(width: 60)
-                        Text(b.premiumValue ?? "✓").font(Typo.text(15, .semibold)).foregroundStyle(s.akzent)
-                            .multilineTextAlignment(.center).frame(width: 84)
+                    Row { RowText(text: b.text) } value: {
+                        HStack(spacing: 12) {
+                            Text(b.freeValue ?? "–").schrift(.t17).foregroundStyle(Palette.muted).frame(width: Self.gratisBreite)
+                            Group {
+                                if let wert = b.premiumValue {
+                                    Text(wert).schrift(.t15b).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                                } else { Icon(.check, size: 20, weight: 2.2).accessibilityHidden(false).accessibilityLabel(T("answer.yes")) }
+                            }
+                            .foregroundStyle(Palette.accent).frame(width: Self.plusBreite)
+                        }
                     }
-                    .font(s.text.monospacedDigit())
-                    .padding(.vertical, 4)
-                    .frame(minHeight: 48)
                     .accessibilityElement(children: .combine)
                 }
             }
-            Rectangle().fill(s.linie).frame(height: 1)
+            Line()
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    /// Eine Zeile der Tabelle; nach einem Umbruch folgt klein, was dazu gehört.
-    private func nutzen(_ text: String) -> some View {
-        let teile = text.split(separator: "\n", maxSplits: 1).map(String.init)
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(teile.first ?? text).font(s.text).foregroundStyle(s.tinte)
-            if teile.count > 1 { Text(teile[1]).font(s.klein).foregroundStyle(s.leise) }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
+    /// Kurz, was sich verlängert, die drei Verweise, danach alles mit Tag und Betrag.
     private func kleingedrucktes(_ tarif: Tarif?) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let tarif {
-                Text(kleinText(tarif))
-                    .font(s.klein)
-                    .foregroundStyle(s.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        VStack(alignment: .leading, spacing: 0) {
+            Note(text: T("pay.fine.short"))
+            // 8 bis zum Text; die Tippfläche ragt darüber hinaus.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    verweise(punkte: true)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    verweise(punkte: false)
-                }
+                HStack(spacing: 20) { verweise }
+                VStack(alignment: .leading, spacing: 0) { verweise }
             }
-            .font(s.klein)
-            .foregroundStyle(s.leise)
+            .padding(.top, -5)
+            if let tarif { Text(kleinText(tarif)).schrift(.t13).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true) }
         }
     }
 
-    @ViewBuilder
-    private func verweise(punkte: Bool) -> some View {
+    @ViewBuilder private var verweise: some View {
         Button { Task { await wiederherstellen() } } label: { verweis(T("pay.restore")) }.disabled(stelltWiederHer)
-        if punkte { Text(verbatim: "·").accessibilityHidden(true) }
         Button { openURL(core.config.legal.terms) } label: { verweis(T("pay.terms")) }
-        if punkte { Text(verbatim: "·").accessibilityHidden(true) }
         Button { openURL(core.config.legal.privacy) } label: { verweis(T("pay.privacy")) }
     }
 
     private func verweis(_ text: String) -> some View {
-        Text(text).underline().lineLimit(1).fixedSize().frame(minHeight: 44).contentShape(Rectangle())
+        Text(text).underline().schrift(.t13).foregroundStyle(Palette.muted).lineLimit(1).fixedSize().frame(minHeight: 44).contentShape(Rectangle())
     }
 
     private func kleinText(_ tarif: Tarif) -> String {
         guard tarif.testTage > 0 else { return T("pay.fine.plain", tarif.preis, tarif.zeitraum) }
-        return T("pay.fine.trial", tarif.testTage, tag(tarif.ersteAbbuchung(ab: jetzt), .long), tarif.preis, tarif.zeitraum)
-    }
-
-    private func tag(_ datum: Date, _ art: Date.FormatStyle.DateStyle) -> String {
-        datum.formatted(Date.FormatStyle(date: art, time: .omitted).locale(KassenStil.locale))
+        return T("pay.fine.trial", tarif.testTage, tarif.ersteAbbuchung(ab: jetzt).fullDay(in: nil), tarif.preis, tarif.zeitraum)
     }
 
     // MARK: Fester Fuß: Knopf und eine Preiszeile
 
     private func fuss(_ tarif: Tarif?) -> some View {
-        VStack(spacing: 6) {
+        Foot {
             Button { Task { await kaufe(tarif) } } label: {
-                Group {
-                    if kauft { ProgressView().tint(s.aufAkzent) } else {
-                        Text((tarif?.testTage ?? 0) > 0 ? T("pay.cta.trial", tarif?.testTage ?? 0) : T("pay.cta.start"))
-                            .font(s.textStark)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.7)
-                            .multilineTextAlignment(.center)
-                    }
+                if kauft { ProgressView().tint(Palette.onAccent) } else {
+                    Text((tarif?.testTage ?? 0) > 0 ? T("pay.cta.trial", tarif?.testTage ?? 0) : T("pay.cta.start"))
                 }
-                .foregroundStyle(s.aufAkzent)
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(s.akzent, in: RoundedRectangle(cornerRadius: s.knopfRadius, style: .continuous))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(BlockButtonStyle())
             .disabled(tarif == nil || kauft)
+            .accessibilityIdentifier("buy")
             if let tarif {
-                Text(tarif.testTage > 0 ? T("pay.line.trial", tag(tarif.ersteAbbuchung(ab: jetzt), .numeric), tarif.preis, tarif.zeitraum)
+                Text(tarif.testTage > 0 ? T("pay.line.trial", tarif.ersteAbbuchung(ab: jetzt).dayMonthYear(), tarif.preis, tarif.zeitraum)
                                         : T("pay.line", tarif.preis, tarif.zeitraum))
-                    .font(s.klein)
-                    .foregroundStyle(s.leise)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                    .schrift(.t13).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
             }
         }
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .padding(.horizontal, 20)
-        .padding(.top, 10)
-        .frame(maxWidth: 640)
-        .frame(maxWidth: .infinity)
-        .background(s.grund.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(s.linie).frame(height: 1) }
+        // Der Fuß bleibt flach, damit bei größter Schrift beide Preise darüber Platz haben.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     // MARK: Kauf

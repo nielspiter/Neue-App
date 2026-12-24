@@ -17,7 +17,8 @@ import Foundation
 /// - Art. 5(1)(c)(ii)/(iii): auch keine bei 7 bis 13 Tagen Vorlauf, wenn der Ersatzflug höchstens 2 h früher abfliegt und weniger
 ///   als 4 h später ankommt; unter 7 Tagen bei höchstens 1 h früher und weniger als 2 h später.
 /// - Ohne Angabe, ob es einen Ersatzflug gab, nennt die App bei Annullierung keinen festen Betrag, sondern fragt.
-/// - Großbritannien hat seit dem Austritt eine eigene, fast gleiche Regelung (UK 261): dafür nur ein Hinweis, kein Betrag.
+/// - Großbritannien hat seit dem Austritt eine eigene, fast gleiche Regelung (UK 261): dafür nur ein Hinweis, kein Betrag. Bei Ankunft dort aus
+///   einem Drittland gilt sie, wenn eine britische oder EU-Airline flog. Die Flugnummer sagt das nicht, darum nennt der Hinweis die Bedingung.
 /// - Art. 5(3): keine Entschädigung bei außergewöhnlichen Umständen (Unwetter, Fluglotsenstreik, Sicherheitsrisiko).
 /// - Frist (Deutschland): 3 Jahre ab Ende des Jahres des Flugs (§§ 195, 199 BGB), gerechnet am Abflugort. Andere Länder: nicht belegt,
 ///   darum nur der Hinweis, dass die Frist dort auch deutlich kürzer sein kann.
@@ -46,6 +47,9 @@ enum Eu261 {
         /// Eine andere von außerhalb.
         case otherOutside
     }
+
+    /// So viele Tage nennt das Schreiben an die Airline.
+    static let replyDays = 14
 
     struct Input: Equatable, Sendable {
         var from: String
@@ -205,14 +209,9 @@ enum Eu261 {
         return nil
     }
 
-    /// Britische Airlines für die Frage, ob UK 261 gelten kann.
-    static let ukCarriers: Set<String> = ["BA", "VS", "LS", "BY", "W9", "RK", "LM"]
-
-    /// Kann die britische Regelung gelten? Abflug dort (jede Airline), oder Ankunft dort mit britischer oder EU-Airline.
-    static func ukMayApply(from: Airport, to: Airport, airlineCode: String) -> Bool {
-        if from.country == "GB" { return true }
-        return to.country == "GB" && (ukCarriers.contains(airlineCode.uppercased()) || Airlines.find(airlineCode)?.euCarrier == true)
-    }
+    /// Kann die britische Regelung gelten? Abflug dort (jede Airline), oder Ankunft dort von außerhalb der EU, egal unter welcher Nummer:
+    /// Wer flog, weiß die App nicht, und auf solchen Strecken fliegt oft eine andere Airline als die auf dem Ticket.
+    static func ukMayApply(from: Airport, to: Airport) -> Bool { from.country == "GB" || (to.country == "GB" && !from.inEU261Area) }
 
     /// Grenzen nach Art. 5(1)(c): Vorlauf unter 7 Tagen oder 7 bis 13 Tage.
     static func rerouteLimits(noticeDays: Int) -> (earlier: Int, late: Int) { noticeDays < 7 ? (60, 120) : (120, 240) }
@@ -272,7 +271,7 @@ enum Eu261 {
         }
         guard applies else {
             // Nur bei einer Störung, die auch zählen würde: Großbritannien rechnet mit denselben Schwellen.
-            guard ukMayApply(from: a, to: b, airlineCode: input.airlineCode) else { return done(.none) }
+            guard ukMayApply(from: a, to: b) else { return done(.none) }
             if noArrival { return done(.needsArrival) }
             let schwer: Bool
             switch input.disruption {
@@ -356,9 +355,9 @@ enum Eu261 {
         }
     }
 
-    /// „3 h 41 min“.
+    /// „45 min“, „1 h“, „3 h 41 min“: ohne führende Null und ohne „0 min“, Zahl und Einheit bleiben zusammen.
     static func hm(_ minutes: Int) -> String {
-        let m = max(0, minutes)
-        return m >= 60 ? "\(m / 60) h \(String(format: "%02d", m % 60)) min" : "\(m) min"
+        let m = max(0, minutes), hours = "\(m / 60)\u{00A0}h", rest = "\(m % 60)\u{00A0}min"
+        return m < 60 ? rest : m % 60 == 0 ? hours : hours + " " + rest
     }
 }

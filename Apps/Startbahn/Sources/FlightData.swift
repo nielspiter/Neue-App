@@ -49,28 +49,49 @@ enum Plan {
         hasAccess || upcomingCount < freeUpcoming
     }
 
-    /// Mindestumsteigezeit, wenn nichts bekannt ist (übliche Werte großer Drehkreuze 45–60 min).
+    /// Annahme der App für den Weg zum nächsten Gate, kein Wert des Flughafens: Airlines verkaufen auch kürzere Umstiege.
     static let defaultConnectionMinutes = 45
 
     /// Gateschluss, wenn nichts bekannt ist (übliche Angabe 15–20 min vor Abflug).
     static let gateCloseMinutes = 20
 
-    enum Buffer: Equatable { case good, tight, missed }
+    /// Wie es um den Umstieg steht. Rot sind nur `short` und `gone`.
+    enum Buffer: Equatable {
+        /// Mindestens 30 Minuten mehr als der Richtwert.
+        case good
+        /// Bis 29 Minuten darüber.
+        case tight
+        /// Unter dem Richtwert, weil sich der erste Flug verspätet.
+        case short
+        /// Schon laut Plan unter dem Richtwert: knapp, aber die Airline kann kürzer rechnen.
+        case planned
+        /// Der Anschluss geht, bevor der erste Flug ankommt.
+        case gone
+
+        /// Rot steht nur hier, auf dem Bildschirm und in den Worten.
+        var isAlarm: Bool { self == .short || self == .gone }
+    }
 
     struct Connection: Equatable {
         let airport: String
         /// Zeit zwischen Ankunft und nächstem Abflug.
         let gapMinutes: Int
+        /// Dieselbe Zeit laut Plan.
+        let plannedMinutes: Int
         let walkMinutes: Int
         /// Puffer bis zum (angenommenen) Gateschluss.
         var spareMinutes: Int { gapMinutes - needMinutes }
-        /// So viel braucht der Umstieg mindestens: Weg und Gateschluss.
+        /// Richtwert der App: Weg und Gateschluss.
         var needMinutes: Int { walkMinutes + Plan.gateCloseMinutes }
         /// So viele Minuten fehlen dazu.
         var shortMinutes: Int { max(0, -spareMinutes) }
-        /// Der Anschluss ist weg, bevor der erste Flug ankommt.
-        var isGone: Bool { gapMinutes <= 0 }
-        var buffer: Buffer { spareMinutes < 0 ? .missed : spareMinutes < 30 ? .tight : .good }
+        /// Eine Verspätung hat den Umstieg verkürzt.
+        var isDelayed: Bool { gapMinutes < plannedMinutes }
+        var buffer: Buffer {
+            if gapMinutes <= 0 { return .gone }
+            if spareMinutes < 0 { return isDelayed ? .short : .planned }
+            return spareMinutes < 30 ? .tight : .good
+        }
     }
 
     /// Umstieg zwischen zwei Flügen: gleicher Flughafen, nächster Abflug innerhalb von 24 h. Passte er nach Plan, bleibt er auch dann
@@ -80,7 +101,36 @@ enum Plan {
         let gap = Int(b.departure.timeIntervalSince(a.arrival) / 60)
         let planned = b.scheduledDeparture.timeIntervalSince(a.scheduledArrival)
         guard gap > -180 || planned >= 0, gap < 24 * 60 else { return nil }
-        return Connection(airport: a.destination, gapMinutes: gap, walkMinutes: defaultConnectionMinutes)
+        return Connection(airport: a.destination, gapMinutes: gap, plannedMinutes: Int(planned / 60), walkMinutes: defaultConnectionMinutes)
+    }
+
+    /// Gehörten zwei Flüge nach Plan zusammen? Zählt auch, wenn einer davon annulliert ist.
+    static func belongs(_ a: Flight, before b: Flight) -> Bool {
+        let gap = b.scheduledDeparture.timeIntervalSince(a.scheduledArrival)
+        return a.uuid != b.uuid && a.destination == b.origin && gap >= 0 && gap < 86_400
+    }
+
+    /// Der annullierte Zubringer, der `flight` gefährdet. `nil`, sobald ein anderer eigener Flug rechtzeitig dort landet oder die Ankunft mit
+    /// dem Ersatzflug vor dem Abflug eingetragen ist.
+    static func risk(for flight: Flight, in flights: [Flight]) -> Flight? {
+        guard !flight.isSample, !flight.isCancelled else { return nil }
+        let feeders = flights.filter { !$0.isSample && belongs($0, before: flight) }
+        guard !feeders.contains(where: { !$0.isCancelled }) else { return nil }
+        return feeders.first { c -> Bool in
+            if let arrived = c.actualArrival, arrived < flight.departure { return false }
+            let later = flights.filter { !$0.isSample && !$0.isCancelled && belongs(c, before: $0) }
+            return later.min { $0.scheduledDeparture < $1.scheduledDeparture }?.uuid == flight.uuid
+        }
+    }
+
+    /// Der Anschluss, für den `flight` durch seine Verspätung zu spät kam (oder kommt).
+    static func missed(after flight: Flight, in flights: [Flight]) -> Flight? {
+        flights.filter { !$0.isSample && !$0.isCancelled && belongs(flight, before: $0) }
+            .min { $0.scheduledDeparture < $1.scheduledDeparture }
+            .flatMap { next -> Flight? in
+                guard !flight.isCancelled, let c = connection(from: flight, to: next), c.isDelayed, [.short, .gone].contains(c.buffer) else { return nil }
+                return next
+            }
     }
 }
 

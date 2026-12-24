@@ -11,9 +11,9 @@ struct StartbahnApp: App {
 
     var body: some Scene {
         WindowGroup {
-            AppWurzel(fragen: AppRecipe.fragen, onAntworten: { _ in }) {
+            AppWurzel {
                 CoreRoot(
-                    questions: AppRecipe.fragen,
+                    questions: [],
                     finishTitle: T("q.finish"),
                     onAnswers: { _ in },
                     plan: { _, next in Color.clear.onAppear(perform: next) },

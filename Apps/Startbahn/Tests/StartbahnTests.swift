@@ -112,7 +112,18 @@ final class Eu261Tests: XCTestCase {
         XCTAssertEqual(Eu261.evaluate(input("LHR", "VIE", "BA", late: 300)).verdict, .ukRules)
         XCTAssertEqual(Eu261.evaluate(input("JFK", "LHR", "BA", late: 300)).verdict, .ukRules)
         XCTAssertEqual(Eu261.evaluate(input("LHR", "JFK", "BA", late: 60)).verdict, .none)
-        XCTAssertEqual(Eu261.evaluate(input("JFK", "LHR", "UA", late: 300)).verdict, .none)
+        // Runde 9: Ankunft in Großbritannien von außerhalb. Unter einer US-Nummer fliegt dort oft British Airways oder Virgin; wer flog, weiß
+        // die App nicht. Darum der Hinweis mit seiner Bedingung statt „kein Anspruch“, egal welche Nummer.
+        for airline in ["UA", "AA", "DL", "Q9"] {
+            XCTAssertEqual(Eu261.evaluate(input("JFK", "LHR", airline, late: 300)).verdict, .ukRules, airline)
+            XCTAssertEqual(Eu261.evaluate(input("JFK", "LHR", airline, late: 60)).verdict, .none, airline)
+            XCTAssertEqual(Eu261.evaluate(input("JFK", "LHR", airline, late: 300)).amount, 0, "nie eine Zusage")
+            XCTAssertEqual(Eu261.evaluate(input("JFK", "LHR", airline, .cancellation, late: nil, notice: 2)).verdict, .ukRules, airline)
+            XCTAssertEqual(Eu261.evaluate(input("JFK", "LHR", airline, .deniedBoarding, late: nil)).verdict, .ukRules, airline)
+        }
+        // Aus der EU nach London gilt EU-Recht, und wo Großbritannien nicht vorkommt, bleibt es bei „gilt nicht“.
+        XCTAssertEqual(Eu261.evaluate(input("VIE", "LHR", "OS", late: 300)).verdict, .likely(amount: 250))
+        XCTAssertEqual(Eu261.evaluate(input("JFK", "LAX", "UA", late: 300)).verdict, .none)
         // Mit einer EU-Airline in die EU gilt weiter EU-Recht.
         XCTAssertEqual(Eu261.evaluate(input("LHR", "VIE", "OS", late: 300)).verdict, .likely(amount: 250))
     }

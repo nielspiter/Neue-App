@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Logbuch (Entwurf A „Klappziffer-Zähler + Liste“, SOLL.md P5): Flüge, Kilometer, Stunden als Klappziffern,
-/// „Einmal um die Erde“-Band, Flughäfen/Länder/Airlines, Liste der letzten Flüge, Export als Tabelle (Plus).
+/// Logbuch (SOLL.md P5): Kilometer groß, „Einmal um die Erde“ als Linie, Flughäfen/Länder/Airlines, Liste der letzten Flüge, Export als
+/// Tabelle (Plus).
 struct LogbookView: View {
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
@@ -23,34 +23,23 @@ struct LogbookView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline) {
-                        PageTitle(text: allYears ? T("log.titleAll") : T("log.title", String(year)))
-                        Menu {
-                            Button(T("log.all")) { allYears = true }
-                            ForEach(years, id: \.self) { y in Button(String(y)) { allYears = false; year = y } }
-                        } label: {
-                            HStack(spacing: 4) {
-                                Text(T("log.change"))
-                                Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
-                            }
-                                .frame(minHeight: 44)
-                                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                                .font(Typo.text(14, .semibold))
-                                .foregroundStyle(Palette.accent)
-                        }
-                    }
+                    head
                     counters
-                    places
                     if flown.isEmpty {
-                        Text(T("log.empty")).font(Typo.text(15)).foregroundStyle(Palette.ink).padding(.vertical, 16)
-                            .fixedSize(horizontal: false, vertical: true)
+                        Text(T("log.empty")).schrift(.t17).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
+                    } else {
+                        places.padding(.top, 24)
+                        let shown = Array(flown.prefix(30))
+                        let longest = shown.compactMap(\.distanceKm).max() ?? 0
+                        VStack(spacing: 0) {
+                            ForEach(shown, id: \.uuid) { entry($0, longest: longest) }
+                            Line()
+                        }
+                        .padding(.top, 24)
+                        exportButton.padding(.top, 4)
                     }
-                    let shown = Array(flown.prefix(30))
-                    let longest = shown.compactMap(\.distanceKm).max() ?? 0
-                    ForEach(shown, id: \.uuid) { strecke($0, longest: longest) }
-                    exportButton.padding(.top, 16)
                 }
-                .padding(.horizontal, 18).padding(.bottom, 24)
+                .titlePlace().rand().padding(.bottom, 16)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
             .background(Palette.paper)
@@ -66,47 +55,61 @@ struct LogbookView: View {
         return ys.sorted(by: >)
     }
 
-    /// Große leichte Kilometerzahl frei auf dem Grund, darunter Flüge und Stunden als Satz, dann „Einmal um die Erde“
-    /// als durchgehende Linie mit Flugzeug.
+    /// Titel mit Jahr, rechts die Wahl des Jahres.
+    private var head: some View {
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        return VStack(alignment: .leading, spacing: 2) {
+            layout {
+                PageTitle(text: allYears ? T("log.titleAll") : T("log.title", String(year)))
+                Menu {
+                    Button(T("log.all")) { allYears = true }
+                    ForEach(years, id: \.self) { y in Button(String(y)) { allYears = false; year = y } }
+                } label: {
+                    ChoiceLabel(text: T("log.change"), schrift: .t17b).frame(minHeight: 44).contentShape(Rectangle()).padding(.vertical, -5)
+                }
+                .accessibilityIdentifier("logYear")
+            }
+            Text(flown.isEmpty ? T("log.empty.sub") : T("log.summary", stats.flights, "\(stats.minutes / 60)\u{00A0}h")).schrift(.t15).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Große leichte Kilometerzahl, darunter „Einmal um die Erde“ als durchgehende Linie mit Flugzeug.
     private var counters: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 BigAmount(stats.km.whole)
-                Text("km").font(Typo.light(22)).foregroundStyle(Palette.muted)
+                Text(verbatim: "km").schrift(.light22).foregroundStyle(Palette.muted)
             }
-            .padding(.top, 6)
-            Text(T("log.summary", stats.flights, "\(stats.minutes / 60) h"))
-                .font(Typo.text(15)).foregroundStyle(Palette.muted).padding(.top, 2)
-
-            let share = min(1, stats.km / LogbookStats.earthCircumferenceKm)
-            RouteTrace(share: share, ahead: true, plane: 26).padding(.top, 20)
-            FlexRow {
-                FieldLabel(text: T("log.earth"))
-                FlexGap()
-                FieldLabel(text: stats.km >= LogbookStats.earthCircumferenceKm
-                           ? T("log.earthDone", (stats.km - LogbookStats.earthCircumferenceKm).whole)
-                           : T("log.earthLeft", (LogbookStats.earthCircumferenceKm - stats.km).whole))
+            .padding(.top, 4)
+            RouteTrace(share: min(1, stats.km / LogbookStats.earthCircumferenceKm)).frame(height: 32).padding(.top, 12)
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
+            layout {
+                Text(T("log.earth")).schrift(.t13)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                Text(stats.km >= LogbookStats.earthCircumferenceKm ? T("log.earthDone", (stats.km - LogbookStats.earthCircumferenceKm).whole)
+                                                                  : T("log.earthLeft", (LogbookStats.earthCircumferenceKm - stats.km).whole)).schrift(.t13)
             }
-            .padding(.top, 2)
+            .foregroundStyle(Palette.muted)
         }
-        .padding(.bottom, 6)
         .accessibilityElement(children: .combine)
     }
 
     /// Drei Zahlen nebeneinander statt drei Zeilen.
     private var places: some View {
-        FlexRow(alignment: .top, spacing: 8) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+        return layout {
             place(stats.airports.count, T("log.airports"))
             place(stats.countries.count, T("log.countries"))
             place(stats.airlines.count, T("log.airlines"))
         }
-        .padding(.top, 24).padding(.bottom, 18)
     }
 
     private func place(_ n: Int, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(n)").font(Typo.light(28, .title)).foregroundStyle(Palette.ink)
-            Text(label).font(Typo.text(13)).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.8)
+            Text("\(n)").schrift(.light(28, 34)).foregroundStyle(Palette.ink)
+            Text(label).schrift(.t13).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -118,45 +121,47 @@ struct LogbookView: View {
         return min(1, max(0.12, km / longest))
     }
 
-    /// Ein Flug: Strecke, darunter die Linie so lang wie der Flug weit war, mit Flugzeug am Ende.
-    private func strecke(_ f: Flight, longest: Double) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            NavigationLink(value: f.uuid) {
-                VStack(alignment: .leading, spacing: 6) {
-                    FlexRow(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("\(f.originAirport?.city ?? f.origin) → \(f.destinationAirport?.city ?? f.destination)")
-                            .font(Typo.text(17, .semibold, .headline)).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                        FlexGap()
-                        Text(f.distanceKm.map { $0.whole + " km" } ?? "–").font(Typo.mono(15))
-                    }
-                    RouteTrace(share: Self.share(f.distanceKm, longest: longest))
-                }
-                .foregroundStyle(Palette.ink)
-                .contentShape(Rectangle())
-                .accessibilityElement(children: .combine)
-            }
-            .buttonStyle(.plain)
-            FlexRow(spacing: 8) {
-                Text(f.scheduledDeparture.day(.dateTime.day().month(.abbreviated), in: f.originAirport?.timeZone) + "\u{00A0}· " + f.displayNumber)
-                    .font(Typo.text(13).monospacedDigit()).foregroundStyle(Palette.muted)
-                FlexGap()
-                if f.rights.amount > 0, f.claimedAt == nil {
-                    // Dieselbe Handlung und dasselbe Wort wie unter „Rechte“.
-                    Button { nav.rightsFlight = f.uuid; nav.tab = .rights } label: {
-                        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
-                            Text(f.arrivalIsEstimate ? T("rights.addArrival") : T("rights.demand", Double(f.rights.amount).money())).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent)
-                            Text(T("rights.likely")).font(Typo.label).foregroundStyle(Palette.muted)
+    /// Ein Flug, immer gleich hoch: Strecke und Kilometer, darunter die Linie so lang, wie der Flug weit war, dann Tag und Nummer.
+    private func entry(_ f: Flight, longest: Double) -> some View {
+        let stack = typeSize.isAccessibilitySize
+        let ends = stack ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        let day = f.scheduledDeparture.day(.dateTime.day().month(.abbreviated), in: f.originAirport?.timeZone) + " · " + f.displayNumber.unbroken
+        return VStack(spacing: 0) {
+            Line()
+            VStack(alignment: .leading, spacing: 0) {
+                NavigationLink(value: f.uuid) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ends {
+                            HStack(spacing: 6) {
+                                Text(f.route).schrift(.t17b).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                                Arrow()
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            Text(f.distanceKm.map { $0.whole + "\u{00A0}km" } ?? "–").schrift(.t15b).lineLimit(1).fixedSize()
                         }
-                        .frame(minHeight: 44).contentShape(Rectangle())
+                        .foregroundStyle(Palette.ink)
+                        RouteTrace(share: Self.share(f.distanceKm, longest: longest), toScale: true).frame(height: 22)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .combine)
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel([f.route, f.distanceKm.map { $0.whole + " km" } ?? "", day].filter { !$0.isEmpty }.joined(separator: ", "))
+                }
+                .buttonStyle(.plain)
+                ends {
+                    Text(day).schrift(.t15).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
+                    if f.rights.amount > 0, f.claimedAt == nil {
+                        // Dieselbe Handlung und dasselbe Wort wie unter „Rechte“; die Fläche ragt über die Zeile hinaus und dehnt nichts.
+                        Button(f.awaitsArrival ? T("rights.addArrival") : T("rights.demand", Double(f.rights.amount).money())) {
+                            nav.rightsFlight = f.uuid
+                            nav.tab = .rights
+                        }
+                        .buttonStyle(LinkStyle(schrift: .t15b, reach: true)).fixedSize()
+                        .accessibilityHint(T("rights.likely"))
+                    }
                 }
             }
-            .frame(minHeight: 32)
+            .padding(.vertical, 14)
         }
-        .padding(.top, 16).padding(.bottom, 8)
-        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
 
     @ViewBuilder
@@ -165,7 +170,7 @@ struct LogbookView: View {
             ShareLink(item: LogbookStats.csv(flown), preview: SharePreview(T("log.export"))) { Text(T("log.export")) }
                 .buttonStyle(BlockButtonStyle(outlined: true))
         } else {
-            Button(T("log.export") + " · Plus") { Kasse.shared.offen = true }
+            Button(T("log.export") + " · Plus") { Kasse.shared.open() }
                 .buttonStyle(BlockButtonStyle(outlined: true))
         }
     }

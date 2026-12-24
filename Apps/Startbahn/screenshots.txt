@@ -1,59 +1,138 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf 375 pt Breite).
-# -shotRest: Stunden bis zum Abflug, -shotAir: Stunden danach, -shotClock: Uhr der Statusleiste passend dazu.
-1-begruessung -shotStage 0
-2c-leer -shotStage 2 -startTab flights
-2-fluege -shotStage 2 -seedDemo YES -startTab flights -shotRest 20 -shotClock 10:50
-2-fluege-22-stunden -shotStage 2 -seedDemo YES -startTab flights -shotRest 22 -shotClock 8:50
-2-fluege-3-stunden -shotStage 2 -seedDemo YES -startTab flights -shotRest 3 -shotClock 3:50
-2-fluege-45-minuten -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.75 -shotClock 6:05
-2-fluege-30-minuten -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.5 -shotClock 6:20
-2-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotRest 0.75 -shotClock 7:05
-2-umstieg-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotRest 0.75 -shotClock 10:05
-2-in-der-luft -shotStage 2 -seedDemo YES -startTab flights -shotAir 0.7 -shotClock 7:32
-2-nur-ein-flug -shotStage 2 -seedDemo YES -startTab flights -shotOnly OS88
-2b-detail -shotStage 2 -seedDemo YES -startTab flights -openNext YES -shotRest 20 -shotClock 10:50
-2d-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit YES -shotDelay 60
-2e-aendern-rechte -shotStage 2 -seedDemo YES -startTab flights -shotEdit YES -shotDelay 60 -shotEditAt what
-3-neu -shotStage 2 -seedDemo YES -startTab add
-3b-neu-nummer -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
-3c-strecke -shotStage 2 -seedDemo YES -startTab add -shotManual YES
-4-rechte -shotStage 2 -seedDemo YES -startTab rights
-4b-fall -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581
-4c-kein-anspruch -shotStage 2 -seedDemo YES -startTab rights -shotCase TP1271
-4d-ausserhalb-eu -shotStage 2 -seedDemo YES -startTab rights -shotCase UA12
-4e-ankunft-fehlt -shotStage 2 -seedDemo YES -startTab rights -shotCase OS455
-4f-wer-flog -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401
-4g-vorverlegt -shotStage 2 -seedDemo YES -startTab rights -shotCase OS453
-5-logbuch -shotStage 2 -seedDemo YES -startTab logbook
-6-ich -shotStage 2 -seedDemo YES -startTab me
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-11-en-fluege -shotStage 2 -seedDemo YES -startTab flights -shotRest 20 -shotClock 10:50 -app.language en
-11-pl-fluege -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.75 -shotClock 6:05 -app.language pl
-11-fr-fluege -shotStage 2 -seedDemo YES -startTab flights -shotRest 20 -shotClock 10:50 -app.language fr
-11-en-boarding -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.75 -shotClock 6:05 -app.language en
-11-pl-begruessung -shotStage 0 -app.language pl
-8-fluege-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotRest 3 -shotClock 3:50 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-rechte-groesste-schrift -shotStage 2 -seedDemo YES -startTab rights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-leer-groesste-schrift -shotStage 2 -startTab flights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-detail-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -openNext YES -shotRest 20 -shotClock 10:50 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-verspaetet-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotRest 0.75 -shotClock 7:05 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-aendern-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotEdit YES -shotDelay 60 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-wer-flog-groesste-schrift -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-logbuch-groesste-schrift -shotStage 2 -seedDemo YES -startTab logbook -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-begruessung-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Je Bild des Entwurfs H2 ein Foto, gleiche Nummer: 01 bis 71 die Seiten, p01 bis p60 die Proben. Name und Startargumente je Zeile
+# ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf 375 pt Breite). Was die Argumente tun, steht in Sources/Fotos.swift.
+01-begruessung -shotStage 0
+02-fluege-leer -shotStage 2 -startTab flights
+03-fluege-beispiele -shotStage 2 -shotSample YES -startTab flights -shotDay 0 -shotClock 10:50
+04-fluege-in-6-tagen -shotStage 2 -startTab flights -shotTrip back -shotDay 0 -shotClock 9:41
+05-fluege-morgen -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClock 10:50
+06-heute-los-in-30-min -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 3:50
+07-heute-boarding-in-5-min -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05
+08-heute-abflug-in-30-min -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:20
+09-verspaetet-umstieg-reicht -shotStage 2 -seedDemo YES -startTab flights -shotDelay 15 -shotDay 1 -shotClock 6:20
+10-verspaetet-umstieg-zu-kurz -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05
+11-umstieg-zu-kurz-schritte -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -shotSteps YES
+12-umstieg-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05
+13-umstieg-geplatzt-schritte -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -shotSteps YES
+14-umstieg-knapp -shotStage 2 -seedDemo YES -startTab flights -shotDelay 35 -shotDay 1 -shotClock 6:40
+15-umstieg-laut-plan-knapp -shotStage 2 -startTab flights -shotTrip munich -shotDay 0 -shotClock 10:55
+16-im-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 7:32
+17-gelandet-weiter-mit-anschluss -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 8:20
+18-gelandet-am-ziel -shotStage 2 -startTab flights -shotTrip home -shotDay 7 -shotClock 9:40
+19-annulliert -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10
+20-mitteilungen-aus-plus -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClock 10:50 -shotDenied YES -core.devUnlock YES
+21-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClock 10:50 -shotFlight OS111
+22-flug-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -shotFlight OS111
+23-flug-annulliert -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10 -shotFlight OS111
+24-flug-gelandet -shotStage 2 -seedDemo YES -startTab flights -shotFlight OS111 -shotDay 1 -shotClock 11:20
+25-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top
+26-aendern-neue-abflugzeit -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60
+27-aendern-gerollt -shotStage 2 -seedDemo YES -startTab flights -shotEdit what
+28-flug-eintragen -shotStage 2 -seedDemo YES -startTab add
+29-flugnummer-eingetippt -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
+30-bordkarte-scannen -shotStage 2 -seedDemo YES -startTab add -shotScan live
+31-bordkarte-falscher-code -shotStage 2 -seedDemo YES -startTab add -shotScan wrong
+32-bordkarte-foto-ohne-code -shotStage 2 -seedDemo YES -startTab add -shotScan none
+33-bordkarte-kamera-aus -shotStage 2 -seedDemo YES -startTab add -shotScan denied
+34-strecke-und-zeiten -shotStage 2 -seedDemo YES -startTab add -shotManual full
+35-von-der-bordkarte-gelesen -shotStage 2 -seedDemo YES -startTab add -shotManual pass
+36-eingabe-unvollstaendig -shotStage 2 -seedDemo YES -startTab add -shotManual unknown
+37-flughafen-waehlen -shotStage 2 -seedDemo YES -startTab add -shotManual unknown -shotQuery Frank
+38-rechte -shotStage 2 -seedDemo YES -startTab rights
+39-rechte-leer -shotStage 2 -startTab rights
+40-fall-grund-offen -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581
+41-fall-annulliert -shotStage 2 -seedDemo YES -startTab rights -shotCase LX1571
+42-fall-gefordert -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotClaimed letter
+43-schreiben -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter open
+44-schreiben-kopiert -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter copied
+45-fall-unter-3-h -shotStage 2 -seedDemo YES -startTab rights -shotCase TP1271
+46-fall-unwetter -shotStage 2 -seedDemo YES -startTab rights -shotCase OS235
+47-fall-ausserhalb-der-eu -shotStage 2 -seedDemo YES -startTab rights -shotCase UA12
+48-fall-ankunft-fehlt -shotStage 2 -seedDemo YES -startTab rights -shotCase OS455
+49-fall-ankunft-geschaetzt -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401 -shotLate 190 -shotGuess YES
+50-fall-wer-flog -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401 -shotLate 250
+51-fall-wer-flog-beantwortet -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401 -shotLate 250 -shotCarrier ticket
+52-fall-halbierter-betrag -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401 -shotLate 210 -shotCarrier ticket -shotAirline YES
+53-fall-sitz-der-airline -shotStage 2 -seedDemo YES -startTab rights -shotCase Q9171
+54-fall-vorverlegt -shotStage 2 -seedDemo YES -startTab rights -shotCase OS453
+55-fall-ersatzflug-offen -shotStage 2 -seedDemo YES -startTab rights -shotCase OS205
+56-fall-abflug-des-ersatzflugs -shotStage 2 -seedDemo YES -startTab rights -shotCase OS205 -shotRerouted YES
+57-fall-nicht-mitgenommen -shotStage 2 -seedDemo YES -startTab rights -shotCase VY8711
+58-fall-britische-regelung -shotStage 2 -seedDemo YES -startTab rights -shotCase AA100
+59-fall-anschluss-verpasst -shotStage 2 -startTab rights -shotTrip missed -shotCase OS111
+60-fall-nicht-pruefbar -shotStage 2 -seedDemo YES -startTab rights -shotCase EW4021
+61-logbuch -shotStage 2 -seedDemo YES -startTab logbook
+62-logbuch-leer -shotStage 2 -startTab logbook
+63-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+64-bezahlseite-vierter-flug -shotStage 2 -seedDemo YES -showPaywall YES -shotFourth YES
+65-ich -shotStage 2 -seedDemo YES -startTab me
+66-ich-plus-gerollt -shotStage 2 -seedDemo YES -startTab me -core.devUnlock YES -shotBottom YES
+67-datenblatt -shotStage 2 -seedDemo YES -startTab me -shotData YES
+68-annulliert-schritte -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10 -shotSteps YES
+69-schreiben-luecken-ausfuellen -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter typing
+70-schreiben-ausgefuellt-kopiert -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter done
+71-fall-gefordert-ohne-datum -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotClaimed plain
+# Proben: lange Namen, Mitternacht, Datumsgrenze, Französisch, Polnisch
+p26-lange-namen-start -shotStage 2 -startTab flights -shotTrip long -shotDay 1 -shotClock 10:20
+p27-lange-namen-flug -shotStage 2 -startTab flights -shotTrip longcity -shotFlight EW9583 -shotDay 0 -shotClock 15:25
+p28-lange-namen-rechte -shotStage 2 -startTab rights -shotTrip longrights
+p29-ueber-mitternacht-morgen -shotStage 2 -startTab flights -shotTrip bangkok -shotDay 1 -shotClock 3:25
+p30-verspaetung-ueber-mitternacht -shotStage 2 -startTab flights -shotTrip bangkok -shotDelay 90 -shotDay 2 -shotClock 0:10
+p31-datumsgrenze-flug -shotStage 2 -startTab flights -shotTrip pacific -shotFlight NZ10 -shotDay 1 -shotClock 13:55
+p32-datumsgrenze-im-flug -shotStage 2 -startTab flights -shotTrip pacific -shotDay 2 -shotClock 16:20
+p33-umstieg-ueber-nacht -shotStage 2 -startTab flights -shotTrip night -shotDay 1 -shotClock 0:10
+p34-franzoesisch-willkommen -shotStage 0 -app.language fr
+p35-franzoesisch-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -app.language fr
+p36-franzoesisch-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -app.language fr
+p37-franzoesisch-eintragen -shotStage 2 -seedDemo YES -startTab add -app.language fr
+p38-franzoesisch-rechte -shotStage 2 -seedDemo YES -startTab rights -app.language fr
+p39-polnisch-willkommen -shotStage 0 -app.language pl
+p40-polnisch-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -app.language pl
+p41-polnisch-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -app.language pl
+p42-polnisch-fall -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -app.language pl
+# Größte Schrift
+p43-groesste-schrift-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p44-groesste-schrift-leer -shotStage 2 -startTab flights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p45-groesste-schrift-los -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 3:50 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p46-groesste-schrift-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p47-groesste-schrift-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p48-groesste-schrift-umstieg-gerollt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05 -shotBottom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p49-groesste-schrift-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClock 10:50 -shotFlight OS111 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p50-groesste-schrift-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p51-groesste-schrift-flugnummer -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p52-groesste-schrift-rechte -shotStage 2 -seedDemo YES -startTab rights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p53-groesste-schrift-wer-flog -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401 -shotLate 250 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p54-groesste-schrift-fall -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p55-groesste-schrift-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+p56-groesste-schrift-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-10-fluege-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.75 -shotClock 6:05
-10-rechte-dunkel -shotStage 2 -seedDemo YES -startTab rights
-10-verspaetet-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotRest 0.75 -shotClock 7:05
-10-aendern-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotEdit YES -shotDelay 60
-10-neu-nummer-dunkel -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
+p01-dunkel-boarding -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 6:05
+p02-dunkel-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05
+p03-dunkel-umstieg-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05
+p04-dunkel-naechste-schritte -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05 -shotSteps YES
+p05-dunkel-annulliert -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10
+p06-dunkel-flug -shotStage 2 -seedDemo YES -startTab flights -shotDay 0 -shotClock 10:50 -shotFlight OS111
+p07-dunkel-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60
+p08-dunkel-flugnummer -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
+p09-dunkel-rechte -shotStage 2 -seedDemo YES -startTab rights
+p10-dunkel-fall -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581
+p11-dunkel-schreiben -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter open
+p12-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+p59-dunkel-schreiben-luecken -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter typing
+p60-dunkel-bordkarte-gelesen -shotStage 2 -seedDemo YES -startTab add -shotManual pass
 light
-# Kleines iPhone (375 breit)
 klein
-12-fluege-klein -shotStage 2 -seedDemo YES -startTab flights -shotRest 3 -shotClock 3:50
-12-begruessung-klein -shotStage 0
-12-verspaetet-klein -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotRest 0.75 -shotClock 7:05
-12-aendern-klein -shotStage 2 -seedDemo YES -startTab flights -shotEdit YES -shotDelay 60
-12-wer-flog-klein -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401
+p13-klein-begruessung -shotStage 0
+p14-klein-leer -shotStage 2 -startTab flights
+p15-klein-los-in-30-min -shotStage 2 -seedDemo YES -startTab flights -shotDay 1 -shotClock 3:50
+p16-klein-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotDay 1 -shotClock 7:05
+p17-klein-umstieg-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotDay 1 -shotClock 10:05
+p18-klein-annulliert -shotStage 2 -seedDemo YES -startTab flights -shotCancel YES -shotDay 1 -shotClock 5:10
+p19-klein-flug-eintragen -shotStage 2 -seedDemo YES -startTab add
+p20-klein-flugnummer -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
+p21-klein-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit top -shotDelay 60
+p22-klein-rechte -shotStage 2 -seedDemo YES -startTab rights
+p23-klein-fall -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581
+p24-klein-wer-flog -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401 -shotLate 250
+p25-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+p57-klein-schreiben -shotStage 2 -seedDemo YES -startTab rights -shotCase EW9581 -shotLetter open
+p58-klein-bezahlseite-gerollt -shotStage 2 -seedDemo YES -showPaywall YES -shotBottom YES

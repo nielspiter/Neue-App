@@ -11,71 +11,114 @@ struct BoardingPassScanView: View {
     var onPass: (BoardingPass) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
-    @State private var message: String?
+    @Environment(AppNav.self) private var nav
+    @State private var problem: Problem?
     @State private var photo: PhotosPickerItem?
     @State private var done = false
-
     @State private var camera = CameraAccess.unknown
 
-    private var liveAvailable: Bool {
-        camera == .allowed && DataScannerViewController.isSupported && DataScannerViewController.isAvailable
+    /// Fehler stehen an der Stelle des Satzes.
+    enum Problem: String {
+        case notPass = "scan.notPass", noCode = "scan.noCode"
     }
+
+    private var canScan: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
+    /// Die Kamera hilft hier nicht: nicht erlaubt oder nicht vorhanden.
+    private var isBlind: Bool { camera == .denied || (camera == .allowed && !canScan) }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                ZStack {
-                    if liveAvailable {
-                        LiveBarcodeScanner(onCode: handle)
-                            .ignoresSafeArea(edges: .horizontal)
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                PageTitle(text: T("scan.title"))
+                BarButton(T("action.cancel")) { dismiss() }.padding(.vertical, -5)
+            }
+            .titlePlace().rand()
+            view.frame(height: Screen.isSmall ? 300 : 400).padding(.top, 16)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    if let problem {
+                        Text(T(problem.rawValue)).schrift(.t17b).foregroundStyle(Palette.danger).accessibilityIdentifier("scanMessage")
                     } else {
-                        VStack(spacing: 10) {
-                            Image(systemName: "barcode.viewfinder").font(.system(size: 40, weight: .light))
-                            if camera == .denied {
-                                Text(T("scan.denied")).font(Typo.text(15)).multilineTextAlignment(.center)
-                                Button(T("remind.settings")) {
-                                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                                }
-                                .font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
-                            } else if camera == .allowed {
-                                Text(T("scan.noCamera")).font(Typo.text(15)).multilineTextAlignment(.center)
-                            }
-                        }
-                        .foregroundStyle(Palette.muted)
-                        .padding(24)
+                        Text(T(isBlind ? "scan.photoOK" : "scan.hint")).schrift(.t17).foregroundStyle(Palette.ink)
                     }
+                    Text(T("scan.privacy")).schrift(.t13).foregroundStyle(Palette.muted)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Palette.surface)
-
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(T("scan.hint")).font(Typo.text(15)).foregroundStyle(Palette.ink)
-                    if let message {
-                        Text(message).font(Typo.text(14, .semibold)).foregroundStyle(Palette.signal)
-                            .accessibilityIdentifier("scanMessage")
-                    }
-                    PhotosPicker(selection: $photo, matching: .images) {
-                        Label(T("scan.fromPhoto"), systemImage: "photo")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(BlockButtonStyle(outlined: true))
-                    Text(T("scan.privacy")).font(Typo.text(13, .regular, .caption)).foregroundStyle(Palette.muted)
-                }
-                .padding(18)
-                .background(Palette.paper)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .rand().padding(.top, 24).padding(.bottom, 16)
             }
-            .navigationTitle(T("scan.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }
-            }
-            .task { camera = await CameraAccess.request() }
-            .onChange(of: photo) { _, item in
-                guard let item else { return }
-                Task { await read(item) }
+            .scrollBounceBehavior(.basedOnSize)
+            Foot(line: false) {
+                PhotosPicker(selection: $photo, matching: .images) { Text(T("scan.fromPhoto")) }
+                    .buttonStyle(BlockButtonStyle(outlined: !isBlind && problem != .noCode))
+                    .accessibilityIdentifier("scanPhoto")
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .background(Palette.paper.ignoresSafeArea())
+        .tint(Palette.accent)
+        .task {
+            #if DEBUG
+            if let shot = UserDefaults.standard.string(forKey: "shotScan"), ShotTime.isShot { show(shot); return }
+            #endif
+            camera = await CameraAccess.request()
+        }
+        .onChange(of: photo) { _, item in
+            guard let item else { return }
+            Task { await read(item) }
+        }
+        // Ansage, weil der Satz sich ändert, ohne dass jemand tippt.
+        .onChange(of: problem) { _, new in if let new { UIAccessibility.post(notification: .announcement, argument: T(new.rawValue)) } }
     }
+
+    /// Volle Breite: der Sucher mit Rahmen, oder warum es keinen gibt.
+    @ViewBuilder private var view: some View {
+        if isBlind {
+            VStack(spacing: 12) {
+                Text(T(camera == .denied ? "scan.denied" : "scan.noCamera")).schrift(.t17).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                if camera == .denied {
+                    Button(T("remind.settings")) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }
+                    .buttonStyle(LinkStyle())
+                }
+            }
+            .padding(.horizontal, 40)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Palette.surface)
+        } else {
+            ZStack {
+                Color(red: 0x1B / 255, green: 0x24 / 255, blue: 0x31 / 255)
+                #if DEBUG
+                if ShotTime.isShot { SamplePass() }
+                #endif
+                if camera == .allowed { LiveBarcodeScanner(onCode: handle) }
+                ScanFrame().stroke(Color(red: 0x8E / 255, green: 0xDB / 255, blue: 0x6B / 255), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .frame(width: 240, height: 240).allowsHitTesting(false).accessibilityHidden(true)
+            }
+            .clipped()
+        }
+    }
+
+    #if DEBUG
+    /// Nur für Bildschirmfotos: Im Simulator gibt es keine Kamera.
+    private func show(_ shot: String) {
+        camera = shot == "denied" ? .denied : .unknown
+        problem = shot == "wrong" ? .notPass : shot == "none" ? .noCode : nil
+        nav.sheetSeen = true
+    }
+
+    /// Eine Karte vor der Kamera, nur gezeichnet.
+    private struct SamplePass: View {
+        var body: some View {
+            CodeArt(color: Color(red: 0x14 / 255, green: 0x23 / 255, blue: 0x38 / 255), scans: false)
+                .frame(width: 112).scaleEffect(132 / 112).frame(width: 184, height: 184)
+                .background(Color(red: 0xF8 / 255, green: 0xFA / 255, blue: 0xFD / 255), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .rotationEffect(.degrees(-3))
+        }
+    }
+    #endif
 
     private func handle(_ code: String) {
         guard !done else { return }
@@ -85,14 +128,14 @@ struct BoardingPassScanView: View {
             dismiss()
             onPass(pass)
         } else {
-            message = T("scan.notPass")
+            problem = .notPass
         }
     }
 
     private func read(_ item: PhotosPickerItem) async {
         guard let data = try? await item.loadTransferable(type: Data.self),
               let image = UIImage(data: data)?.cgImage else {
-            await MainActor.run { message = T("scan.noCode") }
+            await MainActor.run { problem = .noCode; photo = nil }
             return
         }
         let codes = await Self.barcodes(in: image)
@@ -103,7 +146,7 @@ struct BoardingPassScanView: View {
                 dismiss()
                 onPass(pass)
             } else {
-                message = codes.isEmpty ? T("scan.noCode") : T("scan.notPass")
+                problem = codes.isEmpty ? .noCode : .notPass
             }
             photo = nil
         }
@@ -121,6 +164,25 @@ struct BoardingPassScanView: View {
                 cont.resume(returning: found)
             }
         }
+    }
+}
+
+/// Vier Ecken um den Strichcode.
+private struct ScanFrame: Shape {
+    func path(in r: CGRect) -> Path {
+        let arm: CGFloat = 34, c: CGFloat = 14
+        var p = Path()
+        // Je Ecke: Arm, Bogen, Arm; gedreht um die Mitte.
+        for turn in 0..<4 {
+            var corner = Path()
+            corner.move(to: CGPoint(x: 0, y: arm))
+            corner.addLine(to: CGPoint(x: 0, y: c))
+            corner.addArc(center: CGPoint(x: c, y: c), radius: c, startAngle: .degrees(180), endAngle: .degrees(270), clockwise: false)
+            corner.addLine(to: CGPoint(x: arm, y: 0))
+            let middle = CGAffineTransform(translationX: r.midX, y: r.midY).rotated(by: CGFloat(turn) * .pi / 2).translatedBy(x: -r.width / 2, y: -r.height / 2)
+            p.addPath(corner, transform: middle)
+        }
+        return p
     }
 }
 

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
+/// Rezept der App: Aussehen, Abos, Bezahlseite. Fragen beim Einstieg gibt es keine: Wie oft jemand fliegt, ändert in der App nichts.
 /// Aufbau-Variante (SOLL.md 10): classic · counter · rows · links · planThenMain · comparison · checklist · none · stepper ·
 /// outlined · block, solid · plain · default, bold.
 enum AppRecipe {
@@ -11,7 +11,7 @@ enum AppRecipe {
 
     static let theme: Theme = Theme(
         accent: Palette.accent,
-        accentSecondary: Palette.signal,
+        accentSecondary: Palette.ink,
         onAccent: Palette.onAccent,
         fontDesign: .default,
         cornerRadius: Palette.radius,
@@ -76,8 +76,6 @@ enum AppRecipe {
         symbol: "airplane"
     ) }
 
-    /// Keine Fragen: Was jemand selten oder oft fliegt, ändert in der App nichts.
-    static let fragen: [OnboardingQuestion] = []
 }
 
 /// Grundstil „Taktlinie“ (gemeinsamer Platz 1 Claude + Astra, Runde 2; `entwuerfe/abstimmung.md`): fast weißes kühles Grau,
@@ -88,32 +86,27 @@ enum Palette {
     static let accent = dynamic(0x2A7D11, 0x8EDB6B)
     static let onAccent = dynamic(0xFFFFFF, 0x0B1A06)
     static let ink = dynamic(0x142338, 0xEEF2F8)
-    /// Verspätung und Geld: eigene Warnfarbe Bernstein, immer mit Wort daneben (Blindprüfung 2, 15.12.:
-    /// Orchidee nur für Bedienung – Knöpfe, Auswahl, Reiter, Doppelpunkt).
-    // Blindprüfung 3: nur noch EIN Akzent – Verspätung und Geld neutral in Tinte, die Bedeutung trägt das Wort.
-    static let signal = dynamic(0x142338, 0xEEF2F8)
-    static let good = dynamic(0x2A7D11, 0x8EDB6B)
     static let muted = dynamic(0x55617A, 0x9AA8BB)
     static let danger = dynamic(0xB3261E, 0xFF8A80)
     static let hair = dynamic(0xDCE3EC, 0x253041)
     static let tint = dynamic(0xEEF6E9, 0x1B2A14)
-    static let signalTint = dynamic(0xEEF2F7, 0x161C26)
     static let surface = dynamic(0xEEF2F7, 0x161C26)
     static let paper = dynamic(0xF8FAFD, 0x0B0E14)
-    /// Startbahn: hinter und vor dem Flugzeug.
-    static let runwayPast = dynamic(0x142033, 0xF2F5FA)
+    /// Startbahn: was noch vor dem Flugzeug liegt.
     static let runwayAhead = dynamic(0xC3CBD8, 0x465267)
+    /// Striche in leeren Feldern.
+    static let placeholder = dynamic(0x6F7B90, 0x8593A6)
+    /// Grund und Karten in Blättern: im Dunkeln heller als die Seite dahinter.
+    static let sheet = dynamic(0xF8FAFD, 0x121821)
+    static let sheetCard = dynamic(0xFFFFFF, 0x1A222E)
     /// Noch leere Kürzel, nur Zier.
     static let ghost = dynamic(0xA9B4C6, 0x5B6980)
     /// Gesperrter Knopf (4,7:1).
     static let disabled = dynamic(0xE1E4ED, 0x222B38)
     static let disabledInk = dynamic(0x56637A, 0xA9B5C6)
     static let card = dynamic(0xFFFFFF, 0x121821)
-    /// Ecken und Linien des Stils.
+    /// Ecken der Karten.
     static let radius: CGFloat = 18
-    static let rule: CGFloat = 1
-    /// Dezenter Schatten statt dicker Rahmen.
-    static let shadow = Color.black.opacity(0.06)
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in

@@ -4,20 +4,6 @@ import SwiftData
 /// Stand eines Flugs (von der Flugdaten-Quelle oder vom Nutzer).
 enum FlightStatus: String, Codable, CaseIterable, Sendable {
     case scheduled, boarding, departed, landed, delayed, cancelled, diverted
-
-    var titleKey: String { "status." + rawValue }
-    /// Kurzform für die Abflugtafel (2–4 Zeichen, nicht übersetzt wie auf echten Tafeln).
-    var boardCode: String {
-        switch self {
-        case .scheduled: return "OK"
-        case .boarding: return "GO"
-        case .departed: return "AB"
-        case .landed: return "AN"
-        case .delayed: return "+"
-        case .cancelled: return "X"
-        case .diverted: return "UML"
-        }
-    }
 }
 
 /// Woher die Zeiten stammen (SOLL.md Freigabetest: nie wie echt aussehen lassen, was ein Beispiel ist).
@@ -72,6 +58,9 @@ final class Flight {
     /// Tatsächliche Ankunft am Endziel (bei Annullierung: mit der Ersatzbeförderung).
     var actualArrival: Date?
     var claimedAt: Date?
+    /// Letzter Tag, bis zu dem das Schreiben um Antwort bittet. Nur gesetzt, wenn das Schreiben kopiert und danach als gefordert markiert
+    /// wurde. `nil` bei allen Flügen aus älteren Fassungen: Dann steht kein Datum da.
+    var replyBy: Date?
 
     init(number: String, origin: String, destination: String, scheduledDeparture: Date, scheduledArrival: Date,
          source: FlightSource = .user) {
@@ -81,6 +70,17 @@ final class Flight {
         self.scheduledDeparture = scheduledDeparture
         self.scheduledArrival = scheduledArrival
         self.sourceRaw = source.rawValue
+    }
+
+    /// Als gefordert markieren. Ein Antwortdatum gibt es nur, wenn die App weiß, dass das Schreiben mit den 14 Tagen kopiert wurde.
+    func markClaimed(letterCopied: Bool, now: Date = .now, calendar: Calendar = .current) {
+        claimedAt = now
+        replyBy = letterCopied ? calendar.date(byAdding: .day, value: Eu261.replyDays, to: calendar.startOfDay(for: now)) : nil
+    }
+
+    func unmarkClaimed() {
+        claimedAt = nil
+        replyBy = nil
     }
 
     var status: FlightStatus {
@@ -168,6 +168,15 @@ final class Flight {
         return max(0, late)
     }
 
+    /// Dieselbe Bahn, solange noch offen ist, wer flog: Sie misst dann nur die Verspätung und verspricht kein Geld.
+    var delayMeasured: Int? {
+        if let late = delayOnRunway { return late }
+        let input = rightsInput
+        guard [.none, .delay].contains(input.disruption), let late = input.arrivalDelayMinutes, departureEarlierMinutes <= 60,
+              Eu261.delayRule(input) == .unclear, originAirport != nil, destinationAirport != nil else { return nil }
+        return max(0, late)
+    }
+
     /// Die Ankunft ist nur aus dem neuen Abflug geschätzt.
     var arrivalIsEstimate: Bool {
         actualArrival == nil && estimatedArrival != nil && source != .provider && [.none, .delay].contains(rightsInput.disruption)
@@ -176,8 +185,29 @@ final class Flight {
     /// Es fehlt die echte Ankunft: Niemand hat sie genannt, oder sie ist nur geschätzt und entscheidet über Geld.
     /// Solange steht in der Liste weder „kein Anspruch“ noch zählt der Fall zur Summe.
     var awaitsArrival: Bool {
-        let verdict = rights.verdict
-        return verdict == .needsArrival || (arrivalIsEstimate && verdict != .movedForward && Eu261.delayRule(rightsInput) == .counts)
+        if rights.verdict == .needsArrival { return true }
+        // Über eine Stunde früher geht es um die Vorverlegung, nicht um die Ankunft.
+        let early = departureEarlierMinutes > 60 && arrivalDelayMinutes < 180
+        return arrivalIsEstimate && !early && ([.counts, .unclear].contains(Eu261.delayRule(rightsInput)) || ukMayApply)
+    }
+
+    /// EU-Recht gilt nicht, die britische Regelung vielleicht.
+    var ukMayApply: Bool {
+        guard let a = originAirport, let b = destinationAirport, Eu261.delayRule(rightsInput) == .outside else { return false }
+        return Eu261.ukMayApply(from: a, to: b)
+    }
+
+    /// Die Strecke geht über die Datumsgrenze (mehr als 180 Längengrade auseinander).
+    var crossesDateLine: Bool {
+        guard let a = originAirport, let b = destinationAirport else { return false }
+        return abs(a.lon - b.lon) > 180
+    }
+
+    /// Die Ankunft braucht ihren Tag: ein anderer als der des Abflugs, oder die Uhr am Ziel steht früher als beim Abflug.
+    var arrivalNeedsDay: Bool {
+        let a = originAirport?.timeZone, b = destinationAirport?.timeZone
+        let style = Date.FormatStyle.dateTime.year().month().day()
+        return departure.day(style, in: a) != arrival.day(style, in: b) || arrival.clock(in: b) < departure.clock(in: a)
     }
 
     /// Stand, von dem aus ein neuer Abflug Losfahren und Boarding mitnimmt.

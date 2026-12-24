@@ -77,79 +77,87 @@ struct RunwayLook: Equatable {
     let stripe: CGFloat
     let gap: CGFloat
     let height: CGFloat
-    /// Lage der Halte zwischen Flugzeug am Anfang und Schwelle.
-    let one: CGFloat
-    let two: [CGFloat]
+    /// Höhe eines Halts: Strich am unteren Rand, auf dem feinen Strich der Durchmesser des Rings.
+    let mark: CGFloat
+    /// Höhe und Abstand der Winkel zwischen geplantem und neuem Abflug.
+    let chevron: CGFloat
 
     var isWide: Bool { self != .line }
 
-    static let line = RunwayLook(plane: 26, key: 16, stripes: 4, stripe: 3, gap: 3, height: 32, one: 0.60, two: [0.56, 0.78])
-    static let wide = RunwayLook(plane: 40, key: 28, stripes: 5, stripe: 4, gap: 5, height: 64, one: 0.60, two: [0.45, 0.70])
+    static let line = RunwayLook(plane: 26, key: 16, stripes: 4, stripe: 3, gap: 3, height: 32, mark: 10, chevron: 11)
+    static let wide = RunwayLook(plane: 40, key: 28, stripes: 5, stripe: 4, gap: 5, height: 64, mark: 11, chevron: 14)
     /// Kleine iPhones.
-    static let wideSmall = RunwayLook(plane: 32, key: 24, stripes: 5, stripe: 4, gap: 3, height: 48, one: 0.60, two: [0.45, 0.70])
+    static let wideSmall = RunwayLook(plane: 32, key: 24, stripes: 5, stripe: 4, gap: 3, height: 48, mark: 9, chevron: 14)
 }
 
-/// Maße der Startbahn: eine Linie, bis zu zwei Halte, ein Flugzeug. Gerechnet wird die Nase; das Flugzeug verdeckt nie einen Halt.
+/// Maße der Startbahn. Zwischen dem ersten Halt und der Schwelle ist jede Minute gleich viel Breite; auch das Flugzeug fährt in diesem Maß.
+/// Gerechnet wird die Nase. Ein Halt ist ein Strich am Rand, darum verdeckt ihn das Flugzeug nie.
 struct RunwayTrack: Equatable {
     let width: CGFloat
     let look: RunwayLook
-    /// Mitte jedes Halts.
-    let rings: [CGFloat]
+    /// Stelle jedes Halts.
+    let stops: [CGFloat]
     /// So viele Halte sind erreicht.
     let passed: Int
     let nose: CGFloat
-
-    static let plane: CGFloat = RunwayLook.line.plane, key: CGFloat = RunwayLook.line.key, ring: CGFloat = 5
+    /// Beginn der Winkel, wenn der Abflug später ist als geplant.
+    let planned: CGFloat?
+    /// Auf dem feinen Strich ist der Teil bis zum ersten Halt nicht maßstäblich und darum gepunktet.
+    let dottedTo: CGFloat?
 
     /// Rechtes Ende der Linie.
     var end: CGFloat { width - look.key - 8 }
     var tail: CGFloat { nose - look.plane }
+    /// Ein Winkel je volle Teilung bis zur Schwelle: Mehr Verspätung sind mehr Winkel.
+    var chevrons: Int { planned.map { max(0, Int((end - $0) / look.chevron)) } ?? 0 }
 
-    init(day: TravelDay, now: Date, width: CGFloat, look: RunwayLook = .line) {
-        self.init(rest: day.departure.timeIntervalSince(now) / 60, stops: day.stops.map { day.departure.timeIntervalSince($0.at) / 60 }, width: width, look: look)
+    init(day: TravelDay, now: Date, late: Int = 0, width: CGFloat, look: RunwayLook = .line) {
+        self.init(rest: day.departure.timeIntervalSince(now) / 60, stops: day.stops.map { day.departure.timeIntervalSince($0.at) / 60 },
+                  late: late, width: width, look: look)
     }
 
-    /// `rest` und `stops` in Minuten vor dem Abflug, der früheste Halt zuerst.
-    init(rest: Double, stops: [Double], width: CGFloat, look: RunwayLook = .line) {
+    /// `rest` und `stops` in Minuten vor dem Abflug, der früheste Halt zuerst. `late`: Verspätung in Minuten, unter 15 ohne Winkel.
+    init(rest: Double, stops: [Double], late: Int = 0, width: CGFloat, look: RunwayLook = .line) {
         self.width = width
         self.look = look
-        let place: [CGFloat] = stops.count == 2 ? look.two : stops.count == 1 ? [look.one] : []
-        let rings = place.map { look.plane + $0 * (width - look.plane - look.key - 8) }
-        let r = min(1440, max(0, rest))
-        let passed = stops.filter { r <= $0 + 1e-6 }.count
-        let marks = [1440] + stops + [0]
-        let from = passed == 0 ? look.plane : rings[passed - 1] + 11 + look.plane
-        let to = max(from, passed == rings.count ? width - look.key - 14 : rings[passed] - 11)
-        let long = marks[passed] - marks[passed + 1]
-        let share = long > 0 ? min(1, max(0, (marks[passed] - r) / long)) : 1
-        self.rings = rings
-        self.passed = passed
-        nose = from + (to - from) * CGFloat(share)
+        let end = width - look.key - 8
+        let start: CGFloat = stops.isEmpty ? look.plane : look.isWide ? look.plane + 22 : (width * 0.3).rounded()
+        let span = max(1, stops.first ?? (look.isWide ? 180 : 1440))
+        func x(_ minutes: Double) -> CGFloat { start + (end - start) * CGFloat(1 - minutes / span) }
+        let left = max(0, rest)
+        // Vor dem ersten Halt steht das Flugzeug still.
+        let nose = left >= span ? (look.isWide && !stops.isEmpty ? look.plane + 8 : look.plane) : x(left)
+        self.stops = stops.map(x)
+        self.nose = nose
+        passed = stops.filter { left <= $0 + 1e-6 }.count
+        planned = late >= 15 ? max(nose + 6, x(min(Double(late), span))) : nil
+        dottedTo = look.isWide || stops.isEmpty || nose >= start ? nil : start - 6
     }
 }
 
-/// Verspätung auf derselben Bahn: Die Schwelle beginnt bei 70 % der Breite und steht für drei Stunden. Der Maßstab ist davor und dahinter gleich.
+/// Verspätung auf derselben Bahn: Die rechte Kante der Schwelle sind genau drei Stunden, sonst bei 70 % der Breite. Passt die Verspätung in
+/// diesem Maß nicht auf die Zeile, rückt die Schwelle nach links.
 struct DelayTrack: Equatable {
     let minutes: Int
     let width: CGFloat
     let nose: CGFloat
+    /// Rechte Kante der Schwelle.
+    let key: CGFloat
 
-    /// Linke Kante der Schwelle.
-    var key: CGFloat { (width * 0.7).rounded() }
-    var tail: CGFloat { nose - RunwayTrack.plane }
-    var middle: CGFloat { nose - RunwayTrack.plane / 2 }
+    static let plane: CGFloat = 24, stripe: CGFloat = 12
+
+    var tail: CGFloat { nose - Self.plane }
+    var middle: CGFloat { nose - Self.plane / 2 }
     var claims: Bool { minutes >= 180 }
 
     init(minutes: Int, width: CGFloat) {
         self.minutes = minutes
         self.width = width
-        let key = (width * 0.7).rounded()
-        let raw = CGFloat(max(0, minutes)) * key / 180
-        // Ab genau drei Stunden steht das ganze Flugzeug hinter der Schwelle, davor höchstens 6 pt vor ihr.
-        nose = minutes >= 180 ? min(width - 2, max(key + RunwayTrack.key + 10 + RunwayTrack.plane, raw))
-                              : min(key - 6, max(RunwayTrack.plane, raw))
+        let late = CGFloat(max(0, minutes))
+        let key = late > 257 ? width * min(0.7, 180 / late * 0.98) : width * 0.7
+        self.key = key
+        let raw = max(Self.plane, late * key / 180)
+        // Kurz hinter der Schwelle steht das Flugzeug frei dahinter, kurz davor frei davor.
+        nose = minutes >= 180 ? max(raw, key + 28) : min(raw, key - 16)
     }
-
-    /// Mitte der Beschriftung: genau über dem Flugzeug, am Rand nur so weit verschoben, dass sie nicht übersteht.
-    func label(_ textWidth: CGFloat) -> CGFloat { min(width - textWidth / 2, max(textWidth / 2, middle)) }
 }

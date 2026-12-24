@@ -25,7 +25,9 @@ struct RootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             bar
         }
+        #if DEBUG
         .opacity(ShotTime.wantsSheet && !nav.sheetSeen ? 0 : 1)
+        #endif
         .background(Palette.paper)
         .tint(Palette.accent)
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
@@ -40,83 +42,63 @@ struct RootView: View {
 
     private var bar: some View {
         HStack(spacing: 0) {
-            tabButton(.flights, "tab.flights", "airplane")
-            tabButton(.add, "tab.add", "plus")
-            tabButton(.rights, "tab.rights", nil)
-            tabButton(.logbook, "tab.logbook", "book.closed")
-            tabButton(.me, "tab.me", "person")
+            tabButton(.flights, "tab.flights", .plane)
+            tabButton(.add, "tab.add", .plus)
+            tabButton(.rights, "tab.rights", .scales)
+            tabButton(.logbook, "tab.logbook", .book)
+            tabButton(.me, "tab.me", .person)
         }
         .padding(.horizontal, 4)
-        .padding(.top, 6)
-        .frame(maxWidth: .infinity)
+        // Ohne Home-Balken ist die Leiste 58 hoch, sonst liegt darunter der freie Rand.
+        .padding(.bottom, Screen.isSmall ? 0 : -8)
         .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: Palette.rule) }
+        .overlay(alignment: .top) { Line() }
     }
 
-    private func tabButton(_ tab: AppNav.Tab, _ key: String, _ symbol: String?) -> some View {
+    private func tabButton(_ tab: AppNav.Tab, _ key: String, _ glyph: Glyph) -> some View {
         let on = nav.tab == tab
         return Button {
             if !on { Haptics.tick() }
             nav.tab = tab
         } label: {
             VStack(spacing: 4) {
-                Group {
-                    if let symbol {
-                        Image(systemName: symbol).font(.system(size: 19, weight: on ? .semibold : .regular))
-                    } else {
-                        ScalesIcon().stroke(style: StrokeStyle(lineWidth: on ? 2.1 : 1.75, lineCap: .round, lineJoin: .round)).frame(width: 24, height: 24)
-                    }
-                }
-                .frame(height: 24)
+                Icon(glyph)
                 // Feste Größe wie in Apples Leisten; langes Drücken zeigt den Reiter groß.
                 Text(T(key)).font(.custom("Onest-SemiBold", fixedSize: 11)).lineLimit(1)
             }
             .foregroundStyle(on ? Palette.accent : Palette.muted)
-            .frame(maxWidth: .infinity, minHeight: 50)
+            .padding(.top, 8)
+            .frame(maxWidth: .infinity, minHeight: 58, alignment: .top)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T(key))
-        .accessibilityShowsLargeContentViewer { if let symbol { Label(T(key), systemImage: symbol) } else { Text(T(key)) } }
+        .accessibilityShowsLargeContentViewer {
+            VStack { Icon(glyph, size: 60); Text(T(key)) }
+        }
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityIdentifier("tab." + tab.rawValue)
     }
 
     private func start() {
-        let defaults = UserDefaults.standard
-        if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
+        #if DEBUG
+        if ShotTime.isShot {
+            let defaults = UserDefaults.standard
+            if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
+            DemoData.seedShot(into: context)
+            nav.remindersDenied = defaults.bool(forKey: "shotDenied")
+            return
+        }
+        #endif
         DemoData.removeAutomaticSamples(context)
-        // Nur für Bildschirmfotos in der CI: Flüge, wie sie jemand von Hand eingetragen hätte.
-        if defaults.bool(forKey: "seedDemo") { DemoData.seed(into: context, source: .user, only: defaults.string(forKey: "shotOnly")) }
-        if ShotTime.isShot { DemoData.seedShotCases(into: context, number: defaults.string(forKey: "shotCase"), delay: defaults.integer(forKey: "shotDelay")) }
         replan()
     }
 
     private func replan() {
+        // Bildschirmfotos fragen nicht nach Mitteilungen.
+        guard !ShotTime.isShot else { return }
         let f = flights, access = core.purchases.hasAccess
         Task { nav.remindersDenied = await ReminderPlanner.refresh(flights: f, hasAccess: access) == .denied }
-    }
-}
-
-/// Waage für „Rechte“, im Feld 24 gezeichnet: Säule, Fuß, Balken, je Seite zwei Fäden und eine Schale.
-struct ScalesIcon: Shape {
-    func path(in r: CGRect) -> Path {
-        let s = r.width / 24
-        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: r.minX + x * s, y: r.minY + y * s) }
-        var p = Path()
-        p.move(to: pt(12, 3.5))
-        p.addLine(to: pt(12, 20))
-        p.move(to: pt(7.5, 20.5))
-        p.addLine(to: pt(16.5, 20.5))
-        p.addLines([pt(4.5, 7.5), pt(12, 5.5), pt(19.5, 7.5)])
-        for x: CGFloat in [5, 19] {
-            p.move(to: pt(x - 3, 14))
-            p.addLine(to: pt(x, 7.5))
-            p.addLine(to: pt(x + 3, 14))
-            p.move(to: pt(x - 3, 14))
-            p.addCurve(to: pt(x + 3, 14), control1: pt(x - 3, 17.4), control2: pt(x + 3, 17.4))
-        }
-        return p
     }
 }
 
@@ -128,36 +110,10 @@ enum DemoData {
     static let cleanedKey = "flug.samplesCleaned"
 
     @MainActor
-    static func seed(into context: ModelContext, source: FlightSource = .sample, only number: String? = nil, now: Date = .now) {
+    static func seed(into context: ModelContext, source: FlightSource = .sample, now: Date = .now) {
         let existing = (try? context.fetch(FetchDescriptor<Flight>())) ?? []
         if source == .sample { existing.filter(\.isSample).forEach { context.delete($0) } } else if !existing.isEmpty { return }
-        for f in flights(now: now, source: source) where number == nil || f.number == number { context.insert(f) }
-        try? context.save()
-    }
-
-    /// Nur für Bildschirmfotos: ein Fall außerhalb der EU (`UA12`), einer ohne Ankunft (`OS455`), einer in die EU ohne Angabe, wer flog (`LH401`), ein vorverlegter (`OS453`), ein verspäteter nächster Abflug (`-shotDelay 60`).
-    @MainActor
-    static func seedShotCases(into context: ModelContext, number: String?, delay: Int, now: Date = .now) {
-        let dep = Calendar.current.startOfDay(for: now).addingTimeInterval(-6 * 86_400 + 9 * 3600)
-        if number == "UA12" {
-            let f = Flight(number: "UA12", origin: "JFK", destination: "LAX", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(380 * 60))
-            f.actualArrival = f.scheduledArrival.addingTimeInterval(240 * 60)
-            context.insert(f)
-        } else if number == "OS455" {
-            context.insert(Flight(number: "OS455", origin: "VIE", destination: "LHR", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(150 * 60)))
-        }
-        if number == "LH401" {
-            let f = Flight(number: "LH401", origin: "JFK", destination: "FRA", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(440 * 60))
-            f.actualArrival = f.scheduledArrival.addingTimeInterval(250 * 60)
-            context.insert(f)
-        } else if number == "OS453" {
-            let f = Flight(number: "OS453", origin: "VIE", destination: "LHR", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(150 * 60))
-            f.setNewDeparture(dep.addingTimeInterval(-95 * 60))
-            context.insert(f)
-        }
-        if delay > 0, let next = ((try? context.fetch(FetchDescriptor<Flight>())) ?? []).filter({ $0.isUpcoming(now: now) }).min(by: { $0.departure < $1.departure }) {
-            next.setNewDeparture(next.scheduledDeparture.addingTimeInterval(TimeInterval(delay * 60)))
-        }
+        for f in flights(now: now, source: source) { context.insert(f) }
         try? context.save()
     }
 

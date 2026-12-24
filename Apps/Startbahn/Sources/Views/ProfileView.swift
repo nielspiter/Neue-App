@@ -12,6 +12,7 @@ struct ProfileView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.jetzt) private var now
     @Query private var flights: [Flight]
+    @State private var showsSheet = false
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.remindersKey) private var reminders = true
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
@@ -19,16 +20,12 @@ struct ProfileView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        PageTitle(text: T("tab.me"), tight: true)
-                        Text(T("me.summary", own.count, own.filter { $0.isUpcoming(now: now) }.count))
-                            .font(Typo.text(15)).foregroundStyle(Palette.muted)
-                    }
-                    IchAbo()
+                VStack(alignment: .leading, spacing: 0) {
+                    TitleBlock(title: T("tab.me"), sub: T("me.summary", own.count, own.filter { $0.isUpcoming(now: now) }.count))
+                    IchAbo().padding(.top, 16)
                     einstellungen
-                    IchAllgemein(titel: T("me.help"), fuss: T("me.datasheet.footer"), onAllesLoeschen: deleteAll) {
-                        NavigationLink { DataSheetView() } label: { IchPfeilZeile(titel: T("me.datasheet")) }.buttonStyle(.plain)
+                    IchAllgemein(onAllesLoeschen: deleteAll) {
+                        IchKnopf(T("me.datasheet")) { showsSheet = true }.accessibilityIdentifier("dataSheet")
                         if flights.contains(where: \.isSample) {
                             IchKnopf(T("sample.remove")) { DemoData.removeSamples(from: context) }
                         } else if own.isEmpty {
@@ -40,32 +37,41 @@ struct ProfileView: View {
                         }
                     }
                 }
+                .titlePlace().rand().padding(.bottom, 16)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .padding(.horizontal, 18).padding(.bottom, 24)
             }
+            .shotBottom()
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showsSheet) { DataSheetView().onAppear { nav.sheetSeen = true } }
+            #if DEBUG
+            .task {
+                guard ShotTime.isShot, UserDefaults.standard.bool(forKey: "shotData") else { return }
+                try? await Task.sleep(for: .milliseconds(500))
+                showsSheet = true
+            }
+            #endif
         }
     }
 
     private var own: [Flight] { flights.filter { !$0.isSample } }
 
     private var einstellungen: some View {
-        IchTeil(T("me.settings")) {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(text: T("me.settings"))
             if core.purchases.hasAccess {
-                IchZeile(T("settings.reminders")) {
-                    Toggle(T("settings.reminders"), isOn: $reminders).labelsHidden()
-                }
-                .onChange(of: reminders) { _, on in
-                    Task {
-                        if on { _ = await Reminders.requestPermission() }
-                        nav.remindersDenied = await ReminderPlanner.refresh(flights: flights, hasAccess: core.purchases.hasAccess) == .denied
+                SwitchRow(T("settings.reminders"), muted: false, isOn: $reminders)
+                    .onChange(of: reminders) { _, on in
+                        Task {
+                            if on { _ = await Reminders.requestPermission() }
+                            nav.remindersDenied = await ReminderPlanner.refresh(flights: flights, hasAccess: core.purchases.hasAccess) == .denied
+                        }
                     }
-                }
             } else {
                 // Ohne Plus bewirkt ein Schalter nichts: sagen, was es braucht.
-                Button { Kasse.shared.offen = true } label: {
-                    IchZeile(T("settings.reminders")) { Text(verbatim: "Plus").foregroundStyle(Palette.accent) }
+                Button { Kasse.shared.open() } label: {
+                    Row(T("settings.reminders"), stacks: true) { RowText(text: T("ich.withPlus"), color: Palette.accent) }
+                        .accessibilityElement(children: .combine)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("remindersNeedPlus")
@@ -75,13 +81,12 @@ struct ProfileView: View {
                     if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
                 }
             }
-            IchAuswahl(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
-                $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
-            }
-            .accessibilityIdentifier("languagePicker")
-            IchAuswahl(T("settings.appearance"), wahl: $appearance, werte: [0, 1, 2]) {
-                T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
-            }
+            MenuRow(text: T("settings.language"), selection: $language,
+                    options: ([""] + AppLang.codes).map { .init($0, $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)) })
+                .accessibilityIdentifier("languagePicker")
+            MenuRow(text: T("settings.appearance"), selection: $appearance,
+                    options: ["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"].enumerated().map { .init($0.offset, T($0.element)) })
+            Line()
         }
     }
 
@@ -100,28 +105,32 @@ struct ProfileView: View {
     }
 }
 
-/// Datenblatt der App (SOLL.md 8): was auf dem iPhone gespeichert wird und was wann hinausgeht.
+/// Datenblatt der App (SOLL.md 8): was auf dem iPhone gespeichert wird und was wann hinausgeht. Drei Absätze, keine Zeichen.
 struct DataSheetView: View {
+    static let parts: [(title: String, texts: [String])] = [
+        ("sheet.local.title", ["sheet.local.1", "sheet.local.2", "sheet.local.3"]), ("sheet.out.title", ["sheet.out.1"]),
+        ("sheet.never.title", ["sheet.never.1", "sheet.never.2", "sheet.never.3"])
+    ]
+
     var body: some View {
-        List {
-            Section(T("sheet.local.title")) {
-                row("iphone", T("sheet.local.1"))
-                row("scalemass", T("sheet.local.2"))
-                row("bell", T("sheet.local.3"))
-            }
-            Section(T("sheet.out.title")) {
-                row("wifi.slash", T("sheet.out.1"))
-            }
-            Section(T("sheet.never.title")) {
-                row("person.crop.circle.badge.xmark", T("sheet.never.1"))
-                row("megaphone", T("sheet.never.2"))
-                row("envelope", T("sheet.never.3"))
+        VStack(spacing: 0) {
+            PageBar { EmptyView() }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    PageTitle(text: T("me.datasheet"))
+                    ForEach(Self.parts, id: \.0) { part in
+                        Text(T(part.title)).schrift(.t17b).foregroundStyle(Palette.ink).padding(.top, 24).accessibilityAddTraits(.isHeader)
+                        ForEach(part.texts, id: \.self) { key in
+                            Text(T(key)).schrift(.t17).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .rand().padding(.bottom, 16)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
         }
-        .navigationTitle(T("me.datasheet"))
-    }
-
-    private func row(_ symbol: String, _ text: String) -> some View {
-        Label { Text(text).font(.subheadline) } icon: { Image(systemName: symbol).foregroundStyle(Palette.accent) }
+        .background(Palette.paper)
+        .toolbar(.hidden, for: .navigationBar)
     }
 }

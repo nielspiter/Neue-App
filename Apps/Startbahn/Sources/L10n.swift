@@ -50,8 +50,6 @@ func T(_ key: String, _ args: CVarArg...) -> String {
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLang.locale)) }
-    /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLang.locale)) }
 }
 
 extension Double {
@@ -66,6 +64,15 @@ extension Date {
     /// Kurzes Datum in der gewählten Sprache, z. B. „Mo., 14. Dez.“, am Ort des Flughafens (nicht am Ort des iPhones):
     /// Abflug New York 14.12. 18:40 bleibt der 14.12., auch wenn es in Wien schon der 15. ist.
     func shortDay(in tz: TimeZone?) -> String { day(.dateTime.weekday(.abbreviated).day().month(.abbreviated), in: tz) }
+
+    /// „14. Dez.“, für gefordert und Antwortdatum; mit Jahr „31. Dez. 2029“ für Frist und Abbuchung.
+    func dayMonth(in tz: TimeZone? = nil) -> String { day(.dateTime.day().month(.abbreviated), in: tz) }
+    func dayMonthYear(in tz: TimeZone? = nil) -> String { day(.dateTime.day().month(.abbreviated).year(), in: tz) }
+
+    /// Uhrzeit mit Wochentag davor („Fr. 22:25“), wenn sie auf einen anderen Kalendertag fällt als `day`.
+    func clock(in tz: TimeZone?, unless day: Date) -> String { daysAhead(of: day, in: tz) == 0 ? clock(in: tz) : weekdayClock(in: tz) }
+
+    func weekdayClock(in tz: TimeZone?) -> String { day(.dateTime.weekday(.abbreviated), in: tz) + "\u{00A0}" + clock(in: tz) }
 
     /// Mit Jahr, für das Schreiben an die Airline.
     func fullDay(in tz: TimeZone?) -> String { day(.dateTime.day().month(.wide).year(), in: tz) }
@@ -108,15 +115,13 @@ extension Date {
         departureTitle(from: now, city: city, in: tz) + "\u{00A0}· " + shortDay(in: tz)
     }
 
-    /// Zeit bis zu diesem Moment: unter 12 Stunden „3 h 09 min“, darüber nur Stunden, ab zwei Kalendertagen „4 Tagen“.
+    /// Zeit bis zu diesem Moment: unter 12 Stunden „3 h 9 min“, darüber nur Stunden, ab zwei Kalendertagen „4 Tagen“.
     func span(from now: Date, in tz: TimeZone?) -> String {
         let minutes = max(0, Int((timeIntervalSince(now) / 60 - 1e-6).rounded(.up)))
         let days = daysAhead(of: now, in: tz)
         if minutes > 24 * 60, days >= 2 { return T("time.days", days) }
-        // Mehr als zwölf Stunden vorher sind Minuten nur Ballast; volle Stunden ohne „00 min“.
-        if minutes > 12 * 60 { return "\(Int((Double(minutes) / 60).rounded())) h" }
-        if minutes >= 60, minutes % 60 == 0 { return "\(minutes / 60) h" }
-        return minutes.hoursMinutes
+        // Mehr als zwölf Stunden vorher sind Minuten nur Ballast.
+        return (minutes > 12 * 60 ? Int((Double(minutes) / 60).rounded()) * 60 : minutes).hoursMinutes
     }
 }
 

@@ -48,12 +48,16 @@ extension EnvironmentValues {
 }
 
 private struct MitUhr: ViewModifier {
-    @State private var uhr = Tagesuhr()
+    @State private var uhr = Tagesuhr(lies: { ShotTime.now(Date()) })
 
     func body(content: Content) -> some View {
         content
             .environment(\.jetzt, uhr.jetzt)
             .task {
+                #if DEBUG
+                // Bildschirmfotos stehen in einer festen Minute.
+                if ShotTime.isShot { return }
+                #endif
                 while !Task.isCancelled {
                     // Zur vollen Minute, damit Restzeit und Uhr des iPhones zusammen umspringen.
                     let next = 60 - Date().timeIntervalSince1970.truncatingRemainder(dividingBy: 60)

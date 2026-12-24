@@ -18,6 +18,11 @@ struct ClockTime: Equatable {
         guard let t = ClockTime(text), text.filter(\.isNumber).count == 4 else { return String(text.filter { $0.isNumber || $0 == ":" }.prefix(5)) }
         return String(format: "%02d:%02d", t.hour, t.minute)
     }
+
+    /// Beim Verlassen des Felds: eine ganze Uhrzeit oder nichts.
+    static func settled(_ text: String) -> String {
+        ClockTime(text).map { String(format: "%02d:%02d", $0.hour, $0.minute) } ?? ""
+    }
 }
 
 /// Ein Flug, den der Nutzer gerade einträgt (von Hand oder aus der Bordkarte). Zeiten bleiben leer, bis er sie eintippt:
@@ -106,6 +111,36 @@ struct FlightDraft: Identifiable, Equatable {
 
     var isValid: Bool { !FlightNumber.normalize(number).isEmpty && from != to && times() != nil }
 
+    /// Was zum Speichern noch fehlt, in der Reihenfolge der Zeilen.
+    enum Missing: Equatable { case number, origin, departure, destination, arrival }
+
+    var missing: [Missing] {
+        var out: [Missing] = []
+        if FlightNumber.normalize(number).isEmpty { out.append(.number) }
+        if Airports.find(from) == nil { out.append(.origin) }
+        if ClockTime(depText) == nil { out.append(.departure) }
+        if Airports.find(to) == nil { out.append(.destination) }
+        if ClockTime(arrText) == nil { out.append(.arrival) }
+        return out
+    }
+
+    /// Warum „Speichern“ gesperrt ist: höchstens zwei Bezeichnungen, danach „…“.
+    var blocked: String? {
+        guard !isValid else { return nil }
+        let names = missing.map { m -> String in
+            switch m {
+            case .number: return T("add.number")
+            case .origin: return T("manual.airportAt", T("manual.from"))
+            case .departure: return T("detail.departure")
+            case .destination: return T("manual.airportAt", T("manual.to"))
+            case .arrival: return T("detail.arrival")
+            }
+        }
+        if names.isEmpty { return T("manual.sameAirport") }
+        let list = names.count > 2 ? names.prefix(2).joined(separator: ", ") + " …" : names.formatted(.list(type: .and).locale(AppLang.locale))
+        return T("manual.missing", list)
+    }
+
     /// Fertiger Flug, als „von Hand“ gekennzeichnet.
     func flight(calendar: Calendar = .current) -> Flight? {
         guard !FlightNumber.normalize(number).isEmpty, from != to, let t = times(calendar: calendar) else { return nil }
@@ -119,6 +154,20 @@ struct FlightDraft: Identifiable, Equatable {
         return f
     }
 
+    /// `date` um so viele Kalendertage verschoben, wie der Abflugtag gewandert ist; die Uhrzeit am Ziel bleibt.
+    static func moved(_ date: Date, from old: Date, in oldZone: TimeZone?, to new: Date, in newZone: TimeZone?, at target: TimeZone?) -> Date {
+        func day(_ d: Date, _ zone: TimeZone?) -> Date {
+            var local = Calendar(identifier: .gregorian), utc = Calendar(identifier: .gregorian)
+            local.timeZone = zone ?? .current
+            utc.timeZone = .gmt
+            return utc.date(from: local.dateComponents([.year, .month, .day], from: d)) ?? d
+        }
+        let days = Int((day(new, newZone).timeIntervalSince(day(old, oldZone)) / 86_400).rounded())
+        var there = Calendar(identifier: .gregorian)
+        there.timeZone = target ?? .current
+        return days == 0 ? date : there.date(byAdding: .day, value: days, to: date) ?? date
+    }
+
     /// Änderungen in einen gespeicherten Flug übernehmen.
     func apply(to flight: Flight) {
         guard let new = self.flight() else { return }
@@ -126,6 +175,12 @@ struct FlightDraft: Identifiable, Equatable {
         if new.airlineCode != flight.airlineCode { flight.airlineInEU = nil }
         // Andere Nummer oder Strecke, anderer Flug: Wer ihn durchführt, ist wieder offen.
         if [new.number, new.origin, new.destination] != [flight.number, flight.origin, flight.destination] { flight.carrier = nil }
+        // Anderer Reisetag: Die eingetragene Ankunft zieht um ebenso viele Tage mit, sonst wären es 24 Stunden Verspätung.
+        // Eine nur berichtigte Uhrzeit verschiebt sie nicht: Wann jemand ankam, ändert sich dadurch nicht.
+        if let arrived = flight.actualArrival {
+            flight.actualArrival = Self.moved(arrived, from: flight.scheduledDeparture, in: flight.originAirport?.timeZone,
+                                              to: new.scheduledDeparture, in: new.originAirport?.timeZone, at: new.destinationAirport?.timeZone)
+        }
         flight.number = new.number
         flight.origin = new.origin
         flight.destination = new.destination

@@ -106,3 +106,13 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
 - Ein nach Plan passender Umstieg bleibt immer stehen: „15 min zu kurz“, und wenn der Anschluss vor der Ankunft geht, „nicht mehr zu schaffen“.
 - „Neuer Abflug“ nimmt Losfahren und Boarding mit; was beim Eintragen schon vorbei ist, bleibt stehen.
 - Rot (`Palette.danger`) nur für fehlende Umsteigezeit und Löschen, immer mit Wort.
+
+## Nachtrag 24.12.2026 (Runde 9, Oberfläche nach Entwurf H2)
+- **Richtwert statt Tatsache:** 65 min (45 Weg + 20 Gateschluss) sind eine Annahme der App und heißen überall „Richtwert“. Rot nur, wenn eine Verspätung den Umstieg unter den Richtwert drückt
+  oder der Anschluss weg ist (`Plan.Buffer.isAlarm`); ein nach Plan kurzer Umstieg heißt „Knapp geplant“.
+- **Großbritannien:** Ankunft dort von außerhalb der EU zeigt immer den Hinweis auf UK 261 mit der Bedingung „wenn eine britische oder EU-Airline flog“, nie „kein Anspruch“ und nie einen Betrag.
+  Die Regel stammt aus einem Suchauszug der Tabelle der Behörde CAA, das Dokument selbst war gesperrt. **Offen:** nachlesen.
+- **Eine Buchung:** Kam der erste Flug zu spät für den Anschluss, sagt sein Fall, dass bei einer Buchung die Ankunft am letzten Ziel zählt. Ob es eine Buchung war, weiß die App nicht und sagt das.
+- **Antwortdatum** (`replyBy`, freiwillig): nur, wenn das Schreiben kopiert und danach markiert wurde; 14 Tage wie im Text. Ältere Einträge zeigen keines.
+- **Name und IBAN** im Schreiben stehen nur im geöffneten Blatt (`ClaimLetter`), nie in SwiftData, UserDefaults, Protokoll oder Mitteilung. Zwischenablage nur auf diesem iPhone, 10 Minuten.
+- **Bahn maßstäblich** ab dem ersten Halt; Verspätung als Winkel, annulliert als Kreuze. Keine Platzhalter-Uhrzeit mehr: „Eintragen“, bis eine getippt ist.

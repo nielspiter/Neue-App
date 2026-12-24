@@ -31,7 +31,7 @@ den ganzen gebauten Stand, nicht jeden Bildschirm einzeln.
 - **Alternativen:**
   - **JetFolio** (Claude 16 + Astra 18 = 34). *Wann besser:* wenn Avinota bei der Markenprüfung hängen bleibt oder der Name englischer klingen soll.
   - **Volmira / Boarda / Volaro** (15–17, ungeprüft). *Wann besser:* wenn ein weicher, romanischer Klang gewünscht ist.
-- **Vorbereitet:** Name steht an genau vier Stellen: `project.yml` (`CFBundleDisplayName`), `Sources/Recipe.swift`, `strings_gen.py` (Texte), `STORE.md`.
+- **Vorbereitet:** Name steht an genau vier Stellen: `project.yml` (`CFBundleDisplayName`), `Sources/Recipe.swift`, `Resources/*.lproj` (Texte), `STORE.md`.
   Ordner und Ziel heißen weiter `Startbahn` (für Kunden unsichtbar).
 
 ### Logo: Fallblatt-„A“

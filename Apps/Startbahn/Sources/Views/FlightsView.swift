@@ -2,30 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Nur für Bildschirmfotos in der CI: `-shotRest 3` zeigt die App so, als wären es noch drei Stunden bis zum Abflug,
-/// `-shotAir 0.5` eine halbe Stunde nach dem Abflug.
-enum ShotTime {
-    /// Automatisches Foto: Bewegungen zeigen sofort ihr Ende.
-    static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
-
-    /// Das Foto soll ein Blatt oder einen Fall zeigen (`-shotEdit YES`, `-shotManual YES`, `-shotCase …`). Bis es offen ist, bleibt die Seite leer, damit kein Foto ohne es entsteht.
-    static var wantsSheet: Bool {
-        let d = UserDefaults.standard
-        return isShot && (d.bool(forKey: "shotEdit") || d.bool(forKey: "shotManual") || d.string(forKey: "shotCase") != nil)
-    }
-
-    static func now(_ real: Date, before departure: Date) -> Date {
-        #if DEBUG
-        let hours = UserDefaults.standard.double(forKey: "shotRest"), air = UserDefaults.standard.double(forKey: "shotAir")
-        if hours > 0 { return departure.addingTimeInterval(-hours * 3600) }
-        if air > 0 { return departure.addingTimeInterval(air * 3600) }
-        #endif
-        return real
-    }
-}
-
-/// Start: Titel und größte Zahl meinen immer das nächste Ereignis (`TravelDay`). Darunter die Bahn, eine Zeile zum Flug, der Umstieg
-/// und die weiteren Flüge. Vergangene Flüge stehen im Logbuch.
+/// Start: Titel und größte Zahl meinen immer das nächste Ereignis (`TravelDay`). Darunter die Bahn, der Flug, der Umstieg und die weiteren
+/// Flüge. Ist der nächste Flug annulliert oder am Ziel gelandet, hat die Seite genau dieses Thema (`StartPage`).
 struct FlightsView: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
@@ -33,49 +11,47 @@ struct FlightsView: View {
     @Query(sort: \Flight.scheduledDeparture) private var flights: [Flight]
     @State private var path: [UUID] = []
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.jetzt) private var clock
-    @State private var completing: Flight?
+    @Environment(\.jetzt) private var now
+    @State private var editing: Edit?
+    @State private var steps: Steps?
     @State private var gone: Flight?
 
+    /// Ein Blatt „Ändern“ und wo es aufgeht.
+    struct Edit: Identifiable {
+        let flight: Flight
+        let start: FlightEditView.Start
+        var id: UUID { flight.uuid }
+    }
+
+    struct Steps: Identifiable {
+        let reason: NextSteps.Reason
+        let first: Flight
+        let next: Flight
+        var id: UUID { next.uuid }
+    }
+
     private var big: Bool { typeSize.isAccessibilitySize }
-    private var upcoming: [Flight] { flights.filter { $0.isUpcoming(now: clock) } }
-    /// Annulliert, aber der geplante Tag ist noch nicht vorbei: Der Weg zum Geld steht dann oben.
-    private var cancelled: [Flight] { flights.filter { !$0.isSample && $0.isCancelled && $0.scheduledArrival > clock } }
+    private var upcoming: [Flight] { StartPage.upcoming(flights, now: now) }
 
     var body: some View {
         NavigationStack(path: $path) {
-            Group {
-            if upcoming.isEmpty { leer } else {
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if flights.contains(where: \.isSample) { sampleNote }
-                    if nav.remindersDenied { reminderNote }
-                    cancelledNotes
-                    if let first = upcoming.first { hero(first) }
-                }
-                .padding(.horizontal, 18).padding(.bottom, 24)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                VStack(alignment: .leading, spacing: 0) { page }
+                    .titlePlace().rand().padding(.bottom, 16)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
-            }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .scrollBounceBehavior(.basedOnSize)
+            .shotBottom()
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
-                if let f = flights.first(where: { $0.uuid == id }) { FlightDetailView(flight: f) }
+                if let f = flights.first(where: { $0.uuid == id }) { FlightDetailView(flight: f).onAppear { nav.sheetSeen = true } }
             }
-            .sheet(item: $completing) { f in FlightEditView(flight: f, start: Self.shotStart) { gone = f }.onAppear { nav.sheetSeen = true } }
-            .task {
-                // Nur für Bildschirmfotos (`-shotEdit YES`): das Blatt „Ändern“ des nächsten Flugs.
-                guard ShotTime.isShot, UserDefaults.standard.bool(forKey: "shotEdit") else { return }
-                for _ in 0..<12 where !nav.sheetSeen {
-                    try? await Task.sleep(for: .milliseconds(500))
-                    completing = upcoming.first
-                    try? await Task.sleep(for: .milliseconds(1200))
-                    if !nav.sheetSeen { completing = nil }
-                }
+            .sheet(item: $editing) { e in FlightEditView(flight: e.flight, start: e.start) { gone = e.flight }.onAppear { nav.sheetSeen = true } }
+            .sheet(item: $steps) { s in
+                NextStepsView(reason: s.reason, first: s.first, next: s.next) { openRights(s.first) }.onAppear { nav.sheetSeen = true }
             }
-            .onChange(of: completing == nil) { _, closed in
+            .onChange(of: editing == nil) { _, closed in
                 // Im Blatt gelöscht: erst das Blatt schließen, dann den Flug entfernen.
                 guard closed, let f = gone else { return }
                 gone = nil
@@ -83,157 +59,103 @@ struct FlightsView: View {
                 try? context.save()
             }
         }
-        .task {
-            // Nur für Bildschirmfotos in der CI (`-openNext YES`): nächsten Flug gleich im Detail öffnen.
-            guard UserDefaults.standard.bool(forKey: "openNext"), path.isEmpty else { return }
-            // Auf langsamen Rechnern kommen die Beispielflüge später an.
-            for _ in 0..<20 where path.isEmpty {
-                try? await Task.sleep(nanoseconds: 300_000_000)
-                if let next = upcoming.first { path = [next.uuid] }
-            }
+        #if DEBUG
+        .task { await openShot() }
+        #endif
+    }
+
+    @ViewBuilder private var page: some View {
+        switch StartPage.of(flights, now: now) {
+        case .empty: empty
+        case .cancelled(let f): cancelled(f)
+        case .landed(let f): landed(f)
+        case .next(let f): hero(f)
         }
     }
 
-    /// Nur für Bildschirmfotos (`-shotEditAt what`): das Blatt bei den Rechten.
-    private static var shotStart: FlightEditView.Start {
-        ShotTime.isShot && UserDefaults.standard.string(forKey: "shotEditAt") == "what" ? .what : .top
+    private func openRights(_ f: Flight) {
+        nav.rightsFlight = f.uuid
+        nav.tab = .rights
     }
 
-    /// Noch kein Flug: eine leere Bordkarte, ein Satz, zwei Wege.
-    private var leer: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                PageTitle(text: T("flights.empty.title"))
-                cancelledNotes
-                EmptyPass().padding(.top, 10)
-                Text(T("flights.empty.text")).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .padding(.top, big ? 12 : 24)
-                VStack(spacing: big ? 0 : 8) {
-                    Button(T("scan.button")) { nav.scan = true; nav.tab = .add }
-                        .buttonStyle(BlockButtonStyle())
-                        .accessibilityIdentifier("emptyScan")
-                    Button(T("add.manual")) { nav.tab = .add }
-                        .buttonStyle(BlockButtonStyle(outlined: true))
-                }
-                .padding(.top, big ? 16 : 28)
-            }
-            .padding(.horizontal, 18).padding(.bottom, 24)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-    }
+    // MARK: Kein Flug
 
-    private var cancelledNotes: some View {
-        ForEach(cancelled, id: \.uuid) { f in
-            Button {
-                nav.rightsFlight = f.uuid
-                nav.tab = .rights
-            } label: {
-                FlexRow(spacing: 10) {
-                    Text(T("flights.cancelled", f.displayNumber)).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
-                    FlexGap()
-                    Text(T("flights.claim")).font(Typo.text(14, .semibold)).foregroundStyle(Palette.accent)
-                }
-                .multilineTextAlignment(.leading)
-                .padding(.horizontal, 14).padding(.vertical, 8)
-                .frame(minHeight: 48)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 8)
+    /// Eine leere Bordkarte, ein Satz, zwei Wege.
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TitleBlock(title: T("flights.empty.title"), sub: T("flights.empty.text"))
+            EmptyPass().padding(.top, 24)
+            Button(T("scan.button")) { nav.scan = true; nav.tab = .add }
+                .buttonStyle(BlockButtonStyle()).padding(.top, 24)
+                .accessibilityIdentifier("emptyScan")
+            Button(T("add.manual")) { nav.tab = .add }
+                .buttonStyle(BlockButtonStyle(outlined: true)).padding(.top, 4)
         }
     }
 
-    /// Solange Beispiele gezeigt werden: klar sagen und mit einem Tipp entfernen.
-    private var sampleNote: some View {
-        FlexRow(spacing: 10) {
-            Text(T("sample.note")).font(Typo.text(14)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-            FlexGap()
-            Button(T("sample.remove")) { DemoData.removeSamples(from: context) }
-                .font(Typo.text(14, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
-                .accessibilityIdentifier("removeSample")
-        }
-        .padding(.horizontal, 12).padding(.vertical, 4)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .padding(.top, 8)
-    }
-
-    private var reminderNote: some View {
-        FlexRow(spacing: 10) {
-            Text(T("remind.denied")).font(Typo.text(14)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-            FlexGap()
-            Button(T("remind.settings")) {
-                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
-            }
-            .font(Typo.text(14, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
-        }
-        .padding(.horizontal, 12).padding(.vertical, 4)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .padding(.top, 8)
-    }
+    // MARK: Nächster Flug
 
     /// Alles zum nächsten Flug und was danach kommt.
-    @ViewBuilder
-    private func hero(_ f: Flight) -> some View {
-        let now = ShotTime.now(clock, before: f.departure)
+    @ViewBuilder private func hero(_ f: Flight) -> some View {
         let day = TravelDay(f)
         let next = day.next(now)
-        let second = upcoming.count > 1 ? upcoming[1] : nil
+        let second = upcoming.first { $0.uuid != f.uuid }
         let link = second.flatMap { Plan.connection(from: f, to: $0) }
-        head(f, day: day, next: next, now: now)
-        DepartureRunway(day: day, now: now, zone: f.originAirport?.timeZone, ends: Self.ends(f)).padding(.top, 12)
-        if big { bigTimes(f, day: day, next: next, now: now) }
-        flightLine(f, connected: link != nil, inAir: day.inAir(now)).padding(.top, big ? 16 : 32)
-        if f.seat.isEmpty, f.leaveAt == nil, f.boardingAt == nil, !f.isSample {
-            Button { completing = f } label: {
-                Text(T("flights.complete")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.accent)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    .frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 16)
-            .accessibilityIdentifier("completeFlight")
+        let line = HeadLine.of(f, link: link, flights: flights, now: now)
+        let inAir = day.inAir(now)
+        head(f, day: day, next: next, line: line)
+        DepartureRunway(flight: f, now: now, ends: Self.ends(f, now: now)).padding(.top, 12)
+        // Bei größter Schrift kommt zuerst, was jetzt zu tun ist.
+        if big, let link, let second, link.buffer == .gone { strip(link, f, second).padding(.top, 24) }
+        if big { bigTimes(f, day: day, next: next).padding(.top, 12) }
+        flightLine(f, connected: link != nil, delay: delayTitle(f, inAir: inAir)).padding(.top, 16)
+        if f.seat.isEmpty, f.leaveAt == nil, f.boardingAt == nil, !f.isSample, !inAir {
+            Button(T("flights.complete")) { editing = Edit(flight: f, start: .top) }
+                .buttonStyle(LinkStyle()).accessibilityIdentifier("completeFlight")
         }
-        if let link, let second {
-            ConnectionStrip(title: T("conn.title", Airports.find(link.airport)?.city ?? link.airport), connection: link,
-                            arrival: f.arrival, next: second, timeZone: Airports.find(link.airport)?.timeZone)
-                .padding(.top, 32)
-        }
+        if let link, let second, !(big && link.buffer == .gone) { strip(link, f, second).padding(.top, 24) }
         // Der Anschlussflug steht schon im Umstieg.
-        ForEach(upcoming.dropFirst(link == nil ? 1 : 2), id: \.uuid) { later($0) }
+        let rest = others(after: f, without: link == nil ? nil : second)
+        list(rest, first: { if let feeder = StartPage.feeder(of: f, in: flights, now: now) { landedRow(feeder) } }, alone: f)
+            .padding(.top, link == nil ? 16 : link?.buffer == .short ? 4 : 24)
+        foot
     }
 
-    /// Zeile, Titel und größte Zahl: ein Ereignis, für VoiceOver ein Element.
-    private func head(_ f: Flight, day: TravelDay, next: TravelDay.Next, now: Date) -> some View {
+    private func strip(_ link: Plan.Connection, _ f: Flight, _ second: Flight) -> some View {
+        ConnectionStrip(connection: link, first: f, next: second, now: now) {
+            steps = Steps(reason: link.buffer == .gone ? .gone : .short, first: f, next: second)
+        }
+    }
+
+    /// „Verspätung eintragen“ ab einem Tag vorher bis zum Abflug; ist ein neuer Abflug eingetragen, „ändern“.
+    private func delayTitle(_ f: Flight, inAir: Bool) -> String? {
+        guard !f.isSample, !inAir, f.departure.timeIntervalSince(now) <= 86_400 else { return nil }
+        return T(f.estimatedDeparture == nil ? "flights.delay.add" : "flights.delay.edit")
+    }
+
+    /// Titel, Unterzeile, größte Zahl: ein Ereignis, für VoiceOver ein Element.
+    private func head(_ f: Flight, day: TravelDay, next: TravelDay.Next, line: HeadLine) -> some View {
         let inAir = next.kind == .arrival
         let zone = inAir ? f.destinationAirport?.timeZone : f.originAirport?.timeZone
-        let origin = f.originAirport?.city ?? f.origin, destination = f.destinationAirport?.city ?? f.destination
-        let line = inAir ? T("hero.to", destination) + (big ? "" : "\u{00A0}· " + T("flights.underway"))
-            : big ? f.departure.departureTitle(from: now, city: origin, in: zone) : f.departure.departureLine(from: now, city: origin, in: zone)
         let title = next.title(from: now, in: zone), time = next.at.clock(in: zone)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(line).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                .lineLimit(big ? 2 : 1).minimumScaleFactor(0.8).padding(.top, 6)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(Typo.head(30)).tracking(-0.3).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(text: title)
+                HeadLineText(line: line).padding(.top, 2)
                 HStack(alignment: .bottom, spacing: 8) {
                     BigTime(text: time)
                     Spacer(minLength: 0)
                     if !inAir, !big { place(f) }
                 }
+                .padding(.top, 4)
             }
             // Titel und Zahl wechseln gemeinsam.
             .id(next.kind)
             .transition(.opacity)
         }
-        .animation(ShotTime.isShot ? nil : .easeInOut(duration: 0.4), value: next.kind)
+        .animation(Moving.animation(.easeInOut(duration: 0.4), reduced: false), value: next.kind)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([line, f.departure.day(.dateTime.weekday(.wide).day().month(.wide), in: zone), title, time,
+        .accessibilityLabel([title, line.spoken, f.departure.day(.dateTime.weekday(.wide).day().month(.wide), in: zone), time,
                              inAir ? "" : placeText(f)].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityAddTraits(.isHeader)
     }
@@ -248,99 +170,298 @@ struct FlightsView: View {
         if !f.gate.isEmpty || !f.terminal.isEmpty {
             let gate = !f.gate.isEmpty
             VStack(alignment: .trailing, spacing: 0) {
-                Text(gate ? (f.terminal.isEmpty ? "" : T("detail.terminal") + " " + f.terminal + "\u{00A0}· ") + T("detail.gate") : T("detail.terminal"))
-                    .font(Typo.text(13, .regular, .caption)).foregroundStyle(Palette.muted)
-                Text(gate ? f.gate : f.terminal).font(Typo.light(28, .title)).foregroundStyle(Palette.ink)
+                Text(gate ? (f.terminal.isEmpty ? "" : T("detail.terminal") + " " + f.terminal + " · ") + T("detail.gate") : T("detail.terminal"))
+                    .schrift(.t13).foregroundStyle(Palette.muted)
+                Text(gate ? f.gate : f.terminal).schrift(.light(28, 32)).foregroundStyle(Palette.ink)
             }
             .lineLimit(1).fixedSize()
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .padding(.bottom, 8)
+            .padding(.bottom, 9)
         }
     }
 
     /// Sehr große Schrift: Was sonst unter der Bahn und neben der Zahl steht, als eigene Zeilen.
-    private func bigTimes(_ f: Flight, day: TravelDay, next: TravelDay.Next, now: Date) -> some View {
+    private func bigTimes(_ f: Flight, day: TravelDay, next: TravelDay.Next) -> some View {
         let zone = f.originAirport?.timeZone
         let stops = day.inAir(now) ? [] : day.stops.filter { $0.kind != next.kind && now < $0.at }
+        let onGround = next.kind != .arrival
         return VStack(alignment: .leading, spacing: 0) {
-            ForEach(stops, id: \.kind) { Text(DepartureRunway.word($0.kind) + " " + $0.at.clock(in: zone)) }
-            if next.kind != .departure, next.kind != .arrival { Text(T("detail.departure") + " " + f.departure.clock(in: zone)) }
-            if next.kind != .arrival, !f.terminal.isEmpty { Text(T("detail.terminal") + " " + f.terminal).padding(.top, 16) }
-            if next.kind != .arrival, !f.gate.isEmpty { Text(T("detail.gate") + " " + f.gate) }
+            ForEach(stops, id: \.kind) { Text(DepartureRunway.word($0.kind) + " " + DepartureRunway.clock($0.at, day: day, now: now, in: zone)).schrift(.t17) }
+            if onGround, next.kind != .departure { Text(T("detail.departure") + " " + DepartureRunway.clock(f.departure, day: day, now: now, in: zone)).schrift(.t17) }
+            if onGround, let planned = Self.planned(f) { Text(planned).schrift(.t17).foregroundStyle(Palette.muted) }
+            if onGround, !f.terminal.isEmpty { Text(T("detail.terminal") + " " + f.terminal).schrift(.t17) }
+            if onGround, !f.gate.isEmpty { Text(T("detail.gate") + " " + f.gate).schrift(.t17) }
         }
-        .font(Typo.text(17)).foregroundStyle(Palette.ink)
-        .padding(.top, 8)
+        .foregroundStyle(Palette.ink)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Beide Enden der Strecke mit ihrer Ortszeit.
-    static func ends(_ f: Flight) -> (from: DepartureRunway.End, to: DepartureRunway.End) {
-        (from: DepartureRunway.End(code: f.origin, clock: f.departure.clock(in: f.originAirport?.timeZone)),
-         to: DepartureRunway.End(code: f.destination, clock: f.arrival.clock(in: f.destinationAirport?.timeZone)))
+    /// Beide Enden der Strecke mit ihrer Ortszeit; der Tag steht dabei, wo er sonst fehlt.
+    static func ends(_ f: Flight, now: Date) -> (from: DepartureRunway.End, to: DepartureRunway.End) {
+        let a = f.originAirport?.timeZone, b = f.destinationAirport?.timeZone
+        return (from: DepartureRunway.End(code: f.origin, clock: f.departure.clock(in: a, unless: now)),
+                to: DepartureRunway.End(code: f.destination, clock: f.arrivalNeedsDay ? f.arrival.weekdayClock(in: b) : f.arrival.clock(in: b)))
     }
 
-    /// „VIE → FRA“ mit Sitz, darunter Nummer und Dauer. Ohne Umstieg steht hier auch die Ankunft.
-    /// In der Luft nennt die Strecke darüber schon Kürzel und Zeiten: Dann bleiben Nummer, Dauer und Sitz in einer Zeile.
-    private func flightLine(_ f: Flight, connected: Bool, inAir: Bool) -> some View {
-        NavigationLink(value: f.uuid) {
-            VStack(alignment: .leading, spacing: 4) {
-                FlexRow(alignment: .firstTextBaseline, spacing: 8) {
-                    if inAir, !big {
-                        DotText(Self.detailParts(f, connected: true)).font(Typo.text(17))
-                    } else {
-                        Text(f.origin + " → " + f.destination).font(Typo.light(22, .title2))
+    /// „VIE → FRA“ öffnet den Flug, rechts die eine Handlung; darunter Sitz, Nummer und Dauer, ohne Umstieg auch die Ankunft.
+    private func flightLine(_ f: Flight, connected: Bool, delay: String?) -> some View {
+        let parts = (f.seat.isEmpty ? [] : [T("seat.value", f.seat.unbroken)]) + Self.detailParts(f, connected: connected)
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+        let detail = DotText(parts, strong: !f.seat.isEmpty && !big).schrift(.t15).foregroundStyle(Palette.muted)
+        return VStack(alignment: .leading, spacing: 0) {
+            layout {
+                NavigationLink(value: f.uuid) {
+                    HStack(spacing: 6) {
+                        Text(f.origin + " → " + f.destination).schrift(.light22).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                        Arrow()
                     }
-                    FlexGap()
-                    if !f.seat.isEmpty { Text(T("seat.value", f.seat)).font(Typo.text(17)) }
+                    .frame(minHeight: 44).contentShape(Rectangle())
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(([f.route] + parts).joined(separator: ", "))
                 }
-                .foregroundStyle(Palette.ink)
-                if !inAir || big {
-                    DotText(Self.detailParts(f, connected: connected)).font(Typo.label).foregroundStyle(Palette.muted)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("nextFlight")
+                if big { detail.accessibilityHidden(true) } else { Spacer(minLength: 0) }
+                if let delay {
+                    Button(delay) { editing = Edit(flight: f, start: .delay) }
+                        .buttonStyle(LinkStyle(schrift: .t15b)).accessibilityIdentifier("enterDelay")
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: inAir && !big ? 44 : 56, alignment: .topLeading)
-            .contentShape(Rectangle())
-            .accessibilityElement(children: .combine)
+            if !big { detail.padding(.top, -4).accessibilityHidden(true) }
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("nextFlight")
     }
 
-    /// Verspätet oder vorverlegt: „geplant 06:50“.
+    /// Verspätet oder vorverlegt: „geplant 06:50“, an einem anderen Tag als der neue Abflug mit Wochentag.
     static func planned(_ f: Flight) -> String? {
-        abs(f.departureDelayMinutes) >= 15 ? T("detail.planned", f.scheduledDeparture.clock(in: f.originAirport?.timeZone)) : nil
+        guard abs(f.departureDelayMinutes) >= 15 else { return nil }
+        return T("detail.planned", f.scheduledDeparture.clock(in: f.originAirport?.timeZone, unless: f.departure))
     }
 
-    /// „OS 88 · 8 h 45 min · Ankunft 09:25 am Mi. 30. Dez.“
-    static func details(_ f: Flight, connected: Bool) -> String { detailParts(f, connected: connected).joined(separator: " · ") }
-
+    /// „OS 88 · 8 h 45 min · Ankunft 09:25 am Do. 31. Dez.“
     static func detailParts(_ f: Flight, connected: Bool) -> [String] {
-        var parts = [f.displayNumber, Int(f.arrival.timeIntervalSince(f.departure) / 60).hoursMinutes]
+        var parts = [f.displayNumber.unbroken, Int(f.arrival.timeIntervalSince(f.departure) / 60).hoursMinutes, planned(f) ?? ""]
         if !connected {
-            let a = f.originAirport?.timeZone, b = f.destinationAirport?.timeZone
-            let sameDay = f.departure.day(.dateTime.year().month().day(), in: a) == f.arrival.day(.dateTime.year().month().day(), in: b)
-            let time = f.arrival.clock(in: b)
-            parts.append(sameDay ? T("detail.arrival") + " " + time : T("flights.arrivalOn", time, f.arrival.shortDay(in: b)))
+            let zone = f.destinationAirport?.timeZone, time = f.arrival.clock(in: zone)
+            if f.arrivalIsEstimate { parts.append(T("conn.estimated") + " " + (f.arrivalNeedsDay ? f.arrival.weekdayClock(in: zone) : time)) } else {
+                parts.append(f.arrivalNeedsDay ? T("flights.arrivalOn", time, f.arrival.shortDay(in: zone)) : T("detail.arrival") + " " + time)
+            }
         }
-        if let planned = planned(f) { parts.append(planned) }
-        return parts
+        return parts.filter { !$0.isEmpty }
     }
 
-    /// Weiterer Flug: Strecke, darunter Tag, Zeit und Nummer.
-    private func later(_ f: Flight) -> some View {
-        let zone = f.originAirport?.timeZone
-        let line = [f.departure.shortDay(in: zone), f.departure.clock(in: zone), f.displayNumber,
-                    Self.planned(f) ?? "", f.isSample ? T("sample.tag") : ""]
-        return NavigationLink(value: f.uuid) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(f.route).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
-                DotText(line).font(Typo.label.monospacedDigit()).foregroundStyle(Palette.muted)
+    // MARK: Annulliert
+
+    /// Der nächste Flug fällt aus: was ist, was zusteht, wie es weitergeht.
+    @ViewBuilder private func cancelled(_ f: Flight) -> some View {
+        let zone = f.originAirport?.timeZone, city = f.originAirport?.city ?? f.origin
+        let near = f.scheduledDeparture.daysAhead(of: now, in: zone) <= 1
+        let day = near ? f.scheduledDeparture.departureTitle(from: now, city: city, in: zone) : f.scheduledDeparture.departureLine(from: now, city: city, in: zone)
+        TitleBlock(title: T("flights.cancelled", f.displayNumber), sub: day + " · " + T("detail.planned", f.scheduledDeparture.clock(in: zone)))
+        ClosedRunway().padding(.top, 24)
+        Text(T("flights.cancelled.text")).schrift(.t17).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
+        Button(T("flights.claim")) { openRights(f) }.buttonStyle(BlockButtonStyle()).padding(.top, 16).accessibilityIdentifier("checkRights")
+        Button(T("flights.cancelled.new")) { nav.tab = .add }.buttonStyle(BlockButtonStyle(outlined: true)).accessibilityIdentifier("replacement")
+        let rest = others(after: f, without: nil)
+        if !rest.isEmpty {
+            SectionTitle(text: T("flights.nextUp"))
+            VStack(spacing: 0) {
+                ForEach(rest, id: \.uuid) { row($0) }
+                Line()
             }
-            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
-            .contentShape(Rectangle())
-            .accessibilityElement(children: .combine)
         }
-        .buttonStyle(.plain)
-        .padding(.top, 28)
+        foot
+    }
+
+    // MARK: Gelandet
+
+    /// Am Ziel: Die eine Angabe, die noch fehlt, ist die echte Ankunft.
+    @ViewBuilder private func landed(_ f: Flight) -> some View {
+        let zone = f.destinationAirport?.timeZone
+        VStack(alignment: .leading, spacing: 0) {
+            TitleBlock(title: T("flights.landed.title"), sub: T("flights.landed.in", f.destinationAirport?.city ?? f.destination) + " · " + f.arrival.shortDay(in: zone))
+            BigTime(text: f.arrival.clock(in: zone)).padding(.top, 4)
+        }
+        .accessibilityElement(children: .combine)
+        DepartureRunway(flight: f, now: now, ends: Self.ends(f, now: now)).padding(.top, 12)
+        flightLine(f, connected: true, delay: nil).padding(.top, 16)
+        Text(T("flights.landed.ask")).schrift(.t17).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+        Button(T("rights.addArrival")) { editing = Edit(flight: f, start: .arrival) }.buttonStyle(BlockButtonStyle()).padding(.top, 16)
+            .accessibilityIdentifier("addArrival")
+        let rest = others(after: f, without: nil)
+        if !rest.isEmpty {
+            VStack(spacing: 0) {
+                ForEach(rest, id: \.uuid) { row($0) }
+                Line()
+            }
+            .padding(.top, 24)
+        }
+        foot
+    }
+
+    /// Am Umsteigeort: die offene Frage zum ersten Flug, bis sie beantwortet ist.
+    @ViewBuilder private func landedRow(_ f: Flight) -> some View {
+        if f.actualArrival == nil, !f.isSample {
+            let ask = T("flights.landed.rowAsk")
+            Button { editing = Edit(flight: f, start: .arrival) } label: {
+                Row(stacks: true) {
+                    NameText(name: T("flights.landed.row", f.displayNumber.unbroken, f.arrival.clock(in: f.destinationAirport?.timeZone)), parts: [ask])
+                } value: {
+                    Text(T("action.enter")).schrift(.t15b).foregroundStyle(Palette.accent).fixedSize()
+                }
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("landedArrival")
+        }
+    }
+
+    // MARK: Weitere Flüge
+
+    /// Alle übrigen, auch annullierte, in der Reihenfolge ihres Tages.
+    private func others(after f: Flight, without connection: Flight?) -> [Flight] {
+        let known = [f.uuid, connection?.uuid]
+        return (upcoming + StartPage.cancellations(flights, now: now)).filter { !known.contains($0.uuid) }.sorted { $0.departure < $1.departure }
+    }
+
+    /// Weitere Flüge; gibt es keinen und auch keinen Umstieg, steht hier der Weg zu den Rechten dieses Flugs.
+    @ViewBuilder private func list<First: View>(_ rest: [Flight], @ViewBuilder first: () -> First, alone f: Flight) -> some View {
+        VStack(spacing: 0) {
+            first()
+            ForEach(rest, id: \.uuid) { row($0) }
+            if rest.isEmpty, !f.isSample { FlightRightsRow(flight: f) }
+            Line()
+        }
+    }
+
+    /// Weiterer Flug: Strecke, darunter Tag, Zeit und Nummer. Ist der Zubringer annulliert, steht das hier mit dem Weg zu den nächsten Schritten.
+    @ViewBuilder private func row(_ f: Flight) -> some View {
+        let zone = f.originAirport?.timeZone
+        let parts = [f.departure.shortDay(in: zone), f.departure.clock(in: zone), f.displayNumber.unbroken, Self.planned(f) ?? "", f.sampleMark]
+        if f.isCancelled {
+            Button { openRights(f) } label: {
+                Row {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(f.route).schrift(.t17b).foregroundStyle(Palette.ink)
+                        cancelledLine(parts.prefix(3).joined(separator: " · "))
+                    }
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                } value: { Arrow() }
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("cancelledFlight")
+        } else if let cause = Plan.risk(for: f, in: flights) {
+            VStack(alignment: .leading, spacing: 0) {
+                Line()
+                VStack(alignment: .leading, spacing: 8) {
+                    NavigationLink(value: f.uuid) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(alignment: .top, spacing: 12) {
+                                NameText(name: f.route, parts: parts).frame(maxWidth: .infinity, alignment: .leading)
+                                Arrow().padding(.top, 5)
+                            }
+                            Text(T("state.risk")).schrift(.t15b).foregroundStyle(Palette.danger)
+                        }
+                        .contentShape(Rectangle())
+                        .accessibilityElement(children: .combine)
+                    }
+                    .buttonStyle(.plain)
+                    Button(T("conn.steps")) { steps = Steps(reason: .cancelled, first: cause, next: f) }
+                        .buttonStyle(LinkStyle(schrift: .t15b, reach: true)).accessibilityIdentifier("nextSteps")
+                }
+                .padding(.vertical, 14)
+            }
+        } else {
+            NavigationLink(value: f.uuid) {
+                Row { NameText(name: f.route, parts: parts) } value: { Arrow() }.accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func cancelledLine(_ text: String) -> some View {
+        let bad: Text = Text(T("state.cancelled")).font(Schrift.t15b.font).foregroundColor(Palette.danger)
+        return (Text(text + " · ") + bad).schrift(.t15).foregroundStyle(Palette.muted)
+    }
+
+    // MARK: Schlusszeile
+
+    /// Genau ein Satz am Ende: Beispiele, ausgeschaltete Mitteilungen oder woher die Zeiten kommen.
+    @ViewBuilder private var foot: some View {
+        if flights.contains(where: \.isSample) {
+            footRow(T("sample.note"), T("sample.clear"), id: "removeSample") { DemoData.removeSamples(from: context) }
+        } else if nav.remindersDenied {
+            footRow(T("remind.denied"), T("remind.on"), id: "allowReminders") {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+            }
+        } else {
+            Note(text: T("flights.live"))
+        }
+    }
+
+    private func footRow(_ text: String, _ button: String, id: String, action: @escaping () -> Void) -> some View {
+        Row(stacks: true, line: false) {
+            Text(text).schrift(.t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+        } value: {
+            Button(button, action: action).buttonStyle(LinkStyle(schrift: .t15b, reach: true)).accessibilityIdentifier(id)
+        }
+    }
+
+    #if DEBUG
+    /// Nur für Bildschirmfotos: Flug, „Ändern“ oder „Nächste Schritte“ öffnen, sobald die Flüge da sind.
+    private func openShot() async {
+        guard ShotTime.isShot else { return }
+        let d = UserDefaults.standard
+        for _ in 0..<14 where !nav.sheetSeen {
+            try? await Task.sleep(for: .milliseconds(500))
+            if let number = d.string(forKey: "shotFlight"), path.isEmpty, let f = flights.first(where: { $0.number == number }) { path = [f.uuid] }
+            if let place = d.string(forKey: "shotEdit"), let f = upcoming.first { editing = Edit(flight: f, start: FlightEditView.Start(rawValue: place) ?? .top) }
+            if d.bool(forKey: "shotSteps") { openShotSteps() }
+            guard d.string(forKey: "shotEdit") != nil || d.bool(forKey: "shotSteps") else { continue }
+            try? await Task.sleep(for: .milliseconds(1200))
+            // Ein Blatt, das zu früh aufgehen soll, verschluckt iOS manchmal: noch einmal.
+            if !nav.sheetSeen { editing = nil; steps = nil }
+        }
+    }
+
+    private func openShotSteps() {
+        guard let next = flights.first(where: { $0.number == "LH400" }), let first = flights.first(where: { $0.number == "OS111" }) else { return }
+        let reason: NextSteps.Reason = first.isCancelled ? .cancelled : Plan.connection(from: first, to: next)?.buffer == .gone ? .gone : .short
+        steps = Steps(reason: reason, first: first, next: next)
+    }
+    #endif
+}
+
+/// Unterzeile auf dem Start. Passt sie nicht, fällt erst „Heute,“ weg, dann wird sie kleiner; bei größter Schrift steht der Zustand darunter.
+struct HeadLineText: View {
+    let line: HeadLine
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(line.text).foregroundStyle(Palette.muted)
+                    if !line.flag.isEmpty { Text(line.flag).font(Schrift.t15b.font).foregroundStyle(color) }
+                }
+                .schrift(.t15).fixedSize(horizontal: false, vertical: true)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    if !line.day.isEmpty { text(line.day + ", " + line.text, 15) }
+                    text(line.text, 15)
+                    text(line.text, 12.75)
+                }
+            }
+        }
+    }
+
+    private var color: Color { line.tone == .bad ? Palette.danger : Palette.ink }
+
+    private func text(_ lead: String, _ size: CGFloat) -> some View {
+        let plain = Schrift(face: .text, size: size, line: 20, style: .subheadline), strong = Schrift(face: .bold, size: size, line: 20, style: .subheadline)
+        let whole = [lead, line.date].filter { !$0.isEmpty }.joined(separator: " · ")
+        let first: Text = Text(line.flag.isEmpty ? whole : whole + " · ").foregroundColor(Palette.muted)
+        let last: Text = Text(line.flag).font(strong.font).foregroundColor(color)
+        return (first + last).schrift(plain).lineLimit(1)
     }
 }

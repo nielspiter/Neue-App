@@ -1,4 +1,4 @@
-# Avinota (Arbeitsordner Apps/Startbahn): Store-Paket (Entwurf, Stand 15.12.2026)
+# Avinota (Arbeitsordner Apps/Startbahn): Store-Paket (Entwurf, Stand 24.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
 Grundlage: App-Stand `claude/flugtracker-leitbild` (noch ohne Prüflauf), `SOLL.md`.
@@ -34,7 +34,7 @@ LOGBUCH
 Flüge, Kilometer, Stunden in der Luft, Flughäfen, Länder und Airlines. Mit Plus als Tabelle teilen.
 
 EHRLICH
-Kein Konto, keine Werbung, kein Zugriff auf Ihr Postfach. Ihre Flüge werden nur in der App auf Ihrem iPhone gespeichert.
+Kein Konto, keine Werbung, kein Zugriff auf Ihr Postfach. Ihre Flüge werden nur in der App auf Ihrem iPhone gespeichert. Name und IBAN für das Schreiben tragen Sie nur im geöffneten Schreiben ein; beides wird nicht gespeichert.
 
 Hinweis: Avinota ruft keine Live-Flugdaten ab. Alle Zeiten tragen Sie selbst ein; sie ändern sich nicht von selbst.
 
@@ -70,7 +70,7 @@ LOGBOOK
 Flights, kilometres, hours in the air, airports, countries and airlines. Share as a table with Plus.
 
 HONEST
-No account, no ads, no access to your mailbox. Your flights are saved only in the app on your iPhone.
+No account, no ads, no access to your mailbox. Your flights are saved only in the app on your iPhone. You enter name and IBAN only in the open letter; neither is stored.
 
 Note: Avinota fetches no live flight data. You enter all times yourself; they do not update by themselves.
 
@@ -106,7 +106,7 @@ CARNET DE VOL
 Vols, kilomètres, heures en l'air, aéroports, pays et compagnies. Partagez-le sous forme de tableau avec Plus.
 
 HONNÊTE
-Pas de compte, pas de publicité, pas d'accès à votre messagerie. Vos vols sont enregistrés uniquement dans l'app sur votre iPhone.
+Pas de compte, pas de publicité, pas d'accès à votre messagerie. Vos vols sont enregistrés uniquement dans l'app sur votre iPhone. Vous saisissez nom et IBAN uniquement dans la lettre ouverte ; rien n'en est enregistré.
 
 Remarque : Avinota ne récupère pas de données de vol en direct. Vous saisissez vous-même tous les horaires ; ils ne se mettent pas à jour seuls.
 
@@ -144,7 +144,7 @@ DIARIO DE VUELOS
 Vuelos, kilómetros, horas en el aire, aeropuertos, países y aerolíneas. Compártalo como tabla con Plus.
 
 HONESTO
-Sin cuenta, sin anuncios, sin acceso a su correo. Sus vuelos se guardan solo en la app de su iPhone.
+Sin cuenta, sin anuncios, sin acceso a su correo. Sus vuelos se guardan solo en la app de su iPhone. El nombre y el IBAN se escriben solo en la carta abierta; no se guardan.
 
 Nota: Avinota no consulta datos de vuelos en directo. Usted introduce todos los horarios; no se actualizan solos.
 
@@ -182,7 +182,7 @@ DIARIO DI VOLO
 Voli, chilometri, ore in volo, aeroporti, paesi e compagnie. Con Plus può condividerlo come tabella.
 
 ONESTO
-Nessun account, nessuna pubblicità, nessun accesso alla sua posta. I suoi voli sono salvati solo nell'app sul suo iPhone.
+Nessun account, nessuna pubblicità, nessun accesso alla sua posta. I suoi voli sono salvati solo nell'app sul suo iPhone. Nome e IBAN si inseriscono solo nella lettera aperta; non vengono salvati.
 
 Nota: Avinota non recupera dati di volo in tempo reale. Tutti gli orari li inserisce lei; non si aggiornano da soli.
 
@@ -220,7 +220,7 @@ DIÁRIO DE VOO
 Voos, quilómetros, horas no ar, aeroportos, países e companhias. Partilhe como tabela com o Plus.
 
 HONESTO
-Sem conta, sem publicidade, sem acesso ao seu e-mail. Os seus voos ficam guardados apenas na app do seu iPhone.
+Sem conta, sem publicidade, sem acesso ao seu e-mail. Os seus voos ficam guardados apenas na app do seu iPhone. O nome e o IBAN são escritos só na carta aberta; não são guardados.
 
 Nota: o Avinota não consulta dados de voo em direto. Todos os horários são introduzidos por si; não se atualizam sozinhos.
 
@@ -258,7 +258,7 @@ LOGBOEK
 Vluchten, kilometers, uren in de lucht, luchthavens, landen en airlines. Met Plus deelt u het als tabel.
 
 EERLIJK
-Geen account, geen reclame, geen toegang tot uw mailbox. Uw vluchten worden alleen in de app op uw iPhone bewaard.
+Geen account, geen reclame, geen toegang tot uw mailbox. Uw vluchten worden alleen in de app op uw iPhone bewaard. Naam en IBAN vult u alleen in de geopende brief in; ze worden niet bewaard.
 
 Let op: Avinota haalt geen live vluchtgegevens op. Alle tijden vult u zelf in; ze worden niet vanzelf bijgewerkt.
 
@@ -296,7 +296,7 @@ DZIENNIK LOTÓW
 Loty, kilometry, godziny w powietrzu, lotniska, kraje i linie lotnicze. W wersji Plus udostępnisz go jako tabelę.
 
 UCZCIWIE
-Bez konta, bez reklam, bez dostępu do Twojej skrzynki pocztowej. Twoje loty są zapisywane tylko w aplikacji na Twoim iPhonie.
+Bez konta, bez reklam, bez dostępu do Twojej skrzynki pocztowej. Twoje loty są zapisywane tylko w aplikacji na Twoim iPhonie. Imię, nazwisko i IBAN wpisuje się tylko w otwartym piśmie; nie są zapisywane.
 
 Uwaga: Avinota nie pobiera danych lotów na żywo. Wszystkie godziny wpisujesz samodzielnie; nie aktualizują się same.
 

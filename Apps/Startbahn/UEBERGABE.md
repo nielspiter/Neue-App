@@ -24,7 +24,7 @@ Kein Wecker (auftraege.md 18.12. 09:00): Chat arbeitet durchgehend; bleibt er st
 - Bildschirme: Flüge (Klappziffer + Bordkarte + Zeitstreifen + Abflugtafel), Suche/Hinzufügen (Nummer, Tag, Treffer, von Hand), Detail, Rechte (Liste + Betrag/Stempel/
   Warum/Frist/Schreiben kopieren), Logbuch (Zähler, „Einmal um die Erde“, CSV mit Plus), Ich (Sprache 8 + „Wie das iPhone“, Erinnerungen, Aussehen, Datenblatt).
 - Beispielflüge beim ersten Start, überall „BEISPIEL“ markiert. Erinnerungen (Check-in 24 h, 3 h) nur mit Plus.
-- Texte: 188 Schlüssel × 8 Sprachen aus `strings_gen.py`; `scripts/check_strings.py` grün. Tests: `Tests/StartbahnTests.swift` (Entfernung, alle EU-261-Stufen und Ausnahmen, Frist, Quelle, Logbuch, Erinnerungen).
+- Texte: 188 Schlüssel × 8 Sprachen in `Resources/*.lproj/Localizable.strings` (dort direkt ändern); `scripts/check_strings.py` grün. Tests: `Tests/StartbahnTests.swift` (Entfernung, alle EU-261-Stufen und Ausnahmen, Frist, Quelle, Logbuch, Erinnerungen).
 - **Nicht kompiliert** (kein Mac, CI-App-Bau pausiert durch scripts/aktive_apps.txt, Commits [skip ci]). Unter-Agent hat den Code gelesen: alle Kern-Aufrufe passen, Tests von Hand nachgerechnet, nur `Self.` in Eu261 ergänzt. Erster echter Bau: Prüflauf (Schritt 5 unten).
 - Astra `frage-design-flugtracker-1`: Lauf 49339915189 wurde abgebrochen; Lauf 49337277988 läuft, 49342735267 wartet → Ergebnis-Datei abwarten, nicht parallel starten.
 

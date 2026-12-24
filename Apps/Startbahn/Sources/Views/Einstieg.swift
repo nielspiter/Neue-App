@@ -1,172 +1,98 @@
 import SwiftUI
 import PhotoCore
 
-/// Eigener Einstieg: erste Seite zeigt das Markenzeichen der App, danach höchstens wenige Fragen als schlichte Zeilen.
-/// Danach geht es im Ablauf des Kerns (`CoreRoot`) weiter.
+/// Die eine Seite vor der App: was sie tut, an einem Beispiel, und was sie kostet. Danach geht es im Ablauf des Kerns (`CoreRoot`) weiter.
 struct Einstieg: View {
-    let fragen: [OnboardingQuestion]
-    let onFertig: (OnboardingAnswers) -> Void
+    let onFertig: () -> Void
 
     @Environment(CoreServices.self) private var core
-    @Environment(\.dynamicTypeSize) private var schriftgroesse
-    @State private var antworten = OnboardingStore.load()
-    /// 0 = Begrüßung, ab 1 die Fragen. `-shotQuestion 1` nur für Bildschirmfotos.
-    @State private var seite = UserDefaults.standard.integer(forKey: "shotQuestion")
-
-    private let s = KassenStil.app
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(spacing: 0) {
-            if seite == 0 || seite > fragen.count { begruessung } else { frage(fragen[seite - 1]) }
+        GeometryReader { geo in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    PageTitle(text: T("q.welcome.title"))
+                    Text(T("q.welcome.b1")).schrift(.t17).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: big ? .infinity : 320, alignment: .leading).padding(.top, big ? 12 : 8)
+                    // Das Bild steht mittig im freien Raum, einen Hauch darüber.
+                    if !big { Spacer(minLength: 24) }
+                    WillkommensBild().padding(.top, big ? 24 : 0).padding(.bottom, big ? 0 : Screen.isSmall ? 54 : 20)
+                    if !big { Spacer(minLength: 0) }
+                }
+                .titlePlace().rand().padding(.bottom, big ? 24 : 0)
+                .frame(maxWidth: .infinity, minHeight: geo.size.height, alignment: .topLeading)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .background(s.grund.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Foot(line: false) {
+                Text(preisHinweis).schrift(.t13).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).padding(.bottom, 12)
+                Button(T("q.finish"), action: onFertig).buttonStyle(BlockButtonStyle()).accessibilityIdentifier("einstiegWeiter")
+            }
+        }
+        .background(Palette.paper.ignoresSafeArea())
     }
 
-    private var begruessung: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("q.welcome.title"))
-                    .font(s.titelGross)
-                    .foregroundStyle(s.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .accessibilityAddTraits(.isHeader)
-                WillkommensBild().padding(.top, Screen.isSmall ? 16 : 32)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.horizontal, 18)
-            .padding(.top, Screen.isSmall ? 28 : 46)
-            .padding(.bottom, 24)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 12) {
-                Text(preisHinweis)
-                    .font(s.klein)
-                    .foregroundStyle(s.leise)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(action: weiter) {
-                    Text(T("q.finish"))
-                        .font(s.textStark)
-                        .foregroundStyle(s.aufAkzent)
-                        .frame(maxWidth: .infinity, minHeight: schriftgroesse.isAccessibilitySize ? 84 : 56)
-                        .background(s.akzent, in: RoundedRectangle(cornerRadius: s.knopfRadius, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("einstiegWeiter")
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
-            .background(s.grund.ignoresSafeArea(edges: .bottom))
-        }
-    }
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     /// Der Preis steht schon hier, nicht erst auf der Bezahlseite.
     private var preisHinweis: String {
         guard let jahr = Tarif.alle(core.purchases).first else { return T("onb.price.none") }
         return jahr.testTage > 0 ? T("onb.price.trial", jahr.testTage, jahr.preis, jahr.zeitraum) : T("onb.price", jahr.preis, jahr.zeitraum)
     }
+}
 
-    @ViewBuilder
-    private func frage(_ frage: OnboardingQuestion) -> some View {
-        HStack {
-            Button { seite -= 1 } label: {
-                Image(systemName: "chevron.left").font(.system(size: 18, weight: .medium)).foregroundStyle(s.tinte).frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(T("pay.back"))
-            Spacer()
-        }
-        .padding(.horizontal, 8)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(frage.title)
-                    .font(s.titel)
-                    .foregroundStyle(s.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                if let zusatz = frage.subtitle {
-                    Text(zusatz).font(s.text).foregroundStyle(s.leise).fixedSize(horizontal: false, vertical: true)
-                }
-                if case .choice(let optionen) = frage.kind {
-                    VStack(spacing: 0) {
-                        ForEach(optionen) { option in
-                            Button { waehle(option.id, frage.id) } label: { zeile(option.title, an: antworten[frage.id] == option.id) }
-                                .buttonStyle(.plain)
-                                .accessibilityAddTraits(antworten[frage.id] == option.id ? .isSelected : [])
-                        }
-                    }
-                    .padding(.top, 12)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-        }
-    }
+/// Ein Beispielflug kurz vor dem Boarding: große Zeit und Startbahn, wie sie am Reisetag dastehen. Ein Bild, nicht tippbar.
+struct WillkommensBild: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private func zeile(_ titel: String, an: Bool) -> some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                Text(titel).font(s.text).foregroundStyle(s.tinte).multilineTextAlignment(.leading)
-                Spacer(minLength: 8)
-                Image(systemName: an ? "checkmark" : "chevron.right").font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(an ? s.akzent : s.leise)
-            }
-            .padding(.vertical, 8)
-            .frame(minHeight: 56)
-            Rectangle().fill(s.linie).frame(height: 1)
-        }
-        .contentShape(Rectangle())
-    }
+    /// Feste Zeiten, keine echten: Los 04:20, Boarding 06:10, Abflug 06:50, gezeigt 45 Minuten vorher.
+    static let tag: TravelDay = {
+        let ab = Date(timeIntervalSinceReferenceDate: 6 * 3600 + 50 * 60)
+        return TravelDay(departure: ab, arrival: ab.addingTimeInterval(85 * 60), leave: ab.addingTimeInterval(-150 * 60),
+                         boarding: ab.addingTimeInterval(-40 * 60))
+    }()
 
-    private func waehle(_ antwort: String, _ frage: String) {
-        antworten[frage] = antwort
-        OnboardingStore.save(antworten)
-        weiter()
-    }
-
-    private func weiter() {
-        if seite < fragen.count { seite += 1 } else {
-            OnboardingStore.save(antworten)
-            onFertig(antworten)
+    var body: some View {
+        let big = typeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("sample.tag")).schrift(.t13).foregroundStyle(Palette.muted)
+            BigTime(text: "06:10", size: Screen.isSmall ? 84 : 96).padding(.top, Screen.isSmall ? 4 : 8)
+            DepartureRunway(day: Self.tag, now: Self.tag.departure.addingTimeInterval(-45 * 60), zone: TimeZone(identifier: "UTC"))
+                .padding(.top, big ? 12 : 16)
         }
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("sample.tag") + ": " + T("runway.boarding") + " 06:10, " + T("detail.departure") + " 06:50")
+        .accessibilityAddTraits(.isImage)
     }
 }
 
 /// Wurzel der App: eigener Einstieg, dann der Ablauf des Kerns; die eigene Bezahlseite liegt darüber.
 struct AppWurzel<Danach: View>: View {
-    let fragen: [OnboardingQuestion]
-    let onAntworten: (OnboardingAnswers) -> Void
     @ViewBuilder let danach: () -> Danach
 
     @Environment(CoreServices.self) private var core
-    /// Stand des Einstiegs im Kern: 0 = Fragen, 1 = Plan, 2 = Hauptbereich.
+    /// Stand des Einstiegs im Kern: 0 = Begrüßung, 1 = Plan, 2 = Hauptbereich.
     @AppStorage("core.stage") private var stufe = 0
     @Bindable private var kasse = Kasse.shared
 
-    init(fragen: [OnboardingQuestion], onAntworten: @escaping (OnboardingAnswers) -> Void, @ViewBuilder danach: @escaping () -> Danach) {
-        self.fragen = fragen
-        self.onAntworten = onAntworten
-        self.danach = danach
-    }
+    init(@ViewBuilder danach: @escaping () -> Danach) { self.danach = danach }
 
     var body: some View {
-        Group {
-            if stufe == 0 {
-                Einstieg(fragen: fragen) { antworten in
-                    onAntworten(antworten)
-                    withAnimation(.easeInOut) { stufe = 1 }
-                }
-            } else {
-                danach()
+        GeometryReader { geo in
+            Group {
+                if stufe == 0 { Einstieg { withAnimation(.easeInOut) { stufe = 1 } } } else { danach() }
             }
-        }
-        .fullScreenCover(isPresented: $kasse.offen) {
-            Bezahlseite { kasse.offen = false }
-                .environment(core)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .fullScreenCover(isPresented: $kasse.offen) {
+                Bezahlseite { kasse.offen = false }
+                    .environment(core)
+            }
+            .environment(\.safeTop, geo.safeAreaInsets.top)
         }
         .mitUhr()
     }
