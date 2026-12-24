@@ -456,7 +456,7 @@ struct BargainCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
                     }
-                    .tint(theme.link)
+                    .tint(NewSurface.isOn ? SurfaceStyle.current.secondaryText.color : theme.link)
                 }
             }
         }

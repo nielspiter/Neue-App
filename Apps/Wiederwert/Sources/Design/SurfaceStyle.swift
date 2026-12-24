@@ -333,7 +333,12 @@ struct SurfacePrimaryButtonStyle: ButtonStyle {
 
 private struct SurfacePrimaryButtonBody: View {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
     let configuration: ButtonStyleConfiguration
+
+    private func shape(_ style: SurfaceStyle) -> AnyShape {
+        typeSize.isAccessibilitySize ? AnyShape(RoundedRectangle(cornerRadius: 30, style: .continuous)) : AnyShape(style.buttonClipShape)
+    }
 
     var body: some View {
         let style = SurfaceStyle.current
@@ -344,7 +349,7 @@ private struct SurfacePrimaryButtonBody: View {
             .foregroundColor(colors.text.color)
             .padding(.horizontal, style.spacing.m)
             .frame(maxWidth: .infinity, minHeight: style.effectiveButtonHeight)
-            .background(colors.fill.color, in: style.buttonClipShape)
+            .background(colors.fill.color, in: shape(style))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

@@ -322,11 +322,16 @@ struct OfferListSheet: View {
             .pageGround()
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !shown.isEmpty {
+                    let waiting = Video12Offer.publishOrder(shown.flatMap { Video12Offer.resumable($0) })
                     BottomArea {
-                        Button { publishing = Video12Offer.publishOrder(chosen) } label: { Text(T("ww277.offer.publish", chosen.count)) }
-                            .buttonStyle(SurfacePrimaryButtonStyle())
-                            .disabled(chosen.isEmpty)
-                            .accessibilityIdentifier("publishOffers")
+                        if chosen.isEmpty, !waiting.isEmpty {
+                            ResumeButton(cells: waiting) { publishing = waiting }
+                        } else {
+                            Button { publishing = Video12Offer.publishOrder(chosen) } label: { Text(T("ww277.offer.publish", chosen.count)) }
+                                .buttonStyle(SurfacePrimaryButtonStyle())
+                                .disabled(chosen.isEmpty)
+                                .accessibilityIdentifier("publishOffers")
+                        }
                     }
                 }
             }

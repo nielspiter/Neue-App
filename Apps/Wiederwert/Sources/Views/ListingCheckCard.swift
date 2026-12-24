@@ -319,7 +319,7 @@ struct FactsCheckSection: View {
                     // WW-0159: Stand der Belege, nicht „Antippen“ (der Tipp klappt nur auf).
                     .accessibilityValue(proofs.allSatisfy { confirmed.contains($0.id) } ? T("check.proofs.done") : T("check.proofs.open"))
                 }
-                .tint(theme.link)
+                .tint(NewSurface.isOn ? SurfaceStyle.current.secondaryText.color : theme.link)
             }
             if !infos.isEmpty {
                 // Fehlendes (z. B. Material) als kurze Nebenzeile: nichts zu bestätigen, kommt nicht ins Inserat.

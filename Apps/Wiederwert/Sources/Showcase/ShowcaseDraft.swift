@@ -392,13 +392,16 @@ struct PriceBeforeOffer: View {
     /// Betrag, den der Knopf darunter übernimmt; `nil` = es gibt noch keinen.
     let suggested: String?
     let onChange: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let style = SurfaceStyle.current
+        let large = typeSize.isAccessibilitySize
         Button(action: onChange) {
             Text(suggested == nil ? T("show.offer.missing.one", BoerseAssistant.fieldName(.price)) + " · " + T("price.step.title")
-                 : T("show.offer.suggested"))
+                 : T(large ? "result.tag.suggested" : "show.offer.suggested"))
                 .font(.subheadline.weight(.medium))
+                .underline(large && suggested != nil)
                 .foregroundStyle(suggested == nil ? style.accentText.color : style.secondaryText.color)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

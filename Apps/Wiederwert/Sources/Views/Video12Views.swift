@@ -51,7 +51,7 @@ struct MarketStateSection: View {
                     if special {
                         ProfileToggleLabel(title: row.name, note: row.stateText, stamp: row.stamp)
                     } else {
-                        Text(row.name).fixedSize(horizontal: false, vertical: true)
+                        Text(row.name).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     }
                     if row.chosen {
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
