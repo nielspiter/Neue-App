@@ -287,9 +287,27 @@ final class LibraryStore {
         } else if Self.ignoresChanges {
             return
         } else {
+            dayChanged()
             await sync()
             if needsScan { await scan() }
         }
+    }
+
+    /// Beginn des heutigen Tages. Wechselt er, während die App offen ist, stimmen Gratis-Zähler, Abgelaufenes und Monat sofort wieder.
+    private(set) var today: Date = Calendar.current.startOfDay(for: .now)
+
+    /// Neuer Tag (oder Rückkehr in die App): Screenshots neu einordnen und den voreingestellten Monat des Durchgangs nachziehen.
+    func dayChanged(now: Date = .now) {
+        let start = Calendar.current.startOfDay(for: now)
+        if start != today { today = start }
+        guard !isDemo, let current = base else { return }
+        var next = current
+        next.placeScreenshots(now: now)
+        // Nicht mitten im Durchgang und nicht gegen die eigene Wahl.
+        if chosenMonth == nil, !showsPass { next.passMonth = PassMonth.preset(now: now) }
+        guard next.expired.map(\.id) != current.expired.map(\.id) || next.oldScreenshots.map(\.id) != current.oldScreenshots.map(\.id)
+                || next.passMonth != current.passMonth else { return }
+        install(next)
     }
 
     func scan() async {
@@ -579,7 +597,7 @@ final class LibraryStore {
     }
 
     /// Wie viele man diesen Monat noch gratis löschen kann.
-    var freeLeft: Int { allowance.remaining(now: .now) }
+    var freeLeft: Int { allowance.remaining(now: max(today, .now)) }
 
     // MARK: Erinnerung „Monats-Lichtung“ (lokal, am 1. um 9:00)
 

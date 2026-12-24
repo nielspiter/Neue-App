@@ -20,8 +20,14 @@ struct ExpiryFinding: Equatable, Codable, Sendable {
     /// Nur „sicher“, wenn die App das ganze Bild verstanden hat (`SureRule`). Nur das wird vorausgewählt.
     var isSure: Bool { dateFromText && confidence >= ExpiryParser.sureConfidence }
 
-    func isExpired(now: Date, calendar: Calendar = .current) -> Bool {
-        calendar.startOfDay(for: now) > calendar.startOfDay(for: expiresOn)
+    func isExpired(now: Date, calendar: Calendar = .current) -> Bool { Self.isOver(expiresOn, now: now, calendar: calendar) }
+
+    /// Vorbei erst nach einem vollen Tag Abstand: Ein Nachtflug vom 24. landet am 25., ein Konzert endet nach Mitternacht, und in einer
+    /// anderen Zeitzone ist hier schon der nächste Tag, während die Bordkarte noch gebraucht wird.
+    static func isOver(_ day: Date, now: Date, calendar: Calendar = .current) -> Bool {
+        let start = calendar.startOfDay(for: day)
+        guard let safe = calendar.date(byAdding: .day, value: 1, to: start) else { return false }
+        return calendar.startOfDay(for: now) > calendar.startOfDay(for: safe)
     }
 }
 

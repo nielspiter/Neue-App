@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import PhotoCore
 
@@ -44,6 +45,8 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await store.refresh() } }
         }
+        // Die App ist um Mitternacht offen.
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in store.dayChanged() }
         #if DEBUG
         .task { await UITestSupport.scrollDownIfAsked() }
         .overlay(alignment: .top) { if UITestSupport.isOn { UITestPanel() } }

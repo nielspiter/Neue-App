@@ -3,7 +3,18 @@
 Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/speicher-leitbild` (von hebc7k) · Koordination auf `cznay1`
 (koordination/projektseite/projekte/speicher.json, entscheidungen/speicher.md, HUERDEN.md).
 
-## Stand 22.12.2026 nachts (Zugang 2, dritter Durchgang nach „Lauf 2“) – ZUERST LESEN
+## Stand 24.12.2026 (vierter Durchgang) – ZUERST LESEN
+- **Vorbei erst nach einem vollen Tag Abstand** (`ExpiryFinding.isOver`): Nachtflug, Konzert nach Mitternacht, andere Zeitzone.
+- **Letzte Prüfung** (`DeletionGuard`) stoppt Favoriten und Behaltenes jetzt in jedem Bereich, auch bei alten Screenshots und Videos.
+- **Serienaufnahmen** (`LibItem.isBurst`) sind in der Fotos-App ein Stapel: nie Kopie, nie schwächeres Bild, im Durchgang steht es dabei.
+  `ReportArchive.version` = 2.
+- **Abfrage der Mediathek** nur noch über `SystemPhotoSource.fetchOptions()`; Zählen und Durchsehen müssen dieselbe benutzen.
+- **Neuer Tag**, während die App offen ist: `LibraryStore.dayChanged` (Abgelaufenes, Gratis-Zähler, Monat des Durchgangs).
+- **Schrift** IBM Plex Sans (`Resources/Fonts`, SIL OFL 1.1, `LType`): in den Kern über `theme.typeface`. Systemschrift nur noch in gezeichneten Beispielen.
+- **Wiederherstellen** über `restorePurchases()` mit Antwort (`RestoreNote`); Mitteilung vor Testende sagt nicht mehr „morgen“.
+- Tests: `VierterDurchgangTests`. Ohne Mac geschrieben, der erste CI-Lauf steht aus, ebenso neue Bildschirmfotos mit der neuen Schrift.
+
+## Stand 22.12.2026 nachts (Zugang 2, dritter Durchgang nach „Lauf 2“)
 - **„Sicher vorbei“ ist umgedreht** (`Engine/SureRule.swift`): nicht mehr „kein verdächtiges Wort gefunden“, sondern „alles verstanden“. Sicher ist nur eine
   Bordkarte mit genau einer Flugnummer oder ein Ticket mit Sitzplatz, mit genau einem benannten Tag, und nach dem Streichen aller bekannten Angaben darf kein
   Buchstabe und keine Ziffer übrig bleiben. Neue Wörter in `labels` nur, wenn sie nichts über Dauer, Gültigkeit, Preis, Umbuchung oder Rückweg sagen können.

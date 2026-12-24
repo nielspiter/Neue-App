@@ -97,15 +97,22 @@ final class SystemPhotoSource: PhotoSource {
     /// `remembers` = false für eine einzelne Messung zwischendurch: ohne den Zwischenspeicher zu laden.
     init(remembers: Bool = true) { known = remembers ? FileCache.load() : [:] }
 
-    func items() -> [LibItem] {
+    /// Bilder und Videos der eigenen Mediathek, ohne geteilte Alben und ohne vom Computer Übertragenes: Beides kann die App nicht löschen.
+    static func fetchOptions() -> PHFetchOptions {
         let options = PHFetchOptions()
+        options.includeAssetSourceTypes = [.typeUserLibrary]
+        options.predicate = NSPredicate(format: "mediaType == %d OR mediaType == %d", PHAssetMediaType.image.rawValue, PHAssetMediaType.video.rawValue)
+        return options
+    }
+
+    func items() -> [LibItem] {
+        let options = Self.fetchOptions()
         options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
         var result: [LibItem] = []
         let all = PHAsset.fetchAssets(with: options)
         result.reserveCapacity(all.count)
         assets.reserveCapacity(all.count)
         all.enumerateObjects { asset, _, _ in
-            guard asset.mediaType == .image || asset.mediaType == .video else { return }
             self.assets[asset.localIdentifier] = asset
             let measured = self.known[asset.localIdentifier].flatMap { $0.changed == Self.changed(asset) ? $0.bytes : nil }
             result.append(Self.item(for: asset).sized(measured))
@@ -127,7 +134,7 @@ final class SystemPhotoSource: PhotoSource {
             : SizeEstimate.photo(width: asset.pixelWidth, height: asset.pixelHeight, screenshot: screenshot)
         return LibItem(id: asset.localIdentifier, bytes: bytes, date: asset.creationDate, isVideo: video, duration: asset.duration,
                        pixelWidth: asset.pixelWidth, pixelHeight: asset.pixelHeight, isScreenshot: screenshot,
-                       isFavorite: asset.isFavorite, isEstimate: true)
+                       isFavorite: asset.isFavorite, isEstimate: true, isBurst: asset.representsBurst)
     }
 
     private static func changed(_ asset: PHAsset) -> Double { asset.modificationDate?.timeIntervalSince1970 ?? 0 }
@@ -374,7 +381,9 @@ enum FileCache {
 /// Die letzte Durchsicht. Beim nächsten Start ist sie sofort da, erneuert wird im Hintergrund (Nachprüfung 22.12.2026, Fehler 17).
 enum ReportArchive {
     /// Bei jeder Änderung am Aufbau des Berichts oder an den Regeln für Vorschläge erhöhen.
-    static let version = 1
+    static let version = 2
+    /// Dateien früherer Fassungen
+    private static let old = ["durchsicht-v1-3.plist", "durchsicht-v1-4.plist"]
 
     static var url: URL? { CacheFile.url("durchsicht-v\(version)-\(ReadingCache.version).plist") }
 
@@ -386,10 +395,15 @@ enum ReportArchive {
         return report
     }
 
-    static func save(_ report: LibraryReport, to file: URL? = nil) { CacheFile.save(report, to: file ?? url) }
+    static func save(_ report: LibraryReport, to file: URL? = nil) {
+        CacheFile.save(report, to: file ?? url)
+        removeOld()
+    }
+
     static func clear() {
         CacheFile.remove(url)
-        // Rest einer früheren Fassung
-        CacheFile.remove(CacheFile.url("durchsicht-v1-3.plist"))
+        removeOld()
     }
+
+    private static func removeOld() { for name in old { CacheFile.remove(CacheFile.url(name)) } }
 }

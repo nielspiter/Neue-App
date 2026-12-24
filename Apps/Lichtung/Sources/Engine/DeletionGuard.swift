@@ -4,7 +4,7 @@ import Photos
 /// Die eine letzte Prüfung vor jedem Löschen, egal aus welchem Bereich. Sie verlässt sich nicht auf die gezeigte Liste, sondern
 /// sieht nach, was es in der Mediathek wirklich noch gibt und was in der App schon entschieden wurde. Vier Regeln:
 /// 1. Von jedem Motiv (Serie und Kopien zusammen) bleibt ein Bild, das noch da und nicht selbst vorgemerkt ist.
-/// 2. Favoriten und bewusst Behaltenes werden aus keinem Vorschlag gelöscht.
+/// 2. Favoriten und bewusst Behaltenes werden aus keinem Bereich gelöscht.
 /// 3. Wer ein vorgemerktes Bild danach zum Favoriten macht, will es behalten: Es kommt vom Stapel.
 /// 4. Im Durchgang darf man jedes Bild selbst wegwischen; bliebe von einem Motiv nichts übrig, fragt die App vorher ausdrücklich.
 enum DeletionGuard {
@@ -48,10 +48,10 @@ enum DeletionGuard {
         var touched = groups(report).filter { $0.contains { wanted.contains($0) } }
 
         if let area {
-            // Vorschläge der App: nie ein Favorit, nie etwas bewusst Behaltenes.
-            let suggested: Set<AreaKind> = [.expired, .series, .duplicates]
+            // In jedem Bereich: nie ein Favorit, nie etwas bewusst Behaltenes. Auch bei selbst Gewähltem (alte Screenshots, Videos)
+            // heißt ein Herz, das erst nach dem Auswählen kam: Es soll bleiben.
             let stays = choices.protected
-            if suggested.contains(area), ids.contains(where: { library[$0] == true || stays.contains($0) }) { return .changed }
+            if ids.contains(where: { library[$0] == true || stays.contains($0) }) { return .changed }
             // In dem Bereich selbst muss in jeder einzelnen Gruppe das versprochene Bild noch da sein.
             if area == .series { touched += (report?.series ?? []).map { $0.members.map(\.id) }.filter { $0.contains { wanted.contains($0) } } }
             if area == .duplicates { touched += (report?.duplicates ?? []).map { $0.items.map(\.id) }.filter { $0.contains { wanted.contains($0) } } }
@@ -111,15 +111,22 @@ final class SystemPhotoLibrary: NSObject, PhotoLibraryServing, PHPhotoLibraryCha
         return result
     }
 
-    func assetCount() -> Int { PHAsset.fetchAssets(with: nil).count }
+    /// Dieselbe Abfrage wie die Durchsicht, sonst passten die Zahlen nie zusammen und die App sähe bei jedem Öffnen neu durch.
+    func assetCount() -> Int { PHAsset.fetchAssets(with: SystemPhotoSource.fetchOptions()).count }
 
     func delete(_ ids: [String]) async throws -> Set<String> {
-        let before = Set(status(of: ids).keys)
+        // Ein einziges Bild, das iOS nicht löschen lässt (etwa vom Computer übertragen), würde sonst den ganzen Auftrag scheitern lassen.
+        var allowed: [String] = []
+        PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil).enumerateObjects { asset, _, _ in
+            if asset.canPerform(.delete) { allowed.append(asset.localIdentifier) }
+        }
+        guard !allowed.isEmpty else { return [] }
+        let targets = allowed
         try await PHPhotoLibrary.shared().performChanges {
-            PHAssetChangeRequest.deleteAssets(PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil))
+            PHAssetChangeRequest.deleteAssets(PHAsset.fetchAssets(withLocalIdentifiers: targets, options: nil))
         }
         // Gezählt wird nur, was wirklich weg ist.
-        return before.subtracting(status(of: ids).keys)
+        return Set(targets).subtracting(status(of: targets).keys)
     }
 
     func observe(_ onChange: @escaping @Sendable () -> Void) {

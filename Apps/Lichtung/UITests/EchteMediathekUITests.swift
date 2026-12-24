@@ -73,13 +73,13 @@ final class EchteMediathekUITests: XCTestCase {
 
     /// Fragt nach dem Zugriff und erlaubt ihn, falls er nicht schon vom Prüf-Lauf erteilt ist (Schema: `simctl privacy grant`).
     private func allowAccess(_ app: XCUIApplication) {
-        let allow = app.buttons["Zugriff erlauben"]
+        let allow = app.buttons["access.ask"]
         guard allow.waitForExistence(timeout: 15) else { return }
         allow.tap()
         answer(["Allow Full Access", "Vollen Zugriff erlauben", "Allow Access to All Photos", "Zugriff auf alle Fotos erlauben"], in: app)
     }
 
-    /// Läuft nach dem großen Ablauf: Zugriff zurücksetzen, „Zugriff erlauben“ muss die iOS-Abfrage zeigen und danach durchsehen.
+    /// Läuft nach dem großen Ablauf: Zugriff zurücksetzen, „Weiter“ muss die iOS-Abfrage zeigen und danach durchsehen.
     func testZugriffWirdErfragt() {
         let app = XCUIApplication()
         app.resetAuthorizationStatus(for: .photos)

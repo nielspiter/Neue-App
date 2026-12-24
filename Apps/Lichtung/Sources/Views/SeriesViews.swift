@@ -186,7 +186,7 @@ struct SeriesDetailView: View {
             // Die Wahl steht im Bericht selbst: Sie gilt auch für „alle Vorschläge löschen“ und bleibt gemerkt.
             let k = s.keepIndex
             let away = s.deletable().map(\.item)
-            StatementPage(title: T("series.ask"), trailing: AnyView(position(s)),
+            StatementPage(title: T("series.ask"), trailing: AnyView(position(s)), trailingIsText: true,
                           pinned: AnyView(SelectionTotal(items: away, title: T("total.away", away.count), note: large ? nil : T("total.undo")) { showsInfo = true }),
                           foot: AnyView(button(away))) {
                 if !large {
@@ -207,8 +207,7 @@ struct SeriesDetailView: View {
                     .buttonStyle(.plain)
                 }
                 .padding(.top, 4)
-                DashRule().padding(.vertical, 4)
-                measures(s, k)
+                measures(s, k).padding(.top, 6)
             }
             .mediaViewer($viewing)
             .alert(T("expired.hint.short"), isPresented: $showsInfo) {

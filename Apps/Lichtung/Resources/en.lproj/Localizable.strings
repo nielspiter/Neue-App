@@ -1,7 +1,6 @@
 /* FotoSaldo – Texte (en) */
-"access.allow" = "Allow access";
 "access.b1" = "Text recognition finds date and type in screenshots.";
-"access.b2" = "Sharpness and faces decide the best shot of a series.";
+"access.b2" = "FotoSaldo finds the best shot of a series by sharpness and faces.";
 "access.b3" = "Nothing is deleted before you and iOS confirm.";
 "access.body" = "Detection runs with Apple’s image recognition right on the iPhone. FotoSaldo never uploads your photos and needs no account.";
 "access.continue" = "Continue";
@@ -75,7 +74,7 @@
 "kind.voucher" = "Voucher";
 "limit.body" = "You deleted %2$d photos in %1$@. Browsing stays free – deleting again from %3$@, or now with FotoSaldo Full.";
 "limit.later" = "Later – wait until %@";
-"limit.title" = "Limit reached: %1$d of %2$d";
+"limit.title" = "%1$d of %2$d used";
 "me.access" = "Photo access";
 "me.access.denied" = "off – turn on";
 "me.access.full" = "full";
@@ -127,7 +126,7 @@
 "reason.tooBright" = "too bright";
 "reason.tooDark" = "too dark";
 "reason.yourChoice" = "Your choice";
-"reminder.body" = "Last month in five minutes: expired first, then series.";
+"reminder.body" = "Last month is ready: expired first, then series.";
 "reminder.title" = "Monthly review";
 "scan.running" = "FotoSaldo is looking through your library …";
 "scan.running.detail" = "On the iPhone, nothing uploaded. With many photos this takes a few minutes.";
@@ -157,7 +156,7 @@
 "tab.pass.label" = "Start monthly review";
 "tab.series" = "Series";
 "tab.start" = "FotoSaldo";
-"videos.count" = "in %d videos over 100 MB";
+"videos.count" = "%d videos over 100 MB";
 "videos.empty" = "No videos over 100 MB.";
 "videos.from" = "Video from %@";
 "videos.icloud" = "“about” = estimated size, because the video is only in iCloud. Deleting it then saves little space on the iPhone.";
@@ -202,6 +201,7 @@
 "old.unreadable" = "%d screenshots could not be read, usually because they are only in iCloud. “Select all” skips them.";
 "old.readMore" = "Read %d more";
 "pass.hint.series" = "a similar, better photo stays";
+"pass.burst" = "burst, this affects the whole stack";
 "pass.hint.duplicate" = "exact copy, the original stays";
 "pass.month" = "Choose month, now %@";
 "pass.none.title" = "No photos here.";
@@ -250,7 +250,9 @@
 "kern.paywall.charge" = "%d days free, the first charge comes only after that.";
 "kern.paywall.fine" = "%1$d days free, then the price on the button. Renews automatically. Cancel anytime, at the latest 24 hours before the end.";
 "kern.du.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
-"kern.du.trialEnds" = "Your free trial ends tomorrow. If you'd like to continue, you don't need to do anything.";
+"kern.du.unreachable" = "The App Store isn’t responding right now, so we can’t tell yet whether there is a purchase. Please try again later.";
+"me.restore.offline.title" = "App Store unavailable";
+"kern.du.trialEnds" = "Your free trial ends soon. If you don’t want to continue, cancel at least 24 hours before it ends: iPhone Settings, your name, Subscriptions.";
 "kern.du.remind.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
 "kern.du.remind" = "We will remind you on day %d with a notification before the free trial ends.";
 "kern.du.cancel" = "Cancel anytime directly with Apple, also during the free days.";

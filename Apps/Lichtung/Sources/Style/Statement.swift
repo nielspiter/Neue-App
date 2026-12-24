@@ -10,6 +10,8 @@ struct StatementPage<Content: View>: View {
     let title: String
     /// Rechts neben dem Titel (Stand, Teilen, Schließen).
     var trailing: AnyView? = nil
+    /// Das rechts ist Text, kein Knopf: Bei Bedienhilfen-Schrift rückt es unter den Titel, sonst bräche der Titel mitten im Wort um.
+    var trailingIsText = false
     /// Zurück-Pfeil, wenn die Seite aus einer anderen geöffnet wurde. Blätter und Vollbild-Seiten haben ein eigenes Schließen.
     var allowsBack = true
     /// Bleibt über der Abrisskante stehen (die Summe der Auswahl).
@@ -23,7 +25,7 @@ struct StatementPage<Content: View>: View {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        PageTitle(title: title, trailing: trailing, allowsBack: allowsBack)
+                        PageTitle(title: title, trailing: trailing, trailingIsText: trailingIsText, allowsBack: allowsBack)
                         content()
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -41,6 +43,8 @@ struct StatementPage<Content: View>: View {
                 }
             }
             .background(LStyle.card.ignoresSafeArea(edges: .top))
+            // Beim Rollen steht nie Text hinter Uhr und Kamera, auch auf Seiten ohne Menüleiste (Begrüßung, Fotozugriff).
+            .overlay(alignment: .top) { Color.clear.frame(height: 1).background(LStyle.card, ignoresSafeAreaEdges: .top) }
             TearEdge()
             StatementFoot(foot: foot)
         }
@@ -69,11 +73,21 @@ struct StatementFoot: View {
 struct PageTitle: View {
     let title: String
     var trailing: AnyView? = nil
+    var trailingIsText = false
     var allowsBack = true
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isPresented) private var isPresented
 
     var body: some View {
+        let below = trailingIsText && typeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 2) {
+            line(showsTrailing: !below)
+            if below, let trailing { trailing }
+        }
+    }
+
+    private func line(showsTrailing: Bool) -> some View {
         HStack(alignment: .center, spacing: 8) {
             if allowsBack && isPresented {
                 Button { dismiss() } label: {
@@ -87,9 +101,10 @@ struct PageTitle: View {
             }
             Text(title).lFont(.head(28)).foregroundStyle(LStyle.fg)
                 .minimumScaleFactor(0.8)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
-            if let trailing { trailing }
+            if showsTrailing, let trailing { trailing }
         }
         .frame(minHeight: 44)
     }
@@ -243,7 +258,7 @@ struct TotalRow: View {
                     if let action {
                         Button(action: action) {
                             HStack(spacing: 5) {
-                                Text(note).font(.system(.footnote, weight: isLink ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
+                                Text(note).font(LType.font(.footnote, isLink ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
                                 if !isLink { Image(systemName: "info.circle").font(.system(size: 13)) }
                             }
                             .foregroundStyle(isLink ? LStyle.link : LStyle.mute)
@@ -258,7 +273,7 @@ struct TotalRow: View {
                 }
             }
             Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 4) {
+            VStack(alignment: .trailing, spacing: 2) {
                 Text(value).lFont(.mono(size, .semibold)).foregroundStyle(LStyle.fg).lineLimit(1)
                 DoubleRule()
             }
@@ -290,7 +305,7 @@ struct Saldo: View {
     var isFinal = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 if circa { Text(T("size.circa")).lFont(.display(24)).foregroundStyle(LStyle.sub) }
                 Text(number).lFont(.display(64)).foregroundStyle(LStyle.fg).lineLimit(1)

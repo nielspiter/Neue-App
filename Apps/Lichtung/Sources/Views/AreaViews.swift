@@ -156,16 +156,19 @@ struct OldScreenshotsView: View {
             if allOn { selected.subtract(read) } else { selected.formUnion(read) }
         }
         .textRole(.bodyStrong).foregroundStyle(LStyle.link).buttonStyle(.plain).lineLimit(1).minimumScaleFactor(0.7)
+        .frame(minHeight: 44)
 
-        StatementPage(title: AreaKind.oldScreenshots.title, trailing: read.isEmpty ? nil : AnyView(toggleAll),
+        StatementPage(title: AreaKind.oldScreenshots.title,
                       pinned: shots.isEmpty ? nil : AnyView(SelectionTotal(items: chosen, note: T("total.undo")) { showsInfo = true }),
                       foot: shots.isEmpty ? nil : AnyView(button)) {
             Text(T("old.detail", shots.count)).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
             if !unread.isEmpty { unreadNote(unread.count).padding(.top, 10) }
+            // Unter dem Text statt neben dem Titel: So bleibt „Alte Screenshots“ einzeilig.
+            if !read.isEmpty { toggleAll }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 74), spacing: 8)], spacing: 8) {
                 ForEach(shots) { shot in cell(shot, isUnread: unread.contains(shot.id)) }
             }
-            .padding(.top, 12)
+            .padding(.top, read.isEmpty ? 12 : 2)
         }
         .mediaViewer($viewing)
         .alert(T("expired.hint.short"), isPresented: $showsInfo) {
@@ -215,7 +218,7 @@ struct OldScreenshotsView: View {
             .overlay(alignment: .topTrailing) { CheckBox(on: on).background(Circle().fill(LStyle.card.opacity(0.8))).padding(5) }
             .overlay(alignment: .bottom) {
                 if isUnread {
-                    Text(T("old.badge")).font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(T("old.badge")).lFont(.mono(11, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
                         .foregroundStyle(LStyle.fg).padding(.horizontal, 6).padding(.vertical, 3)
                         .background(Capsule().fill(LStyle.card.opacity(0.92))).padding(5)
                 }

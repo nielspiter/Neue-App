@@ -118,7 +118,8 @@ private struct DemoScreenshot: View {
                     Image(systemName: "airplane").font(.system(size: 9 * u))
                     Text(route.1)
                 }
-                .font(.system(size: 20 * u, weight: .bold))
+                .font(.system(size: 18 * u, weight: .bold))
+                .minimumScaleFactor(0.6)
                 HStack {
                     ForEach(["Gate C36", "14A", "06:55"], id: \.self) { Text($0); if $0 != "06:55" { Spacer(minLength: 0) } }
                 }

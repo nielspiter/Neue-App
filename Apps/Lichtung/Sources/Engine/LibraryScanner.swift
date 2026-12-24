@@ -52,7 +52,7 @@ final class LibraryScanner {
 
         // 4. Kopien: gleiche Maße und fast gleiches Vorschaubild, dann entscheidet der Dateiinhalt
         let candidates = report.items.compactMap { item -> SeriesCandidate? in
-            guard !item.isVideo, !item.isScreenshot, let d = item.date else { return nil }
+            guard !item.isVideo, !item.isScreenshot, !item.isBurst, let d = item.date else { return nil }
             return SeriesCandidate(id: item.id, date: d, pixelWidth: item.pixelWidth, pixelHeight: item.pixelHeight)
         }
         report.duplicates = await findCopies(candidates, byID: byID, sizes: &sizes, unchecked: &report.copiesUnchecked) { progress(0.45 + 0.2 * $0) }

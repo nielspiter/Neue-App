@@ -28,7 +28,7 @@ Stand: 18.12.2026, erster echter Bau grün (34 Tests), Archiv für TestFlight ge
 2. Eigener Gratis-Zähler: Lichtung zählt Löschungen je Monat (150), nicht Auswertungen. Profil und Bezahlseite sollten einen
    App-eigenen Zähler anzeigen können (jetzt `freeScans: 0` und eigene Zeile im Profil).
 3. (erledigt 22.12.2026: Kern-Texte in 8 Sprachen, Kern-Stand 4e7bac5b8 übernommen)
-4. Schriften Geist / Geist Mono (Entwurf) sind nicht eingebunden; `Style.swift` nutzt Systemschrift + Monospace.
+4. (erledigt 24.12.2026: eigene Schrift IBM Plex Sans über `theme.typeface`; `textRole` und die Menüleiste des Kerns folgen ihr)
 4a. `Config/L10n.swift`: Der Kern nimmt Texte, Zahlen und Datum immer in der iPhone-Sprache. FotoSaldo hat eine eigene Sprachwahl und legt darum
    alle Kern-Texte der gewählten Sprache über `texts:` darüber (`CoreStrings`). Nicht lösbar in der App: `Date.formatted` und `Locale.current` im Kern
    (Tag der ersten Abbuchung). Wunsch: `CoreText.language`/`CoreText.locale` setzbar machen und überall verwenden.

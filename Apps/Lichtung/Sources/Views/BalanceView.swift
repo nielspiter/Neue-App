@@ -53,7 +53,7 @@ struct BalanceView: View {
         .alert(T("balance.undoTitle"), isPresented: $showsHelp) {
             Button(T("action.ok"), role: .cancel) {}
         } message: {
-            Text(T("balance.explain") + "\n\n"
+            Text(T("balance.explain") + "\n\n" + T("balance.notMeasured") + "\n\n"
                  + [T("balance.step1"), T("balance.step2"), T("balance.step3"), T("balance.step4")].joined(separator: " › "))
         }
     }
@@ -69,10 +69,10 @@ struct BalanceView: View {
     /// Eine Zeile plus Verweis; die ganze Erklärung öffnet sich auf Tippen.
     private var help: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(T("balance.helpLine")).font(.system(.subheadline)).foregroundStyle(LStyle.sub)
+            Text(T("balance.helpLine")).font(LType.font(.subheadline)).foregroundStyle(LStyle.sub)
                 .fixedSize(horizontal: false, vertical: true)
             Button { showsHelp = true } label: {
-                Text(T("balance.helpLink")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(LStyle.link)
+                Text(T("balance.helpLink")).font(LType.font(.subheadline, .semibold)).foregroundStyle(LStyle.link)
                     .frame(minHeight: 32).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -105,7 +105,6 @@ struct BalanceView: View {
             }
             .frame(height: 96)
             .accessibilityHidden(true)
-            Text(T("balance.notMeasured")).textRole(.note).foregroundStyle(LStyle.mute)
         }
         .accessibilityElement(children: .combine)
     }
@@ -167,7 +166,7 @@ struct SharedReceipt: Transferable {
 
     @MainActor func png() throws -> Data {
         let renderer = ImageRenderer(content: Receipt(result: result)
-            .frame(width: 340).padding(20).background(Color(white: 0.96)).environment(\.colorScheme, .light))
+            .frame(width: 340).padding(20).background(Color(white: 0.96)).environment(\.theme, AppRecipe.theme).environment(\.colorScheme, .light))
         renderer.scale = 3
         guard let data = renderer.uiImage?.pngData() else { throw CocoaError(.fileWriteUnknown) }
         return data

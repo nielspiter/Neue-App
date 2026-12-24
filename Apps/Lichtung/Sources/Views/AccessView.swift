@@ -54,8 +54,10 @@ struct AccessView: View {
                         await store.requestAccess()
                         if store.hasAccess { onContinue?() }
                     }
-                } label: { Text(T("access.allow")).frame(maxWidth: .infinity) }
+                    // „Weiter“ und nicht „Erlauben“: Entschieden wird erst in der Abfrage von iOS (Apple 5.1.1 iv).
+                } label: { Text(T("access.continue")).frame(maxWidth: .infinity) }
                 .buttonStyle(LButtonStyle())
+                .accessibilityIdentifier("access.ask")
             }
             if let onContinue, store.hasAccess || store.access == .denied {
                 Button(action: onContinue) { Text(T("access.continue")).frame(maxWidth: .infinity) }

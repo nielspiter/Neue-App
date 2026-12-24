@@ -1,7 +1,6 @@
 /* FotoSaldo – Texte (de) */
-"access.allow" = "Zugriff erlauben";
 "access.b1" = "Texterkennung findet Datum und Art in Screenshots.";
-"access.b2" = "Schärfe und Gesichter entscheiden das beste Bild einer Serie.";
+"access.b2" = "An Schärfe und Gesichtern erkennt FotoSaldo das beste Bild einer Serie.";
 "access.b3" = "Gelöscht wird erst nach deiner und der iOS-Bestätigung.";
 "access.body" = "Erkannt wird mit Apples Bilderkennung direkt auf dem iPhone. FotoSaldo lädt deine Fotos nirgendwo hoch und braucht kein Konto.";
 "access.continue" = "Weiter";
@@ -75,7 +74,7 @@
 "kind.voucher" = "Gutschein";
 "limit.body" = "Du hast im %1$@ %2$d Bilder gelöscht. Weiter durchsehen geht gratis – Löschen wieder ab %3$@ oder jetzt mit FotoSaldo Voll.";
 "limit.later" = "Später – bis %@ warten";
-"limit.title" = "Grenze erreicht: %1$d von %2$d";
+"limit.title" = "%1$d von %2$d verbraucht";
 "me.access" = "Fotozugriff";
 "me.access.denied" = "aus – einschalten";
 "me.access.full" = "voll";
@@ -127,7 +126,7 @@
 "reason.tooBright" = "zu hell";
 "reason.tooDark" = "zu dunkel";
 "reason.yourChoice" = "Deine Wahl";
-"reminder.body" = "Der letzte Monat in fünf Minuten: zuerst Abgelaufenes, dann Serien.";
+"reminder.body" = "Der letzte Monat liegt bereit: zuerst Abgelaufenes, dann Serien.";
 "reminder.title" = "Monatssaldo";
 "scan.running" = "FotoSaldo sieht deine Mediathek durch …";
 "scan.running.detail" = "Auf dem iPhone, ohne Hochladen. Bei vielen Bildern dauert das ein paar Minuten.";
@@ -157,7 +156,7 @@
 "tab.pass.label" = "Monats-Durchgang starten";
 "tab.series" = "Serien";
 "tab.start" = "FotoSaldo";
-"videos.count" = "in %d Videos über 100 MB";
+"videos.count" = "%d Videos über 100 MB";
 "videos.empty" = "Keine Videos über 100 MB.";
 "videos.from" = "Video vom %@";
 "videos.icloud" = "„ca.“ = Größe geschätzt, weil das Video nur in iCloud liegt. Löschen spart dann auf dem iPhone kaum Platz.";
@@ -202,6 +201,7 @@
 "old.unreadable" = "%d Screenshots konnten nicht gelesen werden, meist liegen sie nur in iCloud. „Alle wählen“ lässt sie aus.";
 "old.readMore" = "Weitere %d lesen";
 "pass.hint.series" = "ein ähnliches, besseres Bild bleibt";
+"pass.burst" = "Serienaufnahme, der ganze Stapel ist betroffen";
 "pass.hint.duplicate" = "exakte Kopie, das Original bleibt";
 "pass.month" = "Monat wählen, jetzt %@";
 "pass.none.title" = "Hier gibt es keine Bilder.";
@@ -250,7 +250,9 @@
 "kern.paywall.charge" = "%d Tage gratis, erst danach wird zum ersten Mal abgebucht.";
 "kern.paywall.fine" = "%1$d Tage gratis, danach der Preis auf dem Knopf. Verlängert sich automatisch. Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.";
 "kern.du.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.";
-"kern.du.trialEnds" = "Dein Gratis-Test endet morgen. Wenn du weitermachen willst, musst du nichts tun.";
+"kern.du.unreachable" = "Der App Store antwortet gerade nicht. Ob es einen Kauf gibt, lässt sich darum noch nicht sagen. Versuch es später noch einmal.";
+"me.restore.offline.title" = "App Store nicht erreichbar";
+"kern.du.trialEnds" = "Dein Gratis-Test endet bald. Wenn du nicht weitermachen willst, kündige spätestens 24 Stunden vor dem Ende: iPhone-Einstellungen, dein Name, Abonnements.";
 "kern.du.remind.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor der Gratis-Test endet.";
 "kern.du.remind" = "Wir erinnern dich an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
 "kern.du.cancel" = "Kündigen geht jederzeit direkt bei Apple, auch während der Gratis-Tage.";

@@ -1,12 +1,13 @@
-# FotoSaldo: Store-Paket (Entwurf, Stand 18.12.2026)
+# FotoSaldo: Store-Paket (Entwurf, Stand 24.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
-Grundlage: Name und Untertitel aus `marke/abstimmung-name.md` und `frage-name-lichtung-2` (Astra), Funktionen laut Bau vom 18.12.2026
-(CI grün, 34 Tests).
+Grundlage: Name und Untertitel aus `marke/abstimmung-name.md` und `frage-name-lichtung-2` (Astra), Funktionen laut Code vom 24.12.2026.
 
 ## Regeln für diese Texte
 - Kein „Speicher frei machen“ als Versprechen, kein „beschleunigen“, „Virus“, „Akku“: Dateigröße ist nicht gleich freier Speicher.
   Erlaubt: „zeigt, wie viele Megabyte du löschst“.
+- Größen sind zum Teil geschätzt (die App schreibt dann „ca.“): nie „echte“ oder „genaue Megabyte“ versprechen.
+- „Vorgewählt“ ist nur, was eindeutig vorbei ist (Bordkarten, Tickets). Nie behaupten, die App erkenne jeden Ablauf sicher.
 - Datenschutz ehrlich: „FotoSaldo lädt deine Fotos nicht hoch“ (nicht „nichts verlässt das iPhone“ – iCloud-Fotos synchronisieren selbst).
 - Kein Konkurrent, keine fremde Marke, auch nicht in Stichwörtern (Richtlinie 2.3.7).
 - Preise nur wie in App Store Connect angelegt; in der Beschreibung keine Euro-Beträge.
@@ -20,12 +21,12 @@ Name überall: **FotoSaldo** (9 Zeichen).
 | --- | --- | --- |
 | DE | Fotos ausmisten, Platz sparen | Abgelaufene Bordkarten, Tickets und Codes finden, je Serie das beste Foto behalten – mit Grund und Größe. Kein Wochenabo. |
 | EN | Declutter photos, save space | Find expired boarding passes, tickets and codes, keep the best shot of each series – with a reason and its size. No weekly plan. |
-| FR | Trier ses photos, gagner place | Retrouvez cartes d'embarquement, billets et codes expirés, gardez la meilleure photo de chaque série – avec la raison et les vrais Mo. |
-| ES | Ordena fotos, ahorra espacio | Encuentra tarjetas de embarque, entradas y códigos caducados, conserva la mejor foto de cada serie, con motivo y megas reales. |
-| IT | Riordina foto, salva spazio | Trova carte d'imbarco, biglietti e codici scaduti, tieni la foto migliore di ogni serie, con il motivo e i veri megabyte. |
-| PT | Arrume fotos, poupe espaço | Encontre cartões de embarque, bilhetes e códigos expirados, guarde a melhor foto de cada série, com o motivo e os megabytes reais. |
+| FR | Trie tes photos, fais du vide | Retrouve cartes d'embarquement, billets et codes expirés, garde la meilleure photo de chaque série – avec la raison et la taille. |
+| ES | Ordena fotos, ahorra espacio | Encuentra tarjetas de embarque, entradas y códigos caducados, conserva la mejor foto de cada serie, con motivo y tamaño. |
+| IT | Riordina foto, salva spazio | Trova carte d'imbarco, biglietti e codici scaduti, tieni la foto migliore di ogni serie, con il motivo e la dimensione. |
+| PT | Arruma fotos, poupa espaço | Encontra cartões de embarque, bilhetes e códigos expirados, guarda a melhor foto de cada série, com o motivo e o tamanho. |
 | NL | Foto's opruimen, ruimte sparen | Vind verlopen instapkaarten, tickets en codes, houd per serie de beste foto – met reden en grootte. Geen weekabonnement. |
-| PL | Porządkuj zdjęcia, oszczędzaj | Znajdź nieaktualne karty pokładowe, bilety i kody, zachowaj najlepsze zdjęcie z serii – z powodem i prawdziwymi megabajtami. |
+| PL | Porządkuj zdjęcia, oszczędzaj | Znajdź nieaktualne karty pokładowe, bilety i kody, zachowaj najlepsze zdjęcie z serii – z powodem i rozmiarem. |
 
 Stichwörter DE (≤ 100): `speicher,aufräumen,duplikate,screenshots,ähnliche,fotos,löschen,bordkarte,serie,videos,mediathek`
 Stichwörter EN (≤ 100): `storage,cleaner,duplicate,screenshots,similar,photos,delete,boarding,pass,burst,videos,library`
@@ -34,15 +35,16 @@ Stichwörter EN (≤ 100): `storage,cleaner,duplicate,screenshots,similar,photos
 
 FotoSaldo räumt deine Fotos auf – ehrlich und mit Begründung.
 
-**Abgelaufenes erkennen** – Bordkarten nach dem Flug, Konzertkarten nach dem Konzert, Abholcodes nach der Frist, Einmal-Codes: FotoSaldo
-liest das Datum im Bild direkt auf dem iPhone und sagt dir, warum etwas weg kann („Flug am 3.11. – vorbei“).
+**Abgelaufenes erkennen** – Bordkarten, Tickets, Abholcodes, Gutscheine: FotoSaldo liest das Datum im Bild direkt auf dem iPhone und nennt
+dir den Grund („Flug am 3.11. – vorbei“). Vorgewählt ist nur, was eindeutig vorbei ist. Alles andere steht unter „Zum Prüfen“, und du
+entscheidest.
 
 **Das beste Foto behalten** – Bei Serien ähnlicher Fotos schlägt FotoSaldo das beste vor und zeigt den Grund: am schärfsten, Augen offen.
 Du entscheidest. „Alle behalten“ merkt sich die Serie.
 
 **Durchgang** – Einen Monat Foto für Foto durchgehen: nach links weg, nach rechts behalten. Gelöscht wird erst am Ende, gesammelt.
 
-**Größe bei jedem Vorschlag** – Jeder Vorschlag zeigt seine Größe. Nach dem Löschen kommt ein Auszug: was gelöscht wurde, was noch weg kann,
+**Größe bei jedem Vorschlag** – Jeder Vorschlag zeigt seine Größe; geschätzte Werte tragen ein „ca.“. Nach dem Löschen kommt ein Auszug: was gelöscht wurde, was noch weg kann,
 und wie du Fotos 30 Tage lang zurückholst.
 
 **Große Videos** – Die größten zuerst, nichts vorausgewählt.
@@ -58,15 +60,16 @@ Ablauf in den Einstellungen deines Apple-Kontos kündigst.
 
 FotoSaldo tidies your photos – honestly, and with a reason for every suggestion.
 
-**Spot what has expired** – boarding passes after the flight, concert tickets after the show, pickup codes after the deadline, one-time
-codes: FotoSaldo reads the date in the image right on your iPhone and tells you why it can go ("Flight on 3 Nov – over").
+**Spot what has expired** – boarding passes, tickets, pickup codes, vouchers: FotoSaldo reads the date in the image right on your iPhone and
+gives you the reason ("Flight on 3 Nov – over"). Only what is clearly over is preselected. Everything else is listed for you to check, and
+you decide.
 
 **Keep the best shot** – For series of similar photos, FotoSaldo suggests the best one and shows why: sharpest, eyes open. You decide.
 "Keep all" remembers the series.
 
 **Pass** – Go through one month photo by photo: left to delete, right to keep. Nothing is deleted until the end, all at once.
 
-**The size of every suggestion** – Every suggestion shows its size. After deleting you get a statement: what was deleted, what can still go, and how
+**The size of every suggestion** – Every suggestion shows its size; estimates are marked "about". After deleting you get a statement: what was deleted, what can still go, and how
 to restore photos for 30 days.
 
 **Large videos** – Biggest first, nothing preselected.

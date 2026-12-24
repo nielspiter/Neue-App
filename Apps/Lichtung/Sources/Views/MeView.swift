@@ -17,6 +17,8 @@ struct MeView: View {
     @State private var asksKept = false
     @State private var showsManage = false
     @State private var versionTaps = 0
+    @State private var isRestoring = false
+    @State private var restoreNote: RestoreNote?
 
     var body: some View {
         NavigationStack {
@@ -34,11 +36,13 @@ struct MeView: View {
             // Der Schalter zeigt nur „ein“, wenn die Erinnerung wirklich geplant ist und erscheinen darf.
             .task { if reminderOn, !(await LibraryStore.reminderIsActive()) { reminderOn = false } }
             .manageSubscriptionsSheet(isPresented: $showsManage)
-            .confirmationDialog(CoreText.current("settings.delete.confirmTitle"), isPresented: $asksDelete, titleVisibility: .visible) {
+            // Als Alarm: Nur dort steht „Abbrechen“ auf jedem iPhone sichtbar daneben.
+            .alert(CoreText.current("settings.delete.confirmTitle"), isPresented: $asksDelete) {
                 Button(CoreText.current("settings.delete.confirm"), role: .destructive) {
                     store.resetLocalData()
                     core.resetOnboarding()
                 }
+                Button(T("action.cancel"), role: .cancel) {}
             } message: {
                 Text(CoreText.current("settings.delete.message"))
             }
@@ -47,6 +51,11 @@ struct MeView: View {
                 Button(T("action.cancel"), role: .cancel) {}
             } message: {
                 Text(T("me.kept.body", store.keptCount))
+            }
+            .alert(restoreNote?.title ?? "", isPresented: Binding(get: { restoreNote != nil }, set: { if !$0 { restoreNote = nil } })) {
+                Button(T("action.ok"), role: .cancel) {}
+            } message: {
+                Text(restoreNote?.message ?? "")
             }
             #if DEBUG
             .onAppear { if UserDefaults.standard.bool(forKey: "shotDeleteAsk") { asksDelete = true } }
@@ -121,7 +130,11 @@ struct MeView: View {
             link(CoreText.current("settings.devOff")) { core.purchases.setDeveloperUnlock(false) }
         }
         link(CoreText.current("settings.cancel")) { showsManage = true }
-        link(CoreText.current("paywall.restore")) { Task { await core.purchases.restore() } }
+        Button(action: restore) {
+            SettingRow(title: CoreText.current("paywall.restore"), isBusy: isRestoring)
+        }
+        .buttonStyle(.plain)
+        .disabled(isRestoring)
         Text(CoreText.current(core.purchases.isPremium ? "settings.cancel.help" : "settings.cancel.helpFree"))
             .textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
             .padding(.top, 4).padding(.bottom, 8)
@@ -165,6 +178,16 @@ struct MeView: View {
 
     // MARK: Hilfen
 
+    /// Jeder Ausgang bekommt eine Antwort, nur „Abbrechen“ nicht: Das war Absicht.
+    private func restore() {
+        guard !isRestoring else { return }
+        isRestoring = true
+        Task {
+            restoreNote = RestoreNote(await core.purchases.restorePurchases())
+            isRestoring = false
+        }
+    }
+
     private func visit(_ address: String) {
         if let url = URL(string: address) { openURL(url) }
     }
@@ -197,6 +220,8 @@ struct MeView: View {
 private struct SettingRow: View {
     let title: String
     var value: String? = nil
+    /// Läuft gerade: statt des Pfeils dreht sich das Wartezeichen.
+    var isBusy = false
     var tint: Color = LStyle.fg
 
     var body: some View {
@@ -204,10 +229,35 @@ private struct SettingRow: View {
             Text(title).textRole(.body).foregroundStyle(tint).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             if let value { Text(value).textRole(.body).foregroundStyle(LStyle.sub).multilineTextAlignment(.trailing) }
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(LStyle.chevron).accessibilityHidden(true)
+            if isBusy {
+                ProgressView().controlSize(.small)
+            } else {
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(LStyle.chevron).accessibilityHidden(true)
+            }
         }
         .frame(minHeight: 48)
         .contentShape(Rectangle())
+    }
+}
+
+/// Antwort auf „Wiederherstellen“.
+struct RestoreNote: Equatable {
+    let title: String
+    let message: String
+
+    init?(_ outcome: Purchases.RestoreOutcome) {
+        switch outcome {
+        case .cancelled: return nil
+        case .restored:
+            title = T("paywall.headline")
+            message = CoreText.current("settings.premiumActive")
+        case .notFound:
+            title = CoreText.current("paywall.restore.none.title")
+            message = CoreText.current("paywall.restore.none.message")
+        case .unreachable:
+            title = T("me.restore.offline.title")
+            message = CoreText.current("paywall.restore.unreachable")
+        }
     }
 }
 

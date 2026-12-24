@@ -11,6 +11,10 @@ enum AppRecipe {
         var theme = Theme.premium(accent: Color(hex: 0x1069DB), onAccent: .white, scanSymbol: "hand.draw", layout: layout)
         // Pillen wie in der ganzen App, auch auf den Seiten des Kerns (Fragebogen, Bezahlseite).
         theme.buttonShape = .capsule
+        // Schrift, Seitengrund und Blau für Text wie auf den eigenen Seiten.
+        theme.typeface = LType.core
+        theme.page = LStyle.bg
+        theme.accentInk = LStyle.link
         return theme
     }()
 
@@ -79,6 +83,7 @@ enum AppRecipe {
             "paywall.privacy": T("kern.paywall.privacy"),
             // Der Kern siezt auf Französisch und Portugiesisch, die App duzt: hier einheitlich.
             "paywall.unavailable": T("kern.du.unavailable"),
+            "paywall.restore.unreachable": T("kern.du.unreachable"),
             "trial.notification": T("kern.du.trialEnds"),
             "paywall.trialNote.ask": T("kern.du.remind.ask"),
             "paywall.trialNote": T("kern.du.remind"),

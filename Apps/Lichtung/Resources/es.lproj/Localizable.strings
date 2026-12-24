@@ -1,7 +1,6 @@
 /* FotoSaldo – Texte (es) */
-"access.allow" = "Permitir acceso";
 "access.b1" = "El reconocimiento de texto encuentra fecha y tipo en las capturas.";
-"access.b2" = "Nitidez y caras deciden la mejor foto de una serie.";
+"access.b2" = "FotoSaldo reconoce la mejor foto de una serie por la nitidez y las caras.";
 "access.b3" = "No se borra nada sin tu confirmación y la de iOS.";
 "access.body" = "El reconocimiento se hace con la tecnología de Apple directamente en el iPhone. FotoSaldo no sube tus fotos a ningún sitio y no necesita cuenta.";
 "access.continue" = "Continuar";
@@ -75,7 +74,7 @@
 "kind.voucher" = "Cupón";
 "limit.body" = "Has borrado %2$d fotos en %1$@. Revisar sigue gratis; borrar de nuevo desde el %3$@ o ya con FotoSaldo Completo.";
 "limit.later" = "Más tarde – esperar al %@";
-"limit.title" = "Límite alcanzado: %1$d de %2$d";
+"limit.title" = "%1$d de %2$d usadas";
 "me.access" = "Acceso a fotos";
 "me.access.denied" = "desactivado – activar";
 "me.access.full" = "completo";
@@ -127,7 +126,7 @@
 "reason.tooBright" = "muy clara";
 "reason.tooDark" = "muy oscura";
 "reason.yourChoice" = "Tu elección";
-"reminder.body" = "El mes pasado en cinco minutos: primero lo caducado, luego las series.";
+"reminder.body" = "El mes pasado está listo: primero lo caducado, luego las series.";
 "reminder.title" = "Repaso del mes";
 "scan.running" = "FotoSaldo está revisando tu fototeca …";
 "scan.running.detail" = "En el iPhone, sin subir nada. Con muchas fotos tarda unos minutos.";
@@ -157,7 +156,7 @@
 "tab.pass.label" = "Empezar el repaso del mes";
 "tab.series" = "Series";
 "tab.start" = "FotoSaldo";
-"videos.count" = "en %d vídeos de más de 100 MB";
+"videos.count" = "%d vídeos de más de 100 MB";
 "videos.empty" = "No hay vídeos de más de 100 MB.";
 "videos.from" = "Vídeo del %@";
 "videos.icloud" = "«aprox.» = tamaño estimado, porque el vídeo solo está en iCloud. Borrarlo ahorra entonces poco espacio en el iPhone.";
@@ -202,6 +201,7 @@
 "old.unreadable" = "%d capturas no se pudieron leer, casi siempre porque solo están en iCloud. «Elegir todo» las omite.";
 "old.readMore" = "Leer %d más";
 "pass.hint.series" = "queda una foto parecida y mejor";
+"pass.burst" = "ráfaga, afecta a todo el grupo";
 "pass.hint.duplicate" = "copia exacta, el original se queda";
 "pass.month" = "Elegir mes, ahora %@";
 "pass.none.title" = "Aquí no hay fotos.";
@@ -250,7 +250,9 @@
 "kern.paywall.charge" = "%d días gratis; el primer cobro llega solo después.";
 "kern.paywall.fine" = "%1$d días gratis y después el precio del botón. Se renueva automáticamente. Cancelable en cualquier momento, como tarde 24 horas antes del final.";
 "kern.du.unavailable" = "No se pudieron cargar las suscripciones. Comprueba tu conexión a internet.";
-"kern.du.trialEnds" = "Tu prueba gratuita termina mañana. Si quieres continuar, no tienes que hacer nada.";
+"kern.du.unreachable" = "El App Store no responde en este momento, así que aún no se sabe si hay una compra. Inténtalo más tarde.";
+"me.restore.offline.title" = "App Store no disponible";
+"kern.du.trialEnds" = "Tu prueba gratuita termina pronto. Si no quieres continuar, cancela al menos 24 horas antes del final: Ajustes del iPhone, tu nombre, Suscripciones.";
 "kern.du.remind.ask" = "Si permites las notificaciones, te avisaremos el día %d, antes de que termine la prueba gratuita.";
 "kern.du.remind" = "Te avisaremos el día %d con una notificación, antes de que termine la prueba gratuita.";
 "kern.du.cancel" = "Puedes cancelar en cualquier momento directamente con Apple, también durante los días gratuitos.";

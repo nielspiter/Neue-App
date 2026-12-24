@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Saldo“ (Projektstandard Design 14.12.2026 23:25): weiße Auszüge auf kühlem Hellgrau (`Statement.swift`), SF Pro, große Zahlen leicht, eine Akzentfarbe Azur.
+/// Grundstil „Saldo“ (Projektstandard Design 14.12.2026 23:25): weiße Auszüge auf kühlem Hellgrau (`Statement.swift`), IBM Plex Sans, große Zahlen leicht, eine Akzentfarbe Azur.
 /// Alle Werte stehen nur hier, damit sich der Stil an einer Stelle tauschen lässt.
 enum LStyle {
     // MARK: Farben (hell / dunkel)
@@ -70,11 +70,30 @@ enum LStyle {
 
 // MARK: Schrift
 
-/// Schriftrollen (SF Pro). Alle wachsen mit der eingestellten Schriftgröße.
+/// IBM Plex Sans (Dateien in Resources/Fonts): Ziffern gleich breit und mit eigenem Schnitt, wie auf einem Kontoauszug.
+enum LType {
+    static let light = "IBMPlexSans-Light"
+    static let regular = "IBMPlexSans"
+    static let strong = "IBMPlexSans-SmBld"
+    /// Dieselbe Schrift für die Seiten und Textrollen des Kerns.
+    static let core = Theme.Typeface(regular: regular, strong: strong)
+
+    static func name(_ weight: Font.Weight) -> String {
+        if weight == .light { return light }
+        return weight == .semibold || weight == .bold ? strong : regular
+    }
+
+    /// Kleine Texte neben den Textrollen: 13 (`.footnote`) und 15 (`.subheadline`).
+    static func font(_ style: Font.TextStyle, _ weight: Font.Weight = .regular) -> Font {
+        .custom(name(weight), size: style == .footnote ? 13 : 15, relativeTo: style)
+    }
+}
+
+/// Schriftrollen. Alle wachsen mit der eingestellten Schriftgröße.
 enum LFont {
     /// Große Zahl (Megabyte), leicht, gleich breite Ziffern.
     case display(CGFloat)
-    /// Zahlen und kleine Werte (SF Pro, gleich breite Ziffern; Name bleibt aus Fassung 1).
+    /// Zahlen und kleine Werte (gleich breite Ziffern; Name bleibt aus Fassung 1).
     case mono(CGFloat, Font.Weight)
     /// Kleine Gruppen-Überschrift (normale Schreibung, grau).
     case label
@@ -89,13 +108,13 @@ private struct LFontModifier: ViewModifier {
     func body(content: Content) -> some View {
         switch role {
         case .display(let size):
-            content.font(.system(size: size * scale, weight: .light, design: .default)).monospacedDigit().tracking(-1)
+            content.font(.custom(LType.light, fixedSize: size * scale)).monospacedDigit().tracking(-1.5)
         case .mono(let size, let weight):
-            content.font(.system(size: size * scale, weight: weight, design: .default)).monospacedDigit()
+            content.font(.custom(LType.name(weight), fixedSize: size * scale)).monospacedDigit()
         case .label:
-            content.font(.system(size: 13 * scale, weight: .semibold, design: .default))
+            content.font(.custom(LType.strong, fixedSize: 13 * scale))
         case .head(let size):
-            content.font(.system(size: size * scale, weight: .bold, design: .default)).tracking(-0.4)
+            content.font(.custom(LType.strong, fixedSize: size * scale)).tracking(-0.4)
         }
     }
 }
@@ -158,7 +177,11 @@ private struct LButtonBody: View {
         let text: Color = !isEnabled ? LStyle.mute : kind == .outline ? LStyle.fg : Color.white
         configuration.label
             .textRole(.bodyStrong)
+            // Bei sehr großer Schrift wird eher verkleinert als abgeschnitten.
+            .lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .padding(.horizontal, 22)
+            .padding(.vertical, 4)
             .frame(minHeight: 54)
             .foregroundStyle(text)
             .background(Capsule().fill(fill))

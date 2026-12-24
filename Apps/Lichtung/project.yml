@@ -36,6 +36,8 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
+        # IBM Plex Sans (SIL Open Font License 1.1, Resources/Fonts/IBMPlexSans-OFL.txt)
+        UIAppFonts: [IBMPlexSans-Light.ttf, IBMPlexSans-Regular.ttf, IBMPlexSans-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSPhotoLibraryUsageDescription: "FotoSaldo liest deine Fotos auf dem iPhone, um abgelaufene Screenshots, Serien, Duplikate und große Videos zu finden. Gelöscht wird nur, was du bestätigst."
         ITSAppUsesNonExemptEncryption: false

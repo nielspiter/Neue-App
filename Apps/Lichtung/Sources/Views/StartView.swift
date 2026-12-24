@@ -101,7 +101,7 @@ struct StartView: View {
         .buttonStyle(LButtonStyle())
         .accessibilityIdentifier("start.primary")
 
-        return StatementPage(title: "FotoSaldo", trailing: AnyView(stamp(report)), foot: AnyView(foot)) {
+        return StatementPage(title: "FotoSaldo", trailing: AnyView(stamp(report)), trailingIsText: true, foot: AnyView(foot)) {
             if store.access == .limited { limitedHint.padding(.top, 8) }
             if isEmpty { empty(report) } else { saldo(report) }
             VStack(spacing: 0) {
@@ -207,7 +207,7 @@ struct StartView: View {
             Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             } label: {
-                Text(T("start.limited.change")).font(.system(.footnote, weight: .semibold)).foregroundStyle(LStyle.link)
+                Text(T("start.limited.change")).font(LType.font(.footnote, .semibold)).foregroundStyle(LStyle.link)
                     .frame(minHeight: 32).contentShape(Rectangle())
             }
             .buttonStyle(.plain)

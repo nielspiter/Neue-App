@@ -36,7 +36,7 @@ struct MediaViewer: View {
         }
         .overlay(alignment: .top) {
             HStack {
-                Text(caption).font(.system(.subheadline)).foregroundStyle(.white)
+                Text(caption).font(LType.font(.subheadline)).foregroundStyle(.white)
                     .accessibilityIdentifier(isPlaying ? "viewer.playing" : "viewer.caption")
                 Spacer()
                 Button { dismiss() } label: {

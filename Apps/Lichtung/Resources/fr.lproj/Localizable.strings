@@ -1,7 +1,6 @@
 /* FotoSaldo – Texte (fr) */
-"access.allow" = "Autoriser l’accès";
 "access.b1" = "La reconnaissance de texte trouve date et type dans les captures.";
-"access.b2" = "Netteté et visages désignent la meilleure photo d’une série.";
+"access.b2" = "FotoSaldo repère la meilleure photo d’une série à la netteté et aux visages.";
 "access.b3" = "Rien n’est supprimé avant ta confirmation et celle d’iOS.";
 "access.body" = "La détection se fait avec la reconnaissance d’images d’Apple, directement sur l’iPhone. FotoSaldo n’envoie tes photos nulle part et ne demande aucun compte.";
 "access.continue" = "Continuer";
@@ -75,7 +74,7 @@
 "kind.voucher" = "Bon";
 "limit.body" = "Tu as supprimé %2$d photos en %1$@. Parcourir reste gratuit – supprimer de nouveau dès le %3$@, ou maintenant avec FotoSaldo Complet.";
 "limit.later" = "Plus tard – attendre le %@";
-"limit.title" = "Limite atteinte : %1$d sur %2$d";
+"limit.title" = "%1$d sur %2$d utilisées";
 "me.access" = "Accès aux photos";
 "me.access.denied" = "désactivé – activer";
 "me.access.full" = "complet";
@@ -127,7 +126,7 @@
 "reason.tooBright" = "trop claire";
 "reason.tooDark" = "trop sombre";
 "reason.yourChoice" = "Ton choix";
-"reminder.body" = "Le mois dernier en cinq minutes : d’abord les expirés, puis les séries.";
+"reminder.body" = "Le mois dernier t’attend : d’abord les expirés, puis les séries.";
 "reminder.title" = "Passage du mois";
 "scan.running" = "FotoSaldo parcourt ta photothèque …";
 "scan.running.detail" = "Sur l’iPhone, sans aucun envoi. Avec beaucoup de photos, cela prend quelques minutes.";
@@ -157,7 +156,7 @@
 "tab.pass.label" = "Lancer le passage du mois";
 "tab.series" = "Séries";
 "tab.start" = "FotoSaldo";
-"videos.count" = "dans %d vidéos de plus de 100 Mo";
+"videos.count" = "%d vidéos de plus de 100 Mo";
 "videos.empty" = "Aucune vidéo de plus de 100 Mo.";
 "videos.from" = "Vidéo du %@";
 "videos.icloud" = "« env. » = taille estimée, car la vidéo est seulement dans iCloud. La supprimer fait alors gagner peu de place sur l’iPhone.";
@@ -202,6 +201,7 @@
 "old.unreadable" = "%d captures n’ont pas pu être lues, le plus souvent car elles sont seulement dans iCloud. « Tout choisir » les ignore.";
 "old.readMore" = "En lire %d de plus";
 "pass.hint.series" = "une photo proche et meilleure reste";
+"pass.burst" = "rafale, toute la pile est concernée";
 "pass.hint.duplicate" = "copie exacte, l’original reste";
 "pass.month" = "Choisir le mois, actuellement %@";
 "pass.none.title" = "Pas de photos ici.";
@@ -250,7 +250,9 @@
 "kern.paywall.charge" = "%d jours gratuits, premier prélèvement seulement après.";
 "kern.paywall.fine" = "%1$d jours gratuits, puis le prix indiqué sur le bouton. Renouvellement automatique. Résiliable à tout moment, au plus tard 24 heures avant la fin.";
 "kern.du.unavailable" = "Les abonnements n’ont pas pu être chargés. Vérifie ta connexion Internet.";
-"kern.du.trialEnds" = "Ton essai gratuit se termine demain. Si tu veux continuer, tu n’as rien à faire.";
+"kern.du.unreachable" = "L’App Store ne répond pas pour le moment. Impossible de savoir s’il existe un achat. Réessaie plus tard.";
+"me.restore.offline.title" = "App Store injoignable";
+"kern.du.trialEnds" = "Ton essai gratuit se termine bientôt. Si tu ne veux pas continuer, résilie au moins 24 heures avant la fin : Réglages de l’iPhone, ton nom, Abonnements.";
 "kern.du.remind.ask" = "Si tu autorises les notifications, nous te rappelons au jour %d, avant la fin de l’essai gratuit.";
 "kern.du.remind" = "Nous te rappelons au jour %d par notification, avant la fin de l’essai gratuit.";
 "kern.du.cancel" = "Résiliation possible à tout moment directement auprès d’Apple, y compris pendant les jours gratuits.";

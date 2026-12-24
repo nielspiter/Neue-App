@@ -36,6 +36,9 @@ struct LibItem: Identifiable, Hashable, Codable {
     var isKept: Bool = false
     /// Größe nur geschätzt (iOS nennt sie nicht, ohne die Datei zu lesen): immer mit „ca.“ anzeigen.
     var isEstimate: Bool = false
+    /// Serienaufnahme: In der Fotos-App ein Stapel, hier nur sein Titelbild. Mit ihm ginge der ganze Stapel, darum wird sie nie
+    /// als Kopie oder schwächeres Bild vorgeschlagen, und der Durchgang sagt es dazu.
+    var isBurst: Bool = false
     var demo: DemoLook? = nil
 
     var isProtected: Bool { isFavorite || isKept }
@@ -439,7 +442,7 @@ struct LibraryReport: Codable {
         for item in items where item.isScreenshot && !item.isVideo && !item.isFavorite {
             if let reading = readings[item.id] {
                 // Steht irgendwo im Bild noch ein Tag in der Zukunft, wird es nirgends zum Löschen angeboten.
-                if let latest = reading.latest, calendar.startOfDay(for: latest) >= calendar.startOfDay(for: now) { continue }
+                if let latest = reading.latest, !ExpiryFinding.isOver(latest, now: now, calendar: calendar) { continue }
                 if let f = reading.finding {
                     if f.isExpired(now: now, calendar: calendar) {
                         expired.append(ExpiredShot(item: item, kind: f.kind, expiresOn: f.expiresOn, dateFromText: f.dateFromText,

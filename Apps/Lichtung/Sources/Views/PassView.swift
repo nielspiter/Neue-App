@@ -145,6 +145,7 @@ struct PassView: View {
     private func line(_ item: LibItem) -> String {
         var parts = [item.date.map(Fmt.dayMonth), Fmt.size(store.sized(item))].compactMap { $0 }
         if item.isFavorite { parts.append(T("reason.favorite")) }
+        if item.isBurst { parts.append(T("pass.burst")) }
         switch hints[item.id] {
         case .expired(let shot)?: parts.append(shot.reasonText)
         case .series?: parts.append(T("pass.hint.series"))
@@ -188,7 +189,7 @@ struct PassView: View {
                 .accessibilityAction(named: Text(T("viewer.open"))) { viewing = item }
                 .accessibilityAction(named: Text(T("pass.away"))) { decide(item, keep: false) }
                 .accessibilityAction(named: Text(T("pass.keep"))) { decide(item, keep: true) }
-            Text(line(item)).font(.system(.subheadline)).foregroundStyle(LStyle.sub).lineLimit(2)
+            Text(line(item)).font(LType.font(.subheadline)).foregroundStyle(LStyle.sub).lineLimit(2)
                 .accessibilityHidden(true)
         }
     }
@@ -202,9 +203,9 @@ struct PassView: View {
 
     private func buttons(_ item: LibItem) -> some View {
         HStack(spacing: 10) {
-            Button { decide(item, keep: false) } label: { Text(T("pass.away")).frame(maxWidth: .infinity) }
+            Button { decide(item, keep: false) } label: { Text(T("pass.away")).lineLimit(1).frame(maxWidth: .infinity) }
                 .buttonStyle(LButtonStyle(kind: .outline))
-            Button { decide(item, keep: true) } label: { Text(T("pass.keep")).frame(maxWidth: .infinity) }
+            Button { decide(item, keep: true) } label: { Text(T("pass.keep")).lineLimit(1).frame(maxWidth: .infinity) }
                 .buttonStyle(LButtonStyle())
         }
     }

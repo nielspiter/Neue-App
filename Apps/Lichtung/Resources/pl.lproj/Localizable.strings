@@ -1,7 +1,6 @@
 /* FotoSaldo – Texte (pl) */
-"access.allow" = "Zezwól na dostęp";
 "access.b1" = "Rozpoznawanie tekstu znajduje datę i rodzaj na zrzutach.";
-"access.b2" = "Ostrość i twarze wybierają najlepsze zdjęcie serii.";
+"access.b2" = "FotoSaldo rozpoznaje najlepsze zdjęcie serii po ostrości i twarzach.";
 "access.b3" = "Nic nie zostanie usunięte bez twojego i iOS potwierdzenia.";
 "access.body" = "Rozpoznawanie działa dzięki technologii Apple bezpośrednio na iPhonie. FotoSaldo nigdzie nie wysyła twoich zdjęć i nie wymaga konta.";
 "access.continue" = "Dalej";
@@ -75,7 +74,7 @@
 "kind.voucher" = "Kupon";
 "limit.body" = "W miesiącu %1$@ usunięto %2$d zdjęć. Przeglądanie jest dalej za darmo – usuwanie znów od %3$@ albo teraz z FotoSaldo Pełny.";
 "limit.later" = "Później – poczekaj do %@";
-"limit.title" = "Limit osiągnięty: %1$d z %2$d";
+"limit.title" = "Wykorzystano %1$d z %2$d";
 "me.access" = "Dostęp do zdjęć";
 "me.access.denied" = "wyłączony – włącz";
 "me.access.full" = "pełny";
@@ -127,7 +126,7 @@
 "reason.tooBright" = "za jasne";
 "reason.tooDark" = "za ciemne";
 "reason.yourChoice" = "Twój wybór";
-"reminder.body" = "Ostatni miesiąc w pięć minut: najpierw wygasłe, potem serie.";
+"reminder.body" = "Ostatni miesiąc czeka: najpierw wygasłe, potem serie.";
 "reminder.title" = "Przegląd miesiąca";
 "scan.running" = "FotoSaldo przegląda twoją bibliotekę …";
 "scan.running.detail" = "Na iPhonie, bez wysyłania. Przy wielu zdjęciach potrwa to kilka minut.";
@@ -157,7 +156,7 @@
 "tab.pass.label" = "Rozpocznij przegląd miesiąca";
 "tab.series" = "Serie";
 "tab.start" = "FotoSaldo";
-"videos.count" = "w filmach ponad 100 MB: %d";
+"videos.count" = "Filmy ponad 100 MB: %d";
 "videos.empty" = "Brak filmów ponad 100 MB.";
 "videos.from" = "Film z %@";
 "videos.icloud" = "„ok.” = rozmiar szacowany, bo film jest tylko w iCloud. Usunięcie niewiele da na iPhonie.";
@@ -202,6 +201,7 @@
 "old.unreadable" = "Nie udało się odczytać zrzutów: %d, zwykle są tylko w iCloud. „Zaznacz wszystko” je pomija.";
 "old.readMore" = "Odczytaj kolejne: %d";
 "pass.hint.series" = "zostaje podobne, lepsze zdjęcie";
+"pass.burst" = "seria zdjęć, dotyczy całej grupy";
 "pass.hint.duplicate" = "dokładna kopia, oryginał zostaje";
 "pass.month" = "Wybierz miesiąc, teraz %@";
 "pass.none.title" = "Tu nie ma zdjęć.";
@@ -250,7 +250,9 @@
 "kern.paywall.charge" = "%d dni za darmo, pierwsza opłata dopiero potem.";
 "kern.paywall.fine" = "%1$d dni za darmo, potem cena z przycisku. Odnawia się automatycznie. Zrezygnować możesz w każdej chwili, najpóźniej 24 godziny przed końcem.";
 "kern.du.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
-"kern.du.trialEnds" = "Twój bezpłatny okres próbny kończy się jutro. Jeśli chcesz kontynuować, nie musisz nic robić.";
+"kern.du.unreachable" = "App Store teraz nie odpowiada, więc nie wiadomo jeszcze, czy istnieje zakup. Spróbuj później.";
+"me.restore.offline.title" = "App Store niedostępny";
+"kern.du.trialEnds" = "Twój bezpłatny okres próbny wkrótce się skończy. Jeśli nie chcesz kontynuować, anuluj najpóźniej 24 godziny przed końcem: Ustawienia iPhone’a, twoje imię i nazwisko, Subskrypcje.";
 "kern.du.remind.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci w dniu %d, zanim skończy się bezpłatny okres próbny.";
 "kern.du.remind" = "W dniu %d wyślemy Ci powiadomienie, zanim skończy się bezpłatny okres próbny.";
 "kern.du.cancel" = "Zrezygnować możesz w każdej chwili bezpośrednio w Apple, także w bezpłatnych dniach.";

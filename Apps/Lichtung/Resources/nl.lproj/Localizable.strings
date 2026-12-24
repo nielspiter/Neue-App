@@ -1,7 +1,6 @@
 /* FotoSaldo – Texte (nl) */
-"access.allow" = "Toegang geven";
 "access.b1" = "Tekstherkenning vindt datum en soort in screenshots.";
-"access.b2" = "Scherpte en gezichten bepalen de beste foto van een serie.";
+"access.b2" = "FotoSaldo herkent de beste foto van een serie aan scherpte en gezichten.";
 "access.b3" = "Er wordt pas verwijderd na jouw en iOS’ bevestiging.";
 "access.body" = "Herkenning gebeurt met de beeldherkenning van Apple, direct op de iPhone. FotoSaldo uploadt je foto's nergens heen en heeft geen account nodig.";
 "access.continue" = "Verder";
@@ -75,7 +74,7 @@
 "kind.voucher" = "Waardebon";
 "limit.body" = "Je hebt in %1$@ %2$d foto’s verwijderd. Bekijken blijft gratis – verwijderen weer vanaf %3$@ of nu met FotoSaldo Volledig.";
 "limit.later" = "Later – wachten tot %@";
-"limit.title" = "Limiet bereikt: %1$d van %2$d";
+"limit.title" = "%1$d van %2$d gebruikt";
 "me.access" = "Toegang tot foto’s";
 "me.access.denied" = "uit – aanzetten";
 "me.access.full" = "volledig";
@@ -127,7 +126,7 @@
 "reason.tooBright" = "te licht";
 "reason.tooDark" = "te donker";
 "reason.yourChoice" = "Jouw keuze";
-"reminder.body" = "Vorige maand in vijf minuten: eerst verlopen, dan series.";
+"reminder.body" = "De vorige maand staat klaar: eerst verlopen, dan series.";
 "reminder.title" = "Maandronde";
 "scan.running" = "FotoSaldo bekijkt je bibliotheek …";
 "scan.running.detail" = "Op de iPhone, zonder uploaden. Bij veel foto's duurt dit een paar minuten.";
@@ -157,7 +156,7 @@
 "tab.pass.label" = "Maandronde starten";
 "tab.series" = "Series";
 "tab.start" = "FotoSaldo";
-"videos.count" = "in %d video’s boven 100 MB";
+"videos.count" = "%d video’s boven 100 MB";
 "videos.empty" = "Geen video’s boven 100 MB.";
 "videos.from" = "Video van %@";
 "videos.icloud" = "‘ca.’ = geschatte grootte, omdat de video alleen in iCloud staat. Verwijderen scheelt dan weinig ruimte op de iPhone.";
@@ -202,6 +201,7 @@
 "old.unreadable" = "%d screenshots konden niet worden gelezen, meestal staan ze alleen in iCloud. ‘Alles kiezen’ slaat ze over.";
 "old.readMore" = "Nog %d lezen";
 "pass.hint.series" = "een vergelijkbare, betere foto blijft";
+"pass.burst" = "burst, geldt voor de hele stapel";
 "pass.hint.duplicate" = "exacte kopie, het origineel blijft";
 "pass.month" = "Maand kiezen, nu %@";
 "pass.none.title" = "Hier zijn geen foto’s.";
@@ -250,7 +250,9 @@
 "kern.paywall.charge" = "%d dagen gratis, pas daarna de eerste afschrijving.";
 "kern.paywall.fine" = "%1$d dagen gratis, daarna de prijs op de knop. Wordt automatisch verlengd. Op elk moment opzegbaar, uiterlijk 24 uur voor het einde.";
 "kern.du.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
-"kern.du.trialEnds" = "Je gratis proefperiode loopt morgen af. Als je wilt doorgaan, hoef je niets te doen.";
+"kern.du.unreachable" = "De App Store reageert nu niet. Of er een aankoop is, valt daarom nog niet te zeggen. Probeer het later opnieuw.";
+"me.restore.offline.title" = "App Store niet bereikbaar";
+"kern.du.trialEnds" = "Je gratis proefperiode loopt bijna af. Wil je niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: iPhone-instellingen, je naam, Abonnementen.";
 "kern.du.remind.ask" = "Als je meldingen toestaat, herinneren we je op dag %d voordat de gratis proefperiode afloopt.";
 "kern.du.remind" = "We herinneren je op dag %d met een melding voordat de gratis proefperiode afloopt.";
 "kern.du.cancel" = "Opzeggen kan altijd rechtstreeks bij Apple, ook tijdens de gratis dagen.";
