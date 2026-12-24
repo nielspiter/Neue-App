@@ -19,7 +19,7 @@
 "common.close" = "Schließen";
 "common.save" = "Sichern";
 "consent.note" = "Mitgeschickt werden Ihr freiwilliger Hinweis, Zielsprache, App-Sprache, Land und eine zufällige Kennung.";
-"core.capture.freeLeft" = "Noch %d Seiten gratis";
+"core.capture.freeLeft" = "Gratis-Seiten übrig: %d";
 "core.paywall.calm.free" = "Ohne Abo: insgesamt %d Seiten gratis.";
 "core.paywall.restore" = "Wiederherstellen";
 "core.paywall.terms" = "Bedingungen";
@@ -39,6 +39,7 @@
 "dict.cat.illness" = "Krankheiten";
 "dict.cat.job" = "Berufe";
 "dict.cat.measure" = "Maße & Geld";
+"dict.clear" = "Suche leeren";
 "dict.count" = "%d Begriffe · offline";
 "dict.found.title" = "In Ihren Seiten gefunden";
 "dict.foundIn" = "Gefunden in: %@";
@@ -107,7 +108,7 @@
 "line.unclearWord" = "Es ist nicht eindeutig, wo dieses Wort in der Zeile steht. Bitte berichtigen Sie die Zeile hier selbst.";
 "me.appLanguage" = "Sprache der App";
 "me.data" = "Ihre Daten";
-"me.data.noConsent" = "Sie haben der Übermittlung Ihrer Fotos an den Lesedienst noch nicht zugestimmt. Vor dem ersten Foto fragt ManuLinea.";
+"me.data.noConsent" = "Der Übermittlung Ihrer Fotos an den Lesedienst haben Sie derzeit nicht zugestimmt. Vor dem nächsten Foto fragt ManuLinea.";
 "me.data.text" = "An den Lesedienst gehen Ihre Fotos, Ihr freiwilliger Hinweis, Zielsprache, App-Sprache, Land und eine zufällige Kennung. Wir speichern davon nichts, der KI-Dienst kann Anfragen kurz vorhalten. Ihre Mappe, Lesungen und Änderungen liegen nur auf diesem iPhone.";
 "me.data.withdraw" = "Zustimmung widerrufen";
 "me.languages" = "Sprachen";
@@ -161,9 +162,12 @@
 "ruler.hideAll" = "Nur Handschrift";
 "ruler.hint" = "Zeile antippen oder mit dem Finger darüberstreichen: Druckschrift. Lange drücken: ändern.";
 "ruler.illegible" = "%d unlesbar";
+"ruler.illegible.one" = "%d unlesbar";
 "ruler.revealAll" = "Alles aufdecken";
 "ruler.sure" = "%d sicher";
+"ruler.sure.one" = "%d sicher";
 "ruler.unsure" = "%d unsicher";
+"ruler.unsure.one" = "%d unsicher";
 "scan.button" = "Fotografieren";
 "scan.describe" = "Was wissen Sie schon? z. B. Brief der Urgroßmutter, 1916 (freiwillig)";
 "scan.extra.hint" = "Freiwillig: weitere Seiten desselben Briefs";

@@ -16,6 +16,7 @@ struct ZeilenweiseApp: App {
     private static func makeCore() -> CoreServices {
         // Paket-Seiten, die im Abo gelesen wurden, abziehen, bevor der Kern seinen Vorrat liest.
         PackPages.own.settle()
+        CoreWording.apply()
         let demo = Bundle.main.url(forResource: "DemoReading", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
     }
@@ -45,6 +46,7 @@ struct ZeilenweiseApp: App {
         // Neu aufbauen, damit auch Bezahlseite, Kamera und Einstellungen sofort die gewählte Sprache sprechen. Käufe,
         // Zähler und Zustimmung liegen im Schlüsselbund bzw. auf dem iPhone und bleiben erhalten.
         core = Self.makeCore()
+        badges = BadgeStore(badges: AppRecipe.badges)
         languageStamp = AppLang.effective
     }
 }

@@ -74,7 +74,7 @@ enum AppRecipe {
                 PaywallBenefit(systemImage: "person.text.rectangle", text: T("paywall.b.people")),
                 PaywallBenefit(systemImage: "book.closed", text: T("paywall.b.dictionary"))
             ],
-            symbol: "text.viewfinder",
+            symbol: "signature",
             freeNote: T("paywall.free", freePages)
         )
     }

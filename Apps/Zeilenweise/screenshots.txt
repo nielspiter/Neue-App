@@ -23,10 +23,25 @@
 9-seite-grosse-schrift -shotStage 2 -seedDemo YES -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-bezahlseite-grosse-schrift -shotStage 2 -seedDemo YES -showPaywall YES -zeilenweise.appLanguage de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-ich-grosse-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-wort-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotWord YES -qaPhoto demo-feldpost.jpg -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-mappe-grosse-schrift -shotStage 2 -seedDemo YES -startTab folder -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-woerterbuch-grosse-schrift -shotStage 2 -seedDemo YES -startTab dictionary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-start-fr -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage fr
+10-ergebnis-fr -shotStage 2 -seedDemo YES -shotScan YES -zeilenweise.appLanguage fr -qaPhoto demo-feldpost.jpg
+10-mappe-fr -shotStage 2 -seedDemo YES -startTab folder -zeilenweise.appLanguage fr
+10-woerterbuch-fr -shotStage 2 -seedDemo YES -startTab dictionary -zeilenweise.appLanguage fr
+10-ich-fr -shotStage 2 -seedDemo YES -startTab me -zeilenweise.appLanguage fr
+10-start-pl -shotStage 2 -seedDemo YES -startTab home -zeilenweise.appLanguage pl
+10-ergebnis-pl -shotStage 2 -seedDemo YES -shotScan YES -zeilenweise.appLanguage pl -qaPhoto demo-feldpost.jpg
+10-mappe-pl -shotStage 2 -seedDemo YES -startTab folder -zeilenweise.appLanguage pl
+10-woerterbuch-pl -shotStage 2 -seedDemo YES -startTab dictionary -zeilenweise.appLanguage pl
+10-ich-pl -shotStage 2 -seedDemo YES -startTab me -zeilenweise.appLanguage pl
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab home
 8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-feldpost.jpg
 8-wort-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotWord YES -qaPhoto demo-feldpost.jpg
+8-mappe-dunkel -shotStage 2 -seedDemo YES -startTab folder
+8-woerterbuch-dunkel -shotStage 2 -seedDemo YES -startTab dictionary
 8-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
 8-ich-unten-dunkel -shotStage 2 -seedDemo YES -startTab me -shotEnd YES
 8-originalfoto-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotPhoto YES -qaPhoto demo-feldpost.jpg

@@ -70,9 +70,10 @@ struct LegibilityRuler: View {
     /// Legende als eine Zeile: „6 sicher · 2 unsicher · 1 unlesbar“.
     static func legend(_ lines: [ReadLine]) -> String {
         let n = count(lines)
-        var parts = [T("ruler.sure", n.sure)]
-        if n.unsure > 0 { parts.append(T("ruler.unsure", n.unsure)) }
-        if n.illegible > 0 { parts.append(T("ruler.illegible", n.illegible)) }
+        func part(_ key: String, _ count: Int) -> String { T(count == 1 ? key + ".one" : key, count) }
+        var parts = [part("ruler.sure", n.sure)]
+        if n.unsure > 0 { parts.append(part("ruler.unsure", n.unsure)) }
+        if n.illegible > 0 { parts.append(part("ruler.illegible", n.illegible)) }
         return parts.joined(separator: " · ")
     }
 

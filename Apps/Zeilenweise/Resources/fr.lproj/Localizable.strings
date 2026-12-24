@@ -19,7 +19,7 @@
 "common.close" = "Fermer";
 "common.save" = "Enregistrer";
 "consent.note" = "Sont aussi envoyés : votre indication facultative, la langue cible, la langue de l'app, le pays et un identifiant aléatoire.";
-"core.capture.freeLeft" = "Encore %d pages gratuites";
+"core.capture.freeLeft" = "Pages gratuites restantes : %d";
 "core.paywall.calm.free" = "Sans abonnement : %d pages gratuites au total.";
 "core.paywall.restore" = "Restaurer";
 "core.paywall.terms" = "Conditions";
@@ -39,6 +39,7 @@
 "dict.cat.illness" = "Maladies";
 "dict.cat.job" = "Métiers";
 "dict.cat.measure" = "Mesures & monnaies";
+"dict.clear" = "Effacer la recherche";
 "dict.count" = "%d termes · hors ligne";
 "dict.found.title" = "Trouvé dans vos pages";
 "dict.foundIn" = "Trouvé dans : %@";
@@ -107,7 +108,7 @@
 "line.unclearWord" = "L'emplacement de ce mot dans la ligne n'est pas certain. Veuillez corriger la ligne ici vous-même.";
 "me.appLanguage" = "Langue de l'app";
 "me.data" = "Vos données";
-"me.data.noConsent" = "Vous n'avez pas encore accepté l'envoi de vos photos au service de lecture. ManuLinea vous le demande avant la première photo.";
+"me.data.noConsent" = "Actuellement, vous n'acceptez pas l'envoi de vos photos au service de lecture. ManuLinea vous le demandera avant la prochaine photo.";
 "me.data.text" = "Le service de lecture reçoit vos photos, votre indication facultative, la langue cible, la langue de l'app, le pays et un identifiant aléatoire. Nous n'en conservons rien ; le service d'IA peut conserver brièvement les requêtes. Votre dossier, vos lectures et vos modifications se trouvent uniquement sur cet iPhone.";
 "me.data.withdraw" = "Retirer le consentement";
 "me.languages" = "Langues";
@@ -161,9 +162,12 @@
 "ruler.hideAll" = "Manuscrit seul";
 "ruler.hint" = "Touchez une ligne ou glissez le doigt dessus : texte imprimé. Appui long : modifier.";
 "ruler.illegible" = "illisibles : %d";
+"ruler.illegible.one" = "illisible : %d";
 "ruler.revealAll" = "Tout révéler";
 "ruler.sure" = "sûres : %d";
+"ruler.sure.one" = "sûre : %d";
 "ruler.unsure" = "incertaines : %d";
+"ruler.unsure.one" = "incertaine : %d";
 "scan.button" = "Photographier";
 "scan.describe" = "Que savez-vous déjà ? p. ex. lettre de l'arrière-grand-mère, 1916 (facultatif)";
 "scan.extra.hint" = "Facultatif : d'autres pages de la même lettre";

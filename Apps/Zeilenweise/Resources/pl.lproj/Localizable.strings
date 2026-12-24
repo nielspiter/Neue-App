@@ -39,6 +39,7 @@
 "dict.cat.illness" = "Choroby";
 "dict.cat.job" = "Zawody";
 "dict.cat.measure" = "Miary i pieniądze";
+"dict.clear" = "Wyczyść wyszukiwanie";
 "dict.count" = "%d haseł · offline";
 "dict.found.title" = "Znalezione na zapisanych stronach";
 "dict.foundIn" = "Znaleziono w: %@";
@@ -107,7 +108,7 @@
 "line.unclearWord" = "Nie wiadomo na pewno, gdzie w wierszu znajduje się to słowo. Proszę poprawić wiersz tutaj.";
 "me.appLanguage" = "Język aplikacji";
 "me.data" = "Dane";
-"me.data.noConsent" = "Zgoda na przesyłanie zdjęć do usługi odczytu nie została jeszcze udzielona. ManuLinea zapyta przed pierwszym zdjęciem.";
+"me.data.noConsent" = "Obecnie nie ma zgody na przesyłanie zdjęć do usługi odczytu. ManuLinea zapyta przed następnym zdjęciem.";
 "me.data.text" = "Do usługi odczytu trafiają zdjęcia, dobrowolna wskazówka, język docelowy, język aplikacji, kraj i losowy identyfikator. My niczego z tego nie zapisujemy; usługa AI może krótko przechowywać zapytania. Teczka, odczyty i zmiany są zapisane tylko na tym iPhonie.";
 "me.data.withdraw" = "Wycofaj zgodę";
 "me.languages" = "Języki";
@@ -161,9 +162,12 @@
 "ruler.hideAll" = "Tylko pismo";
 "ruler.hint" = "Stuknij wiersz lub przesuń po nim palcem: druk. Przytrzymaj: zmień.";
 "ruler.illegible" = "nieczytelne: %d";
+"ruler.illegible.one" = "nieczytelny: %d";
 "ruler.revealAll" = "Odkryj wszystko";
 "ruler.sure" = "pewne: %d";
+"ruler.sure.one" = "pewny: %d";
 "ruler.unsure" = "niepewne: %d";
+"ruler.unsure.one" = "niepewny: %d";
 "scan.button" = "Zrób zdjęcie";
 "scan.describe" = "Co już wiadomo? np. list prababci, 1916 (opcjonalnie)";
 "scan.extra.hint" = "Opcjonalnie: kolejne strony tego samego listu";

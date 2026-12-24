@@ -70,6 +70,7 @@ final class ZeilenweiseTests: XCTestCase {
         XCTAssertEqual(Genealogy.displayDate("1868"), "1868")
         XCTAssertEqual(Genealogy.displayDate("um 1870"), "um 1870")
         XCTAssertNotEqual(Genealogy.displayDate("1843-03-14"), "1843-03-14")
+        XCTAssertEqual(Genealogy.displayDate("1843-02-30"), "1843-02-30", "Ein verlesener Tag rutscht nicht still weiter")
     }
 
     func testGlossaryFindsSpellingsAndLatin() {
@@ -127,5 +128,7 @@ final class ZeilenweiseTests: XCTestCase {
         XCTAssertTrue(Genealogy.matches("Johann Friedrich Hansen", "hansen"))
         XCTAssertFalse(Genealogy.matches("", "hansen"))
         XCTAssertFalse(Genealogy.matches("Petersen", "hansen"))
+        XCTAssertFalse(Genealogy.matches("Johanna Petersen", "anna"))
+        XCTAssertTrue(Genealogy.matches("Anna Petersen", "anna"))
     }
 }

@@ -38,6 +38,7 @@ struct WordDetailView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .deskBackground()
+        .keepsClockClear()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
     }

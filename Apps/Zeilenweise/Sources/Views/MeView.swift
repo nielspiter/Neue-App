@@ -62,6 +62,7 @@ struct MeView: View {
                 }
             }
             .deskBackground()
+            .keepsClockClear()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsMore) {
                 CoreSettingsView(onDeleteAllData: deleteAll) { EmptyView() }
@@ -171,13 +172,19 @@ struct MeView: View {
         }
     }
 
-    /// Alles, was die App selbst ablegt. Fragebogen, zwischengespeicherte Ergebnisse und Zustimmung löscht der Kern.
-    private func deleteAll() {
+    private func deleteAll() { AppData.deleteAll(context: context, badges: badges) }
+}
+
+/// Alles, was die App selbst ablegt. Fragebogen, zwischengespeicherte Ergebnisse und Zustimmung löscht der Kern. Zähler und
+/// App-Sprache bleiben; das steht in der Rückfrage.
+@MainActor
+enum AppData {
+    static func deleteAll(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard) {
         for document in (try? context.fetch(FetchDescriptor<SavedDocument>())) ?? [] { context.delete(document) }
         try? context.save()
         badges.reset()
-        UserDefaults.standard.removeObject(forKey: TargetLanguage.key)
-        UserDefaults.standard.removeObject(forKey: "zeilenweise.rulerUsed")
+        defaults.removeObject(forKey: TargetLanguage.key)
+        defaults.removeObject(forKey: "zeilenweise.rulerUsed")
         ExportFolder.clear()
     }
 }

@@ -19,7 +19,7 @@
 "common.close" = "Close";
 "common.save" = "Save";
 "consent.note" = "Also sent: your optional note, target language, app language, country and a random identifier.";
-"core.capture.freeLeft" = "%d free pages left";
+"core.capture.freeLeft" = "Free pages left: %d";
 "core.paywall.calm.free" = "Without a subscription: %d pages free in total.";
 "core.paywall.restore" = "Restore";
 "core.paywall.terms" = "Terms";
@@ -39,6 +39,7 @@
 "dict.cat.illness" = "Illnesses";
 "dict.cat.job" = "Trades";
 "dict.cat.measure" = "Measures & money";
+"dict.clear" = "Clear search";
 "dict.count" = "%d terms · offline";
 "dict.found.title" = "Found in your pages";
 "dict.foundIn" = "Found in: %@";
@@ -107,7 +108,7 @@
 "line.unclearWord" = "It is not clear where this word stands in the line. Please correct the line here yourself.";
 "me.appLanguage" = "App language";
 "me.data" = "Your data";
-"me.data.noConsent" = "You have not yet agreed to your photos being sent to the reading service. ManuLinea asks before the first photo.";
+"me.data.noConsent" = "You have not agreed to your photos being sent to the reading service. ManuLinea asks before the next photo.";
 "me.data.text" = "The reading service receives your photos, your optional note, target language, app language, country and a random identifier. We store none of it; the AI service may keep requests briefly. Your folder, readings and changes are stored only on this iPhone.";
 "me.data.withdraw" = "Withdraw consent";
 "me.languages" = "Languages";
@@ -161,9 +162,12 @@
 "ruler.hideAll" = "Handwriting only";
 "ruler.hint" = "Tap a line or slide a finger along it to see print. Press and hold to edit.";
 "ruler.illegible" = "%d illegible";
+"ruler.illegible.one" = "%d illegible";
 "ruler.revealAll" = "Reveal all";
 "ruler.sure" = "%d sure";
+"ruler.sure.one" = "%d sure";
 "ruler.unsure" = "%d uncertain";
+"ruler.unsure.one" = "%d uncertain";
 "scan.button" = "Photograph";
 "scan.describe" = "What do you already know? e.g. great-grandmother's letter, 1916 (optional)";
 "scan.extra.hint" = "Optional: more pages of the same letter";

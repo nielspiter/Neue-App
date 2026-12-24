@@ -19,7 +19,7 @@
 "common.close" = "Fechar";
 "common.save" = "Guardar";
 "consent.note" = "São também enviados a sua nota opcional, a língua de destino, a língua da app, o país e um identificador aleatório.";
-"core.capture.freeLeft" = "Ainda %d páginas grátis";
+"core.capture.freeLeft" = "Páginas gratuitas restantes: %d";
 "core.paywall.calm.free" = "Sem assinatura: %d páginas gratuitas no total.";
 "core.paywall.restore" = "Restaurar";
 "core.paywall.terms" = "Condições";
@@ -39,6 +39,7 @@
 "dict.cat.illness" = "Doenças";
 "dict.cat.job" = "Ofícios";
 "dict.cat.measure" = "Medidas e moeda";
+"dict.clear" = "Limpar pesquisa";
 "dict.count" = "%d termos · offline";
 "dict.found.title" = "Encontrado nas suas páginas";
 "dict.foundIn" = "Encontrado em: %@";
@@ -107,7 +108,7 @@
 "line.unclearWord" = "Não é claro onde esta palavra está na linha. Corrija aqui a linha.";
 "me.appLanguage" = "Idioma da app";
 "me.data" = "Os seus dados";
-"me.data.noConsent" = "Ainda não aceitou o envio das suas fotos para o serviço de leitura. O ManuLinea pergunta antes da primeira foto.";
+"me.data.noConsent" = "De momento, não aceita o envio das suas fotos para o serviço de leitura. O ManuLinea pergunta antes da próxima foto.";
 "me.data.text" = "Ao serviço de leitura vão as suas fotos, a sua nota opcional, a língua de destino, a língua da app, o país e um identificador aleatório. Nós não guardamos nada disso; o serviço de IA pode conservar os pedidos por breves instantes. A pasta, as leituras e as alterações estão só neste iPhone.";
 "me.data.withdraw" = "Retirar consentimento";
 "me.languages" = "Idiomas";
@@ -161,9 +162,12 @@
 "ruler.hideAll" = "Só manuscrito";
 "ruler.hint" = "Toque numa linha ou deslize o dedo sobre ela: letra de imprensa. Prima longamente: alterar.";
 "ruler.illegible" = "ilegíveis: %d";
+"ruler.illegible.one" = "ilegível: %d";
 "ruler.revealAll" = "Revelar tudo";
 "ruler.sure" = "seguras: %d";
+"ruler.sure.one" = "segura: %d";
 "ruler.unsure" = "incertas: %d";
+"ruler.unsure.one" = "incerta: %d";
 "scan.button" = "Fotografar";
 "scan.describe" = "O que já sabe? p. ex. carta da bisavó, 1916 (opcional)";
 "scan.extra.hint" = "Opcional: mais páginas da mesma carta";

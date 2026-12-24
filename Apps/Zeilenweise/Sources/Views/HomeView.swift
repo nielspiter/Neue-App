@@ -29,6 +29,7 @@ struct HomeView: View {
                 .padding(.bottom, StyleMetrics.endPadding)
             }
             .deskBackground()
+            .keepsClockClear()
             .fullScreenCover(item: $opened) { DocumentScreen(document: $0) }
             .fullScreenCover(isPresented: $showsDemo) { DemoReadingScreen() }
             .task(id: documents.count) {
@@ -108,6 +109,7 @@ struct HomeView: View {
 
 /// Eine Seite in einer Liste: Titel, Jahr, Pfeil, Haarlinie.
 struct DocumentRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let document: SavedDocument
 
     var body: some View {
@@ -115,9 +117,13 @@ struct DocumentRow: View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
                 KindMark(kind: reading?.documentKind ?? "other")
-                Text(document.title).font(Typo.body).foregroundStyle(Ink.text).lineLimit(2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(document.title).font(Typo.body).foregroundStyle(Ink.text).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+                    if typeSize.isAccessibilitySize { year(reading) }
+                }
+                .padding(.vertical, 6)
                 Spacer(minLength: 8)
-                Text(reading?.approximateYear ?? "").font(Typo.small.monospacedDigit()).foregroundStyle(Ink.muted)
+                if !typeSize.isAccessibilitySize { year(reading) }
                 Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.muted)
             }
             .frame(minHeight: 55)
@@ -125,6 +131,10 @@ struct DocumentRow: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func year(_ reading: HandwritingReading?) -> some View {
+        if let text = reading?.approximateYear, !text.isEmpty { Text(text).font(Typo.small.monospacedDigit()).foregroundStyle(Ink.muted) }
     }
 }
 

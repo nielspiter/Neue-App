@@ -48,4 +48,3 @@ und `Resources/core-sie.json`. Beispielseite „Feldpost 1916“ erfunden, erzeu
 
 ## Wünsche an den Kern
 - Beispielpreis des Seiten-Pakets ist im Kern fest 4,99 € (`PlanOffer.samples`), hier kostet es 9,99 €. Betrifft nur Bildschirmfotos.
-- Umschaltung der Kern-Sprache zur Laufzeit als eigene Schnittstelle (bis dahin `CoreWording` über `AppConfig.texts`).

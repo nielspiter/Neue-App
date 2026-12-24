@@ -19,7 +19,7 @@
 "common.close" = "Sluiten";
 "common.save" = "Bewaren";
 "consent.note" = "Ook meegestuurd: uw vrijwillige notitie, doeltaal, app-taal, land en een willekeurig kenmerk.";
-"core.capture.freeLeft" = "Nog %d gratis pagina's";
+"core.capture.freeLeft" = "Gratis pagina's over: %d";
 "core.paywall.calm.free" = "Zonder abonnement: in totaal %d gratis pagina's.";
 "core.paywall.restore" = "Herstellen";
 "core.paywall.terms" = "Voorwaarden";
@@ -39,6 +39,7 @@
 "dict.cat.illness" = "Ziekten";
 "dict.cat.job" = "Beroepen";
 "dict.cat.measure" = "Maten & geld";
+"dict.clear" = "Zoekopdracht wissen";
 "dict.count" = "%d begrippen · offline";
 "dict.found.title" = "Gevonden in uw pagina's";
 "dict.foundIn" = "Gevonden in: %@";
@@ -107,7 +108,7 @@
 "line.unclearWord" = "Het is niet duidelijk waar dit woord in de regel staat. Verbeter de regel hier zelf.";
 "me.appLanguage" = "Taal van de app";
 "me.data" = "Uw gegevens";
-"me.data.noConsent" = "U hebt nog geen toestemming gegeven om uw foto's naar de leesdienst te sturen. ManuLinea vraagt het vóór de eerste foto.";
+"me.data.noConsent" = "U geeft nu geen toestemming om uw foto's naar de leesdienst te sturen. ManuLinea vraagt het vóór de volgende foto.";
 "me.data.text" = "Naar de leesdienst gaan uw foto's, uw vrijwillige notitie, doeltaal, app-taal, land en een willekeurig kenmerk. Wij bewaren daar niets van; de AI-dienst kan verzoeken kort bewaren. Uw map, lezingen en wijzigingen staan alleen op deze iPhone.";
 "me.data.withdraw" = "Toestemming intrekken";
 "me.languages" = "Talen";
@@ -161,9 +162,12 @@
 "ruler.hideAll" = "Alleen handschrift";
 "ruler.hint" = "Tik op een regel of veeg erlangs: drukletters. Ingedrukt houden: wijzigen.";
 "ruler.illegible" = "%d onleesbaar";
+"ruler.illegible.one" = "%d onleesbaar";
 "ruler.revealAll" = "Alles tonen";
 "ruler.sure" = "%d zeker";
+"ruler.sure.one" = "%d zeker";
 "ruler.unsure" = "%d onzeker";
+"ruler.unsure.one" = "%d onzeker";
 "scan.button" = "Fotograferen";
 "scan.describe" = "Wat weet u al? bijv. brief van overgrootmoeder, 1916 (optioneel)";
 "scan.extra.hint" = "Optioneel: meer pagina's van dezelfde brief";

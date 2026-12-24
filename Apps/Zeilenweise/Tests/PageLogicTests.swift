@@ -308,16 +308,74 @@ final class PageLogicTests: XCTestCase {
 
     func testCoreTextsFollowTheChosenLanguage() {
         let before = UserDefaults.standard.string(forKey: AppLang.key)
-        defer { AppLang.choose(before ?? AppLang.system) }
+        defer { AppLang.choose(before ?? AppLang.system); CoreWording.apply() }
         AppLang.choose("fr")
-        let french = CoreWording.texts(for: AppLang.effective)
-        XCTAssertGreaterThan(french.count, 200)
-        XCTAssertEqual(french["settings.delete.message"], T("core.settings.delete.message"))
-        XCTAssertEqual(french["settings.privacy.body"], T("core.settings.privacy.body"))
+        CoreWording.apply()
+        XCTAssertEqual(CoreText.current("settings.delete.message"), T("core.settings.delete.message"))
+        XCTAssertEqual(CoreText.current("settings.privacy.body"), T("core.settings.privacy.body"))
+        let french = CoreText.current("consent.agree")
         AppLang.choose("de")
-        let german = CoreWording.texts(for: AppLang.effective)
-        XCTAssertEqual(german["consent.control.title"], "Sie entscheiden")
-        XCTAssertNotEqual(german["consent.agree"], french["consent.agree"])
+        CoreWording.apply()
+        XCTAssertEqual(CoreText.current("consent.control.title"), "Sie entscheiden")
+        XCTAssertNotEqual(CoreText.current("consent.agree"), french)
+        // Die Erinnerung kommt zwei Tage vor Testende und darf darum nicht „morgen“ sagen.
+        XCTAssertTrue(CoreText.current("trial.notification").hasPrefix("Ihr Gratis-Test endet bald"))
+    }
+
+    func testUnknownPhoneLanguageFallsBackToEnglish() {
+        XCTAssertEqual(AppLang.best(of: ["sv-SE", "pl-PL"]), "pl")
+        XCTAssertEqual(AppLang.best(of: ["sv-SE"]), "en")
+        XCTAssertEqual(AppLang.best(of: ["de-AT", "en"]), "de")
+    }
+
+    func testLegendUsesTheSingular() {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { AppLang.choose(before ?? AppLang.system) }
+        func line(_ number: Int, _ legibility: Legibility) -> ReadLine {
+            ReadLine(page: 1, line: number, top: 0, bottom: 0.1, original: "a", modern: "a", translation: "", legibility: legibility)
+        }
+        AppLang.choose("it")
+        XCTAssertEqual(LegibilityRuler.legend([line(1, .sure), line(2, .sure), line(3, .unsure)]), "sicure: 2 · incerta: 1")
+    }
+
+    // MARK: Löschen
+
+    func testDeletingEverythingLeavesNoPagesOrChoices() throws {
+        let container = try ModelContainer(for: SavedDocument.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        container.mainContext.insert(SavedDocument(reading: try demo(), pages: [], targetLanguage: "en"))
+        try container.mainContext.save()
+        let name = "zeilenweise.test.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set("fr", forKey: TargetLanguage.key)
+        defaults.set(true, forKey: "zeilenweise.rulerUsed")
+        try Data("x".utf8).write(to: XCTUnwrap(ExportFolder.file(named: "rest.pdf")))
+        AppData.deleteAll(context: container.mainContext, badges: BadgeStore(badges: AppRecipe.badges), defaults: defaults)
+        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<SavedDocument>()), 0)
+        XCTAssertNil(defaults.string(forKey: TargetLanguage.key))
+        XCTAssertFalse(defaults.bool(forKey: "zeilenweise.rulerUsed"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: ExportFolder.url.path))
+    }
+
+    // MARK: Namen & Daten
+
+    func testFactsWithoutDateStaySeparateByPlace() throws {
+        var page = try demo()
+        page.lines = []
+        page.people = [Person(name: "Anna", role: "", uncertain: false)]
+        page.events = [("Anna", "Husum"), ("Anna", "Kiel"), ("Anna", "Kiel"), ("Johanna Petersen", "Flensburg")].map {
+            LifeEvent(kind: "residence", person: $0.0, date: "", place: $0.1, quote: "", uncertain: false)
+        }
+        let saved = SavedDocument(reading: page, pages: [], targetLanguage: "en")
+        let events = Genealogy.events(of: "Anna", in: [saved])
+        XCTAssertEqual(events.map(\.event.place), ["Husum", "Kiel"])
+        XCTAssertFalse(Genealogy.listText(name: "Anna", events: events).contains("  "), "Kein Loch, wo das Datum fehlt")
+    }
+
+    func testTextStopsGrowingBeforeWordsBreak() {
+        XCTAssertEqual(Typo.largest(17), 34)
+        XCTAssertEqual(Typo.largest(32), 36)
+        XCTAssertEqual(Typo.largest(13), 26)
     }
 }
 

@@ -337,11 +337,15 @@ struct EventItem: Identifiable {
 }
 
 enum Genealogy {
+    private static let calendar = Calendar(identifier: .gregorian)
+
     /// „1843-03-14“ → Tagesdatum in der Sprache der App; „1868“ oder „um 1870“ bleiben stehen.
     static func displayDate(_ raw: String) -> String {
         let parts = raw.split(separator: "-")
         guard parts.count == 3, let y = Int(parts[0]), let m = Int(parts[1]), let d = Int(parts[2]),
-              let date = Calendar(identifier: .gregorian).date(from: DateComponents(year: y, month: m, day: d)) else { return raw }
+              let date = calendar.date(from: DateComponents(year: y, month: m, day: d)),
+              // Verlesene Tage wie der 30. Februar bleiben stehen, statt still auf den 2. März zu rutschen.
+              calendar.component(.day, from: date) == d, calendar.component(.month, from: date) == m else { return raw }
         return date.shortDay
     }
 
@@ -354,26 +358,29 @@ enum Genealogy {
         for document in documents {
             guard let page = document.page else { continue }
             for event in page.events where Self.matches(event.person, key) {
-                let id = event.kind + event.date
+                // Zwei Orte ohne Datum sind zwei Angaben, kein Doppel.
+                let id = [event.kind, event.date, event.place.lowercased()].joined(separator: "|")
                 if seen.insert(id).inserted { out.append(EventItem(event: event, document: document)) }
             }
         }
         return out.sorted { $0.event.date < $1.event.date }
     }
 
-    /// Gleiche Person: „Heinrich Hansen“ passt zu „Hansen, Heinrich“ nicht, aber „Johann Friedrich Hansen“ zu „J. F. Hansen“ auch nicht –
-    /// darum nur enthalten-in in beide Richtungen, ohne zu raten.
+    /// Gleiche Person: Alle Wörter des einen Namens stehen als ganze Wörter im anderen. „Anna“ passt zu „Anna Petersen“, nie zu
+    /// „Johanna Petersen“; „J. F. Hansen“ und „Johann Friedrich Hansen“ gelten nicht als gleich (kein Raten).
     static func matches(_ person: String, _ key: String) -> Bool {
-        let p = person.lowercased()
-        guard !p.isEmpty else { return false }
-        return p.contains(key) || key.contains(p)
+        func words(_ name: String) -> Set<String> { Set(Words.tokens(name.lowercased()).map(Words.bare).filter { !$0.isEmpty }) }
+        let a = words(person), b = words(key)
+        guard !a.isEmpty, !b.isEmpty else { return false }
+        return a.isSubset(of: b) || b.isSubset(of: a)
     }
 
     /// Text für „Liste kopieren“: eine Zeile je Ereignis, Unsicheres mit „?“.
     static func listText(name: String, events: [EventItem]) -> String {
         ([name] + events.map { item in
             let event = item.event
-            return "\(event.sign) \(event.displayDate)\(event.uncertain ? " ?" : "") \(event.place) – \(event.label) (\(item.document.title))"
+            let facts = [event.sign, event.displayDate, event.uncertain ? "?" : "", event.place].filter { !$0.isEmpty }.joined(separator: " ")
+            return "\(facts) – \(event.label) (\(item.document.title))"
         }).joined(separator: "\n")
     }
 }

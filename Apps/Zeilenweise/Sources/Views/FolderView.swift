@@ -4,6 +4,7 @@ import PhotoCore
 
 /// Mappe : Personen-Reiter, Karteikarte mit „Namen & Daten“ und den Seiten zu dieser Person.
 struct FolderView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \SavedDocument.createdAt, order: .reverse) private var documents: [SavedDocument]
     let onScan: () -> Void
     @State private var person = ""
@@ -32,6 +33,7 @@ struct FolderView: View {
                 .padding(.bottom, StyleMetrics.endPadding)
             }
             .deskBackground()
+            .keepsClockClear()
             .toolbar(.hidden, for: .navigationBar)
             .fullScreenCover(item: $opened) { DocumentScreen(document: $0) }
         }
@@ -55,15 +57,17 @@ struct FolderView: View {
             document.page?.people.first(where: { person in Genealogy.matches(person.name, key) })?.role
         }.first ?? ""
         return VStack(alignment: .leading, spacing: 10) {
-            Text(name).font(Typo.bold(26, .title1)).foregroundStyle(Ink.text)
+            Text(name).font(Typo.bold(26, .title1)).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
             if !role.isEmpty { Text(role).font(Typo.small).foregroundStyle(Ink.muted) }
-            HStack {
+            let head = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+            head {
                 RuleLabel(text: T("folder.facts"))
                 if !events.isEmpty {
                     Button {
                         UIPasteboard.general.string = Genealogy.listText(name: name, events: events)
                         Haptics.success()
                         copied = true
+                        Task { try? await Task.sleep(for: .seconds(2)); copied = false }
                     } label: {
                         Label(copied ? T("action.copied") : T("folder.copyList"), systemImage: "doc.on.doc")
                             .font(Typo.bold(16)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
@@ -107,45 +111,64 @@ struct DictionaryView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(T("tab.dictionary")).font(Typo.screenTitle).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    Text(T("dict.count", Glossary.all.count)).font(Typo.small).foregroundStyle(Ink.muted)
-                }
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(Ink.muted)
-                    TextField(T("dict.search"), text: $query)
-                        .font(Typo.body)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                }
-                .padding(.horizontal, 16)
-                .frame(minHeight: 48)
-                .background(Ink.hair, in: Capsule())
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        if query.isEmpty {
-                            let found = foundIn
-                            if !found.isEmpty { foundCard(found) }
-                            categories
-                        }
-                        ForEach(entries) { entry in
-                            row(entry, pages: foundIn[entry.term] ?? [])
-                            Rectangle().fill(Ink.rule).frame(height: 0.5)
-                        }
-                        if entries.isEmpty {
-                            Text(T("dict.none")).font(Typo.body).foregroundStyle(Ink.muted).padding(.vertical, 20)
-                        }
-                        Color.clear.frame(height: StyleMetrics.endPadding)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    head
+                    searchField.padding(.vertical, 12)
+                    let found = foundIn
+                    if query.isEmpty {
+                        if !found.isEmpty { foundCard(found) }
+                        categories.padding(.vertical, 8)
+                    }
+                    ForEach(entries) { entry in
+                        row(entry, pages: found[entry.term] ?? [])
+                        Rectangle().fill(Ink.rule).frame(height: 0.5)
+                    }
+                    if entries.isEmpty {
+                        Text(T("dict.none")).font(Typo.body).foregroundStyle(Ink.muted).padding(.vertical, 20)
                     }
                 }
+                .padding(.horizontal, StyleMetrics.margin)
+                .padding(.top, 10)
+                .padding(.bottom, StyleMetrics.endPadding)
             }
-            .padding(.horizontal, StyleMetrics.margin)
-            .padding(.top, 10)
+            .scrollDismissesKeyboard(.interactively)
             .deskBackground()
+            .keepsClockClear()
             .toolbar(.hidden, for: .navigationBar)
         }
+    }
+
+    /// Titel und Anzahl nebeneinander; passt das nicht (große Schrift), untereinander.
+    private var head: some View {
+        let title = Text(T("tab.dictionary")).font(Typo.screenTitle).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
+        let count = Text(T("dict.count", Glossary.all.count)).font(Typo.small).foregroundStyle(Ink.muted)
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) { title.fixedSize(); Spacer(minLength: 0); count.fixedSize() }
+            VStack(alignment: .leading, spacing: 4) { title; count }
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass").foregroundStyle(Ink.muted).accessibilityHidden(true)
+            TextField(T("dict.search"), text: $query)
+                .font(Typo.body)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .submitLabel(.search)
+            if !query.isEmpty {
+                Button { query = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Ink.muted).frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("dict.clear"))
+            }
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, query.isEmpty ? 16 : 2)
+        .frame(minHeight: 48)
+        .background(Ink.hair, in: Capsule())
     }
 
     private var entries: [GlossaryEntry] {
@@ -186,19 +209,11 @@ struct DictionaryView: View {
     }
 
     private var categories: some View {
-        HStack(spacing: 18) {
+        FlowTabs(spacing: 8) {
             ForEach(Glossary.categories, id: \.self) { cat in
-                Button {
-                    category = cat
-                } label: {
-                    Text(T("dict.cat.\(cat)"))
-                        .font(cat == category ? Typo.bold(18) : Typo.sans(18))
-                        .foregroundStyle(cat == category ? Ink.text : Ink.muted)
-                        .frame(minHeight: 44)
-                        .overlay(alignment: .bottom) { if cat == category { Rectangle().fill(Ink.accent).frame(height: 3) } }
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(cat == category ? .isSelected : [])
+                Button { category = cat } label: { PillLabel(title: T("dict.cat.\(cat)"), selected: cat == category) }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(cat == category ? .isSelected : [])
             }
         }
     }

@@ -27,13 +27,17 @@ final class RulerState {
 final class ReadingDesk {
     private var rulers: [String: RulerState] = [:]
     var tracker = ReadingTracker()
-    var snapshot = ScrollSnapshot()
-    /// Liegt im Inhalt des Rollbereichs; darüber findet `jump` die Rollfläche.
+    private(set) var snapshot = ScrollSnapshot()
+    /// Liegt im Inhalt des Rollbereichs; darüber findet sich die Rollfläche.
     weak var marker: UIView?
     /// Alle Zeilen sind freigestellt, die Seite wächst nicht mehr.
     private(set) var isComplete = false
-    /// Wohin die App zuletzt selbst gerollt hat; steht die Seite woanders, hat der Nutzer gerollt.
-    private var ownOffset: CGFloat?
+    /// Diese Zeile bleibt oben, solange die Zeilen noch wachsen und der Nutzer nicht selbst rollt.
+    private var held: String?
+    private var hasUserScrolled = false
+    /// Um so viel ist der Inhalt über der Leseposition gewachsen, seit zuletzt nachgerückt wurde.
+    private var pendingGrowth: CGFloat = 0
+    private var isScheduled = false
 
     private var scroll: UIScrollView? {
         var view = marker?.superview
@@ -41,44 +45,83 @@ final class ReadingDesk {
         return view as? UIScrollView
     }
 
-    private var userMoved: Bool {
-        guard let scroll, let ownOffset else { return true }
-        return scroll.isTracking || scroll.isDecelerating || abs(scroll.contentOffset.y - ownOffset) > 2
-    }
-
     /// Neue Lage der Zeilen. Wächst über der Leseposition etwas, rückt die Seite mit: Die Zeile unter dem Auge bleibt, wo sie ist.
+    /// Gerollt wird erst nach dem laufenden Bildaufbau; mittendrin nimmt SwiftUI die Verschiebung wieder zurück.
     /// Rückgabe: die Zeile, die jetzt oben steht, wenn der Nutzer gerollt hat.
     func update(_ new: ScrollSnapshot) -> String? {
-        let growth = ScrollAnchor.growth(from: snapshot, to: new)
+        let old = snapshot
+        let growth = ScrollAnchor.growth(from: old, to: new)
         snapshot = new
-        guard growth != 0, let scroll else { return tracker.line(offset: new.offset, frames: new.frames) }
-        let own = !userMoved
-        let y = max(-scroll.adjustedContentInset.top, scroll.contentOffset.y + growth)
-        tracker.shift(by: y - scroll.contentOffset.y)
-        scroll.contentOffset.y = y
-        if own { ownOffset = y }
-        return nil
+        if !isComplete, !hasUserScrolled, let scroll, scroll.isTracking || scroll.isDecelerating {
+            // Ab hier bestimmt der Nutzer, wo die Seite steht.
+            hasUserScrolled = true
+            held = nil
+            tracker.settle(at: old.offset)
+        }
+        if held != nil {
+            if let top = heldTop, abs(top) > 1 { schedule() }
+            return nil
+        }
+        if growth != 0 {
+            pendingGrowth += growth
+            schedule()
+        }
+        guard pendingGrowth == 0, isComplete || hasUserScrolled else { return nil }
+        return tracker.line(offset: new.offset, frames: new.frames)
     }
 
-    /// Fertig freigestellt: Die gemerkte Zeile noch einmal genau nach oben, falls der Nutzer noch nicht gerollt hat.
-    func complete(at id: String?) {
-        isComplete = true
-        guard !userMoved, let id, let scroll else { return }
-        let before = scroll.contentOffset.y, seen = snapshot.offset
-        jump(to: id)
-        tracker.settle(at: seen + scroll.contentOffset.y - before)
+    private var heldTop: CGFloat? {
+        guard let held else { return nil }
+        return snapshot.frames.first { $0.id == held }?.top
     }
 
-    /// Rollt so, dass die Zeile oben steht. Gemessen an ihrer wirklichen Lage, darum auch bei vielen Seiten genau.
-    func jump(to id: String) {
-        guard let top = snapshot.frames.first(where: { $0.id == id })?.top else { return }
-        guard let scroll else { return }
+    private func schedule() {
+        guard !isScheduled else { return }
+        isScheduled = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.isScheduled = false
+            self.adjust()
+        }
+    }
+
+    /// Rückt die Seite nach. Rückgabe: ob sich etwas bewegt hat.
+    @discardableResult
+    private func adjust() -> Bool {
+        guard let scroll else { pendingGrowth = 0; return false }
         scroll.layoutIfNeeded()
+        let isHolding = held != nil
+        let delta = isHolding ? (heldTop ?? 0) : pendingGrowth
+        pendingGrowth = 0
         let inset = scroll.adjustedContentInset
         let last = max(-inset.top, scroll.contentSize.height - scroll.bounds.height + inset.bottom)
-        let y = max(-inset.top, min(last, scroll.contentOffset.y + top))
-        scroll.setContentOffset(CGPoint(x: 0, y: y), animated: false)
-        ownOffset = y
+        let from = scroll.contentOffset.y
+        let y = max(-inset.top, min(last, from + delta))
+        guard abs(y - from) > 0.5 else { return false }
+        // Nachrücken ist kein Lesen: Der Messpunkt wandert mit.
+        if !isHolding { tracker.shift(by: y - from) }
+        scroll.contentOffset = CGPoint(x: scroll.contentOffset.x, y: y)
+        return true
+    }
+
+    /// Zur gemerkten Zeile rollen und sie oben halten, bis alle Zeilen fertig sind. Mit VoiceOver nur einmal hinrollen,
+    /// sonst zöge die Seite beim Weiterblättern zurück.
+    func hold(at id: String) {
+        guard !hasUserScrolled, !isComplete else { return }
+        held = id
+        adjust()
+        if UIAccessibility.isVoiceOverRunning { held = nil }
+    }
+
+    /// Fertig freigestellt: prüfen, dass die gemerkte Zeile wirklich oben steht; ab jetzt zählt Rollen als Lesen.
+    func complete() async {
+        for _ in 0..<8 {
+            guard let top = heldTop, abs(top) > 1, adjust() else { break }
+            try? await Task.sleep(for: .milliseconds(60))
+        }
+        held = nil
+        if !hasUserScrolled { tracker.settle(at: snapshot.offset) }
+        isComplete = true
     }
 
     func ruler(_ id: String) -> RulerState {
@@ -205,6 +248,7 @@ struct ReadingView: View {
             .task { await open() }
         }
         .deskBackground()
+        .keepsClockClear()
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
@@ -265,14 +309,13 @@ struct ReadingView: View {
         let prepared = Task { @MainActor in await cache?.prepare(order, in: text) }
         try? await Task.sleep(for: .milliseconds(250))
         let resumed = start?.id == reading.lines.first?.id ? nil : start?.id
-        if let resumed { desk.jump(to: resumed) }
+        if let resumed { desk.hold(at: resumed) }
         try? await Task.sleep(for: .milliseconds(350))
-        desk.tracker.settle(at: desk.snapshot.offset)
         await openForScreenshot()
         await prepared.value
         // Einen Bildaufbau abwarten: Erst dann stehen die letzten Zeilen in ihrer endgültigen Höhe.
         try? await Task.sleep(for: .milliseconds(150))
-        desk.complete(at: resumed)
+        await desk.complete()
         if document == nil { runIntro() }
     }
 
@@ -701,7 +744,7 @@ struct PillLabel: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(title).font(Typo.medium(15, .subheadline)).lineLimit(1)
+            Text(title).font(Typo.medium(15, .subheadline)).lineLimit(1).minimumScaleFactor(0.7)
             if opens { Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)) }
         }
         .foregroundStyle(selected ? Ink.accentText : Ink.text)
@@ -887,6 +930,7 @@ struct ReadingRow: View {
 
 /// Eine Zeile „Namen & Daten“: Zeichen, Art, Ort, Datum (unsicher mit „?“).
 struct EventRow: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let event: LifeEvent
     let source: String?
 
@@ -897,17 +941,26 @@ struct EventRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(event.place.isEmpty ? event.label : "\(event.label) · \(event.place)")
                         .font(Typo.medium(17)).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+                    // Große Schrift: das Datum darunter, sonst brächen Orte mitten im Wort um.
+                    if typeSize.isAccessibilitySize { date }
                     if let source { Text(T("folder.from", source)).font(Typo.small).foregroundStyle(Ink.muted) }
                 }
                 Spacer(minLength: 8)
-                Text(event.displayDate + (event.uncertain ? " ?" : ""))
-                    .font(Typo.sans(17).monospacedDigit())
-                    .foregroundStyle(event.uncertain ? Ink.unsureText : Ink.text)
+                if !typeSize.isAccessibilitySize { date }
             }
             .padding(.vertical, 12)
             Rectangle().fill(Ink.rule).frame(height: 0.5)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var date: some View {
+        let shown = event.displayDate
+        if !shown.isEmpty || event.uncertain {
+            Text([shown, event.uncertain ? "?" : ""].filter { !$0.isEmpty }.joined(separator: " "))
+                .font(Typo.sans(17).monospacedDigit())
+                .foregroundStyle(event.uncertain ? Ink.unsureText : Ink.text)
+        }
     }
 }
 
@@ -927,21 +980,31 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         let code = String(language.prefix(2))
         utterance.voice = AVSpeechSynthesisVoice(language: code) ?? AVSpeechSynthesisVoice(language: "de-DE")
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
+        // Auch bei stummgeschaltetem iPhone hörbar: Der Nutzer hat „Vorlesen“ selbst angetippt.
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
         synth.speak(utterance)
         isSpeaking = true
     }
 
+    /// Musik anderer Apps wieder laut stellen.
+    private func ended() {
+        guard !synth.isSpeaking else { return }
+        isSpeaking = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
     func stop() {
+        guard isSpeaking else { return }
         synth.stopSpeaking(at: .immediate)
         isSpeaking = false
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.isSpeaking = false }
+        Task { @MainActor in self.ended() }
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.isSpeaking = false }
+        Task { @MainActor in self.ended() }
     }
 }
 

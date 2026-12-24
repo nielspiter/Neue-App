@@ -19,7 +19,7 @@
 "common.close" = "Cerrar";
 "common.save" = "Guardar";
 "consent.note" = "También se envían su nota opcional, el idioma de destino, el idioma de la app, el país y un identificador aleatorio.";
-"core.capture.freeLeft" = "Quedan %d páginas gratis";
+"core.capture.freeLeft" = "Páginas gratis restantes: %d";
 "core.paywall.calm.free" = "Sin suscripción: %d páginas gratis en total.";
 "core.paywall.restore" = "Restaurar";
 "core.paywall.terms" = "Condiciones";
@@ -39,6 +39,7 @@
 "dict.cat.illness" = "Enfermedades";
 "dict.cat.job" = "Oficios";
 "dict.cat.measure" = "Medidas y monedas";
+"dict.clear" = "Borrar la búsqueda";
 "dict.count" = "%d términos · sin conexión";
 "dict.found.title" = "Encontrado en sus páginas";
 "dict.foundIn" = "Encontrado en: %@";
@@ -107,7 +108,7 @@
 "line.unclearWord" = "No está claro dónde se encuentra esta palabra en la línea. Corrija usted aquí la línea.";
 "me.appLanguage" = "Idioma de la app";
 "me.data" = "Sus datos";
-"me.data.noConsent" = "Aún no ha aceptado el envío de sus fotos al servicio de lectura. ManuLinea se lo pregunta antes de la primera foto.";
+"me.data.noConsent" = "Ahora mismo no acepta el envío de sus fotos al servicio de lectura. ManuLinea se lo preguntará antes de la próxima foto.";
 "me.data.text" = "Al servicio de lectura se envían sus fotos, su nota opcional, el idioma de destino, el idioma de la app, el país y un identificador aleatorio. Nosotros no guardamos nada de ello; el servicio de IA puede conservar las solicitudes brevemente. Su carpeta, lecturas y cambios están solo en este iPhone.";
 "me.data.withdraw" = "Retirar el consentimiento";
 "me.languages" = "Idiomas";
@@ -161,9 +162,12 @@
 "ruler.hideAll" = "Solo manuscrito";
 "ruler.hint" = "Toque una línea o deslice el dedo sobre ella: letra de imprenta. Mantenga pulsado: cambiar.";
 "ruler.illegible" = "ilegibles: %d";
+"ruler.illegible.one" = "ilegible: %d";
 "ruler.revealAll" = "Mostrar todo";
 "ruler.sure" = "seguras: %d";
+"ruler.sure.one" = "segura: %d";
 "ruler.unsure" = "dudosas: %d";
+"ruler.unsure.one" = "dudosa: %d";
 "scan.button" = "Fotografiar";
 "scan.describe" = "¿Qué sabe ya? p. ej. carta de la bisabuela, 1916 (opcional)";
 "scan.extra.hint" = "Opcional: más páginas de la misma carta";

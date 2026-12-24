@@ -46,10 +46,13 @@ private extension UIColor {
 }
 
 /// Systemschrift (SF Pro) in wenigen Stufen; die einzige Schrift neben der Handschrift (keine Schreibmaschine, keine Kursive).
-/// Alles wächst mit Dynamic Type (UIFontMetrics je Textstil).
+/// Alles wächst mit Dynamic Type (UIFontMetrics je Textstil) bis zum Doppelten, höchstens 36 pt: Darüber bräche iOS lange Wörter
+/// mitten im Wort um.
 enum Typo {
+    static func largest(_ size: CGFloat) -> CGFloat { max(size, min(2 * size, 36)) }
+
     private static func system(_ size: CGFloat, _ weight: UIFont.Weight, _ style: UIFont.TextStyle) -> Font {
-        Font(UIFontMetrics(forTextStyle: style).scaledFont(for: UIFont.systemFont(ofSize: size, weight: weight)))
+        Font(UIFontMetrics(forTextStyle: style).scaledFont(for: UIFont.systemFont(ofSize: size, weight: weight), maximumPointSize: largest(size)))
     }
 
     static func sans(_ size: CGFloat, _ style: UIFont.TextStyle = .body) -> Font { system(size, .regular, style) }
@@ -87,6 +90,13 @@ extension View {
     /// Hintergrund aller eigenen Bildschirme.
     func deskBackground() -> some View {
         background(Ink.desk.ignoresSafeArea())
+    }
+
+    /// Gerollter Inhalt verschwindet unter Uhr und Kopfleiste, statt dort durchzuscheinen.
+    func keepsClockClear() -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 1).background(Ink.desk, ignoresSafeAreaEdges: .top).allowsHitTesting(false).accessibilityHidden(true)
+        }
     }
 
     /// Weiße Karte mit Radius 18 und feiner Linie, ohne Schatten.

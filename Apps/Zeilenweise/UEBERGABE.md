@@ -1,6 +1,11 @@
 # Übergabe Zeilenweise (Übersetzer, Projekt-id uebersetzer)
 
-## Stand 22.12.2026, Lauf 1b (gilt vor allem Älteren unten)
+## Stand 24.12.2026 (gilt vor allem Älteren unten, noch nicht gebaut)
+- Lauf 51120941200 war rot wegen eines echten Fehlers: „Weiterlesen“ auf Seite 4 landete auf Seite 2. SwiftUI nahm das Nachrücken mitten im
+  Bildaufbau zurück. Jetzt rückt `ReadingDesk` erst danach nach und prüft am Ende, dass die gemerkte Zeile oben steht.
+- Kern-Sprache über `CoreText.apply` (`CoreWording.apply()`); Schrift wächst höchstens auf 36 pt; Inhalt läuft nicht mehr unter die Uhr.
+
+## Stand 22.12.2026, Lauf 1b
 - Funde der Vorprüfung P8–P15, Lücken P2–P6 und N1–N3, N5, N6 behoben, je mit Test (`Tests/CorrectionTests.swift`, `Tests/PageLogicTests.swift`).
   N4 (`detail: "high"`) bewusst nicht: kostet mehr je Seite, Entscheidung des Inhabers steht aus.
 - **Übersetzen gelesener Seiten ist abgeschaltet** (`LineTranslator.isSwitchedOn = false`): Es schickt gelesenen Text zusätzlich an den KI-Dienst
