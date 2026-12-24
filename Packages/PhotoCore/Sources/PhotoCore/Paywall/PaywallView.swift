@@ -218,6 +218,8 @@ public struct PaywallView: View {
                 Image(systemName: "xmark")
                     .font(theme.text(.body, weight: .bold))
                     .foregroundStyle(Color.readableSecondary)
+                    // Das Kreuz wächst nur so weit, wie es in den Kreis passt.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .frame(width: 44, height: 44)
                     .background(.thinMaterial, in: Circle())
             }
@@ -598,7 +600,7 @@ public struct PaywallView: View {
         .padding(.bottom, 8)
         .readableWidth()
         // Undurchsichtig: Schrift auf der Leiste liegt nie über durchscheinendem Inhalt (Kontrast immer gleich).
-        .background(Self.barBackground)
+        .background(theme.page ?? Self.barBackground)
         .overlay(alignment: .top) { Divider() }
     }
 
@@ -611,7 +613,7 @@ public struct PaywallView: View {
             .padding(.top, 10)
             .padding(.bottom, 8)
             .readableWidth()
-            .background(Self.barBackground)
+            .background(theme.page ?? Self.barBackground)
             .overlay(alignment: .top) { Divider() }
     }
 
@@ -626,7 +628,7 @@ public struct PaywallView: View {
                 ProgressView().tint(theme.onAccent)
             } else {
                 // Der Preis steht direkt auf dem Kauf-Knopf.
-                VStack(spacing: 2) {
+                VStack(alignment: theme.buttonArrow ? .leading : .center, spacing: 2) {
                     Text(ctaTitle)
                         .lineLimit(2)
                         .minimumScaleFactor(0.7)
@@ -640,7 +642,7 @@ public struct PaywallView: View {
                             .minimumScaleFactor(0.7)
                     }
                 }
-                .multilineTextAlignment(.center)
+                .multilineTextAlignment(theme.buttonArrow ? .leading : .center)
                 .padding(.vertical, 6)
             }
         }
