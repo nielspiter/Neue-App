@@ -103,7 +103,8 @@ struct StartAnsicht: View {
                 // Mit der Schutz-Zeile eine Stufe kleiner, damit auf dem kleinen iPhone der ganze Rat über dem Knopf steht.
                 saetze(texte).dynamicTypeSize(...(schutz == nil ? DynamicTypeSize.accessibility2 : .accessibility1))
             }
-            .padding(.vertical, HTStyle.Mass.abstand)
+            .padding(.top, schutz == nil ? HTStyle.Mass.abstand : 4)
+            .padding(.bottom, HTStyle.Mass.abstand)
         } else {
             let mitAendern = tunnel.zustand != .verbunden && daten.aktivesZuhause != nil
             if mitAendern { aendernKnopf }
