@@ -342,3 +342,83 @@ Gesamteindruck: sehr ruhig und eigen. Eine Uhrzeit, eine Startbahn, ein grüner 
 - Abnahme: Beide Kreise sind im Text darunter wiederzufinden, keine Zeile endet mit „·“.
 
 Sonst nichts Nötiges: Freie Fläche unten auf Flüge und Willkommen ist Ruhe, kein Fehler. Weitere Zeichen oder Karten wären Schmuck.
+
+
+# Startbahn (Avinota): Funktionsprüfung Runde 8
+24.12. · `32f3eb2b2` gegen `3a36a665e` · Pfade ab `Apps/Startbahn/`, V = `Sources/Views/`. Nur Quelltext, Tests, Protokolle und Fotos gelesen, nichts bedient.
+
+**Urteil: NICHT BESTANDEN, wegen zweier mittlerer Punkte (P1, P2).** O12 ist für die EU sauber gelöst, für Flüge nach Großbritannien aber noch derselbe Fehler. Und „65 min Mindestumstieg“ ist eine Annahme der App, wird aber wie eine Tatsache in Rot gezeigt. Beides steckt im Kern schon länger drin und wurde bisher übersehen.
+
+## Alte Punkte
+| ID | Stand | Beleg |
+|---|---|---|
+| O12 Wer fliegt | EU behoben, Großbritannien offen (P1) | `Sources/Eu261.swift:151-161`, eine Stelle für alles; Rücksetzen `FlightDraft.swift:128`; Fotos 4f, 9-, 12-wer-flog |
+| O13 Vorverlegung | behoben, Rest P6 | `Eu261.swift:289-300`; ohne Betrag. Regel in mehreren Zusammenfassungen bestätigt (Beck, LTO, Otto Schmidt); Volltext war auch für mich gesperrt. Laut ihnen steht bei Anspruch der volle Betrag zu; die App sagt nichts Falsches |
+| O14 Geschätzte Ankunft | teilweise (P3) | Summe stimmt, V`RightsView.swift:24` |
+| O15 Verpasster Umstieg | behoben | `FlightData.swift:78-84`; Foto 2-umstieg-geplatzt |
+| O16 Blatt „Ändern“ | behoben, Reste P4, P5 | V`FlightDetailView.swift:234,442-462` |
+| O17, O18 | behoben | `PrivacyInfo.xcprivacy:21-28`; `StartbahnApp.swift:42-51`, gegen alle Schlüssel im Kern verglichen. Zugestellte und geplante Flug-Mitteilungen gehen mit |
+
+**O12 durchgespielt:** JFK–FRA, LH-Nummer, von United geflogen: kein Anspruch. UA-Nummer, von Lufthansa: 600 €. Unbekannte Airline selbst: fragt nach dem Sitz. Ziel Schweiz oder Norwegen: wird gefragt. Abflug EU, Schweiz, Norwegen: keine Frage. London–Wien: wird gefragt, danach EU-Betrag oder britischer Hinweis. Neue Nummer oder Strecke: Antwort wieder offen. Bordkarte: fragt trotzdem, harmlos. Umstieg: jeder Flug für sich (P7).
+
+## Mittel
+- **P1 (alt, Rest von O12): Flug nach Großbritannien unter fremder Nummer: „Voraussichtlich kein Anspruch“, obwohl die britische Regelung gilt.** New York–London mit AA-Nummer, geflogen von British Airways, oder mit DL-Nummer von Virgin Atlantic, 5 h später. `ukMayApply` liest nur die Flugnummer (`Eu261.swift:212-215`), `asksCarrier` fragt nur bei Ziel EU (`:144-147`), also `.none` (`:275`) mit „Die EU-Verordnung gilt für diesen Flug nicht“. Ohne Hinweis auf UK 261 gibt der Nutzer auf. Solche gemeinsamen Nummern sind dort üblich. Laut Suchauszug der Tabelle der britischen Behörde CAA gilt UK 261 bei Ankunft aus einem Drittland mit britischer Airline; das PDF selbst war gesperrt. `testBritishFlightsPointToUKRules` prüft den Fall nicht und hält für JFK–LHR mit UA-Nummer „kein Anspruch“ fest; das muss mit angepasst werden. · **Lösung:** Ziel GB bei Abflug außerhalb von EU und GB: ab 3 h, bei Annullierung oder Nichtbeförderung immer `.ukRules`, außer der Nutzer sagt, dass eine Airline von außerhalb Großbritanniens und der EU flog. Einfachste Fassung ohne neue Frage: immer den Hinweis zeigen, ergänzt um „wenn eine britische oder EU-Airline flog“. Tests: AA, DL und unbekanntes Kürzel nach LHR = Hinweis, 60 min = keiner.
+- **P2 (alt, in dieser Runde verschärft): „15 min zu kurz für 65 min Mindestumstieg“ ist oft falsch.** Die 65 sind fest 45 Weg + 20 Gateschluss (`FlightData.swift:53-56,68`), für jeden Flughafen. Fluggesellschaften verkaufen kürzere Umstiege: München ab 30 min (Suchauszug der Lufthansa-Seite), Wien 25, Zürich 40 (Aviation Week, undatiert); Frankfurt inzwischen 60. Wer pünktlich mit gebuchten 45 min in München umsteigt, liest schon Tage vorher in Rot „20 min zu kurz“, VoiceOver sagt „kaum zu schaffen“ (V`Brand.swift:189,198`). Dass es eine Annahme ist, erfährt nur VoiceOver (`:164`). Vorher stand dort in Schwarz „Umstieg kaum zu schaffen“. · **Lösung:** überall „Richtwert 65 min“ statt „Mindestumstieg“, die Annahme (`conn.assume`) sichtbar unter die Linie. Rot nur, wenn eine Verspätung den geplanten Umstieg verkürzt hat oder der Anschluss weg ist; ein nach Plan kurzer Umstieg heißt neutral „knapp, die Airline kann kürzer planen“. Alle 8 Sprachen, Test mit planmäßig 45 min.
+
+## Klein
+| ID | Befund und Beleg | Lösung |
+|---|---|---|
+| P3, Rest O14 | Neuer Abflug +100 min, New York–Frankfurt, noch nicht beantwortet, wer flog, oder Flug ab London: Liste sagt „kein Anspruch“, Knopf „Ankunft eintragen“ fehlt, obwohl alles geschätzt ist. `awaitsArrival` verlangt `.counts` (`Models.swift:180`) | Auch bei `.unclear` und möglicher britischer Regelung fragen |
+| P4, neu | Schalter „Tatsächliche Ankunft bekannt“ an und wegwischen: Der vorgeschlagene Wert gilt als eingetragen, auch eine Schätzung ab 3 h, die dann zur Summe zählt. Das widerspricht dem eigenen Kommentar (V`FlightDetailView.swift:454,458`) | `touched` erst beim Ändern der Zeit setzen; Ausschalten weiter sofort sichern |
+| P5, alt | Tag in „Strecke und Zeiten“ berichtigt: Eine schon eingetragene Ankunft bleibt am alten Tag (`FlightDraft.swift:123-144`). Einen Tag früher heißt 24 h Verspätung und Betrag | Ankunft um dieselbe Zeit mitverschieben |
+| P6, neu | Vorverlegt: „Was ist passiert?“, Annulliert, Ersatzflug Ja führt zur selben Seite mit demselben Knopf (V`RightsView.swift:502`) | Knopf nur, solange nichts gewählt ist |
+| P7, alt | Umstieg mit einer Buchung: Erster Flug 40 min spät, Anschluss weg, 6 h später am Ziel: Der erste Flug zeigt „kein Anspruch“. Der zweite fragt nach der Ankunft und rechnet dann | Bei verpasstem Umstieg: „Bei einer Buchung zählt die Ankunft am letzten Ziel“ |
+| P8, alt | Sprache und Aussehen unter „Ich“: Tippfläche 40 statt 44 pt (V`IchBausteine.swift:134`) | 44 |
+
+## Leere Fotos
+Im Quelltext kein Weg, auf dem ein Nutzer das sieht. Die Menüleiste hängt an keinen Daten (V`RootView.swift:15-27`), fehlende Flüge gäben die Seite „Noch kein Flug“; das absichtliche Ausblenden greift nur mit Foto-Schaltern. Das Protokoll zeigt eine ruhende App ohne Absturz oder Hänger, auf stark ausgelasteten Intel-Macs (Bildschirmfotos dauern bis 10 s). Wahrscheinlich hat der Simulator das Fenster nicht gezeichnet. Sicherheit etwa 80 %, die Ursache ist nicht bewiesen. Am iPhone: 20-mal kalt starten.
+
+## Sonst ohne Befund
+- Summe und Liste (bis auf P3), Mitternacht, zwei Zeitzonen, Zurücknehmen, Erinnerungen, Gratisgrenze, alte Daten (Test mit echtem altem Speicher). Verlorene Funktionen: keine. Bei drei Flügen steht wie bisher nur der erste Umstieg da. Bahn maßstäblich; nur ein Rest unter 18 pt wird größer gezeichnet, damit er sichtbar bleibt.
+- Bezahlseite unverändert und ehrlich. `STORE.md`, Datenschutzseite und `PrivacyInfo` passen zum Code; Widget oder Teilen-Erweiterung gibt es nicht. Größte Schrift, kleines iPhone, „Bewegung reduzieren“, 8 Sprachen (`check_strings.py`: OK): in Ordnung.
+
+## Tests und Lauf
+Lauf 51622781364 selbst gelesen: grün, 83 Tests, 0 Fehler. App-Ordner und `Packages` von `9c8ccb3cf` und `32f3eb2b2` haben dieselbe Git-Kennung. 72 → 83, kein Name verschwunden. Die vier angepassten Tests sind berechtigt und nicht schwächer: drei nennen jetzt, wer flog, der vierte erwartet das mitrückende Boarding. Die neuen prüfen echte Regeln; P1 bis P7 prüft keiner. Kern-Tests übersprungen, Kern unverändert.
+
+**Nur am iPhone:** Kaltstart, Wischen und Zeitauswahl im Blatt „Ändern“ (Auswahl liegt unsichtbar über dem Text), VoiceOver, Bordkarte scannen, Mitteilungen, Kauf.
+**Braucht den Inhaber:** Kontaktangaben auf den Webseiten; Abo einrichten; Rechte-Texte rechtlich prüfen lassen (Vorverlegung, Großbritannien, eine Buchung, neues EU-Recht); Ja zum Einreichen.
+
+## Design Runde 8
+Noten: leicht/modern **9** · menschlich statt KI **9** · eigenständig **9** · Klarheit **8** · Handwerk **8**
+- Leicht 9: kühl-heller Grund, eine große Zeit, dünne Linien, ein Knopf (2-fluege, 4-rechte, 3-neu). Dunkel gleichwertig (10-verspaetet-dunkel).
+- Menschlich 9: kaum Karten, kurze Sätze, keine Schmucksymbole; Bordkarte mit Abriss nur dort, wo es um Karten geht.
+- Eigenständig 9: Die Startbahn trägt Reisetag, Verspätung und Logbuch. Keine andere App des Hauses sieht so aus.
+- Klarheit 8: Beim geplatzten Umstieg bleibt der Nutzer ohne nächsten Schritt (2-umstieg-geplatzt); wo man eine Verspätung einträgt, zeigt der Start nicht (2-fluege).
+- Handwerk 8: Umstiegsbalken setzt die Abflugzeit an die falsche Stelle (2-verspaetet); Zahlen reißen auseinander, „1 2 min“ (4c-kein-anspruch).
+## Muss bleiben
+Große Zeit mit grünem Doppelpunkt; Bahn, die am Reisetag über die volle Breite wächst; dieselbe Bahn als 3-Stunden-Schwelle (4-rechte, 4b-fall); „45 min Reserve nach 65 min Mindestumstieg“; Punktcode mit Scanlinie; Preis als Abriss (7-bezahlseite); Dunkel-Fassung; gestapelte Anordnung bei größter Schrift (9-detail, 9-rechte).
+## Aufgaben nach Wirkung
+**Startbahn-D1 · Geplatzter Umstieg braucht einen Ausweg** (2-umstieg-geplatzt)
+Stört: Der schlimmste Moment der Reise ist eine rote Zeile von 16 pt; danach kommt nichts. Links steht 12:15, rechts 10:05, die Zeitachse läuft also rückwärts.
+Lösung: Balken und beide Zeitspalten in diesem Fall weglassen. Unter „Umstieg Frankfurt“ in 22 pt halbfett, #B3201C (dunkel: heutiges Hellrot) „Anschluss weg“, darunter 16 pt #14213A „LH 400 fliegt 10:05, Sie landen 12:15“. 16 pt darunter Hauptknopf, volle Breite, 56 pt hoch, #2A7D12: „Was jetzt?“. Er öffnet ein Blatt mit drei Zeilen: Airline um Umbuchung bitten (Text kopieren), neuen Anschluss eintragen, Rechte prüfen. Keine Zusage zur Umbuchung, weil getrennte Buchungen anders zählen.
+Abnahme: Kein Balken mit rückläufigen Zeiten; Rot und Knopf stehen ohne Scrollen auf dem Bild, auch auf dem kleinen Gerät.
+
+**Startbahn-D2 · Verspätung direkt am Start eintragen** (2-fluege, 2-fluege-3-stunden, 2-verspaetet)
+Stört: Die Angaben stammen vom Nutzer, doch am Start ist nichts als änderbar erkennbar. „Ändern“ steht erst in 2b-detail; auch der Folgeflug zeigt nicht, dass er antippbar ist.
+Lösung: In der Zeile „OS 111 · 1 h 25 min“ rechtsbündig Textknopf „Neue Zeit“, 15 pt halbfett #2A7D12, Tippfläche 44 pt; öffnet 2d-aendern mit eingeschaltetem „Neuer Abflug“. Nur ab 24 h vor Abflug bis zum Abflug. Folgeflug „New York JFK → Wien“ erhält rechts den kleinen Pfeil aus 4-rechte (#56617A). Bei größter Schrift steht der Textknopf in eigener Zeile darunter.
+Abnahme: 2-fluege zeigt genau einen grünen Textknopf unter „Sitz 14A“ und einen Pfeil am Folgeflug; sonst nichts Neues.
+
+**Startbahn-D3 · Markenzeichen: die versetzte Schwelle** (2-verspaetet, 10-verspaetet-dunkel, 12-verspaetet-klein, 9-verspaetet-groesste-schrift)
+Stört: Eine Stunde Verspätung sieht fast aus wie pünktlich (Vergleich 2-fluege-45-minuten); einziger Hinweis ist „geplant 06:50“ in 13 pt Grau.
+Lösung: Auf echten Bahnen kündigen Pfeilwinkel eine versetzte Schwelle an. Bei Verspätung ersetzen drei Winkel „›››“ (14 pt hoch, Strich 2,5 pt, Abstand 8 pt, #14213A, dunkel #FFFFFF) die Striche direkt vor den grünen Balken; was das Flugzeug überrollt hat, verschwindet. Beschriftung rechts: „Abflug +1 h“ halbfett, darunter „07:50“; „geplant 06:50“ bleibt in der Flugzeile. Beim Speichern schieben sich die Balken einmal in 0,5 s nach rechts und die Winkel erscheinen; bei „Bewegung reduzieren“ sofort. Pünktlich: nie Winkel.
+Abnahme: 2-verspaetet und 2-fluege-45-minuten sind nebeneinander in einer Sekunde unterscheidbar, ohne Rot und ohne weiteren Kasten.
+
+**Startbahn-D4 · Umstiegsbalken maßstäblich beschriften** (2-verspaetet, 10-verspaetet-dunkel, 12-verspaetet-klein)
+Stört: Der Balken stellt 65 min dar, der Strich bei 50 min ist der Abflug. „10:05“ steht aber am roten Ende; dort wäre es 10:20. So sieht es aus, als reiche der rote Teil bis zum Abflug.
+Lösung: „10:05“ endet rechtsbündig am schwarzen Strich, darunter „LH 400 nach New York JFK“ ebenso; am roten Ende 13 pt #B3201C „10:20 nötig“. Passt es nicht nebeneinander, rutscht „10:20 nötig“ über das rote Ende. Der grüne Fall bleibt unverändert.
+Abnahme: Unter dem schwarzen Strich steht 10:05, am roten Ende 10:20.
+
+**Startbahn-D5 · Zahlen im Fließtext schließen** (4-rechte, 4c-kein-anspruch, 5-logbuch, 2-nur-ein-flug)
+Stört: „1 2 min“, „TP 1 271“, „1 8:40“, „1 .458 km“: Die 1 steht frei. In 4c-kein-anspruch steht direkt darunter das richtig gesetzte „12 min“.
+Lösung: Gleich breite Ziffern nur dort, wo Zeiten live laufen oder untereinander stehen (große Uhr, Eingabespalten). Alle übrigen Zeilen, Daten, Flugnummern, Kilometer und Fristen mit normal breiten Ziffern, Zeichenabstand 0.
+Abnahme: „12 min“ über der Bahn und „Ankunft 12 min später“ zeigen dieselbe Lücke zwischen 1 und 2.
