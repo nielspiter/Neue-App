@@ -186,12 +186,18 @@ struct ConnectionStrip: View {
                 Text(T("conn.gone")).font(Typo.text(15, .semibold)).foregroundColor(Palette.danger)
             } else {
                 // Was fehlt, zuerst und in Rot; der Bezug dahinter in Tinte. Vorgelesen kommt davor, was das heißt.
-                (Text(T("conn.short", connection.shortMinutes.hoursMinutes)).foregroundColor(Palette.danger).font(Typo.text(15, .semibold))
-                    + Text(" " + T("conn.shortFor", need)).foregroundColor(Palette.ink).font(Typo.text(15)))
-                    .accessibilityLabel(T("conn.missed") + ", " + T("conn.short", connection.shortMinutes.hoursMinutes) + " " + T("conn.shortFor", need))
+                shortText(missing: T("conn.short", connection.shortMinutes.hoursMinutes), need: T("conn.shortFor", need))
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func shortText(missing: String, need: String) -> some View {
+        let first: Text = Text(missing).font(Typo.text(15, .semibold)).foregroundColor(Palette.danger)
+        let second: Text = Text(verbatim: " " + need).font(Typo.text(15)).foregroundColor(Palette.ink)
+        let spoken: String = [T("conn.missed"), missing + " " + need].joined(separator: ", ")
+        let line: Text = first + second
+        return line.accessibilityLabel(Text(spoken))
     }
 
     /// Die zu kurze Bahn: grau bis zum Abflug, dort ein Strich, dahinter gestrichelt der fehlende Rest.
