@@ -58,7 +58,7 @@ jobs:
   core:
     name: Kern-Tests
     needs: list-apps
-    if: needs.list-apps.outputs.core == 'true' && !(vars.MAC_BAUER == 'an' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mac]'))
+    if: github.event_name == 'push' && !(vars.MAC_BAUER == 'an' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mac]'))
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
