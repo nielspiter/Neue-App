@@ -1,2 +1,3 @@
 "NSMicrophoneUsageDescription" = "O Fonotinta grava conversas para que as possa reler mais tarde. O áudio fica neste iPhone.";
 "NSSpeechRecognitionUsageDescription" = "O Fonotinta transcreve as gravações com o reconhecimento de voz deste iPhone. Nada é transmitido.";
+"NSCameraUsageDescription" = "A câmara serve apenas para fotografias tiradas na app.";

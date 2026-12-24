@@ -355,7 +355,7 @@ final class SafetyTests: XCTestCase {
         let text = Exporter.plainText(title: "T", date: "D", segments: segments, gaps: gaps, options: ExportOptions(speakers: false, timestamps: false))
         XCTAssertTrue(text.contains(GapText.line(gaps[0])))
         XCTAssertTrue(GapText.title(gaps[0]).contains("3"))
-        XCTAssertEqual(Band.make(segments: segments, duration: 9, me: "Ich", gaps: gaps).holes, [Band.Hole(start: 5, end: 5)])
+        XCTAssertEqual(Band.make(segments: segments, duration: 9, gaps: gaps).holes, [Band.Hole(start: 5, end: 5)])
     }
 
     // MARK: Speicher voll (P7)

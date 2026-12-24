@@ -1,2 +1,3 @@
 "NSMicrophoneUsageDescription" = "Fonotinta enregistre les conversations pour que vous puissiez les relire plus tard. Le son reste sur cet iPhone.";
 "NSSpeechRecognitionUsageDescription" = "Fonotinta transcrit vos enregistrements avec la reconnaissance vocale de cet iPhone. Rien n’est transmis.";
+"NSCameraUsageDescription" = "L’appareil photo sert uniquement aux photos prises dans l’app.";
