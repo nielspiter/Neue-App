@@ -113,6 +113,25 @@ shot() {
     if leer "$OUT/$APP-$name.png"; then
       if xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | grep -q "$BUNDLE"; then state="App läuft, Ansicht bleibt leer"; else state="App läuft nicht mehr (Absturz beim Start mit diesen Argumenten?)"; fi
       echo "::warning::Leeres Bildschirmfoto $APP-$name ($*): $state"
+      # Ursache messen: Rechnet die App ununterbrochen (Endlosschleife in der Ansicht) oder ruht sie (Aussetzer des Simulators)?
+      # Danach einmal frisch starten und neu aufnehmen. Die Warnung oben bleibt stehen, auch wenn der zweite Versuch gelingt.
+      local pid; pid=$(xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | grep "$BUNDLE" | awk '{print $1}' | head -1 || true)
+      case "$pid" in
+        ''|*[!0-9]*) ;;
+        *)
+          echo "Leeres Foto $APP-$name: Rechenlast der App (Prozent, Laufzeit): $(ps -o %cpu=,time= -p "$pid" 2>/dev/null || true)"
+          local probe; probe=$(mktemp -t probe)
+          sample "$pid" 2 -mayDie -file "$probe" >/dev/null 2>&1 || true
+          echo "::group::Leeres Foto $APP-$name: Was die App gerade tut"
+          head -n 90 "$probe" 2>/dev/null | cut -c1-200 || true
+          echo "::endgroup::"
+          rm -f "$probe" ;;
+      esac
+      xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
+      xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null || true
+      sleep 10
+      xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
+      if leer "$OUT/$APP-$name.png"; then echo "::warning::$APP-$name bleibt auch nach frischem Start leer"; else echo "$APP-$name: nach frischem Start gefüllt"; fi
     fi
   fi
   if [ -n "$BANNER_CHECK" ]; then
