@@ -94,8 +94,11 @@ final class ReadingDesk {
         let delta = isHolding ? (heldTop ?? 0) : pendingGrowth
         pendingGrowth = 0
         let inset = scroll.adjustedContentInset
-        let last = max(-inset.top, scroll.contentSize.height - scroll.bounds.height + inset.bottom)
         let from = scroll.contentOffset.y
+        // Solange die Zeilen wachsen, hinkt `contentSize` hinterher; dann zählt, wie weit die Zeilen wirklich reichen.
+        let visible = scroll.bounds.height - inset.top - inset.bottom
+        let linesEnd = from + (snapshot.frames.map(\.bottom).max() ?? 0) - visible
+        let last = max(-inset.top, scroll.contentSize.height - scroll.bounds.height + inset.bottom, linesEnd)
         let y = max(-inset.top, min(last, from + delta))
         guard abs(y - from) > 0.5 else { return false }
         // Nachrücken ist kein Lesen: Der Messpunkt wandert mit.
@@ -115,9 +118,14 @@ final class ReadingDesk {
 
     /// Fertig freigestellt: prüfen, dass die gemerkte Zeile wirklich oben steht; ab jetzt zählt Rollen als Lesen.
     func complete() async {
-        for _ in 0..<8 {
-            guard let top = heldTop, abs(top) > 1, adjust() else { break }
+        // Lange Seiten wachsen auf einem langsamen Gerät noch nach. Erst wenn die Lage fünfmal hintereinander gleich bleibt
+        // (höchstens knapp vier Sekunden), ist die Seite wirklich fertig.
+        var calm = 0
+        for _ in 0..<60 where calm < 5 && !hasUserScrolled {
+            let before = snapshot
+            if let top = heldTop, abs(top) > 1 { adjust() }
             try? await Task.sleep(for: .milliseconds(60))
+            calm = snapshot == before ? calm + 1 : 0
         }
         held = nil
         if !hasUserScrolled { tracker.settle(at: snapshot.offset) }
