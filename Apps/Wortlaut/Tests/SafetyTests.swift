@@ -9,6 +9,7 @@ import XCTest
 final class SafetyTests: XCTestCase {
     private var input: FakeInput!
     private var speech: FakeSpeech!
+    private var alerts: FakeAlerts!
     private var store: RescueStore!
     private var root: URL!
     private var container: ModelContainer!
@@ -19,6 +20,7 @@ final class SafetyTests: XCTestCase {
     override func setUp() async throws {
         input = FakeInput()
         speech = FakeSpeech()
+        alerts = FakeAlerts()
         root = FileManager.default.temporaryDirectory.appendingPathComponent("safe-" + UUID().uuidString)
         store = RescueStore(base: root.appendingPathComponent("Rescue"), recordings: root.appendingPathComponent("Recordings"))
         try FileManager.default.createDirectory(at: store.recordings, withIntermediateDirectories: true)
@@ -34,7 +36,7 @@ final class SafetyTests: XCTestCase {
         let timing = Recorder.Timing(final: 0.3, resumeDelays: [0, 0.05], quietBase: 0.01, quietMax: 0.05, draftEvery: 0.1, tick: 0.05,
                                      silenceOfInput: 600, settle: 0.02)
         let clock = clock
-        return Recorder(languageCode: "de-DE", input: input, speech: speech, store: store, alerts: FakeAlerts(), timing: timing,
+        return Recorder(languageCode: "de-DE", input: input, speech: speech, store: store, alerts: alerts, timing: timing,
                         now: { clock.now }, freeBytes: freeBytes, write: write)
     }
 
@@ -212,8 +214,8 @@ final class SafetyTests: XCTestCase {
         let conversation = Conversation(title: "T", segments: [Segment(start: 0, end: 1, text: "Von Hand korrigiert")], languageCode: "de-DE")
         conversation.replaceTranscript(with: TranscriptVersion(segments: [Segment(start: 0, end: 1, text: "Written again")], gaps: [], languageCode: "en-GB"))
         XCTAssertEqual(conversation.languageCode, "en-GB")
-        XCTAssertEqual(conversation.previous?.segments.first?.text, "Von Hand korrigiert")
-        conversation.replaceTranscript(with: conversation.previous!)
+        XCTAssertEqual(conversation.previousVersions.first?.segments.first?.text, "Von Hand korrigiert")
+        conversation.replaceTranscript(with: conversation.previousVersions[0])
         XCTAssertEqual(conversation.fullText, "Von Hand korrigiert")
         XCTAssertEqual(conversation.languageCode, "de-DE")
     }
@@ -379,6 +381,7 @@ final class SafetyTests: XCTestCase {
         input.play(3)
         await wait("angehalten") { recorder.phase == .interrupted }
         XCTAssertTrue(recorder.storageFull)
+        XCTAssertEqual(alerts.reasons.last, .storage, "Die Mitteilung nennt den vollen Speicher")
         XCTAssertEqual(recorder.elapsed, 12, accuracy: 0.2, "Die Uhr zählt nur, was gesichert ist")
         disk.isFull = false
         clock.now += 45
@@ -468,15 +471,15 @@ final class LanguageAndPlusTests: XCTestCase {
 
     func testBandIsTintedUntilNamesAreGiven() {
         var segments = [Segment(start: 0, end: 5, text: "a"), Segment(start: 5, end: 9, text: "b")]
-        XCTAssertEqual(Band.make(segments: segments, duration: 9, me: "Ich").spans.map(\.voice), [.first, .first])
+        XCTAssertEqual(Band.make(segments: segments, duration: 9).spans.map(\.voice), [.first, .first])
         segments[0].speaker = "Ich"
-        XCTAssertEqual(Band.make(segments: segments, duration: 9, me: "Ich").spans.map(\.voice), [.me, .unknown])
+        XCTAssertEqual(Band.make(segments: segments, duration: 9).spans.map(\.voice), [.me, .unknown])
     }
 
     func testSearchSuggestsPeople() {
         let one = [Segment(start: 0, end: 1, text: "a", speaker: "Frau Köhler"), Segment(start: 1, end: 2, text: "b", speaker: "Ich")]
         let two = [Segment(start: 0, end: 1, text: "a", speaker: "Dr. Brandt")]
-        XCTAssertEqual(SearchSuggestions.people(in: [one, one, two], me: "Ich"),
+        XCTAssertEqual(SearchSuggestions.people(in: [one, one, two]),
                        [SearchSuggestions.Person(name: "Frau Köhler", count: 2), SearchSuggestions.Person(name: "Dr. Brandt", count: 1)])
     }
 }

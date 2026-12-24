@@ -37,7 +37,7 @@ enum Exporter {
     /// Kopfzeile eines Absatzes, z. B. „Frau Berger · 12:02“; leer, wenn nichts gezeigt werden soll.
     static func label(_ segment: Segment, options: ExportOptions) -> String {
         var parts: [String] = []
-        if options.speakers, let speaker = segment.speaker, !speaker.isEmpty { parts.append(speaker) }
+        if options.speakers, let speaker = segment.speaker, !speaker.isEmpty { parts.append(Speaker.display(speaker)) }
         if options.timestamps { parts.append(TimeText.clock(segment.start)) }
         return parts.joined(separator: " · ")
     }
@@ -68,17 +68,55 @@ enum Exporter {
         var text: String
     }
 
-    /// Untertitel: Nummer, Zeitspanne, Text (Sprecher am Anfang eines Absatzes, wenn gewünscht).
-    static func srt(segments: [Segment], options: ExportOptions) -> String {
-        segments.flatMap { captions(for: $0, options: options) }.enumerated().map { index, caption in
+    /// Untertitel: Nummer, Zeitspanne, Text (Sprecher am Anfang eines Absatzes, wenn gewünscht). Lücken bekommen einen eigenen.
+    static func srt(segments: [Segment], gaps: [Gap] = [], options: ExportOptions) -> String {
+        captions(segments: segments, gaps: gaps, options: options).enumerated().map { index, caption in
             "\(index + 1)\n\(TimeText.srt(caption.start)) --> \(TimeText.srt(caption.end))\n\(caption.text)\n"
         }.joined(separator: "\n")
+    }
+
+    /// Alle Untertitel der Reihe nach. Ein Hinweis auf eine Lücke steht bis zu 4 Sekunden in der Sprechpause; ist dort kein
+    /// Platz, steht er als eigene Zeile über dem nächsten Untertitel. So überschneidet sich nichts.
+    static func captions(segments: [Segment], gaps: [Gap], options: ExportOptions) -> [Caption] {
+        var result: [Caption] = []
+        var waiting: [String] = []
+        let entries = TranscriptEntry.list(segments, gaps: gaps)
+        for (index, entry) in entries.enumerated() {
+            switch entry {
+            case .paragraph(let segment):
+                var pieces = captions(for: segment, options: options)
+                if !waiting.isEmpty, !pieces.isEmpty {
+                    pieces[0].text = (waiting + [pieces[0].text]).joined(separator: "\n")
+                    waiting = []
+                }
+                result += pieces
+            case .gap(let gap):
+                let note = "[" + GapText.title(gap) + "]"
+                var next: Double?
+                for later in entries.dropFirst(index + 1) {
+                    if case .paragraph(let segment) = later { next = segment.start; break }
+                }
+                let start = max(gap.start, result.last?.end ?? 0)
+                let end = min(start + 4, next ?? .infinity)
+                if waiting.isEmpty, end - start >= 1 {
+                    result.append(Caption(start: start, end: end, text: note))
+                } else {
+                    waiting.append(note)
+                }
+            }
+        }
+        // Nach dem letzten Absatz ist immer Platz; hier bleibt nur etwas übrig, wenn danach kein Text mehr kam.
+        if !waiting.isEmpty {
+            let start = result.last?.end ?? 0
+            result.append(Caption(start: start, end: start + 4, text: waiting.joined(separator: "\n")))
+        }
+        return result
     }
 
     /// Teilt einen Absatz in lesbare Stücke, bevorzugt am Satzende. Die Zeit verteilt sich nach der Textlänge.
     static func captions(for segment: Segment, options: ExportOptions) -> [Caption] {
         let end = max(segment.end, segment.start + 0.5)
-        let speaker = options.speakers ? (segment.speaker.flatMap { $0.isEmpty ? nil : "\($0): " } ?? "") : ""
+        let speaker = options.speakers ? (segment.speaker.flatMap { $0.isEmpty ? nil : Speaker.display($0) + ": " } ?? "") : ""
         var pieces: [String] = []
         var line = speaker
         for word in segment.text.split(whereSeparator: \.isWhitespace).flatMap({ slices(String($0), limit: captionCharacters) }) {
@@ -110,11 +148,12 @@ enum Exporter {
         return result
     }
 
-    static func pdf(title: String, date: String, summary: String?, segments: [Segment], gaps: [Gap] = [], options: ExportOptions) -> Data {
+    static func pdf(title: String, date: String, summary: String?, isSummaryOutdated: Bool = false, segments: [Segment], gaps: [Gap] = [], options: ExportOptions) -> Data {
         var blocks: [ReportBlock] = []
         if let summary, !summary.isEmpty {
             blocks.append(.heading(T("transcript.tab.summary")))
             blocks.append(.paragraph(summary))
+            if isSummaryOutdated { blocks.append(.note(T("summary.outdated"))) }
             blocks.append(.spacer(8))
             blocks.append(.heading(T("transcript.tab.text")))
         }
@@ -128,14 +167,26 @@ enum Exporter {
                 blocks.append(.note(GapText.line(gap)))
             }
         }
-        return ReportPDF(title: title, subtitle: date, blocks: blocks, footerNote: T("export.footer")).data()
+        return ReportPDF(title: title, subtitle: date, blocks: blocks, footerNote: T("export.footer"),
+                         pageLabel: { T("export.page", $0, $1) }).data()
     }
 
-    /// Schreibt die Datei in den temporären Ordner und gibt die Adresse für das Teilen-Fenster zurück.
-    static func file(_ format: ExportFormat, conversation: Conversation, options: ExportOptions) -> URL? {
+    /// Zwischenablage für geteilte Dateien. Sie leert sich nach dem Teilen, beim Löschen und beim Start der App.
+    static var shareFolder: URL { FileManager.default.temporaryDirectory.appendingPathComponent("share", isDirectory: true) }
+
+    /// Eigener Ordner je Gespräch, damit beim Löschen keine Kopie übrig bleibt.
+    static func folder(for id: UUID, in base: URL = Exporter.shareFolder) -> URL { base.appendingPathComponent(id.uuidString, isDirectory: true) }
+
+    static func clearShared(_ id: UUID? = nil) {
+        try? FileManager.default.removeItem(at: id.map { folder(for: $0) } ?? shareFolder)
+    }
+
+    /// Schreibt die Datei in die Zwischenablage und gibt die Adresse für das Teilen-Fenster zurück.
+    static func file(_ format: ExportFormat, conversation: Conversation, options: ExportOptions, base: URL = Exporter.shareFolder) -> URL? {
         let date = conversation.createdAt.formatted(Date.FormatStyle(date: .long, time: .shortened, locale: AppLanguageChoice.locale))
         let safe = fileName(conversation.title)
-        let folder = FileManager.default.temporaryDirectory
+        let folder = folder(for: conversation.id, in: base)
+        guard (try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)) != nil else { return nil }
         switch format {
         case .audio:
             guard let source = conversation.audioURL, FileManager.default.fileExists(atPath: source.path) else { return nil }
@@ -146,9 +197,9 @@ enum Exporter {
             return write(Data(plainText(title: conversation.title, date: date, segments: conversation.segments, gaps: conversation.gaps, options: options).utf8),
                          to: folder.appendingPathComponent(safe + ".txt"))
         case .srt:
-            return write(Data(srt(segments: conversation.segments, options: options).utf8), to: folder.appendingPathComponent(safe + ".srt"))
+            return write(Data(srt(segments: conversation.segments, gaps: conversation.gaps, options: options).utf8), to: folder.appendingPathComponent(safe + ".srt"))
         case .pdf:
-            return write(pdf(title: conversation.title, date: date, summary: conversation.summary,
+            return write(pdf(title: conversation.title, date: date, summary: conversation.summary, isSummaryOutdated: conversation.isSummaryOutdated == true,
                              segments: conversation.segments, gaps: conversation.gaps, options: options),
                          to: folder.appendingPathComponent(safe + ".pdf"))
         }

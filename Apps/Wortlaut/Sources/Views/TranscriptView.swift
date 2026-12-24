@@ -17,11 +17,11 @@ struct TranscriptView: View {
     /// Einmal gelesen statt bei jedem Zeichnen (die Absätze liegen als JSON im Gespräch).
     @State private var segments: [Segment] = []
     @State private var gaps: [Gap] = []
+    /// Frühere Fassungen, neueste zuerst.
+    @State private var versions: [TranscriptVersion] = []
     /// Der Ton liegt noch in Teilstücken (Absturzschutz) und ist noch nicht zusammengesetzt.
     @State private var audioWaits = false
     @State private var isRestoring = false
-    /// Lücke, die gerade nachgeholt wird.
-    @State private var filling: UUID?
     @State private var tab = Tab.text
     @State private var speakerFor: Segment?
     @State private var editing: Segment?
@@ -31,8 +31,11 @@ struct TranscriptView: View {
     @State private var shareItem: ShareFile?
     @State private var problem: String?
     @State private var summary = Work()
-    @State private var redo = Work()
     @State private var confirmRedo = false
+    @State private var paragraphToDelete: Segment?
+    @State private var now = Date.now
+    /// Abschreiben läuft weiter, wenn man diese Seite verlässt.
+    private let work = TranscriptWork.shared
     @State private var scroll = ScrollMemory()
 
     enum Tab: Hashable { case text, summary, marked }
@@ -44,8 +47,6 @@ struct TranscriptView: View {
     /// Läuft gerade etwas Längeres? `share` = Fortschritt 0…1.
     struct Work {
         var task: Task<Void, Never>?
-        /// Nachholen einer einzelnen Lücke.
-        var fill: Task<Void, Never>?
         var share: Double = 0
         var isRunning: Bool { task != nil }
     }
@@ -59,7 +60,7 @@ struct TranscriptView: View {
                         .padding(.bottom, 14)
                     Section {
                         VStack(alignment: .leading, spacing: 0) {
-                            if redo.isRunning { redoProgress }
+                            if isRewriting { redoProgress }
                             if audioWaits { waitingNote }
                             switch tab {
                             case .text: textList
@@ -82,7 +83,7 @@ struct TranscriptView: View {
             }
             .coordinateSpace(name: Self.space)
             // Deckt den Bereich unter Uhr und Navigation ab, sonst scheint der Text dort beim Blättern durch.
-            .overlay(alignment: .top) { Color.clear.frame(height: 0).background(P.paper, ignoresSafeAreaEdges: .top) }
+            .overlay(alignment: .top) { Color.clear.frame(height: 1).background(P.paper, ignoresSafeAreaEdges: .top) }
             .onAppear {
                 reload()
                 player.load(conversation.audioURL, fallbackDuration: conversation.duration)
@@ -97,6 +98,7 @@ struct TranscriptView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { jump(to: target, proxy) }
                 }
             }
+            .task(id: work.isRecording ? nil : work.messages[conversation.id]) { showWorkMessage() }
             .onChange(of: conversation.segmentsData) { _, _ in reload() }
             .onChange(of: conversation.gapsData) { _, _ in reload() }
         }
@@ -104,12 +106,10 @@ struct TranscriptView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbarItems }
         .toolbarRole(.editor)
+        .keepsToday($now)
         .onDisappear {
             player.stop()
-            redo.task?.cancel()
-            redo.fill?.cancel()
             summary.task?.cancel()
-            UIApplication.shared.isIdleTimerDisabled = false
         }
         .onReceive(NotificationCenter.default.publisher(for: Player.stopAll)) { _ in player.pause() }
         .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
@@ -126,9 +126,16 @@ struct TranscriptView: View {
             .presentationDetents([.medium])
         }
         .sheet(item: $editing) { segment in
-            EditSegmentView(text: segment.text) { text in update(segment) { $0.text = text } }
+            EditSegmentView(text: segment.text) { text in correct(segment, text: text) } onDelete: { remove(segment) }
         }
         .sheet(item: $shareItem) { item in ShareSheet(url: item.url) }
+        .alert(T("transcript.paragraph.title"), isPresented: Binding(get: { paragraphToDelete != nil }, set: { if !$0 { paragraphToDelete = nil } }),
+               presenting: paragraphToDelete) { segment in
+            Button(T("transcript.paragraph.delete"), role: .destructive) { remove(segment) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { _ in
+            Text(T("transcript.paragraph.body"))
+        }
         .alert(T("transcript.rename"), isPresented: $renaming) {
             TextField(T("transcript.rename.placeholder"), text: $newTitle)
             Button(T("common.save")) {
@@ -166,7 +173,7 @@ struct TranscriptView: View {
     private var metaLine: String {
         let date = conversation.createdAt
         var parts = [
-            date.formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).locale(AppLanguageChoice.locale)),
+            DayText.compact(date, now: now),
             date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguageChoice.locale)),
             T("folders.minutes", max(1, Int((conversation.duration / 60).rounded())))
         ]
@@ -262,7 +269,7 @@ struct TranscriptView: View {
 
     @ViewBuilder
     private var textList: some View {
-        if segments.isEmpty, !redo.isRunning {
+        if segments.isEmpty, !isRewriting {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("transcript.empty")).foregroundStyle(P.muted)
                 if player.hasAudio {
@@ -301,14 +308,14 @@ struct TranscriptView: View {
 
     private func paragraphs(_ shown: [TranscriptEntry]) -> some View {
         let named = hasNames
-        let voices = Band.voices(in: segments, me: T("speaker.me"))
+        let voices = Band.voices(in: segments)
         // Eigener LazyVStack: Bei stundenlangen Gesprächen wird nur gezeichnet, was zu sehen ist.
         return LazyVStack(alignment: .leading, spacing: 0) {
             ForEach(shown) { entry in
                 switch entry {
                 case .paragraph(let segment): paragraph(segment, voice: Band.voice(of: segment, in: voices), named: named)
                 case .gap(let gap):
-                    GapRow(gap: gap, isFilling: filling == gap.id, canFill: player.hasAudio && !redo.isRunning && filling == nil) { fill(gap) }
+                    GapRow(gap: gap, isFilling: work.isFilling(gap.id), canFill: player.hasAudio && !isBusy) { fill(gap) }
                 }
             }
         }
@@ -325,11 +332,12 @@ struct TranscriptView: View {
             .id(segment.id)
             .contextMenu {
                 Button(segment.marked ? T("transcript.unmark") : T("transcript.mark"), systemImage: "flag") {
-                    update(segment) { $0.marked.toggle() }
+                    toggleMark(segment)
                 }
                 Button(T("transcript.speaker"), systemImage: "person.crop.circle") { speakerFor = segment }
                 Button(T("transcript.edit"), systemImage: "pencil") { editing = segment }
                 Button(T("transcript.copy"), systemImage: "doc.on.doc") { UIPasteboard.general.string = segment.text }
+                Button(T("transcript.paragraph.delete"), systemImage: "trash", role: .destructive) { paragraphToDelete = segment }
             }
     }
 
@@ -368,9 +376,10 @@ struct TranscriptView: View {
 
     private var redoProgress: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("transcript.redo.working", Int((redo.share * 100).rounded()))).font(.subheadline).foregroundStyle(P.ink)
-            ProgressView(value: redo.share).tint(P.brick)
-            Button(T("common.cancel")) { redo.task?.cancel() }
+            let share = work.job?.share ?? 0
+            Text(T("transcript.redo.working", Int((share * 100).rounded()))).font(.subheadline).monospacedDigit().foregroundStyle(P.ink)
+            ProgressView(value: share).tint(P.brick)
+            Button(T("common.cancel")) { work.cancel() }
                 .font(.subheadline.weight(.semibold)).foregroundStyle(P.brick)
                 .frame(minHeight: 36)
         }
@@ -382,13 +391,17 @@ struct TranscriptView: View {
     private var summaryBlock: some View {
         if let text = conversation.summary, !text.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
+                if conversation.isSummaryOutdated == true {
+                    Text(T("summary.outdated")).font(.subheadline).foregroundStyle(P.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 ForEach(Array(SummaryLine.parse(text).enumerated()), id: \.offset) { _, line in
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         if line.isBullet {
                             Circle().fill(P.brick).frame(width: 6, height: 6).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
                         }
                         Text(line.text)
-                            .textRole(.body)
+                            .font(.body).monospacedDigit()
                             .fontWeight(line.isBullet ? .regular : .semibold)
                             .foregroundStyle(P.ink)
                             .textSelection(.enabled)
@@ -458,11 +471,19 @@ struct TranscriptView: View {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Button(T("transcript.rename"), systemImage: "pencil") { newTitle = conversation.title; renaming = true }
-                if player.hasAudio, !redo.isRunning {
+                if player.hasAudio, !isBusy {
                     Button(T("transcript.redo"), systemImage: "arrow.clockwise") { confirmRedo = true }
                 }
-                if conversation.previousData != nil, !redo.isRunning {
-                    Button(T("transcript.previous"), systemImage: "arrow.uturn.backward") { bringBackPrevious() }
+                if !versions.isEmpty, !isBusy {
+                    if versions.count == 1 {
+                        Button(T("transcript.previous"), systemImage: "arrow.uturn.backward") { replace(with: versions[0]) }
+                    } else {
+                        Menu(T("transcript.previous"), systemImage: "arrow.uturn.backward") {
+                            ForEach(Array(versions.enumerated()), id: \.offset) { _, version in
+                                Button(Self.versionTitle(version, now: now)) { replace(with: version) }
+                            }
+                        }
+                    }
                 }
                 Menu(T("transcript.moveTo")) {
                     Button(T("folders.none")) { conversation.folder = nil; persist() }
@@ -484,7 +505,7 @@ struct TranscriptView: View {
 
     private var knownSpeakers: [String] {
         var seen = Set<String>()
-        var names = [T("speaker.me")]
+        var names = [Speaker.me]
         seen.insert(names[0])
         for segment in segments {
             if let name = segment.speaker, !name.isEmpty, seen.insert(name).inserted { names.append(name) }
@@ -497,6 +518,37 @@ struct TranscriptView: View {
         guard let index = changed.firstIndex(where: { $0.id == segment.id }) else { return }
         change(&changed[index])
         save(changed)
+    }
+
+    /// An diesem Gespräch wird gerade geschrieben. (Läuft ein anderes, sagt das erst der Tipp.)
+    private var isBusy: Bool { work.job.map { $0.id == conversation.id } ?? false }
+    private var isRewriting: Bool { work.isRewriting(conversation.id) }
+
+    /// Von Hand Korrigiertes lässt sich nicht neu erzeugen; der Vermerk schützt diese Fassung beim Neuschreiben.
+    private func correct(_ segment: Segment, text: String) {
+        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard clean != segment.text else { return }
+        conversation.isHandEdited = true
+        update(segment) { $0.text = clean }
+    }
+
+    private func remove(_ segment: Segment) {
+        conversation.isHandEdited = true
+        save(segments.filter { $0.id != segment.id })
+    }
+
+    private func toggleMark(_ segment: Segment) {
+        let changed = Marks.toggle(segment.id, in: segments, times: conversation.markTimes)
+        conversation.markTimes = changed.times
+        save(changed.segments)
+    }
+
+    /// „Heute, 14:05“ oder „22. Dez., 14:05, von Hand korrigiert“.
+    static func versionTitle(_ version: TranscriptVersion, now: Date) -> String {
+        guard let saved = version.savedAt else { return T("transcript.version.older") }
+        let time = saved.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguageChoice.locale))
+        let when = DayText.short(saved, now: now) + ", " + time
+        return version.isHandEdited == true ? T("transcript.version.byHand", when) : when
     }
 
     private func save(_ changed: [Segment]) {
@@ -514,6 +566,7 @@ struct TranscriptView: View {
     private func reload() {
         segments = conversation.segments
         gaps = conversation.gaps
+        versions = conversation.previousVersions
     }
 
     /// Setzt eine neue Fassung ein. Lässt sie sich nicht speichern, bleibt die bisherige.
@@ -524,11 +577,6 @@ struct TranscriptView: View {
             problem = T("save.failed")
         }
         reload()
-    }
-
-    private func bringBackPrevious() {
-        guard let previous = conversation.previous else { return }
-        replace(with: previous)
     }
 
     private func restoreAudio() {
@@ -572,7 +620,8 @@ struct TranscriptView: View {
     private func makeSummary() {
         guard core.purchases.hasAccess else { openPlus(); return }
         guard !summary.isRunning else { return }
-        let paragraphs = segments.map { ($0.speaker.map { "\($0): " } ?? "") + $0.text }
+        let source = segments.map(\.text)
+        let paragraphs = segments.map { ($0.speaker.map { Speaker.display($0) + ": " } ?? "") + $0.text }
         let language = conversation.languageCode
         summary.share = 0
         summary.task = Task { @MainActor in
@@ -581,6 +630,8 @@ struct TranscriptView: View {
                     summary.share = Double(step - 1) / Double(max(steps, 1))
                 }
                 conversation.summary = text
+                // Wurde der Text währenddessen geändert, stimmt sie schon jetzt nicht mehr ganz.
+                conversation.isSummaryOutdated = conversation.segments.map(\.text) != source
                 persist()
             } catch is CancellationError {
             } catch {
@@ -594,67 +645,24 @@ struct TranscriptView: View {
         summary.share > 0 ? T("summary.working.share", Int((summary.share * 100).rounded())) : T("summary.working")
     }
 
-    /// Schreibt den Text aus der Tondatei neu, nur auf dem iPhone. Namen und Markierungen bleiben. Ersetzt wird nur, was
-    /// wirklich neu erkannt wurde; die bisherige Fassung lässt sich zurückholen.
     private func transcribeAgain(_ language: String) {
-        guard !redo.isRunning, filling == nil, let url = conversation.audioURL else { return }
         player.pause()
+        guard work.job == nil else { problem = T("transcript.redo.other"); return }
         tab = .text
-        redo.share = 0
-        UIApplication.shared.isIdleTimerDisabled = true
-        redo.task = Task { @MainActor in
-            do {
-                let result = try await FileTranscriber.run(url: url, languageCode: language) { redo.share = $0 }
-                if result.hasText {
-                    var merged = result.merge(into: conversation.segments, gaps: conversation.gaps)
-                    merged.segments = Marks.apply(conversation.markTimes, to: merged.segments)
-                    replace(with: TranscriptVersion(segments: merged.segments, gaps: merged.gaps, languageCode: language))
-                    if problem == nil, !result.isComplete { problem = T("transcript.redo.partly") }
-                } else {
-                    problem = T("transcript.redo.nothing")
-                }
-            } catch is CancellationError {
-            } catch {
-                problem = Self.message(for: error)
-            }
-            UIApplication.shared.isIdleTimerDisabled = false
-            redo.task = nil
-        }
+        work.rewrite(conversation, languageCode: language, context: context)
     }
 
-    /// Holt den Text einer einzelnen Lücke nach; der übrige Text bleibt unberührt.
     private func fill(_ gap: Gap) {
-        guard filling == nil, !redo.isRunning, let url = conversation.audioURL else { return }
         player.pause()
-        filling = gap.id
-        redo.fill = Task { @MainActor in
-            do {
-                let result = try await FileTranscriber.run(url: url, languageCode: conversation.languageCode, range: gap.start...max(gap.end, gap.start + 0.5))
-                if result.isComplete {
-                    let fresh = Marks.apply(conversation.markTimes.filter { $0 >= gap.start && $0 <= gap.end }, to: result.segments)
-                    conversation.segments = (conversation.segments + fresh).sorted { $0.start < $1.start }
-                    conversation.gaps = conversation.gaps.filter { $0.id != gap.id }
-                    persist()
-                    if fresh.isEmpty, problem == nil { problem = T("gap.silent") }
-                } else {
-                    problem = T("gap.failed")
-                }
-                reload()
-            } catch is CancellationError {
-            } catch {
-                problem = Self.message(for: error)
-            }
-            filling = nil
-            redo.fill = nil
-        }
+        guard work.job == nil else { problem = T("transcript.redo.other"); return }
+        work.fill(gap, in: conversation, context: context)
     }
 
-    static func message(for error: Error) -> String {
-        switch error as? FileTranscriber.Failure {
-        case .notAllowed: return T("rec.speechNotAllowed")
-        case .unsupported: return T("transcript.redo.unsupported")
-        default: return T("transcript.redo.failed")
-        }
+    /// Ergebnis eines Auftrags, der hier oder inzwischen im Hintergrund zu Ende ging.
+    private func showWorkMessage() {
+        guard !work.isRecording, let message = work.takeMessage(for: conversation.id) else { return }
+        reload()
+        problem = message
     }
 
     /// Erst die Ansicht schließen, dann löschen: SwiftData stürzt ab, wenn eine sichtbare Ansicht ein gelöschtes Objekt liest.
@@ -666,7 +674,7 @@ struct TranscriptView: View {
         NotificationCenter.default.post(name: Removal.willDelete, object: nil)
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 600_000_000)
-            _ = Removal.delete([target], context: context)
+            if !Removal.delete([target], context: context) { NotificationCenter.default.post(name: Removal.didFail, object: nil) }
         }
     }
 }
@@ -680,7 +688,14 @@ struct ShareFile: Identifiable {
 struct ShareSheet: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        let folder = url.deletingLastPathComponent()
+        // Fertig geteilt oder geschlossen: Die Kopie wird nicht mehr gebraucht. Wer nur Mail oder AirDrop abbricht, steht
+        // wieder im Teilen-Fenster und braucht sie noch.
+        controller.completionWithItemsHandler = { activity, completed, _, _ in
+            if completed || activity == nil { try? FileManager.default.removeItem(at: folder) }
+        }
+        return controller
     }
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
@@ -721,7 +736,7 @@ struct SpeakerPicker: View {
                             dismiss()
                         } label: {
                             HStack {
-                                Text(name).foregroundStyle(AppRecipe.Palette.ink)
+                                Text(Speaker.display(name)).foregroundStyle(AppRecipe.Palette.ink)
                                 Spacer()
                                 if name == current { Image(systemName: "checkmark") }
                             }
@@ -735,7 +750,7 @@ struct SpeakerPicker: View {
                         Button(T("common.add")) {
                             let name = newName.trimmingCharacters(in: .whitespaces)
                             guard !name.isEmpty else { return }
-                            onPick(name, scope)
+                            onPick(Speaker.normalized(name), scope)
                             dismiss()
                         }
                         .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -874,18 +889,40 @@ struct GapRow: View {
 struct EditSegmentView: View {
     @State var text: String
     let onSave: (String) -> Void
+    /// Alles gelöscht und gesichert: Der leere Absatz soll nicht stehen bleiben.
+    let onDelete: () -> Void
+    @State private var confirmDelete = false
     @Environment(\.dismiss) private var dismiss
+    private typealias P = AppRecipe.Palette
 
     var body: some View {
         NavigationStack {
             TextEditor(text: $text)
-                .padding()
+                .font(.body)
+                .foregroundStyle(P.ink)
+                .scrollContentBackground(.hidden)
+                .padding(.horizontal, AppRecipe.margin - 5)
+                .padding(.vertical, 12)
+                .background(P.paper.ignoresSafeArea())
+                .alert(T("transcript.paragraph.title"), isPresented: $confirmDelete) {
+                    Button(T("transcript.paragraph.delete"), role: .destructive) { onDelete(); dismiss() }
+                    Button(T("common.cancel"), role: .cancel) {}
+                } message: {
+                    Text(T("transcript.paragraph.body"))
+                }
                 .navigationTitle(T("transcript.edit"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(T("common.save")) { onSave(text); dismiss() }
+                        Button(T("common.save")) {
+                            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                confirmDelete = true
+                            } else {
+                                onSave(text)
+                                dismiss()
+                            }
+                        }
                     }
                 }
         }
@@ -904,7 +941,7 @@ struct ParagraphRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private typealias P = AppRecipe.Palette
-    private var name: String { segment.speaker ?? "" }
+    private var name: String { segment.speaker.map(Speaker.display) ?? "" }
 
     private var isCurrent: Bool {
         player.isPlaying && player.currentTime >= segment.start && player.currentTime < segment.end + 0.3
@@ -952,7 +989,8 @@ struct ParagraphRow: View {
                     }
                 }
                 Text(segment.text)
-                    .textRole(.body)
+                    // Fließtext in der Systemschrift: Sie liest sich über viele Seiten ruhiger als die Schrift der Überschriften.
+                    .font(.body).monospacedDigit()
                     .foregroundStyle(P.ink)
                     // Keine Silbentrennung: Sie macht manche Absätze eine Zeile länger als gemessen und schneidet sie ab.
                     // Kopieren steht im Menü beim langen Druck (Textauswahl würde dieses Menü verdecken).

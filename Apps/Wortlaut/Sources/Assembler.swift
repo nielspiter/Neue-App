@@ -16,6 +16,10 @@ struct TranscriptAssembler {
     /// Anfang der laufenden Erkennung, sobald ein Rücksprung gesichert wurde (erkennt ein spätes Gesamt-Ergebnis).
     private var headOfTask: [String] = []
     private var savedInTask = 0
+    /// Aufgenommene Sekunden bei der letzten Meldung (erkennt eine Sprechpause ohne Zeitangaben).
+    private var lastUpdate: Double?
+    /// Die Zeiten des offenen Satzes sind nur geschätzt und taugen nicht zum Vergleichen.
+    private var isPendingEstimated = false
     /// Wörter seit `beginTask`, nur zum Nachschlagen eines gescheiterten Stücks.
     private var recent: [Word] = []
 
@@ -55,28 +59,34 @@ struct TranscriptAssembler {
         commitPending()
         headOfTask = []
         savedInTask = 0
+        lastUpdate = nil
         recent = []
     }
 
     /// Zwischenergebnis: ersetzt den offenen Satz. `now` = aufgenommene Sekunden beim Eintreffen.
-    mutating func update(_ raw: [Word], now: Double, detectsReset: Bool = true) {
+    /// `isLive: false` = eine fertige Datei wird gelesen: `now` sagt dann nichts darüber, wann gesprochen wurde.
+    mutating func update(_ raw: [Word], now: Double, detectsReset: Bool = true, isLive: Bool = true) {
         guard !raw.isEmpty else { return }
         var words = raw
         if detectsReset {
-            if savedInTask > 0, raw.count > savedInTask, Self.starts(raw, with: headOfTask) {
+            let old = isPendingEstimated ? pending.map { Word(text: $0.text, start: 0, end: 0) } : pending
+            if isLateTotal(raw) {
                 // Spätes Gesamt-Ergebnis: Die schon gesicherten Wörter nicht doppelt übernehmen.
                 words = Array(raw.dropFirst(savedInTask))
-            } else if Self.isReset(from: pending, to: raw) {
+            } else if Self.isReset(from: old, to: raw, silence: isLive ? max(0, now - (lastUpdate ?? now)) : nil) {
                 if headOfTask.isEmpty { headOfTask = pending.prefix(4).map { Self.normalized($0.text) } }
                 savedInTask += pending.count
                 commitPending()
             }
         }
-        pending = Self.timed(words, previous: pending, now: now)
+        lastUpdate = now
+        pending = Self.timed(words, previous: pending, now: now, after: open.last?.end ?? closed.last?.end ?? 0, isLive: isLive)
+        isPendingEstimated = !words.contains { $0.end > $0.start }
     }
 
     /// Endgültiges Teilstück einer Erkennung, die danach weiterläuft.
     mutating func commitChunk(_ words: [Word], now: Double) {
+        lastUpdate = now
         pending = Self.timed(words, previous: pending, now: now)
         commitPending()
     }
@@ -111,23 +121,69 @@ struct TranscriptAssembler {
         text.lowercased().trimmingCharacters(in: .punctuationCharacters.union(.whitespaces))
     }
 
-    private static func starts(_ words: [Word], with head: [String]) -> Bool {
-        guard head.count >= 2, words.count >= head.count else { return false }
-        return zip(words, head).allSatisfy { normalized($0.text) == $1 }
+    /// Enthält die Meldung den ganzen Text der Erkennung, also auch schon gesicherte Wörter?
+    private func isLateTotal(_ raw: [Word]) -> Bool {
+        guard savedInTask > 0, raw.count > savedInTask, !headOfTask.isEmpty,
+              zip(raw, headOfTask).allSatisfy({ Self.normalized($0.text) == $1 }) else { return false }
+        // Ein kurzer Anfang („Nein danke“) kann auch einfach noch einmal gesagt worden sein: Dann muss nach den
+        // gesicherten Wörtern der offene Satz kommen.
+        guard headOfTask.count < 4, let next = pending.first else { return true }
+        return Self.normalized(raw[savedInTask].text) == Self.normalized(next.text)
     }
 
     /// `true`, wenn die neue Meldung den bisherigen Text nicht fortsetzt, sondern neu beginnt.
-    static func isReset(from old: [Word], to new: [Word]) -> Bool {
+    /// `silence`: aufgenommene Sekunden seit der letzten Meldung, `nil` = unbekannt. Im Zweifel bleibt der alte Text
+    /// stehen: Ein Wort zu viel lässt sich streichen, ein fehlender Satz fällt niemandem auf.
+    static func isReset(from old: [Word], to new: [Word], silence: Double? = 0) -> Bool {
         guard let oldFirst = old.first, let oldLast = old.last, let newFirst = new.first, let newLast = new.last else { return false }
         // Mit Zeiten: Das erste neue Wort liegt hinter dem letzten alten.
         if newLast.end > newFirst.start, oldLast.end > oldFirst.start, newFirst.start >= oldLast.end - 0.05 { return true }
         // Ohne Zeiten: höchstens halb so viele Wörter und kein Anfang des alten Textes (das wäre eine Korrektur).
-        guard old.count >= 3, new.count * 2 <= old.count else { return false }
-        return !zip(new, old).allSatisfy { normalized($0.text) == normalized($1.text) }
+        if old.count >= 3, new.count * 2 <= old.count {
+            return !zip(new, old).allSatisfy { normalized($0.text) == normalized($1.text) }
+        }
+        // Kurze Sätze („Nein danke“): Wie viel vom alten Text steht noch da?
+        let before = old.map { normalized($0.text) }.filter { !$0.isEmpty }, after = new.map { normalized($0.text) }.filter { !$0.isEmpty }
+        guard !before.isEmpty, !after.isEmpty else { return false }
+        let kept = before.filter { word in after.contains { isSame(word, $0) } }.count
+        if (silence ?? 0) >= newSentencePause {
+            // Nach einer Sprechpause zählt es nur als Korrektur, wenn mindestens die Hälfte wiederkehrt.
+            return before.count == 1 ? kept == 0 && !isMisheard(before[0], after[0]) : kept * 2 < min(before.count, after.count)
+        }
+        // Ohne Pause oder ohne Uhr: nur, wenn vom alten Text gar nichts übrig ist. Ein einzelnes Wort wird beim Mitlaufen
+        // ständig berichtigt; beim Lesen einer Datei ist die Pause nicht zu sehen, dort bleibt es stehen.
+        guard kept == 0, before.count >= 2 || silence == nil else { return false }
+        return !isMisheard(before.prefix(3).joined(), after.prefix(3).joined())
     }
 
-    /// Ergänzt fehlende Zeiten: bekannte Wörter behalten ihre, neue bekommen den Zeitpunkt des Eintreffens.
-    static func timed(_ words: [Word], previous: [Word], now: Double) -> [Word] {
+    /// Ab so vielen aufgenommenen Sekunden ohne Meldung kann ein neuer Satz begonnen haben.
+    static let newSentencePause: Double = 1
+
+    /// Dasselbe Wort oder seine Fortsetzung („Blut“, „Blutwerte“).
+    private static func isSame(_ a: String, _ b: String) -> Bool {
+        a == b || (min(a.count, b.count) >= 3 && (a.hasPrefix(b) || b.hasPrefix(a)))
+    }
+
+    /// Ähnlich genug für ein verhörtes und dann berichtigtes Wort („und“, „Hund“): höchstens die Hälfte der Zeichen ist anders.
+    static func isMisheard(_ a: String, _ b: String) -> Bool {
+        let a = Array(a), b = Array(b)
+        guard !a.isEmpty, !b.isEmpty else { return false }
+        var row = Array(0...b.count)
+        for i in 1...a.count {
+            var diagonal = row[0]
+            row[0] = i
+            for j in 1...b.count {
+                let change = diagonal + (a[i - 1] == b[j - 1] ? 0 : 1)
+                diagonal = row[j]
+                row[j] = min(change, row[j] + 1, row[j - 1] + 1)
+            }
+        }
+        return row[b.count] * 2 <= max(a.count, b.count)
+    }
+
+    /// Ergänzt fehlende Zeiten: bekannte Wörter behalten ihre, neue bekommen den Zeitpunkt des Eintreffens (`isLive`)
+    /// oder schließen an die vorigen an. Nie vor `after`, dem Ende des schon gesicherten Textes.
+    static func timed(_ words: [Word], previous: [Word], now: Double, after: Double = 0, isLive: Bool = true) -> [Word] {
         guard !words.contains(where: { $0.end > $0.start }) else { return words }
         var result: [Word] = []
         result.reserveCapacity(words.count)
@@ -136,8 +192,8 @@ struct TranscriptAssembler {
                 result.append(Word(text: word.text, start: previous[index].start, end: previous[index].end))
             } else {
                 let remaining = Double(words.count - index)
-                let earliest = max(result.last?.end ?? 0, word.start)
-                let start = max(earliest, now - remaining * 0.35)
+                let earliest = max(result.last?.end ?? after, word.start)
+                let start = isLive ? max(earliest, now - remaining * 0.35) : earliest
                 result.append(Word(text: word.text, start: start, end: start + 0.3))
             }
         }
@@ -160,5 +216,18 @@ enum Marks {
     private static func distance(_ time: Double, _ segment: Segment) -> Double {
         if time < segment.start { return segment.start - time }
         return time > segment.end ? time - segment.end : 0
+    }
+
+    /// Markierung von Hand setzen oder entfernen. Die gemerkten Zeitpunkte ziehen mit, sonst käme eine entfernte
+    /// Markierung beim Neuschreiben der Abschrift zurück und eine neue ginge verloren.
+    static func toggle(_ id: UUID, in segments: [Segment], times: [Double]) -> (segments: [Segment], times: [Double]) {
+        guard let index = segments.firstIndex(where: { $0.id == id }) else { return (segments, times) }
+        var result = segments
+        result[index].marked.toggle()
+        if result[index].marked { return (result, times + [(segments[index].start + segments[index].end) / 2]) }
+        let kept = times.filter { time in
+            segments.indices.min { distance(time, segments[$0]) < distance(time, segments[$1]) } != index
+        }
+        return (result, kept)
     }
 }

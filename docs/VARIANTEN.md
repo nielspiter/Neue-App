@@ -75,6 +75,7 @@ andere App hat, und trägt die Änderung hier ein.
 | Habgut (Hausrat-Inventar) | classic | bar | rows | mittig | planThenMain | timeline | checklist | portrait | cards | outlined | capsule, solid | plain | rounded, heavy |
 | ~~Möbelwert (Vintage-Möbel)~~ (seit 28.11. Bereich in Fundwert, Zeile nicht mehr vergeben) | dock | counter | rows | links | planThenMain | timeline | beam | rounded | cards | outlined | rounded, gradient | tinted | serif, heavy |
 | Lächelcheck (Zähne & Lächeln) | classic | segments | tiles | mittig | planThenMain | timeline | beam | corners | timeline | elevated | block, solid | tinted | rounded, heavy |
+| Fonotinta (Gespräche mitschreiben, Ordner `Apps/Wortlaut`; Einstieg, Bezahlseite, Profil und Schrift Gantari sind eigene Seiten) | dock | counter | tiles | links | straightToScan | calm (eigene `PlusView`) | calm (nicht gezeigt) | none | stepper | outlined | capsule, solid | plain | Gantari, semibold |
 
 ## Was jede App selbst gestalten muss
 

@@ -10,10 +10,10 @@ L = {}
 L["de"] = dict(
     name="Deutsch (de-DE)",
     subtitle="Mitschrift nur auf dem iPhone",
-    promo="Gespräch aufnehmen, sofort mitlesen, später durchsuchen und teilen. Ton und Abschrift bleiben auf Ihrem iPhone: kein Konto, keine Cloud.",
+    promo="Gespräch aufnehmen, sofort mitlesen, später durchsuchen und teilen. Die App überträgt weder Ton noch Abschrift: kein Konto, kein Server.",
     keywords="transkription,aufnahme,diktiergerät,protokoll,besprechung,vorlesung,arzttermin,notizen,untertitel",
-    whatsnew="Die erste Version von {APPNAME}: Gespräche aufnehmen, auf dem iPhone abschreiben lassen, durchsuchen und als Text, PDF, Untertitel oder Ton teilen. Ton und Abschrift bleiben auf Ihrem Gerät.",
-    desc=f"""{{APPNAME}} nimmt Gespräche auf und schreibt sie mit, direkt auf Ihrem iPhone. Ton und Abschrift verlassen das Gerät nicht: kein Konto, keine Cloud, kein Server.
+    whatsnew="Die erste Version von {APPNAME}: Gespräche aufnehmen, auf dem iPhone abschreiben lassen, durchsuchen und als Text, PDF, Untertitel oder Ton teilen. Die App überträgt nichts davon.",
+    desc=f"""{{APPNAME}} nimmt Gespräche auf und schreibt sie mit, direkt auf Ihrem iPhone. Die App überträgt weder Ton noch Abschrift: kein Konto, kein eigener Server.
 
 Für Arzttermine, Elterngespräche, Behördentermine, Kundentermine, Besprechungen und Vorlesungen. Überall dort, wo Sie lieber zuhören als mitschreiben.
 
@@ -41,6 +41,7 @@ Auf iPhones mit Apple Intelligence ab iOS 26 fasst {{APPNAME}} ein Gespräch mit
 PRIVATSPHÄRE
 • Abgeschrieben wird mit der Spracherkennung Ihres iPhones im Modus „nur auf dem Gerät“. Ist eine Sprache dafür nicht geladen, nimmt {{APPNAME}} nur den Ton auf, statt ihn ins Internet zu schicken.
 • Keine Werbung, keine Analyse-Werkzeuge. Das Datenblatt in der App zeigt, was gespeichert ist.
+• Nur Ihre eigene iPhone-Sicherung, z. B. iCloud, enthält die Daten mit.
 • Alle Gespräche lassen sich jederzeit vom iPhone löschen.
 
 SPRACHEN
@@ -63,10 +64,10 @@ Nutzungsbedingungen: {EULA}""",
 L["en"] = dict(
     name="Englisch (en-GB und en-US)",
     subtitle="Private on-device transcripts",
-    promo="Record a conversation, read along as it happens, search and share it later. Audio and text stay on your iPhone: no account, no cloud.",
+    promo="Record a conversation, read along as it happens, search and share it later. The app uploads neither audio nor text: no account, no server.",
     keywords="recorder,transcribe,meeting notes,lecture,interview,voice memo,speech to text,subtitles,srt,offline",
-    whatsnew="The first version of {APPNAME}: record conversations, have them transcribed on your iPhone, search them and share them as text, PDF, subtitles or audio. Audio and text stay on your device.",
-    desc=f"""{{APPNAME}} records conversations and writes them down, right on your iPhone. Neither the audio nor the transcript leaves the device: no account, no cloud, no server.
+    whatsnew="The first version of {APPNAME}: record conversations, have them transcribed on your iPhone, search them and share them as text, PDF, subtitles or audio. The app uploads none of it.",
+    desc=f"""{{APPNAME}} records conversations and writes them down, right on your iPhone. The app uploads neither the audio nor the transcript: no account, no server of our own.
 
 Made for doctor's appointments, parent–teacher meetings, appointments with public offices, client meetings, team meetings and lectures. Wherever you would rather listen than take notes.
 
@@ -94,6 +95,7 @@ On iPhones with Apple Intelligence running iOS 26 or later, {{APPNAME}} can summ
 PRIVACY
 • Transcription uses your iPhone's speech recognition in on-device-only mode. If a language is not available for that, {{APPNAME}} records the audio only rather than sending it over the internet.
 • No ads, no analytics tools. The data sheet in the app shows what is stored.
+• Only your own iPhone backup, such as iCloud, includes this data.
 • You can delete all conversations from your iPhone at any time.
 
 LANGUAGES
@@ -116,10 +118,10 @@ Terms of use: {EULA}""",
 L["fr"] = dict(
     name="Französisch (fr-FR)",
     subtitle="Transcrire en privé sur iPhone",
-    promo="Enregistrez une conversation, lisez-la en direct, retrouvez-la et partagez-la plus tard. Le son et le texte restent sur votre iPhone : ni compte, ni cloud.",
+    promo="Enregistrez une conversation, lisez-la en direct, retrouvez-la et partagez-la plus tard. L'app ne transmet ni le son ni le texte : ni compte, ni serveur.",
     keywords="enregistreur,dictaphone,réunion,cours,entretien,compte rendu,notes,sous-titres,srt,médecin,audio",
-    whatsnew="Première version de {APPNAME} : enregistrez vos conversations, faites-les transcrire sur votre iPhone, retrouvez-les et partagez-les en texte, PDF, sous-titres ou audio. Tout reste sur votre appareil.",
-    desc=f"""{{APPNAME}} enregistre vos conversations et les transcrit, directement sur votre iPhone. Ni le son ni le texte ne quittent l'appareil : ni compte, ni cloud, ni serveur.
+    whatsnew="Première version de {APPNAME} : enregistrez vos conversations, faites-les transcrire sur votre iPhone, retrouvez-les et partagez-les en texte, PDF, sous-titres ou audio. L'app n'en transmet rien.",
+    desc=f"""{{APPNAME}} enregistre vos conversations et les transcrit, directement sur votre iPhone. L'app ne transmet ni le son ni le texte : ni compte, ni serveur à nous.
 
 Pour les rendez-vous médicaux, les réunions parents-professeurs, les démarches administratives, les rendez-vous clients, les réunions d'équipe et les cours. Partout où vous préférez écouter plutôt que prendre des notes.
 
@@ -147,6 +149,7 @@ Sur les iPhone compatibles avec Apple Intelligence et dotés d'iOS 26 ou version
 CONFIDENTIALITÉ
 • La transcription utilise la reconnaissance vocale de votre iPhone en mode « sur l'appareil uniquement ». Si une langue n'est pas disponible dans ce mode, {{APPNAME}} enregistre seulement le son au lieu de l'envoyer sur Internet.
 • Pas de publicité, pas d'outils d'analyse. La fiche de données dans l'app indique ce qui est enregistré.
+• Seule votre propre sauvegarde de l'iPhone, par exemple iCloud, contient aussi ces données.
 • Vous pouvez supprimer toutes vos conversations de l'iPhone à tout moment.
 
 LANGUES
@@ -169,10 +172,10 @@ Conditions d'utilisation : {EULA}""",
 L["es"] = dict(
     name="Spanisch (es-ES)",
     subtitle="Transcripción solo en iPhone",
-    promo="Grabe una conversación, léala en directo, búsquela y compártala después. El audio y el texto se quedan en su iPhone: sin cuenta y sin nube.",
+    promo="Grabe una conversación, léala en directo, búsquela y compártala después. La app no envía ni el audio ni el texto: sin cuenta y sin servidor.",
     keywords="grabadora,dictáfono,reunión,clase,entrevista,acta,notas,subtítulos,srt,médico,voz a texto,audio",
-    whatsnew="Primera versión de {APPNAME}: grabe conversaciones, transcríbalas en su iPhone, búsquelas y compártalas como texto, PDF, subtítulos o audio. Todo se queda en su dispositivo.",
-    desc=f"""{{APPNAME}} graba conversaciones y las transcribe directamente en su iPhone. Ni el audio ni el texto salen del dispositivo: sin cuenta, sin nube, sin servidor.
+    whatsnew="Primera versión de {APPNAME}: grabe conversaciones, transcríbalas en su iPhone, búsquelas y compártalas como texto, PDF, subtítulos o audio. La app no envía nada de ello.",
+    desc=f"""{{APPNAME}} graba conversaciones y las transcribe directamente en su iPhone. La app no envía ni el audio ni el texto: sin cuenta y sin servidor propio.
 
 Para citas médicas, tutorías escolares, trámites, reuniones con clientes, reuniones de equipo y clases. Siempre que prefiera escuchar en lugar de tomar notas.
 
@@ -200,6 +203,7 @@ En los iPhone compatibles con Apple Intelligence y con iOS 26 o posterior, {{APP
 PRIVACIDAD
 • La transcripción usa el reconocimiento de voz de su iPhone en modo «solo en el dispositivo». Si un idioma no está disponible en ese modo, {{APPNAME}} graba solo el audio en lugar de enviarlo por internet.
 • Sin publicidad y sin herramientas de análisis. La ficha de datos de la app muestra qué se guarda.
+• Solo su propia copia de seguridad del iPhone, por ejemplo en iCloud, incluye también estos datos.
 • Puede borrar todas las conversaciones del iPhone en cualquier momento.
 
 IDIOMAS
@@ -222,10 +226,10 @@ Condiciones de uso: {EULA}""",
 L["it"] = dict(
     name="Italienisch (it)",
     subtitle="Trascrizioni solo su iPhone",
-    promo="Registri una conversazione, la legga in tempo reale, la ritrovi e la condivida in seguito. Audio e testo restano sul Suo iPhone: niente account, niente cloud.",
+    promo="Registri una conversazione, la legga in tempo reale, la ritrovi e la condivida in seguito. L'app non trasmette né audio né testo: niente account, nessun server.",
     keywords="registratore,dittafono,riunione,lezione,intervista,verbale,appunti,sottotitoli,srt,medico,offline",
-    whatsnew="Prima versione di {APPNAME}: registri conversazioni, le trascriva sull'iPhone, le ritrovi con la ricerca e le condivida come testo, PDF, sottotitoli o audio. Tutto resta sul Suo dispositivo.",
-    desc=f"""{{APPNAME}} registra le conversazioni e le trascrive direttamente sul Suo iPhone. Né l'audio né il testo lasciano il dispositivo: niente account, niente cloud, nessun server.
+    whatsnew="Prima versione di {APPNAME}: registri conversazioni, le trascriva sull'iPhone, le ritrovi con la ricerca e le condivida come testo, PDF, sottotitoli o audio. L'app non trasmette nulla.",
+    desc=f"""{{APPNAME}} registra le conversazioni e le trascrive direttamente sul Suo iPhone. L'app non trasmette né l'audio né il testo: niente account, nessun server nostro.
 
 Per visite mediche, colloqui con gli insegnanti, pratiche in ufficio, incontri con i clienti, riunioni di lavoro e lezioni. Ovunque preferisca ascoltare anziché prendere appunti.
 
@@ -253,6 +257,7 @@ Sugli iPhone compatibili con Apple Intelligence e con iOS 26 o versioni successi
 PRIVACY
 • La trascrizione usa il riconoscimento vocale dell'iPhone in modalità «solo sul dispositivo». Se una lingua non è disponibile in questa modalità, {{APPNAME}} registra soltanto l'audio invece di inviarlo su Internet.
 • Nessuna pubblicità, nessuno strumento di analisi. La scheda dati nell'app mostra che cosa viene salvato.
+• Solo il Suo backup dell'iPhone, per esempio su iCloud, contiene anche questi dati.
 • Può eliminare tutte le conversazioni dall'iPhone in qualsiasi momento.
 
 LINGUE
@@ -275,10 +280,10 @@ Condizioni d'uso: {EULA}""",
 L["pt"] = dict(
     name="Portugiesisch (pt-PT)",
     subtitle="Transcrição privada no iPhone",
-    promo="Gravar uma conversa, ler em tempo real, pesquisar e partilhar mais tarde. O áudio e o texto ficam no iPhone: sem conta e sem nuvem.",
+    promo="Gravar uma conversa, ler em tempo real, pesquisar e partilhar mais tarde. A app não envia o áudio nem o texto: sem conta e sem servidor.",
     keywords="gravador,ditafone,reunião,aula,entrevista,ata,notas,legendas,srt,médico,offline,voz para texto",
-    whatsnew="Primeira versão de {APPNAME}: gravar conversas, transcrevê-las no iPhone, pesquisá-las e partilhá-las como texto, PDF, legendas ou áudio. Tudo fica no dispositivo.",
-    desc=f"""{{APPNAME}} grava conversas e transcreve-as diretamente no iPhone. Nem o áudio nem o texto saem do dispositivo: sem conta, sem nuvem, sem servidor.
+    whatsnew="Primeira versão de {APPNAME}: gravar conversas, transcrevê-las no iPhone, pesquisá-las e partilhá-las como texto, PDF, legendas ou áudio. A app não envia nada disso.",
+    desc=f"""{{APPNAME}} grava conversas e transcreve-as diretamente no iPhone. A app não envia o áudio nem o texto: sem conta e sem servidor próprio.
 
 Para consultas médicas, reuniões de pais, atendimentos em serviços públicos, reuniões com clientes, reuniões de equipa e aulas. Sempre que for preferível ouvir em vez de tomar notas.
 
@@ -306,6 +311,7 @@ Nos iPhone compatíveis com Apple Intelligence e com iOS 26 ou posterior, {{APPN
 PRIVACIDADE
 • A transcrição usa o reconhecimento de voz do iPhone no modo «apenas no dispositivo». Se um idioma não estiver disponível nesse modo, {{APPNAME}} grava apenas o áudio em vez de o enviar pela internet.
 • Sem publicidade, sem ferramentas de análise. A ficha de dados na app mostra o que fica guardado.
+• Só a cópia de segurança do próprio iPhone, por exemplo no iCloud, inclui também estes dados.
 • Todas as conversas podem ser apagadas do iPhone a qualquer momento.
 
 IDIOMAS
@@ -328,10 +334,10 @@ Termos de utilização: {EULA}""",
 L["nl"] = dict(
     name="Niederländisch (nl-NL)",
     subtitle="Privé transcriberen op iPhone",
-    promo="Neem een gesprek op, lees direct mee, doorzoek en deel het later. Geluid en tekst blijven op uw iPhone: geen account, geen cloud.",
+    promo="Neem een gesprek op, lees direct mee, doorzoek en deel het later. De app verstuurt geluid noch tekst: geen account, geen server.",
     keywords="dictafoon,vergadering,college,interview,notulen,ondertitels,srt,arts,offline,spraak naar tekst",
-    whatsnew="De eerste versie van {APPNAME}: gesprekken opnemen, op uw iPhone laten uitschrijven, doorzoeken en delen als tekst, pdf, ondertitels of geluid. Alles blijft op uw apparaat.",
-    desc=f"""{{APPNAME}} neemt gesprekken op en schrijft ze uit, direct op uw iPhone. Geluid en tekst verlaten het apparaat niet: geen account, geen cloud, geen server.
+    whatsnew="De eerste versie van {APPNAME}: gesprekken opnemen, op uw iPhone laten uitschrijven, doorzoeken en delen als tekst, pdf, ondertitels of geluid. De app verstuurt daar niets van.",
+    desc=f"""{{APPNAME}} neemt gesprekken op en schrijft ze uit, direct op uw iPhone. De app verstuurt geluid noch tekst: geen account, geen eigen server.
 
 Voor afspraken bij de huisarts, oudergesprekken, afspraken bij instanties, klantafspraken, vergaderingen en colleges. Overal waar u liever luistert dan aantekeningen maakt.
 
@@ -359,6 +365,7 @@ Op iPhones met Apple Intelligence en iOS 26 of nieuwer vat {{APPNAME}} een gespr
 PRIVACY
 • Het uitschrijven gebeurt met de spraakherkenning van uw iPhone in de modus 'alleen op het apparaat'. Is een taal daarvoor niet beschikbaar, dan neemt {{APPNAME}} alleen het geluid op in plaats van het via internet te versturen.
 • Geen advertenties, geen analysetools. Het gegevensblad in de app laat zien wat er wordt bewaard.
+• Alleen uw eigen reservekopie van de iPhone, bijvoorbeeld in iCloud, bevat deze gegevens ook.
 • U kunt alle gesprekken op elk moment van uw iPhone verwijderen.
 
 TALEN
@@ -381,10 +388,10 @@ Gebruiksvoorwaarden: {EULA}""",
 L["pl"] = dict(
     name="Polnisch (pl)",
     subtitle="Transkrypcja tylko na iPhonie",
-    promo="Nagranie rozmowy jednym dotknięciem, tekst na bieżąco, a później wyszukiwanie i udostępnianie. Dźwięk i tekst zostają na iPhonie: bez konta, bez chmury.",
+    promo="Nagranie rozmowy jednym dotknięciem, tekst na bieżąco, a później wyszukiwanie i udostępnianie. Aplikacja nie wysyła dźwięku ani tekstu: bez konta i serwera.",
     keywords="dyktafon,nagrywanie,spotkanie,wykład,wywiad,protokół,notatki,napisy,srt,lekarz,offline,rozmowa",
-    whatsnew="Pierwsza wersja {APPNAME}: nagrywanie rozmów, transkrypcja na iPhonie, wyszukiwanie i udostępnianie jako tekst, PDF, napisy lub dźwięk. Wszystko zostaje na urządzeniu.",
-    desc=f"""{{APPNAME}} nagrywa rozmowy i zapisuje je jako tekst bezpośrednio na iPhonie. Ani dźwięk, ani tekst nie opuszczają urządzenia: bez konta, bez chmury, bez serwera.
+    whatsnew="Pierwsza wersja {APPNAME}: nagrywanie rozmów, transkrypcja na iPhonie, wyszukiwanie i udostępnianie jako tekst, PDF, napisy lub dźwięk. Aplikacja niczego z tego nie wysyła.",
+    desc=f"""{{APPNAME}} nagrywa rozmowy i zapisuje je jako tekst bezpośrednio na iPhonie. Aplikacja nie wysyła ani dźwięku, ani tekstu: bez konta i bez własnego serwera.
 
 Na wizyty u lekarza, wywiadówki, sprawy w urzędzie, spotkania z klientami, narady zespołu i wykłady. Wszędzie tam, gdzie lepiej słuchać, niż robić notatki.
 
@@ -412,6 +419,7 @@ Na iPhone’ach obsługujących Apple Intelligence, z systemem iOS 26 lub nowszy
 PRYWATNOŚĆ
 • Transkrypcja korzysta z rozpoznawania mowy iPhone’a w trybie „tylko na urządzeniu”. Jeśli dany język nie jest dostępny w tym trybie, {{APPNAME}} nagrywa wyłącznie dźwięk, zamiast wysyłać go przez internet.
 • Bez reklam i bez narzędzi analitycznych. Karta danych w aplikacji pokazuje, co jest zapisywane.
+• Tylko własna kopia zapasowa iPhone’a, np. w iCloud, zawiera też te dane.
 • Wszystkie rozmowy można w każdej chwili usunąć z iPhone’a.
 
 JĘZYKI
@@ -476,7 +484,7 @@ out = []
 w = out.append
 w("# Wortlaut: App-Store-Texte in 8 Sprachen (ENTWURF, nicht eingetragen)")
 w("")
-w("**Stand:** 16.12.2026. Nichts davon ist in App Store Connect eingetragen oder eingereicht. Einreichen nur nach der")
+w("**Stand:** 24.12.2026. Nichts davon ist in App Store Connect eingetragen oder eingereicht. Einreichen nur nach der")
 w("Freigaberegel der Messlatte und mit dem Ja von Niels.")
 w("")
 w("**Grundlage (nur was die App wirklich kann):** `Apps/Wortlaut/APP.md`, `SOLL.md`, `UEBERGABE.md`, `Sources/Recipe.swift`")
@@ -510,7 +518,7 @@ w("| Markieren beim Aufnehmen und später | `RecordView` (`rec.mark`), `Transcri
 w("| Gespielter Absatz hervorgehoben, Tipp spielt ab Stelle, Tempo, 15 s | `TranscriptView.swift` Z. 189 ff. (`isCurrent`), `transcript.playFrom`, `player.rate`, `player.back/forward` |")
 w("| Sprecher von Hand, auch für alle Absätze | `SpeakerPicker`, `speaker.everywhere`; keine automatische Stimmen-Erkennung behauptet |")
 w("| Text korrigieren, Ordner | `transcript.edit`, `FoldersView` |")
-w("| Volltextsuche mit Satz und Zeit, Sprung an die Stelle | `SearchView.swift`, `search.tapHint`, `search.play` |")
+w("| Volltextsuche mit Satz und Zeit, Sprung an die Stelle | `SearchView.swift`, `search.play` |")
 w("| Teilen: Text, PDF, SRT, M4A, Sprecher/Zeitmarken ein/aus | `Export.swift` (`pdf, txt, srt, audio`), `me.export.speakers/timestamps` |")
 w("| Zusammenfassung nur iOS 26 + Apple Intelligence, auf dem Gerät | `Summary.swift` (`FoundationModels`, `SystemLanguageModel.default.availability`), `summary.unavailable.body` |")
 w("| 8 App-Sprachen, in der App umschaltbar | `L10n.swift` `codes`, `ProfileView` „Sprache der App“ |")

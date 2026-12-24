@@ -130,7 +130,7 @@
 "me.footer" = "Version %@ · Kein Konto nötig";
 "data.stored" = "Gespeichert auf diesem iPhone";
 "data.stored.audio" = "Tonaufnahmen (m4a) im Speicher der App";
-"data.stored.text" = "Abschriften (nach dem Neuschreiben auch die vorige Fassung), Titel, Sprecher-Namen, Markierungen, Ordner";
+"data.stored.text" = "Abschriften (nach dem Neuschreiben auch bis zu drei frühere Fassungen), Titel, Sprecher-Namen, Markierungen, Ordner";
 "data.stored.settings" = "Einstellungen (Sprache, Teilen, Hinweis) und die letzten 5 Suchbegriffe";
 "data.sent" = "Übertragen";
 "data.sent.nothing" = "Nichts. Fonotinta hat keinen Server und kein Konto.";
@@ -310,3 +310,19 @@
 "plus.privacy" = "Datenschutz";
 "plus.sample" = "Beispielpreise, nur für Bildschirmfotos.";
 "plus.testUnlock" = "Für den Test freischalten";
+
+/* Funktionsprüfung vom 24.12.2026 */
+"rec.stopped.full" = "Der Speicher des iPhones ist voll. Bis hierher ist alles gesichert. Schaffen Sie Platz und tippen Sie dann auf „Weiter“.";
+"export.page" = "Seite %1$d von %2$d";
+"me.restore.unreachable" = "Der App Store ist gerade nicht erreichbar. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal.";
+"pack.title" = "Lange Gespräche genauer abschreiben";
+"pack.body" = "Für diese Sprache bietet Apple ein Sprachpaket an, das für lange Gespräche gemacht ist. Geladen wird nur das Paket. Ihr Ton bleibt auf dem iPhone.";
+"pack.done" = "Das Sprachpaket ist geladen. Es gilt ab der nächsten Aufnahme.";
+"summary.outdated" = "Der Text wurde danach geändert. Die Zusammenfassung ist noch vom alten Stand.";
+"transcript.paragraph.delete" = "Absatz löschen";
+"transcript.paragraph.title" = "Diesen Absatz löschen?";
+"transcript.paragraph.body" = "Der Ton bleibt erhalten.";
+"transcript.version.byHand" = "%@, von Hand korrigiert";
+"transcript.version.older" = "Ältere Fassung";
+"transcript.redo.stopped" = "Das Abschreiben wurde angehalten, weil eine Aufnahme begann. Die bisherige Abschrift bleibt.";
+"transcript.redo.other" = "Gerade wird ein anderes Gespräch abgeschrieben. Bitte warten Sie, bis es fertig ist.";

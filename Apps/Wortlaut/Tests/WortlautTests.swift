@@ -101,7 +101,7 @@ final class WortlautTests: XCTestCase {
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         defer { _ = container }
         let conversation = Conversation(title: "T", segments: [Segment(start: 1, end: 2, text: "a", speaker: "Ich", marked: true)])
-        XCTAssertEqual(conversation.segments.first?.speaker, "Ich")
+        XCTAssertEqual(conversation.segments.first?.speaker, Speaker.me, "„Ich“ wird unabhängig von der Sprache gespeichert")
         XCTAssertEqual(conversation.markedCount, 1)
     }
 }

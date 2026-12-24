@@ -97,6 +97,9 @@ enum AppRecipe {
             )
         )
         theme.system = .premium
+        // Knöpfe und Überschriften des Kerns in derselben Schrift und auf demselben Grund wie die eigenen Seiten.
+        theme.typeface = Theme.Typeface(regular: "Gantari-Regular", strong: "Gantari-SemiBold")
+        theme.page = Palette.paper
         return theme
     }()
 
@@ -142,6 +145,19 @@ extension View {
     /// Große Seitenüberschrift.
     func paperTitle() -> some View {
         font(AppRecipe.Typo.gantari(34, .semibold, relativeTo: .largeTitle)).foregroundStyle(AppRecipe.Palette.ink)
+            .bigTitle()
+    }
+
+    /// Große Überschriften wachsen mit, aber nur so weit, dass lange Wörter („Zusammenfassung“) nicht zerbrechen.
+    func bigTitle() -> some View {
+        fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Deckt beim Blättern den Bereich unter Uhr und Statusleiste ab, sonst scheint der Inhalt dort durch.
+    func coversStatusBar() -> some View {
+        overlay(alignment: .top) { Color.clear.frame(height: 1).background(AppRecipe.Palette.paper, ignoresSafeAreaEdges: .top) }
     }
 
     func paperHeading() -> some View {

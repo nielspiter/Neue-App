@@ -16,6 +16,12 @@ struct ConversationsView: View {
     /// Vor dem Löschen wird gefragt: Der Ton lässt sich nicht zurückholen.
     @State private var toDelete: Conversation?
     @State private var deleteFailed = false
+    @State private var now = Date.now
+    @State private var pack = SpeechPack()
+    /// Das Angebot stand schon da: Dann sagt die Karte auch, dass das Paket geladen ist.
+    @State private var packWasOffered = false
+    @AppStorage("wortlaut.packOfferClosed") private var isPackOfferClosed = false
+    @AppStorage("wortlaut.language") private var language = ""
     @Query(sort: \Conversation.createdAt, order: .reverse) private var conversations: [Conversation]
 
     private typealias P = AppRecipe.Palette
@@ -28,6 +34,7 @@ struct ConversationsView: View {
                 if showsAllowance {
                     allowanceLine.plainRow(bottom: 6)
                 }
+                if showsPack { packNote.plainRow(top: 6, bottom: 8) }
                 if conversations.isEmpty {
                     emptyState.plainRow(top: 44)
                 }
@@ -55,6 +62,10 @@ struct ConversationsView: View {
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .background(P.paper)
+            .coversStatusBar()
+            .keepsToday($now)
+            .task(id: conversations.isEmpty ? "" : recognitionLanguage) { await checkPack() }
+            .onChange(of: pack.isOffered) { _, isOffered in if isOffered { packWasOffered = true } }
             .navigationDestination(for: Conversation.self) { TranscriptView(conversation: $0) }
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog(T("transcript.delete.title"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
@@ -79,7 +90,7 @@ struct ConversationsView: View {
     }
 
     private var todayText: String {
-        let count = conversations.filter { Calendar.current.isDateInToday($0.createdAt) }.count
+        let count = conversations.filter { Calendar.current.isDate($0.createdAt, inSameDayAs: now) }.count
         switch count {
         case 0: return T("home.today.none")
         case 1: return T("home.today.one")
@@ -104,14 +115,55 @@ struct ConversationsView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
-            Button(action: onDismissRescued) {
-                Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(P.muted)
-                    .frame(width: 32, height: 32).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("rec.close"))
+            closeButton(onDismissRescued)
         }
         .paperCard()
+    }
+
+    private func closeButton(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: "xmark").font(.footnote.weight(.semibold)).foregroundStyle(P.muted)
+                .frame(width: 44, height: 44, alignment: .topTrailing).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("rec.close"))
+    }
+
+    // MARK: Sprachpaket (ab iOS 26)
+
+    private var recognitionLanguage: String { language.isEmpty ? Recorder.preferredLanguage : language }
+
+    /// Nach der ersten Aufnahme einmal anbieten; geschlossen bleibt es weg (unter „Ich“ steht es weiter).
+    private var showsPack: Bool {
+        !isPackOfferClosed && !conversations.isEmpty && (pack.isOffered || (packWasOffered && pack.state == .ready))
+    }
+
+    private var packNote: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                if pack.state == .ready {
+                    Text(T("pack.done")).font(.body).foregroundStyle(P.ink)
+                } else {
+                    note(T("pack.title"), T("pack.body"))
+                    SpeechPackButton(pack: pack)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            closeButton { isPackOfferClosed = true }
+        }
+        .paperCard()
+    }
+
+    private func checkPack() async {
+        let defaults = UserDefaults.standard
+        // Bildschirmfotos: nur mit `-shotPack YES`.
+        if defaults.bool(forKey: "seedDemo") {
+            if defaults.bool(forKey: "shotPack") { pack = SpeechPack(state: .available) }
+            return
+        }
+        guard !conversations.isEmpty, !isPackOfferClosed else { return }
+        await pack.check(recognitionLanguage)
     }
 
     private func note(_ title: String, _ detail: String) -> some View {
@@ -152,7 +204,7 @@ struct ConversationsView: View {
     }
 
     private var allowanceLine: some View {
-        let left = Allowance.leftThisWeek(dates: Allowance.counted(conversations.map(\.createdAt), logged: Allowance.logged()))
+        let left = Allowance.leftThisWeek(dates: Allowance.counted(conversations.map(\.createdAt), logged: Allowance.logged()), now: now)
         return Button(action: openPlus) {
             Text(left == 0 ? T("home.left.none") : left == 1 ? T("home.left.one") : T("home.left", left))
                 .font(.subheadline).foregroundStyle(P.muted)
@@ -169,11 +221,7 @@ struct ConversationsView: View {
         let calendar = Calendar.current
         let grouped = Dictionary(grouping: conversations) { calendar.startOfDay(for: $0.createdAt) }
         return grouped.keys.sorted(by: >).map { day in
-            let title: String
-            if calendar.isDateInToday(day) { title = T("day.today") }
-            else if calendar.isDateInYesterday(day) { title = T("day.yesterday") }
-            else { title = day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)) }
-            return DayGroup(day: day, title: title, items: grouped[day] ?? [])
+            DayGroup(day: day, title: DayText.title(day, now: now), items: grouped[day] ?? [])
         }
     }
 

@@ -12,11 +12,12 @@ struct RootView: View {
     @State private var showRecorder = false
     @State private var showConsentNote = false
     @State private var homePath: [Conversation] = []
-    @State private var rescued = Rescue.Report()
+    @Binding var rescued: Rescue.Report
     @State private var askAlerts = false
     @State private var offersPlusNext = false
     @State private var showPlus = false
     @State private var saveFailed = false
+    @State private var deleteFailed = false
     @MainActor private static var didSeed = false
     @MainActor private static var didRescue = false
 
@@ -64,6 +65,9 @@ struct RootView: View {
             Text(T("alerts.ask.body"))
         }
         .alert(T("save.failed"), isPresented: $saveFailed) { Button(T("common.ok")) {} }
+        .alert(T("me.delete.failed"), isPresented: $deleteFailed) { Button(T("common.ok")) {} }
+        .onReceive(NotificationCenter.default.publisher(for: Removal.didFail)) { _ in deleteFailed = true }
+        .onChange(of: showRecorder) { _, isOpen in TranscriptWork.shared.recorder(isOpen: isOpen) }
         // Auch nachholen, wenn die App mit einer Aufnahme begonnen hat.
         .task(id: showRecorder) { if !showRecorder { await rescueOnce() } }
         .reviewPrompt(core: core, isBusy: showRecorder)
@@ -119,6 +123,8 @@ struct RootView: View {
     private func rescueOnce() async {
         guard !Self.didRescue, !showRecorder else { return }
         Self.didRescue = true
+        // Reste vom letzten Teilen, falls die App dabei beendet wurde.
+        Exporter.clearShared()
         await rescue()
     }
 

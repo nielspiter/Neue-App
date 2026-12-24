@@ -16,6 +16,7 @@
 # Zweiter Durchgang: Zustände, die echte Nutzer sehen
 3-start-gratis -shotStage 2 -seedDemo YES -demoCount 2
 3-start-gerettet -shotStage 2 -seedDemo YES -demoCount 2 -shotRescue done
+3-start-sprachpaket -shotStage 2 -seedDemo YES -demoCount 2 -shotPack YES
 3-start-ton-wartet -shotStage 2 -seedDemo YES -demoCount 2 -shotRescue waiting
 4-abschrift-frisch -shotStage 2 -seedDemo YES -openFirst YES -demoFresh YES
 4-abschrift-luecken -shotStage 2 -seedDemo YES -openFirst YES -demoGap YES
@@ -35,6 +36,10 @@
 1-einstieg-franzoesisch -shotStage 0 -wortlaut.appLanguage fr
 gross-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 gross-abschrift -shotStage 2 -seedDemo YES -openFirst YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+gross-ordner -shotStage 2 -seedDemo YES -startTab folders -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-suche -shotStage 2 -seedDemo YES -startTab search -shotSearch Freitag -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 dark
 9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

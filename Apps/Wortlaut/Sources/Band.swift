@@ -29,8 +29,8 @@ struct Band: Equatable {
     var duration: Double
     var holes: [Hole] = []
 
-    static func make(segments: [Segment], duration: Double, me: String, gaps: [Gap] = []) -> Band {
-        let voices = voices(in: segments, me: me)
+    static func make(segments: [Segment], duration: Double, gaps: [Gap] = []) -> Band {
+        let voices = voices(in: segments)
         return Band(spans: segments.map { Span(start: $0.start, end: $0.end, voice: voice(of: $0, in: voices)) },
                     marks: segments.filter(\.marked).map(\.start),
                     duration: max(duration, segments.last?.end ?? 0, 1),
@@ -43,11 +43,11 @@ struct Band: Equatable {
     }
 
     /// Welche Stimme gehört zu welchem Namen.
-    static func voices(in segments: [Segment], me: String) -> [String: Voice] {
+    static func voices(in segments: [Segment]) -> [String: Voice] {
         var result: [String: Voice] = [:]
         for segment in segments {
             guard let name = segment.speaker, !name.isEmpty, result[name] == nil else { continue }
-            if name == me { result[name] = .me; continue }
+            if Speaker.isMe(name) { result[name] = .me; continue }
             result[name] = result.values.contains(.first) ? .third : .first
         }
         return result

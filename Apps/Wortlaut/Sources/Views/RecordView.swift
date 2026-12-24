@@ -14,6 +14,8 @@ struct RecordView: View {
     let onFinish: (RecordingResult?) -> Void
     @State private var recorder = Recorder.forScreen()
     @State private var confirmDiscard = false
+    /// „Stopp“ oder „Verwerfen“ wurde getippt; das jeweils andere gilt dann nicht mehr.
+    @State private var hasEnded = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -57,6 +59,9 @@ struct RecordView: View {
         .task { await recorder.start() }
         .confirmationDialog(T("rec.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
             Button(T("rec.discard.confirm"), role: .destructive) {
+                // Wird schon gesichert, gewinnt das Sichern.
+                guard !isEnding else { return }
+                hasEnded = true
                 Task {
                     await recorder.discard()
                     onFinish(nil)
@@ -71,6 +76,8 @@ struct RecordView: View {
             if phase == .active { recorder.appBecameActive() }
         }
     }
+
+    private var isEnding: Bool { hasEnded || recorder.phase == .finishing || recorder.phase == .finished }
 
     private var isFailed: Bool {
         if case .failed = recorder.phase { return true }
@@ -98,6 +105,7 @@ struct RecordView: View {
             if !typeSize.isAccessibilitySize { languageLabel }
             Menu {
                 Button(T("rec.discard"), systemImage: "trash", role: .destructive) { confirmDiscard = true }
+                    .disabled(isEnding)
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.body.weight(.semibold))
@@ -106,6 +114,8 @@ struct RecordView: View {
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(T("common.more"))
+            .opacity(isEnding ? 0.4 : 1)
+            .disabled(isEnding)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
@@ -298,12 +308,15 @@ struct RecordView: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .disabled(recorder.phase == .finishing)
+        .disabled(isEnding)
         .accessibilityLabel(T("rec.stop"))
     }
 
     private func finish() {
         guard !recorder.isDemo else { onFinish(nil); return }
+        guard !isEnding else { return }
+        hasEnded = true
+        confirmDiscard = false
         Task {
             await recorder.stop()
             guard recorder.elapsed >= 1 else {

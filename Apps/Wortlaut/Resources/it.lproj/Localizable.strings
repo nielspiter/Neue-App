@@ -130,7 +130,7 @@
 "me.footer" = "Versione %@ · Nessun account necessario";
 "data.stored" = "Salvato su questo iPhone";
 "data.stored.audio" = "Registrazioni audio (m4a) nella memoria dell’app";
-"data.stored.text" = "Trascrizioni (dopo la riscrittura anche la versione precedente), titoli, nomi, evidenziazioni, cartelle";
+"data.stored.text" = "Trascrizioni (dopo la riscrittura anche fino a tre versioni precedenti), titoli, nomi, evidenziazioni, cartelle";
 "data.stored.settings" = "Impostazioni (lingua, condivisione, avviso) e le ultime 5 ricerche";
 "data.sent" = "Trasmesso";
 "data.sent.nothing" = "Nulla. Fonotinta non ha server né account.";
@@ -310,3 +310,19 @@
 "plus.privacy" = "Privacy";
 "plus.sample" = "Prezzi di esempio, solo per gli screenshot.";
 "plus.testUnlock" = "Sblocca per il test";
+
+/* Funktionsprüfung vom 24.12.2026 */
+"rec.stopped.full" = "La memoria dell’iPhone è piena. Fin qui è tutto salvato. Liberi spazio e poi tocchi “Riprendi”.";
+"export.page" = "Pagina %1$d di %2$d";
+"me.restore.unreachable" = "L’App Store non è raggiungibile in questo momento. Controlli la connessione a Internet e riprovi.";
+"pack.title" = "Trascrivere meglio le conversazioni lunghe";
+"pack.body" = "Per questa lingua Apple offre un pacchetto pensato per le conversazioni lunghe. Si scarica solo il pacchetto. Il Suo audio resta sull’iPhone.";
+"pack.done" = "Il pacchetto è pronto. Si userà dalla prossima registrazione.";
+"summary.outdated" = "Il testo è stato modificato dopo. Questo riassunto si basa sulla versione precedente.";
+"transcript.paragraph.delete" = "Elimina paragrafo";
+"transcript.paragraph.title" = "Eliminare questo paragrafo?";
+"transcript.paragraph.body" = "L’audio resta.";
+"transcript.version.byHand" = "%@, corretta a mano";
+"transcript.version.older" = "Versione precedente";
+"transcript.redo.stopped" = "La trascrizione si è fermata perché è iniziata una registrazione. Il testo attuale resta invariato.";
+"transcript.redo.other" = "È in corso la trascrizione di un’altra conversazione. Attenda che finisca.";

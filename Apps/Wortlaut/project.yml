@@ -42,8 +42,6 @@ targets:
         NSMicrophoneUsageDescription: "Fonotinta nimmt Gespräche auf, damit Sie sie später nachlesen können. Der Ton bleibt auf diesem iPhone."
         NSSpeechRecognitionUsageDescription: "Fonotinta schreibt Ihre Aufnahmen mit der Spracherkennung dieses iPhones ab. Nichts wird übertragen."
         ITSAppUsesNonExemptEncryption: false
-        ProxyBaseURL: $(PROXY_BASE_URL)
-        AppSharedSecret: $(APP_SHARED_SECRET)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.wortlaut

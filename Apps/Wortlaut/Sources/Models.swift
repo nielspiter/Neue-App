@@ -21,6 +21,22 @@ struct Segment: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+/// Sprecher-Namen. „Ich“ wird sprachunabhängig gespeichert und erst beim Anzeigen, Suchen und Teilen übersetzt, sonst wäre
+/// man nach einem Sprachwechsel im eigenen Gespräch ein Fremder.
+enum Speaker {
+    static let me = "#me"
+    /// So hieß „Ich“ in den 8 App-Sprachen, als noch das übersetzte Wort gespeichert wurde.
+    private static let words: Set<String> = ["Ich", "Me", "Moi", "Yo", "Io", "Eu", "Ik", "Ja"]
+
+    static func normalized(_ name: String?) -> String? {
+        guard let name, words.contains(name) else { return name }
+        return me
+    }
+
+    static func isMe(_ name: String?) -> Bool { normalized(name) == me }
+    static func display(_ name: String) -> String { isMe(name) ? T("speaker.me") : name }
+}
+
 /// Ein aufgenommenes Gespräch. Ton und Text liegen nur auf diesem iPhone.
 @Model
 final class Conversation {
@@ -41,8 +57,12 @@ final class Conversation {
     var marksData: Data?
     /// Stellen, an denen Ton oder Text fehlt (JSON `[Gap]`).
     var gapsData: Data?
-    /// Die Abschrift vor dem letzten Neuschreiben (JSON `TranscriptVersion`), damit nichts verloren geht.
+    /// Frühere Fassungen der Abschrift, neueste zuerst (JSON `[TranscriptVersion]`), damit nichts verloren geht.
     var previousData: Data?
+    /// Der jetzige Text wurde von Hand korrigiert.
+    var isHandEdited: Bool?
+    /// Der Text wurde nach dem Zusammenfassen geändert.
+    var isSummaryOutdated: Bool?
     var folder: Folder?
 
     init(title: String, createdAt: Date = .now, duration: Double = 0, audioFile: String = "",
@@ -58,9 +78,13 @@ final class Conversation {
     }
 
     var segments: [Segment] {
-        get { (try? JSONDecoder().decode([Segment].self, from: segmentsData)) ?? [] }
+        get { ((try? JSONDecoder().decode([Segment].self, from: segmentsData)) ?? []).withNormalizedSpeakers }
         // Lässt sich der neue Text nicht verpacken, bleibt der alte.
-        set { if let data = try? JSONEncoder().encode(newValue.map(\.storable)) { segmentsData = data } }
+        set {
+            guard let data = try? JSONEncoder().encode(newValue.map(\.storable)) else { return }
+            if summary != nil, segments.map(\.text) != newValue.map(\.text) { isSummaryOutdated = true }
+            segmentsData = data
+        }
     }
 
     var gaps: [Gap] {
@@ -68,21 +92,31 @@ final class Conversation {
         set { gapsData = newValue.isEmpty ? nil : (try? JSONEncoder().encode(newValue)) ?? gapsData }
     }
 
-    var previous: TranscriptVersion? {
-        get { previousData.flatMap { try? JSONDecoder().decode(TranscriptVersion.self, from: $0) } }
-        set { previousData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    /// Frühere Fassungen, neueste zuerst. (Ältere Stände der App haben nur eine einzelne gespeichert.)
+    var previousVersions: [TranscriptVersion] {
+        get {
+            guard let previousData else { return [] }
+            if let list = try? JSONDecoder().decode([TranscriptVersion].self, from: previousData) { return list }
+            return (try? JSONDecoder().decode(TranscriptVersion.self, from: previousData)).map { [$0] } ?? []
+        }
+        set { previousData = newValue.isEmpty ? nil : (try? JSONEncoder().encode(newValue)) ?? previousData }
     }
 
     /// Der jetzige Stand der Abschrift.
-    var version: TranscriptVersion { TranscriptVersion(segments: segments, gaps: gaps, languageCode: languageCode) }
+    var version: TranscriptVersion {
+        TranscriptVersion(segments: segments, gaps: gaps, languageCode: languageCode, savedAt: .now, isHandEdited: isHandEdited)
+    }
 
     /// Setzt eine neue Fassung ein und hebt die bisherige auf.
     func replaceTranscript(with new: TranscriptVersion) {
         let old = version
+        var kept = previousVersions.filter { !$0.hasSameText(as: new) }
         segments = new.segments
         gaps = new.gaps
         languageCode = new.languageCode
-        previous = old.segments.isEmpty ? nil : old
+        isHandEdited = new.isHandEdited
+        if !old.segments.isEmpty, !old.hasSameText(as: new) { kept.insert(old, at: 0) }
+        previousVersions = TranscriptVersion.trimmed(kept)
     }
 
     /// Kennung der Aufnahme; so heißt auch ihr Ordner im Absturzschutz.
@@ -104,6 +138,37 @@ struct TranscriptVersion: Codable, Equatable, Sendable {
     var segments: [Segment]
     var gaps: [Gap]
     var languageCode: String
+    /// Wann diese Fassung abgelöst wurde. (Freiwillig wie die nächste Angabe: Ältere Stände der App kennen beides nicht.)
+    var savedAt: Date?
+    var isHandEdited: Bool?
+
+    /// So viele frühere Fassungen bleiben je Gespräch.
+    static let limit = 3
+
+    func hasSameText(as other: TranscriptVersion) -> Bool {
+        languageCode == other.languageCode && segments.map(\.text) == other.segments.map(\.text) && segments.map(\.speaker) == other.segments.map(\.speaker)
+    }
+
+    /// Kürzt auf `limit`. Fassungen mit Korrekturen von Hand gehen zuletzt: Nur sie lassen sich nicht neu erzeugen.
+    static func trimmed(_ versions: [TranscriptVersion]) -> [TranscriptVersion] {
+        var result = versions
+        while result.count > limit {
+            // Die gerade abgelöste Fassung (an erster Stelle) bleibt immer.
+            let expendable = result.indices.dropFirst().last { result[$0].isHandEdited != true }
+            result.remove(at: expendable ?? result.count - 1)
+        }
+        return result
+    }
+}
+
+extension Array where Element == Segment {
+    var withNormalizedSpeakers: [Segment] {
+        map { segment in
+            var segment = segment
+            segment.speaker = Speaker.normalized(segment.speaker)
+            return segment
+        }
+    }
 }
 
 /// Eigener Ordner. (`colorIndex` stammt aus der ersten Fassung; die Ordner zeigen heute ihr Gesprächsband.)

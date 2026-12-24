@@ -13,6 +13,8 @@ struct SearchView: View {
     @State private var people: [SearchSuggestions.Person] = []
     @Query(sort: \Folder.createdAt) private var folders: [Folder]
     @State private var recent: [String] = RecentSearches.load()
+    @State private var now = Date.now
+    @Environment(\.dynamicTypeSize) private var typeSize
     @FocusState private var fieldFocused: Bool
 
     private typealias P = AppRecipe.Palette
@@ -31,7 +33,7 @@ struct SearchView: View {
 
     private func refresh() {
         recent = RecentSearches.load()
-        people = SearchSuggestions.people(in: conversations.map(\.segments), me: T("speaker.me"))
+        people = SearchSuggestions.people(in: conversations.map(\.segments))
     }
 
     private var content: some View {
@@ -59,10 +61,11 @@ struct SearchView: View {
                                 .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
                         }
                     } header: {
-                        HStack(alignment: .firstTextBaseline) {
+                        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                        layout {
                             Text(group.title).font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline))
-                                .foregroundStyle(P.ink).lineLimit(1)
-                            Spacer(minLength: 8)
+                                .foregroundStyle(P.ink).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                             Text(group.day).font(.subheadline).foregroundStyle(P.muted)
                         }
                         .textCase(nil)
@@ -76,6 +79,8 @@ struct SearchView: View {
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.interactively)
             .background(P.paper)
+            .coversStatusBar()
+            .keepsToday($now)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Folder.self) { folder in
                 ConversationList(title: folder.name, items: conversations.filter { $0.folder?.id == folder.id })
@@ -123,9 +128,10 @@ struct SearchView: View {
 
     private func suggestionRow(_ title: String, _ count: Int?, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(title).font(.body).foregroundStyle(P.ink).lineLimit(1)
-                Spacer(minLength: 8)
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            layout {
+                Text(title).font(.body).foregroundStyle(P.ink).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if let count {
                     Text(count == 1 ? T("folders.count.one") : T("folders.count", count)).font(.subheadline).foregroundStyle(P.muted)
                 }
@@ -169,6 +175,7 @@ struct SearchView: View {
             Text(hits.count == 1 ? T("search.places.one") : T("search.places", hits.count, groups.count))
                 .font(AppRecipe.Typo.gantari(22, .semibold, relativeTo: .title2))
                 .foregroundStyle(P.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
         } else if trimmed.count >= 2 {
             Text(T("search.none")).font(.body).foregroundStyle(P.muted)
@@ -235,13 +242,13 @@ struct SearchView: View {
         guard let conversation = conversations.first(where: { $0.id == hit.conversationID }) else { return nil }
         let segments = conversation.segments
         guard segments.indices.contains(hit.segmentIndex) else { return nil }
-        return segments[hit.segmentIndex].speaker
+        return segments[hit.segmentIndex].speaker.map(Speaker.display)
     }
 
-    /// „Heute“ oder „3. Feb.“.
+    /// „Heute“, „3. Feb.“ oder „3. Feb. 2025“.
     private func day(for id: UUID) -> String {
         guard let date = conversations.first(where: { $0.id == id })?.createdAt else { return "" }
-        return Calendar.current.isDateInToday(date) ? T("day.today") : date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguageChoice.locale))
+        return DayText.short(date, now: now)
     }
 }
 
@@ -286,17 +293,22 @@ struct HitRow: View {
     let query: String
     let speaker: String?
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private typealias P = AppRecipe.Palette
 
     var body: some View {
         Button(action: action) {
-            HStack(alignment: .top, spacing: 0) {
-                Text(TimeText.clock(hit.time))
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+            layout {
+                // Dieselbe Schreibweise wie in der Abschrift („07:36“).
+                Text(TranscriptView.columnTime(hit.time))
                     .font(.subheadline).monospacedDigit()
                     .foregroundStyle(P.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .padding(.top, 2)
-                    .frame(width: 58, alignment: .leading)
+                    .frame(width: typeSize.isAccessibilitySize ? nil : 58, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     if let speaker, !speaker.isEmpty {
                         Text(speaker).font(.system(.footnote, weight: .semibold)).foregroundStyle(P.ink).lineLimit(1)

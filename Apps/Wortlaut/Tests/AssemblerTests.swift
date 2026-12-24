@@ -136,7 +136,7 @@ final class AssemblerTests: XCTestCase {
     func testBandIsToScale() {
         let segments = [Segment(start: 0, end: 50, text: "a", speaker: "Dr. Brandt"), Segment(start: 50, end: 75, text: "b", speaker: "Ich", marked: true),
                         Segment(start: 90, end: 100, text: "c", speaker: "Dr. Brandt")]
-        let band = Band.make(segments: segments, duration: 100, me: "Ich")
+        let band = Band.make(segments: segments, duration: 100)
         XCTAssertEqual(band.runs(fields: 20), [Band.Run(from: 0, to: 10, voice: .first), Band.Run(from: 10, to: 15, voice: .me),
                                                Band.Run(from: 18, to: 20, voice: .first)])
         XCTAssertEqual(band.marks, [50])

@@ -130,7 +130,7 @@
 "me.footer" = "Versão %@ · Sem necessidade de conta";
 "data.stored" = "Guardado neste iPhone";
 "data.stored.audio" = "Gravações de áudio (m4a) no armazenamento da app";
-"data.stored.text" = "Transcrições (após reescrita, também a versão anterior), títulos, nomes, marcas, pastas";
+"data.stored.text" = "Transcrições (após reescrita, também até três versões anteriores), títulos, nomes, marcas, pastas";
 "data.stored.settings" = "Definições (idioma, partilha, aviso) e as últimas 5 pesquisas";
 "data.sent" = "Transmitido";
 "data.sent.nothing" = "Nada. O Fonotinta não tem servidor nem conta.";
@@ -310,3 +310,19 @@
 "plus.privacy" = "Privacidade";
 "plus.sample" = "Preços de exemplo, só para capturas de ecrã.";
 "plus.testUnlock" = "Desbloquear para teste";
+
+/* Funktionsprüfung vom 24.12.2026 */
+"rec.stopped.full" = "O iPhone está cheio. Até aqui está tudo guardado. Liberte espaço e toque em “Retomar”.";
+"export.page" = "Página %1$d de %2$d";
+"me.restore.unreachable" = "Não é possível ligar à App Store neste momento. Verifique a ligação à Internet e tente de novo.";
+"pack.title" = "Transcrever melhor conversas longas";
+"pack.body" = "Para este idioma, a Apple oferece um pacote feito para conversas longas. Só o pacote é transferido. O áudio fica no iPhone.";
+"pack.done" = "O pacote está pronto. Será usado a partir da próxima gravação.";
+"summary.outdated" = "O texto foi alterado depois. Este resumo é da versão anterior.";
+"transcript.paragraph.delete" = "Eliminar parágrafo";
+"transcript.paragraph.title" = "Eliminar este parágrafo?";
+"transcript.paragraph.body" = "O áudio mantém-se.";
+"transcript.version.byHand" = "%@, corrigida à mão";
+"transcript.version.older" = "Versão anterior";
+"transcript.redo.stopped" = "A transcrição parou porque começou uma gravação. O texto atual mantém-se.";
+"transcript.redo.other" = "Está a ser transcrita outra conversa. Aguarde até terminar.";

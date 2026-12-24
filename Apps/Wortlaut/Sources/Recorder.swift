@@ -225,6 +225,7 @@ final class Recorder {
         noteMissingText(before: elapsed)
         segments = Marks.apply(marks, to: assembler.segments)
         liveText = ""
+        draft.isFinished = true
         saveDraft()
         phase = .finished
         return segments
@@ -337,7 +338,7 @@ final class Recorder {
         guard phase == .recording else { return }
         phase = .interrupted
         halt(.interruption, since: since)
-        alerts.schedule(after: 60)
+        alerts.schedule(after: 60, reason: .interruption)
     }
 
     private func interruptionEnded() {
@@ -354,7 +355,7 @@ final class Recorder {
                 if self.tryToContinue() { return }
             }
             guard !Task.isCancelled, let self, self.phase == .interrupted else { return }
-            self.alerts.schedule(after: 1)
+            self.alerts.schedule(after: 1, reason: .interruption)
         }
     }
 
@@ -386,7 +387,7 @@ final class Recorder {
         storageFull = true
         phase = .interrupted
         halt(.storage)
-        alerts.schedule(after: 1)
+        alerts.schedule(after: 1, reason: .storage)
     }
 
     // MARK: Zwischenstand
@@ -547,18 +548,30 @@ final class Recorder {
 /// Mitteilung, wenn eine Aufnahme angehalten hat und nicht von selbst weiterläuft.
 @MainActor
 protocol StopAlerts: AnyObject {
-    func schedule(after seconds: Double)
+    func schedule(after seconds: Double, reason: StopReason)
     func cancel()
+}
+
+enum StopReason: Equatable {
+    case interruption, storage
+
+    /// Bei vollem Speicher hilft Antippen allein nicht, dann steht dort, was zu tun ist.
+    var body: String {
+        switch self {
+        case .interruption: return T("rec.stopped.body")
+        case .storage: return T("rec.stopped.full")
+        }
+    }
 }
 
 @MainActor
 final class SystemStopAlerts: StopAlerts {
     private static let id = "wortlaut.recording.stopped"
 
-    func schedule(after seconds: Double) {
+    func schedule(after seconds: Double, reason: StopReason) {
         let content = UNMutableNotificationContent()
         content.title = T("rec.stopped.title")
-        content.body = T("rec.stopped.body")
+        content.body = reason.body
         content.sound = .default
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, seconds), repeats: false)
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Self.id, content: content, trigger: trigger))

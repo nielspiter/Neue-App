@@ -84,18 +84,17 @@ struct ConversationBand: View {
 /// Merkt sich die Bänder: Die Absätze liegen als JSON im Gespräch und sollen beim Blättern nicht jedes Mal neu gelesen werden.
 @MainActor
 enum BandCache {
-    private static var stored: [UUID: (data: Data, gaps: Data?, duration: Double, me: String, band: Band)] = [:]
+    private static var stored: [UUID: (data: Data, gaps: Data?, duration: Double, band: Band)] = [:]
 
     static func forget(_ id: UUID) { stored[id] = nil }
     static func forgetAll() { stored = [:] }
 
     static func band(for conversation: Conversation) -> Band {
-        let me = T("speaker.me")
-        if let hit = stored[conversation.id], hit.data == conversation.segmentsData, hit.gaps == conversation.gapsData, hit.duration == conversation.duration, hit.me == me {
+        if let hit = stored[conversation.id], hit.data == conversation.segmentsData, hit.gaps == conversation.gapsData, hit.duration == conversation.duration {
             return hit.band
         }
-        let band = Band.make(segments: conversation.segments, duration: conversation.duration, me: me, gaps: conversation.gaps)
-        stored[conversation.id] = (conversation.segmentsData, conversation.gapsData, conversation.duration, me, band)
+        let band = Band.make(segments: conversation.segments, duration: conversation.duration, gaps: conversation.gaps)
+        stored[conversation.id] = (conversation.segmentsData, conversation.gapsData, conversation.duration, band)
         return band
     }
 }
@@ -121,8 +120,8 @@ struct ConversationRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(conversation.title)
                     .font(AppRecipe.Typo.gantari(18, .semibold, relativeTo: .headline))
-                    .foregroundStyle(P.ink).lineLimit(2)
-                Text(meta).font(.subheadline).foregroundStyle(P.muted).lineLimit(1)
+                    .foregroundStyle(P.ink).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+                Text(meta).font(.subheadline).foregroundStyle(P.muted).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 ConversationBand(band: BandCache.band(for: conversation), scale: conversation.duration / max(longest, 1))
             }
             .frame(maxWidth: .infinity, alignment: .leading)

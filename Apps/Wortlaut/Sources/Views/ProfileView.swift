@@ -12,6 +12,7 @@ struct ProfileView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var conversations: [Conversation]
     @AppStorage("wortlaut.language") private var language = ""
     @AppStorage(AppLanguageChoice.storageKey) private var appLanguage = ""
@@ -52,13 +53,20 @@ struct ProfileView: View {
                     NavigationLink {
                         RecognitionLanguageView(selection: languageBinding)
                     } label: {
-                        HStack(spacing: 8) {
-                            Label(T("me.language"), systemImage: "mic").minimumScaleFactor(0.7)
-                            Spacer(minLength: 0)
-                            Text(Self.shortLanguageName(languageBinding.wrappedValue)).foregroundStyle(P.muted)
-                                .fixedSize()
+                        if typeSize >= .xxLarge {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Label(T("me.language"), systemImage: "mic")
+                                Text(Self.shortLanguageName(languageBinding.wrappedValue)).foregroundStyle(P.muted)
+                            }
+                        } else {
+                            HStack(spacing: 8) {
+                                Label(T("me.language"), systemImage: "mic").minimumScaleFactor(0.7)
+                                Spacer(minLength: 0)
+                                Text(Self.shortLanguageName(languageBinding.wrappedValue)).foregroundStyle(P.muted)
+                                    .fixedSize()
+                            }
+                            .lineLimit(1)
                         }
-                        .lineLimit(1)
                     }
                     NavigationLink {
                         ExportSettingsView(options: $options)
@@ -91,21 +99,22 @@ struct ProfileView: View {
                         LabeledContent {
                             Text(T("me.plus.active"))
                         } label: {
-                            Label(T("me.plus"), systemImage: "sparkles")
+                            Label(T("me.plus"), systemImage: "infinity")
                         }
                         Button(T("me.manage")) { showManage = true }
                     } else {
                         Button(action: openPlus) {
-                            HStack {
+                            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 8))
+                            layout {
                                 Label {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(T("me.plus")).foregroundStyle(P.ink)
                                         Text(T("me.free.sub", Allowance.freePerWeek)).font(.footnote).foregroundStyle(P.muted)
                                     }
                                 } icon: {
-                                    Image(systemName: "sparkles").foregroundStyle(P.ink)
+                                    Image(systemName: "infinity").foregroundStyle(P.ink)
                                 }
-                                Spacer()
+                                .frame(maxWidth: .infinity, alignment: .leading)
                                 Text(T("me.free") + " · " + T("me.try"))
                                     .font(.subheadline)
                                     .underline()
@@ -115,8 +124,7 @@ struct ProfileView: View {
                     }
                     Button(T("me.restore")) {
                         Task {
-                            let ok = await core.purchases.restore()
-                            restoreMessage = ok ? T("me.restore.ok") : T("me.restore.none")
+                            restoreMessage = PlusPlan.restoreMessage(await core.purchases.restorePurchases())
                         }
                     }
                 }
@@ -155,6 +163,7 @@ struct ProfileView: View {
             .contentMargins(.top, 12, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .background(P.paper)
+            .coversStatusBar()
             .tint(P.ink)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showDataSheet) { DataSheetView() }
@@ -198,12 +207,15 @@ struct ProfileView: View {
     }
 
     private func sheetRow(_ label: String, _ value: String, bold: Bool = false) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        // Bei großer Schrift steht der Wert unter dem Wort; nebeneinander würden beide zerbrechen.
+        let stacks = typeSize >= .xxxLarge
+        let layout = stacks ? AnyLayout(VStackLayout(alignment: .leading, spacing: 1)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+        return layout {
             Text(label)
                 .foregroundStyle(P.muted)
-                .lineLimit(1)
+                .lineLimit(stacks ? nil : 1)
                 .minimumScaleFactor(0.8)
-                .frame(width: 100, alignment: .leading)
+                .frame(width: stacks ? nil : 100, alignment: .leading)
             Text(value)
                 .fontWeight(bold ? .semibold : .regular)
                 .foregroundStyle(P.ink)
@@ -255,28 +267,41 @@ struct ProfileView: View {
 
 /// Datenblatt: was gespeichert und was übertragen wird (Pflicht nach Projekt-Regel).
 struct DataSheetView: View {
+    private typealias P = AppRecipe.Palette
+
     var body: some View {
         List {
-            Section(T("data.stored")) {
-                Text(T("data.stored.audio"))
-                Text(T("data.stored.text"))
-                Text(T("data.stored.settings"))
-                Text(T("data.stored.count"))
-            }
-            Section(T("data.sent")) {
-                Text(T("data.sent.nothing"))
-            }
-            Section(T("data.backup")) {
-                Text(T("data.backup.body"))
-            }
-            Section(T("data.speech")) {
-                Text(T("data.speech.body"))
-            }
-            Section(T("data.share")) {
-                Text(T("data.share.body"))
-            }
+            block(T("data.stored"), [T("data.stored.audio"), T("data.stored.text"), T("data.stored.settings"), T("data.stored.count")])
+            block(T("data.sent"), [T("data.sent.nothing")])
+            block(T("data.backup"), [T("data.backup.body")])
+            block(T("data.speech"), [T("data.speech.body")])
+            block(T("data.share"), [T("data.share.body")])
         }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 1)
+        .scrollContentBackground(.hidden)
+        .background(P.paper)
         .navigationTitle(T("me.datasheet"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(P.paper, for: .navigationBar)
+    }
+
+    /// Überschrift, darunter die Sätze mit Haarlinien dazwischen, wie auf den übrigen Seiten.
+    @ViewBuilder
+    private func block(_ title: String, _ lines: [String]) -> some View {
+        Text(title).paperHeading()
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+            .plainRow(top: 22, bottom: 2)
+        ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+            VStack(alignment: .leading, spacing: 0) {
+                if index > 0 { Rectangle().fill(P.line).frame(height: 1) }
+                Text(line).font(.body).foregroundStyle(P.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 10)
+            }
+            .plainRow()
+        }
     }
 }
 
@@ -304,29 +329,27 @@ struct ExportSettingsView: View {
 /// ab iOS 26 geht das direkt in der App (geladen wird nur das Sprachpaket von Apple, Ton wird nie gesendet).
 struct RecognitionLanguageView: View {
     @Binding var selection: String
-    @State private var canLoad = false
-    @State private var isLoading = false
-    @State private var failed = false
-    @State private var isReady = true
+    @State private var pack = SpeechPack()
 
     private typealias P = AppRecipe.Palette
 
     var body: some View {
         List {
-            if !isReady {
+            if !pack.worksOffline || pack.isOffered || pack.state == .ready {
                 Section {
-                    Text(T("me.language.notOnDevice")).font(.subheadline).foregroundStyle(P.ink)
-                    if canLoad {
-                        Button { load() } label: {
-                            HStack(spacing: 10) {
-                                if isLoading { ProgressView() }
-                                Text(isLoading ? T("me.language.loading") : T("me.language.load")).fontWeight(.semibold)
-                            }
-                            .foregroundStyle(P.brick)
-                        }
-                        .disabled(isLoading)
+                    if !pack.worksOffline {
+                        Text(T("me.language.notOnDevice")).font(.subheadline).foregroundStyle(P.ink)
                     }
-                    if failed { Text(T("me.language.loadFailed")).font(.footnote).foregroundStyle(P.danger) }
+                    if pack.isOffered {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(T("pack.title")).font(.headline).foregroundStyle(P.ink)
+                            Text(T("pack.body")).font(.subheadline).foregroundStyle(P.muted)
+                            SpeechPackButton(pack: pack)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    } else if pack.state == .ready {
+                        Text(T("pack.done")).font(.subheadline).foregroundStyle(P.ink)
+                    }
                 }
                 .listRowBackground(P.card)
             }
@@ -348,28 +371,6 @@ struct RecognitionLanguageView: View {
         .background(P.paper)
         .navigationTitle(T("me.language"))
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: selection) { await check() }
-    }
-
-    private func check() async {
-        failed = false
-        canLoad = false
-        var ready = ProfileView.isOnDevice(selection)
-        if #available(iOS 26.0, *), !ready {
-            ready = await SpeechAssets.ready(selection) != nil
-            if !ready { canLoad = await SpeechAssets.supported(selection) != nil }
-        }
-        isReady = ready
-    }
-
-    private func load() {
-        guard #available(iOS 26.0, *) else { return }
-        isLoading = true
-        failed = false
-        Task { @MainActor in
-            do { try await SpeechAssets.install(selection) } catch { failed = true }
-            isLoading = false
-            if !failed { await check() }
-        }
+        .task(id: selection) { await pack.check(selection) }
     }
 }

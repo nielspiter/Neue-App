@@ -130,7 +130,7 @@
 "me.footer" = "Wersja %@ · Konto niepotrzebne";
 "data.stored" = "Zapisane na tym iPhonie";
 "data.stored.audio" = "Nagrania dźwięku (m4a) w pamięci aplikacji";
-"data.stored.text" = "Teksty (po ponownym zapisaniu także poprzednia wersja), tytuły, imiona, oznaczenia, foldery";
+"data.stored.text" = "Teksty (po ponownym zapisaniu także do trzech wcześniejszych wersji), tytuły, imiona, oznaczenia, foldery";
 "data.stored.settings" = "Ustawienia (język, udostępnianie, przypomnienie) i 5 ostatnich wyszukiwań";
 "data.sent" = "Przesyłane";
 "data.sent.nothing" = "Nic. Fonotinta nie ma serwera ani konta.";
@@ -310,3 +310,19 @@
 "plus.privacy" = "Prywatność";
 "plus.sample" = "Ceny przykładowe, tylko do zrzutów ekranu.";
 "plus.testUnlock" = "Odblokuj do testów";
+
+/* Funktionsprüfung vom 24.12.2026 */
+"rec.stopped.full" = "Pamięć iPhone’a jest pełna. Wszystko do tego miejsca jest zapisane. Zwolnij miejsce i stuknij „Wznów”.";
+"export.page" = "Strona %1$d z %2$d";
+"me.restore.unreachable" = "App Store jest teraz niedostępny. Sprawdź połączenie z internetem i spróbuj ponownie.";
+"pack.title" = "Dokładniejszy zapis długich rozmów";
+"pack.body" = "Dla tego języka Apple ma pakiet przygotowany do długich rozmów. Pobierany jest tylko pakiet. Dźwięk zostaje na iPhonie.";
+"pack.done" = "Pakiet jest gotowy. Zadziała od następnego nagrania.";
+"summary.outdated" = "Tekst został później zmieniony. To podsumowanie dotyczy wcześniejszej wersji.";
+"transcript.paragraph.delete" = "Usuń akapit";
+"transcript.paragraph.title" = "Usunąć ten akapit?";
+"transcript.paragraph.body" = "Dźwięk zostaje.";
+"transcript.version.byHand" = "%@, poprawiona ręcznie";
+"transcript.version.older" = "Starsza wersja";
+"transcript.redo.stopped" = "Przepisywanie zatrzymano, bo zaczęło się nagranie. Obecny tekst zostaje bez zmian.";
+"transcript.redo.other" = "Trwa przepisywanie innej rozmowy. Poczekaj, aż się skończy.";

@@ -130,7 +130,7 @@
 "me.footer" = "Version %@ · Aucun compte requis";
 "data.stored" = "Enregistré sur cet iPhone";
 "data.stored.audio" = "Enregistrements audio (m4a) dans le stockage de l’app";
-"data.stored.text" = "Transcriptions (après réécriture, aussi la version précédente), titres, noms, marques, dossiers";
+"data.stored.text" = "Transcriptions (après réécriture, aussi jusqu’à trois versions précédentes), titres, noms, marques, dossiers";
 "data.stored.settings" = "Réglages (langue, partage, rappel) et les 5 dernières recherches";
 "data.sent" = "Transmis";
 "data.sent.nothing" = "Rien. Fonotinta n’a ni serveur ni compte.";
@@ -310,3 +310,19 @@
 "plus.privacy" = "Confidentialité";
 "plus.sample" = "Prix d’exemple, pour les captures d’écran.";
 "plus.testUnlock" = "Débloquer pour le test";
+
+/* Funktionsprüfung vom 24.12.2026 */
+"rec.stopped.full" = "Le stockage de l’iPhone est plein. Tout est enregistré jusqu’ici. Libérez de l’espace, puis touchez « Reprendre ».";
+"export.page" = "Page %1$d sur %2$d";
+"me.restore.unreachable" = "L’App Store est injoignable pour le moment. Vérifiez votre connexion Internet et réessayez.";
+"pack.title" = "Mieux transcrire les longues conversations";
+"pack.body" = "Pour cette langue, Apple propose un module conçu pour les longues conversations. Seul le module est téléchargé. Votre audio reste sur l’iPhone.";
+"pack.done" = "Le module est prêt. Il servira dès le prochain enregistrement.";
+"summary.outdated" = "Le texte a été modifié depuis. Ce résumé se fonde sur l’ancienne version.";
+"transcript.paragraph.delete" = "Supprimer le paragraphe";
+"transcript.paragraph.title" = "Supprimer ce paragraphe ?";
+"transcript.paragraph.body" = "L’audio est conservé.";
+"transcript.version.byHand" = "%@, corrigée à la main";
+"transcript.version.older" = "Version antérieure";
+"transcript.redo.stopped" = "La transcription s’est arrêtée car un enregistrement a commencé. Le texte actuel reste inchangé.";
+"transcript.redo.other" = "Une autre conversation est en cours de transcription. Merci d’attendre la fin.";

@@ -57,8 +57,7 @@ struct WelcomeView: View {
         Text(text)
             .font(AppRecipe.Typo.gantari(36, .semibold, relativeTo: .largeTitle))
             .foregroundStyle(P.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
+            .bigTitle()
     }
 
     // MARK: 1 – Was die App tut

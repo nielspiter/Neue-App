@@ -8,6 +8,7 @@ struct FoldersView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.openPlus) private var openPlus
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Folder.createdAt) private var folders: [Folder]
     @Query(sort: \Conversation.createdAt, order: .reverse) private var conversations: [Conversation]
     @State private var naming = false
@@ -64,6 +65,7 @@ struct FoldersView: View {
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .background(P.paper)
+            .coversStatusBar()
             .onReceive(NotificationCenter.default.publisher(for: Removal.willDelete)) { _ in path = NavigationPath() }
             .environment(\.editMode, $editMode)
             .toolbar(.hidden, for: .navigationBar)
@@ -101,9 +103,11 @@ struct FoldersView: View {
 
     /// „Ordner“ groß, rechts „Bearbeiten“ / „Fertig“ in Kopiertinte (nur wenn es Ordner gibt).
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
+        // Bei sehr großer Schrift steht „Bearbeiten“ unter der Überschrift.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+        return layout {
             Text(T("folders.title")).paperTitle()
-            Spacer(minLength: 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
             if !folders.isEmpty {
                 Button {
                     withAnimation { editMode = editMode.isEditing ? .inactive : .active }
@@ -157,17 +161,19 @@ enum FolderFilter: Hashable { case none }
 /// Zeile eines Ordners: Name, rechts die Gesamtdauer, darunter das Gesprächsband aller Gespräche in voller Breite.
 struct FolderRow: View {
     let folder: Folder
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private typealias P = AppRecipe.Palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            layout {
                 Text(folder.name)
                     .font(AppRecipe.Typo.gantari(20, .semibold, relativeTo: .title3))
                     .foregroundStyle(P.ink)
-                    .lineLimit(2)
-                Spacer(minLength: 8)
+                    .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text(FolderRow.durationText(folder.totalDuration))
                     .font(.body).monospacedDigit()
                     .foregroundStyle(P.ink)
@@ -212,17 +218,28 @@ struct ConversationList: View {
     var body: some View {
         let longest = items.map(\.duration).max() ?? 1
         List(items) { conversation in
-            NavigationLink(value: conversation) { ConversationRow(conversation: conversation, longest: longest) }
+            // Der Pfeil des Systems würde das Band schmaler machen als auf der Startseite; die Zeile selbst ist der Knopf.
+            ConversationRow(conversation: conversation, longest: longest)
+                .background { NavigationLink(value: conversation) { EmptyView() }.opacity(0) }
                 .plainRow()
         }
         .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 1)
         .scrollContentBackground(.hidden)
         .background(AppRecipe.Palette.paper)
-        .overlay {
+        .overlay(alignment: .topLeading) {
             if items.isEmpty {
-                EmptyStateView(systemImage: "folder", title: T("folders.empty.title"), message: T("folders.empty.body"))
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("folders.empty.title")).paperHeading()
+                    Text(T("folders.empty.body")).font(.body).foregroundStyle(AppRecipe.Palette.muted)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, AppRecipe.margin)
+                .padding(.top, 24)
             }
         }
         .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(AppRecipe.Palette.paper, for: .navigationBar)
     }
 }

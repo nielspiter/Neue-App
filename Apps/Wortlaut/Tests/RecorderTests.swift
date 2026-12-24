@@ -93,7 +93,8 @@ final class FakeSpeech: SpeechEngine {
 final class FakeAlerts: StopAlerts {
     private(set) var scheduled: [Double] = []
     private(set) var cancels = 0
-    func schedule(after seconds: Double) { scheduled.append(seconds) }
+    private(set) var reasons: [StopReason] = []
+    func schedule(after seconds: Double, reason: StopReason) { scheduled.append(seconds); reasons.append(reason) }
     func cancel() { cancels += 1 }
 }
 
@@ -148,6 +149,7 @@ final class RecorderTests: XCTestCase {
         await wait("unterbrochen") { recorder.phase == .interrupted }
         XCTAssertFalse(input.isRunning)
         XCTAssertEqual(alerts.scheduled, [60])
+        XCTAssertEqual(alerts.reasons, [.interruption])
         interrupt(.ended)
         await wait("läuft wieder") { recorder.phase == .recording }
         XCTAssertGreaterThan(alerts.cancels, 0)

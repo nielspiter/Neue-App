@@ -20,7 +20,8 @@ final class WortlautUITests: XCTestCase {
         let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
         guard alert.waitForExistence(timeout: timeout) else { return false }
         let labels = allow ? ["Allow", "OK", "Erlauben", "Allow While Using App"] : ["Don’t Allow", "Don't Allow", "Nicht erlauben"]
-        let button = labels.map { alert.buttons[$0] }.first { $0.exists } ?? alert.buttons.element(boundBy: allow ? alert.buttons.count - 1 : 0)
+        // iOS 27 führt denselben Knopf doppelt auf, darum der erste Treffer.
+        let button = labels.map { alert.buttons.matching(identifier: $0).firstMatch }.first { $0.exists } ?? alert.buttons.element(boundBy: allow ? alert.buttons.count - 1 : 0)
         button.tap()
         return true
     }
@@ -76,9 +77,9 @@ final class WortlautUITests: XCTestCase {
 }
 
 /// P3: Läuft eine wirklich gesprochene Datei durch die Abschrift? Kann der Simulator keine Sprache auf dem Gerät erkennen,
-/// steht das im Protokoll; bestanden ist P3 damit nicht, es bleibt eine Prüfung am iPhone.
+/// wird der Test mit Begründung übersprungen und nie grün; es bleibt dann eine Prüfung am iPhone.
 final class ZSpeechFileUITests: XCTestCase {
-    func testSpokenFileIsTranscribed() {
+    func testSpokenFileIsTranscribed() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-qaSpeechFile", "YES"]
@@ -90,7 +91,11 @@ final class ZSpeechFileUITests: XCTestCase {
         let done = expectation(for: NSPredicate(format: "label BEGINSWITH %@", "Ergebnis"), evaluatedWith: result)
         wait(for: [done], timeout: 400)
         print("P3-BEFUND: \(result.label)")
-        for line in result.label.components(separatedBy: " · ") where line.contains("Prozent") {
+        let measured = result.label.components(separatedBy: " · ").filter { $0.contains("Prozent") }
+        // Lief die Erkennung, lieferte aber nichts, ist das ein Fehler und kein Grund zum Überspringen.
+        XCTAssertFalse(result.label.contains("lieferte aber keinen Text"), result.label)
+        try XCTSkipIf(measured.isEmpty, "Keine Spracherkennung auf diesem Gerät, nichts geprüft. \(result.label)")
+        for line in measured {
             let share = line.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }.last ?? 0
             XCTAssertGreaterThanOrEqual(share, 80, line)
         }

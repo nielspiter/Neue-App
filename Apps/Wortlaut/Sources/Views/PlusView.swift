@@ -28,6 +28,35 @@ struct PlusPlan: Identifiable {
     /// „29,99 € pro Jahr“.
     var priceLine: String { isYearly ? T("plus.perYear", price) : T("plus.perMonth", price) }
 
+    /// An diesem Tag der Gratis-Zeit kommt die Erinnerung, zwei Tage vor dem Ende. Kündigen kann man nur bis einen Tag vorher.
+    static func reminderDay(trialDays: Int) -> Int? { trialDays > 1 ? Reminders.trialReminderDay(trialDays: trialDays) : nil }
+
+    /// Zeitpunkt der Mitteilung. Gerechnet wie der Tag, der auf der Seite steht.
+    static func reminderDate(trialDays: Int, from now: Date = .now) -> Date? {
+        reminderDay(trialDays: trialDays).map { now.addingTimeInterval(Double($0) * 86_400) }
+    }
+
+    /// Der Satz zur Erinnerung; `nil`, wenn keine zugesagt werden kann.
+    static func reminderText(trialDays: Int, promise: Reminders.Promise) -> String? {
+        guard let day = reminderDay(trialDays: trialDays) else { return nil }
+        switch promise {
+        case .sure: return T("plus.reminder", day)
+        case .ifAllowed: return T("plus.reminder.ask", day)
+        case .none: return nil
+        }
+    }
+
+    /// Was nach „Käufe wiederherstellen“ zu sagen ist. Wer selbst abbricht, bekommt keine Meldung; ohne Verbindung steht
+    /// nie „kein Abo gefunden“, denn das wüsste niemand.
+    static func restoreMessage(_ outcome: Purchases.RestoreOutcome) -> String? {
+        switch outcome {
+        case .restored: return T("me.restore.ok")
+        case .notFound: return T("me.restore.none")
+        case .unreachable: return T("me.restore.unreachable")
+        case .cancelled: return nil
+        }
+    }
+
     static func chargeDay(after days: Int, from today: Date = CoreClock.now, calendar: Calendar = .current) -> Date {
         calendar.date(byAdding: .day, value: days, to: today) ?? today
     }
@@ -67,9 +96,8 @@ struct PlusView: View {
                 Text(T("plus.title"))
                     .font(AppRecipe.Typo.gantari(32, .semibold, relativeTo: .largeTitle))
                     .foregroundStyle(P.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .bigTitle()
                     .padding(.top, 10)
-                    .accessibilityAddTraits(.isHeader)
                 benefits.padding(.top, 16)
                 planList.padding(.top, 22)
                 VStack(alignment: .leading, spacing: 6) {
@@ -90,6 +118,7 @@ struct PlusView: View {
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom, spacing: 0) { buyBar }
         .background(P.paper.ignoresSafeArea())
+        .coversStatusBar()
         .task { await purchases.loadProducts() }
         .task { reminder = await Self.reminderPromise() }
         .onChange(of: purchases.hasAccess) { _, hasAccess in if hasAccess { onClose() } }
@@ -312,12 +341,7 @@ struct PlusView: View {
     }
 
     private var reminderText: String? {
-        guard let days = selected?.trialDays, days > 1 else { return nil }
-        switch reminder {
-        case .sure: return T("plus.reminder", days - 1)
-        case .ifAllowed: return T("plus.reminder.ask", days - 1)
-        case .none: return nil
-        }
+        PlusPlan.reminderText(trialDays: selected?.trialDays ?? 0, promise: reminder)
     }
 
     private func buy() async {
@@ -328,8 +352,8 @@ struct PlusView: View {
             switch try await purchases.purchase(product) {
             case .active:
                 Haptics.success()
-                if plan.trialDays > 1, await Reminders.requestPermission() {
-                    await Reminders.scheduleOnce(id: "wortlaut.trial", at: Date.now.addingTimeInterval(Double(plan.trialDays - 1) * 86_400),
+                if let date = PlusPlan.reminderDate(trialDays: plan.trialDays), await Reminders.requestPermission() {
+                    await Reminders.scheduleOnce(id: "wortlaut.trial", at: date,
                                                  title: core.config.displayName, body: T("plus.reminder.body"))
                 }
                 onClose()
@@ -342,6 +366,8 @@ struct PlusView: View {
     }
 
     private func restore() async {
-        if await purchases.restore() { Haptics.success() } else { message = T("me.restore.none") }
+        let outcome = await purchases.restorePurchases()
+        // Bei Erfolg schließt sich die Seite von selbst.
+        if outcome == .restored { Haptics.success() } else { message = PlusPlan.restoreMessage(outcome) }
     }
 }

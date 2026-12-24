@@ -130,7 +130,7 @@
 "me.footer" = "Versie %@ · Geen account nodig";
 "data.stored" = "Opgeslagen op deze iPhone";
 "data.stored.audio" = "Geluidsopnamen (m4a) in de opslag van de app";
-"data.stored.text" = "Teksten (na herschrijven ook de vorige versie), titels, namen, markeringen, mappen";
+"data.stored.text" = "Teksten (na herschrijven ook maximaal drie eerdere versies), titels, namen, markeringen, mappen";
 "data.stored.settings" = "Instellingen (taal, delen, melding) en de laatste 5 zoektermen";
 "data.sent" = "Verstuurd";
 "data.sent.nothing" = "Niets. Fonotinta heeft geen server en geen account.";
@@ -310,3 +310,19 @@
 "plus.privacy" = "Privacy";
 "plus.sample" = "Voorbeeldprijzen, alleen voor schermfoto’s.";
 "plus.testUnlock" = "Ontgrendelen voor test";
+
+/* Funktionsprüfung vom 24.12.2026 */
+"rec.stopped.full" = "De opslag van uw iPhone is vol. Tot hier is alles bewaard. Maak ruimte vrij en tik daarna op ‘Verder’.";
+"export.page" = "Pagina %1$d van %2$d";
+"me.restore.unreachable" = "De App Store is nu niet bereikbaar. Controleer uw internetverbinding en probeer het opnieuw.";
+"pack.title" = "Lange gesprekken nauwkeuriger uitschrijven";
+"pack.body" = "Voor deze taal heeft Apple een taalpakket dat voor lange gesprekken is gemaakt. Alleen het pakket wordt geladen. Uw geluid blijft op de iPhone.";
+"pack.done" = "Het taalpakket is geladen. Het geldt vanaf de volgende opname.";
+"summary.outdated" = "De tekst is daarna gewijzigd. Deze samenvatting hoort bij de oude versie.";
+"transcript.paragraph.delete" = "Alinea verwijderen";
+"transcript.paragraph.title" = "Deze alinea verwijderen?";
+"transcript.paragraph.body" = "Het geluid blijft bewaard.";
+"transcript.version.byHand" = "%@, met de hand verbeterd";
+"transcript.version.older" = "Oudere versie";
+"transcript.redo.stopped" = "Het uitschrijven is gestopt omdat er een opname begon. De huidige tekst blijft staan.";
+"transcript.redo.other" = "Er wordt net een ander gesprek uitgeschreven. Wacht tot het klaar is.";

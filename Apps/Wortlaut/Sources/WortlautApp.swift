@@ -9,6 +9,8 @@ struct WortlautApp: App {
     @AppStorage("core.stage") private var stage = 0
     /// Sprache der App (Ich › Sprache der App). Ein Wechsel zeichnet die Hauptansicht sofort neu.
     @AppStorage(AppLanguageChoice.storageKey) private var appLanguage = ""
+    /// Was nach einem Absturz gerettet wurde. Liegt hier, weil ein Sprachwechsel die Hauptansicht neu anlegt.
+    @State private var rescued = Rescue.Report()
 
     /// `-showPaywall YES` (Bildschirmfotos) öffnet `PlusView` in `RootView`, nicht die Bezahlseite des Kerns.
     @MainActor private static func makeCore() -> CoreServices {
@@ -48,7 +50,7 @@ struct WortlautApp: App {
                         questions: [],
                         onAnswers: { _ in },
                         plan: { _, next in Color.clear.onAppear(perform: next) },
-                        main: { RootView().id(appLanguage) }
+                        main: { RootView(rescued: $rescued).id(appLanguage) }
                     )
                 }
             }

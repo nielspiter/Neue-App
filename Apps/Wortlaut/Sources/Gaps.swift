@@ -1,7 +1,7 @@
 import Foundation
 
 /// Eine Stelle, an der im Gespräch etwas fehlt. Lücken werden nie verschwiegen: Sie stehen in der Abschrift, im Band
-/// und in geteilten Texten.
+/// und in allem, was als Text, PDF oder Untertitel geteilt wird.
 struct Gap: Codable, Hashable, Identifiable, Sendable {
     enum Kind: String, Codable, Sendable {
         /// Vom Nutzer angehalten.

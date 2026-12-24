@@ -123,7 +123,7 @@ enum TranscriptSearch {
                 hits.append(Hit(conversationID: source.id, title: source.title, segmentIndex: 0,
                                 time: 0, snippet: source.segments.first.map { opening($0.text) } ?? ""))
             } else if !found, let index = source.segments.firstIndex(where: {
-                $0.speaker?.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+                $0.speaker.map(Speaker.display)?.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil
             }) {
                 // Ein Sprecher heißt so: seine erste Stelle zeigen.
                 let segment = source.segments[index]
@@ -181,7 +181,8 @@ extension Allowance {
 
     static func note(_ date: Date, defaults: UserDefaults = .standard) {
         let limit = date.addingTimeInterval(-14 * 86_400)
-        let kept = logged(defaults: defaults).filter { $0 > limit }
+        // Dieselbe Aufnahme zählt nur einmal, auch wenn sie erst beim zweiten Versuch oder nach einem Absturz gespeichert wird.
+        let kept = logged(defaults: defaults).filter { $0 > limit && abs($0.timeIntervalSince(date)) >= 1 }
         defaults.set((kept + [date]).map(\.timeIntervalSince1970), forKey: logKey)
     }
 

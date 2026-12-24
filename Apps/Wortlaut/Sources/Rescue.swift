@@ -11,6 +11,8 @@ struct RecordingDraft: Codable, Equatable, Sendable {
     var marks: [Double] = []
     /// Lücken bis hierher. (Freiwillig, damit Zwischenstände älterer Fassungen lesbar bleiben.)
     var gaps: [Gap]?
+    /// Ordentlich beendet: `elapsed` ist dann die genaue Länge. (Freiwillig wie `gaps`.)
+    var isFinished: Bool?
 
     var fileName: String { id.uuidString + ".m4a" }
 }
@@ -107,6 +109,11 @@ struct RescueStore: Sendable {
     /// daneben zusammengesetzt, geprüft und erst dann eingesetzt. Die Teilstücke selbst werden hier nie gelöscht.
     func restoreAudio(_ draft: RecordingDraft) -> Restored {
         let target = audioURL(draft)
+        // Nach einem ordentlichen Stopp zählt die mitgezählte Zeit. Die Summe der Teilstücke wäre bei langen Gesprächen zu
+        // ungenau: Jedes liest sich ein paar Millisekunden länger, als es geschrieben wurde.
+        if draft.isFinished == true, draft.elapsed > 0, let whole = Self.readableLength(of: target), whole >= draft.elapsed - 1 {
+            return .ready(length: whole, gaps: [])
+        }
         let parts = parts(draft.id)
         let partsLength = parts.reduce(0) { $0 + (Self.length(of: $1) ?? 0) }
         if let whole = Self.readableLength(of: target), whole >= partsLength - 1 { return .ready(length: whole, gaps: []) }
@@ -189,38 +196,46 @@ enum Rescue {
     /// Aufnahmen, an denen gerade gearbeitet wird; nie zwei Mal gleichzeitig dieselbe zusammensetzen.
     private static var busy: Set<UUID> = []
 
-    /// Prüft die Tondatei eines gespeicherten Gesprächs und räumt nur auf, wenn sie lesbar und vollständig ist.
-    static func settle(_ draft: RecordingDraft, conversation: Conversation, store: RescueStore, context: ModelContext) async -> Bool {
+    /// Speichern; in Tests ersetzt, um einen vollen Speicher nachzustellen.
+    typealias Save = @MainActor (ModelContext) throws -> Void
+
+    /// Prüft die Tondatei eines Gesprächs und räumt nur auf, wenn sie lesbar und vollständig **und** das Gespräch gespeichert ist.
+    static func settle(_ draft: RecordingDraft, conversation: Conversation, store: RescueStore, context: ModelContext,
+                       save: Save = { try $0.save() }) async -> Bool {
         guard busy.insert(draft.id).inserted else { return true }
         defer { busy.remove(draft.id) }
+        let mark = Removal.log.count
         let restored = await Task.detached { store.restoreAudio(draft) }.value
-        // Das Gespräch kann inzwischen gelöscht worden sein.
-        guard !conversation.isDeleted, conversation.modelContext != nil else { store.clear(draft.id); return true }
-        switch restored {
-        case .blocked:
-            return false
-        case .nothing:
-            // Weder Datei noch Teilstücke: Der Text bleibt, es gibt nichts aufzubewahren.
-            store.clear(draft.id)
-            return true
-        case .ready(let length, let gaps):
-            var changed = false
-            if abs(conversation.duration - length) > 1 { conversation.duration = length; changed = true }
-            if !gaps.isEmpty { conversation.gaps = (conversation.gaps + gaps).sorted { $0.start < $1.start }; changed = true }
-            if changed, (try? context.save()) == nil { return false }
-            store.clear(draft.id)
-            return true
+        // Das Gespräch kann inzwischen gelöscht worden sein: Dann auch die eben eingesetzte Tondatei wieder entfernen.
+        if Removal.wasDeleted(draft.id, since: mark) { discard(draft, store: store); return true }
+        // Verschwunden, aber nicht gelöscht (Speichern war gescheitert): Die Sicherung bleibt für den nächsten Start.
+        guard !conversation.isDeleted, conversation.modelContext != nil else { return false }
+        if case .blocked = restored { return false }
+        if case .ready(let length, let gaps) = restored {
+            if abs(conversation.duration - length) > 1 { conversation.duration = length }
+            if !gaps.isEmpty { conversation.gaps = (conversation.gaps + gaps).sorted { $0.start < $1.start } }
         }
+        // Immer speichern, auch ohne Änderung: Das Gespräch kann bisher nur im Arbeitsspeicher liegen.
+        guard (try? save(context)) != nil else { return false }
+        // Bei `.nothing` gibt es weder Datei noch Teilstücke: Der Text bleibt, es gibt nichts aufzubewahren.
+        store.clear(draft.id)
+        return true
     }
 
-    static func run(store: RescueStore, context: ModelContext) async -> Report {
+    static func run(store: RescueStore, context: ModelContext, save: Save = { try $0.save() }) async -> Report {
         var report = Report()
+        let mark = Removal.log.count
         for draft in store.pending() {
+            // Während eine andere Aufnahme zusammengesetzt wurde, kann alles gelöscht worden sein.
+            if Removal.wasDeleted(draft.id, since: mark) { discard(draft, store: store); continue }
             if let known = find(draft, in: context) {
-                if await !settle(draft, conversation: known, store: store, context: context) { report.waiting += 1 }
+                if await !settle(draft, conversation: known, store: store, context: context, save: save) { report.waiting += 1 }
                 continue
             }
+            guard busy.insert(draft.id).inserted else { continue }
+            defer { busy.remove(draft.id) }
             let restored = await Task.detached { store.restoreAudio(draft) }.value
+            if Removal.wasDeleted(draft.id, since: mark) { discard(draft, store: store); continue }
             let conversation: Conversation
             switch restored {
             case .ready(let length, let gaps):
@@ -241,7 +256,7 @@ enum Rescue {
                 conversation.gaps = draft.gaps ?? []
             }
             context.insert(conversation)
-            guard (try? context.save()) != nil else {
+            guard (try? save(context)) != nil else {
                 context.delete(conversation)
                 report.waiting += 1
                 continue
@@ -280,7 +295,8 @@ enum Rescue {
         if !draft.segments.isEmpty, length - draft.elapsed > 2 {
             Gap.add(Gap(kind: .text, start: draft.elapsed, end: length), to: &gaps)
         }
-        gaps.append(Gap(kind: .crash, start: length, missing: 10))
+        // Ordentlich beendet, nur nicht mehr gespeichert: Am Ende fehlt nichts.
+        if draft.isFinished != true { gaps.append(Gap(kind: .crash, start: length, missing: 10)) }
         return gaps.sorted { $0.start < $1.start }
     }
 }
@@ -305,11 +321,24 @@ extension Conversation {
 enum Removal {
     /// Vor dem Löschen: Offene Ansichten schließen (SwiftData stürzt ab, wenn eine Ansicht ein gelöschtes Objekt liest).
     static let willDelete = Notification.Name("wortlaut.willDelete")
+    /// Ein Gespräch ließ sich nicht löschen; seine Ansicht ist da schon geschlossen.
+    static let didFail = Notification.Name("wortlaut.deleteFailed")
 
-    static func delete(_ items: [Conversation], store: RescueStore = .standard, context: ModelContext) -> Bool {
+    /// Was seit dem Start der App gelöscht wurde (`nil` = alles). Eine Rettung, die gerade im Hintergrund Ton zusammensetzt,
+    /// vergleicht damit und legt nichts wieder an.
+    private(set) static var log: [UUID?] = []
+
+    static func wasDeleted(_ id: UUID, since mark: Int) -> Bool { log.dropFirst(mark).contains { $0 == nil || $0 == id } }
+
+    static func delete(_ items: [Conversation], store: RescueStore = .standard, context: ModelContext, shared: URL = Exporter.shareFolder) -> Bool {
+        let ids = items.map(\.id)
+        let copies = items.map { Exporter.folder(for: $0.id, in: shared) }
         let recordings = items.filter { !$0.audioFile.isEmpty }.map { (file: store.recordings.appendingPathComponent($0.audioFile), id: $0.recordingID) }
         items.forEach { BandCache.forget($0.id); context.delete($0) }
         guard (try? context.save()) != nil else { context.rollback(); return false }
+        log += recordings.compactMap(\.id)
+        ids.forEach { TranscriptWork.shared.forget($0) }
+        copies.forEach { try? FileManager.default.removeItem(at: $0) }
         for recording in recordings {
             try? FileManager.default.removeItem(at: recording.file)
             if let id = recording.id { store.clear(id) }
@@ -330,6 +359,8 @@ enum Removal {
             return false
         }
         BandCache.forgetAll()
+        log.append(nil)
+        TranscriptWork.shared.forget(nil)
         store.clearAll()
         for folder in [store.recordings, temporary] {
             for url in contents(of: folder) { try? FileManager.default.removeItem(at: url) }

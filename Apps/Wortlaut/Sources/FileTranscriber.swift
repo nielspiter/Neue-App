@@ -71,7 +71,7 @@ enum FileTranscriber {
                 if update.kind == .chunk {
                     assembler.commitChunk(update.words, now: piece.end)
                 } else {
-                    assembler.update(update.words, now: piece.end, detectsReset: session.needsRotation)
+                    assembler.update(update.words, now: piece.end, detectsReset: session.needsRotation, isLive: false)
                 }
             }
             switch update.kind {
