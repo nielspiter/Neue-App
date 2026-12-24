@@ -256,7 +256,7 @@
 "pickup.address.short" = "Adres";
 
 /* Oberfläche „Aushang“ */
-"start.when.check" = "Do sprawdzenia";
+"start.when.check" = "Sprawdź";
 "returns.refund.by" = "Pieniądze do: %@";
 "pickup.done.long" = "Już odebrana";
 "pickup.done.short" = "Mam już paczkę";
