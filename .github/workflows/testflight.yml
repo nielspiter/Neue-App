@@ -78,6 +78,25 @@ jobs:
           # Schlüssel sauber neu aufbauen (verrutschte Zeilenumbrüche beim Einfügen sind häufig).
           python3 -c 'import os,sys; sys.path.insert(0,"scripts"); from asc_clean import clean_p8; print(clean_p8(os.environ["ASC_KEY_P8"]), end="")' > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
 
+      # PhotoCore enthält Kamera-Code. Apple lehnt jede App ohne diesen Text ab (Fehler 90683).
+      - name: Pflichttext zur Kamera ergänzen, falls er fehlt
+        run: |
+          python3 - "Apps/$APP/project.yml" <<'PY'
+          import re, sys
+          pfad = sys.argv[1]
+          text = open(pfad, encoding="utf-8").read()
+          if "NSCameraUsageDescription" in text:
+              print("Kameratext ist vorhanden.")
+          else:
+              neu, n = re.subn(r"(?m)^( +)(CFBundleDisplayName:.*)$",
+                  r'\1\2\n\1NSCameraUsageDescription: "Die Kamera wird nur verwendet, wenn Sie selbst ein Foto aufnehmen."',
+                  text, count=1)
+              if n != 1:
+                  sys.exit("::error::CFBundleDisplayName nicht gefunden, Kameratext fehlt.")
+              open(pfad, "w", encoding="utf-8").write(neu)
+              print("Kameratext ergänzt.")
+          PY
+
       - name: XcodeGen installieren und Projekt erzeugen
         run: |
           brew install xcodegen
