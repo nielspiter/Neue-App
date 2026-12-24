@@ -231,3 +231,81 @@ Noten: leicht/modern 8 · menschlich 9 · eigenständig 8 · Klarheit 8 · Handw
 - Stört: Der Marker-Weg aus 2-startplan, die beste eigene Idee, kommt im Alltag nie wieder vor. Auf 3e muss man selbst merken, dass 5 + 20 + 60 die 85 Stück sind, und die Zeilen zeigen nicht, dass Belege dahinterliegen.
 - Lösung: „85 Stück“ unter der großen Zahl markieren; Marker läuft am rechten Rand (8 pt breit, #CFE8F1, 6 pt neben den Zeilen) hinunter zu einer neuen Summenzeile „= 85 Stück“ / „9.180,00 €“ unter den drei Käufen, gleiches Markerband. Zeile „Anschaffungswert“ unten entfällt, ihr Zusatz „mit 11,30 € Gebühren“ wandert in die Summenzeile. Jede Kaufzeile bekommt einen Pfeil und öffnet ihren Beleg (3b). Beim Öffnen zeichnet sich der Weg einmal in 0,6 s.
 - Abnahme: Von „85 Stück“ führt ein durchgehender Marker zur Summe, kein Betrag wird verdeckt; größte Schrift: nur die zwei Markierungen ohne Randweg.
+
+
+# Boerse (Belego): Funktionsprüfung Runde 8
+24.12. · `b9c00453b` gegen `de338fdea` · Pfade ab `Apps/Boerse/`, V = `Sources/Views/`. Quelltext, Tests, Protokoll und Fotos gelesen, Regeln in Python nachgebaut (`boerse_check9.py` daneben); nichts bedient.
+
+**Urteil: NICHT BESTANDEN.** B1 bis B9 sind im Kern behoben. Zwei mittlere Punkte sind offen: C1 (neuer Beleg-Ausschnitt) und C2 (ein falscher Satz im Datenschutz). Nichts Schweres, keine falsche Rechnung gefunden.
+
+## B1 bis B9
+| ID | Stand | Beleg |
+|---|---|---|
+| B1 | behoben, Rest C3 | `Sources/Eingabe.swift:11`. Alle Zahlenfelder nutzen sie. Selbst gerechnet: 14 Sprach- und Regionsformen × 14 Tastaturen, 9.408 vorbelegte Zahlen (auch 0,587, 1.234,50, 12.846,90) hin und zurück, 0 Fehler. Punkt, Komma, beide Apostrophe, normales, geschütztes und schmales Leerzeichen gelesen. Kurs ohne Änderung bleibt (V`PositionView.swift:549`) |
+| B2 | behoben | `Sources/Rechner.swift:278`: 100 + 27,50 = 127,50 €; mit 41,25 € Gutschrift 86,25 €. DE und CH unverändert |
+| B3 | behoben | `STORE.md` in 8 Sprachen, V`ErfassenView.swift:293`; gezählt wird erst mit Art und Stück oder Betrag |
+| B4–B7 | behoben | `allowance.note.de`; `Rechner.swift:76` (einmalig); V`PositionView.swift:247`, Rest C4; `STORE.md:43` |
+| B8 | teilweise | Aufzählung, Hilfe und Löschen der Einstellungen stimmen. Neuer falscher Satz: C2, Reste C6 |
+| B9 | behoben | Alle vier Texte und Hinweise, Beispiel Schweiz 0 % |
+
+## Offene Punkte
+| ID | Schwere | Befund und Beleg | Lösung |
+|---|---|---|---|
+| C1 | **mittel** | **Der Marker im Beleg-Ausschnitt zeigt bei Datum und Summen oft auf die falsche Zeile.** V`ErfassenView.swift:711-740` nimmt ohne Zahlentreffer die erste Zeile mit irgendeinem Stichwort. Datum: Steht oben „Datum 19.11.2026“ (Briefdatum) und darunter „Schlusstag 18.11.2026“, liest die App richtig den 18., markiert aber den 19. Steuern: 60,92 € ist eine Summe und steht nirgends; markiert wird die erste Zeile mit „Kapitalertrag…“, bei „Berechnungsgrundlage für die Kapitalertragsteuer 231,00“ also 231,00. Gebühren 6,40 €: markiert ist nur „Provision 4,90“. Seit dieser Runde gilt das für jedes angetippte Feld. Gespeichert wird das Richtige, aber der Nutzer sieht einen Widerspruch und „berichtigt“ womöglich richtige Werte | Datum: die Zeile suchen, die genau das gelesene Datum enthält, in der Rangfolge von `DokumentLeser.datum`; sonst kein Marker. Steuern und Gebühren: alle Zeilen markieren, aus denen die Summe entstand, sonst keine; „Bemessung“ und „Grundlage“ ausschließen, das Stichwort „steuer“ allein streichen. Test: Briefdatum über Schlusstag, zwei Gebühren, KapESt mit Soli |
+| C2 | **mittel** | **Falsche Löschzusage im Datenschutz.** „Das Löschen der App entfernt auch ihn“ (den Zähler), englisch „until you delete the app“ (`docs/belego/privacy.html:20,24`). Er liegt im Schlüsselbund und bleibt gerade absichtlich nach Neuinstallation (`Packages/PhotoCore/…/Access/Keychain.swift:4`, `Purchases.swift:223`). Wer neu installiert, findet „Gratis-Auslesungen aufgebraucht“ | „Der Zähler bleibt auch nach dem Löschen der App im Schlüsselbund Ihres iPhones. Er enthält nur eine Zahl.“ DE und EN; Kommentar `Rechner.swift:83` passt schon |
+| C3 | klein | **Rest von B1:** Löscht man im Feld Kurswert, Gebühren oder Steuern nur die Nachkommastellen („1.234,50“ → „1.234“), wird bei App-Sprache Deutsch und iPhone-Region Schweiz (ebenso Englisch und Region Deutschland) daraus 1,234. Beim Beleg warnt die Rechenprobe, von Hand nichts. Grund: Geldfelder rufen `Eingabe.zahl` ohne `stellen: 2` (V`ErfassenView.swift:745-750`) | Für Betrag, Gebühren, Steuern, Quellensteuer `stellen: 2`; unveränderten Text wie beim Kurs nicht neu lesen. Test dazu |
+| C4 | klein | **Neu durch B6:** Zwei Käufe am selben Tag mit gleicher Stückzahl, aber anderem Kurs zeigen beide den Betrag des einen (V`PositionView.swift:247,284`). Vorher stimmte die Zeile; die Summe darunter bleibt richtig | Kennung der Buchung im Schritt mitführen statt sie zu suchen |
+| C5 | klein | **Tippfläche der Zeilen auf der Prüfseite nur rund 22 hoch:** `contentShape` und Geste sitzen innen, die 44 kommen erst außen dazu (V`PruefBlatt.swift:107-117,196,269`). Menüs 40 (`:250`, V`ProfilView.swift:227`) | `frame(minHeight: 44)` vor `contentShape`; Menüs 44 |
+| C6 | klein | **Datenschutz, Reste:** „Nur auf Ihrem iPhone gespeichert“ verschweigt die iCloud-Sicherung, in der die Daten liegen können. „Es bleibt nur ein Zähler“: Es bleiben auch zwei Merker für die Bewertungsfrage (`core.positiveMoments`, `core.reviewAskedVersion`), `depot.freistellung.berichtigt` und eine geplante Test-Erinnerung (`core.trial`) | Satz zur Sicherung ergänzen. Merker mitlöschen oder nennen; Erinnerung nennen, sie gehört zum weiterlaufenden Abo |
+| C7 | klein, vor dem Hochladen Pflicht | **`PrivacyInfo.xcprivacy` ohne Datei-Zeitstempel (C617.1).** Der mitgelieferte Kern fragt ihn ab (`AI/ResultCache.swift:40-41,62-65`), der Kern hat keine eigene Datei. Apple kann das Hochladen ablehnen. „Keine Daten gesammelt“ stimmt | `NSPrivacyAccessedAPICategoryFileTimestamp` mit C617.1 ergänzen |
+| C8 | klein | **Leeres Feld in „Ich“:** Wer die Depotgebühr löscht, behält ohne Hinweis den alten Betrag, das Feld zeigt grau „0“ (V`ProfilView.swift:250`); älter | Leer = 0; Unlesbares farbig zeigen |
+| C9 | klein | **Prüfseite, älter:** Wird die Art nicht erkannt und „Steuer“ oder „Gebühr“ gewählt, müssen Stück und Kurs trotzdem gefüllt werden (V`ErfassenView.swift:514-523,545`). Quellensteuer eines Verkaufs wird mitgerechnet, steht aber nicht zum Prüfen da (`:600`) | `offenePruefung` auf Felder der gewählten Art beschränken; gelesene Quellensteuer auch beim Verkauf zeigen |
+
+## Durchgesehen, in Ordnung
+- **Rechnen:** Depotwert, Gewinn, Teilverkauf nach Durchschnitt, verkaufte Positionen, Reihenfolge am selben Tag, Ausschüttungen, Gebühren und Fremdwährung unverändert. Der Weg im Bild steht nur, wenn alle Schritte sichtbar sind und die Stückzahl aufgeht; bei Verkauf ohne Betrag. Foto Teilverkauf: 60 + 20 + 5 − 10 = 75.
+- **Ausschnitt:** nur im Arbeitsspeicher, nichts zusätzlich gespeichert. Keine Funktion verloren, kein toter Knopf. Gespeicherte Felder unverändert; Jahreswechsel und Zeitzonen unberührt.
+- **Beratung, Bezahlseite, Laden:** keine Empfehlung oder Zusage; Preis, erste Abbuchung, Erinnerung an Tag 5 und Kündigung stimmen, Test nur beim Jahresabo. `STORE.md` verspricht nichts Fehlendes.
+- **Netz:** App benutzt `AnalysisClient` nicht; Foto, Sprache, Land und Kennung verlassen das iPhone nicht. Eine KI-Zustimmung ist deshalb nicht nötig. Texte in 8 Sprachen vollständig (`check_strings.py`).
+
+## Tests und Lauf
+- 85 Namen vorher, 106 jetzt: keiner verschwunden, 21 neu, echte Regeln. Geändert: `testGermanNumbersAndISINCheckDigit` (ergänzt), `testThousandsAreAlwaysSeparated` (neue Funktion, gleiche Werte), `testBandHasNoGap` (neue Maße, eher strenger). Keiner abgeschwächt. Lücke: Der Ausschnitt-Test nutzt einen Beleg ohne Briefdatum und mit nur einer Gebühr, darum fiel C1 nicht auf.
+- **Lauf 51527786845 selbst gelesen:** grün, Prüfstand `ceebd50b2`, 106 Tests, 0 Fehler. App-Ordner (`ac20d48c4`) und `Packages` (`c7631cc2e`) gleich `b9c00453b`. Kern-Tests liefen nicht.
+
+**Nur am iPhone prüfbar:** echte Belege, Kamera, Tippen mit Region Schweiz, VoiceOver, Bewegungen, Kauf, Mitteilung, Neustart nach „Alle Daten löschen“.
+**Braucht den Inhaber:** anonymisierte echte Abrechnungen (DE, AT, CH; auch KESt-Gutschrift), Name, Anschrift und E-Mail auf den Webseiten, Test nur beim Jahresabo in App Store Connect, Rechtsprüfung (`APP.md:43`).
+
+## Design Runde 7
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+**Gesamteindruck:** Weiß, eine Farbe, feine Linien, große dünne Zahlen. Der Textmarker auf der Belegzeile ist ein echtes Markenzeichen aus dem Thema. Die Schwächen sitzen fast alle beim Prüfen und Eingeben, also dort, wo Vertrauen entsteht.
+
+**Muss bleiben:** Markerstrich unter der großen Zahl (3-depot, 3e-position) · Markerband von „= 85 Stück“ nach oben (3e-position, auch dunkel und klein sauber) und vom Beleg zum Depot (2-startplan) · Belegstapel unter der Depotkarte · Rechenzeile „5 × 126,10 € = 630,50 €“ · 100 Punkte für 100 € (3d-auswertung) · Frage „Wofür sind die 1,50 €?“ (1-begruessung, 6-wissen) · Listen ohne Symbolkästchen · ruhige Leere auf 1-begruessung und 2-startplan · Dunkelfassung.
+## Aufgaben nach Wirkung (alle Bildnamen mit Vorsatz „Boerse-“)
+**Boerse-D1 – Markenzeichen: Das Markerband verbindet Beleg und gelesene Zahl** (4b-pruefen, 4b-pruefen-dunkel, 11-pruefen, 9-en-pruefen)
+- Stört: Zwei Kästen mit fast denselben Zeilen stehen unverbunden untereinander. „Kurswert“ ist in beiden markiert, der Zusammenhang muss erraten werden. Gerade hier fehlt das Band, das 2-startplan verspricht.
+- Lösung: Beide Kästen rechts um 32 pt schmaler (wie 2-startplan). Von der markierten Belegzeile läuft ein 14 pt breites Band rechts außen, Eckradius 16, in die markierte Feldzeile; hell #CFE8F1, dunkel #184A55, hinter dem Text. Tippen auf ein Feld versetzt Marker, Band und Belegausschnitt auf diese Zeile (0,3 s; bei „Bewegung reduzieren“ ohne Animation). Steht die Zeile nicht auf dem Beleg: kein Band. Sonst nichts hinzufügen.
+- Abnahme: 4b zeigt ein durchgehendes Band von „EUR 630,50“ zu „630,50 €“; ein zweites Bild mit gewähltem „Kurs“ zeigt es auf 126,10. Auf 11-pruefen bleibt die Rechenzeile über „Speichern“ sichtbar.
+
+**Boerse-D2 – Unsichere Angaben ehrlich und eindeutig zeigen** (4c-pruefen-unsicher)
+- Stört: Das heutige Datum 24.12.2026 steht markiert da, als sei es gelesen, daneben „Stimmt so“: Ein Tipp speichert ein falsches Kaufdatum. Direkt darüber zeigt der Beleg „Schlusstag 18.11.2026“ und „Kurs EUR 126,10“, die App meldet „nicht gefunden“ und „nicht gelesen“. „nicht gelesen“ und „Kurs prüfen“ sagen dasselbe doppelt.
+- Lösung: Kein Datum vorbelegen. Offene Felder je eine Zeile, 52 pt hoch: links Name, rechts „Datum wählen“ bzw. „Kurs eintragen“ in #00596B, 17 pt halbfett; darunter einmal „Auf dem Beleg nicht erkannt“, 13 pt, #A3195B. „Stimmt so“ und „Kurs prüfen“ entfallen. Marker nur auf Gelesenem oder Bestätigtem. Ergibt Kurswert ÷ Stück einen Kurs, diesen als „126,10 € übernehmen“ anbieten. Testbeleg so wählen, dass Datum und Kurs dort wirklich unlesbar sind.
+- Abnahme: Kein heutiges Datum im Bild, genau ein Rottext je offenem Feld, Beleg und Meldung widersprechen sich nicht.
+
+**Boerse-D3 – Beleg auch bei größter Schrift zeigen** (10-pruefen-groesste-schrift)
+- Stört: Der Belegausschnitt fehlt ganz. „Stimmt das so?“ und „Auf dem Beleg nicht gefunden“ sind ohne Beleg nicht prüfbar.
+- Lösung: Unter „Kauf“ den Ausschnitt in voller Breite, 112 pt hoch, auf die 2–3 Zeilen um das aktive Feld vergrößert (Text auf dem Bild mindestens 17 pt); Tippen öffnet den ganzen Beleg. Kein Band in dieser Größe, nur gleicher Marker.
+- Abnahme: Beleg und erstes Feld stehen zusammen über „Speichern“, nichts abgeschnitten.
+
+**Boerse-D4 – Leere Felder als Eingabefelder erkennbar machen** (4d-von-hand)
+- Stört: Sieben graue Zeilen mit „–“ sehen aus wie ein fertiges Ergebnis ohne Werte. Pflicht und Kür sind nur unten im Kleingedruckten getrennt; „Speichern und weiter“, „Verwerfen“ und „Speichern“ konkurrieren.
+- Lösung: Reihenfolge Buchung, ISIN, Stück, Datum, Kurs, Gebühren, Wertpapier. Statt „–“ rechts „eintragen“ (#00596B, 17 pt) bei ISIN und Stück, „optional“ (#5F6F75) bei den übrigen. Marker auf dem Feld, das gerade dran ist. Kurswert aus den Feldern nehmen und als Rechenzeile unter dem Kasten zeigen, sobald Stück und Kurs da sind. „Speichern und weiter“ erst zeigen, wenn gespeichert werden kann; „Verwerfen“ erst, wenn etwas eingetragen ist.
+- Abnahme: Im leeren Zustand kein „–“, genau zwei Zeilen mit „eintragen“, nur eine Aktion unten.
+
+**Boerse-D5 – Anteilsbalken lesbar machen** (3-depot, 3-depot-dunkel, 10-depot-groesste-schrift)
+- Stört: Fünf Abstufungen derselben Farbe ohne Zuordnung zu den Zeilen; die letzten zwei Stücke sind fast gleich hell und auf Weiß kaum zu sehen. So ist der Balken Schmuck.
+- Lösung: Links vor jedem Namen ein senkrechter Strich 4 × 18 pt, Radius 2, in der Farbe des Balkenstücks, 10 pt Abstand zum Text. Hell: #00596B, #2F7D8C, #5B9DAA, #7FB3BE, #9CC4CD; dunkel gespiegelt, dunkelstes Stück mindestens #3A7480. Keine Prozentzahlen ergänzen.
+- Abnahme: Jedes Balkenstück ist einer Zeile zuzuordnen; das hellste hebt sich in beiden Fassungen klar vom Grund ab.
+
+**Kleinigkeit, keine Aufgabe:** 9-fr-position mischt „Quantité : + 5“ mit „= 85 titres“; besser „+ 5 titres“. **Prüfen:** 8-bezahlseite nennt den 30.12.2026 als erste Abbuchung, 4c zeigt als heutigen Tag den 24.12.; stammen beide vom selben Tag, wäre nach 7 Tagen der 31.12. richtig.
