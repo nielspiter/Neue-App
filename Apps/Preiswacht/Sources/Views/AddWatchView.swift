@@ -149,6 +149,9 @@ struct AddWatchView: View {
         }
     }
 
+    /// Abstand des Inhalts zum Fuß.
+    private static let below: CGFloat = 20
+
     private func content(_ height: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -165,7 +168,7 @@ struct AddWatchView: View {
                 if !message.isEmpty, !linkStart { notice.padding(.top, 16) }
                 if hasForm { form.padding(.top, 20) }
             }
-            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 20)
+            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, linkStart ? 0 : Self.below)
             .frame(minHeight: height, alignment: .top)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -345,6 +348,8 @@ struct AddWatchView: View {
                 Button(T("action.cancel")) { showConsent = false }
                     .font(Typo.text(15, .medium)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, minHeight: 44)
             }
+            // Größer brechen lange Wörter mitten durch.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, 24).padding(.top, 28).padding(.bottom, 8)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { consentHeight = $0 }
         }
@@ -369,7 +374,8 @@ struct AddWatchView: View {
             .padding(.top, 28)
         } else if showsLinkTag {
             // Das Feld ist höher als die Zeile im Reiter Foto. Um genau so viel beginnt die Fläche tiefer, dann bleibt die Mitte gleich.
-            exampleTag("shop.example/…", size: 24).padding(.top, max(0, fieldHeight - lineHeight))
+            // Dafür entfällt der Abstand unten; auf dem kleinen iPhone stieße „Beispiel“ sonst an das Feld.
+            exampleTag("shop.example/…", size: 24).padding(.top, max(0, fieldHeight - lineHeight - Self.below))
         }
     }
 
