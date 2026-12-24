@@ -236,6 +236,8 @@ struct ProfilView: View {
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
+            // Die Tippfläche darf in den Zeilenrand reichen, damit alle Zeilen gleich hoch bleiben.
+            .padding(.vertical, -3)
             .accessibilityLabel(titel)
             .accessibilityValue(name(wahl.wrappedValue))
         }

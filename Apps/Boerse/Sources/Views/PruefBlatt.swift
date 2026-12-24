@@ -249,6 +249,7 @@ struct EntwurfFormular: View {
 
     /// Zahl oder Kennung: Das Feld ist so breit wie sein Inhalt, damit das Währungszeichen direkt daneben steht; antippbar ist die ganze Zeile.
     private func textFeld(_ feld: PruefFeld) -> some View {
+        // Mit Wert ohne Platzhalter: Das Feld richtete seine Breite sonst nach dem längeren von beiden, und das Währungszeichen stünde abseits.
         let titel = entwurf.titel(feld), leer = entwurf.text(feld).isEmpty
         let zeichen = feld.istGeld && !leer ? Waehrungszeichen() : nil
         return FlexZeile(ausrichtung: .firstTextBaseline) {
@@ -256,7 +257,7 @@ struct EntwurfFormular: View {
             FlexLuecke()
             HStack(alignment: .firstTextBaseline, spacing: zeichen?.abstand ?? 0) {
                 if let zeichen, zeichen.vorn { Text(zeichen.text).accessibilityHidden(true) }
-                TextField(titel, text: bindung(feld), prompt: platzhalter(feld))
+                TextField(titel, text: bindung(feld), prompt: leer ? platzhalter(feld) : Text(verbatim: ""))
                     .keyboardType(feld == .isin ? .asciiCapable : .decimalPad)
                     .textInputAutocapitalization(feld == .isin ? .characters : .never)
                     .autocorrectionDisabled()
@@ -275,7 +276,7 @@ struct EntwurfFormular: View {
     /// Der Name darf umbrechen; die Eingabetaste schließt die Tastatur, statt eine neue Zeile zu beginnen.
     private var namensFeld: some View {
         // Oben ausgerichtet: Ein leeres mehrzeiliges Feld hat keine brauchbare Grundlinie.
-        FlexZeile(ausrichtung: .top) {
+        FlexZeile(ausrichtung: .top, abstand: 4) {
             beschriftung(entwurf.titel(.name)).padding(.top, 1)
             FlexLuecke()
             TextField(T("field.name"), text: Binding(get: { entwurf.name }, set: { neu in

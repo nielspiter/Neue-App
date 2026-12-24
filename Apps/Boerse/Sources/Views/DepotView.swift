@@ -521,24 +521,25 @@ struct PositionsZeile: View {
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
-        FlexZeile(abstand: 8) {
-            HStack(alignment: .top, spacing: Bandstrich.abstand) {
-                if let farbe { Bandstrich(farbe: farbe).padding(.top, 1) }
+        // Bei großer Schrift steht der Betrag unter dem Namen, beide auf derselben Kante neben dem Strich.
+        HStack(alignment: .top, spacing: Bandstrich.abstand) {
+            if let farbe { Bandstrich(farbe: farbe).padding(.top, 1) }
+            FlexZeile(abstand: 0) {
                 Text(name)
                     .font(stil.text)
                     .foregroundStyle(stil.tinte)
                     .multilineTextAlignment(.leading)
                     .lineLimit(schriftgroesse.isAccessibilitySize ? nil : 2)
+                FlexLuecke()
+                Text(betrag)
+                    .font(stil.textStark)
+                    .monospacedDigit()
+                    .foregroundStyle(stil.tinte)
+                    .fixedSize()
             }
-            FlexLuecke()
-            Text(betrag)
-                .font(stil.textStark)
-                .monospacedDigit()
-                .foregroundStyle(stil.tinte)
-                .fixedSize()
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, schriftgroesse.isAccessibilitySize ? 8 : 2)
+        .padding(.vertical, schriftgroesse.isAccessibilitySize ? 8 : 6)
         .frame(minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)

@@ -67,7 +67,9 @@ struct Ausschnittlage: Equatable {
 
 /// Maße des Bands, das auf der Prüfseite vom Beleg zum Feld läuft: Beide Blätter lassen rechts Platz, das Band liegt ganz außen.
 enum Prueflage {
-    static let platz: CGFloat = 32, breite: CGFloat = 14
+    /// Auf dem kleinen iPhone etwas schmaler, sonst bräche der Name des Wertpapiers auf drei Zeilen um.
+    static var platz: CGFloat { Geraet.klein ? 24 : 32 }
+    static let breite: CGFloat = 14
     static let aussen: CGFloat = 16, innen: CGFloat = 6
 }
 
