@@ -140,7 +140,7 @@
 "filing.idNote" = "Copia del documento de identidad: consérvela para uso personal. Antes de compartirla, compruebe qué datos necesita el destinatario.";
 "person.household" = "Todo el hogar";
 "lock.reason" = "Desbloquear el archivo";
-"lock.title" = "Bloqueado con Face ID";
+"lock.title" = "Su archivo está bloqueado";
 "lock.unlock" = "Desbloquear";
 "me.stamp.title" = "En su iPhone, no con nosotros";
 "me.stamp.body" = "Folenda no envía ningún documento ni necesita cuenta. Solo su propia copia de seguridad del iPhone, por ejemplo en iCloud, incluye el archivo.";
@@ -150,7 +150,7 @@
 "me.addPerson" = "Añadir persona";
 "me.personName" = "Nombre";
 "me.settings" = "Ajustes";
-"me.faceID" = "Bloquear con Face ID";
+"me.faceID" = "Bloquear con Face ID o código";
 "me.reminders" = "Recordatorios de plazos";
 "me.voll" = "Completo";
 "me.price.both" = "%@ al año o %@ en un solo pago";
@@ -250,7 +250,7 @@
 "me.price.year" = "%@ al año";
 "me.price.once" = "%@ en un solo pago";
 "me.price.none" = "Documentos sin límite, todas las carpetas de emergencia";
-"me.reminders.blocked" = "Las notificaciones aún no están permitidas. Puede hacerlo en «Plazos».";
+"me.reminders.blocked" = "Las notificaciones no están permitidas. Hasta entonces no llegará ningún aviso.";
 "me.removePerson" = "Quitar del hogar";
 "me.data" = "Sus datos";
 "me.delete" = "Borrar todos los datos";
@@ -276,7 +276,7 @@
 "access.binders" = "Carpeta de emergencia";
 "access.family" = "familia";
 "access.all" = "todas y a medida";
-"access.basics" = "Plazos, búsqueda, exportación, Face ID";
+"access.basics" = "Plazos, búsqueda, exportación, bloqueo";
 "access.clean" = "Sin anuncios ni marca de agua";
 "access.free" = "Gratis";
 "access.included" = "incluido";
@@ -305,3 +305,20 @@
 "access.none.body" = "Esta cuenta de Apple no tiene ninguna suscripción activa ni compra única de Folenda.";
 "tab.emergency.short" = "Emergencia";
 "deadline.enterRow" = "Falta el plazo";
+
+/* Dritter Durchgang (24.12.2026) */
+"certainty.checked" = "comprobado por usted";
+"deadline.confirm" = "La fecha es correcta";
+"deadline.none" = "No tiene plazo";
+"deadline.noneSet" = "Archivado sin plazo";
+"deadline.add" = "Añadir un plazo";
+"deadlines.overdue" = "Vencidos";
+"deadlines.noneUpcoming" = "Ahora mismo no hay ningún plazo pendiente.";
+"archive.overdue" = "Vencidos: %d";
+"filing.discard.title" = "¿Descartar este documento?";
+"filing.discard.body" = "Las páginas no se archivarán.";
+"emergency.creating" = "Creando el PDF…";
+"access.unreachable.title" = "Apple no ha respondido";
+"access.unreachable.body" = "Por eso aún no se sabe si hay una compra. Compruebe su conexión a internet e inténtelo de nuevo.";
+"access.error.body" = "Compruebe en «Yo» si «Completo» ya está activo. Si no, inténtelo de nuevo.";
+"filing.remindLead" = "Cuándo";

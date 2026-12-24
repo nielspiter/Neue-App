@@ -140,7 +140,7 @@
 "filing.idNote" = "Kopia dokumentu tożsamości: do użytku własnego. Przed udostępnieniem warto sprawdzić, jakich danych potrzebuje odbiorca.";
 "person.household" = "Wszyscy domownicy";
 "lock.reason" = "Odblokuj akta";
-"lock.title" = "Blokada Face ID";
+"lock.title" = "Akta są zablokowane";
 "lock.unlock" = "Odblokuj";
 "me.stamp.title" = "Na iPhonie, nie u nas";
 "me.stamp.body" = "Folenda nie przesyła dokumentów i nie wymaga konta. Akta obejmuje tylko własna kopia zapasowa iPhone’a, na przykład w iCloud.";
@@ -150,7 +150,7 @@
 "me.addPerson" = "Dodaj osobę";
 "me.personName" = "Imię";
 "me.settings" = "Ustawienia";
-"me.faceID" = "Blokada Face ID";
+"me.faceID" = "Blokada Face ID lub kodem";
 "me.reminders" = "Przypomnienia o terminach";
 "me.voll" = "Pełna";
 "me.price.both" = "%@ rocznie lub %@ jednorazowo";
@@ -250,7 +250,7 @@
 "me.price.year" = "%@ rocznie";
 "me.price.once" = "%@ jednorazowo";
 "me.price.none" = "Dokumenty bez limitu, wszystkie teczki awaryjne";
-"me.reminders.blocked" = "Powiadomienia nie są jeszcze dozwolone. Można to zmienić w zakładce „Terminy”.";
+"me.reminders.blocked" = "Powiadomienia nie są dozwolone. Do tego czasu przypomnienia nie przyjdą.";
 "me.removePerson" = "Usuń z listy domowników";
 "me.data" = "Dane";
 "me.delete" = "Usuń wszystkie dane";
@@ -276,7 +276,7 @@
 "access.binders" = "Teczka awaryjna";
 "access.family" = "rodzina";
 "access.all" = "wszystkie i własne";
-"access.basics" = "Terminy, wyszukiwanie, eksport, Face ID";
+"access.basics" = "Terminy, wyszukiwanie, eksport, blokada";
 "access.clean" = "Bez reklam i znaku wodnego";
 "access.free" = "Za darmo";
 "access.included" = "w cenie";
@@ -305,3 +305,20 @@
 "access.none.body" = "To konto Apple nie ma aktywnej subskrypcji ani jednorazowego zakupu Folenda.";
 "tab.emergency.short" = "Teczka";
 "deadline.enterRow" = "Proszę podać termin";
+
+/* Dritter Durchgang (24.12.2026) */
+"certainty.checked" = "sprawdzono ręcznie";
+"deadline.confirm" = "Data się zgadza";
+"deadline.none" = "Bez terminu";
+"deadline.noneSet" = "Zapisano bez terminu";
+"deadline.add" = "Dodaj termin";
+"deadlines.overdue" = "Po terminie";
+"deadlines.noneUpcoming" = "Obecnie nie ma nadchodzących terminów.";
+"archive.overdue" = "Po terminie: %d";
+"filing.discard.title" = "Odrzucić ten dokument?";
+"filing.discard.body" = "Strony nie zostaną zapisane.";
+"emergency.creating" = "Tworzenie pliku PDF…";
+"access.unreachable.title" = "Brak odpowiedzi od Apple";
+"access.unreachable.body" = "Nie wiadomo więc jeszcze, czy zakup istnieje. Proszę sprawdzić połączenie z internetem i spróbować ponownie.";
+"access.error.body" = "Proszę sprawdzić w zakładce „Ja”, czy „Pełna” jest już aktywna. Jeśli nie, proszę spróbować ponownie.";
+"filing.remindLead" = "Kiedy";

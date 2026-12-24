@@ -2,7 +2,17 @@
 
 Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › Scanner & PDF“ · Zweig `claude/scanner-leitbild`
 
-## Stand 22.12.2026, zweiter Durchgang (Nachprüfung koordination/pruefung-apps/nachpruefung/Hausakte.md) – ZUERST LESEN
+## Stand 24.12.2026, dritter Durchgang – ZUERST LESEN (noch nicht gebaut, nicht getestet)
+- Schrift Hanken Grotesk liegt in `Resources/Fonts` (OFL) und wird nur über `Typo` benutzt. Titel und lange Namen über `Typo.fitting(…, inset:)`,
+  sonst brechen deutsche Wörter bei großer Schrift mitten im Wort um. Größte Schrift: `Typo.largest`.
+- Fristen werden als Kalendertag gespeichert (`day`, „2027-09-30“); alte Verzeichnisse mit `date` bleiben lesbar. Ältere App-Fassungen lesen das neue
+  Format nicht. Resttage immer mit `nav.today` rechnen, damit sie nach Mitternacht stimmen.
+- Neu: Abschnitt „Abgelaufen“, „Hat keine Frist“ (`Doc.noDeadline`, setzen über `setDeadline(nil)`), „Datum stimmt“ (`Certainty.checked`),
+  Vorlauf wählbar, Tipp auf eine Erinnerung öffnet das Papier (`NotificationOpener`), Kontaktblatt über mehrere Seiten.
+- Wiederherstellen über `restorePurchases()` und `RestoreNotice`. Eine Test-Erinnerung gibt es in Folenda nicht (kein Gratis-Test).
+- Offen (Inhaber): Name, Anschrift, E-Mail auf docs/hausakte/privacy.html und support.html; Unterschrift.
+
+## Stand 22.12.2026, zweiter Durchgang (Nachprüfung koordination/pruefung-apps/nachpruefung/Hausakte.md)
 - Begrüßung (`WelcomeView`), Bezahlseite (`FullAccessView`) und „Ich“ (`MeView`) sind jetzt eigene Ansichten; Einstieg `AppRoot` statt `CoreRoot`.
   Grund: Die Kern-Fassungen zeigen ihre Texte in der iPhone-Sprache und nennen einen KI-Dienst; beides lässt sich von der App aus nicht abstellen.
   Im Kern fehlt dafür: Sprache für `CoreText` von außen setzbar (auch nach dem Start) und ein Schalter „App ohne KI-Auswertung“ in `CoreSettingsView`

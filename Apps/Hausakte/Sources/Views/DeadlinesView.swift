@@ -22,7 +22,8 @@ struct DeadlinesView: View {
     }
 
     var body: some View {
-        let upcoming = store.upcoming()
+        let upcoming = store.upcoming(from: nav.today)
+        let overdue = store.overdue(from: nav.today)
         // „Aktiv“ ist eine Erinnerung erst, wenn der Schalter an ist und das iPhone Mitteilungen erlaubt.
         let active = ReminderPlanner.activeCount(docs: upcoming, status: status ?? .off, ledger: ReminderPlanner.ledger())
         let rest = Array(upcoming.dropFirst())
@@ -36,10 +37,13 @@ struct DeadlinesView: View {
                     remindersOff(status).padding(.horizontal, 20).padding(.top, 12)
                 }
 
+                if !overdue.isEmpty { overdueList(overdue) }
+
                 if let next = upcoming.first {
                     hero(next).padding(.horizontal, 20).padding(.top, 16)
                 } else {
-                    Text(T("deadlines.empty")).font(Typo.text(15)).foregroundStyle(Palette.sub)
+                    Text(overdue.isEmpty && store.doneDeadlines.isEmpty ? T("deadlines.empty") : T("deadlines.noneUpcoming"))
+                        .font(Typo.text(15)).foregroundStyle(Palette.sub)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16).surfaceBox()
@@ -86,77 +90,8 @@ struct DeadlinesView: View {
                     .padding(.horizontal, 20).padding(.top, kinds.count > 1 ? 4 : 12)
                 }
 
-                let missing = store.missingDeadlines
-                if !missing.isEmpty {
-                    SectionLabel(title: T("deadlines.notFound")).padding(.top, 24)
-                    VStack(spacing: 0) {
-                        ForEach(Array(missing.enumerated()), id: \.element.id) { i, doc in
-                            Button { nav.openDoc = doc } label: {
-                                HStack(spacing: 10) {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                        Text(T("deadline.enter")).font(Typo.text(14, .semibold, .subheadline))
-                                            .foregroundStyle(Palette.warn)
-                                    }
-                                    Spacer()
-                                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
-                                        .foregroundStyle(Palette.sub)
-                                }
-                                .padding(.horizontal, 16).padding(.vertical, 12)
-                                .contentShape(Rectangle())
-                                .overlay(alignment: .top) {
-                                    if i > 0 { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
-                                }
-                                .accessibilityElement(children: .combine)
-                                .accessibilityLabel(T("deadlines.enter", doc.title))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .surfaceBox()
-                    .padding(.horizontal, 20).padding(.top, 10)
-                }
-
-                let done = store.doneDeadlines
-                if !done.isEmpty {
-                    Button { withAnimation(.easeOut(duration: 0.2)) { showDone.toggle() } } label: {
-                        HStack {
-                            Text(T("deadlines.done", done.count)).font(Typo.text(15, .semibold)).foregroundStyle(Palette.sub)
-                            Spacer()
-                            Image(systemName: showDone ? "chevron.up" : "chevron.down")
-                                .font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
-                        }
-                        .padding(.horizontal, 20).padding(.top, 24)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    if showDone {
-                        VStack(spacing: 0) {
-                            ForEach(Array(done.enumerated()), id: \.element.id) { i, doc in
-                                HStack(spacing: 10) {
-                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.ok)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
-                                            .strikethrough(true, color: Palette.sub)
-                                        Text(capitalized(doc.deadline?.kind.label ?? "") + " · " + (doc.deadline?.date.numeric ?? ""))
-                                            .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                                    }
-                                    Spacer()
-                                    Button(T("deadline.undoDone")) { store.setDone(doc, false) }
-                                        .font(Typo.text(14, .semibold)).foregroundStyle(Palette.quiet)
-                                        .buttonStyle(.plain)
-                                }
-                                .padding(.horizontal, 16).padding(.vertical, 12)
-                                .overlay(alignment: .top) {
-                                    if i > 0 { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
-                                }
-                            }
-                        }
-                        .surfaceBox()
-                        .padding(.horizontal, 20).padding(.top, 10)
-                    }
-                }
+                missingList
+                doneList
             }
             .padding(.bottom, 24)
         }
@@ -165,11 +100,144 @@ struct DeadlinesView: View {
         .sheet(item: $editing) { doc in
             DeadlineEditor(deadline: doc.deadline, suggestedKind: doc.kind.usualDeadline) { new in
                 var d = doc
-                d.deadline = new
+                d.setDeadline(new)
                 store.update(d)
                 if new?.remind == true { Task { await ReminderPlanner.askAndPlan(store: store); status = await ReminderStatus.current() } }
             }
         }
+    }
+
+    /// Nicht erkannt: eintragen oder „Hat keine Frist“.
+    @ViewBuilder private var missingList: some View {
+        let missing = store.missingDeadlines
+        if !missing.isEmpty {
+            SectionLabel(title: T("deadlines.notFound")).padding(.top, 24)
+            VStack(spacing: 0) {
+                ForEach(Array(missing.enumerated()), id: \.element.id) { i, doc in
+                    Button { nav.openDoc = doc } label: {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(doc.title).font(Typo.fitting(doc.title, 16, inset: 96)).foregroundStyle(Palette.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(T("deadline.enter")).font(Typo.text(14, .semibold, .subheadline))
+                                    .foregroundStyle(Palette.warn)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                                .foregroundStyle(Palette.sub)
+                        }
+                        .padding(.horizontal, 16).padding(.vertical, 12)
+                        .contentShape(Rectangle())
+                        .overlay(alignment: .top) {
+                            if i > 0 { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel(T("deadlines.enter", doc.title))
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        Button { editing = doc } label: { Label(T("deadline.add"), systemImage: "calendar") }
+                        Button { noDeadline(doc) } label: { Label(T("deadline.none"), systemImage: "minus.circle") }
+                    }
+                    .accessibilityAction(named: T("deadline.none")) { noDeadline(doc) }
+                }
+            }
+            .surfaceBox()
+            .padding(.horizontal, 20).padding(.top, 10)
+        }
+    }
+
+    /// Abgehakt, zugeklappt.
+    @ViewBuilder private var doneList: some View {
+        let done = store.doneDeadlines
+        if !done.isEmpty {
+            Button { withAnimation(.easeOut(duration: 0.2)) { showDone.toggle() } } label: {
+                HStack {
+                    Text(T("deadlines.done", done.count)).font(Typo.text(15, .semibold)).foregroundStyle(Palette.sub)
+                    Spacer()
+                    Image(systemName: showDone ? "chevron.up" : "chevron.down")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
+                }
+                .padding(.horizontal, 20).padding(.top, 24)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if showDone {
+                VStack(spacing: 0) {
+                    ForEach(Array(done.enumerated()), id: \.element.id) { i, doc in
+                        HStack(spacing: 10) {
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.ok)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(doc.title).font(Typo.fitting(doc.title, 16, inset: 200)).foregroundStyle(Palette.ink)
+                                    .strikethrough(true, color: Palette.sub)
+                                Text(capitalized(doc.deadline?.kind.label ?? "") + " · " + (doc.deadline?.date.numeric ?? ""))
+                                    .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                            }
+                            Spacer()
+                            Button { store.setDone(doc, false) } label: {
+                                Text(T("deadline.undoDone")).font(Typo.text(14, .semibold)).foregroundStyle(Palette.quiet)
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                                    .tapArea()
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.horizontal, 16).padding(.vertical, 12)
+                        .overlay(alignment: .top) {
+                            if i > 0 { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
+                        }
+                    }
+                }
+                .surfaceBox()
+                .padding(.horizontal, 20).padding(.top, 10)
+            }
+        }
+    }
+
+    /// Vorbei und nicht abgehakt: bleibt oben stehen, bis jemand „Erledigt“ tippt oder das neue Datum einträgt.
+    @ViewBuilder private func overdueList(_ docs: [Doc]) -> some View {
+        SectionLabel(title: T("deadlines.overdue")).padding(.top, 20)
+        VStack(spacing: 0) {
+            ForEach(Array(docs.enumerated()), id: \.element.id) { i, doc in
+                pair {
+                    Button { nav.openDoc = doc } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(doc.title).font(Typo.fitting(doc.title, 16, inset: typeSize.isAccessibilitySize ? 72 : 200))
+                                .foregroundStyle(Palette.ink)
+                            if let d = doc.deadline {
+                                Text(capitalized(d.kind.label) + " · " + d.date.numeric)
+                                    .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                                Text(daysLeftText(daysUntil(d.date, from: nav.today)).capitalizedFirst)
+                                    .font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.warn)
+                            }
+                        }
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .combine)
+                    Button { markDone(doc) } label: {
+                        Text(T("deadline.markDone")).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.quiet)
+                            .lineLimit(1).fixedSize()
+                            .tapArea()
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, 16).padding(.vertical, 12)
+                .overlay(alignment: .top) {
+                    if i > 0 { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
+                }
+            }
+        }
+        .surfaceBox()
+        .padding(.horizontal, 20).padding(.top, 10)
+    }
+
+    private func noDeadline(_ doc: Doc) {
+        var d = doc
+        d.setDeadline(nil)
+        withAnimation(.easeOut(duration: 0.25)) { store.update(d) }
     }
 
     /// Deutlich, dass keine Erinnerung kommt, und der eine Schritt dagegen.
@@ -214,7 +282,7 @@ struct DeadlinesView: View {
     /// Hauptkarte: „noch 3 Tage“ (dringend in Fristrot), Art rechts, Datum groß, Titel · Person, Textstelle, Knöpfe.
     private func hero(_ doc: Doc) -> some View {
         let d = doc.deadline
-        let days = d.map { daysUntil($0.date) } ?? 0
+        let days = d.map { daysUntil($0.date, from: nav.today) } ?? 0
         let urgent = isSoon(doc)
         let person = store.person(doc.personID)?.name
         return VStack(alignment: .leading, spacing: 8) {
@@ -228,7 +296,7 @@ struct DeadlinesView: View {
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.4)
             Text(person.map { doc.title + " · " + $0 } ?? doc.title)
-                .font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
+                .font(Typo.fitting(doc.title, 16, inset: 76)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let d {
                 if let status {
@@ -241,6 +309,7 @@ struct DeadlinesView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint(T("doc.original"))
                 .padding(.top, 4)
+                if d.certainty == .likely { checkHint }
             }
             pair {
                 Button(T("doc.editDeadline")) { editing = doc }
@@ -253,6 +322,11 @@ struct DeadlinesView: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceBox()
+    }
+
+    /// Unklar gelesen: Das steht auch in der Liste, nicht erst auf dem Papier.
+    private var checkHint: some View {
+        Text(T("certainty.check").capitalizedFirst).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.warn)
     }
 
     private func markDone(_ doc: Doc) {
@@ -276,7 +350,7 @@ struct DeadlinesView: View {
 
     private func isSoon(_ doc: Doc) -> Bool {
         guard let d = doc.deadline?.date else { return false }
-        return daysUntil(d) <= 30
+        return daysUntil(d, from: nav.today) <= 30
     }
 
     private func gapMonths(_ a: Doc, _ b: Doc) -> Int? {
@@ -292,7 +366,7 @@ struct DeadlinesView: View {
     /// als eigene Zeile und die Textstelle in der Klammer.
     private func entry(_ doc: Doc, last: Bool) -> some View {
         let d = doc.deadline
-        let otherYear = d.map { !Calendar.current.isDate($0.date, equalTo: .now, toGranularity: .year) } ?? false
+        let otherYear = d.map { !Calendar.current.isDate($0.date, equalTo: nav.today, toGranularity: .year) } ?? false
         return HStack(alignment: .top, spacing: 14) {
             VStack(alignment: .center, spacing: 0) {
                 Text(d?.date.dayNumber ?? "").font(Typo.hero(30)).foregroundStyle(Palette.ink)
@@ -306,7 +380,7 @@ struct DeadlinesView: View {
             }
             .frame(width: typeSize.isAccessibilitySize ? 72 : 48)
             VStack(alignment: .leading, spacing: 3) {
-                Text(doc.title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                Text(doc.title).font(Typo.fitting(doc.title, 17, inset: typeSize.isAccessibilitySize ? 158 : 134)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 if let d {
                     Text(capitalized(d.kind.label) + " · " + doc.folder.title)
@@ -317,6 +391,7 @@ struct DeadlinesView: View {
                     }
                     if let q = d.quote {
                         QuoteBracket(text: q).lineLimit(3).padding(.top, 4)
+                        if d.certainty == .likely { checkHint }
                     } else {
                         Text(T("certainty.manual")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
                     }

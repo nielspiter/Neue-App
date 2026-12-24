@@ -1,6 +1,7 @@
 import XCTest
 import UIKit
 import PDFKit
+import SwiftUI
 @testable import Hausakte
 
 private let cal: Calendar = {
@@ -907,5 +908,175 @@ final class ProofTests: XCTestCase {
         XCTAssertEqual(policy?.isLandscape, false)
         let size = try XCTUnwrap(policy?.image.size)
         XCTAssertEqual(size.width / size.height, 0.8, accuracy: 0.03)
+    }
+}
+
+/// Dritter Durchgang (24.12.2026): Kalendertage, abgelaufene Fristen, „Hat keine Frist“, Wege aus Mitteilungen, Schrift.
+@MainActor
+final class ThirdPassTests: XCTestCase {
+    private var root: URL!
+
+    override func setUp() async throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    private func calendar(_ zone: String) throws -> Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+        return c
+    }
+
+    @discardableResult
+    private func add(_ store: DocStore, _ title: String, _ kind: DocKind = .lease, deadline: Deadline? = nil,
+                     openFields: [Doc.OpenField]? = nil) throws -> Doc {
+        try store.add(Doc(title: title, kind: kind, folder: .home, pageCount: 1, pageTexts: ["x"], deadline: deadline,
+                          openFields: openFields), pdf: PDFMaker.pdf(from: [scanImage(["x"])]))
+    }
+
+    func testDeadlineIsACalendarDayInEveryZone() throws {
+        for zone in ["Europe/Berlin", "America/Los_Angeles", "Pacific/Kiritimati"] {
+            let c = try calendar(zone)
+            let date = try XCTUnwrap(DayCode.date("2027-09-30", calendar: c))
+            XCTAssertEqual(c.component(.day, from: date), 30, zone)
+            XCTAssertEqual(DayCode.string(date, calendar: c), "2027-09-30", zone)
+        }
+        XCTAssertNil(DayCode.date("2027-09"))
+        let deadline = Deadline(kind: .cancelBy, date: day(2027, 9, 30), quote: "bis 30.09.2027", page: 1, line: 2, certainty: .checked)
+        let data = try JSONEncoder().encode(deadline)
+        XCTAssertTrue(String(decoding: data, as: UTF8.self).contains("2027-09-30"))
+        XCTAssertEqual(try JSONDecoder().decode(Deadline.self, from: data), deadline)
+    }
+
+    /// Verzeichnisse früherer Fassungen speicherten einen Zeitpunkt.
+    func testOldDeadlineFormatStaysReadable() throws {
+        let seconds = day(2029, 3, 3).timeIntervalSinceReferenceDate
+        let json = "{\"kind\":\"expires\",\"date\":\(seconds),\"certainty\":\"sure\",\"leadDays\":90,\"remind\":true}"
+        let old = try JSONDecoder().decode(Deadline.self, from: Data(json.utf8))
+        XCTAssertEqual(old.date, day(2029, 3, 3))
+        XCTAssertEqual(old.leadDays, 90)
+        XCTAssertFalse(old.isDone)
+    }
+
+    func testOverdueStaysVisibleUntilDone() throws {
+        let store = DocStore(root: root)
+        let now = day(2026, 12, 24)
+        try add(store, "gestern", deadline: Deadline(kind: .contractEnd, date: day(2026, 12, 23), certainty: .sure))
+        try add(store, "heute", deadline: Deadline(kind: .contractEnd, date: now, certainty: .sure))
+        XCTAssertEqual(store.overdue(from: now).map(\.title), ["gestern"])
+        XCTAssertEqual(store.upcoming(from: now).map(\.title), ["heute"])
+        store.setDone(try XCTUnwrap(store.overdue(from: now).first), true, now: now)
+        XCTAssertTrue(store.overdue(from: now).isEmpty)
+    }
+
+    func testNoDeadlineStopsAsking() throws {
+        let store = DocStore(root: root)
+        var doc = try add(store, "Mietvertrag")
+        XCTAssertEqual(store.missingDeadlines.count, 1)
+        doc.setDeadline(nil)
+        store.update(doc)
+        XCTAssertTrue(store.missingDeadlines.isEmpty)
+        store.applyText(["Gültig bis 03.03.2039"], to: doc.id)
+        XCTAssertNil(store.docs.first?.deadline, "die Wahl des Nutzers gilt auch nach neuem Lesen")
+        XCTAssertTrue(DocStore(root: root).missingDeadlines.isEmpty, "bleibt gespeichert")
+        doc = try XCTUnwrap(store.docs.first)
+        doc.setDeadline(Deadline(kind: .contractEnd, date: day(2030, 1, 1), certainty: .manual))
+        XCTAssertNil(doc.noDeadline)
+    }
+
+    /// Wer Titel oder Mappe ändert, während der Text noch gelesen wird, behält seine Wahl.
+    func testOwnChangeWhileReadingWins() throws {
+        let store = DocStore(root: root)
+        var doc = try add(store, "Papier", .other, openFields: Doc.OpenField.allCases)
+        doc.title = "Pass von Oma"
+        store.update(doc)
+        XCTAssertEqual(store.docs.first?.openFields?.contains(.title), false)
+        XCTAssertEqual(store.docs.first?.openFields?.contains(.kind), true)
+        store.applyText(["REISEPASS\nGültig bis 03.03.2039"], to: doc.id)
+        XCTAssertEqual(store.docs.first?.title, "Pass von Oma")
+        XCTAssertEqual(store.docs.first?.kind, .passport)
+    }
+
+    func testEditedDeadline() {
+        let found = Deadline(kind: .cancelBy, date: day(2027, 9, 30), quote: "bis 30.09.", page: 1, line: 1, certainty: .likely)
+        let same = Deadline.edited(from: found, kind: .cancelBy, date: day(2027, 9, 30), leadDays: 14, remind: false)
+        XCTAssertEqual(same.certainty, .checked)
+        XCTAssertEqual(same.quote, "bis 30.09.")
+        XCTAssertEqual(same.leadDays, 14)
+        XCTAssertFalse(same.remind)
+        let other = Deadline.edited(from: found, kind: .cancelBy, date: day(2027, 10, 31), leadDays: 28, remind: true)
+        XCTAssertEqual(other.certainty, .manual)
+        XCTAssertNil(other.quote, "das neue Datum steht nicht im Papier")
+        XCTAssertEqual(Deadline.leadChoices(including: 30), [7, 14, 28, 30, 60, 90])
+        XCTAssertEqual(Deadline.leadChoices(including: 28), [7, 14, 28, 60, 90])
+    }
+
+    /// Viele Kontakte füllen mehrere Seiten; das Inhaltsverzeichnis zählt sie mit.
+    func testManyContactsGetMorePages() throws {
+        let store = DocStore(root: root)
+        try add(store, "Mietvertrag")
+        let contacts = (1...90).map { "Kontakt \($0) · 089 123 \($0)" }
+        let pages = EmergencyBinder.contactPages(contacts)
+        XCTAssertGreaterThan(pages.count, 1)
+        XCTAssertEqual(pages.flatMap { $0 }, contacts, "kein Kontakt fehlt")
+        let sections = EmergencyBinder.sections(for: [.home], in: store.docs)
+        let plan = EmergencyBinder.plan(sections: sections, hasContacts: true, contactPages: pages.count) { $0.pageCount }
+        let data = try EmergencyBinder.build(title: "Notfallmappe", date: .now, sections: sections, contacts: contacts) { store.pdfURL(for: $0) }
+        XCTAssertEqual(PDFDocument(data: data)?.pageCount, plan.totalPages)
+    }
+
+    func testReminderOpensItsPaper() throws {
+        let store = DocStore(root: root), nav = AppNav()
+        let doc = try add(store, "Pass", .passport)
+        XCTAssertEqual(NotificationOpener.docID(ReminderPlanner.prefix + doc.id.uuidString), doc.id)
+        XCTAssertNil(NotificationOpener.docID("core.trial"))
+        nav.openPaper(doc.id, in: store)
+        XCTAssertEqual(nav.openDoc?.id, doc.id)
+        XCTAssertEqual(nav.tab, .deadlines)
+        nav.openPaper(UUID(), in: store)
+        XCTAssertNil(nav.openDoc, "gelöschtes Papier öffnet nichts")
+    }
+
+    func testDayChangeMovesToday() {
+        let nav = AppNav()
+        nav.refreshDay(now: nineOClock(2027, 1, 5))
+        XCTAssertEqual(nav.today, Calendar.current.startOfDay(for: day(2027, 1, 5)))
+        XCTAssertEqual(daysUntil(day(2027, 1, 6), from: nav.today), 1)
+        nav.refreshDay(now: nineOClock(2027, 1, 6))
+        XCTAssertEqual(daysUntil(day(2027, 1, 6), from: nav.today), 0)
+    }
+
+    func testLockFollowsAppearance() {
+        XCTAssertEqual(LockGuard.style(0), .unspecified)
+        XCTAssertEqual(LockGuard.style(1), .light)
+        XCTAssertEqual(LockGuard.style(2), .dark)
+    }
+
+    /// Fehlt eine Schriftdatei im Paket, zeigt iOS still die Systemschrift.
+    func testOwnFontIsInTheApp() {
+        for weight in [Font.Weight.light, .regular, .medium, .semibold] {
+            XCTAssertNotNil(UIFont(name: Typo.face(weight), size: 17), Typo.face(weight))
+        }
+    }
+
+    func testLongWordsFitOnOneLine() {
+        let word = "Krankenversicherungsbescheinigung"
+        let size = Typo.fittingSize(word, 60, .semibold, width: 320)
+        XCTAssertLessThan(size, 60)
+        let width = (word as NSString).size(withAttributes: [.font: Typo.uiFont(size, .semibold)]).width
+        XCTAssertLessThanOrEqual(width, 321)
+        XCTAssertEqual(Typo.fittingSize("Kurz", 20, .semibold, width: 320), 20)
+    }
+
+    /// „Kein Kauf“ steht nur da, wenn Apple das gesagt hat.
+    func testRestoreNotices() {
+        XCTAssertNil(RestoreNotice.make(.cancelled))
+        XCTAssertEqual(RestoreNotice.make(.restored)?.title, T("me.vollActive"))
+        XCTAssertEqual(RestoreNotice.make(.notFound)?.title, T("access.none.title"))
+        XCTAssertEqual(RestoreNotice.make(.unreachable)?.title, T("access.unreachable.title"))
+        XCTAssertNotEqual(RestoreNotice.make(.unreachable), RestoreNotice.make(.notFound))
     }
 }

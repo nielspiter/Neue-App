@@ -37,6 +37,7 @@ struct WelcomeView: View {
             if page == 0 { intro } else { first }
         }
         .background(Palette.paper.ignoresSafeArea())
+        .coversStatusBar()
     }
 
     // MARK: Seite 1
@@ -55,7 +56,7 @@ struct WelcomeView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(T("q.welcome.title", AppBrand.displayName))
-                    .font(Typo.title).foregroundStyle(Palette.ink)
+                    .font(Typo.title(for: T("q.welcome.title", AppBrand.displayName))).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 30)
@@ -142,7 +143,7 @@ struct WelcomeView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("common.back"))
-                Text(T("q.first.title")).font(Typo.title).foregroundStyle(Palette.ink)
+                Text(T("q.first.title")).font(Typo.title(for: T("q.first.title"))).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 14)
@@ -160,7 +161,7 @@ struct WelcomeView: View {
                                 Image(systemName: choice.symbol).font(.system(size: 20, weight: .regular))
                                     .foregroundStyle(Palette.quiet).frame(width: 30)
                                     .accessibilityHidden(true)
-                                Text(T(choice.key)).font(Typo.text(17, .medium)).foregroundStyle(Palette.ink)
+                                Text(T(choice.key)).font(Typo.fitting(T(choice.key), 17, .medium, inset: 136)).foregroundStyle(Palette.ink)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 8)
                                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)

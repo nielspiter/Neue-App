@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import AVFoundation
 import PhotosUI
 import UniformTypeIdentifiers
@@ -42,6 +43,8 @@ struct RootView: View {
     @State private var scanned: ScannedPages?
     @State private var notice: ScanNotice?
     @State private var wasInBackground = false
+    /// Zeitzone beim letzten Lesen: Fristen sind Kalendertage und werden für die neue Zone neu gelesen.
+    @State private var zone = TimeZone.current.identifier
     @AppStorage(Prefs.lockKey) private var lockEnabled = false
     @MainActor private static var didSeed = false
     private static let barHeight: CGFloat = 64
@@ -60,6 +63,10 @@ struct RootView: View {
             .onChange(of: nav.request) { _, request in handle(request) }
             .onChange(of: store.docs) { _, _ in replan() }
             .onChange(of: scenePhase) { _, phase in phaseChanged(phase) }
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
+                nav.refreshDay()
+                replan()
+            }
     }
 
     /// Bildschirme samt Kamera, Einlesen, Laufzettel und offenem Papier.
@@ -82,17 +89,19 @@ struct RootView: View {
             }
             .fullScreenCover(item: $scanned) { pages in
                 FilingView(source: pages.source) {
-                    ScanInbox.clear()
+                    ScanInbox.queue.async { ScanInbox.clear() }
                     scanned = nil
                 }
                 .environment(store)
                 .environment(core)
                 .environment(nav)
+                .dynamicTypeSize(...Typo.largest)
             }
             .sheet(item: $nav.openDoc) { doc in
                 NavigationStack { DocumentView(docID: doc.id) }
                     .environment(store)
                     .environment(nav)
+                    .dynamicTypeSize(...Typo.largest)
             }
     }
 
@@ -109,8 +118,7 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.paper.ignoresSafeArea())
-            // Beim Scrollen läuft nichts unter Uhrzeit und Akku hindurch.
-            .overlay(alignment: .top) { Color.clear.frame(height: 0).background(Palette.paper.ignoresSafeArea(edges: .top)) }
+            .coversStatusBar()
 
             bar
         }
@@ -127,7 +135,10 @@ struct RootView: View {
             wasInBackground = false
             guardian.unlock()
             // Verzeichnis war im gesperrten iPhone vielleicht nicht lesbar; Erlaubnis kann sich geändert haben.
-            if store.isUnreadable { store.load() }
+            let now = TimeZone.current.identifier
+            if store.isUnreadable || now != zone { store.load() }
+            zone = now
+            nav.refreshDay()
             replan()
         }
     }
@@ -252,7 +263,7 @@ struct RootView: View {
 
     /// Seiten zuerst sichern, dann den Laufzettel öffnen.
     private func receive(_ source: PageSource) {
-        ScanInbox.save(source)
+        ScanInbox.queue.async { ScanInbox.save(source) }
         scanned = ScannedPages(source: source)
     }
 
@@ -268,6 +279,7 @@ struct RootView: View {
         } else if scanned == nil, let pending = ScanInbox.load() {
             scanned = ScannedPages(source: pending)
         }
+        nav.refreshDay()
         guardian.start(enabled: lockEnabled)
         // Reste vom letzten Teilen (App dabei beendet) entfernen.
         if scanned == nil, defaults.string(forKey: "shotScreen") != "export" { Cleanup.sharedCopies() }
@@ -343,6 +355,7 @@ struct LockView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.paper.ignoresSafeArea())
+        .dynamicTypeSize(...Typo.largest)
     }
 }
 

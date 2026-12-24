@@ -60,6 +60,13 @@ enum DemoData {
         _ = try? store.add(Doc(title: "Kfz-Versicherung (alt)", kind: .carInsurance, folder: .car, personID: tobias,
                                created: cal.date(byAdding: .day, value: -40, to: now) ?? now, pageCount: 1,
                                pageTexts: [oldLines.joined(separator: "\n")], deadline: done), pdf: DemoPaper.pdf(.letter, oldLines))
+        // Nur für das Foto „abgelaufen“: eine Frist, deren Tag vorbei ist und die niemand abgehakt hat.
+        if UserDefaults.standard.bool(forKey: "shotOverdue") {
+            let lines = ["Kündigungsbestätigung Stromvertrag", "Vertrag endet zum " + d(date(months: 0, day: -4))]
+            let past = Deadline(kind: .contractEnd, date: date(months: 0, day: -4), quote: lines[1], page: 1, line: 2, certainty: .sure)
+            _ = try? store.add(Doc(title: "Stromvertrag", kind: .utility, folder: .home, created: date(months: -2), pageCount: 1,
+                                   pageTexts: [lines.joined(separator: "\n")], deadline: past), pdf: DemoPaper.pdf(.letter, lines))
+        }
         store.setContacts(["Hausarzt Dr. Kraus · 089 123 456", "Nachbarin Frau Öztürk · 0170 555 0101"])
     }
 }

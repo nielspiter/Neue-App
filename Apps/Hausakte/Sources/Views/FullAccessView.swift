@@ -40,6 +40,22 @@ struct AccessOffer: Identifiable {
     }
 }
 
+/// Hinweis nach „Wiederherstellen“. Nur wenn Apple geantwortet hat, steht da, dass es keinen Kauf gibt.
+struct RestoreNotice: Equatable {
+    let title: String
+    let message: String
+
+    /// `nil`: abgebrochen, also Absicht und kein Hinweis.
+    static func make(_ outcome: Purchases.RestoreOutcome) -> RestoreNotice? {
+        switch outcome {
+        case .restored: return RestoreNotice(title: T("me.vollActive"), message: "")
+        case .notFound: return RestoreNotice(title: T("access.none.title"), message: T("access.none.body"))
+        case .unreachable: return RestoreNotice(title: T("access.unreachable.title"), message: T("access.unreachable.body"))
+        case .cancelled: return nil
+        }
+    }
+}
+
 /// Bezahlseite „Voll“: oben der Vergleich Gratis/Voll (was gratis bleibt, steht gleich daneben), darunter die beiden Käufe mit
 /// ihrem Preis, unten fest Kaufknopf, Bedingungen und eine Zeile Verweise. Kauf und Wiederherstellen laufen über
 /// `Purchases` des Kerns; die Texte folgen der in Folenda gewählten Sprache.
@@ -67,7 +83,7 @@ struct FullAccessView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("paywall.headline")).font(Typo.title).foregroundStyle(Palette.ink)
+                Text(T("paywall.headline")).font(Typo.title(for: T("paywall.headline"))).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 comparison.padding(.top, 18)
@@ -208,7 +224,7 @@ struct FullAccessView: View {
                 Image(systemName: on ? "largecircle.fill.circle" : "circle").font(.system(size: 21))
                     .foregroundStyle(on ? Palette.tab : Palette.sub)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                    Text(title).font(Typo.fitting(title, 17, inset: 116)).foregroundStyle(Palette.ink)
                     Text(detail).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                     if isLarge { priceBlock(offer).padding(.top, 4) }
                 }
@@ -318,17 +334,19 @@ struct FullAccessView: View {
                 break
             }
         } catch {
-            notice = Notice(title: T("access.error"), message: error.localizedDescription)
+            notice = Notice(title: T("access.error"), message: T("access.error.body"))
         }
     }
 
     private func restore() async {
         isRestoring = true
         defer { isRestoring = false }
-        if await core.purchases.restore() {
+        let outcome = await core.purchases.restorePurchases()
+        if outcome == .restored {
             Haptics.success()
-        } else {
-            notice = Notice(title: T("access.none.title"), message: T("access.none.body"))
+            onClose()
+        } else if let info = RestoreNotice.make(outcome) {
+            notice = Notice(title: info.title, message: info.message)
         }
     }
 }
@@ -349,7 +367,7 @@ private struct ComparisonRow: View {
     @ViewBuilder private var content: some View {
         if stacked {
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.title).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
+                Text(row.title).font(Typo.fitting(row.title, 16, .medium, inset: 72)).foregroundStyle(Palette.ink)
                 Text(row.freeLine).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
                 Text(row.fullLine).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
             }

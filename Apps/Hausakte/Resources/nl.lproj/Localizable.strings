@@ -140,7 +140,7 @@
 "filing.idNote" = "Kopie van een identiteitsbewijs: voor eigen gebruik. Controleer vóór het delen welke gegevens de ontvanger nodig heeft.";
 "person.household" = "Hele huishouden";
 "lock.reason" = "Archief ontgrendelen";
-"lock.title" = "Vergrendeld met Face ID";
+"lock.title" = "Uw archief is vergrendeld";
 "lock.unlock" = "Ontgrendelen";
 "me.stamp.title" = "Op uw iPhone, niet bij ons";
 "me.stamp.body" = "Folenda verstuurt geen documenten en vraagt geen account. Alleen uw eigen iPhone-back-up, bijvoorbeeld in iCloud, bevat het archief.";
@@ -150,7 +150,7 @@
 "me.addPerson" = "Persoon toevoegen";
 "me.personName" = "Voornaam";
 "me.settings" = "Instellingen";
-"me.faceID" = "Vergrendelen met Face ID";
+"me.faceID" = "Vergrendelen met Face ID of code";
 "me.reminders" = "Herinneringen aan termijnen";
 "me.voll" = "Volledig";
 "me.price.both" = "%@ per jaar of %@ eenmalig";
@@ -250,7 +250,7 @@
 "me.price.year" = "%@ per jaar";
 "me.price.once" = "%@ eenmalig";
 "me.price.none" = "Documenten zonder limiet, alle noodmappen";
-"me.reminders.blocked" = "Meldingen zijn nog niet toegestaan. Dat kan onder ‘Termijnen’.";
+"me.reminders.blocked" = "Meldingen zijn niet toegestaan. Tot die tijd komt er geen herinnering.";
 "me.removePerson" = "Uit het huishouden verwijderen";
 "me.data" = "Uw gegevens";
 "me.delete" = "Alle gegevens verwijderen";
@@ -276,7 +276,7 @@
 "access.binders" = "Noodmap";
 "access.family" = "familie";
 "access.all" = "alle, ook eigen";
-"access.basics" = "Termijnen, zoeken, export, Face ID";
+"access.basics" = "Termijnen, zoeken, export, vergrendeling";
 "access.clean" = "Geen reclame, geen watermerk";
 "access.free" = "Gratis";
 "access.included" = "inbegrepen";
@@ -305,3 +305,20 @@
 "access.none.body" = "Dit Apple-account heeft geen actief abonnement en geen eenmalige aankoop voor Folenda.";
 "tab.emergency.short" = "Noodmap";
 "deadline.enterRow" = "Termijn nog invullen";
+
+/* Dritter Durchgang (24.12.2026) */
+"certainty.checked" = "door u gecontroleerd";
+"deadline.confirm" = "Datum klopt";
+"deadline.none" = "Heeft geen termijn";
+"deadline.noneSet" = "Zonder termijn opgeborgen";
+"deadline.add" = "Termijn invullen";
+"deadlines.overdue" = "Verlopen";
+"deadlines.noneUpcoming" = "Er komt nu geen termijn aan.";
+"archive.overdue" = "Verlopen: %d";
+"filing.discard.title" = "Dit document weggooien?";
+"filing.discard.body" = "De pagina’s worden niet opgeborgen.";
+"emergency.creating" = "Pdf wordt gemaakt …";
+"access.unreachable.title" = "Apple heeft niet geantwoord";
+"access.unreachable.body" = "Daarom is nog niet duidelijk of er een aankoop is. Controleer uw internetverbinding en probeer het opnieuw.";
+"access.error.body" = "Kijk onder ‘Ik’ of ‘Volledig’ al actief is. Zo niet, probeer het dan opnieuw.";
+"filing.remindLead" = "Wanneer";

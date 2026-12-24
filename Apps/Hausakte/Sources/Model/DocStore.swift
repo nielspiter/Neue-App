@@ -68,6 +68,13 @@ final class DocStore {
             .sorted { ($0.deadline?.date ?? .distantFuture) < ($1.deadline?.date ?? .distantFuture) }
     }
 
+    /// Fristen, deren Tag vorbei ist und die niemand abgehakt hat, die jüngste zuerst. Sie verschwinden nicht still.
+    func overdue(from now: Date = .now, calendar: Calendar = .current) -> [Doc] {
+        let today = calendar.startOfDay(for: now)
+        return index.docs.filter { ($0.deadline?.date ?? .distantFuture) < today && $0.deadline?.isDone != true }
+            .sorted { ($0.deadline?.date ?? .distantPast) > ($1.deadline?.date ?? .distantPast) }
+    }
+
     /// Abgehakte Fristen, zuletzt erledigte zuerst.
     var doneDeadlines: [Doc] {
         index.docs.filter { $0.deadline?.isDone == true }
@@ -149,7 +156,17 @@ final class DocStore {
     func update(_ doc: Doc) {
         guard let i = index.docs.firstIndex(where: { $0.id == doc.id }), index.docs[i] != doc else { return }
         var doc = doc
-        if index.docs[i].folder != doc.folder { doc.serial = nextSerial(in: doc.folder) }
+        let old = index.docs[i]
+        if old.folder != doc.folder { doc.serial = nextSerial(in: doc.folder) }
+        // Was der Nutzer ändert, während der Text noch gelesen wird, darf die Erkennung danach nicht überschreiben.
+        doc.openFields = doc.openFields?.filter { field in
+            switch field {
+            case .title: return old.title == doc.title
+            case .kind: return old.kind == doc.kind
+            case .folder: return old.folder == doc.folder
+            case .deadline: return old.deadline == doc.deadline && old.noDeadline == doc.noDeadline
+            }
+        }
         change { $0.docs[i] = doc }
     }
 

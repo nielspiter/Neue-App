@@ -9,6 +9,7 @@ import StoreKit
 struct MeView: View {
     @Environment(DocStore.self) private var store
     @Environment(CoreServices.self) private var core
+    @Environment(AppNav.self) private var nav
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppLang.key) private var language = ""
@@ -25,7 +26,8 @@ struct MeView: View {
     @State private var confirmDelete = false
     @State private var deleteFailed = false
     @State private var showManage = false
-    @State private var restored: Bool?
+    @State private var restored: RestoreNotice?
+    @State private var isRestoring = false
     @State private var versionTaps = 0
 
     var body: some View {
@@ -213,6 +215,13 @@ struct MeView: View {
                 }
             }
             .padding(.horizontal, 18).padding(.vertical, 8).frame(minHeight: 52)
+            if status == .notAsked || status == .denied {
+                Button(action: allowReminders) {
+                    row(status == .denied ? T("camera.settings") : T("deadlines.allow"), symbol: status == .denied ? "arrow.up.right" : "chevron.right")
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("allowReminders")
+            }
             line
             picker(T("settings.language"), $language) {
                 Text(T("settings.language.system")).tag("")
@@ -269,7 +278,16 @@ struct MeView: View {
 
     private var purchaseCard: some View {
         group(T("me.purchase"), note: purchaseNote) {
-            Button { Task { restored = await core.purchases.restore() } } label: { row(T("access.restoreLong")) }.buttonStyle(.plain)
+            Button {
+                isRestoring = true
+                Task {
+                    restored = RestoreNotice.make(await core.purchases.restorePurchases())
+                    isRestoring = false
+                }
+            } label: { row(T("access.restoreLong")) }
+                .buttonStyle(.plain)
+                .disabled(isRestoring)
+                .overlay(alignment: .trailing) { if isRestoring { ProgressView().padding(.trailing, 18) } }
             line
             Button { showManage = true } label: { row(T("me.manage"), symbol: "chevron.right") }.buttonStyle(.plain)
             if core.purchases.developerUnlock {
@@ -321,7 +339,7 @@ struct MeView: View {
 
     private func group<Content: View>(_ title: String, note: String? = nil, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).font(Typo.section).foregroundStyle(Palette.ink)
+            Text(title).font(Typo.fitting(title, 19, .semibold, .title3, inset: 40)).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 28).padding(.bottom, 10)
             VStack(spacing: 0) { content() }.surfaceBox()
@@ -341,7 +359,7 @@ struct MeView: View {
 
     private func row(_ title: String, symbol: String? = nil, color: Color = Palette.ink) -> some View {
         HStack(spacing: 12) {
-            Text(title).font(Typo.text(17)).foregroundStyle(color)
+            Text(title).font(Typo.fitting(title, 17, .regular, inset: 106)).foregroundStyle(color)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
@@ -368,6 +386,18 @@ struct MeView: View {
 
     // MARK: Handlungen
 
+    /// Erlaubnis gleich hier einholen; hat iOS sie schon abgelehnt, hilft nur der Weg in die iPhone-Einstellungen.
+    private func allowReminders() {
+        if status == .denied {
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            return
+        }
+        Task {
+            await ReminderPlanner.askAndPlan(store: store)
+            status = await ReminderStatus.current()
+        }
+    }
+
     private func saveHousehold() {
         if household != store.index.household { store.setHousehold(household) }
     }
@@ -392,6 +422,7 @@ struct MeView: View {
                 return
             }
             household = ""
+            nav.tab = .archive
             core.resetOnboarding()
         }
     }
@@ -401,17 +432,17 @@ struct MeView: View {
 private struct MeAlerts: ViewModifier {
     @Binding var exportFailed: Bool
     @Binding var deleteFailed: Bool
-    @Binding var restored: Bool?
+    @Binding var restored: RestoreNotice?
 
     func body(content: Content) -> some View {
         content
             .alert(T("me.export.failed"), isPresented: $exportFailed) { Button(T("common.close"), role: .cancel) {} }
             .alert(T("me.delete.failed"), isPresented: $deleteFailed) { Button(T("common.close"), role: .cancel) {} }
-            .alert(restored == true ? T("me.vollActive") : T("access.none.title"),
-                   isPresented: Binding(get: { restored != nil }, set: { if !$0 { restored = nil } }), presenting: restored) { _ in
+            .alert(restored?.title ?? "", isPresented: Binding(get: { restored != nil }, set: { if !$0 { restored = nil } }),
+                   presenting: restored) { _ in
                 Button(T("common.close"), role: .cancel) {}
-            } message: { found in
-                if !found { Text(T("access.none.body")) }
+            } message: { info in
+                if !info.message.isEmpty { Text(info.message) }
             }
     }
 }

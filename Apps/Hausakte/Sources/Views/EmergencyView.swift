@@ -23,6 +23,7 @@ struct EmergencyView: View {
     @State private var shared: SharedFile?
     @State private var editContacts = false
     @State private var failed = false
+    @State private var isBuilding = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var folders: [Folder] {
@@ -76,10 +77,10 @@ struct EmergencyView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button(action: share) {
-                Text(isLocked ? T("emergency.unlock") : T("emergency.create")).lineLimit(1).minimumScaleFactor(0.7)
+                Text(isLocked ? T("emergency.unlock") : isBuilding ? T("emergency.creating") : T("emergency.create")).lineLimit(1).minimumScaleFactor(0.7)
             }
             .buttonStyle(.slab)
-            .disabled(sections.isEmpty && !isLocked)
+            .disabled(isBuilding || (sections.isEmpty && !isLocked))
             .accessibilityIdentifier("shareEmergency")
             .footerBar()
         }
@@ -126,8 +127,8 @@ struct EmergencyView: View {
     private func titlePage(_ plan: EmergencyBinder.Plan) -> some View {
         let entries = Array(plan.entries.filter(\.isSection).prefix(5))
         return VStack(alignment: .leading, spacing: 4) {
-            Text(binderTitle).font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.black).lineLimit(2)
-            Text(T("emergency.pdf.asof", Date.now.numeric)).font(.system(size: 8)).foregroundStyle(Color(white: 0.4))
+            Text(binderTitle).font(Typo.fixed(12, .semibold)).foregroundStyle(Color.black).lineLimit(2)
+            Text(T("emergency.pdf.asof", Date.now.numeric)).font(Typo.fixed(8)).foregroundStyle(Color(white: 0.4))
             Rectangle().fill(Color.black).frame(height: 1).padding(.vertical, 3)
             ForEach(Array(entries.enumerated()), id: \.offset) { _, e in
                 HStack(spacing: 4) {
@@ -135,7 +136,7 @@ struct EmergencyView: View {
                     Spacer(minLength: 2)
                     Text("\(e.page)").monospacedDigit()
                 }
-                .font(.system(size: 9))
+                .font(Typo.fixed(9))
                 .foregroundStyle(Color(white: 0.15))
             }
             Spacer(minLength: 0)
@@ -150,8 +151,9 @@ struct EmergencyView: View {
     }
 
     private var currentPlan: EmergencyBinder.Plan {
-        EmergencyBinder.plan(sections: sections,
-                             hasContacts: !store.index.contacts.isEmpty) { $0.pageCount }
+        let contacts = store.index.contacts
+        return EmergencyBinder.plan(sections: sections, hasContacts: !contacts.isEmpty,
+                                    contactPages: EmergencyBinder.contactPages(contacts).count) { $0.pageCount }
     }
 
     private func optionRow(title: String, detail: String, selected: Bool, locked: Bool, divider: Bool,
@@ -160,7 +162,7 @@ struct EmergencyView: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(title).font(Typo.text(17, selected ? .semibold : .regular)).foregroundStyle(Palette.ink)
+                        Text(title).font(Typo.fitting(title, 17, selected ? .semibold : .regular, inset: 130)).foregroundStyle(Palette.ink)
                         if locked {
                             Image(systemName: "lock.fill").font(.caption).foregroundStyle(Palette.sub)
                                 .accessibilityLabel(T("emergency.voll"))
@@ -196,7 +198,7 @@ struct EmergencyView: View {
                     HStack(spacing: 12) {
                         CheckSquare(on: on)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(folder.title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                            Text(folder.title).font(Typo.fitting(folder.title, 17, inset: 160)).foregroundStyle(Palette.ink)
                             if !docs.isEmpty {
                                 Text(docs.prefix(2).map(\.title).joined(separator: ", "))
                                     .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
@@ -230,13 +232,19 @@ struct EmergencyView: View {
             core.isPaywallPresented = true
             return
         }
-        do {
-            shared = SharedFile(url: try EmergencyBinder.write(title: binderTitle, sections: sections, contacts: store.index.contacts) {
-                store.pdfURL(for: $0)
-            })
+        let title = binderTitle, sections = self.sections, contacts = store.index.contacts, root = store.root
+        isBuilding = true
+        Task {
+            let url = await Task.detached(priority: .userInitiated) {
+                try? EmergencyBinder.write(title: title, sections: sections, contacts: contacts) { root.appendingPathComponent($0.fileName) }
+            }.value
+            isBuilding = false
+            guard let url else {
+                failed = true
+                return
+            }
+            shared = SharedFile(url: url)
             core.notePositiveMoment()
-        } catch {
-            failed = true
         }
     }
 }

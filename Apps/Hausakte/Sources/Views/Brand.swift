@@ -3,11 +3,31 @@ import UIKit
 import PDFKit
 import PhotoCore
 
-/// Schriften nach Design „Klammer“: iOS-Systemschrift (SF Pro), Titel halbfett 32, Abschnitte halbfett 19,
-/// die eine Hauptzahl je Bildschirm groß und leicht mit gleich breiten Ziffern. Alle Größen wachsen mit der Textgröße mit.
+/// Schrift: Hanken Grotesk (SIL OFL 1.1, Resources/Fonts/OFL-HankenGrotesk.txt). Titel halbfett 32, Abschnitte halbfett 19,
+/// die eine Hauptzahl je Bildschirm groß und leicht; ihre Ziffern sind gleich breit. Alle Größen wachsen mit der Textgröße
+/// des iPhones mit, bis `largest` (rund das Doppelte). Darüber passte kaum noch ein deutsches Wort in eine Zeile.
 enum Typo {
+    static let largest: DynamicTypeSize = .accessibility2
+    private static let largestTraits = UITraitCollection(preferredContentSizeCategory: .accessibilityLarge)
+
+    /// Name des Schriftschnitts in Resources/Fonts.
+    static func face(_ weight: Font.Weight) -> String {
+        switch weight {
+        case .ultraLight, .thin, .light: return "HankenGrotesk-Light"
+        case .medium: return "HankenGrotesk-Medium"
+        case .semibold, .bold, .heavy, .black: return "HankenGrotesk-SemiBold"
+        default: return "HankenGrotesk-Regular"
+        }
+    }
+
+    /// Für UIKit (PDF, Leisten, Messen); ohne Schriftdatei die Systemschrift.
+    static func uiFont(_ size: CGFloat, _ weight: Font.Weight = .regular) -> UIFont {
+        UIFont(name: face(weight), size: size) ?? .systemFont(ofSize: size)
+    }
+
     private static func scaled(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat {
-        UIFontMetrics(forTextStyle: uiStyle(style)).scaledValue(for: size)
+        let metrics = UIFontMetrics(forTextStyle: uiStyle(style))
+        return min(metrics.scaledValue(for: size), metrics.scaledValue(for: size, compatibleWith: largestTraits))
     }
 
     private static func uiStyle(_ style: Font.TextStyle) -> UIFont.TextStyle {
@@ -26,37 +46,59 @@ enum Typo {
         }
     }
 
-    /// Titel: halbfett, etwas kleiner als die früheren schmalen Versal-Titel.
-    static func head(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
-        .system(size: scaled(size * 0.74, style), weight: .semibold)
-    }
-
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        .system(size: scaled(size, style), weight: weight)
+        .custom(face(weight), size: size, relativeTo: style)
     }
 
-    /// Aktenzeichen, Daten, Seitenzahlen.
-    static func mono(_ size: CGFloat, _ style: Font.TextStyle = .caption) -> Font {
-        .system(size: scaled(size, style), weight: .medium, design: .rounded)
+    /// Feste Größe für gezeichnete Papiere und Titelblätter.
+    static func fixed(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .custom(face(weight), fixedSize: size)
     }
 
     /// Für feste Leisten: wächst nur bis `limit` mit, damit nichts aus der Leiste ragt.
     static func capped(_ size: CGFloat, limit: CGFloat, _ weight: Font.Weight, _ style: Font.TextStyle) -> Font {
-        .system(size: min(scaled(size, style), limit), weight: weight)
+        fixed(min(scaled(size, style), limit), weight)
     }
 
-    /// Kleine Überschrift über einem Abschnitt.
-    static let label = text(13, .semibold, .footnote)
+    /// Wie `text`, aber nur so groß, dass auch das längste Wort in eine Zeile passt („Krankenversicherung“ bricht sonst
+    /// mitten im Wort um). `inset`: was links und rechts vom Text zusammen schon belegt ist.
+    @MainActor
+    static func fitting(_ text: String, _ size: CGFloat, _ weight: Font.Weight = .semibold, _ style: Font.TextStyle = .body,
+                        inset: CGFloat) -> Font {
+        fixed(fittingSize(text, scaled(size, style), weight, width: max(pageWidth - inset, 80)), weight)
+    }
+
+    static func fittingSize(_ text: String, _ size: CGFloat, _ weight: Font.Weight, width: CGFloat) -> CGFloat {
+        let font = uiFont(size, weight)
+        let words = text.split { $0.isWhitespace }.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }
+        guard let widest = words.max(), widest > width else { return size }
+        return (size * width / widest).rounded(.down)
+    }
+
+    @MainActor
+    private static var pageWidth: CGFloat {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.screen.bounds.width ?? 375
+    }
 
     /// Bildschirmtitel (halbfett 32).
-    static var title: Font { .system(size: scaled(32, .largeTitle), weight: .semibold) }
+    static var title: Font { text(32, .semibold, .largeTitle) }
+
+    /// Bildschirmtitel mit beliebigem Text (Papiere, ganze Sätze).
+    @MainActor
+    static func title(for text: String) -> Font { fitting(text, 32, .semibold, .largeTitle, inset: 40) }
 
     /// Abschnittstitel (halbfett 19).
-    static var section: Font { .system(size: scaled(19, .title3), weight: .semibold) }
+    static var section: Font { text(19, .semibold, .title3) }
 
-    /// Die eine große Zahl je Bildschirm (Datum, Anzahl): leicht, gleich breite Ziffern.
-    static func hero(_ size: CGFloat = 62) -> Font {
-        .system(size: scaled(size, .largeTitle), weight: .light).monospacedDigit()
+    /// Die eine große Zahl je Bildschirm (Datum, Anzahl): leicht.
+    static func hero(_ size: CGFloat = 62) -> Font { text(size, .light, .largeTitle) }
+
+    /// Titel in Leisten und Blättern, die iOS selbst zeichnet.
+    @MainActor
+    static func styleSystemBars() {
+        let bar = UINavigationBar.appearance()
+        bar.titleTextAttributes = [.font: uiFont(17, .semibold)]
+        bar.largeTitleTextAttributes = [.font: uiFont(32, .semibold)]
     }
 }
 
@@ -244,7 +286,8 @@ struct SectionLabel: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
         layout {
-            Text(title).font(Typo.section).foregroundStyle(Palette.ink)
+            Text(title).font(Typo.fitting(title, 19, .semibold, .title3, inset: 40)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             if !typeSize.isAccessibilitySize { Spacer() }
             if let detail { Text(detail).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet) }
@@ -275,19 +318,6 @@ struct SlabButtonStyle: ButtonStyle {
 extension ButtonStyle where Self == SlabButtonStyle {
     static var slab: SlabButtonStyle { SlabButtonStyle() }
     static var slabOutline: SlabButtonStyle { SlabButtonStyle(filled: false) }
-}
-
-/// Ruhiger Textknopf („ändern“, „Umbenennen“).
-struct UnderlineLink: View {
-    let title: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
-        }
-        .buttonStyle(.plain)
-    }
 }
 
 /// Eine Seite der Textstellen-Klammer: offene eckige Klammer mit leicht runden Ecken.
@@ -620,6 +650,16 @@ struct FlowRow: Layout {
 }
 
 extension View {
+    /// Tippfläche von mindestens 44 pt für kleine Textknöpfe, ohne dass die Zeile höher wird.
+    func tapArea() -> some View {
+        padding(12).contentShape(Rectangle()).padding(-12)
+    }
+
+    /// Beim Scrollen läuft nichts unter Uhrzeit und Akku hindurch.
+    func coversStatusBar() -> some View {
+        overlay(alignment: .top) { Color.clear.frame(height: 1).background(Palette.paper, ignoresSafeAreaEdges: .top) }
+    }
+
     /// Fester Knopf unten: Haarlinie darüber, damit Text, der darunter hindurchscrollt, nicht abgeschnitten wirkt.
     func footerBar() -> some View {
         padding(.horizontal, 20).padding(.vertical, 10)

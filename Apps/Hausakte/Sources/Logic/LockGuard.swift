@@ -41,6 +41,10 @@ final class LockGuard {
         }
     }
 
+    static func style(_ appearance: Int) -> UIUserInterfaceStyle {
+        appearance == 1 ? .light : appearance == 2 ? .dark : .unspecified
+    }
+
     func release() {
         isLocked = false
         window?.isHidden = true
@@ -58,6 +62,8 @@ final class LockGuard {
         scene.windows.forEach { $0.endEditing(true) }
         let w = UIWindow(windowScene: scene)
         w.windowLevel = .alert + 1
+        // Das eigene Fenster kennt die Wahl unter „Ich“ (hell/dunkel) sonst nicht.
+        w.overrideUserInterfaceStyle = Self.style(UserDefaults.standard.integer(forKey: Prefs.appearanceKey))
         w.rootViewController = UIHostingController(rootView: LockView { [weak self] in self?.unlock() })
         w.isHidden = false
         window = w

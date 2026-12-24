@@ -8,6 +8,8 @@ import PhotoCore
 struct DocumentView: View {
     let docID: UUID
     @Environment(DocStore.self) private var store
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.dismiss) private var dismiss
     @State private var showText = false
     @State private var editDeadline = false
@@ -45,7 +47,7 @@ struct DocumentView: View {
     }
 
     private func metaLine(_ doc: Doc) -> Text {
-        let folder: Text = Text(doc.folder.title).foregroundColor(Palette.quiet).bold()
+        let folder: Text = Text(doc.folder.title).font(Typo.text(13, .semibold, .footnote)).foregroundColor(Palette.quiet)
         let rest: String = " · " + T("doc.meta", doc.reference, doc.created.numeric)
         return folder + Text(rest).foregroundColor(Palette.sub)
     }
@@ -53,7 +55,7 @@ struct DocumentView: View {
     private func content(_ doc: Doc) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(doc.title).font(Typo.title).foregroundStyle(Palette.ink)
+                Text(doc.title).font(Typo.title(for: doc.title)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 20)
                     .accessibilityAddTraits(.isHeader)
@@ -95,9 +97,10 @@ struct DocumentView: View {
 
                 details(doc).padding(.horizontal, 20).padding(.top, 18)
 
-                Button(T("doc.delete"), role: .destructive) { confirmDelete = true }
-                    .font(Typo.text(15, .semibold))
-                    .foregroundStyle(Palette.warn)
+                Button(role: .destructive) { confirmDelete = true } label: {
+                    Text(T("doc.delete")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.warn).tapArea()
+                }
+                .buttonStyle(.plain)
                     .padding(.horizontal, 20).padding(.top, 22)
             }
             .padding(.top, 4)
@@ -106,7 +109,7 @@ struct DocumentView: View {
         .sheet(isPresented: $editDeadline) {
             DeadlineEditor(deadline: doc.deadline, suggestedKind: doc.kind.usualDeadline) { new in
                 var d = doc
-                d.deadline = new
+                d.setDeadline(new)
                 store.update(d)
                 if new?.remind == true { Task { await ReminderPlanner.askAndPlan(store: store); status = await ReminderStatus.current() } }
             }
@@ -161,10 +164,20 @@ struct DocumentView: View {
     }
 
     private func detailRow(_ label: String, _ value: String, divider: Bool = true) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(label).font(Typo.text(16)).foregroundStyle(value.isEmpty ? Palette.ink : Palette.sub)
-            Spacer(minLength: 8)
-            Text(value).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink).multilineTextAlignment(.trailing)
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return HStack(spacing: 12) {
+            layout {
+                Text(label).font(Typo.fitting(label, 16, .regular, inset: 100))
+                    .foregroundStyle(value.isEmpty ? Palette.ink : Palette.sub)
+                if !stacked { Spacer(minLength: 8) }
+                if !value.isEmpty {
+                    Text(value).font(Typo.fitting(value, 16, .medium, inset: stacked ? 100 : 180)).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(stacked ? .leading : .trailing)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
         }
         .padding(.horizontal, 16).padding(.vertical, 14)
@@ -187,12 +200,15 @@ struct DocumentView: View {
     /// Frist: Datum groß (dringend: rot), Art und Erinnerung daneben, darunter die Textstelle.
     @ViewBuilder private func deadlineBlock(_ doc: Doc) -> some View {
         if let d = doc.deadline {
-            let days = daysUntil(d.date)
+            let days = daysUntil(d.date, from: nav.today)
+            let stacked = typeSize.isAccessibilitySize
+            let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
             let urgent = days <= 7
             let kindLabel: String = d.kind.label.prefix(1).uppercased() + String(d.kind.label.dropFirst())
             VStack(alignment: .leading, spacing: 10) {
                 Button { editDeadline = true } label: {
-                    HStack(alignment: .center, spacing: 14) {
+                    layout {
                         Text(d.date.dayMonth)
                             .font(Typo.hero(46))
                             .foregroundStyle(urgent ? Palette.warn : Palette.ink)
@@ -206,9 +222,12 @@ struct DocumentView: View {
                             Text(reminderText(d, docID: doc.id, status: status, "deadlines.reminds").capitalizedFirst)
                                 .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                         }
-                        Spacer(minLength: 4)
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
+                        if !stacked {
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -218,24 +237,74 @@ struct DocumentView: View {
                 } else {
                     Text(T("certainty.manual")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
                 }
+                if d.certainty == .likely { confirmButton(doc) }
             }
+        } else if doc.missingDeadline {
+            askForDeadline(doc)
         } else {
-            Button { editDeadline = true } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("deadline.enter")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.warn)
-                        Text(T("deadline.notFound")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
-                }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .dashedBox(Palette.warn)
-            }
-            .buttonStyle(.plain)
+            offerDeadline(doc)
         }
+    }
+
+    private func confirmButton(_ doc: Doc) -> some View {
+        // Ein Tipp genügt, wenn das gelesene Datum stimmt. Ist es falsch, führt der Tipp auf das Datum zum Ändern.
+        Button(T("deadline.confirm")) {
+            var checked = doc
+            checked.deadline?.certainty = .checked
+            store.update(checked)
+        }
+        .buttonStyle(.slabOutline)
+        .accessibilityIdentifier("confirmDeadline")
+    }
+
+    /// Diese Art Papier hat meist eine Frist: eintragen oder „Hat keine Frist“.
+    @ViewBuilder private func askForDeadline(_ doc: Doc) -> some View {
+        Button { editDeadline = true } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("deadline.enter")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.warn)
+                    Text(T("deadline.notFound")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dashedBox(Palette.warn)
+        }
+        .buttonStyle(.plain)
+        Button {
+            var none = doc
+            none.setDeadline(nil)
+            store.update(none)
+        } label: {
+            Text(T("deadline.none")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func offerDeadline(_ doc: Doc) -> some View {
+        // Hier wird keine Frist erwartet: anbieten, nicht mahnen.
+        Button { editDeadline = true } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("deadline.add")).font(Typo.fitting(T("deadline.add"), 16, .medium, inset: 100))
+                        .foregroundStyle(Palette.ink)
+                    if doc.noDeadline == true {
+                        Text(T("deadline.noneSet")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                    }
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 14)
+            .contentShape(Rectangle())
+            .surfaceBox()
+        }
+        .buttonStyle(.plain)
     }
 
     /// Deutlicher Umschalter „Original ansehen“ / „Text“.
@@ -252,8 +321,10 @@ struct DocumentView: View {
         Button(action: action) {
             Text(title).font(Typo.text(15, .semibold))
                 .foregroundStyle(on ? Palette.onInk : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 38)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .background(on ? Palette.ink : Color.clear, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

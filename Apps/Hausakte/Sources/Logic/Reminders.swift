@@ -79,7 +79,7 @@ enum ReminderPlanner {
     }
 
     static func key(_ docID: UUID, _ d: Deadline) -> String {
-        "\(docID.uuidString)|\(Int(d.date.timeIntervalSince1970))|\(d.leadDays)"
+        "\(docID.uuidString)|\(DayCode.string(d.date))|\(d.leadDays)"
     }
 
     static func ledger(_ defaults: UserDefaults = .standard) -> [String: Date] {

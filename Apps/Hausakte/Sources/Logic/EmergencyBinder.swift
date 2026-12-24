@@ -54,7 +54,7 @@ enum EmergencyBinder {
     }
 
     /// Seitenplan ohne Zeichnen (testbar): Seiten je Papier kommen aus `pages`.
-    static func plan(sections: [Section], hasContacts: Bool, pages: (Doc) -> Int) -> Plan {
+    static func plan(sections: [Section], hasContacts: Bool, contactPages: Int = 1, pages: (Doc) -> Int) -> Plan {
         let lineCount = sections.reduce(0) { $0 + 1 + $1.docs.count } + (hasContacts ? 1 : 0)
         let toc = tocPages(forLines: lineCount)
         var page = toc + 1
@@ -70,7 +70,7 @@ enum EmergencyBinder {
         if hasContacts {
             contactsPage = page
             entries.append(Entry(title: T("emergency.pdf.contacts"), page: page, isSection: true))
-            page += 1
+            page += contactPages
         }
         return Plan(tocPages: toc, entries: entries, contactsPage: contactsPage, totalPages: page - 1)
     }
@@ -110,7 +110,7 @@ enum EmergencyBinder {
                 docPDFs[doc.id] = pdf
             }
         }
-        let layout = plan(sections: sections, hasContacts: !contacts.isEmpty) { docPDFs[$0.id]?.pageCount ?? 0 }
+        let layout = plan(sections: sections, hasContacts: !contacts.isEmpty, contactPages: contactPages(contacts).count) { docPDFs[$0.id]?.pageCount ?? 0 }
 
         let front = PDFDocument(data: renderTOC(title: title, date: date, plan: layout)) ?? PDFDocument()
         let outline = PDFOutline()
@@ -137,12 +137,16 @@ enum EmergencyBinder {
                 outline.insertChild(sectionItem, at: outline.numberOfChildren)
             }
         }
-        if !contacts.isEmpty, let contactsDoc = PDFDocument(data: renderContacts(contacts)),
-           let page = contactsDoc.page(at: 0)?.copy() as? PDFPage {
-            front.insert(page, at: cursor)
+        if !contacts.isEmpty, let contactsDoc = PDFDocument(data: renderContacts(contacts)) {
+            let first = cursor
+            for i in 0..<contactsDoc.pageCount {
+                guard let page = contactsDoc.page(at: i)?.copy() as? PDFPage else { throw BuildError.failed }
+                front.insert(page, at: cursor)
+                cursor += 1
+            }
             let item = PDFOutline()
             item.label = T("emergency.pdf.contacts")
-            item.destination = PDFDestination(page: page, at: .zero)
+            if let page = front.page(at: first) { item.destination = PDFDestination(page: page, at: .zero) }
             outline.insertChild(item, at: outline.numberOfChildren)
         }
         front.outlineRoot = outline
@@ -152,16 +156,22 @@ enum EmergencyBinder {
 
     // MARK: Zeichnen
 
-    /// Projektstandard Design: nur Systemschrift.
+    /// Dieselbe Schrift wie in der App.
     private enum Face { case title, number, bold, regular }
     private static func font(_ face: Face, _ size: CGFloat) -> UIFont {
         switch face {
-        case .title: return .systemFont(ofSize: size, weight: .semibold)
-        case .number: return .monospacedDigitSystemFont(ofSize: size, weight: .medium)
-        case .bold: return .systemFont(ofSize: size, weight: .semibold)
-        case .regular: return .systemFont(ofSize: size, weight: .regular)
+        case .title, .bold: return Typo.uiFont(size, .semibold)
+        case .number: return Typo.uiFont(size, .medium)
+        case .regular: return Typo.uiFont(size)
         }
     }
+
+    /// Lange Titel im Verzeichnis enden mit „…“, statt mitten im Wort abzubrechen.
+    private static let oneLine: NSParagraphStyle = {
+        let style = NSMutableParagraphStyle()
+        style.lineBreakMode = .byTruncatingTail
+        return style
+    }()
 
     private static func renderTOC(title: String, date: Date, plan: Plan) -> Data {
         let a4 = PDFMaker.a4
@@ -202,7 +212,7 @@ enum EmergencyBinder {
                 for entry in slice {
                     let indent: CGFloat = entry.isSection ? 0 : 18
                     let f = entry.isSection ? font(.bold, 13) : font(.regular, 12)
-                    let text = NSAttributedString(string: entry.title, attributes: [.font: f, .foregroundColor: ink])
+                    let text = NSAttributedString(string: entry.title, attributes: [.font: f, .foregroundColor: ink, .paragraphStyle: oneLine])
                     let num = NSAttributedString(string: "\(entry.page)", attributes: [
                         .font: font(.number, 12), .foregroundColor: ink])
                     let numWidth = num.size().width
@@ -216,23 +226,55 @@ enum EmergencyBinder {
         }
     }
 
+    private static let contactMargin: CGFloat = 56
+    private static let contactHead: CGFloat = 48
+
+    /// Höhe einer Kontaktzeile samt Linie; lange Zeilen brechen um.
+    private static func contactHeight(_ line: String) -> CGFloat {
+        let width = PDFMaker.a4.width - 2 * contactMargin
+        let box = (line as NSString).boundingRect(with: CGSize(width: width, height: 600), options: [.usesLineFragmentOrigin],
+                                                  attributes: [.font: font(.regular, 14)], context: nil)
+        return max(box.height.rounded(.up), 18) + 14
+    }
+
+    /// Kontakte auf Seiten verteilt. Kein Kontakt fällt weg, auch nicht der dreißigste.
+    static func contactPages(_ contacts: [String]) -> [[String]] {
+        var pages: [[String]] = []
+        var y = CGFloat.infinity
+        for line in contacts {
+            let height = contactHeight(line)
+            if y + height > PDFMaker.a4.height - contactMargin {
+                pages.append([])
+                y = contactMargin + (pages.count == 1 ? contactHead : 0)
+            }
+            pages[pages.count - 1].append(line)
+            y += height
+        }
+        return pages
+    }
+
     private static func renderContacts(_ contacts: [String]) -> Data {
         let a4 = PDFMaker.a4
-        let margin: CGFloat = 56
+        let margin = contactMargin
         let ink = UIColor(red: 0.106, green: 0.118, blue: 0.141, alpha: 1)
         return UIGraphicsPDFRenderer(bounds: a4).pdfData { ctx in
-            ctx.beginPage()
-            var y = margin
-            let head = NSAttributedString(string: T("emergency.pdf.contacts"), attributes: [
-                .font: font(.title, 21), .foregroundColor: ink])
-            head.draw(at: CGPoint(x: margin, y: y))
-            y += 48
-            for line in contacts.prefix(24) {
-                let text = NSAttributedString(string: line, attributes: [.font: font(.regular, 14), .foregroundColor: ink])
-                text.draw(in: CGRect(x: margin, y: y, width: a4.width - 2 * margin, height: 22))
-                ink.withAlphaComponent(0.3).setFill()
-                UIRectFill(CGRect(x: margin, y: y + 24, width: a4.width - 2 * margin, height: 0.5))
-                y += 32
+            for (i, lines) in contactPages(contacts).enumerated() {
+                ctx.beginPage()
+                var y = margin
+                if i == 0 {
+                    let head = NSAttributedString(string: T("emergency.pdf.contacts"), attributes: [
+                        .font: font(.title, 21), .foregroundColor: ink])
+                    head.draw(at: CGPoint(x: margin, y: y))
+                    y += contactHead
+                }
+                for line in lines {
+                    let height = contactHeight(line)
+                    let text = NSAttributedString(string: line, attributes: [.font: font(.regular, 14), .foregroundColor: ink])
+                    text.draw(in: CGRect(x: margin, y: y, width: a4.width - 2 * margin, height: height - 8))
+                    ink.withAlphaComponent(0.3).setFill()
+                    UIRectFill(CGRect(x: margin, y: y + height - 8, width: a4.width - 2 * margin, height: 0.5))
+                    y += height
+                }
             }
         }
     }

@@ -16,6 +16,9 @@
 15-export -shotStage 2 -seedDemo YES -startTab me -shotScreen export
 22-papiere-suche -shotStage 2 -seedDemo YES -startTab archive -shotSearch Berger
 23-mappe-wohnen -shotStage 2 -seedDemo YES -startTab archive -shotScreen mappe
+30-mappe-versicherung -shotStage 2 -seedDemo YES -startTab archive -shotScreen mappe -shotFolder insurance
+31-fristen-abgelaufen -shotStage 2 -seedDemo YES -startTab deadlines -shotOverdue YES
+32-akte-abgelaufen -shotStage 2 -seedDemo YES -startTab archive -shotOverdue YES
 24-fristen-erlaubt -shotStage 2 -seedDemo YES -startTab deadlines -shotReminders YES
 25-loeschen -shotStage 2 -seedDemo YES -startTab me -shotScreen loeschen
 20-akte-grosse-schrift -shotStage 2 -seedDemo YES -startTab archive -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
@@ -24,9 +27,13 @@
 16-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
 26-fr-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotScreen ichunten -app.language fr
 29-fristen-grosse-schrift -shotStage 2 -seedDemo YES -startTab deadlines -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+33-papier-grosse-schrift -shotStage 2 -seedDemo YES -shotScreen papier -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+34-mappe-grosse-schrift -shotStage 2 -seedDemo YES -startTab archive -shotScreen mappe -shotFolder insurance -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+35-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
 dark
 7-akte-dunkel -shotStage 2 -seedDemo YES -startTab archive
 27-begruessung-dunkel -shotStage 0
 28-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+36-papier-dunkel -shotStage 2 -seedDemo YES -shotScreen papier
 light
 19-leere-akte -shotStage 2 -seedDemo YES -startTab archive -shotScreen leer

@@ -6,9 +6,11 @@ import PhotoCore
 struct ArchiveView: View {
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
-    /// Nur für Bildschirmfotos der CI: `-shotSearch <Wort>` und `-shotScreen mappe` (Mappe „Wohnen“ offen).
+    /// Nur für Bildschirmfotos der CI: `-shotSearch <Wort>` und `-shotScreen mappe` (Mappe „Wohnen“ offen,
+    /// mit `-shotFolder <Mappe>` eine andere).
     @State private var query = UserDefaults.standard.string(forKey: "shotSearch") ?? ""
-    @State private var path: [Folder] = UserDefaults.standard.string(forKey: "shotScreen") == "mappe" ? [.home] : []
+    @State private var path: [Folder] = UserDefaults.standard.string(forKey: "shotScreen") == "mappe"
+        ? [UserDefaults.standard.string(forKey: "shotFolder").flatMap(Folder.init(rawValue:)) ?? .home] : []
     @State private var confirmRebuild = false
 
     var body: some View {
@@ -125,11 +127,29 @@ struct ArchiveView: View {
         .padding(.horizontal, 20).padding(.top, 12)
     }
 
+    /// Vorbei und nicht abgehakt: eine Zeile, die zu „Fristen“ führt.
+    private func overdueRow(_ count: Int) -> some View {
+        Button { nav.tab = .deadlines } label: {
+            HStack(spacing: 10) {
+                Text(T("archive.overdue", count)).font(Typo.text(16, .semibold)).foregroundStyle(Palette.warn)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
+            }
+            .padding(.horizontal, 16).frame(minHeight: 48)
+            .contentShape(Rectangle())
+            .surfaceBox(16)
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 20).padding(.top, 18)
+    }
+
     @ViewBuilder private var overview: some View {
-        let upcoming = store.upcoming()
+        let upcoming = store.upcoming(from: nav.today)
+        let overdue = store.overdue(from: nav.today)
+        if !overdue.isEmpty { overdueRow(overdue.count) }
         if let next = upcoming.first {
             Button { nav.openDoc = next } label: {
-                NextDeadlineCard(doc: next, pdfURL: store.pdfURL(for: next))
+                NextDeadlineCard(doc: next, pdfURL: store.pdfURL(for: next), today: nav.today)
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 20).padding(.top, 18)
@@ -137,13 +157,14 @@ struct ArchiveView: View {
                 Button { nav.tab = .deadlines } label: {
                     Text(T("archive.allDeadlines", upcoming.count))
                         .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .trailing)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(.horizontal, 20).padding(.top, 8)
+                .padding(.horizontal, 20)
             }
         } else {
-            Text(T("archive.noDeadlines")).font(Typo.text(15)).foregroundStyle(Palette.sub)
+            Text(overdue.isEmpty && store.doneDeadlines.isEmpty ? T("archive.noDeadlines") : T("deadlines.noneUpcoming")).font(Typo.text(15)).foregroundStyle(Palette.sub)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
@@ -174,7 +195,7 @@ struct FirstPaperCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("archive.empty.title")).font(Typo.text(22, .semibold, .title2)).foregroundStyle(Palette.ink)
+            Text(T("archive.empty.title")).font(Typo.fitting(T("archive.empty.title"), 22, .semibold, .title2, inset: 80)).foregroundStyle(Palette.ink)
             Text(T("archive.empty.body")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
                 .padding(.top, 8)
             Button(T("archive.empty.scan")) { nav.request = .scan }
@@ -202,10 +223,11 @@ struct FirstPaperCard: View {
 struct NextDeadlineCard: View {
     let doc: Doc
     let pdfURL: URL
+    let today: Date
 
     var body: some View {
         let d = doc.deadline
-        let days = d.map { daysUntil($0.date) } ?? 0
+        let days = d.map { daysUntil($0.date, from: today) } ?? 0
         VStack(alignment: .leading, spacing: 6) {
             Text(T("archive.heroNext", daysLeftText(days)))
                 .font(Typo.text(14, .semibold, .subheadline))
@@ -215,7 +237,7 @@ struct NextDeadlineCard: View {
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.4)
             Text(doc.title + " · " + (d?.kind.label ?? ""))
-                .font(Typo.text(16, .semibold))
+                .font(Typo.fitting(doc.title, 16, inset: 76))
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let d { DeadlineProof(deadline: d, pdfURL: pdfURL).padding(.top, 8) }
@@ -257,7 +279,7 @@ struct FolderRow: View {
         HStack(spacing: 14) {
             if !isFresh, !typeSize.isAccessibilitySize { PageThumb(url: docs.first.map { store.pdfURL(for: $0) }) }
             VStack(alignment: .leading, spacing: 3) {
-                Text(folder.title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                Text(folder.title).font(Typo.fitting(folder.title, 17, inset: typeSize.isAccessibilitySize ? 136 : 210)).foregroundStyle(Palette.ink)
                 Text(docs.isEmpty ? T("folder.empty") : T("me.papers", docs.count))
                     .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                 if !completeness.missing.isEmpty, !isFresh {
@@ -292,7 +314,7 @@ struct RecentRow: View {
         HStack(spacing: 12) {
             if !typeSize.isAccessibilitySize { PageThumb(url: store.pdfURL(for: doc)) }
             VStack(alignment: .leading, spacing: 2) {
-                Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
+                Text(doc.title).font(Typo.fitting(doc.title, 16, inset: typeSize.isAccessibilitySize ? 100 : 176)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(doc.folder.title + " · " + doc.created.dayMonth)
                     .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
@@ -311,6 +333,7 @@ struct SearchResults: View {
     let query: String
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let hits = store.search(query)
@@ -323,20 +346,19 @@ struct SearchResults: View {
                 ForEach(Array(hits.enumerated()), id: \.element.id) { i, doc in
                     Button { nav.openDoc = doc } label: {
                         HStack(alignment: .top, spacing: 12) {
-                            PageThumb(url: store.pdfURL(for: doc))
+                            if !typeSize.isAccessibilitySize { PageThumb(url: store.pdfURL(for: doc)) }
                             VStack(alignment: .leading, spacing: 4) {
-                                HStack(alignment: .firstTextBaseline) {
-                                    Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
-                                        .multilineTextAlignment(.leading)
-                                    Spacer(minLength: 8)
-                                    Text(doc.folder.title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
-                                        .fixedSize()
-                                }
+                                Text(doc.title).font(Typo.fitting(doc.title, 16, inset: typeSize.isAccessibilitySize ? 72 : 148))
+                                    .foregroundStyle(Palette.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(doc.folder.title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
                                 if let snippet = store.snippet(in: doc, for: query) {
                                     QuoteBracket(text: snippet)
                                         .lineLimit(2)
                                 }
                             }
+                            .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
                         }
                         .padding(.vertical, 10).padding(.horizontal, 16)
                         .contentShape(Rectangle())

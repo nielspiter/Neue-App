@@ -140,7 +140,7 @@
 "filing.idNote" = "Ausweiskopie: Bewahren Sie sie für den eigenen Gebrauch auf. Prüfen Sie vor dem Teilen, welche Angaben der Empfänger benötigt.";
 "person.household" = "Ganzer Haushalt";
 "lock.reason" = "Akte entsperren";
-"lock.title" = "Gesperrt mit Face ID";
+"lock.title" = "Ihre Akte ist gesperrt";
 "lock.unlock" = "Entsperren";
 "me.stamp.title" = "Auf Ihrem iPhone, nicht bei uns";
 "me.stamp.body" = "Folenda überträgt keine Papiere und braucht kein Konto. Nur Ihr eigenes iPhone-Backup, etwa bei iCloud, sichert die Akte mit.";
@@ -150,7 +150,7 @@
 "me.addPerson" = "Person hinzufügen";
 "me.personName" = "Vorname";
 "me.settings" = "Einstellungen";
-"me.faceID" = "Sperre mit Face ID";
+"me.faceID" = "Sperre mit Face ID oder Code";
 "me.reminders" = "Erinnerungen an Fristen";
 "me.voll" = "Voll";
 "me.price.both" = "%@ im Jahr oder %@ einmalig";
@@ -250,7 +250,7 @@
 "me.price.year" = "%@ im Jahr";
 "me.price.once" = "%@ einmalig";
 "me.price.none" = "Papiere ohne Limit, alle Notfallmappen";
-"me.reminders.blocked" = "Mitteilungen sind noch nicht erlaubt. Das geht unter „Fristen“.";
+"me.reminders.blocked" = "Mitteilungen sind nicht erlaubt. Bis dahin kommt keine Erinnerung.";
 "me.removePerson" = "Aus dem Haushalt entfernen";
 "me.data" = "Ihre Daten";
 "me.delete" = "Alle Daten löschen";
@@ -276,7 +276,7 @@
 "access.binders" = "Notfallmappe";
 "access.family" = "Familie";
 "access.all" = "alle, auch eigene";
-"access.basics" = "Fristen, Suche, Export, Face ID";
+"access.basics" = "Fristen, Suche, Export, Sperre";
 "access.clean" = "Ohne Werbung und Wasserzeichen";
 "access.free" = "Gratis";
 "access.included" = "enthalten";
@@ -305,3 +305,20 @@
 "access.none.body" = "Zu diesem Apple Account gibt es für Folenda kein aktives Abo und keinen Einmalkauf.";
 "tab.emergency.short" = "Notfallmappe";
 "deadline.enterRow" = "Frist bitte eintragen";
+
+/* Dritter Durchgang (24.12.2026) */
+"certainty.checked" = "von Ihnen geprüft";
+"deadline.confirm" = "Datum stimmt";
+"deadline.none" = "Hat keine Frist";
+"deadline.noneSet" = "Ohne Frist abgelegt";
+"deadline.add" = "Frist eintragen";
+"deadlines.overdue" = "Abgelaufen";
+"deadlines.noneUpcoming" = "Zurzeit steht keine Frist an.";
+"archive.overdue" = "Abgelaufen: %d";
+"filing.discard.title" = "Dieses Papier verwerfen?";
+"filing.discard.body" = "Die Seiten werden nicht abgelegt.";
+"emergency.creating" = "PDF wird erstellt …";
+"access.unreachable.title" = "Apple hat nicht geantwortet";
+"access.unreachable.body" = "Ob es einen Kauf gibt, ist deshalb noch offen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal.";
+"access.error.body" = "Sehen Sie unter „Ich“ nach, ob „Voll“ schon aktiv ist. Wenn nicht, versuchen Sie es noch einmal.";
+"filing.remindLead" = "Zeitpunkt";

@@ -45,6 +45,9 @@ struct FilingView: View {
     @State private var titleParts: [String] = []
     @State private var editDeadline = false
     @State private var saveFailed = false
+    @State private var confirmDiscard = false
+    /// Schon abgelegt: Ein zweiter Tipp, während sich die Seite schließt, legt das Papier nicht doppelt ab.
+    @State private var isFiled = false
     @State private var status: ReminderStatus = .notAsked
 
     var body: some View {
@@ -59,7 +62,7 @@ struct FilingView: View {
             .background(Palette.paper.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.discard"), action: onClose).foregroundStyle(Palette.ink)
+                    Button(T("common.discard")) { confirmDiscard = true }.foregroundStyle(Palette.ink)
                 }
             }
         }
@@ -74,6 +77,12 @@ struct FilingView: View {
             }
         }
         .alert(T("filing.saveFailed"), isPresented: $saveFailed) { Button(T("common.close"), role: .cancel) {} }
+        .alert(T("filing.discard.title"), isPresented: $confirmDiscard) {
+            Button(T("common.discard"), role: .destructive, action: onClose)
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("filing.discard.body"))
+        }
     }
 
     private var working: some View {
@@ -130,7 +139,7 @@ struct FilingView: View {
             VStack(alignment: .leading, spacing: 4) {
                 TextField(T("filing.titlePlaceholder"), text: Binding(
                     get: { draft?.title ?? "" }, set: { draft?.title = $0.replacingOccurrences(of: "\n", with: " "); touched.insert("title") }), axis: .vertical)
-                    .font(Typo.head(32))
+                    .font(Typo.fitting(d.title.isEmpty ? T("filing.titlePlaceholder") : d.title, 24, .semibold, .title2, inset: 118))
                     .lineLimit(1...4)
                     .textInputAutocapitalization(.words)
                     .foregroundStyle(Palette.ink)
@@ -153,7 +162,7 @@ struct FilingView: View {
     /// Titel-Bausteine aus dem erkannten Text (Art, Aussteller, Datum) zum Antippen.
     @ViewBuilder private var titleChips: some View {
         if !titleParts.isEmpty {
-            FlowRow(spacing: 8) {
+            FlowRow(spacing: 6) {
                 ForEach(titleParts, id: \.self) { part in
                     let on = (draft?.title ?? "").contains(part)
                     Button {
@@ -163,11 +172,14 @@ struct FilingView: View {
                             .foregroundStyle(on ? Palette.onInk : Palette.ink)
                             .padding(.horizontal, 12).padding(.vertical, 6)
                             .background(on ? Palette.ink : Palette.surface, in: Capsule())
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 20).padding(.top, 12)
+            .padding(.horizontal, 20).padding(.top, 6)
+            .accessibilityElement(children: .contain)
             .accessibilityLabel(T("filing.titleParts"))
         }
     }
@@ -258,7 +270,7 @@ struct FilingView: View {
 
             row(T("filing.folder")) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(d.folder.title).font(Typo.text(17, .semibold))
+                    Text(d.folder.title).font(Typo.fitting(d.folder.title, 17, inset: 160))
                     if d.folderCertainty == .likely {
                         TagChip(text: T("certainty.check"), color: Palette.warn)
                     }
@@ -306,7 +318,7 @@ struct FilingView: View {
                     Text(remindLine(dl))
                 } change: {
                     Menu {
-                        ForEach([7, 14, 28, 60, 90], id: \.self) { days in
+                        ForEach(Deadline.leadChoices(including: dl.leadDays), id: \.self) { days in
                             Button(leadText(days)) { draft?.deadline?.leadDays = days; draft?.deadline?.remind = true }
                         }
                         Button(T("remind.off")) { draft?.deadline?.remind = false }
@@ -320,6 +332,8 @@ struct FilingView: View {
 
     private var changeLabel: some View {
         Text(T("common.change")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
+            .lineLimit(1).fixedSize()
+            .tapArea()
     }
 
     private func capitalized(_ s: String) -> String {
@@ -331,6 +345,7 @@ struct FilingView: View {
         case .sure: return T("certainty.sureShort")
         case .likely: return T("certainty.check")
         case .manual: return T("certainty.manual")
+        case .checked: return T("certainty.checked")
         }
     }
 
@@ -373,16 +388,17 @@ struct FilingView: View {
         return onTime ? T("remind.when", at.numeric, leadText(d.leadDays)) : at.numeric
     }
 
-    private func leadText(_ days: Int) -> String {
-        days % 30 == 0 && days >= 60 ? T("lead.months", days / 30) : days % 7 == 0 ? T("lead.weeks", days / 7) : T("lead.days", days)
-    }
-
     /// Erst die PDF (sofort ansehbar und ablegbar), dann die Texterkennung; ihr Ergebnis füllt nur Felder,
     /// die der Nutzer nicht selbst geändert hat.
     private func process() async {
         guard draft == nil else { return }
-        previews = source.previews()
-        let pdf = source.pdfData(), count = source.pageCount
+        let source = self.source
+        let made = await Task.detached(priority: .userInitiated) {
+            (previews: source.previews(), pdf: source.pdfData(), count: source.pageCount)
+        }.value
+        guard draft == nil else { return }
+        previews = made.previews
+        let pdf = made.pdf, count = made.count
         let hint = store.docs.isEmpty ? Prefs.firstFolder() : nil
         draft = FilingDraft.make(pageTexts: [], pdf: pdf, pageCount: count, hint: hint)
         let texts = await source.texts()
@@ -405,11 +421,14 @@ struct FilingView: View {
     }
 
     private func file() {
-        guard let d = draft else { return }
+        guard let d = draft, !isFiled else { return }
         // Was der Nutzer nicht selbst gesetzt hat, darf die Erkennung nach dem Ablegen noch füllen.
         let open = Doc.OpenField.allCases.filter { !touched.contains($0.rawValue) }
-        let doc = Doc(title: d.title.isEmpty ? d.kind.title : d.title, kind: d.kind, folder: d.folder, personID: d.personID,
+        var doc = Doc(title: d.title.isEmpty ? d.kind.title : d.title, kind: d.kind, folder: d.folder, personID: d.personID,
                       pageCount: d.pageCount, pageTexts: d.pageTexts, deadline: d.deadline, openFields: recognizing ? open : nil)
+        // Frist selbst entfernt: Dieses Papier hat keine, also später nicht danach fragen.
+        if d.deadline == nil, touched.contains("deadline") { doc.noDeadline = true }
+        let hadDeadline = d.deadline != nil
         let saved: Doc
         do {
             saved = try store.add(doc, pdf: d.pdf)
@@ -417,44 +436,87 @@ struct FilingView: View {
             saveFailed = true
             return
         }
+        isFiled = true
         // Erkennung noch nicht fertig: im Hintergrund zu Ende führen, das Papier ist schon abgelegt.
         if recognizing {
             Task { [store] in
                 await store.readText(of: saved.id)
                 // Erst jetzt eine Frist gefunden: jetzt um Erlaubnis bitten, sonst bliebe die Erinnerung aus.
-                if doc.deadline == nil, store.docs.first(where: { $0.id == saved.id })?.deadline?.remind == true {
+                if !hadDeadline, store.docs.first(where: { $0.id == saved.id })?.deadline?.remind == true {
                     await ReminderPlanner.askAndPlan(store: store)
                 }
             }
         }
         Haptics.success()
         core.notePositiveMoment()
-        if doc.deadline?.remind == true {
+        if d.deadline?.remind == true {
             Task { [store] in await ReminderPlanner.askAndPlan(store: store) }
         }
         onClose()
     }
 }
 
-/// Frist selbst eintragen oder ändern. Selbst eingetragene Fristen heißen „von Ihnen eingetragen“ (keine Textstelle).
+/// Wie lange vorher erinnert wird, z. B. „4 Wochen vorher“.
+func leadText(_ days: Int) -> String {
+    if days >= 60, days % 30 == 0 { return T("lead.months", days / 30) }
+    return days % 7 == 0 ? T("lead.weeks", days / 7) : T("lead.days", days)
+}
+
+extension Deadline {
+    /// Auswahl für den Vorlauf; der jetzige Wert ist immer dabei.
+    static func leadChoices(including current: Int) -> [Int] { Set([7, 14, 28, 60, 90, current]).sorted() }
+
+    /// Ergebnis des Fristen-Blatts. Bleiben Art und Datum gleich, bleibt die Textstelle; ein unklarer Fund gilt damit als
+    /// geprüft. Ein anderes Datum hat keinen Beleg im Papier mehr und heißt „von Ihnen eingetragen“.
+    static func edited(from old: Deadline?, kind: Kind, date: Date, leadDays: Int, remind: Bool) -> Deadline {
+        guard var new = old, new.kind == kind, DateScan.calendar.isDate(new.date, inSameDayAs: date) else {
+            return Deadline(kind: kind, date: date, certainty: .manual, leadDays: leadDays, remind: remind)
+        }
+        if new.certainty == .likely { new.certainty = .checked }
+        new.leadDays = leadDays
+        new.remind = remind
+        return new
+    }
+}
+
+/// Frist eintragen, prüfen oder ändern.
 struct DeadlineEditor: View {
     let deadline: Deadline?
-    let suggestedKind: Deadline.Kind
     let onSave: (Deadline?) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var kind: Deadline.Kind = .expires
-    @State private var date = Date()
-    @State private var remind = true
+    @State private var kind: Deadline.Kind
+    @State private var date: Date
+    @State private var leadDays: Int
+    @State private var remind: Bool
+
+    init(deadline: Deadline?, suggestedKind: Deadline.Kind, onSave: @escaping (Deadline?) -> Void) {
+        self.deadline = deadline
+        self.onSave = onSave
+        let kind = deadline?.kind ?? suggestedKind
+        _kind = State(initialValue: kind)
+        _date = State(initialValue: deadline?.date ?? Calendar.current.date(byAdding: .year, value: 1, to: .now) ?? .now)
+        _leadDays = State(initialValue: deadline?.leadDays ?? kind.defaultLeadDays)
+        _remind = State(initialValue: deadline?.remind ?? true)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                Picker(T("deadline.kind"), selection: $kind) {
-                    ForEach(Deadline.Kind.allCases, id: \.self) { Text($0.label).tag($0) }
+                Section {
+                    Picker(T("deadline.kind"), selection: $kind) {
+                        ForEach(Deadline.Kind.allCases, id: \.self) { Text($0.label.capitalizedFirst).tag($0) }
+                    }
+                    DatePicker(T("deadline.date"), selection: $date, displayedComponents: .date)
                 }
-                DatePicker(T("deadline.date"), selection: $date, displayedComponents: .date)
-                Toggle(T("filing.remind"), isOn: $remind)
+                Section {
+                    Toggle(T("filing.remind"), isOn: $remind)
+                    if remind {
+                        Picker(T("filing.remindLead"), selection: $leadDays) {
+                            ForEach(Deadline.leadChoices(including: leadDays), id: \.self) { Text(leadText($0)).tag($0) }
+                        }
+                    }
+                }
                 if deadline != nil {
                     Button(T("deadline.remove"), role: .destructive) {
                         onSave(nil)
@@ -462,6 +524,7 @@ struct DeadlineEditor: View {
                     }
                 }
             }
+            .font(Typo.text(17))
             .tint(Palette.tab)
             .scrollContentBackground(.hidden)
             .background(Palette.paper.ignoresSafeArea())
@@ -471,22 +534,15 @@ struct DeadlineEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
-                        var new = Deadline(kind: kind, date: date, certainty: .manual, remind: remind)
-                        // Gleiche Frist, nur anderes Datum: Textstelle bleibt sichtbar, gilt aber als von Hand geändert.
-                        if let old = deadline, old.kind == kind, Calendar.current.isDate(old.date, inSameDayAs: date) {
-                            new = old
-                            new.remind = remind
-                        }
-                        onSave(new)
+                        onSave(Deadline.edited(from: deadline, kind: kind, date: date, leadDays: leadDays, remind: remind))
                         dismiss()
                     }
                 }
             }
         }
-        .onAppear {
-            kind = deadline?.kind ?? suggestedKind
-            date = deadline?.date ?? Calendar.current.date(byAdding: .year, value: 1, to: .now) ?? .now
-            remind = deadline?.remind ?? true
+        // Andere Art, anderer üblicher Vorlauf (nur solange der alte Wert der übliche war).
+        .onChange(of: kind) { old, new in
+            if leadDays == old.defaultLeadDays { leadDays = new.defaultLeadDays }
         }
         .presentationDetents([.medium, .large])
     }

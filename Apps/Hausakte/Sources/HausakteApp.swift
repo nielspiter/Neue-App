@@ -1,13 +1,25 @@
 import SwiftUI
+import UserNotifications
 import PhotoCore
 
 @main
 struct HausakteApp: App {
     @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
-    @State private var store = DocStore()
-    @State private var nav = AppNav()
+    @State private var store: DocStore
+    @State private var nav: AppNav
     /// Sprachauswahl unter „Ich“: Wechsel zeichnet die ganze App neu, ohne Neustart. Reiter und Papier bleiben (`nav`).
     @AppStorage(AppLang.key) private var language = ""
+    private let notifications: NotificationOpener
+
+    init() {
+        let store = DocStore(), nav = AppNav()
+        _store = State(initialValue: store)
+        _nav = State(initialValue: nav)
+        // Vor dem Ende des Starts setzen, sonst geht der Tipp auf eine Mitteilung bei beendeter App verloren.
+        notifications = NotificationOpener { id in nav.openPaper(id, in: store) }
+        UNUserNotificationCenter.current().delegate = notifications
+        Typo.styleSystemBars()
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -17,6 +29,7 @@ struct HausakteApp: App {
                 .environment(nav)
                 .environment(\.theme, AppRecipe.theme)
                 .environment(\.locale, AppLang.locale)
+                .dynamicTypeSize(...Typo.largest)
                 .id(language)
         }
     }
@@ -54,7 +67,35 @@ struct AppRoot: View {
             FullAccessView { core.isPaywallPresented = false }
                 .environment(core)
                 .environment(\.locale, AppLang.locale)
+                .dynamicTypeSize(...Typo.largest)
         }
+    }
+}
+
+/// Tipp auf eine Erinnerung öffnet das Papier, um das es geht. Ist Folenda gerade offen, erscheint die Mitteilung trotzdem.
+final class NotificationOpener: NSObject, UNUserNotificationCenterDelegate {
+    private let openPaper: @MainActor (UUID) -> Void
+
+    init(openPaper: @escaping @MainActor (UUID) -> Void) { self.openPaper = openPaper }
+
+    /// Papier zu einer Mitteilung von `ReminderPlanner`; `nil` bei allen anderen.
+    static func docID(_ identifier: String) -> UUID? {
+        guard identifier.hasPrefix(ReminderPlanner.prefix) else { return nil }
+        return UUID(uuidString: String(identifier.dropFirst(ReminderPlanner.prefix.count)))
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        let id = Self.docID(response.notification.request.identifier)
+        Task { @MainActor in
+            if let id { openPaper(id) }
+            completionHandler()
+        }
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
     }
 }
 
@@ -86,4 +127,18 @@ final class AppNav {
     /// Scannen oder Einlesen von überall starten.
     enum Request { case scan, photos, files }
     var request: Request?
+    /// Heute, 0 Uhr. Ansichten mit Resttagen lesen diesen Wert, damit sie sich nach Mitternacht neu zeichnen.
+    private(set) var today = Calendar.current.startOfDay(for: .now)
+
+    func refreshDay(now: Date = .now) {
+        let day = Calendar.current.startOfDay(for: now)
+        if day != today { today = day }
+    }
+
+    /// Papier zu einer Erinnerung öffnen. Gibt es das Papier nicht mehr, bleibt es bei „Fristen“.
+    func openPaper(_ id: UUID, in store: DocStore) {
+        if store.isUnreadable { store.load() }
+        tab = .deadlines
+        openDoc = store.docs.first { $0.id == id }
+    }
 }

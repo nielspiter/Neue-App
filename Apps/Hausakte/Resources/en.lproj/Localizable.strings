@@ -140,7 +140,7 @@
 "filing.idNote" = "ID copy: keep it for personal use. Before sharing, check which details the recipient needs.";
 "person.household" = "Whole household";
 "lock.reason" = "Unlock the archive";
-"lock.title" = "Locked with Face ID";
+"lock.title" = "Your archive is locked";
 "lock.unlock" = "Unlock";
 "me.stamp.title" = "On your iPhone, not with us";
 "me.stamp.body" = "Folenda sends no documents anywhere and needs no account. Only your own iPhone backup, for example in iCloud, includes the archive.";
@@ -150,7 +150,7 @@
 "me.addPerson" = "Add person";
 "me.personName" = "First name";
 "me.settings" = "Settings";
-"me.faceID" = "Lock with Face ID";
+"me.faceID" = "Lock with Face ID or passcode";
 "me.reminders" = "Deadline reminders";
 "me.voll" = "Full";
 "me.price.both" = "%@ per year or a one-time payment of %@";
@@ -250,7 +250,7 @@
 "me.price.year" = "%@ per year";
 "me.price.once" = "%@ one-time";
 "me.price.none" = "Unlimited documents, all emergency files";
-"me.reminders.blocked" = "Notifications aren’t allowed yet. You can do that under “Deadlines”.";
+"me.reminders.blocked" = "Notifications aren’t allowed. Until they are, no reminder will arrive.";
 "me.removePerson" = "Remove from household";
 "me.data" = "Your data";
 "me.delete" = "Delete all data";
@@ -276,7 +276,7 @@
 "access.binders" = "Emergency file";
 "access.family" = "family";
 "access.all" = "all, plus custom";
-"access.basics" = "Deadlines, search, export, Face ID";
+"access.basics" = "Deadlines, search, export, lock";
 "access.clean" = "No ads, no watermark";
 "access.free" = "Free";
 "access.included" = "included";
@@ -305,3 +305,20 @@
 "access.none.body" = "This Apple Account has no active subscription or one-time purchase for Folenda.";
 "tab.emergency.short" = "Emergency";
 "deadline.enterRow" = "Please enter the deadline";
+
+/* Dritter Durchgang (24.12.2026) */
+"certainty.checked" = "checked by you";
+"deadline.confirm" = "Date is right";
+"deadline.none" = "Has no deadline";
+"deadline.noneSet" = "Filed without a deadline";
+"deadline.add" = "Add a deadline";
+"deadlines.overdue" = "Overdue";
+"deadlines.noneUpcoming" = "No deadline coming up right now.";
+"archive.overdue" = "Overdue: %d";
+"filing.discard.title" = "Discard this document?";
+"filing.discard.body" = "The pages will not be filed.";
+"emergency.creating" = "Creating the PDF …";
+"access.unreachable.title" = "Apple did not respond";
+"access.unreachable.body" = "So it is still open whether there is a purchase. Check your internet connection and try again.";
+"access.error.body" = "Check under “Me” whether “Full” is already active. If not, please try again.";
+"filing.remindLead" = "When";

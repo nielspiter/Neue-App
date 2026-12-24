@@ -15,7 +15,15 @@ enum AppRecipe {
     /// Kennung für den Kern (Speicher-Schlüssel, Bezahlseite). Kein KI-Dienst: Alles läuft auf dem iPhone.
     static let appID = "hausakte"
 
-    static let theme: Theme = Theme(
+    /// Schrift und Seitenfarbe gelten auch für alles, was der Kern zeichnet.
+    static let theme: Theme = {
+        var theme = base
+        theme.typeface = Theme.Typeface(regular: "HankenGrotesk-Regular", strong: "HankenGrotesk-SemiBold")
+        theme.page = Palette.paper
+        return theme
+    }()
+
+    private static let base: Theme = Theme(
         accent: Palette.tab,
         accentSecondary: Palette.ink,
         onAccent: Palette.onTab,

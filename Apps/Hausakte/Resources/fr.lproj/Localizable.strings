@@ -140,7 +140,7 @@
 "filing.idNote" = "Copie de pièce d'identité : à conserver pour votre usage personnel. Avant tout envoi, vérifiez les informations nécessaires au destinataire.";
 "person.household" = "Tout le foyer";
 "lock.reason" = "Déverrouiller les archives";
-"lock.title" = "Verrouillage par Face ID";
+"lock.title" = "Vos archives sont verrouillées";
 "lock.unlock" = "Déverrouiller";
 "me.stamp.title" = "Sur votre iPhone, pas chez nous";
 "me.stamp.body" = "Folenda ne transmet aucun document et n’exige aucun compte. Seule votre propre sauvegarde d’iPhone, par exemple sur iCloud, inclut les archives.";
@@ -150,7 +150,7 @@
 "me.addPerson" = "Ajouter une personne";
 "me.personName" = "Prénom";
 "me.settings" = "Réglages";
-"me.faceID" = "Verrouiller avec Face ID";
+"me.faceID" = "Verrouiller avec Face ID ou le code";
 "me.reminders" = "Rappels d'échéances";
 "me.voll" = "Complet";
 "me.price.both" = "%@ par an ou %@ en une fois";
@@ -250,7 +250,7 @@
 "me.price.year" = "%@ par an";
 "me.price.once" = "%@ en une fois";
 "me.price.none" = "Documents illimités, tous les dossiers d’urgence";
-"me.reminders.blocked" = "Les notifications ne sont pas encore autorisées. Cela se fait sous « Échéances ».";
+"me.reminders.blocked" = "Les notifications ne sont pas autorisées. D’ici là, aucun rappel n’arrivera.";
 "me.removePerson" = "Retirer du foyer";
 "me.data" = "Vos données";
 "me.delete" = "Supprimer toutes les données";
@@ -276,7 +276,7 @@
 "access.binders" = "Dossier d’urgence";
 "access.family" = "famille";
 "access.all" = "tous, et sur mesure";
-"access.basics" = "Échéances, recherche, export, Face ID";
+"access.basics" = "Échéances, recherche, export, verrouillage";
 "access.clean" = "Sans publicité ni filigrane";
 "access.free" = "Gratuit";
 "access.included" = "inclus";
@@ -305,3 +305,20 @@
 "access.none.body" = "Ce compte Apple n’a ni abonnement actif ni achat unique pour Folenda.";
 "tab.emergency.short" = "Urgence";
 "deadline.enterRow" = "Échéance à saisir";
+
+/* Dritter Durchgang (24.12.2026) */
+"certainty.checked" = "vérifié par vous";
+"deadline.confirm" = "La date est juste";
+"deadline.none" = "Sans échéance";
+"deadline.noneSet" = "Classé sans échéance";
+"deadline.add" = "Ajouter une échéance";
+"deadlines.overdue" = "Échéances passées";
+"deadlines.noneUpcoming" = "Aucune échéance à venir pour le moment.";
+"archive.overdue" = "Échéances passées : %d";
+"filing.discard.title" = "Abandonner ce document ?";
+"filing.discard.body" = "Les pages ne seront pas classées.";
+"emergency.creating" = "Création du PDF…";
+"access.unreachable.title" = "Apple n’a pas répondu";
+"access.unreachable.body" = "Nous ne savons donc pas encore s’il existe un achat. Vérifiez votre connexion Internet et réessayez.";
+"access.error.body" = "Vérifiez sous « Moi » si « Complet » est déjà actif. Sinon, réessayez.";
+"filing.remindLead" = "Quand";

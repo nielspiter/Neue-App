@@ -103,13 +103,15 @@ enum DocKind: String, Codable, CaseIterable, Identifiable, Sendable {
 
 /// Wie sicher eine Erkennung ist (sichtbar auf Laufzettel und Deckblatt, SOLL.md 4).
 enum Certainty: String, Codable, Sendable {
-    case sure, likely, manual
+    /// `checked`: erkannt, unklar und dann vom Nutzer bestätigt.
+    case sure, likely, manual, checked
 
     var label: String {
         switch self {
         case .sure: return T("certainty.sure")
         case .likely: return T("certainty.likely")
         case .manual: return T("certainty.manual")
+        case .checked: return T("certainty.checked")
         }
     }
 }
@@ -159,7 +161,7 @@ struct Deadline: Codable, Hashable, Sendable {
     init(kind: Kind, date: Date, quote: String? = nil, page: Int? = nil, line: Int? = nil,
          certainty: Certainty, leadDays: Int? = nil, remind: Bool = true) {
         self.kind = kind
-        self.date = date
+        self.date = DateScan.calendar.startOfDay(for: date)
         self.quote = quote
         self.page = page
         self.line = line
@@ -172,6 +174,61 @@ struct Deadline: Codable, Hashable, Sendable {
     func reminderDate(calendar: Calendar = .current) -> Date {
         let day = calendar.date(byAdding: .day, value: -leadDays, to: calendar.startOfDay(for: date)) ?? date
         return calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
+    }
+}
+
+/// Eine Frist ist ein Kalendertag, kein Zeitpunkt: Gespeichert wird „2027-09-30“. Als Zeitpunkt gespeichert, stünde auf einer
+/// Reise nach Westen der Vortag da. Ältere Verzeichnisse mit Zeitpunkt (`date`) bleiben lesbar.
+extension Deadline {
+    private enum CodingKeys: String, CodingKey {
+        case kind, date, day, quote, page, line, certainty, leadDays, remind, doneAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let stored: Date
+        if let code = try c.decodeIfPresent(String.self, forKey: .day) {
+            guard let day = DayCode.date(code) else {
+                throw DecodingError.dataCorruptedError(forKey: .day, in: c, debugDescription: "Kein Kalendertag: " + code)
+            }
+            stored = day
+        } else {
+            stored = try c.decode(Date.self, forKey: .date)
+        }
+        self.init(kind: try c.decode(Kind.self, forKey: .kind), date: stored,
+                  quote: try c.decodeIfPresent(String.self, forKey: .quote),
+                  page: try c.decodeIfPresent(Int.self, forKey: .page), line: try c.decodeIfPresent(Int.self, forKey: .line),
+                  certainty: try c.decode(Certainty.self, forKey: .certainty),
+                  leadDays: try c.decodeIfPresent(Int.self, forKey: .leadDays),
+                  remind: try c.decodeIfPresent(Bool.self, forKey: .remind) ?? true)
+        doneAt = try c.decodeIfPresent(Date.self, forKey: .doneAt)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(kind, forKey: .kind)
+        try c.encode(DayCode.string(date), forKey: .day)
+        try c.encodeIfPresent(quote, forKey: .quote)
+        try c.encodeIfPresent(page, forKey: .page)
+        try c.encodeIfPresent(line, forKey: .line)
+        try c.encode(certainty, forKey: .certainty)
+        try c.encode(leadDays, forKey: .leadDays)
+        try c.encode(remind, forKey: .remind)
+        try c.encodeIfPresent(doneAt, forKey: .doneAt)
+    }
+}
+
+/// Kalendertag als Text, z. B. „2027-09-30“, unabhängig von der Zeitzone.
+enum DayCode {
+    static func string(_ date: Date, calendar: Calendar = DateScan.calendar) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    static func date(_ code: String, calendar: Calendar = DateScan.calendar) -> Date? {
+        let parts = code.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
     }
 }
 
@@ -192,6 +249,8 @@ struct Doc: Codable, Identifiable, Hashable, Sendable {
     var serial: Int
     /// Felder, die die Texterkennung noch setzen darf (vor ihrem Ende abgelegt); `nil` = nichts offen.
     var openFields: [OpenField]?
+    /// Der Nutzer hat gesagt, dass dieses Papier keine Frist hat (z. B. unbefristeter Mietvertrag): nicht weiter nachfragen.
+    var noDeadline: Bool?
 
     enum OpenField: String, Codable, CaseIterable, Sendable { case title, kind, folder, deadline }
 
@@ -211,6 +270,12 @@ struct Doc: Codable, Identifiable, Hashable, Sendable {
         self.openFields = openFields
     }
 
+    /// Frist eintragen, ändern oder mit `nil` ausdrücklich „keine Frist“ festhalten.
+    mutating func setDeadline(_ new: Deadline?) {
+        deadline = new
+        noDeadline = new == nil ? true : nil
+    }
+
     var fileName: String { id.uuidString + ".pdf" }
 
     /// Text noch nicht gelesen (App vor dem Ende der Erkennung beendet)? Dann wird das beim Start nachgeholt.
@@ -223,7 +288,7 @@ struct Doc: Codable, Identifiable, Hashable, Sendable {
 
     /// Braucht dieses Papier eine Frist, die nicht erkannt wurde? (Fristen-Bildschirm: „nicht erkannt – bitte eintragen“)
     var missingDeadline: Bool {
-        guard deadline == nil else { return false }
+        guard deadline == nil, noDeadline != true else { return false }
         switch kind {
         case .idCard, .passport, .lease, .liability, .contents, .carInsurance, .registration, .warrantyCard, .utility:
             return true

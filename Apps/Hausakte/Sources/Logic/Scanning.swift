@@ -192,6 +192,9 @@ enum PageSource {
 /// Seiten sofort sichern, bevor die Erkennung läuft: Bricht die App ab, öffnet der Laufzettel beim
 /// nächsten Start wieder mit denselben Seiten (nur auf dem Gerät, `Application Support/Inbox`).
 enum ScanInbox {
+    /// Sichern und Löschen nacheinander und nicht im Hauptfaden: Viele Seiten sollen die App nicht anhalten.
+    static let queue = DispatchQueue(label: "akte.inbox", qos: .userInitiated)
+
     static var directory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
@@ -259,7 +262,7 @@ extension DocStore {
             let title = parts.prefix(2).joined(separator: " · ")
             if !title.isEmpty { doc.title = title }
         }
-        if doc.deadline == nil, open.contains(.deadline) || again { doc.deadline = draft.deadline }
+        if doc.deadline == nil, doc.noDeadline != true, open.contains(.deadline) || again { doc.deadline = draft.deadline }
         update(doc)
     }
 }
