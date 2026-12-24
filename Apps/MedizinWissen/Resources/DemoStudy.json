@@ -2,15 +2,15 @@
  "is_study_material": true,
  "refusal": "none",
  "subject": "internal_medicine",
- "topic": "Diabetes mellitus – Grundlagen",
+ "topic": "Diabetes mellitus: Grundlagen",
  "source_title": "Skript Innere: Diabetes",
  "cards": [
   {
    "front": "Welches Hormon senkt den Blutzucker?",
    "back": "Insulin aus den B-Zellen der Langerhans-Inseln.",
    "source_photo": 1,
-   "source_hint": "Zeile 3",
-   "source_quote": "Insulin senkt den Blutzuckerspiegel",
+   "source_hint": "Abschnitt 1",
+   "source_quote": "Insulin (B-Zellen) senkt den Blutzucker",
    "from_material": true,
    "certainty": "sure"
   },
@@ -18,35 +18,35 @@
    "front": "Wo wird Glukagon gebildet?",
    "back": "In den A-Zellen der Langerhans-Inseln.",
    "source_photo": 1,
-   "source_hint": "Zeile 5",
-   "source_quote": "Glukagon (A-Zellen)",
+   "source_hint": "Abschnitt 1",
+   "source_quote": "Glukagon (A-Zellen) hebt den Blutzucker",
    "from_material": true,
    "certainty": "sure"
   },
   {
    "front": "Was bewirkt Glukagon in der Leber?",
-   "back": "Glykogenabbau und Glukoneogenese – der Blutzucker steigt.",
+   "back": "Glykogenabbau und Glukoneogenese: Der Blutzucker steigt.",
    "source_photo": 1,
-   "source_hint": "Kasten unten",
-   "source_quote": "Glykogenolyse, Glukoneogenese ↑",
+   "source_hint": "Abschnitt 1",
+   "source_quote": "Leber: Glykogenabbau und Glukoneogenese",
    "from_material": true,
    "certainty": "sure"
   },
   {
    "front": "Ab welchem Nüchtern-Blutzucker spricht man von Diabetes?",
-   "back": "Ab 126 mg/dl (7,0 mmol/l) bei zweimaliger Messung.",
+   "back": "Ab 126 mg/dl (7,0 mmol/l) nüchtern. Ohne eindeutige Beschwerden braucht es zwei auffällige Ergebnisse.",
    "source_photo": 1,
-   "source_hint": "Tabelle, Zeile 2",
-   "source_quote": "≥ 126 mg/dl nüchtern",
+   "source_hint": "Abschnitt 2",
+   "source_quote": "Nüchtern ab 126 mg/dl (7,0 mmol/l)",
    "from_material": true,
    "certainty": "sure"
   },
   {
-   "front": "Welcher Wert zeigt den Blutzucker der letzten 8–12 Wochen?",
-   "back": "Der HbA1c-Wert.",
+   "front": "Welcher Wert zeigt, wie hoch der Blutzucker in den letzten Monaten im Mittel war?",
+   "back": "Der HbA1c-Wert. Er spiegelt die Lebensdauer der roten Blutkörperchen, etwa 120 Tage.",
    "source_photo": 1,
-   "source_hint": "Tabelle, Zeile 4",
-   "source_quote": "HbA1c ≥ 6,5 %",
+   "source_hint": "Abschnitt 2",
+   "source_quote": "HbA1c ab 6,5 %: Mittel der letzten Monate",
    "from_material": true,
    "certainty": "sure"
   },
@@ -54,8 +54,8 @@
    "front": "Was ist die Ursache des Typ-1-Diabetes?",
    "back": "Autoimmune Zerstörung der B-Zellen → absoluter Insulinmangel.",
    "source_photo": 1,
-   "source_hint": "Überschrift 2",
-   "source_quote": "Typ 1: autoimmun, absoluter Mangel",
+   "source_hint": "Abschnitt 3",
+   "source_quote": "Typ 1: autoimmun, B-Zellen zerstört",
    "from_material": true,
    "certainty": "sure"
   }
@@ -67,23 +67,24 @@
    "options": [
     "Absoluter Insulinmangel durch Zerstörung der B-Zellen",
     "Insulinresistenz der Muskulatur",
-    "Vermehrte Glukagon-Bildung durch einen Tumor",
-    "Erhöhte Cortisol-Bildung",
-    "Verminderte Nierenschwelle für Glukose"
+    "Zu viel Insulin im Blut",
+    "Zu wenig Glukagon im Blut",
+    "Verminderte Zuckerneubildung in der Leber"
    ],
    "correct_index": 0,
    "explanation": "Junges Alter, rascher Gewichtsverlust und sehr hoher Blutzucker passen zum Typ-1-Diabetes mit absolutem Insulinmangel.",
    "wrong_explanations": [
     "",
-    "Typisch für Typ 2, meist älter und übergewichtig.",
-    "Glukagonom ist sehr selten und zeigt Hautausschlag.",
-    "Cushing zeigt Stammfettsucht, nicht Gewichtsverlust.",
-    "Erklärt keinen Blutzucker von 412 mg/dl."
+    "Das ist typisch für Typ 2, der meist schleichend beginnt.",
+    "Insulin senkt den Blutzucker, zu viel davon würde ihn nicht erhöhen.",
+    "Glukagon hebt den Blutzucker. Fehlt es, steigt er nicht.",
+    "Weniger Neubildung würde den Blutzucker eher senken."
    ],
    "source_photo": 1,
-   "source_hint": "Überschrift 2",
+   "source_hint": "Abschnitt 3",
    "from_material": true,
-   "certainty": "sure"
+   "certainty": "sure",
+   "source_quote": "Typ 1: autoimmun, B-Zellen zerstört"
   },
   {
    "vignette": "Ein 58-jähriger Mann hat einen Nüchtern-Blutzucker von 134 mg/dl und bei der Wiederholung 131 mg/dl.",
@@ -96,29 +97,45 @@
     "Der Wert ist nur nach dem Essen aussagekräftig"
    ],
    "correct_index": 0,
-   "explanation": "Zweimal ≥ 126 mg/dl nüchtern sichert die Diagnose.",
+   "explanation": "Zweimal mindestens 126 mg/dl nüchtern erfüllt das Kriterium.",
    "wrong_explanations": [
     "",
-    "Normal ist unter 100 mg/dl nüchtern.",
-    "Auch der Nüchternwert reicht laut Skript.",
-    "200 mg/dl gilt für Gelegenheitswerte.",
-    "Der Nüchternwert ist ausdrücklich ein Kriterium."
+    "Normal ist nüchtern unter 100 mg/dl.",
+    "Auch der Nüchternwert ist ein Kriterium.",
+    "200 mg/dl gilt für einen Zufallswert mit typischen Beschwerden.",
+    "Der Nüchternwert ist gerade ohne Mahlzeit aussagekräftig."
    ],
    "source_photo": 1,
-   "source_hint": "Tabelle, Zeile 2",
+   "source_hint": "Abschnitt 2",
    "from_material": true,
-   "certainty": "sure"
+   "certainty": "sure",
+   "source_quote": "Nüchtern ab 126 mg/dl (7,0 mmol/l)"
   }
  ],
  "key_terms": [
   {
    "term": "HbA1c",
-   "short": "Langzeit-Blutzuckerwert"
+   "short": "Langzeitwert des Blutzuckers"
   },
   {
    "term": "Glukoneogenese",
-   "short": "Neubildung von Glukose in der Leber"
+   "short": "Neubildung von Zucker, vor allem in der Leber"
   }
  ],
- "note": "Beispiel – erfundenes Skript."
+ "note": "Erfundenes Beispielskript. Angaben geprüft an: American Diabetes Association, Standards of Care 2026; StatPearls, Physiology, Pancreas.",
+ "sample_title": "Beispiel: Diabetes",
+ "page": [
+  "# 1 Hormone der Bauchspeicheldrüse",
+  "Insulin (B-Zellen) senkt den Blutzucker",
+  "Glukagon (A-Zellen) hebt den Blutzucker",
+  "Leber: Glykogenabbau und Glukoneogenese",
+  "# 2 Diagnose im Labor",
+  "Nüchtern ab 126 mg/dl (7,0 mmol/l)",
+  "HbA1c ab 6,5 %: Mittel der letzten Monate",
+  "Zwei auffällige Ergebnisse nötig",
+  "# 3 Formen",
+  "Typ 1: autoimmun, B-Zellen zerstört",
+  "Folge: absoluter Insulinmangel",
+  "Typ 2: Insulinresistenz, beginnt schleichend"
+ ]
 }

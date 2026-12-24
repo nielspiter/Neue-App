@@ -20,13 +20,15 @@ enum Palette {
     static let accentText = dynamic(0x0B7F3E, 0x5BE095)
     /// Korrekturrot: nur für „falsch“ und „bitte prüfen“.
     static let red = dynamic(0xE5484D, 0xFF6B6F)
+    /// Rot für Schrift (Kontrast ≥ 4,5:1 auf Karte und Seite, hell wie dunkel).
+    static let redText = dynamic(0xC0262C, 0xFF8A8D)
     static let paper = dynamic(0xF6F7F9, 0x0B0B0F)
     static let card = dynamic(0xFFFFFF, 0x16171C)
     static let ink = dynamic(0x111318, 0xF2F3F5)
     static let onInk = dynamic(0xFFFFFF, 0x111318)
-    static let muted = dynamic(0x6B7280, 0x9CA3AF)
+    static let muted = dynamic(0x5B626E, 0xA6ACB8)
     static let line = dynamic(0xECEDF0, 0x26272E)
-    static let blueSoft = dynamic(0xE3F5EA, 0x0E2A1A)
+    static let blueSoft = dynamic(0xE8F7EE, 0x0E2A1A)
 
     /// Zahlen leicht und rund (wachsen mit der eingestellten Schriftgröße).
     static func number(_ style: Font.TextStyle = .title) -> Font {
@@ -83,7 +85,7 @@ struct Kaestchen: View {
     }
 }
 
-/// Fehlerspur (Astra-Runde 1): letzte Antworten als kleine Kästchen, älteste links – gewusst = Haken (Akzent, unsicher heller), nochmal = Kreuz (Rot).
+/// Fehlerspur (Astra-Runde 1): letzte Antworten als kleine Kästchen, älteste links: gewusst = Haken (Akzent, unsicher heller), nochmal = Kreuz (Rot).
 struct ErrorTrail: View {
     let answers: [Repetition.Answer]
     var size: CGFloat = 16
@@ -99,7 +101,6 @@ struct ErrorTrail: View {
     }
 }
 
-
 /// Hauptknopf der App in Tinte (Schwarz, im Dunkelmodus Weiß): eine einzige Hauptfarbe für Handlungen;
 /// Klee-Grün bleibt für Richtig, Fortschritt und Lernpuls (Blindtest 18.12., entwuerfe/v2/BLINDTEST.md Runde 3).
 struct InkButtonStyle: ButtonStyle {
@@ -114,11 +115,14 @@ struct InkButtonStyle: ButtonStyle {
         var body: some View {
             configuration.label
                 .font(.body.weight(.semibold))
-                .foregroundStyle(Palette.onInk)
+                .multilineTextAlignment(.center)
+                // Gesperrt: helle Fläche mit dunkler Schrift, damit das Wort lesbar bleibt.
+                .foregroundStyle(isEnabled ? Palette.onInk : Palette.muted)
+                .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .padding(.horizontal, 20)
-                .background(Palette.ink, in: Capsule())
-                .opacity(!isEnabled ? 0.35 : configuration.isPressed ? 0.75 : 1)
+                .background(isEnabled ? Palette.ink : Palette.line, in: Capsule())
+                .opacity(configuration.isPressed ? 0.75 : 1)
                 .contentShape(Capsule())
         }
     }
@@ -126,4 +130,20 @@ struct InkButtonStyle: ButtonStyle {
 
 extension ButtonStyle where Self == InkButtonStyle {
     static var ink: InkButtonStyle { InkButtonStyle() }
+}
+
+/// Zeile „Name links, Wert rechts“, die bei großer Schrift untereinander steht (kein Umbruch mitten im Wort).
+struct PairRow<Leading: View, Trailing: View>: View {
+    @Environment(\.dynamicTypeSize) private var size
+    @ViewBuilder let leading: () -> Leading
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        if size.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) { leading(); trailing() }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(spacing: 12) { leading(); Spacer(minLength: 8); trailing() }
+        }
+    }
 }

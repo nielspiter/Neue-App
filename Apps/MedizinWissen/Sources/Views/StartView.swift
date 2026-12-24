@@ -2,30 +2,37 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Lernen“: große Zahl fälliger Karten mit Minuten-Plan, Stapel-Kante (Höhe = fällige Karten)
-/// und Prüfungs-Lineal (Markenzeichen, entwuerfe/bewertung.md Start 2).
+/// Start „Lernen“: große Zahl fälliger Karten mit Minuten-Plan, darunter der Lernpuls bis zur Prüfung.
 struct StartView: View {
     let onScan: () -> Void
     @Query(sort: \StudyCard.due) private var cards: [StudyCard]
     @Query(sort: \Deck.created, order: .reverse) private var decks: [Deck]
+    @Query(sort: \Review.date, order: .reverse) private var reviews: [Review]
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(StudyPlan.examKey) private var examTime = 0.0
+    @AppStorage(StudyPlan.minutesKey) private var storedMinutes = 20
     @State private var session: LearnSession?
+    /// Läuft mit, damit „fällig“ auch nach Mitternacht und nach den 10 Minuten einer schwierigen Karte stimmt.
+    @State private var now = Date.now
+    private let clock = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
 
-    private var due: [StudyCard] { Repetition.dueCards(cards) }
-    private var exam: Date? { StudyPlan.exam() }
-    private var goal: Int { StudyPlan.dailyMinutes() }
+    private var due: [StudyCard] { Repetition.dueCards(cards, now: now) }
+    private var exam: Date? { examTime > 0 ? Date(timeIntervalSince1970: examTime) : nil }
+    private var goal: Int { storedMinutes > 0 ? storedMinutes : 20 }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    Text(Date.now.local(.dateTime.weekday(.wide).day().month(.wide)))
+                    Text(now.local(.dateTime.weekday(.wide).day().month(.wide)))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Palette.muted)
                     if cards.isEmpty {
                         empty
                     } else {
                         todayField
-                        LearnPulse(cards: cards, exam: exam)
+                        LearnPulse(reviews: reviews, exam: exam, now: now)
                         if let focus = Repetition.focusSubject(cards) {
                             focusField(focus.subject, focus.cards)
                         }
@@ -44,29 +51,39 @@ struct StartView: View {
         .fullScreenCover(item: $session) { session in
             LearnView(cards: session.cards, onClose: { self.session = nil })
         }
+        .onReceive(clock) { now = $0 }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { now = .now } }
+        .onChange(of: session?.id) { _, _ in now = .now }
         .task {
             // Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -shotLearn YES`): Lernrunde sofort öffnen.
             guard UserDefaults.standard.bool(forKey: "shotLearn") else { return }
             try? await Task.sleep(for: .seconds(1))
-            if session == nil, !cards.isEmpty { session = LearnSession(cards: Array(cards.prefix(5))) }
+            if session == nil, !cards.isEmpty { session = LearnSession(cards: shotCards) }
         }
     }
+
+    /// Für das Foto der Fallfrage (`-shotQuestion YES`) steht sie vorn.
+    private var shotCards: [StudyCard] {
+        let wantsQuestion = UserDefaults.standard.bool(forKey: "shotQuestion")
+        return Array((cards.filter { $0.isQuestion == wantsQuestion } + cards.filter { $0.isQuestion != wantsQuestion }).prefix(5))
+    }
+
+    private var doneToday: Int { Repetition.answersPerDay(reviews, days: 1, now: now).first ?? 0 }
 
     private var todayField: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(T("start.due")).font(.subheadline.weight(.medium)).foregroundStyle(Palette.muted)
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text("\(due.count)")
-                    .font(.system(size: 72, weight: .light, design: .rounded).monospacedDigit())
-                    .foregroundStyle(Palette.ink)
-                    .accessibilityLabel(T("start.due.a11y", due.count))
-                Text(due.isEmpty ? T("start.done") : T("start.minutes", Repetition.minutes(for: due), goal))
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.muted)
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) { todayNumber; todayText }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 12) { todayNumber; todayText }
+            }
+            if doneToday > 0 {
+                Text(TN("start.today", doneToday)).font(.subheadline).foregroundStyle(Palette.accentText)
             }
             if !due.isEmpty {
                 Button(T("start.learn")) {
-                    session = LearnSession(cards: Repetition.dueCards(cards, limit: max(10, goal * 3)))
+                    session = LearnSession(cards: Repetition.session(due, minutes: goal))
                 }
                 .buttonStyle(.ink)
                 .padding(.top, 10)
@@ -75,18 +92,48 @@ struct StartView: View {
         .bogenFeld(padding: 18)
     }
 
+    private var todayNumber: some View {
+        Text("\(due.count)")
+            .font(.system(size: 72, weight: .light, design: .rounded).monospacedDigit())
+            .foregroundStyle(Palette.ink)
+            .accessibilityLabel(TN("start.due.a11y", due.count))
+    }
+
+    private var todayText: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if due.isEmpty {
+                Text(T("start.done"))
+                if let next = Repetition.nextUp(cards, now: now) {
+                    Text(T("start.next", nextName(next.date), TN("decks.count", next.count)))
+                }
+            } else {
+                Text(T("start.minutes", Repetition.minutes(for: due), goal))
+            }
+        }
+        .font(.subheadline)
+        .foregroundStyle(Palette.muted)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Heute mit Uhrzeit, sonst Wochentag und Datum.
+    private func nextName(_ date: Date) -> String {
+        Calendar.current.isDate(date, inSameDayAs: now)
+            ? date.local(date: .omitted, time: .shortened)
+            : date.local(.dateTime.weekday(.wide).day().month(.abbreviated))
+    }
+
     /// „Gezielt üben“ (Astra-Runde 1): das Fach mit den meisten zuletzt falschen Karten.
     private func focusField(_ subject: String, _ weak: [StudyCard]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("start.focus")).font(.headline).foregroundStyle(Palette.ink)
-            HStack(spacing: 10) {
-                ErrorTrail(answers: Repetition.errorTrail(cards, subject: subject), size: 14)
+            VStack(alignment: .leading, spacing: 8) {
+                ErrorTrail(answers: Repetition.errorTrail(reviews, subject: subject), size: 14)
                 Text(T("start.focus.body", Subjects.title(subject), weak.count))
                     .font(.subheadline)
                     .foregroundStyle(Palette.muted)
             }
             Button {
-                session = LearnSession(cards: Array(weak.prefix(max(10, goal * 3))))
+                session = LearnSession(cards: Repetition.session(weak, minutes: goal))
             } label: {
                 Label(T("start.focus.button"), systemImage: "arrow.right")
                     .labelStyle(TrailingIconLabel())
@@ -103,16 +150,12 @@ struct StartView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("start.decks")).font(.headline).foregroundStyle(Palette.ink)
             ForEach(decks.prefix(4)) { deck in
-                let deckDue = Repetition.dueCards(deck.cards)
+                let deckDue = Repetition.dueCards(deck.cards, now: now)
                 Button {
-                    session = LearnSession(cards: deckDue.isEmpty ? deck.cards.shuffled() : deckDue)
+                    session = LearnSession(cards: deckDue.isEmpty ? Repetition.session(deck.cards.shuffled(), minutes: goal) : deckDue)
                 } label: {
                     HStack(spacing: 12) {
-                        Text(String(Subjects.title(deck.subject).prefix(2)))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Palette.muted)
-                            .frame(width: 36, height: 36)
-                            .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        SpineMark(share: Repetition.securePercent(deck.cards))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(deck.title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(2)
                             Text(Subjects.title(deck.subject)).font(.caption).foregroundStyle(Palette.muted)
@@ -127,6 +170,7 @@ struct StartView: View {
                     .bogenFeld(padding: 12)
                 }
                 .buttonStyle(.plain)
+                .disabled(deck.cards.isEmpty)
                 .accessibilityLabel(T("start.deck.a11y", deck.title, deckDue.count))
             }
         }
@@ -140,8 +184,46 @@ struct StartView: View {
             Text(T("start.empty.title")).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
             Text(T("start.empty.body")).foregroundStyle(Palette.muted)
             Button(T("start.empty.button"), action: onScan).buttonStyle(.ink)
+            SampleButton()
         }
         .bogenFeld(padding: 18)
+    }
+}
+
+/// Beispielstapel laden: ausprobieren ohne Foto und ohne Zustimmung zur Auswertung.
+struct SampleButton: View {
+    @Environment(\.modelContext) private var context
+
+    var body: some View {
+        Button {
+            guard let deck = SampleDeck.makeDeck() else { return }
+            context.insert(deck)
+            try? context.save()
+            Haptics.success()
+        } label: {
+            Text(T("start.sample"))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.accentText)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Kleiner Buchrücken: Füllstand = sicher gewusst (wie im Regal unter „Skripte“).
+struct SpineMark: View {
+    let share: Int
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Palette.paper
+            Palette.blue.frame(height: 40 * CGFloat(min(max(share, 0), 100)) / 100)
+        }
+        .frame(width: 12, height: 40)
+        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Palette.muted.opacity(0.4), lineWidth: 1))
+        .accessibilityHidden(true)
     }
 }
 
@@ -151,36 +233,33 @@ struct LearnSession: Identifiable {
 }
 
 /// Lernpuls (Markenzeichen, Blindtest v2.1): eine Herzschlag-Linie der letzten 7 Tage – je Tag ein Ausschlag, so hoch wie die
-/// an diesem Tag gelernten Karten –, danach gestrichelt bis zur Prüfungsfahne.
+/// an diesem Tag gegebenen Antworten –, danach gestrichelt bis zur Prüfungsfahne.
 struct LearnPulse: View {
-    let cards: [StudyCard]
+    let reviews: [Review]
     let exam: Date?
-    private var left: Int? { exam.flatMap { Repetition.daysLeft(until: $0) } }
-    private var perDay: [Int] {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: .now)
-        return (0..<7).reversed().map { back in
-            let day = cal.date(byAdding: .day, value: -back, to: today)!
-            return cards.filter { $0.lastSeen.map { cal.isDate($0, inSameDayAs: day) } ?? false }.count
-        }
-    }
+    let now: Date
+    private var left: Int? { exam.flatMap { Repetition.daysLeft(until: $0, now: now) } }
+    /// Eine vergangene Prüfung zeigt keine Strecke mehr nach vorn.
+    private var showsExam: Bool { (left ?? -1) >= 0 }
+    private var perDay: [Int] { Repetition.answersPerDay(reviews, now: now) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
+            PairRow {
                 Text(T("start.pulse")).font(.headline).foregroundStyle(Palette.ink)
-                Spacer()
+            } trailing: {
                 if let left {
-                    Text(left >= 0 ? T("start.exam.in", left) : T("start.exam.past"))
+                    Text(left > 0 ? TN("start.exam.in", left) : (left == 0 ? T("start.exam.today") : T("start.exam.past")))
                         .font(.subheadline)
-                        .foregroundStyle(left <= 7 && left >= 0 ? Palette.red : Palette.muted)
+                        .foregroundStyle(left <= 7 && left >= 0 ? Palette.redText : Palette.muted)
                 }
             }
             Canvas { context, size in
                 let counts = perDay
                 let peak = CGFloat(max(counts.max() ?? 1, 1))
-                let hasExam = left != nil
-                let pulseWidth = hasExam ? size.width * 0.6 : size.width
+                let hasExam = showsExam
+                // Platz für den runden Punkt am Ende, sonst wird er abgeschnitten.
+                let pulseWidth = hasExam ? size.width * 2 / 3 : size.width - 6
                 let base = size.height * 0.7
                 let step = pulseWidth / 7
                 var line = Path()
@@ -214,12 +293,20 @@ struct LearnPulse: View {
             .frame(height: 64)
             .accessibilityElement()
             .accessibilityLabel(T("start.pulse.a11y", perDay.reduce(0, +)))
-            HStack {
-                Text(T("start.pulse.week")); Spacer(); Text(T("start.pulse.today"))
-                if let exam { Spacer(); Text(exam.local(date: .abbreviated, time: .omitted)) }
+            // Drei gleich breite Spalten: „heute“ endet genau unter dem Punkt bei zwei Dritteln.
+            HStack(spacing: 0) {
+                Text(T("start.pulse.week")).frame(maxWidth: .infinity, alignment: .leading)
+                Text(T("start.pulse.today")).frame(maxWidth: .infinity, alignment: .trailing)
+                if showsExam, let exam {
+                    Text(exam.local(.dateTime.day().month(.abbreviated))).frame(maxWidth: .infinity, alignment: .trailing)
+                }
             }
             .font(.caption)
             .foregroundStyle(Palette.muted)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            Text(perDay.allSatisfy { $0 == 0 } ? T("start.pulse.empty") : TN("start.pulse.sum", perDay.reduce(0, +)))
+                .font(.footnote)
+                .foregroundStyle(Palette.muted)
         }
         .bogenFeld()
     }

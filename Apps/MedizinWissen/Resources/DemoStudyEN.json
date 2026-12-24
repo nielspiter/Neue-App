@@ -1,0 +1,141 @@
+{
+ "is_study_material": true,
+ "refusal": "none",
+ "subject": "internal_medicine",
+ "topic": "Diabetes mellitus: basics",
+ "source_title": "Internal medicine notes: diabetes",
+ "cards": [
+  {
+   "front": "Which hormone lowers blood glucose?",
+   "back": "Insulin, from the beta cells of the pancreatic islets.",
+   "source_photo": 1,
+   "source_hint": "Section 1",
+   "source_quote": "Insulin (beta cells) lowers blood glucose",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Where is glucagon made?",
+   "back": "In the alpha cells of the pancreatic islets.",
+   "source_photo": 1,
+   "source_hint": "Section 1",
+   "source_quote": "Glucagon (alpha cells) raises blood glucose",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "What does glucagon do in the liver?",
+   "back": "It drives glycogen breakdown and gluconeogenesis, so blood glucose rises.",
+   "source_photo": 1,
+   "source_hint": "Section 1",
+   "source_quote": "Liver: glycogen breakdown, gluconeogenesis",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "From which fasting glucose value do we speak of diabetes?",
+   "back": "From 126 mg/dL (7.0 mmol/L) fasting. Without clear symptoms, two abnormal results are needed.",
+   "source_photo": 1,
+   "source_hint": "Section 2",
+   "source_quote": "Fasting from 126 mg/dL (7.0 mmol/L)",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "Which value shows average blood glucose over the past months?",
+   "back": "HbA1c. It reflects the lifespan of red blood cells, about 120 days.",
+   "source_photo": 1,
+   "source_hint": "Section 2",
+   "source_quote": "HbA1c from 6.5 %: average of past months",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "front": "What causes type 1 diabetes?",
+   "back": "Autoimmune destruction of the beta cells, leading to absolute insulin deficiency.",
+   "source_photo": 1,
+   "source_hint": "Section 3",
+   "source_quote": "Type 1: autoimmune, beta cells destroyed",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "questions": [
+  {
+   "vignette": "A 19-year-old woman reports thirst, frequent urination and a weight loss of 5 kg in 3 weeks. Her blood glucose is 412 mg/dL.",
+   "question": "Which mechanism best explains her symptoms?",
+   "options": [
+    "Absolute insulin deficiency from destroyed beta cells",
+    "Insulin resistance of the muscles",
+    "Too much insulin in the blood",
+    "Too little glucagon in the blood",
+    "Reduced glucose production in the liver"
+   ],
+   "correct_index": 0,
+   "explanation": "Young age, rapid weight loss and a very high blood glucose fit type 1 diabetes with absolute insulin deficiency.",
+   "wrong_explanations": [
+    "",
+    "This is typical of type 2, which usually starts gradually.",
+    "Insulin lowers blood glucose; too much would not raise it.",
+    "Glucagon raises blood glucose. Without it, the level does not rise.",
+    "Less production would tend to lower blood glucose."
+   ],
+   "source_photo": 1,
+   "source_hint": "Section 3",
+   "source_quote": "Type 1: autoimmune, beta cells destroyed",
+   "from_material": true,
+   "certainty": "sure"
+  },
+  {
+   "vignette": "A 58-year-old man has a fasting glucose of 134 mg/dL and 131 mg/dL when repeated.",
+   "question": "Which statement is correct?",
+   "options": [
+    "The criterion for diabetes is met",
+    "The values are normal",
+    "Only HbA1c can confirm diabetes",
+    "A value above 200 mg/dL is required",
+    "The value only counts after a meal"
+   ],
+   "correct_index": 0,
+   "explanation": "Two fasting values of at least 126 mg/dL meet the criterion.",
+   "wrong_explanations": [
+    "",
+    "A normal fasting value is below 100 mg/dL.",
+    "Fasting glucose is also a criterion.",
+    "200 mg/dL applies to a random value with typical symptoms.",
+    "Fasting glucose is measured without a meal."
+   ],
+   "source_photo": 1,
+   "source_hint": "Section 2",
+   "source_quote": "Fasting from 126 mg/dL (7.0 mmol/L)",
+   "from_material": true,
+   "certainty": "sure"
+  }
+ ],
+ "key_terms": [
+  {
+   "term": "HbA1c",
+   "short": "Long-term measure of blood glucose"
+  },
+  {
+   "term": "Gluconeogenesis",
+   "short": "New production of glucose, mainly in the liver"
+  }
+ ],
+ "note": "Made-up sample notes. Facts checked against: American Diabetes Association, Standards of Care 2026; StatPearls, Physiology, Pancreas.",
+ "sample_title": "Sample: diabetes",
+ "page": [
+  "# 1 Hormones of the pancreas",
+  "Insulin (beta cells) lowers blood glucose",
+  "Glucagon (alpha cells) raises blood glucose",
+  "Liver: glycogen breakdown, gluconeogenesis",
+  "# 2 Diagnosis in the lab",
+  "Fasting from 126 mg/dL (7.0 mmol/L)",
+  "HbA1c from 6.5 %: average of past months",
+  "Two abnormal results needed",
+  "# 3 Types",
+  "Type 1: autoimmune, beta cells destroyed",
+  "Result: absolute insulin deficiency",
+  "Type 2: insulin resistance, starts gradually"
+ ]
+}

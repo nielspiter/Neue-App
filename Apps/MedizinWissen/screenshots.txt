@@ -2,11 +2,39 @@
 1-fragebogen -shotStage 0
 2-plan -shotStage 1 -seedDemo YES
 3-start -shotStage 2 -seedDemo YES
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+3b-start-leer -shotStage 2
+3c-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-5-lernen -shotStage 2 -seedDemo YES -shotLearn YES
-6-skripte -shotStage 2 -seedDemo YES -startTab decks
-6-ich -shotStage 2 -seedDemo YES -startTab me
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+5-lernen-karte -shotStage 2 -seedDemo YES -shotLearn YES
+5b-lernen-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES
+6-ueben -shotStage 2 -seedDemo YES -startTab practice
+6b-pruefung -shotStage 2 -seedDemo YES -startTab practice -shotExam run
+6c-pruefung-ergebnis -shotStage 2 -seedDemo YES -startTab practice -shotExam result
+7-skripte -shotStage 2 -seedDemo YES -startTab decks
+7b-stapel -shotStage 2 -seedDemo YES -startTab decks -shotDeck YES
+7c-karte -shotStage 2 -seedDemo YES -startTab decks -shotCard YES
+8-ich -shotStage 2 -seedDemo YES -startTab me
+8b-lernplan -shotStage 2 -seedDemo YES -startTab me -shotPlan YES
+9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+10-en-start -shotStage 2 -seedDemo YES -app.language en
+10b-en-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -app.language en
+10c-pl-ueben -shotStage 2 -seedDemo YES -startTab practice -app.language pl
+10d-pl-ich -shotStage 2 -seedDemo YES -startTab me -app.language pl
+10e-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
+11-gross-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11b-gross-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11c-gross-ueben -shotStage 2 -seedDemo YES -startTab practice -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11d-gross-pruefung -shotStage 2 -seedDemo YES -startTab practice -shotExam run -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11e-gross-skripte -shotStage 2 -seedDemo YES -startTab decks -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11f-gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11g-gross-lernplan -shotStage 2 -seedDemo YES -startTab me -shotPlan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11h-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-8-start-dunkel -shotStage 2 -seedDemo YES -startTab learn
+12-dunkel-start -shotStage 2 -seedDemo YES
+12b-dunkel-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES
+12c-dunkel-ueben -shotStage 2 -seedDemo YES -startTab practice
+12d-dunkel-pruefung-ergebnis -shotStage 2 -seedDemo YES -startTab practice -shotExam result
+12e-dunkel-skripte -shotStage 2 -seedDemo YES -startTab decks
+12f-dunkel-ich -shotStage 2 -seedDemo YES -startTab me
+12g-dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+12h-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

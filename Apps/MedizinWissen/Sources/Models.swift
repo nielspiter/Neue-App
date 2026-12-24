@@ -56,13 +56,15 @@ struct StudyAnalysis: Codable, Equatable {
         var wrongExplanations: [String]
         var sourcePhoto: Int
         var sourceHint: String
+        /// Wörtliche Stelle im Skript. Ältere Antworten des Vermittlers hatten sie bei Fallfragen nicht.
+        var sourceQuote: String?
         var fromMaterial: Bool
         var certainty: String
 
         enum CodingKeys: String, CodingKey {
             case vignette, question, options, correctIndex = "correct_index", explanation
             case wrongExplanations = "wrong_explanations", sourcePhoto = "source_photo", sourceHint = "source_hint"
-            case fromMaterial = "from_material", certainty
+            case sourceQuote = "source_quote", fromMaterial = "from_material", certainty
         }
     }
 
@@ -93,6 +95,12 @@ final class Deck {
         self.photos = photos
         self.note = note
     }
+
+    /// Karte anhängen, nie doppelt: Bei schon gespeicherten Stapeln trägt SwiftData die Gegenseite selbst ein.
+    func add(_ card: StudyCard) {
+        card.deck = self
+        if !cards.contains(where: { $0.id == card.id }) { cards.append(card) }
+    }
 }
 
 /// Eine Lernkarte: Karteikarte (front/back) oder Fallfrage (options gesetzt).
@@ -112,13 +120,15 @@ final class StudyCard {
     var sourceQuote: String = ""
     var fromMaterial: Bool = true
     var needsCheck: Bool = false
+    /// Von Hand angelegt: keine Quelle im Foto, keine Prüf-Markierung.
+    var isOwn: Bool = false
     // Wiederholung (siehe `Repetition`)
     var box: Int = 0
     var due: Date = Date.now
     var lastSeen: Date?
     var timesRight: Int = 0
     var timesWrong: Int = 0
-    /// Letzte Antwort (für die Fehlerspur): -1 = noch nie, 0 = nochmal, 1 = unsicher, 2 = sicher.
+    /// Letzte Antwort (für „Gezielt üben“): -1 = noch nie, 0 = nochmal, 1 = unsicher, 2 = sicher.
     var lastAnswer: Int = -1
 
     var isQuestion: Bool { options.count == 5 }
@@ -129,38 +139,125 @@ final class StudyCard {
     }
 }
 
+/// Eine gegebene Antwort. Das Protokoll trägt Lernpuls und Fehlerspur; an der Karte allein stünde nur die letzte Antwort.
+@Model
+final class Review {
+    var id: UUID = UUID()
+    var date: Date = Date.now
+    var subject: String = "other"
+    /// 0 = nochmal, 1 = unsicher, 2 = sicher.
+    var answer: Int = 0
+
+    init(date: Date, subject: String, answer: Repetition.Answer) {
+        self.date = date
+        self.subject = subject
+        self.answer = answer.code
+    }
+}
+
+/// Ergebnis einer Prüfung auf Zeit.
+@Model
+final class ExamRecord {
+    var id: UUID = UUID()
+    var date: Date = Date.now
+    /// Leer = alle Fächer.
+    var subject: String = ""
+    var correct: Int = 0
+    var total: Int = 0
+    var seconds: Int = 0
+
+    init(date: Date, subject: String, correct: Int, total: Int, seconds: Int) {
+        self.date = date
+        self.subject = subject
+        self.correct = correct
+        self.total = total
+        self.seconds = seconds
+    }
+}
+
 extension StudyAnalysis {
     /// Neuen Stapel mit allen Karten und Fragen anlegen (noch nicht gespeichert).
     func makeDeck(photos: [Data], now: Date = .now) -> Deck {
-        let title = sourceTitle.isEmpty ? topic : sourceTitle
-        let deck = Deck(title: title, subject: subject, photos: photos, note: note)
-        deck.termNames = keyTerms.map(\.term)
-        deck.termShorts = keyTerms.map(\.short)
+        let deck = Deck(title: sourceTitle.isEmpty ? topic : sourceTitle, subject: subject, note: note)
+        append(to: deck, photos: photos, now: now)
+        return deck
+    }
+
+    /// Karten, Fragen, Fachbegriffe und Fotos an einen Stapel anhängen. Die Fotonummern zählen dort weiter.
+    func append(to deck: Deck, photos: [Data], now: Date = .now) {
+        let offset = deck.photos.count
+        deck.photos.append(contentsOf: photos)
+        for term in keyTerms where !deck.termNames.contains(term.term) {
+            deck.termNames.append(term.term)
+            deck.termShorts.append(term.short)
+        }
         for draft in cards {
             let card = StudyCard(front: draft.front, back: draft.back)
-            card.sourcePhoto = draft.sourcePhoto
+            card.sourcePhoto = draft.sourcePhoto + offset
             card.sourceHint = draft.sourceHint
             card.sourceQuote = draft.sourceQuote
             card.fromMaterial = draft.fromMaterial
             card.needsCheck = draft.certainty != "sure" || !draft.fromMaterial
             card.due = now
-            card.deck = deck
-            deck.cards.append(card)
+            deck.add(card)
         }
-        for draft in questions where draft.options.count == 5 && (0..<5).contains(draft.correctIndex) {
+        for draft in questions where draft.isValid {
             let card = StudyCard(front: draft.question, back: draft.explanation)
             card.vignette = draft.vignette
             card.options = draft.options
             card.correctIndex = draft.correctIndex
             card.wrongExplanations = draft.wrongExplanations
-            card.sourcePhoto = draft.sourcePhoto
+            card.sourcePhoto = draft.sourcePhoto + offset
             card.sourceHint = draft.sourceHint
+            card.sourceQuote = draft.sourceQuote ?? ""
             card.fromMaterial = draft.fromMaterial
             card.needsCheck = draft.certainty != "sure" || !draft.fromMaterial
             card.due = now
-            card.deck = deck
-            deck.cards.append(card)
+            deck.add(card)
         }
-        return deck
+    }
+
+    /// Antworten jeder Fallfrage mischen: KI-Dienste setzen die richtige Antwort auffällig oft an die erste Stelle.
+    func shufflingOptions<G: RandomNumberGenerator>(using generator: inout G) -> StudyAnalysis {
+        var copy = self
+        for i in copy.questions.indices where copy.questions[i].isValid {
+            let old = copy.questions[i]
+            let order = Array(0..<5).shuffled(using: &generator)
+            copy.questions[i].options = order.map { old.options[$0] }
+            copy.questions[i].correctIndex = order.firstIndex(of: old.correctIndex) ?? 0
+            if old.wrongExplanations.count == 5 {
+                copy.questions[i].wrongExplanations = order.map { old.wrongExplanations[$0] }
+            }
+        }
+        return copy
+    }
+
+    func shufflingOptions() -> StudyAnalysis {
+        var generator = SystemRandomNumberGenerator()
+        return shufflingOptions(using: &generator)
+    }
+}
+
+extension StudyAnalysis.QuestionDraft {
+    var isValid: Bool { options.count == 5 && (0..<5).contains(correctIndex) }
+}
+
+/// Alles, was die App selbst gespeichert hat, wieder entfernen.
+enum StudyStore {
+    /// Einzeln löschen statt gesammelt: Das gesammelte Löschen von SwiftData scheitert an der Verbindung Stapel–Karte
+    /// und hätte die Karten stillschweigend stehen lassen.
+    static func wipe(_ context: ModelContext) throws {
+        for deck in try context.fetch(FetchDescriptor<Deck>()) { context.delete(deck) }
+        try context.save()
+        for card in try context.fetch(FetchDescriptor<StudyCard>()) { context.delete(card) }
+        for review in try context.fetch(FetchDescriptor<Review>()) { context.delete(review) }
+        for exam in try context.fetch(FetchDescriptor<ExamRecord>()) { context.delete(exam) }
+        try context.save()
+    }
+
+    /// Antwort eintragen: Karte weiterschieben und im Protokoll festhalten.
+    static func record(_ answer: Repetition.Answer, for card: StudyCard, in context: ModelContext, now: Date = .now) {
+        Repetition.apply(answer, to: card, now: now, exam: StudyPlan.exam())
+        context.insert(Review(date: now, subject: card.deck?.subject ?? "other", answer: answer))
     }
 }

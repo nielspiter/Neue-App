@@ -54,6 +54,12 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: AppSprache.bundle.localizedString(forKey: key, value: nil, table: nil), locale: AppSprache.locale, arguments: args)
 }
 
+/// Text mit Anzahl vorn: bei genau 1 gilt `<Schlüssel>.one` („1 Karte“ statt „1 Karten“).
+func TN(_ key: String, _ count: Int, _ args: CVarArg...) -> String {
+    let format = AppSprache.bundle.localizedString(forKey: count == 1 ? key + ".one" : key, value: nil, table: nil)
+    return String(format: format, locale: AppSprache.locale, arguments: [count] + args)
+}
+
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppSprache.locale)) }

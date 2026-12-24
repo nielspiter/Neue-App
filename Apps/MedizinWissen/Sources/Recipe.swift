@@ -2,21 +2,23 @@ import SwiftUI
 import PhotoCore
 
 /// Das „Rezept“ dieser App: aus Fotos des eigenen Skripts werden Karteikarten und Prüfungsfragen mit Quelle.
-/// Lernhilfe, keine Diagnose. Name vorläufig „TintaTempo“ (Abstimmung Claude + Astra läuft, marke/namen.md).
+/// Lernhilfe, keine Diagnose.
 /// Grundstil „Leicht · Klee“ v2.1 (koordination/DESIGN_STANDARD.md, Blindtest entwuerfe/v2/BLINDTEST.md); Werte zentral in `Palette`.
 enum AppRecipe {
     /// Muss zur Rezept-id im Proxy passen (proxy/src/recipes/medizinwissen.ts).
     static let appID = "medizinwissen"
 
-    static let theme = Theme(
-        accent: Palette.blue,
-        accentSecondary: Palette.red,
-        onAccent: .white,
+    static let theme: Theme = {
+        var theme = Theme(
+        // Handlungen in Tinte wie auf den eigenen Seiten; Klee-Grün bleibt für Richtig und Fortschritt.
+        accent: Palette.ink,
+        accentSecondary: Palette.ink,
+        onAccent: Palette.onInk,
         fontDesign: .default,
         // Leicht (DESIGN_STANDARD 14.12.): runde Karten, Pillen-Knöpfe.
         cornerRadius: 20,
         scanSymbol: "doc.viewfinder",
-        surface: .elevated,
+        surface: .outlined,
         buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .plain,
@@ -28,13 +30,17 @@ enum AppRecipe {
             onboardingCentered: false,
             entry: .planThenMain,
             paywall: .comparison,
-            discovery: .rings,
+            discovery: .calm,
             captureFrame: .portrait,
             roadmap: .stepper,
             consent: .cards,
             privacyLine: .belowShutter
         )
-    )
+        )
+        theme.page = Palette.paper
+        theme.accentInk = Palette.accentText
+        return theme
+    }()
 
     static let config = AppConfig(
         id: appID,
@@ -45,7 +51,9 @@ enum AppRecipe {
             yearlyID: "medizinwissen.premium.yearly",
             monthlyID: "medizinwissen.premium.monthly",
             // Kein Wochenabo (Messlatte Nr. 23). Preise: Annahme 6,99 €/Monat, 39,99 €/Jahr (Hürde Geld).
-            trialDays: 7
+            trialDays: 7,
+            sampleYearlyPrice: 39.99,
+            sampleMonthlyPrice: 6.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/medizinwissen/privacy.html")!,
@@ -58,18 +66,29 @@ enum AppRecipe {
         showsMedicalDisclaimer: true
     )
 
-    static let paywall = PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "doc.viewfinder", text: T("paywall.b.scripts"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "checklist", text: T("paywall.b.questions"), freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "quote.opening", text: T("paywall.b.source"), freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "calendar", text: T("paywall.b.exam")),
-            PaywallBenefit(systemImage: "lock.iphone", text: T("paywall.b.private"), freeValue: "✓", premiumValue: "✓")
-        ],
-        symbol: "checkmark.square"
-    )
+    /// Jedes Mal neu gebaut, damit die Bezahlseite der Sprachwahl folgt. Die Spalte „Gratis“ muss genau stimmen.
+    static func paywall() -> PaywallContent {
+        PaywallContent(
+            headline: T("paywall.headline"),
+            subheadline: T("paywall.sub"),
+            benefits: [
+                PaywallBenefit(systemImage: "doc.viewfinder", text: T("paywall.b.scripts"), freeValue: "3×", premiumValue: "∞"),
+                PaywallBenefit(systemImage: "timer", text: T("paywall.b.simulation"), freeValue: "1×", premiumValue: "∞"),
+                PaywallBenefit(systemImage: "checklist", text: T("paywall.b.questions"), freeValue: "✓", premiumValue: "✓"),
+                PaywallBenefit(systemImage: "quote.opening", text: T("paywall.b.source"), freeValue: "✓", premiumValue: "✓"),
+                PaywallBenefit(systemImage: "calendar", text: T("paywall.b.exam"), freeValue: "✓", premiumValue: "✓")
+            ],
+            symbol: "checkmark.square"
+        )
+    }
+
+    /// Kern-Texte in der Sprache der App; der allgemeine Gesundheits-Hinweis spricht von „Werten“, hier geht es um Karten.
+    static func applyCoreLanguage() {
+        CoreText.apply(
+            language: AppSprache.chosen.isEmpty ? nil : AppSprache.chosen,
+            overrides: ["disclaimer.medical": T("disclaimer.long"), "settings.health": T("profile.notice")]
+        )
+    }
 
     static func scanConfig() -> ScanFlowConfig {
         ScanFlowConfig(
@@ -82,6 +101,8 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.page3"), hint: T("scan.extra.hint")),
                 ExtraShot(title: T("scan.extra.page4"), hint: T("scan.extra.hint"))
             ],
+            // Vor dem ersten Foto sagen, nicht erst in der Kamera.
+            consentNote: T("scan.consent"),
             // Skripte haben kleine Schrift: schärfer hochladen (2048 px).
             sendsFineDetail: true,
             // Patientendaten sollen gar nicht erst übertragen werden: typische Felder werden geschwärzt.
@@ -92,7 +113,6 @@ enum AppRecipe {
             context: {
                 let answers = OnboardingStore.load()
                 var context: [String: String] = [:]
-                if let exam = answers["exam"], exam != "none" { context["exam"] = exam }
                 if let level = answers["level"] { context["level"] = level }
                 return context
             }

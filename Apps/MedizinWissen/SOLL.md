@@ -30,7 +30,7 @@ Kein Konto, keine Ranglisten mit anderen Nutzern.
 6. Fahrplan bis zur Prüfung (Kern `RoadmapView`).
 7. Suche in den eigenen Karten.
 8. Profil: Sprache (Wie das iPhone + DE, EN, FR, ES, IT, PT, NL, PL), Prüfungsdatum, Erinnerung, Abo, Datenschutz, Hinweis „Lernhilfe, keine Diagnose“.
-9. Ehrliche Bezahlseite: Gratis 3 Fotos/Monat + Lernen mit allen erzeugten Karten bleibt gratis; Premium unbegrenzt Fotos + Prüfungsmodus + Fahrplan.
+9. Ehrliche Bezahlseite: Gratis 3 Auswertungen insgesamt + 1 Prüfung auf Zeit, Lernen mit allen Karten und Fahrplan bleiben gratis; Premium unbegrenzt Auswertungen + Prüfungen auf Zeit.
    Preise als Annahme unter AMBOSS (z. B. 6,99 €/Monat, 39,99 €/Jahr) – Hürde Geld: Preise vom Inhaber bestätigen.
 
 Zweiter Schritt (leitbild_info): Webversion + Anmeldung mit Apple-ID + Abgleich über iCloud des Nutzers.

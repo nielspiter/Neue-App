@@ -16,7 +16,12 @@ struct ResultView: View {
     @State private var draft: StudyAnalysis
     @State private var showQuestions = false
     @State private var dropped: Set<String> = []
-    @State private var editing: Int?
+    @State private var editing: EditTarget?
+    @State private var confirmLeave: Leave?
+    @State private var saveFailed = false
+    /// `nil` = neuer Stapel.
+    @State private var targetID: UUID?
+    @Query(sort: \Deck.created, order: .reverse) private var decks: [Deck]
 
     init(images: [UIImage], analysis: StudyAnalysis, isDemo: Bool, onRetake: @escaping () -> Void, onDone: @escaping (Bool) -> Void) {
         self.images = images
@@ -24,10 +29,10 @@ struct ResultView: View {
         self.isDemo = isDemo
         self.onRetake = onRetake
         self.onDone = onDone
-        _draft = State(initialValue: analysis)
+        _draft = State(initialValue: analysis.shufflingOptions())
     }
 
-    private var validQuestions: [Int] { draft.questions.indices.filter { draft.questions[$0].options.count == 5 } }
+    private var validQuestions: [Int] { draft.questions.indices.filter { draft.questions[$0].isValid } }
     private var keptCards: Int { draft.cards.indices.filter { !dropped.contains("c\($0)") }.count }
     private var keptQuestions: Int { validQuestions.filter { !dropped.contains("q\($0)") }.count }
     private var checkCount: Int {
@@ -37,71 +42,135 @@ struct ResultView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if isDemo {
-                        Label(T("result.demo"), systemImage: "info.square")
-                            .font(.footnote)
-                            .foregroundStyle(Palette.muted)
+            entries
+                .safeAreaInset(edge: .bottom) { saveBar }
+                .bogenHintergrund()
+                .navigationTitle(T("result.title"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(T("common.close")) { leave(.close) }
                     }
-                    header
-                    if checkCount > 0 {
-                        HStack(alignment: .top, spacing: 10) {
-                            Kaestchen(state: .wrong, size: 18)
-                            Text(T("result.check", checkCount)).font(.subheadline).foregroundStyle(Palette.ink)
+                }
+                .sheet(item: $editing) { target in
+                    CardEditor(title: T("result.edit"), fields: fields(target)) { write($0, to: target) }
+                }
+                .confirmationDialog(T("result.leave"), isPresented: Binding(
+                    get: { confirmLeave != nil }, set: { if !$0 { confirmLeave = nil } }
+                ), titleVisibility: .visible, presenting: confirmLeave) { way in
+                    Button(T("result.leave.confirm"), role: .destructive) { go(way) }
+                }
+                .alert(T("result.saveFailed"), isPresented: $saveFailed) { Button(T("common.done"), role: .cancel) {} }
+        }
+    }
+
+    private var entries: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if isDemo {
+                    Label(T("result.demo"), systemImage: "info.square")
+                        .font(.footnote)
+                        .foregroundStyle(Palette.muted)
+                }
+                header
+                if checkCount > 0 {
+                    HStack(alignment: .top, spacing: 10) {
+                        Kaestchen(state: .wrong, size: 18)
+                        Text(TN("result.check", checkCount)).font(.subheadline).foregroundStyle(Palette.ink)
+                    }
+                }
+                Picker(T("result.preview"), selection: $showQuestions) {
+                    Text(T("result.tab.cards", keptCards)).tag(false)
+                    Text(T("result.tab.questions", keptQuestions)).tag(true)
+                }
+                .pickerStyle(.segmented)
+                if showQuestions {
+                    ForEach(validQuestions, id: \.self) { i in questionItem(i) }
+                } else {
+                    ForEach(draft.cards.indices, id: \.self) { i in cardItem(i) }
+                }
+                if !draft.keyTerms.isEmpty {
+                    Text(T("result.terms")).font(.headline).foregroundStyle(Palette.ink)
+                    ForEach(draft.keyTerms, id: \.term) { term in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(term.term).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                            Text(term.short).font(.subheadline).foregroundStyle(Palette.muted)
                         }
                     }
-                    Picker(T("result.preview"), selection: $showQuestions) {
-                        Text(T("result.tab.cards", keptCards)).tag(false)
-                        Text(T("result.tab.questions", keptQuestions)).tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    if showQuestions {
-                        ForEach(validQuestions, id: \.self) { i in questionItem(i) }
-                    } else {
-                        ForEach(draft.cards.indices, id: \.self) { i in cardItem(i) }
-                    }
-                    if !draft.keyTerms.isEmpty {
-                        Text(T("result.terms")).font(.headline).foregroundStyle(Palette.ink)
-                        ForEach(draft.keyTerms, id: \.term) { term in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(term.term).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                                Text(term.short).font(.subheadline).foregroundStyle(Palette.muted)
-                            }
-                        }
-                    }
-                    if !draft.note.isEmpty {
-                        Text(draft.note).font(.footnote).foregroundStyle(Palette.muted)
-                    }
-                    Text(T("disclaimer.short")).font(.footnote).foregroundStyle(Palette.muted)
                 }
-                .padding(20)
-            }
-            .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 8) {
-                    Button(saved ? T("result.saved") : T("result.save.n", keptCards + keptQuestions), action: save)
-                        .buttonStyle(.ink)
-                        .disabled(saved || keptCards + keptQuestions == 0)
-                    Button(T("result.retake"), action: onRetake).buttonStyle(.secondary)
+                if !draft.note.isEmpty {
+                    Text(draft.note).font(.footnote).foregroundStyle(Palette.muted)
                 }
-                .padding(20)
-                .background(Palette.paper)
+                Text(T("disclaimer.short")).font(.footnote).foregroundStyle(Palette.muted)
             }
-            .bogenHintergrund()
-            .navigationTitle(T("result.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone(saved) }
+            .padding(20)
+        }
+    }
+
+    private var saveBar: some View {
+        VStack(spacing: 6) {
+            if !decks.isEmpty {
+                PairRow {
+                    Text(T("result.target")).font(.subheadline).foregroundStyle(Palette.muted)
+                } trailing: {
+                    Picker(T("result.target"), selection: $targetID) {
+                        Text(T("result.target.new")).tag(UUID?.none)
+                        ForEach(decks) { Text($0.title).tag(UUID?.some($0.id)) }
+                    }
                 }
             }
-            .sheet(item: Binding(get: { editing.map(EditIndex.init) }, set: { editing = $0?.id })) { item in
-                CardEditSheet(card: $draft.cards[item.id])
+            Button(saved ? T("result.saved") : TN("result.save.n", keptCards + keptQuestions), action: save)
+                .buttonStyle(.ink)
+                .disabled(saved || keptCards + keptQuestions == 0)
+            Button(T("result.retake")) { leave(.retake) }
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        .background(Palette.paper)
+    }
+
+    private enum EditTarget: Identifiable {
+        case card(Int), question(Int)
+        var id: String {
+            switch self {
+            case .card(let i): return "c\(i)"
+            case .question(let i): return "q\(i)"
             }
         }
     }
 
-    private struct EditIndex: Identifiable { let id: Int }
+    private enum Leave { case close, retake }
+
+    /// Erst fragen: Die Auswertung ist gezählt, und ohne Speichern sind die Karten weg.
+    private func leave(_ way: Leave) {
+        if saved { go(way) } else { confirmLeave = way }
+    }
+
+    private func go(_ way: Leave) {
+        switch way {
+        case .close: onDone(saved)
+        case .retake: onRetake()
+        }
+    }
+
+    private func fields(_ target: EditTarget) -> CardFields {
+        switch target {
+        case .card(let i): return CardFields(draft.cards[i])
+        case .question(let i): return CardFields(draft.questions[i])
+        }
+    }
+
+    private func write(_ fields: CardFields, to target: EditTarget) {
+        switch target {
+        case .card(let i): fields.write(to: &draft.cards[i])
+        case .question(let i): fields.write(to: &draft.questions[i])
+        }
+    }
 
     private func source(_ fromMaterial: Bool, _ photo: Int, _ hint: String) -> String {
         fromMaterial ? T("learn.source", photo, hint) : T("learn.source.general")
@@ -110,7 +179,7 @@ struct ResultView: View {
     private func cardItem(_ i: Int) -> some View {
         let card = draft.cards[i]
         let key = "c\(i)"
-        return item(key: key, needsCheck: card.certainty != "sure" || !card.fromMaterial, onEdit: { editing = i }) {
+        return item(key: key, needsCheck: card.certainty != "sure" || !card.fromMaterial, onEdit: { editing = .card(i) }) {
             Text(card.front).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
             Text(card.back).font(.subheadline).foregroundStyle(Palette.muted)
             Fundklammer(quote: card.sourceQuote, caption: source(card.fromMaterial, card.sourcePhoto, card.sourceHint))
@@ -119,14 +188,14 @@ struct ResultView: View {
 
     private func questionItem(_ i: Int) -> some View {
         let q = draft.questions[i]
-        return item(key: "q\(i)", needsCheck: q.certainty != "sure" || !q.fromMaterial, onEdit: nil) {
+        return item(key: "q\(i)", needsCheck: q.certainty != "sure" || !q.fromMaterial, onEdit: { editing = .question(i) }) {
             if !q.vignette.isEmpty { Text(q.vignette).font(.subheadline).foregroundStyle(Palette.muted).lineLimit(3) }
             Text(q.question).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
             HStack(alignment: .top, spacing: 8) {
                 Kaestchen(state: .crossed, size: 16)
                 Text(q.options[min(max(q.correctIndex, 0), 4)]).font(.subheadline).foregroundStyle(Palette.ink)
             }
-            Fundklammer(quote: "", caption: source(q.fromMaterial, q.sourcePhoto, q.sourceHint))
+            Fundklammer(quote: q.sourceQuote ?? "", caption: source(q.fromMaterial, q.sourcePhoto, q.sourceHint))
         }
     }
 
@@ -134,36 +203,37 @@ struct ResultView: View {
         let isDropped = dropped.contains(key)
         let inner = content()
         return VStack(alignment: .leading, spacing: 8) {
-            inner
+            inner.opacity(isDropped ? 0.4 : 1)
             if needsCheck && !isDropped {
                 Label(T("learn.check"), systemImage: "exclamationmark.circle.fill")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(Palette.red)
+                    .foregroundStyle(Palette.redText)
             }
             HStack(spacing: 18) {
                 if let onEdit, !isDropped {
-                    Button(T("result.edit"), action: onEdit)
+                    Button(action: onEdit) { Text(T("result.edit")).frame(minHeight: 44).contentShape(Rectangle()) }
                 }
-                Button(isDropped ? T("result.restore") : T("result.discard")) {
+                Button {
                     if isDropped { dropped.remove(key) } else { dropped.insert(key) }
                     Haptics.tap()
+                } label: {
+                    Text(isDropped ? T("result.restore") : T("result.discard")).frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .foregroundStyle(isDropped ? Palette.accentText : Palette.muted)
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Palette.accentText)
             .buttonStyle(.plain)
-            .padding(.top, 2)
         }
+        .padding(.bottom, -6)
         .bogenFeld(padding: 14)
-        .opacity(isDropped ? 0.45 : 1)
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(Subjects.title(draft.subject))
-                .font(.caption.weight(.bold))
-                .foregroundStyle(Palette.blue)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Palette.accentText)
             Text(draft.sourceTitle.isEmpty ? draft.topic : draft.sourceTitle)
                 .font(.title.weight(.semibold))
                 .foregroundStyle(Palette.ink)
@@ -175,12 +245,22 @@ struct ResultView: View {
 
     private func save() {
         guard !saved else { return }
-        let photos = isDemo ? [] : images.compactMap { PhotoStore.jpeg($0) }
+        let photos = isDemo ? [SampleDeck.pageJPEG()].compactMap { $0 } : images.compactMap { PhotoStore.jpeg($0) }
         var kept = draft
         kept.cards = draft.cards.indices.filter { !dropped.contains("c\($0)") }.map { draft.cards[$0] }
         kept.questions = draft.questions.indices.filter { !dropped.contains("q\($0)") }.map { draft.questions[$0] }
-        context.insert(kept.makeDeck(photos: photos))
-        try? context.save()
+        if let deck = decks.first(where: { $0.id == targetID }) {
+            kept.append(to: deck, photos: photos)
+        } else {
+            context.insert(kept.makeDeck(photos: photos))
+        }
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            saveFailed = true
+            return
+        }
         saved = true
         Haptics.success()
         onDone(true)
@@ -196,7 +276,7 @@ struct Fundklammer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if !quote.isEmpty {
-                Text("„\(quote)“")
+                Text(T("quote", quote))
                     .font(.subheadline)
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 6).padding(.vertical, 3)
@@ -226,25 +306,5 @@ struct ClampCorners: Shape {
         p.addQuadCurve(to: CGPoint(x: rect.maxX - r, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.maxY))
         p.addLine(to: CGPoint(x: rect.maxX - l, y: rect.maxY))
         return p
-    }
-}
-
-/// Karte vor dem Speichern bearbeiten (Vorder- und Rückseite).
-struct CardEditSheet: View {
-    @Binding var card: StudyAnalysis.CardDraft
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section(T("result.edit.front")) { TextField(T("result.edit.front"), text: $card.front, axis: .vertical) }
-                Section(T("result.edit.back")) { TextField(T("result.edit.back"), text: $card.back, axis: .vertical) }
-            }
-            .navigationTitle(T("result.edit"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
-            }
-        }
     }
 }

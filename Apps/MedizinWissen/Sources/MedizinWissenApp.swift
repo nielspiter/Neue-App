@@ -4,35 +4,59 @@ import PhotoCore
 
 @main
 struct MedizinWissenApp: App {
-    @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: MedizinWissenApp.demoData())
+    @State private var core: CoreServices
     /// Gewählte Sprache (Ich → Sprache); ein Wechsel zeichnet alles neu.
     @AppStorage(AppSprache.key) private var language = ""
 
-    /// Beispiel-Ergebnis für den Demo-Modus (erfundenes Skript „Diabetes“, Resources/DemoStudy.json).
-    static func demoData() -> Data? {
-        guard let url = Bundle.main.url(forResource: "DemoStudy", withExtension: "json") else { return nil }
-        return try? Data(contentsOf: url)
-    }
-
-    static func demoAnalysis() -> StudyAnalysis? {
-        demoData().flatMap { try? JSONDecoder().decode(StudyAnalysis.self, from: $0) }
+    init() {
+        ScreenshotSupport.prepare()
+        AppRecipe.applyCoreLanguage()
+        _core = State(initialValue: CoreServices(
+            config: AppRecipe.config, paywall: AppRecipe.paywall(), demoResult: SampleDeck.data()
+        ))
     }
 
     var body: some Scene {
         WindowGroup {
+            // Vor dem Zeichnen: Auch die Seiten des Kerns folgen der Sprachwahl der App.
+            let _ = AppRecipe.applyCoreLanguage()
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
                 onAnswers: { AppRecipe.apply($0) },
                 plan: { _, next in PlanView(onContinue: next) },
-                main: { RootView() }
+                main: { RootView().tint(Palette.accentText) }
             )
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppSprache.locale)
+            .environment(\.onboardingHero, AnyView(WelcomeHero()))
             .id(language)
+            .onChange(of: language) { _, _ in core.paywall = AppRecipe.paywall() }
         }
-        .modelContainer(for: [Deck.self, StudyCard.self])
+        .modelContainer(for: [Deck.self, StudyCard.self, Review.self, ExamRecord.self])
+    }
+}
+
+/// Bild der Begrüßung: eine Skriptzeile mit Fundklammer, daraus die angekreuzte Antwort.
+struct WelcomeHero: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Capsule().fill(Palette.line).frame(width: 190, height: 9)
+            Capsule().fill(Palette.blueSoft).frame(width: 150, height: 20)
+                .overlay(alignment: .leading) { Capsule().fill(Palette.accentText.opacity(0.55)).frame(width: 118, height: 8).padding(.leading, 12) }
+                .padding(10)
+                .overlay(ClampCorners().stroke(Palette.blue, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)))
+            Capsule().fill(Palette.line).frame(width: 160, height: 9)
+            HStack(spacing: 10) {
+                ForEach(0..<5, id: \.self) { i in Kaestchen(state: i == 1 ? .crossed : .empty, size: 26) }
+            }
+            .padding(.top, 6)
+        }
+        .padding(22)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .accessibilityHidden(true)
     }
 }
 
@@ -62,9 +86,9 @@ enum Subjects {
     }
 }
 
-/// Fotos verkleinert als JPEG speichern (nur auf dem Gerät, für „Quelle zeigen“).
+/// Fotos verkleinert als JPEG speichern (nur auf dem Gerät). Groß genug, dass die Stelle im Foto wiedergefunden wird.
 enum PhotoStore {
-    static func jpeg(_ image: UIImage, maxSide: CGFloat = 1400) -> Data? {
+    static func jpeg(_ image: UIImage, maxSide: CGFloat = 2048) -> Data? {
         let scale = min(1, maxSide / max(image.size.width, image.size.height))
         let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
         let format = UIGraphicsImageRendererFormat()
