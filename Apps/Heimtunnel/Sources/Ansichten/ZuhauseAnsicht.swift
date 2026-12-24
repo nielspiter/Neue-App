@@ -137,11 +137,14 @@ struct ZuhauseAnsicht: View {
                 // Dasselbe Haus wie in der Röhre: Licht nur, solange der Tunnel dorthin steht.
                 HausBild(licht: zustand.0 == .gruen)
                     .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
-                Text(home.name)
-                    .font(HTStyle.Schrift.zielGross)
-                    .foregroundStyle(nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
+                // Passt der Name nicht in eine Zeile, wird er eine Stufe kleiner und bricht erst dann um.
+                ViewThatFits(in: .horizontal) {
+                    Text(home.name).font(HTStyle.Schrift.zielGross).lineLimit(1).fixedSize()
+                    Text(home.name).font(HTStyle.Schrift.zielMittel).fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                }
+                .foregroundStyle(nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
+                .accessibilityAddTraits(.isHeader)
             }
             Text(verbatim: artText(home) + " · " + home.serverAdresse)
                 .font(HTStyle.Schrift.zeile)

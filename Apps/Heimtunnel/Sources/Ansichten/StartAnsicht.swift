@@ -22,7 +22,7 @@ struct StartAnsicht: View {
         NavigationStack {
             GeometryReader { platz in
                 ScrollView {
-                    inhalt
+                    inhalt(hoehe: Self.roehrenHoehe(platz.size.height, gross: gross, gescheitert: gescheitert))
                         // Freier Raum verteilt sich über und unter den Zeilen, statt sich unten zu sammeln.
                         .frame(minHeight: platz.size.height, alignment: .top)
                 }
@@ -43,7 +43,13 @@ struct StartAnsicht: View {
         .tint(HTStyle.Farbe.text)
     }
 
-    private var inhalt: some View {
+    /// Auf dem kleinen iPhone die kleine Röhre, wenn der Text viel Platz braucht (größte Schrift, Fehlerfall): Was zu tun ist, muss ohne
+    /// Rollen zu lesen sein.
+    static func roehrenHoehe(_ platz: CGFloat, gross: Bool, gescheitert: Bool) -> CGFloat {
+        platz < 560 && (gross || gescheitert) ? 112 : 176
+    }
+
+    private func inhalt(hoehe: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             kopfLeiste
                 .padding(.horizontal, HTStyle.Mass.rand)
@@ -52,7 +58,7 @@ struct StartAnsicht: View {
                 .padding(.horizontal, HTStyle.Mass.rand)
                 .padding(.top, HTStyle.Mass.abstand)
             // 48 pt bis zum Bild; seine obersten 24 pt sind schon Luft für die entweichenden Punkte.
-            strecke
+            strecke(hoehe: hoehe)
                 .padding(.top, gross ? HTStyle.Mass.abstand : 24)
             if gross {
                 saetze
@@ -82,8 +88,8 @@ struct StartAnsicht: View {
             .padding(.top, HTStyle.Mass.eng)
     }
 
-    private var strecke: some View {
-        StreckeAnsicht(zustand: tunnel.zustand, befund: daten.letzterBefund, zuhauseName: ziel?.name, nurHeimnetz: nurHeimnetz, fehler: gescheitert)
+    private func strecke(hoehe: CGFloat) -> some View {
+        StreckeAnsicht(zustand: tunnel.zustand, befund: daten.letzterBefund, zuhauseName: ziel?.name, nurHeimnetz: nurHeimnetz, fehler: gescheitert, hoehe: hoehe)
             // Spürbar, wenn der Tunnel zugeht.
             .sensoryFeedback(trigger: tunnel.zustand) { alt, neu in alt == .verbindet && neu == .verbunden ? .success : nil }
     }
@@ -123,8 +129,8 @@ struct StartAnsicht: View {
             }
             .buttonStyle(.plain)
         }
-        // Kopfzeile bleibt eine Zeile; die Aussage darunter wächst voll mit.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        // Kopfzeile bleibt eine Zeile, auch auf dem kleinen iPhone; die Aussage darunter wächst voll mit.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private var autoStand: TunnelBedienung.AutoStand {
@@ -319,20 +325,35 @@ struct StartAnsicht: View {
                         Text(T("start.target.yours"))
                             .font(HTStyle.Schrift.klein)
                             .foregroundStyle(HTStyle.Farbe.leise)
-                        Text(home.name)
-                            .font(HTStyle.Schrift.zeilenTitel)
-                            .foregroundStyle(HTStyle.Farbe.text)
-                            .lineLimit(gross ? nil : 2)
+                        if gross {
+                            // Name und Weg zum Ändern in einem: Eine eigene Zeile „Ändern“ läge unter dem Knopf.
+                            Button(action: zeigeZuhause) {
+                                Text(verbatim: home.name + " ›")
+                                    .font(HTStyle.Schrift.zeilenTitel)
+                                    .foregroundStyle(HTStyle.Farbe.text)
+                                    .multilineTextAlignment(.leading)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text(verbatim: home.name + ", " + T("start.target.change.cap")))
+                        } else {
+                            Text(home.name)
+                                .font(HTStyle.Schrift.zeilenTitel)
+                                .foregroundStyle(HTStyle.Farbe.text)
+                                .lineLimit(2)
+                        }
                     }
-                    if !gross { Spacer(minLength: HTStyle.Mass.eng) }
-                    Button(action: zeigeZuhause) {
-                        Text(verbatim: T("start.target.change.cap") + (gross ? "" : " ›"))
-                            .font(HTStyle.Schrift.zeileMittel)
-                            .foregroundStyle(HTStyle.Farbe.text)
-                            .frame(minHeight: HTStyle.Mass.minZiel)
-                            .contentShape(Rectangle())
+                    if !gross {
+                        Spacer(minLength: HTStyle.Mass.eng)
+                        Button(action: zeigeZuhause) {
+                            Text(verbatim: T("start.target.change.cap") + " ›")
+                                .font(HTStyle.Schrift.zeileMittel)
+                                .foregroundStyle(HTStyle.Farbe.text)
+                                .frame(minHeight: HTStyle.Mass.minZiel)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -346,6 +346,14 @@ final class Runde5Tests: XCTestCase {
         }
     }
 
+    /// Kleines iPhone: Im Fehlerfall und bei größter Schrift weicht das Bild dem Text, sonst bleibt es groß.
+    func testRoehreMachtPlatzAufDemKleinenIPhone() {
+        XCTAssertEqual(StartAnsicht.roehrenHoehe(500, gross: false, gescheitert: false), 176)
+        XCTAssertEqual(StartAnsicht.roehrenHoehe(500, gross: true, gescheitert: false), 112)
+        XCTAssertEqual(StartAnsicht.roehrenHoehe(470, gross: false, gescheitert: true), 112)
+        XCTAssertEqual(StartAnsicht.roehrenHoehe(650, gross: true, gescheitert: true), 176)
+    }
+
     /// D2: Das Licht geht erst an, wenn das Grün das Haus erreicht hat, und braucht 0,4 s.
     func testLichtGehtZuletztAn() {
         XCTAssertEqual(TunnelBild.stand(0).licht, 0)

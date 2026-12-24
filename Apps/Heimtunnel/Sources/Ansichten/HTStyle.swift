@@ -311,6 +311,8 @@ enum HTStyle {
         static let ortGross = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 34, .largeTitle, .light) } ?? ort
         /// Großer leichter Name des Standard-Ziels („Meine Zuhause“).
         static let zielGross = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 46, .largeTitle, .light) } ?? titelGross
+        /// Dasselbe eine Stufe kleiner, wenn der Name sonst mitten im Wort bräche (kleines iPhone).
+        static let zielMittel = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 34, .largeTitle, .light) } ?? titelGross
         /// Große leichte Ziffer der nummerierten Schritte beim Einrichten (Astra 4-a).
         static let schrittNummer = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 26, .title, .light) } ?? titel
         /// Urteil in einem Satz (WLAN-Prüfung) und die drei Aussagen vor dem Einrichten.
