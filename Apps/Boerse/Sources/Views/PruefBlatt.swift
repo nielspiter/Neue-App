@@ -87,8 +87,8 @@ struct EntwurfFormular: View {
         VStack(alignment: .leading, spacing: 0) {
             blatt.padding(.top, mitBeleg ? 8 : 0)
             pruefungen
-            weitere.padding(.top, 8)
-            nebenwege.padding(.top, 8)
+            weitere.padding(.top, 4)
+            nebenwege
         }
     }
 
@@ -294,7 +294,7 @@ struct EntwurfFormular: View {
                 .monospacedDigit()
                 .foregroundStyle(probe.passt ? stil.tinte : stil.pruefen)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 16)
+                .padding(.top, 14)
                 .accessibilityLabel(T("check.math.title") + ": " + probe.text)
         }
         if entwurf.art == .kapitalmassnahme { hinweis(T("capture.corporate.footer")) }

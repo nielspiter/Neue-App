@@ -1058,6 +1058,17 @@ final class RundeSiebenTests: XCTestCase {
             XCTAssertTrue(CGRect(origin: .zero, size: fenster).contains(marker), "\(y) \(marker)")
         }
         XCTAssertNil(Ausschnittlage.rechne(seite: seite, text: text, zeile: nil, fenster: fenster).marker)
+        // Keine Zeile steht halb da: Was der Rand durchschnitte, ist ganz verdeckt, alles andere ganz zu sehen.
+        let zeilen = (0..<12).map { CGRect(x: 110, y: 300 + CGFloat($0) * 56, width: 840, height: 34) }
+        for gewaehlt in zeilen.indices {
+            let lage = Ausschnittlage.rechne(seite: seite, text: text, zeile: zeilen[gewaehlt], alle: zeilen, fenster: fenster)
+            let faktor = lage.seite.width / seite.width
+            for z in zeilen {
+                let oben = lage.seite.minY + z.minY * faktor, unten = lage.seite.minY + z.maxY * faktor
+                XCTAssertTrue(unten <= lage.oben || oben >= lage.unten || (oben >= lage.oben - 0.01 && unten <= lage.unten + 0.01), "\(gewaehlt): \(oben)–\(unten)")
+            }
+            XCTAssertGreaterThan(lage.unten - lage.oben, 90)
+        }
         // Ein schmaler Streifen steht mittig.
         XCTAssertEqual(Ausschnittlage.rechne(seite: CGSize(width: 1000, height: 100), text: CGRect(x: 0, y: 0, width: 1000, height: 100), zeile: nil, fenster: fenster).seite.midY, 70, accuracy: 0.01)
     }

@@ -83,6 +83,7 @@ struct ErfassenView: View {
         }
         .task {
             fotoEntwurf()
+            FotoZiel.shared.wartet = false
             if let geteilt, pruefeZugang() { lies([{ await geteilt.lies() }]) }
         }
         .alert(T("capture.duplicate.title"), isPresented: Binding(get: { dublette != nil }, set: { if !$0 { dublette = nil } }),
@@ -186,7 +187,6 @@ struct ErfassenView: View {
             .textGrenze()
             .disabled(liest)
             .padding(.horizontal, stil.rand)
-            .padding(.top, 8)
             .padding(.bottom, 24)
         }
     }

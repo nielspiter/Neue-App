@@ -25,7 +25,8 @@ enum Foto {
 final class FotoZiel {
     static let shared = FotoZiel()
 
-    var wartet = Foto.an && ["auswertung", "position", "belege", "belegzeile", "summe"].contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
+    var wartet = Foto.an && ["auswertung", "position", "belege", "belegzeile", "summe", "erfassen", "pruefen",
+                              "pruefen-unsicher", "gutschrift", "hand"].contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
     var begonnen = false
     var erreicht = false
 }
