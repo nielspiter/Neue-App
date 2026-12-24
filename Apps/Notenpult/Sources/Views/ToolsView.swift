@@ -128,7 +128,7 @@ struct MetronomePanel: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .contentTransition(.numericText())
-                Text(T("metronome.unit")).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
+                Text(T("metronome.unit")).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted).dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 BeatDots(count: metronome.beatsPerBar, current: metronome.isRunning ? metronome.beat : nil, size: 12)
                     .padding(.top, 14)
             }
@@ -144,7 +144,7 @@ struct MetronomePanel: View {
                     .accessibilityLabel(T("metronome.unit"))
                 RoundButton(symbol: "plus", label: T("a11y.faster"), size: 48) { metronome.setBpm(metronome.bpm + 1) }
             }
-            .padding(.top, 34)
+            .padding(.top, typeSize.isAccessibilitySize ? 18 : 34)
 
             if metronome.hasFailed {
                 Text(T("metronome.failed")).font(Stil.text(.subheadline)).foregroundStyle(Stil.ink)
@@ -155,7 +155,8 @@ struct MetronomePanel: View {
             if !typeSize.isAccessibilitySize { MetronomeButtons().padding(.top, 26) }
 
             StepRow(title: T("metronome.beats"), value: "\(metronome.beatsPerBar)") { metronome.setBeats(metronome.beatsPerBar + $0) }
-                .padding(.top, 22)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.top, typeSize.isAccessibilitySize ? 10 : 22)
         }
         .onDisappear { metronome.stop() }
     }

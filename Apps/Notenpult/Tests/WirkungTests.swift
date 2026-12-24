@@ -697,8 +697,10 @@ final class SheetStraightenerTests: XCTestCase {
         let area = ink.whole(PhotoArea(pageIndex: 0, top: 0.22, bottom: 0.72))
         XCTAssertLessThan(area.top, 0.2)
         XCTAssertGreaterThanOrEqual(area.bottom, 0.75)
-        let free = PhotoArea(pageIndex: 0, top: 0.1, bottom: 0.5)
-        XCTAssertEqual(ink.whole(free).top, 0.1, accuracy: 0.011)
+        // Zu viel Weiß fällt weg: knapp an die eigenen Noten heran, ohne sie zu berühren.
+        let free = ink.whole(PhotoArea(pageIndex: 0, top: 0.1, bottom: 0.5))
+        XCTAssertEqual(free.top, 0.19, accuracy: 0.0001)
+        XCTAssertEqual(free.bottom, 0.31, accuracy: 0.0001)
     }
 
     /// Das Beispielblatt: gerade gerichtet, und beide Klammern umfassen ganze Systeme.
@@ -708,7 +710,7 @@ final class SheetStraightenerTests: XCTestCase {
         XCTAssertFalse(ready.photos[0] === photo)
         let first = try XCTUnwrap(ready.piece.sections[0].area), second = try XCTUnwrap(ready.piece.sections[1].area)
         XCTAssertLessThan(first.bottom, second.top + 0.001)
-        let ink = try XCTUnwrap(SheetInk(ready.photos[0]))
+        let ink = try XCTUnwrap(SheetInk(ready.photos[0], margin: 1))
         for edge in [first.top, first.bottom, second.top] { XCTAssertLessThan(ink.rows[min(ink.rows.count - 1, Int((edge * Double(ink.rows.count)).rounded()))], 0.01) }
     }
 

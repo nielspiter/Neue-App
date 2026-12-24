@@ -126,7 +126,7 @@ struct SheetCardLayout {
     }
 
     /// Rand links für Klammern und Taktzahlen.
-    static let gutter: CGFloat = 64
+    static let gutter: CGFloat = 78
 
     let imageWidth: CGFloat
     /// Höhe des ganzen Blatts bei dieser Breite.
@@ -141,8 +141,8 @@ struct SheetCardLayout {
         let here = sections.compactMap { section in section.area.map { (id: section.id, area: $0) } }.filter { $0.area.pageIndex == page }
         let first = here.map(\.area.top).min() ?? 0
         let last = here.map(\.area.bottom).max() ?? 1
-        // Etwas Luft über und unter den Klammern.
-        let from = max(0, first - 0.012), to = min(1, last + 0.012)
+        // Nur ein Hauch Luft: Die Klammern sitzen schon knapp im Weiß, weiter außen beginnt fremder Druck.
+        let from = max(0, first - 0.003), to = min(1, last + 0.003)
         let available = max(1, width - Self.gutter)
         let wanted = available * ratio * CGFloat(to - from)
         let scale = wanted > limit ? limit / wanted : 1
@@ -192,27 +192,28 @@ struct SheetBracket: View {
 
     var body: some View {
         let height = max(12, mark.height - 8)
-        let x = SheetCardLayout.gutter - 13 - CGFloat(mark.lane) * 11
+        let x = SheetCardLayout.gutter - 12 - CGFloat(mark.lane) * 11
         ZStack(alignment: .topLeading) {
             BracketShape().stroke(Stil.staff, style: Self.line).frame(width: 7, height: height).offset(x: x)
             BracketShape().stroke(color, style: Self.line).frame(width: 7, height: height)
-                .mask(alignment: .bottom) { Rectangle().frame(width: 40, height: share <= 0 ? 0 : height * share + 4).offset(y: 4) }
+                .mask(alignment: .bottom) { Rectangle().frame(width: 40, height: share <= 0 ? 0 : height * share + (share >= 1 ? 8 : 4)).offset(y: 4) }
                 .offset(x: x)
             if isToday, section.state.status != .clean {
                 NoteHead().scaleEffect(0.62).frame(width: 14, height: 10)
                     .position(x: x - 2, y: height * (1 - share))
             }
-            label
+            label(room: x - Stil.margin - 5)
         }
         .frame(width: SheetCardLayout.gutter, height: height, alignment: .topLeading)
         .offset(y: mark.top + 4)
         .accessibilityHidden(true)
     }
 
-    private var label: some View {
+    /// `room`: Platz bis zur Klammer; große Taktzahlen werden etwas kleiner statt umzubrechen.
+    private func label(room: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: section.fromBar == section.toBar ? "\(section.fromBar)" : "\(section.fromBar)–")
-            if section.fromBar != section.toBar { Text(verbatim: "\(section.toBar)") }
+            Text(verbatim: section.fromBar == section.toBar ? "\(section.fromBar)" : "\(section.fromBar)–\(section.toBar)")
+                .lineLimit(1).minimumScaleFactor(0.6)
             if case .progress = mode, section.state.status == .clean {
                 Image(systemName: "checkmark").font(.system(size: 12, weight: .semibold)).padding(.top, 2)
             }
@@ -220,8 +221,8 @@ struct SheetBracket: View {
         .font(.custom(NotenpultStyle.face(.medium), fixedSize: 12))
         .monospacedDigit()
         .foregroundStyle(color)
-        .fixedSize()
-        .padding(.leading, 20)
-        .offset(y: CGFloat(mark.lane) * 34)
+        .frame(width: max(14, room), alignment: .leading)
+        .padding(.leading, Stil.margin)
+        .offset(y: CGFloat(mark.lane) * 18)
     }
 }

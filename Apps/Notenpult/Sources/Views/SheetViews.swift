@@ -75,11 +75,7 @@ struct SheetViewer: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SheetHead(action: placing ? T("common.save") : images.isEmpty ? nil : T("sheet.page.remove"), onClose: { if placing { placing = false } else { dismiss() } }) {
-                guard placing else {
-                    confirmRemove = true
-                    return
-                }
+            SheetHead(action: placing ? T("common.save") : nil, onClose: { if placing { placing = false } else { dismiss() } }) {
                 if let sectionID { store.setArea(area.map { whole($0) }, pieceID: pieceID, sectionID: sectionID) }
                 placing = false
             }
@@ -160,7 +156,11 @@ struct SheetViewer: View {
                     } label: { Text(T("sheet.place", section.barsText)) }
                         .buttonStyle(.pultSecondary)
                 }
-                if images.count < PieceStore.maximumPages { picker(T("sheet.add")).buttonStyle(.pultLink) }
+                ChipFlow(spacing: 28) {
+                    if images.count < PieceStore.maximumPages { picker(T("sheet.add")).buttonStyle(.pultLink) }
+                    Button(T("sheet.page.remove")) { confirmRemove = true }.buttonStyle(PultLinkStyle(color: Stil.muted))
+                }
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
         }
         .pultMargins()

@@ -100,8 +100,8 @@ struct PieceThumb: View {
         guard let page = store.photo(of: piece, page: 0) else { return nil }
         let area = piece.sections.first { $0.area?.pageIndex == 0 }?.area ?? PhotoArea(pageIndex: 0, top: 0.08, bottom: 0.4)
         guard let cut = SectionCrop.crop(page, area), let cg = cut.cgImage else { return PieceStore.scaled(page, maxSide: 400) }
-        // Linke Hälfte: Schlüssel und erste Takte sind klein noch erkennbar.
-        let part = CGRect(x: CGFloat(cg.width) * 0.05, y: 0, width: CGFloat(cg.width) * 0.45, height: min(CGFloat(cg.height), CGFloat(cg.width) * 0.36)).integral
+        // Linkes Drittel des ersten Systems: Schlüssel und erste Noten sind klein noch erkennbar.
+        let part = CGRect(x: 0, y: 0, width: CGFloat(cg.width) * 0.24, height: min(CGFloat(cg.height), CGFloat(cg.width) * 0.194)).integral
         return cg.cropping(to: part).map { UIImage(cgImage: $0) } ?? cut
     }
 }

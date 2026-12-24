@@ -208,18 +208,19 @@ struct SheetMapping: Equatable {
     }
 }
 
-/// Wo auf dem Blatt Druck steht: Kanten eines Abschnitts rücken nach außen bis in den weißen Zwischenraum, damit nie ein
-/// Notensystem durchgeschnitten wird.
+/// Wo auf dem Blatt Druck steht: Kanten eines Abschnitts rücken in den weißen Zwischenraum, damit nie ein Notensystem
+/// durchgeschnitten wird, und dann bis knapp an die eigenen Noten heran, damit nichts vom Nachbarn hereinragt.
 struct SheetInk {
     /// Anteil dunkler Punkte je Zeile.
     let rows: [Double]
 
     init(rows: [Double]) { self.rows = rows }
 
-    init?(_ image: UIImage) {
+    /// `margin`: Rand links und rechts in Prozent, der nicht zählt (Tischkante auf ungeraden Fotos).
+    init?(_ image: UIImage, margin: Int = 4) {
         guard let cg = image.cgImage, let map = GrayMap(cg, width: 450) else { return nil }
         let limit = GrayMap.level(map.pixels, 0.75) - 40
-        let from = map.width * 4 / 100, to = map.width * 96 / 100
+        let from = map.width * margin / 100, to = map.width * (100 - margin) / 100
         rows = (0..<map.height).map { y in
             var dark = 0
             for x in from..<to where Int(map.pixels[y * map.width + x]) < limit { dark += 1 }
@@ -231,10 +232,26 @@ struct SheetInk {
         guard !rows.isEmpty else { return area }
         let count = rows.count, reach = max(1, count * 6 / 100)
         func blank(_ i: Int) -> Bool { i < 0 || i >= count || rows[i] < 0.004 }
-        let top = Int(area.top * Double(count)), bottom = Int(area.bottom * Double(count))
+        let top = Int((area.top * Double(count)).rounded()), bottom = Int((area.bottom * Double(count)).rounded())
         var out = area
-        if let step = (0...reach).first(where: { blank(top - $0) }), step > 0 { out.top = max(0, Double(top - step) / Double(count)) }
-        if let step = (0...reach).first(where: { blank(bottom + $0) }), step > 0 { out.bottom = min(1, Double(bottom + step) / Double(count)) }
+        let air = max(1, count / 100)
+        if let step = (0...reach).first(where: { blank(top - $0) }) {
+            let free = max(0, top - step)
+            // Erste bedruckte Zeile darunter, mit etwas Luft davor.
+            if let ink = (free..<max(free + 1, min(count, bottom))).first(where: { !blank($0) }) {
+                out.top = Double(max(free, ink - air)) / Double(count)
+            } else if step > 0 {
+                out.top = Double(free) / Double(count)
+            }
+        }
+        if let step = (0...reach).first(where: { blank(bottom + $0) }) {
+            let free = min(count, bottom + step)
+            if let ink = (max(0, min(top, free - 1))..<free).last(where: { !blank($0) }) {
+                out.bottom = Double(min(free, ink + 1 + air)) / Double(count)
+            } else if step > 0 {
+                out.bottom = Double(free) / Double(count)
+            }
+        }
         return out
     }
 }
@@ -251,7 +268,7 @@ enum SheetStraightener {
         // Erst aufrecht drehen: Danach passen Punkte und Anzeige zusammen.
         let upright = photo.imageOrientation == .up ? photo : PieceStore.scaled(photo, maxSide: 2400)
         guard let cg = upright.cgImage, let map = GrayMap(cg, width: 300),
-              let corners = SheetFinder.corners(in: map)?.inset(0.008), let mapping = SheetMapping(corners) else { return nil }
+              let corners = SheetFinder.corners(in: map)?.inset(0.014), let mapping = SheetMapping(corners) else { return nil }
         let size = CGSize(width: cg.width, height: cg.height)
         // Core Image zählt von unten.
         func vector(_ i: Int) -> CIVector { CIVector(x: corners.points[i].x * size.width, y: (1 - corners.points[i].y) * size.height) }
@@ -270,7 +287,7 @@ enum SheetStraightener {
         for page in photos.indices {
             let straight = straighten(photos[page])
             if let straight { photos[page] = straight.image }
-            let ink = SheetInk(photos[page])
+            let ink = SheetInk(photos[page], margin: straight == nil ? 4 : 1)
             for i in piece.sections.indices {
                 guard var area = piece.sections[i].area, area.pageIndex == page else { continue }
                 if let straight { area = straight.mapping.area(area) }

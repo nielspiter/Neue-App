@@ -6,6 +6,7 @@ struct Einstieg: View {
     let onDone: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(Instrument.key) private var instrument = ""
     @AppStorage(AppRecipe.levelKey) private var level = ""
     @AppStorage(AppRecipe.minutesKey) private var minutes = 20
@@ -70,7 +71,7 @@ struct Einstieg: View {
     private func welcome(_ height: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: "NotaVolta").font(Stil.title(.title3)).foregroundStyle(Stil.accent).padding(.top, 22)
-            LadderSketch(height: min(320, max(170, height * 0.45))).padding(.top, 14)
+            LadderSketch(height: typeSize.isAccessibilitySize ? 120 : min(320, max(170, height * 0.45))).padding(.top, 14)
             Text(T("q.welcome.title")).font(Stil.title(.largeTitle)).foregroundStyle(Stil.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

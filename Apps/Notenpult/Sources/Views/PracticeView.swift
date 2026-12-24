@@ -61,11 +61,12 @@ struct PracticeView: View {
         }
         .sheet(isPresented: $showTuner) { TunerSheet() }
         .onAppear(perform: start)
-        .onChange(of: sectionID) { _, _ in
+        .onChange(of: sectionID) { old, _ in
             syncMetronome()
             loadCrop()
             feedback = nil
-            if !metronome.isRunning { hasPlayed = false }
+            // Anderer Abschnitt: wieder von vorn mit „Start“ (nicht beim Öffnen der Seite).
+            if old != nil, !metronome.isRunning { hasPlayed = false }
         }
         // Lage im Foto geändert: Ausschnitt neu schneiden.
         .onChange(of: section?.area) { _, _ in loadCrop() }
