@@ -11,6 +11,8 @@ struct HandfestApp: App {
         ScreenshotSupport.seedAnswersIfRequested()
         SharedFiles.removeAll()  // geteilte Dateien vom letzten Mal
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        CoreTexts.apply()
+        AppFont.applyToNavigationBar()
     }
 
     var body: some Scene {
@@ -27,6 +29,8 @@ struct HandfestApp: App {
             .environment(core)
             .environment(store)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.onboardingHero, AnyView(WelcomeSheet()))
+            .font(.app(.body))
             .environment(\.locale, LanguageSettings.shared.locale)
         }
     }

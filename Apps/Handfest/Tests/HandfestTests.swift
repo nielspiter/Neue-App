@@ -36,59 +36,11 @@ final class HandfestTests: XCTestCase {
         XCTAssertFalse(noSteps.diyAllowed)
     }
 
-    func testQuoteVerdicts() {
-        let estimate = PriceEstimate(low: 100, typical: 160, high: 260)
-        XCTAssertEqual(QuoteCheck.verdict(amount: 60, estimate: estimate), .suspiciouslyLow)
-        XCTAssertEqual(QuoteCheck.verdict(amount: 150, estimate: estimate), .fair)
-        XCTAssertEqual(QuoteCheck.verdict(amount: 300, estimate: estimate), .high)
-        XCTAssertEqual(QuoteCheck.verdict(amount: 400, estimate: estimate), .tooHigh)
-        let quotes = [Quote(company: "A", amount: 50), Quote(company: "B", amount: 180), Quote(company: "C", amount: 230)]
-        XCTAssertEqual(QuoteCheck.best(quotes, estimate: estimate)?.company, "B")
-    }
-
-    func testPlanStepsAndProgress() throws {
-        let analysis = try demo()
-        let pro = Planner.steps(path: .pro, analysis: analysis, isTenant: true).map(\.id)
-        XCTAssertEqual(pro, ["secure", "landlord", "quotes", "compare", "book", "finish"])
-        let diy = Planner.steps(path: .diy, analysis: analysis, isTenant: false)
-        XCTAssertEqual(diy.map(\.id), ["secure", "shop", "guide", "finish"])
-        let done = Planner.completed(diy, done: ["secure", "shop"], quotes: [], checkedDIY: Set(0..<analysis.diy.steps.count),
-                                     diyStepCount: analysis.diy.steps.count, isFinished: false)
-        XCTAssertEqual(done, ["secure", "shop", "guide"])
-        XCTAssertEqual(Planner.current(diy, completed: done)?.id, "finish")
-        let twoQuotes = Planner.completed(Planner.steps(path: .pro, analysis: analysis, isTenant: false), done: [],
-                                          quotes: [Quote(company: "A", amount: 1), Quote(company: "B", amount: 2)],
-                                          checkedDIY: [], diyStepCount: 0, isFinished: false)
-        XCTAssertTrue(twoQuotes.contains("quotes"))
-    }
-
-    func testSavingsOnlyForFinishedDIY() throws {
-        let analysis = try demo()
-        XCTAssertEqual(Ledger.savings(path: .diy, isDone: true, finalCost: 20, analysis: analysis), 140)
-        XCTAssertEqual(Ledger.savings(path: .diy, isDone: true, finalCost: 0, analysis: analysis), 135)
-        XCTAssertEqual(Ledger.savings(path: .pro, isDone: true, finalCost: 150, analysis: analysis), 0)
-        XCTAssertEqual(Ledger.savings(path: .diy, isDone: false, finalCost: 20, analysis: analysis), 0)
-        XCTAssertEqual(Ledger.savings(path: .diy, isDone: true, finalCost: 500, analysis: analysis), 0)
-    }
-
     func testSavingsAreARangeNeverASingleNumber() throws {
         let analysis = try demo()
         let range = try XCTUnwrap(analysis.savingsRange)
         XCTAssertEqual(range.low, 110 - 35)
         XCTAssertEqual(range.high, 260 - 15)
-        XCTAssertEqual(Euro.approx(166), T("approx", PhotoCore.Money.format(170, currency: "EUR")))
-    }
-
-    func testQuoteMissingItems() throws {
-        let analysis = try demo()
-        let expected = QuoteCheck.expectedItems(analysis)
-        XCTAssertEqual(expected.count, 6)
-        XCTAssertTrue(expected.contains("Ersatz-Kartusche"))
-        let ticked = Quote(company: "A", amount: 150, included: [T("quote.item.callout"), "ersatz-kartusche"])
-        let missing = QuoteCheck.missing(in: ticked, expected: expected)
-        XCTAssertFalse(missing.contains("Ersatz-Kartusche"))
-        XCTAssertTrue(missing.contains(T("quote.item.vat")))
-        XCTAssertEqual(QuoteCheck.missing(in: Quote(company: "B", amount: 150), expected: expected), [])
     }
 
     func testOlderSavedAnalysisDecodesWithoutNewFields() throws {
@@ -99,8 +51,6 @@ final class HandfestTests: XCTestCase {
         let old = try JSONDecoder().decode(RepairAnalysis.self, from: JSONSerialization.data(withJSONObject: object))
         XCTAssertEqual(old.assumptions, [])
         XCTAssertTrue(old.isUsable)
-        let oldQuote = try JSONDecoder().decode(Quote.self, from: Data(#"{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","company":"A","amount":10}"#.utf8))
-        XCTAssertNil(oldQuote.included)
     }
 
     /// Sperrfehler aus dem Freigabesatz: Rohrbruch mit austretendem Wasser nur "moderate". Das Gerät hebt an.
@@ -114,7 +64,6 @@ final class HandfestTests: XCTestCase {
         analysis.activeLeak = false
         analysis.severity = "minor"
         XCTAssertEqual(analysis.severityLevel, .minor)
-        XCTAssertEqual(RepairCase(analysis: { var a = analysis; a.activeLeak = true; return a }(), photo: nil).severity, .urgent)
     }
 
     func testContextHasNoPersonalData() {
@@ -128,32 +77,5 @@ final class HandfestTests: XCTestCase {
         XCTAssertTrue(items.allSatisfy(\.isSuggestion))
         XCTAssertTrue(items.allSatisfy { $0.unitPriceCents > 0 && $0.unitPriceCents % 100 == 0 })
         XCTAssertTrue(items.allSatisfy { !$0.detail.isEmpty })
-    }
-
-    func testQuoteReviewDecodesAndMapsItems() throws {
-        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoQuote", withExtension: "json"))
-        let review = try JSONDecoder().decode(QuoteReview.self, from: Data(contentsOf: url))
-        XCTAssertTrue(review.isUsable)
-        XCTAssertEqual(review.lines.count, 4)
-        XCTAssertEqual(review.lines.filter(\.needsAttention).count, 2)
-        let expected = [T("quote.item.callout"), T("quote.item.labour"), T("quote.item.material"), T("quote.item.vat"),
-                        "Entsorgung des Altteils", "Dichtungen"]
-        let included = review.includedItems(expected: expected)
-        XCTAssertTrue(included.contains(T("quote.item.callout")))
-        XCTAssertTrue(included.contains(T("quote.item.vat")))
-        XCTAssertFalse(included.contains("Entsorgung des Altteils"))
-        XCTAssertTrue(included.contains("Dichtungen"))
-    }
-
-    func testNotAQuoteIsNotUsable() throws {
-        let json = #"{"is_quote": false, "company": "", "total": 0, "currency": "EUR", "lines": [], "missing": [], "questions": [], "note": "Kassenbon"}"#
-        let review = try JSONDecoder().decode(QuoteReview.self, from: Data(json.utf8))
-        XCTAssertFalse(review.isUsable)
-    }
-
-    func testOldQuotesWithoutLinesStillDecode() throws {
-        let json = #"[{"id": "5A0C9B54-1C2B-4F7A-9D6C-1D2E3F405162", "company": "Becker", "amount": 145}]"#
-        let quotes = try JSONDecoder().decode([Quote].self, from: Data(json.utf8))
-        XCTAssertNil(quotes.first?.lines)
     }
 }

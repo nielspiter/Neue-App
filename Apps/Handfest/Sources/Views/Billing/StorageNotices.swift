@@ -24,10 +24,10 @@ struct StorageNotice: View {
         let row = buttons()
         return VStack(alignment: .leading, spacing: 8) {
             Label(title, systemImage: "exclamationmark.triangle.fill")
-                .font(.subheadline.weight(.semibold))
+                .font(.app(.subheadline, .semibold))
                 .foregroundStyle(Palette.alert)
             Text(message)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             ViewThatFits(in: .horizontal) {
@@ -52,11 +52,11 @@ struct StorageUnavailableView: View {
         ScrollView {
             VStack(spacing: 16) {
                 Image(systemName: "lock.doc")
-                    .font(.largeTitle)
+                    .font(.app(.largeTitle))
                     .foregroundStyle(Palette.muted)
                     .accessibilityHidden(true)
-                Text(T("storage.unavailable.title")).font(.title3.weight(.semibold))
-                Text(T("storage.unavailable.message")).font(.body).foregroundStyle(Palette.muted)
+                Text(T("storage.unavailable.title")).font(.app(.title3, .semibold))
+                Text(T("storage.unavailable.message")).font(.app(.body)).foregroundStyle(Palette.muted)
                 Button(T("storage.retry")) { store.retryLoading() }
                     .buttonStyle(InkPillStyle())
             }

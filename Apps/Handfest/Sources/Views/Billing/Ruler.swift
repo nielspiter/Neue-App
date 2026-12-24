@@ -118,11 +118,11 @@ struct SumAndButton<Label: View>: View {
         }
     }
 
-    private var titleText: some View { Text(title).font(.footnote).foregroundStyle(Palette.muted) }
+    private var titleText: some View { Text(title).font(.app(.footnote)).foregroundStyle(Palette.muted) }
 
     private var amountText: some View {
         Text(amount)
-            .font(.system(size: min(size, 44), weight: .semibold))
+            .font(.appFixed(min(size, 44), .semibold))
             .monospacedDigit()
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
@@ -186,7 +186,7 @@ private struct FlipStamp: View, Animatable {
     var body: some View {
         let shown: PaperStamp.Kind = angle > 90 ? .invoice : kind
         Text(shown.text)
-            .font(.system(size: 17, weight: .bold))
+            .font(.appFixed(17, .bold))
             .kerning(0.6)
             .lineLimit(1)
             .foregroundStyle(shown.color)

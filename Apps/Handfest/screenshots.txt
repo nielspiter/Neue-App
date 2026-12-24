@@ -1,4 +1,4 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Stand v2 Metriva, 16.12.2026 (2. Lauf).
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Stand 24.12.2026 (Build 21).
 1-fragebogen -shotStage 0
 1-fragebogen-auswahl -shotStage 0 -shotQuestion 1
 2-betrieb -shotStage 1 -seedDemo YES
@@ -21,6 +21,7 @@
 6-angebot-gesendet -shotStage 2 -seedDemo YES -startTab offers -shotOpen offer
 6-umgewandelt -shotStage 2 -seedDemo YES -startTab offers -shotOpen converted
 7-kunde -shotStage 2 -seedDemo YES -startTab customers -shotOpen customer
+7-auftrag-verlauf -shotStage 2 -seedDemo YES -startTab customers -shotOpen job
 7-kunden -shotStage 2 -seedDemo YES -startTab customers
 8-mehr -shotStage 2 -seedDemo YES -startTab more
 8-mehr-ende -shotStage 2 -seedDemo YES -startTab more -shotScrollTo end
@@ -33,7 +34,16 @@
 6-angebote-gross -shotStage 2 -seedDemo YES -startTab offers -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 8-mehr-ende-gross -shotStage 2 -seedDemo YES -startTab more -shotScrollTo end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+1-fragebogen-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+2-betrieb-gross -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+3-neu-gross -shotStage 2 -seedDemo YES -startTab invoices -shotOpen new -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+7-kunde-gross -shotStage 2 -seedDemo YES -startTab customers -shotOpen customer -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+7-auftrag-verlauf-gross -shotStage 2 -seedDemo YES -startTab customers -shotOpen job -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+8-mehr-gross -shotStage 2 -seedDemo YES -startTab more -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+10-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+11-betrieb-dunkel -shotStage 1 -seedDemo YES
+11-auftrag-dunkel -shotStage 2 -seedDemo YES -startTab customers -shotOpen job
 11-rechnungen-dunkel -shotStage 2 -seedDemo YES -startTab invoices
 11-schreiben-dunkel -shotStage 2 -seedDemo YES -startTab invoices -shotOpen editor
 11-senden-dunkel -shotStage 2 -seedDemo YES -startTab invoices -shotOpen send
@@ -64,3 +74,8 @@ light
 12-pl-1-rechnungen -shotStage 2 -seedDemo YES -startTab invoices -AppleLanguages (pl) -AppleLocale pl_PL
 12-pl-2-rechnung-schreiben -shotStage 2 -seedDemo YES -startTab invoices -shotOpen editor -AppleLanguages (pl) -AppleLocale pl_PL
 12-pl-3-senden -shotStage 2 -seedDemo YES -startTab invoices -shotOpen send -AppleLanguages (pl) -AppleLocale pl_PL
+# Bezahlseite und Mehr in zwei Fremdsprachen (Höflichkeitsform, Texte des Kerns).
+12-fr-4-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+12-fr-5-mehr-ende -shotStage 2 -seedDemo YES -startTab more -shotScrollTo end -AppleLanguages (fr) -AppleLocale fr_FR
+12-pl-4-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
+12-pl-5-mehr-ende -shotStage 2 -seedDemo YES -startTab more -shotScrollTo end -AppleLanguages (pl) -AppleLocale pl_PL

@@ -57,10 +57,10 @@ struct PaperSheet: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(party.name.isEmpty ? T("paper.company.add") : party.name)
-                        .font(.headline)
+                        .font(.app(.headline))
                         .foregroundStyle(party.name.isEmpty ? Palette.alert : Palette.ink)
-                    if !address.isEmpty { Text(address).font(.caption).foregroundStyle(Palette.muted) }
-                    if !contact.isEmpty { Text(contact).font(.caption).foregroundStyle(Palette.muted) }
+                    if !address.isEmpty { Text(address).font(.app(.caption)).foregroundStyle(Palette.muted) }
+                    if !contact.isEmpty { Text(contact).font(.app(.caption)).foregroundStyle(Palette.muted) }
                 }
                 Spacer(minLength: 0)
                 if let logo = ImageStore.load(company.logoFileName) {
@@ -78,9 +78,9 @@ struct PaperSheet: View {
         return tappable(actions?.customer, hint: T("editor.customer.edit")) {
             if let name = lines.first {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(name).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+                    Text(name).font(.app(.body, .semibold)).foregroundStyle(Palette.ink)
                     ForEach(Array(lines.dropFirst().enumerated()), id: \.offset) { _, line in
-                        Text(line).font(.subheadline).foregroundStyle(Palette.ink)
+                        Text(line).font(.app(.subheadline)).foregroundStyle(Palette.ink)
                     }
                 }
             } else {
@@ -92,7 +92,7 @@ struct PaperSheet: View {
     /// Leere Stelle auf dem Blatt: gestrichelter Rahmen wie ein Feld, das noch ausgefüllt wird.
     private func placeholder(_ text: String, symbol: String) -> some View {
         Label(text, systemImage: symbol)
-            .font(.body.weight(.semibold))
+            .font(.app(.body, .semibold))
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 14)
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
@@ -118,8 +118,8 @@ struct PaperSheet: View {
 
     private var titleText: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(DocumentPDF.title(doc)).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
-            Text(doc.number).font(.subheadline).monospacedDigit().foregroundStyle(Palette.muted)
+            Text(DocumentPDF.title(doc)).font(.app(.title2, .semibold)).foregroundStyle(Palette.ink)
+            Text(doc.number).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -134,12 +134,12 @@ struct PaperSheet: View {
         tappable(actions?.details, hint: T("editor.details")) {
             VStack(alignment: .leading, spacing: 5) {
                 ForEach(Array(factList.enumerated()), id: \.offset) { _, fact in
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    SideBySide(alignment: .firstTextBaseline) {
                         Text(fact.0).foregroundStyle(Palette.muted)
-                        Spacer(minLength: 8)
-                        Text(fact.1).foregroundStyle(Palette.ink).monospacedDigit().multilineTextAlignment(.trailing)
+                    } trailing: {
+                        Text(fact.1).foregroundStyle(Palette.ink).monospacedDigit()
                     }
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                 }
             }
         }
@@ -169,7 +169,7 @@ struct PaperSheet: View {
                 Spacer()
                 Text(T("pdf.col.net"))
             }
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundStyle(Palette.muted)
             .padding(.bottom, 6)
             .accessibilityHidden(true)
@@ -181,11 +181,11 @@ struct PaperSheet: View {
             if let actions {
                 if doc.items.contains(where: \.isSuggestion) {
                     Button(T("item.acceptAll"), action: actions.acceptAll)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.app(.subheadline, .semibold))
                         .foregroundStyle(Palette.ok)
                         .frame(minHeight: 44)
                     Text(T("item.suggestion.footer"))
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(Palette.muted)
                         .padding(.bottom, 8)
                 }
@@ -213,7 +213,7 @@ struct PaperSheet: View {
                     articleButton(actions)
                 }
             }
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .foregroundStyle(Palette.ok)
             .padding(.top, 4)
         }
@@ -261,10 +261,10 @@ struct PaperSheet: View {
         return VStack(alignment: .leading, spacing: 7) {
             ForEach(Array(sums.head.enumerated()), id: \.offset) { _, row in sumRow(row) }
             if company.isSmallBusiness {
-                Text(T("sum.smallBusiness")).font(.footnote).foregroundStyle(Palette.muted)
+                Text(T("sum.smallBusiness")).font(.app(.footnote)).foregroundStyle(Palette.muted)
             }
             if !sums.deductions.isEmpty {
-                Text(T("sum.deductions")).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink).padding(.top, 10)
+                Text(T("sum.deductions")).font(.app(.subheadline, .semibold)).foregroundStyle(Palette.ink).padding(.top, 10)
                 ForEach(sums.deductions, id: \.self) { deduction in deductionRow(deduction) }
                 hairline.padding(.vertical, 3)
             }
@@ -290,40 +290,40 @@ struct PaperSheet: View {
     }
 
     private func totalTitle(_ row: DocumentSums.Row) -> some View {
-        Text(row.title).font(.headline).foregroundStyle(Palette.ink)
+        Text(row.title).font(.app(.headline)).foregroundStyle(Palette.ink)
     }
 
     private func totalAmount(_ row: DocumentSums.Row) -> some View {
-        Text(row.cents.euro).font(.title.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.ink)
+        Text(row.cents.euro).font(.app(.title, .semibold)).monospacedDigit().foregroundStyle(Palette.ink)
             .lineLimit(1).minimumScaleFactor(0.6)
     }
 
     private func sumRow(_ row: DocumentSums.Row) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        SideBySide(alignment: .firstTextBaseline) {
             Text(row.title)
-            Spacer(minLength: 8)
+        } trailing: {
             Text(row.cents.euro).monospacedDigit()
         }
-        .font(.subheadline.weight(row.strong ? .semibold : .regular))
+        .font(.app(.subheadline, row.strong ? .semibold : .regular))
         .foregroundStyle(row.strong ? Palette.ink : Palette.muted)
         .accessibilityElement(children: .combine)
     }
 
     private func deductionRow(_ deduction: Deduction) -> some View {
         let date = XRechnungCII.germanDate(deduction.issueDate)
-        return HStack(alignment: .firstTextBaseline) {
+        return SideBySide(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("sum.deduction.title", deduction.number, date))
                 Text(deduction.taxCents == 0
                      ? T("sum.deduction.net", deduction.netCents.euro)
                      : T("sum.deduction.parts", deduction.netCents.euro, deduction.taxCents.euro))
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Palette.muted)
             }
-            Spacer(minLength: 8)
+        } trailing: {
             Text((-deduction.grossCents).euro).monospacedDigit()
         }
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundStyle(Palette.ink)
         .accessibilityElement(children: .combine)
     }
@@ -332,16 +332,16 @@ struct PaperSheet: View {
 
     @ViewBuilder
     private var note: some View {
-        let texts = [DocumentPDF.stornoText(doc) ?? "", doc.note].filter { !$0.isEmpty }.joined(separator: "\n")
+        let texts = ([DocumentPDF.stornoText(doc) ?? "", doc.note] + doc.homeownerHintTexts).filter { !$0.isEmpty }.joined(separator: "\n")
         if actions != nil || !texts.isEmpty {
             tappable(actions?.note, hint: T("editor.note")) {
                 if texts.isEmpty {
                     Label(T("paper.note.add"), systemImage: "text.alignleft")
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Palette.ok)
                         .frame(minHeight: 44)
                 } else {
-                    Text(texts).font(.subheadline).foregroundStyle(Palette.ink)
+                    Text(texts).font(.app(.subheadline)).foregroundStyle(Palette.ink)
                 }
             }
         }
@@ -360,7 +360,7 @@ struct PaperSheet: View {
                 hairline.padding(.bottom, 8)
                 ForEach(parts, id: \.self) { Text($0) }
             }
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundStyle(Palette.muted)
         }
     }

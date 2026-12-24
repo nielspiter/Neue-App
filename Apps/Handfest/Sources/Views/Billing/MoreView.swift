@@ -19,14 +19,14 @@ struct MoreView: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(p.name.isEmpty ? T("more.company.missing") : p.name)
-                        .font(.title3.weight(.semibold))
+                        .font(.app(.title3, .semibold))
                         .foregroundStyle(p.name.isEmpty ? Palette.alert : Palette.ink)
                         .lineLimit(2)
                     if !p.contactPerson.isEmpty {
-                        Text(p.contactPerson).font(.subheadline).foregroundStyle(Palette.muted)
+                        Text(p.contactPerson).font(.app(.subheadline)).foregroundStyle(Palette.muted)
                     }
                     if !address.isEmpty {
-                        Text(address).font(.subheadline).foregroundStyle(Palette.muted)
+                        Text(address).font(.app(.subheadline)).foregroundStyle(Palette.muted)
                     }
                 }
                 Spacer(minLength: 8)
@@ -43,10 +43,10 @@ struct MoreView: View {
                 gridRow(T("more.grid.small"), c.isSmallBusiness ? T("common.yes") : T("common.no"))
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text("IBAN").font(.subheadline).foregroundStyle(Palette.muted)
+                Text("IBAN").font(.app(.subheadline)).foregroundStyle(Palette.muted)
                 Text(c.iban.isEmpty ? "–" : c.iban)
-                    .font(.body.monospacedDigit())
-                    .foregroundStyle(c.iban.isEmpty ? Palette.faint : Palette.ink)
+                    .font(.app(.body)).monospacedDigit()
+                    .foregroundStyle(c.iban.isEmpty ? Palette.muted : Palette.ink)
             }
             .padding(.top, 12)
             .accessibilityElement(children: .combine)
@@ -55,20 +55,15 @@ struct MoreView: View {
     }
 
     private func gridRow(_ title: String, _ value: String) -> some View {
-        HStack {
+        SideBySide {
             Text(title).foregroundStyle(Palette.muted)
-            Spacer(minLength: 8)
+        } trailing: {
             Text(value.isEmpty ? "–" : value)
                 .monospacedDigit()
-                .foregroundStyle(value.isEmpty ? Palette.faint : Palette.ink)
+                .foregroundStyle(value.isEmpty ? Palette.muted : Palette.ink)
         }
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .accessibilityElement(children: .combine)
-    }
-
-    private func initials(_ name: String) -> String {
-        let letters = name.split(separator: " ").prefix(2).compactMap(\.first)
-        return letters.isEmpty ? "–" : String(letters).uppercased()
     }
 
     var body: some View {
@@ -76,13 +71,7 @@ struct MoreView: View {
             CoreSettingsView(
                 layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal],
                                            titles: [.subscription: T("more.account")]),
-                onDeleteAllData: {
-                    store.deleteAll()
-                    // Auch die Einstellungen der App (Erinnerung, Abschlag) und offene Seiten.
-                    UserDefaults.standard.removeObject(forKey: InvoiceReminders.settingKey)
-                    UserDefaults.standard.removeObject(forKey: DepositSetting.key)
-                    navigator.closeAll()
-                }
+                onDeleteAllData: { AppReset.deleteAll(store: store, navigator: navigator) }
             ) {
                 Section {
                     VStack(spacing: 0) {
@@ -91,7 +80,7 @@ struct MoreView: View {
                             CompanyForm()
                         } label: {
                             Text(T("more.letterhead.edit"))
-                                .font(.subheadline.weight(.semibold))
+                                .font(.app(.subheadline, .semibold))
                                 .foregroundStyle(Palette.ink)
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
@@ -186,6 +175,23 @@ struct MoreView: View {
             .navigationTitle(T("tab.more"))
             .toolbar(.hidden, for: .navigationBar)
         }
+    }
+}
+
+/// „Alle Daten löschen“: Dokumente, Kunden, Artikel, Firmendaten, Bilder, erzeugte Dateien, geplante Mitteilungen und
+/// die Einstellungen der App. Danach ist alles wie beim ersten Start.
+@MainActor
+enum AppReset {
+    static let settingKeys = [InvoiceReminders.settingKey, DepositSetting.key]
+
+    @discardableResult
+    static func deleteAll(store: BillingStore, navigator: Navigator, defaults: UserDefaults = .standard) -> Task<Void, Never> {
+        store.deleteAll()
+        settingKeys.forEach(defaults.removeObject(forKey:))
+        LanguageSettings.shared.select(.system)
+        navigator.closeAll()
+        navigator.tab = "invoices"
+        return Task { await DueReminders.cancelAll(group: InvoiceReminders.group) }
     }
 }
 
@@ -290,7 +296,7 @@ struct ArticlesView: View {
     var body: some View {
         List {
             if store.articles.isEmpty {
-                Text(T("articles.empty")).foregroundStyle(.secondary)
+                Text(T("articles.empty")).foregroundStyle(Palette.muted)
             }
             ForEach(store.articles) { article in
                 Button { editing = article.item } label: {
@@ -461,11 +467,11 @@ struct DueReminderToggle: View {
             Button(T("due.denied")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
-            .font(.footnote)
+            .font(.app(.footnote))
         } else {
             Text(isOn ? (planned == 0 ? T("due.noneNow") : T("due.planned", planned)) : T("due.footer"))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(.app(.footnote))
+                .foregroundStyle(Palette.muted)
         }
     }
 }

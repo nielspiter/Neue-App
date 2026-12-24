@@ -9,7 +9,13 @@ je Bildschirm, danach mit Platz 1 als vorläufiger Wahl bauen (Vorbild: Fangbuch
 
 Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). Commits nur mit `[skip ci]`.
 
-## Stand 22.12.2026, Build 20 – NEUESTER STAND
+## Stand 24.12.2026, Build 21 (noch nicht gebaut) – NEUESTER STAND
+- Tests: `Tests/FeinschliffTests.swift`. Schrift: `Sources/AppFont.swift` (immer `.app(…)` statt `.font(.body)`). Kern-Texte in Sie-Form: `Sources/CoreTexts.swift`.
+- `BillingStore.today` ist der Tag für alles („überfällig“, „heute“); `refreshDay()` läuft beim Öffnen und um Mitternacht. Daten liegen auf 12 Uhr (`Day.noon`).
+- „Alle Daten löschen“ steht gesammelt in `AppReset`. Nebeneinander/untereinander bei großer Schrift: `SideBySide`.
+- `Planner.swift`, `QuoteReader.swift` und ihre Texte sind weg (Reparatur-App von früher, nirgends mehr sichtbar).
+
+## Stand 22.12.2026, Build 20
 - Unabhängige Vorprüfung P9–P16 und kleinere Funde behoben, Tests `Tests/VorpruefungTests.swift` und `Tests/BlattTests.swift`.
 - Regeln im Speicher: Abschläge zählen nur gesendet und nicht storniert; nach der Schlussrechnung geht kein Abschlag mehr raus.
   Kopie einer stornierten Rechnung tritt an ihre Stelle. Zahlung sperrt. „Kleinunternehmer“ umschalten zieht Artikel, Angebote

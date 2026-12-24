@@ -62,6 +62,7 @@ FÜR IHREN BETRIEB
 • Briefkopf mit Logo, Steuernummer oder USt-IdNr., Bankverbindung und Zahlungsziel.
 • Kleinunternehmer nach § 19 UStG: Rechnungen ohne Umsatzsteuer mit Hinweis.
 • MwSt. 19 %, 7 %, 0 % und § 13b je Position, Rabatt auf alles.
+• Rechnungen an Privatkunden: Hinweis zur Aufbewahrung und Summe der Arbeitskosten, auf Wunsch abschaltbar.
 • Fotos der Arbeit und Unterschrift des Kunden im PDF.
 • Acht Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch.
 
@@ -105,6 +106,7 @@ OVERVIEW
 • “Still open” at a glance: what’s due and what’s overdue.
 • Send a friendly reminder for overdue invoices.
 • Record payments and partial payments.
+• Invoices to private clients in Germany: a note on keeping the invoice and the labour total, if you want them.
 
 YOUR DATA
 Quotes, invoices, customers and company details are stored only on your iPhone. No sign-up needed. Only when you use “Suggest items from a photo” are the photos, your optional description and your trade (plus your iPhone’s language and region) sent to an AI service – never customers, amounts or bank details.
@@ -286,7 +288,7 @@ SUBSKRYPCJA
 
 ## Store-Bilder (geplant)
 Aus den Bildschirmfotos der Testversion (`screenshots.txt`, CI-Lauf mit `-seedDemo YES`): 1 Start „Noch offen“, 2 Rechnung schreiben,
-3 Angebot → Rechnung, 4 Senden mit Prüfliste und „+ XML“, 5 Auftrag im Verlauf, 6 Foto-Vorschläge. Je Bild eine kurze Zeile in der
+3 Angebot → Rechnung, 4 Senden mit Prüfliste und „+ XML“, 5 Auftrag im Verlauf, 6 Foto-Vorschläge. Store-Bilder erst mit Build 21 neu aufnehmen (neue Schrift). Je Bild eine kurze Zeile in der
 Sprache des Stores; keine Marken- oder Konkurrenznamen.
 
 ## Hinweise für die Apple-Prüfung
@@ -296,7 +298,7 @@ Sprache des Stores; keine Marken- oder Konkurrenznamen.
 ## Offene Punkte
 1. Steuerliche/rechtliche Aussagen: bleibt bei „erzeugt Dateien nach Norm“, keine Zusage (Frage an den Inhaber).
 2. Markenprüfung „Metriva“ (App Store, Domains, Marken) – Hürde in koordination/HUERDEN.md.
-3. Datenschutz-/Hilfeseite `docs/handfest/` auf Metriva umschreiben (Website-Strang).
+3. Datenschutz-/Hilfeseite `docs/handfest/`: umgeschrieben; Name, Anschrift und Support-Adresse trägt der Inhaber ein.
 4. Gegenlesen der Übersetzungen durch ein zweites Modell (Astra oder qa/frei_llm.py) vor dem Einreichen.
    Erledigt 16.12.2026 (zweites Modell): Stichwörter ohne Wiederholungen aus Name/Untertitel, Längen nachgezählt.
 5. „Jahresabo beginnt mit 7 Tagen Testzeit“: Die App liest die Testzeit je Produkt aus dem App Store; dass nur das Jahresabo

@@ -10,11 +10,9 @@ struct RootView: View {
     @State private var showNew = false
     @State private var showScan = false
 
-    /// Ändert sich, wenn sich Fälligkeit, Versand oder Zahlung einer Rechnung ändert.
+    /// Ändert sich, wenn sich Fälligkeit, Versand, Zahlung oder die Sprache ändert.
     private var dueSignature: String {
-        store.data.documents.filter(\.kind.isInvoice)
-            .map { "\($0.id)\($0.dueDate?.timeIntervalSince1970 ?? 0)\($0.sentAt != nil)\($0.totals.dueCents)\($0.cancelledByNumber ?? "")" }
-            .joined()
+        InvoiceReminders.signature(store.data.documents, language: LanguageSettings.shared.effectiveCode)
     }
 
     var body: some View {
@@ -25,7 +23,15 @@ struct RootView: View {
         .background(Palette.canvas.ignoresSafeArea())
         // Sind die Daten gerade nicht lesbar, wird nichts eingegeben und nichts überschrieben.
         .overlay { if store.loadProblem == .unavailable { StorageUnavailableView() } }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { store.retryLoading() } }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            store.retryLoading()
+            store.refreshDay()
+        }
+        // Mitternacht oder neue Zeitzone, während die App offen ist.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in store.refreshDay() }
+        // Die Bezahlseite trägt fertige Texte: nach einem Sprachwechsel neu füllen.
+        .onChange(of: LanguageSettings.shared.choice) { _, _ in core.paywall = AppRecipe.paywall }
     }
 
     private var shell: some View {
@@ -50,13 +56,7 @@ struct RootView: View {
         }
         .task { await ScreenshotSupport.scrollToEndIfRequested() }
         .sheet(isPresented: $showNew) {
-            NewDocumentSheet { choice in
-                switch choice {
-                case .invoice: create(.invoice)
-                case .offer: create(.offer)
-                case .photo: startPhoto()
-                }
-            }
+            NewDocumentSheet { choice in create(choice == .offer ? .offer : .invoice) }
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<RepairAnalysis, PhotoSuggestionView>(
@@ -97,15 +97,6 @@ struct RootView: View {
         let doc = store.draft(kind)
         store.save(doc)
         navigator.open(doc)
-    }
-
-    private func startPhoto() {
-        guard NewDocument.mayCreate(store: store, core: core) else { return }
-        // Erst öffnen, wenn das Blatt „Was möchten Sie schreiben?“ zu ist (sonst geht die Kamera beim Schließen verloren).
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 450_000_000)
-            showScan = true
-        }
     }
 }
 
@@ -170,7 +161,7 @@ enum ScreenshotSupport {
 
     /// `-shotOpen`: editor (Entwurf), send (E-Rechnung vollständig), sendMissing (E-Mail des Kunden fehlt), locked (gesendet),
     /// final (Schlussrechnung mit Abschlag), storno, offer (gesendet), offerAccepted, converted (Stempel umgeklappt),
-    /// customer, pdf, pdfFinal, pdfStorno, damaged (gespeicherte Datei unlesbar).
+    /// customer, job (Auftrag im Verlauf), pdf, pdfFinal, pdfStorno, damaged (gespeicherte Datei unlesbar).
     static func openIfRequested(store: BillingStore, navigator: Navigator) {
         func invoice(_ match: (BillingDocument) -> Bool) { if let doc = store.invoices.first(where: match) { navigator.open(doc) } }
         switch shotOpen {
@@ -188,6 +179,13 @@ enum ScreenshotSupport {
         case "customer":
             if let customer = store.customers.first(where: { $0.party.name == SampleData.finalCustomer }) {
                 navigator.tab = "customers"
+                navigator.customerPath = [customer.id]
+            }
+        case "job":
+            if let customer = store.customers.first(where: { $0.party.name == SampleData.finalCustomer }),
+               let offer = store.documents(for: customer).first(where: { $0.kind == .offer }) {
+                navigator.tab = "customers"
+                navigator.shotJob = offer.id
                 navigator.customerPath = [customer.id]
             }
         case "damaged":
@@ -218,9 +216,9 @@ enum SampleData {
         company.bankName = "Beispielbank"
 
         let hour = LineItem(title: T("sample.labour"), quantityMilli: 2500, unit: .hour, unitPriceCents: 6_500)
-        let travel = LineItem(title: T("sample.travel"), quantityMilli: 1000, unit: .lumpSum, unitPriceCents: 3_500)
+        let travel = LineItem(title: T("sample.travel"), quantityMilli: 1000, unit: .lumpSum, unitPriceCents: 3_500, isLabour: true)
         let tap = LineItem(title: T("sample.tap"), quantityMilli: 1000, unit: .piece, unitPriceCents: 18_900)
-        let tiles = LineItem(title: T("sample.tiles"), quantityMilli: 12_000, unit: .squareMetre, unitPriceCents: 7_800)
+        let tiles = LineItem(title: T("sample.tiles"), quantityMilli: 12_000, unit: .squareMetre, unitPriceCents: 7_800, isLabour: true)
 
         func doc(_ kind: DocumentKind, _ number: String, _ customer: Party, _ items: [LineItem], issued: Int,
                  sent: Bool = true, paid: Bool = false, partly: Int = 0) -> BillingDocument {

@@ -113,8 +113,8 @@ extension BillingStore {
         documents.filter { $0.convertedFrom == offerID && $0.kind.isInvoice }
     }
 
-    func timeline(forOffer offerID: UUID, today: Date = .now) -> JobTimeline? {
+    func timeline(forOffer offerID: UUID, today: Date? = nil) -> JobTimeline? {
         guard let offer = document(offerID), offer.kind == .offer else { return nil }
-        return JobTimeline.build(offer: offer, invoices: invoices(fromOffer: offerID), today: today)
+        return JobTimeline.build(offer: offer, invoices: invoices(fromOffer: offerID), today: today ?? self.today)
     }
 }

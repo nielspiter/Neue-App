@@ -63,7 +63,7 @@ struct MetrivaShell<Invoices: View, Offers: View, Customers: View, More: View>: 
                         .frame(width: 52, height: 52)
                         .background(AppRecipe.lime, in: Circle())
                     if !typeSize.isAccessibilitySize {
-                        Text(T("tab.new")).font(.caption2.weight(.medium)).foregroundStyle(Palette.ink).lineLimit(1)
+                        Text(T("tab.new")).font(.app(.caption2, .medium)).foregroundStyle(Palette.ink).lineLimit(1)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -97,7 +97,7 @@ struct MetrivaShell<Invoices: View, Offers: View, Customers: View, More: View>: 
                     .frame(height: 24)
                 if !typeSize.isAccessibilitySize {
                     Text(title)
-                        .font(.caption2.weight(selected ? .semibold : .medium))
+                        .font(.app(.caption2, selected ? .semibold : .medium))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -126,7 +126,7 @@ struct PageHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .center) {
             Text(title)
-                .font(.largeTitle.weight(.bold))
+                .font(.app(.largeTitle, .bold))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

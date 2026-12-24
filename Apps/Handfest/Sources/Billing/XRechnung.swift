@@ -161,7 +161,7 @@ enum XRechnungCII {
 
     /// Notiz des Nutzers und je abgezogenem Abschlag eine Zeile mit Nummer, Netto und Steuer (§ 14 Abs. 5 UStG).
     static func notes(_ doc: BillingDocument) -> [String] {
-        var result = [trimmed(doc.note)].filter { !$0.isEmpty }
+        var result = ([trimmed(doc.note)] + doc.homeownerHintTexts).filter { !$0.isEmpty }
         guard let deductions = doc.deductions, !deductions.isEmpty else { return result }
         result += deductions.map { deduction in
             "Abzüglich Abschlagsrechnung \(deduction.number) vom \(germanDate(deduction.issueDate)): "
@@ -210,8 +210,9 @@ enum XRechnungCII {
         x.close()
     }
 
+    /// Derselbe Tag, den die App zeigt (Zeitzone des iPhones), im Blatt, im PDF und in der E-Rechnung.
     static func germanDate(_ date: Date) -> String {
-        let c = Calendar(identifier: .gregorian).dateComponents(in: TimeZone(identifier: "Europe/Berlin")!, from: date)
+        let c = Calendar(identifier: .gregorian).dateComponents(in: .current, from: date)
         return String(format: "%02d.%02d.%04d", c.day ?? 1, c.month ?? 1, c.year ?? 2000)
     }
 
@@ -242,7 +243,7 @@ struct XMLWriter {
     }
 
     mutating func date(_ name: String, _ date: Date) {
-        let c = Calendar(identifier: .gregorian).dateComponents(in: TimeZone(identifier: "Europe/Berlin")!, from: date)
+        let c = Calendar(identifier: .gregorian).dateComponents(in: .current, from: date)
         open(name)
         leaf("udt:DateTimeString", String(format: "%04d%02d%02d", c.year ?? 2000, c.month ?? 1, c.day ?? 1), attrs: [("format", "102")])
         close()

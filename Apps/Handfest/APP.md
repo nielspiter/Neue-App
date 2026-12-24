@@ -1,7 +1,7 @@
 # Metriva (intern Handfest) – Angebote & E-Rechnung
 
 **Zweck:** Angebote und Rechnungen für Handwerker und kleine Betriebe direkt auf dem iPhone schreiben: Angebot mit
-einem Tipp in die Rechnung umwandeln (auch Abschlag 30 %), vor dem Senden eine Prüfliste der Pflichtangaben,
+einem Tipp in die Rechnung umwandeln (auch Abschlag, 10 bis 50 % wählbar), vor dem Senden eine Prüfliste der Pflichtangaben,
 PDF und E-Rechnung (XRechnung 3.0, Syntax CII, EN 16931) teilen, offene und bezahlte Rechnungen im Blick.
 Eigener KI-Nutzen: „Aus Foto“ – Foto der Arbeit, die KI schlägt Positionen mit Preisspanne vor; jede Zeile ist ein
 „Vorschlag – bitte prüfen“ und zählt erst nach Übernahme.
@@ -14,8 +14,9 @@ auch Kleinunternehmer nach § 19 UStG. Leitbild: Invoice Simple (`LEITBILD.md`),
 | Bundle-ID | `com.nielspiter.handfest` |
 | Proxy-ID | `repair` (`proxy/src/recipes/repair.ts`), nur für „Aus Foto“ |
 | Abos | `handfest.premium.yearly`, `handfest.premium.monthly`, 7 Tage gratis; Preis-Vorschlag 134,99 €/Jahr, 12,99 €/Monat (`SOLL.md`, Inhaber kann widersprechen) |
-| Gratis | 3 Dokumente (Angebote oder Rechnungen), 3 Auswertungen „Aus Foto“ |
-| Aufbau | Menüleiste mit Plus „Neu“ in der Mitte (`.dock`): Rechnungen · Angebote · [+] · Kunden · Mehr. Fragebogen mit Balken, Zeilen, Fragen → „Ihr Betrieb“ → App, Bezahlseite „Zeitleiste“, Listen hell mit Karten (Entwurf Platz 1 je Bildschirm) |
+| Gratis | 3 Dokumente (Angebote oder Rechnungen, auch Kopien), 3 Auswertungen „Aus Foto“. Eine Stornorechnung und der Ersatz für eine stornierte Rechnung zählen nicht: Berichtigen geht immer |
+| Aufbau | Menüleiste mit Plus „Neu“ in der Mitte (`.dock`): Rechnungen · Angebote · [+] · Kunden · Mehr. Fragebogen mit Balken, Zeilen, Fragen → „Ihr Betrieb“ → App, ruhige Bezahlseite (nur Text, Gratis-Umfang genannt), Listen ohne Karten |
+| Schrift | Barlow (SIL Open Font License, `Resources/Fonts`), auch in PDF und Navigationsleiste |
 | Farben | Limette `#A3E635` (Fläche), Schwarz `#0B0B0F`, Grund `#F6F7F9` |
 
 ## Bildschirme (Schlussfassung v2, `entwuerfe/v2/metriva-v2.html`, ab Testversion 1.0.0 (3))
@@ -28,6 +29,18 @@ auch Kleinunternehmer nach § 19 UStG. Leitbild: Invoice Simple (`LEITBILD.md`),
 - **Kunden:** Verzeichnis, je Kunde Aufträge (→ „Auftrag im Verlauf“: Angebot → Abschlag → Rechnung → Erinnerung) und Dokumente.
 - **Mehr:** Briefkopf als Blatt mit Raster, Betrieb, Artikel, Übersicht, Sprache, Konto (Kern).
 - Farben (`AppRecipe.Palette`): Grund #F6F7F9, Karten Weiß, Schwarz #0B0B0F, Akzent Limette #A3E635 (nur Fläche), Rot #D93D42. Store-Texte: `STORE.md`.
+
+## Abgrenzung (Apple 4.3)
+- **Metriva** schreibt Angebote und Rechnungen, rechnet Abschläge ab, erzeugt PDF und XRechnung und verfolgt Zahlungen. Kein Foto nötig.
+- **Wandklar** sucht die Ursache feuchter und schimmliger Wände und begleitet sie. **Wohnidee** gestaltet Räume um.
+  Metriva beurteilt weder Schäden noch Räume: „Aus Foto“ macht aus einem Foto nur Rechnungspositionen zum Prüfen.
+
+## Hinweise für Privatkunden (ab Build 21)
+- Bei Rechnungen ohne USt-IdNr., Käuferreferenz und XRechnung schlägt die App zwei Sätze vor (abschaltbar unter „Notiz“): die
+  Aufbewahrung zwei Jahre (§ 14 Abs. 4 Nr. 9 mit § 14b Abs. 1 Satz 5 UStG, nur bei berechneter Steuer) und die Summe der Arbeits-, Fahrt- und
+  Maschinenkosten (§ 35a EStG). Quellen: gesetze-im-internet.de (`ustg_1980/__14.html`, `__14b.html`), zdh.de, finanztip.de/handwerkerkosten.
+- Was als Arbeit zählt, steht an der Position (Stunden von selbst, sonst Schalter). Mit dem Versand liegt alles fest.
+- Satz für Kleinunternehmer: „Steuerfrei nach § 19 UStG (Kleinunternehmer).“ (§ 34a UStDV verlangt den Hinweis auf die Steuerbefreiung).
 
 ## Besonderheiten
 - Keine Zusage „GoBD-konform“ oder „erfüllt die E-Rechnungspflicht“ (Frage an den Inhaber offen). Die App sagt nur, was sie
@@ -67,4 +80,5 @@ Alles Folgende bleibt auf dem iPhone oder verlässt es nur, wenn der Nutzer selb
 | CSV für den Steuerberater | Rechnungsliste eines Jahres | temporäre Datei auf dem Gerät | Nutzer teilt selbst |
 
 App-Store-Datenschutzangaben (Vorschlag): „Fotos“ (nur bei „Aus Foto“, an den KI-Dienst, nicht verknüpft, kein Tracking),
-„Andere Diagnosedaten/Kennung“ nur die zufällige Geräte-Kennung am Proxy (Missbrauchsschutz, nicht verknüpft). Sonst „Daten werden nicht erfasst“.
+„Andere Diagnosedaten/Kennung“ nur die zufällige Geräte-Kennung am Proxy (Missbrauchsschutz, nicht verknüpft). Dazu „Andere Nutzerinhalte“ für die freiwillige
+Beschreibung. Sonst „Daten werden nicht erfasst“. `Resources/PrivacyInfo.xcprivacy` nennt dieselben drei Punkte.

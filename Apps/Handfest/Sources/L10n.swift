@@ -52,13 +52,15 @@ final class LanguageSettings {
         let defaults = UserDefaults.standard
         if new == .system {
             defaults.removeObject(forKey: Self.key)
-            // Kern-Bildschirme (Abo, Datenschutz) und die Sprache der KI-Vorschläge folgen ab dem nächsten Start wieder dem iPhone.
+            // Fenster von iOS und die Sprache der KI-Vorschläge folgen ab dem nächsten Start wieder dem iPhone.
             defaults.removeObject(forKey: "AppleLanguages")
         } else {
             defaults.set(new.rawValue, forKey: Self.key)
             // Dasselbe für die gewählte Sprache: Der Kern liest die Sprache beim Start (ohne Änderung am Kern).
             defaults.set([new.rawValue], forKey: "AppleLanguages")
         }
+        // Abo, Datenschutz und Löschen (Texte des Kerns) wechseln sofort mit.
+        CoreTexts.apply()
     }
 
     /// Sprachcode, der gerade angezeigt wird (bei „Wie das iPhone“ die vom iPhone gewählte Sprache dieser App).

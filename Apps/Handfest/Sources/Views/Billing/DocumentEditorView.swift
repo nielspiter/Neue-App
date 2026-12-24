@@ -9,6 +9,7 @@ import PhotoCore
 struct DocumentEditorView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
+    @Environment(CoreServices.self) private var core
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let documentID: UUID
@@ -115,7 +116,7 @@ struct DocumentEditorView: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button(T("editor.preview")) { panel = .preview }
-                    .font(.body.weight(.semibold))
+                    .font(.app(.body, .semibold))
                     .foregroundStyle(Palette.ink)
                 menu(value)
             }
@@ -254,6 +255,7 @@ struct DocumentEditorView: View {
                 Button(T("pay.full"), systemImage: "checkmark.circle") { store.markPaid(value.id); reload() }
             }
             Button(!rights.edit ? T("editor.copyAsNew") : T("editor.duplicate"), systemImage: "plus.square.on.square") {
+                guard NewDocument.mayDuplicate(value.id, store: store, core: core) else { return }
                 if let copy = store.duplicate(value.id) { navigator.open(copy) }
             }
             if rights.cancel {
@@ -321,7 +323,7 @@ struct DocumentEditorView: View {
         if value.kind == .offer { return .offer }
         if value.cancelledByNumber != nil { return .cancelled }
         if value.cancelsNumber != nil { return nil }
-        if DocumentStatus.of(value) == .paid { return .paid }
+        if store.status(of: value) == .paid { return .paid }
         // Aus einem Angebot entstanden und noch nicht gesendet: Der umgeklappte Stempel bleibt stehen.
         return value.convertedFrom != nil && value.sentAt == nil && value.kind != .partialInvoice ? .invoice : nil
     }
@@ -339,7 +341,7 @@ struct DocumentEditorView: View {
             }
             if value.kind == .offer {
                 Text(T("offer.convert.footer"))
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 12)
@@ -354,8 +356,8 @@ struct DocumentEditorView: View {
                 HStack {
                     Text(title).foregroundStyle(Palette.ink)
                     Spacer()
-                    Text(detail).font(.subheadline).foregroundStyle(Palette.muted).monospacedDigit()
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                    Text(detail).font(.app(.subheadline)).foregroundStyle(Palette.muted).monospacedDigit()
+                    Image(systemName: "chevron.right").font(.app(.footnote, .semibold)).foregroundStyle(Palette.faint)
                         .accessibilityHidden(true)
                 }
                 .padding(.vertical, 14)
@@ -376,7 +378,7 @@ struct DocumentEditorView: View {
             // Gesendet oder angenommen: jetzt ist das Umwandeln dran; ein Entwurf wird erst gesendet.
             return value.decision == .accepted || (value.decision == nil && value.sentAt != nil) ? .convert : .send
         }
-        if store.rights(for: value).pay { return DocumentStatus.of(value) == .overdue ? .remind : .paid }
+        if store.rights(for: value).pay { return store.status(of: value) == .overdue ? .remind : .paid }
         return value.sentAt == nil && value.cancelledByNumber == nil ? .send : .sendAgain
     }
 
@@ -431,8 +433,8 @@ struct NoticeLine: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: symbol).font(.footnote.weight(.semibold)).accessibilityHidden(true)
-            Text(text).font(.footnote)
+            Image(systemName: symbol).font(.app(.footnote, .semibold)).accessibilityHidden(true)
+            Text(text).font(.app(.footnote))
             Spacer(minLength: 0)
         }
         .foregroundStyle(Palette.muted)
@@ -493,6 +495,17 @@ struct NoteSheet: View {
                         } footer: {
                             Text(T(note.textKey))
                         }
+                    }
+                }
+                if doc.kind.isInvoice, doc.cancelsNumber == nil {
+                    Section {
+                        Toggle(T("hint.toggle"), isOn: Binding(get: { doc.showsHomeownerHints }, set: { doc.homeownerHints = $0 }))
+                            .tint(Palette.ok)
+                        ForEach(doc.homeownerHintTexts, id: \.self) { text in
+                            Text(text).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+                        }
+                    } footer: {
+                        Text(T("hint.footer"))
                     }
                 }
             }
@@ -571,7 +584,7 @@ struct PaymentsView: View {
                 ForEach(doc.payments) { payment in
                     HStack {
                         Text(payment.date.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale)))
-                        if !payment.note.isEmpty { Text(payment.note).foregroundStyle(.secondary) }
+                        if !payment.note.isEmpty { Text(payment.note).foregroundStyle(Palette.muted) }
                         Spacer()
                         Text(payment.amountCents.euro).monospacedDigit()
                     }
@@ -603,7 +616,6 @@ struct PaymentsView: View {
 
 /// Eine Position in der Liste: Titel, Menge × Preis, Netto; KI-Vorschläge deutlich markiert.
 struct LineItemRow: View {
-    @Environment(\.theme) private var theme
     let item: LineItem
     let isSmallBusiness: Bool
 
@@ -616,30 +628,30 @@ struct LineItemRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        SideBySide {
             VStack(alignment: .leading, spacing: 3) {
                 if item.isSuggestion {
                     Text(T("item.suggestion"))
-                        .font(.caption2.weight(.semibold))
+                        .font(.app(.caption2, .semibold))
                         .foregroundStyle(Palette.limeInk)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
                         .background(Palette.limeSoft, in: Capsule())
                 }
                 Text(item.title.isEmpty ? T("item.untitled") : item.title)
-                    .font(.body.weight(.medium))
+                    .font(.app(.body, .medium))
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
                 Text(detailLine)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Palette.muted)
                 if !item.detail.isEmpty {
-                    Text(item.detail).font(.footnote).foregroundStyle(Palette.muted).lineLimit(2)
+                    Text(item.detail).font(.app(.footnote)).foregroundStyle(Palette.muted).lineLimit(2)
                 }
             }
-            Spacer(minLength: 8)
+        } trailing: {
             Text(item.netCents.euro)
-                .font(.body.weight(.medium))
+                .font(.app(.body, .medium))
                 .monospacedDigit()
                 .foregroundStyle(item.isSuggestion ? Palette.muted : Palette.ink)
         }
@@ -657,6 +669,8 @@ struct LineItemEditor: View {
     @State private var price: String
     @State private var remember = false
 
+    private var net: Int? { Input.lineNet(quantity: quantity, price: price) }
+
     init(item: LineItem, isSmallBusiness: Bool, onSave: @escaping (LineItem, Bool) -> Void) {
         self.isSmallBusiness = isSmallBusiness
         self.onSave = onSave
@@ -673,7 +687,7 @@ struct LineItemEditor: View {
                 if item.isSuggestion {
                     Section {
                         Label(T("item.suggestion.hint"), systemImage: "exclamationmark.triangle")
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                     }
                 }
                 Section {
@@ -710,14 +724,21 @@ struct LineItemEditor: View {
                         }
                     }
                 } footer: {
-                    if let q = Input.milli(quantity), let p = Input.cents(price) {
-                        Text(T("item.netPreview", Money.roundDiv(q * p, 1000).euro))
+                    if let net {
+                        Text(T("item.netPreview", net.euro))
                     } else {
                         Text(T("item.invalid"))
                     }
                 }
                 Section {
+                    Toggle(T("item.labour"), isOn: Binding(get: { item.countsAsLabour }, set: { item.isLabour = $0 }))
+                        .tint(Palette.ok)
+                } footer: {
+                    Text(T("item.labour.footer"))
+                }
+                Section {
                     Toggle(T("item.remember"), isOn: $remember)
+                        .tint(Palette.ok)
                 }
             }
             .navigationTitle(item.title.isEmpty ? T("item.new") : item.title)
@@ -735,7 +756,7 @@ struct LineItemEditor: View {
                         onSave(saved, remember)
                         dismiss()
                     }
-                    .disabled(item.title.trimmingCharacters(in: .whitespaces).isEmpty || Input.cents(price) == nil || Input.milli(quantity) == nil)
+                    .disabled(item.title.trimmingCharacters(in: .whitespaces).isEmpty || net == nil)
                 }
             }
         }
@@ -790,7 +811,7 @@ struct CustomerPicker: View {
                                 VStack(alignment: .leading) {
                                     Text(customer.party.name).foregroundStyle(.primary)
                                     if !customer.party.city.isEmpty {
-                                        Text(customer.party.city).font(.footnote).foregroundStyle(.secondary)
+                                        Text(customer.party.city).font(.app(.footnote)).foregroundStyle(Palette.muted)
                                     }
                                 }
                             }
@@ -831,7 +852,7 @@ struct ArticlePicker: View {
             List {
                 if store.articles.isEmpty {
                     Text(T("articles.empty"))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.muted)
                 } else {
                     ForEach(store.articles) { article in
                         Button {
@@ -885,14 +906,15 @@ struct PaymentSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
-                        let cents = amount.isEmpty ? dueCents : (Input.cents(amount) ?? 0)
-                        if cents > 0 { onSave(Payment(date: date, amountCents: cents, note: note)) }
+                        guard let cents = Input.payment(amount, dueCents: dueCents) else { return }
+                        onSave(Payment(date: date, amountCents: cents, note: note))
                         dismiss()
                     }
+                    .disabled(Input.payment(amount, dueCents: dueCents) == nil)
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 }
 

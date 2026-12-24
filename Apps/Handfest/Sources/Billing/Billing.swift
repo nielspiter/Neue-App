@@ -50,6 +50,10 @@ struct LineItem: Codable, Hashable, Identifiable, Sendable {
     var isSuggestion = false
     /// Steuersatz, bevor der Betrieb Kleinunternehmer wurde; kommt beim Ausschalten zurück.
     var regularTax: TaxRate?
+    /// Arbeits-, Fahrt- oder Maschinenkosten (für den Steuerbonus privater Kunden, § 35a EStG). `nil` = nach der Einheit: Stunden ja.
+    var isLabour: Bool?
+
+    var countsAsLabour: Bool { isLabour ?? (unit == .hour) }
 
     /// Kleinunternehmer berechnen keine Umsatzsteuer; wer keiner (mehr) ist, berechnet wieder den früheren Satz (sonst 19 %).
     mutating func setSmallBusiness(_ on: Bool) {
@@ -241,6 +245,34 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
     var issuedPayments: [Payment]?
     /// „Als neue Rechnung kopieren“: aus welcher Rechnung diese Kopie entstand.
     var copiedFrom: UUID?
+    /// Hinweise für Privatkunden (Aufbewahrung, enthaltene Arbeitskosten). `nil` = noch nicht gewählt, dann `suggestsHomeownerHints`.
+    var homeownerHints: Bool?
+
+    /// Der Kunde sieht nach Privatkunde aus: keine USt-IdNr., keine Käuferreferenz, keine E-Rechnung gewählt.
+    var suggestsHomeownerHints: Bool {
+        customer.vatID.isEmpty && buyerReference.isEmpty && wantsEInvoice != true
+    }
+
+    /// Eine schon gesendete Rechnung aus einer älteren Fassung bekommt nachträglich keine neuen Sätze.
+    var showsHomeownerHints: Bool {
+        guard kind.isInvoice, cancelsNumber == nil else { return false }
+        return homeownerHints ?? (sentAt == nil && suggestsHomeownerHints)
+    }
+
+    /// Brutto der Arbeits-, Fahrt- und Maschinenkosten nach Rabatt.
+    var labourGrossCents: Int {
+        Totals(items: items.filter { !$0.isSuggestion && $0.countsAsLabour }, discountBasisPoints: discountBasisPoints, prepaidCents: 0).grossCents
+    }
+
+    /// Fertige Sätze unter der Rechnung. Aufbewahrung: § 14 Abs. 4 Nr. 9 mit § 14b Abs. 1 Satz 5 UStG (nur bei berechneter Steuer).
+    var homeownerHintTexts: [String] {
+        guard showsHomeownerHints else { return [] }
+        var texts: [String] = []
+        if items.contains(where: { !$0.isSuggestion && [.standard, .zeroRated].contains($0.tax.category) }) { texts.append(T("hint.retention")) }
+        let labour = labourGrossCents
+        if labour > 0 { texts.append(T("hint.labour", Money.germanText(labour) + " €")) }
+        return texts
+    }
 
     /// So, wie die Rechnung den Kunden erreicht hat: ohne spätere Zahlungen und ohne späteren Storno-Vermerk.
     /// Entwürfe und Angebote bleiben, wie sie sind.
@@ -290,7 +322,7 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
 
     /// Entfernt den fertigen Hinweistext (in jeder Sprache der App); eigene Sätze des Nutzers bleiben stehen.
     private mutating func removeNote(_ tax: TaxNote) {
-        let standard = Set(allTexts(tax.textKey))
+        let standard = Set(tax.knownTextKeys.flatMap(allTexts))
         let lines = note.components(separatedBy: "\n")
         let kept = lines.filter { !standard.contains($0.trimmingCharacters(in: .whitespaces)) }
         if kept.count != lines.count { note = kept.joined(separator: "\n") }
@@ -410,6 +442,7 @@ enum Conversion {
         invoice.issuer = nil
         invoice.issuedPayments = nil
         invoice.copiedFrom = nil
+        invoice.homeownerHints = nil
         invoice.decision = nil
         // Die Unterschrift gehört zum Angebot (Datei je Dokument); Fotos werden mitgenommen.
         invoice.hasSignature = false
@@ -562,6 +595,9 @@ enum TaxNote: CaseIterable, Sendable {
         case .reverseCharge: "note.reverseCharge"
         }
     }
+
+    /// Auch frühere Fassungen des Satzes, damit sie beim Umschalten wieder verschwinden.
+    var knownTextKeys: [String] { self == .smallBusiness ? [textKey, "note.smallBusiness.old"] : [textKey] }
 
     /// Welche Hinweise dieses Dokument braucht.
     static func required(for doc: BillingDocument, company: Company) -> [TaxNote] {

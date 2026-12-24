@@ -14,12 +14,37 @@ struct BigAmount: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: size * scale, weight: .light))
+            .font(.appFixed(size * scale, .light))
             .monospacedDigit()
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Zwei Teile nebeneinander (links Text, rechts Betrag); bei sehr großer Schrift untereinander, damit kein Wort und
+/// keine Zahl mitten umbricht.
+struct SideBySide<Leading: View, Trailing: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var alignment: VerticalAlignment = .center
+    @ViewBuilder let leading: () -> Leading
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) {
+                leading()
+                trailing()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: alignment, spacing: 12) {
+                leading()
+                Spacer(minLength: 8)
+                trailing()
+            }
+        }
     }
 }
 
@@ -30,13 +55,13 @@ struct GroupTitle: View {
     var alert = false
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        SideBySide(alignment: .firstTextBaseline) {
             Text(title)
-                .font(.title3.weight(.semibold))
+                .font(.app(.title3, .semibold))
                 .foregroundStyle(alert ? Palette.alert : Palette.ink)
-            Spacer(minLength: 8)
+        } trailing: {
             Text(trailing)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .monospacedDigit()
                 .foregroundStyle(Palette.muted)
         }
@@ -56,27 +81,29 @@ struct LedgerRow<Trailing: View>: View {
     var amountColor: Color = Palette.ink
     var showsDivider = true
     @ViewBuilder var trailing: () -> Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let isLarge = typeSize.isAccessibilitySize
         VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
+            SideBySide {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.body.weight(.medium))
+                        .font(.app(.body, .medium))
                         .foregroundStyle(Palette.ink)
-                        .lineLimit(2)
+                        .lineLimit(isLarge ? nil : 2)
                     if !subtitle.isEmpty {
                         Text(subtitle)
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(subtitleColor)
-                            .lineLimit(2)
+                            .lineLimit(isLarge ? nil : 2)
                     }
                 }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 6) {
+            } trailing: {
+                VStack(alignment: isLarge ? .leading : .trailing, spacing: 6) {
                     if !amount.isEmpty {
                         Text(amount)
-                            .font(.body.weight(.medium))
+                            .font(.app(.body, .medium))
                             .monospacedDigit()
                             .foregroundStyle(amountColor)
                     }
@@ -104,7 +131,7 @@ extension LedgerRow where Trailing == EmptyView {
 struct OutlinePillStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.semibold))
+            .font(.app(.subheadline, .semibold))
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, 16)
             .padding(.vertical, 7)
@@ -123,15 +150,16 @@ struct InkPillStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
+            .font(.app(.headline))
             .lineLimit(2)
             .minimumScaleFactor(0.8)
             .multilineTextAlignment(.center)
-            .foregroundStyle(AppRecipe.onInk)
+            // Gesperrt: graue Fläche mit gut lesbarer Schrift statt eines halb durchsichtigen Knopfes.
+            .foregroundStyle(isEnabled ? AppRecipe.onInk : Palette.muted)
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(AppRecipe.ink, in: Capsule())
-            .opacity(!isEnabled ? 0.4 : configuration.isPressed ? 0.8 : 1)
+            .background(isEnabled ? AppRecipe.ink : Palette.field, in: Capsule())
+            .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
 
@@ -150,26 +178,34 @@ struct SoftCard: ViewModifier {
 
 extension View {
     func softCard(padding: CGFloat = 20) -> some View { modifier(SoftCard(padding: padding)) }
+
+    /// Rollt der Inhalt unter die Uhr, deckt die Seitenfarbe ihn dort ab.
+    func coversStatusBar() -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 1).background(Palette.canvas, ignoresSafeAreaEdges: .top)
+        }
+    }
 }
 
 /// Zustand als Punkt + Wort (Angebote): angenommen = Limette, gesendet = Schwarz, Entwurf = Grau,
-/// abgelehnt = Rot, abgerechnet = Haken.
+/// abgelehnt = Rot, abgelaufen = Grau, abgerechnet = Haken.
 struct StatusDotLabel: View {
     let doc: BillingDocument
     let isBilled: Bool
+    var isExpired = false
 
     var body: some View {
         let status = DocumentStatus.of(doc)
         HStack(spacing: 6) {
             if isBilled {
-                Image(systemName: "checkmark").font(.caption.weight(.semibold)).accessibilityHidden(true)
+                Image(systemName: "checkmark").font(.app(.caption, .semibold)).accessibilityHidden(true)
                 Text(T("offer.state.billed"))
             } else {
-                Circle().fill(dotColor(status)).frame(width: 8, height: 8)
-                Text(status.title)
+                Circle().fill(isExpired ? Palette.faint : dotColor(status)).frame(width: 8, height: 8)
+                Text(isExpired ? T("offer.state.expired") : status.title)
             }
         }
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundStyle(textColor(status))
         .accessibilityElement(children: .combine)
     }

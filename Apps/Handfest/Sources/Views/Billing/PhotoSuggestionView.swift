@@ -20,12 +20,15 @@ enum PhotoItems {
     }
 
     /// Auf volle Euro gerundet: Vorschläge sind Schätzungen, keine Cent-Angaben.
-    static func cents(_ euros: Double) -> Int { Int((euros.rounded()) * 100) }
+    /// Unsinnige Antworten der KI (keine Zahl, riesig, negativ) werden begrenzt.
+    static func cents(_ euros: Double) -> Int {
+        guard euros.isFinite else { return 0 }
+        return Int(min(max(euros, 0), 1_000_000).rounded()) * 100
+    }
 }
 
 /// Ergebnis „Aus Foto“: erkannte Arbeit, Vorschläge mit Spanne, Knopf „Als Vorschläge übernehmen“.
 struct PhotoSuggestionView: View {
-    @Environment(\.theme) private var theme
     let image: UIImage
     let analysis: RepairAnalysis
     let isDemo: Bool
@@ -43,10 +46,10 @@ struct PhotoSuggestionView: View {
                     Section {
                         Label {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(hazard).font(.headline)
-                                if !analysis.safety.warning.isEmpty { Text(analysis.safety.warning).font(.subheadline) }
+                                Text(hazard).font(.app(.headline))
+                                if !analysis.safety.warning.isEmpty { Text(analysis.safety.warning).font(.app(.subheadline)) }
                                 if analysis.safety.proOnly || Safety.proOnlyHazards.contains(analysis.safety.hazard) {
-                                    Text(T("photo.safety.pro")).font(.footnote).foregroundStyle(.secondary)
+                                    Text(T("photo.safety.pro")).font(.app(.footnote)).foregroundStyle(Palette.muted)
                                 }
                             }
                         } icon: {
@@ -64,22 +67,22 @@ struct PhotoSuggestionView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(analysis.issue.title).font(.headline)
+                            Text(analysis.issue.title).font(.app(.headline))
                             if !analysis.trade.isEmpty {
-                                Text(analysis.trade).font(.subheadline).foregroundStyle(.secondary)
+                                Text(analysis.trade).font(.app(.subheadline)).foregroundStyle(Palette.muted)
                             }
                         }
                     }
                     if isDemo {
                         Label(T("photo.demo"), systemImage: "info.circle")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .font(.app(.footnote))
+                            .foregroundStyle(Palette.muted)
                     }
                 }
                 if items.isEmpty {
                     Section {
                         Text(T("photo.none"))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Palette.muted)
                     }
                 } else {
                     Section {

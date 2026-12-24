@@ -3,10 +3,29 @@ import Foundation
 /// Eingaben aus Textfeldern lesen („2,5“, „1.234,50“, „12.5“) – ohne Kommazahlen-Rundungsfehler.
 enum Input {
     /// Liest eine Zahl in Tausendsteln (Menge): „2,5“ → 2500. `nil` bei ungültiger Eingabe.
-    static func milli(_ text: String) -> Int? { scaled(text, digits: 3) }
+    static func milli(_ text: String) -> Int? { scaled(text, digits: 3).flatMap { abs($0) <= maxMilli ? $0 : nil } }
 
     /// Liest einen Betrag in Cent: „1.234,5“ → 123450. `nil` bei ungültiger Eingabe.
-    static func cents(_ text: String) -> Int? { scaled(text, digits: 2) }
+    static func cents(_ text: String) -> Int? { scaled(text, digits: 2).flatMap { abs($0) <= maxCents ? $0 : nil } }
+
+    /// Größte Menge (99.999,999), größter Betrag (9.999.999,99 €) und größte Zeile (99.999.999,99 €): Ein Tippfehler mit
+    /// zu vielen Ziffern gilt als ungültig, statt die Rechnung mit riesigen Zahlen zu sprengen.
+    static let maxMilli = 99_999_999
+    static let maxCents = 999_999_999
+    static let maxLineCents = 9_999_999_999
+
+    /// Netto einer Position aus den beiden Textfeldern; `nil`, wenn etwas fehlt, keine Zahl oder zu groß ist.
+    static func lineNet(quantity: String, price: String) -> Int? {
+        guard let amount = milli(quantity), let unitPrice = cents(price) else { return nil }
+        let net = Money.roundDiv(amount * unitPrice, 1000)
+        return abs(net) <= maxLineCents ? net : nil
+    }
+
+    /// Betrag einer Zahlung: leeres Feld = der ganze offene Rest; `nil`, wenn keine Zahl oder nicht größer als null.
+    static func payment(_ text: String, dueCents: Int) -> Int? {
+        guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return dueCents > 0 ? dueCents : nil }
+        return cents(text).flatMap { $0 > 0 ? $0 : nil }
+    }
 
     /// Liest Prozent in Hundertstel-Prozent: „5“ → 500, „2,5“ → 250.
     static func basisPoints(_ text: String) -> Int? { scaled(text, digits: 2) }

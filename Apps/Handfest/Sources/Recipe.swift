@@ -18,7 +18,7 @@ enum AppRecipe {
         static let canvas = dyn(0xF6F7F9, 0x0B0C0E)
         static let card = dyn(0xFFFFFF, 0x1A1B1F)
         static let line = dyn(0xE8EAEE, 0x2B2D32)
-        static let muted = dyn(0x6B7280, 0x9CA3AF)
+        static let muted = dyn(0x5F6672, 0x9CA3AF)
         static let faint = dyn(0xA1A7B0, 0x6B7280)
         static let alert = dyn(0xD93A34, 0xF87171)
         /// Obere Linie fester Bereiche (Menüleiste, Summenleiste).
@@ -30,7 +30,7 @@ enum AppRecipe {
         static let inTarget = dyn(0x101418, 0xF3F4F6)
         /// Erledigt (Pflichtangaben vollständig, bezahlt).
         static let ok = dyn(0x3E7D00, 0xA3E635)
-        static let stamp = dyn(0x4B5563, 0x9CA3AF)
+        static let stamp = dyn(0x4B5563, 0xB4BAC4)
         static let alertSoft = dyn(0xFCEDED, 0x3A1C1D)
         static let limeSoft = dyn(0xEFF9DD, 0x22301A)
         static let limeInk = dyn(0x3F6212, 0xBEF264)
@@ -48,8 +48,15 @@ enum AppRecipe {
     /// Kennung beim Proxy: „Aus Foto“ nutzt die Auswertung `repair` (Arbeit und Kostenposten aus einem Foto).
     static let appID = "repair"
 
-    static let theme = Theme(
-        accent: ink,  // Projektstandard 23:25: weiß/kühles Grau, feine Karten, SF Pro, schwarze Pillenknöpfe, Akzent Limette
+    static let theme: Theme = {
+        var theme = base
+        theme.typeface = Theme.Typeface(regular: AppFont.regular, strong: AppFont.semibold)
+        theme.page = Palette.canvas  // Fragebogen und Bezahlseite auf demselben Grund wie der Rest
+        return theme
+    }()
+
+    private static let base = Theme(
+        accent: ink,  // Projektstandard 23:25: weiß/kühles Grau, feine Karten, schwarze Pillenknöpfe, Akzent Limette
         accentSecondary: ink,  // kein Farbverlauf im Symbol von Bezahlseite und Fragebogen
         onAccent: onInk,
         fontDesign: .default,
@@ -66,7 +73,7 @@ enum AppRecipe {
             onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .planThenMain,
-            paywall: .timeline,
+            paywall: .calm,
             discovery: .beam,
             captureFrame: .corners,
             roadmap: .stepper
@@ -92,11 +99,12 @@ enum AppRecipe {
         minimumAge: nil,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
-        // Sagt vor dem Löschen genau, was die App speichert.
-        texts: ["settings.delete.message": T("delete.message")]
+        // Höfliche Form, „Plus“ und die eigenen Datenschutz-Sätze; `CoreTexts.apply` hält sie beim Sprachwechsel aktuell.
+        texts: CoreTexts.texts(for: LanguageSettings.shared.effectiveCode)
     )
 
-    static let paywall = PaywallContent(
+    /// Immer frisch gelesen, damit die Bezahlseite nach einem Sprachwechsel die neue Sprache zeigt.
+    static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
@@ -106,8 +114,9 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.photo"), freeValue: "3×", premiumValue: "∞"),
             PaywallBenefit(systemImage: "eurosign.circle.fill", text: T("paywall.b.payments"), freeValue: "✓")
         ],
-        symbol: "doc.text.fill"
-    )
+        symbol: "",  // ruhig: nur Text und die Leistungen
+        freeNote: T("paywall.free")
+    ) }
 
     /// „Aus Foto“: Foto der Arbeit → Vorschläge für Positionen (bitte prüfen).
     static func photoItemsConfig(answers: OnboardingAnswers = OnboardingStore.load()) -> ScanFlowConfig {

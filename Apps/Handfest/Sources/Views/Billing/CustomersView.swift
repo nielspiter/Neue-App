@@ -5,7 +5,6 @@ import PhotoCore
 struct CustomersView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
-    @Environment(\.theme) private var theme
     @State private var search = ""
     @State private var newCustomer: Customer?
 
@@ -16,22 +15,23 @@ struct CustomersView: View {
                 let list = store.customers.filter { search.isEmpty || $0.party.name.localizedCaseInsensitiveContains(search)
                     || $0.party.city.localizedCaseInsensitiveContains(search) }
                 if list.isEmpty {
-                    VStack(spacing: 12) {
-                        Image(systemName: "person.2")
-                            .font(.largeTitle)
-                            .foregroundStyle(theme.accent)
-                            .accessibilityHidden(true)
+                    // Leer-Zustand linksbündig wie bei Rechnungen und Angeboten.
+                    VStack(alignment: .leading, spacing: 10) {
                         Text(store.customers.isEmpty ? T("customers.empty.title") : T("customers.none"))
-                            .font(.headline)
+                            .font(.app(.title3, .semibold))
                         if store.customers.isEmpty {
                             Text(T("customers.empty.message"))
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
+                                .font(.app(.subheadline))
+                                .foregroundStyle(Palette.muted)
+                            Button(T("customer.new")) { newCustomer = Customer() }
+                                .buttonStyle(InkPillStyle())
+                                .padding(.top, 8)
                         }
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .listRowInsets(EdgeInsets(top: 12, leading: 4, bottom: 16, trailing: 4))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 } else {
                     ForEach(list) { customer in
                         NavigationLink(value: customer.id) {
@@ -55,7 +55,7 @@ struct CustomersView: View {
                             newCustomer = Customer()
                         } label: {
                             Image(systemName: "person.badge.plus")
-                                .font(.title3)
+                                .font(.app(.title3))
                                 .foregroundStyle(Palette.ink)
                                 .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
@@ -84,23 +84,25 @@ struct CustomersView: View {
 }
 
 struct CustomerRow: View {
+    @Environment(BillingStore.self) private var store
     let customer: Customer
     let docs: [BillingDocument]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let open = docs.filter { [.sent, .overdue, .partlyPaid].contains(DocumentStatus.of($0)) }.reduce(0) { $0 + $1.totals.dueCents }
-        HStack {
+        let open = docs.filter { [.sent, .overdue, .partlyPaid].contains(store.status(of: $0)) }.reduce(0) { $0 + $1.totals.dueCents }
+        SideBySide {
             VStack(alignment: .leading, spacing: 2) {
-                Text(customer.party.name).font(.body.weight(.semibold))
+                Text(customer.party.name).font(.app(.body, .semibold))
                 Text([customer.party.city, (docs.count == 1 ? T("customers.doc.one") : T("customers.docs", docs.count))].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.app(.footnote))
+                    .foregroundStyle(Palette.muted)
             }
-            Spacer()
+        } trailing: {
             if open > 0 {
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(open.euro).font(.subheadline.weight(.semibold)).monospacedDigit()
-                    Text(T("customers.open")).font(.caption2).foregroundStyle(.secondary)
+                VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+                    Text(open.euro).font(.app(.subheadline, .semibold)).monospacedDigit()
+                    Text(T("customers.open")).font(.app(.caption)).foregroundStyle(Palette.muted)
                 }
             }
         }
@@ -115,6 +117,7 @@ struct CustomerDetailView: View {
     @Environment(CoreServices.self) private var core
     let customerID: UUID
     @State private var editing = false
+    @State private var showsShotJob = false
 
     var body: some View {
         if let customer = store.data.customers.first(where: { $0.id == customerID }) {
@@ -122,21 +125,20 @@ struct CustomerDetailView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(DocumentPDF.lines(customer.party))
-                        if !customer.party.email.isEmpty { Text(customer.party.email).foregroundStyle(.secondary) }
-                        if !customer.party.phone.isEmpty { Text(customer.party.phone).foregroundStyle(.secondary) }
+                        if !customer.party.email.isEmpty { Text(customer.party.email).foregroundStyle(Palette.muted) }
+                        if !customer.party.phone.isEmpty { Text(customer.party.phone).foregroundStyle(Palette.muted) }
                     }
                     .textSelection(.enabled)
                 }
                 Section {
-                    HStack(spacing: 10) {
-                        Button { start(.invoice, for: customer) } label: {
-                            Text(T("customer.newInvoice")).frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.primary)
-                        Button { start(.offer, for: customer) } label: {
-                            Text(T("customer.newOffer")).frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.secondary)
+                    VStack(spacing: 4) {
+                        Button(T("customer.newInvoice")) { start(.invoice, for: customer) }
+                            .buttonStyle(InkPillStyle())
+                        Button(T("customer.newOffer")) { start(.offer, for: customer) }
+                            .buttonStyle(.plain)
+                            .font(.app(.body, .semibold))
+                            .foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
@@ -147,13 +149,19 @@ struct CustomerDetailView: View {
                 if !docs.isEmpty {
                     Section(T("customer.documents")) {
                         ForEach(docs) { doc in
-                            Button { navigator.open(doc) } label: { DocumentRow(doc: doc) }
+                            Button { navigator.open(doc) } label: { DocumentRow(doc: doc, today: store.today) }
                                 .foregroundStyle(.primary)
                         }
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(Palette.canvas.ignoresSafeArea())
             .navigationTitle(customer.party.name)
+            .navigationDestination(isPresented: $showsShotJob) {
+                if let offerID = navigator.shotJob { JobTimelineView(offerID: offerID) }
+            }
+            .task { showsShotJob = navigator.shotJob != nil }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(T("common.edit")) { editing = true }

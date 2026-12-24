@@ -30,7 +30,7 @@ struct LetterPDF {
             paragraph.alignment = alignment
             paragraph.lineBreakMode = .byWordWrapping
             paragraph.lineSpacing = size * 0.18
-            return [.font: UIFont.monospacedDigitSystemFont(ofSize: size, weight: weight), .foregroundColor: color, .paragraphStyle: paragraph]
+            return [.font: AppFont.ui(size: size, weight: weight), .foregroundColor: color, .paragraphStyle: paragraph]
         }
     }
 
@@ -134,7 +134,7 @@ struct LetterPDF {
         y = totalRow(sums.total, at: y + 4)
 
         // Notiz, Storno-Satz, Zahlung
-        for paragraph in [DocumentPDF.stornoText(doc), doc.note].compactMap({ $0 }) {
+        for paragraph in ([DocumentPDF.stornoText(doc), doc.note].compactMap { $0 } + doc.homeownerHintTexts) {
             for block in paragraph.components(separatedBy: "\n") where !block.trimmingCharacters(in: .whitespaces).isEmpty {
                 let style = Style(size: 10)
                 let blockHeight = height(block, style, width: Self.width)

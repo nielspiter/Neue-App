@@ -15,6 +15,8 @@ final class Navigator {
     var invoicePath: [DocRoute] = []
     var offerPath: [DocRoute] = []
     var customerPath: [UUID] = []
+    /// Nur für Bildschirmfotos: Auftrag, dessen Verlauf gleich offen sein soll.
+    var shotJob: UUID?
 
     /// Auf Unterseiten (Schreiben, Senden, Kunde) gibt es keine Menüleiste und kein Plus (Prüfbericht D1).
     var hidesBar: Bool {
@@ -58,12 +60,10 @@ extension DocumentStatus {
 
     var tint: Color {
         switch self {
-        case .draft: .secondary
-        case .sent: Color(hex: 0xB7791F)
-        case .overdue: .red
-        case .partlyPaid: Color(hex: 0xC2410C)
-        case .paid, .accepted: .green
-        case .declined, .cancelled: .gray
+        case .draft, .declined, .cancelled: Palette.muted
+        case .sent, .partlyPaid: Palette.ink
+        case .overdue: Palette.alert
+        case .paid, .accepted: Palette.limeInk
         }
     }
 }
@@ -78,11 +78,11 @@ struct StatusBadge: View {
 
     var body: some View {
         Text(status.title)
-            .font(.caption.weight(.semibold))
+            .font(.app(.caption, .semibold))
             .foregroundStyle(status.tint)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .background(status.tint.opacity(0.14), in: Capsule())
+            .background(status.tint.opacity(0.10), in: Capsule())
             .accessibilityLabel(T("status.a11y", status.title))
     }
 }
@@ -91,30 +91,31 @@ struct StatusBadge: View {
 struct DocumentRow: View {
     let doc: BillingDocument
     var today: Date = .now
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let status = DocumentStatus.of(doc, today: today)
-        HStack(alignment: .top, spacing: 12) {
+        SideBySide(alignment: .top) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
-                    .font(.body.weight(.semibold))
-                    .lineLimit(1)
+                    .font(.app(.body, .semibold))
+                    .lineLimit(2)
                 HStack(spacing: 6) {
                     Text(subtitle(status))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .font(.app(.footnote))
+                        .foregroundStyle(Palette.muted)
+                        .lineLimit(3)
                     if doc.kind != .invoice, doc.kind != .offer {
                         Text(doc.kind.title)
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .font(.app(.caption2, .semibold))
+                            .foregroundStyle(Palette.muted)
                     }
                 }
             }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 4) {
+        } trailing: {
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 4) {
                 Text(doc.totals.grossCents.euro)
-                    .font(.body.weight(.bold))
+                    .font(.app(.body, .bold))
                     .monospacedDigit()
                 StatusBadge(status: status)
             }
@@ -134,8 +135,9 @@ struct DocumentRow: View {
             return number
         case .overdue:
             if let due = doc.dueDate {
-                let days = max(1, Calendar.current.dateComponents([.day], from: due, to: today).day ?? 1)
-                return number + " · " + T("row.overdueDays", days)
+                let cal = Calendar.current
+                let days = max(1, cal.dateComponents([.day], from: cal.startOfDay(for: due), to: cal.startOfDay(for: today)).day ?? 1)
+                return number + " · " + (days == 1 ? T("start.overdueOne") : T("start.overdueDays", days))
             }
             return number
         case .partlyPaid:
@@ -163,13 +165,13 @@ struct SumRow: View {
     var negative = false
 
     var body: some View {
-        HStack {
+        SideBySide(alignment: .firstTextBaseline) {
             Text(title)
-            Spacer()
+        } trailing: {
             Text((negative ? -cents : cents).euro)
                 .monospacedDigit()
         }
-        .font(bold ? .body.weight(.bold) : .body)
+        .font(.app(.body, bold ? .bold : .regular))
     }
 }
 

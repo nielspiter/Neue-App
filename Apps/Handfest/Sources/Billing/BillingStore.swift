@@ -70,6 +70,12 @@ extension BillingDocument {
     var countsAsDeduction: Bool { kind == .partialInvoice && sentAt != nil && cancelledByNumber == nil }
 }
 
+/// Daten eines Dokuments sind Tage, keine Zeitpunkte: Mittags gespeichert, bleibt es derselbe Tag, auch wenn das iPhone
+/// kurz in eine andere Zeitzone reist.
+enum Day {
+    static func noon(_ date: Date) -> Date { Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date }
+}
+
 /// Speicher für Angebote, Rechnungen, Kunden, Artikel und Firmendaten.
 /// `fileURL == nil` hält alles nur im Speicher (Tests, Vorschau).
 @MainActor
@@ -87,6 +93,23 @@ final class BillingStore {
     }
 
     private(set) var loadProblem: LoadProblem?
+    /// Der Tag, nach dem „überfällig“, „heute“ und „dieser Monat“ gerechnet werden. Ansichten lesen ihn von hier, damit
+    /// eine App, die über Nacht offen war, am Morgen den neuen Tag zeigt.
+    private(set) var today: Date = .now
+
+    /// Beim Zurückkehren in die App und um Mitternacht aufrufen.
+    func refreshDay(_ now: Date = .now) {
+        if !Calendar.current.isDate(now, inSameDayAs: today) { today = now }
+    }
+
+    /// Gesendetes Angebot ohne Antwort, dessen „gültig bis“ vorbei ist.
+    func isExpired(_ offer: BillingDocument) -> Bool {
+        guard offer.kind == .offer, offer.sentAt != nil, offer.decision == nil, let end = offer.dueDate else { return false }
+        return end < Calendar.current.startOfDay(for: today)
+    }
+
+    func status(of doc: BillingDocument) -> DocumentStatus { DocumentStatus.of(doc, today: today) }
+
     /// Die letzte Änderung ließ sich nicht sichern (z. B. voller Speicher); sie steht bis zum nächsten Versuch nur im Arbeitsspeicher.
     private(set) var saveFailed = false
 
@@ -213,10 +236,27 @@ final class BillingStore {
         data.documents.filter { $0.kind == .offer }.sorted { ($0.issueDate, $0.number) > ($1.issueDate, $1.number) }
     }
 
+    /// Das zuletzt geschriebene Dokument mit Kunde; am selben Tag zählt das später angelegte.
+    var latestDocument: BillingDocument? {
+        data.documents.enumerated()
+            .filter { !$0.element.customer.name.isEmpty }
+            .max { ($0.element.issueDate, $0.offset) < ($1.element.issueDate, $1.offset) }?.element
+    }
+
     func document(_ id: UUID) -> BillingDocument? { data.documents.first { $0.id == id } }
 
-    /// Anzahl Dokumente, die schon geschrieben wurden (für die Gratis-Grenze).
-    var documentCount: Int { data.documents.count }
+    /// Anzahl geschriebener Dokumente für die Gratis-Grenze. Eine Stornorechnung zählt nicht: Berichtigen muss immer gehen.
+    var documentCount: Int { data.documents.filter { $0.cancelsNumber == nil }.count }
+
+    /// Die Kopie ersetzt eine stornierte Rechnung und es gibt noch keinen Ersatz: Das ist eine Berichtigung und immer erlaubt.
+    func isCorrection(copying id: UUID) -> Bool {
+        guard var source = document(id) else { return false }
+        if let number = source.cancelsNumber, let original = data.documents.first(where: { $0.number == number }) { source = original }
+        guard source.cancelledByNumber != nil else { return false }
+        // Den Ersatz zum selben Angebot gibt es schon: Die „Kopie“ öffnet ihn nur.
+        if source.kind != .partialInvoice, let offerID = source.convertedFrom, finalInvoice(for: offerID) != nil { return true }
+        return !data.documents.contains { $0.copiedFrom == source.id && $0.cancelledByNumber == nil }
+    }
 
     // MARK: Nummern
 
@@ -232,6 +272,7 @@ final class BillingStore {
 
     /// Neue leere Rechnung oder neues leeres Angebot (noch nicht gespeichert).
     func draft(_ kind: DocumentKind, date: Date = .now) -> BillingDocument {
+        let date = Day.noon(date)
         var doc = BillingDocument(kind: kind, number: nextNumber(for: kind, date: date), issueDate: date)
         if kind.isInvoice {
             doc.serviceDate = date
@@ -318,6 +359,7 @@ final class BillingStore {
     @discardableResult
     func convertToInvoice(_ offerID: UUID, date: Date = .now) -> BillingDocument? {
         guard let offer = document(offerID) else { return nil }
+        let date = Day.noon(date)
         // Kein doppeltes Abrechnen (Astra Runde 2): gibt es schon die Rechnung zum Angebot, wird sie geöffnet statt neu erzeugt.
         if let existing = finalInvoice(for: offerID) { return existing }
         var invoice = Conversion.invoice(from: offer, number: nextNumber(for: .invoice, date: date), date: date, paymentDays: company.paymentDays)
@@ -407,6 +449,7 @@ final class BillingStore {
     @discardableResult
     func partialInvoice(from offerID: UUID, basisPoints: Int, date: Date = .now) -> BillingDocument? {
         guard let offer = document(offerID), finalInvoice(for: offerID) == nil else { return nil }
+        let date = Day.noon(date)
         let invoice = Conversion.partial(from: offer, basisPoints: basisPoints, number: nextNumber(for: .invoice, date: date),
                                          date: date, paymentDays: company.paymentDays)
         var probe = offer
@@ -425,6 +468,7 @@ final class BillingStore {
     func cancel(_ id: UUID, date: Date = .now) -> BillingDocument? {
         guard let index = data.documents.firstIndex(where: { $0.id == id }) else { return nil }
         let original = data.documents[index]
+        let date = Day.noon(date)
         guard original.kind.isInvoice, original.sentAt != nil,
               original.cancelledByNumber == nil, original.cancelsNumber == nil,
               finalInvoiceBlockingCancel(of: id) == nil else { return nil }
@@ -440,6 +484,7 @@ final class BillingStore {
         storno.deductions = original.deductions
         storno.note = original.note
         for note in TaxNote.missing(in: original, company: original.issuer ?? company) { storno.addNote(T(note.textKey)) }
+        storno.homeownerHints = false
         storno.cancelsNumber = original.number
         storno.wantsEInvoice = original.wantsEInvoice
         storno.issuer = original.issuer
@@ -505,6 +550,8 @@ final class BillingStore {
         data.documents[index].number = doc.number.trimmingCharacters(in: .whitespacesAndNewlines)
         data.documents[index].sentAt = date
         if doc.issuer == nil { data.documents[index].issuer = company }
+        // Was der Kunde bekommen hat, steht fest: auch die Hinweise für Privatkunden.
+        data.documents[index].homeownerHints = doc.showsHomeownerHints
         markUsed(data.documents[index].number)
         if doc.kind.isInvoice {
             data.documents[index].issuedPayments = doc.payments
@@ -623,10 +670,10 @@ final class BillingStore {
     // MARK: Übersicht
 
     /// Summen für die Karte „Noch offen / Überfällig“ (nur gesendete Rechnungen).
-    func openSummary(today: Date = .now) -> (open: Int, overdue: Int) {
+    func openSummary(today: Date? = nil) -> (open: Int, overdue: Int) {
         var open = 0, overdue = 0
         for doc in invoices {
-            switch DocumentStatus.of(doc, today: today) {
+            switch DocumentStatus.of(doc, today: today ?? self.today) {
             case .sent, .partlyPaid: open += doc.totals.dueCents
             case .overdue:
                 open += doc.totals.dueCents
@@ -638,16 +685,16 @@ final class BillingStore {
     }
 
     /// Bezahlte Beträge im laufenden Monat (Start › „Zuletzt bezahlt“).
-    func paidThisMonth(today: Date = .now) -> Int {
+    func paidThisMonth(today: Date? = nil) -> Int {
         let cal = Calendar.current
         return data.documents.filter(\.kind.isInvoice).flatMap(\.payments)
-            .filter { cal.isDate($0.date, equalTo: today, toGranularity: .month) }
+            .filter { cal.isDate($0.date, equalTo: today ?? self.today, toGranularity: .month) }
             .reduce(0) { $0 + $1.amountCents }
     }
 
     /// Bezahlte Beträge im laufenden Jahr (Mehr › Übersicht).
-    func paidThisYear(today: Date = .now) -> Int {
-        let year = Calendar.current.component(.year, from: today)
+    func paidThisYear(today: Date? = nil) -> Int {
+        let year = Calendar.current.component(.year, from: today ?? self.today)
         return data.documents.filter(\.kind.isInvoice).flatMap(\.payments)
             .filter { Calendar.current.component(.year, from: $0.date) == year }
             .reduce(0) { $0 + $1.amountCents }

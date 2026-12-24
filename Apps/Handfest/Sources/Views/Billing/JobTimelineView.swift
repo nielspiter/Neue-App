@@ -12,6 +12,7 @@ struct JobTimelineView: View {
     /// Beträge und Datumsspalte wachsen mit der eingestellten Textgröße.
     @ScaledMetric(relativeTo: .title) private var amountSize: CGFloat = 30
     @ScaledMetric(relativeTo: .subheadline) private var dateWidth: CGFloat = 64
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if let offer = store.document(offerID), let line = store.timeline(forOffer: offerID) {
@@ -27,7 +28,7 @@ struct JobTimelineView: View {
                 header(offer)
                 amounts(line).padding(.top, 24)
                 Text(T("job.history"))
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Palette.ink)
                     .padding(.top, 32)
                     .padding(.bottom, 12)
@@ -66,10 +67,10 @@ struct JobTimelineView: View {
         let detail = [subject, offer.customer.street].filter { !$0.isEmpty }.joined(separator: " · ")
         return VStack(alignment: .leading, spacing: 4) {
             Text(offer.customer.name.isEmpty ? T("doc.noCustomer") : offer.customer.name)
-                .font(.largeTitle.weight(.bold))
+                .font(.app(.largeTitle, .bold))
                 .foregroundStyle(Palette.ink)
             Text(detail)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Palette.muted)
         }
         .accessibilityElement(children: .combine)
@@ -79,18 +80,21 @@ struct JobTimelineView: View {
     private func amounts(_ line: JobTimeline) -> some View {
         let inTarget = line.openCents - line.overdueCents
         return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 40) {
+            // Bei sehr großer Schrift stehen die beiden Beträge untereinander.
+            let pair = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 40))
+            pair {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("job.order")).font(.subheadline).foregroundStyle(Palette.muted)
+                    Text(T("job.order")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
                     Text(line.offerCents.euro)
-                        .font(.system(size: amountSize, weight: .light))
+                        .font(.appFixed(amountSize, .light))
                         .monospacedDigit()
                         .foregroundStyle(Palette.ink)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("job.open")).font(.subheadline).foregroundStyle(Palette.muted)
+                    Text(T("job.open")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
                     Text(line.openCents.euro)
-                        .font(.system(size: amountSize, weight: .light))
+                        .font(.appFixed(amountSize, .light))
                         .monospacedDigit()
                         .foregroundStyle(line.overdueCents > 0 ? Palette.alert : Palette.ink)
                 }
@@ -103,22 +107,28 @@ struct JobTimelineView: View {
                     RulerBar.Segment(id: "target", cents: inTarget, color: Palette.inTarget),
                     RulerBar.Segment(id: "overdue", cents: line.overdueCents, color: Palette.alert)
                 ], stepCents: RulerBar.step(for: line.paidCents + line.openCents))
-                HStack(spacing: 16) {
-                    if line.paidCents > 0 { legend(Palette.ruler, T("job.paidSum", line.paidCents.euro)) }
-                    if inTarget > 0 { legend(Palette.inTarget, T("start.inTarget", inTarget.euro)) }
-                    if line.overdueCents > 0 { legend(Palette.alert, T("start.overdueSum", line.overdueCents.euro)) }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) { legends(line, inTarget) }.fixedSize()
+                    VStack(alignment: .leading, spacing: 4) { legends(line, inTarget) }
                 }
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Palette.muted)
             }
         }
         .accessibilityElement(children: .combine)
     }
 
+    @ViewBuilder
+    private func legends(_ line: JobTimeline, _ inTarget: Int) -> some View {
+        if line.paidCents > 0 { legend(Palette.ruler, T("job.paidSum", line.paidCents.euro)) }
+        if inTarget > 0 { legend(Palette.inTarget, T("start.inTarget", inTarget.euro)) }
+        if line.overdueCents > 0 { legend(Palette.alert, T("start.overdueSum", line.overdueCents.euro)) }
+    }
+
     private func legend(_ color: Color, _ text: String) -> some View {
         HStack(spacing: 6) {
             Circle().fill(color).frame(width: 8, height: 8)
-            Text(text).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
+            Text(text).monospacedDigit().minimumScaleFactor(0.8)
         }
     }
 
@@ -126,12 +136,16 @@ struct JobTimelineView: View {
 
     private func eventRow(_ event: JobTimeline.Event, isLast: Bool) -> some View {
         let locale = LanguageSettings.shared.locale
+        let date = event.date.map { $0.formatted(.dateTime.day().month(.abbreviated).locale(locale)) } ?? ""
+        let isLarge = typeSize.isAccessibilitySize
         return HStack(alignment: .top, spacing: 12) {
-            Text(event.date.map { $0.formatted(.dateTime.day().month(.abbreviated).locale(locale)) } ?? "")
-                .font(.subheadline)
-                .foregroundStyle(Palette.muted)
-                .frame(width: dateWidth, alignment: .trailing)
-                .padding(.top, 1)
+            if !isLarge {
+                Text(date)
+                    .font(.app(.subheadline))
+                    .foregroundStyle(Palette.muted)
+                    .frame(width: dateWidth, alignment: .trailing)
+                    .padding(.top, 1)
+            }
             VStack(spacing: 0) {
                 dot(event.marker).padding(.top, 4)
                 if !isLast {
@@ -140,17 +154,18 @@ struct JobTimelineView: View {
             }
             .frame(width: 14)
             VStack(alignment: .leading, spacing: 3) {
+                if isLarge, !date.isEmpty { Text(date).font(.app(.subheadline)).foregroundStyle(Palette.muted) }
                 Text(title(event))
-                    .font(.body.weight(.medium))
+                    .font(.app(.body, .medium))
                     .foregroundStyle(Palette.ink)
                 if event.cents > 0 {
                     Text(event.afterPrepaid ? T("job.afterPrepaid", event.cents.euro) : event.cents.euro)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .monospacedDigit()
                         .foregroundStyle(Palette.muted)
                 }
                 if let state = stateText(event.state) {
-                    Text(state.text).font(.subheadline).foregroundStyle(state.color)
+                    Text(state.text).font(.app(.subheadline)).foregroundStyle(state.color)
                 }
             }
             .padding(.bottom, 24)
@@ -230,23 +245,23 @@ struct CustomerJobsSection: View {
                         JobTimelineView(offerID: offer.id)
                     } label: {
                         let line = store.timeline(forOffer: offer.id)
-                        HStack {
+                        SideBySide {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(offer.number).font(.body.weight(.medium))
+                                Text(offer.number).font(.app(.body, .medium))
                                 Text(offer.items.first(where: { !$0.isSuggestion })?.title ?? "")
-                                    .font(.footnote)
+                                    .font(.app(.footnote))
                                     .foregroundStyle(Palette.muted)
-                                    .lineLimit(1)
+                                    .lineLimit(2)
                             }
-                            Spacer()
+                        } trailing: {
                             if let line, line.openCents > 0 {
                                 Text(line.openCents.euro)
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.app(.subheadline, .semibold))
                                     .monospacedDigit()
                                     .foregroundStyle(line.overdueCents > 0 ? Palette.alert : Palette.ink)
                             } else {
                                 Text(offer.totals.grossCents.euro)
-                                    .font(.subheadline)
+                                    .font(.app(.subheadline))
                                     .monospacedDigit()
                                     .foregroundStyle(Palette.muted)
                             }

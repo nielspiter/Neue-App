@@ -124,8 +124,8 @@ struct SignatureSheet: View {
         NavigationStack {
             VStack(spacing: 12) {
                 Text(T("attach.signature.hint"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .font(.app(.subheadline))
+                    .foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 SignatureCanvas(canvas: canvas, isEmpty: $isEmpty)
                     .frame(height: 220)

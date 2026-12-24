@@ -2,6 +2,7 @@
 
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 
+- 2026-12-24 · Nachbesserung nach dem Prüfbericht · Hinweise für Privatkunden, Tageswechsel, Gratis-Grenze auch für Kopien, eigene Schrift, größte Schrift, höfliche Form in allen Sprachen, alter Reparatur-Code entfernt; Build 21 (noch nicht gebaut, kein Mac).
 - 2026-12-22 · Unabhängige Vorprüfung · P9–P16, Lücken P1/P2/P4/P6 und kleinere Funde behoben (26 neue Tests, 17 Beispiele + 22 Grenzfälle der E-Rechnung); Build 20.
 - 2026-12-18 01:50 · Konto 1 · Stündliche Wecker (nach Neustart) · Begründung je Bildschirm mit Alternativ-Bildern, Vorstellung; Build 18 grün, TestFlight 1.0.0 (18).
 - 2026-12-17 16:10 · Konto 1 · Stündlicher Wecker · Umbruch der Steuersätze behoben, alle Fotos neu geprüft; Build 17 grün, TestFlight 1.0.0 (17).

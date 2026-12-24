@@ -23,8 +23,8 @@ enum DocumentPDF {
         let format = UIGraphicsPDFRendererFormat()
         format.documentInfo = [kCGPDFContextTitle as String: title(doc)]
         let renderer = UIGraphicsPDFRenderer(bounds: CGRect(origin: .zero, size: size), format: format)
-        let headingStyle: [NSAttributedString.Key: Any] = [.font: UIFont.boldSystemFont(ofSize: 15), .foregroundColor: UIColor.black]
-        let smallStyle: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 10), .foregroundColor: UIColor.darkGray]
+        let headingStyle: [NSAttributedString.Key: Any] = [.font: AppFont.ui(size: 15, weight: .bold), .foregroundColor: UIColor.black]
+        let smallStyle: [NSAttributedString.Key: Any] = [.font: AppFont.ui(size: 10, weight: .regular), .foregroundColor: UIColor.darkGray]
         return renderer.pdfData { ctx in
             for index in 0..<pdf.numberOfPages {
                 guard let page = pdf.page(at: index + 1) else { continue }

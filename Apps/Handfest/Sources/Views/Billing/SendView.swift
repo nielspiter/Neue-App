@@ -45,7 +45,7 @@ struct SendView: View {
 
     private func content(_ doc: BillingDocument) -> some View {
         let company = store.issuer(for: doc)
-        let now = SendSituation(doc: doc, checks: store.checks(for: doc), hasSentXML: SentArchive.file("xml", for: doc.id) != nil)
+        let now = SendSituation(doc: doc, checks: store.checks(for: doc), hasSentXML: SentArchive.file("xml", for: doc.id) != nil, today: store.today)
         return ScrollView {
             VStack(spacing: 0) {
                 Button { showPreview = true } label: {
@@ -60,7 +60,7 @@ struct SendView: View {
                 }
 
                 Text(T("send.advice.short"))
-                    .font(.system(size: adviceSize))
+                    .font(.appFixed(adviceSize))
                     .foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 4)
@@ -76,14 +76,14 @@ struct SendView: View {
                     mainButton(doc, company: company, now)
                     if let sent = doc.sentAt {
                         Text(T("send.sentOn", sent.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))))
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(Palette.ok)
                             .frame(minHeight: 44)
                     } else if !now.isBlocked {
                         Button(T("send.markSentLong")) {
                             if doc.kind == .offer { store.markSent(doc.id) } else { confirmMark = true }
                         }
-                        .font(.subheadline.weight(.semibold))
+                        .font(.app(.subheadline, .semibold))
                         .foregroundStyle(Palette.ink)
                         .buttonStyle(.plain)
                         .frame(minHeight: 44)
@@ -175,12 +175,12 @@ struct SendView: View {
                     Image(systemName: missing.isEmpty ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
                         .accessibilityHidden(true)
                     Text(T("send.checks.line", done, now.checks.count))
-                        .font(.body.weight(.semibold))
+                        .font(.app(.body, .semibold))
                         .monospacedDigit()
                         .multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
                     Image(systemName: showAllChecks ? "chevron.up" : "chevron.down")
-                        .font(.footnote.weight(.semibold))
+                        .font(.app(.footnote, .semibold))
                         .foregroundStyle(Palette.faint)
                         .accessibilityHidden(true)
                 }
@@ -226,11 +226,11 @@ struct SendView: View {
     private func checkLine(_ item: ChecklistItem) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: "checkmark")
-                .font(.footnote.weight(.bold))
+                .font(.app(.footnote, .bold))
                 .foregroundStyle(Palette.ok)
                 .frame(width: 20)
                 .accessibilityHidden(true)
-            Text(T("check.\(item.key.rawValue)")).font(.subheadline).foregroundStyle(Palette.muted)
+            Text(T("check.\(item.key.rawValue)")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
             Spacer(minLength: 0)
         }
         .padding(.vertical, 10)
@@ -250,10 +250,10 @@ struct SendView: View {
                     Text(T("send.missingItem", T("check.\(item.key.rawValue)")))
                         .foregroundStyle(Palette.alert)
                     Text(isFixed ? T(isHeldByPayment(doc) ? "lock.paid" : "lock.gap") : fixHint(item.key, doc))
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Palette.muted)
                     if more > 0 {
-                        Text(T("send.moreMissing", more)).font(.footnote).foregroundStyle(Palette.muted)
+                        Text(T("send.moreMissing", more)).font(.app(.footnote)).foregroundStyle(Palette.muted)
                     }
                 }
                 .multilineTextAlignment(.leading)
@@ -435,33 +435,33 @@ struct MiniSheet: View {
         let sums = DocumentSums(doc)
         VStack(alignment: .leading, spacing: 0) {
             Text(company.party.name.isEmpty ? " " : company.party.name)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.appFixed(13, .semibold))
                 .lineLimit(1)
             Rectangle().fill(Palette.line).frame(height: 1).padding(.top, 10).padding(.bottom, 14)
             Text(doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.appFixed(14, .semibold))
                 .lineLimit(2)
             Text(address)
-                .font(.system(size: 11))
+                .font(.appFixed(11))
                 .foregroundStyle(Palette.muted)
                 .lineLimit(2)
                 .padding(.top, 2)
             Text(DocumentPDF.title(doc) + " " + doc.number)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.appFixed(12, .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .padding(.top, 18)
             Rectangle().fill(Palette.ink).frame(height: 1).padding(.top, 6)
             ForEach(items.prefix(Self.shown)) { item in itemRow(item) }
             if items.count > Self.shown {
-                Text("+ \(items.count - Self.shown)").font(.system(size: 11)).foregroundStyle(Palette.muted).padding(.top, 5)
+                Text("+ \(items.count - Self.shown)").font(.appFixed(11)).foregroundStyle(Palette.muted).padding(.top, 5)
             }
             Spacer(minLength: 16)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(sums.total.title).font(.system(size: 11)).foregroundStyle(Palette.muted).lineLimit(2)
+                Text(sums.total.title).font(.appFixed(11)).foregroundStyle(Palette.muted).lineLimit(2)
                 Spacer(minLength: 0)
                 Text(sums.total.cents.euro)
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.appFixed(20, .semibold))
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -469,7 +469,7 @@ struct MiniSheet: View {
             }
             RulerLine(height: 3).padding(.top, 4)
             Text(showsXML ? T("send.format.both") : T("send.format.pdf"))
-                .font(.system(size: 10.5))
+                .font(.appFixed(10.5))
                 .foregroundStyle(Palette.muted)
                 .padding(.top, 8)
         }
@@ -495,7 +495,7 @@ struct MiniSheet: View {
             Spacer(minLength: 6)
             Text(Money.germanText(item.netCents)).monospacedDigit()
         }
-        .font(.system(size: 11))
+        .font(.appFixed(11))
         .padding(.top, 6)
     }
 }

@@ -43,7 +43,7 @@ struct InvoiceListView: View {
                         if search.isEmpty { summary { withAnimation { scroller.scrollTo(Filter.overdue.rawValue, anchor: .top) } } }
                         if visible.isEmpty {
                             Text(T("invoices.none"))
-                                .font(.subheadline)
+                                .font(.app(.subheadline))
                                 .foregroundStyle(Palette.muted)
                                 .padding(.top, 24)
                         }
@@ -56,6 +56,7 @@ struct InvoiceListView: View {
                 .padding(.bottom, 32)
             } }
             .scrollDismissesKeyboard(.immediately)
+            .coversStatusBar()
             .background(Palette.canvas.ignoresSafeArea())
             .navigationTitle(T("tab.invoices"))
             .toolbar(.hidden, for: .navigationBar)
@@ -97,7 +98,7 @@ struct InvoiceListView: View {
 
     private var groups: [StatusGroup] {
         [Filter.overdue, .open, .paid, .cancelled].compactMap { filter in
-            var docs = visible.filter { filter.matches(DocumentStatus.of($0)) }
+            var docs = visible.filter { filter.matches(store.status(of: $0)) }
             switch filter {
             case .overdue: docs.sort { ($0.dueDate ?? .distantPast) < ($1.dueDate ?? .distantPast) }
             case .open: docs.sort { ($0.dueDate ?? .distantFuture) < ($1.dueDate ?? .distantFuture) }
@@ -122,7 +123,7 @@ struct InvoiceListView: View {
         let step = RulerBar.step(for: totals.open)
         return VStack(alignment: .leading, spacing: 4) {
             Text(T("invoices.open"))
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Palette.muted)
             BigAmount(text: totals.open.euro)
             if totals.open > 0 {
@@ -148,10 +149,10 @@ struct InvoiceListView: View {
                     HStack(spacing: 16) { legends(inTarget, totals.overdue) }.fixedSize()
                     VStack(alignment: .leading, spacing: 4) { legends(inTarget, totals.overdue) }
                 }
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Palette.muted)
                 Text(T("start.rulerStep", step.wholeEuro))
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Palette.muted)
                     .padding(.top, 2)
             }
@@ -168,7 +169,7 @@ struct InvoiceListView: View {
     private func legend(color: Color, text: String) -> some View {
         HStack(spacing: 6) {
             Circle().fill(color).frame(width: 8, height: 8)
-            Text(text).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
+            Text(text).monospacedDigit().minimumScaleFactor(0.8)
         }
     }
 
@@ -193,7 +194,7 @@ struct InvoiceListView: View {
     }
 
     private var monthTrailing: String {
-        let month = Date.now.formatted(.dateTime.month(.wide).locale(LanguageSettings.shared.locale))
+        let month = store.today.formatted(.dateTime.month(.wide).locale(LanguageSettings.shared.locale))
         return month + " " + store.paidThisMonth().euro
     }
 
@@ -249,7 +250,7 @@ struct InvoiceListView: View {
     private func overdueText(_ doc: BillingDocument) -> String {
         guard let due = doc.dueDate else { return T("filter.overdue") }
         let days = max(1, Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: due),
-                                                          to: Calendar.current.startOfDay(for: .now)).day ?? 1)
+                                                          to: Calendar.current.startOfDay(for: store.today)).day ?? 1)
         return days == 1 ? T("start.overdueOne") : T("start.overdueDays", days)
     }
 
@@ -260,7 +261,7 @@ struct InvoiceListView: View {
 
     private func openText(_ doc: BillingDocument) -> String {
         let locale = LanguageSettings.shared.locale
-        switch DocumentStatus.of(doc) {
+        switch store.status(of: doc) {
         case .draft: return doc.number + " · " + T("row.draft")
         case .partlyPaid: return T("row.partlyPaid", doc.paidCents.euro)
         default:
@@ -273,14 +274,14 @@ struct InvoiceListView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("invoices.open"))
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Palette.muted)
             BigAmount(text: 0.euro)
                 .padding(.bottom, 20)
             Text(T("invoices.empty.title"))
-                .font(.title3.weight(.semibold))
+                .font(.app(.title3, .semibold))
             Text(T("invoices.empty.message"))
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Palette.muted)
             Button(T("invoices.empty.action"), action: onNew)
                 .buttonStyle(InkPillStyle())
@@ -322,7 +323,7 @@ struct OfferListView: View {
                         }
                         if visible.isEmpty, featured == nil {
                             Text(T("offers.none"))
-                                .font(.subheadline)
+                                .font(.app(.subheadline))
                                 .foregroundStyle(Palette.muted)
                                 .padding(.top, 8)
                         }
@@ -338,6 +339,7 @@ struct OfferListView: View {
                 .padding(.bottom, 32)
             }
             .scrollDismissesKeyboard(.immediately)
+            .coversStatusBar()
             .background(Palette.canvas.ignoresSafeArea())
             .navigationTitle(T("tab.offers"))
             .toolbar(.hidden, for: .navigationBar)
@@ -362,8 +364,8 @@ struct OfferListView: View {
     /// Das Angebot, mit dem jetzt etwas zu tun ist: angenommen und noch nicht abgerechnet, sonst das neueste gesendete.
     private var featured: BillingDocument? {
         let candidates = store.offers.filter { !isBilled($0) }.sorted { $0.issueDate > $1.issueDate }
-        return candidates.first { DocumentStatus.of($0) == .accepted }
-            ?? candidates.first { DocumentStatus.of($0) == .sent }
+        return candidates.first { store.status(of: $0) == .accepted }
+            ?? candidates.first { store.status(of: $0) == .sent && !store.isExpired($0) }
     }
 
     /// Kurze Beschreibung der Arbeit: erste Zeile der Notiz, sonst erste Position, sonst die Nummer.
@@ -402,13 +404,13 @@ struct OfferListView: View {
 
     private func featuredName(_ doc: BillingDocument) -> some View {
         Text(doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name)
-            .font(.title3.weight(.semibold))
+            .font(.app(.title3, .semibold))
             .foregroundStyle(Palette.ink)
     }
 
     private func featuredAmount(_ doc: BillingDocument) -> some View {
         Text(doc.totals.grossCents.euro)
-            .font(.title3.weight(.semibold))
+            .font(.app(.title3, .semibold))
             .monospacedDigit()
             .foregroundStyle(Palette.ink)
             .fixedSize()
@@ -416,13 +418,13 @@ struct OfferListView: View {
 
     private func offerRow(_ doc: BillingDocument, isLast: Bool) -> some View {
         let billed = isBilled(doc)
-        let declined = DocumentStatus.of(doc) == .declined
+        let declined = store.status(of: doc) == .declined
         return LedgerRow(title: doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name,
                          subtitle: subject(doc),
                          amount: doc.totals.grossCents.euro,
-                         amountColor: declined ? Palette.faint : Palette.ink,
+                         amountColor: declined ? Palette.muted : Palette.ink,
                          showsDivider: !isLast) {
-            StatusDotLabel(doc: doc, isBilled: billed)
+            StatusDotLabel(doc: doc, isBilled: billed, isExpired: !billed && store.isExpired(doc))
         }
     }
 
@@ -430,9 +432,9 @@ struct OfferListView: View {
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("offers.empty.title"))
-                .font(.title3.weight(.semibold))
+                .font(.app(.title3, .semibold))
             Text(T("offers.empty.message"))
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Palette.muted)
             Button(T("offers.empty.action"), action: onNewOffer)
                 .buttonStyle(InkPillStyle())
