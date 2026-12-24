@@ -290,6 +290,8 @@ final class BlattkundeTests: XCTestCase {
         let b = Specimen(number: 4, analysis: analysis, photo: nil, inGarden: true)
         b.waterEveryDaysOverride = 2
         b.lastWatered = Calendar.current.date(byAdding: .day, value: -4, to: .now)
+        // Beide stehen schon länger im Garten; bei einer heute aufgenommenen Pflanze begänne der Gießplan erst heute.
+        for plant in [a, b] { plant.gardenSince = Calendar.current.date(byAdding: .day, value: -10, to: .now) }
         XCTAssertEqual(WaterSummary.sentence(for: [a, b]), TN("garden.summary.today", 2, 2))
         // Am nächsten Tag (App blieb offen) zählt der neue Tag.
         a.lastWatered = .now
@@ -537,6 +539,7 @@ final class BlattkundeTests: XCTestCase {
     }
 
     /// Beispielgarten: Der Zitronenbaum ist für Hund und Katze giftig (ASPCA), die Lupine nie „ungiftig“.
+    @MainActor
     func testDemoToxicity() {
         XCTAssertEqual(DemoGarden.toxicity(2).dogs, .toxic)
         XCTAssertEqual(DemoGarden.toxicity(2).cats, .toxic)
