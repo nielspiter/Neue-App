@@ -286,3 +286,4 @@
 "action.named" = "%1$@, %2$@";
 "me.lage.shipments.one" = "%1$d envoi sur %2$d en cours";
 "me.lage.returns.one" = "%1$d retour sur %2$d en cours.";
+"action.copy" = "Copier";

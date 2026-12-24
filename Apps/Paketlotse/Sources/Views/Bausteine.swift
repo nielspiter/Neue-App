@@ -923,7 +923,8 @@ struct StartZeile: View {
         let vorn = sendung.hasName ? sendung.carrier.displayName : "", wort = sendung.ausnahmeWort(now: nav.heute)
         if !wort.isEmpty {
             let anfang = Text(vorn.isEmpty ? "" : vorn + " · ").foregroundStyle(Palette.neben)
-            (anfang + Text(wort).fontWeight(.semibold).foregroundStyle(Palette.problem)).schrift(.neben)
+            let ganz: Text = anfang + Text(wort).fontWeight(.semibold).foregroundStyle(Palette.problem)
+            ganz.schrift(.neben)
         } else if !vorn.isEmpty {
             Text(vorn).schrift(.neben).foregroundStyle(Palette.neben)
         }
