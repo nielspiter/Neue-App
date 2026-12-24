@@ -265,6 +265,8 @@ struct BargainResultView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
+            // Lange Namen brechen sonst mitten im Wort.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }
 
