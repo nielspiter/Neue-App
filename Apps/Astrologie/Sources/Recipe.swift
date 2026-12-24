@@ -8,7 +8,14 @@ enum AppRecipe {
     static let displayName = "Aspekta"
 
     /// Grundstil nach Projektstandard Design 23:25 (Werte zentral in `Ink`, Style.swift).
-    static let theme = Theme(
+    static let theme: Theme = {
+        var theme = baseTheme
+        // Fragebogen und Bezahlseite auf demselben Grund wie die App.
+        theme.page = Ink.sheet
+        return theme
+    }()
+
+    private static let baseTheme = Theme(
         accent: Ink.midnight,
         accentSecondary: Ink.midnight,   // eine Akzentfarbe, nirgends ein Verlauf
         onAccent: Ink.onMidnight,
@@ -57,7 +64,12 @@ enum AppRecipe {
         minimumAge: 16,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
-        texts: [
+        texts: coreTexts
+    ) }
+
+    /// Eigene Wortlaute für Texte des Kerns.
+    static var coreTexts: [String: String] {
+        [
             "consent.title": T("core.consent.title"),
             "consent.send.title": T("core.consent.send.title"),
             "consent.send.detail": T("core.consent.send.detail"),
@@ -70,7 +82,7 @@ enum AppRecipe {
             "settings.delete.message": T("core.settings.delete.message"),
             "settings.privacy.body": T("core.settings.privacy.body")
         ]
-    ) }
+    }
 
     /// Ehrlich (SOLL 2): Horoskop, Tagestext, Himmel, Vergleiche und Tagebuch-Schreiben bleiben gratis; begrenzt sind nur die KI-Auswertungen.
     static var paywall: PaywallContent { PaywallContent(
@@ -98,13 +110,13 @@ enum AppRecipe {
         )
     }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first_entry", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "book.closed"),
         Badge(id: "entries_14", title: T("badge.14"), detail: T("badge.14.d"), systemImage: "chart.dots.scatter"),
         Badge(id: "entries_28", title: T("badge.28"), detail: T("badge.28.d"), systemImage: "moon.stars"),
         Badge(id: "compare_1", title: T("badge.compare"), detail: T("badge.compare.d"), systemImage: "person.2"),
         Badge(id: "sky_1", title: T("badge.sky"), detail: T("badge.sky.d"), systemImage: "camera.viewfinder")
-    ]
+    ] }
 
     /// Kurze Begrüßung; danach folgt die Geburtsdaten-Seite (Plan-Seite des Kerns).
     static var questions: [OnboardingQuestion] {

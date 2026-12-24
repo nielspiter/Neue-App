@@ -17,6 +17,8 @@ struct SkyScreen: View {
     @State private var started = false
     @State private var showsBelow = false
     @State private var focus: Planet = .moon
+    @State private var lens: CameraLens?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Aktueller oder letzter Standort, sonst der Geburtsort; nil = unbekannt (dann kein erfundener Himmel).
     private var place: SkyPlace? {
@@ -57,6 +59,7 @@ struct SkyScreen: View {
                 .padding(.bottom, 24)
             }
             .defaultScrollAnchor(ShotArgs.anchor)
+            .coversStatusBar()
         }
     }
 
@@ -79,7 +82,7 @@ struct SkyScreen: View {
                     withAnimation(.easeOut(duration: 0.2)) { showsBelow.toggle() }
                 } label: {
                     HStack {
-                        Text(T(rows.count == below.count ? "sky.below.all" : "sky.below.count", below.count)).font(InkFont.text(16)).foregroundStyle(Ink.mute)
+                        Text(T("sky.below.count", below.count)).font(InkFont.text(16)).foregroundStyle(Ink.mute)
                         Spacer()
                         Image(systemName: showsBelow ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.mute)
                     }
@@ -95,13 +98,19 @@ struct SkyScreen: View {
     }
 
     private func row(_ item: SkyRow) -> some View {
-        VStack(spacing: 0) {
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 10))
+        return VStack(spacing: 0) {
             HStack(spacing: 10) {
                 AstroGlyph(planet: item.body, size: 20, color: item.body == .sun ? Ink.sun : (item.isUp ? Ink.midnight : Ink.mute))
-                Text(TransitText.body(item.body)).font(InkFont.text(17, weight: .medium)).foregroundStyle(item.isUp ? Ink.ink : Ink.mute)
-                Spacer()
-                Text(SkyText.row(item.pos, isUp: item.isUp)).font(InkFont.mono(15)).foregroundStyle(Ink.mute)
+                layout {
+                    Text(TransitText.body(item.body)).font(InkFont.text(17, weight: .medium)).foregroundStyle(item.isUp ? Ink.ink : Ink.mute)
+                    if !big { Spacer(minLength: 8) }
+                    Text(SkyText.row(item.pos, isUp: item.isUp)).font(InkFont.mono(15)).foregroundStyle(Ink.mute)
+                }
+                if big { Spacer(minLength: 0) }
             }
+            .padding(.vertical, 6)
             .frame(minHeight: 48)
             Divider().overlay(Ink.line)
         }
@@ -125,8 +134,11 @@ struct SkyScreen: View {
 
     private var camera: some View {
         ZStack {
-            if cameraAllowed { CameraPreview().ignoresSafeArea() } else { Color.black.ignoresSafeArea() }
-            if let place { SkyOverlay(sensors: sensors, place: place, chart: birth.map { NatalChart(birth: $0) }).ignoresSafeArea() }
+            if cameraAllowed { CameraPreview { lens = $0 }.ignoresSafeArea() } else { Color.black.ignoresSafeArea() }
+            if let place {
+                SkyOverlay(sensors: sensors, place: place, chart: birth.map { NatalChart(birth: $0) }, lens: cameraAllowed ? lens : nil, focus: focus)
+                    .ignoresSafeArea()
+            }
             VStack(spacing: 10) {
                 HStack {
                     Spacer()
@@ -235,6 +247,7 @@ final class SkySensors: NSObject, CLLocationManagerDelegate {
     @ObservationIgnored private let motion = CMMotionManager()
     @ObservationIgnored private let locations = CLLocationManager()
     @ObservationIgnored private var wantsLocation = false
+    @ObservationIgnored private var isPointing = false
 
     /// Standort einmal holen (fragt beim ersten Mal um Erlaubnis).
     func locate() {
@@ -275,11 +288,30 @@ final class SkySensors: NSObject, CLLocationManagerDelegate {
         locate()
         hasMotion = motion.isDeviceMotionAvailable
         guard hasMotion else { return }
+        isPointing = true
+        point(trueNorth: canUseTrueNorth)
+    }
+
+    /// Der geografische Norden braucht den Standort. Ohne Erlaubnis liefert iOS dafür gar keine Lage, und die Planeten blieben am Bild kleben:
+    /// Dann gilt der magnetische Norden (in Mitteleuropa wenige Grad daneben).
+    private var canUseTrueNorth: Bool {
+        let status = locations.authorizationStatus
+        return (status == .authorizedWhenInUse || status == .authorizedAlways)
+            && CMMotionManager.availableAttitudeReferenceFrames().contains(.xTrueNorthZVertical)
+    }
+
+    private func point(trueNorth: Bool) {
+        motion.stopDeviceMotionUpdates()
         motion.deviceMotionUpdateInterval = 1.0 / 30
-        let frames = CMMotionManager.availableAttitudeReferenceFrames()
-        let frame: CMAttitudeReferenceFrame = frames.contains(.xTrueNorthZVertical) ? .xTrueNorthZVertical : .xMagneticNorthZVertical
-        motion.startDeviceMotionUpdates(using: frame, to: .main) { [weak self] data, _ in
-            guard let self, let data else { return }
+        // iOS zeigt bei Bedarf seine eigene Anleitung zum Einstellen des Kompasses.
+        motion.showsDeviceMovementDisplay = true
+        let frame: CMAttitudeReferenceFrame = trueNorth ? .xTrueNorthZVertical : .xMagneticNorthZVertical
+        motion.startDeviceMotionUpdates(using: frame, to: .main) { [weak self] data, error in
+            guard let self, self.isPointing else { return }
+            guard let data else {
+                if error != nil, trueNorth { self.point(trueNorth: false) }
+                return
+            }
             let pose = SkyPose(rotation: data.attitude.rotationMatrix)
             self.azimuth = pose.azimuth
             self.altitude = pose.altitude
@@ -288,6 +320,7 @@ final class SkySensors: NSObject, CLLocationManagerDelegate {
     }
 
     func stop() {
+        isPointing = false
         motion.stopDeviceMotionUpdates()
     }
 
@@ -306,7 +339,9 @@ final class SkySensors: NSObject, CLLocationManagerDelegate {
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         switch manager.authorizationStatus {
-        case .authorizedWhenInUse, .authorizedAlways: if wantsLocation { manager.requestLocation() }
+        case .authorizedWhenInUse, .authorizedAlways:
+            if wantsLocation { manager.requestLocation() }
+            if isPointing { point(trueNorth: canUseTrueNorth) }
         case .denied, .restricted:
             forgetPlace()
             // Nur melden, wenn hier jemand den Standort wollte; beim stillen Auffrischen genügt der Ort in der Kopfzeile.
@@ -355,6 +390,9 @@ struct SkyOverlay: View {
     let sensors: SkySensors
     let place: SkyPlace
     let chart: NatalChart?
+    /// Bildwinkel der Kamera; nil ohne Kamerabild (dann ein weiter, fester Ausschnitt).
+    let lens: CameraLens?
+    let focus: Planet
 
     /// Ein sichtbarer Himmelskörper mit Bildschirm-Position (0…1).
     private struct Placed: Identifiable {
@@ -375,43 +413,51 @@ struct SkyOverlay: View {
 
     private func content(date: Date, size: CGSize) -> some View {
         let aspect = Double(size.height / max(size.width, 1))
-        let items = placed(date: date, aspect: aspect)
+        let view = lens?.horizontal(viewAspect: aspect) ?? 62
+        let items = placed(date: date, aspect: aspect, view: view)
         return ZStack {
-            horizon(size: size, aspect: aspect)
+            horizon(size: size, aspect: aspect, view: view)
             ForEach(items) { item in
-                marker(body: item.body, below: item.below)
+                marker(body: item.body, below: item.below, showsDetail: item.body == focus || isAlone(item, among: items, size: size))
                     .position(x: item.x * size.width, y: item.y * size.height)
             }
         }
     }
 
-    private func placed(date: Date, aspect: Double) -> [Placed] {
+    /// Stehen Planeten dicht beieinander, zeigt nur der gewählte die zweite Zeile; sonst lägen die Texte übereinander.
+    private func isAlone(_ item: Placed, among items: [Placed], size: CGSize) -> Bool {
+        items.allSatisfy { other in
+            other.id == item.id || abs(other.x - item.x) * size.width > 150 || abs(other.y - item.y) * size.height > 64
+        }
+    }
+
+    private func placed(date: Date, aspect: Double, view: Double) -> [Placed] {
         let now = Sky.now(date, latitude: place.latitude, longitude: place.longitude)
         var result: [Placed] = []
         for b in DailyReading.bodies {
             guard let h = now[b] else { continue }
             guard let p = Sky.project(h, cameraAzimuth: sensors.azimuth, cameraAltitude: sensors.altitude,
-                                      roll: sensors.roll, horizontalFOV: 62, aspect: aspect) else { continue }
+                                      roll: sensors.roll, horizontalFOV: view, aspect: aspect) else { continue }
             result.append(Placed(body: b, x: p.x, y: p.y, below: h.altitude < 0))
         }
         return result
     }
 
-    private func horizon(size: CGSize, aspect: Double) -> some View {
+    private func horizon(size: CGSize, aspect: Double, view: Double) -> some View {
         Canvas { context, _ in
             var path = Path()
             var started = false
             for step in 0...72 {
                 let az = Double(step) * 5
                 guard let p = Sky.project(Horizontal(altitude: 0, azimuth: az), cameraAzimuth: sensors.azimuth, cameraAltitude: sensors.altitude,
-                                          roll: sensors.roll, horizontalFOV: 62, aspect: aspect) else { started = false; continue }
+                                          roll: sensors.roll, horizontalFOV: view, aspect: aspect) else { started = false; continue }
                 let pt = CGPoint(x: p.x * size.width, y: p.y * size.height)
                 if started { path.addLine(to: pt) } else { path.move(to: pt); started = true }
             }
             context.stroke(path, with: .color(.white.opacity(0.5)), lineWidth: 1)
             for (az, key) in [(0.0, "sky.n"), (90.0, "sky.e"), (180.0, "sky.s"), (270.0, "sky.w")] {
                 if let p = Sky.project(Horizontal(altitude: 0, azimuth: az), cameraAzimuth: sensors.azimuth, cameraAltitude: sensors.altitude,
-                                       roll: sensors.roll, horizontalFOV: 62, aspect: aspect) {
+                                       roll: sensors.roll, horizontalFOV: view, aspect: aspect) {
                     context.draw(Text(T(key)).font(.system(size: 13, weight: .semibold)).foregroundColor(.white),
                                  at: CGPoint(x: p.x * size.width, y: p.y * size.height - 12))
                 }
@@ -426,30 +472,58 @@ struct SkyOverlay: View {
         return big ? 18 : 10
     }
 
-    private func marker(body: Planet, below: Bool) -> some View {
-        VStack(spacing: 4) {
-            Circle()
-                .fill(markerColor(body))
-                .frame(width: markerSize(body), height: markerSize(body))
-                .opacity(below ? 0.45 : 1)
-            Text(TransitText.body(body))
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white)
-            if let natal = chart.flatMap({ TransitText.birthPosition($0, body) }) {
-                Text(T("sky.natal", natal))
-                    .font(.system(size: 10))
-                    .foregroundStyle(.white.opacity(0.8))
+    /// Der Punkt selbst sitzt genau auf der gerechneten Stelle; die Schrift hängt darunter und verschiebt ihn nicht.
+    private func marker(body: Planet, below: Bool, showsDetail: Bool) -> some View {
+        let size = markerSize(body)
+        let isFocus = body == focus
+        return Circle()
+            .fill(markerColor(body))
+            .frame(width: size, height: size)
+            .opacity(below ? 0.45 : 1)
+            .overlay {
+                if isFocus { Circle().stroke(Color.white, lineWidth: 1.5).frame(width: size + 14, height: size + 14) }
             }
-            if below {
-                Text(T("sky.below")).font(.system(size: 10)).foregroundStyle(.white.opacity(0.7))
+            .overlay(alignment: .top) {
+                markerText(body: body, below: below, showsDetail: showsDetail)
+                    .fixedSize()
+                    .offset(y: size + (isFocus ? 12 : 4))
+            }
+            .shadow(color: .black.opacity(0.4), radius: 3)
+    }
+
+    private func markerText(body: Planet, below: Bool, showsDetail: Bool) -> some View {
+        VStack(spacing: 2) {
+            Text(TransitText.body(body)).font(.system(size: 13, weight: .semibold))
+            if showsDetail, let natal = chart.flatMap({ TransitText.birthPosition($0, body) }) {
+                Text(T("sky.natal", natal)).font(.system(size: 12))
+            }
+            if showsDetail, below {
+                Text(T("sky.below")).font(.system(size: 12))
             }
         }
-        .shadow(color: .black.opacity(0.4), radius: 3)
+        .foregroundStyle(.white)
+    }
+}
+
+/// Bildwinkel der Rückkamera. Nur damit sitzen die Planeten auf dem Kamerabild dort, wo sie draußen wirklich stehen.
+struct CameraLens: Equatable, Sendable {
+    /// Bildwinkel entlang der langen Seite des Videobilds in Grad (`videoFieldOfView`).
+    var longSide: Double
+    /// Lange durch kurze Seite des Videobilds, z. B. 16 : 9.
+    var videoAspect: Double
+
+    /// Waagrechter Bildwinkel im Hochformat, wenn das Videobild die Ansicht füllt (`resizeAspectFill`). `viewAspect` = Höhe durch Breite.
+    /// Ist die Ansicht schmaler als das Video, ist die ganze Höhe zu sehen und die Seiten sind abgeschnitten; sonst umgekehrt.
+    func horizontal(viewAspect: Double) -> Double {
+        let long = tan(longSide / 2 * .pi / 180)
+        return 2 * atan(long / max(viewAspect, videoAspect)) * 180 / .pi
     }
 }
 
 /// Live-Bild der Rückkamera (nur Anzeige, nichts wird gespeichert oder gesendet).
 struct CameraPreview: UIViewRepresentable {
+    let onLens: @MainActor (CameraLens) -> Void
+
     final class PreviewView: UIView {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
         var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
@@ -460,7 +534,7 @@ struct CameraPreview: UIViewRepresentable {
         let view = PreviewView()
         view.previewLayer.session = view.session
         view.previewLayer.videoGravity = .resizeAspectFill
-        let session = view.session
+        let session = view.session, report = onLens
         DispatchQueue.global(qos: .userInitiated).async {
             session.beginConfiguration()
             if let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
@@ -468,6 +542,12 @@ struct CameraPreview: UIViewRepresentable {
                 session.addInput(input)
             }
             session.commitConfiguration()
+            if let format = (session.inputs.first as? AVCaptureDeviceInput)?.device.activeFormat {
+                let size = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
+                let long = Double(max(size.width, size.height)), short = Double(max(1, min(size.width, size.height)))
+                let lens = CameraLens(longSide: Double(format.videoFieldOfView), videoAspect: long / short)
+                if lens.longSide > 0 { Task { @MainActor in report(lens) } }
+            }
             session.startRunning()
         }
         return view

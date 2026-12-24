@@ -38,6 +38,7 @@ struct ProfileScreen: View {
                     }
                 }
                 .scrollContentBackground(.hidden)
+                .dynamicTypeSize(...InkFont.largest)
                 .defaultScrollAnchor(ShotArgs.anchor)
             }
             .background(Ink.sheet.ignoresSafeArea())

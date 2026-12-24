@@ -5,6 +5,7 @@
 3-heute-abend -shotStage 2 -seedDemo YES -shotNow 1797616800
 3-heute-unten -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotBottom YES
 3-heute-tiefer -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotTransits YES -shotBottom YES
+3-rechnung -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotProof YES
 4-horoskop -shotStage 2 -seedDemo YES -startTab chart
 4-horoskop-alle -shotStage 2 -seedDemo YES -startTab chart -shotAllPositions YES -shotBottom YES
 4-vergleich -shotStage 2 -seedDemo YES -startTab chart -shotCompare YES
@@ -18,11 +19,26 @@
 3-heute-franzoesisch -shotStage 2 -seedDemo YES -shotNow 1797602400 -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 7-profil-franzoesisch -shotStage 2 -seedDemo YES -startTab profile -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 8-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+3-heute-polnisch -shotStage 2 -seedDemo YES -shotNow 1797602400 -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+3-rechnung-polnisch -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotProof YES -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+4-vergleich-polnisch -shotStage 2 -seedDemo YES -startTab chart -shotCompare YES -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+5-tagebuch-polnisch -shotStage 2 -seedDemo YES -startTab diary -shotNow 1797602400 -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 3-heute-gross -shotStage 2 -seedDemo YES -shotNow 1797602400 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 4-horoskop-gross -shotStage 2 -seedDemo YES -startTab chart -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+2-plan-groesste -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+3-heute-groesste -shotStage 2 -seedDemo YES -shotNow 1797602400 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+3-rechnung-groesste -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotProof YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+4-horoskop-groesste -shotStage 2 -seedDemo YES -startTab chart -shotAllPositions YES -shotBottom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+4-vergleich-groesste -shotStage 2 -seedDemo YES -startTab chart -shotCompare YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+5-tagebuch-groesste -shotStage 2 -seedDemo YES -startTab diary -shotNow 1797602400 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+5-himmel-groesste -shotStage 2 -seedDemo YES -startTab sky -shotNow 1797602400 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+7-profil-groesste -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+8-bezahlseite-groesste -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 2-plan-dunkel -shotStage 1
 3-heute-dunkel -shotStage 2 -seedDemo YES -shotNow 1797602400
+3-rechnung-dunkel -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotProof YES
+4-vergleich-dunkel -shotStage 2 -seedDemo YES -startTab chart -shotCompare YES
 4-horoskop-dunkel -shotStage 2 -seedDemo YES -startTab chart
 5-tagebuch-dunkel -shotStage 2 -seedDemo YES -startTab diary -shotNow 1797602400
 5-himmel-dunkel -shotStage 2 -seedDemo YES -startTab sky -shotNow 1797602400

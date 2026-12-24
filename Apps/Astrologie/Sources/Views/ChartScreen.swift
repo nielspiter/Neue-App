@@ -11,6 +11,7 @@ struct ChartScreen: View {
     @State private var selected: Planet?
     @State private var showAll = UserDefaults.standard.bool(forKey: "shotAllPositions")
     @State private var path = NavigationPath()
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Companion.createdAt) private var companions: [Companion]
 
     var body: some View {
@@ -46,6 +47,7 @@ struct ChartScreen: View {
             }
             .defaultScrollAnchor(ShotArgs.anchor)
             .background(Ink.sheet.ignoresSafeArea())
+            .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Companion.self) { companion in
                 if let birth { CompareDetail(mine: birth, companion: companion) }
@@ -122,18 +124,23 @@ struct ChartScreen: View {
     }
 
     private func row(_ title: String, value: String, house: Int? = nil, detail: String? = nil, glyph: Planet? = nil, tap: (() -> Void)? = nil) -> some View {
-        Button {
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 0))
+        return Button {
             withAnimation(.easeOut(duration: 0.2)) { tap?() }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     if let glyph { AstroGlyph(planet: glyph, size: 18).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 } }
-                    Text(title).font(InkFont.text(16, weight: .medium)).foregroundStyle(Ink.ink)
-                    Spacer(minLength: 8)
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(value).font(InkFont.text(16)).foregroundStyle(Ink.ink)
-                        if let house { Text(T("chart.house", house)).font(InkFont.small()).foregroundStyle(Ink.mute) }
+                    layout {
+                        Text(title).font(InkFont.text(16, weight: .medium)).foregroundStyle(Ink.ink)
+                        if !big { Spacer(minLength: 8) }
+                        VStack(alignment: big ? .leading : .trailing, spacing: 2) {
+                            Text(value).font(InkFont.text(16)).foregroundStyle(Ink.ink)
+                            if let house { Text(T("chart.house", house)).font(InkFont.small()).foregroundStyle(Ink.mute) }
+                        }
                     }
+                    if big { Spacer(minLength: 0) }
                 }
                 if let detail {
                     Text(detail).font(InkFont.text(15)).foregroundStyle(Ink.mute).multilineTextAlignment(.leading)
@@ -155,7 +162,7 @@ struct BigThree: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        let layout = typeSize >= .xLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         layout {
             item(T("body.sun"), TransitText.signs(chart.signs(of: .sun)), T("chart.pillar.sun"))
             item(T("body.moon"), TransitText.signs(chart.signs(of: .moon)), T("chart.pillar.moon"))
@@ -170,7 +177,8 @@ struct BigThree: View {
                 Text(title).font(InkFont.small()).foregroundStyle(Ink.mute)
             }
             Text(value).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
-                .lineLimit(2).minimumScaleFactor(0.7)
+                // Ein einzelnes Wort bleibt in einer Zeile, sonst bräche „Boogschutter“ mitten im Wort um.
+                .lineLimit(value.contains(" ") ? 3 : 1).minimumScaleFactor(0.7)
             Text(meaning).font(InkFont.small()).foregroundStyle(Ink.mute)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -188,6 +196,7 @@ struct CompareSection: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \Companion.createdAt) private var companions: [Companion]
     @State private var adding = false
+    @State private var saveFailed = false
     /// Gratis: 2 Vergleiche (Bezahlseite, SOLL 2); mit Plus alle.
     static let freeCompanions = 2
 
@@ -219,14 +228,21 @@ struct CompareSection: View {
         }
         .sheet(isPresented: $adding) {
             CompanionForm { birth in
-                context.insert(Companion(name: birth.name, birth: birth))
-                try? context.save()
-                Achievements.evaluate(entries: 0, companions: companions.count + 1, badges: badges)
+                let person = Companion(name: birth.name, birth: birth)
+                context.insert(person)
                 adding = false
+                do {
+                    try context.save()
+                    Achievements.evaluate(days: 0, companions: companions.count + 1, badges: badges)
+                } catch {
+                    context.delete(person)
+                    saveFailed = true
+                }
             } onCancel: {
                 adding = false
             }
         }
+        .alert(T("diary.save.failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
     }
 }
 
@@ -272,6 +288,25 @@ struct Synastry {
         harmony = others.isEmpty ? 0.5 : Double(others.filter { !$0.kind.isTense }.count) / Double(others.count)
     }
 
+    /// Verbindungen nach Art, die engste Art zuerst: ein Satz je Art statt achtmal derselbe Satz.
+    struct Group: Identifiable {
+        let kind: AspectKind
+        let links: [Aspect]
+        var id: Int { Int(kind.rawValue) }
+    }
+
+    var groups: [Group] {
+        var order: [AspectKind] = []
+        for link in links where !order.contains(link.kind) { order.append(link.kind) }
+        return order.map { kind in Group(kind: kind, links: links.filter { $0.kind == kind }) }
+    }
+
+    /// Wofür die beiden Planeten stehen: „Zuneigung und Tatkraft“; bei gleichen Planeten nur einmal.
+    static func topics(_ link: Aspect) -> String {
+        let a = T("topic.\(link.a.rawValue)"), b = T("topic.\(link.b.rawValue)")
+        return (link.a == link.b ? a : T("compare.topics", a, b)).firstUpper
+    }
+
     var key: String {
         if sameness >= 0.5 { return "compare.same" }
         return harmony >= 0.6 ? "compare.easy" : (harmony <= 0.3 ? "compare.growth" : "compare.mixed")
@@ -304,12 +339,21 @@ struct CompareDetail: View {
                     }
                     BigThree(chart: them)
                     if !theirBirth.timeKnown { Text(T("compare.notime", companion.displayName)).font(InkFont.small()).foregroundStyle(Ink.mute) }
-                    VStack(alignment: .leading, spacing: 14) {
-                        ForEach(Array(result.links.enumerated()), id: \.offset) { _, link in
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(T("compare.link", T("body.\(link.a.rawValue)"), TransitText.aspect(link.kind), T("body.\(link.b.rawValue)")))
-                                    .font(InkFont.text(16, weight: .medium)).foregroundStyle(Ink.ink)
-                                Text(T("compare.kind.\(link.kind)")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                    ForEach(result.groups) { group in
+                        VStack(alignment: .leading, spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                InkLabel(text: T("compare.aspect", TransitText.aspect(group.kind).firstUpper, Int(group.kind.rawValue)))
+                                Text(T("compare.kind.\(group.kind)")).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            ForEach(Array(group.links.enumerated()), id: \.offset) { _, link in
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(Synastry.topics(link)).font(InkFont.text(16)).foregroundStyle(Ink.ink)
+                                    Text(T("compare.pair", TransitText.body(link.a), TransitText.body(link.b), companion.displayName))
+                                        .font(InkFont.small()).foregroundStyle(Ink.mute)
+                                }
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityElement(children: .combine)
                             }
                         }
                     }

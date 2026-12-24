@@ -75,3 +75,8 @@ Grund: Gesprächslänge (~150.000 Tokens, Startauftrag). Alles Wichtige steht hi
 3. Grundstile nach Projektstandard (koordination/DESIGN_STANDARD.md) + Bildschirm-Entwürfe (Marktführer-Nachzeichnung Co–Star + eigene + Astra), Platz 1 bauen.
 4. Recherche-Mindestumfang nachholen (≥ 15 Videos, ≥ 40 Bewertungen) – Aufgaben 30/31.
 Kosten Astra bisher: 0,47 $ + 0,37 $ (Namen).
+
+## Prüfrunde 24.12.2026 (nur lokal geändert, noch nie gebaut)
+Neu: „Rechnung ansehen“, Tag je Eintrag wählbar, Stimmung ohne Vorauswahl, Kamera-Bildwinkel vom echten Objektiv, Kompass ohne Standort, Vergleich nach Art gruppiert,
+Sprachwechsel sofort überall, Portugiesisch auf Brasilianisch vereinheitlicht. Auch der Stand 461ab4ef davor wurde nie gebaut (CI abgebrochen): zuerst Bau und Tests ansehen.
+Am echten iPhone prüfen: Kamera, Kompass, Umstieg von einem alten Tagebuch (neues Feld `zoneID`).

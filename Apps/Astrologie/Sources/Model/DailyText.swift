@@ -172,14 +172,41 @@ struct PatternReport: Equatable, Sendable {
     static func days(from entries: [(date: Date, mood: Int)], calendar: Calendar = .current, transits: (Date) -> [String]) -> [Day] {
         let groups = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
         return groups.keys.sorted().map { start in
-            let list = groups[start] ?? []
-            var keys = Set(transits(start))
-            let easy = keys.filter { $0.contains(".trine.") || $0.contains(".sextile.") }.count
-            let hard = keys.filter { $0.contains(".square.") || $0.contains(".opposition.") }.count
-            if easy >= hard + 2 { keys.insert("tone.good") }
-            if hard >= easy + 2 { keys.insert("tone.hard") }
-            return Day(mood: Double(list.map(\.mood).reduce(0, +)) / Double(max(list.count, 1)), keys: keys)
+            day(moods: (groups[start] ?? []).map(\.mood), transits: transits(start))
         }
+    }
+
+    private static func day(moods: [Int], transits: [String]) -> Day {
+        var keys = Set(transits)
+        let easy = keys.filter { $0.contains(".trine.") || $0.contains(".sextile.") }.count
+        let hard = keys.filter { $0.contains(".square.") || $0.contains(".opposition.") }.count
+        if easy >= hard + 2 { keys.insert("tone.good") }
+        if hard >= easy + 2 { keys.insert("tone.hard") }
+        return Day(mood: Double(moods.reduce(0, +)) / Double(max(moods.count, 1)), keys: keys)
+    }
+
+    /// Ein Eintrag mit der Zeitzone, in der er geschrieben wurde.
+    struct Record: Equatable, Sendable {
+        var date: Date
+        var zone: TimeZone
+        var mood: Int
+    }
+
+    /// Jeder Eintrag zählt an dem Kalendertag, an dem er geschrieben wurde, auch wenn das iPhone inzwischen in einer anderen Zeitzone ist.
+    static func days(from records: [Record], natal: [Body: EclipticPosition]) -> [Day] {
+        let groups = Dictionary(grouping: records) { record -> Date in
+            let c = Calendar.gregorian(in: record.zone).dateComponents([.year, .month, .day], from: record.date)
+            return BirthDraft.date(c.year, c.month, c.day) ?? record.date
+        }
+        return groups.keys.sorted().compactMap { key -> Day? in
+            guard let list = groups[key], let first = list.first else { return nil }
+            let hits = DailyReading.transits(natal: natal, date: first.date, calendar: .gregorian(in: first.zone))
+            return day(moods: list.map(\.mood), transits: hits.map(\.key))
+        }
+    }
+
+    static func make(records: [Record], natal: [Body: EclipticPosition]) -> PatternReport {
+        PatternReport(days: days(from: records, natal: natal))
     }
 
     /// Bericht für ein Tagebuch mit dem eigenen Horoskop.

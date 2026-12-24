@@ -60,11 +60,13 @@ struct TodayView: View {
     let onText: () -> Void
     let onSetup: () -> Void
     let onOpenDiary: () -> Void
+    let onOpenSky: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var openHint: String?
     @State private var showAllHints = false
     @State private var showTransits = UserDefaults.standard.bool(forKey: "shotTransits")
+    @State private var proof: ProofItem?
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -80,7 +82,7 @@ struct TodayView: View {
                         if let place = SkyPlace.current(birth: birth) {
                             let sky = SkyArcModel.cached(date: now, place: place)
                             SkyArc(model: sky)
-                            header(reading, sky: sky, now: now)
+                            header(reading, sky: sky, now: now, natal: natal)
                         }
                         hints(reading)
                         actions
@@ -101,11 +103,29 @@ struct TodayView: View {
             }
             .defaultScrollAnchor(ShotArgs.anchor)
             .background(Ink.sheet.ignoresSafeArea())
+            .coversStatusBar()
         }
         .task(id: scenePhase) { if scenePhase == .active { sensors.refreshIfStale() } }
+        .sheet(item: $proof) { item in
+            ProofView(proof: item.proof, timeKnown: birth?.timeKnown == true, place: SkyPlace.current(birth: birth),
+                      onSky: { proof = nil; onOpenSky() }, onClose: { proof = nil })
+        }
+        .onChange(of: birth, initial: true) { _, _ in openProofForScreenshot() }
     }
 
-    private func header(_ reading: DailyReading, sky: SkyArcModel, now: Date) -> some View {
+    private func show(_ hit: TransitHit, natal: [Planet: EclipticPosition], reference: Date) {
+        proof = TransitProof(hit: hit, natal: natal, reference: reference).map(ProofItem.init(proof:))
+    }
+
+    /// Nur für Bildschirmfotos (`-shotProof YES`).
+    private func openProofForScreenshot() {
+        guard UserDefaults.standard.bool(forKey: "shotProof"), proof == nil, let birth else { return }
+        let natal = NatalChart(birth: birth).reliable
+        let reading = DailyReading(natal: natal, date: SkyClock.now)
+        if let lead = reading.lead { show(lead, natal: natal, reference: reading.reference) }
+    }
+
+    private func header(_ reading: DailyReading, sky: SkyArcModel, now: Date, natal: [Planet: EclipticPosition]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(DateText.day(now)).font(InkFont.text(15, weight: .semibold)).foregroundStyle(Ink.ink)
@@ -124,13 +144,17 @@ struct TodayView: View {
                 .font(InkFont.small())
                 .foregroundStyle(Ink.midnight)
                 .fixedSize(horizontal: false, vertical: true)
+            if let lead = reading.lead {
+                InkLink(title: T("proof.open")) { show(lead, natal: natal, reference: reading.reference) }
+                    .padding(.vertical, -8)
+            }
         }
     }
 
     // MARK: Tun und Lassen (D3)
 
     private func hints(_ reading: DailyReading) -> some View {
-        let stacked = typeSize.isAccessibilitySize
+        let stacked = typeSize >= .xxLarge
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
         return VStack(alignment: .leading, spacing: 4) {
             layout {
@@ -226,18 +250,30 @@ struct TodayView: View {
             .buttonStyle(.plain)
             if showTransits {
                 ForEach(Array(reading.hits.prefix(Self.shownTransits).enumerated()), id: \.offset) { _, hit in
+                    Button { show(hit, natal: natal, reference: reading.reference) } label: {
                     HStack(alignment: .top, spacing: 10) {
                         AstroGlyph(planet: hit.transiting, size: 20)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(TransitText.why(hit)).font(InkFont.text(16))
+                            Text(TransitText.why(hit)).font(InkFont.text(16)).foregroundStyle(Ink.ink).multilineTextAlignment(.leading)
+                            if typeSize.isAccessibilitySize, !strength(hit).isEmpty {
+                                Text(strength(hit)).font(InkFont.mono()).foregroundStyle(Ink.mute)
+                            }
                             if let window = Transits.window(hit, natal: natal, at: hit.exactAt ?? reading.reference) {
                                 Text(DateText.window(window)).font(InkFont.small()).foregroundStyle(Ink.mute)
                             }
                         }
                         Spacer(minLength: 8)
-                        Text(strength(hit)).font(InkFont.mono()).foregroundStyle(Ink.mute)
+                        if !typeSize.isAccessibilitySize {
+                            Text(strength(hit)).font(InkFont.mono()).foregroundStyle(Ink.mute)
+                        }
+                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(Ink.mute).padding(.top, 4)
                     }
+                    .frame(minHeight: 44, alignment: .top)
+                    .contentShape(Rectangle())
                     .accessibilityElement(children: .combine)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("proof.open"))
                 }
                 Text(T(birth?.timeKnown == true ? "today.deeper.note.time" : "today.deeper.note")).font(InkFont.small(12)).foregroundStyle(Ink.mute)
             }

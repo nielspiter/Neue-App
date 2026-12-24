@@ -15,9 +15,14 @@ struct DiaryEntrySheet: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Query private var companions: [Companion]
-    @State private var mood: Int
+    /// nil, bis jemand wählt: Eine vorausgewählte Stimmung ginge ungeprüft in den Muster-Bericht ein.
+    @State private var mood: Int?
     @State private var text: String
+    @State private var date: Date
     @State private var saveFailed = false
+    @State private var confirmDiscard = false
+    @State private var isSaved = false
+    private let firstDate: Date
 
     init(image: UIImage?, reading: DiaryReading?, birth: BirthData?, editing: DiaryEntry? = nil, onDone: @escaping (Bool) -> Void) {
         self.image = image ?? editing?.photo.flatMap(UIImage.init(data:))
@@ -25,8 +30,18 @@ struct DiaryEntrySheet: View {
         self.birth = birth
         self.editing = editing
         self.onDone = onDone
-        _mood = State(initialValue: editing?.mood ?? reading?.suggestedMood ?? 3)
+        _mood = State(initialValue: editing?.mood)
         _text = State(initialValue: editing?.text ?? "")
+        firstDate = editing?.day ?? DiaryDay.suggested(now: SkyClock.now)
+        _date = State(initialValue: editing?.day ?? DiaryDay.suggested(now: SkyClock.now))
+    }
+
+    private var dayChanged: Bool { !Calendar.current.isDate(date, inSameDayAs: firstDate) }
+
+    /// Gibt es etwas zu verlieren? Dann schließt das Blatt nicht ohne Rückfrage.
+    private var hasChanges: Bool {
+        !isSaved && (mood != editing?.mood || text != (editing?.text ?? "") || dayChanged
+                      || reading != nil || (editing == nil && image != nil))
     }
 
     var body: some View {
@@ -45,9 +60,17 @@ struct DiaryEntrySheet: View {
                             .font(InkFont.text(17))
                             .foregroundStyle(Ink.ink)
                     }
+                    DatePicker(selection: $date, in: ...max(SkyClock.now, firstDate), displayedComponents: .date) {
+                        Text(T("diary.day")).font(InkFont.text(16)).foregroundStyle(Ink.ink)
+                    }
                     VStack(alignment: .leading, spacing: 10) {
                         InkLabel(text: T("diary.mood"))
                         MoodPicker(mood: $mood)
+                        if mood == nil {
+                            Text(reading?.guessKey.map { T($0) } ?? T("diary.mood.missing"))
+                                .font(InkFont.small()).foregroundStyle(Ink.mute)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     VStack(alignment: .leading, spacing: 8) {
                         InkLabel(text: T("diary.sentence"))
@@ -64,32 +87,41 @@ struct DiaryEntrySheet: View {
                 .padding(20)
             }
             .background(Ink.sheet.ignoresSafeArea())
-            .navigationTitle(editing.map { DateText.day($0.createdAt) } ?? T("diary.title"))
+            .navigationTitle(editing.map { DateText.day($0.day) } ?? T("diary.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { onDone(false) }
+                    Button(T("common.cancel")) { if hasChanges { confirmDiscard = true } else { onDone(false) } }
                 }
             }
             .safeAreaInset(edge: .bottom) {
                 InkButton(title: T(editing == nil ? "diary.save" : "common.save"), action: save)
+                    .disabled(mood == nil)
                     .padding(.horizontal, 20)
                     .padding(.vertical, 10)
                     .background(Ink.sheet.ignoresSafeArea())
             }
             .alert(T("diary.save.failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
+            .confirmationDialog(T("diary.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button(T("diary.discard"), role: .destructive) { onDone(false) }
+                Button(T("diary.keep"), role: .cancel) {}
+            }
+            .interactiveDismissDisabled(hasChanges)
         }
+        .dynamicTypeSize(...InkFont.largest)
     }
 
     private func save() {
+        // Zweimal schnell getippt darf den Tag nicht doppelt sichern.
+        guard let mood, !isSaved else { return }
         do {
             if let editing {
-                try DiaryStore.update(editing, mood: mood, text: text, context: context)
+                try DiaryStore.update(editing, mood: mood, text: text, date: dayChanged ? date : nil, context: context)
             } else {
-                try DiaryStore.add(mood: mood, text: text, photo: image, reading: reading, birth: birth, context: context)
-                let count = (try? context.fetchCount(FetchDescriptor<DiaryEntry>())) ?? 0
-                Achievements.evaluate(entries: count, companions: companions.count, badges: badges)
+                try DiaryStore.add(mood: mood, text: text, photo: image, reading: reading, birth: birth, date: date, context: context)
+                Achievements.evaluate(days: DiaryStore.countDays(context: context), companions: companions.count, badges: badges)
             }
+            isSaved = true
             onDone(true)
         } catch {
             saveFailed = true
@@ -142,7 +174,7 @@ struct DiaryPhoto: View {
 
 /// Stimmung in 5 Stufen als feine Punkte-Reihe (kein Emoji, SOLL 9).
 struct MoodPicker: View {
-    @Binding var mood: Int
+    @Binding var mood: Int?
 
     var body: some View {
         HStack(spacing: 10) {
@@ -152,7 +184,7 @@ struct MoodPicker: View {
                 } label: {
                     VStack(spacing: 6) {
                         Circle()
-                            .fill(level <= mood ? Ink.midnight : Ink.line)
+                            .fill(level <= (mood ?? 0) ? Ink.midnight : Ink.line)
                             .frame(width: 14 + CGFloat(level) * 4, height: 14 + CGFloat(level) * 4)
                             .frame(height: 36)
                         Text(T("mood.\(level)"))
@@ -279,7 +311,7 @@ struct DiaryTeaser: View {
                 if entries.isEmpty {
                     Text(T("diary.empty")).font(InkFont.text(15)).foregroundStyle(Ink.mute).multilineTextAlignment(.leading)
                 } else {
-                    MoodStrip(points: MoodStrip.points(entries.map { ($0.createdAt, $0.mood) }, now: SkyClock.now))
+                    CurrentMoodStrip(entries: entries)
                     if let last = entries.first { DiaryRow(entry: last) }
                 }
             }
@@ -318,7 +350,7 @@ struct DiaryScreen: View {
                     if entries.isEmpty {
                         empty
                     } else {
-                        MoodStrip(points: MoodStrip.points(entries.map { ($0.createdAt, $0.mood) }, now: SkyClock.now))
+                        CurrentMoodStrip(entries: entries)
                         PatternSection(entries: entries, birth: birth)
                         ForEach(months) { month in
                             VStack(alignment: .leading, spacing: 0) {
@@ -336,6 +368,7 @@ struct DiaryScreen: View {
                 .padding(.bottom, 24)
             }
             .background(Ink.sheet.ignoresSafeArea())
+            .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: DiaryEntry.self) { entry in
                 DiaryDetail(entry: entry, birth: birth)
@@ -352,7 +385,7 @@ struct DiaryScreen: View {
 
     private var months: [Month] {
         let calendar = Calendar.current
-        let groups = Dictionary(grouping: entries) { calendar.dateInterval(of: .month, for: $0.createdAt)?.start ?? $0.createdAt }
+        let groups = Dictionary(grouping: entries) { calendar.dateInterval(of: .month, for: $0.day)?.start ?? $0.day }
         return groups.keys.sorted(by: >).map { Month(start: $0, entries: groups[$0] ?? []) }
     }
 
@@ -374,6 +407,7 @@ struct DiaryScreen: View {
 /// Eine Zeile im Tagebuch: Foto (oder Stimmungspunkt), Tag, Satz, Stichworte.
 struct DiaryRow: View {
     let entry: DiaryEntry
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -384,7 +418,8 @@ struct DiaryRow: View {
                     .accessibilityLabel(T("diary.photo.a11y"))
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(DateText.day(entry.createdAt)).font(InkFont.small()).foregroundStyle(Ink.mute)
+                Text(DateText.day(entry.day)).font(InkFont.small()).foregroundStyle(Ink.mute)
+                if typeSize.isAccessibilitySize { MoodMark(mood: entry.mood) }
                 if !entry.text.isEmpty {
                     Text(entry.text).font(InkFont.text(16)).foregroundStyle(Ink.ink).multilineTextAlignment(.leading).lineLimit(3)
                 }
@@ -393,7 +428,7 @@ struct DiaryRow: View {
                 }
             }
             Spacer(minLength: 8)
-            MoodMark(mood: entry.mood)
+            if !typeSize.isAccessibilitySize { MoodMark(mood: entry.mood) }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -448,9 +483,9 @@ struct DiaryDetail: View {
             if !isGone {
                 VStack(alignment: .leading, spacing: 20) {
                     if let image = entry.photo.flatMap(UIImage.init(data:)) { DiaryPhoto(image: image, height: 300) }
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(DateText.day(entry.createdAt)).font(InkFont.title(22)).foregroundStyle(Ink.ink)
-                        Spacer()
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(DateText.day(entry.day)).font(InkFont.title(22)).foregroundStyle(Ink.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                         MoodMark(mood: entry.mood)
                     }
                     if !entry.text.isEmpty { Text(entry.text).font(InkFont.text(18)).foregroundStyle(Ink.ink) }
@@ -519,11 +554,12 @@ struct PatternSection: View {
 
     private struct Source: Equatable {
         let birth: BirthData?
-        let dates: [Date]
-        let moods: [Int]
+        let records: [PatternReport.Record]
     }
 
-    private var source: Source { Source(birth: birth, dates: entries.map(\.createdAt), moods: entries.map(\.mood)) }
+    private var source: Source {
+        Source(birth: birth, records: entries.map { PatternReport.Record(date: $0.createdAt, zone: $0.zone, mood: $0.mood) })
+    }
 
     /// Muster-Bericht gehört zu Plus (Bezahlseite: Gratis „–“). Bildschirmfotos der CI zeigen ihn mit Beispieldaten.
     private var showsReport: Bool { core.purchases.hasAccess || UserDefaults.standard.bool(forKey: "seedDemo") }
@@ -547,7 +583,7 @@ struct PatternSection: View {
 
     @ViewBuilder private func content(_ report: PatternReport) -> some View {
         if !report.isReady {
-            Text(T("pattern.wait", max(PatternReport.minimumDays - report.days, 0))).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+            Text(PatternText.wait(max(PatternReport.minimumDays - report.days, 0))).font(InkFont.text(15)).foregroundStyle(Ink.mute)
         } else if !showsReport {
             Button { core.isPaywallPresented = true } label: {
                 HStack {
@@ -578,9 +614,25 @@ struct PatternSection: View {
     @MainActor private func calculate(_ source: Source) async {
         guard let birth = source.birth else { report = nil; return }
         let result = await Task.detached(priority: .userInitiated) {
-            PatternReport.make(entries: zip(source.dates, source.moods).map { (date: $0, mood: $1) }, natal: NatalChart(birth: birth).reliable)
+            PatternReport.make(records: source.records, natal: NatalChart(birth: birth).reliable)
         }.value
         if !Task.isCancelled { report = result }
+    }
+}
+
+enum PatternText {
+    /// „Noch 1 Tag …“ oder „Noch 5 Tage …“.
+    static func wait(_ days: Int) -> String { days == 1 ? T("pattern.wait.one") : T("pattern.wait", days) }
+}
+
+/// Der Streifen zum heutigen Tag; rückt um Mitternacht von selbst weiter.
+struct CurrentMoodStrip: View {
+    let entries: [DiaryEntry]
+
+    var body: some View {
+        TimelineView(.everyMinute) { _ in
+            MoodStrip(points: MoodStrip.points(entries.map { (date: $0.day, mood: $0.mood) }, now: SkyClock.now))
+        }
     }
 }
 
@@ -593,6 +645,12 @@ struct MoodStrip: View {
     }
 
     let points: [Point]
+
+    private var spoken: String {
+        guard !points.isEmpty else { return "" }
+        let average = points.map(\.mood).reduce(0, +) / Double(points.count)
+        return T("diary.strip.value", points.count, average.oneDecimal)
+    }
 
     static func points(_ entries: [(date: Date, mood: Int)], now: Date = .now, calendar: Calendar = .current) -> [Point] {
         let today = calendar.startOfDay(for: now)
@@ -629,5 +687,6 @@ struct MoodStrip: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("diary.strip.a11y"))
+        .accessibilityValue(spoken)
     }
 }

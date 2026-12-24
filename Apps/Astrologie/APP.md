@@ -45,6 +45,16 @@ trägt Sonne, Merkur, Venus oder Mars den Satz („Weil in diesen Tagen“). Gem
 59 verschiedene Sätze in 90 Tagen, 0 Widersprüche zwischen Grund, Satz und Tipps. Sätze sind Anregungen, keine Vorhersagen. `clashes` hängt am Wortlaut:
 Wer einen Satz ändert, prüft dort mit.
 
+## Eigener Nutzen (Apple 4.3 b) und „Rechnung ansehen“
+Horoskope sind bei Apple eine volle Kategorie. Aspekta unterscheidet sich durch drei Dinge: echter Himmel per Kamera (aus Sensoren und eigener Rechnung),
+jede genannte Stellung ist nachrechenbar, und das Tagebuch prüft ehrlich, ob Himmel und Stimmung zusammenhängen. `Views/ProofView.swift` zeigt zu jedem Winkel
+auf „Heute“ beide Stellen, den Winkel, die Regel und den Stand am Himmel jetzt, und sagt, wo die Rechnung aufhört und die Deutung beginnt.
+Der Einstieg zeigt die echte Mondphase von heute (`WelcomeSky`).
+
+## Tagebuch-Tag
+Jeder Eintrag hat einen wählbaren Tag; vor 4 Uhr morgens ist der Vortag eingestellt. Die Zeitzone des Eintrags wird mitgespeichert (`zoneID`, nur auf dem Gerät), damit er nach
+einer Reise an seinem Tag bleibt. Die Stimmung ist nie vorausgewählt; das Foto gibt nur einen Hinweis. Abzeichen zählen Tage, nicht Einträge.
+
 ## Muster-Bericht
 Alle Transite jedes Tages, immer mit den heutigen Geburtsdaten neu gerechnet; gespeicherte Schlüssel gelten nur noch, wenn Geburtsdaten fehlen. Geprüft wird nach
 14, 28, 56, 112 … Tagebuch-Tagen (zusammen höchstens 5 % zugelassener Zufall) gegen den stärksten Zufallsfund über alle Transite.

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotoCore
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026): „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, lokal gespeichert.
 enum AspektaLanguage {
@@ -25,10 +26,18 @@ enum AspektaLanguage {
         return "en"
     }
 
-    static var locale: Locale { Locale(identifier: effective) }
+    /// Sprache der App mit den Gewohnheiten des iPhones: Land (Schreibweise des Datums) und 12- oder 24-Stunden-Uhr.
+    static var locale: Locale { locale(language: effective, device: .current) }
 
-    /// Wahl speichern. Zusätzlich die bevorzugte Sprache dieser App setzen: Dann sprechen auch die allgemeinen Seiten des Kerns
-    /// und die Antworten der KI (Kern sendet `Locale.preferredLanguages`) diese Sprache, spätestens ab dem nächsten Start.
+    static func locale(language: String, device: Locale) -> Locale {
+        if device.language.languageCode?.identifier == language { return device }
+        var parts = Locale.Components(languageCode: Locale.LanguageCode(language), languageRegion: device.region)
+        parts.hourCycle = device.hourCycle
+        return Locale(components: parts)
+    }
+
+    /// Wahl merken: Bezahlseite und allgemeine Seiten wechseln sofort (`CoreText`). Die bevorzugte Sprache dieser App gilt spätestens ab dem
+    /// nächsten Start auch für die Rückfragen von iOS und die Antworten der KI (Kern sendet `Locale.preferredLanguages`).
     static func choose(_ code: String) {
         let defaults = UserDefaults.standard
         if code.isEmpty {
@@ -69,6 +78,11 @@ func T(_ key: String) -> String {
 
 func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AspektaLanguage.locale, arguments: args)
+}
+
+extension String {
+    /// Erster Buchstabe groß, etwa am Zeilenanfang: „Square · 90°“.
+    var firstUpper: String { prefix(1).uppercased(with: AspektaLanguage.locale) + dropFirst() }
 }
 
 extension Double {

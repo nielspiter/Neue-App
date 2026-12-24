@@ -6,11 +6,15 @@ import CoreLocation
 /// Alles bleibt auf dem Gerät; nur das Suchwort (und bei Bedarf der gewählte Ort für die Zeitzone) geht an Apple (Datenblatt).
 struct BirthSetupView: View {
     let onDone: () -> Void
+    /// Nur beim Ändern in der App: zurück, ohne etwas zu speichern.
+    let onCancel: (() -> Void)?
     @State private var draft: BirthDraft
 
-    init(existing: BirthData? = BirthStore.load(), onDone: @escaping () -> Void) {
+    init(existing: BirthData? = BirthStore.load(), onDone: @escaping () -> Void, onCancel: (() -> Void)? = nil) {
         self.onDone = onDone
-        _draft = State(initialValue: existing.map(BirthDraft.init(birth:)) ?? BirthDraft())
+        self.onCancel = onCancel
+        // Neue Eingabe: Die Uhrzeit ist aus, bis jemand sie kennt. Sonst käme ein Aszendent für 12 Uhr heraus, den niemand eingegeben hat.
+        _draft = State(initialValue: existing.map(BirthDraft.init(birth:)) ?? BirthDraft(timeKnown: false))
     }
 
     private var isOldEnough: Bool { AgeRule.isOldEnough(day: draft.localDay) }
@@ -22,7 +26,12 @@ struct BirthSetupView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PageTitle(text: T("birth.title")).padding(.horizontal, 20)
+            PageTitle(text: T("birth.title")) {
+                if let onCancel {
+                    Button(T("common.cancel"), action: onCancel).foregroundStyle(Ink.midnight).frame(minHeight: 44)
+                }
+            }
+            .padding(.horizontal, 20)
             BirthForm(draft: $draft, ageMessage: isOldEnough ? nil : T("birth.age", AgeRule.minimum), note: T("birth.note"), needsPlace: true)
         }
         .background(Ink.sheet.ignoresSafeArea())
@@ -79,6 +88,7 @@ struct BirthForm: View {
             .listRowBackground(Color.clear)
         }
         .scrollContentBackground(.hidden)
+        .dynamicTypeSize(...InkFont.largest)
         .environment(\.locale, AspektaLanguage.locale)
         // Datum und Uhrzeit sind Wanduhr-Angaben (siehe `BirthDraft`), unabhängig von Kalender und Zeitzone des iPhones.
         .environment(\.calendar, BirthDraft.wall)

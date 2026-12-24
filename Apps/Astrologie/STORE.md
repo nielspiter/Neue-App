@@ -1,8 +1,8 @@
-# Aspekta: App-Store-Texte in 8 Sprachen (Entwurf, Stand 22.12.2026)
+# Aspekta: App-Store-Texte in 8 Sprachen (Entwurf, Stand 24.12.2026)
 
 Name überall **Aspekta**. Apples Grenzen: Name 30, Untertitel 30, Werbetext 170, Stichwörter 100 Bytes, Beschreibung 4000 Zeichen.
 Regeln: nur gebaute Funktionen; keine Vorhersagen, keine Heils- oder Glücksversprechen; Hinweis „Unterhaltung und Selbstbeobachtung“;
-Apple 4.3 (Astrologie = volle Kategorie): Text beginnt mit dem eigenen Nutzen **Himmel per Kamera + Tagebuch mit ehrlichem Abgleich**,
+Apple 4.3 (Astrologie = volle Kategorie): Text beginnt mit dem eigenen Nutzen **echter Himmel per Kamera, jede Aussage nachrechenbar, Tagebuch mit ehrlichem Abgleich**,
 nicht mit „Horoskop“. Keine fremden Marken in den Stichwörtern. Abo wie Bezahlseite: 4,99 €/Monat oder 34,99 €/Jahr mit 7 Tagen gratis, kein Wochenabo.
 Muttersprachler-Prüfung FR/ES/IT/PT/NL/PL empfohlen (FUER_NIELS_AM_ENDE.md).
 
@@ -10,9 +10,10 @@ Muttersprachler-Prüfung FR/ES/IT/PT/NL/PL empfohlen (FUER_NIELS_AM_ENDE.md).
 ```
 Aspekta is a sky-and-journal app, not a fortune-telling app. Core features that are unique to it:
 1) Sky camera (tab "Himmel / Sky"): hold the phone up and see where the Sun, Moon and planets are right now, including below the horizon, with the user's natal positions labelled. Everything is computed on the device from our own ephemeris (VSOP87 and Brown's lunar theory; checked against Swiss Ephemeris: planets within 0.02 degrees).
-2) Photo journal with an honest pattern report: after 14, 28, 56 ... journal days the app tests whether moods coincide with sky positions more often than chance and openly says so when no link is found ("a link, not proof").
+2) "See the calculation" (link under the daily line on "Heute / Today"): for every sky position the app names, a sheet shows where the planet is, where it was at birth, the angle between them, the rule used and where the planet stands above the horizon right now. Users can check it against any ephemeris. The sheet states where the calculation ends and interpretation begins.
+3) Photo journal with an honest pattern report: after 14, 28, 56 ... journal days the app tests whether moods coincide with sky positions more often than chance and openly says so when no link is found ("a link, not proof").
 How to test: no account and no sign-in. On first launch answer one short question, then enter any birth date (16 years or older) and any city; the birth time can be switched off. Location, camera and notifications are optional: without location the sky is calculated for the birthplace and labelled as such. Three journal photos can be analysed for free after the consent screen. Free: chart, daily line, sky, journal, two comparisons. Aspekta Plus: unlimited photo analysis, pattern report, more than two comparisons.
-All birth data stays on the device; no contacts access. Only a journal photo is sent for analysis, after consent. The daily line is a suggestion for reflection, not a prediction, and names the sky position it is based on. Astrology is framed as entertainment and self-reflection (shown on the Today and Profile tabs). No statements about health, money or fate.
+All birth data stays on the device; no contacts access. Only a journal photo is sent for analysis, after consent. The daily line is a suggestion for reflection, not a prediction, and names the sky position it is based on (on quiet days it says that there is none). Astrology is framed as entertainment and self-reflection (shown on the Today and Profile tabs). No statements about health, money or fate.
 ```
 
 ## Deutsch (de-DE)
@@ -24,13 +25,16 @@ All birth data stays on the device; no contacts access. Only a journal photo is 
 Aspekta verbindet dein Geburtshoroskop mit dem echten Himmel über dir – und mit deinem eigenen Alltag.
 
 HIMMEL PER KAMERA
-Halte das iPhone an den Himmel: Sonne, Mond und Planeten werden eingeblendet, auch wenn sie gerade unter dem Horizont stehen. Unter jedem Planeten steht, wo er bei deiner Geburt war.
+Halte das iPhone an den Himmel: Sonne, Mond und Planeten werden eingeblendet, auch wenn sie gerade unter dem Horizont stehen. Auf Wunsch siehst du dazu, wo ein Planet bei deiner Geburt war.
+
+NACHRECHNEN STATT GLAUBEN
+Zu jeder Stellung zeigt Aspekta die Rechnung: wo der Planet jetzt steht, wo der andere bei deiner Geburt stand und welcher Winkel dazwischen liegt. Du kannst das mit jeder Planeten-Tabelle prüfen. Und die App sagt, wo die Rechnung aufhört und die Deutung beginnt.
 
 FOTO-TAGEBUCH MIT EHRLICHEM ABGLEICH
 Halte abends deinen Tag mit einem Foto, einem Satz und deiner Stimmung fest. Nach zwei Wochen zählt Aspekta nach: An wie vielen Tagen mit einer bestimmten Stellung ging es dir ähnlich? Und wenn es kein Muster gibt, sagt die App genau das. Zusammenhang, kein Beweis.
 
 DEIN TAG MIT BEGRÜNDUNG
-Ein Satz für heute, drei Dinge zum Tun, drei zum Lassen – jedes mit dem Grund dahinter, zum Beispiel „Mond im Trigon zu deiner Venus“. Freundlich im Ton, nie angstmachend.
+Ein Satz für heute mit dem Grund dahinter, zum Beispiel „Mond Trigon Geburts-Venus“. Dazu drei Dinge zum Tun und drei zum Lassen. Freundlich im Ton, nie angstmachend.
 
 DEIN HOROSKOP, GENAU GERECHNET
 Sonne bis Pluto, Mond, Mondknoten, Aszendent und Häuser – direkt auf dem iPhone berechnet. Vergleiche mit Freunden oder Partner, ohne dass deren Daten dein Handy verlassen.
@@ -55,13 +59,16 @@ Aspekta ist zur Unterhaltung und Selbstbeobachtung gedacht, nicht als Wissenscha
 Aspekta connects your birth chart with the real sky above you – and with your own everyday life.
 
 SKY CAMERA
-Hold your iPhone up: the Sun, Moon and planets appear in place, even when they are below the horizon. Each one shows where it was when you were born.
+Hold your iPhone up: the Sun, Moon and planets appear in place, even when they are below the horizon. You can also see where a planet was when you were born.
+
+CHECK IT YOURSELF
+For every position Aspekta shows the calculation: where the planet is now, where the other one was at your birth and the angle between them. You can check it against any planet table. And the app tells you where the calculation ends and interpretation begins.
 
 PHOTO JOURNAL WITH AN HONEST CHECK
 Capture your day with a photo, a sentence and your mood. After two weeks Aspekta counts: on how many days with a certain sky position did you feel alike? If there is no pattern, it says so. Correlation, not proof.
 
 YOUR DAY, WITH REASONS
-One line for today, three things to do and three to skip – each with the reason behind it, like "Moon trine your Venus". Kind in tone, never scary.
+One line for today with the reason behind it, like "Moon trine natal Venus". Plus three things to do and three to skip. Kind in tone, never scary.
 
 YOUR CHART, PRECISELY CALCULATED
 Sun to Pluto, Moon, nodes, rising sign and houses – calculated right on your iPhone. Compare with friends or a partner without their data leaving your phone.
@@ -88,11 +95,14 @@ Aspekta relie votre thème natal au vrai ciel au-dessus de vous – et à votre 
 LE CIEL PAR LA CAMÉRA
 Levez votre iPhone : Soleil, Lune et planètes s'affichent à leur place, même sous l'horizon, avec leur position à votre naissance.
 
+VÉRIFIEZ LE CALCUL
+Pour chaque position, Aspekta montre le calcul : les deux planètes et l'angle entre elles. Vous pouvez le vérifier avec n'importe quelle table des planètes. L'app dit aussi où s'arrête le calcul et où commence l'interprétation.
+
 JOURNAL PHOTO AVEC UN BILAN HONNÊTE
 Notez votre journée avec une photo, une phrase et votre humeur. Après deux semaines, Aspekta compte les jours qui se ressemblent. S'il n'y a pas de lien, l'app le dit. Corrélation, pas preuve.
 
 VOTRE JOURNÉE, AVEC SES RAISONS
-Une phrase pour aujourd'hui, trois choses à faire et trois à éviter, chacune avec sa raison. Un ton bienveillant, jamais inquiétant.
+Une phrase pour aujourd'hui avec sa raison, plus trois choses à faire et trois à éviter. Un ton bienveillant, jamais inquiétant.
 
 VOTRE THÈME, CALCULÉ AVEC PRÉCISION
 Du Soleil à Pluton, ascendant et maisons, calculés sur l'iPhone. Comparaisons sans que les données de vos proches quittent le téléphone.
@@ -116,11 +126,14 @@ Aspekta une tu carta natal con el cielo real sobre ti y con tu día a día.
 EL CIELO CON LA CÁMARA
 Levanta el iPhone: el Sol, la Luna y los planetas aparecen en su sitio, también bajo el horizonte, con su posición en tu nacimiento.
 
+COMPRUEBA EL CÁLCULO
+Para cada posición, Aspekta muestra el cálculo: los dos planetas y el ángulo entre ellos. Puedes comprobarlo con cualquier tabla de planetas. La app también dice dónde acaba el cálculo y empieza la interpretación.
+
 DIARIO DE FOTOS CON UN BALANCE HONESTO
 Guarda tu día con una foto, una frase y tu estado de ánimo. Tras dos semanas, Aspekta cuenta cuántos días se parecen. Si no hay patrón, lo dice. Correlación, no prueba.
 
 TU DÍA, CON SUS MOTIVOS
-Una frase para hoy, tres cosas que hacer y tres que evitar, cada una con su motivo. Tono amable, nunca alarmista.
+Una frase para hoy con su motivo, más tres cosas que hacer y tres que evitar. Tono amable, nunca alarmista.
 
 TU CARTA, CALCULADA CON PRECISIÓN
 Del Sol a Plutón, ascendente y casas, calculados en el iPhone. Compara con amigos sin que sus datos salgan del teléfono.
@@ -144,11 +157,14 @@ Aspekta collega il tuo tema natale al cielo vero sopra di te e alla tua vita di 
 IL CIELO CON LA FOTOCAMERA
 Alza l'iPhone: Sole, Luna e pianeti compaiono al loro posto, anche sotto l'orizzonte, con la loro posizione alla tua nascita.
 
+VERIFICA IL CALCOLO
+Per ogni posizione Aspekta mostra il calcolo: i due pianeti e l'angolo tra loro. Puoi verificarlo con qualsiasi tavola dei pianeti. L'app dice anche dove finisce il calcolo e dove comincia l'interpretazione.
+
 DIARIO FOTOGRAFICO CON UN BILANCIO ONESTO
 Fissa la giornata con una foto, una frase e il tuo umore. Dopo due settimane Aspekta conta i giorni simili. Se non c'è uno schema, lo dice. Correlazione, non prova.
 
 LA TUA GIORNATA, CON I MOTIVI
-Una frase per oggi, tre cose da fare e tre da evitare, ognuna con il suo motivo. Tono gentile, mai allarmante.
+Una frase per oggi con il suo motivo, più tre cose da fare e tre da evitare. Tono gentile, mai allarmante.
 
 IL TUO TEMA, CALCOLATO CON PRECISIONE
 Dal Sole a Plutone, ascendente e case, calcolati sull'iPhone. Confronti senza che i dati degli altri lascino il telefono.
@@ -172,11 +188,14 @@ O Aspekta liga o seu mapa astral ao céu real acima de você e ao seu dia a dia.
 O CÉU PELA CÂMERA
 Erga o iPhone: Sol, Lua e planetas aparecem no lugar certo, mesmo abaixo do horizonte, com a posição que tinham no seu nascimento.
 
+CONFIRA O CÁLCULO
+Para cada posição, o Aspekta mostra o cálculo: os dois planetas e o ângulo entre eles. Você pode conferir em qualquer tabela de planetas. O app também diz onde termina o cálculo e começa a interpretação.
+
 DIÁRIO DE FOTOS COM UM BALANÇO HONESTO
 Registre o seu dia com uma foto, uma frase e o seu humor. Depois de duas semanas, o Aspekta conta os dias parecidos. Se não houver padrão, ele diz. Correlação, não prova.
 
 O SEU DIA, COM OS MOTIVOS
-Uma frase para hoje, três coisas para fazer e três para evitar, cada uma com o motivo. Tom gentil, nunca assustador.
+Uma frase para hoje com o motivo, mais três coisas para fazer e três para evitar. Tom gentil, nunca assustador.
 
 O SEU MAPA, CALCULADO COM PRECISÃO
 Do Sol a Plutão, ascendente e casas, calculados no iPhone. Compare com amigos sem que os dados deles saiam do telefone.
@@ -200,11 +219,14 @@ Aspekta verbindt je geboortekaart met de echte hemel boven je en met je eigen da
 DE HEMEL MET DE CAMERA
 Houd je iPhone omhoog: zon, maan en planeten verschijnen op hun plek, ook onder de horizon, met hun stand bij je geboorte.
 
+REKEN HET NA
+Bij elke stand laat Aspekta de berekening zien: de twee planeten en de hoek ertussen. Je kunt die controleren met elke planetentabel. De app zegt ook waar de berekening stopt en de duiding begint.
+
 FOTODAGBOEK MET EEN EERLIJKE CHECK
 Leg je dag vast met een foto, een zin en je stemming. Na twee weken telt Aspekta hoeveel dagen op elkaar lijken. Is er geen patroon, dan zegt de app dat. Samenhang, geen bewijs.
 
 JE DAG, MET DE REDEN
-Eén zin voor vandaag, drie dingen om te doen en drie om te laten, elk met de reden erachter. Vriendelijk, nooit angstig.
+Eén zin voor vandaag met de reden erachter, plus drie dingen om te doen en drie om te laten. Vriendelijk, nooit angstig.
 
 JE KAART, PRECIES BEREKEND
 Van zon tot Pluto, ascendant en huizen, berekend op je iPhone. Vergelijk met vrienden zonder dat hun gegevens je telefoon verlaten.
@@ -228,11 +250,14 @@ Aspekta łączy horoskop urodzeniowy z prawdziwym niebem nad tobą i z twoją co
 NIEBO PRZEZ APARAT
 Unieś iPhone'a: Słońce, Księżyc i planety pojawiają się na swoich miejscach, także pod horyzontem, z pozycją z dnia twoich narodzin.
 
+SPRAWDŹ OBLICZENIA
+Do każdej pozycji Aspekta pokazuje obliczenie: obie planety i kąt między nimi. Możesz je sprawdzić w dowolnej tablicy planet. Aplikacja mówi też, gdzie kończy się obliczenie, a zaczyna interpretacja.
+
 DZIENNIK ZE ZDJĘCIAMI I UCZCIWYM BILANSEM
 Zapisz dzień zdjęciem, jednym zdaniem i nastrojem. Po dwóch tygodniach Aspekta liczy podobne dni. Jeśli nie ma wzorca, aplikacja to mówi. Związek, nie dowód.
 
 TWÓJ DZIEŃ Z UZASADNIENIEM
-Jedno zdanie na dziś, trzy rzeczy do zrobienia i trzy do odpuszczenia, każda z powodem. Życzliwy ton, nigdy straszenie.
+Jedno zdanie na dziś z powodem, do tego trzy rzeczy do zrobienia i trzy do odpuszczenia. Życzliwy ton, nigdy straszenie.
 
 TWÓJ HOROSKOP, DOKŁADNIE POLICZONY
 Od Słońca po Plutona, ascendent i domy, liczone na iPhonie. Porównania bez wysyłania danych bliskich z telefonu.

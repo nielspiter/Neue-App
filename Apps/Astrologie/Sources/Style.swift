@@ -63,8 +63,12 @@ struct Stil {
 enum InkFont {
     static func scaled(_ size: CGFloat) -> CGFloat {
         let style: UIFont.TextStyle = size >= 24 ? .title1 : (size >= 18 ? .title3 : (size >= 15 ? .body : .footnote))
-        return UIFontMetrics(forTextStyle: style).scaledValue(for: size)
+        return min(UIFontMetrics(forTextStyle: style).scaledValue(for: size), size * limit(size))
     }
+    /// Lesetext wächst bis zum Doppelten. Titel sind schon groß und wachsen weniger, sonst bricht iOS lange Wörter mitten im Wort um.
+    static func limit(_ size: CGFloat) -> CGFloat { size >= 24 ? 1.45 : (size >= 18 ? 1.7 : 2) }
+    /// Dieselbe Grenze für Listen und Formulare in Systemschrift (17 pt werden höchstens 33 pt).
+    static let largest = DynamicTypeSize.accessibility2
     static func title(_ size: CGFloat = 22) -> Font { .system(size: scaled(size), weight: .semibold) }
     /// Tagessatz: groß, regular, nicht fett.
     static func lead(_ size: CGFloat = 28) -> Font { .system(size: scaled(size), weight: .regular) }
@@ -107,6 +111,15 @@ struct PageTitle<Trailing: View>: View {
 
 extension PageTitle where Trailing == EmptyView {
     init(text: String) { self.init(text: text) { EmptyView() } }
+}
+
+extension View {
+    /// Beim Scrollen bleibt der Bereich hinter Uhr und Akku ruhig: Kein Text läuft darunter durch.
+    func coversStatusBar() -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 1).background(Ink.sheet, ignoresSafeAreaEdges: .top).allowsHitTesting(false)
+        }
+    }
 }
 
 /// Kleine graue Überschrift in Satzschreibung (keine Großbuchstaben-Etiketten).

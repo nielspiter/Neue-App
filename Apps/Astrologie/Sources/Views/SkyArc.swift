@@ -85,23 +85,28 @@ struct SkyArcModel: Equatable {
 struct SkyArc: View {
     let model: SkyArcModel
     static let archHeight: CGFloat = 150
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // Große Schrift: Die Uhrzeiten stehen unter der Zeichnung, sonst lägen sie auf Bogen und Mond.
+        let below = typeSize >= .xLarge
         VStack(spacing: 0) {
             Canvas { context, size in draw(context, size) }
                 .frame(height: Self.archHeight + 34)
-            .overlay(alignment: .bottom) {
-                HStack(alignment: .top) {
-                    times(sun: model.sunPass.rise, moon: model.moonPass.rise, arrow: "arrow.up", edge: .leading)
-                    Spacer()
-                    times(sun: model.sunPass.set, moon: model.moonPass.set, arrow: "arrow.down", edge: .trailing)
-                }
-                .offset(y: 8)
-            }
-            .padding(.bottom, 8)
+                .overlay(alignment: .bottom) { if !below { allTimes.offset(y: 8) } }
+                .padding(.bottom, 8)
+            if below { allTimes }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(model.spoken)
+    }
+
+    private var allTimes: some View {
+        HStack(alignment: .top) {
+            times(sun: model.sunPass.rise, moon: model.moonPass.rise, arrow: "arrow.up", edge: .leading)
+            Spacer(minLength: 8)
+            times(sun: model.sunPass.set, moon: model.moonPass.set, arrow: "arrow.down", edge: .trailing)
+        }
     }
 
     private func times(sun: Date?, moon: Date?, arrow: String, edge: HorizontalAlignment) -> some View {
@@ -115,7 +120,7 @@ struct SkyArc: View {
         HStack(spacing: 4) {
             mark().frame(width: 12)
             Image(systemName: arrow).font(.system(size: 9, weight: .semibold)).foregroundStyle(Ink.mute)
-            Text(model.timeText(date)).font(InkFont.mono(13)).foregroundStyle(Ink.ink)
+            Text(model.timeText(date)).font(InkFont.mono(13)).foregroundStyle(Ink.ink).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
 
@@ -177,6 +182,39 @@ struct SkyArc: View {
         let gap = radius + 4
         moonLayer.fill(Path(ellipseIn: CGRect(x: moonAt.x - gap, y: moonAt.y - gap, width: 2 * gap, height: 2 * gap)), with: .color(Ink.sheet))
         MoonDisc.draw(in: moonLayer, center: moonAt, radius: radius, illuminated: model.phase.illuminated, brightSide: model.brightSide)
+    }
+}
+
+/// Bild der Begrüßungsseite: der Himmelsbogen mit dem Mond, wie er heute wirklich aussieht. Die Phase ist überall auf der Erde dieselbe,
+/// deshalb braucht es dafür weder Ort noch Geburtsdaten.
+struct WelcomeSky: View {
+    var body: some View {
+        let phase = MoonPhase(at: SkyClock.now)
+        VStack(spacing: 10) {
+            Canvas { context, size in
+                let place = SkyDay.ArcPlace(isUp: true, t: 0.32)
+                var arch = Path()
+                for i in 0...120 {
+                    let p = SkyArc.point(SkyDay.ArcPlace(isUp: true, t: Double(i) / 120), width: size.width)
+                    if i == 0 { arch.move(to: p) } else { arch.addLine(to: p) }
+                }
+                context.stroke(arch, with: .color(Ink.midnight), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                var horizon = Path()
+                horizon.move(to: CGPoint(x: 0, y: SkyArc.archHeight))
+                horizon.addLine(to: CGPoint(x: size.width, y: SkyArc.archHeight))
+                context.stroke(horizon, with: .color(Ink.line), lineWidth: 1)
+                let at = SkyArc.point(place, width: size.width)
+                context.fill(Path(ellipseIn: CGRect(x: at.x - 34, y: at.y - 34, width: 68, height: 68)), with: .color(Ink.sheet))
+                MoonDisc.draw(in: context, center: at, radius: 28, illuminated: phase.illuminated, brightSide: phase.isWaxing ? 90 : 270)
+            }
+            .frame(height: SkyArc.archHeight + 2)
+            .padding(.top, 12)
+            Text(T("welcome.moon", T(phase.name.key), Int((phase.illuminated * 100).rounded())))
+                .font(InkFont.text(15))
+                .foregroundStyle(Ink.mute)
+                .multilineTextAlignment(.center)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

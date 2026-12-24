@@ -56,6 +56,21 @@ extension Calendar {
         calendar.timeZone = .current
         return calendar
     }
+
+    static func gregorian(in zone: TimeZone) -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        return calendar
+    }
+}
+
+/// Zu welchem Tag ein Eintrag gehört.
+enum DiaryDay {
+    /// Wer nachts bis 4 Uhr schreibt, meint fast immer den Tag, der gerade zu Ende ging. Der Tag steht sichtbar im Eintrag und ist änderbar.
+    static func suggested(now: Date, calendar: Calendar = .current) -> Date {
+        guard calendar.component(.hour, from: now) < 4 else { return now }
+        return calendar.date(byAdding: .day, value: -1, to: now) ?? now
+    }
 }
 
 /// Eingaben der Geburtsdaten-Seite (eigene Daten und Personen zum Vergleich). Datum und Uhrzeit sind reine Wanduhr-Angaben: Sie liegen in
@@ -122,19 +137,34 @@ struct BirthDraft: Equatable {
 @MainActor
 enum DiaryStore {
     @discardableResult
-    static func add(mood: Int, text: String, photo: UIImage?, reading: DiaryReading?, birth: BirthData?, date: Date = .now, context: ModelContext) throws -> DiaryEntry {
-        let entry = DiaryEntry(createdAt: date, mood: mood, text: text.trimmingCharacters(in: .whitespacesAndNewlines),
+    static func add(mood: Int, text: String, photo: UIImage?, reading: DiaryReading?, birth: BirthData?, date: Date = .now, zone: TimeZone = .current, context: ModelContext) throws -> DiaryEntry {
+        let entry = DiaryEntry(createdAt: date, zoneID: zone.identifier, mood: mood, text: text.trimmingCharacters(in: .whitespacesAndNewlines),
                                photo: photo.flatMap(jpeg), keywords: reading?.keywords ?? [], reflection: reading?.reflection ?? "",
-                               transitKeys: birth.map { transitKeys(birth: $0, date: date) } ?? [])
+                               transitKeys: birth.map { transitKeys(birth: $0, date: date, calendar: .gregorian(in: zone)) } ?? [])
         context.insert(entry)
-        try context.save()
+        do { try context.save() } catch {
+            // Sonst stünde nach „Das hat nicht geklappt“ und einem zweiten Versuch der Tag doppelt da.
+            context.delete(entry)
+            throw error
+        }
         return entry
     }
 
-    static func update(_ entry: DiaryEntry, mood: Int, text: String, context: ModelContext) throws {
+    /// `date`: neuer Tag; nil = der Tag bleibt.
+    static func update(_ entry: DiaryEntry, mood: Int, text: String, date: Date? = nil, context: ModelContext) throws {
+        if let date {
+            entry.createdAt = date
+            entry.zoneID = TimeZone.current.identifier
+        }
         entry.mood = mood
         entry.text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         try context.save()
+    }
+
+    /// Tage mit mindestens einem Eintrag.
+    static func countDays(context: ModelContext) -> Int {
+        let entries = (try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? []
+        return Set(entries.map(\.day)).count
     }
 
     static func delete(_ entry: DiaryEntry, context: ModelContext) throws {
@@ -146,14 +176,14 @@ enum DiaryStore {
     }
 
     /// Alle Transite dieses Tages, der wichtigste zuerst – dieselben wie auf „Heute“.
-    nonisolated static func transitKeys(birth: BirthData, date: Date) -> [String] {
-        DailyReading(natal: NatalChart(birth: birth).reliable, date: date).hits.map(\.key)
+    nonisolated static func transitKeys(birth: BirthData, date: Date, calendar: Calendar = .current) -> [String] {
+        DailyReading(natal: NatalChart(birth: birth).reliable, date: date, calendar: calendar).hits.map(\.key)
     }
 
     /// Transite zu einem gespeicherten Eintrag. Immer neu gerechnet: Ältere Fassungen haben nur sechs je Tag gespeichert, und nach einer
     /// berichtigten Geburtszeit wären die gespeicherten falsch. Ohne Geburtsdaten bleibt nur das Gespeicherte.
     nonisolated static func transitKeys(of entry: DiaryEntry, birth: BirthData?) -> [String] {
-        birth.map { transitKeys(birth: $0, date: entry.createdAt) } ?? entry.transitKeys
+        birth.map { transitKeys(birth: $0, date: entry.createdAt, calendar: .gregorian(in: entry.zone)) } ?? entry.transitKeys
     }
 
     /// Längste Seite 1600 Punkte; neu gezeichnet, also ohne Aufnahmeort und Kameradaten.
@@ -186,6 +216,8 @@ enum AnalysisCache {
 @Model
 final class DiaryEntry {
     var createdAt: Date
+    /// Zeitzone, in der geschrieben wurde: Nach einer Reise bleibt der Eintrag an seinem Tag. nil bei Einträgen aus älteren Fassungen.
+    var zoneID: String?
     var mood: Int
     var text: String
     @Attribute(.externalStorage) var photo: Data?
@@ -195,14 +227,23 @@ final class DiaryEntry {
     /// Neuberechnung (`DiaryStore.transitKeys(of:birth:)`).
     var transitKeys: [String]
 
-    init(createdAt: Date = .now, mood: Int, text: String, photo: Data? = nil, keywords: [String] = [], reflection: String = "", transitKeys: [String]) {
+    init(createdAt: Date = .now, zoneID: String? = nil, mood: Int, text: String, photo: Data? = nil, keywords: [String] = [], reflection: String = "", transitKeys: [String]) {
         self.createdAt = createdAt
+        self.zoneID = zoneID
         self.mood = mood
         self.text = text
         self.photo = photo
         self.keywords = keywords
         self.reflection = reflection
         self.transitKeys = transitKeys
+    }
+
+    var zone: TimeZone { zoneID.flatMap(TimeZone.init(identifier:)) ?? .current }
+
+    /// Der Kalendertag des Eintrags als Mittag in der Zeitzone des iPhones, zum Anzeigen, Sortieren in Monate und Zählen.
+    var day: Date {
+        let c = Calendar.gregorian(in: zone).dateComponents([.year, .month, .day], from: createdAt)
+        return Calendar.gregorianHere.date(from: DateComponents(year: c.year, month: c.month, day: c.day, hour: 12)) ?? createdAt
     }
 }
 
@@ -258,12 +299,13 @@ struct DiaryReading: Codable, Equatable {
         tip = (try? c.decode(String.self, forKey: .tip)) ?? ""
     }
 
-    /// Vorschlag für die Stimmungs-Stufe (der Nutzer entscheidet).
-    var suggestedMood: Int {
+    /// Wie das Bild wirkt, als Satz unter der Frage; nil, wenn es nichts hergibt. Vorausgewählt wird nie etwas: Eine geratene Stimmung würde
+    /// den Muster-Bericht verfälschen.
+    var guessKey: String? {
         switch moodGuess {
-        case "low": return 2
-        case "good": return 4
-        default: return 3
+        case "low": return "diary.guess.low"
+        case "good": return "diary.guess.good"
+        default: return nil
         }
     }
 }

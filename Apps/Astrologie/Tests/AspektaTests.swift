@@ -59,7 +59,7 @@ final class AspektaTests: XCTestCase {
         let r = try JSONDecoder().decode(DiaryReading.self, from: Data(json.utf8))
         XCTAssertTrue(r.isUsable)
         XCTAssertEqual(r.keywords.count, 6)
-        XCTAssertEqual(r.suggestedMood, 4)
+        XCTAssertEqual(r.guessKey, "diary.guess.good")
         XCTAssertFalse(r.needsSupport)
     }
 

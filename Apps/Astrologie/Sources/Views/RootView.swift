@@ -10,7 +10,11 @@ struct RootContainer: View {
     /// Beginnt auf der im Einstieg gewählten Seite. Liegt hier, damit ein Sprachwechsel im Profil nicht auf die Startseite springt.
     @State private var tab = StartPage.current()
 
-    var body: some View { RootView(tab: $tab).id("\(language)|\(typeSize)") }
+    var body: some View {
+        RootView(tab: $tab)
+            .id("\(language)|\(typeSize)")
+            .dynamicTypeSize(...InkFont.largest)
+    }
 }
 
 /// Menüleiste: Heute · Horoskop · Tagebuch · Himmel · Profil (D2: kein Mittelknopf).
@@ -33,7 +37,7 @@ struct RootView: View {
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "sun.max") {
                     TodayView(birth: birth, sensors: sensors, onPhoto: { showScan = true }, onText: { showQuickEntry = true },
-                              onSetup: { showBirth = true }, onOpenDiary: { tab = "diary" })
+                              onSetup: { showBirth = true }, onOpenDiary: { tab = "diary" }, onOpenSky: { tab = "sky" })
                 },
                 ShellTab(id: "chart", title: T("tab.chart"), systemImage: "circle.circle") {
                     ChartScreen(birth: birth, onSetup: { showBirth = true })
@@ -63,7 +67,7 @@ struct RootView: View {
             BirthSetupView(onDone: {
                 birth = BirthStore.load()
                 showBirth = false
-            })
+            }, onCancel: { showBirth = false })
         }
         .sheet(isPresented: $showQuickEntry) {
             DiaryEntrySheet(image: nil, reading: nil, birth: birth) { saved in
@@ -108,8 +112,8 @@ struct RootView: View {
         if BirthStore.load() == nil { BirthStore.save(.demo); birth = .demo }
         guard ((try? context.fetchCount(FetchDescriptor<DiaryEntry>())) ?? 0) == 0, let birth else { return }
         DemoDiary.seed(context: context, birth: birth)
-        let count = (try? context.fetchCount(FetchDescriptor<DiaryEntry>())) ?? 0
-        Achievements.evaluate(entries: count, companions: 0, badges: badges)
+        let days = DiaryStore.countDays(context: context)
+        Achievements.evaluate(days: days, companions: 0, badges: badges)
         badges.justUnlocked = nil
     }
 }
