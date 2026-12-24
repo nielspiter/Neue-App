@@ -39,7 +39,7 @@ struct RightsView: View {
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
-                if let f = flights.first(where: { $0.uuid == id }) { RightsDetailView(flight: f) }
+                if let f = flights.first(where: { $0.uuid == id }) { RightsDetailView(flight: f).onAppear { nav.sheetSeen = true } }
             }
             .onAppear(perform: openRequested)
             .onChange(of: nav.rightsFlight) { _, _ in openRequested() }
@@ -117,7 +117,7 @@ struct RightsView: View {
     /// Nur für Bildschirmfotos (`-shotCase EW9581`): diesen Fall öffnen, sobald die Beispiele da sind.
     private func openShot() async {
         guard ShotTime.isShot, let number = UserDefaults.standard.string(forKey: "shotCase") else { return }
-        for _ in 0..<20 where path.isEmpty {
+        for _ in 0..<40 where path.isEmpty {
             try? await Task.sleep(for: .milliseconds(300))
             if let f = flights.first(where: { $0.number == number }) { path = [f.uuid] }
         }

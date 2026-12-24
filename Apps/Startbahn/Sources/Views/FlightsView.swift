@@ -8,9 +8,10 @@ enum ShotTime {
     /// Automatisches Foto: Bewegungen zeigen sofort ihr Ende.
     static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
 
-    /// Das Foto soll ein Blatt zeigen (`-shotEdit YES`, `-shotManual YES`). Bis es offen ist, bleibt die Seite leer, damit kein Foto ohne es entsteht.
+    /// Das Foto soll ein Blatt oder einen Fall zeigen (`-shotEdit YES`, `-shotManual YES`, `-shotCase …`). Bis es offen ist, bleibt die Seite leer, damit kein Foto ohne es entsteht.
     static var wantsSheet: Bool {
-        isShot && (UserDefaults.standard.bool(forKey: "shotEdit") || UserDefaults.standard.bool(forKey: "shotManual"))
+        let d = UserDefaults.standard
+        return isShot && (d.bool(forKey: "shotEdit") || d.bool(forKey: "shotManual") || d.string(forKey: "shotCase") != nil)
     }
 
     static func now(_ real: Date, before departure: Date) -> Date {
