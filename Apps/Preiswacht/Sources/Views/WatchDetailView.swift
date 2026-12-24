@@ -18,6 +18,8 @@ struct WatchDetailView: View {
     @State private var variantChoice: VariantChoice?
     @State private var allShops = false
     @State private var fragtLoeschen = false
+    /// Auf Bildschirmfotos bleibt die Seite leer, bis das gewünschte Blatt offen ist.
+    @State private var wartetAufsFoto = ShotDemo.sheet != nil
     /// Gerade gelöschte Messung, solange die Zeile „Rückgängig“ steht.
     @State private var deleted: Watch.RemovedMark?
     @AccessibilityFocusState private var undoFocus: Bool
@@ -45,6 +47,7 @@ struct WatchDetailView: View {
         }
         .task(id: deleted?.mark.id) { await closeUndo() }
         .task { await oeffneFuersFoto() }
+        .opacity(wartetAufsFoto ? 0 : 1)
         .onChange(of: watch.isPurchased) { _, _ in deleted = nil }
         .alert(editTitle, isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } }), presenting: editing) { what in
             TextField(editTitle, text: $input).keyboardType(what == .shop ? .URL : .decimalPad)
@@ -81,7 +84,8 @@ struct WatchDetailView: View {
             boughtAction.padding(.top, 8)
         }
         if !watch.marks.isEmpty { bild.padding(.top, big ? 16 : 12) }
-        shopsKopf
+        // Bei sehr großer Schrift steht der Satz ohne Link schon oben.
+        if Pruefstand.hatLink(watch) || !big { shopsKopf }
         if Pruefstand.hatLink(watch) { shopRows }
         if !big {
             mainAction.padding(.top, Pruefstand.hatLink(watch) ? (Screen.isSmall ? 8 : 12) : 0)
@@ -110,8 +114,11 @@ struct WatchDetailView: View {
     private var bild: some View {
         GoldLine(steps: gezeigt.map { StairGeometry.Step(date: $0.date, price: $0.price + max(0, watch.shipping ?? 0)) },
                  target: Binding(get: { shotTarget ?? watch.targetPrice }, set: { setTarget($0) }), currency: watch.currency, now: now,
-                 ort: .wache, before: ShotDemo.dragged ? watch.targetPrice : nil, onType: tippeWunsch) { zeitraum }
+                 ort: .wache, mehr: hatVersandzeile ? 0 : 22, before: ShotDemo.dragged ? watch.targetPrice : nil, onType: tippeWunsch) { zeitraum }
     }
+
+    /// Unter dem Abstand steht etwas zu Versand oder Lieferbarkeit.
+    private var hatVersandzeile: Bool { watch.isSoldOut || watch.shipping == 0 || watch.shippingText != nil }
 
     private func tippeWunsch() {
         input = watch.targetPrice.map(\.editable) ?? ""
@@ -157,18 +164,21 @@ struct WatchDetailView: View {
             FlexRow(spacing: 8) {
                 Text(T("shops.title")).schrift(.text, .semibold).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 FlexGap()
-                if hatLink, !checking {
-                    Handlung(title: T("detail.check")) { Task { await checkNow() } }.accessibilityIdentifier("checkNow")
-                }
+                if hatLink, !big { pruefen }
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: big ? nil : 44)
             if hatLink {
                 Pruefzeile(watches: [watch], stil: big ? .neben : .klein, mitPlus: big, ohneZeit: !Pruefstand.gemeinsam(watch) && !checking)
                     .padding(.top, big ? 0 : -6).padding(.bottom, 8)
-            } else if !big {
+                if big { pruefen.padding(.bottom, 12) }
+            } else {
                 ohneLinkSatz(.klein).padding(.top, -6).padding(.bottom, 12)
             }
         }
+    }
+
+    @ViewBuilder private var pruefen: some View {
+        if !checking { Handlung(title: T("detail.check")) { Task { await checkNow() } }.accessibilityIdentifier("checkNow") }
     }
 
     /// Alle Shops zu diesem Produkt, günstigster lieferbarer oben. Mehr als drei klappen auf.
@@ -189,8 +199,8 @@ struct WatchDetailView: View {
     private func shopRow(_ link: ShopLink) -> some View {
         // Der günstigste steht oben und ist kräftiger gesetzt.
         let first = watch.links.count > 1 && watch.rankedLinks.first?.id == link.id
-        return HStack(alignment: .firstTextBaseline, spacing: 12) {
-            FlexRow(alignment: .firstTextBaseline, spacing: 12) {
+        return HStack(spacing: 12) {
+            FlexRow {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(link.displayShop).schrift(.text, first ? .semibold : .regular).foregroundStyle(Palette.ink)
                         .lineLimit(big ? nil : 2).fixedSize(horizontal: false, vertical: true)
@@ -210,7 +220,6 @@ struct WatchDetailView: View {
             } label: {
                 Zeichen(art: .mehr, size: 22, dick: 3.5).foregroundStyle(Palette.muted).treffbar(11, 11)
             }
-            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
             .accessibilityLabel(link.displayShop)
         }
         .padding(.vertical, 4)
@@ -416,7 +425,9 @@ struct WatchDetailView: View {
 
     private func oeffneFuersFoto() async {
         guard let blatt = ShotDemo.sheet else { return }
-        try? await Task.sleep(for: .milliseconds(900))
+        // Ein Blatt, das schon während des Seitenwechsels aufgehen soll, verschluckt iOS.
+        try? await Task.sleep(for: .milliseconds(2500))
+        wartetAufsFoto = false
         switch blatt {
         case "preis": showManual = true
         case "kauf": showBought = true
@@ -654,12 +665,7 @@ struct ManualPriceSheet: View {
             BlockButton(title: T("action.save"), action: save).disabled(PriceParser.number(text) == nil)
                 .padding(.top, 16).accessibilityIdentifier("savePrice")
         }
-        .onAppear {
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(300))
-                tippt = true
-            }
-        }
+        .task { await Fokus.halte($tippt) }
     }
 
     private func save() {

@@ -1470,6 +1470,15 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(Kuerzer.passend("Stehleuchte", breite: 240, size: 17), "Stehleuchte")
     }
 
+    /// Zweizeilige Titel: beide Zeilen etwa gleich lang, nichts geht verloren; passt er in eine, bleibt er so.
+    func testTitlesBreakEvenly() {
+        let titel = "Was soll billiger werden?", eine = Typo.width(titel, 38, .semibold)
+        XCTAssertEqual(Umbruch.gleichmaessig(titel, breite: eine + 1, size: 38), titel)
+        let zwei = Umbruch.gleichmaessig(titel, breite: eine * 0.8, size: 38)
+        XCTAssertEqual(zwei, "Was soll\nbilliger werden?")
+        XCTAssertEqual(Umbruch.gleichmaessig(titel, breite: eine * 0.3, size: 38), titel, "passt auch in zwei Zeilen nicht")
+    }
+
     /// „9:41“ heute, sonst der Tag; der Verlauf nennt Tag und Uhrzeit, der Tag wird überall gleich geschrieben.
     func testDatesHaveOneForm() throws {
         let cal = Calendar.current

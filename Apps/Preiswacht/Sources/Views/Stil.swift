@@ -233,13 +233,36 @@ struct GaugeRule: View {
 /// Der Titel jeder Seite und jedes Blatts, höchstens zwei Zeilen.
 struct Titel: View {
     let text: String
+    /// Steht der Titel allein in der Zeile, werden zwei Zeilen etwa gleich lang.
+    let allein: Bool
+    @State private var breite: CGFloat = 0
+    var mass = Mass()
 
-    init(_ text: String) { self.text = text }
+    init(_ text: String, allein: Bool = true) {
+        self.text = text
+        self.allein = allein
+    }
 
     var body: some View {
-        Text(text).schrift(.titel, .semibold).foregroundStyle(Palette.ink)
+        Text(allein && breite > 1 ? Umbruch.gleichmaessig(text, breite: breite, size: mass.size(.titel)) : text)
+            .schrift(.titel, .semibold).foregroundStyle(Palette.ink)
             .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: allein ? .infinity : nil, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { breite = $0 }
+            .accessibilityLabel(text)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+enum Umbruch {
+    /// Braucht ein Titel genau zwei Zeilen, bricht er dort um, wo beide am ähnlichsten lang sind.
+    static func gleichmaessig(_ text: String, breite: CGFloat, size: CGFloat) -> String {
+        func lang(_ worte: ArraySlice<String>) -> CGFloat { Typo.width(worte.joined(separator: " "), size, .semibold) }
+        let worte = text.split(separator: " ").map(String.init)
+        guard worte.count > 2, lang(worte[...]) > breite else { return text }
+        let moeglich = (1..<worte.count).map { (stelle: $0, laengste: max(lang(worte[..<$0]), lang(worte[$0...]))) }
+        guard let best = moeglich.min(by: { $0.laengste < $1.laengste }), best.laengste <= breite else { return text }
+        return worte[..<best.stelle].joined(separator: " ") + "\n" + worte[best.stelle...].joined(separator: " ")
     }
 }
 
@@ -255,7 +278,8 @@ struct BigPrice: View {
         Text(text)
             .font(.custom(Typo.face(.light), fixedSize: size)).tracking(Stil.preis.tracking * size)
             .foregroundStyle(Palette.ink)
-            .lineLimit(1).minimumScaleFactor(0.4)
+            // Nur die Breite darf ihn verkleinern, nicht die engere Zeilenhöhe.
+            .lineLimit(1).minimumScaleFactor(0.4).fixedSize(horizontal: false, vertical: true)
             .frame(height: mass.line(.preis))
             .padding(.leading, 1.5 - Typo.bearing(text, size, .light))
     }
@@ -347,6 +371,11 @@ struct Dreher: View {
     }
 }
 
+/// Knöpfe mit eigenen Farben: iOS blasst sie gesperrt nicht aus, gedrückt werden sie etwas heller.
+struct Schlicht: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.7 : 1) }
+}
+
 /// Der eine volle Knopf einer Seite: 56 hoch, Ecke 14.
 struct BlockButton: View {
     let title: String
@@ -358,7 +387,7 @@ struct BlockButton: View {
 
     var body: some View {
         Button(action: action) { BlockLabel(title: title, symbol: symbol, oneLine: oneLine, busy: busy) }
-            .buttonStyle(.plain)
+            .buttonStyle(Schlicht())
             .disabled(busy)
     }
 }
@@ -411,11 +440,12 @@ struct TextKnopf: View {
 struct Handlung: View {
     let title: String
     var stil: Stil = .neben
+    var weight: Font.Weight = .medium
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(title).schrift(stil, .medium).foregroundStyle(Palette.accent).multilineTextAlignment(.leading).treffbar()
+            Text(title).schrift(stil, weight).foregroundStyle(Palette.accent).multilineTextAlignment(.leading).treffbar()
         }
         .buttonStyle(.plain)
     }
@@ -518,10 +548,10 @@ struct PfeilName: View {
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
-        let kurz = big || breite < 1 ? name : Kuerzer.passend(name, breite: breite, size: mass.size(.text))
-        let pfeil = Text(big ? Pfeil.gross : Pfeil.klein).baselineOffset(-2).foregroundStyle(Palette.ghost)
+        let size = mass.size(.text), kurz = big || breite < 1 ? name : Kuerzer.passend(name, breite: breite, size: size)
+        let pfeil = Text(big ? Pfeil.gross : Pfeil.klein).baselineOffset(big ? 1.4 : 0).foregroundStyle(Palette.ghost)
         // Geschützter Zwischenraum: Der Pfeil steht nie allein in einer Zeile.
-        (Text(kurz) + Text(verbatim: "\u{00A0}").kerning(1.7) + pfeil)
+        (Text(kurz) + Text(verbatim: "\u{00A0}").kerning(6 - Typo.width("\u{00A0}", size, .semibold)) + pfeil)
             .schrift(.text, .semibold).foregroundStyle(Palette.ink)
             .multilineTextAlignment(.leading)
             .lineLimit(big ? nil : 2).fixedSize(horizontal: false, vertical: true)
@@ -530,17 +560,17 @@ struct PfeilName: View {
     }
 }
 
-/// Der kleine Pfeil als Bild, damit er mitten im Text stehen kann.
+/// Der kleine Pfeil als Bild, damit er mitten im Text stehen kann. Oben und unten ohne Rand, sonst würde die Zeile höher.
 enum Pfeil {
     static let klein = bild(13), gross = bild(22)
 
     private static func bild(_ size: CGFloat) -> Image {
-        let s = size / 24
-        let bild = UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { _ in
+        let s = size / 24, rand = 3.7 * s
+        let bild = UIGraphicsImageRenderer(size: CGSize(width: size, height: size - 2 * rand)).image { _ in
             let p = UIBezierPath()
-            p.move(to: CGPoint(x: 9 * s, y: 5 * s))
-            p.addLine(to: CGPoint(x: 16 * s, y: 12 * s))
-            p.addLine(to: CGPoint(x: 9 * s, y: 19 * s))
+            p.move(to: CGPoint(x: 9 * s, y: 5 * s - rand))
+            p.addLine(to: CGPoint(x: 16 * s, y: 12 * s - rand))
+            p.addLine(to: CGPoint(x: 9 * s, y: 19 * s - rand))
             p.lineWidth = 2.6 * s
             p.lineCapStyle = .round
             p.lineJoinStyle = .round
@@ -558,7 +588,7 @@ enum Kuerzer {
         func passt(_ text: String) -> Bool {
             let satz = NSMutableAttributedString(string: text + "\u{00A0}", attributes: [.font: font])
             let pfeil = NSTextAttachment()
-            pfeil.bounds = CGRect(x: 0, y: -2, width: 16, height: 13)
+            pfeil.bounds = CGRect(x: 0, y: 0, width: 16, height: 9)
             satz.append(NSAttributedString(attachment: pfeil))
             let platz = CGSize(width: breite, height: .greatestFiniteMagnitude)
             let hoch = satz.boundingRect(with: platz, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil).height

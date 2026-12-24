@@ -56,6 +56,7 @@ struct Unterseite<Inhalt: View, Fuss: View>: View {
             .accessibilityLabel(T("pay.back"))
             .accessibilityIdentifier("back")
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: rand.kopfleiste)
         .background {
             if weg { Palette.paper.overlay(alignment: .bottom) { GaugeRule() }.transition(.opacity) }
@@ -98,15 +99,17 @@ private struct Wischzurueck: UIViewControllerRepresentable {
 struct BlattKopf: View {
     let titel: String
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     var mass = Mass()
 
     init(_ titel: String) { self.titel = titel }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Titel(titel)
+        HStack(alignment: .top, spacing: 4) {
+            Titel(titel, allein: false)
             Spacer(minLength: 0)
-            Handlung(title: T("action.cancel"), stil: .text) { dismiss() }
+            // Auf schmalen iPhones braucht der Titel bei sehr großer Schrift den Platz.
+            Handlung(title: T("action.cancel"), stil: typeSize.isAccessibilitySize && Screen.width < 390 ? .neben : .text) { dismiss() }
                 .frame(height: mass.line(.titel)).fixedSize()
                 .accessibilityIdentifier("cancel")
         }
@@ -149,6 +152,21 @@ struct FormFuss<Knopf: View>: View {
 }
 
 // MARK: Formular
+
+/// Setzt die Schreibmarke in ein Feld, das gerade erst erscheint: Solange das Blatt noch aufgeht, lehnt iOS das ab. Dann noch einmal.
+enum Fokus {
+    @MainActor static func halte(_ feld: FocusState<Bool>.Binding) async {
+        var steht = 0
+        for _ in 0..<14 {
+            try? await Task.sleep(for: .milliseconds(150))
+            if feld.wrappedValue { steht += 1 } else {
+                steht = 0
+                feld.wrappedValue = true
+            }
+            if steht == 3 { return }
+        }
+    }
+}
 
 /// Zeile eines Formulars: Bezeichnung links in Nebentext, Wert rechts; bei sehr großer Schrift untereinander.
 struct Formzeile<Wert: View>: View {
@@ -199,6 +217,8 @@ struct Formfeld: View {
 struct LinkZeile: View {
     @Binding var link: String
     @State private var offen = false
+    /// Das Feld bekommt gerade erst den Fokus.
+    @State private var wartet = false
     @FocusState private var tippt: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -210,15 +230,15 @@ struct LinkZeile: View {
                 Formfeld(titel: T("add.way.link"), text: $link, art: .link, platz: "https://…").focused($tippt).accessibilityIdentifier("linkField")
             }
             .onChange(of: tippt) { _, an in
-                if an { offen = true } else if leer { offen = false }
+                if an { offen = true } else if leer, !wartet { offen = false }
             }
         } else {
             Button {
                 offen = true
-                Task { @MainActor in
-                    // Das Feld muss erst da sein.
-                    try? await Task.sleep(for: .milliseconds(80))
-                    tippt = true
+                wartet = true
+                Task {
+                    await Fokus.halte($tippt)
+                    wartet = false
                 }
             } label: { satz }
                 .buttonStyle(.plain)
@@ -229,7 +249,7 @@ struct LinkZeile: View {
     private var satz: some View {
         FlexRow {
             Text(T("add.noLink")).schrift(.neben).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-            FlexGap()
+                .frame(maxWidth: .infinity, alignment: .leading)
             Text(T("add.pasteLink")).schrift(.text, .medium).foregroundStyle(Palette.accent).fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
         }
         .padding(.vertical, 4).frame(minHeight: 52)

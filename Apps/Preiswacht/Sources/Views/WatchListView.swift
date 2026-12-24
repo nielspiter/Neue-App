@@ -93,8 +93,9 @@ struct WatchListView: View {
     private func bildHoehe(_ sichtbar: CGFloat) -> CGFloat {
         if big { return 92 }
         if warnt { return 110 }
-        guard zeilenHoch > 0, wacheHoch > 0 else { return watches.count > 3 ? 172 : 228 }
-        return min(232, max(100, sichtbar - rand.titel - kopfHoch - wacheHoch - 12 - zeilenHoch - 24))
+        let hoechstens: CGFloat = watches.count == 1 ? 232 : 228
+        guard zeilenHoch > 0, wacheHoch > 0 else { return watches.count > 3 ? 172 : hoechstens }
+        return min(hoechstens, max(100, sichtbar - rand.titel - kopfHoch - wacheHoch - 12 - zeilenHoch - 29))
     }
 
     @ViewBuilder private func alltag(_ top: Watch, bild: CGFloat) -> some View {
@@ -190,7 +191,7 @@ struct WatchListView: View {
         FlexRow {
             Image(systemName: "bell.slash").font(.system(size: 18, weight: .medium)).frame(width: 22).foregroundStyle(Palette.up).accessibilityHidden(true)
             Text(T("list.notif.off")).schrift(.neben).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-            FlexGap()
+                .frame(maxWidth: .infinity, alignment: .leading)
             Handlung(title: T("list.notif.open")) {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
             }

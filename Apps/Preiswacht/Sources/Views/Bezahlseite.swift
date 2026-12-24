@@ -156,7 +156,7 @@ struct Bezahlseite: View {
     private var kopf: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 12) {
-                Titel(core.paywall.headline)
+                Titel(core.paywall.headline, allein: false)
                 Spacer(minLength: 0)
                 Button(action: onClose) {
                     // Die rechte Spitze liegt auf der Textkante.
@@ -272,12 +272,11 @@ struct Bezahlseite: View {
                     Text(T("pay.col.free")).schrift(.klein).foregroundStyle(Palette.muted)
                 } plus: {
                     Text(verbatim: "Plus").schrift(.klein, .medium).foregroundStyle(Palette.accent)
-                } links: { EmptyView() }
+                } links: { Color.clear.frame(height: 1) }
                 .padding(.bottom, 4)
             }
             ForEach(core.paywall.benefits) { b in
-                GaugeRule()
-                if gross { grosseZeile(b) } else { zeile(b) }
+                Group { if gross { grosseZeile(b) } else { zeile(b) } }.overlay(alignment: .top) { GaugeRule() }
             }
             GaugeRule()
         }

@@ -7,19 +7,23 @@ struct Einstieg: View {
 
     @Environment(CoreServices.self) private var core
     @Environment(\.rand) private var rand
+    @State private var textHoch: CGFloat = 120
 
     var body: some View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Titel(T("q.welcome.title"))
-                    Text(T("q.welcome.line")).schrift(.text).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
-                    bild.padding(.top, 24)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Titel(T("q.welcome.title"))
+                        Text(T("q.welcome.line")).schrift(.text).foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+                    }
+                    .hoehe($textHoch)
+                    // Was Titel und Satz übrig lassen, mindestens 200; darunter rollt die Seite.
+                    bild.frame(height: max(200, geo.size.height - rand.titel - textHoch - 24 - 14)).padding(.horizontal, -20).padding(.top, 24)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.top, rand.titel).padding(.bottom, 14)
-                .frame(minHeight: geo.size.height, alignment: .top)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
@@ -31,7 +35,6 @@ struct Einstieg: View {
     private var bild: some View {
         RingingStairs(steps: Beispieltreppe.stufen(Date(timeIntervalSinceReferenceDate: 0), bisZiel: true), target: Beispieltreppe.ziel,
                       key: PlayedHits.welcome, start: 0, hoch: 93.9.money("EUR"), ziel: T("empty.yours") + " " + Beispieltreppe.ziel.money("EUR"))
-            .frame(minHeight: 200, maxHeight: .infinity).padding(.horizontal, -20)
     }
 
     private var fuss: some View {

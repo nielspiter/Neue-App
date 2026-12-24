@@ -95,6 +95,8 @@ struct AddWatchView: View {
     @State private var linkBleibt = false
     @FocusState private var linkFocused: Bool
     @FocusState private var priceFocused: Bool
+    /// Höhe von Titel, Reitern und Meldung: Das Schild bekommt den Rest.
+    @State private var kopfHoch: CGFloat = 0
 
     private var big: Bool { typeSize.isAccessibilitySize }
     private var hasForm: Bool { way == .hand || hasDraft }
@@ -155,19 +157,21 @@ struct AddWatchView: View {
     private func content(_ height: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                BlattKopf(T("add.title"))
-                Reiter(way: $way) { message = "" }.padding(.top, 8)
-                if !message.isEmpty, !zeigtFeld { notice.padding(.top, 16) }
+                VStack(alignment: .leading, spacing: 0) {
+                    BlattKopf(T("add.title"))
+                    Reiter(way: $way) { message = "" }.padding(.top, 8)
+                    if !message.isEmpty, !zeigtFeld { notice.padding(.top, 16) }
+                }
+                .hoehe($kopfHoch)
                 if hasForm {
                     form.padding(.top, 16)
                 } else if zeigtFeld {
                     linkEingabe.transition(.opacity)
                 } else {
-                    beispiel.transition(.opacity)
+                    beispiel.frame(height: max(230, height - 20 - kopfHoch)).transition(.opacity)
                 }
             }
             .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, hasForm ? 12 : 0)
-            .frame(minHeight: height, alignment: .top)
         }
         .scrollDismissesKeyboard(.interactively)
         .animation(.easeInOut(duration: 0.2), value: zeigtFeld)
@@ -278,9 +282,8 @@ struct AddWatchView: View {
     private func tippeLink() {
         linkOffen = true
         linkBleibt = true
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(150))
-            linkFocused = true
+        Task {
+            await Fokus.halte($linkFocused)
             linkBleibt = false
         }
     }

@@ -427,7 +427,7 @@ struct BoughtSheet: View {
                 Formzeile(T("add.product")) { Formfeld(titel: T("add.product"), text: $title, platz: T("bought.sheet.what")).accessibilityIdentifier("productField") }
             }
             Formzeile(T("bought.date")) {
-                Handlung(title: date.tagMitJahr, stil: .text) { withAnimation { kalender.toggle() } }
+                Handlung(title: date.tagMitJahr, stil: .text, weight: .regular) { withAnimation { kalender.toggle() } }
                     .accessibilityLabel(T("bought.date")).accessibilityValue(date.tagMitJahr).accessibilityIdentifier("purchaseDate")
             }
             if kalender {

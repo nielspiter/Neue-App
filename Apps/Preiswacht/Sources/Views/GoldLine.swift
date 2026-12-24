@@ -85,6 +85,8 @@ struct GoldLine<Unten: View>: View {
     let currency: String
     let now: Date
     let ort: LinienOrt
+    /// Punkte, die das Bild höher ist, weil darüber eine Zeile fehlt: So steht die Linie auf jeder Wache an derselben Stelle.
+    var mehr: CGFloat = 0
     /// Früherer Wunschpreis als Strichlinie (nur Bildschirmfoto; sonst merkt ihn sich das Ziehen).
     var before: Double? = nil
     let onType: () -> Void
@@ -106,11 +108,11 @@ struct GoldLine<Unten: View>: View {
     /// Auf dem kleinen iPhone steht der höchste Preis nur im Preisverlauf.
     private var namesHighest: Bool { !compact && (big || !Screen.isSmall) }
     /// Höhe der Linie, wenn der Wunschpreis dort steht, wo er gespeichert ist.
-    private var lineAt: CGFloat { compact ? (Screen.isSmall ? 60 : 84) : big ? 96 : Screen.isSmall ? 61 : 106 }
+    private var lineAt: CGFloat { compact ? (Screen.isSmall ? 60 : 84) : big ? 96 : Screen.isSmall ? 61 : 106 + mehr }
     private var top: CGFloat { compact ? 14 : namesHighest ? mass.line(.bild) + 8 : 2 }
     private var tail: CGFloat { compact ? (Screen.isSmall ? 40 : 42) : 50 }
     private var gripText: String { target.map { $0.money(currency) } ?? "–" }
-    private var grip: CGSize { CGSize(width: Griff.breite(gripText, size: mass.size(.griff), arrow: big ? 22 : 15), height: big ? 56 : 44) }
+    private var grip: CGSize { CGSize(width: Griff.breite(gripText, size: mass.size(.griff), arrow: 15), height: big ? 56 : 44) }
     /// „Wunschpreis ziehen“ steht nur, bis man es einmal getan hat.
     private var teaches: Bool { ShotDemo.isOn ? compact || ShotDemo.dragged : !everDragged }
 
@@ -207,7 +209,7 @@ struct GoldLine<Unten: View>: View {
     private func handle(_ g: StairGeometry, lineY: CGFloat) -> some View {
         HStack(spacing: 4) {
             Text(gripText).schrift(.griff, .medium).lineLimit(1).fixedSize()
-            Doppelpfeil()
+            Zeichen(art: .beides, size: 15, dick: 2.4)
         }
         .foregroundStyle(Palette.onMark)
         .frame(width: grip.width, height: grip.height)
