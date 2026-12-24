@@ -106,8 +106,8 @@ public struct PaywallView: View {
     private var reminderText: String? {
         guard selectedTrialDays > 1 else { return nil }
         switch reminderPromise {
-        case .sure: return L("paywall.trialNote", selectedTrialDays - 1)
-        case .ifAllowed: return L("paywall.trialNote.ask", selectedTrialDays - 1)
+        case .sure: return L("paywall.trialNote", Reminders.trialReminderDay(trialDays: selectedTrialDays))
+        case .ifAllowed: return L("paywall.trialNote.ask", Reminders.trialReminderDay(trialDays: selectedTrialDays))
         case .none: return nil
         }
     }
@@ -877,7 +877,7 @@ struct PlanRow: View {
                         }
                     }
                     if trialDays > 0 {
-                        Text(L("plan.trialNote", trialDays)).font(theme.text(.subheadline)).foregroundStyle(theme.accent)
+                        Text(L("plan.trialNote", trialDays)).font(theme.text(.subheadline)).foregroundStyle(theme.accentInk ?? theme.accent)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if let perWeek = offer.weeklyEquivalent {
                         Text(L("plan.perWeek", perWeek)).font(theme.text(.subheadline)).foregroundStyle(Color.readableSecondary)
@@ -986,7 +986,7 @@ struct TrialTimeline: View {
             VStack(alignment: .leading, spacing: 0) {
                 row(icon: "lock.open.fill", title: L("trial.today.title"), detail: L("trial.today.detail"), isFirst: true)
                 if days > 1, promise != .none {
-                    row(icon: "bell.fill", title: L("trial.reminder.title", days - 1),
+                    row(icon: "bell.fill", title: L("trial.reminder.title", Reminders.trialReminderDay(trialDays: days)),
                         detail: L(promise == .sure ? "trial.reminder.detail" : "trial.reminder.detail.ask"))
                 }
                 row(icon: "star.fill", title: L("trial.start.title", days), detail: L("trial.start.detail"), isLast: true)

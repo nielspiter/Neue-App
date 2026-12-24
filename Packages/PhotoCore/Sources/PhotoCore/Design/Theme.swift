@@ -60,6 +60,8 @@ public struct Theme: Sendable {
     public var typeface: Typeface?
     /// Eigene Seitenfarbe für Fragebogen und Bezahlseite, damit sie zur restlichen App passen. `nil` = nach `backdrop`.
     public var page: Color?
+    /// Akzentfarbe für Schrift, wenn `accent` auf hellem Grund zu blass zum Lesen ist. `nil` = `accent`.
+    public var accentInk: Color?
     /// Hauptknopf im Fragebogen: Text links, Pfeil rechts (statt mittig).
     public var buttonArrow = false
 
