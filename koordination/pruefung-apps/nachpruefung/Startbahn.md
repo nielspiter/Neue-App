@@ -190,3 +190,78 @@ Abnahme: unter der Karte stehen zwei nützliche Zeilen; Titel steht über dem Da
 Lösung: Feld „Heute“ beginnt bündig bei der Textkante (steht jetzt 9 zu weit links); neben „Sa“ ein „Datum“ für spätere Flüge. „z. B. LH 400“ heller (#8A93A3), wirkt sonst ausgefüllt. Senkrechter Abriss auf Start als dieselbe 1-pt-Strichlinie wie waagerecht, jetzt schraffiert und verschmiert. Leere Ansicht behält bei größter Schrift eine 96 hohe Bordkarte. Polnisch „Jutro: Wiedeń“ lässt Abflug oder Ziel offen: „Jutro z Wiednia“. „Ich“: „Flüge gespeichert“ und „Davon kommend“ in eine Zeile „6 Flüge, 3 kommend“.
 Abnahme: linke Kanten liegen auf einer Linie; jeder Abriss sieht gleich aus.
 **Stand der Bilder:** kein klarer Fremdkörper. Auffällig, aber wohl nachgestellt: die Uhr zeigt überall 9:41, auch bei „noch 3 h“ und „noch 45 min“ vor 06:50.
+
+
+# Startbahn (Avinota): Funktionsprüfung Runde 6
+24.12. · `5d6d7fb32` gegen `fd18ea4a6` (Runde 5 und 6) · Pfade ab `Apps/Startbahn/`, V = `Sources/Views/`. Nur Quelltext, Tests, Protokoll und Fotos gelesen, nichts bedient.
+
+**Urteil: NICHT BESTANDEN, wegen eines einzigen mittleren Punkts (O5): ein Satz stellt Geld in Aussicht, wo die Verordnung gar nicht gilt.** Das ist eine kleine Änderung an zwei Stellen. O4 ist behoben, die Beträge selbst rechnet die App richtig.
+
+## Alter Punkt
+- **O4 behoben:** `Sources/TravelDay.swift:117-125`. 179 Minuten: Nase 6 pt vor der Schwelle; 180 Minuten: ganzes Flugzeug 10 pt dahinter. Test für beide Werte und 221; Fotos 4-rechte und 4b-fall stimmen.
+
+## Mittel
+- **O5 (neu) „Geld gibt es erst ab 3 Stunden Verspätung bei der Ankunft“ steht auch bei Flügen, für die es nie Geld gibt.** V`RightsView.swift:292` prüft nur Art der Störung und Minuten, nicht, ob die Verordnung gilt. Beispiel New York nach Los Angeles mit United, 20 Minuten später: Der Satz lässt glauben, ab 3 Stunden gäbe es Geld. Bei 4 Stunden fährt das Flugzeug hinter die grüne Schwelle, und VoiceOver sagt „ab 3 Stunden gibt es Geld“ (V`Bahn.swift:206`), obwohl „Voraussichtlich kein Anspruch“ darüber steht; ebenso bei Unwetter. Jeder vergangene Flug landet in dieser Liste, also trifft es jeden mit einem Flug außerhalb Europas. Überschrift und Häkchenliste sind richtig, darum nicht schwerer. · **Lösung:** Beides nur zeigen, wenn die Verordnung gilt (`Eu261.applies(...) == true`). Sonst statt des Satzes „Die EU-Verordnung gilt für diesen Flug nicht.“ und keine Bahn (`:232`). Gilt sie, aber der Grund ist außergewöhnlich: keine Bahn, Satz „Bei außergewöhnlichen Umständen gibt es keine Entschädigung.“ Tests: JFK–LAX mit 20 und 240 Minuten, VIE–FRA mit 240 Minuten und Unwetter.
+
+## Klein
+| ID | Befund und Beleg | Lösung |
+|---|---|---|
+| O6, alt | **Ohne eingetragene Ankunft heißt es „kein Anspruch“,** auch wenn „Verspätet“ gewählt ist (`Models.swift:140`: 0 Minuten). Wer nur „Verspätet“ wählt, könnte aufgeben | Fehlt die Ankunft: „Ankunft eintragen“ statt „kein Anspruch“, mit Weg zu „Angaben korrigieren“ |
+| O7, alt | **Verspäteter Abflug lässt sich nicht eintragen.** Titel und Bahn rechnen zwar damit, aber `estimatedDeparture` setzt nur der Test. Am Boden steht nach der Planzeit „laut Plan unterwegs“. Ändert man stattdessen „Strecke und Zeiten“, gilt die neue Zeit als geplant, und die Verspätung zählt danach nicht mehr | Feld „Neuer Abflug“ im Blatt „Ändern“ (Datenfeld gibt es schon); bis dahin Hinweis: „Bei Verspätung hier nichts ändern“ |
+| O8, alt | **Über 3.500 km bei 3 bis 4 h steht „halbiert von 600 € (Ersatz kam bald an)“** (`rights.reduced`, V`RightsView.swift:303`). Betrag 300 € stimmt, die Begründung nicht: Es gab keinen Ersatzflug | Bei Verspätung: „halbiert von 600 € (unter 4 Stunden)“ |
+| O9, alt | **Frist nur für Deutschland.** Sie heißt ehrlich „Richtwert Deutschland“, der Satz nennt andere Fristen, aber nicht, dass sie viel kürzer sein können (nach meinem Kenntnisstand z. B. Polen 1 Jahr). In der polnischen App steht so ein Datum drei Jahre voraus. Außerdem zählt das Jahr in der Zeitzone des iPhones (`Eu261.swift:168`) | Zusatz „in manchen Ländern nur 1 Jahr“, Fristen je Land rechtlich prüfen lassen; Jahr am Abflugort rechnen |
+| O10, neu | **Neues EU-Recht:** Laut Suche ist die Reform der Verordnung im Oktober 2026 veröffentlicht und gilt ab 23.10.2027; 3 Stunden und Beträge sollen bleiben. Den Gesetzestext konnte ich nicht öffnen, Fristen und Ausnahmen sind ungeprüft. Heute rechnet die App nach geltendem Recht | Vor dem Stichtag Rechner prüfen, Stichtag am Flugdatum festmachen; in `SOLL.md` vermerken |
+| O11, teils neu | **Texte außerhalb der App:** `STORE.md` verspricht 7 Tage Test für „Jahr oder Monat“ (`:41,77,113,151,189,227,265,303`), vorgesehen ist er nur fürs Jahr. „Darunter Ihre Bordkarte“ (`:25` und Übersetzungen) stimmt für den Start nicht mehr, dort steht nur eine Flugzeile. `docs/avinota/support.html` nennt den Reiter „Suche“, `privacy.html:9` eine Suche in Beispieldaten; beides gibt es nicht | „Jahr (7 Tage gratis testen) oder Monat“; „darunter Strecke, Sitz, Gate und Terminal“; Hilfe und Datenschutz angleichen, vor dem Einreichen |
+
+## Fluggastrechte nachgerechnet (`Sources/Eu261.swift`)
+Stufen 250 bis 1.500 km, 400 bis 3.500 km und innerhalb der EU auch darüber, sonst 600: richtig, auch für französische Überseegebiete, Norwegen, Island, Schweiz. Ab genau 180 Minuten; über 3.500 km bei 3 bis unter 4 h die Hälfte, innerhalb der EU nicht. Kürzung mit Ersatzflug bei höchstens 2, 3, 4 h. Annullierung: 14 Tage; 7 bis 13 Tage (2 h früher, unter 4 h später); unter 7 Tagen (1 h, unter 2 h). Nichtbeförderung unabhängig vom Grund. Unwetter ergibt nichts, unbekannter Grund „je nach Grund“. Abflug außerhalb nur mit EU-Airline. Die neue Zeile „Ab 3 h … 250 €“ (über 3.500 km „Ab 4 h … 600 €“) stimmt und fehlt, wo die Verordnung nicht gilt. „Voraussichtlich“ steht bei jeder Summe.
+
+## Nächster Termin, jede Grenze nachgerechnet (`TravelDay.swift:52-65`)
+Los, Boarding, Abflug gelten jeweils bis zum Ende ihrer Minute, dann der nächste; in der Luft die Ankunft in Ortszeit des Ziels; nach der Ankunft verlässt der Flug den Start. Annullierte stehen oben als Hinweis, nicht als nächster Flug. Nachtflug, New York und Tokio, fehlende oder unsinnige Zeiten: richtig. Die Anzeige kann bis zu 59 s nachgehen, weil die Uhr nicht zur vollen Minute tickt; unkritisch.
+
+## Sonst ohne Befund
+- **Funktionen, selbst verglichen:** nichts verloren. Löschen sitzt jetzt im Blatt „Ändern“, auch vom Rechte-Fall aus; Gestern über „Datum“; Strecke in km auf der Bordkarte. Datenfelder unverändert.
+- **„Nur das Foto“:** steht nirgends. Avinota schickt kein Foto; die Auswertung des Kerns wird nicht aufgerufen. „Verlässt das iPhone: Nichts“ und „Wird nur auf diesem iPhone gelesen“ stimmen.
+- **Bezahlseite:** Preis, Test, erste Abbuchung, Erinnerung an Tag 5, Weg zum Kündigen ehrlich. 289 Texte in 8 Sprachen, Platzhalter gleich. „Bewegung reduzieren“ und größte Schrift beachtet.
+
+## Tests und Lauf
+- Lauf 51357532993 selbst gelesen (7. Anlauf): grün, 61 Tests, 0 Fehler. App-Ordner und `Packages` von `2343fe2ca` und `5d6d7fb32` haben dieselbe Git-Kennung. Kern-Tests hier „skipped“, für denselben Kern grün im Lauf 51381189771 (106 Tests).
+- 48 → 61. **Seit Runde 4 fehlt ein Name: `testRunwayProgress`,** ersetzt durch `testRunwayCountsTheHours` (strenger: jede Minute, vier Breiten). Der Erbauer zählt ab Runde 5, daher „keiner fehlt“. Umgeschrieben zur neuen Bahn: `testCountdown`, `testRunwayMarks`, `testRunwayScales`, `testDepartureTitleNamesDayAndCity`; nicht schwächer. Echte Regeln; O5 bis O8 prüft keiner.
+
+**Nur am iPhone:** Bordkarte scannen, Abheben, VoiceOver, Erinnerungen, Kauf, ob kein Lesegerät die Zeichnung erkennt.
+**Braucht den Inhaber:** Kontaktangaben auf den Webseiten; Test nur beim Jahresabo einrichten; Fristen und Schreiben rechtlich prüfen lassen; Ja zum Einreichen.
+
+## Design Runde 6
+Noten: leicht/modern 9 · menschlich 8 · eigenständig 9 · Klarheit 9 · Handwerk 8
+
+**Muss bleiben:** große Uhrzeit mit grünem Doppelpunkt; Kopfzeile „Boarding in 5 min“ (der nächste Schritt, nicht nur Abflug); Flugzeug auf der Bahn mit grüner Schwelle, auch als 3-Stunden-Grenze bei den Rechten (4, 4b) und als Strecke im Logbuch (5); Umstiegsbalken mit Reserve; Bordkarte mit Lochkante (2b, 3); Dunkelansicht; Bezahlseite (7).
+
+**D1 – Bahn am Reisetag groß: das Markenzeichen** (2-fluege-3-stunden, -45-minuten, -30-minuten gegen 2-fluege-22-stunden)
+- Stört: 22 Stunden und 30 Minuten vor Abflug sehen fast gleich aus; die Bahn ist nur ein 4-pt-Strich. Der spannendste Moment der App bleibt leise, während unten rund 190 pt frei sind.
+- Lösung: Ab 3 h vor dem ersten Schritt bis Abflug wird aus dem Strich eine echte Startbahn von oben: volle Bildschirmbreite, 64 pt hoch, nur zwei Randlinien 1,5 pt #C3CADB, Mittellinie gestrichelt 3 pt #14233A, grüne Schwelle #2B7D12 (5 Streifen, 40 pt hoch) rechts mit 18 pt Rand. Flugzeug 40 pt statt 26 pt; zurückgelegte Mittellinie durchgezogen. Stationen als Querstriche, Beschriftung wie bisher darunter. Keine Füllfläche. Alles darunter rückt rund 50 pt tiefer. Bei über 3 h bleibt der feine Strich. Dunkel: Linien #4A536B, Schwelle #8FE070. Kleines Gerät: 48 pt hoch.
+- Abnahme: 22-stunden und 30-minuten sind auf Briefmarkengröße sofort zu unterscheiden; New York JFK → Wien bleibt über der Leiste sichtbar.
+
+**D2 – Schwelle in der Begrüßung abgeschnitten** (1-begruessung, 11-pl-begruessung, 12-begruessung-klein, 9-begruessung-groesste-schrift)
+- Stört: Die grünen Streifen laufen aus dem Bild, während „Abflug 06:50“ am normalen Rand endet; wirkt wie ein Fehler, zumal 2-fluege es richtig zeigt.
+- Lösung: Dieselbe Bahn wie in 2-fluege, Schwelle endet 18 pt vor dem Bildrand, bündig über „06:50“.
+- Abnahme: Alle Streifen vollständig, rechte Kante gleich Knopfkante.
+
+**D3 – In der Luft: doppelt und ohne Zeiten** (2-in-der-luft)
+- Stört: VIE und FRA stehen zweimal untereinander, an der Strecke fehlen die Zeiten, beim Umstieg fehlt links „08:15 Ankunft“, sodass der Balken einseitig beschriftet ist.
+- Lösung: Unter der Strecke links „VIE“ / „06:50“, rechts „FRA“ / „08:15“ (13 pt, zweite Zeile fett). Große Zeile „VIE → FRA“ entfällt; dafür eine Zeile „OS 111 · 1 h 25 min“ links, „Sitz 14A“ rechts. Beim Umstieg „08:15 Ankunft“ wie in 2-fluege.
+- Abnahme: Jeder Flughafencode höchstens einmal im oberen Teil; Umstiegsbalken an beiden Enden beschriftet.
+
+**D4 – „Kein Anspruch“ nennt den Grund nicht in der Prüfliste** (4c-kein-anspruch)
+- Stört: Die Liste zeigt nur Erfülltes (grüner Haken bei „Abflug in der EU“), der entscheidende Punkt fehlt. Das widerspricht der Überschrift.
+- Lösung: Erste Zeile „Ankunft 12 min später“, rechts fett „unter 3 h“ in #14233A (kein Rot). Danach EU und Strecke. Grauer Satz unter der Überschrift entfällt.
+- Abnahme: Zeilenfolge wie in 4b lesbar, Ausschlussgrund steht oben.
+
+**D5 – Beschriftung stößt zusammen** (11-en-fluege)
+- Stört: „Boarding Departure“ liest sich als ein Wortpaar (rund 4 pt Abstand).
+- Lösung: Mindestabstand 12 pt; auf Englisch „Departs“; reicht das nicht, rückt die mittlere Beschriftung nach links, ihr Punkt bleibt.
+- Abnahme: Sichtbare Lücke in EN, DE, FR, PL, auch auf kleinem Gerät.
+
+**D6 – Detail in größter Schrift reißt Paare auseinander** (9-detail-groesste-schrift)
+- Stört: „621 / km“ getrennt; Karte ist ein Turm aus sechs Einzelzeilen, dazu fehlt der Teilen-Knopf aus 2b.
+- Lösung: „VIE 06:50“ und „FRA 08:15“ je in einer Zeile (Code links grau, Zeit rechts), ebenso Gate, Sitz, Terminal; „Abflug“/„Ankunft“ nur für die Sprachausgabe. Geschütztes Leerzeichen vor „km“. Teilen als letzte Zeile der Seite.
+- Abnahme: Strecke, Gate und Sitz ohne Scrollen sichtbar, keine getrennte Einheit.

@@ -159,3 +159,74 @@ Noten: leicht/modern 9 · menschlich 8 · eigenständig 9 · Klarheit 8 · Handw
    - Stört: 1 hat rund 270 pt leere Mitte, und die Treppe endet vor dem rechten Rand. 3 hängt oben, unten ein Drittel leer; „84,90 €“ wirkt wie ein echter Wert.
    - Lösung: 1: Treppe auf 300 pt Höhe, sie endet mit 12-pt-Punkt auf der Linie, Text 17 pt. 3: „Kamera“ und „Aus Fotos“ 24 pt über den unteren Rand, Schild mittig im Rest und 20 % größer, darunter „Beispiel“ 13 pt.
    - Abnahme: Keine leere Fläche über 160 pt; die Linie hat einen sauberen Endpunkt; Kamera liegt im Daumenbereich.
+
+
+# Preiswacht (LimitBell): Funktionsprüfung Runde 6
+24.12. · `4d6c57e6a` gegen `6e0d331f7` (Runde 5 und 6) · Pfade ab `Apps/Preiswacht/`, V = `Sources/Views/`. Nur Quelltext, Tests, Protokoll und Fotos gelesen, nichts bedient.
+
+**Urteil: BESTANDEN.** Nichts Mittleres oder Schwereres offen. O3 und O4 sind behoben, fünf kleine Punkte (O5 bis O9).
+
+## Alte Punkte
+| ID | Stand | Beleg |
+|---|---|---|
+| O3 Betrag rutscht aus dem Bild | behoben | V`BoughtStairs.swift:32-35`: Der Betrag steht neben der Klammer nur, wenn 125 pt frei sind, sonst über dem Bild (V`BoughtView.swift:160,178`). Nachgerechnet bei 353 pt: daneben bis heute bei 187 pt, also bis Tag 7 von 14. Die Stelle des Preisfalls spielt keine Rolle mehr. Foto 5b stimmt |
+| O4 Kaufpreis wird überschrieben | behoben, Rest siehe O5 | V`WatchDetailView.swift:661-696`: Vorschlag schon beim Öffnen gesetzt, danach nur bei Wechsel und nur, wenn nicht getippt; fremde Währung ohne Preis leert das Feld (`Sources/Models.swift:126`) |
+
+## Offene Punkte
+| ID | Schwere | Befund und Beleg | Lösung |
+|---|---|---|---|
+| O5 | klein, neu | **„Gekauft“ kann mit einem Euro-Betrag und „CHF“ daneben öffnen.** Rechnet der einzige oder verbliebene Shop anders als die Wache und ist die Währungsfrage noch offen, füllt V`WatchDetailView.swift:663` trotzdem den alten Preis ein; das Kürzel kommt vom Shop (`:677`). Wer ungelesen sichert, hat 99 € als 99 CHF bezahlt, die Erstattung stimmt dann nicht. In Runde 4 stand dort zufällig der Shop-Preis. Das Feld ist sichtbar und änderbar, darum klein | `let start = watch.currentLink.map(watch.sameCurrency) ?? true ? (watch.current?.editable ?? "") : watch.paidSuggestion(in: watch.currentLink)`. Test: Wache in EUR, einziger Shop CHF mit 120 → „120“, ohne Shop-Preis leer |
+| O6 | klein, alt | **Angaben zum Foto unvollständig.** „Nur das Foto“ steht nirgends. Aber „Verlässt das iPhone“ (`me.sheet.out`, `sheet.out.1`), die Zustimmung (`consent.short.body`), `STORE.md:17` und `docs/preiswacht/privacy.html:9` nennen Sprache, Land und die dauerhafte zufällige Kennung nicht (Kern `AnalysisClient.swift:136-141`). Im Datenblatt liest sich die Aufzählung wie vollständig | Vor dem Einreichen in 8 Sprachen: „Foto zum Auslesen, dazu Sprache, Land und eine zufällige Kennung gegen Missbrauch“. Die Kennung auch bei Apples Datenschutz-Angaben prüfen (`Resources/PrivacyInfo.xcprivacy` nennt nur Fotos) |
+| O7 | klein, neu | **Reiter „Link“: Liegt irgendein Link in der Zwischenablage, fehlt das Eingabefeld** (V`AddWatchView.swift:275`), „Preis von der Seite holen“ bleibt gesperrt. Einen anderen Link eintippen geht nur über „Von Hand“. In Runde 4 standen Kasten und Feld zusammen. So bestellt (G Abschnitt 7) | Unter dem Kasten Textknopf „Anderen Link eingeben“, der `clipHasURL = false` setzt |
+| O8 | klein, neu | **Frist auf sehr weiten Reisen einen Tag zu spät.** Gespeichert wird 12 Uhr am Kaufort (`Models.swift:230`). Kauf in Los Angeles, Blick in Tokio, oder Berlin und Auckland im Winter: Die App zeigt den 1. Januar statt 31. Dezember. Berlin, New York, Tokio stimmen. Der Kauftag im Erstattungstext kann schon bei kurzer Reise um einen Tag springen, wenn nachts gekauft wurde | Zeitzone des Kaufs als neues, freiwilliges Feld merken und Frist und Kauftag darin rechnen; alte Käufe ohne Feld wie bisher |
+| O9 | klein, neu | **Rückgängig nach einer anderen Änderung in denselben 5 s.** Wird dazwischen die Währung neu begonnen, kommt ein Euro-Preis in die Franken-Treppe; wird dazwischen geprüft, steht derselbe Preis zweimal da (V`WatchDetailView.swift:363`). Selten | In `change(currency:)`, `checkNow()` und nach „Gekauft“ zuerst `deleted = nil` |
+
+## Durchgesehen, ohne Befund
+- **Rückgängig und App schließen:** Das Löschen ist sofort gespeichert, das Rückgängig lebt nur im Bild. Nach dem Schließen ist die Messung endgültig weg, sonst nichts beschädigt. Das passt zu „5 Sekunden“. Die letzte Messung lässt sich nicht löschen.
+- **Wunschpreis ziehen:** Maßstab steht still, 6 € tiefer sind 34,9 pt, nach oben Schluss beim höchsten Preis, unter 20 € in 10-Cent-Schritten, auch mit VoiceOver stellbar.
+- **Treffer-Mitteilung:** Regel unverändert (Preis mit Versand, einmal je Treffer, nicht bei „nicht lieferbar“, Wiederholung nach Fehlschlag). Neue Bewegung einmal je Treffer, „Bewegung reduzieren“ zeigt sofort das Ende.
+- **Währungen:** Vergleich, „Zum Shop“, Liste und Ersparnis zählen nur in der Währung der Wache.
+- **„Heute“:** `Tagesuhr` stellt sich nach Mitternacht, Zeitzonenwechsel, Rückkehr und jede Minute. **Alte Daten:** keine Felder geändert.
+- **Funktionen, selbst verglichen:** Alles noch da: prüfen (Kreispfeil), Preis eintragen (Plus), Shop öffnen und entfernen, Versand, Währung. Weg sind nur Shopname oben, Zahl der Messungen, „Preise auf Wache“ (so bestellt).
+- **Sprachen:** 210 Texte in 8 Sprachen, Platzhalter gleich. **Größte Schrift:** Knöpfe auf den Fotos ganz sichtbar; Bezahlseite mit halber Zeile über dem Knopf (vom Erbauer genannt), sie rollt.
+
+## Bezahlseite und Ladentext
+Ehrlich: Abbuchungsbetrag ist der größte Preis, Test nur, wo Apple ihn anbietet und der Nutzer ihn noch hat, Tag der ersten Abbuchung am Knopf, Erinnerung an Tag 5 nur, wenn Mitteilungen möglich sind, Text nennt 24-Stunden-Grenze und Weg zum Kündigen. „Ohne Limit“ stimmt; der Vermittler bremst nur bei 30 Fotos je Minute. `STORE.md` verspricht nichts, was fehlt.
+
+## Tests und Lauf
+- Lauf 51357549103 selbst gelesen (6. Anlauf): grün, 74 Tests, 0 Fehler. App-Ordner und `Packages` von `c24ec36ea` und `4d6c57e6a` haben dieselbe Git-Kennung.
+- 56 → 74 Namen, keiner verschwunden, 18 neu seit Runde 4. Geändert: Treppen mit Datum, Bezahlseite mit drei statt fünf Zeilen. Berechtigt, nicht schwächer. Echte Regeln. Es fehlen: „getippter Preis bleibt“ aus O4 (nur der Vorschlag ist getestet), O5, O9.
+- Die Kern-Tests liefen hier nicht („skipped“), aber für genau diesen Kern (`c7631cc2e`) im Lauf 51381189771: 106 Tests, 0 Fehler.
+
+**Nur am iPhone:** Wischen gegen Rollen, Fokus auf „Rückgängig“ mit VoiceOver, Ziehen bei offener Tastatur, echte Shops in zwei Währungen, Mitteilung im Hintergrund, Kauf und Test-Erinnerung.
+**Braucht den Inhaber:** Name, Anschrift und E-Mail auf Datenschutz- und Hilfeseite; Datenschutztext rechtlich prüfen lassen; Test nur beim Jahresabo in App Store Connect einrichten; sein Ja zum Einreichen.
+
+## Design Runde 6
+Noten: leicht/modern 9 · menschlich 9 · eigenständig 9 · Klarheit 8 · Handwerk 8
+
+**Muss bleiben:** Preistreppe auf gelber Wunschlinie als einzige Bildidee; die Linie, die beim Treffer nachgibt (2d, 8-treffer-dunkel); gelber Griff zum Ziehen mit gestrichelter alter Linie (4b); große dünne Preiszahl; Listen ohne Kästen; Preisschild (3); Dunkelansicht; Bezahlseite (7); Aufbau von „Wache“ (2) samt freiem Raum unten.
+
+**D1 – Der Laden fehlt genau dort, wo man kauft** (2d-wache-treffer, 8-treffer-dunkel, 11-treffer-klein, 4-detail)
+- Stört: „Ihr Preis ist da. 75,00 €“, aber nirgends steht, bei wem. Im Detail stehen zwei Läden über einem namenlosen „Zum Shop“.
+- Lösung: Knopftext „Zu shop-c.example“ (17 pt, eine Zeile, langer Name mittig gekürzt), immer der günstigste Laden. Beim Treffer zusätzlich zweite Zeile „bei shop-c.example · mit 4,90 € Versand“ (13 pt, vorhandenes Grau) statt nur „mit 4,90 € Versand“. Kein neues Element.
+- Abnahme: Auf 2d, 11-treffer-klein und 4-detail ist der Laden ohne Tippen lesbar und stimmt mit der fetten Ladenzeile überein.
+
+**D2 – „Gekauft“ hat zwei Gesichter** (5-gekauft, 9-gekauft-fr/-pl gegen 5b-gekauft-spaet)
+- Stört: Bei 8 Tagen schwebt „30 €“ mitten rechts im Bild und die Frist steht klein unten; bei 4 Tagen steht beides oben. Gleiche Aufgabe, anderer Leseweg; die frühe Fassung ist die unklarere.
+- Lösung: Immer Aufbau von 5b: Produkt 17 pt fett, „Noch 8 Tage“ 22 pt, „30 € zurückholen“ ca. 40 pt dünn, darunter Verlauf mit Klammer, Fristbalken, Knopf. Zahl neben der Klammer und zweites „Noch 8 Tage“ unten rechts entfallen; dort nur das Datum.
+- Abnahme: 5 und 5b sind bis auf Knick, Fristpunkt, Tage und Datum deckungsgleich, auch FR und PL.
+
+**D3 – Link-Seite wirkt unfertig** (3c-link)
+- Stört: rund 370 pt Leere zwischen Feld und blassem, kaum lesbarem Knopf ganz unten.
+- Lösung: Leeres Feld = nur Feld, darunter voller Knopf „Link einfügen“ (58 pt hoch, #007C83, Schrift weiß), 16 pt Abstand; „Einfügen“ im Feld und Fußknopf entfallen. Nach dem Einfügen wird derselbe Knopf zu „Preis von der Seite holen“. Hilfe auf einen Satz: „Klappt es bei einem Shop nicht, tragen Sie den Preis von Hand ein.“
+- Abnahme: Ein kräftiger Knopf direkt unter dem Feld, keine blasse Fläche am unteren Rand.
+
+**D4 – Größte Schrift im Detail zu eng** (10-detail-groesste-schrift)
+- Stört: „Shops“ klebt unter „Alles“ (rund 10 pt), das Aktualisieren-Zeichen bleibt winzig (rund 12 pt neben 26-pt-Text), „93,90 €“ wächst kaum mit.
+- Lösung: 28 pt Abstand vor „Shops“; Zeichen in Textgröße (mindestens 22 pt); „93,90 €“ so groß wie „17. Nov.“.
+- Abnahme: Klarer Abstand zwischen Zeitraum und Shops; Zeichen so hoch wie die Schrift daneben.
+
+**D5 – Markenzeichen: die Linie schlägt an** (1-willkommen, 2d, 8-treffer-dunkel)
+- Stört: Die beste Idee der App, die nachgebende Linie, fehlt beim ersten Eindruck: Auf 1 liegt der Punkt auf einer starren Linie.
+- Lösung: Auf 1 zeichnet sich die Treppe in 1,2 s, der Punkt fällt, die gelbe Linie gibt 20 pt nach, schwingt zweimal wie eine angeschlagene Saite aus und bleibt in der Mulde stehen; dazu ein leichter Tastimpuls. Exakt dieselbe Bewegung einmalig beim echten Treffer, sonst nirgends. „Bewegung reduzieren“: gleich Endbild.
+- Abnahme: Standbild 1 zeigt dieselbe Mulde wie 2d; 2 bleibt gerade, weil der Preis noch nicht erreicht ist.

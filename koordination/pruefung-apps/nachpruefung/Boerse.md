@@ -162,3 +162,72 @@ Abnahme: keine Zeile beginnt mit „·“; auf `10-position` ist „So ist Ihr B
 Lösung: dunkle Menüleiste #0D1114 statt #000000 (harte Kante), dunkle Einblendung #171D21 statt fast gleicher Grundfarbe (`3b-belegzeile-dunkel`). „0,14 €“ dünn in 44 wie alle Hauptzahlen, jetzt fett. „+ 1.734,00 €“ in 17 #0F1A1D statt kleiner als die Zeilen daneben. „Ordergebühr“ aus „Weitere Begriffe“ streichen, steht direkt darüber. „Gewicht im Depot“ ohne grauen Kasten. Bezahlseite: Tabellenzeile „Positionen“ nicht halb durchsichtig hinter dem Knopf, 16 Abstand.
 Abnahme: keine Kante zwischen Seite und Leiste im Dunkeln; alle Hauptzahlen gleich dünn; keine halbe Zeile.
 **Bilder, die nicht zum selben Stand zu gehören scheinen:** `3-depot-oesterreich`: Abstand Titel zu „Depotwert“ rund 22 kleiner als bei `3-depot` und `3-depot-dunkel`, alles darunter höher. `9-en-depot`: Datum steht im Link statt in der Zeile „Portfolio value“, also anderer Aufbau. Beide neu aufnehmen oder Abweichung im Bau beheben. Kein Fehler, aber verwirrend: „9 Belege“ (Depot) und „16 Belege“ (`7-ich`).
+
+
+# Boerse (Belego): Funktionsprüfung Runde 7
+24.12. · `de338fdea` gegen `4461e1574` · Pfade ab `Apps/Boerse/`, V = `Sources/Views/`. Nur Quelltext, Tests, Protokoll und Fotos gelesen, einzelne Regeln in Python nachgerechnet (`boerse_check.py` daneben); nichts bedient.
+
+**Urteil: NICHT BESTANDEN.** Drei mittlere Punkte (B1 bis B3), nichts Schweres. Alle drei sind älter als dieser Umbau und wurden bisher übersehen. O1 ist behoben.
+
+**O1 behoben:** `DepotView.quellen` (V`DepotView.swift:359`) zählt nur Belege gehaltener Papiere und erkennt Handbuchungen und Handkurse. Ein Beleg und vier Positionen von Hand ergeben „1 Beleg und eigene Eingaben“, auch „Ich“ zählt so. Test mit gemischtem Depot vorhanden (`Tests/WirkungTests.swift:489`). Nicht widerlegbar.
+
+## Offene Punkte
+| ID | Schwere | Befund und Beleg | Lösung |
+|---|---|---|---|
+| B1 | **mittel** | **Zahl mit drei Nachkommastellen wird das Tausendfache, wo der Punkt das Komma ist** (Englisch; iPhone mit Region Schweiz). Die App füllt das Feld selbst mit „0.587“ oder „92.344“, beim Speichern macht `DokumentLeser.zahl` (`Sources/DokumentLeser.swift:527-530`) daraus 587 Stück oder 92.344 € Kurs. Betroffen: alle Felder beim Erfassen (V`ErfassenView.swift:478-482,595-600`), Buchung korrigieren (`:460`), Kurs und TER der Position (V`PositionView.swift:385,395`: dort genügt „Speichern“ ohne Änderung), TER-Frage (V`ErfassenView.swift:101`). Beim Beleg warnt nur die Rechenprobe, Speichern geht trotzdem; bei Korrektur, Handeingabe und Kurs warnt nichts. Drei Stellen sind üblich, sogar das Beispieldepot hat 92,344. Auf einem Schweizer Beleg liest auch die Texterkennung „CHF 102.345“ als 102345. Der Erbauer hat nur „Ich“ repariert | Eine Funktion `eingabe(_:locale:)` für alle Felder: Dezimal- und Tausenderzeichen der App-Sprache, dazu das Zeichen der iPhone-Tastatur. `zahl` nur noch für Belegtext, bei CHF-Belegen mit Punkt als Komma. Kurs nur übernehmen, wenn der Text geändert wurde. Test: `genau` und `eingabe` hin und zurück für 0,587 · 10,125 · 92,344 in 8 Sprachen und de_CH |
+| B2 | **mittel** | **Österreich: „Einbehaltene KESt“ lässt die KESt aus Verkäufen weg.** `freibetrag` nimmt nur Ausschüttungen (`Sources/Rechner.swift:247,375-379`), obwohl die Steuer des Verkaufsbelegs gespeichert ist. Verkauf mit 100 € KESt und Dividende mit 27,50 € zeigen 27,50 € statt 127,50 €. Das Blatt darunter zählt den Verkaufsgewinn aber bei den Erträgen mit. Betrifft zahlende Nutzer nach jedem Verkauf mit Gewinn | Für AT `steuern` aus Verkäufen dazuzählen; CH unverändert (Verrechnungssteuer nur auf Erträge). Test mit Verkauf und Dividende |
+| B3 | **mittel** | **Ladentext verspricht in 7 Sprachen, was der Leser nicht kann.** Französisch „avis d’opéré“, Spanisch, Polnisch usw. (`STORE.md:61,98,135,172,209,246,283`; auch in der App: `fr.lproj:248`). Gesucht wird nur nach deutschen Wörtern (`Sources/DokumentLeser.swift:340-359`). Ein nachgebauter französischer Beleg ergibt nur Kennung und Name; das reicht als „gelesen“ und verbraucht eine von drei Gratis-Auslesungen (V`ErfassenView.swift:275-279`) | „Liest Abrechnungen in deutscher Sprache (Deutschland, Österreich, Schweiz)“ in Ladentext, Erfassen und Hilfe, 8 Sprachen. Gratis-Auslesung erst zählen, wenn Art und Stück oder Betrag gelesen sind |
+| B4 | klein | **Teilfreistellung fehlt.** Aktienfonds zählen voll statt zu 70 % (`Rechner.swift:182-186,246`). Beispieldepot: 480 € statt rund 445 €. Weicht zur vorsichtigen Seite ab und heißt „Schätzung“, nennt den Grund aber nirgends; „übersteigen den Freistellungsauftrag“ kann falsch erscheinen | In `allowance.note` für Deutschland: „Die Teilfreistellung für Fonds (bei Aktienfonds 30 %) und die Vorabpauschale sind nicht berücksichtigt.“ |
+| B5 | klein | **Falsch gespeicherter Freistellungsauftrag „1“** (alter Fehler auf Englisch) bleibt stehen. Er ist erkennbar: Einen Auftrag über 1 € oder 2 € vergibt praktisch niemand | Einmal beim Start: genau 1 → 1.000, genau 2 → 2.000 |
+| B6 | klein | **Derselbe Verkauf mit zwei Beträgen:** in der Position vor Steuern (`Rechner.swift:488`), unter „Belege“ nach Steuern (`Sources/Depotblatt.swift:38`) | In V`PositionView.swift:184` auch `Depotblatt.ausmachend` der Buchung zeigen |
+| B7 | klein | **Ladentext: Test für „monatlich oder jährlich“** (`STORE.md:43` und 7 Sprachen). Die Bezahlseite bietet ihn beim Monatsabo nicht an (Foto 8) | „jährlich mit 7 Tagen gratis oder monatlich“ |
+| B8 | klein | **Webseiten ungenau** (`docs/belego/`): Datenschutz nennt erst Fotos und PDFs als gespeichert, dann „nicht aufbewahrt“. „Alle Daten“ löscht der Knopf nicht: Land, Auftrag, Gebühr und Sprache bleiben (V`ProfilView.swift:289`). Hilfe spricht noch von „Freibetrag-Uhr“ | Fotos und PDFs aus der Aufzählung nehmen; Löschen ergänzt die Einstellungen; „Freistellungsauftrag“ |
+| B9 | klein | **Kleine Texte:** „Laut Ihren … Auszügen“ (`analysis.source`), Auszüge liest die App nicht, Kurse können von Hand sein. „Von Hand eingeben … immer frei“ endet bei der elften Position. VoiceOver sagt bei „Auswertung“ und „Verkaufte Positionen“ „Erklärung öffnen“ (V`DepotView.swift:552`). Beispieldepot Schweiz zieht 35 % Verrechnungssteuer auf deutsche und irische Papiere ab, die fällt nur auf Schweizer Erträge an | „Laut Ihren Belegen und Eingaben“; „bis 10 Positionen“; Hinweis als Wert übergeben; im Beispiel für CH 0 |
+
+## Durchgesehen, in Ordnung
+- **Unterschied zum Kaufpreis:** alle Bedingungen aus G stehen im Code und einzeln im Test; nach dem ersten Beleg keine Zeile. 27.380,50 − 22.155,00 = 5.225,50 €, Gutschriften 479,95 € netto. Der Rechenkern ist unverändert: Teilverkauf nach Durchschnitt, verkaufte Papiere, Reihenfolge am selben Tag. Durchschnitt statt FIFO sagt nur „Verkaufte Positionen“.
+- **Jahreswechsel, Beispieldepot, alte Daten:** Uhr stellt sich um Mitternacht; der erste eigene Beleg entfernt alles Beispielhafte und beendet dessen Plus. Keine gespeicherten Felder oder Schlüssel geändert.
+- **Funktionen:** selbst verglichen, keine verloren, kein toter Knopf. Einen Tipp weiter liegen Kurs und Gebühr je Kauf, Steuer je Gutschrift und Steuerhinweis. Zeitraum der Ausschüttungen je Position entfiel.
+- **Datenschutz:** Die App sendet nichts. `AnalysisClient` ist die einzige Netzstelle des Kerns und wird hier nicht benutzt, also gehen auch Sprache, Land und Kennung nicht hinaus. „Nur auf diesem iPhone“ stimmt in 8 Sprachen. „Nur das Foto“ steht nur in der internen `LEITBILD.md:119`.
+- **Beratung:** keine Empfehlung oder Zusage gefunden; Gewichtssatz und Annahmen sind gekennzeichnet.
+- **Bezahlseite:** Preis, erste Abbuchung, Verlängerung, Kündigung und Erinnerung an Tag 5 stimmen mit dem Code überein.
+- **Bedienhilfen, Sprachen:** Anteil je Position in der VoiceOver-Beschriftung, „Bewegung reduzieren“ überall abgefragt, Texte in 8 Sprachen vollständig (`check_strings.py`).
+
+## Tests und Lauf
+- 64 Namen in Runde 4, jetzt 85: keiner verschwunden, 21 neu. Angepasst: `testDepotSourceSaysWhereTheValueComesFrom` (neue Regel, nicht schwächer) und `testBandAndColumnsAreTrueToScale` (Säulenhöhe, gleichwertig). Echte Regeln. Lücken: `testGermanNumbersAndISINCheckDigit` schreibt „2.960“ = 2960 fest, kein Test speichert drei Nachkommastellen auf Englisch oder für die Schweiz; keiner prüft KESt aus Verkäufen.
+- **Lauf 51438120534 selbst gelesen:** grün, Prüfstand `732782e1d`, 85 Tests, 0 Fehler. App-Ordner (`7f793e9cf`) und `Packages` (`c7631cc2e`) haben dieselbe Git-Kennung wie der Endstand. Die Kern-Tests liefen dort nicht.
+
+## Nur am iPhone prüfbar
+Echte Belege, Kamera, Kauf, Mitteilung an Tag 5, VoiceOver, Bewegungen, Uhr nach Mitternacht; B1 auf einem Gerät mit Region Schweiz.
+## Braucht den Inhaber
+Anonymisierte echte Abrechnungen (DE, AT, CH). Entscheidung zu B3: Ladenländer und Sprachen. Test nur beim Jahresabo einrichten. Name, Anschrift und E-Mail auf den Webseiten. Rechtsprüfung laut `APP.md:43`.
+
+## Design Runde 6
+Noten: leicht/modern 8 · menschlich 9 · eigenständig 8 · Klarheit 8 · Handwerk 7
+
+**Muss bleiben:** Depot als Blatt auf einem Belegstapel (3-depot); Textmarker als einzige Zierde; kein Kursrausch, kein Rot/Grün; Rechnung „5 × 126,10 € = 630,50 €“ unter dem Beleg (3b); Depotwert zum Nachrechnen (3c); 100 Punkte für 100 € (3d); „Wofür sind die 1,50 €?“ (6); Marker-Weg vom Beleg zum Depot (2-startplan); Dunkelansicht.
+
+**D1 – Prüfen ist die wichtigste Seite und sieht aus wie ein Systemformular** (4b-pruefen)
+- Stört: kein Beleg zu sehen, gegen den man prüfen könnte; Beträge roh als „126,1“, „630,5“, „1,5“; Name abgeschnitten („Vanguard FTSE All-…“); „bitte / prüfen“ bricht winzig um; Hinweis blassgrau; Speichern nicht sichtbar; andere Ränder (33 statt 21 pt) als alle anderen Seiten.
+- Lösung: Titel „Stimmt das so?“ (28 pt, wie andere Seiten). Darunter der Ausschnitt des fotografierten Belegs, 140 pt hoch, Rahmen 1 pt #BFD5DB; der Marker #CFE8F1 liegt auf der Zeile, die unten gerade gewählt ist. Dann ein Blatt wie in 3b: Wertpapier (zweizeilig erlaubt), Datum, Stück 5, Kurs 126,10 €, Kurswert 630,50 €, Gebühr 1,50 €. Haken entfallen; nur Unsicheres trägt rechts „Steuern prüfen“ in #A3195B, 15 pt, und steht zuoberst. ISIN, Art, Uhrzeit unter „Weitere Angaben“. Fester Fußknopf „Speichern“, 58 pt, #005A6B.
+- Abnahme: Beleg und Zahlen gleichzeitig sichtbar, jeder Betrag mit zwei Stellen und €, nichts gekürzt, Speichern ohne Scrollen, 21 pt Seitenrand.
+
+**D2 – Marker streicht Text durch statt ihn zu markieren** (1-begruessung, 2-startplan, 2c-leer, 3b-belegzeile hell/dunkel, 3c-depotwert, 6-wissen, 8-bezahlseite)
+- Stört: In kleinen Zeilen ist der Marker nur rund 6 pt hoch, läuft durch die untere Schrifthälfte und durch die leere Mitte; das wirkt wie „gestrichen“, bei Geldbeträgen das falsche Signal. In 2-startplan sieht er aus wie ein Rohr.
+- Lösung: Bei Zeilen bis 20 pt Schrift Marker 22 pt hoch, volle Zeilenhöhe hinter dem Text, durchgehend von 6 pt vor bis 6 pt nach dem Text, Enden leicht schräg wie bei der großen Zahl. Hell #DDF0F6, dunkel #164650. In 2-startplan ebenfalls 22 pt, in der Kurve außen ohne harte Innenkante. Große Zahlen unverändert.
+- Abnahme: Kein Buchstabe wird von einer Farbkante geschnitten; Zeile wirkt hervorgehoben, auch dunkel und zweizeilig auf 9-pl-erfassen.
+
+**D3 – Nach dem ersten Beleg endet der Weg** (3a-ein-beleg)
+- Stört: Halbe Seite leer; der Balken mit nur einem Teil sagt nichts; 630,50 € steht doppelt; kein nächster Schritt.
+- Lösung: Bei einer Position Balken weglassen. In der Zeile statt des doppelten Betrags „5 × 126,10 €“. Unter „1 Beleg“ und „Freistellungsauftrag“ mit 28 pt Abstand Knopf „Nächsten Beleg erfassen“ (58 pt, #005A6B); verschwindet ab dem dritten Beleg.
+- Abnahme: 630,50 € nur einmal, ein klarer Hauptknopf; 3-depot unverändert.
+
+**D4 – Begrüßung verspricht Erklären, zeigt es aber nicht** (1-begruessung, 11-begruessung)
+- Stört: „Belego erklärt jede Zeile“ steht unter einem unerklärten Beleg, darunter rund 320 pt leer.
+- Lösung: Marker auf „Ordergebühr 1,50 €“, darunter mit 20 pt Abstand die Antwort aus 6: „Wofür sind die 1,50 €?“ (22 pt fett) und „Ihre Bank berechnet sie für die Ausführung des Kaufs.“ (17 pt). Alter Satz wird kürzer: „Foto rein, jede Zeile erklärt.“ direkt unter dem Titel.
+- Abnahme: Frage und Antwort stehen sichtbar beim markierten Betrag, auch auf dem kleinen Gerät ohne Scrollen.
+
+**D5 – Markenzeichen: die Zahl führt zu ihren Belegen** (3e-position, 3e-position-dunkel)
+- Stört: Der Marker-Weg aus 2-startplan, die beste eigene Idee, kommt im Alltag nie wieder vor. Auf 3e muss man selbst merken, dass 5 + 20 + 60 die 85 Stück sind, und die Zeilen zeigen nicht, dass Belege dahinterliegen.
+- Lösung: „85 Stück“ unter der großen Zahl markieren; Marker läuft am rechten Rand (8 pt breit, #CFE8F1, 6 pt neben den Zeilen) hinunter zu einer neuen Summenzeile „= 85 Stück“ / „9.180,00 €“ unter den drei Käufen, gleiches Markerband. Zeile „Anschaffungswert“ unten entfällt, ihr Zusatz „mit 11,30 € Gebühren“ wandert in die Summenzeile. Jede Kaufzeile bekommt einen Pfeil und öffnet ihren Beleg (3b). Beim Öffnen zeichnet sich der Weg einmal in 0,6 s.
+- Abnahme: Von „85 Stück“ führt ein durchgehender Marker zur Summe, kein Betrag wird verdeckt; größte Schrift: nur die zwei Markierungen ohne Randweg.
