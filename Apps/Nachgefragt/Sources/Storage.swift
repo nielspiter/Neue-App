@@ -6,7 +6,13 @@ import Observation
 @Observable
 final class NoteStore {
     private(set) var notes: [Zettel] = []
+    /// Der letzte Stand ließ sich nicht sichern (z. B. Speicher voll). Die Ansicht sagt es, statt still zu verlieren.
+    private(set) var saveFailed = false
+    /// Die Datei ist da, war beim Start aber nicht lesbar (iPhone noch gesperrt). Bis sie gelesen ist, wird nichts überschrieben.
+    @ObservationIgnored private var isUnread = false
     private let fileURL: URL
+    /// Beschädigte Datei, zur Seite gelegt statt überschrieben.
+    private let damagedURL: URL
 
     /// `directory`: Ordner für die Datei (Tests geben einen eigenen Ordner an).
     init(directory: URL? = nil) {
@@ -16,7 +22,19 @@ final class NoteStore {
         let folder = base.appendingPathComponent("Nachgefragt", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         fileURL = folder.appendingPathComponent("zettel.json")
-        notes = Self.read(fileURL)
+        damagedURL = folder.appendingPathComponent("zettel-beschaedigt.json")
+        load()
+    }
+
+    /// Nach dem Entsperren oder bei der Rückkehr in die App: nachholen, was beim Start nicht lesbar war.
+    func reloadIfNeeded() {
+        guard isUnread else { return }
+        let added = notes
+        load()
+        guard !isUnread, !added.isEmpty else { return }
+        let known = Set(notes.map(\.id))
+        notes += added.filter { !known.contains($0.id) }
+        sortAndSave()
     }
 
     /// Neuester Zettel einer Art (für „Zuletzt gefragt“).
@@ -34,10 +52,19 @@ final class NoteStore {
         sortAndSave()
     }
 
-    /// Ersetzt den Inhalt eines Zettels (z. B. nach „Nochmal einfacher“). Datum und Frage bleiben.
+    /// Ersetzt den Inhalt eines Zettels (z. B. nach „Nochmal einfacher“). Datum, Frage und die Fassung davor bleiben.
     func replaceNote(id: UUID, with note: HelperNote) {
         guard let index = notes.firstIndex(where: { $0.id == id }) else { return }
+        notes[index].previous = notes[index].note
         notes[index].note = note
+        save()
+    }
+
+    /// Zurück zur Fassung davor; noch einmal getippt, kommt die neue wieder.
+    func swapWithPrevious(id: UUID) {
+        guard let index = notes.firstIndex(where: { $0.id == id }), let previous = notes[index].previous else { return }
+        notes[index].previous = notes[index].note
+        notes[index].note = previous
         save()
     }
 
@@ -48,7 +75,9 @@ final class NoteStore {
 
     func deleteAll() {
         notes.removeAll()
-        try? FileManager.default.removeItem(at: fileURL)
+        isUnread = false
+        saveFailed = false
+        for url in [fileURL, damagedURL] { try? FileManager.default.removeItem(at: url) }
     }
 
     private func sortAndSave() {
@@ -57,34 +86,61 @@ final class NoteStore {
     }
 
     private func save() {
+        if isUnread {
+            reloadIfNeeded()
+            // Immer noch nicht lesbar: nichts überschreiben, der Nutzer bekommt den Hinweis.
+            guard !isUnread else { saveFailed = true; return }
+        }
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        guard let data = try? encoder.encode(notes) else { return }
-        try? data.write(to: fileURL, options: [.atomic, .completeFileProtection])
+        do {
+            try encoder.encode(notes).write(to: fileURL, options: [.atomic, .completeFileProtection])
+            saveFailed = false
+        } catch {
+            saveFailed = true
+        }
     }
 
-    private static func read(_ url: URL) -> [Zettel] {
-        guard let data = try? Data(contentsOf: url) else { return [] }
+    private func load() {
+        isUnread = false
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return }
+        guard let data = try? Data(contentsOf: fileURL) else {
+            isUnread = true
+            return
+        }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return ((try? decoder.decode([Zettel].self, from: data)) ?? []).sorted { $0.date > $1.date }
+        let entries = try? decoder.decode([ReadableEntry].self, from: data)
+        let readable = entries?.compactMap(\.zettel) ?? []
+        if entries == nil || readable.count < (entries?.count ?? 0) {
+            // Etwas ist beschädigt: Original aufheben und mit allem weitermachen, was lesbar ist.
+            try? data.write(to: damagedURL, options: [.atomic, .completeFileProtection])
+        }
+        notes = readable.sorted { $0.date > $1.date }
     }
 }
 
+/// Ein Eintrag der Datei; ein beschädigter Zettel reißt die anderen nicht mit.
+private struct ReadableEntry: Decodable {
+    let zettel: Zettel?
+    init(from decoder: Decoder) throws { zettel = try? Zettel(from: decoder) }
+}
+
 /// Fragen pro Tag: ohne Abo 3 gratis, mit Abo eine faire Tagesgrenze (Bauhandbuch Schritt 4: kein Minus beim Vielnutzer).
-/// Gezählt wird nur eine gelungene Antwort, auch „Nochmal einfacher“ und „Ausführlicher“ (jede kostet einen KI-Aufruf).
+/// Gezählt wird nur eine gelungene Antwort (nicht bei Notfall oder Krise und nicht bei einer schon gespeicherten), auch „Nochmal einfacher“ und „Ausführlicher“ (jede kostet einen KI-Aufruf).
 struct DailyAllowance {
     static let freePerDay = 3
     /// Annahme bis zur Kostenmessung des Rezepts `askhelper` (siehe APP.md).
     static let premiumPerDay = 40
 
     let defaults: UserDefaults
-    var calendar: Calendar = .current
+    let calendar: Calendar
 
     static let dayKey = "allowance.day"
     static let countKey = "allowance.count"
 
-    init(defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+    /// `autoupdatingCurrent`: folgt auf Reisen der neuen Zeitzone, ohne dass die App neu startet.
+    init(defaults: UserDefaults = .standard, calendar: Calendar = .autoupdatingCurrent) {
         self.defaults = defaults
         self.calendar = calendar
     }
@@ -207,13 +263,17 @@ struct TrustedPerson: Equatable {
     var name: String
     var phone: String
 
-    var isSet: Bool { !digits.isEmpty }
+    /// Ab drei Ziffern gilt die Nummer als eingetragen.
+    var isSet: Bool { digits.filter { $0 != "+" }.count >= 3 }
 
-    /// Nur Ziffern und ein führendes Plus, für `sms:` und `tel:`.
+    /// Nur Ziffern und ein führendes Plus, für `sms:` und `tel:`. Bei „+49 (0) 171 …“ fällt die eingeklammerte Null weg,
+    /// sonst wäre die Nummer falsch.
     var digits: String {
         let trimmed = phone.trimmingCharacters(in: .whitespaces)
+        let isInternational = trimmed.hasPrefix("+") || trimmed.hasPrefix("00")
+        let cleaned = isInternational ? trimmed.replacingOccurrences(of: "(0)", with: "") : trimmed
         let plus = trimmed.hasPrefix("+") ? "+" : ""
-        return plus + trimmed.filter(\.isNumber)
+        return plus + cleaned.filter { $0.isASCII && $0.isNumber }
     }
 
     var displayName: String {

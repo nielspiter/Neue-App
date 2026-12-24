@@ -61,6 +61,7 @@ struct RootView: View {
                 // Sprache sofort umschalten: Inhalt neu zeichnen, Menü und geöffnete Seiten bleiben.
                 .id(language)
                 BottomMenu(selection: $tab)
+                    .id(language)
             }
             .background(Look.paper.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
@@ -84,7 +85,11 @@ struct RootView: View {
         }
         .onChange(of: asker.path) { _, path in
             if path.isEmpty { reader.stop() }
+            asker.clearNotices()
         }
+        // Eine Fehlermeldung gehört zu der Seite, auf der sie entstanden ist.
+        .onChange(of: tab) { _, _ in asker.clearNotices() }
+        .reviewPrompt(core: core, isBusy: isBusy)
         .onChange(of: asker.openTab) { _, wanted in
             guard let wanted else { return }
             tab = wanted
@@ -100,6 +105,11 @@ struct RootView: View {
             if ScreenshotSupport.opensProfile { asker.path = [.profile] }
             if ScreenshotSupport.showsConsent { asker.showsConsent = true }
         }
+    }
+
+    /// Apples Bewertungsfrage nie über einer offenen Antwort, während des Vorlesens oder einer laufenden Frage.
+    private var isBusy: Bool {
+        asker.isWorking || !asker.path.isEmpty || reader.state != .idle || asker.showsConsent
     }
 
     private var header: some View {
@@ -119,7 +129,7 @@ struct RootView: View {
     }
 }
 
-/// Knopf „Profil“ oben rechts: Wort im 3-pt-Rahmen.
+/// Knopf „Profil“ oben rechts: ein Wort, kein Symbol.
 struct ProfileButton: View {
     let action: () -> Void
 
@@ -167,10 +177,10 @@ struct BottomMenu: View {
                     .foregroundStyle(isSelected ? Look.accent : Look.mute)
                     .padding(.horizontal, 4)
                     .frame(maxWidth: .infinity, minHeight: 60)
-                        .contentShape(Rectangle())
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityShowsLargeContentViewer()
+                .accessibilityShowsLargeContentViewer { Label(tab.title, systemImage: tab.symbol) }
                 .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
             }
         }

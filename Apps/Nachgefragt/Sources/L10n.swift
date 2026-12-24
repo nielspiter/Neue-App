@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotoCore
 
 /// Sprachen der App (SOLL.md Abschnitt 5): „Wie das iPhone“ und acht Sprachen, sofort umschaltbar im Profil.
 /// Die Antwort-Sprache der KI folgt der App-Sprache (siehe `apply()`).
@@ -46,15 +47,17 @@ enum AppLanguageChoice: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// Locale für Zahlen und Datum in der gewählten Sprache (Region des iPhones bleibt erhalten).
-    static var locale: Locale {
-        if current == .system { return .current }
+    static var locale: Locale { locale(for: current) }
+
+    static func locale(for choice: AppLanguageChoice) -> Locale {
         let region = Locale.current.region?.identifier
-        return Locale(identifier: region.map { "\(resolvedCode)_\($0)" } ?? resolvedCode)
+        let code = resolve(choice: choice, preferred: Locale.preferredLanguages)
+        return Locale(identifier: region.map { "\(code)_\($0)" } ?? code)
     }
 
-    /// Nach einer Auswahl aufrufen. Der Kern schickt die Sprache aus `Locale.preferredLanguages` an die KI;
-    /// darum setzt die App die bevorzugte Sprache dieser App (nur diese App, nicht das iPhone).
-    /// Texte der App wechseln sofort; Texte des Kerns (Bezahlseite, Zustimmung) beim nächsten Start.
+    /// Nach einer Auswahl aufrufen. Alle Texte der App und des Kerns (Bezahlseite, Profil) wechseln sofort.
+    /// `AppleLanguages` gilt nur für diese App und sorgt dafür, dass auch Apples Fragen nach Kamera und Mikrofon
+    /// ab dem nächsten Start in dieser Sprache kommen.
     static func apply(_ choice: AppLanguageChoice, defaults: UserDefaults = .standard) {
         defaults.set(choice.rawValue, forKey: storageKey)
         if choice == .system {
@@ -62,6 +65,19 @@ enum AppLanguageChoice: String, CaseIterable, Identifiable, Sendable {
         } else {
             defaults.set([choice.rawValue], forKey: "AppleLanguages")
         }
+        syncCore()
+    }
+
+    /// Texte des Kerns und Antwortsprache der KI an die App-Sprache angleichen. Beim Start und nach jedem Wechsel.
+    static func syncCore() {
+        CoreText.apply(language: resolvedCode, overrides: AppRecipe.coreTexts)
+    }
+
+    /// „Alle Daten löschen“: wieder wie das iPhone.
+    static func reset(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: storageKey)
+        defaults.removeObject(forKey: "AppleLanguages")
+        syncCore()
     }
 }
 

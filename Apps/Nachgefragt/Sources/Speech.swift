@@ -10,64 +10,96 @@ import Observation
 final class SpeechInput {
     enum Status: Equatable {
         case idle
+        /// Erlaubnis und Mikrofon werden vorbereitet.
+        case starting
         case listening
+        /// „Fertig“ ist getippt; die letzten Wörter werden noch erkannt.
+        case finishing
         /// Keine Erlaubnis für Mikrofon oder Spracherkennung.
         case denied
-        /// Diese Sprache kann das iPhone nicht ohne Internet erkennen.
+        /// Diese Sprache kann das iPhone nicht ohne Internet erkennen, oder das Mikrofon ist gerade belegt.
         case unavailable
+        /// Es war nichts zu verstehen.
+        case nothingHeard
     }
 
     private(set) var status: Status = .idle
-    private(set) var transcript = ""
+    private var collector = TranscriptCollector()
 
-    private let engine = AVAudioEngine()
+    @ObservationIgnored private lazy var engine = AVAudioEngine()
     @ObservationIgnored private var request: SFSpeechAudioBufferRecognitionRequest? = nil
     @ObservationIgnored private var task: SFSpeechRecognitionTask? = nil
-    /// Wird mit dem fertigen Text aufgerufen, sobald der Nutzer „Fertig“ tippt.
-    @ObservationIgnored private var onFinish: ((String) -> Void)? = nil
+    /// Bekommt den erkannten Text und ob der Nutzer selbst „Fertig“ getippt hat.
+    @ObservationIgnored private var onFinish: ((String, Bool) -> Void)? = nil
+    /// Zählt die Aufnahmen. Rückrufe einer abgebrochenen Aufnahme werden daran erkannt und ignoriert.
+    @ObservationIgnored private var run = 0
 
+    var transcript: String { collector.text }
+    /// Das Mikrofon läuft.
     var isListening: Bool { status == .listening }
+    /// Zwischen Antippen und fertigem Text.
+    var isBusy: Bool { status == .starting || status == .listening || status == .finishing }
 
-    /// Zuhören beginnen. `onFinish` bekommt den erkannten Text (leer, wenn nichts verstanden wurde).
-    func start(languageCode: String, onFinish: @escaping (String) -> Void) {
-        guard status != .listening else { return }
+    /// Zuhören beginnen. `onFinish` wird nur mit verstandenem Text aufgerufen. Der zweite Wert ist `false`, wenn die Aufnahme
+    /// von selbst endete (Anruf, App verlassen, Störung): Dann gehört der Text ins Schreibfeld und wird nicht abgeschickt.
+    func start(languageCode: String, onFinish: @escaping (String, Bool) -> Void) {
+        guard !isBusy else { return }
+        run += 1
         self.onFinish = onFinish
-        transcript = ""
-        Task { await begin(languageCode) }
+        collector = TranscriptCollector()
+        status = .starting
+        let current = run
+        Task { await begin(languageCode, run: current) }
     }
 
-    /// Zuhören beenden und den Text weitergeben.
+    /// „Fertig“: Mikrofon aus, kurz auf die letzten Wörter warten, dann den Text weitergeben.
     func stop() {
-        guard status == .listening else { return }
+        guard status == .listening else {
+            if status == .starting { cancel() }
+            return
+        }
+        status = .finishing
+        stopEngine()
         request?.endAudio()
-        let text = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-        tearDown()
-        status = .idle
-        let finish = onFinish
-        onFinish = nil
-        finish?(text)
+        let current = run
+        Task {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            guard current == run, status == .finishing else { return }
+            finish(byUser: true)
+        }
     }
 
-    /// Abbrechen ohne Weitergabe (z. B. beim Verlassen der Seite).
+    /// Anruf, Wechsel in eine andere App: Mikrofon aus, das Gesagte bleibt erhalten, wird aber nicht abgeschickt.
+    func interrupt() {
+        switch status {
+        case .starting: break // Apples Frage nach der Erlaubnis liegt gerade darüber.
+        case .listening: finish(byUser: false)
+        default: break
+        }
+    }
+
+    /// Abbrechen ohne Weitergabe (beim Verlassen der Seite), auch wenn die Aufnahme erst noch beginnt.
     func cancel() {
-        guard status == .listening else { return }
+        guard isBusy else { return }
+        run += 1
         onFinish = nil
         tearDown()
         status = .idle
     }
 
-    func resetStatus() {
-        if status != .listening { status = .idle }
-    }
-
-    private func begin(_ code: String) async {
+    private func begin(_ code: String, run current: Int) async {
+        // Gibt es für die Sprache gar keine Erkennung, wird erst nicht um Erlaubnis gebeten.
+        guard let recognizer = SpeechBridge.recognizer(for: code) else {
+            if current == run { status = .unavailable }
+            return
+        }
         let allowed = await SpeechBridge.requestPermissions()
+        guard current == run, status == .starting else { return }
         guard allowed else {
             status = .denied
             return
         }
-        guard let recognizer = SFSpeechRecognizer(locale: SpeechBridge.locale(for: code)),
-              recognizer.supportsOnDeviceRecognition, recognizer.isAvailable else {
+        guard recognizer.supportsOnDeviceRecognition, recognizer.isAvailable else {
             status = .unavailable
             return
         }
@@ -78,7 +110,7 @@ final class SpeechInput {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.record, mode: .measurement, options: .duckOthers)
             try session.setActive(true, options: .notifyOthersOnDeactivation)
-            SpeechBridge.installTap(on: engine.inputNode, feeding: request)
+            guard SpeechBridge.installTap(on: engine.inputNode, feeding: request) else { throw MicrophoneBusy() }
             engine.prepare()
             try engine.start()
         } catch {
@@ -90,20 +122,79 @@ final class SpeechInput {
         status = .listening
         task = SpeechBridge.recognize(with: recognizer, request: request) { [weak self] text, isDone in
             Task { @MainActor in
-                guard let self, self.status == .listening else { return }
-                if let text { self.transcript = text }
-                if isDone { self.stop() }
+                guard let self, self.run == current else { return }
+                guard self.status == .listening || self.status == .finishing else { return }
+                if let text { self.collector.add(text) }
+                if isDone { self.finish(byUser: self.status == .finishing) }
             }
         }
     }
 
-    private func tearDown() {
+    private func finish(byUser: Bool) {
+        run += 1
+        let text = collector.text
+        let done = onFinish
+        onFinish = nil
+        tearDown()
+        guard !text.isEmpty else {
+            status = .nothingHeard
+            return
+        }
+        status = .idle
+        done?(text, byUser)
+    }
+
+    private func stopEngine() {
         if engine.isRunning { engine.stop() }
         engine.inputNode.removeTap(onBus: 0)
+    }
+
+    private func tearDown() {
+        stopEngine()
         task?.cancel()
         task = nil
         request = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    /// Während eines Telefonats liefert das iPhone kein Mikrofon.
+    private struct MicrophoneBusy: Error {}
+}
+
+/// Setzt den gesprochenen Text zusammen. Die Erkennung auf dem iPhone fängt nach einer Sprechpause oft von vorn an und
+/// verwirft das vorher Gesagte (Apple-Entwicklerforum, Beiträge 762952 und 731761). Hier bleibt es erhalten.
+struct TranscriptCollector: Equatable {
+    private var finished: [String] = []
+    private var current = ""
+
+    init() {}
+
+    var text: String {
+        (finished + [current]).filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    mutating func add(_ partial: String) {
+        let new = partial.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Leere Zwischenstände dürfen nichts löschen.
+        guard !new.isEmpty else { return }
+        let before = finished.joined(separator: " ")
+        if !before.isEmpty, new.lowercased().hasPrefix(before.lowercased()) {
+            // Manchmal liefert das Endergebnis doch wieder alles: nicht doppelt aufschreiben.
+            finished = []
+        } else if startsOver(new) {
+            finished.append(current)
+        }
+        current = new
+    }
+
+    /// Neuer Anfang: viel kürzer als das Bisherige und mit einem anderen ersten Wort. Verbesserungen einzelner Wörter
+    /// ändern die Länge kaum und zählen darum nicht als neuer Anfang.
+    private func startsOver(_ new: String) -> Bool {
+        let oldWords = current.split(separator: " ")
+        let newWords = new.split(separator: " ")
+        guard oldWords.count >= 2, let first = newWords.first, let oldFirst = oldWords.first else { return false }
+        guard newWords.count * 2 <= oldWords.count else { return false }
+        return first.lowercased() != oldFirst.lowercased()
     }
 }
 
@@ -131,12 +222,25 @@ enum SpeechBridge {
         }
     }
 
-    static func installTap(on input: AVAudioInputNode, feeding request: SFSpeechAudioBufferRecognitionRequest) {
+    /// Spracherkennung für diese Sprache. Ob sie ohne Internet geht, prüft `SpeechInput` nach der Erlaubnis.
+    static func recognizer(for code: String) -> SFSpeechRecognizer? {
+        SFSpeechRecognizer(locale: locale(for: code))
+    }
+
+    /// Eigene Erklärseite nötig? Nur, wenn Apple gleich fragen wird und die Sprache überhaupt geht.
+    static func needsIntro(for code: String) -> Bool {
+        needsAsking && recognizer(for: code) != nil
+    }
+
+    /// `false`, wenn das iPhone gerade keinen Ton liefert (Telefonat); ein Aufruf mit leerem Format würde die App beenden.
+    static func installTap(on input: AVAudioInputNode, feeding request: SFSpeechAudioBufferRecognitionRequest) -> Bool {
         let format = input.outputFormat(forBus: 0)
+        guard format.sampleRate > 0, format.channelCount > 0 else { return false }
         input.removeTap(onBus: 0)
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
             request.append(buffer)
         }
+        return true
     }
 
     static func recognize(
@@ -149,75 +253,129 @@ enum SpeechBridge {
         }
     }
 
+    private static let usualLocales = ["de": "de-DE", "en": "en-GB", "fr": "fr-FR", "es": "es-ES", "it": "it-IT",
+                                       "pt": "pt-PT", "nl": "nl-NL", "pl": "pl-PL"]
+
     /// Sprache und Land für die Erkennung: Land des iPhones, wenn die Sprache passt, sonst ein übliches Land.
     static func locale(for code: String) -> Locale {
-        let fallback = ["de": "de-DE", "en": "en-GB", "fr": "fr-FR", "es": "es-ES", "it": "it-IT",
-                        "pt": "pt-PT", "nl": "nl-NL", "pl": "pl-PL"]
         if let region = Locale.current.region?.identifier {
             let candidate = Locale(identifier: "\(code)-\(region)")
             if SFSpeechRecognizer.supportedLocales().contains(where: { $0.identifier.replacingOccurrences(of: "_", with: "-") == "\(code)-\(region)" }) {
                 return candidate
             }
         }
-        return Locale(identifier: fallback[code] ?? "en-GB")
+        return Locale(identifier: usualLocales[code] ?? "en-GB")
     }
 
-    /// Stimme zum Vorlesen in der App-Sprache.
+    /// Stimme zum Vorlesen in der App-Sprache: erst die des eigenen Landes, dann die übliche der Sprache.
+    /// Nie einfach die erste Stimme der Liste, dort stehen auch Spaßstimmen.
     static func voice(for code: String) -> AVSpeechSynthesisVoice? {
         if let region = Locale.current.region?.identifier, let voice = AVSpeechSynthesisVoice(language: "\(code)-\(region)") {
             return voice
         }
-        return AVSpeechSynthesisVoice.speechVoices().first { $0.language.hasPrefix(code) }
-            ?? AVSpeechSynthesisVoice(language: code)
+        return AVSpeechSynthesisVoice(language: usualLocales[code] ?? code)
     }
 }
 
-/// Liest Zettel vor (Stimme des iPhones, ohne Internet).
+/// Liest Zettel vor (Stimme des iPhones, ohne Internet) und sagt, welches Stück gerade dran ist.
 @MainActor
 @Observable
 final class Reader {
-    private(set) var isSpeaking = false
+    enum State { case idle, speaking, paused }
 
-    private let synthesizer = AVSpeechSynthesizer()
+    private(set) var state: State = .idle
+    /// Kennung des Stücks, das gerade vorgelesen wird (zum Markieren).
+    private(set) var currentPart: String? = nil
+
+    @ObservationIgnored private let synthesizer = AVSpeechSynthesizer()
     @ObservationIgnored private var relay: ReaderRelay? = nil
+    @ObservationIgnored private var parts: [SpokenPart] = []
+    /// Noch offene Stücke; hält die Objekte fest, damit ihre Kennungen eindeutig bleiben.
+    @ObservationIgnored private var open: [(utterance: AVSpeechUtterance, part: String)] = []
 
     init() {
-        let relay = ReaderRelay { [weak self] speaking in
-            Task { @MainActor in self?.isSpeaking = speaking }
+        let relay = ReaderRelay { [weak self] event, id in
+            Task { @MainActor in self?.handle(event, id) }
         }
         self.relay = relay
         synthesizer.delegate = relay
     }
 
-    func speak(_ text: String, languageCode: String, rate: ReadingRate) {
-        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clean.isEmpty else { return }
+    func read(_ parts: [SpokenPart], languageCode: String, rate: ReadingRate) {
         stop()
+        guard !parts.isEmpty else { return }
+        self.parts = parts
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
         try? AVAudioSession.sharedInstance().setActive(true)
-        let utterance = AVSpeechUtterance(string: clean)
-        utterance.voice = SpeechBridge.voice(for: languageCode)
-        let base = AVSpeechUtteranceDefaultSpeechRate
-        utterance.rate = min(AVSpeechUtteranceMaximumSpeechRate, max(AVSpeechUtteranceMinimumSpeechRate, base * rate.factor))
-        isSpeaking = true
-        synthesizer.speak(utterance)
+        let voice = SpeechBridge.voice(for: languageCode)
+        let speed = min(AVSpeechUtteranceMaximumSpeechRate, max(AVSpeechUtteranceMinimumSpeechRate, AVSpeechUtteranceDefaultSpeechRate * rate.factor))
+        state = .speaking
+        open = parts.map { part in
+            let utterance = AVSpeechUtterance(string: part.text)
+            utterance.voice = voice
+            utterance.rate = speed
+            utterance.postUtteranceDelay = 0.25
+            return (utterance, part.id)
+        }
+        for entry in open { synthesizer.speak(entry.utterance) }
+    }
+
+    /// Tempo geändert: beim laufenden Stück im neuen Tempo weiterlesen.
+    func restart(languageCode: String, rate: ReadingRate) {
+        guard state != .idle else { return }
+        let from = parts.firstIndex { $0.id == currentPart } ?? 0
+        read(Array(parts[from...]), languageCode: languageCode, rate: rate)
+    }
+
+    func pause() {
+        guard state == .speaking else { return }
+        synthesizer.pauseSpeaking(at: .word)
+        state = .paused
+    }
+
+    func resume() {
+        guard state == .paused else { return }
+        synthesizer.continueSpeaking()
+        state = .speaking
     }
 
     func stop() {
-        if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
-        isSpeaking = false
+        guard state != .idle else { return }
+        open = []
+        synthesizer.stopSpeaking(at: .immediate)
+        endSession()
+    }
+
+    private func handle(_ event: ReaderRelay.Event, _ id: ObjectIdentifier) {
+        // Meldungen eines schon gestoppten Vorlesens gehören zu keinem offenen Stück mehr.
+        guard let index = open.firstIndex(where: { ObjectIdentifier($0.utterance) == id }) else { return }
+        switch event {
+        case .started:
+            currentPart = open[index].part
+        case .ended:
+            open.remove(at: index)
+            if open.isEmpty { endSession() }
+        }
+    }
+
+    private func endSession() {
+        state = .idle
+        currentPart = nil
+        // Musik oder Radio wieder in normaler Lautstärke.
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 }
 
-/// Meldet Anfang und Ende des Vorlesens an den `Reader`.
+/// Meldet Anfang und Ende jedes Stücks an den `Reader`.
 final class ReaderRelay: NSObject, AVSpeechSynthesizerDelegate {
-    private let onChange: @Sendable (Bool) -> Void
+    enum Event: Sendable { case started, ended }
+    private let onEvent: @Sendable (Event, ObjectIdentifier) -> Void
 
-    init(onChange: @escaping @Sendable (Bool) -> Void) {
-        self.onChange = onChange
+    init(onEvent: @escaping @Sendable (Event, ObjectIdentifier) -> Void) {
+        self.onEvent = onEvent
     }
 
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) { onChange(true) }
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) { onChange(false) }
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) { onChange(false) }
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) { onEvent(.started, ObjectIdentifier(utterance)) }
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) { onEvent(.ended, ObjectIdentifier(utterance)) }
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) { onEvent(.ended, ObjectIdentifier(utterance)) }
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
 @main
@@ -8,10 +9,13 @@ struct NachgefragtApp: App {
     @State private var asker = Asker()
     @State private var reader = Reader()
     @AppStorage(Prefs.textSize) private var textSize = TextSize.large.rawValue
+    @AppStorage(AppLanguageChoice.storageKey) private var language = AppLanguageChoice.system.rawValue
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         ScreenshotSupport.prepare()
         let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoNotes.data(for: .question))
+        AppLanguageChoice.syncCore()
         _core = State(initialValue: services)
     }
 
@@ -20,7 +24,11 @@ struct NachgefragtApp: App {
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
-                onAnswers: { AppRecipe.apply($0) },
+                onAnswers: {
+                    AppRecipe.apply($0)
+                    // Nach „Begrüßung neu starten“ geht es auf der Startseite weiter, nicht im Profil.
+                    asker.path = []
+                },
                 // Keine Plan-Seite: nach dem Einstieg sofort der Fragen-Bildschirm.
                 plan: { _, next in Color.clear.onAppear(perform: next) },
                 main: { RootView() }
@@ -30,23 +38,35 @@ struct NachgefragtApp: App {
             .environment(asker)
             .environment(reader)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.locale, AppLanguageChoice.locale)
+            .environment(\.locale, AppLanguageChoice.locale(for: AppLanguageChoice(rawValue: language) ?? .system))
+            .environment(\.onboardingHero, AnyView(ExampleNote()))
+            .environment(\.paywallHero, AnyView(FoldedNoteMark(side: 56)))
             .modifier(TextSizeModifier(size: TextSize(rawValue: textSize) ?? .large))
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                store.reloadIfNeeded()
+                asker.dayChanged()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                asker.dayChanged()
+            }
         }
     }
 }
 
-/// Grundgröße der Schrift aus dem Profil auf die ganze App anwenden.
+/// Grundgröße der Schrift aus dem Profil auf die ganze App anwenden. Wer im iPhone schon größer eingestellt hat,
+/// behält die größere Schrift: Die App macht Text nie kleiner als das iPhone.
 struct TextSizeModifier: ViewModifier {
     let size: TextSize
+    @Environment(\.dynamicTypeSize) private var phoneSize
 
-    @ViewBuilder
     func body(content: Content) -> some View {
-        if let choice = size.dynamicType {
-            content.dynamicTypeSize(Self.swiftUISize(choice))
-        } else {
-            content
-        }
+        content.dynamicTypeSize(Self.resolved(size, phone: phoneSize))
+    }
+
+    static func resolved(_ size: TextSize, phone: DynamicTypeSize) -> DynamicTypeSize {
+        guard let choice = size.dynamicType else { return phone }
+        return max(swiftUISize(choice), phone)
     }
 
     static func swiftUISize(_ choice: DynamicTypeSizeChoice) -> DynamicTypeSize {
@@ -72,6 +92,13 @@ enum ScreenshotSupport {
     /// `-shotConsentAsk YES`: Zustimmungs-Seite zeigen.
     static var showsConsent: Bool { UserDefaults.standard.bool(forKey: "shotConsentAsk") }
 
+    /// `-shotReport YES`, `-shotAftermath YES`, `-shotCrisis YES`: diese Seiten öffnen bzw. zeigen.
+    static var showsReport: Bool { UserDefaults.standard.bool(forKey: "shotReport") }
+    static var showsAftermath: Bool { UserDefaults.standard.bool(forKey: "shotAftermath") }
+    static var showsCrisis: Bool { UserDefaults.standard.bool(forKey: "shotCrisis") }
+    /// `-shotPart step.1`: dieses Stück des Zettels als „wird gerade vorgelesen“ markieren.
+    static var readPart: String? { UserDefaults.standard.string(forKey: "shotPart") }
+
     static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
 
     static func prepare() {
@@ -80,9 +107,9 @@ enum ScreenshotSupport {
     }
 
     static func seedIfRequested(store: NoteStore) {
-        guard seedsDemo, store.notes.isEmpty,
-              let question = DemoNotes.decoded(for: .question),
-              let scam = DemoNotes.decoded(for: .scam) else { return }
+        guard seedsDemo, store.notes.isEmpty else { return }
+        let question = DemoNotes.note(for: .question)
+        let scam = DemoNotes.note(for: .scam)
         let now = Date()
         store.add(Zettel(date: now.addingTimeInterval(-3_600 * 26), mode: .question, question: T("demo.q.question"), photoCount: 1, note: question))
         store.add(Zettel(date: now.addingTimeInterval(-3_600 * 3), mode: .scam, question: T("demo.scam.question"), photoCount: 1, note: scam))
@@ -91,7 +118,7 @@ enum ScreenshotSupport {
         second.shortAnswer = T("demo.q2.answer")
         second.steps = [T("demo.q2.step1"), T("demo.q2.step2")]
         second.more = ""
-        second.spoken = ""
+        second.unsure = ""
         store.add(Zettel(date: now.addingTimeInterval(-3_600 * 50), mode: .question, question: T("demo.q2.question"), photoCount: 0, note: second))
     }
 }

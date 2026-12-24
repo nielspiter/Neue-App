@@ -51,6 +51,11 @@ export interface AnalysisRecipe {
    */
   allowsTextOnly?: boolean;
   /**
+   * So viele Zeichen darf der Text des Nutzers (`description`) lang sein. Ohne Angabe: 300. Nur für Rezepte, die ganze
+   * Nachrichten lesen; die App muss dieselbe Grenze kennen und vorher Bescheid geben.
+   */
+  maxDescription?: number;
+  /**
    * Zufall herausnehmen (temperature 0), damit dasselbe Foto denselben Preis, dieselben Kalorien, dasselbe Urteil gibt.
    * Standard: an. Nur für Rezepte abschalten, die bewusst jedes Mal anders schreiben sollen (`false`).
    */

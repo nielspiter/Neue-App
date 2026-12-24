@@ -36,7 +36,7 @@ final class NachgefragtTests: XCTestCase {
         {"mode":"question","title":"Blutdruck-Messgerät zeigt Err","short_answer":"Das Gerät konnte nicht messen. Meist sitzt die Manschette zu locker.",
          "steps":["Manschette fester anlegen","Ruhig sitzen und nicht sprechen","Erneut auf Start drücken"],
          "more":"","careful_topic":"health","ask_whom":"Ihre Hausärztin oder Apotheke","unsure":"",
-         "scam":{"verdict":"none","reasons":[],"what_to_do":[]},"spoken":"Das Gerät konnte nicht messen."}
+         "scam":{"verdict":"none","reasons":[],"what_to_do":[]}}
         """
         let note = try JSONDecoder().decode(HelperNote.self, from: Data(json.utf8))
         XCTAssertEqual(note.askMode, .question)
@@ -47,23 +47,25 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertEqual(note.verdict, .none)
         XCTAssertFalse(note.isEmergency)
         XCTAssertTrue(note.isUsable)
-        XCTAssertEqual(note.readAloudText, "Das Gerät konnte nicht messen.")
+        // Vorgelesen wird genau das, was auf dem Zettel steht.
+        XCTAssertEqual(note.spokenParts(mode: .question).map(\.id), ["title", "answer.0", "answer.1", "step.0", "step.1", "step.2"])
     }
 
     func testSchemaSampleScamDecodes() throws {
         let json = """
         {"mode":"scam","title":"Hallo Mama, neue Nummer","short_answer":"Das ist eine bekannte Betrugsmasche.","steps":[],"more":"",
          "careful_topic":"money","ask_whom":"Ihr Kind unter der alten Nummer","unsure":"",
-         "scam":{"verdict":"caution","reasons":["Unbekannte Nummer","Bitte um Geld"],"what_to_do":["Nicht antworten","Kind unter alter Nummer anrufen"]},
-         "spoken":""}
+         "scam":{"verdict":"caution","reasons":["Unbekannte Nummer","Bitte um Geld"],"what_to_do":["Nicht antworten","Kind unter alter Nummer anrufen"]}}
         """
         let note = try JSONDecoder().decode(HelperNote.self, from: Data(json.utf8))
         XCTAssertEqual(note.askMode, .scam)
         XCTAssertEqual(note.verdict, .caution)
         XCTAssertEqual(note.scam.reasons.count, 2)
         XCTAssertEqual(note.scam.whatToDo, ["Nicht antworten", "Kind unter alter Nummer anrufen"])
-        // Ohne `spoken` liest die App Überschrift und Kurzantwort vor.
-        XCTAssertTrue(note.readAloudText.hasPrefix("Hallo Mama, neue Nummer"))
+        // Zuerst das Urteil, am Ende, was zu tun ist.
+        let parts = note.spokenParts(mode: .scam)
+        XCTAssertEqual(parts.first?.id, "verdict")
+        XCTAssertEqual(parts.last?.text, "2. Kind unter alter Nummer anrufen")
     }
 
     func testVerdictAndTopicValues() throws {
@@ -91,14 +93,16 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertEqual(note.cleanSteps, ["1", "2", "3", "4", "5"])
     }
 
-    func testDemoFilesDecode() throws {
-        for (name, mode) in [("DemoNote", AskMode.question), ("DemoScam", AskMode.scam)] {
-            let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"), name)
-            let note = try JSONDecoder().decode(HelperNote.self, from: Data(contentsOf: url))
+    func testDemoNotesUseTheTextsOfTheApp() throws {
+        for mode in [AskMode.question, .scam] {
+            let note = DemoNotes.note(for: mode)
             XCTAssertEqual(note.askMode, mode)
             XCTAssertTrue(note.isUsable)
+            XCTAssertFalse(note.title.hasPrefix("demo."), "Text fehlt")
+            let data = try XCTUnwrap(DemoNotes.data(for: mode))
+            XCTAssertEqual(try JSONDecoder().decode(HelperNote.self, from: data), note)
         }
-        XCTAssertEqual(DemoNotes.decoded(for: .scam)?.verdict, .caution)
+        XCTAssertEqual(DemoNotes.note(for: .scam).verdict, .caution)
     }
 
     func testEncodeKeepsSnakeCaseKeys() throws {
@@ -183,7 +187,8 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertEqual(context["mode"], "question")
         XCTAssertEqual(context["today"], "2026-12-14")
         XCTAssertEqual(context["country"], "AT")
-        // Bei reinem Text setzt der Kern `description` selbst (AnalysisClient.analyze(text:)).
+        XCTAssertEqual(context["emergency"], "112")
+        // Bei reinem Text setzt `fetch` die `description`.
         XCTAssertNil(context["description"])
         XCTAssertNil(context["simpler"])
         XCTAssertNil(context["longer"])
@@ -296,12 +301,6 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertNil(ReadingRate.fast.faster)
     }
 
-    func testVerdictScaleShowsAllThreeLevels() {
-        XCTAssertEqual(ScamVerdict.scale, [.caution, .unclear, .likelyHarmless])
-        XCTAssertEqual(ScamVerdict.none.scaleLevel, .unclear)
-        XCTAssertEqual(ScamVerdict.caution.scaleLevel, .caution)
-    }
-
     // MARK: Schriften des Grundstils (Resources/Fonts, project.yml → UIAppFonts)
 
     func testDesignStandardColors() {
@@ -311,5 +310,188 @@ final class NachgefragtTests: XCTestCase {
         }
         XCTAssertEqual(Look.radius, 20)
         XCTAssertEqual(Look.border, 1)
+    }
+
+    // MARK: Sicherheit: Notruf, Krise, Links, Meldung
+
+    func testEmergencyNumberFollowsTheCountry() {
+        XCTAssertEqual(EmergencyNumber.number(region: "DE"), "112")
+        XCTAssertEqual(EmergencyNumber.number(region: "us"), "911")
+        XCTAssertEqual(EmergencyNumber.number(region: "GB"), "999")
+        XCTAssertEqual(EmergencyNumber.number(region: "AU"), "000")
+        XCTAssertEqual(EmergencyNumber.number(region: nil), "112")
+    }
+
+    func testCrisisLines() {
+        XCTAssertEqual(CrisisLine.line(region: "DE", languageCode: "de")?.dialURL?.absoluteString, "tel:116123")
+        XCTAssertEqual(CrisisLine.line(region: "AT", languageCode: "de")?.display, "142")
+        XCTAssertEqual(CrisisLine.line(region: "BE", languageCode: "nl")?.display, "1813")
+        XCTAssertEqual(CrisisLine.line(region: "BE", languageCode: "fr")?.display, "0800 32 123")
+        XCTAssertNil(CrisisLine.line(region: "JP", languageCode: "en"))
+        XCTAssertNil(CrisisLine.line(region: nil, languageCode: "de"))
+    }
+
+    func testCrisisCheckFindsClearWordsOnly() {
+        for text in ["Ich will nicht mehr leben", "Ich möchte sterben", "I want to\nkill  myself", "Je veux mourir", "Chcę umrzeć", "No quiero vivir"] {
+            XCTAssertTrue(CrisisCheck.matches(text), text)
+        }
+        for text in ["Wie stelle ich den Wecker?", "Wie lange leben Katzen?", "Was kostet eine Todesanzeige?", ""] {
+            XCTAssertFalse(CrisisCheck.matches(text), text)
+        }
+    }
+
+    func testLinksAreRemovedBeforeSharing() {
+        let cleaned = LinkCleaner.removingLinks(from: "Zahlen Sie auf https://paket-gebuehr.example/x jetzt", replacement: "[weg]")
+        XCTAssertEqual(cleaned, "Zahlen Sie auf [weg] jetzt")
+        XCTAssertEqual(LinkCleaner.removingLinks(from: "Kein Link", replacement: "[weg]"), "Kein Link")
+        let note = HelperNote(mode: "scam", title: "Paket", shortAnswer: "Betrug.",
+                              scam: HelperNote.ScamPart(verdict: "caution", reasons: ["Link"], whatToDo: ["Nicht antippen"]))
+        let text = note.shareText(question: "https://paket-gebuehr.example/x", mode: .scam, intro: "I", footer: "F")
+        XCTAssertFalse(text.contains("paket-gebuehr"))
+        XCTAssertTrue(text.contains(ScamWords.title(.caution)))
+        XCTAssertTrue(text.contains("1. Nicht antippen"))
+    }
+
+    func testReportOnlyContainsWhatTheUserWantsToSend() throws {
+        let zettel = Zettel(mode: .question, question: "Geheime Frage", photoCount: 1, note: HelperNote(title: "Titel", shortAnswer: "Antwort"))
+        let full = AnswerReport.text(zettel: zettel, reason: .dangerous, includesNote: true, version: "1.0")
+        XCTAssertTrue(full.contains("Geheime Frage"))
+        XCTAssertTrue(full.contains(AnswerReport.Reason.dangerous.title))
+        let short = AnswerReport.text(zettel: zettel, reason: .wrong, includesNote: false, version: "1.0")
+        XCTAssertFalse(short.contains("Geheime Frage"))
+        XCTAssertFalse(short.contains("Antwort\n"))
+        let url = try XCTUnwrap(AnswerReport.mailURL(address: "hilfe@example.com", subject: "A & B", body: "1 + 1\nZeile"))
+        XCTAssertTrue(url.absoluteString.hasPrefix("mailto:hilfe@example.com?"))
+        XCTAssertTrue(url.absoluteString.contains("%2B"))
+        XCTAssertFalse(url.absoluteString.contains(" "))
+    }
+
+    // MARK: Neue Fassungen, Speicher, Sprechen
+
+    func testNewVersionNeverSoftensTheVerdict() {
+        let strict = HelperNote(mode: "scam", title: "alt", shortAnswer: "a", scam: HelperNote.ScamPart(verdict: "caution", reasons: ["r"]))
+        let mild = HelperNote(mode: "scam", title: "neu", shortAnswer: "b", scam: HelperNote.ScamPart(verdict: "likely_harmless"))
+        XCTAssertEqual(mild.keepingStricterVerdict(than: strict).verdict, .caution)
+        XCTAssertEqual(mild.keepingStricterVerdict(than: strict).title, "alt")
+        XCTAssertEqual(strict.keepingStricterVerdict(than: mild), strict)
+    }
+
+    func testOldPhotoNoteSendsPreviousAnswer() {
+        let note = HelperNote(title: "Fernseher", shortAnswer: "Kein Signal.", steps: ["Taste drücken"])
+        let photo = Asker.requestFromNote(Zettel(mode: .question, question: "Was ist das?", photoCount: 1, note: note))
+        XCTAssertEqual(photo.previousAnswer?.contains("Taste drücken"), true)
+        XCTAssertNotNil(Asker.context(for: photo, style: .simpler, now: date(2026, 12, 14, 10), region: "DE")["previous_result"])
+        XCTAssertNil(Asker.requestFromNote(Zettel(mode: .question, question: "Wecker?", photoCount: 0, note: note)).previousAnswer)
+        XCTAssertLessThanOrEqual(HelperNote(title: String(repeating: "x", count: 5000), shortAnswer: "").summary(mode: .question).count, 1900)
+    }
+
+    func testTooLongTextIsNotCutSilently() {
+        XCTAssertFalse(AskRequest(mode: .scam, text: String(repeating: "a", count: 3000), images: []).isTooLong)
+        XCTAssertTrue(AskRequest(mode: .scam, text: String(repeating: "a", count: 3001), images: []).isTooLong)
+    }
+
+    func testPreviousVersionComesBack() throws {
+        let folder = try tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = NoteStore(directory: folder)
+        let zettel = Zettel(date: date(2026, 12, 14, 10), mode: .question, question: "q", photoCount: 0, note: HelperNote(title: "alt", shortAnswer: "a"))
+        store.add(zettel)
+        store.replaceNote(id: zettel.id, with: HelperNote(title: "neu", shortAnswer: "b"))
+        store.swapWithPrevious(id: zettel.id)
+        XCTAssertEqual(NoteStore(directory: folder).note(id: zettel.id)?.note.title, "alt")
+        store.swapWithPrevious(id: zettel.id)
+        XCTAssertEqual(store.note(id: zettel.id)?.note.title, "neu")
+    }
+
+    func testDamagedEntryDoesNotTakeOthersWithIt() throws {
+        let folder = try tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = NoteStore(directory: folder)
+        let zettel = Zettel(date: date(2026, 12, 14, 10), mode: .question, question: "gut", photoCount: 0, note: HelperNote(title: "t", shortAnswer: "a"))
+        store.add(zettel)
+        let inner = folder.appendingPathComponent("Nachgefragt", isDirectory: true)
+        let file = inner.appendingPathComponent("zettel.json")
+        let good = try String(contentsOf: file, encoding: .utf8)
+        try Data(("[{\"kaputt\":1}," + String(good.dropFirst())).utf8).write(to: file)
+        let reloaded = NoteStore(directory: folder)
+        XCTAssertEqual(reloaded.notes.map(\.id), [zettel.id])
+        let kept = inner.appendingPathComponent("zettel-beschaedigt.json")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: kept.path))
+        reloaded.deleteAll()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: kept.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    func testAnswerCopiesAreDeleted() throws {
+        let folder = try tempFolder()
+        try Data("x".utf8).write(to: folder.appendingPathComponent("antwort.json"))
+        AnswerCopies.clear(in: folder)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+    }
+
+    func testTranscriptKeepsWordsAfterAPause() {
+        var collector = TranscriptCollector()
+        collector.add("Wie stelle")
+        collector.add("Wie stelle ich den Wecker")
+        collector.add("")
+        collector.add("auf")
+        collector.add("auf sieben Uhr")
+        XCTAssertEqual(collector.text, "Wie stelle ich den Wecker auf sieben Uhr")
+        // Liefert das Endergebnis wieder alles, steht nichts doppelt da.
+        collector.add("Wie stelle ich den Wecker auf sieben Uhr")
+        XCTAssertEqual(collector.text, "Wie stelle ich den Wecker auf sieben Uhr")
+    }
+
+    func testInternationalNumberWithZeroInBrackets() {
+        XCTAssertEqual(TrustedPerson(name: "A", phone: "+49 (0)30 123456").digits, "+4930123456")
+        XCTAssertFalse(TrustedPerson(name: "A", phone: "12").isSet)
+    }
+
+    // MARK: Schrift, Texte des Kerns, Bezahlseite, Sprache
+
+    func testTextIsNeverSmallerThanOnThePhone() {
+        XCTAssertEqual(TextSizeModifier.resolved(.large, phone: .medium), .xxxLarge)
+        XCTAssertEqual(TextSizeModifier.resolved(.large, phone: .accessibility5), .accessibility5)
+        XCTAssertEqual(TextSizeModifier.resolved(.system, phone: .small), .small)
+    }
+
+    func testCoreTextsExistInAllLanguages() throws {
+        for code in AppLanguageChoice.supported {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"), code)
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for key in AppRecipe.coreKeys {
+                XCTAssertNotEqual(bundle.localizedString(forKey: "core.\(key)", value: nil, table: nil), "core.\(key)", "\(code) \(key)")
+            }
+        }
+    }
+
+    func testPaywallSellsOnlyWhatPremiumAdds() {
+        let content = AppRecipe.makePaywall()
+        XCTAssertEqual(content.benefits.count, 1)
+        XCTAssertTrue(content.headline.contains(String(DailyAllowance.premiumPerDay)))
+        XCTAssertEqual(content.bars.count, 2)
+    }
+
+    func testLanguageResetGoesBackToThePhone() {
+        let defaults = freshDefaults()
+        AppLanguageChoice.apply(.pl, defaults: defaults)
+        XCTAssertEqual(defaults.string(forKey: AppLanguageChoice.storageKey), "pl")
+        AppLanguageChoice.reset(defaults: defaults)
+        XCTAssertNil(defaults.string(forKey: AppLanguageChoice.storageKey))
+    }
+
+    @MainActor
+    func testDeletingEverythingClearsTheSession() {
+        let asker = Asker(allowance: DailyAllowance(defaults: freshDefaults(), calendar: calendar))
+        asker.askPhotos = [UIImage()]
+        asker.errorMessage = "x"
+        asker.path = [.profile]
+        asker.unreadNote = UUID()
+        asker.forgetSession()
+        XCTAssertTrue(asker.askPhotos.isEmpty)
+        XCTAssertNil(asker.errorMessage)
+        XCTAssertNil(asker.unreadNote)
+        XCTAssertTrue(asker.path.isEmpty)
+        XCTAssertFalse(asker.isWorking)
     }
 }

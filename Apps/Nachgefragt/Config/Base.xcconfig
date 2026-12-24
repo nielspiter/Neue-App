@@ -4,4 +4,6 @@
 PROXY_BASE_URL =
 APP_SHARED_SECRET =
 APPLE_TEAM_ID =
+// Adresse für „Antwort melden“. Leer = die App bietet Kopieren und die Hilfe-Seite an.
+SUPPORT_EMAIL =
 #include? "Secrets.xcconfig"

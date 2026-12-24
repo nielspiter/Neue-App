@@ -1,15 +1,34 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-begruessung -shotStage 0
-1-schrift -shotStage 0 -shotQuestion 1
+1b-schrift -shotStage 0 -shotQuestion 1
 2-fragen -shotStage 2 -seedDemo YES -startTab ask
-2-zustimmung -shotStage 2 -seedDemo YES -shotConsentAsk YES
-3-zettel -shotStage 2 -seedDemo YES -shotNote question
+2b-krise -shotStage 2 -seedDemo YES -startTab ask -shotCrisis YES
+2c-zustimmung -shotStage 2 -seedDemo YES -shotConsentAsk YES
+3-zettel -shotStage 2 -seedDemo YES -shotNote question -shotPart step.1
+3b-antwort-melden -shotStage 2 -seedDemo YES -shotNote question -shotReport YES
 4-betrugs-check -shotStage 2 -seedDemo YES -startTab scam
-4b-stempel -shotStage 2 -seedDemo YES -shotNote scam
+4b-urteil -shotStage 2 -seedDemo YES -shotNote scam
+4c-schon-passiert -shotStage 2 -seedDemo YES -startTab scam -shotAftermath YES
 5-meine-zettel -shotStage 2 -seedDemo YES -startTab notes
+5b-keine-zettel -shotStage 2 -startTab notes
 6-profil -shotStage 2 -seedDemo YES -shotProfile YES
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-9-alt-orchidee -shotStage 2 -seedDemo YES -startTab ask -accentVariant orchidee
-9-alt-pflaume -shotStage 2 -seedDemo YES -startTab ask -accentVariant pflaume
+10-gross-fragen -shotStage 2 -seedDemo YES -startTab ask -prefs.textSize largest
+10b-gross-zettel -shotStage 2 -seedDemo YES -shotNote question -prefs.textSize largest
+10c-gross-betrugs-check -shotStage 2 -seedDemo YES -startTab scam -prefs.textSize largest
+10d-gross-urteil -shotStage 2 -seedDemo YES -shotNote scam -prefs.textSize largest
+10e-gross-meine-zettel -shotStage 2 -seedDemo YES -startTab notes -prefs.textSize largest
+10f-gross-profil -shotStage 2 -seedDemo YES -shotProfile YES -prefs.textSize largest
+10g-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -prefs.textSize largest
+11-en-fragen -shotStage 2 -seedDemo YES -startTab ask -AppleLanguages (en) -AppleLocale en_US
+11b-en-urteil -shotStage 2 -seedDemo YES -shotNote scam -AppleLanguages (en) -AppleLocale en_US
+11c-en-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US
+12-fr-betrugs-check -shotStage 2 -seedDemo YES -startTab scam -AppleLanguages (fr) -AppleLocale fr_FR
+12b-fr-meine-zettel -shotStage 2 -seedDemo YES -startTab notes -AppleLanguages (fr) -AppleLocale fr_FR
+12c-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
 dark
-8-zettel-dunkel -shotStage 2 -seedDemo YES -shotNote question
+8-dunkel-fragen -shotStage 2 -seedDemo YES -startTab ask
+8b-dunkel-zettel -shotStage 2 -seedDemo YES -shotNote question -shotPart step.1
+8c-dunkel-urteil -shotStage 2 -seedDemo YES -shotNote scam
+8d-dunkel-meine-zettel -shotStage 2 -seedDemo YES -startTab notes
+8e-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

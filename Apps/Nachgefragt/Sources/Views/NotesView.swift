@@ -1,8 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Meine Zettel“ (Entwurf M2): Suchfeld mit „Sprechen“, Filter „Alle“ / „Nur Prüfungen“ mit Anzahl,
-/// Zettel nach Tagen mit Titel in eigenen Worten und Mini-Stempel bei Prüfungen. Nur auf diesem iPhone.
+/// „Meine Zettel“: Suchfeld mit Mikrofon, Filter „Alle“ / „Prüfungen“ mit Anzahl, Zettel nach Tagen. Nur auf diesem iPhone.
 /// Löschen geht im geöffneten Zettel („Zettel löschen“) und im Profil.
 struct NotesView: View {
     @Environment(NoteStore.self) private var store
@@ -10,39 +9,25 @@ struct NotesView: View {
     @State private var search = ""
     @State private var onlyChecks = false
     @State private var speech = SpeechInput()
+    @State private var showsMicIntro = false
 
     var body: some View {
+        // Um Mitternacht wird aus „Heute“ „Gestern“.
+        let _ = asker.dayMark
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                if store.saveFailed { NoticeLine(text: T("notes.saveFailed")).padding(.bottom, Look.gap) }
                 if store.notes.isEmpty {
                     emptyBox
                 } else {
                     searchField
-                    if speech.isListening {
-                        Text(speech.transcript.isEmpty ? T("ask.listening.hint") : speech.transcript)
-                            .font(Look.lead)
-                            .foregroundStyle(Look.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .boxed()
-                            .padding(.top, Look.tight)
+                    VStack(alignment: .leading, spacing: Look.tight) {
+                        SpeechStatusView(speech: speech, hint: T("ask.listening.hint"))
                     }
-                    speechProblem
+                    .padding(.top, speech.status == .idle ? 0 : Look.tight)
                     filter
                         .padding(.top, 12)
-                    let shown = store.notes.matching(search, onlyChecks: onlyChecks)
-                    if shown.isEmpty {
-                        Text(T("notes.noMatch"))
-                            .font(Look.lead)
-                            .foregroundStyle(Look.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, Look.gap)
-                    }
-                    ForEach(shown.groupedByDay()) { group in
-                        dayHeader(group.day)
-                        ForEach(group.notes) { zettel in
-                            NoteRow(zettel: zettel) { asker.path = [.note(zettel.id)] }
-                        }
-                    }
+                    results
                 }
                 Text(T("notes.local"))
                     .font(Look.small)
@@ -55,7 +40,29 @@ struct NotesView: View {
             .padding(.bottom, Look.gap * 2)
         }
         .scrollDismissesKeyboard(.interactively)
-        .onDisappear { speech.cancel() }
+        .speechSupport(speech, asksFirst: $showsMicIntro, start: startListening)
+    }
+
+    @ViewBuilder
+    private var results: some View {
+        let shown = store.notes.matching(search, onlyChecks: onlyChecks)
+        if shown.isEmpty {
+            Text(T("notes.noMatch"))
+                .font(Look.lead)
+                .foregroundStyle(Look.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, Look.gap)
+        }
+        ForEach(shown.groupedByDay()) { group in
+            dayHeader(group.day)
+            ForEach(group.notes) { zettel in
+                NoteRow(zettel: zettel) { asker.path = [.note(zettel.id)] }
+            }
+        }
+    }
+
+    private func startListening() {
+        speech.start(languageCode: AppLanguageChoice.resolvedCode) { text, _ in search = text }
     }
 
     // MARK: Teile
@@ -72,7 +79,8 @@ struct NotesView: View {
                     .foregroundStyle(Look.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(14)
+            .padding(16)
+            .padding(.trailing, Look.tight)
         }
     }
 
@@ -82,41 +90,40 @@ struct NotesView: View {
                 .font(Look.body)
                 .foregroundStyle(Look.ink)
                 .submitLabel(.search)
-                .padding(.horizontal, 12)
-                .frame(maxWidth: .infinity, minHeight: 54)
+                .padding(.leading, 16)
+                .frame(maxWidth: .infinity, minHeight: 52)
+            if !search.isEmpty {
+                Button { search = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 20))
+                        .foregroundStyle(Look.mute)
+                        .frame(width: 44, height: 52)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("notes.search.clear"))
+            }
             Button {
                 if speech.isListening {
                     speech.stop()
+                } else if SpeechBridge.needsIntro(for: AppLanguageChoice.resolvedCode) {
+                    showsMicIntro = true
                 } else {
-                    speech.start(languageCode: AppLanguageChoice.resolvedCode) { text in
-                        if !text.isEmpty { search = text }
-                    }
+                    startListening()
                 }
             } label: {
-                Text(speech.isListening ? T("ask.speak.stop") : T("ask.speak"))
-                    .font(Look.button)
-                    .lineLimit(1)
-                    .foregroundStyle(Look.onAccent)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 54)
-                    .frame(maxHeight: .infinity)
-                    .background(speech.isListening ? Look.caution : Look.accent)
+                Image(systemName: speech.isListening ? "stop.fill" : "mic")
+                    .font(.system(size: 24))
+                    .foregroundStyle(speech.isListening ? Look.caution : Look.accent)
+                    .frame(width: 52, height: 52)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .fixedSize(horizontal: true, vertical: false)
+            .disabled(speech.status == .starting || speech.status == .finishing)
+            .accessibilityLabel(speech.isListening ? T("ask.speak.stop") : T("notes.search.speak"))
         }
-        .fixedSize(horizontal: false, vertical: true)
+        .background(Look.card)
         .cardFrame()
-    }
-
-    @ViewBuilder
-    private var speechProblem: some View {
-        switch speech.status {
-        case .denied: NoticeLine(text: T("ask.speak.denied"), color: Look.mute).padding(.top, Look.tight)
-        case .unavailable: NoticeLine(text: T("ask.speak.unavailable"), color: Look.mute).padding(.top, Look.tight)
-        default: EmptyView()
-        }
     }
 
     private var filter: some View {
@@ -140,10 +147,6 @@ struct NotesView: View {
                 .foregroundStyle(Look.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Rectangle()
-                .fill(Look.rule)
-                .frame(height: Look.dayRule)
-                .accessibilityHidden(true)
         }
         .padding(.top, Look.gap)
     }
@@ -160,7 +163,7 @@ struct NotesView: View {
     }
 }
 
-/// Eine Zeile eines Zettels: Titel fett, darunter Art und Uhrzeit, bei Prüfungen rechts ein Mini-Stempel.
+/// Eine Zeile eines Zettels: kleiner Zettel, Titel, darunter Art und Uhrzeit, bei Prüfungen das Urteil.
 /// Trennlinie darunter; die ganze Zeile ist antippbar.
 struct NoteRow: View {
     let zettel: Zettel
@@ -175,7 +178,9 @@ struct NoteRow: View {
 
     var body: some View {
         Button(action: onOpen) {
-            HStack(alignment: .center, spacing: 10) {
+            HStack(alignment: .top, spacing: 14) {
+                FoldedNoteMark(side: 32, color: zettel.mode == .scam ? VerdictHeader.color(zettel.note.verdict) : Look.accent)
+                    .padding(.top, 2)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(zettel.note.title.isEmpty ? zettel.question : zettel.note.title)
                         .font(Look.rowTitle)
@@ -186,11 +191,9 @@ struct NoteRow: View {
                         .font(Look.small)
                         .foregroundStyle(Look.mute)
                         .fixedSize(horizontal: false, vertical: true)
+                    if zettel.mode == .scam { VerdictTag(verdict: zettel.note.verdict) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if zettel.mode == .scam {
-                    Stamp(text: VerdictStamp.title(zettel.note.verdict), color: VerdictStamp.color(zettel.note.verdict), mini: true)
-                }
             }
             .padding(.vertical, 11)
             .frame(maxWidth: .infinity, alignment: .leading)

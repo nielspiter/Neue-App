@@ -5,7 +5,7 @@
 | Was | Wert |
 |---|---|
 | Bundle-ID | `com.nielspiter.nachgefragt` (Vorschlag) |
-| Proxy-ID | `askhelper` (`proxy/src/recipes/askhelper.ts`, folgt) |
+| Proxy-ID | `askhelper` (`proxy/src/recipes/askhelper.ts`) |
 | Abos | Vorschlag 4,99 €/Monat, 39,99 €/Jahr; gratis 3 Fragen am Tag |
 | Daten | Frage (Text/Foto) an den KI-Anbieter über den Proxy; Verlauf nur auf dem Gerät |
 | Zweig | `claude/kichat-leitbild` |
@@ -29,7 +29,20 @@ Zettel liegen als JSON in Application Support, Einstellungen und Vertrauensperso
 Offene Punkte:
 - Tagesgrenze im Abo (40) nach der ersten Kostenmessung des Rezepts prüfen (Bauhandbuch Schritt 4).
 - „Nochmal einfacher“ und „Ausführlicher“ zählen je als Frage (jede kostet einen KI-Aufruf); steht unter den Knöpfen.
-- Kern-Texte (Bezahlseite, Profil-Blöcke, Zustimmung des Kerns) gibt es nur auf Deutsch und Englisch und in der Du-Form.
+- Kern-Texte in Sie-Form kommen aus `texte/texte.py` (`core.…`, Liste `AppRecipe.coreKeys`).
+- `SUPPORT_EMAIL` ist leer: Bis der Inhaber eine Adresse einträgt, bietet „Antwort melden“ Kopieren und die Hilfe-Seite an.
+- `askhelper` ist jetzt Fassung 2 (Texte bis 3.000 Zeichen, Krise, Notrufnummer des Landes): Der Vermittlungs-Dienst muss neu veröffentlicht werden.
+
+## Sicherheit und eigener Nutzen (24.12.2026)
+
+- **Kein allgemeiner Chat** (Apple 4.3): Zettel mit Schritten statt Gesprächsverlauf, Vorlesen mit wanderndem Satz, Betrugs-Check mit
+  festem Urteil, Seite „Schon geklickt oder bezahlt?“ ohne KI und ohne Internet, Schicken an die Vertrauensperson ohne Betrüger-Link.
+- **Krise** (`Safety.swift`): Erkennung auf dem iPhone in 8 Sprachen, Krisentelefon des Landes vor Zustimmung, Bezahlseite und Tagesgrenze.
+- **Nummern** (Stand Dezember 2026, vor jeder Veröffentlichung prüfen): DE 116 123, AT 142, CH 143, GB/IE 116 123, US/CA 988, FR 3114, ES 024,
+  IT 02 2327 2327, PT 1411, NL 0800 0113, BE 1813 / 0800 32 123, PL 800 70 2222, BR 188, AU 13 11 14, NZ 1737; sonst findahelpline.com.
+  Quellen: findahelpline.com, Wikipedia „List of suicide crisis lines“, Seiten der Träger. Sperr-Notruf 116 116 und Schritte: Verbraucherzentrale.
+- **Antwort melden** (Apple 1.2): Grund, sichtbarer Text, Versand nur durch den Nutzer.
+- **Neue Fassung**: Das Urteil eines Betrugs-Checks wird dadurch nie milder; die Fassung davor bleibt abrufbar.
 
 ## Wünsche an den Kern
 
@@ -37,5 +50,5 @@ Offene Punkte:
 2. Antwortsprache für die KI als Einstellung (`AppLanguage.current` liest nur `Locale.preferredLanguages`); die App setzt dafür
    `AppleLanguages` nur für sich selbst.
 3. Gratis-Zähler je Tag im `AccessGate` (heute nur Gesamtzahl), dann kann die App ihren eigenen Zähler weglassen.
-4. Kern-Texte in FR, ES, IT, PT, NL, PL und wahlweise in der Sie-Form.
+4. Kern-Texte wahlweise in der Sie-Form (heute je App überschrieben).
 5. Zustimmungs-Bildschirm (`AIConsentView`) öffentlich machen, damit Apps ohne `ScanFlowView` ihn nutzen können.

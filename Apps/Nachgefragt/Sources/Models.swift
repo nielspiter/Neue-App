@@ -8,12 +8,46 @@ enum AskMode: String, Codable, Sendable {
 
 /// Wann die KI auf Fachleute verweist (`careful_topic`).
 enum CarefulTopic: String, Sendable {
-    case none, health, money, law, emergency
+    case none, health, money, law, emergency, crisis
 }
 
-/// Stempel des Betrugs-Checks (`scam.verdict`).
+/// Urteil des Betrugs-Checks (`scam.verdict`).
 enum ScamVerdict: String, Sendable {
     case none, caution, unclear, likelyHarmless = "likely_harmless"
+
+    /// Wie streng das Urteil ist. Ohne Urteil zählt „Unklar“ (lieber vorsichtig als harmlos).
+    var strictness: Int {
+        switch self {
+        case .caution: return 2
+        case .unclear, .none: return 1
+        case .likelyHarmless: return 0
+        }
+    }
+}
+
+/// Die Wörter zum Urteil: „Vorsicht“ und der Satz darunter.
+enum ScamWords {
+    static func title(_ verdict: ScamVerdict) -> String {
+        switch verdict {
+        case .caution: return T("stamp.caution")
+        case .likelyHarmless: return T("stamp.harmless")
+        case .unclear, .none: return T("stamp.unclear")
+        }
+    }
+
+    static func subtitle(_ verdict: ScamVerdict) -> String {
+        switch verdict {
+        case .caution: return T("stamp.caution.sub")
+        case .likelyHarmless: return T("stamp.harmless.sub")
+        case .unclear, .none: return T("stamp.unclear.sub")
+        }
+    }
+}
+
+/// Ein Stück Text, das vorgelesen und dabei auf dem Zettel markiert wird.
+struct SpokenPart: Equatable, Identifiable, Sendable {
+    let id: String
+    let text: String
 }
 
 /// Antwort-Zettel der KI. Passt genau zum Schema `helper_note` in `proxy/src/recipes/askhelper.ts`.
@@ -28,7 +62,6 @@ struct HelperNote: Codable, Equatable, Sendable {
     var askWhom: String
     var unsure: String
     var scam: ScamPart
-    var spoken: String
 
     struct ScamPart: Codable, Equatable, Sendable {
         var verdict: String
@@ -55,7 +88,7 @@ struct HelperNote: Codable, Equatable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case mode, title, steps, more, unsure, scam, spoken
+        case mode, title, steps, more, unsure, scam
         case shortAnswer = "short_answer"
         case carefulTopic = "careful_topic"
         case askWhom = "ask_whom"
@@ -63,7 +96,7 @@ struct HelperNote: Codable, Equatable, Sendable {
 
     init(
         mode: String = "question", title: String, shortAnswer: String, steps: [String] = [], more: String = "",
-        carefulTopic: String = "none", askWhom: String = "", unsure: String = "", scam: ScamPart = ScamPart(), spoken: String = ""
+        carefulTopic: String = "none", askWhom: String = "", unsure: String = "", scam: ScamPart = ScamPart()
     ) {
         self.mode = mode
         self.title = title
@@ -74,7 +107,6 @@ struct HelperNote: Codable, Equatable, Sendable {
         self.askWhom = askWhom
         self.unsure = unsure
         self.scam = scam
-        self.spoken = spoken
     }
 
     init(from decoder: Decoder) throws {
@@ -88,7 +120,6 @@ struct HelperNote: Codable, Equatable, Sendable {
         askWhom = try c.decodeIfPresent(String.self, forKey: .askWhom) ?? ""
         unsure = try c.decodeIfPresent(String.self, forKey: .unsure) ?? ""
         scam = try c.decodeIfPresent(ScamPart.self, forKey: .scam) ?? ScamPart()
-        spoken = try c.decodeIfPresent(String.self, forKey: .spoken) ?? ""
     }
 
     // MARK: Lesehilfen
@@ -108,25 +139,76 @@ struct HelperNote: Codable, Equatable, Sendable {
         !title.trimmingCharacters(in: .whitespaces).isEmpty || !shortAnswer.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
-    /// Text zum Vorlesen: das Feld `spoken`, sonst Überschrift, Kurzantwort und Schritte.
-    var readAloudText: String {
-        let spokenText = spoken.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !spokenText.isEmpty { return spokenText }
-        var parts = [title, shortAnswer]
-        for (index, step) in cleanSteps.enumerated() { parts.append("\(index + 1). \(step)") }
-        return parts.filter { !$0.isEmpty }.joined(separator: "\n")
+    /// Kurzantwort in Sätzen, damit der vorgelesene Satz markiert werden kann.
+    var answerSentences: [String] {
+        var sentences: [String] = []
+        shortAnswer.enumerateSubstrings(in: shortAnswer.startIndex..., options: .bySentences) { part, _, _, _ in
+            let clean = part?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if !clean.isEmpty { sentences.append(clean) }
+        }
+        return sentences.isEmpty && !shortAnswer.isEmpty ? [shortAnswer] : sentences
     }
 
-    /// Text zum Weiterschicken an die Vertrauensperson (ohne Fotos, ohne Server).
-    func shareText(question: String, intro: String, footer: String) -> String {
+    /// Was vorgelesen wird: genau das, was auf dem Zettel steht, in derselben Reihenfolge.
+    /// Beim Betrugs-Check zuerst das Urteil und am Ende, was jetzt zu tun ist.
+    func spokenParts(mode: AskMode) -> [SpokenPart] {
+        var parts: [SpokenPart] = []
+        if mode == .scam {
+            parts.append(SpokenPart(id: "verdict", text: ScamWords.title(verdict) + ". " + ScamWords.subtitle(verdict)))
+        }
+        if isEmergency { parts.append(SpokenPart(id: "emergency", text: T("emergency.title"))) }
+        if topic == .crisis { parts.append(SpokenPart(id: "crisis", text: T("crisis.title"))) }
+        parts.append(SpokenPart(id: "title", text: title))
+        for (index, sentence) in answerSentences.enumerated() { parts.append(SpokenPart(id: "answer.\(index)", text: sentence)) }
+        for (index, step) in cleanSteps.enumerated() { parts.append(SpokenPart(id: "step.\(index)", text: "\(index + 1). \(step)")) }
+        if mode == .scam {
+            for (index, reason) in shownReasons.enumerated() { parts.append(SpokenPart(id: "reason.\(index)", text: reason)) }
+            for (index, item) in shownToDo.enumerated() { parts.append(SpokenPart(id: "todo.\(index)", text: "\(index + 1). \(item)")) }
+        }
+        return parts.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    /// Höchstens drei Gründe, ohne leere.
+    var shownReasons: [String] { Array(scam.reasons.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.prefix(3)) }
+    /// Höchstens vier Ratschläge, ohne leere.
+    var shownToDo: [String] { Array(scam.whatToDo.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.prefix(4)) }
+
+    /// Neue Fassung eines Betrugs-Checks („Nochmal einfacher“): Das Urteil darf dadurch nie milder werden,
+    /// denn das Foto der Nachricht liegt der KI dann oft nicht mehr vor.
+    func keepingStricterVerdict(than old: HelperNote) -> HelperNote {
+        guard verdict.strictness < old.verdict.strictness else { return self }
+        var copy = self
+        copy.title = old.title
+        copy.shortAnswer = old.shortAnswer
+        copy.scam = old.scam
+        return copy
+    }
+
+    /// Kurze Zusammenfassung für die KI, wenn das Foto nicht mehr da ist (höchstens 1.900 Zeichen).
+    func summary(mode: AskMode) -> String {
+        var lines = [title, shortAnswer] + cleanSteps
+        if mode == .scam { lines += ["Verdict: \(scam.verdict)"] + shownReasons + shownToDo }
+        if !more.isEmpty { lines.append(more) }
+        return String(lines.filter { !$0.isEmpty }.joined(separator: " | ").prefix(1900))
+    }
+
+    /// Text zum Weiterschicken an die Vertrauensperson (ohne Fotos, ohne Server). Beim Betrugs-Check mit Urteil und
+    /// Ratschlägen, aber ohne die Internet-Adressen aus der verdächtigen Nachricht.
+    func shareText(question: String, mode: AskMode = .question, intro: String, footer: String) -> String {
         var lines: [String] = [intro]
-        let asked = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        var asked = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        if mode == .scam { asked = LinkCleaner.removingLinks(from: asked, replacement: T("share.linkRemoved")) }
         if !asked.isEmpty { lines.append("„\(asked)“") }
         lines.append("")
+        if mode == .scam { lines.append(ScamWords.title(verdict) + ": " + ScamWords.subtitle(verdict)) }
         lines.append(title)
         if !shortAnswer.isEmpty { lines.append(shortAnswer) }
         for (index, step) in cleanSteps.enumerated() { lines.append("\(index + 1). \(step)") }
-        for reason in scam.reasons where !reason.isEmpty { lines.append("- \(reason)") }
+        if mode == .scam {
+            for reason in shownReasons { lines.append("- \(reason)") }
+            if !shownToDo.isEmpty { lines.append(T("scam.todo") + ":") }
+            for (index, item) in shownToDo.enumerated() { lines.append("\(index + 1). \(item)") }
+        }
         lines.append("")
         lines.append(footer)
         return lines.joined(separator: "\n")
@@ -141,6 +223,8 @@ struct Zettel: Codable, Identifiable, Equatable, Sendable {
     var question: String
     var photoCount: Int
     var note: HelperNote
+    /// Fassung vor „Nochmal einfacher“ oder „Ausführlicher“, damit nichts verloren geht. Fehlt bei älteren Zetteln.
+    var previous: HelperNote?
 
     init(id: UUID = UUID(), date: Date = .now, mode: AskMode, question: String, photoCount: Int, note: HelperNote) {
         self.id = id
@@ -149,6 +233,7 @@ struct Zettel: Codable, Identifiable, Equatable, Sendable {
         self.question = question
         self.photoCount = photoCount
         self.note = note
+        self.previous = nil
     }
 }
 

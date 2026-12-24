@@ -1,66 +1,119 @@
 import SwiftUI
 import PhotosUI
 import UIKit
+import AVFoundation
 import PhotoCore
 
-/// Fotos zu einer Frage: Kamera oder eigene Bilder, höchstens vier. Die Fotos bleiben nur im Speicher,
-/// bis die Frage geschickt ist; gespeichert wird keines.
-struct PhotoInput: View {
-    @Binding var images: [UIImage]
-    let cameraTitle: String
-    let libraryTitle: String
-    /// `true`: zwei große Knöpfe untereinander, eigene Bilder zuerst und blau (Betrugs-Check: „Bildschirmfoto zeigen“).
-    let stacked: Bool
+/// Woher das nächste Foto kommt.
+enum PhotoSource { case camera, library }
 
-    @State private var pickerItems: [PhotosPickerItem] = []
-    @State private var showsCamera = false
-    @State private var cameraMissing = false
+/// Was beim Zeigen von Fotos gerade los ist.
+struct PhotoPicking {
+    enum Problem { case noCamera, cameraDenied, loadFailed }
+    var source: PhotoSource? = nil
+    var problem: Problem? = nil
+    var isLoading = false
 
     static let maxPhotos = 4
 
-    init(images: Binding<[UIImage]>, cameraTitle: String, libraryTitle: String, stacked: Bool = false) {
-        _images = images
-        self.cameraTitle = cameraTitle
-        self.libraryTitle = libraryTitle
-        self.stacked = stacked
+    /// Kamera öffnen, wenn es eine gibt und sie erlaubt ist (sonst zeigt iOS nur ein schwarzes Bild).
+    mutating func openCamera() {
+        problem = nil
+        guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+            problem = .noCamera
+            return
+        }
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .denied, .restricted: problem = .cameraDenied
+        default: source = .camera
+        }
     }
+
+    mutating func openLibrary() {
+        problem = nil
+        source = .library
+    }
+
+    /// Fotos zum Senden vorbereiten (verkleinert, ohne Standort- und Kameradaten). `fine`, damit kleine Schrift und Links lesbar bleiben.
+    static func jpegs(_ images: [UIImage]) -> [Data] {
+        images.prefix(maxPhotos).compactMap { ImagePrep.uploadJPEG($0, fine: true) }
+    }
+}
+
+extension View {
+    /// Kamera und Fotoauswahl für diese Seite. Die Fotos bleiben nur im Speicher, bis die Frage geschickt ist; gespeichert wird keines.
+    func photoSources(_ picking: Binding<PhotoPicking>, images: Binding<[UIImage]>) -> some View {
+        modifier(PhotoSourcesModifier(picking: picking, images: images))
+    }
+}
+
+private struct PhotoSourcesModifier: ViewModifier {
+    @Binding var picking: PhotoPicking
+    @Binding var images: [UIImage]
+    @State private var items: [PhotosPickerItem] = []
+
+    func body(content: Content) -> some View {
+        content
+            .photosPicker(
+                isPresented: isOpen(.library), selection: $items,
+                maxSelectionCount: max(1, PhotoPicking.maxPhotos - images.count), matching: .images
+            )
+            .fullScreenCover(isPresented: isOpen(.camera)) {
+                CameraPicker { image in
+                    picking.source = nil
+                    guard let image, images.count < PhotoPicking.maxPhotos else { return }
+                    images.append(ImagePrep.resized(image, maxSide: 2048))
+                }
+                .ignoresSafeArea()
+            }
+            .onChange(of: items) { _, chosen in
+                guard !chosen.isEmpty else { return }
+                items = []
+                Task { await load(chosen) }
+            }
+    }
+
+    private func isOpen(_ source: PhotoSource) -> Binding<Bool> {
+        Binding(
+            get: { picking.source == source },
+            set: { open in if !open, picking.source == source { picking.source = nil } }
+        )
+    }
+
+    private func load(_ chosen: [PhotosPickerItem]) async {
+        picking.isLoading = true
+        for item in chosen where images.count < PhotoPicking.maxPhotos {
+            let data = try? await item.loadTransferable(type: Data.self)
+            if let data, let image = ImagePrep.downsampled(data: data) {
+                images.append(image)
+            } else {
+                picking.problem = .loadFailed
+            }
+        }
+        picking.isLoading = false
+    }
+}
+
+/// Gewählte Fotos mit „Entfernen“, Ladeanzeige und verständlichen Hinweisen.
+struct PhotoStrip: View {
+    @Binding var images: [UIImage]
+    let picking: PhotoPicking
 
     var body: some View {
         VStack(alignment: .leading, spacing: Look.tight) {
-            if stacked {
-                VStack(spacing: Look.tight) {
-                    libraryButton.buttonStyle(.word)
-                    cameraButton
+            problem
+            if picking.isLoading {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text(T("photo.loading")).font(Look.body).foregroundStyle(Look.ink)
                 }
-            } else {
-                ButtonPair {
-                    cameraButton
-                } second: {
-                    libraryButton.buttonStyle(.wordOutlined)
-                }
-            }
-            if cameraMissing {
-                NoticeLine(text: T("photo.noCamera"), color: Look.mute)
+                .accessibilityElement(children: .combine)
             }
             if !images.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: Look.tight) {
+                    HStack(spacing: 12) {
                         ForEach(Array(images.enumerated()), id: \.offset) { index, image in
-                            VStack(spacing: 4) {
-                                Image(uiImage: image)
-                                    .resizable()
-                                    .scaledToFill()
-                                    .frame(width: 96, height: 96)
-                                    .clipped()
-                                    .cardFrame()
-                                    .accessibilityLabel(T("photo.number", index + 1))
-                                Button(T("photo.remove")) {
-                                    images.remove(at: index)
-                                }
-                                .font(Look.small)
-                                .foregroundStyle(Look.caution)
-                                .frame(minHeight: 44)
-                            }
+                            thumbnail(image, index: index)
                         }
                     }
                 }
@@ -70,60 +123,48 @@ struct PhotoInput: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .fullScreenCover(isPresented: $showsCamera) {
-            CameraPicker { image in
-                showsCamera = false
-                if let image, images.count < Self.maxPhotos { images.append(image) }
+    }
+
+    private func thumbnail(_ image: UIImage, index: Int) -> some View {
+        VStack(spacing: 4) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 104, height: 104)
+                .clipped()
+                .cardFrame(radius: Look.smallRadius)
+                .accessibilityLabel(T("photo.number", index + 1))
+            Button(T("photo.remove")) {
+                if images.indices.contains(index) { images.remove(at: index) }
             }
-            .ignoresSafeArea()
-        }
-        .onChange(of: pickerItems) { _, items in
-            guard !items.isEmpty else { return }
-            Task {
-                for item in items {
-                    guard images.count < Self.maxPhotos else { break }
-                    if let data = try? await item.loadTransferable(type: Data.self),
-                       let image = ImagePrep.downsampled(data: data) {
-                        images.append(image)
-                    }
-                }
-                pickerItems = []
-            }
+            .font(Look.small)
+            .foregroundStyle(Look.caution)
+            .frame(minHeight: 44)
         }
     }
 
-    private var cameraButton: some View {
-        Button {
-            if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                showsCamera = true
-            } else {
-                cameraMissing = true
-            }
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "camera")
-                    .accessibilityHidden(true)
-                Text(cameraTitle)
-            }
+    @ViewBuilder
+    private var problem: some View {
+        switch picking.problem {
+        case .noCamera: NoticeLine(text: T("photo.noCamera"), color: Look.ink)
+        case .loadFailed: NoticeLine(text: T("photo.loadFailed"), color: Look.ink)
+        case .cameraDenied:
+            NoticeLine(text: T("photo.cameraDenied"), color: Look.ink)
+            SettingsButton()
+        case nil: EmptyView()
+        }
+    }
+}
+
+/// Öffnet die Einstellungen dieser App im iPhone.
+struct SettingsButton: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Button(T("common.openSettings")) {
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
         }
         .buttonStyle(.wordOutlined)
-        .disabled(images.count >= Self.maxPhotos)
-    }
-
-    private var libraryButton: some View {
-        PhotosPicker(
-            selection: $pickerItems,
-            maxSelectionCount: max(1, Self.maxPhotos - images.count),
-            matching: .images
-        ) {
-            Text(libraryTitle)
-        }
-        .disabled(images.count >= Self.maxPhotos)
-    }
-
-    /// Fotos zum Senden vorbereiten (verkleinert, ohne Standort- und Kameradaten).
-    static func jpegs(_ images: [UIImage]) -> [Data] {
-        images.prefix(maxPhotos).compactMap { ImagePrep.uploadJPEG($0) }
     }
 }
 

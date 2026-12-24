@@ -1,4 +1,4 @@
-# Klarilo: Store-Text (Entwurf, Stand 14.12.2026)
+# Klarilo: Store-Text (Entwurf, Stand 24.12.2026)
 
 Regeln: keine fremden Marken (2.3.7), Datenschutz nur mit dem A17-Satz, kein Heilversprechen, Betrugs-Check ehrlich als Einschätzung.
 Store-Name legt der Inhaber fest (vorläufig „Klarilo“, marke/). Längen geprüft: Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100.
@@ -20,7 +20,10 @@ SO GEHT'S
 • „Nochmal einfacher“ oder „Ausführlicher“ antippen, wenn es passt oder nicht passt.
 
 BETRUGS-CHECK
-Eine SMS, Mail oder ein Anruf kommt Ihnen komisch vor? Foto oder Bildschirmfoto zeigen oder den Anruf erzählen. Sie bekommen einen Stempel „Vorsicht“, „Unklar“ oder „Wohl harmlos“, drei Gründe und was Sie jetzt tun können. Die Einschätzung kann sich irren; im Zweifel rufen Sie Ihre Bank oder die Polizei selbst an.
+Eine SMS, Mail oder ein Anruf kommt Ihnen komisch vor? Foto oder Bildschirmfoto zeigen oder den Anruf erzählen. Sie bekommen ein klares Urteil: „Vorsicht“, „Unklar“ oder „Wohl harmlos“, drei Gründe und was Sie jetzt tun können. Die Einschätzung kann sich irren; im Zweifel rufen Sie Ihre Bank oder die Polizei selbst an.
+
+SCHON GEKLICKT ODER BEZAHLT?
+Eine feste Seite führt Sie Schritt für Schritt: Bank anrufen, Karte sperren, Beweise sichern, Anzeige erstatten. Sie geht auch ohne Internet und kostet keine Frage.
 
 MEINE ZETTEL
 Alle Antworten bleiben als Zettel auf Ihrem iPhone. Mit einem Tipp schicken Sie einen Zettel an Ihre Vertrauensperson.
@@ -29,7 +32,11 @@ GUT ZU WISSEN
 • Kein Konto nötig. Ihre Frage als Text und gezeigte Fotos werden zur Beantwortung an einen KI-Dienst übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten. Gesprochene Fragen wandelt Ihr iPhone selbst in Text um. Ihre Zettel liegen auf Ihrem iPhone.
 • Große Schrift, jeder Knopf mit Wort, Vorlesen in einstellbarem Tempo. 8 Sprachen.
 • Bei Gesundheit, Geld und Recht gibt Klarilo keinen Rat, sondern sagt, wen Sie fragen können.
-• Jeden Tag 3 Fragen gratis. Mit Abo mehr Fragen, jederzeit kündbar.
+• Jeden Tag 3 Fragen gratis. Premium: bis zu 40 Fragen am Tag. Sonst ist alles gleich. Das Abo verlängert sich von selbst und ist bis 24 Stunden vor Ablauf in den iPhone-Einstellungen kündbar.
+• Jede Antwort kommt von einer KI und kann sich irren. Falsche oder unpassende Antworten können Sie in der App melden.
+
+Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Datenschutz: https://nielspiter.github.io/Neue-App/nachgefragt/privacy.html
 
 **Stichwörter (94):** fragen,helfer,senioren,vorlesen,betrug,sms,große schrift,einfach,erklären,foto,sprechen,ältere
 
@@ -49,7 +56,10 @@ HOW IT WORKS
 • Tap “Explain more simply” or “In more detail” whenever you like.
 
 SCAM CHECK
-A text, email or call seems odd? Show a photo or screenshot, or describe the call. You get a stamp “Caution”, “Unclear” or “Probably harmless”, three reasons and what to do now. The assessment can be wrong; if in doubt, call your bank or the police yourself.
+A text, email or call seems odd? Show a photo or screenshot, or describe the call. You get a clear verdict: “Caution”, “Unclear” or “Probably harmless”, three reasons and what to do now. The assessment can be wrong; if in doubt, call your bank or the police yourself.
+
+ALREADY CLICKED OR PAID?
+A fixed page takes you through it step by step: call your bank, block the card, keep the evidence, report it. It also works without the internet and does not use up a question.
 
 MY NOTES
 Every answer stays as a note on your iPhone. One tap sends a note to your trusted person.
@@ -58,7 +68,11 @@ GOOD TO KNOW
 • No account needed. The text of your question and photos you show are sent to an AI service to be answered, not stored by us and not used for training. The AI service may keep requests briefly. Spoken questions are turned into text on your iPhone. Your notes stay on your iPhone.
 • Large text, every button labelled with a word, reading aloud at your own speed. 8 languages.
 • For health, money and legal matters Klarilo gives no advice but tells you whom to ask.
-• 3 free questions every day. A subscription gives more questions, cancel any time.
+• 3 free questions every day. Premium: up to 40 questions a day. Everything else is the same. The subscription renews automatically; cancel in the iPhone Settings at least 24 hours before it ends.
+• Every answer comes from an AI and can be wrong. You can report wrong or inappropriate answers in the app.
+
+Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy: https://nielspiter.github.io/Neue-App/nachgefragt/privacy.html
 
 **Stichwörter (93):** ask,helper,seniors,read aloud,scam,text message,large text,simple,explain,photo,speak,elderly
 
@@ -78,7 +92,10 @@ COMMENT ÇA MARCHE
 • Touchez « Plus simplement » ou « Plus en détail » quand vous le souhaitez.
 
 VÉRIFIER UN MESSAGE
-Un SMS, un e-mail ou un appel vous semble bizarre ? Montrez une photo ou une capture d’écran, ou racontez l’appel. Vous recevez un tampon « Prudence », « Incertain » ou « Sans doute inoffensif », trois raisons et ce que vous pouvez faire. L’évaluation peut se tromper ; en cas de doute, appelez vous-même votre banque ou la police.
+Un SMS, un e-mail ou un appel vous semble bizarre ? Montrez une photo ou une capture d’écran, ou racontez l’appel. Vous recevez un avis clair : « Prudence », « Incertain » ou « Sans doute inoffensif », trois raisons et ce que vous pouvez faire. L’évaluation peut se tromper ; en cas de doute, appelez vous-même votre banque ou la police.
+
+DÉJÀ CLIQUÉ OU PAYÉ ?
+Une page fixe vous guide pas à pas : appeler la banque, bloquer la carte, garder les preuves, porter plainte. Elle marche aussi sans Internet et ne compte pas comme une question.
 
 MES FICHES
 Chaque réponse reste sous forme de fiche sur votre iPhone. D’un geste, vous l’envoyez à votre personne de confiance.
@@ -87,7 +104,11 @@ BON À SAVOIR
 • Aucun compte nécessaire. Le texte de votre question et les photos montrées sont transmis à un service d’IA pour la réponse, ne sont pas conservés par nous et ne servent pas à l’entraînement. Le service d’IA peut garder les demandes brièvement. Les questions dites à voix haute sont transformées en texte sur votre iPhone. Vos fiches restent sur votre iPhone.
 • Grands caractères, chaque bouton avec un mot, lecture à la vitesse de votre choix. 8 langues.
 • Pour la santé, l’argent et le droit, Klarilo ne donne pas de conseil mais indique à qui vous adresser.
-• 3 questions gratuites par jour. Avec un abonnement, plus de questions, résiliable à tout moment.
+• 3 questions gratuites par jour. Premium : jusqu’à 40 questions par jour. Tout le reste est identique. L’abonnement se renouvelle automatiquement ; résiliation dans les Réglages de l’iPhone au moins 24 heures avant la fin.
+• Chaque réponse vient d’une IA et peut se tromper. Vous pouvez signaler une réponse fausse ou déplacée dans l’app.
+
+Conditions d’utilisation: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Confidentialité: https://nielspiter.github.io/Neue-App/nachgefragt/privacy.html
 
 **Stichwörter (97):** question,assistant,seniors,lecture,arnaque,sms,gros caractères,simple,expliquer,photo,parler,aîné
 
@@ -107,7 +128,10 @@ ASÍ FUNCIONA
 • Toque «Más sencillo» o «Con más detalle» cuando quiera.
 
 COMPROBAR UN MENSAJE
-¿Un SMS, un correo o una llamada le parece raro? Muestre una foto o captura de pantalla, o cuente la llamada. Recibe un sello «Cuidado», «Dudoso» o «Probablemente inofensivo», tres motivos y qué hacer ahora. La valoración puede equivocarse; ante la duda, llame usted mismo a su banco o a la policía.
+¿Un SMS, un correo o una llamada le parece raro? Muestre una foto o captura de pantalla, o cuente la llamada. Recibe un veredicto claro: «Cuidado», «Dudoso» o «Probablemente inofensivo», tres motivos y qué hacer ahora. La valoración puede equivocarse; ante la duda, llame usted mismo a su banco o a la policía.
+
+¿YA HA HECHO CLIC O PAGADO?
+Una página fija le guía paso a paso: llamar al banco, bloquear la tarjeta, guardar las pruebas, denunciar. Funciona también sin internet y no gasta ninguna pregunta.
 
 MIS NOTAS
 Cada respuesta queda como nota en su iPhone. Con un toque la envía a su persona de confianza.
@@ -116,7 +140,11 @@ BUENO SABER
 • No hace falta cuenta. El texto de su pregunta y las fotos que muestra se envían a un servicio de IA para responder, no los guardamos ni se usan para entrenar. El servicio de IA puede conservar las solicitudes por poco tiempo. Las preguntas habladas se convierten en texto en su iPhone. Sus notas se quedan en su iPhone.
 • Letra grande, cada botón con palabra, lectura a la velocidad que elija. 8 idiomas.
 • En salud, dinero y temas legales Klarilo no aconseja, sino que le dice a quién preguntar.
-• 3 preguntas gratis al día. Con suscripción, más preguntas, cancelable en cualquier momento.
+• 3 preguntas gratis al día. Premium: hasta 40 preguntas al día. Lo demás es igual. La suscripción se renueva sola; se cancela en los Ajustes del iPhone al menos 24 horas antes de que termine.
+• Cada respuesta viene de una IA y puede equivocarse. Puede avisar de respuestas incorrectas o inapropiadas en la app.
+
+Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacidad: https://nielspiter.github.io/Neue-App/nachgefragt/privacy.html
 
 **Stichwörter (97):** preguntas,ayudante,mayores,leer en voz alta,estafa,sms,letra grande,sencillo,explicar,foto,hablar
 
@@ -136,7 +164,10 @@ COME FUNZIONA
 • Tocchi «Più semplice» o «Più in dettaglio» quando vuole.
 
 VERIFICARE UN MESSAGGIO
-Un SMS, una email o una telefonata le sembra strana? Mostri una foto o uno screenshot, oppure racconti la telefonata. Riceve un timbro «Attenzione», «Incerto» o «Probabilmente innocuo», tre motivi e cosa fare adesso. La valutazione può sbagliare; nel dubbio chiami lei stesso la banca o la polizia.
+Un SMS, una email o una telefonata le sembra strana? Mostri una foto o uno screenshot, oppure racconti la telefonata. Riceve un giudizio chiaro: «Attenzione», «Incerto» o «Probabilmente innocuo», tre motivi e cosa fare adesso. La valutazione può sbagliare; nel dubbio chiami lei stesso la banca o la polizia.
+
+HA GIÀ CLICCATO O PAGATO?
+Una pagina fissa la guida passo per passo: chiamare la banca, bloccare la carta, conservare le prove, fare denuncia. Funziona anche senza internet e non consuma domande.
 
 I MIEI FOGLIETTI
 Ogni risposta resta come foglietto sul suo iPhone. Con un tocco lo invia alla sua persona di fiducia.
@@ -145,7 +176,11 @@ UTILE SAPERE
 • Nessun account necessario. Il testo della domanda e le foto mostrate vengono inviati a un servizio di IA per la risposta, non sono salvati da noi né usati per l’addestramento. Il servizio di IA può conservare le richieste per breve tempo. Le domande a voce vengono trasformate in testo sul suo iPhone. I foglietti restano sul suo iPhone.
 • Caratteri grandi, ogni pulsante con una parola, lettura alla velocità che preferisce. 8 lingue.
 • Su salute, soldi e diritto Klarilo non dà consigli, ma dice a chi chiedere.
-• 3 domande gratis al giorno. Con l’abbonamento più domande, disdicibile in qualsiasi momento.
+• 3 domande gratis al giorno. Premium: fino a 40 domande al giorno. Il resto è uguale. L’abbonamento si rinnova da solo; si disdice nelle Impostazioni dell’iPhone almeno 24 ore prima della fine.
+• Ogni risposta viene da un’IA e può sbagliare. Può segnalare nell’app le risposte sbagliate o inappropriate.
+
+Condizioni d’uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy: https://nielspiter.github.io/Neue-App/nachgefragt/privacy.html
 
 **Stichwörter (88):** domande,aiuto,anziani,lettura,truffa,sms,caratteri grandi,semplice,spiegare,foto,parlare
 
@@ -165,7 +200,10 @@ COMO FUNCIONA
 • Toque em «Mais simples» ou «Com mais detalhe» quando quiser.
 
 VERIFICAR UMA MENSAGEM
-Um SMS, e-mail ou chamada parece estranho? Mostre uma foto ou captura de ecrã, ou conte a chamada. Recebe um carimbo «Cuidado», «Duvidoso» ou «Provavelmente inofensivo», três motivos e o que fazer agora. A avaliação pode falhar; na dúvida, ligue você mesmo para o banco ou para a polícia.
+Um SMS, e-mail ou chamada parece estranho? Mostre uma foto ou captura de ecrã, ou conte a chamada. Recebe um veredicto claro: «Cuidado», «Duvidoso» ou «Provavelmente inofensivo», três motivos e o que fazer agora. A avaliação pode falhar; na dúvida, ligue você mesmo para o banco ou para a polícia.
+
+JÁ CLICOU OU PAGOU?
+Uma página fixa guia-o passo a passo: ligar para o banco, bloquear o cartão, guardar as provas, apresentar queixa. Funciona também sem internet e não gasta perguntas.
 
 AS MINHAS NOTAS
 Cada resposta fica como nota no seu iPhone. Com um toque envia-a à sua pessoa de confiança.
@@ -174,7 +212,11 @@ BOM SABER
 • Não precisa de conta. O texto da pergunta e as fotos mostradas são enviados a um serviço de IA para responder, não são guardados por nós nem usados para treino. O serviço de IA pode guardar os pedidos por pouco tempo. As perguntas faladas são convertidas em texto no seu iPhone. As suas notas ficam no seu iPhone.
 • Letra grande, cada botão com palavra, leitura à velocidade que escolher. 8 idiomas.
 • Em saúde, dinheiro e direito o Klarilo não aconselha, mas diz a quem perguntar.
-• 3 perguntas grátis por dia. Com assinatura, mais perguntas, cancela quando quiser.
+• 3 perguntas grátis por dia. Premium: até 40 perguntas por dia. O resto é igual. A subscrição renova-se sozinha; cancele nas Definições do iPhone pelo menos 24 horas antes do fim.
+• Cada resposta vem de uma IA e pode estar errada. Pode comunicar na app respostas erradas ou impróprias.
+
+Condições de utilização: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacidade: https://nielspiter.github.io/Neue-App/nachgefragt/privacy.html
 
 **Stichwörter (93):** perguntas,ajudante,idosos,leitura,burla,sms,letra grande,simples,explicar,foto,falar,seniores
 
@@ -194,7 +236,10 @@ ZO WERKT HET
 • Tik op ‘Nog eenvoudiger’ of ‘Uitgebreider’ wanneer u wilt.
 
 BERICHT CONTROLEREN
-Lijkt een sms, mail of telefoontje vreemd? Laat een foto of schermafbeelding zien of vertel over het telefoontje. U krijgt een stempel ‘Pas op’, ‘Onduidelijk’ of ‘Waarschijnlijk onschuldig’, drie redenen en wat u nu kunt doen. De inschatting kan fout zijn; bel bij twijfel zelf uw bank of de politie.
+Lijkt een sms, mail of telefoontje vreemd? Laat een foto of schermafbeelding zien of vertel over het telefoontje. U krijgt een duidelijk oordeel: ‘Pas op’, ‘Onduidelijk’ of ‘Waarschijnlijk onschuldig’, drie redenen en wat u nu kunt doen. De inschatting kan fout zijn; bel bij twijfel zelf uw bank of de politie.
+
+AL GEKLIKT OF BETAALD?
+Een vaste pagina helpt u stap voor stap: bank bellen, kaart blokkeren, bewijs bewaren, aangifte doen. Dit werkt ook zonder internet en kost geen vraag.
 
 MIJN BRIEFJES
 Elk antwoord blijft als briefje op uw iPhone. Met één tik stuurt u het naar uw vertrouwenspersoon.
@@ -203,7 +248,11 @@ GOED OM TE WETEN
 • Geen account nodig. De tekst van uw vraag en getoonde foto’s worden voor het antwoord naar een AI-dienst gestuurd, niet door ons bewaard en niet gebruikt voor training. De AI-dienst kan verzoeken kort bewaren. Ingesproken vragen zet uw iPhone zelf om in tekst. Uw briefjes blijven op uw iPhone.
 • Grote letters, elke knop met een woord, voorlezen in uw eigen tempo. 8 talen.
 • Bij gezondheid, geld en recht geeft Klarilo geen advies, maar zegt wie u kunt vragen.
-• Elke dag 3 gratis vragen. Met een abonnement meer vragen, altijd opzegbaar.
+• Elke dag 3 gratis vragen. Premium: tot 40 vragen per dag. De rest blijft gelijk. Het abonnement wordt vanzelf verlengd; opzeggen kan in de iPhone-instellingen tot 24 uur voor het einde.
+• Elk antwoord komt van een AI en kan fout zijn. Foute of ongepaste antwoorden kunt u in de app melden.
+
+Gebruiksvoorwaarden: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy: https://nielspiter.github.io/Neue-App/nachgefragt/privacy.html
 
 **Stichwörter (97):** vragen,hulp,senioren,voorlezen,oplichting,sms,grote letters,eenvoudig,uitleg,foto,spreken,ouderen
 
@@ -223,7 +272,10 @@ JAK TO DZIAŁA
 • Dotknij „Prościej” albo „Dokładniej”, kiedy chcesz.
 
 SPRAWDŹ WIADOMOŚĆ
-SMS, e-mail lub telefon wydaje się dziwny? Pokaż zdjęcie lub zrzut ekranu albo opowiedz o rozmowie. Otrzymasz pieczątkę „Uwaga”, „Niejasne” lub „Raczej nieszkodliwe”, trzy powody i co teraz zrobić. Ocena może być błędna; w razie wątpliwości zadzwoń sam do banku lub na policję.
+SMS, e-mail lub telefon wydaje się dziwny? Pokaż zdjęcie lub zrzut ekranu albo opowiedz o rozmowie. Otrzymasz jasną ocenę: „Uwaga”, „Niejasne” lub „Raczej nieszkodliwe”, trzy powody i co teraz zrobić. Ocena może być błędna; w razie wątpliwości zadzwoń sam do banku lub na policję.
+
+LINK JUŻ OTWARTY ALBO ZAPŁACONE?
+Stała strona prowadzi krok po kroku: telefon do banku, blokada karty, zachowanie dowodów, zgłoszenie na policję. Działa też bez internetu i nie zużywa pytania.
 
 MOJE KARTECZKI
 Każda odpowiedź zostaje jako karteczka na iPhonie. Jednym dotknięciem wyślesz ją osobie zaufanej.
@@ -232,6 +284,10 @@ WARTO WIEDZIEĆ
 • Konto nie jest potrzebne. Tekst pytania i pokazane zdjęcia są wysyłane do usługi AI w celu odpowiedzi, nie są przez nas zapisywane ani używane do trenowania. Usługa AI może krótko przechowywać zapytania. Pytania mówione iPhone sam zamienia na tekst. Karteczki zostają na iPhonie.
 • Duża czcionka, każdy przycisk opisany słowem, czytanie we własnym tempie. 8 języków.
 • W sprawach zdrowia, pieniędzy i prawa Klarilo nie doradza, tylko mówi, kogo zapytać.
-• 3 pytania dziennie za darmo. Z subskrypcją więcej pytań, można anulować w każdej chwili.
+• 3 pytania dziennie za darmo. Premium: do 40 pytań dziennie. Reszta jest taka sama. Subskrypcja odnawia się sama; można ją anulować w Ustawieniach iPhone’a najpóźniej 24 godziny przed końcem.
+• Każda odpowiedź pochodzi od AI i może być błędna. Błędne lub niestosowne odpowiedzi można zgłosić w aplikacji.
+
+Warunki korzystania: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Prywatność: https://nielspiter.github.io/Neue-App/nachgefragt/privacy.html
 
 **Stichwörter (91):** pytania,pomocnik,seniorzy,czytanie,oszustwo,sms,duża czcionka,proste,wyjaśnić,zdjęcie,mówić

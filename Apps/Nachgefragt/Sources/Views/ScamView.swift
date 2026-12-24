@@ -2,20 +2,23 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// „Betrugs-Check“, Einstieg (Entwurf B5): große Frage, vier Wege (Bildschirmfoto zeigen, mit Kamera abfotografieren,
-/// Anruf erzählen, Text einfügen), kurze Anleitung fürs Bildschirmfoto, zuletzt geprüft mit Mini-Stempel.
-/// Das Ergebnis (Entwurf B2) zeigt `NoteScreen`.
+/// „Betrugs-Check“, Einstieg: ein Hauptknopf (Bildschirmfoto), darunter drei Wege als Zeilen, die eine Regel, die immer gilt,
+/// und Hilfe, wenn schon etwas passiert ist. Das Ergebnis zeigt `NoteScreen`.
 struct ScamView: View {
     @Environment(CoreServices.self) private var core
     @Environment(NoteStore.self) private var store
     @Environment(Asker.self) private var asker
     @AppStorage(Prefs.scamDraft) private var draft = ""
-    @State private var images: [UIImage] = []
+    @State private var picking = PhotoPicking()
     @State private var speech = SpeechInput()
     @State private var showsText = false
+    @State private var showsHowTo = false
+    @State private var showsMicIntro = false
+    @State private var showsAftermath = false
     @FocusState private var typing: Bool
 
     var body: some View {
+        @Bindable var asker = asker
         ScrollView {
             VStack(alignment: .leading, spacing: Look.gap) {
                 Text(T("scam.question"))
@@ -23,58 +26,18 @@ struct ScamView: View {
                     .foregroundStyle(Look.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-
-                VStack(spacing: Look.tight) {
-                    PhotoInput(images: $images, cameraTitle: T("scam.camera"), libraryTitle: T("scam.screenshot"), stacked: true)
-                    callButton
-                    if !showsTextArea {
-                        Button(T("scam.text")) {
-                            showsText = true
-                            typing = true
-                        }
-                        .buttonStyle(.wordOutlined)
-                    }
-                }
-
-                if speech.isListening {
-                    Text(speech.transcript.isEmpty ? T("scam.call.hint") : speech.transcript)
-                        .font(Look.lead)
-                        .foregroundStyle(Look.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .boxed()
-                }
-                speechProblem
-
+                ways
+                SpeechStatusView(speech: speech, hint: T("scam.call.hint"))
                 if showsTextArea { textArea }
-
-                if !images.isEmpty || !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Button(T("scam.check")) { check() }
-                        .buttonStyle(.word)
-                        .disabled(asker.isWorking)
+                if !asker.scamPhotos.isEmpty || picking.isLoading || picking.problem != nil {
+                    PhotoStrip(images: $asker.scamPhotos, picking: picking)
                 }
-
+                checkButton
                 Group {
                     if asker.isWorking { WorkingLine() }
                     if let message = asker.errorMessage { NoticeLine(text: message) }
                 }
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("scam.howto.title"))
-                        .font(Look.bodyStrong)
-                    Text(T("scam.howto.text"))
-                        .font(Look.body)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(Look.ink)
-                .boxed(fill: Look.card)
-
-                SideBarBox(bar: Look.accent, fill: Look.card, framed: false) {
-                    Text(T("scam.never"))
-                        .font(Look.bodyStrong)
-                        .foregroundStyle(Look.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
+                advice
                 recentChecks
             }
             .padding(.horizontal, Look.gutter)
@@ -82,42 +45,95 @@ struct ScamView: View {
             .padding(.bottom, Look.gap * 2)
         }
         .scrollDismissesKeyboard(.interactively)
-        .onDisappear { speech.cancel() }
+        .photoSources($picking, images: $asker.scamPhotos)
+        .speechSupport(speech, asksFirst: $showsMicIntro, start: startListening)
+        .sheet(isPresented: $showsAftermath) { AftermathSheet() }
+        .onAppear { if ScreenshotSupport.showsAftermath { showsAftermath = true } }
     }
 
     private var showsTextArea: Bool { showsText || !draft.isEmpty }
+    private var isFull: Bool { asker.scamPhotos.count >= PhotoPicking.maxPhotos }
 
-    // MARK: Anruf erzählen
+    @ViewBuilder
+    private var advice: some View {
+        howTo
+        Text(T("scam.never"))
+            .font(Look.lead)
+            .foregroundStyle(Look.ink)
+            .fixedSize(horizontal: false, vertical: true)
+        ActionRow(symbol: "exclamationmark.triangle", title: T("after.row")) { showsAftermath = true }
+            .overlay(alignment: .top) { Rectangle().fill(Look.rule).frame(height: Look.hairline) }
+    }
 
-    private var callButton: some View {
-        Button {
+    // MARK: Wege
+
+    private var ways: some View {
+        VStack(spacing: 4) {
+            Button(T("scam.screenshot")) { picking.openLibrary() }
+                .buttonStyle(.word)
+                .disabled(isFull || asker.isWorking)
+            ActionRow(symbol: "camera", title: T("scam.camera")) { picking.openCamera() }
+                .disabled(isFull || asker.isWorking)
             if speech.isListening {
-                speech.stop()
+                Button(T("ask.speak.stop")) { speech.stop() }
+                    .buttonStyle(.wordDanger)
+                    .padding(.vertical, 6)
             } else {
-                typing = false
-                speech.start(languageCode: AppLanguageChoice.resolvedCode) { text in
-                    guard !text.isEmpty else { return }
-                    draft = text
-                    check()
-                }
+                ActionRow(symbol: "phone", title: T("scam.call"), action: tellAboutCall)
+                    .disabled(asker.isWorking || speech.isBusy)
             }
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: speech.isListening ? "stop.fill" : "mic.fill")
-                    .accessibilityHidden(true)
-                Text(speech.isListening ? T("ask.speak.stop") : T("scam.call"))
+            ActionRow(symbol: "doc.on.clipboard", title: T("scam.text"), showsLine: false) {
+                showsText = true
+                typing = true
             }
         }
-        .buttonStyle(speech.isListening ? WordButtonStyle(kind: .danger) : WordButtonStyle(kind: .outlined))
-        .disabled(asker.isWorking)
+    }
+
+    private func tellAboutCall() {
+        if SpeechBridge.needsIntro(for: AppLanguageChoice.resolvedCode) {
+            showsMicIntro = true
+        } else {
+            startListening()
+        }
+    }
+
+    private func startListening() {
+        typing = false
+        asker.clearNotices()
+        speech.start(languageCode: AppLanguageChoice.resolvedCode) { text, byUser in
+            draft = text
+            if byUser { check() }
+        }
     }
 
     @ViewBuilder
-    private var speechProblem: some View {
-        switch speech.status {
-        case .denied: NoticeLine(text: T("ask.speak.denied"), color: Look.mute)
-        case .unavailable: NoticeLine(text: T("ask.speak.unavailable"), color: Look.mute)
-        default: EmptyView()
+    private var checkButton: some View {
+        if !asker.scamPhotos.isEmpty || !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            Button(T("scam.check")) { check() }
+                .buttonStyle(.word)
+                .disabled(asker.isWorking || picking.isLoading || speech.isBusy)
+        }
+    }
+
+    private var howTo: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button { showsHowTo.toggle() } label: {
+                Text(T("scam.howto.title"))
+                    .font(Look.bodyStrong)
+                    .foregroundStyle(Look.accent)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(showsHowTo ? .isSelected : [])
+            if showsHowTo {
+                Text(T("scam.howto.text"))
+                    .font(Look.body)
+                    .foregroundStyle(Look.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -125,20 +141,18 @@ struct ScamView: View {
 
     private var textArea: some View {
         VStack(alignment: .leading, spacing: Look.tight) {
-            Text(T("scam.text"))
-                .font(Look.sectionTitle)
-                .foregroundStyle(Look.ink)
             TextField(T("scam.text.placeholder"), text: $draft, axis: .vertical)
                 .font(Look.lead)
                 .foregroundStyle(Look.ink)
                 .lineLimit(3...10)
                 .focused($typing)
-                .padding(12)
+                .padding(14)
                 .background(Look.card)
                 .cardFrame()
             // Einfügen ohne Rückfrage des Systems: Apples Einfügen-Knopf.
             PasteButton(payloadType: String.self) { strings in
-                if let text = strings.first { draft = text }
+                guard let text = strings.first else { return }
+                Task { @MainActor in draft = text }
             }
             .labelStyle(.titleOnly)
             .tint(Look.accent)
@@ -157,6 +171,7 @@ struct ScamView: View {
                     .font(Look.sectionTitle)
                     .foregroundStyle(Look.ink)
                     .padding(.bottom, 4)
+                    .accessibilityAddTraits(.isHeader)
                 ForEach(recent) { zettel in
                     NoteRow(zettel: zettel, showsDay: true) { asker.path = [.note(zettel.id)] }
                 }
@@ -167,52 +182,56 @@ struct ScamView: View {
 
     private func check() {
         typing = false
-        let request = AskRequest(mode: .scam, text: draft, images: PhotoInput.jpegs(images))
+        let request = AskRequest(mode: .scam, text: draft, images: PhotoPicking.jpegs(asker.scamPhotos))
         asker.ask(request, core: core, store: store) {
             draft = ""
-            images = []
+            asker.scamPhotos = []
             showsText = false
         }
     }
 }
 
-/// Großer Stempel „Vorsicht / Unklar / Wohl harmlos“ mit Satz darunter. Wort statt Ring oder Ampel-Symbol.
-struct VerdictStamp: View {
-    let verdict: ScamVerdict
+/// „Schon geklickt oder bezahlt?“: die nächsten Schritte, fest in der App. Funktioniert ohne Internet, ohne KI und kostet keine Frage.
+/// Reihenfolge nach Verbraucherzentrale: sperren, sichern, anzeigen, der Bank schriftlich melden.
+struct AftermathSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(Prefs.trustedName) private var trustedName = ""
+    @AppStorage(Prefs.trustedPhone) private var trustedPhone = ""
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            Stamp(text: Self.title(verdict), color: Self.color(verdict))
-            Text(Self.subtitle(verdict))
-                .font(Look.bodyStrong)
-                .foregroundStyle(Self.color(verdict))
-                .multilineTextAlignment(.trailing)
+        let person = TrustedPerson(name: trustedName, phone: trustedPhone)
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Look.gap) {
+                    Text(T("after.title"))
+                        .font(Look.screenTitle)
+                        .foregroundStyle(Look.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(T("after.intro"))
+                        .font(Look.lead)
+                        .foregroundStyle(Look.ink)
+                    NumberedList([T("after.step1"), T("after.step2"), T("after.step3"), T("after.step4"), T("after.step5")])
+                    // Sperr-Notruf 116 116: gibt es so nur in Deutschland; nicht jede Bank nimmt teil.
+                    if Locale.current.region?.identifier == "DE" {
+                        CallButton(title: T("after.block"), url: URL(string: "tel:116116"))
+                        Text(T("after.block.note"))
+                            .font(Look.small)
+                            .foregroundStyle(Look.mute)
+                    }
+                    if let call = person.callURL {
+                        CallButton(title: T("scam.callTrusted", person.displayName), url: call, kind: .outlined)
+                    }
+                    Text(T("after.offline"))
+                        .font(Look.small)
+                        .foregroundStyle(Look.mute)
+                }
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(Look.gutter)
+            }
+            Button(T("common.close")) { dismiss() }
+                .buttonStyle(.wordOutlined)
+                .padding(Look.gutter)
         }
-        .accessibilityElement(children: .combine)
-    }
-
-    static func title(_ verdict: ScamVerdict) -> String {
-        switch verdict {
-        case .caution: return T("stamp.caution")
-        case .likelyHarmless: return T("stamp.harmless")
-        case .unclear, .none: return T("stamp.unclear")
-        }
-    }
-
-    static func subtitle(_ verdict: ScamVerdict) -> String {
-        switch verdict {
-        case .caution: return T("stamp.caution.sub")
-        case .likelyHarmless: return T("stamp.harmless.sub")
-        case .unclear, .none: return T("stamp.unclear.sub")
-        }
-    }
-
-    static func color(_ verdict: ScamVerdict) -> Color {
-        switch verdict {
-        case .caution: return Look.caution
-        case .likelyHarmless: return Look.harmless
-        case .unclear, .none: return Look.unclear
-        }
+        .background(Look.paper.ignoresSafeArea())
     }
 }

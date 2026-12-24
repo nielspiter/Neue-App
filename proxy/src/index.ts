@@ -179,14 +179,17 @@ export function makeProvider(env: Env, model?: string, provider?: string): Visio
   return new OpenAIProvider(env.OPENAI_API_KEY, model ?? env.OPENAI_MODEL);
 }
 
-/** Nur einfache Text-Werte, gekürzt, damit niemand den Proxy als freien Chat missbraucht. */
-export function cleanContext(raw: unknown): Record<string, string> {
+/**
+ * Nur einfache Text-Werte, gekürzt, damit niemand den Proxy als freien Chat missbraucht. `maxDescription` gilt nur für den
+ * Text des Nutzers (`description`); Rezepte, die ganze Nachrichten lesen, erlauben dort mehr (`AnalysisRecipe.maxDescription`).
+ */
+export function cleanContext(raw: unknown, maxDescription = MAX_CONTEXT_VALUE): Record<string, string> {
   const out: Record<string, string> = {};
   if (!raw || typeof raw !== "object") return out;
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     if (!/^[a-z_]{1,40}$/.test(key)) continue;
     if (typeof value !== "string" && typeof value !== "number") continue;
-    out[key] = String(value).replace(/[\u0000-\u001f]/g, " ").slice(0, key === "previous_result" ? MAX_PREVIOUS_RESULT : MAX_CONTEXT_VALUE);
+    out[key] = String(value).replace(/[\u0000-\u001f]/g, " ").slice(0, key === "previous_result" ? MAX_PREVIOUS_RESULT : key === "description" ? maxDescription : MAX_CONTEXT_VALUE);
   }
   return out;
 }
@@ -274,7 +277,7 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
   }
 
   const language = typeof body.locale === "string" ? body.locale.slice(0, 10) : "en";
-  const context = cleanContext(body.context);
+  const context = cleanContext(body.context, recipe.maxDescription);
   // Land des Nutzers (z. B. "DE") für Preise und Marktplätze; nur zwei Buchstaben erlaubt.
   if (typeof body.region === "string" && /^[A-Za-z]{2}$/.test(body.region)) context.region = body.region.toUpperCase();
 

@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Profil (Entwurf P2, Knopf oben rechts): oben eine Live-Vorschau der Antwortschrift auf einem Lochrand-Zettel,
+/// Profil (Knopf oben rechts): oben eine Live-Vorschau der Antwortschrift auf einem Zettel,
 /// darunter je Einstellung zwei große Wort-Knöpfe mit dem aktuellen Wert in der Überschrift, Sprache und
 /// Vertrauensperson als Zeilen mit „Ändern“, kein Konto. Danach die Blöcke des Kerns (Abo, Datenschutz mit
 /// Zustimmung zurücknehmen, Hilfe, Rechtliches, alle Daten löschen).
@@ -41,8 +41,12 @@ struct ProfileView: View {
         .background(Look.paper.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
+        .onDisappear { reader.stop() }
         .confirmationDialog(T("profile.notes.confirm"), isPresented: $confirmNotes, titleVisibility: .visible) {
-            Button(T("profile.notes.delete"), role: .destructive) { store.deleteAll() }
+            Button(T("profile.notes.delete"), role: .destructive) {
+                store.deleteAll()
+                AnswerCopies.clear()
+            }
             Button(T("common.cancel"), role: .cancel) {}
         }
         .sheet(isPresented: $editsTrusted) {
@@ -50,7 +54,7 @@ struct ProfileView: View {
         }
     }
 
-    /// Eine Zeile der Liste ohne Kachel-Hintergrund und ohne Trennstrich (eigene Linien im Rätselheft-Stil).
+    /// Eine Zeile der Liste ohne Kachel-Hintergrund und ohne Trennstrich (eigene Linien).
     private func row<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
             .listRowBackground(Look.paper)
@@ -72,9 +76,8 @@ struct ProfileView: View {
                     .foregroundStyle(Look.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 12)
-            .padding(.top, 6)
-            .padding(.bottom, 10)
+            .padding(16)
+            .padding(.trailing, Look.tight)
         }
         .accessibilityElement(children: .combine)
     }
@@ -127,7 +130,7 @@ struct ProfileView: View {
         }
     }
 
-    /// Kleine Überschrift in Großbuchstaben, aktueller Wert fett in Schwarz („SCHRIFT: SEHR GROSS“).
+    /// Kleine Überschrift, aktueller Wert in Schwarz („Schrift: Sehr groß“).
     private func label(_ title: String, value: String?) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(value == nil ? title : title + ":")
@@ -146,7 +149,7 @@ struct ProfileView: View {
     private func changeRate(_ next: ReadingRate?) {
         guard let next else { return }
         rate = next.rawValue
-        reader.speak(T("profile.read.sample"), languageCode: AppLanguageChoice.resolvedCode, rate: next)
+        reader.read([SpokenPart(id: "sample", text: T("profile.read.sample"))], languageCode: AppLanguageChoice.resolvedCode, rate: next)
     }
 
     // MARK: Zeilen mit „Ändern“
@@ -213,7 +216,7 @@ struct ProfileView: View {
     }
 
     private var noAccountNote: some View {
-        SideBarBox(bar: Look.accent, fill: Look.card, framed: false) {
+        HintBox {
             Text(T("profile.noAccount"))
                 .font(Look.body)
                 .foregroundStyle(Look.ink)
@@ -249,12 +252,15 @@ struct ProfileView: View {
         }
     }
 
-    /// „Alle Daten löschen“ des Kerns: Zettel, Einstellungen, Vertrauensperson, Entwürfe.
+    /// „Alle Daten löschen“ des Kerns: Zettel, Kopien der Antworten, Einstellungen, Sprache, Vertrauensperson, Entwürfe.
     /// Der Tageszähler der Gratis-Fragen bleibt (sonst wäre Löschen ein Weg zu unbegrenzten Gratis-Fragen).
     private func deleteEverything() {
         reader.stop()
         store.deleteAll()
+        AnswerCopies.clear()
         Prefs.removeAll()
+        AppLanguageChoice.reset()
+        core.paywall = AppRecipe.makePaywall()
         asker.forgetSession()
     }
 }

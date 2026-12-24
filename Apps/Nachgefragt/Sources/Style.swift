@@ -5,7 +5,7 @@ import PhotoCore
 /// Alle Farben, Schriften, Linien und Maße von Nachgefragt an einer Stelle.
 /// Grundstil v2 „Smaragd leicht“ (Blindtest-Platz 1 von 3, entwuerfe/v2/bewertung.md) nach koordination/DESIGN_STANDARD.md (14.12.2026 23:25, Vorrang; Entwürfe in entwuerfe/v2/):
 /// weißer Grund, hellgraue Flächen mit Radius 20 und feiner Linie, Systemschrift (SF Pro), EINE Akzentfarbe (Smaragd, nur als Akzent)
-/// für Sprech-Knopf, Hauptknöpfe und Auswahl. Keine Stempel, kein Papier, keine Serifen, keine dicken Rahmen, keine Emojis.
+/// für Sprech-Knopf, Hauptknöpfe und Auswahl. Markenzeichen: der Zettel mit umgeknickter Ecke. Keine Stempel, keine Serifen, keine dicken Rahmen, keine Emojis.
 /// Große Schrift für Menschen ab 60 bleibt (Text auf Grund mindestens 7:1).
 enum Look {
     // MARK: Farben (jeweils hell / dunkel)
@@ -20,6 +20,9 @@ enum Look {
     static let mute = dynamic(light: 0x4E5462, dark: 0xB9BDC7)
     /// Feine Linien und Rahmen.
     static let rule = dynamic(light: 0xE6E8EC, dark: 0x2A2C33)
+    /// Rand des Zettels und seine umgeknickte Ecke.
+    static let noteEdge = dynamic(light: 0xD5DCE3, dark: 0x3A3D46)
+    static let foldFill = dynamic(light: 0xE3F3EB, dark: 0x1E4A37)
     /// Akzent-Variante (Platz 1 „smaragd“; vorbereitete Alternativen aus entwuerfe/v2: „orchidee“ = Stil A, „pflaume“ = Stil C).
     /// Umschalten ohne Neubau per Startargument `-accentVariant orchidee` (z. B. für Bildschirmfotos zum Vergleich).
     static let accentVariant: String = UserDefaults.standard.string(forKey: "accentVariant") ?? "smaragd"
@@ -55,18 +58,12 @@ enum Look {
     static let border: CGFloat = 1
     /// Dünne Trennlinie zwischen Listenzeilen.
     static let hairline: CGFloat = 1
-    /// Linie unter Tages-Überschriften in „Meine Zettel“.
-    static let dayRule: CGFloat = 0
     /// Ecken der Karten und Kästen.
     static let radius: CGFloat = 20
     /// Ecken kleiner Elemente (Nummern, Vorschaubilder).
     static let smallRadius: CGFloat = 12
-    /// Kein Balken über dem gewählten Menüpunkt (Auswahl zeigt die Farbe).
-    static let menuMarker: CGFloat = 0
-    /// Feiner Farbstrich links bei Hinweis-Kästen.
-    static let sideBar: CGFloat = 4
-    /// Früher Lochrand-Punkte (nicht mehr gezeichnet).
-    static let punch: CGFloat = 0
+    /// Umgeknickte Ecke des Zettels (Markenzeichen).
+    static let fold: CGFloat = 28
     /// Seitenrand links und rechts.
     static let gutter: CGFloat = 20
     /// Abstand zwischen Blöcken.
@@ -76,12 +73,7 @@ enum Look {
     /// Mindesthöhe jedes Knopfs.
     static let buttonHeight: CGFloat = 58
     /// Durchmesser des runden Sprech-Knopfs (Markenzeichen 1).
-    static let speakHeight: CGFloat = 150
-    /// Keine gedrehten Stempel mehr.
-    static let stampTilt: Double = 0
-    static let stampTiltMini: Double = 0
-    /// Sehr leichter Schatten unter Karten.
-    static let shadow = Color.black.opacity(0.05)
+    static let speakHeight: CGFloat = 168
 
     // MARK: Schriften (iOS-Systemschrift SF Pro, Zahlen SF Pro Rounded)
 
@@ -111,14 +103,20 @@ enum Look {
     /// Kleine Überschrift (normale Schreibweise, keine Großbuchstaben-Etiketten).
     static var capsLabel: Font { font(.textBold, 15, relativeTo: .subheadline) }
     static var stepNumber: Font { Font.system(.callout, design: .rounded, weight: .semibold).monospacedDigit() }
-    /// Urteil groß (Betrugs-Check), leicht und groß wie eine Zahl bei Cal AI.
-    static var stamp: Font { font(.head, 34, relativeTo: .largeTitle) }
-    static var stampMini: Font { font(.textBold, 13, relativeTo: .caption) }
+    /// Urteil groß (Betrugs-Check).
+    static var verdict: Font { Font.system(.largeTitle, design: .default, weight: .bold) }
     static var tab: Font { font(.textBold, 14, relativeTo: .footnote) }
 
     // MARK: Aussehen der Kern-Bausteine (Profil, Bezahlseite, Fragebogen)
 
-    static let theme: Theme = Theme.premium(
+    static let theme: Theme = {
+        var theme = baseTheme
+        // Fragebogen und Bezahlseite auf demselben Grund wie die App.
+        theme.page = paper
+        return theme
+    }()
+
+    private static let baseTheme: Theme = Theme.premium(
         accent: accent,
         onAccent: onAccent,
         scanSymbol: "camera",
@@ -190,11 +188,13 @@ struct WordButtonBody: View {
             .padding(.horizontal, 16)
             .background(background, in: Capsule())
             .overlay(Capsule().strokeBorder(border, lineWidth: Look.border))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+            .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(Capsule())
     }
 
+    // Gesperrt: ruhige Fläche und Nebentext-Farbe, damit das Wort lesbar bleibt (nicht nur durchscheinend).
     private var foreground: Color {
+        guard isEnabled else { return Look.mute }
         switch kind {
         case .filled: return Look.onAccent
         case .outlined: return Look.ink
@@ -205,6 +205,7 @@ struct WordButtonBody: View {
     }
 
     private var background: Color {
+        guard isEnabled else { return Look.card }
         switch kind {
         case .filled: return Look.accent
         case .outlined, .destructive: return Look.card
@@ -214,6 +215,7 @@ struct WordButtonBody: View {
     }
 
     private var border: Color {
+        guard isEnabled else { return Look.rule }
         switch kind {
         case .filled: return Look.accent
         case .outlined, .destructive: return Look.rule
