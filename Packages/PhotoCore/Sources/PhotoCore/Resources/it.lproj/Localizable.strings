@@ -77,7 +77,7 @@
 "trial.reminder.detail" = "Ti avviseremo con una notifica che la prova sta per terminare.";
 "trial.start.title" = "Giorno %d";
 "trial.start.detail" = "L'abbonamento inizia. Annullare prima non costa nulla.";
-"trial.notification" = "La tua prova gratuita termina domani. Se vuoi continuare, non devi fare nulla.";
+"trial.notification" = "La tua prova gratuita termina presto. Se non vuoi continuare, annulla almeno 24 ore prima della fine: Impostazioni iPhone, il tuo nome, Abbonamenti.";
 
 /* Fahrplan */
 "roadmap.progress" = "%d %% completato";
@@ -290,3 +290,4 @@
 "report.chain.ok" = "Catena di checksum verificata: invariata. Checksum di testa %@";
 "report.chain.broken" = "Catena di checksum verificata: modificata o danneggiata dalla riga %d.";
 "due.many" = "%d scadenze";
+"paywall.restore.unreachable" = "L’App Store non è raggiungibile al momento: non possiamo ancora sapere se esiste un acquisto. Riprova più tardi.";
