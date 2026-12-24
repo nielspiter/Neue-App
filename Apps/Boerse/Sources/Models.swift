@@ -204,7 +204,7 @@ final class Buchung {
 
     var daten: BuchungsDaten {
         BuchungsDaten(datum: datum, art: art, isin: isin, stueck: stueck, kurs: kurs, betrag: betrag, gebuehren: gebuehren, steuern: steuern,
-                      quellensteuer: quellensteuer, mitUhrzeit: mitUhrzeit)
+                      quellensteuer: quellensteuer, mitUhrzeit: mitUhrzeit, kennung: modelContext == nil ? nil : persistentModelID)
     }
 
     /// Alle Werte aus einer korrigierten Buchung übernehmen (die Quelle bleibt).

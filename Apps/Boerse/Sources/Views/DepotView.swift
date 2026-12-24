@@ -239,7 +239,7 @@ struct DepotView: View {
         return Button { herkunft = .summe(positionen) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 if let stand {
-                    Text(T("depot.asof", stand.local(date: .numeric, time: .omitted)))
+                    Text(stand.stand)
                         .font(stil.zeile).monospacedDigit().foregroundStyle(stil.gedaempft).nebenbei()
                         .padding(.bottom, 4)
                 }
@@ -284,18 +284,19 @@ struct DepotView: View {
         let rest = max(0, sortiert.count - Self.hoechstens)
         let sichtbar = alleOffen ? sortiert : Array(sortiert.prefix(Self.hoechstens))
         return VStack(alignment: .leading, spacing: 0) {
-            ForEach(sichtbar, id: \.persistentModelID) { position in
+            ForEach(Array(sichtbar.enumerated()), id: \.element.persistentModelID) { rang, position in
                 NavigationLink {
                     PositionView(position: position)
                 } label: {
                     PositionsZeile(name: namen[position.isin.uppercased()] ?? position.name, betrag: Self.zeilenWert(position, einzige: sortiert.count == 1),
-                                   prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0)
+                                   prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0, farbe: sortiert.count > 1 ? Self.farbe(rang) : nil)
                 }
                 .buttonStyle(.plain)
             }
             if rest > 0, !alleOffen {
                 Button { withAnimation(ruhig ? .easeOut(duration: 0.2) : .snappy) { alleOffen = true } } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Bandstrich.abstand) {
+                        Bandstrich(farbe: stil.bandRest)
                         Text(Anzahl.text(rest, "depot.more")).font(stil.textStark).foregroundStyle(stil.akzent)
                         Spacer(minLength: 0)
                         Pfeil(nach: "chevron.down", farbe: stil.akzent)
@@ -314,11 +315,14 @@ struct DepotView: View {
         einzige && !BetraegeAusblenden.aktiv ? position.stueck.eingabe + " × " + position.letzterKurs.geld : position.wert.geld
     }
 
-    /// Abschnitte des Balkens in der Reihenfolge der Zeilen; ab der sechsten Position ein gemeinsamer in Linienfarbe.
+    /// Farbe einer Zeile und ihres Balkenstücks nach dem Rang; ab der sechsten Position teilen sich alle das graue Stück.
+    static func farbe(_ rang: Int) -> Color { rang < min(hoechstens, stil.band.count) ? stil.band[rang] : stil.bandRest }
+
+    /// Abschnitte des Balkens in der Reihenfolge der Zeilen; ab der sechsten Position ein gemeinsamer in Grau.
     static func teile(_ werte: [Double]) -> [DepotBand.Teil] {
-        var teile = werte.prefix(hoechstens).enumerated().map { DepotBand.Teil(id: $0.offset, wert: $0.element, farbe: stil.band[$0.offset]) }
+        var teile = werte.prefix(hoechstens).enumerated().map { DepotBand.Teil(id: $0.offset, wert: $0.element, farbe: farbe($0.offset)) }
         let rest = werte.dropFirst(hoechstens).reduce(0, +)
-        if rest > 0 { teile.append(DepotBand.Teil(id: hoechstens, wert: rest, farbe: stil.linie)) }
+        if rest > 0 { teile.append(DepotBand.Teil(id: hoechstens, wert: rest, farbe: stil.bandRest)) }
         return teile
     }
 
@@ -494,22 +498,38 @@ enum Kurzname {
     }
 }
 
-/// Eine Position auf dem Depotblatt: kurzer Name und Wert, sonst nichts. VoiceOver nennt den Anteil dazu.
+/// Senkrechter Strich in der Farbe des Balkenstücks: Er sagt, welches Stück zu welcher Zeile gehört.
+struct Bandstrich: View {
+    static let abstand: CGFloat = 10
+    let farbe: Color
+    @ScaledMetric(relativeTo: .body) private var hoehe: CGFloat = 18
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 2, style: .continuous).fill(farbe).frame(width: 4, height: hoehe).accessibilityHidden(true)
+    }
+}
+
+/// Eine Position auf dem Depotblatt: Strich in der Farbe des Balkens, kurzer Name und Wert. VoiceOver nennt den Anteil dazu.
 struct PositionsZeile: View {
     let name: String
     /// Fertig geschrieben, damit „Beträge ausblenden“ sofort wirkt.
     let betrag: String
     /// Anteil am Depotwert (0–100).
     let prozent: Double
+    /// `nil` bei nur einer Position: Dann gibt es keinen Balken.
+    var farbe: Color? = nil
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
         FlexZeile(abstand: 8) {
-            Text(name)
-                .font(stil.text)
-                .foregroundStyle(stil.tinte)
-                .multilineTextAlignment(.leading)
-                .lineLimit(schriftgroesse.isAccessibilitySize ? nil : 2)
+            HStack(alignment: .top, spacing: Bandstrich.abstand) {
+                if let farbe { Bandstrich(farbe: farbe).padding(.top, 1) }
+                Text(name)
+                    .font(stil.text)
+                    .foregroundStyle(stil.tinte)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(schriftgroesse.isAccessibilitySize ? nil : 2)
+            }
             FlexLuecke()
             Text(betrag)
                 .font(stil.textStark)

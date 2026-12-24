@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 /// Reine Werte einer Position (ohne SwiftData), damit der Rechner leicht zu prüfen ist.
 struct PositionsDaten: Equatable {
@@ -32,6 +33,8 @@ struct BuchungsDaten: Equatable {
     var quellensteuer: Double = 0
     /// Uhrzeit ausdrücklich vom Nutzer gesetzt (Belege nennen oft nur den Tag).
     var mitUhrzeit = false
+    /// Die gespeicherte Buchung dahinter; `nil`, solange nichts gespeichert ist.
+    var kennung: PersistentIdentifier? = nil
 }
 
 /// Land für Steuer-Übersicht und Währung (Fragebogen und Profil).
@@ -80,8 +83,15 @@ enum DepotEinstellung {
         if bisher == 1 || bisher == 2 { defaults.set(bisher * 1000, forKey: freistellungKey) }
     }
 
-    /// Alle Einstellungen, die „Alle Daten löschen“ mit entfernt. Der Zähler der Gratis-Auslesungen bleibt.
-    static let alleKeys = [Steuerland.key, gemeinsamKey, freistellungKey, depotgebuehrKey, AppSprache.key, AppSperre.key, BetraegeAusblenden.key]
+    /// Alle Einstellungen, die „Alle Daten löschen“ mit entfernt, dazu die zwei Merker des Kerns für die Bewertungsfrage. Es bleiben der Zähler
+    /// der Gratis-Auslesungen im Schlüsselbund und `berichtigtKey` (sonst würde ein selbst eingetragener Freistellungsauftrag von 1 € geändert).
+    static let alleKeys = [Steuerland.key, gemeinsamKey, freistellungKey, depotgebuehrKey, AppSprache.key, AppSperre.key, BetraegeAusblenden.key,
+                           "core.positiveMoments", "core.reviewAskedVersion"]
+
+    /// Betrag aus einem Feld in „Ich“: leer heißt 0; `nil`, wenn es sich nicht lesen lässt (dann gilt der bisherige weiter).
+    static func betrag(ausFeld text: String, locale: Locale = AppSprache.locale, tastatur: Locale = .autoupdatingCurrent) -> Double? {
+        text.trimmingCharacters(in: .whitespaces).isEmpty ? 0 : Eingabe.zahl(text, stellen: 2, locale: locale, tastatur: tastatur)
+    }
 
     static func loesche(_ defaults: UserDefaults = .standard) {
         for key in alleKeys { defaults.removeObject(forKey: key) }
@@ -491,6 +501,8 @@ enum Rechner {
         /// Kauf: Kurswert plus Gebühr; Verkauf: Erlös nach Gebühr; Kapitalmaßnahme: erfasster Betrag.
         var betrag: Double
         var gebuehr: Double
+        /// Die Buchung, aus der dieser Schritt entstand.
+        var kennung: PersistentIdentifier? = nil
     }
 
     struct BestandsEntstehung: Equatable {
@@ -515,18 +527,18 @@ enum Rechner {
                 bestand += buchung.stueck
                 gebuehren += gebuehr
                 schritte.append(BestandsSchritt(datum: buchung.datum, art: .kauf, aenderung: buchung.stueck, bestand: bestand,
-                                                kurs: buchung.kurs, betrag: runde(buchung.betrag + gebuehr), gebuehr: gebuehr))
+                                                kurs: buchung.kurs, betrag: runde(buchung.betrag + gebuehr), gebuehr: gebuehr, kennung: buchung.kennung))
             case .verkauf:
                 let menge = min(buchung.stueck, bestand)
                 if bestand > 0 { gebuehren *= 1 - menge / bestand }
                 bestand = max(0, bestand - buchung.stueck)
                 schritte.append(BestandsSchritt(datum: buchung.datum, art: .verkauf, aenderung: -buchung.stueck, bestand: bestand,
-                                                kurs: buchung.kurs, betrag: runde(buchung.betrag - gebuehr), gebuehr: gebuehr))
+                                                kurs: buchung.kurs, betrag: runde(buchung.betrag - gebuehr), gebuehr: gebuehr, kennung: buchung.kennung))
             case .kapitalmassnahme:
                 let neu = max(0, buchung.stueck)
                 if neu <= 0.000_001 { gebuehren = 0 }
                 schritte.append(BestandsSchritt(datum: buchung.datum, art: .kapitalmassnahme, aenderung: neu - bestand, bestand: neu,
-                                                kurs: buchung.kurs, betrag: runde(max(0, buchung.betrag)), gebuehr: gebuehr))
+                                                kurs: buchung.kurs, betrag: runde(max(0, buchung.betrag)), gebuehr: gebuehr, kennung: buchung.kennung))
                 bestand = neu
             case .ausschuettung, .gebuehr, .steuer:
                 continue

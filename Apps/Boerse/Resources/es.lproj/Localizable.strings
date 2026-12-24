@@ -86,7 +86,7 @@
 "sector.consumer" = "Consumo";
 "sector.energy" = "Energía";
 "sector.other" = "Otros";
-"position.pieces" = "Cantidad: %@";
+"position.pieces" = "%@ títulos";
 "position.cost" = "Coste de adquisición";
 "position.edit" = "Datos";
 "position.edit.footer" = "Si cambia la cotización, se fecha con el día de hoy. Por eso, introduzca una cotización actual. Código de país: DE o US, por ejemplo.";
@@ -146,7 +146,7 @@
 "profile.terms" = "Condiciones de uso";
 "profile.help" = "Ayuda y contacto";
 "profile.delete" = "Borrar todos los datos";
-"profile.delete.confirm" = "¿Borrar todas las posiciones, movimientos y ajustes de este iPhone? Belego empezará de nuevo. La suscripción sigue activa.";
+"profile.delete.confirm" = "¿Borrar todas las posiciones, movimientos y ajustes de este iPhone? Belego empezará de nuevo. La suscripción y el contador de lecturas gratuitas se mantienen.";
 
 "lock.reason" = "Desbloquear Belego";
 "lock.title" = "Belego está bloqueada";
@@ -204,7 +204,6 @@
 "glossary.own.ter.q" = "¿Qué significa %@ para usted?";
 "glossary.own.ter.x" = "Son los gastos anuales estimados del fondo según el TER. Se deducen del patrimonio del fondo, no se cobran por separado.";
 "glossary.own.ter.example" = "Con su posición actual, al año aprox.";
-"confirm.missing" = "no leído";
 "confirm.original" = "Su documento indica:";
 "confirm.ok" = "Es correcto";
 "confirm.left" = "Falta revisar: %@.";
@@ -240,7 +239,6 @@
 "capture.ter.text" = "En porcentaje anual, p. ej. 0,20. Figura en el documento de datos fundamentales del fondo, no en la liquidación.";
 "capture.ter.title" = "¿Gastos corrientes del fondo (TER)?";
 "common.cancel" = "Cancelar";
-"confirm.pick" = "No encontrado en el documento. Elija y confirme.";
 "demo.note" = "Cartera de ejemplo, no son sus datos.";
 "demo.remove" = "Quitar";
 "field.withholding" = "Retención en origen (extranjero)";
@@ -316,7 +314,7 @@
 "depot.empty.line" = "Todo empieza con el primer justificante.";
 "common.more" = "Más";
 "common.less" = "Menos";
-"profile.private" = "Lectura y almacenamiento solo en este iPhone.";
+"profile.private" = "La lectura y el guardado se hacen en este iPhone. Si hace copias con iCloud, hay una copia en su copia de seguridad.";
 "count.slips.one" = "%@ justificante";
 "depot.from.one" = "%@ justificante";
 "depot.from.mixed.one" = "%@ justificante y datos propios";
@@ -365,7 +363,7 @@
 "field.total" = "Importe neto";
 "profile.lock" = "Bloquear al abrir";
 "profile.section.app" = "App";
-"profile.data.line" = "%1$@, %2$@, %3$@. Solo en este iPhone.";
+"profile.data.line" = "%1$@, %2$@, %3$@. Guardado en este iPhone.";
 "count.payouts.one" = "%@ abono";
 "count.payouts.few" = "%@ abonos";
 "count.payouts.many" = "%@ abonos";
@@ -382,10 +380,24 @@
 "field.security" = "Valor";
 "field.sum" = "Importe";
 "field.taxcredit" = "Impuesto abonado";
-"position.sum" = "= %@ títulos";
 "position.result.title" = "¿Qué ha sido de ello?";
 "depot.next" = "Añadir el siguiente documento";
 "q.welcome.answer" = "Su banco los cobra por ejecutar la compra.";
 "allowance.at.credit" = "Retenido según sus documentos: %1$@. De ello, abonado por compensación de pérdidas: %2$@.";
 "allowance.note.de" = "Estimación basada en las distribuciones, ganancias y pérdidas registradas. No se tienen en cuenta la exención parcial de los fondos (30 % en fondos de acciones) ni el rendimiento presunto (Vorabpauschale). No constituye asesoramiento fiscal.";
 "field.taxes.credit" = "Abono de impuestos";
+"open.date" = "Elegir fecha";
+"open.pick" = "Elegir";
+"open.price" = "Introducir cotización";
+"open.enter" = "Introducir";
+"open.optional" = "Opcional";
+"open.kind" = "Elegir movimiento";
+"open.unread" = "No reconocido en el documento";
+"open.norate" = "Sin tipo de cambio en el documento";
+"open.take" = "Usar %@";
+"open.today" = "Hoy: %@";
+"input.which" = "¿Qué número es correcto?";
+"input.unreadable" = "No legible. Sigue vigente %@.";
+"receipt.title" = "Su documento";
+"receipt.open" = "Muestra el documento completo";
+"position.piece" = "%@ título";

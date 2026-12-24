@@ -86,7 +86,7 @@
 "sector.consumer" = "Consumer goods";
 "sector.energy" = "Energy";
 "sector.other" = "Other";
-"position.pieces" = "Units: %@";
+"position.pieces" = "%@ units";
 "position.cost" = "Cost basis";
 "position.edit" = "Details";
 "position.edit.footer" = "If you change the price, it is dated today. So please enter a current price. Country as a code, e.g. DE or US.";
@@ -146,7 +146,7 @@
 "profile.terms" = "Terms of use";
 "profile.help" = "Help and contact";
 "profile.delete" = "Delete all data";
-"profile.delete.confirm" = "Delete all holdings, transactions and settings on this iPhone? Belego then starts from the beginning. A subscription remains active.";
+"profile.delete.confirm" = "Delete all holdings, transactions and settings on this iPhone? Belego then starts from the beginning. A subscription and the count of used free scans remain.";
 
 "lock.reason" = "Unlock Belego";
 "lock.title" = "Belego is locked";
@@ -204,7 +204,6 @@
 "glossary.own.ter.q" = "What does %@ mean for you?";
 "glossary.own.ter.x" = "These are the estimated annual fund costs based on the TER. They are deducted from the fund’s assets, not charged separately.";
 "glossary.own.ter.example" = "For your current holding, per year about";
-"confirm.missing" = "not read";
 "confirm.original" = "Your document says:";
 "confirm.ok" = "That’s right";
 "confirm.left" = "Please still check: %@.";
@@ -240,7 +239,6 @@
 "capture.ter.text" = "In percent per year, e.g. 0.20. You find it in the fund's key information document, not on the confirmation.";
 "capture.ter.title" = "Ongoing costs of the fund (TER)?";
 "common.cancel" = "Cancel";
-"confirm.pick" = "Not found on the document. Please choose and confirm.";
 "demo.note" = "Sample portfolio to look at, not your own data.";
 "demo.remove" = "Remove";
 "field.withholding" = "Withholding tax (foreign)";
@@ -316,7 +314,7 @@
 "depot.empty.line" = "It starts with your first slip.";
 "common.more" = "More";
 "common.less" = "Less";
-"profile.private" = "Reading and storage happen only on this iPhone.";
+"profile.private" = "Reading and saving happen on this iPhone. If you back it up with iCloud, a copy is in your backup.";
 "count.slips.one" = "%@ slip";
 "depot.from.one" = "%@ slip";
 "depot.from.mixed.one" = "%@ slip and your own entries";
@@ -365,7 +363,7 @@
 "field.total" = "Net amount";
 "profile.lock" = "Lock when opening";
 "profile.section.app" = "App";
-"profile.data.line" = "%1$@, %2$@, %3$@. Only on this iPhone.";
+"profile.data.line" = "%1$@, %2$@, %3$@. Saved on this iPhone.";
 "count.payouts.one" = "%@ credit";
 "count.payouts.few" = "%@ credits";
 "count.payouts.many" = "%@ credits";
@@ -382,10 +380,24 @@
 "field.security" = "Security";
 "field.sum" = "Amount";
 "field.taxcredit" = "Tax was credited";
-"position.sum" = "= %@ units";
 "position.result.title" = "What has become of it?";
 "depot.next" = "Add the next slip";
 "q.welcome.answer" = "Your bank charges it for carrying out the purchase.";
 "allowance.at.credit" = "Withheld according to your documents: %1$@. Of this, credited through loss offsetting: %2$@.";
 "allowance.note.de" = "Estimate based on recorded payouts, gains and losses. The partial exemption for funds (30% for equity funds) and the deemed fund income (Vorabpauschale) are not included. No tax advice.";
 "field.taxes.credit" = "Tax credit";
+"open.date" = "Pick a date";
+"open.pick" = "Pick";
+"open.price" = "Enter price";
+"open.enter" = "Enter";
+"open.optional" = "Optional";
+"open.kind" = "Pick a type";
+"open.unread" = "Not recognised on the document";
+"open.norate" = "No exchange rate on the document";
+"open.take" = "Use %@";
+"open.today" = "Today: %@";
+"input.which" = "Which number do you mean?";
+"input.unreadable" = "Not readable. %@ still applies.";
+"receipt.title" = "Your document";
+"receipt.open" = "Shows the whole document";
+"position.piece" = "%@ unit";

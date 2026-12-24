@@ -86,7 +86,7 @@
 "sector.consumer" = "Consommation";
 "sector.energy" = "Énergie";
 "sector.other" = "Autres";
-"position.pieces" = "Quantité : %@";
+"position.pieces" = "%@ titres";
 "position.cost" = "Prix de revient";
 "position.edit" = "Informations";
 "position.edit.footer" = "Si vous modifiez le cours, il est daté d’aujourd’hui. Saisissez donc un cours actuel. Code pays : DE ou US, par exemple.";
@@ -146,7 +146,7 @@
 "profile.terms" = "Conditions d’utilisation";
 "profile.help" = "Aide et contact";
 "profile.delete" = "Supprimer toutes les données";
-"profile.delete.confirm" = "Supprimer toutes les positions, opérations et réglages sur cet iPhone ? Belego repart alors de zéro. Un abonnement reste actif.";
+"profile.delete.confirm" = "Supprimer toutes les positions, opérations et réglages sur cet iPhone ? Belego repart alors de zéro. Un abonnement et le compteur de lectures gratuites sont conservés.";
 
 "lock.reason" = "Déverrouiller Belego";
 "lock.title" = "Belego est verrouillée";
@@ -204,7 +204,6 @@
 "glossary.own.ter.q" = "Que signifient %@ pour vous ?";
 "glossary.own.ter.x" = "Ce sont les frais annuels estimés du fonds selon le TER. Ils sont prélevés sur l’actif du fonds, et non facturés à part.";
 "glossary.own.ter.example" = "Pour votre position actuelle, par an environ";
-"confirm.missing" = "non lu";
 "confirm.original" = "Votre document indique :";
 "confirm.ok" = "C’est exact";
 "confirm.left" = "Encore à vérifier : %@.";
@@ -240,7 +239,6 @@
 "capture.ter.text" = "En pourcentage par an, p. ex. 0,20. La valeur figure dans le document d'informations clés du fonds, pas sur l'avis.";
 "capture.ter.title" = "Frais courants du fonds (TER) ?";
 "common.cancel" = "Annuler";
-"confirm.pick" = "Introuvable sur le document. Veuillez choisir et confirmer.";
 "demo.note" = "Portefeuille d'exemple, pas vos données.";
 "demo.remove" = "Retirer";
 "field.withholding" = "Retenue à la source (étranger)";
@@ -316,7 +314,7 @@
 "depot.empty.line" = "Tout commence par le premier relevé.";
 "common.more" = "Plus";
 "common.less" = "Moins";
-"profile.private" = "Lecture et stockage uniquement sur cet iPhone.";
+"profile.private" = "La lecture et l’enregistrement se font sur cet iPhone. Si vous le sauvegardez avec iCloud, une copie se trouve dans votre sauvegarde.";
 "count.slips.one" = "%@ relevé";
 "depot.from.one" = "%@ relevé";
 "depot.from.mixed.one" = "%@ relevé et vos propres saisies";
@@ -365,7 +363,7 @@
 "field.total" = "Montant net";
 "profile.lock" = "Verrouiller à l’ouverture";
 "profile.section.app" = "App";
-"profile.data.line" = "%1$@, %2$@, %3$@. Uniquement sur cet iPhone.";
+"profile.data.line" = "%1$@, %2$@, %3$@. Enregistré sur cet iPhone.";
 "count.payouts.one" = "%@ versement";
 "count.payouts.few" = "%@ versements";
 "count.payouts.many" = "%@ versements";
@@ -382,10 +380,24 @@
 "field.security" = "Titre";
 "field.sum" = "Montant";
 "field.taxcredit" = "Impôt recrédité";
-"position.sum" = "= %@ titres";
 "position.result.title" = "Qu’est-ce que cela a donné ?";
 "depot.next" = "Saisir le document suivant";
 "q.welcome.answer" = "Votre banque les facture pour l’exécution de l’achat.";
 "allowance.at.credit" = "Retenu selon vos documents : %1$@. Dont recrédité par compensation des pertes : %2$@.";
 "allowance.note.de" = "Estimation fondée sur les distributions, gains et pertes enregistrés. L’exonération partielle des fonds (30 % pour les fonds en actions) et le revenu forfaitaire (Vorabpauschale) ne sont pas pris en compte. Aucun conseil fiscal.";
 "field.taxes.credit" = "Impôt recrédité";
+"open.date" = "Choisir la date";
+"open.pick" = "Choisir";
+"open.price" = "Saisir le cours";
+"open.enter" = "Saisir";
+"open.optional" = "Facultatif";
+"open.kind" = "Choisir l’opération";
+"open.unread" = "Non reconnu sur le document";
+"open.norate" = "Pas de taux de change sur le document";
+"open.take" = "Utiliser %@";
+"open.today" = "Aujourd’hui : %@";
+"input.which" = "Quel nombre est correct ?";
+"input.unreadable" = "Illisible. %@ reste valable.";
+"receipt.title" = "Votre document";
+"receipt.open" = "Affiche le document entier";
+"position.piece" = "%@ titre";

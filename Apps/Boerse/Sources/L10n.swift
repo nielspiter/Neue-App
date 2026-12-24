@@ -67,6 +67,14 @@ enum Anzahl {
     }
 }
 
+/// „+ 5 Stück“, „1 title“: Zahl vor dem Wort und die Einzahl, wo es eine gibt, überall gleich geschrieben.
+enum Stueckzahl {
+    static func text(_ wert: Double, vorzeichen: String = "", sprache: String = AppSprache.code) -> String {
+        let betrag = abs(wert), eins = sprache == "fr" ? betrag < 2 : betrag == 1
+        return T(eins ? "position.piece" : "position.pieces", vorzeichen + betrag.eingabe)
+    }
+}
+
 /// Tausender werden in jeder Sprache getrennt, auch bei vier Stellen (Spanisch, Polnisch und Portugiesisch lassen das sonst weg).
 enum Tausender {
     static func trenne(_ text: String, locale: Locale = AppSprache.locale) -> String {
@@ -83,6 +91,11 @@ enum Tausender {
     }
 }
 
+extension String {
+    /// Erster Buchstabe groß.
+    var satzanfang: String { prefix(1).uppercased(with: AppSprache.locale) + dropFirst() }
+}
+
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { Tausender.trenne(formatted(.number.precision(.fractionLength(0)).locale(AppSprache.locale))) }
@@ -93,6 +106,9 @@ extension Double {
 extension Date {
     /// Tag und Monat ohne Jahr, z. B. „18.11.“.
     var tagMonat: String { local(.dateTime.day().month(.defaultDigits)) }
+
+    /// „Stand 18.12.2026“ am Zeilenanfang; mitten im Satz schreiben die meisten Sprachen es klein.
+    var stand: String { T("depot.asof", local(date: .numeric, time: .omitted)).satzanfang }
 
     /// Datum in der gewählten Sprache, z. B. `night.local(.dateTime.weekday(.wide))`.
     func local(_ style: Date.FormatStyle) -> String {

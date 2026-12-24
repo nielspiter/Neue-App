@@ -121,7 +121,7 @@ struct PositionView: View {
                     Text(T("field.price") + " " + position.letzterKurs.geld + "\u{00A0}· " + T("depot.asof", position.kursStand.local(date: .numeric, time: .omitted)))
                         .fixedSize(horizontal: false, vertical: true)
                     FlexLuecke()
-                    Text(T("position.pieces", position.stueck.eingabe))
+                    Text(Stueckzahl.text(position.stueck))
                         .font(stil.zeileStark).foregroundStyle(stil.tinte).fixedSize()
                         .anchorPreference(key: Bandanker.self, value: .bounds) { markiert ? [.start: $0] : [:] }
                 }
@@ -215,7 +215,7 @@ struct PositionView: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
                     FlexZeile {
-                        Text(T("position.sum", position.stueck.eingabe)).fixedSize(horizontal: false, vertical: true)
+                        Text("= " + Stueckzahl.text(position.stueck)).fixedSize(horizontal: false, vertical: true)
                         FlexLuecke()
                         if let betrag = g.weg.betrag { Text(betrag.geld).fixedSize() }
                     }
@@ -235,12 +235,12 @@ struct PositionView: View {
             .padding(.bottom, 4)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([T("position.sum", position.stueck.eingabe), g.weg.betrag.map { T("position.cost") + " " + $0.geld },
+        .accessibilityLabel(["= " + Stueckzahl.text(position.stueck), g.weg.betrag.map { T("position.cost") + " " + $0.geld },
                              g.weg.betrag == nil ? nil : T("position.paid.fees", g.verlauf.gebuehrenImEinstand.geld)].compactMap { $0 }.joined(separator: ", "))
     }
 
     private func schrittZeile(_ schritt: Rechner.BestandsSchritt) -> some View {
-        let stueck = T("position.pieces", (schritt.aenderung >= 0 ? "+ " : "− ") + abs(schritt.aenderung).eingabe)
+        let stueck = Stueckzahl.text(schritt.aenderung, vorzeichen: schritt.aenderung >= 0 ? "+ " : "− ")
         let tag = schritt.datum.local(date: .numeric, time: .omitted)
         let art = Self.art(schritt)
         // Derselbe Betrag wie unter „Belege“: was laut Beleg abging oder gutgeschrieben wurde, beim Verkauf also nach Steuern.
@@ -280,12 +280,11 @@ struct PositionView: View {
         }
     }
 
-    /// Buchung zu einem Schritt der Entstehung.
-    private func buchung(zu schritt: Rechner.BestandsSchritt) -> Buchung? {
-        alleBuchungen.first {
-            $0.isin.uppercased() == position.isin.uppercased() && $0.art == schritt.art && $0.datum == schritt.datum
-                && (schritt.art == .kapitalmassnahme || abs($0.stueck - abs(schritt.aenderung)) < 0.000_01)
-        }
+    /// Genau die Buchung, aus der ein Schritt entstand, auch wenn zwei Käufe am selben Tag dieselbe Stückzahl haben.
+    private func buchung(zu schritt: Rechner.BestandsSchritt) -> Buchung? { Self.buchung(zu: schritt, in: alleBuchungen) }
+
+    static func buchung(zu schritt: Rechner.BestandsSchritt, in buchungen: [Buchung]) -> Buchung? {
+        schritt.kennung.flatMap { kennung in buchungen.first { $0.persistentModelID == kennung } }
     }
 
     private func zeige(_ schritt: Rechner.BestandsSchritt) {
@@ -483,8 +482,18 @@ struct PositionAngabenView: View {
                         .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
                         .autocorrectionDisabled()
                 }
+                if !kursDeutungen.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("input.which")).font(stil.notiz).foregroundStyle(stil.pruefen)
+                        HStack(spacing: 24) {
+                            ForEach(kursDeutungen, id: \.self) { wert in
+                                Button(wert.feld(2...8)) { kursText = wert.genau }.buttonStyle(.borderless).frame(minHeight: 44)
+                            }
+                        }
+                    }
+                }
                 Button(T("common.save"), action: speichern)
-                    .disabled(!Eingabe.inOrdnung(kursText) || !Eingabe.inOrdnung(terText))
+                    .disabled(!Eingabe.inOrdnung(kursText) || !kursDeutungen.isEmpty || !Eingabe.inOrdnung(terText))
             } header: {
                 Text(T("position.edit"))
             } footer: {
@@ -537,8 +546,11 @@ struct PositionAngabenView: View {
         }
     }
 
+    /// Zwei Lesarten des getippten Kurses, wenn App und Tastatur verschieden schreiben. Dann wird erst gefragt.
+    private var kursDeutungen: [Double] { kursText == kursVorher ? [] : Eingabe.deutungen(kursText) }
+
     private func kursUebernehmen() {
-        guard let kurs = Self.neuerKurs(kursText, vorher: kursVorher) else { return }
+        guard kursDeutungen.isEmpty, let kurs = Self.neuerKurs(kursText, vorher: kursVorher) else { return }
         position.letzterKurs = kurs
         position.kursStand = .now
         position.kursVonHand = true
@@ -624,7 +636,7 @@ struct BuchungsZeile: View {
                     .foregroundStyle(stil.tinte)
                 Text(buchung.datum.local(date: .abbreviated, time: .omitted)
                      + (buchung.art == .kapitalmassnahme ? "\u{00A0}· " + T("field.pieces.after") + " " + buchung.stueck.eingabe
-                        : buchung.stueck > 0 ? "\u{00A0}· " + T("position.pieces", buchung.stueck.eingabe) : ""))
+                        : buchung.stueck > 0 ? "\u{00A0}· " + Stueckzahl.text(buchung.stueck) : ""))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
             }

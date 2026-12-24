@@ -146,7 +146,7 @@
 "profile.terms" = "Nutzungsbedingungen";
 "profile.help" = "Hilfe und Kontakt";
 "profile.delete" = "Alle Daten löschen";
-"profile.delete.confirm" = "Alle Positionen, Buchungen und Einstellungen auf diesem iPhone löschen? Belego beginnt dann wieder von vorn. Ein Abo bleibt bestehen.";
+"profile.delete.confirm" = "Alle Positionen, Buchungen und Einstellungen auf diesem iPhone löschen? Belego beginnt dann wieder von vorn. Ein Abo und der Zähler der Gratis-Auslesungen bleiben bestehen.";
 
 "lock.reason" = "Belego entsperren";
 "lock.title" = "Belego ist gesperrt";
@@ -204,7 +204,6 @@
 "glossary.own.ter.q" = "Was bedeuten %@ für Sie?";
 "glossary.own.ter.x" = "Das sind die geschätzten jährlichen Fondskosten laut TER. Sie werden dem Fondsvermögen entnommen und nicht gesondert abgebucht.";
 "glossary.own.ter.example" = "Bei Ihrem heutigen Bestand im Jahr etwa";
-"confirm.missing" = "nicht gelesen";
 "confirm.original" = "Auf Ihrem Dokument steht:";
 "confirm.ok" = "Stimmt so";
 "confirm.left" = "Bitte noch prüfen: %@.";
@@ -240,7 +239,6 @@
 "capture.ter.text" = "In Prozent pro Jahr, z. B. 0,20. Der Wert steht im Basisinformationsblatt des Fonds, nicht auf der Abrechnung.";
 "capture.ter.title" = "Laufende Kosten des Fonds (TER)?";
 "common.cancel" = "Abbrechen";
-"confirm.pick" = "Auf dem Beleg nicht gefunden. Bitte wählen und bestätigen.";
 "demo.note" = "Beispieldepot zum Ansehen, keine eigenen Daten.";
 "demo.remove" = "Entfernen";
 "field.withholding" = "Quellensteuer (Ausland)";
@@ -316,7 +314,7 @@
 "depot.empty.line" = "Der erste Beleg macht den Anfang.";
 "common.more" = "Mehr";
 "common.less" = "Weniger";
-"profile.private" = "Gelesen und gespeichert wird nur auf diesem iPhone.";
+"profile.private" = "Gelesen und gespeichert wird auf diesem iPhone. Sichern Sie es mit iCloud, liegt eine Kopie in Ihrer Sicherung.";
 "count.slips.one" = "%@ Beleg";
 "depot.from.one" = "%@ Beleg";
 "depot.from.mixed.one" = "%@ Beleg und eigene Eingaben";
@@ -365,7 +363,7 @@
 "field.total" = "Ausmachender Betrag";
 "profile.lock" = "Beim Öffnen sperren";
 "profile.section.app" = "App";
-"profile.data.line" = "%1$@, %2$@, %3$@. Nur auf diesem iPhone.";
+"profile.data.line" = "%1$@, %2$@, %3$@. Gespeichert auf diesem iPhone.";
 "count.payouts.one" = "%@ Gutschrift";
 "count.payouts.few" = "%@ Gutschriften";
 "count.payouts.many" = "%@ Gutschriften";
@@ -382,10 +380,24 @@
 "field.security" = "Wertpapier";
 "field.sum" = "Betrag";
 "field.taxcredit" = "Steuer wurde gutgeschrieben";
-"position.sum" = "= %@ Stück";
 "position.result.title" = "Was ist daraus geworden?";
 "depot.next" = "Nächsten Beleg erfassen";
 "q.welcome.answer" = "Ihre Bank berechnet sie für die Ausführung des Kaufs.";
 "allowance.at.credit" = "Einbehalten laut Belegen: %1$@. Davon durch Verlustausgleich gutgeschrieben: %2$@.";
 "allowance.note.de" = "Schätzung aus erfassten Ausschüttungen, Verkaufsgewinnen und Verlusten. Die Teilfreistellung für Fonds (bei Aktienfonds 30 %) und die Vorabpauschale sind nicht berücksichtigt. Keine Steuerberatung.";
 "field.taxes.credit" = "Steuergutschrift";
+"open.date" = "Datum wählen";
+"open.pick" = "wählen";
+"open.price" = "Kurs eintragen";
+"open.enter" = "eintragen";
+"open.optional" = "optional";
+"open.kind" = "Buchung wählen";
+"open.unread" = "Auf dem Beleg nicht erkannt";
+"open.norate" = "Kein Umrechnungskurs auf dem Beleg";
+"open.take" = "%@ übernehmen";
+"open.today" = "Heute: %@";
+"input.which" = "Welche Zahl ist gemeint?";
+"input.unreadable" = "Nicht lesbar. Es gilt weiter %@.";
+"receipt.title" = "Ihr Beleg";
+"receipt.open" = "Zeigt den ganzen Beleg";
+"position.piece" = "%@ Stück";

@@ -14,9 +14,13 @@
 3d-auswertung -shotStage 2 -seedDemo YES -shotOpen auswertung
 4-erfassen -shotStage 2 -shotOpen erfassen
 4b-pruefen -shotStage 2 -shotOpen pruefen
+4b-pruefen-kurs -shotStage 2 -shotOpen pruefen -shotFeld kurs
+4b-pruefen-summe -shotStage 2 -shotOpen pruefen-summe -shotFeld gebuehren
+4b-pruefen-datum -shotStage 2 -shotOpen pruefen-summe -shotFeld datum
 4c-pruefen-unsicher -shotStage 2 -shotOpen pruefen-unsicher
 4d-von-hand -shotStage 2 -shotOpen hand
-4e-steuergutschrift -shotStage 2 -shotOpen gutschrift -shotMore YES -depot.land at
+4d-von-hand-weitere -shotStage 2 -shotOpen hand -shotMore YES
+4e-steuergutschrift -shotStage 2 -shotOpen gutschrift -shotFeld steuern -depot.land at
 5-ausschuettungen -shotStage 2 -seedDemo YES -startTab ausschuettungen
 6-wissen -shotStage 2 -seedDemo YES -startTab wissen
 7-ich -shotStage 2 -seedDemo YES -startTab ich

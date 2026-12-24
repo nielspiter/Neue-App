@@ -114,19 +114,21 @@ struct ErfassenView: View {
         }
     }
 
-    /// Nur für Bildschirmfotos: `-shotOpen pruefen|pruefen-unsicher|gutschrift|hand` zeigt die Prüfung mit dem Beispielbeleg oder die Handeingabe.
+    /// Nur für Bildschirmfotos: `-shotOpen` mit einem Ziel aus `FotoZiel.erfassen` zeigt die Prüfung mit einem Beispielbeleg oder die Handeingabe.
     private func fotoEntwurf() {
         guard Foto.an, let ziel = UserDefaults.standard.string(forKey: "shotOpen") else { return }
         switch ziel {
-        case "pruefen", "pruefen-unsicher":
-            let gelesen = Beispielbeleg.seite(ungelesen: ziel == "pruefen" ? [] : ["Kurs ", "Schlusstag"])
-            entwurf = Entwurf(erkannt: DokumentLeser.parse(text: gelesen.text), quelltext: gelesen.text, zeilen: gelesen.zeilen, seiten: gelesen.seiten)
-        case "gutschrift":
-            let text = DemoDaten.gutschriftText
-            entwurf = Entwurf(erkannt: DokumentLeser.parse(text: text), quelltext: text)
+        case "pruefen": entwurf = macheEntwurf(aus: Beispielbeleg.seite())
+        case "pruefen-unsicher": entwurf = macheEntwurf(aus: Beispielbeleg.seite(verwischt: ["Schlusstag", "Kurs"]))
+        case "pruefen-summe": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.zweiGebuehrenText))
+        case "gutschrift": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.gutschriftText))
         case "hand": entwurf = Entwurf(quelle: .hand)
         default: break
         }
+    }
+
+    private func macheEntwurf(aus gelesen: DokumentLeser.GelesenesDokument) -> Entwurf {
+        Entwurf(erkannt: DokumentLeser.parse(text: gelesen.text), quelltext: gelesen.text, zeilen: gelesen.zeilen, seiten: gelesen.seiten)
     }
 
     // MARK: Auswahl
@@ -291,7 +293,7 @@ struct ErfassenView: View {
                 }
                 // Nur eine brauchbare Lesung kostet eine Gratis-Auslesung; ein fremdsprachiger Beleg gibt oft nur Kennung und Name her.
                 if erkannt.brauchbar { core.gate.recordSuccessfulScan() } else { lueckenhaft += 1 }
-                erkannte.append(Entwurf(erkannt: erkannt, quelltext: gelesen.text, zeilen: gelesen.zeilen, seiten: gelesen.seiten))
+                erkannte.append(macheEntwurf(aus: gelesen))
             }
             liest = false
             var meldungen: [String] = []
@@ -426,7 +428,8 @@ struct Sucherecken: Shape {
 /// Bearbeitbare Fassung einer Buchung (Texte, damit jede Zeile frei korrigiert werden kann).
 struct Entwurf {
     var art: BuchungsArt = .kauf
-    var datum: Date = .now
+    /// `nil`, solange kein Tag gelesen oder gewählt ist. Nie das heutige Datum als Vorgabe: Das sähe aus wie gelesen.
+    var datum: Date?
     var isin = ""
     var name = ""
     var papierArt: PapierArt = .etf
@@ -457,6 +460,21 @@ struct Entwurf {
     var mitUhrzeit = false
     /// Der Umrechnungskurs passt nicht sicher zum ausmachenden Betrag.
     var umrechnungUnsicher = false
+    /// Eine schon gespeicherte Buchung wird korrigiert.
+    private(set) var ausBuchung = false
+    /// Was der Leser erkannt hat, und dasselbe aus genau den Zeilen, deren Lage auf der Seite bekannt ist (bei PDFs mit eigenem Text ist das
+    /// ein zweites Lesen). Nur wo beide denselben Wert nennen, gibt es eine Fundstelle.
+    private var erkannt: ErkannteAbrechnung?
+    private var lage: ErkannteAbrechnung?
+    private var vorgaben: [PruefFeld: Vorgabe] = [:]
+
+    /// Von der App eingesetzte Zahl. Solange niemand den Text ändert, gilt der Wert selbst und nicht, was sich aus dem Text zurücklesen lässt.
+    private struct Vorgabe {
+        var text: String
+        let wert: Double
+        /// Schreibweise mit Tausenderzeichen; beim Bearbeiten steht der Text ohne sie da.
+        let gruppiert: String
+    }
 
     /// Die Zeilen, die mit der Buchung gespeichert werden (ohne Name, Adresse, Konto).
     var belegZeilen: String {
@@ -470,19 +488,20 @@ struct Entwurf {
     /// Gespeicherte Buchung zum Korrigieren.
     init(buchung: Buchung, papierArt: PapierArt) {
         quelle = .hand
+        ausBuchung = true
         art = buchung.art
         datum = buchung.datum
         mitUhrzeit = buchung.mitUhrzeit
         isin = buchung.isin
         name = buchung.name
         self.papierArt = papierArt
-        stueck = buchung.stueck > 0 ? buchung.stueck.genau : ""
-        kurs = buchung.kurs > 0 ? buchung.kurs.feld(2...8) : ""
-        betrag = buchung.betrag != 0 ? abs(buchung.betrag).feld(2...8) : ""
-        gebuehren = buchung.gebuehren > 0 ? buchung.gebuehren.feld(2...8) : ""
-        steuern = buchung.steuern != 0 ? abs(buchung.steuern).feld(2...8) : ""
+        setzeVorgabe(.stueck, buchung.stueck > 0 ? buchung.stueck : nil) { $0.genau }
+        setzeVorgabe(.kurs, buchung.kurs > 0 ? buchung.kurs : nil) { $0.feld(2...8) }
+        setzeVorgabe(.betrag, buchung.betrag != 0 ? abs(buchung.betrag) : nil) { $0.feld(2...8) }
+        setzeVorgabe(.gebuehren, buchung.gebuehren > 0 ? buchung.gebuehren : nil) { $0.feld(2...8) }
+        setzeVorgabe(.steuern, buchung.steuern != 0 ? abs(buchung.steuern) : nil) { $0.feld(2...8) }
         steuerGutgeschrieben = buchung.steuern < 0 || buchung.betrag < 0
-        quellensteuer = buchung.quellensteuer > 0 ? buchung.quellensteuer.feld(2...8) : ""
+        setzeVorgabe(.quellensteuer, buchung.quellensteuer > 0 ? buchung.quellensteuer : nil) { $0.feld(2...8) }
         gelesen = mitWert
     }
 
@@ -490,25 +509,39 @@ struct Entwurf {
         self.quelltext = quelltext
         self.zeilen = zeilen
         self.seiten = seiten
+        self.erkannt = erkannt
         quelle = .dokument
         art = erkannt.art ?? .kauf
-        datum = erkannt.datum ?? .now
+        datum = erkannt.datum
         isin = erkannt.isin ?? ""
         name = erkannt.name ?? ""
         papierArt = erkannt.papierArt
-        stueck = erkannt.stueck?.genau ?? ""
-        kurs = erkannt.kurs?.feld(2...4) ?? ""
-        betrag = erkannt.betrag?.feld() ?? ""
-        gebuehren = erkannt.gebuehren?.feld() ?? ""
+        setzeVorgabe(.stueck, erkannt.stueck) { $0.genau }
+        setzeVorgabe(.kurs, erkannt.kurs.map { ($0 * 10_000).rounded() / 10_000 }) { $0.feld(2...4) }
+        setzeVorgabe(.betrag, erkannt.betrag.map(Rechner.runde)) { $0.feld() }
+        setzeVorgabe(.gebuehren, erkannt.gebuehren.map(Rechner.runde)) { $0.feld() }
         // Fehlt für eine der Steuern der Kurs, bleibt das Feld leer statt zu klein.
-        steuern = erkannt.steuern != 0 && !erkannt.ohneKurs.contains(.steuern) ? abs(erkannt.steuern).feld() : ""
-        steuerGutgeschrieben = !steuern.isEmpty && erkannt.steuern < 0
-        quellensteuer = erkannt.quellensteuer?.feld() ?? ""
+        let steuer = Rechner.runde(erkannt.steuern)
+        setzeVorgabe(.steuern, steuer != 0 && !erkannt.ohneKurs.contains(.steuern) ? abs(steuer) : nil) { $0.feld() }
+        steuerGutgeschrieben = !steuern.isEmpty && steuer < 0
+        setzeVorgabe(.quellensteuer, erkannt.quellensteuer.map(Rechner.runde)) { $0.feld() }
         gelesen = mitWert
         fremdwaehrung = erkannt.fremdwaehrung
         umrechnung = erkannt.umrechnung
         umrechnungUnsicher = erkannt.umrechnungUnsicher
         unsicher = Self.unsichereFelder(erkannt)
+        if !zeilen.isEmpty {
+            let texte = zeilen.map { $0.text.trimmingCharacters(in: .whitespaces) }
+            lage = texte == DokumentLeser.rohZeilen(quelltext) ? erkannt : DokumentLeser.parse(text: texte.joined(separator: "\n"))
+        }
+    }
+
+    private mutating func setzeVorgabe(_ feld: PruefFeld, _ wert: Double?, _ schreibe: (Double) -> String) {
+        vorgaben[feld] = nil
+        guard let wert else { return schreib(feld, "") }
+        let neu = schreibe(wert)
+        vorgaben[feld] = Vorgabe(text: neu, wert: wert, gruppiert: neu)
+        schreib(feld, neu)
     }
 
     /// Unsicher: Art, Datum oder Kennung fehlt; Betrag aus fremder Währung; Stück/Kurs fehlen; Betrag nur errechnet; bei Kauf/Verkauf passt Stück × Kurs nicht zum Betrag.
@@ -516,7 +549,7 @@ struct Entwurf {
         var felder: Set<PruefFeld> = []
         let art = e.art ?? .kauf
         if e.art == nil { felder.insert(.art) }
-        if e.datum == nil { felder.insert(.datum) }
+        if e.datum == nil || e.datumUnsicher { felder.insert(.datum) }
         if e.fremdwaehrung != nil { felder.insert(.betrag) }
         if e.isin == nil { felder.insert(.isin) }
         if art.bewegtStuecke && e.stueck == nil { felder.insert(.stueck) }
@@ -541,16 +574,24 @@ struct Entwurf {
         return felder
     }
 
-    /// Noch zu bestätigende Felder in Bildschirm-Reihenfolge.
-    var offenePruefung: [PruefFeld] {
-        PruefFeld.allCases.filter { unsicher.contains($0) && !bestaetigt.contains($0) }
+    /// Was von den unsicheren Feldern zur gewählten Art gehört: Eine Gebühr oder Steuer braucht weder Stück noch Kurs noch Kennung.
+    private var zuPruefen: Set<PruefFeld> {
+        var felder = Set(moeglich)
+        if art == .gebuehr || art == .steuer { felder.remove(.isin) }
+        return unsicher.intersection(felder.union([.art]))
     }
 
-    func wert(_ feld: PruefFeld) -> String {
+    /// Noch zu bestätigende Felder in Bildschirm-Reihenfolge.
+    var offenePruefung: [PruefFeld] {
+        PruefFeld.allCases.filter { zuPruefen.contains($0) && !bestaetigt.contains($0) }
+    }
+
+    /// Steht in diesem Feld nichts, was man bestätigen könnte?
+    func istLeer(_ feld: PruefFeld) -> Bool {
         switch feld {
-        case .art: return bestaetigt.contains(.art) ? art.titel : ""
-        case .datum: return bestaetigt.contains(.datum) ? datum.local(date: .numeric, time: .omitted) : ""
-        default: return text(feld)
+        case .art: return erkannt != nil && erkannt?.art == nil && !bestaetigt.contains(.art)
+        case .datum: return datum == nil
+        default: return text(feld).trimmingCharacters(in: .whitespaces).isEmpty
         }
     }
 
@@ -569,9 +610,7 @@ struct Entwurf {
         }
     }
 
-    /// Eine Eingabe in ein unsicheres Feld gilt als Bestätigung, ein geleertes Feld ist wieder offen.
-    mutating func setze(_ feld: PruefFeld, _ neu: String) {
-        guard neu != text(feld) else { return }
+    private mutating func schreib(_ feld: PruefFeld, _ neu: String) {
         switch feld {
         case .art, .datum: return
         case .name: name = neu
@@ -583,8 +622,64 @@ struct Entwurf {
         case .steuern: steuern = neu
         case .quellensteuer: quellensteuer = neu
         }
+    }
+
+    /// Eine Eingabe in ein unsicheres Feld gilt als Bestätigung, ein geleertes Feld ist wieder offen.
+    mutating func setze(_ feld: PruefFeld, _ neu: String) {
+        guard feld != .art, feld != .datum, neu != text(feld) else { return }
+        schreib(feld, neu)
         guard unsicher.contains(feld) else { return }
         if neu.trimmingCharacters(in: .whitespaces).isEmpty { bestaetigt.remove(feld) } else { bestaetigt.insert(feld) }
+    }
+
+    mutating func waehle(datum neu: Date) {
+        datum = neu
+        bestaetigt.insert(.datum)
+    }
+
+    /// War die Art nicht zu lesen, entscheidet erst diese Wahl, welcher Betrag des Belegs gilt und was noch zu prüfen ist.
+    mutating func waehle(art neu: BuchungsArt) {
+        art = neu
+        bestaetigt.insert(.art)
+        guard var e = erkannt, e.art == nil else { return }
+        e.art = neu
+        lage?.art = neu
+        if !unsicher.contains(.betrag) || !bestaetigt.contains(.betrag) {
+            setzeVorgabe(.betrag, e.betrag.map(Rechner.runde)) { $0.feld() }
+            if e.betrag != nil { gelesen.insert(.betrag) }
+        }
+        unsicher = Self.unsichereFelder(e).union([.art])
+    }
+
+    // MARK: Zahlen
+
+    /// Zahl eines Felds. Eine unveränderte Vorgabe wird nicht neu gelesen, damit sie sich nie von selbst ändert.
+    func zahl(_ feld: PruefFeld) -> Double? {
+        let t = text(feld)
+        if let v = vorgaben[feld], v.text == t { return v.wert }
+        return Eingabe.zahl(t, stellen: feld.stellen)
+    }
+
+    /// Zwei Lesarten einer getippten Zahl, wenn Sprache der App und Tastatur sie verschieden schreiben: Dann entscheidet der Nutzer.
+    func deutungen(_ feld: PruefFeld) -> [Double] {
+        guard feld.istZahl, vorgaben[feld]?.text != text(feld) else { return [] }
+        return Eingabe.deutungen(text(feld), stellen: feld.stellen)
+    }
+
+    /// Beim Antippen verschwinden die Tausenderzeichen, danach stehen sie wieder da. An Wert und Bestätigung ändert das nichts.
+    mutating func bearbeite(_ feld: PruefFeld, an: Bool) {
+        guard var v = vorgaben[feld], v.text == text(feld) else { return }
+        v.text = an ? Eingabe.ungruppiert(v.gruppiert) : v.gruppiert
+        vorgaben[feld] = v
+        schreib(feld, v.text)
+    }
+
+    /// Kurs aus Kurswert und Stückzahl, wenn er auf dem Beleg nicht zu lesen war und die Rechnung auf den Cent aufgeht.
+    var kursVorschlag: Double? {
+        guard offenePruefung.contains(.kurs), istLeer(.kurs), !offenePruefung.contains(.betrag), !offenePruefung.contains(.stueck),
+              let b = zahl(.betrag), let st = zahl(.stueck), b > 0, st > 0 else { return nil }
+        let k = (b / st * 10_000).rounded() / 10_000
+        return abs(Rechner.runde(k * st) - b) < 0.005 ? k : nil
     }
 
     private var mitWert: Set<PruefFeld> { Set(PruefFeld.allCases.filter { !text($0).isEmpty }) }
@@ -592,51 +687,70 @@ struct Entwurf {
     // MARK: Aufteilung der Prüfseite
 
     /// Zuoberst alles, was beim Lesen unsicher war. Die Zeilen bleiben auch nach dem Bestätigen dort, damit nichts springt.
-    var unsichereFelder: [PruefFeld] { PruefFeld.allCases.filter { unsicher.contains($0) } }
+    var unsichereFelder: [PruefFeld] { PruefFeld.allCases.filter { zuPruefen.contains($0) } }
 
-    /// Was zu dieser Art der Buchung gehört.
+    /// Was zu dieser Art der Buchung gehört. Nur das wird auch gespeichert: Nichts zählt mit, was nicht zu sehen ist.
     private var moeglich: [PruefFeld] {
+        var felder: [PruefFeld] = [.name, .isin, .datum]
         switch art {
-        case .kauf, .verkauf: return [.name, .isin, .datum, .stueck, .kurs, .betrag, .gebuehren, .steuern]
-        case .ausschuettung: return [.name, .isin, .datum, .stueck, .kurs, .betrag, .gebuehren, .steuern, .quellensteuer]
-        case .kapitalmassnahme: return [.name, .isin, .datum, .stueck, .kurs, .betrag, .gebuehren, .steuern]
-        case .gebuehr, .steuer: return [.name, .isin, .datum, .betrag]
+        case .kauf, .verkauf, .kapitalmassnahme:
+            felder += [.stueck, .kurs, .betrag, .gebuehren, .steuern]
+            if gelesen.contains(.quellensteuer) { felder.append(.quellensteuer) }
+        case .ausschuettung:
+            felder += [.stueck, .kurs, .betrag, .gebuehren, .steuern, .quellensteuer]
+        case .gebuehr, .steuer:
+            felder.append(.betrag)
+            // Eine früher gespeicherte Buchung behält beim Korrigieren jede Angabe.
+            if ausBuchung { felder += PruefFeld.allCases.filter { $0.istZahl && $0 != .betrag && gelesen.contains($0) } }
         }
+        return felder
     }
 
-    /// Das Blatt: bei einem Beleg das, was auf ihm steht; von Hand auch Buchung und Kennung, ohne die sich nichts speichern lässt.
+    /// Das Blatt: bei einem Beleg das, was auf ihm steht; von Hand auch Buchung und Kennung, zuerst, was zum Speichern nötig ist.
     var hauptfelder: [PruefFeld] {
         let hand = quelle == .hand
-        let felder = moeglich.filter { feld in
+        // Den Kurswert rechnet die App von Hand selbst aus; er steht unter dem Blatt.
+        let gerechnet = hand && (art == .kauf || art == .verkauf) && !gelesen.contains(.betrag)
+        let reihenfolge: [PruefFeld] = [.isin, .stueck, .datum, .kurs, .betrag, .gebuehren, .steuern, .quellensteuer, .name]
+        let alle = hand ? reihenfolge.filter { moeglich.contains($0) } : moeglich
+        let felder = alle.filter { feld in
             switch feld {
             case .isin: return hand
+            case .betrag: return !gerechnet
             case .gebuehren: return art == .kauf || art == .verkauf || gelesen.contains(feld)
             case .steuern: return art == .verkauf || art == .ausschuettung || gelesen.contains(feld)
             case .quellensteuer: return gelesen.contains(feld)
             default: return true
             }
         }
-        return ((hand ? [.art] : []) + felder).filter { !unsicher.contains($0) }
+        return ((hand ? [.art] : []) + felder).filter { !zuPruefen.contains($0) }
     }
 
     var weitereFelder: [PruefFeld] {
-        let oben = Set(hauptfelder).union(unsicher)
+        let oben = Set(hauptfelder).union(zuPruefen)
         return ([.art] + moeglich).filter { !oben.contains($0) }
     }
+
+    /// Von Hand: Ist schon etwas eingetragen, das sich verwerfen ließe?
+    var begonnen: Bool { quelle == .dokument || datum != nil || art != .kauf || !mitWert.isEmpty }
 
     /// Gutgeschrieben wird Steuer beim Verkauf mit Verlust oder als eigene Steuerbuchung.
     var kannGutschriftSein: Bool { art == .verkauf || art == .steuer }
 
-    /// Rechenprobe bei Kauf/Verkauf: Stück × Kurs gegen den Betrag der Abrechnung (mit oder ohne Gebühren).
+    /// Rechenprobe bei Kauf/Verkauf: Stück × Kurs gegen den Betrag der Abrechnung (mit oder ohne Gebühren). Von Hand ergibt sie den Kurswert.
     var rechenprobe: (passt: Bool, text: String)? {
-        guard quelle == .dokument, art == .kauf || art == .verkauf, let st = Eingabe.zahl(stueck), let k = Eingabe.zahl(kurs),
-              let b = Eingabe.zahl(betrag), st > 0, k > 0, b > 0 else { return nil }
-        let kurswert = Rechner.runde(st * k), g = Eingabe.zahl(gebuehren) ?? 0
+        guard art == .kauf || art == .verkauf, let st = zahl(.stueck), let k = zahl(.kurs), st > 0, k > 0,
+              deutungen(.stueck).isEmpty, deutungen(.kurs).isEmpty else { return nil }
+        let kurswert = Rechner.runde(st * k), rechnung = st.eingabe + " × " + k.kursGenau + " = " + kurswert.geldImmer
+        guard let b = zahl(.betrag), b > 0 else { return quelle == .hand && istLeer(.betrag) ? (true, rechnung) : nil }
+        let g = zahl(.gebuehren) ?? 0
         let passt = [b, b - g, b + g].contains { abs($0 - kurswert) <= 0.05 }
-        return (passt, passt ? st.eingabe + " × " + k.kursGenau + " = " + kurswert.geldImmer : T("check.math.off", kurswert.geldImmer, b.geldImmer))
+        if quelle == .hand, !passt { return nil }
+        return (passt, passt ? rechnung : T("check.math.off", kurswert.geldImmer, b.geldImmer))
     }
 
-    func unlesbar(_ feld: PruefFeld) -> Bool { feld.istZahl && !Eingabe.inOrdnung(text(feld)) }
+    /// Nicht zu lesen oder nicht eindeutig: Beides sperrt das Speichern.
+    func unlesbar(_ feld: PruefFeld) -> Bool { feld.istZahl && !istLeer(feld) && (zahl(feld) == nil || !deutungen(feld).isEmpty) }
 
     /// Pflichtangaben, die noch fehlen, und Zahlen, die sich nicht lesen lassen.
     var fehlend: [PruefFeld] {
@@ -645,19 +759,22 @@ struct Entwurf {
         if art.bewegtStuecke {
             if b.isin.isEmpty { felder.append(.isin) }
             // Kapitalmaßnahme: Bestand danach darf 0 sein (Ausbuchung), muss aber eingetragen sein.
-            if art == .kapitalmassnahme ? Eingabe.zahl(stueck) == nil : b.stueck <= 0 { felder.append(.stueck) }
+            if art == .kapitalmassnahme ? zahl(.stueck) == nil : b.stueck <= 0 { felder.append(.stueck) }
         } else {
             if b.isin.isEmpty, ohneName { felder.append(.name) }
             if b.betrag == 0 { felder.append(.betrag) }
         }
+        if datum == nil { felder.append(.datum) }
         return felder + moeglich.filter { unlesbar($0) && !felder.contains($0) }
     }
 
-    /// Satz über „Speichern“, solange es noch nicht geht.
+    /// Satz über „Speichern“, solange es noch nicht geht: zuerst, was fehlt, dann, was nur noch zu bestätigen ist.
     var wasFehlt: String? {
-        let offen = offenePruefung
-        if !offen.isEmpty { return T("confirm.left", offen.map { titel($0) }.joined(separator: ", ")) }
-        return fehlend.isEmpty ? nil : T("capture.needed", fehlend.map { titel($0) }.joined(separator: ", "))
+        func liste(_ felder: [PruefFeld]) -> String { felder.map { titel($0) }.joined(separator: ", ") }
+        let leer = offenePruefung.filter { istLeer($0) }
+        let fehlt = leer + fehlend.filter { !leer.contains($0) }
+        if !fehlt.isEmpty { return T("capture.needed", liste(fehlt)) }
+        return offenePruefung.isEmpty ? nil : T("confirm.left", liste(offenePruefung))
     }
 
     func titel(_ feld: PruefFeld) -> String {
@@ -681,73 +798,99 @@ struct Entwurf {
         }
     }
 
-    /// Die Zeile des Dokuments, aus der ein Wert stammt (oder in der er stehen müsste).
+    // MARK: Fundstellen
+
+    /// Die Zeile des Dokuments, aus der ein Wert gelesen wurde.
     func originalZeile(_ feld: PruefFeld) -> String? {
-        let zeilen = quelltext.split(separator: "\n").map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        return zeilenIndex(feld, in: zeilen).map { zeilen[$0] }
+        let texte = DokumentLeser.rohZeilen(quelltext)
+        guard let nummer = erkannt?.fundstelle(feld).first, texte.indices.contains(nummer) else { return nil }
+        return texte[nummer]
     }
 
     /// Bildausschnitt der Originalzeile aus dem Foto/PDF (nur im Speicher). Nil bei Handeingabe oder wenn die Zeile fehlt.
     func originalAusschnitt(_ feld: PruefFeld) -> UIImage? {
-        guard !seiten.isEmpty, !zeilen.isEmpty else { return nil }
-        let texte = zeilen.map { $0.text.trimmingCharacters(in: .whitespaces) }
-        guard let index = zeilenIndex(feld, in: texte) else { return nil }
-        return DokumentLeser.ausschnitt(zeilen[index], seiten: seiten)
+        belegStelle(feld).flatMap { DokumentLeser.ausschnitt($0, seiten: seiten) }
     }
 
-    /// Die Zeile auf der Seite, aus der ein Wert stammt. Nil bei Handeingabe, ohne Texterkennung oder wenn sie nicht gefunden wurde.
-    func belegStelle(_ feld: PruefFeld) -> DokumentLeser.GeleseneZeile? {
-        zeilenIndex(feld, in: zeilen.map { $0.text.trimmingCharacters(in: .whitespaces) }).map { zeilen[$0] }
+    /// Alle Zeilen auf der Seite, aus denen der Wert dieses Felds gelesen wurde (bei Summen mehrere). Gesucht wird hier nichts: Kennt der Leser
+    /// die Stelle nicht, bleibt die Liste leer, und es gibt keinen Marker.
+    func belegStellen(_ feld: PruefFeld) -> [DokumentLeser.GeleseneZeile] {
+        guard let erkannt, let lage, Self.gleich(feld, erkannt, lage) else { return [] }
+        let nummern = lage.fundstelle(feld)
+        return nummern.allSatisfy { zeilen.indices.contains($0) } ? nummern.map { zeilen[$0] } : []
+    }
+
+    func belegStelle(_ feld: PruefFeld) -> DokumentLeser.GeleseneZeile? { belegStellen(feld).first }
+
+    private static func gleich(_ feld: PruefFeld, _ a: ErkannteAbrechnung, _ b: ErkannteAbrechnung) -> Bool {
+        switch feld {
+        case .art: return a.art == b.art || a.art == nil
+        case .name: return a.name == b.name
+        case .datum: return a.datum == b.datum
+        case .isin: return a.isin == b.isin
+        case .stueck: return a.stueck == b.stueck
+        case .kurs: return a.kurs == b.kurs
+        case .betrag:
+            // War die Art nicht zu lesen, trägt `lage` schon die gewählte.
+            var a = a
+            a.art = a.art ?? b.art
+            return a.betrag == b.betrag
+        case .gebuehren: return a.gebuehren == b.gebuehren
+        case .steuern: return a.steuern == b.steuern
+        case .quellensteuer: return a.quellensteuer == b.quellensteuer
+        }
+    }
+
+    /// Steht im Feld noch genau das, was auf dem Beleg gelesen wurde?
+    func wieGelesen(_ feld: PruefFeld) -> Bool {
+        guard let erkannt else { return false }
+        switch feld {
+        case .art: return erkannt.art == art
+        case .datum:
+            guard let datum, let tag = erkannt.datum else { return false }
+            return Calendar.current.isDate(datum, inSameDayAs: tag)
+        case .name: return !name.isEmpty && name == erkannt.name
+        case .isin: return !isin.isEmpty && isin == erkannt.isin
+        default:
+            guard let v = vorgaben[feld], let wert = zahl(feld) else { return false }
+            return wert == v.wert
+        }
+    }
+
+    /// Nur für die Lage des Ausschnitts, nie für den Marker: die Zeile, in der ein nicht gelesener Wert stehen müsste, wenn es genau eine gibt.
+    func beschrifteteZeile(_ feld: PruefFeld) -> DokumentLeser.GeleseneZeile? {
+        let wort: String
+        switch feld {
+        case .datum: wort = "schlusstag|handelstag|zahltag"
+        case .stueck: wort = "stück|stk|nominale|anzahl"
+        case .kurs: wort = "(?:ausführungs)?kurs\\b"
+        case .betrag: wort = art == .ausschuettung ? "brutto" : "kurswert"
+        case .gebuehren: wort = "provision|\\w*gebühr|\\w*entgelt"
+        case .isin: wort = "isin"
+        default: return nil
+        }
+        let treffer = zeilen.filter { $0.text.trimmingCharacters(in: .whitespaces).lowercased().range(of: "^(?:" + wort + ")", options: .regularExpression) != nil }
+        return treffer.count == 1 ? treffer[0] : nil
     }
 
     /// Der Bereich, in dem die gelesenen Angaben stehen (normiert wie die Zeilen); sonst der ganze Text der Seite.
     func belegBereich(seite: Int) -> CGRect {
-        let stellen = PruefFeld.allCases.compactMap { belegStelle($0) }.filter { $0.seite == seite }
+        let stellen = PruefFeld.allCases.flatMap { belegStellen($0) }.filter { $0.seite == seite }
         let rahmen = (stellen.isEmpty ? zeilen.filter { $0.seite == seite } : stellen).map(\.rahmen)
         return rahmen.dropFirst().reduce(rahmen.first ?? CGRect(x: 0, y: 0, width: 1, height: 1)) { $0.union($1) }
     }
 
-    /// Index der Zeile, aus der ein Wert stammt: am liebsten Stichwort und Wert, sonst der Wert, sonst das Stichwort. Leere Zeilen passen nie.
-    private func zeilenIndex(_ feld: PruefFeld, in roh: [String]) -> Int? {
-        let zeilen = DokumentLeser.einheitlich(zeilen: roh)
-        let inhalt = wert(feld).trimmingCharacters(in: .whitespaces)
-        if feld == .isin, !inhalt.isEmpty,
-           let index = zeilen.firstIndex(where: { !$0.isEmpty && $0.uppercased().contains(inhalt.uppercased()) }) {
-            return index
-        }
-        if feld == .name {
-            let anfang = inhalt.prefix(12).lowercased()
-            return anfang.count < 3 ? nil : zeilen.firstIndex { $0.lowercased().contains(anfang) }
-        }
-        let stichwort: String
-        switch feld {
-        case .art: stichwort = "abrechnung|gutschrift|kauf"
-        case .datum: stichwort = "schlusstag|handelstag|zahltag|valuta|datum"
-        case .isin, .name: stichwort = "isin|wkn"
-        case .stueck: stichwort = "stück|stk|anteile|nominale|anzahl"
-        case .kurs: stichwort = "kurs\\b|preis|(?:pro|je) stück"
-        case .betrag: stichwort = "kurswert|brutto|betrag"
-        case .gebuehren: stichwort = "provision|gebühr|entgelt|spesen|courtage"
-        case .steuern: stichwort = "kapitalertrag|kest|solidarit|kirchensteuer|verrechnungssteuer|steuer"
-        case .quellensteuer: stichwort = "quellensteuer"
-        }
-        func passt(_ zeile: String) -> Bool { zeile.lowercased().range(of: stichwort, options: .regularExpression) != nil }
-        if feld.istZahl, let zahl = Eingabe.zahl(inhalt), zahl > 0 {
-            let treffer = zeilen.indices.filter { DokumentLeser.zahlen(in: zeilen[$0]).contains { abs($0 - zahl) < 0.005 } }
-            if let index = treffer.first(where: { passt(zeilen[$0]) }) ?? treffer.first { return index }
-        }
-        return zeilen.firstIndex(where: passt)
-    }
-
+    /// Was gespeichert wird. Ohne Datum lässt sich nichts speichern (`fehlend`); der Tag hier ist dann nur ein Platzhalter.
     var buchung: BuchungsDaten {
-        let st = Eingabe.zahl(stueck) ?? 0
-        let k = Eingabe.zahl(kurs) ?? 0
-        let b = Eingabe.zahl(betrag) ?? (betrag.isEmpty ? Rechner.runde(st * k) : 0)
+        let sichtbar = Set(moeglich)
+        func wert(_ feld: PruefFeld) -> Double { sichtbar.contains(feld) ? zahl(feld) ?? 0 : 0 }
+        let st = wert(.stueck), k = wert(.kurs)
+        let b = istLeer(.betrag) ? Rechner.runde(st * k) : wert(.betrag)
         let vorzeichen: Double = steuerGutgeschrieben && kannGutschriftSein ? -1 : 1
-        return BuchungsDaten(datum: datum, art: art, isin: isin.trimmingCharacters(in: .whitespaces).uppercased(), stueck: st, kurs: k,
-                             betrag: art == .steuer ? vorzeichen * b : b, gebuehren: Eingabe.zahl(gebuehren) ?? 0,
-                             steuern: art == .steuer ? 0 : vorzeichen * (Eingabe.zahl(steuern) ?? 0),
-                             quellensteuer: Eingabe.zahl(quellensteuer) ?? 0, mitUhrzeit: mitUhrzeit)
+        return BuchungsDaten(datum: datum ?? .distantPast, art: art, isin: isin.trimmingCharacters(in: .whitespaces).uppercased(), stueck: st, kurs: k,
+                             betrag: art == .steuer ? vorzeichen * b : b, gebuehren: wert(.gebuehren),
+                             steuern: (art == .steuer ? 1 : vorzeichen) * wert(.steuern),
+                             quellensteuer: wert(.quellensteuer), mitUhrzeit: mitUhrzeit)
     }
 
     var kannSpeichern: Bool { fehlend.isEmpty }
@@ -760,6 +903,8 @@ enum PruefFeld: String, CaseIterable, Hashable {
     var istZahl: Bool { self == .stueck || istGeld }
     /// Trägt im Blatt ein Währungszeichen.
     var istGeld: Bool { [.kurs, .betrag, .gebuehren, .steuern, .quellensteuer].contains(self) }
+    /// Nachkommastellen, die hier vorkommen: Geldbeträge haben zwei, Stück und Kurs bis zu acht.
+    var stellen: Int { istGeld && self != .kurs ? 2 : 8 }
 }
 
 /// Apples Dokument-Kamera (erkennt Seitenränder, mehrere Seiten). Bilder bleiben auf dem Gerät.

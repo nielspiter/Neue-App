@@ -49,19 +49,26 @@ struct Stil {
         Stil.farbe(0xCDD3DC, 0x454C58)
     ]
 
-    /// Balken auf dem Depotblatt: größte Position zuerst, von dunkel nach hell. Der Rest ab der sechsten steht in Linienfarbe.
+    /// Balken auf dem Depotblatt und der Strich vor jedem Namen: größte Position zuerst, von stark nach zart, auch das zarteste Stück
+    /// hebt sich vom Grund ab.
     var band: [Color] = [
-        Stil.farbe(0x005A69, 0x5CC3D6),
-        Stil.farbe(0x3F8493, 0x46A0B1),
-        Stil.farbe(0x7DB0BC, 0x347C8B),
-        Stil.farbe(0xA9CCD5, 0x285F6B),
-        Stil.farbe(0xCDE1E6, 0x22474F)
+        Stil.farbe(0x00596B, 0x5CC3D6),
+        Stil.farbe(0x2F7D8C, 0x53AFC1),
+        Stil.farbe(0x5B9DAA, 0x4B9BAB),
+        Stil.farbe(0x7FB3BE, 0x428896),
+        Stil.farbe(0x9CC4CD, 0x3A7480)
     ]
+    /// Alles ab der sechsten Position, grau statt petrol.
+    var bandRest: Color = Stil.farbe(0xA7B1B5, 0x66757B)
 
     /// Der Textmarker, das Markenzeichen von Belego: ein Strich hinter einer belegten Zahl, nie ein Kasten.
     var markeFlaeche: Color = Stil.farbe(0xCFEAF2, 0x164A57)
     /// Derselbe Marker hinter einer ganzen Zeile in kleiner Schrift, etwas heller.
     var markeZeile: Color = Stil.farbe(0xDDF0F6, 0x164650)
+    /// Das Band vom Beleg zum gelesenen Feld, in einer Farbe von Anfang bis Ende.
+    var markeBand: Color = Stil.farbe(0xCFE8F1, 0x184A55)
+    /// „optional“ in einem leeren Feld (über 5:1 auf Weiß).
+    var freiwillig: Color = Stil.farbe(0x5F6F75, 0x9AABB0)
     /// Leeres Formular: Wörter ohne Werte, nur Zier.
     var leerWort: Color = Stil.farbe(0x7C8994, 0x7E9096)
     /// Papier: Fläche der Blätter und ihr Rand, zugleich die Linie über jedem Beleg einer Liste.

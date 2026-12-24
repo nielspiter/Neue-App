@@ -31,8 +31,8 @@ Menü: Depot · Ausschüttungen · [Erfassen, Mittelknopf] · Wissen · Ich.
 **Grundstil:** vorläufig Tintenblau #1F2A44 auf Papierweiß #F7F7F4, Akzent Messing #B08D3C. Alle Farben, Schriften, Radien und
 Linienstärken stehen nur in `Sources/Stil.swift`; nach der Design-Wahl wird nur diese Datei geändert (und das App-Symbol).
 
-**Daten:** alles nur auf dem iPhone (SwiftData: Positionen und Buchungen). Texterkennung mit Apple Vision auf dem Gerät, es wird
-nichts übertragen. Kein Konto, keine Bank-Anbindung, keine laufenden Kurse (Kurs aus dem letzten Dokument oder von Hand, Datum immer sichtbar).
+**Daten:** in der App auf dem iPhone (SwiftData: Positionen und Buchungen), damit auch in der Sicherung des Nutzers. Texterkennung mit Apple
+Vision auf dem Gerät, die App überträgt nichts. Im Schlüsselbund bleibt der Zähler der Gratis-Auslesungen, auch nach dem Löschen der App. Kein Konto, keine Bank-Anbindung, keine laufenden Kurse (Kurs aus dem letzten Dokument oder von Hand, Datum immer sichtbar).
 
 **Steuer je Land:** DE Sparer-Pauschbetrag 1.000 € / 2.000 € gemeinsam (Zählwerk), AT keine Freigrenze – einbehaltene KESt (27,5 %),
 CH einbehaltene Verrechnungssteuer (35 %), teils rückforderbar. Nur Übersicht.
@@ -44,7 +44,7 @@ Keine Anlage- oder Steuerberatung.“ Rechtsprüfung (WpHG/KWG) vor Veröffentli
 
 **Offene Punkte:**
 - `scripts/aktive_apps.txt` (Pause des Inhabers) enthält Boerse nicht: Die CI baut die App erst, wenn sie dort eingetragen wird.
-- Datenschutz- und Hilfeseiten `docs/belego/privacy.html` und `support.html` fehlen noch.
+- `docs/belego/privacy.html` und `support.html`: Name, Anschrift und E-Mail des Inhabers fehlen noch.
 - Eintrag der Aufbau-Variante in `docs/VARIANTEN.md` (führender Strang).
 - Verkaufsgewinne und Vorabpauschale zählen noch nicht zum Freibetrag.
 - Optionale KI-Auswertung schwer lesbarer Dokumente (mit Schwärzen und Zustimmung) erst in einem späteren Schritt.

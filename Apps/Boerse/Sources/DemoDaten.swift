@@ -25,8 +25,11 @@ enum Foto {
 final class FotoZiel {
     static let shared = FotoZiel()
 
-    var wartet = Foto.an && ["auswertung", "position", "belege", "belegzeile", "summe", "erfassen", "pruefen",
-                              "pruefen-unsicher", "gutschrift", "hand"].contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
+    /// Ziele, die im Erfassen liegen.
+    nonisolated static let erfassen = ["erfassen", "pruefen", "pruefen-unsicher", "pruefen-summe", "gutschrift", "hand"]
+
+    var wartet = Foto.an && (["auswertung", "position", "belege", "belegzeile", "summe"] + FotoZiel.erfassen)
+        .contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
     var begonnen = false
     var erreicht = false
 }
@@ -46,39 +49,54 @@ enum Beispielbeleg {
     /// Text der Abrechnung, wie ihn die Texterkennung liefert.
     static var text: String { "Wertpapierabrechnung Kauf\nWertpapier " + name + "\n" + DemoDaten.zeilen(daten) }
 
-    /// Nur für Bildschirmfotos und Tests: derselbe Beleg als gezeichnete Seite mit der Lage jeder Zeile, wie sie die Texterkennung liefert.
-    /// `ungelesen`: Zeilen, die auf dem Papier stehen, aber nicht erkannt wurden.
+    /// Nur für Bildschirmfotos und Tests: derselbe Beleg als gezeichnete Seite. `verwischt`: Beschriftungen, deren Wert auf dem Papier
+    /// verwischt und darum wirklich nicht zu lesen ist.
     @MainActor
-    static func seite(ungelesen: [String] = []) -> DokumentLeser.GelesenesDokument {
-        let groesse = CGSize(width: 1060, height: 1500)
+    static func seite(verwischt: [String] = []) -> DokumentLeser.GelesenesDokument {
+        zeichne("Wertpapierabrechnung Kauf\n" + name + "\n" + DemoDaten.zeilen(daten), verwischt: verwischt)
+    }
+
+    /// Zeichnet einen Belegtext als schmale Seite und gibt dazu, was die Texterkennung liefert: jede Zeile mit ihrer Lage.
+    @MainActor
+    static func zeichne(_ text: String, verwischt: [String] = []) -> DokumentLeser.GelesenesDokument {
+        let groesse = CGSize(width: 660, height: 1100), links: CGFloat = 60, spalte: CGFloat = 540
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         var zeilen: [DokumentLeser.GeleseneZeile] = []
         let bild = UIGraphicsImageRenderer(size: groesse, format: format).image { kontext in
             UIColor.white.setFill()
             kontext.fill(CGRect(origin: .zero, size: groesse))
-            func schreibe(_ links: String, _ rechts: String, y: CGFloat, schrift: UIFont) {
-                let art: [NSAttributedString.Key: Any] = [.font: schrift, .foregroundColor: UIColor(white: 0.12, alpha: 1)]
-                let a = links as NSString, b = rechts as NSString
-                let breite = b.size(withAttributes: art).width, hoehe = a.size(withAttributes: art).height
-                a.draw(at: CGPoint(x: 110, y: y), withAttributes: art)
-                b.draw(at: CGPoint(x: 950 - breite, y: y), withAttributes: art)
-                let weite: CGFloat = rechts.isEmpty ? a.size(withAttributes: art).width : 840
-                // Wie Vision: normiert, Ursprung unten links.
-                let unten: CGFloat = groesse.height - y - hoehe
-                let rahmen = CGRect(x: 110 / groesse.width, y: unten / groesse.height, width: weite / groesse.width, height: hoehe / groesse.height)
-                zeilen.append(DokumentLeser.GeleseneZeile(text: rechts.isEmpty ? links : links + "   " + rechts, rahmen: rahmen, seite: 0))
+            func art(_ schrift: UIFont, _ deckung: CGFloat = 1) -> [NSAttributedString.Key: Any] {
+                [.font: schrift, .foregroundColor: UIColor(white: 0.12, alpha: deckung)]
             }
-            schreibe("Musterbank AG", "", y: 110, schrift: .boldSystemFont(ofSize: 40))
-            schreibe("Wertpapierabrechnung Kauf", "", y: 230, schrift: .boldSystemFont(ofSize: 32))
-            schreibe("Wertpapier", name, y: 300, schrift: .systemFont(ofSize: 28))
-            for (i, zeile) in DemoDaten.zeilen(daten).components(separatedBy: "\n").enumerated() {
+            func schreibe(_ a: String, _ b: String, y: CGFloat, fett: Bool, wunsch: CGFloat) {
+                func schrift(_ g: CGFloat) -> UIFont { fett ? .boldSystemFont(ofSize: g) : .systemFont(ofSize: g) }
+                func breite(_ t: String, _ g: CGFloat) -> CGFloat { (t as NSString).size(withAttributes: art(schrift(g))).width }
+                // Lange Zeilen etwas kleiner, damit links und rechts nichts zusammenstößt.
+                var g = wunsch
+                while g > 14, breite(a, g) + (b.isEmpty ? 0 : breite(b, g) + 24) > spalte { g -= 1 }
+                let hoehe = ("Ag" as NSString).size(withAttributes: art(schrift(g))).height
+                (a as NSString).draw(at: CGPoint(x: links, y: y), withAttributes: art(schrift(g)))
+                let x = links + spalte - breite(b, g), unlesbar = verwischt.contains(a)
+                if unlesbar {
+                    // Mit dem Finger über die Tinte: viele blasse Abzüge übereinander, keine Ziffer bleibt erkennbar.
+                    for i in 0..<26 { (b as NSString).draw(at: CGPoint(x: x + CGFloat(i * 3 - 60), y: y + CGFloat(i % 5) - 2), withAttributes: art(schrift(g), 0.05)) }
+                } else {
+                    (b as NSString).draw(at: CGPoint(x: x, y: y), withAttributes: art(schrift(g)))
+                }
+                let weite: CGFloat = b.isEmpty ? breite(a, g) : spalte
+                // Wie Vision: normiert, Ursprung unten links.
+                let rahmen = CGRect(x: links / groesse.width, y: (groesse.height - y - hoehe) / groesse.height,
+                                    width: weite / groesse.width, height: hoehe / groesse.height)
+                zeilen.append(DokumentLeser.GeleseneZeile(text: b.isEmpty || unlesbar ? a : a + "   " + b, rahmen: rahmen, seite: 0))
+            }
+            schreibe("Musterbank AG", "", y: 90, fett: true, wunsch: 36)
+            for (i, zeile) in text.components(separatedBy: "\n").enumerated() {
                 let teile = Herkunft.teile(zeile)
-                schreibe(teile.links, teile.rechts, y: 356 + CGFloat(i) * 56, schrift: .systemFont(ofSize: 28))
+                schreibe(teile.links, teile.rechts, y: 190 + CGFloat(i) * 48, fett: i == 0, wunsch: i == 0 ? 30 : 28)
             }
         }
-        let gelesen = zeilen.filter { z in !ungelesen.contains { z.text.hasPrefix($0) } }
-        return DokumentLeser.GelesenesDokument(text: gelesen.map(\.text).joined(separator: "\n"), zeilen: gelesen, seiten: [bild])
+        return DokumentLeser.GelesenesDokument(text: zeilen.map(\.text).joined(separator: "\n"), zeilen: zeilen, seiten: [bild])
     }
 }
 
@@ -204,6 +222,22 @@ enum DemoDaten {
     Eigene Spesen EUR 10,00
     KESt-Gutschrift aus Verlustausgleich EUR 41,25
     Zu Ihren Gunsten EUR 1.531,25
+    """
+
+    /// Nur für Bildschirmfotos und Tests: Briefdatum über dem Schlusstag und zwei Gebühren, die zusammen das eine Feld ergeben.
+    static let zweiGebuehrenText = """
+    Wertpapierabrechnung Kauf
+    Datum 19.11.2026
+    Siemens AG
+    ISIN DE0007236101
+    Schlusstag 18.11.2026
+    Stück 5
+    Kurs EUR 220,00
+    Kurswert EUR 1.100,00
+    Provision EUR 4,90
+    Börsengebühr EUR 1,50
+    Valuta 20.11.2026
+    Ausmachender Betrag EUR 1.106,40
     """
 
     /// Nur für Bildschirmfotos (`-seedSale YES`): zehn Stück der größten Position verkauft.

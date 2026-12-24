@@ -77,7 +77,7 @@ struct BelegeView: View {
     }
 
     private static func stueck(_ b: Buchung) -> String {
-        b.art == .kapitalmassnahme ? T("field.pieces.after") + " " + b.stueck.eingabe : T("position.pieces", b.stueck.eingabe)
+        b.art == .kapitalmassnahme ? T("field.pieces.after") + " " + b.stueck.eingabe : Stueckzahl.text(b.stueck)
     }
 
     /// Nur wenn Kurse von Hand sind; der Tag steht nur da, wenn er für alle gilt.

@@ -146,7 +146,7 @@
 "profile.terms" = "Warunki korzystania";
 "profile.help" = "Pomoc i kontakt";
 "profile.delete" = "Usuń wszystkie dane";
-"profile.delete.confirm" = "Usunąć wszystkie pozycje, transakcje i ustawienia z tego iPhone’a? Belego zacznie od nowa. Subskrypcja pozostaje aktywna.";
+"profile.delete.confirm" = "Usunąć wszystkie pozycje, transakcje i ustawienia z tego iPhone’a? Belego zacznie od nowa. Subskrypcja i licznik bezpłatnych odczytów pozostają.";
 
 "lock.reason" = "Odblokuj Belego";
 "lock.title" = "Belego jest zablokowana";
@@ -204,7 +204,6 @@
 "glossary.own.ter.q" = "Co oznacza %@ w praktyce?";
 "glossary.own.ter.x" = "To szacunkowe roczne koszty funduszu według TER. Są pobierane z aktywów funduszu, a nie naliczane osobno.";
 "glossary.own.ter.example" = "Przy obecnym stanie rocznie około";
-"confirm.missing" = "nie odczytano";
 "confirm.original" = "W dokumencie widnieje:";
 "confirm.ok" = "Zgadza się";
 "confirm.left" = "Do sprawdzenia: %@.";
@@ -240,7 +239,6 @@
 "capture.ter.text" = "W procentach rocznie, np. 0,20. Wartość jest w dokumencie informacyjnym funduszu, nie na rozliczeniu.";
 "capture.ter.title" = "Koszty bieżące funduszu (TER)?";
 "common.cancel" = "Anuluj";
-"confirm.pick" = "Nie znaleziono na dokumencie. Wybierz i potwierdź.";
 "demo.note" = "Przykładowy portfel, to nie Twoje dane.";
 "demo.remove" = "Usuń";
 "field.withholding" = "Podatek u źródła (zagranica)";
@@ -316,7 +314,7 @@
 "depot.empty.line" = "Zaczyna się od pierwszego dokumentu.";
 "common.more" = "Więcej";
 "common.less" = "Mniej";
-"profile.private" = "Odczyt i zapis odbywają się tylko na tym iPhonie.";
+"profile.private" = "Odczyt i zapis odbywają się na tym iPhonie. Przy kopii zapasowej iCloud dane znajdują się także w tej kopii.";
 "count.slips.one" = "%@ dokument";
 "depot.from.one" = "%@ dokument";
 "depot.from.mixed.one" = "%@ dokument i własne dane";
@@ -350,7 +348,7 @@
 "cluster.single" = "%@ stanowi %@ wartości portfela.";
 "depot.fees.short" = "Prowizje, 12 miesięcy";
 "capture.head" = "Odczyt dokumentu";
-"capture.line" = "Czyta rozliczenia w języku niemieckim (Niemcy, Austria, Szwajcaria). Każdą liczbę sprawdzasz przed zapisaniem.";
+"capture.line" = "Czyta rozliczenia w języku niemieckim (Niemcy, Austria, Szwajcaria). Każdą liczbę można sprawdzić przed zapisaniem.";
 "capture.camera" = "Sfotografuj dokument";
 "capture.free.left" = "Pozostało bezpłatnie: %@";
 "capture.free.none" = "Bezpłatne odczyty wykorzystane";
@@ -365,7 +363,7 @@
 "field.total" = "Kwota rozliczenia";
 "profile.lock" = "Blokada przy otwieraniu";
 "profile.section.app" = "Aplikacja";
-"profile.data.line" = "%1$@, %2$@, %3$@. Tylko na tym iPhonie.";
+"profile.data.line" = "%1$@, %2$@, %3$@. Zapisane na tym iPhonie.";
 "count.payouts.one" = "%@ wypłata";
 "count.payouts.few" = "%@ wypłaty";
 "count.payouts.many" = "%@ wypłat";
@@ -382,10 +380,24 @@
 "field.security" = "Papier";
 "field.sum" = "Kwota";
 "field.taxcredit" = "Podatek został zwrócony";
-"position.sum" = "= %@ szt.";
 "position.result.title" = "Co z tego wyszło?";
 "depot.next" = "Dodaj kolejny dokument";
 "q.welcome.answer" = "Bank pobiera tę opłatę za realizację zakupu.";
 "allowance.at.credit" = "Pobrano według dokumentów: %1$@. Z tego zwrócono dzięki rozliczeniu strat: %2$@.";
 "allowance.note.de" = "Szacunek na podstawie zarejestrowanych wypłat, zysków i strat. Nie uwzględniono częściowego zwolnienia funduszy (30% dla funduszy akcji) ani dochodu ryczałtowego (Vorabpauschale). Bez porad podatkowych.";
 "field.taxes.credit" = "Zwrot podatku";
+"open.date" = "Wybór daty";
+"open.pick" = "Wybierz";
+"open.price" = "Wpisz kurs";
+"open.enter" = "Wpisz";
+"open.optional" = "Opcjonalnie";
+"open.kind" = "Wybierz rodzaj";
+"open.unread" = "Nie rozpoznano w dokumencie";
+"open.norate" = "Brak kursu wymiany w dokumencie";
+"open.take" = "Użyj %@";
+"open.today" = "Dzisiaj: %@";
+"input.which" = "Która liczba jest właściwa?";
+"input.unreadable" = "Nieczytelne. Nadal obowiązuje %@.";
+"receipt.title" = "Dokument";
+"receipt.open" = "Pokazuje cały dokument";
+"position.piece" = "%@ szt.";

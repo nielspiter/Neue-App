@@ -304,13 +304,33 @@ Za darmo: ręczne wprowadzanie danych, słowniczek, do 10 pozycji i łącznie 3 
 Belego nie jest doradztwem inwestycyjnym ani podatkowym i nie pokazuje bieżących kursów.
 ```
 
+## App-Datenschutz (Angaben in App Store Connect, gleich wie `Resources/PrivacyInfo.xcprivacy`)
+
+**Antwort: „Es werden keine Daten erfasst“.** Apple zählt als erfasst, was das iPhone verlässt. Belego benutzt den KI-Dienst des Kerns nicht
+(`AnalysisClient` kommt in `Sources/` nicht vor) und hat keinen anderen Netzaufruf.
+
+| Datentyp | Angeben? | Warum |
+|---|---|---|
+| Fotos oder Videos | nein | Belege liest Apple Vision auf dem iPhone, das Bild liegt nur im Arbeitsspeicher |
+| Kennungen → Geräte-ID | nein | Die zufällige Kennung des Kerns entsteht erst beim Aufruf des KI-Dienstes, also in Belego nie |
+| Finanzdaten | nein | Positionen und Buchungen bleiben in der App (und in der Sicherung des iPhones, auf die nur der Nutzer zugreift) |
+| Käufe | nein | Abos laufen ganz über Apple |
+| Tracking | nein | – |
+
+Kommt später eine Auswertung über den KI-Dienst dazu, gehören Foto und Geräte-ID (App-Funktion, nicht verknüpft, kein Tracking) in beide Listen.
+
+Begründete Schnittstellen: `UserDefaults` CA92.1 (eigene Einstellungen), Datei-Zeitstempel C617.1 (Zwischenspeicher des Kerns in der eigenen App).
+
+Was „Alle Daten löschen“ und das Löschen der App überdauert (steht so auf der Datenschutzseite): der Zähler der Gratis-Auslesungen im
+Schlüsselbund. In der iCloud-Sicherung des Nutzers können Depotdaten liegen; darum heißt es nirgends „nur auf dem iPhone gespeichert“.
+
 ## Zusagen und wo sie im Quelltext stehen (Pfade ab `Apps/Boerse/Sources/`)
 
 | Zusage | Stelle |
 |---|---|
 | liest auf dem iPhone, nichts hochgeladen | `DokumentLeser.swift` (`erkenneStuecke`, Apple Vision; kein Netzaufruf) |
 | jede Zeile prüfen, dann speichern | `Views/PruefBlatt.swift` (`EntwurfFormular`, `darfSpeichern`) |
-| Depotwert mit Datum | `Views/DepotView.swift` (`kopf`), `Rechner.stand` |
+| Depotwert mit Datum | `Views/DepotView.swift` (`wertTaste`), `Rechner.stand` |
 | Steuerübersicht DE/AT/CH | `Views/DepotView.swift` (`SteuerErklaerung`), `Rechner.freibetrag` |
 | Kosten laufend und einmalig getrennt | `Views/AuswertungView.swift` (`kosten`), `Rechner.kostenImJahr` |
 | Ausschüttungen nach Monaten, Annahme beschriftet | `Views/AusschuettungenView.swift` (`moeglich`), `Rechner.erwartetProMonat` |
@@ -322,4 +342,4 @@ Belego nie jest doradztwem inwestycyjnym ani podatkowym i nie pokazuje bieżący
 | mehrere Dokumente, Handeingabe | `Views/ErfassenView.swift` (`lies`, `Entwurf(quelle: .hand)`) |
 | Beträge ausblenden, App-Sperre | `L10n.swift` (`BetraegeAusblenden`), `AppSperre.swift` |
 | gratis 10 Positionen, 3 Auslesungen | `Recipe.swift` (`gratisPositionen`, `gratisDokumente`) |
-| CSV-Export mit Plus | `Views/ProfilView.swift` (`exportTeil`), `Rechner.csv` |
+| CSV-Export mit Plus | `Views/ProfilView.swift` (`appTeil`), `Rechner.csv` |

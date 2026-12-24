@@ -25,6 +25,8 @@ struct ProfilView: View {
     @State private var confirmDelete = false
     @State private var restoreMessage: String?
     @State private var erklaerung: Herkunft?
+    private enum Feld: Hashable { case freistellung, depotgebuehr }
+    @FocusState private var fokus: Feld?
 
     var body: some View {
         NavigationStack {
@@ -62,6 +64,13 @@ struct ProfilView: View {
             depotgebuehrText = depotgebuehr.betragsEingabe
             exportErstellen()
         }
+        .onChange(of: fokus) { alt, neu in
+            // Beim Bearbeiten ohne Tausenderzeichen: Aus „1.000“ wird sonst beim Löschen „1.00“. Danach steht wieder da, was gilt.
+            if neu == .freistellung { freistellungText = Eingabe.ungruppiert(freistellungText) }
+            if neu == .depotgebuehr { depotgebuehrText = Eingabe.ungruppiert(depotgebuehrText) }
+            if alt == .freistellung, DepotEinstellung.betrag(ausFeld: freistellungText) != nil { freistellungText = freistellung.betragsEingabe }
+            if alt == .depotgebuehr, DepotEinstellung.betrag(ausFeld: depotgebuehrText) != nil { depotgebuehrText = depotgebuehr.betragsEingabe }
+        }
         .onChange(of: buchungen.count) { _, _ in exportErstellen() }
         .onChange(of: positionen.count) { _, _ in exportErstellen() }
     }
@@ -92,9 +101,9 @@ struct ProfilView: View {
                         freistellung = DepotEinstellung.freistellung(nachUmschalten: an, bisher: freistellung)
                         freistellungText = freistellung.betragsEingabe
                     }
-                betragsZeile(T("profile.exemption"), text: $freistellungText) { freistellung = $0 }
+                betragsZeile(T("profile.exemption"), .freistellung, text: $freistellungText, gilt: freistellung) { freistellung = $0 }
             }
-            betragsZeile(T("profile.custodyfee"), text: $depotgebuehrText) { depotgebuehr = $0 }
+            betragsZeile(T("profile.custodyfee"), .depotgebuehr, text: $depotgebuehrText, gilt: depotgebuehr) { depotgebuehr = $0 }
             // Der Steuerhinweis steht einen Tipp entfernt statt als Kleingedrucktes darunter.
             knopf(T("analysis.costs.how")) {
                 erklaerung = Herkunft(titel: T("profile.section.depot"), fuss: steuerHinweis + "\n\n" + T("profile.depot.footer"))
@@ -224,7 +233,7 @@ struct ProfilView: View {
                         .font(.system(size: schriftgroesse.isAccessibilitySize ? 20 : 12, weight: .semibold))
                 }
                 .foregroundStyle(stil.akzent)
-                .frame(minHeight: 40)
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .accessibilityLabel(titel)
@@ -233,28 +242,41 @@ struct ProfilView: View {
     }
 
     private func schalter(_ titel: String, _ an: Binding<Bool>) -> some View {
-        zeile(titel) { Toggle(titel, isOn: an).labelsHidden() }
+        // Der Schalter von iOS ragt sonst zwei Punkte über die Linie hinaus.
+        zeile(titel) { Toggle(titel, isOn: an).labelsHidden().padding(.trailing, 2) }
     }
 
-    private func betragsZeile(_ titel: String, text: Binding<String>, speichern: @escaping (Double) -> Void) -> some View {
-        zeile(titel) {
-            HStack(spacing: 4) {
-                TextField("0", text: text)
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
-                    // Große Schrift: Das Feld ist so breit wie die Zahl, damit das Zeichen direkt dahinter steht.
-                    .frame(width: schriftgroesse.isAccessibilitySize ? nil : 90)
-                    .fixedSize(horizontal: schriftgroesse.isAccessibilitySize, vertical: false)
-                    .accessibilityLabel(titel)
-                    .onChange(of: text.wrappedValue) { _, neu in
-                        if let wert = Eingabe.zahl(neu, stellen: 2) { speichern(wert) }
-                    }
-                Text(Steuerland.aktuell.waehrung == "CHF" ? "CHF" : "€").foregroundStyle(stil.gedaempft)
+    /// Leer heißt 0. Was sich nicht lesen lässt, steht farbig da, mit dem Betrag, der so lange weiter gilt.
+    private func betragsZeile(_ titel: String, _ feld: Feld, text: Binding<String>, gilt: Double, speichern: @escaping (Double) -> Void) -> some View {
+        let lesbar = DepotEinstellung.betrag(ausFeld: text.wrappedValue) != nil
+        return VStack(alignment: .leading, spacing: 0) {
+            zeile(titel) { betragsFeld(titel, feld, text: text, lesbar: lesbar, speichern: speichern) }
+            if !lesbar {
+                Text(T("input.unreadable", gilt.geldImmer)).font(stil.notiz).foregroundStyle(stil.pruefen)
+                    .fixedSize(horizontal: false, vertical: true).nebenbei().padding(.vertical, 6)
             }
-            .font(stil.reihe)
-            .monospacedDigit()
-            .foregroundStyle(stil.tinte)
         }
+    }
+
+    private func betragsFeld(_ titel: String, _ feld: Feld, text: Binding<String>, lesbar: Bool, speichern: @escaping (Double) -> Void) -> some View {
+        HStack(spacing: schriftgroesse.isAccessibilitySize ? 8 : 4) {
+            TextField("0", text: text)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(schriftgroesse.isAccessibilitySize ? .leading : .trailing)
+                // Große Schrift: Das Feld ist so breit wie die Zahl, damit das Zeichen direkt dahinter steht.
+                .frame(width: schriftgroesse.isAccessibilitySize ? nil : 90)
+                .fixedSize(horizontal: schriftgroesse.isAccessibilitySize, vertical: false)
+                .focused($fokus, equals: feld)
+                .foregroundStyle(lesbar ? stil.tinte : stil.pruefen)
+                .accessibilityLabel(titel)
+                .onChange(of: text.wrappedValue) { _, neu in
+                    if let wert = DepotEinstellung.betrag(ausFeld: neu) { speichern(wert) }
+                }
+            Text(Steuerland.aktuell.waehrung == "CHF" ? "CHF" : "€").foregroundStyle(stil.gedaempft)
+        }
+        .font(stil.reihe)
+        .monospacedDigit()
+        .foregroundStyle(stil.tinte)
     }
 
     private func exportErstellen() {

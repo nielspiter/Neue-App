@@ -146,7 +146,7 @@
 "profile.terms" = "Condizioni d’uso";
 "profile.help" = "Aiuto e contatti";
 "profile.delete" = "Elimina tutti i dati";
-"profile.delete.confirm" = "Eliminare tutte le posizioni, i movimenti e le impostazioni su questo iPhone? Belego riparte da capo. L’abbonamento resta attivo.";
+"profile.delete.confirm" = "Eliminare tutte le posizioni, i movimenti e le impostazioni su questo iPhone? Belego riparte da capo. L’abbonamento e il contatore delle letture gratuite restano.";
 
 "lock.reason" = "Sblocca Belego";
 "lock.title" = "Belego è bloccata";
@@ -204,7 +204,6 @@
 "glossary.own.ter.q" = "Che cosa significa %@ per lei?";
 "glossary.own.ter.x" = "Sono i costi annui stimati del fondo in base al TER. Sono prelevati dal patrimonio del fondo, non addebitati a parte.";
 "glossary.own.ter.example" = "Con la sua posizione attuale, all’anno circa";
-"confirm.missing" = "non letto";
 "confirm.original" = "Sul suo documento è indicato:";
 "confirm.ok" = "È corretto";
 "confirm.left" = "Ancora da controllare: %@.";
@@ -240,7 +239,6 @@
 "capture.ter.text" = "In percentuale annua, ad es. 0,20. Il valore è nel documento informativo del fondo, non sulla conferma.";
 "capture.ter.title" = "Costi correnti del fondo (TER)?";
 "common.cancel" = "Annulla";
-"confirm.pick" = "Non trovato sul documento. Scelga e confermi.";
 "demo.note" = "Portafoglio di esempio, non sono i suoi dati.";
 "demo.remove" = "Rimuovi";
 "field.withholding" = "Ritenuta alla fonte (estero)";
@@ -316,7 +314,7 @@
 "depot.empty.line" = "Si comincia dal primo documento.";
 "common.more" = "Altro";
 "common.less" = "Meno";
-"profile.private" = "Lettura e salvataggio solo su questo iPhone.";
+"profile.private" = "Lettura e salvataggio avvengono su questo iPhone. Se fa il backup con iCloud, una copia si trova nel suo backup.";
 "count.slips.one" = "%@ documento";
 "depot.from.one" = "%@ documento";
 "depot.from.mixed.one" = "%@ documento e dati inseriti da Lei";
@@ -365,7 +363,7 @@
 "field.total" = "Importo netto";
 "profile.lock" = "Blocca all’apertura";
 "profile.section.app" = "App";
-"profile.data.line" = "%1$@, %2$@, %3$@. Solo su questo iPhone.";
+"profile.data.line" = "%1$@, %2$@, %3$@. Salvato su questo iPhone.";
 "count.payouts.one" = "%@ accredito";
 "count.payouts.few" = "%@ accrediti";
 "count.payouts.many" = "%@ accrediti";
@@ -382,10 +380,24 @@
 "field.security" = "Titolo";
 "field.sum" = "Importo";
 "field.taxcredit" = "Imposta accreditata";
-"position.sum" = "= %@ unità";
 "position.result.title" = "Che cosa ne è stato?";
 "depot.next" = "Aggiungi il prossimo documento";
 "q.welcome.answer" = "La sua banca li addebita per eseguire l’acquisto.";
 "allowance.at.credit" = "Trattenuto secondo i documenti: %1$@. Di cui riaccreditato per compensazione delle perdite: %2$@.";
 "allowance.note.de" = "Stima basata su distribuzioni, plusvalenze e perdite registrate. Non sono considerati l’esenzione parziale per i fondi (30 % per i fondi azionari) e il reddito presunto (Vorabpauschale). Nessuna consulenza fiscale.";
 "field.taxes.credit" = "Accredito d’imposta";
+"open.date" = "Scegliere la data";
+"open.pick" = "Scegliere";
+"open.price" = "Inserire il prezzo";
+"open.enter" = "Inserire";
+"open.optional" = "Facoltativo";
+"open.kind" = "Scegliere il movimento";
+"open.unread" = "Non riconosciuto sul documento";
+"open.norate" = "Nessun tasso di cambio sul documento";
+"open.take" = "Usare %@";
+"open.today" = "Oggi: %@";
+"input.which" = "Quale numero è corretto?";
+"input.unreadable" = "Non leggibile. Resta valido %@.";
+"receipt.title" = "Il suo documento";
+"receipt.open" = "Mostra l’intero documento";
+"position.piece" = "%@ unità";

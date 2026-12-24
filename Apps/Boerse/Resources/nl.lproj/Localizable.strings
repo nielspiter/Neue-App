@@ -146,7 +146,7 @@
 "profile.terms" = "Gebruiksvoorwaarden";
 "profile.help" = "Hulp en contact";
 "profile.delete" = "Alle gegevens wissen";
-"profile.delete.confirm" = "Alle posities, transacties en instellingen op deze iPhone wissen? Belego begint dan opnieuw. Een abonnement blijft lopen.";
+"profile.delete.confirm" = "Alle posities, transacties en instellingen op deze iPhone wissen? Belego begint dan opnieuw. Een abonnement en de teller van gratis scans blijven bestaan.";
 
 "lock.reason" = "Belego ontgrendelen";
 "lock.title" = "Belego is vergrendeld";
@@ -204,7 +204,6 @@
 "glossary.own.ter.q" = "Wat betekent %@ voor u?";
 "glossary.own.ter.x" = "Dit zijn de geschatte jaarlijkse fondskosten volgens de TER. Ze worden uit het fondsvermogen betaald, niet apart in rekening gebracht.";
 "glossary.own.ter.example" = "Bij uw huidige bezit per jaar ongeveer";
-"confirm.missing" = "niet gelezen";
 "confirm.original" = "Op uw document staat:";
 "confirm.ok" = "Klopt";
 "confirm.left" = "Nog controleren: %@.";
@@ -240,7 +239,6 @@
 "capture.ter.text" = "In procent per jaar, bijv. 0,20. De waarde staat in het essentiële-informatiedocument van het fonds, niet op de afrekening.";
 "capture.ter.title" = "Lopende kosten van het fonds (TER)?";
 "common.cancel" = "Annuleren";
-"confirm.pick" = "Niet gevonden op het document. Kies en bevestig.";
 "demo.note" = "Voorbeeldportefeuille, niet uw eigen gegevens.";
 "demo.remove" = "Verwijderen";
 "field.withholding" = "Bronbelasting (buitenland)";
@@ -316,7 +314,7 @@
 "depot.empty.line" = "Het begint met uw eerste afschrift.";
 "common.more" = "Meer";
 "common.less" = "Minder";
-"profile.private" = "Lezen en opslaan gebeurt alleen op deze iPhone.";
+"profile.private" = "Lezen en bewaren gebeurt op deze iPhone. Maakt u een reservekopie met iCloud, dan staat daar een kopie in.";
 "count.slips.one" = "%@ afschrift";
 "depot.from.one" = "%@ afschrift";
 "depot.from.mixed.one" = "%@ afschrift en eigen invoer";
@@ -365,7 +363,7 @@
 "field.total" = "Nettobedrag";
 "profile.lock" = "Vergrendelen bij openen";
 "profile.section.app" = "App";
-"profile.data.line" = "%1$@, %2$@, %3$@. Alleen op deze iPhone.";
+"profile.data.line" = "%1$@, %2$@, %3$@. Bewaard op deze iPhone.";
 "count.payouts.one" = "%@ uitkering";
 "count.payouts.few" = "%@ uitkeringen";
 "count.payouts.many" = "%@ uitkeringen";
@@ -382,10 +380,24 @@
 "field.security" = "Effect";
 "field.sum" = "Bedrag";
 "field.taxcredit" = "Belasting is teruggestort";
-"position.sum" = "= %@ stuks";
 "position.result.title" = "Wat is ervan geworden?";
 "depot.next" = "Volgende afrekening invoeren";
 "q.welcome.answer" = "Uw bank rekent dit voor het uitvoeren van de aankoop.";
 "allowance.at.credit" = "Ingehouden volgens uw documenten: %1$@. Daarvan teruggestort door verliesverrekening: %2$@.";
 "allowance.note.de" = "Schatting op basis van vastgelegde uitkeringen, winsten en verliezen. De gedeeltelijke vrijstelling voor fondsen (30% bij aandelenfondsen) en het fictieve fondsinkomen (Vorabpauschale) zijn niet meegerekend. Geen belastingadvies.";
 "field.taxes.credit" = "Belastingteruggave";
+"open.date" = "Datum kiezen";
+"open.pick" = "Kiezen";
+"open.price" = "Koers invullen";
+"open.enter" = "Invullen";
+"open.optional" = "Optioneel";
+"open.kind" = "Boeking kiezen";
+"open.unread" = "Niet herkend op het document";
+"open.norate" = "Geen wisselkoers op het document";
+"open.take" = "%@ overnemen";
+"open.today" = "Vandaag: %@";
+"input.which" = "Welk getal bedoelt u?";
+"input.unreadable" = "Niet leesbaar. %@ blijft gelden.";
+"receipt.title" = "Uw document";
+"receipt.open" = "Toont het hele document";
+"position.piece" = "%@ stuk";
