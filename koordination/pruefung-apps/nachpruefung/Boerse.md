@@ -392,3 +392,85 @@ Lösung: Kleine Zeile unter dem Band von „mit 11,30 € Gebühren“ auf „be
 Abnahme: „bezahlt“ steht direkt unter 9.180,00 €, einzeilig auch auf Französisch und auf dem kleinen Gerät.
 
 **Keine sechste Aufgabe.** Freier Raum in 1-fragebogen-land, 2c-leer und 3a-ein-beleg stört nicht; Fragebogen, Erträge, Wissen, Ich und Bezahlseite nicht umbauen.
+
+
+# Boerse (Belego): Funktionsprüfung Runde 10
+24.12. · `5fafe6ea1` gegen `d6c20b4a1` · Pfade ab `Apps/Boerse/`, V = `Sources/Views/`. Quelltext, Tests, Protokoll und Fotos gelesen. Leser samt Probe in Python nachgebaut (`arbeit/leser11.py`) und über 19 eigene Mustertexte sowie 73 anonymisierte Bankbelege laufen lassen, die das Programm „Portfolio Performance“ öffentlich als Testdateien führt (Ordner `arbeit/pp`). Nichts bedient. Die Texte dort stammen aus PDFs; Fotos können in der Zeilenfolge abweichen.
+
+**Urteil: NICHT BESTANDEN, wegen zweier mittlerer Punkte.** D1 bis D5 sind behoben, D1 auch an echten ING-Belegen. Neu ist eine falsche Warnung bei jedem Beleg von Trade Republic mit Gebühr; folgt man ihr, wird die Gebühr als 0 gespeichert (E1). Älter, erst an echten Belegen sichtbar: Bei der DKB wird der Name des Kunden mitgespeichert, obwohl die Datenschutzseite das ausschließt (E2). Nichts Schweres.
+
+## D1 bis D5
+| ID | Stand | Beleg |
+|---|---|---|
+| D1 | behoben, Rest E3 | `Sources/DokumentLeser.swift:676-701`. „Ausführungstag / -zeit“ steht so auf 8 von 9 geprüften ING-Käufen und -Verkäufen und wird richtig gelesen. Beim neunten steht nur die Valuta: Frage. Verkauf 30.12., Valuta 4.1.: zählt 2026. Zwei Ausführungstage, „Handelstag/Valuta“ mit zwei Tagen, „Geschäftstag“, „Orderdatum“: Frage |
+| D2 | behoben, Nebenwirkung E1 | `:347,488-508,841`. Nächste Zeile gelesen, Doppeltes einmal gezählt. DKB „Übertragungs-/Liefergebühr“, die früher still fehlte, führt jetzt zur Frage |
+| D3 | behoben | `:705-715`, beide Reihenfolgen der Spaltenköpfe fragen |
+| D4 | behoben | V`PositionView.swift:506`, Tippfläche 44 Punkte in der Beschriftung |
+| D5 | behoben | V`ErfassenView.swift:806-814`, Hinweis ohne Sperre |
+
+## Offene Punkte
+| ID | Schwere | Befund und Beleg | Lösung |
+|---|---|---|---|
+| E1 | **mittel** (neu durch D2) | **Falsche Warnung bei Trade Republic.** Der Beleg nennt „GESAMT“ zweimal: zuerst den Kurswert („GESAMT 484,80 EUR“), dann „Fremdkostenzuschlag -1,00 EUR“, dann „GESAMT -485,80 EUR“. `betrag(nach:)` nimmt die erste Zeile (`Sources/DokumentLeser.swift:464,816-825`), die neue Probe geht deshalb nicht auf. Betroffen sind alle 16 geprüften Käufe und Verkäufe mit Gebühr. Ablauf: Unter dem Blatt steht „Mit Gebühren und Steuern ergibt das 485,80 €, der Beleg nennt 484,80 €. Bitte prüfen.“ (V`PruefBlatt.swift:409`), das ist falsch; die richtig gelesene Gebühr ist als unsicher markiert. Löscht man sie, geht die Probe auf, jede Warnung verschwindet, und es wird 0 € Gebühr gespeichert (V`ErfassenView.swift:624-628`). Beim Verkauf ohne Steuer (2 der 16) sperrt zusätzlich „Zum Speichern fehlt: Steuern“, bis man 0 eintippt. Umgekehrt verdeckt die falsche Zeile eine nicht lesbare Gebühr: Die Probe geht auf, gespeichert wird 0 ohne Frage. Der einzige Neobroker-Test hat keine Gebühr (`Tests/BoerseTests.swift:87`), darum fiel es nicht auf | Alle Zeilen mit einer dieser Beschriftungen sammeln und die letzte nehmen; geht eine andere nur ohne Gebühr oder Steuer auf, zählt sie nicht als Beweis. Trifft eine Zeile nach Gebühren und Steuern den Betrag auf den Cent, gilt sie. Zeilen im Steuerteil („Berücksichtigte Ordergebühren“, Scalable Capital, Verkauf) nicht als Gebühr zählen: Dort sind es sonst 2,97 statt 0,99, ebenfalls mit Sperre bei „Steuern“. Tests: Trade-Republic-Kauf, Verkauf mit und ohne Steuer, Gebühr ohne Zahl |
+| E2 | **mittel** (älter, jetzt erst gefunden) | **Der Name wird gespeichert.** DKB und S Broker drucken „Schlusstag/-Zeit 07.11.2019 11:11:56 Auftraggeber Max Mustermann“ in eine Zeile. Sie beginnt mit einem erlaubten Wort, „Auftraggeber“ steht nicht unter den verbotenen (`Sources/DokumentLeser.swift:877-896`). Die ganze Zeile wird zur Buchung gespeichert und beim Antippen angezeigt: 8 Belege der Stichprobe (7 DKB, 1 S Broker). `docs/belego/privacy.html:10` sagt: „nicht Name, Adresse oder IBAN“. Es bleibt auf dem iPhone und in dessen Sicherung, aber die Aussage ist falsch | Von Tageszeilen nur Beschriftung, Tag und Uhrzeit behalten. „auftraggeber“, „depotbezeichnung“, „adresszeile“ und „verrechnungskonto“ dazu ausschließen. Schon gespeicherte Zeilen beim Start einmal ebenso kürzen. Test mit der DKB-Zeile |
+| E3 | klein (Rest von D1) | **Briefdatum statt unlesbarem Handelstag.** „Datum: 04.01.2027“ und „Schlusstag 3O.12.2026“ (O statt 0), „30.12.26“ oder „30. Dezember 2026“: Es bleibt ein einziger lesbarer Tag, die App nimmt ihn ohne Frage, das Steuerjahr kippt (`:693-698`). Braucht einen Lesefehler oder eine seltene Schreibweise | Steht ein Wort für den Handelstag da, aber kein lesbarer Tag dahinter: als Nebentag werten, also fragen. Test |
+| E4 | klein (neu) | **Leere Gebühr oder Steuer lässt sich nicht bestätigen.** Unter dem offenen, leeren Feld fehlt der Knopf „Stimmt so“ (V`PruefBlatt.swift:140`); dass „0“ gilt, steht nirgends. Trifft zum Beispiel „Provisionsfreier Handel“ ohne ausmachenden Betrag. Bei Stückzinsen bietet die App deren Betrag als Gebühr an (V`ErfassenView.swift:740-745`) | Bei Gebühren und Steuern einen Knopf „Keine“ zeigen, der 0 einträgt. Nennt der Beleg „Stückzinsen“, keinen Vorschlag für die Gebühr. „provisionsfrei“ nicht als Gebühr zählen |
+
+Kein Mangel, aber lohnend: Trade Republic und Consorsbank schreiben „Kauf am 15.02.2022“. Die App kennt das nicht und fragt jedes Mal nach dem Tag (wie vorher).
+
+## Durchgesehen, in Ordnung
+- **Rechnen:** Teilverkauf, Freibetrag, Jahreswechsel unverändert. „Netto erhalten“ zieht jetzt auch eine Gebühr auf die Ausschüttung ab, in Liste, Monat, Jahr und Position gleich. Cent-Angleich bei Fremdwährung nur, wenn die Probe eng aufgeht; das Feld bleibt zu bestätigen.
+- **Belegblatt:** markiert den Betrag aus der Liste, Rechenzeilen stehen nur da, wenn sie auf den Cent aufgehen. Fotos Verkauf, Gutschrift, Position, Auswertung stimmen rechnerisch.
+- **Gespeicherte Daten, Löschen:** keine Felder geändert, alte Buchungen bleiben lesbar, Löschen und Dublettenprüfung unberührt.
+- **Bezahlseite, Gratisgrenze:** unverändert; 19,99 € / 2,99 €, Tag der ersten Abbuchung stimmt. „Noch 3 Belege gratis“ in allen Sprachen aus richtiger Mehrzahl gebaut.
+- **Netz:** kein Netzaufruf in `Sources/`, nur die zwei Adressen für Datenschutz und Hilfe. „Keine Daten erfasst“ stimmt weiter; E2 betrifft nur das Speichern auf dem Gerät.
+- **Texte:** neun neue Schlüssel in 8 Sprachen vorhanden, `check_strings.py` ohne Fehler. Keine toten Knöpfe gefunden. Kern, Webseiten und `STORE.md` unverändert.
+
+## Tests und Lauf
+- 127 Namen vorher, 138 jetzt, keiner weg, 11 neu. Eine alte Erwartung geändert, berechtigt („Handelstag“ statt „Datum“). Nichts abgeschwächt. Lücke: kein Beleg mit zwei „GESAMT“ und keiner mit „Auftraggeber“.
+- **Lauf 51650795670 selbst gelesen:** grün, 138 Tests, 0 Fehler. Prüfstand `12dabc48d`: `Apps/Boerse` (`6443ae967`) und `Packages` (`c7631cc2e`) gleich `5fafe6ea1` und `44cdb30d1`; Abweichung nur in zwei Ablaufdateien und `scripts/aktive_apps.txt`. Kern-Tests liefen nicht. Das Protokoll zeigt 51 der 138 Testnamen einzeln.
+
+**Nur am iPhone prüfbar:** Kamera und Fotos echter Belege, eingebetteter PDF-Text auf dem Gerät (Zeilenfolge), Band in Bewegung, VoiceOver, Kauf, Mitteilung.
+**Braucht den Inhaber:** Name, Anschrift und E-Mail auf den Webseiten, Rechtsprüfung, Test nur beim Jahresabo in App Store Connect. Echte Abrechnungen sind für E1 bis E3 nicht mehr nötig: Die öffentlichen Musterbelege reichen zum Nachstellen; vor dem Übernehmen in die Tests eigene Texte im gleichen Aufbau schreiben.
+
+## Design Runde 9
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- leicht 9: weißer Grund, eine Akzentfarbe, dünne große Zahl, viel Luft (3-depot, 5-ausschuettungen).
+- menschlich 9: Textmarker, Belegstapel und ausgeschriebene Rechnung kommen aus dem Thema; keine Symbolkästchen.
+- eigenständig 9: Das Markerband vom Beleg zur Zahl (2-startplan, 4b-pruefen, 3e-position) hat keine andere App des Hauses.
+- Klarheit 8: In 3-depot ist den fünf Positionen nicht anzusehen, dass man sie öffnen kann; die Zeilen darunter haben Pfeile. Der Aufnahme-Knopf in der Leiste hat als einziger keinen Namen.
+- Handwerk 8: Erklärung zur Sperre steht unter der falschen Zeile (7-ich); Belegausschnitt ohne Aussage und viel Kleintext auf 8-bezahlseite; Band drängt an die Pfeile (3e-position).
+
+## Aufgaben nach Wirkung
+**Boerse-D1 · Markenzeichen: Der neue Beleg fließt ins Depot** (3-depot, 3a-ein-beleg)
+Stört: Nach dem Speichern steht das Depot still da; das starke Band aus dem Einstieg fehlt auf dem wichtigsten Bildschirm.
+Lösung: Nur beim ersten Anzeigen nach dem Speichern die betroffene Position mit Marker #D0E8F2 (24 pt hoch) hinterlegen und das Band am rechten Kartenrand (14 pt breit, Außenradius 16 pt) zur Unterstreichung der Gesamtsumme führen. Karte dafür rechts 32 pt schmaler, wie in 2-startplan. Band in 0,6 s zeichnen, Summe zählt gleichzeitig hoch, nach 3 s blendet es aus und die Karte wird voll breit. Bei „Bewegung reduzieren“ ohne Bewegung zeigen. Kein weiterer Text.
+Abnahme: Neues Bild „3-depot-nach-speichern“ zeigt ein durchgehendes Band von der Zeile zur Summe, keine Zahl verdeckt; 3-depot bleibt im Ruhezustand unverändert.
+
+**Boerse-D2 · Positionen sichtbar antippbar** (3-depot, 3-depot-schweiz, 3a-ein-beleg)
+Stört: Pfeile nur an den unteren Zeilen; die Positionen wirken wie reine Anzeige.
+Lösung: Rechts in jeder Positionszeile ein Pfeil, 12 pt, #5B6B70, 8 pt Abstand zum Betrag; Beträge enden bündig davor. Ganze Zeile mindestens 44 pt hoch antippbar. Reicht die Breite nicht (CHF), Namen auf zwei Zeilen umbrechen, nie abschneiden.
+Abnahme: Fünf Pfeile exakt untereinander; Name und Betrag vollständig, auch in CHF.
+
+**Boerse-D3 · Bezahlseite entrümpeln** (8-bezahlseite)
+Stört: Oben ein angeschnittener Zettel nur mit „Kurswert 630,50 €“, der nichts über Plus sagt; darunter vier Kleintexte und eine Tabelle dicht an dicht.
+Lösung: Zettel samt Stapel streichen. „Belego Plus“ 28 pt, 16 pt unter dem Schließen-Kreuz. Tabelle direkt unter den Untertitel, danach Jährlich/Monatlich mit 12 pt Abstand, dann der Erinnerungssatz. „Von Hand eingeben … immer frei“ als letzte Tabellenzeile „Von Hand eingeben, Wissen“ mit Haken in beiden Spalten; Grenze „10“ steht schon bei Positionen. Kleinster Text 13 pt, #4A5A5F. Preis und Datum der ersten Abbuchung bleiben am Knopf.
+Abnahme: Kein Zettel, höchstens drei Kleintexte (Monatspreis, Erinnerung, Abbuchung), beide Preise ohne Scrollen sichtbar.
+
+**Boerse-D4 · Aufnahme-Knopf benennen** (alle Bilder mit Menüleiste, z. B. 3-depot)
+Stört: Vier Einträge haben Namen, der wichtigste nur ein ungewohntes Zeichen.
+Lösung: Petrolfläche auf 48 × 32 pt (Radius 10 pt, #00566B), Zeichen 20 pt weiß, darunter „Erfassen“ 11 pt #00566B auf derselben Grundlinie wie die anderen Namen. Antippfläche mindestens 48 × 48 pt.
+Abnahme: Fünf Namen auf einer Linie, der mittlere farblich hervorgehoben.
+
+**Boerse-D5 · Hinweis zur richtigen Zeile** (7-ich)
+Stört: „Beim Öffnen fragt die App nach Face ID …“ steht unter „Depot als CSV teilen“, gehört aber zu „Beim Öffnen sperren“ zwei Zeilen höher.
+Lösung: Als Unterzeile unter „Beim Öffnen sperren“: „Mit Face ID, Touch ID oder Gerätecode“, 13 pt #4A5A5F, 2 pt Abstand, Schalter mittig. Absatz am Ende streichen.
+Abnahme: Unterzeile in der Schalterzeile; unter der CSV-Zeile folgt nach 32 pt direkt „Abo“.
+
+**Boerse-D6 · Band frei von den Pfeilen führen** (3e-position, 3e-position-teilverkauf)
+Stört: Das Band läuft nur wenige Punkte neben den Zeilenpfeilen und dicht am Bildschirmrand; rechts wirkt es gedrängt.
+Lösung: Liste „So ist Ihr Bestand entstanden“ rechts 28 pt schmaler (Linien, Beträge, Pfeile). Band 14 pt breit, Außenkante auf dem 20-pt-Seitenrand, mindestens 12 pt Luft zu den Pfeilen. „85 Stück“ endet vor der Rundung.
+Abnahme: Weißer Streifen von mindestens 12 pt zwischen Pfeilen und Band; Band endet bündig mit den Linien der Abschnitte darunter.
