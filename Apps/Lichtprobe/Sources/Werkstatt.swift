@@ -249,10 +249,17 @@ enum Bildwerk {
         return profil.contains("HLG") || profil.contains("PQ") || profil.contains("2100")
     }
 
+    /// Die HDR-Fassung des Originals; nil, wenn dieses Gerät das HDR nicht lesen kann (dann ist nichts heller als Weiß).
+    @available(iOS 18.0, *)
+    private static func hdrFassung(_ quelle: Data) -> CIImage? {
+        guard let bild = CIImage(data: quelle, options: [.expandToHDR: true, .applyOrientationProperty: true]), bild.contentHeadroom > 1 else { return nil }
+        return bild
+    }
+
     /// Weg 2: normales Foto und HDR-Fassung, beide gleich gerichtet, in einer Datei.
     @available(iOS 18.0, *)
     private static func mitNormHDR(_ k: Korrektur, original: CIImage, quelle: Data, angaben: [String: Any], farbraum: CGColorSpace, ziel: UTType) -> Data? {
-        guard let leuchtend = CIImage(data: quelle, options: [.expandToHDR: true, .applyOrientationProperty: true]) else { return nil }
+        guard let leuchtend = hdrFassung(quelle) else { return nil }
         let normal = labor.anwenden(k, auf: original).settingProperties(angaben)
         let hell = labor.anwenden(k, auf: leuchtend)
         let optionen: [CIImageRepresentationOption: Any] = [
@@ -292,8 +299,8 @@ enum Bildwerk {
         guard let quelle, let src = CGImageSourceCreateWithData(quelle as CFData, nil) else { return liste }
         func zusatz(_ art: CFString) -> Bool { CGImageSourceCopyAuxiliaryDataInfoAtIndex(src, 0, art) != nil }
         if istHDR(src), apfelKarte(src) == nil {
-            // Weg 2 gibt es erst ab iOS 18.
-            if #available(iOS 18.0, *) {} else { liste.append(.hdr) }
+            // Weg 2 gibt es erst ab iOS 18, und nur, wenn das Gerät das HDR lesen kann. Sonst sagt die App den Verlust vorher.
+            if #available(iOS 18.0, *), hdrFassung(quelle) != nil {} else { liste.append(.hdr) }
         }
         if zusatz(kCGImageAuxiliaryDataTypePortraitEffectsMatte) { liste.append(.portraet) }
         if let typ = (CGImageSourceGetType(src) as String?).flatMap({ UTType($0) }), typ.conforms(to: .rawImage) { liste.append(.raw) }

@@ -419,11 +419,19 @@ final class WirkungTests: XCTestCase {
     // MARK: HDR (Fehler 3 der Nachprüfung)
 
     /// Zwei echte iPhone-Fotos mit HDR-Zusatzbild (13 Pro: Stärke nur in Apple-Feldern; 17 Pro: Stärke im Zusatzbild).
+    /// Der Simulator kann das HDR des 17-Pro-Fotos schon im Original nicht lesen. Dann prüft der Test, dass die App den Verlust nennt,
+    /// und meldet sich am Ende als übersprungen: Das Erhalten selbst lässt sich dort nicht prüfen, nur auf einem echten iPhone.
     func testHdrBleibtErhalten() throws {
+        var unlesbar: [String] = []
         for name in ["iphone13pro-hdr", "iphone17pro-hdr"] {
             let ordner = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "Pruefsatz", withExtension: nil))
             let quelle = try Data(contentsOf: ordner.appendingPathComponent("\(name).heic"))
             let original = try XCTUnwrap(Bildwerk.bild(aus: quelle), name)
+            if #available(iOS 18.0, *), try XCTUnwrap(CIImage(data: quelle, options: [.expandToHDR: true]), name).contentHeadroom <= 1 {
+                XCTAssertEqual(Bildwerk.verluste(quelle, istLive: false).filter { $0 == .hdr }, [.hdr], "\(name): die App nennt den Verlust")
+                unlesbar.append(name)
+                continue
+            }
             XCTAssertEqual(Bildwerk.verluste(quelle, istLive: false).filter { $0 == .hdr }, [], name)
             let vorher = hoechste(quelle)
             if let src = CGImageSourceCreateWithData(quelle as CFData, nil) {
@@ -447,6 +455,7 @@ final class WirkungTests: XCTestCase {
                 if k.belichtung == 0 { XCTAssertEqual(hoechste(datei.daten) / vorher, 1, accuracy: 0.12, name) }
             }
         }
+        try XCTSkipIf(!unlesbar.isEmpty, "Dieses Gerät kann das HDR des Originals nicht lesen, Erhalt nicht geprüft: \(unlesbar.joined(separator: ", "))")
     }
 
     /// Hellster Punkt mit HDR (1 = Weiß ohne HDR).
