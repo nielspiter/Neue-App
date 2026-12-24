@@ -80,6 +80,7 @@ struct LaneButton: View {
     var systemImage = "arrow.right"
     var filled = true
     let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
     var body: some View {
         Button(action: { Haptic.tap(); action() }) {
             HStack {
@@ -89,13 +90,21 @@ struct LaneButton: View {
             }
             .padding(.horizontal, 22)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .foregroundStyle(filled ? Palette.onAccent : Palette.ink)
+            // Gesperrt: ruhige Fläche mit lesbarer Schrift statt eines durchscheinenden Knopfs.
+            .foregroundStyle(!enabled ? Palette.muted : filled ? Palette.onAccent : Palette.ink)
             .padding(.vertical, 6)
-            .background(filled ? Palette.accent : Palette.bg, in: Capsule())
+            .background(!enabled ? Palette.card : filled ? Palette.accent : Palette.bg, in: Capsule())
             .overlay { if !filled { Capsule().stroke(Palette.outline, lineWidth: 1) } }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(QuietPress())
+    }
+}
+
+/// Wie `.plain`, aber ohne die eigene Abdunklung von iOS bei gesperrten Knöpfen: Die Farben wählt der Knopf selbst.
+struct QuietPress: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 

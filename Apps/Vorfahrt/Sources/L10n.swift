@@ -23,7 +23,8 @@ enum AppLang {
 
     /// Für Zahlen und Datum (z. B. „Montag“ / „lundi“).
     static var locale: Locale {
-        choice.isEmpty ? .autoupdatingCurrent : Locale(identifier: current)
+        // „English“ in der App ist britisches Englisch, also auch das Datum: 31/01 statt 01/31.
+        choice.isEmpty ? .autoupdatingCurrent : Locale(identifier: current == "en" ? "en_GB" : current)
     }
 
     /// Name der Sprache in ihrer eigenen Sprache, z. B. „Français“.
@@ -93,8 +94,14 @@ func T(_ key: String) -> String {
     AppLang.bundle.localizedString(forKey: key, value: nil, table: nil)
 }
 
+/// Ist die erste Zahl eine 1 und gibt es den Text auch in der Einzahl („<schlüssel>.one“), wird dieser genommen.
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: T(key), locale: AppLang.locale, arguments: args)
+    var format = T(key)
+    if args.lazy.compactMap({ $0 as? Int }).first == 1 {
+        let one = T(key + ".one")
+        if one != key + ".one" { format = one }
+    }
+    return String(format: format, locale: AppLang.locale, arguments: args)
 }
 
 extension Double {

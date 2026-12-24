@@ -10,6 +10,7 @@ struct ProfileView: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var phase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(ContentLang.key) private var content = ""
     @State private var editDate = false
@@ -82,10 +83,15 @@ struct ProfileView: View {
         VStack(spacing: 0) {
             Button(action: action) {
                 HStack(spacing: 10) {
-                    Text(title).font(AppFont.body).foregroundStyle(color).multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 8)
-                    if !value.isEmpty { Text(value).font(AppFont.body).foregroundStyle(Palette.muted).multilineTextAlignment(.trailing) }
+                    pair {
+                        Text(title).font(AppFont.body).foregroundStyle(color).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if !big { Spacer(minLength: 8) }
+                        if !value.isEmpty {
+                            Text(value).font(AppFont.body).foregroundStyle(Palette.muted).multilineTextAlignment(big ? .leading : .trailing)
+                        }
+                    }
+                    if big { Spacer(minLength: 8) }
                     if !symbol.isEmpty {
                         Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).accessibilityHidden(true)
                     }
@@ -97,16 +103,24 @@ struct ProfileView: View {
         }
     }
 
+    private var big: Bool { typeSize.isAccessibilitySize }
+
+    /// Zwei Texte nebeneinander, bei sehr großer Schrift untereinander, damit kein Wort zerbricht.
+    private func pair<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return layout { content() }
+    }
+
     // MARK: Termin
 
     private var examBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("me.yourExam")).font(AppFont.body).foregroundStyle(Palette.muted)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            pair {
                 Text(store.data.examDate.map { $0.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)) } ?? T("me.noDate"))
                     .font(AppFont.hero).foregroundStyle(Palette.ink).minimumScaleFactor(0.5).lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
+                if !big { Spacer(minLength: 0) }
                 UnderlineButton(title: T("me.change")) { editDate = true }
             }
             Text(dayLine).font(AppFont.body).foregroundStyle(store.examDay() == .past ? Palette.warn : Palette.muted)
@@ -167,9 +181,9 @@ struct ProfileView: View {
     private var purchaseBox: some View {
         let price = core.purchases.lifetime?.displayPrice
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
+            pair {
                 Text(T("buy.title")).font(AppFont.head(22)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
+                if !big { Spacer(minLength: 8) }
                 if let price, !core.purchases.hasAccess { Text(price).font(AppFont.head(22)).foregroundStyle(Palette.ink) }
             }
             if core.purchases.hasAccess {

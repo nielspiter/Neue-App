@@ -544,6 +544,21 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertEqual(ContentLang.resolve(choice: "en", app: "pl"), "en")
     }
 
+    func testCountOneUsesSingularInEveryLanguage() {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        for lang in AppLang.codes {
+            UserDefaults.standard.set(lang, forKey: AppLang.key)
+            XCTAssertEqual(T("topics.flagged", 1), String(format: T("topics.flagged.one"), 1), lang)
+            if lang != "pl" { XCTAssertNotEqual(T("topics.flagged", 1), String(format: T("topics.flagged"), 1), lang) }
+            XCTAssertEqual(T("topics.flagged", 2), String(format: T("topics.flagged"), 2), lang)
+            XCTAssertFalse(T("road.caption", 1, "31/01").contains(".one"), lang)
+        }
+        UserDefaults.standard.set("en", forKey: AppLang.key)
+        let day = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 31))!
+        XCTAssertEqual(day.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(AppLang.locale)), "31/01")
+    }
+
     /// Kern-Texte (Bezahlseite, Fehler) kommen in der gewählten App-Sprache, mit dem Wortlaut der App.
     func testKernTextsFollowAppLanguage() {
         var seen: Set<String> = []

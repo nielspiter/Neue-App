@@ -140,6 +140,7 @@ struct QuizView: View {
 
     @Environment(LearningStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var index = 0
     @State private var selected: Set<Int> = []
     @State private var numberText = ""
@@ -227,7 +228,9 @@ struct QuizView: View {
     }
 
     private func footer(_ q: Question) -> some View {
-        HStack(alignment: .center, spacing: 16) {
+        // Sehr große Schrift: Punkte über den Knopf, damit „Prüfen“ in eine Zeile passt.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 16))
+        return layout {
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(q.points)").font(AppFont.head(22)).foregroundStyle(Palette.ink)
                 Text(T("quiz.points")).font(AppFont.small).foregroundStyle(Palette.muted)
@@ -235,7 +238,6 @@ struct QuizView: View {
             .accessibilityElement(children: .combine)
             LaneButton(title: checked ? (index + 1 == questions.count ? T("quiz.finish") : T("quiz.next")) : T("quiz.check")) { advance(q) }
                 .disabled(!hasInput(q))
-                .opacity(hasInput(q) ? 1 : 0.4)
         }
         .padding(.horizontal, 24).padding(.vertical, 10)
         .background(Palette.bg)
