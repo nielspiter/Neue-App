@@ -322,6 +322,8 @@ final class DataSheetTests: XCTestCase {
     private static let allowedOpens: [(file: String, pattern: String, proof: String, count: Int)] = [
         // „Verkaufte Artikel ansehen“ bei „Angebot prüfen“: eBay-Suche in Safari.
         ("BargainView.swift", "Link(destination:", "Marketplaces.ebay.searchURL", 1),
+        // Dieselbe eBay-Suche auf der neuen Seite, im Browser der App (24.12.2026).
+        ("BargainView.swift", "SafariView(url:", "soldURL", 1),
         // „Verkäufe ansehen“ im Preis-Schritt: eBay-Suche im Browser der App (`SafariView` mit `soldURL`).
         ("ItemResultView.swift", "soldURL = url", "Marketplaces.ebay.searchURL", 1),
         ("ItemResultView.swift", "SafariView(url:", "soldURL", 1),

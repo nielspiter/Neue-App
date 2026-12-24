@@ -36,8 +36,8 @@ enum DataReset {
     static let alsoErased: Set<String> = ["appLanguage"]
 
     /// Schalter der Test-Fassungen (Vorschau, neue Oberfläche): Angaben zur Fassung, nicht zum Nutzer. Sie bleiben, damit nach dem
-    /// Löschen nicht plötzlich eine andere Oberfläche erscheint.
-    static let testSwitches: Set<String> = ["newSurface", "newFlow", "areaNameChoice", "profileOrder", "earningsRingChoice", "photoChangeReanalyzeChoice",
+    /// Löschen nicht plötzlich eine andere Oberfläche erscheint. Dazu gehört auch der Schalter in `NewSurface.swift`.
+    static let testSwitches: Set<String> = ["newFlow", "areaNameChoice", "profileOrder", "earningsRingChoice", "photoChangeReanalyzeChoice",
                                             "priceRecommendationChoice"]
 
     static func isErased(_ key: String) -> Bool { alsoErased.contains(key) || (key.hasPrefix(prefix) && !key.hasPrefix(keptPrefix)) }

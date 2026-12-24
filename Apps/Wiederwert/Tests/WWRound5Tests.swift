@@ -164,7 +164,7 @@ final class WWRound5Tests: XCTestCase {
         }
         // Ohne den Anfang `wiederwert.`: Startargumente der Belegbilder und Tests, Schalter der Test-Fassungen, die Sprache.
         let arguments: Set<String> = ["seedDemo", "startTab", "taskShot", "qaReset"]
-        let switches = DataReset.testSwitches.union(PreviewFlag.allCases.map(\.rawValue))
+        let switches = DataReset.testSwitches.union(PreviewFlag.allCases.map(\.rawValue) + [NewSurface.defaultsKey])
         let unknown = try others.filter { key in
             // Schlüssel eines Textes, keiner für die Einstellungen.
             if try text(key) != "?" { return false }
