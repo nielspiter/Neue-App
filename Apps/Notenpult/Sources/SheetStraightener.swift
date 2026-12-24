@@ -276,8 +276,11 @@ enum SheetStraightener {
         let output = input.applyingFilter("CIPerspectiveCorrection", parameters: [
             "inputTopLeft": vector(0), "inputTopRight": vector(1), "inputBottomRight": vector(2), "inputBottomLeft": vector(3)
         ])
+        // Der äußerste Rand ist halb durchsichtig und stünde sonst als dunkler Strich um das Blatt.
+        let left = ceil(output.extent.minX) + 2, bottom = ceil(output.extent.minY) + 2
+        let inner = CGRect(x: left, y: bottom, width: floor(output.extent.maxX) - 2 - left, height: floor(output.extent.maxY) - 2 - bottom)
         guard output.extent.width > 100, output.extent.height > 100, output.extent.width < 10_000, output.extent.height < 10_000,
-              let result = CIContext().createCGImage(output, from: output.extent.integral) else { return nil }
+              let result = CIContext().createCGImage(output, from: inner) else { return nil }
         return Result(image: UIImage(cgImage: result), mapping: mapping)
     }
 
