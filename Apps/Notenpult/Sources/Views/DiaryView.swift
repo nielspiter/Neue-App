@@ -118,7 +118,7 @@ struct DiaryView: View {
             // Nur für Bildschirmfotos.
             switch UserDefaults.standard.string(forKey: "shotOpen") {
             case "entry": sheet = .new
-            case "teacher": sheet = store.sessions.first { $0.isTeacherNote }.map { .edit($0) }
+            case "teacher": sheet = store.sessions.first { $0.isTeacherNote }.map { Entry.edit($0) }
             default: break
             }
         }

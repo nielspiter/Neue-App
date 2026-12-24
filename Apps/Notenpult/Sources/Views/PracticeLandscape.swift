@@ -61,7 +61,7 @@ struct PracticeLandscape: View {
                 .transition(.opacity)
                 .contentShape(Rectangle())
                 .onTapGesture { go(1, stretches.count) }
-                .gesture(DragGesture(minimumDistance: 24).onEnded { go($0.translation.width < 0 ? 1 : -1, stretches.count) })
+                .gesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { go(step, stretches.count) } })
                 .accessibilityElement()
                 .accessibilityLabel(T("a11y.photo") + (stretches.count > 1 ? ", " + lines(item, stretches) : ""))
                 .accessibilityHint(stretches.count > 1 ? T("a11y.nextLines") : "")

@@ -184,7 +184,7 @@ struct PracticeView: View {
                 notes(picture, SheetPaging.whole(picture.staves), size.width, limit: size.height - above - below - dots) {
                     if pictures.count > 1 { turnPage(1) } else { Drehung.turn(landscape: true) }
                 }
-                .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { turnPage($0.translation.width < 0 ? 1 : -1) })
+                .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { if let step = $0.turn { turnPage(step) } })
                 .padding(.top, small ? 8 : 12)
                 if pictures.count > 1 {
                     Text(T("sheet.page.number", page + 1, pictures.count)).stil(.subheadline, .regular, Stil.muted).frame(height: 22, alignment: .bottom)
@@ -945,6 +945,11 @@ struct SpreadRow: Layout {
             x += widths[index] + gap
         }
     }
+}
+
+extension DragGesture.Value {
+    /// Wisch nach links = weiter (1), nach rechts = zurück (−1); senkrechte Wische zählen nicht.
+    var turn: Int? { abs(translation.width) > abs(translation.height) ? (translation.width < 0 ? 1 : -1) : nil }
 }
 
 /// Schwierige Stelle: „Takt 11 · Schneller Lauf“, was schwer ist und wie man es übt.
