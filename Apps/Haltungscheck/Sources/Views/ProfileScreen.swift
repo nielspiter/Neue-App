@@ -8,8 +8,8 @@ struct ProfileScreen: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Environment(WorkoutSession.self) private var session
-    @AppStorage("haltungscheck.reminders.drill") private var drillReminder = false
-    @AppStorage("haltungscheck.reminders.recheck") private var recheckReminder = false
+    @AppStorage(TechniqueReminders.drillKey) private var drillReminder = false
+    @AppStorage(TechniqueReminders.recheckKey) private var recheckReminder = false
     /// Anstrengung (RPE) je Satz erfassen, Standard aus (Soll 6b).
     @AppStorage(RPE.storageKey) private var rpeOn = false
     @Query(sort: \TechniqueCheck.date) private var checks: [TechniqueCheck]
@@ -142,26 +142,25 @@ struct ProfileScreen: View {
     }
 
     private func updateDrillReminder(_ on: Bool) async {
-        Reminders.cancel(["haltungscheck.drill"])
+        Reminders.cancel([TechniqueReminders.drillID])
         guard on else { return }
         guard await Reminders.requestPermission() else {
             drillReminder = false
             remindersBlocked = true
             return
         }
-        await Reminders.scheduleDaily(id: "haltungscheck.drill", hour: 18, minute: 0, title: AppRecipe.config.displayName, body: T("rem.drill"))
+        await TechniqueReminders.scheduleDrill()
     }
 
     private func updateRecheckReminder(_ on: Bool) async {
-        Reminders.cancel(["haltungscheck.recheck"])
+        Reminders.cancel([TechniqueReminders.recheckID])
         guard on else { return }
         guard await Reminders.requestPermission() else {
             recheckReminder = false
             remindersBlocked = true
             return
         }
-        // Samstag 10 Uhr: Zeit für eine neue Aufnahme der wichtigsten Übung.
-        await Reminders.scheduleWeekly(id: "haltungscheck.recheck", weekday: 7, hour: 10, title: AppRecipe.config.displayName, body: T("rem.recheck"))
+        await TechniqueReminders.scheduleRecheck()
     }
 
     private func deleteAll() {
@@ -178,8 +177,10 @@ struct ProfileScreen: View {
         badges.reset()
         drillReminder = false
         recheckReminder = false
-        Reminders.cancel(["haltungscheck.drill", "haltungscheck.recheck"] + Exercise.allCases.map { "haltungscheck.recheck.\($0.rawValue)" })
+        TechniqueReminders.removeAll()
         ShareFolder.clear()
         exportURL = nil
+        AppSettings.reset()
+        AppLanguage.applyToCore()
     }
 }

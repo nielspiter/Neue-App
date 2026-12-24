@@ -85,7 +85,7 @@ struct MeScreen: View {
         let left = max(goal - done, 0)
         let streak = LogMath.weekStreak(workouts)
         return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .lastTextBaseline, spacing: 12) {
+            AdaptiveStack(spacing: 12, vertical: .lastTextBaseline) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: "\(done)/\(goal)")
                         .font(Brand.big(56))
@@ -238,25 +238,32 @@ struct RegisterRow: View {
     let value: String
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title)
-                .font(Brand.font(.body, weight: .medium))
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            Text(value)
-                .font(Brand.number(.title3))
-                .monospacedDigit()
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+        HStack(spacing: 12) {
+            AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
+                Text(title)
+                    .font(Brand.font(.body, weight: .medium))
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if !value.isEmpty {
+                    Text(value)
+                        .font(Brand.number(.title3))
+                        .monospacedDigit()
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(.tertiary)
         }
         .padding(.horizontal, 16)
+        .padding(.vertical, 6)
         .frame(minHeight: 52)
         .contentShape(Rectangle())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .combine)
     }
 }
@@ -349,12 +356,12 @@ struct VolumeCard: View {
     }
 
     var body: some View {
-        let all = LogMath.weeklyMetric(workouts, metric: metric, custom: custom, weeks: comparable ? weeks * 2 : weeks)
+        let all = LogMath.weeklyMetric(workouts, metric: metric, custom: custom, weeks: comparable ? weeks * 2 + 1 : weeks)
         let visible = Array(all.suffix(weeks))
         let points: [VolumePoint] = visible.enumerated().map { index, item in
             VolumePoint(week: item.week, value: shown(item.value), current: index == visible.count - 1)
         }
-        let change: Int? = comparable ? LogMath.percentChange(all.map { $0.value }, weeks: weeks) : nil
+        let change: Int? = comparable ? LogMath.fullWeeksChange(all, weeks: weeks, firstWorkout: workouts.last?.start) : nil
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 Picker(T("stats.metric"), selection: $metric) {
@@ -503,6 +510,7 @@ struct RecordsCard: View {
 /// Alle Übungen mit Suche; Tipp öffnet die Übungs-Seite.
 struct LiftsListScreen: View {
     @Environment(\.theme) private var theme
+    @Environment(WorkoutSession.self) private var session
     @Environment(\.modelContext) private var context
     @Query(sort: \CustomLift.created) private var custom: [CustomLift]
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
@@ -511,7 +519,7 @@ struct LiftsListScreen: View {
 
     var body: some View {
         let used = Set(workouts.flatMap { $0.entries.map(\.liftID) })
-        let lifts = LiftLibrary.allLifts(custom: custom).filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
+        let lifts = LiftLibrary.allLifts(custom: custom).filter { search.isEmpty || ExerciseLibrary.normalize($0.name).contains(ExerciseLibrary.normalize(search)) }
         List {
             ForEach(lifts) { lift in
                 NavigationLink(value: LiftRoute(id: lift.id)) {
@@ -538,8 +546,7 @@ struct LiftsListScreen: View {
         ), titleVisibility: .visible) {
             Button(T("routine.delete"), role: .destructive) {
                 if let deleting {
-                    context.delete(deleting)
-                    try? context.save()
+                    remove(deleting)
                 }
                 deleting = nil
             }
@@ -547,6 +554,17 @@ struct LiftsListScreen: View {
         } message: {
             Text(T("lift.delete.msg"))
         }
+    }
+
+    /// Kommt die Übung in einem Training oder einer Routine vor, wird sie nur ausgeblendet, damit ihr Name dort bleibt.
+    private func remove(_ lift: CustomLift) {
+        let routines = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
+        let id = lift.liftID
+        let inHistory = workouts.contains { workout in workout.entries.contains { $0.liftID == id } }
+        let inRoutine = routines.contains { routine in routine.items.contains { $0.liftID == id } }
+        let inCurrent = (session.current?.entries ?? []).contains { $0.liftID == id }
+        if inHistory || inRoutine || inCurrent { lift.hidden = true } else { context.delete(lift) }
+        try? context.save()
     }
 }
 
@@ -563,18 +581,23 @@ struct CalendarScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Button { shift(-1) } label: { Image(systemName: "chevron.left") }
+                    Button { shift(-1) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }
                         .accessibilityLabel(T("calendar.prev"))
                     Spacer()
                     Text(month.formatted(.dateTime.month(.wide).year().locale(AppLanguage.locale))).font(Brand.heading(.title3))
                     Spacer()
-                    Button { shift(1) } label: { Image(systemName: "chevron.right") }
+                    Button { shift(1) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 44) }
                         .accessibilityLabel(T("calendar.next"))
                 }
                 Card { MonthGrid(month: month, trainedDays: Set(inMonth.map { calendar.startOfDay(for: $0.start) })) }
                 Text(T("calendar.count", inMonth.count)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                 ForEach(inMonth) { workout in
-                    WorkoutCard(workout: workout, custom: custom)
+                    NavigationLink {
+                        WorkoutDetailView(workout: workout)
+                    } label: {
+                        WorkoutCard(workout: workout, custom: custom)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, 20)
@@ -632,6 +655,7 @@ struct MeasuresScreen: View {
     @Query(sort: \BodyMeasure.date, order: .reverse) private var measures: [BodyMeasure]
     @State private var input = ""
     @State private var kind: BodyMeasureKind = .weight
+    @State private var day = Date.now
 
     private var unit: WeightUnit { WeightUnit.current }
     /// Geprüfter Wert zum Speichern, `nil` bei leerer oder unplausibler Eingabe.
@@ -645,6 +669,7 @@ struct MeasuresScreen: View {
                         Text(item.title).tag(item)
                     }
                 }
+                DatePicker(T("detail.date"), selection: $day, in: ...Date.now, displayedComponents: .date)
                 HStack {
                     TextField(T("measures.field", kind.title, kind.symbol(unit: unit)), text: $input)
                         .keyboardType(.decimalPad)
@@ -664,10 +689,16 @@ struct MeasuresScreen: View {
         .navigationTitle(T("me.measures"))
     }
 
+    /// Heute gilt die aktuelle Uhrzeit, ein nachgetragener Tag zählt ab Mittag.
+    static func stamp(_ day: Date, now: Date = .now, calendar: Calendar = .current) -> Date {
+        if calendar.isDate(day, inSameDayAs: now) { return now }
+        return calendar.date(bySettingHour: 12, minute: 0, second: 0, of: day) ?? day
+    }
+
     private func add() {
         // Eingabe in der gewählten Einheit, gespeichert in kg, % oder cm.
         guard let value = parsed else { return }
-        context.insert(BodyMeasure(kind: kind, value: value))
+        context.insert(BodyMeasure(date: Self.stamp(day), kind: kind, value: value))
         try? context.save()
         input = ""
     }

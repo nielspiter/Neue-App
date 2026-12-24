@@ -30,7 +30,18 @@ struct HistoryScreen: View {
                                        message: T("history.empty.msg"), actionTitle: T("history.empty.cta"), action: onStart)
                     } else {
                         ForEach(months) { month in
-                            SectionHeader(month.title, trailing: T("history.count.month", month.workouts.count))
+                            AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
+                                Text(month.title)
+                                    .font(Brand.heading(.title3))
+                                    .foregroundStyle(Brand.ink)
+                                    .accessibilityAddTraits(.isHeader)
+                                Spacer(minLength: 0)
+                                Text(T("history.count.month", month.workouts.count))
+                                    .font(Brand.font(.subheadline))
+                                    .foregroundStyle(.secondary)
+                            }
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                            .padding(.top, 8)
                             VStack(spacing: 0) {
                                 ForEach(month.workouts) { workout in
                                     NavigationLink(value: workout.id) {
@@ -90,7 +101,7 @@ struct StreakBand: View {
     var body: some View {
         let streak = LogMath.weekStreak(workouts)
         let thisWeek = WeeklyGoal.doneThisWeek(workouts)
-        HStack(alignment: .bottom, spacing: 12) {
+        AdaptiveStack(spacing: 12, vertical: .bottom) {
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(streak)")
                     .font(Brand.big(64))
@@ -162,6 +173,7 @@ struct TimelineRow: View {
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .combine)
     }
 }
@@ -210,14 +222,14 @@ struct WorkoutCard: View {
     var body: some View {
         let entries = workout.entries
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
+            AdaptiveStack(spacing: 4, vertical: .firstTextBaseline) {
                 Text(workout.title).font(Brand.font(.headline)).foregroundStyle(.primary)
-                Spacer()
+                Spacer(minLength: 0)
                 Text(workout.start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.locale)))
                     .font(Brand.font(.subheadline))
                     .foregroundStyle(.secondary)
             }
-            HStack(spacing: 14) {
+            AdaptiveStack(spacing: 14) {
                 Label(LogMath.duration(workout.duration), systemImage: "clock")
                 Label(LogMath.volume(workout.volume), systemImage: "scalemass")
                 if records > 0 {
@@ -231,12 +243,12 @@ struct WorkoutCard: View {
             VStack(alignment: .leading, spacing: 5) {
                 ForEach(entries.prefix(4)) { entry in
                     let lift = LiftLibrary.lift(entry.liftID, custom: custom)
-                    HStack {
+                    AdaptiveStack(spacing: 2) {
                         Text(T("history.sets", entry.doneSets.count, lift.name))
                             .font(Brand.font(.subheadline))
                             .foregroundStyle(.primary)
-                            .lineLimit(1)
-                        Spacer()
+                            .lineLimit(2)
+                        Spacer(minLength: 0)
                         if let best = entry.doneSets.max(by: { ($0.kg ?? 0) < ($1.kg ?? 0) }) {
                             Text(SetText.short(best, measure: lift.measure))
                                 .font(Brand.font(.subheadline))
@@ -253,17 +265,24 @@ struct WorkoutCard: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .combine)
     }
 }
 
 /// Text für einen Satz in der gewählten Einheit: „60 kg × 8“ / „135 lb × 8“, „12 Wdh.“, „45 s“.
 enum SetText {
+    /// Dauer: bis zwei Minuten in Sekunden, darüber als „30:00 min“ bzw. „1:05:00 h“.
+    static func time(_ seconds: Int) -> String {
+        if seconds < 120 { return T("set.text.time", seconds) }
+        return LogMath.clock(TimeInterval(seconds)) + (seconds < 3_600 ? " min" : " h")
+    }
+
     static func short(_ set: LoggedSet, measure: Measure) -> String {
         let reps = set.reps ?? 0
         switch measure {
         case .time:
-            return T("set.text.time", reps)
+            return time(reps)
         case .reps where (set.kg ?? 0) == 0:
             return T("set.text.reps", reps)
         default:
@@ -281,8 +300,18 @@ struct WorkoutDetailView: View {
     let workout: Workout
     @State private var confirmDelete = false
     @State private var editing = false
+    /// Nach dem Löschen nichts mehr aus dem gelöschten Training lesen, solange die Seite noch zufährt.
+    @State private var removed = false
 
     var body: some View {
+        if removed {
+            Color.clear
+        } else {
+            details
+        }
+    }
+
+    private var details: some View {
         List {
             Section {
                 LabeledContent(T("detail.date"), value: workout.start.text(date: .complete, time: .shortened))
@@ -344,9 +373,10 @@ struct WorkoutDetailView: View {
         }
         .confirmationDialog(T("detail.delete.q"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive) {
+                removed = true
+                dismiss()
                 context.delete(workout)
                 try? context.save()
-                dismiss()
             }
         }
     }

@@ -75,6 +75,10 @@ struct DiaryPlanView: View {
             .padding(.bottom, 24)
         }
         .screenBackground()
+        .overlay(alignment: .top) {
+            // Beim Scrollen läuft nichts unter die Uhr (diese Seite hat keine Navigationsleiste).
+            Color.clear.frame(height: 1).background(Brand.page, ignoresSafeAreaEdges: .top)
+        }
         .safeAreaInset(edge: .bottom) {
             Button(T("plan.cta")) {
                 if saveRoutines, routines.isEmpty {

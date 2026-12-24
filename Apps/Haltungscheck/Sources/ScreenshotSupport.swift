@@ -15,7 +15,7 @@ enum ScreenshotSupport {
     /// Einzelne Ansicht für Bildschirmfotos (`-shotView notjudge|figure|pain|timer`).
     static var shotView: String? { UserDefaults.standard.string(forKey: "shotView") }
     /// Belegfoto eines Bildschirms, der sonst nur über mehrere Tipps erreichbar ist (`-shotScreen stats|measures|lifts|
-    /// liftpage:<übung>[:overview|history|technique|records]|finish|summary|settings|faults`).
+    /// liftpage:<übung>[:overview|history|technique|records]|finish|summary|settings|faults|calendar|language`).
     static var shotScreen: String? { UserDefaults.standard.string(forKey: "shotScreen") }
     /// Video-Bericht mit Beispielwerten statt eines echten Videos (`-shotVideo deviation|clean|unrecognised`).
     static var shotVideo: String? { UserDefaults.standard.string(forKey: "shotVideo") }
@@ -381,6 +381,10 @@ struct ScreenshotScreen: View {
             NavigationStack { if let latest = workouts.first { WorkoutDetailView(workout: latest) } }
         case "edit":
             if let latest = workouts.first { WorkoutEditor(workout: latest) }
+        case "calendar":
+            NavigationStack { CalendarScreen() }
+        case "language":
+            NavigationStack { LanguageScreen() }
         case "backup":
             NavigationStack { BackupScreen() }
         case "faults":

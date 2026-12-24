@@ -15,11 +15,22 @@ struct HaltungscheckApp: App {
     init() {
         // Geteilte Dateien und Video-Kopien vom letzten Mal nicht liegen lassen.
         ShareFolder.clear()
+        AppLanguage.adoptSystemChange()
         // Ohne KI-Foto-Prüfung (1.0) kein Beispiel-Ergebnis und keine Adresse: Der Kern kann nichts senden (Recipe.proxyConfig).
         let demo = AppRecipe.demoResult(aiPhotoCheck: Features.aiPhotoCheck)
         let store = PlanStore()
         _planStore = State(initialValue: store)
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall(), demoResult: demo))
+        AppLanguage.applyToCore()
+    }
+
+    /// Alles, was seinen Text beim Anlegen bekommt, in der neuen Sprache neu anlegen.
+    private func followLanguage() {
+        AppLanguage.applyToCore()
+        core.paywall = AppRecipe.paywall()
+        badges = BadgeStore(badges: AppRecipe.badges)
+        session.syncLive()
+        Task { await TechniqueReminders.renew() }
     }
 
     var body: some Scene {
@@ -45,9 +56,12 @@ struct HaltungscheckApp: App {
             .environment(session)
             .environment(launcher)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.onboardingHero, AnyView(ArcHero()))
+            .environment(\.paywallHero, AnyView(ArcHero(width: 132)))
             .environment(\.locale, AppLanguage.locale)
             .tint(Brand.accentText)
             .id(language)
+            .onChange(of: language) { _, _ in followLanguage() }
         }
         .modelContainer(for: [TechniqueCheck.self, DrillLog.self, Workout.self, Routine.self, CustomLift.self, BodyMeasure.self])
     }

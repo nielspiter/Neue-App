@@ -21,6 +21,7 @@ struct LanguageScreen: View {
     private func choice(code: String, name: String) -> some View {
         Button {
             AppLanguage.chosen = code
+            AppLanguage.applyToCore()
             language = code
         } label: {
             HStack {

@@ -21,6 +21,8 @@ enum Brand {
     static let ink = adaptive(light: 0x19212D, dark: 0xF1F5FA)
     /// Grundfläche (kühles Hellgrau) hinter weißen Karten.
     static let background = adaptive(light: 0xF3F6FA, dark: 0x101419)
+    /// Seitengrund: Weiß, im Dunkeln dasselbe Blauschwarz wie die übrigen Flächen (kein hartes Schwarz daneben).
+    static let page = adaptive(light: 0xFFFFFF, dark: 0x101419)
     /// Haarlinien und Ränder.
     static let line = adaptive(light: 0xE3E8EF, dark: 0x303945)
     /// Zweite Fläche (Felder, Stepper; „Eisgrau“).
@@ -40,6 +42,9 @@ enum Brand {
     }
 
     // MARK: Schriften
+    /// Dieselben Schriften für die Seiten des Kerns (Fragebogen, Bezahlseite, Einstellungen).
+    static let typeface = Theme.Typeface(regular: Face.outfitRegular.rawValue, strong: Face.jakartaSemiBold.rawValue)
+
     /// Postscript-Namen der eingebetteten Schnitte (project.yml → UIAppFonts).
     private enum Face: String {
         case jakartaSemiBold = "PlusJakartaSans-SemiBold"

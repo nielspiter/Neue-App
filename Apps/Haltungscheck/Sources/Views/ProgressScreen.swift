@@ -50,17 +50,20 @@ struct ProgressScreen: View {
     }
 
     /// „Behoben“ groß: die stärkste Zahl der App (Urteil Runde 1, Nr. 7). Darunter klein Aufnahmen und Übungen.
+    /// Aus Videos heißt es nie „behoben“, nur „zuletzt im Zielbereich“ (`VideoHonesty.mayShowAsFixed`).
     private var totals: some View {
         let fixed = ProgressMath.fixedFaults(checks)
+        let estimated = !Features.aiPhotoCheck || fixed.contains { !VideoHonesty.mayShowAsFixed(source: $0.source) }
         return VStack(spacing: 10) {
             Card {
                 AdaptiveStack(spacing: 16) {
                     Text("\(fixed.count)")
-                        .font(.system(size: 56, weight: .heavy, design: theme.fontDesign).monospacedDigit())
-                        .foregroundStyle(Brand.accentText)
+                        .font(Brand.big(56))
+                        .monospacedDigit()
+                        .foregroundStyle(Brand.ink)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(T("progress.fixed.big")).font(Brand.heading(.title3))
-                        Text(fixed.isEmpty ? T("progress.fixed.none") : fixed.prefix(3).map(\.fault.title).joined(separator: ", "))
+                        Text(estimated ? T("faults.fixed.video") : T("progress.fixed.big")).font(Brand.heading(.title3))
+                        Text(fixed.isEmpty ? (estimated ? T("progress.fixed.none.video") : T("progress.fixed.none")) : fixed.prefix(3).map(\.fault.title).joined(separator: ", "))
                             .font(Brand.font(.footnote))
                             .foregroundStyle(.secondary)
                             .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
@@ -84,7 +87,7 @@ struct ProgressScreen: View {
             (T("road.1"), Features.aiPhotoCheck ? T("road.1.d") : T("road.1.d.video"), T("road.1.cta"), { onCheck(missing) }),
             (T("road.2"), T("road.2.d", plan.drillGoal), nil, nil),
             (T("road.3"), T("road.3.d"), T("road.3.cta"), { onCheck(recheck.flatMap(Exercise.init(rawValue:))) }),
-            (T("road.4"), T("road.4.d"), nil, nil),
+            (Features.aiPhotoCheck ? T("road.4") : T("faults.fixed.video"), Features.aiPhotoCheck ? T("road.4.d") : T("faults.fixed.video.d"), nil, nil),
             (T("road.5"), T("road.5.d"), nil, nil)
         ]
         return titles.enumerated().map { index, item in
@@ -153,9 +156,9 @@ struct ExerciseProgressCard: View {
                     if let stats = ProgressMath.stats(for: exercise.rawValue, in: checks) {
                         if stats.count > 1 {
                             if stats.fewerThanStart != 0 {
-                                Text(stats.fewerThanStart > 0 ? T("result.fewer", stats.fewerThanStart) : T("result.more", -stats.fewerThanStart))
+                                Text(stats.fewerThanStart > 0 ? T("progress.fewer", stats.fewerThanStart) : T("progress.more", -stats.fewerThanStart))
                                     .font(.caption.weight(.bold))
-                                    .foregroundStyle(stats.fewerThanStart > 0 ? Color.green : Color.orange)
+                                    .foregroundStyle(stats.fewerThanStart > 0 ? Brand.record : Color.secondary)
                             }
                         }
                         FaultCountBadge(count: stats.last, size: 34)
@@ -207,7 +210,7 @@ struct ExerciseDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let stats = ProgressMath.stats(for: exercise.rawValue, in: allChecks) {
-                    HStack(spacing: 10) {
+                    AdaptiveStack(spacing: 10) {
                         StatTile(value: "\(stats.last)", label: T("detail.last"), systemImage: "camera.viewfinder")
                         StatTile(value: "\(stats.fewest)", label: T("detail.fewest"), systemImage: "star.fill")
                         StatTile(value: stats.fewerThanStart > 0 ? "−\(stats.fewerThanStart)" : "\(-stats.fewerThanStart)",
@@ -306,8 +309,8 @@ struct ExerciseDetailView: View {
                         Label(T("detail.video"), systemImage: "video.fill").font(.caption2.weight(.bold)).foregroundStyle(Brand.accentText)
                     }
                 }
-                Text(check.analysis?.sortedFaults.first?.title ?? T("result.noFaults"))
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                Text(check.analysis?.sortedFaults.first?.title ?? T(check.source == VideoHonesty.videoSource ? "video.noDeviation" : "result.noFaults"))
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 if check.anglesTotal > 0 {
                     // Herkunft auch im Verlauf: Winkel stammen aus der Messung auf dem iPhone (Nr. 37).
                     Text(T("history.hits", check.anglesInside, check.anglesTotal)).font(.caption2).foregroundStyle(.secondary)

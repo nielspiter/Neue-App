@@ -491,7 +491,7 @@
 "liftpage.chart.reps" = "Mais repetições por treino";
 "liftpage.empty.msg" = "Ainda sem séries registadas.";
 "liftpage.empty.title" = "Ainda sem histórico";
-"liftpage.last" = "Última vez a %@: %@ × %d";
+"liftpage.last" = "Última vez a %@: %@";
 "liftpage.orm" = "aprox. %@ 1RM";
 "liftpage.overview" = "Resumo";
 "liftpage.history" = "Histórico";
@@ -543,7 +543,7 @@
 "record.kind.heaviest" = "Peso máximo";
 "record.kind.orm" = "Máximo estimado (1 repetição)";
 "record.kind.reps" = "Mais repetições";
-"record.kind.time" = "Manutenção mais longa";
+"record.kind.time" = "Tempo mais longo";
 "record.kind.setvolume" = "Melhor série (peso × repetições)";
 "record.orm.note" = "O máximo é estimado a partir das tuas séries (fórmula de Epley) e serve apenas para te comparares contigo próprio. Não o testes sem alguém a ajudar-te.";
 "rest.done.body" = "Vamos à próxima série.";
@@ -677,7 +677,7 @@
 /* Sprache */
 "me.language" = "Idioma";
 "lang.system" = "Igual ao iPhone";
-"lang.footer" = "Aplica-se já ao diário. A página de compra e os ecrãs gerais mudam na próxima abertura da app.";
+"lang.footer" = "Aplica-se já em toda a app. As janelas do iOS mudam na próxima abertura.";
 
 /* Gestaltung Nachtstudio (entwuerfe/empfehlung.json, 14.12.2026) */
 "next.title" = "A seguir";
@@ -735,7 +735,7 @@
 "stats.span.all" = "Tudo";
 "stats.volume.t" = "Volume por semana (t)";
 "stats.change" = "%@ %%";
-"stats.change.d" = "Variação face ao período anterior com a mesma duração";
+"stats.change.d" = "Só semanas completas, comparadas com o mesmo número de semanas anteriores. A semana atual ainda não conta.";
 "stats.free" = "Todo o histórico grátis, sem assinatura.";
 "workout.replace" = "Trocar exercício";
 "plates.title" = "Calculadora de anilhas";
@@ -857,7 +857,7 @@
 "edit.close.stay" = "Continuar a editar";
 "routine.delete.q" = "Eliminar «%@»?";
 "routine.delete.msg" = "Os treinos guardados mantêm-se.";
-"lift.delete.msg" = "As tuas séries ficam no histórico, mas apenas como «Exercício», sem nome.";
+"lift.delete.msg" = "As tuas séries e o nome ficam no histórico. O exercício só desaparece da seleção.";
 "backup.title" = "Cópia de segurança";
 "backup.save" = "Guardar ou partilhar a cópia";
 "backup.load" = "Carregar uma cópia";
@@ -875,7 +875,7 @@
 "kern.privacy.body" = "Sem conta. O Setfolio analisa os vídeos no iPhone e não envia vídeos nem treinos. Uma cópia ou tabela só sai do dispositivo se a partilhares.";
 "kern.consent.none" = "Não é preciso consentimento: nada é enviado para análise.";
 "kern.consent.privacy" = "Privacidade do Setfolio";
-"kern.delete.message" = "Serão eliminados treinos, rotinas, exercícios próprios, medidas, gravações de técnica, o treino em curso, o plano e os lembretes. Não pode ser anulado. A tua subscrição mantém-se.";
+"kern.delete.message" = "Serão eliminados treinos, rotinas, exercícios próprios, medidas, gravações de técnica, o treino em curso, o plano, os lembretes e as definições. Não pode ser anulado. A tua subscrição mantém-se.";
 "kern.nofree" = "Mais rotinas e exercícios próprios";
 "kern.link.restore" = "Restaurar compras";
 "kern.link.terms" = "Termos";
@@ -898,3 +898,15 @@
 "verdict.trunk_lean.low" = "Inclina um pouco mais o tronco.";
 "verdict.body_line.high" = "Mantém o corpo mais direito.";
 "verdict.body_line.low" = "Mantém o corpo mais direito.";
+"set.col.min" = "Min";
+"routine.minutes" = "Objetivo: %d minutos";
+"workout.remove.q" = "Remover %@?";
+"workout.remove.msg" = "Séries feitas que vão ser perdidas: %d.";
+"workout.nosets" = "Ainda sem séries";
+"finish.forgotten" = "A tua última série foi às %@. O treino termina com essa série para a duração estar certa. Podes alterá-la depois no histórico.";
+"liftpage.chart.time" = "Tempo mais longo por treino";
+"badge.fault_fixed.video" = "No intervalo ideal";
+"badge.fault_fixed.video.d" = "Um desvio já não aparece no teu novo vídeo";
+"progress.fixed.none.video" = "Ainda nada. Pratica, grava o exercício outra vez e compara.";
+"progress.fewer" = "%d a menos do que no início";
+"progress.more" = "%d a mais do que no início";

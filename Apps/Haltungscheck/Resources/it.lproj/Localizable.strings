@@ -491,7 +491,7 @@
 "liftpage.chart.reps" = "Più ripetizioni per allenamento";
 "liftpage.empty.msg" = "Ancora nessuna serie registrata.";
 "liftpage.empty.title" = "Ancora nessuna cronologia";
-"liftpage.last" = "Ultima volta il %@: %@ × %d";
+"liftpage.last" = "Ultima volta il %@: %@";
 "liftpage.orm" = "circa %@ 1RM";
 "liftpage.overview" = "Panoramica";
 "liftpage.history" = "Cronologia";
@@ -543,7 +543,7 @@
 "record.kind.heaviest" = "Peso massimo";
 "record.kind.orm" = "Massimale stimato (1 ripetizione)";
 "record.kind.reps" = "Più ripetizioni";
-"record.kind.time" = "Tenuta più lunga";
+"record.kind.time" = "Tempo più lungo";
 "record.kind.setvolume" = "Serie migliore (peso × ripetizioni)";
 "record.orm.note" = "Il massimale è stimato dalle tue serie (formula di Epley) e serve solo a confrontarti con te stesso. Non testarlo senza qualcuno che ti assista.";
 "rest.done.body" = "Avanti con la prossima serie.";
@@ -677,7 +677,7 @@
 /* Sprache */
 "me.language" = "Lingua";
 "lang.system" = "Come l'iPhone";
-"lang.footer" = "Vale subito per il diario. La pagina di acquisto e le schermate generali seguono al prossimo avvio.";
+"lang.footer" = "Vale subito in tutta l'app. Le finestre di iOS cambiano al prossimo avvio.";
 
 /* Gestaltung Nachtstudio (entwuerfe/empfehlung.json, 14.12.2026) */
 "next.title" = "Prossimo";
@@ -735,7 +735,7 @@
 "stats.span.all" = "Tutto";
 "stats.volume.t" = "Volume a settimana (t)";
 "stats.change" = "%@ %%";
-"stats.change.d" = "Variazione rispetto al periodo precedente di pari durata";
+"stats.change.d" = "Solo settimane complete, a confronto con lo stesso numero di settimane prima. La settimana in corso non conta ancora.";
 "stats.free" = "Tutto lo storico gratis, senza abbonamento.";
 "workout.replace" = "Sostituisci esercizio";
 "plates.title" = "Calcolatore dischi";
@@ -857,7 +857,7 @@
 "edit.close.stay" = "Continua a modificare";
 "routine.delete.q" = "Eliminare «%@»?";
 "routine.delete.msg" = "Gli allenamenti salvati restano.";
-"lift.delete.msg" = "Le tue serie restano nella cronologia, ma solo come «Esercizio», senza nome.";
+"lift.delete.msg" = "Le serie e il nome restano nella cronologia. L'esercizio sparisce solo dalla selezione.";
 "backup.title" = "Backup dei dati";
 "backup.save" = "Salva o condividi il backup";
 "backup.load" = "Carica un backup";
@@ -875,7 +875,7 @@
 "kern.privacy.body" = "Nessun account. Setfolio analizza i video sull'iPhone e non invia né video né allenamenti. Un backup o una tabella lascia il dispositivo solo se lo condividi tu.";
 "kern.consent.none" = "Nessun consenso necessario: nulla viene inviato per l'analisi.";
 "kern.consent.privacy" = "Privacy di Setfolio";
-"kern.delete.message" = "Verranno eliminati allenamenti, routine, esercizi personali, misure, registrazioni della tecnica, allenamento in corso, piano e promemoria. Non si può annullare. L'abbonamento resta attivo.";
+"kern.delete.message" = "Verranno eliminati allenamenti, routine, esercizi personali, misure, registrazioni della tecnica, allenamento in corso, piano, promemoria e impostazioni. Non si può annullare. L'abbonamento resta attivo.";
 "kern.nofree" = "Più routine ed esercizi personali";
 "kern.link.restore" = "Ripristina acquisti";
 "kern.link.terms" = "Condizioni";
@@ -898,3 +898,15 @@
 "verdict.trunk_lean.low" = "Inclina un po' di più il busto.";
 "verdict.body_line.high" = "Tieni il corpo più dritto.";
 "verdict.body_line.low" = "Tieni il corpo più dritto.";
+"set.col.min" = "Min";
+"routine.minutes" = "Obiettivo: %d minuti";
+"workout.remove.q" = "Rimuovere %@?";
+"workout.remove.msg" = "Serie completate che andranno perse: %d.";
+"workout.nosets" = "Ancora nessuna serie";
+"finish.forgotten" = "La tua ultima serie è delle %@. L'allenamento finisce con quella serie, così la durata è giusta. Puoi cambiarla dopo nella cronologia.";
+"liftpage.chart.time" = "Tempo più lungo per allenamento";
+"badge.fault_fixed.video" = "Nel range ideale";
+"badge.fault_fixed.video.d" = "Una deviazione non si vede più nel nuovo video";
+"progress.fixed.none.video" = "Ancora niente. Esercitati, registra di nuovo l'esercizio e confronta.";
+"progress.fewer" = "%d in meno rispetto all'inizio";
+"progress.more" = "%d in più rispetto all'inizio";

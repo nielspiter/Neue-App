@@ -18,9 +18,14 @@ struct FinishWorkoutSheet: View {
             Form {
                 if let current = session.current {
                     Section {
-                        LabeledContent(T("detail.duration"), value: LogMath.duration(Date.now.timeIntervalSince(current.start)))
+                        LabeledContent(T("detail.duration"), value: LogMath.duration(current.endForSaving().timeIntervalSince(current.start)))
                         LabeledContent(T("detail.volume"), value: LogMath.volume(current.volume))
                         LabeledContent(T("detail.sets"), value: "\(current.doneSetCount)")
+                    }
+                    if let last = current.forgottenEnd() {
+                        Section {
+                            Text(T("finish.forgotten", last.text(date: .omitted, time: .shortened))).foregroundStyle(.secondary)
+                        }
                     }
                     let open = current.entries.reduce(0) { $0 + $1.sets.filter { !$0.done }.count }
                     if open > 0 {
@@ -35,7 +40,7 @@ struct FinishWorkoutSheet: View {
                     TextField(T("finish.note"), text: $note, axis: .vertical).lineLimit(2...6)
                 }
                 Section(T("finish.feeling")) {
-                    HStack {
+                    AdaptiveStack(spacing: 8) {
                         ForEach(1...5, id: \.self) { value in
                             Button {
                                 feeling = feeling == value ? 0 : value
@@ -123,7 +128,7 @@ struct WorkoutSummaryView: View {
             .frame(maxWidth: .infinity)
             .padding(.top, 24)
 
-            HStack(spacing: 10) {
+            AdaptiveStack(spacing: 10) {
                 StatTile(value: LogMath.duration(workout.duration), label: T("detail.duration"), systemImage: "clock")
                 StatTile(value: LogMath.volume(workout.volume), label: T("detail.volume"), systemImage: "scalemass")
                 StatTile(value: "\(workout.doneSetCount)", label: T("detail.sets"), systemImage: "checkmark.circle")

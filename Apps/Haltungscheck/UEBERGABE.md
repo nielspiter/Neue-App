@@ -1,5 +1,13 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 24.12.2026 (Gesamtprüfung, NICHT kompiliert)
+- Behoben: vergessenes Training endet mit dem letzten Satz, Tausch behält erledigte Sätze, Supersätze bleiben beim Verschieben heil,
+  Haken übernimmt die blassen Vorwerte, Ausdauer in Minuten, CSV und Sicherung mit der Uhr des iPhones, Veränderung nur aus vollen Wochen,
+  Plan „Zu Hause“ ohne Geräte, eigene Übungen behalten ihren Namen im Verlauf, Sprache wirkt sofort überall,
+  „Alle Daten löschen“ setzt auch Einstellungen und Mitteilungen zurück, Abzeichen von 1.0 erreichbar und ohne „behoben“ aus Videos.
+- Neu: `Sources/AppData.swift`, `Tests/PruefungTests.swift`, Fotos für größte Schrift und Dunkel in `screenshots.txt`.
+- Unbenutzt, nicht gelöscht: `PlanRevealView.swift`, `TrainView.swift`.
+
 ## Stand 17.12.2026 ca. 17:10 Wien (Konto 1)
 - FREIGABE.md 4. Runde: 85,0 (gedeckelt), noch nicht freigabereif (P5/P12 nur am iPhone, A1/A4/A12/A19/A20 teilweise). Danach behoben: Video-Bericht Hinweis+Grenzen ganz oben, Überschrift bricht um, Demo-Daten nur Video, Filter nach Hauptmuskel, kleine Texte. Prüflauf 50075884267 2× ohne Mac abgebrochen; TestFlight 11 (50074112469) ebenso. Beim nächsten Wecken: `rerun-failed-jobs` 50075884267, bei Grün TestFlight + Fotos (4g/4h/4j/7d prüfen).
 

@@ -106,13 +106,16 @@ struct AccentButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Brand.font(.headline, weight: .semibold))
-            .foregroundStyle(theme.onAccent)
-            .lineLimit(1)
+            .font(Brand.heading(.headline))
+            // Gesperrt: graue Fläche mit dunkler Schrift statt blassem Akzent.
+            .foregroundStyle(isEnabled ? theme.onAccent : Brand.ink.opacity(0.7))
+            .lineLimit(2)
+            .multilineTextAlignment(.center)
             .minimumScaleFactor(0.8)
+            .padding(.vertical, 6)
             .padding(.horizontal, 20)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: fullWidth ? 54 : 44)
-            .background(theme.accent.opacity(isEnabled ? 1 : 0.4), in: RoundedRectangle(cornerRadius: fullWidth ? 18 : 14, style: .continuous))
+            .background(isEnabled ? theme.accent : Brand.surface2, in: RoundedRectangle(cornerRadius: fullWidth ? 18 : 14, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

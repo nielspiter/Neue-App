@@ -491,7 +491,7 @@
 "liftpage.chart.reps" = "Máx. repeticiones por entrenamiento";
 "liftpage.empty.msg" = "Aún no has registrado series.";
 "liftpage.empty.title" = "Aún no hay historial";
-"liftpage.last" = "Última vez el %@: %@ × %d";
+"liftpage.last" = "Última vez el %@: %@";
 "liftpage.orm" = "aprox. %@ 1RM";
 "liftpage.overview" = "Resumen";
 "liftpage.history" = "Historial";
@@ -543,7 +543,7 @@
 "record.kind.heaviest" = "Peso más alto";
 "record.kind.orm" = "Máximo estimado (1 rep.)";
 "record.kind.reps" = "Más repeticiones";
-"record.kind.time" = "Aguante más largo";
+"record.kind.time" = "Tiempo más largo";
 "record.kind.setvolume" = "Mejor serie (peso × reps)";
 "record.orm.note" = "El máximo se estima a partir de tus series (fórmula de Epley) y solo sirve para compararte contigo mismo. No lo pruebes sin alguien que te asista.";
 "rest.done.body" = "A por la siguiente serie.";
@@ -677,7 +677,7 @@
 /* Sprache */
 "me.language" = "Idioma";
 "lang.system" = "Igual que el iPhone";
-"lang.footer" = "Se aplica al diario al instante. La página de pago y las pantallas generales cambian al volver a abrir la app.";
+"lang.footer" = "Se aplica al instante en toda la app. Las ventanas de iOS cambian al volver a abrirla.";
 
 /* Gestaltung Nachtstudio (entwuerfe/empfehlung.json, 14.12.2026) */
 "next.title" = "A continuación";
@@ -735,7 +735,7 @@
 "stats.span.all" = "Todo";
 "stats.volume.t" = "Volumen por semana (t)";
 "stats.change" = "%@ %%";
-"stats.change.d" = "Cambio frente al periodo anterior de igual duración";
+"stats.change.d" = "Solo semanas completas, comparadas con el mismo número de semanas anteriores. La semana actual aún no cuenta.";
 "stats.free" = "Todo el historial gratis, sin suscripción.";
 "workout.replace" = "Cambiar ejercicio";
 "plates.title" = "Calculadora de discos";
@@ -857,7 +857,7 @@
 "edit.close.stay" = "Seguir editando";
 "routine.delete.q" = "¿Eliminar «%@»?";
 "routine.delete.msg" = "Los entrenamientos guardados se conservan.";
-"lift.delete.msg" = "Tus series siguen en el historial, pero solo como «Ejercicio», sin nombre.";
+"lift.delete.msg" = "Tus series y el nombre siguen en el historial. El ejercicio solo desaparece de la selección.";
 "backup.title" = "Copia de seguridad";
 "backup.save" = "Guardar o compartir la copia";
 "backup.load" = "Cargar una copia";
@@ -875,7 +875,7 @@
 "kern.privacy.body" = "Sin cuenta. Setfolio analiza los vídeos en el iPhone y no envía vídeos ni entrenamientos. Una copia o tabla solo sale del dispositivo si la compartes tú.";
 "kern.consent.none" = "No hace falta consentimiento: no se envía nada para analizar.";
 "kern.consent.privacy" = "Privacidad de Setfolio";
-"kern.delete.message" = "Se eliminarán entrenamientos, rutinas, ejercicios propios, medidas, grabaciones de técnica, el entrenamiento en curso, el plan y los recordatorios. No se puede deshacer. Tu suscripción sigue activa.";
+"kern.delete.message" = "Se eliminarán entrenamientos, rutinas, ejercicios propios, medidas, grabaciones de técnica, el entrenamiento en curso, el plan, los recordatorios y los ajustes. No se puede deshacer. Tu suscripción sigue activa.";
 "kern.nofree" = "Más rutinas y ejercicios propios";
 "kern.link.restore" = "Restaurar compras";
 "kern.link.terms" = "Condiciones";
@@ -898,3 +898,15 @@
 "verdict.trunk_lean.low" = "Inclina un poco más el torso.";
 "verdict.body_line.high" = "Mantén el cuerpo más recto.";
 "verdict.body_line.low" = "Mantén el cuerpo más recto.";
+"set.col.min" = "Min";
+"routine.minutes" = "Objetivo: %d minutos";
+"workout.remove.q" = "¿Quitar %@?";
+"workout.remove.msg" = "Series hechas que se perderán: %d.";
+"workout.nosets" = "Sin series todavía";
+"finish.forgotten" = "Tu última serie fue a las %@. El entrenamiento termina con esa serie para que la duración sea correcta. Puedes cambiarla después en el historial.";
+"liftpage.chart.time" = "Tiempo más largo por entrenamiento";
+"badge.fault_fixed.video" = "En el rango objetivo";
+"badge.fault_fixed.video.d" = "Una desviación ya no aparece en tu nuevo vídeo";
+"progress.fixed.none.video" = "Nada todavía. Practica, vuelve a grabar el ejercicio y compara.";
+"progress.fewer" = "%d menos que al principio";
+"progress.more" = "%d más que al principio";

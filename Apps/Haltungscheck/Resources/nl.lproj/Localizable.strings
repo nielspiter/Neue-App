@@ -491,7 +491,7 @@
 "liftpage.chart.reps" = "Meeste herhalingen per workout";
 "liftpage.empty.msg" = "Nog geen sets gelogd.";
 "liftpage.empty.title" = "Nog geen geschiedenis";
-"liftpage.last" = "Laatst op %@: %@ × %d";
+"liftpage.last" = "Laatst op %@: %@";
 "liftpage.orm" = "ca. %@ 1RM";
 "liftpage.overview" = "Overzicht";
 "liftpage.history" = "Geschiedenis";
@@ -543,7 +543,7 @@
 "record.kind.heaviest" = "Zwaarste gewicht";
 "record.kind.orm" = "Geschat maximum (1 herhaling)";
 "record.kind.reps" = "Meeste herhalingen";
-"record.kind.time" = "Langst vastgehouden";
+"record.kind.time" = "Langste tijd";
 "record.kind.setvolume" = "Beste set (gewicht × herhalingen)";
 "record.orm.note" = "Het maximum wordt geschat uit je sets (Epley-formule) en is alleen bedoeld om met jezelf te vergelijken. Test het niet zonder spotter.";
 "rest.done.body" = "Door naar de volgende set.";
@@ -677,7 +677,7 @@
 /* Sprache */
 "me.language" = "Taal";
 "lang.system" = "Zelfde als iPhone";
-"lang.footer" = "Geldt meteen voor je logboek. De betaalpagina en algemene schermen volgen bij de volgende start.";
+"lang.footer" = "Geldt meteen in de hele app. Vensters van iOS zelf wisselen bij de volgende start.";
 
 /* Gestaltung Nachtstudio (entwuerfe/empfehlung.json, 14.12.2026) */
 "next.title" = "Hierna";
@@ -735,7 +735,7 @@
 "stats.span.all" = "Alles";
 "stats.volume.t" = "Volume per week (t)";
 "stats.change" = "%@ %%";
-"stats.change.d" = "Verandering ten opzichte van de vorige even lange periode";
+"stats.change.d" = "Alleen volle weken, vergeleken met evenveel weken ervoor. De lopende week telt nog niet mee.";
 "stats.free" = "Volledige geschiedenis gratis, zonder abonnement.";
 "workout.replace" = "Oefening vervangen";
 "plates.title" = "Schijvencalculator";
@@ -857,7 +857,7 @@
 "edit.close.stay" = "Verder bewerken";
 "routine.delete.q" = "‘%@’ verwijderen?";
 "routine.delete.msg" = "Opgeslagen trainingen blijven bewaard.";
-"lift.delete.msg" = "Je sets blijven in je geschiedenis, maar alleen als ‘Oefening’, zonder naam.";
+"lift.delete.msg" = "Je sets en de naam blijven in je geschiedenis. De oefening verdwijnt alleen uit de keuzelijst.";
 "backup.title" = "Back-up maken";
 "backup.save" = "Back-up bewaren of delen";
 "backup.load" = "Back-up inlezen";
@@ -875,7 +875,7 @@
 "kern.privacy.body" = "Geen account. Setfolio beoordeelt video's op je iPhone en verstuurt geen video's of trainingen. Een back-up of tabel verlaat het toestel alleen als je die zelf deelt.";
 "kern.consent.none" = "Geen toestemming nodig: er wordt niets verstuurd voor analyse.";
 "kern.consent.privacy" = "Privacy van Setfolio";
-"kern.delete.message" = "Verwijderd worden trainingen, routines, eigen oefeningen, maten, techniekopnames, de lopende training, je plan en herinneringen. Dit kan niet ongedaan worden gemaakt. Je abonnement blijft bestaan.";
+"kern.delete.message" = "Verwijderd worden trainingen, routines, eigen oefeningen, maten, techniekopnames, de lopende training, je plan, herinneringen en instellingen. Dit kan niet ongedaan worden gemaakt. Je abonnement blijft bestaan.";
 "kern.nofree" = "Meer routines en eigen oefeningen";
 "kern.link.restore" = "Aankopen herstellen";
 "kern.link.terms" = "Voorwaarden";
@@ -898,3 +898,15 @@
 "verdict.trunk_lean.low" = "Leun met je bovenlichaam iets verder naar voren.";
 "verdict.body_line.high" = "Houd je lichaam rechter.";
 "verdict.body_line.low" = "Houd je lichaam rechter.";
+"set.col.min" = "Min";
+"routine.minutes" = "Doel: %d minuten";
+"workout.remove.q" = "%@ verwijderen?";
+"workout.remove.msg" = "Afgeronde sets die je kwijtraakt: %d.";
+"workout.nosets" = "Nog geen sets";
+"finish.forgotten" = "Je laatste set was om %@. De training eindigt met die set, zodat de duur klopt. Je kunt die later in je geschiedenis aanpassen.";
+"liftpage.chart.time" = "Langste tijd per training";
+"badge.fault_fixed.video" = "Binnen het doelbereik";
+"badge.fault_fixed.video.d" = "Een afwijking is niet meer te zien in je nieuwe video";
+"progress.fixed.none.video" = "Nog niets. Oefen, neem de oefening opnieuw op en vergelijk.";
+"progress.fewer" = "%d minder dan aan het begin";
+"progress.more" = "%d meer dan aan het begin";

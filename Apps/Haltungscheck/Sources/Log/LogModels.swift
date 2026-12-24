@@ -113,6 +113,14 @@ struct RoutineItem: Codable, Equatable, Identifiable {
     var restSeconds: Int?
 }
 
+extension RoutineItem {
+    /// Startwerte einer neu gewählten Übung: 3 × 10, beim Halten 3 × 30 s, bei Ausdauer einmal 20 Minuten.
+    static func fresh(_ lift: Lift) -> RoutineItem {
+        if lift.countsMinutes { return RoutineItem(liftID: lift.id, sets: 1, reps: 20 * 60) }
+        return RoutineItem(liftID: lift.id, sets: 3, reps: lift.measure == .time ? 30 : 10)
+    }
+}
+
 /// Eigene Routine (Vorlage für ein Training), optional in einem Ordner.
 @Model
 final class Routine {
@@ -138,6 +146,8 @@ final class Routine {
 @Model
 final class CustomLift {
     var liftID: String = ""
+    /// Gelöscht, aber noch im Verlauf gebraucht: steht nicht mehr zur Auswahl, der Name bleibt lesbar.
+    var hidden: Bool = false
     var name: String = ""
     var muscleRaw: String = MuscleGroup.fullBody.rawValue
     var equipmentRaw: String = Equipment.bodyweight.rawValue
@@ -293,8 +303,8 @@ struct StarterPlan: Identifiable {
     static let all: [StarterPlan] = [
         StarterPlan(id: "full_a", items: [item("squat", 3, 8), item("bench_press", 3, 8), item("barbell_row", 3, 8), item("plank", 3, 30)]),
         StarterPlan(id: "full_b", items: [item("deadlift", 3, 5), item("overhead_press", 3, 8), item("lat_pulldown", 3, 10), item("lunge", 3, 10)]),
-        StarterPlan(id: "home", items: [item("push_up", 3, 10), item("lunge", 3, 10), item("back_extension", 3, 12), item("plank", 3, 30)]),
-        StarterPlan(id: "upper", items: [item("db_bench_press", 3, 10), item("db_row", 3, 10), item("db_shoulder_press", 3, 10), item("db_curl", 2, 12), item("triceps_pushdown", 2, 12)]),
+        StarterPlan(id: "home", items: [item("air_squat", 3, 12), item("push_up", 3, 10), item("glute_bridge", 3, 12), item("plank", 3, 30)]),
+        StarterPlan(id: "upper", items: [item("db_bench_press", 3, 10), item("db_row", 3, 10), item("db_shoulder_press", 3, 10), item("db_curl", 2, 12), item("overhead_triceps_ext", 2, 12)]),
         StarterPlan(id: "lower", items: [item("goblet_squat", 3, 10), item("romanian_deadlift", 3, 10), item("leg_press", 3, 12), item("standing_calf_raise", 3, 15)]),
         StarterPlan(id: "machines", items: [item("leg_press", 3, 12), item("machine_chest_press", 3, 12), item("lat_pulldown", 3, 12), item("seated_cable_row", 3, 12), item("leg_curl", 3, 12)])
     ]

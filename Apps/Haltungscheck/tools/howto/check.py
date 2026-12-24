@@ -1,8 +1,8 @@
 import pathlib, re, sys
-RES = pathlib.Path("/home/user/Neue-App/Apps/Haltungscheck/Resources")
+RES = (pathlib.Path(__file__).resolve().parents[2] / "Resources")
 LANGS = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 ENTRY = re.compile(r'^"((?:[^"\\]|\\.)+)"\s*=\s*"((?:[^"\\]|\\.)*)";\s*$')
-ids = re.findall(r'^\s*x\("([a-z_]+)"', pathlib.Path("/home/user/Neue-App/Apps/Haltungscheck/Sources/Training/ExerciseLibrary.swift").read_text(), re.M)
+ids = re.findall(r'^\s*x\("([a-z_]+)"', (pathlib.Path(__file__).resolve().parents[2] / "Sources/Training/ExerciseLibrary.swift").read_text(), re.M)
 errors, tables = [], {}
 for l in LANGS:
     p = RES / f"{l}.lproj/Instructions.strings"

@@ -24,7 +24,7 @@ struct LiftPickerSheet: View {
 
     private var lifts: [Lift] {
         // Suche, Muskel und Gerät wirken zusammen (LiftLibrary.filtered, getestet).
-        LiftLibrary.filtered(own: custom.map(\.lift), query: search, muscle: muscle, equipment: equipment)
+        LiftLibrary.filtered(own: custom.filter { !$0.hidden }.map(\.lift), query: search, muscle: muscle, equipment: equipment)
     }
 
     var body: some View {
@@ -120,7 +120,7 @@ struct LiftPickerSheet: View {
                 }
             }
             .sheet(isPresented: $creating) {
-                CustomLiftEditor(canCreate: core.purchases.hasAccess || custom.count < FreeLimits.customLifts) { id in
+                CustomLiftEditor(canCreate: core.purchases.hasAccess || custom.filter { !$0.hidden }.count < FreeLimits.customLifts) { id in
                     selected.append(id)
                 }
             }

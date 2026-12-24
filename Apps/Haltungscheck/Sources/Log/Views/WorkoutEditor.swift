@@ -91,7 +91,8 @@ struct WorkoutEditor: View {
         let lift = LiftLibrary.lift(entry.liftID, custom: custom)
         return Section {
             ForEach(Array(entry.sets.enumerated()), id: \.element.id) { index, set in
-                SetRow(number: number(entry.sets, index), set: set, previous: nil, measure: lift.measure, focused: $focused,
+                SetRow(number: number(entry.sets, index), set: set, previous: nil, measure: lift.measure,
+                       inMinutes: lift.countsMinutes, focused: $focused,
                        onChange: { draft.update($0, in: entry.id) },
                        onToggle: {
                            var changed = set

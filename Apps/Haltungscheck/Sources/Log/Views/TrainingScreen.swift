@@ -200,8 +200,10 @@ struct TrainingScreen: View {
             Spacer(minLength: 8)
             Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary).accessibilityHidden(true)
         }
+        .padding(.vertical, 6)
         .frame(minHeight: 56)
         .contentShape(Rectangle())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     // MARK: Routinen
@@ -249,6 +251,7 @@ struct TrainingScreen: View {
         }
         .padding(.vertical, 10)
         .frame(minHeight: 64)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private func starterChip(_ plan: StarterPlan) -> some View {
@@ -284,7 +287,7 @@ struct StarterPlanSheet: View {
                         HStack {
                             Label(lift.name, systemImage: lift.symbol)
                             Spacer()
-                            Text(lift.measure == .time ? T("routine.sets.time", item.sets, item.reps) : T("routine.sets.reps", item.sets, item.reps))
+                            Text(lift.measure == .time ? "\(item.sets) × " + SetText.time(item.reps) : T("routine.sets.reps", item.sets, item.reps))
                                 .foregroundStyle(.secondary)
                                 .monospacedDigit()
                         }
@@ -347,9 +350,13 @@ struct RoutineEditor: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Label(lift.name, systemImage: lift.symbol)
                             Stepper(T("routine.sets", item.sets), value: $item.sets, in: 1...10)
-                            Stepper(lift.measure == .time ? T("routine.seconds", item.reps) : T("routine.reps", item.reps),
-                                    value: $item.reps, in: 1...(lift.measure == .time ? 600 : 100),
-                                    step: lift.measure == .time ? 5 : 1)
+                            if lift.countsMinutes {
+                                Stepper(T("routine.minutes", item.reps / 60), value: $item.reps, in: 60...10_800, step: 60)
+                            } else {
+                                Stepper(lift.measure == .time ? T("routine.seconds", item.reps) : T("routine.reps", item.reps),
+                                        value: $item.reps, in: (lift.measure == .time ? 5 : 1)...(lift.measure == .time ? 600 : 100),
+                                        step: lift.measure == .time ? 5 : 1)
+                            }
                             Picker(T("rest.title"), selection: restBinding($item.restSeconds)) {
                                 Text(T("rest.exercise.standard", restDefaultText)).tag(-1)
                                 ForEach(LogMath.restChoices, id: \.self) { value in
@@ -383,7 +390,7 @@ struct RoutineEditor: View {
                 LiftPickerSheet { ids in
                     items.append(contentsOf: ids.map { id in
                         let lift = LiftLibrary.lift(id, custom: custom)
-                        return RoutineItem(liftID: id, sets: 3, reps: lift.measure == .time ? 30 : 10)
+                        return RoutineItem.fresh(lift)
                     })
                 }
             }

@@ -491,7 +491,7 @@
 "liftpage.chart.reps" = "Most reps per workout";
 "liftpage.empty.msg" = "No sets logged yet.";
 "liftpage.empty.title" = "No history yet";
-"liftpage.last" = "Last on %@: %@ × %d";
+"liftpage.last" = "Last on %@: %@";
 "liftpage.orm" = "approx. %@ 1RM";
 "liftpage.overview" = "Overview";
 "liftpage.history" = "History";
@@ -543,7 +543,7 @@
 "record.kind.heaviest" = "Heaviest weight";
 "record.kind.orm" = "Estimated max (1 rep)";
 "record.kind.reps" = "Most reps";
-"record.kind.time" = "Longest hold";
+"record.kind.time" = "Longest time";
 "record.kind.setvolume" = "Best set (weight × reps)";
 "record.orm.note" = "The max is estimated from your sets (Epley formula) and is only meant for comparing with yourself. Don't test it without a spotter.";
 "rest.done.body" = "On to the next set.";
@@ -677,7 +677,7 @@
 /* Sprache */
 "me.language" = "Language";
 "lang.system" = "Same as iPhone";
-"lang.footer" = "Applies to your log right away. The paywall and general screens follow the next time you open the app.";
+"lang.footer" = "Applies right away in the whole app. Windows that come from iOS switch the next time you open the app.";
 
 /* Gestaltung Nachtstudio (entwuerfe/empfehlung.json, 14.12.2026) */
 "next.title" = "Up next";
@@ -735,7 +735,7 @@
 "stats.span.all" = "All";
 "stats.volume.t" = "Volume per week (t)";
 "stats.change" = "%@ %%";
-"stats.change.d" = "Change compared with the previous period of the same length";
+"stats.change.d" = "Full weeks only, compared with the same number of weeks before. The current week does not count yet.";
 "stats.free" = "Full history free, no subscription.";
 "workout.replace" = "Replace exercise";
 "plates.title" = "Plate calculator";
@@ -857,7 +857,7 @@
 "edit.close.stay" = "Keep editing";
 "routine.delete.q" = "Delete “%@”?";
 "routine.delete.msg" = "Saved workouts are kept.";
-"lift.delete.msg" = "Your sets stay in your history, but only as “Exercise” without a name.";
+"lift.delete.msg" = "Your sets and the name stay in your history. The exercise only disappears from the list you pick from.";
 "backup.title" = "Back up data";
 "backup.save" = "Save or share backup";
 "backup.load" = "Load backup";
@@ -875,7 +875,7 @@
 "kern.privacy.body" = "No account. Setfolio analyses videos on your iPhone and sends neither videos nor workouts. A backup or table only leaves the device if you share it yourself.";
 "kern.consent.none" = "No consent needed: nothing is sent for analysis.";
 "kern.consent.privacy" = "Setfolio privacy";
-"kern.delete.message" = "This deletes workouts, routines, custom exercises, measurements, technique recordings, the current workout, plan and reminders. It cannot be undone. Your subscription stays active.";
+"kern.delete.message" = "This deletes workouts, routines, custom exercises, measurements, technique recordings, the current workout, plan, reminders and settings. It cannot be undone. Your subscription stays active.";
 "kern.nofree" = "More routines and custom exercises";
 "kern.link.restore" = "Restore purchases";
 "kern.link.terms" = "Terms";
@@ -898,3 +898,15 @@
 "verdict.trunk_lean.low" = "Lean your torso forward a little more.";
 "verdict.body_line.high" = "Keep your body straighter.";
 "verdict.body_line.low" = "Keep your body straighter.";
+"set.col.min" = "Min";
+"routine.minutes" = "Target: %d minutes";
+"workout.remove.q" = "Remove %@?";
+"workout.remove.msg" = "Finished sets you will lose: %d.";
+"workout.nosets" = "No sets yet";
+"finish.forgotten" = "Your last set was at %@. The workout ends with that set so the duration is right. You can change it later in your history.";
+"liftpage.chart.time" = "Longest time per workout";
+"badge.fault_fixed.video" = "In the target range";
+"badge.fault_fixed.video.d" = "A deviation no longer shows in your new video";
+"progress.fixed.none.video" = "Nothing yet. Practise, record the exercise again and compare.";
+"progress.fewer" = "%d fewer than at the start";
+"progress.more" = "%d more than at the start";

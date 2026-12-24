@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprachauswahl in der App (Inhaber 14.12.2026, SOLL.md Nachtrag 04:40): „Wie das iPhone“ oder eine der 8 Sprachen.
 /// Die Wahl liegt lokal in UserDefaults; `T()` liest bei jedem Aufruf die gewählte Sprache, die Wurzel-Ansicht
@@ -16,8 +17,8 @@ enum AppLanguage {
         get { UserDefaults.standard.string(forKey: storageKey) ?? "" }
         set {
             UserDefaults.standard.set(newValue, forKey: storageKey)
-            // Bezahlseite und allgemeine Bildschirme des Kerns lesen die Sprache von iOS. Mit diesem Eintrag laufen sie ab dem
-            // nächsten Start in derselben Sprache; „wie das iPhone“ nimmt ihn wieder weg.
+            // Fenster von iOS selbst (z. B. Fotos wählen) folgen damit ab dem nächsten Start; „wie das iPhone“ nimmt den
+            // Eintrag wieder weg. Die Texte der App und des Kerns wechseln sofort (`applyToCore`).
             if !all.contains(where: { $0.code == newValue }) {
                 UserDefaults.standard.removeObject(forKey: "AppleLanguages")
             } else {
@@ -30,7 +31,29 @@ enum AppLanguage {
     static var effective: String {
         let pick = chosen
         if !pick.isEmpty, all.contains(where: { $0.code == pick }) { return pick }
-        return Bundle.main.preferredLocalizations.first.map { String($0.prefix(2)) } ?? "en"
+        return match(UserDefaults.standard.stringArray(forKey: "AppleLanguages") ?? Locale.preferredLanguages)
+    }
+
+    /// Erste Wunschsprache des iPhones, die es in Setfolio gibt; sonst Englisch.
+    static func match(_ preferred: [String]) -> String {
+        for wish in preferred {
+            let code = String(wish.prefix(2)).lowercased()
+            if all.contains(where: { $0.code == code }) { return code }
+        }
+        return "en"
+    }
+
+    /// Bezahlseite, Einstellungen und Fragebogen des Kerns auf dieselbe Sprache stellen. Vor dem Neuzeichnen aufrufen.
+    static func applyToCore() {
+        CoreText.apply(language: effective, overrides: AppRecipe.kernTexts)
+    }
+
+    /// Wurde die Sprache inzwischen in den iPhone-Einstellungen unter Setfolio geändert, gilt diese Wahl.
+    static func adoptSystemChange() {
+        let pick = chosen
+        guard !pick.isEmpty, let system = UserDefaults.standard.stringArray(forKey: "AppleLanguages")?.first,
+              !system.lowercased().hasPrefix(pick) else { return }
+        UserDefaults.standard.removeObject(forKey: storageKey)
     }
 
     private static var cache: [String: Bundle] = [:]
@@ -48,7 +71,8 @@ enum AppLanguage {
 
     /// Für Zahlen und Datum: gewählte Sprache, sonst die Einstellung des iPhones.
     static var locale: Locale {
-        chosen.isEmpty ? .current : Locale(identifier: chosen)
+        let code = effective
+        return Locale.current.language.languageCode?.identifier == code ? .current : Locale(identifier: code)
     }
 
     /// Kalender mit Wochentagen in der App-Sprache; der erste Wochentag bleibt der des iPhones.

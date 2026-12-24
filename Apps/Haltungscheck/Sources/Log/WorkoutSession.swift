@@ -14,6 +14,22 @@ struct ActiveWorkout: Codable, Equatable {
     /// Optional, damit früher gespeicherte Entwürfe ohne diese Felder lesbar bleiben.
     var restEnd: Date?
     var restTotal: Int?
+    /// Wann zuletzt ein Satz abgehakt wurde. Optional, damit ältere Entwürfe lesbar bleiben.
+    var lastDoneAt: Date?
+
+    /// Ab dieser Lücke nach dem letzten Satz gilt das Training als vergessen und endet mit dem letzten Satz.
+    static let forgottenAfter: TimeInterval = 30 * 60
+
+    /// Ende fürs Speichern: jetzt. Wurde das Beenden vergessen, der Zeitpunkt des letzten Satzes.
+    func endForSaving(now: Date = .now) -> Date {
+        forgottenEnd(now: now) ?? now
+    }
+
+    /// Zeitpunkt des letzten Satzes, wenn das Beenden vergessen wurde, sonst `nil`.
+    func forgottenEnd(now: Date = .now) -> Date? {
+        guard let lastDoneAt, lastDoneAt > start, now.timeIntervalSince(lastDoneAt) > Self.forgottenAfter else { return nil }
+        return lastDoneAt
+    }
 
     var doneSetCount: Int { entries.reduce(0) { $0 + $1.doneSets.count } }
     /// Sätze mit eingetragenen Wiederholungen, aber ohne Haken (Nachfrage beim Beenden, wie im Video-Katalog bei Strong).
@@ -163,7 +179,8 @@ final class WorkoutSession {
     /// Beenden: `save` legt das Training ab. Der Entwurf verschwindet erst, wenn das geklappt hat; bei einem Fehler
     /// (z. B. Speicher voll) bleibt alles stehen und lässt sich noch einmal speichern.
     func finish(title: String, note: String, feeling: Int, save: (Workout) throws -> Void) throws -> Workout? {
-        guard let workout = makeWorkout(title: title, note: note, feeling: feeling) else { return nil }
+        let end = current?.endForSaving() ?? .now
+        guard let workout = makeWorkout(title: title, note: note, feeling: feeling, end: end) else { return nil }
         try save(workout)
         discard()
         return workout
@@ -188,14 +205,30 @@ final class WorkoutSession {
         syncLive()
     }
 
-    /// Übung tauschen (Gerät belegt): gleiche Satzzahl und Ziel, Werte leer, erledigte Sätze bleiben nur bei derselben Übung.
-    func replace(entry id: UUID, with liftID: String) {
-        guard let e = index(of: id), let old = current?.entries[e], old.liftID != liftID else { return }
-        let sets = old.sets.map { LoggedSet(kind: $0.kind) }
-        current?.entries[e] = LoggedExercise(liftID: liftID, sets: sets.isEmpty ? [LoggedSet()] : sets, targetReps: old.targetReps)
-        current?.entries[e].linkedNext = old.linkedNext
-        current?.entries[e].restSeconds = old.restSeconds
-        current?.entries[e].restChanged = old.restChanged
+    /// Übung tauschen (Gerät belegt): offene Sätze und Ziel gehen auf die neue Übung über, mit leeren Werten.
+    /// Schon erledigte Sätze bleiben unter der alten Übung stehen, damit nichts verloren geht.
+    /// Antwort: Kennung des neuen Eintrags, damit er offen bleibt.
+    @discardableResult
+    func replace(entry id: UUID, with liftID: String) -> UUID? {
+        guard var entries = current?.entries, let e = entries.firstIndex(where: { $0.id == id }) else { return nil }
+        let old = entries[e]
+        guard old.liftID != liftID else { return id }
+        let open = old.sets.filter { !$0.done }.map { LoggedSet(kind: $0.kind) }
+        var fresh = LoggedExercise(liftID: liftID, sets: open.isEmpty ? [LoggedSet()] : open, targetReps: old.targetReps)
+        fresh.linkedNext = old.linkedNext
+        fresh.restSeconds = old.restSeconds
+        fresh.restChanged = old.restChanged
+        entries[e] = fresh
+        if !old.doneSets.isEmpty {
+            var kept = old
+            kept.sets = old.doneSets
+            kept.linkedNext = nil
+            // Vor den ganzen Supersatz, damit dessen Verbindungen heil bleiben.
+            entries.insert(kept, at: Self.groupStart(entries, at: e))
+        }
+        current?.entries = entries
+        syncLive()
+        return fresh.id
     }
 
     /// Eigene Pause für eine Übung setzen (`nil` = Standard-Pause).
@@ -228,6 +261,12 @@ final class WorkoutSession {
               !sets.contains(where: { $0.kind == .warmup }) else { return }
         guard !warmups.isEmpty else { return }
         current?.entries[e].sets.insert(contentsOf: warmups, at: 0)
+        syncLive()
+    }
+
+    /// Satz mit Haken: wie `toggleDone`, aber leere Felder bekommen vorher die Werte, die blass darin stehen.
+    static func readyToCheck(_ set: LoggedSet, previous: LoggedSet?, lift: Lift, target: Int?) -> LoggedSet {
+        set.done ? set : FocusSetValues.filled(set, previous: previous, lift: lift, target: target)
     }
 
     /// Beim Beenden: alle Sätze mit eingetragenen Wiederholungen als erledigt zählen.
@@ -241,25 +280,66 @@ final class WorkoutSession {
     }
 
     func remove(entry id: UUID) {
-        current?.entries.removeAll { $0.id == id }
+        guard var entries = current?.entries, let index = entries.firstIndex(where: { $0.id == id }) else { return }
+        _ = Self.take(index, from: &entries)
+        current?.entries = entries
+        syncLive()
     }
 
+    /// Eine Stelle nach oben (-1) oder unten (+1). Innerhalb eines Supersatzes tauschen die Übungen die Plätze;
+    /// einen fremden Supersatz überspringt die Übung als Ganzes, damit er nicht zerfällt.
     func move(entry id: UUID, by offset: Int) {
-        guard let entries = current?.entries, let index = entries.firstIndex(where: { $0.id == id }) else { return }
-        let target = index + offset
-        guard entries.indices.contains(target) else { return }
-        current?.entries.swapAt(index, target)
+        guard let entries = current?.entries, let index = entries.firstIndex(where: { $0.id == id }), offset != 0 else { return }
+        current?.entries = Self.moved(entries, from: index, down: offset > 0)
+        syncLive()
+    }
+
+    static func moved(_ source: [LoggedExercise], from index: Int, down: Bool) -> [LoggedExercise] {
+        let target = down ? index + 1 : index - 1
+        guard source.indices.contains(index), source.indices.contains(target) else { return source }
+        var entries = source
+        if source[min(index, target)].linkedNext == true {
+            entries.swapAt(index, target)
+            entries[index].linkedNext = source[index].linkedNext
+            entries[target].linkedNext = source[target].linkedNext
+            return entries
+        }
+        var moving = take(index, from: &entries)
+        moving.linkedNext = nil
+        if down {
+            var last = index
+            while last < entries.count - 1, entries[last].linkedNext == true { last += 1 }
+            entries.insert(moving, at: last + 1)
+        } else {
+            entries.insert(moving, at: groupStart(entries, at: target))
+        }
+        return entries
+    }
+
+    /// Nimmt eine Übung heraus. War sie das letzte Glied eines Supersatzes, endet er bei der Übung davor.
+    private static func take(_ index: Int, from entries: inout [LoggedExercise]) -> LoggedExercise {
+        let taken = entries.remove(at: index)
+        if index > 0, taken.linkedNext != true { entries[index - 1].linkedNext = nil }
+        return taken
+    }
+
+    private static func groupStart(_ entries: [LoggedExercise], at index: Int) -> Int {
+        var first = index
+        while first > 0, entries[first - 1].linkedNext == true { first -= 1 }
+        return first
     }
 
     func addSet(to entry: UUID) {
         guard let e = index(of: entry) else { return }
         let last = current?.entries[e].sets.last
         current?.entries[e].sets.append(LoggedSet(kind: .normal, kg: last?.kg, reps: last?.reps))
+        syncLive()
     }
 
     func removeSet(_ set: UUID, from entry: UUID) {
         guard let e = index(of: entry) else { return }
         current?.entries[e].sets.removeAll { $0.id == set }
+        syncLive()
     }
 
     func update(_ set: LoggedSet, in entry: UUID) {
@@ -288,6 +368,7 @@ final class WorkoutSession {
         update(changed, in: entry)
         guard changed.done else { syncLive(); return }
         lastEntry = entry
+        current?.lastDoneAt = .now
         let seconds = rest ? restSeconds(for: entry) : 0
         if seconds > 0 { startRest(seconds: seconds) } else { syncLive() }
     }

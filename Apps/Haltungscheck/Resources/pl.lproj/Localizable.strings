@@ -491,7 +491,7 @@
 "liftpage.chart.reps" = "Najwięcej powtórzeń na trening";
 "liftpage.empty.msg" = "Jeszcze brak zapisanych serii.";
 "liftpage.empty.title" = "Jeszcze brak historii";
-"liftpage.last" = "Ostatnio %@: %@ × %d";
+"liftpage.last" = "Ostatnio %@: %@";
 "liftpage.orm" = "ok. %@ 1RM";
 "liftpage.overview" = "Przegląd";
 "liftpage.history" = "Historia";
@@ -543,7 +543,7 @@
 "record.kind.heaviest" = "Największy ciężar";
 "record.kind.orm" = "Szacowane maksimum (1 powtórzenie)";
 "record.kind.reps" = "Najwięcej powtórzeń";
-"record.kind.time" = "Najdłuższe utrzymanie";
+"record.kind.time" = "Najdłuższy czas";
 "record.kind.setvolume" = "Najlepsza seria (ciężar × powtórzenia)";
 "record.orm.note" = "Maksimum jest szacowane na podstawie twoich serii (wzór Epleya) i służy tylko do porównań z własnymi wynikami. Nie testuj go bez asekuracji.";
 "rest.done.body" = "Czas na kolejną serię.";
@@ -677,7 +677,7 @@
 /* Sprache */
 "me.language" = "Język";
 "lang.system" = "Jak na iPhonie";
-"lang.footer" = "W dzienniku działa od razu. Ekran zakupu i ekrany ogólne zmienią się przy następnym uruchomieniu.";
+"lang.footer" = "Działa od razu w całej aplikacji. Okna systemu iOS zmienią się przy następnym uruchomieniu.";
 
 /* Gestaltung Nachtstudio (entwuerfe/empfehlung.json, 14.12.2026) */
 "next.title" = "Następny";
@@ -735,7 +735,7 @@
 "stats.span.all" = "Wszystko";
 "stats.volume.t" = "Objętość na tydzień (t)";
 "stats.change" = "%@ %%";
-"stats.change.d" = "Zmiana względem poprzedniego okresu o tej samej długości";
+"stats.change.d" = "Tylko pełne tygodnie, w porównaniu z tą samą liczbą tygodni wcześniej. Bieżący tydzień jeszcze się nie liczy.";
 "stats.free" = "Cała historia za darmo, bez subskrypcji.";
 "workout.replace" = "Zamień ćwiczenie";
 "plates.title" = "Kalkulator talerzy";
@@ -857,7 +857,7 @@
 "edit.close.stay" = "Edytuj dalej";
 "routine.delete.q" = "Usunąć „%@”?";
 "routine.delete.msg" = "Zapisane treningi zostają.";
-"lift.delete.msg" = "Serie zostają w historii, ale tylko jako „Ćwiczenie”, bez nazwy.";
+"lift.delete.msg" = "Serie i nazwa zostają w historii. Ćwiczenie znika tylko z listy wyboru.";
 "backup.title" = "Kopia zapasowa";
 "backup.save" = "Zapisz lub udostępnij kopię";
 "backup.load" = "Wczytaj kopię";
@@ -875,7 +875,7 @@
 "kern.privacy.body" = "Bez konta. Setfolio analizuje filmy na iPhonie i nie wysyła filmów ani treningów. Kopia lub tabela opuszcza urządzenie tylko wtedy, gdy ją udostępnisz.";
 "kern.consent.none" = "Zgoda nie jest potrzebna: nic nie jest wysyłane do analizy.";
 "kern.consent.privacy" = "Prywatność w Setfolio";
-"kern.delete.message" = "Usunięte zostaną treningi, rutyny, własne ćwiczenia, pomiary, nagrania techniki, bieżący trening, plan i przypomnienia. Tego nie można cofnąć. Subskrypcja pozostaje aktywna.";
+"kern.delete.message" = "Usunięte zostaną treningi, rutyny, własne ćwiczenia, pomiary, nagrania techniki, bieżący trening, plan, przypomnienia i ustawienia. Tego nie można cofnąć. Subskrypcja pozostaje aktywna.";
 "kern.nofree" = "Więcej rutyn i własnych ćwiczeń";
 "kern.link.restore" = "Przywróć zakupy";
 "kern.link.terms" = "Regulamin";
@@ -898,3 +898,15 @@
 "verdict.trunk_lean.low" = "Pochyl tułów trochę bardziej.";
 "verdict.body_line.high" = "Trzymaj ciało prościej.";
 "verdict.body_line.low" = "Trzymaj ciało prościej.";
+"set.col.min" = "Min";
+"routine.minutes" = "Cel: %d min";
+"workout.remove.q" = "Usunąć: %@?";
+"workout.remove.msg" = "Ukończone serie, które przepadną: %d.";
+"workout.nosets" = "Jeszcze bez serii";
+"finish.forgotten" = "Ostatnia seria była o %@. Trening kończy się na tej serii, żeby czas się zgadzał. Możesz go później zmienić w historii.";
+"liftpage.chart.time" = "Najdłuższy czas na trening";
+"badge.fault_fixed.video" = "W zakresie docelowym";
+"badge.fault_fixed.video.d" = "Odchylenia nie widać już w nowym filmie";
+"progress.fixed.none.video" = "Jeszcze nic. Poćwicz, nagraj ćwiczenie ponownie i porównaj.";
+"progress.fewer" = "O %d mniej niż na początku";
+"progress.more" = "O %d więcej niż na początku";

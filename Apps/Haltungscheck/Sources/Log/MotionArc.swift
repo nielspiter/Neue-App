@@ -136,7 +136,7 @@ struct RestActions: View {
     @Environment(WorkoutSession.self) private var session
 
     var body: some View {
-        HStack(spacing: 0) {
+        AdaptiveStack(spacing: 0) {
             action("−15 s", label: T("rest.minus")) { session.adjustRest(by: -15) }
             action("+15 s", label: T("rest.plus")) { session.adjustRest(by: 15) }
             action(T("rest.skip"), label: T("rest.skip")) { session.stopRest() }
@@ -159,6 +159,21 @@ struct RestActions: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+    }
+}
+
+/// Eigenes Bild von Setfolio auf Begrüßung und Bezahlseite: Sätze als Bögen, der nächste im Akzent.
+struct ArcHero: View {
+    var width: CGFloat = 220
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            MotionArcShape(height: 1).stroke(Brand.oldArc, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            MotionArcShape(height: 0.86).stroke(Brand.oldArc, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            MotionArcShape(height: 0.7).stroke(Brand.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+        }
+        .frame(width: width, height: width * 0.42)
+        .accessibilityHidden(true)
     }
 }
 

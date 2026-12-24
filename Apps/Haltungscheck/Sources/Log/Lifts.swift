@@ -21,6 +21,13 @@ struct Lift: Identifiable, Equatable, Hashable {
     /// Passende Technik-Prüfung (bisheriger Haltungscheck), falls es eine gibt.
     let technique: Exercise?
     var isCustom: Bool { id.hasPrefix("custom.") }
+    /// Laufen, Rad, Schwimmen …: Dauer in Minuten eintragen und zeigen (gespeichert bleiben Sekunden).
+    var countsMinutes: Bool { measure == .time && muscle == .cardio }
+    /// Spaltenkopf der Dauer oder Wiederholungen.
+    var amountTitle: String {
+        if countsMinutes { return T("set.col.min") }
+        return measure == .time ? T("set.col.sec") : T("set.col.reps")
+    }
 
     var symbol: String {
         if let technique { return technique.symbol }
@@ -84,7 +91,7 @@ enum LiftLibrary {
     }
 
     static func allLifts(custom: [CustomLift]) -> [Lift] {
-        custom.map(\.lift) + all
+        custom.filter { !$0.hidden }.map(\.lift) + all
     }
 
     /// Übungs-Auswahl: eigene Übungen zuerst, dann die Bibliothek; Suche, Muskel und Gerät wirken zusammen.

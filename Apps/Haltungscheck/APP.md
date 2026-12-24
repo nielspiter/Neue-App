@@ -116,9 +116,12 @@ Foto-Weg direkt am `AnalysisClient`, unabhängig vom Schalter und von `PrivacyIn
 aus gängigen Trainer-Anleitungen, **ohne geprüfte Quelle**. Stand 2026-11-28, Ablaufdatum 2027-05-31 (vorher von einer
 Trainerin oder einem Trainer gegenlesen lassen). Bis dahin heißen die Bereiche in der App „etwa“ und sind nur Hinweise.
 
-## Abgrenzung zu Formwerk
-Formwerk bewertet den Körperbau (Muskelgruppen, Körperfett-Spanne). Haltungscheck bewertet nur die Bewegung
-(Winkel, Ausführung) und sagt nichts über den Körper.
+## Abgrenzung zu den Nachbar-Apps (Apple-Regel 4.3)
+- **Formwerk:** wertet Körperfotos mit KI aus (Muskelgruppen, Körperfett-Spanne). Setfolio ist ein Tagebuch für Sätze, Gewicht
+  und Wiederholungen, nutzt in 1.0 keine KI, macht keine Körperfotos und sagt nichts über das Aussehen.
+- **Hausrunde (Laufen):** zeichnet Strecke und Zeit unterwegs auf. Setfolio nutzt keinen Standort; Laufen oder Radfahren lässt
+  sich nur als Dauer in Minuten neben dem Krafttraining notieren.
+- Eigen sind: Vorwert vom letzten Mal je Satz, Pausen-Uhr mit Bogen, Supersätze, Scheibenrechner, Steigern-Hinweis mit Grund.
 
 ## Schutz
 - Ab 16 über das Geburtsjahr; die KI wertet keine Fotos aus, auf denen jemand jünger wirken könnte.
@@ -136,7 +139,7 @@ Formwerk bewertet den Körperbau (Muskelgruppen, Körperfett-Spanne). Haltungsch
 Soll-Konzept und Punktzahl: `SOLL.md`.
 
 ## Wünsche an den Kern
-- Kern-Texte sollten die in der App gewählte Sprache sofort übernehmen (heute erst nach dem nächsten Start über `AppleLanguages`).
+- Erledigt 24.12.2026: Kern-Texte folgen der Sprachwahl sofort (`CoreText.apply`, `AppLanguage.applyToCore`).
 - `settings.privacy.*`, `settings.delete.message` und die Zustimmungs-Zeilen für Apps ohne KI-Dienst: eigene Fassung im Kern
   statt Überschreiben je App (`AppRecipe.kernTexts`).
 - Gratis-Zähler je Übung (`AccessGate` mit Schlüssel), damit die erste Auswertung jeder Übung gratis ist.

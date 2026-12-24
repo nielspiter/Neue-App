@@ -1,8 +1,8 @@
 import importlib.util, pathlib, re, sys
 HERE = pathlib.Path(__file__).parent
-RES = pathlib.Path("/home/user/Neue-App/Apps/Haltungscheck/Resources")
+RES = (pathlib.Path(__file__).resolve().parents[2] / "Resources")
 LANGS = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
-src = (pathlib.Path("/home/user/Neue-App/Apps/Haltungscheck/Sources/Training/ExerciseLibrary.swift")).read_text()
+src = ((pathlib.Path(__file__).resolve().parents[2] / "Sources/Training/ExerciseLibrary.swift")).read_text()
 ids = re.findall(r'^\s*x\("([a-z_]+)"', src, re.M)
 assert len(ids) == 120, len(ids)
 def load(l):

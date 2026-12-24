@@ -38,6 +38,7 @@ struct LiftDetailView: View {
 
     @State private var page: Page = .overview
     @State private var reminderSet = false
+    @State private var reminderBlocked = false
 
     private var lift: Lift { LiftLibrary.lift(liftID, custom: custom) }
     private var mine: [Workout] { workouts.filter { $0.entries.contains { $0.liftID == liftID } } }
@@ -82,19 +83,19 @@ struct LiftDetailView: View {
         } else {
             Card {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(lift.measure == .weightReps ? T("liftpage.chart.kg") : T("liftpage.chart.reps"))
+                    Text(chartTitle)
                         .font(Brand.font(.headline))
                     Chart(Array(points.enumerated()), id: \.offset) { _, point in
-                        let y = lift.measure == .weightReps ? unit.value(point.kg) : Double(point.reps)
-                        LineMark(x: .value(T("detail.date"), point.date), y: .value(unit.symbol, y))
+                        let y = lift.measure == .weightReps ? unit.value(point.kg) : SetAmount.shown(point.reps, inMinutes: lift.countsMinutes)
+                        LineMark(x: .value(T("detail.date"), point.date), y: .value(chartTitle, y))
                             .foregroundStyle(Brand.accentText)
-                        PointMark(x: .value(T("detail.date"), point.date), y: .value(unit.symbol, y))
+                        PointMark(x: .value(T("detail.date"), point.date), y: .value(chartTitle, y))
                             .foregroundStyle(Brand.accentText)
                     }
                     .frame(height: 180)
                     .accessibilityLabel(T("liftpage.chart.a11y", points.count))
-                    if let last = points.last {
-                        Text(T("liftpage.last", last.date.text(date: .abbreviated, time: .omitted), unit.format(last.kg), last.reps))
+                    if let last = mine.first, let best = LogMath.bestSet(LogMath.doneSets(of: liftID, in: last)) {
+                        Text(T("liftpage.last", last.start.text(date: .abbreviated, time: .omitted), SetText.short(best, measure: lift.measure)))
                             .font(Brand.font(.footnote))
                             .foregroundStyle(.secondary)
                     }
@@ -109,6 +110,14 @@ struct LiftDetailView: View {
                 Label(T("liftpage.technique.hint"), systemImage: "figure.strengthtraining.functional")
             }
             .buttonStyle(.secondary)
+        }
+    }
+
+    private var chartTitle: String {
+        switch lift.measure {
+        case .weightReps: return T("liftpage.chart.kg")
+        case .reps: return T("liftpage.chart.reps")
+        case .time: return T("liftpage.chart.time") + " (" + lift.amountTitle + ")"
         }
     }
 
@@ -320,6 +329,12 @@ struct LiftDetailView: View {
             .buttonStyle(.secondary)
             .disabled(reminderSet)
         }
+        if reminderBlocked {
+            Text(T("profile.rem.blocked")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                Link(T("rest.denied.open"), destination: url).font(Brand.font(.footnote, weight: .medium))
+            }
+        }
     }
 
     /// Winkel der Aufnahme, nur aus den auf dem iPhone erkannten Gelenkpunkten (wie im Ergebnis).
@@ -350,7 +365,10 @@ struct LiftDetailView: View {
     }
 
     private func remind(_ exercise: Exercise) async {
-        guard await Reminders.requestPermission() else { return }
+        guard await Reminders.requestPermission() else {
+            reminderBlocked = true
+            return
+        }
         await Reminders.scheduleOnce(id: "haltungscheck.recheck.\(exercise.rawValue)", afterDays: 7,
                                      title: AppRecipe.config.displayName, body: T("rem.recheckOne", exercise.title))
         reminderSet = true
@@ -374,7 +392,7 @@ struct LiftDetailView: View {
                         Divider()
                     }
                     recordRow(lift.measure == .time ? T("record.kind.time") : T("record.kind.reps"),
-                              lift.measure == .time ? T("set.text.time", r.mostReps) : "\(r.mostReps)", r.mostRepsDate)
+                              lift.measure == .time ? SetText.time(r.mostReps) : "\(r.mostReps)", r.mostRepsDate)
                     if r.bestSetVolume > 0 {
                         Divider()
                         recordRow(T("record.kind.setvolume"), LogMath.volume(r.bestSetVolume), nil)

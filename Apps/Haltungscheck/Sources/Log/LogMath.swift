@@ -171,6 +171,8 @@ enum LogMath {
         guard working.count >= 2 else { return nil }
         // Ohne Ziel gibt es bei Halte-Übungen keinen Vorschlag: „10“ wären dort zehn Sekunden.
         if lift.measure == .time, target == nil { return nil }
+        // Laufen, Rad und Co.: „fünf Sekunden länger“ wäre kein sinnvoller Vorschlag.
+        if lift.countsMinutes { return nil }
         let goal = target ?? 10
         if let short = working.enumerated().first(where: { ($0.element.reps ?? 0) < goal }) {
             return .hold(setNumber: short.offset + 1, got: short.element.reps ?? 0, target: goal)
@@ -300,6 +302,14 @@ enum LogMath {
         weeklyMetric(workouts, metric: .workouts, weeks: weeks, now: now, calendar: calendar)
     }
 
+    /// Veränderung in Prozent nur aus vollen Wochen: `values` endet mit der laufenden Woche, sie zählt noch nicht mit.
+    /// Reicht das Tagebuch nicht über den ganzen Vergleichszeitraum, gibt es keine Zahl.
+    static func fullWeeksChange(_ values: [(week: Date, value: Double)], weeks: Int, firstWorkout: Date?) -> Int? {
+        guard values.count == weeks * 2 + 1, let secondWeek = values.dropFirst().first?.week,
+              let firstWorkout, firstWorkout < secondWeek else { return nil }
+        return percentChange(values.dropLast().map { $0.value }, weeks: weeks)
+    }
+
     /// Veränderung in Prozent: Summe der letzten `weeks` Werte gegenüber der Summe der Werte davor (gleich lang).
     /// `nil`, wenn es keinen Vergleichszeitraum oder davor nichts gab.
     static func percentChange(_ values: [Double], weeks: Int) -> Int? {
@@ -324,7 +334,13 @@ enum LogMath {
         return list.filter { $0.sets > 0 }.sorted { $0.sets > $1.sets }
     }
 
-    /// Bester Satz je Training einer Übung (für das Diagramm auf der Übungs-Seite), älteste zuerst.
+    /// Bester erledigter Arbeitssatz: schwerster, bei gleichem Gewicht der mit den meisten Wiederholungen.
+    static func bestSet(_ sets: [LoggedSet]) -> LoggedSet? {
+        sets.filter { $0.kind.isWorking && $0.done }
+            .max { ($0.kg ?? 0, $0.reps ?? 0) < ($1.kg ?? 0, $1.reps ?? 0) }
+    }
+
+    /// Bestwerte je Training einer Übung (für das Diagramm auf der Übungs-Seite), älteste zuerst.
     static func bestPerWorkout(liftID: String, in workouts: [Workout]) -> [(date: Date, kg: Double, oneRepMax: Double, reps: Int)] {
         workouts.sorted { $0.start < $1.start }.compactMap { workout in
             let sets = doneSets(of: liftID, in: workout).filter { $0.kind.isWorking }

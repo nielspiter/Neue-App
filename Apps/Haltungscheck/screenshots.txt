@@ -2,7 +2,7 @@
 # Fotos des KI-Foto-Ablaufs brauchen `-featureAIPhoto YES` (Version 1.0 ohne KI-Foto-Prüfung, Sources/Features.swift).
 # Das Ergebnis-Foto kommt zuletzt: es öffnet die Kamera, und die Kamera-Frage von iOS bliebe sonst auf allen folgenden Fotos.
 1-fragebogen -shotStage 0 -shotQuestion 3
-1b-uebungen -shotStage 0 -shotQuestion 2
+1b-fragebogen-ort -shotStage 0 -shotQuestion 2
 1c-fragebogen-letzte-frage-preis -shotStage 0 -shotQuestion 5
 2-plan -shotStage 1 -seedDemo YES
 3-training -shotStage 2 -seedDemo YES
@@ -80,6 +80,19 @@ s-pl-5-training -shotStage 2 -seedDemo YES -app.language pl -AppleLanguages (pl)
 6f-daten-sichern -shotStage 2 -seedDemo YES -shotScreen backup
 3f-pause-groesste-schrift -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9b-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl -AppleLanguages (pl)
+6g-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+6h-einstellungen-groesste-schrift -shotStage 2 -seedDemo YES -shotScreen settings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+6i-statistik-groesste-schrift -shotStage 2 -seedDemo YES -shotScreen stats -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+8c-zusammenfassung-groesste-schrift -shotStage 2 -seedDemo YES -shotScreen summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9d-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+2b-plan-groesste-schrift -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+3g-training-laeuft-groesste-schrift -shotStage 2 -seedDemo YES -shotWorkout YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+5c-kalender -shotStage 2 -seedDemo YES -shotScreen calendar
+6j-sprache -shotStage 2 -seedDemo YES -shotScreen language
+7e-uebung-ueberblick -shotStage 2 -seedDemo YES -shotScreen liftpage:bench_press
+1d-fragebogen-start -shotStage 0 -shotQuestion 0
+6k-einstellungen-polnisch -shotStage 2 -seedDemo YES -shotScreen settings -app.language pl -AppleLanguages (pl)
+2c-plan-franzoesisch -shotStage 1 -seedDemo YES -app.language fr -AppleLanguages (fr)
 9c-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr)
 dark
 10-training-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES
@@ -88,6 +101,11 @@ dark
 10d-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab history
 10e-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 10f-video-dunkel -shotStage 2 -seedDemo YES -shotVideo deviation
+10g-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
+10h-statistik-dunkel -shotStage 2 -seedDemo YES -shotScreen stats
+10i-einstellungen-dunkel -shotStage 2 -seedDemo YES -shotScreen settings
+10j-fragebogen-dunkel -shotStage 0 -shotQuestion 3
+10k-plan-dunkel -shotStage 1 -seedDemo YES
 light
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -featureAIPhoto YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -featureAIPhoto YES

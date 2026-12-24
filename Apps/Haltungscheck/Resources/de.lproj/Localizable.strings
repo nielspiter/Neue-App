@@ -491,7 +491,7 @@
 "liftpage.chart.reps" = "Meiste Wiederholungen je Training";
 "liftpage.empty.msg" = "Noch keine Sätze eingetragen.";
 "liftpage.empty.title" = "Noch kein Verlauf";
-"liftpage.last" = "Zuletzt am %@: %@ × %d";
+"liftpage.last" = "Zuletzt am %@: %@";
 "liftpage.orm" = "ca. %@ 1×";
 "liftpage.overview" = "Übersicht";
 "liftpage.history" = "Verlauf";
@@ -543,7 +543,7 @@
 "record.kind.heaviest" = "Schwerstes Gewicht";
 "record.kind.orm" = "Geschätztes Maximum (1 Wdh.)";
 "record.kind.reps" = "Meiste Wiederholungen";
-"record.kind.time" = "Längste Haltezeit";
+"record.kind.time" = "Längste Zeit";
 "record.kind.setvolume" = "Bester Satz (Gewicht × Wdh.)";
 "record.orm.note" = "Das Maximum ist aus deinen Sätzen geschätzt (Formel nach Epley) und nur zum Vergleich mit dir selbst gedacht. Nicht ohne Sicherung ausprobieren.";
 "rest.done.body" = "Weiter mit dem nächsten Satz.";
@@ -677,7 +677,7 @@
 /* Sprache */
 "me.language" = "Sprache";
 "lang.system" = "Wie das iPhone";
-"lang.footer" = "Gilt in deinem Tagebuch sofort. Bezahlseite und allgemeine Bildschirme folgen beim nächsten Start der App.";
+"lang.footer" = "Gilt sofort in der ganzen App. Fenster, die von iOS kommen, wechseln beim nächsten Start.";
 
 /* Gestaltung Nachtstudio (entwuerfe/empfehlung.json, 14.12.2026) */
 "next.title" = "Als Nächstes";
@@ -735,7 +735,7 @@
 "stats.span.all" = "Alles";
 "stats.volume.t" = "Volumen je Woche (t)";
 "stats.change" = "%@ %%";
-"stats.change.d" = "Veränderung gegenüber dem gleich langen Zeitraum davor";
+"stats.change.d" = "Nur volle Wochen, verglichen mit den gleich vielen Wochen davor. Die laufende Woche zählt noch nicht.";
 "stats.free" = "Ganzer Zeitraum gratis, ohne Abo.";
 "workout.replace" = "Übung tauschen";
 "plates.title" = "Scheibenrechner";
@@ -857,7 +857,7 @@
 "edit.close.stay" = "Weiter bearbeiten";
 "routine.delete.q" = "„%@“ löschen?";
 "routine.delete.msg" = "Gespeicherte Trainings bleiben erhalten.";
-"lift.delete.msg" = "Deine Sätze bleiben im Verlauf, stehen dort aber nur noch als „Übung“ ohne Namen.";
+"lift.delete.msg" = "Deine Sätze und der Name bleiben im Verlauf. Die Übung verschwindet nur aus der Auswahl.";
 "backup.title" = "Daten sichern";
 "backup.save" = "Sicherung speichern oder teilen";
 "backup.load" = "Sicherung einlesen";
@@ -875,7 +875,7 @@
 "kern.privacy.body" = "Kein Konto. Setfolio wertet Videos auf dem iPhone aus und überträgt weder Videos noch Trainings. Eine Sicherung oder Tabelle verlässt das Gerät nur, wenn du sie selbst teilst.";
 "kern.consent.none" = "Es ist keine Zustimmung nötig: Nichts wird zur Auswertung verschickt.";
 "kern.consent.privacy" = "Datenschutz von Setfolio";
-"kern.delete.message" = "Gelöscht werden Trainings, Routinen, eigene Übungen, Körpermaße, Technik-Aufnahmen, das laufende Training, Plan und Erinnerungen. Das lässt sich nicht rückgängig machen. Dein Abo bleibt bestehen.";
+"kern.delete.message" = "Gelöscht werden Trainings, Routinen, eigene Übungen, Körpermaße, Technik-Aufnahmen, das laufende Training, Plan, Erinnerungen und Einstellungen. Das lässt sich nicht rückgängig machen. Dein Abo bleibt bestehen.";
 "kern.nofree" = "Mehr Routinen und eigene Übungen";
 "kern.link.restore" = "Käufe wiederherstellen";
 "kern.link.terms" = "Bedingungen";
@@ -898,3 +898,15 @@
 "verdict.trunk_lean.low" = "Oberkörper etwas mehr vorneigen.";
 "verdict.body_line.high" = "Körper gerader halten.";
 "verdict.body_line.low" = "Körper gerader halten.";
+"set.col.min" = "Min.";
+"routine.minutes" = "Ziel: %d Minuten";
+"workout.remove.q" = "%@ entfernen?";
+"workout.remove.msg" = "Erledigte Sätze, die dabei verloren gehen: %d.";
+"workout.nosets" = "Noch kein Satz";
+"finish.forgotten" = "Dein letzter Satz war um %@. Das Training endet mit diesem Satz, damit die Dauer stimmt. Ändern kannst du sie später im Verlauf.";
+"liftpage.chart.time" = "Längste Zeit je Training";
+"badge.fault_fixed.video" = "Im Zielbereich";
+"badge.fault_fixed.video.d" = "Eine Abweichung ist im neuen Video nicht mehr zu sehen";
+"progress.fixed.none.video" = "Noch nichts. Nimm die Übung nach dem Üben neu auf und vergleiche.";
+"progress.fewer" = "%d weniger als am Start";
+"progress.more" = "%d mehr als am Start";

@@ -7,7 +7,14 @@ enum AppRecipe {
 
     /// Weiß, ein Orange als einziger Akzent, Haarlinien statt Schatten, keine Verläufe (Design-Vorgabe Stand 12/2026);
     /// Schriften Plus Jakarta Sans/Outfit (Brand.swift). Menü-Aufbau weiter nach Zeile „Haltungscheck“ (docs/VARIANTEN.md).
-    static let theme = Theme(
+    static let theme: Theme = {
+        var theme = baseTheme
+        theme.typeface = Brand.typeface
+        theme.page = Brand.page
+        return theme
+    }()
+
+    private static let baseTheme = Theme(
         accent: Brand.accent,
         accentSecondary: Brand.accent,
         onAccent: Brand.onAccent,
@@ -61,7 +68,9 @@ enum AppRecipe {
             name: "Setfolio",
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/haltungscheck/privacy.html")!
         ),
-        texts: kernTexts
+        texts: kernTexts,
+        // Version 1.0 schickt nichts an einen KI-Dienst: keine Zeilen zu Zustimmung und Dienst in den Einstellungen.
+        usesAI: Features.aiPhotoCheck
     )
 
     /// Adresse des Vermittlungs-Dienstes für die KI-Foto-Prüfung. Ist sie aus (Version 1.0, `Features`), bekommt der
@@ -162,7 +171,20 @@ enum AppRecipe {
         return context
     }
 
-    static let badges: [Badge] = [
+    /// Bei jedem Aufruf neu, damit die Texte der gewählten Sprache folgen.
+    static var badges: [Badge] { badges(aiPhotoCheck: Features.aiPhotoCheck) }
+
+    /// Ohne Foto-Prüfung (1.0) nur Abzeichen, die sich mit Videos erreichen lassen, und kein „behoben“ aus einer Schätzung.
+    static func badges(aiPhotoCheck: Bool) -> [Badge] {
+        guard !aiPhotoCheck else { return photoBadges }
+        return photoBadges.filter { !["one_fault", "no_fault", "two_fewer"].contains($0.id) }.map { badge in
+            guard badge.id == "fault_fixed" else { return badge }
+            return Badge(id: badge.id, title: T("badge.fault_fixed.video"), detail: T("badge.fault_fixed.video.d"),
+                         systemImage: "video.fill")
+        }
+    }
+
+    private static var photoBadges: [Badge] { [
         Badge(id: "first_check", title: T("badge.first_check"), detail: T("badge.first_check.d"), systemImage: "camera.viewfinder"),
         Badge(id: "three_exercises", title: T("badge.three_exercises"), detail: T("badge.three_exercises.d"), systemImage: "square.grid.3x1.below.line.grid.1x2"),
         Badge(id: "one_fault", title: T("badge.one_fault"), detail: T("badge.one_fault.d"), systemImage: "star.circle.fill"),
@@ -171,7 +193,7 @@ enum AppRecipe {
         Badge(id: "drills_10", title: T("badge.drills_10"), detail: T("badge.drills_10.d"), systemImage: "repeat.circle.fill"),
         Badge(id: "two_fewer", title: T("badge.two_fewer"), detail: T("badge.two_fewer.d"), systemImage: "arrow.down.right.circle.fill"),
         Badge(id: "all_green", title: T("badge.all_green"), detail: T("badge.all_green.d"), systemImage: "checkmark.seal.fill")
-    ]
+    ] }
 
     static var questions: [OnboardingQuestion] {
         [

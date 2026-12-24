@@ -55,6 +55,8 @@ struct LogBackup: Codable, Equatable {
         var equipment: String
         var measure: String
         var created: Date
+        /// Aus der Auswahl genommen (fehlt in älteren Sicherungen).
+        var hidden: Bool?
     }
 
     struct MeasureItem: Codable, Equatable {
@@ -98,7 +100,7 @@ struct LogBackup: Codable, Equatable {
         }
         backup.lifts = try context.fetch(FetchDescriptor<CustomLift>(sortBy: [SortDescriptor(\CustomLift.created)])).map {
             LiftItem(liftID: $0.liftID, name: $0.name, muscle: $0.muscleRaw, equipment: $0.equipmentRaw,
-                     measure: $0.measureRaw, created: $0.created)
+                     measure: $0.measureRaw, created: $0.created, hidden: $0.hidden ? true : nil)
         }
         backup.measures = try context.fetch(FetchDescriptor<BodyMeasure>(sortBy: [SortDescriptor(\BodyMeasure.date)])).map {
             MeasureItem(date: $0.date, value: $0.weightKg, kind: $0.kind)
@@ -116,10 +118,18 @@ struct LogBackup: Codable, Equatable {
     static func writeFile(from context: ModelContext) throws -> URL? {
         let backup = try make(from: context)
         guard !backup.isEmpty else { return nil }
-        let day = backup.created.formatted(.iso8601.year().month().day())
+        let day = dayStamp(backup.created)
         let url = try ShareFolder.file("Setfolio-\(day).json")
         try backup.data().write(to: url, options: .atomic)
         return url
+    }
+
+    /// „2026-12-24“ nach der Uhr des iPhones, nicht nach der von Greenwich.
+    static func dayStamp(_ date: Date, timeZone: TimeZone = .current) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate]
+        formatter.timeZone = timeZone
+        return formatter.string(from: date)
     }
 
     // MARK: Einlesen
@@ -161,6 +171,7 @@ struct LogBackup: Codable, Equatable {
                 lift.equipmentRaw = item.equipment
                 lift.measureRaw = item.measure
                 lift.created = item.created
+                lift.hidden = item.hidden ?? false
                 context.insert(lift)
                 result.lifts += 1
             }

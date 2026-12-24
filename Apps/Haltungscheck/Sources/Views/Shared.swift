@@ -440,13 +440,14 @@ struct PhotoBand<Content: View>: View {
 struct AdaptiveStack<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     var spacing: CGFloat = 10
+    var vertical: VerticalAlignment = .center
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: spacing, content: content)
         } else {
-            HStack(alignment: .center, spacing: spacing, content: content)
+            HStack(alignment: vertical, spacing: spacing, content: content)
         }
     }
 }

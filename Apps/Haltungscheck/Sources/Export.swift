@@ -5,11 +5,13 @@ import PhotoCore
 /// Export und Teilen: Daten sind nie eingesperrt (Messlatte A17), auch ohne Abo.
 enum ExportFile {
     /// Verlauf als Tabelle (CSV, Semikolon getrennt, öffnet in Numbers und Excel).
-    static func csv(_ checks: [TechniqueCheck]) -> String {
+    static func csv(_ checks: [TechniqueCheck], timeZone: TimeZone = .current) -> String {
         var lines = [[T("export.date"), T("export.exercise"), T("export.source"), T("export.faults"), T("export.anglesInside"),
                       T("export.load"), T("export.note")].joined(separator: ";")]
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate]
+        // Sonst gilt der Tag von Greenwich.
+        formatter.timeZone = timeZone
         for check in checks.sorted(by: { $0.date < $1.date }) {
             // Unsichere Fehlerbilder bleiben auch im Export als unsicher gekennzeichnet (Messlatte Nr. 37).
             // Video-Ergebnisse bleiben auch im Export als geschätzt gekennzeichnet (Freigabe-Befund A12).

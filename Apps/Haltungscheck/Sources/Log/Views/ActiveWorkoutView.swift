@@ -26,6 +26,8 @@ struct ActiveWorkoutView: View {
     @State private var replacing: LoggedExercise?
     @State private var platesFor: LoggedExercise?
     @State private var editingTitle = false
+    /// Übung mit erledigten Sätzen: vor dem Entfernen fragen.
+    @State private var removing: LoggedExercise?
     /// Von Hand geöffnete Übung; ohne Wahl ist die erste Übung mit offenem Satz offen.
     @State private var focusID: UUID?
     /// Übungen mit aufgeklappter Satz-Tabelle.
@@ -48,7 +50,7 @@ struct ActiveWorkoutView: View {
 
     var body: some View {
         NavigationStack {
-            content
+            guardedContent
             .screenBackground()
             .navigationTitle(session.current?.title ?? "")
             .navigationBarTitleDisplayMode(.inline)
@@ -73,7 +75,7 @@ struct ActiveWorkoutView: View {
             }
             .sheet(item: $replacing) { entry in
                 LiftPickerSheet(single: true) { ids in
-                    if let id = ids.first { session.replace(entry: entry.id, with: id) }
+                    if let id = ids.first { focusID = session.replace(entry: entry.id, with: id) }
                 }
             }
             .sheet(item: $platesFor) { entry in
@@ -119,6 +121,28 @@ struct ActiveWorkoutView: View {
                 Text(T("workout.discard.msg"))
             }
         }
+    }
+
+    /// Eigene Eigenschaft, damit die Kette in `body` für den Übersetzer kurz bleibt.
+    private var guardedContent: some View {
+        content
+            .confirmationDialog(removeTitle, isPresented: isRemoving, titleVisibility: .visible) {
+                if let entry = removing {
+                    Button(T("workout.remove"), role: .destructive) { session.remove(entry: entry.id) }
+                }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("workout.remove.msg", removing?.doneSets.count ?? 0))
+            }
+    }
+
+    private var removeTitle: String {
+        guard let removing else { return "" }
+        return T("workout.remove.q", LiftLibrary.lift(removing.liftID, custom: custom).name)
+    }
+
+    private var isRemoving: Binding<Bool> {
+        Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })
     }
 
     // MARK: Kopf
@@ -327,12 +351,14 @@ struct ActiveWorkoutView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .combine)
         .accessibilityHint(T("focus.open.hint"))
     }
 
     private func collapsedDetail(_ entry: LoggedExercise) -> String {
         let done = entry.doneSets.count
+        if entry.sets.isEmpty { return T("workout.nosets") }
         if done > 0 { return T("focus.progress", done, entry.sets.count) }
         var text = T("routine.sets", entry.sets.count)
         if let kg = entry.sets.first(where: { ($0.kg ?? 0) > 0 })?.kg {
@@ -384,6 +410,8 @@ struct ActiveWorkoutView: View {
                     }
                 }
                 .id(entry.sets[index].id)
+            } else if entry.sets.isEmpty {
+                addSetButton(entry)
             } else {
                 Text(T("focus.alldone.d")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                 addSetButton(entry)
@@ -430,8 +458,8 @@ struct ActiveWorkoutView: View {
             Text(lift.name)
                 .font(Brand.heading(.title))
                 .foregroundStyle(Brand.ink)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             Spacer()
             Menu {
                 Button { noteFor = entry } label: { Label(T("workout.note"), systemImage: "note.text") }
@@ -460,7 +488,9 @@ struct ActiveWorkoutView: View {
                 }
                 Button { session.move(entry: entry.id, by: -1) } label: { Label(T("workout.up"), systemImage: "arrow.up") }
                 Button { session.move(entry: entry.id, by: 1) } label: { Label(T("workout.down"), systemImage: "arrow.down") }
-                Button(role: .destructive) { session.remove(entry: entry.id) } label: { Label(T("workout.remove"), systemImage: "trash") }
+                Button(role: .destructive) {
+                    if entry.doneSets.isEmpty { session.remove(entry: entry.id) } else { removing = entry }
+                } label: { Label(T("workout.remove"), systemImage: "trash") }
             } label: {
                 Image(systemName: "ellipsis.circle").font(.title3).foregroundStyle(.secondary)
                     .frame(minWidth: 44, minHeight: 32)
@@ -496,7 +526,7 @@ struct ActiveWorkoutView: View {
                 if lift.measure != .time {
                     Text(WeightUnit.current.symbol).frame(width: 64)
                 }
-                Text(lift.measure == .time ? T("set.col.sec") : T("set.col.reps")).frame(width: 56)
+                Text(lift.amountTitle).frame(width: 56)
                 if rpeOn {
                     Text(T("rpe.short")).frame(width: 44)
                 }
@@ -506,18 +536,21 @@ struct ActiveWorkoutView: View {
             .foregroundStyle(.secondary)
             .accessibilityHidden(true)
             ForEach(Array(entry.sets.enumerated()), id: \.element.id) { index, set in
+                let before = LogMath.previousSet(at: index, in: entry.sets, previous: previous)
+                let ready = WorkoutSession.readyToCheck(set, previous: before, lift: lift, target: entry.targetReps)
                 SetRow(number: workingNumber(entry.sets, index), set: set,
-                       previous: LogMath.previousSet(at: index, in: entry.sets, previous: previous),
-                       measure: lift.measure, focused: $focused,
+                       previous: before,
+                       measure: lift.measure, inMinutes: lift.countsMinutes, target: entry.targetReps, focused: $focused,
                        onChange: { session.update($0, in: entry.id) },
                        onToggle: {
                            focused = false
                            Haptics.tick()
-                           session.toggleDone(set, in: entry.id)
+                           session.toggleDone(ready, in: entry.id)
                            askForAlertsOnce()
                        },
                        onDelete: { session.removeSet(set.id, from: entry.id) },
-                       showsRPE: rpeOn)
+                       showsRPE: rpeOn,
+                       canToggle: set.done || (ready.reps ?? 0) > 0)
             }
             addSetButton(entry)
         }
@@ -661,6 +694,8 @@ struct FocusSetPanel<Hint: View>: View {
 
     private var ready: LoggedSet { FocusSetValues.filled(set, previous: previous, lift: lift, target: target) }
 
+    private var canFinish: Bool { (ready.reps ?? 0) > 0 }
+
     private var hasWeight: Bool {
         switch lift.measure {
         case .weightReps: return true
@@ -671,7 +706,7 @@ struct FocusSetPanel<Hint: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            HStack(alignment: .top, spacing: 16) {
+            AdaptiveStack(spacing: 16, vertical: .top) {
                 if hasWeight {
                     // Anzeige und Eingabe in der gewählten Einheit, gespeichert in kg.
                     let unit = WeightUnit.current
@@ -682,10 +717,10 @@ struct FocusSetPanel<Hint: View>: View {
                         onChange(changed)
                     }
                 }
-                BigNumber(title: lift.measure == .time ? T("set.col.sec") : T("set.col.reps"),
-                          value: ready.reps.map { Double($0) }, step: lift.measure == .time ? 5 : 1, decimals: false) { value in
+                BigNumber(title: lift.amountTitle, value: ready.reps.map { SetAmount.shown($0, inMinutes: lift.countsMinutes) },
+                          step: lift.measure == .time && !lift.countsMinutes ? 5 : 1, decimals: lift.countsMinutes) { value in
                     var changed = set
-                    changed.reps = Int(value)
+                    changed.reps = SetAmount.stored(value, inMinutes: lift.countsMinutes)
                     onChange(changed)
                 }
             }
@@ -705,16 +740,29 @@ struct FocusSetPanel<Hint: View>: View {
             Button {
                 onDone(ready)
             } label: {
+                // Gesperrt: graue Fläche mit dunkler Schrift, damit das Wort lesbar bleibt.
                 Text(T("set.done"))
-                    .font(Brand.font(.title3, weight: .semibold))
-                    .foregroundStyle(theme.onAccent)
+                    .font(Brand.heading(.title3))
+                    .foregroundStyle(canFinish ? theme.onAccent : Brand.ink.opacity(0.7))
+                    .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity, minHeight: 64)
-                    .background(theme.accent.opacity((ready.reps ?? 0) == 0 ? 0.4 : 1),
+                    .background(canFinish ? theme.accent : Brand.surface2,
                                 in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             .buttonStyle(.plain)
-            .disabled((ready.reps ?? 0) == 0)
+            .disabled(!canFinish)
         }
+    }
+}
+
+/// Dauer bei Ausdauer-Übungen: Anzeige und Eingabe in Minuten, gespeichert in Sekunden. Sonst unverändert.
+enum SetAmount {
+    static func shown(_ stored: Int, inMinutes: Bool) -> Double {
+        inMinutes ? (Double(stored) / 60 * 100).rounded() / 100 : Double(stored)
+    }
+
+    static func stored(_ typed: Double, inMinutes: Bool) -> Int {
+        inMinutes ? Int((typed * 60).rounded()) : Int(typed)
     }
 }
 
@@ -855,12 +903,28 @@ struct SetRow: View {
     let set: LoggedSet
     let previous: LoggedSet?
     let measure: Measure
+    /// Dauer in Minuten statt Sekunden (Ausdauer).
+    var inMinutes = false
+    /// Ziel aus der Routine, steht blass im Feld, solange es keinen Vorwert gibt.
+    var target: Int?
     var focused: FocusState<Bool>.Binding
     let onChange: (LoggedSet) -> Void
     let onToggle: () -> Void
     let onDelete: () -> Void
     /// Spalte „RPE“ (nur wenn in den Einstellungen eingeschaltet).
     var showsRPE = false
+    /// Ohne Wiederholungen gibt es nichts abzuhaken.
+    var canToggle = true
+
+    private var amountTitle: String {
+        if inMinutes { return T("set.col.min") }
+        return measure == .time ? T("set.col.sec") : T("set.col.reps")
+    }
+
+    private var amountPlaceholder: String {
+        guard let stored = previous?.reps ?? target else { return amountTitle }
+        return LogMath.kg(SetAmount.shown(stored, inMinutes: inMinutes))
+    }
 
     var body: some View {
         HStack(spacing: 6) {
@@ -915,15 +979,14 @@ struct SetRow: View {
                 .frame(width: 64)
                 .accessibilityLabel(unit.symbol)
             }
-            NumberCell(value: set.reps.map { Double($0) }, decimals: false,
-                       placeholder: previous?.reps.map { "\($0)" } ?? (measure == .time ? T("set.col.sec") : T("set.col.reps")),
-                       focused: focused) { value in
+            NumberCell(value: set.reps.map { SetAmount.shown($0, inMinutes: inMinutes) }, decimals: inMinutes,
+                       placeholder: amountPlaceholder, focused: focused) { value in
                 var changed = set
-                changed.reps = value.map { Int($0) }
+                changed.reps = value.map { SetAmount.stored($0, inMinutes: inMinutes) }
                 onChange(changed)
             }
             .frame(width: 56)
-            .accessibilityLabel(measure == .time ? T("set.col.sec") : T("set.col.reps"))
+            .accessibilityLabel(amountTitle)
 
             if showsRPE {
                 rpeMenu
@@ -938,8 +1001,11 @@ struct SetRow: View {
                                 in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
             .buttonStyle(.plain)
+            .disabled(!canToggle)
             .accessibilityLabel(set.done ? T("set.undo") : T("set.done"))
         }
+        // Eine Tabelle mit festen Spalten: ab hier würden Zahlen abgeschnitten, die großen Zahlen oben wachsen weiter.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(.vertical, 2)
         .background(set.done ? theme.accent.opacity(0.08) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
@@ -1140,7 +1206,7 @@ struct AdviceOffer: Equatable {
             reason = T("advice.why.reps", least)
         case let .moreTime(seconds):
             reps = least + seconds
-            title = T("advice.try", T("set.text.time", least + seconds))
+            title = T("advice.try", SetText.time(least + seconds))
             reason = T("advice.why.time", least)
         case .hold:
             return nil
