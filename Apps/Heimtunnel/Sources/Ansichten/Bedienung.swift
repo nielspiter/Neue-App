@@ -130,6 +130,13 @@ enum TunnelBedienung {
         return ziel != eingerichtet
     }
 
+    /// „Tagebuch leeren“ überall gleich: Einträge, Merkzettel des Tunnels und die gemerkte Verbindung.
+    static func tagebuchLeeren(daten: AppDaten, tunnel: TunnelController) {
+        let laeuft = tunnel.zustand != .aus && tunnel.zustand != .nichtEingerichtet
+        daten.tagebuchLeeren(laeuft: laeuft)
+        tunnel.uhrVergessen()
+    }
+
     static func pruefen(daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
         await daten.wlanPruefen(tunnelAn: tunnel.zustand == .verbunden, tagebuchAn: plus.freischaltung.erlaubt(.tagebuch))
     }

@@ -23,9 +23,18 @@ struct WireGuardKonfig: Equatable {
     var schnittstelle: Schnittstelle
     var gegenstellen: [Gegenstelle]
 
-    /// Geht der ganze Verkehr über Zuhause (0.0.0.0/0 bzw. ::/0) oder nur der ins Heimnetz?
-    var allesUeberZuhause: Bool {
-        gegenstellen.contains { g in g.erlaubteIPs.contains { $0 == "0.0.0.0/0" || $0 == "::/0" } }
+    private var wege: Set<String> { Set(gegenstellen.flatMap { $0.erlaubteIPs.map { $0.lowercased() } }) }
+    /// Alle IPv4-Ziele (auch in zwei Hälften eingetragen).
+    private var allesV4: Bool { wege.contains("0.0.0.0/0") || wege.isSuperset(of: ["0.0.0.0/1", "128.0.0.0/1"]) }
+    private var allesV6: Bool { wege.contains("::/0") || wege.isSuperset(of: ["::/1", "8000::/1"]) }
+
+    /// Geht der Verkehr über Zuhause (0.0.0.0/0 bzw. ::/0) oder nur der ins Heimnetz?
+    var allesUeberZuhause: Bool { allesV4 || allesV6 }
+
+    /// Beide Adressarten laufen durch den Tunnel, und er hat für beide eine eigene Adresse. Fehlt IPv6, kann in manchem WLAN ein Teil des
+    /// Verkehrs daneben laufen: Dann sagt Homevia nicht „geschützt“, nur „Tunnel steht“.
+    var vollerTunnel: Bool {
+        allesV4 && allesV6 && schnittstelle.adressen.contains { $0.contains(":") } && schnittstelle.adressen.contains { $0.contains(".") }
     }
 
     /// Adresse des Routers ohne Port, z. B. für die WLAN-Prüfung „Zuhause erreichbar?“.

@@ -89,6 +89,8 @@ targets:
       - path: Sources/Modell/HomeTunnel.swift
       - path: Sources/Logik/VerbindungsProtokoll.swift
       - path: Sources/Logik/HandschlagWaechter.swift
+      - path: Sources/Logik/Versuchspause.swift
+      - path: Sources/Logik/NetzKennung.swift
     dependencies:
       - target: WireGuardGoBridge
         link: false

@@ -56,11 +56,13 @@ struct VerbindungsUhr: Codable, Equatable {
 
     // MARK: Ablage
 
-    private static let schluessel = "heimtunnel.verbindungsUhr"
+    static let schluessel = "heimtunnel.verbindungsUhr"
 
     static func laden(_ d: UserDefaults = .standard) -> VerbindungsUhr {
         d.data(forKey: schluessel).flatMap { try? JSONDecoder().decode(VerbindungsUhr.self, from: $0) } ?? VerbindungsUhr()
     }
+
+    static func loeschen(_ d: UserDefaults = .standard) { d.removeObject(forKey: schluessel) }
 
     func sichern(_ d: UserDefaults = .standard) {
         if let data = try? JSONEncoder().encode(self) { d.set(data, forKey: Self.schluessel) }

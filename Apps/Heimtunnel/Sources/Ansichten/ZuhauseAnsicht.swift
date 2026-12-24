@@ -137,13 +137,17 @@ struct ZuhauseAnsicht: View {
                 // Dasselbe Haus wie in der Röhre: Licht nur, solange der Tunnel dorthin steht.
                 HausBild(licht: zustand.0 == .gruen)
                     .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
-                // Passt der Name nicht in eine Zeile, wird er eine Stufe kleiner und bricht erst dann um.
+                // Der Name bleibt möglichst in einer Zeile: bis 28 pt kleiner, erst dann bricht er um, und nur am Leerzeichen.
+                let name = home.name.nurAmLeerzeichen
                 ViewThatFits(in: .horizontal) {
-                    Text(home.name).font(HTStyle.Schrift.zielGross).lineLimit(1).fixedSize()
-                    Text(home.name).font(HTStyle.Schrift.zielMittel).fixedSize(horizontal: false, vertical: true)
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    Text(name).font(HTStyle.Schrift.zielGross).lineLimit(1).fixedSize()
+                    Text(name).font(HTStyle.Schrift.zielMittel).lineLimit(1).fixedSize()
+                    Text(name).font(HTStyle.Schrift.ortMittel).lineLimit(1).fixedSize()
+                    Text(name).font(HTStyle.Schrift.ortMittel).fixedSize(horizontal: false, vertical: true)
                 }
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(nutzbar ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
+                .accessibilityLabel(Text(home.name))
                 .accessibilityAddTraits(.isHeader)
             }
             Text(verbatim: artText(home) + " · " + home.serverAdresse)

@@ -27,6 +27,8 @@ final class TunnelController: ObservableObject {
     @Published private(set) var verbundenSeit: Date?
     /// Der Tunnel stand schon und antwortet gerade nicht; iOS versucht es weiter (`zustand` ist dann `.verbindet`).
     @Published private(set) var unterbrochen = false
+    /// So steht es bei iOS: Aller Verkehr nur durch den Tunnel (Notbremse).
+    @Published private(set) var notbremseAktiv = false
     /// Letzter Fehler als Text-Schlüssel (siehe `Fehlertexte`).
     @Published var fehlerKey: String?
     /// Name der Konfiguration in den iOS-Einstellungen; enthält die ID des eingerichteten Zuhauses.
@@ -52,10 +54,12 @@ final class TunnelController: ObservableObject {
     private let wireGuard = WireGuardVerwaltung()
     private var beobachter: NSObjectProtocol?
     private var geladen = false
+    /// Ein von iOS neu begonnener Versuch wird erst gezeigt, wenn er länger als eine Sekunde läuft.
+    private var wartetAufVersuch = false
 
     /// Nur für Bildschirmfotos (`-demoVerbunden YES`): zeigt den verbundenen Zustand, ohne zu verbinden.
     private let demoVerbunden = UserDefaults.standard.bool(forKey: "demoVerbunden")
-    /// Weitere Belegbilder: `-demoZustand verbindet | fehler`.
+    /// Weitere Belegbilder: `-demoZustand verbindet | unterbrochen | notbremse | fehler | anmeldeseite`.
     private let demoZustand = UserDefaults.standard.string(forKey: "demoZustand")
     private let beispiel = UserDefaults.standard.bool(forKey: "seedDemo")
 
@@ -65,8 +69,9 @@ final class TunnelController: ObservableObject {
             verbundenSeit = Date(timeIntervalSinceNow: -42 * 60)
         }
         if demoZustand == "verbindet" { zustand = .verbindet }
-        if demoZustand == "unterbrochen" { zustand = .verbindet; unterbrochen = true }
-        if demoZustand == "fehler" { fehlerKey = "error.server.noanswer" }
+        if demoZustand == "unterbrochen" || demoZustand == "notbremse" { zustand = .verbindet; unterbrochen = true }
+        if demoZustand == "notbremse" { notbremseAktiv = true }
+        if demoZustand == "fehler" || demoZustand == "anmeldeseite" { fehlerKey = "error.server.noanswer" }
         if beispiel {
             regelnAktiv = true
             if zustand == .nichtEingerichtet { zustand = .aus }
@@ -112,6 +117,7 @@ final class TunnelController: ObservableObject {
             regelnLesen()
             statusUebernehmen()
             protokollUebernehmen()
+            versuchspauseUebernehmen()
         } catch {
             fehlerKey = Fehlertexte.schluessel(fuer: error)
         }
@@ -156,7 +162,7 @@ final class TunnelController: ObservableObject {
     }
 
     /// Protokoll des iOS-eigenen VPN (nil bei WireGuard – das schreibt `WireGuardVerwaltung`).
-    private func protokoll(fuer home: HomeTunnel) -> NEVPNProtocol? {
+    func protokoll(fuer home: HomeTunnel) -> NEVPNProtocol? {
         switch home.art {
         case .fritzIPSec:
             // FRITZ!Box: IPSec (IKEv1) mit Gruppenname, gemeinsamem Schlüssel und Benutzer/Kennwort (XAuth).
@@ -180,6 +186,9 @@ final class TunnelController: ObservableObject {
             p.authenticationMethod = .none
             p.useExtendedAuthentication = true
             p.disconnectOnSleep = false
+            // Apples Vorgabe „medium“ fragt nur alle 10 Minuten, ob das Zuhause noch da ist; „high“ jede Minute, danach 5 Versuche im
+            // Abstand von 1 s (developer.apple.com/documentation/networkextension/nevpnikev2deadpeerdetectionrate/high, gelesen 24.12.2026).
+            p.deadPeerDetectionRate = .high
             return p
         case .wireGuard:
             return nil
@@ -197,6 +206,7 @@ final class TunnelController: ObservableObject {
             }
             eingerichteteID = nil
             regelnAktiv = false
+            notbremseAktiv = false
             pauseAbgleichen(regelnVorhanden: false, eingeschaltet: false)
             manager = NEVPNManager.shared()
             statusUebernehmen()
@@ -316,10 +326,27 @@ final class TunnelController: ObservableObject {
 
     private func regelnLesen() {
         regelnAktiv = eingerichteteID != nil && manager.isEnabled && manager.isOnDemandEnabled && !(manager.onDemandRules ?? []).isEmpty
+        notbremseAktiv = eingerichteteID != nil && manager.isEnabled && manager.protocolConfiguration?.includeAllNetworks == true
     }
 
-    private func statusUebernehmen() {
+    /// Nach einem Fehlversuch fragt iOS immer wieder an, und die Erweiterung lehnt in der Pause sofort ab. Solche Blitzversuche bleiben
+    /// unsichtbar, sonst flackerte der Bildschirm zwischen „Verbindet …“ und dem Fehler.
+    static func erstAbwarten(_ neu: TunnelZustand, vorher: TunnelZustand, fehlerKey: String?) -> Bool {
+        neu == .verbindet && vorher == .aus && fehlerKey != nil
+    }
+
+    private func statusUebernehmen(abgewartet: Bool = false) {
         guard !demoVerbunden, !beispiel else { return }
+        if !abgewartet, Self.erstAbwarten(TunnelZustand(manager.connection.status), vorher: zustand, fehlerKey: fehlerKey) {
+            guard !wartetAufVersuch else { return }
+            wartetAufVersuch = true
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                self?.wartetAufVersuch = false
+                self?.statusUebernehmen(abgewartet: true)
+            }
+            return
+        }
         unterbrochen = manager.connection.status == .reasserting
         zustandSetzen(TunnelZustand(manager.connection.status), seit: manager.connection.connectedDate)
     }
@@ -362,6 +389,21 @@ final class TunnelController: ObservableObject {
         guard let melden = beiVerbindungsende else { return }
         let laeuft = manager is NETunnelProviderManager && [.connected, .connecting, .reasserting].contains(manager.connection.status)
         VerbindungsProtokoll.abholen(laeuft: laeuft).map(VerbindungsEnde.init).forEach(melden)
+    }
+
+    /// WireGuard: Hat die Erweiterung aufgegeben, während die App zu war, sagt das der Start. Wer die App öffnet, bekommt gleich einen neuen
+    /// Versuch, ohne auf das Ende der Pause zu warten (zum Beispiel nach der Anmeldung im Hotel).
+    private func versuchspauseUebernehmen() {
+        guard manager is NETunnelProviderManager, let pause = Versuchspause.laden() else { return }
+        if zustand == .aus, regelnAktiv, pause.laeuftNoch(Date()) { fehlerMelden("error.server.noanswer") }
+        Versuchspause.loeschen()
+    }
+
+    /// Tagebuch geleert: auch die gemerkte Verbindung vergessen, außer sie läuft noch.
+    func uhrVergessen() {
+        guard zustand == .aus || zustand == .nichtEingerichtet else { return }
+        uhr = VerbindungsUhr()
+        VerbindungsUhr.loeschen()
     }
 
     /// Warum die Verbindung zuletzt endete (iOS 16+), als einfacher Satz.

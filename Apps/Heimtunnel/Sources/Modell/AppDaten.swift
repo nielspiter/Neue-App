@@ -78,8 +78,10 @@ final class AppDaten: ObservableObject {
 
     /// Ältere WireGuard-Zuhause kennen das Feld noch nicht: einmal aus den gespeicherten Einstellungen nachlesen.
     private func heimnetzNachtragen() {
-        for i in zuhause.indices where zuhause[i].art == .wireGuard && zuhause[i].nurHeimnetz == nil {
-            zuhause[i].nurHeimnetz = wireGuardKonfig(zuhause[i]).map { !$0.allesUeberZuhause }
+        for i in zuhause.indices where zuhause[i].art == .wireGuard && (zuhause[i].nurHeimnetz == nil || zuhause[i].vollerTunnel == nil) {
+            guard let konfig = wireGuardKonfig(zuhause[i]) else { continue }
+            zuhause[i].nurHeimnetz = !konfig.allesUeberZuhause
+            zuhause[i].vollerTunnel = konfig.vollerTunnel
         }
     }
 
@@ -176,9 +178,14 @@ final class AppDaten: ObservableObject {
         ablage.speichern(tagebuch, als: "tagebuch")
     }
 
-    func tagebuchLeeren() {
+    /// Löscht alles, was über Verbindungen gespeichert ist: die Einträge, die Merkzettel des WireGuard-Tunnels und die gemerkte Verbindung.
+    /// `laeuft`: Steht gerade ein Tunnel, bleibt nur sein Beginn, damit er am Ende im Tagebuch steht.
+    /// Es bleiben: Zuhause, Kennwörter, Auto-Schutz mit vertrauten WLANs, Sprache, eine laufende Pause (das sagt auch die Rückfrage).
+    func tagebuchLeeren(laeuft: Bool = false, merker: UserDefaults = .standard) {
         tagebuch.leeren()
-        ablage.speichern(tagebuch, als: "tagebuch")
+        ablage.loeschen("tagebuch")
+        VerbindungsProtokoll.leeren(laeuft: laeuft)
+        if !laeuft { VerbindungsUhr.loeschen(merker) }
     }
 
     // MARK: Speichern
@@ -210,7 +217,8 @@ final class AppDaten: ObservableObject {
             TagebuchEintrag(beginn: jetzt.addingTimeInterval($0.0), wlanName: $0.1, dauer: $0.2, geschuetzt: $0.3,
                             zuhauseName: $0.3 ? wien.name : nil, automatisch: $0.4)
         })
-        letzterBefund = WLANBefund(name: "Café Hawelka", sicherheit: .offen, anmeldeseite: .keine,
+        let zeigtAnmeldeseite = UserDefaults.standard.string(forKey: "demoZustand") == "anmeldeseite"
+        letzterBefund = WLANBefund(name: "Café Hawelka", sicherheit: .offen, anmeldeseite: zeigtAnmeldeseite ? .vermutet : .keine,
                                    zuhause: .adresseGefunden, vertraut: false)
         letztePruefung = jetzt
     }

@@ -3,7 +3,7 @@ import SwiftUI
 /// Assistent „Zuhause einrichten“ nach Abstimmung Runde 2: Astra 4-a mit dem Menüfinder aus 4-b.
 /// Seite 1: Titel groß und leicht, drei ruhige nummerierte Schritte (1 fritz.box öffnen, 2 Menüfinder als Baum im Feld,
 /// 3 Zugangsdaten notieren), Hauptknopf „Daten eintragen“, darunter der Wechsel zu IKEv2.
-/// Danach die Eingaben (Adresse, Zugang, Name) an der feinen Schritt-Linie; der letzte Halt zeigt die iOS-Abfrage vorab.
+/// Danach die Eingaben (Adresse, Zugang, Name) an der feinen Schritt-Linie; der letzte Halt kündigt die iOS-Abfrage an.
 /// FRITZ!Box per IPSec, eigener Server per IKEv2, WireGuard per QR-Code/Datei (eigenes Blatt, `WireGuardImportAnsicht`).
 struct EinrichtenAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
@@ -327,54 +327,52 @@ struct EinrichtenAnsicht: View {
     private var nameSchritt: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
             Text(T("setup.name.title")).font(HTStyle.Schrift.frage).fixedSize(horizontal: false, vertical: true)
-            feld(T("setup.name.field"), text: $eingabe.name, beispiel: T("demo.home1"))
+            nameFeld
             fehlerText(fuer: [.nameFehlt])
-            iosVorschau
-                .padding(.top, HTStyle.Mass.eng)
+            // Eine Zeile statt eines nachgebauten Dialogs: Antippen lässt sich hier nur der Knopf unten.
+            if bearbeiten == nil {
+                Text((try? AttributedString(markdown: T("setup.ios.next"))) ?? AttributedString(T("setup.ios.next")))
+                    .font(HTStyle.Schrift.zeile)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, HTStyle.Mass.eng)
+            }
         }
     }
 
-    /// Nachgebaute iOS-Abfrage, deutlich als Vorschau gekennzeichnet (Zweitprüfer). Nicht antippbar.
-    private var iosVorschau: some View {
-        VStack(alignment: .leading, spacing: HTStyle.Mass.eng) {
-            Text(T("setup.ios.preview"))
-                .font(HTStyle.Schrift.abschnitt)
-                .foregroundStyle(HTStyle.Farbe.leise)
-            VStack(spacing: 0) {
-                VStack(spacing: 4) {
-                    Text(T("setup.ios.title"))
-                        .font(HTStyle.Schrift.zeileStark)
-                        .foregroundStyle(HTStyle.Farbe.text)
-                    Text(T("setup.ios.body"))
-                        .font(HTStyle.Schrift.mini)
-                        .foregroundStyle(HTStyle.Farbe.leise)
+    /// Schon ausgefüllt, mit einem Kreuz zum Leeren.
+    private var nameFeld: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("setup.name.field")).font(HTStyle.Schrift.kleinStark).foregroundStyle(HTStyle.Farbe.text)
+            HStack(spacing: 0) {
+                TextField(T("demo.home1"), text: $eingabe.name)
+                    .autocorrectionDisabled()
+                    .font(HTStyle.Schrift.satz)
+                    .foregroundStyle(HTStyle.Farbe.text)
+                    .padding(.leading, 12)
+                    .frame(minHeight: HTStyle.Mass.minZiel)
+                    .accessibilityLabel(T("setup.name.field"))
+                if !eingabe.name.isEmpty {
+                    Button { eingabe.name = "" } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(HTStyle.Farbe.leise)
+                            .frame(width: HTStyle.Mass.minZiel, height: HTStyle.Mass.minZiel)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(T("setup.name.clear")))
                 }
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, HTStyle.Mass.abstand)
-                .padding(.vertical, 10)
-                Haarlinie()
-                HStack(spacing: 0) {
-                    Text(T("setup.ios.deny"))
-                        .font(HTStyle.Schrift.klein)
-                        .frame(maxWidth: .infinity)
-                    Rectangle().fill(HTStyle.Farbe.haar).frame(width: HTStyle.Mass.linie)
-                    Text(T("setup.ios.allow"))
-                        .font(HTStyle.Schrift.kleinStark)
-                        .frame(maxWidth: .infinity)
-                }
-                .foregroundStyle(HTStyle.Farbe.akzent)
-                .frame(minHeight: HTStyle.Mass.minZiel)
             }
-            .frame(maxWidth: HTStyle.Mass.iosAbfrage)
-            .background(HTStyle.Farbe.grund)
-            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous)
-                .stroke(HTStyle.Farbe.haar, lineWidth: HTStyle.Mass.linie))
-            .shadow(color: HTStyle.Farbe.schatten, radius: 12, x: 0, y: 6)
-            .frame(maxWidth: .infinity)
+            .background(HTStyle.Farbe.flaeche)
+            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
+            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    /// Vorschlag für den Namen: Meist gibt es nur ein Zuhause, dann reicht „FRITZ!Box“ oder „Zuhause“.
+    static func namensVorschlag(_ art: TunnelArt) -> String {
+        art == .fritzIPSec ? "FRITZ!Box" : T("route.home")
     }
 
     // MARK: Bausteine
@@ -467,6 +465,7 @@ struct EinrichtenAnsicht: View {
         }
         fehlerAnzeigen = false
         if let s = Schritt(rawValue: schritt.rawValue + 1) {
+            if s == .name, bearbeiten == nil, eingabe.name.isEmpty { eingabe.name = Self.namensVorschlag(eingabe.art) }
             schritt = s
         } else {
             Task { await fertig() }
@@ -479,7 +478,7 @@ struct EinrichtenAnsicht: View {
         // Nur für Belegbilder: `-seedDemo YES -demoSchritt 1…3` zeigt die Dateneingabe.
         let d = UserDefaults.standard
         if d.bool(forKey: "seedDemo"), bearbeiten == nil, let s = Schritt(rawValue: d.integer(forKey: "demoSchritt")), s != .anleitung {
-            eingabe = EinrichtungsEingabe(name: "", art: .fritzIPSec, serverAdresse: "abc123xyz.myfritz.net", konto: "anna",
+            eingabe = EinrichtungsEingabe(name: s == .name ? T("demo.home1") : "", art: .fritzIPSec, serverAdresse: "abc123xyz.myfritz.net", konto: "anna",
                                           kennwort: "beispiel", gruppe: "anna", geheimnis: "beispiel")
             schritt = s
             return

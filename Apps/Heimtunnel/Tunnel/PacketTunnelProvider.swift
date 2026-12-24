@@ -1,3 +1,4 @@
+import Network
 import NetworkExtension
 import WireGuardKit
 import os
@@ -6,7 +7,8 @@ import os
 /// Die Konfiguration (wg-quick-Text mit privatem Schlüssel) liegt im Schlüsselbund; das Protokoll trägt nur den persistenten Verweis.
 /// Es gibt keinen Homevia-Server: die Pakete gehen direkt vom iPhone zum Router des Nutzers.
 /// „Verbunden“ meldet sie iOS erst nach einem belegten Handschlag (`HandschlagWaechter`); reißt die Antwort ab, meldet sie `reasserting`,
-/// und iOS, App und Einstellungen zeigen „Verbindet …“ statt „Verbunden“.
+/// und iOS, App und Einstellungen zeigen „Verbindet …“ statt „Verbunden“. Bleibt das 60 s so, gibt sie den Tunnel auf: Das Internet ist wieder
+/// frei, und der Auto-Schutz versucht es mit frisch gesuchter Adresse und wachsenden Abständen neu (`Versuchspause`).
 final class PacketTunnelProvider: NEPacketTunnelProvider {
     private let log = Logger(subsystem: "com.nielspiter.heimtunnel.tunnel", category: "wireguard")
 
@@ -18,12 +20,16 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     private var antwort: ((Error?) -> Void)?
     private var zuhauseID: String?
     private var vonHand = false
+    private var notbremse = false
+    /// Kennung des Netzes beim Start.
+    private var netz = ""
 
     private lazy var adapter: WireGuardAdapter = {
         WireGuardAdapter(with: self) { [weak self] stufe, nachricht in
             switch stufe {
-            case .error: self?.log.error("\(nachricht, privacy: .public)")
-            default: self?.log.debug("\(nachricht, privacy: .public)")
+            // Kann Name und Adresse des Routers enthalten: nie offen ins Systemprotokoll.
+            case .error: self?.log.error("\(nachricht, privacy: .private)")
+            default: self?.log.debug("\(nachricht, privacy: .private)")
             }
         }
     }()
@@ -49,16 +55,54 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         }
         let id = proto.providerConfiguration?["id"] as? String
         let hand = (options?["vonHand"] as? NSNumber)?.boolValue ?? false
+        let bremse = proto.includeAllNetworks
         schlange.async {
             self.zuhauseID = id
             self.vonHand = hand
+            self.notbremse = bremse
             self.antwort = completionHandler
+            self.netzLesen { [weak self] kennung in
+                // Inzwischen abgebrochen: nichts mehr starten.
+                guard let self, self.antwort != nil else { return }
+                self.netz = kennung
+                if Versuchspause.ablehnen(Versuchspause.laden(), netz: kennung, vonHand: hand, notbremse: bremse, jetzt: Date()) {
+                    self.antworten(TunnelStartFehler.pause)
+                } else {
+                    self.starten(tunnelKonfig)
+                }
+            }
         }
+    }
+
+    /// Kennung des jetzigen Netzes, höchstens eine halbe Sekunde lang gesucht. Antwortet genau einmal, auf `schlange`.
+    private func netzLesen(_ fertig: @escaping (String) -> Void) {
+        let monitor = NWPathMonitor(), einmal = Einmal(fertig)
+        monitor.pathUpdateHandler = { einmal.antworten(NetzKennung.aus($0)) }
+        monitor.start(queue: schlange)
+        schlange.asyncAfter(deadline: .now() + 0.5) {
+            monitor.cancel()
+            einmal.antworten("")
+        }
+    }
+
+    /// Gibt die erste Antwort weiter, alle weiteren verfallen. Nur auf `schlange` benutzt.
+    private final class Einmal: @unchecked Sendable {
+        private var fertig: ((String) -> Void)?
+        init(_ fertig: @escaping (String) -> Void) { self.fertig = fertig }
+        func antworten(_ kennung: String) {
+            let f = fertig
+            fertig = nil
+            f?(kennung)
+        }
+    }
+
+    private func starten(_ tunnelKonfig: TunnelConfiguration) {
         adapter.start(tunnelConfiguration: tunnelKonfig) { [weak self] fehler in
             guard let self else { return }
             self.schlange.async {
                 if let fehler {
-                    self.log.error("Start fehlgeschlagen: \(String(describing: fehler), privacy: .public)")
+                    self.log.error("Start fehlgeschlagen: \(String(describing: fehler), privacy: .private)")
+                    self.fehlversuchMerken(stand: 0)
                     if case .dnsResolution = fehler { self.antworten(TunnelStartFehler.adresse) } else { self.antworten(TunnelStartFehler.start) }
                 } else if self.antwort != nil {
                     self.waechter = HandschlagWaechter(beginn: Date())
@@ -113,6 +157,10 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         guard var w = waechter else { return }
         let vorher = w.lage, neu = w.blick(stand, jetzt: Date())
         waechter = w
+        if w.sollAufgeben {
+            aufgeben(w)
+            return
+        }
         guard neu != vorher else { return }
         switch (vorher, neu) {
         case (.aufbau, .steht):
@@ -125,6 +173,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             takt?.cancel()
             takt = nil
             waechter = nil
+            fehlversuchMerken(stand: 0)
             adapter.stop { [weak self] _ in
                 guard let self else { return }
                 self.schlange.async { self.antworten(TunnelStartFehler.keineAntwort) }
@@ -137,6 +186,28 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         default:
             break
         }
+    }
+
+    /// 60 s ohne Antwort, obwohl Netz da ist: Tunnel ab, damit das Internet wieder geht. Mit Notbremse hält iOS es weiter an.
+    private func aufgeben(_ w: HandschlagWaechter) {
+        log.error("Zuhause antwortet seit einer Minute nicht: Tunnel beendet.")
+        takt?.cancel()
+        takt = nil
+        waechter = nil
+        VerbindungsProtokoll.sichern(VerbindungsProtokoll.beendet(VerbindungsProtokoll.laden(), jetzt: w.letzteAntwort ?? Date()))
+        fehlversuchMerken(stand: w.standDauer)
+        adapter.stop { [weak self] _ in
+            guard let self else { return }
+            self.schlange.async {
+                TunnelStartFehler.keineAntwort.merken()
+                self.cancelTunnelWithError(TunnelStartFehler.keineAntwort)
+            }
+        }
+    }
+
+    private func fehlversuchMerken(stand: TimeInterval) {
+        guard !notbremse else { return }
+        Versuchspause.nachFehlversuch(Versuchspause.laden(), netz: netz, stand: stand, jetzt: Date()).sichern()
     }
 
     private func antworten(_ fehler: TunnelStartFehler?) {

@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Markenzeichen „Der Tunnel“: eine große Röhre, bündig mit der Überschrift, in der linken Öffnung das iPhone, in der rechten das Haus.
 /// Offen: gestrichelt, oben am WLAN gerissen, Punkte entweichen. Im Aufbau: Die Wand wächst in Grafit, der Rest ist grau gestrichelt.
-/// Verbunden: grün, geschlossen, und zu Hause geht das Licht an. Gescheitert: abgebrochene Röhre, rotes Kreuz, graues Haus.
+/// Verbunden: grün, geschlossen, und zu Hause geht das Licht an. Unterbrochen: beide Enden stehen, in der Mitte klafft eine Lücke.
+/// Gescheitert: abgebrochene Röhre, rotes Kreuz, graues Haus.
 /// Jeder Zustand ist auch ohne Farbe und Bewegung erkennbar. Alle Maße kommen aus `TunnelMasse`, nichts ist nach Augenmaß gesetzt.
 /// Regel: Grün und Licht gibt es nur, wenn der Tunnel wirklich steht (`RoehrenArt.von`), auch nicht während des Aufbaus.
 struct StreckeAnsicht: View {
@@ -13,11 +14,15 @@ struct StreckeAnsicht: View {
     var nurHeimnetz = false
     /// Der letzte Versuch ist gescheitert.
     var fehler = false
+    /// Der Tunnel stand und antwortet gerade nicht.
+    var unterbrochen = false
+    /// iPhone, WLAN und Ziel unter der Röhre.
+    var mitNamen = true
     var hoehe: CGFloat = 176
     @Environment(\.accessibilityReduceMotion) private var wenigBewegung
     @Environment(\.dynamicTypeSize) private var schriftGroesse
 
-    private var art: RoehrenArt { RoehrenArt.von(zustand, fehler: fehler) }
+    private var art: RoehrenArt { RoehrenArt.von(zustand, fehler: fehler, unterbrochen: unterbrochen) }
 
     private var wlanOffen: Bool {
         guard let b = befund else { return false }
@@ -35,18 +40,15 @@ struct StreckeAnsicht: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            TimelineView(.animation(minimumInterval: 1 / 30, paused: wenigBewegung || art == .fehler)) { zeit in
-                TunnelBild(art: art, zeit: art == .steht ? 1 : 0,
-                           phase: wenigBewegung ? 0.3 : zeit.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 8) / 8,
-                           bau: Self.fuellung(.verbindet), ruhig: wenigBewegung,
-                           rand: art == .offen ? (wlanOffen ? HTStyle.Farbe.schlecht : HTStyle.Farbe.leise) : HTStyle.Farbe.offeneWand, schmal: nurHeimnetz, mitHaus: zuhauseName != nil)
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: wenigBewegung || art == .fehler || art == .unterbrochen)) { zeit in
+                bild(phase: wenigBewegung ? 0.3 : zeit.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 8) / 8)
             }
-            // Nur das Schließen ist bewegt. Reißt der Tunnel ab, ist das Grün sofort weg.
-            .animation(art == .steht && !wenigBewegung ? .linear(duration: TunnelBild.dauer) : nil, value: art)
+            // Bewegt sind nur Aufbau und Schließen. Reißt der Tunnel ab, ist das Grün sofort weg.
+            .animation(bewegung, value: art)
             .frame(height: hoehe)
             // Bei sehr großer Schrift ohne Wörter: Der Name des WLANs steht dann direkt darunter in voller Größe.
-            if !schriftGroesse.isAccessibilitySize {
-                HStack(alignment: .top, spacing: 6) {
+            if mitNamen, !schriftGroesse.isAccessibilitySize {
+                NamenReihe {
                     name(T("route.phone"), .leading)
                     name(befund?.name ?? T("route.network"), .center)
                     name(zuhauseName ?? T("route.home"), .trailing)
@@ -58,33 +60,77 @@ struct StreckeAnsicht: View {
         .accessibilityLabel(vorleseText)
     }
 
+    private var bewegung: Animation? {
+        switch art {
+        case .steht: return wenigBewegung ? .easeInOut(duration: 0.3) : .linear(duration: TunnelBild.dauer)
+        case .baut: return .easeOut(duration: 0.35)
+        case .offen, .unterbrochen, .fehler: return nil
+        }
+    }
+
+    /// Bei „Bewegung reduzieren“ ist jeder Zustand ein eigenes Bild, das überblendet; sonst wächst dasselbe Bild weiter.
+    private func bild(phase: Double) -> some View {
+        ZStack {
+            TunnelBild(art: art, zeit: art == .steht ? 1 : 0, riss: art == .offen ? 1 : 0, phase: phase, ruhig: wenigBewegung,
+                       rand: wlanOffen ? HTStyle.Farbe.schlecht : HTStyle.Farbe.leise, schmal: nurHeimnetz, mitHaus: zuhauseName != nil)
+                .id(wenigBewegung ? "\(art)" : "bewegt")
+                .transition(.opacity)
+        }
+    }
+
     private var vorleseText: String {
-        guard art == .steht else { return T(art == .baut ? "start.state.connecting" : "route.a11y.off") }
+        guard art == .steht else { return T(art == .baut ? "start.state.connecting" : (art == .unterbrochen ? "route.a11y.lost" : "route.a11y.off")) }
         if nurHeimnetz { return T("start.sentence.homeonly", zuhauseName ?? T("route.home")) }
         return T("route.a11y.on", zuhauseName ?? T("route.home"))
     }
 
-    /// Lange Namen brechen um, statt kleiner zu werden als die Nachbarwörter.
+    /// Lange Namen brechen am Leerzeichen um, statt kleiner zu werden als die Nachbarwörter.
     private func name(_ text: String, _ seite: Alignment) -> some View {
-        Text(text)
+        Text(text.nurAmLeerzeichen)
             .font(HTStyle.Schrift.herkunft)
             .foregroundStyle(HTStyle.Farbe.text)
             .lineLimit(2)
             .truncationMode(.tail)
             .multilineTextAlignment(seite == .leading ? .leading : (seite == .trailing ? .trailing : .center))
-            .frame(maxWidth: .infinity, alignment: seite)
+    }
+}
+
+/// Drei Wörter unter der Röhre: links unter dem iPhone, mittig unter dem WLAN, rechts unter dem Haus. Die Mitte bleibt auch bei langen Namen
+/// die Mitte, und keiner reicht in den Nachbarn.
+struct NamenReihe: Layout {
+    static let anteile: [CGFloat] = [0.3, 0.29, 0.355]
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let breite = proposal.width ?? 335
+        let hoehen = subviews.enumerated().map { $1.sizeThatFits(ProposedViewSize(width: breite * Self.anteile[min($0, 2)], height: nil)).height }
+        return CGSize(width: breite, height: hoehen.max() ?? 0)
+    }
+
+    func placeSubviews(in rahmen: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let stellen: [(CGFloat, UnitPoint)] = [(rahmen.minX, .topLeading), (rahmen.midX, .top), (rahmen.maxX, .topTrailing)]
+        for (i, wort) in subviews.enumerated() where i < 3 {
+            wort.place(at: CGPoint(x: stellen[i].0, y: rahmen.minY), anchor: stellen[i].1,
+                       proposal: ProposedViewSize(width: rahmen.width * Self.anteile[i], height: nil))
+        }
+    }
+}
+
+extension String {
+    /// „FRITZ!Box Wien“ bricht nur am Leerzeichen, nie nach dem Ausrufezeichen und nie mitten im Wort.
+    var nurAmLeerzeichen: String {
+        split(separator: " ", omittingEmptySubsequences: false).map { wort in wort.map { String($0) }.joined(separator: "\u{2060}") }.joined(separator: " ")
     }
 }
 
 /// Was die Röhre zeigt.
 enum RoehrenArt: Equatable, CaseIterable {
-    case offen, baut, steht, fehler
+    case offen, baut, steht, unterbrochen, fehler
 
     /// Geschlossen und grün nur bei `.verbunden`: weder im Aufbau noch beim Trennen oder nach einem Fehler.
-    static func von(_ z: TunnelZustand, fehler: Bool) -> RoehrenArt {
+    static func von(_ z: TunnelZustand, fehler: Bool, unterbrochen: Bool = false) -> RoehrenArt {
         switch z {
         case .verbunden: return .steht
-        case .verbindet: return .baut
+        case .verbindet: return unterbrochen ? .unterbrochen : .baut
         case .trennt: return .offen
         case .aus, .nichtEingerichtet: return fehler ? .fehler : .offen
         }
@@ -96,9 +142,10 @@ enum RoehrenArt: Equatable, CaseIterable {
 /// Lage aller Teile der Zeichnung in pt, aus Breite und Höhe gerechnet. Getestet: Kein Zeichen und kein Punkt berührt eine Linie, und die
 /// Röhre schließt links und rechts mit dem Text ab, auch auf dem kleinsten iPhone.
 struct TunnelMasse {
-    /// Unter 150 pt Höhe gilt die kleine Ausführung (Bezahlseite).
+    /// Vier Größen: 176 pt (Unterwegs), 136 pt (Unterwegs auf dem kleinen iPhone), 112 pt (Bezahlseite, größte Schrift auf dem kleinen iPhone)
+    /// und 68 pt (Bezahlseite auf dem kleinen iPhone). Unter 130 pt mit feineren Linien.
     let klein: Bool
-    /// Halbe Breite und halbe Höhe einer Öffnung (groß 60 × 150, klein 36 × 84).
+    /// Halbe Breite und halbe Höhe einer Öffnung.
     let halbBreit: CGFloat
     let halbHoch: CGFloat
     /// Mitte der linken und rechten Öffnung und ihre Höhe im Bild.
@@ -116,18 +163,19 @@ struct TunnelMasse {
     static let strich: CGFloat = 3
 
     init(_ groesse: CGSize) {
-        klein = groesse.height < 150
-        halbBreit = klein ? 18 : 30
-        halbHoch = klein ? 42 : 75
+        let h = groesse.height, winzig = h < 90, mittel = h >= 130 && h < 150
+        klein = h < 130
+        halbBreit = winzig ? 14 : (klein ? 18 : (mittel ? 26 : 30))
+        halbHoch = winzig ? 28 : (klein ? 42 : (mittel ? 55 : 75))
         let rand = HTStyle.Mass.rand + Self.strich / 2
         links = rand + halbBreit
         rechts = groesse.width - rand - halbBreit
-        mitte = groesse.height - halbHoch - Self.strich / 2
-        punkt = klein ? 4 : 5
-        riss = klein ? 16 : 24
-        kante = klein ? 5 : 9
-        telefon = klein ? CGSize(width: 11, height: 20) : CGSize(width: 22, height: 40)
-        haus = klein ? 18 : 34
+        mitte = h - halbHoch - Self.strich / 2
+        punkt = winzig ? 3.5 : (klein ? 4 : 5)
+        riss = winzig ? 14 : (klein ? 16 : 24)
+        kante = winzig ? 4 : (klein ? 5 : 9)
+        telefon = winzig ? CGSize(width: 8, height: 15) : (klein ? CGSize(width: 11, height: 20) : (mittel ? CGSize(width: 18, height: 33) : CGSize(width: 22, height: 40)))
+        haus = winzig ? 12.5 : (klein ? 18 : (mittel ? 28 : 34))
     }
 
     var oben: CGFloat { mitte - halbHoch }
@@ -186,25 +234,32 @@ struct HausBild: View {
     }
 }
 
-/// Zeichnung der Röhre. `zeit` läuft beim Verbinden von 0 nach 1: Erst wächst das Grün in 0,9 s vom iPhone zum Haus, dann geht dort in
-/// 0,4 s das Licht an.
+/// Zeichnung der Röhre. Beim Verbinden schließt sich zuerst die undichte Stelle (`riss` 1 → 0) und die Wand steht ein Stück weit. Weiter wächst
+/// sie erst, wenn der Tunnel wirklich steht: `zeit` läuft dann von 0 nach 1, in 0,9 s vom iPhone zum Haus, dann geht dort in 0,4 s das Licht an.
 struct TunnelBild: View, Animatable {
     let art: RoehrenArt
     var zeit: CGFloat
-    /// 0…1, läuft im Kreis: Weg der Punkte und Wachsen der Wand im Aufbau.
+    /// 1 = undichte Stelle offen, 0 = zu.
+    var riss: CGFloat
+    /// 0…1, läuft im Kreis: Weg der Punkte und Lauf der Striche im Aufbau.
     let phase: Double
-    /// Länge der Wand im Aufbau, wenn sich nichts bewegen soll.
-    let bau: CGFloat
     let ruhig: Bool
     let rand: Color
     let schmal: Bool
     let mitHaus: Bool
 
     static let dauer = 1.3
+    /// So weit steht die Wand im Aufbau. Kein Fortschritt: Wie weit iOS ist, erfährt die App nicht.
+    static let bau: CGFloat = 0.38
+    /// Lücke des unterbrochenen Tunnels.
+    static let luecke: CGFloat = 40
 
-    var animatableData: CGFloat {
-        get { zeit }
-        set { zeit = newValue }
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(zeit, riss) }
+        set {
+            zeit = newValue.first
+            riss = newValue.second
+        }
     }
 
     /// Wie weit das Grün ist und wie hell das Licht, zu jedem Zeitpunkt der Bewegung.
@@ -224,14 +279,19 @@ struct TunnelBild: View, Animatable {
             let innen = art.istGruen ? HTStyle.Farbe.roehreInnen : HTStyle.Farbe.roehreBau
             let voll = StrokeStyle(lineWidth: TunnelMasse.strich, lineCap: .round, lineJoin: .round)
             let duenn = StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
-            let gestrichelt = StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: m.klein ? [6, 6] : [8, 8])
+            // Im Aufbau wandern die Striche zum Haus: Es tut sich etwas, ohne einen Fortschritt vorzugeben.
+            let takt: CGFloat = m.klein ? 6 : 8, lauf = art == .baut && !ruhig ? -CGFloat(phase) * takt * 2 * 10 : 0
+            let gestrichelt = StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [takt, takt], dashPhase: lauf)
+            /// Wie weit die undichte Stelle offen ist. Sie schließt sich vor allem anderen.
+            let spalt = max(0, 1 - (1 - riss) * 4)
 
             /// Bis hierher steht die Wand.
             let ende: CGFloat
             switch art {
             case .offen: ende = m.links
-            case .baut: ende = m.links + laenge * (ruhig ? bau * 0.8 : 0.12 + 0.5 * CGFloat((phase * 3).truncatingRemainder(dividingBy: 1)))
-            case .steht: ende = m.links + laenge * stand.zu
+            case .baut: ende = m.links + laenge * Self.bau
+            case .steht: ende = m.links + laenge * (Self.bau + (1 - Self.bau) * stand.zu)
+            case .unterbrochen: ende = m.loch - Self.luecke / 2
             case .fehler: ende = m.links + laenge * 0.62
             }
 
@@ -248,33 +308,51 @@ struct TunnelBild: View, Animatable {
                 ctx.fill(Path(ellipseIn: CGRect(x: x - m.punkt, y: y - m.punkt, width: 2 * m.punkt, height: 2 * m.punkt)), with: .color(farbe))
             }
 
-            // Innenraum, so weit die Röhre schon reicht.
-            if art == .fehler {
-                let zacke = m.halbHoch / 7.5
-                var bruch = Path()
-                bruch.addLines([CGPoint(x: ende, y: oben), CGPoint(x: ende - 0.9 * zacke, y: oben + hoch * 0.5),
-                                CGPoint(x: ende + 0.3 * zacke, y: oben + hoch * 0.9), CGPoint(x: ende - 1.1 * zacke, y: oben + hoch * 1.35),
-                                CGPoint(x: ende, y: unten)])
-                var flaeche = bruch
-                flaeche.addLine(to: CGPoint(x: m.links, y: unten))
-                flaeche.addLine(to: CGPoint(x: m.links, y: oben))
+            /// Abgerissene Kante bei `x`; `seite` 1: nach rechts offen, -1: nach links.
+            func bruchkante(_ x: CGFloat, _ seite: CGFloat) -> Path {
+                let zacke = m.halbHoch / 7.5 * seite
+                var p = Path()
+                p.addLines([CGPoint(x: x, y: oben), CGPoint(x: x - 0.9 * zacke, y: oben + hoch * 0.5),
+                            CGPoint(x: x + 0.3 * zacke, y: oben + hoch * 0.9), CGPoint(x: x - 1.1 * zacke, y: oben + hoch * 1.35),
+                            CGPoint(x: x, y: unten)])
+                return p
+            }
+            func stueck(von anfang: CGFloat, bis x: CGFloat, _ seite: CGFloat) {
+                let kante = bruchkante(x, seite)
+                var flaeche = kante
+                flaeche.addLine(to: CGPoint(x: anfang, y: unten))
+                flaeche.addLine(to: CGPoint(x: anfang, y: oben))
                 flaeche.closeSubpath()
                 ctx.fill(flaeche, with: .color(innen))
-                ctx.stroke(bruch, with: .color(farbe), style: duenn)
+                ctx.stroke(kante, with: .color(farbe), style: duenn)
+            }
+
+            // Innenraum, so weit die Röhre schon reicht.
+            if art == .fehler {
+                stueck(von: m.links, bis: ende, 1)
+            } else if art == .unterbrochen {
+                let drueben = m.loch + Self.luecke / 2
+                stueck(von: m.links, bis: ende, 1)
+                stueck(von: m.rechts, bis: drueben, -1)
+                ctx.stroke(strich(drueben, oben, m.rechts, oben), with: .color(farbe), style: voll)
+                ctx.stroke(strich(drueben, unten, m.rechts, unten), with: .color(farbe), style: voll)
             } else if ende > m.links + 1 {
                 ctx.fill(oeffnung(ende), with: .color(innen))
                 ctx.fill(Path(CGRect(x: m.links, y: oben, width: ende - m.links, height: 2 * hoch)), with: .color(innen))
             }
-            // Noch offener Teil: gestrichelt. Gerissen ist er nur ohne Tunnel, nicht mehr, sobald gebaut wird.
-            if art == .offen {
-                ctx.stroke(strich(m.links, oben, m.loch - m.riss, oben), with: .color(rand), style: gestrichelt)
-                ctx.stroke(strich(m.loch + m.riss, oben, m.rechts, oben), with: .color(rand), style: gestrichelt)
-                ctx.stroke(strich(m.links, unten, m.rechts, unten), with: .color(rand), style: gestrichelt)
-                for seite in [CGFloat(-1), 1] {
-                    ctx.stroke(strich(m.loch + seite * m.riss, oben, m.loch + seite * (m.riss - m.kante), oben - m.kante * 1.6), with: .color(rand), style: duenn)
+            // Noch offener Teil: gestrichelt, mit der undichten Stelle, solange nicht gebaut wird.
+            if art == .offen || ((art == .baut || art == .steht) && !fertig) {
+                let weit = m.riss * spalt
+                if spalt > 0.01, ende < m.loch - weit {
+                    ctx.stroke(strich(ende, oben, m.loch - weit, oben), with: .color(rand), style: gestrichelt)
+                    ctx.stroke(strich(m.loch + weit, oben, m.rechts, oben), with: .color(rand), style: gestrichelt)
+                    for seite in [CGFloat(-1), 1] {
+                        ctx.stroke(strich(m.loch + seite * weit, oben, m.loch + seite * (weit - m.kante * spalt), oben - m.kante * 1.6 * spalt),
+                                   with: .color(rand), style: duenn)
+                    }
+                } else {
+                    ctx.stroke(strich(ende, oben, m.rechts, oben), with: .color(rand), style: gestrichelt)
                 }
-            } else if art != .fehler, !fertig {
-                ctx.stroke(strich(ende, oben, m.rechts, oben), with: .color(rand), style: gestrichelt)
                 ctx.stroke(strich(ende, unten, m.rechts, unten), with: .color(rand), style: gestrichelt)
             }
             if ende > m.links + 1 {
@@ -286,7 +364,8 @@ struct TunnelBild: View, Animatable {
             ctx.stroke(oeffnung(m.links), with: .color(art == .offen ? rand : farbe), style: art == .offen ? gestrichelt : voll)
             if art != .fehler {
                 ctx.fill(oeffnung(m.rechts), with: .color(HTStyle.Farbe.grund))
-                ctx.stroke(oeffnung(m.rechts), with: .color(fertig ? farbe : rand), style: fertig ? voll : gestrichelt)
+                let zu = fertig || art == .unterbrochen
+                ctx.stroke(oeffnung(m.rechts), with: .color(zu ? farbe : rand), style: zu ? voll : gestrichelt)
             }
 
             switch art {
@@ -301,7 +380,7 @@ struct TunnelBild: View, Animatable {
                         punkt(m.loch, m.mitte - weg * (m.mitte - m.punkt - 1), rand.opacity(1 - Double(weg) * 0.7))
                     }
                 }
-            case .baut:
+            case .baut, .unterbrochen:
                 break
             case .steht where fertig:
                 for i in 0..<4 {
@@ -316,7 +395,7 @@ struct TunnelBild: View, Animatable {
                     weg.addLine(to: CGPoint(x: m.loch - 14, y: y))
                     weg.addQuadCurve(to: CGPoint(x: m.loch, y: y - 14), control: CGPoint(x: m.loch, y: y))
                     weg.addLine(to: CGPoint(x: m.loch, y: 4))
-                    ctx.stroke(weg, with: .color(rand), style: gestrichelt)
+                    ctx.stroke(weg, with: .color(HTStyle.Farbe.offeneWand), style: gestrichelt)
                 }
             case .steht:
                 break

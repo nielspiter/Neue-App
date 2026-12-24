@@ -349,6 +349,7 @@ struct VertrauteWLANsAnsicht: View {
 /// Tagebuch & Speicher: was die App wo speichert, wie viele Tagebuch-Einträge es gibt, Tagebuch leeren.
 struct SpeicherAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
+    @EnvironmentObject private var tunnel: TunnelController
     @State private var leerenFragen = false
 
     var body: some View {
@@ -360,14 +361,14 @@ struct SpeicherAnsicht: View {
                     .accessibilityAddTraits(.isHeader)
                 satz(T("diary.local"))
                 satz(T("profile.storage.count", String(daten.tagebuch.eintraege.count)))
+                satz(T("profile.storage.notes"))
                 satz(T("setup.access.privacy"))
                 satz(T("profile.storage.nothing"))
-                if !daten.tagebuch.eintraege.isEmpty {
-                    Button(T("diary.clear")) { leerenFragen = true }
-                        .font(HTStyle.Schrift.zeileMittel)
-                        .foregroundStyle(HTStyle.Farbe.schlecht)
-                        .frame(minHeight: HTStyle.Mass.minZiel)
-                }
+                // Immer da: Die Merkzettel des WireGuard-Tunnels gibt es auch ohne Einträge und ohne Plus.
+                Button(T("diary.clear")) { leerenFragen = true }
+                    .font(HTStyle.Schrift.zeileMittel)
+                    .foregroundStyle(HTStyle.Farbe.schlecht)
+                    .frame(minHeight: HTStyle.Mass.minZiel)
             }
             .padding(.horizontal, HTStyle.Mass.rand)
             .padding(.top, HTStyle.Mass.eng)
@@ -378,8 +379,10 @@ struct SpeicherAnsicht: View {
         .toolbarBackground(HTStyle.Farbe.grund, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(T("diary.clear.title"), isPresented: $leerenFragen, titleVisibility: .visible) {
-            Button(T("diary.clear.confirm"), role: .destructive) { daten.tagebuchLeeren() }
+            Button(T("diary.clear.confirm"), role: .destructive) { TunnelBedienung.tagebuchLeeren(daten: daten, tunnel: tunnel) }
             Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("diary.clear.keeps"))
         }
     }
 

@@ -346,12 +346,15 @@ final class Runde5Tests: XCTestCase {
         }
     }
 
-    /// Kleines iPhone: Im Fehlerfall und bei größter Schrift weicht das Bild dem Text, sonst bleibt es groß.
+    /// Runde 6, D2: Die Röhre ist in jedem Zustand gleich hoch; nur Gerät und Schrift entscheiden. (Runde 5 machte sie im Fehlerfall kleiner.)
     func testRoehreMachtPlatzAufDemKleinenIPhone() {
-        XCTAssertEqual(StartAnsicht.roehrenHoehe(500, gross: false, gescheitert: false), 176)
-        XCTAssertEqual(StartAnsicht.roehrenHoehe(500, gross: true, gescheitert: false), 112)
-        XCTAssertEqual(StartAnsicht.roehrenHoehe(470, gross: false, gescheitert: true), 112)
-        XCTAssertEqual(StartAnsicht.roehrenHoehe(650, gross: true, gescheitert: true), 176)
+        XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: false, gross: false), 176)
+        XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: false, gross: true), 176)
+        XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: true, gross: false), 136)
+        XCTAssertEqual(StartAnsicht.roehrenHoehe(klein: true, gross: true), 112)
+        // iPhone SE und mini klein, ab 6,1 Zoll groß (gemessen von oben bis zur Menüleiste).
+        for hoehe in [590.0, 671] as [CGFloat] { XCTAssertTrue(StartAnsicht.istKlein(hoehe)) }
+        for hoehe in [702.0, 721, 800] as [CGFloat] { XCTAssertFalse(StartAnsicht.istKlein(hoehe)) }
     }
 
     /// D2: Das Licht geht erst an, wenn das Grün das Haus erreicht hat, und braucht 0,4 s.

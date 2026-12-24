@@ -38,6 +38,8 @@ struct WireGuardStand: Equatable {
 ///   Anklopfversuche) und 25 s lang gar nichts zurückkam. Ein lebendes Zuhause bestätigt spätestens nach 10 s.
 /// - **Schlaf:** Lag zwischen zwei Blicken eine Pause, beginnt das Warten neu.
 /// - **Wieder da:** Sobald etwas zurückkommt, steht der Tunnel wieder.
+/// - **Aufgeben:** Ein abgerissener Tunnel hält alle Wege fest, im iPhone lädt dann nichts. Bleibt er 60 s lang abgerissen, obwohl Netz da
+///   ist, gibt ihn die Erweiterung auf (`sollAufgeben`). Ohne Netz zählt die Zeit nicht: Da gäbe es nichts freizugeben.
 struct HandschlagWaechter {
     enum Lage: Equatable { case aufbau, steht, abgerissen, gescheitert }
 
@@ -46,6 +48,8 @@ struct HandschlagWaechter {
     static let genugGesendet: UInt64 = 750
     /// Länger als das zwischen zwei Blicken heißt: Das iPhone hat geschlafen.
     static let schlaf: TimeInterval = 20
+    /// So lange darf ein abgerissener Tunnel das Internet festhalten.
+    static let aufgebenFrist: TimeInterval = 60
 
     private(set) var lage: Lage = .aufbau
     /// Wann das Zuhause zuletzt etwas geschickt hat, soweit gesehen.
@@ -57,6 +61,19 @@ struct HandschlagWaechter {
     private var wartet: (seit: Date, ab: UInt64)?
     /// So oft hintereinander ohne Auskunft (kein Netz: WireGuard ist dann angehalten).
     private var stumm = 0
+    /// Seit wann der Tunnel abgerissen ist und das iPhone dabei Netz hat.
+    private var abgerissenMitNetz: Date?
+    /// Seit wann der Tunnel steht (erster belegter Handschlag).
+    private(set) var stehtSeit: Date?
+
+    /// 60 s abgerissen, obwohl Netz da ist: Tunnel beenden, damit das Internet wieder geht.
+    private(set) var sollAufgeben = false
+
+    /// Wie lange der Tunnel nachweislich stand.
+    var standDauer: TimeInterval {
+        guard let stehtSeit, let letzteAntwort else { return 0 }
+        return max(0, letzteAntwort.timeIntervalSince(stehtSeit))
+    }
 
     init(beginn: Date) { self.beginn = beginn }
 
@@ -71,14 +88,28 @@ struct HandschlagWaechter {
             if let stand, stand.handschlag != nil {
                 vorher = stand
                 letzteAntwort = jetzt
+                stehtSeit = jetzt
                 lage = .steht
             } else if jetzt.timeIntervalSince(beginn) >= Self.aufbauFrist {
                 lage = .gescheitert
             }
         case .steht, .abgerissen:
             weiter(stand, jetzt: jetzt)
+            fristPruefen(netz: stand != nil, jetzt: jetzt)
         }
         return lage
+    }
+
+    private mutating func fristPruefen(netz: Bool, jetzt: Date) {
+        // Ohne Netz oder nach einem Schlaf beginnt die Frist neu.
+        let geschlafen = letzterBlick.map { jetzt.timeIntervalSince($0) > Self.schlaf } ?? false
+        guard lage == .abgerissen, netz else {
+            abgerissenMitNetz = nil
+            sollAufgeben = false
+            return
+        }
+        if abgerissenMitNetz == nil || geschlafen { abgerissenMitNetz = jetzt }
+        sollAufgeben = abgerissenMitNetz.map { jetzt.timeIntervalSince($0) >= Self.aufgebenFrist } ?? false
     }
 
     private mutating func weiter(_ stand: WireGuardStand?, jetzt: Date) {
@@ -115,7 +146,7 @@ struct HandschlagWaechter {
 
 /// Warum die Erweiterung den Tunnel nicht aufbauen konnte. App und Erweiterung kennen dieselben Nummern.
 enum TunnelStartFehler: Int, Error, CustomNSError {
-    case keineKonfiguration = 1, schluesselbund, ungueltig, start, keineAntwort, adresse, abgebrochen
+    case keineKonfiguration = 1, schluesselbund, ungueltig, start, keineAntwort, adresse, abgebrochen, pause
 
     static let errorDomain = "HomeviaTunnel"
     var errorCode: Int { rawValue }
@@ -125,7 +156,8 @@ enum TunnelStartFehler: Int, Error, CustomNSError {
         switch self {
         case .keineKonfiguration, .schluesselbund, .ungueltig: return "error.config.invalid"
         case .start: return "error.connection.failed"
-        case .keineAntwort: return "error.server.noanswer"
+        // In der Pause zwischen zwei Versuchen gilt weiter, was der letzte ergab.
+        case .keineAntwort, .pause: return "error.server.noanswer"
         case .adresse: return "error.server.notfound"
         case .abgebrochen: return nil
         }
@@ -138,7 +170,7 @@ extension TunnelStartFehler {
         let nummer: Int
         let zeit: Date
     }
-    private static let konto = "letzterstartfehler"
+    static let konto = "letzterstartfehler"
 
     func merken(jetzt: Date = Date()) {
         guard let data = try? JSONEncoder().encode(Zettel(nummer: rawValue, zeit: jetzt)) else { return }

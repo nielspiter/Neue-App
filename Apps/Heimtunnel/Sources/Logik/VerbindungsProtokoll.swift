@@ -42,8 +42,12 @@ enum VerbindungsProtokoll {
          kSecAttrAccount as String: konto]
     }
 
+    /// Nur in Tests gesetzt: statt des Schlüsselbunds (ein unsignierter Testlauf hat keinen).
+    static var testAblage: [String: Data]?
+
     /// Kleine Ablage, die App und Erweiterung teilen.
     static func daten(_ konto: String) -> Data? {
+        if let testAblage { return testAblage[konto] }
         var q = basis(konto)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -52,7 +56,19 @@ enum VerbindungsProtokoll {
         return data
     }
 
+    static func loeschen(_ konto: String) {
+        guard testAblage == nil else {
+            testAblage?[konto] = nil
+            return
+        }
+        SecItemDelete(basis(konto) as CFDictionary)
+    }
+
     static func ablegen(_ data: Data, konto: String) {
+        guard testAblage == nil else {
+            testAblage?[konto] = data
+            return
+        }
         let eintrag = basis(konto)
         let status = SecItemUpdate(eintrag as CFDictionary, [kSecValueData as String: data] as CFDictionary)
         guard status == errSecItemNotFound else { return }
@@ -69,6 +85,15 @@ enum VerbindungsProtokoll {
     static func sichern(_ liste: [ProtokollEintrag]) {
         guard let data = try? JSONEncoder().encode(liste) else { return }
         ablegen(data, konto: konto)
+    }
+
+    /// Alles vergessen, was der WireGuard-Tunnel sich gemerkt hat: Zeiten, letzter Fehler, Abstand der Versuche. Läuft gerade eine
+    /// Verbindung, bleibt nur ihr Beginn stehen, sonst fehlte sie später im Tagebuch.
+    static func leeren(laeuft: Bool) {
+        let rest = aufteilen(laden(), laeuft: laeuft).rest
+        if rest.isEmpty { loeschen(konto) } else { sichern(rest) }
+        loeschen(TunnelStartFehler.konto)
+        Versuchspause.loeschen()
     }
 
     /// App: abgeschlossene Verbindungen abholen (und aus dem Protokoll entfernen).

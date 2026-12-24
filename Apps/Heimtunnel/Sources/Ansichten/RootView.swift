@@ -63,7 +63,8 @@ struct RootView: View {
                                  zeigeBezahlseite: { zeigeBezahlseite = true },
                                  zeigeZuhause: { tab = "homes" },
                                  zeigeZugang: { bearbeiten = $0 },
-                                 zeigeEinstellungen: { tab = "profile" })
+                                 zeigeEinstellungen: { tab = "profile" },
+                                 netzDa: netz.netzDa)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

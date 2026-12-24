@@ -1,0 +1,77 @@
+import Foundation
+
+/// „Bin ich gerade geschützt?“ in einer Zeile, bei jeder Störung direkt unter dem Titel. Rein und als Tabelle getestet (`SchutzlageTests`).
+/// Sagt nie mehr, als belegt ist: „angehalten“ nur, wenn iOS die Notbremse wirklich eingeschaltet hat und einen Tunnel aufbauen will.
+enum Schutzlage: String, CaseIterable {
+    /// Notbremse: Internet angehalten, bis der Tunnel steht.
+    case angehalten
+    /// Tunnel hängt und nimmt nachweislich allen Verkehr auf: Es lädt nichts.
+    case still
+    /// Tunnel hängt; ob alles hindurch müsste, ist nicht belegt.
+    case unterbrochen
+    /// Tunnel hängt, er trug aber nur das Heimnetz.
+    case direkt
+    /// Kein Tunnel in einem WLAN ohne Kennwort, mit alter Verschlüsselung, mit Kennwort, in einem vertrauten WLAN, im Mobilfunk.
+    case offen, schwach, kennwort, vertraut, mobilfunk
+    /// Kein Tunnel, Netz unbekannt.
+    case ohne
+    case keinNetz
+
+    var key: String { "schutz." + rawValue }
+
+    /// Kürzer für sehr große Schrift.
+    var kurzKey: String {
+        switch self {
+        case .offen, .schwach: return "schutz.kurz.ungeschuetzt"
+        case .angehalten: return "schutz.kurz.angehalten"
+        case .kennwort, .mobilfunk, .vertraut, .ohne: return "schutz.ohne"
+        case .still, .unterbrochen, .direkt, .keinNetz: return key
+        }
+    }
+
+    /// Rot, wo Daten ungeschützt hinausgehen oder hinausgehen könnten.
+    var istRot: Bool {
+        switch self {
+        case .offen, .schwach, .unterbrochen: return true
+        case .angehalten, .still, .direkt, .kennwort, .vertraut, .mobilfunk, .ohne, .keinNetz: return false
+        }
+    }
+
+    /// `haelt`: Die Notbremse ist bei iOS an und iOS baut gerade einen Tunnel auf oder will es gleich. `belegt`: Der Tunnel nimmt
+    /// nachweislich alles auf. nil: Titel und Bild sagen es schon (Start ohne Störung, Aufbau, verbunden).
+    static func von(_ z: TunnelZustand, unterbrochen: Bool, gescheitert: Bool, haelt: Bool, belegt: Bool, nurHeimnetz: Bool,
+                    netzDa: Bool, befund: WLANBefund?) -> Schutzlage? {
+        switch z {
+        case .verbunden, .trennt:
+            return nil
+        case .verbindet:
+            if !netzDa { return .keinNetz }
+            if haelt { return .angehalten }
+            guard unterbrochen else { return nil }
+            if nurHeimnetz { return .direkt }
+            return belegt ? .still : .unterbrochen
+        case .aus, .nichtEingerichtet:
+            if gescheitert, !netzDa { return .keinNetz }
+            if haelt { return .angehalten }
+            guard gescheitert else { return nil }
+            switch befund?.sicherheit {
+            case .offen: return .offen
+            case .wep: return .schwach
+            case .wpaPersonal, .wpaEnterprise: return befund?.vertraut == true ? .vertraut : .kennwort
+            case .keinWLAN: return .mobilfunk
+            case .unbekannt, nil: return .ohne
+            }
+        }
+    }
+
+    /// Hält die Notbremse gerade an? Nur im Aufbau oder wenn iOS den Tunnel hier von selbst starten will, nie in der Pause oder im
+    /// vertrauten WLAN.
+    static func haelt(notbremse: Bool, nurHeimnetz: Bool, zustand: TunnelZustand, auto: TunnelBedienung.AutoStand) -> Bool {
+        guard notbremse, !nurHeimnetz else { return false }
+        switch zustand {
+        case .verbindet: return true
+        case .aus: return auto == .startetGleich || auto == .versucht
+        case .verbunden, .trennt, .nichtEingerichtet: return false
+        }
+    }
+}

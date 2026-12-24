@@ -44,6 +44,8 @@ struct HomeTunnel: Codable, Identifiable, Equatable, Hashable {
     var angelegt: Date
     /// WireGuard: true = nur das Heimnetz läuft durch den Tunnel, das Internet direkt. nil = alles oder (ältere Einträge) unbekannt.
     var nurHeimnetz: Bool?
+    /// WireGuard: true = IPv4 und IPv6 laufen nachweislich durch den Tunnel. nil bei IPSec/IKEv2: Dort bestimmt es der Router, die App erfährt es nicht.
+    var vollerTunnel: Bool?
 
     init(id: UUID = UUID(), name: String, art: TunnelArt, serverAdresse: String, konto: String, gruppe: String,
          passwortRef: KeychainRef? = nil, geheimnisRef: KeychainRef? = nil, angelegt: Date = Date()) {
@@ -65,6 +67,7 @@ struct HomeTunnel: Codable, Identifiable, Equatable, Hashable {
         var home = HomeTunnel(id: id, name: n.isEmpty ? ersatzName : n, art: .wireGuard,
                               serverAdresse: konfig.serverName ?? "", konto: "", gruppe: "")
         home.nurHeimnetz = !konfig.allesUeberZuhause
+        home.vollerTunnel = konfig.vollerTunnel
         return home
     }
 

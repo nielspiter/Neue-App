@@ -2,12 +2,13 @@ import SwiftUI
 
 /// Tagebuch (Plus) nach Abstimmung Runde 2: Astra 5-a. Titel „Tagebuch“, darunter „Nur auf diesem iPhone gespeichert.“ und der Satz,
 /// dass nur aufgezeichnete Verbindungen erscheinen. Je Kalendertag eine Gruppe („Heute · 14. Dezember“), beim neuesten Tag die
-/// verbundene Zeit groß und leicht („1 Std. 10 Min.“), darunter die Einträge mit Zeitspanne, Dauer, Ort (WLAN), Zuhause und
+/// Zeit im Tunnel groß und leicht („1:10 Std.“), darunter die Einträge mit Zeitspanne, Dauer, Ort (WLAN), Zuhause und
 /// „Von Hand“ / „Automatisch“. Ehrlich: keine Datenmengen (iOS liefert sie für das eingebaute VPN nicht), keine Quote „x von y“.
 /// Fuß: Teilen (Tabelle) und Löschen. Höchstens 500 Einträge.
 struct TagebuchAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var plus: PlusStore
+    @EnvironmentObject private var tunnel: TunnelController
     /// Welcher Tag „Heute“ heißt (wechselt um Mitternacht mit, siehe `TagWechsel`).
     let heute: Date
     let zeigeBezahlseite: () -> Void
@@ -37,8 +38,10 @@ struct TagebuchAnsicht: View {
             .background(HTStyle.Farbe.grund)
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog(T("diary.clear.title"), isPresented: $leerenFragen, titleVisibility: .visible) {
-                Button(T("diary.clear.confirm"), role: .destructive) { daten.tagebuchLeeren() }
+                Button(T("diary.clear.confirm"), role: .destructive) { TunnelBedienung.tagebuchLeeren(daten: daten, tunnel: tunnel) }
                 Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("diary.clear.keeps"))
             }
         }
     }
@@ -111,7 +114,20 @@ struct TagebuchAnsicht: View {
         }
     }
 
-    /// Was die große Zahl misst: „Heute geschützt“. Lief nur das Heimnetz durch den Tunnel, war das kein Schutz fürs Internet.
+    /// Bei sehr großer Schrift sagt schon die Zeile über der Zahl „Gestern“: Der Tag heißt dann nur „23. Dezember“.
+    static func tagKurz(_ tag: Date) -> String {
+        tag.formatted(.dateTime.day().month(.wide).locale(AppLanguageChoice.locale))
+    }
+
+    /// Was die roten Striche im Balken sind: „ohne Tunnel“, bei mehreren mit Zahl davor.
+    static func rotText(_ g: TagesGruppe) -> String? {
+        let zahl = g.eintraege.filter { !$0.geschuetzt }.count
+        guard zahl > 0 else { return nil }
+        return (zahl > 1 ? "\(zahl)\u{00A0}× " : "") + T("diary.unprotected")
+    }
+
+    /// Was die große Zahl misst: „Heute im Tunnel“ (nicht „geschützt“: Ob alles hindurchlief, steht für ältere Einträge nicht fest). Lief nur
+    /// das Heimnetz durch den Tunnel, steht es allgemeiner da.
     static func dauerTitel(_ g: TagesGruppe, heute: Date) -> String {
         guard g.eintraege.contains(where: { $0.geschuetzt && $0.nurHeimnetz != true }) else { return T("diary.day.connected") }
         switch naehe(g.tag, heute: heute) {
@@ -142,6 +158,7 @@ struct TagebuchAnsicht: View {
                         .font(HTStyle.Schrift.satz)
                         .foregroundStyle(HTStyle.Farbe.leise)
                         .fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                     Text(g.geschuetzteDauer.dauerKurz)
                         .font(HTStyle.Schrift.zahlTag)
                         .monospacedDigit()
@@ -154,38 +171,28 @@ struct TagebuchAnsicht: View {
                 .padding(.bottom, 14)
             }
             HTZeileOderStapel {
-                Text(Self.tagTitel(g.tag, heute: heute))
+                Text(tagText(g, gross: gross))
                     .font(HTStyle.Schrift.zeilenTitel)
                     .foregroundStyle(HTStyle.Farbe.text)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                if !gross && g.geschuetzteDauer > 0 {
-                    Text(g.geschuetzteDauer.dauerText)
-                        .font(HTStyle.Schrift.klein)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .lineLimit(1)
+                VStack(alignment: schrift.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+                    if !gross && g.geschuetzteDauer > 0 {
+                        Text(g.geschuetzteDauer.dauerKurz)
+                            .font(HTStyle.Schrift.klein)
+                            .foregroundStyle(HTStyle.Farbe.leise)
+                            .lineLimit(1)
+                            .accessibilityLabel(g.geschuetzteDauer.dauerText)
+                    }
+                    if let rot = Self.rotText(g) {
+                        Text(rot)
+                            .font(HTStyle.Schrift.klein)
+                            .foregroundStyle(HTStyle.Farbe.schlecht)
+                            .lineLimit(1)
+                    }
                 }
             }
-            if gross {
-                if g.geschuetzteDauer > 0 {
-                    Text(dauerSatz(g))
-                        .font(HTStyle.Schrift.zeile)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .fixedSize(horizontal: false, vertical: true)
-                } else if g.eintraege.contains(where: \.geschuetzt) {
-                    Text(dauerSatz(g) + " · " + T("diary.duration.unknown"))
-                        .font(HTStyle.Schrift.zeile)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 6)
-                } else {
-                    Text(T("diary.day.none"))
-                        .font(HTStyle.Schrift.zeile)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 6)
-                }
-            }
+            if gross { tagSatz(g) }
             Tagesstrahl(teile: daten.tagebuch.abschnitte(am: g.tag, mindestens: 60), mitUhrzeiten: gross)
                 .padding(.top, gross ? 14 : 10)
                 .padding(.bottom, 10)
@@ -196,6 +203,29 @@ struct TagebuchAnsicht: View {
                 }
             }
         }
+    }
+
+    private func tagText(_ g: TagesGruppe, gross: Bool) -> String {
+        gross && schrift.isAccessibilitySize && g.geschuetzteDauer > 0 ? Self.tagKurz(g.tag) : Self.tagTitel(g.tag, heute: heute)
+    }
+
+    /// Satz unter dem neuesten Tag. Bei sehr großer Schrift entfällt „Mit … verbunden“, damit der Balken auf der ersten Seite steht.
+    @ViewBuilder
+    private func tagSatz(_ g: TagesGruppe) -> some View {
+        if g.geschuetzteDauer > 0 {
+            if !schrift.isAccessibilitySize { nebensatz(dauerSatz(g)) }
+        } else if g.eintraege.contains(where: \.geschuetzt) {
+            nebensatz(dauerSatz(g) + " · " + T("diary.duration.unknown")).padding(.top, 6)
+        } else {
+            nebensatz(T("diary.day.none")).padding(.top, 6)
+        }
+    }
+
+    private func nebensatz(_ text: String) -> some View {
+        Text(text)
+            .font(HTStyle.Schrift.zeile)
+            .foregroundStyle(HTStyle.Farbe.leise)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Eintrag
@@ -231,10 +261,11 @@ struct TagebuchAnsicht: View {
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 if e.geschuetzt {
-                    Text(e.dauerUnbekannt == true ? T("diary.duration.unknown") : e.dauer.dauerText)
+                    Text(e.dauerUnbekannt == true ? T("diary.duration.unknown") : e.dauer.dauerKurz)
                         .font(HTStyle.Schrift.klein)
                         .foregroundStyle(HTStyle.Farbe.leise)
                         .lineLimit(1)
+                        .accessibilityLabel(e.dauerUnbekannt == true ? T("diary.duration.unknown") : e.dauer.dauerText)
                 }
             }
             Text(e.wlanName ?? T("diary.cellular"))

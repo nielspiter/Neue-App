@@ -241,7 +241,7 @@ enum HTStyle {
         static let offeneWand = farbe(HTFarbPaar(0xAEB7C0, 0x5B616B))
         /// Haus, das nicht erreicht wurde.
         static let fern = farbe(HTFarbPaar(0x9AA3AD, 0x737A85))
-        /// Weicher Schatten (nur Hauptknopf und die nachgebaute iOS-Abfrage).
+        /// Weicher Schatten (nur Hauptknopf).
         static let schatten = Color.black.opacity(0.08)
 
         static func ampel(_ a: Ampel) -> Color {
@@ -278,6 +278,8 @@ enum HTStyle {
         static let frage = kopfSchrift(HTStyle.aktiv.titelFett, 23, .title2, .bold)
         static let zielName = kopfSchrift(HTStyle.aktiv.titelFett, 19, .title3, .bold)
         static let preis = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 52, .largeTitle, HTStyle.aktiv.leicht ? .light : .bold)
+        /// Preis auf dem kleinen iPhone.
+        static let preisKlein = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 36, .largeTitle, HTStyle.aktiv.leicht ? .light : .bold)
         static let zahlTag = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 52, .largeTitle, .light)
         static let taste = kopfSchrift(HTStyle.aktiv.titelFett, 19, .headline, .bold)
         static let knopf = kopfSchrift(HTStyle.aktiv.titelFett, 15, .subheadline, .bold)
@@ -309,6 +311,12 @@ enum HTStyle {
             ?? monoSchrift(HTStyle.aktiv.monoHalbfett, 64, .largeTitle, .semibold)
         /// Großer leichter Ortsname/Titel auf dem Start (nur leichte Stile; sonst wie `ort`).
         static let ortGross = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 34, .largeTitle, .light) } ?? ort
+        /// Dieselbe Aussage auf dem kleinen iPhone: eine Zeile statt zwei.
+        static let ortMittel = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 28, .title, .light) } ?? ort
+        /// „Verbunden“ über der großen Dauer.
+        static let zustandKlein = textSchrift(HTStyle.aktiv.textMittel, 20, .title3, .medium)
+        /// „Bin ich gerade geschützt?“
+        static let schutz = textSchrift(HTStyle.aktiv.textFett, 17, .body, .semibold)
         /// Großer leichter Name des Standard-Ziels („Meine Zuhause“).
         static let zielGross = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 46, .largeTitle, .light) } ?? titelGross
         /// Dasselbe eine Stufe kleiner, wenn der Name sonst mitten im Wort bräche (kleines iPhone).
@@ -319,7 +327,7 @@ enum HTStyle {
         static let urteil = kopfSchrift(HTStyle.aktiv.titelHalbfett, 28, .title, .semibold)
         static let grosseAussage = kopfSchrift(HTStyle.aktiv.titelHalbfett, 24, .title2, .semibold)
         /// Dauer der laufenden Verbindung.
-        static let dauer = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 56, .largeTitle, .light)
+        static let dauer = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 52, .largeTitle, .light)
         /// Titel einer Zeile (Befund, Schritt, weiteres Zuhause).
         static let aussage = textSchrift(HTStyle.aktiv.textFett, 17, .body, .bold)
         static let zeilenTitel = textSchrift(HTStyle.aktiv.textMittel, 16, .body, .medium)
@@ -384,8 +392,6 @@ enum HTStyle {
         static let haltNummer: CGFloat = 22
         /// Einzug des Inhalts rechts der Schritt-Linie.
         static let haltEinzug: CGFloat = 34
-        /// Breite der nachgebauten iOS-Abfrage beim Einrichten.
-        static let iosAbfrage: CGFloat = 270
         static let tastenUnterkante: CGFloat = HTStyle.aktiv.unterkante
         static let schalterBreite: CGFloat = HTStyle.aktiv.leicht ? 51 : 58
         static let schalterHoehe: CGFloat = HTStyle.aktiv.leicht ? 31 : 30
