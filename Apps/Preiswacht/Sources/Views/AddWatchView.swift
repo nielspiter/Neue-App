@@ -54,7 +54,9 @@ struct AddWatchView: View {
     @State private var afterConsent: (() -> Void)?
     @State private var showLibrary = false
     @State private var typing = false
-    @State private var clipHasURL = false
+    /// Liegt etwas in der Zwischenablage? Nur nachsehen, nicht lesen: Sonst fragt iOS nach.
+    @State private var canPaste = false
+    @FocusState private var linkFocused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.jetzt) private var now
 
@@ -78,10 +80,10 @@ struct AddWatchView: View {
                     price = 284.0.editable
                 }
                 consent = AIConsent.isGiven(for: core.config.aiService)
-                // Nur prüfen, OB ein Link kopiert ist (ohne Einfüge-Rückfrage); gelesen wird erst beim Tippen auf „Einfügen“.
-                clipHasURL = !ShotDemo.isOn && UIPasteboard.general.hasURLs
-                if (clipHasURL && !hasDraft) || nav.addByLink { way = .link }
+                if let shot = ShotDemo.paste { UIPasteboard.general.string = shot }
+                if (!ShotDemo.isOn && UIPasteboard.general.hasURLs && !hasDraft) || nav.addByLink { way = .link }
             }
+            .modifier(ClipWatch(filled: $canPaste))
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
                 Task {
@@ -134,19 +136,13 @@ struct AddWatchView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
-    /// Fester Fuß: je Reiter genau ein voller Knopf.
+    /// Fester Fuß: je Reiter genau ein voller Knopf. Beim Link steht er direkt unter dem Feld.
     @ViewBuilder private var foot: some View {
         if hasForm {
             bar {
                 BlockButton(title: T("add.save"), action: save)
                     .disabled(!canSave)
                     .accessibilityIdentifier("saveWatch")
-            }
-        } else if way == .link {
-            bar {
-                BlockButton(title: working ? T("detail.checking") : T("add.fetch")) { Task { await fetchLink() } }
-                    .disabled(working || PriceRules.normalizedURL(link) == nil)
-                    .accessibilityIdentifier("fetchLink")
             }
         } else if photoStart {
             VStack(spacing: 8) {
@@ -173,26 +169,32 @@ struct AddWatchView: View {
             .overlay(alignment: .top) { GaugeRule() }
     }
 
-    /// „Link erkannt“-Kasten (aus Entwurf V4 übernommen): ein kopierter Link wird mit einem Tipp bewacht.
-    private var clipBox: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(T("add.clip.title").upper).font(Typo.label).foregroundStyle(Palette.muted)
-            Text(T("add.clip.hint")).font(Typo.text(15, .medium)).foregroundStyle(Palette.ink)
-            PasteButton(payloadType: URL.self) { urls in
-                guard let url = urls.first else { return }
-                Task { @MainActor in
-                    link = url.absoluteString
-                    way = .link
-                    clipHasURL = false
-                    await fetchLink()
-                }
+    /// Der eine volle Knopf unter dem Feld: Ist es leer, fügt er den kopierten Link ein, sonst holt er den Preis.
+    @ViewBuilder private var linkAction: some View {
+        if !link.trimmingCharacters(in: .whitespaces).isEmpty {
+            BlockButton(title: working ? T("detail.checking") : T("add.fetch")) {
+                if PriceRules.normalizedURL(link) == nil { noLink() } else { Task { await fetchLink() } }
             }
-            .buttonBorderShape(.roundedRectangle(radius: Palette.radius))
-            .tint(Palette.accent)
-            .labelStyle(.titleAndIcon)
-            .accessibilityIdentifier("pasteLink")
+            .disabled(working)
+            .accessibilityIdentifier("fetchLink")
+        } else if canPaste {
+            // Der Knopf von iOS: Er liest erst beim Antippen und ohne Rückfrage.
+            PasteBar(onText: pasted).accessibilityIdentifier("pasteLink")
+        } else {
+            BlockButton(title: T("add.pasteLink"), action: noLink).accessibilityIdentifier("pasteLink")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func noLink() {
+        message = T("add.link.missing")
+        linkFocused = true
+    }
+
+    /// Ein kopierter Link wird mit einem Tipp geholt.
+    private func pasted(_ text: String) {
+        guard let url = PriceRules.normalizedURL(text) else { return noLink() }
+        link = url.absoluteString
+        Task { await fetchLink() }
     }
 
     /// Drei Wege als eckige Schalter mit Unterstrich (keine Standard-Segmente).
@@ -271,8 +273,8 @@ struct AddWatchView: View {
 
     private var linkPart: some View {
         VStack(alignment: .leading, spacing: 16) {
-            // Kopierter Link erkannt: der Einfügen-Kasten steht statt des Felds.
-            if clipHasURL, !hasDraft { clipBox } else { linkField }
+            // Das Feld ist immer da, auch wenn ein Link kopiert ist: So lässt sich jederzeit ein anderer eintippen.
+            linkField
             if hasDraft {
                 Button { Task { await fetchLink() } } label: {
                     Text(working ? T("detail.checking") : T("add.fetch")).font(Typo.text(17, .medium)).foregroundStyle(Palette.accent)
@@ -281,27 +283,23 @@ struct AddWatchView: View {
                 .buttonStyle(.plain)
                 .disabled(working || PriceRules.normalizedURL(link) == nil)
             } else {
+                linkAction
                 Text(T("add.link.hint")).font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
     private var linkField: some View {
-        HStack(spacing: 12) {
-            TextField("https://", text: $link, prompt: Text(verbatim: "https://").foregroundStyle(Palette.placeholder))
-                .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                .submitLabel(.go).onSubmit { Task { await fetchLink() } }
-                .font(Typo.text(17)).foregroundStyle(Palette.ink)
-            Button { if let s = UIPasteboard.general.string { link = s } } label: {
-                Text(T("add.paste")).font(Typo.text(17, .medium)).foregroundStyle(Palette.accent)
-                    .frame(minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .padding(.horizontal, 16)
-        .frame(minHeight: 56)
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
+        TextField(T("add.way.link"), text: $link, prompt: Text(verbatim: "https://").foregroundStyle(Palette.placeholder))
+            .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+            .submitLabel(.go).onSubmit { Task { await fetchLink() } }
+            .focused($linkFocused)
+            .font(Typo.text(17)).foregroundStyle(Palette.ink)
+            .accessibilityIdentifier("linkField")
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 56)
+            .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).strokeBorder(Palette.line, lineWidth: 1))
     }
 
     /// Erst der Preis groß mit der Goldlinie darunter, dann die Angaben als schmale Zeilen.
@@ -513,5 +511,80 @@ struct CameraPicker: UIViewControllerRepresentable {
         }
 
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { parent.dismiss() }
+    }
+}
+
+/// Merkt sich, ob die Zwischenablage gefüllt ist, auch nach der Rückkehr aus dem Shop.
+private struct ClipWatch: ViewModifier {
+    @Binding var filled: Bool
+    @Environment(\.scenePhase) private var phase
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear(perform: look)
+            .onChange(of: phase) { _, now in if now == .active { look() } }
+            .onReceive(NotificationCenter.default.publisher(for: UIPasteboard.changedNotification)) { _ in look() }
+    }
+
+    private func look() {
+        // Auf Fotos zählt nur, was der Aufruf selbst hineingelegt hat.
+        filled = ShotDemo.isShot ? ShotDemo.paste != nil : UIPasteboard.general.hasURLs || UIPasteboard.general.hasStrings
+    }
+}
+
+/// „Einfügen“ von iOS im Aussehen des großen Knopfs. Nur dieser Knopf darf die Zwischenablage ohne Rückfrage lesen, und nur beim Antippen.
+struct PasteBar: UIViewRepresentable {
+    let onText: (String) -> Void
+
+    func makeUIView(context: Context) -> Host {
+        let host = Host()
+        host.onText = onText
+        let accepted = UIPasteConfiguration(forAccepting: NSURL.self)
+        accepted.addTypeIdentifiers(forAccepting: NSString.self)
+        host.pasteConfiguration = accepted
+        let look = UIPasteControl.Configuration()
+        look.baseBackgroundColor = UIColor(Palette.accent)
+        look.baseForegroundColor = UIColor(Palette.onAccent)
+        look.cornerStyle = .fixed
+        look.cornerRadius = Palette.radius
+        look.displayMode = .iconAndLabel
+        let control = UIPasteControl(configuration: look)
+        control.target = host
+        control.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(control)
+        NSLayoutConstraint.activate([
+            control.leadingAnchor.constraint(equalTo: host.leadingAnchor), control.trailingAnchor.constraint(equalTo: host.trailingAnchor),
+            control.topAnchor.constraint(equalTo: host.topAnchor), control.bottomAnchor.constraint(equalTo: host.bottomAnchor)
+        ])
+        return host
+    }
+
+    func updateUIView(_ host: Host, context: Context) { host.onText = onText }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView host: Host, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 300, height: context.environment.dynamicTypeSize.isAccessibilitySize ? 84 : 56)
+    }
+
+    final class Host: UIView {
+        var onText: ((String) -> Void)?
+
+        private func loads(_ item: NSItemProvider) -> Bool { item.canLoadObject(ofClass: NSURL.self) || item.canLoadObject(ofClass: NSString.self) }
+
+        override func canPaste(_ itemProviders: [NSItemProvider]) -> Bool { itemProviders.contains(where: loads) }
+
+        override func paste(itemProviders: [NSItemProvider]) {
+            guard let item = itemProviders.first(where: loads) else { return }
+            // Text zuerst: Ein geteilter Satz mit Link darin geht auch.
+            if item.canLoadObject(ofClass: NSString.self) {
+                _ = item.loadObject(ofClass: NSString.self) { [weak self] value, _ in self?.hand((value as? NSString) as String?) }
+            } else {
+                _ = item.loadObject(ofClass: NSURL.self) { [weak self] value, _ in self?.hand((value as? NSURL)?.absoluteString) }
+            }
+        }
+
+        private func hand(_ text: String?) {
+            guard let text else { return }
+            DispatchQueue.main.async { self.onText?(text) }
+        }
     }
 }

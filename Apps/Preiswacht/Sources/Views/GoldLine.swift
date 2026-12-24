@@ -105,6 +105,8 @@ struct GoldLine: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var big: Bool { typeSize.isAccessibilitySize }
+    /// Bei sehr großer Schrift braucht der höchste Preis über seiner Stufe mehr Platz.
+    private var extra: CGFloat { big && !compact ? 20 : 0 }
     /// Der Griff wächst mit der Schrift bis 24 pt, größer verdeckt er die Treppe.
     private var unit: CGFloat { min(max(bodyUnit, 1), 1.4) }
     private var gripText: String { target.map { $0.money(currency) } ?? "–" }
@@ -124,7 +126,7 @@ struct GoldLine: View {
 
     private func geometry(_ width: CGFloat) -> StairGeometry {
         frozen ?? StairGeometry(steps: steps, target: before ?? target ?? current,
-                                size: CGSize(width: width, height: lineAt + StairGeometry.bottomInset), inset: compact ? 14 : 26, now: now)
+                                size: CGSize(width: width, height: lineAt + extra + StairGeometry.bottomInset), inset: compact ? 14 : 26 + extra, now: now)
     }
 
     private var current: Double? { steps.last?.price }
@@ -134,7 +136,7 @@ struct GoldLine: View {
         VStack(alignment: .leading, spacing: 0) {
             // Zieht man die Linie nach unten, rückt alles darunter mit.
             GeometryReader { geo in plot(full: geo.size.width) }
-                .frame(height: max(lineAt, lineY) + 14)
+                .frame(height: max(lineAt + extra, lineY) + 14)
             caption.frame(minHeight: 18, alignment: .top)
         }
         .task { await wobbleOnce() }
@@ -174,7 +176,8 @@ struct GoldLine: View {
         if !compact, top > (current ?? top) + 0.004 {
             Text(top.money(currency)).font(Typo.text(13, .regular, .caption).monospacedDigit()).foregroundStyle(Palette.muted)
                 .lineLimit(1).fixedSize()
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                // So groß wie das Datum unter der Linie.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityHidden(true)
         }
     }

@@ -7,6 +7,7 @@
 3-hinzufuegen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES
 3b-von-hand -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotHand YES
 3c-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES
+3d-link-kopiert -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotLink YES -shotPaste https://shop-a.example/p/1
 4-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES
 4b-ziehen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotDrag YES
 4c-detail-unten -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotScroll verlauf
@@ -21,7 +22,9 @@
 9-detail-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -app.language pl
 9-gekauft-pl -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -app.language pl
 9-gekauft-fr -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -app.language fr
+9-treffer-fr -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotHit YES -app.language fr
 9-leer-pl -shotStage 2 -shotTab watch -app.language pl
+10-willkommen-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-wache-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-detail-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-gekauft-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

@@ -7,7 +7,6 @@
 "add.linkNoPrice" = "Deze pagina heeft geen leesbare prijs. Vul hem handmatig in – de link blijft bewaard.";
 "add.linkOptional" = "Link naar productpagina (optioneel)";
 "add.notOffer" = "Geen prijs te zien op de foto. Ga dichterbij of vul hem handmatig in.";
-"add.paste" = "Plakken";
 "add.price" = "Prijs vandaag";
 "add.product" = "Product";
 "add.reading" = "Prijskaartje wordt gelezen …";
@@ -29,7 +28,7 @@
 "bought.left" = "Nog %d dagen";
 "bought.price" = "Betaalde prijs";
 "consent.short.agree" = "Akkoord";
-"consent.short.body" = "Om uit te lezen gaat de foto naar onze doorgeefdienst en naar %@. Daar wordt hij niet bewaard. Uw lijst en de prijsgeschiedenis blijven op deze iPhone.";
+"consent.short.body" = "Om uit te lezen gaat de foto naar onze doorgeefdienst en naar %@, samen met taal, land en een willekeurige code tegen misbruik. De foto wordt daar niet bewaard. Uw lijst en de prijsgeschiedenis blijven op deze iPhone.";
 "consent.short.title" = "Foto's uitlezen met %@?";
 "detail.bought" = "Gekocht";
 "detail.check" = "Nu controleren";
@@ -60,7 +59,7 @@
 "sheet.never.1" = "Geen account, geen inloggen.";
 "sheet.never.2" = "Geen reclame, geen tracking.";
 "sheet.never.title" = "Nooit";
-"sheet.out.1" = "Foto's om uit te lezen gaan naar de AI-dienst en worden daar niet bewaard.";
+"sheet.out.1" = "Om uit te lezen: de foto, plus taal, land en een willekeurige code tegen misbruik. De AI-dienst bewaart de foto niet.";
 "sheet.out.2" = "Om prijzen te controleren laadt de iPhone alleen de productpagina's die u bewaarde, rechtstreeks bij de winkel – zoals Safari, zonder onze server.";
 "sheet.out.title" = "Verlaat de iPhone";
 "source.manual" = "handmatig";
@@ -75,10 +74,8 @@
 "tab.watch" = "Prijzen";
 "bought.claim.message" = "Goedendag, ik heb ‘%1$@’ op %2$@ gekocht voor %3$@. Vandaag kost het bij u %4$@. Graag ontvang ik het verschil van %5$@ terug. Dank u!";
 "me.sheet.local" = "lijst, prijzen, aankopen";
-"me.sheet.out" = "foto om te lezen, ophalen van uw winkelpagina’s";
+"me.sheet.out" = "foto om te lezen met taal, land en willekeurige code; ophalen van uw winkelpagina’s";
 "me.sheet.never" = "account, reclame, tracking";
-"add.clip.title" = "Gekopieerde link gevonden";
-"add.clip.hint" = "Tik op ‘Plak’ – de prijs wordt meteen opgehaald.";
 "add.shipping" = "Verzending";
 "add.shipping.placeholder" = "0,00 = gratis";
 "detail.freeShipping" = "Gratis verzending";
@@ -196,7 +193,6 @@
 "paywall.b.background" = "Controle op de achtergrond";
 "pay.perMonthValue" = "komt neer op %@ per maand";
 "gap.until" = "nog %1$@ tot %2$@";
-"bought.toClaim" = "terug te vragen";
 "target.drag" = "Sleep uw prijs";
 "add.example" = "Voorbeeld";
 "bought.claim.share" = "Deelt een kant-en-klare tekst. Of u geld terugkrijgt, beslist de winkel.";
@@ -213,4 +209,8 @@
 "me.data" = "Uw gegevens";
 "ich.help" = "Privacy en hulp";
 "pay.notification" = "Uw gratis proefperiode loopt over twee dagen af. Wilt u niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: in LimitBell onder ‘Ik’, ‘Abonnement beheren of opzeggen’.";
-"add.link.hint" = "Plak de link van een productpagina. LimitBell leest de prijs als de winkel die leesbaar meelevert. Sommige winkels staan dat niet toe – vul hem dan zelf in.";
+"add.link.hint" = "Lukt het bij een winkel niet, vul de prijs dan zelf in.";
+"hit.shopNamed" = "Naar %@";
+"hit.at" = "bij %@";
+"add.pasteLink" = "Link plakken";
+"add.link.missing" = "Geen link gevonden. Kopieer hem in de winkel of typ hem in.";

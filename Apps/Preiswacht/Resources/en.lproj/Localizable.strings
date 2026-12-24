@@ -7,7 +7,6 @@
 "add.linkNoPrice" = "This page has no readable price. Enter it by hand – the link stays saved.";
 "add.linkOptional" = "Product page link (optional)";
 "add.notOffer" = "No price could be found in the photo. Move closer or enter it by hand.";
-"add.paste" = "Paste";
 "add.price" = "Price today";
 "add.product" = "Product";
 "add.reading" = "Reading the price tag …";
@@ -29,7 +28,7 @@
 "bought.left" = "%d days left";
 "bought.price" = "Price paid";
 "consent.short.agree" = "I agree";
-"consent.short.body" = "To read it, the photo goes to our relay service and to %@. It is not stored there. Your watch list and price history stay on this iPhone.";
+"consent.short.body" = "To read it, the photo goes to our relay service and to %@, along with language, country and a random ID to prevent abuse. The photo is not stored there. Your watch list and price history stay on this iPhone.";
 "consent.short.title" = "Read photos with %@?";
 "detail.bought" = "Bought";
 "detail.check" = "Check now";
@@ -60,7 +59,7 @@
 "sheet.never.1" = "No account, no sign-in.";
 "sheet.never.2" = "No ads, no tracking.";
 "sheet.never.title" = "Never";
-"sheet.out.1" = "Photos for reading go to the AI service and are not stored there.";
+"sheet.out.1" = "For reading: the photo, plus language, country and a random ID to prevent abuse. The AI service does not store the photo.";
 "sheet.out.2" = "To check prices, the iPhone loads only the product pages you saved, directly from the shop – like Safari, without our server.";
 "sheet.out.title" = "Leaves the iPhone";
 "source.manual" = "by hand";
@@ -75,10 +74,8 @@
 "tab.watch" = "Prices";
 "bought.claim.message" = "Hello, I bought “%1$@” on %2$@ for %3$@. Today you sell it for %4$@. Please refund me the difference of %5$@. Thank you!";
 "me.sheet.local" = "list, prices, purchases";
-"me.sheet.out" = "photo for reading, fetching your shop pages";
+"me.sheet.out" = "photo for reading with language, country and a random ID; fetching your shop pages";
 "me.sheet.never" = "account, ads, tracking";
-"add.clip.title" = "Copied link found";
-"add.clip.hint" = "Tap “Paste” – the price is fetched right away.";
 "add.shipping" = "Shipping";
 "add.shipping.placeholder" = "0.00 = free";
 "detail.freeShipping" = "Free shipping";
@@ -196,7 +193,6 @@
 "paywall.b.background" = "Background checks";
 "pay.perMonthValue" = "equals %@ a month";
 "gap.until" = "%1$@ to go until %2$@";
-"bought.toClaim" = "to claim back";
 "target.drag" = "Drag your price";
 "add.example" = "Example";
 "bought.claim.share" = "Shares a ready-made text. Whether you get money back is up to the store.";
@@ -213,4 +209,8 @@
 "me.data" = "Your data";
 "ich.help" = "Privacy and help";
 "pay.notification" = "Your free trial ends in two days. If you do not want to continue, cancel at least 24 hours before it ends: in LimitBell under “Me”, “Manage or cancel subscription”.";
-"add.link.hint" = "Paste the link of a product page. LimitBell reads the price where the shop provides it in readable form. Some shops don't allow this – then enter it by hand.";
+"add.link.hint" = "If it does not work for a shop, enter the price by hand.";
+"hit.shopNamed" = "Go to %@";
+"hit.at" = "at %@";
+"add.pasteLink" = "Paste link";
+"add.link.missing" = "No link found. Copy it in the shop or type it in.";

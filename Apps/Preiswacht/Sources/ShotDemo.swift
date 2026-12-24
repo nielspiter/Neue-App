@@ -17,6 +17,8 @@ enum ShotDemo {
     static var undo: Bool { UserDefaults.standard.bool(forKey: "shotUndo") }
     /// `-shotLink YES`: „Preis bewachen“ mit dem Reiter Link.
     static var addLink: Bool { UserDefaults.standard.bool(forKey: "shotLink") }
+    /// `-shotPaste https://…`: Dieser Link liegt in der Zwischenablage.
+    static var paste: String? { UserDefaults.standard.string(forKey: "shotPaste") }
     static var openDetail: Bool { UserDefaults.standard.bool(forKey: "shotDetail") }
     /// `-shotDrag YES`: Goldlinie wie mitten im Ziehen. `-shotHand YES`: ausgefülltes Formular „Von Hand“.
     static var dragged: Bool { UserDefaults.standard.bool(forKey: "shotDrag") }

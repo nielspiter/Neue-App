@@ -26,41 +26,15 @@ enum Beispieltreppe {
     }
 }
 
-/// Erste Seite: Die Preistreppe zeichnet sich einmal von der linken Kante bis auf die Goldlinie, die nicht nachgibt.
+/// Erste Seite: genau das Bild des Treffers. Die Treppe zeichnet sich einmal von der linken Kante, der Punkt fällt, die Linie gibt nach.
 struct WillkommensBild: View {
-    @State private var drawn: CGFloat = 0
-    @State private var landed = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        GeometryReader { geo in
-            let line = geo.size.height - 8, end = geo.size.width * 0.8
-            let jetzt = Date(timeIntervalSinceReferenceDate: 0)
-            let corners = StairLine.corners(Beispieltreppe.stufen(jetzt, bisZiel: true), target: Beispieltreppe.ziel,
-                                            in: CGSize(width: end, height: line - 10), now: jetzt).map { CGPoint(x: $0.x, y: $0.y + 12) }
-            Path { p in
-                p.move(to: CGPoint(x: 0, y: line))
-                p.addLine(to: CGPoint(x: geo.size.width, y: line))
-            }
-            .stroke(Palette.mark, lineWidth: 3)
-            Path { p in p.addLines(corners) }
-                .trim(from: 0, to: drawn)
-                .stroke(Palette.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-            Circle().fill(Palette.accent).frame(width: 12, height: 12).position(x: end, y: line).opacity(landed ? 1 : 0)
-        }
-        .frame(height: Screen.isSmall ? 210 : 300)
-        .padding(.horizontal, -20)
-        .accessibilityHidden(true)
-        .task {
-            guard !reduceMotion, !ShotDemo.isShot else {
-                drawn = 1
-                landed = true
-                return
-            }
-            withAnimation(.easeInOut(duration: 0.9)) { drawn = 1 }
-            try? await Task.sleep(for: .milliseconds(850))
-            landed = true
-        }
+        RingingStairs(steps: Beispieltreppe.stufen(Date(timeIntervalSinceReferenceDate: 0), bisZiel: true), target: Beispieltreppe.ziel,
+                      key: PlayedHits.welcome, start: 0)
+            .frame(height: (Screen.isSmall || typeSize.isAccessibilitySize ? 200 : 292) + StringGeometry.below)
+            .padding(.horizontal, -20)
     }
 }
 

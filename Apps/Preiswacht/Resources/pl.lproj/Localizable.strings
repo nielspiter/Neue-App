@@ -7,7 +7,6 @@
 "add.linkNoPrice" = "Na tej stronie nie ma czytelnej ceny. Wpisz ją ręcznie – link zostanie zapisany.";
 "add.linkOptional" = "Link do strony produktu (opcjonalnie)";
 "add.notOffer" = "Na zdjęciu nie widać ceny. Podejdź bliżej lub wpisz ją ręcznie.";
-"add.paste" = "Wklej";
 "add.price" = "Cena dziś";
 "add.product" = "Produkt";
 "add.reading" = "Odczytywanie metki …";
@@ -29,7 +28,7 @@
 "bought.left" = "Zostało %d dni";
 "bought.price" = "Zapłacona cena";
 "consent.short.agree" = "Zgadzam się";
-"consent.short.body" = "Do odczytu zdjęcie trafia do naszej usługi pośredniczącej i do %@. Nie jest tam przechowywane. Twoja lista i historia cen zostają na tym iPhonie.";
+"consent.short.body" = "Do odczytu zdjęcie trafia do naszej usługi pośredniczącej i do %@ wraz z językiem, krajem i losowym identyfikatorem chroniącym przed nadużyciami. Zdjęcie nie jest tam przechowywane. Twoja lista i historia cen zostają na tym iPhonie.";
 "consent.short.title" = "Odczytywać zdjęcia przez %@?";
 "detail.bought" = "Kupione";
 "detail.check" = "Sprawdź teraz";
@@ -60,7 +59,7 @@
 "sheet.never.1" = "Bez konta, bez logowania.";
 "sheet.never.2" = "Bez reklam, bez śledzenia.";
 "sheet.never.title" = "Nigdy";
-"sheet.out.1" = "Zdjęcia do odczytu trafiają do usługi AI i nie są tam przechowywane.";
+"sheet.out.1" = "Do odczytu: zdjęcie oraz język, kraj i losowy identyfikator chroniący przed nadużyciami. Usługa AI nie przechowuje zdjęcia.";
 "sheet.out.2" = "Aby sprawdzić ceny, iPhone wczytuje tylko zapisane przez ciebie strony produktów, prosto ze sklepu – jak Safari, bez naszego serwera.";
 "sheet.out.title" = "Opuszcza iPhone'a";
 "source.manual" = "ręcznie";
@@ -75,10 +74,8 @@
 "tab.watch" = "Ceny";
 "bought.claim.message" = "Dzień dobry, kupiłem/kupiłam „%1$@” dnia %2$@ za %3$@. Dziś u Państwa kosztuje %4$@. Proszę o zwrot różnicy %5$@. Dziękuję!";
 "me.sheet.local" = "lista, ceny, zakupy";
-"me.sheet.out" = "zdjęcie do odczytu, pobieranie Twoich stron sklepów";
+"me.sheet.out" = "zdjęcie do odczytu z językiem, krajem i losowym identyfikatorem; pobieranie Twoich stron sklepów";
 "me.sheet.never" = "konto, reklamy, śledzenie";
-"add.clip.title" = "Wykryto skopiowany link";
-"add.clip.hint" = "Stuknij „Wklej” – cena zostanie od razu pobrana.";
 "add.shipping" = "Wysyłka";
 "add.shipping.placeholder" = "0,00 = gratis";
 "detail.freeShipping" = "Darmowa wysyłka";
@@ -196,7 +193,6 @@
 "paywall.b.background" = "Sprawdzanie w tle";
 "pay.perMonthValue" = "czyli %@ miesięcznie";
 "gap.until" = "jeszcze %1$@ do %2$@";
-"bought.toClaim" = "do odzyskania";
 "target.drag" = "Przeciągnij swoją cenę";
 "add.example" = "Przykład";
 "bought.claim.share" = "Udostępnia gotowy tekst. O zwrocie pieniędzy decyduje sklep.";
@@ -213,4 +209,8 @@
 "me.data" = "Twoje dane";
 "ich.help" = "Prywatność i pomoc";
 "pay.notification" = "Twój bezpłatny okres próbny kończy się za dwa dni. Jeśli nie chcesz kontynuować, zrezygnuj najpóźniej 24 godziny przed końcem: w LimitBell „Ja”, „Zarządzaj subskrypcją lub zrezygnuj”.";
-"add.link.hint" = "Wklej link do strony produktu. LimitBell odczyta cenę, jeśli sklep podaje ją w czytelnej formie. Niektóre sklepy na to nie pozwalają – wtedy wpisz ją ręcznie.";
+"add.link.hint" = "Jeśli w jakimś sklepie to nie działa, wpisz cenę ręcznie.";
+"hit.shopNamed" = "Przejdź do %@";
+"hit.at" = "w %@";
+"add.pasteLink" = "Wklej link";
+"add.link.missing" = "Nie znaleziono linku. Skopiuj go w sklepie lub wpisz.";

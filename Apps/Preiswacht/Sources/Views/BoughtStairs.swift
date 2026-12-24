@@ -10,8 +10,6 @@ struct BoughtLayout: Equatable {
     let today: CGFloat
 
     static let edge: CGFloat = 7, top: CGFloat = 34, bracketGap: CGFloat = 16.5, bracketWidth: CGFloat = 9
-    /// So breit muss der Platz rechts der Klammer sein, damit der Betrag dort steht.
-    static let amountWidth: CGFloat = 125
 
     init(width: CGFloat, height: CGFloat, share: CGFloat) {
         self.width = width
@@ -28,15 +26,10 @@ struct BoughtLayout: Equatable {
     /// Linke Kante der Klammer: 12 rechts vom Rand des Punkts.
     var bracket: CGFloat { today + Self.bracketGap }
     var bracketRight: CGFloat { bracket + Self.bracketWidth }
-    /// Beginn des Betrags neben der Klammer; `nil`, wenn er dort nicht hinpasst und darum über dem Bild steht.
-    var amountLeft: CGFloat? {
-        let left = bracketRight + 15
-        return width - left >= Self.amountWidth ? left : nil
-    }
 }
 
 /// Nach dem Kauf: Die Treppe beginnt am Kauftag und läuft auf derselben Achse wie die Frist. Links der bezahlte Preis,
-/// am heutigen Punkt die Klammer mit dem Betrag, darunter gelb die Tage, die noch bleiben.
+/// am heutigen Punkt die Klammer, darunter gelb die Tage, die noch bleiben. Betrag und Resttage stehen als Text über dem Bild.
 struct BoughtStairs: View {
     let watch: Watch
     let now: Date
@@ -68,7 +61,7 @@ struct BoughtStairs: View {
     }
 
     private static func start(_ watch: Watch) -> Date { watch.purchasedAt ?? watch.createdAt }
-    private static func end(_ watch: Watch, now: Date) -> Date { max(watch.deadline ?? now, start(watch).addingTimeInterval(3600)) }
+    private static func end(_ watch: Watch, now: Date) -> Date { max(watch.deadlineDay() ?? now, start(watch).addingTimeInterval(3600)) }
 
     var body: some View {
         GeometryReader { geo in chart(Self.layout(watch, width: geo.size.width, height: geo.size.height, now: now)) }
@@ -121,7 +114,6 @@ struct BoughtStairs: View {
             if !silent {
                 prices(m, today: today)
                 dates(m)
-                if saves { amount(m, middle: (points[0].y + today.y) / 2) }
             }
         }
     }
@@ -160,19 +152,6 @@ struct BoughtStairs: View {
         .stroke(Palette.mark, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
     }
 
-    @ViewBuilder private func amount(_ m: BoughtLayout, middle: CGFloat) -> some View {
-        if let left = m.amountLeft, let saving = Claim.saving(watch) {
-            let value = saving.shortMoney(watch.currency)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(value).font(.custom(Typo.face(.light), fixedSize: 56).monospacedDigit()).tracking(-1.1).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.6).frame(height: 60)
-                Text(T("bought.toClaim")).font(Typo.text(17)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .frame(width: m.width - left, alignment: .leading)
-            .position(x: left + (m.width - left) / 2 - 3, y: middle)
-        }
-    }
-
     @ViewBuilder private func prices(_ m: BoughtLayout, today: CGPoint) -> some View {
         let dearer = current > paid + 0.005
         // Ist es später teurer geworden, steht der bezahlte Preis unter seiner Linie statt in der Stufe.
@@ -194,15 +173,13 @@ struct BoughtStairs: View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
                 text(T("bought.on", "").trimmingCharacters(in: .whitespaces), Palette.muted, 13)
-                text(Self.start(watch).shortDay, Palette.muted, 13)
+                text(watch.purchaseDay(Self.start(watch)).shortDay, Palette.muted, 13)
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 1) {
                 if expired {
                     text(T("bought.expired"), Palette.muted, 13)
-                } else if let deadline = watch.deadline {
-                    // Ist sie fast um, steht die Frist groß unter dem Namen.
-                    if !Claim.urgent(watch, now: now) { text(Claim.daysText(deadline, now: now), Palette.markInk, 15, .semibold) }
+                } else if let deadline = watch.deadlineDay() {
                     text(T("bought.until", deadline.shortDay), Palette.muted, 13)
                 }
             }

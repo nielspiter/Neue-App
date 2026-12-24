@@ -672,19 +672,12 @@ final class WirkungTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(m.bracket - 1.5 - (m.today + 4.5), 10, where_)
                 XCTAssertEqual(m.today, m.x(CGFloat(today) / 14), accuracy: 0.001, where_)
                 XCTAssertLessThanOrEqual(m.today, m.axisEnd + 0.001, where_)
-                // Der Betrag steht daneben, wenn er ganz hinpasst, sonst über dem Bild.
-                if let left = m.amountLeft {
-                    XCTAssertGreaterThan(left, m.bracketRight, where_)
-                    XCTAssertGreaterThanOrEqual(width - left, 125, where_)
-                } else {
-                    XCTAssertLessThan(width - m.bracketRight - 15, 125, where_)
-                }
-                if plot > 0, today == 0 { XCTAssertNotNil(m.amountLeft, where_) }
+                XCTAssertGreaterThan(plot, 0, where_)
             }
         }
-        // Der gemeldete Fall: 353 pt, heute Tag 10: über dem Bild; Tag 6: daneben.
-        XCTAssertNil(BoughtLayout(width: 353, height: 330, share: 10.0 / 14).amountLeft)
-        XCTAssertNotNil(BoughtLayout(width: 353, height: 330, share: 6.0 / 14).amountLeft)
+        // Runde 7 (D2): Der Betrag steht immer als Text über dem Bild, Tag 6 und Tag 10 haben denselben Aufbau.
+        let frueh = BoughtLayout(width: 353, height: 270, share: 6.0 / 14), spaet = BoughtLayout(width: 353, height: 270, share: 10.0 / 14)
+        XCTAssertEqual([frueh.low, frueh.axis, frueh.axisEnd, frueh.x(0)], [spaet.low, spaet.axis, spaet.axisEnd, spaet.x(0)])
         // Am letzten Tag endet die Achse 30 früher.
         XCTAssertEqual(BoughtLayout(width: 353, height: 330, share: 1).axisEnd, 353 - 7 - 30)
     }
@@ -876,7 +869,7 @@ final class WirkungTests: XCTestCase {
             XCTAssertEqual(uhr.jetzt, stand, name.rawValue)
             XCTAssertEqual(Claim.daysText(frist, now: uhr.jetzt), T("bought.lastDay"), name.rawValue)
         }
-        XCTAssertTrue(Claim.urgent(w, now: uhr.jetzt))
+        XCTAssertEqual(Claim.remaining(w, now: uhr.jetzt), T("bought.lastDay"))
         XCTAssertTrue(Claim.expired(w, now: uhr.jetzt.addingTimeInterval(86_400)))
     }
 
@@ -906,15 +899,16 @@ final class WirkungTests: XCTestCase {
         XCTAssertTrue(PlayedHits.first(PlayedHits.key(id, price: 70), defaults: store))
     }
 
-    /// Vier Resttage und weniger stehen groß, fünf nicht; vorgelesen wird alles in einem Satz.
-    func testPurchaseIsUrgentInTheLastFourDays() throws {
+    /// Runde 7 (D2): Die Resttage stehen an jedem Tag der Frist groß unter dem Namen, danach nicht mehr; vorgelesen wird alles in einem Satz.
+    func testRemainingDaysStandOnEveryPurchase() throws {
         let now = Date()
         let w = Watch.purchase(title: "Sauger", shop: "", link: "", paid: 399, currency: "EUR", date: now, days: 14)
         w.add(price: 369, source: .web, at: now.addingTimeInterval(3600))
-        for (tag, dringend) in [(0, false), (9, false), (10, true), (14, true), (15, false)] {
+        for (tag, text) in [(0, T("bought.left", 14)), (6, T("bought.left", 8)), (10, T("bought.left", 4)), (13, T("bought.left.one")), (14, T("bought.lastDay"))] {
             let dann = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: tag, to: now))
-            XCTAssertEqual(Claim.urgent(w, now: dann), dringend, "Tag \(tag)")
+            XCTAssertEqual(Claim.remaining(w, now: dann), text, "Tag \(tag)")
         }
+        XCTAssertNil(Claim.remaining(w, now: try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 15, to: now))))
         let satz = Claim.spoken(w, now: now)
         for teil in ["Sauger", 399.0.shortMoney("EUR"), 369.0.shortMoney("EUR"), T("bought.claimable", 30.0.shortMoney("EUR")), T("bought.left", 14)] {
             XCTAssertTrue(satz.contains(teil), satz)
@@ -938,5 +932,211 @@ final class WirkungTests: XCTestCase {
         let t = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 8, minute: 2)))
         XCTAssertTrue(t.markTime(t).contains(":02") || t.markTime(t).contains(".02"), t.markTime(t))
         XCTAssertTrue(t.spokenTime.contains("02"), t.spokenTime)
+    }
+
+    // MARK: Runde 7
+
+    /// O5: „Gekauft“ öffnet nie mit einem Euro-Betrag neben „CHF“.
+    func testPurchaseOpensWithThePriceOfItsCurrency() {
+        let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", currency: "EUR", price: 99, source: .manual, targetPrice: 80)
+        XCTAssertEqual(w.paidAtOpening, 99.0.editable, "Shop ohne Währungsangabe: der bekannte Preis")
+        w.links[0].currency = "CHF"
+        XCTAssertEqual(w.paidAtOpening, "", "Franken-Shop ohne gelesenen Preis: leer")
+        w.links[0].price = 120
+        XCTAssertEqual(w.paidAtOpening, 120.0.editable)
+        w.links[0].currency = "EUR"
+        XCTAssertEqual(w.paidAtOpening, 99.0.editable, "gleiche Währung: der zuletzt bekannte Preis")
+        XCTAssertEqual(Watch(title: "Ware", shop: "Laden", price: 50, source: .manual).paidAtOpening, 50.0.editable)
+    }
+
+    /// O4: Wechselt der Nutzer den Shop, folgt der Vorschlag; ein getippter Preis bleibt.
+    func testTypedPriceSurvivesAShopChange() {
+        XCTAssertEqual(BoughtSheet.price(typed: "99,00", suggested: "99,00", next: "110,00"), "110,00")
+        XCTAssertEqual(BoughtSheet.price(typed: "89,50", suggested: "99,00", next: "110,00"), "89,50")
+    }
+
+    /// O8: Kauftag und Frist gelten am Ort des Kaufs, auch am anderen Ende der Welt.
+    func testDeadlineDayStaysTheOneOfThePurchase() throws {
+        func ort(_ name: String) throws -> Calendar {
+            var c = Calendar(identifier: .gregorian)
+            c.timeZone = try XCTUnwrap(TimeZone(identifier: name))
+            return c
+        }
+        for (hier, dort) in [("America/Los_Angeles", "Asia/Tokyo"), ("Europe/Berlin", "Pacific/Auckland"), ("Pacific/Auckland", "America/Los_Angeles"),
+                             ("Europe/Berlin", "America/New_York")] {
+            let kaufort = try ort(hier), reise = try ort(dort)
+            for hour in [1, 12, 23] {
+                let kauf = try XCTUnwrap(kaufort.date(from: DateComponents(year: 2026, month: 12, day: 17, hour: hour, minute: 30)))
+                let w = Watch(title: "Ware", shop: "x", price: 100, source: .manual, now: kauf)
+                w.purchasedAt = kauf
+                w.purchasePrice = 100
+                w.deadline = Watch.deadline(from: kauf, days: 14, calendar: kaufort)
+                w.purchaseZone = hier
+                let was = "\(hier) → \(dort), \(hour) Uhr"
+                let frist = try XCTUnwrap(w.deadlineDay(reise))
+                XCTAssertEqual([reise.component(.year, from: frist), reise.component(.month, from: frist), reise.component(.day, from: frist)], [2026, 12, 31], was)
+                XCTAssertEqual(reise.component(.day, from: w.purchaseDay(kauf, calendar: reise)), 17, was)
+                // Am 31. zählt sie dort noch, am 1. nicht mehr.
+                let letzter = try XCTUnwrap(reise.date(from: DateComponents(year: 2026, month: 12, day: 31, hour: 22)))
+                XCTAssertNotNil(PriceRules.alert(for: w, newPrice: 80, now: letzter, calendar: reise), was)
+                XCTAssertNil(PriceRules.alert(for: w, newPrice: 80, now: letzter.addingTimeInterval(3 * 3600), calendar: reise), was)
+            }
+        }
+        // Neue Käufe merken sich den Ort; alte ohne das Feld rechnen wie bisher.
+        let neu = Watch.purchase(title: "Ware", shop: "", link: "", paid: 10, currency: "EUR", date: Date(), days: 14)
+        XCTAssertEqual(neu.purchaseZone, TimeZone.current.identifier)
+        let gekauft = Watch(title: "Ware", shop: "x", price: 100, source: .manual)
+        WatchService.buy(gekauft, paid: 90, date: Date(), days: 14, link: nil)
+        XCTAssertEqual(gekauft.purchaseZone, TimeZone.current.identifier)
+        neu.purchaseZone = nil
+        XCTAssertEqual(neu.deadlineDay(), neu.deadline)
+        neu.purchaseZone = "Unfug/Nirgends"
+        XCTAssertEqual(neu.deadlineDay(), neu.deadline)
+    }
+
+    /// O8: Daten der vorigen Fassung (ohne das neue Feld) öffnen sich ohne Verlust.
+    func testOldPurchasesStayReadable() throws {
+        let ordner = FileManager.default.temporaryDirectory.appendingPathComponent("alt-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: ordner) }
+        let datei = ordner.appendingPathComponent("wachen.store")
+        let frist = Date(timeIntervalSinceReferenceDate: 820_000_000)
+        try autoreleasepool {
+            let c = try ModelContainer(for: AlteFassung.Watch.self, configurations: ModelConfiguration(url: datei))
+            let alt = AlteFassung.Watch()
+            alt.title = "Sauger"
+            alt.marks = [PriceMark(date: frist, price: 369, source: .web)]
+            alt.purchasePrice = 399
+            alt.purchasedAt = frist.addingTimeInterval(-14 * 86_400)
+            alt.deadline = frist
+            c.mainContext.insert(alt)
+            try c.mainContext.save()
+        }
+        let c = try ModelContainer(for: Watch.self, configurations: ModelConfiguration(url: datei))
+        let w = try XCTUnwrap(try c.mainContext.fetch(FetchDescriptor<Watch>()).first)
+        XCTAssertEqual(w.title, "Sauger")
+        XCTAssertEqual(w.current, 369)
+        XCTAssertEqual(w.deadline, frist)
+        XCTAssertNil(w.purchaseZone)
+        XCTAssertEqual(w.deadlineDay(), frist)
+        XCTAssertEqual(Claim.saving(w), 30)
+    }
+
+    /// O9: Ändert sich zwischen Löschen und Rückgängig etwas anderes, kommt die Messung nicht mehr zurück.
+    func testUndoOnlyFitsTheStateItCameFrom() throws {
+        func wache() -> Watch {
+            let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 80, now: Date().addingTimeInterval(-9000))
+            w.add(price: 100, source: .web, at: Date().addingTimeInterval(-600))
+            return w
+        }
+        // Nichts passiert: zurück an ihre Stelle.
+        var w = wache()
+        var weg = try XCTUnwrap(w.take(w.sortedMarks[1].id))
+        XCTAssertTrue(w.undo(weg))
+        XCTAssertEqual(w.sortedMarks.map(\.price), [120, 100])
+        XCTAssertFalse(w.undo(weg), "nur einmal")
+        // Neue Währung mit neuer Treppe: kein Euro-Preis zwischen den Franken.
+        w = wache()
+        weg = try XCTUnwrap(w.take(w.sortedMarks[0].id))
+        w.restart(in: "CHF")
+        w.add(price: 95, source: .web)
+        XCTAssertFalse(w.canUndo(weg))
+        XCTAssertFalse(w.undo(weg))
+        XCTAssertEqual(w.marks.map(\.price), [95])
+        // Dazwischen geprüft: derselbe Preis steht nicht zweimal da.
+        w = wache()
+        weg = try XCTUnwrap(w.take(w.sortedMarks[1].id))
+        w.links[0].price = 100
+        w.links[0].readAt = Date()
+        WatchService.settle(w)
+        XCTAssertFalse(w.undo(weg))
+        XCTAssertEqual(w.sortedMarks.map(\.price), [120, 100])
+        // Dazwischen gekauft.
+        w = wache()
+        weg = try XCTUnwrap(w.take(w.sortedMarks[1].id))
+        WatchService.buy(w, paid: 100, date: Date(), days: 14, link: w.links[0].id)
+        XCTAssertFalse(w.canUndo(weg))
+    }
+
+    /// D1: Der Knopf nennt den Laden, zu dem er führt, und das ist der oberste, fett gesetzte.
+    func testShopButtonNamesTheShopItOpens() {
+        let w = Watch(title: "Ware", shop: "a.example", urlString: "https://a.example/p", price: 120, source: .manual)
+        w.addLink("https://b.example/p")
+        w.links[0].price = 90
+        w.links[1].price = 80
+        XCTAssertEqual(w.shopName, "b.example")
+        XCTAssertEqual(w.shopURL?.host(), "b.example")
+        XCTAssertEqual(w.rankedLinks.first?.displayShop, w.shopName)
+        XCTAssertTrue(w.shopButton.contains("b.example"))
+        w.links[1].inStock = false
+        XCTAssertEqual(w.shopName, "a.example")
+        XCTAssertEqual(w.shopURL?.host(), "a.example")
+        XCTAssertEqual(Watch(title: "Ware", shop: "", price: 5, source: .manual).shopButton, T("hit.shop"))
+    }
+
+    /// D3: „Einfügen“ nimmt Links und Text an, sonst nichts, und reicht sie weiter.
+    func testPasteButtonDeliversTheLink() throws {
+        let host = PasteBar.Host()
+        XCTAssertFalse(host.canPaste([NSItemProvider(object: UIImage())]))
+        let kopiert: [NSItemProvider] = [NSItemProvider(object: "Schau mal: https://a.example/p" as NSString),
+                                         NSItemProvider(object: try XCTUnwrap(NSURL(string: "https://a.example/p")))]
+        for item in kopiert {
+            XCTAssertTrue(host.canPaste([item]))
+            let da = expectation(description: "Link kommt an")
+            var text = ""
+            host.onText = {
+                text = $0
+                da.fulfill()
+            }
+            host.paste(itemProviders: [item])
+            wait(for: [da], timeout: 5)
+            XCTAssertEqual(PriceRules.normalizedURL(text)?.absoluteString, "https://a.example/p")
+        }
+    }
+
+    /// D5: Die Begrüßung schwingt einmal; ihr Endbild ist dieselbe Mulde wie beim Treffer.
+    func testWelcomeRingsOnceAndEndsInTheDent() throws {
+        let suite = "test.welcome.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        XCTAssertFalse(PlayedHits.known(PlayedHits.welcome, defaults: store))
+        XCTAssertTrue(PlayedHits.first(PlayedHits.welcome, defaults: store))
+        XCTAssertTrue(PlayedHits.known(PlayedHits.welcome, defaults: store))
+        XCTAssertFalse(PlayedHits.first(PlayedHits.welcome, defaults: store))
+        let steps = Beispieltreppe.stufen(Date(timeIntervalSinceReferenceDate: 0), bisZiel: true)
+        let g = StringGeometry(steps: steps, target: Beispieltreppe.ziel, size: CGSize(width: 393, height: 326), start: 0)
+        XCTAssertEqual(g.line, 292, accuracy: 0.001)
+        XCTAssertEqual(g.stairs.first?.x ?? -1, 0, accuracy: 0.001, "von der linken Kante")
+        XCTAssertEqual(g.dotY(fall: 1, ring: 1) - g.line, 19, accuracy: 0.001, "dieselbe Tiefe wie beim Treffer")
+        // Die Saite schwingt über, aber nie in das, was 24 pt darunter steht.
+        let ueber = 1 + exp(-Double.pi * RingingStairs.damping / (1 - RingingStairs.damping * RingingStairs.damping).squareRoot())
+        XCTAssertLessThan(StringGeometry.sag(CGFloat(ueber)) + StringGeometry.thick / 2, StringGeometry.below + 12)
+    }
+}
+
+/// Der Speicher, wie ihn die Fassung vor Runde 7 angelegt hat: ohne die Zeitzone des Kaufs.
+enum AlteFassung {
+    @Model
+    final class Watch {
+        var uuid: UUID = UUID()
+        var title: String = ""
+        var shop: String = ""
+        var urlString: String = ""
+        var currency: String = "EUR"
+        var targetPrice: Double?
+        var shipping: Double?
+        var shippingFromShop: Bool = false
+        var links: [ShopLink] = []
+        var createdAt: Date = Date()
+        var marks: [PriceMark] = []
+        var lastCheck: Date?
+        var lastError: String = ""
+        var notifiedPrice: Double?
+        var purchasedAt: Date?
+        var purchasePrice: Double?
+        var deadline: Date?
+        var archived: Bool = false
+
+        init() {}
     }
 }

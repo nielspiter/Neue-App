@@ -284,10 +284,12 @@ struct BlockButton: View {
     let title: String
     var symbol: String? = nil
     var filled = true
+    /// Mit Shop-Namen: eine Zeile, ein langer Name wird in der Mitte gekürzt.
+    var oneLine = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { BlockLabel(title: title, symbol: symbol, filled: filled) }
+        Button(action: action) { BlockLabel(title: title, symbol: symbol, filled: filled, oneLine: oneLine) }
             .buttonStyle(.plain)
     }
 }
@@ -297,13 +299,14 @@ struct BlockLabel: View {
     let title: String
     var symbol: String? = nil
     var filled = true
+    var oneLine = false
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 8) {
             if let symbol { Image(systemName: symbol) }
-            Text(title).multilineTextAlignment(.center)
+            Text(title).multilineTextAlignment(.center).lineLimit(oneLine ? 1 : nil).truncationMode(.middle)
         }
         .font(Typo.text(17, .medium, .headline))
         // Höchstens 34 pt.
@@ -513,6 +516,13 @@ struct FallingStairs: Shape {
 enum PlayedHits {
     static func key(_ id: UUID, price: Double) -> String { id.uuidString + "." + String(Int((price * 100).rounded())) }
 
+    /// Die Begrüßung schwingt ein einziges Mal, beim ersten Eindruck.
+    static let welcome = "willkommen"
+
+    static func known(_ key: String, defaults: UserDefaults = .standard) -> Bool {
+        defaults.stringArray(forKey: Prefs.playedHitsKey)?.contains(key) ?? false
+    }
+
     /// `true` beim ersten Mal; danach nie wieder für denselben Treffer.
     static func first(_ key: String, defaults: UserDefaults = .standard) -> Bool {
         var known = defaults.stringArray(forKey: Prefs.playedHitsKey) ?? []
@@ -523,42 +533,73 @@ enum PlayedHits {
     }
 }
 
-/// Der Treffer, randlos: Die letzte Stufe fällt, iPhone tippt, die Linie federt ein. Danach bleibt die Mulde.
-struct HitStairs: View {
-    let id: UUID
+/// Markenzeichen in Bewegung, randlos: Die Treppe zeichnet sich, der Punkt fällt, iPhone tippt, die Linie gibt nach und schwingt wie eine
+/// angeschlagene Saite zweimal aus. Danach bleibt die Mulde. Nur beim ersten Eindruck und einmal je Treffer, sonst steht gleich das Endbild.
+struct RingingStairs: View {
     let steps: [StairGeometry.Step]
     let target: Double
-    @State private var fall: CGFloat = 0
-    @State private var ring: CGFloat = 0
+    /// Unter diesem Schlüssel wird gemerkt, dass es schon geschwungen hat.
+    let key: String
+    /// Hier beginnt die Treppe; die Linie läuft immer von Kante zu Kante.
+    let start: CGFloat
+    @State private var drawn: CGFloat
+    @State private var fall: CGFloat
+    @State private var ring: CGFloat
+    @State private var dot: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(steps: [StairGeometry.Step], target: Double, key: String, start: CGFloat = 20) {
+        self.steps = steps
+        self.target = target
+        self.key = key
+        self.start = start
+        // Schwingt sie gleich, ist das erste Bild leer; sonst blitzte kurz das Ende auf.
+        let waits = !ShotDemo.isShot && !ShotDemo.isOn && !UIAccessibility.isReduceMotionEnabled && !PlayedHits.known(key)
+        _drawn = State(initialValue: waits ? 0 : 1)
+        _fall = State(initialValue: waits ? 0 : 1)
+        _ring = State(initialValue: waits ? 0 : 1)
+        _dot = State(initialValue: !waits)
+    }
+
+    static let drawing = 1.2, falling = 0.25
+    /// Dämpfung der Saite: 25 % über die Mulde hinaus, einmal zurück, dann still.
+    static let damping = 0.4
 
     var body: some View {
         GeometryReader { geo in
-            let g = StringGeometry(steps: steps, target: target, size: geo.size)
+            let g = StringGeometry(steps: steps, target: target, size: geo.size, start: start)
             GoldString(geometry: g, ring: ring)
                 .stroke(Palette.mark, style: StrokeStyle(lineWidth: StringGeometry.thick, lineJoin: .round))
             FallingStairs(geometry: g, fall: fall, ring: ring)
+                .trim(from: 0, to: drawn)
                 .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-            FallingStairs(geometry: g, fall: fall, ring: ring, dot: true).fill(Palette.accent)
+            FallingStairs(geometry: g, fall: fall, ring: ring, dot: true).fill(Palette.accent).opacity(dot ? 1 : 0)
         }
         .accessibilityHidden(true)
-        .task(id: PlayedHits.key(id, price: steps.last?.price ?? 0)) { await play() }
+        .task(id: key) { await play() }
     }
 
     private func play() async {
-        let first = !ShotDemo.isOn && PlayedHits.first(PlayedHits.key(id, price: steps.last?.price ?? 0))
-        guard first, !reduceMotion else {
-            fall = 1
-            ring = 1
-            if first { Haptics.tap() }
+        guard !ShotDemo.isShot, !ShotDemo.isOn, PlayedHits.first(key) else { return }
+        guard !reduceMotion else {
+            Haptics.tap()
             return
         }
-        fall = 0
-        ring = 0
-        withAnimation(.easeIn(duration: 0.25)) { fall = 1 }
-        try? await Task.sleep(for: .milliseconds(250))
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) {
+            drawn = 0
+            fall = 0
+            ring = 0
+            dot = false
+        }
+        withAnimation(.easeInOut(duration: Self.drawing)) { drawn = 1 }
+        try? await Task.sleep(for: .seconds(Self.drawing))
+        dot = true
+        withAnimation(.easeIn(duration: Self.falling)) { fall = 1 }
+        try? await Task.sleep(for: .seconds(Self.falling))
         Haptics.tap()
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { ring = 1 }
+        withAnimation(.spring(response: 0.45, dampingFraction: Self.damping)) { ring = 1 }
     }
 }
 

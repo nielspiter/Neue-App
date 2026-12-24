@@ -77,12 +77,12 @@ struct WatchListView: View {
         }
     }
 
-    /// Oben die Wache, die dem Ziel am nächsten ist. Beim Treffer steht „Zum Shop“ gleich darunter, bei sehr großer Schrift vor dem Bild.
+    /// Oben die Wache, die dem Ziel am nächsten ist. Beim Treffer steht der Weg zum Shop gleich darunter, bei sehr großer Schrift vor dem Bild.
     @ViewBuilder private func hero(_ top: Watch, hit: Bool) -> some View {
         let big = typeSize.isAccessibilitySize
         open(top) { NextHitHero(watch: top, now: now, part: hit && big ? .head : .all) }
         if hit, let url = top.shopURL {
-            BlockButton(title: T("hit.shop")) { openURL(url) }
+            BlockButton(title: top.shopButton, oneLine: true) { openURL(url) }
                 .padding(.top, big ? 20 : 12)
                 .accessibilityIdentifier("hitShop")
         }
@@ -322,9 +322,9 @@ struct NextHitHero: View {
     }
 
     private var spoken: String {
-        let ship = (watch.shipping ?? 0) > 0 ? " " + T("price.withShipping", (watch.shipping ?? 0).money(watch.currency)) : ""
-        let status = hit ? below : StatusText.spoken(watch)
-        return [hit ? T("hit.title") : nil, name, price + ship, status].compactMap { $0 }.joined(separator: hit ? ". " : ", ")
+        let ship = shippingText.isEmpty ? "" : " " + shippingText
+        if hit { return [T("hit.title"), name, price + ship, shopText, below ?? ""].filter { !$0.isEmpty }.joined(separator: ". ") }
+        return [name, price + ship, StatusText.spoken(watch)].compactMap { $0 }.joined(separator: ", ")
     }
 
     @ViewBuilder private var everyday: some View {
@@ -353,13 +353,25 @@ struct NextHitHero: View {
         return T("list.next.below", (target - total).money(watch.currency))
     }
 
+    private var shippingText: String {
+        guard let ship = watch.shipping, ship > 0 else { return "" }
+        return T("price.withShipping", ship.money(watch.currency))
+    }
+
+    /// „bei shop-c.example“.
+    private var shopText: String { watch.shopName.isEmpty ? "" : T("hit.at", watch.shopName) }
+
     @ViewBuilder private var hitRest: some View {
         if let below {
             Text(below).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
         }
-        ShippingNote(watch: watch)
+        // Bei wem es diesen Preis gibt, steht hier ohne Tippen.
+        let place = [shopText, shippingText].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")
+        if !place.isEmpty {
+            Text(place).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+        }
         if let target = watch.targetPrice {
-            HitStairs(id: watch.uuid, steps: watch.steps, target: target)
+            RingingStairs(steps: watch.steps, target: target, key: PlayedHits.key(watch.uuid, price: watch.steps.last?.price ?? 0))
                 .frame(height: hitHeight + StringGeometry.below).padding(.top, 12)
                 // Die Linie läuft von Bildkante zu Bildkante.
                 .padding(.horizontal, -20)

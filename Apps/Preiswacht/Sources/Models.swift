@@ -67,6 +67,8 @@ final class Watch {
     var purchasedAt: Date?
     var purchasePrice: Double?
     var deadline: Date?
+    /// Zeitzone, in der gekauft wurde. Kauftag und Frist gelten dort, egal wo das iPhone gerade ist. `nil` bei Käufen aus älteren Fassungen.
+    var purchaseZone: String?
     var archived: Bool = false
 
     init(title: String, shop: String, urlString: String = "", currency: String = "EUR", price: Double?,
@@ -129,6 +131,12 @@ final class Watch {
         return current?.editable ?? ""
     }
 
+    /// Was beim Öffnen von „Gekauft“ schon im Feld steht: der zuletzt bekannte Preis. Rechnet der Shop anders als die Wache, nur dessen
+    /// eigener Preis, sonst nichts: 99 € sind keine 99 CHF.
+    var paidAtOpening: String {
+        currentLink.map(sameCurrency) ?? true ? (current?.editable ?? "") : paidSuggestion(in: currentLink)
+    }
+
     /// Die Währung ist wählbar, solange kein Shop-Preis mit eigener Währung in der Treppe steht.
     var canChangeCurrency: Bool {
         !marks.contains { $0.source == .web } || links.allSatisfy { $0.currency == nil } || shopsLeftCurrency
@@ -178,6 +186,7 @@ final class Watch {
         w.purchasedAt = date
         w.purchasePrice = paid
         w.deadline = deadline(from: date, days: days)
+        w.purchaseZone = TimeZone.current.identifier
         return w
     }
 
@@ -209,10 +218,17 @@ final class Watch {
 
     var displayShop: String { shop.isEmpty ? (url?.host().map(PriceRules.shortHost) ?? "") : shop }
 
-    /// Wohin „Zum Shop“ führt: der günstigste lieferbare Shop in der Währung der Wache, sonst der bisherige.
-    var shopURL: URL? {
-        rankedLinks.first { $0.price != nil && $0.inStock != false && $0.error != "variants" && $0.error != "from" && sameCurrency($0) }?.url ?? url
+    /// Der günstigste lieferbare Shop in der Währung der Wache.
+    private var bestLink: ShopLink? {
+        rankedLinks.first { $0.price != nil && $0.inStock != false && $0.error != "variants" && $0.error != "from" && sameCurrency($0) }
     }
+
+    /// Wohin der Knopf führt: der günstigste Shop, sonst der bisherige.
+    var shopURL: URL? { bestLink?.url ?? url }
+    /// Name genau dieses Shops.
+    var shopName: String { bestLink?.displayShop ?? displayShop }
+    /// „Zu shop-c.example“; ohne Namen „Zum Shop“.
+    var shopButton: String { shopName.isEmpty ? T("hit.shop") : T("hit.shopNamed", shopName) }
 
     /// Messung löschen. Die letzte verbliebene bleibt; zurück kommt die gelöschte, damit sie sich wiederherstellen lässt.
     func removeMark(_ id: UUID) -> PriceMark? {
@@ -225,6 +241,45 @@ final class Watch {
         guard !marks.contains(where: { $0.id == mark.id }) else { return }
         marks.append(mark)
     }
+
+    /// Gelöschte Messung und der Stand gleich danach. Ändert sich inzwischen etwas anderes (neuer Preis, andere Währung, Kauf),
+    /// passt sie nicht mehr hinein, und das Rückgängig fällt weg.
+    struct RemovedMark: Equatable {
+        let mark: PriceMark
+        let currency: String
+        let purchased: Bool
+        let left: Set<UUID>
+    }
+
+    func take(_ id: UUID) -> RemovedMark? {
+        removeMark(id).map { RemovedMark(mark: $0, currency: currency, purchased: isPurchased, left: Set(marks.map(\.id))) }
+    }
+
+    func canUndo(_ gone: RemovedMark) -> Bool {
+        currency == gone.currency && isPurchased == gone.purchased && Set(marks.map(\.id)) == gone.left
+    }
+
+    /// `false`, wenn die Messung nicht mehr passt; dann bleibt alles, wie es ist.
+    @discardableResult
+    func undo(_ gone: RemovedMark) -> Bool {
+        guard canUndo(gone) else { return false }
+        restoreMark(gone.mark)
+        return true
+    }
+
+    /// Derselbe Kalendertag wie am Ort des Kaufs, als Mittag am jetzigen Ort. So steht überall derselbe Tag, auch in Tokio nach einem
+    /// Kauf in Los Angeles. Ohne gemerkte Zeitzone unverändert.
+    func purchaseDay(_ date: Date, calendar: Calendar = .current) -> Date {
+        guard let zone = purchaseZone.flatMap(TimeZone.init(identifier:)) else { return date }
+        var there = calendar
+        there.timeZone = zone
+        var parts = there.dateComponents([.era, .year, .month, .day], from: date)
+        parts.hour = 12
+        return calendar.date(from: parts) ?? date
+    }
+
+    /// Letzter Tag der Frist, gezählt am Ort des Kaufs.
+    func deadlineDay(_ calendar: Calendar = .current) -> Date? { deadline.map { purchaseDay($0, calendar: calendar) } }
 
     /// Mittags am letzten Tag der Frist: So bleibt es in jeder Zeitzone in der Nähe derselbe Tag.
     static func deadline(from date: Date, days: Int, calendar: Calendar = .current) -> Date? {
@@ -363,12 +418,12 @@ enum PriceRules {
     }
 
     /// Soll gemeldet werden? Nur bei neuem, niedrigerem Preis als beim letzten Treffer.
-    static func alert(for watch: Watch, newPrice: Double, now: Date = Date()) -> Alert? {
+    static func alert(for watch: Watch, newPrice: Double, now: Date = Date(), calendar: Calendar = .current) -> Alert? {
         if let last = watch.notifiedPrice, newPrice >= last - 0.004 { return nil }
         if watch.isPurchased {
             guard let paid = watch.purchasePrice, newPrice < paid - 0.004 else { return nil }
             // Der letzte Fristtag zählt ganz, nicht nur bis zur Uhrzeit des Kaufs.
-            if let deadline = watch.deadline, daysLeft(until: deadline, now: now) < 0 { return nil }
+            if let deadline = watch.deadlineDay(calendar), daysLeft(until: deadline, now: now, calendar: calendar) < 0 { return nil }
             return .droppedAfterPurchase(price: newPrice, saving: paid - newPrice)
         }
         // Wunschpreis gilt für Preis + Versand.

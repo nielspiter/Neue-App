@@ -194,6 +194,7 @@ enum WatchService {
         watch.purchasedAt = date
         watch.purchasePrice = price
         watch.deadline = Watch.deadline(from: date, days: days)
+        watch.purchaseZone = TimeZone.current.identifier
         watch.notifiedPrice = nil
         if let chosen {
             watch.links = [chosen]
@@ -254,7 +255,7 @@ enum WatchService {
         // Werte vorab lesen: Während des Wartens könnte eine Wache gelöscht werden.
         let cal = Calendar.current
         let plans: [(String, Date, String, String)] = watches.filter { $0.isPurchased && !$0.archived }.compactMap { w in
-            guard let d = w.deadline, let at = cal.date(byAdding: .day, value: -2, to: cal.startOfDay(for: d)),
+            guard let d = w.deadlineDay(), let at = cal.date(byAdding: .day, value: -2, to: cal.startOfDay(for: d)),
                   let when = cal.date(bySettingHour: 10, minute: 0, second: 0, of: at), when > now else { return nil }
             return (deadlinePrefix + w.uuid.uuidString, when, w.title, T("alarm.deadline", d.shortDay))
         }

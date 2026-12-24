@@ -7,7 +7,6 @@
 "add.linkNoPrice" = "Auf dieser Seite steht kein lesbarer Preis. Tragen Sie ihn von Hand ein – der Link bleibt gespeichert.";
 "add.linkOptional" = "Link zur Produktseite (freiwillig)";
 "add.notOffer" = "Auf dem Foto war kein Preis zu erkennen. Bitte näher heran oder von Hand eintragen.";
-"add.paste" = "Einfügen";
 "add.price" = "Preis heute";
 "add.product" = "Produkt";
 "add.reading" = "Preisschild wird gelesen …";
@@ -29,7 +28,7 @@
 "bought.left" = "Noch %d Tage";
 "bought.price" = "Bezahlter Preis";
 "consent.short.agree" = "Einverstanden";
-"consent.short.body" = "Zum Auslesen geht das Foto an unseren Vermittlungsdienst und an %@. Es wird dort nicht gespeichert. Ihre Wache-Liste und der Preisverlauf bleiben auf diesem iPhone.";
+"consent.short.body" = "Zum Auslesen geht das Foto an unseren Vermittlungsdienst und an %@, dazu Sprache, Land und eine zufällige Kennung gegen Missbrauch. Das Foto wird dort nicht gespeichert. Ihre Wache-Liste und der Preisverlauf bleiben auf diesem iPhone.";
 "consent.short.title" = "Foto auslesen mit %@?";
 "detail.bought" = "Gekauft";
 "detail.check" = "Jetzt prüfen";
@@ -60,7 +59,7 @@
 "sheet.never.1" = "Kein Konto, keine Anmeldung.";
 "sheet.never.2" = "Keine Werbung, kein Tracking.";
 "sheet.never.title" = "Nie";
-"sheet.out.1" = "Fotos zum Auslesen gehen an den KI-Dienst und werden dort nicht gespeichert.";
+"sheet.out.1" = "Zum Auslesen: das Foto, dazu Sprache, Land und eine zufällige Kennung gegen Missbrauch. Der KI-Dienst speichert das Foto nicht.";
 "sheet.out.2" = "Zur Preisprüfung lädt das iPhone nur die von Ihnen gespeicherten Produktseiten direkt beim Shop – wie Safari, ohne unseren Server.";
 "sheet.out.title" = "Verlässt das iPhone";
 "source.manual" = "von Hand";
@@ -75,10 +74,8 @@
 "tab.watch" = "Wache";
 "bought.claim.message" = "Guten Tag, ich habe „%1$@“ am %2$@ für %3$@ gekauft. Heute kostet es bei Ihnen %4$@. Bitte erstatten Sie mir die Differenz von %5$@. Vielen Dank!";
 "me.sheet.local" = "Liste, Preise, Käufe";
-"me.sheet.out" = "Foto zum Auslesen, Abruf Ihrer Shop-Seiten";
+"me.sheet.out" = "Foto zum Auslesen mit Sprache, Land und zufälliger Kennung; Abruf Ihrer Shop-Seiten";
 "me.sheet.never" = "Konto, Werbung, Tracking";
-"add.clip.title" = "Kopierter Link erkannt";
-"add.clip.hint" = "Tippen Sie auf „Einfügen“ – der Preis wird sofort geholt.";
 "add.shipping" = "Versand";
 "add.shipping.placeholder" = "0,00 = frei";
 "detail.freeShipping" = "Versandkostenfrei";
@@ -196,7 +193,6 @@
 "paywall.b.background" = "Prüfung im Hintergrund";
 "pay.perMonthValue" = "entspricht %@ im Monat";
 "gap.until" = "noch %1$@ bis %2$@";
-"bought.toClaim" = "zurückholen";
 "target.drag" = "Wunschpreis ziehen";
 "add.example" = "Beispiel";
 "bought.claim.share" = "Teilt einen fertigen Text. Ob Geld zurückkommt, entscheidet der Laden.";
@@ -213,4 +209,8 @@
 "me.data" = "Ihre Daten";
 "ich.help" = "Datenschutz und Hilfe";
 "pay.notification" = "Ihr Gratis-Test endet in zwei Tagen. Wenn Sie nicht weitermachen möchten, kündigen Sie spätestens 24 Stunden vor dem Ende: in LimitBell unter „Ich“, „Abo verwalten oder kündigen“.";
-"add.link.hint" = "LimitBell liest den Preis dort, wo der Shop ihn lesbar mitliefert. Manche Shops lassen das nicht zu, dann tragen Sie ihn von Hand ein.";
+"add.link.hint" = "Klappt es bei einem Shop nicht, tragen Sie den Preis von Hand ein.";
+"hit.shopNamed" = "Zu %@";
+"hit.at" = "bei %@";
+"add.pasteLink" = "Link einfügen";
+"add.link.missing" = "Kein Link gefunden. Kopieren Sie ihn im Shop, oder tippen Sie ihn ein.";

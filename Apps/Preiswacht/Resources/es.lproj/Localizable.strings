@@ -7,7 +7,6 @@
 "add.linkNoPrice" = "Esta página no tiene un precio legible. Introdúcelo a mano: el enlace queda guardado.";
 "add.linkOptional" = "Enlace a la página del producto (opcional)";
 "add.notOffer" = "No se ve ningún precio en la foto. Acércate más o introdúcelo a mano.";
-"add.paste" = "Pegar";
 "add.price" = "Precio hoy";
 "add.product" = "Producto";
 "add.reading" = "Leyendo la etiqueta …";
@@ -29,7 +28,7 @@
 "bought.left" = "Quedan %d días";
 "bought.price" = "Precio pagado";
 "consent.short.agree" = "Acepto";
-"consent.short.body" = "Para leerla, la foto va a nuestro servicio intermediario y a %@. Allí no se guarda. Tu lista y el historial de precios se quedan en este iPhone.";
+"consent.short.body" = "Para leerla, la foto va a nuestro servicio intermediario y a %@, junto con el idioma, el país y un identificador aleatorio contra abusos. La foto no se guarda allí. Su lista y el historial de precios se quedan en este iPhone.";
 "consent.short.title" = "¿Leer fotos con %@?";
 "detail.bought" = "Comprado";
 "detail.check" = "Comprobar ahora";
@@ -60,7 +59,7 @@
 "sheet.never.1" = "Sin cuenta, sin inicio de sesión.";
 "sheet.never.2" = "Sin anuncios, sin rastreo.";
 "sheet.never.title" = "Nunca";
-"sheet.out.1" = "Las fotos para leer van al servicio de IA y no se guardan allí.";
+"sheet.out.1" = "Para leer: la foto, además del idioma, el país y un identificador aleatorio contra abusos. El servicio de IA no guarda la foto.";
 "sheet.out.2" = "Para comprobar precios, el iPhone carga solo las páginas de producto que guardaste, directamente desde la tienda, como Safari y sin nuestro servidor.";
 "sheet.out.title" = "Sale del iPhone";
 "source.manual" = "a mano";
@@ -75,10 +74,8 @@
 "tab.watch" = "Precios";
 "bought.claim.message" = "Hola, compré «%1$@» el %2$@ por %3$@. Hoy cuesta %4$@ en su tienda. Por favor, devuélvanme la diferencia de %5$@. ¡Gracias!";
 "me.sheet.local" = "lista, precios, compras";
-"me.sheet.out" = "foto para leer, consulta de sus páginas de tienda";
+"me.sheet.out" = "foto para leer con idioma, país e identificador aleatorio; consulta de sus páginas de tienda";
 "me.sheet.never" = "cuenta, publicidad, rastreo";
-"add.clip.title" = "Enlace copiado detectado";
-"add.clip.hint" = "Toque «Pegar»: el precio se obtiene al instante.";
 "add.shipping" = "Envío";
 "add.shipping.placeholder" = "0,00 = gratis";
 "detail.freeShipping" = "Envío gratis";
@@ -196,7 +193,6 @@
 "paywall.b.background" = "Comprobación en segundo plano";
 "pay.perMonthValue" = "equivale a %@ al mes";
 "gap.until" = "faltan %1$@ hasta %2$@";
-"bought.toClaim" = "por recuperar";
 "target.drag" = "Arrastra tu precio";
 "add.example" = "Ejemplo";
 "bought.claim.share" = "Comparte un texto listo. Si hay reembolso, lo decide la tienda.";
@@ -213,4 +209,8 @@
 "me.data" = "Tus datos";
 "ich.help" = "Privacidad y ayuda";
 "pay.notification" = "Tu prueba gratuita termina en dos días. Si no quieres continuar, cancela al menos 24 horas antes del final: en LimitBell, «Yo», «Gestionar o cancelar la suscripción».";
-"add.link.hint" = "Pega el enlace de una página de producto. LimitBell lee el precio si la tienda lo ofrece de forma legible. Algunas tiendas no lo permiten: entonces introdúcelo a mano.";
+"add.link.hint" = "Si no funciona en una tienda, introduzca el precio a mano.";
+"hit.shopNamed" = "Ir a %@";
+"hit.at" = "en %@";
+"add.pasteLink" = "Pegar enlace";
+"add.link.missing" = "No se encontró ningún enlace. Cópielo en la tienda o escríbalo.";

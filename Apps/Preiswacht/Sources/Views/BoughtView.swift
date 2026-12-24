@@ -11,7 +11,7 @@ struct BoughtView: View {
     @State private var showAdd = false
 
     private var bought: [Watch] {
-        all.filter { $0.isPurchased && !$0.archived }.sorted { ($0.deadline ?? .distantFuture) < ($1.deadline ?? .distantFuture) }
+        all.filter { $0.isPurchased && !$0.archived }.sorted { ($0.deadlineDay() ?? .distantFuture) < ($1.deadlineDay() ?? .distantFuture) }
     }
 
     var body: some View {
@@ -88,14 +88,14 @@ enum Claim {
     }
 
     static func expired(_ w: Watch, now: Date = Date()) -> Bool {
-        guard let d = w.deadline else { return false }
+        guard let d = w.deadlineDay() else { return false }
         return PriceRules.daysLeft(until: d, now: now) < 0
     }
 
-    /// Höchstens vier Tage übrig: Dann steht die Frist groß unter dem Namen.
-    static func urgent(_ w: Watch, now: Date) -> Bool {
-        guard let d = w.deadline else { return false }
-        return (0...4).contains(PriceRules.daysLeft(until: d, now: now))
+    /// Steht bei jedem Kauf unter dem Namen: die Tage, die noch bleiben. Nach der Frist nichts, das sagt dann das Bild.
+    static func remaining(_ w: Watch, now: Date) -> String? {
+        guard let d = w.deadlineDay(), !expired(w, now: now) else { return nil }
+        return daysText(d, now: now)
     }
 
     /// Ein Kauf in einem Satz zum Vorlesen.
@@ -104,7 +104,7 @@ enum Claim {
         var parts = [w.title, T("bought.paidShort", paid.shortMoney(w.currency))]
         if let price = w.current, abs(price - paid) > 0.004 { parts.append(T("bought.nowShort", price.shortMoney(w.currency))) }
         if !expired(w, now: now), let saving = saving(w) { parts.append(T("bought.claimable", saving.shortMoney(w.currency))) }
-        if let d = w.deadline {
+        if let d = w.deadlineDay() {
             parts.append(daysText(d, now: now))
             if !expired(w, now: now) { parts.append(T("bought.until", d.spokenDay)) }
         }
@@ -118,7 +118,7 @@ enum Claim {
 
     /// Fertiger Text für die Nachfrage beim Shop (Kundendienst, Chat oder E-Mail).
     static func message(_ w: Watch) -> String {
-        let date = (w.purchasedAt ?? Date()).formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
+        let date = w.purchaseDay(w.purchasedAt ?? Date()).formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale))
         return T("bought.claim.message", w.title, date, (w.purchasePrice ?? 0).money(w.currency),
                  (w.current ?? 0).money(w.currency), (saving(w) ?? 0).money(w.currency))
     }
@@ -151,31 +151,26 @@ struct ReceiptCard: View {
     let now: Date
     /// Der einzige Kauf bekommt eine höhere Treppe.
     var alone = false
-    @State private var width: CGFloat = 353
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var big: Bool { typeSize.isAccessibilitySize }
     private var saving: Double? { Claim.expired(watch, now: now) ? nil : Claim.saving(watch) }
-    /// Neben der Klammer ist kein Platz: Der Betrag steht über dem Bild.
-    private var amountAbove: Bool { saving != nil && BoughtStairs.layout(watch, width: width, height: 270, now: now).amountLeft == nil }
-    private var height: CGFloat { saving == nil ? 200 : !alone ? 260 : amountAbove ? 270 : 330 }
+    private var height: CGFloat { saving == nil ? 200 : alone ? 270 : 260 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if big { bigPart } else { normalPart }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .background(GeometryReader { geo in
-            Color.clear.onAppear { width = geo.size.width }.onChange(of: geo.size.width) { _, new in width = new }
-        })
     }
 
+    /// Früh und spät derselbe Leseweg: Name, Resttage, Betrag, Bild, Knopf.
     @ViewBuilder private var normalPart: some View {
         link {
             VStack(alignment: .leading, spacing: 0) {
                 name(.semibold)
-                urgentDeadline
-                if amountAbove { claimable.padding(.top, 12) }
+                Remaining(watch: watch, now: now)
+                if saving != nil { claimable.padding(.top, 12) }
                 otherCurrency
                 BoughtStairs(watch: watch, now: now).frame(height: height).padding(.top, 16)
             }
@@ -192,7 +187,7 @@ struct ReceiptCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 claimable
                 name(.regular)
-                if let d = watch.deadline {
+                if let d = watch.deadlineDay() {
                     Text(Claim.daysText(d, now: now)).font(Typo.text(17))
                         .foregroundStyle(Claim.expired(watch, now: now) ? Palette.muted : Palette.markInk)
                         .fixedSize(horizontal: false, vertical: true)
@@ -221,26 +216,45 @@ struct ReceiptCard: View {
         .buttonStyle(.plain)
     }
 
-    /// Nur das Bild, für die Seite eines Kaufs. Passt der Betrag nicht neben die Klammer, steht er darüber.
+    /// Resttage, Betrag und Bild für die Seite eines Kaufs, gleich wie unter „Gekauft“.
     struct Picture: View {
         let watch: Watch
         let now: Date
-        @Environment(\.dynamicTypeSize) private var typeSize
 
         var body: some View {
             let saving = Claim.expired(watch, now: now) ? nil : Claim.saving(watch)
-            let above = BoughtStairs.layout(watch, width: UIScreen.main.bounds.width - 40, height: 270, now: now).amountLeft == nil
             VStack(alignment: .leading, spacing: 0) {
-                if Claim.urgent(watch, now: now), let d = watch.deadline {
-                    Text(Claim.daysText(d, now: now)).font(Typo.text(22, .semibold, .title2)).foregroundStyle(Palette.markInk)
-                }
-                if let saving, above || typeSize.isAccessibilitySize {
-                    Text(T("bought.claimable", saving.shortMoney(watch.currency)))
-                        .font(.custom(Typo.face(.light), fixedSize: 40).monospacedDigit()).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Remaining(watch: watch, now: now)
+                if let saving { Amount(text: T("bought.claimable", saving.shortMoney(watch.currency))).padding(.top, 12) }
                 BoughtStairs(watch: watch, now: now).frame(height: saving == nil ? 200 : 270).padding(.top, 16)
             }
+        }
+    }
+
+    /// „Noch 8 Tage“.
+    private struct Remaining: View {
+        let watch: Watch
+        let now: Date
+
+        var body: some View {
+            if let text = Claim.remaining(watch, now: now) {
+                Text(text).font(Typo.text(22, .semibold, .title2)).foregroundStyle(Palette.markInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// „30 € zurückholen“ als größte Zahl. Einzeilig; nur bei sehr großer Schrift darf sie umbrechen.
+    private struct Amount: View {
+        let text: String
+        @Environment(\.dynamicTypeSize) private var typeSize
+
+        var body: some View {
+            let big = typeSize.isAccessibilitySize
+            Text(text).font(.custom(Typo.face(big ? .semibold : .light), fixedSize: 40).monospacedDigit()).tracking(-0.8)
+                .foregroundStyle(Palette.ink)
+                .lineLimit(big ? nil : 1).minimumScaleFactor(big ? 1 : 0.6)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -248,21 +262,8 @@ struct ReceiptCard: View {
         Text(watch.title).font(Typo.text(17, weight, .headline)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
     }
 
-    @ViewBuilder private var urgentDeadline: some View {
-        if Claim.urgent(watch, now: now), let d = watch.deadline {
-            Text(Claim.daysText(d, now: now)).font(Typo.text(22, .semibold, .title2)).foregroundStyle(Palette.markInk)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    /// „30 € zurückholen“ als größte Zahl.
     @ViewBuilder private var claimable: some View {
-        if let saving {
-            let text = T("bought.claimable", saving.shortMoney(watch.currency))
-            Text(text).font(.custom(Typo.face(big ? .semibold : .light), fixedSize: 40).monospacedDigit()).tracking(-0.8)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        if let saving { Amount(text: T("bought.claimable", saving.shortMoney(watch.currency))) }
     }
 
     private var hint: some View {

@@ -18,7 +18,7 @@ struct WatchDetailView: View {
     @State private var variantChoice: VariantChoice?
     @State private var allShops = false
     /// Gerade gelöschte Messung, solange der Streifen „Rückgängig“ steht.
-    @State private var deleted: PriceMark?
+    @State private var deleted: Watch.RemovedMark?
     @AccessibilityFocusState private var undoFocus: Bool
     @Environment(\.jetzt) private var clock
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
@@ -37,7 +37,7 @@ struct WatchDetailView: View {
                     head
                     if big { mainAction.padding(.top, 16) }
                     if !watch.marks.isEmpty { stairsBlock.padding(.top, watch.isPurchased ? 0 : 12) }
-                    shopsBlock
+                    shopsBlock.padding(.top, big ? 28 : 0)
                     if !big { mainAction.padding(.top, 8) }
                     secondAction
                     marksList.id("verlauf").padding(.top, 16)
@@ -51,7 +51,8 @@ struct WatchDetailView: View {
             .task { await shotScroll(scroll) }
         }
         .overlay(alignment: .bottom) { undoStrip }
-        .task(id: deleted?.id) { await closeUndo() }
+        .task(id: deleted?.mark.id) { await closeUndo() }
+        .onChange(of: watch.isPurchased) { _, _ in deleted = nil }
         .background(Palette.paper)
         .navigationBarTitleDisplayMode(.inline)
         .alert(editTitle, isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } }), presenting: editing) { what in
@@ -166,9 +167,10 @@ struct WatchDetailView: View {
     /// „Gerade geprüft“ mit Kreispfeil: Antippen prüft jetzt.
     private var checkButton: some View {
         Button { Task { await checkNow() } } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: big ? 10 : 6) {
                 Text(checking ? T("detail.checking") : Self.sharedCheck(watch, now: now) ?? T("detail.check"))
-                Image(systemName: "arrow.clockwise").font(.system(size: 13, weight: .semibold))
+                // Ohne eigene Größe: Das Zeichen ist so hoch wie die Schrift daneben und wächst mit.
+                Image(systemName: "arrow.clockwise")
             }
             .font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.accent)
             .frame(minHeight: 44).contentShape(Rectangle())
@@ -289,7 +291,7 @@ struct WatchDetailView: View {
     /// Der eine volle Knopf: zum günstigsten lieferbaren Shop, ohne Link „Gekauft“.
     @ViewBuilder private var mainAction: some View {
         if let url = watch.shopURL {
-            BlockButton(title: T("hit.shop")) { openURL(url) }.accessibilityIdentifier("openShop")
+            BlockButton(title: watch.shopButton, oneLine: true) { openURL(url) }.accessibilityIdentifier("openShop")
         } else if !watch.isPurchased {
             BlockButton(title: T("detail.bought")) { showBought = true }.accessibilityIdentifier("markBought")
         }
@@ -338,7 +340,7 @@ struct WatchDetailView: View {
     }
 
     private func delete(_ mark: PriceMark) {
-        guard let gone = watch.removeMark(mark.id) else { return }
+        guard let gone = watch.take(mark.id) else { return }
         try? context.save()
         Haptics.tick()
         withAnimation { deleted = gone }
@@ -355,12 +357,13 @@ struct WatchDetailView: View {
     }
 
     @ViewBuilder private var undoStrip: some View {
-        if let mark = deleted {
+        // Hat sich inzwischen etwas anderes geändert, passt die Messung nicht mehr: Der Streifen verschwindet.
+        if let gone = deleted, watch.canUndo(gone) {
             HStack(spacing: 12) {
                 Text(T("detail.markDeleted")).foregroundStyle(Palette.paper)
                 Spacer(minLength: 8)
                 Button {
-                    watch.restoreMark(mark)
+                    watch.undo(gone)
                     try? context.save()
                     withAnimation { deleted = nil }
                 } label: {
@@ -411,6 +414,7 @@ struct WatchDetailView: View {
 
     private func change(currency code: String) {
         let fresh = watch.shopsLeftCurrency
+        deleted = nil
         Task {
             await WatchService.setCurrency(code, for: watch)
             try? context.save()
@@ -451,6 +455,7 @@ struct WatchDetailView: View {
 
     private func checkNow() async {
         checking = true
+        deleted = nil
         await WatchService.check(watch)
         try? context.save()
         checking = false
@@ -660,11 +665,14 @@ struct BoughtSheet: View {
 
     init(watch: Watch) {
         self.watch = watch
-        let start = watch.current.map(\.editable) ?? ""
+        let start = watch.paidAtOpening
         _price = State(initialValue: start)
         _suggested = State(initialValue: start)
         _link = State(initialValue: watch.currentLink?.id)
     }
+
+    /// Neuer Vorschlag nach einem Shopwechsel. Was der Nutzer selbst getippt hat, bleibt.
+    static func price(typed: String, suggested: String, next: String) -> String { typed == suggested ? next : typed }
 
     private var chosen: ShopLink? { watch.links.first { $0.id == link } }
 
@@ -690,9 +698,9 @@ struct BoughtSheet: View {
             .navigationTitle(T("detail.bought"))
             .onChange(of: link) { _, _ in
                 // Anderer Shop, anderer Preis, vielleicht andere Währung. Kommt nur vor, wenn der Nutzer wechselt.
-                guard price == suggested else { return }
-                suggested = watch.paidSuggestion(in: chosen)
-                price = suggested
+                let next = watch.paidSuggestion(in: chosen)
+                price = Self.price(typed: price, suggested: suggested, next: next)
+                suggested = next
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }

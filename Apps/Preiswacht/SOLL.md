@@ -74,3 +74,10 @@ Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers (Clo
 - Mehrere Shops je Produkt, Teilen aus Safari (App-Gruppe `group.com.nielspiter.preiswacht`), drei Seiten gleichzeitig, 8 s je Seite.
 - Nachkauf-Wache bleibt gratis (so war das Verhalten schon immer); die Bezahlseite sagt das jetzt. Plus = unbegrenzte Wachen und Fotos, Prüfung im Hintergrund.
 - Offen: Prüfung an 20 echten Shop-Seiten (Shop-Bedingungen klärt der Inhaber).
+
+## Nachtrag 24.12.2026 (Runde 7)
+- „Gekauft“ hat früh und spät denselben Aufbau: Name, Resttage, Betrag, Bild, Knopf. Der Betrag steht nicht mehr neben der Klammer.
+- Der Knopf nennt den Laden, zu dem er führt („Zu shop-c.example“), der Treffer auch in der Zeile darunter.
+- Kauftag und Frist gelten in der Zeitzone des Kaufs (neues, freiwilliges Feld `purchaseZone`; ältere Käufe ohne das Feld rechnen wie bisher).
+- Die nachgebende Linie bewegt sich einmal beim ersten Eindruck und einmal je Treffer, sonst nirgends.
+- **Offen:** Ob die zufällige Kennung gegen Missbrauch bei Apple als „Device ID“ anzugeben ist, ist nicht geklärt (sie wird gesendet, aber nach Quelltext nicht gespeichert).
