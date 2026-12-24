@@ -29,8 +29,7 @@ struct LabelScanView: View {
             onClose: { nav.close(.label) }
         ) { scan in
             LabelResultView(image: scan.images.first, result: scan.output, isDemo: scan.isDemo,
-                            onRetake: { if core.gate.canScan { scan.retake() } else { nav.open(.full) } }, onDone: scan.close)
-                .environment(\.dynamicTypeSize, size)
+                            onRetake: { if core.gate.canScan { scan.retake() } else { nav.open(.full) } }, onDone: scan.close, size: size)
         }
         // Titel und Satz liegen über dem Kamerabild: Noch größer verdeckten sie das Schild. Das Ergebnis behält die volle Größe.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -149,12 +148,13 @@ struct LabelResultView: View {
     let isDemo: Bool
     let onRetake: () -> Void
     let onDone: () -> Void
+    /// Schriftgröße des iPhones; die Kamera davor ist begrenzt.
+    let size: DynamicTypeSize
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
     @Environment(Connector.self) private var connector
     @State private var showsWhy = ShotArgs.has("open")
     @State private var showsSteps = false
-    @Environment(\.dynamicTypeSize) private var size
 
     /// Marke, nach der sich zu suchen lohnt.
     private var brand: TVBrand? { result.verdict == .yes || result.verdict == .unsure ? result.tvBrand : nil }
@@ -188,6 +188,7 @@ struct LabelResultView: View {
             .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 12)
         }
         .pageBackground()
+        .environment(\.dynamicTypeSize, size)
     }
 
     /// „LG OLED65C36LC · 2023“; was nicht zu lesen war, steht auch so da.
