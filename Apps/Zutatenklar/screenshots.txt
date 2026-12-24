@@ -8,9 +8,11 @@
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4-ergebnis-passt-nicht -shotStage 2 -seedDemo YES -openCheck pizza
 4-ergebnis-fraglich -shotStage 2 -seedDemo YES -openCheck fruchtgummi
+4-ergebnis-aufgeklappt -shotStage 2 -seedDemo YES -openCheck fruchtgummi -shotExpand YES
+4-ergebnis-nichts-fragliches -shotStage 2 -seedDemo YES -openCheck joghurt
 4-ergebnis-unvollstaendig -shotStage 2 -seedDemo YES -openCheck muesli
 5-lexikon -shotStage 2 -seedDemo YES -startTab lexicon
-6-regal -shotStage 2 -seedDemo YES -startTab shelf
+6-verlauf -shotStage 2 -seedDemo YES -startTab shelf
 6-einkaufsliste -shotStage 2 -seedDemo YES -startTab shelf -shotList YES
 6-teilen-karte -shotStage 2 -seedDemo YES -shotCard fruchtgummi
 7-profil -shotStage 2 -seedDemo YES -startTab profile
@@ -30,6 +32,37 @@ s-nl-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage nl -AppleLang
 s-nl-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage nl -AppleLanguages (nl)
 s-pl-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage pl -AppleLanguages (pl)
 s-pl-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage pl -AppleLanguages (pl)
+# Größte Schrift
+g-pruefprofil -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-start -shotStage 2 -seedDemo YES -reseedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-aufgeklappt -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -shotExpand YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-unvollstaendig -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck muesli -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-verlauf -shotStage 2 -seedDemo YES -reseedDemo YES -startTab shelf -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-lexikon -shotStage 2 -seedDemo YES -reseedDemo YES -startTab lexicon -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-profil -shotStage 2 -seedDemo YES -reseedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g-bezahlseite -shotStage 2 -seedDemo YES -reseedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Zwei Fremdsprachen, weitere Seiten
+f-fr-pruefprofil -shotStage 1 -appLanguage fr -AppleLanguages (fr)
+f-fr-unvollstaendig -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck muesli -appLanguage fr -AppleLanguages (fr)
+f-fr-verlauf -shotStage 2 -seedDemo YES -reseedDemo YES -startTab shelf -appLanguage fr -AppleLanguages (fr)
+f-fr-lexikon -shotStage 2 -seedDemo YES -reseedDemo YES -startTab lexicon -appLanguage fr -AppleLanguages (fr)
+f-fr-profil -shotStage 2 -seedDemo YES -reseedDemo YES -startTab profile -appLanguage fr -AppleLanguages (fr)
+f-fr-bezahlseite -shotStage 2 -seedDemo YES -reseedDemo YES -showPaywall YES -appLanguage fr -AppleLanguages (fr)
+f-pl-pruefprofil -shotStage 1 -appLanguage pl -AppleLanguages (pl)
+f-pl-unvollstaendig -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck muesli -appLanguage pl -AppleLanguages (pl)
+f-pl-verlauf -shotStage 2 -seedDemo YES -reseedDemo YES -startTab shelf -appLanguage pl -AppleLanguages (pl)
+f-pl-lexikon -shotStage 2 -seedDemo YES -reseedDemo YES -startTab lexicon -appLanguage pl -AppleLanguages (pl)
+f-pl-profil -shotStage 2 -seedDemo YES -reseedDemo YES -startTab profile -appLanguage pl -AppleLanguages (pl)
+f-pl-bezahlseite -shotStage 2 -seedDemo YES -reseedDemo YES -showPaywall YES -appLanguage pl -AppleLanguages (pl)
 dark
-9-ergebnis-dunkel -shotStage 2 -seedDemo YES -reseedDemo YES -shotScan YES
-9-regal-dunkel -shotStage 2 -seedDemo YES -reseedDemo YES -startTab shelf
+d-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -shotScan YES
+d-verlauf -shotStage 2 -seedDemo YES -reseedDemo YES -startTab shelf
+d-pruefprofil -shotStage 1
+d-start -shotStage 2 -seedDemo YES -reseedDemo YES
+d-fraglich -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -shotExpand YES
+d-passt-nicht -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck pizza
+d-unvollstaendig -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck muesli
+d-lexikon -shotStage 2 -seedDemo YES -reseedDemo YES -startTab lexicon
+d-profil -shotStage 2 -seedDemo YES -reseedDemo YES -startTab profile
+d-bezahlseite -shotStage 2 -seedDemo YES -reseedDemo YES -showPaywall YES

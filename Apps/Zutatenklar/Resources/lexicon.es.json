@@ -106,7 +106,7 @@
   },
   "e904": {
     "name": "Goma laca",
-    "why": "Resina que segregan los insectos de la laca; recubrimiento para golosinas y fruta. La mayoría de las interpretaciones la permiten, las estrictas no.",
+    "why": "Resina que segregan los insectos de la laca; recubrimiento para golosinas y fruta. Las interpretaciones difieren.",
     "ask": ""
   },
   "e913": {
@@ -147,7 +147,7 @@
   "e635": {
     "name": "5'-ribonucleótidos de sodio",
     "why": "Mezcla de E627 y E631, con los mismos orígenes posibles.",
-    "ask": ""
+    "ask": "¿El E635 de su producto procede de carne, pescado o fermentación vegetal?"
   },
   "e322": {
     "name": "Lecitinas",

@@ -78,6 +78,8 @@ struct DietVerdict: Equatable {
     var reason: String
     var basis: Basis
     var disputed: Bool
+    /// Tabelleneintrag, der den Ausschlag gab.
+    var entryID: String? = nil
 }
 
 struct IngredientResult: Identifiable, Equatable {
@@ -91,6 +93,8 @@ struct IngredientResult: Identifiable, Equatable {
     let entry: LexiconEntry?
     let perDiet: [Diet: DietVerdict]
     let overridden: Bool
+    /// Herkünfte, die feststehen (Tabelle, Packung oder eigene Angabe), nie eine Vermutung der KI.
+    var knownOrigins: Set<Source> = []
 
     /// Schlechteste Stufe über alle gewählten Ernährungsweisen.
     var worst: Verdict { perDiet.values.map(\.verdict).max() ?? .fits }
@@ -103,9 +107,12 @@ struct IngredientResult: Identifiable, Equatable {
     }
 
     var displayName: String {
-        if let entry, entry.isAdditive { return "\(ingredient.name) (\(entry.e))" }
-        if !ingredient.eNumber.isEmpty { return "\(ingredient.name) (\(ingredient.eNumber))" }
-        return ingredient.name
+        var number = ingredient.eNumber.isEmpty ? (entry?.e ?? "") : ingredient.eNumber
+        guard !number.isEmpty else { return ingredient.name }
+        number = "E" + number.dropFirst().lowercased()
+        // „E471“ nicht als „E471 (E471)“ zeigen.
+        let squeezed = ingredient.name.replacingOccurrences(of: " ", with: "").lowercased()
+        return squeezed.contains(number.lowercased()) ? ingredient.name : "\(ingredient.name) (\(number))"
     }
 }
 
@@ -135,48 +142,71 @@ struct ProductResult: Equatable {
 enum Rules {
     static func evaluate(_ ingredient: ReadIngredient, override: Override?, diet: Diet, strictness: Strictness,
                          topics: [Topic: TopicChoice] = [:], lexicon: Lexicon = .shared) -> DietVerdict {
-        let entry = lexicon.match(ingredient)
-        let source = override?.source ?? ingredient.source
-        let stated = override != nil || ingredient.sourceStated
-        let alcohol = override.map { !$0.alcoholFree && ingredient.alcohol } ?? ingredient.alcohol
+        let entries = lexicon.matches(ingredient)
+        let stated = ingredient.sourceStated && ingredient.source != .unknown
 
-        var result: DietVerdict
-        let applied: RuleValue
-        if stated, entry == nil || entry!.isAmbiguous, source != .unknown {
-            // Die Packung (oder der Nutzer) sagt, woher es kommt: das schlägt die "kann tierisch sein"-Regel.
-            let rule = sourceRule(source, diet)
-            applied = rule
-            result = DietVerdict(verdict: rule.verdict(strictness), reason: T("why.\(source.rawValue)"),
-                                 basis: override != nil ? .user : .label, disputed: rule.isDisputed)
-        } else if let entry {
-            let rule = entry.rule(diet)
-            applied = rule
-            result = DietVerdict(verdict: rule.verdict(strictness), reason: entry.why, basis: .table, disputed: rule.isDisputed)
+        func judge(_ rule: RuleValue, _ reason: String, _ basis: Basis, entry: LexiconEntry?, source: Source, open: Bool) -> DietVerdict {
+            var result = DietVerdict(verdict: rule.verdict(strictness), reason: reason, basis: basis,
+                                     disputed: rule.isDisputed, entryID: entry?.id)
+            // „Unklar“ statt Entwarnung (Inhaber): Eine Vermutung der KI allein reicht nie für „nichts Fragliches“.
+            let guessedFine = basis == .ai && result.verdict == .fits
+            if guessedFine { result.verdict = .unclear }
+            // Einstellung „Vorsorglich ausschließen“: Herkunft nicht belegt oder mehrdeutig → „passt nicht“, aber die
+            // Unsicherheit bleibt im Grund sichtbar (nie als festgestellte Tatsache ausgeben).
+            if strictness == .strict, rule == .unclearStrictNo || guessedFine || (rule == .unclear && open) {
+                result.verdict = .conflicts
+                result.reason = reason + " " + T("why.precaution")
+            }
+            // Strittiger Punkt mit eigener Wahl: "für mich in Ordnung" oder "meide ich" statt der allgemeinen Strenge.
+            if rule.isDisputed, let topic = topic(source: source, entry: entry), let choice = topics[topic], choice != .auto {
+                let fine: Verdict = basis == .ai ? .unclear : .fits
+                result.verdict = choice == .acceptable ? fine : .conflicts
+                result.reason = result.reason + " " + T("topic.applied.\(choice.rawValue)", topic.title)
+            }
+            return result
+        }
+
+        var candidates: [DietVerdict] = []
+        let own = override?.source ?? .unknown
+        if own != .unknown {
+            // Eigene Angabe (z. B. Antwort des Herstellers) gilt vor Packung und Tabelle.
+            candidates = [judge(sourceRule(own, diet), T("why.\(own.rawValue)"), .user, entry: nil, source: own, open: false)]
         } else {
-            let rule = sourceRule(source, diet)
-            applied = rule
-            // Nr. 38: Eine KI-Einordnung ist eine Vermutung und wird überall so formuliert.
-            result = DietVerdict(verdict: rule.verdict(strictness), reason: T("why.ai", T("why.\(source.rawValue)")),
-                                 basis: .ai, disputed: rule.isDisputed)
+            for entry in entries where !(stated && entry.isAmbiguous) {
+                candidates.append(judge(entry.rule(diet), entry.why, .table, entry: entry, source: .unknown, open: entry.isAmbiguous))
+            }
+            if stated {
+                // Die Packung sagt, woher es kommt: Das ersetzt die „kann tierisch sein“-Einträge, nie einen eindeutigen.
+                candidates.append(judge(sourceRule(ingredient.source, diet), T("why.\(ingredient.source.rawValue)"), .label,
+                                        entry: entries.first { $0.isAmbiguous }, source: ingredient.source, open: false))
+            } else if entries.isEmpty {
+                let harmless: [Source] = [.plant, .syntheticOrMineral, .microbial, .unknown]
+                if harmless.contains(ingredient.source), lexicon.isPlain(ingredient) {
+                    candidates = [judge(.ok, T("why.plain"), .table, entry: nil, source: .plant, open: false)]
+                } else {
+                    // Nr. 38: Eine KI-Einordnung ist eine Vermutung und wird überall so formuliert.
+                    candidates = [judge(sourceRule(ingredient.source, diet), T("why.ai", T("why.\(ingredient.source.rawValue)")), .ai,
+                                        entry: nil, source: ingredient.source, open: ingredient.source == .unknown)]
+                }
+            }
         }
-
-        // Einstellung „Bei unklarer Herkunft: vorsorglich ausschließen“ (Astra Runde 1): Herkunft unbekannt oder mehrdeutig
-        // → „passt nicht“, aber die Unsicherheit bleibt im Grund sichtbar (nie als festgestellte Tatsache ausgeben).
-        let unknownOrigin = source == .unknown && (entry == nil || entry!.isAmbiguous)
-        if strictness == .strict, applied == .unclearStrictNo || (applied == .unclear && unknownOrigin) {
-            result = DietVerdict(verdict: .conflicts, reason: result.reason + " " + T("why.precaution"),
-                                 basis: result.basis, disputed: result.disputed)
-        }
-
-        // Strittiger Punkt mit eigener Wahl: "für mich in Ordnung" oder "meide ich" statt der allgemeinen Strenge.
-        if result.disputed, let topic = topic(source: source, entry: entry), let choice = topics[topic], choice != .auto {
-            result = DietVerdict(verdict: choice == .acceptable ? .fits : .conflicts,
-                                 reason: result.reason + " " + T("topic.applied.\(choice.rawValue)", topic.title),
-                                 basis: result.basis, disputed: true)
+        // Mehrere Einträge in einer Zeile: Der strengste zählt, bei Gleichstand der mit Hinweis.
+        var result = candidates[0]
+        for next in candidates.dropFirst()
+        where next.verdict > result.verdict || (next.verdict == result.verdict && next.disputed && !result.disputed) {
+            result = next
         }
 
         // Alkohol als Trägerstoff (z. B. im Aroma): nur für halal von Bedeutung, Auslegungen unterscheiden sich.
-        let isAlcoholItself = source == .alcohol || entry?.origins == [.alcohol]
+        let mayCarry = ingredient.alcohol || lexicon.mentionsCarrierAlcohol(ingredient)
+        let alcohol: Bool
+        if let override {
+            alcohol = !override.alcoholFree && (mayCarry || entries.contains { $0.isAmbiguous && $0.origins.contains(.alcohol) })
+        } else {
+            alcohol = mayCarry
+        }
+        let source = own != .unknown ? own : ingredient.source
+        let isAlcoholItself = entries.contains { $0.origins == [.alcohol] } || (source == .alcohol && (entries.isEmpty || own != .unknown))
         if diet == .halal, alcohol, !isAlcoholItself {
             let choice = topics[.alcoholCarrier] ?? .auto
             let carrier: Verdict
@@ -188,10 +218,27 @@ enum Rules {
             if carrier > result.verdict || (result.verdict == .fits && choice == .auto) {
                 let reason = choice == .auto ? T("why.alcohol_carrier")
                     : T("why.alcohol_carrier") + " " + T("topic.applied.\(choice.rawValue)", Topic.alcoholCarrier.title)
-                result = DietVerdict(verdict: max(carrier, result.verdict), reason: reason, basis: result.basis, disputed: true)
+                result = DietVerdict(verdict: max(carrier, result.verdict), reason: reason, basis: result.basis, disputed: true,
+                                     entryID: result.entryID)
             }
         }
         return result
+    }
+
+    /// Herkünfte, die feststehen: eigene Angabe, Aufdruck oder eindeutiger Tabelleneintrag.
+    static func knownOrigins(_ ingredient: ReadIngredient, override: Override?, entries: [LexiconEntry]) -> Set<Source> {
+        if let own = override?.source, own != .unknown { return [own] }
+        var known = Set<Source>()
+        if ingredient.sourceStated, ingredient.source != .unknown { known.insert(ingredient.source) }
+        for entry in entries {
+            if !entry.isAmbiguous {
+                known.formUnion(entry.origins)
+            } else if entry.origins.contains(where: \.isMeat), entry.origins.allSatisfy({ $0.isMeat || $0 == .animalUnspecified }) {
+                // „Fleisch“ ohne Tierart ist sicher Fleisch, nur das Tier ist offen.
+                known.insert(.otherMeat)
+            }
+        }
+        return known
     }
 
     /// Zu welchem strittigen Punkt eine Zutat gehört (Alkohol als Trägerstoff wird oben getrennt behandelt).
@@ -245,8 +292,14 @@ enum Rules {
                 perDiet[diet] = evaluate(ingredient, override: override, diet: diet, strictness: profile.strictness,
                                          topics: profile.topics, lexicon: lexicon)
             }
-            return IngredientResult(index: index, ingredient: ingredient, entry: lexicon.match(ingredient),
-                                    perDiet: perDiet, overridden: override != nil)
+            let entries = lexicon.matches(ingredient)
+            // Verweis und Herstellerfrage gehören zu dem Eintrag, der das Urteil bestimmt.
+            let worst = perDiet.values.map(\.verdict).max()
+            let deciding = profile.diets.compactMap { perDiet[$0] }.first { $0.verdict == worst }?.entryID
+            return IngredientResult(index: index, ingredient: ingredient,
+                                    entry: entries.first { $0.id == deciding } ?? entries.first,
+                                    perDiet: perDiet, overridden: override != nil,
+                                    knownOrigins: knownOrigins(ingredient, override: override, entries: entries))
         }
     }
 
@@ -266,11 +319,9 @@ enum Rules {
             notes.append(T("note.expired", lexicon.validUntil ?? "–"))
         }
         if diet == .kosher {
-            let meat = results.contains { r in
-                let source = r.ingredient.source
-                return source.isMeat || (r.entry.map { e in e.origins.contains { $0.isMeat } && !e.isAmbiguous } ?? false)
-            }
-            let dairy = results.contains { $0.ingredient.source == .dairy || $0.entry?.origins == [.dairy] }
+            // Nur feststehende Herkunft zählt, eine Vermutung der KI nicht; eine eigene Angabe („pflanzlich“) hebt es auf.
+            let meat = results.contains { $0.knownOrigins.contains(where: \.isMeat) }
+            let dairy = results.contains { $0.knownOrigins.contains(.dairy) }
             if meat && dairy {
                 verdict = .conflicts
                 notes.append(T("note.meat_dairy"))
@@ -283,6 +334,11 @@ enum Rules {
             notes: notes,
             incomplete: reading.readable != .full || results.isEmpty
         )
+    }
+
+    /// Zutaten ohne Beanstandung, bei denen die Auslegungen aber auseinandergehen (z. B. Aroma). Sie werden im Ergebnis genannt.
+    static func hints(_ results: [IngredientResult]) -> [IngredientResult] {
+        results.filter { $0.worst == .fits && $0.perDiet.values.contains(where: \.disputed) && !$0.overridden }
     }
 
     /// Schlüssel für eigene Angaben je Zutat (unabhängig von der Reihenfolge).

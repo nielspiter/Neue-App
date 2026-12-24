@@ -190,3 +190,10 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 | Fachkundiges Gegenlesen Lexikon halal/koscher | ca. 08.01.2027 | offen (braucht Ja des Inhabers, ggf. Kosten) |
 | Einreichung bei Apple (nur mit Ja des Inhabers) | ca. 15.01.2027 | offen |
 | Veröffentlichung im App Store | ca. 22.01.2027 | offen |
+
+## 24.12.2026: Gestaltungsbericht und volle Funktionsprüfung (NOCH NICHT KOMPILIERT)
+- Neu: `Views/MarkedList.swift` (Leuchtstift, eigenes `Layout`), `Design/AppMark.swift`, `Tests/ListintaResultTests.swift`,
+  `tools/merge_strings.py` (Texte in acht Sprachen ändern; `make_strings.py` hätte die Texte zerstört und ist weg).
+- Neu geschrieben: `ResultViews`, `HomeView`, `ShelfView`, `PlanView`, `Components`; geändert: `Rules`, `Lexicon`, `Sheets`, `ProfileScreen`, `RootView`.
+- `Check.reminderID` ist neu im Datenmodell (Vorgabewert leer, leichte Umstellung durch SwiftData).
+- Zuerst ansehen: Bilder `4-ergebnis-*` (Umbruch, Striche), `g-*` (größte Schrift), `d-*` (dunkel).

@@ -106,7 +106,7 @@
   },
   "e904": {
     "name": "Szelak",
-    "why": "Żywica wydzielana przez czerwce lakowe; powłoka słodyczy i owoców. Większość interpretacji na nią zezwala, surowe nie.",
+    "why": "Żywica wydzielana przez czerwce lakowe; powłoka słodyczy i owoców. Interpretacje się różnią.",
     "ask": ""
   },
   "e913": {
@@ -147,7 +147,7 @@
   "e635": {
     "name": "5'-rybonukleotydy disodowe",
     "why": "Mieszanina E627 i E631, pochodzenie jak w ich przypadku.",
-    "ask": ""
+    "ask": "Czy E635 w Państwa produkcie pochodzi z mięsa, ryb czy z fermentacji roślinnej?"
   },
   "e322": {
     "name": "Lecytyna",

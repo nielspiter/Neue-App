@@ -75,7 +75,7 @@ struct SurfaceStyle: Equatable {
 
     /// Die Fassung der neuen Oberfläche.
     static let standard = SurfaceStyle(
-        // Aus dem Rezept (Stil „Klar und kühl“): Kobaltblau (hell/dunkel wie `AppRecipe.ink`), Gelb wie `AppRecipe.signal`.
+        // Aus dem Rezept (Stil „Klar und kühl“): Kobaltblau (hell/dunkel wie `AppRecipe.ink`), Gelb.
         accent: SurfaceColor(light: 0x1F4FD8, dark: 0x6B8CFF),
         accentSecondary: SurfaceColor(light: 0xB58000, dark: 0xFFC414),
         onAccent: SurfaceColor(light: 0xFFFFFF, dark: 0x0B1626),

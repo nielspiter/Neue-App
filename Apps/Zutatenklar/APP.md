@@ -9,18 +9,18 @@ Hersteller, wenn die Herkunft unklar ist.
 
 | Was | Wert |
 |---|---|
-| Ordner / Anzeigename | `Apps/Zutatenklar` / „Zutatenklar“ |
+| Ordner / Anzeigename | `Apps/Zutatenklar` / „Listinta“ |
 | Bundle-ID | `com.nielspiter.zutatenklar` |
 | Proxy-ID | `halal` (`proxy/src/recipes/halal.ts`) |
 | Abos | `zutatenklar.premium.yearly` (Vorschlag 19,99 €, 7 Tage gratis), `zutatenklar.premium.monthly` (2,99 €). **Kein Wochenabo.** |
-| Gratis | 10 Prüfungen; Lexikon, Hersteller-Fragen und Regal immer frei |
-| Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Kacheln, Titel links, Fragen → Prüfprofil → App, Bezahlseite „Zeitleiste“, Analyse als Liste zum Abhaken, kein Kamerarahmen, Fahrplan als Punkte-Leiste, Karten mit Schatten, Knöpfe abgerundet mit Verlauf, Hintergrund schlicht, Schrift serifenlos/halbfett, Menüleiste mit Kamera-Knopf in der Mitte |
-| Farben | Grundstil „Klar und kühl“ (Empfehlung 14.12.2026): Kobaltblau `#1F4FD8`, Gelb `#FFC414` (als Schrift auf Weiß `#B58000`), serifenlose Schrift; Symbol noch Tintenblau/Bernstein |
+| Gratis | 10 Prüfungen; Lexikon, Hersteller-Fragen und Verlauf immer frei |
+| Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Kacheln, Titel links, Fragen → Prüfprofil → App, Bezahlseite „ruhig“ mit dem Zeichen der App, Analyse als Liste zum Abhaken, kein Kamerarahmen, Fahrplan als Punkte-Leiste, schwarze runde Knöpfe ohne Verlauf, weiße Seiten ohne Kartenstapel, Systemschrift, Menüleiste nur mit den vier Bereichen; die Kamera ist der große Knopf auf „Start“ |
+| Farben | Schwarz auf Weiß wie die Zutatenliste. Farbe tragen nur der Leuchtstift (passt nicht `#FFC9C4`, fraglich `#FFE0A8`), das Urteil und das Zeichen (Mandarine `#F05A1A`). Werte in `ZKStyle` |
 
 ## So funktioniert es
 - Die KI **liest nur**: Text der Zutatenliste, jede Zutat einzeln, E-Nummer, Herkunft (wenn sie draufsteht), Alkohol,
   Siegel, „kann Spuren enthalten“, Lesbarkeit.
-- Das **Urteil rechnet die App selbst** auf dem iPhone mit ihrer Zutaten-Tabelle (`Resources/Lexicon.json`, 96
+- Das **Urteil rechnet die App selbst** auf dem iPhone mit ihrer Zutaten-Tabelle (`Resources/Lexicon.json`, 97
   Einträge, erzeugt mit `tools/make_lexicon.py`) und dem Profil. Gleicher Text ergibt immer dasselbe Ergebnis.
 - Das **Profil wird nie verschickt** (die Ernährungsweise verrät die Religion). Der Proxy bekommt nur das Foto, die
   Sprache und das Land.
@@ -33,12 +33,19 @@ Hersteller, wenn die Herkunft unklar ist.
   Meeresfrüchte.
 - Fertige Frage an den Hersteller (kopieren, teilen), Erinnerung nach einer Woche, Antwort eintragen („Ich weiß
   mehr“) und sofort neu abgleichen.
-- Gelesener Text mit farbig markierten Zutaten zum Vergleich mit der Packung; Text berichtigen und neu prüfen.
-- E-Nummern- und Zutaten-Lexikon ohne Netz und ohne Abo, mit Stand und Quelle; Schnellsuche auf dem Start.
-- Regal: Verlauf aller Prüfungen, gemerkte Produkte, „Warten auf Antwort“.
+- Der Leuchtstift: die gelesene Zutatenliste groß als Fließtext, Auffälliges angestrichen. Tippen klappt den Grund unter der
+  Zeile auf. Text, Name und Marke lassen sich berichtigen.
+- Fehlt das Ende der Liste, wird nur der Rest fotografiert und angehängt. Ob dann alles da ist, bestätigt der Nutzer nach dem
+  Vergleich mit der Packung; bis dahin bleibt das Ergebnis offen.
+- Antworten von Herstellern aus einer früheren Prüfung desselben Produkts werden zum Übernehmen angeboten, nie still übernommen.
+- E-Nummern- und Zutaten-Lexikon ohne Netz und ohne Abo, mit Stand und Quelle.
+- Verlauf: alle Prüfungen, gemerkte Produkte, „Warten auf Antwort“.
 - Koscher: erkennt nur unpassende Zutaten (und Fleisch mit Milch), sagt immer, dass nur ein Siegel koscher belegt.
 - Siegel auf der Packung werden als „Siegel gesehen, nicht von uns geprüft“ genannt und ändern die Stufe nicht.
-- Unvollständig lesbare Liste: höchstens „fraglich“, mit Bitte um neues Foto.
+- Unvollständig lesbare Liste: Das Ergebnis bleibt offen.
+- Kennt die Tabelle eine Zutat nicht, gilt die Einschätzung der KI höchstens als „fraglich“, nie als unbedenklich. Schlichte
+  Lebensmittel (Zucker, Mehl, Salz …) stehen dafür in acht Sprachen in der Tabelle.
+- Bei Zutaten wie „Aroma“ steht ein Hinweis, dass die Auslegungen auseinandergehen, auch wenn nichts angestrichen ist.
 
 ## Besonderheiten
 - Kein Mindestalter, keine Gesundheits-Hinweise nötig. Kein religiöses Urteil (Text auf jedem Ergebnis).
@@ -52,14 +59,14 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die hier gen
 
 | Feld | Wann | An wen | Zweck |
 |---|---|---|---|
-| Foto der Zutatenliste (bis 3 Fotos: Liste, Rest der Liste, Siegel), neu berechnet als JPEG max. 1280 px, ohne Ortsangaben aus der Kamera | nach Tippen auf „Prüfen“, nur nach Zustimmung | eigener Vermittler (Cloudflare Worker), von dort an den KI-Dienst (OpenAI) | Text lesen, Zutaten einordnen |
+| Foto der Zutatenliste (bis 3 Fotos: Liste, Rest der Liste, Siegel), neu berechnet als JPEG max. 2048 px, ohne Ortsangaben aus der Kamera | nach Tippen auf „Prüfen“, nur nach Zustimmung | eigener Vermittler (Cloudflare Worker), von dort an den KI-Dienst (OpenAI) | Text lesen, Zutaten einordnen |
 | App-Sprache (z. B. `de`) | mit dem Foto | wie oben | Antwort in der richtigen Sprache |
 | Region (z. B. `DE`) | mit dem Foto | wie oben | übliche Bezeichnungen auf Etiketten |
 | Geräte-Kennung (zufällig, nur für diese App) | mit dem Foto | nur der Vermittler | Missbrauchsschutz (Anfragen je Gerät begrenzen), wird nicht gespeichert |
 | Rückfrage zu einer Zutat: deine Frage und eine Zusammenfassung der Zutat (gedruckter Text, Name, E-Nummer, ob die Herkunft angegeben ist, Produktname, Ausschnitt der gelesenen Liste; zusammen höchstens 2.000 Zeichen), **kein Foto** | nur wenn du bei einer Zutat auf „Nachfragen“ tippst und fragst | eigener Vermittler, Rezept `halal-frage`, dann der KI-Dienst | Antwort zur Zutat; ändert die Einstufung nicht |
 | App-Sprache, Region, Geräte-Kennung | mit jeder Rückfrage | wie oben | wie oben |
 
-**Nie übertragen:** das Prüfprofil (Religion bzw. Ernährungsweise, Strenge, eigene Wahl bei strittigen Punkten), die Einstufung (sie verriete das Profil), Regal, Herstellerfragen, eigene
+**Nie übertragen:** das Prüfprofil (Religion bzw. Ernährungsweise, Strenge, eigene Wahl bei strittigen Punkten), die Einstufung (sie verriete das Profil), Verlauf, Herstellerfragen, eigene
 Korrekturen. Das Urteil entsteht auf dem Gerät aus Tabelle und Profil. Der Vermittler speichert nichts und schreibt
 keine Fotos in Fehlerprotokolle; der KI-Dienst nutzt die Daten nicht zum Training und kann Anfragen kurz vorhalten.
 

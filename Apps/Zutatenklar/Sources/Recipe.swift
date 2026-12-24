@@ -6,23 +6,19 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "halal"
 
-    /// Grundstil „Zutatenverzeichnis“ (Entwurfs-Fassung 2, 14.12.2026; Werte in `ZKStyle`): Schwarz auf Weiß wie das
-    /// Zutatenverzeichnis der Packung, Textmarker-Gelb als einzige Schmuckfarbe. Vorher „Klar und kühl“ (Kobaltblau/Gelb, Fassung 1).
+    /// Schwarz auf Weiß wie die Zutatenliste der Packung; Farbe tragen nur Textmarker, Urteil und Zeichen (Werte in `ZKStyle`).
     static let ink = ZKStyle.ink
-    /// Textmarker-Gelb (nur Zweitfarbe, nie Schrift auf Weiß).
-    static let signal = ZKStyle.accent
 
-    /// Menüleiste: ab Werk wie bisher (`.classic`); hinter dem Schalter `NewSurface` die Leiste mit Kamera-Knopf
-    /// in der Mitte (`.dock`), damit kein schwebender Knopf Lexikon, Regal oder Profil verdeckt (Paket ZK-0005).
-    static func shell(defaults: UserDefaults = .standard) -> LayoutVariants.Shell {
-        NewSurface.isOn(defaults: defaults) ? .dock : .classic
-    }
+    /// Menüleiste nur mit den vier Bereichen. Die Kamera sitzt als großer Knopf auf „Start“, nicht in der Leiste
+    /// (Gestaltungsbericht D3): eine Hauptsache, nichts verdeckt Lexikon, Verlauf oder Profil.
+    static let shell = LayoutVariants.Shell.classic
 
     /// Das Gestaltungsrezept mit der gewählten Menüleiste. Das Rezept selbst ist nur zur Startzeit festgelegt.
     static func makeTheme(shell: LayoutVariants.Shell) -> Theme {
-        Theme(
+        var theme = Theme(
         accent: ink,
-        accentSecondary: signal,
+        // Kein Farbverlauf: Zweitfarbe gleich Schriftfarbe, Mandarine bleibt Zeichen und Textmarker vorbehalten.
+        accentSecondary: ink,
         onAccent: ZKStyle.onInk,
         fontDesign: .default,
         cornerRadius: ZKStyle.corner,
@@ -30,7 +26,7 @@ enum AppRecipe {
         surface: .outlined,
         buttonShape: .capsule,
         buttonFill: .solid,
-        backdrop: .grouped,
+        backdrop: .plain,
         headingWeight: .bold,
         layout: LayoutVariants(
             shell: shell,
@@ -38,15 +34,17 @@ enum AppRecipe {
             onboardingOptions: .tiles,
             onboardingCentered: false,
             entry: .planThenMain,
-            paywall: .timeline,
+            paywall: .calm,
             discovery: .checklist,
             captureFrame: .none,
             roadmap: .stepper
         )
         )
+        theme.page = ZKStyle.page
+        return theme
     }
 
-    static let theme = makeTheme(shell: shell())
+    static let theme = makeTheme(shell: shell)
 
     /// Großzügig, weil Bezahlschranken diese Zielgruppe besonders ärgern; das Lexikon bleibt ganz frei.
     static let freeScans = 10
@@ -75,15 +73,16 @@ enum AppRecipe {
         showsMedicalDisclaimer: false
     )
 
-    static let paywall = PaywallContent(
+    static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub", freeScans),
         benefits: [
             PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.scans"), freeValue: "\(freeScans)×", premiumValue: "∞"),
             PaywallBenefit(systemImage: "gift", text: T("paywall.b.free"), freeValue: "✓", premiumValue: "✓")
         ],
-        symbol: "text.viewfinder"
-    )
+        symbol: "text.viewfinder",
+        freeNote: T("plan.price.line", freeScans)
+    ) }
 
     static func scanConfig() -> ScanFlowConfig {
         ScanFlowConfig(
@@ -96,19 +95,21 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.seal"), hint: T("scan.extra.seal.hint"))
             ],
             consentNote: T("scan.consent.note"),
+            // Zutatenlisten sind oft unter 2 mm klein gedruckt.
+            sendsFineDetail: true,
             // Nur das Land geht mit (kommt vom Kern). Das Profil verrät die Religion und bleibt auf dem iPhone.
             context: { [:] }
         )
     }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first_check", title: T("badge.first_check"), detail: T("badge.first_check.d"), systemImage: "text.viewfinder"),
         Badge(id: "checks_10", title: T("badge.checks_10"), detail: T("badge.checks_10.d"), systemImage: "square.stack.3d.up.fill"),
         Badge(id: "asked", title: T("badge.asked"), detail: T("badge.asked.d"), systemImage: "envelope.fill"),
         Badge(id: "answered", title: T("badge.answered"), detail: T("badge.answered.d"), systemImage: "envelope.open.fill"),
         Badge(id: "shelf_5", title: T("badge.shelf_5"), detail: T("badge.shelf_5.d"), systemImage: "square.grid.3x2.fill"),
         Badge(id: "abroad", title: T("badge.abroad"), detail: T("badge.abroad.d"), systemImage: "globe.europe.africa.fill")
-    ]
+    ] }
 
     /// Der Fragebogen ist das Profil (A18): Begrüßung, Ernährungsweise, Strenge.
     static var questions: [OnboardingQuestion] {

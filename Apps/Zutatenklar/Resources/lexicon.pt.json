@@ -106,7 +106,7 @@
   },
   "e904": {
     "name": "Goma-laca",
-    "why": "Resina segregada por cochonilhas-da-laca; revestimento de doces e fruta. A maioria das interpretações permite-a, as mais estritas não.",
+    "why": "Resina segregada por cochonilhas-da-laca; revestimento de doces e fruta. As interpretações divergem.",
     "ask": ""
   },
   "e913": {
@@ -147,7 +147,7 @@
   "e635": {
     "name": "5'-ribonucleótidos dissódicos",
     "why": "Mistura de E627 e E631, com a mesma origem que estes.",
-    "ask": ""
+    "ask": "O E635 do vosso produto provém de carne, peixe ou fermentação vegetal?"
   },
   "e322": {
     "name": "Lecitina",

@@ -143,7 +143,7 @@ Gespeichert wird nur auf dem iPhone. Vollständige Fassung mit Zweck je Feld: `A
 
 | Feld | Wann | An wen |
 | --- | --- | --- |
-| Foto der Zutatenliste (bis 3 Fotos), JPEG max. 1280 px, ohne Ortsangaben | nach Tippen auf „Prüfen“, nur nach Zustimmung | eigener Vermittler (Cloudflare Worker), dann KI-Dienst (OpenAI) |
+| Foto der Zutatenliste (bis 3 Fotos), JPEG max. 2048 px, ohne Ortsangaben | nach Tippen auf „Prüfen“, nur nach Zustimmung | eigener Vermittler (Cloudflare Worker), dann KI-Dienst (OpenAI) |
 | App-Sprache, Region, zufällige Geräte-Kennung (nur Vermittler, nicht gespeichert) | mit dem Foto | wie oben |
 | Rückfrage zu einer Zutat: Frage und Zusammenfassung der Zutat (höchstens 2.000 Zeichen), **kein Foto** | nur bei „Nachfragen“ | Vermittler, Rezept `halal-frage`, KI-Dienst |
 
@@ -153,7 +153,7 @@ Am gebauten Stand noch zu prüfen: kein Aufruf vor der Zustimmung oder nach Able
 
 | Tabelle | Quelle | Nutzungsrecht | Geltung | Stand | Ablauf |
 | --- | --- | --- | --- | --- | --- |
-| `Resources/Lexicon.json` (96 Einträge, erzeugt mit `tools/make_lexicon.py`) | Nummern und Namen nach EU-Zusatzstoffliste (VO (EG) 1333/2008, Anhang II); Herkunft und Einstufung von Zutatenklar nach allgemeinem Fachwissen, ohne Gewähr; religiöse Einstufung nur „hängt von Herkunft ab“ | eigene Texte, keine fremde Datenbank | EU-Etiketten, DE und EN | 2026-11 | 2027-11 (danach höchstens „fraglich“ mit Hinweis; Test `testExpiredTableGivesNoAllClear`) |
+| `Resources/Lexicon.json` (97 Einträge, erzeugt mit `tools/make_lexicon.py`) | Nummern und Namen nach EU-Zusatzstoffliste (VO (EG) 1333/2008, Anhang II); Herkunft und Einstufung von Zutatenklar nach allgemeinem Fachwissen, ohne Gewähr; religiöse Einstufung nur „hängt von Herkunft ab“ | eigene Texte, keine fremde Datenbank | EU-Etiketten, DE und EN | 2026-11 | 2027-11 (danach höchstens „fraglich“ mit Hinweis; Test `testExpiredTableGivesNoAllClear`) |
 
 Offen: fachliche Prüfung der Tabelle durch je eine kundige Person (halal, koscher); kostet ggf. Geld, braucht Niels' Ja.
 
@@ -431,3 +431,12 @@ Entwürfe: https://claude.ai/artifact/Td6WuSyd21owJrV8UgoKR5, Quelle `entwuerfe/
 4. Recherche (Dauerregel Variante C): 45 Videos Yuka + 15 CodeCheck + 15 Open Food Facts, Bildschirm-Katalog `docs/leitbild/videos/Zutatenklar/BILDSCHIRME.md`
    (cznay1). Stand 14.12.: 34 Videos ausgewertet, Katalog fehlt noch. Bei 45 und 75 Videos Nachbesserung (Funktionen, Bedienwege, Platz 1, Name, Logo).
 5. Freigabe-Sperre: keine Veröffentlichung vor Variante C, Katalog und Astra-Einigung zu Design, Name und Logo. Bau und TestFlight laufen weiter.
+
+## 17. Änderungen vom 24.12.2026 (Gestaltungsbericht D1–D6 und volle Funktionsprüfung)
+
+- **„Unklar“ statt Entwarnung:** Eine Vermutung der KI gilt höchstens als „fraglich“. Mehrere Tabellentreffer in einer Zeile: der
+  strengste zählt. E627, E631, E635 sind offen, Schellack (E904) ist für halal und vegetarisch strittig.
+- **Leuchtstift** ersetzt Fußnoten und Karten; **„Rest fotografieren“** hängt an, statt neu anzufangen.
+- **Start** ohne Schnellsuche und ohne zweiten Kamera-Knopf (ersetzt P8 und Bauplan Nr. 1 und 15); Leiste nur mit vier Bereichen.
+- **Offen für den Inhaber:** „Aroma“ gilt bei üblicher Auslegung weiter als unauffällig, jetzt mit sichtbarem Hinweis. Soll es immer
+  als „fraglich“ zählen, wird in `tools/make_lexicon.py` nur der Eintrag `aroma` geändert.

@@ -106,7 +106,7 @@
   },
   "e904": {
     "name": "Shellac (gomme-laque)",
-    "why": "Résine sécrétée par des cochenilles à laque ; enrobage pour confiseries et fruits. La plupart des interprétations l'admettent, les plus strictes non.",
+    "why": "Résine sécrétée par des cochenilles à laque ; enrobage pour confiseries et fruits. Les interprétations divergent.",
     "ask": ""
   },
   "e913": {
@@ -147,7 +147,7 @@
   "e635": {
     "name": "5'-ribonucléotide disodique",
     "why": "Mélange de E627 et E631, mêmes origines possibles que ceux-ci.",
-    "ask": ""
+    "ask": "L’E635 de votre produit est-il issu de viande, de poisson ou d’une fermentation végétale ?"
   },
   "e322": {
     "name": "Lécithines",

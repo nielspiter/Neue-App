@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import PhotoCore
 
 /// Sprachwahl in der App (Inhaber 14.12.2026, SOLL.md Abschnitt 15): „Wie das iPhone“ oder eine der acht Sprachen.
 /// Die Wahl liegt nur auf diesem iPhone (UserDefaults). `T()` liest sie bei jedem Aufruf, darum wirkt ein Wechsel sofort,
@@ -44,8 +45,8 @@ enum AppLanguageChoice: String, CaseIterable, Identifiable {
 
     static var current: String { code() }
 
-    /// Wahl speichern. Zusätzlich `AppleLanguages` dieser App setzen, damit Kern-Bildschirme und die Sprache der KI-Antwort
-    /// nach dem nächsten Start folgen (der Kern liest die Sprache des Systems). „Wie das iPhone“ entfernt beides.
+    /// Wahl speichern. Zusätzlich `AppleLanguages` dieser App setzen, damit Systemfenster (z. B. die Fotoauswahl) nach dem
+    /// nächsten Start folgen. „Wie das iPhone“ entfernt beides.
     static func save(_ choice: AppLanguageChoice, defaults: UserDefaults = .standard) {
         if choice == .system {
             defaults.removeObject(forKey: defaultsKey)
@@ -54,6 +55,12 @@ enum AppLanguageChoice: String, CaseIterable, Identifiable {
             defaults.set(choice.rawValue, forKey: defaultsKey)
             defaults.set([choice.rawValue], forKey: "AppleLanguages")
         }
+    }
+
+    /// Sprache auch für die gemeinsamen Bildschirme (Kamera, Zustimmung, Abo) sofort setzen. Vor dem Zeichnen aufrufen.
+    static func syncCore() {
+        let choice = stored()
+        CoreText.apply(language: choice == .system ? nil : choice.rawValue)
     }
 
     /// Bündel mit den Texten der geltenden Sprache.
@@ -82,4 +89,11 @@ extension Double {
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppLanguageChoice.locale)) }
     /// Eine Nachkommastelle, z. B. "72,5".
     var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AppLanguageChoice.locale)) }
+}
+
+extension Date {
+    /// „3. Dez.“ in der Sprache der App (nicht des iPhones).
+    var dayMonth: String { formatted(Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.abbreviated)) }
+    /// „3. Dezember 2026“ in der Sprache der App.
+    var fullDay: String { formatted(Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.wide).year()) }
 }

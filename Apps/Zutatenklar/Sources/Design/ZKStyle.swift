@@ -10,18 +10,24 @@ enum ZKStyle {
     // MARK: Farben (hell / dunkel)
     static let ink = dyn(0x111318, 0xF2F3F5)          // Schrift, Hauptknopf
     static let paper = dyn(0xF6F7F9, 0x0B0B0F)        // Hintergrund (kühles Hellgrau / echtes Dunkel)
+    static let page = dyn(0xFFFFFF, 0x0B0B0F)         // Inhaltsseiten (Start, Ergebnis, Verlauf, Lexikon)
+    static let paperTint = dyn(0xF6F7F9, 0x17181D)    // Fläche der aufgeklappten Erklärung
     static let card = dyn(0xFFFFFF, 0x17181D)         // Karten
     static let line = dyn(0xECEDF0, 0x2A2B31)         // feine Linien
     static let mute = dyn(0x6B7280, 0x9CA3AF)         // Nebentext
     static let accent = dyn(0xF2610D, 0xFF7A33)       // Mandarine: Kamera-Rahmen, Auswahl, Fußnoten
+    static let accentInk = dyn(0xB2400A, 0xFF9A5E)    // Mandarine als Schrift (auf Weiß gut lesbar)
     static let marker = dyn(0xFFE2CC, 0x5A2A0E)       // Mandarinen-Tönung, nur hinter angestrichenen Zutaten
+    static let strokeConflicts = dyn(0xFFC9C4, 0x6B2621) // Leuchtstift: passt nicht
+    static let strokeUnclear = dyn(0xFFE0A8, 0x5E430D)   // Leuchtstift: fraglich
     static let onInk = dyn(0xFFFFFF, 0x111318)        // Schrift auf dem Hauptknopf
 
     // MARK: Urteilsfarben (Blindtest v2 Nr. 3): eigenes Bernstein für „fraglich“, klar getrennt von Mandarine.
     // Mandarine bleibt nur für Antippbares und Markierungen; Urteile haben ihre eigenen, gleich satten Farben.
-    static let fits = dyn(0x1F7A4D, 0x4CC38A)         // nichts Fragliches
-    static let unclear = dyn(0xB7791F, 0xE0A43A)      // fraglich (Bernstein, nicht Senfgelb)
-    static let conflicts = dyn(0xC0392B, 0xF0705F)    // passt nicht
+    static let fits = dyn(0x1B7F4B, 0x4CC38A)         // nichts Fragliches
+    static let unclear = dyn(0x966000, 0xE0A43A)      // fraglich (Bernstein, nicht Senfgelb)
+    static let unclearDot = dyn(0xC98200, 0xE0A43A)   // fraglich als Punkt (heller als die Schrift)
+    static let conflicts = dyn(0xB3261E, 0xF0705F)    // passt nicht
 
     // MARK: Linien und Formen (fein, rund)
     static let ruleHeavy: CGFloat = 1
@@ -45,11 +51,24 @@ enum ZKStyle {
     }
     /// Große Zahl, leicht (SF Pro Rounded).
     static func number(_ size: CGFloat = 44) -> Font {
-        .system(size: UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: size), weight: .light, design: .rounded)
+        .system(size: scaled(size, .largeTitle), weight: .light, design: .rounded)
+    }
+
+    /// Großes Urteilswort: wächst mit, aber nur so weit, dass kein Wort mitten durch bricht.
+    static func verdict(_ size: CGFloat = 40) -> Font {
+        .system(size: min(scaled(size, .largeTitle), 52), weight: .bold)
+    }
+
+    /// Maß, das mit der Schriftgröße mitwächst (Zeilenhöhe, Spaltenbreite). Oberhalb von „Bedienungshilfen 3“ bleibt es
+    /// stehen, passend zur Grenze in `ZutatenklarApp`.
+    static func scaled(_ size: CGFloat, _ style: UIFont.TextStyle = .body) -> CGFloat {
+        let current = UITraitCollection.current.preferredContentSizeCategory
+        let category: UIContentSizeCategory = current > .accessibilityExtraLarge ? .accessibilityExtraLarge : current
+        return UIFontMetrics(forTextStyle: style).scaledValue(for: size, compatibleWith: UITraitCollection(preferredContentSizeCategory: category))
     }
 
     private static func system(_ size: CGFloat, relativeTo style: Font.TextStyle, weight: Font.Weight) -> Font {
-        .system(size: UIFontMetrics(forTextStyle: uiStyle(style)).scaledValue(for: size), weight: weight)
+        .system(size: scaled(size, uiStyle(style)), weight: weight)
     }
 
     private static func uiStyle(_ style: Font.TextStyle) -> UIFont.TextStyle {

@@ -1,21 +1,25 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 @main
 struct ZutatenklarApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
-    /// Gewählte Sprache (Profil → Sprache): setzt Zahlen- und Datumsformat; die Texte zeichnet `RootView` neu.
+    /// Gewählte Sprache (Profil → Sprache): zeichnet alles neu, auch Abzeichen und Bezahlseite.
     @AppStorage(AppLanguageChoice.defaultsKey) private var language = ""
 
     init() {
+        AppLanguageChoice.syncCore()
         let demo = Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
 
     var body: some Scene {
         WindowGroup {
+            // Vor dem Zeichnen: Nach einem Sprachwechsel sprechen auch die gemeinsamen Bildschirme sofort die neue Sprache.
+            let _ = AppLanguageChoice.syncCore()
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
@@ -28,7 +32,15 @@ struct ZutatenklarApp: App {
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.locale, language.isEmpty ? AppLanguageChoice.locale : Locale(identifier: language))
+            .environment(\.locale, AppLanguageChoice.locale)
+            .environment(\.paywallHero, AnyView(AppMark(size: 64)))
+            .environment(\.onboardingHero, AnyView(AppMark(size: 64)))
+            // Darüber passen lange Zutatennamen in keine Zeile mehr und brächen mitten im Wort um.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .onChange(of: language) { _, _ in
+                core.paywall = AppRecipe.paywall
+                badges = BadgeStore(badges: AppRecipe.badges)
+            }
         }
         .modelContainer(for: Check.self)
     }
@@ -57,14 +69,41 @@ enum Achievements {
 
 /// Einmalige Erinnerung, ob der Hersteller geantwortet hat (lokal auf dem iPhone).
 enum AnswerReminder {
-    static func schedule(for check: Check) {
+    /// Vorsilbe aller Erinnerungen dieser App; darüber werden sie beim Löschen aller Daten gefunden.
+    static let prefix = "zutatenklar.answer."
+    static let days = 7
+
+    /// Kennung der Erinnerung; wird beim ersten Mal vergeben und mit der Prüfung gespeichert.
+    static func identifier(for check: Check) -> String {
+        if check.reminderID.isEmpty { check.reminderID = UUID().uuidString }
+        return prefix + check.reminderID
+    }
+
+    /// `true`, wenn die Erinnerung wirklich geplant ist (Mitteilungen erlaubt).
+    @MainActor static func schedule(for check: Check) async -> Bool {
         let defaults = UserDefaults.standard
-        guard !defaults.bool(forKey: "shotScan"), !defaults.bool(forKey: "seedDemo") else { return }
-        let id = "zutatenklar.answer.\(check.persistentModelID.hashValue)"
+        guard !defaults.bool(forKey: "shotScan"), !defaults.bool(forKey: "seedDemo") else { return false }
+        let id = identifier(for: check)
         let body = T("rem.answer", check.productName.isEmpty ? T("product.unknown") : check.productName)
-        Task {
-            guard await Reminders.requestPermission() else { return }
-            await Reminders.scheduleOnce(id: id, afterDays: 7, hour: 18, title: "Listinta", body: body)
+        guard await Reminders.requestPermission() else { return false }
+        await Reminders.scheduleOnce(id: id, afterDays: days, hour: 18, title: AppRecipe.config.displayName, body: body)
+        return true
+    }
+
+    /// Antwort eingetragen oder Prüfung gelöscht: nicht mehr erinnern.
+    static func cancel(for check: Check) {
+        guard !check.reminderID.isEmpty else { return }
+        Reminders.cancel([prefix + check.reminderID])
+    }
+
+    /// Alle Erinnerungen dieser App, auch die mit alten Kennungen.
+    static func cancelAll() {
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { requests in
+            center.removePendingNotificationRequests(withIdentifiers: requests.map(\.identifier).filter { $0.hasPrefix(prefix) })
+        }
+        center.getDeliveredNotifications { delivered in
+            center.removeDeliveredNotifications(withIdentifiers: delivered.map(\.request.identifier).filter { $0.hasPrefix(prefix) })
         }
     }
 }

@@ -6,7 +6,7 @@ Stand 17.12.2026. Quelle: `store-texte-entwurf.md` (Felder-Tabelle, „Beschreib
 Hinweise:
 - Es gelten dieselben Leitplanken wie im deutschen Entwurf: kein religiöses Urteil, nie „ist halal/koscher“, kein „garantiert/zertifiziert/sicher“, kein Gesundheitsversprechen, keine Preise, keine fremden Markennamen in den Stichwörtern.
 - Die Stufe „Keine fragliche Zutat gefunden“ ist sinngemäß übersetzt; die Stufen-Namen müssen vor dem Einreichen mit den App-Texten der jeweiligen Sprache übereinstimmen (die App ist bisher nur DE/EN).
-- „Regal“ im deutschen Datenschutz-Absatz ist der Bereich, der in der App „Verlauf“ heißt (`ShelfView`); er ist deshalb überall mit dem Verlauf-Wort übersetzt.
+- Der Bereich heißt überall „Verlauf“ (`ShelfView`), auch im Datenschutz-Absatz.
 - „ohne Gewähr“ ist bewusst als „zur Orientierung / unter Vorbehalt“ übersetzt, damit kein Wort aus der Familie „garantiert“ im Text steht.
 - Der Datenschutz-Abschnitt je Sprache übersetzt nur die fünf Punkte „Was das Gerät verlässt“ (ohne Code-Belege). Die „Offenen Punkte“ des deutschen Entwurfs gelten unverändert: kein „ohne Ortsangaben“, kein „nicht zum Training verwendet“.
 - Zeichen mit python3 gezählt (`len()`, Unicode-Zeichen). Grenzen: Untertitel 30, Werbetext 170, Stichwörter 100, Beschreibung 4000.
@@ -61,7 +61,7 @@ Gratuit : 10 vérifications. Le lexique, les questions aux fabricants et l'Histo
 
 Ce qui quitte l'appareil:
 
-- Lors d'une vérification : jusqu'à 3 photos (liste, suite de la liste, label), recalculées en JPEG, côté le plus long 1280 px au maximum. En plus : langue de l'app, région et un identifiant d'appareil aléatoire (uniquement contre les abus). Trajet : notre propre relais Cloudflare, puis un service d'IA (par défaut OpenAI).
+- Lors d'une vérification : jusqu'à 3 photos (liste, suite de la liste, label), recalculées en JPEG, côté le plus long 2048 px au maximum. En plus : langue de l'app, région et un identifiant d'appareil aléatoire (uniquement contre les abus). Trajet : notre propre relais Cloudflare, puis un service d'IA (par défaut OpenAI).
 - Lors d'une question sur un ingrédient : uniquement ta question et un résumé de l'ingrédient (2 000 caractères au maximum), aucune photo.
 - Jamais transmis : profil de vérification (régime, niveau de rigueur, choix personnels), classements, Historique, questions aux fabricants, corrections personnelles. Le résultat est calculé sur l'iPhone.
 - Conservation : le relais ne stocke rien. Le service d'IA peut conserver brièvement les requêtes.
@@ -117,7 +117,7 @@ Gratis: 10 comprobaciones. El glosario, las preguntas a fabricantes y el Histori
 
 Lo que sale del dispositivo:
 
-- Al comprobar: hasta 3 fotos (lista, resto de la lista, sello), recalculadas como JPEG, lado largo de 1280 px como máximo. Además: idioma de la app, región y un identificador de dispositivo aleatorio (solo contra abusos). Recorrido: nuestro propio intermediario en Cloudflare y después un servicio de IA (por defecto OpenAI).
+- Al comprobar: hasta 3 fotos (lista, resto de la lista, sello), recalculadas como JPEG, lado largo de 2048 px como máximo. Además: idioma de la app, región y un identificador de dispositivo aleatorio (solo contra abusos). Recorrido: nuestro propio intermediario en Cloudflare y después un servicio de IA (por defecto OpenAI).
 - Al preguntar por un ingrediente: solo tu pregunta y un resumen del ingrediente (2000 caracteres como máximo), ninguna foto.
 - Nunca se transmite: perfil de comprobación (forma de alimentación, nivel de rigor, elecciones propias), clasificaciones, Historial, preguntas a fabricantes, correcciones propias. El resultado se calcula en el iPhone.
 - Conservación: el intermediario no guarda nada. El servicio de IA puede conservar las solicitudes durante poco tiempo.
@@ -173,7 +173,7 @@ Gratis: 10 controlli. Glossario, domande ai produttori e Cronologia restano grat
 
 Che cosa lascia il dispositivo:
 
-- Durante un controllo: fino a 3 foto (elenco, resto dell'elenco, bollino), ricalcolate come JPEG, lato lungo al massimo 1280 px. Inoltre: lingua dell'app, regione e un identificativo casuale del dispositivo (solo contro gli abusi). Percorso: nostro intermediario su Cloudflare, poi un servizio di IA (predefinito OpenAI).
+- Durante un controllo: fino a 3 foto (elenco, resto dell'elenco, bollino), ricalcolate come JPEG, lato lungo al massimo 2048 px. Inoltre: lingua dell'app, regione e un identificativo casuale del dispositivo (solo contro gli abusi). Percorso: nostro intermediario su Cloudflare, poi un servizio di IA (predefinito OpenAI).
 - Quando chiedi informazioni su un ingrediente: solo la tua domanda e un riassunto dell'ingrediente (al massimo 2000 caratteri), nessuna foto.
 - Mai trasmessi: profilo di controllo (alimentazione, livello di rigore, scelte personali), classificazioni, Cronologia, domande ai produttori, correzioni personali. Il risultato nasce sull'iPhone.
 - Conservazione: l'intermediario non salva nulla. Il servizio di IA può conservare brevemente le richieste.
@@ -229,7 +229,7 @@ Grátis: 10 verificações. Glossário, perguntas aos fabricantes e Histórico c
 
 O que sai do dispositivo:
 
-- Ao verificar: até 3 fotos (lista, resto da lista, selo), recalculadas em JPEG, lado maior com 1280 px no máximo. Além disso: idioma da app, região e um identificador aleatório do dispositivo (apenas contra abusos). Percurso: o nosso próprio intermediário na Cloudflare e depois um serviço de IA (predefinição OpenAI).
+- Ao verificar: até 3 fotos (lista, resto da lista, selo), recalculadas em JPEG, lado maior com 2048 px no máximo. Além disso: idioma da app, região e um identificador aleatório do dispositivo (apenas contra abusos). Percurso: o nosso próprio intermediário na Cloudflare e depois um serviço de IA (predefinição OpenAI).
 - Ao perguntar sobre um ingrediente: apenas a tua pergunta e um resumo do ingrediente (no máximo 2000 caracteres), nenhuma foto.
 - Nunca transmitido: perfil de verificação (alimentação, nível de rigor, escolhas próprias), classificações, Histórico, perguntas aos fabricantes, correções próprias. O resultado é calculado no iPhone.
 - Conservação: o intermediário não guarda nada. O serviço de IA pode reter os pedidos por pouco tempo.
@@ -285,7 +285,7 @@ Gratis: 10 controles. Lexicon, vragen aan fabrikanten en Geschiedenis blijven gr
 
 Wat het apparaat verlaat:
 
-- Bij controleren: maximaal 3 foto's (lijst, rest van de lijst, keurmerk), opnieuw berekend als JPEG, lange zijde maximaal 1280 px. Daarnaast: taal van de app, regio en een willekeurige apparaat-ID (alleen tegen misbruik). Route: onze eigen tussenschakel bij Cloudflare, daarna een AI-dienst (standaard OpenAI).
+- Bij controleren: maximaal 3 foto's (lijst, rest van de lijst, keurmerk), opnieuw berekend als JPEG, lange zijde maximaal 2048 px. Daarnaast: taal van de app, regio en een willekeurige apparaat-ID (alleen tegen misbruik). Route: onze eigen tussenschakel bij Cloudflare, daarna een AI-dienst (standaard OpenAI).
 - Bij een vraag over een ingrediënt: alleen je vraag en een samenvatting van het ingrediënt (maximaal 2000 tekens), geen foto.
 - Nooit verstuurd: controleprofiel (eetwijze, strengheid, eigen keuzes), inschattingen, Geschiedenis, vragen aan fabrikanten, eigen correcties. Het resultaat ontstaat op de iPhone.
 - Bewaren: de tussenschakel slaat niets op. De AI-dienst kan verzoeken kort bewaren.
@@ -341,7 +341,7 @@ Bezpłatnie: 10 sprawdzeń. Leksykon, pytania do producentów i Historia pozosta
 
 Co opuszcza urządzenie:
 
-- Przy sprawdzaniu: do 3 zdjęć (lista, reszta listy, znak na opakowaniu), przeliczone do formatu JPEG, dłuższy bok najwyżej 1280 px. Do tego: język aplikacji, region i losowy identyfikator urządzenia (wyłącznie do ochrony przed nadużyciami). Droga: nasz własny serwer pośredniczący w Cloudflare, potem usługa AI (domyślnie OpenAI).
+- Przy sprawdzaniu: do 3 zdjęć (lista, reszta listy, znak na opakowaniu), przeliczone do formatu JPEG, dłuższy bok najwyżej 2048 px. Do tego: język aplikacji, region i losowy identyfikator urządzenia (wyłącznie do ochrony przed nadużyciami). Droga: nasz własny serwer pośredniczący w Cloudflare, potem usługa AI (domyślnie OpenAI).
 - Przy pytaniu o składnik: tylko twoje pytanie i podsumowanie składnika (najwyżej 2000 znaków), bez zdjęcia.
 - Nigdy nie są przesyłane: profil sprawdzania (sposób odżywiania, poziom rygoru, własne wybory), oceny, Historia, pytania do producentów, własne poprawki. Wynik powstaje na iPhonie.
 - Przechowywanie: serwer pośredniczący niczego nie zapisuje. Usługa AI może krótko przechowywać zapytania.

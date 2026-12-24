@@ -130,7 +130,7 @@ final class Z2CoverageRulesTests: XCTestCase {
 
     func testEvaluateWithoutEntryIsAGuessFromTheAI() {
         let result = eval(item("Xqzvb", source: .plant))
-        XCTAssertEqual(result.verdict, .fits)
+        XCTAssertEqual(result.verdict, .unclear, "eine Vermutung der KI reicht nie für „nichts Fragliches“")
         XCTAssertEqual(result.basis, .ai)
         XCTAssertEqual(result.reason, T("why.ai", T("why.plant")))
         XCTAssertFalse(result.disputed)
@@ -357,7 +357,7 @@ final class Z2CoverageRulesTests: XCTestCase {
         XCTAssertFalse(results[0].guessed)
         XCTAssertTrue(results[2].guessed, "KI-Einordnung ist eine Vermutung")
         XCTAssertEqual(results[0].listLabel, "Emulgator (E471) (\(Verdict.unclear.word))")
-        XCTAssertEqual(results[2].listLabel, "Zucker (\(Verdict.fits.word), \(T("basis.ai.short")))")
+        XCTAssertEqual(results[2].listLabel, "Zucker (\(Verdict.unclear.word), \(T("basis.ai.short")))", "eigene Test-Tabelle ohne schlichte Lebensmittel")
     }
 
     func testIngredientResultWorstTakesTheWorstDiet() {

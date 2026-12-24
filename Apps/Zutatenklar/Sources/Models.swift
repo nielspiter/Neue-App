@@ -14,10 +14,41 @@ struct LabelReading: Codable, Equatable {
     var seals: [Seal]
     var mayContain: [String]
     var photoTip: String
+    /// Ein weiteres Foto wurde angehängt („Rest fotografieren“).
+    var joined: Bool? = nil
+    /// Der Nutzer hat mit der Packung verglichen und die Liste für vollständig erklärt.
+    var confirmed: Bool? = nil
 
     enum CodingKeys: String, CodingKey {
         case isIngredientList = "is_ingredient_list", readable, product, rawText = "raw_text", ingredients, seals
-        case mayContain = "may_contain", photoTip = "photo_tip"
+        case mayContain = "may_contain", photoTip = "photo_tip", joined, confirmed
+    }
+
+    /// Wie gut die Liste gelesen ist, in Worten.
+    var readableTitle: String { confirmed == true && readable == .full ? T("readable.confirmed") : readable.title }
+
+    /// Der Nutzer hat verglichen: Die Liste gilt als vollständig (und das steht so dabei).
+    var confirmedComplete: LabelReading {
+        var copy = self
+        copy.readable = .full
+        copy.confirmed = true
+        return copy
+    }
+
+    /// Hängt den Rest der Liste an. Was schon da ist, kommt nicht doppelt; gestrichen wird nie etwas (ein abgeschnittenes
+    /// Wort bleibt stehen und gilt als fraglich, bis der Nutzer es berichtigt).
+    func appending(_ rest: LabelReading) -> LabelReading {
+        var copy = self
+        var known = Set(ingredients.map { Lexicon.fold($0.printed) })
+        for item in rest.ingredients where known.insert(Lexicon.fold(item.printed)).inserted { copy.ingredients.append(item) }
+        for seal in rest.seals where !copy.seals.contains(seal) { copy.seals.append(seal) }
+        for trace in rest.mayContain where !copy.mayContain.contains(trace) { copy.mayContain.append(trace) }
+        copy.rawText = [rawText, rest.rawText].filter { !$0.isEmpty }.joined(separator: "\n")
+        copy.readable = rest.readable == .full ? .full : .partial
+        copy.photoTip = rest.photoTip
+        copy.joined = true
+        if copy.product.name.isEmpty { copy.product = rest.product }
+        return copy
     }
 
     /// Brauchbar = eine Zutatenliste, die wenigstens teilweise lesbar ist. Sonst kostet das Foto keine Gratis-Prüfung.
@@ -94,8 +125,9 @@ struct ReadIngredient: Codable, Equatable, Hashable {
     /// Eine Zutat, die der Nutzer selbst eingetippt hat (die KI hat sie nicht gesehen).
     static func typed(_ text: String) -> ReadIngredient {
         let e = Lexicon.normalizedENumber(text)
-        return ReadIngredient(printed: text, name: text, eNumber: e.isEmpty ? "" : e, source: .unknown,
-                              sourceStated: false, alcohol: false, note: "")
+        let plant = Lexicon.statesPlant(text)
+        return ReadIngredient(printed: text, name: text, eNumber: e, source: plant ? .plant : .unknown,
+                              sourceStated: plant, alcohol: false, note: "")
     }
 }
 
@@ -244,6 +276,8 @@ final class Check {
     var onList: Bool = false
     var listDone: Bool = false
     @Attribute(.externalStorage) var photo: Data?
+    /// Feste Kennung für die Erinnerung (die Kennung der Datenbank ist nach einem Neustart eine andere).
+    var reminderID: String = ""
 
     init(reading: LabelReading, photo: Data?) {
         self.productName = reading.product.name.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -5,7 +5,7 @@ Stand 17.12.2026 · Entwurf, nicht eingereicht · Grundlage: Datenblatt in `APP.
 ## Was das iPhone verlässt (aus dem Datenblatt)
 | Daten | Wann | An wen | Gespeichert? |
 |---|---|---|---|
-| Foto der Zutatenliste (bis 3, JPEG ≤ 1280 px, ohne Ortsangaben) | nach „Prüfen“, nur nach Zustimmung | eigener Vermittler (Cloudflare Worker) → KI-Dienst (OpenAI) | Vermittler: nein; KI-Dienst: nach dessen Bedingungen (API, kein Training) |
+| Foto der Zutatenliste (bis 3, JPEG ≤ 2048 px, ohne Ortsangaben) | nach „Prüfen“, nur nach Zustimmung | eigener Vermittler (Cloudflare Worker) → KI-Dienst (OpenAI) | Vermittler: nein; KI-Dienst: nach dessen Bedingungen (API, kein Training) |
 | Rückfrage zu einer Zutat (eigener Text + Zusammenfassung der Zutat, ≤ 2.000 Zeichen, kein Foto) | nur wenn der Nutzer nachfragt | wie oben | wie oben |
 | App-Sprache, Region | mit jeder Anfrage | wie oben | nein |
 | Zufällige Geräte-Kennung (nur für diese App) | mit jeder Anfrage | nur der Vermittler (Missbrauchsschutz) | nein |

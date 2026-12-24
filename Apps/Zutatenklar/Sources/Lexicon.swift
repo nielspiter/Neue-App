@@ -72,11 +72,23 @@ struct LexiconFile: Codable {
     /// Letzter Monat, für den die Tabelle gilt ("2027-11"). Danach gibt die App keine Entwarnung mehr (Messlatte 3.0, Punkt 7).
     var validUntil: String? = nil
     let entries: [LexiconEntry]
+    /// Schlichte Lebensmittel (Zucker, Mehl, Salz …), siehe `Lexicon.isPlain`.
+    var plain: PlainWords? = nil
 
     enum CodingKeys: String, CodingKey {
-        case version, entries
+        case version, entries, plain
         case validUntil = "valid_until"
     }
+}
+
+/// Wörter, aus denen die Namen schlichter Lebensmittel bestehen (alle acht Sprachen).
+struct PlainWords: Codable {
+    /// Wortteile für Zusammensetzungen („weizen“, „mehl“).
+    let parts: [String]
+    /// Ganze Wörter.
+    let words: [String]
+    /// Wörter, die allein nichts beweisen („Fett“, „Extrakt“).
+    let weak: [String]
 }
 
 /// Die Zutaten-Tabelle der App. Namen und Nummern nach der EU-Zusatzstoffliste, Herkunft und Einstufung
@@ -90,6 +102,18 @@ final class Lexicon {
     private let byENumber: [String: LexiconEntry]
     /// Alle Suchwörter, längste zuerst (damit "Kakaobutter" vor "Butter" greift).
     private let keyIndex: [(key: String, entry: LexiconEntry)]
+    private let plainParts: Set<String>
+    private let plainWords: Set<String>
+    private let plainWeak: Set<String>
+    private let lock = NSLock()
+    /// Schon nachgeschlagene Texte: Listen fragen dieselben Zutaten sehr oft ab.
+    private var found: [String: Hits] = [:]
+
+    private struct Hits {
+        var entries: [LexiconEntry] = []
+        /// Alkohol steht nur als Trägerstoff dabei, z. B. „Aroma (mit Alkohol)“.
+        var carrierAlcohol = false
+    }
 
     init(file: LexiconFile) {
         version = file.version
@@ -111,7 +135,11 @@ final class Lexicon {
                 }
             }
         keyIndex = (file.entries.flatMap { entry in entry.keys.map { (key: Lexicon.fold($0), entry: entry) } } + translated)
+            .filter { !$0.key.isEmpty }
             .sorted { $0.key.count > $1.key.count }
+        plainParts = Set((file.plain?.parts ?? []).map { Lexicon.fold($0) })
+        plainWords = Set((file.plain?.words ?? []).map { Lexicon.fold($0) })
+        plainWeak = Set((file.plain?.weak ?? []).map { Lexicon.fold($0) })
     }
 
     /// Abgelaufen oder ohne Ablaufdatum: Die Tabelle ist keine belastbare Grundlage mehr.
@@ -135,7 +163,7 @@ final class Lexicon {
 
     /// Klein, ohne Akzente, Satzzeichen als Leerzeichen.
     static func fold(_ text: String) -> String {
-        let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de"))
+        let folded = text.replacingOccurrences(of: "’", with: "'").folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de"))
         let cleaned = folded.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) || $0 == "-" || $0 == "'" ? Character($0) : " " }
         let joined = String(cleaned).split(separator: " ").joined(separator: " ")
         // "Mono - und Diglyceride" (Leerzeichen vor dem Bindestrich) wie "Mono- und Diglyceride" behandeln.
@@ -153,52 +181,146 @@ final class Lexicon {
         let key = Self.normalizedENumber(e)
         guard !key.isEmpty else { return nil }
         if let exact = byENumber[key] { return exact }
-        // "E472f" ist nicht einzeln geführt, aber wie die Familie E472 zu behandeln.
+        // "E472f" ist nicht einzeln geführt, aber wie die Familie E472 zu behandeln. Nur der Buchstabe darf abweichen:
+        // E110 (Gelborange) gehört nicht zu E1105 (Lysozym), E151 (Brillantschwarz) nicht zu E1510 (Alkohol).
         let family = String(key.prefix { $0.isNumber || $0 == "E" })
         guard family.count >= 4 else { return nil }
-        // Fester Treffer statt zufälliger Reihenfolge des Wörterbuchs: das kleinste Familienmitglied (E472a vor E472b).
-        return byENumber.filter { $0.key.hasPrefix(family) }.min { $0.key < $1.key }?.value
+        return byENumber.filter { $0.key.prefix { $0.isNumber || $0 == "E" } == family }.min { $0.key < $1.key }?.value
     }
 
-    /// Eintrag für eine Zutat: zuerst die E-Nummer, dann das längste passende Wort im gedruckten Text, dann im Namen.
-    func match(_ ingredient: ReadIngredient) -> LexiconEntry? {
-        if let entry = entry(forENumber: ingredient.eNumber) { return entry }
-        for text in [ingredient.printed, ingredient.name] {
-            if let entry = entry(forText: text) { return entry }
-        }
-        return nil
+    /// Wichtigster Eintrag für eine Zutat (für Anzeige und Lexikon-Verweis).
+    func match(_ ingredient: ReadIngredient) -> LexiconEntry? { matches(ingredient).first }
+
+    /// Alle Einträge für eine Zutat: E-Nummer zuerst, dann die Wörter im gedruckten Text, sonst die im Namen.
+    /// „Gelatine (Schwein)“ und „Rindfleisch, Schweinefett“ haben zwei; für das Urteil zählt der strengste.
+    func matches(_ ingredient: ReadIngredient) -> [LexiconEntry] {
+        var list: [LexiconEntry] = []
+        if let entry = entry(forENumber: ingredient.eNumber) { list.append(entry) }
+        for entry in hits(ingredient.printed).entries where !list.contains(where: { $0.id == entry.id }) { list.append(entry) }
+        return list.isEmpty ? hits(ingredient.name).entries : list
     }
+
+    /// Steht Alkohol nur als Trägerstoff im Text?
+    func mentionsCarrierAlcohol(_ ingredient: ReadIngredient) -> Bool { hits(ingredient.printed).carrierAlcohol }
 
     /// Wörter, die ein Suchwort nur zufällig enthalten ("Tomatenfruchtfleisch" enthält "fleisch", ist aber Tomate).
     /// Sie werden vor der Suche überdeckt. Echte Komposita (Schweinefleisch, Schweinegelatine) bleiben davon unberührt.
     /// Neue Fehltreffer hier ergänzen, in Kleinschreibung ohne Umlaute (so wie `fold` sie liefert).
-    static let neutralCompounds = ["fruchtfleisch", "kokosfleisch", "fleischtomate"]
+    static let neutralCompounds = ["fruchtfleisch", "kokosfleisch", "fleischtomate", "flachs", "butternut", "butterkurbis",
+                                   "butterbohne", "buttersaure", "honeydew", "honigtau", "hirschhornsalz", "mleczan",
+                                   "ginger beer", "root beer", "zuckeralkohol", "alkoholfrei", "alcohol-free", "non-alcoholic"]
 
     func entry(forText text: String) -> LexiconEntry? {
+        let list = hits(text).entries
+        return list.first { $0.origins != [.alcohol] } ?? list.first
+    }
+
+    /// Alle Einträge, deren Suchwort im Text steckt. Längste Wörter zuerst; ein gefundenes Wort wird überdeckt,
+    /// damit „Kakaobutter“ nicht auch noch „Butter“ trifft.
+    private func hits(_ text: String) -> Hits {
+        lock.lock()
+        let known = found[text]
+        lock.unlock()
+        if let known { return known }
+        let result = search(in: text)
+        lock.lock()
+        found[text] = result
+        lock.unlock()
+        return result
+    }
+
+    private func search(in text: String) -> Hits {
+        var list: [LexiconEntry] = []
+        func add(_ entry: LexiconEntry) {
+            if !list.contains(where: { $0.id == entry.id }) { list.append(entry) }
+        }
+        // E-Nummern im Text ("Emulgator E471"), aber nicht "Reife 200".
+        let pattern = #"(?<![\p{L}\d])[Ee]\s?-?\d{3,4}[a-jA-J]?(?![\p{L}\d])"#
+        var from = text.startIndex
+        while from < text.endIndex,
+              let range = text.range(of: pattern, options: .regularExpression, range: from..<text.endIndex) {
+            if let entry = entry(forENumber: String(text[range])) { add(entry) }
+            from = range.upperBound
+        }
         var folded = " " + Self.fold(text) + " "
         // "#" statt Leerzeichen: Es darf kein neues "ganzes Wort" entstehen ("Eifruchtfleisch" → "ei#" ist kein "ei").
-        for word in Self.neutralCompounds {
-            folded = folded.replacingOccurrences(of: word, with: "#")
-        }
-        // Eine E-Nummer im Text ("Emulgator E471")?
-        if let range = text.range(of: #"[Ee]\s?-?\d{3,4}[a-jA-J]?"#, options: .regularExpression),
-           let entry = entry(forENumber: String(text[range])) {
-            return entry
-        }
-        // Alkohol in einer Zusammensetzung ("Aroma (mit Alkohol)") ist meist nur Trägerstoff:
-        // dann zählt die eigentliche Zutat, der Alkohol wird über das Alkohol-Merkmal bewertet.
-        var alcoholOnly: LexiconEntry?
+        for word in Self.neutralCompounds { folded = folded.replacingOccurrences(of: word, with: "#") }
         for item in keyIndex {
             // Kurze Wörter (Ei, Lab, Rum) nur als ganzes Wort, lange auch in Wortzusammensetzungen (Schweinegelatine).
-            let hit = item.key.count < 5 ? folded.contains(" \(item.key) ") : folded.contains(item.key)
-            guard hit else { continue }
-            if item.entry.origins == [.alcohol] {
-                if alcoholOnly == nil { alcoholOnly = item.entry }
-                continue
-            }
-            return item.entry
+            guard let range = Self.range(of: item.key, in: folded, wholeWord: item.key.count < 5) else { continue }
+            folded.replaceSubrange(range, with: "#")
+            add(item.entry)
         }
-        return alcoholOnly
+        // Käse mit ausdrücklich mikrobiellem Lab: Die Frage nach dem Lab ist beantwortet, es bleibt Milch.
+        if list.contains(where: { $0.id == "microrennet" }), let cheese = list.firstIndex(where: { $0.id == "cheese" }) {
+            list.remove(at: cheese)
+            if let dairy = entries.first(where: { $0.id == "dairy" }) { add(dairy) }
+        }
+        // Alkohol im Aroma oder Vanilleextrakt ist Trägerstoff: Er wird über das Alkohol-Merkmal bewertet.
+        let carried = list.contains { ["aroma", "vanillaextract"].contains($0.id) } && list.contains { $0.origins == [.alcohol] }
+        if carried { list.removeAll { $0.origins == [.alcohol] } }
+        return Hits(entries: list, carrierAlcohol: carried)
+    }
+
+    private static func range(of key: String, in text: String, wholeWord: Bool) -> Range<String.Index>? {
+        guard wholeWord else { return text.range(of: key, options: .literal) }
+        var from = text.startIndex
+        let edges: Set<Character> = [" ", "-"]
+        while let range = text.range(of: key, options: .literal, range: from..<text.endIndex) {
+            // Der Text beginnt und endet immer mit einem Leerzeichen, davor und danach steht also ein Zeichen.
+            let before = range.lowerBound > text.startIndex ? text[text.index(before: range.lowerBound)] : " "
+            let after = range.upperBound < text.endIndex ? text[range.upperBound] : " "
+            if edges.contains(before), edges.contains(after) { return range }
+            from = range.upperBound
+        }
+        return nil
+    }
+
+    // MARK: Schlichte Lebensmittel
+
+    /// „Zucker“, „Weizenvollkornmehl“, „farine de blé“: Der Name sagt schon, dass nichts Tierisches darin ist.
+    /// Nur wahr, wenn jedes Wort bekannt ist; „Zucker mit Xyz“ bleibt offen.
+    func isPlain(_ ingredient: ReadIngredient) -> Bool {
+        [ingredient.printed, ingredient.name].contains { isPlain($0) }
+    }
+
+    func isPlain(_ text: String) -> Bool {
+        let bare = text.replacingOccurrences(of: #"\d+([.,]\d+)?\s*%?"#, with: " ", options: .regularExpression)
+        let tokens = Self.fold(bare).split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init)
+        var sure = false
+        for token in tokens {
+            guard let pieces = plainPieces(token) else { return false }
+            if pieces.contains(where: { !plainWeak.contains($0) }) { sure = true }
+        }
+        return sure
+    }
+
+    /// Zerlegt ein Wort in bekannte Teile („weizen“ + „mehl“), auch mit Fugen-n/-s („Sonnenblume-n-öl“). `nil` = unbekannt.
+    private func plainPieces(_ word: String) -> [String]? {
+        if plainWords.contains(word) || plainParts.contains(word) { return [word] }
+        let letters = Array(word)
+        var best = [[String]?](repeating: nil, count: letters.count + 1)
+        best[0] = []
+        for end in letters.indices.map({ $0 + 1 }) {
+            for start in 0..<end where best[end] == nil {
+                guard let before = best[start] else { continue }
+                let piece = String(letters[start..<end])
+                if plainParts.contains(piece) {
+                    best[end] = before + [piece]
+                } else if !before.isEmpty, end < letters.count, piece == "n" || piece == "s" {
+                    best[end] = before
+                }
+            }
+        }
+        return best[letters.count]
+    }
+
+    /// Sagt der Text selbst, dass die Zutat pflanzlich ist („E471 (pflanzlich)“)?
+    static func statesPlant(_ text: String) -> Bool {
+        let words = fold(text).split(separator: " ").map(String.init)
+        guard !words.contains(where: { ["nicht", "not", "non", "no", "pas", "niet", "nie"].contains($0) }) else { return false }
+        let starts = ["pflanzlich", "vegan", "vegetal", "vegetabl", "plantaardig", "roslinn", "plant-based"]
+        return words.contains { word in starts.contains { word.hasPrefix($0) } }
     }
 
     /// Suche im Lexikon (Name, Nummer, Suchwort).

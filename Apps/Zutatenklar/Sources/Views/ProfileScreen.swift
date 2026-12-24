@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil (Platz 1 der Entwürfe Fassung 2: „Prüfauftrag als Formular“, Stil „Zutatenverzeichnis“):
+/// Profil:
 /// Ernährungsweisen als Ankreuzfelder (≥ 44 pt), Auslegung als Zweiwahl mit Erklärsatz, strittige Punkte, Sprache,
 /// dazu die gemeinsamen Einstellungen (Abo, Datensatz). Änderungen gleichen sofort alle Prüfungen neu ab.
 struct ProfileScreen: View {
@@ -13,7 +13,7 @@ struct ProfileScreen: View {
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
+            CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 Section {
                     ForEach(Diet.allCases) { diet in
                         let on = profile.diets.contains(diet)
@@ -73,11 +73,16 @@ struct ProfileScreen: View {
                     Text(T("profile.badges"))
                 }
             }
-            .contentMargins(.bottom, 96, for: .scrollContent)
+            .contentMargins(.bottom, 24, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .background(ZKStyle.paper.ignoresSafeArea())
-            .tint(ZKStyle.ink)
+            .tint(ZKStyle.accentInk)
             .navigationTitle(T("tab.profile"))
+            // Das Profil kann inzwischen woanders geändert worden sein (Blatt im Ergebnis).
+            .onAppear {
+                profile = DietProfile.load()
+                language = AppLanguageChoice.stored()
+            }
             .onChange(of: profile) { _, new in new.save() }
             .onChange(of: language) { _, new in AppLanguageChoice.save(new) }
         }
@@ -112,15 +117,31 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: Check.self)
-        try? context.save()
+        AnswerReminder.cancelAll()
+        Self.deleteChecks(in: context)
         badges.reset()
-        UserDefaults.standard.removeObject(forKey: DietProfile.dietsKey)
-        UserDefaults.standard.removeObject(forKey: DietProfile.strictKey)
+        Self.resetSettings()
+    }
+
+    /// Alle Prüfungen samt Fotos. Einzeln gelöscht, damit offene Listen sofort leer sind.
+    static func deleteChecks(in context: ModelContext) {
+        if let all = try? context.fetch(FetchDescriptor<Check>()) {
+            all.forEach { context.delete($0) }
+        } else {
+            try? context.delete(model: Check.self)
+        }
+        try? context.save()
+    }
+
+    /// Profil und Sprachwahl vergessen.
+    static func resetSettings(_ defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: DietProfile.dietsKey)
+        defaults.removeObject(forKey: DietProfile.strictKey)
+        AppLanguageChoice.save(.system, defaults: defaults)
     }
 }
 
-/// Eine Zeile im Prüfauftrag: Ankreuzfeld (eckig) oder Auswahlfeld (Zweiwahl), Titel fett, Erklärsatz darunter.
+/// Eine Zeile im Profil: Ankreuzfeld (eckig) oder Auswahlfeld (Zweiwahl), Titel fett, Erklärsatz darunter.
 struct ZKChoiceRow: View {
     let title: String
     let detail: String

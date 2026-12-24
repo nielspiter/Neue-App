@@ -106,7 +106,7 @@
   },
   "e904": {
     "name": "Gommalacca",
-    "why": "Resina secreta dagli insetti della lacca; rivestimento per dolciumi e frutta. La maggior parte delle interpretazioni la ammette, quelle rigorose no.",
+    "why": "Resina secreta dagli insetti della lacca; rivestimento per dolciumi e frutta. Le interpretazioni divergono.",
     "ask": ""
   },
   "e913": {
@@ -147,7 +147,7 @@
   "e635": {
     "name": "5'-ribonucleotidi di sodio",
     "why": "Miscela di E627 ed E631, con le stesse origini possibili.",
-    "ask": ""
+    "ask": "L’E635 nel vostro prodotto proviene da carne, pesce o fermentazione vegetale?"
   },
   "e322": {
     "name": "Lecitine",

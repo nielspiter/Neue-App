@@ -49,9 +49,10 @@ add("e542", "E542", ["knochenphosphat", "speisknochenphosphat", "bone phosphate"
     "Von welchem Tier stammt das Knochenphosphat (E542)?", "Which animal is the bone phosphate (E542) from?")
 add("e901", "E901", ["bienenwachs", "beeswax"], "Bienenwachs", "Beeswax", ["bee"], OK, OK, OK, NO,
     "Wachs von Bienen, oft als Überzug von Süßigkeiten. Nicht vegan.", "Wax made by bees, often a coating on sweets. Not vegan.", group="additive")
-add("e904", "E904", ["schellack", "shellac"], "Schellack", "Shellac", ["insect"], OS, OS, OS, NO,
-    "Harz, das Lackschildläuse ausscheiden; Überzug für Süßes und Obst. Die meisten Auslegungen erlauben es, strenge nicht.",
-    "Resin secreted by lac insects, used to glaze sweets and fruit. Most interpretations allow it, strict ones do not.")
+add("e904", "E904", ["schellack", "shellac"], "Schellack", "Shellac", ["insect"], US, OS, US, NO,
+    # „Unklar“ statt Entwarnung (Inhaber; SOLL.md, Sperrfehler 2). Koscher bleibt üblich erlaubt (STAR-K, Rav Moshe Feinstein 1965).
+    "Harz, das Lackschildläuse ausscheiden; Überzug für Süßes und Obst. Die Auslegungen unterscheiden sich.",
+    "Resin secreted by lac insects, used to glaze sweets and fruit. Interpretations differ.")
 add("e913", "E913", ["lanolin", "wollfett"], "Lanolin (Wollfett)", "Lanolin (wool grease)", ["animal_unspecified"], OK, OS, OK, NO,
     "Fett aus Schafwolle, auch Ausgangsstoff für Vitamin D3. Das Tier wird dafür nicht geschlachtet.",
     "Grease from sheep's wool, also the source of vitamin D3. The animal is not slaughtered for it.")
@@ -66,14 +67,15 @@ add("e1105", "E1105", ["lysozym", "lysozyme"], "Lysozym", "Lysozyme", ["egg"], O
     "Konservierungsstoff aus Hühnereiweiß, oft in Käse. Nicht vegan.", "Preservative from hen's egg white, often in cheese. Not vegan.")
 add("e1510", "E1510", ["ethanol", "alkohol", "alcohol", "trinkalkohol", "weingeist"], "Alkohol (Ethanol)", "Alcohol (ethanol)", ["alcohol"], NO, OK, OK, OK,
     "Alkohol als Zutat. Für die meisten, die halal essen, ausgeschlossen.", "Alcohol as an ingredient. Ruled out for most people who eat halal.")
-add("e627", "E627", ["dinatriumguanylat", "guanylat", "disodium guanylate"], "Dinatriumguanylat", "Disodium guanylate", ["microbial", "fish", "animal_unspecified"], OS, OS, UN, UN,
+add("e627", "E627", ["dinatriumguanylat", "guanylat", "disodium guanylate"], "Dinatriumguanylat", "Disodium guanylate", ["microbial", "fish", "animal_unspecified"], UN, UN, UN, UN,
     "Geschmacksverstärker. Meist aus Hefe, kann aber aus Fisch oder Fleisch stammen.", "Flavour enhancer. Usually from yeast, but can come from fish or meat.",
     "Stammt das Dinatriumguanylat (E627) aus Hefe oder aus Fisch oder Fleisch?", "Is the disodium guanylate (E627) made from yeast, or from fish or meat?")
-add("e631", "E631", ["dinatriuminosinat", "inosinat", "disodium inosinate"], "Dinatriuminosinat", "Disodium inosinate", ["microbial", "fish", "animal_unspecified"], OS, OS, UN, UN,
+add("e631", "E631", ["dinatriuminosinat", "inosinat", "disodium inosinate"], "Dinatriuminosinat", "Disodium inosinate", ["microbial", "fish", "animal_unspecified"], UN, UN, UN, UN,
     "Geschmacksverstärker. Oft aus Fleisch oder Fisch, manchmal aus Stärke vergoren.", "Flavour enhancer. Often from meat or fish, sometimes fermented from starch.",
     "Stammt das Dinatriuminosinat (E631) aus Fleisch, Fisch oder pflanzlicher Fermentation?", "Is the disodium inosinate (E631) made from meat, fish or plant fermentation?")
-add("e635", "E635", ["dinatrium-5'-ribonukleotid", "ribonukleotide", "ribonucleotides"], "Dinatrium-5'-ribonukleotid", "Disodium 5'-ribonucleotides", ["microbial", "fish", "animal_unspecified"], OS, OS, UN, UN,
-    "Mischung aus E627 und E631, Herkunft wie bei diesen.", "A mix of E627 and E631, same possible sources.")
+add("e635", "E635", ["dinatrium-5'-ribonukleotid", "ribonukleotide", "ribonucleotides"], "Dinatrium-5'-ribonukleotid", "Disodium 5'-ribonucleotides", ["microbial", "fish", "animal_unspecified"], UN, UN, UN, UN,
+    "Mischung aus E627 und E631, Herkunft wie bei diesen.", "A mix of E627 and E631, same possible sources.",
+    "Stammt das E635 in Ihrem Produkt aus Fleisch, Fisch oder pflanzlicher Fermentation?", "Is the E635 in your product made from meat, fish or plant fermentation?")
 add("e322", "E322", ["lecithin", "lecithine", "lezithin", "sojalecithin", "sonnenblumenlecithin"], "Lecithin", "Lecithin", ["plant", "egg"], OK, OK, OK, OS,
     "Meist aus Soja oder Sonnenblumen, selten aus Ei.", "Usually from soy or sunflower, rarely from egg.")
 add("e160a", "E160a", ["beta-carotin", "carotin", "beta-carotene"], "Beta-Carotin", "Beta-carotene", ["plant", "synthetic_or_mineral"], OK, OK, OK, OS,
@@ -147,7 +149,7 @@ add("winevinegar", "", ["weinessig", "weingeistessig", "rotweinessig", "weißwei
     "Weinessig", "Wine vinegar", ["plant"], OS, UN, OK, OK,
     "Essig ist kein Alkohol mehr; die meisten Auslegungen erlauben ihn. Für koscher braucht er als Traubenerzeugnis eine Aufsicht.",
     "Vinegar is no longer alcohol; most interpretations allow it. For kosher, as a grape product, it needs supervision.", group="ingredient")
-add("insectprotein", "", ["insektenmehl", "mehlwurm", "grille", "heuschrecke", "insect flour", "cricket"], "Insekten", "Insects", ["insect"], US, NO, NO, NO,
+add("insectprotein", "", ["insektenmehl", "mehlwurm", "mehlwürmer", "hausgrille", "grillenmehl", "grillenpulver", "heuschrecke", "insect flour", "cricket flour", "cricket powder", "acheta domesticus"], "Insekten", "Insects", ["insect"], US, NO, NO, NO,
     "Zutat aus Insekten. Ob erlaubt, sehen die Rechtsschulen verschieden; Heuschrecken gelten meist als erlaubt.",
     "Made from insects. Schools differ; locusts are usually allowed.", group="ingredient")
 # Unbedenkliche, häufige E-Nummern (für das Lexikon)
@@ -213,10 +215,97 @@ add("e1518", "E1518", ["glycerintriacetat", "triacetin"], "Glycerintriacetat", "
 add("e640", "E640", ["glycin", "glycine"], "Glycin", "Glycine", ["synthetic_or_mineral", "animal_unspecified"], OK, OS, OS, OS,
     "Geschmacksverstärker, heute meist chemisch hergestellt, früher aus Gelatine.", "Flavour enhancer, today mostly made synthetically, formerly from gelatine.")
 
+# Weitere Suchwörter: Zusammensetzungen und die Wörter auf Packungen aus Frankreich, Spanien, Italien, Portugal, den
+# Niederlanden und Polen. Ab 5 Zeichen auch in Zusammensetzungen gesucht, kürzere nur als ganzes Wort.
+MORE = {
+ "aroma": ["flavouring", "arome naturel", "aroma natural", "aroma naturale", "aromat naturalny"],
+ "e1510": ["alcool", "alcol", "spirytus", "etanol", "éthanol"],
+ "cheese": ["frischkäse", "schmelzkäse", "käsepulver", "weichkäse", "schnittkäse", "bergkäse", "edamer", "camembert", "brie", "gorgonzola", "roquefort", "gruyère", "fromages", "quesos", "formaggi", "queijos", "kaaspoeder", "geitenkaas", "roomkaas", "smeltkaas", "ser", "sery", "queso de vaca", "queijo de vaca"],
+ "dairy": ["butterfett", "süßrahmbutter", "schlagsahne", "ricotta", "mascarpone", "milk powder", "buttermilk", "cream", "yogurt", "lait", "lait de vache", "beurre", "babeurre", "yaourt", "lactosérum", "leche", "leche de vaca", "mantequilla", "nata", "yogur", "suero de leche", "caseína", "caseinato", "lactosa", "latte", "burro", "panna", "siero di latte", "lattosio", "leite", "leite de vaca", "manteiga", "iogurte", "soro de leite", "melk", "melkpoeder", "melkeiwit", "melksuiker", "boter", "room", "wei", "weipoeder", "mleko", "mleka", "mleko w proszku", "mlecz", "masło", "śmietan", "jogurt", "serwatk", "laktoza", "kaseinat", "caseinate", "caséinate"],
+ "plantmilk": ["reismilch", "cashewmilch", "dinkelmilch", "erbsenmilch", "haselnussmilch", "mandelbutter", "cashewbutter", "kokosbutter", "kokoscreme", "almond milk", "oat milk", "soy milk", "soya milk", "rice milk", "coconut cream", "oat cream", "almond butter", "shea butter", "lait de coco", "lait d'amande", "lait d'avoine", "lait de soja", "beurre de cacao", "beurre de karité", "beurre de cacahuète", "leche de coco", "leche de almendra", "leche de avena", "leche de soja", "manteca de cacao", "manteca de karité", "latte di cocco", "latte di mandorla", "latte di avena", "latte di soia", "burro di cacao", "burro di karité", "burro di arachidi", "leite de coco", "leite de amêndoa", "leite de aveia", "leite de soja", "manteiga de cacau", "manteiga de karité", "manteiga de amendoim", "kokosmelk", "amandelmelk", "havermelk", "sojamelk", "cacaoboter", "sheaboter", "mleko kokosowe", "mleczko kokosowe", "mleko migdałowe", "mleko sojowe", "mleko owsiane", "masło kakaowe", "masło shea", "masło orzechowe"],
+ "egg": ["eipulver", "eiweißpulver", "trockenei", "trockeneiweiß", "frischei", "flüssigei", "freilandei", "œuf", "œufs", "oeuf", "oeufs", "huevo", "huevos", "uovo", "uova", "tuorlo", "albume", "ovo", "ovos", "clara de ovo", "gema de ovo", "eieren", "eipoeder", "eigeel", "jajo", "jaja", "jajka", "jajeczn", "żółtko", "białko jaja"],
+ "honey": ["miel", "miele", "mel", "honing", "miód", "miodu"],
+ "pork": ["porc", "jambon", "saindoux", "lardons", "cerdo", "jamón", "tocino", "panceta", "manteca de cerdo", "maiale", "suino", "prosciutto", "pancetta", "strutto", "guanciale", "porco", "presunto", "toucinho", "varken", "varkensvlees", "spek", "reuzel", "wieprz", "szynk", "boczek", "słonina", "smalec"],
+ "beef": ["rinder", "rindfett", "rindertalg", "rinderbrühe", "boeuf", "bœuf", "ternera", "vacuno", "buey", "manzo", "vitello", "carne de vaca", "vitela", "novilho", "rund", "rundvlees", "kalfsvlees", "wołow", "cielęcin"],
+ "poultry": ["hühner", "gans", "gänsefett", "gänseschmalz", "entenfett", "poulet", "volaille", "dinde", "jambon de dinde", "jambon de poulet", "pollo", "pavo", "jamón de pavo", "tacchino", "frango", "kip", "kippenvlees", "kalkoen", "kurczak", "kurcząt", "drób", "drobiow", "indyk", "indycz"],
+ "meat": ["wurst", "salami", "mortadella", "chorizo", "salchicha", "saucisse", "saucisson", "salame", "salsiccia", "linguiça", "kiełbas", "viande", "carne", "vlees", "vleesextract", "mięso", "mięsn", "agneau", "cordero", "agnello", "borrego", "graisse animale", "grasa animal", "grasso animale", "gordura animal", "dierlijk vet", "tłuszcz zwierzęcy", "manteca", "hirsch", "wildschwein"],
+ "fish": ["fische", "seelachs", "forelle", "sardine", "kaviar", "surimi", "fish sauce", "poisson", "pescado", "pesce", "peixe", "vis", "visolie", "ryba", "ryby", "ryb", "saumon", "salmón", "salmone", "salmão", "zalm", "łosoś", "thon", "atún", "tonno", "atum", "tonijn", "tuńczyk", "anchois", "anchoa", "acciugh", "anchova", "ansjovis", "bacalao", "merluza"],
+ "shellfish": ["krustentier", "krill", "crevette", "gambas", "camarones", "camarón", "gamberi", "gamberetti", "camarão", "garnaal", "garnalen", "krewetk", "moules", "mejillones", "cozze", "mosselen", "crustac", "calamar", "langosta"],
+ "wine": ["vin", "vin blanc", "vin rouge", "vino", "vinho", "wijn", "wino"],
+ "spirits": ["rhum", "bière", "cerveza", "birra", "cerveja", "piwo", "licor", "liquore", "likier"],
+ "winevinegar": ["vinaigre d'alcool", "vinagre de alcohol", "vinagre de álcool", "aceto di alcol", "aceto d'alcol", "alcoholazijn", "ocet spirytusowy", "spirit vinegar", "alcohol vinegar"],
+ "e441": ["gélatine", "gelatina", "żelatyna", "colágeno", "collagene", "collagène", "collageen", "kolagen"],
+}
+for entry in E:
+    entry["keys"] += [k for k in MORE.pop(entry["id"], []) if k not in entry["keys"]]
+assert not MORE, MORE.keys()
+
+# Schlichte Lebensmittel, deren Name schon sagt, dass sie pflanzlich, mineralisch oder vergoren sind. Eine Zutat gilt nur
+# dann als schlicht, wenn JEDES ihrer Wörter hier steht. Alles andere bleibt „fraglich“, auch wenn die KI „pflanzlich“ vermutet.
+# `parts`: Wortteile für Zusammensetzungen (Deutsch, Niederländisch: „Weizen|voll|korn|mehl“). `words`: ganze Wörter.
+PARTS = """
+zucker rohr rohrohr roh puder rüben invert vanille vanillin salz meer stein siede speise tafel jod wasser trink quell mineral mehl weizen dinkel
+roggen hafer gerste gersten hirse reis mais buchweizen kichererbsen kichererbse erbsen erbse linsen linse bohnen bohne soja sojabohnen quinoa amaranth
+hartweizen weich vollkorn voll korn grieß kleie flocken stärke kartoffel kartoffeln tapioka maniok malz gluten keime keim protein eiweiß faser fasern
+öl sonnenblumen raps oliven kokos palm palmkern erdnuss sesam lein distel kürbiskern fett pflanzen pflanzenfett pflanzenöl kerne kern samen saat
+nuss nüsse hasel wal mandel mandeln cashew cashewkerne pistazien pistazie macadamia pekan erdnüsse haselnüsse walnüsse kokosnuss raspel leinsamen chia mohn
+sonnenblumenkerne kürbiskerne kakao masse pulver mager kaffee tee grün schwarz tomaten tomate tomatenmark mark püree konzentrat saft stücke stück würfel
+zwiebel zwiebeln knoblauch karotten karotte möhren möhre sellerie lauch porree paprika gurken gurke zucchini aubergine aubergine spinat kohl rot weiß blumen
+brokkoli kürbis pilze champignons champignon rucola salat gemüse obst frucht früchte beeren beere apfel äpfel birnen birne orangen orange zitronen zitrone
+limetten limette mango bananen banane ananas erdbeeren erdbeere himbeeren himbeere heidelbeeren heidelbeere blaubeeren johannisbeeren johannisbeere kirschen
+kirsche pflaumen aprikosen aprikose pfirsich pfirsiche feigen feige datteln dattel rosinen cranberries cranberry holunder schalen schale
+gewürze gewürz kräuter pfeffer chili kurkuma ingwer zimt muskat kümmel koriander kreuzkümmel basilikum oregano thymian rosmarin petersilie schnittlauch dill
+majoran lorbeer nelken kardamom anis fenchel senf körner safran curry bockshornklee hefe extrakt back sirup glukose glucose fruktose fructose dextrose maltose
+maltodextrin dextrin agaven ahorn dicksaft tofu tempeh algen nori kapern essiggurken apfelessig süßkartoffel süßkartoffeln rettich meerrettich spargel artischocken
+granatapfel melone minze hibiskus hanf lupinen lupine wein trauben traube zuckerrüben inulin zichorie zichorien natron calcium kalzium magnesium eisen zink jodid jodat kalium natrium chlorid
+suiker rietsuiker zout zeezout water bloem tarwe tarwebloem volkoren rogge haver haver vlokken rijst maïs zetmeel aardappel aardappelen olie zonnebloem koolzaad olijf raapzaad
+kokos noten hazelnoten amandelen cacao massa poeder tomaat tomaten ui uien uipoeder knoflook wortel wortelen selderij prei groenten kruiden specerijen peper gember kaneel
+gist extract glucosestroop stroop bonen erwten linzen appel peer sinaasappel citroen aardbeien framboos frambozen sap puree concentraat zaden zaad mout gerst gerstemout
+""".split()
+WORDS = """
+und mit aus von der die das den dem in auf ganz ganze gemahlen gemahlener gemahlene getrocknet getrocknete getrockneter geröstet geröstete gehackt gehackte passiert passierte geschält
+geschälte gepoppt gepuffte gepufft raffiniert raffiniertes nativ natives extra kaltgepresst gehärtet ganz bio natürlich natürliches jodiert jodiertes jodsalz wechselnden anteilen verhältnis verschiedene grüne rote gelbe weiße schwarze
+of and with the in ground dried roasted toasted chopped whole wholemeal wholegrain organic refined virgin raw brown white black red green yellow iodised iodized crushed peeled flaked
+sugar cane salt sea water flour wheat rye oat oats barley rice corn maize buckwheat millet quinoa spelt bran starch semolina durum potato potatoes tapioca malt malted extract yeast
+oil sunflower rapeseed canola olive palm kernel coconut peanut peanuts sesame linseed flaxseed flax soy soya soybean soybeans vegetable vegetables fat nuts nut hazelnuts hazelnut almonds almond cashews cashew
+walnuts walnut pistachios pistachio pecans seeds seed cocoa mass powder coffee tea tomato tomatoes paste puree concentrate juice pieces onion onions garlic carrot carrots celery leek leeks paprika
+pepper peppers cucumber spinach cabbage broccoli pumpkin mushrooms mushroom fruit fruits apple apples pear pears orange lemon lime mango banana bananas pineapple strawberries strawberry raspberries
+raspberry blueberries blueberry cherries cherry plums apricots apricot peach figs dates raisins sultanas cranberries spices spice herbs herb turmeric ginger cinnamon nutmeg cumin coriander basil oregano thyme
+rosemary parsley chives dill bay cloves cardamom fennel mustard saffron chilli chili beans peas chickpeas lentils lentil pea bean protein fibre fiber glucose fructose syrup dextrose maltodextrin inulin agave maple tofu seaweed
+et de du des la le les d'olive d'arachide d'ail d'oignon d'avoine au aux en à sucre canne sel mer marin eau farine blé seigle avoine orge riz maïs sarrasin épeautre son amidon semoule fécule pomme pommes terre malt levure extrait
+huile tournesol colza olive palme coco arachide arachides sésame lin soja végétale végétales végétal graisse noix noisettes noisette amandes amande cajou pistaches graines cacao pâte maigre poudre café thé tomate tomates purée concentré jus
+oignon oignons ail carotte carottes céleri poireau poireaux légumes légume fruits poire orange citron fraises fraise framboises framboise cerises cerise raisins secs épices épice herbes poivre curcuma gingembre cannelle muscade coriandre basilic thym romarin
+persil moutarde piment haricots pois chiches lentilles sirop fructose agave complète complet rouge vert noir blanc séché séchée moulu
+y con del el los las al azúcar caña sal marina agua harina trigo centeno avena cebada arroz maíz salvado almidón sémola patata patatas fécula malta levadura extracto aceite girasol colza oliva palma cacahuete cacahuetes sésamo lino
+vegetal vegetales grasa nueces avellanas avellana almendras almendra anacardos pistachos semillas pasta magro polvo café té concentrado zumo cebolla ajo zanahoria apio puerro verduras hortalizas fruta frutas manzana pera naranja limón fresa fresas
+frambuesa cereza especias hierbas pimienta pimentón cúrcuma jengibre canela nuez moscada comino cilantro albahaca orégano tomillo romero perejil mostaza guindilla judías guisantes garbanzos lentejas jarabe glucosa fructosa dextrosa maltodextrina integral virgen
+e di da con dello della del delle zucchero canna sale marino acqua farina frumento grano tenero duro segale orzo riso mais crusca amido semola patate patata fecola malto lievito estratto olio girasole colza oliva extravergine vergine arachidi sesamo lino
+vegetale vegetali grasso noci nocciole nocciola mandorle mandorla anacardi pistacchi semi pasta magro polvere caffè tè pomodoro pomodori concentrato succo cipolla cipolle aglio carota carote sedano porro verdure frutta mela pera arancia limone fragole fragola
+lampone ciliegia spezie erbe pepe curcuma zenzero cannella moscata coriandolo basilico origano timo rosmarino prezzemolo senape peperoncino fagioli piselli ceci lenticchie sciroppo glucosio fruttosio destrosio maltodestrina integrale bianco nero rosso
+o a do da dos das com açúcar sal marinho em fermento farinha farinhas cana água trigo centeio aveia cevada arroz milho farelo amido batata batatas malte levedura extrato óleo girassol colza oliva azeite amendoim amendoins sésamo linhaça gordura nozes avelãs avelã amêndoas amêndoa caju pistácios
+sementes pó chá concentrado sumo cebola alho cenoura aipo legumes maçã laranja limão morango morangos framboesa cereja especiarias ervas pimenta curcuma gengibre canela coentros manjericão orégãos tomilho alecrim salsa mostarda feijão ervilhas grão bico lentilhas xarope glucose frutose
+en van met het een gemalen gedroogd gedroogde geroosterd geroosterde gehakt biologisch biologische plantaardige plantaardig gejodeerd
+i z ze w cukier trzcinowy sól morska woda mąka pszenna pszenica żytnia owsiane owsiany owies płatki jęczmień jęczmienny ryż ryżowa kukurydza kukurydziana kukurydziany gryka otręby skrobia ziemniaczana ziemniaki słód słodowy drożdże ekstrakt olej słonecznikowy rzepakowy
+oliwa oliwek palmowy kokosowy sezam siemię lniane soja sojowe tłuszcz roślinny orzechy laskowe orzeszki ziemne migdały nerkowca nasiona kakao miazga kakaowa proszek kawa herbata pomidory pomidorowy koncentrat przecier sok cebula czosnek marchew seler por warzywa owoce jabłko jabłka
+gruszka pomarańcza cytryna truskawki maliny wiśnie rodzynki przyprawy zioła pieprz papryka kurkuma imbir cynamon gałka muszkatołowa kminek kolendra bazylia oregano tymianek rozmaryn pietruszka gorczyca chili fasola groszek ciecierzyca soczewica syrop glukozowy fruktoza
+glukoza dekstroza maltodekstryna suszony suszone suszona mielony mielona czarny
+""".split()
+# Diese Wörter allein beweisen nichts („Fett“, „Eiweiß“, „Extrakt“, „natürlich“): mindestens ein anderes muss dabei sein.
+WEAK = """
+fett eiweiß protein faser fasern öl extrakt pulver masse mark püree konzentrat saft stück stücke würfel schale schalen kerne kern samen speise tafel back siede roh mager voll rot weiß grün schwarz weich
+und mit aus von der die das den dem in auf ganz ganze bio natürlich natürliches nativ natives extra raffiniert raffiniertes gehärtet gemahlen gemahlener gemahlene getrocknet getrocknete getrockneter geröstet geröstete
+of and with the ground dried roasted toasted chopped whole organic refined virgin raw brown white black red green yellow crushed peeled flaked extract oil fat mass powder paste puree concentrate juice pieces fibre fiber
+et de du des la le les au aux en à extrait huile graisse pâte maigre poudre purée concentré jus agave complète complet rouge vert noir blanc séché séchée moulu
+y con del el los las al extracto aceite grasa pasta magro polvo concentrado zumo integral virgen e di da dello della delle estratto olio vergine grasso polvere concentrato succo integrale bianco nero rosso
+o a do dos das com extrato óleo gordura pó sumo en van met het een gemalen gedroogd gedroogde geroosterd geroosterde gehakt biologisch biologische extract olie massa poeder sap puree concentraat
+i z ze w ekstrakt olej tłuszcz miazga proszek koncentrat przecier sok suszony suszone suszona mielony mielona czarny gałka terre mer bay grão nuez noce
+""".split()
+PLAIN = {"parts": sorted(set(PARTS) - {"wein"}), "words": sorted(set(WORDS) - {"salsa"}), "weak": sorted(set(WEAK) - {"agave"})}
+
 # Prüfung
 for x in E:
     for kk in x["keys"]:
         assert kk == kk.lower(), kk
 ids = [x["id"] for x in E]; assert len(ids) == len(set(ids))
-json.dump({"version": "2026-11", "valid_until": "2027-11", "entries": E}, open(sys.argv[1], "w"), ensure_ascii=False, indent=1)
+json.dump({"version": "2026-11", "valid_until": "2027-11", "entries": E, "plain": PLAIN}, open(sys.argv[1], "w"), ensure_ascii=False, indent=1)
 print(len(E), "Einträge")

@@ -3,7 +3,6 @@ import PhotoCore
 
 /// E-Nummern- und Zutaten-Lexikon: ganz auf dem iPhone, ohne Netz, ohne Abo (P3, V4).
 struct LexiconView: View {
-    @Environment(\.theme) private var theme
     @Binding var query: String
     @State private var filter: Filter = .mine
 
@@ -52,24 +51,30 @@ struct LexiconView: View {
                         ForEach(Filter.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(ZKStyle.page)
+                    .listRowSeparator(.hidden)
                 }
                 Section {
                     if entries.isEmpty {
-                        Text(T("lex.empty")).foregroundStyle(.secondary)
+                        Text(T("lex.empty")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
+                            .listRowBackground(ZKStyle.page).listRowSeparator(.hidden)
                     }
                     ForEach(entries) { entry in
                         NavigationLink { LexiconDetailView(entry: entry) } label: { LexiconRow(entry: entry, profile: profile) }
+                            .listRowBackground(ZKStyle.page)
+                            .listRowSeparatorTint(ZKStyle.line)
                     }
-                } footer: {
+                }
+                Section {
                     Text(T("lex.footer", Lexicon.shared.version, Lexicon.shared.entries.count))
+                        .font(ZKStyle.text(14)).foregroundStyle(ZKStyle.mute)
+                        .listRowBackground(ZKStyle.page).listRowSeparator(.hidden)
                 }
             }
-            .listStyle(.insetGrouped)
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .background(ZKStyle.paper)
-            .contentMargins(.bottom, 96, for: .scrollContent)
+            .background(ZKStyle.page)
+            .contentMargins(.bottom, 24, for: .scrollContent)
             .searchable(text: $query, prompt: T("lex.search"))
             .navigationTitle(T("tab.lexicon"))
         }
@@ -77,36 +82,35 @@ struct LexiconView: View {
 }
 
 struct LexiconRow: View {
-    @Environment(\.theme) private var theme
     let entry: LexiconEntry
     let profile: DietProfile
 
     var body: some View {
-        HStack(spacing: 12) {
-            // Grundstil „Leicht“: E-Nummer als helle Pille mit dunkler Schrift (feine Linie statt Vollfläche).
-            Text(entry.isAdditive ? entry.e : "Aa")
-                .font(ZKStyle.text(13, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(entry.isAdditive ? ZKStyle.ink : ZKStyle.mute)
-                .frame(width: 58, height: 30)
-                .background(ZKStyle.paper, in: Capsule())
-                .overlay(Capsule().strokeBorder(ZKStyle.line, lineWidth: 1))
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            // Feste Spalte, damit alle Namen auf einer Linie beginnen; auch Einträge ohne Nummer.
+            Text(entry.e)
+                .font(ZKStyle.text(15, weight: .semibold)).monospacedDigit()
+                .foregroundStyle(ZKStyle.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(width: ZKStyle.scaled(56), alignment: .leading)
                 .accessibilityHidden(!entry.isAdditive)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(entry.name).font(ZKStyle.text(16, weight: .semibold)).foregroundStyle(ZKStyle.ink).lineLimit(2)
-                FlowLayout(spacing: 6) {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(entry.name).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                FlowLayout(spacing: 12) {
                     ForEach(profile.diets) { diet in
                         DietDot(diet: diet, verdict: Rules.verdict(entry, diet: diet, profile: profile), showsDiet: profile.diets.count > 1)
                     }
                 }
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 5)
+        .accessibilityElement(children: .combine)
     }
 }
 
 struct LexiconDetailView: View {
-    @Environment(\.theme) private var theme
     let entry: LexiconEntry
     @State private var copied = false
 
@@ -119,30 +123,26 @@ struct LexiconDetailView: View {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     if entry.isAdditive {
-                        Text(entry.e).font(ZKStyle.text(13, weight: .semibold)).foregroundStyle(ZKStyle.accent)
+                        Text(entry.e).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.mute)
                     }
                     Text(entry.name).font(ZKStyle.head(28, relativeTo: .title)).foregroundStyle(ZKStyle.ink)
                     Text(entry.why).font(ZKStyle.text(16)).foregroundStyle(ZKStyle.ink)
-                    FlowLayout(spacing: 6) {
-                        ForEach(entry.origins, id: \.self) { Chip($0.title) }
-                    }
-                    .padding(.top, 2)
+                    Text(T("lex.origins", entry.origins.map(\.title).joined(separator: ", ")))
+                        .font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
                 }
                 .padding(.vertical, 4)
-            } header: {
-                Text(T("lex.origin"))
             }
             Section {
                 ForEach(Diet.allCases) { diet in
                     let rule = entry.rule(diet)
                     HStack {
-                        Text(diet.title).font(theme.font(.subheadline, weight: profile.diets.contains(diet) ? .semibold : .regular))
+                        Text(diet.title).font(ZKStyle.text(16, weight: profile.diets.contains(diet) ? .semibold : .regular))
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
-                            VerdictMark(verdict: Rules.verdict(entry, diet: diet, profile: profile), compact: true)
+                            VerdictMark(verdict: Rules.verdict(entry, diet: diet, profile: profile))
                             if rule.isDisputed {
                                 Text(T("lex.disputed", rule.verdict(.normal).word, rule.verdict(.strict).word))
-                                    .font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                    .font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute).multilineTextAlignment(.trailing)
                             }
                         }
                     }
@@ -154,7 +154,7 @@ struct LexiconDetailView: View {
             }
             if !entry.ask.isEmpty {
                 Section {
-                    Text(entry.ask).font(theme.font(.subheadline)).textSelection(.enabled)
+                    Text(entry.ask).font(ZKStyle.text(16)).textSelection(.enabled)
                     Button {
                         UIPasteboard.general.string = entry.ask
                         copied = true
@@ -165,9 +165,10 @@ struct LexiconDetailView: View {
                 }
             }
             Section {
-                Text(T("lex.source", Lexicon.shared.version)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("lex.source", Lexicon.shared.version)).font(ZKStyle.text(14)).foregroundStyle(ZKStyle.mute)
             }
         }
+        .tint(ZKStyle.accentInk)
         .scrollContentBackground(.hidden)
         .background(ZKStyle.paper)
         .navigationTitle(entry.isAdditive ? entry.e : entry.name)

@@ -12,6 +12,8 @@ struct RootView: View {
     @State private var shotCard: Check?
     @State private var shotList = false
     @State private var lexiconQuery = ""
+    /// Angefangene Prüfung, deren Rest als Nächstes fotografiert wird.
+    @State private var restOf: Check?
     /// Sprache gewechselt (Profil → Sprache): Menüleiste und alle Reiter neu zeichnen, der gewählte Reiter bleibt.
     @AppStorage(AppLanguageChoice.defaultsKey) private var language = ""
 
@@ -20,13 +22,11 @@ struct RootView: View {
             tabs: [
                 // Reihenfolge nach dem Leitbild (LEITBILD.md F1/F7): Prüfen mit Kamera zuerst, Verlauf als zweiter Reiter.
                 ShellTab(id: "check", title: T("tab.home"), systemImage: "house") {
-                    HomeView(onScan: { showScan = true }, onLookup: { query in
-                        lexiconQuery = query
-                        tab = "lexicon"
-                    }, onShowShelf: { tab = "shelf" }, onShowProfile: { tab = "profile" })
+                    HomeView(onScan: startScan, onRest: photographRest,
+                             onShowShelf: { tab = "shelf" }, onShowProfile: { tab = "profile" })
                 },
                 ShellTab(id: "shelf", title: T("tab.shelf"), systemImage: "clock.arrow.circlepath") {
-                    ShelfView(onScan: { showScan = true })
+                    ShelfView(onScan: startScan, onRest: photographRest)
                 },
                 ShellTab(id: "lexicon", title: T("tab.lexicon"), systemImage: "books.vertical") {
                     LexiconView(query: $lexiconQuery)
@@ -37,10 +37,9 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            // Auf "Prüfen" steht schon die große Karte "Zutaten prüfen": kein doppelter Knopf (nur bei der alten
-            // schwebenden Leiste; die Leiste mit Mittelknopf `.dock` führt den Knopf immer mit, ZK-0005).
-            hidesScanButtonOn: ["check", "shelf"],
-            onScan: { showScan = true }
+            // Die Kamera ist der große Knopf auf „Start“. In der Leiste stehen nur die vier Bereiche.
+            hidesScanButtonOn: Self.tabIDs,
+            onScan: startScan
         )
         .id(language)
         .badgeCelebration(store: badges)
@@ -62,7 +61,7 @@ struct RootView: View {
         }
         .fullScreenCover(item: $shotCheck) { check in
             NavigationStack {
-                CheckDetailView(check: check)
+                CheckDetailView(check: check, onRest: { _ in })
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { shotCheck = nil } }
                     }
@@ -72,11 +71,22 @@ struct RootView: View {
             ScanFlowView<LabelReading, ScanResultScreen>(
                 config: AppRecipe.scanConfig(),
                 countsAsScan: { $0.cleaned.isUsable },
-                onClose: { showScan = false }
+                onClose: {
+                    showScan = false
+                    restOf = nil
+                }
             ) { scan in
                 ScanResultScreen(
                     image: scan.image, reading: scan.output.cleaned, isDemo: scan.isDemo,
-                    onRetake: scan.retake,
+                    continuing: restOf,
+                    onRetake: {
+                        restOf = nil
+                        scan.retake()
+                    },
+                    onRest: { check in
+                        restOf = check
+                        scan.retake()
+                    },
                     onDone: { toShelf in
                         if toShelf { tab = "shelf" }
                         scan.close()
@@ -88,8 +98,20 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            showScan = true
+            startScan()
         }
+    }
+
+    static let tabIDs: Set<String> = ["check", "shelf", "lexicon", "profile"]
+
+    private func startScan() {
+        restOf = nil
+        showScan = true
+    }
+
+    private func photographRest(_ check: Check) {
+        restOf = check
+        showScan = true
     }
 }
 
