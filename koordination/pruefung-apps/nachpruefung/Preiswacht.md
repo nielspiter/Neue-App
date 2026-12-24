@@ -230,3 +230,74 @@ Noten: leicht/modern 9 · menschlich 9 · eigenständig 9 · Klarheit 8 · Handw
 - Stört: Die beste Idee der App, die nachgebende Linie, fehlt beim ersten Eindruck: Auf 1 liegt der Punkt auf einer starren Linie.
 - Lösung: Auf 1 zeichnet sich die Treppe in 1,2 s, der Punkt fällt, die gelbe Linie gibt 20 pt nach, schwingt zweimal wie eine angeschlagene Saite aus und bleibt in der Mulde stehen; dazu ein leichter Tastimpuls. Exakt dieselbe Bewegung einmalig beim echten Treffer, sonst nirgends. „Bewegung reduzieren“: gleich Endbild.
 - Abnahme: Standbild 1 zeigt dieselbe Mulde wie 2d; 2 bleibt gerade, weil der Preis noch nicht erreicht ist.
+
+
+# Preiswacht (LimitBell): Funktionsprüfung Runde 7
+24.12. · `e31f8c60b` gegen `4d6c57e6a` · Pfade ab `Apps/Preiswacht/`, V = `Sources/Views/`. Nur Quelltext, Tests, Protokoll und Fotos gelesen, nichts bedient.
+
+**Urteil: NICHT BESTANDEN, wegen eines mittleren Punkts (O10): Die Zustimmung zum Foto sagt, der KI-Dienst speichere es nicht. Das stimmt so nicht.** Reine Textänderung. O5 und O7 bis O9 sind behoben, O6 ist bis auf O10 und O11 erledigt.
+
+## Alte Punkte
+| ID | Stand | Beleg |
+|---|---|---|
+| O5 Euro-Betrag neben CHF | behoben | `Sources/Models.swift:136`, V`WatchDetailView.swift:668`; Test mit 120 und leer |
+| O6 Angaben zum Foto | teilweise | Sprache, Land, Kennung stehen jetzt in Zustimmung, Datenblatt, „Ich“, `STORE.md` und Webseite, passend zu Kern `AnalysisClient.swift:136-141`. Offen: O10, O11 |
+| O7 Eingabefeld fehlt | behoben | V`AddWatchView.swift:277`, das Feld ist immer da; Foto 3d |
+| O8 Frist auf Reisen | behoben | `Models.swift:272-282`; Kauftag, Frist, Resttage, Alarm, Mitteilung und Erstattungstext lesen alle diese Regel. Sommerzeit unkritisch, gerechnet wird mit 12 Uhr. Kauf nachts um 1 und 23 Uhr richtig. Alte Käufe öffnen sich und rechnen wie bisher |
+| O9 Rückgängig nach Änderung | behoben | `Models.swift:258`; greift auch, wenn die Prüfung im Hintergrund dazwischenkommt |
+
+## Mittel
+- **O10 (alt, in dieser Runde neu geschrieben) „Der KI-Dienst speichert das Foto nicht.“** So steht es im Datenblatt (`sheet.out.1`); in der Zustimmung, der man vor dem ersten Foto zustimmt, heißt es „Das Foto wird dort nicht gespeichert“ (`consent.short.body`), ebenso in `STORE.md:17` und in der englischen Kurzfassung der Webseite („not stored“), alles in 8 Sprachen. Die eigene Datenschutzseite sagt das Gegenteil: „Der KI-Dienst kann Anfragen kurz zur Missbrauchsabwehr vorhalten“ (`docs/preiswacht/privacy.html:9`). `store: false` im Vermittler (`proxy/src/providers/openai.ts:61`) schaltet nur das dauerhafte Ablegen ab. Jeder, der ein Foto auslesen lässt, stimmt also auf einer falschen Angabe zu. · **Lösung:** in allen 8 Sprachen und an allen vier Stellen: „Wir speichern das Foto nicht. Der KI-Dienst nutzt es nur zum Auslesen und kann es kurz zur Missbrauchsabwehr vorhalten.“ Danach nach „nicht gespeichert / not stored“ suchen, damit keine Stelle bleibt.
+
+## Klein
+| ID | Befund und Beleg | Lösung |
+|---|---|---|
+| O11, alt | **`PrivacyInfo.xcprivacy` unvollständig.** Es fehlen (1) die Kennung: dauerhaft, geht mit jedem Foto an den Vermittler; vorsichtige Einordnung `NSPrivacyCollectedDataTypeDeviceID`, Zweck App-Funktion, nicht verknüpft, kein Tracking; (2) der Grund für Datei-Zeitstempel (Kern `ResultCache.swift:62`). Punkt 2 kann Apple beim Hochladen bemängeln | Beide Einträge ergänzen (`NSPrivacyAccessedAPICategoryFileTimestamp`, `C617.1`), Kennung auch in App Store Connect angeben |
+| O12, alt | **„Alle Daten löschen“ löscht nicht alles, was es verspricht** („Alle Daten und Einstellungen dieser App“). Im Schlüsselbund bleiben die Kennung `device-id` und der Zähler der Gratis-Fotos `free-scans-used` (Kern `Keychain.swift:45`, `Purchases.swift:223`), dazu `preis.background`, `core.positiveMoments`, `core.reviewAskedVersion`. Die Webseite nennt die Kennung nur beim Löschen der App, den Zähler nie | Satz ergänzen: „Eine zufällige Kennung und die Zahl der Gratis-Fotos bleiben gespeichert.“ Auch auf der Webseite unter „Löschen“ |
+| O13, alt | **Zweiter Link im selben Formular mischt zwei Produkte.** Holt man nach Link A noch Link B, kommt der Preis von B, Name, Laden und Versand bleiben von A (V`AddWatchView.swift:409,412,443`). Ist B nicht lesbar, bleibt sogar der Preis von A stehen und wird als Preis der Seite B gesichert (`:428,454`). Die Felder sind sichtbar | Vor dem Abruf einer anderen Adresse alles leeren, was die vorige Seite gefüllt hat und der Nutzer nicht geändert hat |
+| O14, alt | **Preise mit drei Nachkommastellen werden tausendmal zu groß:** „0,587“ wird 587, „1,799“ wird 1.799 (`PriceFetcher.swift:297,301`). Bei Warenpreisen selten, etwa bei Kraftstoff | Mit führender Null immer Nachkommastellen; sonst das Dezimalzeichen der Region entscheiden lassen, wenn genau drei Ziffern folgen |
+| O15, neu | **„Öffnen“ auf der Tastatur tut bei ungültigem Link nichts** (V`AddWatchView.swift:295,404`), der Knopf daneben erklärt es | In `onSubmit` dieselbe Prüfung mit `noLink()`, nicht während `working` |
+
+## Einzeln nachgeprüft, ohne Befund
+- **Einfügen-Knopf:** Vor dem Antippen fragt die App nur, *ob* etwas kopiert ist (`hasURLs`, `hasStrings`), gelesen wird nur über den Knopf von iOS. Text ohne Link: Hinweis und Sprung ins Feld. Bild: Der Knopf erklärt, was zu tun ist. Rückkehr aus dem Shop: wird neu nachgesehen. Satz mit Link darin geht.
+- **Preisfelder hin und zurück:** nachgerechnet von 0,05 bis 1.234.567 mit Komma und Punkt, also für alle 8 Sprachen, de_CH, de_AT und fr_CH. „1 234,50“, „1'234.50“ und „1.234,50“ bleiben 1.234,50. Die Fehler der Schwester-Apps gibt es beim Ändern nicht, weil das Feld immer zwei Stellen und keinen Tausenderpunkt zeigt (Ausnahme beim Tippen: O14).
+- **Bewegung:** je Treffer einmal, gemerkt über Neustarts; die Begrüßung einmal. „Bewegung reduzieren“ zeigt gleich das Ende, das iPhone tippt einmal.
+- **Währungen:** Knopf „Zu …“ nennt genau den Shop, den er öffnet, nur in der Währung der Wache.
+- **„Gekauft“:** Name, Resttage, Betrag, Bild, Knopf früh und spät gleich; nach der Frist verschwinden Betrag und Tage. Nichts verloren gegangen.
+- 210 Texte in 8 Sprachen, Platzhalter gleich. Tippflächen ab 44 pt. Kleines iPhone und größte Schrift auf den Fotos ganz lesbar.
+- **Bezahlseite:** Preis, Test nur beim Jahr, erste Abbuchung, Erinnerung und Kündigung ehrlich. `STORE.md` verspricht außer O10 nichts, was fehlt.
+
+## Tests und Lauf
+Lauf 51499244039 selbst gelesen: grün im ersten Anlauf, 82 Tests, 0 Fehler. App-Ordner und `Packages` von `01f636df2` und `e31f8c60b` haben dieselbe Git-Kennung. 74 → 82, neun neu, einer ersetzt: `testPurchaseIsUrgentInTheLastFourDays` durch `testRemainingDaysStandOnEveryPurchase`; berechtigt, weil die Tage nun immer dastehen, und genauer. Abgeschwächt: `testClaimAmountStaysInThePicture` prüft die Lage des Betrags nicht mehr, der steht jetzt als Text darüber; vertretbar. Echte Regeln, auch ein alter Speicher wird wirklich geöffnet. O13 bis O15 prüft keiner. Kern-Tests „skipped“, Kern unverändert.
+
+**Nur am iPhone:** Einfügen-Knopf (Aussehen, VoiceOver, größte Schrift), Bewegung und Tastimpuls, Wischen, echte Shops, Mitteilungen, Kauf. Das einmal weiße Foto beim ersten Start hat der Erbauer nicht geklärt: erster Start mehrmals prüfen.
+**Braucht den Inhaber:** Name, Anschrift, E-Mail auf den Webseiten; Datenschutztext und Einordnung der Kennung rechtlich prüfen lassen; Test nur beim Jahresabo einrichten; Ja zum Einreichen.
+
+## Design Runde 7
+Noten: leicht/modern 9 · menschlich statt KI 9 · eigenständig 9 · Klarheit 9 · Handwerk 8
+
+Gesamteindruck: Preistreppe und goldene Wunschlinie erklären die App ohne Worte. Hauptbildschirme sind auf Spitzenniveau; Schwächen liegen am Rand: Link-Reiter und größte Schrift.
+
+## Muss bleiben
+- Türkise Preistreppe über goldener Linie, die beim Treffer unter dem Punkt nachgibt (2d-wache-treffer, 1-willkommen). Das ist das Markenzeichen: außergewöhnlich, nicht ergänzen oder verzieren.
+- Der goldene Griff mit Preis zum Ziehen (4-detail, 4b-ziehen, 3b-von-hand).
+- „30 € zurückholen“ mit Klammer und Fristleiste (5-gekauft, 5b-gekauft-spaet), Preisschild in 3-hinzufuegen, gepunktete Treppe in 2c-leer.
+- Dunkelfassung, kleines Gerät, Französisch und Polnisch: sauber, nichts abgeschnitten.
+
+## Aufgaben nach Wirkung
+**Preiswacht-D1 (Markenzeichen auch hier)** · 3c-link, 3d-link-kopiert
+- Stört: einziger Reiter ohne eigenes Bild. Leeres Feld, Knopf und Hinweis kleben oben, fast die halbe Seite darunter ist tot. Beim Wechsel der Reiter springt der Hauptknopf von unten (3-hinzufuegen, 3b-von-hand) nach oben.
+- Lösung: Das Preisschild aus dem Foto-Reiter an derselben Stelle und in derselben Größe zeigen, statt Preis die Adresszeile „shop.de/…“ in 24 pt, #14213A, mit derselben goldenen Linie 3 pt #EFBE00 darunter; Schnur und „Beispiel“ wie dort. Das Feld (56 pt) unter das Schild, der Knopf „Link einfügen“ bzw. „Einsetzen“ an die Höhe des Knopfs „Kamera“, darunter „Von Hand eintragen“ als Textknopf 17 pt #007C83 anstelle des zweizeiligen Hinweises. Bei offener Tastatur Schild ausblenden, Knopf über die Tastatur.
+- Abnahme: 3-hinzufuegen und 3c-link übereinandergelegt: Schild und Hauptknopf sitzen an derselben Stelle; kein leeres unteres Drittel.
+
+**Preiswacht-D2** · 10-gekauft-groesste-schrift
+- Stört: Die Fristleiste steht ohne jede Beschriftung da, Kaufdatum und Fristende fehlen. Grau und Gold sind so nicht zu deuten. Der Erklärtext darunter kostet dafür drei Zeilen.
+- Lösung: direkt unter der Leiste eine Zeile „Rückgabe bis Fr. 1. Jan.“ in der Größe von „369 € heute“, #14213A; 12 pt Abstand; danach erst der Erklärtext. Das Kaufdatum darf bei dieser Schrift entfallen.
+- Abnahme: Unter der Leiste ist das Fristende ohne Scrollen lesbar.
+
+**Preiswacht-D3** · 10-ich-groesste-schrift, 10-treffer-groesste-schrift
+- Stört: In Ich rutschen Haken und Schalter allein in eine eigene Zeile nach links, obwohl rechts Platz ist; der kleine Haken wirkt verloren. Im Treffer endet „bei shop-c.example ·“ mit losem Punkt und wiederholt den Knopf direkt darüber.
+- Lösung: Haken und Schalter immer rechts, mittig zur Textzeile; der Text darf links umbrechen (nur Auswahlwerte wie „Wie das iPhone“ bleiben darunter). Im Treffer bei größter Schrift nur „mit 4,90 € Versand“ zeigen.
+- Abnahme: „Plus ist aktiv“ und „Preis-Mitteilungen“ je mit Zeichen rechts in derselben Zeile; keine Zeile endet mit „·“.
+
+Sonst nichts Nötiges: Wache, Treffer, Detail, Gekauft und Bezahlseite so lassen.
