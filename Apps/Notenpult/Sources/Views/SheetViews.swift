@@ -41,7 +41,7 @@ struct SheetPhoto: View {
     }
 
     private func bracket(_ section: PieceSection, _ area: PhotoArea, _ size: CGSize) -> some View {
-        let color = selected == nil || selected == section.id ? (section.difficulty >= SheetMarks.hardLevel ? Stil.accent : NoteInk.dark) : NoteInk.soft
+        let color = selected == nil || selected == section.id ? (section.difficulty >= SheetMarks.hardLevel ? NoteInk.blue : NoteInk.dark) : NoteInk.soft
         let height = max(14, (area.bottom - area.top) * size.height - 8)
         let line = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
         return ZStack(alignment: .topLeading) {
@@ -65,6 +65,7 @@ struct SheetPhoto: View {
     /// Auf dem Foto liegt immer helles Papier: feste Farben, auch im dunklen Modus.
     private enum NoteInk {
         static let dark = Color(red: 0x1F / 255, green: 0x2A / 255, blue: 0x3A / 255)
+        static let blue = Color(red: 0x25 / 255, green: 0x63 / 255, blue: 0xEB / 255)
         static let soft = Color(red: 0x8A / 255, green: 0x94 / 255, blue: 0xA3 / 255)
     }
 }

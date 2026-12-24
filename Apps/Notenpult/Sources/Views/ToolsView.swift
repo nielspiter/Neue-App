@@ -81,6 +81,7 @@ struct MetronomePanel: View {
                 .buttonStyle(.pult)
                 .accessibilityIdentifier("metronome")
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.top, 26)
 
             StepRow(title: T("metronome.beats"), value: "\(metronome.beatsPerBar)") { metronome.setBeats(metronome.beatsPerBar + $0) }

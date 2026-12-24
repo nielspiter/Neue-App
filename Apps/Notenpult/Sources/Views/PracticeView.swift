@@ -11,6 +11,7 @@ struct PracticeView: View {
     @Environment(TakeRecorder.self) private var recorder
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     let target: PracticeTarget
 
@@ -167,6 +168,7 @@ struct PracticeView: View {
                 Label(T(metronome.isRunning ? "metronome.stop" : "metronome.start"), systemImage: metronome.isRunning ? "stop.fill" : "play.fill")
             }
             .buttonStyle(.pultSecondary)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityIdentifier("metronome")
             RoundButton(symbol: "doc.text.image", label: T("sheet.open"), size: 56) { showSheet = true }
         }
@@ -174,17 +176,23 @@ struct PracticeView: View {
 
     private var verdict: some View {
         HStack(spacing: 12) {
-            Button { mark(clean: false) } label: { Label(T("practice.again"), systemImage: "arrow.counterclockwise") }
+            Button { mark(clean: false) } label: { verdictLabel("practice.again", "arrow.counterclockwise") }
                 .buttonStyle(.pultSecondary)
                 .accessibilityIdentifier("again")
-            Button { mark(clean: true) } label: { Label(T("practice.clean"), systemImage: "checkmark") }
+            Button { mark(clean: true) } label: { verdictLabel("practice.clean", "checkmark") }
                 .buttonStyle(.pult)
                 .accessibilityIdentifier("clean")
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .pultMargins()
         .padding(.vertical, 10)
         .background(Stil.paper.ignoresSafeArea(edges: .bottom))
+    }
+
+    /// Bei sehr großer Schrift nur das Wort, sonst bräche es mitten durch.
+    @ViewBuilder
+    private func verdictLabel(_ key: String, _ symbol: String) -> some View {
+        if typeSize.isAccessibilitySize { Text(T(key)) } else { Label(T(key), systemImage: symbol) }
     }
 
     // MARK: Darunter: aufklappbar
