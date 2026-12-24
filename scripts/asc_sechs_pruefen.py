@@ -18,7 +18,13 @@ for a in sorted(apps, key=lambda x: x["attributes"]["name"]):
     s, d = call("GET", f"/v1/builds?filter[app]={aid}&sort=-uploadedDate&limit=1&include=buildBetaDetail")
     b = (d.get("data") or [None])[0]
     if not b:
-        print(f"OHNE   {n} | {bid}"); continue
+        print(f"OHNE   {n} | {bid}")
+        s, d = call("GET", f"/v1/apps/{aid}/buildUploads?limit=3")
+        for u in (d.get("data") or []):
+            ua = u["attributes"]
+            print(f"       Upload {ua.get('cfBundleVersion')} {ua.get('uploadedDate') or ua.get('createdDate')} {ua.get('state')}")
+        if s >= 300: print(f"       Uploads {s} {err(d)}")
+        continue
     det = next((i["attributes"] for i in d.get("included", []) if i["type"] == "buildBetaDetails"), {})
     gs, _ = get_all(f"/v1/betaGroups?filter[app]={aid}")
     intern = [g for g in gs if g["attributes"].get("isInternalGroup")]
