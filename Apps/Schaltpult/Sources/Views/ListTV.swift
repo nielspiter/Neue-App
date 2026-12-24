@@ -85,7 +85,7 @@ struct ListTV: View {
     /// Bis zwei Zeilen; ein langes Wort wird kleiner, nie abgeschnitten.
     static func fit(_ text: String) -> (lines: [String], size: CGFloat) {
         let lines = EchoText(text, size: 40).lines
-        return (lines, Fit.size(lines, in: size.width - 10, lines.count > 1 ? 15 : 18, least: 0.4))
+        return (lines, Fit.size(lines, in: size.width - 10, lines.count > 1 ? 15 : 18, least: 0.3))
     }
 
     private func word(_ text: String, _ color: Color) -> some View {
@@ -123,49 +123,64 @@ enum DeviceLineMetrics {
     }
 }
 
-/// Fernseher links, Worte daneben; bei den größten Schriften darunter.
+/// Fernseher links, Worte daneben; bei den größten Schriften darunter (`beside`: auch dann daneben).
 struct DeviceLine<Picture: View, Words: View>: View {
     @Environment(\.dynamicTypeSize) private var size
     let picture: Picture
+    var beside = false
     @ViewBuilder let words: () -> Words
 
     var body: some View {
-        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: DeviceLineMetrics.gap))
+        let large = size.isAccessibilitySize
+        let layout = large && !beside ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: DeviceLineMetrics.gap))
         layout {
             // Die Beine reichen unter die Fläche.
             picture.padding(.bottom, 5)
             words().multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, DeviceLineMetrics.lead).padding(.vertical, 14)
+        .padding(.leading, DeviceLineMetrics.lead).padding(.vertical, large ? 10 : 14)
     }
 }
 
-/// Name und Angaben eines Fernsehers. Kein Wort reißt, kein Punkt hängt am Rand.
+/// Name und Angaben eines Fernsehers. Kein Wort reißt, kein Punkt hängt am Rand, und alle Zeilen der Liste sind gleich gesetzt.
 struct DeviceWords: View {
     @Environment(\.dynamicTypeSize) private var size
     let device: TVDevice
+    let all: [TVDevice]
 
     var body: some View {
         let large = size.isAccessibilitySize, room = DeviceLineMetrics.room(Screen.size.width, narrow: Screen.isNarrow, large: large)
         let name = Fit.size(device.name.split(separator: " ").map(String.init), in: room, StyleFont.namePoints, least: 0.6)
-        let details = DetailLines.fit(device.details, in: room, StyleFont.points(15), large: large)
+        let look = DetailLines.fit(all.map(\.details), in: room, StyleFont.points(15), large: large)
         VStack(alignment: .leading, spacing: 4) {
             Text(device.name).font(.system(size: name, weight: .semibold)).foregroundStyle(Palette.ink)
-            Text(details.text).font(.system(size: details.size)).foregroundStyle(Palette.sub)
+            Text(look.split.text(device.details)).font(.system(size: look.size)).foregroundStyle(Palette.sub)
         }
     }
 }
 
-/// Marke, Modell, Baujahr: in einer Zeile, wenn sie passt, sonst die Marke für sich, sonst jede Angabe in ihrer eigenen.
+/// Marke, Modell, Baujahr: in einer Zeile, wenn sie bei allen passt, sonst die Marke für sich, sonst jede Angabe in ihrer eigenen.
 enum DetailLines {
-    static func fit(_ parts: [String], in room: CGFloat, _ size: CGFloat, large: Bool) -> (text: String, size: CGFloat) {
-        let each = parts.filter { !$0.isEmpty }
-        guard !large, each.count > 1 else { return (dotted(each, large: large), size) }
-        for lines in [[dotted(each, large: false)], [each[0], dotted(Array(each.dropFirst()), large: false)]] {
-            let fits = Fit.size(lines, in: room, size, least: 0.1, weight: .regular)
-            if fits >= size * 0.86 { return (lines.joined(separator: "\n"), fits) }
+    enum Split {
+        case one, brandFirst, each
+
+        func text(_ parts: [String]) -> String {
+            let each = parts.filter { !$0.isEmpty }
+            switch self {
+            case .one: return dotted(each, large: false)
+            case .brandFirst where each.count > 1: return each[0] + "\n" + dotted(Array(each.dropFirst()), large: false)
+            case .brandFirst, .each: return dotted(each, large: true)
+            }
         }
-        return (dotted(each, large: true), size)
+    }
+
+    static func fit(_ all: [[String]], in room: CGFloat, _ size: CGFloat, large: Bool) -> (split: Split, size: CGFloat) {
+        for split in large ? [] : [Split.one, .brandFirst] {
+            let lines = all.flatMap { split.text($0).components(separatedBy: "\n") }
+            let fits = Fit.size(lines, in: room, size, least: 0.1, weight: .regular)
+            if fits >= size * 0.92 { return (split, fits) }
+        }
+        return (.each, size)
     }
 }

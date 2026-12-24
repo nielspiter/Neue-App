@@ -89,7 +89,7 @@
 "label.step1" = "Lecture du texte";
 "label.step2" = "Recherche du modèle et de l'année";
 "label.step3" = "Vérification de la commande par Wi-Fi";
-"label.title" = "L’étiquette dans le cadre, téléphone légèrement incliné";
+"label.title" = "L’étiquette dans le cadre,\ntéléphone légèrement incliné";
 "label.unknown" = "illisible";
 "label.verdict.no" = "Incompatible";
 "label.verdict.notYet" = "Pas encore";

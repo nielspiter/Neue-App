@@ -89,7 +89,7 @@
 "label.step1" = "A ler o texto";
 "label.step2" = "A procurar modelo e ano";
 "label.step3" = "A verificar o controlo por Wi-Fi";
-"label.title" = "A etiqueta na moldura, telemóvel ligeiramente inclinado";
+"label.title" = "A etiqueta na moldura,\ntelemóvel ligeiramente inclinado";
 "label.unknown" = "ilegível";
 "label.verdict.no" = "Não funciona";
 "label.verdict.notYet" = "Ainda não";

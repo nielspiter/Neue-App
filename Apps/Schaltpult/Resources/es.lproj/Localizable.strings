@@ -89,7 +89,7 @@
 "label.step1" = "Leyendo el texto";
 "label.step2" = "Buscando modelo y año";
 "label.step3" = "Comprobando el control por wifi";
-"label.title" = "La etiqueta en el marco, el teléfono algo inclinado";
+"label.title" = "La etiqueta en el marco,\nel teléfono algo inclinado";
 "label.unknown" = "no legible";
 "label.verdict.no" = "No funciona";
 "label.verdict.notYet" = "Aún no";

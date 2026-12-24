@@ -22,6 +22,8 @@ struct FullView: View {
     private var large: Bool { size.isAccessibilitySize }
     /// Kleines iPhone: Der Gratis-Satz steht über den Preisen, sonst schnitte ihn der Fuß mitten durch.
     private var tight: Bool { Screen.isLow && !large }
+    /// 320 pt: Die Preise gehen vor, der Gratis-Satz steht darunter.
+    private var narrow: Bool { Screen.isNarrow && !large }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,21 +32,21 @@ struct FullView: View {
                     HStack(spacing: 0) {
                         CloseButton(action: close).padding(.leading, -10)
                         // Kleines iPhone: neben dem Kreuz, damit beide Preise ohne Rollen zu sehen bleiben.
-                        if tight && !Screen.isNarrow { Spacer(minLength: 0); Trio(height: 36) }
+                        if tight && !narrow { Spacer(minLength: 0); Trio(height: 36) }
                     }
                     if !tight && !large { Trio(height: 54).padding(.leading, 1).padding(.top, 8) }
                     Text(Fit.name(T("paywall.headline"), StyleFont.titlePoints(), in: Screen.size.width - 48)).font(StyleFont.title()).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader).padding(.top, large || tight ? 0 : 20)
                     // Bei sehr großer Schrift zählt zuerst der Preis; was dazukommt, steht dann darunter.
                     if large { VStack(spacing: 0) { prices }.padding(.top, 12) }
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: narrow ? 6 : 12) {
                         benefit("plus.b1")
                         benefit("plus.b2")
                     }
                     .font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, large ? 24 : (tight ? 8 : 16))
-                    if tight { free.padding(.top, 10) }
+                    if tight && !narrow { free.padding(.top, 10) }
                     if !large { VStack(alignment: .leading, spacing: 0) { prices }.padding(.top, tight ? 14 : 32) }
-                    if !tight { free.padding(.top, 24) }
+                    if !tight || narrow { free.padding(.top, narrow ? 16 : 24) }
                     if large { small.padding(.top, 24) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -81,7 +83,7 @@ struct FullView: View {
         }
         if let year = offers.year {
             PricePill(price: year.price, period: T("plus.per.year"), side: T("plus.year.note"), on: !isOnce) { once = false }
-                .padding(.horizontal, -8).padding(.top, 14)
+                .padding(.horizontal, -8).padding(.top, narrow ? 10 : 14)
         }
         if offers.lifetime == nil && offers.year == nil {
             Text(T(purchases.isLoading ? "plus.loading" : "plus.unavailable")).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
@@ -104,7 +106,7 @@ struct FullView: View {
             if selected == nil && !purchases.isLoading {
                 MainButton(title: T("plus.retry")) { Task { await purchases.reloadProducts() } }
             } else {
-                MainButton(title: buyTitle) { Task { await buy() } }.disabled(isBusy || selected == nil)
+                MainButton(title: buyTitle, height: narrow ? 52 : 60) { Task { await buy() } }.disabled(isBusy || selected == nil)
             }
             if !large { small }
         }
@@ -129,6 +131,7 @@ struct FullView: View {
             // In einer Zeile; passt es nicht (große Schrift, lange Sprache), untereinander.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 24) { links }
+                HStack(spacing: 10) { links }
                 VStack(spacing: 0) { links }
             }
         }
@@ -211,7 +214,7 @@ private struct PricePill: View {
                 }
             }
             .padding(.horizontal, large ? 32 : 34)
-            .frame(maxWidth: .infinity, minHeight: large ? 154 : 104)
+            .frame(maxWidth: .infinity, minHeight: large ? 154 : (Screen.isNarrow ? 84 : 104))
             .background(on ? Palette.steer : Palette.bg, in: shape)
             .overlay(shape.strokeBorder(on ? Palette.blue : Palette.rim, lineWidth: on ? 2.5 : 1.5))
             .contentShape(shape)

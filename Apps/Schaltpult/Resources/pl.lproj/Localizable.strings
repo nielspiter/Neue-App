@@ -89,7 +89,7 @@
 "label.step1" = "Odczyt tekstu";
 "label.step2" = "Szukanie modelu i roku";
 "label.step3" = "Sprawdzanie sterowania przez Wi-Fi";
-"label.title" = "Tabliczka w ramce, telefon lekko pod kątem";
+"label.title" = "Tabliczka w ramce,\ntelefon lekko pod kątem";
 "label.unknown" = "nieczytelne";
 "label.verdict.no" = "Nie zadziała";
 "label.verdict.notYet" = "Jeszcze nie";

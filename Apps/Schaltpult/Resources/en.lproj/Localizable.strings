@@ -89,7 +89,7 @@
 "label.step1" = "Reading the text";
 "label.step2" = "Finding model and year";
 "label.step3" = "Checking Wi-Fi control";
-"label.title" = "Fit the label in the frame, phone tilted slightly";
+"label.title" = "Fit the label in the frame,\nphone tilted slightly";
 "label.unknown" = "not readable";
 "label.verdict.no" = "Won't work";
 "label.verdict.notYet" = "Not yet";

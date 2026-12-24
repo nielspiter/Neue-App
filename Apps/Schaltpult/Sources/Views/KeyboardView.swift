@@ -182,7 +182,7 @@ private struct KeyboardKeys: View {
         let height: CGFloat = two ? 82 : 60, below = max(two && middle >= 50 ? 14 : 4, middle - (height - 32))
         HStack(alignment: .top, spacing: 0) {
             ForEach(list.indices, id: \.self) { i in
-                SymbolKey(symbol: list[i].1, word: words[i], wordSize: font, symbolSize: 26, bold: large, lines: 2, size: CGSize(width: one, height: height)) {
+                SymbolKey(symbol: list[i].1, word: words[i], wordSize: font, symbolSize: 26, bold: large, color: store.isLit ? Palette.ink : Palette.sub, lines: 2, size: CGSize(width: one, height: height)) {
                     store.press(list[i].0)
                 }
             }

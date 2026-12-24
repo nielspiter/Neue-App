@@ -25,7 +25,7 @@ struct DevicesView: View {
                         VStack(alignment: .leading, spacing: 0) { results }.padding(.horizontal, 8).padding(.top, 8)
                     } else { add }
                 }
-                .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, SoftBottom.height)
+                .padding(.horizontal, 16).padding(.top, size.isAccessibilitySize ? 12 : 20).padding(.bottom, SoftBottom.height)
             }
             .scrollBounceBehavior(.basedOnSize)
             .softBottom()
@@ -65,7 +65,8 @@ struct DevicesView: View {
 
     private var add: some View {
         Button { nav.open(.search); connector.search() } label: {
-            DeviceLine(picture: AddTV()) {
+            // Größte Schriften: daneben, damit die Zeile auch unter zwei Fernsehern noch ganz zu lesen ist.
+            DeviceLine(picture: AddTV(), beside: !Screen.isNarrow) {
                 Text(T("devices.add")).font(StyleFont.text(17, .semibold)).foregroundStyle(Palette.blue)
             }
             .frame(minHeight: 80)
@@ -79,7 +80,7 @@ struct DevicesView: View {
         return HStack(spacing: 0) {
             Button { choose(d) } label: {
                 HStack(spacing: 0) {
-                    DeviceLine(picture: ListTV(face: store.listFace(of: d))) { DeviceWords(device: d) }
+                    DeviceLine(picture: ListTV(face: store.listFace(of: d))) { DeviceWords(device: d, all: store.devices) }
                     Image(systemName: "checkmark").font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.blue)
                         .opacity(on ? 1 : 0).frame(width: DeviceLineMetrics.check).accessibilityHidden(true)
                 }

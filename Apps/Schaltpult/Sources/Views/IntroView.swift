@@ -126,6 +126,9 @@ private struct BrandPage: View {
 
     private let brands: [TVBrand] = [.samsung, .lg, .roku, .sony, .philips]
     private var low: Bool { Screen.isLow }
+    /// 320 × 568: Auch hier bleibt „Weiß ich nicht“ ohne Rollen ganz zu lesen.
+    private var rowHeight: CGFloat { Screen.size.height < 600 ? 46 : (low ? 54 : 60) }
+    private var large: Bool { size.isAccessibilitySize }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -169,12 +172,12 @@ private struct BrandPage: View {
                     if let sub { Text(sub).font(StyleFont.text(15)).foregroundStyle(Palette.sub) }
                 }
                 .multilineTextAlignment(.leading)
-                .padding(.vertical, sub == nil ? 0 : 10)
+                .padding(.vertical, large || sub != nil ? 10 : 0)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.sub).accessibilityHidden(true)
             }
             .foregroundStyle(Palette.ink)
-            .frame(minHeight: low ? 54 : 60)
+            .frame(minHeight: rowHeight)
             .overlay(alignment: .bottom) { if !last { divider } }
             .contentShape(Rectangle())
         }
@@ -189,6 +192,7 @@ private struct BrandPage: View {
                     Text(T("devices.label")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                 }
                 .multilineTextAlignment(.leading)
+                .padding(.vertical, large ? 10 : 0)
                 Spacer(minLength: 0)
                 Image(systemName: "camera").font(.system(size: 22, weight: .medium)).foregroundStyle(Palette.blue).accessibilityHidden(true)
             }

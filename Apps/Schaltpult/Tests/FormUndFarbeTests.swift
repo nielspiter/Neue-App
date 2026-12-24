@@ -281,14 +281,13 @@ final class WortTests: XCTestCase {
                 XCTAssertLessThanOrEqual(Fit.width(name, s), room + 0.5, "\(name) \(w)")
                 XCTAssertGreaterThanOrEqual(s, 16)
             }
-            for d in [["LG", "OLED65C36LC", "2023"], ["Samsung", "GQ43Q60", "2022"], ["Roku"], ["Philips", "42PFL"]] {
-                let look = DetailLines.fit(d, in: room, 15, large: false)
-                for z in look.text.components(separatedBy: "\n") {
-                    XCTAssertLessThanOrEqual(Fit.width(z, look.size, .regular), room + 0.5, "\(z) \(w)")
-                    XCTAssertFalse(z.hasSuffix("·"))
-                }
-                XCTAssertGreaterThanOrEqual(look.size, 12.5)
-            }
+            let alle = [["LG", "OLED65C36LC", "2023"], ["Samsung", "GQ43Q60", "2022"], ["Roku"], ["Philips", "42PFL"]]
+            let look = DetailLines.fit(alle, in: room, 15, large: false)
+            XCTAssertGreaterThanOrEqual(look.size, 13.5)
+            for d in alle { for z in look.split.text(d).components(separatedBy: "\n") {
+                XCTAssertLessThanOrEqual(Fit.width(z, look.size, .regular), room + 0.5, "\(z) \(w)")
+                XCTAssertFalse(z.isEmpty || z.hasSuffix("·"))
+            } }
         }
         for wort in ["ARD", "Aus", "Netflix", "ARD Mediathek", "Dokumentation", "Prime Video", "Wyłącz", "Ein / Aus", "1234"] {
             let look = ListTV.fit(wort)
