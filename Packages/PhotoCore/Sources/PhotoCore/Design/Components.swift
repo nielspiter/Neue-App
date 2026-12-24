@@ -64,11 +64,15 @@ public struct PrimaryButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         if theme.system == .premium {
             // Streng: vollflächig, Radius 12, mindestens 50 hoch; Druck sofort sichtbar, kurzes Ausklingen ohne Federn.
-            configuration.label
-                .font(.system(.body, weight: .semibold))
+            HStack(spacing: 12) {
+                configuration.label
+                    .multilineTextAlignment(theme.buttonArrow ? .leading : .center)
+                    .frame(maxWidth: .infinity, alignment: theme.buttonArrow ? .leading : .center)
+                if theme.buttonArrow { Image(systemName: "arrow.right").fontWeight(.regular).accessibilityHidden(true) }
+            }
+                .font(theme.text(.body, weight: .semibold))
                 .foregroundStyle(theme.onAccent)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: PremiumMetrics.buttonHeight)
+                .frame(minHeight: theme.buttonArrow ? 66 : PremiumMetrics.buttonHeight)
                 .padding(.horizontal, PremiumMetrics.outer)
                 .background(theme.accent.opacity(isEnabled ? 1 : 0.4), in: theme.actionShape)
                 .opacity(configuration.isPressed ? 0.82 : 1)
@@ -81,10 +85,11 @@ public struct PrimaryButtonStyle: ButtonStyle {
     private func classicBody(configuration: Configuration) -> some View {
         configuration.label
             .font(theme.font(.headline, weight: .semibold))
-            .foregroundStyle(theme.onAccent)
+            // Gesperrt: graue Fläche mit dunkler Schrift, damit das Wort lesbar bleibt (Weiß auf blasser Akzentfarbe war es nicht).
+            .foregroundStyle(isEnabled ? theme.onAccent : Color.primary.opacity(0.65))
             .frame(maxWidth: .infinity, minHeight: 56)
             .padding(.horizontal, 20)
-            .background(theme.actionFill.opacity(isEnabled ? 1 : 0.4), in: theme.actionShape)
+            .background(isEnabled ? AnyShapeStyle(theme.actionFill) : AnyShapeStyle(Color.primary.opacity(0.1)), in: theme.actionShape)
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
     }
@@ -100,7 +105,7 @@ public struct SecondaryButtonStyle: ButtonStyle {
         if theme.system == .premium {
             // Streng: neutrale Fläche, dunkle Schrift. Die Akzentfarbe bleibt der einen Haupttaste vorbehalten.
             configuration.label
-                .font(.system(.body, weight: .semibold))
+                .font(theme.text(.body, weight: .semibold))
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: PremiumMetrics.buttonHeight)
