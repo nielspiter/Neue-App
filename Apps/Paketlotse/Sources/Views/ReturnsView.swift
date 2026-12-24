@@ -193,7 +193,8 @@ struct ReturnEditor: View {
                 .buttonStyle(KnopfStil())
                 .disabled(!ready)
                 .accessibilityIdentifier("saveReturn")
-                .padding(.horizontal, Mass.rand).padding(.vertical, 12)
+                .modifier(BlattFuss())
+                .padding(.horizontal, Mass.rand)
                 .frame(maxWidth: Mass.breiteste)
         }
         .background(Palette.grund.ignoresSafeArea())

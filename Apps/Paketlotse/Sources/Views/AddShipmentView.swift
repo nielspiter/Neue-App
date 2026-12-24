@@ -141,7 +141,7 @@ struct AddShipmentView: View {
             title = ""
             feld = nil
         } label: {
-            Text(T("add.rescan")).schrift(.unterzeile).foregroundStyle(Palette.neben).frame(minHeight: 44).contentShape(Rectangle())
+            Text(T("add.rescan")).schrift(.stark).foregroundStyle(Palette.neben).frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("rescan")
@@ -160,7 +160,8 @@ struct AddShipmentView: View {
             }
             ueberschrift(carrierID == nil ? T("add.detected", c.displayName) : c.displayName).accessibilityIdentifier("carrierTitle")
             Menu { carrierMenu } label: {
-                WahlWert(text: T("add.carrier.change"), stil: .unterzeile, farbe: Palette.neben)
+                // Bei sehr großer Schrift die kurze Fassung: So bleibt „Speichern“ über der Tastatur.
+                WahlWert(text: T(stufe.isAccessibilitySize ? "add.carrier.other" : "add.carrier.change"), stil: .unterzeile, farbe: Palette.neben)
             }
             .padding(.vertical, stufe.isAccessibilitySize ? 0 : -4)
             .padding(.bottom, stufe.isAccessibilitySize ? 16 : 0)
