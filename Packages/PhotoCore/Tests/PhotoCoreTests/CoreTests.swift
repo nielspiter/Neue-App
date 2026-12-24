@@ -869,6 +869,17 @@ final class CoreLanguageAndReminderTests: XCTestCase {
         XCTAssertEqual(planned.timeIntervalSince(soon), 0, accuracy: 1)
     }
 
+    /// Die Erinnerung muss kommen, solange man noch kündigen kann (Apple: spätestens 24 Stunden vor dem Ende).
+    func testTrialReminderLeavesTimeToCancel() {
+        for days in [3, 7, 14, 30] {
+            let day = Reminders.trialReminderDay(trialDays: days)
+            XCTAssertGreaterThanOrEqual(day, 1)
+            XCTAssertGreaterThan(days - day, 1, "\(days) Tage Test")
+        }
+        XCTAssertEqual(Reminders.trialReminderDay(trialDays: 7), 5)
+        XCTAssertEqual(Reminders.trialReminderDay(trialDays: 2), 1)
+    }
+
     func testCoreTextsExistInAllEightLanguages() throws {
         func keys(_ language: String) throws -> Set<String> {
             let url = try XCTUnwrap(CoreText.bundle.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language), language)
