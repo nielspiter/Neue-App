@@ -1,3 +1,3 @@
 "CFBundleDisplayName" = "Etapio";
 "NSCameraUsageDescription" = "Etapio photographs your room to suggest fitting decor ideas.";
-"NSPhotoLibraryUsageDescription" = "Etapio uses a photo from your library as the after photo.";
+"NSPhotoLibraryUsageDescription" = "Etapio uses a photo from your library as a room or after photo.";

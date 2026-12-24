@@ -40,14 +40,22 @@ struct InteriorProposal: Codable, Equatable {
         var priceMin: Int
         var priceMax: Int
         var minutes: Int
+        /// Eigene Angaben des Nutzers, nie von der KI: bezahlter Preis, gekauft, Notiz (z. B. Maß oder Laden).
+        /// Fehlen in älteren Räumen und in der Antwort der KI.
+        var paid: Int?
+        var bought: Bool?
+        var note: String?
         enum CodingKeys: String, CodingKey {
-            case title, kind, detail, diy, minutes
+            case title, kind, detail, diy, minutes, paid, bought, note
             case priceMin = "price_min", priceMax = "price_max"
         }
-        var priceText: String {
-            if priceMax <= 0 { return T("price.free") }
-            return priceMin == priceMax ? priceMax.euro : "\(priceMin.euro) – \(priceMax.euro)"
-        }
+        /// Preisspanne in der richtigen Reihenfolge, auch wenn die Antwort sie vertauscht oder Minuswerte liefert.
+        var low: Int { max(0, min(priceMin, priceMax)) }
+        var high: Int { max(0, max(priceMin, priceMax)) }
+        var priceText: String { InteriorProposal.rangeText(low, high) }
+        /// Kostet etwas, gehört also auf die Einkaufsliste.
+        var isPurchase: Bool { high > 0 }
+        var isBought: Bool { bought ?? false }
         var symbol: String {
             switch kind {
             case "paint": return "paintbrush.fill"
@@ -57,7 +65,7 @@ struct InteriorProposal: Codable, Equatable {
             case "plants", "outdoor": return "leaf.fill"
             case "floor": return "square.grid.3x3.fill"
             case "layout": return "arrow.up.and.down.and.arrow.left.and.right"
-            default: return "sparkles"
+            default: return "shippingbox"
             }
         }
     }
@@ -85,17 +93,28 @@ struct InteriorProposal: Codable, Equatable {
             [swatch.name, swatch.code, swatch.use].filter { !$0.isEmpty }.joined(separator: " · ")
         }).joined(separator: "\n")
     }
-    var totalMin: Int { changes.reduce(0) { $0 + max(0, $1.priceMin) } }
-    var totalMax: Int { changes.reduce(0) { $0 + max(0, $1.priceMax) } }
-    var totalText: String { totalMax <= 0 ? T("price.free") : "\(totalMin.euro) – \(totalMax.euro)" }
+    var totalMin: Int { changes.reduce(0) { $0 + $1.low } }
+    var totalMax: Int { changes.reduce(0) { $0 + $1.high } }
+    var totalText: String { InteriorProposal.rangeText(totalMin, totalMax) }
 }
 
-/// Werkzeuge auf der Startseite (Kennungen wie im Proxy-Rezept).
+/// Beispiel-Vorschlag in der Sprache der App (`qa/demo_gen.py`), für Vorschau ohne Auswertung und Bildschirmfotos.
+enum DemoProposal {
+    static var data: Data? {
+        let url = Bundle.main.url(forResource: "DemoProposal-\(AppLanguage.current)", withExtension: "json")
+            ?? Bundle.main.url(forResource: "DemoProposal", withExtension: "json")
+        return url.flatMap { try? Data(contentsOf: $0) }
+    }
+    static var proposal: InteriorProposal? { data.flatMap { try? JSONDecoder().decode(InteriorProposal.self, from: $0) } }
+}
+
+/// Vorhaben vor der Kamera (Kennungen wie im Proxy-Rezept).
 enum Tool: String, CaseIterable, Identifiable {
     case room, exterior, garden, color, swap
     var id: String { rawValue }
     var title: String { T("tool.\(rawValue)") }
-    var detail: String { T("tool.\(rawValue).d") }
+    /// Bei Fassade und Garten ist die Raumart schon klar.
+    var asksRoomKind: Bool { self == .room || self == .color || self == .swap }
     var symbol: String {
         switch self {
         case .room: return "sofa.fill"
@@ -107,63 +126,23 @@ enum Tool: String, CaseIterable, Identifiable {
     }
 }
 
+/// Raumarten (Kennungen wie im Proxy-Rezept, `ROOMS`).
+enum RoomKind {
+    static let indoor = ["living", "bedroom", "kitchen", "bathroom", "office", "kids", "dining", "hallway"]
+    static let all = indoor + ["balcony", "garden", "facade", "other"]
+    static func title(_ kind: String) -> String { T("room.kind.\(all.contains(kind) ? kind : "other")") }
+}
+
 /// Die 16 Stile. Eigene Namen und eigene Muster-Farben (keine Bilder anderer Apps).
 enum Style: String, CaseIterable, Identifiable {
     case scandinavian, japandi, industrial, country, modern, boho, midcentury, minimal
     case classic, mediterranean, artdeco, natural, coastal, cozy, colorful, loft
     var id: String { rawValue }
     var title: String { T("style.\(rawValue)") }
-    /// Zwei Farben für die gezeichnete Musterkachel.
-    var swatch: (Color, Color) {
-        switch self {
-        case .scandinavian: return (Color(hex: 0xEDE7DE), Color(hex: 0xC7B299))
-        case .japandi: return (Color(hex: 0xD9CFC2), Color(hex: 0x6B5B4B))
-        case .industrial: return (Color(hex: 0x9A9A98), Color(hex: 0x3D3D3D))
-        case .country: return (Color(hex: 0xEFE3CF), Color(hex: 0x8C6B45))
-        case .modern: return (Color(hex: 0xF2F2F2), Color(hex: 0x222222))
-        case .boho: return (Color(hex: 0xE8CDB0), Color(hex: 0xB5583A))
-        case .midcentury: return (Color(hex: 0xE2B36B), Color(hex: 0x5A7D6A))
-        case .minimal: return (Color(hex: 0xFAFAFA), Color(hex: 0xCFCFCF))
-        case .classic: return (Color(hex: 0xE9E1D3), Color(hex: 0x7A5C3E))
-        case .mediterranean: return (Color(hex: 0xF4E6C8), Color(hex: 0x2F6F8F))
-        case .artdeco: return (Color(hex: 0x1F3B3B), Color(hex: 0xC9A24A))
-        case .natural: return (Color(hex: 0xDFE6D5), Color(hex: 0x6F8C5A))
-        case .coastal: return (Color(hex: 0xEAF1F4), Color(hex: 0x4D7EA8))
-        case .cozy: return (Color(hex: 0xEADBC8), Color(hex: 0x9C5B3B))
-        case .colorful: return (Color(hex: 0xF6C945), Color(hex: 0xD3456E))
-        case .loft: return (Color(hex: 0xB9A693), Color(hex: 0x4A3F38))
-        }
-    }
-}
-
-extension Style {
-    /// Materialtafel (Grundriss, Stil und Budget P1): drei Farbstreifen je Stil, eigene Werte.
-    var materialColors: [Color] {
-        switch self {
-        case .scandinavian: return [Color(hex: 0xF1EFEA), Color(hex: 0xC9D3DA), Color(hex: 0x5E6B73)]
-        case .japandi: return [Color(hex: 0xD8CBB8), Color(hex: 0x8C7B65), Color(hex: 0x3F3A34)]
-        case .industrial: return [Color(hex: 0x9EA3A6), Color(hex: 0x4E4E4E), Color(hex: 0xB5603A)]
-        case .country: return [Color(hex: 0xEDE6D6), Color(hex: 0x9DB09A), Color(hex: 0x7A5C43)]
-        case .modern: return [Color(hex: 0xF2F2F2), Color(hex: 0x9A9A9A), Color(hex: 0x222222)]
-        case .boho: return [Color(hex: 0xE8CDB0), Color(hex: 0xB5583A), Color(hex: 0x6B7F4A)]
-        case .midcentury: return [Color(hex: 0xD99A4E), Color(hex: 0x3E6E73), Color(hex: 0x5B3A29)]
-        case .minimal: return [Color(hex: 0xFAFAFA), Color(hex: 0xCFCFCF), Color(hex: 0xB99772)]
-        case .classic: return [Color(hex: 0xE9E1D3), Color(hex: 0x7A5C3E), Color(hex: 0x2F3B4C)]
-        case .mediterranean: return [Color(hex: 0xF3E3C3), Color(hex: 0x3B6FA0), Color(hex: 0xC46A3C)]
-        case .artdeco: return [Color(hex: 0x1F3B3B), Color(hex: 0xC9A24A), Color(hex: 0xE8E0D0)]
-        case .natural: return [Color(hex: 0xDFE6D5), Color(hex: 0x6F8C5A), Color(hex: 0xB99772)]
-        case .coastal: return [Color(hex: 0xEAF1F4), Color(hex: 0x4D7EA8), Color(hex: 0xD8C9A8)]
-        case .cozy: return [Color(hex: 0xEADBC8), Color(hex: 0x9C5B3B), Color(hex: 0x5A4636)]
-        case .colorful: return [Color(hex: 0xF6C945), Color(hex: 0xD3456E), Color(hex: 0x2A7F9E)]
-        case .loft: return [Color(hex: 0xB9A693), Color(hex: 0x4A3F38), Color(hex: 0x8A8D90)]
-        }
-    }
-
+    /// Gezeichneter Raum in diesem Stil (eigene Zeichnung, `marke/szenen/gen_szenen.py`).
+    var imageName: String { "Stil-\(rawValue)" }
     /// Drei Materialwörter je Stil, z. B. „Eiche hell · Leinen · Papierlampe“.
     var materials: String { T("style.\(rawValue).m") }
-
-    /// Farbstreifen für „Passend“ (die KI wählt den Stil): neutrale Grautöne.
-    static let autoColors: [Color] = [Color(hex: 0xDADDDF), Color(hex: 0x9AA0A6), Color(hex: Grundriss.inkHex)]
 }
 
 /// Budget-Stufen (Soll V3). 0 = frei.
@@ -192,6 +171,13 @@ final class SavedRoom {
     /// Zuletzt bearbeitet (Schritt abgehakt oder wieder geöffnet); für „Weiterarbeiten“ auf der Startseite.
     /// Optional, damit vorhandene Räume ohne Umzug weiter geladen werden.
     var editedAt: Date?
+    /// Farbprobe: das eigene Foto mit neuer Wandfarbe und die Angaben, um sie weiter zu bearbeiten.
+    @Attribute(.externalStorage) var previewPhoto: Data?
+    var paintData: Data?
+    /// Stellprobe: Maße des Raums und Möbel als Grundriss.
+    var layoutData: Data?
+    /// Aus einem Beispiel-Ergebnis entstanden (Auswertung nicht eingerichtet): wird als Beispiel beschriftet.
+    var isExample: Bool = false
 
     init(name: String, tool: Tool, style: Style?, budget: Int, photo: Data?, proposal: InteriorProposal) {
         self.name = name
@@ -202,7 +188,18 @@ final class SavedRoom {
         self.proposalData = try? JSONEncoder().encode(proposal)
     }
 
-    var proposal: InteriorProposal? { proposalData.flatMap { try? JSONDecoder().decode(InteriorProposal.self, from: $0) } }
+    var proposal: InteriorProposal? {
+        get { proposalData.flatMap { try? JSONDecoder().decode(InteriorProposal.self, from: $0) } }
+        set { if let newValue, let data = try? JSONEncoder().encode(newValue) { proposalData = data } }
+    }
+    var paint: PaintDraft? {
+        get { paintData.flatMap { try? JSONDecoder().decode(PaintDraft.self, from: $0) } }
+        set { paintData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+    var layout: RoomPlan? {
+        get { layoutData.flatMap { try? JSONDecoder().decode(RoomPlan.self, from: $0) } }
+        set { layoutData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
     var tool: Tool { Tool(rawValue: toolRaw) ?? .room }
     var style: Style? { Style(rawValue: styleRaw) }
 
@@ -225,15 +222,64 @@ final class SavedRoom {
 }
 
 extension SavedRoom {
-    /// Geschätzte Kosten der erledigten Schritte als Spanne aus dem Vorschlag (keine gemessenen Ausgaben).
-    func doneCost(in proposal: InteriorProposal) -> (min: Int, max: Int) {
+    /// Raum von Hand anlegen, ohne Foto-Auswertung: eigene Schritte, Farbprobe und Stellprobe gehen genauso.
+    static func manual(name: String, kind: String, budget: Int, photo: Data?) -> SavedRoom {
+        let proposal = InteriorProposal(
+            isSpace: true, photoProblem: "none",
+            room: InteriorProposal.Room(kind: kind, size: "medium", light: "medium", summary: ""),
+            keeps: [], styleTitle: "", idea: "", palette: [], changes: [], avoid: "", renterNote: "")
+        let tool: Tool = kind == "facade" ? .exterior : (kind == "garden" || kind == "balcony" ? .garden : .room)
+        return SavedRoom(name: name, tool: tool, style: nil, budget: budget, photo: photo, proposal: proposal)
+    }
+
+    func addStep(_ change: InteriorProposal.Change) {
+        guard var value = proposal else { return }
+        value.changes.append(change)
+        proposal = value
+        finishedAt = nil
+        editedAt = Date()
+    }
+
+    func replaceStep(at index: Int, with change: InteriorProposal.Change) {
+        guard var value = proposal, value.changes.indices.contains(index) else { return }
+        value.changes[index] = change
+        proposal = value
+        editedAt = Date()
+    }
+
+    /// Entfernt einen Schritt; die Haken der späteren Schritte rücken mit.
+    func removeStep(at index: Int) {
+        guard var value = proposal, value.changes.indices.contains(index) else { return }
+        value.changes.remove(at: index)
+        proposal = value
+        done = Set(done.filter { $0 != index }.map { $0 > index ? $0 - 1 : $0 })
+    }
+
+    /// Schritt abhaken oder wieder öffnen. Gibt zurück, ob er jetzt erledigt ist.
+    @discardableResult
+    func toggleStep(_ index: Int) -> Bool {
+        var next = done
+        let isDone = !next.contains(index)
+        if isDone { next.insert(index) } else { next.remove(index) }
+        done = next
+        finishedAt = isFinished ? (finishedAt ?? Date()) : nil
+        return isDone
+    }
+
+    /// Selbst eingetragene Ausgaben.
+    var paidTotal: Int { proposal?.changes.reduce(0) { $0 + max(0, $1.paid ?? 0) } ?? 0 }
+
+    /// Geschätzte Kosten für alles, was noch nicht gekauft und nicht erledigt ist.
+    var openCost: (min: Int, max: Int) {
+        guard let changes = proposal?.changes else { return (0, 0) }
+        let finished = done
         var low = 0
         var high = 0
-        for index in done where proposal.changes.indices.contains(index) {
-            low += max(0, proposal.changes[index].priceMin)
-            high += max(0, proposal.changes[index].priceMax)
+        for (index, change) in changes.enumerated() where !change.isBought && change.paid == nil && !finished.contains(index) {
+            low += change.low
+            high += change.high
         }
-        return (min: low, max: high)
+        return (low, high)
     }
 }
 

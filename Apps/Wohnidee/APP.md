@@ -11,18 +11,26 @@ Grundriss bleiben, wie sie sind. Leitbild: Home AI (HUBX), Abgleich AI Decor (`L
 | Bundle-ID | `com.nielspiter.wohnidee` (Vorschlag) |
 | Proxy-ID | `interior` (`proxy/src/recipes/interior.ts`, neu) |
 | Abos | `wohnidee.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wohnidee.premium.monthly` (5,99 €); kein Wochenabo (Messlatte A4) |
-| Gratis | 3 Vorschläge; Meine Räume, Fahrplan, Teilen ohne Abo |
-| Aufbau | schwebende Pille mit Kamera rechts, Fragebogen mit Balken, Kacheln, mittig, kurze Begrüßung → sofort erstes Foto, Bezahlseite „Vergleich“, Analyse ruhig (Foto, Satz, Balken), ohne Kamerarahmen, Fahrplan als Punkte-Leiste, gefüllte Karten, Kapsel-Knöpfe mit Verlauf, gruppierter Hintergrund, Serifenschrift fett. Abstand zu jeder vergebenen Zeile in `docs/VARIANTEN.md`: 9 von 15 (Skript 14.12.) |
-| Farben | Grunddesign „Pflaume & Rosé“ (Empfehlung, Entwurfsseite Fassung 3): Pflaume `#7A2E63`, Rosé `#E58C8A`, Hellrosa `#FBF4F1`; bis zur Wahl des Inhabers |
-| Bereiche | Ideen (Werkzeuge) · Meine Räume · (Kamera) · Fahrplan · Profil |
+| Gratis | 3 Vorschläge; Farbe testen, Möbel stellen, eigene Räume und Schritte, Einkaufsliste, Ausgaben, Teilen ohne Abo |
+| Aufbau | ruhige Leiste mit vier gleich breiten Feldern und Kamera in der Mitte (`.quiet`), Fragebogen mit Balken, Kacheln, mittig, kurze Begrüßung → sofort erstes Foto, Bezahlseite „Vergleich“, Analyse ruhig, ohne Kamerarahmen, Profil mit Abo-Karte zuerst |
+| Farben | Weiß und kühles Grau, eine Akzentfarbe Ultramarin `#2B3BE8`; Schrift Schibsted Grotesk (OFL, `Resources/Fonts`) |
+| Bereiche | Start (ein Raum groß) · Räume · (Kamera) · Fahrplan (Schritte und Einkauf) · Profil |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Profil → Sprache (Wie das iPhone + 8) |
 
-## Eigener Nutzen (Apple 4.3)
-- Raumtreue: Ergebnis nennt, was erhalten bleibt (Fenster, Türen, Heizkörper, Schrägen).
-- Umsetzungsliste: je Schritt selbst machbar ja/nein, Preis von–bis, Reihenfolge; Budget-Regler 100 € / 500 € / 2.000 € / frei.
-- Fahrplan „Vom Foto zum fertigen Raum“ mit Abhaken und Nachher-Foto.
-- Abgrenzung: Leichtraum (Ausmisten), Wandklar (Schimmel), Fundwert (Möbelwert) – Wohnidee gestaltet, bewertet nicht.
+## Eigener Nutzen (Apple 4.2 und 4.3)
+- **Der Vorhang** (Markenzeichen): eigenes Foto und neuer Raum übereinander, mit Griff aufziehen. Auf Start steht er so weit offen, wie der Raum fertig ist.
+- **Farbe testen**: Wand im eigenen Foto antippen, neue Farbe sehen, Licht und Schatten bleiben; Farbbedarf in Litern. Läuft ohne Netz und ohne KI (`WallPaint.swift`).
+- **Möbel stellen**: Raum von oben im Maßstab, Abstände in cm, Überschneidungen und blockierte Tür in Rot (`RoomPlan.swift`).
+- **Einkauf und Ausgaben**: aus den Schritten aller Räume, mit echtem Preis gegen das Budget.
+- Vorschlag nur für diesen Raum: nennt, was bleibt; Raumart, Wunsch und Korrektur möglich; anderer Stil mit demselben Foto.
+- Räume auch ohne Vorschlag anlegen. Nachher-Foto mit durchscheinendem altem Foto.
+- Abgrenzung: Leichtraum (Ausmisten), Wandklar (Schimmel), Fundwert (Möbelwert): Etapio gestaltet, bewertet nicht.
+- Nicht enthalten: ein von der KI umgestaltetes Bild des Raums (kostet je Bild, Entscheidung des Inhabers).
 
 ## Datenblatt
-Raumfoto(s), bei „Stil aus einem Foto“ das Vorbild-Bild, Stil, Raumtyp, Budget, Sprache gehen beim Tipp auf „Vorschlag machen“ an den Proxy und von dort an die KI; nichts
-wird gespeichert. Alles andere bleibt auf dem iPhone.
+Raumfoto(s), bei „Stil aus einem Foto“ das Vorbild-Bild, Vorhaben, Raumart, Stil, Budget, Wohnsituation (Miete), Gegenstand bei „Ein Teil ändern“,
+Wunsch, Korrekturen, Sprache und Land gehen beim Anfordern eines Vorschlags an den Proxy und von dort an die KI. Wir speichern davon nichts.
+Farbe testen, Möbel stellen, Einkauf und Ausgaben übertragen nichts. Genaue Liste im Code: `AppRecipe.scanContext`, Test `testOnlyListedValuesAreSent`.
+
+## Eigene Bilder
+16 Stil-Räume und das Beispiel vorher/nachher sind selbst gezeichnet: `marke/szenen/gen_szenen.py` + `render.js`.

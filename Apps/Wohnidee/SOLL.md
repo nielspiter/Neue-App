@@ -105,6 +105,8 @@ Vorschlag siehe `APP.md` („Aufbau“); Abstand zu jeder vergebenen Zeile minde
 |---|---|---|---|---|
 | 0 | 14.12.2026 | Soll | – | Leitbild und Soll angelegt |
 
+- Runde 24.12.2026: Farbe testen, Möbel stellen, Einkauf und Ausgaben, eigene Schritte, Räume ohne Vorschlag, Raumart, Wunsch, Korrektur, anderer Stil, Vorhang (Start und Ergebnis), neue Leiste, eigene Schrift, 16 gezeichnete Stil-Räume. Noch nicht gebaut.
+
 ## Kein KI-Look (SOLL.md Nachtrag 18:15 B, feste Anforderung)
 - Grundstil „Grundriss“ (Fassung 4, `entwuerfe/v4/`): Pauspapier-Grau, Tusche-Schwarz, ein Fineliner-Ultramarin; Schibsted Grotesk + IBM Plex Mono; 0 px Ecken, Haarlinien, Maßketten.
 - Verbotene Muster vermeiden: keine runden Schattenkarten, keine 2×2-Kacheln, keine Symbole im Farbkreis, keine Begrüßung, kein Fortschrittsring, keine Verläufe/Glas/Emoji/KI-Funkeln, keine zentrierten Leer-Zustände.

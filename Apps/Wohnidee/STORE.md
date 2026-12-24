@@ -1,4 +1,4 @@
-# Etapio: Store-Paket (Entwurf, Stand 15.12.2026)
+# Etapio: Store-Paket (Entwurf, Stand 24.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel der Messlatte und mit dem Ja des Inhabers.
 Erzeugt von `qa/store_gen.py` (prüft Längen: Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100).
@@ -23,15 +23,17 @@ So geht es:
 • Zimmer fotografieren
 • Vorschlag bekommen: Stil, Farben mit Namen und eine Liste der Schritte mit grobem Preis
 
-Kein Stil passt? Nutzen Sie „Stil aus einem Foto“: Ein Vorbild-Bild, etwa aus dem Netz, gibt die Richtung vor. Die Farbkarte mit Farbcodes können Sie teilen oder kopieren.
+Kein Stil passt? Nutzen Sie „Stil aus einem Foto“: Ein Vorbild-Bild, etwa aus dem Netz, gibt die Richtung vor. Die Farbkarte mit Farbcodes können Sie teilen.
 
 Ihr Raum bleibt Ihr Raum: Fenster, Türen und Heizkörper bleiben, wo sie sind, und werden im Vorschlag genannt.
 
-Der Fahrplan führt Schritt für Schritt bis zum Nachher-Foto. Haken Sie ab, was erledigt ist, und sehen Sie Vorher und Nachher nebeneinander.
+Der Fahrplan führt Schritt für Schritt bis zum Nachher-Foto. Haken Sie ab, was erledigt ist, und vergleichen Sie Vorher und Nachher.
 
 Weitere Werkzeuge: Haus außen, Garten & Balkon, Farbe & Boden, ein einzelnes Teil ändern.
 
-Ehrlich: Die ersten drei Vorschläge sind gratis. Danach Jahres- oder Monatsabo, kein Wochenabo, jederzeit kündbar. Räume, Fahrplan und Fotos bleiben nur auf Ihrem iPhone gespeichert; zur Auswertung geht das Foto (gegebenenfalls mit Vorbild-Bild) kurz an einen KI-Dienst und wird dort nicht gespeichert.
+Ohne Abo und ohne Übertragung, direkt auf dem iPhone: Tippen Sie im Foto auf die Wand und sehen Sie sie in einer neuen Farbe, samt Farbbedarf in Litern. Stellen Sie Möbel im Maßstab und lesen Sie die Abstände ab. Führen Sie eigene Schritte, eine Einkaufsliste und Ihre Ausgaben.
+
+Ehrlich: Die ersten drei Vorschläge sind gratis. Danach Jahres- oder Monatsabo, kein Wochenabo, jederzeit kündbar. Räume, Fahrplan und Fotos bleiben nur auf Ihrem iPhone gespeichert; zur Auswertung geht das Foto (gegebenenfalls mit Vorbild-Bild) kurz an einen KI-Dienst. Wir speichern es nicht.
 
 Preise sind grobe Richtwerte. In 8 Sprachen, wählbar im Profil.
 
@@ -51,15 +53,17 @@ How it works:
 • Photograph your room
 • Get a proposal: style, named colours and a list of steps with rough prices
 
-No style quite right? Use “Style from a photo”: an inspiration picture, for example from the web, sets the direction. Share or copy the colour card with its colour codes.
+No style quite right? Use “Style from a photo”: an inspiration picture, for example from the web, sets the direction. Share the colour card with its colour codes.
 
 Your room stays your room: windows, doors and radiators stay where they are and are named in the proposal.
 
-The plan guides you step by step to the after photo. Tick off what’s done and see before and after side by side.
+The plan guides you step by step to the after photo. Tick off what’s done and compare before and after.
 
 More tools: house exterior, garden & balcony, colour & flooring, swap a single item.
 
-Honest: your first three proposals are free. After that, a yearly or monthly subscription, no weekly subscription, cancel any time. Rooms, plans and photos are stored only on your iPhone; for the analysis the photo (plus any inspiration picture) is briefly sent to an AI service and not stored there.
+No subscription and nothing sent, right on the iPhone: tap the wall in your photo and see it in a new colour, with the litres of paint you need. Arrange furniture to scale and read off the gaps. Keep your own steps, a shopping list and your spending.
+
+Honest: your first three proposals are free. After that, a yearly or monthly subscription, no weekly subscription, cancel any time. Rooms, plans and photos are stored only on your iPhone; for the analysis the photo (plus any inspiration picture) is briefly sent to an AI service. We do not store it.
 
 Prices are rough estimates. Available in 8 languages, selectable in your profile.
 
@@ -79,15 +83,17 @@ Comment ça marche :
 • Photographiez votre pièce
 • Recevez une proposition : style, couleurs nommées et liste d’étapes avec prix indicatifs
 
-Aucun style ne vous convient ? Choisissez « Style d’après une photo » : une image d’inspiration, par exemple trouvée sur le web, donne la direction. Partagez ou copiez la palette avec ses codes couleur.
+Aucun style ne vous convient ? Choisissez « Style d’après une photo » : une image d’inspiration, par exemple trouvée sur le web, donne la direction. Partagez la palette avec ses codes couleur.
 
 Votre pièce reste la vôtre : fenêtres, portes et radiateurs restent en place et sont indiqués dans la proposition.
 
-Le plan vous guide étape par étape jusqu’à la photo « après ». Cochez ce qui est fait et comparez l’avant et l’après côte à côte.
+Le plan vous guide étape par étape jusqu’à la photo « après ». Cochez ce qui est fait et comparez l’avant et l’après.
 
 Autres outils : façade, jardin & balcon, couleurs & sols, modifier un seul élément.
 
-En toute transparence : les trois premières propositions sont gratuites. Ensuite, abonnement annuel ou mensuel, sans formule hebdomadaire, résiliable à tout moment. Vos pièces, plans et photos sont enregistrés uniquement sur votre iPhone ; pour l’analyse, la photo (et l’éventuelle image d’inspiration) est brièvement envoyée à un service d’IA qui ne la conserve pas.
+Sans abonnement et sans envoi, directement sur l’iPhone : touchez le mur sur votre photo et voyez-le dans une nouvelle couleur, avec les litres de peinture nécessaires. Placez les meubles à l’échelle et lisez les distances. Notez vos étapes, vos achats et vos dépenses.
+
+En toute transparence : les trois premières propositions sont gratuites. Ensuite, abonnement annuel ou mensuel, sans formule hebdomadaire, résiliable à tout moment. Vos pièces, plans et photos sont enregistrés uniquement sur votre iPhone ; pour l’analyse, la photo (et l’éventuelle image d’inspiration) est brièvement envoyée à un service d’IA. Nous ne la conservons pas.
 
 Les prix sont indicatifs. Disponible en 8 langues, au choix dans le profil.
 
@@ -107,15 +113,17 @@ Así funciona:
 • Fotografía tu habitación
 • Recibe una propuesta: estilo, colores con nombre y una lista de pasos con precios orientativos
 
-¿Ningún estilo te convence? Usa «Estilo de una foto»: una imagen de inspiración, por ejemplo de internet, marca la dirección. Comparte o copia la carta de colores con sus códigos.
+¿Ningún estilo te convence? Usa «Estilo de una foto»: una imagen de inspiración, por ejemplo de internet, marca la dirección. Comparte la carta de colores con sus códigos.
 
 Tu espacio sigue siendo tuyo: ventanas, puertas y radiadores se quedan donde están y se mencionan en la propuesta.
 
-El plan te guía paso a paso hasta la foto del «después». Marca lo que ya está hecho y compara el antes y el después lado a lado.
+El plan te guía paso a paso hasta la foto del «después». Marca lo que ya está hecho y compara el antes y el después.
 
 Más herramientas: fachada, jardín y balcón, color y suelo, cambiar un solo elemento.
 
-Con total transparencia: las tres primeras propuestas son gratis. Después, suscripción anual o mensual, sin suscripción semanal, cancelable cuando quieras. Habitaciones, planes y fotos se guardan solo en tu iPhone; para el análisis, la foto (y, si la hay, la imagen de inspiración) se envía brevemente a un servicio de IA, que no la guarda.
+Sin suscripción y sin enviar nada, en el propio iPhone: toca la pared en tu foto y mírala en otro color, con los litros de pintura que necesitas. Coloca muebles a escala y lee las distancias. Lleva tus pasos, la lista de compras y los gastos.
+
+Con total transparencia: las tres primeras propuestas son gratis. Después, suscripción anual o mensual, sin suscripción semanal, cancelable cuando quieras. Habitaciones, planes y fotos se guardan solo en tu iPhone; para el análisis, la foto (y, si la hay, la imagen de inspiración) se envía brevemente a un servicio de IA. Nosotros no la guardamos.
 
 Los precios son orientativos. Disponible en 8 idiomas, que puedes elegir en el perfil.
 
@@ -135,15 +143,17 @@ Come funziona:
 • Fotografa la stanza
 • Ricevi una proposta: stile, colori con nome e un elenco di passaggi con prezzi indicativi
 
-Nessuno stile ti convince? Usa «Stile da una foto»: un’immagine di ispirazione, ad esempio dal web, indica la direzione. Condividi o copia la palette con i codici colore.
+Nessuno stile ti convince? Usa «Stile da una foto»: un’immagine di ispirazione, ad esempio dal web, indica la direzione. Condividi la palette con i codici colore.
 
 La tua stanza resta la tua: finestre, porte e termosifoni restano dove sono e vengono indicati nella proposta.
 
-Il piano ti guida passo dopo passo fino alla foto del dopo. Spunta ciò che hai completato e confronta il prima e il dopo fianco a fianco.
+Il piano ti guida passo dopo passo fino alla foto del dopo. Spunta ciò che hai completato e confronta il prima e il dopo.
 
 Altri strumenti: facciata, giardino e balcone, colori e pavimenti, sostituire un singolo elemento.
 
-In tutta trasparenza: le prime tre proposte sono gratis. Poi abbonamento annuale o mensile, nessun abbonamento settimanale, disdicibile in qualsiasi momento. Stanze, piani e foto sono salvati solo sul tuo iPhone; per l’analisi la foto (ed eventualmente l’immagine di ispirazione) viene inviata brevemente a un servizio di IA, che non la conserva.
+Senza abbonamento e senza inviare nulla, direttamente sull’iPhone: tocca la parete nella foto e guardala in un nuovo colore, con i litri di pittura necessari. Disponi i mobili in scala e leggi le distanze. Tieni i tuoi passi, la lista degli acquisti e le spese.
+
+In tutta trasparenza: le prime tre proposte sono gratis. Poi abbonamento annuale o mensile, nessun abbonamento settimanale, disdicibile in qualsiasi momento. Stanze, piani e foto sono salvati solo sul tuo iPhone; per l’analisi la foto (ed eventualmente l’immagine di ispirazione) viene inviata brevemente a un servizio di IA. Noi non la conserviamo.
 
 I prezzi sono indicativi. Disponibile in 8 lingue, selezionabili nel profilo.
 
@@ -163,15 +173,17 @@ Como funciona:
 • Fotografe a divisão
 • Receba uma proposta: estilo, cores com nome e uma lista de passos com preços indicativos
 
-Nenhum estilo o convence? Use «Estilo de uma foto»: uma imagem de inspiração, por exemplo da internet, define a direção. Partilhe ou copie a paleta de cores com os respetivos códigos.
+Nenhum estilo o convence? Use «Estilo de uma foto»: uma imagem de inspiração, por exemplo da internet, define a direção. Partilhe a paleta de cores com os respetivos códigos.
 
 O seu espaço continua a ser seu: janelas, portas e radiadores ficam onde estão e são referidos na proposta.
 
-O plano guia-o passo a passo até à foto do depois. Marque o que já está feito e compare o antes e o depois lado a lado.
+O plano guia-o passo a passo até à foto do depois. Marque o que já está feito e compare o antes e o depois.
 
 Mais ferramentas: fachada, jardim e varanda, cor e pavimento, alterar um só elemento.
 
-Com toda a transparência: as três primeiras propostas são grátis. Depois, subscrição anual ou mensal, sem subscrição semanal, cancelável a qualquer momento. Divisões, planos e fotos ficam guardados só no seu iPhone; para a análise, a foto (e, se for o caso, a imagem de inspiração) é enviada brevemente a um serviço de IA, que não a guarda.
+Sem subscrição e sem enviar nada, no próprio iPhone: toque na parede na foto e veja-a noutra cor, com os litros de tinta necessários. Disponha móveis à escala e leia as distâncias. Registe os seus passos, a lista de compras e as despesas.
+
+Com toda a transparência: as três primeiras propostas são grátis. Depois, subscrição anual ou mensal, sem subscrição semanal, cancelável a qualquer momento. Divisões, planos e fotos ficam guardados só no seu iPhone; para a análise, a foto (e, se for o caso, a imagem de inspiração) é enviada brevemente a um serviço de IA. Nós não a guardamos.
 
 Os preços são indicativos. Disponível em 8 idiomas, à escolha no perfil.
 
@@ -191,15 +203,17 @@ Zo werkt het:
 • Fotografeer uw kamer
 • Ontvang een voorstel: stijl, kleuren met naam en een lijst met stappen en prijsindicaties
 
-Geen stijl die past? Kies ‘Stijl uit een foto’: een voorbeeldafbeelding, bijvoorbeeld van internet, bepaalt de richting. De kleurenkaart met kleurcodes kunt u delen of kopiëren.
+Geen stijl die past? Kies ‘Stijl uit een foto’: een voorbeeldafbeelding, bijvoorbeeld van internet, bepaalt de richting. De kleurenkaart met kleurcodes kunt u delen.
 
 Uw ruimte blijft uw ruimte: ramen, deuren en radiatoren blijven waar ze zijn en worden in het voorstel genoemd.
 
-Het stappenplan begeleidt u stap voor stap naar de eindfoto. Vink af wat klaar is en bekijk voor en na naast elkaar.
+Het stappenplan begeleidt u stap voor stap naar de eindfoto. Vink af wat klaar is en vergelijk voor en na.
 
 Meer functies: gevel, tuin & balkon, kleur & vloer, één onderdeel aanpassen.
 
-Eerlijk: de eerste drie voorstellen zijn gratis. Daarna een jaar- of maandabonnement, geen weekabonnement, op elk moment opzegbaar. Kamers, plannen en foto's worden alleen op uw iPhone bewaard; voor de analyse gaat de foto (eventueel met voorbeeldafbeelding) kort naar een AI-dienst en wordt daar niet bewaard.
+Zonder abonnement en zonder iets te versturen, op de iPhone zelf: tik in uw foto op de muur en zie die in een nieuwe kleur, met het aantal liters verf. Plaats meubels op schaal en lees de afstanden af. Houd eigen stappen, een boodschappenlijst en uw uitgaven bij.
+
+Eerlijk: de eerste drie voorstellen zijn gratis. Daarna een jaar- of maandabonnement, geen weekabonnement, op elk moment opzegbaar. Kamers, plannen en foto's worden alleen op uw iPhone bewaard; voor de analyse gaat de foto (eventueel met voorbeeldafbeelding) kort naar een AI-dienst. Wij bewaren die niet.
 
 Prijzen zijn globale indicaties. Beschikbaar in 8 talen, te kiezen in het profiel.
 
@@ -219,7 +233,7 @@ Jak to działa:
 • Sfotografuj pokój
 • Otrzymaj propozycję: styl, kolory z nazwami i listę kroków z orientacyjnymi cenami
 
-Żaden styl nie pasuje? Wybierz „Styl ze zdjęcia”: zdjęcie inspiracji, np. z internetu, wyznaczy kierunek. Paletę kolorów z kodami możesz udostępnić lub skopiować.
+Żaden styl nie pasuje? Wybierz „Styl ze zdjęcia”: zdjęcie inspiracji, np. z internetu, wyznaczy kierunek. Paletę kolorów z kodami możesz udostępnić.
 
 Twoje wnętrze pozostaje Twoje: okna, drzwi i grzejniki zostają na miejscu i są wskazane w propozycji.
 
@@ -227,6 +241,8 @@ Plan prowadzi krok po kroku aż do zdjęcia „po”. Odhaczaj wykonane kroki i 
 
 Więcej narzędzi: elewacja, ogród i balkon, kolory i podłogi, zmiana jednego elementu.
 
-Uczciwie: pierwsze trzy propozycje są bezpłatne. Potem subskrypcja roczna lub miesięczna, bez planu tygodniowego, z możliwością rezygnacji w każdej chwili. Pokoje, plany i zdjęcia są zapisane tylko na Twoim iPhonie; do analizy zdjęcie (ewentualnie razem ze zdjęciem inspiracji) jest na chwilę wysyłane do usługi AI i nie jest tam przechowywane.
+Bez subskrypcji i bez wysyłania danych, na samym iPhonie: dotknij ściany na zdjęciu i zobacz ją w nowym kolorze wraz z liczbą litrów farby. Ustaw meble w skali i odczytaj odległości. Prowadź własne kroki, listę zakupów i wydatki.
+
+Uczciwie: pierwsze trzy propozycje są bezpłatne. Potem subskrypcja roczna lub miesięczna, bez planu tygodniowego, z możliwością rezygnacji w każdej chwili. Pokoje, plany i zdjęcia są zapisane tylko na Twoim iPhonie; do analizy zdjęcie (ewentualnie razem ze zdjęciem inspiracji) jest na chwilę wysyłane do usługi AI. My go nie przechowujemy.
 
 Ceny są orientacyjne. Dostępna w 8 językach, do wyboru w profilu.

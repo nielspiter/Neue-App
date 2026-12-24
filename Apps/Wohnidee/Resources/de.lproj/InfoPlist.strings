@@ -1,3 +1,3 @@
 "CFBundleDisplayName" = "Etapio";
 "NSCameraUsageDescription" = "Etapio fotografiert Ihren Raum, um passende Einrichtungsideen vorzuschlagen.";
-"NSPhotoLibraryUsageDescription" = "Etapio nutzt ein Foto aus Ihrer Mediathek als Nachher-Foto.";
+"NSPhotoLibraryUsageDescription" = "Etapio nutzt ein Foto aus Ihrer Mediathek als Raumfoto oder Nachher-Foto.";

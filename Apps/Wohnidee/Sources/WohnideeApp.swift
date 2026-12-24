@@ -10,8 +10,8 @@ struct WohnideeApp: App {
     @AppStorage(AppLanguage.storageKey) private var language = ""
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoProposal", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        AppLanguage.applyToCore()
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoProposal.data))
     }
 
     var body: some Scene {
@@ -26,9 +26,15 @@ struct WohnideeApp: App {
             )
             .environment(core)
             .environment(badges)
-            .environment(\.theme, AppRecipe.theme)
+            .environment(\.theme, AppRecipe.config.theme)
             .environment(\.locale, AppLanguage.locale)
+            .environment(\.onboardingHero, AnyView(DemoVorhang(height: 230)))
             .id(language)
+            .onChange(of: language) { _, _ in
+                // Abzeichen und Bezahlseite tragen fertige Texte: in der neuen Sprache neu anlegen.
+                badges = BadgeStore(badges: AppRecipe.badges)
+                core.paywall = AppRecipe.paywall
+            }
         }
         .modelContainer(for: [SavedRoom.self])
     }

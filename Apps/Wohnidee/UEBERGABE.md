@@ -2,6 +2,11 @@
 
 Stand 15.12.2026 ca. 02:30 Wien · Chat „1 App-Programmierung › Einrichten mit KI“ (Konto 2, übernommen von Konto 1; Wecker stündlich bis Mi 16.12. 9:00) · Zweig `claude/einrichten-leitbild` (von `claude/project-thread-hebc7k`).
 
+## Stand 24.12.2026 (gilt vor allem Älteren)
+Großer Ausbau, noch nicht gebaut: zuerst bauen, Tests laufen lassen, Fotos nach `screenshots.txt` machen. Funktionen in `APP.md`.
+Texte nur über `qa/strings_gen.py`, Beispiel-Vorschlag über `qa/demo_gen.py`, Store über `qa/store_gen.py`, Bilder über `marke/szenen`.
+Beim Inhaber: App-Eintrag bei Apple, Kontaktangaben in Datenschutz und Hilfe, Entscheidung über Bild-KI (Kosten).
+
 ## Wo was liegt
 - Leitbild: `Apps/Wohnidee/LEITBILD.md` (Home AI statt AI Decor als Führer, Begründung Abschnitt 1)
 - Soll: `Apps/Wohnidee/SOLL.md`, Steckbrief `Apps/Wohnidee/APP.md`, Video-Auftrag `Apps/Wohnidee/VIDEOS_AUFTRAG.md` (auch in `docs/leitbild/videos/auftraege.md` auf cznay1)

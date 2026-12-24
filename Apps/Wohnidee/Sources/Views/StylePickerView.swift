@@ -1,53 +1,58 @@
 import SwiftUI
 import PhotoCore
 
-/// Vor der Kamera (Grundriss, Stil und Budget P1): Stile als Materialtafeln (drei Farben + Materialien),
-/// Budget als Stufen auf einer Maßkette, ein Knopf „Zur Kamera“.
+/// Vor der Kamera: Vorhaben, Raumart und Budget kompakt in einer Karte, darunter die Stile als Bilder, ein Knopf.
+/// Mit `room` für einen anderen Stil: dasselbe Foto, keine neue Aufnahme.
 struct StylePickerView: View {
-    let tool: Tool
+    let room: SavedRoom?
     let onStart: (ScanRequest) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
-    @State private var style: Style? = .japandi
-    @State private var budget: Budget = .medium
+    @State private var tool: Tool
+    @State private var kind: String?
+    @State private var style: Style?
+    @State private var budget: Budget
     @State private var swapItem = ""
-    @State private var showsAllStyles = false
+    @State private var wish = ""
+    @State private var showsAllStyles: Bool
     @State private var fromPhoto = false
 
-    /// So viele Stile stehen ohne „weitere Stile“ da (wie im Entwurf).
-    private static let shortList = 3
+    /// So viele Stile stehen ohne „alle Stile“ da.
+    private static let shortList = 5
+
+    init(room: SavedRoom? = nil, onStart: @escaping (ScanRequest) -> Void) {
+        self.room = room
+        self.onStart = onStart
+        let known = room?.proposal?.room.kind
+        _tool = State(initialValue: room?.tool ?? .room)
+        _kind = State(initialValue: known.flatMap { RoomKind.indoor.contains($0) ? $0 : nil })
+        _style = State(initialValue: room == nil ? .japandi : nil)
+        _budget = State(initialValue: room.flatMap { Budget(rawValue: $0.budget) } ?? .medium)
+        _showsAllStyles = State(initialValue: room != nil)
+    }
+
+    private var photo: UIImage? { room?.photoImage }
+    private var missesItem: Bool { tool == .swap && swapItem.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    GrundrissTitle(title: T("pick.title"))
-                    if tool == .swap { swapField }
-                    // Blindtest 5: das kompakte Budget zuerst, damit es ohne Scrollen sichtbar ist.
-                    budgetSection
+                    GrundrissTitle(title: room == nil ? T("pick.title") : T("pick.title.again"), font: Grundriss.title2)
+                    setup
+                    if tool == .swap {
+                        field(T("pick.swap"), placeholder: T("pick.swap.placeholder"), text: $swapItem, limit: 80)
+                    }
                     styleSection
+                    field(T("pick.wish"), placeholder: T("pick.wish.placeholder"), text: $wish, limit: 200)
                 }
                 .padding(Grundriss.gutter)
-                .padding(.bottom, 24) // Blindtest 6: gewählte Kachel nicht unter der unteren Leiste
+                .padding(.bottom, PremiumMetrics.section)
             }
-            .safeAreaInset(edge: .bottom) {
-                VStack(alignment: .leading, spacing: 10) {
-                    if !core.purchases.hasAccess, core.gate.freeScans > 0, core.gate.freeScansLeft > 0 {
-                        Text(T("pick.free", core.gate.freeScans - core.gate.freeScansLeft + 1, core.gate.freeScans))
-                            .font(Grundriss.note)
-                            .foregroundStyle(Grundriss.ink)
-                    }
-                    Button(T("pick.start")) {
-                        onStart(ScanRequest(tool: tool, style: fromPhoto ? nil : style, budget: budget, swapItem: swapItem, styleFromPhoto: fromPhoto))
-                    }
-                    .buttonStyle(.grundriss)
-                    .accessibilityIdentifier("pick.start")
-                }
-                .padding(Grundriss.gutter)
-                .background(Grundriss.bg)
-                .overlay(alignment: .top) { Hairline() }
-            }
-            .navigationTitle(tool.title)
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom) { footer }
+            .navigationTitle(room?.name ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
@@ -56,16 +61,134 @@ struct StylePickerView: View {
         }
     }
 
-    // MARK: Ein Teil ändern
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !core.purchases.hasAccess, core.gate.freeScans > 0, core.gate.freeScansLeft > 0 {
+                Text(T("pick.free", core.gate.freeScans - core.gate.freeScansLeft + 1, core.gate.freeScans))
+                    .font(Grundriss.note)
+                    .foregroundStyle(Grundriss.mute)
+            }
+            Button(photo == nil ? T("pick.start") : T("pick.start.again")) { start() }
+                .buttonStyle(.grundriss)
+                .disabled(missesItem)
+                .accessibilityIdentifier("pick.start")
+        }
+        .padding(Grundriss.gutter)
+        .background(Grundriss.bg)
+        .overlay(alignment: .top) { Hairline() }
+    }
 
-    private var swapField: some View {
+    private func start() {
+        // Für die Auswertung und den neuen Raum das Foto in voller gespeicherter Größe, nicht das kleine Vorschaubild.
+        let full = room?.photo.flatMap { ImagePrep.downsampled(data: $0, maxSide: 2048) }
+        onStart(ScanRequest(tool: tool, style: fromPhoto ? nil : style, budget: budget.rawValue, swapItem: swapItem,
+                            styleFromPhoto: fromPhoto, kind: kind, wish: wish, photo: full, layoutData: room?.layoutData))
+    }
+
+    // MARK: Vorhaben, Raum, Budget
+
+    private var setup: some View {
+        VStack(spacing: 0) {
+            AdaptiveRow(alignment: .center) {
+                Text(T("pick.tool")).font(Grundriss.body)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                Menu {
+                    Picker(T("pick.tool"), selection: $tool) {
+                        ForEach(Tool.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
+                    }
+                } label: { menuLabel(tool.title) }
+                .accessibilityIdentifier("pick.tool")
+            }
+            .frame(minHeight: 52)
+            Hairline()
+            if tool.asksRoomKind {
+                AdaptiveRow(alignment: .center) {
+                    Text(T("pick.kind")).font(Grundriss.body)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                    Menu {
+                        Picker(T("pick.kind"), selection: $kind) {
+                            Text(T("pick.kind.auto")).tag(String?.none)
+                            ForEach(RoomKind.indoor, id: \.self) { Text(RoomKind.title($0)).tag(String?.some($0)) }
+                        }
+                    } label: { menuLabel(kind.map(RoomKind.title) ?? T("pick.kind.auto")) }
+                    .accessibilityIdentifier("pick.kind")
+                }
+                .frame(minHeight: 52)
+                Hairline()
+            }
+            budgetRow
+        }
+        .padding(.horizontal, 16)
+        .grundrissBox()
+    }
+
+    private func menuLabel(_ text: String) -> some View {
+        HStack(spacing: 6) {
+            Text(text).font(Grundriss.strong).multilineTextAlignment(.trailing)
+            Image(systemName: "chevron.up.chevron.down").font(.footnote.weight(.semibold))
+        }
+        .foregroundStyle(Grundriss.accent)
+        .frame(minHeight: PremiumMetrics.tapTarget)
+        .contentShape(Rectangle())
+    }
+
+    private var budgetRow: some View {
+        let all = Budget.allCases
+        let index = all.firstIndex(of: budget) ?? 0
+        return AdaptiveRow(alignment: .center) {
+            Text(T("pick.budget")).font(Grundriss.body)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+            HStack(spacing: 4) {
+                stepButton("minus", enabled: index > 0) { budget = all[index - 1] }
+                Text(budget.title)
+                    .font(Grundriss.strong)
+                    .monospacedDigit()
+                    .frame(minWidth: 72)
+                stepButton("plus", enabled: index < all.count - 1) { budget = all[index + 1] }
+            }
+        }
+        .frame(minHeight: 60)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("pick.budget"))
+        .accessibilityValue(budget.title)
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: if index < all.count - 1 { budget = all[index + 1] }
+            case .decrement: if index > 0 { budget = all[index - 1] }
+            @unknown default: break
+            }
+        }
+    }
+
+    private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(enabled ? Grundriss.ink : Grundriss.mute.opacity(0.6))
+                .frame(width: PremiumMetrics.tapTarget, height: PremiumMetrics.tapTarget)
+                .background(Circle().fill(Grundriss.bg))
+                .overlay(Circle().strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+    }
+
+    private func field(_ title: String, placeholder: String, text: Binding<String>, limit: Int) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            SectionLabel(T("pick.swap"))
-            TextField(T("pick.swap.placeholder"), text: $swapItem)
+            SectionLabel(title)
+            TextField(placeholder, text: text, axis: .vertical)
+                .font(Grundriss.body)
                 .textFieldStyle(.plain)
-                .padding(.horizontal, 12)
+                .lineLimit(1...4)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
                 .frame(minHeight: 48)
                 .grundrissBox()
+                .accessibilityLabel(title)
+                .onChange(of: text.wrappedValue) { _, value in
+                    if value.count > limit { text.wrappedValue = String(value.prefix(limit)) }
+                }
         }
     }
 
@@ -78,204 +201,91 @@ struct StylePickerView: View {
         return list
     }
 
+    private var columns: [GridItem] {
+        let column = GridItem(.flexible(), spacing: 12, alignment: .top)
+        return typeSize.isAccessibilitySize ? [column] : [column, column]
+    }
+
     private var styleSection: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
             SectionLabel(T("pick.style"))
-                .padding(.bottom, PremiumMetrics.row)
-            // Große Bildkacheln im Raster statt Formularzeilen (Blindtest 16.12.).
-            VStack(spacing: 10) {
-                inspirationRow
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    styleTile(nil)
-                    ForEach(visibleStyles) { styleTile($0) }
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 16) {
+                tile(title: T("style.auto"), detail: T("style.auto.m"), selected: !fromPhoto && style == nil) {
+                    symbolArea("hand.thumbsup")
+                } action: {
+                    style = nil
+                    fromPhoto = false
+                }
+                ForEach(visibleStyles) { item in
+                    tile(title: item.title, detail: item.materials, selected: !fromPhoto && style == item) {
+                        Image(item.imageName).resizable().scaledToFill()
+                    } action: {
+                        style = item
+                        fromPhoto = false
+                    }
+                }
+                // Das Vorbild kommt als zweites Foto dazu; mit einem schon gespeicherten Foto gibt es keine Aufnahme.
+                if photo == nil {
+                    tile(title: T("style.photo"), detail: T("style.photo.m"), selected: fromPhoto) {
+                        symbolArea("photo.on.rectangle.angled")
+                    } action: { fromPhoto = true }
+                    .accessibilityIdentifier("pick.style.photo")
                 }
             }
             if !showsAllStyles {
-                let hidden = Style.allCases.count - visibleStyles.count
-                if hidden > 0 {
-                    Button { showsAllStyles = true } label: {
-                        HStack {
-                            Text(T("pick.all", Style.allCases.count))
-                            Spacer(minLength: 8)
-                            Image(systemName: "arrow.right")
-                        }
+                Button { showsAllStyles = true } label: {
+                    Text(T("pick.all", Style.allCases.count))
                         .font(Grundriss.rowTitle)
                         .foregroundStyle(Grundriss.accent)
                         .frame(minHeight: PremiumMetrics.tapTarget)
-                        .accessibilityHint(T("pick.more", hidden))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("pick.more")
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("pick.more")
             }
         }
     }
 
-    /// „Stil aus einem Foto“: Vorbild (z. B. Bildschirmfoto aus dem Netz) als zweites Foto, die KI übernimmt Stil und Farben.
-    private var inspirationRow: some View {
-        Button { fromPhoto = true } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "photo.on.rectangle.angled")
-                    .font(.system(.title3, weight: .semibold))
-                    .foregroundStyle(Grundriss.accent)
-                    .frame(width: 66, height: 38)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .background(Grundriss.tint)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("style.photo")).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
-                    Text(T("style.photo.m")).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                if fromPhoto {
-                    Image(systemName: "checkmark")
-                        .font(.system(.body, design: .default, weight: .semibold))
-                        .foregroundStyle(Grundriss.accent)
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 9)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(fromPhoto ? Grundriss.tint : Grundriss.card))
-            .overlay(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).strokeBorder(fromPhoto ? Grundriss.accent : Grundriss.line,
-                                              lineWidth: fromPhoto ? 1.5 : Grundriss.hairline))
-            .contentShape(Rectangle())
+    private func symbolArea(_ symbol: String) -> some View {
+        ZStack {
+            Grundriss.tint
+            Image(systemName: symbol).font(.system(size: 28)).foregroundStyle(Grundriss.accent)
         }
-        .buttonStyle(.plain)
-        .zIndex(fromPhoto ? 1 : 0)
-        .accessibilityLabel(T("style.photo") + ", " + T("style.photo.m"))
-        .accessibilityAddTraits(fromPhoto ? .isSelected : [])
-        .accessibilityIdentifier("pick.style.photo")
     }
 
-    /// Stil-Kachel: gezeichneter Raum in den Farben des Stils, darunter Name und Materialien; die gewählte mit Akzentrand.
-    private func styleTile(_ item: Style?) -> some View {
-        let selected = !fromPhoto && item == style
-        let name = item?.title ?? T("style.auto")
-        let materials = item?.materials ?? T("style.auto.m")
-        return Button { style = item; fromPhoto = false } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                Group {
-                    if let item {
-                        RoomArt(style: item)
-                    } else {
-                        // Blindtest 5: „Passend“ als ruhige Akzentfläche mit Funken statt grauer Streifen.
-                        ZStack {
-                            Grundriss.tint
-                            Image(systemName: "sparkles")
-                                .font(.system(size: 30, weight: .regular))
-                                .foregroundStyle(Grundriss.accent)
+    /// Stil-Kachel: Bild randlos in der Rundung, darunter Name und Materialien; die gewählte mit Akzentrand am Bild.
+    private func tile<Art: View>(title: String, detail: String, selected: Bool, @ViewBuilder art: () -> Art,
+                                 action: @escaping () -> Void) -> some View {
+        let picture = art()
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        return Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                Color.clear
+                    .frame(maxWidth: .infinity).frame(height: 118)
+                    .overlay { picture }
+                    .clipShape(shape)
+                    .overlay(shape.strokeBorder(selected ? Grundriss.accent : Color.clear, lineWidth: 3))
+                    .overlay(alignment: .topTrailing) {
+                        if selected {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.title3)
+                                .symbolRenderingMode(.palette)
+                                .foregroundStyle(Grundriss.onAccent, Grundriss.accentFill)
+                                .padding(8)
                         }
                     }
-                }
-                .frame(maxWidth: .infinity).frame(height: 96)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(alignment: .topTrailing) {
-                    if selected {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.title3)
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(Grundriss.onAccent, Grundriss.accentFill)
-                            .padding(6)
-                    }
-                }
-                Text(name).font(Grundriss.rowTitle).foregroundStyle(Grundriss.ink).lineLimit(1).minimumScaleFactor(0.8)
-                // Gleich hohe Kacheln: immer Platz für zwei Zeilen (Blindtest 5).
-                Text(materials).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                    .lineLimit(2, reservesSpace: true)
+                    .padding(.bottom, 4)
+                Text(title).font(Grundriss.rowTitle).foregroundStyle(Grundriss.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(detail).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(8)
             .frame(maxWidth: .infinity, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(Grundriss.bg))
-            .overlay(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous)
-                .strokeBorder(selected ? Grundriss.accent : Color.clear, lineWidth: 2))
-            .contentShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(name + ", " + materials)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    /// Materialtafel-Zeile (früher; ersetzt durch styleTile); die gewählte mit Akzentrand und hellem Akzentgrund.
-    private func materialRow(_ item: Style?) -> some View {
-        let selected = !fromPhoto && item == style
-        let colors = item?.materialColors ?? Style.autoColors
-        let name = item?.title ?? T("style.auto")
-        let materials = item?.materials ?? T("style.auto.m")
-        return Button { style = item; fromPhoto = false } label: {
-            HStack(spacing: 12) {
-                HStack(spacing: 0) {
-                    ForEach(0..<colors.count, id: \.self) { colors[$0] }
-                }
-                .frame(width: 66, height: 38)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
-                    Text(materials).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                if selected {
-                    Image(systemName: "checkmark")
-                        .font(.system(.body, design: .default, weight: .semibold))
-                        .foregroundStyle(Grundriss.accent)
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 9)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(selected ? Grundriss.tint : Grundriss.card))
-            .overlay(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).strokeBorder(selected ? Grundriss.accent : Grundriss.line,
-                                              lineWidth: selected ? 1.5 : Grundriss.hairline))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .zIndex(selected ? 1 : 0)
-        .accessibilityLabel(name + ", " + materials)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    // MARK: Budget
-
-    /// Budget als große Zahl mit −/+ (gemeinsame Wahl Stil & Budget E), Stufen aus `Budget`, ganz oben „frei“.
-    private var budgetSection: some View {
-        let all = Budget.allCases
-        let index = all.firstIndex(of: budget) ?? 0
-        return VStack(alignment: .leading, spacing: 10) {
-            Text(T("pick.budget.q")).font(Grundriss.rowTitle).foregroundStyle(Grundriss.ink)
-            HStack(spacing: 12) {
-                stepButton("minus", enabled: index > 0) { budget = all[index - 1] }
-                    .accessibilityLabel(T("pick.budget.less"))
-                Text(budget.title)
-                    .font(.system(size: 48, weight: .regular, design: .rounded))
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                    .foregroundStyle(Grundriss.ink)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityLabel(T("pick.budget") + ": " + budget.title)
-                stepButton("plus", enabled: index < all.count - 1) { budget = all[index + 1] }
-                    .accessibilityLabel(T("pick.budget.more"))
-            }
-            Text(T("pick.budget.scope") + " " + T("pick.budget.note"))
-                .font(Grundriss.note)
-                .foregroundStyle(Grundriss.mute)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .contain)
-    }
-
-    private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(.title3, weight: .semibold))
-                .foregroundStyle(enabled ? Grundriss.ink : Grundriss.mute.opacity(0.5))
-                .frame(width: 52, height: 52)
-                .background(Circle().fill(Grundriss.card))
-                .overlay(Circle().strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title + ", " + detail)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }

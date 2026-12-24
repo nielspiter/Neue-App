@@ -5,36 +5,38 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "interior"
 
-    /// Grundstil „Etapio leicht“ (DESIGN_STANDARD, 16.12.2026): Weiß/kühles Grau, Systemschrift, Radius 20, feine Linien,
-    /// ein Ultramarin-Akzent, Pillen-Knöpfe. Aufbau der Bildschirme aus Fassung 4 bleibt. Farben und Maße der
-    /// app-eigenen Bausteine stehen in `Views/Grundriss.swift`.
-    static let theme = Theme(
-        accent: Grundriss.accentFill,
-        accentSecondary: Color(hex: Grundriss.inkHex),
-        onAccent: Grundriss.onAccent,
-        fontDesign: .default,
-        cornerRadius: 20,
-        scanSymbol: "camera.fill",
-        surface: .filled,
-        buttonShape: .capsule,
-        buttonFill: .solid,
-        backdrop: .plain,
-        headingWeight: .semibold,
-        layout: LayoutVariants(
-            // Schwebende Pille mit Symbolen und rundem Kamera-Knopf (Design-Standard, Blindtest 16.12.).
-            shell: .floating,
-            onboardingProgress: .bar,
-            onboardingOptions: .tiles,
-            onboardingCentered: true,
-            entry: .straightToScan,
-            paywall: .comparison,
-            discovery: .calm,
-            captureFrame: .none,
-            roadmap: .stepper,
-            // Abo im Profil als schlichte Zeilen, kein Werbeband (Profil P1).
-            profile: .list
+    /// Helles Aussehen: Weiß und kühles Grau, eine Akzentfarbe, eigene Schrift (Schibsted Grotesk), feine Linien.
+    /// Farben und Maße der app-eigenen Bausteine stehen in `Views/Grundriss.swift`.
+    static let theme: Theme = {
+        var theme = Theme(
+            accent: Grundriss.accentFill,
+            accentSecondary: Grundriss.accentFill,
+            onAccent: Grundriss.onAccent,
+            fontDesign: .default,
+            cornerRadius: 20,
+            scanSymbol: "camera.fill",
+            surface: .filled,
+            buttonShape: .capsule,
+            buttonFill: .solid,
+            backdrop: .plain,
+            headingWeight: .semibold,
+            layout: LayoutVariants(
+                // Vier gleich breite Felder, Kamera in der Mitte: nichts verrutscht beim Wechseln.
+                shell: .quiet,
+                onboardingProgress: .bar,
+                onboardingOptions: .tiles,
+                onboardingCentered: true,
+                entry: .straightToScan,
+                paywall: .comparison,
+                discovery: .calm,
+                captureFrame: .none,
+                roadmap: .stepper,
+                profile: .card
+            )
         )
-    )
+        theme.typeface = Theme.Typeface(regular: Grundriss.regularFont, strong: Grundriss.strongFont)
+        return theme
+    }()
 
     static let config = AppConfig(
         id: appID,
@@ -45,7 +47,9 @@ enum AppRecipe {
             yearlyID: "wohnidee.premium.yearly",
             monthlyID: "wohnidee.premium.monthly",
             // Bewusst kein Wochenabo (Messlatte A4, Soll X2).
-            trialDays: 7
+            trialDays: 7,
+            // Nur für die Vorschau ohne App Store; der echte Preis kommt immer von Apple.
+            sampleMonthlyPrice: 5.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/wohnidee/privacy.html")!,
@@ -63,33 +67,44 @@ enum AppRecipe {
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
             benefits: [
-                PaywallBenefit(systemImage: "sparkles", text: T("paywall.b.proposals"), freeValue: "3×", premiumValue: "∞"),
-                PaywallBenefit(systemImage: "square.grid.2x2", text: T("paywall.b.rooms"), freeValue: "✓"),
-                PaywallBenefit(systemImage: "flag.checkered", text: T("paywall.b.plan"), freeValue: "✓"),
-                PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.share"), freeValue: "✓")
+                PaywallBenefit(systemImage: "camera", text: T("paywall.b.proposals"), freeValue: "3×", premiumValue: "∞"),
+                PaywallBenefit(systemImage: "paintbrush", text: T("paywall.b.paint"), freeValue: "✓"),
+                PaywallBenefit(systemImage: "ruler", text: T("paywall.b.layout"), freeValue: "✓"),
+                PaywallBenefit(systemImage: "checklist", text: T("paywall.b.plan"), freeValue: "✓")
             ],
             symbol: "sofa.fill"
         )
     }
 
-    /// Kamera-Ablauf für ein Werkzeug mit gewähltem Stil und Budget.
-    static func scanConfig(tool: Tool, style: Style?, budget: Budget, swapItem: String, styleFromPhoto: Bool = false) -> ScanFlowConfig {
+    /// Was mit dem Foto zur Auswertung geht. Muss zum Datenblatt im Profil und zur Datenschutzseite passen.
+    static func scanContext(_ request: ScanRequest, housing: String?) -> [String: String] {
+        var values: [String: String] = ["tool": request.tool.rawValue, "budget": String(request.budget)]
+        if request.styleFromPhoto {
+            values["style_source"] = "photo"
+        } else if let style = request.style {
+            values["style"] = style.rawValue
+        }
+        let item = request.swapItem.trimmingCharacters(in: .whitespacesAndNewlines)
+        if request.tool == .swap, !item.isEmpty { values["swap_item"] = String(item.prefix(80)) }
+        if let kind = request.kind, request.tool.asksRoomKind { values["room"] = kind }
+        let wish = request.wish.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !wish.isEmpty { values["wish"] = String(wish.prefix(200)) }
+        if housing == "rent" { values["housing"] = "rent" }
+        return values
+    }
+
+    /// Kamera-Ablauf für das, was vorher gewählt wurde.
+    static func scanConfig(_ request: ScanRequest) -> ScanFlowConfig {
         ScanFlowConfig(
-            title: tool.title,
+            title: request.tool.title,
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3")],
-            // Mit Inspirationsfoto: erst der eigene Raum, dann das Vorbild (auch aus der Mediathek); nicht schon nach dem ersten Foto auswerten.
-            extraShots: styleFromPhoto
+            // Mit Vorbild: erst der eigene Raum, dann das Vorbild (auch aus der Mediathek); nicht schon nach dem ersten Foto auswerten.
+            extraShots: request.styleFromPhoto
                 ? [ExtraShot(title: T("scan.extra.inspo"), hint: T("scan.extra.inspo.hint"))]
                 : [ExtraShot(title: T("scan.extra.other"), hint: T("scan.extra.other.hint"))],
-            autoAnalyzeAfterFirstShot: !styleFromPhoto,
-            context: {
-                var values: [String: String] = ["tool": tool.rawValue, "budget": String(budget.rawValue)]
-                if styleFromPhoto { values["style_source"] = "photo" } else if let style { values["style"] = style.rawValue }
-                if tool == .swap, !swapItem.isEmpty { values["swap_item"] = String(swapItem.prefix(80)) }
-                if OnboardingStore.load()["housing"] == "rent" { values["housing"] = "rent" }
-                return values
-            },
+            autoAnalyzeAfterFirstShot: !request.styleFromPhoto,
+            context: { scanContext(request, housing: OnboardingStore.load()["housing"]) },
             capturePrivacyLine: T("scan.privacy")
         )
     }
@@ -122,7 +137,8 @@ enum AppRecipe {
 @MainActor
 enum Achievements {
     static func evaluate(rooms: [SavedRoom], badges: BadgeStore) {
-        badges.evaluate("first_idea", when: !rooms.isEmpty)
+        // Ein von Hand angelegter Raum hat keinen Vorschlag.
+        badges.evaluate("first_idea", when: rooms.contains { !($0.proposal?.styleTitle.isEmpty ?? true) })
         badges.evaluate("first_step", when: rooms.contains { !$0.done.isEmpty })
         badges.evaluate("three_rooms", when: rooms.count >= 3)
         badges.evaluate("finished", when: rooms.contains(where: \.isFinished))

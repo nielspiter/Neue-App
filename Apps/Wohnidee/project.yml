@@ -37,7 +37,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Etapio fotografiert Ihren Raum, um passende Einrichtungsideen vorzuschlagen."
-        NSPhotoLibraryUsageDescription: "Etapio nutzt ein Foto aus Ihrer Mediathek als Nachher-Foto."
+        NSPhotoLibraryUsageDescription: "Etapio nutzt ein Foto aus Ihrer Mediathek als Raumfoto oder Nachher-Foto."
+        UIAppFonts: [SchibstedGrotesk-Regular.ttf, SchibstedGrotesk-SemiBold.ttf]
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
