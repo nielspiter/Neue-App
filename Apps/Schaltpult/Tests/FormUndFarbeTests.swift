@@ -141,7 +141,7 @@ final class MasseTests: XCTestCase {
                 XCTAssertGreaterThan(l.channel.height, f.channel.height, was)
             }
             let ziel = ArrivalFrames(1, layout: l)
-            XCTAssertTrue(ziel.tv.insetBy(dx: 0.01, dy: 0.01).intersection(l.tv) == ziel.tv.insetBy(dx: 0.01, dy: 0.01), was)
+            XCTAssertTrue(l.tv.insetBy(dx: -0.01, dy: -0.01).contains(ziel.tv), was)
             XCTAssertEqual(ziel.tv.width, l.tv.width, accuracy: 0.01, was)
             XCTAssertEqual(ziel.channel.minX, l.channel.minX, accuracy: 0.01, was)
             XCTAssertEqual(ziel.channel.height, l.channel.height, accuracy: 0.01, was)
@@ -327,7 +327,7 @@ final class WortTests: XCTestCase {
                 for k in ["tafel.emptyHint", "tafel.lock.why", "tafel.unlocked"] {
                     XCTAssertNotEqual(t(k), "FEHLT", code)
                     let zeilen: CGFloat = l.band == nil ? (large ? 4 : 3) : 2
-                    let font = UIFont.systemFont(ofSize: l.band == nil ? (large ? 20 : 17) * 0.75 : (large ? 17 : 15) * 0.7, weight: .medium)
+                    let font = UIFont.systemFont(ofSize: l.band == nil ? (large ? 20 : 17) * 0.75 : 17 * 0.7, weight: .medium)
                     let hoch = (t(k) as NSString).boundingRect(with: CGSize(width: platz, height: 500), options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
                     XCTAssertLessThanOrEqual(hoch, min(zeilen * font.lineHeight, l.band?.height ?? 72) + 1, "\(was) \(k)")
                 }
@@ -1197,12 +1197,13 @@ final class EinAusAblaufTests: XCTestCase {
     /// Q3: Die Taste ging hinaus, dann brach die Leitung ab. Ein Umschalter wartet 3 s, statt ihn womöglich wieder einzuschalten.
     /// Jeder Schritt baut auf dem vorigen auf: Hängt einer, bricht der Test dort ab und meldet nur diese eine Ursache.
     func testAbrissNachDemSenden() async throws {
+        // Feste Adresse statt „localhost“: So hängt der Test nicht am Namensdienst des Macs, der unter Last sekundenlang schweigt.
         let offen = Schalter()
         let tv = try FakeTV(.http { _, _ in (offen.an ? 200 : FakeTV.hangUp, "") })
         let port = try await tv.start()
         defer { tv.stop() }
-        let d = TVDevice(name: "Roku", brand: .roku, host: "localhost")
-        let s = TVStore(defaults: eigene()) { RokuClient(device: $0, base: "http://localhost:\(port)") }
+        let d = TVDevice(name: "Roku", brand: .roku, host: "127.0.0.1")
+        let s = TVStore(defaults: eigene()) { RokuClient(device: $0, base: "http://127.0.0.1:\(port)") }
         s.search = { _ in [] }
         s.add(d)
         s.press(.power)
@@ -1220,7 +1221,7 @@ final class EinAusAblaufTests: XCTestCase {
         try await brauche("nach 3 s geht wieder eine hinaus") { zahl(tv, "/keypress/Power") == vorher + 1 }
         // Kam nie eine Verbindung zustande, sperrt nichts.
         tv.stop()
-        let zu = TVStore(defaults: eigene()) { RokuClient(device: $0, base: "http://localhost:1") }
+        let zu = TVStore(defaults: eigene()) { RokuClient(device: $0, base: "http://127.0.0.1:1") }
         zu.search = { _ in [] }
         zu.add(d)
         zu.press(.power)

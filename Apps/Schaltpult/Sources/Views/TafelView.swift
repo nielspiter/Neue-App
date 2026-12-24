@@ -127,7 +127,7 @@ private struct TafelHead: View {
 
     @ViewBuilder private var under: some View {
         if store.link != .ready || offersSound { StageSide(offersSound: offersSound, centered: true) } else if let hint {
-            Text(hint).font(.system(size: layout.large ? 17 : 15, weight: .medium)).foregroundStyle(Palette.sub)
+            Text(hint).font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
         }
     }

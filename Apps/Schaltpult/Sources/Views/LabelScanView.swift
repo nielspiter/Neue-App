@@ -6,6 +6,7 @@ import Vision
 struct LabelScanView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var size
     /// Einmal in der Kamera: Das Ergebnis der letzten Gratis-Prüfung bleibt stehen, statt der Bezahlseite zu weichen.
     @State private var isInside = false
 
@@ -29,9 +30,10 @@ struct LabelScanView: View {
         ) { scan in
             LabelResultView(image: scan.images.first, result: scan.output, isDemo: scan.isDemo,
                             onRetake: { if core.gate.canScan { scan.retake() } else { nav.open(.full) } }, onDone: scan.close)
+                .environment(\.dynamicTypeSize, size)
         }
-        // Titel und Satz liegen über dem Kamerabild: Noch größer verdeckten sie das Schild. Gilt weiter als Bedienungshilfen-Schrift.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        // Titel und Satz liegen über dem Kamerabild: Noch größer verdeckten sie das Schild. Das Ergebnis behält die volle Größe.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
 
