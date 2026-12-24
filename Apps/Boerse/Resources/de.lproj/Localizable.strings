@@ -158,7 +158,7 @@
 "payouts.last12" = "Letzte 12 Monate";
 "payouts.permonth" = "Im Schnitt pro Monat";
 "payouts.yoc" = "Ausschüttungen im Verhältnis zum Kaufwert";
-"payouts.figures.note" = "Berechnet aus den erfassten Gutschriften. Keine Empfehlung.";
+"payouts.figures.note" = "Vor Steuern, berechnet aus den erfassten Gutschriften. Keine Empfehlung.";
 "booking.corporate" = "Kapitalmaßnahme";
 "field.pieces.after" = "Stück danach";
 "field.price.optional" = "Kurs danach (falls bekannt)";
@@ -401,3 +401,14 @@
 "receipt.title" = "Ihr Beleg";
 "receipt.open" = "Zeigt den ganzen Beleg";
 "position.piece" = "%@ Stück";
+
+/* Runde 9 */
+"field.date.trade" = "Handelstag";
+"field.date.pay" = "Zahltag";
+"check.math.entered" = "Stück × Kurs = %@, eingetragen sind %@.";
+"check.sum.off" = "Mit Gebühren und Steuern ergibt das %1$@, der Beleg nennt %2$@. Bitte prüfen.";
+"check.date.other" = "Auf dem Beleg steht hier die Valuta oder ein anderer Tag. Bitte den Handelstag prüfen.";
+"position.paid.sum" = "bezahlt, mit %@ Gebühren";
+"position.paid.only" = "bezahlt";
+"depot.order.of" = "%1$@ von %2$@";
+"profile.tax.note" = "Was steuerlich gilt";

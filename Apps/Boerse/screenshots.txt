@@ -28,6 +28,13 @@
 3-depot-oesterreich -shotStage 2 -seedDemo YES -depot.land at
 3d-auswertung-oesterreich -shotStage 2 -seedDemo YES -depot.land at -shotOpen auswertung
 3-depot-schweiz -shotStage 2 -seedDemo YES -depot.land ch
+3b-belegzeile-verkauf -shotStage 2 -seedDemo YES -seedSale YES -shotOpen belegzeile
+3b-ertragszeile -shotStage 2 -seedDemo YES -startTab ausschuettungen -shotOpen ertragszeile -depot.land at
+3d-auswertung-rechnung -shotStage 2 -seedDemo YES -shotOpen kosten
+3e-position-wert -shotStage 2 -seedDemo YES -shotOpen positionswert
+4b-ganzer-beleg -shotStage 2 -shotOpen pruefen-ganz
+4c-pruefen-nachfrage -shotStage 2 -shotOpen pruefen-nachfrage
+4d-rueckfrage-zahl -shotStage 2 -shotOpen hand-frage -app.language en
 9-en-depot -shotStage 2 -seedDemo YES -app.language en
 9-fr-depot -shotStage 2 -seedDemo YES -app.language fr
 9-pl-depot -shotStage 2 -seedDemo YES -app.language pl

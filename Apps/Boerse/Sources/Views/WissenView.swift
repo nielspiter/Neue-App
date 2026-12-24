@@ -101,7 +101,7 @@ struct WissenView: View {
                         .foregroundStyle(stil.tinte)
                         .multilineTextAlignment(.leading)
                     Spacer()
-                    Pfeil(nach: offen.contains(begriff.id) ? "chevron.down" : "chevron.right")
+                    Pfeil(nach: offen.contains(begriff.id) ? "chevron.up" : "chevron.down")
                 }
                 .contentShape(Rectangle())
             }
@@ -179,7 +179,7 @@ struct WissenView: View {
             }
             .padding(.vertical, 8)
             .papier()
-            .herkunftAntippbar { if let buchung = b.buchung { herkunft = .von(buchung, wert: b.betrag) } }
+            .herkunftAntippbar { if let buchung = b.buchung { herkunft = .von(buchung, wert: b.betrag, feld: .gebuehren) } }
             .disabled(b.buchung == nil)
             .padding(.top, 12)
             Text(b.frage)

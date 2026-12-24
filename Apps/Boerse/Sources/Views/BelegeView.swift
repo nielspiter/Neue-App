@@ -40,7 +40,7 @@ struct BelegeView: View {
             // Nur für Bildschirmfotos: `-shotOpen belegzeile` tippt den neuesten Beleg an.
             guard UserDefaults.standard.string(forKey: "shotOpen") == "belegzeile" else { return }
             try? await Task.sleep(nanoseconds: 400_000_000)
-            if let erster = Depotblatt.bewegungen(positionen: positionen, buchungen: buchungen).first { herkunft = .von(erster, wert: erster.betrag) }
+            if let erster = Depotblatt.bewegungen(positionen: positionen, buchungen: buchungen).first { herkunft = .von(erster) }
         }
     }
 
@@ -50,12 +50,12 @@ struct BelegeView: View {
             ForEach(liste) { b in
                 BelegListenZeile(titel: namen[b.isin.uppercased()] ?? b.isin, zusatz: Self.zusatz(b, mitJahr: mitJahr),
                                  betrag: b.art == .kapitalmassnahme && b.betrag == 0 ? nil : Depotblatt.ausmachend(b).geld)
-                    .herkunftAntippbar { herkunft = .von(b, wert: b.betrag) }
+                    .herkunftAntippbar { herkunft = .von(b) }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Self.vorgelesen(b, name: namen[b.isin.uppercased()] ?? b.isin))
                     .accessibilityHint(T("source.hint"))
                     .accessibilityAddTraits(.isButton)
-                    .accessibilityAction { herkunft = .von(b, wert: b.betrag) }
+                    .accessibilityAction { herkunft = .von(b) }
             }
         }
     }

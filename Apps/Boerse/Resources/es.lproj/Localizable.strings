@@ -158,7 +158,7 @@
 "payouts.last12" = "Últimos 12 meses";
 "payouts.permonth" = "Media por mes";
 "payouts.yoc" = "Rendimiento sobre el coste de compra";
-"payouts.figures.note" = "Cálculo basado en los abonos registrados. No es una recomendación.";
+"payouts.figures.note" = "Antes de impuestos, según los abonos registrados. No es una recomendación.";
 "booking.corporate" = "Operación corporativa";
 "field.pieces.after" = "Cantidad tras la operación";
 "field.price.optional" = "Precio después (si se conoce)";
@@ -350,7 +350,7 @@
 "capture.head" = "Leer un justificante";
 "capture.line" = "Lee documentos en alemán (Alemania, Austria, Suiza). Usted comprueba cada cifra antes de guardar.";
 "capture.camera" = "Fotografiar justificante";
-"capture.free.left" = "Quedan %@ gratis";
+"capture.free.left" = "Gratis: %@ más";
 "capture.free.none" = "Lecturas gratuitas agotadas";
 "paywall.unlimited" = "sin límite";
 "paywall.b.documents" = "Lectura de justificantes";
@@ -401,3 +401,14 @@
 "receipt.title" = "Su documento";
 "receipt.open" = "Muestra el documento completo";
 "position.piece" = "%@ título";
+
+/* Runde 9 */
+"field.date.trade" = "Fecha de operación";
+"field.date.pay" = "Fecha de pago";
+"check.math.entered" = "Títulos × precio = %@, el importe introducido es %@.";
+"check.sum.off" = "Con comisiones e impuestos resultan %1$@, el justificante indica %2$@. Revíselo.";
+"check.date.other" = "Es la fecha valor u otra fecha del justificante. Revise la fecha de operación.";
+"position.paid.sum" = "pagado, con %@ de comisiones";
+"position.paid.only" = "pagado";
+"depot.order.of" = "%1$@ de %2$@";
+"profile.tax.note" = "Qué se aplica fiscalmente";

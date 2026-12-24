@@ -148,7 +148,7 @@ final class WirkungTests: XCTestCase {
         e.bestaetigt.insert(.datum)
         XCTAssertTrue(e.offenePruefung.isEmpty)
         XCTAssertFalse(e.kannSpeichern, "ohne Tag lässt sich nichts speichern, auch nicht bestätigt")
-        XCTAssertEqual(e.wasFehlt, T("capture.needed", T("field.date")))
+        XCTAssertEqual(e.wasFehlt, T("capture.needed", T("field.date.trade")))
         e.waehle(datum: tag(3, 15))
         XCTAssertTrue(e.kannSpeichern)
         XCTAssertNil(e.wasFehlt)
@@ -1523,6 +1523,222 @@ final class RundeAchtTests: XCTestCase {
 
     func testZoomOfTheWholeSlipStaysInRange() {
         XCTAssertEqual([0.2, 1, 2.5, 9].map { GanzerBeleg.begrenzt($0) }, [1, 1, 2.5, 4])
+    }
+}
+
+// MARK: Runde 9
+
+@MainActor
+final class RundeNeunTests: XCTestCase {
+    private let isin = "IE00BK5BQT80"
+
+    private func tag(_ monat: Int, _ t: Int, jahr: Int = 2026) -> Date {
+        DokumentLeser.kalender.date(from: DateComponents(year: jahr, month: monat, day: t, hour: 12))!
+    }
+
+    private func lies(_ text: String) -> Entwurf { Entwurf(erkannt: DokumentLeser.parse(text: text, heim: "EUR"), quelltext: text) }
+
+    private func istTag(_ e: Entwurf, _ soll: Date) -> Bool { e.datum.map { DokumentLeser.kalender.isDate($0, inSameDayAs: soll) } ?? false }
+
+    /// Verkauf mit frei wählbaren Tageszeilen und Gebühren.
+    private func verkauf(_ tage: String, _ gebuehren: String = "Provision EUR 5,00", ende: String = "995,00") -> String {
+        "Wertpapierabrechnung Verkauf\nSiemens AG\nISIN DE0007236101\n" + tage + "\nStück 10\nKurs EUR 100,00\nKurswert EUR 1.000,00\n" + gebuehren
+            + "\nAusmachender Betrag EUR " + ende
+    }
+
+    private func kauf(_ gebuehren: String, ende: String?) -> String {
+        "Wertpapierabrechnung Kauf\nSiemens AG\nISIN DE0007236101\nSchlusstag 18.11.2026\nStück 10\nKurs EUR 100,00\nKurswert EUR 1.000,00\n" + gebuehren
+            + (ende.map { "\nAusmachender Betrag EUR " + $0 } ?? "")
+    }
+
+    // F-D1: „Ausführungstag“ ist der Handelstag. Verkauft am 30.12., Geld am 4.1.: Der Verkauf zählt ins alte Jahr.
+    func testExecutionDayIsTheTradeDayAcrossNewYear() {
+        for wort in ["Ausführungstag / -zeit 30.12.2026 14:05", "Ausführungsdatum: 30.12.2026", "Ausführung am 30.12.2026", "Handelsdatum 30.12.2026", "Ausführungstag\n30.12.2026"] {
+            for text in [verkauf(wort + "\nValuta 04.01.2027"), verkauf("Valuta 04.01.2027\n" + wort)] {
+                let e = lies(text)
+                XCTAssertTrue(istTag(e, tag(12, 30)), text)
+                XCTAssertTrue(e.offenePruefung.isEmpty, text)
+                XCTAssertTrue(DokumentLeser.belegZeilen(text, isin: "DE0007236101").contains { $0.lowercased().contains("30.12.2026") }, text)
+                let alt = BuchungsDaten(datum: tag(1, 5), art: .kauf, isin: "DE0007236101", stueck: 10, kurs: 80, betrag: 800)
+                func verbraucht(_ jahr: Int) -> Double { Rechner.freibetrag(land: .de, gemeinsam: false, buchungen: [alt, e.buchung], jahr: jahr, calendar: DokumentLeser.kalender).verbraucht }
+                XCTAssertEqual(verbraucht(2026), 195, accuracy: 0.001)
+                XCTAssertEqual(verbraucht(2027), 0)
+            }
+        }
+        // „Ausführung Ihres Auftrags vom“ nennt den Auftrag, nicht den Handelstag.
+        XCTAssertTrue(lies(verkauf("Ausführung Ihres Auftrags vom 28.12.2026")).offenePruefung.contains(.datum))
+    }
+
+    // F-D1: Nur Valuta, ein Nebentag oder eine unbekannte Bezeichnung: Bei Kauf und Verkauf wird immer gefragt.
+    func testOtherDaysAreAlwaysAsked() {
+        for tage in ["Valuta 04.01.2027", "Geschäftsabschluss 30.12.2026\nValuta 04.01.2027", "Wertstellung 04.01.2027", "Geschäftsabschluss 30.12.2026",
+                     "Buchungsdatum 04.01.2027", "Zahltag 04.01.2027"] {
+            var e = lies(verkauf(tage))
+            XCTAssertEqual(e.offenePruefung, [.datum], tage)
+            XCTAssertTrue(e.tagIstNebentag, tage)
+            XCTAssertEqual(e.titel(.datum), T("field.date.trade"))
+            e.waehle(datum: tag(12, 29))
+            XCTAssertTrue(e.offenePruefung.isEmpty)
+            XCTAssertFalse(e.tagIstNebentag)
+        }
+        // Bei einer Ausschüttung ist die Valuta der Tag, der zählt.
+        var dividende = lies("Dividendengutschrift\nAllianz SE\nISIN DE0008404005\nStück 15\nEx-Tag 07.05.2026\nValuta 11.05.2026\nBruttobetrag EUR 231,00")
+        XCTAssertTrue(istTag(dividende, tag(5, 11)))
+        XCTAssertTrue(dividende.offenePruefung.isEmpty)
+        XCTAssertEqual(dividende.titel(.datum), T("field.date.pay"))
+        // Als Verkauf berichtigt, zählt der Handelstag: fragen.
+        dividende.waehle(art: .verkauf)
+        XCTAssertTrue(dividende.offenePruefung.contains(.datum))
+    }
+
+    // F-D3: Zwei Tage unter zwei Spaltenköpfen oder unbeschriftet nebeneinander: fragen. Jeder mit eigenem Wort davor: eindeutig.
+    func testSeveralDaysInOneRowAreAsked() {
+        for tage in ["Valuta   Schlusstag\n20.11.2026   18.11.2026", "Schlusstag   Valuta\n18.11.2026   20.11.2026", "Valuta   Schlusstag   20.11.2026   18.11.2026"] {
+            XCTAssertEqual(lies(verkauf(tage)).offenePruefung, [.datum], tage)
+        }
+        for tage in ["Schlusstag 18.11.2026   Valuta 20.11.2026", "Valuta 20.11.2026   Schlusstag 18.11.2026"] {
+            let e = lies(verkauf(tage))
+            XCTAssertTrue(e.offenePruefung.isEmpty, tage)
+            XCTAssertTrue(istTag(e, tag(11, 18)), tage)
+        }
+    }
+
+    // F-D2: Die Zahl in der nächsten Zeile zählt, dieselbe Gebühr auf zwei Seiten nur einmal.
+    func testFeesAreNeitherLostNorDoubled() {
+        XCTAssertEqual(lies(kauf("Provision\nEUR 4,90", ende: "1.004,90")).zahl(.gebuehren), 4.90)
+        let zweiSeiten = lies(kauf("Provision EUR 4,90\nSeite 2\nProvision 4,90 EUR", ende: "1.004,90"))
+        XCTAssertEqual(zweiSeiten.zahl(.gebuehren), 4.90)
+        XCTAssertTrue(zweiSeiten.offenePruefung.isEmpty)
+        // Zwei echte Gebühren mit gleichem Betrag bleiben zwei, mit und ohne ausmachenden Betrag.
+        for ende in ["1.009,80", nil] {
+            let e = lies(kauf("Orderentgelt EUR 4,90\nBörsenentgelt EUR 4,90", ende: ende))
+            XCTAssertEqual(e.zahl(.gebuehren) ?? 0, 9.80, accuracy: 0.001)
+            XCTAssertTrue(e.offenePruefung.isEmpty)
+        }
+        // Auch gleich benannt, wenn der ausmachende Betrag beide enthält.
+        XCTAssertEqual(lies(kauf("Provision EUR 4,90\nProvision EUR 4,90", ende: "1.009,80")).zahl(.gebuehren) ?? 0, 9.80, accuracy: 0.001)
+        // Entscheidet nichts, wird gefragt.
+        XCTAssertEqual(lies(kauf("Provision EUR 4,90\nProvision EUR 4,90", ende: nil)).offenePruefung, [.gebuehren])
+    }
+
+    // F-D2: Geht die Probe nicht auf, bleibt die Gebühr offen, bis die Summe stimmt. Nie still 0.
+    func testMissingFeeIsAskedUntilTheSumFits() throws {
+        for text in [kauf("Provision", ende: "1.004,90"), kauf("Umschreibekosten EUR 4,90", ende: "1.004,90")] {
+            var e = lies(text)
+            XCTAssertEqual(e.offenePruefung, [.gebuehren])
+            XCTAssertTrue(e.istLeer(.gebuehren))
+            XCTAssertEqual(e.abgleich, DokumentLeser.Abgleich(gerechnet: 1000, beleg: 1004.90, passt: false))
+            let v = try XCTUnwrap(e.vorschlag(.gebuehren))
+            XCTAssertEqual(v.wert, 4.90, accuracy: 0.001)
+            XCTAssertEqual(v.rechnung, 1004.90.geldImmer + " − " + 1000.0.geldImmer)
+            e.setze(.gebuehren, v.wert.feld())
+            XCTAssertTrue(e.offenePruefung.isEmpty)
+            XCTAssertEqual(e.abgleich?.passt, true)
+        }
+        XCTAssertEqual(lies(kauf("Provision", ende: nil)).offenePruefung, [.gebuehren], "Gebühr genannt, aber keine Zahl")
+        XCTAssertTrue(lies(kauf("Provision", ende: "1.000,00")).offenePruefung.isEmpty, "der ausmachende Betrag belegt: keine Gebühr")
+        // Beim Verkauf können Gebühr oder Steuer fehlen; sobald die Summe aufgeht, ist beides erledigt.
+        var v = lies(verkauf("Schlusstag 18.11.2026", "Abgeltung EUR 26,38", ende: "973,62"))
+        XCTAssertEqual(v.offenePruefung, [.gebuehren, .steuern])
+        v.setze(.steuern, 26.38.feld())
+        XCTAssertTrue(v.offenePruefung.isEmpty)
+        // Umgerechnet um Cents daneben: Es gilt der abgebuchte Betrag.
+        let usd = DokumentLeser.parse(text: "Wertpapierabrechnung Kauf\nISIN US0378331005\nSchlusstag 14.05.2026\nStück 10\nKurs USD 100,00\nKurswert USD 1.000,00\nProvision USD 10,00\n"
+            + "Devisenkurs EUR/USD 1,0850\nAusmachender Betrag EUR 930,90", heim: "EUR")
+        XCTAssertFalse(usd.abgleichOffen)
+        XCTAssertEqual((usd.kurswert ?? 0) + (usd.gebuehren ?? 0), 930.90, accuracy: 0.001)
+    }
+
+    // F-D5: Beim Korrigieren sagt die App, wenn Stück × Kurs nicht zum Kurswert passt, und sperrt nicht.
+    func testCorrectionNamesAMismatchWithoutBlocking() {
+        let b = Buchung(datum: tag(1, 5), art: .kauf, isin: isin, name: "ETF", stueck: 5, kurs: 100, betrag: 500, quelle: .dokument)
+        var e = Entwurf(buchung: b, papierArt: .etf)
+        XCTAssertEqual(e.rechenprobe?.passt, true)
+        e.setze(.stueck, "6")
+        XCTAssertEqual(e.rechenprobe?.passt, false)
+        XCTAssertEqual(e.rechenprobe?.text, T("check.math.entered", 600.0.geldImmer, 500.0.geldImmer))
+        XCTAssertTrue(e.kannSpeichern)
+        XCTAssertTrue(e.offenePruefung.isEmpty)
+    }
+
+    // Boerse-D1: Der Betrag aus der Liste ist im Blatt genau einmal markiert und das Ergebnis der letzten Rechenzeile.
+    func testSheetMarksTheTappedAmountAndTheSumEndsThere() throws {
+        func gelesen(_ text: String) throws -> (Buchung, Herkunft) {
+            let e = lies(text), d = e.buchung
+            let b = Buchung(datum: d.datum, art: d.art, isin: d.isin, name: e.name, stueck: d.stueck, kurs: d.kurs, betrag: d.betrag, gebuehren: d.gebuehren,
+                            steuern: d.steuern, quellensteuer: d.quellensteuer, quelle: .dokument)
+            b.belegZeilen = e.belegZeilen
+            let h = Herkunft.von(b)
+            XCTAssertEqual(h.zeilen.indices.filter { h.istMarkiert($0) }.count, 1, text)
+            return (b, h)
+        }
+        func zeile(_ h: Herkunft) -> String { h.markiert.map { h.zeilen[$0].links + " " + h.zeilen[$0].rechts } ?? "" }
+        var (b, h) = try gelesen(kauf("Provision EUR 4,90", ende: "1.004,90 zu Lasten Konto 1234567890"))
+        XCTAssertEqual(zeile(h), "Ausmachender Betrag EUR 1.004,90", "die Kontonummer wird nie gespeichert")
+        XCTAssertEqual(h.rechnungen, [10.0.eingabe + " × " + 100.0.geld + " = " + 1000.0.geld, 1000.0.geld + " + " + 4.90.geld + " = " + 1004.90.geld])
+        XCTAssertEqual(Depotblatt.ausmachend(b), 1004.90, accuracy: 0.001)
+        // Ohne Abzüge nur eine Zeile.
+        (b, h) = try gelesen(kauf("", ende: "1.000,00"))
+        XCTAssertEqual(h.rechnungen.count, 1)
+        XCTAssertEqual(zeile(h), "Ausmachender Betrag EUR 1.000,00")
+        // Verkauf mit Steuer und Verkauf mit Steuergutschrift.
+        (b, h) = try gelesen(verkauf("Schlusstag 18.11.2026", "Provision EUR 5,00\nKapitalertragsteuer EUR 25,00\nSolidaritätszuschlag EUR 1,38", ende: "968,62"))
+        XCTAssertEqual(zeile(h), "Ausmachender Betrag EUR 968,62")
+        XCTAssertEqual(h.rechnungen.last, 1000.0.geld + " − " + 5.0.geld + " − " + 26.38.geld + " = " + 968.62.geld)
+        (b, h) = try gelesen(DemoDaten.gutschriftText)
+        XCTAssertEqual(zeile(h), "Zu Ihren Gunsten EUR 1.531,25")
+        XCTAssertEqual(h.rechnungen.last, 1500.0.geld + " − " + 10.0.geld + " + " + 41.25.geld + " = " + 1531.25.geld)
+        // Ausschüttung mit Steuer.
+        (b, h) = try gelesen("Dividendengutschrift\nAllianz SE\nISIN DE0008404005\nStück 15\nDividende pro Stück 15,40 EUR\nZahltag 11.05.2026\nBruttobetrag EUR 231,00\n"
+            + "Kapitalertragsteuer EUR 57,75\nSolidaritätszuschlag EUR 3,17\nAusmachender Betrag EUR 170,08")
+        XCTAssertEqual(zeile(h), "Ausmachender Betrag EUR 170,08")
+        XCTAssertEqual(h.rechnungen, [15.0.eingabe + " × " + 15.40.geld + " = " + 231.0.geld, 231.0.geld + " − " + 60.92.geld + " = " + 170.08.geld])
+        // Fremdwährung: Stück × Kurs steht so nicht auf dem Beleg, die Summe in Heimatwährung geht auf.
+        (b, h) = try gelesen("Wertpapierabrechnung Kauf\nISIN US0378331005\nSchlusstag 14.05.2026\nStück 10\nKurs USD 100,00\nKurswert USD 1.000,00\nProvision USD 10,00\n"
+            + "Devisenkurs EUR/USD 1,2500\nAusmachender Betrag EUR 808,00")
+        XCTAssertEqual(zeile(h), "Ausmachender Betrag EUR 808,00")
+        XCTAssertEqual(h.rechnungen, [800.0.geld + " + " + 8.0.geld + " = " + 808.0.geld])
+        XCTAssertEqual(b.betrag, 800, accuracy: 0.001)
+        // Geht es nicht auf den Cent auf, steht keine Rechnung da.
+        XCTAssertTrue(Herkunft.rechnungen(b, wert: 807.99).isEmpty)
+        XCTAssertNil(Herkunft.produkt(3, 33.333, 100))
+    }
+
+    // Boerse-D1: Eine Gebühr aus zwei Zeilen markiert beide und zählt sie zusammen.
+    func testFeeSumMarksBothLines() {
+        let b = Buchung(datum: tag(11, 18), art: .kauf, isin: isin, name: "ETF", stueck: 5, kurs: 220, betrag: 1100, gebuehren: 6.40, quelle: .dokument)
+        b.belegZeilen = "Kurswert EUR 1.100,00\nProvision EUR 4,90\nBörsengebühr EUR 1,50\nAusmachender Betrag EUR 1.106,40"
+        let h = Herkunft.von(b, wert: 6.40, feld: .gebuehren)
+        XCTAssertEqual(h.zeilen.indices.filter { h.istMarkiert($0) }, [1, 2])
+        XCTAssertEqual(h.rechnungen, [4.90.geld + " + " + 1.50.geld + " = " + 6.40.geld])
+    }
+
+    // „Netto erhalten“ ist, was ankam: Auch eine Gebühr auf die Dividende geht ab, in der Liste wie in der Summe.
+    func testPayoutNetIncludesFees() {
+        let g = BuchungsDaten(datum: tag(5, 11), art: .ausschuettung, isin: isin, betrag: 100, gebuehren: 5, steuern: 25)
+        XCTAssertEqual(Rechner.netto(g), 70, accuracy: 0.001)
+        XCTAssertEqual(Rechner.ausschuettungsJahr([g], jahr: 2026, calendar: DokumentLeser.kalender).netto, 70, accuracy: 0.001)
+    }
+
+    // Boerse-D2: Das Band der Begrüßung läuft ohne Lücke von der Gebühr außen hinunter bis unter die Frage.
+    func testWelcomeBandHasNoGap() {
+        let band = Belegband(oben: (190, 212), senkrecht: (339, 353), unten: (290, 304), links: 10, linksUnten: -5, aussen: 20, innen: 6).path(in: CGRect(x: 0, y: 0, width: 353, height: 320))
+        for x in stride(from: 14.0, through: 330, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: x, y: 201)), "oben \(x)") }
+        for y in stride(from: 214.0, through: 284, by: 5) { XCTAssertTrue(band.contains(CGPoint(x: 346, y: y)), "rechts \(y)") }
+        for x in stride(from: 0.0, through: 340, by: 6) { XCTAssertTrue(band.contains(CGPoint(x: x, y: 297)), "unten \(x)") }
+        XCTAssertFalse(band.contains(CGPoint(x: 100, y: 250)))
+        XCTAssertLessThanOrEqual(band.boundingRect.maxX, 353.01)
+    }
+
+    // Boerse-D4, D5: Der Vorschlag nennt seine Rechnung, der zweite Betrag sagt, dass er bezahlt ist.
+    func testSuggestedPriceAndPaidAmountExplainThemselves() throws {
+        let e = lies(kauf("Provision EUR 4,90", ende: "1.004,90").replacingOccurrences(of: "Kurs EUR 100,00", with: "Kurs"))
+        let v = try XCTUnwrap(e.vorschlag(.kurs))
+        XCTAssertEqual(v.rechnung, 1000.0.geldImmer + " ÷ " + 10.0.eingabe)
+        XCTAssertEqual(v.wert, 100, accuracy: 0.000_1)
+        XCTAssertNil(e.vorschlag(.stueck))
+        XCTAssertEqual(PositionView.bezahlt(11.30), T("position.paid.sum", 11.30.geld))
+        XCTAssertEqual(PositionView.bezahlt(0), T("position.paid.only"))
     }
 }
 

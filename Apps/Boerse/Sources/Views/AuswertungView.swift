@@ -51,6 +51,12 @@ struct AuswertungView: View {
         .grundFlaeche()
         .unterseite()
         .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
+        .task {
+            // Nur für Bildschirmfotos: `-shotOpen kosten` tippt den Betrag je 100 € an.
+            guard Foto.an, UserDefaults.standard.string(forKey: "shotOpen") == "kosten" else { return }
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            herkunft = rechnung
+        }
     }
 
     // MARK: Von je 100 €
@@ -202,10 +208,14 @@ struct AuswertungView: View {
         .accessibilityElement(children: .contain)
     }
 
+    private var kostenJeHundert: String {
+        let wert = Rechner.depotwert(daten)
+        return Self.euroText(wert > 0 ? jahreskosten.laufend * 100 / wert : 0, stellen: 2)
+    }
+
     /// Die Zahl selbst ist die Taste zur Rechnung.
     private var kostenTaste: some View {
-        let wert = Rechner.depotwert(daten)
-        let betrag = Self.euroText(wert > 0 ? jahreskosten.laufend * 100 / wert : 0, stellen: 2)
+        let betrag = kostenJeHundert
         let text = nichtsBekannt ? T("analysis.costs.unknown") : Rechner.terFehlt(daten).fehlt > 0 ? T("analysis.costs.atleast", betrag) : betrag
         return Button { herkunft = rechnung } label: {
             Group {
@@ -232,7 +242,9 @@ struct AuswertungView: View {
             T("analysis.costs.once", k.ordergebuehren.geld),
             Rechner.terFehlt(daten).fehlt == 0 && k.fondskosten > 0 ? T("analysis.xray.funds", k.fondskosten.geld) : nil
         ]
-        return Herkunft(titel: T("analysis.costs.how"), fuss: saetze.compactMap { $0 }.joined(separator: "\n\n"))
+        // Zuerst, wie der angetippte Betrag entsteht, dann, woraus die Kosten bestehen.
+        let weg: [String] = nichtsBekannt || daten.isEmpty ? [] : ["\(k.laufend.geld) ÷ \(Rechner.depotwert(daten).geld) × 100 ≈ \(kostenJeHundert)"]
+        return Herkunft(titel: T("analysis.costs.how"), fuss: saetze.compactMap { $0 }.joined(separator: "\n\n"), rechnungen: weg)
     }
 
     @ViewBuilder

@@ -17,11 +17,20 @@ struct Herkunft: Identifiable {
     var kopf: String? = nil
     /// Die Zeile, in der genau diese Zahl steht.
     var markiert: Int?
+    /// Weitere Zeilen, wenn die Zahl eine Summe ist (zwei Gebühren).
+    var weitere: [Int] = []
     var fuss = ""
     /// Vor dieser Zeile steht eine Linie wie unter einer Rechnung.
     var summenlinie: Int? = nil
-    /// Wie sich die markierte Zahl ergibt, z. B. „5 × 126,10 € = 630,50 €“.
-    var rechnung: String? = nil
+    /// Wie sich die markierte Zahl ergibt, Zeile für Zeile: „5 × 126,10 € = 630,50 €“, „630,50 € + 1,50 € = 632,00 €“. Die letzte Zeile endet
+    /// mit der angetippten Zahl.
+    var rechnungen: [String] = []
+    var rechnung: String? { rechnungen.isEmpty ? nil : rechnungen.joined(separator: "\n") }
+
+    func istMarkiert(_ index: Int) -> Bool { index == markiert || weitere.contains(index) }
+
+    /// Die Herkunft des Betrags, der in Listen neben einer Buchung steht: was laut Beleg vom Konto abging oder dort ankam.
+    static func von(_ buchung: Buchung) -> Herkunft { von(buchung, wert: Depotblatt.ausmachend(buchung), feld: nil) }
 
     /// Herkunft eines Betrags aus einer Buchung. Handeingaben und alte Belege ohne gespeicherte Zeilen bekommen nie ein nachgemachtes Papier.
     /// `feld`: welcher Wert des Belegs gezeigt wird; `nil` für den Betrag, der auf dem Konto ankam.
@@ -31,18 +40,60 @@ struct Herkunft: Identifiable {
         guard buchung.quelle == .dokument else { return Herkunft(titel: buchung.art.titel, kopf: name, fuss: T("source.hand", tag)) }
         let texte = buchung.belegZeilen.components(separatedBy: "\n").filter { !$0.isEmpty }
         guard !texte.isEmpty else { return Herkunft(titel: buchung.art.titel, kopf: name, fuss: T("source.old", buchung.art.titel, tag)) }
-        return Herkunft(zeilen: texte.map(teile), titel: T(buchung.beispiel ? "source.demo" : "source.from", buchung.art.titel, tag), kopf: name,
-                        markiert: index(von: wert, feld: feld, in: texte), rechnung: rechnung(buchung, wert: wert))
+        var h = Herkunft(zeilen: texte.map(teile), titel: T(buchung.beispiel ? "source.demo" : "source.from", buchung.art.titel, tag), kopf: name)
+        let summanden = feld == .gebuehren ? gebuehrenzeilen(wert, in: texte) : []
+        if summanden.count > 1 {
+            h.markiert = summanden[0].zeile
+            h.weitere = summanden.dropFirst().map(\.zeile)
+            h.rechnungen = [summanden.map { $0.wert.geld }.joined(separator: " + ") + " = " + wert.geld]
+        } else {
+            h.markiert = index(von: wert, feld: feld, in: texte)
+            h.rechnungen = rechnungen(buchung, wert: wert, umgerechnet: umgerechnet(texte))
+        }
+        return h
     }
 
-    /// Nur wenn die gezeigte Zahl wirklich Stück × Kurs ist; gerundete oder umgerechnete Beträge bekommen keine Rechnung.
-    static func rechnung(_ buchung: Buchung, wert: Double) -> String? {
-        guard buchung.stueck > 0, buchung.kurs > 0, abs(buchung.betrag - wert) < 0.005,
-              abs(buchung.stueck * buchung.kurs - wert) < 0.005 else { return nil }
-        let kurs = (buchung.kurs * 100).rounded() / 100
-        // Ein Kurs mit mehr als zwei Nachkommastellen sähe als „126,10 €“ falsch aus.
-        guard abs(kurs - buchung.kurs) < 0.000_01 else { return nil }
-        return buchung.stueck.eingabe + " × " + kurs.geld + " = " + wert.geld
+    /// Stück × Kurs = Betrag, dann Gebühren und Steuern mit ihrem Vorzeichen bis zu `wert`. Jede Zeile geht auf den Cent auf, sonst steht sie
+    /// nicht da; führt keine zu `wert`, bleibt die Liste leer. `umgerechnet`: Stück × Kurs stünde in einer Währung da, die der Beleg so nicht nennt.
+    static func rechnungen(_ b: Buchung, wert: Double, umgerechnet: Bool = false) -> [String] {
+        var zeilen: [String] = []
+        if !umgerechnet, let erste = produkt(b.stueck, b.kurs, b.betrag) { zeilen.append(erste) }
+        if abs(b.betrag - wert) < 0.005 { return zeilen }
+        let abzuege: [Double]
+        switch b.art {
+        case .kauf: abzuege = [-b.gebuehren]
+        case .verkauf: abzuege = [b.gebuehren, b.steuern, b.quellensteuer]
+        case .ausschuettung: abzuege = [b.steuern, b.quellensteuer, b.gebuehren]
+        case .gebuehr, .steuer, .kapitalmassnahme: return []
+        }
+        let posten = ([b.betrag] + abzuege.map { -$0 }).filter { abs($0) >= 0.000_1 }
+        guard posten.count > 1, posten.allSatisfy({ abs($0 - Rechner.runde($0)) < 0.000_1 }), abs(posten.reduce(0, +) - wert) < 0.000_1 else { return [] }
+        let kette = posten.dropFirst().map { ($0 < 0 ? " − " : " + ") + abs($0).geld }.joined()
+        return zeilen + [posten[0].geld + kette + " = " + wert.geld]
+    }
+
+    /// „5 × 126,10 € = 630,50 €“, nur wenn es ohne Runden stimmt und der Kurs ganz dasteht.
+    static func produkt(_ stueck: Double, _ kurs: Double, _ betrag: Double) -> String? {
+        let ganz = (kurs * 10_000).rounded() / 10_000
+        guard stueck > 0, kurs > 0, abs(ganz - kurs) < 0.000_000_1, abs((stueck * 10_000).rounded() / 10_000 - stueck) < 0.000_000_1,
+              abs(stueck * kurs - betrag) < 0.000_1 else { return nil }
+        let text = abs(kurs - Rechner.runde(kurs)) < 0.000_01 ? kurs.geld : Tausender.trenne(kurs.kursGenau)
+        return stueck.eingabe + " × " + text + " = " + betrag.geld
+    }
+
+    private static func umgerechnet(_ zeilen: [String]) -> Bool {
+        zeilen.contains { DokumentLeser.waehrungen(in: $0).contains { $0 != Steuerland.aktuell.waehrung } }
+    }
+
+    /// Die Zeilen, aus denen eine Gebührensumme besteht. Leer, wenn der Leser sie nicht kennt oder die Beträge sie nicht ergeben.
+    private static func gebuehrenzeilen(_ summe: Double, in zeilen: [String]) -> [(zeile: Int, wert: Double)] {
+        let stellen = DokumentLeser.parse(text: zeilen.joined(separator: "\n")).fundstelle(.gebuehren)
+        let deutsch = DokumentLeser.einheitlich(zeilen: zeilen)
+        let teile: [(zeile: Int, wert: Double)] = stellen.compactMap { i in
+            guard deutsch.indices.contains(i), let z = DokumentLeser.zahlen(in: deutsch[i]).last else { return nil }
+            return (zeile: i, wert: z)
+        }
+        return teile.count == stellen.count && abs(teile.reduce(0) { $0 + $1.wert } - summe) < 0.005 ? teile : []
     }
 
     /// Der Depotwert steht auf keinem Beleg: gezeigt wird die Rechnung Stück × Kurs je Position.
@@ -73,13 +124,15 @@ struct Herkunft: Identifiable {
         func einzige(_ f: PruefFeld) -> Int? { e.fundstelle(f).count == 1 ? e.fundstelle(f).first : nil }
         let kurs = stelle(e.kurs, einzige(.kurs)), ausmachend = stelle(e.ausmachenderBetrag, e.zeileAusmachend)
         let betrag = stelle(e.kurswert, e.zeileKurswert) ?? stelle(e.bruttobetrag, e.zeileBrutto)
+        let gebuehr = stelle(e.gebuehren, einzige(.gebuehren))
         let zuerst: [Int?]
         switch feld {
+        case .gebuehren?: zuerst = [gebuehr, betrag, ausmachend, kurs]
         case .kurs?: zuerst = [kurs, betrag, ausmachend]
         case nil: zuerst = [ausmachend, betrag, kurs]
         default: zuerst = [betrag, ausmachend, kurs]
         }
-        let rest = [stelle(e.gebuehren, einzige(.gebuehren)), stelle(abs(e.steuern), einzige(.steuern)), stelle(e.quellensteuer, einzige(.quellensteuer))]
+        let rest = [gebuehr, stelle(abs(e.steuern), einzige(.steuern)), stelle(e.quellensteuer, einzige(.quellensteuer))]
         if let gefunden = (zuerst + rest).compactMap({ $0 }).first { return gefunden }
         let genau = DokumentLeser.einheitlich(zeilen: zeilen).enumerated().filter { eintrag in
             DokumentLeser.zahlen(in: eintrag.element).contains { abs($0 - wert) < 0.005 }
@@ -102,6 +155,8 @@ struct PapierZeile: View {
     let rechts: String
     var klein: String? = nil
     var markiert = false
+    /// Der Marker kommt von außen (das Band liegt schon hinter der Zeile): nur die kräftige Schrift.
+    var ohneMarke = false
     var blass = false
     /// Formular ohne Werte.
     var leer = false
@@ -126,7 +181,7 @@ struct PapierZeile: View {
         }
         .foregroundStyle(leer ? stil.leerWort : blass ? stil.gedaempft : stil.tinte)
         // Der Marker liegt hinter der ganzen Zeile, auch wenn sie umbricht: Keine Farbkante schneidet einen Buchstaben.
-        .background { if markiert { MarkenZug() } }
+        .background { if markiert, !ohneMarke { MarkenZug() } }
         .padding(.horizontal, 16)
         .padding(.vertical, 9)
     }
@@ -166,7 +221,7 @@ struct BelegBlatt: View {
 
     init(herkunft: Herkunft) {
         self.herkunft = herkunft
-        _hoehe = State(initialValue: herkunft.zeilen.isEmpty ? 220 : 200 + CGFloat(herkunft.zeilen.count) * 40)
+        _hoehe = State(initialValue: herkunft.zeilen.isEmpty ? 220 : 200 + CGFloat(herkunft.zeilen.count) * 40 + CGFloat(herkunft.rechnungen.count) * 30)
     }
 
     var body: some View {
@@ -190,15 +245,19 @@ struct BelegBlatt: View {
                                         // „Beträge ausblenden“ gilt auch hier.
                                         rechts: BetraegeAusblenden.aktiv && !zeile.rechts.isEmpty ? BetraegeAusblenden.platzhalter : zeile.rechts,
                                         klein: zeile.klein,
-                                        markiert: index == herkunft.markiert,
-                                        blass: zeile.klein == nil && herkunft.markiert != nil && index != herkunft.markiert)
+                                        markiert: herkunft.istMarkiert(index),
+                                        blass: zeile.klein == nil && herkunft.markiert != nil && !herkunft.istMarkiert(index))
                         }
                     }
                     .padding(.vertical, 8)
                     .papier(imBlatt: true)
                 }
-                if let rechnung = herkunft.rechnung, !BetraegeAusblenden.aktiv {
-                    Text(rechnung).font(stil.abschnitt).monospacedDigit().foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
+                if !herkunft.rechnungen.isEmpty, !BetraegeAusblenden.aktiv {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(Array(herkunft.rechnungen.enumerated()), id: \.offset) { _, zeile in
+                            Text(zeile).font(stil.abschnitt).monospacedDigit().foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
                 if !herkunft.fuss.isEmpty {
                     Text(herkunft.fuss).font(stil.text).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)

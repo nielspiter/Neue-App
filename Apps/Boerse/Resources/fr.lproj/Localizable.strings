@@ -158,7 +158,7 @@
 "payouts.last12" = "12 derniers mois";
 "payouts.permonth" = "En moyenne par mois";
 "payouts.yoc" = "Rendement sur coût d’achat";
-"payouts.figures.note" = "Calculé à partir des versements enregistrés. Ce n’est pas une recommandation.";
+"payouts.figures.note" = "Avant impôts, calculé à partir des versements enregistrés. Ce n’est pas une recommandation.";
 "booking.corporate" = "Opération sur titres";
 "field.pieces.after" = "Quantité après l’opération";
 "field.price.optional" = "Cours après (si connu)";
@@ -350,7 +350,7 @@
 "capture.head" = "Faire lire un relevé";
 "capture.line" = "Lit les avis rédigés en allemand (Allemagne, Autriche, Suisse). Vous vérifiez chaque chiffre avant l’enregistrement.";
 "capture.camera" = "Photographier le relevé";
-"capture.free.left" = "Encore %@ gratuits";
+"capture.free.left" = "Gratuit : encore %@";
 "capture.free.none" = "Lectures gratuites épuisées";
 "paywall.unlimited" = "sans limite";
 "paywall.b.documents" = "Lecture des relevés";
@@ -401,3 +401,14 @@
 "receipt.title" = "Votre document";
 "receipt.open" = "Affiche le document entier";
 "position.piece" = "%@ titre";
+
+/* Runde 9 */
+"field.date.trade" = "Date d’opération";
+"field.date.pay" = "Date de paiement";
+"check.math.entered" = "Quantité × cours = %@, la valeur saisie est %@.";
+"check.sum.off" = "Avec les frais et impôts, cela donne %1$@, le relevé indique %2$@. Veuillez vérifier.";
+"check.date.other" = "C’est la date de valeur ou une autre date du relevé. Veuillez vérifier la date d’opération.";
+"position.paid.sum" = "payé, avec %@ de frais";
+"position.paid.only" = "payé";
+"depot.order.of" = "%1$@ sur %2$@";
+"profile.tax.note" = "Règles fiscales applicables";

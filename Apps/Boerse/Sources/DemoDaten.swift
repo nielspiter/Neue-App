@@ -26,9 +26,10 @@ final class FotoZiel {
     static let shared = FotoZiel()
 
     /// Ziele, die im Erfassen liegen.
-    nonisolated static let erfassen = ["erfassen", "pruefen", "pruefen-unsicher", "pruefen-summe", "gutschrift", "hand"]
+    nonisolated static let erfassen = ["erfassen", "pruefen", "pruefen-unsicher", "pruefen-summe", "pruefen-nachfrage", "pruefen-ganz", "gutschrift",
+                                               "hand", "hand-frage"]
 
-    var wartet = Foto.an && (["auswertung", "position", "belege", "belegzeile", "summe"] + FotoZiel.erfassen)
+    var wartet = Foto.an && (["auswertung", "kosten", "position", "positionswert", "belege", "belegzeile", "summe"] + FotoZiel.erfassen)
         .contains(UserDefaults.standard.string(forKey: "shotOpen") ?? "")
     var begonnen = false
     var erreicht = false
@@ -52,8 +53,9 @@ enum Beispielbeleg {
     /// Nur für Bildschirmfotos und Tests: derselbe Beleg als gezeichnete Seite. `verwischt`: Beschriftungen, deren Wert auf dem Papier
     /// verwischt und darum wirklich nicht zu lesen ist.
     @MainActor
-    static func seite(verwischt: [String] = []) -> DokumentLeser.GelesenesDokument {
-        zeichne("Wertpapierabrechnung Kauf\n" + name + "\n" + DemoDaten.zeilen(daten), verwischt: verwischt)
+    static func seite(verwischt: [String] = [], ersetze: [String: String] = [:]) -> DokumentLeser.GelesenesDokument {
+        let zeilen = ersetze.reduce(DemoDaten.zeilen(daten)) { $0.replacingOccurrences(of: $1.key, with: $1.value) }
+        return zeichne("Wertpapierabrechnung Kauf\n" + name + "\n" + zeilen, verwischt: verwischt)
     }
 
     /// Zeichnet einen Belegtext als schmale Seite und gibt dazu, was die Texterkennung liefert: jede Zeile mit ihrer Lage.

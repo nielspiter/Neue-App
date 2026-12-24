@@ -158,7 +158,7 @@
 "payouts.last12" = "Ostatnie 12 miesięcy";
 "payouts.permonth" = "Średnio miesięcznie";
 "payouts.yoc" = "Stopa wypłat względem kosztu zakupu";
-"payouts.figures.note" = "Obliczenia na podstawie zapisanych wpływów. To nie jest rekomendacja.";
+"payouts.figures.note" = "Przed opodatkowaniem, na podstawie zapisanych wpływów. To nie jest rekomendacja.";
 "booking.corporate" = "Zdarzenie korporacyjne";
 "field.pieces.after" = "Sztuk po zmianie";
 "field.price.optional" = "Kurs po zmianie (jeśli znany)";
@@ -401,3 +401,14 @@
 "receipt.title" = "Dokument";
 "receipt.open" = "Pokazuje cały dokument";
 "position.piece" = "%@ szt.";
+
+/* Runde 9 */
+"field.date.trade" = "Data transakcji";
+"field.date.pay" = "Data wypłaty";
+"check.math.entered" = "Liczba × kurs = %@, wpisano %@.";
+"check.sum.off" = "Z opłatami i podatkami daje to %1$@, dokument podaje %2$@. Proszę sprawdzić.";
+"check.date.other" = "To data waluty lub inna data z dokumentu. Proszę sprawdzić datę transakcji.";
+"position.paid.sum" = "zapłacono, w tym opłaty: %@";
+"position.paid.only" = "zapłacono";
+"depot.order.of" = "%1$@ z %2$@";
+"profile.tax.note" = "Jakie zasady podatkowe obowiązują";

@@ -36,7 +36,8 @@ enum Depotblatt {
         switch b.art {
         case .kauf: return Rechner.runde(b.betrag + b.gebuehren)
         case .verkauf: return Rechner.runde(b.betrag - b.gebuehren - b.steuern - b.quellensteuer)
-        default: return b.betrag
+        case .ausschuettung: return Rechner.runde(Rechner.netto(b.daten))
+        case .gebuehr, .steuer, .kapitalmassnahme: return b.betrag
         }
     }
 

@@ -158,7 +158,7 @@
 "payouts.last12" = "Last 12 months";
 "payouts.permonth" = "Average per month";
 "payouts.yoc" = "Yield on cost";
-"payouts.figures.note" = "Based on recorded payments. Not a recommendation.";
+"payouts.figures.note" = "Before tax, based on recorded payments. Not a recommendation.";
 "booking.corporate" = "Corporate action";
 "field.pieces.after" = "Units after the change";
 "field.price.optional" = "Price afterwards (if known)";
@@ -350,7 +350,7 @@
 "capture.head" = "Have a slip read";
 "capture.line" = "Reads statements in German (Germany, Austria, Switzerland). You check every figure before it is saved.";
 "capture.camera" = "Photograph slip";
-"capture.free.left" = "%@ free left";
+"capture.free.left" = "Free: %@ left";
 "capture.free.none" = "Free scans used up";
 "paywall.unlimited" = "no limit";
 "paywall.b.documents" = "Reading slips";
@@ -401,3 +401,14 @@
 "receipt.title" = "Your document";
 "receipt.open" = "Shows the whole document";
 "position.piece" = "%@ unit";
+
+/* Runde 9 */
+"field.date.trade" = "Trade date";
+"field.date.pay" = "Payment date";
+"check.math.entered" = "Units × price = %@, but %@ is entered.";
+"check.sum.off" = "With fees and taxes this comes to %1$@, the slip says %2$@. Please check.";
+"check.date.other" = "This is the value date or another date on the slip. Please check the trade date.";
+"position.paid.sum" = "paid, with %@ in fees";
+"position.paid.only" = "paid";
+"depot.order.of" = "%1$@ of %2$@";
+"profile.tax.note" = "Which tax rules apply";

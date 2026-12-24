@@ -150,15 +150,21 @@ struct EntwurfFormular: View {
             .font(stil.notiz).foregroundStyle(stil.pruefen)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, -6).padding(.bottom, 8)
-        if feld == .kurs, let vorschlag = entwurf.kursVorschlag {
-            kurzTaste(T("open.take", vorschlag.kursGenau)) {
+        if let vorschlag = entwurf.vorschlag(feld) { uebernehmen(feld, vorschlag.rechnung, vorschlag.wert) }
+    }
+
+    /// Links, woher der Vorschlag kommt, rechts die Taste; bei größter Schrift die Rechnung darüber.
+    private func uebernehmen(_ feld: PruefFeld, _ rechnung: String, _ wert: Double) -> some View {
+        FlexZeile(ausrichtung: .center, abstand: 8) {
+            Text(rechnung).font(stil.zeile).monospacedDigit().foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true)
+            FlexLuecke()
+            kurzTaste(T("open.take", feld == .kurs ? wert.kursGenau : wert.geldImmer)) {
                 fokus = nil
-                entwurf.setze(.kurs, vorschlag.feld(2...4))
-                zuletzt = entwurf.offenePruefung.first ?? .kurs
+                entwurf.setze(feld, wert.feld(2...(feld == .kurs ? 4 : 2)))
+                zuletzt = entwurf.offenePruefung.first ?? feld
             }
-            .frame(maxWidth: .infinity, alignment: gross ? .leading : .trailing)
-            .padding(.top, -8)
         }
+        .padding(.top, gross ? 0 : -8)
     }
 
     private func kurzTaste(_ titel: String, aktion: @escaping () -> Void) -> some View {
@@ -185,7 +191,7 @@ struct EntwurfFormular: View {
     /// Unter einer unsicheren Zeile mit Wert: was zu tun ist, rechts die Bestätigung.
     private func bestaetigen(_ feld: PruefFeld) -> some View {
         FlexZeile(ausrichtung: .center) {
-            Text(T("check.named", entwurf.titel(feld)))
+            Text(feld == .datum && entwurf.tagIstNebentag ? T("check.date.other") : T("check.named", entwurf.titel(feld)))
                 .font(stil.zeile).foregroundStyle(stil.pruefen)
                 .fixedSize(horizontal: false, vertical: true)
             FlexLuecke()
@@ -341,7 +347,7 @@ struct EntwurfFormular: View {
             withAnimation(ruhig ? nil : .easeInOut(duration: 0.2)) { datumOffen.toggle() }
         } label: {
             FlexZeile(ausrichtung: .firstTextBaseline) {
-                beschriftung(T("field.date"))
+                beschriftung(entwurf.titel(.datum))
                 FlexLuecke()
                 if let datum = entwurf.datum {
                     Text(datum.local(date: .numeric, time: .omitted)).font(stil.zahl).monospacedDigit().foregroundStyle(stil.tinte)
@@ -360,7 +366,7 @@ struct EntwurfFormular: View {
     /// Ohne gewähltes Datum steht der Kalender nur auf dem heutigen Monat; heute selbst wählt man mit der Zeile darunter.
     private var kalender: some View {
         VStack(alignment: .leading, spacing: 0) {
-            DatePicker(T("field.date"), selection: Binding(get: { entwurf.datum ?? jetzt }, set: { waehle($0) }), displayedComponents: .date)
+            DatePicker(entwurf.titel(.datum), selection: Binding(get: { entwurf.datum ?? jetzt }, set: { waehle($0) }), displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .labelsHidden()
                 .tint(stil.akzent)
@@ -389,6 +395,7 @@ struct EntwurfFormular: View {
                 .padding(.top, 14)
                 .accessibilityLabel(T("check.math.title") + ": " + probe.text)
         }
+        if let a = entwurf.abgleich, !a.passt { hinweis(T("check.sum.off", a.gerechnet.geldImmer, a.beleg.geldImmer), pruefen: true) }
         if entwurf.art == .kapitalmassnahme { hinweis(T("capture.corporate.footer")) }
         if let fremd = entwurf.fremdwaehrung {
             hinweis(entwurf.umrechnung.map { T("capture.foreign.converted", fremd, $0.eingabe, Steuerland.aktuell.waehrung) }

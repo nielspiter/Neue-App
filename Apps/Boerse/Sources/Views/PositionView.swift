@@ -76,6 +76,12 @@ struct PositionView: View {
         .grundFlaeche()
         .unterseite()
         .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
+        .task {
+            // Nur für Bildschirmfotos: `-shotOpen positionswert` tippt die große Zahl an.
+            guard Foto.an, UserDefaults.standard.string(forKey: "shotOpen") == "positionswert" else { return }
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            herkunft = kursHerkunft
+        }
         .confirmationDialog(T("position.delete.confirm"), isPresented: $loeschenFragen, titleVisibility: .visible) {
             Button(T("position.delete"), role: .destructive) {
                 let weg = position
@@ -223,9 +229,11 @@ struct PositionView: View {
                     .monospacedDigit()
                     .foregroundStyle(stil.tinte)
                     .anchorPreference(key: Bandanker.self, value: .bounds) { [.summe: $0] }
-                    if g.weg.betrag != nil, g.verlauf.gebuehrenImEinstand > 0 {
-                        Text(T("position.paid.fees", g.verlauf.gebuehrenImEinstand.geld))
+                    // Direkt unter dem Betrag, was er ist: Oben steht der heutige Wert, hier das Bezahlte.
+                    if g.weg.betrag != nil {
+                        Text(Self.bezahlt(g.verlauf.gebuehrenImEinstand))
                             .font(stil.notiz).foregroundStyle(stil.gedaempft).fixedSize(horizontal: false, vertical: true).nebenbei()
+                            .frame(maxWidth: .infinity, alignment: schriftgroesse.isAccessibilitySize ? .leading : .trailing)
                     }
                 }
                 // Hält den Betrag genau unter den Beträgen der Belege; der Pfeil selbst fehlt, hier öffnet sich nichts.
@@ -235,9 +243,12 @@ struct PositionView: View {
             .padding(.bottom, 4)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(["= " + Stueckzahl.text(position.stueck), g.weg.betrag.map { T("position.cost") + " " + $0.geld },
-                             g.weg.betrag == nil ? nil : T("position.paid.fees", g.verlauf.gebuehrenImEinstand.geld)].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel(["= " + Stueckzahl.text(position.stueck), g.weg.betrag?.geld,
+                             g.weg.betrag == nil ? nil : Self.bezahlt(g.verlauf.gebuehrenImEinstand)].compactMap { $0 }.joined(separator: ", "))
     }
+
+    /// „bezahlt, mit 11,30 € Gebühren“, ohne Gebühren nur „bezahlt“.
+    static func bezahlt(_ gebuehren: Double) -> String { gebuehren > 0 ? T("position.paid.sum", gebuehren.geld) : T("position.paid.only") }
 
     private func schrittZeile(_ schritt: Rechner.BestandsSchritt) -> some View {
         let stueck = Stueckzahl.text(schritt.aenderung, vorzeichen: schritt.aenderung >= 0 ? "+ " : "− ")
@@ -288,16 +299,21 @@ struct PositionView: View {
     }
 
     private func zeige(_ schritt: Rechner.BestandsSchritt) {
-        if let b = buchung(zu: schritt) { herkunft = .von(b, wert: b.betrag) }
+        if let b = buchung(zu: schritt) { herkunft = .von(b) }
     }
 
-    /// Der Wert ist Stück × Kurs: gezeigt wird, woher der Kurs stammt.
+    /// Der Wert ist Stück × Kurs: gezeigt wird diese Rechnung und woher der Kurs stammt.
     private var kursHerkunft: Herkunft {
+        let weg = [Herkunft.produkt(position.stueck, position.letzterKurs, position.wert)].compactMap { $0 }
         let tag = position.kursStand.local(date: .numeric, time: .omitted)
         if !position.kursVonHand, let buchung = alleBuchungen.first(where: {
             $0.isin.uppercased() == position.isin.uppercased() && $0.art.bewegtStuecke && $0.datum == position.kursStand
-        }) { return .von(buchung, wert: position.letzterKurs, feld: .kurs) }
-        return Herkunft(fuss: T("source.price.hand", position.letzterKurs.geld, tag))
+        }) {
+            var h = Herkunft.von(buchung, wert: position.letzterKurs, feld: .kurs)
+            h.rechnungen = weg
+            return h
+        }
+        return Herkunft(titel: Kurzname.teile(position.name).name, fuss: T("source.price.hand", position.letzterKurs.geld, tag), rechnungen: weg)
     }
 
     private func betragsZeile(_ titel: String, _ zusatz: String?, _ wert: String, leicht: Bool = false) -> some View {
@@ -487,7 +503,11 @@ struct PositionAngabenView: View {
                         Text(T("input.which")).font(stil.notiz).foregroundStyle(stil.pruefen)
                         HStack(spacing: 24) {
                             ForEach(kursDeutungen, id: \.self) { wert in
-                                Button(wert.feld(2...8)) { kursText = wert.genau }.buttonStyle(.borderless).frame(minHeight: 44)
+                                Button { kursText = wert.genau } label: {
+                                    Text(wert.feld(2...8)).font(stil.zeileStark).monospacedDigit().foregroundStyle(stil.akzent)
+                                        .frame(minWidth: 44, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+                                }
+                                .buttonStyle(.borderless)
                             }
                         }
                     }

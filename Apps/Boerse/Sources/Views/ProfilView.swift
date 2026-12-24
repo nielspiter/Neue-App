@@ -105,8 +105,8 @@ struct ProfilView: View {
             }
             betragsZeile(T("profile.custodyfee"), .depotgebuehr, text: $depotgebuehrText, gilt: depotgebuehr) { depotgebuehr = $0 }
             // Der Steuerhinweis steht einen Tipp entfernt statt als Kleingedrucktes darunter.
-            knopf(T("analysis.costs.how")) {
-                erklaerung = Herkunft(titel: T("profile.section.depot"), fuss: steuerHinweis + "\n\n" + T("profile.depot.footer"))
+            knopf(T("profile.tax.note")) {
+                erklaerung = Herkunft(titel: T("profile.tax.note"), fuss: steuerHinweis + "\n\n" + T("profile.depot.footer"))
             }
             .accessibilityIdentifier("taxNote")
         }

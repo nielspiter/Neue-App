@@ -96,8 +96,8 @@ struct DepotView: View {
         guard let ziel = UserDefaults.standard.string(forKey: "shotOpen") else { return }
         try? await Task.sleep(nanoseconds: 600_000_000)
         switch ziel {
-        case "auswertung": await gehe(.auswertung)
-        case "position": await gehe(.position)
+        case "auswertung", "kosten": await gehe(.auswertung)
+        case "position", "positionswert": await gehe(.position)
         case "belege", "belegzeile": await gehe(.belege)
         case "summe": herkunft = .summe(positionen)
         default: break
@@ -640,7 +640,7 @@ struct SteuerErklaerung {
     }
 
     var wert: String {
-        freibetrag.land == .de ? freibetrag.verbraucht.geldGanz + " / " + grenze.geldGanz : freibetrag.einbehalten.geld
+        freibetrag.land == .de ? T("depot.order.of", freibetrag.verbraucht.geldGanz, grenze.geldGanz) : freibetrag.einbehalten.geld
     }
 
     private var teile: String? {

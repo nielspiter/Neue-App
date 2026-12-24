@@ -158,7 +158,7 @@
 "payouts.last12" = "Ultimi 12 mesi";
 "payouts.permonth" = "In media al mese";
 "payouts.yoc" = "Rendimento sul costo di acquisto";
-"payouts.figures.note" = "Calcolo basato sugli accrediti registrati. Non è una raccomandazione.";
+"payouts.figures.note" = "Prima delle imposte, in base agli accrediti registrati. Non è una raccomandazione.";
 "booking.corporate" = "Operazione societaria";
 "field.pieces.after" = "Quantità dopo l’operazione";
 "field.price.optional" = "Prezzo dopo (se noto)";
@@ -401,3 +401,14 @@
 "receipt.title" = "Il suo documento";
 "receipt.open" = "Mostra l’intero documento";
 "position.piece" = "%@ unità";
+
+/* Runde 9 */
+"field.date.trade" = "Data operazione";
+"field.date.pay" = "Data di pagamento";
+"check.math.entered" = "Quantità × prezzo = %@, il valore inserito è %@.";
+"check.sum.off" = "Con commissioni e imposte risultano %1$@, il documento indica %2$@. Verifichi.";
+"check.date.other" = "Questa è la data valuta o un’altra data del documento. Verifichi la data operazione.";
+"position.paid.sum" = "pagato, con %@ di commissioni";
+"position.paid.only" = "pagato";
+"depot.order.of" = "%1$@ di %2$@";
+"profile.tax.note" = "Quali regole fiscali valgono";

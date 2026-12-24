@@ -158,7 +158,7 @@
 "payouts.last12" = "Laatste 12 maanden";
 "payouts.permonth" = "Gemiddeld per maand";
 "payouts.yoc" = "Uitkeringsrendement op aankoopwaarde";
-"payouts.figures.note" = "Gebaseerd op de vastgelegde bijschrijvingen. Geen aanbeveling.";
+"payouts.figures.note" = "Vóór belasting, gebaseerd op de vastgelegde bijschrijvingen. Geen aanbeveling.";
 "booking.corporate" = "Corporate action";
 "field.pieces.after" = "Aantal na de wijziging";
 "field.price.optional" = "Koers daarna (indien bekend)";
@@ -401,3 +401,14 @@
 "receipt.title" = "Uw document";
 "receipt.open" = "Toont het hele document";
 "position.piece" = "%@ stuk";
+
+/* Runde 9 */
+"field.date.trade" = "Handelsdag";
+"field.date.pay" = "Betaaldag";
+"check.math.entered" = "Aantal × koers = %@, ingevuld is %@.";
+"check.sum.off" = "Met kosten en belastingen is dat %1$@, het afschrift noemt %2$@. Controleer dit.";
+"check.date.other" = "Dit is de valutadatum of een andere datum op het afschrift. Controleer de handelsdag.";
+"position.paid.sum" = "betaald, met %@ kosten";
+"position.paid.only" = "betaald";
+"depot.order.of" = "%1$@ van %2$@";
+"profile.tax.note" = "Welke belastingregels gelden";

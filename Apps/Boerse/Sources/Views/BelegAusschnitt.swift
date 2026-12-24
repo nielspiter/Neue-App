@@ -159,6 +159,12 @@ struct BelegAusschnitt: View {
                 .accessibilityLabel(vorgelesen(stellen))
                 .accessibilityHint(T("receipt.open"))
                 .accessibilityIdentifier("belegausschnitt")
+                .task {
+                    // Nur für ein Bildschirmfoto: `-shotOpen pruefen-ganz` tippt den Ausschnitt an.
+                    guard Foto.an, UserDefaults.standard.string(forKey: "shotOpen") == "pruefen-ganz" else { return }
+                    try? await Task.sleep(nanoseconds: 700_000_000)
+                    ganz = true
+                }
                 .sheet(isPresented: $ganz) { GanzerBeleg(seiten: entwurf.seiten, zeilen: entwurf.zeilen, start: nummer) }
         }
     }

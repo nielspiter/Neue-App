@@ -433,14 +433,15 @@ enum Rechner {
         var anzahl: Int
         /// Datum der letzten erfassten Gutschrift im Jahr.
         var letzte: Date?
+        var gebuehren: Double = 0
 
-        /// Gutgeschrieben nach Steuern.
-        var netto: Double { Rechner.runde(max(0, brutto - steuer)) }
+        /// Gutgeschrieben nach Steuern und Gebühren.
+        var netto: Double { Rechner.runde(max(0, brutto - steuer - gebuehren)) }
     }
 
-    /// Netto einer Gutschrift: Bruttobetrag minus einbehaltene Steuern (nicht unter 0).
+    /// Netto einer Gutschrift, wie es auf dem Konto ankam: Bruttobetrag minus einbehaltene Steuern und Gebühren (nicht unter 0).
     static func netto(_ buchung: BuchungsDaten) -> Double {
-        max(0, buchung.betrag - max(0, buchung.steuern) - max(0, buchung.quellensteuer))
+        max(0, buchung.betrag - max(0, buchung.steuern) - max(0, buchung.quellensteuer) - max(0, buchung.gebuehren))
     }
 
     static func ausschuettungsJahr(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> AusschuettungsJahr {
@@ -455,7 +456,7 @@ enum Rechner {
         let brutto = imJahr.reduce(0.0) { $0 + max(0, $1.betrag) }
         let steuer = imJahr.reduce(0.0) { $0 + max(0, $1.steuern) + max(0, $1.quellensteuer) }
         return AusschuettungsJahr(monate: monate, brutto: runde(brutto), steuer: runde(steuer), anzahl: imJahr.count,
-                                  letzte: imJahr.last?.datum)
+                                  letzte: imJahr.last?.datum, gebuehren: runde(imJahr.reduce(0.0) { $0 + max(0, $1.gebuehren) }))
     }
 
     /// Bereits erhaltene Ausschüttungen eines Wertpapiers (alle Jahre).

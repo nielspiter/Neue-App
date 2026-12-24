@@ -43,6 +43,13 @@ struct ErkannteAbrechnung: Equatable {
     var zeileAusmachend: Int?
     /// Das Datum stand ohne eindeutige Beschriftung da, und der Beleg nennt mehrere: nachfragen.
     var datumUnsicher = false
+    /// Gelesen wurde nicht der Handelstag, sondern Valuta, Zahltag, Ex-Tag oder ein Tag mit unbekannter Bezeichnung. Bei Kauf und Verkauf
+    /// zählt der Handelstag (auch für das Steuerjahr): Dann wird immer gefragt.
+    var datumNebentag = false
+    /// Betrag, Gebühren und Steuern ergeben nicht den ausmachenden Betrag des Belegs.
+    var abgleichOffen = false
+    /// Eine Gebühr hat keine lesbare Zahl oder steht zweimal gleich da, und kein ausmachender Betrag entscheidet, was gilt.
+    var gebuehrenUnsicher = false
 
     /// Zeilen, aus denen der Wert dieses Felds gelesen wurde. Leer, wenn er errechnet ist oder fehlt.
     func fundstelle(_ feld: PruefFeld) -> [Int] {
@@ -297,12 +304,12 @@ enum DokumentLeser {
     /// damit nie ein Dollar-Betrag als Euro erscheint.
     static func parse(text: String, heim: String = Steuerland.aktuell.waehrung) -> ErkannteAbrechnung {
         let gelesen = parse(text: text, heim: heim, kurs: nil)
-        guard let kurs = gelesen.umrechnung, probe(gelesen) == false else { return gelesen }
+        guard let kurs = gelesen.umrechnung, probe(gelesen) == false else { return angeglichen(gelesen) }
         // Manche Banken drucken „USD/EUR 1,0850“ und meinen Dollar je Euro. Passt nur der Kehrwert, gilt er, aber mit Rückfrage.
         var andersherum = parse(text: text, heim: heim, kurs: 1 / kurs)
         if probe(andersherum) == true {
             andersherum.umrechnungUnsicher = true
-            return andersherum
+            return angeglichen(andersherum)
         }
         var unklar = gelesen
         unklar.umrechnungUnsicher = true
@@ -326,6 +333,47 @@ enum DokumentLeser {
             erwartet = wert + gebuehr
         }
         return abs(erwartet - ende) <= max(0.05, ende * 0.01)
+    }
+
+    /// Betrag, Gebühren und Steuern gegen den ausmachenden Betrag des Belegs.
+    struct Abgleich: Equatable {
+        var gerechnet: Double
+        var beleg: Double
+        var passt: Bool
+    }
+
+    /// `nil`, wenn der Beleg keinen ausmachenden Betrag in Heimatwährung nennt. In Heimatwährung muss es auf den Cent aufgehen, nach einer
+    /// Umrechnung bleibt so viel Spielraum, wie ein auf vier Stellen gedruckter Kurs verursacht.
+    static func abgleich(_ e: ErkannteAbrechnung, betrag: Double?, gebuehren: Double, steuern: Double, quellensteuer: Double) -> Abgleich? {
+        guard e.ausmachendInHeim || e.fremdwaehrung == nil, let ende = e.ausmachenderBetrag, ende > 0, let betrag, betrag > 0 else { return nil }
+        let gerechnet: Double
+        switch e.art ?? .kauf {
+        case .kauf: gerechnet = betrag + gebuehren
+        case .verkauf, .ausschuettung: gerechnet = betrag - gebuehren - steuern - quellensteuer
+        case .gebuehr, .steuer, .kapitalmassnahme: return nil
+        }
+        let spielraum = e.fremdwaehrung == nil ? 0.015 : max(0.05, ende * 0.0002)
+        return Abgleich(gerechnet: Rechner.runde(gerechnet), beleg: ende, passt: abs(gerechnet - ende) <= spielraum)
+    }
+
+    /// Dasselbe mit den gelesenen Werten.
+    static func abgleich(_ e: ErkannteAbrechnung) -> Abgleich? {
+        let gelesen = e.art == .ausschuettung ? e.bruttobetrag : e.kurswert
+        var gerechnet: Double?
+        if let st = e.stueck, let k = e.kurs { gerechnet = Rechner.runde(st * k) }
+        return abgleich(e, betrag: gelesen ?? gerechnet, gebuehren: e.gebuehren ?? 0, steuern: e.steuern, quellensteuer: e.quellensteuer ?? 0)
+    }
+
+    /// Umgerechnete Beträge treffen den abgebuchten oft um Cents nicht. Es gilt, was laut Beleg vom Konto abging oder ankam.
+    private static func angeglichen(_ e: ErkannteAbrechnung) -> ErkannteAbrechnung {
+        guard e.fremdwaehrung != nil, let a = abgleich(e), a.passt else { return e }
+        let rest = Rechner.runde(a.beleg - a.gerechnet)
+        guard abs(rest) >= 0.005 else { return e }
+        var neu = e
+        if e.art == .ausschuettung { neu.bruttobetrag = e.bruttobetrag.map { Rechner.runde($0 + rest) } }
+        else { neu.kurswert = e.kurswert.map { Rechner.runde($0 + rest) } }
+        if abs(rest) > 0.04, let st = e.stueck, st > 0, let b = e.art == .ausschuettung ? neu.bruttobetrag : neu.kurswert { neu.kurs = b / st }
+        return neu
     }
 
     private static func parse(text: String, heim: String, kurs vorgabe: Double?) -> ErkannteAbrechnung {
@@ -395,14 +443,12 @@ enum DokumentLeser {
         ergebnis.quellensteuer = inHeimGerundet(quelle, .quellensteuer)
         if ergebnis.quellensteuer != nil { merke(.quellensteuer, [quelle?.zeile]) }
         let gebuehren = betraege(nach: ["provision", "ordergebühr", "orderentgelt", "transaktionsentgelt", "fremde spesen",
-                                          "fremdspesen", "börsengebühr", "handelsplatzgebühr", "maklercourtage", "xetra-entgelt",
+                                          "fremdspesen", "börsengebühr", "börsenentgelt", "börsenplatzentgelt", "börsenplatzgebühr",
+                                          "handelsplatzgebühr", "handelsplatzentgelt", "maklercourtage", "xetra-entgelt",
                                           "abwicklungsentgelt", "fremdkostenzuschlag", "fremdkosten", "spesen", "courtage",
                                           "umsatzabgabe", "handelsentgelt", "transaktionsgebühr"], in: zeilen)
-        ergebnis.gebuehren = summeInHeim(gebuehren, .gebuehren)
-        if ergebnis.gebuehren != nil { merke(.gebuehren, gebuehren.map(\.zeile)) }
         // Beim Verkauf kann die Bank Steuer aus dem Verlustausgleich gutschreiben: Das ist keine einbehaltene Steuer.
         let gutschriften = ergebnis.art == .verkauf ? steuergutschriften(zeilen) : []
-        ergebnis.steuergutschrift = summeInHeim(gutschriften, .steuern)
         let ohneBemessung = ["bemessung", "grundlage"]
         // Geleert statt entfernt, damit die Nummern der Zeilen stimmen.
         let steuerZeilen = ergebnis.art == .verkauf ? zeilen.map { istSteuergutschrift($0) ? "" : $0 } : zeilen
@@ -412,8 +458,6 @@ enum DokumentLeser {
         ergebnis.kapitalertragsteuer = inHeimGerundet(kapital, .steuern)
         ergebnis.solidaritaetszuschlag = inHeimGerundet(soli, .steuern)
         ergebnis.kirchensteuer = inHeimGerundet(kirche, .steuern)
-        // Alle Zeilen, aus denen die Steuersumme entsteht; eine Null zählt nicht mit.
-        merke(.steuern, ([kapital, soli, kirche].compactMap { $0 } + gutschriften).filter { $0.wert > 0 }.map(\.zeile))
         let brutto = betrag(nach: ["bruttobetrag", "\\bbrutto\\b", "ausschüttungsbetrag", "dividendenbetrag"], in: zeilen, letzte: true)
         ergebnis.bruttobetrag = inHeimGerundet(brutto)
         ergebnis.zeileBrutto = ergebnis.bruttobetrag == nil ? nil : brutto?.zeile.map { nummern[$0] }
@@ -439,7 +483,29 @@ enum DokumentLeser {
                 ergebnis.zeileKurswert = summe == nil ? nil : nummern[tabelle.zeile]
             }
         }
-        ergebnis.fremdwaehrung = fremd
+        // Steht dieselbe Gebühr auf zwei Seiten, zählt sie einmal, außer der ausmachende Betrag enthält sie wirklich zweimal. Zwei verschieden
+        // benannte Gebühren mit gleichem Betrag bleiben immer zwei.
+        let gebuehrEinmal = einmalig(gebuehren.gefunden), gutschriftEinmal = einmalig(gutschriften)
+        var wahl = (gebuehren: gebuehrEinmal, gutschriften: gutschriftEinmal)
+        func rechneMit(_ w: (gebuehren: [Betrag], gutschriften: [Betrag])) {
+            ergebnis.gebuehren = summeInHeim(w.gebuehren, .gebuehren)
+            ergebnis.steuergutschrift = summeInHeim(w.gutschriften, .steuern)
+            ergebnis.fremdwaehrung = fremd
+        }
+        for versuch in [(gebuehren.gefunden, gutschriften), (gebuehrEinmal, gutschriften), (gebuehren.gefunden, gutschriftEinmal)] {
+            rechneMit((gebuehren: versuch.0, gutschriften: versuch.1))
+            if abgleich(ergebnis)?.passt == true {
+                wahl = (gebuehren: versuch.0, gutschriften: versuch.1)
+                break
+            }
+        }
+        rechneMit(wahl)
+        if ergebnis.gebuehren != nil { merke(.gebuehren, wahl.gebuehren.map(\.zeile)) }
+        // Alle Zeilen, aus denen die Steuersumme entsteht; eine Null zählt nicht mit.
+        merke(.steuern, ([kapital, soli, kirche].compactMap { $0 } + wahl.gutschriften).filter { $0.wert > 0 }.map(\.zeile))
+        let probe = abgleich(ergebnis)
+        ergebnis.abgleichOffen = probe?.passt == false
+        ergebnis.gebuehrenUnsicher = probe == nil && (gebuehren.ohneZahl || gebuehrEinmal.count < gebuehren.gefunden.count)
         ergebnis.umrechnung = kursDevise
         ergebnis.ohneKurs = ohneKurs
         // Kurs in fremder Währung, Betrag aber in Heimatwährung: Kurs je Stück aus dem Betrag.
@@ -447,9 +513,10 @@ enum DokumentLeser {
            let b = ergebnis.art == .ausschuettung ? ergebnis.bruttobetrag : ergebnis.kurswert {
             ergebnis.kurs = b / st
         }
-        if let tag = datum(klein) {
+        if let tag = datum(klein, art: ergebnis.art) {
             ergebnis.datum = tag.datum
             ergebnis.datumUnsicher = !tag.eindeutig
+            ergebnis.datumNebentag = tag.nebentag
             // Diese Nummer zählt schon im ganzen Text.
             ergebnis.fundstellen[.datum] = [tag.zeile]
         }
@@ -477,7 +544,9 @@ enum DokumentLeser {
             guard hier || (i + 1 < zeilen.count && istBetragszeile(zeilen[i + 1])) else { return nil }
             let nummer = hier ? i : i + 1
             let quelle = zeilen[nummer]
-            return zahlen(in: quelle).last.map { Betrag(wert: $0, waehrung: waehrungen(in: quelle).last, zeile: nummer) }
+            return zahlen(in: quelle).last.map {
+                Betrag(wert: $0, waehrung: waehrungen(in: quelle).last, zeile: nummer, beschriftung: beschriftung(zeilen[i].lowercased()))
+            }
         }
     }
 
@@ -589,20 +658,60 @@ enum DokumentLeser {
         return t.trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: "/:-")))
     }
 
-    /// Datum nach „Schlusstag“, „Handelstag“, „Zahltag“, „Valuta“ (in dieser Rangfolge), sonst das erste Datum. Steht es erst am Anfang der
-    /// nächsten Zeile, gilt das. „Datum“ kann auch das Briefdatum sein: Nennt der Beleg mehrere Tage, ist die Lesung nicht eindeutig.
-    static func datum(_ klein: String) -> (datum: Date, zeile: Int, eindeutig: Bool)? {
-        let tag = "(\\d{1,2})\\.(\\d{1,2})\\.(\\d{4})"
-        func fund(_ t: NSTextCheckingResult, _ eindeutig: Bool) -> (datum: Date, zeile: Int, eindeutig: Bool)? {
-            guard let d = datum(t, klein), let anfang = Range(t.range(at: 1), in: klein)?.lowerBound else { return nil }
-            return (d, klein[..<anfang].filter { $0 == "\n" }.count, eindeutig)
+    /// Ein gelesener Tag und wie sicher er ist.
+    struct Tagesfund {
+        var datum: Date
+        var zeile: Int
+        /// Es gibt genau eine Lesart: Kein zweiter Tag kommt ebenso in Frage.
+        var eindeutig: Bool
+        /// Nicht der Handelstag, sondern Valuta, Zahltag, Ex-Tag oder ein Tag mit unbekannter Bezeichnung.
+        var nebentag: Bool
+    }
+
+    private static let tagMuster = "(\\d{1,2})\\.(\\d{1,2})\\.(\\d{4})"
+
+    /// Bei Kauf und Verkauf zuerst der Handelstag, bei Ausschüttungen der Zahltag; sonst ein anderer Tag, der dann als Nebentag gilt.
+    /// Steht der Tag erst am Anfang der nächsten Zeile, gilt das. „Datum“ kann auch das Briefdatum sein: Nennt der Beleg mehrere Tage,
+    /// ist die Lesung nicht eindeutig.
+    static func datum(_ klein: String, art: BuchungsArt?) -> Tagesfund? {
+        let luecke = "[^0-9\\n]{0,30}(?:\\n\\s*)?"
+        let handel = ["schlusstag", "schlußtag", "handelstag", "handelsdatum", "ausführungstag", "ausführungsdatum"].map { $0 + luecke }
+            // „Ausführung Ihres Auftrags vom …“ nennt den Tag des Auftrags, darum hier nur direkt dahinter.
+            + ["ausführung[ \\t:/-]*(?:zeit|datum|am|vom)?[ \\t:]*(?:\\n\\s*)?"]
+        let zahlung = ["zahltag", "zahlungstag", "valuta", "wertstellung"].map { $0 + luecke }, ex = ["ex-tag" + luecke]
+        let folge: [(muster: [String], nebentag: Bool, sicher: Bool)] = art == .ausschuettung
+            ? [(zahlung, true, true), (handel, false, true), (ex, true, false)]
+            : [(handel, false, true), (zahlung + ex, true, true)]
+        for gruppe in folge {
+            for muster in gruppe.muster {
+                let alle = treffer(muster + tagMuster, in: klein)
+                guard let t = alle.first, let f = fund(t, klein) else { continue }
+                let verschiedene = Set(alle.compactMap { datum($0, klein) }).count
+                return Tagesfund(datum: f.datum, zeile: f.zeile, eindeutig: gruppe.sicher && f.allein && verschiedene == 1, nebentag: gruppe.nebentag)
+            }
         }
-        for wort in ["schlusstag", "handelstag", "zahltag", "valuta", "ex-tag"] {
-            if let t = treffer(wort + "[^0-9\\n]{0,30}(?:\\n\\s*)?" + tag, in: klein).first, let f = fund(t, true) { return f }
+        let tage = Set(treffer("(?<!\\d)" + tagMuster, in: klein).compactMap { datum($0, klein) })
+        // „Buchungsdatum“ oder „Druckdatum“ ist nicht der Handelstag, ein einzelnes „Datum“ schon.
+        let rest: [(String, Bool)] = [("(?<![a-zäöüß])datum" + luecke, false), ("datum" + luecke, true), ("(?<!\\d)", true)]
+        for (muster, nebentag) in rest {
+            guard let t = treffer(muster + tagMuster, in: klein).first, let f = fund(t, klein) else { continue }
+            return Tagesfund(datum: f.datum, zeile: f.zeile, eindeutig: tage.count == 1, nebentag: nebentag)
         }
-        let tage = Set(treffer("(?<!\\d)" + tag, in: klein).compactMap { datum($0, klein) })
-        if let t = treffer("datum[^0-9\\n]{0,30}(?:\\n\\s*)?" + tag, in: klein).first, let f = fund(t, tage.count == 1) { return f }
-        return treffer("(?<!\\d)" + tag, in: klein).first.flatMap { fund($0, tage.count == 1) }
+        return nil
+    }
+
+    /// Tag und Zeile eines Treffers. `allein`: In dieser Zeile steht kein zweiter Tag, der ebenso gemeint sein kann. Das ist so bei
+    /// Spaltenköpfen („Valuta   Schlusstag“, darunter zwei Tage) und wenn zwei Tage ohne Wort dazwischen nebeneinanderstehen.
+    private static func fund(_ t: NSTextCheckingResult, _ klein: String) -> (datum: Date, zeile: Int, allein: Bool)? {
+        guard let d = datum(t, klein), let beginn = Range(t.range, in: klein)?.lowerBound,
+              let tagBeginn = Range(t.range(at: 1), in: klein)?.lowerBound else { return nil }
+        func nummer(_ stelle: String.Index) -> Int { klein[..<stelle].filter { $0 == "\n" }.count }
+        let zeile = nummer(tagBeginn), zeilen = klein.components(separatedBy: "\n")
+        guard zeilen.indices.contains(zeile) else { return nil }
+        let text = zeilen[zeile], tage = treffer(tagMuster, in: text)
+        guard Set(tage.compactMap { datum($0, text) }).count > 1 else { return (d, zeile, true) }
+        guard nummer(beginn) == zeile, let erster = Range(tage[0].range, in: text), let zweiter = Range(tage[1].range, in: text) else { return (d, zeile, false) }
+        return (d, zeile, text[erster.upperBound..<zweiter.lowerBound].contains(where: \.isLetter))
     }
 
     private static func datum(_ t: NSTextCheckingResult, _ text: String) -> Date? {
@@ -675,6 +784,8 @@ enum DokumentLeser {
         var waehrung: String?
         /// Zeile, in der die Zahl steht.
         var zeile: Int?
+        /// Buchstaben der Beschriftung davor, ohne Währung: „provision“.
+        var beschriftung: String?
     }
 
     /// Währungskürzel und -zeichen einer Zeile, von links nach rechts.
@@ -725,14 +836,37 @@ enum DokumentLeser {
         return nil
     }
 
-    /// Beträge aller Zeilen mit einer der Beschriftungen (je Zeile einmal), jeder mit seiner Währung.
-    private static func betraege(nach muster: [String], in zeilen: [String]) -> [Betrag] {
-        zeilen.enumerated().compactMap { nummer, zeile in
+    /// Beträge aller Zeilen mit einer der Beschriftungen (je Zeile einmal), jeder mit seiner Währung. Steht die Zahl erst in der nächsten
+    /// Zeile, gilt sie, wenn sie dort allein steht. `ohneZahl`: Eine kurze Zeile nennt eine Gebühr, aber es war keine Zahl zu finden.
+    private static func betraege(nach muster: [String], in zeilen: [String]) -> (gefunden: [Betrag], ohneZahl: Bool) {
+        var gefunden: [Betrag] = [], ohneZahl = false
+        for (nummer, zeile) in zeilen.enumerated() {
             let klein = zeile.lowercased()
-            guard let m = muster.first(where: { klein.contains($0) }), let bereich = klein.range(of: m) else { return nil }
-            let rest = String(klein[bereich.upperBound...])
-            return zahlen(in: rest).last.map { Betrag(wert: $0, waehrung: waehrungen(in: rest).last, zeile: nummer) }
+            guard let m = muster.first(where: { klein.contains($0) }), let bereich = klein.range(of: m) else { continue }
+            let rest = String(klein[bereich.upperBound...]), wort = beschriftung(klein)
+            if let z = zahlen(in: rest).last {
+                gefunden.append(Betrag(wert: z, waehrung: waehrungen(in: rest).last, zeile: nummer, beschriftung: wort))
+            } else if nummer + 1 < zeilen.count, istBetragszeile(zeilen[nummer + 1]), zahlen(in: zeilen[nummer + 1]).count == 1 {
+                let naechste = zeilen[nummer + 1]
+                gefunden.append(Betrag(wert: zahlen(in: naechste)[0], waehrung: waehrungen(in: naechste).last, zeile: nummer + 1, beschriftung: wort))
+            } else if klein.count <= 40 {
+                ohneZahl = true
+            }
         }
+        return (gefunden, ohneZahl)
+    }
+
+    /// Die Buchstaben vor der ersten Ziffer, ohne Währungskürzel.
+    private static func beschriftung(_ klein: String) -> String {
+        let vorn = String(klein.prefix { !$0.isNumber })
+        return ersetze("\\b(?:eur|usd|chf|gbp)\\b", in: vorn, mit: "").filter(\.isLetter)
+    }
+
+    /// Dieselbe Beschriftung mit demselben Betrag nur einmal (Belege über zwei Seiten wiederholen sie).
+    private static func einmalig(_ liste: [Betrag]) -> [Betrag] {
+        var ergebnis: [Betrag] = []
+        for b in liste where !ergebnis.contains(where: { $0.beschriftung == b.beschriftung && $0.wert == b.wert && $0.waehrung == b.waehrung }) { ergebnis.append(b) }
+        return ergebnis
     }
 
     // MARK: Belegzeilen
@@ -741,20 +875,28 @@ enum DokumentLeser {
     /// bekannten Beschriftung beginnt oder die ISIN trägt, und nichts, was nach Konto oder Person aussieht.
     static func belegZeilen(_ text: String, isin: String) -> [String] {
         let erlaubt = "^(?:stück|stueck|stk|nominale|anzahl|kurs|kurswert|ausführungskurs|provision|ordergebühr|orderentgelt|transaktionsentgelt|"
-            + "fremde spesen|fremdspesen|börsengebühr|handelsplatzgebühr|maklercourtage|xetra-entgelt|abwicklungsentgelt|spesen|courtage|"
+            + "eigene spesen|fremde spesen|fremdspesen|fremdkosten|börsengebühr|börsenentgelt|börsenplatz|handelsplatzgebühr|handelsplatzentgelt|"
+            + "maklercourtage|xetra-entgelt|abwicklungsentgelt|spesen|courtage|umsatzabgabe|transaktionsgebühr|steuergutschrift|steuererstattung|"
             + "handelsentgelt|kapitalertrag|kapest|kest|solidarit|kirchensteuer|quellensteuer|verrechnungssteuer|brutto|dividende|ausschüttung|"
-            + "ausmachender|endbetrag|devisenkurs|umrechnungskurs|schlusstag|handelstag|zahltag|valuta|gesamt|gutschriftsbetrag)"
+            + "ausmachender|endbetrag|devisenkurs|umrechnungskurs|schlusstag|schlußtag|handelstag|handelsdatum|ausführung|zahltag|"
+            + "zahlungstag|valuta|wertstellung|gesamt|total\\b|gutschriftsbetrag|gutschrift\\b|zu ihren (?:lasten|gunsten))"
         let verboten = "iban|bic|konto|depotinhaber|depot-?nr|depotnummer|kunde|inhaber|herrn|frau|strasse|straße|anschrift"
         var liste: [String] = []
-        for roh in text.components(separatedBy: .newlines) {
-            let zeile = ersetze("\\s{2,}", in: roh.trimmingCharacters(in: .whitespaces), mit: " ")
+        let alle = rohZeilen(text)
+        for (nummer, roh) in alle.enumerated() {
+            var zeile = ersetze("\\s{2,}", in: roh, mit: " ")
+            // „… EUR 2.966,90 zu Lasten Konto 123“: Der Betrag bleibt, die Kontonummer nicht.
+            zeile = ersetze("(?i)\\s+(?:zu\\s+(?:ihren\\s+)?(?:lasten|gunsten)|auf)\\s+(?:ihr(?:em|es)?\\s+|des\\s+)?konto.*$", in: zeile, mit: "")
+            // Steht die Zahl erst darunter, gehört sie mit in die Zeile.
+            if !zeile.contains(where: \.isNumber), nummer + 1 < alle.count, !treffer(erlaubt, in: zeile.lowercased()).isEmpty,
+               istBetragszeile(alle[nummer + 1]) || !treffer("^" + tagMuster, in: alle[nummer + 1]).isEmpty { zeile += " " + alle[nummer + 1] }
             let klein = zeile.lowercased()
             guard !zeile.isEmpty, zeile.count <= 90, treffer(verboten, in: klein).isEmpty else { continue }
             let kennung = !isin.isEmpty && zeile.contains(isin)
             guard kennung || !treffer(erlaubt, in: klein).isEmpty, zeile.contains(where: \.isNumber), !liste.contains(zeile) else { continue }
             liste.append(zeile)
         }
-        return Array(liste.prefix(10))
+        return Array(liste.prefix(14))
     }
 
     private static func istBetragszeile(_ zeile: String) -> Bool {

@@ -158,7 +158,7 @@
 "payouts.last12" = "Últimos 12 meses";
 "payouts.permonth" = "Média por mês";
 "payouts.yoc" = "Rendimento sobre o custo de aquisição";
-"payouts.figures.note" = "Cálculo baseado nos pagamentos registados. Não é uma recomendação.";
+"payouts.figures.note" = "Antes de impostos, com base nos pagamentos registados. Não é uma recomendação.";
 "booking.corporate" = "Evento societário";
 "field.pieces.after" = "Quantidade após a operação";
 "field.price.optional" = "Cotação após a operação (se conhecida)";
@@ -350,7 +350,7 @@
 "capture.head" = "Ler um documento";
 "capture.line" = "Lê documentos em alemão (Alemanha, Áustria, Suíça). Confirma cada número antes de guardar.";
 "capture.camera" = "Fotografar documento";
-"capture.free.left" = "Restam %@ grátis";
+"capture.free.left" = "Grátis: mais %@";
 "capture.free.none" = "Leituras gratuitas esgotadas";
 "paywall.unlimited" = "sem limite";
 "paywall.b.documents" = "Leitura de documentos";
@@ -401,3 +401,14 @@
 "receipt.title" = "O seu documento";
 "receipt.open" = "Mostra o documento completo";
 "position.piece" = "%@ unid.";
+
+/* Runde 9 */
+"field.date.trade" = "Data da operação";
+"field.date.pay" = "Data de pagamento";
+"check.math.entered" = "Quantidade × preço = %@, o valor introduzido é %@.";
+"check.sum.off" = "Com comissões e impostos resultam %1$@, o documento indica %2$@. Verifique.";
+"check.date.other" = "Esta é a data-valor ou outra data do documento. Verifique a data da operação.";
+"position.paid.sum" = "pago, com %@ de comissões";
+"position.paid.only" = "pago";
+"depot.order.of" = "%1$@ de %2$@";
+"profile.tax.note" = "Que regras fiscais se aplicam";

@@ -64,6 +64,12 @@ struct AusschuettungenView: View {
             }
             }
             .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
+            .task {
+                // Nur für Bildschirmfotos: `-shotOpen ertragszeile` tippt die neueste Gutschrift an.
+                guard Foto.an, UserDefaults.standard.string(forKey: "shotOpen") == "ertragszeile" else { return }
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                if let erste = auswertung.neuesteZuerst.first { zeige(erste) }
+            }
             .grundFlaeche()
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -71,7 +77,7 @@ struct AusschuettungenView: View {
 
     private func zeige(_ daten: BuchungsDaten) {
         guard let buchung = buchungen.first(where: { $0.daten == daten }) else { return }
-        herkunft = .von(buchung, wert: Rechner.netto(daten), feld: nil)
+        herkunft = .von(buchung)
     }
 
     /// Jede Annahme auch als Zahl, nicht nur als Säule.
@@ -278,13 +284,17 @@ struct GutschriftZeile: View {
     var body: some View {
         VStack(spacing: 0) {
             Linie()
-            FlexZeile(abstand: 8) {
-                Text(tag).font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei()
-                    .frame(width: schriftgroesse.isAccessibilitySize ? nil : tagBreite, alignment: .leading)
-                Text(name).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                FlexLuecke()
-                Text(betrag).font(stil.reiheStark).foregroundStyle(stil.tinte).fixedSize()
+            // Der Pfeil wie in jeder anderen Belegliste: Ein Tipp öffnet den Beleg.
+            HStack(spacing: 8) {
+                FlexZeile(abstand: schriftgroesse.isAccessibilitySize ? 8 : 6) {
+                    Text(tag).font(stil.zeile).foregroundStyle(stil.gedaempft).nebenbei()
+                        .frame(width: schriftgroesse.isAccessibilitySize ? nil : tagBreite, alignment: .leading)
+                    Text(name).font(stil.reihe).foregroundStyle(stil.tinte).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    FlexLuecke()
+                    Text(betrag).font(stil.reiheStark).foregroundStyle(stil.tinte).fixedSize()
+                }
+                Pfeil()
             }
             .monospacedDigit()
             .padding(.vertical, 5)

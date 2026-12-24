@@ -35,24 +35,18 @@ struct Einstieg: View {
                     .foregroundStyle(s.leise)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
-                WillkommensBild().padding(.top, Geraet.klein ? 16 : 28)
-                // Belego zeigt sofort, was es kann: Frage und Antwort zum markierten Betrag.
-                Text(T("glossary.own.fee.q", Beispielbeleg.gebuehr.geldImmer))
-                    .font(stil.kopf)
-                    .foregroundStyle(s.tinte)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .nebenbei()
-                    .padding(.top, 20)
+                // Belego zeigt sofort, was es kann: Das Band führt vom Betrag auf dem Beleg zur Frage, darunter steht die Antwort.
+                MusterBeleg().padding(.top, Geraet.klein || schriftgroesse.isAccessibilitySize ? 16 : 28)
                 Text(T("q.welcome.answer"))
                     .font(s.text)
                     .foregroundStyle(s.tinte)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 6)
+                    .padding(.top, 8)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, 20)
-            .padding(.top, Geraet.klein ? 8 : 32)
+            .padding(.top, Geraet.klein ? 8 : schriftgroesse.isAccessibilitySize ? 16 : 32)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
