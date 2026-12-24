@@ -314,7 +314,7 @@
 "carrier.otherEU" = "Une autre de l’UE, de Norvège, d’Islande ou de Suisse";
 "carrier.otherOutside" = "Une autre d’ailleurs";
 "letter.carrier" = "la compagnie aérienne effective";
-"rights.head.early" = "Avancé de plus d’une heure";
+"rights.head.early" = "Avancé de plus d’une heure";
 "rights.earlyText" = "Cela compte comme une annulation. Un droit à indemnisation dépend aussi du moment où vous avez été prévenu. Renseignez-vous auprès de la compagnie.";
 "rights.earlyTag" = "comme annulé";
 "rights.earlier" = "parti %@ plus tôt";

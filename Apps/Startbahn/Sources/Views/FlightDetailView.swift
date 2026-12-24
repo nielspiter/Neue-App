@@ -32,7 +32,7 @@ struct FlightDetailView: View {
                 if flight.isCancelled {
                     Text(T("status.cancelled")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.signal).padding(.top, 16)
                 } else {
-                    way.padding(.top, 28)
+                    way.padding(.top, typeSize.isAccessibilitySize ? 12 : 28)
                 }
                 if !facts.isEmpty {
                     VStack(spacing: 0) { ForEach(facts, id: \.0) { fact($0.0, $0.1) } }.padding(.top, 20)
@@ -79,7 +79,7 @@ struct FlightDetailView: View {
     @ViewBuilder private var way: some View {
         let day = TravelDay(flight)
         let landed = flight.arrival <= now
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: typeSize.isAccessibilitySize ? 2 : 8) {
             if !landed {
                 let next = day.next(now)
                 Text(next.title(from: now, in: next.kind == .arrival ? flight.destinationAirport?.timeZone : flight.originAirport?.timeZone))
@@ -269,8 +269,16 @@ struct FlightEditView: View {
         VStack(alignment: .leading, spacing: 0) {
             header(T("edit.mine"))
             Button { draft = FlightDraft(flight: flight) } label: {
-                SheetRow(label: T("edit.route")) {
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.muted).accessibilityHidden(true)
+                // Der Pfeil bleibt in jeder Schriftgröße rechts neben dem Text.
+                VStack(spacing: 0) {
+                    line
+                    HStack(spacing: 12) {
+                        Text(T("edit.route")).font(Typo.text(17)).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.muted).accessibilityHidden(true)
+                    }
+                    .padding(.vertical, 4).frame(minHeight: 53)
                 }
                 .contentShape(Rectangle())
             }
@@ -479,7 +487,7 @@ struct MomentField: View {
                     .environment(\.timeZone, zone ?? .current)
                     .scaleEffect(x: 1, y: 1.3)
                     // Knapp über null: unsichtbar, aber antippbar und für VoiceOver da.
-                    .opacity(0.02)
+                    .opacity(0.015)
             }
             .clipped()
     }

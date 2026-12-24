@@ -8,6 +8,11 @@ enum ShotTime {
     /// Automatisches Foto: Bewegungen zeigen sofort ihr Ende.
     static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
 
+    /// Das Foto soll ein Blatt zeigen (`-shotEdit YES`, `-shotManual YES`). Bis es offen ist, bleibt die Seite leer, damit kein Foto ohne es entsteht.
+    static var wantsSheet: Bool {
+        isShot && (UserDefaults.standard.bool(forKey: "shotEdit") || UserDefaults.standard.bool(forKey: "shotManual"))
+    }
+
     static func now(_ real: Date, before departure: Date) -> Date {
         #if DEBUG
         let hours = UserDefaults.standard.double(forKey: "shotRest"), air = UserDefaults.standard.double(forKey: "shotAir")
@@ -58,13 +63,15 @@ struct FlightsView: View {
             .navigationDestination(for: UUID.self) { id in
                 if let f = flights.first(where: { $0.uuid == id }) { FlightDetailView(flight: f) }
             }
-            .sheet(item: $completing) { f in FlightEditView(flight: f, start: Self.shotStart) { gone = f } }
+            .sheet(item: $completing) { f in FlightEditView(flight: f, start: Self.shotStart) { gone = f }.onAppear { nav.sheetSeen = true } }
             .task {
                 // Nur für Bildschirmfotos (`-shotEdit YES`): das Blatt „Ändern“ des nächsten Flugs.
                 guard ShotTime.isShot, UserDefaults.standard.bool(forKey: "shotEdit") else { return }
-                for _ in 0..<20 where completing == nil {
-                    try? await Task.sleep(for: .milliseconds(300))
+                for _ in 0..<12 where !nav.sheetSeen {
+                    try? await Task.sleep(for: .milliseconds(500))
                     completing = upcoming.first
+                    try? await Task.sleep(for: .milliseconds(1200))
+                    if !nav.sheetSeen { completing = nil }
                 }
             }
             .onChange(of: completing == nil) { _, closed in

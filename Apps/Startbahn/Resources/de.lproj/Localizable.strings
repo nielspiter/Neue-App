@@ -314,7 +314,7 @@
 "carrier.otherEU" = "Eine andere aus der EU, Norwegen, Island oder der Schweiz";
 "carrier.otherOutside" = "Eine andere von außerhalb";
 "letter.carrier" = "die ausführende Airline";
-"rights.head.early" = "Um mehr als 1 Stunde vorverlegt";
+"rights.head.early" = "Um mehr als 1 Stunde vorverlegt";
 "rights.earlyText" = "Das zählt wie eine Annullierung. Ob Geld zusteht, hängt auch davon ab, wann man es Ihnen mitgeteilt hat. Bitte bei der Airline nachfragen.";
 "rights.earlyTag" = "wie annulliert";
 "rights.earlier" = "%@ früher ab";

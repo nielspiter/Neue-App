@@ -314,7 +314,7 @@
 "carrier.otherEU" = "Another from the EU, Norway, Iceland or Switzerland";
 "carrier.otherOutside" = "Another from outside";
 "letter.carrier" = "the operating airline";
-"rights.head.early" = "Moved forward by more than 1 hour";
+"rights.head.early" = "Moved forward by more than 1 hour";
 "rights.earlyText" = "This counts as a cancellation. Whether you are owed money also depends on when you were told. Please ask the airline.";
 "rights.earlyTag" = "as if cancelled";
 "rights.earlier" = "left %@ early";

@@ -314,7 +314,7 @@
 "carrier.otherEU" = "Een andere uit de EU, Noorwegen, IJsland of Zwitserland";
 "carrier.otherOutside" = "Een andere van daarbuiten";
 "letter.carrier" = "de uitvoerende luchtvaartmaatschappij";
-"rights.head.early" = "Meer dan 1 uur vervroegd";
+"rights.head.early" = "Meer dan 1 uur vervroegd";
 "rights.earlyText" = "Dit telt als een annulering. Of u recht hebt op geld hangt ook af van wanneer u het hoorde. Vraag het na bij de maatschappij.";
 "rights.earlyTag" = "als geannuleerd";
 "rights.earlier" = "%@ eerder weg";

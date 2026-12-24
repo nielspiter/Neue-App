@@ -63,6 +63,8 @@ final class AppNav {
     var rightsFlight: UUID?
     /// Mitteilungen sind in den iPhone-Einstellungen aus, obwohl Erinnerungen gebraucht werden.
     var remindersDenied = false
+    /// Nur für Bildschirmfotos: Das verlangte Blatt ist wirklich aufgegangen.
+    var sheetSeen = false
 }
 
 /// Mitteilungen des iPhones hinter einer kleinen Schnittstelle, damit Tests Frage und Planung mitzählen können.

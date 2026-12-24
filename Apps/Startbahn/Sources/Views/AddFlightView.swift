@@ -68,6 +68,7 @@ struct AddFlightView: View {
             }
             .sheet(item: $current, onDismiss: next) { draft in
                 ManualFlightView(draft: draft, step: total > 1 ? (total - queue.count, total) : nil, onSave: save)
+                    .onAppear { nav.sheetSeen = true }
             }
             .fullScreenCover(isPresented: $showScanner, onDismiss: {
                 // Erst wenn die Kamera zu ist, das erste Eingabeblatt öffnen.
@@ -105,8 +106,12 @@ struct AddFlightView: View {
             // Erst wenn die Seite steht: Ein Blatt, das schon beim Erscheinen aufgehen soll, verschluckt iOS manchmal.
             let filled = draft
             Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(700))
-                current = filled
+                for _ in 0..<8 where !nav.sheetSeen {
+                    try? await Task.sleep(for: .milliseconds(700))
+                    current = filled
+                    try? await Task.sleep(for: .milliseconds(1200))
+                    if !nav.sheetSeen { current = nil }
+                }
             }
         }
     }

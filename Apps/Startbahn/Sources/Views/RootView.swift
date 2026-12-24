@@ -25,6 +25,7 @@ struct RootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             bar
         }
+        .opacity(ShotTime.wantsSheet && !nav.sheetSeen ? 0 : 1)
         .background(Palette.paper)
         .tint(Palette.accent)
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)

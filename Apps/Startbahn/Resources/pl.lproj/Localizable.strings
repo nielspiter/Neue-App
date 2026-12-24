@@ -314,7 +314,7 @@
 "carrier.otherEU" = "Inna z UE, Norwegii, Islandii lub Szwajcarii";
 "carrier.otherOutside" = "Inna spoza tych krajów";
 "letter.carrier" = "linii lotniczej wykonującej lot";
-"rights.head.early" = "Przyspieszony o ponad 1 godzinę";
+"rights.head.early" = "Przyspieszony o ponad 1 godzinę";
 "rights.earlyText" = "Liczy się to jak odwołanie. Prawo do pieniędzy zależy też od tego, kiedy Cię powiadomiono. Zapytaj linię lotniczą.";
 "rights.earlyTag" = "jak odwołany";
 "rights.earlier" = "wylot %@ wcześniej";

@@ -314,7 +314,7 @@
 "carrier.otherEU" = "Un’altra dell’UE, Norvegia, Islanda o Svizzera";
 "carrier.otherOutside" = "Un’altra di fuori";
 "letter.carrier" = "compagnia aerea operativa";
-"rights.head.early" = "Anticipato di oltre 1 ora";
+"rights.head.early" = "Anticipato di oltre 1 ora";
 "rights.earlyText" = "Vale come una cancellazione. Se spetta un compenso dipende anche da quando è stato avvisato. Chieda alla compagnia.";
 "rights.earlyTag" = "come cancellato";
 "rights.earlier" = "partito %@ prima";
