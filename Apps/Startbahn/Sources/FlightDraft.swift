@@ -22,7 +22,7 @@ struct ClockTime: Equatable {
 
 /// Ein Flug, den der Nutzer gerade einträgt (von Hand oder aus der Bordkarte). Zeiten bleiben leer, bis er sie eintippt:
 /// Die App erfindet keine. Uhrzeiten gelten in der Ortszeit des jeweiligen Flughafens, wie sie auf der Buchung stehen.
-struct FlightDraft: Identifiable {
+struct FlightDraft: Identifiable, Equatable {
     let id = UUID()
     var number = ""
     var from = ""
@@ -124,6 +124,8 @@ struct FlightDraft: Identifiable {
         guard let new = self.flight() else { return }
         // Andere Airline: Eine frühere Antwort zu ihrem Sitz gilt nicht mehr.
         if new.airlineCode != flight.airlineCode { flight.airlineInEU = nil }
+        // Andere Nummer oder Strecke, anderer Flug: Wer ihn durchführt, ist wieder offen.
+        if [new.number, new.origin, new.destination] != [flight.number, flight.origin, flight.destination] { flight.carrier = nil }
         flight.number = new.number
         flight.origin = new.origin
         flight.destination = new.destination

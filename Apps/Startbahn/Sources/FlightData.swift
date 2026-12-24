@@ -63,15 +63,23 @@ enum Plan {
         let gapMinutes: Int
         let walkMinutes: Int
         /// Puffer bis zum (angenommenen) Gateschluss.
-        var spareMinutes: Int { gapMinutes - walkMinutes - Plan.gateCloseMinutes }
+        var spareMinutes: Int { gapMinutes - needMinutes }
+        /// So viel braucht der Umstieg mindestens: Weg und Gateschluss.
+        var needMinutes: Int { walkMinutes + Plan.gateCloseMinutes }
+        /// So viele Minuten fehlen dazu.
+        var shortMinutes: Int { max(0, -spareMinutes) }
+        /// Der Anschluss ist weg, bevor der erste Flug ankommt.
+        var isGone: Bool { gapMinutes <= 0 }
         var buffer: Buffer { spareMinutes < 0 ? .missed : spareMinutes < 30 ? .tight : .good }
     }
 
-    /// Umstieg zwischen zwei Flügen: gleicher Flughafen, nächster Abflug innerhalb von 24 h.
+    /// Umstieg zwischen zwei Flügen: gleicher Flughafen, nächster Abflug innerhalb von 24 h. Passte er nach Plan, bleibt er auch dann
+    /// stehen, wenn der erste Flug erst nach dem Anschluss ankommt, egal wie viel später.
     static func connection(from a: Flight, to b: Flight) -> Connection? {
         guard a.destination == b.origin else { return nil }
         let gap = Int(b.departure.timeIntervalSince(a.arrival) / 60)
-        guard gap > -180, gap < 24 * 60 else { return nil }
+        let planned = b.scheduledDeparture.timeIntervalSince(a.scheduledArrival)
+        guard gap > -180 || planned >= 0, gap < 24 * 60 else { return nil }
         return Connection(airport: a.destination, gapMinutes: gap, walkMinutes: defaultConnectionMinutes)
     }
 }

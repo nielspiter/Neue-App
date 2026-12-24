@@ -94,3 +94,15 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
 - **Offen, Fristen je Land:** Belegt ist nur Deutschland. Für andere Länder nennt die App keine Zahl, nur „je nach Land auch deutlich kürzer“.
 - Verspätung trägt der Nutzer als „Neuer Abflug“ ein; die erwartete Ankunft rückt mit, die geplanten Zeiten bleiben für die Rechte stehen.
 - Satz „ab 3 Stunden gibt es Geld“, Bahn und Sprachausgabe lesen eine Regel (`Eu261.delayRule`): außerhalb der Verordnung und bei außergewöhnlichen Umständen steht nichts davon da.
+
+## Nachtrag 24.12.2026 (Runde 8)
+- **Wer fliegt, zählt:** Bei Abflug außerhalb und Ankunft in der EU gilt die Verordnung nur für eine *ausführende* Airline aus der EU, Norwegen, Island oder der Schweiz
+  (Art. 2 Buchst. b, Art. 3 Abs. 1 Buchst. b der Verordnung 261/2004). Die Flugnummer sagt das nicht. Die App fragt darum immer „Wer hat den Flug durchgeführt?“ (neues, freiwilliges Feld
+  `carrierRaw`); ohne Antwort weder Betrag noch „gilt nicht“. Entschieden wird an einer Stelle, `Eu261.applies`.
+- **Vorverlegung:** Verlegt die Airline den Flug um mehr als eine Stunde vor, gilt er als annulliert: EuGH, Urteil vom 21.12.2021, verbundene Rechtssachen C-146/20, C-188/20, C-196/20 und C-270/20.
+  Gelesen wurden am 24.12.2026 nur Zusammenfassungen (Suchtreffer: Pressemitteilung des Gerichtshofs curia.europa.eu/jcms/jcms/p1_3597323/de, lto.de, vzbv.de); der Volltext war aus der Arbeitsumgebung nicht erreichbar.
+  Darum sagt die App nur „zählt wie eine Annullierung“ und nennt keinen Betrag. **Offen:** Volltext lesen, Kürzung nach Art. 7 Abs. 2 rechtlich klären, dann über einen Betrag entscheiden.
+- Eine geschätzte Ankunft ist keine Antwort: In der Liste steht „Ankunft eintragen“, zur Summe zählt nur, was eingetragen ist.
+- Ein nach Plan passender Umstieg bleibt immer stehen: „15 min zu kurz“, und wenn der Anschluss vor der Ankunft geht, „nicht mehr zu schaffen“.
+- „Neuer Abflug“ nimmt Losfahren und Boarding mit; was beim Eintragen schon vorbei ist, bleibt stehen.
+- Rot (`Palette.danger`) nur für fehlende Umsteigezeit und Löschen, immer mit Wort.

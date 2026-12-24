@@ -26,9 +26,9 @@ final class Eu261Tests: XCTestCase {
     let day = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 11, day: 2))!
 
     func input(_ from: String, _ to: String, _ airline: String = "OS", _ d: Eu261.Disruption = .delay,
-               late: Int? = 200, notice: Int? = nil, cause: Eu261.Cause = .airline) -> Eu261.Input {
+               late: Int? = 200, notice: Int? = nil, cause: Eu261.Cause = .airline, carrier: Eu261.Carrier? = .ticket) -> Eu261.Input {
         Eu261.Input(from: from, to: to, airlineCode: airline, disruption: d, arrivalDelayMinutes: late,
-                    cancellationNoticeDays: notice, cause: cause, flightDate: day)
+                    cancellationNoticeDays: notice, cause: cause, flightDate: day, carrier: carrier)
     }
 
     func testTiers() {

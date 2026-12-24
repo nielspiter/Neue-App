@@ -38,9 +38,16 @@ enum Prefs {
     static let remindersKey = "flug.reminders"
     static let appearanceKey = "flug.appearance"
 
-    /// „Alle Daten löschen“: Sprache, Aussehen und Erinnerungs-Schalter wieder wie am ersten Tag.
+    /// Alles, was diese App und ihr Kern in den Einstellungen ablegen und was „Alle Daten löschen“ entfernt.
+    static let erased = [AppLang.key, remindersKey, appearanceKey, DemoData.seededKey, DemoData.cleanedKey,
+                         "core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown",
+                         "core.onboarding.answers", "core.onboarding.index", "core.stage", "core.aiConsent.service"]
+    /// Bleibt mit Absicht: der Testzugang (nur TestFlight), er steht wie ein Abo für den Zugang.
+    static let kept = ["core.devUnlock"]
+
+    /// „Alle Daten löschen“: alles wieder wie am ersten Tag.
     static func reset(_ defaults: UserDefaults = .standard) {
-        for key in [AppLang.key, remindersKey, appearanceKey] { defaults.removeObject(forKey: key) }
+        for key in erased { defaults.removeObject(forKey: key) }
     }
 }
 

@@ -8,10 +8,12 @@
 2-fluege-45-minuten -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.75 -shotClock 6:05
 2-fluege-30-minuten -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.5 -shotClock 6:20
 2-verspaetet -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotRest 0.75 -shotClock 7:05
+2-umstieg-geplatzt -shotStage 2 -seedDemo YES -startTab flights -shotDelay 240 -shotRest 0.75 -shotClock 10:05
 2-in-der-luft -shotStage 2 -seedDemo YES -startTab flights -shotAir 0.7 -shotClock 7:32
 2-nur-ein-flug -shotStage 2 -seedDemo YES -startTab flights -shotOnly OS88
 2b-detail -shotStage 2 -seedDemo YES -startTab flights -openNext YES -shotRest 20 -shotClock 10:50
 2d-aendern -shotStage 2 -seedDemo YES -startTab flights -shotEdit YES -shotDelay 60
+2e-aendern-rechte -shotStage 2 -seedDemo YES -startTab flights -shotEdit YES -shotDelay 60 -shotEditAt what
 3-neu -shotStage 2 -seedDemo YES -startTab add
 3b-neu-nummer -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
 3c-strecke -shotStage 2 -seedDemo YES -startTab add -shotManual YES
@@ -20,6 +22,8 @@
 4c-kein-anspruch -shotStage 2 -seedDemo YES -startTab rights -shotCase TP1271
 4d-ausserhalb-eu -shotStage 2 -seedDemo YES -startTab rights -shotCase UA12
 4e-ankunft-fehlt -shotStage 2 -seedDemo YES -startTab rights -shotCase OS455
+4f-wer-flog -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401
+4g-vorverlegt -shotStage 2 -seedDemo YES -startTab rights -shotCase OS453
 5-logbuch -shotStage 2 -seedDemo YES -startTab logbook
 6-ich -shotStage 2 -seedDemo YES -startTab me
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
@@ -33,15 +37,23 @@
 9-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-leer-groesste-schrift -shotStage 2 -startTab flights -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-detail-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -openNext YES -shotRest 20 -shotClock 10:50 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-verspaetet-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotRest 0.75 -shotClock 7:05 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-aendern-groesste-schrift -shotStage 2 -seedDemo YES -startTab flights -shotEdit YES -shotDelay 60 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-wer-flog-groesste-schrift -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-logbuch-groesste-schrift -shotStage 2 -seedDemo YES -startTab logbook -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-begruessung-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 10-fluege-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotRest 0.75 -shotClock 6:05
 10-rechte-dunkel -shotStage 2 -seedDemo YES -startTab rights
+10-verspaetet-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotRest 0.75 -shotClock 7:05
+10-aendern-dunkel -shotStage 2 -seedDemo YES -startTab flights -shotEdit YES -shotDelay 60
 10-neu-nummer-dunkel -shotStage 2 -seedDemo YES -startTab add -shotNumber OS111
 light
 # Kleines iPhone (375 breit)
 klein
 12-fluege-klein -shotStage 2 -seedDemo YES -startTab flights -shotRest 3 -shotClock 3:50
 12-begruessung-klein -shotStage 0
+12-verspaetet-klein -shotStage 2 -seedDemo YES -startTab flights -shotDelay 60 -shotRest 0.75 -shotClock 7:05
+12-aendern-klein -shotStage 2 -seedDemo YES -startTab flights -shotEdit YES -shotDelay 60
+12-wer-flog-klein -shotStage 2 -seedDemo YES -startTab rights -shotCase LH401

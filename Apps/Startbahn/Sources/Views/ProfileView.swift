@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 import PhotoCore
 
 /// „Ich“: Einstellungen (Sprache, Erinnerungen, Aussehen), Datenblatt, Abo und Rechtliches (`IchAllgemein`).
@@ -93,6 +94,8 @@ struct ProfileView: View {
 
     private func deleteAll() {
         Self.erase(context)
+        // Zugestellte Mitteilungen nennen Flug und Uhrzeit.
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         Task { await ReminderPlanner.refresh(flights: [], hasAccess: false) }
     }
 }

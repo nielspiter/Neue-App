@@ -86,7 +86,33 @@ struct TicketShape: Shape {
     }
 }
 
+/// Angaben hintereinander mit Punkt dazwischen. Passt das nicht in eine Zeile, stehen sie in zweien oder untereinander; nie endet eine
+/// Zeile mit einem losen Punkt.
+struct DotText: View {
+    let parts: [String]
+
+    init(_ parts: [String]) { self.parts = parts.filter { !$0.isEmpty } }
+
+    /// Die Fassung in zwei Zeilen; bis zu zwei Angaben stehen gleich untereinander.
+    static func lines(_ parts: [String]) -> [String] {
+        guard parts.count > 2 else { return parts }
+        let half = (parts.count + 1) / 2
+        return [parts.prefix(half), parts.dropFirst(half)].map { $0.joined(separator: " · ") }
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(parts.joined(separator: " · ")).lineLimit(1)
+            VStack(alignment: .leading, spacing: 0) { ForEach(Self.lines(parts), id: \.self) { Text($0).lineLimit(1) } }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(parts, id: \.self) { Text($0).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
+            }
+        }
+    }
+}
+
 /// Umstieg: maßstäbliche Linie von der Ankunft bis zum Abflug. Grau ist, was Weg und Gateschluss brauchen, grün die Reserve bis zum Abflug.
+/// Reicht die Zeit nicht, ist die Linie so lang wie der Mindestumstieg: Am Strich geht der Anschluss, dahinter gestrichelt, was fehlt.
 struct ConnectionStrip: View {
     let title: String
     let connection: Plan.Connection
@@ -100,28 +126,44 @@ struct ConnectionStrip: View {
         c.gapMinutes > 0 ? min(1, max(0, Double(c.spareMinutes) / Double(c.gapMinutes))) : 0
     }
 
+    /// Stelle des Abflugs auf der zu kurzen Linie. Vom fehlenden Rest bleiben immer ein paar Striche zu sehen.
+    static func cut(_ c: Plan.Connection, width: CGFloat) -> CGFloat {
+        guard c.needMinutes > 0 else { return 0 }
+        return max(0, min(width - 18, width * CGFloat(max(0, c.gapMinutes)) / CGFloat(c.needMinutes)))
+    }
+
+    /// Kommt der erste Flug an einem anderen Tag an als der Anschluss geht, steht der Tag dabei.
+    static func arrivalLabel(_ arrival: Date, next: Date, in tz: TimeZone?) -> String {
+        let sameDay = arrival.day(.dateTime.year().month().day(), in: tz) == next.day(.dateTime.year().month().day(), in: tz)
+        return arrival <= next || sameDay ? T("conn.arrive") : T("conn.arrive") + " " + arrival.shortDay(in: tz)
+    }
+
     var body: some View {
         let good = connection.buffer != .missed
         let need = connection.gapMinutes - connection.spareMinutes
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 8) {
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) { kopf.lineLimit(1); Spacer(minLength: 8); dauer.lineLimit(1) }
+                    HStack(alignment: .firstTextBaseline, spacing: 12) { kopf.lineLimit(1); Spacer(minLength: 0); dauer.lineLimit(1) }
                     VStack(alignment: .leading, spacing: 2) { kopf; dauer }
                 }
                 reserve(good: good, need: need)
-                GeometryReader { geo in
-                    ZStack(alignment: .trailing) {
-                        Capsule().fill(Palette.runwayAhead)
-                        if good { Capsule().fill(Palette.good).frame(width: max(8, geo.size.width * CGFloat(Self.share(connection)))) }
+                if good {
+                    GeometryReader { geo in
+                        ZStack(alignment: .trailing) {
+                            Capsule().fill(Palette.runwayAhead)
+                            Capsule().fill(Palette.good).frame(width: max(8, geo.size.width * CGFloat(Self.share(connection))))
+                        }
                     }
+                    .frame(height: 8)
+                } else {
+                    shortLine
                 }
-                .frame(height: 8)
             }
             .accessibilityElement(children: .combine)
             .accessibilityHint(T("conn.assume", connection.walkMinutes, Plan.gateCloseMinutes))
             FlexRow(alignment: .top, spacing: 8) {
-                moment(arrival, T("conn.arrive"), .leading)
+                moment(arrival, Self.arrivalLabel(arrival, next: next.departure, in: timeZone), .leading)
                 FlexGap()
                 // Der Anschlussflug steht nur hier und öffnet sich mit einem Tipp.
                 NavigationLink(value: next.uuid) {
@@ -140,16 +182,38 @@ struct ConnectionStrip: View {
                 // Zahl in Grün, der Bezug dahinter in Tinte.
                 Text(T("conn.reserve", connection.spareMinutes.hoursMinutes)).foregroundColor(Palette.good).font(Typo.text(15, .semibold))
                     + Text(" " + T("conn.after", need)).foregroundColor(Palette.ink).font(Typo.text(15))
+            } else if connection.isGone {
+                Text(T("conn.gone")).font(Typo.text(15, .semibold)).foregroundColor(Palette.danger)
             } else {
-                Text(T("conn.missed")).font(Typo.text(15, .semibold)).foregroundColor(Palette.ink)
+                // Was fehlt, zuerst und in Rot; der Bezug dahinter in Tinte. Vorgelesen kommt davor, was das heißt.
+                (Text(T("conn.short", connection.shortMinutes.hoursMinutes)).foregroundColor(Palette.danger).font(Typo.text(15, .semibold))
+                    + Text(" " + T("conn.shortFor", need)).foregroundColor(Palette.ink).font(Typo.text(15)))
+                    .accessibilityLabel(T("conn.missed") + ", " + T("conn.short", connection.shortMinutes.hoursMinutes) + " " + T("conn.shortFor", need))
             }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Die zu kurze Bahn: grau bis zum Abflug, dort ein Strich, dahinter gestrichelt der fehlende Rest.
+    private var shortLine: some View {
+        GeometryReader { geo in
+            let x = Self.cut(connection, width: geo.size.width), y = geo.size.height / 2
+            if x > 4 { Capsule().fill(Palette.runwayAhead).frame(width: x, height: 6).position(x: x / 2, y: y) }
+            Path { p in
+                p.move(to: CGPoint(x: x + 6, y: y))
+                p.addLine(to: CGPoint(x: geo.size.width, y: y))
+            }
+            .stroke(Palette.danger, style: StrokeStyle(lineWidth: 3, dash: [7, 4]))
+            Rectangle().fill(Palette.ink).frame(width: 2, height: 18).position(x: x + 1, y: y)
+        }
+        .frame(height: 18)
+        .accessibilityHidden(true)
+    }
+
     private var kopf: some View { Text(title).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink) }
+    /// Ist der Anschluss weg, gibt es keine Umsteigezeit mehr zu nennen.
     private var dauer: some View {
-        Text(connection.gapMinutes.hoursMinutes).font(Typo.text(17, .semibold, .headline).monospacedDigit()).foregroundStyle(Palette.ink)
+        Text(connection.isGone ? "" : connection.gapMinutes.hoursMinutes).font(Typo.text(17, .semibold, .headline).monospacedDigit()).foregroundStyle(Palette.ink)
     }
 
     private func moment(_ d: Date, _ label: String, _ align: HorizontalAlignment) -> some View {
@@ -320,6 +384,24 @@ struct TableRow<Content: View>: View {
     }
 }
 
+/// Zeile eines Eingabe-Blatts: Haarlinie, Bezeichnung links, Eingabe rechts; bei sehr großer Schrift untereinander. Mit Linie 54 pt hoch.
+struct SheetRow<Value: View>: View {
+    let label: String
+    @ViewBuilder let value: () -> Value
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle().fill(Palette.hair).frame(height: 1).accessibilityHidden(true)
+            FlexRow(spacing: 12) {
+                Text(label).font(Typo.text(17)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                FlexGap()
+                value()
+            }
+            .padding(.vertical, 4).frame(minHeight: 53)
+        }
+    }
+}
+
 /// Großer Seitentitel (Hepta Slab), linksbündig, ohne Begrüßung.
 struct PageTitle: View {
     let text: String
@@ -405,7 +487,8 @@ struct WidePass: View {
 
     let from: Side
     let to: Side
-    let note: String
+    /// Nummer, Flugzeit, Entfernung, Flugzeug.
+    let notes: [String]
     let fields: [Field]
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -417,7 +500,7 @@ struct WidePass: View {
                 if big { line(from); line(to) } else {
                     HStack(alignment: .top, spacing: 8) { side(from, true); Spacer(minLength: 0); side(to, false) }
                 }
-                Text(note).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, big ? 6 : 0)
+                DotText(notes).font(Typo.label).foregroundStyle(Palette.muted).padding(.top, big ? 6 : 0)
             }
             .padding(.horizontal, 16).padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -476,7 +559,7 @@ struct WidePass: View {
 extension WidePass {
     init(flight f: Flight) {
         func late(_ minutes: Int, _ planned: Date, _ tz: TimeZone?) -> [String] {
-            minutes >= 15 ? [T("detail.planned", planned.clock(in: tz)), "+" + minutes.hoursMinutes] : []
+            abs(minutes) >= 15 ? [T("detail.planned", planned.clock(in: tz)), (minutes > 0 ? "+" : "\u{2212}") + abs(minutes).hoursMinutes] : []
         }
         let a = f.originAirport?.timeZone, b = f.destinationAirport?.timeZone
         self.init(
@@ -484,9 +567,7 @@ extension WidePass {
                        late: late(f.departureDelayMinutes, f.scheduledDeparture, a)),
             to: Side(code: f.destination, clock: f.arrival.clock(in: b), label: T("detail.arrival"),
                      late: late(f.arrivalDelayMinutes, f.scheduledArrival, b)),
-            // Nur zwischen zwei Angaben darf die Zeile umbrechen, nie zwischen Zahl und Einheit.
-            note: [f.displayNumber, f.durationMinutes.hoursMinutes, f.distanceKm.map { $0.whole + " km" } ?? "", f.aircraft].filter { !$0.isEmpty }
-                .map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: "\u{00A0}· "),
+            notes: [f.displayNumber, f.durationMinutes.hoursMinutes, f.distanceKm.map { $0.whole + " km" } ?? "", f.aircraft],
             fields: [Field(label: T("detail.gate"), value: f.gate), Field(label: T("detail.seat"), value: f.seat),
                      Field(label: T("detail.terminal"), value: f.terminal)]
         )

@@ -124,7 +124,7 @@ struct ScalesIcon: Shape {
 enum DemoData {
     /// Merker älterer Fassungen, die beim ersten Start von selbst Beispiele angelegt haben.
     static let seededKey = "flug.seeded"
-    private static let cleanedKey = "flug.samplesCleaned"
+    static let cleanedKey = "flug.samplesCleaned"
 
     @MainActor
     static func seed(into context: ModelContext, source: FlightSource = .sample, only number: String? = nil, now: Date = .now) {
@@ -134,7 +134,7 @@ enum DemoData {
         try? context.save()
     }
 
-    /// Nur für Bildschirmfotos: ein Fall außerhalb der EU (`UA12`), einer ohne Ankunft (`OS455`), ein verspäteter nächster Abflug (`-shotDelay 60`).
+    /// Nur für Bildschirmfotos: ein Fall außerhalb der EU (`UA12`), einer ohne Ankunft (`OS455`), einer in die EU ohne Angabe, wer flog (`LH401`), ein vorverlegter (`OS453`), ein verspäteter nächster Abflug (`-shotDelay 60`).
     @MainActor
     static func seedShotCases(into context: ModelContext, number: String?, delay: Int, now: Date = .now) {
         let dep = Calendar.current.startOfDay(for: now).addingTimeInterval(-6 * 86_400 + 9 * 3600)
@@ -144,6 +144,15 @@ enum DemoData {
             context.insert(f)
         } else if number == "OS455" {
             context.insert(Flight(number: "OS455", origin: "VIE", destination: "LHR", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(150 * 60)))
+        }
+        if number == "LH401" {
+            let f = Flight(number: "LH401", origin: "JFK", destination: "FRA", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(440 * 60))
+            f.actualArrival = f.scheduledArrival.addingTimeInterval(250 * 60)
+            context.insert(f)
+        } else if number == "OS453" {
+            let f = Flight(number: "OS453", origin: "VIE", destination: "LHR", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(150 * 60))
+            f.setNewDeparture(dep.addingTimeInterval(-95 * 60))
+            context.insert(f)
         }
         if delay > 0, let next = ((try? context.fetch(FetchDescriptor<Flight>())) ?? []).filter({ $0.isUpcoming(now: now) }).min(by: { $0.departure < $1.departure }) {
             next.setNewDeparture(next.scheduledDeparture.addingTimeInterval(TimeInterval(delay * 60)))

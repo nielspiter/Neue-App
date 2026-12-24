@@ -5,6 +5,10 @@ import Foundation
 ///
 /// Grundlagen (Stand 12/2026):
 /// - Art. 3: gilt bei Abflug in der EU/EWR/Schweiz (jede Airline) oder bei Ankunft dort mit einer Airline aus der EU/EWR/Schweiz.
+///   Es zählt die Airline, die den Flug durchführt (Art. 2 b, Art. 3 (1) b), nicht die auf dem Ticket. Die Flugnummer sagt das nicht,
+///   darum fragt die App bei Abflug außerhalb und Ankunft in der EU immer; ohne Antwort weder Zusage noch Absage.
+/// - Vorverlegung um mehr als eine Stunde zählt wie eine Annullierung (EuGH, 21.12.2021, C-146/20 u. a.). Dazu nennt die App nur diesen
+///   Satz und keinen Betrag (Quelle und Grenzen in SOLL.md, Runde 8).
 /// - Art. 7(1): 250 € bis 1.500 km; 400 € innerhalb der EU über 1.500 km und sonst 1.500–3.500 km; 600 € über 3.500 km.
 /// - EuGH Sturgeon (C-402/07) und Nelson (C-581/10): Ankunft ≥ 3 h später zählt wie eine Annullierung.
 /// - Art. 7(2): Kürzung um 50 %, wenn die Ersatzbeförderung höchstens 2 h / 3 h / 4 h später ankommt (je Entfernungsstufe);
@@ -33,6 +37,16 @@ enum Eu261 {
         var titleKey: String { "cause." + rawValue }
     }
 
+    /// Wer den Flug durchgeführt hat, laut Nutzer.
+    enum Carrier: String, CaseIterable, Codable, Sendable {
+        /// Die Airline der Flugnummer selbst.
+        case ticket
+        /// Eine andere mit Sitz in der EU, Norwegen, Island oder der Schweiz.
+        case otherEU
+        /// Eine andere von außerhalb.
+        case otherOutside
+    }
+
     struct Input: Equatable, Sendable {
         var from: String
         var to: String
@@ -50,6 +64,10 @@ enum Eu261 {
         var flightDate: Date
         /// Sitz der Airline in der EU/EWR/Schweiz, wie ihn der Nutzer angegeben hat; `nil` = nicht angegeben.
         var airlineInEU: Bool?
+        /// `nil` = noch nicht beantwortet.
+        var carrier: Carrier?
+        /// Um so viele Minuten wurde der Abflug vorverlegt (0 = nicht).
+        var departureEarlierMinutes = 0
     }
 
     enum Verdict: Equatable, Sendable {
@@ -59,7 +77,7 @@ enum Eu261 {
         case depends(amount: Int)
         /// Voraussichtlich kein Anspruch.
         case none
-        /// Hängt am Sitz der Airline, und den kennt die App nicht: nachfragen statt „kein Anspruch“.
+        /// Hängt daran, wer geflogen ist oder wo diese Airline sitzt: nachfragen statt „kein Anspruch“.
         case needsAirline
         /// Annullierung mit bald angekommenem Ersatzflug: hängt an dessen Abflug, also erst fragen.
         case needsReroute
@@ -67,6 +85,8 @@ enum Eu261 {
         case ukRules
         /// Gelandet, aber niemand hat gesagt, wann: erst die Ankunft, dann ein Urteil.
         case needsArrival
+        /// Um mehr als eine Stunde vorverlegt: zählt wie eine Annullierung. Ohne Betrag.
+        case movedForward
         /// Nicht zu prüfen (Flughafen unbekannt).
         case unknown
 
@@ -74,7 +94,7 @@ enum Eu261 {
         var showsAmount: Bool {
             switch self {
             case .likely, .depends, .none: return true
-            case .needsAirline, .needsReroute, .needsArrival, .ukRules, .unknown: return false
+            case .needsAirline, .needsReroute, .needsArrival, .movedForward, .ukRules, .unknown: return false
             }
         }
 
@@ -101,7 +121,7 @@ enum Eu261 {
         var amount: Int {
             switch verdict {
             case .likely(let a), .depends(let a): return a
-            case .none, .unknown, .needsAirline, .needsReroute, .needsArrival, .ukRules: return 0
+            case .none, .unknown, .needsAirline, .needsReroute, .needsArrival, .movedForward, .ukRules: return 0
             }
         }
     }
@@ -120,12 +140,24 @@ enum Eu261 {
         return 240
     }
 
-    /// Gilt die Verordnung für diesen Flug? `nil` = hängt am unbekannten Sitz der Airline.
-    static func applies(from: Airport, to: Airport, airlineCode: String, airlineInEU: Bool? = nil) -> Bool? {
+    /// Abflug außerhalb, Ankunft in der EU: Nur dann hängt die Verordnung an der Airline, die fliegt.
+    static func asksCarrier(from: Airport?, to: Airport?) -> Bool {
+        guard let from, let to else { return false }
+        return !from.inEU261Area && to.inEU261Area
+    }
+
+    /// Gilt die Verordnung für diesen Flug? `nil` = noch offen, wer geflogen ist oder wo diese Airline sitzt. Die eine Stelle, an der das
+    /// entschieden wird: Urteil, Satz, Bahn, Vorlesetext, Liste und Summe lesen nur sie.
+    static func applies(from: Airport, to: Airport, airlineCode: String, airlineInEU: Bool? = nil, carrier: Carrier? = nil) -> Bool? {
         if from.inEU261Area { return true }
         guard to.inEU261Area else { return false }
+        switch carrier {
+        case nil: return nil
+        case .otherEU?: return true
+        case .otherOutside?: return false
         // Die Tabelle weiß es sicher; die Antwort des Nutzers zählt nur für unbekannte Kürzel.
-        return Airlines.find(airlineCode)?.euCarrier ?? airlineInEU
+        case .ticket?: return Airlines.find(airlineCode)?.euCarrier ?? airlineInEU
+        }
     }
 
     /// Was drei Stunden Verspätung bei diesem Flug wert sind. Satz, Bahn und VoiceOver lesen nur diese eine Regel,
@@ -137,7 +169,7 @@ enum Eu261 {
         case excused
         /// Sie gilt für diesen Flug nicht.
         case outside
-        /// Flughafen oder Sitz der Airline unbekannt.
+        /// Flughafen, ausführende Airline oder ihr Sitz unbekannt.
         case unclear
 
         /// Der eine Satz unter „Voraussichtlich kein Anspruch“.
@@ -152,7 +184,7 @@ enum Eu261 {
 
     static func delayRule(_ input: Input) -> DelayRule {
         guard let a = Airports.find(input.from), let b = Airports.find(input.to) else { return .unclear }
-        switch applies(from: a, to: b, airlineCode: input.airlineCode, airlineInEU: input.airlineInEU) {
+        switch applies(from: a, to: b, airlineCode: input.airlineCode, airlineInEU: input.airlineInEU, carrier: input.carrier) {
         case nil: return .unclear
         case false?: return .outside
         case true?: return input.cause == .extraordinary ? .excused : .counts
@@ -160,7 +192,7 @@ enum Eu261 {
     }
 
     /// Was bei einem kommenden Flug voraussichtlich zusteht und ab welcher Verspätung in vollen Stunden. `nil`, wenn die Verordnung nicht
-    /// gilt oder das am unbekannten Sitz der Airline hängt. Über 3.500 km gibt es den vollen Betrag erst ab vier Stunden.
+    /// gilt oder das noch an der Airline hängt. Über 3.500 km gibt es den vollen Betrag erst ab vier Stunden.
     static func promise(_ f: Flight) -> (hours: Int, amount: Int)? {
         for hours in [3, 4] {
             var input = f.rightsInput
@@ -218,10 +250,11 @@ enum Eu261 {
         let full = tier(distanceKm: d, intraEU: intraEU)
         var checks: [Check] = []
 
-        let applies = Self.applies(from: a, to: b, airlineCode: input.airlineCode, airlineInEU: input.airlineInEU)
+        let applies = Self.applies(from: a, to: b, airlineCode: input.airlineCode, airlineInEU: input.airlineInEU, carrier: input.carrier)
         checks.append(Check(key: a.inEU261Area ? "rights.check.departEU" : "rights.check.arriveEU",
                             value: applies.map { $0 ? "✓" : "✗" } ?? "?", passed: applies))
-        checks.append(Check(key: "rights.check.distance", value: "\(Int(d.rounded()))", passed: nil))
+        // Gilt die Verordnung nicht, ist die Entfernung bedeutungslos.
+        if applies != false { checks.append(Check(key: "rights.check.distance", value: "\(Int(d.rounded()))", passed: nil)) }
         func done(_ v: Verdict, reduced: Bool = false) -> Result {
             // Ohne Anspruch steht der Grund dafür oben.
             let ordered = v == .none ? checks.filter { $0.passed == false } + checks.filter { $0.passed != false } : checks
@@ -232,10 +265,10 @@ enum Eu261 {
         guard let applies else {
             // Nur nachfragen, wenn die Antwort etwas ändert.
             var asEU = input
-            asEU.airlineInEU = true
+            asEU.carrier = .otherEU
             let r = evaluate(asEU, calendar: calendar)
             if r.verdict == .needsArrival { return done(.needsArrival) }
-            return done(r.amount > 0 || r.verdict == .needsReroute ? .needsAirline : .none)
+            return done(r.amount > 0 || r.verdict == .needsReroute || r.verdict == .movedForward ? .needsAirline : .none)
         }
         guard applies else {
             // Nur bei einer Störung, die auch zählen würde: Großbritannien rechnet mit denselben Schwellen.
@@ -249,6 +282,21 @@ enum Eu261 {
             case .deniedBoarding: schwer = true
             }
             return done(schwer ? .ukRules : .none)
+        }
+
+        // Über eine Stunde vorverlegt zählt wie eine Annullierung. Wie viel dann zusteht, sagt die App nicht: Die Kürzungen für Ersatzflüge
+        // passen darauf nicht. Drei Stunden zu spät am Ziel, „kein Ersatzflug“ und 14 Tage Vorlauf rechnen weiter wie immer.
+        if input.departureEarlierMinutes > 60, input.cause != .extraordinary {
+            let early: Bool
+            switch input.disruption {
+            case .none, .delay: early = (input.arrivalDelayMinutes ?? 0) < 180
+            case .cancellation: early = input.rerouted == true && (input.cancellationNoticeDays ?? 0) < 14
+            case .deniedBoarding: early = false
+            }
+            if early {
+                checks.append(Check(key: "rights.check.early", value: Self.hm(input.departureEarlierMinutes), passed: true))
+                return done(.movedForward)
+            }
         }
 
         var reduced = false

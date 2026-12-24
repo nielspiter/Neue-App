@@ -286,8 +286,13 @@ struct ManualFlightView: View {
     /// Bestehender Flug oder Bordkarte: Nummer und Tag lassen sich hier noch ändern.
     var showsNumber = false
     let onSave: (FlightDraft) -> Void
+    /// So sah es beim Öffnen aus.
+    @State private var opened: FlightDraft?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Wischen darf nichts Getipptes und nichts Gescanntes verwerfen; dafür gibt es „Abbrechen“.
+    static func holdsInput(_ draft: FlightDraft, opened: FlightDraft?) -> Bool { draft.fromPass || (opened.map { $0 != draft } ?? false) }
 
     private var title: String {
         let number = FlightNumber.normalize(draft.number)
@@ -327,6 +332,8 @@ struct ManualFlightView: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } } }
         }
         .tint(Palette.accent)
+        .onAppear { if opened == nil { opened = draft } }
+        .interactiveDismissDisabled(Self.holdsInput(draft, opened: opened))
     }
 
     private var route: some View {
@@ -371,15 +378,7 @@ struct ManualFlightView: View {
 
     private func row<Value: View>(_ label: String, @ViewBuilder value: () -> Value) -> some View {
         let shown = value()
-        return VStack(alignment: .leading, spacing: 0) {
-            line
-            FlexRow(spacing: 12) {
-                Text(label).font(Typo.text(17)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-                FlexGap()
-                shown
-            }
-            .padding(.vertical, 4).frame(minHeight: 51)
-        }
+        return SheetRow(label: label) { shown }
     }
 
     private func local(_ label: String, _ code: String) -> String {

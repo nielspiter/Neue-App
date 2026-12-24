@@ -169,7 +169,7 @@ final class WirkungTests: XCTestCase {
 
     func testUnknownAirlineAsksForItsSeat() {
         var input = Eu261.Input(from: "JFK", to: "FRA", airlineCode: "Q9", disruption: .delay, arrivalDelayMinutes: 300,
-                                cancellationNoticeDays: nil, cause: .airline, flightDate: .now)
+                                cancellationNoticeDays: nil, cause: .airline, flightDate: .now, carrier: .ticket)
         XCTAssertEqual(Eu261.evaluate(input).verdict, .needsAirline)
         input.airlineInEU = true
         XCTAssertEqual(Eu261.evaluate(input).verdict, .likely(amount: 600))
@@ -281,12 +281,17 @@ final class WirkungTests: XCTestCase {
         f.actualArrival = f.scheduledArrival.addingTimeInterval(300 * 60)
         f.cause = .airline
         XCTAssertEqual(f.rights.verdict, .needsAirline)
+        f.carrier = .ticket
+        XCTAssertEqual(f.rights.verdict, .needsAirline, "Q9 flog selbst, ihr Sitz ist unbekannt")
         f.airlineInEU = true
         XCTAssertEqual(f.rights.verdict, .likely(amount: 600))
         var again = FlightDraft(flight: f)
         again.number = "UA 12"
         again.apply(to: f)
         XCTAssertNil(f.airlineInEU)
+        XCTAssertNil(f.carrier, "neue Nummer: Wer fliegt, ist wieder offen")
+        XCTAssertEqual(f.rights.verdict, .needsAirline)
+        f.carrier = .ticket
         XCTAssertEqual(f.rights.verdict, .none)
         // Auch eine stehen gebliebene Antwort überstimmt die Tabelle nicht.
         f.airlineInEU = true
@@ -713,11 +718,16 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(Eu261.delayRule(offen.rightsInput), .unclear)
         XCTAssertNil(offen.delayOnRunway)
         offen.airlineInEU = false
+        XCTAssertEqual(Eu261.delayRule(offen.rightsInput), .unclear, "noch offen, wer flog")
+        offen.carrier = .ticket
         XCTAssertEqual(Eu261.delayRule(offen.rightsInput), .outside)
         // Wo die Bahn steht, gibt es ab drei Stunden immer Geld, sonst nie.
         for (from, to, number) in [("JFK", "LAX", "UA12"), ("VIE", "FRA", "OS111"), ("JFK", "FRA", "UA12"), ("JFK", "FRA", "LH401"), ("IST", "DXB", "TK1"), ("LHR", "JFK", "BA1")] {
             let f = gelandet(from, to, number, late: 200)
-            XCTAssertEqual(f.delayOnRunway != nil, f.rights.amount > 0, "\(from)–\(to) \(number)")
+            for carrier in [nil, .ticket, .otherEU, .otherOutside] as [Eu261.Carrier?] {
+                f.carrier = carrier
+                XCTAssertEqual(f.delayOnRunway != nil, f.rights.amount > 0, "\(from)–\(to) \(number), \(carrier?.rawValue ?? "offen")")
+            }
         }
     }
 
@@ -749,10 +759,11 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(f.scheduledDeparture, wien(24, 6, 50))
         XCTAssertEqual(f.departureDelayMinutes, 190)
         XCTAssertEqual(f.arrival, wien(24, 11, 25), "die erwartete Ankunft rückt mit")
-        // Start: um 6:55 noch am Boden, nicht „laut Plan unterwegs“.
+        // Start: um 6:55 noch am Boden, nicht „laut Plan unterwegs“. Das Boarding ist mitgerückt und kommt als Nächstes.
         let next = TravelDay(f).next(wien(24, 6, 55))
-        XCTAssertEqual(next.kind, .departure)
-        XCTAssertEqual(next.at, wien(24, 10, 0))
+        XCTAssertEqual(next.kind, .boarding)
+        XCTAssertEqual(next.at, wien(24, 9, 20))
+        XCTAssertEqual(TravelDay(f).next(wien(24, 9, 30)).at, wien(24, 10, 0))
         XCTAssertTrue(FlightsView.details(f, connected: true).contains(T("detail.planned", "06:50")), "dort steht auch, was geplant war")
         // Erinnerungen: drei Stunden vor dem neuen Abflug.
         let plans = ReminderPlanner.plans(flights: [f], now: wien(24, 5, 0))
@@ -901,5 +912,339 @@ final class WirkungTests: XCTestCase {
         let f = Flight(number: "OS88", origin: "JFK", destination: "VIE", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(525 * 60))
         let ends = FlightsView.ends(f)
         XCTAssertEqual([ends.from.code, ends.from.clock, ends.to.code, ends.to.clock], ["JFK", "18:40", "VIE", "09:25"])
+    }
+
+    // MARK: Runde 8
+
+    /// O12: Bei Abflug außerhalb und Ankunft in der EU entscheidet, wer flog. Ohne Antwort gibt es weder Zusage noch Absage, nirgends.
+    func testTheOperatingAirlineDecides() {
+        for number in ["LH401", "UA12"] {
+            let f = gelandet("JFK", "FRA", number, late: 240)
+            XCTAssertTrue(f.asksCarrier)
+            XCTAssertEqual(f.rights.verdict, .needsAirline, number)
+            XCTAssertEqual(f.rights.amount, 0)
+            XCTAssertEqual(Eu261.delayRule(f.rightsInput), .unclear)
+            XCTAssertNil(Eu261.delayRule(f.rightsInput).noteKey, "kein „gilt nicht“")
+            XCTAssertNil(f.delayOnRunway, "keine Bahn, also auch kein Vorlesetext mit Geld")
+            XCTAssertFalse(RightsView.counts(f))
+            XCTAssertEqual(RightsView.openKey(f), "rights.airlineAsk")
+            XCTAssertNil(Eu261.promise(f))
+            XCTAssertEqual(FlightDetailView.outlook(f), T("rights.carrierAsk"))
+            f.carrier = .otherEU
+            XCTAssertEqual(f.rights.amount, 600, number)
+            XCTAssertEqual(f.delayOnRunway, 240)
+            XCTAssertTrue(RightsView.counts(f))
+            XCTAssertNil(RightsView.openKey(f))
+            XCTAssertEqual(Eu261.promise(f)?.amount, 600)
+            f.carrier = .otherOutside
+            XCTAssertEqual(f.rights.verdict, .none, number)
+            XCTAssertEqual(Eu261.delayRule(f.rightsInput), .outside)
+            XCTAssertNil(f.delayOnRunway)
+            XCTAssertFalse(RightsView.counts(f))
+            XCTAssertEqual(FlightDetailView.outlook(f), T("rights.outside"))
+        }
+        // Fliegt die Airline der Nummer selbst, gilt die Tabelle.
+        let lh = gelandet("JFK", "FRA", "LH401", late: 240), ua = gelandet("JFK", "FRA", "UA12", late: 240)
+        lh.carrier = .ticket
+        ua.carrier = .ticket
+        XCTAssertEqual(lh.rights.amount, 600)
+        XCTAssertEqual(ua.rights.verdict, .none)
+        // Wo die Antwort nichts ändert, wird nicht gefragt; ab der EU zählt sie nie.
+        XCTAssertEqual(gelandet("JFK", "FRA", "LH401", late: 20).rights.verdict, .none)
+        for carrier in [nil, .ticket, .otherEU, .otherOutside] as [Eu261.Carrier?] {
+            let ab = gelandet("VIE", "JFK", "UA12", late: 300, cause: .airline)
+            ab.carrier = carrier
+            XCTAssertFalse(ab.asksCarrier)
+            XCTAssertEqual(ab.rights.verdict, .likely(amount: 600))
+        }
+        XCTAssertNil(FlightDetailView.outlook(gelandet("JFK", "LAX", "UA12", late: nil)))
+    }
+
+    /// O12: Daten der vorigen Fassung (ohne das neue Feld) öffnen sich ohne Verlust, die Frage ist dann offen.
+    func testOldFlightsStayReadable() throws {
+        let ordner = FileManager.default.temporaryDirectory.appendingPathComponent("alt-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: ordner) }
+        let datei = ordner.appendingPathComponent("fluege.store")
+        let ab = Date(timeIntervalSinceReferenceDate: 780_000_000)
+        try autoreleasepool {
+            let c = try ModelContainer(for: AlteFassung.Flight.self, configurations: ModelConfiguration(url: datei))
+            let alt = AlteFassung.Flight()
+            alt.number = "Q912"
+            alt.origin = "JFK"
+            alt.destination = "FRA"
+            alt.scheduledDeparture = ab
+            alt.scheduledArrival = ab.addingTimeInterval(440 * 60)
+            alt.actualArrival = ab.addingTimeInterval(740 * 60)
+            alt.airlineInEU = true
+            alt.seat = "14A"
+            c.mainContext.insert(alt)
+            try c.mainContext.save()
+        }
+        let c = try ModelContainer(for: Flight.self, configurations: ModelConfiguration(url: datei))
+        let f = try XCTUnwrap(try c.mainContext.fetch(FetchDescriptor<Flight>()).first)
+        XCTAssertEqual([f.number, f.origin, f.destination, f.seat], ["Q912", "JFK", "FRA", "14A"])
+        XCTAssertEqual(f.arrivalDelayMinutes, 300)
+        XCTAssertNil(f.carrier)
+        XCTAssertEqual(f.rights.verdict, .needsAirline)
+        // Die alte Antwort zum Sitz zählt weiter, sobald feststeht, dass diese Airline flog.
+        f.carrier = .ticket
+        XCTAssertEqual(f.rights.amount, 600)
+    }
+
+    /// O13: Mehr als eine Stunde vorverlegt zählt wie eine Annullierung, ohne dass die App Geld verspricht.
+    func testMovedForwardIsNotCalledPunctual() {
+        func vor(_ minutes: Int, _ from: String = "VIE", _ to: String = "LHR", _ number: String = "OS453") -> Flight {
+            let f = gelandet(from, to, number, late: nil)
+            f.setNewDeparture(f.scheduledDeparture.addingTimeInterval(TimeInterval(-minutes * 60)))
+            return f
+        }
+        let f = vor(95)
+        XCTAssertEqual(f.rights.verdict, .movedForward)
+        XCTAssertEqual(f.rights.amount, 0)
+        XCTAssertFalse(f.rights.verdict.showsAmount)
+        XCTAssertEqual(f.rights.checks.last, Eu261.Check(key: "rights.check.early", value: "1 h 35 min", passed: true))
+        XCTAssertNil(f.delayOnRunway)
+        XCTAssertFalse(RightsView.counts(f))
+        XCTAssertNil(RightsView.openKey(f))
+        XCTAssertEqual(RightsView.summary(f), T("rights.earlier", "1 h 35 min"))
+        XCTAssertEqual(FlightsView.planned(f), T("detail.planned", f.scheduledDeparture.clock(in: f.originAirport?.timeZone)), "was geplant war, steht auch hier")
+        XCTAssertTrue(f.isRightsCase(now: f.departure.addingTimeInterval(-3600)))
+        // Genau eine Stunde ist noch nicht „mehr als“.
+        XCTAssertNotEqual(vor(60).rights.verdict, .movedForward)
+        XCTAssertEqual(vor(61).rights.verdict, .movedForward)
+        // Unwetter: kein Hinweis auf Geld. Außerhalb der EU auch nicht, und wer flog, entscheidet zuerst.
+        f.cause = .extraordinary
+        XCTAssertEqual(f.rights.verdict, .none)
+        XCTAssertEqual(vor(95, "JFK", "LAX", "UA12").rights.verdict, .none)
+        XCTAssertEqual(vor(95, "JFK", "FRA", "LH401").rights.verdict, .needsAirline)
+        // Trotzdem drei Stunden zu spät am Ziel: Das rechnet wie jede Verspätung.
+        let spaet = vor(95)
+        spaet.actualArrival = spaet.scheduledArrival.addingTimeInterval(200 * 60)
+        XCTAssertEqual(spaet.rights.amount, 250)
+        // Als Annullierung eingetragen: mit dem früheren Flug geflogen bleibt es ohne Betrag, ohne Ersatzflug gilt die volle Stufe,
+        // ab 14 Tagen Vorlauf nichts.
+        let weg = vor(95)
+        weg.disruption = .cancellation
+        weg.cancellationNoticeDays = 3
+        XCTAssertEqual(weg.rights.verdict, .needsReroute)
+        weg.rerouted = true
+        XCTAssertEqual(weg.rights.verdict, .movedForward)
+        weg.rerouted = false
+        XCTAssertEqual(weg.rights.amount, 250)
+        weg.rerouted = true
+        weg.cancellationNoticeDays = 14
+        XCTAssertEqual(weg.rights.verdict, .none)
+    }
+
+    /// O14: Eine geschätzte Ankunft sieht nirgends fertig aus.
+    func testEstimatedArrivalStaysAnOpenQuestion() {
+        let f = gelandet("VIE", "FRA", "OS111", late: nil)
+        for minutes in [100, 200] {
+            f.setNewDeparture(f.scheduledDeparture.addingTimeInterval(TimeInterval(minutes * 60)))
+            XCTAssertTrue(f.arrivalIsEstimate)
+            XCTAssertTrue(f.awaitsArrival)
+            XCTAssertEqual(RightsView.openKey(f), "rights.addArrival", "\(minutes) Minuten geschätzt")
+            XCTAssertFalse(RightsView.counts(f), "zählt nicht zur Summe")
+        }
+        f.setArrival(f.scheduledArrival.addingTimeInterval(200 * 60))
+        XCTAssertNil(RightsView.openKey(f))
+        XCTAssertTrue(RightsView.counts(f))
+        // Wo die Verordnung nicht gilt, fragt niemand nach der Ankunft.
+        let usa = gelandet("JFK", "LAX", "UA12", late: nil)
+        usa.setNewDeparture(usa.scheduledDeparture.addingTimeInterval(100 * 60))
+        XCTAssertFalse(usa.awaitsArrival)
+        XCTAssertNil(RightsView.openKey(usa))
+    }
+
+    /// OS 111 Wien–Frankfurt und LH 400 Frankfurt–New York mit 110 Minuten Umstieg; `night`: der Anschluss geht kurz vor Mitternacht.
+    private func reise(night: Bool = false) -> (Flight, Flight) {
+        let ab = night ? wien(24, 20, 35) : wien(24, 6, 50)
+        let a = Flight(number: "OS111", origin: "VIE", destination: "FRA", scheduledDeparture: ab, scheduledArrival: ab.addingTimeInterval(85 * 60))
+        let b = Flight(number: "LH400", origin: "FRA", destination: "JFK", scheduledDeparture: ab.addingTimeInterval(195 * 60), scheduledArrival: ab.addingTimeInterval(725 * 60))
+        return (a, b)
+    }
+
+    /// O15, D1: Wie viel fehlt, stimmt auf die Minute, und ein verpasster Umstieg bleibt stehen, auch über Mitternacht und zwischen zwei Zeitzonen.
+    func testMissedConnectionStaysAndCountsTheMissingMinutes() throws {
+        for night in [false, true] {
+            for (late, gap, short, gone) in [(0, 110, 0, false), (45, 65, 0, false), (46, 64, 1, false), (60, 50, 15, false), (110, 0, 65, true), (240, -130, 195, true), (600, -490, 555, true)] {
+                let (a, b) = reise(night: night)
+                a.setNewDeparture(a.scheduledDeparture.addingTimeInterval(TimeInterval(late * 60)))
+                let c = try XCTUnwrap(Plan.connection(from: a, to: b), "\(late) Minuten später")
+                XCTAssertEqual(c.gapMinutes, gap)
+                XCTAssertEqual(c.needMinutes, 65)
+                XCTAssertEqual(c.shortMinutes, short)
+                XCTAssertEqual(c.isGone, gone)
+                XCTAssertEqual(c.buffer == .missed, short > 0)
+            }
+        }
+        // Zwei Zeitzonen: New York–Wien, dann Wien–Frankfurt. Der Anschluss geht 10:35, die Verspätung bringt die Ankunft auf 12:25.
+        var ny = Calendar(identifier: .gregorian)
+        ny.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        let ab = try XCTUnwrap(ny.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 18, minute: 40)))
+        let a = Flight(number: "OS88", origin: "JFK", destination: "VIE", scheduledDeparture: ab, scheduledArrival: ab.addingTimeInterval(525 * 60))
+        let b = Flight(number: "OS121", origin: "VIE", destination: "FRA", scheduledDeparture: wien(24, 10, 35), scheduledArrival: wien(24, 12, 5))
+        XCTAssertEqual(Plan.connection(from: a, to: b)?.gapMinutes, 70)
+        XCTAssertEqual(Plan.connection(from: a, to: b)?.shortMinutes, 0)
+        a.setNewDeparture(ab.addingTimeInterval(20 * 60))
+        XCTAssertEqual(Plan.connection(from: a, to: b)?.shortMinutes, 15)
+        a.setNewDeparture(ab.addingTimeInterval(180 * 60))
+        let weg = try XCTUnwrap(Plan.connection(from: a, to: b))
+        XCTAssertTrue(weg.isGone)
+        XCTAssertEqual(weg.gapMinutes, -110)
+        // Der Tag steht nur dabei, wenn die Ankunft auf einen anderen fällt als der Abflug des Anschlusses.
+        let tz = TimeZone(identifier: "Europe/Vienna")
+        XCTAssertEqual(ConnectionStrip.arrivalLabel(a.arrival, next: b.departure, in: tz), T("conn.arrive"))
+        XCTAssertEqual(ConnectionStrip.arrivalLabel(wien(25, 0, 40), next: wien(24, 23, 50), in: tz), T("conn.arrive") + " " + wien(25, 0, 40).shortDay(in: tz))
+        XCTAssertEqual(ConnectionStrip.arrivalLabel(wien(24, 23, 0), next: wien(25, 0, 50), in: tz), T("conn.arrive"), "ein Umstieg über Mitternacht, der klappt")
+        // Zwei Flüge, die schon nach Plan nicht zusammengehören, sind weiter kein Umstieg.
+        let (frueh, _) = reise()
+        let gestern = Flight(number: "LH1", origin: "FRA", destination: "HAM", scheduledDeparture: wien(23, 9, 0), scheduledArrival: wien(23, 10, 0))
+        XCTAssertNil(Plan.connection(from: frueh, to: gestern))
+    }
+
+    /// D1: Der Strich sitzt im Maßstab (50 von 65 Minuten); vom fehlenden Rest bleibt immer etwas zu sehen.
+    func testShortRunwayIsToScale() {
+        func cut(_ gap: Int) -> CGFloat { ConnectionStrip.cut(Plan.Connection(airport: "FRA", gapMinutes: gap, walkMinutes: 45), width: 357) }
+        XCTAssertEqual(cut(50), 357 * 50 / 65, accuracy: 0.01)
+        XCTAssertEqual(cut(64), 339)
+        XCTAssertEqual(cut(0), 0)
+        XCTAssertEqual(cut(-130), 0)
+    }
+
+    /// O16: Was im Blatt steht, geht beim Wegwischen nicht verloren, und Unsinn wird nicht übernommen.
+    func testArrivalFromTheSheet() {
+        let f = Flight(number: "OS 111", origin: "VIE", destination: "FRA", scheduledDeparture: wien(24, 6, 50), scheduledArrival: wien(24, 8, 15))
+        f.setArrival(wien(24, 8, 25))
+        XCTAssertEqual(f.actualArrival, wien(24, 8, 25))
+        XCTAssertEqual(f.disruption, .none)
+        f.setArrival(wien(24, 11, 30))
+        XCTAssertEqual(f.disruption, .delay)
+        // Vor dem Abflug, auch vor dem neuen, ist niemand angekommen.
+        f.setArrival(wien(24, 6, 50))
+        XCTAssertNil(f.actualArrival)
+        f.setNewDeparture(wien(24, 9, 0))
+        f.setArrival(wien(24, 8, 15))
+        XCTAssertNil(f.actualArrival)
+        XCTAssertEqual(f.arrival, wien(24, 10, 25), "dann gilt weiter die geschätzte")
+        f.setArrival(nil)
+        XCTAssertNil(f.actualArrival)
+        // Annulliert: Der Ersatzflug darf früher gelandet sein, und dass es ihn gab, ist damit gesagt.
+        let weg = Flight(number: "OS 111", origin: "VIE", destination: "FRA", scheduledDeparture: wien(24, 6, 50), scheduledArrival: wien(24, 8, 15))
+        weg.disruption = .cancellation
+        weg.setArrival(wien(23, 21, 0))
+        XCTAssertEqual(weg.actualArrival, wien(23, 21, 0))
+        XCTAssertEqual(weg.rerouted, true)
+        // „Strecke und Zeiten“: Wischen sperrt, sobald etwas getippt oder gescannt ist.
+        let d = FlightDraft(number: "OS 111", day: wien(24, 12, 0))
+        XCTAssertFalse(ManualFlightView.holdsInput(d, opened: d))
+        var getippt = d
+        getippt.depText = "06"
+        XCTAssertTrue(ManualFlightView.holdsInput(getippt, opened: d))
+        var gescannt = d
+        gescannt.fromPass = true
+        XCTAssertTrue(ManualFlightView.holdsInput(gescannt, opened: gescannt))
+    }
+
+    /// D2, O16: Losfahren und Boarding rücken mit dem neuen Abflug mit und wieder zurück; am Rad drehen addiert nichts auf.
+    func testDayMovesWithTheNewDeparture() {
+        let f = Flight(number: "OS 111", origin: "VIE", destination: "FRA", scheduledDeparture: wien(24, 6, 50), scheduledArrival: wien(24, 8, 15))
+        f.leaveAt = wien(24, 4, 20)
+        f.boardingAt = wien(24, 6, 10)
+        let vorher = f.dayBase(now: wien(24, 3, 0))
+        for minute in [51, 55, 40, 50] { f.setNewDeparture(wien(24, 7, minute), from: vorher) }
+        XCTAssertEqual([f.leaveAt, f.boardingAt, f.arrival], [wien(24, 5, 20), wien(24, 7, 10), wien(24, 9, 15)])
+        XCTAssertNil(FlightEditView.offRunway(f))
+        f.setNewDeparture(nil, from: vorher)
+        XCTAssertEqual([f.leaveAt, f.boardingAt, f.arrival], [wien(24, 4, 20), wien(24, 6, 10), wien(24, 8, 15)])
+        // Schon unterwegs: Losfahren bleibt stehen, das Boarding rückt.
+        f.setNewDeparture(wien(24, 9, 50), from: f.dayBase(now: wien(24, 5, 30)))
+        XCTAssertEqual([f.leaveAt, f.boardingAt], [wien(24, 4, 20), wien(24, 9, 10)])
+        XCTAssertEqual(TravelDay(f).next(wien(24, 5, 31)).at, wien(24, 9, 10), "nicht noch einmal „Los“")
+        // Eine Zeit nach dem Abflug wird im Blatt genannt statt still vom Start zu verschwinden.
+        f.setNewDeparture(nil, from: f.dayBase(now: wien(24, 9, 30)))
+        XCTAssertEqual(f.boardingAt, wien(24, 9, 10))
+        XCTAssertEqual(FlightEditView.offRunway(f), T("edit.boarding"))
+    }
+
+    /// O17: Der Grund für Datei-Zeitstempel ist angegeben; gesammelt wird nichts.
+    func testPrivacyManifestIsComplete() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let liste = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: Any])
+        XCTAssertEqual(liste["NSPrivacyTracking"] as? Bool, false)
+        XCTAssertEqual((liste["NSPrivacyCollectedDataTypes"] as? [Any])?.count, 0)
+        let zugriffe = try XCTUnwrap(liste["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        let zeit = zugriffe.first { $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryFileTimestamp" }
+        XCTAssertEqual(zeit?["NSPrivacyAccessedAPITypeReasons"] as? [String], ["C617.1"])
+    }
+
+    /// O18: Nach „Alle Daten löschen“ steht kein Schlüssel der App mehr da, außer dem, der mit Absicht bleibt.
+    func testDeleteAllLeavesNoKeyBehind() throws {
+        let suite = "test.alles.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        for key in Prefs.erased + Prefs.kept { store.set("x", forKey: key) }
+        let container = try ModelContainer(for: Flight.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        ProfileView.erase(container.mainContext, defaults: store)
+        XCTAssertEqual(Set((store.persistentDomain(forName: suite) ?? [:]).keys), Set(Prefs.kept))
+        // Was die laufende App wirklich abgelegt hat, muss in einer der beiden Listen stehen.
+        let bekannt = Set(Prefs.erased + Prefs.kept)
+        let eigene = (UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:]).keys
+            .filter { $0.hasPrefix("flug.") || $0.hasPrefix("core.") || $0.hasPrefix("app.") }
+        XCTAssertEqual(eigene.filter { !bekannt.contains($0) }, [])
+    }
+
+    /// D3, D4: Ohne EU-Bezug keine Entfernung; Angaben brechen nur zwischen zwei Teilen um, nie mit einem Punkt am Ende.
+    func testOnlyWhatMattersAndNoLooseDots() {
+        XCTAssertEqual(gelandet("JFK", "LAX", "UA12", late: 240).rights.checks.map(\.key), ["rights.check.arriveEU"])
+        XCTAssertTrue(gelandet("VIE", "LIS", "TP1271", late: 12).rights.checks.contains { $0.key == "rights.check.distance" })
+        XCTAssertEqual(DotText.lines(["OS 111", "1 h 25 min", "621 km", "A320"]), ["OS 111 · 1 h 25 min", "621 km · A320"])
+        XCTAssertEqual(DotText.lines(["OS 111", "1 h 25 min", "621 km"]), ["OS 111 · 1 h 25 min", "621 km"])
+        XCTAssertEqual(DotText.lines(["OS 111", "1 h 25 min"]), ["OS 111", "1 h 25 min"])
+        XCTAssertEqual(DotText(["", "a", ""]).parts, ["a"])
+    }
+}
+
+/// Der Speicher, wie ihn die Fassung vor Runde 8 angelegt hat: ohne die Angabe, wer fliegt.
+enum AlteFassung {
+    @Model
+    final class Flight {
+        var uuid: UUID = UUID()
+        var number: String = ""
+        var origin: String = ""
+        var destination: String = ""
+        var scheduledDeparture: Date = Date()
+        var scheduledArrival: Date = Date()
+        var estimatedDeparture: Date?
+        var estimatedArrival: Date?
+        var statusRaw: String = "scheduled"
+        var terminal: String = ""
+        var gate: String = ""
+        var arrivalTerminal: String = ""
+        var baggageBelt: String = ""
+        var seat: String = ""
+        var aircraft: String = ""
+        var registration: String = ""
+        var inboundNumber: String = ""
+        var inboundOrigin: String = ""
+        var inboundLanded: Bool = false
+        var bookingCode: String = ""
+        var notes: String = ""
+        var sourceRaw: String = "user"
+        var updatedAt: Date = Date()
+        var createdAt: Date = Date()
+        var disruptionRaw: String = "none"
+        var causeRaw: String = "unknown"
+        var cancellationNoticeDays: Int?
+        var rerouteEarlierMinutes: Int?
+        var rerouted: Bool?
+        var leaveAt: Date?
+        var boardingAt: Date?
+        var airlineInEU: Bool?
+        var actualArrival: Date?
+        var claimedAt: Date?
+
+        init() {}
     }
 }

@@ -67,6 +67,8 @@ final class Flight {
     var boardingAt: Date?
     /// Sitz der Airline in der EU laut Nutzer (nur nötig, wenn die App das Kürzel nicht kennt).
     var airlineInEU: Bool?
+    /// Wer den Flug durchgeführt hat (`Eu261.Carrier`), laut Nutzer. `nil` = nicht beantwortet, auch bei allen Flügen aus älteren Fassungen.
+    var carrierRaw: String?
     /// Tatsächliche Ankunft am Endziel (bei Annullierung: mit der Ersatzbeförderung).
     var actualArrival: Date?
     var claimedAt: Date?
@@ -99,6 +101,14 @@ final class Flight {
         set { causeRaw = newValue.rawValue }
     }
 
+    var carrier: Eu261.Carrier? {
+        get { carrierRaw.flatMap(Eu261.Carrier.init(rawValue:)) }
+        set { carrierRaw = newValue?.rawValue }
+    }
+
+    /// Abflug außerhalb, Ankunft in der EU: Es zählt, wer fliegt.
+    var asksCarrier: Bool { Eu261.asksCarrier(from: originAirport, to: destinationAirport) }
+
     var displayNumber: String { FlightNumber.display(number) }
     var airlineCode: String { String(number.prefix(2)) }
     var airline: Airline? { Airlines.find(airlineCode) }
@@ -115,6 +125,9 @@ final class Flight {
     var arrivalDelayMinutes: Int { Int(arrival.timeIntervalSince(scheduledArrival) / 60) }
     var departureDelayMinutes: Int { Int(departure.timeIntervalSince(scheduledDeparture) / 60) }
 
+    /// Um so viele Minuten ist der Abflug vorverlegt, sonst 0.
+    var departureEarlierMinutes: Int { max(0, -departureDelayMinutes) }
+
     var durationMinutes: Int { max(0, Int(scheduledArrival.timeIntervalSince(scheduledDeparture) / 60)) }
     var distanceKm: Double? { Airports.distanceKm(origin, destination) }
 
@@ -128,7 +141,7 @@ final class Flight {
 
     /// Gehört in die Rechte-Liste: vorbei, annulliert, nicht mitgenommen oder verspätet. Nie Beispiele.
     func isRightsCase(now: Date = .now) -> Bool {
-        !isSample && (!isUpcoming(now: now) || disruption != .none || arrivalDelayMinutes >= 15)
+        !isSample && (!isUpcoming(now: now) || disruption != .none || arrivalDelayMinutes >= 15 || departureEarlierMinutes > 60)
     }
 
     /// Eingabe für den Rechte-Prüfer; die Störung wird aus Stand und Zeiten abgeleitet, wenn der Nutzer nichts gewählt hat.
@@ -142,7 +155,8 @@ final class Flight {
         let late: Int? = known ? arrivalDelayMinutes : nil
         return Eu261.Input(from: origin, to: destination, airlineCode: airlineCode, disruption: d,
                            arrivalDelayMinutes: late, cancellationNoticeDays: cancellationNoticeDays,
-                           rerouteEarlierMinutes: rerouteEarlierMinutes, rerouted: rerouted, cause: cause, flightDate: scheduledDeparture, airlineInEU: airlineInEU)
+                           rerouteEarlierMinutes: rerouteEarlierMinutes, rerouted: rerouted, cause: cause, flightDate: scheduledDeparture, airlineInEU: airlineInEU,
+                           carrier: carrier, departureEarlierMinutes: departureEarlierMinutes)
     }
 
     var rights: Eu261.Result { Eu261.evaluate(rightsInput) }
@@ -150,7 +164,7 @@ final class Flight {
     /// Verspätung für die Bahn mit der Drei-Stunden-Schwelle: nur mit bekannter Ankunft und nur, wo ab drei Stunden wirklich Geld zusteht.
     var delayOnRunway: Int? {
         let input = rightsInput
-        guard [.none, .delay].contains(input.disruption), let late = input.arrivalDelayMinutes, Eu261.delayRule(input) == .counts else { return nil }
+        guard [.none, .delay].contains(input.disruption), let late = input.arrivalDelayMinutes, Eu261.delayRule(input) == .counts, rights.verdict != .movedForward else { return nil }
         return max(0, late)
     }
 
@@ -159,11 +173,53 @@ final class Flight {
         actualArrival == nil && estimatedArrival != nil && source != .provider && [.none, .delay].contains(rightsInput.disruption)
     }
 
-    /// Neuer Abflug vom Nutzer. Die erwartete Ankunft rückt um dieselbe Zeit mit; die geplanten Zeiten bleiben stehen,
-    /// damit die Verspätung in Rechten, Erinnerungen und Start weiter zählt.
-    func setNewDeparture(_ date: Date?) {
+    /// Es fehlt die echte Ankunft: Niemand hat sie genannt, oder sie ist nur geschätzt und entscheidet über Geld.
+    /// Solange steht in der Liste weder „kein Anspruch“ noch zählt der Fall zur Summe.
+    var awaitsArrival: Bool {
+        let verdict = rights.verdict
+        return verdict == .needsArrival || (arrivalIsEstimate && verdict != .movedForward && Eu261.delayRule(rightsInput) == .counts)
+    }
+
+    /// Stand, von dem aus ein neuer Abflug Losfahren und Boarding mitnimmt.
+    struct DayBase: Equatable {
+        let departure: Date
+        let leaveAt: Date?
+        let boardingAt: Date?
+        /// Was schon vorbei ist, bleibt stehen: Wer unterwegs ist, fährt nicht noch einmal los.
+        let movesLeave: Bool
+        let movesBoarding: Bool
+    }
+
+    func dayBase(now: Date = .distantPast) -> DayBase {
+        DayBase(departure: departure, leaveAt: leaveAt, boardingAt: boardingAt,
+                movesLeave: leaveAt.map { $0 > now } ?? false, movesBoarding: boardingAt.map { $0 > now } ?? false)
+    }
+
+    /// Neuer Abflug vom Nutzer. Die erwartete Ankunft, Losfahren und Boarding rücken um dieselbe Zeit mit; die geplanten Zeiten bleiben
+    /// stehen, damit die Verspätung in Rechten, Erinnerungen und Start weiter zählt. `base`: Stand beim Öffnen des Blatts, damit das
+    /// Drehen am Rad nichts aufaddiert.
+    func setNewDeparture(_ date: Date?, from base: DayBase? = nil) {
+        let base = base ?? dayBase()
         estimatedDeparture = date
         estimatedArrival = date.map { scheduledArrival.addingTimeInterval($0.timeIntervalSince(scheduledDeparture)) }
+        let shift = departure.timeIntervalSince(base.departure)
+        if base.movesLeave { leaveAt = base.leaveAt?.addingTimeInterval(shift) }
+        if base.movesBoarding { boardingAt = base.boardingAt?.addingTimeInterval(shift) }
+    }
+
+    /// Früher kann niemand angekommen sein. Nach einer Annullierung darf der Ersatzflug vor dem geplanten Abflug gelandet sein.
+    var earliestArrival: Date { isCancelled ? scheduledDeparture.addingTimeInterval(-86_400) : departure }
+
+    /// Tatsächliche Ankunft vom Nutzer. Eine vor dem Abflug wird nicht angenommen.
+    func setArrival(_ date: Date?) {
+        guard let date, date > earliestArrival else {
+            actualArrival = nil
+            return
+        }
+        actualArrival = date
+        // Eine Ankunft bei einem annullierten Flug kann nur die mit dem Ersatzflug sein.
+        if disruption == .cancellation, rerouted == nil { rerouted = true }
+        if disruption == .none, arrivalDelayMinutes >= 15 { disruption = .delay }
     }
 }
 

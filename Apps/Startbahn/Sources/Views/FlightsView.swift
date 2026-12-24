@@ -58,7 +58,7 @@ struct FlightsView: View {
             .navigationDestination(for: UUID.self) { id in
                 if let f = flights.first(where: { $0.uuid == id }) { FlightDetailView(flight: f) }
             }
-            .sheet(item: $completing) { f in FlightEditView(flight: f) { gone = f } }
+            .sheet(item: $completing) { f in FlightEditView(flight: f, start: Self.shotStart) { gone = f } }
             .task {
                 // Nur für Bildschirmfotos (`-shotEdit YES`): das Blatt „Ändern“ des nächsten Flugs.
                 guard ShotTime.isShot, UserDefaults.standard.bool(forKey: "shotEdit") else { return }
@@ -84,6 +84,11 @@ struct FlightsView: View {
                 if let next = upcoming.first { path = [next.uuid] }
             }
         }
+    }
+
+    /// Nur für Bildschirmfotos (`-shotEditAt what`): das Blatt bei den Rechten.
+    private static var shotStart: FlightEditView.Start {
+        ShotTime.isShot && UserDefaults.standard.string(forKey: "shotEditAt") == "what" ? .what : .top
     }
 
     /// Noch kein Flug: eine leere Bordkarte, ein Satz, zwei Wege.
@@ -272,7 +277,7 @@ struct FlightsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 FlexRow(alignment: .firstTextBaseline, spacing: 8) {
                     if inAir, !big {
-                        Text(Self.details(f, connected: true)).font(Typo.text(17)).multilineTextAlignment(.leading)
+                        DotText(Self.detailParts(f, connected: true)).font(Typo.text(17))
                     } else {
                         Text(f.origin + " → " + f.destination).font(Typo.light(22, .title2))
                     }
@@ -281,8 +286,7 @@ struct FlightsView: View {
                 }
                 .foregroundStyle(Palette.ink)
                 if !inAir || big {
-                    Text(Self.details(f, connected: connected)).font(Typo.label).foregroundStyle(Palette.muted)
-                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    DotText(Self.detailParts(f, connected: connected)).font(Typo.label).foregroundStyle(Palette.muted)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: inAir && !big ? 44 : 56, alignment: .topLeading)
@@ -293,13 +297,15 @@ struct FlightsView: View {
         .accessibilityIdentifier("nextFlight")
     }
 
-    /// Verspätet: „geplant 06:50“.
+    /// Verspätet oder vorverlegt: „geplant 06:50“.
     static func planned(_ f: Flight) -> String? {
-        f.departureDelayMinutes >= 15 ? T("detail.planned", f.scheduledDeparture.clock(in: f.originAirport?.timeZone)) : nil
+        abs(f.departureDelayMinutes) >= 15 ? T("detail.planned", f.scheduledDeparture.clock(in: f.originAirport?.timeZone)) : nil
     }
 
     /// „OS 88 · 8 h 45 min · Ankunft 09:25 am Mi. 30. Dez.“
-    static func details(_ f: Flight, connected: Bool) -> String {
+    static func details(_ f: Flight, connected: Bool) -> String { detailParts(f, connected: connected).joined(separator: " · ") }
+
+    static func detailParts(_ f: Flight, connected: Bool) -> [String] {
         var parts = [f.displayNumber, Int(f.arrival.timeIntervalSince(f.departure) / 60).hoursMinutes]
         if !connected {
             let a = f.originAirport?.timeZone, b = f.destinationAirport?.timeZone
@@ -308,7 +314,7 @@ struct FlightsView: View {
             parts.append(sameDay ? T("detail.arrival") + " " + time : T("flights.arrivalOn", time, f.arrival.shortDay(in: b)))
         }
         if let planned = planned(f) { parts.append(planned) }
-        return parts.joined(separator: "\u{00A0}· ")
+        return parts
     }
 
     /// Weiterer Flug: Strecke, darunter Tag, Zeit und Nummer.
@@ -319,7 +325,7 @@ struct FlightsView: View {
         return NavigationLink(value: f.uuid) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(f.route).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
-                Text(line.filter { !$0.isEmpty }.joined(separator: "\u{00A0}· ")).font(Typo.label.monospacedDigit()).foregroundStyle(Palette.muted)
+                DotText(line).font(Typo.label.monospacedDigit()).foregroundStyle(Palette.muted)
             }
             .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
