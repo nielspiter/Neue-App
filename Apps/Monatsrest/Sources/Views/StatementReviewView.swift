@@ -40,19 +40,60 @@ struct StatementDraft {
         }
     }
 
+    // MARK: Fragen
+
+    /// Womit sich diese Frage beantworten lässt: Was in einer anderen Zeile schon gewählt ist, fehlt hier.
+    func options(for id: String) -> [StatementSuggestion.Option] {
+        guard let s = suggestions.first(where: { $0.id == id }), let question = s.question else { return [] }
+        let taken = Set(suggestions.compactMap { other -> String? in
+            guard other.id != id, case .belongs(let option, _) = other.answer else { return nil }
+            return option.id
+        })
+        return question.options.filter { !taken.contains($0.id) }
+    }
+
+    /// Antworten, ändern oder mit `nil` zurücknehmen.
+    mutating func reply(_ answer: StatementSuggestion.Answer?, to id: String) {
+        guard let i = suggestions.firstIndex(where: { $0.id == id }) else { return }
+        suggestions[i].reply(answer)
+    }
+
+    /// Fragen ohne Antwort: Sie werden nicht gebucht und kommen beim nächsten Einlesen wieder.
+    var open: Int { suggestions.filter(\.isOpen).count }
+
+    // MARK: Übernehmen
+
     var chosen: [Entry] { suggestions.filter(\.isOn).map(\.entry) }
+
     /// Neue Abbuchungstage, je Fixkosten-Zeile höchstens einer (der jüngste).
     var dayMoves: [StatementSuggestion.DayMove] {
         let moves = suggestions.compactMap(\.dayMove).sorted { $0.to > $1.to }
         var seen: Set<UUID> = []
         return moves.filter { seen.insert($0.cost).inserted }
     }
-    var fresh: [StatementSuggestion] { suggestions.filter { !$0.isKnown && !$0.isDoubtful } }
-    /// Braucht einen Blick des Nutzers, bevor es zählt.
-    var doubtful: [StatementSuggestion] { suggestions.filter(\.isDoubtful) }
+
+    /// „Ja“ zu etwas, das schon von Hand abgehakt ist: nichts zu buchen, aber zu merken.
+    var paid: [(option: StatementSuggestion.Option, key: String)] {
+        suggestions.compactMap { s in
+            guard case .belongs(let option, _) = s.answer, option.isPaid else { return nil }
+            return (option: option, key: s.id)
+        }
+    }
+
+    // MARK: Abschnitte
+
+    /// Oben: alles mit Frage (es behält seinen Platz, auch beantwortet) und was vielleicht schon da ist.
+    var asked: [StatementSuggestion] { suggestions.filter { $0.question != nil || $0.match == .maybe } }
+    var fresh: [StatementSuggestion] { suggestions.filter { $0.question == nil && $0.match != .maybe && !$0.isKnown } }
+    var known: [StatementSuggestion] { suggestions.filter { $0.question == nil && $0.isKnown } }
+
+    /// Zahlen über der Liste; Beantwortetes zählt sofort mit.
+    var newCount: Int { suggestions.filter { !$0.isKnown && !$0.isDoubtful }.count }
+    var doubtfulCount: Int { suggestions.filter(\.isDoubtful).count }
+    var knownCount: Int { suggestions.filter(\.isKnown).count }
+
     /// Keine einzige Zeile mit Namen: Die Überschriften dieser Bank sind unbekannt.
     var hasNoNames: Bool { !suggestions.isEmpty && suggestions.allSatisfy { $0.row.name.isEmpty } }
-    var known: [StatementSuggestion] { suggestions.filter(\.isKnown) }
 }
 
 extension StatementSuggestion {
@@ -70,204 +111,369 @@ extension StatementSuggestion {
         case .new, .fixed, .imported, .booked, .currency: return false
         }
     }
+
+    var title: String { row.name.isEmpty ? T("statement.noName") : row.name }
+
+    /// Die Frage zu dieser Zeile, mit den Verträgen, die noch zur Wahl stehen.
+    static func ask(_ question: Question, _ options: [Option]) -> String {
+        if question.isIncome { return T("statement.ask.income") }
+        return options.count == 1 ? T("statement.ask.cost", options[0].name) : T("statement.ask.which")
+    }
+
+    /// Was mit der Zeile geschieht: „Gehalt, zählt nicht doppelt“, „schon gebucht: Internet“, sonst die Kategorie.
+    var result: String {
+        let day = dayMove.map { ", " + T("statement.newDay", $0.to.dayNumber) } ?? ""
+        switch match {
+        case .new, .ask: return category.title
+        case .fixed(_, _, let name): return (name == row.name ? T("statement.fixedSame") : T("statement.isFixed", name)) + day
+        case .maybe: return T("statement.maybe")
+        case .imported: return T("statement.imported")
+        case .booked(let name): return T("statement.booked", name) + day
+        case .currency(let code): return T("statement.currency", code)
+        }
+    }
 }
 
-/// Kontoauszug prüfen: jede Zeile abwählbar, Kategorie änderbar, Zweifelhaftes zuerst und ohne Haken. Gebucht wird erst mit dem Knopf unten.
+/// Kontoauszug prüfen: jede Zeile abwählbar, Kategorie änderbar, Fragen zuerst und ohne Haken. Gebucht wird erst mit dem Knopf unten.
 struct StatementReviewView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BudgetStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @State var draft: StatementDraft
+    @State private var draft: StatementDraft
     /// Umsatz, zu dem gerade gefragt wird.
     @State private var asking: StatementSuggestion?
-    let onBook: ([Entry], [StatementSuggestion.DayMove]) -> Void
+    private let today: Date
+    private let onBook: (StatementDraft) -> Void
+
+    init(draft: StatementDraft, today: Date, onBook: @escaping (StatementDraft) -> Void) {
+        _draft = State(initialValue: draft)
+        self.today = today
+        self.onBook = onBook
+    }
+
+    private var large: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        let chosen = draft.chosen
-        let moves = draft.dayMoves
-        let nothing = chosen.isEmpty && moves.isEmpty
         VStack(spacing: 0) {
-            HStack {
-                Button { dismiss() } label: { MRLink(T("common.cancel"), color: MR.sub) }.buttonStyle(.plain)
-                Spacer()
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .padding(.horizontal, 24)
-            .padding(.top, 6)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    MRTitle(T("statement.title"))
-                    Text(summary).mr(.bodyLarge).foregroundStyle(MR.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 4)
-                        .padding(.bottom, 14)
+                    MRCloseHead(title: T("statement.title"), label: T("common.cancel")) { dismiss() }
+                    Text(summary).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
                     if draft.hasNoNames {
-                        Text(T("statement.noNames")).mr(.note).foregroundStyle(MR.sub)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.bottom, 14)
+                        Text(T("statement.noNames")).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.top, 8)
                     }
-                    if !draft.doubtful.isEmpty {
-                        MRSectionHead(title: T("statement.check")).padding(.top, 6).padding(.bottom, 4)
-                        ForEach(draft.doubtful) { row($0) }
-                        if !draft.fresh.isEmpty { MRSectionHead(title: T("statement.new")).padding(.top, 26).padding(.bottom, 4) }
-                    }
-                    ForEach(draft.fresh) { row($0) }
-                    if !draft.known.isEmpty {
-                        MRSectionHead(title: T("statement.known")).padding(.top, 26).padding(.bottom, 4)
-                        ForEach(draft.known) { row($0) }
-                    }
+                    section(T(draft.doubtfulCount == 0 ? "statement.answered" : "statement.check"), draft.asked)
+                    section(T("statement.new"), draft.fresh)
+                    section(T("statement.known"), draft.known)
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 24)
+                .padding(.horizontal, MRGrid.margin)
+                .padding(.top, MRGrid.top)
+                .padding(.bottom, 16)
             }
-            Button { onBook(chosen, moves) } label: {
-                Text(nothing ? T("statement.none") : chosen.isEmpty ? T("common.save") : T("statement.book", chosen.count))
-            }
-                .buttonStyle(MRButtonStyle(kind: .primary))
-                .disabled(nothing)
-                .opacity(nothing ? 0.45 : 1)
-                .accessibilityIdentifier("bookStatement")
-                .padding(.horizontal, 24)
-                .padding(.top, 10)
-                .padding(.bottom, 8)
-                .background(MR.bg.ignoresSafeArea(edges: .bottom))
-                .overlay(alignment: .top) { MRRule() }
+            foot
         }
         .mrScreen()
-        .confirmationDialog(question, isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }), titleVisibility: .visible) {
-            if let s = asking, case .ask(let q) = s.match {
-                if q.offersDay { Button(T("statement.ask.cost.yesDay", s.row.date.dayNumber)) { answer(s, belongs: true, movesDay: true) } }
-                Button(T(q.isIncome ? "statement.ask.income.yes" : "statement.ask.cost.yes")) { answer(s, belongs: true) }
-                Button(T("statement.ask.extra")) { answer(s, belongs: false) }
-            }
-        } message: {
-            Text(T("statement.ask.hint"))
+        .sheet(item: $asking) { s in
+            StatementQuestionView(suggestion: s, options: draft.options(for: s.id), currency: store.currency, today: today,
+                                  setCategory: { draft.setCategory($0, for: s.id) }, reply: { reply($0, to: s.id) })
         }
+        .onChange(of: draft.open) { _, open in
+            guard open > 0 else { return }
+            UIAccessibility.post(notification: .announcement, argument: T("statement.open", String(open)))
+        }
+        .task { await shotAsk() }
+    }
+
+    /// Nur für Bildschirmfotos: Frage öffnen (`-shotAsk 1`, 0 = erste Frage).
+    private func shotAsk() async {
+        guard UserDefaults.standard.object(forKey: "shotAsk") != nil else { return }
+        try? await Task.sleep(nanoseconds: 900_000_000)
+        let list = draft.asked.filter { $0.question != nil }
+        let index = UserDefaults.standard.integer(forKey: "shotAsk")
+        if list.indices.contains(index) { asking = list[index] }
     }
 
     private var summary: String {
-        let checks = draft.doubtful.count
-        return checks == 0 ? T("statement.found", draft.fresh.count, draft.known.count)
-            : T("statement.foundCheck", draft.fresh.count, checks, draft.known.count)
+        draft.doubtfulCount == 0 ? T("statement.found", draft.newCount, draft.knownCount)
+            : T("statement.foundCheck", draft.newCount, draft.doubtfulCount, draft.knownCount)
     }
 
-    private var question: String {
-        guard let s = asking, case .ask(let q) = s.match else { return "" }
-        return s.row.name + ", " + abs(s.row.amount).signedMoney(store.currency, income: s.isIncome) + "\n" + ask(q)
+    // MARK: Fuß
+
+    private var foot: some View {
+        let count = draft.chosen.count
+        let nothing = count == 0 && draft.dayMoves.isEmpty && draft.paid.isEmpty
+        let title = nothing ? T("statement.none") : count == 0 ? T("common.save") : T("statement.book", count)
+        return MRFoot {
+            if draft.open > 0 { MRCenteredNote(text: T("statement.open", String(draft.open))).padding(.bottom, 10) }
+            Button { onBook(draft) } label: { Text(title) }
+                .buttonStyle(MRButtonStyle())
+                .disabled(nothing)
+                .accessibilityIdentifier("bookStatement")
+        }
     }
 
-    private func ask(_ q: StatementSuggestion.Question) -> String {
-        q.isIncome ? T("statement.ask.income") : T("statement.ask.cost", q.name)
-    }
+    // MARK: Zeilen
 
-    private func answer(_ s: StatementSuggestion, belongs: Bool, movesDay: Bool = false) {
-        guard let i = draft.suggestions.firstIndex(where: { $0.id == s.id }) else { return }
-        draft.suggestions[i].answer(belongs: belongs, movesDay: movesDay)
-        Haptics.tick()
-    }
-
-    /// Haken zum Übernehmen. Andere Währungen haben keinen: Sie ließen sich nur falsch buchen.
     @ViewBuilder
-    private func check(_ s: StatementSuggestion) -> some View {
-        if case .currency = s.match {
-            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
-        } else {
-            Button { toggle(s) } label: {
-                PaidCircle(isOn: s.isOn).frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel((s.row.name.isEmpty ? T("statement.noName") : s.row.name) + ", " + abs(s.row.amount).signedMoney(store.currency, income: s.isIncome))
-            .accessibilityValue(T(s.isOn ? "common.yes" : "common.no"))
+    private func section(_ title: String, _ list: [StatementSuggestion]) -> some View {
+        if !list.isEmpty {
+            MRSectionHead(title: title).padding(.top, 16).padding(.bottom, 4)
+            ForEach(list) { row($0) }
         }
     }
 
     private func row(_ s: StatementSuggestion) -> some View {
-        HStack(alignment: .top, spacing: 5) {
-            check(s).padding(.leading, -9)
-            MRRow(minHeight: 44) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(s.row.name.isEmpty ? T("statement.noName") : s.row.name).mr(.bodyLarge).foregroundStyle(s.isKnown ? MR.sub : MR.ink).lineLimit(2)
-                    detail(s)
+        HStack(alignment: .top, spacing: large ? 14 : 12) {
+            check(s)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(s.title).mr(.text).foregroundStyle(quiet(s) ? MR.sub : MR.ink).lineLimit(large ? 3 : 2).mrWrap()
+                    if !large {
+                        Spacer(minLength: 0)
+                        amount(s)
+                    }
                 }
-                .multilineTextAlignment(.leading)
-            } value: {
-                Text(abs(s.row.amount).signedMoney(currency(of: s), income: s.isIncome)).mr(.value)
-                    .foregroundStyle(s.isKnown ? MR.sub : s.isIncome ? MR.ok : MR.ink).lineLimit(1).fixedSize()
+                detail(s)
+                if large { amount(s) }
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, large ? 16 : 10)
     }
 
-    /// Die Tippfläche bleibt 44 pt hoch, ragt aber in den Zwischenraum darunter: Alle Zeilen stehen gleich weit auseinander.
-    private var overhang: CGFloat { typeSize.isAccessibilitySize ? 0 : -16 }
+    private func quiet(_ s: StatementSuggestion) -> Bool { s.question == nil && s.isKnown }
 
-    /// Tag und Kategorie (änderbar) oder warum die Zeile schon da ist.
+    private func amount(_ s: StatementSuggestion) -> some View {
+        Text(money(s)).mr(.amount).foregroundStyle(quiet(s) ? MR.sub : s.isIncome ? MR.ok : MR.ink).lineLimit(1).fixedSize()
+    }
+
+    private func money(_ s: StatementSuggestion) -> String {
+        var code = store.currency
+        if case .currency(let other) = s.match { code = other }
+        return abs(s.row.amount).signedMoney(code, income: s.isIncome)
+    }
+
+    /// Haken zum Übernehmen. Schon Gebuchtes zeigt nur den Haken, andere Währungen nichts: Sie ließen sich nur falsch buchen.
+    @ViewBuilder
+    private func check(_ s: StatementSuggestion) -> some View {
+        if s.question != nil, s.isKnown {
+            MRTick()
+        } else if case .currency = s.match {
+            Color.clear.frame(width: large ? 38 : 26, height: 1).accessibilityHidden(true)
+        } else {
+            Button { toggle(s) } label: { knownCircle(s).mrTap(10, 9) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(s.title + ", " + money(s))
+                .accessibilityValue(T(s.isOn ? "common.yes" : "common.no"))
+        }
+    }
+
+    /// „Schon da“ hat keinen sichtbaren Kreis; ein Tipp daneben nimmt die Zeile trotzdem noch dazu.
+    @ViewBuilder
+    private func knownCircle(_ s: StatementSuggestion) -> some View {
+        if quiet(s) && !s.isOn {
+            Color.clear.frame(width: large ? 38 : 26, height: large ? 38 : 26)
+        } else {
+            MRCircle(isOn: s.isOn)
+        }
+    }
+
+    /// Tag und was daraus wird; violett mit Pfeil, was sich antippen lässt: Frage, Antwort oder Kategorie.
     @ViewBuilder
     private func detail(_ s: StatementSuggestion) -> some View {
-        let day = s.row.date.dayMonth
-        switch s.match {
-        case .new:
+        let day = s.row.date.day(today)
+        if let question = s.question {
+            let text = s.isOpen ? StatementSuggestion.ask(question, draft.options(for: s.id)) : s.result
+            Button { asking = s } label: { line(day, text, opens: true) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(s.title + ", " + money(s) + ", " + text)
+        } else if s.match == .new {
             Menu {
                 ForEach(s.isIncome ? [Category.income, .other] : Category.spending) { c in Button(c.title) { draft.setCategory(c, for: s.id) } }
-            } label: {
-                HStack(spacing: 5) {
-                    Text(verbatim: day + "  ").foregroundStyle(MR.sub) + Text(s.category.title).foregroundStyle(MR.ac)
-                    MRIcon(glyph: .chevronDown, size: 12).foregroundStyle(MR.ac)
-                }
-                .mr(.note)
-                .frame(minHeight: 44, alignment: .topLeading)
-                .padding(.top, 2)
-                .contentShape(Rectangle())
-                .padding(.bottom, overhang)
-            }
-            .accessibilityLabel(day + ", " + s.category.title)
-        case .fixed(_, _, let name):
-            note(day + "  " + T("statement.isFixed", name) + newDay(s))
-        case .maybe:
-            note(day + "  " + T("statement.maybe"))
-        case .ask(let q):
-            Button { asking = s } label: {
-                (Text(verbatim: day + "  ").foregroundStyle(MR.sub) + Text(ask(q)).foregroundStyle(MR.ac))
-                    .mr(.note)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(minHeight: 44, alignment: .topLeading)
-                    .padding(.top, 2)
-                    .contentShape(Rectangle())
-                    .padding(.bottom, overhang)
-            }
-            .buttonStyle(.plain)
-        case .imported:
-            note(day + "  " + T("statement.imported"))
-        case .booked(let name):
-            note(day + "  " + T("statement.booked", name) + newDay(s))
-        case .currency(let code):
-            note(day + "  " + T("statement.currency", code))
+            } label: { line(day, s.result, opens: true) }
+                .accessibilityLabel(day + ", " + s.result)
+        } else {
+            line(day, s.result, opens: false)
         }
     }
 
-    /// „, künftig am 15.“
-    private func newDay(_ s: StatementSuggestion) -> String {
-        s.dayMove.map { ", " + T("statement.newDay", $0.to.dayNumber) } ?? ""
+    private func line(_ day: String, _ text: String, opens: Bool) -> some View {
+        let first = Text(verbatim: day + " · ").foregroundStyle(MR.sub)
+        let second = opens ? (Text(verbatim: text) + MRInline.chevron(typeSize)).foregroundStyle(MR.ac) : Text(verbatim: text).foregroundStyle(MR.sub)
+        return (first + second).mr(.note).mrWrap().mrTap(13)
     }
 
-    private func note(_ text: String) -> some View {
-        Text(text).mr(.note).foregroundStyle(MR.sub).fixedSize(horizontal: false, vertical: true).padding(.vertical, 2)
-    }
+    // MARK: Wirkung
 
-    private func currency(of s: StatementSuggestion) -> String {
-        if case .currency(let code) = s.match { return code }
-        return store.currency
+    private func reply(_ answer: StatementSuggestion.Answer?, to id: String) {
+        draft.reply(answer, to: id)
+        Haptics.tick()
+        guard answer != nil, let s = draft.suggestions.first(where: { $0.id == id }) else { return }
+        UIAccessibility.post(notification: .announcement, argument: s.result)
     }
 
     private func toggle(_ s: StatementSuggestion) {
         // Erst die Frage beantworten, dann zählt die Zeile.
-        if case .ask = s.match {
+        if s.isOpen {
             asking = s
             return
         }
         guard let i = draft.suggestions.firstIndex(where: { $0.id == s.id }) else { return }
         draft.suggestions[i].isOn.toggle()
         Haptics.tick()
+    }
+}
+
+/// Eine Frage zu einem Umsatz: alle passenden Verträge zur Wahl, dazu „kommt extra dazu“. Jede Antwort lässt sich ändern und zurücknehmen.
+struct StatementQuestionView: View {
+    let suggestion: StatementSuggestion
+    let options: [StatementSuggestion.Option]
+    let currency: String
+    let today: Date
+    let setCategory: (Category) -> Void
+    let reply: (StatementSuggestion.Answer?) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Gewählt: ein Vertrag oder „extra“; `nil` = noch nichts.
+    private enum Choice: Equatable { case option(String), extra }
+    @State private var choice: Choice?
+    @State private var movesDay: Bool
+    @State private var category: Category
+
+    init(suggestion: StatementSuggestion, options: [StatementSuggestion.Option], currency: String, today: Date,
+         setCategory: @escaping (Category) -> Void, reply: @escaping (StatementSuggestion.Answer?) -> Void) {
+        self.suggestion = suggestion
+        self.options = options
+        self.currency = currency
+        self.today = today
+        self.setCategory = setCategory
+        self.reply = reply
+        _category = State(initialValue: suggestion.category)
+        var choice: Choice?
+        var moves = false
+        switch suggestion.answer {
+        case nil: break
+        case .extra: choice = .extra
+        case .belongs(let option, movesDay: let wanted):
+            choice = .option(option.id)
+            moves = wanted
+        }
+        _choice = State(initialValue: choice)
+        _movesDay = State(initialValue: moves)
+    }
+
+    private var isIncome: Bool { suggestion.isIncome }
+
+    private var title: String {
+        suggestion.question.map { StatementSuggestion.ask($0, options) } ?? ""
+    }
+
+    private var subtitle: String {
+        [suggestion.title, suggestion.row.date.day(today), abs(suggestion.row.amount).signedMoney(currency, income: isIncome)].joined(separator: " · ")
+    }
+
+    var body: some View {
+        MRSheetPage(fits: true) {
+            MRCloseHead(title: title) { dismiss() }
+            Text(subtitle).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 4).padding(.bottom, 12)
+            ForEach(options) { option in
+                if option.id != options.first?.id { MRRule() }
+                optionRow(option)
+            }
+            if !options.isEmpty { MRRule() }
+            extraRow
+            MRRule()
+            Text(T("statement.ask.hint")).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 12)
+            if suggestion.answer != nil {
+                Button {
+                    reply(nil)
+                    dismiss()
+                } label: { MRLink(T("statement.ask.undo")) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("undoAnswer")
+                    .padding(.top, 4)
+            }
+            Color.clear.frame(height: 40)
+        } foot: {
+            MRFoot(line: false) {
+                Button(action: done) { Text(T("common.done")) }
+                    .buttonStyle(MRButtonStyle())
+                    .disabled(choice == nil)
+                    .accessibilityIdentifier("answer")
+            }
+        }
+    }
+
+    private func optionRow(_ option: StatementSuggestion.Option) -> some View {
+        let on = choice == .option(option.id)
+        let single = options.count == 1
+        let name = isIncome ? T("statement.ask.income.yes") : single ? T("statement.ask.cost.yes") : option.name
+        let facts = option.amount.money(currency) + ", " + T("setup.day", option.due.dayNumber)
+        return VStack(alignment: .leading, spacing: 0) {
+            pick(.option(option.id), on: on, name: name, note: single ? option.name + ", " + facts : facts)
+            if on && option.offersDay {
+                Toggle(isOn: $movesDay) {
+                    Text(T("statement.ask.day", String(suggestion.row.date.dayNumber))).mr(.link).foregroundStyle(MR.ink).mrWrap()
+                }
+                .toggleStyle(MRToggleStyle())
+                .padding(.leading, typeSize.isAccessibilitySize ? 52 : 38)
+                .padding(.bottom, 12)
+            }
+        }
+    }
+
+    /// „Nein, kommt extra dazu“; dann lässt sich gleich die Kategorie wählen.
+    private var extraRow: some View {
+        let on = choice == .extra
+        return VStack(alignment: .leading, spacing: 0) {
+            pick(.extra, on: on, name: T("statement.ask.extra"), note: nil)
+            if on {
+                Menu {
+                    ForEach(isIncome ? [Category.income, .other] : Category.spending) { c in Button(c.title) { category = c } }
+                } label: {
+                    MRRow(padding: 0, largePadding: 0) {
+                        Text(T("receipt.category")).mr(.link).foregroundStyle(MR.ink)
+                    } value: { MRValue(text: category.title, type: .link) }
+                }
+                .padding(.leading, typeSize.isAccessibilitySize ? 52 : 38)
+                .padding(.bottom, 12)
+            }
+        }
+    }
+
+    private func pick(_ new: Choice, on: Bool, name: String, note: String?) -> some View {
+        Button {
+            choice = new
+            Haptics.tick()
+        } label: {
+            HStack(spacing: typeSize.isAccessibilitySize ? 14 : 12) {
+                MRCircle(isOn: on)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(name).mr(.text).foregroundStyle(MR.ink)
+                    if let note { Text(note).mr(.note).foregroundStyle(MR.sub) }
+                }
+                .mrWrap()
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, note == nil ? 13 : 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func done() {
+        switch choice {
+        case nil: return
+        case .extra:
+            reply(.extra)
+            if category != suggestion.category { setCategory(category) }
+        case .option(let id):
+            guard let option = options.first(where: { $0.id == id }) else { return }
+            reply(.belongs(option, movesDay: movesDay && option.offersDay))
+        }
+        dismiss()
     }
 }

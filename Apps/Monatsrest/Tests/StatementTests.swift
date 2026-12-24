@@ -258,12 +258,12 @@ final class StatementTests: XCTestCase {
         XCTAssertFalse(salary.isOn)
         XCTAssertEqual(list.first { $0.row.amount == 45 }?.match, .new)
         var extra = salary
-        extra.answer(belongs: false)
+        extra.reply(.extra)
         XCTAssertTrue(extra.isOn)
         s.add(extra.entry)
         XCTAssertEqual(s.summary().income, 6240)
         s.delete(s.entries)
-        salary.answer(belongs: true)
+        salary.reply(.belongs(q.options[0], movesDay: false))
         s.add(salary.entry)
         XCTAssertEqual(s.summary().income, 3900)
     }
@@ -274,12 +274,13 @@ final class StatementTests: XCTestCase {
         let s = store(d(2026, 12, 23))
         s.upsertFixed(FixedCost(name: "Strom", amount: 64, category: .energy, firstDue: d(2026, 12, 15)))
         var open = suggest([row(d(2026, 12, 16), "-66.10", "Stadtwerke Nord")], s)[0]
-        guard case .ask = open.match else { return XCTFail("\(open.match)") }
-        open.answer(belongs: true)
+        let first = try XCTUnwrap(open.question?.options.first)
+        XCTAssertTrue(open.isOpen)
+        open.reply(.belongs(first, movesDay: false))
         XCTAssertEqual(open.entry.fixedID, s.fixed[0].id)
         s.bookFixed(s.fixedDues()[0])
         var paid = suggest([row(d(2026, 12, 16), "-66.10", "Stadtwerke Nord")], s)[0]
-        paid.answer(belongs: true)
+        paid.reply(.belongs(try XCTUnwrap(paid.question?.options.first), movesDay: false))
         XCTAssertFalse(paid.isOn)
         // Ein Einkauf in ähnlicher Höhe hat damit nichts zu tun.
         XCTAssertEqual(suggest([row(d(2026, 12, 16), "-66.10", "Markt am Eck")], s)[0].match, .new)
@@ -295,15 +296,17 @@ final class StatementTests: XCTestCase {
             let rest = s.summary().rest
             let list = suggest([row(d(2026, 12, 15), "-64", name)], s)
             guard case .ask(let q) = list[0].match else { return XCTFail("\(name): \(list[0].match)") }
-            XCTAssertEqual(q.isPaid, paid)
-            XCTAssertTrue(q.offersDay)
+            let option = q.options[0]
+            XCTAssertEqual(q.options.count, 1)
+            XCTAssertEqual(option.isPaid, paid)
+            XCTAssertTrue(option.offersDay)
             XCTAssertFalse(list[0].isOn)
             // Ohne Antwort übernommen: nichts ändert sich.
             s.add(list.filter(\.isOn).map(\.entry))
             XCTAssertEqual(s.summary().rest, rest)
             // „Ja, und künftig am 15.“
             var draft = StatementDraft(fileName: "a.csv", suggestions: list)
-            draft.suggestions[0].answer(belongs: true, movesDay: true)
+            draft.reply(.belongs(option, movesDay: true), to: list[0].id)
             XCTAssertEqual(draft.chosen.count, paid ? 0 : 1)
             s.add(draft.chosen)
             let old = draft.dayMoves.compactMap { s.move($0) }
@@ -320,11 +323,148 @@ final class StatementTests: XCTestCase {
             XCTAssertEqual(cal.component(.day, from: s.fixedDues()[0].due), 1)
             // „Nein“ zählt extra.
             var extra = list[0]
-            extra.answer(belongs: false)
+            extra.reply(.extra)
             XCTAssertTrue(extra.isOn)
             XCTAssertNil(extra.dayMove)
             XCTAssertNil(extra.entry.fixedID)
         }
+    }
+
+    // MARK: Fragen: Auswahl, zurücknehmen, offen lassen (Prüfung 11, K1 bis K4)
+
+    /// Zwei Verträge zu 12,99 € am 1., die Bank bucht am 15. unter fremdem Namen.
+    @MainActor
+    private func twoContracts(booked: Bool) -> (BudgetStore, StatementDraft) {
+        let s = store(d(2026, 12, 23))
+        s.setMonthlyIncome(2000)
+        for name in ["Streaming", "Musik-Abo"] {
+            s.upsertFixed(FixedCost(name: name, amount: dec("12.99"), category: .subscriptions, firstDue: d(2026, 12, 1)))
+        }
+        if booked { for due in s.fixedDues() { s.bookFixed(due) } }
+        let rows = [row(d(2026, 12, 15), "-12.99", "SK Medien"), row(d(2026, 12, 16), "-12.99", "Ton AG")]
+        return (s, StatementDraft(fileName: "a.csv", suggestions: suggest(rows, s)))
+    }
+
+    /// Beide Verträge stehen zur Wahl; was in einer Zeile gewählt ist, fehlt in der anderen, bis die Antwort zurückgenommen wird.
+    @MainActor
+    func testTwoEqualContractsAreBothOffered() throws {
+        let (s, start) = twoContracts(booked: false)
+        var draft = start
+        let first = try XCTUnwrap(draft.suggestions.first { $0.row.name == "SK Medien" }), second = try XCTUnwrap(draft.suggestions.first { $0.row.name == "Ton AG" })
+        XCTAssertEqual(draft.options(for: first.id).map(\.name), ["Streaming", "Musik-Abo"])
+        XCTAssertEqual(draft.options(for: second.id).map(\.name), ["Streaming", "Musik-Abo"])
+        XCTAssertEqual(StatementSuggestion.ask(try XCTUnwrap(first.question), draft.options(for: first.id)), T("statement.ask.which"))
+        draft.reply(.belongs(draft.options(for: first.id)[1], movesDay: false), to: first.id)
+        XCTAssertEqual(draft.options(for: second.id).map(\.name), ["Streaming"])
+        XCTAssertEqual(StatementSuggestion.ask(try XCTUnwrap(second.question), draft.options(for: second.id)), T("statement.ask.cost", "Streaming"))
+        draft.reply(nil, to: first.id)
+        XCTAssertEqual(draft.options(for: second.id).count, 2)
+        // Der richtige Vertrag wird bezahlt, der Rest bleibt gleich.
+        let rest = s.summary().rest
+        draft.reply(.belongs(draft.options(for: first.id)[1], movesDay: false), to: first.id)
+        _ = s.take(draft)
+        XCTAssertEqual(s.summary().rest, rest)
+        XCTAssertEqual(s.fixedDues().filter(\.booked).map(\.cost.name), ["Musik-Abo"])
+    }
+
+    /// Drei gleiche Zahlungen, zwei Verträge: Die dritte ist eine eigene Ausgabe und fragt nicht.
+    @MainActor
+    func testNeverMoreQuestionsThanContracts() {
+        let (s, _) = twoContracts(booked: false)
+        let list = suggest([14, 15, 16].map { row(d(2026, 12, $0), "-12.99", "Laden \($0)") }, s)
+        XCTAssertEqual(list.filter(\.isOpen).count, 2)
+        XCTAssertEqual(list.filter { $0.match == .new && $0.isOn }.count, 1)
+    }
+
+    /// Steht der Name in der Bankzeile, wird nur nach diesem Vertrag gefragt, auch wenn ein anderer gleich viel kostet.
+    @MainActor
+    func testNameInTheRowBeatsTheSameKind() {
+        let (s, _) = twoContracts(booked: false)
+        guard case .ask(let q) = suggest([row(d(2026, 12, 15), "-12.99", "SK Medien", "Musik-Abo Dezember")], s)[0].match else { return XCTFail() }
+        XCTAssertEqual(q.options.map(\.name), ["Musik-Abo"])
+        // Auch nah am Termin gehört die Zahlung zum Vertrag mit dem Namen, nicht zum zuerst eingetragenen.
+        XCTAssertEqual(suggest([row(d(2026, 12, 2), "-12.99", "SK Medien", "Musik-Abo Dezember")], s)[0].entry.merchant, "Musik-Abo")
+    }
+
+    /// Antwort geben, zurücknehmen, neu geben: Die Zeile ist danach genau wie vorher.
+    @MainActor
+    func testAnswerCanBeTakenBack() throws {
+        let s = store(d(2026, 12, 23))
+        s.upsertFixed(FixedCost(name: "Strom", amount: 64, category: .energy, firstDue: d(2026, 12, 1)))
+        var draft = StatementDraft(fileName: "a.csv", suggestions: suggest([row(d(2026, 12, 15), "-64", "Stadtwerke Nord")], s))
+        let before = draft.suggestions[0]
+        let option = try XCTUnwrap(before.question?.options.first)
+        XCTAssertEqual(draft.open, 1)
+        draft.reply(.extra, to: before.id)
+        XCTAssertEqual(draft.open, 0)
+        XCTAssertEqual(draft.chosen.count, 1)
+        XCTAssertNil(draft.chosen[0].fixedID)
+        XCTAssertEqual(draft.asked.count, 1, "Die beantwortete Zeile behält ihren Platz")
+        draft.reply(nil, to: before.id)
+        XCTAssertEqual(draft.suggestions[0], before)
+        XCTAssertTrue(draft.chosen.isEmpty)
+        draft.reply(.belongs(option, movesDay: true), to: before.id)
+        XCTAssertEqual(draft.chosen.first?.fixedID, s.fixed[0].id)
+        XCTAssertEqual(draft.dayMoves.count, 1)
+        draft.reply(.belongs(option, movesDay: false), to: before.id)
+        XCTAssertTrue(draft.dayMoves.isEmpty)
+        draft.reply(nil, to: before.id)
+        XCTAssertTrue(draft.dayMoves.isEmpty)
+        XCTAssertEqual(draft.open, 1)
+    }
+
+    /// Offene Fragen werden gezählt, nicht gebucht, und kommen beim nächsten Einlesen wieder.
+    @MainActor
+    func testOpenQuestionsAreNamedAndComeBack() {
+        let s = store(d(2026, 12, 23))
+        s.setMonthlyIncome(2340)
+        let rows = [row(d(2026, 12, 15), "3900", "Firma Beispiel"), row(d(2026, 12, 16), "-5", "Kiosk")]
+        let draft = StatementDraft(fileName: "a.csv", suggestions: suggest(rows, s))
+        XCTAssertEqual(draft.open, 1)
+        XCTAssertEqual(draft.newCount, 1)
+        XCTAssertEqual(draft.doubtfulCount, 1)
+        _ = s.take(draft)
+        XCTAssertEqual(s.entries.map(\.merchant), ["Kiosk"])
+        XCTAssertEqual(StatementDraft(fileName: "a.csv", suggestions: suggest(rows, s)).open, 1)
+    }
+
+    /// „Ja“ zu schon Abgehaktem wird gemerkt (K4): Derselbe Auszug fragt nicht noch einmal. „Rückgängig“ vergisst es wieder.
+    @MainActor
+    func testYesToATickedCostIsRemembered() throws {
+        let s = store(d(2026, 12, 23))
+        s.setMonthlyIncome(2000)
+        s.upsertFixed(FixedCost(name: "Strom", amount: 64, category: .energy, firstDue: d(2026, 12, 1)))
+        s.bookFixed(s.fixedDues()[0])
+        let rest = s.summary().rest
+        let rows = [row(d(2026, 12, 15), "-64", "SWN GmbH")]
+        var draft = StatementDraft(fileName: "a.csv", suggestions: suggest(rows, s))
+        draft.reply(.belongs(try XCTUnwrap(draft.suggestions[0].question?.options.first), movesDay: false), to: draft.suggestions[0].id)
+        XCTAssertTrue(draft.chosen.isEmpty)
+        XCTAssertEqual(draft.paid.count, 1)
+        XCTAssertEqual(draft.knownCount, 1)
+        let back = s.take(draft)
+        XCTAssertEqual(s.entries.count, 1)
+        XCTAssertEqual(s.entries[0].bankKey, draft.suggestions[0].id)
+        XCTAssertEqual(suggest(rows, s)[0].match, .imported)
+        XCTAssertEqual(s.summary().rest, rest)
+        XCTAssertTrue(s.fixedDues()[0].booked)
+        back()
+        XCTAssertNil(s.entries[0].bankKey)
+        guard case .ask = suggest(rows, s)[0].match else { return XCTFail() }
+    }
+
+    /// „Rückgängig“ nach einem ganzen Auszug: Buchungen, Abbuchungstag und Rest sind wie vorher.
+    @MainActor
+    func testUndoAfterAStatementRestoresEverything() {
+        let (s, start) = twoContracts(booked: true)
+        var draft = start
+        let before = s.data
+        for q in draft.suggestions where q.isOpen { draft.reply(.belongs(draft.options(for: q.id)[0], movesDay: true), to: q.id) }
+        XCTAssertEqual(draft.open, 0)
+        let back = s.take(draft)
+        XCTAssertNotEqual(s.data, before)
+        back()
+        XCTAssertEqual(s.data, before)
     }
 
     /// Eine echte zweite gleiche Zahlung verschwindet nie: Ein Termin fragt nur einmal, die andere Zeile bleibt neu.
@@ -349,9 +489,9 @@ final class StatementTests: XCTestCase {
         s.bookFixed(s.fixedDues()[0])
         var lunch = suggest([row(d(2026, 12, 11), "-15", "Pizzeria Lago")], s)[0]
         guard case .ask(let q) = lunch.match else { return XCTFail("\(lunch.match)") }
-        XCTAssertTrue(q.isPaid)
-        XCTAssertFalse(q.offersDay)
-        lunch.answer(belongs: false)
+        XCTAssertTrue(q.options[0].isPaid)
+        XCTAssertFalse(q.options[0].offersDay)
+        lunch.reply(.extra)
         s.add(lunch.entry)
         XCTAssertEqual(s.summary().spent, 15)
     }

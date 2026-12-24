@@ -102,6 +102,33 @@ extension BudgetStore {
         return cost
     }
 
+    /// Übernimmt einen geprüften Auszug: Buchungen, die Kennung der Bank an schon Abgehaktem (sonst fragte jeder weitere Auszug
+    /// wieder danach) und neue Abbuchungstage. Gibt den Weg zurück.
+    func take(_ draft: StatementDraft) -> @MainActor () -> Void {
+        let entries = draft.chosen
+        add(entries)
+        let marked = draft.paid.compactMap { mark($0.option, key: $0.key) }
+        let old = draft.dayMoves.compactMap { move($0) }
+        return { [self] in
+            delete(entries)
+            for cost in old { upsertFixed(cost) }
+            for id in marked {
+                guard var entry = self.entries.first(where: { $0.id == id }) else { continue }
+                entry.bankKey = nil
+                update(entry)
+            }
+        }
+    }
+
+    /// Merkt sich an der vorhandenen Buchung, welche Zeile des Auszugs sie ist.
+    private func mark(_ option: StatementSuggestion.Option, key: String) -> UUID? {
+        guard let cost = fixed.first(where: { $0.id == option.cost }),
+              var entry = FixedBook(entries: entries, fixed: fixed).entry(for: cost, due: option.due), entry.bankKey == nil else { return nil }
+        entry.bankKey = key
+        update(entry)
+        return entry.id
+    }
+
     // MARK: Töpfe
 
     /// Rest im Topf (nie unter 0 angezeigt, aber zum Rechnen echt).
@@ -116,15 +143,7 @@ extension BudgetStore {
     /// Stand eines Topfs heute.
     func level(_ pot: Pot) -> PotLevel {
         let m = currentMonth
-        let days = Calendar.current.dateComponents([.day], from: m.start, to: m.end).day ?? 30
-        return PotLevel(limit: pot.limit, spent: spent(pot.category), dayFraction: dayFraction, daysLeft: m.daysLeft(from: today), monthDays: days)
-    }
-
-    /// Anteil des Monats, der mit heute vergangen ist (0…1), für die Warnung „schneller als der Monat“.
-    var dayFraction: Double {
-        let m = currentMonth
-        let total = Calendar.current.dateComponents([.day], from: m.start, to: m.end).day ?? 30
-        return min(1, max(0, 1 - Double(m.daysLeft(from: today) - 1) / Double(max(total, 1))))
+        return PotLevel(limit: pot.limit, spent: spent(pot.category), daysLeft: m.daysLeft(from: today), monthDays: m.days().count)
     }
 
     // MARK: Buchungen

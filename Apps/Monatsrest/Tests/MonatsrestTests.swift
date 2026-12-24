@@ -216,7 +216,8 @@ final class MonatsrestTests: XCTestCase {
         XCTAssertEqual(amount.shown("EUR"), amount.money("EUR"))
         defaults.set(true, forKey: MRPrivacy.hideKey)
         XCTAssertEqual(amount.shown("EUR"), MRPrivacy.mask)
-        XCTAssertEqual(amount.plainShown, MRPrivacy.mask)
+        XCTAssertEqual(amount.balance("EUR"), MRPrivacy.mask)
+        XCTAssertEqual((-amount).balance("EUR"), MRPrivacy.mask, "Auch das Minus bleibt verborgen")
         XCTAssertEqual(amount.signedShown("EUR", income: true), MRPrivacy.mask)
         // Eingabe und Bon zeigen immer echte Zahlen.
         XCTAssertNotEqual(amount.money("EUR"), MRPrivacy.mask)

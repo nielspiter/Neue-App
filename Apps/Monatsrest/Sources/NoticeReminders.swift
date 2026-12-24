@@ -51,7 +51,7 @@ enum NoticeReminders {
                     // App-Sperre an: kein Vertragsname auf dem Sperrbildschirm.
                     body = T("notice.discreet")
                 } else {
-                    body = lead == 0 ? T("notice.body.today", cost.name) : T("notice.body", cost.name, deadline.dayMonthYear)
+                    body = lead == 0 ? T("notice.body.today", cost.name) : T("notice.body", cost.name, deadline.day(now, calendar: calendar))
                 }
                 out.append(Plan(id: "\(prefix)\(cost.id.uuidString).\(lead)", date: date, body: body))
             }

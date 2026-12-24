@@ -22,50 +22,28 @@ struct EntryEditView: View {
         self.onSave = onSave
     }
 
-    private var parsed: Decimal? { amount.value }
     private var isDraft: Bool { onSave != nil }
 
     var body: some View {
-        MRForm(title: T(isDraft ? "edit.titleNew" : "edit.title"), canSave: (parsed ?? 0) > 0,
-               onCancel: { dismiss() }, onSave: save) {
-            if !isDraft {
-                MRSegment(options: [(value: false, title: T("pad.expense")), (value: true, title: T("pad.income"))], selection: $entry.isIncome)
-                    .padding(.bottom, 10)
+        MRForm(canSave: (amount.value ?? 0) > 0, onCancel: { dismiss() }, onSave: save) {
+            if isDraft {
+                MRTitle(T("edit.titleNew"), icons: 1)
+            } else {
+                MRTwin(first: T("pad.expense"), second: T("pad.income"), onSecond: $entry.isIncome)
             }
-            MRRow {
-                Text(T("edit.amount")).mr(.bodyLarge).foregroundStyle(MR.ink)
-            } value: {
-                MRAmountField(label: T("edit.amount"), text: $amount.text, currency: store.currency)
-            }
-            MRRule()
-            Menu {
-                ForEach(entry.isIncome ? [Category.income, .other] : Category.spending) { c in
-                    Button(c.title) { entry.category = c }
-                }
-            } label: {
-                valueRow(T("receipt.category"), entry.category.title)
-            }
-            MRRule()
-            Button { pickingDate = true } label: { valueRow(T("edit.date"), entry.date.dayMonthYear) }
-                .buttonStyle(.plain)
-            MRRule()
-            textRow(T("edit.merchant"), $entry.merchant)
-            MRRule()
-            textRow(T("edit.note"), $entry.note)
-            if let photo = store.photos.image(entry.photo) {
-                photoRow(photo)
-            }
+        } content: {
+            fields
+            if let photo = store.photos.image(entry.photo) { photoRow(photo) }
             if !entry.items.isEmpty { items }
             if !isDraft {
                 Button {
-                    onDelete(entry)
+                    // „Rückgängig“ bringt die Buchung zurück, wie sie war, ohne halbe Änderungen.
+                    onDelete(original)
                     dismiss()
-                } label: {
-                    MRLink(T("edit.delete"), color: MR.over)
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 28)
-                .accessibilityIdentifier("deleteEntry")
+                } label: { MRLink(T("edit.delete"), color: MR.over) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("deleteEntry")
+                    .padding(.top, 8)
             }
         }
         .sheet(isPresented: $pickingDate) { DayPicker(title: T("edit.date"), date: $entry.date) }
@@ -77,59 +55,60 @@ struct EntryEditView: View {
         }
     }
 
-    private func valueRow(_ title: String, _ value: String) -> some View {
-        MRRow {
-            Text(title).mr(.bodyLarge).foregroundStyle(MR.ink)
-        } value: {
-            HStack(spacing: 6) {
-                Text(value).mr(.bodyLarge).foregroundStyle(MR.ac).multilineTextAlignment(.leading)
-                MRIcon(glyph: .chevronDown, size: 14).foregroundStyle(MR.ac)
-            }
+    @ViewBuilder
+    private var fields: some View {
+        MRFormRow(T("edit.amount"), first: true) {
+            MRAmountField(label: T("edit.amount"), text: $amount.text, currency: store.currency)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private func textRow(_ title: String, _ text: Binding<String>) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).mr(.note).foregroundStyle(MR.sub).accessibilityHidden(true)
-            TextField(title, text: text, prompt: MRPrompt("–"))
-                .font(MR.font(.bodyLarge))
-                .foregroundStyle(MR.ink)
-                .frame(minHeight: 32)
-                .submitLabel(.done)
-        }
-        .padding(.vertical, 10)
+        Menu {
+            ForEach(entry.isIncome ? [Category.income, .other] : Category.spending) { c in Button(c.title) { entry.category = c } }
+        } label: { MRChoiceRow(title: T("receipt.category"), value: entry.category.title) }
+        Button { pickingDate = true } label: { MRChoiceRow(title: T("edit.date"), value: entry.date.near(store.today)) }
+            .buttonStyle(.plain)
+        MRTextRow(title: T("edit.merchant"), prompt: T("edit.add"), text: $entry.merchant)
+        MRTextRow(title: T("edit.note"), prompt: T("edit.add"), text: $entry.note)
     }
 
     private func photoRow(_ photo: UIImage) -> some View {
         Button { showPhoto = true } label: {
-            HStack(spacing: 14) {
-                Image(uiImage: photo).resizable().scaledToFill()
-                    .frame(width: 54, height: 72)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    .accessibilityHidden(true)
-                Text(T("receipt.viewPhoto")).mr(.bodyLarge).foregroundStyle(MR.ac)
-                Spacer(minLength: 0)
+            VStack(spacing: 0) {
+                MRRule()
+                HStack(spacing: 14) {
+                    Image(uiImage: photo).resizable().scaledToFill()
+                        .frame(width: 42, height: 54, alignment: .top)
+                        .clipShape(RoundedRectangle(cornerRadius: 2, style: .circular))
+                        .overlay { RoundedRectangle(cornerRadius: 2, style: .circular).strokeBorder(MR.line, lineWidth: 1) }
+                        .accessibilityHidden(true)
+                    Text(T("receipt.viewPhoto")).mr(.text).foregroundStyle(MR.ac)
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 12)
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.top, 20)
         .accessibilityIdentifier("receiptPhoto")
     }
 
+    @ViewBuilder
     private var items: some View {
+        let sum = entry.items.reduce(Decimal(0)) { $0 + $1.amount }
+        let total = amount.value ?? entry.amount
+        MRSectionHead(title: T("edit.items")).padding(.top, 8)
+        if sum != total {
+            Text(T("receipt.sumDiff", sum.balancePlain(store.currency), total.money(store.currency))).mr(.link).foregroundStyle(MR.sub).mrWrap()
+                .padding(.top, 4)
+        }
         VStack(alignment: .leading, spacing: 0) {
-            MRSectionHead(title: T("edit.items")).padding(.top, 26).padding(.bottom, 4)
             ForEach(Array(entry.items.enumerated()), id: \.offset) { _, item in
-                BookingRow(title: item.text, detail: item.category.title, amount: item.amount.balancePlain(store.currency), income: false)
+                BookingRow(title: item.text, detail: item.category.title, amount: item.amount.balancePlain(store.currency))
             }
         }
+        .padding(.top, 4)
     }
 
     private func save() {
-        guard let value = parsed, value > 0 else { return }
+        guard let value = amount.value, value > 0 else { return }
         var result = entry
         result.amount = value
         // Bezahlte Fixkosten bleiben ihrem Termin zugeordnet, auch wenn der Buchungstag ein anderer ist.

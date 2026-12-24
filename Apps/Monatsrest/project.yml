@@ -37,6 +37,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
+        # Blätter bis an den Bildrand, wie im Entwurf; ohne dies rückt iOS 26 halbhohe Blätter ringsum ein.
+        UIDesignRequiresCompatibility: true
         # Übersetzt in Resources/<sprache>.lproj/InfoPlist.strings.
         NSCameraUsageDescription: "Quedo fotografiert deinen Kassenbon, damit Summe, Geschäft und Datum nicht getippt werden müssen."
         NSFaceIDUsageDescription: "Quedo nutzt Face ID nur, um die App-Sperre zu öffnen, wenn du sie eingeschaltet hast."
@@ -51,7 +53,6 @@ targets:
           - Manrope-SemiBold.ttf
           - DMSans-Regular.ttf
           - DMSans-Medium.ttf
-          - DMSans-SemiBold.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.monatsrest

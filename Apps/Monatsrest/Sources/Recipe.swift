@@ -16,14 +16,13 @@ enum AppRecipe {
     static let freePots = 3
 
     static var theme: Theme {
-        let style = MRStyle.current
         var theme = Theme(
             // Knöpfe und Akzent der Kamera- und Zustimmungsseiten des Kerns.
-            accent: style.btn,
-            accentSecondary: style.ac,
-            onAccent: style.onBtn,
+            accent: MR.btn,
+            accentSecondary: MR.ac,
+            onAccent: MR.onBtn,
             fontDesign: .default,
-            cornerRadius: style.radius,
+            cornerRadius: 18,
             scanSymbol: "camera",
             surface: .outlined,
             buttonShape: .capsule,
@@ -69,7 +68,12 @@ enum AppRecipe {
 
     /// Beispiel-Bon für den Demo-Modus (solange kein Proxy eingerichtet ist).
     static var demoReceipt: Data? {
-        guard let url = Bundle.main.url(forResource: "DemoReceipt", withExtension: "json") else { return nil }
+        var name = "DemoReceipt"
+        #if DEBUG
+        // Bildschirmfotos mit langen Namen und großen Beträgen.
+        if UserDefaults.standard.string(forKey: "demo") == "lang" { name = "DemoReceiptLang" }
+        #endif
+        guard let url = Bundle.main.url(forResource: name, withExtension: "json") else { return nil }
         return try? Data(contentsOf: url)
     }
 

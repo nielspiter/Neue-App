@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Eigene Linien-Symbole (1,5 pt, runde Enden), gezeichnet im 24×24-Raster (Formen aus `entwuerfe/gen.py → P`).
+/// Eigene Linien-Symbole (runde Enden), gezeichnet im 24×24-Raster.
 enum MRGlyph {
     case month, bookings, pots, fixed
     case plus, camera, pencil, person, close
     case chevronRight, chevronLeft, chevronDown
-    case lock, backspace, search, check, share, doc, eye, eyeOff
+    case backspace, search, check, doc, eye, eyeOff
 }
 
 struct MRGlyphShape: Shape {
@@ -73,21 +73,14 @@ struct MRGlyphShape: Shape {
             p.addQuadCurve(to: pt(12, 15), control: pt(6.6, 15))
             p.addQuadCurve(to: pt(18.5, 20), control: pt(17.4, 15))
         case .close:
-            line([(7, 7), (17, 17)])
-            line([(17, 7), (7, 17)])
+            line([(6, 6), (18, 18)])
+            line([(18, 6), (6, 18)])
         case .chevronRight:
             line([(10, 7), (15, 12), (10, 17)])
         case .chevronLeft:
             line([(14.5, 6.5), (9, 12), (14.5, 17.5)])
         case .chevronDown:
             line([(7, 10), (12, 15), (17, 10)])
-        case .lock:
-            p.addRoundedRect(in: r(7, 11, 10, 8), cornerSize: CGSize(width: 1.5 * s, height: 1.5 * s))
-            p.move(to: pt(9.5, 11))
-            p.addLine(to: pt(9.5, 8.5))
-            p.addQuadCurve(to: pt(12, 6), control: pt(9.5, 6))
-            p.addQuadCurve(to: pt(14.5, 8.5), control: pt(14.5, 6))
-            p.addLine(to: pt(14.5, 11))
         case .backspace:
             line([(20, 7), (9.5, 7), (5, 12), (9.5, 17), (20, 17)], closed: true)
             line([(12, 10), (16, 14)])
@@ -97,10 +90,6 @@ struct MRGlyphShape: Shape {
             line([(19.5, 19.5), (15.2, 15.2)])
         case .check:
             line([(6, 12.5), (10, 16.5), (18, 8)])
-        case .share:
-            line([(12, 4), (12, 15)])
-            line([(8, 8), (12, 4), (16, 8)])
-            line([(6, 13), (6, 19), (18, 19), (18, 13)])
         case .doc:
             line([(7, 4), (14, 4), (18, 8), (18, 20), (7, 20)], closed: true)
             line([(14, 4), (14, 8), (18, 8)])
@@ -115,18 +104,41 @@ struct MRGlyphShape: Shape {
     }
 }
 
-/// Symbol in Textfarbe; Größe skaliert mit Dynamic Type.
+/// Symbol in Textfarbe, feste Größe, bei sehr großer Schrift eine zweite.
 struct MRIcon: View {
     let glyph: MRGlyph
-    var size: CGFloat = 22
-    var lineWidth: CGFloat?
-    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+    var size: CGFloat = 24
+    var large: CGFloat?
+    /// Strichstärke im 24er-Raster.
+    var lineWidth: CGFloat = 1.65
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let side = size * min(scale, 1.5)
+        let side = typeSize.isAccessibilitySize ? large ?? size : size
         MRGlyphShape(glyph: glyph)
-            .stroke(style: StrokeStyle(lineWidth: (lineWidth ?? MR.glyphStroke) * side / 24 * 1.1, lineCap: .round, lineJoin: .round))
+            .stroke(style: StrokeStyle(lineWidth: lineWidth * side / 24, lineCap: .round, lineJoin: .round))
             .frame(width: side, height: side)
             .accessibilityHidden(true)
+    }
+}
+
+/// Symbol als Teil eines Textes („Ist das dein Gehalt? ⌄“): bricht mit dem letzten Wort um und nimmt dessen Farbe an.
+@MainActor
+enum MRInline {
+    static func chevron(_ typeSize: DynamicTypeSize) -> Text {
+        let side: CGFloat = typeSize.isAccessibilitySize ? 24 : 14
+        return Text(verbatim: "\u{00A0}") + Text(Image(uiImage: image(side))).baselineOffset(-2 * side / 14)
+    }
+
+    private static func image(_ side: CGFloat) -> UIImage {
+        let box = CGRect(x: 0, y: 0, width: side, height: side)
+        return UIGraphicsImageRenderer(size: box.size).image { context in
+            context.cgContext.addPath(MRGlyphShape(glyph: .chevronDown).path(in: box).cgPath)
+            context.cgContext.setLineWidth(2 * side / 24)
+            context.cgContext.setLineCap(.round)
+            context.cgContext.setLineJoin(.round)
+            context.cgContext.strokePath()
+        }
+        .withRenderingMode(.alwaysTemplate)
     }
 }

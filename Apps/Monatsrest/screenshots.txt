@@ -1,68 +1,128 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um, "klein" wechselt auf das kleine iPhone).
-# Sprache über -mr.language, Beispieldaten über -demo (Sources/Views/DemoData.swift).
-1-begruessung -shotStage 0
-1b-einkommen -shotStage 0 -shotPage 1
-1c-fixkosten -shotStage 0 -shotPage 2
-3-monat -shotStage 2 -seedDemo YES
-3b-monat-gehaltstag -shotStage 2 -seedDemo YES -demo gehaltstag
-3c-monat-minus -shotStage 2 -seedDemo YES -demo minus
-3d-monat-leer -shotStage 2
-3e-monat-rueckgaengig -shotStage 2 -seedDemo YES -shotOpen undo
-4-plus -shotStage 2 -seedDemo YES -shotOpen plus
-4b-tippen -shotStage 2 -seedDemo YES -shotOpen pad
-4c-tippen-betrag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40
-4d-tippen-minus -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 900
-5-buchungen -shotStage 2 -seedDemo YES -startTab bookings
-5b-buchung -shotStage 2 -seedDemo YES -shotOpen edit
-6-toepfe -shotStage 2 -seedDemo YES -startTab pots
-6b-vergleich -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES
-6c-toepfe-leer -shotStage 2 -startTab pots
-7-fix -shotStage 2 -seedDemo YES -startTab fixed
-7b-vertrag -shotStage 2 -seedDemo YES -startTab fixed -shotOpen contract
-7d-fix-verlaengert -shotStage 2 -seedDemo YES -demo verlaengert -startTab fixed
-7c-fix-leer -shotStage 2 -startTab fixed
-8-bon -shotStage 2 -seedDemo YES -shotScan YES
-9-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement
-10-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-11-profil -shotStage 2 -seedDemo YES -shotOpen profile
-11b-profil-unten -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES
-12-gesperrt -shotStage 2 -seedDemo YES -mr.appLock YES
-# Andere Sprachen
-20-monat-pl -shotStage 2 -seedDemo YES -mr.language pl
-20-toepfe-fr -shotStage 2 -seedDemo YES -startTab pots -mr.language fr
-20-fix-pt -shotStage 2 -seedDemo YES -startTab fixed -mr.language pt
-20-bezahlseite-nl -shotStage 2 -seedDemo YES -showPaywall YES -mr.language nl
-20-kontoauszug-fr -shotStage 2 -seedDemo YES -shotOpen statement -mr.language fr
-20-tippen-pl -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -mr.language pl
+# Ein Foto je Bildschirm des Entwurfs H2 (24.12.2026), mit denselben Namen: 01 bis 47 und probe-01 bis probe-72.
+# Tag über -shotDate, Beispieldaten über -demo (Sources/Views/DemoData.swift), Sprache über -mr.language.
+01-begruessung -shotStage 0 -shotDate 2026-12-24
+02-einkommen -shotStage 0 -shotPage 1 -shotDate 2026-12-24
+03-fixkosten-eintragen -shotStage 0 -shotPage 2 -shotDate 2026-12-24
+04-monat-mitte -shotStage 2 -seedDemo YES -shotDate 2026-12-24
+05-monat-anfang -shotStage 2 -seedDemo YES -shotDate 2026-12-02
+06-monat-letzter-tag -shotStage 2 -seedDemo YES -demo gehaltstag -shotDate 2026-12-24
+07-monat-minus -shotStage 2 -seedDemo YES -demo minus -shotDate 2026-12-24
+08-monat-leer -shotStage 2 -shotDate 2026-12-24
+09-monat-rueckgaengig -shotStage 2 -seedDemo YES -shotOpen undo -shotDate 2026-12-24
+10-monat-so-gerechnet -shotStage 2 -seedDemo YES -shotCalc YES -shotDate 2026-12-24
+11-monat-frueherer-tag -shotStage 2 -seedDemo YES -shotPick 10 -shotDate 2026-12-24
+12-monat-betraege-verborgen -shotStage 2 -seedDemo YES -mr.hideAmounts YES -shotDate 2026-12-24
+13-monat-nach-dem-kontoauszug -shotStage 2 -seedDemo YES -shotOpen imported -shotDate 2026-12-24
+14-neu -shotStage 2 -seedDemo YES -shotOpen plus -shotDate 2026-12-24
+15-tippen-leer -shotStage 2 -seedDemo YES -shotOpen pad -shotDate 2026-12-24
+16-tippen-betrag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -shotDate 2026-12-24
+17-tippen-grosser-betrag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 240 -shotDate 2026-12-24
+18-tippen-danach-im-minus -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 900 -shotDate 2026-12-24
+19-tippen-notiz -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -shotNote Geburtstag_Mia -shotDate 2026-12-24
+20-tippen-einnahme -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 120 -shotIncome YES -shotDate 2026-12-24
+21-buchungen -shotStage 2 -seedDemo YES -startTab bookings -shotDate 2026-12-24
+22-buchungen-nichts-gefunden -shotStage 2 -seedDemo YES -startTab bookings -shotQuery Zahnarzt -shotDate 2026-12-24
+23-buchung -shotStage 2 -seedDemo YES -shotOpen edit -shotDate 2026-12-24
+24-toepfe-normal -shotStage 2 -seedDemo YES -startTab pots -shotPots normal -shotDate 2026-12-24
+25-toepfe-ueberzogen -shotStage 2 -seedDemo YES -startTab pots -core.devUnlock YES -shotDate 2026-12-24
+26-topf-zu-schnell -shotStage 2 -seedDemo YES -startTab pots -shotPots schnell -shotDate 2026-12-24
+27-toepfe-leer -shotStage 2 -startTab pots -shotDate 2026-12-24
+28-topf-aendern -shotStage 2 -seedDemo YES -startTab pots -shotPots normal -shotOpen pot -shotDate 2026-12-24
+29-vergleich -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES -shotDate 2026-12-24
+30-vergleich-ohne-vormonat -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES -demo allein -shotDate 2026-12-24
+31-fixkosten -shotStage 2 -seedDemo YES -startTab fixed -shotDate 2026-12-24
+32-fixkosten-gerollt -shotStage 2 -seedDemo YES -startTab fixed -shotScroll YES -shotDate 2026-12-24
+33-fixkosten-verlaengert -shotStage 2 -seedDemo YES -startTab fixed -demo verlaengert -shotDate 2026-12-24
+34-fixkosten-leer -shotStage 2 -startTab fixed -shotDate 2026-12-24
+35-vertrag-mit-frist -shotStage 2 -seedDemo YES -startTab fixed -shotOpen contract -shotDate 2026-12-24
+36-bon-pruefen -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2026-12-24
+37-bon-pruefen-gerollt -shotStage 2 -seedDemo YES -shotScan YES -shotScroll YES -shotDate 2026-12-24
+38-kontoauszug-mit-fragen -shotStage 2 -seedDemo YES -shotOpen statement -shotDate 2026-12-24
+39-frage-ein-vertrag -shotStage 2 -seedDemo YES -shotOpen statement -shotAsk 1 -shotDate 2026-12-24
+40-frage-zwei-vertraege -shotStage 2 -seedDemo YES -shotOpen statement -demo zwei -shotAsk 1 -shotDate 2026-12-24
+41-frage-beantwortet -shotStage 2 -seedDemo YES -shotOpen statement -demo zwei -shotAsk 1 -shotReply zwei -shotDate 2026-12-24
+42-kontoauszug-beantwortet -shotStage 2 -seedDemo YES -shotOpen statement -shotReply alle -shotDate 2026-12-24
+43-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotDate 2026-12-24
+44-bezahlseite-monatlich -shotStage 2 -seedDemo YES -showPaywall YES -shotMonthly YES -shotDate 2026-12-24
+45-profil -shotStage 2 -seedDemo YES -shotOpen profile -shotDate 2026-12-24
+46-profil-gerollt -shotStage 2 -seedDemo YES -shotOpen profile -shotScroll YES -shotDate 2026-12-24
+47-gesperrt -shotStage 2 -seedDemo YES -mr.appLock YES -shotDate 2026-12-24
 # Größte Schrift
-30-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-fixkosten -shotStage 0 -shotPage 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-monat -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-tippen -shotStage 2 -seedDemo YES -shotOpen pad -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-buchungen -shotStage 2 -seedDemo YES -startTab bookings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-toepfe -shotStage 2 -seedDemo YES -startTab pots -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-vergleich -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-fix -shotStage 2 -seedDemo YES -startTab fixed -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-vertrag -shotStage 2 -seedDemo YES -startTab fixed -shotOpen contract -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-profil -shotStage 2 -seedDemo YES -shotOpen profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-13-groesste-schrift-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+probe-14-groesste-schrift-monat -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+probe-15-groesste-schrift-minus -shotStage 2 -seedDemo YES -demo minus -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+probe-16-groesste-schrift-tippen -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+probe-17-groesste-schrift-buchungen -shotStage 2 -seedDemo YES -startTab bookings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+probe-18-groesste-schrift-toepfe -shotStage 2 -seedDemo YES -startTab pots -core.devUnlock YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+probe-19-groesste-schrift-vergleich -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+probe-20-groesste-schrift-fixkosten -shotStage 2 -seedDemo YES -startTab fixed -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+probe-21-groesste-schrift-vertrag -shotStage 2 -seedDemo YES -startTab fixed -shotOpen contract -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+probe-22-groesste-schrift-bon -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+probe-23-groesste-schrift-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+probe-24-groesste-schrift-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+probe-25-groesste-schrift-profil -shotStage 2 -seedDemo YES -shotOpen profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -shotDate 2026-12-24
+# Lange Namen und große Beträge
+probe-41-lang-monat -shotStage 2 -seedDemo YES -demo lang -shotDate 2026-12-24
+probe-42-lang-tippen -shotStage 2 -seedDemo YES -shotOpen pad -demo lang -shotAmount 10340,50 -shotDate 2026-12-24
+probe-43-lang-buchungen -shotStage 2 -seedDemo YES -startTab bookings -demo lang -shotDate 2026-12-24
+probe-44-lang-toepfe -shotStage 2 -seedDemo YES -startTab pots -demo lang -core.devUnlock YES -shotDate 2026-12-24
+probe-45-lang-fixkosten -shotStage 2 -seedDemo YES -startTab fixed -demo lang -shotDate 2026-12-24
+probe-46-lang-bon -shotStage 2 -seedDemo YES -demo lang -shotScan YES -shotDate 2026-12-24
+# Andere Sprachen
+probe-47-franzoesisch-begruessung -shotStage 0 -mr.language fr -shotDate 2026-12-24
+probe-48-franzoesisch-fixkosten-eintragen -shotStage 0 -shotPage 2 -mr.language fr -shotDate 2026-12-24
+probe-49-franzoesisch-monat -shotStage 2 -seedDemo YES -mr.language fr -shotDate 2026-12-24
+probe-50-franzoesisch-letzter-tag -shotStage 2 -seedDemo YES -demo gehaltstag -mr.language fr -shotDate 2026-12-24
+probe-51-franzoesisch-tippen -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -mr.language fr -shotDate 2026-12-24
+probe-52-franzoesisch-toepfe -shotStage 2 -seedDemo YES -startTab pots -core.devUnlock YES -mr.language fr -shotDate 2026-12-24
+probe-53-franzoesisch-vergleich -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES -mr.language fr -shotDate 2026-12-24
+probe-54-franzoesisch-fixkosten -shotStage 2 -seedDemo YES -startTab fixed -mr.language fr -shotDate 2026-12-24
+probe-55-franzoesisch-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement -mr.language fr -shotDate 2026-12-24
+probe-56-franzoesisch-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -mr.language fr -shotDate 2026-12-24
+probe-57-franzoesisch-nach-dem-kontoauszug -shotStage 2 -seedDemo YES -shotOpen imported -mr.language fr -shotDate 2026-12-24
+probe-60-polnisch-begruessung -shotStage 0 -mr.language pl -shotDate 2026-12-24
+probe-61-polnisch-fixkosten-eintragen -shotStage 0 -shotPage 2 -mr.language pl -shotDate 2026-12-24
+probe-62-polnisch-monat -shotStage 2 -seedDemo YES -mr.language pl -shotDate 2026-12-24
+probe-63-polnisch-letzter-tag -shotStage 2 -seedDemo YES -demo gehaltstag -mr.language pl -shotDate 2026-12-24
+probe-64-polnisch-tippen -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -mr.language pl -shotDate 2026-12-24
+probe-65-polnisch-toepfe -shotStage 2 -seedDemo YES -startTab pots -core.devUnlock YES -mr.language pl -shotDate 2026-12-24
+probe-66-polnisch-vergleich -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES -mr.language pl -shotDate 2026-12-24
+probe-67-polnisch-fixkosten -shotStage 2 -seedDemo YES -startTab fixed -mr.language pl -shotDate 2026-12-24
+probe-68-polnisch-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement -mr.language pl -shotDate 2026-12-24
+probe-69-polnisch-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -mr.language pl -shotDate 2026-12-24
+probe-70-polnisch-nach-dem-kontoauszug -shotStage 2 -seedDemo YES -shotOpen imported -mr.language pl -shotDate 2026-12-24
 dark
-40-dunkel-monat -shotStage 2 -seedDemo YES
-40-dunkel-toepfe -shotStage 2 -seedDemo YES -startTab pots
-40-dunkel-fix -shotStage 2 -seedDemo YES -startTab fixed
-40-dunkel-tippen -shotStage 2 -seedDemo YES -shotOpen pad
-40-dunkel-tippen-betrag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40
-40-dunkel-bon -shotStage 2 -seedDemo YES -shotScan YES
-40-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+probe-01-dunkel-monat -shotStage 2 -seedDemo YES -shotDate 2026-12-24
+probe-02-dunkel-minus -shotStage 2 -seedDemo YES -demo minus -shotDate 2026-12-24
+probe-03-dunkel-tippen -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 240 -shotDate 2026-12-24
+probe-04-dunkel-tippen-minus -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 900 -shotDate 2026-12-24
+probe-05-dunkel-toepfe -shotStage 2 -seedDemo YES -startTab pots -core.devUnlock YES -shotDate 2026-12-24
+probe-06-dunkel-vergleich -shotStage 2 -seedDemo YES -startTab pots -shotCompare YES -shotDate 2026-12-24
+probe-07-dunkel-fixkosten -shotStage 2 -seedDemo YES -startTab fixed -shotDate 2026-12-24
+probe-08-dunkel-vertrag -shotStage 2 -seedDemo YES -startTab fixed -shotOpen contract -shotDate 2026-12-24
+probe-09-dunkel-bon -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2026-12-24
+probe-10-dunkel-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement -shotDate 2026-12-24
+probe-11-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotDate 2026-12-24
+probe-12-dunkel-profil -shotStage 2 -seedDemo YES -shotOpen profile -shotDate 2026-12-24
 light
 klein
-50-klein-begruessung -shotStage 0
-50-klein-monat -shotStage 2 -seedDemo YES
-50-klein-tippen -shotStage 2 -seedDemo YES -shotOpen pad
-50-klein-tippen-betrag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 60
-50-klein-toepfe -shotStage 2 -seedDemo YES -startTab pots
-50-klein-fix -shotStage 2 -seedDemo YES -startTab fixed
-50-klein-bon -shotStage 2 -seedDemo YES -shotScan YES
-50-klein-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement
-50-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+probe-26-klein-begruessung -shotStage 0 -shotDate 2026-12-24
+probe-27-klein-einkommen -shotStage 0 -shotPage 1 -shotDate 2026-12-24
+probe-28-klein-fixkosten-eintragen -shotStage 0 -shotPage 2 -shotDate 2026-12-24
+probe-29-klein-monat -shotStage 2 -seedDemo YES -shotDate 2026-12-24
+probe-30-klein-minus -shotStage 2 -seedDemo YES -demo minus -shotDate 2026-12-24
+probe-31-klein-monat-leer -shotStage 2 -shotDate 2026-12-24
+probe-32-klein-tippen-leer -shotStage 2 -seedDemo YES -shotOpen pad -shotDate 2026-12-24
+probe-33-klein-tippen-betrag -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 60 -shotDate 2026-12-24
+probe-34-klein-toepfe -shotStage 2 -seedDemo YES -startTab pots -core.devUnlock YES -shotDate 2026-12-24
+probe-35-klein-toepfe-leer -shotStage 2 -startTab pots -shotDate 2026-12-24
+probe-36-klein-fixkosten -shotStage 2 -seedDemo YES -startTab fixed -shotDate 2026-12-24
+probe-37-klein-bon -shotStage 2 -seedDemo YES -shotScan YES -shotDate 2026-12-24
+probe-38-klein-kontoauszug -shotStage 2 -seedDemo YES -shotOpen statement -shotDate 2026-12-24
+probe-39-klein-frage -shotStage 2 -seedDemo YES -shotOpen statement -demo zwei -shotAsk 1 -shotReply zwei -shotDate 2026-12-24
+probe-40-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -shotDate 2026-12-24
+probe-58-franzoesisch-klein-tippen -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -mr.language fr -shotDate 2026-12-24
+probe-59-franzoesisch-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -mr.language fr -shotDate 2026-12-24
+probe-71-polnisch-klein-tippen -shotStage 2 -seedDemo YES -shotOpen pad -shotAmount 23,40 -mr.language pl -shotDate 2026-12-24
+probe-72-polnisch-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -mr.language pl -shotDate 2026-12-24

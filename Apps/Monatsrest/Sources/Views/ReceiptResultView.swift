@@ -1,9 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-/// „Bon prüfen“: Schätzung der KI: gebucht wird erst mit „<Betrag> buchen“. Unsichere Felder zeigen neutral „● bitte prüfen“.
+/// „Bon prüfen“: gelesen von der KI, gebucht wird erst mit „<Betrag> buchen“. Unsichere Felder zeigen neutral „● bitte prüfen“.
 struct ReceiptResultView: View {
     @Environment(BudgetStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     let scan: ScanResult<ReceiptReading>
     let onConfirm: ([Entry]) -> Void
     let onShown: () -> Void
@@ -11,6 +12,7 @@ struct ReceiptResultView: View {
     @State private var draft: Entry
     @State private var split = false
     @State private var editing = false
+    @State private var pickingDate = false
     @State private var showPhoto = false
     @State private var allItems = false
 
@@ -18,41 +20,38 @@ struct ReceiptResultView: View {
         self.scan = scan
         self.onConfirm = onConfirm
         self.onShown = onShown
-        _draft = State(initialValue: scan.output.draft(now: CoreClock.now))
+        _draft = State(initialValue: scan.output.draft(now: MRClock.now))
     }
 
     private var reading: ReceiptReading { scan.output }
     private var code: String { store.currency }
 
-    /// Posten, die nach dem Lesen höchstens 8 Zeilen zeigen (lange Bons klappen auf).
+    /// So viele Posten sind gleich zu sehen, lange Bons klappen auf.
     private static let shortList = 8
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    head
-                    totalBlock
-                        .padding(.top, 22)
-                    fields
-                        .padding(.top, 14)
-                    items
-                    if let hint = splitHint {
-                        hintLine(hint)
-                            .padding(.top, 16)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        head
+                        totalBlock.padding(.top, 8)
+                        fields.padding(.top, 8)
+                        items
+                        if let hint = splitHint { splitLine(hint).padding(.top, 16) }
+                        if store.summary().income > 0 {
+                            AfterLine(now: store.summary(), then: store.summary(adding: draft.amount, on: draft.date), isEmpty: draft.amount <= 0, currency: code)
+                                .padding(.top, 12)
+                        }
+                        Text(T("receipt.privacy")).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.top, 16).id("end")
                     }
-                    if store.summary().income > 0 {
-                        afterLine.padding(.top, 18)
-                    }
-                    Text(T("receipt.privacy")).mr(.note).foregroundStyle(MR.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 24)
+                    .padding(.horizontal, MRGrid.margin)
+                    .padding(.top, MRGrid.top)
+                    .padding(.bottom, 16)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
-                .padding(.bottom, 16)
+                .task { await shotScroll(proxy) }
             }
-            bottom
+            foot
         }
         .mrScreen()
         .onAppear(perform: onShown)
@@ -62,43 +61,29 @@ struct ReceiptResultView: View {
                 split = false
             })
         }
-        .sheet(isPresented: $showPhoto) {
-            ReceiptPhotoSheet(images: scan.images)
-        }
+        .sheet(isPresented: $pickingDate) { DayPicker(title: T("receipt.date"), date: $draft.date, through: store.today) }
+        .sheet(isPresented: $showPhoto) { ReceiptPhotoSheet(images: scan.images) }
+    }
+
+    /// Nur für Bildschirmfotos: der untere Teil.
+    private func shotScroll(_ proxy: ScrollViewProxy) async {
+        guard UserDefaults.standard.bool(forKey: "shotScroll") else { return }
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        proxy.scrollTo("end", anchor: .bottom)
     }
 
     // MARK: Kopf
 
     private var head: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Button { scan.retake() } label: {
-                    HStack(spacing: 4) {
-                        MRIcon(glyph: .chevronLeft, size: 14)
-                        Text(T("receipt.newPhoto")).mr(.body).lineLimit(1)
-                    }
-                    .foregroundStyle(MR.sub)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                Spacer(minLength: 8)
-                Button { showPhoto = true } label: {
-                    HStack(spacing: 6) {
-                        MRIcon(glyph: .doc, size: 18)
-                        Text(T("receipt.viewPhoto")).mr(.body).lineLimit(1)
-                    }
-                    .foregroundStyle(MR.ac)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+        VStack(alignment: .leading, spacing: 0) {
+            MRCloseHead(title: T("receipt.check.title"), label: T("receipt.discard"), id: "discard") { scan.close() }
+            Text(T("receipt.check.hint")).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
+            HStack(spacing: 12) {
+                Button { showPhoto = true } label: { MRLink(T("receipt.viewPhoto"), type: .link, glyph: .doc) }
+                    .buttonStyle(.plain)
+                Spacer(minLength: 0)
+                if scan.isDemo { MRCheckNote(text: T("receipt.demo")) }
             }
-            MRTitle(T("receipt.check.title"))
-                .padding(.top, 14)
-            Text(T("receipt.check.hint")).mr(.body).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-            if scan.isDemo { MRCheckNote(text: T("receipt.demo"), warn: true) }
         }
     }
 
@@ -110,90 +95,62 @@ struct ReceiptResultView: View {
     }
 
     private var totalBlock: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 8) {
-                    Text(T("receipt.total")).mr(.pill).foregroundStyle(MR.sub)
-                    if totalUnsure { MRCheckNote(text: T("stamp.check"), warn: true) }
-                }
-                Text(draft.amount > 0 ? draft.amount.money(code) : T("receipt.unknown"))
-                    .mr(.figure)
-                    .foregroundStyle(draft.amount > 0 ? MR.ink : MR.over)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                Text(T("receipt.total")).mr(.text).foregroundStyle(MR.sub)
+                if totalUnsure { MRCheckNote(text: T("stamp.check")) }
             }
-            Spacer(minLength: 8)
-            Button { editing = true } label: { MRLink(T("receipt.change")) }
-                .buttonStyle(.plain)
+            HStack(alignment: .center, spacing: 0) {
+                if draft.amount > 0 {
+                    BigAmount(text: draft.amount.plain, currency: code, type: .figure)
+                } else {
+                    Text(T("receipt.unknown")).mr(.text).foregroundStyle(MR.over).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if !typeSize.isAccessibilitySize { changeAmount }
+            }
+            if typeSize.isAccessibilitySize { changeAmount }
         }
     }
 
-    // MARK: Prüfzeilen
+    private var changeAmount: some View {
+        Button { editing = true } label: { MRInlineLink(T("receipt.changeAmount")) }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("changeAmount")
+    }
 
+    // MARK: Felder
+
+    @ViewBuilder
     private var fields: some View {
-        let merchantUnsure = reading.merchant.trimmed.isEmpty
         let unreadable = reading.unreadable.joined(separator: " ").lowercased()
-        let dateUnsure = reading.date.trimmed.isEmpty || unreadable.contains("dat")
         let categories = Set(reading.items.map(\.category))
-        let potUnsure = reading.confidence != "high" || categories.count > 1 || draft.category == .other
-        return VStack(alignment: .leading, spacing: 0) {
-            checkRow(T("receipt.merchant"), unsure: merchantUnsure) {
-                Button { editing = true } label: {
-                    HStack(spacing: 6) {
-                        Text(draft.merchant.isEmpty ? T("receipt.unknown") : draft.merchant)
-                            .mr(.bodyLarge).foregroundStyle(MR.ink)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                        Spacer(minLength: 4)
-                        MRIcon(glyph: .chevronRight, size: 14).foregroundStyle(MR.ac)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+        let unknown = draft.merchant.isEmpty ? T("receipt.unknown") : draft.merchant
+        VStack(spacing: 0) {
+            Button { editing = true } label: {
+                field(T("receipt.merchant"), unknown, glyph: .chevronRight, unsure: reading.merchant.trimmed.isEmpty, first: true)
             }
-            checkRow(T("receipt.date"), unsure: dateUnsure) {
-                DatePicker(T("receipt.date"), selection: $draft.date, in: ...store.today, displayedComponents: .date)
-                    .labelsHidden()
-                    .datePickerStyle(.compact)
-                    .tint(MR.ac)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            .buttonStyle(.plain)
+            Button { pickingDate = true } label: {
+                field(T("receipt.date"), draft.date.day(store.today), unsure: reading.date.trimmed.isEmpty || unreadable.contains("dat"))
             }
-            checkRow(T("receipt.category"), unsure: potUnsure) {
-                Menu {
-                    ForEach(Category.spending) { c in
-                        Button(c.title) { draft.category = c }
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(draft.category.title).mr(.bodyLarge).foregroundStyle(MR.ink).lineLimit(2)
-                        Spacer(minLength: 4)
-                        MRIcon(glyph: .chevronDown, size: 12).foregroundStyle(MR.ac)
-                    }
-                    .contentShape(Rectangle())
-                }
+            .buttonStyle(.plain)
+            Menu {
+                ForEach(Category.spending) { c in Button(c.title) { draft.category = c } }
+            } label: {
+                field(T("receipt.category"), draft.category.title, unsure: reading.confidence != "high" || categories.count > 1 || draft.category == .other)
             }
+            MRRule()
         }
     }
 
-    /// Prüfzeile: Name links (100 pt), Wert rechts; bei großer Schrift untereinander.
-    private func checkRow<Value: View>(_ name: String, unsure: Bool, @ViewBuilder value: () -> Value) -> some View {
-        let label = VStack(alignment: .leading, spacing: 2) {
-            Text(name).mr(.pill).foregroundStyle(MR.sub)
-            if unsure { MRCheckNote(text: T("stamp.check"), warn: true) }
+    private func field(_ title: String, _ value: String, glyph: MRGlyph = .chevronDown, unsure: Bool, first: Bool = false) -> some View {
+        MRFormRow(title: title, first: first, hasNote: unsure) {
+            if unsure { MRCheckNote(text: T("stamp.check")) }
+        } value: {
+            MRValue(text: value, glyph: glyph)
         }
-        let content = value()
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 12) {
-                label.frame(width: 100, alignment: .leading)
-                content
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                label
-                content
-            }
-        }
-        .frame(minHeight: 48)
-        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: Posten
@@ -206,55 +163,41 @@ struct ReceiptResultView: View {
         let list = listedItems
         if !list.isEmpty {
             let shown = allItems ? list : Array(list.prefix(Self.shortList))
-            VStack(alignment: .leading, spacing: 0) {
-                MRRule(color: MR.line)
-                    .padding(.top, 20)
-                MRSectionHead(title: T("receipt.items", list.count))
-                    .padding(.top, 20)
-                    .padding(.bottom, 6)
-                ForEach(Array(shown.enumerated()), id: \.offset) { _, item in
-                    itemRow(item)
+            MRSectionHead(title: T("receipt.items", list.count)).padding(.top, 16).padding(.bottom, 4)
+            ForEach(Array(shown.enumerated()), id: \.offset) { _, item in itemRow(item) }
+            if list.count > Self.shortList {
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { allItems.toggle() }
+                } label: {
+                    MRLink(allItems ? T("receipt.items.less") : T("receipt.items.all", list.count), type: .link)
                 }
-                if list.count > Self.shortList {
-                    Button {
-                        withAnimation(.easeOut(duration: 0.2)) { allItems.toggle() }
-                    } label: {
-                        MRLink(allItems ? T("receipt.items.less") : T("receipt.items.all", list.count), type: .pill)
-                    }
-                    .buttonStyle(.plain)
-                }
-                sumCheck(list)
-                    .padding(.top, 12)
+                .buttonStyle(.plain)
             }
+            sumCheck(list).padding(.top, 8)
         }
     }
 
     private func itemRow(_ item: ReceiptItem) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(item.text).mr(.body).foregroundStyle(MR.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            Text(item.amount.balancePlain(code)).mr(.money).foregroundStyle(MR.ink).lineLimit(1)
+        MRRow(padding: 6, largePadding: 6) {
+            Text(item.text).mr(.link).foregroundStyle(MR.ink).mrWrap()
+        } value: {
+            Text(item.amount.balancePlain(code)).mr(.amount).foregroundStyle(MR.ink).lineLimit(1).fixedSize()
         }
-        .padding(.vertical, 7)
         .accessibilityElement(children: .combine)
     }
 
     /// Postensumme gegen die Gesamtsumme: stimmt → grüner Haken; weicht ab → beide Summen neutral, nichts wird korrigiert.
+    @ViewBuilder
     private func sumCheck(_ list: [ReceiptItem]) -> some View {
         let sum = list.reduce(Decimal(0)) { $0 + $1.amount }
-        let diff = abs((sum - draft.amount).double)
-        return Group {
-            if diff < 0.005 {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    MRIcon(glyph: .check, size: 15).foregroundStyle(MR.ok)
-                    Text(T("receipt.sumOk", draft.amount.money(code))).mr(.pill).foregroundStyle(MR.ok)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } else {
-                Text(T("receipt.sumDiff", sum.money(code), draft.amount.money(code))).mr(.pill).foregroundStyle(MR.sub)
-                    .fixedSize(horizontal: false, vertical: true)
+        if abs((sum - draft.amount).double) < 0.005 {
+            HStack(alignment: .top, spacing: 6) {
+                MRIcon(glyph: .check, size: 20, lineWidth: 2).padding(.leading, -5)
+                Text(T("receipt.sumOk", draft.amount.money(code))).mr(.link).mrWrap()
             }
+            .foregroundStyle(MR.ok)
+        } else {
+            Text(T("receipt.sumDiff", sum.balancePlain(code), draft.amount.money(code))).mr(.link).foregroundStyle(MR.sub).mrWrap()
         }
     }
 
@@ -266,39 +209,18 @@ struct ReceiptResultView: View {
         return (other.text, other.category)
     }
 
-    private func hintLine(_ hint: (item: String, category: Category)) -> some View {
-        HStack(alignment: .center, spacing: 10) {
-            Text(split ? T("receipt.split.done") : T("receipt.split.hint", hint.item, hint.category.title))
-                .mr(.note)
-                .foregroundStyle(MR.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 6)
+    private func splitLine(_ hint: (item: String, category: Category)) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MRRule()
+            Text(split ? T("receipt.split.done") : T("receipt.split.hint", hint.item, hint.category.title)).mr(.link).foregroundStyle(MR.ink).mrWrap()
+                .padding(.top, 12)
             Button {
                 split.toggle()
                 Haptics.tick()
-            } label: {
-                Text(split ? T("receipt.split.undo") : T("receipt.split")).mr(.bodyStrong).foregroundStyle(MR.ac)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            } label: { MRLink(split ? T("receipt.split.undo") : T("receipt.split")) }
+                .buttonStyle(.plain)
+            MRRule()
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 4)
-        .background(MR.tint, in: RoundedRectangle(cornerRadius: MR.radiusSmall, style: .continuous))
-    }
-
-    private var afterLine: some View {
-        let after = store.summary(adding: draft.amount, on: draft.date)
-        let isOver = after.rest < 0
-        return HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(isOver ? T("pad.afterMinus").capitalizedFirst : T("receipt.after")).mr(.body).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            Text(isOver ? after.rest.balancePlain(code) : after.perDay.money(code)).mr(.moneyLarge).foregroundStyle(isOver ? MR.over : MR.ink)
-                .lineLimit(1)
-        }
-        .accessibilityElement(children: .combine)
     }
 
     /// Buchungen beim Bestätigen: eine, oder aufgeteilt je Kategorie der Posten.
@@ -306,8 +228,8 @@ struct ReceiptResultView: View {
 
     // MARK: Unten
 
-    private var bottom: some View {
-        VStack(spacing: 0) {
+    private var foot: some View {
+        MRFoot {
             Button {
                 guard draft.amount > 0 else {
                     editing = true
@@ -317,16 +239,12 @@ struct ReceiptResultView: View {
             } label: {
                 Text(draft.amount > 0 ? T("receipt.book", draft.amount.money(code)) : T("receipt.enterAmount"))
             }
-            .buttonStyle(MRButtonStyle(kind: draft.amount > 0 ? .primary : .frame))
-            Button { scan.close() } label: {
-                MRLink(T("receipt.discard"), color: MR.sub).frame(minWidth: 120)
-            }
-            .buttonStyle(.plain)
+            .buttonStyle(MRButtonStyle())
+            Button { scan.retake() } label: { MRLink(T("receipt.newPhoto")) }
+                .buttonStyle(.plain)
+                .padding(.top, 4)
+                .padding(.bottom, -14)
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 10)
-        .background(MR.bg)
-        .overlay(alignment: .top) { MRRule() }
     }
 }
 
@@ -360,25 +278,18 @@ struct ReceiptPhotoSheet: View {
     let images: [UIImage]
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    ForEach(Array(images.enumerated()), id: \.offset) { index, image in
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: MR.radiusSmall, style: .continuous))
-                            .accessibilityLabel(T("receipt.photoCount", index + 1, images.count))
-                    }
-                }
-                .padding(20)
-            }
-            .mrScreen()
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.done")) { dismiss() }
+        MRSheetPage {
+            MRCloseHead(title: T("receipt.viewPhoto")) { dismiss() }
+            VStack(spacing: 16) {
+                ForEach(Array(images.enumerated()), id: \.offset) { index, image in
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .circular))
+                        .accessibilityLabel(T("receipt.photoCount", index + 1, images.count))
                 }
             }
-        }
+            .padding(.top, 16)
+        } foot: { EmptyView() }
     }
 }

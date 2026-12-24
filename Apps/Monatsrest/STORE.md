@@ -41,7 +41,7 @@ SO FUNKTIONIERT ES
 • Kontoauszug als Datei einlesen (CAMT.053, CSV bei vielen Banken): gelesen wird auf dem iPhone. Quedo gleicht ihn mit deinen Buchungen ab und fragt im Zweifel nach.
 
 TÖPFE UND FIXKOSTEN
-• Töpfe für Lebensmittel, Freizeit oder Tanken: der Balken zeigt, was noch da ist, und wird rot, wenn du schneller ausgibst als der Monat vergeht. Der Vergleich zeigt jede Kategorie gegen den Vormonat.
+• Töpfe für Lebensmittel, Freizeit oder Tanken: der Balken zeigt, was noch da ist, und die App sagt dir, wenn ein Topf knapp wird. Der Vergleich zeigt jede Kategorie gegen den Vormonat.
 • Miete, Strom, Handy, Versicherungen: Fixkosten mit Rhythmus (monatlich bis jährlich) und Kündigungsfrist. Quedo erinnert 14 und 3 Tage vorher und am letzten Tag. Abgehakte Fixkosten zählen nicht doppelt.
 
 DEINE DATEN
@@ -72,7 +72,7 @@ HOW IT WORKS
 • Read a bank statement file (CAMT.053, or CSV from many banks): it is read on your iPhone, compared with your entries, and Quedo asks when in doubt.
 
 ENVELOPES AND BILLS
-• Envelopes for groceries, fun or fuel: the bar shows what's left and turns red when you spend faster than the month passes.
+• Envelopes for groceries, fun or fuel: the bar shows what's left and the app tells you when a pot is running low.
 • Rent, power, phone, insurance: fixed costs with any rhythm (monthly to yearly) and notice period. Bills you have ticked off do not count twice.
 
 YOUR DATA
@@ -102,7 +102,7 @@ COMMENT ÇA MARCHE
 • Lisez un relevé bancaire (CAMT.053, ou CSV de nombreuses banques) : il est lu sur l'iPhone et comparé à vos écritures ; en cas de doute, Quedo demande.
 
 ENVELOPPES ET CHARGES FIXES
-• Des enveloppes pour les courses, les loisirs ou le carburant : la barre montre ce qu'il reste et devient rouge si vous dépensez plus vite que le mois ne passe.
+• Des enveloppes pour les courses, les loisirs ou le carburant : la barre montre ce qu'il reste et l'app vous dit quand une enveloppe est bientôt épuisée.
 • Loyer, électricité, téléphone, assurances : des charges fixes de toute périodicité (de mensuelle à annuelle), avec délai de résiliation. Une charge cochée ne compte pas deux fois.
 
 VOS DONNÉES
@@ -132,7 +132,7 @@ CÓMO FUNCIONA
 • Lee un extracto del banco (CAMT.053, o CSV de muchos bancos): se lee en el iPhone, se compara con tus movimientos y, en caso de duda, Quedo pregunta.
 
 SOBRES Y GASTOS FIJOS
-• Sobres para la compra, el ocio o la gasolina: la barra muestra lo que queda y se pone roja si gastas más rápido de lo que pasa el mes.
+• Sobres para la compra, el ocio o la gasolina: la barra muestra lo que queda y la app te avisa cuando un sobre se acaba.
 • Alquiler, luz, móvil, seguros: gastos fijos con cualquier periodicidad (de mensual a anual) y plazo de preaviso. Los gastos fijos marcados como pagados no cuentan dos veces.
 
 TUS DATOS
@@ -162,7 +162,7 @@ COME FUNZIONA
 • Leggi un estratto conto (CAMT.053, o CSV di molte banche): viene letto sull'iPhone e confrontato con i tuoi movimenti; nel dubbio Quedo chiede.
 
 BUSTE E SPESE FISSE
-• Buste per la spesa, il tempo libero o il carburante: la barra mostra quanto resta e diventa rossa se spendi più in fretta di quanto passa il mese.
+• Buste per la spesa, il tempo libero o il carburante: la barra mostra quanto resta e l'app ti dice quando una busta sta finendo.
 • Affitto, luce, telefono, assicurazioni: spese fisse con qualsiasi cadenza (da mensile ad annuale) e termine di disdetta. Le spese fisse spuntate non contano due volte.
 
 I TUOI DATI
@@ -192,7 +192,7 @@ COMO FUNCIONA
 • Leia um extrato bancário (CAMT.053, ou CSV de muitos bancos): é lido no iPhone, comparado com os seus movimentos e, em caso de dúvida, o Quedo pergunta.
 
 ENVELOPES E DESPESAS FIXAS
-• Envelopes para supermercado, lazer ou combustível: a barra mostra o que sobra e fica vermelha se gastar mais depressa do que o mês passa.
+• Envelopes para supermercado, lazer ou combustível: a barra mostra o que sobra e a app avisa quando um envelope está a acabar.
 • Renda, luz, telemóvel, seguros: despesas fixas com qualquer ritmo (de mensal a anual) e prazo de aviso prévio. Despesas fixas assinaladas como pagas não contam a dobrar.
 
 OS SEUS DADOS
@@ -222,7 +222,7 @@ ZO WERKT HET
 • Lees een bankafschrift in (CAMT.053, of CSV van veel banken): het wordt op je iPhone gelezen en met je boekingen vergeleken; bij twijfel vraagt Quedo het.
 
 POTJES EN VASTE LASTEN
-• Potjes voor boodschappen, uitjes of tanken: de balk laat zien wat er over is en wordt rood als je sneller uitgeeft dan de maand verstrijkt.
+• Potjes voor boodschappen, uitjes of tanken: de balk laat zien wat er over is en de app zegt het als een potje opraakt.
 • Huur, energie, telefoon, verzekeringen: vaste lasten met elk ritme (maandelijks tot jaarlijks) en opzegtermijn. Afgevinkte vaste lasten tellen niet dubbel.
 
 JOUW GEGEVENS
@@ -252,7 +252,7 @@ JAK TO DZIAŁA
 • Wczytaj wyciąg z banku (CAMT.053 lub CSV z wielu banków): odczyt odbywa się na iPhonie, Quedo porównuje go z twoimi wpisami i w razie wątpliwości pyta.
 
 KOPERTY I KOSZTY STAŁE
-• Koperty na zakupy, rozrywkę czy paliwo: pasek pokazuje, ile zostało, i robi się czerwony, gdy wydajesz szybciej, niż mija miesiąc.
+• Koperty na zakupy, rozrywkę czy paliwo: pasek pokazuje, ile zostało, a aplikacja mówi, gdy koperta się kończy.
 • Czynsz, prąd, telefon, ubezpieczenia: koszty stałe z dowolną częstotliwością (od miesięcznej do rocznej) i okresem wypowiedzenia. Odhaczone koszty stałe nie liczą się podwójnie.
 
 TWOJE DANE

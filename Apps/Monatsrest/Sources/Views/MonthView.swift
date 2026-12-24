@@ -1,44 +1,49 @@
 import SwiftUI
 import PhotoCore
 
-/// Start „Monat“: die große Zahl, was pro Tag noch geht, und die Monatsrampe. Darunter, was bald abgebucht wird und was zuletzt war.
+/// Start „Monat“: die große Zahl, was pro Tag noch geht, und die Restlinie. Darunter, was bald abgebucht wird und was zuletzt war.
 struct MonthView: View {
+    /// Gleich nach einer Buchung steht „Zuletzt“ vor „Demnächst“: Die neue Zeile ist sofort zu sehen.
+    var recentFirst = false
     @Environment(BudgetStore.self) private var store
     @Environment(\.mrActions) private var actions
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(MRPrivacy.hideKey) private var hideAmounts = false
     @State private var showCalc = false
-    /// Tag der Rampe unter dem Finger; `nil` = heute.
+    /// Tag der Linie unter dem Finger; `nil` = heute.
     @State private var picked: Int?
     @State private var askIncome = false
+
+    init(recentFirst: Bool = false) {
+        self.recentFirst = recentFirst
+        #if DEBUG
+        // Bildschirmfotos: Rechnung aufgeklappt, früherer Tag gewählt.
+        let values = UserDefaults.standard
+        _showCalc = State(initialValue: values.bool(forKey: "shotCalc"))
+        _picked = State(initialValue: values.object(forKey: "shotPick") == nil ? nil : values.integer(forKey: "shotPick"))
+        #endif
+    }
+
+    private var large: Bool { typeSize.isAccessibilitySize }
+    private var chartHeight: CGFloat { large ? 112 : 176 }
 
     var body: some View {
         let month = store.currentMonth
         let summary = store.summary(month)
-        let ramp = store.ramp(month)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                header(month).padding(.horizontal, 24)
-                if summary.income > 0 {
-                    rest(summary, ramp).padding(.horizontal, 24).padding(.top, 18)
-                    // Die Rampe läuft über die ganze Breite.
-                    RampView(ramp: ramp, picked: $picked, valueText: { dayText($0, ramp) })
-                        .frame(height: 176)
-                        .padding(.top, 14)
-                    RampAxis(ramp: ramp, picked: picked, isCurrent: true).padding(.top, 6)
-                } else {
-                    spentOnly(summary).padding(.horizontal, 24).padding(.top, 18)
+                header(month).padding(.horizontal, MRGrid.margin)
+                Group {
+                    if summary.income > 0 { rest(summary, store.ramp(month), month) } else { spentOnly(summary, month) }
                 }
-                VStack(alignment: .leading, spacing: 0) {
-                    coming.padding(.top, 30)
-                    recent(month).padding(.top, 26)
-                }
-                .padding(.horizontal, 24)
+                .padding(.top, 12)
+                lists(month).padding(.horizontal, MRGrid.margin)
             }
-            .padding(.top, 6)
-            .padding(.bottom, 36)
+            .padding(.top, MRGrid.top)
+            .padding(.bottom, 16)
         }
         .mrScreen()
-        .onChange(of: store.dayMark) { _, _ in picked = nil }
+        .onChange(of: Calendar.current.startOfDay(for: store.today)) { _, _ in picked = nil }
         .sheet(isPresented: $askIncome) {
             MonthValuesSheet(startDay: store.monthStartDay, income: store.monthlyIncome, focusIncome: true)
         }
@@ -47,71 +52,82 @@ struct MonthView: View {
     // MARK: Kopf
 
     /// „Dezember“, bei eigenem Monatsbeginn „25. Nov. – 24. Dez.“.
-    private func title(_ month: BudgetMonth) -> String {
-        store.monthStartDay == 1 ? month.start.monthName.capitalizedFirst : month.rangeText
-    }
-
     private func header(_ month: BudgetMonth) -> some View {
-        HStack(alignment: .center, spacing: 0) {
-            Text(title(month))
-                .mr(.sectionHead)
-                .foregroundStyle(MR.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            Button { hideAmounts.toggle() } label: {
-                MRIcon(glyph: hideAmounts ? .eyeOff : .eye, size: 23).foregroundStyle(MR.ink)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T(hideAmounts ? "privacy.show" : "privacy.hide"))
-            Button { actions.profile() } label: {
-                MRIcon(glyph: .person, size: 23).foregroundStyle(MR.ink)
-                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("profile.title"))
-            .accessibilityIdentifier("profile")
+        MRHead {
+            MRTitle(store.monthStartDay == 1 ? month.start.monthName.capitalizedFirst : month.rangeText, icons: 2)
+        } icons: {
+            MRHeadButton(glyph: hideAmounts ? .eyeOff : .eye, label: T(hideAmounts ? "privacy.show" : "privacy.hide"), id: "hide") { hideAmounts.toggle() }
+            MRHeadButton(glyph: .person, label: T("profile.title"), id: "profile") { actions.profile() }
         }
     }
 
-    // MARK: Monatsrest
+    // MARK: Was übrig ist
 
-    private func rest(_ s: MonthSummary, _ ramp: MonthRamp) -> some View {
+    private func rest(_ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth) -> some View {
         let index = picked.flatMap { ramp.rest.indices.contains($0) ? $0 : nil }
         let value = index.map { ramp.rest[$0] } ?? s.rest
-        let label = index.map { T("month.restOn", ramp.days[$0].dayAndMonthName) } ?? T("month.rest")
         return VStack(alignment: .leading, spacing: 0) {
-            Text(label).mr(.bodyLarge).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-            Button {
-                withAnimation(.easeOut(duration: 0.2)) { showCalc.toggle() }
-            } label: {
-                BigAmount(value: value, currency: store.currency, open: showCalc)
+            VStack(alignment: .leading, spacing: 0) {
+                caption(s, ramp, month, index)
+                BigAmount(value, currency: store.currency)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(label(s, month, index.map { ramp.days[$0] }, spoken: true) + ": " + value.balance(store.currency))
+                if let index {
+                    daySpent(index, ramp).mrSentenceLine().padding(.top, 2)
+                } else if s.rest < 0 {
+                    negative
+                } else {
+                    perDay(s).padding(.top, 2)
+                }
+                if showCalc && index == nil { calculation(s).padding(.top, 8) }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(label + ": " + value.balance(store.currency))
-            .accessibilityHint(T("month.calc.hint"))
-            if let index {
-                daySpent(index, ramp)
-            } else if s.rest < 0 {
-                missing(s)
-            } else {
-                perDay(s)
-            }
-            if showCalc { calculation(s).padding(.top, 14) }
+            .padding(.horizontal, MRGrid.margin)
+            // Die Linie läuft über die ganze Breite.
+            RampView(ramp: ramp, picked: $picked, zeroText: Decimal(0).shown(store.currency), valueText: { dayText($0, ramp) })
+                .frame(height: chartHeight)
+                .padding(.top, s.rest < 0 && index == nil ? 0 : 8)
+            RampAxis(ramp: ramp, picked: index).padding(.top, 6)
         }
     }
 
-    /// „68,06 € pro Tag, noch 14 Tage“: ein Satz, der bei großer Schrift umbricht.
+    private func label(_ s: MonthSummary, _ month: BudgetMonth, _ day: Date?, spoken: Bool = false) -> String {
+        if let day { return T("month.restOn", spoken ? day.dayAndMonthName : day.dayShort) }
+        if s.rest < 0 { return T("month.minus") }
+        return T("month.until", spoken ? month.lastDay.dayAndMonthName : month.lastDay.dayShort)
+    }
+
+    /// „Übrig bis 31. Dez.“ und rechts „So gerechnet“; bei großer Schrift darunter.
+    private func caption(_ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth, _ index: Int?) -> some View {
+        MRRow(padding: 0, largePadding: 0) {
+            Text(label(s, month, index.map { ramp.days[$0] })).mr(.text).foregroundStyle(MR.sub).mrWrap()
+                .accessibilityHidden(true)
+        } value: {
+            if index == nil {
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { showCalc.toggle() }
+                } label: {
+                    MRValue(text: T("month.how"), type: .link, turned: showCalc).lineLimit(1).fixedSize().mrTap(12, 8)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("month.how"))
+                .accessibilityValue(T(showCalc ? "a11y.expanded" : "a11y.collapsed"))
+                .accessibilityHint(T("month.calc.hint"))
+                .accessibilityIdentifier("how")
+            }
+        }
+    }
+
+    /// „109,29 € pro Tag, noch 8 Tage“; am letzten Tag wird die große Zahl nicht wiederholt.
     private func perDay(_ s: MonthSummary) -> some View {
-        let amount = Text(s.perDay.shown(store.currency)).font(MR.font(.perDay)).foregroundStyle(MR.ac)
-        let days = s.daysLeft == 1 ? T("month.lastDay") : T("month.perDayDays", s.daysLeft)
-        return (amount + Text(verbatim: " " + days).font(MR.font(.bodyLarge)).foregroundStyle(MR.ink))
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 2)
+        let words = MRType.text.font(typeSize)
+        let line: Text
+        if s.daysLeft == 1 {
+            line = Text(T("month.lastDay")).font(words).foregroundStyle(MR.ink)
+        } else {
+            let amount = Text(s.perDay.shown(store.currency)).font(MRType.perDay.font(typeSize)).tracking(-0.25).foregroundStyle(MR.ac)
+            line = amount + Text(verbatim: " " + T("month.perDayDays", s.daysLeft)).font(words).foregroundStyle(MR.ink)
+        }
+        return line.mrWrap().mrSentenceLine()
     }
 
     private func daySpent(_ index: Int, _ ramp: MonthRamp) -> some View {
@@ -119,52 +135,57 @@ struct MonthView: View {
         let change = ramp.rest[index] - before
         let text = change == 0 ? T("month.dayNothing")
             : T(change < 0 ? "month.daySpent" : "month.dayEarned", abs(change).shown(store.currency))
-        return Text(text).mr(.bodyLarge).foregroundStyle(MR.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(minHeight: 34, alignment: .leading)
-            .padding(.top, 2)
+        return Text(text).mr(.text).foregroundStyle(MR.ink).mrWrap()
     }
 
-    private func missing(_ s: MonthSummary) -> some View {
-        Text(T("month.negative"))
-            .mr(.note)
-            .foregroundStyle(MR.sub)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 6)
+    /// Im Minus: ein Hinweis und der nächste Schritt.
+    private var negative: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("month.negative")).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
+            Button { actions.show(.pots) } label: { MRLink(T("month.showPots"), type: .link) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("showPots")
+        }
     }
 
     private func calculation(_ s: MonthSummary) -> some View {
         VStack(spacing: 0) {
             sum(T("calc.income"), s.income.shown(store.currency))
-            sum(T("calc.fixed"), "−" + s.fixed.shown(store.currency))
-            sum(T("calc.spent"), "−" + s.spent.shown(store.currency))
+            sum(T("calc.fixed"), (-s.fixed).balance(store.currency))
+            sum(T("calc.spent"), (-s.spent).balance(store.currency))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .mrSurface()
     }
 
     private func sum(_ title: String, _ value: String) -> some View {
-        MRRow(minHeight: 36) {
-            Text(title).mr(.body).foregroundStyle(MR.sub)
-        } value: {
-            Text(value).mr(.money).foregroundStyle(MR.ink)
+        VStack(spacing: 0) {
+            MRRule()
+            MRRow(padding: 9, largePadding: 9) {
+                Text(title).mr(.link).foregroundStyle(MR.sub)
+            } value: {
+                Text(value).mr(.amount).foregroundStyle(MR.ink).lineLimit(1).fixedSize()
+            }
         }
         .accessibilityElement(children: .combine)
     }
 
     /// Ohne Einkommen gibt es keinen Rest: ehrlich nur, was ausgegeben wurde, und der Weg zum Eintragen.
-    private func spentOnly(_ s: MonthSummary) -> some View {
+    private func spentOnly(_ s: MonthSummary, _ month: BudgetMonth) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("calc.spent")).mr(.bodyLarge).foregroundStyle(MR.sub)
-            BigAmount(value: s.spent + s.fixed, currency: store.currency, open: nil)
-                .accessibilityElement(children: .combine)
-            Text(T("month.noIncome")).mr(.bodyLarge).foregroundStyle(MR.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("calc.spent")).mr(.text).foregroundStyle(MR.sub)
+                BigAmount(s.spent + s.fixed, currency: store.currency)
+                Text(T("month.noIncome")).mr(.text).foregroundStyle(MR.ink).mrWrap()
+                    .frame(maxWidth: large ? CGFloat.infinity : 330, alignment: .leading)
+                    .padding(.top, 4)
+            }
+            .padding(.horizontal, MRGrid.margin)
+            RampPlan().frame(height: large ? 112 : MRGrid.isSmall ? 110 : 176).padding(.top, 16)
+            RampAxis(first: month.start.dayShort, today: "", last: month.lastDay.dayShort) { _ in 0 }.padding(.top, 6)
             Button { askIncome = true } label: { Text(T("month.addIncome")) }
-                .buttonStyle(MRButtonStyle(kind: .primary))
-                .padding(.top, 20)
+                .buttonStyle(MRButtonStyle())
+                .accessibilityIdentifier("addIncome")
+                .padding(.horizontal, MRGrid.margin)
+                .padding(.top, 16)
         }
     }
 
@@ -173,43 +194,53 @@ struct MonthView: View {
         return ramp.days[index].dayAndMonthName + ": " + ramp.rest[index].balance(store.currency)
     }
 
-    // MARK: Demnächst
+    // MARK: Demnächst und Zuletzt
 
-    @ViewBuilder
-    private var coming: some View {
+    private func lists(_ month: BudgetMonth) -> some View {
         let today = Calendar.current.startOfDay(for: store.today)
-        let list = Array(store.fixedDues().filter { !$0.booked && $0.due >= today }.prefix(3))
-        if !list.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
-                MRSectionHead(title: T("month.fixedComing")) {
-                    Button { actions.show(.fixed) } label: { MRLink(T("month.all")) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("month.all.fixed"))
-                }
-                ForEach(list) { due in
-                    Button { actions.show(.fixed) } label: {
-                        BookingRow(title: due.cost.name, detail: due.due.near(store.today), amount: due.cost.amount.shown(store.currency), income: false)
-                    }
-                    .buttonStyle(.plain)
-                }
+        let next = Array(store.fixedDues(month).filter { !$0.booked && $0.due >= today }.prefix(3))
+        let last = Array(store.entries(in: month).filter { $0.source != .fixed }.prefix(4))
+        return VStack(alignment: .leading, spacing: 0) {
+            if recentFirst || next.isEmpty {
+                recent(last).padding(.top, 24)
+                if !next.isEmpty { coming(next).padding(.top, 24) }
+            } else {
+                coming(next).padding(.top, 24)
+                recent(last).padding(.top, 16)
             }
         }
     }
 
-    // MARK: Zuletzt
-
-    private func recent(_ month: BudgetMonth) -> some View {
-        let list = Array(store.entries(in: month).filter { $0.source != .fixed }.prefix(4))
-        return VStack(alignment: .leading, spacing: 0) {
-            MRSectionHead(title: T("month.recent")) {
-                Button { actions.show(.bookings) } label: { MRLink(T("month.all")) }
+    private func coming(_ list: [FixedDue]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MRSectionHead(title: T("month.fixedComing")) {
+                Button { actions.show(.fixed) } label: { MRInlineLink(T("month.all")) }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(T("month.all.bookings"))
+                    .accessibilityLabel(T("month.all.fixed"))
             }
+            .padding(.bottom, 4)
+            ForEach(list) { due in
+                Button { actions.show(.fixed) } label: {
+                    BookingRow(title: due.cost.name, detail: due.due.near(store.today), amount: due.cost.amount.shown(store.currency))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func recent(_ list: [Entry]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             if list.isEmpty {
-                Text(T("month.recentNone")).mr(.body).foregroundStyle(MR.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 8)
+                MRSectionHead(title: T("month.recent"))
+                Text(T("month.recentNone")).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 8)
+            } else {
+                MRSectionHead(title: T("month.recent")) {
+                    Button { actions.show(.bookings) } label: { MRInlineLink(T("month.all")) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("month.all.bookings"))
+                }
+                .padding(.bottom, 4)
             }
             ForEach(list) { entry in
                 Button { actions.edit(entry) } label: {
@@ -219,32 +250,5 @@ struct MonthView: View {
                 .buttonStyle(.plain)
             }
         }
-    }
-}
-
-/// Die große Zahl. Ein Pfeil daneben zeigt, dass sich die Rechnung aufklappen lässt.
-struct BigAmount: View {
-    let value: Decimal
-    let currency: String
-    /// `nil` = nichts zum Aufklappen.
-    let open: Bool?
-
-    var body: some View {
-        let negative = value < 0
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(verbatim: (negative ? "−" : "") + abs(value).plainShown)
-                .mr(.big)
-                .foregroundStyle(negative ? MR.over : MR.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.4)
-            Text(MRCurrency.symbol(currency)).mr(.unit).foregroundStyle(MR.ink)
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            if let open {
-                MRIcon(glyph: .chevronDown, size: 18).foregroundStyle(MR.sub)
-                    .rotationEffect(.degrees(open ? 180 : 0))
-                    .padding(.leading, 2)
-            }
-        }
-        .contentShape(Rectangle())
     }
 }
