@@ -367,21 +367,38 @@ struct StatementSuggestion: Identifiable, Equatable, Sendable {
         case fixed(id: UUID, due: Date, name: String)
         /// Gleicher Tag und Betrag wie eine Zeile aus einer anderen Datei, oder kurz vor einer getippten Ausgabe gebucht: vielleicht dieselbe Zahlung.
         case maybe
-        /// Könnte zum Gehalt oder zu Fixkosten gehören, der Betrag weicht aber ab: Der Nutzer entscheidet.
+        /// Könnte zum Gehalt oder zu Fixkosten gehören: Der Nutzer entscheidet.
         case ask(Question)
         /// Andere Währung als die App.
         case currency(String)
     }
 
-    struct Question: Equatable, Sendable {
+    /// Ein Vertrag (oder das Gehalt), der zu einem Umsatz passen könnte.
+    struct Option: Equatable, Identifiable, Sendable {
         let cost: UUID
         let due: Date
         let name: String
-        let isIncome: Bool
+        let amount: Decimal
+        let category: Category
         /// Termin ist schon von Hand abgehakt.
         let isPaid: Bool
-        /// Die Bank bucht an einem anderen Tag ab als eingetragen: Den Tag der Fixkosten zum Übernehmen anbieten.
-        var offersDay = false
+        /// Die Bank bucht an einem anderen Tag ab als eingetragen: Den Tag zum Übernehmen anbieten.
+        let offersDay: Bool
+
+        var id: String { "\(cost.uuidString)-\(due.timeIntervalSince1970)" }
+    }
+
+    struct Question: Equatable, Sendable {
+        let isIncome: Bool
+        /// Alles, was gleich gut passt, der nächste Termin zuerst.
+        let options: [Option]
+    }
+
+    enum Answer: Equatable, Sendable {
+        /// Gehört dazu: ersetzt den geplanten Betrag, auf Wunsch auch den Tag.
+        case belongs(Option, movesDay: Bool)
+        /// Kommt extra dazu.
+        case extra
     }
 
     /// Der eingetragene Tag einer Fixkosten-Zeile rückt auf den Tag der Bank.
@@ -393,41 +410,54 @@ struct StatementSuggestion: Identifiable, Equatable, Sendable {
 
     let id: String
     let row: StatementRow
-    var match: Match
+    /// Zuordnung vor einer Antwort. Die Frage bleibt so erhalten, solange der Auszug offen ist.
+    private let found: Match
     var category: Category
     var isOn: Bool
-    private var movedDay: DayMove?
+    private(set) var answer: Answer?
 
     init(id: String, row: StatementRow, match: Match, category: Category, isOn: Bool) {
         self.id = id
         self.row = row
-        self.match = match
+        found = match
         self.category = category
         self.isOn = isOn
     }
 
     var isIncome: Bool { row.amount > 0 }
 
-    /// Gewünschte Verschiebung; wer die Zeile danach doch abwählt, verschiebt nichts.
-    var dayMove: DayMove? {
-        if case .fixed = match, !isOn { return nil }
-        return movedDay
+    /// Was die Zeile jetzt ist, mit der gegebenen Antwort.
+    var match: Match {
+        switch answer {
+        case nil: return found
+        case .extra: return .new
+        case .belongs(let o, _): return o.isPaid ? .booked(o.name) : .fixed(id: o.cost, due: o.due, name: o.name)
+        }
     }
 
-    /// Antwort auf `ask`: gehört dazu (ersetzt den geplanten Betrag, auf Wunsch auch den Tag) oder kommt extra dazu.
-    mutating func answer(belongs: Bool, movesDay: Bool = false) {
-        guard case .ask(let q) = match else { return }
-        movedDay = belongs && movesDay ? DayMove(cost: q.cost, from: q.due, to: row.date) : nil
-        if !belongs {
-            match = .new
-            isOn = true
-        } else if q.isPaid {
-            match = .booked(q.name)
-            isOn = false
-        } else {
-            match = .fixed(id: q.cost, due: q.due, name: q.name)
-            isOn = true
+    var question: Question? {
+        if case .ask(let q) = found { return q }
+        return nil
+    }
+
+    /// Frage noch ohne Antwort.
+    var isOpen: Bool { question != nil && answer == nil }
+
+    /// Antworten, ändern oder mit `nil` zurücknehmen: Dann ist die Zeile wieder offen und ohne Haken.
+    mutating func reply(_ new: Answer?) {
+        guard question != nil else { return }
+        answer = new
+        switch new {
+        case nil: isOn = false
+        case .extra: isOn = true
+        case .belongs(let o, _): isOn = !o.isPaid
         }
+    }
+
+    /// Gewünschte Verschiebung; wer die Zeile danach doch abwählt, verschiebt nichts.
+    var dayMove: DayMove? {
+        guard case .belongs(let o, movesDay: true) = answer, o.offersDay, o.isPaid || isOn else { return nil }
+        return DayMove(cost: o.cost, from: o.due, to: row.date)
     }
 
     /// Buchung, die daraus wird.
@@ -441,6 +471,7 @@ struct StatementSuggestion: Identifiable, Equatable, Sendable {
             e.fixedDue = due
             e.merchant = name
             e.source = .fixed
+            if case .belongs(let o, _) = answer { e.category = o.category }
         }
         return e
     }
@@ -461,9 +492,10 @@ struct FixedPlan {
     private let slots: [Slot]
     /// Je Umsatz der sicher zugeordnete Termin.
     private var sure: [Int?]
-    private var questions: [Int: Int] = [:]
-    /// Umsätze, die weit neben dem eingetragenen Tag liegen.
-    private var far: Set<Int> = []
+    /// Je Umsatz, der gefragt wird, alle gleich gut passenden Termine, der nächste zuerst.
+    private var questions: [Int: [Int]] = [:]
+    /// Umsatz und Termin liegen weit auseinander.
+    private var far: Set<[Int]> = []
 
     init(rows: [StatementRow], entries: [Entry], fixed: [FixedCost], monthStartDay: Int, calendar: Calendar) {
         let days = rows.map { calendar.startOfDay(for: $0.date) }
@@ -502,8 +534,9 @@ struct FixedPlan {
         }
         // Größte mögliche Zuordnung: Eine Zahlung weicht auf den Nachbartermin aus, wenn dadurch beide einen haben.
         let order = rows.indices.sorted { days[$0] < days[$1] }
-        /// Erst der eigene Monat, darin der nächste Termin.
-        func rank(_ s: Int, _ i: Int) -> Int { gap(found[s], i) + (sameMonth(found[s], i) ? 0 : 1000) }
+        func named(_ s: Int, _ i: Int) -> Bool { Self.isRelated(rows[i], found[s].cost).name }
+        /// Erst der eigene Monat, darin der Vertrag mit dem Namen aus der Bankzeile, dann der nächste Termin.
+        func rank(_ s: Int, _ i: Int) -> Int { gap(found[s], i) + (named(s, i) ? 0 : 100) + (sameMonth(found[s], i) ? 0 : 1000) }
         let choices: [[Int]] = rows.indices.map { i -> [Int] in
             let possible = found.indices.filter { fits(found[$0], i) }
             return possible.sorted { rank($0, i) < rank($1, i) }
@@ -527,31 +560,41 @@ struct FixedPlan {
         for (s, i) in owner { sure[i] = s }
 
         // Was dann noch in Frage kommt, wird gefragt: anderer Betrag oder anderer Tag im selben Abrechnungsmonat.
-        // Die deutlichsten Zusammenhänge zuerst, jeder Termin nur einmal. Eine zweite gleiche Zahlung bleibt so eine eigene Ausgabe.
-        var asked = Set(owner.keys)
-        for level in [Doubt.clear, .similar, .sameName, .sameAmount] {
+        // Die deutlichsten Zusammenhänge zuerst. Es fragen nie mehr Zeilen, als Termine frei sind: Eine zweite gleiche Zahlung
+        // bleibt so eine eigene Ausgabe. Passen mehrere Verträge gleich gut, stehen alle zur Wahl.
+        var taken = Set(owner.keys)
+        for level in Doubt.allCases {
+            let free = taken
             for i in order where sure[i] == nil && questions[i] == nil {
-                let candidates = found.indices.filter { s in
-                    let slot = found[s]
-                    guard !asked.contains(s), slot.cost.isIncome == (rows[i].amount > 0), inReach(slot, i) || sameMonth(slot, i) else { return false }
-                    return Self.doubt(rows[i], slot.cost, paid: slot.paid) == level
+                var possible = found.indices.filter { s in
+                    !free.contains(s) && found[s].cost.isIncome == (rows[i].amount > 0) && (inReach(found[s], i) || sameMonth(found[s], i))
                 }
-                guard let s = candidates.min(by: { gap(found[$0], i) < gap(found[$1], i) }) else { continue }
-                asked.insert(s)
-                questions[i] = s
+                // Steht der Name eines Vertrags in der Bankzeile, geht es nur um diesen.
+                let byName = possible.filter { named($0, i) }
+                if !byName.isEmpty { possible = byName }
+                let fitting = possible.filter { Self.doubt(rows[i], found[$0].cost, paid: found[$0].paid) == level }
+                    .sorted { (gap(found[$0], i), $0) < (gap(found[$1], i), $1) }
+                guard let own = fitting.first(where: { !taken.contains($0) }) else { continue }
+                taken.insert(own)
+                questions[i] = Array(fitting.prefix(Self.maximumOptions))
             }
         }
         // Von Hand abgehakt und der Betrag passt, aber weder Name noch Art: Es könnte auch ein Einkauf sein, also fragen.
         for (i, s) in sure.enumerated() {
             guard let s, found[s].paid != nil, !found[s].cost.isIncome, !Self.isRelated(rows[i], found[s].cost).either else { continue }
             sure[i] = nil
-            questions[i] = s
+            questions[i] = [s]
         }
-        far = Set(questions.filter { gap(found[$0.value], $0.key) > Self.nearDays && !found[$0.value].cost.isIncome }.keys)
+        for (i, list) in questions {
+            for s in list where gap(found[s], i) > Self.nearDays && !found[s].cost.isIncome { far.insert([i, s]) }
+        }
     }
 
-    /// Wie stark ein Umsatz nach einer Fixkosten-Zeile aussieht.
-    private enum Doubt { case clear, similar, sameName, sameAmount }
+    /// So viele Verträge stehen höchstens zur Wahl.
+    static let maximumOptions = 5
+
+    /// Wie stark ein Umsatz nach einer Fixkosten-Zeile aussieht, das Deutlichste zuerst.
+    private enum Doubt: CaseIterable { case named, namedSimilar, clear, similar, sameName, sameAmount }
 
     private static func doubt(_ row: StatementRow, _ cost: FixedCost, paid: Decimal?) -> Doubt? {
         let amount = abs(row.amount)
@@ -559,10 +602,10 @@ struct FixedPlan {
         if cost.isIncome { return amount * 2 >= cost.amount ? .similar : nil }
         let related = isRelated(row, cost)
         let exact = amount == cost.amount || amount == paid
-        if exact && related.either { return .clear }
-        if related.either && isClose(amount, paid ?? cost.amount) { return .similar }
+        let close = isClose(amount, paid ?? cost.amount)
         // Preiserhöhung oder Nachzahlung: Der Name genügt, egal wie weit der Betrag abweicht.
-        if related.name { return .sameName }
+        if related.name { return exact ? .named : close ? .namedSimilar : .sameName }
+        if related.either && (exact || close) { return exact ? .clear : .similar }
         return exact ? .sameAmount : nil
     }
 
@@ -582,10 +625,13 @@ struct FixedPlan {
             let slot = slots[s]
             return slot.paid == nil ? .fixed(id: slot.cost.id, due: slot.due, name: slot.cost.name) : .booked(slot.cost.name)
         }
-        guard let s = questions[i] else { return .new }
-        let slot = slots[s]
-        return .ask(StatementSuggestion.Question(cost: slot.cost.id, due: slot.due, name: slot.cost.name, isIncome: slot.cost.isIncome,
-                                                 isPaid: slot.paid != nil, offersDay: far.contains(i)))
+        guard let list = questions[i], let first = list.first else { return .new }
+        let options = list.map { s -> StatementSuggestion.Option in
+            let slot = slots[s]
+            return StatementSuggestion.Option(cost: slot.cost.id, due: slot.due, name: slot.cost.name, amount: slot.paid ?? slot.cost.amount,
+                                              category: slot.cost.category, isPaid: slot.paid != nil, offersDay: far.contains([i, s]))
+        }
+        return .ask(StatementSuggestion.Question(isIncome: slots[first].cost.isIncome, options: options))
     }
 }
 

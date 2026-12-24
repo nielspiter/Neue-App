@@ -175,49 +175,79 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(ramp.planned(30), 0, accuracy: 0.001)
     }
 
+    private func geometry(_ s: BudgetStore, width: CGFloat = 393) -> RampGeometry {
+        RampGeometry(ramp: s.ramp(), size: CGSize(width: width, height: 176))
+    }
+
     /// Der Finger trifft den Tag, über dem er liegt, und nie einen späteren als heute.
     func testFingerPicksTheDayBelowIt() {
         let s = store(d(2026, 12, 14))
         s.setMonthlyIncome(2000)
-        let g = RampGeometry(ramp: s.ramp(), size: CGSize(width: 324, height: 176))
-        XCTAssertEqual(g.width, 310)
+        let g = geometry(s)
         XCTAssertEqual(g.index(at: 5), 0)
-        XCTAssertEqual(g.index(at: 95), 9)
-        XCTAssertEqual(g.index(at: 320), 13)
+        XCTAssertEqual(g.index(at: 95), 6)
+        XCTAssertEqual(g.index(at: 380), 13)
         XCTAssertEqual(g.index(at: -20), 0)
-        // Vergangene Tage stehen an ihrem Ende, „Heute“ am Anfang des 14.: Der ganze Tag liegt noch vor uns.
-        XCTAssertEqual(g.point(12).x, 130, accuracy: 0.5)
-        XCTAssertEqual(g.point(13).x, 130, accuracy: 0.5)
+        // Jeder vergangene Tag steht in der Mitte seines Tages, „Heute“ am Anfang des 14.: Der ganze Tag liegt noch vor uns.
+        XCTAssertEqual(g.point(12).x, 24 + 345 * 12.5 / 31, accuracy: 0.01)
+        XCTAssertEqual(g.point(13).x, 24 + 345 * 13 / 31, accuracy: 0.01)
+        for day in 0..<13 { XCTAssertEqual(g.index(at: g.point(day).x), day) }
         XCTAssertLessThan(g.y(2000), g.y(0))
     }
 
-    /// Kurve und große Zeile rechnen gleich (K5): je Tag, durch den „pro Tag“ teilt, ein Schritt von genau diesem Betrag, bis auf null.
+    /// Kurve und große Zeile rechnen gleich: je Tag, durch den „pro Tag“ teilt, ein Schritt von genau diesem Betrag, bis auf null.
     func testRampLeadsToZeroAtTheEndOfTheMonth() throws {
         let s = store(d(2026, 12, 23))
         s.setMonthlyIncome(900)
-        let g = RampGeometry(ramp: s.ramp(), size: CGSize(width: 390, height: 176), trailing: RampGeometry.edge)
+        let g = geometry(s)
         XCTAssertEqual(s.summary().daysLeft, 9)
         XCTAssertEqual(s.summary().perDay, 100)
         XCTAssertEqual(g.ahead.count, s.summary().daysLeft)
         for (i, point) in g.ahead.enumerated() {
             XCTAssertEqual(point.y, g.y(900 - s.summary().perDay.double * Double(i + 1)), accuracy: 0.01)
-            XCTAssertEqual(point.x, g.x(22 + i), accuracy: 0.01)
+            XCTAssertEqual(point.x, g.x(Double(23 + i)), accuracy: 0.01)
         }
         let last = try XCTUnwrap(g.ahead.last)
         XCTAssertEqual(last.y, g.y(0), accuracy: 0.01)
-        XCTAssertEqual(last.x, 390 - RampGeometry.edge, accuracy: 0.01)
+        XCTAssertEqual(last.x, 369, accuracy: 0.01)
         XCTAssertGreaterThan(g.ahead[0].x, g.now.x)
         s.add(Entry(amount: 1000, category: .other, date: d(2026, 12, 23)))
-        XCTAssertTrue(RampGeometry(ramp: s.ramp(), size: CGSize(width: 390, height: 176)).ahead.isEmpty)
+        XCTAssertTrue(geometry(s).ahead.isEmpty)
+        XCTAssertTrue(geometry(s).isNegative)
         // Am letzten Tag bleibt genau ein Schritt, am ersten so viele, wie der Monat Tage hat.
         let end = store(d(2026, 12, 31))
         end.setMonthlyIncome(900)
-        XCTAssertEqual(RampGeometry(ramp: end.ramp(), size: CGSize(width: 390, height: 176)).ahead.count, 1)
+        XCTAssertEqual(geometry(end).ahead.count, 1)
         let first = store(d(2026, 12, 1))
         first.setMonthlyIncome(900)
-        let start = RampGeometry(ramp: first.ramp(), size: CGSize(width: 390, height: 176), trailing: RampGeometry.edge, leading: RampGeometry.lead)
-        XCTAssertEqual(start.ahead.count, 31)
-        XCTAssertEqual(start.now.x, RampGeometry.lead)
+        XCTAssertEqual(geometry(first).ahead.count, 31)
+        XCTAssertEqual(geometry(first).now.x, 24)
+    }
+
+    /// Die Linie endet genau in der Mitte des Heute-Punkts, jeder Tag hat sein eigenes x (Maße aus dem Entwurf bei 393).
+    func testRampLineEndsInTheMiddleOfTheDot() {
+        let s = store(d(2026, 12, 24))
+        s.setMonthlyIncome(900)
+        s.add(Entry(amount: 50, category: .other, date: d(2026, 12, 23)))
+        let g = geometry(s)
+        XCTAssertEqual(g.now.x, 280, accuracy: 0.05)
+        XCTAssertEqual(g.line.last, g.now)
+        for (a, b) in zip(g.line, g.line.dropFirst()) { XCTAssertLessThan(a.x, b.x) }
+        // Letzter Tag eines Monats mit 30 Tagen.
+        let end = store(d(2026, 11, 30))
+        end.setMonthlyIncome(900)
+        XCTAssertEqual(geometry(end).now.x, 357.5, accuracy: 0.05)
+    }
+
+    /// Striche verteilen sich gleichmäßig; wo kaum Platz ist, bleiben nur die Ringe.
+    func testDashesNeverTouchTheRings() {
+        XCTAssertEqual(RampDashes.fit(free: 5.9).count, 0)
+        for free in stride(from: CGFloat(6), through: 90, by: 0.7) {
+            let (count, gap) = RampDashes.fit(free: free)
+            XCTAssertGreaterThanOrEqual(count, 1)
+            XCTAssertGreaterThanOrEqual(gap, 1.5, "\(free)")
+            XCTAssertEqual(CGFloat(count) * RampDashes.dash + CGFloat(count + 1) * gap, free, accuracy: 0.001)
+        }
     }
 
     /// Kurve beim Tippen (D1): dieselbe Rechnung wie „Monat“, vor und nach dem Buchen.
@@ -242,50 +272,40 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(s.summary(adding: 900).perDay, 0)
     }
 
-    /// Der Ausschnitt vergrößert nur: Beide Heute-Punkte liegen mindestens 6 pt auseinander, und der Maßstab gilt für alles.
-    func testCurveWindowOnlyMagnifies() {
-        let height = 68.0
-        for spent in [0.5, 2, 4.6, 23.4, 60, 200, 500, 874] {
-            let p = SpendPreview(before: 874.32, after: 874.32 - spent, daysLeft: 8)
-            let w = p.window(height: height)
-            XCTAssertGreaterThanOrEqual(spent / (w.top - w.bottom) * height, SpendPreview.minimumGap - 0.001, "\(spent)")
-            XCTAssertEqual(w.top, 874.32, accuracy: 0.001)
-            // In beide Richtungen gleich stark: Die Neigung bleibt die des ganzen Monats.
-            XCTAssertEqual(w.days / 8, (w.top - w.bottom) / 874.32, accuracy: 0.0001)
-        }
-        let quiet = SpendPreview(before: 874.32, after: 874.32, daysLeft: 8)
-        XCTAssertEqual(quiet.window(height: height), SpendPreview.Window(days: 8, top: 874.32, bottom: 0))
-        XCTAssertEqual(quiet.lastVisibleDay(height: height), 7)
-        XCTAssertEqual(SpendPreview(before: 874.32, after: 850.92, daysLeft: 8).lastVisibleDay(height: height), 2)
-        // Ins Minus: Null, beide Punkte und das Monatsende sind zu sehen.
-        let over = SpendPreview(before: 100, after: -50, daysLeft: 8).window(height: height)
-        XCTAssertEqual(over, SpendPreview.Window(days: 8, top: 100, bottom: -50))
+    /// Wahrer Maßstab (K5): Der Punkt springt genau im Verhältnis des Betrags, kleine Beträge sind klein, große groß.
+    func testCurveShowsTheTrueSizeOfTheAmount() {
+        func jump(_ spent: Double) -> Double { SpendPreview(before: 874.32, after: 874.32 - spent, daysLeft: 8).jump(height: 152) }
+        XCTAssertEqual(jump(1), 0.17, accuracy: 0.01)
+        XCTAssertEqual(jump(23.4), 4.1, accuracy: 0.05)
+        XCTAssertEqual(jump(240), 41.7, accuracy: 0.05)
+        XCTAssertEqual(jump(60), 60 * jump(1), accuracy: 0.0001)
+        // Ins Minus: von oben nach unten durch das ganze Bild, null liegt darin.
+        let over = SpendPreview.range(100, -50)
+        XCTAssertEqual(over.top, 100)
+        XCTAssertEqual(over.bottom, -50)
         XCTAssertEqual(SpendPreview.rest(-50, after: 4, of: 8), -50)
-        // Schon im Minus: kleiner Betrag, trotzdem getrennt.
-        let deep = SpendPreview(before: -500, after: -505, daysLeft: 8).window(height: height)
-        XCTAssertGreaterThanOrEqual(5 / (deep.top - deep.bottom) * height, SpendPreview.minimumGap - 0.001)
-        XCTAssertEqual(deep.bottom, -505)
-        // Einnahme: Der neue Punkt liegt oben.
-        XCTAssertEqual(SpendPreview(before: 100, after: 200, daysLeft: 8).window(height: height).top, 200)
-        XCTAssertEqual(SpendPreview(before: 0, after: 0, daysLeft: 1).window(height: height).bottom, -1)
+        // Einnahme: Der neue Stand gibt den oberen Rand.
+        XCTAssertEqual(SpendPreview.range(100, 200).top, 200)
+        XCTAssertGreaterThan(SpendPreview.range(0, 0).top, SpendPreview.range(0, 0).bottom)
+        XCTAssertEqual(SpendPreview.rest(874.32, after: 8, of: 8), 0, accuracy: 0.0001)
     }
 
-    /// „Heute“ steht genau unter dem Punkt; Nachbarn, die näher als 48 pt liegen, entfallen.
+    /// „Heute“ steht genau unter dem Punkt, aber nie über den Textrand hinaus; was zu nahe käme, entfällt.
     func testAxisNamesSitUnderTheirPoints() {
-        let s = store(d(2026, 12, 23))
+        let s = store(d(2026, 12, 24))
         s.setMonthlyIncome(900)
-        let g = RampGeometry(ramp: s.ramp(), size: CGSize(width: 390, height: 176), trailing: RampGeometry.edge)
-        // „Heute“ (der 23.) beginnt, wo der 22. endet.
-        let axis = RampAxisLayout(days: 31, today: 21)
-        let wide = RampGeometry(ramp: s.ramp(), size: CGSize(width: 390, height: 176), trailing: RampGeometry.edge, leading: RampGeometry.lead)
-        XCTAssertEqual(RampAxisLayout(days: 31, today: 21, lead: RampGeometry.lead).todayX(width: 390, label: 34), wide.now.x, accuracy: 0.01)
-        XCTAssertEqual(axis.todayX(width: 390, label: 34), g.point(22).x, accuracy: 0.01)
-        XCTAssertTrue(axis.showsLast(todayX: g.point(22).x, width: 390))
-        let end = RampAxisLayout(days: 31, today: 29)
-        XCTAssertFalse(end.showsLast(todayX: end.todayX(width: 390, label: 34), width: 390))
-        let lastDay = RampAxisLayout(days: 31, today: 30)
-        XCTAssertEqual(lastDay.todayX(width: 390, label: 34), 390 - RampGeometry.edge, accuracy: 0.01)
-        XCTAssertFalse(RampAxisLayout(days: 31, today: 1).showsFirst(todayX: 30))
+        let point = geometry(s).now.x
+        let x = RampAxisLayout.todayX(width: 393, point: point, label: 36)
+        XCTAssertEqual(x, point)
+        let both = RampAxisLayout.shows(width: 393, today: x, label: 36, first: 35, last: 42)
+        XCTAssertTrue(both.first)
+        XCTAssertTrue(both.last)
+        let start = RampAxisLayout.todayX(width: 393, point: 24, label: 36)
+        XCTAssertEqual(start, 42)
+        XCTAssertFalse(RampAxisLayout.shows(width: 393, today: start, label: 36, first: 35, last: 42).first)
+        let end = RampAxisLayout.todayX(width: 393, point: 369, label: 36)
+        XCTAssertEqual(end, 351)
+        XCTAssertFalse(RampAxisLayout.shows(width: 393, today: end, label: 36, first: 35, last: 42).last)
     }
 
     /// Titel brechen nie im Wort: Jedes Wort passt in die Zeile, auch bei größter Schrift auf dem kleinen iPhone.
@@ -295,13 +315,77 @@ final class WirkungTests: XCTestCase {
             for key in ["statement.title", "fix.title", "tab.bookings", "q.fixed.title", "receipt.check.title", "profile.title"] {
                 let text = T(key)
                 let size = MRTitle.size(text, wanted: 60, width: 327)
-                XCTAssertLessThanOrEqual(size, 44)
-                XCTAssertGreaterThanOrEqual(size, 44 * 0.8, "\(code): \(text)")
+                XCTAssertLessThanOrEqual(size, 38)
+                XCTAssertGreaterThanOrEqual(size, 38 * 0.8, "\(code): \(text)")
                 let font = UIFont(name: MRTitle.fontName, size: size) ?? UIFont.systemFont(ofSize: size)
                 for word in text.split(separator: " ") {
                     XCTAssertLessThanOrEqual((String(word) as NSString).size(withAttributes: [.font: font]).width, 328, "\(code): \(word)")
                 }
             }
+        }
+    }
+
+    /// Umbruch von Hand verliert kein Wort und hält die Breite ein.
+    func testBalancedLinesKeepEveryWord() {
+        let font = MRFace.regular.ui(28)
+        for code in MRLanguage.codes where !code.isEmpty {
+            UserDefaults.standard.set(code, forKey: MRLanguage.key)
+            for key in ["q.fixed.title", "q.income.title", "pay.renews", "statement.title"] {
+                let lines = MRBalance.lines(T(key), font: font, width: 327)
+                XCTAssertEqual(lines.joined(separator: " "), T(key))
+                for line in lines { XCTAssertLessThanOrEqual((line as NSString).size(withAttributes: [.font: font]).width, 328, line) }
+            }
+        }
+    }
+
+    /// Die große Zahl bleibt einzeilig auf dem kleinen iPhone, auch zwölfstellig.
+    func testBigNumberShrinksToTheWidth() {
+        let short = BigNumber("874,32", type: .big, symbol: "€", typeSize: .large, width: 345)
+        XCTAssertEqual(short.size, 68)
+        let long = BigNumber("−1.234.567,89", type: .big, symbol: "€", typeSize: .large, width: 327)
+        XCTAssertLessThan(long.size, 60)
+        XCTAssertGreaterThanOrEqual(long.size, 68 * 0.4)
+    }
+
+    // MARK: Tage in einer Schreibweise, nie ein doppelter Punkt
+
+    func testDaysHaveOneSpelling() {
+        UserDefaults.standard.set("de", forKey: MRLanguage.key)
+        let now = d(2026, 12, 24)
+        XCTAssertEqual(d(2026, 12, 27).near(now), "So.\u{00A0}27.\u{00A0}Dez.")
+        XCTAssertEqual(now.near(now), T("day.today"))
+        XCTAssertEqual(d(2026, 12, 31).dayShort, "31.\u{00A0}Dez.")
+        XCTAssertEqual(d(2026, 12, 31).dayShortYear, "31.\u{00A0}Dez.\u{00A0}2026")
+        XCTAssertEqual(d(2027, 1, 2).day(now), "Sa.\u{00A0}2.\u{00A0}Jan.")
+        XCTAssertTrue(d(2027, 12, 24).day(now).hasSuffix("2027"))
+        XCTAssertTrue(d(2027, 4, 1).dayInYear(now).hasSuffix("2027"))
+        XCTAssertFalse(d(2026, 12, 31).dayInYear(now).contains("2026"))
+    }
+
+    /// Alle Sätze mit einem Tag, in allen Sprachen und Monaten, dazu jeder feste Text.
+    func testNoSentenceHasADoubleFullStop() throws {
+        for code in MRLanguage.codes where !code.isEmpty {
+            UserDefaults.standard.set(code, forKey: MRLanguage.key)
+            for month in 1...12 {
+                let day = d(2027, month, 11), now = d(2026, 12, 24)
+                var all = ["fix.hint.remind", "fix.hint.ends", "month.until", "month.restOn"].flatMap { key in
+                    [day.dayShort, day.dayShortYear, day.day(now)].map { T(key, $0) }
+                }
+                all.append(T("notice.until", day.day(now), "9"))
+                all.append(T("notice.untilDay", day.day(now), T("day.today")))
+                all.append(T("notice.body", "Handy", day.day(now)))
+                all.append(T("backup.replace.message", day.dayShortYear, 1, 2, 3))
+                for tarif in Tarif.samples(AppRecipe.config.subscriptions) {
+                    all.append(tarif.terms(from: day))
+                    all.append(tarif.notification(from: day))
+                }
+                all += NoticeReminders.plans([FixedCost(name: "Handy", amount: 1, category: .phone, firstDue: now, noticeMonths: 1,
+                                                        contractEnd: cal.date(byAdding: .month, value: 1, to: day), renews: true)], now: now, discreet: false).map(\.body)
+                for text in all { XCTAssertFalse(text.contains(".."), "\(code): \(text)") }
+            }
+            let path = try XCTUnwrap(MRLanguage.bundle.path(forResource: "Localizable", ofType: "strings"))
+            let table = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+            for (key, text) in table { XCTAssertFalse(text.contains(".."), "\(code): \(key)") }
         }
     }
 
@@ -424,29 +508,109 @@ final class WirkungTests: XCTestCase {
 
     // MARK: Töpfe
 
-    /// Der Balken zeigt den Rest: voll am Anfang, leer am Ende. Überzogen füllt er sich rot um das, was zu viel ist
-    /// (Design-Prüfung 28, D2: ein leerer Balken machte das Wichtigste der Seite zum Unauffälligsten).
+    private func pot(_ limit: Decimal, _ spent: Decimal, left: Int = 16, of days: Int = 31) -> PotLevel {
+        PotLevel(limit: limit, spent: spent, daysLeft: left, monthDays: days)
+    }
+
+    /// Der Balken zeigt den Rest: voll am Anfang, leer, wenn nichts mehr da ist oder zu viel ausgegeben wurde.
+    /// Gewarnt wird erst, wenn je Tag weniger als drei Viertel des geplanten Tagesbetrags bleiben.
     func testPotWarnsOnlyWhenFasterThanTheMonth() {
-        let calm = PotLevel(limit: 310, spent: 100, dayFraction: 0.5, daysLeft: 16)
-        XCTAssertEqual(calm.ahead, 0)
+        let calm = pot(310, 100)
+        XCTAssertFalse(calm.isTight)
         XCTAssertEqual(calm.filled, 210.0 / 310, accuracy: 0.001)
         XCTAssertEqual(calm.perDay.cents, dec("13.13"))
-        let fast = PotLevel(limit: 300, spent: 200, dayFraction: 0.5, daysLeft: 16)
-        XCTAssertEqual(fast.ahead, 50)
-        let over = PotLevel(limit: 100, spent: 130, dayFraction: 0.5, daysLeft: 16)
+        // Geplant sind 10 am Tag, bei 16 Resttagen liegt die Grenze bei 120 Rest.
+        XCTAssertFalse(pot(310, 190).isTight, "Genau drei Viertel reichen noch")
+        XCTAssertTrue(pot(310, dec("190.01")).isTight)
+        XCTAssertTrue(pot(300, 200).isTight)
+        let over = pot(100, 130)
         XCTAssertTrue(over.isOver)
-        XCTAssertEqual(over.filled, 0.3, accuracy: 0.001)
-        XCTAssertEqual(PotLevel(limit: 100, spent: 350, dayFraction: 0.5, daysLeft: 16).filled, 1)
-        XCTAssertEqual(PotLevel(limit: 100, spent: 100, dayFraction: 0.5, daysLeft: 16).filled, 0)
+        XCTAssertFalse(over.isTight)
+        XCTAssertEqual(over.filled, 0)
         XCTAssertEqual(over.remaining, -30)
         XCTAssertEqual(over.perDay, 0)
-        XCTAssertEqual(PotLevel(limit: 100, spent: 0, dayFraction: 0.5, daysLeft: 16).filled, 1)
+        XCTAssertEqual(pot(100, 100).filled, 0)
+        XCTAssertFalse(pot(100, 100).isTight)
+        XCTAssertEqual(pot(100, 0).filled, 1)
+    }
+
+    /// Tagesbetrag und Warnung rechnen mit denselben Resttagen (Fall aus dem Entwurf: 25 € im Topf, 3 € übrig, 24. Dezember).
+    func testPotUsesOneNumberOfDays() {
+        let s = store(d(2026, 12, 24))
+        s.setPot(.leisure, limit: 25)
+        s.add(Entry(amount: 22, category: .leisure, date: d(2026, 12, 2)))
+        let level = s.level(s.pots[0])
+        XCTAssertEqual(level.daysLeft, 8)
+        XCTAssertEqual(level.daysLeft, s.summary().daysLeft)
+        XCTAssertEqual(level.monthDays, 31)
+        XCTAssertEqual(level.perDay.cents, dec("0.38"))
+        XCTAssertTrue(level.isTight)
+    }
+
+    func testPotOnTheFirstAndLastDay() {
+        let s = store(d(2026, 12, 1))
+        s.setPot(.groceries, limit: 310)
+        XCTAssertEqual(s.level(s.pots[0]).daysLeft, 31)
+        XCTAssertFalse(s.level(s.pots[0]).isTight)
+        // Am ersten Tag warnt ein Topf erst, wenn mehr als ein Viertel weg ist.
+        s.add(Entry(amount: dec("77.50"), category: .groceries, date: d(2026, 12, 1)))
+        XCTAssertFalse(s.level(s.pots[0]).isTight)
+        s.add(Entry(amount: dec("0.01"), category: .groceries, date: d(2026, 12, 1)))
+        XCTAssertTrue(s.level(s.pots[0]).isTight)
+        // Am letzten Tag zählt nur heute: 7,50 € sind genau drei Viertel von 10 €.
+        let end = store(d(2026, 12, 31))
+        end.setPot(.groceries, limit: 310)
+        end.add(Entry(amount: dec("302.50"), category: .groceries, date: d(2026, 12, 5)))
+        XCTAssertEqual(end.level(end.pots[0]).daysLeft, 1)
+        XCTAssertEqual(end.level(end.pots[0]).perDay, dec("7.50"))
+        XCTAssertFalse(end.level(end.pots[0]).isTight)
+        end.add(Entry(amount: dec("0.01"), category: .groceries, date: d(2026, 12, 6)))
+        XCTAssertTrue(end.level(end.pots[0]).isTight)
+    }
+
+    func testPotWithoutBudgetAndOverspent() {
+        let none = pot(0, 0)
+        XCTAssertEqual(none.filled, 0)
+        XCTAssertEqual(none.perDay, 0)
+        XCTAssertFalse(none.isTight)
+        XCTAssertFalse(none.isOver)
+        let over = pot(0, 5)
+        XCTAssertTrue(over.isOver)
+        XCTAssertFalse(over.isTight)
+        XCTAssertEqual(over.filled, 0)
+        UserDefaults.standard.set("de", forKey: MRLanguage.key)
+        XCTAssertEqual(pot(100, 100).status("EUR"), "aufgebraucht")
+        XCTAssertEqual(pot(100, 101).status("EUR"), "überzogen")
+        XCTAssertTrue(pot(25, 22, left: 8).spoken("Freizeit", "EUR").contains("wird knapp"))
+        XCTAssertFalse(pot(25, 2, left: 8).spoken("Freizeit", "EUR").contains("wird knapp"))
+    }
+
+    /// Monat ab dem 15.: Am 20. Dezember bleiben 26 von 31 Tagen, gezählt wird nur, was seit dem 15. ausgegeben ist.
+    func testPotWithTheMonthStartingOnTheFifteenth() {
+        let s = store(d(2026, 12, 20))
+        s.setMonthStartDay(15)
+        s.setPot(.groceries, limit: 310)
+        s.add([Entry(amount: 300, category: .groceries, date: d(2026, 12, 14)), Entry(amount: 115, category: .groceries, date: d(2026, 12, 16))])
+        let level = s.level(s.pots[0])
+        XCTAssertEqual(level.daysLeft, 26)
+        XCTAssertEqual(level.monthDays, 31)
+        XCTAssertEqual(level.remaining, 195)
+        XCTAssertEqual(level.perDay, dec("7.50"))
+        XCTAssertFalse(level.isTight)
+        s.add(Entry(amount: 1, category: .groceries, date: d(2026, 12, 20)))
+        XCTAssertTrue(s.level(s.pots[0]).isTight)
+        // Letzter Tag dieses Monats ist der 14. Januar.
+        s.now = { self.d(2027, 1, 14) }
+        XCTAssertEqual(s.level(s.pots[0]).daysLeft, 1)
+        s.now = { self.d(2027, 1, 15) }
+        XCTAssertEqual(s.level(s.pots[0]).daysLeft, 31)
+        XCTAssertEqual(s.level(s.pots[0]).remaining, 310)
     }
 
     /// Überzogen steht in Worten da, zum Lesen und zum Hören, in jeder Sprache: Die Farbe ist nie der einzige Hinweis.
     func testOverspentPotSaysSoInWords() {
-        let over = PotLevel(limit: 60, spent: 89, dayFraction: 0.5, daysLeft: 16)
-        let fine = PotLevel(limit: 60, spent: 20, dayFraction: 0.5, daysLeft: 16)
+        let over = pot(60, 89)
+        let fine = pot(60, 20)
         for code in MRLanguage.codes where !code.isEmpty {
             UserDefaults.standard.set(code, forKey: MRLanguage.key)
             let spoken = over.spoken("X", "EUR")
@@ -459,20 +623,30 @@ final class WirkungTests: XCTestCase {
         XCTAssertFalse(fine.spoken("Haushalt", "EUR").contains("überzogen"))
     }
 
-    /// Strich, Füllung und Farbe sagen dasselbe: Über dem Strich wird nie gewarnt, eine Warnung liegt immer darunter.
-    func testPotBarMarkAndWarningAgree() {
+    /// Warnung und Tagesbetrag sagen an jedem Tag des Monats dasselbe: Gewarnt wird genau unter drei Vierteln des Plans.
+    func testPotWarningAgreesWithTheAmountPerDay() {
         let s = store(d(2026, 12, 23))
         s.setPot(.groceries, limit: 420)
-        XCTAssertEqual(s.level(s.pots[0]).monthLeft, 9.0 / 31, accuracy: 0.0001)
+        let planned = 420.0 / 31
         for day in 1...31 {
             s.now = { self.d(2026, 12, day) }
+            let days = s.level(s.pots[0]).daysLeft
+            XCTAssertEqual(days, 32 - day)
             for spent in stride(from: 0, through: 420, by: 7) {
-                var level = s.level(s.pots[0])
-                level = PotLevel(limit: 420, spent: Decimal(spent), dayFraction: level.dayFraction, daysLeft: level.daysLeft, monthDays: level.monthDays)
-                if level.ahead > 0 { XCTAssertLessThan(level.filled, level.monthLeft, "Tag \(day), \(spent)") }
-                if level.filled >= level.monthLeft { XCTAssertEqual(level.ahead, 0) }
+                let level = pot(420, Decimal(spent), left: days)
+                XCTAssertEqual(level.isTight, level.remaining > 0 && level.perDay.double < planned * 0.75 - 0.000001, "Tag \(day), \(spent)")
             }
         }
+    }
+
+    /// Der Vergleich nennt den Unterschied in Worten.
+    func testComparisonNamesTheDifferenceInWords() {
+        UserDefaults.standard.set("de", forKey: MRLanguage.key)
+        func words(_ now: Decimal, _ before: Decimal) -> String { ComparisonRow.words(MonthComparison.Row(category: .groceries, now: now, before: before), "EUR") }
+        XCTAssertEqual(words(20, 5), T("compare.rowMore", Decimal(15).money("EUR")))
+        XCTAssertEqual(words(5, 20), T("compare.rowLess", Decimal(15).money("EUR")))
+        XCTAssertEqual(words(5, 5), "gleich viel")
+        XCTAssertEqual(words(5, 0), "im Vormonat nichts")
     }
 
     func testChangingAPotKeepsItsPlace() {
@@ -753,7 +927,7 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(year.reminder(from: today)), d(2026, 12, 28))
         XCTAssertEqual(year.firstCharge(from: today), d(2026, 12, 30))
         let text = year.notification(from: today)
-        XCTAssertTrue(text.contains(d(2026, 12, 30).dayAndMonthName))
+        XCTAssertTrue(text.contains(d(2026, 12, 30).dayShort))
         XCTAssertTrue(text.contains(T("premium.manage")))
         XCTAssertNil(Tarif.samples(AppRecipe.config.subscriptions)[1].reminderDay)
     }

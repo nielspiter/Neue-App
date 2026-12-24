@@ -94,6 +94,8 @@ struct RootView: View {
     @State private var countedCaptures: Set<UUID> = []
     @State private var message: Message?
     @State private var pickFile = false
+    /// Nach einer Buchung „Zuletzt“ vor „Demnächst“, bis der Reiter wieder geöffnet wird: Beim Ausblenden springt nichts.
+    @State private var recentFirst = false
     @MainActor private static var didSeed = false
 
     /// Letzte Änderung, zurückzunehmen für einige Sekunden.
@@ -112,13 +114,13 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             pages
-                .overlay(alignment: .bottom) {
-                    if let undo { undoBar(undo).transition(.opacity) }
-                }
+            // Angedockt über der Menüleiste: Die Zeile verdeckt nichts.
+            if let undo { undoBar(undo).transition(.opacity) }
             MRDock(selection: $tab) { sheet = .plus }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .mrScreen()
+        .background(MR.bg.ignoresSafeArea())
+        .onChange(of: tab) { _, new in if new == .month, undo == nil { recentFirst = false } }
         .environment(\.mrActions, actions)
         .sheet(item: $sheet, onDismiss: openNext) { sheetView($0) }
         .fullScreenCover(item: $cover) { coverView($0) }
@@ -142,7 +144,7 @@ struct RootView: View {
 
     private var pages: some View {
         TabView(selection: $tab) {
-            page(.month) { MonthView() }
+            page(.month) { MonthView(recentFirst: recentFirst) }
             page(.bookings) { BookingsView(filter: $bookingFilter) }
             page(.pots) { PotsView() }
             page(.fixed) { FixedView() }
@@ -211,16 +213,21 @@ struct RootView: View {
         case .profile:
             ProfileView()
         case .statement(let draft):
-            StatementReviewView(draft: draft) { entries, moves in
-                store.add(entries)
-                let old = moves.compactMap { store.move($0) }
-                cover = nil
-                show(Undo(text: entries.isEmpty ? T("undo.day") : T("undo.imported", entries.count), detail: "") {
-                    store.delete(entries)
-                    for cost in old { store.upsertFixed(cost) }
-                })
-            }
+            StatementReviewView(draft: draft, today: store.today) { take($0) }
         }
+    }
+
+    /// Auszug übernehmen: Buchungen, schon Abgehaktes und neue Abbuchungstage, zusammen zurückzunehmen.
+    private func take(_ draft: StatementDraft) {
+        let entries = draft.chosen
+        let back = store.take(draft)
+        cover = nil
+        let open = draft.open
+        var text = T("undo.imported", entries.count)
+        if entries.isEmpty, let known = draft.paid.first {
+            text = draft.dayMoves.isEmpty ? T("statement.booked", known.option.name).capitalizedFirst : T("undo.day")
+        }
+        show(Undo(text: text, detail: open > 0 ? T("undo.notBooked", String(open)) : "", back: back))
     }
 
     private var scanFlow: some View {
@@ -302,8 +309,9 @@ struct RootView: View {
     }
 
     private func show(_ new: Undo) {
+        recentFirst = true
         withAnimation(.easeOut(duration: 0.2)) { undo = new }
-        UIAccessibility.post(notification: .announcement, argument: new.text + ", " + T("undo.action"))
+        UIAccessibility.post(notification: .announcement, argument: [new.text, new.detail, T("undo.action")].filter { !$0.isEmpty }.joined(separator: ", "))
         // Mit VoiceOver dauert der Weg zum Knopf länger.
         let seconds: UInt64 = UIAccessibility.isVoiceOverRunning ? 20 : 6
         Task { @MainActor in
@@ -312,30 +320,31 @@ struct RootView: View {
         }
     }
 
-    /// Leiste „4,80 € gebucht · Rückgängig“ über der Menüleiste.
+    /// Zeile „4,60 € gebucht · Rückgängig“ über der Menüleiste.
     private func undoBar(_ item: Undo) -> some View {
-        MRRow(minHeight: 56) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(item.text).mr(.bodyStrong)
-                if !item.detail.isEmpty { Text(item.detail).mr(.note).lineLimit(1) }
+        VStack(spacing: 0) {
+            MRRule()
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(item.text).mr(.text).foregroundStyle(MR.ink)
+                    if !item.detail.isEmpty { Text(item.detail).mr(.note).foregroundStyle(MR.sub).lineLimit(1) }
+                }
+                .mrWrap()
+                Spacer(minLength: 0)
+                Button {
+                    item.back()
+                    withAnimation(.easeOut(duration: 0.2)) { undo = nil }
+                    Haptics.tick()
+                } label: {
+                    Text(T("undo.action")).mr(.strong).foregroundStyle(MR.ac).lineLimit(1).fixedSize().mrTap(12, 12)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("undo")
             }
-            .foregroundStyle(MR.toastText)
-        } value: {
-            Button {
-                item.back()
-                withAnimation(.easeOut(duration: 0.2)) { undo = nil }
-                Haptics.tick()
-            } label: {
-                MRLink(T("undo.action"), type: .bodyBold, color: MR.toastAction)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("undo")
+            .padding(.vertical, 12)
+            .padding(.horizontal, MRGrid.margin)
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .padding(.horizontal, 18)
-        .background(MR.toastFill, in: RoundedRectangle(cornerRadius: MR.radius, style: .continuous))
-        .padding(.horizontal, 16)
-        .padding(.bottom, 22)
+        .background(MR.bg)
         .accessibilityElement(children: .contain)
     }
 
@@ -367,14 +376,18 @@ struct RootView: View {
     }
 
     private func shotOpen(_ target: String) {
+        let values = UserDefaults.standard
         switch target {
         case "plus": sheet = .plus
-        case "pad": cover = .type(income: false)
+        case "pad": cover = .type(income: values.bool(forKey: "shotIncome"))
         case "profile": cover = .profile
         case "statement": cover = .statement(DemoData.statement(store))
+        case "imported": take(DemoData.statement(store))
         case "edit": if let entry = store.entries.last(where: { $0.source == .receipt }) { sheet = .edit(entry) }
         case "undo":
-            show(Undo(text: T("undo.booked", Decimal(4.6).cents.money(store.currency)), detail: Category.groceries.title) {})
+            let entry = Entry(amount: Decimal(4.6).cents, category: .groceries, date: store.today)
+            store.add(entry)
+            offerUndo([entry], text: T("undo.booked", entry.amount.money(store.currency)), detail: entry.category.title)
         default: break
         }
     }
@@ -397,42 +410,43 @@ private struct DayChange: ViewModifier {
     }
 }
 
-/// Eigene Menüleiste: vier Reiter und in der Mitte das runde ＋, der einzige Hauptknopf der App.
+/// Eigene Menüleiste, 56 hoch: vier Reiter und in der Mitte das runde Plus, ganz in der Leiste.
 struct MRDock: View {
     @Binding var selection: MRTab
     let onPlus: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            item(.month)
-            item(.bookings)
-            plusButton
-            item(.pots)
-            item(.fixed)
+        VStack(spacing: 0) {
+            MRRule()
+            HStack(alignment: .top, spacing: 0) {
+                item(.month)
+                item(.bookings)
+                plusButton
+                item(.pots)
+                item(.fixed)
+            }
+            .padding(.horizontal, 6)
+            .frame(height: MRGrid.isSmall ? 57 : 55, alignment: .top)
         }
-        .padding(.horizontal, 6)
-        .padding(.top, 9)
-        .background(alignment: .top) { MRRule() }
         .background(MR.bg.ignoresSafeArea(edges: .bottom))
     }
 
     private func item(_ tab: MRTab) -> some View {
         let active = selection == tab
+        let large = typeSize.isAccessibilitySize
         return Button {
             if selection != tab { Haptics.tick() }
             selection = tab
         } label: {
-            VStack(spacing: 4) {
-                MRIcon(glyph: tab.glyph, size: 24, lineWidth: active ? 1.9 : 1.5)
+            VStack(spacing: 3) {
+                MRIcon(glyph: tab.glyph, large: 36, lineWidth: active ? 1.9 : 1.55)
                 // Bei sehr großer Schrift nur das Symbol; der Name kommt über „Größerer Text“ beim langen Drücken.
-                if !typeSize.isAccessibilitySize {
-                    Text(T(tab.titleKey)).mr(.tab).lineLimit(1).fixedSize()
-                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                }
+                if !large { Text(T(tab.titleKey)).mr(.tab).lineLimit(1).fixedSize() }
             }
-            .foregroundStyle(active ? MR.active : MR.mute)
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .top)
+            .foregroundStyle(active ? MR.ac : MR.mute)
+            .padding(.top, large ? 10 : 6)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .top)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -446,66 +460,51 @@ struct MRDock: View {
             Haptics.tap()
             onPlus()
         } label: {
-            MRGlyphShape(glyph: .plus)
-                .stroke(MR.onBtn, style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
-                .frame(width: 30, height: 30)
-                .frame(width: 56, height: 56)
+            MRIcon(glyph: .plus, size: 26, lineWidth: 2.1).foregroundStyle(MR.onBtn)
+                .frame(width: 48, height: 48)
                 .background(MR.btn, in: Circle())
-                .contentShape(Circle())
+                .padding(.top, typeSize.isAccessibilitySize ? 9 : 5)
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.top, -20)
-        .frame(width: 72)
         .accessibilityLabel(T("plus.title"))
         .accessibilityIdentifier("plus")
     }
 }
 
-/// Blatt hinter ＋: Bon fotografieren · Ausgabe · Einnahme · Kontoauszug.
+/// Blatt hinter dem Plus: Bon fotografieren · Ausgabe · Einnahme · Kontoauszug.
 struct PlusMenu: View {
     let receiptsLeft: Int
     let premium: Bool
     let choose: (MRPlusChoice) -> Void
-    @State private var height: CGFloat = 340
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                row(.camera, T("plus.scan"), T(premium ? "plus.scan.subPremium" : "plus.scan.sub", receiptsLeft), .scan)
-                MRRule()
-                row(.pencil, T("plus.expense"), T("plus.expense.sub"), .expense)
-                MRRule()
-                row(.plus, T("plus.income"), T("plus.income.sub"), .income)
-                MRRule()
-                row(.doc, T("plus.statement"), T("plus.statement.sub"), .statement)
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 26)
-            .padding(.bottom, 8)
-            .background(GeometryReader { geo in
-                Color.clear.onAppear { height = geo.size.height }.onChange(of: geo.size.height) { _, new in height = new }
-            })
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .mrScreen()
-        .presentationDetents([.height(height)])
-        .presentationDragIndicator(.visible)
-        .presentationCornerRadius(28)
+        MRSheetPage(fits: true) {
+            MRCloseHead(title: T("plus.title")) { dismiss() }.padding(.bottom, 12)
+            row(.camera, T("plus.scan"), T(premium ? "plus.scan.subPremium" : "plus.scan.sub", receiptsLeft), .scan)
+            MRRule()
+            row(.pencil, T("plus.expense"), T("plus.expense.sub"), .expense)
+            MRRule()
+            row(.plus, T("plus.income"), T("plus.income.sub"), .income)
+            MRRule()
+            row(.doc, T("plus.statement"), T("plus.statement.sub"), .statement)
+        } foot: { EmptyView() }
     }
 
     private func row(_ glyph: MRGlyph, _ title: String, _ sub: String, _ choice: MRPlusChoice) -> some View {
         Button { choose(choice) } label: {
-            HStack(spacing: 18) {
-                MRIcon(glyph: glyph, size: 26).foregroundStyle(MR.ac)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).mr(.bodyLarge).foregroundStyle(MR.ink)
+            HStack(spacing: 16) {
+                MRIcon(glyph: glyph, size: 26, lineWidth: 1.6).foregroundStyle(MR.ac)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title).mr(.text).foregroundStyle(MR.ink)
                     Text(sub).mr(.note).foregroundStyle(MR.sub)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .multilineTextAlignment(.leading)
+                .mrWrap()
                 Spacer(minLength: 0)
             }
-            .padding(.vertical, 15)
+            .padding(.vertical, 13)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

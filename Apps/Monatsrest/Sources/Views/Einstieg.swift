@@ -16,20 +16,8 @@ struct Einstieg: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if page > 0 {
-                HStack {
-                    Button { go(page - 1) } label: {
-                        MRIcon(glyph: .chevronLeft, size: 24).foregroundStyle(MR.ink)
-                            .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("common.back"))
-                    Spacer()
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 6)
-            }
+            // Bleibt stehen, wenn die Seite darunter rollt: Der Titel beginnt bei 107, auf dem kleinen iPhone bei 64.
+            if page > 0 { back }
             ScrollView {
                 Group {
                     switch page {
@@ -38,20 +26,36 @@ struct Einstieg: View {
                     default: FixedPage(rows: $rows, currency: store.currency)
                     }
                 }
-                .padding(.bottom, 24)
+                .padding(.top, page == 0 ? MRGrid.top : MRGrid.isSmall ? 6 : 7)
+                .padding(.bottom, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
-            Button(action: forward) { Text(T(page == 2 ? "setup.go" : page == 0 ? "setup.begin" : "q.finish")) }
-                .buttonStyle(MRButtonStyle(kind: .primary))
-                .accessibilityIdentifier("continue")
-                .padding(.horizontal, 24)
-                .padding(.top, 10)
-                .padding(.bottom, 10)
+            MRFoot(line: page == 2) {
+                Button(action: forward) { Text(T(page == 2 ? "setup.go" : page == 0 ? "setup.begin" : "q.finish")) }
+                    .buttonStyle(MRButtonStyle())
+                    .accessibilityIdentifier("continue")
+            }
         }
         .mrScreen()
         .onAppear(perform: load)
+    }
+
+    private var back: some View {
+        Button { go(page - 1) } label: {
+            MRIcon(glyph: .chevronLeft, size: 26, lineWidth: 1.8).foregroundStyle(MR.ink)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("common.back"))
+        .padding(.leading, 6)
+        // Zeichen in der Mitte einer Zeile von 34, die 3 (klein 4) unter dem sicheren Bereich beginnt.
+        .frame(maxWidth: .infinity, minHeight: 34, maxHeight: 34, alignment: .leading)
+        .padding(.top, MRGrid.isSmall ? 4 : 3)
+        .padding(.bottom, MRGrid.isSmall ? 0 : 4)
+        .zIndex(1)
     }
 
     private func forward() {
@@ -110,24 +114,16 @@ private struct WelcomePage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let large = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: "Quedo").mr(.sectionHead).foregroundStyle(MR.ac)
-                .padding(.horizontal, 24)
-                .padding(.top, 22)
-            RampSketch()
-                .frame(height: typeSize.isAccessibilitySize ? 110 : 250)
-                .padding(.top, typeSize.isAccessibilitySize ? 16 : 30)
-            Text(T("q.welcome.title")).mr(.headline).foregroundStyle(MR.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.horizontal, 24)
-                .padding(.top, 34)
-            Text(T("q.welcome.line")).mr(.bodyLarge).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                // Bei größter Schrift passt der ganze Satz über den Knopf.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .padding(.horizontal, 24)
-                .padding(.top, 10)
+            MRTitle(T("q.welcome.title")).padding(.horizontal, MRGrid.margin)
+            Text(T("q.welcome.line")).mr(.text).foregroundStyle(MR.sub).mrWrap()
+                .padding(.horizontal, MRGrid.margin)
+                .padding(.top, 8)
+            RampSketch(named: true)
+                // Die Achse kommt zur Höhe der Zeichnung dazu.
+                .frame(height: MRGrid.sketch(large: large) + (large ? 34 : 24))
+                .padding(.top, large || MRGrid.isSmall ? 16 : 24)
         }
     }
 }
@@ -137,41 +133,47 @@ private struct MoneyPage: View {
     @Binding var startDay: Int
     let currency: String
     @FocusState private var typing: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             MRTitle(T("q.income.title"))
-                .padding(.top, 14)
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                TextField(T("profile.income"), text: $income, prompt: MRPrompt("0"))
-                    .keyboardType(.decimalPad)
-                    .font(MR.font(.figure))
-                    .foregroundStyle(MR.ink)
-                    .focused($typing)
-                    // So breit wie die Zahl: Das Währungszeichen steht direkt dahinter.
-                    .fixedSize()
-                    .accessibilityIdentifier("income")
-                Text(MRCurrency.symbol(currency)).mr(.unit).foregroundStyle(MR.sub).accessibilityHidden(true)
-                Spacer(minLength: 0)
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .contentShape(Rectangle())
-            .onTapGesture { typing = true }
-            .padding(.top, 26)
-            MRRule(color: MR.line)
-            Text(T("q.income.sub")).mr(.note).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-            MRRow {
-                Text(T("q.start.title")).mr(.bodyLarge).foregroundStyle(MR.ink).fixedSize(horizontal: false, vertical: true)
-            } value: {
-                DayOfMonthMenu(day: $startDay)
-            }
-            .padding(.top, 30)
-            Text(T("q.start.sub")).mr(.note).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
+            amount.padding(.top, 16)
+            MRRule(color: MR.line).padding(.top, 4)
+            Text(T("q.income.sub")).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.top, 8)
+            Menu {
+                DayOfMonthPicker(day: $startDay)
+            } label: { MRChoiceRow(title: T("q.start.title"), value: T("setup.day", startDay), first: true) }
+                .padding(.top, MRGrid.isSmall ? 8 : 16)
+            Text(T("q.start.sub")).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.top, -8)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, MRGrid.margin)
+        .task { typing = true }
+    }
+
+    /// Große Zahl zum Tippen, Währung direkt dahinter.
+    private var amount: some View {
+        let n = BigNumber(income.isEmpty ? "0" : income, type: .figure, symbol: MRCurrency.symbol(currency), cursor: true, typeSize: typeSize, width: MRGrid.inner)
+        let box = MRFace.light.ui(n.size).lineHeight
+        return HStack(alignment: .firstTextBaseline, spacing: 7) {
+            TextField(T("profile.income"), text: $income, prompt: MRPrompt("0"))
+                .keyboardType(.decimalPad)
+                .font(MRFace.light.font(n.size))
+                .tracking(n.size * MRType.figure.tracking)
+                .foregroundStyle(MR.ink)
+                .focused($typing)
+                // So breit wie die Zahl: Das Währungszeichen steht direkt dahinter.
+                .fixedSize()
+                .padding(.vertical, (n.line - box) / 2)
+                .accessibilityIdentifier("income")
+            Text(MRCurrency.symbol(currency)).font(MRFace.regular.font(n.unit)).foregroundStyle(MR.sub)
+                .padding(.vertical, (n.line - MRFace.regular.ui(n.unit).lineHeight) / 2)
+                .accessibilityHidden(true)
+        }
+        .padding(.leading, -n.shift)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .onTapGesture { typing = true }
     }
 }
 
@@ -182,24 +184,40 @@ private struct FixedPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             MRTitle(T("q.fixed.title"))
-                .padding(.top, 14)
-            Text(T("setup.intro")).mr(.bodyLarge).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
-                .padding(.bottom, 14)
+            Text(T("setup.intro")).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 8).padding(.bottom, 12)
             ForEach($rows) { $row in
-                MRRow(minHeight: 66) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(row.suggestion.title).mr(.bodyLarge).foregroundStyle(MR.ink)
-                        DayOfMonthMenu(day: $row.day, type: .note, isChip: true).padding(.vertical, -5)
-                            .accessibilityLabel(row.suggestion.title + ", " + T("edit.date") + ": " + T("setup.day", row.day))
-                    }
+                MRFormRow(title: row.suggestion.title, first: row.id == rows.first?.id) {
+                    Menu {
+                        DayOfMonthPicker(day: $row.day)
+                    } label: { day(row.day) }
+                        .accessibilityLabel(row.suggestion.title + ", " + T("edit.date") + ": " + T("setup.day", row.day))
                 } value: {
-                    MRAmountField(label: row.suggestion.title, text: $row.amount.text, currency: currency, type: .potAmount)
+                    MRAmountField(label: row.suggestion.title, text: $row.amount.text, currency: currency, prompt: T("profile.income.none"))
                 }
-                MRRule()
             }
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, MRGrid.margin)
+    }
+
+    /// „am 1. ⌄“ unter dem Namen.
+    private func day(_ value: Int) -> some View {
+        HStack(spacing: 4) {
+            Text(T("setup.day", value)).mr(.note)
+            MRIcon(glyph: .chevronDown, size: 14, large: 24, lineWidth: 1.9)
+        }
+        .foregroundStyle(MR.ac)
+        .fixedSize()
+        .mrTap(13, 8)
+    }
+}
+
+/// Tag im Monat (1–28) zum Auswählen in einem Menü.
+struct DayOfMonthPicker: View {
+    @Binding var day: Int
+
+    var body: some View {
+        Picker(selection: $day) {
+            ForEach(1...28, id: \.self) { Text(T("setup.day", $0)).tag($0) }
+        } label: { EmptyView() }
     }
 }

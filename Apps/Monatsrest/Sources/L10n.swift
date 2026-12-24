@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL); Auswahl im Profil.
 enum MRLanguage {
@@ -56,6 +57,12 @@ enum MRCurrency {
         return f.currencySymbol ?? code
     }
 
+    /// Steht das Zeichen vor der Zahl („€ 12,50“ auf Niederländisch, „€12.50“ auf Englisch)?
+    static func leads(_ code: String) -> Bool {
+        guard let digit = Decimal(1).money(code).firstIndex(where: \.isNumber), let sign = Decimal(1).money(code).range(of: symbol(code)) else { return false }
+        return sign.lowerBound < digit
+    }
+
     /// „Euro (€)“
     static func name(_ code: String) -> String {
         let name = MRLanguage.locale.localizedString(forCurrencyCode: code) ?? code
@@ -82,11 +89,6 @@ extension Decimal {
         return result
     }
 
-    /// Ganzzahl ohne Nachkommastellen („836“).
-    var whole: String {
-        formatted(.number.precision(.fractionLength(0)).locale(MRLanguage.locale))
-    }
-
     /// Betrag mit Währungszeichen („836,92 €“).
     func money(_ code: String) -> String {
         formatted(.currency(code: code).locale(MRLanguage.locale))
@@ -95,11 +97,9 @@ extension Decimal {
     // Sichtschutz (`MRPrivacy.hidden`): Übersichten zeigen „•••“ statt Beträgen. Eingabe- und Bon-Blätter zeigen immer echte Zahlen.
     func shown(_ code: String) -> String { MRPrivacy.hidden ? MRPrivacy.mask : money(code) }
     func signedShown(_ code: String, income: Bool) -> String { MRPrivacy.hidden ? MRPrivacy.mask : signedMoney(code, income: income) }
-    var plainShown: String { MRPrivacy.hidden ? MRPrivacy.mask : plain }
-    var wholeShown: String { MRPrivacy.hidden ? MRPrivacy.mask : whole }
 
     /// Stand mit echtem Minus („−12,40 €“), im Sichtschutz verborgen.
-    func balance(_ code: String) -> String { (self < 0 ? "−" : "") + abs(self).shown(code) }
+    func balance(_ code: String) -> String { MRPrivacy.hidden ? MRPrivacy.mask : balancePlain(code) }
 
     /// Posten eines Bons, Rabatte mit Minus (immer sichtbar, wie alles beim Bearbeiten).
     func balancePlain(_ code: String) -> String { (self < 0 ? "−" : "") + abs(self).money(code) }
@@ -110,45 +110,88 @@ extension Decimal {
     }
 }
 
+/// Das „Jetzt“ der App. Bildschirmfotos halten es mit `-shotDate 2026-12-24` fest (nur im Debug-Bau), damit jedes Bild
+/// denselben Tag zeigt.
+enum MRClock {
+    static var now: Date {
+        #if DEBUG
+        if let text = UserDefaults.standard.string(forKey: "shotDate"), let day = StatementReader.date(text),
+           let fixed = Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: day) { return fixed }
+        #endif
+        return CoreClock.now
+    }
+}
+
+/// Eine Schreibweise für Tage: „So. 27. Dez.“, auf Achsen und in Sätzen ohne Wochentag.
 extension Date {
     /// Monatsname allein („Dezember“).
     var monthName: String { formatted(.dateTime.month(.wide).locale(MRLanguage.locale)) }
-    /// Kurzer Monatsname („Nov“).
-    var monthShort: String { formatted(.dateTime.month(.abbreviated).locale(MRLanguage.locale)) }
-    /// Tag und Monat („14.12.“).
-    var dayMonth: String { formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(MRLanguage.locale)) }
-    /// Tag, Monat, Jahr („14.12.2026“).
-    var dayMonthYear: String { formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(MRLanguage.locale)) }
-    /// „12. Dezember“
-    var dayAndMonthName: String { formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale)).keepingDayWithMonth }
+    /// „24. Dezember“, nur zum Vorlesen.
+    var dayAndMonthName: String { formatted(.dateTime.day().month(.wide).locale(MRLanguage.locale)) }
 
-    /// „Heute“, „Gestern“, „Morgen“, in dieser Woche der Wochentag, sonst „Mo., 28.12.“.
+    /// „31. Dez.“
+    var dayShort: String { MRDay.text(self, year: false) }
+    /// „31. Dez. 2026“
+    var dayShortYear: String { MRDay.text(self, year: true) }
+
+    /// „So. 27. Dez.“; mit Jahr, wenn der Tag nicht in den nächsten oder letzten elf Monaten liegt.
+    func day(_ now: Date, calendar: Calendar = .current) -> String {
+        let from = calendar.date(byAdding: .month, value: -11, to: now) ?? now
+        let to = calendar.date(byAdding: .month, value: 11, to: now) ?? now
+        return MRDay.weekday(self) + MRDay.text(self, year: self < from || self > to)
+    }
+
+    /// „Do. 1. Apr. 2027“: mit Jahr, sobald es nicht das laufende ist.
+    func dayInYear(_ now: Date, calendar: Calendar = .current) -> String {
+        let same = calendar.component(.year, from: self) == calendar.component(.year, from: now)
+        return MRDay.weekday(self) + MRDay.text(self, year: !same)
+    }
+
+    /// „Heute“, „Gestern“, „Morgen“, sonst „So. 27. Dez.“.
     func near(_ now: Date, calendar: Calendar = .current) -> String {
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: self)).day ?? 99
-        switch days {
+        switch calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: self)).day ?? 99 {
         case 0: return T("day.today")
         case -1: return T("day.yesterday")
         case 1: return T("day.tomorrow")
-        case 2...6: return formatted(.dateTime.weekday(.wide).locale(MRLanguage.locale)).capitalizedFirst
-        default: return formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(MRLanguage.locale))
+        default: return day(now, calendar: calendar)
         }
     }
-    /// Kurzer Wochentag („Mo“).
-    var weekdayShort: String { formatted(.dateTime.weekday(.abbreviated).locale(MRLanguage.locale)) }
-    /// „Mo., 14.12. · 18:42“
-    var dayAndTime: String {
-        formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).locale(MRLanguage.locale)) + " · "
-            + formatted(.dateTime.hour().minute().locale(MRLanguage.locale))
-    }
+
     /// Tag im Monat als Zahl.
     var dayNumber: Int { Calendar.current.component(.day, from: self) }
+}
+
+/// Setzt Tage von Hand zusammen: Die Muster von iOS mischen je Sprache Kommas und reine Zahlen hinein. Nie ein Umbruch darin.
+enum MRDay {
+    static func text(_ date: Date, year: Bool) -> String {
+        let language = MRLanguage.locale.language.languageCode?.identifier ?? "de"
+        let text: String
+        if language == "en" {
+            let style = Date.FormatStyle.dateTime.day().month(.abbreviated).locale(MRLanguage.locale)
+            text = date.formatted(year ? style.year() : style)
+        } else {
+            text = format(date, language == "de" ? "d. MMM" : "d MMM") + (year ? " " + format(date, "y") : "")
+        }
+        return text.replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
+
+    /// „So. “
+    static func weekday(_ date: Date) -> String {
+        let language = MRLanguage.locale.language.languageCode?.identifier ?? "de"
+        return format(date, "EEE") + (["de", "fr", "nl"].contains(language) ? "" : ",") + "\u{00A0}"
+    }
+
+    private static func format(_ date: Date, _ pattern: String) -> String {
+        let f = DateFormatter()
+        f.locale = MRLanguage.locale
+        f.dateFormat = pattern
+        return f.string(from: date)
+    }
 }
 
 extension String {
     /// Nur der erste Buchstabe groß („décembre“ → „Décembre“).
     var capitalizedFirst: String { self.prefix(1).uppercased() + String(self.dropFirst()) }
-    /// Kein Umbruch zwischen Tag und Monat („24. Dezember“).
-    var keepingDayWithMonth: String { replacingOccurrences(of: "([0-9]\\.?) ", with: "$1\u{00A0}", options: .regularExpression) }
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
 }
 
@@ -158,10 +201,9 @@ extension Category {
 }
 
 extension BudgetMonth {
+    /// Letzter Tag, der noch dazugehört.
+    var lastDay: Date { Calendar.current.date(byAdding: .day, value: -1, to: end) ?? end }
+
     /// „25. Nov. – 24. Dez.“
-    var rangeText: String {
-        let last = Calendar.current.date(byAdding: .day, value: -1, to: end) ?? end
-        let style = Date.FormatStyle.dateTime.day().month(.abbreviated).locale(MRLanguage.locale)
-        return start.formatted(style) + " – " + last.formatted(style)
-    }
+    var rangeText: String { start.dayShort + " – " + lastDay.dayShort }
 }

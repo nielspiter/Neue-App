@@ -46,7 +46,7 @@ final class BudgetStore {
     private(set) var dayMark = 0
     let url: URL
     let photos: ReceiptPhotos
-    @ObservationIgnored var now: () -> Date = { CoreClock.now }
+    @ObservationIgnored var now: () -> Date = { MRClock.now }
 
     init(fileName: String = "monatsrest.json") {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]

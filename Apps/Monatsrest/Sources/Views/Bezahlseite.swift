@@ -53,7 +53,7 @@ struct Tarif: Identifiable {
     }
 
     /// Tag der ersten Abbuchung.
-    func firstCharge(from today: Date = .now) -> Date {
+    func firstCharge(from today: Date = MRClock.now) -> Date {
         Calendar.current.date(byAdding: .day, value: trialDays, to: today) ?? today
     }
 
@@ -61,21 +61,21 @@ struct Tarif: Identifiable {
     /// Der Satz auf der Seite und die geplante Mitteilung nehmen beide diesen Wert.
     var reminderDay: Int? { trialDays > 1 ? Reminders.trialReminderDay(trialDays: trialDays) : nil }
 
-    func reminder(from today: Date = .now) -> Date? {
+    func reminder(from today: Date = MRClock.now) -> Date? {
         reminderDay.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: today) }
     }
 
     /// Steht direkt am Knopf: erste Abbuchung, Preis, Zeitraum, Verlängerung und Kündigung.
-    func terms(from today: Date = .now) -> String {
-        let first = trialDays > 0 ? T("pay.line.trial", firstCharge(from: today).dayMonthYear, price, period) : T("pay.line", price, period)
+    func terms(from today: Date = MRClock.now) -> String {
+        let first = trialDays > 0 ? T("pay.line.trial", firstCharge(from: today).dayShortYear, price, period) : T("pay.line", price, period)
         return first + " " + T("pay.renews")
     }
 
     var button: String { trialDays > 0 ? T("pay.cta.trial", trialDays) : T("pay.cta.start") }
 
     /// Nennt das Ende und den Weg zum Kündigen mit den Wörtern, die in der App stehen.
-    func notification(from today: Date = .now) -> String {
-        T("pay.notification", firstCharge(from: today).dayAndMonthName, T("profile.title"), T("premium.manage"))
+    func notification(from today: Date = MRClock.now) -> String {
+        T("pay.notification", firstCharge(from: today).dayShort, T("profile.title"), T("premium.manage"))
     }
 }
 
@@ -100,32 +100,27 @@ struct Bezahlseite: View {
 
     private var large: Bool { typeSize.isAccessibilitySize }
 
+    init(onClose: @escaping () -> Void) {
+        self.onClose = onClose
+        #if DEBUG
+        // Bildschirmfotos: Monatsabo gewählt.
+        if UserDefaults.standard.bool(forKey: "shotMonthly") { _selected = State(initialValue: AppRecipe.config.subscriptions.monthlyID) }
+        #endif
+    }
+
     var body: some View {
         let list = Tarif.all(core.purchases)
         let choice = list.first { $0.id == selected } ?? list.first
         VStack(spacing: 0) {
-            HStack {
-                Button(action: onClose) {
-                    MRIcon(glyph: .close, size: 26).foregroundStyle(MR.ink)
-                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("common.close"))
-                .accessibilityIdentifier("closePaywall")
-                Spacer(minLength: 8)
-                if Tarif.showsSamples(core.purchases) { small(T("pay.sample")).dynamicTypeSize(...DynamicTypeSize.xxxLarge) }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 6)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if !large { RampSketch().frame(height: UIScreen.main.bounds.height < 700 ? 84 : 120).padding(.top, 4) }
+                    head.padding(.horizontal, MRGrid.margin)
+                    if !large { RampSketch().frame(height: MRGrid.isSmall ? 84 : 140).padding(.top, 16) }
                     Group { if large { largeContent(list, choice) } else { content(list, choice) } }
-                    .padding(.horizontal, 24)
+                        .padding(.horizontal, MRGrid.margin)
                 }
-                .padding(.bottom, 20)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                .padding(.top, MRGrid.top)
+                .padding(.bottom, 16)
             }
             footer(choice)
         }
@@ -140,28 +135,42 @@ struct Bezahlseite: View {
         }
     }
 
+    private var head: some View {
+        MRHead {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                MRTitle(core.paywall.headline, icons: 1)
+                if Tarif.showsSamples(core.purchases), !large { Text(T("pay.sample")).mr(.note).foregroundStyle(MR.sub).lineLimit(1) }
+            }
+        } icons: {
+            MRHeadButton(glyph: .close, label: T("common.close"), id: "closePaywall", action: onClose)
+        }
+    }
+
     private func content(_ list: [Tarif], _ choice: Tarif?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            MRTitle(core.paywall.headline).padding(.top, 20)
-            comparison.padding(.top, 14)
-            tariffs(list, choice: choice).padding(.top, 18)
-            reminder(choice).padding(.top, 14)
-            if let free = core.paywall.freeNote { small(free).padding(.top, 8) }
-            links.padding(.top, 6)
+            comparison.padding(.top, 16)
+            tariffs(list, choice: choice).padding(.top, 8)
+            reminder(choice).padding(.top, 12)
+            free
+            links
         }
     }
 
     /// Größte Schrift: Preise zuerst, der Abbuchungssatz gleich darunter; fest bleibt nur der Knopf.
     private func largeContent(_ list: [Tarif], _ choice: Tarif?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            MRTitle(core.paywall.headline).padding(.top, 2)
-            tariffs(list, choice: choice).padding(.top, 12)
-            if let choice { small(choice.terms()).padding(.top, 14) }
-            reminder(choice).padding(.top, 14)
-            comparison.padding(.top, 24)
-            if let free = core.paywall.freeNote { small(free).padding(.top, 14) }
-            links.padding(.top, 6)
+            tariffs(list, choice: choice).padding(.top, 8)
+            if let choice { small(choice.terms()).padding(.top, 16) }
+            reminder(choice).padding(.top, 12)
+            comparison.padding(.top, 16)
+            free
+            links
         }
+    }
+
+    @ViewBuilder
+    private var free: some View {
+        if let free = core.paywall.freeNote { small(free).padding(.top, 8) }
     }
 
     @ViewBuilder
@@ -173,19 +182,20 @@ struct Bezahlseite: View {
     }
 
     private func small(_ text: String) -> some View {
-        Text(text).mr(.note).foregroundStyle(MR.sub).fixedSize(horizontal: false, vertical: true)
+        Text(text).mr(.note).foregroundStyle(MR.sub).mrWrap()
     }
 
     // MARK: Gratis gegen Premium
 
     private var comparison: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(core.paywall.benefits) { benefit in
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(benefit.text).mr(.bodyLarge).foregroundStyle(MR.ink)
-                    if let free = benefit.freeValue { small(T("pay.freeValue", free)) }
+                let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+                layout {
+                    Text(benefit.text).mr(.text).foregroundStyle(MR.ink).mrWrap().frame(maxWidth: .infinity, alignment: .leading)
+                    if let free = benefit.freeValue { Text(T("pay.freeValue", free)).mr(.note).foregroundStyle(MR.sub).lineLimit(1).fixedSize() }
                 }
-                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 5)
                 .accessibilityElement(children: .combine)
             }
         }
@@ -198,18 +208,18 @@ struct Bezahlseite: View {
         if list.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 if core.purchases.loadFailed {
-                    Text(T("pay.unavailable")).mr(.bodyLarge).foregroundStyle(MR.sub).fixedSize(horizontal: false, vertical: true)
+                    Text(T("pay.unavailable")).mr(.text).foregroundStyle(MR.sub).mrWrap()
                     Button { Task { await core.purchases.reloadProducts() } } label: { MRLink(T("pay.retry")) }.buttonStyle(.plain)
                     if core.purchases.canUseDeveloperUnlock {
-                        Button { core.purchases.setDeveloperUnlock(true) } label: { MRLink(T("pay.dev"), color: MR.sub) }.buttonStyle(.plain)
+                        Button { core.purchases.setDeveloperUnlock(true) } label: { MRLink(T("pay.dev")) }.buttonStyle(.plain)
                     }
                 } else {
                     ProgressView().tint(MR.ac)
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 144, alignment: .leading)
         } else {
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 ForEach(list) { tarif in
                     let on = tarif.id == choice?.id
                     Button { selected = tarif.id } label: { TarifRow(tarif: tarif, isOn: on) }
@@ -222,9 +232,9 @@ struct Bezahlseite: View {
 
     private var links: some View {
         FlowLayout(spacing: 20) {
-            Button { Task { await restore() } } label: { MRLink(T("pay.restore"), type: .note, color: MR.sub) }.disabled(isRestoring)
-            Button { openURL(core.config.legal.terms) } label: { MRLink(T("pay.terms"), type: .note, color: MR.sub) }
-            Button { openURL(core.config.legal.privacy) } label: { MRLink(T("legal.privacy"), type: .note, color: MR.sub) }
+            Button { Task { await restore() } } label: { MRLink(T("pay.restore"), type: .note) }.disabled(isRestoring)
+            Button { openURL(core.config.legal.terms) } label: { MRLink(T("pay.terms"), type: .note) }
+            Button { openURL(core.config.legal.privacy) } label: { MRLink(T("legal.privacy"), type: .note) }
         }
         .buttonStyle(.plain)
     }
@@ -232,25 +242,15 @@ struct Bezahlseite: View {
     // MARK: Knopf und was beim Kauf gilt
 
     private func footer(_ tarif: Tarif?) -> some View {
-        VStack(spacing: 8) {
+        MRFoot {
             Button { Task { await buy(tarif) } } label: {
                 if isBuying { ProgressView().tint(MR.onBtn) } else { Text(tarif?.button ?? T("pay.cta.start")) }
             }
-            .buttonStyle(MRButtonStyle(kind: .primary))
+            .buttonStyle(MRButtonStyle())
             .disabled(tarif == nil || isBuying)
-            .opacity(tarif == nil ? 0.45 : 1)
             .accessibilityIdentifier("buy")
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            if let tarif, !large {
-                small(tarif.terms()).multilineTextAlignment(.center)
-            }
+            if let tarif, !large { MRCenteredNote(text: tarif.terms()).padding(.top, 8) }
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-        .frame(maxWidth: .infinity)
-        .background(MR.bg.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { MRRule() }
     }
 
     // MARK: Kauf
@@ -294,28 +294,35 @@ private struct TarifRow: View {
 
     var body: some View {
         let large = typeSize.isAccessibilitySize
+        let shape = RoundedRectangle(cornerRadius: 18, style: .circular)
+        // Bei großer Schrift steht der Kreis neben der ersten Zeile, nicht in der Mitte der hohen Karte.
         HStack(alignment: large ? .top : .center, spacing: 12) {
-            // Bei großer Schrift neben der ersten Zeile, nicht in der Mitte der hohen Karte.
-            PaidCircle(isOn: isOn).padding(.top, large ? 18 : 0)
-            MRRow(minHeight: 48) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(tarif.title).mr(.bodyLarge).foregroundStyle(MR.ink)
-                    if tarif.trialDays > 0 { Text(T("pay.trial", tarif.trialDays)).mr(.note).foregroundStyle(MR.ac) }
-                }
-            } value: {
-                VStack(alignment: large ? .leading : .trailing, spacing: 1) {
-                    Text(tarif.price).mr(.potAmount).foregroundStyle(MR.ink)
-                    Text(tarif.perMonth.map { T("pay.perMonthValue", $0) } ?? T("pay.per", tarif.period)).mr(.note).foregroundStyle(MR.sub)
-                }
+            MRCircle(isOn: isOn)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(tarif.title).mr(.text).foregroundStyle(MR.ink)
+                if tarif.trialDays > 0 { Text(T("pay.trial", tarif.trialDays)).mr(.note).foregroundStyle(MR.ac) }
+                if large { price }
             }
+            .mrWrap()
+            Spacer(minLength: 0)
+            if !large { price }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 5)
-        .background(isOn ? MR.tint : MR.bg, in: RoundedRectangle(cornerRadius: MR.radius, style: .continuous))
-        .mrOutline(color: isOn ? MR.ac : MR.line, width: isOn ? 1.5 : 1)
+        .padding(16)
+        .padding(.vertical, large ? 0 : -16)
+        .frame(minHeight: 68)
+        .background(isOn ? MR.tint : MR.bg, in: shape)
+        .overlay { shape.strokeBorder(isOn ? MR.ac : MR.line, lineWidth: isOn ? 1.5 : 1) }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var price: some View {
+        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
+            Text(tarif.price).mr(.amountLarge).foregroundStyle(MR.ink)
+            Text(tarif.perMonth.map { T("pay.perMonthValue", $0) } ?? T("pay.per", tarif.period)).mr(.note).foregroundStyle(MR.sub)
+        }
+        .lineLimit(1)
+        .fixedSize()
     }
 }

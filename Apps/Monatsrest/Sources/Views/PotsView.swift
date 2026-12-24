@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// „Töpfe“: je Topf ein Balken für das, was übrig ist, mit Heute-Strich. „Vergleich“: jede Kategorie gegen den Vormonat.
+/// „Töpfe“: je Topf ein Balken für das, was noch da ist. „Vergleich“: jede Kategorie gegen den Vormonat.
 struct PotsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BudgetStore.self) private var store
@@ -12,80 +12,82 @@ struct PotsView: View {
         let pots = store.pots
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                MRSegment(options: [(value: false, title: T("tab.pots")), (value: true, title: T("compare.title"))], selection: $comparing)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                MRTwin(first: T("tab.pots"), second: T("compare.title"), onSecond: $comparing)
                 if comparing {
-                    ComparisonView().padding(.top, 26)
+                    ComparisonView().padding(.top, 4)
                 } else {
                     // Ein eigener Stapel: Ohne ihn bekäme jedes Teil der Seite den Abstand noch einmal.
-                    VStack(alignment: .leading, spacing: 0) { potPage(pots) }.padding(.top, 26)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if pots.isEmpty { empty } else { list(pots) }
+                    }
+                    .padding(.top, 12)
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 10)
-            .padding(.bottom, 36)
+            .padding(.horizontal, MRGrid.margin)
+            .padding(.top, MRGrid.top)
+            .padding(.bottom, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .mrScreen()
         .sheet(item: $editing) { PotEditView(draft: $0) }
+        .onAppear {
+            // Nur für Bildschirmfotos: Topf ändern.
+            if UserDefaults.standard.string(forKey: "shotOpen") == "pot" { editing = store.pots.first.map { PotDraft(pot: $0) } }
+        }
     }
 
     @ViewBuilder
-    private func potPage(_ pots: [Pot]) -> some View {
-        if pots.isEmpty {
-            MRTitle(T("pots.empty.title"))
-            Text(T("pots.empty")).mr(.bodyLarge).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
-        } else {
-            total(pots)
-            // Der erste Balken mit Heute-Strich erklärt ihn.
-            let named = pots.first { !store.level($0).isOver }?.id
-            VStack(alignment: .leading, spacing: 28) {
-                ForEach(pots) { pot in
-                    Button { editing = PotDraft(pot: pot) } label: {
-                        PotRow(level: store.level(pot), title: pot.category.title, currency: store.currency, namesToday: pot.id == named)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(T("pots.edit"))
-                }
-            }
-            .padding(.top, 34)
-        }
-        Button { addPot() } label: { Text(T("pots.add")) }
-            .buttonStyle(MRButtonStyle(kind: pots.isEmpty ? .primary : .frame))
-            .padding(.top, pots.isEmpty ? 24 : 32)
-        if pots.isEmpty { ideas }
-        if !core.purchases.hasAccess {
-            Text(T("pots.freeLimit", AppRecipe.freePots)).mr(.note).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
-        }
-    }
-
-    /// Häufige Töpfe zum Antippen, damit der leere Bildschirm gleich weiterhilft.
-    private var ideas: some View {
-        FlowLayout(spacing: 8) {
-            ForEach([Category.groceries, .eating_out, .leisure, .fuel, .clothing]) { category in
-                Button { editing = PotDraft(pot: nil, category: category) } label: {
-                    MRPill(title: category.title, glyph: .plus).frame(minHeight: 44)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(.top, 14)
-    }
-
-    private func total(_ pots: [Pot]) -> some View {
+    private func list(_ pots: [Pot]) -> some View {
         let limit = pots.reduce(Decimal(0)) { $0 + $1.limit }
         let left = pots.reduce(Decimal(0)) { $0 + store.remaining($1) }
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(left.balance(store.currency)).mr(.figure).foregroundStyle(left < 0 ? MR.over : MR.ink)
-                .lineLimit(1).minimumScaleFactor(0.5)
-            Text(T("pots.leftOf", limit.shown(store.currency))).mr(.bodyLarge).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 0) {
+            BigAmount(left, currency: store.currency, type: .figure)
+            Text(T("pots.leftOf", limit.shown(store.currency))).mr(.text).foregroundStyle(MR.sub).mrWrap()
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(left.balance(store.currency) + " " + T("pots.leftOf", limit.shown(store.currency)))
+        VStack(alignment: .leading, spacing: MRGrid.isSmall ? 20 : 28) {
+            ForEach(pots) { pot in
+                Button { editing = PotDraft(pot: pot) } label: {
+                    PotRow(level: store.level(pot), title: pot.category.title, currency: store.currency)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("pots.edit"))
+            }
+        }
+        .padding(.top, 24)
+        Button(action: addPot) { MRLink(T("pots.add"), glyph: .plus) }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("addPot")
+            .padding(.top, 12)
+        if !core.purchases.hasAccess {
+            Text(T("pots.freeLimit", AppRecipe.freePots)).mr(.note).foregroundStyle(MR.sub).mrWrap()
+        }
+    }
+
+    /// Noch kein Topf: ein Beispiel zeigt, wie es aussieht, darunter häufige Töpfe zum Antippen.
+    @ViewBuilder
+    private var empty: some View {
+        Text(T("pots.empty.title")).mr(.text).foregroundStyle(MR.sub).mrWrap()
+        Text(T("receipt.demo")).mr(.note).foregroundStyle(MR.sub).padding(.top, 24)
+            .accessibilityHidden(true)
+        PotRow(level: PotLevel(limit: 420, spent: Decimal(24375) / 100, daysLeft: 8, monthDays: 31), title: Category.groceries.title,
+               currency: store.currency, isSample: true)
+            .padding(.top, 4)
+        VStack(spacing: 0) {
+            let ideas = Array([Category.groceries, .eating_out, .leisure, .fuel, .clothing].prefix(MRGrid.isSmall ? 3 : 5))
+            ForEach(ideas) { category in
+                MRPlusRow(title: category.title, first: category == ideas.first) { editing = PotDraft(pot: nil, category: category) }
+            }
+        }
+        .padding(.top, 16)
+        Button(action: addPot) { Text(T("pots.add")) }
+            .buttonStyle(MRButtonStyle())
+            .accessibilityIdentifier("addPot")
+            .padding(.top, 8)
+        if !core.purchases.hasAccess {
+            MRCenteredNote(text: T("pots.freeLimit", AppRecipe.freePots)).padding(.top, 12)
+        }
     }
 
     private func addPot() {
@@ -99,132 +101,104 @@ struct PotsView: View {
     }
 }
 
-/// Stand eines Topfs, ohne Ansicht, damit er prüfbar ist.
+/// Stand eines Topfs, ohne Ansicht, damit er prüfbar ist. Alles rechnet mit derselben Zahl von Resttagen, heute zählt mit.
 struct PotLevel: Equatable {
     let limit: Decimal
     let spent: Decimal
-    /// Vergangener Anteil des Monats, heute eingeschlossen.
-    let dayFraction: Double
     let daysLeft: Int
-    var monthDays = 31
+    let monthDays: Int
 
     var remaining: Decimal { limit - spent }
     var isOver: Bool { remaining < 0 }
-    /// Gefüllter Anteil des Balkens = was noch übrig ist. Überzogen: wie viel zu viel es ist, gemessen am Topf (dann rot).
-    var filled: Double { limit > 0 ? min(1, (abs(remaining) / limit).double) : 0 }
-    /// Lage des Heute-Strichs = Anteil des Monats, der mit heute noch kommt (noch 9 von 31 Tagen → 29 %).
-    /// Reicht die Füllung bis an den Strich oder darüber, reicht das Geld bei gleichmäßigem Verbrauch.
-    var monthLeft: Double { monthDays > 0 ? min(1, max(0, Double(daysLeft) / Double(monthDays))) : 0 }
-    /// So viel mehr als bei gleichmäßigem Verbrauch bis heute Abend: Der Anteil des heutigen Tages darf schon weg sein,
-    /// darum liegt die Warnung nie über dem Strich. Erst über einem Prozent des Topfs nennenswert.
-    var ahead: Decimal {
-        let more = spent - (limit * Decimal(dayFraction)).cents
-        return more > limit / 100 ? more : 0
-    }
+    /// Gefüllter Anteil des Balkens = was noch da ist. Aufgebraucht und überzogen: leer.
+    var filled: Double { limit > 0 && remaining > 0 ? min(1, (remaining / limit).double) : 0 }
     var perDay: Decimal { remaining > 0 ? remaining / Decimal(max(1, daysLeft)) : 0 }
+    /// Wird knapp: Je Tag bleiben weniger als drei Viertel dessen, was der Topf für jeden Tag des Monats vorsieht.
+    /// Mal genommen statt geteilt, damit die Grenze auf den Cent stimmt.
+    var isTight: Bool {
+        remaining > 0 && remaining * Decimal(monthDays) * 4 < limit * Decimal(max(1, daysLeft)) * 3
+    }
 
-    /// In Worten, was die Farbe des Balkens sagt.
+    /// Unter dem Balken: „22,03 € pro Tag“, „aufgebraucht“ oder „überzogen“.
     func status(_ currency: String) -> String {
         if isOver { return T("pots.over") }
-        if ahead > 0 { return T("pots.ahead", ahead.shown(currency)) }
-        return T("pots.perDay", perDay.shown(currency))
+        return remaining == 0 ? T("pots.used") : T("pots.perDay", perDay.shown(currency))
     }
 
-    /// Für VoiceOver: „Topf Haushalt ist überzogen: …“ oder Rest und was er pro Tag bedeutet.
+    /// Für VoiceOver: „Topf Haushalt ist überzogen: …“ oder Rest, Tagesbetrag und „wird knapp“.
     func spoken(_ title: String, _ currency: String) -> String {
         if isOver { return T("pots.a11y.over", title, (-remaining).shown(currency), limit.shown(currency)) }
-        return T("pots.a11y", title, remaining.shown(currency), limit.shown(currency)) + ". " + status(currency)
+        return T("pots.a11y", title, remaining.shown(currency), limit.shown(currency)) + ". " + status(currency) + (isTight ? ", " + T("pots.tight") : "")
     }
 }
 
-/// Eine Topf-Zeile: Name und Rest, darunter der Balken. Violett = reicht, rot = schneller als der Monat oder überzogen; Worte sagen es immer mit.
+/// Eine Topf-Zeile: Name und Rest, der Balken, darunter was pro Tag geht. Worte sagen immer, was die Farbe sagt.
 struct PotRow: View {
     let level: PotLevel
     let title: String
     let currency: String
-    /// Nur die erste Zeile beschriftet den Heute-Strich.
-    let namesToday: Bool
-    @ScaledMetric(relativeTo: .caption2) private var labelHeight: CGFloat = 16
-
-    private var warns: Bool { level.isOver || level.ahead > 0 }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MRRow(minHeight: 40, padding: 0) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).mr(.bodyLarge).foregroundStyle(MR.ink)
-                    Text(level.status(currency)).mr(.note).foregroundStyle(warns ? MR.over : MR.sub)
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-            } value: {
-                PotAmount(level: level, currency: currency)
-            }
-            Group {
-                if namesToday, !level.isOver { TodayLabel(fraction: level.monthLeft).frame(height: labelHeight) } else { Color.clear.frame(height: 8) }
-            }
-            PotBar(filled: level.filled, today: level.isOver ? nil : level.monthLeft, warns: warns).frame(height: 18)
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(level.spoken(title, currency))
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
-private struct PotAmount: View {
-    let level: PotLevel
-    let currency: String
+    /// Beispiel im leeren Bildschirm: nicht antippbar.
+    var isSample = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 1) {
-            Text(level.remaining.balance(currency)).mr(.potAmount).foregroundStyle(level.isOver ? MR.over : MR.ink)
-            Text(T("pots.of", level.limit.shown(currency))).mr(.note).foregroundStyle(MR.sub)
+        VStack(alignment: .leading, spacing: 4) {
+            pair { Text(title).mr(.text).foregroundStyle(MR.ink).mrWrap() } right: { rest }
+            PotBar(filled: level.filled, isOver: level.isOver)
+            pair { status.mr(.note).mrWrap() } right: {
+                Text(T("pots.of", level.limit.shown(currency))).mr(.note).foregroundStyle(MR.sub).lineLimit(1).fixedSize()
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel((isSample ? T("receipt.demo") + ": " : "") + level.spoken(title, currency))
+        .accessibilityAddTraits(isSample ? [] : .isButton)
+    }
+
+    /// Links und rechts auf derselben Grundlinie, bei großer Schrift untereinander.
+    private func pair<Left: View, Right: View>(@ViewBuilder left: () -> Left, @ViewBuilder right: () -> Right) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return layout {
+            left().frame(maxWidth: .infinity, alignment: .leading)
+            right()
+        }
+    }
+
+    /// „noch 176,25 €“, das Wort klein; überzogen nur der Betrag in Rot.
+    private var rest: some View {
+        let words = level.isOver ? ["", ""] : T("pad.left").components(separatedBy: "%@")
+        return HStack(alignment: .firstTextBaseline, spacing: 0) {
+            if let before = words.first, !before.isEmpty { Text(verbatim: before).mr(.note).foregroundStyle(MR.sub) }
+            Text(level.remaining.balance(currency)).mr(.amountLarge).foregroundStyle(level.isOver ? MR.over : MR.ink)
+            if let after = words.last, !after.isEmpty { Text(verbatim: after).mr(.note).foregroundStyle(MR.sub) }
         }
         .lineLimit(1)
         .fixedSize()
     }
-}
 
-private struct TodayLabel: View {
-    let fraction: Double
-
-    var body: some View {
-        GeometryReader { geo in
-            Text(T("month.today")).mr(.caption).foregroundStyle(MR.sub).fixedSize()
-                .position(x: min(max(geo.size.width * CGFloat(fraction), 20), geo.size.width - 20), y: geo.size.height / 2)
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .accessibilityHidden(true)
+    private var status: Text {
+        let first = Text(level.status(currency)).foregroundStyle(level.isOver ? MR.over : MR.sub)
+        guard level.isTight else { return first }
+        return first + Text(verbatim: ", ").foregroundStyle(MR.sub) + Text(T("pots.tight")).font(MRType.noteStrong.font(typeSize)).foregroundStyle(MR.ink)
     }
 }
 
-/// Balken 10 pt: Füllung = übrig, senkrechter Strich = so viel vom Monat kommt noch.
+/// Balken 10 pt: von links gefüllt mit dem, was noch da ist. Überzogen: leer, die Schiene rot getönt.
 struct PotBar: View {
     let filled: Double
-    /// `nil` = überzogen: Dann gibt es nichts mehr einzuteilen.
-    let today: Double?
-    let warns: Bool
+    let isOver: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geo in
-            let width = geo.size.width
             ZStack(alignment: .leading) {
-                Capsule().fill(MR.track).frame(height: 10)
-                if filled > 0 {
-                    Capsule().fill(warns ? MR.over : MR.ac).frame(width: max(10, width * CGFloat(filled)), height: 10)
-                }
-                if let today {
-                    let mark = width * CGFloat(min(1, max(0, today)))
-                    RoundedRectangle(cornerRadius: 1).fill(MR.ink).frame(width: 2, height: 18)
-                        .padding(.horizontal, 1.5)
-                        .background(MR.bg)
-                        .offset(x: min(max(0, mark - 2.5), width - 5))
-                }
+                Capsule().fill(isOver ? MR.overTint : MR.track)
+                Capsule().fill(MR.ac).frame(width: filled > 0 ? max(10, geo.size.width * CGFloat(filled)) : 0)
             }
-            .frame(width: width, height: geo.size.height)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: filled)
         }
+        .frame(height: 10)
         .accessibilityHidden(true)
     }
 }
@@ -251,45 +225,28 @@ struct PotEditView: View {
     }
 
     var body: some View {
-        MRForm(title: isNew ? T("pots.add") : category.title, canSave: (amount.value ?? 0) > 0,
-               onCancel: { dismiss() }, onSave: save) {
+        MRForm(fits: true, canSave: (amount.value ?? 0) > 0, onCancel: { dismiss() }, onSave: save) {
+            MRTitle(isNew ? T("pots.add") : category.title, icons: 1)
+        } content: {
             if isNew {
                 Menu {
                     ForEach(free) { c in Button(c.title) { category = c } }
-                } label: {
-                    MRRow {
-                        Text(T("receipt.category")).mr(.bodyLarge).foregroundStyle(MR.ink)
-                    } value: {
-                        HStack(spacing: 6) {
-                            Text(category.title).mr(.bodyLarge)
-                            MRIcon(glyph: .chevronDown, size: 14)
-                        }
-                        .foregroundStyle(MR.ac)
-                    }
-                }
-                MRRule()
+                } label: { MRChoiceRow(title: T("receipt.category"), value: category.title, first: true) }
             }
-            MRRow {
-                Text(T("pots.limit")).mr(.bodyLarge).foregroundStyle(MR.ink)
-            } value: {
-                MRAmountField(label: T("pots.limit"), text: $amount.text, currency: store.currency)
+            MRFormRow(T("pots.limit"), first: !isNew) {
+                MRAmountField(label: T("pots.limit"), text: $amount.text, currency: store.currency, opensKeyboard: true)
             }
             MRRule()
-            Text(hint).mr(.note).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
+            Text(hint).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 12)
             if !isNew {
                 Button {
                     store.setPot(category, limit: nil)
                     dismiss()
-                } label: {
-                    MRLink(T("pots.delete"), color: MR.over)
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 24)
+                } label: { MRLink(T("pots.delete"), color: MR.over) }
+                    .buttonStyle(.plain)
+                    .padding(.top, 8)
             }
         }
-        .presentationDetents([.medium, .large])
     }
 
     /// Nur Kategorien ohne Topf: Ein zweiter Topf würde den ersten still ersetzen.

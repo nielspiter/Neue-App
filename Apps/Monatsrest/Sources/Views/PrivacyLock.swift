@@ -138,32 +138,36 @@ struct MRLockGate<Content: View>: View {
     }
 }
 
-/// Sperrbild: die Rampe ohne Zahlen und ein Knopf.
+/// Sperrbild, gebaut wie die Begrüßung: Titel, Satz, die Restlinie ohne Zahlen und ein Knopf.
 struct LockScreen: View {
     let lock: AppLock
     @AppStorage(MRAppearance.key) private var appearance = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let large = typeSize.isAccessibilitySize
         VStack(spacing: 0) {
-            Spacer(minLength: 24)
-            RampSketch().frame(height: 170)
-            Text(T("lock.title")).mr(.title).foregroundStyle(MR.ink)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 24)
-                .padding(.top, 36)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 24)
-            // Im App-Umschalter nur die Fläche, kein Knopf.
-            Button { Task { await lock.unlock() } } label: { Text(T("lock.unlock")) }
-                .buttonStyle(MRButtonStyle(kind: .primary))
-                .padding(.horizontal, 24)
-                .padding(.bottom, 20)
-                .opacity(lock.isLocked ? 1 : 0)
-                .accessibilityHidden(!lock.isLocked)
-                .accessibilityIdentifier("unlock")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    MRTitle(T("lock.title")).padding(.horizontal, MRGrid.margin)
+                    Text(T("lock.reason")).mr(.text).foregroundStyle(MR.sub).mrWrap()
+                        .padding(.horizontal, MRGrid.margin)
+                        .padding(.top, 8)
+                    RampSketch().frame(height: MRGrid.sketch(large: large)).padding(.top, 24)
+                }
+                .padding(.top, MRGrid.top)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            MRFoot(line: false) {
+                // Im App-Umschalter nur die Fläche, kein Knopf.
+                Button { Task { await lock.unlock() } } label: { Text(T("lock.unlock")) }
+                    .buttonStyle(MRButtonStyle())
+                    .opacity(lock.isLocked ? 1 : 0)
+                    .accessibilityHidden(!lock.isLocked)
+                    .accessibilityIdentifier("unlock")
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .mrScreen()
         .preferredColorScheme(MRAppearance.scheme(appearance))
     }

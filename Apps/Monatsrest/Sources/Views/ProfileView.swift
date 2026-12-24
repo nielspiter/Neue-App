@@ -4,7 +4,7 @@ import UIKit
 import UniformTypeIdentifiers
 import PhotoCore
 
-/// „Profil“: dein Monat, Einstellungen, deine Daten, Abo und Rechtliches als ruhige Zeilen.
+/// „Profil“: dein Monat, Einstellungen, Abo, deine Daten, Hilfe und Rechtliches als ruhige Zeilen.
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BudgetStore.self) private var store
@@ -67,7 +67,7 @@ struct ProfileView: View {
                 }
             } message: {
                 if let backup = restore {
-                    Text(T("backup.replace.message", backup.created.dayMonthYear, backup.data.entries.count, backup.data.pots.count, backup.data.fixed.count))
+                    Text(T("backup.replace.message", backup.created.dayShortYear, backup.data.entries.count, backup.data.pots.count, backup.data.fixed.count))
                 }
             }
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
@@ -76,176 +76,134 @@ struct ProfileView: View {
     }
 
     private var page: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Button { dismiss() } label: {
-                    MRIcon(glyph: .close, size: 26).foregroundStyle(MR.ink)
-                        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    MRCloseHead(title: T("profile.title"), id: "closeProfile") { dismiss() }
+                    VStack(alignment: .leading, spacing: 0) { month }.padding(.top, 12)
+                    section(T("profile.settings")) { settings }
+                    section(T("paywall.headline")) { subscription }
+                    section(T("profile.yourData")) { data }
+                    section(T("profile.help")) { legal }
+                    footer.padding(.top, 12).id("end")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("common.close"))
-                .accessibilityIdentifier("closeProfile")
-                Spacer()
+                .padding(.horizontal, MRGrid.margin)
+                .padding(.top, MRGrid.top)
+                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 6)
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 34) {
-                        month
-                        settings
-                        data
-                        subscription
-                        legal
-                        footer.id("end")
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 32)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .task {
-                    // Nur für Bildschirmfotos: der untere Teil.
-                    guard UserDefaults.standard.bool(forKey: "shotScroll") else { return }
-                    try? await Task.sleep(nanoseconds: 500_000_000)
-                    proxy.scrollTo("end", anchor: .bottom)
-                }
+            .task {
+                // Nur für Bildschirmfotos: der untere Teil.
+                guard UserDefaults.standard.bool(forKey: "shotScroll") else { return }
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                proxy.scrollTo("restore", anchor: .top)
             }
         }
         .mrScreen()
     }
 
+    private func section<Rows: View>(_ title: String, @ViewBuilder rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MRSectionHead(title: title).padding(.bottom, 4)
+            rows()
+        }
+        .padding(.top, 24)
+    }
+
     // MARK: Dein Monat
 
+    @ViewBuilder
     private var month: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MRTitle(T("profile.title"))
-                .padding(.bottom, 10)
-            Button { monthSheet = .start } label: { value(T("profile.monthStart"), T("profile.monthStart.value", store.monthStartDay)) }
-                .buttonStyle(.plain)
-            MRRule()
-            Button { monthSheet = .income } label: {
-                value(T("profile.income"), store.monthlyIncome > 0 ? store.monthlyIncome.shown(store.currency) : T("profile.income.none"))
-            }
-            .buttonStyle(.plain)
-            MRRule()
-            Menu {
-                ForEach(MRCurrency.codes, id: \.self) { code in Button(MRCurrency.name(code)) { store.setCurrency(code) } }
-            } label: { value(T("profile.currency"), MRCurrency.name(store.currency)) }
+        Button { monthSheet = .start } label: {
+            MRChoiceRow(title: T("profile.monthStart"), value: T("profile.monthStart.value", store.monthStartDay), first: true)
         }
+        .buttonStyle(.plain)
+        Button { monthSheet = .income } label: {
+            MRChoiceRow(title: T("profile.income"), value: store.monthlyIncome > 0 ? store.monthlyIncome.shown(store.currency) : T("profile.income.none"))
+        }
+        .buttonStyle(.plain)
+        Menu {
+            ForEach(MRCurrency.codes, id: \.self) { code in Button(MRCurrency.name(code)) { store.setCurrency(code) } }
+        } label: { MRChoiceRow(title: T("profile.currency"), value: MRCurrency.name(store.currency)) }
     }
 
     // MARK: Einstellungen
 
+    @ViewBuilder
     private var settings: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Menu {
-                Picker(selection: $language) {
-                    ForEach(MRLanguage.codes, id: \.self) { Text(MRLanguage.name($0)).tag($0) }
-                } label: { EmptyView() }
-            } label: { value(T("profile.language"), MRLanguage.name(language)) }
-            MRRule()
-            Menu {
-                Picker(selection: $appearance) {
-                    ForEach(MRAppearance.choices, id: \.self) { Text(MRAppearance.title($0)).tag($0) }
-                } label: { EmptyView() }
-            } label: { value(T("profile.style"), MRAppearance.title(appearance)) }
-            MRRule()
-            toggle(T("profile.reminders"), T("profile.reminders.sub"), isOn: Binding(get: { remindersOn }, set: { setReminders($0) }))
-            if remindersOn && notificationsDenied {
-                Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                } label: {
-                    Text(T("profile.reminders.denied")).mr(.note).foregroundStyle(MR.over)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
+        Menu {
+            Picker(selection: $language) {
+                ForEach(MRLanguage.codes, id: \.self) { Text(MRLanguage.name($0)).tag($0) }
+            } label: { EmptyView() }
+        } label: { MRChoiceRow(title: T("profile.language"), value: MRLanguage.name(language), first: true) }
+        Menu {
+            Picker(selection: $appearance) {
+                ForEach(MRAppearance.choices, id: \.self) { Text(MRAppearance.title($0)).tag($0) }
+            } label: { EmptyView() }
+        } label: { MRChoiceRow(title: T("profile.style"), value: MRAppearance.title(appearance)) }
+        MRToggleRow(title: T("profile.reminders"), note: T("profile.reminders.sub"), isOn: Binding(get: { remindersOn }, set: { setReminders($0) }))
+        if remindersOn && notificationsDenied {
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            } label: { MRLink(T("profile.reminders.denied"), type: .note, color: MR.over) }
                 .buttonStyle(.plain)
-            }
-            MRRule()
-            if MRPrivacy.canLock || lockOn {
-                toggle(T("profile.lock"), T("profile.lock.sub"), isOn: Binding(get: { lockOn }, set: { setLock($0) }))
-                MRRule()
-            }
-            toggle(T("profile.hide"), T("profile.hide.sub"), isOn: $hideAmounts)
         }
-    }
-
-    // MARK: Deine Daten
-
-    private var data: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MRSectionHead(title: T("profile.yourData"))
-            Text(T("profile.privacy")).mr(.note).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
-                .padding(.bottom, 8)
-            if !store.entries.isEmpty {
-                action(T("profile.export2"), T("profile.export.sub")) { export(store.csv().utf8withBOM, "csv") }
-                MRRule()
-            }
-            if !store.isEmpty {
-                action(T("backup.save"), T("backup.save.sub")) { export(try? store.backup().encoded(), "json") }
-                MRRule()
-            }
-            action(T("backup.restore"), nil) { pickBackup = true }
-            if core.hasAIConsent {
-                MRRule()
-                action(T("consent.withdraw"), T("consent.withdraw.sub", core.config.aiService.name)) { core.withdrawAIConsent() }
-            }
-            MRRule()
-            action(T("delete.action"), nil, color: MR.over) { confirmDelete = true }
-                .accessibilityIdentifier("deleteAll")
+        if MRPrivacy.canLock || lockOn {
+            MRToggleRow(title: T("profile.lock"), note: T("profile.lock.sub"), isOn: Binding(get: { lockOn }, set: { setLock($0) }))
         }
+        MRToggleRow(title: T("profile.hide"), note: T("profile.hide.sub"), isOn: $hideAmounts)
     }
 
     // MARK: Abo
 
+    @ViewBuilder
     private var subscription: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MRSectionHead(title: T("paywall.headline"))
-            Text(core.purchases.hasAccess ? T("premium.active", AppRecipe.premiumReceiptsPerMonth)
-                 : T("profile.free", AppRecipe.freePots, AppRecipe.freeReceiptsPerMonth))
-                .mr(.note).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
-                .padding(.bottom, 8)
-            if !core.purchases.hasAccess {
-                action(T("premium.show"), nil, color: MR.ac) { paywall = true }
-                MRRule()
-            }
-            action(T("premium.manage"), nil) { manage = true }
-            MRRule()
-            action(T("premium.restore"), nil) {
-                Task { message = await core.purchases.restore() ? T("premium.restored") : T("pay.restore.none.message") }
-            }
+        intro(core.purchases.hasAccess ? T("premium.active", AppRecipe.premiumReceiptsPerMonth)
+              : T("profile.free", AppRecipe.freePots, AppRecipe.freeReceiptsPerMonth))
+        if !core.purchases.hasAccess {
+            action(T("premium.show"), color: MR.ac, first: true) { paywall = true }
         }
+        action(T("premium.manage"), first: core.purchases.hasAccess) { manage = true }
+        action(T("premium.restore")) {
+            Task { message = await core.purchases.restore() ? T("premium.restored") : T("pay.restore.none.message") }
+        }
+        .id("restore")
     }
 
-    // MARK: Rechtliches
+    // MARK: Deine Daten
 
-    private var legal: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            action(T("legal.privacy"), nil) { openURL(core.config.legal.privacy) }
-            MRRule()
-            action(T("legal.ai", core.config.aiService.name), nil) { openURL(core.config.aiService.privacy) }
-            MRRule()
-            action(T("legal.terms"), nil) { openURL(core.config.legal.terms) }
-            if let support = core.config.legal.support {
-                MRRule()
-                action(T("legal.support"), nil) { openURL(support) }
-            }
+    @ViewBuilder
+    private var data: some View {
+        intro(T("profile.privacy")).padding(.bottom, 4)
+        if !store.entries.isEmpty {
+            action(T("profile.export2"), T("profile.export.sub"), first: true) { export(store.csv().utf8withBOM, "csv") }
         }
+        if !store.isEmpty {
+            action(T("backup.save"), T("backup.save.sub"), first: store.entries.isEmpty) { export(try? store.backup().encoded(), "json") }
+        }
+        action(T("backup.restore"), first: store.isEmpty) { pickBackup = true }
+        if core.hasAIConsent {
+            action(T("consent.withdraw"), T("consent.withdraw.sub", core.config.aiService.name)) { core.withdrawAIConsent() }
+        }
+        action(T("delete.action"), color: MR.over, arrow: false) { confirmDelete = true }
+            .accessibilityIdentifier("deleteAll")
+    }
+
+    // MARK: Hilfe und Rechtliches
+
+    @ViewBuilder
+    private var legal: some View {
+        if let support = core.config.legal.support { action(T("legal.support"), first: true) { openURL(support) } }
+        action(T("legal.privacy"), first: core.config.legal.support == nil) { openURL(core.config.legal.privacy) }
+        action(T("legal.ai", core.config.aiService.name)) { openURL(core.config.aiService.privacy) }
+        action(T("legal.terms")) { openURL(core.config.legal.terms) }
     }
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(T("profile.noAdvice")).fixedSize(horizontal: false, vertical: true)
-            Text(T("profile.version", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+            Text(T("profile.noAdvice")).mr(.note).mrWrap()
+            Text(T("profile.version", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")).mr(.note)
+                .mrTap(13)
                 .onTapGesture {
                     // Testzugang nur in TestFlight und Entwicklung (der Kern sperrt ihn sonst).
                     versionTaps += 1
@@ -255,54 +213,34 @@ struct ProfileView: View {
                     Haptics.success()
                 }
         }
-        .mr(.note)
         .foregroundStyle(MR.sub)
     }
 
     // MARK: Zeilen
 
-    private func value(_ title: String, _ value: String) -> some View {
-        MRRow(minHeight: 58) {
-            Text(title).mr(.bodyLarge).foregroundStyle(MR.ink).multilineTextAlignment(.leading)
-        } value: {
-            HStack(spacing: 6) {
-                Text(value).mr(.bodyLarge).multilineTextAlignment(.leading)
-                MRIcon(glyph: .chevronDown, size: 14)
-            }
-            .foregroundStyle(MR.sub)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
+    private func intro(_ text: String) -> some View {
+        Text(text).mr(.link).foregroundStyle(MR.sub).mrWrap()
     }
 
-    private func toggle(_ title: String, _ sub: String, isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) { texts(title, sub, MR.ink) }
-            .toggleStyle(MRToggleStyle())
-            .padding(.vertical, 10)
-            .frame(minHeight: 58)
-    }
-
-    private func action(_ title: String, _ sub: String?, color: Color? = nil, run: @escaping () -> Void) -> some View {
+    private func action(_ title: String, _ sub: String? = nil, color: Color = MR.ink, first: Bool = false, arrow: Bool = true,
+                        run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            HStack(spacing: 12) {
-                texts(title, sub, color ?? MR.ink)
-                Spacer(minLength: 8)
-                MRIcon(glyph: .chevronRight, size: 16).foregroundStyle(MR.mute)
+            VStack(spacing: 0) {
+                if !first { MRRule() }
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(title).mr(.text).foregroundStyle(color)
+                        if let sub { Text(sub).mr(.note).foregroundStyle(MR.sub) }
+                    }
+                    .mrWrap()
+                    Spacer(minLength: 0)
+                    if arrow { MRIcon(glyph: .chevronRight, size: 18).foregroundStyle(MR.mute) }
+                }
+                .padding(.vertical, sub == nil ? 15 : 12)
             }
-            .padding(.vertical, 10)
-            .frame(minHeight: 58)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    private func texts(_ title: String, _ sub: String?, _ color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).mr(.bodyLarge).foregroundStyle(color)
-            if let sub { Text(sub).mr(.note).foregroundStyle(MR.sub) }
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Wirkung
@@ -399,24 +337,18 @@ struct MonthValuesSheet: View {
     }
 
     var body: some View {
-        MRForm(title: T("profile.yourMonth"), canSave: !income.isUnreadable, onCancel: { dismiss() }, onSave: save) {
-            MRRow {
-                Text(T("profile.income")).mr(.bodyLarge).foregroundStyle(MR.ink)
-            } value: {
+        MRForm(fits: true, canSave: !income.isUnreadable, onCancel: { dismiss() }, onSave: save) {
+            MRTitle(T("profile.yourMonth"), icons: 1)
+        } content: {
+            MRFormRow(T("profile.income"), first: true) {
                 MRAmountField(label: T("profile.income"), text: $income.text, currency: store.currency, opensKeyboard: focusIncome)
             }
+            Menu {
+                DayOfMonthPicker(day: $startDay)
+            } label: { MRChoiceRow(title: T("profile.monthStart"), value: T("setup.day", startDay)) }
             MRRule()
-            MRRow {
-                Text(T("profile.monthStart")).mr(.bodyLarge).foregroundStyle(MR.ink)
-            } value: {
-                DayOfMonthMenu(day: $startDay)
-            }
-            MRRule()
-            Text(T("profile.monthStart.hint")).mr(.note).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
+            Text(T("profile.monthStart.hint")).mr(.link).foregroundStyle(MR.sub).mrWrap().padding(.top, 12)
         }
-        .presentationDetents([.medium, .large])
     }
 
     private func save() {
@@ -425,32 +357,5 @@ struct MonthValuesSheet: View {
         if income.isChanged { store.setMonthlyIncome(income.value ?? 0) }
         Haptics.success()
         dismiss()
-    }
-}
-
-/// Tag im Monat (1–28) aus einer Liste.
-struct DayOfMonthMenu: View {
-    @Binding var day: Int
-    var type: MRType = .bodyLarge
-    /// Als kleine Fläche: Auf einen Blick zu sehen, dass sich der Tag ändern lässt.
-    var isChip = false
-
-    var body: some View {
-        Menu {
-            Picker(selection: $day) {
-                ForEach(1...28, id: \.self) { Text(T("setup.day", $0)).tag($0) }
-            } label: { EmptyView() }
-        } label: {
-            HStack(spacing: 5) {
-                Text(T("setup.day", day)).mr(type)
-                MRIcon(glyph: .chevronDown, size: 13)
-            }
-            .foregroundStyle(MR.ac)
-            .padding(.horizontal, isChip ? 10 : 0)
-            .padding(.vertical, isChip ? 5 : 0)
-            .background(isChip ? MR.tint : Color.clear, in: Capsule(style: .continuous))
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
     }
 }

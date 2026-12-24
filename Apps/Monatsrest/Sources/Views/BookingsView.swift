@@ -27,28 +27,34 @@ struct BookingFilter: Equatable {
 struct BookingsView: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.mrActions) private var actions
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Binding var filter: BookingFilter
     @State private var query = ""
 
+    init(filter: Binding<BookingFilter>) {
+        _filter = filter
+        #if DEBUG
+        // Bildschirmfotos: Suche ohne Treffer.
+        _query = State(initialValue: UserDefaults.standard.string(forKey: "shotQuery") ?? "")
+        #endif
+    }
+
     var body: some View {
         let month = store.currentMonth.shifted(by: filter.offset)
-        let list = filtered(store.entries(in: month))
-        let days = grouped(list)
+        let days = grouped(filtered(store.entries(in: month)))
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 MRTitle(T("tab.bookings"))
-                search
-                    .padding(.top, 18)
-                controls(month)
-                    .padding(.top, 8)
+                search.padding(.top, 12)
+                controls(month).padding(.top, 8)
                 if days.isEmpty { empty }
                 ForEach(days, id: \.day) { block in
-                    dayBlock(block.day, block.entries)
+                    dayBlock(block.day, block.entries).padding(.top, block.day == days.first?.day ? 4 : 12)
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 10)
-            .padding(.bottom, 36)
+            .padding(.horizontal, MRGrid.margin)
+            .padding(.top, MRGrid.top)
+            .padding(.bottom, 16)
         }
         .scrollDismissesKeyboard(.immediately)
         .mrScreen()
@@ -57,9 +63,8 @@ struct BookingsView: View {
     /// Nichts gefunden oder noch nichts gebucht.
     private var empty: some View {
         let nothing = query.trimmed.isEmpty && filter.isOpen
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(T(nothing ? "book.empty" : "book.noMatch")).mr(.bodyLarge).foregroundStyle(MR.sub)
-                .fixedSize(horizontal: false, vertical: true)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(T(nothing ? "book.empty" : "book.noMatch")).mr(.text).foregroundStyle(MR.sub).mrWrap()
             if nothing {
                 Button { actions.importStatement() } label: { MRLink(T("plus.statement")) }.buttonStyle(.plain)
             } else {
@@ -70,43 +75,49 @@ struct BookingsView: View {
                     .buttonStyle(.plain)
             }
         }
-        .padding(.vertical, 28)
+        .padding(.top, 16)
     }
 
     // MARK: Suche, Monat, Filter
 
     private var search: some View {
         HStack(spacing: 10) {
-            MRIcon(glyph: .search, size: 19).foregroundStyle(MR.sub)
-            TextField(T("book.search2"), text: $query, prompt: MRPrompt(T("book.search2")))
-                .font(MR.font(.body))
+            MRIcon(glyph: .search, size: 20).foregroundStyle(MR.sub)
+            TextField(T("book.search2"), text: $query, prompt: MRPrompt(T("book.search2")), axis: typeSize.isAccessibilitySize ? .vertical : .horizontal)
+                .font(MRType.link.font(typeSize))
                 .foregroundStyle(MR.ink)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
         }
-        .padding(.horizontal, 15)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
         .frame(minHeight: 48)
-        .mrSurface()
+        .background(MR.surf, in: RoundedRectangle(cornerRadius: 14, style: .circular))
     }
 
     private func controls(_ month: BudgetMonth) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 4) {
-                MonthStepper(offset: $filter.offset, month: month, startDay: store.monthStartDay)
-                Spacer(minLength: 8)
+            HStack(spacing: 12) {
+                stepper(month)
+                Spacer(minLength: 0)
                 filterMenu
             }
             VStack(alignment: .leading, spacing: 0) {
-                MonthStepper(offset: $filter.offset, month: month, startDay: store.monthStartDay)
+                stepper(month)
                 filterMenu
             }
         }
     }
 
+    private func stepper(_ month: BudgetMonth) -> some View {
+        MonthStepper(offset: $filter.offset, month: month, startDay: store.monthStartDay)
+    }
+
+    /// „Filter“, oder was gerade gewählt ist.
     private var filterTitle: String {
         if let category = filter.category { return category.title }
         switch filter.source {
-        case .all: return T("book.f.all")
+        case .all: return T("book.filter")
         case .receipt: return T("book.f.receipt")
         case .hand: return T("book.f.hand")
         case .bank: return T("book.f.bank")
@@ -125,15 +136,9 @@ struct BookingsView: View {
                 }
             }
         } label: {
-            HStack(spacing: 5) {
-                Text(filterTitle).mr(.body).lineLimit(1)
-                MRIcon(glyph: .chevronDown, size: 14)
-            }
-            .foregroundStyle(MR.ac)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            MRValue(text: filterTitle).lineLimit(1).fixedSize().frame(minHeight: 44).contentShape(Rectangle())
         }
-        .accessibilityLabel(T("book.filter") + ": " + filterTitle)
+        .accessibilityLabel(filter.isOpen ? filterTitle : T("book.filter") + ": " + filterTitle)
     }
 
     private func filtered(_ entries: [Entry]) -> [Entry] {
@@ -154,33 +159,18 @@ struct BookingsView: View {
 
     // MARK: Tagesblock
 
-    /// „Heute, 14. Dezember“ · „Gestern, 13. Dezember“ · „Samstag, 12. Dezember“.
-    private func dayTitle(_ day: Date) -> String {
-        let cal = Calendar.current
-        let date = day.dayAndMonthName
-        let now = store.today
-        if cal.isDate(day, inSameDayAs: now) { return T("pad.todayDate", date) }
-        if let yesterday = cal.date(byAdding: .day, value: -1, to: now), cal.isDate(day, inSameDayAs: yesterday) {
-            return T("pad.yesterdayDate", date)
-        }
-        return day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(MRLanguage.locale)).capitalizedFirst.keepingDayWithMonth
-    }
-
+    /// „Heute“ oder „Di. 22. Dez.“, rechts die Tagessumme ab zwei Buchungen.
     private func dayBlock(_ day: Date, _ entries: [Entry]) -> some View {
         let spent = entries.filter { !$0.isIncome && $0.source != .fixed }.reduce(Decimal(0)) { $0 + $1.amount }
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(dayTitle(day)).mr(.note).foregroundStyle(MR.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                if entries.count > 1, spent > 0 {
-                    Text("−" + spent.shown(store.currency)).mr(.moneySmall).foregroundStyle(MR.sub).lineLimit(1)
-                }
+                Text(day.near(store.today)).mr(.note).mrWrap().accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                if entries.count > 1, spent > 0 { Text((-spent).balance(store.currency)).mr(.note).lineLimit(1).fixedSize() }
             }
+            .foregroundStyle(MR.sub)
             ForEach(entries) { entry in row(entry) }
         }
-        .padding(.top, 24)
     }
 
     private func row(_ entry: Entry) -> some View {
@@ -205,64 +195,33 @@ struct BookingsView: View {
     }
 }
 
-/// ‹ Dezember 2026 › – blättert bis zum laufenden Monat.
+/// ‹ Dezember 2026: blättert zurück; der Pfeil nach vorn erscheint erst, wenn man zurückgeblättert hat.
 struct MonthStepper: View {
     @Binding var offset: Int
     let month: BudgetMonth
     let startDay: Int
 
     var body: some View {
-        HStack(spacing: 2) {
-            Button { offset -= 1 } label: { arrow(.chevronLeft, MR.ink) }
+        HStack(spacing: 6) {
+            Button { offset -= 1 } label: { arrow(.chevronLeft) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("book.prev"))
-                .padding(.leading, -12)
-            Text(title).mr(.bodyLarge).foregroundStyle(MR.ink).lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-            Button { offset = min(0, offset + 1) } label: { arrow(.chevronRight, offset < 0 ? MR.ink : MR.bar) }
-                .buttonStyle(.plain)
-                .disabled(offset >= 0)
-                .accessibilityLabel(T("book.next"))
+            Text(title).mr(.text).foregroundStyle(MR.ink).lineLimit(2).mrWrap()
+            if offset < 0 {
+                Button { offset = min(0, offset + 1) } label: { arrow(.chevronRight) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("book.next"))
+            }
         }
+        .padding(.leading, -6)
+        .frame(minHeight: 44)
     }
 
     private var title: String {
         startDay == 1 ? month.start.formatted(.dateTime.month(.wide).year().locale(MRLanguage.locale)).capitalizedFirst : month.rangeText
     }
 
-    private func arrow(_ glyph: MRGlyph, _ color: Color) -> some View {
-        MRIcon(glyph: glyph, size: 18).foregroundStyle(color)
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
-    }
-}
-
-/// Buchungszeile: Name, darunter Tag oder Kategorie; Betrag rechts (bei großer Schrift darunter).
-struct BookingRow: View {
-    let title: String
-    let detail: String
-    let amount: String
-    let income: Bool
-    /// Erledigt: ruhige Schriftfarbe statt durchscheinend, damit alles gut lesbar bleibt.
-    var quiet = false
-
-    var body: some View {
-        MRRow(minHeight: 58) {
-            texts
-        } value: {
-            Text(amount).mr(.value).foregroundStyle(income ? MR.ok : quiet ? MR.sub : MR.ink).lineLimit(1).fixedSize()
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var texts: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).mr(.bodyLarge).foregroundStyle(quiet ? MR.sub : MR.ink)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-            Text(detail).mr(.note).foregroundStyle(MR.sub)
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-        }
+    private func arrow(_ glyph: MRGlyph) -> some View {
+        MRIcon(glyph: glyph, size: 20, lineWidth: 1.8).foregroundStyle(MR.ac).mrTap(12, 12)
     }
 }

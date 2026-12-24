@@ -1,51 +1,44 @@
 import SwiftUI
 import PhotoCore
 
-/// Umrechnung Tage und Beträge → Punkte der Monatsrampe. Ohne Ansicht, damit sie prüfbar ist.
+/// Umrechnung Tage und Beträge → Punkte der Restlinie. Ohne Ansicht, damit sie prüfbar ist.
+/// Eine Zeitachse für alles: Der Monat beginnt bei 24 und endet 24 vor dem rechten Rand, bündig mit dem Text.
 struct RampGeometry {
-    /// Rechter Rand der gezeichneten Rampe: So hat „Heute“ auch am letzten Tag Platz unter dem Punkt.
-    static let edge: CGFloat = 32
-    /// Linker Rand: So ist der Heute-Punkt auch am ersten Tag ganz zu sehen.
-    static let lead: CGFloat = 14
+    static let margin: CGFloat = 24
+    /// Platz oben und unten für den Punkt.
+    static let inset: CGFloat = 10
 
     let ramp: MonthRamp
     let size: CGSize
-    /// Platz oben und unten, damit Linie und Punkt nicht anstoßen.
-    var inset: CGFloat = 10
-    /// Rechts bleibt Platz, damit der Punkt am letzten Tag ganz zu sehen ist.
-    var trailing: CGFloat = 14
-    var leading: CGFloat = 0
-
-    var width: CGFloat { max(size.width - trailing, 1) }
-    private var span: CGFloat { max(width - leading, 1) }
 
     private var values: [Double] { [ramp.start.double] + ramp.rest.map(\.double) }
     private var top: Double { max(values.max() ?? 1, 1) }
     private var bottom: Double { min(values.min() ?? 0, 0) }
+    var isNegative: Bool { bottom < 0 }
 
-    /// Ende des Tages `index`; −1 = Monatsanfang.
-    func x(_ index: Int) -> CGFloat {
-        leading + span * CGFloat(index + 1) / CGFloat(max(ramp.days.count, 1))
+    /// `days` Tage seit Monatsbeginn.
+    func x(_ days: Double) -> CGFloat {
+        Self.margin + (size.width - 2 * Self.margin) * CGFloat(days / Double(max(ramp.days.count, 1)))
     }
 
     func y(_ value: Double) -> CGFloat {
         let share = (top - value) / max(top - bottom, 1)
-        return inset + CGFloat(share) * (size.height - 2 * inset)
+        return Self.inset + CGFloat(share) * (size.height - 2 * Self.inset)
     }
 
-    /// Der Heute-Punkt steht am Anfang des heutigen Tages: Davor liegt, was war, dahinter liegen alle Tage, durch die „pro Tag“ teilt, mit heute.
-    var now: CGPoint { CGPoint(x: x(ramp.todayIndex - 1), y: y(ramp.rest.last?.double ?? 0)) }
+    /// Heute steht am Anfang seines Tages, mit dem Stand von jetzt: Davor liegt, was war, dahinter liegen alle Tage, durch die „pro Tag“ teilt.
+    var now: CGPoint { CGPoint(x: x(Double(ramp.todayIndex)), y: y(ramp.rest.last?.double ?? 0)) }
 
-    /// Vom Monatsanfang bis heute: ein Punkt je vergangenem Tag, dann hinunter auf den Stand von jetzt.
+    /// Stand am Ende eines vergangenen Tages, gezeichnet in seiner Mitte; für heute der von jetzt.
+    func point(_ index: Int) -> CGPoint {
+        index >= ramp.todayIndex ? now : CGPoint(x: x(Double(max(index, 0)) + 0.5), y: y(ramp.rest[max(index, 0)].double))
+    }
+
+    /// Vom Bildrand über den Startwert und jeden vergangenen Tag bis genau in die Mitte des Heute-Punkts.
     var line: [CGPoint] {
         let first = y(ramp.start.double)
-        let past = ramp.rest.dropLast().enumerated().map { CGPoint(x: x($0.offset), y: y($0.element.double)) }
-        return [CGPoint(x: 0, y: first), CGPoint(x: leading, y: first)] + past + [now]
-    }
-
-    /// Stand am Ende eines vergangenen Tages, für heute der von jetzt.
-    func point(_ index: Int) -> CGPoint {
-        index >= ramp.todayIndex ? now : CGPoint(x: x(index), y: y(ramp.rest[max(index, 0)].double))
+        guard ramp.todayIndex > 0 else { return [CGPoint(x: 0, y: first), now] }
+        return [CGPoint(x: 0, y: first), CGPoint(x: x(0), y: first)] + (0..<ramp.todayIndex).map(point) + [now]
     }
 
     /// Je Tag, der noch bleibt (heute eingeschlossen), ein Schritt von genau „pro Tag“, bis auf null am Monatsende. Leer im Minus.
@@ -54,18 +47,78 @@ struct RampGeometry {
         let left = ramp.days.count - ramp.todayIndex
         guard left > 0 else { return [] }
         return (1...left).map { step in
-            CGPoint(x: x(ramp.todayIndex - 1 + step), y: y(today * (1 - Double(step) / Double(left))))
+            CGPoint(x: x(Double(ramp.todayIndex + step)), y: y(today * (1 - Double(step) / Double(left))))
         }
     }
 
     /// Welcher Tag liegt unter dem Finger? Nie später als heute.
     func index(at x: CGFloat) -> Int {
-        let raw = Int(((x - leading) / span * CGFloat(ramp.days.count)).rounded(.down))
+        let share = (x - Self.margin) / max(size.width - 2 * Self.margin, 1)
+        let raw = Int((share * CGFloat(ramp.days.count)).rounded(.down))
         return min(max(raw, 0), ramp.todayIndex)
     }
 }
 
-private struct Polyline: Shape {
+/// Striche zwischen dem Heute-Punkt und den offenen Punkten: in jedem Zwischenraum gleich verteilt, nie ein Stummel am Ring.
+/// Wo weniger als 6 pt frei sind, bleibt es bei den Ringen.
+enum RampDashes {
+    static let dot: CGFloat = 7
+    static let ring: CGFloat = 4.05
+    /// Länge samt runder Enden.
+    static let dash: CGFloat = 3
+
+    /// Zahl der Striche und die Lücke davor, dazwischen und danach.
+    static func fit(free: CGFloat) -> (count: Int, gap: CGFloat) {
+        guard free >= 6 else { return (0, free) }
+        let count = max(1, Int((free - 3) / 6))
+        return (count, (free - dash * CGFloat(count)) / CGFloat(count + 1))
+    }
+
+    static func path(_ points: [CGPoint]) -> Path {
+        var p = Path()
+        for (i, (a, b)) in zip(points, points.dropFirst()).enumerated() {
+            let length = hypot(b.x - a.x, b.y - a.y)
+            let start = i == 0 ? dot : ring
+            let (count, gap) = fit(free: length - start - ring)
+            guard count > 0 else { continue }
+            let step = CGPoint(x: (b.x - a.x) / length, y: (b.y - a.y) / length)
+            for k in 0..<count {
+                // Der Strich ist 1 lang und 2 stark: Mit runden Enden werden daraus 3.
+                let at = start + gap * CGFloat(k + 1) + dash * CGFloat(k) + 1
+                p.move(to: CGPoint(x: a.x + step.x * at, y: a.y + step.y * at))
+                p.addLine(to: CGPoint(x: a.x + step.x * (at + 1), y: a.y + step.y * (at + 1)))
+            }
+        }
+        return p
+    }
+}
+
+/// Offener Punkt je Tag, der noch bleibt, dazwischen Striche.
+struct RampAhead: View {
+    let from: CGPoint
+    let points: [CGPoint]
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            RampDashes.path([from] + points).stroke(MR.ac, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            ForEach(points.indices, id: \.self) { i in
+                Circle().fill(MR.bg).overlay(Circle().stroke(MR.ac, lineWidth: 1.5))
+                    .frame(width: 6.6, height: 6.6)
+                    .position(points[i])
+            }
+        }
+    }
+}
+
+struct RampDot: View {
+    var color = MR.ac
+
+    var body: some View {
+        Circle().fill(color).frame(width: 14, height: 14).accessibilityHidden(true)
+    }
+}
+
+struct RampLine: Shape {
     let points: [CGPoint]
     /// Gesetzt: Fläche bis zu dieser Höhe schließen.
     var floor: CGFloat?
@@ -73,8 +126,7 @@ private struct Polyline: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
         guard let first = points.first, let last = points.last else { return p }
-        p.move(to: first)
-        for q in points.dropFirst() { p.addLine(to: q) }
+        p.addLines(points)
         if let floor {
             p.addLine(to: CGPoint(x: last.x, y: floor))
             p.addLine(to: CGPoint(x: first.x, y: floor))
@@ -84,11 +136,13 @@ private struct Polyline: Shape {
     }
 }
 
-/// Die Monatsrampe, das Zeichen von Quedo: Die Fläche fällt vom Monatsanfang bis heute. Danach führt die gestrichelte Linie
-/// mit einem Kreis je Tag, der noch bleibt, auf null: Jeder Schritt ist genau das „pro Tag“ aus der großen Zeile. Mit dem Finger lässt sich jeder vergangene Tag ansehen.
+/// Die Restlinie, das Zeichen von Quedo: Sie fällt vom Monatsanfang bis heute, danach ein offener Punkt je Tag, der noch bleibt.
+/// Jeder Schritt ist genau das „pro Tag“ aus der großen Zeile. Mit dem Finger lässt sich jeder vergangene Tag ansehen.
 struct RampView: View {
     let ramp: MonthRamp
     @Binding var picked: Int?
+    /// Beschriftung der Nulllinie, nur im Minus zu sehen.
+    let zeroText: String
     /// Für VoiceOver: „12. Dezember: 1.100,00 €“.
     let valueText: (Int) -> String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -96,16 +150,17 @@ struct RampView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let g = RampGeometry(ramp: ramp, size: geo.size, trailing: RampGeometry.edge, leading: RampGeometry.lead)
+            let g = RampGeometry(ramp: ramp, size: geo.size)
             let index = picked ?? ramp.todayIndex
+            let value = ramp.rest.indices.contains(index) ? ramp.rest[index] : 0
             ZStack(alignment: .topLeading) {
                 RampDrawing(geometry: g, drawn: drawn)
                 if picked != nil {
-                    Rectangle().fill(MR.line).frame(width: 1, height: geo.size.height)
-                        .position(x: g.point(index).x, y: geo.size.height / 2)
+                    MR.line.frame(width: 1, height: geo.size.height).position(x: g.point(index).x, y: geo.size.height / 2)
                 }
-                RampDot().position(g.point(index))
+                RampDot(color: value < 0 ? MR.over : MR.ac).position(g.point(index))
                     .opacity(drawn > 0.95 || reduceMotion ? 1 : 0)
+                if g.isNegative { zeroLabel(g) }
             }
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { tap in
@@ -135,6 +190,12 @@ struct RampView: View {
         }
     }
 
+    /// „0,00 €“ rechtsbündig, 7 über der Nulllinie.
+    private func zeroLabel(_ g: RampGeometry) -> some View {
+        Text(zeroText).mr(.axis).foregroundStyle(MR.sub).lineLimit(1).fixedSize()
+            .frame(width: g.size.width - RampGeometry.margin, height: max(0, g.y(0) - 3), alignment: .bottomTrailing)
+    }
+
     private func pick(_ index: Int?) {
         guard index != picked else { return }
         picked = index
@@ -142,127 +203,125 @@ struct RampView: View {
     }
 }
 
-/// Fläche, Linie bis heute und die Tage, die noch kommen (eigene Ansicht, damit der Compiler den Ausdruck schnell prüft).
+/// Fläche, Linie bis heute und die Tage, die noch kommen. Unter null rot.
 struct RampDrawing: View {
     let geometry: RampGeometry
     var drawn: CGFloat = 1
 
     var body: some View {
-        let line = geometry.line
         let zero = geometry.y(0)
+        let isNegative = geometry.isNegative
         ZStack(alignment: .topLeading) {
-            Polyline(points: line, floor: zero).fill(MR.tint).opacity(Double(drawn))
-            Polyline(points: [CGPoint(x: 0, y: zero), CGPoint(x: geometry.size.width, y: zero)]).stroke(MR.hair, lineWidth: 1)
-            RampAhead(from: line.last, points: geometry.ahead).opacity(drawn > 0.95 ? 1 : 0)
-            Polyline(points: line).trim(from: 0, to: drawn)
-                .stroke(MR.ac, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            part(MR.tint, above: true, zero)
+            if isNegative { part(MR.overTint, above: false, zero) }
+            (isNegative ? MR.line : MR.hair).frame(height: 1).offset(y: zero - 0.5)
+            RampAhead(from: geometry.now, points: geometry.ahead).opacity(drawn > 0.95 ? 1 : 0)
+            stroke(MR.ac, above: true, zero)
+            if isNegative { stroke(MR.over, above: false, zero) }
         }
         .accessibilityHidden(true)
     }
-}
 
-/// Gestrichelt vom Heute-Punkt bis null, je Tag ein offener Kreis.
-struct RampAhead: View {
-    let from: CGPoint?
-    let points: [CGPoint]
-    /// Letzte Punkte ohne Kreis (die Linie läuft dort aus dem Bild).
-    var open = 0
+    private func part(_ fill: Color, above: Bool, _ zero: CGFloat) -> some View {
+        RampLine(points: geometry.line, floor: zero).fill(fill).opacity(Double(drawn))
+            .clipShape(RampHalf(zero: zero, above: above))
+    }
 
-    static let dash = StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 6])
-
-    var body: some View {
-        if let from, !points.isEmpty {
-            ZStack(alignment: .topLeading) {
-                Polyline(points: [from] + points).stroke(MR.ac, style: Self.dash)
-                ForEach(points.indices.dropLast(open), id: \.self) { i in
-                    Circle().fill(MR.bg).overlay(Circle().strokeBorder(MR.ac, lineWidth: 1.5))
-                        .frame(width: 8, height: 8)
-                        .position(points[i])
-                }
-            }
-        }
+    private func stroke(_ color: Color, above: Bool, _ zero: CGFloat) -> some View {
+        RampLine(points: geometry.line).trim(from: 0, to: drawn)
+            .stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            .clipShape(RampHalf(zero: geometry.isNegative ? zero : geometry.size.height + 9, above: above))
     }
 }
 
-struct RampDot: View {
-    var color: Color?
+/// Der Teil des Bildes über oder unter null.
+private struct RampHalf: Shape {
+    let zero: CGFloat
+    let above: Bool
 
-    var body: some View {
-        Circle().fill(color ?? MR.ac).frame(width: 14, height: 14)
-            .overlay(Circle().strokeBorder(MR.bg, lineWidth: 2))
-            .frame(width: 18, height: 18)
-            .background(Circle().fill(MR.bg))
-            .accessibilityHidden(true)
+    func path(in rect: CGRect) -> Path {
+        Path(above ? CGRect(x: 0, y: -9, width: rect.width, height: max(0, zero + 9))
+             : CGRect(x: 0, y: zero, width: rect.width, height: max(0, rect.height - zero + 9)))
     }
 }
 
-/// Achse unter der Rampe: erster Tag, heute genau unter seinem Punkt, letzter Tag. Was näher als 48 pt an „Heute“ liegt, entfällt.
+/// Achse unter der Restlinie: erster Tag, „Heute“ genau unter seinem Punkt, letzter Tag. Was „Heute“ zu nahe käme, entfällt.
 struct RampAxis: View {
-    let ramp: MonthRamp
-    let picked: Int?
-    let isCurrent: Bool
+    var first = ""
+    let today: String
+    let last: String
+    /// Lage des Punkts im Bild.
+    let point: (CGFloat) -> CGFloat
 
-    private var index: Int { picked ?? ramp.todayIndex }
+    /// Unter der Restlinie eines Monats; `picked` ist der Tag unter dem Finger.
+    init(ramp: MonthRamp, picked: Int?) {
+        first = ramp.days.first?.dayShort ?? ""
+        last = ramp.days.last?.dayShort ?? ""
+        today = picked.flatMap { ramp.days.indices.contains($0) ? ramp.days[$0].dayShort : nil } ?? T("month.today")
+        point = { width in RampGeometry(ramp: ramp, size: CGSize(width: width, height: 100)).point(picked ?? ramp.todayIndex).x }
+    }
+
+    init(first: String = "", today: String, last: String, point: @escaping (CGFloat) -> CGFloat) {
+        self.first = first
+        self.today = today
+        self.last = last
+        self.point = point
+    }
 
     var body: some View {
-        RampAxisLayout(days: max(ramp.days.count, 1), today: index >= ramp.todayIndex ? ramp.todayIndex - 1 : index, lead: RampGeometry.lead) {
-            Text(verbatim: day(ramp.days.first)).mr(.axis).foregroundStyle(MR.sub)
-            Text(marked).mr(.axisStrong).foregroundStyle(MR.ac)
-            Text(verbatim: day(ramp.days.last)).mr(.axis).foregroundStyle(MR.sub)
+        RampAxisLayout(point: point) {
+            Text(verbatim: first).mr(.axis).foregroundStyle(MR.sub)
+            Text(verbatim: today).mr(.axisStrong).foregroundStyle(MR.ac)
+            Text(verbatim: last).mr(.axis).foregroundStyle(MR.sub)
         }
         .lineLimit(1)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityHidden(true)
     }
-
-    private var marked: String {
-        guard isCurrent || picked != nil, ramp.days.indices.contains(index) else { return "" }
-        return picked == nil ? T("month.today") : ramp.days[index].dayMonth
-    }
-
-    private func day(_ date: Date?) -> String { date.map { "\($0.dayNumber)." } ?? "" }
 }
 
-/// Setzt die drei Beschriftungen der Achse: links erster Tag, mittig unter dem Punkt „Heute“, rechts bündig der letzte Tag.
+/// Setzt die drei Beschriftungen der Achse.
 struct RampAxisLayout: Layout {
-    let days: Int
-    /// Tag, an dessen Ende der Punkt steht; für „Heute“ also gestern (−1 am ersten Tag).
-    let today: Int
-    var margin: CGFloat = 24
-    var edge: CGFloat = RampGeometry.edge
-    var lead: CGFloat = 0
+    let point: (CGFloat) -> CGFloat
+    static let margin: CGFloat = 24
+    /// So nah dürfen sich zwei Beschriftungen kommen.
+    static let gap: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         CGSize(width: proposal.width ?? 320, height: subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0)
     }
 
-    /// Mitte von „Heute“: unter dem Punkt, nur am äußersten Rand so weit eingerückt, dass das Wort ganz zu sehen ist.
-    func todayX(width: CGFloat, label: CGFloat) -> CGFloat {
-        let point = lead + (width - edge - lead) * CGFloat(today + 1) / CGFloat(days)
-        return min(max(point, label / 2 + 6), width - label / 2 - 6)
+    /// Mitte von „Heute“: unter dem Punkt, aber nie über den Textrand hinaus.
+    static func todayX(width: CGFloat, point: CGFloat, label: CGFloat) -> CGFloat {
+        min(max(point, margin + label / 2), width - margin - label / 2)
     }
 
-    func showsFirst(todayX x: CGFloat) -> Bool { x - margin >= 48 }
-    func showsLast(todayX x: CGFloat, width: CGFloat) -> Bool { width - edge - x >= 48 }
+    /// Passen erster und letzter Tag neben „Heute“?
+    static func shows(width: CGFloat, today x: CGFloat, label: CGFloat, first: CGFloat, last: CGFloat) -> (first: Bool, last: Bool) {
+        guard label > 0 else { return (true, true) }
+        return (x - label / 2 - margin - first >= gap, width - margin - last - x - label / 2 >= gap)
+    }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard subviews.count == 3 else { return }
-        let label = subviews[1].sizeThatFits(.unspecified).width
-        let x = todayX(width: bounds.width, label: label)
+        let widths = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let x = Self.todayX(width: bounds.width, point: point(bounds.width), label: widths[1])
+        let shows = Self.shows(width: bounds.width, today: x, label: widths[1], first: widths[0], last: widths[2])
         // Was entfällt, liegt weit außerhalb des Bildschirms.
         let away = CGPoint(x: bounds.minX - 4000, y: bounds.midY)
-        let named = label > 0
-        let first = CGPoint(x: bounds.minX + margin, y: bounds.midY)
-        let last = CGPoint(x: bounds.maxX - margin, y: bounds.midY)
-        subviews[0].place(at: !named || showsFirst(todayX: x) ? first : away, anchor: .leading, proposal: .unspecified)
+        let left = CGPoint(x: bounds.minX + Self.margin, y: bounds.midY)
+        let right = CGPoint(x: bounds.maxX - Self.margin, y: bounds.midY)
+        subviews[0].place(at: shows.first ? left : away, anchor: .leading, proposal: .unspecified)
         subviews[1].place(at: CGPoint(x: bounds.minX + x, y: bounds.midY), anchor: .center, proposal: .unspecified)
-        subviews[2].place(at: !named || showsLast(todayX: x, width: bounds.width) ? last : away, anchor: .trailing, proposal: .unspecified)
+        subviews[2].place(at: shows.last ? right : away, anchor: .trailing, proposal: .unspecified)
     }
 }
 
-/// Beispiel-Rampe für Begrüßung, Bezahlseite und Sperrbild: nur eine Zeichnung, ohne Zahlen.
+/// Beispiel-Restlinie für Begrüßung, Bezahlseite und Sperrbild: nur eine Zeichnung, ohne Zahlen.
 struct RampSketch: View {
-    private static let steps = [1, 0.97, 0.95, 0.86, 0.84, 0.8, 0.79, 0.68, 0.66, 0.63, 0.61, 0.57, 0.56, 0.49, 0.47, 0.45, 0.43, 0.4]
+    /// Mit „Heute“ und „Monatsende“ darunter.
+    var named = false
+
+    private static let steps = [0.97, 0.95, 0.86, 0.84, 0.8, 0.79, 0.68, 0.66, 0.63, 0.61, 0.57, 0.56, 0.49, 0.47, 0.45, 0.43, 0.4]
 
     private static let ramp: MonthRamp = {
         let day = Date(timeIntervalSince1970: 0)
@@ -271,11 +330,33 @@ struct RampSketch: View {
     }()
 
     var body: some View {
+        VStack(spacing: 6) {
+            GeometryReader { geo in
+                let g = RampGeometry(ramp: Self.ramp, size: geo.size)
+                ZStack(alignment: .topLeading) {
+                    RampDrawing(geometry: g)
+                    RampDot().position(g.now)
+                }
+            }
+            if named {
+                RampAxis(today: T("month.today"), last: T("ramp.end")) { width in
+                    RampGeometry(ramp: Self.ramp, size: CGSize(width: width, height: 100)).now.x
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Noch kein Geld im Monat: nur die Richtung, vom ersten bis zum letzten Tag.
+struct RampPlan: View {
+    var body: some View {
         GeometryReader { geo in
-            let g = RampGeometry(ramp: Self.ramp, size: geo.size, trailing: RampGeometry.edge, leading: RampGeometry.lead)
+            let bottom = geo.size.height - RampGeometry.inset
             ZStack(alignment: .topLeading) {
-                RampDrawing(geometry: g)
-                RampDot().position(g.point(Self.ramp.todayIndex))
+                MR.hair.frame(height: 1).offset(y: bottom - 0.5)
+                RampLine(points: [CGPoint(x: RampGeometry.margin, y: 12), CGPoint(x: geo.size.width - RampGeometry.margin, y: bottom)])
+                    .stroke(MR.bar, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 6]))
             }
         }
         .accessibilityHidden(true)
