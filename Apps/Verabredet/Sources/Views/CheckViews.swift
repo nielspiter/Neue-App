@@ -11,6 +11,8 @@ struct CheckJob: Identifiable {
     let photos: [UIImage]
     /// Dateinamen der mitgeschickten Profilfotos, in derselben Reihenfolge wie in der Auswertung (Foto 1, 2, …).
     let photoFiles: [String]
+    /// Alle Profilfotos in der Reihenfolge des Steckbriefs (nur für die Echtheits-Prüfung).
+    var profilePhotos: [String] = []
 
     /// So geht es an die Foto-KI: Selfie zuerst.
     var images: [UIImage] { (selfie.map { [$0] } ?? []) + photos }
@@ -19,6 +21,14 @@ struct CheckJob: Identifiable {
     /// Bild; so ein Ergebnis passt nicht zu den Profilfotos und wird nicht gespeichert.
     func matches(_ used: [UIImage]) -> Bool {
         used.count == images.count && zip(used, images).allSatisfy { $0 === $1 }
+    }
+
+    /// Was das Ergebnis für das Zeichen „echt“ bedeutet: genau die Regel, nach der gespeichert wird (`Verification`).
+    func standing(of output: CheckOutput, isDemo: Bool, now: Date) -> Verification.Standing {
+        // Das Beispiel zeigt nur, wie ein bestandenes Ergebnis aussieht, und wird nie gespeichert.
+        if isDemo { return output.usable && output.verification.isConfirmed ? .valid : .notConfirmed }
+        return Verification.make(from: output, isDemo: false, checked: photoFiles, allPhotos: profilePhotos, now: now)?
+            .standing(at: now, photoFiles: profilePhotos) ?? .notConfirmed
     }
 }
 
@@ -146,7 +156,13 @@ struct CheckResultView: View {
     @State private var saved = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var confirmed: Bool { output.usable && output.verification.isConfirmed }
+    private var standing: Verification.Standing { job.standing(of: output, isDemo: isDemo, now: .now) }
+    private var confirmed: Bool { standing == .valid }
+    /// Nur das erste Foto war nicht vergleichbar: Umstellen hilft, ein neues Selfie nicht.
+    private var betterPhoto: Int? {
+        if case .moveToFront(let number) = standing { return number }
+        return nil
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -165,8 +181,9 @@ struct CheckResultView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 28)
             }
+            .clearStatusBar()
             VStack(spacing: 8) {
-                if belongsToJob, job.mode == .verify, !confirmed, !isDemo {
+                if belongsToJob, job.mode == .verify, !confirmed, betterPhoto == nil, !isDemo {
                     Button(T("verify.newSelfie")) { onNewSelfie() }.buttonStyle(.block)
                     Button(T("common.done")) { onClose() }.buttonStyle(.blockOutline)
                 } else {
@@ -198,6 +215,7 @@ struct CheckResultView: View {
             .clipShape(Circle())
             .accessibilityHidden(true)
             Text(label).font(Typo.small).foregroundStyle(Palette.sub).multilineTextAlignment(.center)
+                .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: 130)
     }
@@ -217,7 +235,7 @@ struct CheckResultView: View {
             .frame(maxWidth: .infinity)
             VStack(spacing: 8) {
                 if isDemo { SampleMark() }
-                Text(confirmed ? T("verify.ok.title") : T("verify.not.title"))
+                Text(confirmed ? T("verify.ok.title") : (betterPhoto == nil ? T("verify.not.title") : T("verify.first.title")))
                     .font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                 Text(subtitle).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
@@ -241,6 +259,7 @@ struct CheckResultView: View {
     }
 
     private var subtitle: String {
+        if let betterPhoto { return T("verify.first.body", betterPhoto) }
         guard confirmed else { return T("verify.not.body") }
         return isDemo ? T("verify.ok.demo") : T("verify.stamp.until", Verification.until(from: .now).numericDay)
     }

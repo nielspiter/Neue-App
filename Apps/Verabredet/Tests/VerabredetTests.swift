@@ -1,4 +1,5 @@
 import XCTest
+import Observation
 import UIKit
 import PhotoCore
 @testable import Verabredet
@@ -350,6 +351,40 @@ final class VerificationTests: XCTestCase {
         }
     }
 
+    /// A6: Ergebnisseite, Speicherung und Zeichen folgen derselben Regel.
+    func testFirstPhotoNotComparedNeverSaysVerified() throws {
+        let service = SampleDatingService(storeURL: nil)
+        service.saveProfile(readyProfile(photos: ["a", "b"]))
+        let output = checkOutput(matches: ["not_compared", "same_person"])
+        let job = CheckJob(mode: .verify, photos: [], photoFiles: ["a", "b"], profilePhotos: ["a", "b"])
+        XCTAssertEqual(job.standing(of: output, isDemo: false, now: .now), .moveToFront(2))
+        service.record(output, mode: .verify, checked: ["a", "b"], now: .now)
+        XCTAssertFalse(service.me.isVerified())
+        XCTAssertEqual(service.me.verification?.standing(at: .now, photoFiles: service.me.photoFiles), .moveToFront(2))
+        // Der Rat stimmt: Mit Foto 2 vorn gilt die Prüfung.
+        var moved = service.me
+        moved.photoFiles = ["b", "a"]
+        XCTAssertTrue(moved.isVerified())
+
+        XCTAssertEqual(job.standing(of: checkOutput(matches: ["same_person", "not_compared"]), isDemo: false, now: .now), .valid)
+        XCTAssertEqual(job.standing(of: checkOutput(matches: ["same_person", "different_person"]), isDemo: false, now: .now), .notConfirmed)
+        XCTAssertEqual(job.standing(of: checkOutput(usable: false), isDemo: false, now: .now), .notConfirmed)
+        XCTAssertEqual(job.standing(of: DemoCheck.output, isDemo: true, now: .now), .valid)
+    }
+
+    /// A7: Ein unbrauchbares Selfie sagt nichts über die Person und nimmt nichts weg.
+    func testUnusableSelfieKeepsAValidConfirmation() {
+        let service = SampleDatingService(storeURL: nil)
+        service.saveProfile(readyProfile(photos: ["a"]))
+        service.record(checkOutput(), mode: .verify, checked: ["a"], now: .now)
+        XCTAssertTrue(service.me.isVerified())
+        service.record(checkOutput(usable: false), mode: .verify, checked: ["a"], now: .now)
+        service.record(checkOutput(status: "not_checked", matches: ["not_compared"]), mode: .verify, checked: ["a"], now: .now)
+        XCTAssertTrue(service.me.isVerified())
+        service.record(checkOutput(status: "not_confirmed", matches: ["different_person"]), mode: .verify, checked: ["a"], now: .now)
+        XCTAssertFalse(service.me.isVerified(), "Ein brauchbares, nicht bestätigtes Ergebnis zählt")
+    }
+
     func testAdviceIsCountedOnlyWhenThereIsAdvice() {
         let service = SampleDatingService(storeURL: nil)
         service.saveProfile(readyProfile(photos: ["a", "b"]))
@@ -579,11 +614,260 @@ final class TextGuardTests: XCTestCase {
         XCTAssertTrue(ApplicationText.isValid(T("apply.start2") + " ein gutes Café."))
     }
 
-    func testBirthDateIsOnlySuggestedWithinTheAgeLimit() {
-        let now = Fixed.date(2026, 12, 22), cal = Fixed.calendar
+    /// A11: Adressen ohne „www“ und Benutzernamen; fehlende Leerzeichen nach dem Punkt bleiben erlaubt.
+    func testAddressesAndUserNamesAreStopped() {
+        for text in ["planduo.com", "Schau auf PLANDUO.COM!", "t.me/mara", "Insta: @mara_k", "insta: mara_k", "@mara_k", "mara-kunst.de"] {
+            XCTAssertEqual(TextGuard.problem(in: text), .contact, text)
+        }
+        for text in ["Kaffee.Es wird schön", "p.es. al cinema", "z.B. Museum u.a. Bilder", "Frühstück @ Café Sperl", "Fr./Sa. passt mir",
+                     "Kino um 20.15 Uhr, d.h. Programmkino/Café"] {
+            XCTAssertNil(TextGuard.problem(in: text), text)
+        }
+        for person in SampleContent.people {
+            for sentence in person.sentences { XCTAssertNil(TextGuard.problem(in: sentence), sentence) }
+        }
+    }
+}
+
+/// A1: Wer 17 ist, bekommt nie ein erwachsenes Geburtsdatum vorgeschlagen und kann sein echtes wählen.
+@MainActor
+final class BirthDateTests: XCTestCase {
+    private let now = Fixed.date(2026, 12, 24)
+    private let cal = Fixed.calendar
+
+    func testSuggestionNeverMakesSomeoneAnAdult() {
         XCTAssertEqual(AgeRule.suggestedBirthDate(year: 1989, now: now, calendar: cal), Fixed.date(1989, 7, 1, 0))
-        XCTAssertTrue(AgeRule.isAdult(birthDate: AgeRule.suggestedBirthDate(year: 2015, now: now, calendar: cal), now: now, calendar: cal))
-        XCTAssertTrue(AgeRule.isAdult(birthDate: AgeRule.suggestedBirthDate(year: nil, now: now, calendar: cal), now: now, calendar: cal))
+        let border = AgeRule.suggestedBirthDate(year: 2008, now: now, calendar: cal)
+        XCTAssertEqual(border, Fixed.date(2008, 12, 31, 0))
+        XCTAssertFalse(AgeRule.isAdult(birthDate: border, now: now, calendar: cal))
+        XCTAssertFalse(AgeRule.isAdult(birthDate: AgeRule.suggestedBirthDate(year: 2015, now: now, calendar: cal), now: now, calendar: cal))
+        XCTAssertLessThanOrEqual(AgeRule.suggestedBirthDate(year: 2026, now: Fixed.date(2026, 3, 1), calendar: cal), Fixed.date(2026, 3, 1))
+        // Ohne Jahr: weit weg von der Grenze, und nur nach Rückfrage gültig.
+        let unknown = AgeRule.suggestedBirthDate(year: nil, now: now, calendar: cal)
+        XCTAssertEqual(AgeRule.check(birthDate: unknown, untouched: true, toldYear: nil, now: now, calendar: cal), .confirmDate)
+    }
+
+    func testSavingAsksOrRefuses() {
+        XCTAssertEqual(AgeRule.check(birthDate: Fixed.date(2008, 12, 31, 0), untouched: false, toldYear: 2008, now: now, calendar: cal), .minor)
+        XCTAssertEqual(AgeRule.check(birthDate: Fixed.date(1989, 7, 1, 0), untouched: true, toldYear: 1989, now: now, calendar: cal), .confirmDate)
+        XCTAssertEqual(AgeRule.check(birthDate: Fixed.date(2007, 3, 1, 0), untouched: false, toldYear: 2008, now: now, calendar: cal),
+                       .confirmYear(told: 2008, now: 2007))
+        XCTAssertEqual(AgeRule.check(birthDate: Fixed.date(1989, 3, 1, 0), untouched: false, toldYear: 1989, now: now, calendar: cal), .ok)
+    }
+
+    func testSeventeenCannotProposeOrApply() throws {
+        let service = SampleDatingService(storeURL: nil, now: now)
+        var profile = readyProfile()
+        profile.birthDate = Fixed.date(2008, 12, 31, 0)
+        service.saveProfile(profile)
+        XCTAssertThrowsError(try service.propose(what: "Museum", start: now.addingTimeInterval(86_400), district: "Neubau", plus: false, now: now)) {
+            XCTAssertEqual($0 as? DatingError, .notAdult)
+        }
+        let plan = try XCTUnwrap(service.weekPlans(now: now, cityID: "wien").first)
+        XCTAssertThrowsError(try service.apply(to: plan.id, sentence: "Ich bin gern dabei.", plus: false, now: now)) {
+            XCTAssertEqual($0 as? DatingError, .notAdult)
+        }
+    }
+}
+
+/// A4, A5: Tageswechsel bei offener App und vergangene Pläne.
+@MainActor
+final class DayChangeTests: XCTestCase {
+    /// In der Zeitzone des Geräts, weil Woche und Beispiel-Pläne damit rechnen.
+    private func local(_ day: Int, _ hour: Int, _ minute: Int = 0) throws -> Date {
+        try XCTUnwrap(Quota.calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute)))
+    }
+
+    func testMidnightFreesTheWeekWithoutRestart() throws {
+        let friday = try local(18, 12), sunday = try local(20, 23, 59), monday = try local(21, 0, 1)
+        let service = readyService(now: friday)
+        let nav = AppNav()
+        nav.clock = { sunday }
+        nav.tick()
+        for plan in service.weekPlans(now: friday, cityID: "wien").suffix(2) {
+            try service.apply(to: plan.id, sentence: "Ich bin gern dabei.", plus: false, now: friday)
+        }
+        XCTAssertEqual(service.applicationsLeft(plus: false, now: nav.now), 0)
+
+        let redraw = expectation(description: "Ansichten rechnen neu")
+        withObservationTracking { _ = nav.now } onChange: { redraw.fulfill() }
+        nav.clock = { monday }
+        nav.tick()
+        service.refresh(now: nav.now)
+        wait(for: [redraw], timeout: 1)
+        XCTAssertEqual(nav.now, monday)
+        XCTAssertEqual(service.applicationsLeft(plus: false, now: nav.now), Quota.freeApplications)
+        let plans = service.weekPlans(now: nav.now, cityID: "wien")
+        XCTAssertFalse(plans.isEmpty)
+        XCTAssertTrue(plans.allSatisfy { $0.start > monday })
+    }
+
+    func testPastPlanStopsCountingAndCanBeRemoved() throws {
+        let now = Date(), later = now.addingTimeInterval(2 * 86_400)
+        let service = readyService(now: now)
+        let old = try service.propose(what: "Museum", start: now.addingTimeInterval(86_400), district: "Neubau", plus: false, now: now)
+        XCTAssertTrue(service.addSampleApplications(planID: old.id, now: now))
+        XCTAssertEqual(service.waitingApplicationCount(now: now), 2)
+        XCTAssertEqual(service.state(of: old, now: now), .applied)
+        XCTAssertEqual(service.waitingApplicationCount(now: later), 0)
+        XCTAssertEqual(service.state(of: old, now: later), .closed)
+
+        try service.propose(what: "Kino", start: later.addingTimeInterval(86_400), district: "Neubau", plus: false, now: later)
+        XCTAssertEqual(service.myPlans(now: later).map(\.what), ["Kino", "Museum"], "Kommende zuerst")
+        service.removePastPlan(old.id, now: now)
+        XCTAssertNotNil(service.plan(old.id), "Kommende Pläne zieht man zurück, statt sie zu entfernen")
+        service.removePastPlan(old.id, now: later)
+        XCTAssertNil(service.plan(old.id))
+        XCTAssertTrue(service.incoming(for: old.id).isEmpty)
+        XCTAssertEqual(service.myPlans(now: later).map(\.what), ["Kino"])
+    }
+
+    func testRemovingAPastPlanKeepsItsMeetingReadable() throws {
+        let now = Date(), later = now.addingTimeInterval(2 * 86_400)
+        let service = readyService(now: now)
+        let plan = try service.propose(what: "Museum", start: now.addingTimeInterval(86_400), district: "Neubau", plus: false, now: now)
+        service.addSampleApplications(planID: plan.id, now: now)
+        try service.accept(applicationID: XCTUnwrap(service.incoming(for: plan.id).first).id, now: now)
+        service.removePastPlan(plan.id, now: later)
+        XCTAssertTrue(service.myPlans(now: later).isEmpty)
+        XCTAssertEqual(service.plan(plan.id)?.what, "Museum")
+        XCTAssertEqual(service.meetings.count, 1)
+    }
+
+    func testPastApplicationNoLongerWaits() throws {
+        let now = Date()
+        let service = readyService(now: now)
+        let plan = try XCTUnwrap(service.weekPlans(now: now, cityID: "wien").first)
+        try service.apply(to: plan.id, sentence: "Ich bin gern dabei.", plus: false, now: now)
+        XCTAssertEqual(service.myPendingApplications(now: now).count, 1)
+        XCTAssertTrue(service.myPendingApplications(now: plan.start.addingTimeInterval(60)).isEmpty)
+        XCTAssertEqual(service.state(of: plan, now: plan.start.addingTimeInterval(60)), .closed)
+    }
+}
+
+/// A3, A8, A13, A15, A16 und Aussehen: was gespeichert, übernommen und gesagt wird.
+@MainActor
+final class DataAndTextTests: XCTestCase {
+    func testAnswersAreGoneAfterReset() {
+        let before = OnboardingStore.load()
+        defer { OnboardingStore.save(before) }
+        OnboardingStore.save(OnboardingAnswers(values: ["birthYear": "1989", "city": "wien", "seeking": "women", "intent": "serious"]))
+        OnboardingStore.reset()
+        XCTAssertEqual(OnboardingStore.load(), OnboardingAnswers())
+        // Danach schreibt auch die App nichts zurück.
+        XCTAssertNil(OnboardingSync.updated(OnboardingStore.load(), with: OnboardingSync.values(me: MyProfile(), filter: PlanFilter())))
+    }
+
+    func testRestartedIntroShowsTodaysValues() throws {
+        let first = OnboardingAnswers(values: ["birthYear": "1989", "city": "wien", "seeking": "women", "intent": "serious", "welcome": "x"])
+        var me = readyProfile()
+        me.cityID = "berlin"
+        me.intent = .open
+        me.birthDate = Fixed.date(1990, 6, 15)
+        let values = OnboardingSync.values(me: me, filter: PlanFilter(seeking: .men), calendar: Fixed.calendar)
+        let new = try XCTUnwrap(OnboardingSync.updated(first, with: values))
+        XCTAssertEqual(new.values, ["birthYear": "1990", "city": "berlin", "seeking": "men", "intent": "open", "welcome": "x"])
+        XCTAssertNil(OnboardingSync.updated(new, with: values), "Nichts geändert, nichts zu sichern")
+        XCTAssertNil(OnboardingSync.updated(OnboardingAnswers(values: ["city": "berlin"]), with: values), "Fragebogen noch nicht fertig")
+    }
+
+    /// Fotos, die während des Bearbeitens fertig laden, bleiben.
+    func testEditingKeepsPhotosThatArrivedMeanwhile() {
+        let service = SampleDatingService(storeURL: nil)
+        service.saveProfile(readyProfile())
+        var edited = service.me
+        edited.firstName = "Kim"
+        edited.job = "Köchin"
+        edited.cityID = "berlin"
+        var loaded = service.me
+        loaded.photoFiles = ["neu"]
+        service.saveProfile(loaded)
+        service.saveBasics(edited)
+        XCTAssertEqual(service.me.photoFiles, ["neu"])
+        XCTAssertEqual([service.me.firstName, service.me.job, service.me.cityID], ["Kim", "Köchin", "berlin"])
+    }
+
+    /// Ein Satz mit Kontaktdaten wird nicht gesichert, der letzte passende Stand bleibt.
+    func testSentenceWithContactDataIsNotSaved() {
+        let service = SampleDatingService(storeURL: nil)
+        var profile = readyProfile()
+        profile.sentences = ["Ich mag Märkte.", "", ""]
+        service.saveProfile(profile)
+        profile.sentences = ["Insta: @mara_k", "www.example.org", "Ich suche etwas Ernstes."]
+        service.saveProfile(profile)
+        XCTAssertEqual(service.me.sentences, ["Ich mag Märkte.", "", "Ich suche etwas Ernstes."])
+    }
+
+    /// Berlin, „Frauen“: Lena und Paula blockiert, also bleibt niemand; ohne Filter rücken andere nach.
+    func testSampleApplicantsSkipBlockedPeopleFirst() throws {
+        let now = Date()
+        let service = readyService(now: now)
+        service.applyOnboarding(cityID: "berlin", intent: nil, seeking: "women")
+        service.block(personID: SampleContent.lena)
+        service.block(personID: SampleContent.paula)
+        let plan = try service.propose(what: "Museum", start: now.addingTimeInterval(86_400), district: "Mitte", plus: false, now: now)
+        XCTAssertFalse(service.addSampleApplications(planID: plan.id, now: now))
+        XCTAssertTrue(service.incoming(for: plan.id).isEmpty)
+        service.setFilter(PlanFilter())
+        XCTAssertTrue(service.addSampleApplications(planID: plan.id, now: now))
+        XCTAssertEqual(service.incoming(for: plan.id).map(\.applicantID), [SampleContent.tarek, SampleContent.jan])
+    }
+
+    func testRemindersAreRewrittenAfterALanguageChange() {
+        let now = Fixed.date(2026, 12, 22)
+        func meeting(_ start: Date) -> Meeting {
+            Meeting(id: UUID(), planID: UUID(), partnerID: UUID(), start: start, status: .agreed, cancelledAt: nil,
+                    extensionByMe: false, extensionByPartner: false, messages: [])
+        }
+        let planned = meeting(Fixed.date(2026, 12, 26)), off = meeting(Fixed.date(2026, 12, 26)), past = meeting(Fixed.date(2026, 12, 20))
+        let ids = Set([planned, past].map(CheckIn.id(for:)))
+        let all = [planned, off, past]
+        XCTAssertEqual(Companion.toRewrite(all, scheduled: ids, savedLanguage: "de", language: "pl", now: now), [planned])
+        XCTAssertTrue(Companion.toRewrite(all, scheduled: ids, savedLanguage: "pl", language: "pl", now: now).isEmpty)
+
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        let german = T("checkin.body")
+        UserDefaults.standard.set("pl", forKey: AppLang.key)
+        XCTAssertNotEqual(T("checkin.body"), german)
+    }
+
+    /// Die Texte nennen die Stunden, nach denen das Gespräch wirklich schließt.
+    func testChatTextsFollowTheExtension() {
+        var m = Meeting(id: UUID(), planID: UUID(), partnerID: UUID(), start: .now, status: .agreed, cancelledAt: nil,
+                        extensionByMe: false, extensionByPartner: false, messages: [])
+        XCTAssertEqual(ChatRule.hours(m), 48)
+        m.extensionByMe = true
+        XCTAssertEqual(ChatRule.hours(m), 48)
+        m.extensionByPartner = true
+        XCTAssertEqual(ChatRule.hours(m), 96)
+        for code in AppLang.codes {
+            let table = CoreWording.strings(in: .main, language: code)
+            for key in ["chat.note", "chat.closed.body"] { XCTAssertFalse(table[key]?.contains("48") ?? true, "\(code) \(key)") }
+        }
+    }
+
+    /// Einwilligung und Datenblatt nennen Geräte-Kennung und Land; kein pauschales „nicht gespeichert“ zum Selfie.
+    func testPrivacyTextsNameWhatIsSent() throws {
+        let id = ["de": "Kennung", "en": "device ID", "fr": "identifiant", "es": "identificador", "it": "identificativo", "pt": "identificador",
+                  "nl": "apparaat-ID", "pl": "identyfikator"]
+        let country = ["de": "Land", "en": "country", "fr": "pays", "es": "país", "it": "Paese", "pt": "país", "nl": "land", "pl": "kraj"]
+        for code in AppLang.codes {
+            let table = CoreWording.strings(in: .main, language: code)
+            for key in ["core.consent.details.text", "sheet.ai.4"] {
+                let text = try XCTUnwrap(table[key], "\(code) \(key)")
+                XCTAssertTrue(text.contains(try XCTUnwrap(id[code])), "\(code) \(key)")
+                XCTAssertTrue(text.contains(try XCTUnwrap(country[code])), "\(code) \(key)")
+            }
+        }
+        XCTAssertFalse(CoreWording.strings(in: .main, language: "de")["verify.intro.sent"]?.contains("wird nicht gespeichert") ?? true)
+    }
+
+    func testCoreScreensUseTheFontAndPageOfTheApp() {
+        XCTAssertEqual(AppRecipe.theme.typeface, Theme.Typeface(regular: "Inter", strong: "Inter"))
+        XCTAssertNotNil(AppRecipe.theme.page)
+        XCTAssertNotNil(UIFont(name: "Inter", size: 17) ?? UIFont.fontNames(forFamilyName: "Inter").first.flatMap { UIFont(name: $0, size: 17) })
     }
 }
 

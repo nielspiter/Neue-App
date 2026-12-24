@@ -14,6 +14,9 @@ struct MyPlansView: View {
     @State private var showSafety = false
     @State private var sentencesFor: UUID?
     @State private var error: String?
+    /// Eigener Plan, für den keine passende Beispiel-Person übrig ist (alle blockiert).
+    @State private var noSamplesFor: UUID?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var sentApplications: [PlanApplication] {
         dating.applications.filter { a in
@@ -24,16 +27,17 @@ struct MyPlansView: View {
 
     var body: some View {
         let plus = core.purchases.hasAccess
+        let myPlans = dating.myPlans(now: nav.now)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("mine.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 12)
-                Text(T("propose.left", dating.plansLeft(plus: plus, now: .now), Quota.maxPlans(plus: plus)))
+                Text(T("propose.left", dating.plansLeft(plus: plus, now: nav.now), Quota.maxPlans(plus: plus)))
                     .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
                     .padding(.top, 4)
                 PausedBanner()
-                if dating.myPlans.isEmpty {
+                if myPlans.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(T("mine.empty.title")).font(Typo.head(24, .title2)).foregroundStyle(Palette.ink)
                         Text(T("mine.empty.body")).font(Typo.body).foregroundStyle(Palette.sub)
@@ -42,7 +46,7 @@ struct MyPlansView: View {
                     }
                     .padding(.top, 28)
                 } else {
-                    ForEach(dating.myPlans) { plan in
+                    ForEach(myPlans) { plan in
                         planBlock(plan)
                     }
                 }
@@ -59,6 +63,7 @@ struct MyPlansView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+        .clearStatusBar()
         .paperBackground()
         .confirmationDialog(T("mine.withdraw.title"), isPresented: Binding(get: { withdrawPlan != nil }, set: { if !$0 { withdrawPlan = nil } }),
                             titleVisibility: .visible) {
@@ -77,7 +82,7 @@ struct MyPlansView: View {
     private func planBlock(_ plan: DatePlan) -> some View {
         let incoming = dating.incoming(for: plan.id)
         let pending = incoming.filter { $0.status == .pending }.count
-        let past = plan.start <= .now
+        let past = plan.start <= nav.now
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 5) {
@@ -90,8 +95,16 @@ struct MyPlansView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
-                StateDots(state: dating.state(of: plan)).padding(.top, 2)
-                if plan.status == .open && !past {
+                StateDots(state: dating.state(of: plan, now: nav.now)).padding(.top, 2)
+                if past {
+                    MoreMenu {
+                        Button(T("mine.remove"), systemImage: "trash", role: .destructive) {
+                            withAnimation { dating.removePastPlan(plan.id, now: nav.now) }
+                        }
+                    }
+                    .padding(.top, -10)
+                    .padding(.trailing, -10)
+                } else if plan.status == .open {
                     MoreMenu {
                         Button(T("mine.withdraw"), systemImage: "trash", role: .destructive) { withdrawPlan = plan }
                     }
@@ -106,10 +119,12 @@ struct MyPlansView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         NoteLine(text: T("mine.noApplications"))
                         Button(T("sample.applications")) {
-                            withAnimation { dating.addSampleApplications(planID: plan.id, now: .now) }
+                            let found = withAnimation { dating.addSampleApplications(planID: plan.id, now: .now) }
+                            noSamplesFor = found ? nil : plan.id
                         }
                         .buttonStyle(.blockOutline)
                         .accessibilityIdentifier("sampleApplications")
+                        if noSamplesFor == plan.id { NoteLine(text: T("sample.applications.none")) }
                     }
                     .padding(.top, 14)
                 } else {
@@ -153,7 +168,8 @@ struct MyPlansView: View {
             if sentencesFor == application.id { SentenceList(sentences: person.sentences) }
             switch application.status {
             case .pending:
-                HStack(spacing: 12) {
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+                layout {
                     Button(T("mine.decline")) {
                         withAnimation { dating.decline(applicationID: application.id) }
                         Haptics.tick()
@@ -189,13 +205,13 @@ struct MyPlansView: View {
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        StateDots(state: dating.state(of: plan)).padding(.top, 2)
+                        StateDots(state: dating.state(of: plan, now: nav.now)).padding(.top, 2)
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(T("plan.open.hint"))
-                if application.status == .pending {
+                if application.status == .pending, plan.start > nav.now {
                     MoreMenu {
                         Button(T("apply.withdraw"), systemImage: "arrow.uturn.backward", role: .destructive) { withdrawApplication = application }
                     }
@@ -210,7 +226,7 @@ struct MyPlansView: View {
 
     private func sentStatus(_ application: PlanApplication, plan: DatePlan) -> String {
         switch application.status {
-        case .pending: return plan.start > .now ? T("mine.sent.pending") : T("mine.status.past")
+        case .pending: return plan.start > nav.now ? T("mine.sent.pending") : T("mine.status.past")
         case .accepted: return dating.meeting(for: plan.id)?.status == .cancelled ? T("meeting.cancelled") : T("mine.sent.accepted")
         case .declined: return T("mine.declined")
         case .withdrawn: return T("mine.sent.withdrawn")
@@ -218,8 +234,8 @@ struct MyPlansView: View {
     }
 
     private func statusText(_ plan: DatePlan, pending: Int, past: Bool) -> String {
-        if plan.status == .agreed { return T("mine.status.agreed") }
         if past { return T("mine.status.past") }
+        if plan.status == .agreed { return T("mine.status.agreed") }
         return T("mine.status.open", pending)
     }
 

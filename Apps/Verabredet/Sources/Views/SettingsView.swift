@@ -51,6 +51,7 @@ struct SettingsView: View {
         dating.deleteAll(now: .now)
         nav.reset()
         UserDefaults.standard.removeObject(forKey: Prefs.checkInKey)
+        UserDefaults.standard.removeObject(forKey: Prefs.checkInLanguageKey)
         UserDefaults.standard.removeObject(forKey: Prefs.rulesKey)
         Task {
             let center = UNUserNotificationCenter.current()
@@ -97,6 +98,7 @@ struct DataSheetView: View {
             Section(T("sheet.ai.title")) {
                 row("checkmark.shield", T("sheet.ai.1"))
                 row("camera", T("sheet.ai.2"))
+                row("number", T("sheet.ai.4"))
                 row("trash", T("sheet.ai.3"))
             }
             Section(T("sheet.server.title")) {

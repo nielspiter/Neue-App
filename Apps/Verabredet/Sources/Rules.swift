@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Wochen-Kontingent (SOLL.md 3.2 und 11): gratis 1 offener Plan + 2 Bewerbungen je Woche, Plus 3 + 5.
 /// Foto-Rat gratis 1× im Monat, mit Plus immer. Reine Funktionen, ohne Seiteneffekte (getestet).
@@ -55,10 +56,14 @@ enum ChatRule {
     static let window: TimeInterval = 48 * 3_600
     static let extensionLength: TimeInterval = 48 * 3_600
 
-    static func closesAt(_ m: Meeting) -> Date {
-        let extra = (m.extensionByMe && m.extensionByPartner) ? extensionLength : 0
-        return m.start.addingTimeInterval(window + extra)
+    static func closesAt(_ m: Meeting) -> Date { m.start.addingTimeInterval(length(m)) }
+
+    private static func length(_ m: Meeting) -> TimeInterval {
+        window + ((m.extensionByMe && m.extensionByPartner) ? extensionLength : 0)
     }
+
+    /// Stunden nach Beginn, bis das Gespräch schließt (48, verlängert 96): dieselbe Zahl steht in den Texten.
+    static func hours(_ m: Meeting) -> Int { Int(length(m) / 3_600) }
 
     static func isOpen(_ m: Meeting, now: Date) -> Bool {
         m.status == .agreed && now < closesAt(m)
@@ -87,16 +92,35 @@ enum AgeRule {
         age(birthDate: birthDate, now: now, calendar: calendar) >= minimum
     }
 
-    /// Startwert der Auswahl nach dem Tipp auf „Geburtsdatum wählen“: Mitte des im Fragebogen genannten Jahres.
+    /// Startwert der Auswahl nach dem Tipp auf „Geburtsdatum wählen“: Mitte des im Fragebogen genannten Jahres. Im Jahr, in
+    /// dem man gerade erst 18 wird, dessen letzter Tag: Die App schlägt dort nie von sich aus ein erwachsenes Datum vor.
+    /// Ohne genanntes Jahr ein Jahr weit weg von der Grenze. Ein Startwert allein gilt nie (`check`, `untouched`).
     static func suggestedBirthDate(year: Int?, now: Date, calendar: Calendar = .current) -> Date {
-        let latest = latestBirthDate(now: now, calendar: calendar)
-        guard let year, let middle = calendar.date(from: DateComponents(year: year, month: 7, day: 1)) else { return latest }
-        return min(middle, latest)
+        let border = calendar.component(.year, from: now) - minimum
+        let year = year ?? border - 17
+        let day = year == border ? DateComponents(year: year, month: 12, day: 31) : DateComponents(year: year, month: 7, day: 1)
+        return min(calendar.date(from: day) ?? now, now)
     }
 
-    /// Spätestes erlaubtes Geburtsdatum (für die Auswahl im Steckbrief).
-    static func latestBirthDate(now: Date, calendar: Calendar = .current) -> Date {
-        calendar.date(byAdding: .year, value: -minimum, to: now) ?? now
+    enum BirthCheck: Equatable {
+        case ok
+        /// Unter 18: wird nicht gesichert.
+        case minor
+        /// Der Startwert steht noch unverändert da: nachfragen.
+        case confirmDate
+        /// Weicht vom Jahr aus dem Fragebogen ab: nachfragen.
+        case confirmYear(told: Int, now: Int)
+    }
+
+    /// Prüfung beim Sichern des Steckbriefs.
+    /// - Parameters:
+    ///   - untouched: Das Datum ist noch der Startwert der App.
+    ///   - toldYear: Geburtsjahr aus dem Fragebogen.
+    static func check(birthDate: Date, untouched: Bool, toldYear: Int?, now: Date, calendar: Calendar = .current) -> BirthCheck {
+        guard isAdult(birthDate: birthDate, now: now, calendar: calendar) else { return .minor }
+        let year = calendar.component(.year, from: birthDate)
+        if let toldYear, toldYear != year { return .confirmYear(told: toldYear, now: year) }
+        return untouched ? .confirmDate : .ok
     }
 }
 
@@ -143,8 +167,20 @@ enum TextGuard {
         return isOffensive(text) ? .offensive : nil
     }
 
+    /// Internetadressen ohne „www“ („planduo.com“), Kurz-Adressen („t.me/mara“), Benutzernamen („@mara_k“, „Insta: mara_k“).
+    /// Endungen, die auch Wörter sind („es“, „it“, „de“ …), zählen nur kleingeschrieben und nach mindestens zwei Zeichen, damit
+    /// „Kaffee.Es wird schön“ und „p.es.“ nicht hängen bleiben.
+    private static let addressPatterns = [
+        #"(?i)https?://|\bwww\.|[^\s@]+@[^\s@]+\.[a-z]{2,}"#,
+        #"(?i)(?<![\p{L}\d])[\p{L}\d-]+\.(com|net|org|info|app|dev|online|shop|site|link|page|club|social|xyz|biz|eu)(?![\p{L}\d])"#,
+        #"(?<![\p{L}\d])[\p{L}\d-]{2,}\.(de|at|ch|fr|es|it|pt|nl|pl|be|uk|me|io|co|tv|gg)(?![\p{L}\d])"#,
+        #"(?i)(?<![\p{L}\d])\p{L}[\p{L}\d-]*\.[a-z]{2,}/\w"#,
+        #"(?<![\p{L}\d.])@[\p{L}\d_.]{2,}"#,
+        #"(?i)(?<![\p{L}\d])(insta|instagram|ig|telegram|tg|snapchat|whatsapp|tiktok|facebook|fb|threads|discord)\s*:\s*\S"#
+    ]
+
     static func hasContact(_ text: String) -> Bool {
-        if matches(#"(?i)https?://|\bwww\.|[^\s@]+@[^\s@]+\.[a-z]{2,}"#, text) { return true }
+        if addressPatterns.contains(where: { matches($0, text) }) { return true }
         // Datumsangaben zuerst entfernen („24.12.2026“), dann erst nach Rufnummern suchen (ab 9 Ziffern).
         let rest = text.replacingOccurrences(of: #"(?<![\d./])\d{1,2}[./]\s?\d{1,2}[./]\s?(\d{2,4})?(?![./]?\d)"#, with: " | ", options: .regularExpression)
         guard let regex = try? NSRegularExpression(pattern: #"\+?\d[\d \-/().]{6,}\d"#) else { return false }
@@ -222,5 +258,36 @@ enum CheckIn {
     /// Nur für künftige, nicht abgesagte Treffen.
     static func shouldSchedule(_ meeting: Meeting, now: Date) -> Bool {
         meeting.status == .agreed && date(for: meeting) > now
+    }
+}
+
+/// „Begrüßung neu starten“ zeigt die heutigen Werte, nicht die Antworten vom ersten Tag: Ändert man Stadt, Absicht, „Wen“ oder
+/// Geburtsdatum in der App, ziehen die gespeicherten Antworten des Fragebogens mit.
+enum OnboardingSync {
+    struct Values: Equatable {
+        let city: String
+        let intent: String
+        let seeking: String
+        let birthYear: Int?
+    }
+
+    static func values(me: MyProfile, filter: PlanFilter, calendar: Calendar = .current) -> Values {
+        Values(city: me.cityID, intent: me.intent.rawValue, seeking: filter.seeking.rawValue,
+               birthYear: me.birthDate.map { calendar.component(.year, from: $0) })
+    }
+
+    /// `nil` = nichts zu sichern: Der Fragebogen ist noch nicht fertig beantwortet (oder gerade gelöscht), oder alles stimmt schon.
+    static func updated(_ answers: OnboardingAnswers, with values: Values) -> OnboardingAnswers? {
+        guard answers["intent"] != nil else { return nil }
+        var new = answers
+        new["city"] = values.city
+        new["intent"] = values.intent
+        new["seeking"] = values.seeking
+        if let year = values.birthYear { new["birthYear"] = String(year) }
+        return new == answers ? nil : new
+    }
+
+    static func save(_ values: Values) {
+        if let new = updated(OnboardingStore.load(), with: values) { OnboardingStore.save(new) }
     }
 }

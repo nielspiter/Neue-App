@@ -1,3 +1,3 @@
 "CFBundleDisplayName" = "PlanDuo";
-"NSCameraUsageDescription" = "The app uses the camera for the selfie of the authenticity check. The selfie only goes to the AI service for the check and is not stored.";
+"NSCameraUsageDescription" = "The app uses the camera for the selfie of the authenticity check. The selfie only goes to the AI service for the check. The app does not store the selfie.";
 "NSPhotoLibraryUsageDescription" = "The app opens your photos so you can choose pictures for your profile.";

@@ -44,13 +44,13 @@
 "apply.withdraw.title" = "Aanmelding intrekken?";
 "blocked.empty" = "Je hebt niemand geblokkeerd.";
 "blocked.undo" = "Deblokkeren";
-"chat.closed.body" = "Het gesprek is 48 uur na de afspraak gesloten.";
+"chat.closed.body" = "Het gesprek is %d uur na de afspraak gesloten.";
 "chat.closed.cancelled" = "De afspraak is afgezegd, het gesprek is gesloten.";
 "chat.empty" = "Nog geen berichten. Schrijf kort hoe men je herkent.";
 "chat.error" = "Het bericht kon niet worden bewaard. Probeer het nog eens.";
 "chat.extend" = "Gesprek 48 uur verlengen (alleen als jullie het allebei willen)";
 "chat.extend.sample" = "Gesprek 48 uur verlengen (de voorbeeldpersoon stemt altijd in)";
-"chat.note" = "Alleen om af te spreken. Het gesprek sluit 48 uur na het begin van de afspraak: %@.";
+"chat.note" = "Alleen om af te spreken. Het gesprek sluit %1$d uur na het begin van de afspraak: %2$@.";
 "chat.placeholder" = "Bericht aan %@ …";
 "chat.send" = "Versturen";
 "chat.title" = "Gesprek bij de afspraak";
@@ -80,6 +80,10 @@
 "duration.minutes" = "%d min.";
 "duration.ninety" = "1,5 uur";
 "edit.birth" = "Geboortedatum";
+"edit.birth.ask" = "Is %@ je juiste geboortedatum?";
+"edit.birth.askNo" = "Datum wijzigen";
+"edit.birth.askYear" = "In het begin gaf je %1$@ op als geboortejaar. Is %2$@ je juiste geboortedatum?";
+"edit.birth.askYes" = "Ja, dat klopt";
 "edit.birth.choose" = "Geboortedatum kiezen";
 "edit.birth.footer" = "Anderen zien alleen je leeftijd. De app is alleen voor volwassenen vanaf 18.";
 "edit.birth.minor" = "De app is pas vanaf 18 jaar.";
@@ -102,7 +106,7 @@
 "filter.reset" = "Filter wissen";
 "filter.show" = "Resultaten bekijken: %d";
 "filter.title" = "Filter";
-"guard.contact" = "Graag zonder telefoonnummer, e-mail of webadres. Dat beschermt je; na een ja kunnen jullie ze in het gesprek uitwisselen.";
+"guard.contact" = "Graag zonder telefoonnummer, e-mail, webadres of gebruikersnaam. Dat beschermt je; na een ja kunnen jullie ze in het gesprek uitwisselen.";
 "guard.offensive" = "Graag zonder beledigingen. Pas de tekst aan om verder te gaan.";
 "intent.open" = "open";
 "intent.open.sub" = "Eerst kennismaken, dan zien we wel.";
@@ -129,6 +133,7 @@
 "me.sentence.placeholder.3" = "Wat je zoekt";
 "me.sentences" = "Zo ben ik · 3 zinnen";
 "me.sentences.edit" = "Zinnen bewerken";
+"me.sentences.unsaved" = "Deze zin is nog niet bewaard.";
 "me.settings" = "Instellingen, abonnement, privacy";
 "me.verified.until" = "geldig tot %@";
 "me.verify.action" = "Echtheid checken";
@@ -149,6 +154,7 @@
 "meeting.closed" = "voorbij";
 "meeting.kicker" = "Afspraak · toegezegd";
 "meeting.kicker.cancelled" = "Afspraak · afgezegd";
+"meeting.kicker.past" = "Afspraak · voorbij";
 "meeting.share" = "Iemand laten weten";
 "meeting.waiting" = "wacht";
 "meetings.empty.action" = "Naar deze week";
@@ -165,6 +171,7 @@
 "mine.empty.title" = "Nog geen eigen plan";
 "mine.more" = "Meer";
 "mine.noApplications" = "Nog geen aanmeldingen. In deze preview zijn er nog geen echte leden.";
+"mine.remove" = "Uit de lijst halen";
 "mine.sent.accepted" = "toegezegd";
 "mine.sent.pending" = "wacht op antwoord";
 "mine.sent.title" = "Mijn aanmeldingen";
@@ -250,7 +257,7 @@
 "report.noShow" = "Melden: niet gekomen";
 "report.other" = "Melden: andere reden";
 "rules.1" = "Wees echt: je eigen foto's, je echte leeftijd, eerlijke bedoelingen.";
-"rules.2" = "Maak plannen die je echt wilt nakomen. Afzeggen mag – op tijd en met één zin.";
+"rules.2" = "Maak plannen die je echt wilt nakomen. Afzeggen mag, maar wel op tijd.";
 "rules.3" = "Respect in het gesprek: niet aandringen, geen suggestieve berichten.";
 "rules.4" = "Spreek af op openbare plekken en laat het iemand weten. Meld wat niet klopt.";
 "rules.agree" = "Akkoord";
@@ -262,6 +269,7 @@
 "safety.title" = "%@ melden of blokkeren";
 "sample.acceptance" = "Voorbeeld-ja bekijken";
 "sample.applications" = "Voorbeeldaanmeldingen bekijken";
+"sample.applications.none" = "Alle passende voorbeeldpersonen zijn geblokkeerd. Je kunt dat opheffen in de instellingen, bij ‘Geblokkeerd’.";
 "sample.chat" = "Voorbeeldgesprek: je berichten blijven hier en bereiken niemand.";
 "sample.meeting" = "Voorbeeld, geen echte afspraak. Ga er niet heen.";
 "sample.note" = "Preview: alle personen en plannen zijn voorbeelden. Aanmeldingen en berichten bereiken nog niemand.";
@@ -284,6 +292,7 @@
 "sheet.ai.1" = "Echtheidscheck: je selfie en tot drie profielfoto's gaan voor de analyse naar de AI-dienst.";
 "sheet.ai.2" = "Fotoadvies: tot vier van je profielfoto's gaan voor de analyse naar de AI-dienst.";
 "sheet.ai.3" = "Onze doorgeefdienst bewaart geen foto’s. De AI-dienst kan verzoeken kort bewaren. De app bewaart de selfie niet.";
+"sheet.ai.4" = "Naar onze doorgeefdienst gaan ook: de naam van de app, de AI-dienst waarmee je akkoord ging, het soort check, het aantal foto’s, de taal van het antwoord, de taal en het land van je iPhone en een willekeurige apparaat-ID tegen misbruik. De ID blijft in de sleutelhanger van deze iPhone, ook als je alle gegevens of de app wist.";
 "sheet.ai.title" = "Naar de foto-AI (alleen als je het aantikt en akkoord gaat)";
 "sheet.local.1" = "Profiel met geboortedatum, plannen, aanmeldingen, berichten en filter.";
 "sheet.local.2" = "Je profielfoto’s, de datum van de echtheidscheck en het laatste fotoadvies.";
@@ -313,9 +322,11 @@
 "verify.camera.denied" = "De app heeft de camera nodig voor de selfie. Sta dit toe in Instellingen.";
 "verify.filter.no" = "Geen sterk filter, goed licht.";
 "verify.filter.yes" = "Een sterk filter of effect verandert het gezicht. Maak een selfie zonder filter.";
+"verify.first.body" = "Je eerste foto kon niet worden vergeleken. Zet foto %d vooraan, dan krijg je het teken.";
+"verify.first.title" = "Bijna klaar";
 "verify.footer" = "De foto-AI kan zich vergissen. “Niet bevestigd” betekent alleen dat de vergelijking deze keer niet genoeg was.";
 "verify.intro.demo" = "De foto-AI is in deze versie nog niet verbonden. Je ziet een voorbeeldresultaat: er wordt geen selfie gemaakt, niets verstuurd en geen teken gegeven.";
-"verify.intro.sent" = "De selfie en maximaal drie profielfoto’s worden verstuurd. Daarvoor vraagt de app je toestemming. De selfie wordt niet bewaard.";
+"verify.intro.sent" = "De selfie en maximaal drie profielfoto’s worden verstuurd. Daarvoor vraagt de app je toestemming. De app bewaart de selfie niet; de AI-dienst kan hem kort bewaren.";
 "verify.level.a11y" = "Zekerheid: %@";
 "verify.light.bad" = "Licht of scherpte is niet genoeg voor een betrouwbare vergelijking.";
 "verify.newSelfie" = "Nieuwe selfie";
@@ -350,7 +361,7 @@
 "core.consent.agree" = "Akkoord en beoordelen";
 "core.consent.control.detail" = "Je kunt je toestemming op elk moment intrekken in je profiel.";
 "core.consent.control.title" = "Jij beslist";
-"core.consent.details.text" = "Alleen het soort check, het aantal foto’s en de taal van het antwoord gaan mee. De overdracht dient alleen voor de beoordeling; volgens de voorwaarden van de dienst worden verzoeken niet gebruikt om de AI te trainen. Hoe lang de dienst ze bewaart, staat in zijn privacybeleid.";
+"core.consent.details.text" = "Dit gaat mee: de naam van de app, het soort check, het aantal foto’s, de taal van het antwoord, de taal en het land van je iPhone, de dienst waarmee je akkoord bent gegaan en een willekeurige apparaat-ID. De ID beschermt tegen misbruik en blijft in de sleutelhanger van deze iPhone, ook als je je gegevens of de app wist. De overdracht dient alleen voor de beoordeling; volgens de voorwaarden van de dienst worden verzoeken niet gebruikt om de AI te trainen. Hoe lang de dienst ze bewaart, staat in zijn privacybeleid.";
 "core.consent.fine" = "Zonder jouw toestemming wordt er geen foto verstuurd.";
 "core.consent.keep.detail" = "We bewaren je foto niet. Volgens de voorwaarden gebruikt de AI-dienst verzoeken niet voor training en kan hij ze kort bewaren om misbruik te herkennen.";
 "core.consent.local.title" = "Resultaten blijven op je iPhone";
@@ -359,7 +370,7 @@
 "core.consent.stays.title" = "Het resultaat blijft op je iPhone";
 "core.consent.title" = "Vooraf: zo worden je foto’s beoordeeld";
 "core.consent.what.lead" = "Versleuteld, zonder locatie- en cameragegevens.";
-"core.consent.what.title" = "Alleen deze foto’s worden verstuurd";
+"core.consent.what.title" = "Deze foto’s worden verstuurd";
 "core.consent.who.lead" = "Wij bewaren je foto’s niet. %@ kan verzoeken kort bewaren om misbruik te herkennen.";
 "core.correction.footer" = "Vul in wat jij beter weet. Daarna wordt dezelfde foto opnieuw geanalyseerd met jouw gegevens. Dat kost geen extra analyse.";
 "core.disclaimer.medical" = "Alle waarden zijn schattingen en geen medisch advies. Heb je vragen over je gezondheid, neem dan contact op met een arts.";
@@ -397,7 +408,7 @@
 "core.settings.cancel.helpFree" = "Je hebt op dit moment geen abonnement, er wordt niets afgeschreven. Een abonnement neem je altijd rechtstreeks bij Apple af en zeg je daar ook op: iPhone-instellingen, je naam, Abonnementen.";
 "core.settings.consent.none" = "Geen toestemming voor fotobeoordeling door %@. Voor de volgende keer word je gevraagd.";
 "core.settings.consent.withdraw" = "Toestemming voor analyse door %@ intrekken";
-"core.settings.delete.message" = "Gewist worden profiel met foto’s, plannen, aanmeldingen, berichten, geblokkeerde personen, meldingen, filter, geplande herinneringen, je toestemming en tijdelijke resultaten. Taal en weergave blijven. Een abonnement loopt door tot je het bij Apple opzegt.";
+"core.settings.delete.message" = "Gewist worden profiel met foto’s, plannen, aanmeldingen, berichten, geblokkeerde personen, meldingen, filter, geplande herinneringen, je toestemming en tijdelijke resultaten. Taal en weergave blijven. Een abonnement loopt door tot je het bij Apple opzegt. De willekeurige apparaat-ID van de foto-AI blijft in de sleutelhanger.";
 "core.settings.privacy.body" = "De app bewaart profiel, plannen en berichten alleen op deze iPhone. Foto’s gaan pas na je toestemming naar de AI-dienst %@, voor de echtheidscheck en het fotoadvies. Wij bewaren ze niet; de dienst kan ze kort bewaren.";
 "core.settings.privacy.title" = "Geen account, nog geen server";
 "core.studio.private" = "Wordt op je iPhone gemaakt. Er wordt niets verstuurd.";

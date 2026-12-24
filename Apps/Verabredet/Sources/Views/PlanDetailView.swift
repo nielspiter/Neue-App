@@ -9,6 +9,7 @@ struct PlanDetailView: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var text = ""
     @State private var showSafety = false
     @State private var showPaywall = false
@@ -34,7 +35,7 @@ struct PlanDetailView: View {
         .toolbarBackground(Palette.paper, for: .navigationBar)
         .paywallCover($showPaywall)
         .sheet(isPresented: $showEdit) {
-            ProfileEditView(profile: dating.me, hint: T("edit.needed")) { dating.saveProfile($0) }
+            ProfileEditView(profile: dating.me, hint: T("edit.needed")) { dating.saveBasics($0) }
         }
         .withdrawDialog($withdrawing)
     }
@@ -43,7 +44,7 @@ struct PlanDetailView: View {
         let owner = dating.person(plan.ownerID)
         let mine = dating.isMine(plan)
         let application = dating.myApplication(for: plan.id)
-        let canApply = !mine && application == nil && plan.status == .open && plan.start > .now
+        let canApply = !mine && application == nil && plan.status == .open && plan.start > nav.now
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(plan)
@@ -96,7 +97,7 @@ struct PlanDetailView: View {
                     .font(Typo.text(16, .medium, .subheadline)).foregroundStyle(Palette.accent)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                StateDots(state: dating.state(of: plan))
+                StateDots(state: dating.state(of: plan, now: nav.now))
             }
             Text(plan.what).font(Typo.head(32, .largeTitle)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -115,13 +116,15 @@ struct PlanDetailView: View {
             HStack(alignment: .center, spacing: 12) {
                 InitialCircle(name: owner.firstName, size: 48)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(owner.nameAge).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(owner.nameAge).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text("\(owner.job) · \(T(owner.intent.titleKey))").font(Typo.text(15, .regular, .subheadline))
                         .foregroundStyle(Palette.sub)
                         .fixedSize(horizontal: false, vertical: true)
+                    if typeSize.isAccessibilitySize { PersonMark(person: owner) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                PersonMark(person: owner)
+                if !typeSize.isAccessibilitySize { PersonMark(person: owner) }
             }
             SentenceList(sentences: owner.sentences)
             if owner.isSample { NoteLine(text: T("sample.person.note", owner.firstName)) }
@@ -169,7 +172,7 @@ struct PlanDetailView: View {
     }
 
     private func appliedBlock(_ application: PlanApplication, plan: DatePlan, owner: Person?) -> some View {
-        let waiting = application.status == .pending && plan.start > .now
+        let waiting = application.status == .pending && plan.start > nav.now
         return VStack(alignment: .leading, spacing: 14) {
             Text(T("apply.sent.kicker", application.sentAt.shortDayTime))
                 .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.sub)
@@ -197,7 +200,7 @@ struct PlanDetailView: View {
         let name = owner?.firstName ?? ""
         switch a.status {
         case .pending:
-            if plan.start <= .now { return T("apply.status.past") }
+            if plan.start <= nav.now { return T("apply.status.past") }
             return owner?.isSample == true ? T("apply.status.sample", name) : T("apply.status.pending", name)
         case .accepted:
             if dating.meeting(for: plan.id)?.status == .cancelled { return T("chat.closed.cancelled") }
@@ -208,7 +211,7 @@ struct PlanDetailView: View {
     }
 
     private func sendBar(_ plan: DatePlan, owner: Person) -> some View {
-        let left = dating.applicationsLeft(plus: plus, now: .now)
+        let left = dating.applicationsLeft(plus: plus, now: nav.now)
         let ready = ApplicationText.isValid(text)
         return VStack(alignment: .leading, spacing: 8) {
             Group {

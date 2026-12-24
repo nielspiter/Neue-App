@@ -39,6 +39,9 @@ enum AppRecipe {
             )
         )
         theme.system = .premium
+        // Fragebogen und Bezahlseite in derselben Schrift und auf demselben Grund wie die App (Inter ist eine variable Datei).
+        theme.typeface = Theme.Typeface(regular: "Inter", strong: "Inter")
+        theme.page = Palette.paper
         return theme
     }()
 

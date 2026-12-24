@@ -8,7 +8,7 @@ Entscheidungsweg: `koordination/entscheidungen/partnersuche.md` (Zweig `claude/p
   Andere bewerben sich mit **genau einem Satz**. Kein Kartenstapel, kein „Match“-Feuerwerk.
 - **Wochenblatt** als Start: alle Pläne der Woche in der eigenen Stadt nach Tag und Uhrzeit, dazu groß die eigenen freien Bewerbungen.
 - **Vorschlagen auf einer Seite**, alles schon vorausgewählt – im besten Fall ein Tipp.
-- **Meine Pläne:** Bewerbungen nacheinander lesen, eine annehmen; die anderen bekommen automatisch eine freundliche Absage.
+- **Meine Pläne:** Bewerbungen nacheinander lesen, eine annehmen; die anderen sind damit abgelehnt.
 - **Gespräch erst mit Zusage**, nur Text, schließt 48 Stunden nach dem Treffen. Genauer Ort erst nach der Zusage.
 - **Treffen-Begleiter:** Ort und Zeit mit einer Vertrauensperson teilen, Erinnerung 2 Stunden nach Beginn „Ist alles gut?“.
 - **Echtheits-Prüfung per Selfie** („Echt geprüft“ mit Datum, nie „Fake“) und **ehrlicher Foto-Rat** fürs eigene Profil (bewertet nie Aussehen oder Körper).

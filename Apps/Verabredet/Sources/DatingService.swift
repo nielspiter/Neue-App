@@ -44,6 +44,7 @@ protocol DatingService: AnyObject {
     @discardableResult
     func propose(what: String, start: Date, district: String, durationMinutes: Int, plus: Bool, now: Date) throws -> DatePlan
     func withdraw(planID: UUID)
+    func removePastPlan(_ planID: UUID, now: Date)
     func apply(to planID: UUID, sentence: String, plus: Bool, now: Date) throws
     func withdrawApplication(_ applicationID: UUID)
     @discardableResult
@@ -56,6 +57,7 @@ protocol DatingService: AnyObject {
     func block(personID: UUID)
     func unblock(personID: UUID)
     func saveProfile(_ profile: MyProfile)
+    func saveBasics(_ edited: MyProfile)
     func noteAdviceUse(_ date: Date)
     func record(_ output: CheckOutput, mode: AppRecipe.CheckMode, checked: [String], now: Date)
     func deleteAll(now: Date)
@@ -83,8 +85,11 @@ extension DatingService {
 
     func meeting(for planID: UUID) -> Meeting? { meetings.last { $0.planID == planID } }
 
-    /// Stand eines Plans für die zwei Kreise.
-    func state(of plan: DatePlan) -> PlanState {
+    func state(of plan: DatePlan) -> PlanState { state(of: plan, now: .now) }
+
+    /// Stand eines Plans für die zwei Kreise. Nach dem Termin ist kein Platz mehr frei.
+    func state(of plan: DatePlan, now: Date) -> PlanState {
+        guard plan.start > now else { return .closed }
         let meeting = meeting(for: plan.id)
         guard isMine(plan) else { return .of(application: myApplication(for: plan.id), meeting: meeting) }
         if let meeting { return meeting.status == .agreed ? .agreed : .closed }
@@ -94,6 +99,19 @@ extension DatingService {
 
     var myPlans: [DatePlan] {
         plans.filter { $0.ownerID == meID && $0.status != .withdrawn }.sorted { $0.start < $1.start }
+    }
+
+    /// Eigene Pläne zum Anzeigen: kommende zuerst, vergangene darunter (der letzte zuerst).
+    func myPlans(now: Date) -> [DatePlan] {
+        let all: [DatePlan] = myPlans
+        return all.filter { $0.start > now } + all.filter { $0.start <= now }.reversed()
+    }
+
+    /// Zahl am Reiter „Meine Pläne“: Bewerbungen, die noch beantwortet werden können.
+    func waitingApplicationCount(now: Date) -> Int {
+        myPlans.filter { $0.status == .open && $0.start > now }.reduce(0) { sum, plan in
+            sum + incoming(for: plan.id).filter { $0.status == .pending }.count
+        }
     }
 
     func openPlanCount(now: Date) -> Int {
@@ -120,10 +138,14 @@ extension DatingService {
         Quota.plansLeft(openPlans: openPlanCount(now: now), plus: plus)
     }
 
-    /// Eigene Bewerbungen, die noch auf Antwort warten (für „Treffen“ unten).
-    var myPendingApplications: [PlanApplication] {
+    var myPendingApplications: [PlanApplication] { myPendingApplications(now: .now) }
+
+    /// Eigene Bewerbungen, die noch auf Antwort warten (für „Treffen“ unten). Nach dem Termin wartet nichts mehr; dann steht
+    /// die Bewerbung nur noch unter „Meine Pläne“ als „vorbei“.
+    func myPendingApplications(now: Date) -> [PlanApplication] {
         applications.filter { a in
-            a.applicantID == meID && a.status == .pending && (plan(a.planID).map { !blocked.contains($0.ownerID) } ?? false)
+            a.applicantID == meID && a.status == .pending
+                && (plan(a.planID).map { $0.start > now && !blocked.contains($0.ownerID) } ?? false)
         }
     }
 
@@ -285,6 +307,18 @@ final class SampleDatingService: DatingService {
         save()
     }
 
+    /// Vergangenen eigenen Plan aus der Liste nehmen. Gab es dazu ein Treffen, bleibt der Plan für dessen Anzeige gespeichert.
+    func removePastPlan(_ planID: UUID, now: Date) {
+        guard let plan = plan(planID), plan.ownerID == meID, plan.start <= now else { return }
+        if snapshot.meetings.contains(where: { $0.planID == planID }) {
+            withdraw(planID: planID)
+        } else {
+            snapshot.plans.removeAll { $0.id == planID }
+            snapshot.applications.removeAll { $0.planID == planID }
+            save()
+        }
+    }
+
     /// Eigene Bewerbung zurückziehen, solange sie offen ist. Sie zählt weiter für die Woche (sonst wäre die Grenze wirkungslos).
     func withdrawApplication(_ applicationID: UUID) {
         guard let i = snapshot.applications.firstIndex(where: { $0.id == applicationID && $0.applicantID == meID }),
@@ -389,20 +423,31 @@ final class SampleDatingService: DatingService {
         save()
     }
 
+    /// Sätze mit Kontaktdaten oder Beleidigungen werden nie gesichert: Es bleibt der letzte passende Stand.
     func saveProfile(_ profile: MyProfile) {
-        snapshot.me = profile
+        let old = snapshot.me.sentences
+        var new = profile
+        for i in new.sentences.indices where TextGuard.problem(in: new.sentences[i]) != nil {
+            new.sentences[i] = old.indices.contains(i) && TextGuard.problem(in: old[i]) == nil ? old[i] : ""
+        }
+        snapshot.me = new
         save()
     }
+
+    /// Von der Seite „Bearbeiten“: nur Vorname, Geburtsdatum, Beruf und Stadt.
+    func saveBasics(_ edited: MyProfile) { saveProfile(snapshot.me.withBasics(of: edited)) }
 
     func noteAdviceUse(_ date: Date) {
         snapshot.adviceUses.append(date)
         save()
     }
 
-    /// Echtes Ergebnis der Foto-KI merken. Unbrauchbare Fotos kosten keinen Foto-Rat.
+    /// Echtes Ergebnis der Foto-KI merken. Unbrauchbare Fotos kosten keinen Foto-Rat, und ein unbrauchbares Selfie sagt nichts
+    /// über die Person: Dann bleibt eine frühere Prüfung, wie sie war.
     func record(_ output: CheckOutput, mode: AppRecipe.CheckMode, checked: [String], now: Date) {
         switch mode {
         case .verify:
+            guard output.canCompare || snapshot.me.verification == nil else { return }
             snapshot.me.verification = Verification.make(from: output, isDemo: false, checked: checked,
                                                          allPhotos: snapshot.me.photoFiles, now: now)
         case .advice:
@@ -440,15 +485,20 @@ final class SampleDatingService: DatingService {
 // MARK: Beispiele auf ausdrücklichen Tipp (entfällt mit dem Server)
 
 extension SampleDatingService {
-    /// Zwei Beispiel-Bewerbungen auf einen eigenen offenen Plan (nur einmal je Plan).
-    func addSampleApplications(planID: UUID, now: Date) {
+    /// Zwei Beispiel-Bewerbungen auf einen eigenen offenen Plan (nur einmal je Plan). `false`: Es ist keine passende
+    /// Beispiel-Person übrig, weil alle blockiert sind.
+    @discardableResult
+    func addSampleApplications(planID: UUID, now: Date) -> Bool {
         guard let plan = plan(planID), plan.ownerID == meID, plan.status == .open, plan.start > now,
-              !snapshot.applications.contains(where: { $0.planID == planID }) else { return }
-        for (person, sentence) in SampleContent.applicants(cityID: plan.cityID, seeking: filter.seeking) where !blocked.contains(person) {
+              !snapshot.applications.contains(where: { $0.planID == planID }) else { return true }
+        let applicants = SampleContent.applicants(cityID: plan.cityID, seeking: filter.seeking, blocked: blocked)
+        guard !applicants.isEmpty else { return false }
+        for (person, sentence) in applicants {
             snapshot.applications.append(PlanApplication(id: UUID(), planID: planID, applicantID: person, sentence: sentence,
                                                          sentAt: now, status: .pending))
         }
         save()
+        return true
     }
 
     /// Beispiel-Zusage zu einer eigenen offenen Bewerbung.

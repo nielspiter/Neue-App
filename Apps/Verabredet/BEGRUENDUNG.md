@@ -44,7 +44,7 @@ Entscheidungsweg: `koordination/entscheidungen/partnersuche.md` (cznay1).
 
 ## 5 Meine Pläne – Entwurf 3B (`astra-3B.png`), Bild `Verabredet-3-meine-plaene.jpg`
 - **Ziel:** eingegangene Bewerbungen lesen und eine annehmen; sehen, was aus den eigenen Bewerbungen wurde.
-- **Warum so:** Blindprüfung 21 zu 20 (knapp) für **3B**: eine Person nach der anderen als Reiter, ihr Satz groß als Zitat, „Annehmen“ als volle Fläche, „Ablehnen“ leise. Verbesserungen aus der Prüfung eingebaut: Hinweis „die anderen bekommen eine freundliche Absage“, „Mehr“ → Steckbrief-Sätze · Melden/Blockieren. Unten „Meine Bewerbungen“ mit Status (Offen/angenommen/abgelehnt). Annahme: selten mehr als 5 Bewerbungen je Plan (Kontingent).
+- **Warum so:** Blindprüfung 21 zu 20 (knapp) für **3B**: eine Person nach der anderen als Reiter, ihr Satz groß als Zitat, „Annehmen“ als volle Fläche, „Ablehnen“ leise. Verbesserungen aus der Prüfung eingebaut: Hinweis „die anderen Bewerbungen sind dann abgelehnt“, „Mehr“ → Steckbrief-Sätze · Melden/Blockieren. Unten „Meine Bewerbungen“ mit Status (Offen/angenommen/abgelehnt). Annahme: selten mehr als 5 Bewerbungen je Plan (Kontingent).
 - **Alternativen:** 3A Karten untereinander (`astra-3A.png`; besser zum Vergleichen vieler Bewerbungen auf einen Blick), Tinder-artige Liste mit Fotos (verworfen: Profil-zuerst).
 - **Vorbereitet:** Kartenliste = Fassung bis 18.12. (Commit `4589033e`, `MyPlansView.swift`).
 

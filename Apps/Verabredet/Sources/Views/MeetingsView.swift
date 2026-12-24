@@ -11,7 +11,9 @@ struct MeetingsView: View {
     @State private var selected: UUID?
 
     var body: some View {
-        let meetings = dating.visibleMeetings(now: .now)
+        let now = nav.now
+        let meetings = dating.visibleMeetings(now: now)
+        let waiting = dating.myPendingApplications(now: now)
         let current = meetings.first { $0.id == selected } ?? meetings.first
         let others = meetings.filter { $0.id != current?.id }
         ScrollViewReader { proxy in
@@ -33,7 +35,7 @@ struct MeetingsView: View {
                         }
                         .padding(.top, 12)
                     }
-                    if !others.isEmpty || !dating.myPendingApplications.isEmpty {
+                    if !others.isEmpty || !waiting.isEmpty {
                         SectionLine(text: T("meetings.more")).padding(.top, 32)
                         ForEach(others) { m in
                             Button {
@@ -42,13 +44,13 @@ struct MeetingsView: View {
                             } label: {
                                 line(plan: dating.plan(m.planID), start: m.start, person: dating.person(m.partnerID),
                                      status: m.status == .cancelled ? T("meeting.cancelled")
-                                        : (ChatRule.isOpen(m, now: .now) ? T("meeting.agreed") : T("meeting.closed")),
-                                     state: m.status == .cancelled ? .closed : .agreed)
+                                        : (m.start > now ? T("meeting.agreed") : T("meeting.closed")),
+                                     state: m.status == .agreed && m.start > now ? .agreed : .closed)
                             }
                             .buttonStyle(.plain)
                             Hair()
                         }
-                        ForEach(dating.myPendingApplications) { a in
+                        ForEach(waiting) { a in
                             if let plan = dating.plan(a.planID) {
                                 Button { nav.open(planID: plan.id) } label: {
                                     line(plan: plan, start: plan.start, person: dating.person(plan.ownerID),
@@ -65,6 +67,7 @@ struct MeetingsView: View {
             }
             .scrollDismissesKeyboard(.interactively)
         }
+        .clearStatusBar()
         .paperBackground()
     }
 
@@ -89,6 +92,7 @@ struct MeetingsView: View {
 /// Ein Treffen mit Begleiter und Absprache: keine Kästen, offene Linien.
 struct MeetingDetail: View {
     @Environment(ActiveDatingService.self) private var dating
+    @Environment(AppNav.self) private var nav
     @Environment(\.scenePhase) private var scenePhase
     let meeting: Meeting
     @State private var draft = ""
@@ -104,16 +108,17 @@ struct MeetingDetail: View {
     var body: some View {
         let plan = dating.plan(meeting.planID)
         let partner = dating.person(meeting.partnerID)
-        let open = ChatRule.isOpen(meeting, now: .now)
+        let now = nav.now
+        let open = ChatRule.isOpen(meeting, now: now)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center) {
-                Text(meeting.status == .cancelled ? T("meeting.kicker.cancelled") : T("meeting.kicker"))
+                Text(meeting.status == .cancelled ? T("meeting.kicker.cancelled") : (meeting.start > now ? T("meeting.kicker") : T("meeting.kicker.past")))
                     .font(Typo.text(15, .medium, .subheadline))
                     .foregroundStyle(meeting.status == .cancelled ? Palette.warn : Palette.accent)
                 Spacer(minLength: 8)
                 if let partner {
                     MoreMenu {
-                        if meeting.status == .agreed, meeting.start > .now {
+                        if meeting.status == .agreed, meeting.start > now {
                             Button(T("meeting.cancel.confirm"), systemImage: "xmark.circle", role: .destructive) { confirmCancel = true }
                         }
                         Button(T("safety.report.person", partner.firstName), systemImage: "flag", role: .destructive) { showSafety = true }
@@ -274,9 +279,9 @@ struct MeetingDetail: View {
                         try? dating.requestExtension(meetingID: meeting.id, now: .now)
                     }
                 }
-                NoteLine(text: T("chat.note", ChatRule.closesAt(meeting).shortDayTime)).padding(.top, 10)
+                NoteLine(text: T("chat.note", ChatRule.hours(meeting), ChatRule.closesAt(meeting).shortDayTime)).padding(.top, 10)
             } else {
-                NoteLine(text: meeting.status == .cancelled ? T("chat.closed.cancelled") : T("chat.closed.body")).padding(.top, 14)
+                NoteLine(text: meeting.status == .cancelled ? T("chat.closed.cancelled") : T("chat.closed.body", ChatRule.hours(meeting))).padding(.top, 14)
             }
         }
     }

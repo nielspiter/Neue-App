@@ -44,13 +44,13 @@
 "apply.withdraw.title" = "Bewerbung zurückziehen?";
 "blocked.empty" = "Sie haben niemanden blockiert.";
 "blocked.undo" = "Aufheben";
-"chat.closed.body" = "Das Gespräch ist 48 Stunden nach dem Treffen geschlossen.";
+"chat.closed.body" = "Das Gespräch ist %d Stunden nach dem Treffen geschlossen.";
 "chat.closed.cancelled" = "Das Treffen ist abgesagt, das Gespräch ist geschlossen.";
 "chat.empty" = "Noch keine Nachricht. Schreiben Sie kurz, woran man Sie erkennt.";
 "chat.error" = "Die Nachricht konnte nicht gespeichert werden. Bitte versuchen Sie es noch einmal.";
 "chat.extend" = "Gespräch um 48 Std. verlängern (nur wenn beide wollen)";
 "chat.extend.sample" = "Gespräch um 48 Std. verlängern (die Beispiel-Person stimmt immer zu)";
-"chat.note" = "Nur zur Absprache. Das Gespräch schließt 48 Stunden nach Beginn des Treffens: %@.";
+"chat.note" = "Nur zur Absprache. Das Gespräch schließt %1$d Stunden nach Beginn des Treffens: %2$@.";
 "chat.placeholder" = "Nachricht an %@ …";
 "chat.send" = "Senden";
 "chat.title" = "Gespräch zum Treffen";
@@ -80,6 +80,10 @@
 "duration.minutes" = "%d Min.";
 "duration.ninety" = "1½ Std.";
 "edit.birth" = "Geburtsdatum";
+"edit.birth.ask" = "Ist der %@ Ihr richtiges Geburtsdatum?";
+"edit.birth.askNo" = "Datum ändern";
+"edit.birth.askYear" = "Am Anfang haben Sie %1$@ als Geburtsjahr angegeben. Ist der %2$@ Ihr richtiges Geburtsdatum?";
+"edit.birth.askYes" = "Ja, das stimmt";
 "edit.birth.choose" = "Geburtsdatum wählen";
 "edit.birth.footer" = "Andere sehen nur Ihr Alter. Die App ist nur für Erwachsene ab 18.";
 "edit.birth.minor" = "Die App ist erst ab 18 Jahren.";
@@ -102,7 +106,7 @@
 "filter.reset" = "Filter zurücksetzen";
 "filter.show" = "Treffer ansehen: %d";
 "filter.title" = "Filter";
-"guard.contact" = "Bitte ohne Telefonnummer, E-Mail oder Internetadresse. Das schützt Sie; austauschen können Sie sich nach der Zusage im Gespräch.";
+"guard.contact" = "Bitte ohne Telefonnummer, E-Mail, Internetadresse oder Benutzernamen. Das schützt Sie; austauschen können Sie sich nach der Zusage im Gespräch.";
 "guard.offensive" = "Bitte ohne Beleidigungen. Ändern Sie den Text, dann geht es weiter.";
 "intent.open" = "offen";
 "intent.open.sub" = "Erst kennenlernen, dann sehen.";
@@ -129,6 +133,7 @@
 "me.sentence.placeholder.3" = "Was Sie suchen";
 "me.sentences" = "So bin ich · 3 Sätze";
 "me.sentences.edit" = "Sätze bearbeiten";
+"me.sentences.unsaved" = "Dieser Satz ist noch nicht gesichert.";
 "me.settings" = "Einstellungen, Abo, Datenschutz";
 "me.verified.until" = "gültig bis %@";
 "me.verify.action" = "Echtheit prüfen";
@@ -149,6 +154,7 @@
 "meeting.closed" = "vorbei";
 "meeting.kicker" = "Treffen · zugesagt";
 "meeting.kicker.cancelled" = "Treffen · abgesagt";
+"meeting.kicker.past" = "Treffen · vorbei";
 "meeting.share" = "Jemandem Bescheid geben";
 "meeting.waiting" = "wartet";
 "meetings.empty.action" = "Zum Wochenblatt";
@@ -165,6 +171,7 @@
 "mine.empty.title" = "Noch kein eigener Plan";
 "mine.more" = "Mehr";
 "mine.noApplications" = "Noch keine Bewerbung. In dieser Vorschau gibt es noch keine echten Mitglieder.";
+"mine.remove" = "Aus der Liste entfernen";
 "mine.sent.accepted" = "zugesagt";
 "mine.sent.pending" = "wartet auf Antwort";
 "mine.sent.title" = "Meine Bewerbungen";
@@ -250,7 +257,7 @@
 "report.noShow" = "Melden: nicht erschienen";
 "report.other" = "Melden: anderer Grund";
 "rules.1" = "Seien Sie echt: eigene Fotos, echtes Alter, ehrliche Absicht.";
-"rules.2" = "Machen Sie nur Pläne, die Sie einhalten wollen. Absagen geht, rechtzeitig und mit einem Satz.";
+"rules.2" = "Machen Sie nur Pläne, die Sie einhalten wollen. Absagen geht, aber bitte rechtzeitig.";
 "rules.3" = "Respekt im Gespräch: kein Drängen, keine anzüglichen Nachrichten.";
 "rules.4" = "Treffen Sie sich an öffentlichen Orten und geben Sie jemandem Bescheid. Melden Sie, was nicht passt.";
 "rules.agree" = "Einverstanden";
@@ -262,6 +269,7 @@
 "safety.title" = "%@ melden oder blockieren";
 "sample.acceptance" = "Beispiel-Zusage ansehen";
 "sample.applications" = "Beispiel-Bewerbungen ansehen";
+"sample.applications.none" = "Alle passenden Beispiel-Personen sind blockiert. Unter „Ich“, „Einstellungen“, „Blockiert“ können Sie das aufheben.";
 "sample.chat" = "Beispiel-Gespräch: Ihre Nachrichten bleiben hier und erreichen niemanden.";
 "sample.meeting" = "Beispiel, kein echtes Treffen. Bitte gehen Sie nicht hin.";
 "sample.note" = "Vorschau: Alle Personen und Pläne hier sind Beispiele. Bewerbungen und Nachrichten erreichen noch niemanden.";
@@ -284,6 +292,7 @@
 "sheet.ai.1" = "Echtheits-Prüfung: Ihr Selfie und bis zu drei Profilfotos gehen zur Auswertung an den KI-Dienst.";
 "sheet.ai.2" = "Foto-Rat: Bis zu vier Ihrer Profilfotos gehen zur Auswertung an den KI-Dienst.";
 "sheet.ai.3" = "Unser Vermittlungs-Dienst speichert keine Fotos. Der KI-Dienst kann Anfragen kurz vorhalten. Die App speichert das Selfie nicht.";
+"sheet.ai.4" = "Dazu gehen an unseren Vermittlungs-Dienst: Name der App, zugestimmter KI-Dienst, Art der Prüfung, Zahl der Fotos, Sprache der Antwort, Sprache und Land Ihres iPhones und eine zufällige Geräte-Kennung gegen Missbrauch. Die Kennung bleibt im Schlüsselbund dieses iPhones, auch wenn Sie alle Daten oder die App löschen.";
 "sheet.ai.title" = "Zur Foto-KI (nur wenn Sie es antippen und zustimmen)";
 "sheet.local.1" = "Steckbrief mit Geburtsdatum, Pläne, Bewerbungen, Nachrichten und Filter.";
 "sheet.local.2" = "Ihre Profilfotos, das Datum der Echtheits-Prüfung und der letzte Foto-Rat.";
@@ -313,9 +322,11 @@
 "verify.camera.denied" = "Für das Selfie braucht die App die Kamera. Erlauben Sie sie in den Einstellungen.";
 "verify.filter.no" = "Kein starker Filter erkannt, Licht gut.";
 "verify.filter.yes" = "Ein starker Filter oder Effekt verändert das Gesicht. Bitte ein Selfie ohne Filter.";
+"verify.first.body" = "Ihr erstes Foto ließ sich nicht vergleichen. Stellen Sie Foto %d nach vorn, dann bekommen Sie das Zeichen „echt“.";
+"verify.first.title" = "Fast geschafft";
 "verify.footer" = "Die Foto-KI kann sich irren. „Nicht bestätigt“ heißt nur: Diesmal hat der Vergleich nicht gereicht.";
 "verify.intro.demo" = "Die Foto-KI ist in dieser Fassung noch nicht verbunden. Sie sehen ein Beispiel-Ergebnis: Es wird kein Selfie aufgenommen, nichts gesendet und kein Zeichen vergeben.";
-"verify.intro.sent" = "Gesendet werden das Selfie und bis zu drei Profilfotos. Davor fragt die App nach Ihrer Zustimmung. Das Selfie wird nicht gespeichert.";
+"verify.intro.sent" = "Gesendet werden das Selfie und bis zu drei Profilfotos. Davor fragt die App nach Ihrer Zustimmung. Die App speichert das Selfie nicht; der KI-Dienst kann es kurz vorhalten.";
 "verify.level.a11y" = "Sicherheitsstufe: %@";
 "verify.light.bad" = "Licht oder Schärfe reichen nicht für einen sicheren Vergleich.";
 "verify.newSelfie" = "Neues Selfie";
@@ -350,7 +361,7 @@
 "core.consent.agree" = "Einverstanden und auswerten";
 "core.consent.control.detail" = "Sie können Ihre Zustimmung jederzeit unter „Ich“ zurücknehmen.";
 "core.consent.control.title" = "Sie entscheiden";
-"core.consent.details.text" = "Mitgeschickt werden nur die Art der Prüfung, die Zahl der Fotos und die Sprache der Antwort. Die Übertragung dient allein der Auswertung; nach den Bedingungen des Dienstes werden Anfragen nicht zum Training der KI genutzt. Wie lange der Dienst Anfragen vorhält, steht in seinem Datenschutz.";
+"core.consent.details.text" = "Mitgeschickt werden: Name der App, Art der Prüfung, Zahl der Fotos, Sprache der Antwort, Sprache und Land Ihres iPhones, der Dienst, dem Sie zugestimmt haben, und eine zufällige Geräte-Kennung. Die Kennung schützt vor Missbrauch und bleibt auch nach dem Löschen der Daten oder der App im Schlüsselbund dieses iPhones. Die Übertragung dient allein der Auswertung; nach den Bedingungen des Dienstes werden Anfragen nicht zum Training der KI genutzt. Wie lange der Dienst Anfragen vorhält, steht in seinem Datenschutz.";
 "core.consent.fine" = "Ohne Ihre Zustimmung wird kein Foto übertragen.";
 "core.consent.keep.detail" = "Wir speichern Ihr Foto nicht. Der KI-Dienst nutzt Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten, um Missbrauch zu erkennen.";
 "core.consent.local.title" = "Ergebnisse speichert die App auf diesem iPhone";
@@ -359,7 +370,7 @@
 "core.consent.stays.title" = "Das Ergebnis bleibt auf Ihrem iPhone";
 "core.consent.title" = "Kurz vorab: So werden Ihre Fotos ausgewertet";
 "core.consent.what.lead" = "Verschlüsselt, ohne Standort- und Kameradaten.";
-"core.consent.what.title" = "Gesendet werden nur diese Fotos";
+"core.consent.what.title" = "Gesendet werden diese Fotos";
 "core.consent.who.lead" = "Wir speichern Ihre Fotos nicht. %@ kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";
 "core.correction.footer" = "Tragen Sie ein, was Sie besser wissen. Danach wird dasselbe Foto mit Ihren Angaben neu ausgewertet. Das kostet keine weitere Auswertung.";
 "core.disclaimer.medical" = "Alle Werte sind Schätzungen und keine medizinische Beratung. Bei gesundheitlichen Fragen wenden Sie sich an eine Ärztin oder einen Arzt.";
@@ -397,7 +408,7 @@
 "core.settings.cancel.helpFree" = "Sie haben gerade kein Abo, Ihnen wird nichts abgebucht. Abos schließen und kündigen Sie immer direkt bei Apple: iPhone-Einstellungen, Ihr Name, Abonnements.";
 "core.settings.consent.none" = "Keine Zustimmung zur Foto-Auswertung durch %@. Vor der nächsten Auswertung werden Sie gefragt.";
 "core.settings.consent.withdraw" = "Zustimmung zur Foto-Auswertung durch %@ zurücknehmen";
-"core.settings.delete.message" = "Gelöscht werden Steckbrief mit Fotos, Pläne, Bewerbungen, Nachrichten, Blockierte, Meldungen, Filter, geplante Erinnerungen, die Zustimmung und zwischengespeicherte Auswertungen. Sprache und Aussehen bleiben. Ein Abo läuft weiter, bis Sie es bei Apple kündigen.";
+"core.settings.delete.message" = "Gelöscht werden Steckbrief mit Fotos, Pläne, Bewerbungen, Nachrichten, Blockierte, Meldungen, Filter, geplante Erinnerungen, die Zustimmung und zwischengespeicherte Auswertungen. Sprache und Aussehen bleiben. Ein Abo läuft weiter, bis Sie es bei Apple kündigen. Die zufällige Geräte-Kennung der Foto-KI bleibt im Schlüsselbund.";
 "core.settings.privacy.body" = "Steckbrief, Pläne und Nachrichten speichert die App nur auf diesem iPhone. Fotos gehen erst nach Ihrer Zustimmung an den KI-Dienst %@, für Echtheits-Prüfung und Foto-Rat. Wir speichern sie nicht; der Dienst kann sie kurz vorhalten.";
 "core.settings.privacy.title" = "Kein Konto, noch kein Server";
 "core.studio.private" = "Entsteht auf Ihrem iPhone. Nichts wird verschickt.";

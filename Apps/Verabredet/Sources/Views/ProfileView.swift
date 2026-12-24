@@ -10,6 +10,7 @@ struct ProfileView: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     @AppStorage(AppLang.key) private var language = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var draft = MyProfile()
     @State private var loaded = false
@@ -49,7 +50,7 @@ struct ProfileView: View {
                     missingHints
                     sentences.padding(.top, 16)
                     if let problem = sentenceProblem {
-                        Text(T(problem.messageKey)).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
+                        Text(T(problem.messageKey) + (editingSentences ? " " + T("me.sentences.unsaved") : "")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 8)
                     }
@@ -83,21 +84,20 @@ struct ProfileView: View {
                 .padding(.bottom, 24)
             }
             .atBottomForScreenshots()
+            .clearStatusBar()
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $nav.showSettings) { SettingsView() }
         }
         .onAppear(perform: load)
-        .onChange(of: dating.me) { _, new in draft = new }
+        .onChange(of: dating.me) { _, new in adopt(new) }
         .onChange(of: pickerItems) { _, items in addPhotos(items) }
         .sheet(isPresented: $showEdit) {
-            ProfileEditView(profile: draft) { edited in
-                draft = edited
-                dating.saveProfile(edited)
-            }
+            // Nur die vier Felder übernehmen: Fotos können währenddessen fertig geladen sein.
+            ProfileEditView(profile: dating.me) { dating.saveBasics($0) }
         }
         .sheet(isPresented: $showPreview) {
-            ProfilePreview(profile: draft)
+            ProfilePreview(profile: dating.me)
         }
         .sheet(isPresented: $showIntro, onDismiss: continueAfterIntro) {
             VerifyIntroView(isDemo: core.analysis.isDemo) {
@@ -281,9 +281,18 @@ struct ProfileView: View {
 
     /// „Sätze bearbeiten“ und „Absicht ändern“ als leise Verweise (keine zweite „Bearbeiten“-Aktion).
     private var editLinks: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Button(editingSentences ? T("common.done") : T("me.sentences.edit")) { editingSentences.toggle() }
-            Spacer(minLength: 12)
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        return layout {
+            Button(editingSentences ? T("common.done") : T("me.sentences.edit")) {
+                // Ein Satz mit Kontaktdaten wird nicht gesichert: Felder offen lassen, bis er passt.
+                guard !editingSentences || sentenceProblem == nil else {
+                    Haptics.warning()
+                    return
+                }
+                editingSentences.toggle()
+            }
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 12) }
             Button(editingIntent ? T("common.done") : T("me.intent.edit")) { editingIntent.toggle() }
         }
         .buttonStyle(.plain)
@@ -321,19 +330,23 @@ struct ProfileView: View {
             set: { value in
                 while draft.sentences.count < 3 { draft.sentences.append("") }
                 draft.sentences[i] = String(value.replacingOccurrences(of: "\n", with: " ").prefix(120))
-                dating.saveProfile(draft)
+                var profile = dating.me
+                profile.sentences = draft.sentences
+                dating.saveProfile(profile)
             }
         )
     }
 
     private var intentPicker: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return VStack(alignment: .leading, spacing: 6) {
             Kicker(text: T("me.intent"))
-            HStack(spacing: 8) {
+            layout {
                 ForEach(Intent.allCases) { intent in
                     SegmentCell(title: T(intent.titleKey), selected: draft.intent == intent) {
-                        draft.intent = intent
-                        dating.saveProfile(draft)
+                        var profile = dating.me
+                        profile.intent = intent
+                        dating.saveProfile(profile)
                     }
                 }
             }
@@ -360,12 +373,14 @@ struct ProfileView: View {
         let v = draft.verification.flatMap { $0.isDemo ? nil : $0 }
         let valid = draft.isVerified()
         let detail: String
-        if let v, valid {
-            detail = T("verified.short.date", v.checkedAt.dayMonth) + " · " + T("me.verified.until", v.validUntil.numericDay)
-        } else if v?.confirmed == false {
-            detail = T("me.verify.not")
-        } else if v != nil {
-            detail = T("me.verify.renew")
+        if let v {
+            switch v.standing(at: nav.now, photoFiles: draft.photoFiles) {
+            case .valid:
+                detail = T("verified.short.date", v.checkedAt.dayMonth) + " · " + T("me.verified.until", v.validUntil.numericDay)
+            case .moveToFront(let number): detail = T("verify.first.body", number)
+            case .notConfirmed: detail = T("me.verify.not")
+            case .outdated: detail = T("me.verify.renew")
+            }
         } else {
             detail = T("me.verify.intro")
         }
@@ -394,7 +409,7 @@ struct ProfileView: View {
 
     /// Foto-Rat als Zeile: erster Rat (oder kurze Erklärung) und die Aktion mit dem freien Kontingent.
     private var adviceRow: some View {
-        let left = Quota.adviceLeft(used: dating.adviceUses, now: .now, plus: plus)
+        let left = Quota.adviceLeft(used: dating.adviceUses, now: nav.now, plus: plus)
         let first = draft.advice.first { $0.kind != "ok" }
         return VStack(spacing: 0) {
             Hair()
@@ -481,6 +496,13 @@ struct ProfileView: View {
 
     // MARK: Abläufe
 
+    /// Gesicherten Stand zeigen. Beim Tippen bleiben die Sätze stehen, auch einer, der so noch nicht gesichert wird.
+    private func adopt(_ profile: MyProfile) {
+        let typed = draft.sentences
+        draft = profile
+        if editingSentences { draft.sentences = typed }
+    }
+
     private func load() {
         if !loaded {
             loaded = true
@@ -513,7 +535,7 @@ struct ProfileView: View {
             names.dropFirst(room).forEach(PhotoStore.delete)
             message = names.count < items.count ? T("me.photo.failed") : nil
             pickerItems = []
-            draft = profile
+            adopt(profile)
             dating.saveProfile(profile)
         }
     }
@@ -523,7 +545,7 @@ struct ProfileView: View {
         profile.photoFiles.removeAll { $0 == name }
         profile.advice.removeAll { $0.photoFile == name }
         PhotoStore.delete(name)
-        draft = profile
+        adopt(profile)
         dating.saveProfile(profile)
     }
 
@@ -532,7 +554,7 @@ struct ProfileView: View {
         guard let i = profile.photoFiles.firstIndex(of: name) else { return }
         profile.photoFiles.remove(at: i)
         profile.photoFiles.insert(name, at: 0)
-        draft = profile
+        adopt(profile)
         dating.saveProfile(profile)
     }
 
@@ -552,7 +574,7 @@ struct ProfileView: View {
         introDone = false
         if core.analysis.isDemo {
             let set = loadPhotos(limit: 3)
-            job = CheckJob(mode: .verify, photos: set.map(\.image), photoFiles: set.map(\.file))
+            job = CheckJob(mode: .verify, photos: set.map(\.image), photoFiles: set.map(\.file), profilePhotos: draft.photoFiles)
         } else {
             showSelfie = true
         }
@@ -571,7 +593,8 @@ struct ProfileView: View {
             message = T("me.verify.needPhoto")
             return
         }
-        job = CheckJob(mode: .verify, selfie: selfie, photos: set.map(\.image), photoFiles: set.map(\.file))
+        job = CheckJob(mode: .verify, selfie: selfie, photos: set.map(\.image), photoFiles: set.map(\.file),
+                       profilePhotos: draft.photoFiles)
     }
 
     private func startAdvice(left: Int?) {
@@ -601,18 +624,33 @@ struct ProfileView: View {
     private func save(_ output: CheckOutput, demo: Bool, job: CheckJob) {
         guard !demo else { return }
         dating.record(output, mode: job.mode, checked: job.photoFiles, now: .now)
-        draft = dating.me
+        adopt(dating.me)
     }
 }
 
 /// Steckbrief bearbeiten: Vorname, Geburtsdatum (ab 18), Stadt, Beruf.
 struct ProfileEditView: View {
     @Environment(\.dismiss) private var dismiss
-    @State var profile: MyProfile
+    @State private var profile: MyProfile
     /// Gesetzt, wenn Vorname und Geburtsdatum gerade gebraucht werden (Plan aushängen, Bewerbung senden).
-    var hint: String?
-    let onSave: (MyProfile) -> Void
+    private let hint: String?
+    private let onSave: (MyProfile) -> Void
+    /// Schon gesichertes Geburtsdatum: Danach wird nicht noch einmal gefragt.
+    private let savedBirth: Date?
+    /// Startwert, den die App nach „Geburtsdatum wählen“ gezeigt hat.
+    @State private var suggested: Date?
     @State private var error: String?
+    /// In dieser Sitzung schon bestätigt: Fehlt noch der Vorname, wird nicht ein zweites Mal gefragt.
+    @State private var confirmedBirth: Date?
+    /// Rückfrage zum Geburtsdatum.
+    @State private var question: String?
+
+    init(profile: MyProfile, hint: String? = nil, onSave: @escaping (MyProfile) -> Void) {
+        _profile = State(initialValue: profile)
+        savedBirth = profile.birthDate
+        self.hint = hint
+        self.onSave = onSave
+    }
 
     var body: some View {
         NavigationStack {
@@ -629,12 +667,15 @@ struct ProfileEditView: View {
                 }
                 Section {
                     if let birth = profile.birthDate {
-                        DatePicker(T("edit.birth"), selection: Binding(get: { birth }, set: { profile.birthDate = $0 }),
-                                   in: ...AgeRule.latestBirthDate(now: .now), displayedComponents: .date)
+                        // Bis heute wählbar: Wer jünger ist, soll sein echtes Datum finden und bekommt beim Sichern die Auskunft.
+                        DatePicker(T("edit.birth"), selection: Binding(get: { birth }, set: { profile.birthDate = $0; error = nil }),
+                                   in: ...Date.now, displayedComponents: .date)
                     } else {
                         // Nichts vorbelegen: Ein nie gewähltes Datum darf nicht als Geburtsdatum gelten.
                         Button(T("edit.birth.choose")) {
-                            profile.birthDate = AgeRule.suggestedBirthDate(year: OnboardingStore.load().int("birthYear"), now: .now)
+                            let start = AgeRule.suggestedBirthDate(year: toldYear, now: .now)
+                            suggested = start
+                            profile.birthDate = start
                         }
                     }
                 } footer: {
@@ -660,13 +701,45 @@ struct ProfileEditView: View {
             }
         }
         .tint(Palette.accent)
+        .alert(T("edit.birth"), isPresented: Binding(get: { question != nil }, set: { if !$0 { question = nil } })) {
+            Button(T("edit.birth.askYes")) {
+                confirmedBirth = profile.birthDate
+                save(birthConfirmed: true)
+            }
+            Button(T("edit.birth.askNo"), role: .cancel) {}
+        } message: {
+            Text(question ?? "")
+        }
     }
 
-    private func save() {
-        if let birth = profile.birthDate, !AgeRule.isAdult(birthDate: birth, now: .now) {
+    /// Geburtsjahr aus dem Fragebogen am Anfang.
+    private var toldYear: Int? { OnboardingStore.load().int("birthYear") }
+
+    /// Unter 18 wird nie gesichert; ein unberührter Startwert und ein anderes Jahr als am Anfang nur nach Rückfrage.
+    private func birthAllowsSaving(confirmed: Bool) -> Bool {
+        guard let birth = profile.birthDate else { return true }
+        let known = confirmed || birth == savedBirth || birth == confirmedBirth
+        switch AgeRule.check(birthDate: birth, untouched: birth == suggested, toldYear: toldYear, now: .now) {
+        case .ok:
+            return true
+        case .minor:
             error = T("edit.birth.minor")
-            return
+            return false
+        case .confirmDate:
+            if known { return true }
+            question = T("edit.birth.ask", birth.numericDay)
+            return false
+        case .confirmYear(let told, _):
+            if known { return true }
+            // Als Text: Eine Zahl bekäme in manchen Sprachen einen Tausenderpunkt.
+            question = T("edit.birth.askYear", String(told), birth.numericDay)
+            return false
         }
+    }
+
+    private func save(birthConfirmed: Bool = false) {
+        error = nil
+        guard birthAllowsSaving(confirmed: birthConfirmed) else { return }
         profile.firstName = String(profile.firstName.trimmingCharacters(in: .whitespaces).prefix(30))
         profile.job = String(profile.job.trimmingCharacters(in: .whitespaces).prefix(40))
         if hint != nil, !profile.isReady() {

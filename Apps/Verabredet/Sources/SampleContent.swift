@@ -134,13 +134,14 @@ enum SampleContent {
     }
 
     /// Zwei Beispiel-Bewerbungen für einen eigenen Plan, passend zu Stadt und „Wen möchten Sie treffen?“.
-    static func applicants(cityID: String, seeking: Seeking) -> [(UUID, String)] {
+    /// Blockierte fallen vorher heraus, damit andere passende Personen nachrücken.
+    static func applicants(cityID: String, seeking: Seeking, blocked: Set<UUID> = []) -> [(UUID, String)] {
         let all: [(UUID, String)] = cityID == Cities.berlin.id
             ? [(lena, "Genau das wollte ich schon lange wieder machen."), (tarek, "Ich kenne dort ein gutes Café für danach."),
                (paula, "Ich bin dabei und bringe Tee mit."), (jan, "Klingt gut, ich komme mit dem Rad.")]
             : [(lukas, "Ich wohne ums Eck und kenne ein ruhiges Café für danach."), (nina, "Das mag ich sehr, ich bringe Maroni mit."),
                (sophie, "Nach der Frühschicht passt mir das perfekt."), (jonas, "Da bin ich dabei, ich war lange nicht dort.")]
-        return Array(all.filter { id, _ in people.contains { $0.id == id && seeking.matches($0.gender) } }.prefix(2))
+        return Array(all.filter { id, _ in !blocked.contains(id) && people.contains { $0.id == id && seeking.matches($0.gender) } }.prefix(2))
     }
 
     #if DEBUG

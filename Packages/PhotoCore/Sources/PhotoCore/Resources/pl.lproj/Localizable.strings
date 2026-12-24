@@ -290,3 +290,4 @@
 "report.chain.ok" = "Łańcuch sum kontrolnych sprawdzony: bez zmian. Suma kontrolna nagłówka %@";
 "report.chain.broken" = "Łańcuch sum kontrolnych sprawdzony: od wiersza %d zmieniony lub uszkodzony.";
 "due.many" = "Terminy: %d";
+"paywall.restore.unreachable" = "App Store jest teraz niedostępny, więc nie wiadomo jeszcze, czy istnieje zakup. Spróbuj ponownie później.";

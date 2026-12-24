@@ -173,10 +173,24 @@ struct Verification: Codable, Equatable {
 
     /// Gilt nur für genau die geprüften Fotos: Kommt ein Foto dazu oder wird ein nicht bestätigtes zum ersten Foto,
     /// muss neu geprüft werden. Löschen ist erlaubt.
-    func isValid(at now: Date, photoFiles: [String]) -> Bool {
-        guard confirmed, !isDemo, now < validUntil, let first = photoFiles.first else { return false }
-        guard (matched ?? []).contains(first) else { return false }
-        return Set(photoFiles).isSubset(of: Set(photos ?? []))
+    func isValid(at now: Date, photoFiles: [String]) -> Bool { standing(at: now, photoFiles: photoFiles) == .valid }
+
+    /// Stand der Prüfung. Ergebnisseite, Steckbrief-Zeile und das Zeichen „echt“ nutzen dieselbe Regel.
+    enum Standing: Equatable {
+        case valid, notConfirmed
+        /// Zeit abgelaufen oder Fotos geändert: neu prüfen.
+        case outdated
+        /// Bestätigt, aber das erste Foto ließ sich nicht vergleichen. Dieses Foto (Nummer ab 1) nach vorn stellen genügt.
+        case moveToFront(Int)
+    }
+
+    func standing(at now: Date, photoFiles: [String]) -> Standing {
+        guard !isDemo else { return .outdated }
+        guard confirmed else { return .notConfirmed }
+        guard now < validUntil, let first = photoFiles.first, Set(photoFiles).isSubset(of: Set(photos ?? [])) else { return .outdated }
+        let good = matched ?? []
+        if good.contains(first) { return .valid }
+        return photoFiles.firstIndex(where: good.contains).map { Standing.moveToFront($0 + 1) } ?? .outdated
     }
 
     static func until(from now: Date, calendar: Calendar = .current) -> Date {
@@ -190,7 +204,8 @@ struct Verification: Codable, Equatable {
             checked.indices.contains(c.photo - 1) ? checked[c.photo - 1] : nil
         }
         return Verification(checkedAt: now, validUntil: until(from: now),
-                            confirmed: output.usable && output.verification.isConfirmed && !same.isEmpty,
+                            confirmed: output.canCompare && output.verification.isConfirmed && !same.isEmpty
+                                && !output.verification.compared.contains(where: \.isDifferent),
                             isDemo: false, photos: allPhotos, matched: same)
     }
 }
@@ -242,6 +257,16 @@ struct MyProfile: Codable, Equatable {
     /// „Daniel, 37“; ohne Vornamen „Vorname fehlt“.
     var displayName: String {
         firstName.isEmpty ? T("me.noName") : firstName + (age().map { ",\u{00A0}\($0)" } ?? "")
+    }
+
+    /// Nur die vier Felder der Seite „Bearbeiten“ übernehmen: Was sich währenddessen geändert hat (Fotos, Sätze), bleibt.
+    func withBasics(of edited: MyProfile) -> MyProfile {
+        var out = self
+        out.firstName = edited.firstName
+        out.birthDate = edited.birthDate
+        out.job = edited.job
+        out.cityID = edited.cityID
+        return out
     }
 
     func isVerified(at now: Date = .now) -> Bool { verification?.isValid(at: now, photoFiles: photoFiles) ?? false }
@@ -296,6 +321,9 @@ struct CheckOutput: Codable, Equatable {
     let verification: VerificationPart
     let photoAdvice: [Advice]
     let note: String
+
+    /// War das Selfie überhaupt brauchbar? Sonst sagt das Ergebnis nichts über die Person.
+    var canCompare: Bool { usable && verification.status != "not_checked" }
 
     enum CodingKeys: String, CodingKey {
         case mode, usable, verification, note

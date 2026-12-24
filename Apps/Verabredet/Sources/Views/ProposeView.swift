@@ -27,7 +27,7 @@ struct ProposeView: View {
 
     private var plus: Bool { core.purchases.hasAccess }
     private var city: City { Cities.city(dating.me.cityID) }
-    private var left: Int { dating.plansLeft(plus: plus, now: .now) }
+    private var left: Int { dating.plansLeft(plus: plus, now: nav.now) }
     private var chosenDistrict: String { district.isEmpty ? (city.districts.first ?? "") : district }
 
     private var what: String { Self.title(suggestion: T(suggestion), custom: custom, usesOwn: ownOpen) }
@@ -70,7 +70,7 @@ struct ProposeView: View {
         .paperBackground()
         .paywallCover($showPaywall)
         .sheet(isPresented: $showEdit) {
-            ProfileEditView(profile: dating.me, hint: T("edit.needed")) { dating.saveProfile($0) }
+            ProfileEditView(profile: dating.me, hint: T("edit.needed")) { dating.saveBasics($0) }
         }
     }
 

@@ -40,12 +40,16 @@ struct RootView: View {
         }
         .reviewPrompt(core: core, isBusy: nav.showPropose)
         .onAppear(perform: start)
+        // „Begrüßung neu starten“ zeigt die heutigen Werte (`OnboardingSync`).
+        .onChange(of: OnboardingSync.values(me: dating.me, filter: dating.filter), initial: true) { _, values in
+            OnboardingSync.save(values)
+        }
     }
 
     private var bar: some View {
         HStack(spacing: 0) {
             tabButton(.plans, "tab.plans", "calendar")
-            tabButton(.mine, "tab.mine", "checklist", badge: pendingIncoming)
+            tabButton(.mine, "tab.mine", "checklist", badge: dating.waitingApplicationCount(now: nav.now))
             Button {
                 Haptics.tap()
                 nav.showPropose = true
@@ -75,12 +79,6 @@ struct RootView: View {
         .frame(maxWidth: .infinity)
         .background(Palette.paper.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: Palette.hairline) }
-    }
-
-    private var pendingIncoming: Int {
-        dating.myPlans.filter { $0.status == .open }.reduce(0) { sum, plan in
-            sum + dating.incoming(for: plan.id).filter { $0.status == .pending }.count
-        }
     }
 
     private func tabButton(_ tab: AppNav.Tab, _ key: String, _ symbol: String, badge: Int = 0) -> some View {

@@ -56,6 +56,7 @@ struct BrandBar<Trailing: View>: View {
         HStack(spacing: 6) {
             DuoDots(size: 8)
             Text(T("app.name")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             trailing
@@ -206,7 +207,9 @@ struct BlockButtonStyle: ButtonStyle {
         configuration.label
             .font(Typo.text(17, .semibold, .headline))
             .foregroundStyle(filled ? Palette.onAccent : Palette.ink)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(filled ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(filled ? Color.clear : Palette.hair, lineWidth: 1))
@@ -275,6 +278,17 @@ struct WordChip: View {
 extension View {
     func paperBackground() -> some View {
         background(Palette.paper.ignoresSafeArea())
+    }
+}
+
+/// Für Seiten ohne Titelleiste: Beim Blättern läuft der Inhalt nicht unter Uhr und Batterie durch.
+extension View {
+    func clearStatusBar() -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 1).background(Palette.paper, ignoresSafeAreaEdges: .top)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 }
 

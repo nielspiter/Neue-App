@@ -44,13 +44,13 @@
 "apply.withdraw.title" = "Withdraw application?";
 "blocked.empty" = "You haven't blocked anyone.";
 "blocked.undo" = "Unblock";
-"chat.closed.body" = "The conversation closed 48 hours after the meeting.";
+"chat.closed.body" = "The conversation closed %d hours after the meeting.";
 "chat.closed.cancelled" = "The meeting was cancelled, the conversation is closed.";
 "chat.empty" = "No messages yet. Briefly say how to recognise you.";
 "chat.error" = "The message couldn't be saved. Please try again.";
 "chat.extend" = "Extend conversation by 48 h (only if both want to)";
 "chat.extend.sample" = "Extend chat by 48 h (the sample person always agrees)";
-"chat.note" = "For arranging the meeting only. The chat closes 48 hours after the meeting starts: %@.";
+"chat.note" = "For arranging the meeting only. The chat closes %1$d hours after the meeting starts: %2$@.";
 "chat.placeholder" = "Message to %@ …";
 "chat.send" = "Send";
 "chat.title" = "Conversation for this meeting";
@@ -80,6 +80,10 @@
 "duration.minutes" = "%d min";
 "duration.ninety" = "1½ h";
 "edit.birth" = "Date of birth";
+"edit.birth.ask" = "Is %@ your correct date of birth?";
+"edit.birth.askNo" = "Change date";
+"edit.birth.askYear" = "At the start you gave %1$@ as your year of birth. Is %2$@ your correct date of birth?";
+"edit.birth.askYes" = "Yes, that's right";
 "edit.birth.choose" = "Choose date of birth";
 "edit.birth.footer" = "Others only see your age. The app is only for adults 18 and over.";
 "edit.birth.minor" = "The app is only for people 18 and over.";
@@ -102,7 +106,7 @@
 "filter.reset" = "Reset filter";
 "filter.show" = "See matches: %d";
 "filter.title" = "Filter";
-"guard.contact" = "Please leave out phone numbers, email and web addresses. This protects you; you can exchange them in the chat after a yes.";
+"guard.contact" = "Please leave out phone numbers, email, web addresses and usernames. This protects you; you can exchange them in the chat after a yes.";
 "guard.offensive" = "Please leave out insults. Change the text to continue.";
 "intent.open" = "open";
 "intent.open.sub" = "Get to know someone first, then see.";
@@ -129,6 +133,7 @@
 "me.sentence.placeholder.3" = "What you are looking for";
 "me.sentences" = "About me · 3 sentences";
 "me.sentences.edit" = "Edit sentences";
+"me.sentences.unsaved" = "This sentence hasn't been saved yet.";
 "me.settings" = "Settings, subscription, privacy";
 "me.verified.until" = "valid until %@";
 "me.verify.action" = "Check authenticity";
@@ -149,6 +154,7 @@
 "meeting.closed" = "over";
 "meeting.kicker" = "Meeting · agreed";
 "meeting.kicker.cancelled" = "Meeting · cancelled";
+"meeting.kicker.past" = "Meeting · over";
 "meeting.share" = "Let someone know";
 "meeting.waiting" = "waiting";
 "meetings.empty.action" = "Go to this week";
@@ -165,6 +171,7 @@
 "mine.empty.title" = "No plan of your own yet";
 "mine.more" = "More";
 "mine.noApplications" = "No applications yet. This preview has no real members yet.";
+"mine.remove" = "Remove from list";
 "mine.sent.accepted" = "agreed";
 "mine.sent.pending" = "waiting for an answer";
 "mine.sent.title" = "My requests";
@@ -250,7 +257,7 @@
 "report.noShow" = "Report: didn't show up";
 "report.other" = "Report: other reason";
 "rules.1" = "Be real: your own photos, your true age, honest intentions.";
-"rules.2" = "Make plans you actually mean to keep. Cancelling is fine – in good time and with one sentence.";
+"rules.2" = "Make plans you actually mean to keep. Cancelling is fine, but please do it in good time.";
 "rules.3" = "Respect in the chat: no pushing, no suggestive messages.";
 "rules.4" = "Meet in public places and tell someone. Report anything that feels wrong.";
 "rules.agree" = "I agree";
@@ -262,6 +269,7 @@
 "safety.title" = "Report or block %@";
 "sample.acceptance" = "See a sample yes";
 "sample.applications" = "See sample applications";
+"sample.applications.none" = "All matching sample people are blocked. You can undo this under “Me”, “Settings”, “Blocked”.";
 "sample.chat" = "Sample chat: your messages stay here and reach nobody.";
 "sample.meeting" = "Sample, not a real meeting. Please don't go there.";
 "sample.note" = "Preview: all people and plans here are samples. Applications and messages don't reach anyone yet.";
@@ -284,6 +292,7 @@
 "sheet.ai.1" = "Authenticity check: your selfie and up to three profile photos are sent to the AI service for the check.";
 "sheet.ai.2" = "Photo advice: up to four of your profile photos are sent to the AI service for the check.";
 "sheet.ai.3" = "Our relay service stores no photos. The AI service may keep requests briefly. The app doesn't store the selfie.";
+"sheet.ai.4" = "Also sent to our relay service: app name, the AI service you agreed to, type of check, number of photos, answer language, your iPhone's language and country, and a random device ID against misuse. The ID remains in this iPhone's keychain even if you delete all data or the app.";
 "sheet.ai.title" = "To the photo AI (only if you tap it and agree)";
 "sheet.local.1" = "Profile with date of birth, plans, applications, messages and filter.";
 "sheet.local.2" = "Your profile photos, the date of the authenticity check and the latest photo advice.";
@@ -313,9 +322,11 @@
 "verify.camera.denied" = "The app needs the camera for the selfie. Allow it in Settings.";
 "verify.filter.no" = "No strong filter found, good light.";
 "verify.filter.yes" = "A strong filter or effect changes the face. Please take a selfie without a filter.";
+"verify.first.body" = "Your first photo couldn't be compared. Move photo %d to the front and you'll get the badge.";
+"verify.first.title" = "Almost there";
 "verify.footer" = "The photo AI can be wrong. “Not confirmed” only means the comparison wasn't enough this time.";
 "verify.intro.demo" = "The photo AI isn't connected in this version yet. You'll see a sample result: no selfie is taken, nothing is sent and no mark is given.";
-"verify.intro.sent" = "The selfie and up to three profile photos are sent. The app asks for your consent first. The selfie isn't stored.";
+"verify.intro.sent" = "The selfie and up to three profile photos are sent. The app asks for your consent first. The app doesn't store the selfie; the AI service may keep it briefly.";
 "verify.level.a11y" = "Confidence: %@";
 "verify.light.bad" = "Light or sharpness is not good enough for a reliable comparison.";
 "verify.newSelfie" = "New selfie";
@@ -350,7 +361,7 @@
 "core.consent.agree" = "Agree and check";
 "core.consent.control.detail" = "You can withdraw your consent at any time in your profile.";
 "core.consent.control.title" = "You decide";
-"core.consent.details.text" = "Only the type of check, the number of photos and the answer language are sent along. The transfer is solely for the check; under the service's terms, requests aren't used to train the AI. How long the service keeps requests is stated in its privacy policy.";
+"core.consent.details.text" = "Sent along: the name of the app, the type of check, the number of photos, the answer language, your iPhone's language and country, the service you agreed to, and a random device ID. The ID protects against misuse and remains in this iPhone's keychain even after you delete your data or the app. The transfer is solely for the check; under the service's terms, requests aren't used to train the AI. How long the service keeps requests is stated in its privacy policy.";
 "core.consent.fine" = "No photo is sent without your consent.";
 "core.consent.keep.detail" = "We do not store your photo. Under its terms the AI service does not use requests for training and may keep them briefly to detect abuse.";
 "core.consent.local.title" = "Results stay on your iPhone";
@@ -359,7 +370,7 @@
 "core.consent.stays.title" = "The result stays on your iPhone";
 "core.consent.title" = "Before we start: how your photos are checked";
 "core.consent.what.lead" = "Encrypted, without location or camera data.";
-"core.consent.what.title" = "Only these photos are sent";
+"core.consent.what.title" = "These photos are sent";
 "core.consent.who.lead" = "We don't store your photos. %@ may keep requests briefly to detect misuse.";
 "core.correction.footer" = "Enter what you know better. The same photo is then analysed again with your details. This does not use up another analysis.";
 "core.disclaimer.medical" = "All values are estimates, not medical advice. For health questions, talk to a doctor.";
@@ -397,7 +408,7 @@
 "core.settings.cancel.helpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";
 "core.settings.consent.none" = "No consent for photo checks by %@. You'll be asked before the next one.";
 "core.settings.consent.withdraw" = "Withdraw consent to analysis by %@";
-"core.settings.delete.message" = "This deletes your profile with photos, plans, applications, messages, blocked people, reports, filter, scheduled reminders, your consent and cached results. Language and appearance stay. A subscription continues until you cancel it with Apple.";
+"core.settings.delete.message" = "This deletes your profile with photos, plans, applications, messages, blocked people, reports, filter, scheduled reminders, your consent and cached results. Language and appearance stay. A subscription continues until you cancel it with Apple. The photo AI's random device ID stays in the keychain.";
 "core.settings.privacy.body" = "The app stores your profile, plans and messages only on this iPhone. Photos go to the AI service %@ only after you agree, for the authenticity check and photo advice. We don't store them; the service may keep them briefly.";
 "core.settings.privacy.title" = "No account, no server yet";
 "core.studio.private" = "Made on your iPhone. Nothing is sent.";

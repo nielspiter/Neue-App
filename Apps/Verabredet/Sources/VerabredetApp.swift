@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import UIKit
 import UserNotifications
@@ -40,13 +41,29 @@ struct VerabredetApp: App {
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
             .id(language)
-            .onChange(of: language) { _, _ in core = Self.makeCore() }
+            .onChange(of: language) { _, _ in
+                core = Self.makeCore()
+                Companion.followLanguage(dating.meetings)
+            }
             .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
-                dating.refresh(now: .now)
+                dayMayHaveChanged()
                 core.paywall = AppRecipe.paywall
+                Companion.followLanguage(dating.meetings)
             }
+            .onReceive(Self.dayChanges) { _ in dayMayHaveChanged() }
         }
+    }
+
+    /// Mitternacht, Zeitumstellung oder neue Zeitzone, während die App offen ist.
+    private static let dayChanges = NotificationCenter.default.publisher(for: .NSCalendarDayChanged)
+        .merge(with: NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification))
+        .receive(on: DispatchQueue.main)
+
+    /// Neue Beispiel-Woche, falls die alte vorbei ist, und alle Ansichten mit dem heutigen Tag neu rechnen.
+    private func dayMayHaveChanged() {
+        nav.tick()
+        dating.refresh(now: nav.now)
     }
 }
 
@@ -55,6 +72,8 @@ enum Prefs {
     static let appearanceKey = "verabredet.appearance"
     static let checkInKey = "verabredet.checkins"
     static let rulesKey = "verabredet.rulesAccepted"
+    /// Sprache, in der die geplanten Erinnerungen geschrieben sind.
+    static let checkInLanguageKey = "verabredet.checkins.language"
 }
 
 /// Navigation zwischen den Reitern.
@@ -69,6 +88,19 @@ final class AppNav {
     var weekPath: [UUID] = []
     /// Einstellungen im Reiter „Ich“ offen.
     var showSettings = false
+
+    /// Uhr der Ansichten (in Tests gestellt).
+    @ObservationIgnored var clock: () -> Date = { Date.now }
+    private(set) var lastTick = Date.now
+
+    /// Jetzt. Wer es im Aufbau einer Ansicht liest, wird bei `tick()` neu gezeichnet: So stimmen Woche, freie Bewerbungen und
+    /// Listen auch, wenn die App über Mitternacht offen blieb.
+    var now: Date {
+        _ = lastTick
+        return clock()
+    }
+
+    func tick() { lastTick = clock() }
 
     /// Nach „Alle Daten löschen“: wieder am Anfang.
     func reset() {
@@ -169,7 +201,32 @@ enum Companion {
                                      title: T("checkin.title"), body: T("checkin.body"))
         guard await isScheduled(meeting) else { return .denied }
         ids.append(meeting.id.uuidString)
+        UserDefaults.standard.set(AppLang.current, forKey: Prefs.checkInLanguageKey)
         return .on
+    }
+
+    /// Reine Regel (getestet): welche Treffen eine schon geplante Erinnerung haben, die neu geschrieben werden muss.
+    static func toRewrite(_ meetings: [Meeting], scheduled: Set<String>, savedLanguage: String?, language: String, now: Date) -> [Meeting] {
+        guard savedLanguage != language else { return [] }
+        return meetings.filter { scheduled.contains(CheckIn.id(for: $0)) && CheckIn.shouldSchedule($0, now: now) }
+    }
+
+    /// Nach einem Sprachwechsel: Geplante Erinnerungen bekommen den Text der neuen Sprache (gleiche Kennung ersetzt die alte).
+    @MainActor
+    static func followLanguage(_ meetings: [Meeting]) {
+        let language = AppLang.current
+        let saved = UserDefaults.standard.string(forKey: Prefs.checkInLanguageKey)
+        guard saved != language else { return }
+        UserDefaults.standard.set(language, forKey: Prefs.checkInLanguageKey)
+        guard !meetings.isEmpty else { return }
+        Task { @MainActor in
+            let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+            let scheduled = Set(pending.map(\.identifier))
+            for meeting in toRewrite(meetings, scheduled: scheduled, savedLanguage: saved, language: language, now: .now) {
+                await Reminders.scheduleOnce(id: CheckIn.id(for: meeting), at: CheckIn.date(for: meeting),
+                                             title: T("checkin.title"), body: T("checkin.body"))
+            }
+        }
     }
 
     /// Fragt das iPhone, statt sich auf den gemerkten Schalter zu verlassen (Erlaubnis kann später entzogen werden).

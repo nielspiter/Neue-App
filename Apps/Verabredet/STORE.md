@@ -93,7 +93,7 @@ MEETING COMPANION
 Share time and district with someone you trust and get a reminder two hours in to check in.
 
 SAFE AND FAIR
-Report and block in two taps. 18+ only. No ads, no buying visibility. For the check, your selfie and up to three profile photos go to an AI service; they are not stored there.
+Report and block in two taps. 18+ only. No ads, no buying visibility. For the check, your selfie and up to three profile photos go to an AI service. We don't store them; the AI service may keep requests briefly.
 
 Free: 1 plan of your own and 2 applications per week, authenticity check always. {Name} Plus (monthly or yearly): 3 plans at once, 5 applications per week, photo advice any time. No weekly subscription. Cancel in iPhone Settings.
 
@@ -124,7 +124,7 @@ VÉRIFICATION PAR SELFIE ET CONSEILS PHOTO
 Un selfie est comparé à tes photos de profil. Les conseils photo parlent de lumière et de cadrage – jamais de ton apparence.
 
 SÛR ET ÉQUITABLE
-Signaler et bloquer en deux gestes. 18 ans et plus. Pas de pub, pas de visibilité achetée. Pour la vérification, le selfie et jusqu’à trois photos sont envoyés à un service d’IA, qui ne les conserve pas.
+Signaler et bloquer en deux gestes. 18 ans et plus. Pas de pub, pas de visibilité achetée. Pour la vérification, le selfie et jusqu’à trois photos sont envoyés à un service d’IA. Nous ne les conservons pas ; le service d’IA peut garder brièvement les requêtes.
 
 Gratuit : 1 plan et 2 candidatures par semaine. {Name} Plus (mois ou année) : 3 plans, 5 candidatures, conseils photo illimités. Pas d’abonnement hebdomadaire.
 
@@ -155,7 +155,7 @@ COMPROBACIÓN CON SELFIE Y CONSEJO DE FOTOS
 Un selfie se compara con tus fotos de perfil. El consejo habla de luz y encuadre, nunca de tu aspecto.
 
 SEGURO Y JUSTO
-Denunciar y bloquear en dos toques. Solo mayores de 18. Sin anuncios, sin comprar visibilidad. Para la comprobación, el selfie y hasta tres fotos van a un servicio de IA que no las guarda.
+Denunciar y bloquear en dos toques. Solo mayores de 18. Sin anuncios, sin comprar visibilidad. Para la comprobación, el selfie y hasta tres fotos van a un servicio de IA. Nosotros no las guardamos; el servicio de IA puede conservar las solicitudes un tiempo breve.
 
 Gratis: 1 plan y 2 solicitudes por semana. {Name} Plus (mes o año): 3 planes, 5 solicitudes, consejo de fotos siempre. Sin suscripción semanal.
 
@@ -186,7 +186,7 @@ VERIFICA CON SELFIE E CONSIGLI FOTO
 Un selfie viene confrontato con le foto del profilo. I consigli parlano di luce e inquadratura, mai del tuo aspetto.
 
 SICURO ED EQUO
-Segnala e blocca in due tocchi. Solo maggiorenni. Niente pubblicità, nessuna visibilità a pagamento. Per la verifica, il selfie e fino a tre foto vanno a un servizio di IA che non le conserva.
+Segnala e blocca in due tocchi. Solo maggiorenni. Niente pubblicità, nessuna visibilità a pagamento. Per la verifica, il selfie e fino a tre foto vanno a un servizio di IA. Noi non le salviamo; il servizio di IA può conservare le richieste per breve tempo.
 
 Gratis: 1 piano e 2 candidature a settimana. {Name} Plus (mese o anno): 3 piani, 5 candidature, consigli foto sempre. Nessun abbonamento settimanale.
 
@@ -217,7 +217,7 @@ VERIFICAÇÃO POR SELFIE E CONSELHO DE FOTOS
 Uma selfie é comparada com as fotos do perfil. O conselho fala de luz e enquadramento, nunca da tua aparência.
 
 SEGURO E JUSTO
-Denunciar e bloquear em dois toques. Só maiores de 18. Sem anúncios, sem comprar visibilidade. Para a verificação, a selfie e até três fotos vão para um serviço de IA que não as guarda.
+Denunciar e bloquear em dois toques. Só maiores de 18. Sem anúncios, sem comprar visibilidade. Para a verificação, a selfie e até três fotos vão para um serviço de IA. Nós não as guardamos; o serviço de IA pode manter os pedidos por pouco tempo.
 
 Grátis: 1 plano e 2 pedidos por semana. {Name} Plus (mês ou ano): 3 planos, 5 pedidos, conselho de fotos sempre. Sem assinatura semanal.
 
@@ -248,7 +248,7 @@ ECHTHEIDSCHECK MET SELFIE EN FOTOTIPS
 Een selfie wordt vergeleken met je profielfoto’s. De tips gaan over licht en uitsnede, nooit over je uiterlijk.
 
 VEILIG EN EERLIJK
-Melden en blokkeren in twee tikken. Alleen 18+. Geen advertenties, geen gekochte zichtbaarheid. Voor de check gaan de selfie en tot drie foto’s naar een AI-dienst die ze niet bewaart.
+Melden en blokkeren in twee tikken. Alleen 18+. Geen advertenties, geen gekochte zichtbaarheid. Voor de check gaan de selfie en tot drie foto’s naar een AI-dienst. Wij bewaren ze niet; de AI-dienst kan verzoeken kort bewaren.
 
 Gratis: 1 plan en 2 aanmeldingen per week. {Name} Plus (maand of jaar): 3 plannen, 5 aanmeldingen, fototips altijd. Geen weekabonnement.
 
@@ -279,11 +279,12 @@ WERYFIKACJA SELFIE I PORADY DO ZDJĘĆ
 Selfie porównujemy ze zdjęciami profilu. Porady dotyczą światła i kadru, nigdy wyglądu.
 
 BEZPIECZNIE I UCZCIWIE
-Zgłaszanie i blokowanie w dwóch dotknięciach. Tylko 18+. Bez reklam, bez kupowania widoczności. Do weryfikacji selfie i do trzech zdjęć trafiają do usługi AI, która ich nie przechowuje.
+Zgłaszanie i blokowanie w dwóch dotknięciach. Tylko 18+. Bez reklam, bez kupowania widoczności. Do weryfikacji selfie i do trzech zdjęć trafiają do usługi AI. My ich nie zapisujemy; usługa AI może krótko przechowywać zapytania.
 
 Za darmo: 1 plan i 2 zgłoszenia tygodniowo. {Name} Plus (miesiąc lub rok): 3 plany, 5 zgłoszeń, porady zawsze. Bez subskrypcji tygodniowej.
 
 ## App-Datenschutz-Angaben (App Store Connect, Entwurf für den Server-Betrieb)
 - Erhobene Daten, mit Identität verknüpft (erst mit Server): Name (Vorname), Fotos, sonstige Nutzerinhalte (Pläne, Bewerbungen, Nachrichten), Geburtsdatum/Alter, grober Ort (Stadt/Stadtteil). Zweck: App-Funktion. Kein Tracking, keine Werbung.
-- Fotos zur Auswertung (Selfie, Profilfotos): an KI-Dienst über Vermittlungs-Dienst, nicht gespeichert.
-- Testfassung mit Beispiel-Dienst: außer den Fotos zur Auswertung wird nichts übertragen.
+- Fotos zur Auswertung (Selfie, Profilfotos): „Fotos oder Videos“, nicht mit der Identität verknüpft, kein Tracking, Zweck App-Funktion. Sie gehen über den Vermittlungs-Dienst an den KI-Dienst. Der Vermittlungs-Dienst speichert sie nicht, der KI-Dienst kann Anfragen kurz vorhalten.
+- „Geräte-ID“, nicht mit der Identität verknüpft, kein Tracking, Zweck App-Funktion: zufällige Kennung gegen Missbrauch (Grenze je Gerät im Vermittlungs-Dienst); bleibt im Schlüsselbund, auch nach dem Löschen.
+- Testfassung mit Beispiel-Dienst: Übertragen werden nur die Fotos zur Auswertung und dazu App-Name, Art der Prüfung, Zahl der Fotos, Sprache der Antwort, Sprache und Land des iPhones, zugestimmter Dienst und Geräte-Kennung. Dieselben zwei Datenarten stehen in `Resources/PrivacyInfo.xcprivacy`.

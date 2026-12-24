@@ -44,13 +44,13 @@
 "apply.withdraw.title" = "Retirer la candidature ?";
 "blocked.empty" = "Vous n’avez bloqué personne.";
 "blocked.undo" = "Débloquer";
-"chat.closed.body" = "La conversation s’est fermée 48 heures après le rendez-vous.";
+"chat.closed.body" = "La conversation s’est fermée %d heures après le rendez-vous.";
 "chat.closed.cancelled" = "Le rendez-vous est annulé, la conversation est fermée.";
 "chat.empty" = "Pas encore de message. Dites en deux mots comment vous reconnaître.";
 "chat.error" = "Le message n’a pas pu être enregistré. Veuillez réessayer.";
 "chat.extend" = "Prolonger la conversation de 48 h (seulement si vous le voulez tous les deux)";
 "chat.extend.sample" = "Prolonger la conversation de 48 h (la personne d’exemple accepte toujours)";
-"chat.note" = "Uniquement pour s’organiser. La conversation se ferme 48 heures après le début du rendez-vous : %@.";
+"chat.note" = "Uniquement pour s’organiser. La conversation se ferme %1$d heures après le début du rendez-vous : %2$@.";
 "chat.placeholder" = "Message à %@ …";
 "chat.send" = "Envoyer";
 "chat.title" = "Conversation du rendez-vous";
@@ -80,6 +80,10 @@
 "duration.minutes" = "%d min";
 "duration.ninety" = "1 h 30";
 "edit.birth" = "Date de naissance";
+"edit.birth.ask" = "Le %@ est-il bien votre date de naissance ?";
+"edit.birth.askNo" = "Modifier la date";
+"edit.birth.askYear" = "Au début, vous avez indiqué %1$@ comme année de naissance. Le %2$@ est-il bien votre date de naissance ?";
+"edit.birth.askYes" = "Oui, c’est exact";
 "edit.birth.choose" = "Choisir la date de naissance";
 "edit.birth.footer" = "Les autres ne voient que votre âge. L’app est réservée aux adultes de 18 ans et plus.";
 "edit.birth.minor" = "L’app est réservée aux personnes de 18 ans et plus.";
@@ -102,7 +106,7 @@
 "filter.reset" = "Réinitialiser";
 "filter.show" = "Voir les résultats : %d";
 "filter.title" = "Filtre";
-"guard.contact" = "Sans numéro de téléphone, e-mail ni adresse web, s’il vous plaît. Cela vous protège ; vous pourrez les échanger dans la conversation après le oui.";
+"guard.contact" = "Sans numéro de téléphone, e-mail, adresse web ni nom d’utilisateur, s’il vous plaît. Cela vous protège ; vous pourrez les échanger dans la conversation après le oui.";
 "guard.offensive" = "Sans insultes, s’il vous plaît. Modifiez le texte pour continuer.";
 "intent.open" = "ouvert";
 "intent.open.sub" = "D’abord se connaître, ensuite on verra.";
@@ -129,6 +133,7 @@
 "me.sentence.placeholder.3" = "Ce que vous cherchez";
 "me.sentences" = "Qui je suis · 3 phrases";
 "me.sentences.edit" = "Modifier les phrases";
+"me.sentences.unsaved" = "Cette phrase n’est pas encore enregistrée.";
 "me.settings" = "Réglages, abonnement, confidentialité";
 "me.verified.until" = "valable jusqu’au %@";
 "me.verify.action" = "Vérifier l’authenticité";
@@ -149,6 +154,7 @@
 "meeting.closed" = "passé";
 "meeting.kicker" = "Rendez-vous · confirmé";
 "meeting.kicker.cancelled" = "Rendez-vous · annulé";
+"meeting.kicker.past" = "Rendez-vous · passé";
 "meeting.share" = "Prévenir quelqu’un";
 "meeting.waiting" = "en attente";
 "meetings.empty.action" = "Voir la semaine";
@@ -165,6 +171,7 @@
 "mine.empty.title" = "Pas encore de projet";
 "mine.more" = "Plus";
 "mine.noApplications" = "Pas encore de candidature. Dans cet aperçu, il n’y a pas encore de vrais membres.";
+"mine.remove" = "Retirer de la liste";
 "mine.sent.accepted" = "confirmé";
 "mine.sent.pending" = "en attente de réponse";
 "mine.sent.title" = "Mes candidatures";
@@ -250,7 +257,7 @@
 "report.noShow" = "Signaler : pas venu";
 "report.other" = "Signaler : autre raison";
 "rules.1" = "Soyez authentique : vos propres photos, votre âge réel, des intentions honnêtes.";
-"rules.2" = "Proposez seulement des projets que vous comptez tenir. Annuler est possible, à temps et en une phrase.";
+"rules.2" = "Proposez seulement des projets que vous comptez tenir. Annuler est possible, mais prévenez à temps.";
 "rules.3" = "Respect dans la discussion : pas d'insistance, pas de messages déplacés.";
 "rules.4" = "Retrouvez-vous dans un lieu public et prévenez quelqu’un. Signalez ce qui ne va pas.";
 "rules.agree" = "J'accepte";
@@ -262,6 +269,7 @@
 "safety.title" = "Signaler ou bloquer %@";
 "sample.acceptance" = "Voir un oui d’exemple";
 "sample.applications" = "Voir des candidatures d’exemple";
+"sample.applications.none" = "Toutes les personnes d’exemple correspondantes sont bloquées. Vous pouvez annuler cela dans les réglages, sous « Bloqués ».";
 "sample.chat" = "Conversation d’exemple : vos messages restent ici et n’atteignent personne.";
 "sample.meeting" = "Exemple, ce n’est pas un vrai rendez-vous. N’y allez pas.";
 "sample.note" = "Aperçu : toutes les personnes et tous les projets sont des exemples. Candidatures et messages n’atteignent encore personne.";
@@ -284,6 +292,7 @@
 "sheet.ai.1" = "Vérification : votre selfie et jusqu’à trois photos de profil sont envoyés au service d’IA pour l’analyse.";
 "sheet.ai.2" = "Conseil photo : jusqu’à quatre de vos photos de profil sont envoyées au service d’IA pour l’analyse.";
 "sheet.ai.3" = "Notre service relais n’enregistre aucune photo. Le service d’IA peut conserver brièvement les requêtes. L’app n’enregistre pas le selfie.";
+"sheet.ai.4" = "Notre service relais reçoit aussi : le nom de l’app, le service d’IA accepté, le type d’analyse, le nombre de photos, la langue de la réponse, la langue et le pays de votre iPhone et un identifiant d’appareil aléatoire contre les abus. Cet identifiant reste dans le trousseau de cet iPhone, même si vous effacez toutes les données ou l’app.";
 "sheet.ai.title" = "Vers l’IA photo (seulement si vous le touchez et acceptez)";
 "sheet.local.1" = "Profil avec date de naissance, projets, candidatures, messages et filtre.";
 "sheet.local.2" = "Vos photos de profil, la date de la vérification et le dernier conseil photo.";
@@ -313,9 +322,11 @@
 "verify.camera.denied" = "L’app a besoin de l’appareil photo pour le selfie. Autorisez-le dans les réglages.";
 "verify.filter.no" = "Pas de filtre fort, bonne lumière.";
 "verify.filter.yes" = "Un filtre fort ou un effet modifie le visage. Prenez un selfie sans filtre.";
+"verify.first.body" = "Votre première photo n’a pas pu être comparée. Mettez la photo %d en premier et vous obtiendrez le badge.";
+"verify.first.title" = "Presque terminé";
 "verify.footer" = "L’IA photo peut se tromper. « Non confirmé » signifie seulement que la comparaison n’a pas suffi cette fois.";
 "verify.intro.demo" = "L’IA photo n’est pas encore connectée dans cette version. Vous verrez un résultat d’exemple : aucun selfie n’est pris, rien n’est envoyé, aucune mention n’est accordée.";
-"verify.intro.sent" = "Le selfie et jusqu’à trois photos de profil sont envoyés. L’app demande d’abord votre accord. Le selfie n’est pas enregistré.";
+"verify.intro.sent" = "Le selfie et jusqu’à trois photos de profil sont envoyés. L’app demande d’abord votre accord. L’app n’enregistre pas le selfie ; le service d’IA peut le conserver brièvement.";
 "verify.level.a11y" = "Niveau de confiance : %@";
 "verify.light.bad" = "La lumière ou la netteté ne suffisent pas pour une comparaison fiable.";
 "verify.newSelfie" = "Nouveau selfie";
@@ -350,7 +361,7 @@
 "core.consent.agree" = "Accepter et analyser";
 "core.consent.control.detail" = "Vous pouvez retirer votre consentement à tout moment dans votre profil.";
 "core.consent.control.title" = "Vous décidez";
-"core.consent.details.text" = "Ne sont joints que le type d’analyse, le nombre de photos et la langue de la réponse. L’envoi sert uniquement à l’analyse ; selon les conditions du service, les requêtes ne servent pas à entraîner l’IA. La durée de conservation figure dans sa politique de confidentialité.";
+"core.consent.details.text" = "Sont joints : le nom de l’app, le type d’analyse, le nombre de photos, la langue de la réponse, la langue et le pays de votre iPhone, le service que vous avez accepté et un identifiant d’appareil aléatoire. Cet identifiant protège contre les abus et reste dans le trousseau de cet iPhone, même après l’effacement des données ou de l’app. L’envoi sert uniquement à l’analyse ; selon les conditions du service, les requêtes ne servent pas à entraîner l’IA. La durée de conservation figure dans sa politique de confidentialité.";
 "core.consent.fine" = "Aucune photo n'est transmise sans votre consentement.";
 "core.consent.keep.detail" = "Nous ne conservons pas votre photo. Selon ses conditions, le service d'IA n'utilise pas les requêtes pour l'entraînement et peut les conserver brièvement afin de détecter les abus.";
 "core.consent.local.title" = "Les résultats restent sur votre iPhone";
@@ -359,7 +370,7 @@
 "core.consent.stays.title" = "Le résultat reste sur votre iPhone";
 "core.consent.title" = "Avant de commencer : comment vos photos sont analysées";
 "core.consent.what.lead" = "Chiffrée, sans données de localisation ni de l'appareil photo.";
-"core.consent.what.title" = "Seules ces photos sont envoyées";
+"core.consent.what.title" = "Ces photos sont envoyées";
 "core.consent.who.lead" = "Nous n’enregistrons pas vos photos. %@ peut conserver brièvement les requêtes pour détecter les abus.";
 "core.correction.footer" = "Indiquez ce que vous savez mieux. La même photo sera ensuite réanalysée avec vos informations. Cela ne consomme pas d'analyse supplémentaire.";
 "core.disclaimer.medical" = "Toutes les valeurs sont des estimations et ne constituent pas un avis médical. Pour toute question de santé, adressez-vous à un médecin.";
@@ -397,7 +408,7 @@
 "core.settings.cancel.helpFree" = "Vous n'avez actuellement aucun abonnement, rien ne vous sera prélevé. Les abonnements se souscrivent et se résilient toujours directement auprès d'Apple : Réglages de l'iPhone, votre nom, Abonnements.";
 "core.settings.consent.none" = "Pas d’accord pour l’analyse des photos par %@. Il vous sera demandé avant la prochaine.";
 "core.settings.consent.withdraw" = "Retirer le consentement à l'analyse par %@";
-"core.settings.delete.message" = "Sont effacés : profil avec photos, projets, candidatures, messages, personnes bloquées, signalements, filtre, rappels prévus, votre accord et les résultats temporaires. La langue et l’apparence restent. Un abonnement continue jusqu’à sa résiliation auprès d’Apple.";
+"core.settings.delete.message" = "Sont effacés : profil avec photos, projets, candidatures, messages, personnes bloquées, signalements, filtre, rappels prévus, votre accord et les résultats temporaires. La langue et l’apparence restent. Un abonnement continue jusqu’à sa résiliation auprès d’Apple. L’identifiant d’appareil aléatoire de l’IA photo reste dans le trousseau.";
 "core.settings.privacy.body" = "L’app enregistre profil, projets et messages uniquement sur cet iPhone. Les photos ne vont au service d’IA %@ qu’après votre accord, pour la vérification et le conseil photo. Nous ne les enregistrons pas ; le service peut les conserver brièvement.";
 "core.settings.privacy.title" = "Pas de compte, pas encore de serveur";
 "core.studio.private" = "Réalisé sur votre iPhone. Rien n'est envoyé.";

@@ -4,6 +4,7 @@ import PhotoCore
 /// Filter des Wochenblatts: wen, Alter, Stadtteil, Absicht. Jede Änderung wirkt sofort; der Knopf nennt die Zahl der Treffer.
 struct FilterView: View {
     @Environment(ActiveDatingService.self) private var dating
+    @Environment(AppNav.self) private var nav
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -11,7 +12,7 @@ struct FilterView: View {
 
     var body: some View {
         let filter = dating.filter
-        let hits = dating.weekPlans(now: .now, cityID: city.id).count
+        let hits = dating.weekPlans(now: nav.now, cityID: city.id).count
         VStack(spacing: 0) {
             HStack {
                 Text(T("filter.title")).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)

@@ -8,7 +8,7 @@ struct WeekView: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
 
-    private var now: Date { .now }
+    private var now: Date { nav.now }
     private var plus: Bool { core.purchases.hasAccess }
     private var city: City { Cities.city(dating.me.cityID) }
 
@@ -45,6 +45,7 @@ struct WeekView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
+            .clearStatusBar()
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
@@ -54,6 +55,7 @@ struct WeekView: View {
         .sheet(isPresented: $nav.showFilter) {
             FilterView()
                 .environment(dating)
+                .environment(nav)
         }
     }
 
@@ -125,11 +127,12 @@ struct WeekView: View {
 /// Bei sehr großer Schrift stehen Uhrzeit und Kreise über dem Text.
 struct PlanRow: View {
     @Environment(ActiveDatingService.self) private var dating
+    @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
     let plan: DatePlan
 
     var body: some View {
-        let state = dating.state(of: plan)
+        let state = dating.state(of: plan, now: nav.now)
         Group {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {

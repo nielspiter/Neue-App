@@ -44,13 +44,13 @@
 "apply.withdraw.title" = "Wycofać zgłoszenie?";
 "blocked.empty" = "Nikogo nie zablokowano.";
 "blocked.undo" = "Odblokuj";
-"chat.closed.body" = "Rozmowa zamknęła się 48 godzin po spotkaniu.";
+"chat.closed.body" = "Rozmowa zamknęła się po %d godz. od spotkania.";
 "chat.closed.cancelled" = "Spotkanie odwołane, rozmowa zamknięta.";
 "chat.empty" = "Jeszcze brak wiadomości. Napisz krótko, jak Cię rozpoznać.";
 "chat.error" = "Nie udało się zapisać wiadomości. Spróbuj ponownie.";
 "chat.extend" = "Przedłuż rozmowę o 48 godz. (tylko jeśli oboje chcecie)";
 "chat.extend.sample" = "Przedłuż rozmowę o 48 godz. (osoba przykładowa zawsze się zgadza)";
-"chat.note" = "Tylko do ustaleń. Rozmowa zamyka się 48 godzin po rozpoczęciu spotkania: %@.";
+"chat.note" = "Tylko do ustaleń. Rozmowa zamyka się po %1$d godz. od rozpoczęcia spotkania: %2$@.";
 "chat.placeholder" = "Wiadomość do %@ …";
 "chat.send" = "Wyślij";
 "chat.title" = "Rozmowa o spotkaniu";
@@ -80,6 +80,10 @@
 "duration.minutes" = "%d min";
 "duration.ninety" = "1,5 godz.";
 "edit.birth" = "Data urodzenia";
+"edit.birth.ask" = "Czy %@ to Twoja prawidłowa data urodzenia?";
+"edit.birth.askNo" = "Zmień datę";
+"edit.birth.askYear" = "Na początku podano %1$@ jako rok urodzenia. Czy %2$@ to Twoja prawidłowa data urodzenia?";
+"edit.birth.askYes" = "Tak, zgadza się";
 "edit.birth.choose" = "Wybierz datę urodzenia";
 "edit.birth.footer" = "Inni widzą tylko twój wiek. Aplikacja jest tylko dla dorosłych od 18 lat.";
 "edit.birth.minor" = "Aplikacja jest dopiero od 18 lat.";
@@ -102,7 +106,7 @@
 "filter.reset" = "Wyczyść filtr";
 "filter.show" = "Zobacz wyniki: %d";
 "filter.title" = "Filtr";
-"guard.contact" = "Prosimy bez numerów telefonu, e-maili i adresów stron. To Cię chroni; wymienicie się nimi w rozmowie po zgodzie.";
+"guard.contact" = "Prosimy bez numerów telefonu, e-maili, adresów stron i nazw użytkownika. To Cię chroni; wymienicie się nimi w rozmowie po zgodzie.";
 "guard.offensive" = "Prosimy bez obelg. Zmień tekst, aby kontynuować.";
 "intent.open" = "otwarcie";
 "intent.open.sub" = "Najpierw poznać się, potem zobaczymy.";
@@ -129,6 +133,7 @@
 "me.sentence.placeholder.3" = "Czego szukasz";
 "me.sentences" = "Taki/a jestem · 3 zdania";
 "me.sentences.edit" = "Edytuj zdania";
+"me.sentences.unsaved" = "To zdanie nie jest jeszcze zapisane.";
 "me.settings" = "Ustawienia, subskrypcja, prywatność";
 "me.verified.until" = "ważne do %@";
 "me.verify.action" = "Sprawdź autentyczność";
@@ -149,6 +154,7 @@
 "meeting.closed" = "minęło";
 "meeting.kicker" = "Spotkanie · potwierdzone";
 "meeting.kicker.cancelled" = "Spotkanie · odwołane";
+"meeting.kicker.past" = "Spotkanie · minęło";
 "meeting.share" = "Daj komuś znać";
 "meeting.waiting" = "czeka";
 "meetings.empty.action" = "Do tygodnia";
@@ -165,6 +171,7 @@
 "mine.empty.title" = "Jeszcze brak własnego planu";
 "mine.more" = "Więcej";
 "mine.noApplications" = "Jeszcze brak zgłoszeń. W tej wersji podglądowej nie ma jeszcze prawdziwych użytkowników.";
+"mine.remove" = "Usuń z listy";
 "mine.sent.accepted" = "potwierdzone";
 "mine.sent.pending" = "czeka na odpowiedź";
 "mine.sent.title" = "Moje zgłoszenia";
@@ -250,7 +257,7 @@
 "report.noShow" = "Zgłoś: nie przyszła";
 "report.other" = "Zgłoś: inny powód";
 "rules.1" = "Bądź prawdziwy: własne zdjęcia, prawdziwy wiek, szczere zamiary.";
-"rules.2" = "Proponuj plany, których naprawdę chcesz dotrzymać. Odwołać można – na czas i jednym zdaniem.";
+"rules.2" = "Proponuj plany, których naprawdę chcesz dotrzymać. Odwołać można, ale na czas.";
 "rules.3" = "Szacunek w rozmowie: bez naciskania, bez dwuznacznych wiadomości.";
 "rules.4" = "Spotykajcie się w miejscach publicznych i powiedz komuś. Zgłaszaj, co jest nie tak.";
 "rules.agree" = "Zgadzam się";
@@ -262,6 +269,7 @@
 "safety.title" = "Zgłoś lub zablokuj: %@";
 "sample.acceptance" = "Zobacz przykładową zgodę";
 "sample.applications" = "Zobacz przykładowe zgłoszenia";
+"sample.applications.none" = "Wszystkie pasujące przykładowe osoby są zablokowane. Możesz to cofnąć w ustawieniach, w „Zablokowani”.";
 "sample.chat" = "Przykładowa rozmowa: Twoje wiadomości zostają tutaj i do nikogo nie docierają.";
 "sample.meeting" = "Przykład, to nie jest prawdziwe spotkanie. Nie idź tam.";
 "sample.note" = "Podgląd: wszystkie osoby i plany są przykładami. Zgłoszenia i wiadomości jeszcze do nikogo nie docierają.";
@@ -284,6 +292,7 @@
 "sheet.ai.1" = "Weryfikacja: twoje selfie i do trzech zdjęć profilowych trafiają do analizy w usłudze AI.";
 "sheet.ai.2" = "Porada do zdjęć: do czterech twoich zdjęć profilowych trafia do analizy w usłudze AI.";
 "sheet.ai.3" = "Nasza usługa pośrednicząca nie zapisuje zdjęć. Usługa AI może krótko przechowywać zapytania. Aplikacja nie zapisuje selfie.";
+"sheet.ai.4" = "Do naszej usługi pośredniczącej trafiają też: nazwa aplikacji, zaakceptowana usługa AI, rodzaj oceny, liczba zdjęć, język odpowiedzi, język i kraj Twojego iPhone’a oraz losowy identyfikator urządzenia przeciw nadużyciom. Identyfikator zostaje w pęku kluczy tego iPhone’a, nawet gdy usuniesz wszystkie dane lub aplikację.";
 "sheet.ai.title" = "Do AI (tylko gdy dotkniesz i się zgodzisz)";
 "sheet.local.1" = "Profil z datą urodzenia, plany, zgłoszenia, wiadomości i filtr.";
 "sheet.local.2" = "Twoje zdjęcia profilowe, data weryfikacji i ostatnia porada.";
@@ -313,9 +322,11 @@
 "verify.camera.denied" = "Do selfie aplikacja potrzebuje aparatu. Zezwól na to w Ustawieniach.";
 "verify.filter.no" = "Brak mocnego filtra, dobre światło.";
 "verify.filter.yes" = "Mocny filtr lub efekt zmienia twarz. Zrób selfie bez filtra.";
+"verify.first.body" = "Pierwszego zdjęcia nie udało się porównać. Ustaw zdjęcie %d jako pierwsze, a otrzymasz znak.";
+"verify.first.title" = "Prawie gotowe";
 "verify.footer" = "AI może się mylić. „Nie potwierdzono” znaczy tylko, że tym razem porównanie nie wystarczyło.";
 "verify.intro.demo" = "W tej wersji AI do zdjęć nie jest jeszcze podłączona. Zobaczysz przykładowy wynik: bez selfie, bez wysyłania i bez przyznania znaku.";
-"verify.intro.sent" = "Wysyłane są selfie i maksymalnie trzy zdjęcia profilowe. Najpierw aplikacja prosi o zgodę. Selfie nie jest zapisywane.";
+"verify.intro.sent" = "Wysyłane są selfie i maksymalnie trzy zdjęcia profilowe. Najpierw aplikacja prosi o zgodę. Aplikacja nie zapisuje selfie; usługa AI może je krótko przechowywać.";
 "verify.level.a11y" = "Poziom pewności: %@";
 "verify.light.bad" = "Światło lub ostrość nie wystarczają do pewnego porównania.";
 "verify.newSelfie" = "Nowe selfie";
@@ -350,7 +361,7 @@
 "core.consent.agree" = "Zgadzam się, oceń zdjęcia";
 "core.consent.control.detail" = "Zgodę możesz w każdej chwili wycofać w profilu.";
 "core.consent.control.title" = "To Ty decydujesz";
-"core.consent.details.text" = "Dołączane są tylko rodzaj oceny, liczba zdjęć i język odpowiedzi. Przesyłanie służy wyłącznie ocenie; zgodnie z warunkami usługi zapytania nie są wykorzystywane do trenowania AI. Jak długo usługa je przechowuje, wyjaśnia jej polityka prywatności.";
+"core.consent.details.text" = "Dołączane są: nazwa aplikacji, rodzaj oceny, liczba zdjęć, język odpowiedzi, język i kraj Twojego iPhone’a, usługa, na którą się zgodzono, oraz losowy identyfikator urządzenia. Identyfikator chroni przed nadużyciami i zostaje w pęku kluczy tego iPhone’a także po usunięciu danych lub aplikacji. Przesyłanie służy wyłącznie ocenie; zgodnie z warunkami usługi zapytania nie są wykorzystywane do trenowania AI. Jak długo usługa je przechowuje, wyjaśnia jej polityka prywatności.";
 "core.consent.fine" = "Bez Twojej zgody żadne zdjęcie nie zostanie wysłane.";
 "core.consent.keep.detail" = "Nie zapisujemy Twojego zdjęcia. Zgodnie ze swoimi warunkami usługa AI nie wykorzystuje zapytań do trenowania i może je krótko przechowywać, aby wykrywać nadużycia.";
 "core.consent.local.title" = "Wyniki zostają na Twoim iPhonie";
@@ -359,7 +370,7 @@
 "core.consent.stays.title" = "Wynik zostaje na Twoim iPhonie";
 "core.consent.title" = "Najpierw: tak oceniane są Twoje zdjęcia";
 "core.consent.what.lead" = "Zaszyfrowane, bez danych o lokalizacji i aparacie.";
-"core.consent.what.title" = "Wysyłane są tylko te zdjęcia";
+"core.consent.what.title" = "Wysyłane są te zdjęcia";
 "core.consent.who.lead" = "Nie zapisujemy Twoich zdjęć. %@ może krótko przechowywać zapytania, aby wykrywać nadużycia.";
 "core.correction.footer" = "Wpisz to, co wiesz lepiej. Potem to samo zdjęcie zostanie przeanalizowane ponownie z uwzględnieniem Twoich danych. Nie zużywa to kolejnej analizy.";
 "core.disclaimer.medical" = "Wszystkie wartości są szacunkowe i nie stanowią porady medycznej. W sprawach zdrowia skontaktuj się z lekarzem.";
@@ -397,7 +408,7 @@
 "core.settings.cancel.helpFree" = "Nie masz teraz subskrypcji, więc nic nie zostanie pobrane. Subskrypcje zawierasz i anulujesz zawsze bezpośrednio w Apple: Ustawienia iPhone'a, Twoje imię i nazwisko, Subskrypcje.";
 "core.settings.consent.none" = "Brak zgody na ocenę zdjęć przez %@. Zapytamy przed następną.";
 "core.settings.consent.withdraw" = "Wycofaj zgodę na analizę przez %@";
-"core.settings.delete.message" = "Usunięte zostaną profil ze zdjęciami, plany, zgłoszenia, wiadomości, zablokowane osoby, skargi, filtr, zaplanowane przypomnienia, zgoda i tymczasowe wyniki. Język i wygląd zostają. Subskrypcja trwa, dopóki nie zrezygnujesz w Apple.";
+"core.settings.delete.message" = "Usunięte zostaną profil ze zdjęciami, plany, zgłoszenia, wiadomości, zablokowane osoby, skargi, filtr, zaplanowane przypomnienia, zgoda i tymczasowe wyniki. Język i wygląd zostają. Subskrypcja trwa, dopóki nie zrezygnujesz w Apple. Losowy identyfikator urządzenia dla AI zostaje w pęku kluczy.";
 "core.settings.privacy.body" = "Aplikacja zapisuje profil, plany i wiadomości tylko na tym iPhonie. Zdjęcia trafiają do usługi AI %@ dopiero po Twojej zgodzie, do weryfikacji i porad. My ich nie zapisujemy; usługa może je krótko przechowywać.";
 "core.settings.privacy.title" = "Bez konta, jeszcze bez serwera";
 "core.studio.private" = "Powstaje na Twoim iPhonie. Nic nie jest wysyłane.";
