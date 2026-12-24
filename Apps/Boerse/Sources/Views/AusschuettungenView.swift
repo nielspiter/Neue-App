@@ -71,7 +71,7 @@ struct AusschuettungenView: View {
 
     private func zeige(_ daten: BuchungsDaten) {
         guard let buchung = buchungen.first(where: { $0.daten == daten }) else { return }
-        herkunft = .von(buchung, wert: Rechner.netto(daten))
+        herkunft = .von(buchung, wert: Rechner.netto(daten), feld: nil)
     }
 
     /// Jede Annahme auch als Zahl, nicht nur als Säule.

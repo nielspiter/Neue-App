@@ -40,6 +40,7 @@ struct ErkannteAbrechnung: Equatable {
     var fundstellen: [PruefFeld: [Int]] = [:]
     var zeileKurswert: Int?
     var zeileBrutto: Int?
+    var zeileAusmachend: Int?
     /// Das Datum stand ohne eindeutige Beschriftung da, und der Beleg nennt mehrere: nachfragen.
     var datumUnsicher = false
 
@@ -420,6 +421,7 @@ enum DokumentLeser {
                                                       "zu ihren gunsten", "^gesamt\\b", "gesamtbetrag", "^total\\b", "^gutschrift\\b"],
                                                 in: zeilen, letzte: true)
         ergebnis.ausmachenderBetrag = inHeimGerundet(ausmachend)
+        ergebnis.zeileAusmachend = ergebnis.ausmachenderBetrag == nil ? nil : ausmachend?.zeile.map { nummern[$0] }
         ergebnis.ausmachendInHeim = ausmachend.map { $0.waehrung == heim } ?? false
         if let tabelle, tabelle.danach.count >= 2 {
             if ergebnis.kurs == nil {

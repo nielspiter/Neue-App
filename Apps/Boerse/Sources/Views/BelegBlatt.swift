@@ -24,14 +24,15 @@ struct Herkunft: Identifiable {
     var rechnung: String? = nil
 
     /// Herkunft eines Betrags aus einer Buchung. Handeingaben und alte Belege ohne gespeicherte Zeilen bekommen nie ein nachgemachtes Papier.
-    static func von(_ buchung: Buchung, wert: Double) -> Herkunft {
+    /// `feld`: welcher Wert des Belegs gezeigt wird; `nil` für den Betrag, der auf dem Konto ankam.
+    static func von(_ buchung: Buchung, wert: Double, feld: PruefFeld? = .betrag) -> Herkunft {
         let tag = buchung.datum.local(date: .numeric, time: .omitted)
         let name: String? = buchung.name.isEmpty ? nil : buchung.name
         guard buchung.quelle == .dokument else { return Herkunft(titel: buchung.art.titel, kopf: name, fuss: T("source.hand", tag)) }
         let texte = buchung.belegZeilen.components(separatedBy: "\n").filter { !$0.isEmpty }
         guard !texte.isEmpty else { return Herkunft(titel: buchung.art.titel, kopf: name, fuss: T("source.old", buchung.art.titel, tag)) }
         return Herkunft(zeilen: texte.map(teile), titel: T(buchung.beispiel ? "source.demo" : "source.from", buchung.art.titel, tag), kopf: name,
-                        markiert: index(von: wert, in: texte), rechnung: rechnung(buchung, wert: wert))
+                        markiert: index(von: wert, feld: feld, in: texte), rechnung: rechnung(buchung, wert: wert))
     }
 
     /// Nur wenn die gezeigte Zahl wirklich Stück × Kurs ist; gerundete oder umgerechnete Beträge bekommen keine Rechnung.
@@ -59,13 +60,31 @@ struct Herkunft: Identifiable {
                         summenlinie: zeilen.count - 1)
     }
 
-    /// Zeile, in der die Zahl selbst steht. Umgerechnete Beträge stehen nicht wörtlich da: dann die Betragszeile.
-    static func index(von wert: Double, in zeilen: [String]) -> Int? {
-        if wert > 0, let genau = DokumentLeser.einheitlich(zeilen: zeilen).lastIndex(where: { DokumentLeser.zahlen(in: $0).contains { abs($0 - wert) < 0.005 } }) { return genau }
-        for wort in ["ausmachender", "brutto", "kurswert"] {
-            if let treffer = zeilen.firstIndex(where: { $0.lowercased().contains(wort) }) { return treffer }
+    /// Zeile, aus der die Zahl stammt. Der Leser nennt sie: der Reihe nach das gesuchte Feld, der Betrag der Buchung, der ausmachende Betrag,
+    /// dann Kurs, Gebühr und Steuer, immer nur, wenn der Wert übereinstimmt (auch nach einer Umrechnung). Kennt er sie nicht, gilt eine
+    /// Zeile nur, wenn genau eine diese Zahl enthält. Sonst gibt es keinen Marker statt eines falschen.
+    static func index(von wert: Double, feld: PruefFeld? = .betrag, in zeilen: [String]) -> Int? {
+        guard wert > 0 else { return nil }
+        let e = DokumentLeser.parse(text: zeilen.joined(separator: "\n"))
+        func stelle(_ zahl: Double?, _ zeile: Int?) -> Int? {
+            guard let zahl, let zeile, abs(zahl - wert) < 0.005, zeilen.indices.contains(zeile) else { return nil }
+            return zeile
         }
-        return nil
+        func einzige(_ f: PruefFeld) -> Int? { e.fundstelle(f).count == 1 ? e.fundstelle(f).first : nil }
+        let kurs = stelle(e.kurs, einzige(.kurs)), ausmachend = stelle(e.ausmachenderBetrag, e.zeileAusmachend)
+        let betrag = stelle(e.kurswert, e.zeileKurswert) ?? stelle(e.bruttobetrag, e.zeileBrutto)
+        let zuerst: [Int?]
+        switch feld {
+        case .kurs?: zuerst = [kurs, betrag, ausmachend]
+        case nil: zuerst = [ausmachend, betrag, kurs]
+        default: zuerst = [betrag, ausmachend, kurs]
+        }
+        let rest = [stelle(e.gebuehren, einzige(.gebuehren)), stelle(abs(e.steuern), einzige(.steuern)), stelle(e.quellensteuer, einzige(.quellensteuer))]
+        if let gefunden = (zuerst + rest).compactMap({ $0 }).first { return gefunden }
+        let genau = DokumentLeser.einheitlich(zeilen: zeilen).enumerated().filter { eintrag in
+            DokumentLeser.zahlen(in: eintrag.element).contains { abs($0 - wert) < 0.005 }
+        }
+        return genau.count == 1 ? genau[0].offset : nil
     }
 
     /// Beschriftung links, Zahl mit Währung rechts.

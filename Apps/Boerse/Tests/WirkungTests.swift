@@ -1264,6 +1264,20 @@ final class RundeAchtTests: XCTestCase {
         XCTAssertFalse(geaendert.wieGelesen(.betrag))
     }
 
+    // C1: Auch das Blatt „Aus welchem Beleg“ markiert die Zeile, die der Leser nennt, und sonst keine.
+    func testSavedSlipMarksTheRightLine() {
+        let gleich = ["Stück 1", "Kurs EUR 100,00", "Kurswert EUR 100,00", "Ausmachender Betrag EUR 100,00"]
+        XCTAssertEqual(Herkunft.index(von: 100, in: gleich), 2)
+        XCTAssertEqual(Herkunft.index(von: 100, feld: .kurs, in: gleich), 1)
+        XCTAssertEqual(Herkunft.index(von: 100, feld: nil, in: gleich), 3)
+        let zwei = ["Kurswert EUR 1.100,00", "Provision EUR 4,90", "Börsengebühr EUR 1,50", "Ausmachender Betrag EUR 1.106,40"]
+        XCTAssertNil(Herkunft.index(von: 6.40, in: zwei), "die Summe steht in keiner Zeile")
+        XCTAssertEqual(Herkunft.index(von: 4.90, in: zwei), 1)
+        XCTAssertNil(Herkunft.index(von: 999, in: zwei), "kein Marker statt eines falschen")
+        // Umgerechnet: Die Zahl selbst steht nicht da, ihre Zeile kennt der Leser trotzdem.
+        XCTAssertEqual(Herkunft.index(von: 20, in: ["Bruttobetrag USD 25,00", "Devisenkurs EUR/USD 1,2500", "Ausmachender Betrag EUR 17,00"]), 0)
+    }
+
     // C1: Bei PDFs kommt der Wert aus dem eingebetteten Text, die Lage aus der Texterkennung. Nur wo beide dasselbe nennen, gibt es einen Marker.
     func testEmbeddedTextNeedsTheSameValueOnThePage() {
         let eingebettet = kauf.replacingOccurrences(of: "Kurswert EUR 630,50", with: "Kurswert\nEUR 630,50")

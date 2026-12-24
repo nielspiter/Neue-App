@@ -296,7 +296,7 @@ struct PositionView: View {
         let tag = position.kursStand.local(date: .numeric, time: .omitted)
         if !position.kursVonHand, let buchung = alleBuchungen.first(where: {
             $0.isin.uppercased() == position.isin.uppercased() && $0.art.bewegtStuecke && $0.datum == position.kursStand
-        }) { return .von(buchung, wert: position.letzterKurs) }
+        }) { return .von(buchung, wert: position.letzterKurs, feld: .kurs) }
         return Herkunft(fuss: T("source.price.hand", position.letzterKurs.geld, tag))
     }
 
