@@ -65,3 +65,201 @@ Nach den Bildern geändert, also gebaut ohne Bild: Anführungszeichen je Sprache
 Echtes Mikrofon, Anruf, Sperrbildschirm, 60-Minuten-Aufnahme, Qualität von Abschrift und Zusammenfassung, Kauf bei Apple. **Braucht Inhaber:** Name, Anschrift und E-Mail auf Datenschutz- und Hilfeseite sind noch Platzhalter.
 
 Urteil: Noch nicht freigeben. Gestaltung stark (D1–D6 bestanden), aber Fehler 1–5 vorher beheben, dann Gerätetest mit Anruf und 60 Minuten.
+
+---
+
+# Nachprüfung 24.12.: Wortlaut (Fonotinta): unabhängige Funktionsprüfung
+
+Stand 24.12.2026 · Worktree `/home/user/wt/ton`, Zweig `claude/mitschrift-leitbild`, HEAD 76bbd7ac (App-Code aus 28a20815, danach nur Kern geändert)
+Pfade ohne Zusatz: `Apps/Wortlaut/Sources`. „Views“ = `Apps/Wortlaut/Sources/Views`.
+
+**Wie geprüft:** Quelltext vollständig gelesen, vier Regeln in Python nachgebaut (Rücksprung der Erkennung, Gratis-Zähler, Stimmenfarben, Kontrast), 8 × 308 Texte abgeglichen, 40 Store-Felder nachgezählt, CI-Protokoll gelesen. Nicht gebaut, nicht am iPhone ausprobiert. „geht“ heißt: Weg im Code vollständig, kein Fehler gefunden; bei Mikrofon, Anruf und Sperre bleibt der Gerätetest nötig.
+
+## Urteil
+
+**Noch nicht freigeben, aber deutlich besser als in Lauf 1.** Von den acht Fehlern sind sechs behoben und zwei halb (Nr. 3 Löschen, Nr. 7 „keine Cloud“). Die sechs Gestaltungsaufgaben sind im Code umgesetzt, aber ohne ein einziges neues Bild belegt. Keine versprochene Funktion ist nur Schein.
+
+Der Ton ist gut geschützt. Einen Weg, auf dem fertiger Ton stumm verschwindet, habe ich nicht gefunden, einen Restfall für das ganze Gespräch schon (M5). Beim **Text** und beim **Löschen** gibt es noch echte Fehler: Kurze Sätze können ohne Hinweis verschwinden (M1), und ein gelöschtes Gespräch kann nach „Alles gelöscht“ wieder auftauchen (M2). Dazu kommt die Test-Erinnerung einen Tag zu spät (M3). M1 bis M7 vor dem Einreichen beheben, danach Gerätetest.
+
+**Beleglage**
+- CI 51089281938 auf 28a20815: grün. Die echte Erkennung lief dabei nicht. Der dafür gebaute Test meldet: „de-DE: auf diesem Gerät nicht ohne Internet verfügbar“, ebenso en-US. Er gilt trotzdem als bestanden.
+- **HEAD 76bbd7ac ist mit dieser App nie gebaut** (Commit mit `[skip ci]`, nur örtlich vorhanden).
+- Der wartende TestFlight-Lauf 51664225520 baut 28a20815, also ohne Kern-Änderung und mit allen Mängeln unten.
+- Fotolauf 51182790209 für den neuen Stand: abgebrochen, „Keine Fotos entstanden“. Die Fotos im Repo sind vom 22.12., 06:31 Uhr, also **vor** Einstieg, Bezahlseite, Lücken und Suchvorschlägen in heutiger Form.
+
+## Die acht Fehler aus Lauf 1
+
+| Nr. | Heute | Beleg |
+|---|---|---|
+| 1 Rettung löscht Ton | **behoben** | `Rescue.swift:108-129` setzt daneben zusammen, prüft Länge und Lesbarkeit; Aufräumen erst danach (`:206-212`). Tests `testFailedJoiningKeepsEveryPart`, `testDamagedMainFileIsNeverTrusted`. Restfall: M5 |
+| 2 Neu erstellen verliert Text | **behoben** | `Gaps.swift` `merge` ersetzt nur gelungene Stücke; vorige Fassung zurückholbar (`Models.swift:80-86`). Restfall: M7 |
+| 3 Alles löschen unvollständig | **halb** | `Rescue.swift:321-340` löscht Einträge, Ton, Rettung, Suche und Zwischendateien und prüft nach. Offen: M2 und M6 |
+| 4 Lücken ohne Spur | **behoben**, am Gerät offen | Lücken in Abschrift, Band, Text und PDF; Vorrat 30 s bei höchstens 24 s Wartezeit (`AudioTap.swift:93`); leise Mitteilung ab der ersten Aufnahme (`AlertPermission.swift:19`). SRT nennt Lücken nicht (K6) |
+| 5 Bezahlseite gemischt | **behoben** | eigene `PlusView`, alle Texte über `T(...)`; Test für Französisch. Kein Bild |
+| 6 Falsche Erkennungssprache | **behoben** | `RedoSheet`, `Views/TranscriptView.swift:760-812`; UI-Test bestanden |
+| 7 „Keine Cloud“ zu absolut | **halb** | In der App ergänzt (`me.sheet.backup`, `data.backup`). **Store-Texte in allen 8 Sprachen unverändert**, siehe M4 |
+| 8 Kleineres | **behoben** | Siezen; Zähler überlebt Löschen (`Transcript.swift:182`); Bild `3-start-gratis` vorgesehen |
+
+## Die sechs Gestaltungsaufgaben
+
+| Nr. | Im Code | Beleg |
+|---|---|---|
+| 1 Bezahlseite: 3 Vorteile, Preise, Knopf | umgesetzt | `Views/PlusView.swift:63-125`, Verweise in einer Zeile `:245`. Ob alles auf ein Bild passt, ist unbelegt |
+| 2 Abschrift ohne Namen | umgesetzt | „Wer spricht? Namen vergeben“ `Views/TranscriptView.swift:281-300`; Band in Kopiertinte `Band.swift:41-43` |
+| 3 Einstieg mit Band und Gantari | umgesetzt | `Views/WelcomeView.swift:66-93` |
+| 4 Datum je Sprache | umgesetzt | `L10n.swift:28-34` mit Test |
+| 5 Blasse Zeilen | erfüllt | #6A7280 auf #FAFAFB = 4,65 : 1 (gerechnet), dunkel 6,13 : 1 |
+| 6 Leere Suche und leerer Start | umgesetzt | Vorschläge `Views/SearchView.swift:93-114`, Tipps `Views/ConversationsView.swift:134-143` |
+
+Alle sechs: **kein Bild vom heutigen Stand**, Abnahme daher offen.
+
+## Funktionen
+
+| Funktion | Stufe | Beleg |
+|---|---|---|
+| Aufnahme, Pause, Markieren, Stopp | geht | `Recorder.swift:144-231` |
+| Absturz, leerer Akku | geht | 10-s-Teilstücke `AudioTap.swift:133-145`, Zwischenstand alle 10 s `Recorder.swift:394-418`, Rettung `Rescue.swift:216-258`, Test |
+| Anruf, Siri, Kopfhörer | geht in der Simulation | `Recorder.swift:309-382`. Ob iOS nach einem langen Anruf bei gesperrtem iPhone weiter aufnehmen lässt, zeigt nur das Gerät; danach bleibt eine sichtbare Lücke |
+| Voller Speicher | geht | Start unter 50 MB verweigert, Halt unter 20 MB, Schreibfehler hält an (`Recorder.swift:159, 384-405`), 3 Tests |
+| Speichern des Gesprächs | halb | M5 |
+| Live-Abschrift nur auf dem Gerät | halb | `requiresOnDeviceRecognition = true` `Speech.swift:97`; Textverlust M1 |
+| Neue Erkennung ab iOS 26 | halb | eingebaut, wird in der App aber fast nie angeboten, M8 |
+| Lange Gespräche | halb | Bauart passt; nie mit 60 Minuten geprüft; Risiko M9 |
+| Abschrift neu erstellen | geht | mit Fortschritt und Abbruch, Sprache wählbar; Grenzen M7, K1 |
+| Einzelne Lücke nachholen | geht | `Views/TranscriptView.swift:626-650`, Test |
+| Abspielen, Sprung, Tempo, 15 s | geht | `Player.swift`, `Views/TranscriptView.swift:195-215` |
+| Sprecher von Hand | halb | geht, zerfällt aber nach Sprachwechsel, M10 |
+| Text korrigieren, Titel, Ordner | geht | leerer Absatz bleibt stehen, K2 |
+| Suche mit Sprung | geht | `Transcript.swift:108-135` |
+| Teilen Text, PDF, SRT, Ton | geht | `Export.swift`; K5, K6 |
+| Zusammenfassung ab iOS 26 | geht im Code | abschnittsweise `Summary.swift:61-90`, Fehler sichtbar. Echtes Modell ungeprüft; veraltet nach Neuschreiben, K3 |
+| Ein Gespräch löschen | halb | M6 |
+| Alles löschen | halb | M2 |
+| Sprachwechsel | halb | Texte sofort umgestellt, Stimme „Ich“ nicht (M10); Rettungshinweis geht verloren (K4) |
+| Tageswechsel und Jahreswechsel | halb | M11 |
+| Gratis 3 je Woche | geht | Aufnahme über Mitternacht zählt zum Startzeitpunkt; Doppelzählung nur bei M5 |
+| Kauf | geht im Code | Preis nur von Apple, ohne Preis kein Kauf (`Views/PlusView.swift:222, 278-299`); nie mit Apple-Testkonto gelaufen |
+| Wiederherstellen | halb | M12 |
+| Erinnerung vor Ende der Probezeit | halb | M3 |
+| Hinweis Einwilligung | geht | ab Werk an (`Views/RootView.swift:198-203`), feste Zeile in der Aufnahme |
+| Texte in 8 Sprachen | geht | je 308 Schlüssel, keiner fehlt, alle Platzhalter gleich, keine doppelten; Mikrofon-Erklärungen in 8 Sprachen |
+| Datenschutzseite und Datenschutz-Datei | geht, Betreiber fehlt | stimmt mit dem Code überein; Gründe CA92.1, C617.1, E174.1 passen |
+| Store-Texte | halb | Längen in Ordnung; Aussage M4 |
+| Live-Aktivität, Widget, Kurzbefehl | fehlt | im Soll, im Store nicht behauptet, also kein Täuschungsproblem |
+
+## Mängel
+
+Schwere: **H** = vor dem Einreichen zwingend, **M** = vor dem Einreichen, **K** = klein.
+
+**M1 · H · Kurze Antworten verschwinden ohne Hinweis**
+- Ort: `Assembler.swift:125`. Ein Neubeginn der Erkennung ohne Zeiten wird nur erkannt, wenn vorher mindestens 3 Wörter standen und jetzt höchstens halb so viele kommen.
+- Beispiel (in Python nachgerechnet): „Nein danke“, Pause, dann „Und wann ist der Termin“ ergibt nur „Und wann ist der Termin“. „Zehn Milligramm morgens nüchtern“, dann gleich „Bitte nicht mit Milch“ ergibt nur „Bitte nicht mit Milch“. Es entsteht keine Lücke, weil die Stelle als abgeschrieben gilt (`Recorder.swift:465-466`). Auch „Abschrift neu erstellen“ nutzt dieselbe Regel.
+- Einschränkung: Tritt nur auf, wenn Apples bisherige Erkennung nach einer Pause ohne Endergebnis neu beginnt. Der Code nennt dieses Verhalten selbst (`Assembler.swift:6`). Wie oft es vorkommt, zeigt nur das Gerät. Der Ton bleibt erhalten.
+- Änderung: Zusätzlich als Neubeginn werten, wenn das erste Wort ein anderes ist, die neue Meldung nicht mit dem alten Anfang übereinstimmt und seit der letzten Meldung mindestens 1 Sekunde vergangen ist (`now` liegt vor, Zeit der letzten Meldung mitführen). Im Zweifel den alten Text behalten.
+- Abnahme: Tests mit den zwei Beispielen und mit „Ja“ → „Die Werte sind gut“: alle Wörter da. `testCorrectionReplacesInsteadOfAdding` bleibt grün.
+
+**M2 · H · Gelöschte Aufnahme taucht nach „Alles gelöscht“ wieder auf**
+- Ort: `Rescue.swift:216-248`. `run` liest die Liste einmal, setzt dann im Hintergrund zusammen und legt das Gespräch danach an, ohne zu prüfen, ob es inzwischen gelöscht wurde. `settle` prüft das (`:198`), entfernt aber eine gerade eingesetzte Tondatei nicht.
+- Beispiel: App stürzt bei Minute 90 ab. Nach dem Neustart setzt die App den Ton zusammen. Währenddessen tippt der Nutzer Ich › Alle Gespräche löschen und liest „Alles gelöscht“. Sekunden später steht das Gespräch mit Text wieder in der Liste. Bei zwei wartenden Aufnahmen genügt ein Löschen während der ersten.
+- Änderung: `deleteEverything` und `delete` erhöhen einen Löschzähler. `run` und `settle` merken ihn sich vor dem Zusammensetzen, vergleichen danach und entfernen bei Abweichung Tondatei und Ordner, statt anzulegen. Alternativ das Löschen warten lassen, bis `busy` leer ist.
+- Abnahme: Test mit `join`, das wartet; dazwischen `deleteEverything`. Danach 0 Gespräche und 0 Dateien. Gleicher Test mit zwei wartenden Aufnahmen.
+
+**M3 · H · Erinnerung kommt, wenn die Kündigungsfrist schon endet**
+- Ort: `Views/PlusView.swift:317-318, 332`: Tag `trialDays - 1`.
+- Beispiel: Kauf 24.12. um 20 Uhr, 7 Tage gratis. Die Mitteilung kommt am 30.12. um 20 Uhr. Direkt über dem Knopf steht „Kündbar bis 24 Stunden vor Ablauf“, das ist derselbe Zeitpunkt. Wer die Mitteilung abends liest, wird belastet. Der Kern hat genau das eben auf zwei Tage geändert (`Reminders.swift:88-90`), Soll verlangt es ebenfalls (SOLL.md, Bezahlseite).
+- Änderung: an beiden Stellen `Reminders.trialReminderDay(trialDays:)` verwenden.
+- Abnahme: Bei 7 Tagen steht „an Tag 5“ in allen 8 Sprachen, geplant sind 5 × 24 Stunden. Test, der angezeigten und geplanten Tag vergleicht.
+
+**M4 · H · Store-Text sagt mehr, als stimmt**
+- Ort: `docs/store-texte.md`, Werbetext und erster Satz in 8 Sprachen (deutsch Zeile 84 und 102): „Ton und Abschrift verlassen das Gerät nicht: kein Konto, keine Cloud, kein Server.“
+- Widerspruch: Datenblatt und Datenschutzseite sagen richtig, dass Apple Ton und Text bei eingeschalteter iCloud-Sicherung mitsichert.
+- Änderung: „Die App überträgt weder Ton noch Abschrift: kein Konto, kein eigener Server.“ Unter „Privatsphäre“ ergänzen: „Nur Ihre eigene iPhone-Sicherung, z. B. iCloud, enthält die Daten mit.“ Quelle ist `docs/werkzeug/store_texte.py`, auch dort ändern.
+- Abnahme: Kein Text enthält „verlässt das Gerät nicht“ oder „keine Cloud“ ohne den Sicherungs-Satz; alle Längen weiter innerhalb der Grenzen.
+
+**M5 · M · Sicherung wird gelöscht, obwohl das Gespräch nicht gespeichert ist**
+- Ort: `Rescue.swift:206-211` und `Views/RootView.swift:99-111`. Scheitert das Speichern, bleibt das Gespräch nur im Arbeitsspeicher. `run` findet es dort (`:219`) und ruft `settle`. Ohne Änderung an Länge oder Lücken wird nicht gespeichert, die Sicherung aber gelöscht.
+- Beispiel: Speicher voll, eine ältere Aufnahme wartet noch. Neues Gespräch stoppen, Meldung „ließ sich nicht speichern“. Auf „Erneut versuchen“ tippen, während weiter kein Platz ist, dann App beenden. Beim Neustart gibt es keinen Eintrag mehr, der Text ist weg, die Tondatei liegt unauffindbar im Ordner. SwiftData kann zwischendurch selbst speichern, darum selten.
+- Zweite Folge: `Allowance.note` läuft auch beim gescheiterten Speichern (`Views/RootView.swift:101`) und bei der Rettung erneut (`Rescue.swift:249`). Nachgerechnet: ein Gespräch zählt als zwei von drei.
+- Änderung: In `settle` vor `store.clear` immer `context.save()` verlangen, sonst `false`. In `Allowance.note` einen schon gemerkten Zeitpunkt (weniger als 1 Sekunde Abstand) nicht doppelt eintragen.
+- Abnahme: Test mit scheiterndem Speichern und anschließendem `run`: Teilstücke und Zwischenstand bleiben. Zweimal `note` mit demselben Datum ergibt einen Eintrag.
+
+**M6 · M · „Endgültig löschen“ lässt geteilte Kopien liegen**
+- Ort: `Export.swift` `file(...)` legt M4A, PDF, Text und SRT im Zwischenordner ab. `Removal.delete` (`Rescue.swift:309-318`) räumt sie nicht weg, nur „Alles löschen“ tut das.
+- Beispiel: Arztgespräch als Ton teilen, danach das Gespräch löschen. Die vollständige Tondatei „Arzttermin Dr Brandt.m4a“ bleibt, bis iOS irgendwann aufräumt.
+- Änderung: Dateien in `tmp/share/<Kennung des Gesprächs>/` ablegen; beim Schließen des Teilen-Fensters und in `Removal.delete` löschen.
+- Abnahme: Test: exportieren, löschen, Ordner ist weg.
+- Dazu: `Views/TranscriptView.swift:669` verwirft das Ergebnis des Löschens. Schlägt es fehl, erfährt der Nutzer nichts; die Startseite meldet es (`Views/ConversationsView.swift:185`). Gleich behandeln.
+
+**M7 · M · Zweimal neu erstellt: Handkorrekturen unwiederbringlich weg**
+- Ort: `Models.swift:80-86` hebt nur die letzte Fassung auf.
+- Beispiel: Abschrift von Hand korrigiert, neu erstellt in falscher Sprache, dann noch einmal in richtiger. „Vorherige Abschrift zurückholen“ bringt jetzt den Unsinn der ersten Runde zurück, nicht die Korrekturen.
+- Änderung: Fassung mit Handänderungen kennzeichnen und getrennt aufheben oder die letzten drei Fassungen führen; `me`-Datenblatt und Datenschutzseite („vorige Fassung“) anpassen.
+- Abnahme: Test: korrigieren, zweimal ersetzen, die korrigierte Fassung ist zurückholbar.
+
+**M8 · M · Die bessere Erkennung ab iOS 26 wird kaum je benutzt**
+- Ort: `Views/ProfileView.swift:357-361`. Das Laden des neuen Sprachpakets wird nur angeboten, wenn die **alte** Erkennung die Sprache nicht kann. Kann sie es, bleibt es bei der alten (`Speech.swift:66`, `:196`), solange nicht zufällig schon ein Paket da ist.
+- Folge: Gerade für lange Gespräche läuft meist die alte Erkennung mit dem Risiko aus M1. Soll: „ab iOS 26 SpeechAnalyzer“.
+- Änderung: Auf iOS 26 auch dann „Bessere Erkennung für lange Gespräche laden (Paket von Apple)“ anbieten, unter Ich und einmal nach der ersten Aufnahme. Nie ungefragt laden.
+- Abnahme: iPhone mit iOS 26 und Deutsch: Angebot sichtbar, nach dem Laden nutzt die nächste Aufnahme `AnalyzerSession`.
+
+**M9 · M · Vollständigkeit des Tons: feste Toleranz von 1 Sekunde (unsicher, am Gerät prüfen)**
+- Ort: `Rescue.swift:112, 116, 127`. Die Hauptdatei gilt nur als vollständig, wenn sie höchstens 1 s kürzer ist als die Summe der Teilstücke.
+- Rechnung: 60 Minuten sind 360 Teilstücke. Ist jedes beim Lesen nur 2,8 ms länger als geschrieben, kippt die Prüfung; ein einziges AAC-Paket dauert 23 ms. Dann würde nach jedem langen Gespräch unnötig neu zusammengesetzt oder „Ton ist gesichert, aber noch nicht abspielbar“ gemeldet. Verloren geht nichts. Getestet sind höchstens 35 s.
+- Änderung: Hauptdatei auch dann annehmen, wenn sie höchstens 1 s kürzer ist als die mitgezählte Aufnahmezeit (`draft.elapsed`, nach Stopp genau bekannt). Die Summe der Teilstücke nur noch nach einem Absturz als Maß nehmen. Keine größere feste Toleranz, sonst bliebe echter Verlust unbemerkt.
+- Abnahme: Test mit 400 Teilstücken (kurze `partSeconds`): Ergebnis `.ready` ohne Zusammensetzen; eine um 5 s gekürzte Hauptdatei wird weiter abgelehnt.
+
+**M10 · M · Nach dem Sprachwechsel ist „Ich“ ein Fremder**
+- Ort: `Views/TranscriptView.swift:487`, `Band.swift` `voices(in:me:)`, `SearchSuggestions.swift:14`. Gespeichert wird das übersetzte Wort, verglichen wird mit dem Wort der neuen Sprache.
+- Beispiel (nachgerechnet): Band mit „Dr. Brandt“ und „Ich“, App auf Englisch gestellt: „Ich“ wechselt von der eigenen Farbe zur dritten Stimme. In der Auswahl stehen „Me“ und „Ich“, die Suche schlägt „Ich“ als Person vor.
+- Änderung: festen Wert (z. B. `#me`) speichern und nur beim Anzeigen, Suchen und Teilen übersetzen. Vorhandene Einträge mit einem der 8 Wörter beim Lesen als „Ich“ behandeln.
+- Abnahme: Test: Band vor und nach dem Wechsel gleich; „Ich“ nie in den Personenvorschlägen.
+
+**M11 · M · Tag und Jahr**
+- Kein Auffrischen um Mitternacht oder beim Zurückkehren: In `Sources` gibt es keinen Beobachter für den Tageswechsel. „Heute 2 Gespräche“, „Heute“ und „Diese Woche noch 0 gratis“ bleiben am nächsten Morgen stehen, wenn die App nur im Hintergrund war (`Views/ConversationsView.swift:81-88, 154-178`). Das Starten rechnet dagegen richtig.
+- Kein Jahr: Tagesüberschrift, Abschrift und Suche zeigen nie das Jahr (`Views/ConversationsView.swift:175`, `Views/TranscriptView.swift:169`, `Views/SearchView.swift:244`). Gespräche vom 24. Dezember 2026 und 2027 heißen gleich.
+- Änderung: auf `NSCalendarDayChanged` und Wechsel in den Vordergrund neu zeichnen; Jahr zeigen, wenn es nicht das laufende ist.
+- Abnahme: Test der Überschrift mit festem „jetzt“ am 1.1.; Simulator-Uhr über Mitternacht stellen, zurück in die App: „Gestern“.
+
+**M12 · M · Wiederherstellen behauptet ohne Internet „Kein Abo gefunden“**
+- Ort: `Views/ProfileView.swift:118-119`, `Views/PlusView.swift:345`. Beide nutzen `restore()` mit Ja/Nein. Der Kern unterscheidet inzwischen gefunden, nicht gefunden, abgebrochen und nicht erreichbar (`Purchases.swift:136-150`).
+- Beispiel: zahlender Nutzer im Flugmodus auf neuem iPhone liest, er habe kein Abo. Auch wer die Apple-Anmeldung abbricht, liest das.
+- Änderung: `restorePurchases()` verwenden; bei „nicht erreichbar“ eigener Satz in 8 Sprachen, bei Abbruch nichts zeigen.
+- Abnahme: je Ausgang die richtige Meldung.
+
+**M13 · M · Fremde Zugangsdaten im App-Paket**
+- Ort: `project.yml` (`ProxyBaseURL`, `AppSharedSecret`), gefüllt in `.github/workflows/testflight.yml:58-62`. Fonotinta braucht keinen KI-Dienst, liefert aber Adresse und gemeinsames Geheimnis der Foto-Apps lesbar aus und widerspricht damit dem Bild „kein Server“.
+- Änderung: beide Zeilen entfernen; prüfen, dass der Kern mit fehlenden Werten startet.
+- Abnahme: Info.plist im Archiv enthält keinen der beiden Schlüssel; App startet.
+
+**Kleinere Mängel (K)**
+1. **K1** Neu erstellen und Lücke nachholen brechen beim Verlassen der Abschrift stumm ab (`Views/TranscriptView.swift:107-113`). Hinweis „Bitte geöffnet lassen“ oder weiterlaufen lassen. Abnahme: 60-Minuten-Datei, Reiter wechseln, kein stummer Abbruch.
+2. **K2** Leer gespeicherter Absatz bleibt als leere Zeile stehen, und Absätze lassen sich nicht löschen (`Views/TranscriptView.swift:129`). Abnahme: leer sichern entfernt den Absatz nach Rückfrage.
+3. **K3** Nach Neuschreiben oder Korrigieren bleibt die alte Zusammenfassung ohne Hinweis stehen und geht so ins PDF (`:520-527`). Abnahme: Hinweis „Text wurde danach geändert“.
+4. **K4** Sprachwechsel zeichnet die Hauptansicht neu und verliert den Rettungshinweis bis zum nächsten Start (`WortlautApp.swift:51` mit `Views/RootView.swift:15, 21`). Abnahme: Hinweis steht nach dem Wechsel noch da.
+5. **K5** PDF: „Seite 1 von 3“ folgt der iPhone-Sprache, der Rest der App-Sprache (`ReportPDF.swift:110`). Abnahme: App auf Französisch, „Page 1 sur 3“.
+6. **K6** SRT verschweigt Lücken, obwohl `Gaps.swift:3-4` das Gegenteil verspricht (`Export.swift` `srt`). Abnahme: Untertitel mit Lückenhinweis oder Kommentar berichtigen.
+7. **K7** Während „Wird gesichert …“ (bis 3 s) ist „Verwerfen“ noch antippbar (`Views/RecordView.swift:99-108`). Beides zusammen löscht den Ton und speichert das Gespräch trotzdem. Abnahme: Menü in dieser Phase gesperrt.
+8. **K8** Mitteilung bei vollem Speicher sagt „Tippen Sie, um weiter aufzunehmen“ (`Recorder.swift:389` mit `rec.stopped.body`); das geht ohne Platz nicht. Eigener Text.
+9. **K9** Von Hand entfernte Markierungen kommen nach dem Neuerstellen zurück (`Views/TranscriptView.swift:610`).
+10. **K10** Der Test `testSpokenFileIsTranscribed` ist grün, obwohl nichts erkannt wurde. Als „übersprungen“ werten (`XCTSkip`), sonst täuscht das Grün.
+11. **K11** Hilfeseite beschreibt nur das Laden über Diktat, nicht den Knopf in der App ab iOS 26, und nennt weder „Abschrift neu erstellen“ noch die Rettung.
+
+## Unterschied zu den anderen Apps (Apple 4.3)
+
+**Klar verschieden, geringes Risiko.** 28 der 29 Apps gehen vom Foto aus. Keine andere nimmt Gespräche auf, schreibt sie ab, spielt sie ab oder verwaltet sie. Einzige Berührung: GainPlate hat einen Diktierknopf für Mahlzeiten (`Apps/GainPlate/Sources/P1Speech.swift`), speichert aber keinen Ton. Fonotinta hat eigenen Einstieg, eigene Bezahlseite, eigene Ich-Seite, eigene Schrift und das Gesprächsband.
+
+Zu tun: Fonotinta fehlt in der Tabelle `docs/VARIANTEN.md`, obwohl Soll das verlangt. Nach der dortigen Zählung liegt es zu nah an Briefklar (5 von 15 Einstellungen verschieden) und Wiederwert (6 von 15), gefordert sind 7 (nachgezählt). Weil Einstieg und Bezahlseite inzwischen eigene Ansichten sind, ist der sichtbare Abstand größer als die Zahl. Bitte eintragen und so begründen.
+
+## Was den Inhaber braucht
+
+1. **Name, Anschrift und E-Mail** für Datenschutz- und Hilfeseite. Dort stehen Platzhalter; ohne sie nicht einreichen.
+2. **Ein Gerätetest, rund 75 Minuten**, nach Behebung von M1 bis M7, möglichst mit iOS 26:
+   - 60 Minuten aufnehmen, Bildschirm gesperrt. Danach abspielbar, kein Hinweis „noch nicht abspielbar“ (M9).
+   - Bei Minute 2 einen Anruf annehmen und 5 Minuten sprechen. Die Aufnahme läuft danach weiter, oder eine Mitteilung kommt; die Lücke steht im Text.
+   - Kopfhörer verbinden und trennen.
+   - App während der Aufnahme gewaltsam schließen, neu öffnen.
+   - Kurze Antworten mit Pausen sprechen („Nein danke“) und mit dem Text vergleichen (M1).
+3. **Kauf mit Apple-Testkonto** (beide Tarife, Wiederherstellen). Dafür müssen die Abos und die 7 Gratis-Tage bei Apple angelegt sein; der Store-Text verspricht die Gratis-Tage für beide Tarife. Das habe ich nicht prüfen können.
+4. **Name „Fonotinta“**: amtliche Markenprüfung steht noch aus.
+
+Ohne Inhaber lösbar: M1 bis M13, K1 bis K11, neuer Prüflauf für HEAD und neue Fotos.
