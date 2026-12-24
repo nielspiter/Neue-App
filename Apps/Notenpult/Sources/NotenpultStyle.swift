@@ -112,6 +112,12 @@ enum TextFit {
                                                   options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil)
         return max(1, Int((box.height / font.lineHeight).rounded()))
     }
+
+    /// Passt der Text nicht in eine Zeile, genügt sein erster Satz.
+    static func oneLine(_ text: String, _ size: CGFloat, width: CGFloat) -> String {
+        guard self.width(text, size) > width, let end = text.range(of: ". ") else { return text }
+        return String(text[..<end.lowerBound]) + "."
+    }
 }
 
 /// Aussehen: wie das iPhone, immer hell, immer dunkel.

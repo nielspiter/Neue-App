@@ -533,7 +533,7 @@ struct PracticeView: View {
                 .accessibilityIdentifier("practiceLine")
         } else {
             VStack(spacing: small ? 4 : 6) {
-                Text(feedback ?? " ").stil(.body, .medium).lineLimit(1).accessibilityIdentifier("practiceLine")
+                Text(shortFeedback ?? " ").stil(.body, .medium).lineLimit(1).accessibilityIdentifier("practiceLine")
                 PassLine(passes: mine.suffix(6).map { ($0.clean, $0.bpm) }, spacing: 16)
             }
             .padding(.top, small ? 2 : 18)
@@ -546,8 +546,14 @@ struct PracticeView: View {
         if hasProblem {
             problem
         } else {
-            QuestionLine(text: feedback ?? T("practice.question"), history: history(section))
+            QuestionLine(text: shortFeedback ?? T("practice.question"), history: history(section))
         }
+    }
+
+    /// Hier ist nur eine Zeile Platz; VoiceOver sagt immer den ganzen Text.
+    private var shortFeedback: String? {
+        let bounds = UIScreen.main.bounds
+        return feedback.map { TextFit.oneLine($0, 17, width: min(bounds.width, bounds.height) - 2 * Stil.margin) }
     }
 
     private var hasProblem: Bool { metronome.hasFailed || recorder.status == .denied || recorder.status == .failed }

@@ -1456,5 +1456,7 @@ final class WholePieceTests: XCTestCase {
         XCTAssertNil(SectionName.parts("Takte 9–16"))
         XCTAssertGreaterThan(TextFit.lines("Präludium und Fuge Nr. 2 c-Moll BWV 847 aus dem Wohltemperierten Klavier", 28, width: 290), 2)
         XCTAssertEqual(TextFit.lines("Etüde in C", 28, width: 290), 1)
+        XCTAssertEqual(TextFit.oneLine("Sauber im Zieltempo 120. Dieser Abschnitt sitzt.", 17, width: 327), "Sauber im Zieltempo 120.")
+        XCTAssertEqual(TextFit.oneLine("Gut. Weiter mit Tempo 80.", 17, width: 327), "Gut. Weiter mit Tempo 80.")
     }
 }
