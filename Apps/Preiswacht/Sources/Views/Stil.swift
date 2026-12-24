@@ -261,7 +261,9 @@ enum Umbruch {
         let worte = text.split(separator: " ").map(String.init)
         guard worte.count > 2, lang(worte[...]) > breite else { return text }
         let moeglich = (1..<worte.count).map { (stelle: $0, laengste: max(lang(worte[..<$0]), lang(worte[$0...]))) }
-        guard let best = moeglich.min(by: { $0.laengste < $1.laengste }), best.laengste <= breite else { return text }
+        guard let kurz = moeglich.map(\.laengste).min(), kurz <= breite,
+              // Fast gleich gut: lieber die kürzere Zeile oben.
+              let best = moeglich.first(where: { $0.laengste <= min(breite, kurz * 1.05) }) else { return text }
         return worte[..<best.stelle].joined(separator: " ") + "\n" + worte[best.stelle...].joined(separator: " ")
     }
 }

@@ -105,12 +105,12 @@ struct BlattKopf: View {
     init(_ titel: String) { self.titel = titel }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 4) {
+        HStack(alignment: .top, spacing: 0) {
             Titel(titel, allein: false)
             Spacer(minLength: 0)
             // Auf schmalen iPhones braucht der Titel bei sehr großer Schrift den Platz.
             Handlung(title: T("action.cancel"), stil: typeSize.isAccessibilitySize && Screen.width < 390 ? .neben : .text) { dismiss() }
-                .frame(height: mass.line(.titel)).fixedSize()
+                .frame(height: mass.line(.titel)).fixedSize().padding(.leading, 4)
                 .accessibilityIdentifier("cancel")
         }
     }
