@@ -218,7 +218,7 @@ struct ShipmentDetailView: View {
         let wann = tag?.text(now: nav.heute) ?? "", uhrzeit = aktuell?.date.uhrzeit ?? "", name = T(shipment.status.titleKey)
         return SpaltenZeile(links: wann, kurz: tag?.kurz(now: nav.heute)) {
             VStack(alignment: .leading, spacing: 0) {
-                FlexRow(alignment: .firstTextBaseline) {
+                FlexRow(alignment: .firstTextBaseline, spacing: 0) {
                     Menu {
                         Picker(T("detail.status"), selection: stand) {
                             if !ShipmentStatus.selectable.contains(shipment.status) { Text(name).tag(shipment.status) }
@@ -252,10 +252,10 @@ struct ShipmentDetailView: View {
             copied = true
         } label: {
             SpaltenZeile(links: T("detail.numberShort")) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
                     Text(text).font(.system(size: nummerGroesse(text))).foregroundStyle(Palette.text).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 8)
                     Zeichen(name: copied ? "checkmark" : "square.on.square", groesse: 15).foregroundStyle(Palette.neben)
                 }
             }
@@ -278,9 +278,9 @@ struct ShipmentDetailView: View {
     private func nummerGroesse(_ text: String) -> CGFloat {
         let voll = Stil.zeile.satz(stufe).groesse
         guard !gross else { return voll }
-        let platz = Mass.textBreite - Mass.spalte - 8 - 20
+        let platz = Mass.textBreite - Mass.spalte - 8 - 22
         for g in [voll, voll - 2, voll - 3, voll - 4] {
-            if (text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: g)]).width <= platz { return g }
+            if ceil((text as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: g)]).width) <= platz { return g }
         }
         return voll - 2
     }
@@ -343,7 +343,7 @@ private struct VerlaufZeile: View {
         let tag = VerlaufTag(tag: eintrag.date), wann = tag.text(now: nav.heute), name = T(eintrag.status.titleKey)
         SpaltenZeile(links: wann, kurz: tag.kurz(now: nav.heute)) {
             VStack(alignment: .leading, spacing: 0) {
-                FlexRow(alignment: .firstTextBaseline) {
+                FlexRow(alignment: .firstTextBaseline, spacing: 0) {
                     Text(name).schrift(.zeile).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
                     FlexGap()
                     ZeitText(text: eintrag.date.uhrzeit)

@@ -278,13 +278,20 @@ struct UnterText: View {
 struct LageText: View {
     let lage: Lage
     var text: String? = nil
+    @Environment(\.dynamicTypeSize) private var stufe
 
     var body: some View {
         zeile.schrift(.lage).foregroundStyle(Self.farbe(lage.ton))
     }
 
+    /// Bei sehr großer Schrift reicht eine Zeile oft nicht: Dann beginnt die zweite mit „bis“ oder „seit“.
+    private var satz: String {
+        if let text { return text }
+        return stufe.isAccessibilitySize && Stil.lage.breite(lage.text, stufe) > Mass.textBreite ? lage.mitUmbruch() : lage.text
+    }
+
     private var zeile: Text {
-        let worte = Text(text ?? lage.text)
+        let worte = Text(satz)
         return lage.haken ? worte + Text(verbatim: " ") + Text(Image(systemName: "checkmark")) : worte
     }
 

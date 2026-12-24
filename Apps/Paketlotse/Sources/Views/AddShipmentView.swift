@@ -141,6 +141,8 @@ struct AddShipmentView: View {
             .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             Text(T("add.scan.footer")).schrift(.klein).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true).padding(.top, Mass.eng)
+                // Ohne Home-Balken hat der Bildschirm unten keinen eigenen Rand.
+                .padding(.bottom, Mass.niedrig ? 16 : 0)
         }
     }
 
@@ -177,7 +179,7 @@ struct AddShipmentView: View {
             let anderer = T(stufe.isAccessibilitySize ? "add.carrier.other" : "add.carrier.change")
             Kopf(titel: carrierID == nil ? name.zweizeilig : name, unterText: anderer, motiv: .paket(PaketForm(.gleich), band: 0)) {
                 Menu { carrierMenu } label: { WahlWert(text: anderer, stil: .unterzeile, farbe: Palette.neben, links: true) }
-                    .padding(.vertical, stufe.isAccessibilitySize ? 0 : -11)
+                    .padding(.vertical, -11)
             }
             .accessibilityIdentifier("carrierTitle")
             .padding(.top, Mass.titelUnterKopf)

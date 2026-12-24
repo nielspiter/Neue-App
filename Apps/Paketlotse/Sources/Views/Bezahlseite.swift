@@ -295,7 +295,7 @@ struct Bezahlseite: View {
     /// Breite der rechten Spalte: 124, in Sprachen mit längerem Wort so viel wie nötig.
     private var plusSpalte: CGFloat {
         let woerter = core.paywall.benefits.compactMap(\.premiumValue).map { Stil.zeile.breite($0, stufe) }
-        return max(124, (woerter.max() ?? 0) + 16)
+        return max(Mass.niedrig ? 104 : 124, (woerter.max() ?? 0) + 16)
     }
 
     private var vergleich: some View {
@@ -379,7 +379,7 @@ struct Bezahlseite: View {
         .padding(.horizontal, Mass.rand)
         .padding(.top, 12)
         // iPhones mit Home-Taste haben unten keinen eigenen Rand.
-        .padding(.bottom, 8)
+        .padding(.bottom, Mass.niedrig ? 8 : 0)
         .frame(maxWidth: Mass.breiteste)
         .frame(maxWidth: .infinity)
         .background(Palette.grund.ignoresSafeArea(edges: .bottom))

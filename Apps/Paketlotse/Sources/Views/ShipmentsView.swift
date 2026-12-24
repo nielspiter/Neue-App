@@ -52,6 +52,7 @@ struct ShipmentsView: View {
             .accessibilityIdentifier("meButton")
         }
         .frame(minHeight: 44)
+        .padding(.top, Mass.kopfOben)
     }
 
     // MARK: Kopf

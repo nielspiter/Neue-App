@@ -25,8 +25,8 @@ enum Stil {
 
         var font: Font { .system(size: groesse, weight: staerke.font) }
         var uiFont: UIFont { .systemFont(ofSize: groesse, weight: staerke.uiFont) }
-        /// Was zur eigenen Höhe der Schrift noch fehlt, halb darüber und halb darunter.
-        var luft: CGFloat { max(0, zeile - uiFont.lineHeight) }
+        /// Was zur eigenen Höhe der Schrift noch fehlt, halb darüber und halb darunter. Bei großen Titeln etwas weniger als null.
+        var luft: CGFloat { zeile - uiFont.lineHeight }
     }
 
     func satz(_ stufe: DynamicTypeSize) -> Satz {
@@ -43,7 +43,7 @@ enum Stil {
         switch self {
         case .titel: return (.largeTitle, .halbfett, -0.9, 40.0 / 34)
         case .titelKlein: return (.title1, .halbfett, -0.75, 34.0 / 28)
-        case .lage: return (.title3, .halbfett, -0.3, 26.0 / 20)
+        case .lage: return (.title3, .halbfett, 0, 26.0 / 20)
         case .text, .zeile, .unterzeile: return (.body, .normal, 0, 22.0 / 17)
         case .mittel: return (.body, .mittel, 0, 22.0 / 17)
         case .stark, .knopf: return (.body, .halbfett, 0, 22.0 / 17)
@@ -103,7 +103,7 @@ private struct Schrift: ViewModifier {
 
     func body(content: Content) -> some View {
         let s = stil.satz(stufe)
-        content.font(s.font).tracking(s.laufweite).lineSpacing(s.luft).padding(.vertical, s.luft / 2)
+        content.font(s.font).tracking(s.laufweite).lineSpacing(max(0, s.luft)).padding(.vertical, s.luft / 2)
     }
 }
 
@@ -136,11 +136,14 @@ enum Mass {
         return oben > 0 ? oben : niedrig ? 20 : 59
     }
 
+    /// Auf dem kleinen iPhone beginnt die Kopfzeile vier unter der Statusleiste.
+    static var kopfOben: CGFloat { niedrig ? 4 : 0 }
+
     /// Titel ohne Kopfzeile: 72 vom oberen Rand, auf dem kleinen iPhone 30.
     static var titelOben: CGFloat { obenBei(statusleiste) }
     /// Titel unter einer Kopfzeile von 44: 112 vom oberen Rand, auf dem kleinen iPhone 78.
     static var titelUnterKopf: CGFloat { unterKopfBei(statusleiste) }
 
     nonisolated static func obenBei(_ leiste: CGFloat) -> CGFloat { leiste < 40 ? 10 : min(14, max(6, 72 - leiste)) }
-    nonisolated static func unterKopfBei(_ leiste: CGFloat) -> CGFloat { leiste < 40 ? 14 : min(10, max(4, 68 - leiste)) }
+    nonisolated static func unterKopfBei(_ leiste: CGFloat) -> CGFloat { leiste < 40 ? 10 : min(10, max(4, 68 - leiste)) }
 }
