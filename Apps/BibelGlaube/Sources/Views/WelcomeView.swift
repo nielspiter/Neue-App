@@ -17,6 +17,7 @@ struct WelcomeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("q.welcome.title"))
                     .font(AppFont.pageTitle)
+                    .titleSize()
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
@@ -46,6 +47,7 @@ struct WelcomeView: View {
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .statusBarCover()
         .bottomAction {
             Button {
                 Haptics.tap()

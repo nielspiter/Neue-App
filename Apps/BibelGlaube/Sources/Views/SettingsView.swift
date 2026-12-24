@@ -101,7 +101,8 @@ struct SettingsPage: View {
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var isRestoring = false
-    @State private var nothingToRestore = false
+    @State private var showRestoreNotice = false
+    @State private var restoreNotice: (title: String, message: String) = (title: "", message: "")
     @State private var versionTaps = 0
 
     private static let subscriptionID = "subscription"
@@ -154,10 +155,10 @@ struct SettingsPage: View {
         } message: {
             Text(CoreText.current("settings.delete.message"))
         }
-        .alert(CoreText.current("paywall.restore.none.title"), isPresented: $nothingToRestore) {
+        .alert(restoreNotice.title, isPresented: $showRestoreNotice) {
             Button(CoreText.current("common.ok"), role: .cancel) {}
         } message: {
-            Text(CoreText.current("paywall.restore.none.message"))
+            Text(restoreNotice.message)
         }
     }
 
@@ -349,7 +350,11 @@ struct SettingsPage: View {
     private func restore() async {
         isRestoring = true
         defer { isRestoring = false }
-        if await core.purchases.restore() { Haptics.success() } else { nothingToRestore = true }
+        let outcome = await core.purchases.restorePurchases()
+        if outcome == .restored { Haptics.success() }
+        guard let text = PlusText.restoreNotice(outcome) else { return }
+        restoreNotice = text
+        showRestoreNotice = true
     }
 
     /// Begrüßung und Fragebogen noch einmal zeigen; Antworten und alle Einträge bleiben.

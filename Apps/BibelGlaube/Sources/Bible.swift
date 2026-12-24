@@ -433,6 +433,23 @@ enum Bible {
             .replacingOccurrences(of: #"[;,:]\s*$"#, with: "", options: .regularExpression)
     }
 
+    /// Verstext in den Anführungszeichen der App-Sprache.
+    static func quoted(_ text: String, language: String = AppLang.current) -> String {
+        switch language {
+        case "de": return "„\(text)“"
+        case "pl": return "„\(text)”"
+        case "fr": return "«\u{00A0}\(text)\u{00A0}»"
+        case "es", "it": return "«\(text)»"
+        default: return "“\(text)”"
+        }
+    }
+
+    /// Verstext für Listen und Notizen. Manche Ausgaben lassen einzelne Verse aus (die Berean Bible z. B. Matthäus 17,21);
+    /// dann steht das offen da statt einer leeren Zeile.
+    static func textOrNote(_ ref: VerseRef, in translation: Translation) -> String {
+        text(translation)?.text(ref) ?? T("verse.missing")
+    }
+
     /// Lädt eine Übersetzung einmal und hält sie im Speicher.
     static func text(_ translation: Translation) -> BibleText? {
         BibleCache.shared.text(translation)
@@ -565,24 +582,28 @@ enum RefParser {
               let chRange = Range(m.range(at: 2), in: text),
               let chapter = Int(text[chRange]) else {
             // Nur ein Buchname: Kapitel 1.
-            return book(for: text).map { (ChapterRef(book: $0.code, chapter: 1), nil) }
+            guard let info = book(for: text) else { return nil }
+            return (chapter: ChapterRef(book: info.code, chapter: 1), verse: nil)
         }
         guard let info = book(for: String(text[bookRange])), chapter >= 1 else { return nil }
         // Getippt wird, wie es in der gewählten Ausgabe gedruckt ist: „Mal 3,20“ oder „Joel 4“ in der Lutherbibel.
         if let vRange = Range(m.range(at: 3), in: text), let typed = Int(text[vRange]) {
             guard typed >= 1 else { return nil }
             if let ref = Numbering.shared(info.code, chapter, typed, in: translation) {
-                return ref.chapter <= info.chapters ? (ChapterRef(book: info.code, chapter: ref.chapter), ref.verse) : nil
+                guard ref.chapter <= info.chapters else { return nil }
+                return (chapter: ChapterRef(book: info.code, chapter: ref.chapter), verse: ref.verse)
             }
             // Gedruckter Vers ist die Psalm-Überschrift: das Kapitel von oben zeigen.
-            return chapter <= info.chapters ? (ChapterRef(book: info.code, chapter: chapter), nil) : nil
+            guard chapter <= info.chapters else { return nil }
+            return (chapter: ChapterRef(book: info.code, chapter: chapter), verse: nil)
         }
         let top = VerseRef(book: info.code, chapter: chapter, verse: 1)
         if chapter <= info.chapters, Numbering.local(top, in: translation).chapter == chapter {
-            return (ChapterRef(book: info.code, chapter: chapter), nil)
+            return (chapter: ChapterRef(book: info.code, chapter: chapter), verse: nil)
         }
         guard let start = Numbering.shared(info.code, chapter, 1, in: translation), start.chapter <= info.chapters else { return nil }
-        return (ChapterRef(book: info.code, chapter: start.chapter), start.verse > 1 ? start.verse : nil)
+        let verse: Int? = start.verse > 1 ? start.verse : nil
+        return (chapter: ChapterRef(book: info.code, chapter: start.chapter), verse: verse)
     }
 
     /// Wie `parse`, aber nur, wenn es den Vers in der gewählten Übersetzung auch gibt („Joh 3,99“ nicht).

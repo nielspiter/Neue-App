@@ -156,7 +156,7 @@
 "first.start" = "Met dit plan beginnen";
 "first.skip" = "Eerst even rondkijken";
 "reminder.title" = "Tijd voor je Bijbel";
-"reminder.body" = "Je gedeelte van vandaag wacht op je.";
+"reminder.body" = "Heb je zin om vandaag een stukje te lezen?";
 "badge.first_day" = "Eerste leesdag";
 "badge.first_day.d" = "Je hebt voor het eerst gelezen.";
 "badge.streak_7" = "Eén week";
@@ -243,7 +243,7 @@
 "core.settings.privacy.body" = "De app stuurt niets naar ons. Notities, markeringen, gebeden, plannen, leesdagen en laatst gelezen gedeelten staan alleen op deze iPhone. Aankopen lopen via Apple.";
 "core.settings.consent.none" = "Geen AI, geen reclame, geen tracking";
 "core.consent.privacyOf" = "Privacyverklaring lezen";
-"core.settings.delete.message" = "Verwijderd worden markeringen, notities, bladwijzers, gebeden, plannen, leesdagen, gelezen hoofdstukken, badges, laatst gelezen gedeelten en je instellingen, ook de herinnering. De taal van de app en je abonnement blijven. Dit kun je niet ongedaan maken.";
+"core.settings.delete.message" = "Verwijderd worden markeringen, notities, bladwijzers, gebeden, plannen, leesdagen, gelezen hoofdstukken, badges, laatst gelezen gedeelten en je instellingen, ook de herinnering. De taal van de app en je abonnement blijven. Een al geplande herinnering voor het einde van je gratis proefperiode blijft ook. Dit kun je niet ongedaan maken.";
 "core.settings.noFree" = "Lezen, zoeken en markeren blijven gratis";
 "core.settings.getPremium" = "Lucevia Plus bekijken";
 "core.settings.language" = "iPhone-instellingen van de app openen";
@@ -261,10 +261,10 @@
 "plus.fine" = "Wordt automatisch verlengd. Altijd opzegbaar, uiterlijk 24 uur voor het einde.";
 "plus.terms" = "Voorwaarden";
 "plus.compare" = "Gratis en Plus vergeleken";
-"plus.remind" = "We herinneren je met een melding één dag voor de eerste afschrijving.";
-"plus.remindAsk" = "Als je meldingen toestaat, herinneren we je één dag voor de eerste afschrijving.";
+"plus.remind" = "We herinneren je twee dagen voor de eerste afschrijving met een melding.";
+"plus.remindAsk" = "Als je meldingen toestaat, herinneren we je twee dagen voor de eerste afschrijving.";
 "plus.cancel" = "Opzeggen kan altijd rechtstreeks bij Apple, ook tijdens de gratis dagen.";
-"plus.reminderBody" = "Morgen eindigt je gratis proefperiode van Lucevia Plus. Wil je doorgaan, dan hoef je niets te doen.";
+"plus.reminderBody" = "Je gratis proefperiode van Lucevia Plus eindigt over twee dagen. Wil je niet doorgaan? Zeg dan uiterlijk morgen op.";
 "plus.active" = "actief";
 "plus.view" = "Bekijken";
 "plus.manage" = "Abonnement beheren";
@@ -281,6 +281,10 @@
 "core.settings.cancel.help" = "Opzeggen kan altijd rechtstreeks bij Apple. ‘Abonnement beheren’ opent de juiste pagina. Andere weg: iPhone-instellingen, je naam, Abonnementen. Na het opzeggen blijft Lucevia Plus actief tot het einde van de betaalde periode.";
 "core.settings.cancel.helpFree" = "Je hebt nu geen abonnement en er wordt niets afgeschreven. Afsluiten en opzeggen gaat altijd rechtstreeks via Apple.";
 "about.footer" = "Alle vertalingen zijn vrij van auteursrecht. De teksten komen uit de genoemde bronnen. We hebben alleen tekens bewerkt: aanhalingstekens, spaties en duidelijke typefouten in het bestand; voetnoten en tussenkopjes zijn weggelaten. Psalmopschriften staan los van het eerste vers.";
+"restore.unreachable" = "App Store niet bereikbaar";
+"verse.missing" = "Niet opgenomen in deze vertaling";
+"first.running" = "Je huidige plan";
+"first.keep" = "Bij dit plan blijven";
 "demo.note" = "God heeft niet gezonden om te oordelen. Dat wil ik onthouden.";
 "demo.prayer" = "Voor mama: herstel";
 "book.GEN" = "Genesis";

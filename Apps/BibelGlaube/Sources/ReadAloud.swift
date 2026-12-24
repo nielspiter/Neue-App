@@ -124,6 +124,7 @@ final class ReadAloud {
     func stop() {
         if state != .idle { engine.stop() }
         state = .idle
+        missingVoice = false
         chapter = nil
         verse = nil
         lines = []

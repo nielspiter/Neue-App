@@ -83,6 +83,7 @@ struct RootView: View {
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.ink)
                     .accessibilityHidden(true)
             }
+            .barSize()
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(Palette.tint)
@@ -146,6 +147,8 @@ struct RootView: View {
         Self.didSeed = true
         DemoData.seed(into: context)
         nav.reader = ChapterRef(book: "JHN", chapter: 3)
+        // `-startTab discover -showPrayers YES`: die Gebetsliste, wie über „Heute“ geöffnet.
+        if ShotArgs.once("showPrayers") { nav.openPrayers() }
         // `-shotReminderBlocked YES`: Zustand nach einem Nein zu Mitteilungen; sonst sauberer Anfang für jedes Bild.
         defaults.set(false, forKey: Prefs.reminderOnKey)
         defaults.set(defaults.bool(forKey: "shotReminderBlocked"), forKey: Prefs.reminderBlockedKey)

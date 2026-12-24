@@ -14,6 +14,14 @@ final class AppNav {
     private(set) var openCount = 0
     /// Der heutige Tag. Wechselt um Mitternacht und beim Zurückkommen in die App, damit nichts von gestern stehen bleibt.
     private(set) var today: Date = Calendar.current.startOfDay(for: CoreClock.now)
+    /// Offener Bereich in „Entdecken“: 0 Themen, 1 Suche, 2 Gebete. Bleibt nach dem Lesen einer Stelle erhalten.
+    var discoverSection = 0
+    /// Geöffnetes Thema in „Entdecken“.
+    var discoverPath: [VerseTopic] = []
+    /// Letzte Suche in der Bibel: Wer von einem Treffer zurückkommt, findet die Liste wieder.
+    var searchQuery = ""
+    /// Geöffneter Plan in „Pläne“ (Kennung).
+    var plansPath: [String] = []
     /// Die Feier „Tag geschafft“ ist offen (danach darf die App nach einer Bewertung fragen).
     var isCelebrating = false
 
@@ -30,7 +38,10 @@ final class AppNav {
     }
 
     /// Reiter wechseln; beim Wechsel in den Leser merkt sich die App, woher man kam.
+    /// Ein Tipp auf den schon offenen Reiter führt an seinen Anfang zurück, wie bei iOS.
     func go(_ id: String) {
+        if id == tab && id == "plans" { plansPath = [] }
+        if id == tab && id == "discover" { resetDiscover() }
         if id == "bible" && tab != "bible" { returnTab = tab }
         tab = id
     }
@@ -43,8 +54,29 @@ final class AppNav {
         go("bible")
     }
 
-    /// Nach „Alle Daten löschen“: keine alte Stelle und kein alter Plan-Tag mehr.
+    /// „Gebetsliste“ auf „Heute“: gleich zu den Gebeten, nicht zu den Themen.
+    func openPrayers() {
+        resetDiscover()
+        tab = "discover"
+        discoverSection = 2
+    }
+
+    /// „Plan wählen“ auf „Heute“: die Liste der Pläne, nicht ein zuletzt geöffneter.
+    func choosePlan() {
+        plansPath = []
+        go("plans")
+    }
+
+    private func resetDiscover() {
+        discoverSection = 0
+        discoverPath = []
+        searchQuery = ""
+    }
+
+    /// Nach „Alle Daten löschen“: keine alte Stelle, keine alte Suche und kein alter Plan-Tag mehr.
     func forgetPlace() {
+        resetDiscover()
+        plansPath = []
         reader = Prefs.lastChapter
         focusVerse = nil
         planContext = nil
@@ -97,6 +129,22 @@ enum AppFont {
     static var pageTitle: Font { head(32, relativeTo: .largeTitle).weight(.bold) }
 }
 
+/// Nebeneinander, bei sehr großer Schrift untereinander: So bricht kein Wort mitten durch.
+struct AdaptiveStack<Content: View>: View {
+    var alignment: VerticalAlignment = .center
+    var spacing: CGFloat = 12
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let layout: AnyLayout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        layout { content }
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// Fläche wie ein Kalenderblatt: Haarlinie, 2 pt Rundung, kein Schatten.
 struct PaperCard: ViewModifier {
     var padding: CGFloat = 16
@@ -135,6 +183,23 @@ extension View {
             }
         }
     }
+
+    /// Deckt den Streifen hinter Uhr und Akkuanzeige ab: Gescrollter Text läuft dort nicht hinein.
+    func statusBarCover() -> some View {
+        overlay(alignment: .top) {
+            Color.clear
+                .frame(height: 1)
+                .background(Palette.paper, ignoresSafeAreaEdges: .top)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// Große Titel wachsen mit, aber nur so weit, dass ein langes Wort noch in eine Zeile passt.
+    func titleSize() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility2) }
+
+    /// Feste Leisten (Kopf, Kapitel, Vorlesen) wachsen wie die von iOS nur wenig mit; der Text dazwischen wächst voll.
+    func barSize() -> some View { dynamicTypeSize(...DynamicTypeSize.xLarge) }
 
     /// Haarlinie unter einer Zeile.
     func hairlineBelow() -> some View {
@@ -204,12 +269,15 @@ struct LineRow: View {
                 .foregroundStyle(Palette.accent)
                 .frame(width: 26)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                if let detail { Text(detail).font(.footnote).foregroundStyle(Palette.muted) }
+            AdaptiveStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                    if let detail { Text(detail).font(.footnote).foregroundStyle(Palette.muted) }
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let value { Text(value).font(.subheadline).foregroundStyle(Palette.muted) }
             }
-            Spacer(minLength: 8)
-            if let value { Text(value).font(.subheadline).foregroundStyle(Palette.muted).lineLimit(1) }
             if chevron {
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                     .accessibilityHidden(true)
@@ -222,13 +290,22 @@ struct LineRow: View {
 
 /// Haupt-Knopf: Indigo, fast eckig, Titelschrift.
 struct InkButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
+    func makeBody(configuration: Configuration) -> some View { InkButtonBody(configuration: configuration) }
+}
+
+/// Gesperrt: ruhige graue Fläche mit gut lesbarer Schrift statt blasser Farbe.
+private struct InkButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        let fill: Color = isEnabled ? Palette.accent.opacity(configuration.isPressed ? 0.8 : 1) : Palette.track
         configuration.label
             .font(AppFont.head(17, relativeTo: .body).weight(.bold))
-            .foregroundStyle(Palette.onAccent)
+            .foregroundStyle(isEnabled ? Palette.onAccent : Palette.muted)
             .padding(.horizontal, 18)
             .frame(minHeight: 44)
-            .background(Palette.accent.opacity(configuration.isPressed ? 0.8 : 1), in: Capsule())
+            .background(fill, in: Capsule())
     }
 }
 
@@ -355,11 +432,17 @@ struct BookShelf: View, Animatable {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("shelf.label", fractions.filter { $0 >= 1 }.count, Bible.books.count))
-        .accessibilityValue(index.map { i in
-            T("shelf.value", Bible.books[i].name, Int((fractions[i] * Double(Bible.books[i].chapters)).rounded()), Bible.books[i].chapters)
-        } ?? "")
+        .accessibilityValue(spokenValue(index, fractions: fractions))
         .accessibilityAddTraits(onOpen == nil ? [] : .isButton)
         .accessibilityAction { open(index) }
+    }
+
+    /// Für VoiceOver: aktuelles Buch mit gelesenen Kapiteln.
+    private func spokenValue(_ index: Int?, fractions: [Double]) -> String {
+        guard let index, Bible.books.indices.contains(index), fractions.indices.contains(index) else { return "" }
+        let book = Bible.books[index]
+        let done = Int((fractions[index] * Double(book.chapters)).rounded())
+        return T("shelf.value", book.name, done, book.chapters)
     }
 
     private func open(_ index: Int?) {
@@ -386,7 +469,7 @@ struct BookShelf: View, Animatable {
                 } else {
                     if isCurrent { context.fill(shape, with: .color(Palette.tint)) }
                     if share > 0 {
-                        let filled = max(4, book.height * share)
+                        let filled: CGFloat = max(4, book.height * CGFloat(share))
                         context.drawLayer { layer in
                             layer.clip(to: shape)
                             layer.fill(Path(CGRect(x: book.minX, y: book.maxY - filled, width: book.width, height: filled)),

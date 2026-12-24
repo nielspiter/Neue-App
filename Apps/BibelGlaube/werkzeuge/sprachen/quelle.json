@@ -791,8 +791,8 @@
  },
  {
   "key": "reminder.body",
-  "de": "Dein heutiger Abschnitt wartet auf dich.",
-  "en": "Today's reading is waiting for you."
+  "de": "Magst du heute ein Stück lesen?",
+  "en": "Would you like to read a little today?"
  },
  {
   "key": "badge.first_day",
@@ -1226,8 +1226,8 @@
  },
  {
   "key": "core.settings.delete.message",
-  "de": "Gelöscht werden Markierungen, Notizen, Lesezeichen, Gebete, Pläne, Lesetage, gelesene Kapitel, Abzeichen, zuletzt gelesene Stellen und deine Einstellungen samt Erinnerung. Die Sprache der App und dein Abo bleiben. Das lässt sich nicht rückgängig machen.",
-  "en": "This deletes highlights, notes, bookmarks, prayers, plans, reading days, chapters read, badges, recently read passages and your settings, including the reminder. The app language and your subscription stay. This cannot be undone."
+  "de": "Gelöscht werden Markierungen, Notizen, Lesezeichen, Gebete, Pläne, Lesetage, gelesene Kapitel, Abzeichen, zuletzt gelesene Stellen und deine Einstellungen samt Erinnerung. Die Sprache der App und dein Abo bleiben. Eine schon geplante Erinnerung vor dem Ende deines Gratis-Tests bleibt auch. Das lässt sich nicht rückgängig machen.",
+  "en": "This deletes highlights, notes, bookmarks, prayers, plans, reading days, chapters read, badges, recently read passages and your settings, including the reminder. The app language and your subscription stay. A reminder already scheduled before the end of your free trial also stays. This cannot be undone."
  },
  {
   "key": "core.settings.noFree",
@@ -1316,13 +1316,13 @@
  },
  {
   "key": "plus.remind",
-  "de": "Wir erinnern dich einen Tag vor der ersten Abbuchung mit einer Mitteilung.",
-  "en": "We'll remind you with a notification one day before the first charge."
+  "de": "Wir erinnern dich zwei Tage vor der ersten Abbuchung mit einer Mitteilung.",
+  "en": "We'll remind you with a notification two days before the first charge."
  },
  {
   "key": "plus.remindAsk",
-  "de": "Wenn du Mitteilungen erlaubst, erinnern wir dich einen Tag vor der ersten Abbuchung.",
-  "en": "If you allow notifications, we'll remind you one day before the first charge."
+  "de": "Wenn du Mitteilungen erlaubst, erinnern wir dich zwei Tage vor der ersten Abbuchung.",
+  "en": "If you allow notifications, we'll remind you two days before the first charge."
  },
  {
   "key": "plus.cancel",
@@ -1331,8 +1331,8 @@
  },
  {
   "key": "plus.reminderBody",
-  "de": "Morgen endet dein Gratis-Test von Lucevia Plus. Wenn du weitermachen möchtest, musst du nichts tun.",
-  "en": "Your Lucevia Plus free trial ends tomorrow. If you want to continue, there is nothing to do."
+  "de": "Dein Gratis-Test von Lucevia Plus endet in zwei Tagen. Wenn du nicht weitermachen möchtest, kündige spätestens morgen.",
+  "en": "Your Lucevia Plus free trial ends in two days. If you don't want to continue, cancel by tomorrow."
  },
  {
   "key": "plus.active",
@@ -1413,6 +1413,26 @@
   "key": "about.footer",
   "de": "Alle Übersetzungen sind gemeinfrei. Die Texte stammen aus den genannten Quellen. Bearbeitet haben wir nur Zeichen: Anführungszeichen, Leerzeichen und offensichtliche Tippfehler der Datei; Fußnoten und Zwischenüberschriften sind weggelassen. Psalm-Überschriften stehen getrennt vom ersten Vers.",
   "en": "All translations are in the public domain. The texts come from the sources named above. We only edited characters: quotation marks, spaces and obvious typing errors in the file; footnotes and section headings are left out. Psalm titles are shown separately from the first verse."
+ },
+ {
+  "key": "restore.unreachable",
+  "de": "App Store nicht erreichbar",
+  "en": "App Store not reachable"
+ },
+ {
+  "key": "verse.missing",
+  "de": "In dieser Übersetzung nicht enthalten",
+  "en": "Not included in this translation"
+ },
+ {
+  "key": "first.running",
+  "de": "Dein laufender Plan",
+  "en": "Your current plan"
+ },
+ {
+  "key": "first.keep",
+  "de": "Bei diesem Plan bleiben",
+  "en": "Stay with this plan"
  },
  {
   "key": "demo.note",

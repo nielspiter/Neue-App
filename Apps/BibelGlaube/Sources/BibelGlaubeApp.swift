@@ -4,7 +4,7 @@ import PhotoCore
 
 @main
 struct BibelGlaubeApp: App {
-    @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+    @State private var core = AppRecipe.makeCore()
     @State private var badges = BadgeStore(badges: Achievements.badges)
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
@@ -29,10 +29,13 @@ struct BibelGlaubeApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
+            // Größer als „Bedienungshilfen 3“ brächen lange Buchnamen mitten im Wort; der Bibeltext lässt sich im Leser
+            // über „Aa“ noch weiter vergrößern.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .id(textVersion)
             .onChange(of: language) { _, _ in
                 badges = BadgeStore(badges: Achievements.badges)
-                core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+                core = AppRecipe.makeCore()
                 textVersion += 1
                 Task { await ReminderPlanner.refresh() }
             }

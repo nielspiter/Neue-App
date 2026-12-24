@@ -30,6 +30,18 @@
 bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPlus YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 26-fertiger-plan -shotStage 2 -seedDemo YES -startTab plans -showPlan anfang5
 21-heute-grosse-schrift -shotStage 2 -seedDemo YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+# Größte Schrift auf allen wichtigen Seiten
+gross-heute -shotStage 2 -seedDemo YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-lesen -shotStage 2 -seedDemo YES -startTab bible -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-vers-werkzeuge -shotStage 2 -seedDemo YES -startTab bible -showTools YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-plaene -shotStage 2 -seedDemo YES -startTab plans -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-entdecken -shotStage 2 -seedDemo YES -startTab discover -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-einstellungen -shotStage 2 -seedDemo YES -startTab me -showSettings YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-tag-geschafft -shotStage 2 -seedDemo YES -startTab today -showDayDone YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-erster-plan -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+27-gebete -shotStage 2 -seedDemo YES -startTab discover -showPrayers YES
 # Sprache der App anders als die des iPhones: Bezahlseite muss mitwechseln
 sfr-8-bezahlseite-iphone-deutsch -shotStage 2 -seedDemo YES -showPlus YES -app.language fr -AppleLanguages (de)
 # Sprachen (App-Store-Fotos je Sprache): -app.language setzt die Sprachwahl der App, -AppleLanguages die der Kern-Bildschirme
@@ -67,5 +79,7 @@ dark
 9-plaene-dunkel -shotStage 2 -seedDemo YES -startTab plans
 9-tag-geschafft-dunkel -shotStage 2 -seedDemo YES -startTab today -showDayDone YES
 9-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
+9-entdecken-dunkel -shotStage 2 -seedDemo YES -startTab discover
+9-gebete-dunkel -shotStage 2 -seedDemo YES -startTab discover -showPrayers YES
 9-einstellungen-dunkel -shotStage 2 -seedDemo YES -startTab me -showSettings YES -shotScrollTo subscription
 9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPlus YES

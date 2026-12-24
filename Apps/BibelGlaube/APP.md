@@ -15,7 +15,7 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
   Mit Abo: mehrere Lesepläne gleichzeitig, Notizen und Gebetsanliegen ohne Grenze, Notizen als Text teilen.
 - Texte: acht vollständige, gemeinfreie Übersetzungen, je Sprache eine (`LIZENZ.md`).
 - Markenzeichen: Bücherregal mit den echten 66 Büchern, Breite nach Länge des Buchs (`BookShelf`, Rechnung `Shelf`).
-- Vorlesen: Stimme des iPhones, ohne Internet; hört auf, wenn die App in den Hintergrund geht (kein Hintergrund-Ton angemeldet).
+- Vorlesen: Stimme des iPhones, ohne Internet; geht auf Pause, wenn die App in den Hintergrund geht (kein Hintergrund-Ton angemeldet).
 - Lesetag und gelesenes Kapitel: letztes Kapitelende gesehen und mindestens 15 Sekunden geöffnet, ganz gehört, im Plan abgehakt oder Vers markiert.
 - Aufbau-Variante: eigene Menüleiste mit fünf Reitern ohne Kamera-Knopf (Leitbild-Menü); Einstieg `planThenMain`; Bezahlseite, Einstellungen und Begrüßung als eigene Seiten (Gründe unten).
   Noch keine Zeile in `docs/VARIANTEN.md` (bitte beim Kern-Strang eintragen lassen).
@@ -26,6 +26,8 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 - Bibeltexte: `tools/bibel/erzeugen.py` schreibt sie aus den Quelldateien, `tools/bibel/pruefen.py` belegt jedes Zeichen (`LIZENZ.md`). Nie von Hand ändern.
 - Markierungen aus der alten Zählung (FR, ES, NL, PL, je ein Vers DE und IT) rechnet `Upgrade` beim ersten Start einmal um (`umrechnung.txt`); fallen zwei auf
   einen Vers, werden Notizen aneinandergehängt. Vorsorge: Alle bisherigen Uploads zu TestFlight sind gescheitert, die alte Fassung lief auf keinem Gerät.
+- Der Start eines Leseplans zählt ebenso als Kalendertag (`PlanEnrollment.startKey`).
+- Schriftgröße: Die App wächst bis „Bedienungshilfen 3“; darüber brächen lange Buchnamen mitten im Wort. Der Bibeltext wächst im Leser über „Aa“ weiter.
 - Lesetage zählen als Kalendertag („2026-12-22“), nicht als Zeitpunkt: Reisen über Zeitzonen unterbrechen die Serie nicht.
 - Texte: nur `werkzeuge/texte.py` und `werkzeuge/sprachen/*.json` ändern, dann `python3 werkzeuge/texte.py`. Französisch und Portugiesisch duzen.
 
@@ -42,11 +44,9 @@ Ordner `Apps/BibelGlaube`, Bundle-ID, Abo-IDs und Web-Adressen behalten den alte
 
 ## Wünsche an den Kern
 - `TabShell` ohne Kamera-Knopf und mit fünf Reitern (die App nutzt bis dahin eine eigene Leiste `BibleTabBar`).
-- `CoreSettingsView`: Zeilen zur KI-Zustimmung und zum KI-Dienst ausblendbar, wenn eine App keine KI nutzt. Bis dahin überschreibt die App die Texte
-  (`AppRecipe.ownCoreKeys`) und trägt die eigene Datenschutzseite als „Dienst“ ein; sonst stünde dort „Ein Foto wird an OpenAI übertragen“.
-- Sprache der Kern-Texte von der App setzbar. Der Kern folgt nur der iPhone-Sprache; die App liest deshalb die Textdatei des Kerns selbst
-  und gibt sie als `AppConfig(texts:)` hinein (`AppRecipe.coreTexts`).
-- Bezahlseite: Datum in der Sprache der App (bei App Französisch und iPhone Deutsch stand dort „le 29. Dezember 2026“), eigene Ansicht statt
+- Erledigt im Kern und hier benutzt: `usesAI: false`, Sprache der Kern-Texte (`CoreText.apply`, Aufruf in `AppRecipe.makeCore`), Seitenfarbe
+  (`theme.page`), Wiederherstellen mit eigenem Ausgang „App Store nicht erreichbar“, Erinnerung zwei Tage vor Ende des Gratis-Tests.
+- Bezahlseite: eigene Ansicht statt
   Kopfsymbol, „Käufe wiederherstellen · Nutzungsbedingungen · Datenschutz“ in einer Zeile, Dunkel-Grund #0B0B0F, Anzeige auch über einer Vollbildseite.
 - Französische Texte siezen, Lucevia duzt: Anrede je App wählbar.
 - Erklärseite im Fragebogen mit eigener Ansicht statt nur Symbol; Abo-Block der Einstellungen ohne farbiges Band und ohne festes Funkelsymbol.

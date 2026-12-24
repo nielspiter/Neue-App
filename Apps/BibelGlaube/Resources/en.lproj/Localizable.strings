@@ -156,7 +156,7 @@
 "first.start" = "Start with this plan";
 "first.skip" = "Just look around first";
 "reminder.title" = "Time for your Bible";
-"reminder.body" = "Today's reading is waiting for you.";
+"reminder.body" = "Would you like to read a little today?";
 "badge.first_day" = "First reading day";
 "badge.first_day.d" = "You read for the first time.";
 "badge.streak_7" = "One week";
@@ -243,7 +243,7 @@
 "core.settings.privacy.body" = "The app sends nothing to us. Notes, highlights, prayers, plans, reading days and recently read passages are stored only on this iPhone. Purchases are handled by Apple.";
 "core.settings.consent.none" = "No AI, no ads, no tracking";
 "core.consent.privacyOf" = "Read the privacy policy";
-"core.settings.delete.message" = "This deletes highlights, notes, bookmarks, prayers, plans, reading days, chapters read, badges, recently read passages and your settings, including the reminder. The app language and your subscription stay. This cannot be undone.";
+"core.settings.delete.message" = "This deletes highlights, notes, bookmarks, prayers, plans, reading days, chapters read, badges, recently read passages and your settings, including the reminder. The app language and your subscription stay. A reminder already scheduled before the end of your free trial also stays. This cannot be undone.";
 "core.settings.noFree" = "Reading, search and highlights stay free";
 "core.settings.getPremium" = "See Lucevia Plus";
 "core.settings.language" = "Open the app’s iPhone settings";
@@ -261,10 +261,10 @@
 "plus.fine" = "Renews automatically. Cancel anytime, at least 24 hours before the period ends.";
 "plus.terms" = "Terms";
 "plus.compare" = "Free and Plus compared";
-"plus.remind" = "We'll remind you with a notification one day before the first charge.";
-"plus.remindAsk" = "If you allow notifications, we'll remind you one day before the first charge.";
+"plus.remind" = "We'll remind you with a notification two days before the first charge.";
+"plus.remindAsk" = "If you allow notifications, we'll remind you two days before the first charge.";
 "plus.cancel" = "You can cancel anytime directly with Apple, even during the free days.";
-"plus.reminderBody" = "Your Lucevia Plus free trial ends tomorrow. If you want to continue, there is nothing to do.";
+"plus.reminderBody" = "Your Lucevia Plus free trial ends in two days. If you don't want to continue, cancel by tomorrow.";
 "plus.active" = "active";
 "plus.view" = "View";
 "plus.manage" = "Manage subscription";
@@ -281,6 +281,10 @@
 "core.settings.cancel.help" = "You can cancel anytime directly with Apple. “Manage subscription” opens the right page. Another way: iPhone Settings, your name, Subscriptions. After cancelling, Lucevia Plus stays active until the end of the paid period.";
 "core.settings.cancel.helpFree" = "You have no subscription right now and are not being charged. You always subscribe and cancel directly with Apple.";
 "about.footer" = "All translations are in the public domain. The texts come from the sources named above. We only edited characters: quotation marks, spaces and obvious typing errors in the file; footnotes and section headings are left out. Psalm titles are shown separately from the first verse.";
+"restore.unreachable" = "App Store not reachable";
+"verse.missing" = "Not included in this translation";
+"first.running" = "Your current plan";
+"first.keep" = "Stay with this plan";
 "demo.note" = "God did not send to condemn. I want to remember that.";
 "demo.prayer" = "For Mum: recovery";
 "book.GEN" = "Genesis";

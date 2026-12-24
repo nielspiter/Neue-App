@@ -782,6 +782,71 @@ final class StorageTests: XCTestCase {
         XCTAssertNotEqual(DailyVerse.ref(for: nav.today), before)
     }
 
+    /// Ein Plan zählt Kalendertage: In einer anderen Zeitzone ist derselbe Plan-Tag dran, vor und nach dem „Aufholen“.
+    func testPlanStartAcrossTimeZones() throws {
+        let berlin = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        let newYork = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        let plan = PlanEnrollment(planID: "psalmen30")
+        plan.startKey = "2026-12-20"
+        for zone in [berlin, newYork] {
+            var cal = Calendar(identifier: .gregorian)
+            cal.timeZone = zone
+            let now = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 7)))
+            let progress = PlanProgress(length: 30, startDate: plan.start(in: zone), completed: [0, 1])
+            XCTAssertEqual(progress.scheduledDay(now: now, calendar: cal), 2, zone.identifier)
+            XCTAssertEqual(progress.behind(now: now, calendar: cal), 0, zone.identifier)
+        }
+        let now = CoreClock.now
+        plan.complete(day: 0)
+        plan.catchUp(now: now)
+        XCTAssertEqual(plan.progress.scheduledDay(now: now), 1)
+        XCTAssertEqual(plan.progress.behind(now: now), 0)
+        XCTAssertEqual(plan.startKey, DayKey.string(plan.startDate))
+    }
+
+    /// Pläne der alten Fassung bekommen beim ersten Start ihren Kalendertag.
+    func testUpgradeFillsPlanStart() throws {
+        let suite = "upgrade.\(UUID().uuidString)"
+        let d = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { d.removePersistentDomain(forName: suite) }
+        let c = try open()
+        let start = Date(timeIntervalSince1970: 1_797_000_000)
+        let plan = PlanEnrollment(planID: "anfang5", startDate: start)
+        plan.startKey = ""
+        c.insert(plan)
+        try c.save()
+        Upgrade.run(in: c, defaults: d, translation: .luther1912)
+        XCTAssertEqual(plan.startKey, DayKey.string(start))
+    }
+
+    /// „Gebetsliste“ öffnet die Gebete, die Suche übersteht das Lesen eines Treffers, und ein Tipp auf den offenen Reiter
+    /// führt an seinen Anfang.
+    func testNavigationKeepsPlace() {
+        let nav = AppNav()
+        nav.openPrayers()
+        XCTAssertEqual(nav.tab, "discover")
+        XCTAssertEqual(nav.discoverSection, 2)
+        nav.discoverSection = 1
+        nav.searchQuery = "Hirte"
+        nav.open(ChapterRef(book: "PSA", chapter: 23), verse: 1)
+        nav.leaveReader()
+        XCTAssertEqual(nav.tab, "discover")
+        XCTAssertEqual(nav.discoverSection, 1)
+        XCTAssertEqual(nav.searchQuery, "Hirte")
+        nav.go("discover")
+        XCTAssertEqual(nav.discoverSection, 0)
+        XCTAssertEqual(nav.searchQuery, "")
+        nav.plansPath = ["anfang5"]
+        nav.choosePlan()
+        XCTAssertEqual(nav.tab, "plans")
+        XCTAssertTrue(nav.plansPath.isEmpty)
+        nav.plansPath = ["anfang5"]
+        nav.searchQuery = "Hirte"
+        nav.forgetPlace()
+        XCTAssertTrue(nav.plansPath.isEmpty)
+        XCTAssertEqual(nav.searchQuery, "")
+    }
+
     /// Zweimal dieselbe Stelle öffnen kommt beide Male an.
     func testOpenCountsEveryJump() {
         let nav = AppNav()
@@ -829,6 +894,27 @@ final class StorageTests: XCTestCase {
         let text = NotesExport.text([mark], translation: .luther1912)
         XCTAssertTrue(text.contains("Also hat Gott die Welt geliebt"))
         XCTAssertTrue(text.contains("Merken"))
+    }
+
+    /// Notiz an einem Vers, den eine Ausgabe auslässt: Das steht offen da, nicht als leere Anführungszeichen.
+    func testVerseMissingInEdition() throws {
+        let place = VerseRef(book: "MAT", chapter: 17, verse: 21)
+        XCTAssertNil(try XCTUnwrap(Bible.text(.bsb)).text(place))
+        XCTAssertEqual(Bible.textOrNote(place, in: .bsb), T("verse.missing"))
+        XCTAssertNotEqual(Bible.textOrNote(place, in: .luther1912), T("verse.missing"))
+        let c = try open()
+        let mark = VerseMark(ref: place)
+        c.insert(mark)
+        mark.note = "Merken"
+        XCTAssertTrue(NotesExport.text([mark], translation: .bsb).contains("\n\(T("verse.missing"))\nMerken"))
+    }
+
+    func testQuotationMarksPerLanguage() {
+        XCTAssertEqual(Bible.quoted("x", language: "de"), "„x“")
+        XCTAssertEqual(Bible.quoted("x", language: "en"), "“x”")
+        XCTAssertEqual(Bible.quoted("x", language: "fr"), "«\u{00A0}x\u{00A0}»")
+        XCTAssertEqual(Bible.quoted("x", language: "it"), "«x»")
+        XCTAssertEqual(Bible.quoted("x", language: "pl"), "„x”")
     }
 }
 
@@ -976,6 +1062,9 @@ final class ReadAloudTests: XCTestCase {
         XCTAssertTrue(audio.missingVoice)
         XCTAssertEqual(audio.state, .idle)
         XCTAssertTrue(speech.spoken.isEmpty)
+        // Der Hinweis gehört zu diesem Kapitel und verschwindet beim Weiterblättern.
+        audio.stop()
+        XCTAssertFalse(audio.missingVoice)
     }
 }
 
@@ -1001,6 +1090,31 @@ final class CoreTextTests: XCTestCase {
             }
         }
         XCTAssertEqual(AppRecipe.config.aiService.name, "Lucevia")
+        XCTAssertFalse(AppRecipe.config.usesAI)
+    }
+
+    /// Erinnerung vor der ersten Abbuchung: zwei Tage vorher, bei ganz kurzem Test keine Zusage.
+    func testTrialReminder() throws {
+        let cal = Calendar.current
+        let now = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 12)))
+        let reminder = PlusText.reminderDate(trialDays: 7, now: now)
+        let charge = PlusText.chargeDay(trialDays: 7, now: now)
+        XCTAssertEqual(cal.dateComponents([.day], from: reminder, to: charge).day, 2)
+        XCTAssertTrue(PlusText.canRemind(trialDays: 7))
+        XCTAssertFalse(PlusText.canRemind(trialDays: 2))
+        XCTAssertFalse(PlusText.canRemind(trialDays: 0))
+    }
+
+    /// „Käufe wiederherstellen“: Ist der App Store nicht erreichbar, behauptet die App nicht, es gebe kein Abo.
+    func testRestoreNotice() {
+        XCTAssertNil(PlusText.restoreNotice(.restored))
+        XCTAssertNil(PlusText.restoreNotice(.cancelled))
+        let none = PlusText.restoreNotice(.notFound)
+        let offline = PlusText.restoreNotice(.unreachable)
+        XCTAssertNotNil(none)
+        XCTAssertNotNil(offline)
+        XCTAssertNotEqual(none?.message, offline?.message)
+        XCTAssertEqual(offline?.title, T("restore.unreachable"))
     }
 
     /// Bezahlseite: Datum in der Sprache der App, und Französisch duzt überall.

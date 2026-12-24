@@ -1,7 +1,8 @@
 import Foundation
 import PhotoCore
 
-/// Vers des Tages: feste, eigene Auswahl; jeder Tag des Jahres zeigt einen anderen Vers.
+/// Vers des Tages: feste, eigene Auswahl von 60 Versen, die auch allein verständlich sind. Kein Vers kommt zweimal
+/// innerhalb von 60 Tagen (außer rund um den Jahreswechsel).
 enum DailyVerse {
     static func ref(for date: Date = CoreClock.now, calendar: Calendar = .current) -> VerseRef {
         let day = calendar.ordinality(of: .day, in: .year, for: date) ?? 1
@@ -24,7 +25,7 @@ enum DailyVerse {
         VerseRef(book: "JHN", chapter: 14, verse: 27),
         VerseRef(book: "ISA", chapter: 40, verse: 31),
         VerseRef(book: "PSA", chapter: 27, verse: 1),
-        VerseRef(book: "LAM", chapter: 3, verse: 23),
+        VerseRef(book: "LAM", chapter: 3, verse: 26),
         VerseRef(book: "PRO", chapter: 3, verse: 5),
         VerseRef(book: "JOS", chapter: 1, verse: 9),
         VerseRef(book: "MAT", chapter: 6, verse: 34),

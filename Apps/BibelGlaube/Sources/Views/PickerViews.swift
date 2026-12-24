@@ -31,6 +31,7 @@ struct BookPickerView: View {
                 Text(T("picker.title"))
                     .font(AppFont.head(22, relativeTo: .title2).weight(.bold))
                     .foregroundStyle(Palette.ink)
+                    .titleSize()
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button { dismiss() } label: {
@@ -273,9 +274,10 @@ struct SearchSheet: View {
     }
 }
 
-/// Suchfeld und Treffer (auch im Reiter „Entdecken“ benutzt).
+/// Suchfeld und Treffer (auch im Reiter „Entdecken“ benutzt). Die letzte Suche bleibt stehen, solange die App läuft.
 struct SearchContent: View {
     let onOpen: (VerseRef) -> Void
+    @Environment(AppNav.self) private var nav
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @State private var query = ""
     @State private var result = BibleText.SearchResult()
@@ -326,6 +328,7 @@ struct SearchContent: View {
         .listSectionSpacing(.compact)
         .paperBackground()
         .onChange(of: query) { _, new in
+            nav.searchQuery = new
             if new.trimmingCharacters(in: .whitespaces).count >= 3 {
                 run()
             } else {
@@ -333,7 +336,11 @@ struct SearchContent: View {
                 result = BibleText.SearchResult()
             }
         }
-        .onAppear { if ShotArgs.once("showSearchDemo") { query = T("demo.search"); run() } }
+        // Andere Übersetzung: dieselbe Suche im neuen Text.
+        .onChange(of: translationRaw) { _, _ in if !searched.isEmpty { run() } }
+        .onAppear {
+            if ShotArgs.once("showSearchDemo") { query = T("demo.search") } else if query.isEmpty { query = nav.searchQuery }
+        }
     }
 
     private var typedPlace: VerseRef? {

@@ -45,6 +45,9 @@ final class Prayer {
 final class PlanEnrollment {
     var planID: String = ""
     var startDate: Date = Date.now
+    /// Kalendertag des Beginns („2026-12-21“): Auf Reisen in eine andere Zeitzone rückt der Plan nicht um einen Tag.
+    /// Leer nur bei Einträgen der alten Fassung (`Upgrade` füllt ihn beim ersten Start).
+    var startKey: String = ""
     /// Abgehakte Tage (0-basiert).
     var completedDays: [Int] = []
     var finishedAt: Date?
@@ -54,6 +57,16 @@ final class PlanEnrollment {
     init(planID: String, startDate: Date = CoreClock.now) {
         self.planID = planID
         self.startDate = startDate
+        startKey = DayKey.string(startDate)
+    }
+
+    /// Mitternacht des Starttags in der Zeitzone, in der das iPhone gerade ist.
+    func start(in zone: TimeZone = .current) -> Date { DayKey.midnight(startKey, zone: zone) ?? startDate }
+
+    /// „Aufholen“: Der nächste offene Tag wird der heutige.
+    func catchUp(now: Date = CoreClock.now) {
+        startDate = progress.caughtUpStart(now: now)
+        startKey = DayKey.string(startDate)
     }
 
     var plan: ReadingPlan? { PlanCatalog.plan(planID) }
@@ -67,12 +80,12 @@ final class PlanEnrollment {
     }
 
     var progress: PlanProgress {
-        PlanProgress(length: plan?.length ?? 0, startDate: startDate, completed: Set(completedDays))
+        PlanProgress(length: plan?.length ?? 0, startDate: start(), completed: Set(completedDays))
     }
 
     func complete(day: Int) {
         if !completedDays.contains(day) { completedDays.append(day) }
-        if progress.isFinished { finishedAt = .now }
+        if progress.isFinished { finishedAt = CoreClock.now }
     }
 
     /// Nimmt einen abgehakten Tag zurück (falsch getippt); der Plan läuft damit weiter.
@@ -146,6 +159,13 @@ enum DayKey {
 
     /// Fester Rechen-Kalender (Weltzeit) für Abstände zwischen Kalendertagen.
     static let calendar: Calendar = gregorian(TimeZone(secondsFromGMT: 0) ?? .current)
+
+    /// Beginn dieses Kalendertags in einer Zeitzone.
+    static func midnight(_ key: String, zone: TimeZone = .current) -> Date? {
+        let p = key.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return nil }
+        return gregorian(zone).date(from: DateComponents(year: p[0], month: p[1], day: p[2]))
+    }
 
     static func date(_ key: String) -> Date? {
         let p = key.split(separator: "-").compactMap { Int($0) }
@@ -243,8 +263,10 @@ enum Upgrade {
 
     private static func fillDayKeys(in context: ModelContext) {
         let old = ((try? context.fetch(FetchDescriptor<ReadingDay>())) ?? []).filter { $0.key.isEmpty }
-        guard !old.isEmpty else { return }
+        let plans = ((try? context.fetch(FetchDescriptor<PlanEnrollment>())) ?? []).filter { $0.startKey.isEmpty }
+        guard !old.isEmpty || !plans.isEmpty else { return }
         for day in old { day.key = day.dayKey }
+        for plan in plans { plan.startKey = DayKey.string(plan.startDate) }
         try? context.save()
     }
 

@@ -15,6 +15,7 @@ struct ReaderView: View {
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @AppStorage(Prefs.fontSizeKey) private var fontSize = 18.0
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
     @Query private var marks: [VerseMark]
     @Query private var enrollments: [PlanEnrollment]
@@ -69,8 +70,8 @@ struct ReaderView: View {
 
     private var column: some View {
         VStack(spacing: 0) {
-            header
-            if let plan = planBanner { plan }
+            header.barSize()
+            if let plan = planBanner { plan.dynamicTypeSize(...DynamicTypeSize.xxLarge) }
             textArea
                 .task(id: ref) {
                     let opened = ref
@@ -89,9 +90,11 @@ struct ReaderView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Palette.tint)
             }
-            if audio.state != .idle { audioBar }
-            chapterBar
+            if audio.state != .idle { audioBar.barSize() }
+            chapterBar.barSize()
         }
+        // Ohne Hintergrund-Ton hält iOS die Stimme mitten im Wort an: lieber ehrlich auf Pause, weiter ab dem Versanfang.
+        .onChange(of: scenePhase) { _, phase in if phase == .background { audio.interrupted() } }
         .onChange(of: audio.state) { _, state in UIApplication.shared.isIdleTimerDisabled = state == .playing }
         .onChange(of: translationRaw) { _, _ in audio.stop() }
         .onChange(of: speechRate) { _, rate in audio.setRate(rate) }
@@ -106,7 +109,8 @@ struct ReaderView: View {
                     selected = []
                     Prefs.setLastChapter(ref)
                     RecentChapters.add(ref)
-                    if audio.state != .idle && audio.chapter != ref { audio.stop() }
+                    // Auch ohne laufenden Ton: Der Hinweis „keine Stimme“ gehört zum alten Kapitel.
+                    if audio.chapter != ref { audio.stop() }
                     guard let verse = nav.focusVerse else {
                         proxy.scrollTo("top", anchor: .top)
                         return
@@ -135,7 +139,7 @@ struct ReaderView: View {
             }
             if let title = Bible.text(translation)?.title(ref.book, ref.chapter) {
                 Text(title)
-                    .font(AppFont.scripture(max(15, fontSize - 3)))
+                    .font(AppFont.scripture(CGFloat(max(15, fontSize - 3))))
                     .foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, 4)
@@ -407,7 +411,7 @@ struct ReaderView: View {
         let shown = Numbering.continuesPrevious(place, in: translation) ? "" : Numbering.shortLabel(place, in: translation) + " "
         let isSpoken = audio.verse == number
         let numberText = Text(shown).font(.system(size: 12 * scale, weight: .bold)).baselineOffset(6 * scale).foregroundColor(Palette.accent)
-        var line = numberText + Text(text).font(AppFont.scripture(fontSize)).foregroundColor(Palette.ink)
+        var line = numberText + Text(text).font(AppFont.scripture(CGFloat(fontSize))).foregroundColor(Palette.ink)
         if mark?.hasNote == true {
             line = line + Text("  ") + Text(Image(systemName: "note.text")).foregroundColor(Palette.accent)
         }
@@ -531,10 +535,11 @@ struct ReaderView: View {
                     .font(.footnote)
                     .foregroundStyle(Palette.muted)
                     .lineLimit(1)
-                    .fixedSize()
+                    .minimumScaleFactor(0.7)
+                    .barSize()
             }
             // Bei sehr großer Schrift untereinander statt nebeneinander (Bedingung der Design-Abstimmung).
-            let actions = dynamicTypeSize.isAccessibilitySize
+            let actions: AnyLayout = stacksTools
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
                 : AnyLayout(HStackLayout(spacing: 0))
             actions {
@@ -552,7 +557,7 @@ struct ReaderView: View {
                 ShareLink(item: selectedText) {
                     actionLabel("square.and.arrow.up", T("action.share"))
                 }
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: stacksTools ? .leading : .center)
             }
         }
         .padding(.horizontal, 8)
@@ -566,15 +571,21 @@ struct ReaderView: View {
     private func barAction(_ symbol: String, _ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) { actionLabel(symbol, title) }
             .buttonStyle(.plain)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: stacksTools ? .leading : .center)
     }
 
+    /// Ab hier passen die fünf Wörter nicht mehr nebeneinander.
+    private var stacksTools: Bool { dynamicTypeSize >= .xxLarge }
+
+    /// Symbol über dem Wort; untereinander gestellt steht das Wort neben dem Symbol.
     private func actionLabel(_ symbol: String, _ title: String) -> some View {
-        VStack(spacing: 3) {
-            Image(systemName: symbol).font(.system(size: 20))
-            Text(title).font(.footnote).lineLimit(1).minimumScaleFactor(0.8)
+        let layout: AnyLayout = stacksTools ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 3))
+        return layout {
+            Image(systemName: symbol).font(.system(size: 20)).frame(width: 28).accessibilityHidden(true)
+            Text(title).font(stacksTools ? .body : .footnote).lineLimit(1).minimumScaleFactor(0.8)
         }
         .foregroundStyle(Palette.ink)
+        .padding(.leading, stacksTools ? 8 : 0)
         .frame(minWidth: 52, minHeight: 48)
         .contentShape(Rectangle())
     }
@@ -668,7 +679,7 @@ struct NoteEditor: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
-                Text(Bible.text(translation)?.text(ref) ?? "")
+                Text(Bible.textOrNote(ref, in: translation))
                     .font(AppFont.scripture(17))
                     .foregroundStyle(Palette.muted)
                     .lineLimit(6)
@@ -697,6 +708,12 @@ struct NoteEditor: View {
             }
         }
         .tint(Palette.accent)
+        // Geänderte Notiz: Herunterwischen verwirft nichts, dafür gibt es „Abbrechen“ und „Sichern“.
+        .interactiveDismissDisabled(isChanged)
+    }
+
+    private var isChanged: Bool {
+        draft.trimmingCharacters(in: .whitespacesAndNewlines) != (existing?.note ?? "")
     }
 
     private func save() {

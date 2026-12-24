@@ -31,6 +31,27 @@ enum PlusText {
     static func charge(trialDays: Int, now: Date = CoreClock.now) -> String {
         T("plus.charge", trialDays, day(chargeDay(trialDays: trialDays, now: now)))
     }
+
+    /// Zusage nur, wenn die Mitteilung wirklich zwei Tage vor der Abbuchung kommen kann (Apple verlangt die Kündigung
+    /// spätestens 24 Stunden vorher).
+    static func canRemind(trialDays: Int) -> Bool { trialDays > 2 }
+
+    /// Zeitpunkt der Mitteilung: derselbe Tag, den auch der Kern rechnet.
+    static func reminderDate(trialDays: Int, now: Date = CoreClock.now, calendar: Calendar = .current) -> Date {
+        calendar.date(byAdding: .day, value: Reminders.trialReminderDay(trialDays: trialDays), to: now) ?? now
+    }
+
+    /// Meldung nach „Käufe wiederherstellen“. `nil` = nichts sagen (gefunden oder vom Nutzer abgebrochen).
+    static func restoreNotice(_ outcome: Purchases.RestoreOutcome) -> (title: String, message: String)? {
+        switch outcome {
+        case .restored, .cancelled:
+            return nil
+        case .notFound:
+            return (title: CoreText.current("paywall.restore.none.title"), message: CoreText.current("paywall.restore.none.message"))
+        case .unreachable:
+            return (title: T("restore.unreachable"), message: CoreText.current("paywall.restore.unreachable"))
+        }
+    }
 }
 
 /// Bezahlseite „Lucevia Plus“: Regal, drei Vorteile, beide Preise, Tag der ersten Abbuchung und Knopf auf einem Blick;
@@ -71,6 +92,7 @@ struct PlusPage: View {
                     Text(T("paywall.headline"))
                         .font(AppFont.pageTitle)
                         .foregroundStyle(Palette.ink)
+                        .titleSize()
                         .accessibilityAddTraits(.isHeader)
                         .padding(.top, 10)
                     benefits.padding(.top, 10)
@@ -96,6 +118,7 @@ struct PlusPage: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+        .statusBarCover()
         .overlay(alignment: .topTrailing) { closeButton }
         .paperBackground()
         .tint(Palette.accent)
@@ -118,6 +141,8 @@ struct PlusPage: View {
                 .frame(width: 44, height: 44)
                 .background(Palette.paper.opacity(0.9), in: Circle())
         }
+        // Das Kreuz bleibt auch bei größter Schrift in seinem Kreis.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .buttonStyle(.plain)
         .padding(.trailing, 12)
         .padding(.top, 4)
@@ -206,11 +231,18 @@ struct PlusPage: View {
         }
     }
 
+    /// „7 Tage gratis testen“ oder „günstiger pro Monat“, sonst nichts.
+    private func offerDetail(_ offer: PlusOffer) -> String? {
+        if offer.trialDays > 0 {
+            return CoreText.current("plan.trialNote").replacingOccurrences(of: "%d", with: "\(offer.trialDays)")
+        }
+        return offer.isCheaper ? CoreText.current("plan.cheaperPerMonth") : nil
+    }
+
     private func offerRow(_ offer: PlusOffer) -> some View {
         let on = offer.id == selected?.id
-        let detail = offer.trialDays > 0 ? CoreText.current("plan.trialNote").replacingOccurrences(of: "%d", with: "\(offer.trialDays)")
-            : offer.isCheaper ? CoreText.current("plan.cheaperPerMonth") : nil
-        let layout = typeSize.isAccessibilitySize
+        let detail = offerDetail(offer)
+        let layout: AnyLayout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
         return Button {
             Haptics.tick()
@@ -263,8 +295,10 @@ struct PlusPage: View {
                 Text(T("plus.compare")).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
-                Text(CoreText.current("paywall.col.free")).font(.footnote).foregroundStyle(Palette.muted).frame(width: 60)
-                Text("Plus").font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent).frame(width: 60)
+                Text(CoreText.current("paywall.col.free")).font(.footnote).foregroundStyle(Palette.muted)
+                    .lineLimit(1).minimumScaleFactor(0.6).frame(width: 60)
+                Text("Plus").font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
+                    .lineLimit(1).minimumScaleFactor(0.6).frame(width: 60)
             }
             .frame(minHeight: 44)
             .hairlineBelow()
@@ -282,13 +316,14 @@ struct PlusPage: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 factRow("book", T("paywall.free"))
-                if let days = selected?.trialDays, days > 1, promise != .none {
+                if let days = selected?.trialDays, PlusText.canRemind(trialDays: days), promise != .none {
                     factRow("bell", T(promise == .sure ? "plus.remind" : "plus.remindAsk"))
                 }
                 factRow("xmark.circle", T("plus.cancel"))
             }
             .padding(.top, 16)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     // MARK: Kaufbereich
@@ -329,8 +364,8 @@ struct PlusPage: View {
         }
         .buttonStyle(.ink)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .opacity(selected == nil ? 0.4 : 1)
-        .disabled(selected == nil || isBusy)
+        .disabled(selected == nil)
+        .allowsHitTesting(!isBusy)
     }
 
     private var finePrint: some View {
@@ -376,7 +411,7 @@ struct PlusPage: View {
 
     private func buy() async {
         // Beispielpreise (nur Bildschirmfotos) lassen sich nicht kaufen.
-        guard let offer = selected, let product = offer.product else { return }
+        guard !isBusy, let offer = selected, let product = offer.product else { return }
         isBusy = true
         defer { isBusy = false }
         do {
@@ -395,21 +430,19 @@ struct PlusPage: View {
         }
     }
 
-    /// Einen Tag vor der ersten Abbuchung eine Mitteilung auf diesem iPhone, wenn Mitteilungen erlaubt werden.
+    /// Zwei Tage vor der ersten Abbuchung eine Mitteilung auf diesem iPhone, wenn Mitteilungen erlaubt werden.
     private func remindBeforeCharge(_ trialDays: Int) async {
-        guard trialDays > 1, await Reminders.requestPermission() else { return }
-        let date = Calendar.current.date(byAdding: .day, value: trialDays - 1, to: CoreClock.now) ?? CoreClock.now
+        guard PlusText.canRemind(trialDays: trialDays), await Reminders.requestPermission() else { return }
+        let date = PlusText.reminderDate(trialDays: trialDays)
         await Reminders.scheduleOnce(id: "core.trial", at: date, title: T("paywall.headline"), body: T("plus.reminderBody"))
     }
 
     private func restore() async {
         isBusy = true
         defer { isBusy = false }
-        if await purchases.restore() {
-            Haptics.success()
-        } else {
-            notice = Notice(title: CoreText.current("paywall.restore.none.title"), message: CoreText.current("paywall.restore.none.message"))
-        }
+        let outcome = await purchases.restorePurchases()
+        if outcome == .restored { Haptics.success() }
+        if let text = PlusText.restoreNotice(outcome) { notice = Notice(title: text.title, message: text.message) }
     }
 }
 

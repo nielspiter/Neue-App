@@ -5,21 +5,23 @@ import PhotoCore
 /// Entdecken: Suche, Verse nach Thema und Gebetsliste (im Grundstil Laudes; keine eigene Variante auf der Entwurfsseite).
 struct DiscoverView: View {
     @Environment(AppNav.self) private var nav
-    @State private var section = 0
 
     var body: some View {
-        NavigationStack {
+        @Bindable var nav = nav
+        NavigationStack(path: $nav.discoverPath) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("tab.discover")).font(AppFont.pageTitle).foregroundStyle(Palette.ink)
+                    .titleSize()
+                    .accessibilityAddTraits(.isHeader)
                     .padding(.horizontal, 20).padding(.top, 8)
-                Picker("", selection: $section) {
+                Picker(T("tab.discover"), selection: $nav.discoverSection) {
                     Text(T("discover.topics")).tag(0)
                     Text(T("discover.search")).tag(1)
                     Text(T("discover.prayers")).tag(2)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 20)
-                switch section {
+                switch nav.discoverSection {
                 case 1:
                     SearchContent { ref in nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) }
                 case 2:
@@ -30,10 +32,11 @@ struct DiscoverView: View {
             }
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: VerseTopic.self) { TopicDetail(topic: $0) }
         }
         .onAppear {
             // Bildschirmfotos: `-seedDemo YES -showDiscover YES` öffnet die Suche.
-            if ShotArgs.once("showDiscover") { section = 1 }
+            if ShotArgs.once("showDiscover") { nav.discoverSection = 1 }
         }
     }
 }
@@ -50,7 +53,7 @@ struct VerseTopic: Identifiable, Hashable {
     static let all: [VerseTopic] = [
         VerseTopic(id: "comfort", symbol: "heart", refs: [r("PSA", 23, 4), r("MAT", 11, 28), r("2CO", 1, 3), r("PSA", 34, 18), r("REV", 21, 4), r("ISA", 66, 13)]),
         VerseTopic(id: "fear", symbol: "shield", refs: [r("ISA", 41, 10), r("JOS", 1, 9), r("PSA", 27, 1), r("2TI", 1, 7), r("1JN", 4, 18), r("PSA", 56, 3)]),
-        VerseTopic(id: "hope", symbol: "sun.max", refs: [r("ROM", 15, 13), r("JER", 29, 11), r("LAM", 3, 23), r("ISA", 40, 31), r("HEB", 11, 1), r("ROM", 5, 5)]),
+        VerseTopic(id: "hope", symbol: "sun.max", refs: [r("ROM", 15, 13), r("JER", 29, 11), r("LAM", 3, 26), r("ISA", 40, 31), r("HEB", 11, 1), r("ROM", 5, 5)]),
         VerseTopic(id: "peace", symbol: "leaf", refs: [r("JHN", 14, 27), r("PHP", 4, 7), r("ISA", 26, 3), r("PSA", 4, 8), r("MAT", 5, 9), r("COL", 3, 15)]),
         VerseTopic(id: "thanks", symbol: "gift", refs: [r("PSA", 103, 2), r("1TH", 5, 18), r("PSA", 118, 24), r("COL", 3, 17), r("PSA", 136, 1), r("EPH", 5, 20)]),
         VerseTopic(id: "love", symbol: "heart.circle", refs: [r("JHN", 3, 16), r("1CO", 13, 4), r("1CO", 13, 13), r("ROM", 8, 38), r("1JN", 4, 8), r("JHN", 15, 13)]),
@@ -67,8 +70,8 @@ struct TopicList: View {
         ScrollView {
             VStack(spacing: 0) {
                 ForEach(VerseTopic.all) { topic in
-                    NavigationLink { TopicDetail(topic: topic) } label: { row(topic) }
-                    .buttonStyle(.plain)
+                    NavigationLink(value: topic) { row(topic) }
+                        .buttonStyle(.plain)
                     .hairlineBelow()
                 }
             }
@@ -138,7 +141,7 @@ struct PrayerList: View {
     var body: some View {
         List {
             Section {
-                HStack {
+                AdaptiveStack(spacing: 8) {
                     TextField(T("prayer.placeholder"), text: $draft,
                               prompt: Text(T("prayer.placeholder")).foregroundStyle(Palette.hint), axis: .vertical)
                         .focused($focused)

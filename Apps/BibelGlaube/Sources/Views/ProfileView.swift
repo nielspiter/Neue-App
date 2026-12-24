@@ -30,6 +30,7 @@ struct ProfileView: View {
                     Text(T("tab.me"))
                         .font(AppFont.pageTitle)
                         .foregroundStyle(Palette.ink)
+                        .titleSize()
                         .accessibilityAddTraits(.isHeader)
                         .padding(.top, 4)
                         .padding(.bottom, 6)
@@ -56,6 +57,7 @@ struct ProfileView: View {
                 .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
+            .statusBarCover()
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showSettings) { SettingsPage() }
@@ -127,11 +129,10 @@ struct ProfileView: View {
     // MARK: Sammlung
 
     private var groupingChips: some View {
-        HStack(spacing: 6) {
+        AdaptiveStack(spacing: 6) {
             Chip(title: T("me.byBook"), on: grouping == .book) { grouping = .book }
             Chip(title: T("me.byDate"), on: grouping == .date) { grouping = .date }
             Chip(title: T("me.byColor"), on: grouping == .color) { grouping = .color }
-            Spacer(minLength: 0)
         }
     }
 
@@ -156,15 +157,19 @@ struct ProfileView: View {
             let colors = Array(Set(items.filter(\.isHighlighted).map { min($0.colorIndex, MarkColor.all.count - 1) })).sorted()
             NavigationLink { MarkEntries(filter: .book(code)) } label: {
                 HStack(spacing: 10) {
-                    Text(Bible.book(code)?.name ?? code)
-                        .font(AppFont.text(16).weight(.semibold))
-                        .foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    HStack(spacing: 3) {
-                        ForEach(colors, id: \.self) { i in ColorDot(index: i) }
+                    AdaptiveStack(spacing: 10) {
+                        Text(Bible.book(code)?.name ?? code)
+                            .font(AppFont.text(16).weight(.semibold))
+                            .foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        HStack(spacing: 3) {
+                            ForEach(colors, id: \.self) { i in ColorDot(index: i) }
+                        }
+                        .accessibilityHidden(true)
+                        Text(T(items.count == 1 ? "me.entries1" : "me.entries", items.count))
+                            .font(.subheadline).foregroundStyle(Palette.muted)
                     }
-                    .accessibilityHidden(true)
-                    Text(T(items.count == 1 ? "me.entries1" : "me.entries", items.count)).font(.subheadline).foregroundStyle(Palette.muted).lineLimit(1)
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                         .accessibilityHidden(true)
                 }
@@ -187,11 +192,13 @@ struct ProfileView: View {
                 NavigationLink { MarkEntries(filter: .color(i)) } label: {
                     HStack(spacing: 10) {
                         ColorDot(index: i, size: 14)
-                        Text(T(MarkColor.nameKeys[i]))
-                            .font(AppFont.text(16).weight(.semibold))
-                            .foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(T(count == 1 ? "me.entries1" : "me.entries", count)).font(.subheadline).foregroundStyle(Palette.muted)
+                        AdaptiveStack(spacing: 10) {
+                            Text(T(MarkColor.nameKeys[i]))
+                                .font(AppFont.text(16).weight(.semibold))
+                                .foregroundStyle(Palette.ink)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Text(T(count == 1 ? "me.entries1" : "me.entries", count)).font(.subheadline).foregroundStyle(Palette.muted)
+                        }
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                             .accessibilityHidden(true)
                     }
@@ -233,7 +240,7 @@ struct ProfileView: View {
             }
             .buttonStyle(.plain)
             .hairlineBelow()
-            NavigationLink { BadgeGrid(store: badges).padding().paperBackground().navigationTitle(T("me.badges")) } label: {
+            NavigationLink { BadgesPage(store: badges) } label: {
                 LineRow(symbol: "rosette", title: T("me.badges"))
             }
             .buttonStyle(.plain)
@@ -249,6 +256,18 @@ struct ProfileView: View {
             .buttonStyle(.plain)
             .hairlineBelow()
         }
+    }
+}
+
+/// Abzeichen, oben beginnend und rollbar (auch bei großer Schrift ganz lesbar).
+struct BadgesPage: View {
+    let store: BadgeStore
+
+    var body: some View {
+        ScrollView { BadgeGrid(store: store).padding(20) }
+            .paperBackground()
+            .navigationTitle(T("me.badges"))
+            .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -287,7 +306,7 @@ struct MarkEntryRow: View {
                             .font(.footnote).foregroundStyle(Palette.muted)
                     }
                 }
-                Text(Bible.text(translation)?.text(mark.ref) ?? "")
+                Text(Bible.textOrNote(mark.ref, in: translation))
                     .font(AppFont.text(15))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(3)
@@ -423,7 +442,7 @@ struct MarkList: View {
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             Text(m.ref.label).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
-                            Text(Bible.text(translation)?.text(m.ref) ?? "").font(AppFont.text(17))
+                            Text(Bible.textOrNote(m.ref, in: translation)).font(AppFont.text(17))
                                 .foregroundStyle(Palette.ink).lineLimit(3)
                             if kind == .notes || m.hasNote {
                                 Text(m.note).font(.callout).foregroundStyle(Palette.muted)
@@ -486,8 +505,9 @@ struct AboutTextsView: View {
 enum NotesExport {
     static func text(_ notes: [VerseMark], translation: Translation) -> String {
         let bible = Bible.text(translation)
-        return notes.sorted { $0.ref < $1.ref }.map { m in
-            "\(m.ref.label)\n„\(bible?.text(m.ref) ?? "")“\n\(m.note)"
+        return notes.sorted { $0.ref < $1.ref }.map { (m: VerseMark) -> String in
+            let verse = bible?.text(m.ref).map { Bible.quoted($0) } ?? T("verse.missing")
+            return "\(m.ref.label)\n\(verse)\n\(m.note)"
         }.joined(separator: "\n\n")
     }
 }

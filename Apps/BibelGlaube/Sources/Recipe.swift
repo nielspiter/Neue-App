@@ -36,6 +36,8 @@ enum AppRecipe {
             )
         )
         theme.system = .premium
+        // Derselbe Grund wie auf den eigenen Seiten, auch im Dunkeln.
+        theme.page = Palette.paper
         return theme
     }()
 
@@ -57,10 +59,19 @@ enum AppRecipe {
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/bibelglaube/support.html")
         ),
-        // Es gibt keinen KI-Dienst: Der Kern nennt hier sonst OpenAI. Der Verweis führt auf die eigene Datenschutzseite.
+        // Es gibt keinen KI-Dienst (`usesAI: false`); damit der Kern nirgends einen fremden nennt, steht hier die App selbst.
         aiService: AIService(name: "Lucevia", privacy: URL(string: "https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html")!),
-        texts: coreTexts()
+        texts: coreTexts(),
+        usesAI: false
     ) }
+
+    /// Kern in der Sprache der App: Texte, Datum und Zahlen. Vor dem Zeichnen und nach jedem Sprachwechsel aufrufen.
+    @MainActor
+    static func makeCore() -> CoreServices {
+        let language = AppLang.current
+        CoreText.apply(language: language, overrides: coreTexts(language))
+        return CoreServices(config: config, paywall: paywall)
+    }
 
     /// Eigene Wortlaute für Kern-Texte, die von Fotos und Auswertungen sprechen (Schlüssel „core.<Kern-Schlüssel>“).
     static let ownCoreKeys = [
@@ -70,8 +81,8 @@ enum AppRecipe {
         "onboarding.price.nofree", "onboarding.price.nofree.trial", "onboarding.price.nofree.unknown"
     ]
 
-    /// Alle Kern-Texte in der Sprache der App. Der Kern selbst folgt nur der iPhone-Sprache; ohne diesen Schritt stünde die
-    /// Bezahlseite nach einem Sprachwechsel in der App weiter in der alten Sprache (Wunsch an den Kern in APP.md).
+    /// Alle Kern-Texte in der Sprache der App. Die Datei des Kerns wird gelesen, damit das Abo überall
+    /// „Lucevia Plus“ heißt statt „Premium“.
     static func coreTexts(_ language: String = AppLang.current) -> [String: String] {
         var texts: [String: String] = [:]
         if let core = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle").flatMap(Bundle.init(url:)),

@@ -40,6 +40,7 @@ struct TodayView: View {
             .padding(.top, 6)
             .padding(.bottom, 8)
         }
+        .statusBarCover()
         .bottomAction { mainButton }
         .onChange(of: finished?.id) { _, id in nav.isCelebrating = id != nil }
         .fullScreenCover(item: $finished) { done in
@@ -54,34 +55,7 @@ struct TodayView: View {
     // MARK: Kopf mit großer Tageszahl
 
     private var header: some View {
-        let now = nav.today
-        let streak = ReadingStats.streak(readingDays, now: now)
-        return HStack(alignment: .center, spacing: 14) {
-            Text(now.formatted(.dateTime.day().locale(AppLang.locale)))
-                .font(AppFont.head(64, relativeTo: .largeTitle).weight(.bold))
-                .foregroundStyle(Palette.accent)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(now.formatted(.dateTime.weekday(.wide).locale(AppLang.locale)))
-                    .font(AppFont.head(20, relativeTo: .title3).weight(.semibold))
-                    .foregroundStyle(Palette.ink)
-                Text(now.formatted(.dateTime.month(.wide).locale(AppLang.locale)))
-                    .font(AppFont.text(15))
-                    .foregroundStyle(Palette.muted)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // Serie leise: nur Text, keine Flamme als Druckmittel.
-            if streak > 0 {
-                Text(T(streak == 1 ? "streak.days1" : "streak.days", streak))
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.muted)
-                    .multilineTextAlignment(.trailing)
-            }
-        }
-        .padding(.bottom, 14)
-        .hairlineBelow()
-        .accessibilityElement(children: .contain)
+        TodayHeader(day: nav.today, streak: ReadingStats.streak(readingDays, now: nav.today)).titleSize()
     }
 
     // MARK: Tagesvers (links gesetzt, Literata)
@@ -112,7 +86,7 @@ struct TodayView: View {
                     .font(.subheadline)
                     .foregroundStyle(Palette.muted)
                 Spacer(minLength: 8)
-                ShareLink(item: "„\(text)“ — \(ref.label) (\(translation.title))") {
+                ShareLink(item: "\(Bible.quoted(text)) — \(ref.label) (\(translation.title))") {
                     Image(systemName: "square.and.arrow.up")
                         .font(.subheadline.weight(.semibold))
                         .frame(width: 44, height: 44)
@@ -136,7 +110,7 @@ struct TodayView: View {
     private var mainButton: some View {
         let next = nextPart
         return Button {
-            if let next { nav.open(next.chapter, plan: .init(planID: next.plan.id, day: next.day)) } else { nav.go("plans") }
+            if let next { nav.open(next.chapter, plan: .init(planID: next.plan.id, day: next.day)) } else { nav.choosePlan() }
         } label: {
             HStack {
                 Text(next.map { T("today.readPart", $0.chapter.label) } ?? T("today.choosePlan")).lineLimit(1).minimumScaleFactor(0.8)
@@ -163,6 +137,7 @@ struct TodayView: View {
                     .font(AppFont.head(24, relativeTo: .title2).weight(.semibold))
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    .titleSize()
                 shelf(current: next?.book ?? planDay.chapters.last?.book)
                     .padding(.top, 12)
                     .padding(.bottom, 6)
@@ -198,12 +173,13 @@ struct TodayView: View {
             .accessibilityValue(done ? T("week.read") : "")
             .accessibilityAddTraits(done ? .isSelected : [])
             Button { nav.open(chapter, plan: .init(planID: plan.id, day: day)) } label: {
-                HStack {
+                AdaptiveStack(spacing: 8) {
                     Text(chapter.label)
                         .font(AppFont.text(17))
                         .strikethrough(done)
                         .foregroundStyle(done ? Palette.muted : Palette.ink)
-                    Spacer(minLength: 8)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     Text(done ? T("week.read") : T(verses == 1 ? "topic.verses1" : "topic.verses", verses))
                         .font(.footnote)
                         .foregroundStyle(Palette.muted)
@@ -233,10 +209,57 @@ struct TodayView: View {
     // MARK: Gebet (nur als Liste mit Anzahl)
 
     private var prayerRow: some View {
-        Button { nav.go("discover") } label: {
+        Button { nav.openPrayers() } label: {
             LineRow(symbol: "heart", title: T(openPrayers.count == 1 ? "today.prayerList1" : "today.prayerList", openPrayers.count))
         }
         .buttonStyle(.plain)
         .hairlineBelow()
+    }
+}
+
+/// Kopf von „Heute“: große Tageszahl, Wochentag und Monat, die Serie leise daneben (bei sehr großer Schrift darunter).
+private struct TodayHeader: View {
+    let day: Date
+    let streak: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 48
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 14) {
+                Text(day.formatted(.dateTime.day().locale(AppLang.locale)))
+                    .font(.system(size: numberSize, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.accent)
+                    .lineLimit(1)
+                    .fixedSize()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(day.formatted(.dateTime.weekday(.wide).locale(AppLang.locale)))
+                        .font(AppFont.head(20, relativeTo: .title3).weight(.semibold))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text(day.formatted(.dateTime.month(.wide).locale(AppLang.locale)))
+                        .font(AppFont.text(15))
+                        .foregroundStyle(Palette.muted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if !typeSize.isAccessibilitySize { streakText }
+            }
+            if typeSize.isAccessibilitySize { streakText }
+        }
+        .padding(.bottom, 14)
+        .hairlineBelow()
+        .accessibilityElement(children: .contain)
+    }
+
+    /// Serie leise: nur Text, keine Flamme als Druckmittel.
+    @ViewBuilder
+    private var streakText: some View {
+        if streak > 0 {
+            Text(T(streak == 1 ? "streak.days1" : "streak.days", streak))
+                .font(.subheadline)
+                .foregroundStyle(Palette.muted)
+        }
     }
 }

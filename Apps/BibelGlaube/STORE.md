@@ -1,6 +1,6 @@
 # Store-Texte · Lucevia (früher Bibel & Glaube)
 
-Stand 17.12.2026 (Name Lucevia) · Entwurf, noch nicht in App Store Connect eingetragen · Zweig `claude/bibel-leitbild`
+Stand 24.12.2026 (Vorlesen und Vergleichen ergänzt) · Entwurf, noch nicht in App Store Connect eingetragen · Zweig `claude/bibel-leitbild`
 
 **Quellen:** `marke/README.md` (Name Lucevia in allen Sprachen, Untertitel je Sprache), `APP.md`, `SOLL.md`, `LIZENZ.md`, `UEBERGABE.md`, `werkzeuge/texte.py` (App-Namen `NAMEN`, Bildschirmtexte) und
 `werkzeuge/sprachen/*.json`, `Sources/Recipe.swift` (Abos 24,99 €/Jahr, 3,99 €/Monat, 7 Tage Test), `Sources/Models.swift`
@@ -51,7 +51,7 @@ Bibel lesen, still & privat
 
 Jeden Tag ein Stück Bibel: Tagesvers, Leseplan mit Erinnerung, Markierungen und Notizen. Ohne Konto, ohne Werbung, auch ohne Internet lesbar.
 
-**Beschreibung** (3021/4000 Zeichen)
+**Beschreibung** (3168/4000 Zeichen)
 
 ```text
 Lucevia hilft dir, jeden Tag ein Stück in der Bibel zu lesen. In Ruhe und in deinem Tempo.
@@ -66,6 +66,8 @@ LESEN
 • Stelle schnell wählen: Buch und Kapitel antippen oder zum Beispiel „Joh 3,16“ eingeben
 • Schriftgröße einstellen, hell oder dunkel lesen
 • Suche im ganzen Bibeltext
+• Kapitel vorlesen lassen, mit der Stimme deines iPhones
+• Einen Vers in allen acht Übersetzungen vergleichen
 
 VERSE FESTHALTEN
 Tippe einen Vers an: in fünf Farben markieren, Lesezeichen setzen, eine Notiz schreiben, kopieren oder teilen. Unter „Ich“ findest du Markierungen und Notizen wieder, nach Buch geordnet und durchsuchbar.
@@ -80,7 +82,7 @@ DEINE EINTRÄGE
 Du brauchst kein Konto. Notizen, Markierungen, Lesezeichen, Gebete und Pläne werden nur auf diesem iPhone gespeichert und nicht an uns übertragen. Ein Vers oder deine Notizen verlassen das iPhone nur, wenn du sie selbst über „Teilen“ weitergibst.
 
 GRATIS, OHNE ZEITGRENZE
-Die ganze Bibel lesen, Suche, Tagesvers, Markieren, Lesezeichen, tägliche Erinnerung, ein Leseplan zur Zeit, bis zu 5 Notizen und ein Gebetsanliegen.
+Die ganze Bibel lesen, Vorlesen, Übersetzungen vergleichen, Suche, Tagesvers, Markieren, Lesezeichen, tägliche Erinnerung, ein Leseplan zur Zeit, bis zu 5 Notizen und ein Gebetsanliegen.
 
 LUCEVIA PLUS
 • Mehrere Lesepläne gleichzeitig
@@ -130,7 +132,7 @@ Quiet, private Bible reading
 
 A little Bible every day: verse of the day, reading plans with reminders, highlights and notes. No account, no ads, and you can read offline.
 
-**Beschreibung** (2871/4000 Zeichen)
+**Beschreibung** (2996/4000 Zeichen)
 
 ```text
 Lucevia helps you read a little of the Bible every day. Quietly, at your own pace.
@@ -145,6 +147,8 @@ READ
 • Find a passage quickly: tap the book and chapter, or type something like "John 3:16"
 • Adjust the text size, read in light or dark mode
 • Search the whole Bible text
+• Have a chapter read aloud in your iPhone's voice
+• Compare a verse in all eight translations
 
 KEEP VERSES
 Tap a verse to highlight it in one of five colours, add a bookmark, write a note, copy or share it. Under "Me" you'll find your highlights and notes again, sorted by book and searchable.
@@ -159,7 +163,7 @@ YOUR ENTRIES
 You don't need an account. Notes, highlights, bookmarks, prayers and plans are stored only on this iPhone and are not sent to us. A verse or your notes only leave your iPhone when you share them yourself.
 
 FREE, WITH NO TIME LIMIT
-Read the whole Bible, search, verse of the day, highlights, bookmarks, daily reminder, one reading plan at a time, up to 5 notes and one prayer request.
+Read the whole Bible, listen, compare translations, search, verse of the day, highlights, bookmarks, daily reminder, one reading plan at a time, up to 5 notes and one prayer request.
 
 LUCEVIA PLUS
 • Several reading plans at the same time
@@ -209,7 +213,7 @@ Lire la Bible en toute paix
 
 Un peu de Bible chaque jour : verset du jour, plan de lecture avec rappel, surlignages et notes. Sans compte, sans publicité, lisible même hors connexion.
 
-**Beschreibung** (3074/4000 Zeichen)
+**Beschreibung** (3210/4000 Zeichen)
 
 ```text
 Lucevia t'aide à lire un peu de la Bible chaque jour. Au calme, à ton rythme.
@@ -224,6 +228,8 @@ LIRE
 • Trouver un passage rapidement : touche le livre et le chapitre, ou tape par exemple « Jean 3:16 »
 • Taille du texte réglable, lecture en mode clair ou sombre
 • Recherche dans tout le texte biblique
+• Écouter un chapitre, lu par la voix de ton iPhone
+• Comparer un verset dans les huit traductions
 
 GARDER UN VERSET
 Touche un verset : surligne-le en cinq couleurs, ajoute un signet, écris une note, copie-le ou partage-le. Dans « Moi », tu retrouves tes surlignages et tes notes, classés par livre, avec une recherche.
@@ -238,7 +244,7 @@ TES ENTRÉES
 Pas besoin de compte. Tes notes, surlignages, signets, prières et plans sont enregistrés uniquement sur cet iPhone et ne nous sont pas transmis. Un verset ou tes notes ne quittent l'iPhone que si tu les partages toi-même.
 
 GRATUIT, SANS LIMITE DE DURÉE
-Lire toute la Bible, recherche, verset du jour, surlignage, signets, rappel quotidien, un plan de lecture à la fois, jusqu'à 5 notes et une intention de prière.
+Lire toute la Bible, écoute, comparaison des traductions, recherche, verset du jour, surlignage, signets, rappel quotidien, un plan de lecture à la fois, jusqu'à 5 notes et une intention de prière.
 
 LUCEVIA PLUS
 • Plusieurs plans de lecture en même temps
@@ -288,7 +294,7 @@ Leer la Biblia con calma
 
 Un poco de Biblia cada día: versículo del día, plan de lectura con recordatorio, subrayados y notas. Sin cuenta, sin anuncios y también sin conexión.
 
-**Beschreibung** (2884/4000 Zeichen)
+**Beschreibung** (3019/4000 Zeichen)
 
 ```text
 Lucevia te ayuda a leer un poco de la Biblia cada día. Con calma y a tu ritmo.
@@ -303,6 +309,8 @@ LEER
 • Encuentra un pasaje con rapidez: toca el libro y el capítulo o escribe, por ejemplo, «Juan 3:16»
 • Ajusta el tamaño de letra y lee en modo claro u oscuro
 • Búsqueda en todo el texto bíblico
+• Escucha un capítulo leído por la voz de tu iPhone
+• Compara un versículo en las ocho traducciones
 
 GUARDAR VERSÍCULOS
 Toca un versículo para subrayarlo en cinco colores, añadir un marcador, escribir una nota, copiarlo o compartirlo. En «Yo» encuentras tus subrayados y notas, ordenados por libro y con buscador.
@@ -317,7 +325,7 @@ TUS ENTRADAS
 No necesitas cuenta. Tus notas, subrayados, marcadores, oraciones y planes se guardan solo en este iPhone y no se nos envían. Un versículo o tus notas solo salen del iPhone si tú mismo los compartes.
 
 GRATIS, SIN LÍMITE DE TIEMPO
-Leer toda la Biblia, búsqueda, versículo del día, subrayar, marcadores, recordatorio diario, un plan de lectura a la vez, hasta 5 notas y una petición de oración.
+Leer toda la Biblia, escucharla, comparar traducciones, búsqueda, versículo del día, subrayar, marcadores, recordatorio diario, un plan de lectura a la vez, hasta 5 notas y una petición de oración.
 
 LUCEVIA PLUS
 • Varios planes de lectura a la vez
@@ -367,7 +375,7 @@ Leggere la Bibbia in pace
 
 Un po' di Bibbia ogni giorno: versetto del giorno, piano di lettura con promemoria, evidenziazioni e note. Senza account, senza pubblicità, anche offline.
 
-**Beschreibung** (2972/4000 Zeichen)
+**Beschreibung** (3117/4000 Zeichen)
 
 ```text
 Lucevia ti aiuta a leggere un po' di Bibbia ogni giorno. Con calma, con i tuoi tempi.
@@ -382,6 +390,8 @@ LEGGERE
 • Trova un passo in fretta: tocca libro e capitolo oppure scrivi per esempio «Gv 3:16»
 • Dimensione del testo regolabile, lettura in modalità chiara o scura
 • Ricerca in tutto il testo biblico
+• Ascolta un capitolo letto dalla voce del tuo iPhone
+• Confronta un versetto in tutte e otto le traduzioni
 
 CONSERVARE I VERSETTI
 Tocca un versetto per evidenziarlo in cinque colori, aggiungere un segnalibro, scrivere una nota, copiarlo o condividerlo. In «Io» ritrovi evidenziazioni e note, ordinate per libro e con la ricerca.
@@ -396,7 +406,7 @@ LE TUE VOCI
 Non serve un account. Note, evidenziazioni, segnalibri, preghiere e piani sono salvati solo su questo iPhone e non vengono inviati a noi. Un versetto o le tue note lasciano l'iPhone solo se li condividi tu.
 
 GRATIS, SENZA SCADENZA
-Leggere tutta la Bibbia, ricerca, versetto del giorno, evidenziare, segnalibri, promemoria quotidiano, un piano di lettura alla volta, fino a 5 note e un'intenzione di preghiera.
+Leggere tutta la Bibbia, ascolto, confronto delle traduzioni, ricerca, versetto del giorno, evidenziare, segnalibri, promemoria quotidiano, un piano di lettura alla volta, fino a 5 note e un'intenzione di preghiera.
 
 LUCEVIA PLUS
 • Più piani di lettura contemporaneamente
@@ -446,7 +456,7 @@ Ler a Bíblia com calma
 
 Um pouco da Bíblia todos os dias: versículo do dia, plano de leitura com lembrete, destaques e notas. Sem conta, sem anúncios e também sem internet.
 
-**Beschreibung** (2939/4000 Zeichen)
+**Beschreibung** (3055/4000 Zeichen)
 
 ```text
 A app Lucevia ajuda-te a ler um pouco da Bíblia todos os dias. Com calma, ao teu ritmo.
@@ -461,6 +471,8 @@ LER
 • Encontra uma passagem depressa: toca no livro e no capítulo ou escreve, por exemplo, «João 3:16»
 • Ajusta o tamanho do texto e lê em modo claro ou escuro
 • Pesquisa em todo o texto bíblico
+• Ouve um capítulo lido pela voz do teu iPhone
+• Compara um versículo nas oito traduções
 
 GUARDAR VERSÍCULOS
 Toca num versículo para o destacar em cinco cores, pôr um marcador, escrever uma nota, copiá-lo ou partilhá-lo. Em «Eu» encontras os teus destaques e notas, organizados por livro e com pesquisa.
@@ -475,7 +487,7 @@ AS TUAS ENTRADAS
 Não precisas de conta. As tuas notas, destaques, marcadores, orações e planos ficam guardados só neste iPhone e não nos são enviados. Um versículo ou as tuas notas só saem do iPhone se fores tu a partilhá-los.
 
 GRÁTIS, SEM LIMITE DE TEMPO
-Ler a Bíblia inteira, pesquisa, versículo do dia, destacar, marcadores, lembrete diário, um plano de leitura de cada vez, até 5 notas e um pedido de oração.
+Ler a Bíblia inteira, ouvir, comparar traduções, pesquisa, versículo do dia, destacar, marcadores, lembrete diário, um plano de leitura de cada vez, até 5 notas e um pedido de oração.
 
 LUCEVIA PLUS
 • Vários planos de leitura ao mesmo tempo
@@ -525,7 +537,7 @@ Rustig de Bijbel lezen
 
 De Bijbel in de Statenvertaling (1888): oude, vertrouwde taal. Met tekst van de dag, leesplannen, herinnering en notities. Zonder account, ook offline.
 
-**Beschreibung** (3206/4000 Zeichen)
+**Beschreibung** (3352/4000 Zeichen)
 
 ```text
 Lucevia helpt je om elke dag een stukje in de Bijbel te lezen. Rustig en in je eigen tempo.
@@ -541,6 +553,8 @@ LEZEN
 • Snel een gedeelte kiezen: tik op boek en hoofdstuk of typ bijvoorbeeld „Johannes 3:16”
 • Lettergrootte instellen, lezen in licht of donker
 • Zoeken in de hele bijbeltekst
+• Laat een hoofdstuk voorlezen door de stem van je iPhone
+• Vergelijk een vers in alle acht vertalingen
 
 VERZEN BEWAREN
 Tik op een vers om het in vijf kleuren te markeren, een bladwijzer te zetten, een notitie te schrijven, het te kopiëren of te delen. Onder „Ik” vind je je markeringen en notities terug, per boek geordend en doorzoekbaar.
@@ -555,7 +569,7 @@ JOUW GEGEVENS
 Je hebt geen account nodig. Notities, markeringen, bladwijzers, gebeden en plannen worden alleen op deze iPhone bewaard en niet naar ons gestuurd. Een vers of je notities verlaten je iPhone alleen als je ze zelf deelt.
 
 GRATIS, ZONDER TIJDSLIMIET
-De hele Bijbel lezen, zoeken, tekst van de dag, markeren, bladwijzers, dagelijkse herinnering, één leesplan tegelijk, tot 5 notities en één gebedspunt.
+De hele Bijbel lezen, laten voorlezen, vertalingen vergelijken, zoeken, tekst van de dag, markeren, bladwijzers, dagelijkse herinnering, één leesplan tegelijk, tot 5 notities en één gebedspunt.
 
 LUCEVIA PLUS
 • Meerdere leesplannen tegelijk
@@ -605,7 +619,7 @@ Czytaj Biblię w spokoju
 
 Biblia Gdańska (wyd. 1881): stary przekład, historyczny język. Werset dnia, plany czytania, przypomnienie i notatki. Bez konta, także offline.
 
-**Beschreibung** (3280/4000 Zeichen)
+**Beschreibung** (3414/4000 Zeichen)
 
 ```text
 Lucevia pomaga ci codziennie przeczytać fragment Biblii. Spokojnie, we własnym tempie.
@@ -621,6 +635,8 @@ CZYTANIE
 • Szybki wybór fragmentu: stuknij księgę i rozdział albo wpisz na przykład „Jana 3,16”
 • Regulowany rozmiar tekstu, czytanie w trybie jasnym lub ciemnym
 • Wyszukiwanie w całym tekście Biblii
+• Posłuchaj rozdziału czytanego głosem iPhone’a
+• Porównaj werset we wszystkich ośmiu przekładach
 
 ZACHOWAJ WERSET
 Stuknij werset, aby zaznaczyć go jednym z pięciu kolorów, dodać zakładkę, napisać notatkę, skopiować go lub udostępnić. W zakładce „Ja” znajdziesz swoje zaznaczenia i notatki, uporządkowane według ksiąg, z wyszukiwaniem.
@@ -635,7 +651,7 @@ TWOJE WPISY
 Nie potrzebujesz konta. Notatki, zaznaczenia, zakładki, modlitwy i plany są zapisywane tylko na tym iPhonie i nie są do nas przesyłane. Werset lub twoje notatki opuszczają iPhone'a tylko wtedy, gdy sam je udostępnisz.
 
 ZA DARMO, BEZ LIMITU CZASU
-Czytanie całej Biblii, wyszukiwanie, werset dnia, zaznaczanie, zakładki, codzienne przypomnienie, jeden plan czytania naraz, do 5 notatek i jedna intencja modlitewna.
+Czytanie całej Biblii, słuchanie, porównywanie przekładów, wyszukiwanie, werset dnia, zaznaczanie, zakładki, codzienne przypomnienie, jeden plan czytania naraz, do 5 notatek i jedna intencja modlitewna.
 
 LUCEVIA PLUS
 • Kilka planów czytania jednocześnie
