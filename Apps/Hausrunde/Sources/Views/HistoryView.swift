@@ -56,7 +56,7 @@ struct HistoryView: View {
         #if DEBUG
         .task {
             // Belegbild einer gespeicherten Einheit (kurz warten, bis die Beispiele da sind).
-            try? await Task.sleep(for: .seconds(1))
+            try? await Task.sleep(for: .seconds(0.6))
             let runs = activities.filter { $0.routeID == DemoData.lakeID }
             switch UserDefaults.standard.string(forKey: "shotOpen") {
             case "saved": open = runs.first

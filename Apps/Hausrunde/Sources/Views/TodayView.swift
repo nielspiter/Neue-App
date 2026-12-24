@@ -15,7 +15,7 @@ struct TodayView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: short && asks ? 14 : 18) {
+            VStack(alignment: .leading, spacing: short && asks ? 12 : 18) {
                 Text(T("today.title")).font(S.head(30)).foregroundStyle(S.ink)
                     .accessibilityAddTraits(.isHeader)
                 mainCard
@@ -81,7 +81,8 @@ struct TodayView: View {
                     }
                 }
             }
-            if typeSize.isAccessibilitySize { ringSentence(sport, route) }
+            // Etwas Abstand: Auf dem kleinen iPhone ragten sonst nur die Spitzen der Buchstaben über den festen Knopf.
+            if typeSize.isAccessibilitySize { ringSentence(sport, route).padding(.top, short ? 24 : 0) }
         }
     }
 
