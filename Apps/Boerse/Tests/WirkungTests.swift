@@ -1630,7 +1630,7 @@ final class RundeNeunTests: XCTestCase {
             XCTAssertEqual(e.abgleich, DokumentLeser.Abgleich(gerechnet: 1000, beleg: 1004.90, passt: false))
             let v = try XCTUnwrap(e.vorschlag(.gebuehren))
             XCTAssertEqual(v.wert, 4.90, accuracy: 0.001)
-            XCTAssertEqual(v.rechnung, 1004.90.geldImmer + " − " + 1000.0.geldImmer)
+            XCTAssertEqual(v.rechnung, "\((1004.90).geldImmer) − \((1000.0).geldImmer)")
             e.setze(.gebuehren, v.wert.feld())
             XCTAssertTrue(e.offenePruefung.isEmpty)
             XCTAssertEqual(e.abgleich?.passt, true)
@@ -1675,7 +1675,7 @@ final class RundeNeunTests: XCTestCase {
         func zeile(_ h: Herkunft) -> String { h.markiert.map { h.zeilen[$0].links + " " + h.zeilen[$0].rechts } ?? "" }
         var (b, h) = try gelesen(kauf("Provision EUR 4,90", ende: "1.004,90 zu Lasten Konto 1234567890"))
         XCTAssertEqual(zeile(h), "Ausmachender Betrag EUR 1.004,90", "die Kontonummer wird nie gespeichert")
-        XCTAssertEqual(h.rechnungen, [(10.0).eingabe + " × " + 100.0.geld + " = " + 1000.0.geld, 1000.0.geld + " + " + 4.90.geld + " = " + 1004.90.geld])
+        XCTAssertEqual(h.rechnungen, ["\((10.0).eingabe) × \((100.0).geld) = \((1000.0).geld)", "\((1000.0).geld) + \((4.90).geld) = \((1004.90).geld)"])
         XCTAssertEqual(Depotblatt.ausmachend(b), 1004.90, accuracy: 0.001)
         // Ohne Abzüge nur eine Zeile.
         (b, h) = try gelesen(kauf("", ende: "1.000,00"))
@@ -1684,20 +1684,20 @@ final class RundeNeunTests: XCTestCase {
         // Verkauf mit Steuer und Verkauf mit Steuergutschrift.
         (b, h) = try gelesen(verkauf("Schlusstag 18.11.2026", "Provision EUR 5,00\nKapitalertragsteuer EUR 25,00\nSolidaritätszuschlag EUR 1,38", ende: "968,62"))
         XCTAssertEqual(zeile(h), "Ausmachender Betrag EUR 968,62")
-        XCTAssertEqual(h.rechnungen.last, 1000.0.geld + " − " + 5.0.geld + " − " + 26.38.geld + " = " + 968.62.geld)
+        XCTAssertEqual(h.rechnungen.last, "\((1000.0).geld) − \((5.0).geld) − \((26.38).geld) = \((968.62).geld)")
         (b, h) = try gelesen(DemoDaten.gutschriftText)
         XCTAssertEqual(zeile(h), "Zu Ihren Gunsten EUR 1.531,25")
-        XCTAssertEqual(h.rechnungen.last, 1500.0.geld + " − " + 10.0.geld + " + " + 41.25.geld + " = " + 1531.25.geld)
+        XCTAssertEqual(h.rechnungen.last, "\((1500.0).geld) − \((10.0).geld) + \((41.25).geld) = \((1531.25).geld)")
         // Ausschüttung mit Steuer.
         (b, h) = try gelesen("Dividendengutschrift\nAllianz SE\nISIN DE0008404005\nStück 15\nDividende pro Stück 15,40 EUR\nZahltag 11.05.2026\nBruttobetrag EUR 231,00\n"
             + "Kapitalertragsteuer EUR 57,75\nSolidaritätszuschlag EUR 3,17\nAusmachender Betrag EUR 170,08")
         XCTAssertEqual(zeile(h), "Ausmachender Betrag EUR 170,08")
-        XCTAssertEqual(h.rechnungen, [(15.0).eingabe + " × " + 15.40.geld + " = " + 231.0.geld, 231.0.geld + " − " + 60.92.geld + " = " + 170.08.geld])
+        XCTAssertEqual(h.rechnungen, ["\((15.0).eingabe) × \((15.40).geld) = \((231.0).geld)", "\((231.0).geld) − \((60.92).geld) = \((170.08).geld)"])
         // Fremdwährung: Stück × Kurs steht so nicht auf dem Beleg, die Summe in Heimatwährung geht auf.
         (b, h) = try gelesen("Wertpapierabrechnung Kauf\nISIN US0378331005\nSchlusstag 14.05.2026\nStück 10\nKurs USD 100,00\nKurswert USD 1.000,00\nProvision USD 10,00\n"
             + "Devisenkurs EUR/USD 1,2500\nAusmachender Betrag EUR 808,00")
         XCTAssertEqual(zeile(h), "Ausmachender Betrag EUR 808,00")
-        XCTAssertEqual(h.rechnungen, [(800.0).geld + " + " + 8.0.geld + " = " + 808.0.geld])
+        XCTAssertEqual(h.rechnungen, ["\((800.0).geld) + \((8.0).geld) = \((808.0).geld)"])
         XCTAssertEqual(b.betrag, 800, accuracy: 0.001)
         // Geht es nicht auf den Cent auf, steht keine Rechnung da.
         XCTAssertTrue(Herkunft.rechnungen(b, wert: 807.99).isEmpty)
@@ -1710,7 +1710,7 @@ final class RundeNeunTests: XCTestCase {
         b.belegZeilen = "Kurswert EUR 1.100,00\nProvision EUR 4,90\nBörsengebühr EUR 1,50\nAusmachender Betrag EUR 1.106,40"
         let h = Herkunft.von(b, wert: 6.40, feld: .gebuehren)
         XCTAssertEqual(h.zeilen.indices.filter { h.istMarkiert($0) }, [1, 2])
-        XCTAssertEqual(h.rechnungen, [(4.90).geld + " + " + 1.50.geld + " = " + 6.40.geld])
+        XCTAssertEqual(h.rechnungen, ["\((4.90).geld) + \((1.50).geld) = \((6.40).geld)"])
     }
 
     // „Netto erhalten“ ist, was ankam: Auch eine Gebühr auf die Dividende geht ab, in der Liste wie in der Summe.
@@ -1734,7 +1734,7 @@ final class RundeNeunTests: XCTestCase {
     func testSuggestedPriceAndPaidAmountExplainThemselves() throws {
         let e = lies(kauf("Provision EUR 4,90", ende: "1.004,90").replacingOccurrences(of: "Kurs EUR 100,00", with: "Kurs"))
         let v = try XCTUnwrap(e.vorschlag(.kurs))
-        XCTAssertEqual(v.rechnung, 1000.0.geldImmer + " ÷ " + 10.0.eingabe)
+        XCTAssertEqual(v.rechnung, "\((1000.0).geldImmer) ÷ \((10.0).eingabe)")
         XCTAssertEqual(v.wert, 100, accuracy: 0.000_1)
         XCTAssertNil(e.vorschlag(.stueck))
         XCTAssertEqual(PositionView.bezahlt(11.30), T("position.paid.sum", 11.30.geld))
