@@ -89,10 +89,7 @@
 "label.step1" = "Schrift lesen";
 "label.step2" = "Modell und Jahr bestimmen";
 "label.step3" = "Steuerung im WLAN prüfen";
-"label.tip1" = "Das Schild hinten am Fernseher, ganz im Bild.";
-"label.tip2" = "Kein Blitz-Spiegeln: leicht schräg halten.";
-"label.tip3" = "Kommt man nicht dran? Die alte Fernbedienung geht auch.";
-"label.title" = "Typenschild fotografieren";
+"label.title" = "Typenschild in den Rahmen, leicht schräg halten";
 "label.unknown" = "nicht lesbar";
 "label.verdict.no" = "Geht nicht";
 "label.verdict.notYet" = "Noch nicht";

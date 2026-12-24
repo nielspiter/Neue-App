@@ -89,10 +89,7 @@
 "label.step1" = "A ler o texto";
 "label.step2" = "A procurar modelo e ano";
 "label.step3" = "A verificar o controlo por Wi-Fi";
-"label.tip1" = "A etiqueta na parte de trás do televisor, inteira no enquadramento.";
-"label.tip2" = "Evite reflexos: segure o telemóvel ligeiramente inclinado.";
-"label.tip3" = "Não chega lá? O comando antigo também serve.";
-"label.title" = "Fotografar a placa de características";
+"label.title" = "A etiqueta na moldura, telemóvel ligeiramente inclinado";
 "label.unknown" = "ilegível";
 "label.verdict.no" = "Não funciona";
 "label.verdict.notYet" = "Ainda não";

@@ -8,6 +8,7 @@ struct MeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
+    @Environment(Connector.self) private var connector
     @Environment(\.openURL) private var openURL
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.stageKey) private var stage = Prefs.stageDone
@@ -175,21 +176,22 @@ struct MeView: View {
     }
 
     private func deleteAll() {
-        for d in store.devices { store.remove(d.id) }
         language = ""
-        LocalData.erase()
-        nav.expectedBrand = nil
-        nav.home()
+        LocalData.wipe(store: store, nav: nav, connector: connector)
         // Der Kern löscht Antworten, Zustimmung und die gelesenen Typenschilder.
         core.resetOnboarding()
         stage = 0
+        // Auch was der Kern noch im Speicher zählt, beginnt neu.
+        nav.fresh += 1
     }
 }
 
 /// „Alle Daten löschen“: was außer den Fernsehern und den Angaben des Kerns auf dem iPhone liegt.
 @MainActor
 enum LocalData {
-    static let keys = [Prefs.favouritesKey, Prefs.brandKey, AppLang.key, TVStore.key, TVStore.currentKey]
+    static let keys = [Prefs.favouritesKey, Prefs.brandKey, AppLang.key, TVStore.key, TVStore.currentKey] + coreKeys
+    /// Zähler des Kerns (`CoreServices`): gelungene Fotos, die Frage nach einer Bewertung, das eine Angebot.
+    static let coreKeys = ["core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown"]
 
     /// Eintrag der zufälligen Kennung im Schlüsselbund. Der Kern (`DeviceID`) legt sie beim nächsten Foto neu an.
     static var abuseID: [String: Any] {
@@ -201,7 +203,19 @@ enum LocalData {
     static func erase(_ defaults: UserDefaults = .standard) {
         keys.forEach { defaults.removeObject(forKey: $0) }
         SecItemDelete(abuseID as CFDictionary)
+        PairingStore.removeAll()
         ATVIdentity.remove()
+    }
+
+    /// Fernseher, laufende Suche und Kopplung, alles Gespeicherte. Danach beginnt die Suche von vorn, statt alte Treffer zu zeigen.
+    static func wipe(store: TVStore, nav: AppNav, connector: Connector, defaults: UserDefaults = .standard) {
+        connector.cancel()
+        connector.stopSearch()
+        connector.move = nil
+        for d in store.devices { store.remove(d.id) }
+        erase(defaults)
+        nav.expectedBrand = nil
+        nav.home()
     }
 }
 

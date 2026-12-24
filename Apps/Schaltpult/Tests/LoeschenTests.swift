@@ -21,6 +21,62 @@ final class LoeschenTests: XCTestCase {
         XCTAssertFalse(ATVIdentity.exists)
         if ausweis { XCTAssertNotNil(try? ATVIdentity.get(), "ein neuer Ausweis lässt sich anlegen") }
         LocalData.erase(d)
+        XCTAssertTrue(Set(["core.positiveMoments", "core.reviewAskedVersion", "core.firstOfferShown"]).isSubset(of: LocalData.keys))
         print("Schlüsselbund im Test: Kennung \(hatSchluesselbund), Ausweis \(ausweis)")
+    }
+
+    /// R5: Auch Kopplungs-Schlüssel aus einer früheren Installation gehen mit, deren Fernseher in keiner Liste mehr stehen.
+    func testLoeschenNimmtVerwaisteSchluessel() throws {
+        let alt = TVDevice(name: "von früher", brand: .lg, host: "192.0.2.9")
+        PairingStore.save("k", for: alt)
+        try XCTSkipIf(PairingStore.secret(for: alt) == nil, "Dieser Testlauf hat keinen Schlüsselbund")
+        LocalData.erase(UserDefaults(suiteName: "test-\(UUID().uuidString)")!)
+        XCTAssertNil(PairingStore.secret(for: alt))
+    }
+
+    /// R4: Nach dem Löschen steht keine alte Trefferliste mehr da, und die Suche kann von selbst neu beginnen.
+    func testNachDemLoeschenBeginntDieSucheNeu() {
+        let d = UserDefaults(suiteName: "test-\(UUID().uuidString)")!
+        let s = TVStore(defaults: d), n = AppNav(), c = Connector(store: s, nav: n) { false }
+        let tv = FoundTV(host: "192.0.2.7", brand: .sony, name: "Küche", model: "")
+        s.add(TVDevice(name: "Bad", brand: .roku, host: "192.0.2.8"))
+        c.phase = .found
+        c.found = [tv]
+        c.start(tv)
+        XCTAssertEqual(c.step, .code(tv))
+        c.move = .init(old: s.devices[0], tv: tv)
+        n.path = [.devices, .me]
+        n.expectedBrand = .sony
+        LocalData.wipe(store: s, nav: n, connector: c, defaults: d)
+        XCTAssertEqual(c.phase, .idle, "nur aus der Ruhe sucht die Seite von selbst")
+        XCTAssertEqual(c.found, [])
+        XCTAssertNil(c.step)
+        XCTAssertNil(c.move)
+        XCTAssertEqual(s.devices, [])
+        XCTAssertEqual(n.path, [])
+        XCTAssertNil(n.expectedBrand)
+        XCTAssertNil(d.object(forKey: TVStore.key))
+        c.phase = .nothing
+        LocalData.wipe(store: s, nav: n, connector: c, defaults: d)
+        XCTAssertEqual(c.phase, .idle)
+    }
+
+    /// R8: Nach dem Sprachwechsel spricht auch der Kern (Kamera, Fehler) die gewählte Sprache, ohne Neustart.
+    func testKernSprichtDieGewaehlteSprache() {
+        let vorher = UserDefaults.standard.string(forKey: AppLang.key)
+        defer {
+            if let vorher { UserDefaults.standard.set(vorher, forKey: AppLang.key) } else { UserDefaults.standard.removeObject(forKey: AppLang.key) }
+            _ = AppRecipe.services()
+        }
+        var stand: [String: [String]] = [:]
+        // Die elf eigenen Sätze und zwei, die der Kern selbst mitbringt.
+        let keys = AppRecipe.coreTexts + ["capture.freeLeft", "capture.library"]
+        for code in ["de", "fr", "pl"] {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            _ = AppRecipe.services()
+            stand[code] = keys.map { CoreText.current($0) }
+            XCTAssertEqual(CoreText.current("capture.denied"), T("core.capture.denied"))
+        }
+        for i in keys.indices { XCTAssertEqual(Set(stand.values.map { $0[i] }).count, 3, keys[i]) }
     }
 }

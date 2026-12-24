@@ -13,8 +13,7 @@ struct SchaltpultApp: App {
     @AppStorage(Prefs.stageKey) private var stage = 0
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
+        let core = AppRecipe.services()
         let store = TVStore(make: ShotArgs.client), nav = AppNav()
         let connector = Connector(store: store, nav: nav) { core.purchases.hasAccess }
         ShotArgs.apply(store: store, nav: nav, connector: connector)
@@ -38,7 +37,19 @@ struct SchaltpultApp: App {
             .environment(\.locale, AppLang.locale)
             .tint(Palette.blue)
             .id(language)
-            .onChange(of: language) { _, _ in core.paywall = AppRecipe.paywall }
+            .onChange(of: language) { _, _ in renew() }
+            .onChange(of: nav.fresh) { _, _ in renew() }
+        }
+    }
+
+    /// Der Kern liest seine Sätze nur beim Anlegen. Erst wenn die neuen Dienste den Kauf kennen, lösen sie die alten ab:
+    /// Sonst stünde in „Ich“ kurz „gratis“.
+    private func renew() {
+        let next = AppRecipe.services()
+        Task { @MainActor in
+            await next.purchases.refreshEntitlements()
+            core = next
+            connector.hasAccess = { next.purchases.hasAccess }
         }
     }
 }

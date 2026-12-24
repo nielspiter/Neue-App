@@ -33,7 +33,8 @@ enum AppRecipe {
         )
     )
 
-    static let config = AppConfig(
+    /// Berechnet, damit die Texte der gewählten Sprache folgen.
+    static var config: AppConfig { AppConfig(
         id: appID,
         displayName: "Zapuno",
         theme: theme,
@@ -50,8 +51,23 @@ enum AppRecipe {
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/schaltpult/support.html")
         ),
-        texts: Dictionary(uniqueKeysWithValues: coreTexts.map { ($0, T("core.\($0)")) })
-    )
+        texts: chosenCoreTexts.merging(coreTexts.map { ($0, T("core.\($0)")) }) { $1 }
+    ) }
+
+    /// Der Kern richtet sich nach der Sprache des iPhones. Ist in „Ich“ eine andere gewählt, bekommt er alle seine Sätze in dieser.
+    private static var chosenCoreTexts: [String: String] {
+        guard !AppLang.choice.isEmpty, let core = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle").flatMap(Bundle.init(url:)),
+              let table = core.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: AppLang.current)
+        else { return [:] }
+        return NSDictionary(contentsOf: table) as? [String: String] ?? [:]
+    }
+
+    /// Dienste des Kerns mit den Texten der gewählten Sprache.
+    @MainActor
+    static func services() -> CoreServices {
+        let demo = Bundle.main.url(forResource: "DemoLabel", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        return CoreServices(config: config, paywall: paywall, demoResult: demo)
+    }
 
     /// Sätze des Kerns, die in Zapuno anders lauten: durchgehend „Sie“, und der Kauf heißt überall „Zapuno Voll“.
     static let coreTexts = [
@@ -78,7 +94,8 @@ enum AppRecipe {
     static var labelScan: ScanFlowConfig {
         ScanFlowConfig(
             title: T("label.title"),
-            tips: [T("label.tip1"), T("label.tip2"), T("label.tip3")],
+            // Ein Schild sagt alles: Der Titel der Kamera ist die Anleitung, weitere Tipps lägen über dem Bild.
+            tips: [],
             analyzingSteps: [T("label.step1"), T("label.step2"), T("label.step3")],
             capturePrivacyLine: T("label.privacy")
         )

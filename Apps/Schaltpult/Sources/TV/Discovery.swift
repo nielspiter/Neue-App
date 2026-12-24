@@ -54,6 +54,13 @@ struct FoundTV: Identifiable, Hashable {
     /// Feste Kennung des Geräts, falls die Marke sie verrät; bleibt gleich, auch wenn die Adresse wechselt.
     var serial: String? = nil
 
+    /// Name und Marke für eine Zeile; steckt das eine schon im anderen („LG webOS“), steht es nur einmal da.
+    var title: [String] {
+        guard !name.isEmpty else { return [brand.name] }
+        let a = name.lowercased(), b = brand.name.lowercased()
+        return a.contains(b) || b.contains(a) ? [name] : [name, brand.name]
+    }
+
     /// Namen, die jedes Gerät der Marke meldet, sagen nichts über dieses eine Gerät.
     static let commonNames: Set<String> = ["LG webOS", "Google TV", "Sony Bravia", "Roku", "Samsung", "Philips", ""]
 

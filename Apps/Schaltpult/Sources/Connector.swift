@@ -31,7 +31,8 @@ final class Connector {
 
     private let store: TVStore
     private let nav: AppNav
-    private let hasAccess: () -> Bool
+    /// Zeigt auf die Dienste des Kerns; nach einem Sprachwechsel sind es neue.
+    @ObservationIgnored var hasAccess: () -> Bool
     @ObservationIgnored private var searching: Task<Void, Never>?
     /// Laufendes Koppeln, damit „Abbrechen“ es wirklich beendet.
     @ObservationIgnored private var work: Task<Void, Never>?

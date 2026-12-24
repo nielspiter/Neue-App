@@ -49,12 +49,13 @@ struct RestMark: View {
     let height: CGFloat
     /// Farblos, wenn der Fernseher nicht antwortet.
     var still = false
+    var gray = Palette.idle
 
     var body: some View {
         HStack(spacing: 0.13 * height) {
-            Pillar(side: .left).fill(still ? Palette.idle : Palette.markChannel).frame(width: 0.4 * height, height: height)
-            Circle().fill(still ? Palette.idle : Palette.blue).frame(width: 0.8 * height, height: 0.8 * height)
-            Pillar(side: .right).fill(still ? Palette.idle : Palette.markTone).frame(width: 0.4 * height, height: height)
+            Pillar(side: .left).fill(still ? gray : Palette.markChannel).frame(width: 0.4 * height, height: height)
+            Circle().fill(still ? gray : Palette.blue).frame(width: 0.8 * height, height: 0.8 * height)
+            Pillar(side: .right).fill(still ? gray : Palette.markTone).frame(width: 0.4 * height, height: height)
         }
         .accessibilityHidden(true)
     }

@@ -87,6 +87,11 @@ enum PairingStore {
         SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
                        kSecAttrAccount as String: d.id.uuidString] as CFDictionary)
     }
+
+    /// „Alle Daten löschen“: auch Schlüssel aus einer früheren Installation, deren Fernseher in keiner Liste mehr stehen.
+    static func removeAll() {
+        SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service] as CFDictionary)
+    }
 }
 
 /// Fernseher im eigenen Netz haben selbst ausgestellte Zertifikate. Nur für private Adressen akzeptiert.

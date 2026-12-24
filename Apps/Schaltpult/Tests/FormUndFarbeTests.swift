@@ -257,6 +257,55 @@ final class WortTests: XCTestCase {
         }
     }
 
+    /// D1: Auf der Tafel steht der Satz groß an der Stelle der Taste, höchstens zweizeilig, auf jedem iPhone.
+    func testEinschaltSatzAufDerTafel() throws {
+        for code in AppLang.codes {
+            let s = try texte(code).localizedString(forKey: "tv.turnOn", value: "FEHLT", table: nil)
+            for (w, h, top) in [(320, 568, 20), (320, 693, 44), (375, 667, 20), (375, 812, 50), (393, 852, 59), (440, 956, 62)] as [(CGFloat, CGFloat, CGFloat)] { for large in [false, true] {
+                let box = TafelLayout(size: CGSize(width: w, height: h), safeTop: top, large: large).power.size
+                let look = TurnOnBox.fit(s, in: box, large: large), was = "\(code) \(w)x\(h) \(large)"
+                XCTAssertLessThanOrEqual(look.lines.count, 2, was)
+                XCTAssertGreaterThanOrEqual(look.size, 16, was)
+                XCTAssertLessThanOrEqual(CGFloat(look.lines.count) * look.size * 1.2, box.height, was)
+                for z in look.lines { XCTAssertLessThanOrEqual(Fit.width(z, look.size), box.width - 47, was) }
+            } }
+        }
+    }
+
+    /// D3: Namen reißen nicht, Angaben brechen nur zwischen zwei Angaben um, und im kleinen Fernseher passt jedes Wort.
+    func testZeileEinesFernsehers() {
+        for (w, narrow) in [(320, true), (375, false), (393, false), (440, false)] as [(CGFloat, Bool)] {
+            let room = DeviceLineMetrics.room(w, narrow: narrow, large: false)
+            for name in ["Wohnzimmer", "Schlafzimmer"] {
+                let s = Fit.size([name], in: room, 26, least: 0.6)
+                XCTAssertLessThanOrEqual(Fit.width(name, s), room + 0.5, "\(name) \(w)")
+                XCTAssertGreaterThanOrEqual(s, 16)
+            }
+            for d in [["LG", "OLED65C36LC", "2023"], ["Samsung", "GQ43Q60", "2022"], ["Roku"], ["Philips", "42PFL"]] {
+                let look = DetailLines.fit(d, in: room, 15, large: false)
+                for z in look.text.components(separatedBy: "\n") {
+                    XCTAssertLessThanOrEqual(Fit.width(z, look.size, .regular), room + 0.5, "\(z) \(w)")
+                    XCTAssertFalse(z.hasSuffix("·"))
+                }
+                XCTAssertGreaterThanOrEqual(look.size, 12.5)
+            }
+        }
+        for wort in ["ARD", "Aus", "Netflix", "ARD Mediathek", "Dokumentation", "Prime Video", "Wyłącz", "Ein / Aus", "1234"] {
+            let look = ListTV.fit(wort)
+            for z in look.lines { XCTAssertLessThanOrEqual(Fit.width(z, look.size), ListTV.size.width - 9, wort) }
+            XCTAssertLessThanOrEqual(CGFloat(look.lines.count) * look.size * 1.2, ListTV.size.height, wort)
+        }
+    }
+
+    /// „LG webOS“ nennt die Marke schon: Sie steht nicht noch einmal daneben.
+    func testNameNenntDieMarkeNurEinmal() {
+        let t = { (name: String, b: TVBrand) in FoundTV(host: "h", brand: b, name: name, model: "").title }
+        XCTAssertEqual(t("LG webOS", .lg), ["LG webOS"])
+        XCTAssertEqual(t("Google TV", .androidTV), ["Google TV"])
+        XCTAssertEqual(t("Wohnzimmer", .lg), ["Wohnzimmer", "LG"])
+        XCTAssertEqual(t("", .roku), ["Roku"])
+    }
+
     /// D6: Der Name des Kaufs reißt nur, wo er allein breiter als die Zeile wäre; Angaben tragen bei großer Schrift keinen Punkt am Rand.
     func testNamenUndPunkte() throws {
         for code in AppLang.codes {
@@ -1049,7 +1098,7 @@ final class EinAusAblaufTests: XCTestCase {
         try await warte { await s.lastError != nil }
         try await pause(0.2)
         let vorher = zahl(tv, "/keypress/Power")
-        XCTAssertGreaterThanOrEqual(vorher, 1)
+        XCTAssertEqual(vorher, 1, "auch iOS schickt sie nicht von selbst noch einmal")
         offen.an = true
         s.press(.power)
         XCTAssertEqual(s.said, T("tv.moment"))
@@ -1068,6 +1117,114 @@ final class EinAusAblaufTests: XCTestCase {
         try await pause(0.2)
         zu.press(.power)
         XCTAssertNotEqual(zu.said, T("tv.moment"))
+    }
+
+    /// R3: Reißt die Leitung nach „Ein / Aus“ ab, war genau eine Taste unterwegs. Auch über eine Leitung, die von der Taste davor noch
+    /// offen ist: Dort wiederholt iOS manche Anfragen von selbst.
+    func testEinAusGehtGenauEinmalHinaus() async throws {
+        for marke in [TVBrand.roku, .sony] { for offeneLeitung in [false, true] {
+            let da = Schalter()
+            da.an = true
+            let tv = try FakeTV(.http { _, _ in (da.an ? 200 : FakeTV.hangUp, "") })
+            tv.keepsAlive = offeneLeitung
+            let port = try await tv.start()
+            defer { tv.stop() }
+            let d = TVDevice(name: "t", brand: marke, host: "localhost"), base = "http://localhost:\(port)"
+            let c: TVClient = marke == .roku ? RokuClient(device: d, base: base) : SonyClient(device: d, psk: "0000", base: base)
+            let was = "\(marke.rawValue), offene Leitung: \(offeneLeitung)"
+            try await c.send(.home)
+            if offeneLeitung {
+                try await c.send(.home)
+                XCTAssertEqual(tv.connectionCount, 1, was)
+            }
+            let vorher = tv.received.count
+            da.an = false
+            do { try await c.send(.power); XCTFail("kein Fehler: \(was)") } catch { XCTAssertEqual(error as? TVError, .notReachable, was) }
+            try await pause(1.5)
+            XCTAssertEqual(tv.received.count - vorher, 1, was)
+        } }
+    }
+
+    /// R6: „Prüfen“ findet ihn auch unter neuer Adresse, und das Pult dahinter ist gleich wieder da.
+    func testPruefenFindetDieNeueAdresse() async throws {
+        let (s, c) = pult(.philips)
+        let d = try XCTUnwrap(s.current)
+        s.rename(d.id, to: "Wohnzimmer")
+        s.isOpen = { $0.host == "192.0.2.9" }
+        s.search = { brand in [FoundTV(host: "192.0.2.9", brand: brand, name: "Philips 55", model: "")] }
+        // Ohne Kennung und Modell zählt nur der eigene Name des Fernsehers.
+        s.add(TVDevice(id: d.id, name: "Wohnzimmer", brand: .philips, host: "192.0.2.1", ownName: "Philips 55"))
+        await s.probe(searching: false)
+        XCTAssertEqual(s.link, .silent)
+        _ = await s.check()
+        XCTAssertEqual(s.current?.host, "192.0.2.9")
+        XCTAssertEqual(s.current?.name, "Wohnzimmer")
+        XCTAssertEqual(s.link, .ready)
+        XCTAssertEqual(s.devices.count, 1)
+        s.press(.up)
+        try await warte { c.keys == [.up] }
+        // Antwortet auch dort niemand, bleibt es ehrlich bei „Keine Verbindung“.
+        s.isOpen = { _ in false }
+        _ = await s.check()
+        XCTAssertEqual(s.link, .silent)
+    }
+
+    /// R7: Ein LG in Bereitschaft nimmt Text an, obwohl er aus ist: Das ist kein „Gesendet“.
+    func testTextAnAusgeschaltetenIstNichtGesendet() async throws {
+        let (s, c) = pult(.philips)
+        s.offHold = 60
+        s.press(.power)
+        try await warte { await s.needsTurnOn }
+        c.an = false
+        let aus = await s.type("Tatort")
+        XCTAssertFalse(aus)
+        XCTAssertTrue(s.needsTurnOn, "die Seite zeigt „Am Fernseher einschalten“")
+        XCTAssertEqual(s.said, T("tv.turnOn"))
+        XCTAssertNil(s.lastError)
+        c.an = true
+        let an = await s.type("Tatort")
+        XCTAssertTrue(an)
+        XCTAssertFalse(s.needsTurnOn)
+        XCTAssertTrue(s.isLit)
+    }
+
+    /// D3: Der kleine Fernseher in der Liste wird nur farbig, wenn der gewählte wirklich geantwortet hat.
+    func testListeBehauptetNichts() async throws {
+        let (s, c) = pult(.philips)
+        let a = try XCTUnwrap(s.current), b = TVDevice(name: "Bad", brand: .roku, host: "192.0.2.2")
+        s.add(b)
+        s.select(a.id)
+        XCTAssertEqual(s.listFace(of: a), .gray, "noch nicht gefragt")
+        XCTAssertNil(s.spokenState)
+        await s.probe()
+        XCTAssertEqual(s.listFace(of: a), .lit)
+        XCTAssertEqual(s.listFace(of: b), .gray, "nicht gewählt")
+        s.show(.text("ARD"), .channel)
+        XCTAssertEqual(s.listFace(of: a), .echo(.text("ARD"), .channel))
+        XCTAssertEqual(s.listFace(of: b), .gray)
+        try await warte { await s.echo == nil }
+        c.stand = TVVolume(level: 18, max: 100, muted: true)
+        await s.refreshVolume()
+        XCTAssertEqual(s.listFace(of: a), .muted)
+        c.an = false
+        await s.probe()
+        XCTAssertEqual(s.listFace(of: a), .off)
+        XCTAssertEqual(s.spokenState, T("key.power"))
+        s.isOpen = { _ in false }
+        await s.probe(searching: false)
+        XCTAssertEqual(s.listFace(of: a), .gray, "ohne Verbindung weder „Aus“ noch Farbe")
+        XCTAssertEqual(s.spokenState, T("tv.silent"))
+        // Kopplung fehlt (der Test-LG hat keinen Schlüssel).
+        let (lg, _) = pult(.lg)
+        await lg.probe()
+        XCTAssertEqual(lg.link, .unpaired)
+        XCTAssertEqual(lg.listFace(of: try XCTUnwrap(lg.current)), .gray)
+        // Gewechselt: Was für den vorigen galt, gilt für den neuen nicht.
+        s.isOpen = { _ in true }
+        await s.probe()
+        s.select(b.id)
+        XCTAssertEqual(s.listFace(of: b), .gray)
+        XCTAssertEqual(s.listFace(of: a), .gray)
     }
 
     /// Q5: Philips lehnt die Testtaste ab. Die Prüfung sagt „nicht unterstützt“, nicht wieder „Noch nicht geprüft“.
@@ -1290,7 +1447,8 @@ final class KontrastTests: XCTestCase {
             ("OK", Palette.onBlue, Palette.blue), ("Nummer am Lieblingssender", Palette.sub, Palette.channel), ("durchgestrichene Zahl", Palette.sub, Palette.tone),
             ("Wischfläche", Palette.ink, Palette.pad), ("Wischfläche klein", Palette.sub, Palette.pad), ("Antwort Sender", Palette.onEchoChannel, Palette.echoChannel),
             ("Antwort Ton", Palette.onEchoTone, Palette.echoTone), ("Antwort Ton leer", Palette.onEchoTone, Palette.echoRest),
-            ("Antwort Steuern", Palette.onEchoSteer, Palette.echoSteer), ("stumm", Palette.onMute, Palette.mute), ("ohne Verbindung", Palette.sub, Palette.idle)
+            ("Antwort Steuern", Palette.onEchoSteer, Palette.echoSteer), ("stumm", Palette.onMute, Palette.mute), ("ohne Verbindung", Palette.sub, Palette.idle),
+            ("OK ausgeschaltet", Palette.onOkOff, Palette.okOff)
         ]
         for stil in [UIUserInterfaceStyle.light, .dark] {
             for (was, a, b) in paare {
@@ -1298,10 +1456,11 @@ final class KontrastTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual((max(x, y) + 0.05) / (min(x, y) + 0.05), 4.5, "\(was) \(stil == .dark ? "dunkel" : "hell")")
             }
         }
-        // Dunkel ist OK die einzige kräftige Fläche.
-        for f in [Palette.channel, Palette.tone, Palette.pad, Palette.echoChannel, Palette.echoTone, Palette.echoSteer, Palette.mute] {
+        // Dunkel ist OK die einzige kräftige Taste; daneben leuchtet nur der Fernseher, beim Sender und bei „Stumm“.
+        for f in [Palette.channel, Palette.tone, Palette.pad, Palette.echoTone, Palette.echoSteer] {
             XCTAssertLessThan(hell(f, .dark), hell(Palette.blue, .dark) / 4)
         }
+        for f in [Palette.echoChannel, Palette.mute] { XCTAssertGreaterThan(hell(f, .dark), hell(Palette.blue, .dark)) }
     }
 }
 

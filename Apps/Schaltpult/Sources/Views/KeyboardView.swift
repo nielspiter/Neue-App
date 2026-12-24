@@ -72,6 +72,7 @@ struct KeyboardView: View {
 
     @ViewBuilder private var message: some View {
         if let e = failed ?? store.note { FaultLine(text: T(e.messageKey)) }
+        else if store.needsTurnOn { Text(T("tv.turnOn")).fontWeight(.semibold).foregroundStyle(Palette.ink) }
         else if sent { Text(T("kb.sent")).foregroundStyle(Palette.sub) }
         else if store.link != .ready { FaultLine(text: T(store.link == .silent ? "err.reach" : "err.pair")) }
         else if store.current?.brand == .androidTV { Text(T("kb.atvHint")).foregroundStyle(Palette.sub) }

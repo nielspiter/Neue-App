@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Geräte: Der gewählte Fernseher liegt auf Blau mit Haken; eine Zeile antippen wählt aus und führt zum Pult zurück.
+/// Geräte: Jeder Fernseher ist ein gezeichneter Fernseher. Der gewählte liegt auf Blau und zeigt dasselbe wie das Pult;
+/// eine Zeile antippen wählt aus und führt zum Pult zurück.
 struct DevicesView: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -8,30 +9,21 @@ struct DevicesView: View {
     @State private var renaming: TVDevice?
     @State private var newName = ""
     @Environment(\.dynamicTypeSize) private var size
+    @Environment(\.accessibilityReduceMotion) private var still
+    @Namespace private var ground
 
     var body: some View {
         VStack(spacing: 0) {
             PageHead(title: T("tab.devices")) { leave() }
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(store.devices) { row($0) }
-                    VStack(alignment: .leading, spacing: 0) {
-                        if connector.phase == .found { results } else {
-                            Button { nav.open(.search); connector.search() } label: {
-                                HStack(spacing: 14) {
-                                    Image(systemName: "plus").font(.system(size: 20, weight: .semibold)).frame(width: 24)
-                                    Text(T("devices.add")).font(StyleFont.text(17, .semibold)).multilineTextAlignment(.leading)
-                                    Spacer(minLength: 0)
-                                }
-                                .foregroundStyle(Palette.blue)
-                                .frame(minHeight: 56)
-                                .contentShape(Rectangle())
-                            }
-                            .buttonStyle(PressShrink())
-                            .padding(.leading, 14)
-                        }
+                    VStack(spacing: 8) {
+                        ForEach(store.devices) { d in row(d).matchedGeometryEffect(id: d.id, in: ground) }
                     }
-                    .padding(.horizontal, 8).padding(.top, 8)
+                    .background { chosen }
+                    if connector.phase == .found {
+                        VStack(alignment: .leading, spacing: 0) { results }.padding(.horizontal, 8).padding(.top, 8)
+                    } else { add }
                 }
                 .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, SoftBottom.height)
             }
@@ -53,26 +45,49 @@ struct DevicesView: View {
         nav.close(.devices)
     }
 
+    /// Eine Fläche für alle Zeilen: Beim Wechsel wandert sie hinter den Texten zur neuen.
+    @ViewBuilder private var chosen: some View {
+        if let id = store.current?.id {
+            RoundedRectangle(cornerRadius: 40, style: .circular).fill(Palette.steer).matchedGeometryEffect(id: id, in: ground, isSource: false)
+        }
+    }
+
+    private func choose(_ d: TVDevice) {
+        connector.stopSearch()
+        guard d.id != store.current?.id, !still else { store.select(d.id); nav.home(); return }
+        withAnimation(.easeInOut(duration: 0.25)) { store.select(d.id) }
+        Task {
+            // Kurz zu sehen, wohin die Fläche wandert, dann zurück zum Pult.
+            try? await Task.sleep(for: .milliseconds(300))
+            if nav.path.last == .devices { nav.home() }
+        }
+    }
+
+    private var add: some View {
+        Button { nav.open(.search); connector.search() } label: {
+            DeviceLine(picture: AddTV()) {
+                Text(T("devices.add")).font(StyleFont.text(17, .semibold)).foregroundStyle(Palette.blue)
+            }
+            .frame(minHeight: 80)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressShrink())
+    }
+
     private func row(_ d: TVDevice) -> some View {
         let on = d.id == store.current?.id
         return HStack(spacing: 0) {
-            Button { store.select(d.id); connector.stopSearch(); nav.home() } label: {
-                HStack(alignment: .center, spacing: 14) {
-                    Image(systemName: "checkmark").font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.blue)
-                        .opacity(on ? 1 : 0).frame(width: 24).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(d.name).font(StyleFont.name).foregroundStyle(Palette.ink)
-                        Text(dotted(d.details, large: size.isAccessibilitySize)).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
+            Button { choose(d) } label: {
+                HStack(spacing: 0) {
+                    DeviceLine(picture: ListTV(face: store.listFace(of: d))) { DeviceWords(device: d) }
+                    Image(systemName: "checkmark").font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.blue)
+                        .opacity(on ? 1 : 0).frame(width: DeviceLineMetrics.check).accessibilityHidden(true)
                 }
-                .padding(.leading, 22).padding(.vertical, 14)
                 .frame(minHeight: 104)
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressShrink())
+            .accessibilityValue(on ? store.spokenState ?? "" : "")
             .accessibilityAddTraits(on ? .isSelected : [])
             Menu {
                 Button(T("devices.rename"), systemImage: "pencil") { newName = d.name; renaming = d }
@@ -85,9 +100,8 @@ struct DevicesView: View {
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(T("devices.actions") + ", " + d.name)
-            .padding(.trailing, 10)
+            .padding(.trailing, DeviceLineMetrics.edge)
         }
-        .background { if on { RoundedRectangle(cornerRadius: 40, style: .circular).fill(Palette.steer) } }
     }
 
     private func remove(_ d: TVDevice) {

@@ -471,7 +471,13 @@ final class TVStore {
     func type(_ text: String) async -> Bool {
         guard let d = current, !text.isEmpty else { return false }
         let c = client(for: d)
-        return await attempt(on: d) { try await c.type(text) } == nil
+        guard await attempt(on: d, { try await c.type(text) }) == nil else { return false }
+        // Im Bereitschafts-WLAN nimmt ein LG Text auch ausgeschaltet an: nachfragen, bevor „Gesendet“ dasteht.
+        guard d.id == current?.id, needsTurnOn else { return true }
+        await askPower(d)
+        guard d.id == current?.id, needsTurnOn else { return true }
+        announce(T("tv.turnOn"))
+        return false
     }
 
     /// Apps des gewählten Fernsehers in der eigenen Reihenfolge.
@@ -663,11 +669,16 @@ final class TVStore {
     func check() async -> ConnectionCheck {
         if let shot = ShotArgs.check { return shot }
         let own = LocalNet.wifiAddress()
-        guard let d = current else { return .withoutTV(onWifi: own != nil) }
+        guard var d = current else { return .withoutTV(onWifi: own != nil) }
         if d.brand == .demo { return ConnectionCheck.evaluate(onWifi: true, sameSubnet: true, reachable: true, access: .ok, ms: 12) }
+        var start = Date(), open = await isOpen(d)
+        // Vielleicht hat ihm der Router nur eine neue Adresse gegeben: einmal nachsehen, dann dort noch einmal fragen.
+        if !open, await lookAgain(d), let moved = devices.first(where: { $0.id == d.id }) {
+            d = moved
+            start = Date()
+            open = await isOpen(d)
+        }
         let same = own.map { $0.split(separator: ".").prefix(3) == d.host.split(separator: ".").prefix(3) } ?? false
-        let start = Date()
-        let open = await isOpen(d)
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         let answer: ConnectionCheck.Access = open ? await access(to: d) : .unclear
         // Das Pult dahinter soll denselben Stand zeigen.

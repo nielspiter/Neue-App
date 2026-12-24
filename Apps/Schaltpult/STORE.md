@@ -27,7 +27,7 @@ Regeln für diesen Text:
 
 **Name (24):** Zapuno: TV Fernbedienung
 
-**Untertitel (29):** Ehrlich, ohne Abo, übers WLAN
+**Untertitel (23):** Ehrlich, ohne Wochenabo
 
 **Werbetext (158):** Fernseher übers WLAN steuern – ohne Wochenabo und ohne Werbung. Vorher per Typenschild-Foto prüfen, ob Ihr Gerät mitmacht. Große Tasten für die ganze Familie.
 
@@ -77,12 +77,12 @@ Keyboard and apps · Which TVs · Price · Privacy), Unabhängigkeits-Satz: „Z
 
 | Sprache | Name | Untertitel | Werbetext |
 | --- | --- | --- | --- |
-| FR | Zapuno : Télécommande TV | Honnête, sans abonnement | Pilotez votre téléviseur en Wi-Fi, sans abonnement hebdo ni pub. Photographiez l'étiquette pour savoir s'il est compatible. |
-| ES | Zapuno: Mando a distancia TV | Honesto, sin suscripción | Controle su televisor por wifi, sin suscripción semanal ni anuncios. Fotografíe la etiqueta para saber si es compatible. |
-| IT | Zapuno: Telecomando TV | Onesto, senza abbonamento | Comandi il televisore via Wi-Fi, senza abbonamento settimanale né pubblicità. Fotografi l'etichetta per sapere se funziona. |
-| PT | Zapuno: Comando TV | Honesto, sem assinatura | Controle o televisor por Wi-Fi, sem assinatura semanal nem anúncios. Fotografe a etiqueta para saber se é compatível. |
-| NL | Zapuno: Tv-afstandsbediening | Eerlijk, zonder abonnement | Bedien uw tv via wifi, zonder weekabonnement en zonder reclame. Fotografeer het typeplaatje om te weten of het werkt. |
-| PL | Zapuno: Pilot do TV | Uczciwie, bez abonamentu | Steruj telewizorem przez Wi-Fi, bez tygodniowego abonamentu i reklam. Zrób zdjęcie tabliczki, by sprawdzić, czy zadziała. |
+| FR | Zapuno : Télécommande TV | Honnête, sans abo hebdo | Pilotez votre téléviseur en Wi-Fi, sans abonnement hebdo ni pub. Photographiez l'étiquette pour savoir s'il est compatible. |
+| ES | Zapuno: Mando a distancia TV | Honesto, sin cuota semanal | Controle su televisor por wifi, sin suscripción semanal ni anuncios. Fotografíe la etiqueta para saber si es compatible. |
+| IT | Zapuno: Telecomando TV | Senza abbonamento settimanale | Comandi il televisore via Wi-Fi, senza abbonamento settimanale né pubblicità. Fotografi l'etichetta per sapere se funziona. |
+| PT | Zapuno: Comando TV | Honesto, sem plano semanal | Controle o televisor por Wi-Fi, sem assinatura semanal nem anúncios. Fotografe a etiqueta para saber se é compatível. |
+| NL | Zapuno: Tv-afstandsbediening | Eerlijk, geen weekabonnement | Bedien uw tv via wifi, zonder weekabonnement en zonder reclame. Fotografeer het typeplaatje om te weten of het werkt. |
+| PL | Zapuno: Pilot do TV | Uczciwie, bez opłat co tydzień | Steruj telewizorem przez Wi-Fi, bez tygodniowego abonamentu i reklam. Zrób zdjęcie tabliczki, by sprawdzić, czy zadziała. |
 
 ## Beschreibungen in allen Sprachen (15.12.2026, Teil 5; Gegenlesen durch Astra beauftragt)
 
@@ -274,6 +274,19 @@ Jeden telewizor ze wszystkimi przyciskami, dużą tablicą, klawiaturą i aplika
 
 PRYWATNOŚĆ
 Polecenia trafiają bezpośrednio do telewizora w Twojej sieci Wi-Fi, nigdy przez internet. Lista urządzeń i klucze parowania zostają na iPhonie. Jeśli zrobisz zdjęcie tabliczki, trafia ono do analizy razem z językiem, krajem i losowym identyfikatorem przeciw nadużyciom.
+
+## App-Datenschutz im App Store (gleich wie `Resources/PrivacyInfo.xcprivacy`)
+Quelle: developer.apple.com/app-store/app-privacy-details. „Erfasst“ heißt dort: übertragen und länger zugänglich, als die Antwort braucht.
+
+| Apples Kategorie | Bei Zapuno | Zweck | Mit der Identität verknüpft | Tracking |
+| --- | --- | --- | --- | --- |
+| Benutzerinhalte › Fotos oder Videos | Foto vom Typenschild; der KI-Dienst kann es kurz vorhalten | App-Funktionalität | nein (geht ohne Kennung und Namen an den KI-Dienst) | nein |
+| Kennungen › Geräte-ID | zufällige Kennung; der Vermittlungsserver zählt damit Anfragen je Minute | App-Funktionalität (Schutz vor Missbrauch) | ja (vorsichtig: gehört zu diesem Gerät) | nein |
+
+- Nicht angegeben: Sprache und Land. Die Sprache steuert nur die Sprache der Antwort, das Land wird für Zapuno nicht weitergegeben; beides ist
+  kein Standort im Sinne von Apple. Zustimmung und Datenschutzseite nennen beides trotzdem.
+- Die Ausnahme „freiwillige Angabe“ gilt nicht: Apple verlangt dafür alle Bedingungen zugleich, auch einen sichtbaren Namen des Nutzers.
+- Käufe wickelt Apple ab. Fernseher, Tasten und Getipptes bleiben im eigenen WLAN.
 
 ## Bildschirmfotos (Reihenfolge)
 1. Pult mit Steuerkreuz und Ton-Säule – „Ihr Fernseher. Ihr Daumen. Kein Wochenabo.“

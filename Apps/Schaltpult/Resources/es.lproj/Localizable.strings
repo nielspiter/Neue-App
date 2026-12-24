@@ -89,10 +89,7 @@
 "label.step1" = "Leyendo el texto";
 "label.step2" = "Buscando modelo y año";
 "label.step3" = "Comprobando el control por wifi";
-"label.tip1" = "La etiqueta de la parte trasera del televisor, entera en la imagen.";
-"label.tip2" = "Evite reflejos: sostenga el teléfono algo inclinado.";
-"label.tip3" = "¿No llega? El mando antiguo también sirve.";
-"label.title" = "Fotografiar la placa de características";
+"label.title" = "La etiqueta en el marco, el teléfono algo inclinado";
 "label.unknown" = "no legible";
 "label.verdict.no" = "No funciona";
 "label.verdict.notYet" = "Aún no";

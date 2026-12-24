@@ -103,7 +103,7 @@ private struct TafelHead: View {
             under.frame(width: band.width, height: band.height).position(x: band.midX, y: band.midY)
         } else {
             let x = layout.tv.maxX + 20, w = layout.width - 24 - x
-            StageSide(hint: hint).frame(width: w, height: layout.tv.height, alignment: .leading)
+            StageSide(hint: hint, saysTurnOn: false).frame(width: w, height: layout.tv.height, alignment: .leading)
                 .position(x: x + w / 2, y: layout.tv.midY)
         }
     }
@@ -121,7 +121,7 @@ private struct TafelHead: View {
     }
 
     @ViewBuilder private var under: some View {
-        if store.link != .ready || store.needsTurnOn { StageSide(centered: true) } else if let hint {
+        if store.link != .ready { StageSide(centered: true) } else if let hint {
             Text(hint).font(.system(size: layout.large ? 17 : 15, weight: .medium)).foregroundStyle(Palette.sub)
                 .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
         }
@@ -190,8 +190,8 @@ private struct TafelKeys: View {
 
     private var power: some View {
         Group {
-            // Nur er selbst schaltet sich ein: keine Taste, die Fläche bleibt grau und leer.
-            if store.needsTurnOn { Capsule().fill(Palette.idle).accessibilityHidden(true) } else { powerKey }
+            // Nur er selbst schaltet sich ein: keine Taste, sondern der Satz, was hilft.
+            if store.needsTurnOn { TurnOnBox(size: layout.power.size, large: layout.large) } else { powerKey }
         }
         .frame(width: layout.power.width, height: layout.power.height)
         .position(x: layout.power.midX, y: layout.power.midY)
@@ -213,6 +213,28 @@ private struct TafelKeys: View {
         }
         .buttonStyle(PressShrink())
         .accessibilityLabel(title)
+    }
+}
+
+/// „Am Fernseher einschalten“, so groß wie die Taste, die hier sonst steht: ein Rand ohne Fläche, nicht zum Tippen.
+struct TurnOnBox: View {
+    let size: CGSize
+    let large: Bool
+
+    /// Eine Zeile, wo sie so groß wird wie zwei; sonst zwei, an der Lücke geteilt, die beide am ähnlichsten lang macht.
+    static func fit(_ text: String, in size: CGSize, large: Bool) -> (lines: [String], size: CGFloat) {
+        let base: CGFloat = large ? 28 : 20, room = size.width - 48, two = EchoText(text, size: 40).lines
+        let one = Fit.size([text], in: room, base, least: 0.1), both = Fit.size(two, in: room, min(base, (size.height - 8) / 2.4), least: 0.1)
+        return one >= both ? ([text], one) : (two, both)
+    }
+
+    var body: some View {
+        let text = T("tv.turnOn"), look = Self.fit(text, in: size, large: large)
+        Text(look.lines.joined(separator: "\n")).font(.system(size: look.size, weight: .semibold)).foregroundStyle(Palette.ink)
+            .multilineTextAlignment(.center).lineLimit(look.lines.count)
+            .frame(width: size.width, height: size.height)
+            .overlay(Capsule().strokeBorder(Palette.quiet, lineWidth: 1))
+            .accessibilityLabel(text)
     }
 }
 

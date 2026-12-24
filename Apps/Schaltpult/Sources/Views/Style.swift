@@ -14,33 +14,39 @@ enum Palette {
     static let pill = dyn(0xC9CEE0, 0x3A4060)
     /// Gewähltes (Geräte, Preis, zuletzt geöffnete App).
     static let steer = dyn(0xE3EAFF, 0x1D2850)
-    /// Steuern: Kreis, Ziffern, Wischfläche. Dunkel sind alle Tastenflächen matt und ohne Rand.
+    /// Steuern: Kreis, Ziffern, Wischfläche. Dunkel sind alle Tastenflächen tief und ohne Rand.
     static let pad = dyn(0xE3EAFF, 0x1E2850)
     static let onPad = dyn(0x151A33, 0x8FA8FF)
     static let blue = dyn(0x2F55F0, 0x7E9BFF)
     static let onBlue = dyn(0xFFFFFF, 0x0A0C16)
-    static let tone = dyn(0xFFEFB0, 0x383119)
-    static let onTone = dyn(0x151A33, 0xFFD43B)
-    static let channel = dyn(0xFFE0DA, 0x3A2529)
-    static let onChannel = dyn(0x151A33, 0xFFA08C)
+    static let tone = dyn(0xFFEFB0, 0x3D3500)
+    static let onTone = dyn(0x151A33, 0xFFDC4A)
+    static let channel = dyn(0xFFE0DA, 0x4A2233)
+    static let onChannel = dyn(0x151A33, 0xFFB3A8)
     /// Flächen ohne Verbindung.
     static let idle = dyn(0xEEF0F6, 0x1A1D2E)
+    /// OK, solange der Fernseher aus ist: zu sehen, aber keine Taste.
+    static let okOff = dyn(0xDFE2EE, 0x2A2D45)
+    static let onOkOff = dyn(0x5B6080, 0xA5A8CC)
+    /// Rand einer Fläche, die nur etwas sagt, und der Dreiklang eines Fernsehers, von dem Zapuno nichts weiß.
+    static let quiet = dyn(0xC9CCDD, 0x3A4060)
     /// Farbtasten, leere Codefelder, gesperrter Knopf.
     static let neutral = dyn(0xF1F3FA, 0x1A1D2E)
     static let bad = dyn(0xC5301F, 0xFF8F80)
     /// Vorgabetext in leeren Feldern.
     static let hint = dyn(0x686E88, 0xA3A9C8)
-    /// Der Fernseher antwortet in der Farbe der Taste, im Dunkeln matt wie die Tasten; `echoRest` ist der leere Teil über dem Pegel.
-    static let echoChannel = dyn(0xFFB3A6, 0x3A2529)
-    static let onEchoChannel = dyn(0x0F1430, 0xFFB3A7)
-    static let echoTone = dyn(0xFFD95A, 0x383119)
+    /// Der Fernseher antwortet in der Farbe der Taste. Im Dunkeln leuchtet er beim Sender und bei „Stumm“ als einziger; `echoRest` ist der
+    /// leere Teil über dem Pegel, darum bleibt der Pegel dort tief: Die Zahl muss auf beidem zu lesen sein.
+    static let echoChannel = dyn(0xFFB3A6, 0xFF9F93)
+    static let onEchoChannel = dyn(0x0F1430, 0x14172E)
+    static let echoTone = dyn(0xFFD95A, 0x3D3500)
     static let echoRest = dyn(0xFFFFFF, 0x0A0C16)
-    static let onEchoTone = dyn(0x0F1430, 0xFFD43B)
+    static let onEchoTone = dyn(0x0F1430, 0xFFDC4A)
     static let echoSteer = dyn(0x2B55EE, 0x1E2850)
     static let onEchoSteer = dyn(0xFFFFFF, 0xA9BBFF)
     /// Stumm: bleibt im Fernseher stehen, solange er es meldet.
-    static let mute = dyn(0xFFDB5E, 0x383119)
-    static let onMute = dyn(0x12152E, 0xFFD43B)
+    static let mute = dyn(0xFFDB5E, 0xFFD43B)
+    static let onMute = dyn(0x12152E, 0x14172E)
     /// Rahmen des gezeichneten Fernsehers, der antwortet.
     static let tvEdge = dyn(0x151A33, 0xFFFFFF)
     /// Marke im gezeichneten Fernseher (die Scheibe ist `blue`).
@@ -71,7 +77,8 @@ enum StyleFont {
     static func title(_ size: CGFloat = 32) -> Font { .system(size: titlePoints(size), weight: .semibold) }
     static func titlePoints(_ size: CGFloat = 32) -> CGFloat { min(scaled(size, .title1), 44) }
     /// Gerätename und Kaufzustand: bis 34, damit „Wohnzimmer“ neben Haken und Menü ganz zu lesen ist.
-    static var name: Font { .system(size: min(scaled(26, .title1), Screen.isNarrow ? 26 : 34), weight: .semibold) }
+    static var name: Font { .system(size: namePoints, weight: .semibold) }
+    static var namePoints: CGFloat { min(scaled(26, .title1), Screen.isNarrow ? 26 : 34) }
     /// Fließtext, Zeilen, Namen. Höchstens gut doppelt so groß, damit „Wiederherstellen“ nicht mitten im Wort bricht.
     static func text(_ size: CGFloat = 17, _ weight: Font.Weight = .regular) -> Font { .system(size: points(size), weight: weight) }
     static func points(_ size: CGFloat) -> CGFloat { min(scaled(size, .body), size * 2.2) }

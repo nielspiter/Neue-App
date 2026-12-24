@@ -89,10 +89,7 @@
 "label.step1" = "Odczyt tekstu";
 "label.step2" = "Szukanie modelu i roku";
 "label.step3" = "Sprawdzanie sterowania przez Wi-Fi";
-"label.tip1" = "Naklejka z tyłu telewizora, w całości w kadrze.";
-"label.tip2" = "Unikaj odblasków: trzymaj telefon lekko pod kątem.";
-"label.tip3" = "Trudno sięgnąć? Stary pilot też się nada.";
-"label.title" = "Sfotografuj tabliczkę znamionową";
+"label.title" = "Tabliczka w ramce, telefon lekko pod kątem";
 "label.unknown" = "nieczytelne";
 "label.verdict.no" = "Nie zadziała";
 "label.verdict.notYet" = "Jeszcze nie";

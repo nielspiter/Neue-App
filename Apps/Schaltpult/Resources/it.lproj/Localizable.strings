@@ -89,10 +89,7 @@
 "label.step1" = "Lettura del testo";
 "label.step2" = "Ricerca di modello e anno";
 "label.step3" = "Verifica del controllo via Wi-Fi";
-"label.tip1" = "L'etichetta sul retro del televisore, tutta nell'inquadratura.";
-"label.tip2" = "Eviti i riflessi: tenga il telefono leggermente inclinato.";
-"label.tip3" = "Non ci arriva? Va bene anche il vecchio telecomando.";
-"label.title" = "Fotografa la targhetta";
+"label.title" = "L’etichetta nel riquadro, telefono leggermente inclinato";
 "label.unknown" = "non leggibile";
 "label.verdict.no" = "Non funziona";
 "label.verdict.notYet" = "Non ancora";

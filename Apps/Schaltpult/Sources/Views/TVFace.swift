@@ -15,6 +15,8 @@ struct TVFace: View {
     var showsNote = false
     /// Ebenso „Am Fernseher einschalten“: Auf dem kleinen iPhone ist unter dem Fernseher kein Platz dafür.
     var showsTurnOn = false
+    /// VoiceOver: Der Fernseher sagt „Am Fernseher einschalten“ mit. Nur wo der Satz nicht daneben schon vorgelesen wird.
+    var saysTurnOn = false
     /// Ein Wort ist noch auf dem Weg hierher (Apps): Die Fläche füllt sich schon, das Wort folgt.
     var incoming = false
 
@@ -53,12 +55,7 @@ struct TVFace: View {
 
     /// Farbe der Schrift auf der Antwort.
     private var ink: Color {
-        switch tint {
-        case .steer: Palette.onEchoSteer
-        case .channel: Palette.onEchoChannel
-        case .tone: Palette.onEchoTone
-        case nil: isDark ? Palette.sub : Palette.ink
-        }
+        if let tint { EchoLook.ink(tint, store.echo) } else { isDark ? Palette.sub : Palette.ink }
     }
 
     /// Der Fernseher hat „stumm“ gemeldet: Das Zeichen bleibt stehen, andere Antworten überdecken es nur kurz.
@@ -67,33 +64,18 @@ struct TVFace: View {
     /// Der Bildschirm füllt sich in der Farbe der Taste, beim Ton von unten bis zur gemeldeten Lautstärke.
     @ViewBuilder private var screen: some View {
         if restsMuted { Palette.mute } else if let tint {
-            ZStack(alignment: .bottom) {
-                switch tint {
-                case .channel: Palette.echoChannel
-                case .steer: Palette.echoSteer
-                case .tone:
-                    Palette.echoRest
-                    Palette.echoTone.frame(height: size.height * level).animation(still ? nil : .easeOut(duration: 0.15), value: level)
-                }
-            }
-            .transition(leave)
+            EchoScreen(tint: tint, echo: store.echo, height: size.height, animates: !still).transition(leave)
         }
     }
 
     private var leave: AnyTransition { still ? .identity : .asymmetric(insertion: .identity, removal: .opacity.animation(.easeOut(duration: 0.3))) }
-
-    /// Pegel 0…1; ohne gemeldete Zahl und bei „stumm“ ganz gefüllt.
-    private var level: CGFloat {
-        if case .volume(let v) = store.echo, !v.muted { return v.share }
-        return 1
-    }
 
     private var words: String {
         if isWaiting { return T("tv.waiting") }
         switch link {
         case .silent: return T("tv.silent") + ". " + T("tv.silent.sub")
         case .unpaired: return T("tv.repair") + ". " + T("tv.repair.sub")
-        case .ready where isDark: return store.needsTurnOn ? T("key.power") + ". " + T("tv.turnOn") : T("key.power")
+        case .ready where isDark: return store.needsTurnOn && saysTurnOn ? T("key.power") + ". " + T("tv.turnOn") : T("key.power")
         case .ready: return store.shown ?? store.note.map { T($0.messageKey) } ?? T(store.isMuted ? "key.mute" : "a11y.tv.ready")
         }
     }
@@ -206,6 +188,46 @@ struct TVFace: View {
                 .frame(width: shape.width, height: shape.height)
                 .opacity(tube == .word ? 0 : 1)
             word(text).opacity(tube == .word ? 1 : 0)
+        }
+    }
+}
+
+/// Farben einer Antwort, im Pult und in der Geräteliste dieselben.
+enum EchoLook {
+    /// Gemeldeter Pegel 0…1. nil: keine Zahl oder „stumm“, dann ist die Fläche ganz gefüllt.
+    static func level(_ echo: TVStore.Echo?) -> CGFloat? {
+        if case .volume(let v) = echo, !v.muted { return v.share }
+        return nil
+    }
+
+    static func ink(_ tint: TVStore.Tint, _ echo: TVStore.Echo?) -> Color {
+        switch tint {
+        case .steer: Palette.onEchoSteer
+        case .channel: Palette.onEchoChannel
+        case .tone: level(echo) == nil ? Palette.onMute : Palette.onEchoTone
+        }
+    }
+}
+
+/// Der Bildschirm in der Farbe der Taste, beim Ton von unten bis zur gemeldeten Lautstärke.
+struct EchoScreen: View {
+    let tint: TVStore.Tint
+    let echo: TVStore.Echo?
+    let height: CGFloat
+    let animates: Bool
+
+    var body: some View {
+        let level = EchoLook.level(echo)
+        ZStack(alignment: .bottom) {
+            switch tint {
+            case .channel: Palette.echoChannel
+            case .steer: Palette.echoSteer
+            case .tone:
+                if let level {
+                    Palette.echoRest
+                    Palette.echoTone.frame(height: height * level).animation(animates ? .easeOut(duration: 0.15) : nil, value: level)
+                } else { Palette.mute }
+            }
         }
     }
 }

@@ -49,7 +49,7 @@ private struct WaitingPage: View {
             VStack(spacing: 14) {
                 Text(asks ? T("devices.allowOnTV", word) : T("devices.connecting")).font(StyleFont.title(28)).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text(dotted([tv.name, tv.brand.name], large: size.isAccessibilitySize)).font(StyleFont.text(17)).foregroundStyle(Palette.sub)
+                Text(dotted(tv.title, large: size.isAccessibilitySize)).font(StyleFont.text(17)).foregroundStyle(Palette.sub)
             }
             .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             .padding(.top, 56).padding(.horizontal, 24)
@@ -74,7 +74,7 @@ private struct FailedPage: View {
                         .padding(.top, 72).padding(.bottom, 40).accessibilityHidden(true)
                     Text(T("devices.failed")).font(StyleFont.title(28)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                     Text(T(error.messageKey)).font(StyleFont.text(17)).foregroundStyle(Palette.ink)
-                    Text(dotted([tv.name, tv.brand.name], large: size.isAccessibilitySize)).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
+                    Text(dotted(tv.title, large: size.isAccessibilitySize)).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                 }
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity).padding(.horizontal, 24).padding(.bottom, SoftBottom.height)

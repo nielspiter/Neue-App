@@ -10,6 +10,8 @@ struct StageSide: View {
     var hint: String?
     /// Unter dem Fernseher statt daneben.
     var centered = false
+    /// Auf der Tafel steht „Am Fernseher einschalten“ schon groß an der Stelle der Taste: Hier bleibt der Name.
+    var saysTurnOn = true
 
     var body: some View {
         let large = size.isAccessibilitySize
@@ -17,7 +19,7 @@ struct StageSide: View {
         case .silent: button("check.open", large) { nav.open(.check) }
         case .unpaired: button("pult.pair", large) { connector.repair(store.current) }
         case .ready:
-            if store.needsTurnOn { line(T("tv.turnOn"), large, 16, .semibold) } else if let note = store.note { line(T(note.messageKey), large) } else if let hint { line(hint, large) } else {
+            if store.needsTurnOn && saysTurnOn { line(T("tv.turnOn"), large, 16, .semibold) } else if let note = store.note { line(T(note.messageKey), large) } else if let hint { line(hint, large) } else {
                 Text(store.current?.name ?? "").font(.system(size: large ? 26 : (centered ? 17 : 20), weight: .semibold)).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(centered ? .center : .leading).lineLimit(2).minimumScaleFactor(0.75)
             }

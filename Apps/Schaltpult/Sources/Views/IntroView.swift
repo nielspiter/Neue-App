@@ -122,7 +122,10 @@ private struct BrandPage: View {
     let onBack: () -> Void
     let onChoice: (TVBrand?) -> Void
 
+    @Environment(\.dynamicTypeSize) private var size
+
     private let brands: [TVBrand] = [.samsung, .lg, .roku, .sony, .philips]
+    private var low: Bool { Screen.isLow }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -131,11 +134,14 @@ private struct BrandPage: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("q.brand.title")).font(StyleFont.title()).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader).padding(.top, 14).padding(.bottom, 16)
+                        .accessibilityAddTraits(.isHeader).padding(.top, low ? 6 : 14).padding(.bottom, low ? 10 : 16)
+                    // Größte Schriften: Der Ausweg steht zuerst da, sonst sähe ihn niemand ohne Rollen.
+                    if size.isAccessibilitySize { unknown.overlay(alignment: .bottom) { divider } }
                     ForEach(brands) { b in line(b.name) { onChoice(b) } }
                     // Fernseher vieler Marken laufen mit Google TV: Wer keine der fünf hat, findet sich hier.
-                    line("Google TV", T("q.brand.google")) { onChoice(.androidTV) }
-                    unknown
+                    line("Google TV", T("q.brand.google"), last: size.isAccessibilitySize) { onChoice(.androidTV) }
+                    if !size.isAccessibilitySize { unknown }
+                    Text(price).font(StyleFont.text(13)).foregroundStyle(Palette.sub).padding(.top, 24)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 480)
@@ -144,9 +150,6 @@ private struct BrandPage: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .softBottom()
-            Text(price).font(StyleFont.text(13)).foregroundStyle(Palette.sub)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
         }
     }
 
@@ -156,7 +159,9 @@ private struct BrandPage: View {
         return T("q.price", once, year)
     }
 
-    private func line(_ name: String, _ sub: String? = nil, action: @escaping () -> Void) -> some View {
+    private var divider: some View { Rectangle().fill(Palette.line).frame(height: 1) }
+
+    private func line(_ name: String, _ sub: String? = nil, last: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
@@ -164,13 +169,13 @@ private struct BrandPage: View {
                     if let sub { Text(sub).font(StyleFont.text(15)).foregroundStyle(Palette.sub) }
                 }
                 .multilineTextAlignment(.leading)
-                .padding(.vertical, sub == nil ? 0 : 6)
+                .padding(.vertical, sub == nil ? 0 : 10)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.sub).accessibilityHidden(true)
             }
             .foregroundStyle(Palette.ink)
-            .frame(minHeight: 60)
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .frame(minHeight: low ? 54 : 60)
+            .overlay(alignment: .bottom) { if !last { divider } }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressShrink())

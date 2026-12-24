@@ -89,10 +89,7 @@
 "label.step1" = "Lecture du texte";
 "label.step2" = "Recherche du modèle et de l'année";
 "label.step3" = "Vérification de la commande par Wi-Fi";
-"label.tip1" = "L'étiquette au dos du téléviseur, entièrement dans le cadre.";
-"label.tip2" = "Évitez les reflets : tenez le téléphone légèrement incliné.";
-"label.tip3" = "Difficile d'accès ? L'ancienne télécommande convient aussi.";
-"label.title" = "Photographier la plaque signalétique";
+"label.title" = "L’étiquette dans le cadre, téléphone légèrement incliné";
 "label.unknown" = "illisible";
 "label.verdict.no" = "Incompatible";
 "label.verdict.notYet" = "Pas encore";

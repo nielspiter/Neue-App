@@ -25,6 +25,8 @@ final class FakeTV: @unchecked Sendable {
     private var opened = 0
     /// So lange lässt sich der Mensch am Fernseher Zeit mit „Zulassen“.
     var greetingDelay: Double = 0
+    /// HTTP: Die Leitung bleibt nach der Antwort offen, die nächste Anfrage kommt über dieselbe.
+    var keepsAlive = false
 
     init(_ mode: Mode) throws {
         self.mode = mode
@@ -118,8 +120,9 @@ final class FakeTV: @unchecked Sendable {
             self.note(request + " " + body)
             let (status, reply) = answer(request, body)
             if status == Self.hangUp { c.cancel(); return }
-            let out = "HTTP/1.1 \(status) X\r\nContent-Type: application/json\r\nContent-Length: \(reply.utf8.count)\r\nConnection: close\r\n\r\n\(reply)"
-            c.send(content: Data(out.utf8), completion: .contentProcessed { _ in c.cancel() })
+            let out = "HTTP/1.1 \(status) X\r\nContent-Type: application/json\r\nContent-Length: \(reply.utf8.count)\r\nConnection: \(self.keepsAlive ? "keep-alive" : "close")\r\n\r\n\(reply)"
+            c.send(content: Data(out.utf8), completion: .contentProcessed { _ in if !self.keepsAlive { c.cancel() } })
+            if self.keepsAlive { self.readHTTP(c, Data(), answer) }
         }
     }
 }

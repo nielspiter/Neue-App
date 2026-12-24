@@ -27,14 +27,19 @@ struct FullView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    CloseButton(action: close).padding(.leading, -10)
+                    HStack(spacing: 0) {
+                        CloseButton(action: close).padding(.leading, -10)
+                        // Kleines iPhone: neben dem Kreuz, damit beide Preise ohne Rollen zu sehen bleiben.
+                        if tight && !Screen.isNarrow { Spacer(minLength: 0); Trio(height: 36) }
+                    }
+                    if !tight && !large { Trio(height: 54).padding(.leading, 1).padding(.top, 8) }
                     Text(Fit.name(T("paywall.headline"), StyleFont.titlePoints(), in: Screen.size.width - 48)).font(StyleFont.title()).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader).padding(.top, large || tight ? 0 : 20)
                     // Bei sehr großer Schrift zählt zuerst der Preis; was dazukommt, steht dann darunter.
                     if large { VStack(spacing: 0) { prices }.padding(.top, 12) }
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(T("plus.b1"))
-                        Text(T("plus.b2"))
+                    VStack(alignment: .leading, spacing: 12) {
+                        benefit("plus.b1")
+                        benefit("plus.b2")
                     }
                     .font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, large ? 24 : (tight ? 8 : 16))
                     if tight { free.padding(.top, 10) }
@@ -57,6 +62,13 @@ struct FullView: View {
     }
 
     private func close() { if let onClose { onClose() } else { nav.close(.full) } }
+
+    private func benefit(_ key: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: "checkmark").font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.blue).accessibilityHidden(true)
+            Text(T(key))
+        }
+    }
 
     private var free: some View { Text(T("plus.free")).font(StyleFont.text(15)).foregroundStyle(Palette.sub) }
 
@@ -151,6 +163,23 @@ struct FullView: View {
         } catch {
             note = error.localizedDescription
         }
+    }
+}
+
+/// Mehrere Fernseher, jeder in einer Farbe des Pults: was „Voll“ dazugibt, ohne ein Wort.
+private struct Trio: View {
+    let height: CGFloat
+
+    var body: some View {
+        HStack(spacing: height * 2 / 9) {
+            ForEach(Array([Palette.markChannel, Palette.blue, Palette.markTone].enumerated()), id: \.offset) { _, color in
+                TVDrawing(size: CGSize(width: height * 4 / 3, height: height), line: 2, color: Palette.tvEdge) {
+                    RoundedRectangle(cornerRadius: height * 0.19, style: .continuous).fill(color)
+                }
+            }
+        }
+        .padding(.bottom, height * 0.1 + 1)
+        .accessibilityHidden(true)
     }
 }
 

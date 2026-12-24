@@ -151,7 +151,7 @@ private struct PultMiddle: View {
     }
 
     var body: some View {
-        TVFace(size: layout.tv.size, echo: layout.small ? 32 : 40, mark: layout.small ? 28 : 34, showsNote: layout.small, showsTurnOn: layout.small)
+        TVFace(size: layout.tv.size, echo: layout.small ? 32 : 40, mark: layout.small ? 28 : 34, showsNote: layout.small, showsTurnOn: layout.small, saysTurnOn: true)
             .position(x: layout.tv.midX, y: layout.tv.midY)
             .accessibilitySortPriority(18)
         if let line, !layout.small {
@@ -287,7 +287,7 @@ private struct SteerRing: View {
 }
 
 /// Die Mitte: OK, ohne Verbindung „Prüfen“, ohne Kopplung „Koppeln“, ausgeschaltet „Ein“ – immer der nächste richtige Schritt.
-/// Kann nur der Fernseher selbst sich einschalten, ist hier keine Taste: Die Fläche bleibt grau und leer.
+/// Kann nur der Fernseher selbst sich einschalten, bleibt „OK“ grau stehen und lässt sich nicht tippen.
 private struct CoreKey: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -304,16 +304,16 @@ private struct CoreKey: View {
     }
 
     var body: some View {
-        if store.needsTurnOn { Color.clear.frame(width: size, height: size).accessibilityHidden(true) } else { key.transition(.opacity) }
+        key.disabled(store.needsTurnOn)
     }
 
     private var key: some View {
-        let base: CGFloat = store.link == .ready ? (large ? 34 : 24) : (large ? 24 : 17)
+        let base: CGFloat = store.link == .ready ? (large ? 34 : 24) : (large ? 24 : 17), off = store.needsTurnOn
         return Button(action: act) {
             Text(word).font(.system(size: Fit.size([word], in: size - 14, base, least: 0.5), weight: .semibold)).lineLimit(1)
-                .foregroundStyle(Palette.onBlue)
+                .foregroundStyle(off ? Palette.onOkOff : Palette.onBlue)
                 .frame(width: size, height: size)
-                .background(Palette.blue, in: Circle())
+                .background(off ? Palette.okOff : Palette.blue, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(PressShrink())

@@ -5,6 +5,10 @@
 03-apps -shotStage 2 -seedDemo YES -startPage apps
 03a-apps-geoeffnet -shotStage 2 -seedDemo YES -startPage apps -shotState launched
 04-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two
+04a-geraete-ard -shotStage 2 -seedDemo YES -startPage devices -shotState two,ard
+04b-geraete-ausgeschaltet -shotStage 2 -seedDemo YES -startPage devices -shotState two,dark
+04c-geraete-ohne-verbindung -shotStage 2 -seedDemo YES -startPage devices -shotState two,off
+04d-geraete-stumm -shotStage 2 -seedDemo YES -startPage devices -shotState two,muted
 05-suche -shotStage 2
 06-pult-aus -shotStage 2 -seedDemo YES -shotState off
 07-bezahlseite -shotStage 2 -seedDemo YES -startPage full
@@ -14,6 +18,7 @@
 11-typenschild-ergebnis -shotStage 2 -seedDemo YES -startPage label -shotScan YES
 12-pruefung-fehler -shotStage 2 -seedDemo YES -startPage check -shotState bad
 13-tastatur -shotStage 2 -seedDemo YES -startPage keyboard
+13a-tastatur-ausgeschaltet -shotStage 2 -seedDemo YES -startPage keyboard -shotState dark
 14-ich -shotStage 2 -seedDemo YES -startPage devices,me
 20-pult-ruhe -shotStage 2 -seedDemo YES
 21-pult-stumm -shotStage 2 -seedDemo YES -shotState muted
@@ -82,6 +87,7 @@
 68-klein-tastatur -shotStage 2 -seedDemo YES -startPage keyboard -shotSmall YES
 68a-klein-apps -shotStage 2 -seedDemo YES -startPage apps -shotSmall YES
 68b-klein-marke -shotStage 0 -shotQuestion 1 -shotSmall YES
+68d-klein-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two -shotSmall YES
 68c-klein-pruefung-zugriff -shotStage 2 -seedDemo YES -startPage check -shotState roku,noallow,open -shotSmall YES
 69-klein-bezahlseite -shotStage 2 -seedDemo YES -startPage full -shotSmall YES
 69a-klein-gross-pult -shotStage 2 -seedDemo YES -shotState ard -shotSmall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -89,6 +95,8 @@
 # Sprachen mit langen Wörtern
 70-pult-pl -shotStage 2 -seedDemo YES -AppleLanguages (pl) -AppleLocale pl_PL
 70a-pult-pl-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark -AppleLanguages (pl) -AppleLocale pl_PL
+70b-tafel-pl-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState dark -AppleLanguages (pl) -AppleLocale pl_PL
+70c-geraete-en -shotStage 2 -seedDemo YES -startPage devices -shotState two,arrow -AppleLanguages (en) -AppleLocale en_US
 71-ziffern-pl -shotStage 2 -seedDemo YES -shotState digits -AppleLanguages (pl) -AppleLocale pl_PL
 72-tafel-pl -shotStage 2 -seedDemo YES -startPage tafel -AppleLanguages (pl) -AppleLocale pl_PL
 73-bezahlseite-pl -shotStage 2 -seedDemo YES -startPage full -AppleLanguages (pl) -AppleLocale pl_PL
@@ -106,6 +114,10 @@
 82a-320-ziffern-gross -shotStage 2 -seedDemo YES -shotState digits -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 82b-320-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark -shotFrame 320x568
 82c-320-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState dark -shotFrame 320x568
+82d-320-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two,ard -shotFrame 320x568
+82e-320-marke -shotStage 0 -shotQuestion 1 -shotFrame 320x568
+82f-320-bezahlseite -shotStage 2 -seedDemo YES -startPage full -shotFrame 320x568
+82g-320-tafel-ausgeschaltet-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState dark -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 83-320-tafel -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotFrame 320x568
 83a-320-tafel-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState ard -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 84-320-tafel-aus-gross -shotStage 2 -seedDemo YES -startPage tafel -shotState off -shotFrame 320x568 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -126,11 +138,13 @@ dark
 90c-dunkel-pfeil -shotStage 2 -seedDemo YES -shotState arrow
 93-dunkel-aus -shotStage 2 -seedDemo YES -shotState off
 93a-dunkel-ausgeschaltet -shotStage 2 -seedDemo YES -shotState dark
+93d-dunkel-tafel-ausgeschaltet -shotStage 2 -seedDemo YES -startPage tafel -shotState dark
 93c-dunkel-beispiel-ausgeschaltet -shotStage 2 -seedDemo YES -shotState demo,dark
 93b-dunkel-tastatur -shotStage 2 -seedDemo YES -startPage keyboard
 94-dunkel-suche -shotStage 2
 95-dunkel-apps -shotStage 2 -seedDemo YES -startPage apps
 95a-dunkel-apps-geoeffnet -shotStage 2 -seedDemo YES -startPage apps -shotState launched
 96-dunkel-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two
+96a-dunkel-geraete-ard -shotStage 2 -seedDemo YES -startPage devices -shotState two,ard
 97-dunkel-bezahlseite -shotStage 2 -seedDemo YES -startPage full
 98-dunkel-pruefung -shotStage 2 -seedDemo YES -startPage check -shotState bad
