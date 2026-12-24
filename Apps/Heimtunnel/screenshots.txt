@@ -1,39 +1,13 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# -seedDemo YES: Beispiel-Zuhause und Tagebuch (ohne Schlüsselbund, verbindet nicht); -plus YES: Plus ohne Kauf.
-# -vpnDatenHinweisGesehen YES überspringt die Aufklärung vor dem Einrichten; -appLanguage en = App-Sprache Englisch.
-1-start -seedDemo YES -plus YES
-1b-verbunden -seedDemo YES -plus YES -demoVerbunden YES
-2-wlan-pruefung -seedDemo YES -plus YES -startTab check
-3-zuhause -seedDemo YES -plus YES -startTab homes
-4-aufklaerung -seedDemo YES -showSetup YES
-4b-einrichten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES
-5-tagebuch -seedDemo YES -plus YES -startTab diary
-6-profil -seedDemo YES -plus YES -startTab profile
-7-bezahlseite -seedDemo YES -showPaywall YES
-1c-verbindet -seedDemo YES -plus YES -demoZustand verbindet
-1d-gescheitert -seedDemo YES -plus YES -demoZustand fehler
-1f-unterbrochen -seedDemo YES -plus YES -demoZustand unterbrochen
-1g-notbremse -seedDemo YES -plus YES -demoZustand notbremse
-1h-anmeldeseite -seedDemo YES -plus YES -demoZustand anmeldeseite
-3b-zuhause-verbunden -seedDemo YES -plus YES -startTab homes -demoVerbunden YES
-1e-ohne-zuhause -seedDemo YES -demoLeer YES
-4c-adresse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 1
-4d-zugang -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2
-4e-name -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3
+light
 10-start-groesste-schrift -seedDemo YES -plus YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10-start-groesste-schrift -seedDemo YES -plus YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10b-pruefung-groesste-schrift -seedDemo YES -plus YES -startTab check -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10b-pruefung-groesste-schrift -seedDemo YES -plus YES -startTab check -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10c-bezahlseite-groesste-schrift -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10c-bezahlseite-groesste-schrift -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10d-tagebuch-groesste-schrift -seedDemo YES -plus YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10d-tagebuch-groesste-schrift -seedDemo YES -plus YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10e-verbunden-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+k10e-verbunden-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10f-gescheitert-groesste-schrift -seedDemo YES -plus YES -demoZustand fehler -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-pl-start -seedDemo YES -plus YES -appLanguage pl
-11b-pl-pruefung -seedDemo YES -plus YES -startTab check -appLanguage pl
-11c-pl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage pl
-9-en-start -seedDemo YES -plus YES -appLanguage en
-9b-en-einrichten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -appLanguage en
-9c-en-bezahlseite -seedDemo YES -showPaywall YES -appLanguage en
-dark
-8d-gescheitert-dunkel -seedDemo YES -plus YES -demoZustand fehler
-8-start-dunkel -seedDemo YES -plus YES
-8b-verbunden-dunkel -seedDemo YES -plus YES -demoVerbunden YES
-8c-tagebuch-dunkel -seedDemo YES -plus YES -startTab diary
+k10f-gescheitert-groesste-schrift -seedDemo YES -plus YES -demoZustand fehler -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
