@@ -52,7 +52,10 @@ struct NightFlowView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(enabled ? T("evening.alarm", SleepMath.clockLabel(minutesOfDay: hour * 60 + minute)) : T("night.noalarm"))
                             .font(Typo.text(16, bold: true))
-                        if enabled { Text(T("evening.tip")).font(Typo.text(15)).foregroundStyle(Palette.muted) }
+                        if enabled {
+                            Text(T("evening.rule")).font(Typo.text(15)).foregroundStyle(Palette.ink)
+                            Text(T("evening.tip")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                        }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 14)
@@ -203,6 +206,7 @@ struct NightScreen: View {
                     .padding(.bottom, 16)
                     .background(Palette.night)
             }
+            .coversStatusBar(Palette.night)
             .background(Palette.night.ignoresSafeArea())
             .opacity(dimmed && !ringing ? 0.35 : 1)
             .contentShape(Rectangle())

@@ -15,6 +15,15 @@ enum ShareFiles {
         }
     }
 
+    /// Protokoll und Tabelle frisch schreiben. Ohne Nächte wird der Ordner geleert, damit nichts Gelöschtes liegen bleibt.
+    static func prepare(_ nights: [Night]) -> (log: URL?, table: URL?) {
+        guard !nights.isEmpty else {
+            clear()
+            return (nil, nil)
+        }
+        return (SleepProtocol.file(nights.map(\.facts)), NightTable.file(nights))
+    }
+
     static func clear() { try? FileManager.default.removeItem(at: folder) }
 }
 
@@ -34,7 +43,7 @@ enum NightTable {
                 night.inBed.map { String(Int(($0 / 60).rounded())) } ?? "",
                 night.feeling > 0 ? String(night.feeling) : "",
                 night.latency == .unknown ? "" : night.latency.title,
-                String(night.wakeups),
+                night.wakeupCount.map { String($0) } ?? "",
                 night.notes.map(\.title).joined(separator: ", "),
                 night.memo
             ])

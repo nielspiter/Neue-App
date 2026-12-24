@@ -17,12 +17,14 @@ enum AlarmSettings {
     static let reminderKey = "nacht.reminder.enabled"
     static let reminderHourKey = "nacht.reminder.hour"
     static let reminderMinuteKey = "nacht.reminder.minute"
+    /// Vorschlag (Minuten ab Mitternacht), zu dem zuletzt entschieden wurde; erst ein anderer wird wieder angeboten.
+    static let reminderBasisKey = "nacht.reminder.basis"
 
     /// Längstes sanftes Fenster in Minuten. 0 = ohne sanften Anlauf, klingelt genau zur Weckzeit.
     static let maxWindow = 40
 
     static let all = [hourKey, minuteKey, windowKey, enabledKey, snoozeKey, soundKey, vibrateKey,
-                      reminderKey, reminderHourKey, reminderMinuteKey]
+                      reminderKey, reminderHourKey, reminderMinuteKey, reminderBasisKey]
 }
 
 /// Die Wecktöne, alle selbst erzeugt und unter 30 Sekunden (sonst spielt iOS bei Mitteilungen den Standardton).
@@ -142,6 +144,9 @@ final class AlarmEngine {
     func resume(_ night: NightState) { run(night) }
 
     private func run(_ night: NightState) {
+        // Ein noch laufender Probeton darf nicht in die Nacht hineinklingen.
+        chime?.stop()
+        chime = nil
         startedAt = night.startedAt
         state = .sleeping(alarm: night.alarm, window: night.window)
         night.save()
@@ -155,14 +160,14 @@ final class AlarmEngine {
         arm(at: alarm)
     }
 
-    /// Schlummern: Ton aus, in `minutes` Minuten wieder (kurzer Anlauf von zwei Minuten).
+    /// Schlummern: Ton aus, in `minutes` Minuten wieder (Anlauf siehe `AlarmPlan.snoozeWindow`).
     func snooze(minutes: Int, now: Date = .now) {
         guard var night = NightState.load() else { return }
         chime?.stop()
         chime = nil
         let next = now.addingTimeInterval(Double(minutes) * 60)
         night.alarm = next
-        night.window = min(2, minutes)
+        night.window = AlarmPlan.snoozeWindow(minutes: minutes, window: night.window)
         night.save()
         plan += 1
         safety = Safety()

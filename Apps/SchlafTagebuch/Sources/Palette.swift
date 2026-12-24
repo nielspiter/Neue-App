@@ -52,11 +52,12 @@ enum Typo {
     static var body: Font { text(17) }
     static var label: Font { text(13, bold: true) }
 
-    static func scaled(_ size: CGFloat, weight: UIFont.Weight, rounded: Bool = false) -> Font {
+    /// `limit` = größte erlaubte Schrift; ohne Angabe je nach Grundgröße.
+    static func scaled(_ size: CGFloat, weight: UIFont.Weight, rounded: Bool = false, limit: CGFloat? = nil) -> Font {
         var font = UIFont.systemFont(ofSize: size, weight: weight)
         if rounded, let design = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: design, size: size) }
-        let limit = size >= 34 ? size * 1.15 : (size >= 24 ? size * 1.5 : size * 2)
-        return Font(UIFontMetrics(forTextStyle: .body).scaledFont(for: font, maximumPointSize: limit))
+        let largest = limit ?? (size >= 34 ? size * 1.15 : (size >= 24 ? size * 1.5 : size * 2))
+        return Font(UIFontMetrics(forTextStyle: .body).scaledFont(for: font, maximumPointSize: largest))
     }
 }
 
@@ -120,6 +121,16 @@ extension View {
                 .frame(maxWidth: .infinity)
                 .background(Palette.ground)
                 .overlay(alignment: .top) { SoftEdge().offset(y: -SoftEdge.height) }
+        }
+    }
+
+    /// Deckt den Streifen unter Uhr und Statusleiste: Beim Scrollen läuft kein Text dahinter durch.
+    func coversStatusBar(_ color: Color = Palette.ground) -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 1)
+                .background(color, ignoresSafeAreaEdges: .top)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 

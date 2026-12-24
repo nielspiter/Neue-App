@@ -30,10 +30,16 @@ struct DiaryView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline) {
-                    PageTitle(T("tab.diary"))
-                    Spacer()
-                    if !finished.isEmpty { addButton }
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline) {
+                        PageTitle(T("tab.diary")).fixedSize()
+                        Spacer(minLength: 12)
+                        if !finished.isEmpty { addButton.fixedSize() }
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        PageTitle(T("tab.diary"))
+                        if !finished.isEmpty { addButton }
+                    }
                 }
                 if finished.isEmpty { empty }
                 ForEach(months) { month in

@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Combine
 import PhotoCore
 
 /// Eine Zeile im Verlaufsbild: eine Nacht, oder in der Gesamtansicht der Schnitt eines Monats. Stunden ab 18:00 des Abends.
@@ -72,6 +73,9 @@ struct BedSpan: Identifiable, Equatable {
 struct TrendView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
+    /// Bezugstag der Zeiträume; rückt über Mitternacht und beim Zurückkehren in die App weiter.
+    @State private var today = Date.now
     @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
     @State private var range = Range(rawValue: UserDefaults.standard.string(forKey: "shotRange") ?? "") ?? .week
 
@@ -102,7 +106,7 @@ struct TrendView: View {
         return core.purchases.hasAccess
     }
 
-    private var facts: [NightFacts] { Self.select(nights.map(\.facts), days: range.days) }
+    private var facts: [NightFacts] { Self.select(nights.map(\.facts), days: range.days, now: today) }
 
     /// Nächte im Zeitraum, ab Mitternacht vor (days − 1) Tagen: jeder Wochentag höchstens einmal in der 7-Tage-Ansicht.
     static func select(_ nights: [NightFacts], days: Int?, now: Date = .now, calendar: Calendar = .current) -> [NightFacts] {
@@ -131,6 +135,10 @@ struct TrendView: View {
         }
         .softBottom()
         .nachtBackground()
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in today = .now }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { today = .now }
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -146,7 +154,7 @@ struct TrendView: View {
                          facts.count > 1 ? T("trend.spread", bed.spread) : nil)
             }
             if let sleep = SleepMath.averageDuration(facts) {
-                valueRow(T("trend.duration"), SleepMath.durationText(sleep), T("trend.duration.sub"))
+                valueRow(T("trend.duration"), SleepMath.durationText(sleep), T("trend.duration.sub", SleepMath.nightsWithDuration(facts)))
             }
             if let feeling = SleepMath.averageFeeling(facts) {
                 valueRow(T("trend.feeling"), T("trend.feeling.value", feeling.oneDecimal), nil)
@@ -208,6 +216,9 @@ struct TrendView: View {
                 ForEach(items, id: \.note) { item in
                     VStack(alignment: .leading, spacing: 8) {
                         Text(item.note.title).font(Typo.text(17, bold: true))
+                        Text(T("trend.compare.nights", item.nightsWith, item.nightsWithout))
+                            .font(Typo.text(14)).foregroundStyle(Palette.muted)
+                            .fixedSize(horizontal: false, vertical: true)
                         compareBar(T("trend.compare.on"), item.withNote, Palette.accent)
                         compareBar(T("trend.compare.off"), item.withoutNote, Palette.quiet)
                     }

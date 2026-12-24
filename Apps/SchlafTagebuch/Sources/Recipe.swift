@@ -33,6 +33,9 @@ enum AppRecipe {
             )
         )
         theme.system = .premium
+        // Bezahlseite auf demselben Grund wie die App; Bernstein ist als Schrift auf Weiß zu blass.
+        theme.page = Palette.ground
+        theme.accentInk = Palette.link
         return theme
     }()
 
@@ -90,6 +93,13 @@ enum SleepPlan {
         ((bedtimeMinutes - 15) % 1440 + 1440) % 1440
     }
 
+    /// Neue Erinnerungszeit, wenn Weckzeit oder Schlafbedarf nicht mehr zur eingestellten passen. `nil` = passt, oder zu
+    /// diesem Vorschlag (`basis`) wurde schon entschieden.
+    static func reminderOffer(alarm: Int, need: Int, reminder current: Int, basis: Int) -> Int? {
+        let fitting = reminder(bedtimeMinutes: bedtime(wakeMinutes: alarm, needMinutes: need))
+        return fitting != current && fitting != basis ? fitting : nil
+    }
+
     /// Antworten des Einstiegs in die Einstellungen übernehmen. Die Erinnerung bleibt aus, bis man sie einschaltet.
     static func apply(hour: Int, minute: Int, window: Int, need: Int, defaults: UserDefaults = .standard) {
         defaults.set(hour, forKey: AlarmSettings.hourKey)
@@ -100,5 +110,6 @@ enum SleepPlan {
         let time = reminder(bedtimeMinutes: bedtime(wakeMinutes: hour * 60 + minute, needMinutes: need))
         defaults.set(time / 60, forKey: AlarmSettings.reminderHourKey)
         defaults.set(time % 60, forKey: AlarmSettings.reminderMinuteKey)
+        defaults.set(time, forKey: AlarmSettings.reminderBasisKey)
     }
 }

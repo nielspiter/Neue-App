@@ -11,11 +11,13 @@ enum SleepProtocol {
             let day = (night.wakeTime ?? night.bedtime).local(.dateTime.weekday(.abbreviated).day().month(.twoDigits))
             let bed = night.bedtime.local(date: .omitted, time: .shortened)
             let wake = night.wakeTime?.local(date: .omitted, time: .shortened) ?? "–"
+            let inBed = night.inBed.map(SleepMath.durationText) ?? "–"
             let duration = night.duration.map(SleepMath.durationText) ?? "–"
-            let latency = Latency(rawValue: night.latencyMinutes)?.title ?? "–"
+            let latency = night.latencyMinutes > 0 ? (Latency(rawValue: night.latencyMinutes)?.title ?? "–") : "–"
+            let wakeups = night.wakeups.map { String($0) } ?? "–"
             let feeling = (1...5).contains(night.feeling) ? "\(night.feeling)/5" : "–"
             let notes = EveningNote.allCases.filter { night.notes.contains($0) }.map(\.title).joined(separator: ", ")
-            return [day, bed, wake, duration, latency, "\(night.wakeups)", feeling, notes.isEmpty ? "–" : notes]
+            return [day, bed, wake, inBed, duration, latency, wakeups, feeling, notes.isEmpty ? "–" : notes]
         }
     }
 
@@ -23,7 +25,10 @@ enum SleepProtocol {
         let recent = Array(nights.sorted { $0.bedtime < $1.bedtime }.suffix(nightsCount))
         var blocks: [ReportBlock] = []
         var summary: [(String, String)] = [(T("pdf.nights"), "\(recent.count)")]
-        if let duration = SleepMath.averageDuration(recent) { summary.append((T("pdf.avgDuration"), SleepMath.durationText(duration))) }
+        if let inBed = SleepMath.averageInBed(recent) { summary.append((T("pdf.avgInBed"), SleepMath.durationText(inBed))) }
+        if let duration = SleepMath.averageDuration(recent) {
+            summary.append((T("pdf.avgDuration"), T("pdf.duration.value", SleepMath.durationText(duration), SleepMath.nightsWithDuration(recent))))
+        }
         if let bed = SleepMath.bedtimeRegularity(recent) {
             summary.append((T("pdf.avgBedtime"), T("pdf.bedtime.value", SleepMath.clockLabel(minutesOfDay: bed.eveningMinutes + 18 * 60), bed.spread)))
         }
@@ -34,14 +39,15 @@ enum SleepProtocol {
         blocks.append(.spacer(10))
         blocks.append(.table(ReportTable(
             columns: [
-                .init(T("pdf.col.day"), share: 1.1),
-                .init(T("pdf.col.bed"), share: 0.8),
-                .init(T("pdf.col.wake"), share: 0.8),
-                .init(T("pdf.col.sleep"), share: 0.9),
-                .init(T("pdf.col.latency"), share: 1.1),
-                .init(T("pdf.col.wakeups"), share: 0.6),
-                .init(T("pdf.col.feeling"), share: 0.7),
-                .init(T("pdf.col.notes"), share: 1.8)
+                .init(T("pdf.col.day"), share: 1),
+                .init(T("pdf.col.bed"), share: 0.95),
+                .init(T("pdf.col.wake"), share: 0.95),
+                .init(T("pdf.col.inbed"), share: 0.85),
+                .init(T("pdf.col.sleep"), share: 0.85),
+                .init(T("pdf.col.latency"), share: 1),
+                .init(T("pdf.col.wakeups"), share: 0.8),
+                .init(T("pdf.col.feeling"), share: 0.85),
+                .init(T("pdf.col.notes"), share: 1.25)
             ],
             rows: rows(recent)
         )))

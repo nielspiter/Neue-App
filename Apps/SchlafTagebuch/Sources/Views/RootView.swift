@@ -45,7 +45,10 @@ struct RootView: View {
             continueOpenNight()
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { continueOpenNight() }
+            guard phase == .active else { return }
+            continueOpenNight()
+            // Wurde die Erlaubnis inzwischen entzogen, darf der Schalter nicht auf „an“ stehen bleiben.
+            Task { await BedtimeReminder.refresh() }
         }
         .onChange(of: tab) { _, new in Self.lastTab = new }
         .task { await BedtimeReminder.refresh() }
@@ -115,6 +118,7 @@ struct NachtShell<Content: View>: View {
         VStack(spacing: 0) {
             content(selection)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .coversStatusBar()
             Rectangle().fill(Palette.line).frame(height: 1)
             Group {
                 if typeSize.isAccessibilitySize {

@@ -3,7 +3,7 @@
 "alarm.backup.title" = "Goedemorgen";
 "common.cancel" = "Annuleer";
 "common.done" = "Klaar";
-"core.paywall.calm.cancel" = "Altijd opzegbaar bij Apple, ook tijdens de proefperiode.";
+"core.paywall.calm.cancel" = "Opzegbaar bij Apple tot 24 uur voor de volgende afschrijving, ook tijdens de proefperiode.";
 "core.paywall.calm.charge" = "%d dagen gratis, eerste afschrijving op %@.";
 "core.paywall.fine.plain" = "%1$@ per %2$@. Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";
 "core.paywall.fine.trialDate" = "%1$d dagen gratis, vanaf %2$@ %3$@ per %4$@. Wordt automatisch verlengd. Opzegbaar tot 24 uur voor het einde.";
@@ -14,7 +14,7 @@
 "core.paywall.trialNote" = "Herinnering met een melding op dag %d.";
 "core.paywall.trialNote.ask" = "Herinnering op dag %d als je meldingen toestaat.";
 "core.paywall.unavailable" = "De abonnementen konden niet worden geladen. Controleer je internetverbinding.";
-"core.trial.notification" = "Je gratis proefperiode loopt morgen af. Als je wilt doorgaan, hoef je niets te doen.";
+"core.trial.notification" = "Je gratis proefperiode loopt over twee dagen af. Wil je niet doorgaan, zeg dan uiterlijk morgen op in Tintono onder “Ik”, “Abonnement beheren of opzeggen”.";
 "csv.inbed" = "Minuten in bed";
 "diary.add" = "Nacht toevoegen";
 "diary.add.text" = "Toevoegen";
@@ -26,6 +26,7 @@
 "diary.foot" = "Datum van opstaan · eigen invoer";
 "duration.hm" = "%d u %02d";
 "evening.alarm" = "Wekker om %@";
+"evening.rule" = "De wekker start pas als je onderaan op “Welterusten” tikt.";
 "evening.start" = "Welterusten";
 "evening.sub" = "Kies wat er vandaag was. Dat helpt later bij het vergelijken. Je kunt dit ook overslaan.";
 "evening.tip" = "Leg je iPhone aan de lader en laat Tintono open. Vergrendelen mag.";
@@ -44,6 +45,8 @@
 "facts.silent.body" = "Het geluid van de geopende app klinkt toch. Meldingen blijven stil.";
 "facts.silent.body.system" = "Het geluid van de geopende app en de systeemwekker klinken toch. Meldingen blijven stil.";
 "facts.silent.title" = "De iPhone staat op stil of in een focus";
+"facts.start.body" = "Dan gaat er niets af, ook de reservewekker niet. De wekker start pas met “Welterusten”.";
+"facts.start.title" = "Je hebt niet op “Welterusten” getikt";
 "facts.test" = "Reservewekker nu proberen";
 "facts.test.body" = "Zo klinkt het als Tintono ’s nachts is afgesloten.";
 "facts.test.denied" = "Er is niets toegestaan, dus er kan niets afgaan.";
@@ -69,6 +72,7 @@
 "home.ramp.caption" = "In %d minuten zacht luider";
 "home.ramp.full" = "Vol volume";
 "home.ramp.start" = "Geluid begint";
+"home.rule" = "Gaat alleen af als je op “Welterusten” tikt.";
 "intro.back" = "Terug";
 "intro.next" = "Verder";
 "intro.price" = "Wekker en dagboek zijn gratis. Tintono Plus kost %@ per jaar.";
@@ -98,6 +102,7 @@
 "morning.times.hint" = "Wijzig";
 "morning.times.wake" = "Opgestaan";
 "morning.wakeups" = "Wakker geworden";
+"morning.wakeups.open" = "niet ingevuld";
 "night.alarm" = "Wekker %@";
 "night.awake" = "Ik ben wakker";
 "night.cancel" = "Nacht stoppen";
@@ -118,7 +123,7 @@
 "note.screen" = "Scherm";
 "note.sport" = "Sport";
 "note.stress" = "Stress";
-"paywall.b.compare" = "Welke avonden je goeddoen";
+"paywall.b.compare" = "Je avonden vergeleken";
 "paywall.b.history" = "Verloop over 30 dagen en alle maanden";
 "paywall.b.pdf" = "Slaaplog als pdf";
 "paywall.free" = "Wekker, dagboek en 7 dagen verloop blijven gratis.";
@@ -126,19 +131,22 @@
 "pdf.avgBedtime" = "Gemiddelde bedtijd";
 "pdf.avgDuration" = "Gemiddelde slaaptijd";
 "pdf.avgFeeling" = "Gemiddeld gevoel ’s ochtends";
+"pdf.avgInBed" = "Gemiddelde tijd in bed";
 "pdf.bedtime.value" = "%@ (± %d min)";
 "pdf.col.bed" = "Bed";
 "pdf.col.day" = "Dag";
 "pdf.col.feeling" = "Gevoel";
+"pdf.col.inbed" = "In bed";
 "pdf.col.latency" = "Inslapen";
 "pdf.col.notes" = "Avond";
 "pdf.col.sleep" = "Slaap";
 "pdf.col.wake" = "Op";
 "pdf.col.wakeups" = "Wakker";
+"pdf.duration.value" = "%@ (nachten met invoer: %d)";
 "pdf.filename" = "Slaaplog";
 "pdf.footer" = "Tintono stelt geen diagnose.";
 "pdf.nights" = "Nachten";
-"pdf.note" = "Alle gegevens komen uit de eigen invoer. De slaaptijd is de tijd van “Welterusten” tot opstaan min de geschatte inslaaptijd; er is niets gemeten.";
+"pdf.note" = "Alle gegevens komen uit de eigen invoer; er is niets gemeten. “In bed” is de tijd van “Welterusten” tot opstaan. “Slaap” is die tijd min de geschatte inslaaptijd; wakkere tijd in de nacht is niet afgetrokken. “–” betekent: niet ingevuld.";
 "pdf.subtitle" = "Gemaakt met Tintono op %@";
 "pdf.title" = "Slaaplog";
 "plan.bed" = "Naar bed rond";
@@ -155,6 +163,7 @@
 "profile.help" = "Hulp en contact";
 "profile.language.app" = "Taal van de app";
 "profile.language.footer" = "Verandert meteen. Vensters van iOS en datums op de abonnementspagina volgen bij de volgende start.";
+"profile.need" = "Slaapbehoefte";
 "profile.pdf.empty" = "Het slaaplog verschijnt zodra er een nacht is ingevuld.";
 "profile.pdf.footer" = "Tijden, inslapen, wakker worden, gevoel en avondnotities op één pagina.";
 "profile.pdf.kicker" = "Voor de afspraak bij de arts";
@@ -168,6 +177,7 @@
 "profile.restore" = "Aankopen herstellen";
 "profile.restore.none" = "Geen actief abonnement gevonden.";
 "profile.restore.ok" = "Je abonnement is weer actief.";
+"profile.restore.unreachable" = "De App Store is nu niet bereikbaar. Het is nog niet duidelijk of er een abonnement is. Probeer het later opnieuw.";
 "profile.section.alarm" = "Wekker";
 "profile.section.language" = "Taal";
 "profile.section.privacy" = "Privacy en hulp";
@@ -195,9 +205,13 @@
 "reminder.at" = "om %@";
 "reminder.body" = "Tijd om tot rust te komen. Tik op “Welterusten” als je naar bed gaat.";
 "reminder.denied" = "Meldingen staan uit voor Tintono. Sta ze toe in Instellingen";
+"reminder.offer" = "Je wektijd of slaapbehoefte is veranderd. Herinnering verplaatsen naar %@?";
+"reminder.offer.keep" = "Tijd zo laten";
+"reminder.offer.take" = "Verplaatsen";
 "reminder.title" = "Bijna bedtijd";
+"safety.allowed.notification" = "Meldingen toegestaan als reserve";
+"safety.allowed.system" = "Systeemwekker toegestaan als reserve";
 "safety.none" = "Geen reserve: laat Tintono open";
-"safety.notification" = "Reserve: melding om %@";
 "safety.open" = "Reservewekker nog niet toegestaan";
 "safety.short.missing" = "geen reserve";
 "safety.short.notification" = "Melding";
@@ -208,6 +222,7 @@
 "settings.alarm.title" = "Wekker";
 "settings.more" = "Daarna";
 "settings.snooze" = "Sluimeren %d min";
+"settings.snooze.footer" = "Na het sluimeren begint het geluid twee minuten eerder zacht.";
 "settings.sound" = "Wekgeluid";
 "settings.sound.hint" = "Kiest het geluid en speelt het kort af";
 "settings.vibrate" = "Trillen bij het afgaan";
@@ -228,11 +243,12 @@
 "trend.compare" = "Je avonden vergeleken";
 "trend.compare.empty" = "Voor een vergelijking zijn minstens twee nachten met en twee zonder notitie nodig.";
 "trend.compare.locked.sub" = "Hoe je je voelde na avonden met en zonder koffie, sport of stress. Onderdeel van Tintono Plus.";
+"trend.compare.nights" = "Nachten: %d met, %d zonder";
 "trend.compare.note" = "Een patroon in je invoer, geen oorzaak.";
 "trend.compare.off" = "zonder";
 "trend.compare.on" = "met";
 "trend.duration" = "Geschatte slaap";
-"trend.duration.sub" = "Tijd in bed min inslapen";
+"trend.duration.sub" = "Tijd in bed min inslapen · nachten met invoer: %d";
 "trend.empty" = "Nog geen nacht in deze periode";
 "trend.empty.sub" = "Je bedtijden verschijnen hier na de eerste nacht.";
 "trend.feeling" = "Gevoel in de ochtend";

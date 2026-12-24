@@ -38,7 +38,7 @@ enum DemoNights {
             night.wakeTime = bed.addingTimeInterval(Double(inBed) * 60)
             night.feeling = feeling
             night.latency = latency
-            night.wakeups = wakeups
+            night.wakeupCount = wakeups
             context.insert(night)
         }
         for (back, evening, inBed, feeling) in older {

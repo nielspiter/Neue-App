@@ -16,6 +16,9 @@ struct ProfileScreen: View {
     @AppStorage(AlarmSettings.windowKey) private var window = 20
     @AppStorage(AlarmSettings.snoozeKey) private var snooze = 9
     @AppStorage(AlarmSettings.soundKey) private var sound = AlarmSound.bells.rawValue
+    @AppStorage(SleepPlan.needKey) private var need = 450
+    @AppStorage(AlarmSettings.reminderKey) private var reminderOn = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(AppSprache.key) private var language = ""
     @State private var showAlarm = false
     @State private var showFacts = false
@@ -57,7 +60,7 @@ struct ProfileScreen: View {
         .nachtBackground()
         .manageSubscriptionsSheet(isPresented: $showManage)
         .confirmationDialog(T("profile.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(T("profile.delete"), role: .destructive) { DataEraser.eraseAll(in: context); prepareFiles() }
+            Button(T("profile.delete"), role: .destructive) { eraseAll() }
         }
         .alert(restoreMessage ?? "", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
             Button(T("common.done")) { restoreMessage = nil }
@@ -65,7 +68,7 @@ struct ProfileScreen: View {
         .sheet(isPresented: $showAlarm) { AlarmSettingsSheet() }
         .sheet(isPresented: $showFacts, onDismiss: refresh) { AlarmFactsSheet() }
         .onAppear(perform: prepareFiles)
-        .onChange(of: nights.count) { _, _ in prepareFiles() }
+        .onChange(of: finished.count) { _, _ in prepareFiles() }
         .task { level = await SafetyLevel.current() }
         .task { if core.purchases.products.isEmpty { await core.purchases.loadProducts() } }
     }
@@ -102,6 +105,11 @@ struct ProfileScreen: View {
         row(T("settings.sound"), value: (AlarmSound(rawValue: sound) ?? .bells).title) { showAlarm = true }
         row(T("profile.snooze"), value: T("profile.snooze.value", snooze)) { showAlarm = true }
         row(T("facts.title"), value: safetyValue) { showFacts = true }
+        choiceRow(T("profile.need")) {
+            Picker(T("profile.need"), selection: $need) {
+                ForEach(IntroView.needs, id: \.self) { Text(IntroView.needTitle($0)).tag($0) }
+            }
+        }
         ReminderToggle()
             .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
     }
@@ -122,8 +130,12 @@ struct ProfileScreen: View {
         row(T("profile.sub.manage")) { showManage = true }
         row(T("profile.restore")) {
             Task {
-                let ok = await core.purchases.restore()
-                restoreMessage = ok ? T("profile.restore.ok") : T("profile.restore.none")
+                switch await core.purchases.restorePurchases() {
+                case .restored: restoreMessage = T("profile.restore.ok")
+                case .notFound: restoreMessage = T("profile.restore.none")
+                case .unreachable: restoreMessage = T("profile.restore.unreachable")
+                case .cancelled: break
+                }
             }
         }
         footer(T("profile.sub.footer"))
@@ -131,20 +143,14 @@ struct ProfileScreen: View {
 
     @ViewBuilder private var languageSection: some View {
         header(T("profile.section.language"))
-        HStack {
-            Text(T("profile.language.app")).font(Typo.text(17))
-            Spacer()
+        choiceRow(T("profile.language.app")) {
             Picker(T("profile.section.language"), selection: $language) {
                 Text(T("language.system")).tag("")
                 ForEach(AppSprache.supported, id: \.self) { code in
                     Text(AppSprache.nativeName(code)).tag(code)
                 }
             }
-            .labelsHidden()
-            .tint(Palette.link)
         }
-        .frame(minHeight: 52)
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
         footer(T("profile.language.footer"))
     }
 
@@ -191,6 +197,28 @@ struct ProfileScreen: View {
         Button(action: action) { rowLabel(title, value: value) }.buttonStyle(.plain)
     }
 
+    /// Zeile mit Auswahlmenü; bei sehr großer Schrift steht das Menü unter dem Titel.
+    private func choiceRow<Choices: View>(_ title: String, @ViewBuilder picker: () -> Choices) -> some View {
+        let menu = picker().labelsHidden().tint(Palette.link)
+        return Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(Typo.text(17)).fixedSize(horizontal: false, vertical: true)
+                    menu
+                }
+                .padding(.vertical, 8)
+            } else {
+                HStack {
+                    Text(title).font(Typo.text(17))
+                    Spacer(minLength: 12)
+                    menu
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+
     private func rowLabel(_ title: String, value: String?) -> some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
@@ -212,9 +240,24 @@ struct ProfileScreen: View {
     }
 
     private func prepareFiles() {
-        let facts = finished.map(\.facts)
-        protocolURL = facts.isEmpty ? nil : SleepProtocol.file(facts)
-        tableURL = facts.isEmpty ? nil : NightTable.file(finished)
+        let files = ShareFiles.prepare(finished)
+        protocolURL = files.log
+        tableURL = files.table
+    }
+
+    /// Erst die Anzeige auf die Vorgaben stellen, dann alles löschen. Die Dateien legt danach niemand mehr neu an.
+    private func eraseAll() {
+        hour = 7
+        minute = 0
+        enabled = true
+        window = 20
+        snooze = 9
+        sound = AlarmSound.bells.rawValue
+        need = 450
+        reminderOn = false
+        DataEraser.eraseAll(in: context)
+        protocolURL = nil
+        tableURL = nil
     }
 
     /// Liest aus StoreKit, welches Abo läuft und ob es sich verlängert (ehrliche Angabe statt nur „aktiv“).

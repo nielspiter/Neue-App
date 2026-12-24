@@ -84,6 +84,7 @@ final class Night {
     var notesRaw: String = ""
     var feeling: Int = 0
     var latencyRaw: Int = 0
+    /// Rohwert: 0 = keine Angabe (so auch in alten Einträgen, dort war 0 die Vorgabe), -1 = kein Mal wach, sonst die Anzahl.
     var wakeups: Int = 0
     var memo: String = ""
 
@@ -105,11 +106,14 @@ final class Night {
         set { latencyRaw = newValue.rawValue }
     }
 
-    /// Schlafzeit grob: von „Gute Nacht“ bis „Aufgestanden“, minus geschätzte Einschlafdauer.
-    var duration: TimeInterval? {
-        guard let wakeTime else { return nil }
-        return SleepMath.sleepDuration(bed: bedtime, wake: wakeTime, latencyMinutes: latency.rawValue)
+    /// Wie oft nachts wach; `nil` = keine Angabe.
+    var wakeupCount: Int? {
+        get { wakeups == 0 ? nil : max(0, wakeups) }
+        set { wakeups = newValue.map { $0 > 0 ? $0 : -1 } ?? 0 }
     }
+
+    /// Schlafzeit grob: von „Gute Nacht“ bis „Aufgestanden“, minus geschätzte Einschlafdauer. Ohne diese Angabe `nil`.
+    var duration: TimeInterval? { facts.duration }
 
     /// Zeit im Bett ohne Abzug.
     var inBed: TimeInterval? { wakeTime.map { max(0, $0.timeIntervalSince(bedtime)) } }
@@ -118,7 +122,7 @@ final class Night {
 
     var facts: NightFacts {
         NightFacts(bedtime: bedtime, wakeTime: wakeTime, feeling: feeling, latencyMinutes: latency.rawValue,
-                   wakeups: wakeups, notes: Set(notes))
+                   wakeups: wakeupCount, notes: Set(notes))
     }
 }
 
@@ -127,14 +131,17 @@ struct NightFacts: Equatable, Sendable {
     var bedtime: Date
     var wakeTime: Date?
     var feeling: Int
+    /// 0 = keine Angabe.
     var latencyMinutes: Int = 0
-    var wakeups: Int = 0
+    /// `nil` = keine Angabe.
+    var wakeups: Int?
     var notes: Set<EveningNote> = []
 
     var inBed: TimeInterval? { wakeTime.map { max(0, $0.timeIntervalSince(bedtime)) } }
 
+    /// Geschätzter Schlaf; `nil`, wenn die Einschlafdauer fehlt. Zeit im Bett ist kein Schlaf.
     var duration: TimeInterval? {
-        guard let wakeTime else { return nil }
+        guard let wakeTime, latencyMinutes > 0 else { return nil }
         return SleepMath.sleepDuration(bed: bedtime, wake: wakeTime, latencyMinutes: latencyMinutes)
     }
 }

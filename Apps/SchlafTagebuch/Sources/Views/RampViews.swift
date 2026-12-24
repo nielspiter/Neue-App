@@ -79,7 +79,7 @@ struct RampEditor: View {
                 // Die Zeiten stehen unter ihren Griffen; bei kurzem Fenster rücken sie auseinander.
                 if window > 0 {
                     timeLabel(startLabel)
-                        .position(x: min(max(inset + width * share, 30), inset + width - 74), y: height + 20)
+                        .position(x: min(max(inset + width * share, 30), inset + width - 88), y: height + 20)
                 }
                 timeLabel(endLabel).position(x: inset + width - 18, y: height + 20)
             }
@@ -90,7 +90,8 @@ struct RampEditor: View {
     }
 
     private func timeLabel(_ text: String) -> some View {
-        Text(text).font(Typo.text(15, bold: true)).monospacedDigit().foregroundStyle(Palette.ink)
+        // Gedeckelt: Beide Zeiten stehen in einer Zeile unter den Strichen und dürfen sich nie überdecken.
+        Text(text).font(Typo.scaled(15, weight: .semibold, limit: 17)).monospacedDigit().foregroundStyle(Palette.ink)
             .lineLimit(1).fixedSize().accessibilityHidden(true)
     }
 

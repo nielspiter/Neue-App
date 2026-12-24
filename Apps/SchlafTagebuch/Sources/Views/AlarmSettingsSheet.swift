@@ -23,6 +23,8 @@ struct AlarmSettingsSheet: View {
                         .frame(minHeight: 52)
                         .padding(.top, 8)
                     if enabled {
+                        Text(T("home.rule")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                            .fixedSize(horizontal: false, vertical: true)
                         TimeWheel(hour: $hour, minute: $minute)
                         SectionLabel(T("settings.window")).padding(.top, 8)
                         MinutesRow(value: $window)
@@ -38,6 +40,11 @@ struct AlarmSettingsSheet: View {
                             Text(T("settings.snooze", snooze)).monospacedDigit()
                         }
                         .frame(minHeight: 52)
+                        if window > 0 {
+                            Text(T("settings.snooze.footer")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.bottom, 12)
+                        }
                         Rectangle().fill(Palette.line).frame(height: 1)
                         Toggle(T("settings.vibrate"), isOn: $vibrate)
                             .tint(Palette.accent)
@@ -134,6 +141,7 @@ struct AlarmFactsSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(T("facts.title"), size: 28).padding(.bottom, 10)
+                    fact(T("facts.start.title"), T("facts.start.body"))
                     fact(T("facts.open.title"), T("facts.open.body"))
                     fact(T("facts.closed.title"), closedBody)
                     fact(T("facts.silent.title"), level == .system ? T("facts.silent.body.system") : T("facts.silent.body"))

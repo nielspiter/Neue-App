@@ -29,10 +29,27 @@ enum SleepMath {
         return (Int(mean.rounded()), Int(variance.squareRoot().rounded()))
     }
 
-    /// Durchschnittliche Zubettgehzeit mit Streuung in Minuten.
+    /// Mittel und Streuung von Uhrzeiten (Minuten ab Mitternacht) auf dem Zifferblatt: 17:50 und 18:10 ergeben 18:00,
+    /// 23:50 und 0:10 ergeben 0:00. Egal, um welche Uhrzeit jemand schlafen geht, es gibt keine Bruchstelle.
+    static func meanClock(_ minutes: [Int]) -> (mean: Int, spread: Int)? {
+        guard !minutes.isEmpty else { return nil }
+        let angles = minutes.map { Double($0) / 1440 * 2 * Double.pi }
+        let x = angles.reduce(0.0) { $0 + cos($1) }
+        let y = angles.reduce(0.0) { $0 + sin($1) }
+        let middle = Int((atan2(y, x) / (2 * Double.pi) * 1440).rounded())
+        // Abstände zur Mitte, höchstens zwölf Stunden in jede Richtung, dann wie gewohnt mitteln.
+        let distances = minutes.map { value -> Int in
+            let turn = (((value - middle) % 1440) + 1440) % 1440
+            return turn > 720 ? turn - 1440 : turn
+        }
+        guard let result = meanAndSpread(distances) else { return nil }
+        return ((((middle + result.mean) % 1440) + 1440) % 1440, result.spread)
+    }
+
+    /// Durchschnittliche Zubettgehzeit (Minuten ab 18:00) mit Streuung in Minuten.
     static func bedtimeRegularity(_ nights: [NightFacts], calendar: Calendar = .current) -> (eveningMinutes: Int, spread: Int)? {
-        guard let result = meanAndSpread(nights.map { minutesAfterEvening($0.bedtime, calendar: calendar) }) else { return nil }
-        return (result.mean, result.spread)
+        guard let result = meanClock(nights.map { minutesOfDay($0.bedtime, calendar: calendar) }) else { return nil }
+        return ((result.mean - 18 * 60 + 1440) % 1440, result.spread)
     }
 
     /// Mittleres Gefühl der Nächte mit Eintrag.
@@ -42,7 +59,10 @@ enum SleepMath {
         return Double(values.reduce(0, +)) / Double(values.count)
     }
 
-    /// Mittlere Schlafzeit der abgeschlossenen Nächte.
+    /// Nächte, in denen Aufstehzeit und Einschlafdauer eingetragen sind. Nur sie zählen für die Schlafzeit.
+    static func nightsWithDuration(_ nights: [NightFacts]) -> Int { nights.filter { $0.duration != nil }.count }
+
+    /// Mittlere Schlafzeit der Nächte mit Angabe zum Einschlafen.
     static func averageDuration(_ nights: [NightFacts]) -> TimeInterval? {
         let values = nights.compactMap(\.duration)
         guard !values.isEmpty else { return nil }
@@ -61,6 +81,7 @@ enum SleepMath {
         let withNote: Double
         let withoutNote: Double
         let nightsWith: Int
+        let nightsWithout: Int
     }
 
     /// Gefühl in Nächten mit und ohne Notiz. Erst ab je zwei Nächten, sonst sagt der Vergleich nichts.
@@ -70,7 +91,7 @@ enum SleepMath {
         let without = rated.filter { !$0.notes.contains(note) }
         guard with.count >= minimum, without.count >= minimum,
               let a = averageFeeling(with), let b = averageFeeling(without) else { return nil }
-        return NoteComparison(note: note, withNote: a, withoutNote: b, nightsWith: with.count)
+        return NoteComparison(note: note, withNote: a, withoutNote: b, nightsWith: with.count, nightsWithout: without.count)
     }
 
     /// Alle Vergleiche, größter Unterschied zuerst.
@@ -123,14 +144,21 @@ enum SleepMath {
 enum AlarmPlan {
     /// Nächster Zeitpunkt mit dieser Uhrzeit nach `now` (heute, sonst morgen).
     static func nextAlarm(hour: Int, minute: Int, after now: Date = .now, calendar: Calendar = .current) -> Date {
-        var parts = calendar.dateComponents([.year, .month, .day], from: now)
-        parts.hour = hour
-        parts.minute = minute
-        parts.second = 0
-        let today = calendar.date(from: parts) ?? now
-        if today > now { return today }
-        return calendar.date(byAdding: .day, value: 1, to: today) ?? today
+        // Erst der Tag, dann die Uhrzeit: Sonst verschiebt eine Uhrzeit, die es am Tag der Zeitumstellung nicht gibt, auch den Folgetag.
+        func time(on day: Date) -> Date? {
+            var parts = calendar.dateComponents([.year, .month, .day], from: day)
+            parts.hour = hour
+            parts.minute = minute
+            parts.second = 0
+            return calendar.date(from: parts)
+        }
+        if let today = time(on: now), today > now { return today }
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now.addingTimeInterval(86_400)
+        return time(on: tomorrow) ?? tomorrow
     }
+
+    /// Anlauf nach dem Schlummern: höchstens zwei Minuten; ohne sanftes Fenster gar keiner, dann klingelt es genau zur neuen Zeit.
+    static func snoozeWindow(minutes: Int, window: Int) -> Int { window > 0 ? min(2, max(0, minutes)) : 0 }
 
     /// Längste Zeit, die der Wecker am Stück klingelt.
     static let ringMinutes = 30

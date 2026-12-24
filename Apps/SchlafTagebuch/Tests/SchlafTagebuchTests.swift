@@ -97,8 +97,9 @@ final class SchlafTagebuchTests: XCTestCase {
         }
         let rows = SleepProtocol.rows(nights.reversed())
         XCTAssertEqual(rows.count, SleepProtocol.nightsCount)
-        XCTAssertEqual(rows.first?.count, 8)
-        XCTAssertEqual(rows.first?[6], "4/5")
+        XCTAssertEqual(rows.first?.count, 9)
+        XCTAssertEqual(rows.first?[6], "1")
+        XCTAssertEqual(rows.first?[7], "4/5")
         XCTAssertFalse(SleepProtocol.pdf(nights).isEmpty)
     }
 }

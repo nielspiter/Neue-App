@@ -14,7 +14,6 @@ struct NightHomeView: View {
     @AppStorage(AlarmSettings.enabledKey) private var enabled = true
     @State private var showSettings = false
 
-    private var alarm: Date { AlarmPlan.nextAlarm(hour: hour, minute: minute) }
     private var lastNight: Night? { nights.first(where: { $0.wakeTime != nil }) }
 
     private var alarmMinutes: Binding<Int> {
@@ -33,7 +32,8 @@ struct NightHomeView: View {
                         .font(Typo.text(15)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 10)
-                    SafetyLine(alarm: alarm).padding(.top, 14)
+                    SafetyLine().padding(.top, 14)
+                    ReminderOffer().padding(.top, 14)
                 }
                 if let lastNight {
                     lastNightRow(lastNight).padding(.top, 18)
@@ -64,14 +64,24 @@ struct NightHomeView: View {
     private var alarmBlock: some View {
         Button { showSettings = true } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(enabled ? alarm.local(.dateTime.weekday(.wide).day().month(.wide)) : T("home.alarm.off"))
-                    .font(Typo.text(15)).foregroundStyle(Palette.muted)
+                // Jede Minute neu: Nach dem Klingeln und über Mitternacht steht sofort der richtige Tag da.
+                TimelineView(.everyMinute) { timeline in
+                    Text(enabled ? AlarmPlan.nextAlarm(hour: hour, minute: minute, after: timeline.date).local(.dateTime.weekday(.wide).day().month(.wide))
+                         : T("home.alarm.off"))
+                        .font(Typo.text(15)).foregroundStyle(Palette.muted)
+                }
                 Text(SleepMath.clockLabel(minutesOfDay: hour * 60 + minute))
                     .font(Typo.book(88))
                     .monospacedDigit()
                     .foregroundStyle(enabled ? Palette.ink : Palette.quiet)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
+                if enabled {
+                    Text(T("home.rule")).font(Typo.text(15)).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 4)
+                }
                 Text(enabled ? T("home.alarm.change") : T("home.alarm.turnOn"))
                     .font(Typo.text(15, bold: true)).foregroundStyle(Palette.link)
             }
@@ -104,10 +114,11 @@ struct NightHomeView: View {
     }
 }
 
-/// Eine Zeile zur Sicherung: sagt, was gilt, wenn iOS die App nachts beendet. Tippen fragt nach der Erlaubnis oder erklärt.
+/// Eine Zeile zur Sicherung: sagt, was erlaubt ist, falls iOS die App nachts beendet. Ohne Uhrzeit, denn gestellt wird erst
+/// mit „Gute Nacht“. Tippen fragt nach der Erlaubnis oder erklärt.
 struct SafetyLine: View {
-    let alarm: Date
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var level: SafetyLevel?
     @State private var showFacts = false
 
@@ -115,9 +126,10 @@ struct SafetyLine: View {
         Button(action: tap) {
             HStack(spacing: 8) {
                 Image(systemName: (level ?? .missing).symbol).foregroundStyle(level?.isWarning == true ? Palette.accent : Palette.muted)
-                Text(level?.line(alarm: alarm) ?? " ")
+                Text(level?.line ?? " ")
                     .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                     .minimumScaleFactor(0.75)
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
@@ -169,10 +181,11 @@ enum SafetyLevel: Equatable {
         }
     }
 
-    func line(alarm: Date) -> String {
+    /// Für Seiten vor „Gute Nacht“: nur die Erlaubnis, nie eine Uhrzeit. Was gestellt ist, sagt der Nachtbildschirm.
+    var line: String {
         switch self {
-        case .system: return T("safety.system", (SystemWake.time(for: alarm) ?? alarm).local(date: .omitted, time: .shortened))
-        case .notification: return T("safety.notification", alarm.local(date: .omitted, time: .shortened))
+        case .system: return T("safety.allowed.system")
+        case .notification: return T("safety.allowed.notification")
         case .open: return T("safety.open")
         case .missing: return T("safety.none")
         }

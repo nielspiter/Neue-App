@@ -56,6 +56,7 @@ struct IntroView: View {
                 Button(T("intro.next"), action: next).buttonStyle(MainButtonStyle())
             }
         }
+        .coversStatusBar()
         .nachtBackground()
     }
 

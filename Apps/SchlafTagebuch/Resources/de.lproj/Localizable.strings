@@ -3,7 +3,7 @@
 "alarm.backup.title" = "Guten Morgen";
 "common.cancel" = "Abbrechen";
 "common.done" = "Fertig";
-"core.paywall.calm.cancel" = "Jederzeit bei Apple kündbar, auch in den Gratis-Tagen.";
+"core.paywall.calm.cancel" = "Bei Apple kündbar bis 24 Stunden vor der nächsten Abbuchung, auch in den Gratis-Tagen.";
 "core.paywall.calm.charge" = "%d Tage gratis, erste Abbuchung am %@.";
 "core.paywall.fine.plain" = "%1$@ pro %2$@. Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf.";
 "core.paywall.fine.trialDate" = "%1$d Tage gratis, ab %2$@ %3$@ pro %4$@. Verlängert sich automatisch. Kündbar bis 24 Stunden vor Ablauf.";
@@ -14,7 +14,7 @@
 "core.paywall.trialNote" = "Erinnerung per Mitteilung an Tag %d.";
 "core.paywall.trialNote.ask" = "Erinnerung an Tag %d, wenn Sie Mitteilungen erlauben.";
 "core.paywall.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfen Sie Ihre Internetverbindung.";
-"core.trial.notification" = "Ihr Gratis-Test endet morgen. Wenn Sie weitermachen möchten, müssen Sie nichts tun.";
+"core.trial.notification" = "Ihr Gratis-Test endet in zwei Tagen. Wenn Sie nicht weitermachen möchten, kündigen Sie bis morgen in Tintono unter „Ich“, „Abo verwalten oder kündigen“.";
 "csv.inbed" = "Minuten im Bett";
 "diary.add" = "Nacht nachtragen";
 "diary.add.text" = "Nachtragen";
@@ -26,6 +26,7 @@
 "diary.foot" = "Datum des Aufstehens · eigene Angaben";
 "duration.hm" = "%d h %02d";
 "evening.alarm" = "Wecker um %@";
+"evening.rule" = "Der Wecker startet erst, wenn Sie unten auf „Gute Nacht“ tippen.";
 "evening.start" = "Gute Nacht";
 "evening.sub" = "Wählen Sie, was heute war. Das hilft später beim Vergleich. Sie können es auch überspringen.";
 "evening.tip" = "Legen Sie das iPhone ans Ladekabel und lassen Sie Tintono geöffnet. Sperren dürfen Sie es.";
@@ -44,6 +45,8 @@
 "facts.silent.body" = "Der Ton der geöffneten App klingt trotzdem. Mitteilungen bleiben dann still.";
 "facts.silent.body.system" = "Der Ton der geöffneten App und der System-Wecker klingen trotzdem. Mitteilungen bleiben dann still.";
 "facts.silent.title" = "Das iPhone ist stumm oder im Fokus";
+"facts.start.body" = "Dann klingelt nichts, auch keine Sicherung. Der Wecker startet erst mit „Gute Nacht“.";
+"facts.start.title" = "Sie haben nicht „Gute Nacht“ getippt";
 "facts.test" = "Sicherung jetzt ausprobieren";
 "facts.test.body" = "So klingt es, wenn Tintono nachts beendet wurde.";
 "facts.test.denied" = "Es ist nichts erlaubt, darum kann nichts klingeln.";
@@ -69,6 +72,7 @@
 "home.ramp.caption" = "%d Minuten sanft lauter";
 "home.ramp.full" = "Volle Lautstärke";
 "home.ramp.start" = "Ton beginnt";
+"home.rule" = "Klingelt erst, wenn Sie „Gute Nacht“ tippen.";
 "intro.back" = "Zurück";
 "intro.next" = "Weiter";
 "intro.price" = "Wecker und Tagebuch sind gratis. Tintono Plus kostet %@ im Jahr.";
@@ -98,6 +102,7 @@
 "morning.times.hint" = "Ändern";
 "morning.times.wake" = "Aufgestanden";
 "morning.wakeups" = "Nachts wach";
+"morning.wakeups.open" = "keine Angabe";
 "night.alarm" = "Wecker %@";
 "night.awake" = "Ich bin wach";
 "night.cancel" = "Nacht abbrechen";
@@ -118,7 +123,7 @@
 "note.screen" = "Bildschirm";
 "note.sport" = "Sport";
 "note.stress" = "Stress";
-"paywall.b.compare" = "Welche Abende Ihnen guttun";
+"paywall.b.compare" = "Ihre Abende im Vergleich";
 "paywall.b.history" = "Verlauf über 30 Tage und alle Monate";
 "paywall.b.pdf" = "Schlafprotokoll als PDF";
 "paywall.free" = "Gratis bleiben Wecker, Tagebuch und 7 Tage Verlauf.";
@@ -126,19 +131,22 @@
 "pdf.avgBedtime" = "Zubettgehzeit im Schnitt";
 "pdf.avgDuration" = "Schlafzeit im Schnitt";
 "pdf.avgFeeling" = "Gefühl am Morgen im Schnitt";
+"pdf.avgInBed" = "Zeit im Bett im Schnitt";
 "pdf.bedtime.value" = "%@ (± %d Min)";
 "pdf.col.bed" = "Ins Bett";
 "pdf.col.day" = "Tag";
 "pdf.col.feeling" = "Gefühl";
+"pdf.col.inbed" = "Im Bett";
 "pdf.col.latency" = "Einschlafen";
 "pdf.col.notes" = "Abend";
 "pdf.col.sleep" = "Schlaf";
 "pdf.col.wake" = "Auf";
 "pdf.col.wakeups" = "Wach";
+"pdf.duration.value" = "%@ (Nächte mit Angabe: %d)";
 "pdf.filename" = "Schlafprotokoll";
 "pdf.footer" = "Tintono stellt keine Diagnose.";
 "pdf.nights" = "Nächte";
-"pdf.note" = "Alle Angaben stammen aus den eigenen Einträgen. Die Schlafzeit ist die Zeit von „Gute Nacht“ bis zum Aufstehen abzüglich der geschätzten Einschlafdauer; es wurde nichts gemessen.";
+"pdf.note" = "Alle Angaben stammen aus den eigenen Einträgen; es wurde nichts gemessen. „Im Bett“ ist die Zeit von „Gute Nacht“ bis zum Aufstehen. „Schlaf“ ist diese Zeit abzüglich der geschätzten Einschlafdauer; nächtliche Wachzeiten sind nicht abgezogen. „–“ bedeutet: keine Angabe.";
 "pdf.subtitle" = "Erstellt mit Tintono am %@";
 "pdf.title" = "Schlafprotokoll";
 "plan.bed" = "Ins Bett gegen";
@@ -155,6 +163,7 @@
 "profile.help" = "Hilfe und Kontakt";
 "profile.language.app" = "Sprache der App";
 "profile.language.footer" = "Wechselt sofort. Fenster von iOS und Datumsangaben auf der Bezahlseite folgen beim nächsten Start.";
+"profile.need" = "Schlafbedarf";
 "profile.pdf.empty" = "Das Protokoll entsteht, sobald eine Nacht eingetragen ist.";
 "profile.pdf.footer" = "Zeiten, Einschlafen, Wachphasen, Gefühl und Abend-Notizen auf einer Seite.";
 "profile.pdf.kicker" = "Für den Arzttermin";
@@ -168,6 +177,7 @@
 "profile.restore" = "Käufe wiederherstellen";
 "profile.restore.none" = "Kein aktives Abo gefunden.";
 "profile.restore.ok" = "Ihr Abo ist wieder aktiv.";
+"profile.restore.unreachable" = "Der App Store ist gerade nicht erreichbar. Ob es ein Abo gibt, ist noch offen. Versuchen Sie es später noch einmal.";
 "profile.section.alarm" = "Wecker";
 "profile.section.language" = "Sprache";
 "profile.section.privacy" = "Datenschutz und Hilfe";
@@ -195,9 +205,13 @@
 "reminder.at" = "um %@";
 "reminder.body" = "Zeit, langsam zur Ruhe zu kommen. Tippen Sie beim Hinlegen auf „Gute Nacht“.";
 "reminder.denied" = "Mitteilungen sind für Tintono aus. In den Einstellungen erlauben";
+"reminder.offer" = "Weckzeit oder Schlafbedarf sind neu. Soll die Erinnerung um %@ kommen?";
+"reminder.offer.keep" = "Zeit so lassen";
+"reminder.offer.take" = "Übernehmen";
 "reminder.title" = "Bald Schlafenszeit";
+"safety.allowed.notification" = "Mitteilungen als Sicherung erlaubt";
+"safety.allowed.system" = "System-Wecker als Sicherung erlaubt";
 "safety.none" = "Keine Sicherung: Tintono offen lassen";
-"safety.notification" = "Sicherung: Mitteilung um %@";
 "safety.open" = "Sicherung noch nicht erlaubt";
 "safety.short.missing" = "ohne Sicherung";
 "safety.short.notification" = "Mitteilung";
@@ -208,6 +222,7 @@
 "settings.alarm.title" = "Wecker";
 "settings.more" = "Danach";
 "settings.snooze" = "Schlummern %d Min";
+"settings.snooze.footer" = "Nach dem Schlummern beginnt der Ton zwei Minuten früher leise.";
 "settings.sound" = "Weckton";
 "settings.sound.hint" = "Wählt den Ton und spielt ihn kurz an";
 "settings.vibrate" = "Beim Klingeln vibrieren";
@@ -228,11 +243,12 @@
 "trend.compare" = "Ihre Abende im Vergleich";
 "trend.compare.empty" = "Für einen Vergleich braucht es je mindestens zwei Nächte mit und ohne Notiz.";
 "trend.compare.locked.sub" = "Wie es Ihnen nach Abenden mit und ohne Kaffee, Sport oder Stress ging. Teil von Tintono Plus.";
+"trend.compare.nights" = "Nächte: %d mit, %d ohne";
 "trend.compare.note" = "Zusammenhang aus Ihren Einträgen, keine Ursache.";
 "trend.compare.off" = "ohne";
 "trend.compare.on" = "mit";
 "trend.duration" = "Geschätzter Schlaf";
-"trend.duration.sub" = "Zeit im Bett minus Einschlafen";
+"trend.duration.sub" = "Zeit im Bett minus Einschlafen · Nächte mit Angabe: %d";
 "trend.empty" = "Noch keine Nacht in diesem Zeitraum";
 "trend.empty.sub" = "Ihre Bettzeiten erscheinen hier nach der ersten Nacht.";
 "trend.feeling" = "Gefühl am Morgen";

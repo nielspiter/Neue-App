@@ -11,7 +11,8 @@ struct MorningDraft: Identifiable, Equatable {
     var wake: Date
     var feeling = 0
     var latency = Latency.unknown
-    var wakeups = 0
+    /// `nil` = keine Angabe.
+    var wakeups: Int?
     var memo = ""
     var notes: Set<EveningNote> = []
 
@@ -21,7 +22,7 @@ struct MorningDraft: Identifiable, Equatable {
         wake = night.wakeTime ?? .now
         feeling = night.feeling
         latency = night.latency
-        wakeups = night.wakeups
+        wakeups = night.wakeupCount
         memo = night.memo
         notes = Set(night.notes)
     }
@@ -29,6 +30,12 @@ struct MorningDraft: Identifiable, Equatable {
     init(bed: Date, wake: Date) {
         self.bed = bed
         self.wake = wake
+    }
+
+    /// Wert des Zählers: -1 = keine Angabe, danach 0, 1, 2 …
+    var wakeupsStep: Int {
+        get { wakeups ?? -1 }
+        set { wakeups = newValue < 0 ? nil : newValue }
     }
 
     /// Vergessene Nacht: der jüngste Morgen ohne Eintrag, 23:00 bis 7:00 als Vorschlag.
@@ -52,7 +59,7 @@ struct MorningDraft: Identifiable, Equatable {
         target.wakeTime = max(wake, bed)
         target.feeling = feeling
         target.latency = latency
-        target.wakeups = wakeups
+        target.wakeupCount = wakeups
         target.memo = memo
         target.notes = EveningNote.allCases.filter { notes.contains($0) }
         try? context.save()
@@ -65,6 +72,7 @@ struct MorningEntryView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var editTimes = false
     @State private var confirmDelete = false
 
@@ -176,6 +184,7 @@ struct MorningEntryView: View {
                     }
                     Spacer()
                     Text(T("morning.times.hint")).font(Typo.text(15, bold: true)).foregroundStyle(Palette.link)
+                        .fixedSize()
                 }
                 .frame(minHeight: 48)
                 .contentShape(Rectangle())
@@ -196,7 +205,8 @@ struct MorningEntryView: View {
     private var latencyRow: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionLabel(T("morning.latency"))
-            HStack(spacing: 6) {
+            // Große Schrift: zwei Spalten, damit kein Wort abgeschnitten wird.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: typeSize.isAccessibilitySize ? 2 : 4), spacing: 6) {
                 ForEach(Latency.allCases.filter { $0 != .unknown }) { value in
                     let on = draft.latency == value
                     Button { draft.latency = on ? .unknown : value } label: { ChipLabel(text: value.title, on: on, wide: true) }
@@ -208,12 +218,16 @@ struct MorningEntryView: View {
     }
 
     private var wakeupsRow: some View {
-        Stepper(value: $draft.wakeups, in: 0...20) {
-            HStack {
+        Stepper(value: $draft.wakeupsStep, in: -1...20) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(T("morning.wakeups")).font(Typo.text(16))
-                Spacer()
-                Text("\(draft.wakeups)").font(Typo.book(22)).monospacedDigit()
+                if let count = draft.wakeups {
+                    Text("\(count)").font(Typo.book(22)).monospacedDigit()
+                } else {
+                    Text(T("morning.wakeups.open")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                }
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
         .frame(minHeight: 48)
     }

@@ -3,7 +3,7 @@
 "alarm.backup.title" = "Good morning";
 "common.cancel" = "Cancel";
 "common.done" = "Done";
-"core.paywall.calm.cancel" = "Cancel anytime with Apple, even during the free days.";
+"core.paywall.calm.cancel" = "Cancel with Apple up to 24 hours before the next charge, also during the free days.";
 "core.paywall.calm.charge" = "%d days free, first charge on %@.";
 "core.paywall.fine.plain" = "%1$@ per %2$@. Renews automatically. Cancel up to 24 hours before it ends.";
 "core.paywall.fine.trialDate" = "%1$d days free, then %3$@ per %4$@ from %2$@. Renews automatically. Cancel up to 24 hours before it ends.";
@@ -14,7 +14,7 @@
 "core.paywall.trialNote" = "Reminder by notification on day %d.";
 "core.paywall.trialNote.ask" = "Reminder on day %d if you allow notifications.";
 "core.paywall.unavailable" = "Subscriptions couldn’t be loaded right now. Check your internet connection.";
-"core.trial.notification" = "Your free trial ends tomorrow. If you’d like to continue, you don’t need to do anything.";
+"core.trial.notification" = "Your free trial ends in two days. If you don’t want to continue, cancel by tomorrow in Tintono under “Me”, “Manage or cancel subscription”.";
 "csv.inbed" = "Minutes in bed";
 "diary.add" = "Add a night";
 "diary.add.text" = "Add night";
@@ -26,6 +26,7 @@
 "diary.foot" = "Date you got up · your own entries";
 "duration.hm" = "%d h %02d";
 "evening.alarm" = "Alarm at %@";
+"evening.rule" = "The alarm only starts when you tap “Good night” below.";
 "evening.start" = "Good night";
 "evening.sub" = "Pick what applied today. It helps with comparisons later. You can also skip this.";
 "evening.tip" = "Put your iPhone on the charger and leave Tintono open. You can lock the screen.";
@@ -44,6 +45,8 @@
 "facts.silent.body" = "The sound of the open app still plays. Notifications stay silent.";
 "facts.silent.body.system" = "The sound of the open app and the system alarm still play. Notifications stay silent.";
 "facts.silent.title" = "The iPhone is silent or in a Focus";
+"facts.start.body" = "Then nothing rings, not even the backup. The alarm only starts with “Good night”.";
+"facts.start.title" = "You didn’t tap “Good night”";
 "facts.test" = "Try the backup now";
 "facts.test.body" = "This is how it sounds if Tintono was closed overnight.";
 "facts.test.denied" = "Nothing is allowed, so nothing can ring.";
@@ -69,6 +72,7 @@
 "home.ramp.caption" = "Gently louder over %d minutes";
 "home.ramp.full" = "Full volume";
 "home.ramp.start" = "Sound starts";
+"home.rule" = "Only rings after you tap “Good night”.";
 "intro.back" = "Back";
 "intro.next" = "Continue";
 "intro.price" = "Alarm and diary are free. Tintono Plus is %@ per year.";
@@ -98,6 +102,7 @@
 "morning.times.hint" = "Edit";
 "morning.times.wake" = "Got up";
 "morning.wakeups" = "Woke up";
+"morning.wakeups.open" = "not entered";
 "night.alarm" = "Alarm %@";
 "night.awake" = "I'm awake";
 "night.cancel" = "Cancel night";
@@ -118,7 +123,7 @@
 "note.screen" = "Screen time";
 "note.sport" = "Exercise";
 "note.stress" = "Stress";
-"paywall.b.compare" = "Which evenings do you good";
+"paywall.b.compare" = "Your evenings compared";
 "paywall.b.history" = "History over 30 days and all months";
 "paywall.b.pdf" = "Sleep log as PDF";
 "paywall.free" = "Alarm, diary and 7 days of history stay free.";
@@ -126,19 +131,22 @@
 "pdf.avgBedtime" = "Average bedtime";
 "pdf.avgDuration" = "Average sleep";
 "pdf.avgFeeling" = "Average morning feeling";
+"pdf.avgInBed" = "Average time in bed";
 "pdf.bedtime.value" = "%@ (± %d min)";
 "pdf.col.bed" = "Bed";
 "pdf.col.day" = "Day";
 "pdf.col.feeling" = "Feeling";
+"pdf.col.inbed" = "In bed";
 "pdf.col.latency" = "Fall asleep";
 "pdf.col.notes" = "Evening";
 "pdf.col.sleep" = "Sleep";
 "pdf.col.wake" = "Up";
 "pdf.col.wakeups" = "Woke";
+"pdf.duration.value" = "%@ (nights with entry: %d)";
 "pdf.filename" = "Sleep log";
 "pdf.footer" = "Tintono does not provide a diagnosis.";
 "pdf.nights" = "Nights";
-"pdf.note" = "All data comes from the user’s own entries. Sleep time is the time from “Good night” to getting up minus the estimated time to fall asleep; nothing was measured.";
+"pdf.note" = "All data comes from the user’s own entries; nothing was measured. “In bed” is the time from “Good night” to getting up. “Sleep” is that time minus the estimated time to fall asleep; time awake at night is not subtracted. “–” means: not entered.";
 "pdf.subtitle" = "Created with Tintono on %@";
 "pdf.title" = "Sleep log";
 "plan.bed" = "Go to bed around";
@@ -155,6 +163,7 @@
 "profile.help" = "Help and contact";
 "profile.language.app" = "App language";
 "profile.language.footer" = "Changes right away. iOS dialogs and dates on the subscription page follow at the next launch.";
+"profile.need" = "Sleep need";
 "profile.pdf.empty" = "The log appears once a night is entered.";
 "profile.pdf.footer" = "Times, falling asleep, wake-ups, feeling and evening notes on one page.";
 "profile.pdf.kicker" = "For your doctor’s appointment";
@@ -168,6 +177,7 @@
 "profile.restore" = "Restore purchases";
 "profile.restore.none" = "No active subscription found.";
 "profile.restore.ok" = "Your subscription is active again.";
+"profile.restore.unreachable" = "The App Store can’t be reached right now, so we don’t know yet whether there is a subscription. Please try again later.";
 "profile.section.alarm" = "Alarm";
 "profile.section.language" = "Language";
 "profile.section.privacy" = "Privacy and help";
@@ -195,9 +205,13 @@
 "reminder.at" = "at %@";
 "reminder.body" = "Time to wind down. Tap “Good night” when you go to bed.";
 "reminder.denied" = "Notifications are off for Tintono. Allow them in Settings";
+"reminder.offer" = "Your wake-up time or sleep need has changed. Move the reminder to %@?";
+"reminder.offer.keep" = "Keep the time";
+"reminder.offer.take" = "Move it";
 "reminder.title" = "Bedtime soon";
+"safety.allowed.notification" = "Notifications allowed as backup";
+"safety.allowed.system" = "System alarm allowed as backup";
 "safety.none" = "No backup: keep Tintono open";
-"safety.notification" = "Backup: notification at %@";
 "safety.open" = "Backup alarm not allowed yet";
 "safety.short.missing" = "no backup";
 "safety.short.notification" = "Notification";
@@ -208,6 +222,7 @@
 "settings.alarm.title" = "Alarm";
 "settings.more" = "Afterwards";
 "settings.snooze" = "Snooze %d min";
+"settings.snooze.footer" = "After snoozing, the sound starts quietly two minutes early.";
 "settings.sound" = "Alarm sound";
 "settings.sound.hint" = "Selects the sound and plays a short sample";
 "settings.vibrate" = "Vibrate while ringing";
@@ -228,11 +243,12 @@
 "trend.compare" = "Your evenings compared";
 "trend.compare.empty" = "A comparison needs at least two nights with and without a note.";
 "trend.compare.locked.sub" = "How you felt after evenings with and without coffee, sport or stress. Part of Tintono Plus.";
+"trend.compare.nights" = "Nights: %d with, %d without";
 "trend.compare.note" = "A pattern in your entries, not a cause.";
 "trend.compare.off" = "without";
 "trend.compare.on" = "with";
 "trend.duration" = "Estimated sleep";
-"trend.duration.sub" = "Time in bed minus falling asleep";
+"trend.duration.sub" = "Time in bed minus falling asleep · nights with entry: %d";
 "trend.empty" = "No night in this range yet";
 "trend.empty.sub" = "Your bed times appear here after the first night.";
 "trend.feeling" = "Morning feeling";
