@@ -9,8 +9,31 @@ public enum CoreText {
     /// Text des Kerns, wie ihn die App gerade zeigt (eigener Wortlaut oder Standard).
     public static func current(_ key: String) -> String { template(key) }
 
+    static var bundle: Bundle { .module }
+
+    /// Eigene Sprachwahl der App (z. B. "fr"). `nil` = Sprache des iPhones (Standard, wie bisher).
+    private(set) static var language: String?
+    private static var languageBundle: Bundle?
+
+    /// Für Apps mit eigener Sprachwahl: Texte, Datum und Überschriften des Kerns folgen dieser Sprache.
+    /// Vor dem Zeichnen aufrufen; `overrides` ersetzt die eigenen Wortlaute der App (`nil` = unverändert).
+    public static func apply(language: String?, overrides: [String: String]? = nil) {
+        self.language = language
+        languageBundle = language.flatMap { Bundle.module.path(forResource: $0, ofType: "lproj") }.flatMap { Bundle(path: $0) }
+        if let overrides { self.overrides = overrides }
+    }
+
+    /// Schreibweise von Datum und Zahlen in Kern-Texten.
+    static var locale: Locale { language.map { Locale(identifier: $0) } ?? .current }
+
+    /// „31. Dezember 2026“ in der Sprache der Kern-Texte.
+    static func longDate(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(locale))
+    }
+
     static func template(_ key: String) -> String {
         if let own = overrides[key], !own.isEmpty { return own }
+        if let languageBundle { return languageBundle.localizedString(forKey: key, value: nil, table: nil) }
         return NSLocalizedString(key, bundle: .module, comment: "")
     }
 }
@@ -22,13 +45,14 @@ func L(_ key: String) -> String {
 
 /// Übersetzter Text mit Platzhaltern (%@, %d, ...).
 func L(_ key: String, _ args: CVarArg...) -> String {
-    String(format: CoreText.template(key), locale: Locale.current, arguments: args)
+    String(format: CoreText.template(key), locale: CoreText.locale, arguments: args)
 }
 
 public enum AppLanguage {
     /// Sprachcode für die KI, z. B. "de" oder "en".
+    /// Hat die App eine eigene Sprachwahl (`CoreText.apply`), gilt diese.
     public static var current: String {
-        Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"
+        CoreText.language ?? Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"
     }
 
     /// Land des Nutzers, z. B. "DE" (für Preise, Marktplätze, Hilfe-Adressen).
