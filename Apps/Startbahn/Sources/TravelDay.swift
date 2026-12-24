@@ -46,6 +46,9 @@ struct TravelDay: Equatable {
         self.init(departure: flight.departure, arrival: flight.arrival, leave: flight.leaveAt, boarding: flight.boardingAt)
     }
 
+    /// Ab drei Stunden vor dem ersten Halt (ohne Halt: vor dem Abflug) wird aus dem feinen Strich die große Startbahn, bis zum Abheben.
+    func onRunway(_ now: Date) -> Bool { (stops.first?.at ?? departure).timeIntervalSince(now) <= Self.near }
+
     /// Die Minute des Abflugs gehört noch zum Boden („Abflug jetzt“).
     func inAir(_ now: Date) -> Bool { now >= departure.addingTimeInterval(60) }
 
@@ -65,35 +68,58 @@ struct TravelDay: Equatable {
     }
 }
 
+/// Zwei Ausführungen derselben Bahn: der feine Strich und die Startbahn von oben.
+struct RunwayLook: Equatable {
+    let plane: CGFloat
+    /// Länge und Zahl der Streifen der Schwelle.
+    let key: CGFloat
+    let stripes: Int
+    let stripe: CGFloat
+    let gap: CGFloat
+    let height: CGFloat
+    /// Lage der Halte zwischen Flugzeug am Anfang und Schwelle.
+    let one: CGFloat
+    let two: [CGFloat]
+
+    var isWide: Bool { self != .line }
+
+    static let line = RunwayLook(plane: 26, key: 16, stripes: 4, stripe: 3, gap: 3, height: 32, one: 0.60, two: [0.56, 0.78])
+    static let wide = RunwayLook(plane: 40, key: 28, stripes: 5, stripe: 4, gap: 5, height: 64, one: 0.60, two: [0.45, 0.70])
+    /// Kleine iPhones.
+    static let wideSmall = RunwayLook(plane: 32, key: 24, stripes: 5, stripe: 4, gap: 3, height: 48, one: 0.60, two: [0.45, 0.70])
+}
+
 /// Maße der Startbahn: eine Linie, bis zu zwei Halte, ein Flugzeug. Gerechnet wird die Nase; das Flugzeug verdeckt nie einen Halt.
 struct RunwayTrack: Equatable {
     let width: CGFloat
+    let look: RunwayLook
     /// Mitte jedes Halts.
     let rings: [CGFloat]
     /// So viele Halte sind erreicht.
     let passed: Int
     let nose: CGFloat
 
-    static let plane: CGFloat = 26, key: CGFloat = 16, ring: CGFloat = 5
+    static let plane: CGFloat = RunwayLook.line.plane, key: CGFloat = RunwayLook.line.key, ring: CGFloat = 5
 
     /// Rechtes Ende der Linie.
-    var end: CGFloat { width - 24 }
-    var tail: CGFloat { nose - Self.plane }
+    var end: CGFloat { width - look.key - 8 }
+    var tail: CGFloat { nose - look.plane }
 
-    init(day: TravelDay, now: Date, width: CGFloat) {
-        self.init(rest: day.departure.timeIntervalSince(now) / 60, stops: day.stops.map { day.departure.timeIntervalSince($0.at) / 60 }, width: width)
+    init(day: TravelDay, now: Date, width: CGFloat, look: RunwayLook = .line) {
+        self.init(rest: day.departure.timeIntervalSince(now) / 60, stops: day.stops.map { day.departure.timeIntervalSince($0.at) / 60 }, width: width, look: look)
     }
 
     /// `rest` und `stops` in Minuten vor dem Abflug, der früheste Halt zuerst.
-    init(rest: Double, stops: [Double], width: CGFloat) {
+    init(rest: Double, stops: [Double], width: CGFloat, look: RunwayLook = .line) {
         self.width = width
-        let place: [CGFloat] = stops.count == 2 ? [0.56, 0.78] : stops.count == 1 ? [0.60] : []
-        let rings = place.map { Self.plane + $0 * (width - 50) }
+        self.look = look
+        let place: [CGFloat] = stops.count == 2 ? look.two : stops.count == 1 ? [look.one] : []
+        let rings = place.map { look.plane + $0 * (width - look.plane - look.key - 8) }
         let r = min(1440, max(0, rest))
         let passed = stops.filter { r <= $0 + 1e-6 }.count
         let marks = [1440] + stops + [0]
-        let from = passed == 0 ? Self.plane : rings[passed - 1] + 37
-        let to = passed == rings.count ? width - 30 : rings[passed] - 11
+        let from = passed == 0 ? look.plane : rings[passed - 1] + 11 + look.plane
+        let to = max(from, passed == rings.count ? width - look.key - 14 : rings[passed] - 11)
         let long = marks[passed] - marks[passed + 1]
         let share = long > 0 ? min(1, max(0, (marks[passed] - r) / long)) : 1
         self.rings = rings

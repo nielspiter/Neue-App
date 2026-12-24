@@ -32,9 +32,9 @@ struct WillkommensBild: View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
                 BigTime(text: "06:50")
-                // 18 breiter: Die Schwelle endet am Rand des Bildschirms.
-                DepartureRunway(day: Self.tag, now: Self.tag.departure.addingTimeInterval(-20 * 3600), zone: TimeZone(identifier: "UTC"), overhang: 18)
-                    .padding(.trailing, -18).padding(.top, big ? 12 : 16)
+                // Dieselbe Bahn wie auf dem Start: Die Schwelle endet an der Kante des Knopfs.
+                DepartureRunway(day: Self.tag, now: Self.tag.departure.addingTimeInterval(-20 * 3600), zone: TimeZone(identifier: "UTC"))
+                    .padding(.top, big ? 12 : 16)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityHidden(true)

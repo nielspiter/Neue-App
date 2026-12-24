@@ -144,7 +144,7 @@ struct LogbookView: View {
                     // Dieselbe Handlung und dasselbe Wort wie unter „Rechte“.
                     Button { nav.rightsFlight = f.uuid; nav.tab = .rights } label: {
                         VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
-                            Text(T("rights.demand", Double(f.rights.amount).money())).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent)
+                            Text(f.arrivalIsEstimate ? T("rights.addArrival") : T("rights.demand", Double(f.rights.amount).money())).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent)
                             Text(T("rights.likely")).font(Typo.label).foregroundStyle(Palette.muted)
                         }
                         .frame(minHeight: 44).contentShape(Rectangle())

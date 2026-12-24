@@ -95,7 +95,7 @@
 "rights.check.cause" = "Motivo según la aerolínea";
 "rights.ask" = "preguntar";
 "rights.deadline" = "Plazo (referencia Alemania)";
-"rights.deadlineNote" = "En Alemania, 3 años desde el final del año del vuelo. En otros países rigen otros plazos.";
+"rights.deadlineNote" = "En Alemania, 3 años desde el final del año del vuelo; según el país, mucho menos.";
 "rights.copy" = "Copiar escrito a la aerolínea";
 "rights.copied" = "Copiado: péguelo en el formulario de la aerolínea";
 "rights.markClaimed" = "Marcar como reclamado";
@@ -292,3 +292,15 @@
 "pay.notification" = "Tu prueba gratuita termina en dos días. Si no quieres continuar, cancela al menos 24 horas antes del final: en Avinota, «Yo», «Gestionar o cancelar la suscripción».";
 "conn.after" = "tras %d min de conexión mínima";
 "q.finish" = "Vamos";
+"runway.departure" = "Salida";
+"rights.outside" = "El reglamento de la UE no se aplica a este vuelo.";
+"rights.excused" = "En circunstancias extraordinarias no hay compensación.";
+"rights.head.arrival" = "¿A qué hora llegó?";
+"rights.addArrival" = "Indicar la llegada";
+"rights.estimate" = "Estimado según la nueva salida.";
+"rights.under3" = "menos de 3 h";
+"rights.check.onTime" = "Llegada puntual";
+"rights.reducedDelay" = "reducido a la mitad de %@ (menos de 4 horas)";
+"edit.newDeparture" = "Nueva salida";
+"edit.newDepartureFooter" = "Si hay retraso, indique aquí la nueva hora: la llegada prevista se ajusta y el retraso cuenta para sus derechos. Ajuste usted la salida de casa y el embarque.";
+"manual.delayHint" = "Si hay retraso, no cambie nada aquí: use «Nueva salida».";

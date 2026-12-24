@@ -95,7 +95,7 @@
 "rights.check.cause" = "Reason given by airline";
 "rights.ask" = "ask";
 "rights.deadline" = "Deadline (guide value Germany)";
-"rights.deadlineNote" = "In Germany 3 years from the end of the year of the flight. Other countries have other deadlines.";
+"rights.deadlineNote" = "In Germany 3 years from the end of the year of the flight; depending on the country, much shorter.";
 "rights.copy" = "Copy letter to the airline";
 "rights.copied" = "Copied – paste it into the airline's form";
 "rights.markClaimed" = "Mark as claimed";
@@ -292,3 +292,15 @@
 "pay.notification" = "Your free trial ends in two days. If you do not want to continue, cancel at least 24 hours before it ends: in Avinota under “Me”, “Manage or cancel subscription”.";
 "conn.after" = "after a %d min minimum connection";
 "q.finish" = "Let’s go";
+"runway.departure" = "Departs";
+"rights.outside" = "The EU regulation does not apply to this flight.";
+"rights.excused" = "There is no compensation in extraordinary circumstances.";
+"rights.head.arrival" = "When did you arrive?";
+"rights.addArrival" = "Enter arrival";
+"rights.estimate" = "Estimated from the new departure.";
+"rights.under3" = "under 3 h";
+"rights.check.onTime" = "Arrived on time";
+"rights.reducedDelay" = "halved from %@ (under 4 hours)";
+"edit.newDeparture" = "New departure";
+"edit.newDepartureFooter" = "If the flight is delayed, enter the new time here: the expected arrival moves with it, and the delay counts for your rights. Adjust leaving and boarding yourself.";
+"manual.delayHint" = "For a delay, change nothing here; use “New departure” instead.";

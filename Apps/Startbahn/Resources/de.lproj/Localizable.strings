@@ -95,7 +95,7 @@
 "rights.check.cause" = "Grund laut Airline";
 "rights.ask" = "erfragen";
 "rights.deadline" = "Frist (Richtwert Deutschland)";
-"rights.deadlineNote" = "In Deutschland 3 Jahre ab Ende des Flugjahres. In anderen Ländern gelten andere Fristen.";
+"rights.deadlineNote" = "In Deutschland 3 Jahre ab Ende des Flugjahres, je nach Land auch deutlich kürzer.";
 "rights.copy" = "Schreiben an die Airline kopieren";
 "rights.copied" = "Kopiert – jetzt ins Formular der Airline einfügen";
 "rights.markClaimed" = "Als gefordert markieren";
@@ -292,3 +292,15 @@
 "pay.notification" = "Ihr Gratis-Test endet in zwei Tagen. Wenn Sie nicht weitermachen möchten, kündigen Sie spätestens 24 Stunden vor dem Ende: in Avinota unter „Ich“, „Abo verwalten oder kündigen“.";
 "conn.after" = "nach %d min Mindestumstieg";
 "q.finish" = "Los geht’s";
+"runway.departure" = "Abflug";
+"rights.outside" = "Die EU-Verordnung gilt für diesen Flug nicht.";
+"rights.excused" = "Bei außergewöhnlichen Umständen gibt es keine Entschädigung.";
+"rights.head.arrival" = "Wann kamen Sie an?";
+"rights.addArrival" = "Ankunft eintragen";
+"rights.estimate" = "Geschätzt aus dem neuen Abflug.";
+"rights.under3" = "unter 3 h";
+"rights.check.onTime" = "Ankunft pünktlich";
+"rights.reducedDelay" = "halbiert von %@ (unter 4 Stunden)";
+"edit.newDeparture" = "Neuer Abflug";
+"edit.newDepartureFooter" = "Bei Verspätung hier die neue Zeit eintragen: Die erwartete Ankunft rückt mit, und die Verspätung zählt für Ihre Rechte. Losfahren und Boarding passen Sie selbst an.";
+"manual.delayHint" = "Bei Verspätung hier nichts ändern, sondern „Neuer Abflug“ nutzen.";

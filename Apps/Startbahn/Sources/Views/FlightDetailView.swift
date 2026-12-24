@@ -85,7 +85,7 @@ struct FlightDetailView: View {
                 Text(next.title(from: now, in: next.kind == .arrival ? flight.destinationAirport?.timeZone : flight.originAirport?.timeZone))
                     .font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
             }
-            DepartureRunway(day: day, now: now, zone: flight.originAirport?.timeZone, codes: (flight.origin, flight.destination))
+            DepartureRunway(day: day, now: now, zone: flight.originAirport?.timeZone, ends: nil)
         }
     }
 
@@ -95,7 +95,7 @@ struct FlightDetailView: View {
             .filter { !$0.1.isEmpty }
     }
 
-    /// Kommend: ab wann es Geld gäbe. Gestört: der Betrag und der Weg zum Fall. Sonst nichts.
+    /// Kommend: ab wann es Geld gäbe. Gestört: der Betrag und der Weg zum Fall. Gelandet ohne Ankunft: danach fragen. Sonst nichts.
     @ViewBuilder private var rightsRow: some View {
         let r = flight.rights
         if r.amount > 0 || r.verdict.isOpenQuestion {
@@ -105,6 +105,11 @@ struct FlightDetailView: View {
             }
         } else if flight.isUpcoming(now: now), let promise = Eu261.promise(flight) {
             rightsLink(T("rights.promise", promise.hours, Double(promise.amount).money())) { explains = true }
+        } else if r.verdict == .needsArrival, !flight.isUpcoming(now: now), !flight.isSample {
+            rightsLink(T("rights.addArrival")) {
+                nav.rightsFlight = flight.uuid
+                nav.tab = .rights
+            }
         }
     }
 
@@ -156,6 +161,8 @@ struct FlightDetailView: View {
 /// Eigene Angaben ändern: Sitz, Buchungscode, Notizen und was für den Rechte-Prüfer zählt.
 struct FlightEditView: View {
     @Bindable var flight: Flight
+    /// Vom Rechte-Fall aus: gleich zur Ankunft, Schalter schon an.
+    var askArrival = false
     /// Gelöscht wird erst, wenn das Blatt zu ist.
     let onDelete: () -> Void
     @State private var confirmDelete = false
@@ -166,60 +173,11 @@ struct FlightEditView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section(T("edit.mine")) {
-                    Button(T("edit.route")) { draft = FlightDraft(flight: flight) }
-                        .accessibilityIdentifier("editRoute")
-                    ClearField(T("detail.seat"), text: $flight.seat).textInputAutocapitalization(.characters)
-                    ClearField(T("detail.booking"), text: $flight.bookingCode).textInputAutocapitalization(.characters)
-                    ClearField(T("detail.terminal"), text: $flight.terminal).textInputAutocapitalization(.characters)
-                    ClearField(T("detail.gate"), text: $flight.gate).textInputAutocapitalization(.characters)
-                    ClearField(T("edit.notes"), text: $flight.notes, axis: .vertical)
-                }
-                Section {
-                    OptionalTimeRow(label: T("edit.leave"), date: $flight.leaveAt, fallback: flight.departure.addingTimeInterval(-150 * 60), zone: flight.originAirport?.timeZone)
-                    OptionalTimeRow(label: T("edit.boarding"), date: $flight.boardingAt, fallback: flight.departure.addingTimeInterval(-40 * 60), zone: flight.originAirport?.timeZone)
-                } header: {
-                    Text(T("edit.day"))
-                } footer: {
-                    Text(T("edit.dayFooter"))
-                }
-                Section {
-                    Picker(T("edit.what"), selection: $flight.disruptionRaw) {
-                        ForEach(Eu261.Disruption.allCases, id: \.rawValue) { Text(T($0.titleKey)).tag($0.rawValue) }
-                    }
-                    Toggle(T("edit.knowsArrival"), isOn: $knowsArrival)
-                    if knowsArrival {
-                        DatePicker(T("edit.arrived"), selection: $arrived)
-                            .environment(\.timeZone, flight.destinationAirport?.timeZone ?? .current)
-                    }
-                    if flight.disruption == .cancellation {
-                        Picker(T("rights.reroutedQuestion"), selection: $flight.rerouted) {
-                            Text(T("answer.open")).tag(Bool?.none)
-                            Text(T("answer.no")).tag(Bool?.some(false))
-                            Text(T("answer.yes")).tag(Bool?.some(true))
-                        }
-                        Stepper(T("edit.notice", flight.cancellationNoticeDays ?? 0),
-                                value: Binding(get: { flight.cancellationNoticeDays ?? 0 }, set: { flight.cancellationNoticeDays = $0 }),
-                                in: 0...60)
-                    }
-                    Picker(T("edit.cause"), selection: $flight.causeRaw) {
-                        ForEach(Eu261.Cause.allCases, id: \.rawValue) { Text(T($0.titleKey)).tag($0.rawValue) }
-                    }
-                } header: {
-                    Text(T("tab.rights"))
-                } footer: {
-                    Text(T("edit.rightsFooter"))
-                }
-                Section {
-                    Button(T("action.delete"), role: .destructive) { confirmDelete = true }
-                        .accessibilityIdentifier("deleteFlight")
-                        .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
-                            Button(T("action.delete"), role: .destructive) {
-                                onDelete()
-                                dismiss()
-                            }
-                        }
+            ScrollViewReader { scroll in
+                form.task {
+                    guard askArrival else { return }
+                    try? await Task.sleep(for: .milliseconds(350))
+                    scroll.scrollTo("arrival", anchor: .center)
                 }
             }
             .navigationTitle(flight.displayNumber)
@@ -239,9 +197,84 @@ struct FlightEditView: View {
                 }
             }
             .onAppear {
-                knowsArrival = flight.actualArrival != nil
+                knowsArrival = askArrival || flight.actualArrival != nil
                 arrived = flight.actualArrival ?? flight.arrival
             }
+        }
+    }
+}
+
+extension FlightEditView {
+    fileprivate var form: some View {
+        Form {
+            newDeparture
+            Section(T("edit.mine")) {
+                Button(T("edit.route")) { draft = FlightDraft(flight: flight) }
+                    .accessibilityIdentifier("editRoute")
+                ClearField(T("detail.seat"), text: $flight.seat).textInputAutocapitalization(.characters)
+                ClearField(T("detail.booking"), text: $flight.bookingCode).textInputAutocapitalization(.characters)
+                ClearField(T("detail.terminal"), text: $flight.terminal).textInputAutocapitalization(.characters)
+                ClearField(T("detail.gate"), text: $flight.gate).textInputAutocapitalization(.characters)
+                ClearField(T("edit.notes"), text: $flight.notes, axis: .vertical)
+            }
+            Section {
+                OptionalTimeRow(label: T("edit.leave"), date: $flight.leaveAt, fallback: flight.departure.addingTimeInterval(-150 * 60), zone: flight.originAirport?.timeZone)
+                OptionalTimeRow(label: T("edit.boarding"), date: $flight.boardingAt, fallback: flight.departure.addingTimeInterval(-40 * 60), zone: flight.originAirport?.timeZone)
+            } header: {
+                Text(T("edit.day"))
+            } footer: {
+                Text(T("edit.dayFooter"))
+            }
+            Section {
+                Picker(T("edit.what"), selection: $flight.disruptionRaw) {
+                    ForEach(Eu261.Disruption.allCases, id: \.rawValue) { Text(T($0.titleKey)).tag($0.rawValue) }
+                }
+                Toggle(T("edit.knowsArrival"), isOn: $knowsArrival)
+                if knowsArrival {
+                    DatePicker(T("edit.arrived"), selection: $arrived)
+                        .environment(\.timeZone, flight.destinationAirport?.timeZone ?? .current)
+                        .id("arrival")
+                }
+                if flight.disruption == .cancellation {
+                    Picker(T("rights.reroutedQuestion"), selection: $flight.rerouted) {
+                        Text(T("answer.open")).tag(Bool?.none)
+                        Text(T("answer.no")).tag(Bool?.some(false))
+                        Text(T("answer.yes")).tag(Bool?.some(true))
+                    }
+                    Stepper(T("edit.notice", flight.cancellationNoticeDays ?? 0),
+                            value: Binding(get: { flight.cancellationNoticeDays ?? 0 }, set: { flight.cancellationNoticeDays = $0 }),
+                            in: 0...60)
+                }
+                Picker(T("edit.cause"), selection: $flight.causeRaw) {
+                    ForEach(Eu261.Cause.allCases, id: \.rawValue) { Text(T($0.titleKey)).tag($0.rawValue) }
+                }
+            } header: {
+                Text(T("tab.rights"))
+            } footer: {
+                Text(T("edit.rightsFooter"))
+            }
+            Section {
+                Button(T("action.delete"), role: .destructive) { confirmDelete = true }
+                    .accessibilityIdentifier("deleteFlight")
+                    .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                        Button(T("action.delete"), role: .destructive) {
+                            onDelete()
+                            dismiss()
+                        }
+                    }
+            }
+        }
+    }
+
+    /// Verspätet sich der Abflug, steht das zuerst: Schalter an, neue Zeit wählen. Die geplanten Zeiten bleiben, wie sie sind.
+    fileprivate var newDeparture: some View {
+        Section {
+            OptionalTimeRow(label: T("edit.newDeparture"),
+                            date: Binding(get: { flight.estimatedDeparture }, set: { flight.setNewDeparture($0) }),
+                            fallback: flight.scheduledDeparture, zone: flight.originAirport?.timeZone)
+                .accessibilityIdentifier("newDeparture")
+        } footer: {
+            Text(T("edit.newDepartureFooter"))
         }
     }
 }

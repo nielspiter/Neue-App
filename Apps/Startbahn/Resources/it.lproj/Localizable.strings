@@ -95,7 +95,7 @@
 "rights.check.cause" = "Motivo della compagnia";
 "rights.ask" = "chiedere";
 "rights.deadline" = "Termine (valore indicativo Germania)";
-"rights.deadlineNote" = "In Germania 3 anni dalla fine dell'anno del volo. In altri paesi valgono altri termini.";
+"rights.deadlineNote" = "In Germania 3 anni dalla fine dell’anno del volo; a seconda del paese, molto meno.";
 "rights.copy" = "Copia lettera alla compagnia";
 "rights.copied" = "Copiato: incollalo nel modulo della compagnia";
 "rights.markClaimed" = "Segna come richiesto";
@@ -292,3 +292,15 @@
 "pay.notification" = "La tua prova gratuita termina tra due giorni. Se non vuoi continuare, annulla almeno 24 ore prima della fine: in Avinota, «Io», «Gestisci o annulla l'abbonamento».";
 "conn.after" = "dopo %d min di coincidenza minima";
 "q.finish" = "Iniziamo";
+"runway.departure" = "Partenza";
+"rights.outside" = "Il regolamento UE non si applica a questo volo.";
+"rights.excused" = "In circostanze eccezionali non spetta alcun risarcimento.";
+"rights.head.arrival" = "A che ora è arrivato?";
+"rights.addArrival" = "Inserisci l’arrivo";
+"rights.estimate" = "Stimato in base alla nuova partenza.";
+"rights.under3" = "meno di 3 h";
+"rights.check.onTime" = "Arrivo puntuale";
+"rights.reducedDelay" = "dimezzato da %@ (meno di 4 ore)";
+"edit.newDeparture" = "Nuova partenza";
+"edit.newDepartureFooter" = "In caso di ritardo inserisca qui il nuovo orario: l’arrivo previsto si sposta e il ritardo conta per i suoi diritti. Partenza da casa e imbarco li adatta lei.";
+"manual.delayHint" = "In caso di ritardo non cambi nulla qui: usi «Nuova partenza».";

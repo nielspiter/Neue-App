@@ -59,6 +59,14 @@ struct FlightsView: View {
                 if let f = flights.first(where: { $0.uuid == id }) { FlightDetailView(flight: f) }
             }
             .sheet(item: $completing) { f in FlightEditView(flight: f) { gone = f } }
+            .task {
+                // Nur für Bildschirmfotos (`-shotEdit YES`): das Blatt „Ändern“ des nächsten Flugs.
+                guard ShotTime.isShot, UserDefaults.standard.bool(forKey: "shotEdit") else { return }
+                for _ in 0..<20 where completing == nil {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    completing = upcoming.first
+                }
+            }
             .onChange(of: completing == nil) { _, closed in
                 // Im Blatt gelöscht: erst das Blatt schließen, dann den Flug entfernen.
                 guard closed, let f = gone else { return }
@@ -163,9 +171,9 @@ struct FlightsView: View {
         let second = upcoming.count > 1 ? upcoming[1] : nil
         let link = second.flatMap { Plan.connection(from: f, to: $0) }
         head(f, day: day, next: next, now: now)
-        DepartureRunway(day: day, now: now, zone: f.originAirport?.timeZone, codes: (f.origin, f.destination)).padding(.top, 12)
+        DepartureRunway(day: day, now: now, zone: f.originAirport?.timeZone, ends: Self.ends(f)).padding(.top, 12)
         if big { bigTimes(f, day: day, next: next, now: now) }
-        flightLine(f, connected: link != nil).padding(.top, big ? 16 : 32)
+        flightLine(f, connected: link != nil, inAir: day.inAir(now)).padding(.top, big ? 16 : 32)
         if f.seat.isEmpty, f.leaveAt == nil, f.boardingAt == nil, !f.isSample {
             Button { completing = f } label: {
                 Text(T("flights.complete")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.accent)
@@ -178,7 +186,7 @@ struct FlightsView: View {
         }
         if let link, let second {
             ConnectionStrip(title: T("conn.title", Airports.find(link.airport)?.city ?? link.airport), connection: link,
-                            arrival: day.inAir(now) ? nil : f.arrival, next: second, timeZone: Airports.find(link.airport)?.timeZone)
+                            arrival: f.arrival, next: second, timeZone: Airports.find(link.airport)?.timeZone)
                 .padding(.top, 32)
         }
         // Der Anschlussflug steht schon im Umstieg.
@@ -251,20 +259,33 @@ struct FlightsView: View {
         .padding(.top, 8)
     }
 
+    /// Beide Enden der Strecke mit ihrer Ortszeit.
+    static func ends(_ f: Flight) -> (from: DepartureRunway.End, to: DepartureRunway.End) {
+        (from: DepartureRunway.End(code: f.origin, clock: f.departure.clock(in: f.originAirport?.timeZone)),
+         to: DepartureRunway.End(code: f.destination, clock: f.arrival.clock(in: f.destinationAirport?.timeZone)))
+    }
+
     /// „VIE → FRA“ mit Sitz, darunter Nummer und Dauer. Ohne Umstieg steht hier auch die Ankunft.
-    private func flightLine(_ f: Flight, connected: Bool) -> some View {
+    /// In der Luft nennt die Strecke darüber schon Kürzel und Zeiten: Dann bleiben Nummer, Dauer und Sitz in einer Zeile.
+    private func flightLine(_ f: Flight, connected: Bool, inAir: Bool) -> some View {
         NavigationLink(value: f.uuid) {
             VStack(alignment: .leading, spacing: 4) {
                 FlexRow(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(f.origin + " → " + f.destination).font(Typo.light(22, .title2))
+                    if inAir, !big {
+                        Text(Self.details(f, connected: true)).font(Typo.text(17)).multilineTextAlignment(.leading)
+                    } else {
+                        Text(f.origin + " → " + f.destination).font(Typo.light(22, .title2))
+                    }
                     FlexGap()
                     if !f.seat.isEmpty { Text(T("seat.value", f.seat)).font(Typo.text(17)) }
                 }
                 .foregroundStyle(Palette.ink)
-                Text(Self.details(f, connected: connected)).font(Typo.label).foregroundStyle(Palette.muted)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                if !inAir || big {
+                    Text(Self.details(f, connected: connected)).font(Typo.label).foregroundStyle(Palette.muted)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: inAir && !big ? 44 : 56, alignment: .topLeading)
             .contentShape(Rectangle())
             .accessibilityElement(children: .combine)
         }

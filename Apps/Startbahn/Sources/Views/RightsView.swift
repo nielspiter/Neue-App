@@ -58,11 +58,11 @@ struct RightsView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(f.displayNumber.replacingOccurrences(of: " ", with: "\u{00A0}") + " " + f.route).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(big ? Self.summary(f) : f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone) + (Self.isDelay(f) ? "" : "\u{00A0}· " + Self.summary(f)))
+            Text(big ? Self.summary(f) : f.scheduledDeparture.shortDay(in: f.originAirport?.timeZone) + (f.delayOnRunway != nil ? "" : "\u{00A0}· " + Self.summary(f)))
                 .font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
-            if Self.isDelay(f) { DelayLine(minutes: f.arrivalDelayMinutes).padding(.top, 12) }
-            // Er öffnet den Fall mit dem Schreiben.
-            Button(T("rights.demand", Double(f.rights.amount).money())) { path = [f.uuid] }
+            if let late = f.delayOnRunway { DelayLine(minutes: late).padding(.top, 12) }
+            // Er öffnet den Fall mit dem Schreiben. Ist die Ankunft erst geschätzt, fehlt sie noch.
+            Button(f.arrivalIsEstimate ? T("rights.addArrival") : T("rights.demand", Double(f.rights.amount).money())) { path = [f.uuid] }
                 .buttonStyle(BlockButtonStyle()).padding(.top, 16)
                 .accessibilityIdentifier("claimNow")
             Text(T("rights.likelyPerPerson")).font(Typo.label).foregroundStyle(Palette.muted)
@@ -150,6 +150,8 @@ struct RightsView: View {
                     .font(Typo.label).foregroundStyle(Palette.muted)
             } else if r.verdict == .needsAirline {
                 Text(T("rights.airlineAsk")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent)
+            } else if r.verdict == .needsArrival {
+                Text(T("rights.addArrival")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent)
             } else if r.verdict == .needsReroute {
                 Text(T("rights.rerouteAsk")).font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent)
             } else {
@@ -159,18 +161,15 @@ struct RightsView: View {
         .multilineTextAlignment(big ? .leading : .trailing)
     }
 
-    /// Gibt es eine gemessene Ankunft, zeigt die Bahn sie. Ohne Angabe behauptet die App keine Pünktlichkeit.
-    static func isDelay(_ f: Flight) -> Bool {
-        f.rightsInput.disruption == .delay || (f.rightsInput.disruption == .none && f.actualArrival != nil)
-    }
-
+    /// „3 h 41 min später“, „Annulliert“ oder „pünktlich“. Ohne Angabe behauptet die App keine Pünktlichkeit.
     static func summary(_ f: Flight) -> String {
         switch f.rightsInput.disruption {
         case .cancellation: return T("disruption.cancellation")
         case .deniedBoarding: return T("disruption.deniedBoarding")
         default:
             if f.arrivalDelayMinutes > 0 { return T("rights.later", f.arrivalDelayMinutes.hoursMinutes) }
-            return f.actualArrival == nil ? "" : T("rights.onTime")
+            if f.actualArrival == nil { return f.disruption == .delay ? T("disruption.delay") : "" }
+            return T("rights.onTime")
         }
     }
 }
@@ -214,6 +213,8 @@ struct RightsDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var gone = false
     @State private var editing = false
+    /// Das Blatt öffnet gleich bei der Ankunft.
+    @State private var askArrival = false
     @State private var copied = false
 
     var body: some View {
@@ -229,19 +230,17 @@ struct RightsDetailView: View {
                 }
                 verdict(r).padding(.top, 16)
                 questions
-                if RightsView.isDelay(flight), r.verdict != .ukRules {
-                    DelayLine(minutes: flight.arrivalDelayMinutes).padding(.top, 12)
-                }
+                if let late = flight.delayOnRunway { DelayLine(minutes: late).padding(.top, 12) }
                 if r.verdict == .ukRules {
                     Text(T("rights.ukText")).font(Typo.text(15)).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 VStack(spacing: 0) {
                     ForEach(Array(r.checks.enumerated()), id: \.offset) { _, c in reason(checkText(c)) { checkMark(c) } }
-                    // Ohne Anspruch gibt es nichts, was verjähren könnte.
-                    if r.verdict != .none {
+                    if canExpire(r) {
                         reason(T("rights.deadline")) {
-                            Text(r.deadline.formatted(.dateTime.day().month(.twoDigits).year().locale(AppLang.locale))).monospacedDigit()
+                            // Am Abflugort gelesen, sonst stünde nach einem Abflug in New York der 1. Januar da.
+                            Text(r.deadline.day(.dateTime.day().month(.twoDigits).year(), in: flight.originAirport?.timeZone)).monospacedDigit()
                         }
                     }
                     Rectangle().fill(Palette.hair).frame(height: 1)
@@ -251,7 +250,7 @@ struct RightsDetailView: View {
                 Group {
                     // Offene Ursache: erklären, warum „je nach Grund“ dabeisteht.
                     if case .depends = r.verdict { Text(T("rights.causeOpenText")).padding(.bottom, 8) }
-                    if r.verdict != .none { Text(T("rights.deadlineNote")).padding(.bottom, 8) }
+                    if canExpire(r) { Text(T("rights.deadlineNote")).padding(.bottom, 8) }
                     Text(T("rights.disclaimer"))
                 }
                 .font(Typo.text(13)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
@@ -263,18 +262,27 @@ struct RightsDetailView: View {
         .background(Palette.paper)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $editing, onDismiss: {
+            askArrival = false
             guard gone else { return }
             context.delete(flight)
             try? context.save()
             dismiss()
-        }) { FlightEditView(flight: flight) { gone = true } }
+        }) { FlightEditView(flight: flight, askArrival: askArrival) { gone = true } }
     }
 
-    /// „EW 9581 · Mi. 11. Nov.“, ohne Bahn dazu das Wort „Annulliert“.
+    /// Ohne Anspruch und vor der Ankunft gibt es nichts, was verjähren könnte.
+    private func canExpire(_ r: Eu261.Result) -> Bool { r.verdict != .none && r.verdict != .needsArrival }
+
+    private func enterArrival() {
+        askArrival = true
+        editing = true
+    }
+
+    /// „EW 9581 · Mi. 11. Nov.“, ohne Bahn dazu „Annulliert“ oder „4 h später“.
     private var headLine: String {
         let base = flight.displayNumber + "\u{00A0}· " + flight.scheduledDeparture.shortDay(in: flight.originAirport?.timeZone)
         let what = RightsView.summary(flight)
-        return RightsView.isDelay(flight) || what.isEmpty ? base : base + "\u{00A0}· " + what
+        return flight.delayOnRunway != nil || what.isEmpty ? base : base + "\u{00A0}· " + what
     }
 
     /// Betrag mit „voraussichtlich“ direkt darunter, oder ein Satz, wenn es keinen gibt.
@@ -283,25 +291,40 @@ struct RightsDetailView: View {
             VStack(alignment: .leading, spacing: 4) {
                 BigAmount(Double(r.amount).money())
                 Text(perPerson(r)).font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                if flight.arrivalIsEstimate {
+                    Text(T("rights.estimate")).font(Typo.text(15)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                }
             }
             .accessibilityElement(children: .combine)
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 Text(T(headlineKey(r.verdict))).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                if r.verdict == .none, [.delay, .none].contains(flight.rightsInput.disruption), flight.arrivalDelayMinutes < 180 {
-                    Text(T("rights.fromThree")).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                }
+                if let note = noteKey(r.verdict) { Text(T(note)).font(Typo.text(15)).foregroundStyle(Palette.muted) }
+                if flight.arrivalIsEstimate { Text(T("rights.estimate")).font(Typo.text(15)).foregroundStyle(Palette.muted) }
             }
             .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Der Satz darunter. „Ab 3 Stunden“ steht nur, wo es ab drei Stunden auch Geld gibt; den Grund „unter 3 h“ nennt die erste Zeile der Liste.
+    private func noteKey(_ v: Eu261.Verdict) -> String? {
+        let rule = Eu261.delayRule(flight.rightsInput)
+        switch v {
+        case .none: return flight.rightsInput.disruption == .deniedBoarding && rule == .excused ? nil : rule.noteKey
+        case .needsArrival: return rule == .counts ? "rights.fromThree" : nil
+        default: return nil
         }
     }
 
     private func perPerson(_ r: Eu261.Result) -> String {
         var text = T("rights.perPerson")
         if case .depends = r.verdict { text = T("rights.perPersonDepends") }
-        return text + (r.reduced ? "\u{00A0}· " + T("rights.reduced", Double(r.tier).money()) : "")
+        return text + (r.reduced ? "\u{00A0}· " + T(Self.reducedKey(flight.rightsInput.disruption), Double(r.tier).money()) : "")
     }
+
+    /// Warum es nur die Hälfte ist: bei Verspätung die Zeit, sonst der Ersatzflug.
+    static func reducedKey(_ d: Eu261.Disruption) -> String { d == .delay ? "rights.reducedDelay" : "rights.reduced" }
 
     /// Offene Fragen stehen zwischen Betrag und Gründen.
     @ViewBuilder private var questions: some View {
@@ -328,7 +351,7 @@ struct RightsDetailView: View {
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("reroutedAnswer")
                 if flight.rerouted == true, flight.actualArrival == nil {
-                    Button(T("rights.enterArrival")) { editing = true }
+                    Button(T("rights.enterArrival"), action: enterArrival)
                         .font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
                 } else if flight.rerouted == nil {
                     Text(T("rights.reroutedText")).font(Typo.text(13)).foregroundStyle(Palette.muted)
@@ -374,6 +397,8 @@ struct RightsDetailView: View {
     @ViewBuilder private func checkMark(_ c: Eu261.Check) -> some View {
         if ["rights.check.cause", "rights.check.rerouteDeparture", "rights.check.rerouted"].contains(c.key), c.passed == nil {
             Text(T("rights.ask")).foregroundStyle(Palette.accent)
+        } else if c.key == "rights.check.delay", c.passed == false {
+            Text(T("rights.under3"))
         } else if let passed = c.passed {
             Image(systemName: passed ? "checkmark" : "xmark").foregroundStyle(passed ? Palette.good : Palette.ink)
                 .accessibilityLabel(T(passed ? "answer.yes" : "answer.no"))
@@ -382,10 +407,14 @@ struct RightsDetailView: View {
         }
     }
 
-    /// Mit Betrag: das Schreiben als voller Knopf. Ohne: nur „Angaben korrigieren“.
+    /// Mit Betrag: das Schreiben als voller Knopf. Fehlt die Ankunft oder ist sie nur geschätzt: erst sie. Sonst nur „Angaben korrigieren“.
     @ViewBuilder private func actions(_ r: Eu261.Result) -> some View {
         VStack(spacing: 4) {
-            if r.amount > 0 {
+            if r.verdict == .needsArrival || flight.arrivalIsEstimate {
+                Button(T("rights.addArrival"), action: enterArrival)
+                    .buttonStyle(BlockButtonStyle())
+                    .accessibilityIdentifier("addArrival")
+            } else if r.amount > 0 {
                 Button {
                     UIPasteboard.general.string = letter(r)
                     Haptics.success()
@@ -412,6 +441,7 @@ struct RightsDetailView: View {
         case .none: return "rights.head.none"
         case .needsAirline: return "rights.head.airline"
         case .needsReroute: return "rights.head.reroute"
+        case .needsArrival: return "rights.head.arrival"
         case .ukRules: return "rights.head.uk"
         }
     }
@@ -419,6 +449,7 @@ struct RightsDetailView: View {
     private func checkText(_ c: Eu261.Check) -> String {
         switch c.key {
         case "rights.check.distance": return T(c.key, Int(c.value) ?? 0)
+        case "rights.check.delay" where c.value == Eu261.hm(0): return T("rights.check.onTime")
         case "rights.check.delay", "rights.check.reroute", "rights.check.rerouteDeparture": return T(c.key, c.value)
         case "rights.check.notice": return T(c.key, Int(c.value) ?? 0)
         default: return T(c.key)

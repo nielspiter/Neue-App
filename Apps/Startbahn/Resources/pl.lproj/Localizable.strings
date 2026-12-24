@@ -95,7 +95,7 @@
 "rights.check.cause" = "Powód podany przez linię";
 "rights.ask" = "zapytać";
 "rights.deadline" = "Termin (orientacyjnie Niemcy)";
-"rights.deadlineNote" = "W Niemczech 3 lata od końca roku lotu. W innych krajach obowiązują inne terminy.";
+"rights.deadlineNote" = "W Niemczech 3 lata od końca roku lotu; w zależności od kraju także znacznie krócej.";
 "rights.copy" = "Kopiuj pismo do linii";
 "rights.copied" = "Skopiowano – wklej w formularzu linii";
 "rights.markClaimed" = "Oznacz jako zgłoszone";
@@ -292,3 +292,15 @@
 "pay.notification" = "Twój bezpłatny okres próbny kończy się za dwa dni. Jeśli nie chcesz kontynuować, zrezygnuj najpóźniej 24 godziny przed końcem: w Avinota „Ja”, „Zarządzaj subskrypcją lub zrezygnuj”.";
 "conn.after" = "po %d min minimum";
 "q.finish" = "Zaczynamy";
+"runway.departure" = "Odlot";
+"rights.outside" = "Rozporządzenie UE nie obejmuje tego lotu.";
+"rights.excused" = "W nadzwyczajnych okolicznościach odszkodowanie nie przysługuje.";
+"rights.head.arrival" = "O której był przylot?";
+"rights.addArrival" = "Podaj przylot";
+"rights.estimate" = "Szacunek na podstawie nowego odlotu.";
+"rights.under3" = "poniżej 3 h";
+"rights.check.onTime" = "Przylot o czasie";
+"rights.reducedDelay" = "o połowę mniej niż %@ (poniżej 4 godzin)";
+"edit.newDeparture" = "Nowy odlot";
+"edit.newDepartureFooter" = "Przy opóźnieniu podaj tu nową godzinę: przewidywany przylot też się przesunie, a opóźnienie liczy się do Twoich praw. Wyjście z domu i boarding zmień samodzielnie.";
+"manual.delayHint" = "Przy opóźnieniu nic tu nie zmieniaj, użyj „Nowy odlot”.";

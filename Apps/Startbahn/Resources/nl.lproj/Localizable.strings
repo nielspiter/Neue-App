@@ -95,7 +95,7 @@
 "rights.check.cause" = "Reden volgens airline";
 "rights.ask" = "navragen";
 "rights.deadline" = "Termijn (richtwaarde Duitsland)";
-"rights.deadlineNote" = "In Duitsland 3 jaar vanaf het einde van het vluchtjaar. In andere landen gelden andere termijnen.";
+"rights.deadlineNote" = "In Duitsland 3 jaar vanaf het einde van het vluchtjaar; afhankelijk van het land ook veel korter.";
 "rights.copy" = "Brief aan de airline kopiëren";
 "rights.copied" = "Gekopieerd – plak in het formulier van de airline";
 "rights.markClaimed" = "Als geclaimd markeren";
@@ -292,3 +292,15 @@
 "pay.notification" = "Uw gratis proefperiode loopt over twee dagen af. Wilt u niet doorgaan, zeg dan uiterlijk 24 uur voor het einde op: in Avinota onder ‘Ik’, ‘Abonnement beheren of opzeggen’.";
 "conn.after" = "na %d min minimale overstap";
 "q.finish" = "Aan de slag";
+"runway.departure" = "Vertrek";
+"rights.outside" = "De EU-verordening geldt niet voor deze vlucht.";
+"rights.excused" = "Bij buitengewone omstandigheden is er geen compensatie.";
+"rights.head.arrival" = "Wanneer kwam u aan?";
+"rights.addArrival" = "Aankomst invullen";
+"rights.estimate" = "Geschat op basis van het nieuwe vertrek.";
+"rights.under3" = "minder dan 3 h";
+"rights.check.onTime" = "Aankomst op tijd";
+"rights.reducedDelay" = "gehalveerd van %@ (minder dan 4 uur)";
+"edit.newDeparture" = "Nieuw vertrek";
+"edit.newDepartureFooter" = "Vul bij vertraging hier de nieuwe tijd in: de verwachte aankomst schuift mee en de vertraging telt voor uw rechten. Vertrekken van huis en boarding past u zelf aan.";
+"manual.delayHint" = "Wijzig bij vertraging hier niets, maar gebruik ‘Nieuw vertrek’.";

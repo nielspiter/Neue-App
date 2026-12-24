@@ -2,12 +2,14 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Schwelle der Bahn: vier Längsstreifen, wie auf einem echten Flughafen.
+/// Schwelle der Bahn: Längsstreifen, wie auf einem echten Flughafen.
 struct RunwayKeys: View {
+    var look = RunwayLook.line
+
     var body: some View {
-        VStack(spacing: 3) {
-            ForEach(0..<4, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 1).fill(Palette.accent).frame(width: RunwayTrack.key, height: 3)
+        VStack(spacing: look.gap) {
+            ForEach(0..<look.stripes, id: \.self) { _ in
+                RoundedRectangle(cornerRadius: 1).fill(Palette.accent).frame(width: look.key, height: look.stripe)
             }
         }
     }
@@ -42,59 +44,121 @@ private struct Plane: View {
 }
 
 /// Markenzeichen „Die Bahn“: eine Linie, die Halte des Reisetags, ein Flugzeug. Sie zeigt, zwischen welchen Halten man steht.
+/// Am Reisetag wird aus dem Strich die Startbahn von oben: zwei Randlinien über die volle Breite, gestrichelte Mitte, breite Schwelle.
 /// Das Flugzeug rückt jede Minute ohne Bewegung weiter; nur beim Öffnen und wenn ein Halt erreicht ist, rollt es.
 struct RunwayLine: View {
     let track: RunwayTrack
     /// 0 = am Boden, 1 = über die Schwelle abgehoben.
     var lift: CGFloat = 0
-    var still = false
     @State private var nose: CGFloat = RunwayTrack.plane
     @State private var passed = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static let height: CGFloat = 32
+    /// So weit reicht die Startbahn über den Text hinaus: bis zum Rand des Bildschirms.
+    static let bleed: CGFloat = 18
     private static let line = StrokeStyle(lineWidth: 4, lineCap: .round)
-    private var calm: Bool { still || reduceMotion || ShotTime.isShot }
+    private var look: RunwayLook { track.look }
+    private var middle: CGFloat { look.height / 2 }
+
+    /// „Bewegung reduzieren“ und Bildschirmfotos zeigen sofort das Ende.
+    static func motion(_ animation: Animation?, reduced: Bool, shot: Bool = ShotTime.isShot) -> Animation? { reduced || shot ? nil : animation }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Stretch(from: nose + 4, to: track.end).stroke(Palette.runwayAhead, style: Self.line)
-            // Erst ab 8 pt Länge, sonst klebt nur ein Punkt am Heck.
-            Stretch(from: 2, to: nose - RunwayTrack.plane - 4, least: 6).stroke(Palette.ink, style: Self.line)
-            ForEach(Array(track.rings.enumerated()), id: \.offset) { i, x in
-                Circle().fill(i < passed ? Palette.ink : Palette.paper)
-                    .overlay(Circle().stroke(i <= passed ? Palette.ink : Palette.muted, lineWidth: 2))
-                    .frame(width: 2 * RunwayTrack.ring, height: 2 * RunwayTrack.ring)
-                    .position(x: x, y: Self.height / 2)
-            }
-            RunwayKeys().position(x: track.width - RunwayTrack.key / 2, y: Self.height / 2)
-            Plane()
+            if look.isWide { tarmac } else { thread }
+            RunwayKeys(look: look).position(x: track.width - look.key / 2, y: middle)
+            Plane(size: look.plane)
                 .rotationEffect(.degrees(-12 * Double(lift)))
-                .position(x: nose - RunwayTrack.plane / 2 + lift * (track.width - nose), y: Self.height / 2 - lift * Self.height * 0.8)
+                .position(x: nose - look.plane / 2 + lift * (track.width - nose), y: middle - lift * look.height * 0.8)
                 .opacity(1 - Double(max(0, lift - 0.7) / 0.3))
         }
-        .frame(width: track.width, height: Self.height)
+        // Die Randlinien ragen über den Text hinaus, darum an der Ecke halten statt in der Mitte.
+        .frame(width: track.width, height: look.height, alignment: .topLeading)
         .accessibilityHidden(true)
         .onAppear { move(.easeOut(duration: 0.6)) }
         .onChange(of: track) { old, new in move(new.passed > old.passed && old.rings == new.rings ? .easeInOut(duration: 0.6) : nil) }
     }
 
+    /// Über drei Stunden vorher: der feine Strich mit Kreisen als Halten.
+    @ViewBuilder private var thread: some View {
+        Stretch(from: nose + 4, to: track.end).stroke(Palette.runwayAhead, style: Self.line)
+        // Erst ab 8 pt Länge, sonst klebt nur ein Punkt am Heck.
+        Stretch(from: 2, to: nose - look.plane - 4, least: 6).stroke(Palette.ink, style: Self.line)
+        ForEach(Array(track.rings.enumerated()), id: \.offset) { i, x in
+            Circle().fill(i < passed ? Palette.ink : Palette.paper)
+                .overlay(Circle().stroke(i <= passed ? Palette.ink : Palette.muted, lineWidth: 2))
+                .frame(width: 2 * RunwayTrack.ring, height: 2 * RunwayTrack.ring)
+                .position(x: x, y: middle)
+        }
+    }
+
+    /// Die Startbahn: nur Linien, keine Fläche. Die Striche der Mitte stehen fest, das Flugzeug rollt über sie.
+    @ViewBuilder private var tarmac: some View {
+        let edge = Rectangle().fill(Palette.runwayAhead).frame(width: track.width + 2 * Self.bleed, height: 1.5)
+        edge.offset(x: -Self.bleed)
+        edge.offset(x: -Self.bleed, y: look.height - 1.5)
+        Stretch(from: 0, to: track.end)
+            .stroke(Palette.ink, style: StrokeStyle(lineWidth: 3, dash: [12, 8]))
+            .mask { Stretch(from: nose + 6, to: track.end).stroke(Color.black, lineWidth: look.height) }
+        Stretch(from: -Self.bleed, to: nose - look.plane - 5).stroke(Palette.ink, lineWidth: 3)
+        ForEach(Array(track.rings.enumerated()), id: \.offset) { i, x in
+            RoundedRectangle(cornerRadius: 1).fill(i <= passed ? Palette.ink : Palette.muted)
+                .frame(width: 2.5, height: look.height * 0.4)
+                .position(x: x, y: middle)
+        }
+    }
+
     private func move(_ animation: Animation?) {
-        withAnimation(calm ? nil : animation) {
+        withAnimation(Self.motion(animation, reduced: reduceMotion)) {
             nose = track.nose
             passed = track.passed
         }
     }
 }
 
-/// Die Startbahn mit Beschriftung: unter jedem Halt Wort und Uhrzeit, rechts immer die Abflugzeit. In der Luft die Strecke von Kürzel zu Kürzel.
+/// Wort und Uhrzeit unter den Halten, rechts der Abflug. Wird es eng, rückt die linke Beschriftung weiter nach links; ihr Halt bleibt.
+struct RunwayCaptions: Layout {
+    /// Mitte jedes Halts; die letzte Beschriftung ist der Abflug und schließt rechts ab.
+    let stops: [CGFloat]
+    static let gap: CGFloat = 12
+
+    static func centers(stops: [CGFloat], widths: [CGFloat], width: CGFloat) -> [CGFloat] {
+        var out = widths
+        var limit = width
+        for i in widths.indices.reversed() {
+            let half = widths[i] / 2
+            let wish = i < stops.count ? stops[i] : limit
+            out[i] = max(half, min(wish, limit - half))
+            limit = out[i] - half - gap
+        }
+        return out
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        CGSize(width: proposal.width ?? 0, height: subviews.map { $0.sizeThatFits(.unspecified).height }.max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let widths = subviews.map { $0.sizeThatFits(.unspecified).width }
+        for (view, x) in zip(subviews, Self.centers(stops: stops, widths: widths, width: bounds.width)) {
+            view.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY), anchor: .top, proposal: .unspecified)
+        }
+    }
+}
+
+/// Die Startbahn mit Beschriftung: unter jedem Halt Wort und Uhrzeit, rechts immer die Abflugzeit. In der Luft die Strecke mit beiden Zeiten.
 struct DepartureRunway: View {
+    /// Ein Ende der Strecke, wie es in der Luft dasteht: „VIE“ über „06:50“.
+    struct End {
+        let code: String
+        let clock: String
+    }
+
     let day: TravelDay
     let now: Date
     let zone: TimeZone?
-    var codes: (String, String) = ("", "")
-    /// So weit ragt die Bahn rechts über den Text hinaus (Begrüßung); die Beschriftung bleibt am Textrand.
-    var overhang: CGFloat = 0
+    /// Ohne Angabe steht in der Luft nur die Linie (im Flug nennt die Bordkarte darüber beide Enden).
+    var ends: (from: End, to: End)?
     @State private var lift: CGFloat = 0
     /// Schon in der Luft: Strecke statt Bahn.
     @State private var route: Bool?
@@ -105,21 +169,30 @@ struct DepartureRunway: View {
         switch kind {
         case .leave: return T("runway.leave")
         case .boarding: return T("runway.boarding")
-        case .departure: return T("detail.departure")
+        case .departure: return T("runway.departure")
         case .arrival: return T("detail.arrival")
         }
     }
 
     private var big: Bool { typeSize.isAccessibilitySize }
     private var flying: Bool { day.inAir(now) }
+    private var look: RunwayLook { day.onRunway(now) ? (Screen.isSmall ? .wideSmall : .wide) : .line }
+
+    /// Bahn und zwei Zeilen Beschriftung; bei sehr großer Schrift stehen die Zeiten darunter in eigenen Zeilen.
+    private func height(inAir: Bool) -> CGFloat {
+        let line = inAir ? RunwayLook.line : look
+        if big || (inAir && ends == nil) { return line.height }
+        return line.height + (line.isWide ? 8 : 0) + 36
+    }
 
     var body: some View {
         let inAir = route ?? flying
-        ZStack {
-            if inAir { trace.transition(.opacity) } else { runway.transition(.opacity) }
+        ZStack(alignment: .top) {
+            if inAir { trace.transition(.opacity) } else { runway.id(look.isWide).transition(.opacity) }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: big ? RunwayLine.height : 68)
+        .frame(height: height(inAir: inAir), alignment: .top)
+        .animation(RunwayLine.motion(.easeInOut(duration: 0.4), reduced: reduceMotion), value: look.isWide)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
         .onChange(of: flying) { _, up in if up { takeOff() } else { route = nil; lift = 0 } }
@@ -128,31 +201,41 @@ struct DepartureRunway: View {
     private var trace: some View {
         VStack(spacing: 0) {
             RouteTrace(share: RouteTrace.enRoute(departure: day.departure, arrival: day.arrival, now: now), ahead: true, plane: 26)
-                .frame(height: RunwayLine.height)
-            if !big {
-                HStack { Text(codes.0); Spacer(); Text(codes.1) }.font(Typo.label).foregroundStyle(Palette.muted)
-                Spacer(minLength: 0)
+                .frame(height: RunwayLook.line.height)
+            if !big, let ends {
+                HStack(alignment: .top) {
+                    end(ends.from, .leading)
+                    Spacer(minLength: 8)
+                    end(ends.to, .trailing)
+                }
             }
         }
     }
 
+    private func end(_ e: End, _ align: HorizontalAlignment) -> some View {
+        VStack(alignment: align, spacing: 0) {
+            Text(e.code).font(Typo.text(13, .regular, .caption)).foregroundStyle(Palette.muted)
+            Text(e.clock).font(Typo.text(13, .semibold, .caption).monospacedDigit()).foregroundStyle(Palette.ink)
+        }
+        .lineLimit(1).fixedSize()
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
     private var runway: some View {
         GeometryReader { geo in
-            let track = RunwayTrack(day: day, now: now, width: geo.size.width)
-            let next = day.next(now).kind
-            ZStack(alignment: .topLeading) {
+            let track = RunwayTrack(day: day, now: now, width: geo.size.width, look: look)
+            VStack(alignment: .leading, spacing: look.isWide ? 8 : 0) {
                 RunwayLine(track: track, lift: lift)
-                if !big {
-                    ForEach(Array(day.stops.enumerated()), id: \.element.kind) { i, stop in
-                        caption(stop.kind, stop.at, strong: next == stop.kind, align: .center)
-                            .frame(width: 100)
-                            .position(x: track.rings[i], y: RunwayLine.height + 18)
-                    }
-                    caption(.departure, day.departure, strong: next == .departure, align: .trailing)
-                        .frame(width: 100, alignment: .trailing)
-                        .position(x: geo.size.width - overhang - 50, y: RunwayLine.height + 18)
-                }
+                if !big { captions(track) }
             }
+        }
+    }
+
+    private func captions(_ track: RunwayTrack) -> some View {
+        let next = day.next(now).kind
+        return RunwayCaptions(stops: track.rings) {
+            ForEach(day.stops, id: \.kind) { caption($0.kind, $0.at, strong: next == $0.kind, align: .center) }
+            caption(.departure, day.departure, strong: next == .departure, align: .trailing)
         }
     }
 
@@ -169,7 +252,10 @@ struct DepartureRunway: View {
 
     /// „Los 04:20 vorbei, Boarding 06:10, Abflug 06:50“.
     private var spoken: String {
-        if flying { return [codes.0, codes.1, T("flights.underway")].joined(separator: ", ") }
+        if flying {
+            guard let ends else { return T("flights.underway") }
+            return [ends.from.code + " " + ends.from.clock, ends.to.code + " " + ends.to.clock, T("flights.underway")].joined(separator: ", ")
+        }
         let stops = day.stops.map { s in
             Self.word(s.kind) + " " + s.at.clock(in: zone) + (now >= s.at.addingTimeInterval(60) ? " " + T("runway.passed") : "")
         }
@@ -190,6 +276,7 @@ struct DepartureRunway: View {
 }
 
 /// Verspätung auf der Bahn gemessen: Erst hinter der Schwelle bei drei Stunden gibt es Geld. Das Flugzeug rollt beim Erscheinen darüber.
+/// Nur mit `Flight.delayOnRunway` zeigen: Wo es nie Geld gibt, gibt es auch keine Schwelle.
 struct DelayLine: View {
     let minutes: Int
     @State private var nose: CGFloat = RunwayTrack.plane
@@ -330,5 +417,6 @@ struct BigAmount: View {
 /// Kleine iPhones (unter 700 pt hoch).
 @MainActor
 enum Screen {
-    static var isSmall: Bool { UIScreen.main.bounds.height < 700 }
+    /// Auch größere Geräte mit vergrößerter Anzeige sind dann nur 320 pt breit.
+    static var isSmall: Bool { UIScreen.main.bounds.height < 700 || UIScreen.main.bounds.width < 360 }
 }

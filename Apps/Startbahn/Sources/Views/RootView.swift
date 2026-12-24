@@ -87,6 +87,7 @@ struct RootView: View {
         DemoData.removeAutomaticSamples(context)
         // Nur für Bildschirmfotos in der CI: Flüge, wie sie jemand von Hand eingetragen hätte.
         if defaults.bool(forKey: "seedDemo") { DemoData.seed(into: context, source: .user, only: defaults.string(forKey: "shotOnly")) }
+        if ShotTime.isShot { DemoData.seedShotCases(into: context, number: defaults.string(forKey: "shotCase"), delay: defaults.integer(forKey: "shotDelay")) }
         replan()
     }
 
@@ -130,6 +131,23 @@ enum DemoData {
         let existing = (try? context.fetch(FetchDescriptor<Flight>())) ?? []
         if source == .sample { existing.filter(\.isSample).forEach { context.delete($0) } } else if !existing.isEmpty { return }
         for f in flights(now: now, source: source) where number == nil || f.number == number { context.insert(f) }
+        try? context.save()
+    }
+
+    /// Nur für Bildschirmfotos: ein Fall außerhalb der EU (`UA12`), einer ohne Ankunft (`OS455`), ein verspäteter nächster Abflug (`-shotDelay 60`).
+    @MainActor
+    static func seedShotCases(into context: ModelContext, number: String?, delay: Int, now: Date = .now) {
+        let dep = Calendar.current.startOfDay(for: now).addingTimeInterval(-6 * 86_400 + 9 * 3600)
+        if number == "UA12" {
+            let f = Flight(number: "UA12", origin: "JFK", destination: "LAX", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(380 * 60))
+            f.actualArrival = f.scheduledArrival.addingTimeInterval(240 * 60)
+            context.insert(f)
+        } else if number == "OS455" {
+            context.insert(Flight(number: "OS455", origin: "VIE", destination: "LHR", scheduledDeparture: dep, scheduledArrival: dep.addingTimeInterval(150 * 60)))
+        }
+        if delay > 0, let next = ((try? context.fetch(FetchDescriptor<Flight>())) ?? []).filter({ $0.isUpcoming(now: now) }).min(by: { $0.departure < $1.departure }) {
+            next.setNewDeparture(next.scheduledDeparture.addingTimeInterval(TimeInterval(delay * 60)))
+        }
         try? context.save()
     }
 

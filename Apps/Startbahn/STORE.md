@@ -22,7 +22,7 @@ Längen nachgezählt mit `len()`: Name/Untertitel ≤ 30, Werbetext ≤ 170, Sti
 Avinota ordnet Ihre Flüge – und sagt Ihnen bei Verspätung, was Ihnen zusteht.
 
 NÄCHSTER ABFLUG AUF EINEN BLICK
-Abflugzeit groß wie auf der Anzeigetafel, darunter Ihre Bordkarte mit Sitz und, wenn Sie es eintragen, Gate und Terminal. Bei Umstieg zeigt ein Zeitstreifen, wie viel Puffer bleibt.
+Abflugzeit groß wie auf der Anzeigetafel, darunter Strecke, Sitz, Gate und Terminal, soweit Sie es eintragen. Bei Umstieg zeigt ein Zeitstreifen, wie viel Puffer bleibt.
 
 FLUG EINTRAGEN
 Bordkarte scannen, Uhrzeiten ergänzen, fertig. Oder alles von Hand mit Nummer, Strecke und Zeit.
@@ -38,7 +38,7 @@ Kein Konto, keine Werbung, kein Zugriff auf Ihr Postfach. Ihre Flüge werden nur
 
 Hinweis: Avinota ruft keine Live-Flugdaten ab. Alle Zeiten tragen Sie selbst ein; sie ändern sich nicht von selbst.
 
-Gratis: 3 kommende Flüge, Rechte-Prüfer und Logbuch. Avinota Plus (Jahr oder Monat, 7 Tage gratis testen): unbegrenzt viele Flüge, Erinnerungen vor Abflug, Logbuch-Export. Kein Wochenabo. Kündbar jederzeit in den iPhone-Einstellungen.
+Gratis: 3 kommende Flüge, Rechte-Prüfer und Logbuch. Avinota Plus (Jahr, 7 Tage gratis testen, oder Monat): unbegrenzt viele Flüge, Erinnerungen vor Abflug, Logbuch-Export. Kein Wochenabo. Kündbar jederzeit in den iPhone-Einstellungen.
 
 In 8 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch.
 
@@ -58,7 +58,7 @@ In 8 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugies
 Avinota keeps your flights in order – and tells you what you are owed when you are delayed.
 
 NEXT DEPARTURE AT A GLANCE
-Departure time large, like on the airport board, with your boarding pass below: gate, seat and terminal. For connections, a time strip shows how much buffer is left.
+Departure time large, like on the airport board, with route, seat, gate and terminal below, as far as you enter them. For connections, a time strip shows how much buffer is left.
 
 ADD A FLIGHT
 Scan your boarding pass, add the times, done. Or enter number, route and times by hand.
@@ -74,7 +74,7 @@ No account, no ads, no access to your mailbox. Your flights are saved only in th
 
 Note: Avinota fetches no live flight data. You enter all times yourself; they do not update by themselves.
 
-Free: 3 upcoming flights, rights checker and logbook. Avinota Plus (yearly or monthly, 7-day free trial): unlimited flights, reminders before departure, logbook export. No weekly plan. Cancel any time in iPhone Settings.
+Free: 3 upcoming flights, rights checker and logbook. Avinota Plus (yearly with a 7-day free trial, or monthly): unlimited flights, reminders before departure, logbook export. No weekly plan. Cancel any time in iPhone Settings.
 
 In 8 languages: German, English, French, Spanish, Italian, Portuguese, Dutch, Polish.
 
@@ -94,7 +94,7 @@ In 8 languages: German, English, French, Spanish, Italian, Portuguese, Dutch, Po
 Avinota organise vos vols – et vous dit ce qui vous revient en cas de retard.
 
 PROCHAIN DÉPART EN UN COUP D'ŒIL
-L'heure de départ en grand, comme sur le tableau de l'aéroport, avec votre carte d'embarquement : porte, siège et terminal. En cas de correspondance, une frise horaire indique la marge restante.
+L'heure de départ en grand, comme sur le tableau de l'aéroport, avec le trajet, le siège, la porte et le terminal en dessous, si vous les saisissez. En cas de correspondance, une frise horaire indique la marge restante.
 
 AJOUTER UN VOL
 Scannez la carte d'embarquement, ajoutez les horaires, c'est tout. Ou saisissez tout à la main.
@@ -110,7 +110,7 @@ Pas de compte, pas de publicité, pas d'accès à votre messagerie. Vos vols son
 
 Remarque : Avinota ne récupère pas de données de vol en direct. Vous saisissez vous-même tous les horaires ; ils ne se mettent pas à jour seuls.
 
-Gratuit : 3 vols à venir, vérificateur des droits et carnet. Avinota Plus (annuel ou mensuel, 7 jours d'essai gratuit) : vols illimités, rappels avant le départ, export du carnet. Pas d'abonnement hebdomadaire. Résiliable à tout moment dans les réglages de l'iPhone.
+Gratuit : 3 vols à venir, vérificateur des droits et carnet. Avinota Plus (annuel avec 7 jours d'essai gratuit, ou mensuel) : vols illimités, rappels avant le départ, export du carnet. Pas d'abonnement hebdomadaire. Résiliable à tout moment dans les réglages de l'iPhone.
 
 En 8 langues : allemand, anglais, français, espagnol, italien, portugais, néerlandais, polonais.
 
@@ -132,7 +132,7 @@ _Gegengelesen 18.12.2026 (Claude-Unteragent: Grammatik, Bedeutung, Längen, „v
 Avinota ordena sus vuelos y le dice qué le corresponde si hay retraso.
 
 PRÓXIMA SALIDA DE UN VISTAZO
-La hora de salida en grande, como en el panel del aeropuerto, con su tarjeta de embarque debajo: puerta, asiento y terminal. En las conexiones, una franja horaria muestra el margen que queda.
+La hora de salida en grande, como en el panel del aeropuerto, con la ruta, el asiento, la puerta y la terminal debajo, si los introduce. En las conexiones, una franja horaria muestra el margen que queda.
 
 AÑADIR UN VUELO
 Escanee la tarjeta de embarque, añada los horarios y listo. O introdúzcalo todo a mano.
@@ -148,7 +148,7 @@ Sin cuenta, sin anuncios, sin acceso a su correo. Sus vuelos se guardan solo en 
 
 Nota: Avinota no consulta datos de vuelos en directo. Usted introduce todos los horarios; no se actualizan solos.
 
-Gratis: 3 próximos vuelos, comprobador de derechos y diario. Avinota Plus (anual o mensual, 7 días de prueba gratis): vuelos ilimitados, recordatorios antes de la salida, exportación del diario. Sin suscripción semanal. Cancelable en cualquier momento en los Ajustes del iPhone.
+Gratis: 3 próximos vuelos, comprobador de derechos y diario. Avinota Plus (anual con 7 días de prueba gratis, o mensual): vuelos ilimitados, recordatorios antes de la salida, exportación del diario. Sin suscripción semanal. Cancelable en cualquier momento en los Ajustes del iPhone.
 
 En 8 idiomas: alemán, inglés, francés, español, italiano, portugués, neerlandés y polaco.
 
@@ -170,7 +170,7 @@ _Gegengelesen 18.12.2026 (Claude-Unteragent: Grammatik, Bedeutung, Längen, „v
 Avinota mette in ordine i suoi voli e, in caso di ritardo, le dice che cosa le spetta.
 
 PROSSIMA PARTENZA A COLPO D'OCCHIO
-L'orario di partenza in grande, come sul tabellone dell'aeroporto, con la carta d'imbarco sotto: gate, posto e terminal. In caso di coincidenza, una barra temporale mostra quanto margine resta.
+L'orario di partenza in grande, come sul tabellone dell'aeroporto, con tratta, posto, gate e terminal sotto, se li inserisce. In caso di coincidenza, una barra temporale mostra quanto margine resta.
 
 AGGIUNGERE UN VOLO
 Scansioni la carta d'imbarco, aggiunga gli orari, fatto. Oppure inserisca tutto a mano.
@@ -186,7 +186,7 @@ Nessun account, nessuna pubblicità, nessun accesso alla sua posta. I suoi voli 
 
 Nota: Avinota non recupera dati di volo in tempo reale. Tutti gli orari li inserisce lei; non si aggiornano da soli.
 
-Gratis: 3 prossimi voli, verifica dei diritti e diario. Avinota Plus (annuale o mensile, 7 giorni di prova gratuita): voli illimitati, promemoria prima della partenza, esportazione del diario. Nessun abbonamento settimanale. Disdicibile in qualsiasi momento nelle Impostazioni dell'iPhone.
+Gratis: 3 prossimi voli, verifica dei diritti e diario. Avinota Plus (annuale con 7 giorni di prova gratuita, o mensile): voli illimitati, promemoria prima della partenza, esportazione del diario. Nessun abbonamento settimanale. Disdicibile in qualsiasi momento nelle Impostazioni dell'iPhone.
 
 In 8 lingue: tedesco, inglese, francese, spagnolo, italiano, portoghese, olandese, polacco.
 
@@ -208,7 +208,7 @@ _Gegengelesen 18.12.2026 (Claude-Unteragent: Grammatik, Bedeutung, Längen, „v
 O Avinota organiza os seus voos – e diz-lhe o que lhe cabe em caso de atraso.
 
 PRÓXIMA PARTIDA DE RELANCE
-A hora de partida em grande, como no painel do aeroporto, com o seu cartão de embarque por baixo: porta, lugar e terminal. Em caso de ligação, uma faixa horária mostra a margem que resta.
+A hora de partida em grande, como no painel do aeroporto, com a rota, o lugar, a porta e o terminal por baixo, se os introduzir. Em caso de ligação, uma faixa horária mostra a margem que resta.
 
 ADICIONAR UM VOO
 Digitalize o cartão de embarque, acrescente os horários, pronto. Ou introduza tudo à mão.
@@ -224,7 +224,7 @@ Sem conta, sem publicidade, sem acesso ao seu e-mail. Os seus voos ficam guardad
 
 Nota: o Avinota não consulta dados de voo em direto. Todos os horários são introduzidos por si; não se atualizam sozinhos.
 
-Grátis: 3 próximos voos, verificador de direitos e diário. Avinota Plus (anual ou mensal, 7 dias de avaliação gratuita): voos ilimitados, lembretes antes da partida, exportação do diário. Sem subscrição semanal. Cancele quando quiser nas Definições do iPhone.
+Grátis: 3 próximos voos, verificador de direitos e diário. Avinota Plus (anual com 7 dias de avaliação gratuita, ou mensal): voos ilimitados, lembretes antes da partida, exportação do diário. Sem subscrição semanal. Cancele quando quiser nas Definições do iPhone.
 
 Em 8 idiomas: alemão, inglês, francês, espanhol, italiano, português, neerlandês e polaco.
 
@@ -246,7 +246,7 @@ _Gegengelesen 18.12.2026 (Claude-Unteragent: Grammatik, Bedeutung, Längen, „v
 Avinota houdt uw vluchten bij – en vertelt u bij vertraging waar u recht op hebt.
 
 VOLGEND VERTREK IN ÉÉN OOGOPSLAG
-De vertrektijd groot, zoals op het vertrekbord, met daaronder uw instapkaart: gate, stoel en terminal. Bij een overstap laat een tijdbalk zien hoeveel speling er overblijft.
+De vertrektijd groot, zoals op het vertrekbord, met daaronder route, stoel, gate en terminal, voor zover u ze invult. Bij een overstap laat een tijdbalk zien hoeveel speling er overblijft.
 
 VLUCHT TOEVOEGEN
 Scan uw instapkaart, vul de tijden aan, klaar. Of voer alles handmatig in.
@@ -262,7 +262,7 @@ Geen account, geen reclame, geen toegang tot uw mailbox. Uw vluchten worden alle
 
 Let op: Avinota haalt geen live vluchtgegevens op. Alle tijden vult u zelf in; ze worden niet vanzelf bijgewerkt.
 
-Gratis: 3 komende vluchten, rechtencheck en logboek. Avinota Plus (per jaar of per maand, 7 dagen gratis proberen): onbeperkt aantal vluchten, herinneringen vóór vertrek, logboekexport. Geen weekabonnement. Altijd opzegbaar in de iPhone-instellingen.
+Gratis: 3 komende vluchten, rechtencheck en logboek. Avinota Plus (per jaar met 7 dagen gratis proberen, of per maand): onbeperkt aantal vluchten, herinneringen vóór vertrek, logboekexport. Geen weekabonnement. Altijd opzegbaar in de iPhone-instellingen.
 
 In 8 talen: Duits, Engels, Frans, Spaans, Italiaans, Portugees, Nederlands, Pools.
 
@@ -284,7 +284,7 @@ _Gegengelesen 18.12.2026 (Claude-Unteragent: Grammatik, Bedeutung, Längen, „v
 Avinota porządkuje Twoje loty – a przy opóźnieniu mówi, co Ci przysługuje.
 
 NAJBLIŻSZY ODLOT NA PIERWSZY RZUT OKA
-Godzina odlotu dużymi cyframi, jak na tablicy na lotnisku, a pod nią Twoja karta pokładowa: bramka, miejsce i terminal. Przy przesiadce pasek czasu pokazuje, ile czasu zostaje w zapasie.
+Godzina odlotu dużymi cyframi, jak na tablicy na lotnisku, a pod nią trasa, miejsce, bramka i terminal, jeśli je wpiszesz. Przy przesiadce pasek czasu pokazuje, ile czasu zostaje w zapasie.
 
 DODAJ LOT
 Zeskanuj kartę pokładową, uzupełnij godziny – gotowe. Albo wpisz wszystko ręcznie.
@@ -300,7 +300,7 @@ Bez konta, bez reklam, bez dostępu do Twojej skrzynki pocztowej. Twoje loty są
 
 Uwaga: Avinota nie pobiera danych lotów na żywo. Wszystkie godziny wpisujesz samodzielnie; nie aktualizują się same.
 
-Za darmo: 3 nadchodzące loty, sprawdzanie praw i dziennik. Avinota Plus (rocznie lub miesięcznie, 7 dni bezpłatnego okresu próbnego): nieograniczona liczba lotów, przypomnienia przed odlotem, eksport dziennika. Bez abonamentu tygodniowego. Możesz zrezygnować w każdej chwili w Ustawieniach iPhone'a.
+Za darmo: 3 nadchodzące loty, sprawdzanie praw i dziennik. Avinota Plus (rocznie z 7-dniowym bezpłatnym okresem próbnym lub miesięcznie): nieograniczona liczba lotów, przypomnienia przed odlotem, eksport dziennika. Bez abonamentu tygodniowego. Możesz zrezygnować w każdej chwili w Ustawieniach iPhone'a.
 
 W 8 językach: niemiecki, angielski, francuski, hiszpański, włoski, portugalski, niderlandzki, polski.
 

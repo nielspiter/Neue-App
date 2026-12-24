@@ -129,10 +129,13 @@ struct FlightDraft: Identifiable {
         flight.destination = new.destination
         flight.scheduledDeparture = new.scheduledDeparture
         flight.scheduledArrival = new.scheduledArrival
+        // Ein neuer Abflug bleibt stehen, solange er noch zum geplanten passt.
+        flight.setNewDeparture(flight.estimatedDeparture.flatMap { abs($0.timeIntervalSince(new.scheduledDeparture)) < 86_400 ? $0 : nil })
         flight.seat = new.seat
         flight.bookingCode = new.bookingCode
-        flight.leaveAt = new.leaveAt
-        flight.boardingAt = new.boardingAt
+        // Losfahren und Boarding gehören zum Abflug, der wirklich gilt.
+        flight.leaveAt = moment(leaveText, before: flight.departure)
+        flight.boardingAt = moment(boardingText, before: flight.departure)
         flight.gate = new.gate
         flight.terminal = new.terminal
         flight.updatedAt = .now

@@ -15,7 +15,8 @@ import Foundation
 /// - Ohne Angabe, ob es einen Ersatzflug gab, nennt die App bei Annullierung keinen festen Betrag, sondern fragt.
 /// - Großbritannien hat seit dem Austritt eine eigene, fast gleiche Regelung (UK 261): dafür nur ein Hinweis, kein Betrag.
 /// - Art. 5(3): keine Entschädigung bei außergewöhnlichen Umständen (Unwetter, Fluglotsenstreik, Sicherheitsrisiko).
-/// - Frist (Deutschland): 3 Jahre ab Ende des Jahres des Flugs (§§ 195, 199 BGB).
+/// - Frist (Deutschland): 3 Jahre ab Ende des Jahres des Flugs (§§ 195, 199 BGB), gerechnet am Abflugort. Andere Länder: nicht belegt,
+///   darum nur der Hinweis, dass die Frist dort auch deutlich kürzer sein kann.
 enum Eu261 {
     enum Disruption: String, CaseIterable, Codable, Sendable {
         case none, delay, cancellation, deniedBoarding
@@ -64,6 +65,8 @@ enum Eu261 {
         case needsReroute
         /// EU-Recht gilt nicht, aber die britische Regelung kann gelten.
         case ukRules
+        /// Gelandet, aber niemand hat gesagt, wann: erst die Ankunft, dann ein Urteil.
+        case needsArrival
         /// Nicht zu prüfen (Flughafen unbekannt).
         case unknown
 
@@ -71,7 +74,7 @@ enum Eu261 {
         var showsAmount: Bool {
             switch self {
             case .likely, .depends, .none: return true
-            case .needsAirline, .needsReroute, .ukRules, .unknown: return false
+            case .needsAirline, .needsReroute, .needsArrival, .ukRules, .unknown: return false
             }
         }
 
@@ -98,7 +101,7 @@ enum Eu261 {
         var amount: Int {
             switch verdict {
             case .likely(let a), .depends(let a): return a
-            case .none, .unknown, .needsAirline, .needsReroute, .ukRules: return 0
+            case .none, .unknown, .needsAirline, .needsReroute, .needsArrival, .ukRules: return 0
             }
         }
     }
@@ -123,6 +126,37 @@ enum Eu261 {
         guard to.inEU261Area else { return false }
         // Die Tabelle weiß es sicher; die Antwort des Nutzers zählt nur für unbekannte Kürzel.
         return Airlines.find(airlineCode)?.euCarrier ?? airlineInEU
+    }
+
+    /// Was drei Stunden Verspätung bei diesem Flug wert sind. Satz, Bahn und VoiceOver lesen nur diese eine Regel,
+    /// damit nirgends Geld in Aussicht steht, wo es keines gibt.
+    enum DelayRule: Equatable, Sendable {
+        /// Die Verordnung gilt: Ab drei Stunden steht Geld zu.
+        case counts
+        /// Sie gilt, aber der Grund ist außergewöhnlich.
+        case excused
+        /// Sie gilt für diesen Flug nicht.
+        case outside
+        /// Flughafen oder Sitz der Airline unbekannt.
+        case unclear
+
+        /// Der eine Satz unter „Voraussichtlich kein Anspruch“.
+        var noteKey: String? {
+            switch self {
+            case .excused: return "rights.excused"
+            case .outside: return "rights.outside"
+            case .counts, .unclear: return nil
+            }
+        }
+    }
+
+    static func delayRule(_ input: Input) -> DelayRule {
+        guard let a = Airports.find(input.from), let b = Airports.find(input.to) else { return .unclear }
+        switch applies(from: a, to: b, airlineCode: input.airlineCode, airlineInEU: input.airlineInEU) {
+        case nil: return .unclear
+        case false?: return .outside
+        case true?: return input.cause == .extraordinary ? .excused : .counts
+        }
     }
 
     /// Was bei einem kommenden Flug voraussichtlich zusteht und ab welcher Verspätung in vollen Stunden. `nil`, wenn die Verordnung nicht
@@ -171,7 +205,10 @@ enum Eu261 {
     }
 
     static func evaluate(_ input: Input, calendar: Calendar = .current) -> Result {
-        let deadline = Self.deadline(for: input.flightDate, calendar: calendar)
+        // Das Flugjahr zählt am Abflugort: Silvester 23:30 in New York ist noch das alte Jahr.
+        var local = calendar
+        if let zone = Airports.find(input.from)?.timeZone { local.timeZone = zone }
+        let deadline = Self.deadline(for: input.flightDate, calendar: local)
         guard let a = Airports.find(input.from), let b = Airports.find(input.to) else {
             return Result(verdict: .unknown, distanceKm: nil, tier: 0, reduced: false,
                           checks: [Check(key: "rights.check.airport", value: "?", passed: nil)], deadline: deadline)
@@ -186,18 +223,24 @@ enum Eu261 {
                             value: applies.map { $0 ? "✓" : "✗" } ?? "?", passed: applies))
         checks.append(Check(key: "rights.check.distance", value: "\(Int(d.rounded()))", passed: nil))
         func done(_ v: Verdict, reduced: Bool = false) -> Result {
-            Result(verdict: v, distanceKm: d, tier: full, reduced: reduced, checks: checks, deadline: deadline)
+            // Ohne Anspruch steht der Grund dafür oben.
+            let ordered = v == .none ? checks.filter { $0.passed == false } + checks.filter { $0.passed != false } : checks
+            return Result(verdict: v, distanceKm: d, tier: full, reduced: reduced, checks: ordered, deadline: deadline)
         }
+        /// Pünktlich oder verspätet lässt sich ohne Ankunft nicht sagen.
+        let noArrival = [.none, .delay].contains(input.disruption) && input.arrivalDelayMinutes == nil && input.cause != .extraordinary
         guard let applies else {
             // Nur nachfragen, wenn die Antwort etwas ändert.
             var asEU = input
             asEU.airlineInEU = true
             let r = evaluate(asEU, calendar: calendar)
+            if r.verdict == .needsArrival { return done(.needsArrival) }
             return done(r.amount > 0 || r.verdict == .needsReroute ? .needsAirline : .none)
         }
         guard applies else {
             // Nur bei einer Störung, die auch zählen würde: Großbritannien rechnet mit denselben Schwellen.
             guard ukMayApply(from: a, to: b, airlineCode: input.airlineCode) else { return done(.none) }
+            if noArrival { return done(.needsArrival) }
             let schwer: Bool
             switch input.disruption {
             case .none: schwer = false
@@ -210,10 +253,8 @@ enum Eu261 {
 
         var reduced = false
         switch input.disruption {
-        case .none:
-            return done(.none)
-        case .delay:
-            let late = input.arrivalDelayMinutes ?? 0
+        case .none, .delay:
+            guard let late = input.arrivalDelayMinutes else { return done(noArrival ? .needsArrival : .none) }
             let ok = late >= 180
             checks.append(Check(key: "rights.check.delay", value: Self.hm(late), passed: ok))
             guard ok else { return done(.none) }

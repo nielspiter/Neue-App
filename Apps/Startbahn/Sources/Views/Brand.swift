@@ -91,8 +91,7 @@ struct ConnectionStrip: View {
     let title: String
     let connection: Plan.Connection
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// `nil`, sobald man in der Luft ist: Dann steht die Ankunft schon groß oben.
-    var arrival: Date?
+    var arrival: Date
     var next: Flight
     var timeZone: TimeZone?
 
@@ -122,7 +121,7 @@ struct ConnectionStrip: View {
             .accessibilityElement(children: .combine)
             .accessibilityHint(T("conn.assume", connection.walkMinutes, Plan.gateCloseMinutes))
             FlexRow(alignment: .top, spacing: 8) {
-                if let arrival { moment(arrival, T("conn.arrive"), .leading) }
+                moment(arrival, T("conn.arrive"), .leading)
                 FlexGap()
                 // Der Anschlussflug steht nur hier und öffnet sich mit einem Tipp.
                 NavigationLink(value: next.uuid) {
@@ -414,8 +413,8 @@ struct WidePass: View {
 
     var body: some View {
         AddPass {
-            VStack(alignment: .leading, spacing: 10) {
-                if big { side(from, true); side(to, true) } else {
+            VStack(alignment: .leading, spacing: big ? 4 : 10) {
+                if big { line(from); line(to) } else {
                     HStack(alignment: .top, spacing: 8) { side(from, true); Spacer(minLength: 0); side(to, false) }
                 }
                 Text(note).font(Typo.label).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
@@ -423,19 +422,44 @@ struct WidePass: View {
             .padding(.horizontal, 16).padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
         } bottom: {
-            FlexRow(alignment: .top, spacing: 8) {
-                ForEach(fields) { f in
-                    VStack(alignment: .leading, spacing: 1) {
-                        FieldLabel(text: f.label)
-                        Text(f.value.isEmpty ? "–" : f.value).font(Typo.light(22, .title2)).foregroundStyle(Palette.ink)
-                            .lineLimit(1).minimumScaleFactor(0.6)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityElement(children: .combine)
+            Group {
+                if big {
+                    VStack(spacing: 4) { ForEach(fields) { pair($0.label, $0.value.isEmpty ? "–" : $0.value) } }
+                } else {
+                    HStack(alignment: .top, spacing: 8) { ForEach(fields) { column($0) } }
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
         }
+    }
+
+    private func column(_ f: Field) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            FieldLabel(text: f.label)
+            Text(f.value.isEmpty ? "–" : f.value).font(Typo.light(22, .title2)).foregroundStyle(Palette.ink).lineLimit(2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Sehr große Schrift: Bezeichnung links, Wert rechts, eine Zeile.
+    private func pair(_ label: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(label).font(Typo.text(17)).foregroundStyle(Palette.muted)
+            Spacer(minLength: 0)
+            Text(value).font(Typo.light(22, .body)).foregroundStyle(Palette.ink).multilineTextAlignment(.trailing)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Ein Ende der Strecke in einer Zeile. „Abflug“ und „Ankunft“ hört nur, wer sich die Seite vorlesen lässt.
+    private func line(_ s: Side) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            pair(s.code, s.clock)
+            ForEach(s.late, id: \.self) { Text($0).font(Typo.text(13, .semibold, .caption)).foregroundStyle(Palette.signal) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(([s.label, s.code, s.clock] + s.late).joined(separator: ", "))
     }
 
     private func side(_ s: Side, _ leading: Bool) -> some View {
@@ -460,7 +484,9 @@ extension WidePass {
                        late: late(f.departureDelayMinutes, f.scheduledDeparture, a)),
             to: Side(code: f.destination, clock: f.arrival.clock(in: b), label: T("detail.arrival"),
                      late: late(f.arrivalDelayMinutes, f.scheduledArrival, b)),
-            note: [f.displayNumber, f.durationMinutes.hoursMinutes, f.distanceKm.map { $0.whole + " km" } ?? "", f.aircraft].filter { !$0.isEmpty }.joined(separator: "\u{00A0}· "),
+            // Nur zwischen zwei Angaben darf die Zeile umbrechen, nie zwischen Zahl und Einheit.
+            note: [f.displayNumber, f.durationMinutes.hoursMinutes, f.distanceKm.map { $0.whole + " km" } ?? "", f.aircraft].filter { !$0.isEmpty }
+                .map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: "\u{00A0}· "),
             fields: [Field(label: T("detail.gate"), value: f.gate), Field(label: T("detail.seat"), value: f.seat),
                      Field(label: T("detail.terminal"), value: f.terminal)]
         )

@@ -340,7 +340,7 @@ struct ManualFlightView: View {
                 }
             }
             line
-            note(T("manual.footer"))
+            note(T("manual.footer") + (showsNumber ? " " + T("manual.delayHint") : ""))
         }
     }
 

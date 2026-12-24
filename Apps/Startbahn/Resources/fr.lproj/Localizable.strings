@@ -95,7 +95,7 @@
 "rights.check.cause" = "Motif de la compagnie";
 "rights.ask" = "à demander";
 "rights.deadline" = "Délai (valeur indicative Allemagne)";
-"rights.deadlineNote" = "En Allemagne, 3 ans à partir de la fin de l'année du vol. Ailleurs, d'autres délais s'appliquent.";
+"rights.deadlineNote" = "En Allemagne, 3 ans à partir de la fin de l’année du vol ; selon le pays, bien plus court.";
 "rights.copy" = "Copier la lettre à la compagnie";
 "rights.copied" = "Copié – collez-le dans le formulaire de la compagnie";
 "rights.markClaimed" = "Marquer comme réclamé";
@@ -292,3 +292,15 @@
 "pay.notification" = "Votre essai gratuit se termine dans deux jours. Si vous ne souhaitez pas continuer, résiliez au moins 24 heures avant la fin : dans Avinota, « Moi », « Gérer ou résilier l'abonnement ».";
 "conn.after" = "après %d min minimum";
 "q.finish" = "C’est parti";
+"runway.departure" = "Départ";
+"rights.outside" = "Le règlement européen ne s’applique pas à ce vol.";
+"rights.excused" = "En cas de circonstances extraordinaires, il n’y a pas d’indemnisation.";
+"rights.head.arrival" = "Quand êtes-vous arrivé ?";
+"rights.addArrival" = "Saisir l’arrivée";
+"rights.estimate" = "Estimé d’après le nouveau départ.";
+"rights.under3" = "moins de 3 h";
+"rights.check.onTime" = "Arrivée à l’heure";
+"rights.reducedDelay" = "réduit de moitié depuis %@ (moins de 4 heures)";
+"edit.newDeparture" = "Nouveau départ";
+"edit.newDepartureFooter" = "En cas de retard, saisissez ici la nouvelle heure : l’arrivée prévue suit, et le retard compte pour vos droits. Ajustez vous-même le départ de chez vous et l’embarquement.";
+"manual.delayHint" = "En cas de retard, ne changez rien ici : utilisez « Nouveau départ ».";

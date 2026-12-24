@@ -86,3 +86,11 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
 - Beispiele nur auf „Beispiel ansehen“; sie zählen nicht auf Gratis-Plätze, Rechte, Logbuch, Erinnerungen und verschwinden mit dem ersten eigenen Flug.
 - P2/P3/P7 (Suche, Live-Stand, Datenquelle) ruhen, bis der Inhaber einen Datenanbieter bestellt. „Planmäßig“, „wie geplant“ und Zubringer sind entfernt.
 - Flughafen-Tabelle: rund 7.960 Flughäfen (`Resources/airports.tsv`, airportsdata, MIT). Unbekannte Airline: Frage nach dem Sitz statt „kein Anspruch“.
+
+## Nachtrag 24.12.2026 (Runde 7)
+- **Offen und ungeprüft, neues EU-Recht:** Nach einer Suche soll die Reform der Verordnung 261/2004 im Oktober 2026 veröffentlicht worden sein und ab 23.10.2027 gelten;
+  drei Stunden und Beträge sollen bleiben. Der Gesetzestext wurde nicht gelesen, Fristen und Ausnahmen sind ungeprüft. Die App rechnet nach heute geltendem Recht.
+  Vor dem Stichtag: Text lesen, Rechner prüfen, Stichtag am Flugdatum festmachen.
+- **Offen, Fristen je Land:** Belegt ist nur Deutschland. Für andere Länder nennt die App keine Zahl, nur „je nach Land auch deutlich kürzer“.
+- Verspätung trägt der Nutzer als „Neuer Abflug“ ein; die erwartete Ankunft rückt mit, die geplanten Zeiten bleiben für die Rechte stehen.
+- Satz „ab 3 Stunden gibt es Geld“, Bahn und Sprachausgabe lesen eine Regel (`Eu261.delayRule`): außerhalb der Verordnung und bei außergewöhnlichen Umständen steht nichts davon da.

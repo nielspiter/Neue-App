@@ -137,13 +137,34 @@ final class Flight {
         if d == .none {
             if status == .cancelled { d = .cancellation } else if arrivalDelayMinutes >= 15 { d = .delay }
         }
-        let late: Int? = (d == .delay || actualArrival != nil) ? arrivalDelayMinutes : nil
+        // Ohne eingetragene Ankunft und ohne neuen Abflug weiß niemand, wie spät es wurde.
+        let known = actualArrival != nil || (estimatedArrival != nil && [.none, .delay].contains(d))
+        let late: Int? = known ? arrivalDelayMinutes : nil
         return Eu261.Input(from: origin, to: destination, airlineCode: airlineCode, disruption: d,
                            arrivalDelayMinutes: late, cancellationNoticeDays: cancellationNoticeDays,
                            rerouteEarlierMinutes: rerouteEarlierMinutes, rerouted: rerouted, cause: cause, flightDate: scheduledDeparture, airlineInEU: airlineInEU)
     }
 
     var rights: Eu261.Result { Eu261.evaluate(rightsInput) }
+
+    /// Verspätung für die Bahn mit der Drei-Stunden-Schwelle: nur mit bekannter Ankunft und nur, wo ab drei Stunden wirklich Geld zusteht.
+    var delayOnRunway: Int? {
+        let input = rightsInput
+        guard [.none, .delay].contains(input.disruption), let late = input.arrivalDelayMinutes, Eu261.delayRule(input) == .counts else { return nil }
+        return max(0, late)
+    }
+
+    /// Die Ankunft ist nur aus dem neuen Abflug geschätzt.
+    var arrivalIsEstimate: Bool {
+        actualArrival == nil && estimatedArrival != nil && source != .provider && [.none, .delay].contains(rightsInput.disruption)
+    }
+
+    /// Neuer Abflug vom Nutzer. Die erwartete Ankunft rückt um dieselbe Zeit mit; die geplanten Zeiten bleiben stehen,
+    /// damit die Verspätung in Rechten, Erinnerungen und Start weiter zählt.
+    func setNewDeparture(_ date: Date?) {
+        estimatedDeparture = date
+        estimatedArrival = date.map { scheduledArrival.addingTimeInterval($0.timeIntervalSince(scheduledDeparture)) }
+    }
 }
 
 extension Date {
