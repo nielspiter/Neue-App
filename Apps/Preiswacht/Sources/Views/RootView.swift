@@ -30,6 +30,7 @@ struct RootView: View {
             .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 66) }
             bar
         }
+        .opacity(ShotDemo.openAdd && !nav.addSeen ? 0 : 1)
         .background(Palette.paper)
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
         .sheet(isPresented: $nav.showAdd) { AddWatchView() }
@@ -40,9 +41,16 @@ struct RootView: View {
             if let t = ShotDemo.tab { nav.tab = t }
             if ShotDemo.openAdd {
                 // Erst wenn die Seite steht: Ein Blatt, das schon beim Erscheinen aufgehen soll, verschluckt iOS manchmal.
+                // Dann noch einmal versuchen; bis dahin bleibt die Seite leer, damit kein Foto ohne das Blatt entsteht.
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(700))
-                    nav.showAdd = true
+                    for _ in 0..<8 where !nav.addSeen {
+                        nav.showAdd = true
+                        try? await Task.sleep(for: .milliseconds(1200))
+                        guard !nav.addSeen else { break }
+                        nav.showAdd = false
+                        try? await Task.sleep(for: .milliseconds(300))
+                    }
                 }
             }
             refresh()

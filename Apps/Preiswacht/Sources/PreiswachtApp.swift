@@ -97,4 +97,6 @@ final class AppNav {
     var showAdd = false
     /// „Preis bewachen“ gleich beim Link öffnen (leerer Anfang).
     var addByLink = false
+    /// Nur für Bildschirmfotos: Das Blatt ist wirklich aufgegangen.
+    var addSeen = false
 }

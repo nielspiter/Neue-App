@@ -343,7 +343,7 @@ struct WatchDetailView: View {
         guard let gone = watch.take(mark.id) else { return }
         try? context.save()
         Haptics.tick()
-        withAnimation { deleted = gone }
+        withAnimation(ShotDemo.isShot ? nil : .default) { deleted = gone }
         UIAccessibility.post(notification: .announcement, argument: T("detail.markDeleted"))
         undoFocus = true
     }

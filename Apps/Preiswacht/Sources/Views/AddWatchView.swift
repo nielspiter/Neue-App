@@ -73,6 +73,7 @@ struct AddWatchView: View {
     /// Liegt etwas in der Zwischenablage? Nur nachsehen, nicht lesen: Sonst fragt iOS nach.
     @State private var canPaste = false
     @FocusState private var linkFocused: Bool
+    @State private var consentHeight: CGFloat = 440
     /// Höhe des Link-Felds und der Zeile, die im Reiter Foto an seiner Stelle steht: So sitzt das Schild in beiden Reitern gleich.
     @State private var fieldHeight: CGFloat = 0
     @State private var lineHeight: CGFloat = 0
@@ -97,6 +98,7 @@ struct AddWatchView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) { foot }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } } }
             .onAppear {
+                nav.addSeen = true
                 if ShotDemo.addLink { way = .link }
                 if ShotDemo.fillHand {
                     way = .hand
@@ -109,7 +111,7 @@ struct AddWatchView: View {
                 if (!ShotDemo.isOn && UIPasteboard.general.hasURLs && !hasDraft) || nav.addByLink { way = .link }
                 if ShotDemo.linkError || ShotDemo.consentSheet {
                     Task {
-                        try? await Task.sleep(for: .seconds(1))
+                        try? await Task.sleep(for: .milliseconds(600))
                         if ShotDemo.consentSheet { showConsent = true } else { noLink() }
                     }
                 }
@@ -342,12 +344,13 @@ struct AddWatchView: View {
                 Button(T("action.cancel")) { showConsent = false }
                     .font(Typo.text(15, .medium)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, minHeight: 44)
             }
-            .padding(24)
+            .padding(.horizontal, 24).padding(.top, 28).padding(.bottom, 8)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { consentHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(Palette.paper)
-        // Text und beide Knöpfe ohne Rollen; auf dem kleinen iPhone und bei sehr großer Schrift über die ganze Höhe.
-        .presentationDetents(Screen.isSmall || typeSize.isAccessibilitySize ? [.large] : [.fraction(0.6), .large])
+        // Genau so hoch wie Text und beide Knöpfe; passt das nicht auf den Schirm, rollt es.
+        .presentationDetents([.height(consentHeight)])
     }
 
     /// Reiter Link: erst das Schild mit einer Adresse, das Feld steht unten beim Knopf; nach dem Holen das Feld oben, darunter das Formular.
