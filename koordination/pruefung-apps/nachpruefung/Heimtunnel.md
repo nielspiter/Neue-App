@@ -291,3 +291,72 @@ Abnahme: Rot ist auf 5 direkt benannt; keine Dauer mit Komma; k10d zeigt mindest
 Stört: „FRITZ! / Box Wien“ wird mitten im Namen getrennt; „Dein Ziel“ wiederholt den Namen, der schon unter dem Haus steht, und liegt mit „WLAN-Prüfung“ halb unter dem Knopf.
 Lösung: Name in k3 einzeilig, bis 28 pt verkleinern, Trennung nur am Leerzeichen. Auf Unterwegs die Zeile „Dein Ziel“ streichen; „Ändern ›“ rückt rechts unter das Haus (15 pt, Tippfläche 44 pt). „WLAN-Prüfung“ rückt hoch.
 Abnahme: k3 zeigt „FRITZ!Box Wien“ in einer Zeile; k11 und k1d zeigen „WLAN-Prüfung“ voll über dem Knopf.
+
+
+# Heimtunnel (Homevia) – Funktionsprüfung Runde 6, 24.12.
+**Urteil: nicht bestanden.** H1 bis H6 sind im Quelltext behoben, das Internet wird nach einem Abriss frei. Neu offen ist ein mittlerer Punkt als Kehrseite davon: Der Schutz endet dann still. Nur wer die App öffnet, erfährt es.
+
+**Stand:** 7625751a3 gegen 0a3358035. Lauf 51592960676 selbst nachgesehen: grün, 138 Tests, 0 Fehler. App-Ordner des Prüfstands ee71e0db6 gleich bis auf `screenshots.txt`. Pfade ab `Apps/Heimtunnel/`. Kein Gerät: Was iOS wirklich tut, ist unten als Geräteprüfung genannt.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| H1 Abriss sperrt Internet | behoben (Quelltext), Folge: H7 | `HandschlagWaechter.swift:103-113`, `PacketTunnelProvider.swift:156-206`, `Versuchspause.swift` |
+| H2 IKEv2 merkt es spät | behoben | `TunnelController.swift:191` |
+| H3 „geschützt“ ohne Beleg | behoben | `WireGuardKonfig.swift:36-38`, `StartAnsicht.swift:223-226` |
+| H4 Anmeldeseite | behoben, Rest H9 | `StartAnsicht.swift:241-245,306,319`, Bild 1h |
+| H5 Adresse im Protokoll | behoben | `PacketTunnelProvider.swift:31-32,104`; keine andere Protokollstelle in der App |
+| H6 Ungenannte Reste | behoben | `VerbindungsProtokoll.swift:92-97`, `AppDaten.swift:184-189`, Texte `diary.clear.keeps`, `profile.storage.notes` |
+
+## Mittel
+**H7 Der Schutz endet, ohne dass es jemand erfährt** · `PacketTunnelProvider.swift:192-206`. Vor dieser Runde lud nach einem Abriss nichts mehr. Jetzt beendet die Erweiterung den Tunnel nach 60 s, und das iPhone surft im offenen WLAN direkt weiter. Eine Mitteilung gibt es nicht (die einzige der App gehört zur Pause, `TunnelController.swift:276-288`). Es bleibt nur, dass das VPN-Zeichen oben verschwindet.
+- **Von Hand verbunden (gratis):** Router startet neu, oder das nächste WLAN sperrt VPN. Der Tunnel ist nach gut einer Minute weg und kommt nicht wieder, auch wenn das Zuhause längst zurück ist.
+- **Auto-Schutz:** Er versucht es weiter, in Pausen bis 5 Minuten, auch nach der Hotel-Anmeldung, wenn man danach nicht die App öffnet. Die Liste „Greift nicht …“ (`profile.auto.whennot`) nennt diesen Fall nicht; die kurze Kaufseite sagt „startet in jedem fremden WLAN“.
+- Beim Öffnen sagt die App es richtig: „Zuhause antwortet nicht“, „Gerade ungeschützt im offenen WLAN“.
+- **Lösung:** 1. In `aufgeben`, nur ohne Notbremse, einmal je Ausfall eine Mitteilung aus der Erweiterung: „Tunnel beendet. Dein Zuhause antwortet nicht, du surfst gerade ohne Schutz.“ Beim nächsten Handschlag zurückziehen. Erlaubnis nach dem ersten gelungenen Verbinden erfragen. 2. `profile.auto.whennot` ergänzen: „… und nicht, solange dein Zuhause nicht antwortet. Dann läuft das Internet ohne Tunnel, außer mit Notbremse.“ 3. Test: eine Mitteilung je Ausfall, keine mit Notbremse, keine bei Trennen von Hand.
+
+## Niedrig
+- **H8 Start über die iOS-Einstellungen:** Der Schalter springt in der Pause ohne Grund zurück, bis 5 Minuten lang, auch ohne Plus (`Versuchspause.swift:27-31`). Die App nennt nur „Zuhause antwortet nicht“, wenn man sie öffnet; das Öffnen hebt die Pause auf. · Lösung: die Pause nur anwenden, wenn Regeln des Auto-Schutzes gesetzt sind (Merker in `providerConfiguration`).
+- **H9 Notbremse im Hotel:** Die Notbremse sperrt voraussichtlich auch Apples Prüfseite, dann wird die Anmeldeseite nicht erkannt. Der Start zeigt „Internet angehalten“ und „Ist dein Router an …?“, der Ausweg steht nur unter „Ich“. · Lösung: bei `.angehalten` im WLAN nach einem Fehlversuch: „Im Hotel? Notbremse kurz ausschalten und anmelden.“
+- **H10 Netz-Kennung:** Sie besteht aus Anschluss und Router-Adresse (`NetzKennung.swift:5-7`). Zwei WLANs mit 192.168.1.1 gelten als dasselbe, die Pause läuft dann im neuen WLAN bis 5 Minuten weiter. Selten. · Lösung: höchste Pause auf 2 Minuten senken oder als Grenze nennen.
+- **H11 Notbremse ohne Regel:** Steht der Tunnel im Mobilfunk, den der Auto-Schutz auslässt, sagt „Unterbrochen“ „Internet angehalten, bis der Tunnel steht“. Nach 60 s ist es aber frei. · Lösung: `Schutzlage.haelt` bei `.verbindet` nur, wenn iOS hier neu verbindet; sonst `.still`.
+
+## Ablauf nach einem Abriss, Zeile für Zeile
+Erkannt nach 25 s ohne Antwort und mehr als 750 Byte, dann `reasserting`, 60 s mit Netz, dann Protokoll-Ende bei der letzten Antwort, Adapter aus, Fehler gemerkt, Tunnel beendet. Ohne Netz und nach Schlaf zählt die Minute neu. Neustart durch iOS: Kennung lesen (höchstens 0,5 s), in der Pause sofort ablehnen, bevor Wege gesetzt werden. Pausen 0, 15, 30, 60, 120, 300 s, ein Versuch bis 15 s: rund 5 % der Zeit. Anderes Netz: sofort. Tipp in der App: sofort. Notbremse: keine Pause. Jeder neue Versuch sucht die Adresse frisch. `stopTunnel` nach dem Aufgeben schadet nicht (`WireGuardAdapter.swift:223-225`). Kein Flackern in der App (`TunnelController.swift:334-352`).
+**Schutzlage:** 25 Fälle durchgesehen, bei Störung nie leer, nie Grün ohne stehenden Tunnel. Fehlend: nur H11. „Geschützt“ steht bei WireGuard nur mit IPv4 und IPv6. Wessen Router nur IPv4 einträgt, sieht ohne Notbremse immer „Dein Tunnel steht“. Das ist ehrlich.
+**Übriges:** Zugangsdaten nur im Schlüsselbund, nur dieses Gerät. 428 Texte in allen 8 Sprachen, Platzhalter gleich. Kein Knopf verloren; der nachgebaute iOS-Dialog und der alte Notbremsen-Satz sind ersetzt. Alte Einträge ohne `vollerTunnel` werden nachgelesen. Neue Knöpfe 44 pt, Bewegung und VoiceOver im Quelltext vorhanden. Bilder 1g, 1h, k1f, k7, k10f passen zum Code. Mitternacht unverändert.
+**Kauf und Datenschutz:** Einmalkauf ohne Test, STORE.md verspricht keinen. PrivacyInfo (CA92.1) passt zum Code.
+
+## Tests
+117 → 138: 21 neu, keiner verschwunden. Geändert nur `testRoehreMachtPlatzAufDemKleinenIPhone`: verlangt jetzt eine Größe je Gerät und Schrift statt kleiner im Fehlerfall. Berechtigt, `testRoehreLiegtInJedemZustandGleich` misst es zusätzlich an der echten Seite. Lücke: Die Erweiterung selbst läuft in keinem Test.
+
+**Nur am Gerät:** Router aus (Internet frei, auch während der Versuche), wie oft iOS nach Ablehnungen neu startet, Akku, Hotel-WLAN mit und ohne Notbremse, ob die Notbremse bei IPSec wirklich greift (dort hängt „geschützt“ daran), VoiceOver.
+**Inhaber:** echte FRITZ!Box (IPSec und WireGuard), Ja zur Mitteilung in H7, Ja zum Einreichen.
+
+## Design Runde 6
+Noten: leicht/modern 9 · menschlich 9 · eigenständig 9 · Klarheit 8 · Handwerk 8
+
+**Warum Klarheit 8:** „Zuerst anmelden“ verlangt die Anmeldeseite in Safari, bietet aber keinen Knopf dorthin; der Hauptknopf „Nochmal versuchen“ ist der falsche nächste Schritt (1h-anmeldeseite).
+**Warum Handwerk 8:** Bei größter Schrift klebt die rote Warnung an der Zeichnung (10f, k10f), auf dem kleinen iPhone verschwindet Schritt 3 der Anleitung (k9b), im Tagebuch sieht „ohne Tunnel“ wie ein Pausezeichen aus (5-tagebuch).
+
+**Muss bleiben:** Der Tunnel als einziges großes Bild mit klaren Zuständen: undicht, im Bau, dicht, gerissen (1, 1c, 1b, 1f) · das gelbe Licht im Haus nur bei Verbindung · Zustand als große dünne Überschrift · „Ob jemand mitliest: nicht prüfbar“ (2-wlan-pruefung) · ehrliche Bezahlseite mit „Bleibt gratis“ und Einmalkauf (7) · „Internet angehalten, bis der Tunnel steht“ (1g) · dunkle Fassung.
+
+## Aufgaben nach Wirkung (Maße in pt)
+**Heimtunnel-D1 · Der nächste Schritt fehlt als Knopf** (1h-anmeldeseite, k1h)
+- Stört: Der Nutzer soll selbst Safari öffnen und die Anmeldeseite finden. Dazu dasselbe Bild wie bei „Zuhause antwortet nicht“ (1d), obwohl nicht das Zuhause, sondern das Café aufhält.
+- Lösung: Hauptknopf „Anmeldeseite öffnen“, öffnet Safari direkt; darunter als Textknopf „Ich bin angemeldet“ (44 hoch), der neu verbindet. „Zugang prüfen“ entfällt hier. Text: „Das Café verlangt eine Anmeldung. Danach startet der Tunnel.“, bei ausgeschaltetem Auto-Schutz „Danach tippst du auf ‚Ich bin angemeldet‘.“ Im Bild rotes X weg; Tunnel endet am Café an einer geschlossenen senkrechten Tür (Linie 3, #16181C, kleiner Knauf), Haus in normalem Schwarz.
+- Abnahme: 1h zeigt „Anmeldeseite öffnen“ als einzigen schwarzen Knopf und ein anderes Bild als 1d.
+
+**Heimtunnel-D2 · Markenzeichen: der Tag als Tunnel** (5-tagebuch, 8c-tagebuch-dunkel, 10d)
+- Stört: Die zwei roten Striche am 22. Dezember lesen sich als Pausezeichen, nicht als ungeschützte Zeit. Zugleich fehlt im Tagebuch das starke Bild der App; graue Balken hat jede App.
+- Lösung: Jeder Tag wird eine schlanke Röhre: 20 hoch, volle Breite, Umriss 1 in #D5DAE0, Füllung weiß, an beiden Enden eine schmale Ellipse (8 breit). Geschützte Zeit: Stück mit Umriss 2 in #57A50F, Füllung #EDF5E3. Ungeschützte Zeit: Stück mit gestricheltem Umriss 2 in #D32F2F, oben offen, mindestens 16 breit. Dunkel: Linie #B7E04A bzw. #FF6B6B auf #0B0B0F. Stundenzahlen nur beim ersten Tag. Tipp auf ein Stück springt zum Eintrag.
+- Abnahme: Auf 5 ist der 22. Dezember als undichtes rotes Tunnelstück erkennbar, kein Pausezeichen mehr; Grün wirkt wie der Tunnel auf 1b.
+
+**Heimtunnel-D3 · Größte Schrift: Warnung klebt am Bild** (10f-gescheitert-groesste-schrift, k10f)
+- Stört: „Gerade ungeschützt“ beginnt nur wenige Punkt unter der Röhre und wirkt wie deren Beschriftung; auf anderen Bildern steht die Warnung oben. „WLAN-Prüfung“ verliert den Pfeil und sieht wie eine Überschrift aus.
+- Lösung: Reihenfolge wie in Normalgröße: Überschrift, 8 Abstand, rote Zeile, Frage, 20 Abstand, Röhre höchstens 84 hoch, erst danach der Rest. Pfeil „›“ rechts bei „WLAN-Prüfung“ behalten.
+- Abnahme: Auf 10f und k10f steht Rot direkt unter der Überschrift, mindestens 16 Luft um die Röhre; Pfeil auf 10f sichtbar.
+
+**Heimtunnel-D4 · Anleitung endet scheinbar nach zwei Schritten** (k9b-en-einrichten, k4b)
+- Stört: Schritt 3 („Daten bereitlegen“) ist fast ganz ausgeblendet, der Knopf „Daten eintragen“ lädt zum Überspringen ein. Genau diese Daten braucht man danach.
+- Lösung: Auf kleinen Geräten Pfad in Schritt 2 als eine Zeile „System › FRITZ!Box-Benutzer › VPN“ (15, letztes Wort halbfett) statt Baum im Kasten; der Satz „VPN-Einstellungen anzeigen“ darunter in 15. Zeilenabstände zwischen den Schritten 12, Einleitung nur „Etwa 3 Minuten, am besten am Computer.“
+- Abnahme: Auf k4b und k9b sind die Überschriften 1, 2, 3 und mindestens die erste Zeile von Schritt 3 klar lesbar über dem Knopf.

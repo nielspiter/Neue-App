@@ -288,3 +288,82 @@ Abnahme: Auf 4-heute sieht man ohne Lesen, wo der letzte Lauf langsamer war; gen
 
 **Hausrunde-D6 – Auswertung bei größter Schrift: Legende vor dem Ergebnis** (17-auswertung-groesste-schrift, k17)
 Lösung: Reihenfolge Zeit, Abstand, Satz „Zwei Drittel davon …“, Strecke, Kennzahlen untereinander, Legende zuletzt. Abnahme: Der Satz ist auf 17 ohne Scrollen lesbar, die Legende nicht mehr davor.
+
+
+# Hausrunde (Lapio) – Funktionsprüfung Runde 6, 24.12.
+**Urteil: nicht bestanden.** Für Läufe, die das iPhone aufzeichnet, ist die neue Regel gut. Offen sind zwei mittlere Punkte: Läufe der Apple Watch mit Pause umgehen die Regel (nicht neu, bisher übersehen), und der neue farbige Ring malt andersherum gelaufene Runden an die falsche Stelle.
+
+**Stand:** 69cf463c6 gegen beeb03e4c. Lauf 51597002864 selbst nachgesehen: grün, 81 Tests, 0 Fehler. App-Ordner des Prüfstands cd700ab9d gleich bis auf `screenshots.txt`, Kern unverändert. Pfade ab `Apps/Hausrunde/Sources/`.
+
+| Punkt | Ergebnis | Beleg |
+|---|---|---|
+| R1 Fehlender Weg | iPhone: behoben, Rest R9; Apple Watch: offen, R7 | `Track/RouteFit.swift:52-53` |
+| R2 Bahnrunden | behoben | `RouteFit.swift:67-81`; 11/12 und 24/25 bei 0 und 4 m immer erkannt |
+| R3 Frage bleibt hängen | behoben | `Library.swift:224-234`, `TodayView.swift:149` |
+| R4 Alter Name | behoben | `Library.swift:204-218` |
+| R5 Alles löschen | behoben | `Library.swift:270-328`, `me.delete.keeps`, Test über alle Schlüssel |
+| R6 STORE.md | behoben | Zeilen 40 und 67 |
+
+## Mittel
+**R7 Apple-Watch-Läufe mit Pause** · `HealthLink.swift:66-75,166`. Die Dauer kommt ohne Pausen aus Health, die Punkte tragen aber die Uhrzeit mit Pausen und nie das Zeichen für eine Lücke (`gap`).
+- **Falsche Bestzeit:** Pause gedrückt, 100 bis 250 m weitergegangen, „Weiter“: gilt bei 0 und 4 m Streuung in 100 % der Fälle als ganze Runde, 30 bis 75 s zu schnell.
+- **Falsche Zahlen auch im Stehen:** 2 Minuten Pause bei km 2,5, sonst 10 s je km schneller: gesamt −50 s, aber „Kilometer 3: +1:50“ und roter Ring. Ist dieser Lauf die Bestzeit, liegt der Live-Abstand nach der Stelle 2 Minuten daneben.
+- STORE.md wirbt mit der Übernahme von der Apple Watch.
+- **Lösung:** Pausen aus `workout.workoutEvents` lesen (pause/resume, motionPaused/motionResumed). In `points(from:start:)` Punkte in der Pause weglassen, Pausenzeit abziehen, am ersten Punkt danach `gap = true`. Schon übernommene Läufe mit `source == .health` einmal neu aus Health lesen. Tests: 100 m in der Pause ist „kürzer“; Pause im Stehen: Summe der Abschnitte gleich Dauer.
+
+**R8 Farben am Ring gespiegelt** · `Views/Graphics.swift:118-130`. Geprüft wird nur, ob der letzte Lauf und die Bestzeit dieselbe Richtung haben, nicht die Referenz, auf die gemalt wird. Ist die Referenz links herum entstanden und laufen Bestzeit und letzter Lauf rechts herum, steht Rot von Kilometer 1 am Ort von Kilometer 5. „zuletzt +36 s“, der Vorlesetext und die Auswertung stimmen, das Bild auf „Heute“ widerspricht ihnen. Trifft Plus-Nutzer, die ihre Runde in beiden Richtungen laufen.
+- **Lösung:** `RouteMatcher.isReversed(mine, shape)` prüfen und dann die Abschnitte vom Ende der Referenz zählen (`shape` umdrehen, `splitIndex` rechnen, Ergebnis umdrehen). Test: Referenz A, zwei Läufe B, Verlust auf km 1: Rot liegt am Ende der Referenz.
+
+## Niedrig
+- **R9 40 m vor der Wende umgedreht:** zählt bei 4 m Streuung in 69 % als ganz, 24 s zu schnell (Erbauer: 47 %); ab 60 m nur noch 2 %. Eine Ecke von 90 m (52 m kürzer) zählt in 35 % als ganz. In `APP.md` für die Wende genannt. · Lösung: Bei mehr als 1 % weniger Länge genügt ein Referenzpunkt über 30 m; vorher gegen ehrliche Runden rechnen.
+- **R10 Ehrliche Runde fällt heraus, und niemand kann es ändern:** Sie heißt dann „kürzere Runde“, „mit Umweg“ oder „andere Strecke“ und wird nie Bestzeit. Es gibt nur Löschen. Gratis steht das Wort in der Runde, nicht in der Auswertung (`SummaryView.swift:198-206`).
+  Wie oft: bei 4 m praktisch nie, bei 8 m 0 bis 5 %, bei 12 m 7 bis 57 %. 12 m gibt es vor allem zwischen hohen Häusern. **Neu dazu:** mehrere lange Pausen im Stehen. Drei zu je 60 s: bei 6 m 7 %, bei 8 m 42 % (der Erbauer nennt 1 %; er rechnet die Drift im Stehen offenbar kleiner). Sehr kurze Runde (600 m): bei 4 m 5 %, bei 8 m rund 25 %.
+  Lösung: In der Einheit „Das war die ganze Runde“ anbieten, eigene Angabe geht vor Messung und bleibt beim Neumessen. Eine Pause erst ab 30 m Abstand zählen, dann ganz.
+- **R11 Einzelne Einheit löschen** lässt ihre schon erzeugte GPX- und Bilddatei im Zwischenordner (`Library.swift:224-230`, GPX mit Startort). „Alle löschen“ räumt sie weg. · Lösung: beide Dateien mitlöschen.
+
+## Nachgerechnet (eigener Nachbau, glatt wandernder GPS-Fehler, je 120 bis 200 Läufe)
+- **Ehrlich, bei 0 und 4 m ganz:** 5-km-Ring, 3-km-Ring, Acht, Acht mit vertauschten Schleifen, Hin und zurück mit Stich, Stadtblock, Bahn 12 Runden, andersherum, Start 90 m weiter; je 100 %. 600 m: 95 % bei 4 m.
+- **Falsch:** Pause mit 35 m Weg bei 4 m noch 5 % ganz, ab 50 m 0 %. Vier Ampeln zu je 18 m: 0 %. Nur eine Schleife der Acht und doppelt gelaufen: gehören nicht zur Runde.
+- **Neumessen** (`Library.swift:170-200`): Es ändern sich nur Bewertung, Standardname und Frage. Nichts wird gelöscht oder umgeteilt. Bei Abbruch beginnt es beim nächsten Start von vorn, weil die Fassung zuletzt gesetzt wird.
+- **Farben im Beispiel:** Bild 4 und Bild 6 stimmen Kilometer für Kilometer überein.
+- **Kauf:** Test nur beim Jahresabo, Tage kommen je Abo von Apple. Betrag, Tag der Abbuchung, Erinnerung zwei Tage vorher und Kündigungsweg stehen da (k10, k19). C617.1 passt: Der Kern liest Dateidaten nur im eigenen Bereich (`AI/ResultCache.swift:40,62-65`). Nichts verlässt das Gerät ohne Zutun.
+- **Anzeige:** 278 Texte in 8 Sprachen, kein Knopf verloren, Kreuz 44 pt, Startknopf bei größter Schrift sichtbar (k15), Ring ohne Bewegung bei „Bewegung reduzieren“. Mitternacht unverändert.
+
+## Tests
+68 → 81: 13 neu, kein älterer verschwunden, geändert oder abgeschwächt. `testZuletztAmRing` ist neu und wurde innerhalb der Runde angepasst; die Ausnahme für den geraden Weg ist begründet. Echte Regeln über den Speicherweg. Lücken: R7 (kein Test mit Pause aus Health), R8 (nur „andersherum als die Bestzeit“).
+
+**Nur am Gerät:** echte GPS-Streuung und Drift im Stehen, Pausen aus Apple Health, Mitteilung und Testabo, VoiceOver.
+**Inhaber:** Feldtest mit Pause und beiden Richtungen, ein Apple-Watch-Lauf mit Pause, Testabo in TestFlight, Ja zum Einreichen.
+
+## Design Runde 6
+Noten: leicht/modern 9 · menschlich 9 · eigenständig 9 · Klarheit 9 · Handwerk 8
+
+**Warum Handwerk 8:** Auf dem kleinen iPhone verschwinden wichtige Inhalte ohne jeden Hinweis: die dritte Aussage der Begrüßung (k1-begruessung), beide Antworten auf „Ist das deine neue Runde?“ (k29-neue-runde), die Farberklärung der Auswertung (k6-auswertung). Großes iPhone und dunkle Fassung sind sauber.
+
+**Muss bleiben:** Ringe um die eigene Strecke, je Lauf einer (4-heute) · Lupe mit „Du“ und „Bestzeit“ (5-aufzeichnen) · eine riesige Zahl mit ganzem Satz „hinter deiner Bestzeit“ · „Zwei Drittel davon verlierst du auf Kilometer 6.“ (6-auswertung) · Weiß, Schwarz, ein Grün · Wochenraster (8-verlauf) · ehrliche Bezahlseite mit Abbuchungsdatum (10-bezahlseite) · dunkle Fassung.
+
+## Aufgaben nach Wirkung (Maße in pt)
+**Hausrunde-D1 · Markenzeichen: der neue Ring** (6c-gespeichert)
+- Stört: Nach „Speichern“ sieht alles gleich aus, nur Knopf weg und X da. Der schönste Gedanke der App, jeder Lauf wird ein Ring, fehlt genau im Moment der Belohnung.
+- Lösung: Nach dem Tipp wird aus der Streckenzeichnung in 0,8 s der Ringkörper von „Heute“: innen die Strecke, die alten Ringe 1 pt in #C9D0D8, die Bestzeit 3 pt in #B6E600. Der neue Lauf legt sich als äußerster Ring (4 pt, Farben je Kilometer) vom Startpunkt aus einmal rundherum, am Ende ein leichtes Tippen. Lupe und Kilometerzahlen blenden aus. Darunter 22 pt halbfett „Ring 6 auf der Seerunde“. Bei neuer Bestzeit läuft der Ring ganz grün: „Neue Bestzeit“. Bei reduzierter Bewegung sofort das Endbild. Tipp auf die Zeichnung zeigt wieder die Kilometer.
+- Abnahme: 6c zeigt sechs Ringe, den äußersten farbig, und die Zeile „Ring 6 auf der Seerunde“; klar anders als 6-auswertung.
+
+**Hausrunde-D2 · Frage ohne sichtbare Antworten** (k29-neue-runde)
+- Stört: Die Karte endet hinter der Menüleiste mitten im Satz, beide Antwortknöpfe sind unsichtbar.
+- Lösung: Nur bei offener Frage auf kleinen Geräten: Abstand „Heute“ zur Zeichnung 16, Zeichnung 120 hoch (heute etwa 173). Kartentext kürzen auf „3-mal 6,9 km statt 7,4 km. Die alte Bestzeit bleibt.“ Kartenrand innen 14, Knöpfe 44 hoch.
+- Abnahme: „Ja, eigene Runde“ und „Nein, Ausnahme“ stehen auf k29 ohne Wischen ganz über der Menüleiste.
+
+**Hausrunde-D3 · Dritte Aussage der Begrüßung fehlt** (k1-begruessung)
+- Stört: „Kein Konto. Deine Einheiten liegen auf deinem iPhone.“ ist hinter „Weiter“ verschwunden; „keine Ranglisten.“ klebt etwa 10 über dem Knopf. Niemand ahnt, dass noch etwas kommt.
+- Lösung: Auf kleinen Geräten Zeichnung 110 hoch (heute etwa 178), Abstand darunter 24, Trennabstände je 10. Nichts kürzen.
+- Abnahme: Alle drei Aussagen vollständig, mindestens 16 Luft über dem Knopf.
+
+**Hausrunde-D4 · Farben ohne Erklärung** (k6-auswertung, k21, k24)
+- Stört: „schneller / langsamer / gleich“ und „Alle Kilometer“ liegen unsichtbar unter „Speichern“; die Zeichnung füllt den Platz so genau, dass die Seite fertig aussieht.
+- Lösung: Auf kleinen Geräten Zeichnung 180 hoch (heute etwa 237), Lupe 92 Durchmesser, Abstand Satz zur Zeichnung 20. Farberklärung direkt darunter, dann „Alle Kilometer“ mit 44 Höhe.
+- Abnahme: Farberklärung und „Alle Kilometer“ stehen auf k6 vollständig über „Speichern“.
+
+**Hausrunde-D5 · Größte Schrift: Nebenwege vor der Aussage** (15-heute-groesste-schrift, k15)
+- Stört: Zwei bildschirmbreite Flächen „Rad“ und „Gehen“ stehen vor „zuletzt +36 s“; auf k15 fehlt die Angabe ganz, der bunte Außenring bleibt unerklärt.
+- Lösung: Unter „Seerunde“ sofort „zuletzt +36 s“ in #5F6673. „Rad“ und „Gehen“ nebeneinander, je halbe Breite, 56 hoch, ohne Symbol, Schrift höchstens 28. „Lauf starten“ bleibt unten fest.
+- Abnahme: k15 zeigt Name, „zuletzt +36 s“, eine Reihe mit zwei Knöpfen und „Lauf starten“ ohne Überdeckung.
