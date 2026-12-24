@@ -104,17 +104,31 @@ struct RouteDetailView: View {
     let onStart: (Sport, HomeRoute?) -> Void
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(CoreServices.self) private var core
+    @State private var memo = RingMemo()
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @State private var open: Activity?
     @State private var confirmRemove = false
+
+    /// Wie auf „Heute“: Farben am letzten Ring gehören zu Plus.
+    private var compares: Bool { core.purchases.hasAccess || DemoData.requested }
+
+    private func ringText(_ runs: [Activity], best: Activity?) -> String {
+        let ring = memo.ring(route, last: runs.first, best: best, compares: compares)
+        return TodayView.ringText(route.sport, runs: runs.count, hasBest: best != nil, colored: ring.verdicts.contains { $0 != .even })
+    }
 
     var body: some View {
         let runs = Library.runs(of: route, in: activities)
         let best = Library.best(of: route, in: activities)
         List {
             Section {
-                VStack(spacing: 18) {
-                    GrowingRoute(route: route, activities: activities).frame(maxWidth: .infinity).frame(height: 200)
+                VStack(spacing: 14) {
+                    GrowingRoute(route: route, activities: activities, compares: compares).frame(maxWidth: .infinity).frame(height: 200)
+                    if !runs.isEmpty {
+                        Text(ringText(runs, best: best)).font(S.text(15)).foregroundStyle(S.sub)
+                            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     Button { onStart(route.sport, route) } label: { Text(T("today.start.\(route.sport.rawValue)")) }
                         .buttonStyle(StartButtonStyle(height: 56))
                 }
