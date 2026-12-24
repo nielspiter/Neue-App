@@ -12,6 +12,9 @@ enum ScanFailedText {
         return T("show.failed.title")
     }
 
+    /// Dasselbe auf der Seite: jeder Satz in seiner Zeile.
+    static func lines(_ reason: PhotoCore.ScanFailure.Reason) -> String { cause(reason) + "\n" + T("show.failed.free") }
+
     /// Grund in einem kurzen Satz und dass nichts verbraucht ist.
     static func body(_ reason: PhotoCore.ScanFailure.Reason) -> String {
         Announce.sentences([cause(reason), T("show.failed.free")])
@@ -37,18 +40,21 @@ struct ScanFailedPage: View {
     var body: some View {
         let style = SurfaceStyle.current
         let title = ScanFailedText.title(page.failure.reason), text = ScanFailedText.body(page.failure.reason)
+        let large = typeSize.isAccessibilitySize
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PhotoCorner(data: photo, label: "– " + (BoerseCountry.current == .ch ? "CHF" : "€"), kind: .draft,
-                                height: typeSize.isAccessibilitySize ? LargePhoto.height(in: proxy.size.height) : min(290, proxy.size.height * 0.5),
+                    // Sehr große Schrift: Die leere Angabe stünde unter dem Foto und nähme dem Satz den Platz.
+                    PhotoCorner(data: photo, label: large ? nil : "– " + (BoerseCountry.current == .ch ? "CHF" : "€"), kind: .draft,
+                                height: large ? LargePhoto.height(in: proxy.size.height) : min(290, proxy.size.height * 0.56),
                                 quiet: true)
                         .accessibilityHidden(true)
                         .padding(.horizontal, 12)
                     VStack(alignment: .leading, spacing: 8) {
                         Text(title).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
                             .accessibilityAddTraits(.isHeader)
-                        Text(text).font(.body).foregroundStyle(style.secondaryText.color)
+                        Text(ScanFailedText.lines(page.failure.reason)).font(.body).foregroundStyle(style.secondaryText.color)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 20)

@@ -294,6 +294,7 @@ private struct MissingPage: View {
                 Text(left == 1 ? T("missing.left.one") : T("missing.left.many", left))
                     .font(.subheadline).foregroundStyle(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 Spacer(minLength: 12)
                 Button(action: onClose) { RoundIcon(systemImage: "xmark", onPage: true) }.buttonStyle(.plain)
                     .accessibilityLabel(T("common.close"))
@@ -305,6 +306,7 @@ private struct MissingPage: View {
             Text(T("missing.for", namesItem ? Selling.safeTitle(of: item) + ", " + names : names))
                 .font(.subheadline).foregroundStyle(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
     }
 

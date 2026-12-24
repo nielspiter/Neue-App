@@ -166,9 +166,11 @@ struct ManualItemView: View {
         .font(.body.weight(.medium))
         .foregroundStyle(style.primaryText.color)
         .padding(.horizontal, 16)
+        .padding(.vertical, 8)
         .frame(minHeight: 48)
         .background(style.secondaryButtonFill.color, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .contentShape(Rectangle())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     // MARK: Felder

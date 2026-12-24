@@ -277,6 +277,7 @@ final class WWRound5Tests: XCTestCase {
         XCTAssertTrue(tiny.hasPrefix("Vinted · "), tiny)
         XCTAssertLessThanOrEqual(tiny.count, short.count)
         XCTAssertGreaterThan(WareLine.soldText(item).count, tiny.count)
+        XCTAssertFalse(WareLine.soldLines(item).contains("·"), "kein Punkt am Zeilenende bei sehr großer Schrift")
     }
 
     // MARK: D2
@@ -411,6 +412,7 @@ final class WWRound5Tests: XCTestCase {
         XCTAssertTrue(ScanFailedText.body(.rejected(rejection)).contains("Fotografiere ein einzelnes Teil."))
         for reason in [PhotoCore.ScanFailure.Reason.analysis(.offline), .analysis(.server(retryable: true)), .analysis(.unreadable), .rejected(rejection)] {
             XCTAssertTrue(ScanFailedText.body(reason).contains(T("show.failed.free")))
+            XCTAssertTrue(ScanFailedText.lines(reason).hasSuffix("\n" + T("show.failed.free")), "jeder Satz in seiner Zeile")
         }
     }
 

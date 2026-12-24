@@ -247,7 +247,8 @@ struct BargainResultView: View {
 
     private var showcaseHead: some View {
         let style = SurfaceStyle.current
-        return HStack(alignment: .top, spacing: 16) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        return layout {
             Image(uiImage: image).resizable().scaledToFill()
                 .frame(width: 88, height: 88 * ItemPhoto.aspect)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -257,7 +258,9 @@ struct BargainResultView: View {
                 Text(analysis.condition.title).font(.subheadline).foregroundStyle(style.secondaryText.color)
                 // Grobe Orientierung nur klein und nur mit eingeschaltetem Schalter: Sie ist kein Vergleich.
                 if showPrice {
-                    Text(T("bargain.value", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.format($0, currency: estimate.currency) })))
+                    Text(T("bargain.value", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.format($0, currency: estimate.currency) })
+                        // Die Spanne bricht nie um.
+                        .replacingOccurrences(of: "–", with: "\u{2060}–\u{2060}").replacingOccurrences(of: " €", with: "\u{00A0}€")))
                         .font(.subheadline).foregroundStyle(style.secondaryText.color)
                 }
             }

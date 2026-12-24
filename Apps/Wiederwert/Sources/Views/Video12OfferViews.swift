@@ -338,7 +338,7 @@ struct OfferListSheet: View {
                     }
                 }
             }
-            .navigationTitle(T("ww277.offer.list.title"))
+            .navigationTitle(T(typeSize.isAccessibilitySize ? "ww277.offer.check.count" : "ww277.offer.list.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }

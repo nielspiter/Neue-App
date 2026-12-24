@@ -51,7 +51,9 @@ struct MarketStateSection: View {
                     if special {
                         ProfileToggleLabel(title: row.name, note: row.stateText, stamp: row.stamp)
                     } else {
+                        // Der Name ist ein Wort: Er wächst nur so weit, dass er nicht getrennt wird.
                         Text(row.name).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     }
                     if row.chosen {
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold))

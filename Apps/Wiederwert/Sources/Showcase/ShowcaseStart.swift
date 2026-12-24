@@ -67,8 +67,14 @@ struct WareLine: Equatable {
         return [place, day].compactMap { $0 }
     }
 
+    /// Bei sehr großer Schrift Börse und Tag untereinander, ohne Punkt am Zeilenende.
+    static func soldLines(_ item: ClosetItem) -> String { soldParts(item, month: .abbreviated).joined(separator: "\n") }
+
     /// Was zu sehen ist; VoiceOver sagt immer `text`.
-    func shown(_ item: ClosetItem) -> String { item.stage.isSold ? Self.soldShort(item) : text }
+    func shown(_ item: ClosetItem, large: Bool) -> String {
+        guard item.stage.isSold else { return text }
+        return large ? Self.soldLines(item) : Self.soldShort(item)
+    }
 }
 
 /// Die vier Zahlen als Textzeile: kurze Wörter, seitlich schiebbar, Tippfläche 44 pt. Der volle Wortlaut des Inhabers steht als
@@ -181,7 +187,7 @@ struct WareTile: View {
             PhotoCorner(data: hero ? (item.showcasePhoto ?? content.photo) : content.photo, label: Self.cornerLabel(item, price: price), kind: hero ? .hero : .tile,
                         height: hero ? StartLayout.photoHeight(large: typeSize.isAccessibilitySize) : StartLayout.tileHeight, shape: ItemShape.of(item.analysis),
                         onWeakness: { weakness = $0 })
-            WareCaption(title: content.title, line: WareLine(text: line.shown(item), open: line.open), weakLine: weakLine,
+            WareCaption(title: content.title, line: WareLine(text: line.shown(item, large: typeSize.isAccessibilitySize), open: line.open), weakLine: weakLine,
                         price: item.stage.isSold ? price : nil, tinyLine: item.stage.isSold ? WareLine.soldTiny(item) : nil)
                 .padding(.horizontal, item.stage.isSold ? 6 : 10)
         }
@@ -252,7 +258,7 @@ struct WareRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(content.title).font(.body).foregroundStyle(style.primaryText.color)
                     .lineLimit(large ? nil : 2)
-                Text(line.shown(item)).font(.subheadline.weight(line.open ? .medium : .regular))
+                Text(line.shown(item, large: large)).font(.subheadline.weight(line.open ? .medium : .regular))
                     .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
                     .lineLimit(large ? nil : 2)
             }

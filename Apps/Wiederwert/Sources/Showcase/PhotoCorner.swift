@@ -242,9 +242,8 @@ struct PhotoCorner: View {
                             .onChange(of: proxy.size.width) { _, new in width = new }
                     }
                 }
-            if let label, place.cut == nil, width > 0 {
+            if let label, place.cut == nil, width > 0, !closes {
                 button(text(label, size: place.fontSize).frame(minHeight: 44, alignment: .leading)).padding(.leading, 10)
-                    .opacity(closes ? 0 : 1)
             }
         }
         .task(id: data.map { ThumbCache.key($0, pixels: kind.points) }) {
