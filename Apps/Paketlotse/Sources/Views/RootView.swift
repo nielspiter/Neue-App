@@ -56,7 +56,8 @@ struct RootView: View {
     private func fotoStart(_ werte: UserDefaults) {
         if werte.bool(forKey: "seedDemo"), !Self.didSeed {
             Self.didSeed = true
-            DemoData.seed(into: context, art: werte.string(forKey: "demo") ?? "")
+            DemoData.seed(into: context, art: werte.string(forKey: "demo") ?? "", retouren: werte.string(forKey: "demoReturns") ?? "",
+                          code: werte.string(forKey: "demoCode") ?? "")
         }
         switch werte.string(forKey: "startTab") {
         case "pickup": nav.tab = .pickup
@@ -74,11 +75,13 @@ struct RootView: View {
             Task { @MainActor in
                 // Nach fünf Sekunden verschwindet die Zeile, das Foto braucht länger: immer wieder zeigen.
                 while !Task.isCancelled {
-                    nav.anbieten(T("pickup.done"), name: T(wunsch == "lang" ? "demo.gift" : "demo.coffee")) {}
+                    nav.anbieten(T("undo.pickedUp"), name: T(wunsch == "lang" ? "demo.sparepart" : "demo.coffee")) {}
                     try? await Task.sleep(for: .seconds(4))
                 }
             }
         }
+        // Bildschirmfotos beginnen jedes Mal mit allen Erinnerungen an, mit `-shotRemindersOff YES` ohne.
+        if werte.object(forKey: "shotStage") != nil { werte.set(!werte.bool(forKey: "shotRemindersOff"), forKey: Prefs.remindersKey) }
         // „Alle Daten löschen“ im Betrieb: Das Foto danach muss leere Listen zeigen.
         if werte.bool(forKey: "shotWipe") {
             Task { @MainActor in

@@ -4,14 +4,17 @@ import SwiftData
 /// Beispieldaten für Bildschirmfotos in der CI (`-seedDemo YES`, Auswahl mit `-demo`). Gespeichert wird dabei nur im Arbeitsspeicher.
 @MainActor
 enum DemoData {
-    /// Arten: "" = heute kommt etwas · abholung = nichts heute, keine Termine · drei = drei heute, drei Abholungen, zwei Ausnahmen · zwei, fuenf = zwei, fünf heute ·
-    /// lang = zwanzig Sendungen · ohne = keine Termine · problem = nur Ausnahmen · frist = Abholung ohne Code und Tag · letzter = letzter Abholtag ·
-    /// langername = Abholung mit langem Namen · tage3, tage14 = so viele Tage bleiben mit heute ·
-    /// retoure2 = Rücksendefrist in zwei Tagen
-    static func seed(into context: ModelContext, art: String = "") {
+    /// Arten: "" = heute kommt etwas · heute3 = drei heute · fuenf = fünf heute · abholung = nichts heute, keine Termine · zweiabholen, drei = zwei, drei Abholungen ·
+    /// lang = lange Liste · ohne = keine Termine · problem = nur Ausnahmen · problemname = Problem mit langem Namen · frist = Abholung ohne Code und Tag ·
+    /// ohnefrist = Code ohne Tag · nachbar = beim Nachbarn · letzter = letzter Abholtag · langername = Abholung mit langem Namen ·
+    /// tage3, tage14 = so viele Tage bleiben mit heute.
+    /// Retouren: "" = eine Woche Zeit · frist2 = zwei Tage · zwei = zwei abzuschicken · geld = zwei abgeschickt · weg = alles abgeschickt · verpasst · ueberfaellig · ohnefrist.
+    static func seed(into context: ModelContext, art: String = "", retouren welche: String = "", code: String = "") {
         guard ((try? context.fetchCount(FetchDescriptor<Shipment>())) ?? 0) == 0 else { return }
         for s in offene(art) + zugestellte() { context.insert(s) }
-        for r in retouren(kleidFrist: art == "retoure2" ? 2 : 7) { context.insert(r) }
+        // Startargumente haben keine Leerzeichen: „4829_1376“.
+        if !code.isEmpty { for s in (try? context.fetch(FetchDescriptor<Shipment>())) ?? [] where s.needsPickup { s.pickupCode = code.replacingOccurrences(of: "_", with: " ") } }
+        for r in retouren(welche) { context.insert(r) }
         try? context.save()
     }
 
@@ -34,7 +37,7 @@ enum DemoData {
         s.uuid = kennung(form)
         if stand != .added {
             s.record(.inTransit, at: tag(-1))
-            if stand != .inTransit { s.record(stand, at: stand == .outForDelivery ? .now : tag(-1)) }
+            if stand != .inTransit { s.record(stand, at: stand == .outForDelivery || stand == .pickupReady ? .now : tag(-1)) }
         }
         s.expectedDate = erwartet.map { tag($0) }
         return s
@@ -55,6 +58,10 @@ enum DemoData {
 
     private static func offene(_ art: String) -> [Shipment] {
         let schuhe = sendung("demo.shoes", Carriers.dpd, form: 0, .outForDelivery, erwartet: 0)
+        let papier = sendung("demo.paper", Carriers.dhl, form: 1, .outForDelivery, erwartet: 0, seit: 1)
+        let kanne = sendung("demo.teapot", Carriers.hermes, form: 5, .outForDelivery, erwartet: 0, seit: 0)
+        let kaffee = abholung("demo.coffee", Carriers.dpd, form: 2, code: "7 041 556", ort: .parcelShop, adresse: "", frist: 7)
+        let tinte = abholung("demo.ink", Carriers.gls, form: 0, code: "GX4 92K", ort: .parcelShop, adresse: "", frist: 10)
         let buecher = sendung("demo.book", Carriers.hermes, form: 3, erwartet: 1)
         let lampe = sendung("demo.floorlamp", Carriers.gls, form: 5, erwartet: 5)
         let kabel = sendung("demo.cable", Carriers.ups, form: 1, .added, seit: 5)
@@ -69,6 +76,12 @@ enum DemoData {
         case "abholung": return [jacke()] + ohneTage()
         case "ohne": return ohneTage() + [sendung("demo.socks", Carriers.post, form: 2, seit: 6)]
         case "frist": return [jacke(frist: nil, code: "")] + ohneTage()
+        case "ohnefrist": return [jacke(frist: nil)] + ohneTage()
+        case "nachbar":
+            let nebenan = jacke(code: "")
+            nebenan.pickupPlace = .neighbour
+            nebenan.pickupAddress = ""
+            return [nebenan] + ohneTage()
         case "letzter": return [jacke(frist: 0)] + ohneTage()
         case "langername":
             let geschenk = jacke()
@@ -76,32 +89,33 @@ enum DemoData {
             return [geschenk] + ohneTage()
         case "tage3": return [jacke(frist: 2)] + ohneTage()
         case "tage14": return [jacke(frist: 13)] + ohneTage()
-        case "drei":
-            return [schuhe, sendung("demo.paper", Carriers.dhl, form: 1, .outForDelivery, erwartet: 0, seit: 1),
-                    sendung("demo.teapot", Carriers.dhl, form: 5, .outForDelivery, erwartet: 0, seit: 0), jacke(),
-                    abholung("demo.coffee", Carriers.dpd, form: 2, code: "7 041 556", ort: .parcelShop, adresse: "", frist: 7),
-                    abholung("demo.ink", Carriers.gls, form: 0, code: "GX4 92K", ort: .parcelShop, adresse: "", frist: 10)]
-                + ausnahmen() + [buecher, lampe, kabel]
-        case "zwei":
-            return [schuhe, sendung("demo.paper", Carriers.dhl, form: 1, .outForDelivery, erwartet: 0, seit: 1), jacke(), buecher, lampe, kabel]
+        case "heute3": return [schuhe, papier, kanne, jacke(), buecher]
+        case "zweiabholen": return [jacke(), kaffee, schuhe, buecher]
+        case "drei": return [schuhe, papier, kanne, jacke(), kaffee, tinte] + ausnahmen() + [buecher, lampe, kabel]
         case "fuenf":
-            return [schuhe, sendung("demo.paper", Carriers.dhl, form: 1, .outForDelivery, erwartet: 0, seit: 1),
-                    sendung("demo.teapot", Carriers.dhl, form: 5, .outForDelivery, erwartet: 0, seit: 0),
+            return [schuhe, papier, kanne,
                     sendung("demo.coffee", Carriers.dpd, form: 2, .outForDelivery, erwartet: 0, seit: 0),
                     sendung("demo.ink", Carriers.gls, form: 0, .outForDelivery, erwartet: 0, seit: 0), jacke(), buecher, lampe, kabel]
         case "problem":
-            let alt = sendung("demo.gift", Carriers.dhl, form: 4, seit: 4)
-            alt.record(.outForDelivery, at: tag(-1))
+            // Seit vorgestern überfällig und damit das Älteste: Es steht im Kopf.
+            let alt = sendung("demo.gift", Carriers.dhl, form: 4, .added, erwartet: -2, seit: 6)
+            alt.record(.inTransit, at: tag(-3))
+            alt.record(.outForDelivery, at: tag(-2))
             return ausnahmen() + [alt, sendung("", Carriers.dhl, form: 4, seit: 3)]
+        case "problemname":
+            let post = Shipment(number: "00340434161234564418", carrierID: Carriers.post.id, title: T("demo.gift"), createdAt: tag(-5))
+            post.uuid = kennung(4)
+            post.record(.inTransit, at: tag(-3))
+            post.record(.problem, at: tag(-2))
+            return [post]
         case "lang":
-            let mitTag = [buecher, sendung("demo.gift", Carriers.dhl, form: 4, erwartet: 1), sendung("demo.coffee", Carriers.dpd, form: 2, erwartet: 1), lampe,
+            let mitTag = [buecher, sendung("demo.gift", Carriers.dhl, form: 4, erwartet: 1), lampe,
                           sendung("demo.sparepart", Carriers.postAT, form: 1, erwartet: 5), sendung("demo.backpack", Carriers.dhl, form: 5, erwartet: 6)]
-            let ohneTag = [sendung("demo.tirebags", Carriers.ups, form: 5, .added, seit: 6), sendung("demo.ink", Carriers.gls, form: 0, seit: 7),
-                           sendung("demo.rod", Carriers.gls, form: 4, seit: 8), sendung("demo.socks", Carriers.post, form: 2, seit: 9),
+            let ohneTag = [sendung("demo.tirebags", Carriers.ups, form: 5, .added, seit: 6), sendung("demo.rod", Carriers.gls, form: 4, seit: 8), sendung("demo.socks", Carriers.post, form: 2, seit: 9),
                            sendung("demo.phonecase", Carriers.amazon, form: 3, seit: 10), sendung("demo.teapot", Carriers.dhl, form: 1, seit: 11),
                            sendung("demo.shears", Carriers.hermes, form: 5, seit: 12), sendung("demo.calendar", Carriers.dhl, form: 0, seit: 13),
                            sendung("", Carriers.dhl, form: 4, seit: 14)]
-            return [schuhe, jacke()] + ausnahmen() + mitTag + [kabel] + ohneTag
+            return [schuhe, jacke(), kaffee, tinte] + ausnahmen() + mitTag + [kabel] + ohneTag
         default: return [schuhe, jacke(), buecher, lampe, kabel]
         }
     }
@@ -110,22 +124,35 @@ enum DemoData {
         let liste: [(String, Carrier, Int)] = [("demo.headphones", Carriers.dhl, 1), ("demo.dogfood", Carriers.hermes, 4), ("demo.lamp", Carriers.dpd, 7),
                                                ("demo.advent", Carriers.amazon, 22), ("demo.raincoat", Carriers.gls, 26), ("demo.bakingtin", Carriers.dhl, 41)]
         return liste.map { name, dienst, vor in
-            let s = sendung(name, dienst, form: 0, .added, seit: vor + 3)
+            let s = sendung(name, dienst, form: 2, .added, seit: vor + 3)
+            s.record(.inTransit, at: tag(-vor - 1))
             s.record(.delivered, at: tag(-vor))
             return s
         }
     }
 
-    private static func retouren(kleidFrist: Int) -> [ReturnCase] {
-        let kleid = ReturnCase(title: T("demo.dress"), shop: "Modehaus Lindner", amount: 49.95, returnBy: tag(kleidFrist), createdAt: tag(-5))
+    private static func retouren(_ art: String) -> [ReturnCase] {
+        let fristen: [String: Int] = ["frist2": 2, "zwei": 2, "verpasst": -2]
+        let kleid = ReturnCase(title: T("demo.dress"), shop: "Modehaus Lindner", amount: 49.95, returnBy: art == "ohnefrist" ? nil : tag(fristen[art] ?? 7), createdAt: tag(-5))
         kleid.uuid = kennung(0)
-        let stiefel = ReturnCase(title: T("demo.boots"), shop: "Schuhhaus Bremer", amount: 89.95, returnBy: tag(20), createdAt: tag(-8))
-        stiefel.uuid = kennung(1)
-        stiefel.sentAt = tag(-4)
-        stiefel.refundBy = Ledger.defaultRefundBy(sentAt: tag(-4))
-        let hemd = ReturnCase(title: T("demo.shirt"), shop: "Modehaus Lindner", amount: 19.99, returnBy: tag(-10), createdAt: tag(-20))
-        hemd.sentAt = tag(-15)
+        func geschickt(_ name: String, _ laden: String, _ betrag: Double, form: UInt8, vor tage: Int) -> ReturnCase {
+            let r = ReturnCase(title: T(name), shop: laden, amount: betrag, returnBy: tag(20), createdAt: tag(-tage - 4))
+            r.uuid = kennung(form)
+            r.sentAt = tag(-tage)
+            r.refundBy = Ledger.defaultRefundBy(sentAt: tag(-tage))
+            return r
+        }
+        let stiefel = geschickt("demo.boots", "Schuhhaus Bremer", 89.95, form: 4, vor: art == "ueberfaellig" ? 18 : 4)
+        let hoerer = geschickt("demo.headphones", "Klangwerk", 79.90, form: 1, vor: 2)
+        let jacke = ReturnCase(title: T("demo.raincoat"), shop: "Nordwind", amount: 64, returnBy: tag(12), createdAt: tag(-3))
+        jacke.uuid = kennung(5)
+        let hemd = geschickt("demo.shirt", "Modehaus Lindner", 19.99, form: 2, vor: 15)
         hemd.refundedAt = tag(-5)
-        return [kleid, stiefel, hemd]
+        switch art {
+        case "zwei": return [kleid, jacke, stiefel, hemd]
+        case "geld": return [kleid, stiefel, hoerer, hemd]
+        case "weg", "ueberfaellig": return [stiefel, hoerer, hemd]
+        default: return [kleid, stiefel, hemd]
+        }
     }
 }

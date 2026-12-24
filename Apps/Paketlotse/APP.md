@@ -12,13 +12,13 @@ aussteht. Neue Sendung in höchstens drei Tipps (Etikett scannen oder Nummer ein
 | Abos | `paketlotse.plus.yearly` (9,99 €, 7 Tage gratis), `paketlotse.plus.monthly` (1,99 €); kein Wochenabo |
 | Gratis | bis 5 offene Sendungen und 2 offene Rücksendungen, alle Grundfunktionen |
 | Aufbau (SOLL.md 10) | floating · segments · tiles · links · straightToScan · timeline · calm · none · cards · outlined · block, gradient · grouped · default, heavy |
-| Farben | Oberfläche „Pakete“: Weiß `#FFFFFF`, Schrift und Knöpfe `#10151F`, gezeichnete Pakete in Blau mit Klebeband in Koralle; dunkel eigene Werte. Alle Farben in `Sources/Recipe.swift` (`Palette`) |
+| Farben | Oberfläche „Aushang“ (Entwurf C6, 24.12.2026): Weiß `#FFFFFF`, Schrift und Knöpfe `#10151F`, gezeichnete Pakete in Blau mit Klebeband in Koralle; dunkel eigene Werte. Alle Farben in `Sources/Recipe.swift` (`Palette`) |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl in „Ich → Sprache“ |
 | Symbol | Ecke eines Pakets mit abgerissenem Klebeband, hell, dunkel und einfarbig (`marke/symbol-*.svg`); das frühere Symbol liegt in `store/altes-symbol/` |
 
 ## Eigener Nutzen (Apple 4.3)
 - **Rücksende-Wächter:** Frist, abgeschickt am, Erstattung erwartet bis (sonst 14 Tage nach Absenden), Betrag; Summe „Noch offen“; Erinnerungen.
-- **Abholen:** Abholcode groß zum Vorzeigen, Ort, Frist mit Erinnerung am Vortag, „Abgeholt“ mit einem Tipp.
+- **Abholen:** Abholcode groß zum Vorzeigen, Ort, Frist mit Erinnerung am Vortag, „Ich hab’s abgeholt“ mit einem Tipp.
 - **Ehrlicher Stand:** nur vom Paketdienst oder vom Nutzer; Zeitleiste zeigt, woher jeder Eintrag stammt. Keine erfundenen Zeiten.
 
 ## Datenblatt

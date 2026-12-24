@@ -1,8 +1,10 @@
 import SwiftUI
+import SwiftData
 
 /// Bauart eines gezeichneten Pakets: drei Maße, jedes auch gespiegelt. Sagt nichts über Größe oder Inhalt und wird nie vorgelesen.
 struct PaketForm: Equatable {
-    enum Mass: Int { case breit, gleich, hoch }
+    /// `mittel` und `klein` kommen nur im Stapel vor.
+    enum Mass: Int { case breit, gleich, hoch, mittel, klein }
     let mass: Mass
     var gespiegelt = false
 
@@ -23,6 +25,8 @@ struct PaketForm: Equatable {
         case .breit: return (1.48, 1.00, 0.66)
         case .gleich: return (1.14, 0.96, 0.86)
         case .hoch: return (0.96, 0.88, 1.10)
+        case .mittel: return (1.12, 0.84, 0.52)
+        case .klein: return (0.84, 0.70, 0.44)
         }
     }
 }
@@ -30,8 +34,8 @@ struct PaketForm: Equatable {
 /// Paketzeichnung, eine Stelle für die ganze App. Bedeutung überall gleich:
 /// ohne Band = nur eingetragen · Band = unterwegs · Band und Etikett = abholbereit · offen = Retoure noch bei dir · gestrichelt = nichts da.
 struct PaketBild: View, Animatable {
-    /// `leer` und `leerOffen`: nur gestrichelt, wie `zu` und `offen`.
-    enum Art { case zu, offen, leer, leerOffen }
+    /// `leer`: nur gestrichelt.
+    enum Art { case zu, offen, leer }
 
     let form: PaketForm
     var art = Art.zu
@@ -40,6 +44,8 @@ struct PaketBild: View, Animatable {
     var hoehe: CGFloat? = nil
     /// 0 = kein Klebeband (die Naht ist zu sehen), 1 = zugeklebt. Dazwischen zieht es sich von hinten nach vorn.
     var band: Double = 1
+    /// Fester Strich, damit alle Pakete eines Stapels gleich gezeichnet sind.
+    var strich: CGFloat? = nil
 
     var animatableData: Double {
         get { band }
@@ -51,7 +57,6 @@ struct PaketBild: View, Animatable {
         Canvas { ctx, _ in
             switch art {
             case .leer: riss.zeichneLeer(ctx, etikett: etikett)
-            case .leerOffen: riss.zeichneLeerOffen(ctx)
             case .offen: riss.zeichneOffen(ctx)
             case .zu: riss.zeichneZu(ctx, band: CGFloat(band), etikett: etikett)
             }
@@ -63,28 +68,7 @@ struct PaketBild: View, Animatable {
 
     var groesse: CGSize { riss.groesse }
 
-    private var riss: PaketRiss { PaketRiss(form: form, offen: art == .offen || art == .leerOffen, breite: breite, hoehe: hoehe) }
-}
-
-/// Paket, das zwischen zwei Stellen gleitet und dabei wächst oder schrumpft: vom Kopf des Starts in seine Listenzeile und zurück.
-struct GleitBild: View {
-    let bild: PaketBild
-    let id: UUID
-    /// `nil`: steht fest an seiner Stelle.
-    let raum: Namespace.ID?
-
-    var body: some View {
-        if let raum {
-            let ruhe = bild.groesse
-            GeometryReader { platz in
-                bild.scaleEffect(x: platz.size.width / ruhe.width, y: platz.size.height / ruhe.height, anchor: .topLeading)
-            }
-            .matchedGeometryEffect(id: id, in: raum)
-            .frame(width: ruhe.width, height: ruhe.height)
-        } else {
-            bild
-        }
-    }
+    private var riss: PaketRiss { PaketRiss(form: form, offen: art == .offen, breite: breite, hoehe: hoehe, strich: strich) }
 }
 
 /// Rechnet die Kanten eines Pakets in Bildpunkte um und zeichnet sie.
@@ -98,19 +82,19 @@ private struct PaketRiss {
     private let klappen: [[Punkt]]
 
     /// Breite läuft nach rechts unten, Tiefe nach links unten, Höhe nach oben.
-    private static func projiziere(_ p: Punkt) -> CGPoint {
+    fileprivate static func projiziere(_ p: Punkt) -> CGPoint {
         CGPoint(x: 0.93 * p.x - 0.50 * p.y, y: 0.23 * p.x + 0.40 * p.y - 0.92 * p.z)
     }
 
-    init(form: PaketForm, offen: Bool, breite: CGFloat, hoehe: CGFloat?) {
+    init(form: PaketForm, offen: Bool, breite: CGFloat, hoehe: CGFloat?, strich: CGFloat? = nil) {
         let k = form.kanten
         self.w = k.w
         self.d = k.d
         self.h = k.h
-        let linie: CGFloat = breite <= 60 ? 1.25 : breite < 100 ? 1.5 : 2
+        let linie: CGFloat = strich ?? (breite <= 60 ? 1.25 : breite < 100 ? 1.5 : 2)
         self.linie = linie
         ecke = max(1.2, breite * 0.018)
-        klein = breite <= 64
+        klein = strich == nil && breite <= 64
         gross = breite >= 100
 
         let (w, d, h) = (k.w, k.d, k.h)
@@ -205,26 +189,6 @@ private struct PaketRiss {
         }
     }
 
-    /// Offener Karton, gestrichelt. Jede Kante nur einmal: Zwei gestrichelte Linien übereinander ergäben eine durchgezogene.
-    func zeichneLeerOffen(_ ctx: GraphicsContext) {
-        guard klappen.count == 4 else { return }
-        func klappe(_ i: Int) {
-            let p = klappen[i].map { q($0.x, $0.y, $0.z) }
-            ctx.fill(flaeche(p), with: .color(Palette.grund))
-            // Die Kante am Karton zeichnet der Rand unten.
-            ctx.stroke(strich([p[1], p[2], p[3], p[0]]), with: .color(Palette.leer), style: gestrichelt)
-        }
-        klappe(0)
-        klappe(1)
-        let koerper = [q(0, d, h), q(0, d, 0), q(w, d, 0), q(w, 0, 0), q(w, 0, h)]
-        ctx.fill(flaeche(koerper + [q(w, d, h)]), with: .color(Palette.grund))
-        ctx.stroke(strich(koerper), with: .color(Palette.leer), style: gestrichelt)
-        ctx.stroke(strich([q(w, d, h), q(w, d, 0)]), with: .color(Palette.leer), style: gestrichelt)
-        klappe(2)
-        klappe(3)
-        ctx.stroke(flaeche(deckel), with: .color(Palette.leer), style: gestrichelt)
-    }
-
     func zeichneZu(_ ctx: GraphicsContext, band: CGFloat, etikett: Bool) {
         var innen = ctx
         innen.clip(to: umriss)
@@ -308,56 +272,72 @@ private struct PaketRiss {
     }
 }
 
-extension PaketBild {
-    /// Bild einer offenen Sendung: Band, sobald sie unterwegs ist, Etikett, wenn sie abholbereit liegt.
-    init(_ s: Shipment, breite: CGFloat, hoehe: CGFloat) {
-        self.init(form: PaketForm(s.uuid), etikett: s.needsPickup, breite: breite, hoehe: hoehe,
-                  band: s.status == .added && !s.needsPickup ? 0 : 1)
+/// Zwei oder drei verschiedene Pakete aufeinander, alle in derselben Projektion und im selben Maßstab.
+struct StapelRiss {
+    struct Stueck {
+        let form: PaketForm
+        let ecke: CGPoint
+        let breite: CGFloat
     }
 
-    /// Bild einer Retoure: offen, solange sie noch bei dir ist, danach zugeklebt.
-    init(_ r: ReturnCase) {
-        let offen = r.phase == .toSend
-        self.init(form: PaketForm(r.uuid), art: offen ? .offen : .zu, breite: offen ? 60 : 52)
+    /// Von unten nach oben.
+    let stuecke: [Stueck]
+    let groesse: CGSize
+
+    /// So viele werden gezeichnet: zwei sind zwei, alles darüber drei.
+    static func gezeichnet(_ anzahl: Int) -> Int { min(3, max(2, anzahl)) }
+
+    init(anzahl: Int, breite: CGFloat, hoehe: CGFloat) {
+        typealias Teil = (form: PaketForm, x: CGFloat, y: CGFloat, z: CGFloat)
+        let alle: [Teil] = [(PaketForm(.breit), 0, 0, 0), (PaketForm(.mittel), 0.10, 0.10, 0.66), (PaketForm(.klein), 0.30, 0.12, 1.18)]
+        let teile = Array(alle.prefix(Self.gezeichnet(anzahl)))
+        func ecken(_ t: Teil) -> [CGPoint] {
+            let k = t.form.kanten
+            var punkte: [CGPoint] = []
+            for a: CGFloat in [0, 1] {
+                for b: CGFloat in [0, 1] {
+                    for c: CGFloat in [0, 1] { punkte.append(PaketRiss.projiziere((t.x + a * k.w, t.y + b * k.d, t.z + c * k.h))) }
+                }
+            }
+            return punkte
+        }
+        func rahmen(_ punkte: [CGPoint]) -> CGRect {
+            let xs = punkte.map(\.x), ys = punkte.map(\.y)
+            let x0 = xs.min() ?? 0, y0 = ys.min() ?? 0
+            return CGRect(x: x0, y: y0, width: (xs.max() ?? 1) - x0, height: (ys.max() ?? 1) - y0)
+        }
+        // Rundum Platz für den Strich, damit er nirgends angeschnitten ist.
+        let luft: CGFloat = 2 * (StapelBild.strich / 2 + 0.3)
+        let ganz = rahmen(teile.flatMap(ecken))
+        let mass = min((breite - luft) / ganz.width, (hoehe - luft) / ganz.height)
+        stuecke = teile.map { t in
+            let r = rahmen(ecken(t))
+            return Stueck(form: t.form, ecke: CGPoint(x: (r.minX - ganz.minX) * mass, y: (r.minY - ganz.minY) * mass), breite: r.width * mass + luft)
+        }
+        groesse = CGSize(width: ganz.width * mass + luft, height: ganz.height * mass + luft)
     }
 }
 
-/// So viele Pakete stehen im Kopf nebeneinander, wie heute kommen: bis drei gezeichnet, jedes weitere zählt die Zahl dahinter.
-struct PaketReihe: Equatable {
-    static let meiste = 3
-    static let abstand: CGFloat = 12
-    static let schrift: CGFloat = 22
-
-    let gezeichnet: Int
-    /// „+2“: So viele stehen nicht im Bild.
-    let mehr: Int
-    /// Höchstmaße für jedes Paket der Reihe.
+struct StapelBild: View {
+    nonisolated static let strich: CGFloat = 2
+    let anzahl: Int
     let breite: CGFloat
     let hoehe: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var ruhig
 
-    /// `zeile`: Platz zwischen den Rändern. Wird er knapp, werden die Pakete schmaler, die Reihe ragt nie hinaus.
-    init(anzahl: Int, zeile: CGFloat) {
-        let bilder = min(max(0, anzahl), Self.meiste)
-        let rest = max(0, anzahl - Self.meiste)
-        let zahl: CGFloat = rest > 0 ? Self.abstand + Self.zahlBreite(rest) : 0
-        let platz = (zeile - Self.abstand * CGFloat(max(0, bilder - 1)) - zahl) / CGFloat(max(1, bilder))
-        gezeichnet = bilder
-        mehr = rest
-        switch bilder {
-        case 0, 1:
-            breite = min(150, platz)
-            hoehe = 96
-        case 2:
-            breite = min(110, platz)
-            hoehe = 79
-        default:
-            breite = min(86, platz)
-            hoehe = 62
+    var body: some View {
+        let riss = StapelRiss(anzahl: anzahl, breite: breite, hoehe: hoehe)
+        ZStack(alignment: .topLeading) {
+            ForEach(riss.stuecke.indices, id: \.self) { i in
+                let s = riss.stuecke[i]
+                PaketBild(form: s.form, breite: s.breite, strich: Self.strich).offset(x: s.ecke.x, y: s.ecke.y)
+                    // Kommt eins an, geht das oberste nach oben weg.
+                    .transition(ruhig ? AnyTransition.opacity : AnyTransition.offset(y: -12).combined(with: AnyTransition.opacity))
+            }
         }
+        .frame(width: riss.groesse.width, height: riss.groesse.height, alignment: .topLeading)
+        .accessibilityHidden(true)
     }
-
-    /// Reichlich gerechnet: Kein Zeichen von „+12“ ist in dieser Größe breiter.
-    static func zahlBreite(_ rest: Int) -> CGFloat { CGFloat("+\(rest)".count) * 15 }
 }
 
 /// Stück eines Klebebands: Felder `von` bis `bis`. Links auf Wunsch gezackt abgerissen, rechts am Ende kaum gerundet.
@@ -379,9 +359,8 @@ struct BandStueck: Shape {
         let feld = r.width / CGFloat(max(1, felder))
         let x0 = min(r.maxX, r.minX + feld * (CGFloat(von) + versatz)), x1 = min(r.maxX, r.minX + feld * (CGFloat(bis) + versatz))
         var p = Path()
-        // Schmaler als die Zacken tief sind: noch nichts zu sehen. Ein schmaleres Band hat weniger und flachere Zacken.
-        let tiefe = r.height / 4
-        let zacken = r.height < 16 ? 4 : 6
+        // Schmaler als die Zacken tief sind: noch nichts zu sehen.
+        let tiefe: CGFloat = 5, zacken = 6
         guard x1 - x0 > tiefe else { return p }
         let ecke: CGFloat = ende ? 2 : 0
         p.move(to: CGPoint(x: x0, y: r.minY))
@@ -430,7 +409,7 @@ struct Klebeband: View {
     var gerissen = false
     /// Feld von gestern: `true` = hängt noch links am Band, `false` = reißt ab, das Band rückt nach. `nil` = keins.
     var gestern: Bool? = nil
-    var hoehe: CGFloat = 20
+    var hoehe: CGFloat = 16
 
     var body: some View {
         let voll = min(felder, belegt)
@@ -463,6 +442,59 @@ struct Klebeband: View {
     }
 }
 
+/// Kleines Band unter einer Frist in einer Zeile: 12 je Tag, höchstens sieben Tage, ohne Beschriftung. Nur an Fristen des Nutzers.
+struct KleinesBand: View {
+    let bis: Date?
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var stufe
+
+    var body: some View {
+        if !stufe.isAccessibilitySize, let felder = FristBand.kleineFelder(bis: bis, now: nav.heute) {
+            Klebeband(felder: felder, belegt: felder, hoehe: 8).frame(width: FristBand.kleinesFeld * CGFloat(felder)).padding(.top, Mass.eng)
+        }
+    }
+}
+
+/// Großes Band der Frist, die im Kopf steht: überall gleich, für Abholungen und für die nächste Retoure. Der Satz dazu ist die Lagezeile.
+/// Nichts bei mehr als vierzehn Tagen, nach Ablauf und ohne Tag; bei sehr großer Schrift ohne Beschriftung. VoiceOver übergeht es.
+struct FristGross: View {
+    let bis: Date?
+    /// Gesetzt bei Abholungen: Beim ersten Blick an einem neuen Tag reißt das Feld von gestern ab.
+    var abholung: UUID? = nil
+    var gerissen = false
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var stufe
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+    @Query private var shipments: [Shipment]
+
+    var body: some View {
+        if let band = FristBand.make(bis: bis, now: nav.heute) {
+            if stufe.isAccessibilitySize {
+                Klebeband(felder: band.plaetze, belegt: band.tage.count, gerissen: gerissen && !ruhig, hoehe: 20).frame(maxWidth: band.breiteste)
+            } else {
+                FristBandAnsicht(band: band, gerissen: gerissen && !ruhig, neuerTag: neuerTag)
+                    .onAppear(perform: merke)
+                    .id(band.tage.first)
+            }
+        }
+    }
+
+    private var neuerTag: Bool { abholung.map { !ruhig && BandMerker.istNeuerTag($0, now: nav.heute) } ?? false }
+
+    private func merke() {
+        guard let abholung else { return }
+        BandMerker.merke(abholung, offen: shipments.filter(\.needsPickup).map(\.uuid), now: nav.heute)
+    }
+
+    /// Höhe mit Beschriftung, null ohne Band.
+    static func hoehe(_ bis: Date?, now: Date, stufe: DynamicTypeSize) -> CGFloat {
+        guard FristBand.make(bis: bis, now: now) != nil else { return 0 }
+        if stufe.isAccessibilitySize { return 20 }
+        let s = min(stufe, .xLarge)
+        return 16 + Mass.eng + Stil.klein.satz(s).zeile + Stil.text.satz(s).zeile
+    }
+}
+
 /// Klebeband der Abholfrist mit Wochentag und Zahl unter den Feldern. Es wird von Tag zu Tag um ein Feld kürzer.
 struct FristBandAnsicht: View {
     let band: FristBand
@@ -477,7 +509,7 @@ struct FristBandAnsicht: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Mass.eng) {
             Klebeband(felder: band.plaetze, belegt: band.tage.count, gerissen: gerissen, gestern: gestern)
             HStack(spacing: 0) {
                 if band.jederTagBeschriftet {
@@ -486,12 +518,13 @@ struct FristBandAnsicht: View {
                     }
                     ForEach(band.tage.count..<band.plaetze, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
                 } else if let erster = band.tage.first, let letzter = band.tage.last {
-                    beschriftung(erster, letzter: false)
+                    let feld = band.feldBreite(in: Mass.textBreite)
+                    beschriftung(erster, letzter: false).frame(minWidth: feld)
                     Spacer(minLength: 0)
-                    beschriftung(letzter, letzter: true)
+                    beschriftung(letzter, letzter: true).frame(minWidth: feld)
                 }
             }
-            // Sieben Spalten: Mehr passt nicht nebeneinander. Bei sehr großer Schrift entfällt das Band ganz.
+            // Acht Spalten: Mehr passt nicht nebeneinander. Bei sehr großer Schrift entfällt das Band ganz.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
         .frame(maxWidth: band.breiteste)

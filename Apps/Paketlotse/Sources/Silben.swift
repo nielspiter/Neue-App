@@ -71,16 +71,19 @@ enum Silben {
 struct Getrennt: View {
     let text: String
     let stil: Stil
+    /// Platz in der Zeile, sonst zwischen den Rändern.
+    let breite: CGFloat?
     @Environment(\.dynamicTypeSize) private var stufe
 
-    init(_ text: String, _ stil: Stil = .titel) {
+    init(_ text: String, _ stil: Stil = .titel, breite: CGFloat? = nil) {
         self.text = text
         self.stil = stil
+        self.breite = breite
     }
 
     var body: some View {
         let schrift = stil.gemessen(stufe)
-        let breite = Mass.textBreite
+        let breite = breite ?? Mass.textBreite
         let getrennt = Silben.getrennt(text) { wort in
             // Bis sieben Buchstaben passt ein Wort immer.
             wort.count <= 7 || (wort as NSString).size(withAttributes: schrift).width <= breite
@@ -95,18 +98,6 @@ struct Getrennt: View {
     private static func grenze(_ text: String) -> DynamicTypeSize {
         let laengstes = text.split(whereSeparator: { $0 == " " || $0 == "-" }).map(\.count).max() ?? 0
         return laengstes > 16 ? .accessibility1 : laengstes > 12 ? .accessibility2 : laengstes > 10 ? .accessibility3 : .accessibility5
-    }
-}
-
-extension Stil {
-    /// Dieselbe Schrift wie `schrift(_:)`, zum Nachmessen. Nur für Titel und Namen.
-    func gemessen(_ stufe: DynamicTypeSize) -> [NSAttributedString.Key: Any] {
-        let gross = stufe.isAccessibilitySize
-        let titel = self == .titel
-        let vorlage = UIFont.preferredFont(forTextStyle: titel && !gross ? .largeTitle : .body,
-                                           compatibleWith: UITraitCollection(preferredContentSizeCategory: stufe.kategorie))
-        let kern: CGFloat = titel ? (gross ? -1.5 : -0.9) : 0
-        return [.font: UIFont.systemFont(ofSize: vorlage.pointSize, weight: titel ? .semibold : .regular), .kern: kern]
     }
 }
 

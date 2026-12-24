@@ -8,6 +8,10 @@ BUNDLE=$(grep -m1 "PRODUCT_BUNDLE_IDENTIFIER:" "$ROOT/Apps/$APP/project.yml" | a
 mkdir -p "$OUT"
 cd "$ROOT/Apps/$APP"
 SIM=$("$ROOT/scripts/pick_simulator.sh")
+RT=$(xcrun simctl list runtimes available -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if "iOS" in x["identifier"]]; print(sorted(r, key=lambda x: [int(t) for t in x["version"].split(".")])[-1]["identifier"])')
+for T in iPhone-16 iPhone-15-Pro iPhone-15; do
+  N=$(xcrun simctl create "Entwurf" "com.apple.CoreSimulator.SimDeviceType.$T" "$RT" 2>/dev/null) && { SIM=$N; echo "Fotos auf $T"; break; }
+done
 xcrun simctl boot "$SIM" 2>/dev/null || true
 # SHOT_APP = Pfad zu einer schon gebauten App (.app für den Simulator): dann nicht selbst bauen.
 # So baut ein Foto-Lauf mit mehreren Macs nur einmal (screenshots.yml, Job „App für Fotos bauen“).

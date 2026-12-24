@@ -32,7 +32,7 @@
 
 "add.title" = "Dodaj przesyłkę";
 "add.scan" = "Skanuj etykietę";
-"add.scan.footer" = "Dotknij numeru przesyłki lub kodu kreskowego. Obraz z aparatu nie jest zapisywany.";
+"add.scan.footer" = "Obraz nie jest zapisywany.";
 "add.number" = "Numer przesyłki";
 "add.detected" = "Rozpoznano: %@";
 "add.carrier.ambiguous" = "Ten numer pasuje do kilku przewoźników. Który to?";
@@ -44,7 +44,6 @@
 "detail.open.footer" = "Do %@ trafia tylko numer.";
 "detail.copied" = "Skopiowano numer";
 "detail.expected" = "Oczekiwana dnia";
-"detail.addExpected" = "Dodaj dzień";
 "detail.carrier" = "Przewoźnik";
 "detail.note" = "Notatka";
 
@@ -57,7 +56,6 @@
 "pickup.empty.text" = "Paczka czeka na odbiór? Wybierz ją i wpisz kod.";
 "pickup.edit" = "Zmień dane";
 "pickup.overdue" = "Termin minął (%@)";
-"pickup.done" = "Odebrana";
 
 "returns.done" = "Zakończone (%d)";
 "returns.add" = "Dodaj zwrot";
@@ -70,7 +68,6 @@
 "returns.field.shop" = "Sklep";
 "returns.field.amount" = "Kwota w euro";
 "returns.field.sent" = "Już wysłano";
-"returns.field.number" = "Numer przesyłki (opcjonalnie)";
 "returns.field.refundBy" = "Pieniądze oczekiwane do";
 "returns.field.refunded" = "Pieniądze dotarły";
 "returns.footer" = "Jeśli nie podasz terminu ze sklepu, aplikacja liczy 14 dni od wysłania. To szacunek, a nie porada prawna.";
@@ -84,7 +81,6 @@
 "me.datasheet.footer" = "Bez konta, bez reklam. Twoje przesyłki są zapisywane tylko w tej aplikacji na tym iPhonie.";
 "settings.language" = "Język";
 "settings.language.system" = "Jak w iPhonie";
-"settings.reminders" = "Przypomnienia";
 "settings.appearance" = "Wygląd";
 "settings.appearance.system" = "Jak w iPhonie";
 "settings.appearance.light" = "Jasny";
@@ -124,17 +120,14 @@
 "head.none" = "Nic w drodze";
 "ticket.until" = "do %@";
 "returns.next.send" = "Odeślij do: %@";
-"returns.next.sendLate" = "Termin minął, zapytaj sklep";
-"returns.next.refund" = "Pieniądze oczekiwane do: %@";
-"returns.next.refundLate" = "Pieniądze spóźnione, zapytaj";
 "returns.next.setDeadline" = "Dodaj termin zwrotu";
 "status.attempted" = "Próba doręczenia";
 "status.delayed" = "Opóźniona";
-"me.plan.free" = "Miejsce zwolni się, gdy przesyłka zostanie doręczona.";
-"settings.remind.expected" = "Dzień doręczenia";
-"settings.remind.pickup" = "Termin odbioru (dzień wcześniej)";
-"settings.remind.returnBy" = "Termin zwrotu (2 dni wcześniej)";
-"settings.remind.refund" = "Sprawdź zwrot";
+"me.plan.free" = "Każde doręczenie zwalnia miejsce.";
+"settings.remind.expected" = "w dniu dostawy";
+"settings.remind.pickup" = "dzień przed terminem odbioru";
+"settings.remind.returnBy" = "2 dni przed terminem zwrotu";
+"settings.remind.refund" = "gdy pieniądze powinny już wrócić";
 "add.carrier.maybe" = "To może być ten przewoźnik. Potwierdź:";
 "add.scan.denied" = "Pakuno nie ma dostępu do aparatu. Włącz go w Ustawieniach lub wklej numer.";
 "add.scan.settings" = "Otwórz ustawienia";
@@ -186,13 +179,10 @@
 "slip.days" = "Pozostałe dni: %d";
 "slip.day" = "Został 1 dzień";
 "slip.today" = "Dziś ostatni dzień";
-"returns.sum.pending" = "jeszcze do odzyskania";
 "returns.done.on" = "Pieniądze wróciły: %@";
 "returns.next.waiting" = "Czeka na pieniądze";
 "remind.pickup.today" = "Dziś jest ostatni dzień odbioru (%@).";
 "remind.tooLate" = "Jest już za późno na przypomnienie przed tym terminem.";
-"me.count.shipments" = "Aktywne przesyłki";
-"me.count.returns" = "Otwarte zwroty";
 "q.welcome.line" = "A do tego wszystkie paczki i zwroty na jednej liście. Do 5 otwartych przesyłek za darmo, bez konta.";
 "detail.againToday" = "Dziś ponownie w doręczeniu";
 "returns.new" = "Nowy zwrot";
@@ -212,7 +202,6 @@
 "start.open.one" = "Otwarte paczki: 1";
 "start.open.many" = "Otwarte paczki: %d";
 "start.overdue" = "Po terminie";
-"start.overdue.check" = "sprawdź status";
 "start.archive" = "Dostarczone (%d)";
 "detail.status" = "Status";
 "detail.arrived" = "Już dotarła";
@@ -225,11 +214,8 @@
 "add.rescan" = "Skanuj ponownie";
 "add.carrier.change" = "Wybierz innego przewoźnika";
 "add.carrier.which" = "Który przewoźnik?";
-"returns.sum.for.one" = "%@, już odesłano";
-"returns.sum.for.many" = "Zwroty już odesłane: %d";
 "returns.open.one" = "Otwarte zwroty: 1";
 "returns.open.many" = "Otwarte zwroty: %d";
-"returns.open.notSent" = "jeszcze nie odesłano";
 "pay.unlimited" = "bez limitu";
 "demo.floorlamp" = "Lampa stojąca";
 "demo.headphones" = "Słuchawki";
@@ -256,18 +242,47 @@
 "returns.delete.confirm" = "Usunąć ten zwrot?";
 "state.open" = "rozwinięte";
 "state.closed" = "zwinięte";
-"me.plan.value" = "%d z %d";
 "pickup.choose" = "Wybierz paczkę";
 "q.welcome.short" = "Wszystkie paczki i zwroty na jednej liście.";
 "pay.renews" = "Odnawia się automatycznie. Możesz zrezygnować do 24 godzin przed końcem.";
 "detail.since" = "%1$@ od %2$@";
 "me.plan.over" = "Nowe przesyłki dodasz, gdy aktywnych będzie mniej niż %d.";
 "pickup.empty.none" = "Paczka czeka na odbiór? Dodaj ją i wpisz kod.";
-"add.notFound" = "Nie znaleziono numeru przesyłki.";
+"add.notFound" = "To nie jest numer przesyłki.";
 "undo.join" = ": ";
-"start.expand" = "Pokaż wszystkie";
-"start.collapse" = "Zwiń";
 "start.openShipment" = "Zobacz przesyłkę";
-"returns.amount.invalid" = "Aplikacja nie może odczytać tej kwoty. Zapisz ją tak: %@";
+"returns.amount.invalid" = "Zapisz tak: %@";
 "sheet.local.4" = "Jeśli tworzysz kopię zapasową iPhone’a w iCloud lub na komputerze, dane są też w tej kopii.";
 "pickup.address.short" = "Adres";
+
+/* Oberfläche „Aushang“ */
+"start.when.check" = "Do sprawdzenia";
+"returns.refund.by" = "Pieniądze do: %@";
+"pickup.done.long" = "Już odebrana";
+"pickup.done.short" = "Mam już paczkę";
+"returns.done.sent.short" = "Już wysłane";
+"returns.done.sent" = "Już wysłane";
+"returns.done.money" = "Pieniądze są";
+"action.change" = "Zmień";
+"undo.pickedUp" = "%@: odebrano";
+"undo.sent" = "%@: wysłano";
+"undo.money" = "%@: pieniądze dotarły";
+"returns.lage.missed" = "Termin minął: %@";
+"returns.lage.moneyLate" = "Pieniądze spóźnione od %@";
+"returns.advice" = "Zapytaj w sklepie.";
+"returns.sum.row" = "Jeszcze do odzyskania";
+"start.when.new" = "Nowa";
+"detail.comes" = "Dotrze %@";
+"detail.comes.on" = "Dotrze: %@";
+"detail.delivered.on" = "Dostarczona: %@";
+"add.scan.title" = "Umieść etykietę w ramce";
+"add.scan.auto" = "Numer odczyta się sam. Jeśli nie, dotknij go na obrazie.";
+"add.paste.none" = "W schowku nie ma numeru przesyłki.";
+"returns.label.item" = "Artykuł";
+"returns.placeholder.optional" = "Opcjonalnie";
+"me.lage.shipments" = "Otwarte przesyłki: %1$d z %2$d";
+"me.lage.returns" = "Otwarte zwroty: %1$d z %2$d.";
+"settings.remind.me" = "Przypomnij mi";
+"action.named" = "%1$@, %2$@";
+"me.lage.shipments.one" = "Otwarte przesyłki: %1$d z %2$d";
+"me.lage.returns.one" = "Otwarte zwroty: %1$d z %2$d.";

@@ -321,9 +321,9 @@ W 8 językach: niemiecki, angielski, francuski, hiszpański, włoski, portugalsk
 | Etikett scannen oder Nummer einfügen, drei Tipps | `Views/AddShipmentView.swift` (`LabelScanner`, `PasteBar`, `save`) |
 | Paketdienst an der Nummer erkennen, bei mehreren nachfragen | `Carriers.swift` (`detect`, `isCertain`, `fieldText`) |
 | heute, abholen, unterwegs, zugestellt getrennt | `Models.swift` (`Ledger.group`), `Views/ShipmentsView.swift` |
-| Zeitleiste mit Herkunft jedes Eintrags | `Views/ShipmentDetailView.swift` (`TimelineRow`) |
+| Zeitleiste mit Herkunft jedes Eintrags | `Views/ShipmentDetailView.swift` (`verlauf`, `VerlaufZeile`) |
 | ein Tipp öffnet die Seite des Paketdienstes | `Carriers.swift` (`trackingURL`), `ShipmentDetailView` (die Zwischenablage bleibt unberührt) |
-| Abholcode groß, Ort und Frist | `Views/PickupSlip.swift`, `Views/PickupView.swift` |
+| Abholcode groß, Ort und Frist | `Views/Code.swift` (`GrosserCode`), `Views/PickupView.swift` (`AbholTeil`) |
 | Erinnerung vor der Abholfrist, Rücksendefrist, Erstattung | `PaketlotseApp.swift` (`ReminderPlanner`) |
 | wie viel Geld noch kommt | `Models.swift` (`Ledger.refundPendingSum`), `Views/ReturnsView.swift` |
 | 5 Sendungen und 2 Retouren gratis | `Models.swift` (`freeOpenShipments`, `freeOpenReturns`) |

@@ -20,11 +20,18 @@ struct AddShipmentView: View {
     @State private var camera = CameraAccess.unknown
     /// Liegt Text in der Zwischenablage? Nur nachsehen, nicht lesen (keine Rückfrage von iOS).
     @State private var canPaste = UIPasteboard.general.hasStrings
-    /// Eingefügt oder angetippt, aber ohne Nummer darin: Das Feld bleibt leer, darunter steht warum.
-    @State private var nichtsGefunden = false
+    /// Eingesetzt oder angetippt, aber ohne Nummer darin: Das Feld bleibt leer, darunter steht warum.
+    @State private var fehler: Herkunft?
     @FocusState private var feld: Feld?
 
     private enum Feld { case nummer, name }
+
+    /// Woher ein Text kommt. Findet sich darin keine Nummer, sagt die Meldung genau das.
+    enum Herkunft {
+        case einsetzen, antippen
+
+        var meldung: String { T(self == .einsetzen ? "add.paste.none" : "add.notFound") }
+    }
 
     private var scannerAvailable: Bool {
         camera == .allowed && DataScannerViewController.isSupported && DataScannerViewController.isAvailable
@@ -52,26 +59,29 @@ struct AddShipmentView: View {
                 if neuScannenDa { neuScannen }
             }
             .padding(.horizontal, Mass.rand)
-            ScrollView {
-                // Das Nummernfeld bleibt an derselben Stelle im Aufbau, damit es beim Tippen den Zeiger nicht verliert.
-                VStack(alignment: .leading, spacing: 0) {
-                    if clean.isEmpty { aufnahme } else { dienst }
-                    numberField
-                    if clean.isEmpty { unterLeeremFeld } else { nameUndSichern }
+            GeometryReader { platz in
+                ScrollView {
+                    // Das Nummernfeld bleibt an derselben Stelle im Aufbau, damit es beim Tippen den Zeiger nicht verliert.
+                    VStack(alignment: .leading, spacing: 0) {
+                        if clean.isEmpty { titel.padding(.bottom, Mass.eng) } else { dienst }
+                        numberField
+                        if clean.isEmpty { unterLeeremFeld } else { nameUndSichern }
+                    }
+                    .padding(.horizontal, Mass.rand)
+                    .frame(maxWidth: Mass.breiteste, alignment: .leading)
+                    // Der Sucher füllt, was übrig bleibt.
+                    .frame(maxWidth: .infinity, minHeight: platz.size.height, alignment: .top)
                 }
-                .padding(.horizontal, Mass.rand)
-                .padding(.bottom, 24)
-                .frame(maxWidth: Mass.breiteste, alignment: .leading)
-                .frame(maxWidth: .infinity)
+                .scrollDismissesKeyboard(.interactively)
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .scrollDismissesKeyboard(.interactively)
         }
         .background(Palette.grund.ignoresSafeArea())
         .task {
             // Erst fragen, dann prüfen: Ohne Erlaubnis meldet der Scanner immer „nicht verfügbar“.
             camera = DataScannerViewController.isSupported ? await CameraAccess.request() : .missing
             if Foto.keineErlaubnis { camera = .denied }
-            if let n = Foto.nummer { take(n) }
+            if let n = Foto.nummer { take(n, .einsetzen) }
             if let d = Foto.dienst {
                 // Eine neue Nummer setzt die Wahl zurück, darum erst danach wählen.
                 try? await Task.sleep(for: .milliseconds(500))
@@ -86,62 +96,71 @@ struct AddShipmentView: View {
 
     // MARK: Noch keine Nummer
 
-    @ViewBuilder
-    private var aufnahme: some View {
-        ueberschrift(T("add.new")).padding(.bottom, 24)
-        if scannerAvailable || Foto.kamera {
-            Group {
-                if scannerAvailable { LabelScanner { take($0) } } else { Foto.Kamerabild() }
-            }
-            .frame(height: Mass.niedrig ? 180 : 240)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .accessibilityLabel(T("add.scan"))
-            .padding(.bottom, 12)
-            hinweis(T("add.scan.footer"))
-        } else if camera == .denied {
-            hinweis(T("add.scan.denied"))
-            Button(T("add.scan.settings")) {
-                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-            }
-            .buttonStyle(KnopfStil())
-            .accessibilityIdentifier("openSettings")
-            .padding(.bottom, 32)
-        }
+    private var titel: some View {
+        ueberschrift(T("add.new")).padding(.top, Mass.titelUnterKopf)
     }
 
     /// Steht rechts im leeren Nummernfeld, bei sehr großer Schrift darunter. Liegt nichts in der Zwischenablage, gäbe es nichts
     /// einzufügen, und iOS zeigte den Knopf nur blass und gesperrt: Dann entfällt er.
     private var einfuegen: some View {
-        PasteBar(onText: take).fixedSize().accessibilityIdentifier("pasteButton")
+        PasteBar(onText: { take($0, .einsetzen) }).fixedSize().accessibilityIdentifier("pasteButton")
     }
 
     @ViewBuilder
     private var unterLeeremFeld: some View {
-        if nichtsGefunden {
-            Text(T("add.notFound")).schrift(.neben).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
-                .accessibilityIdentifier("notFound")
+        if let fehler { FehlerText(text: fehler.meldung).padding(.top, Mass.eng).accessibilityIdentifier("notFound") }
+        if stufe.isAccessibilitySize, canPaste { einfuegen.padding(.top, Mass.luecke) }
+        if scannerAvailable || Foto.kamera {
+            sucher.padding(.top, Mass.luecke)
+        } else if camera == .denied {
+            hinweis(T("add.scan.denied")).padding(.top, Mass.luecke)
+            Button(T("add.scan.settings")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            .buttonStyle(KnopfStil())
+            .accessibilityIdentifier("openSettings")
+            .padding(.vertical, Mass.luecke)
         }
-        if stufe.isAccessibilitySize, canPaste { einfuegen.padding(.top, 20) }
+    }
+
+    /// Einen Auslöser gibt es nicht: Strichcodes und eindeutige Nummern übernimmt die App von selbst, alles andere beim Antippen.
+    private var sucher: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("add.scan.title")).schrift(.lage).foregroundStyle(Palette.text).accessibilityAddTraits(.isHeader)
+            hinweis(T("add.scan.auto")).padding(.bottom, Mass.knopf)
+            ZStack {
+                Palette.einfuegen
+                if scannerAvailable {
+                    LabelScanner { take($0, .antippen) }.accessibilityLabel(T("add.scan"))
+                    SucherEcken(farbe: .white).shadow(color: .black.opacity(0.4), radius: 3, y: 1)
+                } else {
+                    if fehler == nil { Foto.Etikett() }
+                    SucherEcken(farbe: Palette.text)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 200, maxHeight: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            Text(T("add.scan.footer")).schrift(.klein).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true).padding(.top, Mass.eng)
+        }
     }
 
     private func hinweis(_ text: String) -> some View {
-        Text(text).schrift(.neben).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true).padding(.bottom, 28)
+        Text(text).schrift(.unterzeile).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true)
     }
 
     private func ueberschrift(_ text: String) -> some View {
         Getrennt(text).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
-            .padding(.top, 8)
     }
 
     private var neuScannen: some View {
         Button {
             number = ""
             title = ""
+            fehler = nil
             feld = nil
         } label: {
-            Text(T("add.rescan")).schrift(.stark).foregroundStyle(Palette.neben).frame(minHeight: 44).contentShape(Rectangle())
+            Text(T("add.rescan")).schrift(.mittel).foregroundStyle(Palette.neben).frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("rescan")
@@ -153,23 +172,20 @@ struct AddShipmentView: View {
     @ViewBuilder
     private var dienst: some View {
         if let c = chosen, !zurWahl {
-            if !stufe.isAccessibilitySize, !Mass.niedrig {
-                PaketBild(form: PaketForm(.gleich), breite: 150, hoehe: 96, band: 0)
-                    .frame(width: 150, height: 96, alignment: .bottomLeading)
-                    .padding(.top, 8).padding(.bottom, 8)
+            let name = carrierID == nil ? T("add.detected", c.displayName) : c.displayName
+            // Bei sehr großer Schrift die kurze Fassung: So bleibt „Speichern“ näher.
+            let anderer = T(stufe.isAccessibilitySize ? "add.carrier.other" : "add.carrier.change")
+            Kopf(titel: carrierID == nil ? name.zweizeilig : name, unterText: anderer, motiv: .paket(PaketForm(.gleich), band: 0)) {
+                Menu { carrierMenu } label: { WahlWert(text: anderer, stil: .unterzeile, farbe: Palette.neben, links: true) }
+                    .padding(.vertical, stufe.isAccessibilitySize ? 0 : -11)
             }
-            ueberschrift(carrierID == nil ? T("add.detected", c.displayName) : c.displayName).accessibilityIdentifier("carrierTitle")
-            Menu { carrierMenu } label: {
-                // Bei sehr großer Schrift die kurze Fassung: So bleibt „Speichern“ über der Tastatur.
-                WahlWert(text: T(stufe.isAccessibilitySize ? "add.carrier.other" : "add.carrier.change"), stil: .unterzeile, farbe: Palette.neben)
-            }
-            .padding(.vertical, stufe.isAccessibilitySize ? 0 : -4)
-            .padding(.bottom, stufe.isAccessibilitySize ? 16 : 0)
+            .accessibilityIdentifier("carrierTitle")
+            .padding(.top, Mass.titelUnterKopf)
+            .padding(.bottom, Mass.eng)
         } else if genug {
-            ueberschrift(T("add.carrier.which"))
-            Text(T(candidates.isEmpty ? "add.carrier.unknown" : candidates.count == 1 ? "add.carrier.maybe" : "add.carrier.ambiguous"))
-                .schrift(.neben).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4).padding(.bottom, 16)
+            ueberschrift(T("add.carrier.which")).padding(.top, Mass.titelUnterKopf)
+            hinweis(T(candidates.isEmpty ? "add.carrier.unknown" : candidates.count == 1 ? "add.carrier.maybe" : "add.carrier.ambiguous"))
+                .padding(.top, Mass.eng).padding(.bottom, Mass.luecke)
             if candidates.isEmpty {
                 ForEach(Carriers.all) { c in
                     PfeilZeile(c.displayName) {
@@ -181,9 +197,9 @@ struct AddShipmentView: View {
                 ForEach(candidates) { kandidat($0) }
                 Menu { carrierMenu } label: { PfeilInhalt(titel: T("add.carrier.other"), auswahl: true, einzug: 36) }
             }
-            Linie().padding(.bottom, 12)
+            Linie().padding(.bottom, Mass.knopf)
         } else {
-            ueberschrift(T("add.new")).padding(.bottom, 16)
+            titel.padding(.bottom, Mass.eng)
         }
     }
 
@@ -228,7 +244,7 @@ struct AddShipmentView: View {
                 .focused($feld, equals: .nummer)
                 .onChange(of: number) { _, neu in
                     carrierID = nil
-                    nichtsGefunden = false
+                    fehler = nil
                     if neu.contains("\n") { number = neu.replacingOccurrences(of: "\n", with: "") }
                 }
                 .accessibilityIdentifier("numberField")
@@ -243,7 +259,7 @@ struct AddShipmentView: View {
                 einfuegen
             }
         }
-        .modifier(FeldLinie(aktiv: feld == .nummer, hoehe: 56))
+        .modifier(FeldLinie(aktiv: feld == .nummer, fehler: fehler != nil))
     }
 
     @ViewBuilder
@@ -258,18 +274,19 @@ struct AddShipmentView: View {
             .buttonStyle(KnopfStil())
             .disabled(!genug || chosen == nil)
             .accessibilityIdentifier("saveButton")
-            .padding(.top, 20)
+            .padding(.vertical, Mass.luecke)
     }
 
-    private func take(_ text: String) {
+    private func take(_ text: String, _ herkunft: Herkunft) {
         let found = Carriers.fieldText(from: text)
         guard !found.isEmpty else {
             Haptics.warning()
-            nichtsGefunden = true
-            UIAccessibility.post(notification: .announcement, argument: T("add.notFound"))
+            fehler = herkunft
+            UIAccessibility.post(notification: .announcement, argument: herkunft.meldung)
             return
         }
         Haptics.success()
+        fehler = nil
         number = Carriers.extractNumber(from: text) == nil ? found : Carriers.grouped(found)
         carrierID = nil
         // Der Dienst steht fest: Es fehlt höchstens noch der Name.
@@ -294,15 +311,17 @@ struct AddShipmentView: View {
     }
 }
 
-/// Eingabefeld mit Linie darunter, beim Tippen in Textfarbe.
+/// Eingabefeld mit Linie darunter, beim Tippen in Textfarbe, bei einem Fehler rot.
 private struct FeldLinie: ViewModifier {
     let aktiv: Bool
-    var hoehe: CGFloat = 52
+    var fehler = false
     @Environment(\.dynamicTypeSize) private var stufe
 
     func body(content: Content) -> some View {
-        content.padding(.vertical, stufe.isAccessibilitySize ? 10 : 0).frame(minHeight: hoehe)
-            .overlay(alignment: .bottom) { Rectangle().fill(aktiv ? Palette.text : Palette.linie).frame(height: 1).accessibilityHidden(true) }
+        content.padding(.vertical, stufe.isAccessibilitySize ? 10 : 0).frame(minHeight: 56)
+            .overlay(alignment: .bottom) {
+                if fehler { FehlerLinie() } else { Rectangle().fill(aktiv ? Palette.text : Palette.linie).frame(height: 1).accessibilityHidden(true) }
+            }
     }
 }
 
@@ -313,9 +332,55 @@ private enum Foto {
     static var nummer: String? { UserDefaults.standard.string(forKey: "shotNumber") }
     static var dienst: String? { UserDefaults.standard.string(forKey: "shotCarrier") }
 
-    struct Kamerabild: View {
+    /// Gezeichnetes Etikett anstelle des Livebilds.
+    struct Etikett: View {
+        private static let balken: [CGFloat] = [2, 3, 2, 4, 3, 2, 6, 2, 2, 3, 4, 2, 3, 4, 2, 2, 6, 3, 2, 4, 2, 2, 4, 3, 2, 3, 6, 2, 3, 2, 4, 4, 2, 3, 2, 2, 6, 3, 4, 2, 3, 2, 2, 4,
+                                                6, 2, 2, 3, 3, 4, 2, 2, 4, 3, 2, 6, 2, 3, 4, 2, 3, 2, 2, 4, 6, 3]
+
         var body: some View {
-            Palette.neben.overlay { Image(systemName: "barcode.viewfinder").font(.system(size: 64)).foregroundStyle(Palette.grund) }
+            VStack(alignment: .leading, spacing: 0) {
+                Capsule().fill(Palette.dynamic(0x93A6C3, 0x93A6C3)).frame(width: 88, height: 6)
+                Capsule().fill(Palette.dynamic(0xCFDFF5, 0xCFDFF5)).frame(width: 56, height: 6).padding(.top, 8)
+                Canvas { ctx, groesse in
+                    let mass = groesse.width / Self.balken.reduce(0, +)
+                    var x: CGFloat = 0
+                    for (i, breite) in Self.balken.enumerated() {
+                        if i.isMultiple(of: 2) { ctx.fill(Path(CGRect(x: x, y: 0, width: breite * mass, height: groesse.height)), with: .color(tinte)) }
+                        x += breite * mass
+                    }
+                }
+                .frame(width: 184, height: 64).padding(.top, 14)
+                Text(Carriers.grouped("1Z999AA10123456784")).font(.system(size: 13, weight: .medium)).foregroundStyle(tinte).fixedSize().padding(.top, 8)
+            }
+            .padding(.horizontal, 26).padding(.vertical, 20)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 6))
+            .rotationEffect(.degrees(-4))
+            .accessibilityHidden(true)
+        }
+
+        private var tinte: Color { Palette.dynamic(0x10151F, 0x10151F) }
+    }
+}
+
+/// Vier Ecken des Suchers: je 38 lang, 3 stark, 24 vom Rand.
+private struct SucherEcken: View {
+    let farbe: Color
+
+    var body: some View {
+        Ecken().stroke(farbe, style: StrokeStyle(lineWidth: 3, lineCap: .butt)).padding(25.5).allowsHitTesting(false).accessibilityHidden(true)
+    }
+
+    private struct Ecken: Shape {
+        func path(in r: CGRect) -> Path {
+            let lang: CGFloat = 36.5, rund: CGFloat = 16.5
+            var p = Path()
+            for (x, y, dx, dy) in [(r.minX, r.minY, 1.0, 1.0), (r.maxX, r.minY, -1.0, 1.0), (r.minX, r.maxY, 1.0, -1.0), (r.maxX, r.maxY, -1.0, -1.0)] as [(CGFloat, CGFloat, CGFloat, CGFloat)] {
+                p.move(to: CGPoint(x: x, y: y + dy * lang))
+                p.addLine(to: CGPoint(x: x, y: y + dy * rund))
+                p.addQuadCurve(to: CGPoint(x: x + dx * rund, y: y), control: CGPoint(x: x, y: y))
+                p.addLine(to: CGPoint(x: x + dx * lang, y: y))
+            }
+            return p
         }
     }
 }
